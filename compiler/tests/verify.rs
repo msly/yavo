@@ -210,16 +210,18 @@ fn native_verification_runs_the_built_artifact_and_preserves_exact_evidence() {
 #[test]
 fn panic_timeout_and_output_mismatch_cannot_be_reported_as_passed_tests() {
     let cases = [
-        ("fn main() { panic(\"expected failure\") }\n", "failed", Some(101)),
-        ("fn main() { while true {} }\n", "timeout", None),
-        ("fn main() { println(\"wrong\") }\n", "failed", Some(0)),
+        ("fn main() { panic(\"expected failure\") }\n", "failed", Some(101), "5000"),
+        ("fn main() { while true {} }\n", "timeout", None, "100"),
+        ("fn main() { println(\"wrong\") }\n", "failed", Some(0), "5000"),
     ];
-    for (source, expected_status, expected_exit) in cases {
+    // Finite failures test panic/output classification, not host process-start latency.
+    // The endless loop alone gets the short deadline and must still report timeout.
+    for (source, expected_status, expected_exit, timeout_ms) in cases {
         let (scratch, path) = input("verify-failure", source);
         let expected = scratch.0.join("expected.txt");
         fs::write(&expected, "right\n").unwrap();
         let (_out, report) = verification(&path, &scratch.0.join("artifacts"), &[
-            "--timeout-ms", "100", "--expect-stdout", expected.to_str().unwrap(),
+            "--timeout-ms", timeout_ms, "--expect-stdout", expected.to_str().unwrap(),
         ]);
         assert_eq!(report["overall"], "failed");
         assert_eq!(check_named(&report, "build")["status"], "passed");

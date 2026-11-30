@@ -3,7 +3,7 @@
   "batch": 55,
   "recorded_at_utc": "2026-11-30T09:08:44.044625+00:00",
   "baseline_commit": "0aa4da3d9c5b93ea7b6055aaec49542b4f3d8296",
-  "status": "local_core_passed_ci_full_pending",
+  "status": "local_core_passed_ci_corrections_ready",
   "tested_commit": null,
   "validation_tier": "full",
   "full_every_batches": 5,
@@ -730,7 +730,8 @@
       "bytes": 2968104,
       "sha256": "fdf3bb2d903d21ab8877b2cddbaece32a26046056f0d9c617f05c06e940774e2"
     },
-    "analyzer_note": "The final exhaustive IoOp blocker-model change was built in a separate Cargo target. Original reference stage0 and frozen bootstrap inputs remain intact; current-source stage0 is rebuilt by CI Full."
+    "analyzer_note": "The final exhaustive IoOp blocker-model change was built in a separate Cargo target. Original reference stage0 and frozen bootstrap inputs remain intact; current-source stage0 is rebuilt by CI Full.",
+    "qualification_note": "This receipt predates the cache-only Mach-O production fix and finite-test deadline correction. Selfhost sources and local bootstrap reference remain byte-identical; targeted correction tests are separate, and corrected-source Full is required."
   },
   "targeted_validation": {
     "new_contracts": {
@@ -831,6 +832,11 @@
         "sha256": "59df7c17c96def7658f593a0f82afac27099f99cad8bbdefeb1f970fb0336d6e"
       },
       "open_safety_findings": 0
+    },
+    "ci_corrections": {
+      "path": "compiler/validation/batch55-ci-corrections-2026-11-30.json",
+      "bytes": 15231,
+      "sha256": "65f6260911e2b1554ba12bceb7810d341407e2c6fe2f0ca0501218d7005adf69"
     }
   },
   "implementation_file_identities": [
@@ -838,11 +844,6 @@
       "path": ".github/workflows/ci.yml",
       "bytes": 17475,
       "sha256": "f0e04f600a04f4de92b2160e92466ee67c5688963337a0e354fac1ffa28cbc89"
-    },
-    {
-      "path": "compiler/src/main.rs",
-      "bytes": 20841,
-      "sha256": "b0d6457ea7c810d839a1a1c154a9f48193af8df1abe02d3bc32501ecbdf0156e"
     },
     {
       "path": "compiler/src/subset.rs",
@@ -863,11 +864,6 @@
       "path": "compiler/tests/targets.rs",
       "bytes": 9112,
       "sha256": "f0d204b94fe86a340ffa3a7a9c669e7ee0e8391c0b005e7cf33b8f66512c4ac2"
-    },
-    {
-      "path": "compiler/tests/verify.rs",
-      "bytes": 22548,
-      "sha256": "329bb3294b49ffc7e9e289bd1514efcdb75859916d8b77e265777209d782bb12"
     },
     {
       "path": "selfhost/calibrate_subset.py",
@@ -1193,6 +1189,26 @@
       "path": "tools/ci/windows_support_test.py",
       "bytes": 6134,
       "sha256": "9aea10cb4d5737bd9fba428a9eba1150c7d7d355e5fb24a076541528e9e43b5e"
+    },
+    {
+      "path": "compiler/src/cache.rs",
+      "bytes": 15106,
+      "sha256": "4e2d7502c235bcafbd85582be0bf1f67b71d7b69d37239f7d263e3c4b2cb1481"
+    },
+    {
+      "path": "compiler/src/main.rs",
+      "bytes": 20767,
+      "sha256": "851768671901611a169af79f474b9cfee77afbec57f077e359d1ab6ae6f977e3"
+    },
+    {
+      "path": "compiler/tests/build_cache.rs",
+      "bytes": 22886,
+      "sha256": "855bedc1cbcba0db597e8376d195984bfcdff6729eab1623e2930e678f5fc71e"
+    },
+    {
+      "path": "compiler/tests/verify.rs",
+      "bytes": 22762,
+      "sha256": "665e60b41c138265dbe386d967f97991bac6b138d689620bc21f308e2368542e"
     }
   ],
   "failures_and_corrections": [
@@ -1215,6 +1231,16 @@
     {
       "finding": "Two modeled tuple candidates still stop at io.readLine",
       "fix": "Keep original programs unchanged and blocked; add exhaustive IoOp feature mapping and explicit negative original contracts. Do not add a one-off I/O path or report an unlock."
+    },
+    {
+      "finding": "Mach-O ad-hoc code signatures embed the linker output basename. Per-writer random basenames changed signed bytes for otherwise identical builds.",
+      "fix": "Retain independent per-writer temporary directories, link to a fixed out basename, and use RAII cleanup through compile, PCH fallback and publish; bump build-cache schema to v2.",
+      "scope": "first Full macOS expanded suite"
+    },
+    {
+      "finding": "The finite panic/output-classification controls shared a 100ms deadline with an infinite-loop timeout control. Windows execution exceeded that test deadline. The production timeout classification was correct for the requested limit.",
+      "fix": "Finite panic and output-mismatch cases receive 5000ms; the infinite loop remains at 100ms. Exact status, exit code and timed_out assertions remain unchanged.",
+      "scope": "first Full Windows expanded suite"
     }
   ],
   "metrics": {
@@ -1240,7 +1266,7 @@
     "rule": "Keep runner/loadavg/cache/method with each sample. Never compare shared-host timings as qualified performance or merge different runners into one causal series."
   },
   "ci": {
-    "status": "pending",
+    "status": "first_full_failed_corrected_full_pending",
     "required": [
       "three_native_full",
       "six_product_gates",
@@ -1250,7 +1276,17 @@
     ],
     "run_id": null,
     "head_sha": null,
-    "qualification_reuse": "Batch54 sanitizer/performance producers remain historical. No batch54 result substitutes for a batch55 Full gate."
+    "qualification_reuse": "Batch54 sanitizer/performance producers remain historical. No batch54 result substitutes for a batch55 Full gate.",
+    "prior_runs": [
+      {
+        "run_id": 46388016200,
+        "head_sha": "c46f1acba6d314df5623e43cc7256b78c35ab4dc",
+        "macos": "failed_build_cache_binary_identity",
+        "windows": "failed_finite_panic_deadline_assumption",
+        "linux": "in_progress_at_correction",
+        "corrections": "compiler/validation/batch55-ci-corrections-2026-11-30.json"
+      }
+    ]
   },
   "cost_experiment": {
     "status": "paused_by_user",
@@ -1283,5 +1319,6 @@
       "catch expression and owned Optional/Result control flow"
     ],
     "planning_status": "Independent stage0 contracts prepared; rerank against final55 full-blocker sweep before implementation. run_fields retains map_borrow and is not an expected complete unlock."
-  }
+  },
+  "implementation_commit": "c46f1acba6d314df5623e43cc7256b78c35ab4dc"
 }

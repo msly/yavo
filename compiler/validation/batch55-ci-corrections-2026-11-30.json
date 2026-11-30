@@ -1,0 +1,405 @@
+{
+  "schema": "yavo-batch55-ci-corrections/1",
+  "recorded_at_utc": "2026-11-30T09:28:22.049835+00:00",
+  "status": "local_targeted_passed_corrected_full_pending",
+  "first_run": {
+    "run_id": 46388016200,
+    "head_sha": "c46f1acba6d314df5623e43cc7256b78c35ab4dc",
+    "url": "https://github.com/msly/yavo/actions/runs/46388016200",
+    "observed_jobs": [
+      {
+        "id": 141743133440,
+        "name": "Validation tier",
+        "status": "completed",
+        "conclusion": "success",
+        "started_at": "2026-11-30T09:10:17Z",
+        "completed_at": "2026-11-30T09:10:27Z",
+        "seconds": 10.0,
+        "active_step": [],
+        "failed_steps": []
+      },
+      {
+        "id": 141743236065,
+        "name": "Round-five experiment evidence",
+        "status": "completed",
+        "conclusion": "success",
+        "started_at": "2026-11-30T09:10:29Z",
+        "completed_at": "2026-11-30T09:10:39Z",
+        "seconds": 10.0,
+        "active_step": [],
+        "failed_steps": []
+      },
+      {
+        "id": 141743236103,
+        "name": "Independent Linux ASan and UBSan",
+        "status": "completed",
+        "conclusion": "success",
+        "started_at": "2026-11-30T09:10:29Z",
+        "completed_at": "2026-11-30T09:11:24Z",
+        "seconds": 55.0,
+        "active_step": [],
+        "failed_steps": []
+      },
+      {
+        "id": 141743236116,
+        "name": "Native Linux x86_64",
+        "status": "in_progress",
+        "conclusion": null,
+        "started_at": "2026-11-30T09:10:29Z",
+        "completed_at": null,
+        "seconds": null,
+        "active_step": [
+          "Validate selfhost structured diagnostics"
+        ],
+        "failed_steps": []
+      },
+      {
+        "id": 141743236233,
+        "name": "Native macOS arm64",
+        "status": "completed",
+        "conclusion": "failure",
+        "started_at": "2026-11-30T09:10:37Z",
+        "completed_at": "2026-11-30T09:15:13Z",
+        "seconds": 276.0,
+        "active_step": [],
+        "failed_steps": [
+          {
+            "name": "Run Debug and Release sequentially",
+            "status": "completed",
+            "conclusion": "failure",
+            "number": 6,
+            "started_at": "2026-11-30T09:11:46Z",
+            "completed_at": "2026-11-30T09:15:03Z"
+          }
+        ]
+      },
+      {
+        "id": 141743236277,
+        "name": "Native Windows x86_64",
+        "status": "completed",
+        "conclusion": "failure",
+        "started_at": "2026-11-30T09:10:29Z",
+        "completed_at": "2026-11-30T09:23:00Z",
+        "seconds": 751.0,
+        "active_step": [],
+        "failed_steps": [
+          {
+            "name": "Run Debug and Release sequentially",
+            "status": "completed",
+            "conclusion": "failure",
+            "number": 6,
+            "started_at": "2026-11-30T09:14:04Z",
+            "completed_at": "2026-11-30T09:22:53Z"
+          }
+        ]
+      },
+      {
+        "id": 141743236499,
+        "name": "Agent evaluation preparation",
+        "status": "completed",
+        "conclusion": "success",
+        "started_at": "2026-11-30T09:10:29Z",
+        "completed_at": "2026-11-30T09:10:45Z",
+        "seconds": 16.0,
+        "active_step": [],
+        "failed_steps": []
+      },
+      {
+        "id": 141743238467,
+        "name": "Isolated paired performance",
+        "status": "completed",
+        "conclusion": "skipped",
+        "started_at": "2026-11-30T09:10:27Z",
+        "completed_at": "2026-11-30T09:10:27Z",
+        "seconds": 0.0,
+        "active_step": [],
+        "failed_steps": []
+      }
+    ],
+    "run_terminal_at_capture": false
+  },
+  "macos": {
+    "failed_job_id": 141743236233,
+    "failed_tests": [
+      "concurrent_builds_publish_one_consistent_entry",
+      "runtime_pch_is_reused_across_code_edits_and_matches_direct_build"
+    ],
+    "observed_suite_result": {
+      "passed": 14,
+      "failed": 2
+    },
+    "mechanism": "Mach-O ad-hoc code signatures embed the linker output basename. Per-writer random basenames changed signed bytes for otherwise identical builds.",
+    "production_fix": "Retain independent per-writer temporary directories, link to a fixed out basename, and use RAII cleanup through compile, PCH fallback and publish; bump build-cache schema to v2.",
+    "original_byte_equality_assertions_preserved": true,
+    "local_validation": {
+      "schema": "yavo-batch55-macho-cache-fix/1",
+      "status": "local_targeted_passed_native_ci_pending",
+      "failed_ci": {
+        "run_id": 46388016200,
+        "head_sha": "c46f1acba6d314df5623e43cc7256b78c35ab4dc",
+        "macos_job_id": 141743236233,
+        "tests": [
+          "concurrent_builds_publish_one_consistent_entry",
+          "runtime_pch_is_reused_across_code_edits_and_matches_direct_build"
+        ]
+      },
+      "mechanism": "Pinned Zig Mach-O ad-hoc code signatures embed the output basename. Each prior cache writer linked a random .out.tmp-PID-TIME name, so equal code produced unequal signed bytes.",
+      "production_fix": [
+        "Use an exclusive random writer directory but a constant out basename.",
+        "RAII removes writer directories on success, compiler failure, PCH fallback and publication failure.",
+        "Preserve existing atomic cache/output publication.",
+        "Increment build-cache schema to v2 so previous random-identifier artifacts cannot hit."
+      ],
+      "source_files": [
+        {
+          "path": "compiler/src/cache.rs",
+          "bytes": 15106,
+          "sha256": "4e2d7502c235bcafbd85582be0bf1f67b71d7b69d37239f7d263e3c4b2cb1481"
+        },
+        {
+          "path": "compiler/src/main.rs",
+          "bytes": 20767,
+          "sha256": "851768671901611a169af79f474b9cfee77afbec57f077e359d1ab6ae6f977e3"
+        },
+        {
+          "path": "compiler/tests/build_cache.rs",
+          "bytes": 22886,
+          "sha256": "855bedc1cbcba0db597e8376d195984bfcdff6729eab1623e2930e678f5fc71e"
+        }
+      ],
+      "patch": {
+        "path": "compiler/target/batch55/macho-fix-validation/fix.patch",
+        "bytes": 7229,
+        "sha256": "248c160409307079b6341965c3dd24385fe2384349045b9dd81736a2fc53800f"
+      },
+      "cross_link_repro": {
+        "receipt": {
+          "path": "compiler/target/batch55/macho-output-repro/receipt.json",
+          "bytes": 8028,
+          "sha256": "f8fe9b936c021bd0239471eee1ab671be1b85b9070072dccccba617f27d00a4d"
+        },
+        "ci_signatures": [
+          {
+            "format": "Mach-O64",
+            "bytes": 52592,
+            "sha256": "3e0908f7d887d448938fa6f8a1a58212f915406e348b20d53d804a38717196a3",
+            "uuid": "130357f5bcab306595a645dcd451604f",
+            "signature": {
+              "offset": 52320,
+              "bytes": 272,
+              "magic": "0xfade0cc0",
+              "blob_count": 1,
+              "identifier": ".out.tmp-12231-1796029965853927000"
+            }
+          },
+          {
+            "format": "Mach-O64",
+            "bytes": 52592,
+            "sha256": "8467540c1082142e81b0b280e8d81f441431c35053c67017bff71d14d2916c40",
+            "uuid": "130357f5bcab306595a645dcd451604f",
+            "signature": {
+              "offset": 52320,
+              "bytes": 272,
+              "magic": "0xfade0cc0",
+              "blob_count": 1,
+              "identifier": ".out.tmp-12229-1796029966006079000"
+            }
+          },
+          {
+            "format": "Mach-O64",
+            "bytes": 52592,
+            "sha256": "ddd4c8e7ad6ed27b9ea03f234ba3350aba409ca03590cc1fd1b939e214f79712",
+            "uuid": "d31ee6f21e0d3adda5a9d2329b54dd2b",
+            "signature": {
+              "offset": 52320,
+              "bytes": 272,
+              "magic": "0xfade0cc0",
+              "blob_count": 1,
+              "identifier": ".out.tmp-15590-1796029972363273000"
+            }
+          },
+          {
+            "format": "Mach-O64",
+            "bytes": 52592,
+            "sha256": "0fdd2a317120d87c547c4315ed35eab142ca3fa6d78ca0555bb215616a8bb67a",
+            "uuid": "d31ee6f21e0d3adda5a9d2329b54dd2b",
+            "signature": {
+              "offset": 52320,
+              "bytes": 272,
+              "magic": "0xfade0cc0",
+              "blob_count": 1,
+              "identifier": ".out.tmp-15661-1796029972649564000"
+            }
+          },
+          {
+            "format": "Mach-O64",
+            "bytes": 52592,
+            "sha256": "abf014f5e236246945ed228ed00a58b598c0812fea1f523990a37fe3caba7314",
+            "uuid": "e0bbf57001223607a4ada8a540f53974",
+            "signature": {
+              "offset": 52320,
+              "bytes": 272,
+              "magic": "0xfade0cc0",
+              "blob_count": 1,
+              "identifier": ".out.tmp-21635-1796030095057974000"
+            }
+          },
+          {
+            "format": "Mach-O64",
+            "bytes": 52592,
+            "sha256": "cf163da1e73fa0f2583ca1156a0c40eaceca85c3c82be2030f3a00d84d0a1ed0",
+            "uuid": "e0bbf57001223607a4ada8a540f53974",
+            "signature": {
+              "offset": 52320,
+              "bytes": 272,
+              "magic": "0xfade0cc0",
+              "blob_count": 1,
+              "identifier": ".out.tmp-21636-1796030095033773000"
+            }
+          },
+          {
+            "format": "Mach-O64",
+            "bytes": 52592,
+            "sha256": "40ef0be5719033533c1fa39a64586d10252f0d8454ada761fc2e34af55f64d7b",
+            "uuid": "0c95a28cf52c30c9828a38112e3054bc",
+            "signature": {
+              "offset": 52320,
+              "bytes": 272,
+              "magic": "0xfade0cc0",
+              "blob_count": 1,
+              "identifier": ".out.tmp-25127-1796030099839053000"
+            }
+          },
+          {
+            "format": "Mach-O64",
+            "bytes": 52592,
+            "sha256": "8ad2992544f809bf24c45fd2f5233bac7bab659e687445a2afb5a30181222e3f",
+            "uuid": "0c95a28cf52c30c9828a38112e3054bc",
+            "signature": {
+              "offset": 52320,
+              "bytes": 272,
+              "magic": "0xfade0cc0",
+              "blob_count": 1,
+              "identifier": ".out.tmp-25273-1796030100229226000"
+            }
+          }
+        ],
+        "different_basename_sha_differs": true,
+        "fixed_basename_across_directories_sha_equal": true,
+        "final_output_linker_option_supported": false,
+        "target_programs_executed": 0
+      },
+      "targeted_tests": {
+        "status": "passed",
+        "started_epoch": 1796030701.4494655,
+        "tests": [
+          "macho_cache_misses_and_pch_paths_produce_identical_signed_bytes",
+          "failed_backend_cleans_writer_storage_and_preserves_existing_output",
+          "concurrent_builds_publish_one_consistent_entry",
+          "runtime_pch_is_reused_across_code_edits_and_matches_direct_build"
+        ],
+        "target_dir": "compiler/target/batch55-macho-fix",
+        "reference_before": {
+          "path": "/data1/workspace/github/workspace/yavo/compiler/target/release/yavo",
+          "bytes": 2968056,
+          "sha256": "f0d0e3bca9aa61fbf273a30f5f47a891beb87cd183342e3feb5e3fdb9120df58"
+        },
+        "argv": [
+          "bash",
+          "-lc",
+          "source ../../.rust-build-tools/env.sh\ncargo test --manifest-path compiler/Cargo.toml --target-dir compiler/target/batch55-macho-fix --locked --offline --release --test build_cache -- --exact --test-threads=1 macho_cache_misses_and_pch_paths_produce_identical_signed_bytes failed_backend_cleans_writer_storage_and_preserves_existing_output concurrent_builds_publish_one_consistent_entry runtime_pch_is_reused_across_code_edits_and_matches_direct_build"
+        ],
+        "exit_code": 0,
+        "elapsed_seconds": 22.564911603927612,
+        "reference_after": {
+          "path": "/data1/workspace/github/workspace/yavo/compiler/target/release/yavo",
+          "bytes": 2968056,
+          "sha256": "f0d0e3bca9aa61fbf273a30f5f47a891beb87cd183342e3feb5e3fdb9120df58"
+        },
+        "reference_unchanged": true,
+        "compiler": {
+          "path": "/data1/workspace/github/workspace/yavo/compiler/target/batch55-macho-fix/release/yavo",
+          "bytes": 2969768,
+          "sha256": "48e294a623e4bfc748651026c7976222ae31d7cecf70c85e4e83fe33fc991a87"
+        }
+      },
+      "test_log": {
+        "path": "compiler/target/batch55/macho-fix-validation/tests.log",
+        "bytes": 1332,
+        "sha256": "f4a722b9d00aebc10eecc6d18cf738b83889adbe73b740b7186033d4f6f2f681"
+      },
+      "limitations": [
+        "The local Mach-O test cross-links without executing the macOS binary. Native macOS CI must rerun on the final patch head.",
+        "This source change invalidates reuse of the first-run producer as the final Full proof."
+      ]
+    },
+    "native_revalidation": "pending_current_head_full"
+  },
+  "windows": {
+    "failed_job_id": 141743236277,
+    "failed_test": "panic_timeout_and_output_mismatch_cannot_be_reported_as_passed_tests",
+    "observed_suite_result": {
+      "passed": 13,
+      "failed": 1
+    },
+    "observed_finite_panic": {
+      "exit_code": 101,
+      "elapsed_ms": 364,
+      "timeout_ms": 100,
+      "status": "timeout",
+      "timed_out": true
+    },
+    "mechanism": "The finite panic/output-classification controls shared a 100ms deadline with an infinite-loop timeout control. Windows execution exceeded that test deadline. The production timeout classification was correct for the requested limit.",
+    "fix": "Finite panic and output-mismatch cases receive 5000ms; the infinite loop remains at 100ms. Exact status, exit code and timed_out assertions remain unchanged.",
+    "local_validation": {
+      "platform": "Linux x86_64",
+      "passed": 1,
+      "failed": 0,
+      "log": {
+        "path": "compiler/target/batch55/verify-timeout-fix.log",
+        "bytes": 680,
+        "sha256": "299321a98b1e470032f94efcb37f1baeb55abd3178d3a4a33db5d743fae2b7af"
+      }
+    },
+    "native_revalidation": "pending_current_head_full"
+  },
+  "source_identities": [
+    {
+      "path": "compiler/src/cache.rs",
+      "bytes": 15106,
+      "sha256": "4e2d7502c235bcafbd85582be0bf1f67b71d7b69d37239f7d263e3c4b2cb1481"
+    },
+    {
+      "path": "compiler/src/main.rs",
+      "bytes": 20767,
+      "sha256": "851768671901611a169af79f474b9cfee77afbec57f077e359d1ab6ae6f977e3"
+    },
+    {
+      "path": "compiler/tests/build_cache.rs",
+      "bytes": 22886,
+      "sha256": "855bedc1cbcba0db597e8376d195984bfcdff6729eab1623e2930e678f5fc71e"
+    },
+    {
+      "path": "compiler/tests/verify.rs",
+      "bytes": 22762,
+      "sha256": "665e60b41c138265dbe386d967f97991bac6b138d689620bc21f308e2368542e"
+    }
+  ],
+  "raw_failed_logs": [
+    {
+      "path": "compiler/target/batch55/ci-watch/job-141743236233-log.txt",
+      "bytes": 1395816,
+      "sha256": "4fbadea292ef9b0f6507953a831c8793c275c90a716f8db7a588c6d9344df218"
+    },
+    {
+      "path": "compiler/target/batch55/ci-watch/job-141743236277-log.txt",
+      "bytes": 111148,
+      "sha256": "03cfa9cb2260afecfbc53ed16b60e33e6830c6eb072122ae326703e0d832989a"
+    }
+  ],
+  "reference_preserved": {
+    "path": "compiler/target/release/yavo",
+    "bytes": 2968056,
+    "sha256": "f0d0e3bca9aa61fbf273a30f5f47a891beb87cd183342e3feb5e3fdb9120df58"
+  }
+}

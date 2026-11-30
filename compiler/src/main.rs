@@ -279,22 +279,20 @@ fn build_cached(
             }
         }
     };
-    let built = entry.scratch_output();
-    let mut result = tc.compile_with_pch(&entry.c_file(), &entry.dir, &built, opts.release, opts.target, pch.as_deref());
+    let temporary = entry.scratch_output()?;
+    let built = temporary.path();
+    let mut result = tc.compile_with_pch(&entry.c_file(), &entry.dir, built, opts.release, opts.target, pch.as_deref());
     if result.is_err() && pch.is_some() {
         // Even a PCH that passed the checksum can become incompatible with local SDK state.
         // Do not fail an otherwise valid source build for a cache optimization.
         if trace { eprintln!("yavo: runtime pch rejected; retrying direct C compilation"); }
-        let _ = fs::remove_file(&built);
-        result = tc.compile(&entry.c_file(), &entry.dir, &built, opts.release, opts.target);
+        let _ = fs::remove_file(built);
+        result = tc.compile(&entry.c_file(), &entry.dir, built, opts.release, opts.target);
     }
     if let Err(e) = result {
-        let _ = fs::remove_file(&built);
         return Err(CacheError::Compile(e));
     }
-    let published = entry.publish(&built, output);
-    let _ = fs::remove_file(&built);
-    published?;
+    entry.publish(built, output)?;
     cache::evict(root, &key);
     Ok(())
 }

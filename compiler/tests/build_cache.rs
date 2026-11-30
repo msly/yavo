@@ -356,6 +356,51 @@ fn concurrent_builds_publish_one_consistent_entry() {
 }
 
 #[test]
+fn macho_cache_misses_and_pch_paths_produce_identical_signed_bytes() {
+    let s = Scratch::new("cache-macho-identity").unwrap();
+    let cache = s.0.join("cache");
+    let src = write(&s.0, "main.yv", PROGRAM);
+    let target = ["--release", "--target", "aarch64-macos"];
+    let first = s.0.join("first-macho");
+    let (_, built) = build(&cache, &src, &first, &target);
+    let expected = fs::read(&first).unwrap();
+    assert!(expected.starts_with(&[0xcf, 0xfa, 0xed, 0xfe]), "expected a Mach-O64 artifact");
+    // Force an executable-cache miss while retaining the valid runtime PCH.
+    fs::remove_file(cache.join("build").join(key_of(&built)).join("out.sha256")).unwrap();
+    let second = s.0.join("second-macho");
+    let (state, rebuilt) = build(&cache, &src, &second, &target);
+    assert_eq!(state, "miss");
+    assert!(String::from_utf8_lossy(&rebuilt.stderr).contains("runtime pch hit"));
+    assert!(fs::read(&second).unwrap() == expected,
+        "independent Mach-O cache misses must preserve every byte, including the ad-hoc signature");
+    let direct = s.0.join("direct-macho");
+    let plain = run(yavo(&s.0.join("plain-cache")).env("YAVO_NO_PCH", "1")
+        .arg("build").arg(&src).arg("-o").arg(&direct).args(target));
+    assert!(plain.status.success(), "{}", String::from_utf8_lossy(&plain.stderr));
+    assert!(fs::read(&direct).unwrap() == expected,
+        "PCH and direct-C Mach-O products must have identical signatures and bytes");
+    // This test cross-links and inspects bytes on every host; it never starts the target.
+}
+
+#[test]
+fn failed_backend_cleans_writer_storage_and_preserves_existing_output() {
+    let s = Scratch::new("cache-failed-writer").unwrap();
+    let cache = s.0.join("cache");
+    let src = write(&s.0, "main.yv", PROGRAM);
+    let out = s.exe("existing");
+    fs::write(&out, b"previous output").unwrap();
+    let failed = run(yavo(&cache).env("ZIG_LIB_DIR", s.0.join("missing-zig-library"))
+        .arg("build").arg(&src).arg("-o").arg(&out).arg("--release"));
+    assert!(!failed.status.success(), "the deliberately missing Zig library must reject the backend");
+    assert_eq!(fs::read(&out).unwrap(), b"previous output");
+    let entry = cache.join("build").join(key_of(&failed));
+    let leftovers: Vec<_> = fs::read_dir(entry).unwrap().filter_map(Result::ok)
+        .map(|e| e.file_name().to_string_lossy().into_owned())
+        .filter(|name| name.contains(".tmp-")).collect();
+    assert!(leftovers.is_empty(), "failed compilation left writer storage: {leftovers:?}");
+}
+
+#[test]
 fn eviction_bounds_the_number_of_entries() {
     let s = Scratch::new("cache-evict").unwrap();
     let cache = s.0.join("cache");

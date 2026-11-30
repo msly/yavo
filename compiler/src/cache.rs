@@ -9,7 +9,7 @@
 //!
 //! Layout: `<root>/build/<key>/{main.c, yavo_rt.h, out, out.sha256}`. The C inputs live at a stable
 //! per-key path so that zig's own cache also hits after a Yavo cache eviction. Publishing is atomic
-//! (write to a unique temporary, then rename); a hit is only trusted when the stored SHA-256
+//! (write out in a unique writer directory, then rename); a hit is only trusted when the stored SHA-256
 //! matches the binary's bytes, so a torn or corrupted entry is rebuilt rather than used.
 //! Runtime PCHs have a separate content-addressed cache under `<root>/pch/<key>`.
 //!
@@ -25,7 +25,9 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use sha2::{Digest, Sha256};
 
-const SCHEMA: &str = "yavo-build-cache/1";
+// v2 keeps the linked basename stable: Mach-O ad-hoc signatures embed it. Old entries
+// can contain a random temporary filename despite having a valid stored checksum.
+const SCHEMA: &str = "yavo-build-cache/2";
 /// Entries kept after a publish; older ones (by last use) are removed.
 const MAX_ENTRIES: usize = 256;
 const MAX_PCH_ENTRIES: usize = 32;
@@ -250,6 +252,24 @@ pub struct Entry {
     pub dir: PathBuf,
 }
 
+/// A private writer directory preserves concurrency without changing the linked basename.
+/// Mach-O code signing records that basename in the output, even after it is renamed.
+pub struct ScratchOutput {
+    directory: PathBuf,
+    output: PathBuf,
+}
+
+impl ScratchOutput {
+    pub fn path(&self) -> &Path { &self.output }
+}
+
+impl Drop for ScratchOutput {
+    fn drop(&mut self) {
+        // Cover compilation errors, failed publication and any backend side files.
+        let _ = fs::remove_dir_all(&self.directory);
+    }
+}
+
 impl Entry {
     pub fn open(root: &Path, key: &str) -> io::Result<Entry> {
         let dir = root.join("build").join(key);
@@ -292,9 +312,11 @@ impl Entry {
         write_atomic(&self.dir.join("yavo_rt.h"), runtime_header.as_bytes())
     }
 
-    /// A unique path for the compiler to write to before publishing.
-    pub fn scratch_output(&self) -> PathBuf {
-        self.dir.join(format!(".out.tmp-{}", unique_suffix()))
+    /// Independent writer storage with the same final basename on every cache miss.
+    pub fn scratch_output(&self) -> io::Result<ScratchOutput> {
+        let directory = self.dir.join(format!(".out.tmp-{}", unique_suffix()));
+        fs::create_dir(&directory)?;
+        Ok(ScratchOutput { output: directory.join("out"), directory })
     }
 
     /// Publishes a freshly built binary and copies it to `output`.

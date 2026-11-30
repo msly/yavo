@@ -12,6 +12,8 @@
 
 **SH-3工作包：已完整验收0/8、剩余8；覆盖51批125/394→52批125/394→53批135/394→54批135/394→55批152/394。** SH3-01原53–55窗口已出现偏差，组合类型交付后仍缺通用引用与精确来源收口，当前预计57–58；整体65–66原估计保留，不静默顺延。[台账](compiler/validation/sh3-progress.json)。第56批按最新完整阻塞集合推进通用`take/replace/swap`、`catch`及拥有Optional/Result控制流；`run_fields`仍缺Map.getMut，不能提前算作解锁。
 
+首轮Full的macOS新增缓存套件暴露Mach-O签名嵌入随机临时输出名；已改为独立临时目录内固定basename并升级缓存schema，原字节断言保留。Windows有限panic用例被统一100ms期限误分为超时，现有限失败用5s、无限循环仍100ms。局部修复回归4+1通过，修正head的三平台Full仍待完成。[失败与修正证据](compiler/validation/batch55-ci-corrections-2026-11-30.json)。
+
 ### 本批平台缺口与补齐状态
 
 macOS/Windows Full Rust清单已从14扩到20套件，补入build_cache、conformance、harness、p0_regressions、targets、verify；`subset_features`另有Release门。Linux冻结整语料conformance及实际POSIX条件逐测试列明。新增Windows UTF-16环境转换、真实继承管道读错和子进程PeakWorkingSetSize控制；生产协议显式UTF-8、workflow全局PYTHONUTF8=1及ANSI默认编码负控制均保留。**这些新增原生能力当前等待本轮CI，不借用历史绿色。** 原48项错误清单不改写，Windows两个POSIX输入不适用，由4个原生对应场景补齐；原生控制和RSS资格须以Full回执确认。Linux外部P0每次Full覆盖50个run与15个panic，0排除，保留1正/2负控制。
