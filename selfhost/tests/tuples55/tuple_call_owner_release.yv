@@ -1,0 +1,10 @@
+fn useView(value: (str, int), changed: int) { println("${value.0}:${changed}") }
+fn mutate(value: inout String) -> int { value.push("!")
+    return value.len()
+}
+fn main() {
+    var owner = "live".toString()
+    useView((owner.trim(), 1), 0)
+    println(mutate(&owner))
+    println(owner)
+}

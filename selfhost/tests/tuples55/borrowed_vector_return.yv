@@ -1,0 +1,8 @@
+fn views(text: str) -> Vec[(str, int)] of text {
+    return [(text.trim(), 1), (text, 2)]
+}
+fn main() {
+    let owner = "  text  ".toString()
+    let values = views(owner)
+    for value in values { println("${value.0.len()}:${value.1}") }
+}

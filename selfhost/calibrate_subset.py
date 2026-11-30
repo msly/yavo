@@ -19,7 +19,7 @@ def main():
     parser.add_argument("--analyzer",type=Path,required=True)
     parser.add_argument("--selfhost",type=Path,required=True)
     parser.add_argument("--json",type=Path,required=True)
-    parser.add_argument("--profile",choices=("batch51","batch52","batch53"),default="batch53")
+    parser.add_argument("--profile",choices=("batch51","batch52","batch53","batch55"),default="batch55")
     args=parser.parse_args()
     analyzer,selfhost=args.analyzer.resolve(),args.selfhost.resolve()
     manifest=json.loads((ROOT/"selfhost/tests/cases.json").read_bytes())

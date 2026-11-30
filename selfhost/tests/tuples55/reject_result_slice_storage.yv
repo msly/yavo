@@ -1,0 +1,11 @@
+fn asSlice(values: []int) -> []int of values { return values }
+fn wrap(values: Vec[int]) -> ([]int, int) ! bool of values {
+    return ok((asSlice(values), 0))
+}
+fn escape() -> ([]int, int) ! bool of static {
+    let values = [7, 9]
+    return wrap(values)
+}
+fn main() { let value = escape() catch _ { return }
+    println(value.0[0])
+}

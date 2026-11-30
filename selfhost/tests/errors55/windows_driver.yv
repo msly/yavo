@@ -1,0 +1,25 @@
+use std/{io, os}
+
+fn main() {
+    let args = os.args()
+    if args[1] == "env" {
+        let text = os.env(args[2], "fallback") catch error {
+            match error {
+                .Utf8(offset) => println("os:utf8:${offset}")
+                .Io(code) => println("os:io:${code}")
+                .InvalidArgument => println("os:invalid")
+            }
+            return
+        }
+        println("env:${text}")
+        return
+    }
+    let text = io.readAll() catch error {
+        match error {
+            .Utf8(offset) => println("io:utf8:${offset}")
+            .Io(code) => println("io:io:${code}")
+        }
+        return
+    }
+    println("stdin:${text}")
+}

@@ -1,0 +1,17 @@
+struct Point { x: int }
+fn make() -> Vec[(Point, (int, bool))] {
+    return [(Point{x: 2}, (3, true))]
+}
+fn first(values: [](Point, (int, bool))) -> int {
+    return values[0].0.x
+}
+fn main() {
+    var values = make()
+    values.push((Point{x: 5}, (7, false)))
+    let copy = values.clone()
+    values[0] = (Point{x: 11}, (13, false))
+    println("${first(values)}:${first(copy)}")
+    for item in copy { println("${item.0.x}:${item.1.0}:${item.1.1}") }
+    let tail = values.pop() ?? (Point{x: 0}, (0, true))
+    println("${tail.0.x}:${values.len()}")
+}

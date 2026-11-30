@@ -23,6 +23,7 @@ import selfhost_driver as producers
 
 ROOT = Path(__file__).resolve().parents[2]
 FIXTURES = ROOT / "selfhost/tests/errors51"
+WINDOWS_FIXTURES = ROOT / "selfhost/tests/errors55"
 CONTROLS = ROOT / "examples/test-summary/tests"
 EXE = ".exe" if os.name == "nt" else ""
 FLAGS = {
@@ -139,6 +140,17 @@ def load_frozen(bound):
             keys = ("kind", "stdout", "stderr", "diagnostic", "panic", "exit", "environment", "isolated_cwd")
             require(all(active.get(key) == case.get(key) for key in keys),
                     "frozen error expectation changed: " + case["id"])
+        if (case["id"] in ("errors51_unsupported_error_tuple", "errors51_unsupported_utf8_tuple")
+                and active["kind"] != case["kind"]):
+            promoted = [row for row in current.get("promotions", []) if row.get("previous_id") == case["id"]]
+            expected = {"previous_id": case["id"], "previous_file": case["file"],
+                        "previous_kind": "unsupported", "id": active["id"], "file": active["file"],
+                        "kind": "run", "baseline_commit": "0aa4da3d9c5b93ea7b6055aaec49542b4f3d8296",
+                        "source_sha256": execution.digest(ROOT / "selfhost/tests" / case["file"])}
+            require(len(promoted) == 1 and all(promoted[0].get(key) == value for key, value in expected.items())
+                    and active["kind"] == "run" and active.get("stdout") == "1\n"
+                    and active.get("stderr", "") == "" and promoted[0].get("reason"),
+                    "error tuple promotion lacks the unchanged source and baseline contract: " + case["id"])
     require(manifest["schema"] == "yavo-standard-errors51-io-cases/1"
             and manifest["case_count"] == len(manifest["cases"]) == 48,
             "I/O case inventory changed")
@@ -165,6 +177,42 @@ def load_frozen(bound):
                    oracle=bind(bound, FIXTURES / "oracle.py"),
                    cases=bind(bound, FIXTURES / "io-cases.json"))
     return applicable, oracle, records
+
+
+def load_windows_counterparts(bound):
+    manifest_path = WINDOWS_FIXTURES / "windows-cases.json"
+    manifest = json.loads(manifest_path.read_bytes())
+    require(manifest["schema"] == "yavo-windows-errors55-cases/1" and manifest["case_count"] == 4
+            and manifest["original_frozen_case_count"] == 48 and manifest["original_windows_applicable"] == 46,
+            "Windows counterpart scope differs")
+    source = WINDOWS_FIXTURES / "windows_driver.yv"
+    require(manifest["source"] == source.name and manifest["source_sha256"] == execution.digest(source)
+            and manifest["contract_sha256"] == execution.digest(WINDOWS_FIXTURES / "CONTRACT.md"),
+            "Windows counterpart source or contract identity differs")
+    cases = manifest["cases"]
+    require([case["id"] for case in cases] == ["env_unicode", "env_invalid_utf16_high",
+                                             "env_invalid_utf16_low", "stdin_write_pipe_error"],
+            "Windows counterpart case inventory differs")
+    for case in cases:
+        require(case["platforms"] == ["win32"] and case["files"] == {} and case["stdin_hex"] == "",
+                "Windows counterpart has unexpected platform or file inputs")
+        if case["mode"] == "env":
+            require(case["args"] == ["YAVO_ERRORS55_VALUE"] and case["counterpart_of"] == "env_invalid_utf8"
+                    and set(case["environment"]) == {"YAVO_ERRORS55_VALUE"}, "invalid Unicode environment fixture")
+            raw = bytes.fromhex(case["environment"]["YAVO_ERRORS55_VALUE"]["utf16le_hex"])
+            try:
+                stdout = ("env:" + raw.decode("utf-16-le", errors="strict") + "\n").encode("utf-8")
+            except UnicodeDecodeError:
+                stdout = b"os:io:1113\n"
+        else:
+            require(case["mode"] == "stdin" and case["args"] == [] and case["environment"] == {}
+                    and case["counterpart_of"] == "stdin_read_error"
+                    and case.get("stdin_error") == "win32-pipe-write-end", "invalid Windows read-error fixture")
+            stdout = b"io:io:5\n"
+        require(case["expected"] == {"exit": 0, "stdout_hex": stdout.hex(), "stderr_hex": "", "files_after": {}},
+                "Windows native API contract disagrees with manual expectation: " + case["id"])
+    inputs = [bind(bound, path) for path in (manifest_path, source, WINDOWS_FIXTURES / "CONTRACT.md")]
+    return cases, source, inputs
 
 
 def original_literal_accepted(role, source, command, out, err):
@@ -267,6 +315,9 @@ def run_case(binary, case, directory, environment, overrides, oracle, timeout):
     for name, value in case["environment"].items():
         if value is None:
             actual_environment.pop(name, None)
+        elif "utf16le_hex" in value:
+            require(sys.platform == "win32", "raw UTF-16 environment fixtures require Windows")
+            actual_environment[name] = bytes.fromhex(value["utf16le_hex"]).decode("utf-16-le", errors="surrogatepass")
         else:
             raw = bytes.fromhex(value["hex"])
             actual_environment[name] = os.fsdecode(raw) if os.name == "posix" else raw.decode("utf-8")
@@ -280,6 +331,53 @@ def run_case(binary, case, directory, environment, overrides, oracle, timeout):
     return {"id": case["id"], "passed": all(checks.values()), "checks": checks,
             "command": command, "input_files": files, "files_after": after,
             "environment": case["environment"], "expected": case["expected"]}
+
+
+def windows_counterparts(compilers, zig, work, environment, bound, oracle, timeout, report):
+    cases, source, inputs = load_windows_counterparts(bound)
+    result = {"status": "not_applicable", "case_count": len(cases), "applicable_cases": 0,
+              "inputs": inputs, "executions": 0, "runs": [], "emissions": [], "builds": [],
+              "counterparts": {"env_invalid_utf8": [case["id"] for case in cases if case["mode"] == "env"],
+                               "stdin_read_error": ["stdin_write_pipe_error"]}}
+    report["windows_counterparts"] = result
+    if sys.platform != "win32":
+        result["reason"] = "Win32 UTF-16 and handle fixtures require Windows; this host executes the original 48 POSIX cases."
+        return result
+    import windows_support
+    import windows_support_test
+    for path in (Path(windows_support.__file__), Path(windows_support_test.__file__)):
+        bind(bound, path)
+    result.update(status="running", applicable_cases=len(cases))
+    result["native_controls"] = windows_support_test.qualify(work, cases)
+    for role, compiler in compilers:
+        directory = work / (role + "-windows55")
+        directory.mkdir()
+        generated = directory / "program.c"
+        argv = [compiler, "check", source, "--emit-c", generated] if role == "stage0" else [compiler, "emit-c", source, "-o", generated]
+        command, _out, err = execution.execute(argv, work / "commands" / (role + "-windows55-emit"),
+                                              ROOT, environment, {"PATH": ""}, 60)
+        require(producers.completed(command) and generated.is_file(), "Windows counterpart emission failed: " + err.decode("utf-8", errors="replace"))
+        generated_identity = bind(bound, generated)
+        result["emissions"].append({"producer": role, "source": generated_identity, "command": command})
+        for mode, flags in FLAGS.items():
+            binary = directory / ("errors-" + mode + EXE)
+            command, _out, err = execution.execute(
+                [zig, "cc", *flags, "-I", ROOT / "compiler/runtime", "-include", CONTROLS / "exit_check.h",
+                 generated, "-o", binary], work / "commands" / (role + "-windows55-" + mode + "-build"),
+                ROOT, environment, {}, timeout)
+            require(producers.completed(command) and binary.is_file(), "Windows counterpart build failed: " + err.decode("utf-8", errors="replace"))
+            result["builds"].append({"producer": role, "mode": mode, "binary": bind(bound, binary),
+                                     "source": generated_identity, "flags": flags, "command": command, "passed": True})
+            for case in cases:
+                row = run_case(binary, case, directory / mode / case["id"], environment, {}, oracle, 30)
+                row.update(producer=role, mode=mode)
+                result["runs"].append(row)
+    result.update(executions=len(result["runs"]), passed=sum(row["passed"] for row in result["runs"]),
+                  failed=sum(not row["passed"] for row in result["runs"]))
+    require(result["executions"] == len(compilers) * 2 * len(cases) and result["failed"] == 0,
+            "Windows native standard-error counterparts failed")
+    result["status"] = "passed"
+    return result
 
 
 def cleanup_controls(zig, work, environment, bound, timeout):
@@ -433,7 +531,7 @@ def main():
         report["checks"].append({"id": "original_hexadecimal_source_supported", "passed": True})
         report["zig"] = bind(bound, zig)
         command, out, _err = execution.execute([zig, "version"], work / "commands/zig-version", ROOT, environment, {}, 15)
-        lock = dict(tuple(part.strip() for part in line.split("=", 1)) for line in (ROOT / "compiler/toolchain.lock").read_text().splitlines()
+        lock = dict(tuple(part.strip() for part in line.split("=", 1)) for line in (ROOT / "compiler/toolchain.lock").read_text(encoding="utf-8").splitlines()
                     if "=" in line and not line.lstrip().startswith("#"))
         expected_version = lock["zig_version"].strip()
         require(producers.completed(command) and out.decode().strip() == expected_version, "locked Zig version differs")
@@ -471,6 +569,12 @@ def main():
         require(report["executions"] == len(compilers) * 2 * len(cases) and report["failed"] == 0,
                 "native standard-error I/O scenarios failed")
         report["checks"].append({"id": "native_products_and_frozen_scenarios", "passed": True})
+        report["windows_counterparts"] = windows_counterparts(compilers, zig, work, environment, bound,
+                                                               oracle, args.build_timeout, report)
+        report["total_native_executions"] = report["executions"] + report["windows_counterparts"]["executions"]
+        report["native_applicable_cases"] = len(cases) + report["windows_counterparts"]["applicable_cases"]
+        report["checks"].append({"id": "windows_native_counterparts", "passed":
+                                  report["windows_counterparts"]["status"] in ("passed", "not_applicable")})
         report["sanitizers"] = sanitizer_gate(args.sanitizers, formal, report["emissions"], cases, oracle,
                                              work, environment, bound, args.build_timeout, report)
         report["checks"].append({"id": "independent_sanitizers", "passed": report["sanitizers"]["status"] in ("passed", "not_applicable")})
@@ -478,6 +582,8 @@ def main():
         report.update(status="failed", error=str(error))
         if report.get("sanitizers", {}).get("status") == "running":
             report["sanitizers"].update(status="failed", error=str(error))
+        if report.get("windows_counterparts", {}).get("status") == "running":
+            report["windows_counterparts"].update(status="failed", error=str(error))
     finally:
         cleanup_errors = []
         for path in caches:

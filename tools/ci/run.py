@@ -22,6 +22,7 @@ NATIVE_TESTS = [
     "p0", "alloc_check", "arena", "modules", "index_assignment",
     "mutref_returns", "borrow_provenance", "collections", "fix", "runtime_io_concurrency", "stdlib_io",
     "fs_create_new", "selfhost_blockers", "system",
+    "build_cache", "conformance", "harness", "p0_regressions", "targets", "verify",
 ]
 SUMMARY = re.compile(
     r"test result: (?:ok|FAILED)\. (\d+) passed; (\d+) failed; (\d+) ignored; "
@@ -31,6 +32,33 @@ SUMMARY = re.compile(
 
 def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def native_boundaries():
+    """Explicit applicability of the six suites added to native Full in batch 55."""
+    boundaries = []
+    if not (sys.platform == "linux" and platform.machine() == "x86_64"):
+        boundaries.extend([
+            {"test": "conformance::conformance", "disposition": "ignored",
+             "reason": "Frozen whole-manifest baseline and required sanitizer profiles bind Linux x86_64; portable conformance controls execute."},
+            {"test": "verify::sanitizer_profiles_are_separate_and_never_supply_windows_execution_evidence", "disposition": "cfg",
+             "reason": "Required sanitizer profile availability is qualified on Linux x86_64."},
+        ])
+    if sys.platform != "linux":
+        boundaries.append({"test": "p0_regressions::full_device_failure_is_not_success", "disposition": "cfg",
+                           "reason": "Requires the Linux /dev/full device; portable read-only stdout error tests execute."})
+    if os.name != "posix":
+        for test, reason in [
+            ("build_cache::run_reports_a_program_killed_by_a_signal", "Requires POSIX sh, ulimit and SIGXCPU."),
+            ("harness::timeout_kills_descendants_even_after_the_parent_has_exited", "Requires POSIX sh/ps process-state inspection."),
+            ("harness::verifier::verifier_rebuilds_checkout_sources_and_checks_success_for_both_arms", "Exercises the POSIX shell verifier, executable permissions, Bash and Perl."),
+            ("harness::verifier::verifier_rejects_wrong_exit_streams_and_build_failures", "Exercises the POSIX shell verifier, executable permissions, Bash and Perl."),
+            ("harness::verifier::verifier_timeout_is_a_failure_and_kills_the_program_tree", "Exercises POSIX process groups and the shell verifier."),
+            ("p0_regressions::runtime_retries_eintr_and_partial_writes_but_rejects_zero_writes", "Interposes POSIX write/EINTR; Windows ReadFile failure has a separate native fixture."),
+            ("conformance::invalid_native_argument_stops_before_user_main", "POSIX raw non-UTF-8 argv has no identical Windows UTF-16 representation."),
+        ]:
+            boundaries.append({"test": test, "disposition": "cfg", "reason": reason})
+    return boundaries
 
 
 def write_report(report):
@@ -205,7 +233,18 @@ def main():
             parser.error("the frozen full conformance gate currently requires Linux x86_64")
         selection = [] if args.suite == "full" else ["--bin", "yavo"] + [arg for test in NATIVE_TESTS for arg in ("--test", test)]
         report["scope"] = ("All Cargo tests and frozen conformance on Linux x86_64" if args.suite == "full"
-                           else "Native compiler unit tests plus " + ", ".join(NATIVE_TESTS) + "; excludes platform-limited frozen conformance")
+                           else "Native compiler unit tests plus " + ", ".join(NATIVE_TESTS) + "; selected Rust suites with explicit test-level platform boundaries")
+        frozen_conformance = sys.platform == "linux" and platform.machine() == "x86_64"
+        expected_ignored = ["p0::conformance_report"]
+        if not frozen_conformance:
+            expected_ignored.append("conformance::conformance")
+        report["expected_ignored_tests"] = expected_ignored
+        report["batch55_native_platform_boundaries"] = native_boundaries()
+        if args.suite == "native":
+            report["selected_integration_suites"] = NATIVE_TESTS
+            report["not_selected_integration_suites"] = sorted(
+                path.stem for path in (COMPILER / "tests").glob("*.rs") if path.stem not in NATIVE_TESTS)
+            report["separate_release_gate"] = ["subset_features"]
         report["suites"] = {}
         failed = False
         for mode in ("debug", "release"):
@@ -222,7 +261,7 @@ def main():
                               [sum(values) for values in zip(*matches)])) if matches else {}
             data = {"exit_code": row["exit_code"], "totals": totals, "selection": selection}
             valid = row["exit_code"] == 0 and bool(matches) and totals["passed"] > 0 and totals["failed"] == 0
-            valid = valid and totals["ignored"] == 1 and totals["filtered_out"] == 0
+            valid = valid and totals["ignored"] == len(expected_ignored) and totals["filtered_out"] == 0
             if args.suite == "full":
                 data["conformance"] = conformance(report, mode)
                 valid = valid and data["conformance"]["passed"]

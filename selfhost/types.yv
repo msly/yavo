@@ -2,9 +2,10 @@ use support
 use lexer
 use model
 
-// Resolved aggregates for the bootstrap compiler. Type identity is a
-// registry index for named types, and a collision-free structural code for flat
-// flat tuples; source names remain lexer token indices throughout checking.
+// Copy handles into canonical type pools. Named, Tuple and Result use their
+// respective declaration/node ids. Unary containers use an interned complete
+// child Type; elementKind/elementDecl are cached dispatch hints, not a second
+// representation. Source names remain lexer token indices throughout checking.
 
 pub struct Type {
     kind: BasicType
@@ -34,6 +35,7 @@ pub struct Info {
     variantStart: int = 0
     variantCount: int = 0
     owned: bool = false
+    cloneable: bool = true
     file: int = 0
     public: bool = false
 }
@@ -41,6 +43,11 @@ pub struct Info {
 pub struct ResultInfo {
     ok: Type
     error: Type
+}
+
+pub struct TupleInfo {
+    start: int
+    count: int
 }
 
 pub struct Registry {
@@ -52,6 +59,11 @@ pub struct Registry {
     results: Vec[ResultInfo] = []
     resultRefs: Vec[int] = []
     tupleAtoms: Vec[TypeRef] = []
+    typeArgs: Vec[TypeRef] = []
+    tuples: Vec[TupleInfo] = []
+    tupleItems: Vec[Type] = []
+    elements: Vec[Type] = []
+    unaries: Vec[Type] = []
     files: Vec[SourceFile] = []
     imports: Vec[ModuleImport] = []
     builtinErrors: int = 0
@@ -62,10 +74,39 @@ pub fn primitive(kind: BasicType) -> Type {
     return Type{elementKind: .Unknown, kind: kind}
 }
 
-pub fn element(ty: Type) -> Type {
-    // This one nested encoding is admitted by vector()/vectorType().
-    if ty.elementKind == .Vec { return Type{kind: .Vec, elementKind: .Int} }
-    return Type{kind: ty.elementKind, decl: ty.elementDecl, elementKind: .Unknown}
+pub fn element(reg: Registry, ty: Type) -> Type {
+    if ty.kind == .Args { return primitive(.Str) }
+    // An untyped empty vector may temporarily exist before its first element
+    // is inferred; it owns no element storage yet.
+    if ty.decl < 0 { return primitive(.Unknown) }
+    assert(ty.kind == .Vec || ty.kind == .Optional || ty.kind == .Slice ||
+        ty.kind == .Map || ty.kind == .Set || ty.kind == .Heap)
+    return reg.elements[ty.decl]
+}
+
+pub fn unary(reg: inout Registry, kind: BasicType, item: Type) -> Type {
+    assert(kind == .Vec || kind == .Optional || kind == .Slice ||
+        kind == .Map || kind == .Set || kind == .Heap)
+    if item.kind == .Unknown { return Type{kind: kind, elementKind: .Unknown} }
+    var index = -1
+    var i = 0
+    while i < reg.elements.len() {
+        if same(reg.elements[i], item) {
+            index = i
+            break
+        }
+        i += 1
+    }
+    if index < 0 {
+        index = reg.elements.len()
+        reg.elements.push(item)
+    }
+    let result = Type{kind: kind, decl: index, elementKind: item.kind, elementDecl: item.decl}
+    for known in reg.unaries {
+        if same(known, result) { return known }
+    }
+    reg.unaries.push(result)
+    return result
 }
 
 pub fn resultOk(reg: Registry, ty: Type) -> Type {
@@ -85,15 +126,14 @@ pub fn same(a: Type, b: Type) -> bool {
     if a.kind != b.kind { return false }
     if a.kind == .Named || a.kind == .Result || a.kind == .Tuple || a.kind == .StdError { return a.decl == b.decl }
     if a.kind == .Vec || a.kind == .Optional || a.kind == .Slice || a.kind == .Map || a.kind == .Set || a.kind == .Heap {
-        return a.elementKind == b.elementKind &&
-            ((a.elementKind != .Named && a.elementKind != .Tuple) || a.elementDecl == b.elementDecl)
+        return a.decl == b.decl
     }
     return true
 }
 
 pub fn owned(reg: Registry, ty: Type) -> bool {
     if ty.kind == .String || ty.kind == .Vec || ty.kind == .Map || ty.kind == .Set || ty.kind == .Heap { return true }
-    if ty.kind == .Optional { return owned(reg, element(ty)) }
+    if ty.kind == .Optional { return owned(reg, element(reg, ty)) }
     if ty.kind == .Tuple {
         for index in 0..tupleCount(reg, ty) {
             if owned(reg, tupleElement(reg, ty, index)) { return true }
@@ -106,9 +146,41 @@ pub fn owned(reg: Registry, ty: Type) -> bool {
     return ty.kind == .Named && reg.entries[ty.decl].owned
 }
 
-// Values that point into data they do not own: str, Vec[str] and []T in this subset.
-pub fn carriesBorrow(ty: Type) -> bool {
-    return ty.kind == .Str || ty.kind == .Slice || (ty.kind == .Vec && ty.elementKind == .Str)
+// Aggregate fields cannot carry borrows, so Named is a leaf. Anonymous
+// containers and products preserve every nested view in their contents.
+pub fn carriesBorrow(reg: Registry, ty: Type) -> bool {
+    if ty.kind == .Str || ty.kind == .Slice || ty.kind == .Args { return true }
+    if ty.kind == .Vec || ty.kind == .Optional || ty.kind == .Map || ty.kind == .Set || ty.kind == .Heap {
+        return carriesBorrow(reg, element(reg, ty))
+    }
+    if ty.kind == .Tuple {
+        for i in 0..tupleCount(reg, ty) {
+            if carriesBorrow(reg, tupleElement(reg, ty, i)) { return true }
+        }
+    }
+    if ty.kind == .Result {
+        return carriesBorrow(reg, resultOk(reg, ty)) || carriesBorrow(reg, resultError(reg, ty))
+    }
+    return false
+}
+
+// Named cloneability is a monotone fixed point, allowing recursive Vec edges
+// without recursing through a nominal cycle while checking this predicate.
+pub fn cloneable(reg: Registry, ty: Type) -> bool {
+    if ty.kind == .Heap { return false }
+    if ty.kind == .Named { return reg.entries[ty.decl].cloneable }
+    if ty.kind == .Vec || ty.kind == .Optional || ty.kind == .Map || ty.kind == .Set {
+        return cloneable(reg, element(reg, ty))
+    }
+    if ty.kind == .Tuple {
+        for i in 0..tupleCount(reg, ty) {
+            if !cloneable(reg, tupleElement(reg, ty, i)) { return false }
+        }
+    }
+    if ty.kind == .Result {
+        return cloneable(reg, resultOk(reg, ty)) && cloneable(reg, resultError(reg, ty))
+    }
+    return true
 }
 
 pub fn fieldOf(reg: Registry, decl: int, index: int) -> Field {
@@ -129,73 +201,83 @@ pub fn cType(t: Type) -> String {
     if t.kind == .Named { return support.join2("sh_type_", support.decimal(t.decl)) }
     if t.kind == .Result { return support.join2("sh_result_", support.decimal(t.decl)) }
     if t.kind == .Tuple { return support.join2("sh_tuple_", support.decimal(t.decl)) }
-    if t.kind == .Optional {
-        if t.elementKind == .Int { return "sh_optional_int".toString() }
-        if t.elementKind == .Byte { return "sh_optional_byte".toString() }
-        if t.elementKind == .Bool { return "sh_optional_bool".toString() }
-        if t.elementKind == .String { return "sh_optional_string".toString() }
-        if t.elementKind == .Named { return support.join2("sh_optional_", support.decimal(t.elementDecl)) }
-        if t.elementKind == .Tuple { return support.join2("sh_optional_tuple_", support.decimal(t.elementDecl)) }
-    }
+    if t.kind == .Optional { return support.join2("sh_optional_", support.decimal(t.decl)) }
     return "void".toString()
 }
 
-// A tuple signature is a radix representation with a leading 1 sentinel.
-// Atomic digits are nonzero and less than radix: int=1, byte=2, bool=3,
-// String=4, named type k=k+5. Registry names are complete before any tuple is resolved,
-// so the radix is stable. Overflow is unsupported, never truncation or hashing.
-pub fn tuple(reg: Registry, ts: Vec[Token], token: int, items: []Type) -> Type {
-    if items.len() == 0 {
-        lexer.fail(ts, token, "U0001", "empty tuples use the unit value in this subset")
-    }
-    let radix = reg.entries.len() + 5
-    var signature = 1
+// Structural identity is interned without radix limits, truncation or hashes.
+// Child Type handles are complete, including nested products and containers.
+pub fn tuple(reg: inout Registry, ts: Vec[Token], token: int, items: []Type) -> Type {
+    if items.len() == 0 { lexer.fail(ts, token, "U0001", "empty tuples use the unit value") }
     for item in items {
-        var digit = 0
-        if item.kind == .Int { digit = 1
-        } else if item.kind == .Byte { digit = 2
-        } else if item.kind == .Bool { digit = 3
-        } else if item.kind == .String { digit = 4
-        } else if item.kind == .Named && !owned(reg, item) {
-            digit = item.decl + 5
-        } else {
-            lexer.fail(ts, token, "U0001", "tuples require flat int, byte, bool, String or Copy named elements in this subset")
-        }
-        if signature > (9223372036854775807 - digit) / radix {
-            lexer.fail(ts, token, "U0001", "tuple type exceeds the selfhost structural signature limit")
-        }
-        signature = signature * radix + digit
+        if item.kind == .Unit { lexer.fail(ts, token, "E0001", "a tuple element cannot be unit") }
+        if item.kind == .Unknown { lexer.fail(ts, token, "E0001", "cannot infer a tuple element type") }
     }
-    return Type{kind: .Tuple, decl: signature, elementKind: .Unknown}
+    var i = 0
+    while i < reg.tuples.len() {
+        let node = reg.tuples[i]
+        var equal = node.count == items.len()
+        var j = 0
+        while equal && j < node.count {
+            if !same(reg.tupleItems[node.start + j], items[j]) { equal = false }
+            j += 1
+        }
+        if equal { return Type{kind: .Tuple, decl: i, elementKind: .Unknown} }
+        i += 1
+    }
+    let index = reg.tuples.len()
+    let first = reg.tupleItems.len()
+    for item in items { reg.tupleItems.push(item) }
+    reg.tuples.push(TupleInfo{start: first, count: items.len()})
+    return Type{kind: .Tuple, decl: index, elementKind: .Unknown}
 }
 
 pub fn tupleCount(reg: Registry, ty: Type) -> int {
-    let radix = reg.entries.len() + 5
-    var signature = ty.decl
-    var count = 0
-    while signature > 1 {
-        signature /= radix
-        count += 1
-    }
-    return count
+    return reg.tuples[ty.decl].count
 }
 
 pub fn tupleElement(reg: Registry, ty: Type, index: int) -> Type {
-    let count = tupleCount(reg, ty)
-    assert(index >= 0 && index < count)
-    let radix = reg.entries.len() + 5
-    var signature = ty.decl
-    var rest = count - index - 1
-    while rest > 0 {
-        signature /= radix
-        rest -= 1
+    let node = reg.tuples[ty.decl]
+    assert(index >= 0 && index < node.count)
+    return reg.tupleItems[node.start + index]
+}
+
+pub fn layoutTypes(reg: Registry) -> Vec[Type] {
+    var result: Vec[Type] = []
+    for i in 0..reg.entries.len() { result.push(Type{kind: .Named, decl: i, elementKind: .Unknown}) }
+    for i in 0..reg.tuples.len() { result.push(Type{kind: .Tuple, decl: i, elementKind: .Unknown}) }
+    for i in 0..reg.results.len() { result.push(Type{kind: .Result, decl: i, elementKind: .Unknown}) }
+    for ty in reg.unaries { if ty.kind == .Optional { result.push(ty) } }
+    return result
+}
+
+pub fn layoutDependencyCount(reg: Registry, ty: Type) -> int {
+    if ty.kind == .Named { return reg.entries[ty.decl].fieldCount }
+    if ty.kind == .Tuple { return tupleCount(reg, ty) }
+    if ty.kind == .Optional { return 1 }
+    if ty.kind == .Result { return 2 }
+    return 0
+}
+
+pub fn layoutDependency(reg: Registry, ty: Type, index: int) -> Type {
+    assert(index >= 0 && index < layoutDependencyCount(reg, ty))
+    if ty.kind == .Named { return fieldOf(reg, ty.decl, index).ty }
+    if ty.kind == .Tuple { return tupleElement(reg, ty, index) }
+    if ty.kind == .Optional { return element(reg, ty) }
+    if index == 0 { return resultOk(reg, ty) }
+    return resultError(reg, ty)
+}
+
+pub fn byValueReady(reg: Registry, ty: Type, done: []Type) -> bool {
+    for i in 0..layoutDependencyCount(reg, ty) {
+        let dep = layoutDependency(reg, ty, i)
+        if dep.kind == .Named || dep.kind == .Tuple || dep.kind == .Optional || dep.kind == .Result {
+            var found = false
+            for known in done { if same(dep, known) { found = true } }
+            if !found { return false }
+        }
     }
-    let digit = signature % radix
-    if digit == 1 { return primitive(.Int) }
-    if digit == 2 { return primitive(.Byte) }
-    if digit == 3 { return primitive(.Bool) }
-    if digit == 4 { return primitive(.String) }
-    return Type{kind: .Named, decl: digit - 5, elementKind: .Unknown}
+    return true
 }
 
 pub fn describe(reg: Registry, ts: Vec[Token], t: Type) -> String {
@@ -206,13 +288,13 @@ pub fn describe(reg: Registry, ts: Vec[Token], t: Type) -> String {
     if t.kind == .String { return "String".toString() }
     if t.kind == .StdError { return standardErrorName(t.decl).toString() }
     if t.kind == .Utf8Error { return "Utf8Error".toString() }
-    if t.kind == .Vec { return support.join3("Vec[", describe(reg, ts, element(t)), "]") }
-    if t.kind == .Heap { return support.join3("Heap[", describe(reg, ts, element(t)), "]") }
-    if t.kind == .Optional { return support.join2("?", describe(reg, ts, element(t))) }
-    if t.kind == .Map { return support.join3("Map[String, ", describe(reg, ts, element(t)), "]") }
+    if t.kind == .Vec { return support.join3("Vec[", describe(reg, ts, element(reg, t)), "]") }
+    if t.kind == .Heap { return support.join3("Heap[", describe(reg, ts, element(reg, t)), "]") }
+    if t.kind == .Optional { return support.join2("?", describe(reg, ts, element(reg, t))) }
+    if t.kind == .Map { return support.join3("Map[String, ", describe(reg, ts, element(reg, t)), "]") }
     if t.kind == .Set { return "Set[String]".toString() }
     if t.kind == .Args { return "[]str".toString() }
-    if t.kind == .Slice { return support.join2("[]", describe(reg, ts, element(t))) }
+    if t.kind == .Slice { return support.join2("[]", describe(reg, ts, element(reg, t))) }
     if t.kind == .Unit { return "()".toString() }
     if t.kind == .Tuple {
         var text = "(".toString()
@@ -311,7 +393,7 @@ pub fn variantPayloadCount(reg: Registry, ty: Type, variant: int) -> int {
 
 pub fn variantField(reg: Registry, ty: Type, variant: int, index: int) -> Field {
     if ty.kind == .StdError { return Field{name: -1, ty: primitive(.Int)} }
-    if ty.kind == .Optional { return Field{name: -1, ty: element(ty)} }
+    if ty.kind == .Optional { return Field{name: -1, ty: element(reg, ty)} }
     if ty.kind == .Result {
         if variant == 1 { return Field{name: -1, ty: resultOk(reg, ty)} }
         return Field{name: -1, ty: resultError(reg, ty)}
@@ -565,24 +647,17 @@ fn unsupportedType(name: str) -> bool {
         name == "Heap" || name == "Deque"
 }
 
-pub fn vector(ts: Vec[Token], token: int, elem: Type) -> Type {
+pub fn vector(reg: inout Registry, ts: Vec[Token], token: int, elem: Type) -> Type {
     if elem.kind == .Unknown {
         lexer.fail(ts, token, "E0001", "cannot infer the vector element type")
     }
-    if elem.kind == .Vec {
-        if elem.elementKind != .Int {
-            lexer.fail(ts, token, "U0001", "nested vectors other than Vec[Vec[int]] are outside the selfhost subset")
-        }
-        return Type{kind: .Vec, elementKind: .Vec}
+    if elem.kind == .Unit {
+        lexer.fail(ts, token, "U0001", "vectors of unit are outside the selfhost subset")
     }
-    if elem.kind != .Int && elem.kind != .Byte && elem.kind != .Bool && elem.kind != .String &&
-        elem.kind != .Str && elem.kind != .Named {
-        lexer.fail(ts, token, "U0001", "this vector element type is outside the selfhost subset")
-    }
-    return Type{kind: .Vec, elementKind: elem.kind, elementDecl: elem.decl}
+    return unary(&reg, .Vec, elem)
 }
 
-pub fn heap(reg: Registry, ts: Vec[Token], token: int, elem: Type) -> Type {
+pub fn heap(reg: inout Registry, ts: Vec[Token], token: int, elem: Type) -> Type {
     if !reg.files[fileOf(reg, token)].importsCollections {
         lexer.fail(ts, token, "E0010", "Heap requires use std/collections")
     }
@@ -592,21 +667,20 @@ pub fn heap(reg: Registry, ts: Vec[Token], token: int, elem: Type) -> Type {
     if tupleElement(reg, elem, 0).kind != .String || tupleElement(reg, elem, 1).kind != .Int {
         lexer.fail(ts, token, "U0001", "only Heap[(String, int)] is in the selfhost subset")
     }
-    return Type{kind: .Heap, elementKind: elem.kind, elementDecl: elem.decl}
+    return unary(&reg, .Heap, elem)
 }
 
-pub fn optional(_reg: Registry, ts: Vec[Token], token: int, elem: Type) -> Type {
+pub fn optional(reg: inout Registry, ts: Vec[Token], token: int, elem: Type) -> Type {
     if elem.kind == .Unknown {
         lexer.fail(ts, token, "E0001", "cannot infer the Optional payload type")
     }
-    if elem.kind != .Int && elem.kind != .Byte && elem.kind != .Bool && elem.kind != .String &&
-        elem.kind != .Named && elem.kind != .Tuple {
-        lexer.fail(ts, token, "U0001", "this Optional payload type is outside the selfhost subset")
+    if elem.kind == .Unit {
+        lexer.fail(ts, token, "U0001", "Optional unit payloads are outside the selfhost subset")
     }
-    return Type{kind: .Optional, elementKind: elem.kind, elementDecl: elem.decl}
+    return unary(&reg, .Optional, elem)
 }
 
-pub fn resolve(reg: Registry, ts: Vec[Token], syn: TypeRef) -> Type {
+pub fn resolve(reg: inout Registry, ts: Vec[Token], syn: TypeRef) -> Type {
     if syn.kind == .Result {
         return Type{kind: .Result, decl: reg.resultRefs[syn.result], elementKind: .Unknown}
     }
@@ -614,45 +688,24 @@ pub fn resolve(reg: Registry, ts: Vec[Token], syn: TypeRef) -> Type {
         var items: Vec[Type] = []
         for index in 0..syn.tupleCount {
             let part = reg.tupleAtoms[syn.tupleStart + index]
-            if part.kind == .Tuple || part.kind == .Optional || part.kind == .Result ||
-                part.kind == .Vec || part.kind == .Slice || part.kind == .Map || part.kind == .Set || part.kind == .Heap {
-                lexer.fail(ts, syn.name, "U0001", "nested tuples and tuple container payloads are outside the selfhost subset")
-            }
-            items.push(resolve(reg, ts, part))
+            items.push(resolve(&reg, ts, part))
         }
-        return tuple(reg, ts, syn.name, items)
+        return tuple(&reg, ts, syn.name, items)
     }
-    if syn.kind == .Optional {
-        let elem = resolve(reg, ts, TypeRef{kind: syn.elementKind,
-            name: syn.elementName, elementKind: .Unknown,
-            tupleStart: syn.tupleStart, tupleCount: syn.tupleCount})
-        return optional(reg, ts, syn.name, elem)
-    }
-    if syn.kind == .Vec {
-        if syn.elementKind == .Vec { return Type{kind: .Vec, elementKind: .Vec} }
-        let elem = resolve(reg, ts, TypeRef{kind: syn.elementKind,
-            name: syn.elementName, elementKind: .Unknown})
-        return vector(ts, syn.elementName, elem)
-    }
-    if syn.kind == .Heap {
-        let elem = resolve(reg, ts, TypeRef{kind: syn.elementKind,
-            name: syn.elementName, elementKind: .Unknown,
-            tupleStart: syn.tupleStart, tupleCount: syn.tupleCount})
-        return heap(reg, ts, syn.name, elem)
-    }
-    if syn.kind == .Map {
-        // mapType() admitted only scalar values.
-        return Type{kind: .Map, elementKind: syn.elementKind}
-    }
-    if syn.kind == .Set { return Type{kind: .Set, elementKind: .String} }
-    if syn.kind == .Slice {
-        let elem = resolve(reg, ts, TypeRef{kind: syn.elementKind,
-            name: syn.elementName, elementKind: .Unknown})
-        if elem.kind != .Int && elem.kind != .Byte && elem.kind != .Bool && elem.kind != .Str &&
-            elem.kind != .String && elem.kind != .Named {
-            lexer.fail(ts, syn.elementName, "U0001", "slices of this element type are outside the selfhost subset")
+    if syn.kind == .Optional || syn.kind == .Vec || syn.kind == .Heap ||
+        syn.kind == .Map || syn.kind == .Set || syn.kind == .Slice {
+        assert(syn.child >= 0 && syn.child < reg.typeArgs.len())
+        let child = reg.typeArgs[syn.child]
+        let elem = resolve(&reg, ts, child)
+        if syn.kind == .Optional { return optional(&reg, ts, syn.name, elem) }
+        if syn.kind == .Vec { return vector(&reg, ts, syn.elementName, elem) }
+        if syn.kind == .Heap { return heap(&reg, ts, syn.name, elem) }
+        // The parser retains the existing Map key/value and Set key contract.
+        // Slice has erased storage but keeps its complete element identity.
+        if syn.kind == .Slice && elem.kind == .Unit {
+            lexer.fail(ts, syn.elementName, "U0001", "slices of unit are outside the selfhost subset")
         }
-        return Type{kind: .Slice, elementKind: elem.kind, elementDecl: elem.decl}
+        return unary(&reg, syn.kind, elem)
     }
     if syn.kind != .Named { return primitive(syn.kind) }
     let builtin = builtinType(reg, ts, syn.name)
@@ -681,25 +734,16 @@ pub fn resolve(reg: Registry, ts: Vec[Token], syn: TypeRef) -> Type {
 
 fn collectResults(p: Program, ts: Vec[Token], reg: inout Registry) {
     var i = 0
+    // The parser appends a Result after parsing its children. This postorder
+    // makes every nested anonymous result reference available before its parent.
     while i < p.resultTypes.len() {
         let syntax = p.resultTypes[i]
-        // Result annotations are collected before named ownership is propagated.
-        // Reject the combination before resolving any Optional payload here.
-        if syntax.ok.kind == .Optional || syntax.error.kind == .Optional {
-            lexer.fail(ts, syntax.errorToken, "U0001", "Optional/Result combinations are outside the selfhost subset")
-        }
-        if syntax.ok.kind == .Tuple || syntax.error.kind == .Tuple {
-            lexer.fail(ts, syntax.errorToken, "U0001", "Tuple/Result combinations are outside the selfhost subset")
-        }
-        if syntax.ok.kind == .Heap || syntax.error.kind == .Heap {
-            lexer.fail(ts, syntax.errorToken, "U0001", "Heap/Result combinations are outside the selfhost subset")
-        }
-        let ok = resolve(reg, ts, syntax.ok)
-        let error = resolve(reg, ts, syntax.error)
+        let ok = resolve(&reg, ts, syntax.ok)
+        let error = resolve(&reg, ts, syntax.error)
         if ok.kind == .Result || error.kind == .Result || error.kind == .Unit {
             lexer.fail(ts, syntax.errorToken, "E0001", "a result needs a non-Result success type and a non-unit error type")
         }
-        if carriesBorrow(error) {
+        if carriesBorrow(reg, error) {
             lexer.fail(ts, syntax.errorToken, "E0301", "an error value cannot hold a borrowed view; use String")
         }
         let found = internResult(&reg, ok, error)
@@ -730,6 +774,8 @@ fn checkDefault(p: Program, reg: Registry, ts: Vec[Token], item: Field) {
         if item.ty.kind == .String { actual = primitive(.String) } else {
             actual = primitive(.Str)
         }
+    } else if e.kind == .None {
+        if item.ty.kind == .Optional { actual = item.ty }
     } else if e.kind == .Vector && e.argCount == 0 && e.elementKind == .Unknown {
         if item.ty.kind == .Vec || item.ty.kind == .Set { actual = item.ty }
     } else if e.kind == .EmptyMap {
@@ -754,9 +800,22 @@ fn checkDefault(p: Program, reg: Registry, ts: Vec[Token], item: Field) {
     }
 }
 
+// For declaration ordering, descend through anonymous by-value layouts until
+// reaching a nominal leaf. Erased containers break by-value dependency edges.
+fn namedReady(reg: Registry, ty: Type, done: []bool) -> bool {
+    if ty.kind == .Named { return done[ty.decl] }
+    if ty.kind == .Tuple || ty.kind == .Optional || ty.kind == .Result {
+        for i in 0..layoutDependencyCount(reg, ty) {
+            if !namedReady(reg, layoutDependency(reg, ty, i), done) { return false }
+        }
+    }
+    return true
+}
+
 pub fn collect(p: Program, ts: Vec[Token]) -> Registry {
     var reg = Registry{}
     for atom in p.tupleAtoms { reg.tupleAtoms.push(atom) }
+    for child in p.typeArgs { reg.typeArgs.push(child) }
     var i = 0
     while i < p.files.len() {
         reg.files.push(p.files[i])
@@ -791,15 +850,6 @@ pub fn collect(p: Program, ts: Vec[Token]) -> Registry {
         var j = 0
         while j < d.fieldCount {
             let f = p.fields[d.fieldStart + j]
-            if f.ty.kind == .Optional {
-                lexer.fail(ts, f.name, "U0001", "Optional fields are outside the selfhost subset")
-            }
-            if f.ty.kind == .Tuple {
-                lexer.fail(ts, f.name, "U0001", "tuple fields are outside the selfhost subset")
-            }
-            if f.ty.kind == .Heap {
-                lexer.fail(ts, f.name, "U0001", "Heap fields are outside the selfhost subset")
-            }
             var scopeStart = fieldStart
             if d.kind == .Enum {
                 for vi in 0..d.variantCount {
@@ -815,8 +865,8 @@ pub fn collect(p: Program, ts: Vec[Token]) -> Registry {
                 }
                 k += 1
             }
-            let ty = resolve(reg, ts, f.ty)
-            if carriesBorrow(ty) {
+            let ty = resolve(&reg, ts, f.ty)
+            if carriesBorrow(reg, ty) {
                 lexer.fail(ts, f.name, "E0301", "an aggregate field cannot store a borrowed view; use an owned value")
             }
             if ty.kind == .Unit {
@@ -871,7 +921,7 @@ pub fn collect(p: Program, ts: Vec[Token]) -> Registry {
                 var j = 0
                 while j < reg.entries[i].fieldCount {
                     let ty = fieldOf(reg, i, j).ty
-                    if ty.kind == .Named && !done[ty.decl] { ready = false }
+                    if !namedReady(reg, ty, done) { ready = false }
                     j += 1
                 }
                 if ready {
@@ -902,6 +952,22 @@ pub fn collect(p: Program, ts: Vec[Token]) -> Registry {
         }
         reg.entries[index].owned = hasOwned
         i += 1
+    }
+    // Cloneability has indirect edges too: a Heap anywhere inside a field
+    // disables cloning of that nominal value, including through recursive Vecs.
+    var changed = true
+    while changed {
+        changed = false
+        for index in 0..reg.entries.len() {
+            if reg.entries[index].cloneable {
+                for field in 0..reg.entries[index].fieldCount {
+                    if !cloneable(reg, fieldOf(reg, index, field).ty) {
+                        reg.entries[index].cloneable = false
+                        changed = true
+                    }
+                }
+            }
+        }
     }
     return reg
 }

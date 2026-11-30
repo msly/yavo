@@ -43,6 +43,8 @@ def main():
     parser.add_argument('--role',choices=('stage0','selfhost'),default='selfhost')
     parser.add_argument('--zig',type=Path)
     parser.add_argument('--output',type=Path)
+    parser.add_argument('--manifest',type=Path,default=FIXTURES/'cases.json',
+                        help='handwritten fixed expectations; defaults to the batch53 pattern suite')
     parser.add_argument('--checks-only',action='store_true')
     parser.add_argument('--mode',choices=('debug','release'),action='append')
     parser.add_argument('--case',action='append')
@@ -63,16 +65,20 @@ def main():
     output.mkdir(parents=True,exist_ok=True);work=Path(tempfile.mkdtemp(prefix='run-',dir=output))
     env=dict(os.environ,YAVO_NO_CACHE='1',YAVO_ALLOC_CHECK='1')
     for key in ('YAVO_CC','YAVO_CACHE_TRACE','YAVO_UPDATE_BASELINE'):env.pop(key,None)
-    manifest=json.loads((FIXTURES/'cases.json').read_bytes())
+    manifest_path=args.manifest.resolve()
+    manifest=json.loads(manifest_path.read_bytes())
     pool=manifest['originals'] if args.originals else manifest['cases']
     cases=[c for c in pool if not args.case or c['id'] in args.case]
     def source(c):return ROOT/c['repository_file'] if 'repository_file' in c else ROOT/'selfhost/tests'/c['file']
     if not cases or args.case and set(args.case)!={c['id'] for c in cases}:raise ValueError('unknown/empty cases')
+    for c in cases:
+        if 'source_sha256' in c and execution.digest(source(c))!=c['source_sha256']:
+            raise ValueError('frozen original source identity changed: '+c['id'])
     modes=args.mode or ['debug','release'];zig=args.zig.resolve() if args.zig else None
     if not args.checks_only and not zig:raise ValueError('--zig required for executable checks')
     report={'schema':'yavo-patterns53-verification/1','role':args.role,'work':str(work),
       'recorded_at_utc':datetime.datetime.now(datetime.timezone.utc).isoformat(),
-      'inputs':{'compiler':execution.identity(compiler),'manifest':execution.identity(FIXTURES/'cases.json'),
+      'inputs':{'compiler':execution.identity(compiler),'manifest':execution.identity(manifest_path),
         'runtime':execution.identity(ROOT/'compiler/runtime/yavo_rt.h'),'harness':execution.identity(Path(__file__)),
         'sources':{str(source(c).relative_to(ROOT)):execution.identity(source(c)) for c in cases},
         'auxiliary':{f:execution.identity(ROOT/f) for c in cases for f in c.get('auxiliary_files',[])+[c[k] for k in ('stdin_file','stdout_file') if k in c]}},

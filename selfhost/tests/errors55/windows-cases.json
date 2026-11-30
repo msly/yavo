@@ -1,0 +1,102 @@
+{
+  "schema": "yavo-windows-errors55-cases/1",
+  "case_count": 4,
+  "original_frozen_case_count": 48,
+  "original_windows_applicable": 46,
+  "source": "windows_driver.yv",
+  "source_sha256": "228f6f8f5b7eb78e25b8319cd40210f34426f2120301e31c276642aaafe36a49",
+  "contract_sha256": "ae065fd4f6af0af5f596365caca71cd0a0a351b4e055df1cd35253470d03e3e0",
+  "cases": [
+    {
+      "id": "env_unicode",
+      "mode": "env",
+      "args": [
+        "YAVO_ERRORS55_VALUE"
+      ],
+      "files": {},
+      "stdin_hex": "",
+      "environment": {
+        "YAVO_ERRORS55_VALUE": {
+          "utf16le_hex": "e900496c3dd842de"
+        }
+      },
+      "counterpart_of": "env_invalid_utf8",
+      "platforms": [
+        "win32"
+      ],
+      "expected": {
+        "exit": 0,
+        "stdout_hex": "656e763ac3a9e6b189f09f99820a",
+        "stderr_hex": "",
+        "files_after": {}
+      }
+    },
+    {
+      "id": "env_invalid_utf16_high",
+      "mode": "env",
+      "args": [
+        "YAVO_ERRORS55_VALUE"
+      ],
+      "files": {},
+      "stdin_hex": "",
+      "environment": {
+        "YAVO_ERRORS55_VALUE": {
+          "utf16le_hex": "610000d8"
+        }
+      },
+      "counterpart_of": "env_invalid_utf8",
+      "platforms": [
+        "win32"
+      ],
+      "expected": {
+        "exit": 0,
+        "stdout_hex": "6f733a696f3a313131330a",
+        "stderr_hex": "",
+        "files_after": {}
+      }
+    },
+    {
+      "id": "env_invalid_utf16_low",
+      "mode": "env",
+      "args": [
+        "YAVO_ERRORS55_VALUE"
+      ],
+      "files": {},
+      "stdin_hex": "",
+      "environment": {
+        "YAVO_ERRORS55_VALUE": {
+          "utf16le_hex": "610000dc"
+        }
+      },
+      "counterpart_of": "env_invalid_utf8",
+      "platforms": [
+        "win32"
+      ],
+      "expected": {
+        "exit": 0,
+        "stdout_hex": "6f733a696f3a313131330a",
+        "stderr_hex": "",
+        "files_after": {}
+      }
+    },
+    {
+      "id": "stdin_write_pipe_error",
+      "mode": "stdin",
+      "args": [],
+      "files": {},
+      "stdin_hex": "",
+      "environment": {},
+      "stdin_error": "win32-pipe-write-end",
+      "counterpart_of": "stdin_read_error",
+      "platforms": [
+        "win32"
+      ],
+      "expected": {
+        "exit": 0,
+        "stdout_hex": "696f3a696f3a350a",
+        "stderr_hex": "",
+        "files_after": {}
+      }
+    }
+  ]
+}

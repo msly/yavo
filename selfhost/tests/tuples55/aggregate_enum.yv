@@ -1,0 +1,13 @@
+struct Record { pair: ((String, int), Vec[int]) }
+enum Packet { Data(value: Record, extra: (String, int)), End }
+fn make() -> Packet {
+    return Packet.Data(Record{pair: (("payload".toString(), 3), [5, 7])}, ("tail".toString(), 11))
+}
+fn main() {
+    match make() {
+        .Data(record, extra) => println("${record.pair.0.0}:${record.pair.1[1]}:${extra.0}:${extra.1}")
+        .End => println("end")
+    }
+    let record = Record{pair: (("kept".toString(), 13), [17])}
+    println("${record.pair.0.0}:${record.pair.1[0]}")
+}

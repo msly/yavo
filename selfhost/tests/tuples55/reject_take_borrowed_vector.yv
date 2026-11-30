@@ -1,0 +1,7 @@
+fn escape() -> Vec[(str, int)] of static {
+    let owner = "abc".toString()
+    var values = [(owner.trim(), 1)]
+    return take(&values)
+}
+fn main() { let values = escape()
+    println(values[0].0) }

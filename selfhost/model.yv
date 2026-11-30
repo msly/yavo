@@ -30,12 +30,12 @@ pub struct TypeRef {
     result: int = -1
     tupleStart: int = -1
     tupleCount: int = 0
+    child: int = -1
 }
 
-// Vec, Heap and Optional share the flat elementKind/elementName representation.
-// Flat tuple members index Program.tupleAtoms; Optional tuples carry the same
-// tupleStart/tupleCount, as do Heap elements, so TypeRef remains Copy. A Vec
-// whose elementKind is Vec denotes exactly Vec[Vec[int]]; other nesting stays out.
+// Tuple members index Program.tupleAtoms. Container children index
+// Program.typeArgs, preserving the complete child reference at every depth.
+// elementKind/elementName retain source-dispatch hints; child owns the meaning.
 
 // Result payloads are non-Result types. The syntax pool keeps TypeRef Copy.
 pub struct ResultRef {
@@ -187,6 +187,7 @@ pub enum StmtKind {
     ForRange
     ForEach
     Match
+    TupleBind
 }
 
 // body/otherwise index Program.lists. For loops keep the first binding token in
@@ -205,6 +206,8 @@ pub struct Statement {
     bodyCount: int = 0
     elseStart: int = 0
     elseCount: int = 0
+    nameStart: int = 0
+    nameCount: int = 0
 }
 
 pub struct Parameter {
@@ -265,6 +268,7 @@ pub struct Program {
     variants: Vec[VariantDecl] = []
     resultTypes: Vec[ResultRef] = []
     tupleAtoms: Vec[TypeRef] = []
+    typeArgs: Vec[TypeRef] = []
     stringParts: Vec[StringPart] = []
     matchArms: Vec[MatchArm] = []
     patterns: Vec[Pattern] = []

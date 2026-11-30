@@ -1,0 +1,87 @@
+{
+  "schema": "yavo-tuples55-originals/1",
+  "description": "Seven actually unlocked original module graphs covering 17 paths, plus two modeled candidates retained as explicit io.readLine boundaries. Sources unchanged; stdin/stdout expectations authored independently and cross-checked with stage0.",
+  "cases": [],
+  "originals": [
+    {
+      "id": "p0_tuples",
+      "kind": "run",
+      "repository_file": "compiler/tests/p0/run_tuples.yv",
+      "source_sha256": "25be9f2424ed3db49bd4fd4a99357226059adb2386f64930b4d636b9601914ed",
+      "stdout": "1 9\n5 5\nkey -> value\nb:2\na:1\nx 5\ndropme\n2 n\n4 four\n"
+    },
+    {
+      "id": "original_eval",
+      "kind": "unsupported",
+      "repository_file": "experiments/coldstart-2026-11-19/programs/T04.yv",
+      "source_sha256": "5735450261dcdc913ecf65ee2846e50b7864102d169427a670c2630ff96ea9e5",
+      "stdout": "7\nerror: division by zero\nerror: bad token 'x'\nerror: stack underflow\nerror: leftover values\n",
+      "stdin_file": "selfhost/tests/tuples55/eval.in",
+      "diagnostic": "U0001",
+      "remaining_blockers": [
+        "io_read_line"
+      ],
+      "reason": "Original modeled tuple/composition candidate remains blocked by the independent standard io.readLine capability. Preserve its source and stage0 I/O expectation; do not count it as an unlocked entry."
+    },
+    {
+      "id": "original_inventory",
+      "kind": "unsupported",
+      "repository_file": "experiments/coldstart-2026-11-19/programs/T06.yv",
+      "source_sha256": "af14ba5b21a120d22a8b33ba6cc32780d91668bb948e60c200b5af9db0fdcd56",
+      "stdout": "error: not enough pear\napple 3\npear 2\napple 2\nerror: unknown command 'noop'\n",
+      "stdin_file": "selfhost/tests/tuples55/inventory.in",
+      "diagnostic": "U0001",
+      "remaining_blockers": [
+        "io_read_line"
+      ],
+      "reason": "Original modeled tuple/composition candidate remains blocked by the independent standard io.readLine capability. Preserve its source and stage0 I/O expectation; do not count it as an unlocked entry."
+    },
+    {
+      "id": "original_regions_a",
+      "kind": "run",
+      "repository_file": "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T05/final/main.yv",
+      "source_sha256": "abc5107de2c6b4248ac7a33e552bcce9dea8747d90580761503905e6f8047ad0",
+      "stdout": "components: 2\n1: area=3 perimeter=8 box=0,0:1,1\n2: area=4 perimeter=10 box=0,3:2,4\nlargest: 2\n",
+      "stdin_file": "selfhost/tests/tuples55/regions.in"
+    },
+    {
+      "id": "original_regions_b",
+      "kind": "run",
+      "repository_file": "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T05/final/main.yv",
+      "source_sha256": "88dd618f2f543c5327a4c3981eab2822b78d1690f8203556ca4c91b8aa6adba9",
+      "stdout": "components: 2\n1: area=3 perimeter=8 box=0,0:1,1\n2: area=4 perimeter=10 box=0,3:2,4\nlargest: 2\n",
+      "stdin_file": "selfhost/tests/tuples55/regions.in"
+    },
+    {
+      "id": "original_huffman",
+      "kind": "run",
+      "repository_file": "experiments/coldstart-2026-11-21-r4/yavo/T12.yv",
+      "source_sha256": "e7144ff59e8804616f3ba357ca76b97d6d3878b7f58e3f954b7d4e7209acddcb",
+      "stdout": "a 3 0\nb 2 11\nc 1 10\nbits: 9\ndepth: 2\n",
+      "stdin_file": "selfhost/tests/tuples55/huffman.in"
+    },
+    {
+      "id": "original_borrowed_container",
+      "kind": "run",
+      "repository_file": "yavo-tests/check/T-O4p.yv",
+      "source_sha256": "7b9a4b9d97be43d57b34946ddb0fd32eced5663dbda3b52ffb9ce348933396db",
+      "stdout": "1\n"
+    },
+    {
+      "id": "original_csv_a",
+      "kind": "run",
+      "repository_file": "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T02/final/main.yv",
+      "source_sha256": "0efc1ea3b4ccfd24c349ed01dcdfe1919373531611b6ca156b96988368751f10",
+      "stdout": "1: 3\n1:a\n3:b,c\n0:\n2: 2\n3:x\"y\n1:z\n3: invalid\n4: invalid\n",
+      "stdin_file": "selfhost/tests/tuples55/csv.in"
+    },
+    {
+      "id": "original_csv_b",
+      "kind": "run",
+      "repository_file": "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T02/final/main.yv",
+      "source_sha256": "8e03caaec0bf7d2b8ccef92b9ab485035fc91cd88d8e8c159f224df178c470f7",
+      "stdout": "1: 3\n1:a\n3:b,c\n0:\n2: 2\n3:x\"y\n1:z\n3: invalid\n4: invalid\n",
+      "stdin_file": "selfhost/tests/tuples55/csv.in"
+    }
+  ]
+}

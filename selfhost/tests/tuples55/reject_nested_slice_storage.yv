@@ -1,0 +1,11 @@
+fn asSlice(values: []int) -> []int of values { return values }
+fn wrap(values: Vec[int]) -> ([]int, int) of values {
+    return (asSlice(values), 0)
+}
+fn escape() -> ([]int, int) of static {
+    let values = [7, 9]
+    return wrap(values)
+}
+fn main() { let value = escape()
+    println(value.0[0])
+}

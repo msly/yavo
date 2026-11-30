@@ -215,6 +215,16 @@ def materialize(case, directory, contents, absolute_root=None):
 
 def _wait_process(process, timeout):
     """Reap exactly this child without losing its wait4 resource usage."""
+    if sys.platform == "win32":
+        import windows_support
+        code = process.wait(timeout=timeout)
+        try:
+            memory = windows_support.peak_working_set(process)
+            method = ("Win32 GetProcessMemoryInfo PeakWorkingSetSize (bytes); retained waited-child handle; "
+                      "single process working-set peak, not a process-tree sum or Python parent RSS")
+        except (OSError, RuntimeError, AttributeError) as error:
+            memory, method = None, "unavailable: Windows peak working-set query failed: " + str(error)
+        return code, memory, method
     if sys.platform not in ("linux", "darwin") or not hasattr(os, "wait4"):
         return (process.wait(timeout=timeout), None,
                 "unavailable: wait4 ru_maxrss is not supported by this runner on " + sys.platform)
@@ -259,12 +269,17 @@ def execute(argv, directory, cwd, environment, overrides, timeout, stdin=None, s
     actual_environment.update({str(key): str(value) for key, value in overrides.items()})
     stdout_path, stderr_path = directory / "stdout.bin", directory / "stderr.bin"
     stdin_path, stdin_handle, stdin_fd = None, None, None
+    stdin_fixture, stdin_record = None, None
     started = time.monotonic()
     timed_out, exit_code, launch_error = False, None, None
     peak_memory = None
     memory_measurement = "unavailable: command did not start or was not reaped"
     try:
-        if stdin_error:
+        if stdin_error == "win32-pipe-write-end":
+            import windows_support
+            stdin_fixture = windows_support.unreadable_stdin_pipe()
+            child_stdin, stdin_record = stdin_fixture.__enter__()
+        elif stdin_error:
             if os.name != "posix":
                 raise ValueError("directory stdin read-error probe is POSIX-only")
             stdin_path = directory / "stdin-directory"
@@ -312,6 +327,8 @@ def execute(argv, directory, cwd, environment, overrides, timeout, stdin=None, s
             stdin_handle.close()
         if stdin_fd is not None:
             os.close(stdin_fd)
+        if stdin_fixture is not None:
+            stdin_fixture.__exit__(None, None, None)
     elapsed = time.monotonic() - started
     out, err = stdout_path.read_bytes(), stderr_path.read_bytes()
     record = {"argv": arguments, "cwd": str(Path(cwd).resolve()), "environment": dict(overrides),
@@ -319,7 +336,8 @@ def execute(argv, directory, cwd, environment, overrides, timeout, stdin=None, s
               "elapsed_seconds": elapsed, "peak_process_memory_bytes": peak_memory,
               "memory_measurement": memory_measurement,
               "stdout": identity(stdout_path), "stderr": identity(stderr_path),
-              "stdin": ({"path": str(stdin_path), "kind": "directory-read-error"} if stdin_error else
+              "stdin": (stdin_record if stdin_record is not None else
+                        {"path": str(stdin_path), "kind": "directory-read-error"} if stdin_error else
                         identity(stdin_path) if stdin_path is not None else {"kind": "devnull"})}
     save(directory / "command.json", record)
     return record, out, err

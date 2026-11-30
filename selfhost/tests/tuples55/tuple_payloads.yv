@@ -1,0 +1,10 @@
+fn pass(value: sink (?String, Vec[(int, int)], int ! bool)) -> (?String, Vec[(int, int)], int ! bool) {
+    return value
+}
+fn main() {
+    let result: int ! bool = ok(19)
+    let tuple = pass((some("hello".toString()), [(2, 3)], result))
+    if let word = tuple.0 { println(word) }
+    println("${tuple.1[0].0}:${tuple.1[0].1}")
+    match tuple.2 { ok(n) => println(n), err(_) => println(0) }
+}

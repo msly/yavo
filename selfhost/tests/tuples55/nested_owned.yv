@@ -1,0 +1,11 @@
+struct Owner { text: String }
+fn forward(value: sink ((String, Vec[int]), Owner)) -> ((String, Vec[int]), Owner) {
+    return value
+}
+fn main() {
+    let original = (("nested".toString(), [2, 4, 6]), Owner{text: "owner".toString()})
+    let result = forward(original)
+    println("${result.0.0}:${result.0.1[2]}:${result.1.text}")
+    let (pair, owner) = result
+    println("${pair.1.len()}:${owner.text}")
+}

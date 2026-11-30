@@ -126,11 +126,8 @@ fn every_target_produces_the_right_binary_format() {
 fn host_runnable_target_runs_correctly() {
     let host = TARGETS
         .iter()
-        .find(|(_, os, arch)| *os == std::env::consts::OS && *arch == std::env::consts::ARCH && *os == "linux");
-    let Some((name, _, _)) = host else {
-        eprintln!("no statically linked target runs on this host; skipped");
-        return;
-    };
+        .find(|(_, os, arch)| *os == std::env::consts::OS && *arch == std::env::consts::ARCH);
+    let (name, _, _) = host.expect("native CI host must have a supported runnable target");
     let path = fixture("run_arith.yv");
     let want = expected_stdout(&std::fs::read_to_string(&path).unwrap());
     let res = yavo().arg("run").arg(&path).args(["--target", name]).output().unwrap();

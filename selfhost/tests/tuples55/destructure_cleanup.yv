@@ -1,0 +1,15 @@
+fn make(n: int) -> (String, (String, Vec[String]), String) {
+    return (format("left${n}"), (format("middle${n}"), ["item".toString()]), format("right${n}"))
+}
+fn early(flag: bool) -> String {
+    let (_, pair, _) = make(1)
+    if flag { return pair.0.clone() }
+    return "fallback".toString()
+}
+fn main() {
+    let (left, _, right) = make(2)
+    println("${left}:${right}")
+    let (_, _, _) = make(3)
+    println(early(true))
+    println(early(false))
+}

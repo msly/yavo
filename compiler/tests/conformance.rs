@@ -893,6 +893,8 @@ fn check_sanitized(entry: &Value, path: &Path, kind: &str) -> Result<(), Outcome
 }
 
 #[test]
+#[cfg_attr(not(all(target_os = "linux", target_arch = "x86_64")),
+    ignore = "frozen whole-manifest baseline and sanitizer profiles require Linux x86_64; portable controls still run")]
 fn conformance() {
     let root = tests_root();
     let manifest: Value =

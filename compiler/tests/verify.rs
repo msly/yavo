@@ -298,32 +298,42 @@ fn no_run_restricts_execution_without_claiming_a_test_pass() {
     assert!(!marker.exists(), "--no-run executed the source program");
 }
 
-#[cfg(all(target_os = "linux", target_arch = "x86_64"))]
 #[test]
 fn cross_builds_do_not_claim_execution_on_an_unavailable_platform() {
     let (scratch, path) = input("verify-cross", "fn main() { println(\"hello\") }\n");
-    let (_out, report) = verification(&path, &scratch.0.join("artifacts"), &["--target", "x86_64-windows-gnu"]);
+    let (target, magic): (&str, &[u8]) = if cfg!(target_os = "windows") {
+        ("x86_64-linux-musl", b"\x7fELF")
+    } else {
+        ("x86_64-windows-gnu", b"MZ")
+    };
+    let (_out, report) = verification(&path, &scratch.0.join("artifacts"), &["--target", target]);
     assert_eq!(report["overall"], "not_verified");
     let build = check_named(&report, "build");
     assert_eq!(build["status"], "passed");
-    assert_eq!(build["target"], "x86_64-windows-gnu");
-    assert_eq!(build["ran_on"], "x86_64-linux-gnu");
-    assert!(assert_artifact(build).starts_with(b"MZ"));
+    assert_eq!(build["target"], target);
+    let host = build["ran_on"].as_str().expect("build evidence must name the actual runner");
+    assert!(host.starts_with(&format!("{}-{}", std::env::consts::ARCH, std::env::consts::OS)), "{host}");
+    assert_ne!(host, target, "cross build must not label its foreign target as the runner");
+    assert!(assert_artifact(build).starts_with(magic));
     let tests = check_named(&report, "tests");
     assert_eq!(tests["status"], "not_run");
     assert_eq!(tests["artifact"], build["artifact"]);
     assert!(tests["ran_on"].is_null());
 }
 
-#[cfg(unix)]
 #[test]
 fn verify_rejects_the_development_compiler_override_without_running_it() {
-    use std::os::unix::fs::PermissionsExt;
     let (scratch, path) = input("verify-toolchain-policy", "fn main() {}\n");
     let marker = scratch.0.join("compiler-was-executed");
-    let fake = scratch.0.join("untrusted-compiler");
-    fs::write(&fake, "#!/bin/sh\nprintf ran > \"$YAVO_VERIFY_TEST_MARKER\"\nexit 0\n").unwrap();
-    fs::set_permissions(&fake, fs::Permissions::from_mode(0o755)).unwrap();
+    let fake = scratch.0.join(if cfg!(windows) { "untrusted-compiler.cmd" } else { "untrusted-compiler" });
+    #[cfg(windows)]
+    fs::write(&fake, "@echo off\r\n> \"%YAVO_VERIFY_TEST_MARKER%\" echo ran\r\nexit /b 0\r\n").unwrap();
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        fs::write(&fake, "#!/bin/sh\nprintf ran > \"$YAVO_VERIFY_TEST_MARKER\"\nexit 0\n").unwrap();
+        fs::set_permissions(&fake, fs::Permissions::from_mode(0o755)).unwrap();
+    }
     let (out, report) = output_json(yavo().arg("verify").arg(&path).arg("--json")
         .arg("--output-dir").arg(scratch.0.join("artifacts"))
         .env("YAVO_CC", &fake).env("YAVO_VERIFY_TEST_MARKER", &marker));

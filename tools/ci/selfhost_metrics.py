@@ -111,6 +111,8 @@ def main():
     directory = Path(tempfile.mkdtemp(prefix="metrics-", dir=args.bootstrap_output.resolve()))
     inputs = {str(path): execution.digest(path) for path in
               [compiler, zig, expected_c, *sorted(source.parent.glob("*.yv"))]}
+    for path in [Path(__file__), Path(execution.__file__), ROOT / "tools/ci/windows_support.py"]:
+        inputs[str(path.resolve())] = execution.digest(path)
     inputs[config["receipt"]["path"]] = config["receipt"]["sha256"]
     env = dict(os.environ)
     # Bootstrap uses the allocation counter; metrics keep that same compiler
@@ -125,7 +127,10 @@ def main():
         "generated_c": execution.identity(expected_c), "warmups": 1,
         "scope": "stage2 emit-c of the compiler itself; separate native backend observation",
         "cache": "Yavo frontend cache disabled; existing OS and Zig caches; not cold builds",
-        "memory_scope": "OS wait4 RSS of the waited compiler child, not a process-tree sum; the measurement process does not parse the Full receipt; Python launcher floor remains; null where unavailable",
+        "memory_scope": ("Windows: GetProcessMemoryInfo PeakWorkingSetSize of the retained waited-child handle; "
+                         "POSIX: wait4 ru_maxrss of the waited child (Python launcher floor can remain). "
+                         "Both are single-process OS peaks, not a process-tree sum; the measurement process "
+                         "does not parse the Full receipt; null and explicit reason on unavailable queries"),
         "receipt_loading": "separate short-lived reader process; its RSS is not used as compiler RSS",
         "backend_scope": "single_observation_not_distribution",
         "bootstrap_receipt": config["receipt"],

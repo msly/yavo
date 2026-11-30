@@ -18,6 +18,7 @@ struct State {
     variants: Vec[VariantDecl] = []
     resultTypes: Vec[ResultRef] = []
     tupleAtoms: Vec[TypeRef] = []
+    typeArgs: Vec[TypeRef] = []
     stringParts: Vec[StringPart] = []
     matchArms: Vec[MatchArm] = []
     patterns: Vec[Pattern] = []
@@ -93,9 +94,15 @@ fn store(s: inout State, items: []int) -> int {
     return start
 }
 
-// `Map[String, V]`: the reference keeps the Map token in name and the value
-// type in elementKind/elementName; only String keys and scalar values are in
-// this subset (resolve() checks the value).
+fn wrapType(s: inout State, kind: BasicType, name: int, token: int, inner: TypeRef) -> TypeRef {
+    let child = s.typeArgs.len()
+    s.typeArgs.push(inner)
+    return TypeRef{kind: kind, name: name, elementKind: inner.kind, elementName: token,
+        child: child, tupleStart: inner.tupleStart, tupleCount: inner.tupleCount}
+}
+
+// Map retains its existing String-key/scalar-value boundary. The syntax node
+// nevertheless stores the same complete child reference as every container.
 fn mapType(s: inout State, ts: Vec[Token]) -> TypeRef {
     let name = s.pos
     s.pos += 1
@@ -124,7 +131,7 @@ fn mapType(s: inout State, ts: Vec[Token]) -> TypeRef {
     if value.kind != .Int && value.kind != .Bool && value.kind != .Byte {
         lexer.fail(ts, valueToken, "U0001", "Map values other than int, bool and byte are outside the selfhost subset")
     }
-    return TypeRef{kind: .Map, name: name, elementKind: value.kind, elementName: valueToken}
+    return wrapType(&s, .Map, name, valueToken, value)
 }
 
 fn vectorType(s: inout State, ts: Vec[Token], name: int) -> TypeRef {
@@ -140,19 +147,7 @@ fn vectorType(s: inout State, ts: Vec[Token], name: int) -> TypeRef {
     if count != 1 {
         lexer.fail(ts, name, "E0001", "Vec takes exactly one type argument")
     }
-    if elem.kind == .Vec && elem.elementKind != .Int {
-        lexer.fail(ts, token, "U0001", "nested vectors other than Vec[Vec[int]] are outside the selfhost subset")
-    }
-    if elem.kind == .Result {
-        lexer.fail(ts, token, "U0001", "Result vector elements are outside the selfhost subset")
-    }
-    if elem.kind == .Optional {
-        lexer.fail(ts, token, "U0001", "Optional vector elements are outside the selfhost subset")
-    }
-    if elem.kind == .Tuple {
-        lexer.fail(ts, token, "U0001", "tuple vector elements are outside the selfhost subset")
-    }
-    return TypeRef{kind: .Vec, name: name, elementKind: elem.kind, elementName: token}
+    return wrapType(&s, .Vec, name, token, elem)
 }
 
 fn heapType(s: inout State, ts: Vec[Token], name: int) -> TypeRef {
@@ -172,8 +167,7 @@ fn heapType(s: inout State, ts: Vec[Token], name: int) -> TypeRef {
     if s.tupleAtoms[elem.tupleStart].kind != .String || s.tupleAtoms[elem.tupleStart + 1].kind != .Int {
         lexer.fail(ts, token, "U0001", "only Heap[(String, int)] is in the selfhost subset")
     }
-    return TypeRef{kind: .Heap, name: name, elementKind: .Tuple, elementName: token,
-        tupleStart: elem.tupleStart, tupleCount: elem.tupleCount}
+    return wrapType(&s, .Heap, name, token, elem)
 }
 
 fn setType(s: inout State, ts: Vec[Token], name: int) -> TypeRef {
@@ -190,7 +184,7 @@ fn setType(s: inout State, ts: Vec[Token], name: int) -> TypeRef {
     if elem.kind != .String {
         lexer.fail(ts, token, "U0001", "Set elements other than String are outside the selfhost subset")
     }
-    return TypeRef{kind: .Set, name: name, elementKind: .String, elementName: token}
+    return wrapType(&s, .Set, name, token, elem)
 }
 
 fn typeAtom(s: inout State, ts: Vec[Token]) -> TypeRef {
@@ -201,25 +195,21 @@ fn typeAtom(s: inout State, ts: Vec[Token]) -> TypeRef {
     } else if eat(&s, ts, "bool") { result = TypeRef{elementKind: .Unknown, kind: .Bool}
     } else if eat(&s, ts, "str") { result = TypeRef{elementKind: .Unknown, kind: .Str}
     } else if eat(&s, ts, "String") { result = TypeRef{elementKind: .Unknown, kind: .String}
-    } else if eat(&s, ts, "?") {
-        let question = s.pos - 1
+    } else if at(s, ts, "?") || at(s, ts, "??") {
+        let question = s.pos
+        let doubled = at(s, ts, "??")
+        s.pos += 1
         let token = s.pos
         let inner = typeAtom(&s, ts)
-        if inner.kind == .Optional || inner.kind == .Vec || inner.kind == .Result {
-            lexer.fail(ts, question, "U0001", "nested Optional and container payloads are outside the selfhost subset")
-        }
-        result = TypeRef{kind: .Optional, name: question, elementKind: inner.kind, elementName: token,
-            tupleStart: inner.tupleStart, tupleCount: inner.tupleCount}
+        result = wrapType(&s, .Optional, question, token, inner)
+        if doubled { result = wrapType(&s, .Optional, question, question, result) }
     } else if at(s, ts, "[") && ts[s.pos + 1].text == "]" {
         // A read-only view `[]T`; like Vec, the element is a single atom.
         let open = s.pos
         s.pos += 2
         let token = s.pos
         let inner = typeAtom(&s, ts)
-        if inner.kind == .Optional || inner.kind == .Vec || inner.kind == .Result || inner.kind == .Slice || inner.kind == .Tuple {
-            lexer.fail(ts, token, "U0001", "slices of containers, Optionals, Results or tuples are outside the selfhost subset")
-        }
-        result = TypeRef{kind: .Slice, name: open, elementKind: inner.kind, elementName: token}
+        result = wrapType(&s, .Slice, open, token, inner)
     } else if at(s, ts, "Map") && ts[s.pos + 1].text == "[" {
         result = mapType(&s, ts)
     } else if at(s, ts, "Set") && ts[s.pos + 1].text == "[" {
@@ -813,6 +803,7 @@ fn postfix(s: inout State, ts: Vec[Token]) -> int {
                 if ty.kind != .Set { s.expressions[constructed].kind = .Vector }
                 s.expressions[constructed].elementKind = ty.elementKind
                 s.expressions[constructed].elementName = ty.elementName
+                s.expressions[constructed].annotation = ty
                 current = constructed
             } else {
                 let token = expect(&s, ts, "[")
@@ -1042,7 +1033,23 @@ fn parseStatement(s: inout State, ts: Vec[Token]) -> int {
         let mutable = at(s, ts, "var")
         s.pos += 1
         if at(s, ts, "(") {
-            syntax(s, ts, "U0001", "tuple destructuring is outside the selfhost subset")
+            s.pos += 1
+            var names: Vec[int] = []
+            while !at(s, ts, ")") {
+                names.push(identifier(&s, ts))
+                if !eat(&s, ts, ",") { break }
+            }
+            expect(&s, ts, ")")
+            if names.len() < 2 {
+                syntax(s, ts, "E0020", "a tuple pattern needs at least two names")
+            }
+            expect(&s, ts, "=")
+            let value = parseExpression(&s, ts)
+            let id = pushStmt(&s, .TupleBind, p, value)
+            s.statements[id].mutable = mutable
+            s.statements[id].nameStart = store(&s, names)
+            s.statements[id].nameCount = names.len()
+            return id
         }
         let name = identifier(&s, ts)
         var annotation = TypeRef{elementKind: .Unknown, kind: .Unknown}
@@ -1377,7 +1384,8 @@ pub fn finishParse(s: inout State) -> Program {
     return Program{expressions: take(&s.expressions), statements: take(&s.statements),
         functions: take(&s.functions), types: take(&s.types), lists: take(&s.lists),
         params: take(&s.params), fields: take(&s.fields), variants: take(&s.variants),
-        resultTypes: take(&s.resultTypes), tupleAtoms: take(&s.tupleAtoms), stringParts: take(&s.stringParts),
+        resultTypes: take(&s.resultTypes), tupleAtoms: take(&s.tupleAtoms), typeArgs: take(&s.typeArgs),
+        stringParts: take(&s.stringParts),
         matchArms: take(&s.matchArms), patterns: take(&s.patterns),
         files: take(&s.files), imports: take(&s.imports)}
 }

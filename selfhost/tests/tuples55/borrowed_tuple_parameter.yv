@@ -1,0 +1,8 @@
+fn relay(value: (str, int)) -> (str, int) of value { return value }
+fn main() {
+    let owner = "  carried  ".toString()
+    let original = (owner.trim(), 7)
+    let forwarded = relay(original)
+    println("${forwarded.0}:${forwarded.1}")
+    println(original.0)
+}

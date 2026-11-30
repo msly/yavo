@@ -1,0 +1,8 @@
+fn useView(value: (str, int), changed: int) { println(value.0) }
+fn mutate(value: inout String) -> int { value.push("x")
+    return 0
+}
+fn main() {
+    var owner = "bad".toString()
+    useView((owner.trim(), 1), mutate(&owner))
+}

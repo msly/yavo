@@ -1,0 +1,12 @@
+struct Owner { text: String }
+fn main() {
+    var values: Vec[(Owner, Vec[String])] = []
+    values.push((Owner{text: "a".toString()}, ["first".toString()]))
+    values.push((Owner{text: "b".toString()}, ["second".toString()]))
+    let copy = values.clone()
+    values[0] = (Owner{text: "new".toString()}, ["changed".toString()])
+    for item in copy { println("${item.0.text}:${item.1[0]}") }
+    let tail = values.pop() ?? (Owner{text: "empty".toString()}, [])
+    let (owner, words) = tail
+    println("${owner.text}:${words[0]}:${values[0].0.text}")
+}

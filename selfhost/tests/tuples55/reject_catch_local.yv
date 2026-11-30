@@ -1,0 +1,7 @@
+enum Failure { Bad }
+fn wrap(text: str) -> str ! Failure of text { return text }
+fn bad() -> str of static {
+    let owner = "gone".toString()
+    return wrap(owner) catch _ { return "fallback" }
+}
+fn main() { println(bad()) }

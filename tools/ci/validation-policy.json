@@ -1,10 +1,10 @@
 {
   "schema": "yavo-validation-policy/1",
-  "batch": 54,
-  "baseline_commit": "f0183c07195c658de0d0fc859d79406b53893655",
+  "batch": 55,
+  "baseline_commit": "0aa4da3d9c5b93ea7b6055aaec49542b4f3d8296",
   "full_every_batches": 5,
   "milestone": false,
-  "reason": "Batch 54: stage0 borrowed-result expression source and cleanup audit across all 34 AST expression classes. The independent P0 sanitizer and paired-performance qualifications completed on their recorded cec3862 producer; subsequent test-contract, policy and documentation corrections retain Core and reference those frozen results after input-equivalence review. The next periodic Full gate remains batch 55.",
+  "reason": "Batch 55 reaches the five-batch Full cadence. Run current-source three-platform Full, expanded portable Rust suites and Windows native error/memory controls, plus a fresh complete Linux P0 ASan+UBSan gate. Batch 54 qualifications remain historical producer-bound evidence and do not satisfy any batch 55 gate; the isolated paired-performance experiment is not automatically repeated.",
   "completed_qualifications": {
     "p0_sanitizers": {
       "batch": 54,
@@ -73,6 +73,9 @@
       "compiler/tests/p0.rs",
       "compiler/tests/p0/**"
     ],
-    "constraint": "These qualifications belong to the original producer. Any change to measured compiler/runtime/workload or sanitizer/performance gate inputs requires a fresh explicit qualification; Core must still pass on the corrected head."
+    "constraint": "These qualifications belong to the original producer. Any change to measured compiler/runtime/workload or sanitizer/performance gate inputs requires a fresh explicit qualification; Core must still pass on the corrected head.",
+    "applies_to_batch": 54,
+    "historical": true,
+    "does_not_satisfy_batch55_gates": true
   }
 }

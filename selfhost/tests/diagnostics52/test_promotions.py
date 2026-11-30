@@ -83,13 +83,14 @@ class DiagnosticPromotions(unittest.TestCase):
         manifest, oracle = acceptance.load_supplement(bound)
         self.assertEqual(len(manifest['cases']), 8)
         self.assertEqual(acceptance.PRODUCT53_C.read_bytes(), acceptance.legacy_product53())
-        self.assertEqual(oracle.ROOT, acceptance.PRODUCT53_C.parent)
-        for path in (acceptance.PRODUCT53, acceptance.PRODUCT53_C):
+        self.assertEqual(acceptance.PRODUCT55_C.read_bytes(), acceptance.legacy_product55())
+        self.assertEqual(oracle.ROOT, acceptance.PRODUCT55_C.parent)
+        for path in (acceptance.PRODUCT53, acceptance.PRODUCT53_C, acceptance.PRODUCT55, acceptance.PRODUCT55_C):
             self.assertEqual(bound[str(path.resolve())], acceptance.digest(path))
         case = next(c for c in manifest['cases'] if c['id'] == 'emit_output_named_json')
         with tempfile.TemporaryDirectory(prefix='legacy-c-product-') as scratch:
             target = Path(scratch) / case['output']
-            target.write_bytes(acceptance.PRODUCT53_C.read_bytes())
+            target.write_bytes(acceptance.PRODUCT55_C.read_bytes())
             self.assertEqual(oracle.check(case, 0, b'', b'', scratch), [])
             target.write_bytes(target.read_bytes() + b' ')
             self.assertTrue(oracle.check(case, 0, b'', b'', scratch))
@@ -105,6 +106,19 @@ class DiagnosticPromotions(unittest.TestCase):
             changed_record.write_text(json.dumps(record))
             with (patch.object(acceptance, 'PRODUCT53_C', changed_c),
                   patch.object(acceptance, 'PRODUCT53', changed_record), self.assertRaises(ValueError)):
+                acceptance.load_supplement({})
+
+    def test_batch55_product_cannot_self_certify_by_matching_hash(self):
+        product = acceptance.PRODUCT55_C.read_bytes() + b' '
+        record = json.loads(acceptance.PRODUCT55.read_bytes())
+        record['replacement'].update(bytes=len(product), sha256=acceptance.execution.sha(product))
+        with tempfile.TemporaryDirectory(prefix='legacy-c55-forged-') as scratch:
+            changed_c = Path(scratch) / 'expected.c'
+            changed_record = Path(scratch) / 'legacy-product.json'
+            changed_c.write_bytes(product)
+            changed_record.write_text(json.dumps(record), encoding='utf-8')
+            with (patch.object(acceptance, 'PRODUCT55_C', changed_c),
+                  patch.object(acceptance, 'PRODUCT55', changed_record), self.assertRaises(ValueError)):
                 acceptance.load_supplement({})
 
     def test_invalid_promotion_records_are_rejected(self):

@@ -1,0 +1,9 @@
+fn pair(text: str) -> (str, (str, int)) of text {
+    return (text.trim(), (text, text.len()))
+}
+fn forward(text: str) -> (str, (str, int)) of text { return pair(text) }
+fn main() {
+    let owner = "  hello  ".toString()
+    let (trimmed, rest) = forward(owner)
+    println("${trimmed}:${rest.0.len()}:${rest.1}")
+}

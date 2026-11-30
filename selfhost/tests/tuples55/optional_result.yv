@@ -1,0 +1,17 @@
+fn read(flag: bool) -> ((String, Vec[int]), ?int) ! (String, int) {
+    if flag { return ok((("ok".toString(), [2, 3]), some(5))) }
+    return err(("error".toString(), 7))
+}
+fn main() {
+    match read(true) {
+        ok(value) => println("${value.0.0}:${value.0.1[1]}:${value.1 ?? 0}")
+        err(error) => println(error.0)
+    }
+    match read(false) {
+        ok(_) => println("unexpected")
+        err(error) => println("${error.0}:${error.1}")
+    }
+    var maybe: ?((String, int), Vec[int]) = none
+    maybe = (("some".toString(), 11), [13])
+    if let value = maybe { println("${value.0.0}:${value.1[0]}") }
+}

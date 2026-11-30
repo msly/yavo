@@ -244,3 +244,55 @@ fn batch54_reclassified_match_views_are_rejected_before_profiling() {
         assert_eq!(errors,vec![diagnostic],"{file}: {r}");
     }
 }
+
+#[test]
+fn batch55_composite_layouts_keep_legacy_blockers_and_incomplete_semantics() {
+    for path in ["nested_owned", "vector_copy", "vector_owned", "aggregate_enum",
+                 "optional_result", "tuple_payloads", "borrowed_return", "destructure_cleanup"] {
+        let file = format!("tuples55/{path}.yv");
+        let before = fixture_at(&file, "batch53");
+        let after = fixture_at(&file, "batch55");
+        assert!(!before["blockers"].as_object().unwrap().is_empty(), "{path}: legacy profile changed");
+        assert!(after["blockers"].as_object().unwrap().is_empty(), "{path}: {after}");
+        assert_eq!(after["profile"], "selfhost-batch55-structural-v1");
+        assert_eq!(after["semantic_complete"], false);
+        assert!(after["unknown"].as_array().unwrap().iter().any(|v| v == "flow_sensitive_selfhost_restrictions"));
+    }
+}
+
+#[test]
+fn batch55_preserves_unimplemented_reference_and_collection_boundaries() {
+    for (path, feature) in [
+        ("unsupported/tuple43_pair_readonly_ref.yv", "references"),
+        ("unsupported/batch48_heap_copy_tuple_element.yv", "heap_general"),
+    ] {
+        let report = fixture_at(path, "batch55");
+        assert!(report["blockers"][feature].is_array(), "{path}: {report}");
+        assert_eq!(report["semantic_complete"], false);
+    }
+}
+
+#[test]
+fn batch55_borrowed_result_layout_is_separate_from_flow_qualification() {
+    for path in ["unsupported/borrowed_return_result.yv", "unsupported/vec_str_result.yv"] {
+        let before = fixture_at(path, "batch53");
+        let after = fixture_at(path, "batch55");
+        assert!(before["blockers"]["result_borrow"].is_array(), "{path}: {before}");
+        assert!(after["blockers"].as_object().unwrap().is_empty(), "{path}: {after}");
+        assert_eq!(after["semantic_complete"], false);
+        assert!(after["unknown"].as_array().unwrap().iter().any(|v| v == "flow_sensitive_selfhost_restrictions"));
+    }
+}
+
+#[test]
+fn standard_line_input_remains_a_blocker_after_composite_payloads_unlock() {
+    let (code, report) = profile_at(&[("main.yv", r#"
+use std/io
+fn main() { while let line = tryRead() { println(line) } }
+fn tryRead() -> ?String { return io.readLine() catch _ { return none } }
+"#)], "batch55");
+    assert_eq!(code, 0, "{report}");
+    assert_eq!(report["blockers"].as_object().unwrap().keys().map(String::as_str).collect::<Vec<_>>(),
+               vec!["io_read_line"], "{report}");
+    assert_eq!(report["semantic_complete"], false);
+}

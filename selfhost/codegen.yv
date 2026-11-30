@@ -137,12 +137,8 @@ struct Generator {
     jumpExpr: int = -1
     loopCondition: bool = false
     file: int = 0
-    // Map[String, V] instances whose helpers are spliced in at mapAt.
+    // Scalar Map/Set helper families reached by the resolved type graph.
     maps: Vec[Type] = []
-    mapAt: int = 0
-    // Flat Copy tuple layouts, discovered by annotations and inferred values.
-    tuples: Vec[Type] = []
-    heaps: Vec[Type] = []
     comparators: String = ""
 }
 
@@ -210,27 +206,11 @@ fn temporaryName(id: int) -> String {
     return format("t_${id}")
 }
 
-fn useTuple(g: inout Generator, ty: Type) {
-    var item = ty
-    if item.kind == .Optional || item.kind == .Heap { item = types.element(item) }
-    if item.kind != .Tuple { return }
-    for known in g.tuples {
-        if types.same(known, item) { return }
-    }
-    g.tuples.push(item)
-}
 
-fn useHeap(g: inout Generator, ty: Type) {
-    useTuple(&g, ty)
-    for known in g.heaps {
-        if types.same(known, ty) { return }
-    }
-    g.heaps.push(ty)
-}
+
+
 
 fn typedValue(g: inout Generator, reg: Registry, ty: Type, expression: str) -> Value {
-    useTuple(&g, ty)
-    if ty.kind == .Heap { useHeap(&g, ty) }
     let n = g.counter
     g.counter += 1
     let name = temporaryName(n)
@@ -260,13 +240,9 @@ fn scalar(g: inout Generator, ty: BasicType, expression: str) -> Value {
 }
 
 fn vectorHelper(ty: Type) -> String {
-    if ty.elementKind == .String { return "string".toString() }
-    if ty.elementKind == .Vec { return "vec_int".toString() }
-    return support.join2("type_", support.decimal(ty.elementDecl))
+    return support.join2("element_", support.decimal(ty.decl))
 }
 
-// Built-in numeric type names, used as conversions (`u8(x)`) and constant
-// namespaces (`i64.min`) by stage0; the subset has only int and byte values.
 fn numericTypeName(name: str) -> bool {
     return name == "int" || name == "byte" || name == "i8" || name == "i16" || name == "i32" ||
         name == "i64" || name == "u8" || name == "u16" || name == "u32" || name == "u64" ||
@@ -281,16 +257,10 @@ fn mapHelper(ty: Type) -> String {
 }
 
 fn useMap(g: inout Generator, ty: Type) {
-    // A Set owns String keys and stores only a hidden true value. Keep its
-    // language type distinct while sharing the Map[String, bool] C helpers.
-    var instance = ty
-    if ty.kind == .Set { instance = Type{kind: .Map, elementKind: .Bool} }
-    var i = 0
-    while i < g.maps.len() {
-        if g.maps[i].elementKind == instance.elementKind { return }
-        i += 1
+    for known in g.maps {
+        if mapHelper(known) == mapHelper(ty) { return }
     }
-    g.maps.push(instance)
+    g.maps.push(ty)
 }
 
 fn dropName(reg: Registry, ty: Type) -> String {
@@ -298,14 +268,10 @@ fn dropName(reg: Registry, ty: Type) -> String {
     if ty.kind == .Map || ty.kind == .Set { return support.join2("sh_map_drop_", mapHelper(ty)) }
     if ty.kind == .Result { return support.join2("sh_result_drop_", support.decimal(ty.decl)) }
     if ty.kind == .Tuple { return support.join2("sh_tuple_drop_", support.decimal(ty.decl)) }
-    if ty.kind == .Optional {
-        if ty.elementKind == .String { return "sh_optional_string_drop".toString() }
-        if ty.elementKind == .Named { return support.join2("sh_optional_drop_", support.decimal(ty.elementDecl)) }
-        return support.join2("sh_optional_tuple_drop_", support.decimal(ty.elementDecl))
-    }
-    if ty.kind == .Heap { return support.join2("sh_heap_drop_", support.decimal(ty.elementDecl)) }
+    if ty.kind == .Optional { return support.join2("sh_optional_drop_", support.decimal(ty.decl)) }
+    if ty.kind == .Heap { return support.join2("sh_heap_drop_", support.decimal(ty.decl)) }
     if ty.kind == .Vec {
-        if types.owned(reg, types.element(ty)) {
+        if ty.decl >= 0 && types.owned(reg, types.element(reg, ty)) {
             return support.join2("sh_vec_drop_", vectorHelper(ty))
         }
         return "yv_vec_free".toString()
@@ -313,8 +279,13 @@ fn dropName(reg: Registry, ty: Type) -> String {
     return support.join2("sh_drop_", support.decimal(ty.decl))
 }
 
-// Struct cloning is internal to collection cloning, not a new user struct method.
-// Copy fields retain their values; each owned field receives a distinct owner.
+fn cloneName(ty: Type) -> String {
+    if ty.kind == .Tuple { return support.join2("sh_tuple_clone_", support.decimal(ty.decl)) }
+    if ty.kind == .Optional { return support.join2("sh_optional_clone_", support.decimal(ty.decl)) }
+    if ty.kind == .Result { return support.join2("sh_result_clone_", support.decimal(ty.decl)) }
+    return support.join2("sh_clone_", support.decimal(ty.decl))
+}
+
 fn cloneExpression(reg: Registry, ty: Type, source: str, lineText: str, columnText: str) -> String {
     var out = String{}
     if ty.kind == .String {
@@ -322,7 +293,7 @@ fn cloneExpression(reg: Registry, ty: Type, source: str, lineText: str, columnTe
         out.push(source)
         out.push(")), ")
     } else if ty.kind == .Vec {
-        let elem = types.element(ty)
+        let elem = types.element(reg, ty)
         if types.owned(reg, elem) {
             out.push("sh_vec_clone_")
             out.push(vectorHelper(ty))
@@ -342,15 +313,8 @@ fn cloneExpression(reg: Registry, ty: Type, source: str, lineText: str, columnTe
         out.push("(&(")
         out.push(source)
         out.push("), ")
-    } else if ty.kind == .Tuple {
-        out.push("sh_tuple_clone_")
-        out.push(support.decimal(ty.decl))
-        out.push("(&(")
-        out.push(source)
-        out.push("), ")
     } else if types.owned(reg, ty) {
-        out.push("sh_clone_")
-        out.push(support.decimal(ty.decl))
+        out.push(cloneName(ty))
         out.push("(&(")
         out.push(source)
         out.push("), ")
@@ -366,8 +330,6 @@ fn cloneExpression(reg: Registry, ty: Type, source: str, lineText: str, columnTe
 
 fn dropValue(g: inout Generator, reg: Registry, ty: Type, name: str) {
     if ty.kind == .Map || ty.kind == .Set { useMap(&g, ty) }
-    if ty.kind == .Heap { useHeap(&g, ty) }
-    useTuple(&g, ty)
     if types.owned(reg, ty) {
         put(&g, dropName(reg, ty))
         put(&g, "(&(")
@@ -567,6 +529,52 @@ fn copyValue(v: Value) -> Value {
 fn ownerOf(v: Value) -> int {
     if v.owner >= 0 { return v.owner }
     return v.root
+}
+
+// Anonymous composites keep the same conservative source set as their
+// borrowed leaves. Immutable caller parameters become durable source bits;
+// views of local owners remain explicit and cannot silently escape.
+fn normalizeBorrow(g: Generator, value: Value) -> Value {
+    var out = copyValue(value)
+    if value.transient {
+        let root = ownerOf(value)
+        if root >= 0 && root < 62 {
+            let source = g.locals[root]
+            if source.borrowed && !source.byRef && !source.element && source.matchBinding == 0 {
+                out.sources = out.sources | sourceBit(root)
+                out.transient = false
+                out.owner = -1
+            }
+        }
+    }
+    return out
+}
+
+fn withBorrow(reg: Registry, target: Value, source: Value) -> Value {
+    var out = copyValue(target)
+    if types.carriesBorrow(reg, out.ty) {
+        out.sources = source.sources
+        out.transient = source.transient
+        if source.transient { out.owner = ownerOf(source) }
+    }
+    return out
+}
+
+// Keep both the value's place and an independent owner of its borrowed leaves.
+fn retainBorrowRoots(locks: inout Vec[int], value: Value) {
+    if value.root >= 0 { locks.push(value.root) }
+    if value.transient {
+        let owner = ownerOf(value)
+        if owner >= 0 && owner != value.root { locks.push(owner) }
+    }
+}
+
+// take/pop copy element lifetimes even though the returned storage is a new owner.
+fn withLocalBorrow(g: Generator, reg: Registry, target: Value, root: int) -> Value {
+    let local = g.locals[root]
+    let source = Value{ty: local.ty, name: String{}, sources: local.sources,
+        transient: local.viewOf >= 0, owner: local.viewOf}
+    return withBorrow(reg, target, source)
 }
 
 fn takeValue(g: inout Generator, reg: Registry, ts: Vec[Token], token: int, v: Value) -> Value {
@@ -799,11 +807,11 @@ fn interpolationSpec(ts: Vec[Token], token: int, spec: int) {
 
 // Keep only the write in the returned string. Operand evaluation remains in
 // g.out, so every value is evaluated before any outer message bytes are written.
-fn outputValue(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry, id: int, spec: int, output: int) -> String {
+fn outputValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, id: int, spec: int, output: int) -> String {
     let token = p.expressions[id].token
-    let arg = emitExpr(&g, p, ts, reg, id)
+    let arg = emitExpr(&g, p, ts, &reg, id)
     interpolationSpec(ts, token, spec)
-    if stringLike(arg.ty) && arg.root >= 0 { g.locks.push(arg.root) }
+    if stringLike(arg.ty) { retainBorrowRoots(&g.locks, arg) }
     var value = copyValue(arg)
     if arg.ty.kind == .String {
         // Snapshot a borrowed descriptor, not a second String owner. The
@@ -817,7 +825,7 @@ fn outputValue(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry, id
     return writes
 }
 
-fn messageWrites(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry, id: int, output: int) -> String {
+fn messageWrites(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, id: int, output: int) -> String {
     let locks = g.locks.len()
     let e = p.expressions[id]
     var writes = String{}
@@ -834,19 +842,19 @@ fn messageWrites(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry, 
                     writes.push(support.join3(support.decimal(text.len()), ");", "\n"))
                 }
             } else {
-                writes.push(outputValue(&g, p, ts, reg, part.expr, part.spec, output))
+                writes.push(outputValue(&g, p, ts, &reg, part.expr, part.spec, output))
             }
             i += 1
         }
     } else {
-        writes = outputValue(&g, p, ts, reg, id, -1, output)
+        writes = outputValue(&g, p, ts, &reg, id, -1, output)
     }
     releaseLocks(&g, locks)
     return writes
 }
 
 // A borrow argument names a mutable place; its root stays unavailable until the call ends.
-fn refPlace(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry, id: int) -> Place {
+fn refPlace(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, id: int) -> Place {
     let token = p.expressions[id].token
     let target = p.expressions[id].left
     var current = target
@@ -858,25 +866,25 @@ fn refPlace(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry, id: i
     }
     let shape = placeType(g, p, ts, reg, target, 0)
     if !shape.mutable { lexer.fail(ts, token, "E0014", "cannot modify a read-only value") }
-    let target2 = placeOf(&g, p, ts, reg, target, 0)
+    let target2 = placeOf(&g, p, ts, &reg, target, 0)
     readable(g, ts, target2.root, token)
     writable(g, ts, target2.root, token)
     return target2
 }
 
-fn takeCall(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry, e: Expression) -> Value {
+fn takeCall(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, e: Expression) -> Value {
     if e.argCount != 1 { lexer.fail(ts, e.token, "E0012", "take requires one argument") }
     let argId = p.lists[e.argStart]
     if p.expressions[argId].kind != .Ref {
         lexer.fail(ts, p.expressions[argId].token, "E0001", "take requires a borrowed place written as &place")
     }
-    let target = refPlace(&g, p, ts, reg, argId)
+    let target = refPlace(&g, p, ts, &reg, argId)
     if target.ty.kind != .String && target.ty.kind != .Vec {
         lexer.fail(ts, e.token, "U0001", "take is limited to String and Vec places in this subset")
     }
-    var taken = typedValue(&g, reg, target.ty, target.name)
+    let materialized = typedValue(&g, reg, target.ty, target.name)
     // Like stage0, the emptied place keeps its sources.
-    taken.sources = g.locals[target.root].sources
+    let taken = withLocalBorrow(g, reg, materialized, target.root)
     put(&g, target.name)
     put(&g, " = (")
     put(&g, types.cType(target.ty))
@@ -884,7 +892,7 @@ fn takeCall(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry, e: Ex
     return taken
 }
 
-fn minMaxValue(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry, e: Expression,
+fn minMaxValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, e: Expression,
     expected: Type) -> Value {
     if e.argCount != 2 { lexer.fail(ts, e.token, "E0012", "min and max require two arguments") }
     let left = p.lists[e.argStart]
@@ -895,18 +903,18 @@ fn minMaxValue(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry, e:
         // Infer from the typed operand, but put the literal's checked operations
         // before the RHS effects. The literal expression has no owner or loan.
         let before = take(&g.out)
-        rhs = emitContext(&g, p, ts, reg, right, expected)
+        rhs = emitContext(&g, p, ts, &reg, right, expected)
         let rightCode = take(&g.out)
         g.out = before
         let hint = operandHint(reg, rhs.ty, expected)
-        lhs = emitContext(&g, p, ts, reg, left, hint)
+        lhs = emitContext(&g, p, ts, &reg, left, hint)
         g.out.push(rightCode)
     } else {
         // Scalar reads are materialized immediately, before a later inout call
         // can change the source. Numeric arguments keep no borrow on that source.
-        lhs = emitContext(&g, p, ts, reg, left, expected)
+        lhs = emitContext(&g, p, ts, &reg, left, expected)
         let hint = operandHint(reg, lhs.ty, expected)
-        rhs = emitContext(&g, p, ts, reg, right, hint)
+        rhs = emitContext(&g, p, ts, &reg, right, hint)
     }
     requireInteger(ts, e.token, lhs.ty)
     require(reg, ts, e.token, rhs.ty, lhs.ty)
@@ -915,7 +923,7 @@ fn minMaxValue(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry, e:
     return scalar(&g, lhs.ty.kind, format("(${lhs.name} ${op} ${rhs.name} ? ${lhs.name} : ${rhs.name})"))
 }
 
-fn callValue(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry, e: Expression, id: int,
+fn callValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, e: Expression, id: int,
     expected: Type) -> Value {
     let name = ts[e.token].text.clone()
     if localIndex(g, ts, e.token) >= 0 {
@@ -928,7 +936,7 @@ fn callValue(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry, e: E
         }
         // Conversion arguments have no destination context: byte(256) is a
         // checked run-time conversion, unlike a byte-annotated literal.
-        let arg = emitExpr(&g, p, ts, reg, p.lists[e.argStart])
+        let arg = emitExpr(&g, p, ts, &reg, p.lists[e.argStart])
         requireInteger(ts, e.token, arg.ty)
         var target: BasicType = .Int
         if name == "byte" { target = .Byte }
@@ -942,7 +950,7 @@ fn callValue(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry, e: E
         let argId = p.lists[e.argStart]
         // Context guides byte literals, but Optional/Result wrapping belongs to
         // the outer assignment or argument boundary, not this operand.
-        let arg = emitContext(&g, p, ts, reg, argId, expected)
+        let arg = emitContext(&g, p, ts, &reg, argId, expected)
         requireInteger(ts, p.expressions[argId].token, arg.ty)
         if arg.ty.kind == .Byte { return copyValue(arg) }
         let negated = support.join5("yv_neg_i64(", arg.name, ", ", lineColumn(ts, e.token), ")")
@@ -950,14 +958,14 @@ fn callValue(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry, e: E
             support.join3(" : ", arg.name, ")")))
     }
     if index < 0 && (name == "min" || name == "max") {
-        return minMaxValue(&g, p, ts, reg, e, expected)
+        return minMaxValue(&g, p, ts, &reg, e, expected)
     }
-    if index < 0 && name == "take" { return takeCall(&g, p, ts, reg, e) }
+    if index < 0 && name == "take" { return takeCall(&g, p, ts, &reg, e) }
     if index < 0 && name == "format" {
         if e.argCount != 1 { lexer.fail(ts, e.token, "E0012", "format requires one argument") }
         let outputIndex = g.counter
         g.counter += 1
-        let writes = messageWrites(&g, p, ts, reg, p.lists[e.argStart], outputIndex)
+        let writes = messageWrites(&g, p, ts, &reg, p.lists[e.argStart], outputIndex)
         // Register the result only after all operands succeed: a try in a later
         // operand must not clean a result whose declaration has not been emitted.
         let result = typedValue(&g, reg, types.primitive(.String), "(yv_string){0}")
@@ -980,7 +988,7 @@ fn callValue(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry, e: E
             lexer.fail(ts, e.token, "E0012", "selfhost output/assert calls require one argument")
         }
         if name == "assert" {
-            let arg = emitExpected(&g, p, ts, reg, p.lists[e.argStart], types.primitive(.Bool))
+            let arg = emitExpected(&g, p, ts, &reg, p.lists[e.argStart], types.primitive(.Bool))
             basic(reg, ts, e.token, arg.ty, .Bool)
             put(&g, support.join3("if (!", arg.name, ") yv_panic(\"P-ASSERT\", \"assertion failed\", "))
             put(&g, lineColumn(ts, e.token))
@@ -990,7 +998,7 @@ fn callValue(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry, e: E
             if name == "eprintln" { fd = 2 }
             let outputIndex = g.counter
             g.counter += 1
-            let writes = messageWrites(&g, p, ts, reg, p.lists[e.argStart], outputIndex)
+            let writes = messageWrites(&g, p, ts, &reg, p.lists[e.argStart], outputIndex)
             put(&g, support.join3("yv_out o_", support.decimal(outputIndex), " = {"))
             put(&g, support.decimal(fd))
             put(&g, ", NULL, ")
@@ -1015,19 +1023,39 @@ fn callValue(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry, e: E
         }
         lexer.fail(ts, e.token, "E0010", support.join3("unknown function '", name, "'"))
     }
-    return userCall(&g, p, ts, reg, e, index)
+    return userCall(&g, p, ts, &reg, e, index)
+}
+
+// A slice nested in a returned composite can still borrow a vector's storage.
+// Other borrowed Copy leaves, such as str, carry their own element sources.
+fn carriesStorageBorrow(reg: Registry, ty: Type) -> bool {
+    if ty.kind == .Slice || ty.kind == .Args { return true }
+    if ty.kind == .Tuple {
+        for index in 0..types.tupleCount(reg, ty) {
+            if carriesStorageBorrow(reg, types.tupleElement(reg, ty, index)) { return true }
+        }
+    }
+    if ty.kind == .Result {
+        return carriesStorageBorrow(reg, types.resultOk(reg, ty)) ||
+            carriesStorageBorrow(reg, types.resultError(reg, ty))
+    }
+    if ty.kind == .Vec || ty.kind == .Optional || ty.kind == .Heap ||
+        ty.kind == .Map || ty.kind == .Set {
+        return carriesStorageBorrow(reg, types.element(reg, ty))
+    }
+    return false
 }
 
 // A call of user function `index`; e supplies the argument list and location.
-fn userCall(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry, e: Expression, index: int) -> Value {
+fn userCall(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, e: Expression, index: int) -> Value {
     let f = p.functions[index]
     if f.paramCount != e.argCount {
         lexer.fail(ts, e.token, "E0012", "wrong number of function arguments")
     }
     let locks = g.locks.len()
     let inoutMark = g.inoutLocks.len()
-    let result = types.resolve(reg, ts, f.result)
-    let borrowedResult = types.carriesBorrow(result) && f.sourced
+    let result = types.resolve(&reg, ts, f.result)
+    let borrowedResult = types.carriesBorrow(reg, result) && f.sourced
     var sources = 0
     var viewed = false
     var viewRoot = -1
@@ -1040,7 +1068,7 @@ fn userCall(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry, e: Ex
         let argId = p.lists[e.argStart + i]
         let argToken = p.expressions[argId].token
         let param = p.params[f.paramStart + i]
-        let expected = types.resolve(reg, ts, param.ty)
+        let expected = types.resolve(&reg, ts, param.ty)
         let named = borrowedResult && sourceListed(p, ts, f, param.name)
         if i > 0 { args.push(", ") }
         if param.byRef {
@@ -1065,7 +1093,7 @@ fn userCall(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry, e: Ex
                     lexer.fail(ts, argToken, "E0001", "a borrowed Map key does not have the expected inout type")
                 }
             }
-            let target = refPlace(&g, p, ts, reg, argId)
+            let target = refPlace(&g, p, ts, &reg, argId)
             require(reg, ts, argToken, target.ty, expected)
             args.push("&(")
             args.push(target.name)
@@ -1084,21 +1112,21 @@ fn userCall(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry, e: Ex
                     }
                 }
             }
-            let arg = emitExpected(&g, p, ts, reg, argId, expected)
+            let arg = emitExpected(&g, p, ts, &reg, argId, expected)
             // Built-in view parameters accept String -> str and Vec[T] -> []T.
             if param.consuming && types.owned(reg, expected) {
                 require(reg, ts, argToken, arg.ty, expected)
                 let taken = takeValue(&g, reg, ts, argToken, arg)
                 args.push(taken.name)
                 consumed.push(taken)
-                if types.carriesBorrow(expected) && arg.transient && ownerOf(arg) >= 0 {
+                if types.carriesBorrow(reg, expected) && arg.transient && ownerOf(arg) >= 0 {
                     g.locks.push(ownerOf(arg))
                 }
                 i += 1
                 continue
             }
             let sliceView = expected.kind == .Slice && arg.ty.kind == .Vec &&
-                types.same(types.element(arg.ty), types.element(expected))
+                types.same(types.element(reg, arg.ty), types.element(reg, expected))
             if expected.kind == .Str && arg.ty.kind == .String {
                 args.push(view(arg))
             } else if sliceView {
@@ -1112,12 +1140,9 @@ fn userCall(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry, e: Ex
             // A vector of Copy elements lends only its elements' sources to a str
             // result; any other owner lends its own storage (stage0 recv_loans).
             // A view of a vector's storage ([]T parameter or []T result) borrows the vector.
-            let copyVector = arg.ty.kind == .Vec && !types.owned(reg, types.element(arg.ty)) &&
-                !sliceView && result.kind != .Slice
+            let copyVector = arg.ty.kind == .Vec && !types.owned(reg, types.element(reg, arg.ty)) &&
+                !sliceView && !carriesStorageBorrow(reg, result)
             if named && (arg.transient || (types.owned(reg, arg.ty) && !copyVector)) {
-                if result.kind == .Vec {
-                    lexer.fail(ts, argToken, "U0001", "vectors of views into owned values are outside this subset")
-                }
                 if viewed && viewRoot != ownerOf(arg) {
                     lexer.fail(ts, argToken, "U0001", "borrowed returns viewing several owned strings are outside this subset")
                 }
@@ -1126,7 +1151,7 @@ fn userCall(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry, e: Ex
             } else if named {
                 sources = sources | arg.sources
             }
-            if arg.root >= 0 && (!param.consuming || types.carriesBorrow(expected)) { g.locks.push(arg.root) }
+            if !param.consuming || types.carriesBorrow(reg, expected) { retainBorrowRoots(&g.locks, arg) }
         }
         i += 1
     }
@@ -1160,11 +1185,10 @@ fn sourceListed(p: Program, ts: Vec[Token], f: Function, param: int) -> bool {
 
 // O1/O2 signature rules, checked before the body as stage0 does. Returns the
 // parameters a returned str may point into.
-fn allowedSources(p: Program, ts: Vec[Token], reg: Registry, index: int) -> int {
+fn allowedSources(p: Program, ts: Vec[Token], reg: inout Registry, index: int) -> int {
     let f = p.functions[index]
-    let result = types.resolve(reg, ts, f.result)
-    var borrowed = types.carriesBorrow(result)
-    if result.kind == .Result { borrowed = types.carriesBorrow(types.resultOk(reg, result)) }
+    let result = types.resolve(&reg, ts, f.result)
+    let borrowed = types.carriesBorrow(reg, result)
     if !f.sourced {
         if borrowed {
             var arrow = f.name
@@ -1196,9 +1220,6 @@ fn allowedSources(p: Program, ts: Vec[Token], reg: Registry, index: int) -> int 
             mask = mask | sourceBit(found)
         }
         i += 1
-    }
-    if result.kind == .Result && borrowed {
-        lexer.fail(ts, f.name, "U0001", "results carrying a borrowed str are outside this subset")
     }
     return mask
 }
@@ -1249,10 +1270,10 @@ fn returnedSources(g: Generator, p: Program, ts: Vec[Token], id: int, returned: 
 // O4: an inout parameter may only receive static text. Stage0 also keeps a loan
 // on an inout parameter while a local still points into it (E0102 if that local
 // is used later); without liveness, any such local blocks the write (U0001).
-fn storeSources(g: inout Generator, ts: Vec[Token], token: int, root: int, sources: int,
+fn storeSources(g: inout Generator, reg: Registry, ts: Vec[Token], token: int, root: int, sources: int,
     replace: bool, pushing: bool) {
     let local = g.locals[root]
-    if local.byRef && types.carriesBorrow(local.ty) {
+    if local.byRef && types.carriesBorrow(reg, local.ty) {
         let own = sourceBit(root)
         if pushing && (sources & own) != 0 {
             lexer.fail(ts, token, "E0403", "this argument still points into the receiver")
@@ -1286,10 +1307,10 @@ fn standardModule(g: Generator, p: Program, ts: Vec[Token], receiver: Expression
     return 0
 }
 
-fn osCall(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry, e: Expression) -> Value {
+fn osCall(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, e: Expression) -> Value {
     if ts[e.token].text == "exit" {
         if e.argCount != 1 { lexer.fail(ts, e.token, "E0012", "os.exit requires one argument") }
-        let code = emitExpected(&g, p, ts, reg, p.lists[e.argStart], types.primitive(.Int))
+        let code = emitExpected(&g, p, ts, &reg, p.lists[e.argStart], types.primitive(.Int))
         basic(reg, ts, e.token, code.ty, .Int)
         emit(&g, support.join3("yv_os_exit(", code.name, ");"))
         return Value{ty: types.primitive(.Unit), name: "".toString()}
@@ -1306,7 +1327,7 @@ fn osCall(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry, e: Expr
     return Value{ty: types.primitive(.Unit), name: "".toString()}
 }
 
-fn sortValue(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry, e: Expression) -> Value {
+fn sortValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, e: Expression) -> Value {
     // Stage0 accepts names and field chains, but not `(v).sort()` or temporaries.
     // Indexed owned places remain outside this subset.
     var rootId = e.left
@@ -1333,12 +1354,12 @@ fn sortValue(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry, e: E
     // Invalid fields fail in stage0's receiver precheck. For a valid field path,
     // mutability precedes loans; a plain name checks loans first.
     if !fields { writable(g, ts, root, e.token) }
-    let target = placeOf(&g, p, ts, reg, e.left, 0)
+    let target = placeOf(&g, p, ts, &reg, e.left, 0)
     if !g.locals[root].mutable { lexer.fail(ts, e.token, "E0014", "cannot modify a read-only value") }
     if fields { writable(g, ts, root, e.token) }
     if e.argCount != 0 { lexer.fail(ts, e.token, "E0012", "sort takes no arguments") }
     if target.ty.kind != .Vec { lexer.fail(ts, e.token, "U0001", "sort requires a Vec in this subset") }
-    let elem = types.element(target.ty)
+    let elem = types.element(reg, target.ty)
     if elem.kind == .Bool || elem.kind == .Named {
         lexer.fail(ts, e.token, "E0501", "this vector element type cannot be ordered")
     }
@@ -1382,12 +1403,12 @@ fn comparatorExpression(g: Generator, p: Program, ts: Vec[Token], id: int,
     lexer.fail(ts, e.token, "U0001", "Heap comparators require a pure expression without calls in this subset")
 }
 
-fn heapConstructor(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry, e: Expression) -> Value {
+fn heapConstructor(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, e: Expression) -> Value {
     if ts[e.token].text != "by" { lexer.fail(ts, e.token, "U0001", "Heap construction requires by in this subset") }
     if e.argCount != 1 { lexer.fail(ts, e.token, "E0012", "Heap.by requires one comparator") }
     let receiver = p.expressions[e.left]
-    let ty = types.resolve(reg, ts, receiver.annotation)
-    let elem = types.element(ty)
+    let ty = types.resolve(&reg, ts, receiver.annotation)
+    let elem = types.element(reg, ty)
     let callback = p.expressions[unparenthesized(p, p.lists[e.argStart])]
     if callback.kind != .Closure {
         lexer.fail(ts, e.token, "U0001", "Heap.by requires a capture-free closure in this subset")
@@ -1408,28 +1429,26 @@ fn heapConstructor(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry
     emit(&nested, "(void)context;")
     emit(&nested, format("${types.cType(elem)} v_${first} = *(const ${types.cType(elem)} *)left;"))
     emit(&nested, format("${types.cType(elem)} v_${second} = *(const ${types.cType(elem)} *)right;"))
-    let comparison = emitExpected(&nested, p, ts, reg, callback.left, types.primitive(.Bool))
+    let comparison = emitExpected(&nested, p, ts, &reg, callback.left, types.primitive(.Bool))
     basic(reg, ts, callback.token, comparison.ty, .Bool)
     discardTemps(&nested, reg, 0)
     emit(&nested, format("return ${comparison.name} ? -1 : 1;"))
     emit(&nested, "}")
     g.comparators.push(take(&nested.out))
-    useHeap(&g, ty)
     return typedValue(&g, reg, ty, format("(yv_heap){ .cmp = ${callbackName} }"))
 }
 
-fn heapPush(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry,
+fn heapPush(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry,
     e: Expression, target: Place) -> Value {
     readable(g, ts, target.root, e.token)
     if !target.mutable { lexer.fail(ts, e.token, "E0014", "cannot modify a read-only Heap") }
     if e.argCount != 1 { lexer.fail(ts, e.token, "E0012", "Heap.push requires one value") }
     writable(g, ts, target.root, e.token)
-    useHeap(&g, target.ty)
     let mark = g.reservations.len()
     g.reservations.push(target.root)
-    let elem = types.element(target.ty)
+    let elem = types.element(reg, target.ty)
     let argument = p.lists[e.argStart]
-    let value = emitExpected(&g, p, ts, reg, argument, elem)
+    let value = emitExpected(&g, p, ts, &reg, argument, elem)
     require(reg, ts, p.expressions[argument].token, value.ty, elem)
     let taken = takeValue(&g, reg, ts, p.expressions[argument].token, value)
     while g.reservations.len() > mark { let _ = g.reservations.pop() }
@@ -1453,7 +1472,7 @@ fn builtinReceiverType(g: Generator, p: Program, ts: Vec[Token], reg: Registry,
     return types.primitive(.Unknown)
 }
 
-fn methodValue(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry, e: Expression) -> Value {
+fn methodValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, e: Expression) -> Value {
     let name = ts[e.token].text.clone()
     let receiver = p.expressions[e.left]
     if builtinReceiverType(g, p, ts, reg, receiver).kind == .StdError {
@@ -1462,45 +1481,45 @@ fn methodValue(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry, e:
     if receiver.kind == .Name && localIndex(g, ts, receiver.token) < 0 {
         let declared = types.lookup(reg, ts, receiver.token)
         if declared >= 0 && reg.entries[declared].kind == .Enum {
-            return enumValue(&g, p, reg, ts, e, Type{kind: .Named, decl: declared, elementKind: .Unknown})
+            return enumValue(&g, p, &reg, ts, e, Type{kind: .Named, decl: declared, elementKind: .Unknown})
         }
     }
     if receiver.kind == .Field && moduleOf(g, reg, ts, p.expressions[receiver.left]) >= 0 {
         let declared = types.qualifiedType(reg, ts, p.expressions[receiver.left].token, receiver.token)
         if reg.entries[declared].kind == .Enum {
-            return enumValue(&g, p, reg, ts, e, Type{kind: .Named, decl: declared, elementKind: .Unknown})
+            return enumValue(&g, p, &reg, ts, e, Type{kind: .Named, decl: declared, elementKind: .Unknown})
         }
     }
     if e.nameCount > 0 { lexer.fail(ts, e.token, "U0001", "named arguments outside enum construction are outside this subset") }
-    if receiver.kind == .HeapType { return heapConstructor(&g, p, ts, reg, e) }
+    if receiver.kind == .HeapType { return heapConstructor(&g, p, ts, &reg, e) }
     let userModule = moduleOf(g, reg, ts, receiver)
     if userModule >= 0 {
         let index = functionIn(p, ts, userModule, e.token)
         if index < 0 || !p.functions[index].public {
             lexer.fail(ts, e.token, "E0010", support.join5("module '", ts[receiver.token].text, "' has no exported function '", name, "'"))
         }
-        return userCall(&g, p, ts, reg, e, index)
+        return userCall(&g, p, ts, &reg, e, index)
     }
     let module = standardModule(g, p, ts, receiver)
     let operation = standardCallOp(module, name)
-    if operation > 0 { return standardCallValue(&g, p, ts, reg, e, module, operation) }
-    if module == 1 { return osCall(&g, p, ts, reg, e) }
+    if operation > 0 { return standardCallValue(&g, p, ts, &reg, e, module, operation) }
+    if module == 1 { return osCall(&g, p, ts, &reg, e) }
     if module == 2 || module == 4 || module == 5 {
         lexer.fail(ts, e.token, "U0001", "this standard function is outside the selfhost subset")
     }
-    if name == "sort" { return sortValue(&g, p, ts, reg, e) }
+    if name == "sort" { return sortValue(&g, p, ts, &reg, e) }
     if name == "pop" {
-        let target = placeOf(&g, p, ts, reg, e.left, 0)
+        let target = placeOf(&g, p, ts, &reg, e.left, 0)
         readable(g, ts, target.root, e.token)
         if !target.mutable { lexer.fail(ts, e.token, "E0014", "cannot modify a read-only value") }
         if e.argCount != 0 { lexer.fail(ts, e.token, "E0012", "pop takes no arguments") }
         if target.ty.kind != .Vec && target.ty.kind != .Heap { lexer.fail(ts, e.token, "U0001", "pop requires a Vec or Heap in this subset") }
         writable(g, ts, target.root, e.token)
-        let elem = types.element(target.ty)
-        let ty = types.optional(reg, ts, e.token, elem)
-        let result = typedValue(&g, reg, ty, support.join3("(", types.cType(ty), "){0}"))
+        let elem = types.element(reg, target.ty)
+        let ty = types.optional(&reg, ts, e.token, elem)
+        let materialized = typedValue(&g, reg, ty, support.join3("(", types.cType(ty), "){0}"))
+        let result = withLocalBorrow(g, reg, materialized, target.root)
         if target.ty.kind == .Heap {
-            useHeap(&g, target.ty)
             emit(&g, format("${result.name}.has = yv_heap_pop(&(${target.name}), sizeof(${types.cType(elem)}), &${result.name}.val);"))
             return result
         }
@@ -1512,10 +1531,10 @@ fn methodValue(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry, e:
         emit(&g, "}")
         return result
     }
-    if name == "set" || name == "remove" || name == "add" { return mapUpdate(&g, p, ts, reg, e) }
+    if name == "set" || name == "remove" || name == "add" { return mapUpdate(&g, p, ts, &reg, e) }
     if name == "push" || name == "reserve" {
-        let target = placeOf(&g, p, ts, reg, e.left, 0)
-        if target.ty.kind == .Heap && name == "push" { return heapPush(&g, p, ts, reg, e, target) }
+        let target = placeOf(&g, p, ts, &reg, e.left, 0)
+        if target.ty.kind == .Heap && name == "push" { return heapPush(&g, p, ts, &reg, e, target) }
         readable(g, ts, target.root, e.token)
         if target.ty.kind == .Slice && !target.mutable {
             lexer.fail(ts, e.token, "E0014", "cannot modify a read-only value")
@@ -1533,10 +1552,10 @@ fn methodValue(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry, e:
             // descriptor. Keep that unresolved behavior outside this supported subset.
             let mark = g.accessLocks.len()
             g.accessLocks.push(target.root)
-            let count = emitExpected(&g, p, ts, reg, argId, types.primitive(.Int))
+            let count = emitExpected(&g, p, ts, &reg, argId, types.primitive(.Int))
             basic(reg, ts, e.token, count.ty, .Int)
             while g.accessLocks.len() > mark { let _ = g.accessLocks.pop() }
-            let elem = types.element(target.ty)
+            let elem = types.element(reg, target.ty)
             put(&g, support.join3("yv_vec_reserve(&(", target.name, "), (int64_t)sizeof("))
             put(&g, types.cType(elem))
             put(&g, support.join3("), ", count.name, ", "))
@@ -1548,7 +1567,7 @@ fn methodValue(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry, e:
             g.reservations.push(target.root)
             if target.indexed { g.indexedReservations.push(target.root) }
             if target.ty.kind == .String {
-                let arg = emitExpr(&g, p, ts, reg, argId)
+                let arg = emitExpr(&g, p, ts, &reg, argId)
                 if !stringLike(arg.ty) { lexer.fail(ts, e.token, "E0001", "String.push requires str or String") }
                 if arg.root == target.root {
                     lexer.fail(ts, e.token, "E0403", "push argument still borrows the receiver's root")
@@ -1558,14 +1577,14 @@ fn methodValue(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry, e:
                 put(&g, lineColumn(ts, e.token))
                 emit(&g, ");")
             } else {
-                let elem = types.element(target.ty)
-                let arg = emitExpected(&g, p, ts, reg, argId, elem)
+                let elem = types.element(reg, target.ty)
+                let arg = emitExpected(&g, p, ts, &reg, argId, elem)
                 require(reg, ts, p.expressions[argId].token, arg.ty, elem)
-                if elem.kind == .Str {
+                if types.carriesBorrow(reg, elem) {
                     if arg.transient {
                         lexer.fail(ts, p.expressions[argId].token, "U0001", "persistent views of owned strings are outside this subset")
                     }
-                    storeSources(&g, ts, p.expressions[argId].token, target.root, arg.sources, false, true)
+                    storeSources(&g, reg, ts, p.expressions[argId].token, target.root, arg.sources, false, true)
                 }
                 // Keep the receiver reserved until consuming the argument has checked
                 // its source root; storing the value transfers ownership to the slot.
@@ -1583,7 +1602,7 @@ fn methodValue(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry, e:
         }
         return Value{ty: types.primitive(.Unit), name: "".toString()}
     }
-    let base = emitExpr(&g, p, ts, reg, e.left)
+    let base = emitExpr(&g, p, ts, &reg, e.left)
     if base.ty.kind == .Heap {
         if name == "len" {
             if e.argCount != 0 { lexer.fail(ts, e.token, "E0012", "Heap.len takes no arguments") }
@@ -1595,7 +1614,7 @@ fn methodValue(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry, e:
     if stringLike(base.ty) {
         if name == "startsWith" || name == "endsWith" || name == "contains" || name == "find" ||
             name == "split" || name == "parseInt" || name == "trim" || name == "lines" || name == "fields" {
-            return textQuery(&g, p, ts, reg, e, base)
+            return textQuery(&g, p, ts, &reg, e, base)
         }
         if name == "len" || (name == "toString" && base.ty.kind == .Str) ||
             (name == "clone" && base.ty.kind == .String) {
@@ -1612,6 +1631,9 @@ fn methodValue(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry, e:
         if name == "len" || (name == "clone" && base.ty.kind == .Vec) {
             if e.argCount != 0 { lexer.fail(ts, e.token, "E0012", "this vector method takes no arguments") }
             if name == "len" { return scalar(&g, .Int, support.join3("(", base.name, ").len")) }
+            if !types.cloneable(reg, base.ty) {
+                lexer.fail(ts, e.token, "E0001", "this vector contains a value with no clone operation")
+            }
             let cloned = cloneExpression(reg, base.ty, base.name,
                 support.decimal(ts[e.token].line + ts[e.token].lineBase), support.decimal(ts[e.token].column))
             // A cloned Vec[str] owns new storage; its elements keep their sources.
@@ -1625,7 +1647,7 @@ fn methodValue(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry, e:
         }
         lexer.fail(ts, e.token, "U0001", "vector method is outside the selfhost subset")
     }
-    if base.ty.kind == .Map || base.ty.kind == .Set { return mapQuery(&g, p, ts, reg, e, base) }
+    if base.ty.kind == .Map || base.ty.kind == .Set { return mapQuery(&g, p, ts, &reg, e, base) }
     if base.ty.kind == .Optional && (name == "isSome" || name == "isNone") {
         if e.argCount != 0 { lexer.fail(ts, e.token, "E0012", "this Optional method takes no arguments") }
         var code = support.join3("(", base.name, ").has")
@@ -1643,9 +1665,9 @@ fn methodValue(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry, e:
 // query. Like push, the receiver is reserved while the arguments are evaluated
 // (reads are allowed, E0403 on writes), and the key is taken before the value
 // is evaluated (stage0: `m.set(k, m.getCopy(k) ?? 0)` is E0402).
-fn mapUpdate(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry, e: Expression) -> Value {
+fn mapUpdate(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, e: Expression) -> Value {
     let name = ts[e.token].text.clone()
-    let target = placeOf(&g, p, ts, reg, e.left, 0)
+    let target = placeOf(&g, p, ts, &reg, e.left, 0)
     readable(g, ts, target.root, e.token)
     if (target.ty.kind != .Map && target.ty.kind != .Set) ||
         (target.ty.kind == .Map && name == "add") || (target.ty.kind == .Set && name == "set") {
@@ -1664,17 +1686,18 @@ fn mapUpdate(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry, e: E
     g.reservations.push(target.root)
     let keyId = p.lists[e.argStart]
     if name == "remove" {
-        let query = emitExpected(&g, p, ts, reg, keyId, types.primitive(.Str))
+        let query = emitExpected(&g, p, ts, &reg, keyId, types.primitive(.Str))
         if !stringLike(query.ty) { require(reg, ts, p.expressions[keyId].token, query.ty, types.primitive(.Str)) }
         while g.reservations.len() > reservations { let _ = g.reservations.pop() }
         if target.ty.kind == .Set {
             return scalar(&g, .Bool, format("sh_map_remove_${s}(&(${target.name}), ${view(query)}).has"))
         }
-        let ty = types.optional(reg, ts, e.token, types.element(target.ty))
+        let elem = types.element(reg, target.ty)
+        let ty = types.optional(&reg, ts, e.token, elem)
         return typedValue(&g, reg, ty, format("sh_map_remove_${s}(&(${target.name}), ${view(query)})"))
     }
     let keyType = types.primitive(.String)
-    let key = emitExpected(&g, p, ts, reg, keyId, keyType)
+    let key = emitExpected(&g, p, ts, &reg, keyId, keyType)
     require(reg, ts, p.expressions[keyId].token, key.ty, keyType)
     if key.root == target.root {
         lexer.fail(ts, p.expressions[keyId].token, "E0403", "the key still borrows the receiver")
@@ -1687,8 +1710,8 @@ fn mapUpdate(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry, e: E
         return Value{ty: types.primitive(.Unit), name: "".toString()}
     }
     let valueId = p.lists[e.argStart + 1]
-    let valueType = types.element(target.ty)
-    let value = emitExpected(&g, p, ts, reg, valueId, valueType)
+    let valueType = types.element(reg, target.ty)
+    let value = emitExpected(&g, p, ts, &reg, valueId, valueType)
     require(reg, ts, p.expressions[valueId].token, value.ty, valueType)
     while g.reservations.len() > reservations { let _ = g.reservations.pop() }
     put(&g, format("sh_map_set_${s}(&(${target.name}), ${takenKey.name}, ${value.name}, "))
@@ -1701,7 +1724,7 @@ fn mapUpdate(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry, e: E
 // Read-only Map methods. Stage0 reads the receiver after the text query, so an
 // argument that modifies or moves the Map is accepted there; this subset keeps
 // it out (U0001). get returns a reference into the Map, which it does not model.
-fn mapQuery(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry, e: Expression, base: Value) -> Value {
+fn mapQuery(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, e: Expression, base: Value) -> Value {
     let name = ts[e.token].text.clone()
     let s = mapHelper(base.ty)
     useMap(&g, base.ty)
@@ -1716,15 +1739,16 @@ fn mapQuery(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry, e: Ex
     }
     if e.argCount != 1 { lexer.fail(ts, e.token, "E0012", format("${name} takes exactly one argument")) }
     let guards = g.accessLocks.len()
-    if base.root >= 0 { g.accessLocks.push(base.root) }
+    retainBorrowRoots(&g.accessLocks, base)
     let argId = p.lists[e.argStart]
-    let query = emitExpected(&g, p, ts, reg, argId, types.primitive(.Str))
+    let query = emitExpected(&g, p, ts, &reg, argId, types.primitive(.Str))
     if !stringLike(query.ty) { require(reg, ts, p.expressions[argId].token, query.ty, types.primitive(.Str)) }
     while g.accessLocks.len() > guards { let _ = g.accessLocks.pop() }
     if name == "has" {
         return scalar(&g, .Bool, format("(sh_map_find_${s}(&(${base.name}), ${view(query)}) >= 0)"))
     }
-    let ty = types.optional(reg, ts, e.token, types.element(base.ty))
+    let elem = types.element(reg, base.ty)
+    let ty = types.optional(&reg, ts, e.token, elem)
     return typedValue(&g, reg, ty, format("sh_map_get_${s}(&(${base.name}), ${view(query)})"))
 }
 
@@ -1732,7 +1756,7 @@ fn mapQuery(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry, e: Ex
 // uses. The receiver is read after the argument, so while the argument is
 // evaluated an owned receiver is locked (stage0 hold_call_argument, E0102); a str
 // local's own slot is guarded too, which stage0 decides by its loans (U0001 here).
-fn textQuery(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry, e: Expression, base: Value) -> Value {
+fn textQuery(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, e: Expression, base: Value) -> Value {
     let name = ts[e.token].text.clone()
     let wantsArgument = name != "parseInt" && name != "trim" && name != "lines" && name != "fields"
     var arity = 0
@@ -1747,14 +1771,14 @@ fn textQuery(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry, e: E
     if wantsArgument {
         let locks = g.locks.len()
         let guards = g.accessLocks.len()
-        if base.root >= 0 { g.locks.push(base.root) }
+        retainBorrowRoots(&g.locks, base)
         let receiver = p.expressions[e.left]
         if receiver.kind == .Name && base.ty.kind == .Str {
             let slot = localIndex(g, ts, receiver.token)
             if slot >= 0 { g.accessLocks.push(slot) }
         }
         let argId = p.lists[e.argStart]
-        let arg = emitExpected(&g, p, ts, reg, argId, types.primitive(.Str))
+        let arg = emitExpected(&g, p, ts, &reg, argId, types.primitive(.Str))
         if !stringLike(arg.ty) { require(reg, ts, p.expressions[argId].token, arg.ty, types.primitive(.Str)) }
         argument = view(arg)
         releaseLocks(&g, locks)
@@ -1773,7 +1797,7 @@ fn textQuery(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry, e: E
     if name == "trim" || name == "split" || name == "lines" || name == "fields" {
         // The result points where the receiver points; a view of an owned
         // String is statement-local.
-        let pieces = Type{kind: .Vec, elementKind: .Str, elementDecl: -1}
+        let pieces = types.unary(&reg, .Vec, types.primitive(.Str))
         var code = format("yv_str_split(${text}, ${argument}, ${lineColumn(ts, e.token)})")
         if name == "lines" { code = format("yv_str_lines(${text}, ${lineColumn(ts, e.token)})") }
         if name == "fields" { code = format("yv_str_fields(${text}, ${lineColumn(ts, e.token)})") }
@@ -1791,7 +1815,7 @@ fn textQuery(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry, e: E
         }
         return result
     }
-    let ty = types.optional(reg, ts, e.token, types.primitive(.Int))
+    let ty = types.optional(&reg, ts, e.token, types.primitive(.Int))
     let result = typedValue(&g, reg, ty, format("(${types.cType(ty)}){0}"))
     let n = g.counter
     g.counter += 1
@@ -1810,21 +1834,20 @@ fn wrapOptional(g: inout Generator, reg: Registry, ts: Vec[Token], token: int, t
     let result = typedValue(&g, reg, ty,
         support.join5("(", types.cType(ty), "){ .has = true, .val = ", taken.name, " }"))
     zeroValue(&g, reg, taken)
-    return result
+    return withBorrow(reg, result, value)
 }
 
-fn liftHint(_reg: Registry, expected: Hint) -> Hint {
+fn liftHint(reg: inout Registry, expected: Hint) -> Hint {
     let ty = expected.ty
-    if expected.extra == 0 && (ty.kind == .Int || ty.kind == .Byte || ty.kind == .Bool || ty.kind == .Tuple ||
-        ty.kind == .String || ty.kind == .Named) {
-        return Hint{ty: Type{kind: .Optional, elementKind: ty.kind, elementDecl: ty.decl}}
+    if expected.extra == 0 && ty.kind != .Unknown && ty.kind != .Unit {
+        return Hint{ty: types.unary(&reg, .Optional, ty)}
     }
     return Hint{ty: ty, extra: expected.extra + 1}
 }
 
-fn peelHint(expected: Hint) -> Hint {
+fn peelHint(reg: Registry, expected: Hint) -> Hint {
     if expected.extra > 0 { return Hint{ty: expected.ty, extra: expected.extra - 1} }
-    if expected.ty.kind == .Optional { return Hint{ty: types.element(expected.ty)} }
+    if expected.ty.kind == .Optional { return Hint{ty: types.element(reg, expected.ty)} }
     return Hint{ty: types.primitive(.Unknown)}
 }
 
@@ -1846,17 +1869,18 @@ fn requireHint(reg: Registry, ts: Vec[Token], token: int, actual: HintedValue, e
     }
 }
 
-fn someConstructor(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry, e: Expression, expected: Hint) -> Value {
+fn someConstructor(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, e: Expression, expected: Hint) -> Value {
     if e.argCount != 1 { lexer.fail(ts, e.token, "E0012", "some requires one argument") }
-    let shaped = emitHint(&g, p, ts, reg, p.lists[e.argStart], peelHint(expected))
+    let innerHint = peelHint(reg, expected)
+    let shaped = emitHint(&g, p, ts, &reg, p.lists[e.argStart], innerHint)
     if shaped.extra > 0 { lexer.fail(ts, e.token, "U0001", "nested or owned Optional payloads are outside this subset") }
     let arg = copyValue(shaped.value)
     if arg.ty.kind == .Unit { lexer.fail(ts, e.token, "E0001", "some requires a value") }
-    let ty = types.optional(reg, ts, e.token, arg.ty)
+    let ty = types.optional(&reg, ts, e.token, arg.ty)
     return wrapOptional(&g, reg, ts, e.token, ty, arg)
 }
 
-fn coalesceValue(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry, id: int, e: Expression, expected: Hint) -> Value {
+fn coalesceValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, id: int, e: Expression, expected: Hint) -> Value {
     // Like stage0, a jumping fallback may only end a whole let initializer or
     // assigned value, possibly through the right side of a ?? chain.
     let allowed = g.jumpExpr == id
@@ -1868,26 +1892,27 @@ fn coalesceValue(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry, 
     }
     var context = Hint{ty: types.primitive(.Unknown)}
     if expected.extra > 0 || (expected.ty.kind != .Unknown && expected.ty.kind != .Unit) {
-        context = liftHint(reg, expected)
+        context = liftHint(&reg, expected)
     }
-    let shaped = emitHint(&g, p, ts, reg, e.left, context)
+    let shaped = emitHint(&g, p, ts, &reg, e.left, context)
     if shaped.extra == 0 && shaped.value.ty.kind != .Optional {
         lexer.fail(ts, e.token, "E0001", "the left side of ?? requires an Optional value")
     }
-    let inner = peelHint(Hint{ty: shaped.value.ty, extra: shaped.extra})
+    let inner = peelHint(reg, Hint{ty: shaped.value.ty, extra: shaped.extra})
     if jumping && shaped.extra > 0 {
         lexer.fail(ts, e.token, "U0001", "nested or owned Optional values are outside this subset")
     }
     if shaped.extra > 0 {
         // Check the exact RHS type before rejecting a symbolic Optional. This
         // preserves E0001 for `let x: ?int = none ?? 1` without admitting ??int.
-        let rhs = emitHint(&g, p, ts, reg, e.right, inner)
+        let rhs = emitHint(&g, p, ts, &reg, e.right, inner)
         requireHint(reg, ts, e.token, rhs, inner)
         lexer.fail(ts, e.token, "U0001", "nested or owned Optional values are outside this subset")
     }
     let lhs = takeValue(&g, reg, ts, e.token, shaped.value)
     let present = scalar(&g, .Bool, support.join3("(", lhs.name, ").has"))
-    let output = typedValue(&g, reg, inner.ty, support.join3("(", lhs.name, ").val"))
+    let materialized = typedValue(&g, reg, inner.ty, support.join3("(", lhs.name, ").val"))
+    var output = withBorrow(reg, materialized, lhs)
     zeroValue(&g, reg, lhs)
     if jumping {
         // The fallback leaves the statement; the following code sees the state
@@ -1898,7 +1923,7 @@ fn coalesceValue(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry, 
         let jumpTemps = g.temps.len()
         emit(&g, support.join3("if (!", present.name, ") {"))
         if ts[jump.token].text == "return" {
-            let _left = returnStatement(&g, p, ts, reg, jump.token, jump.left)
+            let _left = returnStatement(&g, p, ts, &reg, jump.token, jump.left)
         } else {
             let _left = loopExit(&g, ts, reg, jump.token, ts[jump.token].text == "break")
         }
@@ -1914,10 +1939,23 @@ fn coalesceValue(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry, 
     let temps = g.temps.len()
     emit(&g, support.join3("if (!", present.name, ") {"))
     if allowed && p.expressions[e.right].kind == .Coalesce { g.jumpExpr = e.right }
-    let rhs = emitHint(&g, p, ts, reg, e.right, inner)
+    let rhs = emitHint(&g, p, ts, &reg, e.right, inner)
     g.jumpExpr = -1
     requireHint(reg, ts, e.token, rhs, inner)
     let fallback = takeValue(&g, reg, ts, e.token, rhs.value)
+    if types.carriesBorrow(reg, inner.ty) {
+        if fallback.transient && ownerOf(fallback) < 0 {
+            lexer.fail(ts, p.expressions[e.right].token, "E0305", "the fallback view points into a temporary dropped before it is used")
+        }
+        output.sources = output.sources | fallback.sources
+        if fallback.transient {
+            if output.transient && ownerOf(output) != ownerOf(fallback) {
+                lexer.fail(ts, e.token, "U0001", "coalescing views of several owners requires a multi-owner lifetime")
+            }
+            output.transient = true
+            output.owner = ownerOf(fallback)
+        }
+    }
     emit(&g, support.join4(output.name, " = ", fallback.name, ";"))
     zeroValue(&g, reg, fallback)
     discardTemps(&g, reg, temps)
@@ -1931,10 +1969,11 @@ fn coalesceValue(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry, 
 // Moving a payload into a Result leaves the original owner empty. The inactive
 // branch stays zero, and the Result destructor visits only the active branch.
 fn wrapResult(g: inout Generator, reg: Registry, ts: Vec[Token], token: int, ty: Type, value: Value, success: bool) -> Value {
-    if value.transient {
+    let source = normalizeBorrow(g, value)
+    if source.transient {
         lexer.fail(ts, token, "U0001", "result payloads holding views of owned strings are outside this subset; use String")
     }
-    let taken = takeValue(&g, reg, ts, token, value)
+    let taken = takeValue(&g, reg, ts, token, source)
     var initial = support.join3("(", types.cType(ty), "){ .ok = ")
     if success { initial.push("true") } else { initial.push("false") }
     if !success || value.ty.kind != .Unit {
@@ -1944,10 +1983,10 @@ fn wrapResult(g: inout Generator, reg: Registry, ts: Vec[Token], token: int, ty:
     initial.push(" }")
     let result = typedValue(&g, reg, ty, initial)
     zeroValue(&g, reg, taken)
-    return result
+    return withBorrow(reg, result, source)
 }
 
-fn resultConstructor(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry, e: Expression, expected: Type) -> Value {
+fn resultConstructor(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, e: Expression, expected: Type) -> Value {
     if expected.kind != .Result {
         lexer.fail(ts, e.token, "E0001", "ok/err requires an expected result type")
     }
@@ -1959,7 +1998,7 @@ fn resultConstructor(g: inout Generator, p: Program, ts: Vec[Token], reg: Regist
     if success && payload.kind == .Unit && p.expressions[unparenthesized(p, arg)].kind != .Unit {
         lexer.fail(ts, p.expressions[arg].token, "E0001", "this result has no success value; write ok(())")
     }
-    let value = emitExpected(&g, p, ts, reg, arg, payload)
+    let value = emitExpected(&g, p, ts, &reg, arg, payload)
     require(reg, ts, p.expressions[arg].token, value.ty, payload)
     return wrapResult(&g, reg, ts, e.token, expected, value, success)
 }
@@ -1972,15 +2011,16 @@ fn resultPayload(g: inout Generator, reg: Registry, value: Value) -> Value {
     }
     let result = typedValue(&g, reg, ty, support.join3("(", value.name, ").val"))
     zeroValue(&g, reg, value)
-    return result
+    return withBorrow(reg, result, value)
 }
 
-fn tryValue(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry, e: Expression) -> Value {
-    let value = emitExpr(&g, p, ts, reg, e.left)
+fn tryValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, e: Expression) -> Value {
+    let value = emitExpr(&g, p, ts, &reg, e.left)
     if value.ty.kind != .Result { lexer.fail(ts, e.token, "E0001", "try requires a result value") }
     if g.result.kind != .Result { lexer.fail(ts, e.token, "E0001", "try requires a result-returning function") }
     require(reg, ts, e.token, types.resultError(reg, value.ty), types.resultError(reg, g.result))
     let taken = takeValue(&g, reg, ts, p.expressions[e.left].token, value)
+    if types.carriesBorrow(reg, types.resultError(reg, value.ty)) { returnedSources(g, p, ts, e.left, taken) }
     emit(&g, support.join3("if (!(", taken.name, ").ok) {"))
     let n = g.counter
     g.counter += 1
@@ -1999,8 +2039,10 @@ fn tryValue(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry, e: Ex
     return resultPayload(&g, reg, taken)
 }
 
-fn userCatchValue(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry, e: Expression) -> Value {
-    let value = emitExpr(&g, p, ts, reg, e.left)
+fn userCatchValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, e: Expression) -> Value {
+    let emitted = emitExpr(&g, p, ts, &reg, e.left)
+    let value = normalizeBorrow(g, emitted)
+    if value.transient && ownerOf(value) < 0 { lexer.fail(ts, e.token, "U0001", "catching a temporary borrowed result requires tracked lifetimes") }
     if value.ty.kind != .Result { lexer.fail(ts, e.token, "E0001", "catch requires a result value") }
     let taken = takeValue(&g, reg, ts, p.expressions[e.left].token, value)
     let errorType = types.resultError(reg, value.ty)
@@ -2011,13 +2053,17 @@ fn userCatchValue(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry,
         dropValue(&g, reg, taken.ty, taken.name)
     } else {
         declare(&g, ts, e.extra, errorType, false, false, false)
+        if types.carriesBorrow(reg, errorType) {
+            g.locals[g.locals.len() - 1].sources = taken.sources
+            if taken.transient { g.locals[g.locals.len() - 1].viewOf = ownerOf(taken) }
+        }
         put(&g, types.cType(errorType))
         put(&g, support.join3(" v_", support.decimal(e.extra), " = ("))
         emit(&g, support.join2(taken.name, ").err;"))
     }
     zeroValue(&g, reg, taken)
     let sourcesBefore = sourceState(g)
-    let flow = emitBlock(&g, p, ts, reg, e.argStart, e.argCount)
+    let flow = emitBlock(&g, p, ts, &reg, e.argStart, e.argCount)
     if flow.falls { lexer.fail(ts, e.extra, "E0601", "this catch block can reach its closing brace") }
     cleanLocals(&g, reg, count)
     while g.locals.len() > count { let _ = g.locals.pop() }
@@ -2043,7 +2089,7 @@ fn standardCallOp(module: int, name: str) -> int {
     return 0
 }
 
-fn standardCallValue(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry,
+fn standardCallValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry,
     call: Expression, module: int, op: int) -> Value {
     var arity = 1
     if op == 2 || op == 5 || op == 6 || op == 10 { arity = 2 }
@@ -2052,9 +2098,9 @@ fn standardCallValue(g: inout Generator, p: Program, ts: Vec[Token], reg: Regist
     if call.argCount != arity { lexer.fail(ts, call.token, "E0012", "wrong number of function arguments") }
     let resultType = types.standardResult(reg, module, ts[call.token].text)
     if op == 3 {
-        let bytesType = Type{kind: .Vec, elementKind: .Byte}
+        let bytesType = types.unary(&reg, .Vec, types.primitive(.Byte))
         let argId = p.lists[call.argStart]
-        let arg = emitExpected(&g, p, ts, reg, argId, bytesType)
+        let arg = emitExpected(&g, p, ts, &reg, argId, bytesType)
         require(reg, ts, p.expressions[argId].token, arg.ty, bytesType)
         let taken = takeValue(&g, reg, ts, p.expressions[argId].token, arg)
         let result = typedValue(&g, reg, resultType, format("(${types.cType(resultType)}){0}"))
@@ -2083,21 +2129,20 @@ fn standardCallValue(g: inout Generator, p: Program, ts: Vec[Token], reg: Regist
         let argId = p.lists[call.argStart + i]
         let argToken = p.expressions[argId].token
         var expected = types.primitive(.Str)
-        if op == 9 && i == 1 { expected = Type{kind: .Slice, elementKind: .String} }
+        if op == 9 && i == 1 { expected = types.unary(&reg, .Slice, types.primitive(.String)) }
         if op == 9 && i == 2 { expected = types.primitive(.Bool) }
-        let arg = emitExpected(&g, p, ts, reg, argId, expected)
+        let arg = emitExpected(&g, p, ts, &reg, argId, expected)
         if expected.kind == .Str {
             if !stringLike(arg.ty) { require(reg, ts, argToken, arg.ty, expected) }
             args.push(view(arg))
         } else {
             let sliceView = expected.kind == .Slice && arg.ty.kind == .Vec &&
-                types.same(types.element(arg.ty), types.element(expected))
+                types.same(types.element(reg, arg.ty), types.element(reg, expected))
             if !sliceView { require(reg, ts, argToken, arg.ty, expected) }
             args.push(arg.name)
         }
         args.push(", ")
-        if arg.root >= 0 { g.locks.push(arg.root) }
-        if arg.transient && ownerOf(arg) >= 0 { g.locks.push(ownerOf(arg)) }
+        retainBorrowRoots(&g.locks, arg)
         i += 1
     }
     releaseLocks(&g, locks)
@@ -2134,8 +2179,8 @@ fn standardCallValue(g: inout Generator, p: Program, ts: Vec[Token], reg: Regist
     return result
 }
 
-fn catchValue(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry, e: Expression) -> Value {
-    return userCatchValue(&g, p, ts, reg, e)
+fn catchValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, e: Expression) -> Value {
+    return userCatchValue(&g, p, ts, &reg, e)
 }
 
 // Match stage0's contextual integer expression set. These expressions have no
@@ -2161,10 +2206,10 @@ fn operandHint(reg: Registry, ty: Type, fallback: Type) -> Type {
     return fallback
 }
 
-fn binaryValue(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry, e: Expression, expected: Type) -> Value {
+fn binaryValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, e: Expression, expected: Type) -> Value {
     let op = ts[e.token].text.clone()
     if op == "&&" || op == "||" {
-        let lhs = emitContext(&g, p, ts, reg, e.left, types.primitive(.Bool))
+        let lhs = emitContext(&g, p, ts, &reg, e.left, types.primitive(.Bool))
         basic(reg, ts, e.token, lhs.ty, .Bool)
         let output = scalar(&g, .Bool, lhs.name)
         let before = movedState(g)
@@ -2172,7 +2217,7 @@ fn binaryValue(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry, e:
         if op == "&&" { emit(&g, support.join3("if (", output.name, ") {")) } else {
             emit(&g, support.join3("if (!", output.name, ") {"))
         }
-        let rhs = emitContext(&g, p, ts, reg, e.right, types.primitive(.Bool))
+        let rhs = emitContext(&g, p, ts, &reg, e.right, types.primitive(.Bool))
         basic(reg, ts, e.token, rhs.ty, .Bool)
         emit(&g, support.join4(output.name, " = ", rhs.name, ";"))
         discardTemps(&g, reg, temps)
@@ -2194,19 +2239,19 @@ fn binaryValue(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry, e:
         // C. Type inference is bidirectional; run-time evaluation stays left
         // to right, including a literal-expression panic before RHS effects.
         let before = take(&g.out)
-        rhs = emitContext(&g, p, ts, reg, e.right, context)
+        rhs = emitContext(&g, p, ts, &reg, e.right, context)
         let rightCode = take(&g.out)
         g.out = before
         let hint = operandHint(reg, rhs.ty, context)
-        lhs = emitContext(&g, p, ts, reg, e.left, hint)
+        lhs = emitContext(&g, p, ts, &reg, e.left, hint)
         g.out.push(rightCode)
     } else {
-        lhs = emitContext(&g, p, ts, reg, e.left, context)
+        lhs = emitContext(&g, p, ts, &reg, e.left, context)
         let locks = g.binaryLocks.len()
-        if lhs.root >= 0 { g.binaryLocks.push(lhs.root) }
+        retainBorrowRoots(&g.binaryLocks, lhs)
         var hint = operandHint(reg, lhs.ty, context)
         if shift { hint = types.primitive(.Unknown) }
-        rhs = emitContext(&g, p, ts, reg, e.right, hint)
+        rhs = emitContext(&g, p, ts, &reg, e.right, hint)
         while g.binaryLocks.len() > locks { let _ = g.binaryLocks.pop() }
     }
     if shift {
@@ -2239,25 +2284,25 @@ fn binaryValue(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry, e:
     return scalar(&g, lhs.ty.kind, code)
 }
 
-fn emitExpr(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry, id: int) -> Value {
-    return emitExpected(&g, p, ts, reg, id, types.primitive(.Unknown))
+fn emitExpr(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, id: int) -> Value {
+    return emitExpected(&g, p, ts, &reg, id, types.primitive(.Unknown))
 }
 
 // Context guides literals and constructors. Wrapping is applied only at the
 // assignment/argument/return boundary, not inside some, parentheses or ?? RHS.
-fn emitHint(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry, id: int, expected: Hint) -> HintedValue {
+fn emitHint(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, id: int, expected: Hint) -> HintedValue {
     if g.nesting >= 256 {
         lexer.fail(ts, p.expressions[id].token, "U0001", "selfhost lowering nesting limit (256) exceeded")
     }
     g.nesting += 1
-    let result = hintedExpression(&g, p, ts, reg, id, expected)
+    let result = hintedExpression(&g, p, ts, &reg, id, expected)
     g.nesting -= 1
     return result
 }
 
-fn hintedExpression(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry, id: int, expected: Hint) -> HintedValue {
+fn hintedExpression(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, id: int, expected: Hint) -> HintedValue {
     let e = p.expressions[id]
-    if e.kind == .Paren { return emitHint(&g, p, ts, reg, e.left, expected) }
+    if e.kind == .Paren { return emitHint(&g, p, ts, &reg, e.left, expected) }
     if e.kind == .None {
         if expected.extra > 0 {
             return HintedValue{value: Value{ty: expected.ty, name: String{}}, extra: expected.extra}
@@ -2268,25 +2313,25 @@ fn hintedExpression(g: inout Generator, p: Program, ts: Vec[Token], reg: Registr
     }
     if e.kind == .Call && ts[e.token].text == "some" &&
         functionIndex(g, p, ts, e.token) < 0 && localIndex(g, ts, e.token) < 0 {
-        return HintedValue{value: someConstructor(&g, p, ts, reg, e, expected)}
+        return HintedValue{value: someConstructor(&g, p, ts, &reg, e, expected)}
     }
     if e.kind == .Coalesce {
-        return HintedValue{value: coalesceValue(&g, p, ts, reg, id, e, expected)}
+        return HintedValue{value: coalesceValue(&g, p, ts, &reg, id, e, expected)}
     }
     var context = expected.ty
     if expected.extra > 0 { context = types.primitive(.Unknown) }
-    return HintedValue{value: expressionValue(&g, p, ts, reg, id, context)}
+    return HintedValue{value: expressionValue(&g, p, ts, &reg, id, context)}
 }
 
-fn emitContext(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry, id: int, expected: Type) -> Value {
-    let result = emitHint(&g, p, ts, reg, id, Hint{ty: expected})
+fn emitContext(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, id: int, expected: Type) -> Value {
+    let result = emitHint(&g, p, ts, &reg, id, Hint{ty: expected})
     if result.extra > 0 { lexer.fail(ts, p.expressions[id].token, "U0001", "this Optional value is outside the selfhost subset") }
     return copyValue(result.value)
 }
 
-fn emitExpected(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry, id: int, expected: Type) -> Value {
-    let result = emitContext(&g, p, ts, reg, id, expected)
-    if expected.kind == .Optional && types.same(result.ty, types.element(expected)) {
+fn emitExpected(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, id: int, expected: Type) -> Value {
+    let result = emitContext(&g, p, ts, &reg, id, expected)
+    if expected.kind == .Optional && types.same(result.ty, types.element(reg, expected)) {
         return wrapOptional(&g, reg, ts, p.expressions[id].token, expected, result)
     }
     if expected.kind == .Result && !types.same(result.ty, expected) {
@@ -2436,9 +2481,9 @@ fn patternsComplete(p: Program, ts: Vec[Token], reg: Registry, token: int,
 }
 
 // Shared type checking, coverage, borrowing and cleanup for every match.
-fn matchValue(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry,
+fn matchValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry,
     e: Expression, expected: Type, statement: bool) -> MatchValue {
-    let scrutinee = emitExpr(&g, p, ts, reg, e.left)
+    let scrutinee = emitExpr(&g, p, ts, &reg, e.left)
     if scrutinee.transient {
         lexer.fail(ts, e.token, "U0001", "matching a transient owned view requires tracked pattern lifetimes")
     }
@@ -2487,7 +2532,7 @@ fn matchValue(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry,
         }
         var flow = Flow{}
         if arm.block {
-            flow = emitBlock(&g, p, ts, reg, arm.bodyStart, arm.bodyCount)
+            flow = emitBlock(&g, p, ts, &reg, arm.bodyStart, arm.bodyCount)
             if !statement && flow.falls {
                 lexer.fail(ts, arm.token, "E0001", "a block arm of a match expression must leave its scope")
             }
@@ -2495,12 +2540,12 @@ fn matchValue(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry,
             let valueExpr = p.expressions[arm.value]
             if valueExpr.kind == .Jump {
                 if ts[valueExpr.token].text == "return" {
-                    flow = returnStatement(&g, p, ts, reg, valueExpr.token, valueExpr.left)
+                    flow = returnStatement(&g, p, ts, &reg, valueExpr.token, valueExpr.left)
                 } else {
                     flow = loopExit(&g, ts, reg, valueExpr.token, ts[valueExpr.token].text == "break")
                 }
             } else {
-                var value = emitExpected(&g, p, ts, reg, arm.value, resultType)
+                var value = emitExpected(&g, p, ts, &reg, arm.value, resultType)
                 if value.ty.kind == .Unit { lexer.fail(ts, valueExpr.token, "E0001", "this match arm produces no value") }
                 if resultType.kind == .Unknown { resultType = value.ty }
                 require(reg, ts, valueExpr.token, value.ty, resultType)
@@ -2568,8 +2613,6 @@ fn matchValue(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry,
         g.out.push(branches)
         return MatchValue{value: Value{ty: types.primitive(.Unit), name: String{}}, falls: falls, breaks: breaks}
     }
-    useTuple(&g, resultType)
-    if resultType.kind == .Heap { useHeap(&g, resultType) }
     emit(&g, format("${types.cType(resultType)} ${resultName} = {0};"))
     g.out.push(branches)
     let owned = types.owned(reg, resultType)
@@ -2578,12 +2621,12 @@ fn matchValue(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry,
         falls: falls, breaks: breaks}
 }
 
-fn standardErrorValue(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry,
+fn standardErrorValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry,
     e: Expression, expected: Type) -> Value {
-    return enumValue(&g, p, reg, ts, e, expected)
+    return enumValue(&g, p, &reg, ts, e, expected)
 }
 
-fn utf8ErrorConstruct(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry, e: Expression) -> Value {
+fn utf8ErrorConstruct(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, e: Expression) -> Value {
     var offset = "0".toString()
     var seen = false
     var i = 0
@@ -2593,7 +2636,7 @@ fn utf8ErrorConstruct(g: inout Generator, p: Program, ts: Vec[Token], reg: Regis
         if seen { lexer.fail(ts, field, "E0011", "duplicate constructor field") }
         seen = true
         let argId = p.lists[e.argStart + i]
-        let value = emitExpected(&g, p, ts, reg, argId, types.primitive(.Int))
+        let value = emitExpected(&g, p, ts, &reg, argId, types.primitive(.Int))
         require(reg, ts, p.expressions[argId].token, value.ty, types.primitive(.Int))
         offset = value.name.clone()
         i += 1
@@ -2621,7 +2664,7 @@ fn matchField(_reg: Registry, ty: Type, variant: int, field: int, name: str) -> 
     return format("(${name}).payload.v_${variant}.f_${field}")
 }
 
-fn enumValue(g: inout Generator, p: Program, reg: Registry, ts: Vec[Token], e: Expression, expected: Type) -> Value {
+fn enumValue(g: inout Generator, p: Program, reg: inout Registry, ts: Vec[Token], e: Expression, expected: Type) -> Value {
     if expected.kind != .StdError &&
         (expected.kind != .Named || reg.entries[expected.decl].kind != .Enum) {
         lexer.fail(ts, e.token, "E0001", "an enum case requires an expected enum type")
@@ -2655,7 +2698,7 @@ fn enumValue(g: inout Generator, p: Program, reg: Registry, ts: Vec[Token], e: E
         }
         if contains(slots, field) { lexer.fail(ts, p.expressions[argId].token, "E0011", "duplicate enum payload field") }
         let ty = types.variantField(reg, expected, which, field).ty
-        let value = emitExpected(&g, p, ts, reg, argId, ty)
+        let value = emitExpected(&g, p, ts, &reg, argId, ty)
         require(reg, ts, p.expressions[argId].token, value.ty, ty)
         taken.push(takeValue(&g, reg, ts, p.expressions[argId].token, value))
         slots.push(field)
@@ -2678,14 +2721,14 @@ fn enumValue(g: inout Generator, p: Program, reg: Registry, ts: Vec[Token], e: E
     return result
 }
 
-fn constructValue(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry, e: Expression) -> Value {
+fn constructValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, e: Expression) -> Value {
     var typeToken = e.token
     if e.extra >= 0 { typeToken = e.extra }
     let builtin = types.builtinType(reg, ts, typeToken)
-    if builtin.kind == .Utf8Error { return utf8ErrorConstruct(&g, p, ts, reg, e) }
+    if builtin.kind == .Utf8Error { return utf8ErrorConstruct(&g, p, ts, &reg, e) }
     if builtin.kind == .StdError { lexer.fail(ts, e.token, "E0001", "struct construction requires a struct type") }
     if ts[e.token].text == "Set" && e.elementKind == .String {
-        let ty = Type{kind: .Set, elementKind: .String}
+        let ty = types.unary(&reg, .Set, types.primitive(.String))
         useMap(&g, ty)
         return typedValue(&g, reg, ty, "(yv_map){0}")
     }
@@ -2724,7 +2767,7 @@ fn constructValue(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry,
         if f < 0 { lexer.fail(ts, nameToken, "E0010", "unknown struct field") }
         if contains(slots, f) { lexer.fail(ts, nameToken, "E0011", "duplicate constructor field") }
         let fieldType = types.fieldOf(reg, index, f).ty
-        let result = emitExpected(&g, p, ts, reg, argId, fieldType)
+        let result = emitExpected(&g, p, ts, &reg, argId, fieldType)
         require(reg, ts, p.expressions[argId].token, result.ty, fieldType)
         taken.push(takeValue(&g, reg, ts, p.expressions[argId].token, result))
         slots.push(f)
@@ -2734,14 +2777,19 @@ fn constructValue(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry,
     while i < info.fieldCount {
         if !contains(slots, i) {
             let f = types.fieldOf(reg, index, i)
-            if f.initial < 0 { lexer.fail(ts, e.token, "E0018", "missing struct field without a default") }
-            let initialToken = p.expressions[f.initial].token
-            var initial = emitExpected(&g, p, ts, reg, f.initial, f.ty)
-            if f.ty.kind == .String && initial.ty.kind == .Str {
-                initial = typedValue(&g, reg, f.ty, support.join5("yv_string_from(", initial.name, ", ", lineColumn(ts, initialToken), ")"))
+            if f.initial < 0 {
+                if f.ty.kind != .Optional { lexer.fail(ts, e.token, "E0018", "missing struct field without a default") }
+                let initial = typedValue(&g, reg, f.ty, format("(${types.cType(f.ty)}){0}"))
+                taken.push(initial)
+            } else {
+                let initialToken = p.expressions[f.initial].token
+                var initial = emitExpected(&g, p, ts, &reg, f.initial, f.ty)
+                if f.ty.kind == .String && initial.ty.kind == .Str {
+                    initial = typedValue(&g, reg, f.ty, support.join5("yv_string_from(", initial.name, ", ", lineColumn(ts, initialToken), ")"))
+                }
+                require(reg, ts, initialToken, initial.ty, f.ty)
+                taken.push(takeValue(&g, reg, ts, initialToken, initial))
             }
-            require(reg, ts, initialToken, initial.ty, f.ty)
-            taken.push(takeValue(&g, reg, ts, initialToken, initial))
             slots.push(i)
         }
         i += 1
@@ -2767,11 +2815,11 @@ fn constructValue(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry,
     return result
 }
 
-fn fieldValue(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry, e: Expression) -> Value {
+fn fieldValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, e: Expression) -> Value {
     let baseExpr = p.expressions[e.left]
     let builtin = builtinReceiverType(g, p, ts, reg, baseExpr)
     if builtin.kind == .StdError {
-        return standardErrorValue(&g, p, ts, reg, e, builtin)
+        return standardErrorValue(&g, p, ts, &reg, e, builtin)
     }
     if builtinReceiverType(g, p, ts, reg, e).kind != .Unknown || builtin.kind == .Utf8Error {
         lexer.fail(ts, e.token, "E0001", "a type name is not a value")
@@ -2785,17 +2833,17 @@ fn fieldValue(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry, e: 
         // module.Enum.Case
         let declared = types.qualifiedType(reg, ts, p.expressions[baseExpr.left].token, baseExpr.token)
         if reg.entries[declared].kind == .Enum {
-            return enumValue(&g, p, reg, ts, e, Type{kind: .Named, decl: declared, elementKind: .Unknown})
+            return enumValue(&g, p, &reg, ts, e, Type{kind: .Named, decl: declared, elementKind: .Unknown})
         }
         lexer.fail(ts, e.token, "U0001", "member access on this type is outside the selfhost subset")
     }
     if baseExpr.kind == .Name && localIndex(g, ts, baseExpr.token) < 0 {
         let declared = types.lookup(reg, ts, baseExpr.token)
         if declared >= 0 && reg.entries[declared].kind == .Enum {
-            return enumValue(&g, p, reg, ts, e, Type{kind: .Named, decl: declared, elementKind: .Unknown})
+            return enumValue(&g, p, &reg, ts, e, Type{kind: .Named, decl: declared, elementKind: .Unknown})
         }
     }
-    let base = emitExpr(&g, p, ts, reg, e.left)
+    let base = emitExpr(&g, p, ts, &reg, e.left)
     if base.ty.kind == .Utf8Error {
         if ts[e.token].text != "offset" { lexer.fail(ts, e.token, "E0010", "unknown struct field") }
         return scalar(&g, .Int, format("(${base.name}).offset"))
@@ -2812,7 +2860,7 @@ fn fieldValue(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry, e: 
                 indexedBorrow: base.indexedBorrow, sources: base.sources,
                 transient: base.transient, owner: base.owner}
         }
-        return typedValue(&g, reg, ty, name)
+        return withBorrow(reg, typedValue(&g, reg, ty, name), base)
     }
     if base.ty.kind != .Named || reg.entries[base.ty.decl].kind != .Struct {
         lexer.fail(ts, e.token, "U0001", "member access on this type is outside the selfhost subset")
@@ -2826,44 +2874,59 @@ fn fieldValue(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry, e: 
             indexedBorrow: base.indexedBorrow, sources: base.sources,
             transient: base.transient, owner: base.owner}
     }
-    return typedValue(&g, reg, ty, name)
+    return withBorrow(reg, typedValue(&g, reg, ty, name), base)
 }
 
-fn tupleValue(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry, e: Expression, expected: Type) -> Value {
+fn tupleValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, e: Expression, expected: Type) -> Value {
     if expected.kind == .Tuple && types.tupleCount(reg, expected) != e.argCount {
         lexer.fail(ts, e.token, "E0001", "tuple arity does not match the expected type")
     }
     var items: Vec[Type] = []
     var fields = String{}
     var held: Vec[Value] = []
-    var i = 0
-    while i < e.argCount {
+    var sources = 0
+    var transient = false
+    var owner = -1
+    let locks = g.binaryLocks.len()
+    for i in 0..e.argCount {
         let arg = p.lists[e.argStart + i]
+        let token = p.expressions[arg].token
         var hint = types.primitive(.Unknown)
         if expected.kind == .Tuple { hint = types.tupleElement(reg, expected, i) }
-        let item = emitContext(&g, p, ts, reg, arg, hint)
-        if item.ty.kind == .Unit {
-            lexer.fail(ts, p.expressions[arg].token, "E0001", "a tuple element must have a value")
-        }
-        if hint.kind != .Unknown { require(reg, ts, p.expressions[arg].token, item.ty, hint) }
-        let taken = takeValue(&g, reg, ts, p.expressions[arg].token, item)
-        let saved = typedValue(&g, reg, item.ty, taken.name)
+        let emitted = emitContext(&g, p, ts, &reg, arg, hint)
+        let item = normalizeBorrow(g, emitted)
+        if item.ty.kind == .Unit { lexer.fail(ts, token, "E0001", "a tuple element must have a value") }
+        if hint.kind != .Unknown { require(reg, ts, token, item.ty, hint) }
+        let taken = takeValue(&g, reg, ts, token, item)
+        let materialized = typedValue(&g, reg, item.ty, taken.name)
+        let saved = withBorrow(reg, materialized, taken)
         zeroValue(&g, reg, taken)
         held.push(copyValue(saved))
         items.push(item.ty)
+        sources = sources | item.sources
+        if item.transient {
+            let root = ownerOf(item)
+            if transient && owner != root {
+                lexer.fail(ts, token, "U0001", "a composite viewing several local owners requires a multi-owner lifetime")
+            }
+            transient = true
+            owner = root
+            if root >= 0 { g.binaryLocks.push(root) }
+        }
         if i > 0 { fields.push(", ") }
         fields.push(format(".f_${i} = ${saved.name}"))
-        i += 1
     }
-    // Each element is held by a separate temporary before later effects. Error
-    // exits clean the partial prefix; a completed tuple takes every held owner.
-    let ty = types.tuple(reg, ts, e.token, items)
-    let result = typedValue(&g, reg, ty, support.join5("(", types.cType(ty), "){", fields, "}"))
+    let ty = types.tuple(&reg, ts, e.token, items)
+    var result = typedValue(&g, reg, ty, support.join5("(", types.cType(ty), "){", fields, "}"))
     for item in held { zeroValue(&g, reg, item) }
+    while g.binaryLocks.len() > locks { let _ = g.binaryLocks.pop() }
+    result.sources = sources
+    result.transient = transient
+    result.owner = owner
     return result
 }
 
-fn vectorValue(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry, e: Expression, expected: Type) -> Value {
+fn vectorValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, e: Expression, expected: Type) -> Value {
     if expected.kind == .Set && e.elementKind == .Unknown {
         if e.argCount != 0 {
             lexer.fail(ts, e.token, "E0001", "a nonempty vector literal cannot initialize a Set")
@@ -2872,12 +2935,10 @@ fn vectorValue(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry, e:
         return typedValue(&g, reg, expected, "(yv_map){0}")
     }
     var elem = types.primitive(.Unknown)
-    if expected.kind == .Vec { elem = types.element(expected) }
-    if e.elementKind != .Unknown {
-        let annotation = TypeRef{kind: .Vec, name: e.token,
-            elementKind: e.elementKind, elementName: e.elementName}
-        let explicit = types.resolve(reg, ts, annotation)
-        elem = types.element(explicit)
+    if expected.kind == .Vec { elem = types.element(reg, expected) }
+    if e.annotation.kind == .Vec {
+        let explicit = types.resolve(&reg, ts, e.annotation)
+        elem = types.element(reg, explicit)
     }
     if elem.kind == .Unknown && e.argCount == 0 {
         lexer.fail(ts, e.token, "E0001", "cannot infer the element type of an empty vector")
@@ -2889,18 +2950,22 @@ fn vectorValue(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry, e:
     // C with the allocation also preserves allocation-before-element evaluation when
     // the element type is inferred from the first expression.
     var ty = types.primitive(.Unknown)
-    if elem.kind != .Unknown { ty = types.vector(ts, e.token, elem) }
+    if elem.kind != .Unknown { ty = types.vector(&reg, ts, e.token, elem) }
     let temporary = g.temps.len()
     var registered = types.primitive(.Vec)
     if ty.kind != .Unknown { registered = ty }
     g.temps.push(Temporary{ty: registered, id: n})
     var sources = 0
+    var transient = false
+    var owner = -1
+    let locks = g.binaryLocks.len()
     let before = take(&g.out)
     var i = 0
     while i < e.argCount {
         let arg = p.lists[e.argStart + i]
         let argToken = p.expressions[arg].token
-        let item = emitExpected(&g, p, ts, reg, arg, elem)
+        let emitted = emitExpected(&g, p, ts, &reg, arg, elem)
+        let item = normalizeBorrow(g, emitted)
         if elem.kind == .Unknown {
             if item.indexedBorrow && !item.field {
                 lexer.fail(ts, argToken, "U0001", "vectors of borrowed elements are outside this subset")
@@ -2909,14 +2974,20 @@ fn vectorValue(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry, e:
                 lexer.fail(ts, argToken, "E0001", "a unit-valued call cannot be a vector element")
             }
             elem = item.ty
-            ty = types.vector(ts, argToken, elem)
+            ty = types.vector(&reg, ts, argToken, elem)
             // A later element may try-return. Once the first element's type
             // is known, every following error edge needs its real destructor.
             g.temps[temporary].ty = ty
         }
         require(reg, ts, argToken, item.ty, elem)
         if item.transient {
-            lexer.fail(ts, argToken, "U0001", "persistent views of owned strings are outside this subset")
+            let root = ownerOf(item)
+            if transient && owner != root {
+                lexer.fail(ts, argToken, "U0001", "a vector viewing several local owners requires a multi-owner lifetime")
+            }
+            transient = true
+            owner = root
+            if root >= 0 { g.binaryLocks.push(root) }
         }
         sources = sources | item.sources
         let taken = takeValue(&g, reg, ts, argToken, item)
@@ -2940,10 +3011,11 @@ fn vectorValue(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry, e:
     put(&g, lineColumn(ts, e.token))
     emit(&g, ");")
     g.out.push(body)
-    return Value{ty: ty, name: name, temporary: true, sources: sources}
+    while g.binaryLocks.len() > locks { let _ = g.binaryLocks.pop() }
+    return Value{ty: ty, name: name, temporary: true, sources: sources, transient: transient, owner: owner}
 }
 
-fn indexValue(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry, e: Expression) -> Value {
+fn indexValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, e: Expression) -> Value {
     let receiver = p.expressions[e.left]
     if receiver.kind == .Name && localIndex(g, ts, receiver.token) < 0 {
         let name = ts[receiver.token].text.clone()
@@ -2952,7 +3024,7 @@ fn indexValue(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry, e: 
             lexer.fail(ts, e.token, "U0001", "type arguments without construction are outside this subset")
         }
     }
-    let base = emitExpr(&g, p, ts, reg, e.left)
+    let base = emitExpr(&g, p, ts, &reg, e.left)
     if base.ty.kind != .Vec && base.ty.kind != .Args && base.ty.kind != .Slice && !stringLike(base.ty) {
         lexer.fail(ts, e.token, "E0001", "this value cannot be indexed")
     }
@@ -2964,8 +3036,9 @@ fn indexValue(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry, e: 
         if token >= 0 { borrowRoot = localIndex(g, ts, token) }
     }
     let mark = g.accessLocks.len()
-    if borrowRoot >= 0 { g.accessLocks.push(borrowRoot) }
-    let index = emitExpected(&g, p, ts, reg, e.right, types.primitive(.Int))
+    retainBorrowRoots(&g.accessLocks, base)
+    if borrowRoot >= 0 && borrowRoot != base.root { g.accessLocks.push(borrowRoot) }
+    let index = emitExpected(&g, p, ts, &reg, e.right, types.primitive(.Int))
     requireInteger(ts, e.token, index.ty)
     while g.accessLocks.len() > mark { let _ = g.accessLocks.pop() }
     let at = support.join5(", ", index.name, ", ", lineColumn(ts, e.token), ")")
@@ -2979,7 +3052,7 @@ fn indexValue(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry, e: 
         // Command-line arguments are static str values.
         return scalar(&g, .Str, support.join4("*(yv_str *)yv_vec_at(&(", base.name, "), (int64_t)sizeof(yv_str)", at))
     }
-    let elem = types.element(base.ty)
+    let elem = types.element(reg, base.ty)
     let et = types.cType(elem)
     if types.owned(reg, elem) {
         // Materialize the checked address once. This is a borrowed slot, never a
@@ -3007,17 +3080,17 @@ fn indexValue(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry, e: 
 
 // An expression-local text slice. A view of an owned String keeps its root
 // borrowed and may not be stored in a binding.
-fn sliceValue(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry, e: Expression) -> Value {
-    let base = emitExpr(&g, p, ts, reg, e.left)
+fn sliceValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, e: Expression) -> Value {
+    let base = emitExpr(&g, p, ts, &reg, e.left)
     if base.ty.kind == .Vec || base.ty.kind == .Slice || base.ty.kind == .Args {
         lexer.fail(ts, e.token, "U0001", "vector slices are outside the selfhost subset")
     }
     if !stringLike(base.ty) { lexer.fail(ts, e.token, "E0001", "this value cannot be sliced") }
     let mark = g.accessLocks.len()
-    if base.root >= 0 { g.accessLocks.push(base.root) }
-    let start = emitExpected(&g, p, ts, reg, e.right, types.primitive(.Int))
+    retainBorrowRoots(&g.accessLocks, base)
+    let start = emitExpected(&g, p, ts, &reg, e.right, types.primitive(.Int))
     basic(reg, ts, e.token, start.ty, .Int)
-    let end = emitExpected(&g, p, ts, reg, e.extra, types.primitive(.Int))
+    let end = emitExpected(&g, p, ts, &reg, e.extra, types.primitive(.Int))
     basic(reg, ts, e.token, end.ty, .Int)
     while g.accessLocks.len() > mark { let _ = g.accessLocks.pop() }
     var code = support.join5("yv_str_slice(", view(base), ", ", start.name, ", ")
@@ -3035,12 +3108,12 @@ fn sliceValue(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry, e: 
     return result
 }
 
-fn expressionValue(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry, id: int, expected: Type) -> Value {
+fn expressionValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, id: int, expected: Type) -> Value {
     let e = p.expressions[id]
     if e.kind == .Closure || e.kind == .HeapType {
         lexer.fail(ts, e.token, "U0001", "only a capture-free Heap.by comparator is supported here")
     }
-    if e.kind == .Tuple { return tupleValue(&g, p, ts, reg, e, expected) }
+    if e.kind == .Tuple { return tupleValue(&g, p, ts, &reg, e, expected) }
     if e.kind == .Jump {
         lexer.fail(ts, e.token, "U0001", "?? return, ?? break and ?? continue are only supported as a whole let initializer or assigned value")
     }
@@ -3112,7 +3185,7 @@ fn expressionValue(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry
         }
         var context = expected
         if !minus { context = types.primitive(.Bool) }
-        let arg = emitContext(&g, p, ts, reg, e.left, context)
+        let arg = emitContext(&g, p, ts, &reg, e.left, context)
         if !minus {
             basic(reg, ts, e.token, arg.ty, .Bool)
             return scalar(&g, .Bool, support.join3("(!", arg.name, ")"))
@@ -3120,35 +3193,35 @@ fn expressionValue(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry
         basic(reg, ts, e.token, arg.ty, .Int)
         return scalar(&g, .Int, support.join5("yv_neg_i64(", arg.name, ", ", lineColumn(ts, e.token), ")"))
     }
-    if e.kind == .Binary { return binaryValue(&g, p, ts, reg, e, expected) }
+    if e.kind == .Binary { return binaryValue(&g, p, ts, &reg, e, expected) }
     if e.kind == .Match {
-        let matched = matchValue(&g, p, ts, reg, e, expected, false)
+        let matched = matchValue(&g, p, ts, &reg, e, expected, false)
         return copyValue(matched.value)
     }
     if e.kind == .Variant {
         var hint = expected
         if hint.kind == .Result { hint = types.resultOk(reg, hint) } else if hint.kind == .Optional {
-            hint = types.element(hint)
+            hint = types.element(reg, hint)
         }
-        if hint.kind == .StdError { return standardErrorValue(&g, p, ts, reg, e, hint) }
-        return enumValue(&g, p, reg, ts, e, hint)
+        if hint.kind == .StdError { return standardErrorValue(&g, p, ts, &reg, e, hint) }
+        return enumValue(&g, p, &reg, ts, e, hint)
     }
-    if e.kind == .Construct { return constructValue(&g, p, ts, reg, e) }
-    if e.kind == .Vector { return vectorValue(&g, p, ts, reg, e, expected) }
-    if e.kind == .Index { return indexValue(&g, p, ts, reg, e) }
-    if e.kind == .Slice { return sliceValue(&g, p, ts, reg, e) }
-    if e.kind == .Field { return fieldValue(&g, p, ts, reg, e) }
-    if e.kind == .Method { return methodValue(&g, p, ts, reg, e) }
-    if e.kind == .Catch { return catchValue(&g, p, ts, reg, e) }
-    if e.kind == .Try { return tryValue(&g, p, ts, reg, e) }
+    if e.kind == .Construct { return constructValue(&g, p, ts, &reg, e) }
+    if e.kind == .Vector { return vectorValue(&g, p, ts, &reg, e, expected) }
+    if e.kind == .Index { return indexValue(&g, p, ts, &reg, e) }
+    if e.kind == .Slice { return sliceValue(&g, p, ts, &reg, e) }
+    if e.kind == .Field { return fieldValue(&g, p, ts, &reg, e) }
+    if e.kind == .Method { return methodValue(&g, p, ts, &reg, e) }
+    if e.kind == .Catch { return catchValue(&g, p, ts, &reg, e) }
+    if e.kind == .Try { return tryValue(&g, p, ts, &reg, e) }
     if e.kind == .Ref {
         lexer.fail(ts, e.token, "U0001", "borrow expressions outside inout and take arguments are outside this subset")
     }
     if (ts[e.token].text == "ok" || ts[e.token].text == "err") &&
         functionIndex(g, p, ts, e.token) < 0 && localIndex(g, ts, e.token) < 0 {
-        return resultConstructor(&g, p, ts, reg, e, expected)
+        return resultConstructor(&g, p, ts, &reg, e, expected)
     }
-    return callValue(&g, p, ts, reg, e, id, expected)
+    return callValue(&g, p, ts, &reg, e, id, expected)
 }
 
 fn placeRoot(p: Program, id: int) -> int {
@@ -3209,6 +3282,9 @@ fn placeType(g: Generator, p: Program, ts: Vec[Token], reg: Registry, id: int, d
     }
     if e.kind == .Field {
         let base = placeType(g, p, ts, reg, e.left, depth + 1)
+        if base.indexed && base.ty.kind == .Tuple {
+            lexer.fail(ts, e.token, "U0001", "cannot determine this indexed tuple-field assignment target")
+        }
         return fieldPlace(reg, ts, e, base)
     }
     if e.kind == .Index {
@@ -3222,35 +3298,31 @@ fn placeType(g: Generator, p: Program, ts: Vec[Token], reg: Registry, id: int, d
             lexer.fail(ts, e.token, "E0101", "a slice is read-only; its elements cannot be modified")
         }
         if base.ty.kind != .Vec { lexer.fail(ts, e.token, "E0001", "indexed assignment requires a vector") }
-        let innerIntVector = base.ty.elementKind == .Vec && types.element(base.ty).elementKind == .Int
-        if types.owned(reg, types.element(base.ty)) && !innerIntVector {
-            lexer.fail(ts, e.token, "U0001", "indexed places for owned vector elements are outside this subset")
-        }
-        return Place{ty: types.element(base.ty), name: String{},
+        return Place{ty: types.element(reg, base.ty), name: String{},
             mutable: base.mutable, root: base.root, whole: false, indexed: true}
     }
     lexer.fail(ts, e.token, "U0001", "assignment to this form is outside the supported place syntax")
     return Place{ty: types.primitive(.Unknown), name: String{}, mutable: false, root: -1}
 }
 
-fn placeOf(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry, id: int, depth: int) -> Place {
+fn placeOf(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, id: int, depth: int) -> Place {
     let e = p.expressions[id]
     if depth >= 256 { lexer.fail(ts, e.token, "U0001", "selfhost place nesting limit (256) exceeded") }
-    if e.kind == .Paren { return placeOf(&g, p, ts, reg, e.left, depth + 1) }
+    if e.kind == .Paren { return placeOf(&g, p, ts, &reg, e.left, depth + 1) }
     if e.kind == .Field {
-        let base = placeOf(&g, p, ts, reg, e.left, depth + 1)
+        let base = placeOf(&g, p, ts, &reg, e.left, depth + 1)
         readable(g, ts, base.root, e.token)
         return fieldPlace(reg, ts, e, base)
     }
     if e.kind == .Index {
         let shape = placeType(g, p, ts, reg, id, depth)
         if !shape.mutable { lexer.fail(ts, e.token, "E0014", "cannot modify a read-only container") }
-        let base = placeOf(&g, p, ts, reg, e.left, depth + 1)
+        let base = placeOf(&g, p, ts, &reg, e.left, depth + 1)
         readable(g, ts, base.root, e.token)
         writable(g, ts, base.root, e.token)
         let reservations = g.reservations.len()
         g.reservations.push(base.root)
-        let index = emitExpected(&g, p, ts, reg, e.right, types.primitive(.Int))
+        let index = emitExpected(&g, p, ts, &reg, e.right, types.primitive(.Int))
         requireInteger(ts, e.token, index.ty)
         while g.reservations.len() > reservations { let _ = g.reservations.pop() }
         let n = g.counter
@@ -3305,14 +3377,14 @@ fn popLoop(g: inout Generator) -> LoopExit {
         breakSources: breakSources, continueSources: continueSources}
 }
 
-fn emitBlock(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry, start: int, count: int) -> Flow {
+fn emitBlock(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, start: int, count: int) -> Flow {
     let localCount = g.locals.len()
     var flow = Flow{}
     emit(&g, "{")
     var i = 0
     while i < count {
         let tempCount = g.temps.len()
-        let next = emitStatement(&g, p, ts, reg, p.lists[start + i])
+        let next = emitStatement(&g, p, ts, &reg, p.lists[start + i])
         discardTemps(&g, reg, tempCount)
         // Stage0 counts syntactic breaks, including after a terminating statement.
         flow.breaks = flow.breaks || next.breaks
@@ -3351,7 +3423,7 @@ fn recordExit(g: inout Generator, breaking: bool) {
 
 // Recheck the body with a repeated iteration's moved/source state. While-let
 // also recreates its header binding; generated C and analysis state stay local.
-fn replayBody(parent: Generator, p: Program, ts: Vec[Token], reg: Registry, s: Statement,
+fn replayBody(parent: Generator, p: Program, ts: Vec[Token], reg: inout Registry, s: Statement,
     next: Vec[bool], nextSources: Vec[int]) -> Replay {
     var probe = Generator{
         counter: parent.counter,
@@ -3378,10 +3450,10 @@ fn replayBody(parent: Generator, p: Program, ts: Vec[Token], reg: Registry, s: S
     let tempCount = probe.temps.len()
     // A while-let payload is a fresh local at every iteration. Re-evaluate its
     // header under the joined outer state rather than replaying an old binding.
-    if s.kind == .WhileLet { whileLetHeader(&probe, p, ts, reg, s) }
+    if s.kind == .WhileLet { whileLetHeader(&probe, p, ts, &reg, s) }
     pushLoop(&probe, count, tempCount)
     probe.loops += 1
-    let _flow = emitBlock(&probe, p, ts, reg, s.bodyStart, s.bodyCount)
+    let _flow = emitBlock(&probe, p, ts, &reg, s.bodyStart, s.bodyCount)
     cleanLocals(&probe, reg, count)
     while probe.locals.len() > count { let _ = probe.locals.pop() }
     let frame = popLoop(&probe)
@@ -3390,10 +3462,10 @@ fn replayBody(parent: Generator, p: Program, ts: Vec[Token], reg: Registry, s: S
         nextSources: following}
 }
 
-fn emitLoopBody(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry, s: Statement) -> Flow {
+fn emitLoopBody(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, s: Statement) -> Flow {
     let count = g.locals.len()
     let tempCount = g.temps.len()
-    if s.kind == .WhileLet { whileLetHeader(&g, p, ts, reg, s) }
+    if s.kind == .WhileLet { whileLetHeader(&g, p, ts, &reg, s) }
     var before = movedState(g)
     var sourcesBefore = sourceState(g)
     while before.len() > count { let _ = before.pop() }
@@ -3401,7 +3473,7 @@ fn emitLoopBody(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry, s
     // Exits must clean the per-iteration binding as well as body locals.
     pushLoop(&g, count, tempCount)
     g.loops += 1
-    let _inner = emitBlock(&g, p, ts, reg, s.bodyStart, s.bodyCount)
+    let _inner = emitBlock(&g, p, ts, &reg, s.bodyStart, s.bodyCount)
     g.loops -= 1
     cleanLocals(&g, reg, count)
     while g.locals.len() > count { let _ = g.locals.pop() }
@@ -3422,7 +3494,7 @@ fn emitLoopBody(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry, s
     // iteration: replay until the entry state stops growing.
     if grew || sourcesGrew(sourcesBefore, nextSources) {
         loop {
-            let repeated = replayBody(g, p, ts, reg, s, next, nextSources)
+            let repeated = replayBody(g, p, ts, &reg, s, next, nextSources)
             if exits.len() == 0 { exits = repeated.breaks.clone() } else {
                 exits = joinStates(exits, repeated.breaks)
             }
@@ -3444,11 +3516,11 @@ fn emitLoopBody(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry, s
     return Flow{falls: s.kind != .Loop || frame.hasBreak}
 }
 
-fn whileLetHeader(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry, s: Statement) {
+fn whileLetHeader(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, s: Statement) {
     let tempCount = g.temps.len()
     let previousCondition = g.loopCondition
     g.loopCondition = true
-    let scrutinee = emitExpr(&g, p, ts, reg, s.expr)
+    let scrutinee = emitExpr(&g, p, ts, &reg, s.expr)
     g.loopCondition = previousCondition
     if scrutinee.ty.kind != .Optional {
         lexer.fail(ts, p.expressions[s.expr].token, "E0001", "while let requires an Optional value")
@@ -3468,21 +3540,21 @@ fn whileLetHeader(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry,
     discardTemps(&g, reg, tempCount)
 }
 
-fn loopStatement(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry, s: Statement) -> Flow {
+fn loopStatement(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, s: Statement) -> Flow {
     emit(&g, "for (;;) {")
     if s.kind == .While {
         let tempCount = g.temps.len()
         g.loopCondition = true
-        let condition = emitExpected(&g, p, ts, reg, s.expr, types.primitive(.Bool))
+        let condition = emitExpected(&g, p, ts, &reg, s.expr, types.primitive(.Bool))
         g.loopCondition = false
         basic(reg, ts, s.token, condition.ty, .Bool)
         discardTemps(&g, reg, tempCount)
         emit(&g, support.join3("if (!", condition.name, ") break;"))
     }
-    return emitLoopBody(&g, p, ts, reg, s)
+    return emitLoopBody(&g, p, ts, &reg, s)
 }
 
-fn mapLoopHeader(g: inout Generator, ts: Vec[Token], s: Statement, value: Value) {
+fn mapLoopHeader(g: inout Generator, reg: Registry, ts: Vec[Token], s: Statement, value: Value) {
     // A temporary Map itself owns its header for the whole loop. A field
     // borrowed from a temporary owner instead expires with that expression.
     if value.field && value.root < 0 {
@@ -3492,13 +3564,13 @@ fn mapLoopHeader(g: inout Generator, ts: Vec[Token], s: Statement, value: Value)
         lexer.fail(ts, s.name, "E0001", "Map iteration requires a key and a value binding")
     }
     useMap(&g, value.ty)
-    g.iterationLocks.push(value.root)
+    retainBorrowRoots(&g.iterationLocks, value)
     // The key descriptor is a borrowed view. The map owns its allocation and
     // stays unchanged throughout the loop; neither binding owns that storage.
     declare(&g, ts, s.name, types.primitive(.String), false, true, false)
     g.locals[g.locals.len() - 1].element = true
     g.locals[g.locals.len() - 1].mapKey = true
-    let elem = types.element(value.ty)
+    let elem = types.element(reg, value.ty)
     declare(&g, ts, s.target, elem, false, false, false)
     let suffix = support.decimal(g.counter)
     g.counter += 1
@@ -3512,7 +3584,7 @@ fn mapLoopHeader(g: inout Generator, ts: Vec[Token], s: Statement, value: Value)
     emit(&g, format("${types.cType(elem)} v_${s.target} = ${entry}->val;"))
 }
 
-fn forLoopStatement(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry, s: Statement) -> Flow {
+fn forLoopStatement(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, s: Statement) -> Flow {
     let localCount = g.locals.len()
     let lockCount = g.iterationLocks.len()
     let tempCount = g.temps.len()
@@ -3524,16 +3596,16 @@ fn forLoopStatement(g: inout Generator, p: Program, ts: Vec[Token], reg: Registr
             // Infer a literal start from the end's type, without changing the
             // observable left-to-right evaluation of the two bounds.
             let before = take(&g.out)
-            end = emitContext(&g, p, ts, reg, s.target, types.primitive(.Unknown))
+            end = emitContext(&g, p, ts, &reg, s.target, types.primitive(.Unknown))
             let endCode = take(&g.out)
             g.out = before
             let hint = operandHint(reg, end.ty, types.primitive(.Unknown))
-            start = emitContext(&g, p, ts, reg, s.expr, hint)
+            start = emitContext(&g, p, ts, &reg, s.expr, hint)
             g.out.push(endCode)
         } else {
-            start = emitContext(&g, p, ts, reg, s.expr, types.primitive(.Unknown))
+            start = emitContext(&g, p, ts, &reg, s.expr, types.primitive(.Unknown))
             let hint = operandHint(reg, start.ty, types.primitive(.Unknown))
-            end = emitContext(&g, p, ts, reg, s.target, hint)
+            end = emitContext(&g, p, ts, &reg, s.target, hint)
         }
         requireInteger(ts, s.token, start.ty)
         require(reg, ts, s.token, end.ty, start.ty)
@@ -3544,9 +3616,9 @@ fn forLoopStatement(g: inout Generator, p: Program, ts: Vec[Token], reg: Registr
         // The half-open comparison guarantees the increment cannot overflow.
         emit(&g, support.join3("; ", name, "++) {"))
     } else {
-        let value = emitExpr(&g, p, ts, reg, s.expr)
+        let value = emitExpr(&g, p, ts, &reg, s.expr)
         if value.ty.kind == .Map {
-            mapLoopHeader(&g, ts, s, value)
+            mapLoopHeader(&g, reg, ts, s, value)
         } else {
             if value.ty.kind == .Set {
                 lexer.fail(ts, s.token, "U0001", "Set iteration is outside the selfhost subset")
@@ -3556,23 +3628,18 @@ fn forLoopStatement(g: inout Generator, p: Program, ts: Vec[Token], reg: Registr
             }
             // A temporary vector is a header owner: it lives until the loop has
             // ended and is dropped after it. Iterating a view locks its owner.
-            var elem = types.element(value.ty)
+            var elem = types.element(reg, value.ty)
             if value.ty.kind == .Args { elem = types.primitive(.Str) }
             // Owned String and struct elements are bound as read-only views of the
             // element (A2): never dropped or moved, and the vector stays locked.
             let owned = types.owned(reg, elem)
-            let nestedIntVector = elem.kind == .Vec && elem.elementKind == .Int
-            if (owned && elem.kind != .String && elem.kind != .Named && !nestedIntVector) ||
-                (elem.kind != .Int && elem.kind != .Byte && elem.kind != .Bool && elem.kind != .Str &&
-                elem.kind != .Named && elem.kind != .String && !nestedIntVector) {
-                lexer.fail(ts, s.token, "U0001", "iteration over this vector element type is outside the selfhost subset")
-            }
             var iterationRoot = value.root
             if iterationRoot < 0 && value.ty.kind == .Slice {
                 let token = placeRoot(p, s.expr)
                 if token >= 0 { iterationRoot = localIndex(g, ts, token) }
             }
-            g.iterationLocks.push(iterationRoot)
+            retainBorrowRoots(&g.iterationLocks, value)
+            if iterationRoot >= 0 && iterationRoot != value.root { g.iterationLocks.push(iterationRoot) }
             var itemName = s.name
             if s.target >= 0 {
                 declare(&g, ts, s.name, types.primitive(.Int), false, false, false)
@@ -3607,7 +3674,7 @@ fn forLoopStatement(g: inout Generator, p: Program, ts: Vec[Token], reg: Registr
     }
     // A header catch still targets the enclosing loop. Enter this loop only
     // after its input expressions and read-only binding have been checked.
-    let flow = emitLoopBody(&g, p, ts, reg, s)
+    let flow = emitLoopBody(&g, p, ts, &reg, s)
     while g.locals.len() > localCount { let _ = g.locals.pop() }
     while g.iterationLocks.len() > lockCount { let _ = g.iterationLocks.pop() }
     // Header owners live across continue, then drop while their C declarations
@@ -3625,13 +3692,16 @@ fn exitsProcess(g: Generator, p: Program, ts: Vec[Token], id: int) -> bool {
 
 fn bindOptionalPayload(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry,
     s: Statement, scrutinee: Value) {
+    if scrutinee.transient && ownerOf(scrutinee) < 0 {
+        lexer.fail(ts, s.token, "U0001", "an Optional view of a temporary needs a tracked owner lifetime")
+    }
     if ts[s.name].text != "_" {
         var root = -1
         let rootToken = placeRoot(p, s.expr)
         if rootToken >= 0 { root = localIndex(g, ts, rootToken) }
         var binding = 2
         if root >= 0 && !g.locals[root].mutable { binding = 1 }
-        let ty = types.element(scrutinee.ty)
+        let ty = types.element(reg, scrutinee.ty)
         let owned = types.owned(reg, ty)
         let borrowed = owned && !scrutinee.temporary
         declare(&g, ts, s.name, ty, false, borrowed, false)
@@ -3639,32 +3709,72 @@ fn bindOptionalPayload(g: inout Generator, p: Program, ts: Vec[Token], reg: Regi
         g.locals[local].matchRoot = root
         g.locals[local].matchBinding = binding
         g.locals[local].sources = scrutinee.sources
-        if borrowed { g.locals[local].viewOf = ownerOf(scrutinee) }
+        if borrowed || (scrutinee.transient && types.carriesBorrow(reg, ty)) { g.locals[local].viewOf = ownerOf(scrutinee) }
         emit(&g, support.join5(types.cType(ty), " v_", support.decimal(s.name), " = (", scrutinee.name))
         emit(&g, ").val;")
         if owned && scrutinee.temporary { zeroValue(&g, reg, scrutinee) }
     }
 }
 
-fn ifLetBody(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry,
+fn ifLetBody(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry,
     s: Statement, scrutinee: Value) -> Flow {
     let count = g.locals.len()
     emit(&g, "{")
     bindOptionalPayload(&g, p, ts, reg, s, scrutinee)
-    let flow = emitBlock(&g, p, ts, reg, s.bodyStart, s.bodyCount)
+    let flow = emitBlock(&g, p, ts, &reg, s.bodyStart, s.bodyCount)
     cleanLocals(&g, reg, count)
     while g.locals.len() > count { let _ = g.locals.pop() }
     emit(&g, "}")
     return flow
 }
 
-fn emitStatement(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry, id: int) -> Flow {
+fn tupleBinding(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, s: Statement) -> Flow {
+    let expected = types.resolve(&reg, ts, s.annotation)
+    g.jumpExpr = s.expr
+    let initial = emitExpected(&g, p, ts, &reg, s.expr, expected)
+    g.jumpExpr = -1
+    if initial.ty.kind != .Tuple {
+        lexer.fail(ts, s.token, "E0001", "tuple destructuring requires a tuple value")
+    }
+    if types.tupleCount(reg, initial.ty) != s.nameCount {
+        lexer.fail(ts, s.token, "E0001", "tuple destructuring arity does not match the value")
+    }
+    let source = normalizeBorrow(g, initial)
+    let taken = takeValue(&g, reg, ts, s.token, source)
+    if source.transient && (ownerOf(source) < 0 || g.locals[ownerOf(source)].byRef) {
+        lexer.fail(ts, s.token, "U0001", "destructuring views of temporary or inout owners requires tracked lifetimes")
+    }
+    for field in 0..s.nameCount {
+        let token = p.lists[s.nameStart + field]
+        if ts[token].text != "_" {
+            let ty = types.tupleElement(reg, taken.ty, field)
+            declare(&g, ts, token, ty, s.mutable, false, false)
+            let index = g.locals.len() - 1
+            if types.carriesBorrow(reg, ty) {
+                g.locals[index].sources = taken.sources
+                if taken.transient { g.locals[index].viewOf = ownerOf(taken) }
+            }
+            emit(&g, format("${types.cType(ty)} v_${token} = (${taken.name}).f_${field};"))
+            if types.owned(reg, ty) {
+                emit(&g, format("(${taken.name}).f_${field} = (${types.cType(ty)}){0};"))
+            }
+        }
+    }
+    if types.owned(reg, taken.ty) {
+        dropValue(&g, reg, taken.ty, taken.name)
+        zeroValue(&g, reg, taken)
+    }
+    return Flow{}
+}
+
+fn emitStatement(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, id: int) -> Flow {
     let s = p.statements[id]
+    if s.kind == .TupleBind { return tupleBinding(&g, p, ts, &reg, s) }
     if s.kind == .Bind {
-        var ty = types.resolve(reg, ts, s.annotation)
+        var ty = types.resolve(&reg, ts, s.annotation)
         let inferAlias = ty.kind == .Unknown
         g.jumpExpr = s.expr
-        let initial = emitExpected(&g, p, ts, reg, s.expr, ty)
+        let initial = emitExpected(&g, p, ts, &reg, s.expr, ty)
         g.jumpExpr = -1
         let mapKey = initial.local >= 0 && g.locals[initial.local].mapKey
         if mapKey && ty.kind == .Unknown {
@@ -3771,7 +3881,7 @@ fn emitStatement(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry, 
             writable(g, ts, target.root, s.token)
         }
         if ts[s.token].text == "=" { g.jumpExpr = s.expr }
-        let rhs = emitExpected(&g, p, ts, reg, s.expr, target.ty)
+        let rhs = emitExpected(&g, p, ts, &reg, s.expr, target.ty)
         g.jumpExpr = -1
         require(reg, ts, s.token, rhs.ty, target.ty)
         if rhs.transient {
@@ -3779,20 +3889,20 @@ fn emitStatement(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry, 
         }
         if ts[s.token].text == "=" {
             let valueToken = p.expressions[s.expr].token
-            if target.whole && !target.indexed && types.carriesBorrow(target.ty) {
-                storeSources(&g, ts, valueToken, target.root, rhs.sources, true, false)
-            } else if target.indexed && target.ty.kind == .Str {
-                storeSources(&g, ts, valueToken, target.root, rhs.sources, false, false)
+            if target.whole && !target.indexed && types.carriesBorrow(reg, target.ty) {
+                storeSources(&g, reg, ts, valueToken, target.root, rhs.sources, true, false)
+            } else if !target.whole && types.carriesBorrow(reg, target.ty) {
+                storeSources(&g, reg, ts, valueToken, target.root, rhs.sources, false, false)
             }
             let taken = takeValue(&g, reg, ts, s.token, rhs)
-            if target.indexed { target = placeOf(&g, p, ts, reg, s.target, 0) }
+            if target.indexed { target = placeOf(&g, p, ts, &reg, s.target, 0) }
             if !target.whole { readable(g, ts, target.root, s.token) }
             dropValue(&g, reg, target.ty, target.name)
             emit(&g, support.join4(target.name, " = ", taken.name, ";"))
             zeroValue(&g, reg, taken)
             if target.whole { g.locals[target.root].moved = false }
         } else {
-            if target.indexed { target = placeOf(&g, p, ts, reg, s.target, 0) }
+            if target.indexed { target = placeOf(&g, p, ts, &reg, s.target, 0) }
             readable(g, ts, target.root, s.token)
             requireInteger(ts, s.token, target.ty)
             let code = integerOperation(ts, s.token, target.ty.kind, ts[s.token].text, target.name, rhs.name)
@@ -3806,7 +3916,7 @@ fn emitStatement(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry, 
             lexer.fail(ts, s.token, "E0001", "only a direct call may stand alone as a statement")
         }
         g.outputRoot = s.expr
-        let _ignored = emitExpr(&g, p, ts, reg, s.expr)
+        let _ignored = emitExpr(&g, p, ts, &reg, s.expr)
         g.outputRoot = -1
         if _ignored.ty.kind == .Result {
             lexer.fail(ts, s.token, "E0001", "the result of this call must be handled or explicitly discarded")
@@ -3814,21 +3924,21 @@ fn emitStatement(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry, 
         if exitsProcess(g, p, ts, s.expr) { return Flow{falls: false} }
         return Flow{}
     }
-    if s.kind == .Return { return returnStatement(&g, p, ts, reg, s.token, s.expr) }
+    if s.kind == .Return { return returnStatement(&g, p, ts, &reg, s.token, s.expr) }
     if s.kind == .Match {
-        let matched = matchValue(&g, p, ts, reg, p.expressions[s.expr], types.primitive(.Unknown), true)
+        let matched = matchValue(&g, p, ts, &reg, p.expressions[s.expr], types.primitive(.Unknown), true)
         return Flow{falls: matched.falls, breaks: matched.breaks}
     }
     if s.kind == .If || s.kind == .IfLet {
         let tempCount = g.temps.len()
         var condition = Value{ty: types.primitive(.Unknown), name: String{}}
         if s.kind == .IfLet {
-            condition = emitExpr(&g, p, ts, reg, s.expr)
+            condition = emitExpr(&g, p, ts, &reg, s.expr)
             if condition.ty.kind != .Optional {
                 lexer.fail(ts, p.expressions[s.expr].token, "E0001", "if let requires an Optional value")
             }
         } else {
-            condition = emitExpected(&g, p, ts, reg, s.expr, types.primitive(.Bool))
+            condition = emitExpected(&g, p, ts, &reg, s.expr, types.primitive(.Bool))
             basic(reg, ts, s.token, condition.ty, .Bool)
         }
         // An owned Optional must survive both its has test and the match body.
@@ -3838,10 +3948,10 @@ fn emitStatement(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry, 
         var yes = Flow{}
         if s.kind == .IfLet {
             emit(&g, support.join3("if ((", condition.name, ").has)"))
-            yes = ifLetBody(&g, p, ts, reg, s, condition)
+            yes = ifLetBody(&g, p, ts, &reg, s, condition)
         } else {
             emit(&g, support.join3("if (", condition.name, ")"))
-            yes = emitBlock(&g, p, ts, reg, s.bodyStart, s.bodyCount)
+            yes = emitBlock(&g, p, ts, &reg, s.bodyStart, s.bodyCount)
         }
         let yesState = movedState(g)
         let yesSources = sourceState(g)
@@ -3850,7 +3960,7 @@ fn emitStatement(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry, 
         var no = Flow{}
         if s.elseCount > 0 {
             emit(&g, "else")
-            no = emitBlock(&g, p, ts, reg, s.elseStart, s.elseCount)
+            no = emitBlock(&g, p, ts, &reg, s.elseStart, s.elseCount)
         }
         let noState = movedState(g)
         let noSources = sourceState(g)
@@ -3868,13 +3978,13 @@ fn emitStatement(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry, 
         if s.kind == .IfLet { discardTemps(&g, reg, tempCount) }
         return Flow{falls: yes.falls || no.falls, breaks: yes.breaks || no.breaks}
     }
-    if s.kind == .While || s.kind == .WhileLet || s.kind == .Loop { return loopStatement(&g, p, ts, reg, s) }
-    if s.kind == .ForRange || s.kind == .ForEach { return forLoopStatement(&g, p, ts, reg, s) }
+    if s.kind == .While || s.kind == .WhileLet || s.kind == .Loop { return loopStatement(&g, p, ts, &reg, s) }
+    if s.kind == .ForRange || s.kind == .ForEach { return forLoopStatement(&g, p, ts, &reg, s) }
     return loopExit(&g, ts, reg, s.token, s.kind == .Break)
 }
 
 // `return [expr]`, as a statement or as the fallback of `?? return`.
-fn returnStatement(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry, token: int, expr: int) -> Flow {
+fn returnStatement(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, token: int, expr: int) -> Flow {
     if g.result.kind == .Result && types.resultOk(reg, g.result).kind == .Unit {
         if expr < 0 || p.expressions[unparenthesized(p, expr)].kind == .Unit {
             cleanTemps(&g, reg, 0)
@@ -3894,7 +4004,7 @@ fn returnStatement(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry
             lexer.fail(ts, token, "E0001", "a unit-returning function cannot return a value")
         }
         let resultType = g.result
-        var returned = emitExpected(&g, p, ts, reg, expr, resultType)
+        var returned = emitExpected(&g, p, ts, &reg, expr, resultType)
         // Stage0 permits a String view in a returned str and in call arguments,
         // but an explicit `let view: str = ownedString` remains a type error.
         if resultType.kind == .Str && returned.ty.kind == .String &&
@@ -3915,7 +4025,7 @@ fn returnStatement(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry
             lexer.fail(ts, token, "U0001", "returning a vector as a slice view is outside this subset")
         }
         require(reg, ts, token, returned.ty, resultType)
-        if types.carriesBorrow(returned.ty) { returnedSources(g, p, ts, expr, returned) }
+        if types.carriesBorrow(reg, returned.ty) { returnedSources(g, p, ts, expr, returned) }
         if returned.ty.kind == .Unit {
             cleanTemps(&g, reg, 0)
             cleanLocals(&g, reg, 0)
@@ -3953,13 +4063,13 @@ fn loopExit(g: inout Generator, ts: Vec[Token], reg: Registry, token: int, break
     return Flow{falls: false}
 }
 
-fn signature(p: Program, ts: Vec[Token], reg: Registry, index: int) -> String {
+fn signature(p: Program, ts: Vec[Token], reg: inout Registry, index: int) -> String {
     let f = p.functions[index]
     var params = String{}
     var i = 0
     while i < f.paramCount {
         let param = p.params[f.paramStart + i]
-        let ty = types.resolve(reg, ts, param.ty)
+        let ty = types.resolve(&reg, ts, param.ty)
         if ty.kind == .Unit { lexer.fail(ts, param.name, "U0001", "unit parameters are outside the selfhost subset") }
         if i > 0 { params.push(", ") }
         params.push(types.cType(ty))
@@ -3968,81 +4078,200 @@ fn signature(p: Program, ts: Vec[Token], reg: Registry, index: int) -> String {
         i += 1
     }
     if f.paramCount == 0 { params.push("void") }
-    let result = types.resolve(reg, ts, f.result)
+    let result = types.resolve(&reg, ts, f.result)
     return support.join5(support.join3("static ", types.cType(result), " sh_fn_"), support.decimal(index), "(", params, ")")
 }
 
-fn vectorLifecycle(g: inout Generator, reg: Registry, elem: Type) {
-    let ty = Type{kind: .Vec, elementKind: elem.kind, elementDecl: elem.decl}
+fn containsType(items: []Type, ty: Type) -> bool {
+    for item in items { if types.same(item, ty) { return true } }
+    return false
+}
+
+fn valueLayout(g: inout Generator, reg: Registry, ty: Type) {
+    let name = types.cType(ty)
+    if ty.kind == .Optional {
+        emit(&g, format("typedef struct { bool has; ${types.cType(types.element(reg, ty))} val; } ${name};"))
+        return
+    }
+    if ty.kind == .Result {
+        let success = types.resultOk(reg, ty)
+        let error = types.resultError(reg, ty)
+        emit(&g, format("typedef struct ${name} { bool ok;"))
+        if success.kind != .Unit { emit(&g, format("${types.cType(success)} val;")) }
+        if error.kind != .Unit { emit(&g, format("${types.cType(error)} err;")) }
+        emit(&g, format("} ${name};"))
+        return
+    }
+    if ty.kind == .Tuple {
+        emit(&g, format("typedef struct ${name} {"))
+        for index in 0..types.tupleCount(reg, ty) {
+            emit(&g, format("${types.cType(types.tupleElement(reg, ty, index))} f_${index};"))
+        }
+        emit(&g, format("} ${name};"))
+        return
+    }
+    let item = reg.entries[ty.decl]
+    if item.kind == .Enum && item.fieldCount == 0 {
+        emit(&g, format("typedef int64_t ${name};"))
+        return
+    }
+    if item.kind == .Struct {
+        emit(&g, format("typedef struct ${name} {"))
+        if item.fieldCount == 0 { emit(&g, "char sh_empty;") }
+        for index in 0..item.fieldCount {
+            emit(&g, format("${types.cType(types.fieldOf(reg, ty.decl, index).ty)} f_${index};"))
+        }
+        emit(&g, format("} ${name};"))
+        return
+    }
+    emit(&g, format("typedef struct ${name} { int64_t tag; union {"))
+    for variant in 0..types.variantCount(reg, ty) {
+        let count = types.variantPayloadCount(reg, ty, variant)
+        if count > 0 {
+            emit(&g, "struct {")
+            for field in 0..count {
+                emit(&g, format("${types.cType(types.variantField(reg, ty, variant, field).ty)} f_${field};"))
+            }
+            emit(&g, format("} v_${variant};"))
+        }
+    }
+    emit(&g, format("} payload; } ${name};"))
+}
+
+fn lifecyclePrototype(g: inout Generator, reg: Registry, ty: Type) {
+    if !types.owned(reg, ty) { return }
+    let name = types.cType(ty)
+    emit(&g, format("static void ${dropName(reg, ty)}(${name} *p);"))
+    if types.cloneable(reg, ty) {
+        emit(&g, format("static ${name} ${cloneName(ty)}(const ${name} *p, uint32_t line, uint32_t col);"))
+    }
+}
+
+fn valueLifecycle(g: inout Generator, reg: Registry, ty: Type) {
+    if !types.owned(reg, ty) { return }
+    let name = types.cType(ty)
+    emit(&g, format("static void ${dropName(reg, ty)}(${name} *p) {"))
+    if ty.kind == .Optional {
+        emit(&g, "if (p->has) {")
+        dropValue(&g, reg, types.element(reg, ty), "p->val")
+        emit(&g, "}")
+    } else if ty.kind == .Result {
+        emit(&g, "if (p->ok) {")
+        dropValue(&g, reg, types.resultOk(reg, ty), "p->val")
+        emit(&g, "} else {")
+        dropValue(&g, reg, types.resultError(reg, ty), "p->err")
+        emit(&g, "}")
+    } else if ty.kind == .Tuple {
+        var field = types.tupleCount(reg, ty)
+        while field > 0 {
+            field -= 1
+            dropValue(&g, reg, types.tupleElement(reg, ty, field), format("p->f_${field}"))
+        }
+    } else if reg.entries[ty.decl].kind == .Enum {
+        emit(&g, "switch (p->tag) {")
+        for variant in 0..types.variantCount(reg, ty) {
+            emit(&g, format("case ${variant}:"))
+            var field = types.variantPayloadCount(reg, ty, variant)
+            while field > 0 {
+                field -= 1
+                dropValue(&g, reg, types.variantField(reg, ty, variant, field).ty,
+                    format("p->payload.v_${variant}.f_${field}"))
+            }
+            emit(&g, "break;")
+        }
+        emit(&g, "}")
+    } else {
+        var field = reg.entries[ty.decl].fieldCount
+        while field > 0 {
+            field -= 1
+            dropValue(&g, reg, types.fieldOf(reg, ty.decl, field).ty, format("p->f_${field}"))
+        }
+    }
+    emit(&g, format("*p = (${name}){0};"))
+    emit(&g, "}")
+    if !types.cloneable(reg, ty) { return }
+    emit(&g, format("static ${name} ${cloneName(ty)}(const ${name} *p, uint32_t line, uint32_t col) {"))
+    emit(&g, format("${name} out = *p;"))
+    if ty.kind == .Optional {
+        emit(&g, "if (p->has) {")
+        let cloned = cloneExpression(reg, types.element(reg, ty), "p->val", "line", "col")
+        emit(&g, format("out.val = ${cloned};"))
+        emit(&g, "}")
+    } else if ty.kind == .Result {
+        emit(&g, "if (p->ok) {")
+        let success = types.resultOk(reg, ty)
+        if success.kind != .Unit {
+            emit(&g, format("out.val = ${cloneExpression(reg, success, "p->val", "line", "col")};"))
+        }
+        emit(&g, "} else {")
+        let error = types.resultError(reg, ty)
+        if error.kind != .Unit {
+            emit(&g, format("out.err = ${cloneExpression(reg, error, "p->err", "line", "col")};"))
+        }
+        emit(&g, "}")
+    } else if ty.kind == .Tuple {
+        for field in 0..types.tupleCount(reg, ty) {
+            let item = types.tupleElement(reg, ty, field)
+            if types.owned(reg, item) {
+                let cloned = cloneExpression(reg, item, format("p->f_${field}"), "line", "col")
+                emit(&g, format("out.f_${field} = ${cloned};"))
+            }
+        }
+    } else if reg.entries[ty.decl].kind == .Enum {
+        emit(&g, "switch (p->tag) {")
+        for variant in 0..types.variantCount(reg, ty) {
+            emit(&g, format("case ${variant}:"))
+            for field in 0..types.variantPayloadCount(reg, ty, variant) {
+                let item = types.variantField(reg, ty, variant, field).ty
+                if types.owned(reg, item) {
+                    let cloned = cloneExpression(reg, item, format("p->payload.v_${variant}.f_${field}"), "line", "col")
+                    emit(&g, format("out.payload.v_${variant}.f_${field} = ${cloned};"))
+                }
+            }
+            emit(&g, "break;")
+        }
+        emit(&g, "}")
+    } else {
+        for field in 0..reg.entries[ty.decl].fieldCount {
+            let item = types.fieldOf(reg, ty.decl, field).ty
+            if types.owned(reg, item) {
+                let cloned = cloneExpression(reg, item, format("p->f_${field}"), "line", "col")
+                emit(&g, format("out.f_${field} = ${cloned};"))
+            }
+        }
+    }
+    emit(&g, "return out;")
+    emit(&g, "}")
+}
+
+fn vectorLifecycle(g: inout Generator, reg: Registry, ty: Type) {
+    let elem = types.element(reg, ty)
     let et = types.cType(elem)
     let stem = vectorHelper(ty)
-    emit(&g, support.join3("static void sh_vec_drop_", stem, "(yv_vec *p) {"))
-    emit(&g, support.join5(et, " *items = (", et, " *)p->ptr;", ""))
+    emit(&g, format("static void sh_vec_drop_${stem}(yv_vec *p) {"))
+    emit(&g, format("${et} *items = (${et} *)p->ptr;"))
     emit(&g, "for (int64_t i = 0; i < p->len; ++i) {")
-    emit(&g, support.join2(dropName(reg, elem), "(&items[i]);"))
+    dropValue(&g, reg, elem, "items[i]")
     emit(&g, "}")
     emit(&g, "yv_vec_free(p);")
     emit(&g, "}")
-    emit(&g, support.join3("static yv_vec sh_vec_clone_", stem, "(const yv_vec *p, uint32_t line, uint32_t col) {"))
-    emit(&g, support.join5("const ", et, " *items = (const ", et, " *)p->ptr;"))
-    emit(&g, support.join3("yv_vec out = yv_vec_with_cap((int64_t)sizeof(", et, "), p->len, line, col);"))
+    if !types.cloneable(reg, ty) { return }
+    emit(&g, format("static yv_vec sh_vec_clone_${stem}(const yv_vec *p, uint32_t line, uint32_t col) {"))
+    emit(&g, format("const ${et} *items = (const ${et} *)p->ptr;"))
+    emit(&g, format("yv_vec out = yv_vec_with_cap((int64_t)sizeof(${et}), p->len, line, col);"))
     emit(&g, "for (int64_t i = 0; i < p->len; ++i) {")
     let cloned = cloneExpression(reg, elem, "items[i]", "line", "col")
-    emit(&g, support.join5("((", et, " *)out.ptr)[i] = ", cloned, ";"))
+    emit(&g, format("((${et} *)out.ptr)[i] = ${cloned};"))
     emit(&g, "out.len = i + 1;")
     emit(&g, "}")
     emit(&g, "return out;")
     emit(&g, "}")
 }
 
-fn optionalLayout(g: inout Generator, elem: Type) {
-    let ty = Type{kind: .Optional, elementKind: elem.kind, elementDecl: elem.decl}
-    emit(&g, support.join5("typedef struct { bool has; ", types.cType(elem), " val; } ", types.cType(ty), ";"))
-}
-
-fn tupleLayout(g: inout Generator, reg: Registry, ty: Type) {
-    let name = types.cType(ty)
-    emit(&g, support.join3("typedef struct ", name, " {"))
-    var i = 0
-    while i < types.tupleCount(reg, ty) {
-        let elem = types.tupleElement(reg, ty, i)
-        emit(&g, support.join4(types.cType(elem), " f_", support.decimal(i), ";"))
-        i += 1
-    }
-    emit(&g, support.join3("} ", name, ";"))
-    optionalLayout(&g, ty)
-    if types.owned(reg, ty) {
-        emit(&g, format("static void sh_tuple_drop_${ty.decl}(${name} *p) {"))
-        var field = types.tupleCount(reg, ty)
-        while field > 0 {
-            field -= 1
-            dropValue(&g, reg, types.tupleElement(reg, ty, field), format("p->f_${field}"))
-        }
-        emit(&g, format("*p = (${name}){0};"))
-        emit(&g, "}")
-        emit(&g, format("static ${name} sh_tuple_clone_${ty.decl}(const ${name} *p, uint32_t line, uint32_t col) {"))
-        emit(&g, format("${name} out = *p;"))
-        for index in 0..types.tupleCount(reg, ty) {
-            let item = types.tupleElement(reg, ty, index)
-            if types.owned(reg, item) {
-                let cloned = cloneExpression(reg, item, format("p->f_${index}"), "line", "col")
-                emit(&g, format("out.f_${index} = ${cloned};"))
-            }
-        }
-        emit(&g, "return out;")
-        emit(&g, "}")
-        let optional = Type{kind: .Optional, elementKind: .Tuple, elementDecl: ty.decl}
-        emit(&g, format("static void sh_optional_tuple_drop_${ty.decl}(${types.cType(optional)} *p) {"))
-        emit(&g, format("if (p->has) sh_tuple_drop_${ty.decl}(&p->val);"))
-        emit(&g, format("*p = (${types.cType(optional)}){0};"))
-        emit(&g, "}")
-    }
-}
-
 fn heapLifecycle(g: inout Generator, reg: Registry, ty: Type) {
-    let elem = types.element(ty)
+    let elem = types.element(reg, ty)
     let name = types.cType(elem)
-    emit(&g, format("static void sh_heap_drop_${ty.elementDecl}(yv_heap *p) {"))
+    emit(&g, format("static void ${dropName(reg, ty)}(yv_heap *p) {"))
     emit(&g, format("${name} *items = (${name} *)p->elems.ptr;"))
     emit(&g, "for (int64_t i = 0; i < p->elems.len; ++i) {")
     dropValue(&g, reg, elem, "items[i]")
@@ -4053,132 +4282,57 @@ fn heapLifecycle(g: inout Generator, reg: Registry, ty: Type) {
     emit(&g, "}")
 }
 
-fn optionalLayouts(g: inout Generator, reg: Registry) {
-    optionalLayout(&g, types.primitive(.Int))
-    optionalLayout(&g, types.primitive(.Byte))
-    optionalLayout(&g, types.primitive(.Bool))
-    optionalLayout(&g, types.primitive(.String))
-    var i = 0
-    while i < reg.entries.len() {
-        optionalLayout(&g, Type{kind: .Named, decl: i, elementKind: .Unknown})
-        i += 1
-    }
+fn mapElement(reg: Registry, ty: Type) -> Type {
+    if ty.kind == .Set { return types.primitive(.Bool) }
+    return types.element(reg, ty)
 }
 
-fn optionalLifecycle(g: inout Generator, reg: Registry, elem: Type) {
-    let ty = Type{kind: .Optional, elementKind: elem.kind, elementDecl: elem.decl}
-    emit(&g, format("static void ${dropName(reg, ty)}(${types.cType(ty)} *p) {"))
-    emit(&g, "if (p->has) {")
-    dropValue(&g, reg, elem, "p->val")
-    emit(&g, "}")
-    emit(&g, format("*p = (${types.cType(ty)}){0};"))
-    emit(&g, "}")
-}
-
-fn resultLayouts(g: inout Generator, reg: Registry) {
-    var i = 0
-    while i < reg.results.len() {
-        let ty = Type{kind: .Result, decl: i, elementKind: .Unknown}
-        let success = types.resultOk(reg, ty)
-        let error = types.resultError(reg, ty)
-        emit(&g, support.join3("typedef struct sh_result_", support.decimal(i), " {"))
-        emit(&g, "bool ok;")
-        if success.kind != .Unit { emit(&g, support.join2(types.cType(success), " val;")) }
-        emit(&g, support.join2(types.cType(error), " err;"))
-        emit(&g, support.join3("} sh_result_", support.decimal(i), ";"))
-        i += 1
+fn knownOptional(reg: Registry, elem: Type) -> Type {
+    for ty in reg.unaries {
+        if ty.kind == .Optional && types.same(types.element(reg, ty), elem) { return ty }
     }
-}
-
-fn resultLifecycle(g: inout Generator, reg: Registry) {
-    var i = 0
-    while i < reg.results.len() {
-        let ty = Type{kind: .Result, decl: i, elementKind: .Unknown}
-        if types.owned(reg, ty) {
-            emit(&g, support.join5("static void ", dropName(reg, ty), "(", types.cType(ty), " *p) {"))
-            emit(&g, "if (p->ok) {")
-            dropValue(&g, reg, types.resultOk(reg, ty), "p->val")
-            emit(&g, "} else {")
-            dropValue(&g, reg, types.resultError(reg, ty), "p->err")
-            emit(&g, "}")
-            emit(&g, support.join3("*p = (", types.cType(ty), "){0};"))
-            emit(&g, "}")
-        }
-        i += 1
-    }
+    assert(false)
+    return types.primitive(.Unknown)
 }
 
 fn declarations(g: inout Generator, reg: Registry) {
-    var module = 1
-    while module <= 5 {
+    for module in 1..6 {
         if (reg.builtinErrors & (1 << module)) != 0 {
             emit(&g, format("typedef struct sh_std_error_${module} { int64_t tag; int64_t payload; } sh_std_error_${module};"))
         }
-        module += 1
     }
     if reg.utf8Error { emit(&g, "typedef struct sh_utf8_error { int64_t offset; } sh_utf8_error;") }
-    var i = 0
-    while i < reg.entries.len() {
-        if reg.entries[i].kind == .Enum && reg.entries[i].fieldCount == 0 {
-            emit(&g, support.join3("typedef int64_t sh_type_", support.decimal(i), ";"))
-        }
-        i += 1
-    }
-    var k = 0
-    while k < reg.order.len() {
-        let index = reg.order[k]
-        let item = reg.entries[index]
-        if item.kind == .Struct {
-            emit(&g, support.join3("typedef struct sh_type_", support.decimal(index), " {"))
-            if item.fieldCount == 0 { emit(&g, "char sh_empty;") }
-            var j = 0
-            while j < item.fieldCount {
-                emit(&g, support.join4(types.cType(types.fieldOf(reg, index, j).ty), " f_", support.decimal(j), ";"))
-                j += 1
+    let layouts = types.layoutTypes(reg)
+    var done: Vec[Type] = []
+    while done.len() < layouts.len() {
+        var progress = false
+        for ty in layouts {
+            if !containsType(done, ty) && types.byValueReady(reg, ty, done) {
+                valueLayout(&g, reg, ty)
+                done.push(ty)
+                progress = true
             }
-            emit(&g, support.join3("} sh_type_", support.decimal(index), ";"))
-        } else if item.fieldCount > 0 {
-            let ty = Type{kind: .Named, decl: index, elementKind: .Unknown}
-            emit(&g, format("typedef struct sh_type_${index} { int64_t tag; union {"))
-            for variant in 0..types.variantCount(reg, ty) {
-                let count = types.variantPayloadCount(reg, ty, variant)
-                if count > 0 {
-                    emit(&g, "struct {")
-                    for field in 0..count {
-                        emit(&g, format("${types.cType(types.variantField(reg, ty, variant, field).ty)} f_${field};"))
-                    }
-                    emit(&g, format("} v_${variant};"))
-                }
-            }
-            emit(&g, format("} payload; } sh_type_${index};"))
         }
-        k += 1
+        assert(progress)
     }
-
-    optionalLayouts(&g, reg)
-    resultLayouts(&g, reg)
-    // Map helpers need only these layouts; generate() splices them in here once
-    // every instance is known.
-    g.mapAt = g.out.len()
-
-    // Every named C layout is complete. Lifecycle prototypes break indirect
-    // dependency cycles such as Node -> Vec[Node] without recursive discovery.
-    emit(&g, "static void sh_vec_drop_string(yv_vec *p);")
-    emit(&g, "static yv_vec sh_vec_clone_string(const yv_vec *p, uint32_t line, uint32_t col);")
-    emit(&g, "static void sh_vec_drop_vec_int(yv_vec *p);")
-    emit(&g, "static yv_vec sh_vec_clone_vec_int(const yv_vec *p, uint32_t line, uint32_t col);")
-    k = 0
-    while k < reg.order.len() {
-        let index = reg.order[k]
-        if reg.entries[index].owned {
-            let n = support.decimal(index)
-            emit(&g, support.join5("static void sh_drop_", n, "(sh_type_", n, " *p);"))
-            emit(&g, support.join5(support.join3("static sh_type_", n, " sh_clone_"), n, "(const sh_type_", n,
-                " *p, uint32_t line, uint32_t col);"))
-            emit(&g, support.join3("static void sh_vec_drop_type_", n, "(yv_vec *p);"))
-            emit(&g, support.join3("static yv_vec sh_vec_clone_type_", n, "(const yv_vec *p, uint32_t line, uint32_t col);"))
+    // Every by-value layout precedes all lifecycle prototypes. The prototypes
+    // permit indirect cycles such as Node -> Vec[(String, Node)].
+    for ty in done { lifecyclePrototype(&g, reg, ty) }
+    for ty in reg.unaries {
+        if ty.kind == .Vec && types.owned(reg, types.element(reg, ty)) {
+            emit(&g, format("static void ${dropName(reg, ty)}(yv_vec *p);"))
+            if types.cloneable(reg, ty) {
+                emit(&g, format("static yv_vec sh_vec_clone_${vectorHelper(ty)}(const yv_vec *p, uint32_t line, uint32_t col);"))
+            }
+        } else if ty.kind == .Heap {
+            emit(&g, format("static void ${dropName(reg, ty)}(yv_heap *p);"))
         }
-        k += 1
+    }
+    var map = 0
+    while map < g.maps.len() {
+        let ty = g.maps[map]
+        mapLifecycle(&g, reg, ty)
+        map += 1
     }
     emit(&g, "static yv_vec sh_vec_clone_copy(const yv_vec *p, int64_t elem, uint32_t line, uint32_t col) {")
     emit(&g, "yv_vec out = yv_vec_with_cap(elem, p->len, line, col);")
@@ -4186,90 +4340,16 @@ fn declarations(g: inout Generator, reg: Registry) {
     emit(&g, "out.len = p->len;")
     emit(&g, "return out;")
     emit(&g, "}")
-    vectorLifecycle(&g, reg, types.primitive(.String))
-    vectorLifecycle(&g, reg, Type{kind: .Vec, elementKind: .Int})
-    k = 0
-    while k < reg.order.len() {
-        let index = reg.order[k]
-        if reg.entries[index].owned {
-            vectorLifecycle(&g, reg, Type{kind: .Named, decl: index, elementKind: .Unknown})
-        }
-        k += 1
+    for ty in done { valueLifecycle(&g, reg, ty) }
+    for ty in reg.unaries {
+        if ty.kind == .Vec && types.owned(reg, types.element(reg, ty)) { vectorLifecycle(&g, reg, ty) }
+        if ty.kind == .Heap { heapLifecycle(&g, reg, ty) }
     }
-    k = 0
-    while k < reg.order.len() {
-        let index = reg.order[k]
-        if reg.entries[index].owned {
-            let n = support.decimal(index)
-            emit(&g, support.join5("static void sh_drop_", n, "(sh_type_", n, " *p) {"))
-            let named = Type{kind: .Named, decl: index, elementKind: .Unknown}
-            if reg.entries[index].kind == .Enum {
-                emit(&g, "switch (p->tag) {")
-                for variant in 0..types.variantCount(reg, named) {
-                    emit(&g, format("case ${variant}:"))
-                    var field = types.variantPayloadCount(reg, named, variant)
-                    while field > 0 {
-                        field -= 1
-                        let ty = types.variantField(reg, named, variant, field).ty
-                        dropValue(&g, reg, ty, format("p->payload.v_${variant}.f_${field}"))
-                    }
-                    emit(&g, "break;")
-                }
-                emit(&g, "}")
-            } else {
-                var j = reg.entries[index].fieldCount
-                while j > 0 {
-                    j -= 1
-                    let ty = types.fieldOf(reg, index, j).ty
-                    if types.owned(reg, ty) { emit(&g, support.join4(dropName(reg, ty), "(&p->f_", support.decimal(j), ");")) }
-                }
-            }
-            emit(&g, support.join3("*p = (sh_type_", n, "){0};"))
-            emit(&g, "}")
-            emit(&g, support.join5(support.join3("static sh_type_", n, " sh_clone_"), n, "(const sh_type_", n,
-                " *p, uint32_t line, uint32_t col) {"))
-            emit(&g, support.join3("sh_type_", n, " out = *p;"))
-            if reg.entries[index].kind == .Enum {
-                emit(&g, "switch (p->tag) {")
-                for variant in 0..types.variantCount(reg, named) {
-                    emit(&g, format("case ${variant}:"))
-                    for field in 0..types.variantPayloadCount(reg, named, variant) {
-                        let ty = types.variantField(reg, named, variant, field).ty
-                        if types.owned(reg, ty) {
-                            let cloned = cloneExpression(reg, ty, format("p->payload.v_${variant}.f_${field}"), "line", "col")
-                            emit(&g, format("out.payload.v_${variant}.f_${field} = ${cloned};"))
-                        }
-                    }
-                    emit(&g, "break;")
-                }
-                emit(&g, "}")
-            } else {
-                var field = 0
-                while field < reg.entries[index].fieldCount {
-                    let ty = types.fieldOf(reg, index, field).ty
-                    if types.owned(reg, ty) {
-                        let cloned = cloneExpression(reg, ty, support.join2("p->f_", support.decimal(field)), "line", "col")
-                        emit(&g, support.join5("out.f_", support.decimal(field), " = ", cloned, ";"))
-                    }
-                    field += 1
-                }
-            }
-            emit(&g, "return out;")
-            emit(&g, "}")
-        }
-        k += 1
-    }
-    optionalLifecycle(&g, reg, types.primitive(.String))
-    for index in 0..reg.entries.len() {
-        if reg.entries[index].owned {
-            optionalLifecycle(&g, reg, Type{kind: .Named, decl: index, elementKind: .Unknown})
-        }
-    }
-    resultLifecycle(&g, reg)
 }
 
+
 pub fn generate(p: Program, ts: Vec[Token], filename: str) -> String {
-    let reg = types.collect(p, ts)
+    var reg = types.collect(p, ts)
     var entry = -1
     var i = 0
     while i < p.functions.len() {
@@ -4294,35 +4374,27 @@ pub fn generate(p: Program, ts: Vec[Token], filename: str) -> String {
     }
     if entry < 0 { lexer.fail(ts, 0, "E0016", "no fn main() entry point") }
     var g = Generator{result: types.primitive(.Unit)}
-    emit(&g, "/* Generated by Yavo selfhost (bootstrap subset). */")
-    emit(&g, "#include \"yavo_rt.h\"")
-    declarations(&g, reg)
     i = 0
     while i < p.functions.len() {
-        emit(&g, support.join2(signature(p, ts, reg, i), ";"))
+        emit(&g, support.join2(signature(p, ts, &reg, i), ";"))
         i += 1
     }
     i = 0
     while i < p.functions.len() {
         let f = p.functions[i]
         g.file = f.file
-        g.result = types.resolve(reg, ts, f.result)
-        let resultType = g.result
-        useTuple(&g, resultType)
-        if resultType.kind == .Heap { useHeap(&g, resultType) }
-        g.allowed = allowedSources(p, ts, reg, i)
+        g.result = types.resolve(&reg, ts, f.result)
+        g.allowed = allowedSources(p, ts, &reg, i)
         var k = 0
         while k < f.paramCount {
             let param = p.params[f.paramStart + k]
-            let ty = types.resolve(reg, ts, param.ty)
-            useTuple(&g, ty)
-            if ty.kind == .Heap { useHeap(&g, ty) }
+            let ty = types.resolve(&reg, ts, param.ty)
             declare(&g, ts, param.name, ty, param.byRef,
                 param.byRef || (types.owned(reg, ty) && !param.consuming), param.byRef)
             if param.byRef && ty.kind == .Slice {
                 lexer.fail(ts, param.name, "U0001", "inout slice parameters are outside this subset")
             }
-            if types.carriesBorrow(ty) {
+            if types.carriesBorrow(reg, ty) {
                 if k >= 62 {
                     lexer.fail(ts, param.name, "U0001", "borrowing parameters after the 62nd are outside this subset")
                 }
@@ -4330,9 +4402,9 @@ pub fn generate(p: Program, ts: Vec[Token], filename: str) -> String {
             }
             k += 1
         }
-        emit(&g, signature(p, ts, reg, i))
+        emit(&g, signature(p, ts, &reg, i))
         emit(&g, "{")
-        let flow = emitBlock(&g, p, ts, reg, f.bodyStart, f.bodyCount)
+        let flow = emitBlock(&g, p, ts, &reg, f.bodyStart, f.bodyCount)
         // Explicit returns clean every local; normal fallthrough must also
         // release the sink parameters that live outside the body's scope.
         if flow.falls { cleanLocals(&g, reg, 0) }
@@ -4369,51 +4441,36 @@ pub fn generate(p: Program, ts: Vec[Token], filename: str) -> String {
     emit(&g, support.join3("sh_fn_", support.decimal(entry), "();"))
     emit(&g, "return yv_rt_exit();")
     emit(&g, "}")
-    // Instances reached only through struct fields or Result payloads.
-    i = 0
-    while i < reg.fields.len() {
-        if reg.fields[i].ty.kind == .Map || reg.fields[i].ty.kind == .Set { useMap(&g, reg.fields[i].ty) }
-        i += 1
-    }
-    i = 0
-    while i < reg.results.len() {
-        if reg.results[i].ok.kind == .Map || reg.results[i].ok.kind == .Set { useMap(&g, reg.results[i].ok) }
-        if reg.results[i].error.kind == .Map || reg.results[i].error.kind == .Set { useMap(&g, reg.results[i].error) }
-        i += 1
+    // Inference has interned every composite type. Prime scalar Map helper
+    // result wrappers before computing the by-value layout order.
+    var instance = 0
+    while instance < reg.unaries.len() {
+        let ty = reg.unaries[instance]
+        if ty.kind == .Map || ty.kind == .Set {
+            useMap(&g, ty)
+            let elem = mapElement(reg, ty)
+            let _optional = types.unary(&reg, .Optional, elem)
+        }
+        instance += 1
     }
     let text = take(&g.out)
-    g.out = text[0..g.mapAt].toString()
-    i = 0
-    while i < g.tuples.len() {
-        let instance = g.tuples[i]
-        tupleLayout(&g, reg, instance)
-        i += 1
-    }
-    i = 0
-    while i < g.heaps.len() {
-        let instance = g.heaps[i]
-        heapLifecycle(&g, reg, instance)
-        i += 1
-    }
+    emit(&g, "/* Generated by Yavo selfhost (bootstrap subset). */")
+    emit(&g, "#include \"yavo_rt.h\"")
+    declarations(&g, reg)
     let comparatorText = take(&g.comparators)
     g.out.push(comparatorText)
-    i = 0
-    while i < g.maps.len() {
-        let instance = g.maps[i]
-        mapLifecycle(&g, instance)
-        i += 1
-    }
-    g.out.push(text[g.mapAt..text.len()])
+    g.out.push(text)
     return take(&g.out)
 }
 
 // The helpers stage0 generates for Map[String, V] with a Copy V: entries in
 // insertion order, open-addressing slots, and a rebuild that drops removed
 // entries. All-zero is the empty map.
-fn mapLifecycle(g: inout Generator, ty: Type) {
+fn mapLifecycle(g: inout Generator, reg: Registry, ty: Type) {
     let s = mapHelper(ty)
-    let v = types.cType(types.element(ty))
-    let o = types.cType(Type{kind: .Optional, elementKind: ty.elementKind})
+    let elem = mapElement(reg, ty)
+    let v = types.cType(elem)
+    let o = types.cType(knownOptional(reg, elem))
     let e = format("sh_ment_${s}")
     emit(&g, format("typedef struct ${e} {"))
     emit(&g, "bool live;")

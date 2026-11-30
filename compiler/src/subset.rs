@@ -60,6 +60,7 @@ struct Analysis<'a> {
     typed_nodes: usize,
     legacy_radix: bool,
     general_patterns: bool,
+    recursive_composites: bool,
 }
 
 fn primitive(t: Ty) -> bool { matches!(t, Ty::Int(IntTy::I64 | IntTy::U8) | Ty::Bool) }
@@ -90,7 +91,8 @@ fn pure_heap_expression(e: &Expr) -> bool {
 impl<'a> Analysis<'a> {
     fn new(project: &'a Project, profile: &str) -> Self {
         Self { project, blockers:BTreeMap::new(), seen:BTreeSet::new(), seen_types:HashSet::new(),
-            ast_nodes:0, typed_nodes:0, legacy_radix:profile=="batch51", general_patterns:profile=="batch53" }
+            ast_nodes:0, typed_nodes:0, legacy_radix:profile=="batch51",
+            general_patterns:matches!(profile,"batch53"|"batch55"), recursive_composites:profile=="batch55" }
     }
     fn add(&mut self, feature: &str, span: Span, detail: impl Into<String>) {
         let detail = detail.into();
@@ -109,13 +111,14 @@ impl<'a> Analysis<'a> {
             Ty::Int(i) if !matches!(i, IntTy::I64 | IntTy::U8) => self.add("numeric_types", span, text),
             Ty::Vec(id) => {
                 let e = types::vec_elem(id);
-                if standard_error_type(e) {self.add("vec_standard_error",span,text.clone());}
+                if !self.recursive_composites && standard_error_type(e) {self.add("vec_standard_error",span,text.clone());}
                 match e {
-                    Ty::Tuple(_) => self.add(if e.is_copy() {"vec_copy_tuple"} else {"vec_owned_tuple"}, span, text),
-                    Ty::Opt(_) => self.add("vec_optional", span, text),
-                    Ty::Res(_) => self.add("vec_result", span, text),
-                    Ty::Vec(inner) if types::vec_elem(inner) != Ty::Int(IntTy::I64) => self.add("vec_nested", span, text),
-                    Ty::Map(_) | Ty::Set(_) | Ty::Heap(_) | Ty::Deque(_) | Ty::Arena(_) | Ty::Box(_) | Ty::Dyn(_) | Ty::Sync(_) | Ty::Slice(_) | Ty::Ref(_) | Ty::RefMut(_) => self.add("vec_general", span, text),
+                    Ty::Tuple(_) if !self.recursive_composites => self.add(if e.is_copy() {"vec_copy_tuple"} else {"vec_owned_tuple"}, span, text),
+                    Ty::Opt(_) if !self.recursive_composites => self.add("vec_optional", span, text),
+                    Ty::Res(_) if !self.recursive_composites => self.add("vec_result", span, text),
+                    Ty::Vec(inner) if !self.recursive_composites && types::vec_elem(inner) != Ty::Int(IntTy::I64) => self.add("vec_nested", span, text),
+                    Ty::Map(_) | Ty::Set(_) | Ty::Heap(_) | Ty::Slice(_) if !self.recursive_composites => self.add("vec_general", span, text),
+                    Ty::Deque(_) | Ty::Arena(_) | Ty::Box(_) | Ty::Dyn(_) | Ty::Sync(_) | Ty::Ref(_) | Ty::RefMut(_) => self.add("vec_general", span, text),
                     _ => {}
                 }
                 self.ty(e, span);
@@ -140,29 +143,31 @@ impl<'a> Analysis<'a> {
             Ty::Arena(id) | Ty::Id(id) => { self.add("arena",span,text); self.ty(types::vec_elem(id),span); }
             Ty::Opt(id) => {
                 let e=types::opt_inner(id);
-                if standard_error_type(e) {self.add("optional_standard_error",span,text.clone());}
+                if !self.recursive_composites && standard_error_type(e) {self.add("optional_standard_error",span,text.clone());}
                 let pattern_owned = self.general_patterns && matches!(e,Ty::String | Ty::Struct(_) | Ty::Enum(_));
-                if !(primitive(e) || matches!(e,Ty::Struct(_) | Ty::Enum(_)) && e.is_copy() || flat_tuple(e) || pattern_owned) {
+                if !self.recursive_composites && !(primitive(e) || matches!(e,Ty::Struct(_) | Ty::Enum(_)) && e.is_copy() || flat_tuple(e) || pattern_owned) {
                     self.add(if e.needs_drop() {"optional_owned"} else {"optional_general"},span,text);
                 }
                 self.ty(e,span);
             }
             Ty::Res(id) => {
                 let (o,e)=types::res_parts(id);
-                if matches!(o,Ty::Opt(_) | Ty::Res(_) | Ty::Tuple(_) | Ty::Heap(_))
-                    || matches!(e,Ty::Opt(_) | Ty::Res(_) | Ty::Tuple(_) | Ty::Heap(_)) {
+                if !self.recursive_composites && (matches!(o,Ty::Opt(_) | Ty::Res(_) | Ty::Tuple(_) | Ty::Heap(_))
+                    || matches!(e,Ty::Opt(_) | Ty::Res(_) | Ty::Tuple(_) | Ty::Heap(_))) {
                     self.add("result_composition",span,text);
                 }
-                if o.carries_borrow() || e.carries_borrow() { self.add("result_borrow",span,"Result with borrowed payload"); }
+                if !self.recursive_composites && (o.carries_borrow() || e.carries_borrow()) {
+                    self.add("result_borrow",span,"Result with borrowed payload");
+                }
                 self.ty(o,span); self.ty(e,span);
             }
             Ty::Tuple(id) => {
-                if !flat_tuple(t) { self.add("tuple_general",span,text); }
+                if !self.recursive_composites && !flat_tuple(t) { self.add("tuple_general",span,text); }
                 for e in types::tuple_elems(id) { self.ty(e,span); }
             }
             Ty::Slice(id) => {
                 let e=types::slice_elem(id);
-                if standard_error_type(e) || !(primitive(e) || matches!(e,Ty::String | Ty::Str | Ty::Struct(_) | Ty::Enum(_))) {
+                if !self.recursive_composites && (standard_error_type(e) || !(primitive(e) || matches!(e,Ty::String | Ty::Str | Ty::Struct(_) | Ty::Enum(_)))) {
                     self.add("slice_general",span,text);
                 }
                 self.ty(e,span);
@@ -182,7 +187,7 @@ impl<'a> Analysis<'a> {
         self.ast_nodes+=1;
         // Uninstantiated generic bodies are absent from typed IR. Preserve
         // their independently known syntax requirements as well.
-        if t.name=="Vec" && t.args.len()==1 && t.args[0].name=="(,)" {
+        if !self.recursive_composites && t.name=="Vec" && t.args.len()==1 && t.args[0].name=="(,)" {
             let parts=&t.args[0].args;
             let kind=if parts.iter().all(|p|matches!(p.name.as_str(),"int"|"byte"|"bool")) {
                 "vec_copy_tuple"
@@ -236,7 +241,7 @@ impl<'a> Analysis<'a> {
                 .or_else(||p.enums.iter().find(|x| x.name==s.ty.to_string()).map(|x|x.name_span))
                 .unwrap_or_default();
             for (name,t) in &s.fields {
-                if matches!(t,Ty::Opt(_) | Ty::Tuple(_) | Ty::Heap(_) | Ty::Res(_) | Ty::Unit) {
+                if matches!(t,Ty::Res(_) | Ty::Unit) || !self.recursive_composites && matches!(t,Ty::Opt(_) | Ty::Tuple(_) | Ty::Heap(_)) {
                     self.add("aggregate_composition",span,format!("{}.{name}: {t}",s.ty));
                 }
                 self.ty(*t,span);
@@ -245,7 +250,7 @@ impl<'a> Analysis<'a> {
                 self.add("enum_payload",span,s.ty.to_string());
             }
             for (_,fs) in &s.variants { for (_,t) in fs {
-                if self.general_patterns && matches!(t,Ty::Opt(_) | Ty::Tuple(_) | Ty::Res(_) | Ty::Heap(_)) {
+                if self.general_patterns && !self.recursive_composites && matches!(t,Ty::Opt(_) | Ty::Tuple(_) | Ty::Res(_) | Ty::Heap(_)) {
                     self.add("enum_payload_composition",span,format!("{} payload: {t}",s.ty));
                 }
                 self.ty(*t,span);
@@ -277,7 +282,10 @@ impl<'a> Analysis<'a> {
         self.ast_nodes+=1;
         match &s.kind {
             StmtKind::Let{ty,init,..}=> { if let Some(t)=ty { self.syn_type(t); } self.expr(init,false); }
-            StmtKind::LetTuple{init,..}=> { self.add("tuple_destructure",s.span,"let tuple"); self.expr(init,false); }
+            StmtKind::LetTuple{init,..}=> {
+                if !self.recursive_composites { self.add("tuple_destructure",s.span,"let tuple"); }
+                self.expr(init,false);
+            }
             StmtKind::Assign{target,value,..}=> { self.expr(target,false); self.expr(value,false); }
             StmtKind::Expr(x)=>self.expr(x,false),
             StmtKind::If{cond,then,els}=> {self.expr(cond,false);self.block(then);self.els(els);}
@@ -530,7 +538,15 @@ impl<'a> Analysis<'a> {
             HExprKind::MapUpdate{key,init,caps,..}=>{
                 self.add("map_update",e.span,"Map.update");self.hexpr(key,f);self.hexpr(init,f);for x in caps{self.hexpr(x,f);}
             }
-            HExprKind::Io{args,..}=>{
+            HExprKind::Io{op,args}=>{
+                // Exhaustive stage0 operation inventory: library support and
+                // payload composition are independent delivery requirements.
+                match op {
+                    IoOp::ReadLine => self.add("io_read_line",e.span,"io.readLine"),
+                    IoOp::ReadAll | IoOp::ReadText | IoOp::WriteText | IoOp::WriteNewText |
+                    IoOp::Env | IoOp::Host | IoOp::TempDir | IoOp::RemoveFile |
+                    IoOp::RemoveDir | IoOp::SameFile | IoOp::ProcessRun => {}
+                }
                 for x in args{self.hexpr(x,f);}
             }
             HExprKind::SliceOf(x)=>self.hexpr(x,f),

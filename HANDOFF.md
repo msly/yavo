@@ -1,22 +1,24 @@
-# Yavo 交接文档（2026-11-28，第54批完成：借用来源、隔离计量与CI协议）
+# Yavo 交接文档（2026-11-30，第55批：本机Core通过，Full待验收）
 
 给下一个会话：先读第1、2、33、34节及 docs/sh3-roadmap.md、docs/validation-tiers.md。第二十七至第三十批在 `history/handoff-batches-2026-11-23-to-24.md`，第十二至第二十六批在 `history/handoff-batches-2026-11-21-to-23.md`，第六至第十一批在 `history/handoff-batches-2026-11-19-to-21.md`。
 
 ## 1. 一句话状态
 
-**第54批完成：本机及三平台Core全绿，独立性能与P0外部ASan/UBSan专项均已完成。** 实现提交505f5f9，工作流修正cec3862，旧阻塞分析断言修正及专项证据提交e58f5e5。[本批验证索引](compiler/validation/batch54-delivery-2026-11-28.json)保留每轮失败、源身份及资格引用；活动目录compiler/target/batch54/需保留。第53批已在7/7 Full CI成功后提交f0183c0，历史证据不改写。
+**第55批本机Core通过，三平台Full待执行。** 递归组合类型统一保留完整成员类型，支持完整元组、拥有载荷、容器/Optional/Result组合及统一析构。新增36项合同、38项原路径原字节unsupported迁移；原稿覆盖**135→152/394（38.58%，+17）**，独立模块图**68→75/224（+7）**。覆盖不是阻塞模型预测：7个新增独立原稿已完成Debug/Release执行；另2个候选仍缺`io.readLine`，明确保留U0001。
 
-stage0已审查全部34类AST表达式的借用结果来源：求值时冻结来源，只合并可达且产出值的分支，在match arm、catch handler及??右侧的清理边界前阻止视图逃逸；同时修正Copy绑定、inout地址和replace返回旧值的来源。[机制与审计](docs/batch54-borrow-provenance.md)。if表达式和独立块值仍是E0020语法边界；已支持的if/块内return有真实拥有局部值逃逸负例。selfhost的借用语义范围本批未扩大。
+本机Core158/158、辅助13/13，C及二进制固定点通过；全部fixture分类1242/1242，另3项组装源码由Core覆盖；阻塞校准452/0/3。独立借用审查64个负例全部拒绝，20个正例中11接受、8既有U边界、1既有不可达match分支来源过度合并。审查修复了嵌套Slice存储来源、`??`临时fallback、`take`借用状态及多实参求值锁四类问题。[验证索引](compiler/validation/batch55-delivery-2026-11-30.json)记录精确身份、原稿差集和失败修正；[机制与边界](docs/batch55-composites.md)。
 
-本机Core90/90、辅助13/13，C和二进制固定点通过，校准399通过/0失败/3跳过；新增借用7组及既有mutref6组、17P0诊断和59模式合同通过。最终[Core CI](https://github.com/msly/yavo/actions/runs/46133275430)4个执行作业全部成功，4项按policy跳过；三平台各90/90用例与13/13检查，固定点及原语料接受集合均通过。Linux/macOS/Windows作业分别2分26秒、2分45秒、8分23秒。三条旧模式fixture只迁移拒绝合同，原字节不变；原622路径、stage0接受394、自举接受135及模块图68/224与53批逐路径相同。生成C1,494,217 B、二进制766,512 B，大小与53批相同。
+当前stage2 C为1,496,845 B（相对本机54批+0.18%），二进制735,152 B（−4.09%）；不使用共享服务器时间/RSS作为有效性能结果。本批按N=5执行Full：六产物、外部sanitizer、全部归档成员和SHA须由当前head CI收口。完整门尚未通过时不得将本批标为完成。活动目录`compiler/target/batch55/`及54历史证据保留。
 
-**SH-3工作包已完整验收0/8、剩余8；覆盖51批125/394→52批125/394→53批135/394→54批135/394（34.26%）。** SH-2固定点已完成，SH-4应用3/3单列。第54批插入来源正确性、计量与CI修正，原定元组扩展移至55；[台账](compiler/validation/sh3-progress.json)保留第65–66批原估计窗口，55按原稿实际解锁重新估计，不能静默顺延。
+**SH-3工作包：已完整验收0/8、剩余8；覆盖51批125/394→52批125/394→53批135/394→54批135/394→55批152/394。** SH3-01原53–55窗口已出现偏差，组合类型交付后仍缺通用引用与精确来源收口，当前预计57–58；整体65–66原估计保留，不静默顺延。[台账](compiler/validation/sh3-progress.json)。第56批按最新完整阻塞集合推进通用`take/replace/swap`、`catch`及拥有Optional/Result控制流；`run_fields`仍缺Map.getMut，不能提前算作解锁。
 
-有效配对复测来自独立4 vCPU Xeon 6975P-C runner：52→53后端P50为6.393912→6.644827秒（+3.92%，7/7配对较慢）；前端43.4216→44.7849ms，峰值RSS26.7773→27.2500MiB。当前54四个PCH编译P50为115.713–125.971ms，4/4低于200ms。旧共享主机时间/RSS均为unqualified，不能用跨主机绝对差值声称cordis影响或本批加速。本次CI的ELF+33,504 B中.text+32,688 B，主要在codegen模块；同程序不同字符串拼写实际生成同一二进制。[性能结果与归因](docs/batch54-performance-protocol.md)。
+### 本批平台缺口与补齐状态
 
-workflow全局PYTHONUTF8=1，生产文本协议显式UTF-8，ANSI默认编码负控制保留。独立外部sanitizer已完整执行50个run_*和15个panic_*，零排除，1正/2负控制通过；后续随N=5的Full定期运行，下一次55。macOS/Windows Full选定Rust套件加入borrow_provenance，仍不称全Rust回归；平台缺口和55补齐计划见第34节及路线图。
+macOS/Windows Full Rust清单已从14扩到20套件，补入build_cache、conformance、harness、p0_regressions、targets、verify；`subset_features`另有Release门。Linux冻结整语料conformance及实际POSIX条件逐测试列明。新增Windows UTF-16环境转换、真实继承管道读错和子进程PeakWorkingSetSize控制；生产协议显式UTF-8、workflow全局PYTHONUTF8=1及ANSI默认编码负控制均保留。**这些新增原生能力当前等待本轮CI，不借用历史绿色。** 原48项错误清单不改写，Windows两个POSIX输入不适用，由4个原生对应场景补齐；原生控制和RSS资格须以Full回执确认。Linux外部P0每次Full覆盖50个run与15个panic，0排除，保留1正/2负控制。
 
-“相对Rust交付成本优势”尚无provider计量证据。按用户要求将7个环境目录统一至可写临时目录、仅复制认证文件后，EROFS已越过，CLI仍在thread/start被bwrap的NETLINK_ROUTE权限拒绝；无模型输出/usage，认证副本已删除。API HTTPS入口无认证预检返回401，当前等待项目key、精确模型/推理强度、USD总上限三项决策，尚未调用付费API。[12题成本实验与决策表](experiments/cost-pilot-2026-11-28/README.md)。
+第54批本机/三平台Core及独立性能/P0专项已经完成，历史producer和失败修正在[54索引](compiler/validation/batch54-delivery-2026-11-28.json)。其独立runner配对后端P50为52→53批6.393912→6.644827秒（+3.92%），54四个PCH小程序P50为115.713–125.971ms；不同runner与口径分开存放，不拼成跨主机因果结论。[性能证据](docs/batch54-performance-protocol.md)。
+
+用户于2026-11-30明确暂停API配置与成本实验，继续55及后续自举；不再等待或请求key，不发起付费调用。相对Rust交付成本优势尚无provider计量证据，12题协议与54环境失败回执保留在[成本实验](experiments/cost-pilot-2026-11-28/README.md)。
 
 ## 2. 仓库与环境
 

@@ -1,0 +1,15 @@
+fn asSlice(values: []int) -> []int of values { return values }
+fn wrap(values: Vec[int]) -> ([]int, int) of values { return (asSlice(values), 1) }
+fn wrapOptional(values: Vec[int]) -> ?([]int, int) of values { return wrap(values) }
+fn wrapResult(values: Vec[int]) -> ([]int, int) ! bool of values { return ok(wrap(values)) }
+fn wrapVector(values: Vec[int]) -> Vec[([]int, int)] of values { return [wrap(values)] }
+fn main() {
+    let owner = [7, 9]
+    let pair = wrap(owner)
+    println("${pair.0[0]}:${pair.1}")
+    if let value = wrapOptional(owner) { println(value.0[1]) }
+    let value = wrapResult(owner) catch _ { return }
+    println(value.0[0])
+    let values = wrapVector(owner)
+    println(values[0].0[1])
+}

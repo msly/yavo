@@ -28,6 +28,8 @@ PROMOTIONS53 = ROOT / "selfhost/tests/diagnostics53/promotions.json"
 PROMOTED_IDS53 = {"unsupported_owned_optional"}
 PRODUCT53 = ROOT / "selfhost/tests/diagnostics53/legacy-product.json"
 PRODUCT53_C = ROOT / "selfhost/tests/diagnostics53/expected.c"
+PRODUCT55 = ROOT / "selfhost/tests/diagnostics55/legacy-product.json"
+PRODUCT55_C = ROOT / "selfhost/tests/diagnostics55/expected.c"
 EXE = ".exe" if os.name == "nt" else ""
 EXPECTED = {"linux": 98, "darwin": 98, "win32": 94}
 EXPECTED_TEXT = {"linux": 80, "darwin": 80, "win32": 76}
@@ -180,6 +182,22 @@ def legacy_product53():
     return product
 
 
+def legacy_product55():
+    """Remove only unreferenced default layouts/lifecycle helpers from the authored 53 product."""
+    product = legacy_product53()
+    anchors = [b"typedef struct { bool has; int64_t val; } sh_optional_int;\n",
+               b"static yv_vec sh_vec_clone_copy(", b"static void sh_vec_drop_string(yv_vec *p) {\n",
+               b"static void sh_fn_0(void);\n"]
+    if any(product.count(anchor) != 1 for anchor in anchors):
+        raise ValueError("batch55 minimal C transform anchors differ")
+    begin, clone, owned, user = [product.index(anchor) for anchor in anchors]
+    if not begin < clone < owned < user:
+        raise ValueError("batch55 minimal C transform ordering differs")
+    # The empty source uses no Optional, owned Vec, tuple or aggregate. Keep the
+    # copy-vector helper and all user-function/entry bytes exactly as authored.
+    return product[:begin] + product[clone:owned] + product[user:]
+
+
 def load_supplement(bound):
     freeze = json.loads((SUPPLEMENT / "freeze.json").read_bytes())
     if freeze["schema"] != "yavo-diagnostics50-legacy-cli-freeze/1" or freeze["case_count"] != 8:
@@ -219,10 +237,25 @@ def load_supplement(bound):
         raise ValueError("legacy C product upgrade identity or authored transformation differs")
     # Reuse the unchanged comparator with an explicitly versioned reference.
     # The original source, CLI scenarios and batch-50 product remain frozen.
-    oracle.ROOT = PRODUCT53_C.parent
-    oracle.product_upgrade = {"batch": 53, "record": bind(bound, PRODUCT53),
-                              "replacement": bind(bound, PRODUCT53_C), "case_ids": ids,
-                              "protocol_unchanged": True, "source_bytes_unchanged": True}
+    previous = {"batch": 53, "record": bind(bound, PRODUCT53),
+                "replacement": bind(bound, PRODUCT53_C)}
+    current = json.loads(PRODUCT55.read_bytes())
+    if (current.get("schema") != "yavo-diagnostics55-legacy-product/1"
+            or current.get("batch") != 55 or current.get("protocol_unchanged") is not True
+            or current.get("source_bytes_unchanged") is not True or current.get("case_ids") != ids
+            or current.get("base_product_record_sha256") != digest(PRODUCT53)
+            or current.get("base_product_sha256") != digest(PRODUCT53_C)
+            or current.get("source_sha256") != digest(SUPPLEMENT / "main.yv")
+            or current.get("replacement") != {"path": "selfhost/tests/diagnostics55/expected.c",
+                                              "bytes": PRODUCT55_C.stat().st_size,
+                                              "sha256": digest(PRODUCT55_C)}
+            or PRODUCT55_C.read_bytes() != legacy_product55()):
+        raise ValueError("batch55 C product identity or authored removal differs")
+    oracle.ROOT = PRODUCT55_C.parent
+    oracle.product_upgrade = {"batch": 55, "record": bind(bound, PRODUCT55),
+                              "replacement": bind(bound, PRODUCT55_C), "case_ids": ids,
+                              "protocol_unchanged": True, "source_bytes_unchanged": True,
+                              "previous": previous}
     return manifest, oracle
 
 

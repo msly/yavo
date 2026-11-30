@@ -59,5 +59,20 @@ class OriginalLiteralChecks(unittest.TestCase):
                 self.assertFalse(acceptance.original_literal_accepted(role, self.source, self.command, b"", b"W0001\n"))
 
 
+class WindowsCounterpartContract(unittest.TestCase):
+    def test_native_fixture_inputs_and_manual_expectations_are_bound(self):
+        cases, _source, inputs = acceptance.load_windows_counterparts({})
+        self.assertEqual(len(inputs), 3)
+        self.assertEqual({case["counterpart_of"] for case in cases}, {"env_invalid_utf8", "stdin_read_error"})
+        # Positive Unicode includes a valid surrogate pair; both isolated halves
+        # must independently remain malformed before native execution is attempted.
+        values = {case["id"]: bytes.fromhex(case["environment"]["YAVO_ERRORS55_VALUE"]["utf16le_hex"])
+                  for case in cases if case["mode"] == "env"}
+        self.assertEqual(values["env_unicode"].decode("utf-16-le"), "é汉🙂")
+        for name in ("env_invalid_utf16_high", "env_invalid_utf16_low"):
+            with self.subTest(case=name), self.assertRaises(UnicodeDecodeError):
+                values[name].decode("utf-16-le", errors="strict")
+
+
 if __name__ == "__main__":
     unittest.main()

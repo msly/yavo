@@ -1,0 +1,11 @@
+fn number(value: int) -> int { print(value)
+    return value
+}
+fn word(value: int) -> String { print(value)
+    return format("v${value}")
+}
+fn main() {
+    let tuple = ((number(1), word(2)), [number(3), number(4)], word(5))
+    println("")
+    println("${tuple.0.1}:${tuple.1[1]}:${tuple.2}")
+}
