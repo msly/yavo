@@ -835,8 +835,13 @@
     },
     "ci_corrections": {
       "path": "compiler/validation/batch55-ci-corrections-2026-11-30.json",
-      "bytes": 15231,
-      "sha256": "65f6260911e2b1554ba12bceb7810d341407e2c6fe2f0ca0501218d7005adf69"
+      "bytes": 23821,
+      "sha256": "4076e613f669ca32775e4cc82d4787641dd1ce7f2d12bdc11f45d46b9e3a65dd"
+    },
+    "darwin_fault_header": {
+      "path": "compiler/validation/batch55-darwin-fault-header-2026-11-30.json",
+      "bytes": 14839,
+      "sha256": "8d55f8d3bb5db8438ad614dd10775f5c918fe52e87cebc175acba7e4f6f57f3f"
     }
   },
   "implementation_file_identities": [
@@ -1209,6 +1214,11 @@
       "path": "compiler/tests/verify.rs",
       "bytes": 22762,
       "sha256": "665e60b41c138265dbe386d967f97991bac6b138d689620bc21f308e2368542e"
+    },
+    {
+      "path": "compiler/tests/common/fault_alloc.h",
+      "bytes": 1708,
+      "sha256": "06a028359c4d71dbdfcbe19fe452e4694e3758ab70f72c84e489fa6338a47230"
     }
   ],
   "failures_and_corrections": [
@@ -1241,6 +1251,11 @@
       "finding": "The finite panic/output-classification controls shared a 100ms deadline with an infinite-loop timeout control. Windows execution exceeded that test deadline. The production timeout classification was correct for the requested limit.",
       "fix": "Finite panic and output-mismatch cases receive 5000ms; the infinite loop remains at 100ms. Exact status, exit code and timed_out assertions remain unchanged.",
       "scope": "first Full Windows expanded suite"
+    },
+    {
+      "finding": "fault_alloc.h included libc headers after _XOPEN_SOURCE but before runtime introduced _DARWIN_C_SOURCE. Darwin feature declarations were already fixed, so NSIG and mkdtemp were unavailable.",
+      "fix": "Set the same Apple feature macro before the fault-injection header first includes libc. Only the test header changes; production runtime and all assertions remain unchanged.",
+      "scope": "Second Full macOS conformance control"
     }
   ],
   "metrics": {
@@ -1266,7 +1281,7 @@
     "rule": "Keep runner/loadavg/cache/method with each sample. Never compare shared-host timings as qualified performance or merge different runners into one causal series."
   },
   "ci": {
-    "status": "first_full_failed_corrected_full_pending",
+    "status": "second_full_macos_header_failure_third_full_pending",
     "required": [
       "three_native_full",
       "six_product_gates",
@@ -1285,6 +1300,13 @@
         "windows": "failed_finite_panic_deadline_assumption",
         "linux": "in_progress_at_correction",
         "corrections": "compiler/validation/batch55-ci-corrections-2026-11-30.json"
+      },
+      {
+        "run_id": 46390886208,
+        "head_sha": "e1a34287a6e58900d8039feaeefda0f3f4c71eb6",
+        "macos": "build_cache_passed_conformance_fault_header_failed",
+        "windows": "rust_suites_passed_selfhost_full_in_progress_at_correction",
+        "corrections": "compiler/validation/batch55-darwin-fault-header-2026-11-30.json"
       }
     ]
   },

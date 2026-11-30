@@ -1,6 +1,10 @@
 #if !defined(_WIN32)
 #define _DEFAULT_SOURCE 1
 #define _XOPEN_SOURCE 700
+#if defined(__APPLE__) && !defined(_DARWIN_C_SOURCE)
+/* Match the runtime before stdlib.h fixes Darwin's feature visibility. */
+#define _DARWIN_C_SOURCE 1
+#endif
 #endif
 /* Test-only allocation failure injection. Never included by production code.
  * Include before the generated translation unit: allocations in yv_rt_args

@@ -1,0 +1,338 @@
+{
+  "schema": "yavo-batch55-darwin-fault-header-correction/1",
+  "recorded_at_utc": "2026-11-30T09:47:36.088328+00:00",
+  "status": "local_controls_passed_native_full_pending",
+  "producer_run": 46390886208,
+  "producer_head": "e1a34287a6e58900d8039feaeefda0f3f4c71eb6",
+  "mechanism": "fault_alloc.h included libc headers after _XOPEN_SOURCE but before runtime introduced _DARWIN_C_SOURCE. Darwin feature declarations were already fixed, so NSIG and mkdtemp were unavailable.",
+  "fix": "Set the same Apple feature macro before the fault-injection header first includes libc. Only the test header changes; production runtime and all assertions remain unchanged.",
+  "evidence": {
+    "schema": "yavo-batch55-darwin-fault-prelude-fix/1",
+    "status": "local_targeted_passed_native_ci_pending",
+    "producer_run": 46390886208,
+    "producer_head": "e1a34287a6e58900d8039feaeefda0f3f4c71eb6",
+    "runtime_before": {
+      "path": "/data1/workspace/github/workspace/yavo/compiler/runtime/yavo_rt.h",
+      "bytes": 89063,
+      "sha256": "4b490ca18f810211b35acca525e9ec1b1284e1488dd38d9ce6e391c78ac79b0a"
+    },
+    "reference_before": {
+      "path": "/data1/workspace/github/workspace/yavo/compiler/target/release/yavo",
+      "bytes": 2968056,
+      "sha256": "f0d0e3bca9aa61fbf273a30f5f47a891beb87cd183342e3feb5e3fdb9120df58"
+    },
+    "test_source": {
+      "path": "/data1/workspace/github/workspace/yavo/compiler/tests/conformance.rs",
+      "bytes": 60150,
+      "sha256": "9bb0f914e64a913b2c6513f65111892823e33ecaca063cc21ee7a870b1d2aff4"
+    },
+    "header_before": {
+      "path": "/data1/workspace/github/workspace/yavo/compiler/target/batch55/fault-macos-fix/before/fault_alloc.h",
+      "bytes": 1546,
+      "sha256": "0fd37b235a5b487b1876a6045602d9f87d4ebcdc224f1e93fdb3a3e7e3a4195e"
+    },
+    "header_after": {
+      "path": "/data1/workspace/github/workspace/yavo/compiler/tests/common/fault_alloc.h",
+      "bytes": 1708,
+      "sha256": "06a028359c4d71dbdfcbe19fe452e4694e3758ab70f72c84e489fa6338a47230"
+    },
+    "fixture": {
+      "path": "/data1/workspace/github/workspace/yavo/compiler/target/batch55/fault-macos-fix/alloc.yv",
+      "bytes": 154,
+      "sha256": "8d4309a6770a24a697f83051ad5e38a2a10272dda231150db2ec23d09200f8ad"
+    },
+    "cross": [
+      {
+        "revision": "before",
+        "release": false,
+        "fault_at": 1,
+        "command": {
+          "argv": [
+            "/home/appops/.yavo/toolchains/zig-x86_64-linux-0.17.1/zig",
+            "cc",
+            "-target",
+            "aarch64-macos",
+            "-std=c17",
+            "-fno-strict-aliasing",
+            "-O0",
+            "-I",
+            "/data1/workspace/github/workspace/yavo/compiler/runtime",
+            "-I",
+            "/data1/workspace/github/workspace/yavo/compiler/target/batch55/fault-macos-fix/before",
+            "/data1/workspace/github/workspace/yavo/compiler/target/batch55/fault-macos-fix/before-debug-1.c",
+            "-o",
+            "/data1/workspace/github/workspace/yavo/compiler/target/batch55/fault-macos-fix/before-debug-1.macho"
+          ],
+          "exit_code": 1,
+          "seconds": 0.1333160176873207,
+          "stdout": {
+            "path": "/data1/workspace/github/workspace/yavo/compiler/target/batch55/fault-macos-fix/before-debug-1.stdout",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "stderr": {
+            "path": "/data1/workspace/github/workspace/yavo/compiler/target/batch55/fault-macos-fix/before-debug-1.stderr",
+            "bytes": 1649,
+            "sha256": "c8e9fb10ec367fd9ce31e21ee6c0d672b052b6acd4dbe42682f9b01d4d91f8f4"
+          }
+        },
+        "artifact": {
+          "path": "/data1/workspace/github/workspace/yavo/compiler/target/batch55/fault-macos-fix/before-debug-1.macho",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "macho64": false
+      },
+      {
+        "revision": "after",
+        "release": false,
+        "fault_at": 1,
+        "command": {
+          "argv": [
+            "/home/appops/.yavo/toolchains/zig-x86_64-linux-0.17.1/zig",
+            "cc",
+            "-target",
+            "aarch64-macos",
+            "-std=c17",
+            "-fno-strict-aliasing",
+            "-O0",
+            "-I",
+            "/data1/workspace/github/workspace/yavo/compiler/runtime",
+            "-I",
+            "/data1/workspace/github/workspace/yavo/compiler/tests/common",
+            "/data1/workspace/github/workspace/yavo/compiler/target/batch55/fault-macos-fix/after-debug-1.c",
+            "-o",
+            "/data1/workspace/github/workspace/yavo/compiler/target/batch55/fault-macos-fix/after-debug-1.macho"
+          ],
+          "exit_code": 0,
+          "seconds": 0.28749749436974525,
+          "stdout": {
+            "path": "/data1/workspace/github/workspace/yavo/compiler/target/batch55/fault-macos-fix/after-debug-1.stdout",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "stderr": {
+            "path": "/data1/workspace/github/workspace/yavo/compiler/target/batch55/fault-macos-fix/after-debug-1.stderr",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        },
+        "artifact": {
+          "path": "/data1/workspace/github/workspace/yavo/compiler/target/batch55/fault-macos-fix/after-debug-1.macho",
+          "bytes": 743904,
+          "sha256": "1fdde625b76e7bb196bc443b6d3382c3baddfe749d168d6a680ea2f9c94ac7c2"
+        },
+        "macho64": true
+      },
+      {
+        "revision": "after",
+        "release": false,
+        "fault_at": 2,
+        "command": {
+          "argv": [
+            "/home/appops/.yavo/toolchains/zig-x86_64-linux-0.17.1/zig",
+            "cc",
+            "-target",
+            "aarch64-macos",
+            "-std=c17",
+            "-fno-strict-aliasing",
+            "-O0",
+            "-I",
+            "/data1/workspace/github/workspace/yavo/compiler/runtime",
+            "-I",
+            "/data1/workspace/github/workspace/yavo/compiler/tests/common",
+            "/data1/workspace/github/workspace/yavo/compiler/target/batch55/fault-macos-fix/after-debug-2.c",
+            "-o",
+            "/data1/workspace/github/workspace/yavo/compiler/target/batch55/fault-macos-fix/after-debug-2.macho"
+          ],
+          "exit_code": 0,
+          "seconds": 0.34447216987609863,
+          "stdout": {
+            "path": "/data1/workspace/github/workspace/yavo/compiler/target/batch55/fault-macos-fix/after-debug-2.stdout",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "stderr": {
+            "path": "/data1/workspace/github/workspace/yavo/compiler/target/batch55/fault-macos-fix/after-debug-2.stderr",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        },
+        "artifact": {
+          "path": "/data1/workspace/github/workspace/yavo/compiler/target/batch55/fault-macos-fix/after-debug-2.macho",
+          "bytes": 743904,
+          "sha256": "1eb9c5d884ae68bb53c117bddb0b99288c0c862015ab4d0ccaf2c31592f097cb"
+        },
+        "macho64": true
+      },
+      {
+        "revision": "after",
+        "release": true,
+        "fault_at": 1,
+        "command": {
+          "argv": [
+            "/home/appops/.yavo/toolchains/zig-x86_64-linux-0.17.1/zig",
+            "cc",
+            "-target",
+            "aarch64-macos",
+            "-std=c17",
+            "-fno-strict-aliasing",
+            "-O2",
+            "-I",
+            "/data1/workspace/github/workspace/yavo/compiler/runtime",
+            "-I",
+            "/data1/workspace/github/workspace/yavo/compiler/tests/common",
+            "/data1/workspace/github/workspace/yavo/compiler/target/batch55/fault-macos-fix/after-release-1.c",
+            "-o",
+            "/data1/workspace/github/workspace/yavo/compiler/target/batch55/fault-macos-fix/after-release-1.macho"
+          ],
+          "exit_code": 0,
+          "seconds": 0.5337839536368847,
+          "stdout": {
+            "path": "/data1/workspace/github/workspace/yavo/compiler/target/batch55/fault-macos-fix/after-release-1.stdout",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "stderr": {
+            "path": "/data1/workspace/github/workspace/yavo/compiler/target/batch55/fault-macos-fix/after-release-1.stderr",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        },
+        "artifact": {
+          "path": "/data1/workspace/github/workspace/yavo/compiler/target/batch55/fault-macos-fix/after-release-1.macho",
+          "bytes": 54440,
+          "sha256": "8acfaeaf2a3a1b5e5fa575c04edff1c7b915b45d5cd2f236f6ad8fea8d7d576b"
+        },
+        "macho64": true
+      },
+      {
+        "revision": "after",
+        "release": true,
+        "fault_at": 2,
+        "command": {
+          "argv": [
+            "/home/appops/.yavo/toolchains/zig-x86_64-linux-0.17.1/zig",
+            "cc",
+            "-target",
+            "aarch64-macos",
+            "-std=c17",
+            "-fno-strict-aliasing",
+            "-O2",
+            "-I",
+            "/data1/workspace/github/workspace/yavo/compiler/runtime",
+            "-I",
+            "/data1/workspace/github/workspace/yavo/compiler/tests/common",
+            "/data1/workspace/github/workspace/yavo/compiler/target/batch55/fault-macos-fix/after-release-2.c",
+            "-o",
+            "/data1/workspace/github/workspace/yavo/compiler/target/batch55/fault-macos-fix/after-release-2.macho"
+          ],
+          "exit_code": 0,
+          "seconds": 0.4524420630186796,
+          "stdout": {
+            "path": "/data1/workspace/github/workspace/yavo/compiler/target/batch55/fault-macos-fix/after-release-2.stdout",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "stderr": {
+            "path": "/data1/workspace/github/workspace/yavo/compiler/target/batch55/fault-macos-fix/after-release-2.stderr",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        },
+        "artifact": {
+          "path": "/data1/workspace/github/workspace/yavo/compiler/target/batch55/fault-macos-fix/after-release-2.macho",
+          "bytes": 54440,
+          "sha256": "e444308ec3b49a7a94320b304fdd515c9d5515a3b289d7645749b5add53effc4"
+        },
+        "macho64": true
+      }
+    ],
+    "emit": {
+      "argv": [
+        "/data1/workspace/github/workspace/yavo/compiler/target/release/yavo",
+        "check",
+        "/data1/workspace/github/workspace/yavo/compiler/target/batch55/fault-macos-fix/alloc.yv",
+        "--emit-c",
+        "/data1/workspace/github/workspace/yavo/compiler/target/batch55/fault-macos-fix/fixture.c"
+      ],
+      "exit_code": 0,
+      "seconds": 0.006509076803922653,
+      "stdout": {
+        "path": "/data1/workspace/github/workspace/yavo/compiler/target/batch55/fault-macos-fix/emit.stdout",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "path": "/data1/workspace/github/workspace/yavo/compiler/target/batch55/fault-macos-fix/emit.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "generated_c": {
+      "path": "/data1/workspace/github/workspace/yavo/compiler/target/batch55/fault-macos-fix/fixture.c",
+      "bytes": 6013,
+      "sha256": "581bfc14503b2dcd31fd885924961ba800066cd4fbc51b79b8748835f9252c2a"
+    },
+    "linux_control": {
+      "argv": [
+        "bash",
+        "-lc",
+        "source ../../.rust-build-tools/env.sh\ncargo test --manifest-path compiler/Cargo.toml --target-dir compiler/target/batch55-macho-fix --locked --offline --release --test conformance fault_injection_starts_after_startup_and_can_select_a_later_allocation -- --exact"
+      ],
+      "exit_code": 0,
+      "seconds": 12.256883392110467,
+      "stdout": {
+        "path": "/data1/workspace/github/workspace/yavo/compiler/target/batch55/fault-macos-fix/linux-control.stdout",
+        "bytes": 195,
+        "sha256": "fa22e3a1fac3c4b8ada365c6a576869c27689d972ad9db82e05b0fa07b2b550c"
+      },
+      "stderr": {
+        "path": "/data1/workspace/github/workspace/yavo/compiler/target/batch55/fault-macos-fix/linux-control.stderr",
+        "bytes": 501,
+        "sha256": "176478a50082bcc0c71160c48de8c744897dd866d118a5332aa979a480385c5e"
+      }
+    },
+    "runtime_after": {
+      "path": "/data1/workspace/github/workspace/yavo/compiler/runtime/yavo_rt.h",
+      "bytes": 89063,
+      "sha256": "4b490ca18f810211b35acca525e9ec1b1284e1488dd38d9ce6e391c78ac79b0a"
+    },
+    "reference_after": {
+      "path": "/data1/workspace/github/workspace/yavo/compiler/target/release/yavo",
+      "bytes": 2968056,
+      "sha256": "f0d0e3bca9aa61fbf273a30f5f47a891beb87cd183342e3feb5e3fdb9120df58"
+    },
+    "macos_programs_executed": 0,
+    "runtime_unchanged": true,
+    "reference_unchanged": true,
+    "ci_log": {
+      "path": "/data1/workspace/github/workspace/yavo/compiler/target/batch55/ci-watch-corrected/job-141754182445-log.txt",
+      "bytes": 64096,
+      "sha256": "4290b89dbda54bd5966ded512a227fd9ef0edef676576452107b94970aa9b645"
+    },
+    "ci_suites": [
+      {
+        "suite": "build_cache",
+        "mode": "debug",
+        "line": "2026-11-30T09:35:16.1367110Z test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 78.64s"
+      },
+      {
+        "suite": "conformance",
+        "mode": "debug",
+        "line": "2026-11-30T09:35:16.1463720Z test result: FAILED. 7 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.94s"
+      },
+      {
+        "suite": "build_cache",
+        "mode": "release",
+        "line": "2026-11-30T09:35:55.7531620Z test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.50s"
+      },
+      {
+        "suite": "conformance",
+        "mode": "release",
+        "line": "2026-11-30T09:35:55.7577540Z test result: FAILED. 7 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.62s"
+      }
+    ]
+  },
+  "scope": "One old-header cross-build negative, four fixed-header aarch64-macos cross-builds over two modes and two allocation positions; one original Linux executable control. No macOS program was executed locally."
+}
