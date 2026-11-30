@@ -19,7 +19,7 @@ COMPILER = ROOT / "compiler"
 OUTPUT = COMPILER / "target" / "ci"
 REPORT = OUTPUT / "results.json"
 NATIVE_TESTS = [
-    "p0", "alloc_check", "arena", "modules", "index_assignment",
+    "p0", "alloc_check", "arena", "modules", "index_assignment", "generic_instances",
     "mutref_returns", "borrow_provenance", "collections", "fix", "runtime_io_concurrency", "stdlib_io",
     "fs_create_new", "selfhost_blockers", "system",
     "build_cache", "conformance", "harness", "p0_regressions", "targets", "verify",

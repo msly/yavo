@@ -33,6 +33,8 @@ pub struct TypeRef {
     tupleStart: int = -1
     tupleCount: int = 0
     child: int = -1
+    applicationStart: int = -1
+    applicationCount: int = 0
 }
 
 // Tuple members index Program.tupleAtoms. Container and reference children index
@@ -63,6 +65,14 @@ pub struct VariantDecl {
     fieldCount: int = 0
 }
 
+// Stable TypeParamId is the index in Program.typeParams. Bounds are source
+// tokens in Program.lists; applications retain complete child TypeRefs.
+pub struct TypeParam {
+    name: int
+    boundStart: int = 0
+    boundCount: int = 0
+}
+
 // fieldStart/fieldCount index Program.fields; variants index Program.variants.
 pub struct TypeDecl {
     kind: AggregateKind
@@ -73,6 +83,8 @@ pub struct TypeDecl {
     variantCount: int = 0
     file: int = 0
     public: bool = false
+    genericStart: int = 0
+    genericCount: int = 0
 }
 
 pub enum ExprKind {
@@ -105,6 +117,7 @@ pub enum ExprKind {
     HeapType
     Closure
     Match
+    Generic
 }
 
 // args/names index Program.lists. A Slice keeps its end in extra. A Catch
@@ -235,6 +248,8 @@ pub struct Function {
     sourced: bool = false
     sourceStart: int = 0
     sourceCount: int = 0
+    genericStart: int = 0
+    genericCount: int = 0
 }
 
 // One source file of a module program. Its tokens run from firstToken to its
@@ -272,6 +287,8 @@ pub struct Program {
     resultTypes: Vec[ResultRef] = []
     tupleAtoms: Vec[TypeRef] = []
     typeArgs: Vec[TypeRef] = []
+    typeParams: Vec[TypeParam] = []
+    typeApplications: Vec[TypeRef] = []
     stringParts: Vec[StringPart] = []
     matchArms: Vec[MatchArm] = []
     patterns: Vec[Pattern] = []

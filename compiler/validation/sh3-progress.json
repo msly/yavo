@@ -1,6 +1,6 @@
 {
   "schema": "yavo-sh3-progress/1",
-  "recorded_at_utc": "2026-11-30T11:12:58.065732+00:00",
+  "recorded_at_utc": "2026-11-30T12:49:31.800521+00:00",
   "baseline_commit": "f0183c07195c658de0d0fc859d79406b53893655",
   "baseline_target_completion_batches": [
     65,
@@ -20,17 +20,21 @@
       "completed_batch": null,
       "completion_evidence": null,
       "current_estimate_completion_batches": [
-        58,
-        58
+        59,
+        59
       ],
-      "schedule_deviation": "Original 53-55 window missed. Batch57 delivered references and multi-origin state, but implicit owned-pattern aliases and temporary-projection boundaries remain; target batch58 with explicit package evidence. Preserve original global 65-66 window.",
+      "schedule_deviation": "The original package window and the subsequent batch58 estimate were missed. Shared owned-pattern aliases, temporary projections and the explicit Optional/unit scope remain; estimate59, without moving the original65-66 global baseline.",
       "delivered_through_batch57": "通用Ref/RefMut、来源集合及移动/析构分离完成本机资格；patterns53最终59/59，不能据此关闭全部精确来源范围",
       "remaining_scope": [
         "owned pattern payload implicit alias",
         "temporary owned projection in match",
         "complete precision and package acceptance evidence"
       ],
-      "closure_review": "compiler/validation/batch57-sh3-closure-2026-11-30.json"
+      "closure_review": "compiler/validation/batch57-sh3-closure-2026-11-30.json",
+      "prior_estimate_completion_batches": [
+        58,
+        58
+      ]
     },
     {
       "id": "SH3-02",
@@ -47,16 +51,20 @@
       "delivered_through_batch56": "通用take/replace/swap、catch表达式、拥有Optional循环及完整来源快照；多local owner/引用边界仍待收口",
       "delivered_through_batch57": "通用引用与多来源基础完成本机资格；options56最终31/31，仍有更早的拥有Optional tuple载荷隐式别名U",
       "current_estimate_completion_batches": [
-        58,
-        58
+        59,
+        59
       ],
-      "schedule_deviation": "Original 54-57 window has been reached without full package closure; estimated closure is batch58 after the shared owned-payload alias mechanism and explicit Optional-unit scope are resolved.",
+      "schedule_deviation": "The original package window and the subsequent batch58 estimate were missed. Shared owned-pattern aliases, temporary projections and the explicit Optional/unit scope remain; estimate59, without moving the original65-66 global baseline.",
       "remaining_scope": [
         "owned Optional tuple payload implicit alias",
         "explicit acceptance scope for Optional unit",
         "complete package evidence"
       ],
-      "closure_review": "compiler/validation/batch57-sh3-closure-2026-11-30.json"
+      "closure_review": "compiler/validation/batch57-sh3-closure-2026-11-30.json",
+      "prior_estimate_completion_batches": [
+        58,
+        58
+      ]
     },
     {
       "id": "SH3-03",
@@ -76,10 +84,11 @@
         58
       ],
       "remaining_scope": [
-        "complete stage0-supported tuple acceptance binding",
-        "shared owned tuple payload alias closure"
+        "three native Core58 and preceding batch55 Full/batch56-57 Core qualifications"
       ],
-      "closure_review": "compiler/validation/batch57-sh3-closure-2026-11-30.json"
+      "closure_review": "compiler/validation/batch58-sh3-closure-2026-11-30.json",
+      "local_acceptance_status": "mapped_pending_three_native_core58",
+      "scope_note": "Seven original criteria mapped to unchanged contracts; ordinary tuple moves differ from pattern-payload aliases. Unit members are a shared E0001 boundary; inferred singleton expressions are accepted, explicit singleton type annotations retain shared E0020."
     },
     {
       "id": "SH3-04",
@@ -91,7 +100,8 @@
       ],
       "status": "open",
       "completed_batch": null,
-      "completion_evidence": null
+      "completion_evidence": null,
+      "delivered_through_batch58": "Common generic function/structure instances, explicit arguments, inference, Copy/Eq/Ord and corrected stage0 aggregate closure passed local Core. User methods/interfaces and their ownership/concurrency integration remain open."
     },
     {
       "id": "SH3-05",
@@ -191,7 +201,9 @@
       "accepted_module_graphs": 75,
       "reference_module_graphs": 224,
       "source": "compiler/validation/batch55-delivery-2026-11-30.json",
-      "qualification": "local_core_passed_three_native_full_pending"
+      "qualification": "local_core_and_three_native_full_passed",
+      "tested_commit": "f457b85c5b36ab035fcac982fd6365943df19758",
+      "ci_run_id": 46408092382
     },
     {
       "batch": 56,
@@ -212,45 +224,54 @@
       "reference_module_graphs": 224,
       "source": "compiler/validation/batch57-sh3-closure-2026-11-30.json",
       "qualification": "local_final_core_passed_three_native_core_pending"
+    },
+    {
+      "batch": 58,
+      "accepted_paths": 181,
+      "reference_accepted_paths": 394,
+      "coverage_percent": 45.9391,
+      "accepted_module_graphs": 90,
+      "reference_module_graphs": 224,
+      "source": "compiler/validation/batch58-delivery-2026-11-30.json",
+      "qualification": "local_final_core_passed_three_native_core_pending"
     }
   ],
   "current_batch": {
-    "batch": 57,
+    "batch": 58,
     "status": "local_final_core_passed_native_core_pending",
-    "accepted_paths": 175,
-    "accepted_module_graphs": 88,
-    "added_paths": 10,
-    "added_module_graphs": 6,
+    "accepted_paths": 181,
+    "accepted_module_graphs": 90,
+    "added_paths": 6,
+    "added_module_graphs": 2,
     "stage0_reclassifications": {
       "added": [],
       "removed": []
     },
     "selfhost_original_regressions": [],
     "qualification": {
-      "core_passed": 158,
-      "core_total": 158,
+      "core_passed": 123,
+      "core_total": 123,
       "auxiliary_passed": 13,
-      "classification_direct": 1309,
+      "classification_direct": 1344,
       "classification_assembled": 3,
-      "assembled_core_runtime_cases": 2,
-      "additional_assembled_case": "diagnostic_original_source check-only stage0/1/2; runtime remains Full",
       "calibration": {
-        "passed": 504,
+        "passed": 518,
         "failed": 0,
         "skipped": 3
       },
-      "original_graphs": 6,
-      "original_products": 12
+      "original_graphs": 2,
+      "original_products": 4
     },
-    "schedule_note": "SH3-01 original53-55 delay remains; SH3-02 original54-57 window reached without complete closure. Current target for their remaining alias/lifetime scope is58. Preserve original65-66 global window.",
+    "schedule_note": "SH3-01/02 missed their original windows and the later58 estimate; target59. SH3-03 local scope is mapped and awaits native58. Original global65-66 baseline retained; completion forecast is at risk.",
     "native_core_dependencies": [
-      "batch55 Full pending",
-      "batch56 Core pending"
+      "batch55 Full completed",
+      "batch56 Core pending",
+      "batch57 Core pending"
     ],
     "closure_evidence": {
-      "path": "compiler/validation/batch57-sh3-closure-2026-11-30.json",
-      "bytes": 15983,
-      "sha256": "ed020bc33bd7f2faa26978a77f083339ca331e751ac988585849e897c75e6827"
+      "path": "compiler/validation/batch58-sh3-closure-2026-11-30.json",
+      "bytes": 164240,
+      "sha256": "9f3ee9b9e4bfe2a8839edce7cf063cabb2713573e64b623f814dec2cefb5c572"
     },
     "tested_commit": null,
     "ci_run_id": null,
@@ -262,5 +283,6 @@
     "status": "paused_by_user",
     "api_key_required": false,
     "blocks_selfhost_delivery": false
-  }
+  },
+  "completion_forecast_status": "at_risk_original_baseline_preserved"
 }

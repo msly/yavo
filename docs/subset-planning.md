@@ -1,5 +1,11 @@
 # Selfhost 子集选题：完整语法图、阻塞集合与兑现收益
 
+## 第58批选题：通用函数与结构泛型
+
+第57批实际覆盖175/394、88/224独立模块图。按冻结原稿的完整已识别阻塞集合，函数/结构泛型、显式类型实参与推断的最小组合对应6路径/2图；加方法为10/6，再加接口为21/12。unknown保留，计划确认收益为0。两个图的原稿输出在实现前冻结：`T-E1p`的Wrapper[String]为`abc\n`，`T-O7`的Ord+Copy函数为`9\n`。
+
+本批通过共同类型环境、名义实例缓存、函数实例队列和纯类型推断交付最小组合；方法与接口仍在后续范围。构造名和类型注解由共同解析器区分角色，Result类型随实例环境解析，循环重放复用稳定的实例ID。实际新增覆盖和阶段资格以最终stage2扫描及交付索引为准。[冻结选题索引](../compiler/validation/batch58-selection-2026-11-30.json)、[设计计划](batch58-generics-plan.md)。
+
 ## 第57批选题：引用与借用来源
 
 第56批实际覆盖为165/394、82/224独立模块图。第57批以该冻结扫描为输入，把实际首错中已识别的视图重绑定、多本地拥有者和最后使用限制补入集合；即使已有其他结构阻塞，未识别的首错也保留到unknown。原稿、旧检查结果和历史profile均不改写。
@@ -58,7 +64,7 @@ python3 selfhost/subset_sweep.py \
   --json compiler/target/subset-sweep.json
 ```
 
-当前默认 `--profile batch57`；回测使用对应历史profile（batch51、52、53、55、56）。只读 CLI 为 `yavo subset-features file.yv [--profile batch51|batch52|batch53|batch55|batch56|batch57]`。它加载源码而不执行用户程序、不生成 C、不修改输入。新增profile只调整已实现的结构能力，流敏感限制和实现容量仍保留unknown，必须由当前编译器实际检查校准。
+当前默认 `--profile batch58`；回测使用对应历史profile（batch51、52、53、55、56、57）。只读 CLI 为 `yavo subset-features file.yv [--profile batch51|batch52|batch53|batch55|batch56|batch57|batch58]`。它加载源码而不执行用户程序、不生成 C、不修改输入。新增profile只调整已实现的结构能力，流敏感限制和实现容量仍保留unknown，必须由当前编译器实际检查校准。
 
 622 路径的固定清单已入库；其中 30 份过去被 ignored 的 R5 原始副本纳入 git，保持原路径、原字节，clean CI 不再依赖服务器残留文件。新的成本实验样本不进入这个固定分母。
 

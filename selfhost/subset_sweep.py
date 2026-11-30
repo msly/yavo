@@ -92,7 +92,7 @@ def inventory(corpus=None):
                 yield Path(directory)/name, {}
 
 
-def analyze(analyzer, path, timeout, profile="batch57"):
+def analyze(analyzer, path, timeout, profile="batch58"):
     try:
         done = subprocess.run([str(analyzer), "subset-features", path.name, "--profile", profile], cwd=path.parent,
                               capture_output=True, timeout=timeout, text=True, encoding="utf-8", errors="replace")
@@ -181,8 +181,8 @@ def main():
     parser.add_argument("--corpus", "--baseline-corpus", type=Path, help="frozen source inventory")
     parser.add_argument("--timeout", type=float, default=30)
     parser.add_argument("--no-analysis", action="store_true", help="strict subset check only")
-    parser.add_argument("--profile", choices=("batch51", "batch52", "batch53", "batch55", "batch56", "batch57"), default="batch57",
-                        help="selfhost capability baseline (batch57 adds general references and Map borrowed slots)")
+    parser.add_argument("--profile", choices=("batch51", "batch52", "batch53", "batch55", "batch56", "batch57", "batch58"), default="batch58",
+                        help="selfhost capability baseline (batch58 adds generic functions, structs and explicit type applications)")
     parser.add_argument("--enabled-feature", action="append", default=[],
                         help="capability independently verified in this selfhost since the batch51 profile")
     args = parser.parse_args()

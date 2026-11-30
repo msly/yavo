@@ -171,6 +171,9 @@ struct Generator {
     jumpExpr: int = -1
     loopCondition: bool = false
     file: int = 0
+    env: int = -1
+    instance: int = -1
+    instanceDepth: int = 0
     // Scalar Map/Set helper families reached by the resolved type graph.
     maps: Vec[Type] = []
     comparators: String = ""
@@ -1392,13 +1395,285 @@ fn derivedBorrow(g: inout Generator, reg: Registry, source: Type, result: Type, 
     return BorrowState{sources: state.sources, origins: internOrigins(&g, origins), ephemeral: state.ephemeral}
 }
 
-// A call of user function `index`; e supplies the argument list and location.
+// Concrete signatures are append-only Registry records. Loop replay shares
+// the same Registry, so a discovered instance never receives a second C id.
+fn findFunctionInstance(reg: Registry, decl: int, args: []Type) -> int {
+    for index in 0..reg.fnInstances.len() {
+        let known = reg.fnInstances[index]
+        if known.decl == decl && known.argCount == args.len() {
+            var same = true
+            for i in 0..args.len() {
+                if !types.same(reg.fnArgs[known.argStart + i], args[i]) { same = false }
+            }
+            if same { return index }
+        }
+    }
+    return -1
+}
+
+fn currentTypeParameter(g: Generator, p: Program, ts: Vec[Token], reg: Registry, token: int) -> Type {
+    if g.instance < 0 { return types.primitive(.Unknown) }
+    let instance = reg.fnInstances[g.instance]
+    let f = p.functions[instance.decl]
+    let parameter = types.typeParameter(p, ts, f.genericStart, f.genericCount, token)
+    if parameter < 0 { return types.primitive(.Unknown) }
+    return reg.fnArgs[instance.argStart + parameter - f.genericStart]
+}
+
+fn registerFunctionInstance(p: Program, ts: Vec[Token], reg: inout Registry,
+    decl: int, args: []Type, at: int, depth: int) -> int {
+    let found = findFunctionInstance(reg, decl, args)
+    if found >= 0 { return found }
+    let f = p.functions[decl]
+    if args.len() != f.genericCount { lexer.fail(ts, at, "E0001", "wrong number of function type arguments") }
+    // Only a new key consumes the deterministic expansion budgets. Ordinary
+    // recursion and mutually recursive calls reuse their reserved signature.
+    if reg.fnInstances.len() >= 4096 || depth >= 128 {
+        lexer.fail(ts, at, "U0001", "generic expansion exceeds 4096 concrete functions or 128 instance ancestors")
+    }
+    types.checkBounds(reg, p, ts, f.genericStart, args, at)
+    let argStart = reg.fnArgs.len()
+    for arg in args { reg.fnArgs.push(arg) }
+    let env = types.bindEnv(&reg, f.genericStart, args, -1, types.primitive(.Unknown))
+    let index = reg.fnInstances.len()
+    reg.fnInstances.push(FnInstance{decl: decl, env: env, argStart: argStart, argCount: args.len(),
+        paramStart: reg.fnParams.len(), paramCount: f.paramCount, result: types.primitive(.Unknown),
+        depth: depth, trigger: at})
+    let paramStart = reg.fnParams.len()
+    for i in 0..f.paramCount {
+        let param = p.params[f.paramStart + i]
+        let ty = types.resolveIn(&reg, p, ts, param.ty, env)
+        if ty.kind == .Unit { lexer.fail(ts, param.name, "U0001", "unit parameters are outside the selfhost subset") }
+        reg.fnParams.push(ty)
+    }
+    let result = types.resolveLocalIn(&reg, p, ts, f.result, env)
+    types.finishConcreteTypes(&reg, p, ts)
+    let allowed = allowedSources(p, ts, reg, decl, result)
+    reg.fnInstances[index].paramStart = paramStart
+    reg.fnInstances[index].result = result
+    reg.fnInstances[index].allowed = allowed
+    reg.fnInstances[index].state = 1
+    return index
+}
+
+// Inference is a pure query of expression types: no emitted C, moves, access
+// locks or origins are created. Canonical type interning is the only mutation.
+fn peekType(g: Generator, p: Program, ts: Vec[Token], reg: inout Registry,
+    id: int, depth: int) -> Type {
+    if id < 0 || depth >= 128 { return types.primitive(.Unknown) }
+    let e = p.expressions[id]
+    if e.kind == .Name {
+        let index = localIndex(g, ts, e.token)
+        if index >= 0 { return g.locals[index].ty }
+    }
+    if e.kind == .Paren { return peekType(g, p, ts, &reg, e.left, depth + 1) }
+    if e.kind == .Number { return types.primitive(.Int) }
+    if e.kind == .Byte { return types.primitive(.Byte) }
+    if e.kind == .Boolean { return types.primitive(.Bool) }
+    if e.kind == .Text { return types.primitive(.Str) }
+    if e.kind == .Unary && ts[e.token].text == "-" { return peekType(g, p, ts, &reg, e.left, depth + 1) }
+    if e.kind == .Ref {
+        let child = peekType(g, p, ts, &reg, e.left, depth + 1)
+        if child.kind != .Unknown { return types.unary(&reg, .Ref, child) }
+    }
+    if e.kind == .Field {
+        var base = peekType(g, p, ts, &reg, e.left, depth + 1)
+        while base.kind == .Ref || base.kind == .RefMut { base = types.element(reg, base) }
+        if base.kind == .Tuple {
+            let index = support.parseDecimal(ts[e.token].text)
+            if index >= 0 && index < types.tupleCount(reg, base) { return types.tupleElement(reg, base, index) }
+        }
+        if base.kind == .Named {
+            let index = types.fieldIndex(reg, ts, base.decl, e.token)
+            if index >= 0 { return types.fieldOf(reg, base.decl, index).ty }
+        }
+    }
+    if e.kind == .Index {
+        var base = peekType(g, p, ts, &reg, e.left, depth + 1)
+        if base.kind == .Ref { base = types.element(reg, base) }
+        if base.kind == .Vec || base.kind == .Slice || base.kind == .Args { return types.element(reg, base) }
+        if base.kind == .Str || base.kind == .String { return types.primitive(.Byte) }
+    }
+    if e.kind == .Vector && e.argCount > 0 {
+        let item = peekType(g, p, ts, &reg, p.lists[e.argStart], depth + 1)
+        if item.kind != .Unknown { return types.unary(&reg, .Vec, item) }
+    }
+    if e.kind == .Tuple {
+        var items: Vec[Type] = []
+        for i in 0..e.argCount {
+            let item = peekType(g, p, ts, &reg, p.lists[e.argStart + i], depth + 1)
+            if item.kind == .Unknown { return item }
+            items.push(item)
+        }
+        return types.tuple(&reg, ts, e.token, items)
+    }
+    if e.kind == .Construct && e.annotation.applicationCount == 0 {
+        // Stage0's peek deliberately does not instantiate an explicitly
+        // applied struct literal while inferring another function's arguments.
+        let syn = constructorSyntax(e)
+        if syn.kind == .Named {
+            var declared = -1
+            if ts[syn.name + 1].text == "." {
+                if let module = types.importedFile(reg, ts, syn.name) {
+                    if module >= 0 { declared = types.qualifiedType(reg, ts, syn.name, syn.name + 2) }
+                }
+            } else {
+                let parameter = currentTypeParameter(g, p, ts, reg, syn.name)
+                if parameter.kind != .Unknown { return parameter }
+                declared = types.lookup(reg, ts, syn.name)
+            }
+            if declared >= 0 && !reg.entries[declared].template {
+                return Type{kind: .Named, decl: declared, elementKind: .Unknown}
+            }
+        }
+    }
+    if e.kind == .Call && e.left < 0 && localIndex(g, ts, e.token) < 0 {
+        let decl = functionIndex(g, p, ts, e.token)
+        if decl >= 0 && p.functions[decl].genericCount == 0 {
+            let args: Vec[Type] = []
+            let index = findFunctionInstance(reg, decl, args)
+            if index >= 0 { return reg.fnInstances[index].result }
+        }
+    }
+    if e.kind == .Method {
+        let name = ts[e.token].text.clone()
+        if name == "toString" || name == "toLower" || name == "toUpper" { return types.primitive(.String) }
+        if name == "len" { return types.primitive(.Int) }
+        if name == "trim" { return types.primitive(.Str) }
+        if name == "clone" {
+            var base = peekType(g, p, ts, &reg, e.left, depth + 1)
+            if base.kind == .Ref { base = types.element(reg, base) }
+            return base
+        }
+    }
+    return types.primitive(.Unknown)
+}
+
+fn unifyType(p: Program, ts: Vec[Token], reg: Registry, syn: TypeRef, actual: Type,
+    f: Function, bound: inout Vec[Type], at: int, depth: int) {
+    if actual.kind == .Unknown { return }
+    if depth >= 128 { lexer.fail(ts, at, "U0001", "generic type inference exceeds 128 nested types") }
+    if syn.kind == .Named && syn.applicationCount == 0 && syn.name >= 0 && ts[syn.name + 1].text != "." {
+        let parameter = types.typeParameter(p, ts, f.genericStart, f.genericCount, syn.name)
+        if parameter >= 0 {
+            let index = parameter - f.genericStart
+            var value = actual
+            if value.kind == .Ref || value.kind == .RefMut { value = types.element(reg, value) }
+            if bound[index].kind == .Unknown { bound[index] = value } else if !types.same(bound[index], value) {
+                lexer.fail(ts, at, "E0001", "a generic type parameter has conflicting argument types")
+            }
+            return
+        }
+    }
+    var value = actual
+    if (value.kind == .Ref && syn.kind != .Ref) || value.kind == .RefMut { value = types.element(reg, value) }
+    if syn.kind == .Optional || syn.kind == .Ref {
+        if value.kind == syn.kind { value = types.element(reg, value) }
+        unifyType(p, ts, reg, p.typeArgs[syn.child], value, f, &bound, at, depth + 1)
+        return
+    }
+    if syn.kind == .Vec || syn.kind == .Slice || syn.kind == .Heap || syn.kind == .Map || syn.kind == .Set {
+        if value.kind == syn.kind || (syn.kind == .Slice && (value.kind == .Vec || value.kind == .Args)) {
+            unifyType(p, ts, reg, p.typeArgs[syn.child], types.element(reg, value), f, &bound, at, depth + 1)
+        }
+        return
+    }
+    if syn.kind == .Tuple && value.kind == .Tuple {
+        var count = syn.tupleCount
+        if types.tupleCount(reg, value) < count { count = types.tupleCount(reg, value) }
+        for i in 0..count {
+            unifyType(p, ts, reg, p.tupleAtoms[syn.tupleStart + i], types.tupleElement(reg, value, i), f, &bound, at, depth + 1)
+        }
+        return
+    }
+    if syn.kind == .Result && value.kind == .Result {
+        let pair = p.resultTypes[syn.result]
+        unifyType(p, ts, reg, pair.ok, types.resultOk(reg, value), f, &bound, at, depth + 1)
+        unifyType(p, ts, reg, pair.error, types.resultError(reg, value), f, &bound, at, depth + 1)
+        return
+    }
+    if syn.kind == .Named && syn.applicationCount > 0 && value.kind == .Named {
+        var decl = -1
+        if ts[syn.name + 1].text == "." { decl = types.qualifiedType(reg, ts, syn.name, syn.name + 2) } else {
+            decl = types.lookup(reg, ts, syn.name)
+        }
+        if decl >= 0 && types.instanceTemplate(reg, value) == decl {
+            var count = syn.applicationCount
+            if types.instanceArgumentCount(reg, value) < count { count = types.instanceArgumentCount(reg, value) }
+            for i in 0..count {
+                unifyType(p, ts, reg, p.typeApplications[syn.applicationStart + i],
+                    types.instanceArgument(reg, value, i), f, &bound, at, depth + 1)
+            }
+        }
+    }
+}
+
+fn prepareFunction(g: Generator, p: Program, ts: Vec[Token], reg: inout Registry,
+    e: Expression, decl: int) -> int {
+    let f = p.functions[decl]
+    var args: Vec[Type] = []
+    let explicit = e.left >= 0 && p.expressions[e.left].kind == .Generic
+    if explicit {
+        if f.genericCount == 0 { lexer.fail(ts, e.token, "E0001", "this function is not generic and takes no type arguments") }
+        let applied = p.expressions[e.left].annotation
+        if applied.applicationCount != f.genericCount { lexer.fail(ts, e.token, "E0001", "wrong number of function type arguments") }
+        for i in 0..applied.applicationCount {
+            args.push(types.resolveIn(&reg, p, ts, p.typeApplications[applied.applicationStart + i], g.env))
+        }
+    } else if f.genericCount > 0 {
+        for _i in 0..f.genericCount { args.push(types.primitive(.Unknown)) }
+        var count = f.paramCount
+        if e.argCount < count { count = e.argCount }
+        for i in 0..count {
+            let param = p.params[f.paramStart + i]
+            var id = p.lists[e.argStart + i]
+            if param.byRef && p.expressions[id].kind == .Ref { id = p.expressions[id].left }
+            let actual = peekType(g, p, ts, &reg, id, 0)
+            unifyType(p, ts, reg, param.ty, actual, f, &args, p.expressions[id].token, 0)
+        }
+        for arg in args {
+            if arg.kind == .Unknown { lexer.fail(ts, e.token, "E0001", "cannot infer every type argument; write explicit type arguments") }
+        }
+    }
+    var depth = 0
+    if f.genericCount > 0 { depth = g.instanceDepth + 1 }
+    return registerFunctionInstance(p, ts, &reg, decl, args, e.token, depth)
+}
+
+fn genericCallValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, e: Expression) -> Value {
+    let applied = p.expressions[e.left]
+    let callee = p.expressions[applied.left]
+    var decl = -1
+    if callee.kind == .Name && localIndex(g, ts, callee.token) < 0 {
+        decl = functionIndex(g, p, ts, callee.token)
+    } else if callee.kind == .Field {
+        let module = moduleOf(g, reg, ts, p.expressions[callee.left])
+        if module < 0 { lexer.fail(ts, e.token, "U0001", "generic methods are outside the selfhost subset") }
+        decl = functionIn(p, ts, module, callee.token)
+        if decl >= 0 && !p.functions[decl].public { lexer.fail(ts, e.token, "E0010", "generic function is not exported by its module") }
+    }
+    if decl < 0 || p.functions[decl].genericCount == 0 {
+        lexer.fail(ts, e.token, "E0001", "type arguments require a generic function")
+    }
+    return userCall(&g, p, ts, &reg, e, decl)
+}
+
+fn constructorSyntax(e: Expression) -> TypeRef {
+    if e.annotation.kind != .Unknown { return e.annotation }
+    var name = e.token
+    if e.extra >= 0 { name = e.extra }
+    return TypeRef{kind: .Named, name: name, elementKind: .Unknown}
+}
+
+// A call of a source declaration; preparation selects its concrete signature.
 fn userCall(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, e: Expression, index: int) -> Value {
-    let f = p.functions[index]
+    let concrete = prepareFunction(g, p, ts, &reg, e, index)
+    let instance = reg.fnInstances[concrete]
+    let f = p.functions[instance.decl]
     if f.paramCount != e.argCount { lexer.fail(ts, e.token, "E0012", "wrong number of function arguments") }
     let locks = g.locks.len()
     let inoutMark = g.inoutLocks.len()
-    let result = types.resolveLocal(&reg, ts, f.result)
+    let result = instance.result
     let borrowedResult = types.carriesBorrow(reg, result) && f.sourced
     var borrowed = BorrowState{}
     var args = String{}
@@ -1407,7 +1682,7 @@ fn userCall(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry,
         let argId = p.lists[e.argStart + i]
         let argToken = p.expressions[argId].token
         let param = p.params[f.paramStart + i]
-        let expected = types.resolve(&reg, ts, param.ty)
+        let expected = reg.fnParams[instance.paramStart + i]
         let named = borrowedResult && sourceListed(p, ts, f, param.name)
         if i > 0 { args.push(", ") }
         if param.byRef {
@@ -1474,7 +1749,7 @@ fn userCall(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry,
             }
         }
     }
-    let expression = format("sh_fn_${index}(${args})")
+    let expression = format("sh_fn_${concrete}(${args})")
     releaseLocks(&g, locks)
     while g.inoutLocks.len() > inoutMark { let _ = g.inoutLocks.pop() }
     if result.kind == .Unit {
@@ -1499,9 +1774,8 @@ fn sourceListed(p: Program, ts: Vec[Token], f: Function, param: int) -> bool {
 
 // O1/O2 signature rules, checked before the body as stage0 does. Returns the
 // parameters a returned str may point into.
-fn allowedSources(p: Program, ts: Vec[Token], reg: inout Registry, index: int) -> int {
+fn allowedSources(p: Program, ts: Vec[Token], reg: Registry, index: int, result: Type) -> int {
     let f = p.functions[index]
-    let result = types.resolveLocal(&reg, ts, f.result)
     let borrowed = types.carriesBorrow(reg, result)
     if !f.sourced {
         if borrowed {
@@ -1724,7 +1998,7 @@ fn heapConstructor(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Re
     if ts[e.token].text != "by" { lexer.fail(ts, e.token, "U0001", "Heap construction requires by in this subset") }
     if e.argCount != 1 { lexer.fail(ts, e.token, "E0012", "Heap.by requires one comparator") }
     let receiver = p.expressions[e.left]
-    let ty = types.resolve(&reg, ts, receiver.annotation)
+    let ty = types.resolveIn(&reg, p, ts, receiver.annotation, g.env)
     let elem = types.element(reg, ty)
     let callback = p.expressions[unparenthesized(p, p.lists[e.argStart])]
     if callback.kind != .Closure {
@@ -3237,24 +3511,10 @@ fn constructValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Reg
         if e.nameCount > 0 { lexer.fail(ts, p.lists[e.nameStart], "E0010", "String has no constructor fields") }
         return typedValue(&g, reg, types.primitive(.String), "(yv_string){0}")
     }
-    var index = -1
-    if e.extra >= 0 {
-        index = types.qualifiedType(reg, ts, e.extra, e.token)
-        if index < 0 {
-            lexer.fail(ts, e.extra, "E0010", support.join3("module '", ts[e.extra].text, "' is not in scope"))
-        }
-    } else {
-        index = types.lookup(reg, ts, e.token)
-    }
-    if index < 0 {
-        if ts[e.token].text == "Vec" {
-            lexer.fail(ts, e.token, "E0001", "Vec takes exactly one type argument")
-        }
-        if ts[e.token].text == "Map" || ts[e.token].text == "Set" {
-            lexer.fail(ts, e.token, "U0001", "collection construction is outside the selfhost subset")
-        }
-        lexer.fail(ts, e.token, "E0010", "unknown struct type")
-    }
+    let resolved = types.resolveConstructorIn(&reg, p, ts, constructorSyntax(e), g.env)
+    if resolved.kind == .Utf8Error { return utf8ErrorConstruct(&g, p, ts, &reg, e) }
+    if resolved.kind != .Named { lexer.fail(ts, e.token, "E0001", "struct construction requires a struct type") }
+    let index = resolved.decl
     let info = reg.entries[index]
     if info.kind != .Struct { lexer.fail(ts, e.token, "E0001", "struct construction requires a struct type") }
     // Field values are evaluated in source order; slots records each value's field.
@@ -3284,7 +3544,13 @@ fn constructValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Reg
                 taken.push(initial)
             } else {
                 let initialToken = p.expressions[f.initial].token
+                let previousEnv = g.env
+                let previousFile = g.file
+                g.env = types.namedEnvironment(reg, resolved)
+                g.file = info.file
                 var initial = emitExpected(&g, p, ts, &reg, f.initial, f.ty)
+                g.env = previousEnv
+                g.file = previousFile
                 if f.ty.kind == .String && initial.ty.kind == .Str {
                     initial = typedValue(&g, reg, f.ty, support.join5("yv_string_from(", initial.name, ", ", lineColumn(ts, initialToken), ")"))
                 }
@@ -3426,7 +3692,7 @@ fn vectorValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regist
     var elem = types.primitive(.Unknown)
     if expected.kind == .Vec { elem = types.element(reg, expected) }
     if e.annotation.kind == .Vec {
-        let explicit = types.resolve(&reg, ts, e.annotation)
+        let explicit = types.resolveIn(&reg, p, ts, e.annotation, g.env)
         elem = types.element(reg, explicit)
     }
     if elem.kind == .Unknown && e.argCount == 0 {
@@ -3581,6 +3847,10 @@ fn expressionValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Re
     if e.kind == .Closure || e.kind == .HeapType {
         lexer.fail(ts, e.token, "U0001", "only a capture-free Heap.by comparator is supported here")
     }
+    if e.kind == .Generic { lexer.fail(ts, e.token, "E0001", "a function with type arguments must be called") }
+    if e.kind == .Call && e.left >= 0 && p.expressions[e.left].kind == .Generic {
+        return genericCallValue(&g, p, ts, &reg, e)
+    }
     if e.kind == .Tuple { return tupleValue(&g, p, ts, &reg, e, expected) }
     if e.kind == .Jump {
         lexer.fail(ts, e.token, "U0001", "?? return, ?? break and ?? continue are only supported as a whole let initializer or assigned value")
@@ -3615,7 +3885,8 @@ fn expressionValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Re
     if e.kind == .Name {
         let index = localIndex(g, ts, e.token)
         if index < 0 {
-            if types.lookup(reg, ts, e.token) >= 0 || types.builtinType(reg, ts, e.token).kind != .Unknown {
+            if types.lookup(reg, ts, e.token) >= 0 || types.builtinType(reg, ts, e.token).kind != .Unknown ||
+                currentTypeParameter(g, p, ts, reg, e.token).kind != .Unknown {
                 lexer.fail(ts, e.token, "E0001", "a type name is not a value")
             }
             if numericTypeName(ts[e.token].text) {
@@ -4020,7 +4291,10 @@ fn replayBody(parent: inout Generator, p: Program, ts: Vec[Token], reg: inout Re
         loops: parent.loops,
         statementToken: parent.statementToken,
         pinStatement: parent.pinStatement,
-        file: parent.file
+        file: parent.file,
+        env: parent.env,
+        instance: parent.instance,
+        instanceDepth: parent.instanceDepth
     }
     restoreState(&probe, next)
     restoreSources(&probe, nextSources)
@@ -4330,7 +4604,7 @@ fn ifLetBody(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry
 }
 
 fn tupleBinding(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, s: Statement) -> Flow {
-    let expected = types.resolveLocal(&reg, ts, s.annotation)
+    let expected = types.resolveLocalIn(&reg, p, ts, s.annotation, g.env)
     g.jumpExpr = s.expr
     let initial = emitExpected(&g, p, ts, &reg, s.expr, expected)
     g.jumpExpr = -1
@@ -4366,7 +4640,7 @@ fn emitStatement(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regi
     let s = p.statements[id]
     if s.kind == .TupleBind { return tupleBinding(&g, p, ts, &reg, s) }
     if s.kind == .Bind {
-        var ty = types.resolveLocal(&reg, ts, s.annotation)
+        var ty = types.resolveLocalIn(&reg, p, ts, s.annotation, g.env)
         let inferred = ty.kind == .Unknown
         g.jumpExpr = s.expr
         let raw = emitExpected(&g, p, ts, &reg, s.expr, ty)
@@ -4598,23 +4872,20 @@ fn loopExit(g: inout Generator, ts: Vec[Token], reg: Registry, token: int, break
     return Flow{falls: false}
 }
 
-fn signature(p: Program, ts: Vec[Token], reg: inout Registry, index: int) -> String {
-    let f = p.functions[index]
+fn signature(p: Program, reg: Registry, index: int) -> String {
+    let instance = reg.fnInstances[index]
+    let f = p.functions[instance.decl]
     var params = String{}
-    var i = 0
-    while i < f.paramCount {
+    for i in 0..f.paramCount {
         let param = p.params[f.paramStart + i]
-        let ty = types.resolve(&reg, ts, param.ty)
-        if ty.kind == .Unit { lexer.fail(ts, param.name, "U0001", "unit parameters are outside the selfhost subset") }
+        let ty = reg.fnParams[instance.paramStart + i]
         if i > 0 { params.push(", ") }
         params.push(types.cType(ty))
         if param.byRef { params.push(" *v_") } else { params.push(" v_") }
         params.push(support.decimal(param.name))
-        i += 1
     }
     if f.paramCount == 0 { params.push("void") }
-    let result = types.resolveLocal(&reg, ts, f.result)
-    return support.join5(support.join3("static ", types.cType(result), " sh_fn_"), support.decimal(index), "(", params, ")")
+    return support.join5(support.join3("static ", types.cType(instance.result), " sh_fn_"), support.decimal(index), "(", params, ")")
 }
 
 fn containsType(items: []Type, ty: Type) -> bool {
@@ -4925,7 +5196,7 @@ pub fn generate(p: Program, ts: Vec[Token], filename: str) -> String {
         }
         // Only the entry file's main is the program entry point.
         if name == "main" && f.file == 0 {
-            if f.paramCount != 0 || f.result.kind != .Unit {
+            if f.paramCount != 0 || f.result.kind != .Unit || f.genericCount != 0 {
                 lexer.fail(ts, f.name, "E0016", "entry point must be fn main()")
             }
             entry = i
@@ -4934,24 +5205,35 @@ pub fn generate(p: Program, ts: Vec[Token], filename: str) -> String {
     }
     if entry < 0 { lexer.fail(ts, 0, "E0016", "no fn main() entry point") }
     var g = Generator{result: types.primitive(.Unit)}
+    // Register every ordinary function, even if main never calls it.
+    let noArgs: Vec[Type] = []
+    var entryInstance = -1
     i = 0
     while i < p.functions.len() {
-        emit(&g, support.join2(signature(p, ts, &reg, i), ";"))
+        if p.functions[i].genericCount == 0 {
+            let concrete = registerFunctionInstance(p, ts, &reg, i, noArgs, p.functions[i].name, 0)
+            if i == entry { entryInstance = concrete }
+        }
         i += 1
     }
     i = 0
-    while i < p.functions.len() {
-        let f = p.functions[i]
+    while i < reg.fnInstances.len() {
+        let instance = reg.fnInstances[i]
+        let f = p.functions[instance.decl]
+        reg.fnInstances[i].state = 2
+        g.instance = i
+        g.instanceDepth = instance.depth
+        g.env = instance.env
         g.file = f.file
         g.blockEnd = lexicalBlockEnd(p, ts, f.bodyStart, f.bodyCount)
-        g.result = types.resolveLocal(&reg, ts, f.result)
-        g.allowed = allowedSources(p, ts, &reg, i)
+        g.result = instance.result
+        g.allowed = instance.allowed
         var k = 0
         while k < f.paramCount {
             let param = p.params[f.paramStart + k]
-            let ty = types.resolve(&reg, ts, param.ty)
+            let ty = reg.fnParams[instance.paramStart + k]
             declare(&g, p, ts, reg, param.name, ty, param.byRef,
-                param.byRef || (types.needsDrop(reg, ty) && !param.consuming), param.byRef)
+                param.byRef || (!types.isCopy(reg, ty) && !param.consuming), param.byRef)
             g.locals[k].parameter = true
             g.locals[k].consuming = param.consuming
             if param.byRef && ty.kind == .Slice {
@@ -4965,7 +5247,7 @@ pub fn generate(p: Program, ts: Vec[Token], filename: str) -> String {
             }
             k += 1
         }
-        emit(&g, signature(p, ts, &reg, i))
+        emit(&g, signature(p, reg, i))
         emit(&g, "{")
         let flow = emitBlock(&g, p, ts, &reg, f.bodyStart, f.bodyCount)
         // Explicit returns clean every local; normal fallthrough must also
@@ -4981,8 +5263,10 @@ pub fn generate(p: Program, ts: Vec[Token], filename: str) -> String {
         }
         emit(&g, "}")
         g.locals = []
+        reg.fnInstances[i].state = 3
         i += 1
     }
+    types.finishConcreteTypes(&reg, p, ts)
     if p.files.len() > 1 {
         emit(&g, "static const yv_source_entry yv_source_files[] = {")
         var k = 0
@@ -5001,7 +5285,7 @@ pub fn generate(p: Program, ts: Vec[Token], filename: str) -> String {
         emit(&g, "yv_rt_set_sources(yv_source_files, sizeof(yv_source_files) / sizeof(yv_source_files[0]));")
     }
     emit(&g, "yv_rt_args(argc, argv);")
-    emit(&g, support.join3("sh_fn_", support.decimal(entry), "();"))
+    emit(&g, support.join3("sh_fn_", support.decimal(entryInstance), "();"))
     emit(&g, "return yv_rt_exit();")
     emit(&g, "}")
     // Inference has interned every composite type. Prime scalar Map helper
@@ -5020,6 +5304,9 @@ pub fn generate(p: Program, ts: Vec[Token], filename: str) -> String {
     emit(&g, "/* Generated by Yavo selfhost (bootstrap subset). */")
     emit(&g, "#include \"yavo_rt.h\"")
     declarations(&g, reg)
+    // All instances and layouts are now known, including callees discovered
+    // while checking a recursive body or replaying a loop's borrow state.
+    for concrete in 0..reg.fnInstances.len() { emit(&g, support.join2(signature(p, reg, concrete), ";")) }
     let comparatorText = take(&g.comparators)
     g.out.push(comparatorText)
     g.out.push(text)

@@ -1,0 +1,96 @@
+{
+  "schema": "yavo-generics58-review-cases/1",
+  "status": "reference_checks_frozen_candidate_pending",
+  "reference_compiler": {
+    "path": "/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58-stage0-review/debug/yavo",
+    "bytes": 34215384,
+    "sha256": "6310d30ef918b2fdd745831b511bbd70403363d7028573b0be378fff19ea78e9"
+  },
+  "legacy_compiler": {
+    "path": "/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58/stage0-final",
+    "sha256": "a46131a4292d5894de8beb58cb48cf4e37b5a529585c9e09773bead86f5cd816"
+  },
+  "scope": "Two safety rejection contracts only. Incorrect default-parameter copying and Copy-bound programs are never emitted or executed.",
+  "cases": [
+    {
+      "id": "generics58_review_late_owned_move",
+      "kind": "reject",
+      "file": "generics58/review-late-owned-move.yv",
+      "source_bytes": 177,
+      "source_sha256": "771e8548b25f3fff626c6e8eca248e0eae324859d6f66582e691a3d74a18867d",
+      "diagnostic": "E0401",
+      "reference_diagnostic": "E0401",
+      "expected_exit": 1,
+      "reason": "A late recursive owned aggregate must have the same non-Copy/drop properties as its early-instantiated equivalent.",
+      "expectation_basis": "Explicit owned Vec field and independently checked early-instantiation counterpart; old stage0 acceptance was a property-order bug.",
+      "candidate_verified": false,
+      "candidate_status": "qualification_in_separate_receipt",
+      "reference_check": {
+        "argv": [
+          "/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58-stage0-review/debug/yavo",
+          "check",
+          "/data1/workspace/github/workspace/yavo-batch58/selfhost/tests/generics58/review-late-owned-move.yv",
+          "--json-diagnostics"
+        ],
+        "exit_code": 1,
+        "error_codes": [
+          "E0401"
+        ],
+        "stdout": "{\"diagnostics\":[{\"code\":\"E0401\",\"column\":52,\"end_column\":53,\"end_line\":4,\"file\":\"/data1/workspace/github/workspace/yavo-batch58/selfhost/tests/generics58/review-late-owned-move.yv\",\"fixes\":[],\"line\":4,\"message\":\"cannot move out of `x`: it belongs to the caller\",\"notes\":[\"declare it as `x: sink Inner[int]` to take ownership, or pass `x.clone()`\"],\"primary\":{\"column\":52,\"end\":161,\"end_column\":53,\"end_line\":4,\"file\":\"/data1/workspace/github/workspace/yavo-batch58/selfhost/tests/generics58/review-late-owned-move.yv\",\"line\":4,\"start\":160},\"severity\":\"ERROR\"}],\"error_count\":1,\"file\":\"/data1/workspace/github/workspace/yavo-batch58/selfhost/tests/generics58/review-late-owned-move.yv\",\"schema\":\"yavo-diagnostics/p0\",\"source_sha256\":\"771e8548b25f3fff626c6e8eca248e0eae324859d6f66582e691a3d74a18867d\",\"warning_count\":0}\n",
+        "stderr": ""
+      },
+      "legacy_reference_check": {
+        "argv": [
+          "/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58/stage0-final",
+          "check",
+          "/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58/types-probe/cross-review/late_owned_move.yv",
+          "--json-diagnostics"
+        ],
+        "exit_code": 0,
+        "error_codes": [],
+        "stdout": "{\"diagnostics\":[],\"error_count\":0,\"file\":\"/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58/types-probe/cross-review/late_owned_move.yv\",\"schema\":\"yavo-diagnostics/p0\",\"source_sha256\":\"771e8548b25f3fff626c6e8eca248e0eae324859d6f66582e691a3d74a18867d\",\"warning_count\":0}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "generics58_review_late_copy_bound",
+      "kind": "reject",
+      "file": "generics58/review-late-copy-bound.yv",
+      "source_bytes": 193,
+      "source_sha256": "4eea06fedeaef67735c26fefeba327c3b5f82e3c63284df44ab8555d857e8809",
+      "diagnostic": "E0001",
+      "reference_diagnostic": "E0001",
+      "expected_exit": 1,
+      "reason": "A late recursive owned aggregate must have the same non-Copy/drop properties as its early-instantiated equivalent.",
+      "expectation_basis": "Explicit owned Vec field and independently checked early-instantiation counterpart; old stage0 acceptance was a property-order bug.",
+      "candidate_verified": false,
+      "candidate_status": "qualification_in_separate_receipt",
+      "reference_check": {
+        "argv": [
+          "/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58-stage0-review/debug/yavo",
+          "check",
+          "/data1/workspace/github/workspace/yavo-batch58/selfhost/tests/generics58/review-late-copy-bound.yv",
+          "--json-diagnostics"
+        ],
+        "exit_code": 1,
+        "error_codes": [
+          "E0001"
+        ],
+        "stdout": "{\"diagnostics\":[{\"code\":\"E0001\",\"column\":25,\"end_column\":34,\"end_line\":5,\"file\":\"/data1/workspace/github/workspace/yavo-batch58/selfhost/tests/generics58/review-late-copy-bound.yv\",\"fixes\":[],\"line\":5,\"message\":\"`Inner[int]` does not satisfy `T: Copy`, which `needsCopy` requires\",\"notes\":[\"pass a copyable type, or remove the `Copy` bound and borrow the values instead\"],\"primary\":{\"column\":25,\"end\":174,\"end_column\":34,\"end_line\":5,\"file\":\"/data1/workspace/github/workspace/yavo-batch58/selfhost/tests/generics58/review-late-copy-bound.yv\",\"line\":5,\"start\":165},\"severity\":\"ERROR\"}],\"error_count\":1,\"file\":\"/data1/workspace/github/workspace/yavo-batch58/selfhost/tests/generics58/review-late-copy-bound.yv\",\"schema\":\"yavo-diagnostics/p0\",\"source_sha256\":\"4eea06fedeaef67735c26fefeba327c3b5f82e3c63284df44ab8555d857e8809\",\"warning_count\":0}\n",
+        "stderr": ""
+      },
+      "legacy_reference_check": {
+        "argv": [
+          "/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58/stage0-final",
+          "check",
+          "/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58/types-probe/cross-review/late_copy_bound.yv",
+          "--json-diagnostics"
+        ],
+        "exit_code": 0,
+        "error_codes": [],
+        "stdout": "{\"diagnostics\":[],\"error_count\":0,\"file\":\"/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58/types-probe/cross-review/late_copy_bound.yv\",\"schema\":\"yavo-diagnostics/p0\",\"source_sha256\":\"4eea06fedeaef67735c26fefeba327c3b5f82e3c63284df44ab8555d857e8809\",\"warning_count\":0}\n",
+        "stderr": ""
+      }
+    }
+  ]
+}

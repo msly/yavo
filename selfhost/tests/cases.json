@@ -312,9 +312,11 @@
     },
     {
       "id": "unsupported_generic",
-      "kind": "unsupported",
-      "diagnostic": "U0001",
-      "file": "unsupported/unsupported_generic.yv"
+      "kind": "run",
+      "file": "unsupported/unsupported_generic.yv",
+      "stdout": "1\n",
+      "stderr": "",
+      "source_sha256": "9f53c08e56526a6bc058db3938c31b432259b4bd162df94e0802cb62d82c4f5e"
     },
     {
       "id": "quoted_function_keyword",
@@ -762,10 +764,12 @@
     },
     {
       "id": "unsupported_generic_struct",
-      "kind": "unsupported",
+      "kind": "run",
       "file": "unsupported/unsupported_generic_struct.yv",
       "batch": "copy-aggregates",
-      "diagnostic": "U0001"
+      "stdout": "",
+      "stderr": "",
+      "source_sha256": "f5b3e3f4f7413610ab9fce77fa9d38fe5a216db1c1b3c71915175a52208526d8"
     },
     {
       "id": "unsupported_enum_payload",
@@ -9199,6 +9203,321 @@
       "source_sha256": "6771ac2467e475ea1090066b517a52f03764560a87927c98499896e3720f093a",
       "stdout": "5\n1\n9\n",
       "stderr": ""
+    },
+    {
+      "id": "generics58_integration_instances_owned",
+      "kind": "run",
+      "file": "generics58/integration-instances-owned.yv",
+      "source_sha256": "8e2b64e1a622b3adba1bdc2ff24429a97bc6ea085a8c8e8c136081a3c44415a6",
+      "stdout": "7\ntrue\nalpha\nbeta\n4\n",
+      "stderr": "",
+      "batch": "generics58"
+    },
+    {
+      "id": "generics58_integration_result_environments",
+      "kind": "run",
+      "file": "generics58/integration-result-environments.yv",
+      "source_sha256": "15caec3df24cd0f0c404026057f6648f7ce0a9d4485278dae8aa7adffe00e1fd",
+      "stdout": "5\nyes\n2\n",
+      "stderr": "",
+      "batch": "generics58"
+    },
+    {
+      "id": "generics58_integration_call_once",
+      "kind": "run",
+      "file": "generics58/integration-call-once.yv",
+      "source_sha256": "649769da7da67575e979faa04ef76bf78420644df28c02072043919302d70579",
+      "stdout": "1\n2\n2\n",
+      "stderr": "",
+      "batch": "generics58"
+    },
+    {
+      "id": "generics58_integration_recursion_replay",
+      "kind": "run",
+      "file": "generics58/integration-recursion-replay.yv",
+      "source_sha256": "1492a6a6e13fb07eff37a0a1c19b6ba62939719f480395d7d8d246a31f2468e9",
+      "stdout": "0\ntrue\n1\ntrue\n",
+      "stderr": "",
+      "batch": "generics58"
+    },
+    {
+      "id": "generics58_integration_borrow_sources",
+      "kind": "run",
+      "file": "generics58/integration-borrow-sources.yv",
+      "source_sha256": "06f2a394c0623bce06735155395c469794e48a458a61fa3e6db39be551fb5580",
+      "stdout": "3\n2\nname\n2\n",
+      "stderr": "",
+      "batch": "generics58"
+    },
+    {
+      "id": "generics58_integration_deep_inference",
+      "kind": "run",
+      "file": "generics58/integration-deep-inference.yv",
+      "source_sha256": "4c2195a5687c97267a24d11ec63b4103758aa3f917750101d03c8a4fd7d800d5",
+      "stdout": "true\n7\n4\n",
+      "stderr": "",
+      "batch": "generics58"
+    },
+    {
+      "id": "generics58_integration_deferred_template",
+      "kind": "run",
+      "file": "generics58/integration-deferred-template.yv",
+      "source_sha256": "e9faa41d385cc830a4af2d4c05b64feb1fb4648174f9c2c5c03ddb1a661263bd",
+      "stdout": "1\n",
+      "stderr": "",
+      "batch": "generics58"
+    },
+    {
+      "id": "generics58_integration_uncalled_ordinary",
+      "kind": "reject",
+      "file": "generics58/integration-uncalled-ordinary.yv",
+      "source_sha256": "4f96269183bc7fb17ae47e11a8c73be40732466ae74d5157bd0cbe24a7f6ed50",
+      "diagnostic": "E0001",
+      "reference_diagnostic": "E0001",
+      "batch": "generics58"
+    },
+    {
+      "id": "generics58_integration_wrong_arity",
+      "kind": "reject",
+      "file": "generics58/integration-wrong-arity.yv",
+      "source_sha256": "f8a7c4cb1a2ead15efedb1a2cef8c0050a9fd6f83e35877ff83dfebe263f673a",
+      "diagnostic": "E0001",
+      "reference_diagnostic": "E0001",
+      "batch": "generics58"
+    },
+    {
+      "id": "generics58_integration_wrong_explicit_type",
+      "kind": "reject",
+      "file": "generics58/integration-wrong-explicit-type.yv",
+      "source_sha256": "f0e89072ac894a36c7561d71afe5f422e6bff3023a74a29d3da4ffadf4a8170d",
+      "diagnostic": "E0001",
+      "reference_diagnostic": "E0001",
+      "batch": "generics58"
+    },
+    {
+      "id": "generics58_integration_inference_mismatch",
+      "kind": "reject",
+      "file": "generics58/integration-inference-mismatch.yv",
+      "source_sha256": "3fe90fb64a26a45440c4d6f1f2345702c927b717fd1fbde1f28947acd0207fea",
+      "diagnostic": "E0001",
+      "reference_diagnostic": "E0001",
+      "batch": "generics58"
+    },
+    {
+      "id": "generics58_integration_tuple_operator_bound",
+      "kind": "reject",
+      "file": "generics58/integration-tuple-operator-bound.yv",
+      "source_sha256": "d173ee10f9e95d0208604e5f0e8a42776390514a3b7f21d5be67867605b27b97",
+      "diagnostic": "E0501",
+      "reference_diagnostic": "E0501",
+      "batch": "generics58"
+    },
+    {
+      "id": "generics58_integration_wrong_borrow_source",
+      "kind": "reject",
+      "file": "generics58/integration-wrong-borrow-source.yv",
+      "source_sha256": "92f3d1d9fca7602254fcefb16d7b77062f112e90d226d442d3dd93919dc31783",
+      "diagnostic": "E0303",
+      "reference_diagnostic": "E0303",
+      "batch": "generics58"
+    },
+    {
+      "id": "generics58_integration_noncopy_parameter",
+      "kind": "reject",
+      "file": "generics58/integration-noncopy-parameter.yv",
+      "source_sha256": "21917792b7b0c182115e260e2c96edc6e269777c0d152ee298b2db7a2d0fe134",
+      "diagnostic": "E0401",
+      "reference_diagnostic": "E0401",
+      "batch": "generics58"
+    },
+    {
+      "id": "generics58_integration_constructor_inference_boundary",
+      "kind": "reject",
+      "file": "generics58/integration-constructor-inference-boundary.yv",
+      "source_sha256": "98fbea4287223b386b7de951304ecde192af3c3d8133531471c4e23e55b70547",
+      "diagnostic": "E0001",
+      "reference_diagnostic": "E0001",
+      "batch": "generics58"
+    },
+    {
+      "id": "generics58_type_owned_nominal",
+      "kind": "run",
+      "file": "generics58/type-owned-nominal.yv",
+      "source_sha256": "0b6f36a67452bea8e72547ac10634ee87862849e32a03f116d4cc9441b0904ef",
+      "stdout": "payload\n7\nitem\n",
+      "stderr": "",
+      "batch": "generics58"
+    },
+    {
+      "id": "generics58_type_recursive_self",
+      "kind": "reject",
+      "file": "generics58/type-recursive-self.yv",
+      "source_sha256": "09e2b4843176e442a6dc0e275556fbc9cadc0fb8cb726947dc8d77520ee39515",
+      "diagnostic": "E0001",
+      "reference_diagnostic": "E0001",
+      "batch": "generics58"
+    },
+    {
+      "id": "generics58_type_recursive_explicit",
+      "kind": "run",
+      "file": "generics58/type-recursive-explicit.yv",
+      "source_sha256": "acb5f5963b7d969c0cab3b801d0410341e1295cc09a4b30b3681e4ded2c49111",
+      "stdout": "3\n4\nbranch\n",
+      "stderr": "",
+      "batch": "generics58"
+    },
+    {
+      "id": "generics58_type_bounds_product",
+      "kind": "run",
+      "file": "generics58/type-bounds-product.yv",
+      "source_sha256": "b102457e49c2f57224e6cd6fed36e455480f28e4f76c178470c3c8b6007f5a28",
+      "stdout": "5\ntrue\ntrue\n",
+      "stderr": "",
+      "batch": "generics58"
+    },
+    {
+      "id": "generics58_type_unused_template",
+      "kind": "run",
+      "file": "generics58/type-unused-template.yv",
+      "source_sha256": "93f350c1152ccdb6d72bf9ca9a9100ad86cad6e5a8a44346d966e57857497e77",
+      "stdout": "1\n",
+      "stderr": "",
+      "batch": "generics58"
+    },
+    {
+      "id": "generics58_type_duplicate_parameter",
+      "kind": "reject",
+      "file": "generics58/type-duplicate-parameter.yv",
+      "source_sha256": "ce7c2ef487d02d96c6b51d744c1a6b38b6904621897b3aea7c7b01d00068c0e1",
+      "diagnostic": "E0011",
+      "reference_diagnostic": "E0011",
+      "batch": "generics58"
+    },
+    {
+      "id": "generics58_type_parameter_type_name",
+      "kind": "reject",
+      "file": "generics58/type-parameter-type-name.yv",
+      "source_sha256": "306f804fd326b49f15e033c9945757e6c41151e2e085bc5ce7a3fc68d7e7ec7e",
+      "diagnostic": "E0011",
+      "reference_diagnostic": "E0011",
+      "batch": "generics58"
+    },
+    {
+      "id": "generics58_type_unknown_bound",
+      "kind": "reject",
+      "file": "generics58/type-unknown-bound.yv",
+      "source_sha256": "f1bac592a2883e187a0ca890e83efa800a0f796b5362ea5ee884920ad8eeee3d",
+      "diagnostic": "E0010",
+      "reference_diagnostic": "E0010",
+      "batch": "generics58"
+    },
+    {
+      "id": "generics58_type_copy_owned",
+      "kind": "reject",
+      "file": "generics58/type-copy-owned.yv",
+      "source_sha256": "32f6a56fb55f9aedb12dc12c742771bb1f28fd452aa118eebe9dad721a7aa90c",
+      "diagnostic": "E0001",
+      "reference_diagnostic": "E0001",
+      "batch": "generics58"
+    },
+    {
+      "id": "generics58_type_ord_enum",
+      "kind": "reject",
+      "file": "generics58/type-ord-enum.yv",
+      "source_sha256": "5f4f642b0270c184b44f9626854fd01aa6cd957683017e83949285373dc895cc",
+      "diagnostic": "E0501",
+      "reference_diagnostic": "E0501",
+      "batch": "generics58"
+    },
+    {
+      "id": "generics58_type_borrowed_argument",
+      "kind": "reject",
+      "file": "generics58/type-borrowed-argument.yv",
+      "source_sha256": "6e6e03fd667449774edaaa66987f2dc244a04547caf5cd25c41d1b3371d86cf3",
+      "diagnostic": "E0301",
+      "reference_diagnostic": "E0301",
+      "batch": "generics58"
+    },
+    {
+      "id": "generics58_type_borrowed_field",
+      "kind": "reject",
+      "file": "generics58/type-borrowed-field.yv",
+      "source_sha256": "0120c4b260ea694d792c2d0b9f850a33876aca0a13fe33594d98a0bc6a1ff6f2",
+      "diagnostic": "E0301",
+      "reference_diagnostic": "E0301",
+      "batch": "generics58"
+    },
+    {
+      "id": "generics58_type_nominal_instance",
+      "kind": "reject",
+      "file": "generics58/type-nominal-instance.yv",
+      "source_sha256": "13915b0e3d2d9f3a4746a59610171ee24e66c77c11b41b72503460516f01c178",
+      "diagnostic": "E0001",
+      "reference_diagnostic": "E0001",
+      "batch": "generics58"
+    },
+    {
+      "id": "generics58_type_argument_count",
+      "kind": "reject",
+      "file": "generics58/type-argument-count.yv",
+      "source_sha256": "d8b95ff352a2c324aa5b575c0fb499a7767390eb584d8732ce8fd03cb8ec2c35",
+      "diagnostic": "E0001",
+      "reference_diagnostic": "E0001",
+      "batch": "generics58"
+    },
+    {
+      "id": "generics58_type_late_value_cycle",
+      "kind": "reject",
+      "file": "generics58/type-late-value-cycle.yv",
+      "source_sha256": "9f0da0c3e70a4889a198e92af0269f763fcb188f859ed30723f88e83499cf27e",
+      "diagnostic": "E0017",
+      "reference_diagnostic": "E0017",
+      "batch": "generics58"
+    },
+    {
+      "id": "generics58_constructor_guard_annotation",
+      "kind": "reject",
+      "file": "generics58/constructor-guard-annotation.yv",
+      "source_sha256": "a43d12ee83b3067883f865ec5789299a09c17ef70c58dd10970ad70193598bd1",
+      "diagnostic": "E0010",
+      "reference_diagnostic": "E0010",
+      "batch": "generics58"
+    },
+    {
+      "id": "generics58_constructor_type_parameter_string",
+      "kind": "reject",
+      "file": "generics58/constructor-type-parameter-string.yv",
+      "source_sha256": "a710b47df179900358e66aba97ab3de7168203102cfdb2a1b7d22b5982d2d71e",
+      "diagnostic": "E0001",
+      "reference_diagnostic": "E0001",
+      "batch": "generics58"
+    },
+    {
+      "id": "generics58_constructor_type_parameter_utf8",
+      "kind": "run",
+      "file": "generics58/constructor-type-parameter-utf8.yv",
+      "source_sha256": "0f3dc15907d06deb109dec21dea01c8a926b9754225cc7faa4c89ea2bba4e199",
+      "stdout": "2\n",
+      "stderr": "",
+      "batch": "generics58"
+    },
+    {
+      "id": "generics58_review_late_owned_move",
+      "kind": "reject",
+      "file": "generics58/review-late-owned-move.yv",
+      "source_sha256": "771e8548b25f3fff626c6e8eca248e0eae324859d6f66582e691a3d74a18867d",
+      "diagnostic": "E0401",
+      "reference_diagnostic": "E0401",
+      "batch": "generics58"
+    },
+    {
+      "id": "generics58_review_late_copy_bound",
+      "kind": "reject",
+      "file": "generics58/review-late-copy-bound.yv",
+      "source_sha256": "4eea06fedeaef67735c26fefeba327c3b5f82e3c63284df44ab8555d857e8809",
+      "diagnostic": "E0001",
+      "reference_diagnostic": "E0001",
+      "batch": "generics58"
     }
   ],
   "promotions": [
@@ -10158,6 +10477,28 @@
       "baseline_commit": "e1a34287a6e58900d8039feaeefda0f3f4c71eb6",
       "source_sha256": "d50276674e36bba1689a429428823de327504c36d4a76aa7bc29e3fc14061c79",
       "reason": "A Copy pattern access pin ends after its last statement-level use in the same binding body; frozen original source and independent stage0 stdout are preserved."
+    },
+    {
+      "previous_id": "unsupported_generic",
+      "previous_file": "unsupported/unsupported_generic.yv",
+      "previous_kind": "unsupported",
+      "id": "unsupported_generic",
+      "file": "unsupported/unsupported_generic.yv",
+      "kind": "run",
+      "baseline_commit": "67f4a5fbf88773ae53db6672128cb350dfc25e49",
+      "source_sha256": "9f53c08e56526a6bc058db3938c31b432259b4bd162df94e0802cb62d82c4f5e",
+      "reason": "Common generic function/struct support; original source unchanged. Frozen independent expected output is recorded in generics58/promotions.json; qualification belongs to batch58 delivery receipts."
+    },
+    {
+      "previous_id": "unsupported_generic_struct",
+      "previous_file": "unsupported/unsupported_generic_struct.yv",
+      "previous_kind": "unsupported",
+      "id": "unsupported_generic_struct",
+      "file": "unsupported/unsupported_generic_struct.yv",
+      "kind": "run",
+      "baseline_commit": "67f4a5fbf88773ae53db6672128cb350dfc25e49",
+      "source_sha256": "f5b3e3f4f7413610ab9fce77fa9d38fe5a216db1c1b3c71915175a52208526d8",
+      "reason": "Common generic function/struct support; original source unchanged. Frozen independent expected output is recorded in generics58/promotions.json; qualification belongs to batch58 delivery receipts."
     }
   ],
   "contract_refinements": [

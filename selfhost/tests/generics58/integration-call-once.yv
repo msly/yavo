@@ -1,0 +1,10 @@
+fn tick(n: inout int) -> int { n += 1
+    return n }
+fn pair[A: Copy, B: Copy](a: A, b: B) -> (A, B) { return (a, b) }
+fn main() {
+    var n = 0
+    let result = pair(tick(&n), tick(&n))
+    println(result.0)
+    println(result.1)
+    println(n)
+}

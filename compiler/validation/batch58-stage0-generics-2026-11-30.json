@@ -1,0 +1,1721 @@
+{
+  "schema": "yavo-batch58-stage0-generics/1",
+  "recorded_at_utc": "2026-11-30T12:20:44.859780+00:00",
+  "status": "targeted_repair_p0_and_local_core_passed_native_core_pending",
+  "summary": "Common aggregate completion now settles Copy/drop and C layout dependencies before late-instance use; concrete generic bounds are validated once after properties are complete.",
+  "reference_versions": {
+    "batch57": {
+      "path": "/data1/workspace/github/workspace/yavo-batch57/compiler/target/batch57/stage0-final",
+      "sha256": "7cd1783256d19b6366118f5e9662f5a104d7e7c7ce3d837e5b1ff82f0000b3f7"
+    },
+    "batch58_v1": {
+      "path": "/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58/stage0-final",
+      "bytes": 2987040,
+      "sha256": "a46131a4292d5894de8beb58cb48cf4e37b5a529585c9e09773bead86f5cd816",
+      "recorded_at_utc": "2026-11-30T11:42:16.546969+00:00",
+      "inputs": {
+        "compiler/src/check.rs": "040029e8201f9739e46d2d339de9d8fa5947e8682f1c85688cbdda84f69f4763",
+        "compiler/src/codegen.rs": "566ad895ac05aa5339069d48a7c5f09f56bc7e25ca0ed521532da2b2e16a3a0b",
+        "compiler/src/main.rs": "4f0312c48ee7b505d941808a65105ba2488590690d856f3eeb3e90b27d2f50e7",
+        "compiler/src/subset.rs": "e866a13fc2f506daacc956cf46821a1624e5969217e2016888bbf3b1c375c77f",
+        "compiler/tests/generic_instances.rs": "bc4f18f7b6a13c923ce5270de58c3451bec468e4c20f285bef94951181655a56",
+        "compiler/tests/subset_features.rs": "1178fbd2af6939eba364bdf9a64e28c2a97073d3b117239a03cd4edac51e11dd",
+        "compiler/runtime/yavo_rt.h": "4b490ca18f810211b35acca525e9ec1b1284e1488dd38d9ce6e391c78ac79b0a",
+        "compiler/Cargo.lock": "1855e4b98bba9e064b54ffdb43935981e5dc2f22d8c5561688cac88bcf73ad41",
+        "compiler/toolchain.lock": "a9bbe83e644b0e1cee19c8dba8b5157eaed3e9ddc71b96d8aab2b2d2bb15f53c"
+      }
+    },
+    "repaired_debug": {
+      "path": "/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58-stage0-review/debug/yavo",
+      "bytes": 34215384,
+      "sha256": "6310d30ef918b2fdd745831b511bbd70403363d7028573b0be378fff19ea78e9"
+    },
+    "batch58_release_v2": {
+      "schema": "yavo-stage0-freeze/1",
+      "recorded_at_utc": "2026-11-30T12:15:32.403994+00:00",
+      "path": "/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58/stage0-final-v2",
+      "bytes": 2991544,
+      "sha256": "f07a630f14ef9896a3c6c6195deb921a0b48293ac0ae1280b2ee7e106cab3c01",
+      "mode": "release",
+      "source_identity_stable_during_build": true,
+      "inputs": {
+        "compiler/src/allocations.rs": "0909ab1da1e2715343309334ab5475089ead36fae28e991599e989b03a060c9f",
+        "compiler/src/ast.rs": "e2205244e7dfd902c6860c044c1ff4ca8dae79db123d7d80c0799bc23ed1b343",
+        "compiler/src/cache.rs": "4e2d7502c235bcafbd85582be0bf1f67b71d7b69d37239f7d263e3c4b2cb1481",
+        "compiler/src/check.rs": "54833d9d2e4308a8ea376195c7e32c43ae67fafa869ffc4e878016391d988dbd",
+        "compiler/src/closure_free.rs": "2bc028fe53ebd14d6af6fc68d704bc8d132c091a6d9527292cc125dd4abd92f5",
+        "compiler/src/codegen.rs": "566ad895ac05aa5339069d48a7c5f09f56bc7e25ca0ed521532da2b2e16a3a0b",
+        "compiler/src/diag.rs": "738f097f5f537ce20acf9ae4ad4eb3338b7811275428d231e69d453b3e5e85e6",
+        "compiler/src/fix.rs": "1170ca66e4cbea997eb5ac3faa966fab0c07ebcf048998a796904afdef5dae78",
+        "compiler/src/fix_plan.rs": "e2a611ab76f61c401d4d9f9bd020eb48f60ab3135272fee77ab0a26485c688d0",
+        "compiler/src/lexer.rs": "705f24fcd337ecd1ce1118709f4e36c0e4e3e6bb03134367cd9ee27fd9557fc1",
+        "compiler/src/main.rs": "4f0312c48ee7b505d941808a65105ba2488590690d856f3eeb3e90b27d2f50e7",
+        "compiler/src/parser.rs": "9d25ae708d1f9ab06b65923d63e380c405e9c1083e14e3ce0af901bb88396c90",
+        "compiler/src/process.rs": "b03f4c08f1fa763faeeb20379fbb21bfb06416f6baa6782aba673e727c729164",
+        "compiler/src/project.rs": "3f24b0c0eb161cd843a2be8e1a84ad5c0b6642974afca4198af9eba48170af62",
+        "compiler/src/subset.rs": "e866a13fc2f506daacc956cf46821a1624e5969217e2016888bbf3b1c375c77f",
+        "compiler/src/toolchain.rs": "c76e499e77ae812a46b0841c332312a4fb28c91e80b998ad1421c2ba81d79a81",
+        "compiler/src/types.rs": "6affdbd9bd5dd15c7a8ff251cba4821e1a2a15ad18cfd7c61480527909696d15",
+        "compiler/src/verify.rs": "a2fc0b21a9ecd0727dfda6150b21a0a104bc844213279b857a9beebaf1b440bf",
+        "compiler/Cargo.toml": "c3d8cd3d23c13ced4499ea298eefabeef20bf522ad7ec573ef6692b8b75b87a9",
+        "compiler/Cargo.lock": "1855e4b98bba9e064b54ffdb43935981e5dc2f22d8c5561688cac88bcf73ad41",
+        "compiler/runtime/yavo_rt.h": "4b490ca18f810211b35acca525e9ec1b1284e1488dd38d9ce6e391c78ac79b0a",
+        "compiler/toolchain.lock": "a9bbe83e644b0e1cee19c8dba8b5157eaed3e9ddc71b96d8aab2b2d2bb15f53c"
+      }
+    }
+  },
+  "source_identity": {
+    "compiler/src/check.rs": {
+      "path": "compiler/src/check.rs",
+      "bytes": 459657,
+      "sha256": "54833d9d2e4308a8ea376195c7e32c43ae67fafa869ffc4e878016391d988dbd"
+    },
+    "compiler/tests/generic_instances.rs": {
+      "path": "compiler/tests/generic_instances.rs",
+      "bytes": 8376,
+      "sha256": "04a045eac8eb6fff0142e892a0152f6ece05fd3b8fc051d0221bca1b33a3a7e5"
+    },
+    "compiler/src/types.rs": {
+      "path": "compiler/src/types.rs",
+      "bytes": 34882,
+      "sha256": "6affdbd9bd5dd15c7a8ff251cba4821e1a2a15ad18cfd7c61480527909696d15"
+    },
+    "selfhost/types.yv": {
+      "path": "selfhost/types.yv",
+      "bytes": 52667,
+      "sha256": "98030b7333c52b54bf7be87f04726db455aa7ca0e997a5e3ee566236da5b3949"
+    },
+    "selfhost/codegen.yv": {
+      "path": "selfhost/codegen.yv",
+      "bytes": 250898,
+      "sha256": "5bb306da745084a346cf0a0abe2ef3b3140afb2b1379665372c75242919f5614"
+    }
+  },
+  "findings": [
+    {
+      "id": "late_by_value_cycle",
+      "scope": "Root-discovered initial late DFS omission.",
+      "old_batch57_check": {
+        "exit_code": 0,
+        "error_codes": [],
+        "stdout": "{\"diagnostics\":[{\"code\":\"W0001\",\"column\":11,\"end_column\":15,\"end_line\":2,\"file\":\"/data1/workspace/github/workspace/yavo-batch58/selfhost/tests/generics58/type-late-value-cycle.yv\",\"fixes\":[{\"applicability\":\"automatic\",\"edits\":[{\"end\":47,\"replacement\":\"_item\",\"start\":43}],\"id\":\"rename-unused\",\"impact\":\"Keeps the same binding, writes and destruction time; only suppresses the unused-binding warning.\",\"patch_id\":\"rename-unused:3b42e4071e6a30ac26f1059c0fd630c4543417570b881d8d9710416ae7c94964\",\"preconditions\":[\"All edited identifiers resolve to this binding.\",\"The new name does not capture any existing name in the function.\"],\"recheck\":\"passed\",\"recheck_scope\":\"automatic-set\",\"title\":\"Rename item to _item\"}],\"line\":2,\"message\":\"unused variable `item`\",\"notes\":[\"rename it to `_item` if this is intentional\"],\"primary\":{\"column\":11,\"end\":47,\"end_column\":15,\"end_line\":2,\"file\":\"/data1/workspace/github/workspace/yavo-batch58/selfhost/tests/generics58/type-late-value-cycle.yv\",\"line\":2,\"start\":43},\"severity\":\"WARN\"}],\"error_count\":0,\"file\":\"/data1/workspace/github/workspace/yavo-batch58/selfhost/tests/generics58/type-late-value-cycle.yv\",\"schema\":\"yavo-diagnostics/p0\",\"source_sha256\":\"9f0da0c3e70a4889a198e92af0269f763fcb188f859ed30723f88e83499cf27e\",\"warning_count\":1}\n",
+        "stderr": "",
+        "matches_contract": true
+      },
+      "batch58_v1_check": {
+        "argv": [
+          "/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58/stage0-final",
+          "check",
+          "/data1/workspace/github/workspace/yavo-batch58/selfhost/tests/generics58/type-late-value-cycle.yv",
+          "--json-diagnostics"
+        ],
+        "exit_code": 1,
+        "error_codes": [
+          "E0017"
+        ],
+        "stdout": "{\"diagnostics\":[{\"code\":\"E0017\",\"column\":8,\"end_column\":12,\"end_line\":1,\"file\":\"/data1/workspace/github/workspace/yavo-batch58/selfhost/tests/generics58/type-late-value-cycle.yv\",\"fixes\":[],\"line\":1,\"message\":\"struct `Loop[int]` contains itself by value (Loop[int] -> Loop[int]), so it would have infinite size\",\"notes\":[\"break the cycle with `?Box[T]` (not available in P0 yet)\"],\"primary\":{\"column\":8,\"end\":11,\"end_column\":12,\"end_line\":1,\"file\":\"/data1/workspace/github/workspace/yavo-batch58/selfhost/tests/generics58/type-late-value-cycle.yv\",\"line\":1,\"start\":7},\"severity\":\"ERROR\"},{\"code\":\"W0001\",\"column\":11,\"end_column\":15,\"end_line\":2,\"file\":\"/data1/workspace/github/workspace/yavo-batch58/selfhost/tests/generics58/type-late-value-cycle.yv\",\"fixes\":[],\"line\":2,\"message\":\"unused variable `item`\",\"notes\":[\"rename it to `_item` if this is intentional\"],\"primary\":{\"column\":11,\"end\":47,\"end_column\":15,\"end_line\":2,\"file\":\"/data1/workspace/github/workspace/yavo-batch58/selfhost/tests/generics58/type-late-value-cycle.yv\",\"line\":2,\"start\":43},\"severity\":\"WARN\"}],\"error_count\":1,\"file\":\"/data1/workspace/github/workspace/yavo-batch58/selfhost/tests/generics58/type-late-value-cycle.yv\",\"schema\":\"yavo-diagnostics/p0\",\"source_sha256\":\"9f0da0c3e70a4889a198e92af0269f763fcb188f859ed30723f88e83499cf27e\",\"warning_count\":1}\n",
+        "stderr": ""
+      },
+      "expected": "E0017 before C emission; Optional, Tuple and mutually recursive inline edges are also covered by the Rust suite."
+    },
+    {
+      "id": "late_owned_placeholder_properties",
+      "scope": "Cross-review reproduced stale Copy=true/drop=false from an unresolved nominal placeholder.",
+      "mechanism": "Outer[T] contains Vec[Inner[T]], while Inner[T] contains Outer[T] by value. Finishing Inner before Outer made a default owned parameter return and Copy constraint incorrectly acceptable. Early instantiation rejected the same return.",
+      "cases": [
+        {
+          "id": "late_owned_move",
+          "file": "/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58/types-probe/cross-review/late_owned_move.yv",
+          "source_sha256": "771e8548b25f3fff626c6e8eca248e0eae324859d6f66582e691a3d74a18867d",
+          "source": "struct Outer[T] { children: Vec[Inner[T]] }\nstruct Inner[T] { parent: Outer[T] }\nfn prime(_x: Outer[int]) {}\nfn duplicate(x: Inner[int]) -> Inner[int] { return x }\nfn main() {}\n",
+          "checks": {
+            "old_stage0": {
+              "argv": [
+                "/data1/workspace/github/workspace/yavo-batch57/compiler/target/batch57/stage0-final",
+                "check",
+                "/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58/types-probe/cross-review/late_owned_move.yv",
+                "--json-diagnostics"
+              ],
+              "exit_code": 0,
+              "error_codes": [],
+              "stdout": "{\"diagnostics\":[],\"error_count\":0,\"file\":\"/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58/types-probe/cross-review/late_owned_move.yv\",\"schema\":\"yavo-diagnostics/p0\",\"source_sha256\":\"771e8548b25f3fff626c6e8eca248e0eae324859d6f66582e691a3d74a18867d\",\"warning_count\":0}\n",
+              "stderr": ""
+            },
+            "fixed_stage0": {
+              "argv": [
+                "/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58/stage0-final",
+                "check",
+                "/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58/types-probe/cross-review/late_owned_move.yv",
+                "--json-diagnostics"
+              ],
+              "exit_code": 0,
+              "error_codes": [],
+              "stdout": "{\"diagnostics\":[],\"error_count\":0,\"file\":\"/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58/types-probe/cross-review/late_owned_move.yv\",\"schema\":\"yavo-diagnostics/p0\",\"source_sha256\":\"771e8548b25f3fff626c6e8eca248e0eae324859d6f66582e691a3d74a18867d\",\"warning_count\":0}\n",
+              "stderr": ""
+            },
+            "candidate_v4": {
+              "argv": [
+                "/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58/stage1-v4",
+                "check",
+                "/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58/types-probe/cross-review/late_owned_move.yv",
+                "--json-diagnostics"
+              ],
+              "exit_code": 1,
+              "error_codes": [
+                "E0401"
+              ],
+              "stdout": "{\"schema\":\"yavo-diagnostics/p0\",\"frontend\":\"selfhost\",\"diagnostic_mode\":\"first-error\",\"file\":\"/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58/types-probe/cross-review/late_owned_move.yv\",\"source_sha256\":\"771e8548b25f3fff626c6e8eca248e0eae324859d6f66582e691a3d74a18867d\",\"sources\":[{\"path\":\"/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58/types-probe/cross-review/late_owned_move.yv\",\"bytes\":177,\"sha256\":\"771e8548b25f3fff626c6e8eca248e0eae324859d6f66582e691a3d74a18867d\"}],\"error_count\":1,\"warning_count\":0,\"diagnostics\":[{\"severity\":\"ERROR\",\"code\":\"E0401\",\"message\":\"cannot move out of a read-only parameter; clone it\",\"file\":\"/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58/types-probe/cross-review/late_owned_move.yv\",\"line\":4,\"column\":45,\"end_line\":4,\"end_column\":51,\"primary\":{\"file\":\"/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58/types-probe/cross-review/late_owned_move.yv\",\"line\":4,\"column\":45,\"end_line\":4,\"end_column\":51,\"start\":153,\"end\":159},\"notes\":[],\"fixes\":[]}]}\n",
+              "stderr": ""
+            }
+          }
+        },
+        {
+          "id": "early_owned_move",
+          "file": "/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58/types-probe/cross-review/early_owned_move.yv",
+          "source_sha256": "f4c2e6db9b8b251e535b3820d5fc0771f2b9d2f8d7e59122e6751855ec597706",
+          "source": "struct Outer[T] { children: Vec[Inner[T]] }\nstruct Inner[T] { parent: Outer[T] }\nstruct Root { value: Outer[int] }\nfn prime(_x: Outer[int]) {}\nfn duplicate(x: Inner[int]) -> Inner[int] { return x }\nfn main() {}\n",
+          "checks": {
+            "old_stage0": {
+              "argv": [
+                "/data1/workspace/github/workspace/yavo-batch57/compiler/target/batch57/stage0-final",
+                "check",
+                "/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58/types-probe/cross-review/early_owned_move.yv",
+                "--json-diagnostics"
+              ],
+              "exit_code": 1,
+              "error_codes": [
+                "E0401"
+              ],
+              "stdout": "{\"diagnostics\":[{\"code\":\"E0401\",\"column\":52,\"end_column\":53,\"end_line\":5,\"file\":\"/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58/types-probe/cross-review/early_owned_move.yv\",\"fixes\":[],\"line\":5,\"message\":\"cannot move out of `x`: it belongs to the caller\",\"notes\":[\"declare it as `x: sink Inner[int]` to take ownership, or pass `x.clone()`\"],\"primary\":{\"column\":52,\"end\":195,\"end_column\":53,\"end_line\":5,\"file\":\"/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58/types-probe/cross-review/early_owned_move.yv\",\"line\":5,\"start\":194},\"severity\":\"ERROR\"}],\"error_count\":1,\"file\":\"/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58/types-probe/cross-review/early_owned_move.yv\",\"schema\":\"yavo-diagnostics/p0\",\"source_sha256\":\"f4c2e6db9b8b251e535b3820d5fc0771f2b9d2f8d7e59122e6751855ec597706\",\"warning_count\":0}\n",
+              "stderr": ""
+            },
+            "fixed_stage0": {
+              "argv": [
+                "/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58/stage0-final",
+                "check",
+                "/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58/types-probe/cross-review/early_owned_move.yv",
+                "--json-diagnostics"
+              ],
+              "exit_code": 1,
+              "error_codes": [
+                "E0401"
+              ],
+              "stdout": "{\"diagnostics\":[{\"code\":\"E0401\",\"column\":52,\"end_column\":53,\"end_line\":5,\"file\":\"/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58/types-probe/cross-review/early_owned_move.yv\",\"fixes\":[],\"line\":5,\"message\":\"cannot move out of `x`: it belongs to the caller\",\"notes\":[\"declare it as `x: sink Inner[int]` to take ownership, or pass `x.clone()`\"],\"primary\":{\"column\":52,\"end\":195,\"end_column\":53,\"end_line\":5,\"file\":\"/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58/types-probe/cross-review/early_owned_move.yv\",\"line\":5,\"start\":194},\"severity\":\"ERROR\"}],\"error_count\":1,\"file\":\"/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58/types-probe/cross-review/early_owned_move.yv\",\"schema\":\"yavo-diagnostics/p0\",\"source_sha256\":\"f4c2e6db9b8b251e535b3820d5fc0771f2b9d2f8d7e59122e6751855ec597706\",\"warning_count\":0}\n",
+              "stderr": ""
+            },
+            "candidate_v4": {
+              "argv": [
+                "/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58/stage1-v4",
+                "check",
+                "/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58/types-probe/cross-review/early_owned_move.yv",
+                "--json-diagnostics"
+              ],
+              "exit_code": 1,
+              "error_codes": [
+                "E0401"
+              ],
+              "stdout": "{\"schema\":\"yavo-diagnostics/p0\",\"frontend\":\"selfhost\",\"diagnostic_mode\":\"first-error\",\"file\":\"/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58/types-probe/cross-review/early_owned_move.yv\",\"source_sha256\":\"f4c2e6db9b8b251e535b3820d5fc0771f2b9d2f8d7e59122e6751855ec597706\",\"sources\":[{\"path\":\"/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58/types-probe/cross-review/early_owned_move.yv\",\"bytes\":211,\"sha256\":\"f4c2e6db9b8b251e535b3820d5fc0771f2b9d2f8d7e59122e6751855ec597706\"}],\"error_count\":1,\"warning_count\":0,\"diagnostics\":[{\"severity\":\"ERROR\",\"code\":\"E0401\",\"message\":\"cannot move out of a read-only parameter; clone it\",\"file\":\"/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58/types-probe/cross-review/early_owned_move.yv\",\"line\":5,\"column\":45,\"end_line\":5,\"end_column\":51,\"primary\":{\"file\":\"/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58/types-probe/cross-review/early_owned_move.yv\",\"line\":5,\"column\":45,\"end_line\":5,\"end_column\":51,\"start\":187,\"end\":193},\"notes\":[],\"fixes\":[]}]}\n",
+              "stderr": ""
+            }
+          }
+        },
+        {
+          "id": "late_copy_bound",
+          "file": "/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58/types-probe/cross-review/late_copy_bound.yv",
+          "source_sha256": "4eea06fedeaef67735c26fefeba327c3b5f82e3c63284df44ab8555d857e8809",
+          "source": "struct Outer[T] { children: Vec[Inner[T]] }\nstruct Inner[T] { parent: Outer[T] }\nfn prime(_x: Outer[int]) {}\nfn needsCopy[T: Copy](_x: T) {}\nfn bad(x: Inner[int]) { needsCopy(x) }\nfn main() {}\n",
+          "checks": {
+            "old_stage0": {
+              "argv": [
+                "/data1/workspace/github/workspace/yavo-batch57/compiler/target/batch57/stage0-final",
+                "check",
+                "/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58/types-probe/cross-review/late_copy_bound.yv",
+                "--json-diagnostics"
+              ],
+              "exit_code": 0,
+              "error_codes": [],
+              "stdout": "{\"diagnostics\":[],\"error_count\":0,\"file\":\"/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58/types-probe/cross-review/late_copy_bound.yv\",\"schema\":\"yavo-diagnostics/p0\",\"source_sha256\":\"4eea06fedeaef67735c26fefeba327c3b5f82e3c63284df44ab8555d857e8809\",\"warning_count\":0}\n",
+              "stderr": ""
+            },
+            "fixed_stage0": {
+              "argv": [
+                "/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58/stage0-final",
+                "check",
+                "/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58/types-probe/cross-review/late_copy_bound.yv",
+                "--json-diagnostics"
+              ],
+              "exit_code": 0,
+              "error_codes": [],
+              "stdout": "{\"diagnostics\":[],\"error_count\":0,\"file\":\"/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58/types-probe/cross-review/late_copy_bound.yv\",\"schema\":\"yavo-diagnostics/p0\",\"source_sha256\":\"4eea06fedeaef67735c26fefeba327c3b5f82e3c63284df44ab8555d857e8809\",\"warning_count\":0}\n",
+              "stderr": ""
+            },
+            "candidate_v4": {
+              "argv": [
+                "/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58/stage1-v4",
+                "check",
+                "/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58/types-probe/cross-review/late_copy_bound.yv",
+                "--json-diagnostics"
+              ],
+              "exit_code": 1,
+              "error_codes": [
+                "E0001"
+              ],
+              "stdout": "{\"schema\":\"yavo-diagnostics/p0\",\"frontend\":\"selfhost\",\"diagnostic_mode\":\"first-error\",\"file\":\"/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58/types-probe/cross-review/late_copy_bound.yv\",\"source_sha256\":\"4eea06fedeaef67735c26fefeba327c3b5f82e3c63284df44ab8555d857e8809\",\"sources\":[{\"path\":\"/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58/types-probe/cross-review/late_copy_bound.yv\",\"bytes\":193,\"sha256\":\"4eea06fedeaef67735c26fefeba327c3b5f82e3c63284df44ab8555d857e8809\"}],\"error_count\":1,\"warning_count\":0,\"diagnostics\":[{\"severity\":\"ERROR\",\"code\":\"E0001\",\"message\":\"type 'Inner[int]' does not satisfy the bound 'Copy'\",\"file\":\"/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58/types-probe/cross-review/late_copy_bound.yv\",\"line\":5,\"column\":25,\"end_line\":5,\"end_column\":34,\"primary\":{\"file\":\"/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58/types-probe/cross-review/late_copy_bound.yv\",\"line\":5,\"column\":25,\"end_line\":5,\"end_column\":34,\"start\":165,\"end\":174},\"notes\":[],\"fixes\":[]}]}\n",
+              "stderr": ""
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "recursive_bound_placeholder_properties",
+      "scope": "Both early and late instantiation could validate Copy against an unfinished recursive argument.",
+      "mechanism": "Outer[T] contains Vec[Bound[Outer[T]]]; Bound requires Copy. The complete Outer owns a Vec and cannot satisfy Copy, although its placeholder initially did.",
+      "cases": [
+        {
+          "id": "late_nested_bound",
+          "path": "/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58/types-probe/cross-review/late_nested_bound.yv",
+          "source": "struct Outer[T] { children: Vec[Bound[Outer[T]]] }\nstruct Bound[T: Copy] { value: T }\nfn prime(_x: Outer[int]) {}\nfn main() {}\n",
+          "source_sha256": "e644dafb98985593bc2d148974c3be356d13503bcf155399430fd9f56f78ab03",
+          "checks": {
+            "old_stage0": {
+              "argv": [
+                "/data1/workspace/github/workspace/yavo-batch57/compiler/target/batch57/stage0-final",
+                "check",
+                "/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58/types-probe/cross-review/late_nested_bound.yv",
+                "--json-diagnostics"
+              ],
+              "exit_code": 0,
+              "codes": [],
+              "stdout": "{\"diagnostics\":[],\"error_count\":0,\"file\":\"/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58/types-probe/cross-review/late_nested_bound.yv\",\"schema\":\"yavo-diagnostics/p0\",\"source_sha256\":\"e644dafb98985593bc2d148974c3be356d13503bcf155399430fd9f56f78ab03\",\"warning_count\":0}\n",
+              "stderr": ""
+            },
+            "fixed_stage0": {
+              "argv": [
+                "/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58/stage0-final",
+                "check",
+                "/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58/types-probe/cross-review/late_nested_bound.yv",
+                "--json-diagnostics"
+              ],
+              "exit_code": 0,
+              "codes": [],
+              "stdout": "{\"diagnostics\":[],\"error_count\":0,\"file\":\"/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58/types-probe/cross-review/late_nested_bound.yv\",\"schema\":\"yavo-diagnostics/p0\",\"source_sha256\":\"e644dafb98985593bc2d148974c3be356d13503bcf155399430fd9f56f78ab03\",\"warning_count\":0}\n",
+              "stderr": ""
+            },
+            "candidate_v4": {
+              "argv": [
+                "/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58/stage1-v4",
+                "check",
+                "/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58/types-probe/cross-review/late_nested_bound.yv",
+                "--json-diagnostics"
+              ],
+              "exit_code": 1,
+              "codes": [
+                "E0001"
+              ],
+              "stdout": "{\"schema\":\"yavo-diagnostics/p0\",\"frontend\":\"selfhost\",\"diagnostic_mode\":\"first-error\",\"file\":\"/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58/types-probe/cross-review/late_nested_bound.yv\",\"source_sha256\":\"e644dafb98985593bc2d148974c3be356d13503bcf155399430fd9f56f78ab03\",\"sources\":[{\"path\":\"/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58/types-probe/cross-review/late_nested_bound.yv\",\"bytes\":127,\"sha256\":\"e644dafb98985593bc2d148974c3be356d13503bcf155399430fd9f56f78ab03\"}],\"error_count\":1,\"warning_count\":0,\"diagnostics\":[{\"severity\":\"ERROR\",\"code\":\"E0001\",\"message\":\"type 'Outer[int]' does not satisfy the bound 'Copy'\",\"file\":\"/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58/types-probe/cross-review/late_nested_bound.yv\",\"line\":1,\"column\":33,\"end_line\":1,\"end_column\":38,\"primary\":{\"file\":\"/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58/types-probe/cross-review/late_nested_bound.yv\",\"line\":1,\"column\":33,\"end_line\":1,\"end_column\":38,\"start\":32,\"end\":37},\"notes\":[],\"fixes\":[]}]}\n",
+              "stderr": ""
+            }
+          }
+        },
+        {
+          "id": "early_nested_bound",
+          "path": "/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58/types-probe/cross-review/early_nested_bound.yv",
+          "source": "struct Outer[T] { children: Vec[Bound[Outer[T]]] }\nstruct Bound[T: Copy] { value: T }\nstruct Root { value: Outer[int] }\nfn prime(_x: Outer[int]) {}\nfn main() {}\n",
+          "source_sha256": "6c4c89c27f678b6d15df8865de4528151d3719d2fa9364891356ccde1c2ea006",
+          "checks": {
+            "old_stage0": {
+              "argv": [
+                "/data1/workspace/github/workspace/yavo-batch57/compiler/target/batch57/stage0-final",
+                "check",
+                "/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58/types-probe/cross-review/early_nested_bound.yv",
+                "--json-diagnostics"
+              ],
+              "exit_code": 0,
+              "codes": [],
+              "stdout": "{\"diagnostics\":[],\"error_count\":0,\"file\":\"/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58/types-probe/cross-review/early_nested_bound.yv\",\"schema\":\"yavo-diagnostics/p0\",\"source_sha256\":\"6c4c89c27f678b6d15df8865de4528151d3719d2fa9364891356ccde1c2ea006\",\"warning_count\":0}\n",
+              "stderr": ""
+            },
+            "fixed_stage0": {
+              "argv": [
+                "/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58/stage0-final",
+                "check",
+                "/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58/types-probe/cross-review/early_nested_bound.yv",
+                "--json-diagnostics"
+              ],
+              "exit_code": 0,
+              "codes": [],
+              "stdout": "{\"diagnostics\":[],\"error_count\":0,\"file\":\"/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58/types-probe/cross-review/early_nested_bound.yv\",\"schema\":\"yavo-diagnostics/p0\",\"source_sha256\":\"6c4c89c27f678b6d15df8865de4528151d3719d2fa9364891356ccde1c2ea006\",\"warning_count\":0}\n",
+              "stderr": ""
+            },
+            "candidate_v4": {
+              "argv": [
+                "/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58/stage1-v4",
+                "check",
+                "/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58/types-probe/cross-review/early_nested_bound.yv",
+                "--json-diagnostics"
+              ],
+              "exit_code": 1,
+              "codes": [
+                "E0001"
+              ],
+              "stdout": "{\"schema\":\"yavo-diagnostics/p0\",\"frontend\":\"selfhost\",\"diagnostic_mode\":\"first-error\",\"file\":\"/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58/types-probe/cross-review/early_nested_bound.yv\",\"source_sha256\":\"6c4c89c27f678b6d15df8865de4528151d3719d2fa9364891356ccde1c2ea006\",\"sources\":[{\"path\":\"/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58/types-probe/cross-review/early_nested_bound.yv\",\"bytes\":161,\"sha256\":\"6c4c89c27f678b6d15df8865de4528151d3719d2fa9364891356ccde1c2ea006\"}],\"error_count\":1,\"warning_count\":0,\"diagnostics\":[{\"severity\":\"ERROR\",\"code\":\"E0001\",\"message\":\"type 'Outer[int]' does not satisfy the bound 'Copy'\",\"file\":\"/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58/types-probe/cross-review/early_nested_bound.yv\",\"line\":1,\"column\":33,\"end_line\":1,\"end_column\":38,\"primary\":{\"file\":\"/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58/types-probe/cross-review/early_nested_bound.yv\",\"line\":1,\"column\":33,\"end_line\":1,\"end_column\":38,\"start\":32,\"end\":37},\"notes\":[],\"fixes\":[]}]}\n",
+              "stderr": ""
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "repair": {
+    "transaction": "struct_instantiation_depth prevents a child instance from being finalized while another instance in the same expansion still has unresolved fields.",
+    "common_order": "collect_structs and the outermost late transaction share finish_aggregate_order; all members are finalized in by-value dependency order before bounds are checked.",
+    "bounds_once": "pending_struct_bounds retains each concrete instance use span, is removed at closed-graph validation, and prevents repeated errors when later unrelated types are instantiated. The original eager check remains a fast rejection, not the final qualification.",
+    "late_layouts": "finish_late_structs treats the settled append-only prefix as complete, preserves older late declarations, and appends the new DFS dependency order once. Synthetic SendError enums remain in the root set.",
+    "cycle_once": "Settled earlier graphs are not traversed again; late cycle cases followed by an independent later generic instance still emit exactly one E0017.",
+    "indirect_recursion": "Vec and Box remain indirect edges. The valid reciprocal Outer/Inner graph is accepted, emitted and executed; indirect edges are not treated as by-value cycles."
+  },
+  "validation": {
+    "rust_targeted_tests": {
+      "generic_instances": {
+        "status": "passed",
+        "passed": 6,
+        "failed": 0,
+        "profile": "debug",
+        "cargo_target_dir": "compiler/target/batch58-stage0-review",
+        "stdout": "\nrunning 6 tests\ntest early_layout_and_same_key_function_recursion_keep_their_contracts ... ok\ntest recursive_argument_bounds_wait_for_completed_properties_and_report_once ... ok\ntest late_recursive_owned_instances_match_early_move_and_copy_rules ... ok\ntest late_inline_cycles_are_rejected_in_signatures_and_bodies ... ok\ntest finite_nested_owned_instances_and_pointer_recursion_execute ... ok\ntest recursive_owned_late_layouts_preserve_synthetic_enums_and_cleanup ... ok\n\ntest result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.83s\n\n",
+        "stderr": "   Compiling yavo v0.0.1 (/data1/workspace/github/workspace/yavo-batch58/compiler)\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.33s\n     Running tests/generic_instances.rs (compiler/target/batch58-stage0-review/debug/deps/generic_instances-ca00fe65379e9453)\n",
+        "stdout_identity": {
+          "path": "compiler/target/batch58/types-probe/cross-review/generic-instances-final.stdout.txt",
+          "bytes": 569,
+          "sha256": "0eca238f62c5be020e0069bb37987aea4c951fa841a6d77f64cd7c74d317c787"
+        },
+        "stderr_identity": {
+          "path": "compiler/target/batch58/types-probe/cross-review/generic-instances-final.stderr.txt",
+          "bytes": 282,
+          "sha256": "6e85d5bf488827012de5e7afcf67d58b579de11d0d286d49b484b2bce5778a0f"
+        }
+      },
+      "subset_features": {
+        "status": "passed",
+        "passed": 26,
+        "failed": 0,
+        "profile": "debug",
+        "cargo_target_dir": "compiler/target/batch58-stage0-review",
+        "stdout": "\nrunning 26 tests\ntest batch53_does_not_certify_flow_sensitive_match_views ... ok\ntest batch53_keeps_unsupported_payload_layout_and_optional_composition ... ok\ntest batch54_reclassified_match_views_are_rejected_before_profiling ... ok\ntest batch55_preserves_unimplemented_reference_and_collection_boundaries ... ok\ntest batch55_borrowed_result_layout_is_separate_from_flow_qualification ... ok\ntest batch56_place_updates_do_not_hide_map_borrow ... ok\ntest batch57_readonly_reference_elements_use_the_recursive_container_model ... ok\ntest batch56_original_optional_result_programs_keep_historical_blockers ... ok\ntest batch57_references_do_not_hide_other_container_or_io_boundaries ... ok\ntest batch58_generics_keep_independent_container_boundaries ... ok\ntest batch57_reference_and_map_profiles_preserve_the_batch56_snapshot ... ok\ntest batch58_generics_preserve_the_prior_profile_and_unknowns ... ok\ntest comments_and_strings_are_not_features ... ok\ntest batch55_composite_layouts_keep_legacy_blockers_and_incomplete_semantics ... ok\ntest detects_patterns_beyond_first_unsupported_declaration ... ok\ntest heap_comparator_call_is_not_treated_as_supported_pure_expression ... ok\ntest collection_method_boundaries_survive_typed_lowering ... ok\ntest inventories_later_functions_and_uninstantiated_generic_bodies ... ok\ntest rejected_stage0_input_cannot_be_a_complete_profile ... ok\ntest loads_modules_and_distinguishes_equal_entry_bytes_with_different_dependencies ... ok\ntest standard_error_match_is_not_classified_as_user_enum_match ... ok\ntest standard_line_input_remains_a_blocker_after_composite_payloads_unlock ... ok\ntest supported_numeric_helpers_and_set_construction_are_not_blockers ... ok\ntest supported_system_apis_are_not_missing_capabilities ... ok\ntest batch53_patterns_remove_only_delivered_structural_flags ... ok\ntest standard_error_container_boundaries_are_detected ... ok\n\ntest result: ok. 26 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s\n\n",
+        "stderr": "   Compiling yavo v0.0.1 (/data1/workspace/github/workspace/yavo-batch58/compiler)\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.78s\n     Running tests/subset_features.rs (compiler/target/batch58-stage0-review/debug/deps/subset_features-2431a3d14fac1812)\n",
+        "stdout_identity": {
+          "path": "compiler/target/batch58/types-probe/cross-review/subset-features.stdout.txt",
+          "bytes": 1986,
+          "sha256": "bcc34f2174252c2c206eb0bd20a2024dcd54cf7b5d6b18a74a95d273c1b67c0e"
+        },
+        "stderr_identity": {
+          "path": "compiler/target/batch58/types-probe/cross-review/subset-features.stderr.txt",
+          "bytes": 278,
+          "sha256": "ed728daea03e0a8c8e2ff158cb69364b2e212a0574c7f0bc59c0364acf8ed701"
+        }
+      }
+    },
+    "post_repair_exact_checks": {
+      "schema": "yavo-generics58-repaired-stage0-checks/1",
+      "created_utc": "2026-11-30T12:12:44.399288+00:00",
+      "compiler": {
+        "path": "/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58-stage0-review/debug/yavo",
+        "bytes": 34215384,
+        "sha256": "6310d30ef918b2fdd745831b511bbd70403363d7028573b0be378fff19ea78e9"
+      },
+      "source_checker": {
+        "path": "/data1/workspace/github/workspace/yavo-batch58/compiler/src/check.rs",
+        "bytes": 459657,
+        "sha256": "54833d9d2e4308a8ea376195c7e32c43ae67fafa869ffc4e878016391d988dbd"
+      },
+      "source_tests": {
+        "path": "/data1/workspace/github/workspace/yavo-batch58/compiler/tests/generic_instances.rs",
+        "bytes": 8376,
+        "sha256": "04a045eac8eb6fff0142e892a0152f6ece05fd3b8fc051d0221bca1b33a3a7e5"
+      },
+      "scope": "Check-only negative controls; no invalid program emitted or executed.",
+      "cases": [
+        {
+          "id": "late_owned_move",
+          "source": {
+            "path": "/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58/types-probe/cross-review/late_owned_move.yv",
+            "bytes": 177,
+            "sha256": "771e8548b25f3fff626c6e8eca248e0eae324859d6f66582e691a3d74a18867d"
+          },
+          "expected": [
+            "E0401"
+          ],
+          "check": {
+            "argv": [
+              "/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58-stage0-review/debug/yavo",
+              "check",
+              "/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58/types-probe/cross-review/late_owned_move.yv",
+              "--json-diagnostics"
+            ],
+            "exit_code": 1,
+            "error_codes": [
+              "E0401"
+            ],
+            "stdout": "{\"diagnostics\":[{\"code\":\"E0401\",\"column\":52,\"end_column\":53,\"end_line\":4,\"file\":\"/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58/types-probe/cross-review/late_owned_move.yv\",\"fixes\":[],\"line\":4,\"message\":\"cannot move out of `x`: it belongs to the caller\",\"notes\":[\"declare it as `x: sink Inner[int]` to take ownership, or pass `x.clone()`\"],\"primary\":{\"column\":52,\"end\":161,\"end_column\":53,\"end_line\":4,\"file\":\"/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58/types-probe/cross-review/late_owned_move.yv\",\"line\":4,\"start\":160},\"severity\":\"ERROR\"}],\"error_count\":1,\"file\":\"/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58/types-probe/cross-review/late_owned_move.yv\",\"schema\":\"yavo-diagnostics/p0\",\"source_sha256\":\"771e8548b25f3fff626c6e8eca248e0eae324859d6f66582e691a3d74a18867d\",\"warning_count\":0}\n",
+            "stderr": ""
+          }
+        },
+        {
+          "id": "early_owned_move",
+          "source": {
+            "path": "/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58/types-probe/cross-review/early_owned_move.yv",
+            "bytes": 211,
+            "sha256": "f4c2e6db9b8b251e535b3820d5fc0771f2b9d2f8d7e59122e6751855ec597706"
+          },
+          "expected": [
+            "E0401"
+          ],
+          "check": {
+            "argv": [
+              "/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58-stage0-review/debug/yavo",
+              "check",
+              "/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58/types-probe/cross-review/early_owned_move.yv",
+              "--json-diagnostics"
+            ],
+            "exit_code": 1,
+            "error_codes": [
+              "E0401"
+            ],
+            "stdout": "{\"diagnostics\":[{\"code\":\"E0401\",\"column\":52,\"end_column\":53,\"end_line\":5,\"file\":\"/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58/types-probe/cross-review/early_owned_move.yv\",\"fixes\":[],\"line\":5,\"message\":\"cannot move out of `x`: it belongs to the caller\",\"notes\":[\"declare it as `x: sink Inner[int]` to take ownership, or pass `x.clone()`\"],\"primary\":{\"column\":52,\"end\":195,\"end_column\":53,\"end_line\":5,\"file\":\"/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58/types-probe/cross-review/early_owned_move.yv\",\"line\":5,\"start\":194},\"severity\":\"ERROR\"}],\"error_count\":1,\"file\":\"/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58/types-probe/cross-review/early_owned_move.yv\",\"schema\":\"yavo-diagnostics/p0\",\"source_sha256\":\"f4c2e6db9b8b251e535b3820d5fc0771f2b9d2f8d7e59122e6751855ec597706\",\"warning_count\":0}\n",
+            "stderr": ""
+          }
+        },
+        {
+          "id": "late_copy_bound",
+          "source": {
+            "path": "/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58/types-probe/cross-review/late_copy_bound.yv",
+            "bytes": 193,
+            "sha256": "4eea06fedeaef67735c26fefeba327c3b5f82e3c63284df44ab8555d857e8809"
+          },
+          "expected": [
+            "E0001"
+          ],
+          "check": {
+            "argv": [
+              "/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58-stage0-review/debug/yavo",
+              "check",
+              "/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58/types-probe/cross-review/late_copy_bound.yv",
+              "--json-diagnostics"
+            ],
+            "exit_code": 1,
+            "error_codes": [
+              "E0001"
+            ],
+            "stdout": "{\"diagnostics\":[{\"code\":\"E0001\",\"column\":25,\"end_column\":34,\"end_line\":5,\"file\":\"/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58/types-probe/cross-review/late_copy_bound.yv\",\"fixes\":[],\"line\":5,\"message\":\"`Inner[int]` does not satisfy `T: Copy`, which `needsCopy` requires\",\"notes\":[\"pass a copyable type, or remove the `Copy` bound and borrow the values instead\"],\"primary\":{\"column\":25,\"end\":174,\"end_column\":34,\"end_line\":5,\"file\":\"/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58/types-probe/cross-review/late_copy_bound.yv\",\"line\":5,\"start\":165},\"severity\":\"ERROR\"}],\"error_count\":1,\"file\":\"/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58/types-probe/cross-review/late_copy_bound.yv\",\"schema\":\"yavo-diagnostics/p0\",\"source_sha256\":\"4eea06fedeaef67735c26fefeba327c3b5f82e3c63284df44ab8555d857e8809\",\"warning_count\":0}\n",
+            "stderr": ""
+          }
+        },
+        {
+          "id": "late_nested_bound",
+          "source": {
+            "path": "/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58/types-probe/cross-review/late_nested_bound.yv",
+            "bytes": 127,
+            "sha256": "e644dafb98985593bc2d148974c3be356d13503bcf155399430fd9f56f78ab03"
+          },
+          "expected": [
+            "E0001"
+          ],
+          "check": {
+            "argv": [
+              "/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58-stage0-review/debug/yavo",
+              "check",
+              "/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58/types-probe/cross-review/late_nested_bound.yv",
+              "--json-diagnostics"
+            ],
+            "exit_code": 1,
+            "error_codes": [
+              "E0001"
+            ],
+            "stdout": "{\"diagnostics\":[{\"code\":\"E0001\",\"column\":33,\"end_column\":38,\"end_line\":1,\"file\":\"/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58/types-probe/cross-review/late_nested_bound.yv\",\"fixes\":[],\"line\":1,\"message\":\"`Outer[int]` does not satisfy `T: Copy`, which `Bound` requires\",\"notes\":[\"pass a copyable type, or remove the `Copy` bound and borrow the values instead\"],\"primary\":{\"column\":33,\"end\":37,\"end_column\":38,\"end_line\":1,\"file\":\"/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58/types-probe/cross-review/late_nested_bound.yv\",\"line\":1,\"start\":32},\"severity\":\"ERROR\"}],\"error_count\":1,\"file\":\"/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58/types-probe/cross-review/late_nested_bound.yv\",\"schema\":\"yavo-diagnostics/p0\",\"source_sha256\":\"e644dafb98985593bc2d148974c3be356d13503bcf155399430fd9f56f78ab03\",\"warning_count\":0}\n",
+            "stderr": ""
+          }
+        },
+        {
+          "id": "early_nested_bound",
+          "source": {
+            "path": "/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58/types-probe/cross-review/early_nested_bound.yv",
+            "bytes": 161,
+            "sha256": "6c4c89c27f678b6d15df8865de4528151d3719d2fa9364891356ccde1c2ea006"
+          },
+          "expected": [
+            "E0001"
+          ],
+          "check": {
+            "argv": [
+              "/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58-stage0-review/debug/yavo",
+              "check",
+              "/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58/types-probe/cross-review/early_nested_bound.yv",
+              "--json-diagnostics"
+            ],
+            "exit_code": 1,
+            "error_codes": [
+              "E0001"
+            ],
+            "stdout": "{\"diagnostics\":[{\"code\":\"E0001\",\"column\":33,\"end_column\":38,\"end_line\":1,\"file\":\"/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58/types-probe/cross-review/early_nested_bound.yv\",\"fixes\":[],\"line\":1,\"message\":\"`Outer[int]` does not satisfy `T: Copy`, which `Bound` requires\",\"notes\":[\"pass a copyable type, or remove the `Copy` bound and borrow the values instead\"],\"primary\":{\"column\":33,\"end\":37,\"end_column\":38,\"end_line\":1,\"file\":\"/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58/types-probe/cross-review/early_nested_bound.yv\",\"line\":1,\"start\":32},\"severity\":\"ERROR\"}],\"error_count\":1,\"file\":\"/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58/types-probe/cross-review/early_nested_bound.yv\",\"schema\":\"yavo-diagnostics/p0\",\"source_sha256\":\"6c4c89c27f678b6d15df8865de4528151d3719d2fa9364891356ccde1c2ea006\",\"warning_count\":0}\n",
+            "stderr": ""
+          }
+        }
+      ]
+    },
+    "safe_runtime_controls": {
+      "products": 4,
+      "modes": [
+        "debug",
+        "release"
+      ],
+      "allocation_check": true,
+      "stdin": "DEVNULL",
+      "groups": [
+        {
+          "test": "finite_nested_owned_instances_and_pointer_recursion_execute",
+          "stdout": "7\nbeta\nhead\ntail\n1\n9\n",
+          "scope": "Nested owned instances, finite Box recursion, Vec clone and terminating same-key function recursion."
+        },
+        {
+          "test": "recursive_owned_late_layouts_preserve_synthetic_enums_and_cleanup",
+          "stdout": "leaf\nqueued\n",
+          "scope": "SendError[String] generated before reciprocal Outer->Vec[Inner], Inner->Outer; finite String/Vec construction, deep clone/drop and a legal generic sink move."
+        }
+      ]
+    },
+    "new_review_contracts": {
+      "manifest": {
+        "path": "selfhost/tests/generics58/review-cases.json",
+        "bytes": 6419,
+        "sha256": "3d7931a68f63b550ef464d1ac9758c0709db2c23be9872274e733739bb4736ce"
+      },
+      "cases": [
+        {
+          "id": "generics58_review_late_owned_move",
+          "file": "generics58/review-late-owned-move.yv",
+          "source_sha256": "771e8548b25f3fff626c6e8eca248e0eae324859d6f66582e691a3d74a18867d",
+          "diagnostic": "E0401"
+        },
+        {
+          "id": "generics58_review_late_copy_bound",
+          "file": "generics58/review-late-copy-bound.yv",
+          "source_sha256": "4eea06fedeaef67735c26fefeba327c3b5f82e3c63284df44ab8555d857e8809",
+          "diagnostic": "E0001"
+        }
+      ],
+      "candidate_check_receipt": {
+        "path": "compiler/target/batch58/types-probe/cross-review/review-case-checks.json",
+        "bytes": 3733,
+        "sha256": "d5e91ff7efb0701189117fec901270cd92e9cabeb1d26a19b53ecc913391d3c7"
+      },
+      "candidate_checks": [
+        {
+          "id": "generics58_review_late_owned_move",
+          "check": {
+            "argv": [
+              "/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58/stage1-v4",
+              "check",
+              "/data1/workspace/github/workspace/yavo-batch58/selfhost/tests/generics58/review-late-owned-move.yv",
+              "--json-diagnostics"
+            ],
+            "exit_code": 1,
+            "error_codes": [
+              "E0401"
+            ],
+            "stdout": "{\"schema\":\"yavo-diagnostics/p0\",\"frontend\":\"selfhost\",\"diagnostic_mode\":\"first-error\",\"file\":\"/data1/workspace/github/workspace/yavo-batch58/selfhost/tests/generics58/review-late-owned-move.yv\",\"source_sha256\":\"771e8548b25f3fff626c6e8eca248e0eae324859d6f66582e691a3d74a18867d\",\"sources\":[{\"path\":\"/data1/workspace/github/workspace/yavo-batch58/selfhost/tests/generics58/review-late-owned-move.yv\",\"bytes\":177,\"sha256\":\"771e8548b25f3fff626c6e8eca248e0eae324859d6f66582e691a3d74a18867d\"}],\"error_count\":1,\"warning_count\":0,\"diagnostics\":[{\"severity\":\"ERROR\",\"code\":\"E0401\",\"message\":\"cannot move out of a read-only parameter; clone it\",\"file\":\"/data1/workspace/github/workspace/yavo-batch58/selfhost/tests/generics58/review-late-owned-move.yv\",\"line\":4,\"column\":45,\"end_line\":4,\"end_column\":51,\"primary\":{\"file\":\"/data1/workspace/github/workspace/yavo-batch58/selfhost/tests/generics58/review-late-owned-move.yv\",\"line\":4,\"column\":45,\"end_line\":4,\"end_column\":51,\"start\":153,\"end\":159},\"notes\":[],\"fixes\":[]}]}\n",
+            "stderr": ""
+          },
+          "passed": true
+        },
+        {
+          "id": "generics58_review_late_copy_bound",
+          "check": {
+            "argv": [
+              "/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58/stage1-v4",
+              "check",
+              "/data1/workspace/github/workspace/yavo-batch58/selfhost/tests/generics58/review-late-copy-bound.yv",
+              "--json-diagnostics"
+            ],
+            "exit_code": 1,
+            "error_codes": [
+              "E0001"
+            ],
+            "stdout": "{\"schema\":\"yavo-diagnostics/p0\",\"frontend\":\"selfhost\",\"diagnostic_mode\":\"first-error\",\"file\":\"/data1/workspace/github/workspace/yavo-batch58/selfhost/tests/generics58/review-late-copy-bound.yv\",\"source_sha256\":\"4eea06fedeaef67735c26fefeba327c3b5f82e3c63284df44ab8555d857e8809\",\"sources\":[{\"path\":\"/data1/workspace/github/workspace/yavo-batch58/selfhost/tests/generics58/review-late-copy-bound.yv\",\"bytes\":193,\"sha256\":\"4eea06fedeaef67735c26fefeba327c3b5f82e3c63284df44ab8555d857e8809\"}],\"error_count\":1,\"warning_count\":0,\"diagnostics\":[{\"severity\":\"ERROR\",\"code\":\"E0001\",\"message\":\"type 'Inner[int]' does not satisfy the bound 'Copy'\",\"file\":\"/data1/workspace/github/workspace/yavo-batch58/selfhost/tests/generics58/review-late-copy-bound.yv\",\"line\":5,\"column\":25,\"end_line\":5,\"end_column\":34,\"primary\":{\"file\":\"/data1/workspace/github/workspace/yavo-batch58/selfhost/tests/generics58/review-late-copy-bound.yv\",\"line\":5,\"column\":25,\"end_line\":5,\"end_column\":34,\"start\":165,\"end\":174},\"notes\":[],\"fixes\":[]}]}\n",
+            "stderr": ""
+          },
+          "passed": true
+        }
+      ]
+    },
+    "release_v2_p0_diagnostics": {
+      "status": "passed",
+      "cases": 113,
+      "passed": 113,
+      "failed": 0,
+      "matching": "Exact error code/line/column and frozen source identities against batch57 baseline.",
+      "receipt": {
+        "path": "compiler/target/batch58/p0-diagnostics/receipt.json",
+        "bytes": 58637,
+        "sha256": "0e43ca23cf9ab6b0957588be5dcb5af9c776d03f5d1046a5803b25981c484bb8"
+      },
+      "summary": {
+        "cases": 113,
+        "passed": 113,
+        "failed": 0
+      },
+      "scope": "check diagnostics only; no build or program execution"
+    },
+    "p0_audit_helper_correction": {
+      "history": {
+        "path": "compiler/target/batch58/p0-diagnostics-helper-v1/receipt.json",
+        "bytes": 58164,
+        "sha256": "bd92bd8c9e75a164f9f49b320739c3bdda817fb09f4dd4cbb41e83a079e1b0c9"
+      },
+      "first_summary": {
+        "cases": 113,
+        "passed": 101,
+        "failed": 12
+      },
+      "cause": "The audit helper used WARNING while the diagnostic protocol spells WARN. The 12 false failures were warning-bearing cases; all 113 error lists already matched.",
+      "compiler_or_fixture_change": false
+    },
+    "final_core": {
+      "status": "passed",
+      "recorded_at_utc": "2026-11-30T12:26:32.548410+00:00",
+      "receipt": {
+        "path": "compiler/target/ci/selfhost-batch58-core-02/receipt.json",
+        "bytes": 1814428,
+        "sha256": "f86b7bb603387e2db2a7a43addcf804dc834ca28c4b7cdc02b310ee52dd7cf14"
+      },
+      "validation_tier": "core",
+      "scope": "Local Core02 only; no three-platform native qualification claim.",
+      "self_hosted": true,
+      "achieved": "self-hosted-fixed-point",
+      "cases": {
+        "total": 123,
+        "passed": 123,
+        "failed": 0,
+        "by_kind": {
+          "panic": 10,
+          "reject": 40,
+          "run": 71,
+          "shared_unsupported": 2
+        }
+      },
+      "auxiliary_checks": {
+        "passed": 13,
+        "failed": 0,
+        "skipped": 0,
+        "checks": [
+          {
+            "id": "embedded_runtime_freshness",
+            "status": "passed",
+            "passed": true
+          },
+          {
+            "id": "locked_zig",
+            "status": "passed",
+            "passed": true
+          },
+          {
+            "id": "build_yavo_frontend",
+            "status": "passed",
+            "passed": true
+          },
+          {
+            "id": "self_compilation_fixed_point",
+            "status": "passed",
+            "passed": true
+          },
+          {
+            "id": "stage3_binary_reproduces_stage2",
+            "status": "passed",
+            "passed": true
+          },
+          {
+            "id": "lexer_units",
+            "status": "passed",
+            "passed": true
+          },
+          {
+            "id": "lexer_units_selfhost",
+            "status": "passed",
+            "passed": true
+          },
+          {
+            "id": "input_output_guard",
+            "status": "passed",
+            "passed": true
+          },
+          {
+            "id": "existing_output_guard",
+            "status": "passed",
+            "passed": true
+          },
+          {
+            "id": "dot_alias_output_guard",
+            "status": "passed",
+            "passed": true
+          },
+          {
+            "id": "hardlink_output_guard",
+            "status": "passed",
+            "passed": true
+          },
+          {
+            "id": "symlink_output_guard",
+            "status": "passed",
+            "passed": true
+          },
+          {
+            "id": "inputs_unchanged_during_run",
+            "status": "passed",
+            "passed": true
+          }
+        ]
+      },
+      "stage0": {
+        "actual": {
+          "path": "compiler/target/batch58/stage0-final-v2",
+          "bytes": 2991544,
+          "sha256": "f07a630f14ef9896a3c6c6195deb921a0b48293ac0ae1280b2ee7e106cab3c01"
+        },
+        "receipt_input": {
+          "path": "/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58/stage0-final-v2",
+          "sha256": "f07a630f14ef9896a3c6c6195deb921a0b48293ac0ae1280b2ee7e106cab3c01"
+        },
+        "matches_frozen_release_v2": true,
+        "freeze_receipt": {
+          "path": "compiler/target/batch58/stage0-final-v2-identity.json",
+          "bytes": 2542,
+          "sha256": "023266d68e6f9d6070d883f79c9a3bb32e5179bbaa9d9f2388b1c958101926c0"
+        }
+      },
+      "compiler": {
+        "candidate": {
+          "path": "/data1/workspace/github/workspace/yavo-batch58/compiler/target/ci/selfhost-batch58-core-02/run-egdwlm7s/yavo-selfhost",
+          "sha256": "04e680d0d6d14f47e942a4e80fe1736225a5d710a7033b7d96ffdc308f7edc6a"
+        },
+        "stage2_sha256": "752eec2b2f13608d08b300347d15307c5be57a0a48e8dba805756a98faeddeac",
+        "stage3_sha256": "752eec2b2f13608d08b300347d15307c5be57a0a48e8dba805756a98faeddeac",
+        "binary_reproducible": true
+      },
+      "new_contracts": {
+        "total": 35,
+        "passed": 35,
+        "by_kind": {
+          "run": 12,
+          "reject": 23
+        },
+        "manifests": [
+          {
+            "path": "selfhost/tests/generics58/type-cases.json",
+            "bytes": 27873,
+            "sha256": "3be7341517497b4a8588e1dde21962486f2d1747c48aed87d0cc7ef98c7bf615"
+          },
+          {
+            "path": "selfhost/tests/generics58/integration-cases.json",
+            "bytes": 5381,
+            "sha256": "75c4ec98c247dd9fb7bf050c9bbd650f6bd715cfed74ead255ccbd50b4bc6a52"
+          },
+          {
+            "path": "selfhost/tests/generics58/constructor-cases.json",
+            "bytes": 1226,
+            "sha256": "077945737384b6b1d0a37a567352aaad30cd681d6f844d9c7caac651f472a7be"
+          },
+          {
+            "path": "selfhost/tests/generics58/review-cases.json",
+            "bytes": 6419,
+            "sha256": "3d7931a68f63b550ef464d1ac9758c0709db2c23be9872274e733739bb4736ce"
+          }
+        ],
+        "runtime_products": {
+          "candidate": 24,
+          "reference": 24,
+          "total": 48,
+          "modes": [
+            "debug",
+            "release"
+          ],
+          "allocation_check": true
+        },
+        "rows": [
+          {
+            "id": "generics58_type_owned_nominal",
+            "kind": "run",
+            "source": {
+              "path": "selfhost/tests/generics58/type-owned-nominal.yv",
+              "bytes": 405,
+              "sha256": "0b6f36a67452bea8e72547ac10634ee87862849e32a03f116d4cc9441b0904ef"
+            },
+            "passed": true,
+            "stage0_check_exit": 0,
+            "candidate_check_exit": 0,
+            "stage2_check_exit": 0,
+            "deterministic_c": true,
+            "modes": [
+              {
+                "mode": "debug",
+                "passed": true,
+                "candidate_sha256": "70687c210121daa277c8fbd9c7021aec4cf58b648de519eb8da7c1a06ca5f008",
+                "candidate_stdout_sha256": "86fa00273eba40d470ff9cc66f213bd77fbed80b4d9d9d5d7a6b0cd0b62910b2",
+                "candidate_exit": 0,
+                "reference_sha256": "4831b16d7f77ebcdf3ccd4b8da5fded676e6ce9cec5469b550304132d5261cb1",
+                "reference_stdout_sha256": "86fa00273eba40d470ff9cc66f213bd77fbed80b4d9d9d5d7a6b0cd0b62910b2",
+                "reference_exit": 0
+              },
+              {
+                "mode": "release",
+                "passed": true,
+                "candidate_sha256": "79d46d7bbaeb0f8b599673be79d09fa3d7e5d1979ffc1b4a72f58340fce0405c",
+                "candidate_stdout_sha256": "86fa00273eba40d470ff9cc66f213bd77fbed80b4d9d9d5d7a6b0cd0b62910b2",
+                "candidate_exit": 0,
+                "reference_sha256": "efe771d57cdce4b3b9c311c94322ba30475d3df0aa6a12e7906e5d15770ae750",
+                "reference_stdout_sha256": "86fa00273eba40d470ff9cc66f213bd77fbed80b4d9d9d5d7a6b0cd0b62910b2",
+                "reference_exit": 0
+              }
+            ]
+          },
+          {
+            "id": "generics58_type_recursive_self",
+            "kind": "reject",
+            "source": {
+              "path": "selfhost/tests/generics58/type-recursive-self.yv",
+              "bytes": 338,
+              "sha256": "09e2b4843176e442a6dc0e275556fbc9cadc0fb8cb726947dc8d77520ee39515"
+            },
+            "passed": true,
+            "stage0_check_exit": 1,
+            "candidate_check_exit": 1,
+            "stage2_check_exit": 1,
+            "diagnostic": "E0001",
+            "reference_diagnostic": "E0001",
+            "rejected_emit_creates_no_output": true,
+            "rejected_emit_preserves_existing_output": true
+          },
+          {
+            "id": "generics58_type_recursive_explicit",
+            "kind": "run",
+            "source": {
+              "path": "selfhost/tests/generics58/type-recursive-explicit.yv",
+              "bytes": 417,
+              "sha256": "acb5f5963b7d969c0cab3b801d0410341e1295cc09a4b30b3681e4ded2c49111"
+            },
+            "passed": true,
+            "stage0_check_exit": 0,
+            "candidate_check_exit": 0,
+            "stage2_check_exit": 0,
+            "deterministic_c": true,
+            "modes": [
+              {
+                "mode": "debug",
+                "passed": true,
+                "candidate_sha256": "db7984c2c971df81b4b31d3a7e2488e2acf3782afb22ffcdc106161b29e41770",
+                "candidate_stdout_sha256": "0c77ce8f45c8eb0b150efbfac411f6232148932dcaf29a630dfbe0c7c701239a",
+                "candidate_exit": 0,
+                "reference_sha256": "ca10cca96169f675a7f6d542711e33423492216d9e4b36cc0046f0a9e6ca3e40",
+                "reference_stdout_sha256": "0c77ce8f45c8eb0b150efbfac411f6232148932dcaf29a630dfbe0c7c701239a",
+                "reference_exit": 0
+              },
+              {
+                "mode": "release",
+                "passed": true,
+                "candidate_sha256": "494c1335a0e83a6a12f412d7d8ac89896288a9dc63677faf670fe18efd64c8a2",
+                "candidate_stdout_sha256": "0c77ce8f45c8eb0b150efbfac411f6232148932dcaf29a630dfbe0c7c701239a",
+                "candidate_exit": 0,
+                "reference_sha256": "57c5277c5daa5b076672b8a5fcd97d82183a22126ea5f84c52c08945a0b989aa",
+                "reference_stdout_sha256": "0c77ce8f45c8eb0b150efbfac411f6232148932dcaf29a630dfbe0c7c701239a",
+                "reference_exit": 0
+              }
+            ]
+          },
+          {
+            "id": "generics58_type_bounds_product",
+            "kind": "run",
+            "source": {
+              "path": "selfhost/tests/generics58/type-bounds-product.yv",
+              "bytes": 337,
+              "sha256": "b102457e49c2f57224e6cd6fed36e455480f28e4f76c178470c3c8b6007f5a28"
+            },
+            "passed": true,
+            "stage0_check_exit": 0,
+            "candidate_check_exit": 0,
+            "stage2_check_exit": 0,
+            "deterministic_c": true,
+            "modes": [
+              {
+                "mode": "debug",
+                "passed": true,
+                "candidate_sha256": "dcc8d3d6c12252072f2ac62b477cec2ce76dfb576ad7d567d3682238e56dcbbc",
+                "candidate_stdout_sha256": "b5cf158f568866b01cb89456af6d0e4e2d17f2cb9f95d46e36c45922e9e51b2b",
+                "candidate_exit": 0,
+                "reference_sha256": "facf0268495cbe949c4b5f3f48ce3c69ab5b29e3d837629971fd9f190b2d2a23",
+                "reference_stdout_sha256": "b5cf158f568866b01cb89456af6d0e4e2d17f2cb9f95d46e36c45922e9e51b2b",
+                "reference_exit": 0
+              },
+              {
+                "mode": "release",
+                "passed": true,
+                "candidate_sha256": "fce43f141089b7ddddd84672c5f208c75f2d053e0637d3e835a5950862904d38",
+                "candidate_stdout_sha256": "b5cf158f568866b01cb89456af6d0e4e2d17f2cb9f95d46e36c45922e9e51b2b",
+                "candidate_exit": 0,
+                "reference_sha256": "b9ab4e5404262548cbb2236be92bb82b045cda1592238ffcdcedafc23a78536a",
+                "reference_stdout_sha256": "b5cf158f568866b01cb89456af6d0e4e2d17f2cb9f95d46e36c45922e9e51b2b",
+                "reference_exit": 0
+              }
+            ]
+          },
+          {
+            "id": "generics58_type_unused_template",
+            "kind": "run",
+            "source": {
+              "path": "selfhost/tests/generics58/type-unused-template.yv",
+              "bytes": 68,
+              "sha256": "93f350c1152ccdb6d72bf9ca9a9100ad86cad6e5a8a44346d966e57857497e77"
+            },
+            "passed": true,
+            "stage0_check_exit": 0,
+            "candidate_check_exit": 0,
+            "stage2_check_exit": 0,
+            "deterministic_c": true,
+            "modes": [
+              {
+                "mode": "debug",
+                "passed": true,
+                "candidate_sha256": "01074de29a98844a0ab588b8962eb2a643d9133514742f7036b9dd18e01ee3c2",
+                "candidate_stdout_sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+                "candidate_exit": 0,
+                "reference_sha256": "b47f5d3bc468e927d21883362ab122416aae2226570a6277f96f42f9a26b2eb2",
+                "reference_stdout_sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+                "reference_exit": 0
+              },
+              {
+                "mode": "release",
+                "passed": true,
+                "candidate_sha256": "371b2adee168e3b42aa64632b853a7c3e8bc54ee11344fd0388e329d27e41198",
+                "candidate_stdout_sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+                "candidate_exit": 0,
+                "reference_sha256": "f7cbb99ffe5d97bdb285048420214f8d134467af47afba24a1c3593906ac9cb8",
+                "reference_stdout_sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+                "reference_exit": 0
+              }
+            ]
+          },
+          {
+            "id": "generics58_type_duplicate_parameter",
+            "kind": "reject",
+            "source": {
+              "path": "selfhost/tests/generics58/type-duplicate-parameter.yv",
+              "bytes": 48,
+              "sha256": "ce7c2ef487d02d96c6b51d744c1a6b38b6904621897b3aea7c7b01d00068c0e1"
+            },
+            "passed": true,
+            "stage0_check_exit": 1,
+            "candidate_check_exit": 1,
+            "stage2_check_exit": 1,
+            "diagnostic": "E0011",
+            "reference_diagnostic": "E0011",
+            "rejected_emit_creates_no_output": true,
+            "rejected_emit_preserves_existing_output": true
+          },
+          {
+            "id": "generics58_type_parameter_type_name",
+            "kind": "reject",
+            "source": {
+              "path": "selfhost/tests/generics58/type-parameter-type-name.yv",
+              "bytes": 88,
+              "sha256": "306f804fd326b49f15e033c9945757e6c41151e2e085bc5ce7a3fc68d7e7ec7e"
+            },
+            "passed": true,
+            "stage0_check_exit": 1,
+            "candidate_check_exit": 1,
+            "stage2_check_exit": 1,
+            "diagnostic": "E0011",
+            "reference_diagnostic": "E0011",
+            "rejected_emit_creates_no_output": true,
+            "rejected_emit_preserves_existing_output": true
+          },
+          {
+            "id": "generics58_type_unknown_bound",
+            "kind": "reject",
+            "source": {
+              "path": "selfhost/tests/generics58/type-unknown-bound.yv",
+              "bytes": 52,
+              "sha256": "f1bac592a2883e187a0ca890e83efa800a0f796b5362ea5ee884920ad8eeee3d"
+            },
+            "passed": true,
+            "stage0_check_exit": 1,
+            "candidate_check_exit": 1,
+            "stage2_check_exit": 1,
+            "diagnostic": "E0010",
+            "reference_diagnostic": "E0010",
+            "rejected_emit_creates_no_output": true,
+            "rejected_emit_preserves_existing_output": true
+          },
+          {
+            "id": "generics58_type_copy_owned",
+            "kind": "reject",
+            "source": {
+              "path": "selfhost/tests/generics58/type-copy-owned.yv",
+              "bytes": 107,
+              "sha256": "32f6a56fb55f9aedb12dc12c742771bb1f28fd452aa118eebe9dad721a7aa90c"
+            },
+            "passed": true,
+            "stage0_check_exit": 1,
+            "candidate_check_exit": 1,
+            "stage2_check_exit": 1,
+            "diagnostic": "E0001",
+            "reference_diagnostic": "E0001",
+            "rejected_emit_creates_no_output": true,
+            "rejected_emit_preserves_existing_output": true
+          },
+          {
+            "id": "generics58_type_ord_enum",
+            "kind": "reject",
+            "source": {
+              "path": "selfhost/tests/generics58/type-ord-enum.yv",
+              "bytes": 115,
+              "sha256": "5f4f642b0270c184b44f9626854fd01aa6cd957683017e83949285373dc895cc"
+            },
+            "passed": true,
+            "stage0_check_exit": 1,
+            "candidate_check_exit": 1,
+            "stage2_check_exit": 1,
+            "diagnostic": "E0501",
+            "reference_diagnostic": "E0501",
+            "rejected_emit_creates_no_output": true,
+            "rejected_emit_preserves_existing_output": true
+          },
+          {
+            "id": "generics58_type_borrowed_argument",
+            "kind": "reject",
+            "source": {
+              "path": "selfhost/tests/generics58/type-borrowed-argument.yv",
+              "bytes": 77,
+              "sha256": "6e6e03fd667449774edaaa66987f2dc244a04547caf5cd25c41d1b3371d86cf3"
+            },
+            "passed": true,
+            "stage0_check_exit": 1,
+            "candidate_check_exit": 1,
+            "stage2_check_exit": 1,
+            "diagnostic": "E0301",
+            "reference_diagnostic": "E0301",
+            "rejected_emit_creates_no_output": true,
+            "rejected_emit_preserves_existing_output": true
+          },
+          {
+            "id": "generics58_type_borrowed_field",
+            "kind": "reject",
+            "source": {
+              "path": "selfhost/tests/generics58/type-borrowed-field.yv",
+              "bytes": 93,
+              "sha256": "0120c4b260ea694d792c2d0b9f850a33876aca0a13fe33594d98a0bc6a1ff6f2"
+            },
+            "passed": true,
+            "stage0_check_exit": 1,
+            "candidate_check_exit": 1,
+            "stage2_check_exit": 1,
+            "diagnostic": "E0301",
+            "reference_diagnostic": "E0301",
+            "rejected_emit_creates_no_output": true,
+            "rejected_emit_preserves_existing_output": true
+          },
+          {
+            "id": "generics58_type_nominal_instance",
+            "kind": "reject",
+            "source": {
+              "path": "selfhost/tests/generics58/type-nominal-instance.yv",
+              "bytes": 102,
+              "sha256": "13915b0e3d2d9f3a4746a59610171ee24e66c77c11b41b72503460516f01c178"
+            },
+            "passed": true,
+            "stage0_check_exit": 1,
+            "candidate_check_exit": 1,
+            "stage2_check_exit": 1,
+            "diagnostic": "E0001",
+            "reference_diagnostic": "E0001",
+            "rejected_emit_creates_no_output": true,
+            "rejected_emit_preserves_existing_output": true
+          },
+          {
+            "id": "generics58_type_argument_count",
+            "kind": "reject",
+            "source": {
+              "path": "selfhost/tests/generics58/type-argument-count.yv",
+              "bytes": 79,
+              "sha256": "d8b95ff352a2c324aa5b575c0fb499a7767390eb584d8732ce8fd03cb8ec2c35"
+            },
+            "passed": true,
+            "stage0_check_exit": 1,
+            "candidate_check_exit": 1,
+            "stage2_check_exit": 1,
+            "diagnostic": "E0001",
+            "reference_diagnostic": "E0001",
+            "rejected_emit_creates_no_output": true,
+            "rejected_emit_preserves_existing_output": true
+          },
+          {
+            "id": "generics58_type_late_value_cycle",
+            "kind": "reject",
+            "source": {
+              "path": "selfhost/tests/generics58/type-late-value-cycle.yv",
+              "bytes": 76,
+              "sha256": "9f0da0c3e70a4889a198e92af0269f763fcb188f859ed30723f88e83499cf27e"
+            },
+            "passed": true,
+            "stage0_check_exit": 1,
+            "candidate_check_exit": 1,
+            "stage2_check_exit": 1,
+            "diagnostic": "E0017",
+            "reference_diagnostic": "E0017",
+            "rejected_emit_creates_no_output": true,
+            "rejected_emit_preserves_existing_output": true
+          },
+          {
+            "id": "generics58_integration_instances_owned",
+            "kind": "run",
+            "source": {
+              "path": "selfhost/tests/generics58/integration-instances-owned.yv",
+              "bytes": 291,
+              "sha256": "8e2b64e1a622b3adba1bdc2ff24429a97bc6ea085a8c8e8c136081a3c44415a6"
+            },
+            "passed": true,
+            "stage0_check_exit": 0,
+            "candidate_check_exit": 0,
+            "stage2_check_exit": 0,
+            "deterministic_c": true,
+            "modes": [
+              {
+                "mode": "debug",
+                "passed": true,
+                "candidate_sha256": "5dba46bdebea522162d02ae0623d1e602a535e0c90fd2bca6e87b5633c197139",
+                "candidate_stdout_sha256": "61d8a51265729e68681329604921777a5b3cf2032fafe8755497747e21f58b67",
+                "candidate_exit": 0,
+                "reference_sha256": "04848ba7b455194b15aa753a2f95a4836138d0757b5db9cbffc6b35d7e29c872",
+                "reference_stdout_sha256": "61d8a51265729e68681329604921777a5b3cf2032fafe8755497747e21f58b67",
+                "reference_exit": 0
+              },
+              {
+                "mode": "release",
+                "passed": true,
+                "candidate_sha256": "4a4e28502d4cae69929aeb017c46b1601b176cf0c8dc30f1d93130bd57c2242f",
+                "candidate_stdout_sha256": "61d8a51265729e68681329604921777a5b3cf2032fafe8755497747e21f58b67",
+                "candidate_exit": 0,
+                "reference_sha256": "e100a686af26fc30d81aa071faca4a43bb798b36b73f662632b8e24f3f4bcf89",
+                "reference_stdout_sha256": "61d8a51265729e68681329604921777a5b3cf2032fafe8755497747e21f58b67",
+                "reference_exit": 0
+              }
+            ]
+          },
+          {
+            "id": "generics58_integration_result_environments",
+            "kind": "run",
+            "source": {
+              "path": "selfhost/tests/generics58/integration-result-environments.yv",
+              "bytes": 366,
+              "sha256": "15caec3df24cd0f0c404026057f6648f7ce0a9d4485278dae8aa7adffe00e1fd"
+            },
+            "passed": true,
+            "stage0_check_exit": 0,
+            "candidate_check_exit": 0,
+            "stage2_check_exit": 0,
+            "deterministic_c": true,
+            "modes": [
+              {
+                "mode": "debug",
+                "passed": true,
+                "candidate_sha256": "11b505a299ef56980d4225e8c8e6518534a77d34a9efbf90ca03b412afc39804",
+                "candidate_stdout_sha256": "875c24099a365189f722a39b709db784015e23ddc3d8913fbec9e81fec1b2aca",
+                "candidate_exit": 0,
+                "reference_sha256": "dc31a04206cccde3f650a0f119eb469d155ab3b223acf6cbcd40d1c49dcd07a2",
+                "reference_stdout_sha256": "875c24099a365189f722a39b709db784015e23ddc3d8913fbec9e81fec1b2aca",
+                "reference_exit": 0
+              },
+              {
+                "mode": "release",
+                "passed": true,
+                "candidate_sha256": "6e943a3cac8bda4893a13145452235e6aabdc30056ffeb79b6359428de242269",
+                "candidate_stdout_sha256": "875c24099a365189f722a39b709db784015e23ddc3d8913fbec9e81fec1b2aca",
+                "candidate_exit": 0,
+                "reference_sha256": "6eee16b30bcf5cf18c3d5cf013ff26b8a3169ebe85c420ea3e7dfd7977a8320b",
+                "reference_stdout_sha256": "875c24099a365189f722a39b709db784015e23ddc3d8913fbec9e81fec1b2aca",
+                "reference_exit": 0
+              }
+            ]
+          },
+          {
+            "id": "generics58_integration_call_once",
+            "kind": "run",
+            "source": {
+              "path": "selfhost/tests/generics58/integration-call-once.yv",
+              "bytes": 248,
+              "sha256": "649769da7da67575e979faa04ef76bf78420644df28c02072043919302d70579"
+            },
+            "passed": true,
+            "stage0_check_exit": 0,
+            "candidate_check_exit": 0,
+            "stage2_check_exit": 0,
+            "deterministic_c": true,
+            "modes": [
+              {
+                "mode": "debug",
+                "passed": true,
+                "candidate_sha256": "bc3cd0bfc79f48fe9f721d1e1438f48720eb1202811dd914077664ca0e2de001",
+                "candidate_stdout_sha256": "4a1ad737f99cef0b2fd9575aa63bc4c4664152f4c3ff5c1e2a4807cf6db61108",
+                "candidate_exit": 0,
+                "reference_sha256": "4e0541eb3827e48d5a47c464e72256734ec50f3fd9610fed0728eae3ca32a21d",
+                "reference_stdout_sha256": "4a1ad737f99cef0b2fd9575aa63bc4c4664152f4c3ff5c1e2a4807cf6db61108",
+                "reference_exit": 0
+              },
+              {
+                "mode": "release",
+                "passed": true,
+                "candidate_sha256": "9d848acdb7843db45989699210d1505efcf1566fde6312cb30f42e40ee361ad3",
+                "candidate_stdout_sha256": "4a1ad737f99cef0b2fd9575aa63bc4c4664152f4c3ff5c1e2a4807cf6db61108",
+                "candidate_exit": 0,
+                "reference_sha256": "ad78d8cfa02125a8222f89785eda08d01994ada51172bf0a2eb411a7598d8fed",
+                "reference_stdout_sha256": "4a1ad737f99cef0b2fd9575aa63bc4c4664152f4c3ff5c1e2a4807cf6db61108",
+                "reference_exit": 0
+              }
+            ]
+          },
+          {
+            "id": "generics58_integration_recursion_replay",
+            "kind": "run",
+            "source": {
+              "path": "selfhost/tests/generics58/integration-recursion-replay.yv",
+              "bytes": 298,
+              "sha256": "1492a6a6e13fb07eff37a0a1c19b6ba62939719f480395d7d8d246a31f2468e9"
+            },
+            "passed": true,
+            "stage0_check_exit": 0,
+            "candidate_check_exit": 0,
+            "stage2_check_exit": 0,
+            "deterministic_c": true,
+            "modes": [
+              {
+                "mode": "debug",
+                "passed": true,
+                "candidate_sha256": "a9ebe4c44c351ed55077e4d94e11c95a119a036dff3c8f23f13b5d723b213d0f",
+                "candidate_stdout_sha256": "b8e6957251fc18faa60f0df4532a1401f10ce4d544828d07ca3ae9f1f48b8cf3",
+                "candidate_exit": 0,
+                "reference_sha256": "c28c120d54201b8f7b062fc0662a8bc59a0e6e1ddbc3378b39ae656723dad416",
+                "reference_stdout_sha256": "b8e6957251fc18faa60f0df4532a1401f10ce4d544828d07ca3ae9f1f48b8cf3",
+                "reference_exit": 0
+              },
+              {
+                "mode": "release",
+                "passed": true,
+                "candidate_sha256": "3c6c0863cde497344e45a6382bd0601925c6ddfa89272c7db97ba2907f3b7405",
+                "candidate_stdout_sha256": "b8e6957251fc18faa60f0df4532a1401f10ce4d544828d07ca3ae9f1f48b8cf3",
+                "candidate_exit": 0,
+                "reference_sha256": "a594c61f1ad1c2daf27f0e2024597461cdf080d2fbf4092568b74fa9810cf9e4",
+                "reference_stdout_sha256": "b8e6957251fc18faa60f0df4532a1401f10ce4d544828d07ca3ae9f1f48b8cf3",
+                "reference_exit": 0
+              }
+            ]
+          },
+          {
+            "id": "generics58_integration_borrow_sources",
+            "kind": "run",
+            "source": {
+              "path": "selfhost/tests/generics58/integration-borrow-sources.yv",
+              "bytes": 366,
+              "sha256": "06f2a394c0623bce06735155395c469794e48a458a61fa3e6db39be551fb5580"
+            },
+            "passed": true,
+            "stage0_check_exit": 0,
+            "candidate_check_exit": 0,
+            "stage2_check_exit": 0,
+            "deterministic_c": true,
+            "modes": [
+              {
+                "mode": "debug",
+                "passed": true,
+                "candidate_sha256": "e473b4191b1b1eb3aa03df1cb285805721c120f110a47986c90734944e437eb6",
+                "candidate_stdout_sha256": "be3cf017ec82ecbca3bfc2213efd3a85cf5570f11de7ddb79591647845542146",
+                "candidate_exit": 0,
+                "reference_sha256": "22a641726aa00686a64e4e904717768928a55c2310554df202947be95ea62db5",
+                "reference_stdout_sha256": "be3cf017ec82ecbca3bfc2213efd3a85cf5570f11de7ddb79591647845542146",
+                "reference_exit": 0
+              },
+              {
+                "mode": "release",
+                "passed": true,
+                "candidate_sha256": "ce05f91f4164800b3e97dafdfb7bc456ca790dd1616271651b9e46e4ec4a9ba8",
+                "candidate_stdout_sha256": "be3cf017ec82ecbca3bfc2213efd3a85cf5570f11de7ddb79591647845542146",
+                "candidate_exit": 0,
+                "reference_sha256": "24aaaa66217595d216cc044c880b51c899af439f428d674db2b9b1559631485b",
+                "reference_stdout_sha256": "be3cf017ec82ecbca3bfc2213efd3a85cf5570f11de7ddb79591647845542146",
+                "reference_exit": 0
+              }
+            ]
+          },
+          {
+            "id": "generics58_integration_deep_inference",
+            "kind": "run",
+            "source": {
+              "path": "selfhost/tests/generics58/integration-deep-inference.yv",
+              "bytes": 268,
+              "sha256": "4c2195a5687c97267a24d11ec63b4103758aa3f917750101d03c8a4fd7d800d5"
+            },
+            "passed": true,
+            "stage0_check_exit": 0,
+            "candidate_check_exit": 0,
+            "stage2_check_exit": 0,
+            "deterministic_c": true,
+            "modes": [
+              {
+                "mode": "debug",
+                "passed": true,
+                "candidate_sha256": "c5944d7df62c68c06846f92bf4251a216614dc1651c97b7216a1b39308d073c5",
+                "candidate_stdout_sha256": "12fb03521827469e57ff1e9867945a72a465e722398d747d16f54718f0f7c4c1",
+                "candidate_exit": 0,
+                "reference_sha256": "0fe40f60b28b7f38a13f354f2cd87ff984e0128aaa075b3965c840b9d87af882",
+                "reference_stdout_sha256": "12fb03521827469e57ff1e9867945a72a465e722398d747d16f54718f0f7c4c1",
+                "reference_exit": 0
+              },
+              {
+                "mode": "release",
+                "passed": true,
+                "candidate_sha256": "4015fdedea0d500508e9fc5c9e7dc5dd528f4a555da74698749e4466969ea7eb",
+                "candidate_stdout_sha256": "12fb03521827469e57ff1e9867945a72a465e722398d747d16f54718f0f7c4c1",
+                "candidate_exit": 0,
+                "reference_sha256": "8b22a32d649e3a9aa8fd8f48f209fa7c478a714cb6b8e7cac6c981e4977c2526",
+                "reference_stdout_sha256": "12fb03521827469e57ff1e9867945a72a465e722398d747d16f54718f0f7c4c1",
+                "reference_exit": 0
+              }
+            ]
+          },
+          {
+            "id": "generics58_integration_deferred_template",
+            "kind": "run",
+            "source": {
+              "path": "selfhost/tests/generics58/integration-deferred-template.yv",
+              "bytes": 79,
+              "sha256": "e9faa41d385cc830a4af2d4c05b64feb1fb4648174f9c2c5c03ddb1a661263bd"
+            },
+            "passed": true,
+            "stage0_check_exit": 0,
+            "candidate_check_exit": 0,
+            "stage2_check_exit": 0,
+            "deterministic_c": true,
+            "modes": [
+              {
+                "mode": "debug",
+                "passed": true,
+                "candidate_sha256": "469d195ee9e3c3293ff0872eb65650247bea7defcc05595652531777da1cccff",
+                "candidate_stdout_sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+                "candidate_exit": 0,
+                "reference_sha256": "6c09268e5e9c73b521deadc8a490d41452f3585cac1b492fd95193e3a8df5542",
+                "reference_stdout_sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+                "reference_exit": 0
+              },
+              {
+                "mode": "release",
+                "passed": true,
+                "candidate_sha256": "591a9dfe50a8f296a31e9083c5f3d3a37a9ce54f7e280393dba29ac0e2f8183a",
+                "candidate_stdout_sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+                "candidate_exit": 0,
+                "reference_sha256": "8da71402d31b52c587164c9f56d234741e9fecccbac4f395bf4bae1e643477c3",
+                "reference_stdout_sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+                "reference_exit": 0
+              }
+            ]
+          },
+          {
+            "id": "generics58_integration_uncalled_ordinary",
+            "kind": "reject",
+            "source": {
+              "path": "selfhost/tests/generics58/integration-uncalled-ordinary.yv",
+              "bytes": 97,
+              "sha256": "4f96269183bc7fb17ae47e11a8c73be40732466ae74d5157bd0cbe24a7f6ed50"
+            },
+            "passed": true,
+            "stage0_check_exit": 1,
+            "candidate_check_exit": 1,
+            "stage2_check_exit": 1,
+            "diagnostic": "E0001",
+            "reference_diagnostic": "E0001",
+            "rejected_emit_creates_no_output": true,
+            "rejected_emit_preserves_existing_output": true
+          },
+          {
+            "id": "generics58_integration_wrong_arity",
+            "kind": "reject",
+            "source": {
+              "path": "selfhost/tests/generics58/integration-wrong-arity.yv",
+              "bytes": 91,
+              "sha256": "f8a7c4cb1a2ead15efedb1a2cef8c0050a9fd6f83e35877ff83dfebe263f673a"
+            },
+            "passed": true,
+            "stage0_check_exit": 1,
+            "candidate_check_exit": 1,
+            "stage2_check_exit": 1,
+            "diagnostic": "E0001",
+            "reference_diagnostic": "E0001",
+            "rejected_emit_creates_no_output": true,
+            "rejected_emit_preserves_existing_output": true
+          },
+          {
+            "id": "generics58_integration_wrong_explicit_type",
+            "kind": "reject",
+            "source": {
+              "path": "selfhost/tests/generics58/integration-wrong-explicit-type.yv",
+              "bytes": 88,
+              "sha256": "f0e89072ac894a36c7561d71afe5f422e6bff3023a74a29d3da4ffadf4a8170d"
+            },
+            "passed": true,
+            "stage0_check_exit": 1,
+            "candidate_check_exit": 1,
+            "stage2_check_exit": 1,
+            "diagnostic": "E0001",
+            "reference_diagnostic": "E0001",
+            "rejected_emit_creates_no_output": true,
+            "rejected_emit_preserves_existing_output": true
+          },
+          {
+            "id": "generics58_integration_inference_mismatch",
+            "kind": "reject",
+            "source": {
+              "path": "selfhost/tests/generics58/integration-inference-mismatch.yv",
+              "bytes": 88,
+              "sha256": "3fe90fb64a26a45440c4d6f1f2345702c927b717fd1fbde1f28947acd0207fea"
+            },
+            "passed": true,
+            "stage0_check_exit": 1,
+            "candidate_check_exit": 1,
+            "stage2_check_exit": 1,
+            "diagnostic": "E0001",
+            "reference_diagnostic": "E0001",
+            "rejected_emit_creates_no_output": true,
+            "rejected_emit_preserves_existing_output": true
+          },
+          {
+            "id": "generics58_integration_tuple_operator_bound",
+            "kind": "reject",
+            "source": {
+              "path": "selfhost/tests/generics58/integration-tuple-operator-bound.yv",
+              "bytes": 97,
+              "sha256": "d173ee10f9e95d0208604e5f0e8a42776390514a3b7f21d5be67867605b27b97"
+            },
+            "passed": true,
+            "stage0_check_exit": 1,
+            "candidate_check_exit": 1,
+            "stage2_check_exit": 1,
+            "diagnostic": "E0501",
+            "reference_diagnostic": "E0501",
+            "rejected_emit_creates_no_output": true,
+            "rejected_emit_preserves_existing_output": true
+          },
+          {
+            "id": "generics58_integration_wrong_borrow_source",
+            "kind": "reject",
+            "source": {
+              "path": "selfhost/tests/generics58/integration-wrong-borrow-source.yv",
+              "bytes": 165,
+              "sha256": "92f3d1d9fca7602254fcefb16d7b77062f112e90d226d442d3dd93919dc31783"
+            },
+            "passed": true,
+            "stage0_check_exit": 1,
+            "candidate_check_exit": 1,
+            "stage2_check_exit": 1,
+            "diagnostic": "E0303",
+            "reference_diagnostic": "E0303",
+            "rejected_emit_creates_no_output": true,
+            "rejected_emit_preserves_existing_output": true
+          },
+          {
+            "id": "generics58_integration_noncopy_parameter",
+            "kind": "reject",
+            "source": {
+              "path": "selfhost/tests/generics58/integration-noncopy-parameter.yv",
+              "bytes": 178,
+              "sha256": "21917792b7b0c182115e260e2c96edc6e269777c0d152ee298b2db7a2d0fe134"
+            },
+            "passed": true,
+            "stage0_check_exit": 1,
+            "candidate_check_exit": 1,
+            "stage2_check_exit": 1,
+            "diagnostic": "E0401",
+            "reference_diagnostic": "E0401",
+            "rejected_emit_creates_no_output": true,
+            "rejected_emit_preserves_existing_output": true
+          },
+          {
+            "id": "generics58_integration_constructor_inference_boundary",
+            "kind": "reject",
+            "source": {
+              "path": "selfhost/tests/generics58/integration-constructor-inference-boundary.yv",
+              "bytes": 240,
+              "sha256": "98fbea4287223b386b7de951304ecde192af3c3d8133531471c4e23e55b70547"
+            },
+            "passed": true,
+            "stage0_check_exit": 1,
+            "candidate_check_exit": 1,
+            "stage2_check_exit": 1,
+            "diagnostic": "E0001",
+            "reference_diagnostic": "E0001",
+            "rejected_emit_creates_no_output": true,
+            "rejected_emit_preserves_existing_output": true
+          },
+          {
+            "id": "generics58_constructor_guard_annotation",
+            "kind": "reject",
+            "source": {
+              "path": "selfhost/tests/generics58/constructor-guard-annotation.yv",
+              "bytes": 142,
+              "sha256": "a43d12ee83b3067883f865ec5789299a09c17ef70c58dd10970ad70193598bd1"
+            },
+            "passed": true,
+            "stage0_check_exit": 1,
+            "candidate_check_exit": 1,
+            "stage2_check_exit": 1,
+            "diagnostic": "E0010",
+            "reference_diagnostic": "E0010",
+            "rejected_emit_creates_no_output": true,
+            "rejected_emit_preserves_existing_output": true
+          },
+          {
+            "id": "generics58_constructor_type_parameter_string",
+            "kind": "reject",
+            "source": {
+              "path": "selfhost/tests/generics58/constructor-type-parameter-string.yv",
+              "bytes": 99,
+              "sha256": "a710b47df179900358e66aba97ab3de7168203102cfdb2a1b7d22b5982d2d71e"
+            },
+            "passed": true,
+            "stage0_check_exit": 1,
+            "candidate_check_exit": 1,
+            "stage2_check_exit": 1,
+            "diagnostic": "E0001",
+            "reference_diagnostic": "E0001",
+            "rejected_emit_creates_no_output": true,
+            "rejected_emit_preserves_existing_output": true
+          },
+          {
+            "id": "generics58_constructor_type_parameter_utf8",
+            "kind": "run",
+            "source": {
+              "path": "selfhost/tests/generics58/constructor-type-parameter-utf8.yv",
+              "bytes": 116,
+              "sha256": "0f3dc15907d06deb109dec21dea01c8a926b9754225cc7faa4c89ea2bba4e199"
+            },
+            "passed": true,
+            "stage0_check_exit": 0,
+            "candidate_check_exit": 0,
+            "stage2_check_exit": 0,
+            "deterministic_c": true,
+            "modes": [
+              {
+                "mode": "debug",
+                "passed": true,
+                "candidate_sha256": "e483bb034569a255b806e64746d40084d808c95025bf074a261bc81211bb9b34",
+                "candidate_stdout_sha256": "53c234e5e8472b6ac51c1ae1cab3fe06fad053beb8ebfd8977b010655bfdd3c3",
+                "candidate_exit": 0,
+                "reference_sha256": "0450e424baa2207d6b93adf651c9f5f4404645483a4478864d2707fef583fd72",
+                "reference_stdout_sha256": "53c234e5e8472b6ac51c1ae1cab3fe06fad053beb8ebfd8977b010655bfdd3c3",
+                "reference_exit": 0
+              },
+              {
+                "mode": "release",
+                "passed": true,
+                "candidate_sha256": "520c588ed201b81387877dbb705e5e23e243524659a4766e2ba660792d705af1",
+                "candidate_stdout_sha256": "53c234e5e8472b6ac51c1ae1cab3fe06fad053beb8ebfd8977b010655bfdd3c3",
+                "candidate_exit": 0,
+                "reference_sha256": "ad83c31cac067b8c799ad0f1467014232866054ca5037ecda0cddafd47ada18b",
+                "reference_stdout_sha256": "53c234e5e8472b6ac51c1ae1cab3fe06fad053beb8ebfd8977b010655bfdd3c3",
+                "reference_exit": 0
+              }
+            ]
+          },
+          {
+            "id": "generics58_review_late_owned_move",
+            "kind": "reject",
+            "source": {
+              "path": "selfhost/tests/generics58/review-late-owned-move.yv",
+              "bytes": 177,
+              "sha256": "771e8548b25f3fff626c6e8eca248e0eae324859d6f66582e691a3d74a18867d"
+            },
+            "passed": true,
+            "stage0_check_exit": 1,
+            "candidate_check_exit": 1,
+            "stage2_check_exit": 1,
+            "diagnostic": "E0401",
+            "reference_diagnostic": "E0401",
+            "rejected_emit_creates_no_output": true,
+            "rejected_emit_preserves_existing_output": true
+          },
+          {
+            "id": "generics58_review_late_copy_bound",
+            "kind": "reject",
+            "source": {
+              "path": "selfhost/tests/generics58/review-late-copy-bound.yv",
+              "bytes": 193,
+              "sha256": "4eea06fedeaef67735c26fefeba327c3b5f82e3c63284df44ab8555d857e8809"
+            },
+            "passed": true,
+            "stage0_check_exit": 1,
+            "candidate_check_exit": 1,
+            "stage2_check_exit": 1,
+            "diagnostic": "E0001",
+            "reference_diagnostic": "E0001",
+            "rejected_emit_creates_no_output": true,
+            "rejected_emit_preserves_existing_output": true
+          }
+        ]
+      },
+      "negative_scope": "Core also checks that rejected emit-c attempts neither create invalid output nor overwrite existing output. No invalid C was produced or executed.",
+      "final_classification_and_corpus": "Root owns the separate final 1344 direct plus 3 assembled classification and corpus qualification; those are not recounted here.",
+      "native_platforms": "pending"
+    }
+  },
+  "safety_scope": {
+    "invalid_program_execution": false,
+    "invalid_program_c_emission": false,
+    "negative_inputs": "All stale-property and incorrect-Copy programs were check-only. Runtime controls are separately valid finite programs.",
+    "original_corpus": "No original corpus bytes or denominators were changed. Final reference acceptance-set comparison belongs to the root final sweep.",
+    "immutable_history": "Batch57 and batch58-v1 reference binaries and receipts remain unchanged."
+  },
+  "evidence": {
+    "late-property-order.json": {
+      "path": "compiler/target/batch58/types-probe/cross-review/late-property-order.json",
+      "bytes": 13150,
+      "sha256": "ce3717145085beeb7ad906cb5b953f606eb00e0bb41f8ff3fe6b5d462323e076"
+    },
+    "nested-bound-order.json": {
+      "path": "compiler/target/batch58/types-probe/cross-review/nested-bound-order.json",
+      "bytes": 7405,
+      "sha256": "872eeb3bbb977efb15dce4d15a913323384238d71cb7e3b60afce28d005f9861"
+    },
+    "repaired-stage0-checks.json": {
+      "path": "compiler/target/batch58/types-probe/cross-review/repaired-stage0-checks.json",
+      "bytes": 9741,
+      "sha256": "3eda1c933abbdabd433a65aaf0cdc18072520ceb9e561a038aea97ba8e6b10e6"
+    },
+    "rust-targeted-tests.json": {
+      "path": "compiler/target/batch58/types-probe/cross-review/rust-targeted-tests.json",
+      "bytes": 3537,
+      "sha256": "0a0a4c0f1291050f511473162bffb963bf98e018d9d7d5211a4883112a5d3d31"
+    },
+    "review-case-checks.json": {
+      "path": "compiler/target/batch58/types-probe/cross-review/review-case-checks.json",
+      "bytes": 3733,
+      "sha256": "d5e91ff7efb0701189117fec901270cd92e9cabeb1d26a19b53ecc913391d3c7"
+    },
+    "stage0-final-v2-identity.json": {
+      "path": "compiler/target/batch58/stage0-final-v2-identity.json",
+      "bytes": 2542,
+      "sha256": "023266d68e6f9d6070d883f79c9a3bb32e5179bbaa9d9f2388b1c958101926c0"
+    }
+  },
+  "history": {
+    "precore_report": {
+      "path": "compiler/target/batch58/types-probe/cross-review/stage0-generics-precore-report.json",
+      "bytes": 55776,
+      "sha256": "d98785cc0213b2c03feb24736140e3cc1b0da4b194816be58dc509bff42de9d6"
+    },
+    "note": "The unchanged final-cross-review.json recorded this pre-Core report identity. Its original bytes are retained here; the current permanent report adds only final local Core qualification."
+  }
+}

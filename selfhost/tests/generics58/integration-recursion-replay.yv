@@ -1,0 +1,13 @@
+fn descend[T: Copy](x: T, n: int) -> T {
+    if n == 0 { return x }
+    return descend[T](x, n - 1)
+}
+fn forward[T: Copy](x: T) -> T { return descend[T](x, 2) }
+fn main() {
+    var i = 0
+    while i < 2 {
+        println(forward[int](i))
+        println(forward[bool](true))
+        i += 1
+    }
+}

@@ -1,0 +1,11 @@
+enum Mode { One, Two }
+struct Ordered[T: Copy + Eq + Ord] { value: T }
+struct Equal[T: Eq] { value: T }
+fn main() {
+    let product = Ordered[(int, bool)]{value: (5, true)}
+    let copied = product
+    println(product.value.0)
+    println(copied.value.1)
+    let item = Equal[Mode]{value: Mode.Two}
+    println(item.value == Mode.Two)
+}

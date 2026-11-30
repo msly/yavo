@@ -1,0 +1,15 @@
+struct Tree[T] {
+    value: T
+    children: Vec[Tree]
+    tag: int = 4
+}
+fn main() {
+    let leaf = Tree[int]{value: 3, children: []}
+    let node = Tree[int]{value: 8, children: [leaf]}
+    let roots = [node]
+    let copied = roots.clone()
+    println(copied[0].children[0].value)
+    println(copied[0].children[0].tag)
+    let text = Tree[String]{value: "branch".toString(), children: []}
+    println(text.value)
+}

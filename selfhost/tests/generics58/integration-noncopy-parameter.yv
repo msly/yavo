@@ -1,0 +1,7 @@
+fn forward[T](x: T) -> T of x { return x }
+fn main() {
+    var value = 4
+    let pointer: &inout int = &value
+    let optional = some(pointer)
+    let _out = forward(optional)
+}

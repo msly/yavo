@@ -1,28 +1,28 @@
-# Yavo 交接文档（2026-11-30，第57批：本机Core通过，三平台待验收）
+# Yavo 交接文档（2026-11-30，第58批：本机Core通过，三平台按序验收）
 
 给下一个会话：先读第1、2、35节及 docs/sh3-roadmap.md、docs/validation-tiers.md。历史交付细节按各批验证索引查阅。
 
 ## 1. 一句话状态
 
-**第57批本机Core158/158、辅助13/13及C/二进制固定点通过。** 通用引用位置、Map借用槽、多个局部拥有者来源与最后使用已接入共同实现；stage0同时区分局部槽位与拥有内容，修复真实元素取址及引用容器索引。36项新合同、27项原字节run升级及8项精确诊断升级。固定原稿覆盖**165→175/394（44.42%，+10）**，独立模块图**82→88/224（+6）**；622原稿字节、stage0接受集合不变，已接受原稿无回退。[57验证索引](compiler/validation/batch57-delivery-2026-11-30.json)、[共同机制与边界](docs/batch57-references.md)。
+**第58批本机Core123/123、辅助13/13及C/二进制固定点通过。** 泛型函数、结构、显式类型实参与纯类型推断共用不可变环境和完整实参实例缓存；Copy/Eq/Ord约束、Result环境化、借用来源与循环重放复用共同机制。35项新合同、2项原字节unsupported升级。原稿覆盖**175→181/394（45.94%，+6）**，独立模块图**88→90/224（+2）**；622原稿字节、stage0接受集合不变，已接受原稿无回退。[58验证索引](compiler/validation/batch58-delivery-2026-11-30.json)、[机制与边界](docs/batch58-generics.md)。
 
-1309直接输入和3个组装输入分类通过；其中2个组装run属于Core，第3个仅补stage0/1/2 check、运行归Full。校准504/0/3，6图原稿Debug/Release12产物、拥有Optional循环清理1用例4产物及stage0三套Rust21/21通过。已有113个P0诊断的码、数量、位置保持一致；没有运行悬垂地址负例。
+最终stage2直接分类1344/1344，另3项组装分类通过（2项Core运行、1项仅stage0/1/2 check，运行留Full）；校准518/0/3。两个独立原稿Debug/Release4产物、拥有Optional循环清理1例4产物通过。stage0修复晚实例化按值环、Copy/drop属性顺序及未完成类型上的约束误收：6项Rust/26项profile控制通过，原113项P0诊断逐码逐位置一致。误收的负例只做check。[stage0证据](compiler/validation/batch58-stage0-generics-2026-11-30.json)。
 
-当前stage2 C **1,645,019 B**、二进制**830,200 B**，较56本机观察分别+6.05%/+9.28%；记录具体路径和工具链身份。共享服务器耗时/RSS不作为有效性能结果，原生CI观测独立保留runner和负载口径。[尺寸分解](compiler/validation/batch57-size-analysis-2026-11-30.json)：C函数定义贡献87,707 B，ELF.text贡献69,104 B，helper数量及既有重复模式未增加。
+stage2 C **1,763,837 B**、二进制**870,664 B**，较57批分别+7.22%/+4.87%。C增量118,818 B中源函数定义占114,216 B；ELF增量40,464 B中.text占38,240 B，helper数66→66、严格重复整函数0。共享服务器时间/RSS不作性能结论，各平台CI观察与独立配对基线分开记录。[尺寸分解](compiler/validation/batch58-size-analysis-2026-11-30.json)。
 
-**SH-3工作包：完整验收0/8、剩余8；覆盖51批125/394→52批125/394→53批135/394→54批135/394→55批152/394→56批165/394→57批175/394。** SH3-01原53–55窗口延期保留，SH3-02原54–57窗口已到而未闭合；拥有模式载荷隐式别名、临时投影和unit范围继续计入未完项，当前收口目标58，原65–66总窗口保留。[台账](compiler/validation/sh3-progress.json)、[闭包审查](compiler/validation/batch57-sh3-closure-2026-11-30.json)。
+**SH-3工作包：完整验收0/8、剩余8；覆盖51/52批125→53/54批135→55批152→56批165→57批175→58批181/394。** SH3-03完整元组的本机验收范围已逐项映射，待三平台Core58与前序资格闭合后才可关闭。SH3-01/02的拥有模式载荷隐式别名、临时投影和Optional/unit边界仍开放，原53–55/54–57窗口及未达成的58估计均保留，当前目标59；原65–66总窗口保留并标进度风险。[台账](compiler/validation/sh3-progress.json)、[验收映射](compiler/validation/batch58-sh3-closure-2026-11-30.json)。
 
-stage0有明确精度边界：同类型同时可从inline字段与Box堆字段到达时，`of x`不能表达投影路径，转交调用保守报E0303；已保存实际安全程序旧接受/新拒绝的证据，不能概括为全部程序无退步。[来源审查](compiler/validation/batch57-stage0-provenance-2026-11-30.json)。
+stage0仍有已记录的精度边界：同类型同时可从inline字段与Box堆字段到达时，`of x`不能表达投影路径，转交调用保守报E0303；安全程序的历史旧接受/新拒绝证据保留，不能将固定原稿零回退扩大为全部程序无退步。[57来源审查](compiler/validation/batch57-stage0-provenance-2026-11-30.json)。方法、接口与相应Send/Sync依赖尚未交付；下一批先收口共同拥有模式/临时投影机制，再按完整已知阻塞集合推进后续能力，不按首错数承诺覆盖。
 
-第58批准备通用泛型实例化及约束：完整已知阻塞模型6路径/2图，加方法10/6，加接口21/12；未知保留、confirmed=0，不计为已交付。共同实例环境、递归占位、环境化Result、非Copy参数权限一并设计；模式拥有性收口继续单列。[候选索引](compiler/validation/batch58-selection-2026-11-30.json)。
+第55批Full已闭合，第56批合并`e80ac31878f6dcd9f6fb806f0338a4f4d24b3e6b`已推送；三平台Core顺序为56→57→58，前批完成前不推下一批。当前58资格为本机通过，不能预写原生通过。
 
 ### 第55批Full与平台缺口状态
 
-第55批当前producer **99de346** 的[第四轮Full](https://github.com/msly/yavo/actions/runs/46397077129)已结束为failure：Linux、macOS与P0专项通过；Windows完成前部自举用例后，在CSV应用门因动态加载环境找不到`windows_support`抛异常，后续门未执行。辅助模块已按同目录显式加载修复并提交f457b85；[第五轮Full](https://github.com/msly/yavo/actions/runs/46408092382)正在执行，不能将第四轮标为Full完成。前面三轮平台修正及取消历史保留在[55索引](compiler/validation/batch55-delivery-2026-11-30.json)。
+第55批已按N=5完成Full：[最终CI](https://github.com/msly/yavo/actions/runs/46408092382)绑定`f457b85c5b36ab035fcac982fd6365943df19758`，7作业成功、独立配对性能按策略跳过。三平台各1245/1245用例、20/20检查及C/二进制固定点通过；六份归档逐成员/SHA审计通过。[Full证据](compiler/validation/batch55-full-archives-2026-11-30.json)、[失败修正及前三cancelled/第四failure真实历史](compiler/validation/batch55-delivery-2026-11-30.json)。
 
-第56批本机Core123/123、辅助13/13通过，[56索引](compiler/validation/batch56-delivery-2026-11-30.json)保留。推送顺序固定为55 Full收口→56三平台Core→57三平台Core，避免后续push取消前一轮。Windows/macOS实际平台skip、Windows标准错误补例及RSS控制必须绑定成功producer；不以Linux/macOS结果推断Windows。workflow全局PYTHONUTF8=1、显式UTF-8及真实ANSI负控制保留。
+macOS/Windows的Rust门为扩展后的20个所选套件，不能宣称与Linux全部Rust回归等价；每模式Linux179通过/1忽略、macOS157/2、Windows147/2，均0失败。Windows五项原生控制、新增UTF-16/管道错误4例×6产物和原46例×6共300次执行均通过；RSS父子隔离控制及5次前端PeakWorkingSetSize采样有效。原48例清单与两个POSIX不适用原因保留。workflow全局PYTHONUTF8=1、显式UTF-8及ANSI负控制保留。
 
-Linux外部P0的50run/15panic随N=5 Full定期执行；下一常规Full为60，普通批次只跑Core。第54批隔离性能与P0专项是独立历史证据，见[性能协议](docs/batch54-performance-protocol.md)。用户已暂停API配置与成本实验，不等待或请求key，不发起付费调用；相对Rust交付成本优势尚无provider计量结果。
+当前producer的Linux外部P0 ASan+UBSan覆盖50run/15panic、0排除，1正/2负控制均通过。第54批独立性能资格保留为历史；各平台CI观察按runner和负载口径单列，不合并跨主机因果趋势。[性能协议](docs/batch54-performance-protocol.md)。普通批使用Core，下一常规Full为60。用户已暂停API配置及成本实验，不等待key、不发起付费调用；相对Rust交付成本优势尚无provider计量结果。
 
 ## 2. 仓库与环境
 
@@ -64,6 +64,7 @@ YAVO_UPDATE_BASELINE=1 cargo test --locked --offline --test conformance   # 有�
 | `tests/fix.rs` | 源码字节、名字捕获、析构次序、条件执行、泛型导入、候选影响、JSON 和幂等；冻结 fix 用例由 conformance 执行 |
 | `tests/verify.rs` | 分配三态、未知效应保留、隐式析构、工件与输入哈希、真实执行、超时、跨平台限制、工具链覆盖拒绝、输出截断、Sanitizer 负例能力门 |
 | `tests/collections.rs`、`src/closure_free.rs` | 保存比较器与析构的分配未知、绑定感知捕获的 5 个解析器回归；运行/拒绝 fixture 在 p0 目录 |
+| `tests/generic_instances.rs` | 6个集成测试：早/晚按值环、互递归聚合属性、Copy约束、合成SendError、sink与深层clone/drop；不执行误收负例 |
 | `tests/mutref_returns.rs` | 6 个集成测试：返回来源、索引/字段、转交/重绑定、12 类拒绝、Guard 边界、准确求值顺序、候选修复 |
 | `tests/arena.rs`、`tests/arena_runtime.c` | 6 个集成测试：身份/代际、所有权与借用、计数耗尽、8×4096 个线程身份、外来 Id 精确 panic、Guard 权限及分配效果 |
 | `tests/modules.rs` | 17 个集成测试：导出与逐文件导入、循环、同名类型、真实文件位置、项目快照/verify/allocations、Arena 与模块/线程组合 |
@@ -116,7 +117,7 @@ YAVO_UPDATE_BASELINE=1 cargo test --locked --offline --test conformance   # 有�
   `call_fn` 遇到这类编号产出 `HExprKind::DynCall`。`Box[T]` 到 `Box[I]` 的转换在 `coerce`/`to_dyn`（`HExprKind::ToDyn`）。
 - 泛型（单态化）：`Checker::subst` 是当前的类型参数替换，`resolve_ty` 先查它。实例的函数下标排在 lifted 函数里（闭包现在也登记一个 `Sig`，
   保证“签名编号 = 函数下标”）；`instantiate_fn` 先占位再把函数体放进 `pending`，`check()` 在用户函数之后逐个检查。
-  泛型结构体在 `instantiate_struct` 里登记（先登记再解析字段，支持递归），`collect_structs` 之后产生的实例立即 `finish_agg` 并放进 `late_structs`。
+  泛型结构体在 `instantiate_struct` 里登记（先登记再解析字段，支持递归），`collect_structs` 之后产生的实例在最外层展开完成后，共用依赖顺序闭合布局、Copy/drop属性和待验约束；`late_structs`按依赖顺序保存，包含合成枚举。
   泛型结构体的方法在第一次调用时按实例化（`user_method` → `inst_of`）。实例的 C 名由 `types::c_safe` 生成（`Stack[String]` → `yv_s_Stack_String_`）。
   推断用不产生诊断的 `peek_ty` + `unify`，看不出类型的实参就要求写类型参数。
 - 浮点：`Ty::Float(FloatTy)`；`HExprKind::Float`、`ToFloat`、`FloatToInt`、`Math`；`Method2::TotalCmp`/`ParseFloat`。运行时新增 `yv_out_f64/f32`、
