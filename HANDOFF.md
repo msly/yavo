@@ -1,12 +1,14 @@
-# Yavo 交接文档（2026-11-30，第56批：本机Core通过，三平台待验收）
+# Yavo 交接文档（2026-11-30，第56批：本机与三平台Core通过）
 
 给下一个会话：先读第1、2、33、34节及 docs/sh3-roadmap.md、docs/validation-tiers.md。第二十七至第三十批在 `history/handoff-batches-2026-11-23-to-24.md`，第十二至第二十六批在 `history/handoff-batches-2026-11-21-to-23.md`，第六至第十一批在 `history/handoff-batches-2026-11-19-to-21.md`。
 
 ## 1. 一句话状态
 
-**第56批本机Core123/123、辅助13/13及C/二进制固定点通过。** 通用take/replace/swap、catch表达式、拥有Optional循环和完整来源快照已交付；Copy模式绑定的访问锁按语句最后使用及循环约束释放。31项新增合同、4个原字节unsupported升级及1个精确诊断对齐；原稿覆盖**152→165/394（41.88%，+13）**，独立模块图**75→82/224（+7）**。7图原稿Debug/Release14个产物通过，全部分类1273/1273，校准467/0/3，while载荷销毁时点2→1→1已在两模式验证。[56验证索引](compiler/validation/batch56-delivery-2026-11-30.json)、[机制与边界](docs/batch56-optionals.md)。
+**第56批本机及三平台Core123/123、辅助13/13及C/二进制固定点通过。** 通用take/replace/swap、catch表达式、拥有Optional循环和完整来源快照已交付；Copy模式绑定的访问锁按语句最后使用及循环约束释放。31项新增合同、4个原字节unsupported升级及1个精确诊断对齐；原稿覆盖**152→165/394（41.88%，+13）**，独立模块图**75→82/224（+7）**。7图原稿Debug/Release14个产物通过，全部分类1273/1273，校准467/0/3，while载荷销毁时点2→1→1已在两模式验证。[56验证索引](compiler/validation/batch56-delivery-2026-11-30.json)、[机制与边界](docs/batch56-optionals.md)。
 
-当前stage2 C 1,551,131 B、二进制759,680 B；共享服务器时间/RSS继续不作为有效性能结果。第55批Full已闭合；第56批三平台Core将由本次合并触发，当前仍为待验收；活动目录`compiler/target/batch56/`保留。
+第56批三平台Core已完成：[CI](https://github.com/msly/yavo/actions/runs/46421823045)绑定`e80ac31878f6dcd9f6fb806f0338a4f4d24b3e6b`，各平台用例与本机选择一致，固定点、原稿集合、校准及清理时点门通过。[原生证据](compiler/validation/batch56-native-core-2026-11-30.json)保留六份定名回执、平台Rust范围和资源观察；本轮按Core策略跳过Full门。
+
+当前stage2 C 1,551,131 B、二进制759,680 B；共享服务器时间/RSS继续不作为有效性能结果。第55批Full与第56批三平台Core均已闭合，后续按57→58依次验收；活动目录`compiler/target/batch56/`保留。
 
 **SH-3工作包：完整验收0/8、剩余8；覆盖51批125/394→52批125/394→53批135/394→54批135/394→55批152/394→56批165/394。** SH3-01原53–55窗口未收口，引用和精确来源仍开放，当前预计57–58；原65–66总窗口保留。[台账](compiler/validation/sh3-progress.json)。
 

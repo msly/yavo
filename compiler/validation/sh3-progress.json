@@ -1,6 +1,6 @@
 {
   "schema": "yavo-sh3-progress/1",
-  "recorded_at_utc": "2026-11-30T12:45:32.210440+00:00",
+  "recorded_at_utc": "2026-11-30T13:03:11.324001+00:00",
   "baseline_commit": "f0183c07195c658de0d0fc859d79406b53893655",
   "baseline_target_completion_batches": [
     65,
@@ -174,12 +174,14 @@
       "accepted_module_graphs": 82,
       "reference_module_graphs": 224,
       "source": "compiler/validation/batch56-delivery-2026-11-30.json",
-      "qualification": "local_core_passed_three_native_core_pending"
+      "qualification": "local_and_three_native_core_passed",
+      "tested_commit": "e80ac31878f6dcd9f6fb806f0338a4f4d24b3e6b",
+      "ci_run_id": 46421823045
     }
   ],
   "current_batch": {
     "batch": 56,
-    "status": "local_core_passed_native_core_pending",
+    "status": "three_native_core_passed",
     "accepted_paths": 165,
     "accepted_module_graphs": 82,
     "stage0_reclassifications": {
@@ -187,9 +189,9 @@
       "removed": []
     },
     "schedule_note": "General Optional/Result place updates and control flow delivered; references and owner-set closure next. Preserve original 65-66 completion estimate and the recorded SH3-01 slip.",
-    "tested_commit": null,
-    "ci_run_id": null,
-    "ci_conclusion": null,
+    "tested_commit": "e80ac31878f6dcd9f6fb806f0338a4f4d24b3e6b",
+    "ci_run_id": 46421823045,
+    "ci_conclusion": "success",
     "upstream_batch55_full": {
       "status": "passed",
       "producer_commit": "f457b85c5b36ab035fcac982fd6365943df19758",
@@ -199,6 +201,11 @@
         "bytes": 773122,
         "sha256": "5695351237dc031cb8094dff42f0007f26e8743087a1eb948f2f216821526226"
       }
+    },
+    "native_evidence": {
+      "path": "compiler/validation/batch56-native-core-2026-11-30.json",
+      "bytes": 147465,
+      "sha256": "17656d9ca27eb4ff2031d9f90b924edcb943dce6edf4bca086846087592c744d"
     }
   },
   "report_line_template": "SH-3工作包：已完成{completed}/8、剩余{remaining}；原稿覆盖：51批125/394→52批125/394→53批135/394→本批{accepted}/394。",

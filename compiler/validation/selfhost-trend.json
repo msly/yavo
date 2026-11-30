@@ -178,7 +178,12 @@
         "sha256": "1bdd6535cfa084708e4211d5d437424b52d5232313a49cdd6618c107873ce844"
       },
       "performance_exclusion_reason": "Shared server; native CI observations retain separate runner/method/load identities.",
-      "size_identity_status": "valid stage2/stage3 C and binary fixed point; separate worktree path embeddings retained"
+      "size_identity_status": "valid stage2/stage3 C and binary fixed point; separate worktree path embeddings retained",
+      "native_ci_evidence": {
+        "path": "compiler/validation/batch56-native-core-2026-11-30.json",
+        "bytes": 147465,
+        "sha256": "17656d9ca27eb4ff2031d9f90b924edcb943dce6edf4bca086846087592c744d"
+      }
     }
   ],
   "paired_measurement_correction": "compiler/validation/batch53-metrics-correction-2026-11-28.json",
@@ -1213,6 +1218,427 @@
               "affinity": null,
               "isolation_evidence": "separate GitHub job; no per-sample foreign-build audit",
               "eligible_for_controlled_performance_trend": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "batch": 56,
+      "source": "compiler/validation/batch56-native-core-2026-11-30.json",
+      "source_identity": {
+        "path": "compiler/validation/batch56-native-core-2026-11-30.json",
+        "bytes": 147465,
+        "sha256": "17656d9ca27eb4ff2031d9f90b924edcb943dce6edf4bca086846087592c744d"
+      },
+      "run_id": 46421823045,
+      "head_sha": "e80ac31878f6dcd9f6fb806f0338a4f4d24b3e6b",
+      "scope": "Producer-bound GitHub-hosted observations. Five frontend samples and one backend observation; distinct from the controlled paired benchmark. Shared-server local timing/RSS remains unqualified.",
+      "platforms": {
+        "linux": {
+          "environment_qualification": {
+            "status": "github_hosted_observation",
+            "github_hosted": true,
+            "run_id": "46421823045",
+            "run_attempt": "1",
+            "head_sha": "e80ac31878f6dcd9f6fb806f0338a4f4d24b3e6b",
+            "runner_os": "Linux",
+            "runner_arch": "X64",
+            "runner_name": "GitHub Actions 1000001294",
+            "image_os": "ubuntu24",
+            "image_version": "20261122.23.1",
+            "cpu_model": "Intel(R) Xeon(R) 6975P-C",
+            "cpu_model_source": "/proc/cpuinfo",
+            "cpu_count": 4,
+            "affinity": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "isolation_evidence": "separate GitHub job; no per-sample foreign-build audit",
+            "eligible_for_controlled_performance_trend": false
+          },
+          "frontend": {
+            "samples": 5,
+            "p50_seconds": 0.05683225499998912,
+            "p95_seconds": 0.05693669099997578,
+            "peak_rss_bytes": 30568448,
+            "rss_observations": 5
+          },
+          "backend_seconds": 7.337442808999981,
+          "backend_peak_process_memory_bytes": 209326080,
+          "memory_scope": "Windows: GetProcessMemoryInfo PeakWorkingSetSize of the retained waited-child handle; POSIX: wait4 ru_maxrss of the waited child (Python launcher floor can remain). Both are single-process OS peaks, not a process-tree sum; the measurement process does not parse the Full receipt; null and explicit reason on unavailable queries",
+          "compiler": {
+            "path": "/home/runner/work/yavo/yavo/compiler/target/ci/selfhost/run-7nv2pr3s/stages/stage2/yavo-selfhost",
+            "bytes": 765320,
+            "sha256": "64aa2bca53c5a459f572e7c6261aab3c0693f576a4f73f3a58aaa0ee10bd1ddd"
+          },
+          "generated_c": {
+            "path": "/home/runner/work/yavo/yavo/compiler/target/ci/selfhost/run-7nv2pr3s/stages/stage3/yavo-selfhost.c",
+            "bytes": 1550746,
+            "sha256": "68f0c54f6252f6e48e9b8f3a05aae9dca1a9a7395043fc14d269402e47488817"
+          },
+          "frontend_load_observations": [
+            {
+              "before": {
+                "timestamp_utc": "2026-11-30T12:48:46.316894+00:00",
+                "load_average": [
+                  1.09326171875,
+                  0.6279296875,
+                  0.2529296875
+                ]
+              },
+              "after": {
+                "timestamp_utc": "2026-11-30T12:48:46.374419+00:00",
+                "load_average": [
+                  1.09326171875,
+                  0.6279296875,
+                  0.2529296875
+                ]
+              }
+            },
+            {
+              "before": {
+                "timestamp_utc": "2026-11-30T12:48:46.376022+00:00",
+                "load_average": [
+                  1.09326171875,
+                  0.6279296875,
+                  0.2529296875
+                ]
+              },
+              "after": {
+                "timestamp_utc": "2026-11-30T12:48:46.433374+00:00",
+                "load_average": [
+                  1.09326171875,
+                  0.6279296875,
+                  0.2529296875
+                ]
+              }
+            },
+            {
+              "before": {
+                "timestamp_utc": "2026-11-30T12:48:46.434931+00:00",
+                "load_average": [
+                  1.09326171875,
+                  0.6279296875,
+                  0.2529296875
+                ]
+              },
+              "after": {
+                "timestamp_utc": "2026-11-30T12:48:46.492328+00:00",
+                "load_average": [
+                  1.09326171875,
+                  0.6279296875,
+                  0.2529296875
+                ]
+              }
+            },
+            {
+              "before": {
+                "timestamp_utc": "2026-11-30T12:48:46.494136+00:00",
+                "load_average": [
+                  1.09326171875,
+                  0.6279296875,
+                  0.2529296875
+                ]
+              },
+              "after": {
+                "timestamp_utc": "2026-11-30T12:48:46.551698+00:00",
+                "load_average": [
+                  1.09326171875,
+                  0.6279296875,
+                  0.2529296875
+                ]
+              }
+            },
+            {
+              "before": {
+                "timestamp_utc": "2026-11-30T12:48:46.553321+00:00",
+                "load_average": [
+                  1.09326171875,
+                  0.6279296875,
+                  0.2529296875
+                ]
+              },
+              "after": {
+                "timestamp_utc": "2026-11-30T12:48:46.610516+00:00",
+                "load_average": [
+                  1.09326171875,
+                  0.6279296875,
+                  0.2529296875
+                ]
+              }
+            }
+          ],
+          "backend_load_observations": {
+            "before": {
+              "timestamp_utc": "2026-11-30T12:48:46.612122+00:00",
+              "load_average": [
+                1.09326171875,
+                0.6279296875,
+                0.2529296875
+              ]
+            },
+            "after": {
+              "timestamp_utc": "2026-11-30T12:48:53.950172+00:00",
+              "load_average": [
+                1.078125,
+                0.640625,
+                0.26171875
+              ]
+            }
+          }
+        },
+        "macos": {
+          "environment_qualification": {
+            "status": "github_hosted_observation",
+            "github_hosted": true,
+            "run_id": "46421823045",
+            "run_attempt": "1",
+            "head_sha": "e80ac31878f6dcd9f6fb806f0338a4f4d24b3e6b",
+            "runner_os": "macOS",
+            "runner_arch": "ARM64",
+            "runner_name": "GitHub Actions 1000001296",
+            "image_os": "macos15",
+            "image_version": "20261123.0558.1",
+            "cpu_model": "Apple M1 (Virtual)",
+            "cpu_model_source": "sysctl machdep.cpu.brand_string",
+            "cpu_count": 3,
+            "affinity": null,
+            "isolation_evidence": "separate GitHub job; no per-sample foreign-build audit",
+            "eligible_for_controlled_performance_trend": false
+          },
+          "frontend": {
+            "samples": 5,
+            "p50_seconds": 0.11125125000000935,
+            "p95_seconds": 0.1417515420000086,
+            "peak_rss_bytes": 38715392,
+            "rss_observations": 5
+          },
+          "backend_seconds": 11.526612499999999,
+          "backend_peak_process_memory_bytes": 240353280,
+          "memory_scope": "Windows: GetProcessMemoryInfo PeakWorkingSetSize of the retained waited-child handle; POSIX: wait4 ru_maxrss of the waited child (Python launcher floor can remain). Both are single-process OS peaks, not a process-tree sum; the measurement process does not parse the Full receipt; null and explicit reason on unavailable queries",
+          "compiler": {
+            "path": "/Users/runner/work/yavo/yavo/compiler/target/ci/selfhost/run-pkj3ng7w/stages/stage2/yavo-selfhost",
+            "bytes": 701040,
+            "sha256": "5519387cec849cfd4183d5b0293b1a9dd56236e2f4b1e53d4c33c83c17ab59da"
+          },
+          "generated_c": {
+            "path": "/Users/runner/work/yavo/yavo/compiler/target/ci/selfhost/run-pkj3ng7w/stages/stage3/yavo-selfhost.c",
+            "bytes": 1550757,
+            "sha256": "bfd5e54b5da0ef858a34db5a0156d6368be9ac92bd9dabfc2e9ac4476624f63b"
+          },
+          "frontend_load_observations": [
+            {
+              "before": {
+                "timestamp_utc": "2026-11-30T12:51:03.790625+00:00",
+                "load_average": [
+                  7.42041015625,
+                  19.84228515625,
+                  12.7236328125
+                ]
+              },
+              "after": {
+                "timestamp_utc": "2026-11-30T12:51:03.934806+00:00",
+                "load_average": [
+                  7.42041015625,
+                  19.84228515625,
+                  12.7236328125
+                ]
+              }
+            },
+            {
+              "before": {
+                "timestamp_utc": "2026-11-30T12:51:03.936825+00:00",
+                "load_average": [
+                  7.42041015625,
+                  19.84228515625,
+                  12.7236328125
+                ]
+              },
+              "after": {
+                "timestamp_utc": "2026-11-30T12:51:04.037001+00:00",
+                "load_average": [
+                  7.42041015625,
+                  19.84228515625,
+                  12.7236328125
+                ]
+              }
+            },
+            {
+              "before": {
+                "timestamp_utc": "2026-11-30T12:51:04.038664+00:00",
+                "load_average": [
+                  7.42041015625,
+                  19.84228515625,
+                  12.7236328125
+                ]
+              },
+              "after": {
+                "timestamp_utc": "2026-11-30T12:51:04.152426+00:00",
+                "load_average": [
+                  7.42041015625,
+                  19.84228515625,
+                  12.7236328125
+                ]
+              }
+            },
+            {
+              "before": {
+                "timestamp_utc": "2026-11-30T12:51:04.153938+00:00",
+                "load_average": [
+                  7.42041015625,
+                  19.84228515625,
+                  12.7236328125
+                ]
+              },
+              "after": {
+                "timestamp_utc": "2026-11-30T12:51:04.227683+00:00",
+                "load_average": [
+                  7.42041015625,
+                  19.84228515625,
+                  12.7236328125
+                ]
+              }
+            },
+            {
+              "before": {
+                "timestamp_utc": "2026-11-30T12:51:04.229151+00:00",
+                "load_average": [
+                  7.42041015625,
+                  19.84228515625,
+                  12.7236328125
+                ]
+              },
+              "after": {
+                "timestamp_utc": "2026-11-30T12:51:04.346991+00:00",
+                "load_average": [
+                  7.42041015625,
+                  19.84228515625,
+                  12.7236328125
+                ]
+              }
+            }
+          ],
+          "backend_load_observations": {
+            "before": {
+              "timestamp_utc": "2026-11-30T12:51:04.348284+00:00",
+              "load_average": [
+                7.42041015625,
+                19.84228515625,
+                12.7236328125
+              ]
+            },
+            "after": {
+              "timestamp_utc": "2026-11-30T12:51:15.886475+00:00",
+              "load_average": [
+                11.70849609375,
+                20.35595703125,
+                12.9892578125
+              ]
+            }
+          }
+        },
+        "windows": {
+          "environment_qualification": {
+            "status": "github_hosted_observation",
+            "github_hosted": true,
+            "run_id": "46421823045",
+            "run_attempt": "1",
+            "head_sha": "e80ac31878f6dcd9f6fb806f0338a4f4d24b3e6b",
+            "runner_os": "Windows",
+            "runner_arch": "X64",
+            "runner_name": "GitHub Actions 1000001295",
+            "image_os": null,
+            "image_version": null,
+            "cpu_model": "AMD64 Family 26 Model 2 Stepping 1, AuthenticAMD",
+            "cpu_model_source": "platform.processor/PROCESSOR_IDENTIFIER",
+            "cpu_count": 4,
+            "affinity": null,
+            "isolation_evidence": "separate GitHub job; no per-sample foreign-build audit",
+            "eligible_for_controlled_performance_trend": false
+          },
+          "frontend": {
+            "samples": 5,
+            "p50_seconds": 0.047000000000025466,
+            "p95_seconds": 0.06299999999998818,
+            "peak_rss_bytes": 33820672,
+            "rss_observations": 5
+          },
+          "backend_seconds": 5.875,
+          "backend_peak_process_memory_bytes": 20324352,
+          "memory_scope": "Windows: GetProcessMemoryInfo PeakWorkingSetSize of the retained waited-child handle; POSIX: wait4 ru_maxrss of the waited child (Python launcher floor can remain). Both are single-process OS peaks, not a process-tree sum; the measurement process does not parse the Full receipt; null and explicit reason on unavailable queries",
+          "compiler": {
+            "path": "D:\\a\\yavo\\yavo\\compiler\\target\\ci\\selfhost\\run-b5layd4t\\stages\\stage2\\yavo-selfhost.exe",
+            "bytes": 919040,
+            "sha256": "b3a6729cfb9ea3e37155fe529db6557cf604ecf46b986f2c73e087ebfb45f9b8"
+          },
+          "generated_c": {
+            "path": "D:\\a\\yavo\\yavo\\compiler\\target\\ci\\selfhost\\run-b5layd4t\\stages\\stage3\\yavo-selfhost.c",
+            "bytes": 1550713,
+            "sha256": "3d730cd225c9846c7a67531835b2de9104da7e0e90cd71851b2b4495ea525854"
+          },
+          "frontend_load_observations": [
+            {
+              "before": {
+                "timestamp_utc": "2026-11-30T12:51:59.069947+00:00",
+                "load_average": null
+              },
+              "after": {
+                "timestamp_utc": "2026-11-30T12:51:59.131900+00:00",
+                "load_average": null
+              }
+            },
+            {
+              "before": {
+                "timestamp_utc": "2026-11-30T12:51:59.131900+00:00",
+                "load_average": null
+              },
+              "after": {
+                "timestamp_utc": "2026-11-30T12:51:59.193938+00:00",
+                "load_average": null
+              }
+            },
+            {
+              "before": {
+                "timestamp_utc": "2026-11-30T12:51:59.194256+00:00",
+                "load_average": null
+              },
+              "after": {
+                "timestamp_utc": "2026-11-30T12:51:59.258006+00:00",
+                "load_average": null
+              }
+            },
+            {
+              "before": {
+                "timestamp_utc": "2026-11-30T12:51:59.259509+00:00",
+                "load_average": null
+              },
+              "after": {
+                "timestamp_utc": "2026-11-30T12:51:59.320280+00:00",
+                "load_average": null
+              }
+            },
+            {
+              "before": {
+                "timestamp_utc": "2026-11-30T12:51:59.320749+00:00",
+                "load_average": null
+              },
+              "after": {
+                "timestamp_utc": "2026-11-30T12:51:59.383939+00:00",
+                "load_average": null
+              }
+            }
+          ],
+          "backend_load_observations": {
+            "before": {
+              "timestamp_utc": "2026-11-30T12:51:59.383939+00:00",
+              "load_average": null
+            },
+            "after": {
+              "timestamp_utc": "2026-11-30T12:52:05.263116+00:00",
+              "load_average": null
             }
           }
         }
