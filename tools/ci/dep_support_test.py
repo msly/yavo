@@ -1,11 +1,56 @@
 #!/usr/bin/env python3
 """Check application configuration isolation and the differing TSV/path layout."""
+import importlib
 from pathlib import Path
 import sys
 import tempfile
+from unittest.mock import patch
 
 sys.dont_write_bytecode = True
 import dep_support
+
+
+def dynamic_windows_dependency(check):
+    """Exercise the real loader and wait entry, stopping before any Win32 API."""
+    search_path = [entry for entry in sys.path if Path(entry or ".").resolve() != dep_support.CI.resolve()]
+    previous = sys.modules.pop("windows_support", None)
+    try:
+        with patch.object(sys, "path", search_path):
+            try:
+                importlib.import_module("windows_support")
+            except ModuleNotFoundError as error:
+                check("isolated_entry_rejects_bare_sibling_import", error.name == "windows_support")
+            else:
+                check("isolated_entry_rejects_bare_sibling_import", False)
+            csv_boot = dep_support.load_module("isolated_csv_boot", dep_support.ROOT / "selfhost/csv_application.py")
+            dep_boot = dep_support.create_bootstrap()
+            for label, support in (("csv", csv_boot._support()), ("dep", dep_boot._support())):
+                before = list(sys.path)
+                helper = support._windows_support()
+                expected = (dep_support.CI / "windows_support.py").resolve()
+                check(label + "_dynamic_sibling_identity", Path(helper.__file__).resolve() == expected)
+                check(label + "_sibling_bound_input", support.input_identities()[str(expected)] == support.digest(expected))
+
+                class WaitBoundaryReached(Exception):
+                    pass
+
+                class StopBeforeWait:
+                    def wait(self, timeout):
+                        raise WaitBoundaryReached
+
+                # Only select the branch and reach process.wait. No handle query,
+                # pipe API or mocked successful RSS measurement is permitted here.
+                with patch.object(sys, "platform", "win32"):
+                    try:
+                        support._wait_process(StopBeforeWait(), 1)
+                    except WaitBoundaryReached:
+                        check(label + "_dynamic_wait_entry", True)
+                    else:
+                        check(label + "_dynamic_wait_entry", False)
+                check(label + "_dynamic_path_unchanged", sys.path == before)
+    finally:
+        if previous is not None:
+            sys.modules["windows_support"] = previous
 
 
 def main():
@@ -15,6 +60,8 @@ def main():
         if not passed:
             raise AssertionError(name)
         checks.append(name)
+
+    dynamic_windows_dependency(check)
 
     # Hold a live CSV runner while loading both dep runners, then load CSV again.
     csv_before = dep_support.load_module("csv_before_dep", dep_support.CI / "csv_check.py")

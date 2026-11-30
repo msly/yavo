@@ -69,7 +69,7 @@ def create_support():
                  support.TESTS / "cases.json", support.TESTS / "oracle.py",
                  support.TESTS / "oracle-freeze.json",
                  ROOT / "compiler/runtime/yavo_rt.h", ROOT / "compiler/toolchain.lock",
-                 CI / "test_summary.py", CI / "csv_support.py", CI / "csv_check.py",
+                 CI / "test_summary.py", CI / "csv_support.py", CI / "windows_support.py", CI / "csv_check.py",
                  CI / "csv_sanitize.py", ROOT / "selfhost/csv_application.py",
                  CI / "dep_check.py", CI / "dep_support_test.py",
                  ROOT / "selfhost/dep_application.py",

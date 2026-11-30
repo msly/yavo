@@ -21,6 +21,19 @@ TESTS = APP / "tests"
 CONTROLS = ROOT / "examples/test-summary/tests"
 HEADER = "file\tcolumns\trows\tbytes\n"
 USAGE = "Usage: yavo-csv-check [--] [FILE...]\n"
+_WINDOWS_SUPPORT = None
+
+
+def _windows_support():
+    """Load our sibling dependency even when this file is loaded by absolute path."""
+    global _WINDOWS_SUPPORT
+    if _WINDOWS_SUPPORT is None:
+        path = Path(__file__).with_name("windows_support.py")
+        spec = importlib.util.spec_from_file_location("csv_windows_support", path)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        _WINDOWS_SUPPORT = module
+    return _WINDOWS_SUPPORT
 
 
 def sha(data):
@@ -107,7 +120,8 @@ def frozen_oracle():
 
 
 def input_identities(include_app=True):
-    files = [Path(__file__).resolve(), APP / "SPEC.md", TESTS / "cases.json",
+    files = [Path(__file__).resolve(), Path(__file__).with_name("windows_support.py").resolve(),
+             APP / "SPEC.md", TESTS / "cases.json",
              TESTS / "oracle.py", TESTS / "oracle-freeze.json",
              ROOT / "compiler/runtime/yavo_rt.h", ROOT / "compiler/toolchain.lock",
              ROOT / "tools/ci/test_summary.py",
@@ -216,7 +230,7 @@ def materialize(case, directory, contents, absolute_root=None):
 def _wait_process(process, timeout):
     """Reap exactly this child without losing its wait4 resource usage."""
     if sys.platform == "win32":
-        import windows_support
+        windows_support = _windows_support()
         code = process.wait(timeout=timeout)
         try:
             memory = windows_support.peak_working_set(process)
@@ -276,7 +290,7 @@ def execute(argv, directory, cwd, environment, overrides, timeout, stdin=None, s
     memory_measurement = "unavailable: command did not start or was not reaped"
     try:
         if stdin_error == "win32-pipe-write-end":
-            import windows_support
+            windows_support = _windows_support()
             stdin_fixture = windows_support.unreadable_stdin_pipe()
             child_stdin, stdin_record = stdin_fixture.__enter__()
         elif stdin_error:
