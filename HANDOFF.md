@@ -4,7 +4,7 @@
 
 ## 1. 一句话状态
 
-**第55批本机Core通过，三平台Full待执行。** 递归组合类型统一保留完整成员类型，支持完整元组、拥有载荷、容器/Optional/Result组合及统一析构。新增36项合同、38项原路径原字节unsupported迁移；原稿覆盖**135→152/394（38.58%，+17）**，独立模块图**68→75/224（+7）**。覆盖不是阻塞模型预测：7个新增独立原稿已完成Debug/Release执行；另2个候选仍缺`io.readLine`，明确保留U0001。
+**第55批本机Core通过，三平台Full待完成。** 递归组合类型统一保留完整成员类型，支持完整元组、拥有载荷、容器/Optional/Result组合及统一析构。新增36项合同、38项原路径原字节unsupported迁移；原稿覆盖**135→152/394（38.58%，+17）**，独立模块图**68→75/224（+7）**。覆盖不是阻塞模型预测：7个新增独立原稿已完成Debug/Release执行；另2个候选仍缺`io.readLine`，明确保留U0001。
 
 本机Core158/158、辅助13/13，C及二进制固定点通过；全部fixture分类1242/1242，另3项组装源码由Core覆盖；阻塞校准452/0/3。独立借用审查64个负例全部拒绝，20个正例中11接受、8既有U边界、1既有不可达match分支来源过度合并。审查修复了嵌套Slice存储来源、`??`临时fallback、`take`借用状态及多实参求值锁四类问题。[验证索引](compiler/validation/batch55-delivery-2026-11-30.json)记录精确身份、原稿差集和失败修正；[机制与边界](docs/batch55-composites.md)。
 
@@ -15,6 +15,8 @@
 首轮Full的macOS新增缓存套件暴露Mach-O签名嵌入随机临时输出名；已改为独立临时目录内固定basename并升级缓存schema，原字节断言保留。Windows有限panic用例被统一100ms期限误分为超时，现有限失败用5s、无限循环仍100ms。局部修复回归4+1通过，修正head的三平台Full仍待完成。[失败与修正证据](compiler/validation/batch55-ci-corrections-2026-11-30.json)。
 
 第二轮已确认macOS缓存套件Debug/Release各18/18，Windows扩展Rust套件通过；随后macOS故障注入头因`_DARWIN_C_SOURCE`晚于首个libc include导致NSIG/mkdtemp声明缺失。修复仅提前测试头的Apple宏，生产runtime未改；原头反例、四个交叉编译正例及Linux原控制通过，等待第三轮原生Full。[补充证据](compiler/validation/batch55-darwin-fault-header-2026-11-30.json)。
+
+第三轮macOS缓存及conformance已在Debug/Release通过，写入故障注入测试发现同类libc宏顺序遗漏。静态清点后补齐最后一个包装器；旧头反例、两模式macOS交叉编译和Linux原控制通过。Full/native Cargo增加`--no-fail-fast`，失败退出保留且继续收集其他套件结果。第四轮原生Full待完成。[修正证据](compiler/validation/batch55-darwin-write-prelude-2026-11-30.json)。
 
 ### 本批平台缺口与补齐状态
 

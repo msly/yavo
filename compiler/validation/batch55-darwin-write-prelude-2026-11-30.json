@@ -1,0 +1,435 @@
+{
+  "schema": "yavo-batch55-darwin-write-prelude-correction/1",
+  "recorded_at_utc": "2026-11-30T10:07:50.015822+00:00",
+  "status": "local_targeted_passed_native_full_pending",
+  "failed_run_url": "https://github.com/msly/yavo/actions/runs/46393903006",
+  "failed_run_id": 46393903006,
+  "failed_head": "50117d4613d1476e7f7501faaa27fcb393bda6cb",
+  "mechanism": "A C test prelude included libc before yavo_rt.h enabled _DARWIN_C_SOURCE. The SDK hid declarations used by the runtime. Enable the Apple feature macro before the first libc header in the existing write-fault test; preserve all EINTR, partial-write and zero-write assertions.",
+  "collection_change": "Use Cargo --no-fail-fast in both Full/native suite selections; retain failed exit and collect the remaining test targets after an earlier target fails.",
+  "validation_scope": "One Linux integration control, two successful macOS cross-compiles with the old-prelude negative, and two actual Python command-wrapper failure controls. No local macOS execution or qualified timing.",
+  "raw_receipt": {
+    "path": "compiler/target/batch55/p0-macos-fix/summary.json",
+    "bytes": 14021,
+    "sha256": "e8a06474bc7c09cfc7c9783926002cc076ff1eeba3faa297e2e1819b1947127e"
+  },
+  "evidence": {
+    "schema": "yavo-batch55-darwin-write-prelude-fix/1",
+    "status": "local_targeted_passed_native_ci_pending",
+    "failed_run": 46393903006,
+    "failed_head": "50117d4613d1476e7f7501faaa27fcb393bda6cb",
+    "runtime_before": {
+      "path": "/data1/workspace/github/workspace/yavo/compiler/runtime/yavo_rt.h",
+      "bytes": 89063,
+      "sha256": "4b490ca18f810211b35acca525e9ec1b1284e1488dd38d9ce6e391c78ac79b0a"
+    },
+    "reference_before": {
+      "path": "/data1/workspace/github/workspace/yavo/compiler/target/release/yavo",
+      "bytes": 2968056,
+      "sha256": "f0d0e3bca9aa61fbf273a30f5f47a891beb87cd183342e3feb5e3fdb9120df58"
+    },
+    "cross": [
+      {
+        "revision": "before",
+        "release": false,
+        "source": {
+          "path": "/data1/workspace/github/workspace/yavo/compiler/target/batch55/p0-macos-fix/before.c",
+          "bytes": 630,
+          "sha256": "bf210dde2a68a9fac43c76365c8d17a9791c2978798779f1429bec55fe500285"
+        },
+        "command": {
+          "argv": [
+            "/home/appops/.yavo/toolchains/zig-x86_64-linux-0.17.1/zig",
+            "cc",
+            "-target",
+            "aarch64-macos",
+            "-std=c17",
+            "-fno-strict-aliasing",
+            "-O0",
+            "-I",
+            "/data1/workspace/github/workspace/yavo/compiler/runtime",
+            "/data1/workspace/github/workspace/yavo/compiler/target/batch55/p0-macos-fix/before.c",
+            "-o",
+            "/data1/workspace/github/workspace/yavo/compiler/target/batch55/p0-macos-fix/before-debug.macho"
+          ],
+          "exit_code": 1,
+          "seconds": 0.16583088040351868,
+          "stdout": {
+            "path": "/data1/workspace/github/workspace/yavo/compiler/target/batch55/p0-macos-fix/before-debug.stdout",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "stderr": {
+            "path": "/data1/workspace/github/workspace/yavo/compiler/target/batch55/p0-macos-fix/before-debug.stderr",
+            "bytes": 1377,
+            "sha256": "9b320e7db8b34d42679ca09ccc92e41e0d7bc32d75da37f536c6c5381a0d2bb8"
+          }
+        }
+      },
+      {
+        "revision": "after",
+        "release": false,
+        "source": {
+          "path": "/data1/workspace/github/workspace/yavo/compiler/target/batch55/p0-macos-fix/after.c",
+          "bytes": 717,
+          "sha256": "11c4ceb55d8c0ef025408a5d4b1d3c023c87efc3cb5cb63d0c6f1da65101632d"
+        },
+        "command": {
+          "argv": [
+            "/home/appops/.yavo/toolchains/zig-x86_64-linux-0.17.1/zig",
+            "cc",
+            "-target",
+            "aarch64-macos",
+            "-std=c17",
+            "-fno-strict-aliasing",
+            "-O0",
+            "-I",
+            "/data1/workspace/github/workspace/yavo/compiler/runtime",
+            "/data1/workspace/github/workspace/yavo/compiler/target/batch55/p0-macos-fix/after.c",
+            "-o",
+            "/data1/workspace/github/workspace/yavo/compiler/target/batch55/p0-macos-fix/after-debug.macho"
+          ],
+          "exit_code": 0,
+          "seconds": 0.21629942767322063,
+          "stdout": {
+            "path": "/data1/workspace/github/workspace/yavo/compiler/target/batch55/p0-macos-fix/after-debug.stdout",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "stderr": {
+            "path": "/data1/workspace/github/workspace/yavo/compiler/target/batch55/p0-macos-fix/after-debug.stderr",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        },
+        "artifact": {
+          "path": "/data1/workspace/github/workspace/yavo/compiler/target/batch55/p0-macos-fix/after-debug.macho",
+          "bytes": 741712,
+          "sha256": "b281180ed5f64b27424247f1330ddf3a231c91a8816902af67f46886b1eb8069"
+        }
+      },
+      {
+        "revision": "after",
+        "release": true,
+        "source": {
+          "path": "/data1/workspace/github/workspace/yavo/compiler/target/batch55/p0-macos-fix/after.c",
+          "bytes": 717,
+          "sha256": "11c4ceb55d8c0ef025408a5d4b1d3c023c87efc3cb5cb63d0c6f1da65101632d"
+        },
+        "command": {
+          "argv": [
+            "/home/appops/.yavo/toolchains/zig-x86_64-linux-0.17.1/zig",
+            "cc",
+            "-target",
+            "aarch64-macos",
+            "-std=c17",
+            "-fno-strict-aliasing",
+            "-O2",
+            "-I",
+            "/data1/workspace/github/workspace/yavo/compiler/runtime",
+            "/data1/workspace/github/workspace/yavo/compiler/target/batch55/p0-macos-fix/after.c",
+            "-o",
+            "/data1/workspace/github/workspace/yavo/compiler/target/batch55/p0-macos-fix/after-release.macho"
+          ],
+          "exit_code": 0,
+          "seconds": 0.21626584418118,
+          "stdout": {
+            "path": "/data1/workspace/github/workspace/yavo/compiler/target/batch55/p0-macos-fix/after-release.stdout",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "stderr": {
+            "path": "/data1/workspace/github/workspace/yavo/compiler/target/batch55/p0-macos-fix/after-release.stderr",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        },
+        "artifact": {
+          "path": "/data1/workspace/github/workspace/yavo/compiler/target/batch55/p0-macos-fix/after-release.macho",
+          "bytes": 53072,
+          "sha256": "90b11544e76f91e999e87eda31315e329f042a24d5c0f7d1ff71b77a726e68c4"
+        }
+      }
+    ],
+    "macos_programs_executed": 0,
+    "source_before": {
+      "path": "/data1/workspace/github/workspace/yavo/compiler/target/batch55/p0-macos-fix/p0_regressions.before.rs",
+      "bytes": 9758,
+      "sha256": "1d26a7ad185ba1a58ff7c067136680071822c5d829114be8d3ae4ad04201c4d9"
+    },
+    "source_after": {
+      "path": "/data1/workspace/github/workspace/yavo/compiler/tests/p0_regressions.rs",
+      "bytes": 9845,
+      "sha256": "7991f1264825cbef1a0d5c9529ff0392cf66da5a02c65dbf16c44025a2326dbe"
+    },
+    "linux_control": {
+      "argv": [
+        "bash",
+        "-lc",
+        "source ../../.rust-build-tools/env.sh\ncargo test --manifest-path compiler/Cargo.toml --target-dir compiler/target/batch55-macho-fix --locked --offline --release --test p0_regressions runtime_retries_eintr_and_partial_writes_but_rejects_zero_writes -- --exact"
+      ],
+      "exit_code": 0,
+      "seconds": 1.3701320569962263,
+      "stdout": {
+        "path": "/data1/workspace/github/workspace/yavo/compiler/target/batch55/p0-macos-fix/linux-control.stdout",
+        "bytes": 189,
+        "sha256": "a4d7ab522758d847b8dc83dd9592fed7e39add3325b9ddf46f7582683e601a04"
+      },
+      "stderr": {
+        "path": "/data1/workspace/github/workspace/yavo/compiler/target/batch55/p0-macos-fix/linux-control.stderr",
+        "bytes": 510,
+        "sha256": "5e927a501edf3b994cb056d2f845e987ee7511922101b6f2fdd29ed8c5108ae8"
+      }
+    },
+    "cargo_help": {
+      "argv": [
+        "bash",
+        "-lc",
+        "source ../../.rust-build-tools/env.sh\ncargo test --help"
+      ],
+      "exit_code": 0,
+      "seconds": 0.03279407322406769,
+      "stdout": {
+        "path": "/data1/workspace/github/workspace/yavo/compiler/target/batch55/p0-macos-fix/cargo-help.stdout",
+        "bytes": 3422,
+        "sha256": "a750301c3a378d70ec9a29386e125e7c5c981387462805442e04b51dcda57502"
+      },
+      "stderr": {
+        "path": "/data1/workspace/github/workspace/yavo/compiler/target/batch55/p0-macos-fix/cargo-help.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "wrapper_commands": [
+      {
+        "suite": "full",
+        "exit_code": 1,
+        "status": "failed",
+        "commands": [
+          {
+            "label": "tests-debug",
+            "argv": [
+              "cargo",
+              "test",
+              "--locked",
+              "--offline",
+              "--no-fail-fast",
+              "--",
+              "--nocapture"
+            ]
+          },
+          {
+            "label": "tests-release",
+            "argv": [
+              "cargo",
+              "test",
+              "--locked",
+              "--offline",
+              "--no-fail-fast",
+              "--release",
+              "--",
+              "--nocapture"
+            ]
+          }
+        ]
+      },
+      {
+        "suite": "native",
+        "exit_code": 1,
+        "status": "failed",
+        "commands": [
+          {
+            "label": "tests-debug",
+            "argv": [
+              "cargo",
+              "test",
+              "--locked",
+              "--offline",
+              "--no-fail-fast",
+              "--bin",
+              "yavo",
+              "--test",
+              "p0",
+              "--test",
+              "alloc_check",
+              "--test",
+              "arena",
+              "--test",
+              "modules",
+              "--test",
+              "index_assignment",
+              "--test",
+              "mutref_returns",
+              "--test",
+              "borrow_provenance",
+              "--test",
+              "collections",
+              "--test",
+              "fix",
+              "--test",
+              "runtime_io_concurrency",
+              "--test",
+              "stdlib_io",
+              "--test",
+              "fs_create_new",
+              "--test",
+              "selfhost_blockers",
+              "--test",
+              "system",
+              "--test",
+              "build_cache",
+              "--test",
+              "conformance",
+              "--test",
+              "harness",
+              "--test",
+              "p0_regressions",
+              "--test",
+              "targets",
+              "--test",
+              "verify",
+              "--",
+              "--nocapture"
+            ]
+          },
+          {
+            "label": "tests-release",
+            "argv": [
+              "cargo",
+              "test",
+              "--locked",
+              "--offline",
+              "--no-fail-fast",
+              "--release",
+              "--bin",
+              "yavo",
+              "--test",
+              "p0",
+              "--test",
+              "alloc_check",
+              "--test",
+              "arena",
+              "--test",
+              "modules",
+              "--test",
+              "index_assignment",
+              "--test",
+              "mutref_returns",
+              "--test",
+              "borrow_provenance",
+              "--test",
+              "collections",
+              "--test",
+              "fix",
+              "--test",
+              "runtime_io_concurrency",
+              "--test",
+              "stdlib_io",
+              "--test",
+              "fs_create_new",
+              "--test",
+              "selfhost_blockers",
+              "--test",
+              "system",
+              "--test",
+              "build_cache",
+              "--test",
+              "conformance",
+              "--test",
+              "harness",
+              "--test",
+              "p0_regressions",
+              "--test",
+              "targets",
+              "--test",
+              "verify",
+              "--",
+              "--nocapture"
+            ]
+          }
+        ]
+      }
+    ],
+    "wrapper_source": {
+      "path": "/data1/workspace/github/workspace/yavo/tools/ci/run.py",
+      "bytes": 16175,
+      "sha256": "ab366f99544383cbf90a4356c6e9028fe622a4891fd6c239a9c075330a113724"
+    },
+    "static_runtime_wrapper_inventory": [
+      {
+        "path": "compiler/tests/common/fault_alloc.h",
+        "libc_precedes_runtime": true,
+        "darwin_macro_precedes_libc": true
+      },
+      {
+        "path": "compiler/tests/runtime_io_concurrency.c",
+        "libc_precedes_runtime": true,
+        "darwin_macro_precedes_libc": true
+      },
+      {
+        "path": "compiler/tests/p0_regressions.rs",
+        "libc_precedes_runtime": true,
+        "darwin_macro_precedes_libc": true
+      },
+      {
+        "path": "compiler/tests/arena_runtime.c",
+        "libc_precedes_runtime": false
+      },
+      {
+        "path": "tools/ci/system_runtime_probe.c",
+        "libc_precedes_runtime": false,
+        "condition": "child-probe branch includes only libc; runtime branch includes runtime first"
+      }
+    ],
+    "static_inventory_scope": "Tracked compiler/tests, tools and selfhost/tests .rs/.h/.c/.py runtime wrappers. Generated C fixtures include the runtime first; pure mock compilers do not include the runtime.",
+    "runtime_after": {
+      "path": "/data1/workspace/github/workspace/yavo/compiler/runtime/yavo_rt.h",
+      "bytes": 89063,
+      "sha256": "4b490ca18f810211b35acca525e9ec1b1284e1488dd38d9ce6e391c78ac79b0a"
+    },
+    "reference_after": {
+      "path": "/data1/workspace/github/workspace/yavo/compiler/target/release/yavo",
+      "bytes": 2968056,
+      "sha256": "f0d0e3bca9aa61fbf273a30f5f47a891beb87cd183342e3feb5e3fdb9120df58"
+    },
+    "runtime_unchanged": true,
+    "reference_unchanged": true,
+    "ci_log": {
+      "path": "/data1/workspace/github/workspace/yavo/compiler/target/batch55/ci-watch-final/job-141763933965-log.txt",
+      "bytes": 85239,
+      "sha256": "35498778ca067cb3e69d386ae11d070bc0ff14388afc0d1c5401a06f6f48289e"
+    },
+    "ci_suites": [
+      {
+        "suite": "build_cache",
+        "mode": "debug",
+        "line": "2026-11-30T09:56:02.2410090Z test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 88.42s"
+      },
+      {
+        "suite": "conformance",
+        "mode": "debug",
+        "line": "2026-11-30T09:56:02.2418960Z test result: ok. 8 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 3.00s"
+      },
+      {
+        "suite": "p0_regressions",
+        "mode": "debug",
+        "line": "2026-11-30T09:56:02.2520760Z test result: FAILED. 5 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.63s"
+      },
+      {
+        "suite": "build_cache",
+        "mode": "release",
+        "line": "2026-11-30T09:57:45.1479730Z test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.00s"
+      },
+      {
+        "suite": "conformance",
+        "mode": "release",
+        "line": "2026-11-30T09:57:45.1488650Z test result: ok. 8 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 2.74s"
+      },
+      {
+        "suite": "p0_regressions",
+        "mode": "release",
+        "line": "2026-11-30T09:57:45.1568450Z test result: FAILED. 5 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.69s"
+      }
+    ]
+  }
+}

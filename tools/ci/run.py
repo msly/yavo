@@ -251,7 +251,7 @@ def main():
             previous = COMPILER / "target/tmp/conformance-report.json"
             if previous.exists():
                 previous.unlink()
-            command = ["cargo", "test", "--locked", "--offline"]
+            command = ["cargo", "test", "--locked", "--offline", "--no-fail-fast"]
             if mode == "release":
                 command.append("--release")
             command.extend(selection + ["--", "--nocapture"])

@@ -230,6 +230,9 @@ fn runtime_retries_eintr_and_partial_writes_but_rejects_zero_writes() {
     let source = r#"
 #define _DEFAULT_SOURCE 1
 #define _XOPEN_SOURCE 700
+#if defined(__APPLE__) && !defined(_DARWIN_C_SOURCE)
+#define _DARWIN_C_SOURCE 1
+#endif
 #include <unistd.h>
 #include <errno.h>
 #include <stdlib.h>
