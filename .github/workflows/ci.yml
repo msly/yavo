@@ -133,7 +133,7 @@ jobs:
         env:
           YAVO_HOME: ${{ runner.temp }}/yavo-home
           YAVO_CACHE_DIR: ${{ runner.temp }}/yavo-cache
-        run: cargo test --manifest-path compiler/Cargo.toml --locked --offline --release --test borrow_provenance --test mutref_returns --test index_assignment
+        run: cargo test --manifest-path compiler/Cargo.toml --locked --offline --release --test borrow_provenance --test mutref_returns --test index_assignment --test generic_instances
       - name: Compile starter-guide examples and ownership diagnostics
         if: needs.plan.outputs.tier == 'full' && matrix.suite == 'full'
         env:

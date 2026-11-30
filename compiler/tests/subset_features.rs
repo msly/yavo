@@ -373,3 +373,33 @@ fn main() { let line = io.readLine() catch _ { return } }
     assert_eq!(code, 0, "{report}");
     assert!(report["blockers"]["io_read_line"].is_array(), "{report}");
 }
+
+#[test]
+fn batch58_generics_preserve_the_prior_profile_and_unknowns() {
+    let sources = [("main.yv", r#"
+struct Holder[T] { value: T }
+fn identity[T: Copy](x: T) -> T { return x }
+fn main() {
+    let value = Holder[String]{value: "ok".toString()}
+    println(value.value)
+    println(identity[int](3))
+}
+"#)];
+    let (before_code, before) = profile_at(&sources, "batch57");
+    let (after_code, after) = profile_at(&sources, "batch58");
+    assert_eq!((before_code, after_code), (0, 0));
+    for name in ["generics", "generic_construction", "generic_expressions"] {
+        assert!(before["blockers"].get(name).is_some(), "{before}");
+        assert!(after["blockers"].get(name).is_none(), "{after}");
+    }
+    assert_eq!(after["profile"], "selfhost-batch58-structural-v1");
+    assert_eq!(after["semantic_complete"], false);
+    assert!(!after["unknown"].as_array().unwrap().is_empty());
+}
+
+#[test]
+fn batch58_generics_keep_independent_container_boundaries() {
+    let report = fixture_at("unsupported/batch48_heap_copy_tuple_element.yv", "batch58");
+    assert!(report["blockers"]["heap_general"].is_array(), "{report}");
+    assert_eq!(report["semantic_complete"], false);
+}

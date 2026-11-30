@@ -1,0 +1,10 @@
+fn copyValue[T: Copy](x: T) -> T { return x }
+fn forward[T](x: sink T) -> T { return x }
+fn main() {
+    println(copyValue[int](7))
+    println(copyValue(true))
+    println(forward("alpha".toString()))
+    let pair = forward(("beta".toString(), 4))
+    println(pair.0)
+    println(pair.1)
+}

@@ -1,0 +1,9 @@
+fn flip[A: Copy, B: Copy](x: (A, B)) -> (B, A) { return (x.1, x.0) }
+fn optional[T: Copy](x: ?T) -> ?T { return x }
+fn main() {
+    let value = flip((7, true))
+    println(value.0)
+    println(value.1)
+    let maybe: ?int = some(4)
+    println(optional(maybe) ?? 0)
+}

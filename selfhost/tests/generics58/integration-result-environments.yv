@@ -1,0 +1,9 @@
+fn choose[T, E](x: sink T, failure: sink E, good: bool) -> T ! E {
+    if good { return ok(x) }
+    return err(failure)
+}
+fn main() {
+    println(choose[int, int](5, 9, true) catch _ => 0)
+    println(choose[String, int]("yes".toString(), 7, true) catch _ => "bad".toString())
+    println(choose[int, String](5, "no".toString(), false) catch error => error.len())
+}

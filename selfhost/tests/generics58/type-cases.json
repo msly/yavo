@@ -1,0 +1,419 @@
+{
+  "schema": "yavo-generics58-type-cases/1",
+  "status": "reference_checks_frozen_candidate_pending",
+  "description": "Type/parser-specific language contracts; candidate verification stays in a separate receipt. Function inference, queue replay and Result environments are covered by the separate integration cases.",
+  "cases": [
+    {
+      "id": "generics58_type_owned_nominal",
+      "kind": "run",
+      "file": "generics58/type-owned-nominal.yv",
+      "source_sha256": "0b6f36a67452bea8e72547ac10634ee87862849e32a03f116d4cc9441b0904ef",
+      "source_bytes": 405,
+      "reason": "Nested nominal arguments, owned tuple/vector fields and recursive clone/drop use concrete instance identity.",
+      "candidate_verified": false,
+      "candidate_status": "pending",
+      "expected_exit": 0,
+      "stdout": "payload\n7\nitem\n",
+      "stderr": "",
+      "output_basis": "Written from source before reference or candidate execution.",
+      "reference_check": {
+        "argv": [
+          "/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58/stage0-final",
+          "check",
+          "/data1/workspace/github/workspace/yavo-batch58/selfhost/tests/generics58/type-owned-nominal.yv",
+          "--json-diagnostics"
+        ],
+        "exit_code": 0,
+        "error_codes": [],
+        "stdout": "{\"diagnostics\":[],\"error_count\":0,\"file\":\"/data1/workspace/github/workspace/yavo-batch58/selfhost/tests/generics58/type-owned-nominal.yv\",\"schema\":\"yavo-diagnostics/p0\",\"source_sha256\":\"0b6f36a67452bea8e72547ac10634ee87862849e32a03f116d4cc9441b0904ef\",\"warning_count\":0}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "generics58_type_recursive_self",
+      "kind": "reject",
+      "file": "generics58/type-recursive-self.yv",
+      "source_sha256": "09e2b4843176e442a6dc0e275556fbc9cadc0fb8cb726947dc8d77520ee39515",
+      "source_bytes": 338,
+      "reason": "Stage0 checks generic field defaults before substitution; a bare generic self name in such a default annotation requires explicit type arguments.",
+      "candidate_verified": false,
+      "candidate_status": "pending",
+      "expected_exit": 1,
+      "diagnostic": "E0001",
+      "reference_diagnostic": "E0001",
+      "expectation_correction": {
+        "initial_assumption": "Bare self-name alias was expected to cover the field default declaration too.",
+        "observed_reference": "Frozen stage0 E0001 at the defaulted Vec[Tree] field; original source bytes preserved.",
+        "evidence": "compiler/target/batch58/types-probe/type-checks-v1.json"
+      },
+      "reference_check": {
+        "argv": [
+          "/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58/stage0-final",
+          "check",
+          "/data1/workspace/github/workspace/yavo-batch58/selfhost/tests/generics58/type-recursive-self.yv",
+          "--json-diagnostics"
+        ],
+        "exit_code": 1,
+        "error_codes": [
+          "E0001"
+        ],
+        "stdout": "{\"diagnostics\":[{\"code\":\"E0001\",\"column\":19,\"end_column\":23,\"end_line\":3,\"file\":\"/data1/workspace/github/workspace/yavo-batch58/selfhost/tests/generics58/type-recursive-self.yv\",\"fixes\":[],\"line\":3,\"message\":\"`Tree` is generic: write its type arguments, e.g. `Tree[int]`\",\"notes\":[],\"primary\":{\"column\":19,\"end\":52,\"end_column\":23,\"end_line\":3,\"file\":\"/data1/workspace/github/workspace/yavo-batch58/selfhost/tests/generics58/type-recursive-self.yv\",\"line\":3,\"start\":48},\"severity\":\"ERROR\"}],\"error_count\":1,\"file\":\"/data1/workspace/github/workspace/yavo-batch58/selfhost/tests/generics58/type-recursive-self.yv\",\"schema\":\"yavo-diagnostics/p0\",\"source_sha256\":\"09e2b4843176e442a6dc0e275556fbc9cadc0fb8cb726947dc8d77520ee39515\",\"warning_count\":0}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "generics58_type_recursive_explicit",
+      "kind": "run",
+      "file": "generics58/type-recursive-explicit.yv",
+      "source_sha256": "acb5f5963b7d969c0cab3b801d0410341e1295cc09a4b30b3681e4ded2c49111",
+      "source_bytes": 417,
+      "reason": "Bare self-name resolves inside instantiated fields; Vec makes recursion indirect, and concrete closed defaults stay valid. Both int and owned String instances are cloned or destroyed.",
+      "candidate_verified": false,
+      "candidate_status": "pending",
+      "expected_exit": 0,
+      "stdout": "3\n4\nbranch\n",
+      "stderr": "",
+      "output_basis": "Written from source before reference or candidate execution.",
+      "reference_check": {
+        "argv": [
+          "/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58/stage0-final",
+          "check",
+          "/data1/workspace/github/workspace/yavo-batch58/selfhost/tests/generics58/type-recursive-explicit.yv",
+          "--json-diagnostics"
+        ],
+        "exit_code": 0,
+        "error_codes": [],
+        "stdout": "{\"diagnostics\":[],\"error_count\":0,\"file\":\"/data1/workspace/github/workspace/yavo-batch58/selfhost/tests/generics58/type-recursive-explicit.yv\",\"schema\":\"yavo-diagnostics/p0\",\"source_sha256\":\"acb5f5963b7d969c0cab3b801d0410341e1295cc09a4b30b3681e4ded2c49111\",\"warning_count\":0}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "generics58_type_bounds_product",
+      "kind": "run",
+      "file": "generics58/type-bounds-product.yv",
+      "source_sha256": "b102457e49c2f57224e6cd6fed36e455480f28e4f76c178470c3c8b6007f5a28",
+      "source_bytes": 337,
+      "reason": "Copy/Eq/Ord hold recursively for tuple arguments, bool satisfies Ord, and payload-free enum satisfies Eq without adding tuple operators.",
+      "candidate_verified": false,
+      "candidate_status": "pending",
+      "expected_exit": 0,
+      "stdout": "5\ntrue\ntrue\n",
+      "stderr": "",
+      "output_basis": "Written from source before reference or candidate execution.",
+      "reference_check": {
+        "argv": [
+          "/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58/stage0-final",
+          "check",
+          "/data1/workspace/github/workspace/yavo-batch58/selfhost/tests/generics58/type-bounds-product.yv",
+          "--json-diagnostics"
+        ],
+        "exit_code": 0,
+        "error_codes": [],
+        "stdout": "{\"diagnostics\":[],\"error_count\":0,\"file\":\"/data1/workspace/github/workspace/yavo-batch58/selfhost/tests/generics58/type-bounds-product.yv\",\"schema\":\"yavo-diagnostics/p0\",\"source_sha256\":\"b102457e49c2f57224e6cd6fed36e455480f28e4f76c178470c3c8b6007f5a28\",\"warning_count\":0}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "generics58_type_unused_template",
+      "kind": "run",
+      "file": "generics58/type-unused-template.yv",
+      "source_sha256": "93f350c1152ccdb6d72bf9ca9a9100ad86cad6e5a8a44346d966e57857497e77",
+      "source_bytes": 68,
+      "reason": "An uninstantiated template field is deferred and contributes no runtime layout.",
+      "candidate_verified": false,
+      "candidate_status": "pending",
+      "expected_exit": 0,
+      "stdout": "1\n",
+      "stderr": "",
+      "output_basis": "Written from source before reference or candidate execution.",
+      "reference_check": {
+        "argv": [
+          "/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58/stage0-final",
+          "check",
+          "/data1/workspace/github/workspace/yavo-batch58/selfhost/tests/generics58/type-unused-template.yv",
+          "--json-diagnostics"
+        ],
+        "exit_code": 0,
+        "error_codes": [],
+        "stdout": "{\"diagnostics\":[],\"error_count\":0,\"file\":\"/data1/workspace/github/workspace/yavo-batch58/selfhost/tests/generics58/type-unused-template.yv\",\"schema\":\"yavo-diagnostics/p0\",\"source_sha256\":\"93f350c1152ccdb6d72bf9ca9a9100ad86cad6e5a8a44346d966e57857497e77\",\"warning_count\":0}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "generics58_type_duplicate_parameter",
+      "kind": "reject",
+      "file": "generics58/type-duplicate-parameter.yv",
+      "source_sha256": "ce7c2ef487d02d96c6b51d744c1a6b38b6904621897b3aea7c7b01d00068c0e1",
+      "source_bytes": 48,
+      "reason": "Template parameter declarations are validated even when the body is never instantiated.",
+      "candidate_verified": false,
+      "candidate_status": "pending",
+      "expected_exit": 1,
+      "diagnostic": "E0011",
+      "reference_diagnostic": "E0011",
+      "reference_check": {
+        "argv": [
+          "/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58/stage0-final",
+          "check",
+          "/data1/workspace/github/workspace/yavo-batch58/selfhost/tests/generics58/type-duplicate-parameter.yv",
+          "--json-diagnostics"
+        ],
+        "exit_code": 1,
+        "error_codes": [
+          "E0011"
+        ],
+        "stdout": "{\"diagnostics\":[{\"code\":\"E0011\",\"column\":20,\"end_column\":21,\"end_line\":1,\"file\":\"/data1/workspace/github/workspace/yavo-batch58/selfhost/tests/generics58/type-duplicate-parameter.yv\",\"fixes\":[],\"line\":1,\"message\":\"type parameter `T` is declared more than once\",\"notes\":[],\"primary\":{\"column\":20,\"end\":20,\"end_column\":21,\"end_line\":1,\"file\":\"/data1/workspace/github/workspace/yavo-batch58/selfhost/tests/generics58/type-duplicate-parameter.yv\",\"line\":1,\"start\":19},\"severity\":\"ERROR\"}],\"error_count\":1,\"file\":\"/data1/workspace/github/workspace/yavo-batch58/selfhost/tests/generics58/type-duplicate-parameter.yv\",\"schema\":\"yavo-diagnostics/p0\",\"source_sha256\":\"ce7c2ef487d02d96c6b51d744c1a6b38b6904621897b3aea7c7b01d00068c0e1\",\"warning_count\":0}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "generics58_type_parameter_type_name",
+      "kind": "reject",
+      "file": "generics58/type-parameter-type-name.yv",
+      "source_sha256": "306f804fd326b49f15e033c9945757e6c41151e2e085bc5ce7a3fc68d7e7ec7e",
+      "source_bytes": 88,
+      "reason": "A generic parameter cannot shadow a declared nominal type.",
+      "candidate_verified": false,
+      "candidate_status": "pending",
+      "expected_exit": 1,
+      "diagnostic": "E0011",
+      "reference_diagnostic": "E0011",
+      "reference_check": {
+        "argv": [
+          "/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58/stage0-final",
+          "check",
+          "/data1/workspace/github/workspace/yavo-batch58/selfhost/tests/generics58/type-parameter-type-name.yv",
+          "--json-diagnostics"
+        ],
+        "exit_code": 1,
+        "error_codes": [
+          "E0011"
+        ],
+        "stdout": "{\"diagnostics\":[{\"code\":\"E0011\",\"column\":15,\"end_column\":23,\"end_line\":2,\"file\":\"/data1/workspace/github/workspace/yavo-batch58/selfhost/tests/generics58/type-parameter-type-name.yv\",\"fixes\":[],\"line\":2,\"message\":\"type parameter `Existing` has the name of a type\",\"notes\":[],\"primary\":{\"column\":15,\"end\":53,\"end_column\":23,\"end_line\":2,\"file\":\"/data1/workspace/github/workspace/yavo-batch58/selfhost/tests/generics58/type-parameter-type-name.yv\",\"line\":2,\"start\":45},\"severity\":\"ERROR\"}],\"error_count\":1,\"file\":\"/data1/workspace/github/workspace/yavo-batch58/selfhost/tests/generics58/type-parameter-type-name.yv\",\"schema\":\"yavo-diagnostics/p0\",\"source_sha256\":\"306f804fd326b49f15e033c9945757e6c41151e2e085bc5ce7a3fc68d7e7ec7e\",\"warning_count\":0}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "generics58_type_unknown_bound",
+      "kind": "reject",
+      "file": "generics58/type-unknown-bound.yv",
+      "source_sha256": "f1bac592a2883e187a0ca890e83efa800a0f796b5362ea5ee884920ad8eeee3d",
+      "source_bytes": 52,
+      "reason": "Unknown constraints are declaration errors, including on unused templates.",
+      "candidate_verified": false,
+      "candidate_status": "pending",
+      "expected_exit": 1,
+      "diagnostic": "E0010",
+      "reference_diagnostic": "E0010",
+      "reference_check": {
+        "argv": [
+          "/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58/stage0-final",
+          "check",
+          "/data1/workspace/github/workspace/yavo-batch58/selfhost/tests/generics58/type-unknown-bound.yv",
+          "--json-diagnostics"
+        ],
+        "exit_code": 1,
+        "error_codes": [
+          "E0010"
+        ],
+        "stdout": "{\"diagnostics\":[{\"code\":\"E0010\",\"column\":18,\"end_column\":25,\"end_line\":1,\"file\":\"/data1/workspace/github/workspace/yavo-batch58/selfhost/tests/generics58/type-unknown-bound.yv\",\"fixes\":[],\"line\":1,\"message\":\"cannot find the bound `Missing` (a protocol such as `Ord`, or an interface)\",\"notes\":[],\"primary\":{\"column\":18,\"end\":24,\"end_column\":25,\"end_line\":1,\"file\":\"/data1/workspace/github/workspace/yavo-batch58/selfhost/tests/generics58/type-unknown-bound.yv\",\"line\":1,\"start\":17},\"severity\":\"ERROR\"}],\"error_count\":1,\"file\":\"/data1/workspace/github/workspace/yavo-batch58/selfhost/tests/generics58/type-unknown-bound.yv\",\"schema\":\"yavo-diagnostics/p0\",\"source_sha256\":\"f1bac592a2883e187a0ca890e83efa800a0f796b5362ea5ee884920ad8eeee3d\",\"warning_count\":0}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "generics58_type_copy_owned",
+      "kind": "reject",
+      "file": "generics58/type-copy-owned.yv",
+      "source_sha256": "32f6a56fb55f9aedb12dc12c742771bb1f28fd452aa118eebe9dad721a7aa90c",
+      "source_bytes": 107,
+      "reason": "Concrete non-Copy owned types fail Copy constraints.",
+      "candidate_verified": false,
+      "candidate_status": "pending",
+      "expected_exit": 1,
+      "diagnostic": "E0001",
+      "reference_diagnostic": "E0001",
+      "reference_check": {
+        "argv": [
+          "/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58/stage0-final",
+          "check",
+          "/data1/workspace/github/workspace/yavo-batch58/selfhost/tests/generics58/type-copy-owned.yv",
+          "--json-diagnostics"
+        ],
+        "exit_code": 1,
+        "error_codes": [
+          "E0001"
+        ],
+        "stdout": "{\"diagnostics\":[{\"code\":\"E0001\",\"column\":24,\"end_column\":32,\"end_line\":2,\"file\":\"/data1/workspace/github/workspace/yavo-batch58/selfhost/tests/generics58/type-copy-owned.yv\",\"fixes\":[],\"line\":2,\"message\":\"`String` does not satisfy `T: Copy`, which `CopyOnly` requires\",\"notes\":[\"pass a copyable type, or remove the `Copy` bound and borrow the values instead\"],\"primary\":{\"column\":24,\"end\":69,\"end_column\":32,\"end_line\":2,\"file\":\"/data1/workspace/github/workspace/yavo-batch58/selfhost/tests/generics58/type-copy-owned.yv\",\"line\":2,\"start\":61},\"severity\":\"ERROR\"}],\"error_count\":1,\"file\":\"/data1/workspace/github/workspace/yavo-batch58/selfhost/tests/generics58/type-copy-owned.yv\",\"schema\":\"yavo-diagnostics/p0\",\"source_sha256\":\"32f6a56fb55f9aedb12dc12c742771bb1f28fd452aa118eebe9dad721a7aa90c\",\"warning_count\":0}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "generics58_type_ord_enum",
+      "kind": "reject",
+      "file": "generics58/type-ord-enum.yv",
+      "source_sha256": "5f4f642b0270c184b44f9626854fd01aa6cd957683017e83949285373dc895cc",
+      "source_bytes": 115,
+      "reason": "A payload-free enum supports equality but does not satisfy Ord.",
+      "candidate_verified": false,
+      "candidate_status": "pending",
+      "expected_exit": 1,
+      "diagnostic": "E0501",
+      "reference_diagnostic": "E0501",
+      "reference_check": {
+        "argv": [
+          "/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58/stage0-final",
+          "check",
+          "/data1/workspace/github/workspace/yavo-batch58/selfhost/tests/generics58/type-ord-enum.yv",
+          "--json-diagnostics"
+        ],
+        "exit_code": 1,
+        "error_codes": [
+          "E0501"
+        ],
+        "stdout": "{\"diagnostics\":[{\"code\":\"E0501\",\"column\":24,\"end_column\":31,\"end_line\":3,\"file\":\"/data1/workspace/github/workspace/yavo-batch58/selfhost/tests/generics58/type-ord-enum.yv\",\"fixes\":[],\"line\":3,\"message\":\"`Mode` does not satisfy `T: Ord`, which `Ordered` requires\",\"notes\":[],\"primary\":{\"column\":24,\"end\":89,\"end_column\":31,\"end_line\":3,\"file\":\"/data1/workspace/github/workspace/yavo-batch58/selfhost/tests/generics58/type-ord-enum.yv\",\"line\":3,\"start\":82},\"severity\":\"ERROR\"}],\"error_count\":1,\"file\":\"/data1/workspace/github/workspace/yavo-batch58/selfhost/tests/generics58/type-ord-enum.yv\",\"schema\":\"yavo-diagnostics/p0\",\"source_sha256\":\"5f4f642b0270c184b44f9626854fd01aa6cd957683017e83949285373dc895cc\",\"warning_count\":0}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "generics58_type_borrowed_argument",
+      "kind": "reject",
+      "file": "generics58/type-borrowed-argument.yv",
+      "source_sha256": "6e6e03fd667449774edaaa66987f2dc244a04547caf5cd25c41d1b3371d86cf3",
+      "source_bytes": 77,
+      "reason": "Borrowing type arguments are forbidden even when the generic field does not mention the argument.",
+      "candidate_verified": false,
+      "candidate_status": "pending",
+      "expected_exit": 1,
+      "diagnostic": "E0301",
+      "reference_diagnostic": "E0301",
+      "reference_check": {
+        "argv": [
+          "/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58/stage0-final",
+          "check",
+          "/data1/workspace/github/workspace/yavo-batch58/selfhost/tests/generics58/type-borrowed-argument.yv",
+          "--json-diagnostics"
+        ],
+        "exit_code": 1,
+        "error_codes": [
+          "E0301"
+        ],
+        "stdout": "{\"diagnostics\":[{\"code\":\"E0301\",\"column\":24,\"end_column\":31,\"end_line\":2,\"file\":\"/data1/workspace/github/workspace/yavo-batch58/selfhost/tests/generics58/type-borrowed-argument.yv\",\"fixes\":[],\"line\":2,\"message\":\"`Phantom[str]` cannot be made: a generic struct cannot hold a `str`, which is a view\",\"notes\":[\"use an owned type argument, e.g. `String` (call `.toString()`)\"],\"primary\":{\"column\":24,\"end\":61,\"end_column\":31,\"end_line\":2,\"file\":\"/data1/workspace/github/workspace/yavo-batch58/selfhost/tests/generics58/type-borrowed-argument.yv\",\"line\":2,\"start\":54},\"severity\":\"ERROR\"}],\"error_count\":1,\"file\":\"/data1/workspace/github/workspace/yavo-batch58/selfhost/tests/generics58/type-borrowed-argument.yv\",\"schema\":\"yavo-diagnostics/p0\",\"source_sha256\":\"6e6e03fd667449774edaaa66987f2dc244a04547caf5cd25c41d1b3371d86cf3\",\"warning_count\":0}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "generics58_type_borrowed_field",
+      "kind": "reject",
+      "file": "generics58/type-borrowed-field.yv",
+      "source_sha256": "0120c4b260ea694d792c2d0b9f850a33876aca0a13fe33594d98a0bc6a1ff6f2",
+      "source_bytes": 93,
+      "reason": "Instantiation from an unused ordinary function signature still validates aggregate storage of borrowed fields.",
+      "candidate_verified": false,
+      "candidate_status": "pending",
+      "expected_exit": 1,
+      "diagnostic": "E0301",
+      "reference_diagnostic": "E0301",
+      "reference_check": {
+        "argv": [
+          "/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58/stage0-final",
+          "check",
+          "/data1/workspace/github/workspace/yavo-batch58/selfhost/tests/generics58/type-borrowed-field.yv",
+          "--json-diagnostics"
+        ],
+        "exit_code": 1,
+        "error_codes": [
+          "E0301"
+        ],
+        "stdout": "{\"diagnostics\":[{\"code\":\"E0301\",\"column\":11,\"end_column\":14,\"end_line\":3,\"file\":\"/data1/workspace/github/workspace/yavo-batch58/selfhost/tests/generics58/type-borrowed-field.yv\",\"fixes\":[],\"line\":3,\"message\":\"field `view` cannot hold a `str`: a view cannot be stored in a field\",\"notes\":[\"store an owned value instead, e.g. `String` (call `.toString()`)\"],\"primary\":{\"column\":11,\"end\":45,\"end_column\":14,\"end_line\":3,\"file\":\"/data1/workspace/github/workspace/yavo-batch58/selfhost/tests/generics58/type-borrowed-field.yv\",\"line\":3,\"start\":42},\"severity\":\"ERROR\"},{\"code\":\"W0001\",\"column\":11,\"end_column\":15,\"end_line\":5,\"file\":\"/data1/workspace/github/workspace/yavo-batch58/selfhost/tests/generics58/type-borrowed-field.yv\",\"fixes\":[],\"line\":5,\"message\":\"unused variable `item`\",\"notes\":[\"rename it to `_item` if this is intentional\"],\"primary\":{\"column\":11,\"end\":62,\"end_column\":15,\"end_line\":5,\"file\":\"/data1/workspace/github/workspace/yavo-batch58/selfhost/tests/generics58/type-borrowed-field.yv\",\"line\":5,\"start\":58},\"severity\":\"WARN\"}],\"error_count\":1,\"file\":\"/data1/workspace/github/workspace/yavo-batch58/selfhost/tests/generics58/type-borrowed-field.yv\",\"schema\":\"yavo-diagnostics/p0\",\"source_sha256\":\"0120c4b260ea694d792c2d0b9f850a33876aca0a13fe33594d98a0bc6a1ff6f2\",\"warning_count\":1}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "generics58_type_nominal_instance",
+      "kind": "reject",
+      "file": "generics58/type-nominal-instance.yv",
+      "source_sha256": "13915b0e3d2d9f3a4746a59610171ee24e66c77c11b41b72503460516f01c178",
+      "source_bytes": 102,
+      "reason": "Distinct canonical arguments remain distinct nominal instances.",
+      "candidate_verified": false,
+      "candidate_status": "pending",
+      "expected_exit": 1,
+      "diagnostic": "E0001",
+      "reference_diagnostic": "E0001",
+      "reference_check": {
+        "argv": [
+          "/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58/stage0-final",
+          "check",
+          "/data1/workspace/github/workspace/yavo-batch58/selfhost/tests/generics58/type-nominal-instance.yv",
+          "--json-diagnostics"
+        ],
+        "exit_code": 1,
+        "error_codes": [
+          "E0001"
+        ],
+        "stdout": "{\"diagnostics\":[{\"code\":\"W0001\",\"column\":10,\"end_column\":14,\"end_line\":2,\"file\":\"/data1/workspace/github/workspace/yavo-batch58/selfhost/tests/generics58/type-nominal-instance.yv\",\"fixes\":[],\"line\":2,\"message\":\"unused variable `item`\",\"notes\":[\"rename it to `_item` if this is intentional\"],\"primary\":{\"column\":10,\"end\":41,\"end_column\":14,\"end_line\":2,\"file\":\"/data1/workspace/github/workspace/yavo-batch58/selfhost/tests/generics58/type-nominal-instance.yv\",\"line\":2,\"start\":37},\"severity\":\"WARN\"},{\"code\":\"E0001\",\"column\":19,\"end_column\":42,\"end_line\":3,\"file\":\"/data1/workspace/github/workspace/yavo-batch58/selfhost/tests/generics58/type-nominal-instance.yv\",\"fixes\":[],\"line\":3,\"message\":\"mismatched types: expected `Wrap[int]`, found `Wrap[bool]`\",\"notes\":[],\"primary\":{\"column\":19,\"end\":98,\"end_column\":42,\"end_line\":3,\"file\":\"/data1/workspace/github/workspace/yavo-batch58/selfhost/tests/generics58/type-nominal-instance.yv\",\"line\":3,\"start\":75},\"severity\":\"ERROR\"}],\"error_count\":1,\"file\":\"/data1/workspace/github/workspace/yavo-batch58/selfhost/tests/generics58/type-nominal-instance.yv\",\"schema\":\"yavo-diagnostics/p0\",\"source_sha256\":\"13915b0e3d2d9f3a4746a59610171ee24e66c77c11b41b72503460516f01c178\",\"warning_count\":1}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "generics58_type_argument_count",
+      "kind": "reject",
+      "file": "generics58/type-argument-count.yv",
+      "source_sha256": "d8b95ff352a2c324aa5b575c0fb499a7767390eb584d8732ce8fd03cb8ec2c35",
+      "source_bytes": 79,
+      "reason": "Named generic applications require exact arity.",
+      "candidate_verified": false,
+      "candidate_status": "pending",
+      "expected_exit": 1,
+      "diagnostic": "E0001",
+      "reference_diagnostic": "E0001",
+      "reference_check": {
+        "argv": [
+          "/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58/stage0-final",
+          "check",
+          "/data1/workspace/github/workspace/yavo-batch58/selfhost/tests/generics58/type-argument-count.yv",
+          "--json-diagnostics"
+        ],
+        "exit_code": 1,
+        "error_codes": [
+          "E0001"
+        ],
+        "stdout": "{\"diagnostics\":[{\"code\":\"E0001\",\"column\":24,\"end_column\":28,\"end_line\":2,\"file\":\"/data1/workspace/github/workspace/yavo-batch58/selfhost/tests/generics58/type-argument-count.yv\",\"fixes\":[],\"line\":2,\"message\":\"`Wrap` takes 1 type argument, but 2 were given\",\"notes\":[],\"primary\":{\"column\":24,\"end\":55,\"end_column\":28,\"end_line\":2,\"file\":\"/data1/workspace/github/workspace/yavo-batch58/selfhost/tests/generics58/type-argument-count.yv\",\"line\":2,\"start\":51},\"severity\":\"ERROR\"}],\"error_count\":1,\"file\":\"/data1/workspace/github/workspace/yavo-batch58/selfhost/tests/generics58/type-argument-count.yv\",\"schema\":\"yavo-diagnostics/p0\",\"source_sha256\":\"d8b95ff352a2c324aa5b575c0fb499a7767390eb584d8732ce8fd03cb8ec2c35\",\"warning_count\":0}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "generics58_type_late_value_cycle",
+      "kind": "reject",
+      "file": "generics58/type-late-value-cycle.yv",
+      "source_sha256": "9f0da0c3e70a4889a198e92af0269f763fcb188f859ed30723f88e83499cf27e",
+      "source_bytes": 76,
+      "reason": "Late instance layout must reject a by-value cycle before any C generation or execution.",
+      "candidate_verified": false,
+      "candidate_status": "pending",
+      "expected_exit": 1,
+      "diagnostic": "E0017",
+      "reference_diagnostic": "E0017",
+      "legacy_reference_boundary": "Frozen batch57 stage0 is known to accept this unsafe layout; check only, never emit or execute. Fixed batch58 stage0 reference required for final classification.",
+      "reference_check": {
+        "argv": [
+          "/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58/stage0-final",
+          "check",
+          "/data1/workspace/github/workspace/yavo-batch58/selfhost/tests/generics58/type-late-value-cycle.yv",
+          "--json-diagnostics"
+        ],
+        "exit_code": 1,
+        "error_codes": [
+          "E0017"
+        ],
+        "stdout": "{\"diagnostics\":[{\"code\":\"E0017\",\"column\":8,\"end_column\":12,\"end_line\":1,\"file\":\"/data1/workspace/github/workspace/yavo-batch58/selfhost/tests/generics58/type-late-value-cycle.yv\",\"fixes\":[],\"line\":1,\"message\":\"struct `Loop[int]` contains itself by value (Loop[int] -> Loop[int]), so it would have infinite size\",\"notes\":[\"break the cycle with `?Box[T]` (not available in P0 yet)\"],\"primary\":{\"column\":8,\"end\":11,\"end_column\":12,\"end_line\":1,\"file\":\"/data1/workspace/github/workspace/yavo-batch58/selfhost/tests/generics58/type-late-value-cycle.yv\",\"line\":1,\"start\":7},\"severity\":\"ERROR\"},{\"code\":\"W0001\",\"column\":11,\"end_column\":15,\"end_line\":2,\"file\":\"/data1/workspace/github/workspace/yavo-batch58/selfhost/tests/generics58/type-late-value-cycle.yv\",\"fixes\":[],\"line\":2,\"message\":\"unused variable `item`\",\"notes\":[\"rename it to `_item` if this is intentional\"],\"primary\":{\"column\":11,\"end\":47,\"end_column\":15,\"end_line\":2,\"file\":\"/data1/workspace/github/workspace/yavo-batch58/selfhost/tests/generics58/type-late-value-cycle.yv\",\"line\":2,\"start\":43},\"severity\":\"WARN\"}],\"error_count\":1,\"file\":\"/data1/workspace/github/workspace/yavo-batch58/selfhost/tests/generics58/type-late-value-cycle.yv\",\"schema\":\"yavo-diagnostics/p0\",\"source_sha256\":\"9f0da0c3e70a4889a198e92af0269f763fcb188f859ed30723f88e83499cf27e\",\"warning_count\":1}\n",
+        "stderr": ""
+      }
+    }
+  ],
+  "reference_compiler": {
+    "path": "/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58/stage0-final",
+    "bytes": 2987040,
+    "sha256": "a46131a4292d5894de8beb58cb48cf4e37b5a529585c9e09773bead86f5cd816"
+  }
+}

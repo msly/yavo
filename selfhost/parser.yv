@@ -19,6 +19,8 @@ struct State {
     resultTypes: Vec[ResultRef] = []
     tupleAtoms: Vec[TypeRef] = []
     typeArgs: Vec[TypeRef] = []
+    typeParams: Vec[TypeParam] = []
+    typeApplications: Vec[TypeRef] = []
     stringParts: Vec[StringPart] = []
     matchArms: Vec[MatchArm] = []
     patterns: Vec[Pattern] = []
@@ -269,6 +271,9 @@ fn typeAtom(s: inout State, ts: Vec[Token]) -> TypeRef {
     } else {
         syntax(s, ts, "E0020", "expected a type name")
     }
+    if result.kind == .Named && at(s, ts, "[") {
+        result = typeApplication(&s, ts, result)
+    }
     if at(s, ts, "[") || at(s, ts, ".") || at(s, ts, "->") || at(s, ts, "+") {
         syntax(s, ts, "U0001", "type suffix is outside the selfhost subset")
     }
@@ -289,6 +294,39 @@ fn typeName(s: inout State, ts: Vec[Token]) -> TypeRef {
     let index = s.resultTypes.len()
     s.resultTypes.push(ResultRef{ok: ok, error: error, errorToken: errorToken})
     return TypeRef{kind: .Result, name: token, elementKind: .Unknown, result: index}
+}
+
+fn typeApplication(s: inout State, ts: Vec[Token], base: TypeRef) -> TypeRef {
+    expect(&s, ts, "[")
+    var args: Vec[TypeRef] = []
+    while !at(s, ts, "]") {
+        args.push(typeName(&s, ts))
+        if !eat(&s, ts, ",") { break }
+    }
+    expect(&s, ts, "]")
+    var result = base
+    result.applicationStart = s.typeApplications.len()
+    result.applicationCount = args.len()
+    for arg in args { s.typeApplications.push(arg) }
+    return result
+}
+
+fn typeParameters(s: inout State, ts: Vec[Token]) -> int {
+    let start = s.typeParams.len()
+    if !eat(&s, ts, "[") { return start }
+    while !at(s, ts, "]") {
+        let name = identifier(&s, ts)
+        var bounds: Vec[int] = []
+        if eat(&s, ts, ":") {
+            bounds.push(identifier(&s, ts))
+            while eat(&s, ts, "+") { bounds.push(identifier(&s, ts)) }
+        }
+        let first = store(&s, bounds)
+        s.typeParams.push(TypeParam{name: name, boundStart: first, boundCount: bounds.len()})
+        if !eat(&s, ts, ",") { break }
+    }
+    expect(&s, ts, "]")
+    return start
 }
 
 fn pushExpr(s: inout State, kind: ExprKind, token: int, left: int, right: int) -> int {
@@ -757,7 +795,7 @@ fn postfix(s: inout State, ts: Vec[Token]) -> int {
             let target = s.expressions[current].token
             let targetKind = s.expressions[current].kind
             let receiver = s.expressions[current].left
-            if targetKind != .Name && targetKind != .Field && targetKind != .Variant {
+            if targetKind != .Name && targetKind != .Field && targetKind != .Variant && targetKind != .Generic {
                 syntax(s, ts, "U0001", "this call target is outside the selfhost subset")
             }
             s.pos += 1
@@ -793,7 +831,9 @@ fn postfix(s: inout State, ts: Vec[Token]) -> int {
                     s.expressions[current].nameCount = labels.len()
                 }
             } else {
-                current = pushList(&s, .Call, target, -1, args)
+                var generic = -1
+                if targetKind == .Generic { generic = current }
+                current = pushList(&s, .Call, target, generic, args)
             }
         } else if at(s, ts, "[") {
             let target = s.expressions[current].token
@@ -801,10 +841,8 @@ fn postfix(s: inout State, ts: Vec[Token]) -> int {
                 let ty = heapType(&s, ts, target)
                 current = pushExpr(&s, .HeapType, target, -1, -1)
                 s.expressions[current].annotation = ty
-            } else if s.expressions[current].kind == .Name && typeArgumentsAhead(s, ts) {
-                if ts[target].text != "Vec" && ts[target].text != "Set" {
-                    syntax(s, ts, "U0001", "generic expressions are outside the selfhost subset")
-                }
+            } else if s.expressions[current].kind == .Name &&
+                (ts[target].text == "Vec" || ts[target].text == "Set") && typeArgumentsAhead(s, ts) {
                 var ty = TypeRef{kind: .Unknown, elementKind: .Unknown}
                 if ts[target].text == "Set" { ty = setType(&s, ts, target) } else {
                     ty = vectorType(&s, ts, target)
@@ -821,6 +859,19 @@ fn postfix(s: inout State, ts: Vec[Token]) -> int {
                 s.expressions[constructed].elementName = ty.elementName
                 s.expressions[constructed].annotation = ty
                 current = constructed
+            } else if (s.expressions[current].kind == .Name || s.expressions[current].kind == .Field) &&
+                typeArgumentsAhead(s, ts) {
+                var name = target
+                if s.expressions[current].kind == .Field {
+                    let receiver = s.expressions[current].left
+                    if s.expressions[receiver].kind != .Name {
+                        syntax(s, ts, "U0001", "generic methods are outside the selfhost subset")
+                    }
+                    name = s.expressions[receiver].token
+                }
+                let ty = typeApplication(&s, ts, TypeRef{kind: .Named, name: name, elementKind: .Unknown})
+                current = pushExpr(&s, .Generic, target, current, -1)
+                s.expressions[current].annotation = ty
             } else {
                 let token = expect(&s, ts, "[")
                 if at(s, ts, "..") {
@@ -843,6 +894,14 @@ fn postfix(s: inout State, ts: Vec[Token]) -> int {
                     current = pushExpr(&s, .Index, token, current, index)
                 }
             }
+        } else if at(s, ts, "{") && s.expressions[current].kind == .Generic {
+            let generic = current
+            let ty = s.expressions[generic].annotation
+            let name = s.expressions[generic].token
+            current = construction(&s, ts, name)
+            s.expressions[current].left = generic
+            s.expressions[current].annotation = ty
+            if ty.name != name { s.expressions[current].extra = ty.name }
         } else if at(s, ts, "{") && (s.expressions[current].kind == .Name ||
             (s.expressions[current].kind == .Field &&
              s.expressions[s.expressions[current].left].kind == .Name)) {
@@ -1137,9 +1196,8 @@ fn parseStatement(s: inout State, ts: Vec[Token]) -> int {
 fn parseFunction(s: inout State, ts: Vec[Token]) -> Function {
     expect(&s, ts, "fn")
     let name = identifier(&s, ts)
-    if at(s, ts, "[") {
-        syntax(s, ts, "U0001", "generics are outside the selfhost SH-1 subset")
-    }
+    let genericStart = typeParameters(&s, ts)
+    let genericCount = s.typeParams.len() - genericStart
     expect(&s, ts, "(")
     var params: Vec[Parameter] = []
     while !at(s, ts, ")") {
@@ -1183,7 +1241,7 @@ fn parseFunction(s: inout State, ts: Vec[Token]) -> Function {
     let bodyStart = store(&s, body)
     return Function{name: name, result: result, paramStart: paramStart, paramCount: params.len(),
         bodyStart: bodyStart, bodyCount: body.len(), sourced: sourced, sourceStart: sourceStart,
-        sourceCount: sources.len()}
+        sourceCount: sources.len(), genericStart: genericStart, genericCount: genericCount}
 }
 
 fn aggregate(s: inout State, ts: Vec[Token]) -> TypeDecl {
@@ -1192,9 +1250,12 @@ fn aggregate(s: inout State, ts: Vec[Token]) -> TypeDecl {
         expect(&s, ts, "struct")
     }
     let name = identifier(&s, ts)
-    if at(s, ts, "[") || at(s, ts, ":") {
-        syntax(s, ts, "U0001", "generic types and interfaces are outside the selfhost subset")
+    if kind == .Enum && at(s, ts, "[") {
+        syntax(s, ts, "U0001", "generic enums are outside the selfhost subset")
     }
+    let genericStart = typeParameters(&s, ts)
+    let genericCount = s.typeParams.len() - genericStart
+    if at(s, ts, ":") { syntax(s, ts, "U0001", "interfaces are outside the selfhost subset") }
     expect(&s, ts, "{")
     var fields: Vec[FieldDecl] = []
     var variants: Vec[VariantDecl] = []
@@ -1240,7 +1301,8 @@ fn aggregate(s: inout State, ts: Vec[Token]) -> TypeDecl {
             fieldCount: variant.fieldCount})
     }
     return TypeDecl{kind: kind, name: name, fieldStart: fieldStart, fieldCount: fields.len(),
-        variantStart: variantStart, variantCount: variants.len()}
+        variantStart: variantStart, variantCount: variants.len(),
+        genericStart: genericStart, genericCount: genericCount}
 }
 
 // Standard fs/os imports set per-file flags; any other path names a user
@@ -1400,6 +1462,7 @@ pub fn finishParse(s: inout State) -> Program {
         functions: take(&s.functions), types: take(&s.types), lists: take(&s.lists),
         params: take(&s.params), fields: take(&s.fields), variants: take(&s.variants),
         resultTypes: take(&s.resultTypes), tupleAtoms: take(&s.tupleAtoms), typeArgs: take(&s.typeArgs),
+        typeParams: take(&s.typeParams), typeApplications: take(&s.typeApplications),
         stringParts: take(&s.stringParts),
         matchArms: take(&s.matchArms), patterns: take(&s.patterns),
         files: take(&s.files), imports: take(&s.imports)}

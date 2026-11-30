@@ -39,6 +39,13 @@ pub struct Info {
     cloneable: bool = true
     file: int = 0
     public: bool = false
+    template: bool = false
+    source: int = -1
+    env: int = -1
+    argStart: int = 0
+    argCount: int = 0
+    state: int = 0
+    trigger: int = -1
 }
 
 pub struct ResultInfo {
@@ -51,6 +58,30 @@ pub struct TupleInfo {
     count: int
 }
 
+// Environments and instance metadata are immutable after registration. Their
+// handles live in Registry, which analysis replays share rather than clone.
+pub struct TypeEnvironment {
+    genericStart: int
+    argStart: int
+    argCount: int
+    selfDecl: int = -1
+    selfType: Type
+}
+
+pub struct FnInstance {
+    decl: int
+    env: int = -1
+    argStart: int = 0
+    argCount: int = 0
+    paramStart: int = 0
+    paramCount: int = 0
+    result: Type
+    allowed: int = 0
+    depth: int = 0
+    state: int = 0
+    trigger: int = -1
+}
+
 pub struct Registry {
     entries: Vec[Info] = []
     fields: Vec[Field] = []
@@ -58,15 +89,21 @@ pub struct Registry {
     variantInfos: Vec[VariantInfo] = []
     order: Vec[int] = []
     results: Vec[ResultInfo] = []
-    resultRefs: Vec[int] = []
-    tupleAtoms: Vec[TypeRef] = []
-    typeArgs: Vec[TypeRef] = []
     tuples: Vec[TupleInfo] = []
     tupleItems: Vec[Type] = []
     elements: Vec[Type] = []
     unaries: Vec[Type] = []
     files: Vec[SourceFile] = []
     imports: Vec[ModuleImport] = []
+    environments: Vec[TypeEnvironment] = []
+    environmentArgs: Vec[Type] = []
+    namedArgs: Vec[Type] = []
+    fnInstances: Vec[FnInstance] = []
+    fnArgs: Vec[Type] = []
+    fnParams: Vec[Type] = []
+    resolving: int = 0
+    typeRevision: int = 0
+    finishedRevision: int = -1
     builtinErrors: int = 0
     utf8Error: bool = false
 }
@@ -299,7 +336,9 @@ pub fn tupleElement(reg: Registry, ty: Type, index: int) -> Type {
 
 pub fn layoutTypes(reg: Registry) -> Vec[Type] {
     var result: Vec[Type] = []
-    for i in 0..reg.entries.len() { result.push(Type{kind: .Named, decl: i, elementKind: .Unknown}) }
+    for i in 0..reg.entries.len() {
+        if !reg.entries[i].template { result.push(Type{kind: .Named, decl: i, elementKind: .Unknown}) }
+    }
     for i in 0..reg.tuples.len() { result.push(Type{kind: .Tuple, decl: i, elementKind: .Unknown}) }
     for i in 0..reg.results.len() { result.push(Type{kind: .Result, decl: i, elementKind: .Unknown}) }
     for ty in reg.unaries { if ty.kind == .Optional { result.push(ty) } }
@@ -364,7 +403,19 @@ pub fn describe(reg: Registry, ts: Vec[Token], t: Type) -> String {
         text.push(")")
         return text
     }
-    if t.kind == .Named { return ts[reg.entries[t.decl].name].text.clone() }
+    if t.kind == .Named {
+        let info = reg.entries[t.decl]
+        var text = ts[info.name].text.clone()
+        if info.argCount > 0 {
+            text.push("[")
+            for i in 0..info.argCount {
+                if i > 0 { text.push(", ") }
+                text.push(describe(reg, ts, reg.namedArgs[info.argStart + i]))
+            }
+            text.push("]")
+        }
+        return text
+    }
     if t.kind == .Result {
         return support.join3(describe(reg, ts, resultOk(reg, t)), " ! ", describe(reg, ts, resultError(reg, t)))
     }
@@ -625,7 +676,7 @@ pub fn importedFile(reg: Registry, ts: Vec[Token], alias: int) -> ?int {
 
 fn declaredIn(reg: Registry, ts: Vec[Token], file: int, nameToken: int) -> int {
     for i, entry in reg.entries {
-        if entry.file == file && ts[entry.name].text == ts[nameToken].text { return i }
+        if entry.source == i && entry.file == file && ts[entry.name].text == ts[nameToken].text { return i }
     }
     return -1
 }
@@ -740,81 +791,144 @@ pub fn optional(reg: inout Registry, ts: Vec[Token], token: int, elem: Type) -> 
     return unary(&reg, .Optional, elem)
 }
 
-pub fn resolve(reg: inout Registry, ts: Vec[Token], syn: TypeRef) -> Type {
+// All substitutions use stable TypeParamId bindings. No runtime Type keeps a
+// template variable, and an environment never contains a caller's loan state.
+pub fn emptyEnv() -> int { return -1 }
+
+pub fn typeParameter(p: Program, ts: Vec[Token], start: int, count: int, name: int) -> int {
+    for i in 0..count {
+        let id = start + i
+        if ts[p.typeParams[id].name].text == ts[name].text { return id }
+    }
+    return -1
+}
+
+pub fn bindEnv(reg: inout Registry, start: int, args: []Type, selfDecl: int, selfType: Type) -> int {
+    if args.len() == 0 && selfDecl < 0 { return -1 }
+    for i, env in reg.environments {
+        if env.genericStart == start && env.argCount == args.len() && env.selfDecl == selfDecl &&
+            same(env.selfType, selfType) {
+            var equal = true
+            for j in 0..args.len() {
+                if !same(reg.environmentArgs[env.argStart + j], args[j]) { equal = false }
+            }
+            if equal { return i }
+        }
+    }
+    let first = reg.environmentArgs.len()
+    for arg in args { reg.environmentArgs.push(arg) }
+    let index = reg.environments.len()
+    reg.environments.push(TypeEnvironment{genericStart: start, argStart: first, argCount: args.len(),
+        selfDecl: selfDecl, selfType: selfType})
+    return index
+}
+
+pub fn environmentType(reg: Registry, env: int, parameter: int) -> Type {
+    if env < 0 { return primitive(.Unknown) }
+    let item = reg.environments[env]
+    let index = parameter - item.genericStart
+    if index < 0 || index >= item.argCount { return primitive(.Unknown) }
+    return reg.environmentArgs[item.argStart + index]
+}
+
+pub fn instanceTemplate(reg: Registry, ty: Type) -> int {
+    if ty.kind != .Named { return -1 }
+    return reg.entries[ty.decl].source
+}
+
+pub fn instanceArgumentCount(reg: Registry, ty: Type) -> int {
+    if ty.kind != .Named { return 0 }
+    return reg.entries[ty.decl].argCount
+}
+
+pub fn instanceArgument(reg: Registry, ty: Type, index: int) -> Type {
+    let info = reg.entries[ty.decl]
+    assert(index >= 0 && index < info.argCount)
+    return reg.namedArgs[info.argStart + index]
+}
+
+pub fn namedEnvironment(reg: Registry, ty: Type) -> int {
+    if ty.kind != .Named { return -1 }
+    return reg.entries[ty.decl].env
+}
+
+// Satisfying a protocol is independent of whether a particular operator is
+// defined. In particular, Tuple Eq/Ord and bool Ord do not add new operators.
+pub fn boundSatisfied(reg: Registry, ts: Vec[Token], ty: Type, bound: int) -> bool {
+    let name = ts[bound].text.trim()
+    if name == "Copy" { return isCopy(reg, ty) }
+    if name != "Eq" && name != "Ord" { return false }
+    if ty.kind == .Int || ty.kind == .Byte || ty.kind == .Bool || ty.kind == .Str || ty.kind == .String {
+        return true
+    }
+    if ty.kind == .Tuple {
+        for i in 0..tupleCount(reg, ty) {
+            if !boundSatisfied(reg, ts, tupleElement(reg, ty, i), bound) { return false }
+        }
+        return true
+    }
+    if ty.kind == .Named && reg.entries[ty.decl].kind == .Enum && name == "Eq" {
+        return !enumPayload(reg, ty)
+    }
+    return false
+}
+
+pub fn checkBounds(reg: Registry, p: Program, ts: Vec[Token], start: int, args: []Type, at: int) {
+    for i in 0..args.len() {
+        let param = p.typeParams[start + i]
+        for j in 0..param.boundCount {
+            let bound = p.lists[param.boundStart + j]
+            if !boundSatisfied(reg, ts, args[i], bound) {
+                var code = "E0001"
+                if ts[bound].text == "Eq" || ts[bound].text == "Ord" { code = "E0501" }
+                lexer.fail(ts, at, code, support.join5("type '", describe(reg, ts, args[i]),
+                    "' does not satisfy the bound '", ts[bound].text, "'"))
+            }
+        }
+    }
+}
+
+fn parameterBuiltin(name: str) -> bool {
+    return name == "int" || name == "i8" || name == "i16" || name == "i32" || name == "i64" ||
+        name == "u8" || name == "byte" || name == "u16" || name == "u32" || name == "u64" ||
+        name == "f32" || name == "f64" || name == "bool" || name == "str" || name == "String" ||
+        name == "Vec" || name == "Box" || name == "Set"
+}
+
+fn checkTypeParameters(reg: Registry, p: Program, ts: Vec[Token], start: int, count: int) {
+    for i in 0..count {
+        let param = p.typeParams[start + i]
+        for j in 0..i {
+            if ts[p.typeParams[start + j].name].text == ts[param.name].text {
+                lexer.fail(ts, param.name, "E0011", "type parameter is declared more than once")
+            }
+        }
+        if parameterBuiltin(ts[param.name].text) || lookup(reg, ts, param.name) >= 0 {
+            lexer.fail(ts, param.name, "E0011", "type parameter has the name of a type")
+        }
+        for j in 0..param.boundCount {
+            let bound = p.lists[param.boundStart + j]
+            let name = ts[bound].text.trim()
+            if name == "Send" || name == "Sync" {
+                lexer.fail(ts, bound, "U0001", "this generic bound is not supported yet")
+            }
+            if name != "Copy" && name != "Eq" && name != "Ord" {
+                lexer.fail(ts, bound, "E0010", support.join3("unknown generic bound '", name, "'"))
+            }
+        }
+    }
+}
+
+// The private resolver may encounter recursive placeholders. Public resolution
+// finishes all newly created nominal layouts before a caller inspects ownership.
+fn resolveInner(reg: inout Registry, p: Program, ts: Vec[Token], syn: TypeRef, env: int) -> Type {
     if syn.kind == .RefMut {
         lexer.fail(ts, syn.name, "U0001", "&inout types are supported only as top-level local and return annotations")
     }
     if syn.kind == .Result {
-        return Type{kind: .Result, decl: reg.resultRefs[syn.result], elementKind: .Unknown}
-    }
-    if syn.kind == .Tuple {
-        var items: Vec[Type] = []
-        for index in 0..syn.tupleCount {
-            let part = reg.tupleAtoms[syn.tupleStart + index]
-            items.push(resolve(&reg, ts, part))
-        }
-        return tuple(&reg, ts, syn.name, items)
-    }
-    if syn.kind == .Optional || syn.kind == .Vec || syn.kind == .Heap ||
-        syn.kind == .Map || syn.kind == .Set || syn.kind == .Slice || syn.kind == .Ref {
-        assert(syn.child >= 0 && syn.child < reg.typeArgs.len())
-        let child = reg.typeArgs[syn.child]
-        let elem = resolve(&reg, ts, child)
-        if syn.kind == .Optional { return optional(&reg, ts, syn.name, elem) }
-        if syn.kind == .Vec { return vector(&reg, ts, syn.elementName, elem) }
-        if syn.kind == .Heap { return heap(&reg, ts, syn.name, elem) }
-        // The parser retains the existing Map key/value and Set key contract.
-        // Slice has erased storage but keeps its complete element identity.
-        if syn.kind == .Slice && elem.kind == .Unit {
-            lexer.fail(ts, syn.elementName, "U0001", "slices of unit are outside the selfhost subset")
-        }
-        return unary(&reg, syn.kind, elem)
-    }
-    if syn.kind != .Named { return primitive(syn.kind) }
-    let builtin = builtinType(reg, ts, syn.name)
-    if builtin.kind != .Unknown { return builtin }
-    if ts[syn.name].text == "String" { return primitive(.String) }
-    if ts[syn.name].text == "Vec" {
-        lexer.fail(ts, syn.name, "E0001", "Vec takes exactly one type argument")
-    }
-    if unsupportedType(ts[syn.name].text) {
-        lexer.fail(ts, syn.name, "U0001", support.join3("type '", ts[syn.name].text, "' is outside the selfhost subset"))
-    }
-    if ts[syn.name + 1].kind == .Symbol && ts[syn.name + 1].text == "." {
-        // Type positions spell a module-qualified type as module.Name.
-        let qualified = qualifiedType(reg, ts, syn.name, syn.name + 2)
-        if qualified < 0 {
-            lexer.fail(ts, syn.name, "E0010", support.join3("module '", ts[syn.name].text, "' is not in scope"))
-        }
-        return Type{elementKind: .Unknown, kind: .Named, decl: qualified}
-    }
-    let decl = lookup(reg, ts, syn.name)
-    if decl < 0 {
-        lexer.fail(ts, syn.name, "E0010", support.join3("unknown type '", ts[syn.name].text, "'"))
-    }
-    return Type{elementKind: .Unknown, kind: .Named, decl: decl}
-}
-
-// Stage0's local_ty is also used for function returns. Explicit parameter
-// and nested RefMut annotations still pass through ordinary resolve above.
-pub fn resolveLocal(reg: inout Registry, ts: Vec[Token], syn: TypeRef) -> Type {
-    if syn.kind == .RefMut {
-        assert(syn.child >= 0 && syn.child < reg.typeArgs.len())
-        let child = reg.typeArgs[syn.child]
-        let elem = resolve(&reg, ts, child)
-        return unary(&reg, .RefMut, elem)
-    }
-    return resolve(&reg, ts, syn)
-}
-
-fn collectResults(p: Program, ts: Vec[Token], reg: inout Registry) {
-    var i = 0
-    // The parser appends a Result after parsing its children. This postorder
-    // makes every nested anonymous result reference available before its parent.
-    while i < p.resultTypes.len() {
-        let syntax = p.resultTypes[i]
-        let ok = resolve(&reg, ts, syntax.ok)
-        let error = resolve(&reg, ts, syntax.error)
+        let syntax = p.resultTypes[syn.result]
+        let ok = resolveInner(&reg, p, ts, syntax.ok, env)
+        let error = resolveInner(&reg, p, ts, syntax.error, env)
         if ok.kind == .Result || error.kind == .Result || error.kind == .Unit {
             lexer.fail(ts, syntax.errorToken, "E0001", "a result needs a non-Result success type and a non-unit error type")
         }
@@ -822,56 +936,251 @@ fn collectResults(p: Program, ts: Vec[Token], reg: inout Registry) {
             lexer.fail(ts, syntax.errorToken, "E0301", "an error value cannot hold a borrowed view; use String")
         }
         let found = internResult(&reg, ok, error)
-        reg.resultRefs.push(found)
-        i += 1
+        return Type{kind: .Result, decl: found, elementKind: .Unknown}
     }
+    if syn.kind == .Tuple {
+        var items: Vec[Type] = []
+        for index in 0..syn.tupleCount {
+            let part = p.tupleAtoms[syn.tupleStart + index]
+            items.push(resolveInner(&reg, p, ts, part, env))
+        }
+        return tuple(&reg, ts, syn.name, items)
+    }
+    if syn.kind == .Optional || syn.kind == .Vec || syn.kind == .Heap ||
+        syn.kind == .Map || syn.kind == .Set || syn.kind == .Slice || syn.kind == .Ref {
+        assert(syn.child >= 0 && syn.child < p.typeArgs.len())
+        let child = p.typeArgs[syn.child]
+        let elem = resolveInner(&reg, p, ts, child, env)
+        if syn.kind == .Optional { return optional(&reg, ts, syn.name, elem) }
+        if syn.kind == .Vec { return vector(&reg, ts, syn.elementName, elem) }
+        if syn.kind == .Heap { return heap(&reg, ts, syn.name, elem) }
+        if syn.kind == .Slice && elem.kind == .Unit {
+            lexer.fail(ts, syn.elementName, "U0001", "slices of unit are outside the selfhost subset")
+        }
+        return unary(&reg, syn.kind, elem)
+    }
+    if syn.kind != .Named { return primitive(syn.kind) }
+    return resolveNamed(&reg, p, ts, syn, env, false)
+}
+
+fn resolveNamed(reg: inout Registry, p: Program, ts: Vec[Token], syn: TypeRef, env: int, valuePosition: bool) -> Type {
+    let qualified = ts[syn.name + 1].kind == .Symbol && ts[syn.name + 1].text == "."
+    if env >= 0 && !qualified {
+        let binding = reg.environments[env]
+        let parameter = typeParameter(p, ts, binding.genericStart, binding.argCount, syn.name)
+        if parameter >= 0 {
+            if syn.applicationStart >= 0 {
+                lexer.fail(ts, syn.name, "E0001", "a type parameter does not take type arguments")
+            }
+            return environmentType(reg, env, parameter)
+        }
+        if binding.selfDecl >= 0 && syn.applicationStart < 0 &&
+            ts[p.types[binding.selfDecl].name].text == ts[syn.name].text { return binding.selfType }
+    }
+    // Stage0 distinguishes constructor names from annotation builtins: a user
+    // Guard{...} is a nominal constructor, while Guard in a type annotation is
+    // the std/sync type. Only this root name has constructor lookup precedence.
+    var decl = -1
+    if valuePosition {
+        if qualified { decl = qualifiedType(reg, ts, syn.name, syn.name + 2)
+        } else { decl = lookup(reg, ts, syn.name) }
+    }
+    if decl < 0 {
+        let builtin = builtinType(reg, ts, syn.name)
+        if builtin.kind != .Unknown { return builtin }
+        if ts[syn.name].text == "String" { return primitive(.String) }
+        if ts[syn.name].text == "Vec" {
+            lexer.fail(ts, syn.name, "E0001", "Vec takes exactly one type argument")
+        }
+        // These three builtin types share stage0's required std/sync import.
+        // That import remains a parser boundary, so no admitted file has it.
+        if !qualified && (ts[syn.name].text == "Mutex" || ts[syn.name].text == "Guard" ||
+            ts[syn.name].text == "Channel") {
+            lexer.fail(ts, syn.name, "E0010", support.join3("type '", ts[syn.name].text,
+                "' requires use std/sync"))
+        }
+        if unsupportedType(ts[syn.name].text) {
+            lexer.fail(ts, syn.name, "U0001", support.join3("type '", ts[syn.name].text, "' is outside the selfhost subset"))
+        }
+        if qualified {
+            decl = qualifiedType(reg, ts, syn.name, syn.name + 2)
+            if decl < 0 {
+                lexer.fail(ts, syn.name, "E0010", support.join3("module '", ts[syn.name].text, "' is not in scope"))
+            }
+        } else { decl = lookup(reg, ts, syn.name) }
+    }
+    if decl < 0 {
+        lexer.fail(ts, syn.name, "E0010", support.join3("unknown type '", ts[syn.name].text, "'"))
+    }
+    var args: Vec[Type] = []
+    if syn.applicationStart >= 0 {
+        for i in 0..syn.applicationCount {
+            args.push(resolveInner(&reg, p, ts, p.typeApplications[syn.applicationStart + i], env))
+        }
+    }
+    return instantiateNamed(&reg, p, ts, decl, args, syn.name)
+}
+
+pub fn resolveConstructorIn(reg: inout Registry, p: Program, ts: Vec[Token], syn: TypeRef, env: int) -> Type {
+    if syn.kind != .Named { return resolveIn(&reg, p, ts, syn, env) }
+    let ty = resolveNamed(&reg, p, ts, syn, env, true)
+    finishConcreteTypes(&reg, p, ts)
+    return ty
+}
+
+pub fn resolveIn(reg: inout Registry, p: Program, ts: Vec[Token], syn: TypeRef, env: int) -> Type {
+    let ty = resolveInner(&reg, p, ts, syn, env)
+    finishConcreteTypes(&reg, p, ts)
+    return ty
+}
+
+// Only syntax written at a local/return root permits an explicit &inout. A
+// generic T substituted with an already legal RefMut value is not new syntax.
+pub fn resolveLocalIn(reg: inout Registry, p: Program, ts: Vec[Token], syn: TypeRef, env: int) -> Type {
+    if syn.kind == .RefMut {
+        assert(syn.child >= 0 && syn.child < p.typeArgs.len())
+        let elem = resolveInner(&reg, p, ts, p.typeArgs[syn.child], env)
+        let ty = unary(&reg, .RefMut, elem)
+        finishConcreteTypes(&reg, p, ts)
+        return ty
+    }
+    return resolveIn(&reg, p, ts, syn, env)
+}
+
+pub fn instantiateNamed(reg: inout Registry, p: Program, ts: Vec[Token], decl: int, args: []Type, at: int) -> Type {
+    let source = reg.entries[decl].source
+    let d = p.types[source]
+    if args.len() != d.genericCount {
+        lexer.fail(ts, at, "E0001", "wrong number of type arguments for this type")
+    }
+    var index = source
+    if d.genericCount > 0 {
+        for i, entry in reg.entries {
+            if !entry.template && entry.source == source && entry.argCount == args.len() {
+                var equal = true
+                for j in 0..args.len() {
+                    if !same(reg.namedArgs[entry.argStart + j], args[j]) { equal = false }
+                }
+                if equal { return Type{kind: .Named, decl: i, elementKind: .Unknown} }
+            }
+        }
+        for arg in args {
+            if carriesBorrow(reg, arg) {
+                lexer.fail(ts, at, "E0301", "a generic struct type argument cannot contain a borrowed view")
+            }
+        }
+        if reg.resolving >= 64 || reg.entries.len() >= p.types.len() + 4096 {
+            lexer.fail(ts, at, "U0001", "generic type instantiation exceeds the deterministic expansion limit")
+        }
+        let first = reg.namedArgs.len()
+        for arg in args { reg.namedArgs.push(arg) }
+        index = reg.entries.len()
+        reg.entries.push(Info{kind: d.kind, name: d.name, file: d.file, public: d.public,
+            source: source, argStart: first, argCount: args.len(), trigger: at})
+    }
+    let ty = Type{kind: .Named, decl: index, elementKind: .Unknown}
+    if reg.entries[index].state > 0 { return ty }
+    let env = bindEnv(&reg, d.genericStart, args, source, ty)
+    reg.entries[index].env = env
+    reg.entries[index].state = 1
+    reg.resolving += 1
+    var fields: Vec[Field] = []
+    for j in 0..d.fieldCount {
+        let f = p.fields[d.fieldStart + j]
+        var scopeStart = 0
+        if d.kind == .Enum {
+            for vi in 0..d.variantCount {
+                let variant = p.variants[d.variantStart + vi]
+                let first = variant.fieldStart - d.fieldStart
+                if j >= first && j < first + variant.fieldCount { scopeStart = first }
+            }
+        }
+        for k in scopeStart..fields.len() {
+            if ts[fields[k].name].text == ts[f.name].text {
+                lexer.fail(ts, f.name, "E0011", support.join3("field '", ts[f.name].text, "' is already declared"))
+            }
+        }
+        let itemType = resolveInner(&reg, p, ts, f.ty, env)
+        if carriesBorrow(reg, itemType) {
+            lexer.fail(ts, f.name, "E0301", "an aggregate field cannot store a borrowed view; use an owned value")
+        }
+        if itemType.kind == .Unit { lexer.fail(ts, f.name, "U0001", "unit fields are outside the selfhost subset") }
+        if itemType.kind == .Result { lexer.fail(ts, f.name, "U0001", "Result fields are outside the selfhost subset") }
+        let item = Field{name: f.name, ty: itemType, initial: f.initial}
+        checkDefault(p, reg, ts, item)
+        fields.push(item)
+    }
+    let fieldStart = reg.fields.len()
+    for item in fields { reg.fields.push(item) }
+    reg.entries[index].fieldStart = fieldStart
+    reg.entries[index].fieldCount = d.fieldCount
+    let variantStart = reg.variants.len()
+    for j in 0..d.variantCount {
+        let variant = p.variants[d.variantStart + j]
+        for k in 0..j {
+            if ts[p.variants[d.variantStart + k].name].text == ts[variant.name].text {
+                lexer.fail(ts, variant.name, "E0011", "enum case is already declared")
+            }
+        }
+        reg.variants.push(variant.name)
+        reg.variantInfos.push(VariantInfo{fieldStart: fieldStart + variant.fieldStart - d.fieldStart,
+            fieldCount: variant.fieldCount})
+    }
+    reg.entries[index].variantStart = variantStart
+    reg.entries[index].variantCount = d.variantCount
+    reg.entries[index].state = 2
+    reg.resolving -= 1
+    reg.typeRevision += 1
+    finishConcreteTypes(&reg, p, ts)
+    return ty
+}
+
+fn defaultKind(p: Program, ts: Vec[Token], initial: int) -> BasicType {
+    var id = initial
+    while p.expressions[id].kind == .Paren { id = p.expressions[id].left }
+    let e = p.expressions[id]
+    if e.kind == .Number || e.kind == .Byte { return .Int }
+    if e.kind == .Boolean { return .Bool }
+    if e.kind == .Text { return .String }
+    if e.kind == .None { return .Optional }
+    if e.kind == .Vector && e.argCount == 0 && e.elementKind == .Unknown { return .Vec }
+    if e.kind == .EmptyMap { return .Map }
+    if e.kind == .Unary && ts[e.token].text == "-" && p.expressions[e.left].kind == .Number { return .Int }
+    lexer.fail(ts, p.expressions[initial].token, "E0001", "a field default must be a constant literal")
+    return .Unknown
 }
 
 fn checkDefault(p: Program, reg: Registry, ts: Vec[Token], item: Field) {
     if item.initial < 0 { return }
-    var id = item.initial
-    while p.expressions[id].kind == .Paren { id = p.expressions[id].left }
-    let e = p.expressions[id]
-    var actual = primitive(.Unknown)
-    if e.kind == .Number {
-        if item.ty.kind == .Byte { actual = primitive(.Byte) } else {
-            actual = primitive(.Int)
-        }
-    } else if e.kind == .Byte {
-        // Stage0 permits any integer field declaration here. Instantiating a
-        // default still checks its fixed byte type against the field type.
-        if item.ty.kind == .Int { actual = primitive(.Int) } else {
-            actual = primitive(.Byte)
-        }
-    } else if e.kind == .Boolean {
-        actual = primitive(.Bool)
-    } else if e.kind == .Text {
-        if item.ty.kind == .String { actual = primitive(.String) } else {
-            actual = primitive(.Str)
-        }
-    } else if e.kind == .None {
-        if item.ty.kind == .Optional { actual = item.ty }
-    } else if e.kind == .Vector && e.argCount == 0 && e.elementKind == .Unknown {
-        if item.ty.kind == .Vec || item.ty.kind == .Set { actual = item.ty }
-    } else if e.kind == .EmptyMap {
-        // Stage0 permits [:] for a Set local, but its constant field-default
-        // checker accepts only [] for Set fields.
-        if item.ty.kind == .Map { actual = item.ty }
-    } else if e.kind == .Unary && ts[e.token].text == "-" && p.expressions[e.left].kind == .Number {
-        // FieldDefault::of accepts a directly negated numeric token only.
-        // Integer range is checked when a constructor instantiates the default.
-        if item.ty.kind == .Byte { actual = primitive(.Byte) } else {
-            actual = primitive(.Int)
-        }
-    } else {
-        lexer.fail(ts, p.expressions[item.initial].token, "E0001",
-            "a field default must be a constant literal")
-    }
-    if !same(item.ty, actual) {
+    let literal = defaultKind(p, ts, item.initial)
+    var target = item.ty
+    if target.kind == .Optional { target = element(reg, target) }
+    var fits = false
+    if literal == .Int { fits = target.kind == .Int || target.kind == .Byte
+    } else if literal == .Bool { fits = target.kind == .Bool
+    } else if literal == .String { fits = target.kind == .String
+    } else if literal == .Optional { fits = item.ty.kind == .Optional
+    } else if literal == .Vec { fits = target.kind == .Vec || target.kind == .Set
+    } else if literal == .Map { fits = target.kind == .Map }
+    if !fits {
         var message = support.join3("default for field '", ts[item.name].text, "' does not have type '")
         message.push(describe(reg, ts, item.ty))
         message.push("'")
         lexer.fail(ts, p.expressions[item.initial].token, "E0001", message)
+    }
+}
+
+// Stage0 validates defaults at declaration time even on unused templates.
+// That check has no type-parameter substitution; only instantiated field values
+// and the constructor's default emission use the concrete instance environment.
+fn checkTemplateDefaults(reg: inout Registry, p: Program, ts: Vec[Token], d: TypeDecl) {
+    for i in 0..d.fieldCount {
+        let field = p.fields[d.fieldStart + i]
+        if field.initial >= 0 {
+            let _kind = defaultKind(p, ts, field.initial)
+            let ty = resolveIn(&reg, p, ts, field.ty, -1)
+            checkDefault(p, reg, ts, Field{name: field.name, ty: ty, initial: field.initial})
+        }
     }
 }
 
@@ -887,117 +1196,25 @@ fn namedReady(reg: Registry, ty: Type, done: []bool) -> bool {
     return true
 }
 
-pub fn collect(p: Program, ts: Vec[Token]) -> Registry {
-    var reg = Registry{}
-    for atom in p.tupleAtoms { reg.tupleAtoms.push(atom) }
-    for child in p.typeArgs { reg.typeArgs.push(child) }
-    var i = 0
-    while i < p.files.len() {
-        reg.files.push(p.files[i])
-        i += 1
-    }
-    i = 0
-    while i < p.imports.len() {
-        reg.imports.push(p.imports[i])
-        i += 1
-    }
-    i = 0
-    // Register all names before resolving fields to support forward references.
-    while i < p.types.len() {
-        let d = p.types[i]
-        if reservedType(ts[d.name].text) {
-            lexer.fail(ts, d.name, "E0011", support.join3("'", ts[d.name].text, "' is a built-in name and cannot be redefined"))
-        }
-        if declaredIn(reg, ts, d.file, d.name) >= 0 {
-            lexer.fail(ts, d.name, "E0011", support.join3("type '", ts[d.name].text, "' is already declared"))
-        }
-        reg.entries.push(Info{kind: d.kind, name: d.name, file: d.file, public: d.public})
-        i += 1
-    }
-    // Every annotation was pooled by the parser; intern before any signature or
-    // expression is lowered so C result layouts are complete and stable.
-    collectResults(p, ts, &reg)
-    collectStandardResults(p, ts, &reg)
-    i = 0
-    while i < p.types.len() {
-        let d = p.types[i]
-        let fieldStart = reg.fields.len()
-        var j = 0
-        while j < d.fieldCount {
-            let f = p.fields[d.fieldStart + j]
-            var scopeStart = fieldStart
-            if d.kind == .Enum {
-                for vi in 0..d.variantCount {
-                    let variant = p.variants[d.variantStart + vi]
-                    let first = variant.fieldStart - d.fieldStart
-                    if j >= first && j < first + variant.fieldCount { scopeStart = fieldStart + first }
-                }
-            }
-            var k = scopeStart
-            while k < reg.fields.len() {
-                if ts[reg.fields[k].name].text == ts[f.name].text {
-                    lexer.fail(ts, f.name, "E0011", support.join3("field '", ts[f.name].text, "' is already declared"))
-                }
-                k += 1
-            }
-            let ty = resolve(&reg, ts, f.ty)
-            if carriesBorrow(reg, ty) {
-                lexer.fail(ts, f.name, "E0301", "an aggregate field cannot store a borrowed view; use an owned value")
-            }
-            if ty.kind == .Unit {
-                lexer.fail(ts, f.name, "U0001", "unit fields are outside the selfhost subset")
-            }
-            if ty.kind == .Result {
-                lexer.fail(ts, f.name, "U0001", "Result fields are outside the selfhost subset")
-            }
-            let item = Field{name: f.name, ty: ty, initial: f.initial}
-            checkDefault(p, reg, ts, item)
-            reg.fields.push(item)
-            j += 1
-        }
-        reg.entries[i].fieldStart = fieldStart
-        reg.entries[i].fieldCount = d.fieldCount
-        let variantStart = reg.variants.len()
-        j = 0
-        while j < d.variantCount {
-            let variant = p.variants[d.variantStart + j]
-            let name = variant.name
-            var k = variantStart
-            while k < reg.variants.len() {
-                if ts[reg.variants[k]].text == ts[name].text {
-                    lexer.fail(ts, name, "E0011", support.join3("enum case '", ts[name].text, "' is already declared"))
-                }
-                k += 1
-            }
-            reg.variants.push(name)
-            reg.variantInfos.push(VariantInfo{
-                fieldStart: fieldStart + variant.fieldStart - d.fieldStart, fieldCount: variant.fieldCount})
-            j += 1
-        }
-        reg.entries[i].variantStart = variantStart
-        reg.entries[i].variantCount = d.variantCount
-        i += 1
-    }
-
-    // A stable topological order gives C complete by-value field definitions.
-    // Vec buffers are indirect; their element types do not add by-value layout edges.
+// Rerun this common closure after late instances as well as initial types.
+// Only a fully resolved graph can determine Copy/drop/clone or C value layout.
+pub fn finishConcreteTypes(reg: inout Registry, p: Program, ts: Vec[Token]) {
+    if reg.resolving > 0 || reg.finishedRevision == reg.typeRevision { return }
+    reg.order = []
     var done: Vec[bool] = []
-    i = 0
-    while i < reg.entries.len() {
-        done.push(false)
-        i += 1
+    var pending = 0
+    for entry in reg.entries {
+        let skip = entry.template || entry.state != 2
+        done.push(skip)
+        if !skip { pending += 1 }
     }
-    while reg.order.len() < reg.entries.len() {
+    while reg.order.len() < pending {
         var progressed = false
-        i = 0
-        while i < reg.entries.len() {
+        for i in 0..reg.entries.len() {
             if !done[i] {
                 var ready = true
-                var j = 0
-                while j < reg.entries[i].fieldCount {
-                    let ty = fieldOf(reg, i, j).ty
-                    if !namedReady(reg, ty, done) { ready = false }
-                    j += 1
+                for j in 0..reg.entries[i].fieldCount {
+                    if !namedReady(reg, fieldOf(reg, i, j).ty, done) { ready = false }
                 }
                 if ready {
                     done[i] = true
@@ -1005,39 +1222,31 @@ pub fn collect(p: Program, ts: Vec[Token]) -> Registry {
                     progressed = true
                 }
             }
-            i += 1
         }
         if !progressed {
-            i = 0
-            while done[i] { i += 1 }
-            let name = reg.entries[i].name
+            var index = 0
+            while done[index] { index += 1 }
+            let name = reg.entries[index].name
             lexer.fail(ts, name, "E0017", support.join3("type '", ts[name].text, "' has a recursive by-value dependency"))
         }
     }
-    // Layout order propagates Copy and cleanup independently. Vec is non-Copy
-    // and needs cleanup independently of its element, including recursive edges.
-    i = 0
-    while i < reg.order.len() {
+    for i in 0..reg.order.len() {
         let index = reg.order[i]
         var allCopy = true
         var hasOwned = false
-        var j = 0
-        while j < reg.entries[index].fieldCount {
+        for j in 0..reg.entries[index].fieldCount {
             let ty = fieldOf(reg, index, j).ty
             if !isCopy(reg, ty) { allCopy = false }
             if needsDrop(reg, ty) { hasOwned = true }
-            j += 1
         }
         reg.entries[index].copy = allCopy
         reg.entries[index].owned = hasOwned
-        i += 1
     }
-    // Cloneability has indirect edges too: a Heap anywhere inside a field
-    // disables cloning of that nominal value, including through recursive Vecs.
     var changed = true
     while changed {
         changed = false
-        for index in 0..reg.entries.len() {
+        for position in 0..reg.order.len() {
+            let index = reg.order[position]
             if reg.entries[index].cloneable {
                 for field in 0..reg.entries[index].fieldCount {
                     if !cloneable(reg, fieldOf(reg, index, field).ty) {
@@ -1048,5 +1257,45 @@ pub fn collect(p: Program, ts: Vec[Token]) -> Registry {
             }
         }
     }
+    reg.finishedRevision = reg.typeRevision
+    for index in reg.order {
+        let entry = reg.entries[index]
+        if entry.argCount > 0 {
+            var args: Vec[Type] = []
+            for j in 0..entry.argCount { args.push(reg.namedArgs[entry.argStart + j]) }
+            checkBounds(reg, p, ts, p.types[entry.source].genericStart, args, entry.trigger)
+        }
+    }
+}
+
+pub fn collect(p: Program, ts: Vec[Token]) -> Registry {
+    var reg = Registry{}
+    for file in p.files { reg.files.push(file) }
+    for module in p.imports { reg.imports.push(module) }
+    // Keep each declaration slot stable, but a generic slot is only a name and
+    // template identity. It never supplies fields or a runtime layout.
+    for i, d in p.types {
+        if reservedType(ts[d.name].text) {
+            lexer.fail(ts, d.name, "E0011", support.join3("'", ts[d.name].text, "' is a built-in name and cannot be redefined"))
+        }
+        if declaredIn(reg, ts, d.file, d.name) >= 0 {
+            lexer.fail(ts, d.name, "E0011", support.join3("type '", ts[d.name].text, "' is already declared"))
+        }
+        reg.entries.push(Info{kind: d.kind, name: d.name, file: d.file, public: d.public,
+            source: i, template: d.genericCount > 0, trigger: d.name})
+    }
+    for d in p.types { checkTypeParameters(reg, p, ts, d.genericStart, d.genericCount) }
+    for f in p.functions { checkTypeParameters(reg, p, ts, f.genericStart, f.genericCount) }
+    for d in p.types {
+        if d.genericCount > 0 { checkTemplateDefaults(&reg, p, ts, d) }
+    }
+    collectStandardResults(p, ts, &reg)
+    for i, d in p.types {
+        if d.genericCount == 0 {
+            let empty: Vec[Type] = []
+            let _ty = instantiateNamed(&reg, p, ts, i, empty, d.name)
+        }
+    }
+    finishConcreteTypes(&reg, p, ts)
     return reg
 }

@@ -1239,14 +1239,21 @@ struct Checker<'d> {
     struct_insts: HashMap<(usize, Vec<Ty>), Ty>,
     /// The generic struct and type arguments of each struct instance.
     inst_of: HashMap<Ty, (usize, Vec<Ty>)>,
+    /// Bounds checked after all placeholders in an instance expansion have
+    /// complete aggregate properties. Removed once checked to avoid repeats.
+    pending_struct_bounds: HashMap<Ty, Span>,
+    struct_instantiation_depth: usize,
+    /// Every aggregate below this append-only index has a settled layout and
+    /// Copy/drop properties (including any already-reported invalid cycle).
+    settled_structs: usize,
     /// What type parameters (and, inside a generic struct's methods, its own name and `Self`)
     /// stand for while an instance is resolved or checked.
     subst: HashMap<String, Ty>,
     /// Function instances whose bodies still have to be checked: (function index, declaration
     /// index, substitution, C-safe name).
     pending: Vec<(usize, usize, HashMap<String, Ty>, String)>,
-    /// `collect_structs` has finished: struct instances made from now on are finished at once
-    /// and listed in `late_structs` (after the ordered structs, which they only depend on).
+    /// `collect_structs` has finished. Each outermost instance expansion closes
+    /// its entire new dependency graph before signatures or bodies use it.
     structs_done: bool,
     late_structs: Vec<usize>,
 }
@@ -1415,6 +1422,9 @@ pub fn check(prog: &Program, diags: &mut Diags) -> Option<HProgram> {
         fn_insts: HashMap::new(),
         struct_insts: HashMap::new(),
         inst_of: HashMap::new(),
+        pending_struct_bounds: HashMap::new(),
+        struct_instantiation_depth: 0,
+        settled_structs: 0,
         subst: HashMap::new(),
         pending: Vec::new(),
         structs_done: false,
@@ -1785,16 +1795,8 @@ impl Checker<'_> {
                 set_user_drop(id);
             }
         }
-        for &i in &order {
-            let s = &self.structs[i];
-            let members: Vec<Vec<Ty>> = if matches!(s.ty, Ty::Enum(_)) {
-                s.variants.iter().map(|v| v.fields.iter().map(|f| f.1).collect()).collect()
-            } else {
-                vec![s.fields.iter().map(|f| f.1).collect()]
-            };
-            let (Ty::Struct(id) | Ty::Enum(id)) = s.ty else { unreachable!() };
-            finish_agg(id, members);
-        }
+        self.finish_aggregate_order(&order);
+        self.settled_structs = self.structs.len();
         self.structs_done = true;
         order
     }
@@ -1852,6 +1854,47 @@ impl Checker<'_> {
             fields.push((f.name.clone(), ty, f.span));
         }
         fields
+    }
+
+    /// The same dependency closure finishes early declarations and late generic
+    /// instances. Bounds must observe the completed graph, not a recursive
+    /// placeholder's optimistic Copy/no-drop defaults.
+    fn finish_aggregate_order(&mut self, order: &[usize]) {
+        for &i in order {
+            let s = &self.structs[i];
+            let members: Vec<Vec<Ty>> = if matches!(s.ty, Ty::Enum(_)) {
+                s.variants.iter().map(|v| v.fields.iter().map(|f| f.1).collect()).collect()
+            } else {
+                vec![s.fields.iter().map(|f| f.1).collect()]
+            };
+            let (Ty::Struct(id) | Ty::Enum(id)) = s.ty else { unreachable!() };
+            finish_agg(id, members);
+        }
+        for &i in order {
+            let ty = self.structs[i].ty;
+            let Some(span) = self.pending_struct_bounds.remove(&ty) else { continue; };
+            let (di, args) = self.inst_of[&ty].clone();
+            let decl = &self.prog.structs[di];
+            self.check_bounds(&decl.name, &decl.type_params, &args, span);
+        }
+    }
+
+    /// Keep already-finished late declarations, including synthetic SendError
+    /// enums, then append the new dependency order exactly once. Older layouts
+    /// cannot gain new fields, so revisiting their cycles would only duplicate
+    /// diagnostics and cannot improve the new closure.
+    fn finish_late_structs(&mut self) {
+        let roots = self.late_structs.clone();
+        let mut state = vec![0u8; self.structs.len()];
+        state[..self.settled_structs].fill(2);
+        let mut order = Vec::new();
+        for &i in &roots {
+            self.visit_struct(i, &mut state, &mut order, &mut Vec::new());
+        }
+        self.finish_aggregate_order(&order);
+        self.late_structs = roots.iter().copied().filter(|&i| i < self.settled_structs).collect();
+        self.late_structs.extend(order.into_iter().filter(|i| roots.contains(i)));
+        self.settled_structs = self.structs.len();
     }
 
     /// Depth-first walk over by-value containment; a back edge means infinite size.
@@ -2570,6 +2613,8 @@ impl Checker<'_> {
         // Registered before the fields are resolved, so `?Box[List[T]]` inside `List[T]` works.
         self.struct_insts.insert((di, args.clone()), ty);
         self.inst_of.insert(ty, (di, args.clone()));
+        self.pending_struct_bounds.insert(ty, span);
+        self.struct_instantiation_depth += 1;
         let mut subst: HashMap<String, Ty> = decl.type_params.iter().map(|tp| tp.name.clone()).zip(args.iter().copied()).collect();
         subst.insert(decl.name.clone(), ty);
         let saved = std::mem::replace(&mut self.subst, subst);
@@ -2577,10 +2622,12 @@ impl Checker<'_> {
         self.subst = saved;
         self.structs[si].fields = fields;
         self.structs[si].defaults = self.field_defaults(&decl.fields, false);
+        self.struct_instantiation_depth -= 1;
         if self.structs_done {
-            let (Ty::Struct(id) | Ty::Enum(id)) = ty else { unreachable!() };
-            finish_agg(id, vec![self.structs[si].fields.iter().map(|f| f.1).collect()]);
             self.late_structs.push(si);
+            if self.struct_instantiation_depth == 0 {
+                self.finish_late_structs();
+            }
         }
         ty
     }

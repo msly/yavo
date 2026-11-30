@@ -63,6 +63,7 @@ struct Analysis<'a> {
     recursive_composites: bool,
     optional_result_control: bool,
     general_references: bool,
+    general_generics: bool,
 }
 
 fn primitive(t: Ty) -> bool { matches!(t, Ty::Int(IntTy::I64 | IntTy::U8) | Ty::Bool) }
@@ -94,10 +95,11 @@ impl<'a> Analysis<'a> {
     fn new(project: &'a Project, profile: &str) -> Self {
         Self { project, blockers:BTreeMap::new(), seen:BTreeSet::new(), seen_types:HashSet::new(),
             ast_nodes:0, typed_nodes:0, legacy_radix:profile=="batch51",
-            general_patterns:matches!(profile,"batch53"|"batch55"|"batch56"|"batch57"),
-            recursive_composites:matches!(profile,"batch55"|"batch56"|"batch57"),
-            optional_result_control:matches!(profile,"batch56"|"batch57"),
-            general_references:profile=="batch57" }
+            general_patterns:matches!(profile,"batch53"|"batch55"|"batch56"|"batch57"|"batch58"),
+            recursive_composites:matches!(profile,"batch55"|"batch56"|"batch57"|"batch58"),
+            optional_result_control:matches!(profile,"batch56"|"batch57"|"batch58"),
+            general_references:matches!(profile,"batch57"|"batch58"),
+            general_generics:profile=="batch58" }
     }
     fn add(&mut self, feature: &str, span: Span, detail: impl Into<String>) {
         let detail = detail.into();
@@ -221,7 +223,7 @@ impl<'a> Analysis<'a> {
             }
         }
         for s in &p.structs {
-            if !s.type_params.is_empty() { self.add("generics",s.name_span,s.name.clone()); }
+            if !self.general_generics && !s.type_params.is_empty() { self.add("generics",s.name_span,s.name.clone()); }
             if !s.impls.is_empty() { self.add("interfaces",s.name_span,s.name.clone()); }
             for field in &s.fields {
                 self.syn_type(&field.ty);
@@ -275,7 +277,7 @@ impl<'a> Analysis<'a> {
     fn function(&mut self,f:&FnDecl) {
         self.ast_nodes+=1;
         if f.owner.is_some() { self.add("methods",f.name_span,f.name.clone()); }
-        if !f.type_params.is_empty() { self.add("generics",f.name_span,f.name.clone()); }
+        if !self.general_generics && !f.type_params.is_empty() { self.add("generics",f.name_span,f.name.clone()); }
         for p in &f.params { self.syn_type(&p.ty); }
         if let Some(t)=&f.ret { self.syn_type(t); }
         self.block(&f.body);
@@ -362,12 +364,12 @@ impl<'a> Analysis<'a> {
                 self.expr(base,false);
             }
             ExprKind::StructLit{name,targs,fields,..}=>{
-                if !targs.is_empty() && !matches!(name.as_str(),"Set"|"Vec") {self.add("generic_construction",e.span,"generic struct construction");}
+                if !self.general_generics && !targs.is_empty() && !matches!(name.as_str(),"Set"|"Vec") {self.add("generic_construction",e.span,"generic struct construction");}
                 for t in targs {self.syn_type(t);}
                 for f in fields {self.expr(&f.value,false);}
             }
             ExprKind::Generic{name,targs}=>{
-                if name!="Heap" {self.add("generic_expressions",e.span,name.clone());}
+                if !self.general_generics && name!="Heap" {self.add("generic_expressions",e.span,name.clone());}
                 for t in targs {self.syn_type(t);}
             }
             ExprKind::VecLit(items)|ExprKind::Tuple(items)=>for x in items {self.expr(x,false);},

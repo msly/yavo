@@ -1,0 +1,14 @@
+struct Wrap[T] { value: T }
+struct Pair[A, B] {
+    left: A
+    right: B
+}
+fn main() {
+    let value = Wrap[String]{value: "payload".toString()}
+    let pair = Pair[Wrap[String], Vec[(int, String)]]{left: value, right: [(7, "item".toString())]}
+    let values = [pair]
+    let copied = values.clone()
+    println(copied[0].left.value)
+    println(copied[0].right[0].0)
+    println(copied[0].right[0].1)
+}

@@ -1,0 +1,13 @@
+fn first[T](values: Vec[T]) -> &T of values { return &values[0] }
+fn main() {
+    var numbers: Vec[int] = [3]
+    let number = first(numbers)
+    println(*number)
+    numbers.push(9)
+    println(numbers.len())
+    var names: Vec[String] = ["name".toString()]
+    let name = first(names)
+    println(name)
+    names.push("next".toString())
+    println(names.len())
+}

@@ -1,0 +1,1484 @@
+{
+  "schema": "yavo-batch58-delivery/1",
+  "batch": 58,
+  "recorded_at_utc": "2026-11-30T12:29:12.981348+00:00",
+  "baseline_commit": "67f4a5fbf88773ae53db6672128cb350dfc25e49",
+  "status": "local_core_passed_native_core_pending",
+  "tested_commit": null,
+  "validation_tier": "core",
+  "delivered": [
+    "Common generic function and structure instances with explicit arguments and pure type inference.",
+    "Immutable type environments, canonical full-argument instance keys, recursion placeholders and one shared function queue through loop replay.",
+    "Copy/Eq/Ord bounds, environment-specific Result types and existing ownership/provenance enforcement.",
+    "Stage0 early/late aggregate layout, Copy/drop completion and deferred bound checks share one dependency closure."
+  ],
+  "coverage": {
+    "fixed_original_paths": 622,
+    "reference_accepted_paths": 394,
+    "reference_module_graphs": 224,
+    "before": {
+      "paths": 175,
+      "module_graphs": 88
+    },
+    "after": {
+      "paths": 181,
+      "module_graphs": 90
+    },
+    "delta": {
+      "paths": 6,
+      "module_graphs": 2
+    },
+    "coverage_percent": 45.93908629441624,
+    "stage0_reclassifications": {
+      "added": [],
+      "removed": []
+    },
+    "supported_original_regressions": [],
+    "source_bytes_unchanged": true,
+    "added_original_entries": [
+      {
+        "path": "history/v0.4/yavo-tests/check/T-E1p.yv",
+        "sha256": "688e815bb57a9a16417a99064b38f3b0f01b7ee8ade6f1b3268c7473794760c9"
+      },
+      {
+        "path": "history/v0.4/yavo-tests/check/T-O7.yv",
+        "sha256": "6bc4dc398b714fc803ee16e217c523d082bc23d3e639b4d8949ca8ca52fb3a3c"
+      },
+      {
+        "path": "history/v0.5/yavo-tests/check/T-E1p.yv",
+        "sha256": "688e815bb57a9a16417a99064b38f3b0f01b7ee8ade6f1b3268c7473794760c9"
+      },
+      {
+        "path": "history/v0.5/yavo-tests/check/T-O7.yv",
+        "sha256": "6bc4dc398b714fc803ee16e217c523d082bc23d3e639b4d8949ca8ca52fb3a3c"
+      },
+      {
+        "path": "yavo-tests/check/T-E1p.yv",
+        "sha256": "688e815bb57a9a16417a99064b38f3b0f01b7ee8ade6f1b3268c7473794760c9"
+      },
+      {
+        "path": "yavo-tests/check/T-O7.yv",
+        "sha256": "6bc4dc398b714fc803ee16e217c523d082bc23d3e639b4d8949ca8ca52fb3a3c"
+      }
+    ],
+    "unresolved_semantics": 213,
+    "model_candidate_result": {
+      "frozen_candidate_paths": 6,
+      "frozen_candidate_graphs": 2,
+      "actual_new_paths": 6,
+      "actual_new_graphs": 2,
+      "unknowns_retained": true,
+      "does_not_establish_complete_semantic_blockers": true
+    }
+  },
+  "local_core": {
+    "receipt": {
+      "path": "compiler/target/ci/selfhost-batch58-core-02/receipt.json",
+      "bytes": 1814428,
+      "sha256": "f86b7bb603387e2db2a7a43addcf804dc834ca28c4b7cdc02b310ee52dd7cf14"
+    },
+    "summary": {
+      "status": "passed",
+      "passed": 123,
+      "failed": 0,
+      "total": 123,
+      "checks_passed": 13,
+      "checks_failed": 0,
+      "checks_skipped": 0,
+      "case_counts": {
+        "panic": 10,
+        "reject": 40,
+        "run": 71,
+        "shared_unsupported": 2
+      },
+      "self_hosted": true
+    },
+    "selected_cases": 123,
+    "available_cases": 1347,
+    "selection": {
+      "available_cases": 1347,
+      "baseline_commit": "67f4a5fbf88773ae53db6672128cb350dfc25e49",
+      "reasons": {
+        "aggregate_copy": [
+          "semantic spine"
+        ],
+        "aggregate_functions": [
+          "semantic spine"
+        ],
+        "aggregate_nested_forward": [
+          "semantic spine"
+        ],
+        "annotation_mismatch": [
+          "semantic spine"
+        ],
+        "arithmetic": [
+          "semantic spine"
+        ],
+        "assertion": [
+          "semantic spine"
+        ],
+        "borrowed_index_temporary_lifetimes": [
+          "semantic spine"
+        ],
+        "borrowed_index_token_scan": [
+          "semantic spine"
+        ],
+        "byte_conversions": [
+          "semantic spine"
+        ],
+        "byte_vector_lifecycle": [
+          "semantic spine"
+        ],
+        "constructor_wrong_nominal": [
+          "semantic spine"
+        ],
+        "control": [
+          "semantic spine"
+        ],
+        "division_overflow": [
+          "semantic spine"
+        ],
+        "division_zero": [
+          "semantic spine"
+        ],
+        "duplicate_function": [
+          "semantic spine"
+        ],
+        "enum_nominal_context": [
+          "semantic spine"
+        ],
+        "evaluation_order": [
+          "semantic spine"
+        ],
+        "generics58_constructor_guard_annotation": [
+          "new or changed expectation"
+        ],
+        "generics58_constructor_type_parameter_string": [
+          "new or changed expectation"
+        ],
+        "generics58_constructor_type_parameter_utf8": [
+          "new or changed expectation"
+        ],
+        "generics58_integration_borrow_sources": [
+          "new or changed expectation"
+        ],
+        "generics58_integration_call_once": [
+          "new or changed expectation"
+        ],
+        "generics58_integration_constructor_inference_boundary": [
+          "new or changed expectation"
+        ],
+        "generics58_integration_deep_inference": [
+          "new or changed expectation"
+        ],
+        "generics58_integration_deferred_template": [
+          "new or changed expectation"
+        ],
+        "generics58_integration_inference_mismatch": [
+          "new or changed expectation"
+        ],
+        "generics58_integration_instances_owned": [
+          "new or changed expectation"
+        ],
+        "generics58_integration_noncopy_parameter": [
+          "new or changed expectation"
+        ],
+        "generics58_integration_recursion_replay": [
+          "new or changed expectation"
+        ],
+        "generics58_integration_result_environments": [
+          "new or changed expectation"
+        ],
+        "generics58_integration_tuple_operator_bound": [
+          "new or changed expectation"
+        ],
+        "generics58_integration_uncalled_ordinary": [
+          "new or changed expectation"
+        ],
+        "generics58_integration_wrong_arity": [
+          "new or changed expectation"
+        ],
+        "generics58_integration_wrong_borrow_source": [
+          "new or changed expectation"
+        ],
+        "generics58_integration_wrong_explicit_type": [
+          "new or changed expectation"
+        ],
+        "generics58_review_late_copy_bound": [
+          "new or changed expectation"
+        ],
+        "generics58_review_late_owned_move": [
+          "new or changed expectation"
+        ],
+        "generics58_type_argument_count": [
+          "new or changed expectation"
+        ],
+        "generics58_type_borrowed_argument": [
+          "new or changed expectation"
+        ],
+        "generics58_type_borrowed_field": [
+          "new or changed expectation"
+        ],
+        "generics58_type_bounds_product": [
+          "new or changed expectation"
+        ],
+        "generics58_type_copy_owned": [
+          "new or changed expectation"
+        ],
+        "generics58_type_duplicate_parameter": [
+          "new or changed expectation"
+        ],
+        "generics58_type_late_value_cycle": [
+          "new or changed expectation"
+        ],
+        "generics58_type_nominal_instance": [
+          "new or changed expectation"
+        ],
+        "generics58_type_ord_enum": [
+          "new or changed expectation"
+        ],
+        "generics58_type_owned_nominal": [
+          "new or changed expectation"
+        ],
+        "generics58_type_parameter_type_name": [
+          "new or changed expectation"
+        ],
+        "generics58_type_recursive_explicit": [
+          "new or changed expectation"
+        ],
+        "generics58_type_recursive_self": [
+          "new or changed expectation"
+        ],
+        "generics58_type_unknown_bound": [
+          "new or changed expectation"
+        ],
+        "generics58_type_unused_template": [
+          "new or changed expectation"
+        ],
+        "immutable_assignment": [
+          "semantic spine"
+        ],
+        "inout_params": [
+          "semantic spine"
+        ],
+        "integer_limits": [
+          "semantic spine"
+        ],
+        "integer_out_of_range": [
+          "semantic spine"
+        ],
+        "invalid_escape": [
+          "semantic spine"
+        ],
+        "missing_return": [
+          "semantic spine"
+        ],
+        "model_original_source": [
+          "semantic spine"
+        ],
+        "model_original_traversal": [
+          "semantic spine"
+        ],
+        "modules_panic_in_module": [
+          "semantic spine"
+        ],
+        "negative_out_of_range": [
+          "semantic spine"
+        ],
+        "newline_rules": [
+          "semantic spine"
+        ],
+        "overflow_add": [
+          "semantic spine"
+        ],
+        "overflow_neg": [
+          "semantic spine"
+        ],
+        "owned_argument_order": [
+          "semantic spine"
+        ],
+        "owned_branch_cleanup": [
+          "semantic spine"
+        ],
+        "owned_branch_move_use": [
+          "semantic spine"
+        ],
+        "owned_field_defaults": [
+          "semantic spine"
+        ],
+        "owned_field_move": [
+          "semantic spine"
+        ],
+        "owned_loop_cleanup": [
+          "semantic spine"
+        ],
+        "owned_loop_move": [
+          "semantic spine"
+        ],
+        "owned_nested_fields": [
+          "semantic spine"
+        ],
+        "owned_parameter_move": [
+          "semantic spine"
+        ],
+        "owned_push_alias": [
+          "semantic spine"
+        ],
+        "owned_return_cleanup": [
+          "semantic spine"
+        ],
+        "owned_string_returns": [
+          "semantic spine"
+        ],
+        "owned_string_utf8_nul": [
+          "semantic spine"
+        ],
+        "owned_struct_move": [
+          "semantic spine"
+        ],
+        "owned_temporary_borrows": [
+          "semantic spine"
+        ],
+        "owned_use_after_move": [
+          "semantic spine"
+        ],
+        "owned_vec_literal_temporaries": [
+          "semantic spine"
+        ],
+        "owned_vec_recursive_node": [
+          "semantic spine"
+        ],
+        "owned_vec_string_clone_lifetimes": [
+          "semantic spine"
+        ],
+        "recursion": [
+          "semantic spine"
+        ],
+        "recursive_struct_direct": [
+          "semantic spine"
+        ],
+        "result_argument_try_order": [
+          "semantic spine"
+        ],
+        "result_catch_return": [
+          "semantic spine"
+        ],
+        "result_forms": [
+          "semantic spine"
+        ],
+        "result_multilevel_try": [
+          "semantic spine"
+        ],
+        "result_owned_string": [
+          "semantic spine"
+        ],
+        "result_owned_vec": [
+          "semantic spine"
+        ],
+        "scopes": [
+          "semantic spine"
+        ],
+        "shift_range": [
+          "semantic spine"
+        ],
+        "short_circuit": [
+          "semantic spine"
+        ],
+        "sort45_unknown_name": [
+          "semantic spine"
+        ],
+        "std_catch_args": [
+          "semantic spine"
+        ],
+        "string_view_binding": [
+          "semantic spine"
+        ],
+        "strings": [
+          "semantic spine"
+        ],
+        "struct_basic": [
+          "semantic spine"
+        ],
+        "take_places": [
+          "semantic spine"
+        ],
+        "text_slice_boundary": [
+          "semantic spine"
+        ],
+        "text_slice_owned_print": [
+          "semantic spine"
+        ],
+        "text_slices": [
+          "semantic spine"
+        ],
+        "tuple43_pair_len": [
+          "semantic spine"
+        ],
+        "tuple43_pair_vec": [
+          "semantic spine"
+        ],
+        "unit_return": [
+          "semantic spine"
+        ],
+        "unknown_name": [
+          "semantic spine"
+        ],
+        "unsupported_enum_payload": [
+          "semantic spine"
+        ],
+        "unsupported_generic": [
+          "semantic spine",
+          "new or changed expectation"
+        ],
+        "unsupported_generic_struct": [
+          "new or changed expectation"
+        ],
+        "unsupported_optional_field": [
+          "semantic spine"
+        ],
+        "unsupported_optional_match": [
+          "semantic spine"
+        ],
+        "unsupported_result_vec_element": [
+          "semantic spine"
+        ],
+        "unterminated_string": [
+          "semantic spine"
+        ],
+        "vec_assignment_bounds_order": [
+          "semantic spine"
+        ],
+        "vec_clone_independence": [
+          "semantic spine"
+        ],
+        "vec_control_flow_cleanup": [
+          "semantic spine"
+        ],
+        "vec_index_evaluation_order": [
+          "semantic spine"
+        ],
+        "vec_loop_move_reinitialize": [
+          "semantic spine"
+        ],
+        "vec_upper_index": [
+          "semantic spine"
+        ],
+        "vector_basic": [
+          "semantic spine"
+        ],
+        "while_condition": [
+          "semantic spine"
+        ]
+      },
+      "selected_cases": 123
+    },
+    "source_inputs": {
+      "application": {
+        "/data1/workspace/github/workspace/yavo-batch58/examples/test-summary/SPEC.md": "331e9879090302711dc13bb2f946b085c01b55fbe4e6a5d0bb33efcbaf67783c",
+        "/data1/workspace/github/workspace/yavo-batch58/examples/test-summary/main.yv": "679f3a3e2262661f46954efc047bf81d4e6700ae0a2f2b1d9d39d14b13110c05",
+        "/data1/workspace/github/workspace/yavo-batch58/examples/test-summary/parser.yv": "c77a47ab0da7278d9bd7c37601773f6622127f7c306052451d8e2f7dc607a627",
+        "/data1/workspace/github/workspace/yavo-batch58/examples/test-summary/report.yv": "bb93039be6c92001366804108fc0f55b4cebcadc0950fda3a0dfa1b5c2dd5950",
+        "/data1/workspace/github/workspace/yavo-batch58/examples/test-summary/stats.yv": "d4afde1d7f164c2aa5157c0219fc78fe330231b3d105255d07e80f9859d95238",
+        "/data1/workspace/github/workspace/yavo-batch58/examples/test-summary/tests/cases.json": "35f8bb3662dfeb73381ce12dc9d42c86ad5a3c58cecd1a127353ce927fcf58b4",
+        "/data1/workspace/github/workspace/yavo-batch58/examples/test-summary/tests/oracle-freeze.json": "ec7d7ed72ec15e210d463da39017100270684d4400b2d05fa3edc657fdc86a95",
+        "/data1/workspace/github/workspace/yavo-batch58/examples/test-summary/tests/oracle.py": "bab614edf41bb424ff648ffe5f2def7bf6e5d824b66909965fc5b73e2b0eef14",
+        "/data1/workspace/github/workspace/yavo-batch58/selfhost/application.py": "a6717f54b1b4a7ed4c339b25e7d89e1c920157febd039f180a9c440e8ff54e9f",
+        "/data1/workspace/github/workspace/yavo-batch58/tools/ci/test_summary.py": "64df98993057eaf63ddc920c369fe56001634a2f83355dc6d29286698d0f8699"
+      },
+      "assembled_sources": {
+        "/data1/workspace/github/workspace/yavo-batch58/compiler/target/ci/selfhost-batch58-core-02/run-egdwlm7s/programs/model_original_source/input.yv": "525ea1fae0f926e4106ceaa43c5c9e1f40dad9a39b68cb1226833196737970a3",
+        "/data1/workspace/github/workspace/yavo-batch58/compiler/target/ci/selfhost-batch58-core-02/run-egdwlm7s/programs/model_original_traversal/input.yv": "fc1b7a228763a0d9489b8474a61eb0d1b761d14275b77ecf04657829455f9faa"
+      },
+      "atomic_ledger_application": {
+        "/data1/workspace/github/workspace/yavo-batch58/experiments/coldstart-2026-11-22-r5/TASKS.md": "68281940838e3bfbe4fb4bc30fa895f662a408315461921c493899a4fe45065b",
+        "/data1/workspace/github/workspace/yavo-batch58/experiments/coldstart-2026-11-22-r5/judge/cases.json": "2cf5d0c505d65b52b85a8264dd647ffce6d2f49979da22338341035e45402ec1",
+        "/data1/workspace/github/workspace/yavo-batch58/experiments/coldstart-2026-11-22-r5/public/T01.md": "3a90a3d4c1d8e91e8e738e380ddc0033f6f47b340202843de4f00fc6965898f0",
+        "/data1/workspace/github/workspace/yavo-batch58/experiments/coldstart-2026-11-22-r5/public/cases.json": "dd1110710f5af37f751687354bd4500e2f1bb52abeb74eba94d85cf35e2a25e1",
+        "/data1/workspace/github/workspace/yavo-batch58/experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T01/final/main.yv": "8a8403e63b51d427f57da3c052f9ea50c5e9c4f8a039123d707ab36976a0d4d9",
+        "/data1/workspace/github/workspace/yavo-batch58/selfhost/conversion_application.py": "648166d80d68731b978eae336b3a5d1644e43660f3fe45b38f87c54dfc5a14bd",
+        "/data1/workspace/github/workspace/yavo-batch58/selfhost/ledger_application.py": "599473b6886042e85791f843448eb2aef1b9206f1968bdec4eba36c569ca2903",
+        "/data1/workspace/github/workspace/yavo-batch58/selfhost/tests/applications/atomic-ledger.json": "aa9a713002cf163c9628869d694140ca34c7e3ea1ccbd2ad1e9013fc275ce0a1"
+      },
+      "compiler_bundle": {
+        "bytes": 6758,
+        "directory": "/data1/workspace/github/workspace/yavo-batch58/compiler/target/ci/selfhost-batch58-core-02/run-egdwlm7s/selfhost-src",
+        "parts": [
+          {
+            "file": "digest.yv",
+            "sha256": "e7c6a6a496bbdcdee401f897032ee9447f1b7f9982e23c1bf9f7e124f4cb68d7"
+          },
+          {
+            "file": "support.yv",
+            "sha256": "12a4b08856d7b8f1203e95f2d92639a6de7c3be56d35ad964cb0f526868197ce"
+          },
+          {
+            "file": "lexer.yv",
+            "sha256": "668743282425eaea209ded5e499a6a12608728bd4e6bae16fb03886fe7485b40"
+          },
+          {
+            "file": "model.yv",
+            "sha256": "b98a69996d22ad42430e833b9bb39c91eb0a78303211946cafbbab3e8b327997"
+          },
+          {
+            "file": "parser.yv",
+            "sha256": "6199bf2b56e09f26537f2dcd96614daab4b06316a8112dac5ea77516bf607954"
+          },
+          {
+            "file": "types.yv",
+            "sha256": "98030b7333c52b54bf7be87f04726db455aa7ca0e997a5e3ee566236da5b3949"
+          },
+          {
+            "file": "codegen.yv",
+            "sha256": "5bb306da745084a346cf0a0abe2ef3b3140afb2b1379665372c75242919f5614"
+          },
+          {
+            "file": "driver.yv",
+            "sha256": "01f543793f2bce65c2bf04aca0e463a894d1d9336feb0d96b55c335bec647464"
+          },
+          {
+            "file": "runtime_source.yv",
+            "sha256": "21a5f8f7d558d7c6570b2525d4525ede1d75d64e58371b8c8589315d2a18e754"
+          },
+          {
+            "file": "main.yv",
+            "sha256": "fcf554007b4dda50dcc0d7ef3e4c57b234878ca0352161a5055fa6001a203be5"
+          }
+        ],
+        "path": "/data1/workspace/github/workspace/yavo-batch58/compiler/target/ci/selfhost-batch58-core-02/run-egdwlm7s/selfhost-src/main.yv",
+        "sha256": "fcf554007b4dda50dcc0d7ef3e4c57b234878ca0352161a5055fa6001a203be5"
+      },
+      "core_selector_sha256": "cd938c97fc13c2258ff389f0a5b17d0f333a9f2a8c3900b494b5d61396283b33",
+      "csv_check_application": {
+        "/data1/workspace/github/workspace/yavo-batch58/compiler/runtime/yavo_rt.h": "4b490ca18f810211b35acca525e9ec1b1284e1488dd38d9ce6e391c78ac79b0a",
+        "/data1/workspace/github/workspace/yavo-batch58/compiler/toolchain.lock": "a9bbe83e644b0e1cee19c8dba8b5157eaed3e9ddc71b96d8aab2b2d2bb15f53c",
+        "/data1/workspace/github/workspace/yavo-batch58/examples/csv-check/SPEC.md": "4a87a12f941122c8dea2244c87ba0124ad72311f20fe1369ba8814237da61a89",
+        "/data1/workspace/github/workspace/yavo-batch58/examples/csv-check/main.yv": "878624551562be406ccab79818450359ec5557eebd04edc9526343135f2b2584",
+        "/data1/workspace/github/workspace/yavo-batch58/examples/csv-check/parser.yv": "10fb26268e3baac19205349a5d8c4bb72f5c1e54fa34f83adbd5c80a36d6220a",
+        "/data1/workspace/github/workspace/yavo-batch58/examples/csv-check/report.yv": "89a1bc7d4818b7eb39e9add9d4ac5ed2338529fa100d1ca7156e3d1ff09013a0",
+        "/data1/workspace/github/workspace/yavo-batch58/examples/csv-check/tests/cases.json": "a0abf46feaf6185864573641cfc4df6f64776f7b734907dec2f2d4862929f257",
+        "/data1/workspace/github/workspace/yavo-batch58/examples/csv-check/tests/oracle-freeze.json": "41b2504dc0051cf4c5084ce69a13cd4fb9a24a84963006b0400198882038ac83",
+        "/data1/workspace/github/workspace/yavo-batch58/examples/csv-check/tests/oracle.py": "eff38afb971cd0064430cc0623c3e453696b57788700cecc868e2ead7edd82f9",
+        "/data1/workspace/github/workspace/yavo-batch58/examples/csv-check/validator.yv": "5a4dc8c5c3f6e041fec6331cbb232c555875059be035ffae8a708829ba005b64",
+        "/data1/workspace/github/workspace/yavo-batch58/examples/test-summary/tests/cleanup_clean.c": "b2db0ac317eb9e75d8ec4f5fcbbcbd77a5d313cd7d5a873c7471c2ecc660138d",
+        "/data1/workspace/github/workspace/yavo-batch58/examples/test-summary/tests/cleanup_leak.c": "ad91d6554ac57fdab13864c92c33d6bfa47d71ede15fd41b826bf4d4d646dfc9",
+        "/data1/workspace/github/workspace/yavo-batch58/examples/test-summary/tests/exit_check.h": "77c2b169eabefe4dae59350a8d694e962d5f2746b6a2a5df9a0a056fe8cdb244",
+        "/data1/workspace/github/workspace/yavo-batch58/selfhost/csv_application.py": "73d07594f6a63d1e6ce2ad05955ed6389f0249573ba3e617766bd8f5ef605a24",
+        "/data1/workspace/github/workspace/yavo-batch58/tools/ci/csv_check.py": "e3bddf6a832b772e990bb0f1e26d319b2fe04a0c46dfd80ae30e4a3d365cbc46",
+        "/data1/workspace/github/workspace/yavo-batch58/tools/ci/csv_sanitize.py": "7e1ec0d0b49d5693b0ac5629ea9c8450ab757360e3f08ad3ac0efd95ee776559",
+        "/data1/workspace/github/workspace/yavo-batch58/tools/ci/csv_support.py": "ebfa3e89d8af57e78b528b2e96d063e51db69f55b7f88626d795ceaf2a6c84c1",
+        "/data1/workspace/github/workspace/yavo-batch58/tools/ci/test_summary.py": "64df98993057eaf63ddc920c369fe56001634a2f83355dc6d29286698d0f8699"
+      },
+      "dep_index_application": {
+        "/data1/workspace/github/workspace/yavo-batch58/compiler/runtime/yavo_rt.h": "4b490ca18f810211b35acca525e9ec1b1284e1488dd38d9ce6e391c78ac79b0a",
+        "/data1/workspace/github/workspace/yavo-batch58/compiler/toolchain.lock": "a9bbe83e644b0e1cee19c8dba8b5157eaed3e9ddc71b96d8aab2b2d2bb15f53c",
+        "/data1/workspace/github/workspace/yavo-batch58/examples/dep-index/SPEC.md": "ada6bd0818b047632cd1f33f308f55e6b454adcec43f785ad1b36cf8dc192a26",
+        "/data1/workspace/github/workspace/yavo-batch58/examples/dep-index/graph.yv": "97201407b1e5a51e794719de1345ec27c9bf303dea4e2b5eb9bf9e559bc11c25",
+        "/data1/workspace/github/workspace/yavo-batch58/examples/dep-index/main.yv": "b7b0be2648b326d20fe8d1fe9285649992df59a5cf155e9418d2812b706e683f",
+        "/data1/workspace/github/workspace/yavo-batch58/examples/dep-index/model.yv": "487760f52140c8d60ecbfc98fcf941f00ecbf53d43766a88ae0371fc34488330",
+        "/data1/workspace/github/workspace/yavo-batch58/examples/dep-index/parser.yv": "1517dc1190107d3a603fbaafb487b071eeae922110354d1911649915854526fe",
+        "/data1/workspace/github/workspace/yavo-batch58/examples/dep-index/report.yv": "a77af0ced5d7cfd7cf0b5cd4ac09f668bbf3e2edb6ed63c0e2d106cd7fcfbaa2",
+        "/data1/workspace/github/workspace/yavo-batch58/examples/dep-index/tests/cases.json": "69770d86d706dd7846cf2085f25637175c67ac658498b0ffc34d09222d971c23",
+        "/data1/workspace/github/workspace/yavo-batch58/examples/dep-index/tests/oracle-freeze.json": "04a10ef1f60e2a7ceb0bd296add6c43a168575298445af78bd482908fbd4d99d",
+        "/data1/workspace/github/workspace/yavo-batch58/examples/dep-index/tests/oracle.py": "e46cdf2c128c77d3534cc561ee705807df8c37b2e461c1a53d29f9d60ec3101a",
+        "/data1/workspace/github/workspace/yavo-batch58/examples/test-summary/tests/cleanup_clean.c": "b2db0ac317eb9e75d8ec4f5fcbbcbd77a5d313cd7d5a873c7471c2ecc660138d",
+        "/data1/workspace/github/workspace/yavo-batch58/examples/test-summary/tests/cleanup_leak.c": "ad91d6554ac57fdab13864c92c33d6bfa47d71ede15fd41b826bf4d4d646dfc9",
+        "/data1/workspace/github/workspace/yavo-batch58/examples/test-summary/tests/exit_check.h": "77c2b169eabefe4dae59350a8d694e962d5f2746b6a2a5df9a0a056fe8cdb244",
+        "/data1/workspace/github/workspace/yavo-batch58/selfhost/csv_application.py": "73d07594f6a63d1e6ce2ad05955ed6389f0249573ba3e617766bd8f5ef605a24",
+        "/data1/workspace/github/workspace/yavo-batch58/selfhost/dep_application.py": "a9c60b66fa819e8c8253216a4bfcbbbf8c0370544447f93a40ad9baae057b5f6",
+        "/data1/workspace/github/workspace/yavo-batch58/tools/ci/csv_check.py": "e3bddf6a832b772e990bb0f1e26d319b2fe04a0c46dfd80ae30e4a3d365cbc46",
+        "/data1/workspace/github/workspace/yavo-batch58/tools/ci/csv_sanitize.py": "7e1ec0d0b49d5693b0ac5629ea9c8450ab757360e3f08ad3ac0efd95ee776559",
+        "/data1/workspace/github/workspace/yavo-batch58/tools/ci/csv_support.py": "ebfa3e89d8af57e78b528b2e96d063e51db69f55b7f88626d795ceaf2a6c84c1",
+        "/data1/workspace/github/workspace/yavo-batch58/tools/ci/dep_check.py": "3907539a12a2c2dd281088f625fbc6a1f94791a12739ece1bbe31444656f5ae8",
+        "/data1/workspace/github/workspace/yavo-batch58/tools/ci/dep_support.py": "7e6434b9f2733ce9276fd7f839e2763eef3ca70d806c437334940a6fe7b57f5c",
+        "/data1/workspace/github/workspace/yavo-batch58/tools/ci/dep_support_test.py": "04b69fff97081c30db920fc7a66df9e8b9ebac081fa749e7633191ce2b3688fc",
+        "/data1/workspace/github/workspace/yavo-batch58/tools/ci/test_summary.py": "64df98993057eaf63ddc920c369fe56001634a2f83355dc6d29286698d0f8699"
+      },
+      "examples": {
+        "borrowed_token_scan.yv": "ff22520a393aa89139713b8f38bb8bdd8af21a3db6591acdb88487bec549f9a3"
+      },
+      "fixture_modules": {
+        "modules/basic/geom.yv": "2743b7b5a759e8876477166902d174e6ff659315ac018edcd34c9e48597b6003",
+        "modules/basic/main.yv": "e21fa846f021030c9ef1dc3faa52824bb2db30d9a8bc7a32f1fcf82429888c99",
+        "modules/basic/shapes/text.yv": "7213725158dae632265ff6bc3846b1d9d14fe3f660378d62ca9772c71c414200",
+        "modules/borrowed/main.yv": "94b5e89ca0ef624e0eeec481cdaefea1f25b28eaec5e5159fbf25c651c1f3a26",
+        "modules/borrowed/text.yv": "8facd5e1cc8257c852ac472d3010132901ee862acbc11ee1daad9315e9c5b07b",
+        "modules/cycle/even.yv": "a71d1c11b322696ddf3fbedeaf686c7d79cf8679855cd4cb5b800f4551446959",
+        "modules/cycle/main.yv": "e5b95e0449330efbadaf6c9835eb9058365669f4f9bc73a33a06fafd596d42ad",
+        "modules/cycle/odd.yv": "f3901b6dfc009dfa2a98b048e95a90dc819efc59df227f4486f03b6bf4f80b3f",
+        "modules/cycle/shared.yv": "444494aeaa2b69fb4c2e36bade2c0a11c4d179535b3bbcc5f5663eea79295393",
+        "modules/errors51_user_error/helpers.yv": "3856ea44e69e75d9bf45399e035c89acc060870707e414c21122a3e542f9720b",
+        "modules/errors51_user_error/main.yv": "84a5544976b38fe1878db17fafbe2ab0bcab31a14269bdadcbe1293f527911ba",
+        "modules/owned/main.yv": "d9a274e42e0f90cba5f1b4f57428475ff332815b2a1f85c60d9910ff5617adcb",
+        "modules/owned/words.yv": "e81a249a004c8dd3ed39534c7db401b6d288c7b400fcb7dedd6095fec346c42b",
+        "modules/panic_in_module/main.yv": "38a3613db72f899251a2592ca4787a698c86c0bfe5edf836ffa599588b9e6fae",
+        "modules/panic_in_module/math.yv": "67f0cde1f21b9155d3cce55ad9fa3d9e07200f24fe9ab6dc12a4c8d165f6fcdb",
+        "modules/rejects/alias_conflict.yv": "de0f39712caa8559feec393aaf2e994d31becfd339a0f7632aa53d8aecc648e2",
+        "modules/rejects/alias_type_conflict.yv": "2eee3d1c39b18b0a48aa97562077c1a1bc5fe06e2c17ba09a0ff55d800cf95e8",
+        "modules/rejects/ambiguous_type.yv": "edc3149ff4435bff9c55390e92b80612d4a4b0b5f715c58488b300236817915b",
+        "modules/rejects/broken_lexing.yv": "d2f68a2b44c8baaa3fc71c434db8e513c3938f21b50933a9cc6216e85918de40",
+        "modules/rejects/broken_types.yv": "baa7b00906de8dbda3ba8d95f341a61eabc7f6ca62716cac695535578faae071",
+        "modules/rejects/duplicate_alias.yv": "73465f29885a129b3d7da56cecc935f7f855e3f1212fb738aa8df606b4951c2d",
+        "modules/rejects/duplicate_in_module.yv": "1a77f2445ad0f7eed45eae5d80a18b1533076ac3a902b93741a13454a1e0fcde",
+        "modules/rejects/error_in_module.yv": "f59f4b5f2be42ab2d6547e6a2ea2a011f2975b48dbbcb42ddfb45bb2b544e066",
+        "modules/rejects/geom.yv": "7f8e215117aaedaa1fc7a8c800096b19f648e83780faa0cfe37e6d30a23e2c31",
+        "modules/rejects/import_after_item.yv": "b0d97f6c0c2ba104102de1d4acdda4a13b6a9f64176392908693858f97664e55",
+        "modules/rejects/lex_error_in_module.yv": "7a06679c1008aceb8136f31e4515bc057b2614b6140f6e6d9331a476be45b6ae",
+        "modules/rejects/missing_module.yv": "80d176fd9a271015afa2b9714c7c4ae709fe5744a52e56bef90679b484e134e3",
+        "modules/rejects/missing_qualified_type.yv": "1df718ce401ed767d92f38cefcd758f5e97127b921352ed5592d75d07b7b003c",
+        "modules/rejects/not_transitive.yv": "f8621a7c6ea20cefa62d31ae0fac1f004885be905f69fa59686d787c56aa637e",
+        "modules/rejects/other.yv": "4ef37fdee669d8c39fb37f545b3a44730724b3988a210a83e14b8bec741f7db3",
+        "modules/rejects/private_function.yv": "cd7b58ffd7d57502dc1d776beb0c28ed5395836058de0c5f581bd9994c08d8eb",
+        "modules/rejects/private_qualified_type.yv": "2b42d41fa16bbfd15f4b8cdf84e80cc31cdbb85381ead3182cb97818e6879988",
+        "modules/rejects/private_short_type.yv": "32249fa89e957bce492d507653b15ec6cdf90a36e6c74215bc650f28294b8d2e",
+        "modules/rejects/sub/geom.yv": "7f8e215117aaedaa1fc7a8c800096b19f648e83780faa0cfe37e6d30a23e2c31",
+        "modules/rejects/text.yv": "47584fbeb06bde8857f04aca2b073d6fb1e68f3cfae6abd9a1c3bfeb5105eec5",
+        "modules/rejects/twice_declared.yv": "dd1f2bfb2cb4c73027e2deecb4683dbdd480367c8e0ee5058dcca787cc1f6eb8",
+        "modules/rejects/type_as_value.yv": "aa6de70451b201448138b5200e4a92e23973376be2f63651046951a383ba26e9",
+        "modules/rejects/unqualified_function.yv": "0fc75a5757d60f6b4a66f053161bbb441e2026cffb3e6425cf4892114448ebab",
+        "modules/scopes/geom.yv": "0cdfaed0ec1d112004a8e1cb2c229233d37ce347e067cc66fdb9e821036714dc",
+        "modules/scopes/main.yv": "b1009c41c75bb829c7d1b66a11da4aab893de480cfcd82e4c3d40e2906f031ea",
+        "modules/scopes/other.yv": "4255ca384e7243ba7b7f11d0d4c3981e8686728ce8e8af46e2b342e883e36952",
+        "modules/system49_import_std_first/main.yv": "79b1dca1a0b54a7f98614b3a1937b53ed0fe6e9e80541bb04216015041cbfcdb",
+        "modules/system49_import_std_first/process.yv": "6ceabfdc1a0403517ca6b5435c92c50542a2bbcd9f5e1fe6c4f4246e387029d7",
+        "modules/system49_import_unused/main.yv": "a2a0e2f852502b0d5a5c719b086e90f507f5a477f45302205a676f5183d0f77a",
+        "modules/system49_import_unused/process.yv": "6ceabfdc1a0403517ca6b5435c92c50542a2bbcd9f5e1fe6c4f4246e387029d7",
+        "modules/system49_import_user_first/main.yv": "7065a25a949a150ac972313491ce5b0fe661525c75581017e804d8f36e1c824f",
+        "modules/system49_import_user_first/process.yv": "6ceabfdc1a0403517ca6b5435c92c50542a2bbcd9f5e1fe6c4f4246e387029d7"
+      },
+      "fixtures": {
+        "generics58/constructor-guard-annotation.yv": "a43d12ee83b3067883f865ec5789299a09c17ef70c58dd10970ad70193598bd1",
+        "generics58/constructor-type-parameter-string.yv": "a710b47df179900358e66aba97ab3de7168203102cfdb2a1b7d22b5982d2d71e",
+        "generics58/constructor-type-parameter-utf8.yv": "0f3dc15907d06deb109dec21dea01c8a926b9754225cc7faa4c89ea2bba4e199",
+        "generics58/integration-borrow-sources.yv": "06f2a394c0623bce06735155395c469794e48a458a61fa3e6db39be551fb5580",
+        "generics58/integration-call-once.yv": "649769da7da67575e979faa04ef76bf78420644df28c02072043919302d70579",
+        "generics58/integration-constructor-inference-boundary.yv": "98fbea4287223b386b7de951304ecde192af3c3d8133531471c4e23e55b70547",
+        "generics58/integration-deep-inference.yv": "4c2195a5687c97267a24d11ec63b4103758aa3f917750101d03c8a4fd7d800d5",
+        "generics58/integration-deferred-template.yv": "e9faa41d385cc830a4af2d4c05b64feb1fb4648174f9c2c5c03ddb1a661263bd",
+        "generics58/integration-inference-mismatch.yv": "3fe90fb64a26a45440c4d6f1f2345702c927b717fd1fbde1f28947acd0207fea",
+        "generics58/integration-instances-owned.yv": "8e2b64e1a622b3adba1bdc2ff24429a97bc6ea085a8c8e8c136081a3c44415a6",
+        "generics58/integration-noncopy-parameter.yv": "21917792b7b0c182115e260e2c96edc6e269777c0d152ee298b2db7a2d0fe134",
+        "generics58/integration-recursion-replay.yv": "1492a6a6e13fb07eff37a0a1c19b6ba62939719f480395d7d8d246a31f2468e9",
+        "generics58/integration-result-environments.yv": "15caec3df24cd0f0c404026057f6648f7ce0a9d4485278dae8aa7adffe00e1fd",
+        "generics58/integration-tuple-operator-bound.yv": "d173ee10f9e95d0208604e5f0e8a42776390514a3b7f21d5be67867605b27b97",
+        "generics58/integration-uncalled-ordinary.yv": "4f96269183bc7fb17ae47e11a8c73be40732466ae74d5157bd0cbe24a7f6ed50",
+        "generics58/integration-wrong-arity.yv": "f8a7c4cb1a2ead15efedb1a2cef8c0050a9fd6f83e35877ff83dfebe263f673a",
+        "generics58/integration-wrong-borrow-source.yv": "92f3d1d9fca7602254fcefb16d7b77062f112e90d226d442d3dd93919dc31783",
+        "generics58/integration-wrong-explicit-type.yv": "f0e89072ac894a36c7561d71afe5f422e6bff3023a74a29d3da4ffadf4a8170d",
+        "generics58/review-late-copy-bound.yv": "4eea06fedeaef67735c26fefeba327c3b5f82e3c63284df44ab8555d857e8809",
+        "generics58/review-late-owned-move.yv": "771e8548b25f3fff626c6e8eca248e0eae324859d6f66582e691a3d74a18867d",
+        "generics58/type-argument-count.yv": "d8b95ff352a2c324aa5b575c0fb499a7767390eb584d8732ce8fd03cb8ec2c35",
+        "generics58/type-borrowed-argument.yv": "6e6e03fd667449774edaaa66987f2dc244a04547caf5cd25c41d1b3371d86cf3",
+        "generics58/type-borrowed-field.yv": "0120c4b260ea694d792c2d0b9f850a33876aca0a13fe33594d98a0bc6a1ff6f2",
+        "generics58/type-bounds-product.yv": "b102457e49c2f57224e6cd6fed36e455480f28e4f76c178470c3c8b6007f5a28",
+        "generics58/type-copy-owned.yv": "32f6a56fb55f9aedb12dc12c742771bb1f28fd452aa118eebe9dad721a7aa90c",
+        "generics58/type-duplicate-parameter.yv": "ce7c2ef487d02d96c6b51d744c1a6b38b6904621897b3aea7c7b01d00068c0e1",
+        "generics58/type-late-value-cycle.yv": "9f0da0c3e70a4889a198e92af0269f763fcb188f859ed30723f88e83499cf27e",
+        "generics58/type-nominal-instance.yv": "13915b0e3d2d9f3a4746a59610171ee24e66c77c11b41b72503460516f01c178",
+        "generics58/type-ord-enum.yv": "5f4f642b0270c184b44f9626854fd01aa6cd957683017e83949285373dc895cc",
+        "generics58/type-owned-nominal.yv": "0b6f36a67452bea8e72547ac10634ee87862849e32a03f116d4cc9441b0904ef",
+        "generics58/type-parameter-type-name.yv": "306f804fd326b49f15e033c9945757e6c41151e2e085bc5ce7a3fc68d7e7ec7e",
+        "generics58/type-recursive-explicit.yv": "acb5f5963b7d969c0cab3b801d0410341e1295cc09a4b30b3681e4ded2c49111",
+        "generics58/type-recursive-self.yv": "09e2b4843176e442a6dc0e275556fbc9cadc0fb8cb726947dc8d77520ee39515",
+        "generics58/type-unknown-bound.yv": "f1bac592a2883e187a0ca890e83efa800a0f796b5362ea5ee884920ad8eeee3d",
+        "generics58/type-unused-template.yv": "93f350c1152ccdb6d72bf9ca9a9100ad86cad6e5a8a44346d966e57857497e77",
+        "modules/panic_in_module/main.yv": "38a3613db72f899251a2592ca4787a698c86c0bfe5edf836ffa599588b9e6fae",
+        "panic/assertion.yv": "5adf00f5bf95451b1d5bffdfceb39569885474b1d1492b2949116643c7636b2c",
+        "panic/division_overflow.yv": "f88dfd09dea4a11d728f1f4e7ae64567c84402d45251b9a4f0331b2a718a992c",
+        "panic/division_zero.yv": "38962d368e40c28bfadc902a1006f10db4ba0ba18313ec61c8f572cd46aa115c",
+        "panic/overflow_add.yv": "990fe1a7c9fb711353db7132d893b6aa8b79647857d533fa08174f63da9c9ec6",
+        "panic/overflow_neg.yv": "8bb3c2b5118f90d47e3721bbfad2a586f0b3d542e63a8aa75952bf850da04d2b",
+        "panic/shift_range.yv": "94e710d679a3511f7a307110dcbdb860028f646dbd46188c1591eef60f099554",
+        "panic/text_slice_boundary.yv": "2a2000f9a552bfe0e9185523ada9bf38ee496ce37cabe5a3183aa211802ee0df",
+        "panic/vec_assignment_bounds_order.yv": "ef88a11a63e0fd2d693aae30efb0be37986ed45a07b23acc6fd76c6ae524562b",
+        "panic/vec_upper_index.yv": "8964dbea816e53d4413b96aea390b5f2ee05c9d886a5f82990c1eb7a145ae5c8",
+        "reject/annotation_mismatch.yv": "37b0dca451c7199f9a4538618e31a8077e03a31c29ba3e21140b76c53ef2358a",
+        "reject/constructor_wrong_nominal.yv": "dac1bd6dd3c526e6a7f77059c9d1cb581089c908216bc11814ee0b6f620c1278",
+        "reject/duplicate_function.yv": "ac2ffce366b88f2d19af4a65ed2e232c01ebaeaab96093a15fa80cb22600a552",
+        "reject/immutable_assignment.yv": "65914b97833ea6f3ada809198312893827d7c348af4819421ad7a1cce0ad7980",
+        "reject/integer_out_of_range.yv": "221213ca682bb6a22a7a07abb52016a00d880d27fde4064cf6b19221a4b98718",
+        "reject/invalid_escape.yv": "776e40a12ec082e67b790c2ae80bc8d7fd8aeab8275c98b92fb31f2111ce4c0e",
+        "reject/missing_return.yv": "014560960d7b2bcba1d15c4bdc390030bc9c5faea1c5e88a19e178dcd0279ef2",
+        "reject/negative_out_of_range.yv": "a349bae44216a54adba885261bef06d62acce63999c1356e56ac5cd13502fb22",
+        "reject/owned_branch_move_use.yv": "1b325540fc86d8e2098abf5896afa973d08df3b97d69d29721d5fdc4b029950a",
+        "reject/owned_field_move.yv": "1c5a64c958fc5a48b3dc5209c07a306d2baf96f0f6b63856b8754f2a3bc1d434",
+        "reject/owned_loop_move.yv": "e708954e15b65d6903d44849f009cc581f556dab76a7ecca8bc48d7b8ae99709",
+        "reject/owned_parameter_move.yv": "3bcf99de07a6de66a6ebb67ef7847450bd2003b403c7df9d75dd130558cb41e8",
+        "reject/owned_push_alias.yv": "9fae4004a5e278387ecea7c3c1ccbacf0b16930dd4cb4c5e83c745f8342a0e09",
+        "reject/owned_use_after_move.yv": "39390d8e8fabc33890cda2ccf77cc41f5f8ce263b7bda0424bc2fe088b86caaa",
+        "reject/recursive_struct_direct.yv": "24b15740a7bf5f96499c4b4dc0c3e23a1b2c489f601babc1a0034d68ae189072",
+        "reject/unknown_name.yv": "2e50ae3cbe8803f9302fdc896cf95048ee1d8bd2eb944e79c8de3da83f2f8a12",
+        "reject/unterminated_string.yv": "c79ffadbd67c945ad28386f06c596c3f52da4ea32cc08706f2265a1f0bceac76",
+        "run/aggregate_copy.yv": "1fd2139e516506f7c8a3b6b5c88411ae967cd7252ed42a013f05f5e06d49345a",
+        "run/aggregate_functions.yv": "4540839f38af7d00c1321a5e77c6d96950d565fbdac4924dea09afb6f2cfcd51",
+        "run/aggregate_nested_forward.yv": "51ee9ebca67eec2751fb10cde32b451ea7ff0f4d044a9ed44e3e20af04ec51a2",
+        "run/arithmetic.yv": "209dc7ce2e1dac4f63ca216c0bd7f736cbfaabb0acbb21654bf692ff5c8f908b",
+        "run/borrowed_index_temporary_lifetimes.yv": "d761516e48988c8634352f9fb6dfb4da1c6c55ed8c3ebd9a2296bad2134f3650",
+        "run/borrowed_index_token_scan.yv": "ff22520a393aa89139713b8f38bb8bdd8af21a3db6591acdb88487bec549f9a3",
+        "run/byte_conversions.yv": "2ec8a159f899f2ee1ade0fe99bcd680046f7d7f5e567d15c2ceb2e9edf485066",
+        "run/byte_vector_lifecycle.yv": "e6bea30c81c31cf364c1594e4f7d096fab5c258e8deed76d5198da64d045e2cc",
+        "run/control.yv": "1aa76fb2fe08d600ef7b57501ae64cecda5739250a3577960708b236e2066c52",
+        "run/enum_nominal_context.yv": "2619492d2a33d62598e478a60a81f48ba87b7cbce14cbe9a1fca0990c82c74bd",
+        "run/evaluation_order.yv": "26a54292b2c751f6cc481a198d96668a3560e3cc9ba4c54600a775c10aed52ef",
+        "run/inout_params.yv": "b1b56bca71fffe5990cc9314e0a2052b5b157eeb9a17513eff309ca0436cd075",
+        "run/integer_limits.yv": "bd55efda78f55108189469d877fc74a60fd1bc6ce35aee774bcc8ade59f78b13",
+        "run/model_original_source.yv": "6319b40533c2022c6760c147b422413253966c79f1e5450261269cf160bf6c7d",
+        "run/model_original_traversal.yv": "8b30d27854859c807286efad62f931523f5b3a7acfe25a02b4973bd78765bf71",
+        "run/newline_rules.yv": "c844a14d60c50aa9c292d3fbf1848be794dc89d3c9c500a2cdba94b259c41c26",
+        "run/owned_argument_order.yv": "67a34375ae3feb96e2c5651a0ff0aa3fc841ec59ccbc76552a4fc93fd747c50b",
+        "run/owned_branch_cleanup.yv": "b582c11fd111574ba2b4a4864c672a87e2c32e26eb95fb1f56589f4f4a005c09",
+        "run/owned_field_defaults.yv": "795bc05400512595b9b5284e230e536e2cf88c0c1c6f192b6d8904b18d7d31fa",
+        "run/owned_loop_cleanup.yv": "cfce1bd79e3b8cd6b51ef40ca74dd88efacf4d8c64dfb2c4d86fb6445ee9d33e",
+        "run/owned_nested_fields.yv": "743cc851702a476778074208409cfa3c79d2b8cfc88690ffb66b140d84cb68d2",
+        "run/owned_return_cleanup.yv": "8650c34b5dcf370330bb7df750d47eb60e156d409e2a32447bd8bec5d2e1430e",
+        "run/owned_string_returns.yv": "5df57c6c5446e3343d32050f79b122067354f6fae5bcfc88ccfe9020acf4ea73",
+        "run/owned_string_utf8_nul.yv": "195a3a964562d02ec83ad7f8417ba8e3600df8c7ed536206147b7c75dbd05d79",
+        "run/owned_struct_move.yv": "159ba7de6ff950d7ceea66286d9384c40d8ef0bb38b0fe29e11603504e0e92e2",
+        "run/owned_temporary_borrows.yv": "4c3819b11e1d146ff309a27342969cf97415de9364093eb5cc6265ae9655dca0",
+        "run/owned_vec_literal_temporaries.yv": "faeaf40ba706e894bcdb73b87a87b1460a599915890af29dc16fc9c9278a2970",
+        "run/owned_vec_recursive_node.yv": "1b9d87a587459442263f13c7c0a47261f630da492f9a4a73c8a86f82d2512d04",
+        "run/owned_vec_string_clone_lifetimes.yv": "32011d188288bc0a345ef959b6d5db23c7cef3d26c34b66e4a92657566b02ab3",
+        "run/recursion.yv": "7cb3cd786cc1b8d1933cdd2c94e1bd5210b044c4f7050e515dc1af94ecdaa694",
+        "run/result_argument_try_order.yv": "b0c98b05a9610b095bfa57bccaac01e1c06eee2a3ebb7e1fceea49a9fe2c8398",
+        "run/result_catch_return.yv": "8785a473993f1cc9e5828a6e651c98eb2a7dfd93856827e2728629ed6d49aba5",
+        "run/result_forms.yv": "12c1f69ffee422fcbe1a0047708ccbf2224ed6cb059509d2eff29fbda80ca18d",
+        "run/result_multilevel_try.yv": "18936cc9672cd63dbcd849b148a49f9577a4781d39c5492451f1b275aad4e6a2",
+        "run/result_owned_string.yv": "859f7dfc282c9488580b08f47ffb21c0f025deba86a52104d569ac735dcc283b",
+        "run/result_owned_vec.yv": "3cded6ba19416cf36bd1644f48a172f4fc54608ea2fb711dd23ecc0f4c8dca2d",
+        "run/scopes.yv": "13a460fc3c14f9a00ac5dcf5aa0d77b8db5cd92bd332833e6cefae2f24ce2266",
+        "run/short_circuit.yv": "52698311031d597db90b06498b5b6381519fc79ad5daf7a2ebc411a5aeb30848",
+        "run/std_catch_args.yv": "6d0b5ee75d3fc61e344906d037f6954f3d5898068dcb1a54ec3af42cf2e94641",
+        "run/string_view_binding.yv": "208c2b33643f226ffc14795866740565c51accc22b3adab5c399df0aff4eaafb",
+        "run/strings.yv": "39366076dfd9a112f8f299054306c355fdce63ca9290f7dec18f5d7e1ce13912",
+        "run/struct_basic.yv": "a991a5b8ff8c28df533838a6b81461c35f63565c3a6e3f22f6b3273829164d23",
+        "run/take_places.yv": "6561f2fd44cd2f18c69003ee0c53a0009e9f766dc8e14e90c9e400b715c8b156",
+        "run/text_slice_owned_print.yv": "85e0016cfa1fdadd90f9165dc8bc8ac6c369fce16f70eb923b712f1abbe97acf",
+        "run/text_slices.yv": "fc695901cec84e77fb6e3c87fecbda4699d948f552a9a6680cee1ed032ef8ad9",
+        "run/unit_return.yv": "78c7ca2c662233aeae85b58f6d39c16dc8dc1b4e863d8631b0073d820acb44aa",
+        "run/vec_clone_independence.yv": "fe58a2ecc325515e27a1bac9711e5da966799e151ffef2d8f4aebacc3f7cd7bb",
+        "run/vec_control_flow_cleanup.yv": "664640e7164e4f86d00d311742971b3ad1fda4bb204ea6ece10e060d70e6a759",
+        "run/vec_index_evaluation_order.yv": "db488f82e0a3cf42fd36528b43b299422c3d3a4b33df0c83d98017f7b1da1ff6",
+        "run/vec_loop_move_reinitialize.yv": "bd7707caebc194269822d1963f2686722264d545a0eaa22414d547c589c18592",
+        "run/vector_basic.yv": "9c952e792150eac509273fba91dd4198c103581575c396b3c20df3a622544fe3",
+        "run/while_condition.yv": "c6332037f6c35895bf4a55c704ffd8b6b16923e9586f1470b9adeedbf65ab60f",
+        "unsupported/sort45_unknown_name.yv": "1b461315a6c334a61be3ae176823f1b8745ef0b9ffc6cd8c648021f1df8f2f59",
+        "unsupported/tuple43_pair_len.yv": "39a382f240cb900d50d50afef39beb4897d9643a2a96b6ba7e289d69a54d234f",
+        "unsupported/tuple43_pair_vec.yv": "4b84db0077b86d5f3026ea47f5653d94eb7c5f8b97a35aaf12c1c72bc8747417",
+        "unsupported/unsupported_enum_payload.yv": "a6f416a878c6387b67acd8d66d9a9286c61dfaca2b743f6c0bf4f855689b080f",
+        "unsupported/unsupported_generic.yv": "9f53c08e56526a6bc058db3938c31b432259b4bd162df94e0802cb62d82c4f5e",
+        "unsupported/unsupported_generic_struct.yv": "f5b3e3f4f7413610ab9fce77fa9d38fe5a216db1c1b3c71915175a52208526d8",
+        "unsupported/unsupported_optional_field.yv": "a6b37d932febddf5fca1cc0b17277678d1fd524177a340cd784885581b249ab9",
+        "unsupported/unsupported_optional_match.yv": "ee0b1d186a0c258b18a3043ef3dcf092470fe20ed1352a141deb9d3049c50648",
+        "unsupported/unsupported_result_vec_element.yv": "5c3c9463ca8093d52edad901a97e60c9d6938ef9537fe4d43932ad000eb2cdb8"
+      },
+      "harness_sha256": "986509439ec26395af5304db7c1572275b7fc99de1aad657e3f48a90d52a86dd",
+      "lexer_unit_bundle": {
+        "bytes": 20115,
+        "directory": "/data1/workspace/github/workspace/yavo-batch58/compiler/target/ci/selfhost-batch58-core-02/run-egdwlm7s/selfhost-src",
+        "parts": [
+          {
+            "file": "digest.yv",
+            "sha256": "e7c6a6a496bbdcdee401f897032ee9447f1b7f9982e23c1bf9f7e124f4cb68d7"
+          },
+          {
+            "file": "support.yv",
+            "sha256": "12a4b08856d7b8f1203e95f2d92639a6de7c3be56d35ad964cb0f526868197ce"
+          },
+          {
+            "file": "lexer.yv",
+            "sha256": "668743282425eaea209ded5e499a6a12608728bd4e6bae16fb03886fe7485b40"
+          },
+          {
+            "file": "lexer_test.yv",
+            "sha256": "9105c9728e6728237070fce90c7755e1c30acd652594534ccf11d875b46bf49f"
+          }
+        ],
+        "path": "/data1/workspace/github/workspace/yavo-batch58/compiler/target/ci/selfhost-batch58-core-02/run-egdwlm7s/selfhost-src/lexer_test.yv",
+        "sha256": "9105c9728e6728237070fce90c7755e1c30acd652594534ccf11d875b46bf49f"
+      },
+      "manifest_sha256": "e17fc0a22b445930cf1660a65ed8e53c7373b9d8d6e8877a3be970ddabe8b8bd",
+      "runtime_generator_sha256": "eb6c51bb9508cc8e7f499529f66a3368a0f9befc3944ea27bc0fc2f73ec67cd4",
+      "runtime_sha256": "4b490ca18f810211b35acca525e9ec1b1284e1488dd38d9ce6e391c78ac79b0a",
+      "sliding_median_application": {
+        "/data1/workspace/github/workspace/yavo-batch58/experiments/coldstart-2026-11-22-r5/TASKS.md": "68281940838e3bfbe4fb4bc30fa895f662a408315461921c493899a4fe45065b",
+        "/data1/workspace/github/workspace/yavo-batch58/experiments/coldstart-2026-11-22-r5/judge/cases.json": "2cf5d0c505d65b52b85a8264dd647ffce6d2f49979da22338341035e45402ec1",
+        "/data1/workspace/github/workspace/yavo-batch58/experiments/coldstart-2026-11-22-r5/public/T11.md": "53362f99aa7496c1a9b970f82317cb18bc0fc24e069f0ba406ee36e5b9f184e6",
+        "/data1/workspace/github/workspace/yavo-batch58/experiments/coldstart-2026-11-22-r5/public/cases.json": "dd1110710f5af37f751687354bd4500e2f1bb52abeb74eba94d85cf35e2a25e1",
+        "/data1/workspace/github/workspace/yavo-batch58/experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T11/final/main.yv": "e4d211582198c47570790de1791bba37e3907d6524736e1b3ee73c97e6206828",
+        "/data1/workspace/github/workspace/yavo-batch58/selfhost/conversion_application.py": "648166d80d68731b978eae336b3a5d1644e43660f3fe45b38f87c54dfc5a14bd",
+        "/data1/workspace/github/workspace/yavo-batch58/selfhost/median_application.py": "b2de9546bd7ef266c4a3707222daf4072076fdd511d6d9bafce3e6a1b05e4986",
+        "/data1/workspace/github/workspace/yavo-batch58/selfhost/tests/applications/sliding-median.json": "554a7ab11968082b32d33bff430f4c2426c2731b58ffd32684993a8823647129"
+      },
+      "source_prefixes": {
+        "tests/prefixes/model-2026-11-23.yv": "c7631f035bf6a8960e16b70b59c89fae145467c6d43200c96b9dd6db6011d912"
+      },
+      "stage0": {
+        "path": "/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58/stage0-final-v2",
+        "sha256": "f07a630f14ef9896a3c6c6195deb921a0b48293ac0ae1280b2ee7e106cab3c01"
+      },
+      "subset_compiler": {
+        "path": "/data1/workspace/github/workspace/yavo-batch58/compiler/target/ci/selfhost-batch58-core-02/run-egdwlm7s/yavo-selfhost",
+        "sha256": "04e680d0d6d14f47e942a4e80fe1736225a5d710a7033b7d96ffdc308f7edc6a"
+      },
+      "text_diff_application": {
+        "/data1/workspace/github/workspace/yavo-batch58/docs/stdlib_contract.md": "8deb5f205842f252d9efcede855bf4db763f3047e8f82391b1242de02727c56d",
+        "/data1/workspace/github/workspace/yavo-batch58/experiments/coldstart-2026-11-21-r4/TASKS.md": "4375cd68d1658a25165e16c6a8f19edc6a7b9b9c8b7f2b7d7070ed8b34fe8c17",
+        "/data1/workspace/github/workspace/yavo-batch58/experiments/coldstart-2026-11-21-r4/tasks/T11a.txt": "7f294dc5b5b495c7961599990c3b60cb7757f1bc190876d0ab1ac54286700457",
+        "/data1/workspace/github/workspace/yavo-batch58/experiments/coldstart-2026-11-21-r4/tasks/T11aa.out": "f0938d4f8c633f744ef033b140670ddd4ad66bd0a321db8e0a5a6db859cbad79",
+        "/data1/workspace/github/workspace/yavo-batch58/experiments/coldstart-2026-11-21-r4/tasks/T11ab.out": "23b46412beac28c6292b7acef567aa7f3260323142e7c8a32bbf527a023591f1",
+        "/data1/workspace/github/workspace/yavo-batch58/experiments/coldstart-2026-11-21-r4/tasks/T11b.txt": "c30310718f833f2cf1ec16f536b8201e02f640b32e9fcd5203c280b1e488ec2c",
+        "/data1/workspace/github/workspace/yavo-batch58/experiments/coldstart-2026-11-21-r4/yavo/T11.yv": "6caddd13162d57caa859c58323c4993e27809e5c3100bf23b3139d9880f43ec8",
+        "/data1/workspace/github/workspace/yavo-batch58/selfhost/conversion_application.py": "648166d80d68731b978eae336b3a5d1644e43660f3fe45b38f87c54dfc5a14bd",
+        "/data1/workspace/github/workspace/yavo-batch58/selfhost/diff_application.py": "fcb6463578ac965ed952576ce666268fdb040809681fd8e5518ddb04063b2411",
+        "/data1/workspace/github/workspace/yavo-batch58/selfhost/tests/applications/text-diff.json": "0b8f876cc2633bdfe17f957c4a4774bf005b941baf585e0328514a2f963f4332"
+      },
+      "toolchain_lock_sha256": "a9bbe83e644b0e1cee19c8dba8b5157eaed3e9ddc71b96d8aab2b2d2bb15f53c",
+      "unit_conversion_application": {
+        "/data1/workspace/github/workspace/yavo-batch58/experiments/coldstart-2026-11-22-r5/public/T04.md": "df731a6ae4ff1989901261ec29121289328b7aa47d5f321869db739bda9427ee",
+        "/data1/workspace/github/workspace/yavo-batch58/experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T04/final/conversion.yv": "162fea991ec55945b120288141e6b453968aa221aa83752d8c17eadc7741eb89",
+        "/data1/workspace/github/workspace/yavo-batch58/experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T04/final/main.yv": "beb85b017433598ead7e1a1651d7bc76d43a965e26ce0645e5363a4d33283e1b",
+        "/data1/workspace/github/workspace/yavo-batch58/selfhost/conversion_application.py": "648166d80d68731b978eae336b3a5d1644e43660f3fe45b38f87c54dfc5a14bd",
+        "/data1/workspace/github/workspace/yavo-batch58/selfhost/tests/applications/unit-conversion.json": "101d12b9ca7ced08785a138b782867eed6c5e5fa2711039a9d25dcccf79a6d80"
+      },
+      "validation_policy_sha256": "87b01ad845097c3e83e8ee21d4f357e626e6705a7ed0c540c035b47c1c2b168d",
+      "yavo_sources": {
+        "selfhost/codegen.yv": "5bb306da745084a346cf0a0abe2ef3b3140afb2b1379665372c75242919f5614",
+        "selfhost/digest.yv": "e7c6a6a496bbdcdee401f897032ee9447f1b7f9982e23c1bf9f7e124f4cb68d7",
+        "selfhost/driver.yv": "01f543793f2bce65c2bf04aca0e463a894d1d9336feb0d96b55c335bec647464",
+        "selfhost/lexer.yv": "668743282425eaea209ded5e499a6a12608728bd4e6bae16fb03886fe7485b40",
+        "selfhost/lexer_test.yv": "9105c9728e6728237070fce90c7755e1c30acd652594534ccf11d875b46bf49f",
+        "selfhost/main.yv": "fcf554007b4dda50dcc0d7ef3e4c57b234878ca0352161a5055fa6001a203be5",
+        "selfhost/model.yv": "b98a69996d22ad42430e833b9bb39c91eb0a78303211946cafbbab3e8b327997",
+        "selfhost/parser.yv": "6199bf2b56e09f26537f2dcd96614daab4b06316a8112dac5ea77516bf607954",
+        "selfhost/runtime_source.yv": "21a5f8f7d558d7c6570b2525d4525ede1d75d64e58371b8c8589315d2a18e754",
+        "selfhost/support.yv": "12a4b08856d7b8f1203e95f2d92639a6de7c3be56d35ad964cb0f526868197ce",
+        "selfhost/types.yv": "98030b7333c52b54bf7be87f04726db455aa7ca0e997a5e3ee566236da5b3949"
+      },
+      "zig": {
+        "expected_version": "0.17.1",
+        "path": "/home/appops/.yavo/toolchains/zig-x86_64-linux-0.17.1/zig",
+        "sha256": "58959f01285c05a74276f09327b551d42ed6006bf325a78dc661a024e314987b"
+      }
+    },
+    "fixed_point": {
+      "stage2_c": {
+        "bytes": 1763837,
+        "sha256": "fea130242638133332ce96b22852ff79766c9d6718a1e14c70f237f87ca0aafb"
+      },
+      "stage3_c": {
+        "bytes": 1763837,
+        "sha256": "fea130242638133332ce96b22852ff79766c9d6718a1e14c70f237f87ca0aafb"
+      },
+      "stage2_sha256": "752eec2b2f13608d08b300347d15307c5be57a0a48e8dba805756a98faeddeac",
+      "stage3_sha256": "752eec2b2f13608d08b300347d15307c5be57a0a48e8dba805756a98faeddeac"
+    },
+    "subset_sweep": {
+      "path": "compiler/target/ci/selfhost-batch58-core-02/subset-sweep.json",
+      "bytes": 1247676,
+      "sha256": "0c40661d4be8b30607ed61ee358eb02ce3cdf33546759814d3e7596c60c2e617"
+    },
+    "sweep_summary": {
+      "sources": 622,
+      "stage0_accepted": {
+        "paths": 394,
+        "unique_entry_bytes": 224,
+        "unique_module_graphs": 224
+      },
+      "selfhost_accepted": {
+        "paths": 181,
+        "unique_entry_bytes": 90,
+        "unique_module_graphs": 90
+      },
+      "stage0_rejected": 228,
+      "blocked": {
+        "paths": 213,
+        "unique_entry_bytes": 134,
+        "unique_module_graphs": 134
+      },
+      "analysis_complete": 394,
+      "unresolved_semantics": 213,
+      "accepted_profile_false_positive_paths": 0
+    },
+    "profile_calibration": {
+      "path": "compiler/target/ci/selfhost-batch58-core-02/profile-calibration.json",
+      "bytes": 256671,
+      "sha256": "95491002394d77d5ace503b3eff5e2c2847170bfad9243427c820e48e1fb64f3"
+    },
+    "calibration_summary": {
+      "passed": 518,
+      "failed": 0,
+      "skipped": 3
+    }
+  },
+  "targeted_validation": {
+    "new_contracts": {
+      "total": 35,
+      "run": 12,
+      "reject": 23,
+      "core_all_passed": true,
+      "manifests": [
+        {
+          "path": "selfhost/tests/generics58/integration-cases.json",
+          "bytes": 5381,
+          "sha256": "75c4ec98c247dd9fb7bf050c9bbd650f6bd715cfed74ead255ccbd50b4bc6a52"
+        },
+        {
+          "path": "selfhost/tests/generics58/type-cases.json",
+          "bytes": 27873,
+          "sha256": "3be7341517497b4a8588e1dde21962486f2d1747c48aed87d0cc7ef98c7bf615"
+        },
+        {
+          "path": "selfhost/tests/generics58/constructor-cases.json",
+          "bytes": 1226,
+          "sha256": "077945737384b6b1d0a37a567352aaad30cd681d6f844d9c7caac651f472a7be"
+        },
+        {
+          "path": "selfhost/tests/generics58/review-cases.json",
+          "bytes": 6419,
+          "sha256": "3d7931a68f63b550ef464d1ac9758c0709db2c23be9872274e733739bb4736ce"
+        }
+      ]
+    },
+    "promotions": {
+      "path": "compiler/validation/batch58-promotions-2026-11-30.json",
+      "bytes": 15848,
+      "sha256": "7a7d9f9371f5bbdd1f92d35d879b51866905bba18f5dec81205338ac049bdebc"
+    },
+    "all_fixture_classification": {
+      "receipt": {
+        "path": "compiler/target/batch58/classification-final/receipt.json",
+        "bytes": 448904,
+        "sha256": "407ad56b508b26c1e33235941cfc5486afe3a2f919dc1875b46844b41ab8125f"
+      },
+      "direct_passed": 1344,
+      "direct_total": 1344,
+      "assembled_receipt": {
+        "path": "compiler/target/batch58/assembled-check/receipt.json",
+        "bytes": 2207,
+        "sha256": "3d3db80cbe25401ac24719e8d1a92170b1ddf1e29e13955a275609d8acb5e231"
+      },
+      "assembled_classification_passed": 3,
+      "assembled_core_runtime": [
+        "model_original_source",
+        "model_original_traversal"
+      ],
+      "additional_check_only": "diagnostic_original_source",
+      "additional_check_roles": [
+        "stage0",
+        "stage1",
+        "stage2"
+      ],
+      "additional_runtime_scope": "periodic Full"
+    },
+    "original_execution": {
+      "manifest": {
+        "path": "selfhost/tests/generics58/originals.json",
+        "bytes": 1126,
+        "sha256": "07aefd69ddcb5e247481a505420122c258035732f71f490d277d35acd669004e"
+      },
+      "reference": {
+        "path": "compiler/target/batch58/originals-reference/receipt.json",
+        "bytes": 24722,
+        "sha256": "ce669e8a9ec59b1bc29c126d30077485874b823d0301de53e13194787c58c0d5"
+      },
+      "final_stage2": {
+        "path": "compiler/target/batch58/originals-final/receipt.json",
+        "bytes": 25024,
+        "sha256": "dafe3ed36e2e597ab06463c2867bfcbc3807b27c40c35a2232b462d0849559da"
+      },
+      "summary": {
+        "cases": 2,
+        "passed": 2,
+        "products": 4,
+        "failed": 0
+      }
+    },
+    "owned_while_drop_timing": {
+      "receipt": {
+        "path": "compiler/target/batch58/drop-final/receipt.json",
+        "bytes": 22501,
+        "sha256": "6afa981c238899ababb5ea9a20a37d94281ee94a5569457da00d91c4b6ff4769"
+      },
+      "summary": {
+        "cases": 1,
+        "passed": 1,
+        "products": 4,
+        "failed": 0
+      }
+    },
+    "stage0_generics": {
+      "path": "compiler/validation/batch58-stage0-generics-2026-11-30.json",
+      "bytes": 98291,
+      "sha256": "9ddb4c949ba42fc8d68f8ba9c8221211c5bfbdaf26150facc7d0419028ab5cce"
+    },
+    "final_runner": {
+      "path": "compiler/target/batch58/final-qualification.json",
+      "bytes": 4910,
+      "sha256": "757f74c24fb7d64ca80248d4c3805ab382d150cc8b940aedaa23f3e312e7aedf"
+    }
+  },
+  "implementation_file_identities": [
+    {
+      "path": ".github/workflows/ci.yml",
+      "bytes": 19258,
+      "sha256": "b64e0d8814329b87f3d2a4b2808bd3aaaaa675cc3f32d80d1b478813b7bf0f33"
+    },
+    {
+      "path": "compiler/src/check.rs",
+      "bytes": 459657,
+      "sha256": "54833d9d2e4308a8ea376195c7e32c43ae67fafa869ffc4e878016391d988dbd"
+    },
+    {
+      "path": "compiler/src/main.rs",
+      "bytes": 20851,
+      "sha256": "4f0312c48ee7b505d941808a65105ba2488590690d856f3eeb3e90b27d2f50e7"
+    },
+    {
+      "path": "compiler/src/subset.rs",
+      "bytes": 33351,
+      "sha256": "e866a13fc2f506daacc956cf46821a1624e5969217e2016888bbf3b1c375c77f"
+    },
+    {
+      "path": "compiler/tests/generic_instances.rs",
+      "bytes": 8376,
+      "sha256": "04a045eac8eb6fff0142e892a0152f6ece05fd3b8fc051d0221bca1b33a3a7e5"
+    },
+    {
+      "path": "compiler/tests/subset_features.rs",
+      "bytes": 16687,
+      "sha256": "1178fbd2af6939eba364bdf9a64e28c2a97073d3b117239a03cd4edac51e11dd"
+    },
+    {
+      "path": "selfhost/calibrate_subset.py",
+      "bytes": 2878,
+      "sha256": "a1dd3c044e08c6bfd59b42643c149e7509ae875d937d351a0e408fc83608f6be"
+    },
+    {
+      "path": "selfhost/codegen.yv",
+      "bytes": 250898,
+      "sha256": "5bb306da745084a346cf0a0abe2ef3b3140afb2b1379665372c75242919f5614"
+    },
+    {
+      "path": "selfhost/model.yv",
+      "bytes": 6860,
+      "sha256": "b98a69996d22ad42430e833b9bb39c91eb0a78303211946cafbbab3e8b327997"
+    },
+    {
+      "path": "selfhost/parser.yv",
+      "bytes": 55518,
+      "sha256": "6199bf2b56e09f26537f2dcd96614daab4b06316a8112dac5ea77516bf607954"
+    },
+    {
+      "path": "selfhost/subset_sweep.py",
+      "bytes": 16557,
+      "sha256": "6f832eaecab88ab247e36b717343d396551cbb8ed9bc83651b3c05505de1dab9"
+    },
+    {
+      "path": "selfhost/tests/cases.json",
+      "bytes": 347161,
+      "sha256": "e17fc0a22b445930cf1660a65ed8e53c7373b9d8d6e8877a3be970ddabe8b8bd"
+    },
+    {
+      "path": "selfhost/tests/generics58/constructor-cases.json",
+      "bytes": 1226,
+      "sha256": "077945737384b6b1d0a37a567352aaad30cd681d6f844d9c7caac651f472a7be"
+    },
+    {
+      "path": "selfhost/tests/generics58/constructor-guard-annotation.yv",
+      "bytes": 142,
+      "sha256": "a43d12ee83b3067883f865ec5789299a09c17ef70c58dd10970ad70193598bd1"
+    },
+    {
+      "path": "selfhost/tests/generics58/constructor-type-parameter-string.yv",
+      "bytes": 99,
+      "sha256": "a710b47df179900358e66aba97ab3de7168203102cfdb2a1b7d22b5982d2d71e"
+    },
+    {
+      "path": "selfhost/tests/generics58/constructor-type-parameter-utf8.yv",
+      "bytes": 116,
+      "sha256": "0f3dc15907d06deb109dec21dea01c8a926b9754225cc7faa4c89ea2bba4e199"
+    },
+    {
+      "path": "selfhost/tests/generics58/integration-borrow-sources.yv",
+      "bytes": 366,
+      "sha256": "06f2a394c0623bce06735155395c469794e48a458a61fa3e6db39be551fb5580"
+    },
+    {
+      "path": "selfhost/tests/generics58/integration-call-once.yv",
+      "bytes": 248,
+      "sha256": "649769da7da67575e979faa04ef76bf78420644df28c02072043919302d70579"
+    },
+    {
+      "path": "selfhost/tests/generics58/integration-cases.json",
+      "bytes": 5381,
+      "sha256": "75c4ec98c247dd9fb7bf050c9bbd650f6bd715cfed74ead255ccbd50b4bc6a52"
+    },
+    {
+      "path": "selfhost/tests/generics58/integration-constructor-inference-boundary.yv",
+      "bytes": 240,
+      "sha256": "98fbea4287223b386b7de951304ecde192af3c3d8133531471c4e23e55b70547"
+    },
+    {
+      "path": "selfhost/tests/generics58/integration-deep-inference.yv",
+      "bytes": 268,
+      "sha256": "4c2195a5687c97267a24d11ec63b4103758aa3f917750101d03c8a4fd7d800d5"
+    },
+    {
+      "path": "selfhost/tests/generics58/integration-deferred-template.yv",
+      "bytes": 79,
+      "sha256": "e9faa41d385cc830a4af2d4c05b64feb1fb4648174f9c2c5c03ddb1a661263bd"
+    },
+    {
+      "path": "selfhost/tests/generics58/integration-inference-mismatch.yv",
+      "bytes": 88,
+      "sha256": "3fe90fb64a26a45440c4d6f1f2345702c927b717fd1fbde1f28947acd0207fea"
+    },
+    {
+      "path": "selfhost/tests/generics58/integration-instances-owned.yv",
+      "bytes": 291,
+      "sha256": "8e2b64e1a622b3adba1bdc2ff24429a97bc6ea085a8c8e8c136081a3c44415a6"
+    },
+    {
+      "path": "selfhost/tests/generics58/integration-noncopy-parameter.yv",
+      "bytes": 178,
+      "sha256": "21917792b7b0c182115e260e2c96edc6e269777c0d152ee298b2db7a2d0fe134"
+    },
+    {
+      "path": "selfhost/tests/generics58/integration-recursion-replay.yv",
+      "bytes": 298,
+      "sha256": "1492a6a6e13fb07eff37a0a1c19b6ba62939719f480395d7d8d246a31f2468e9"
+    },
+    {
+      "path": "selfhost/tests/generics58/integration-result-environments.yv",
+      "bytes": 366,
+      "sha256": "15caec3df24cd0f0c404026057f6648f7ce0a9d4485278dae8aa7adffe00e1fd"
+    },
+    {
+      "path": "selfhost/tests/generics58/integration-tuple-operator-bound.yv",
+      "bytes": 97,
+      "sha256": "d173ee10f9e95d0208604e5f0e8a42776390514a3b7f21d5be67867605b27b97"
+    },
+    {
+      "path": "selfhost/tests/generics58/integration-uncalled-ordinary.yv",
+      "bytes": 97,
+      "sha256": "4f96269183bc7fb17ae47e11a8c73be40732466ae74d5157bd0cbe24a7f6ed50"
+    },
+    {
+      "path": "selfhost/tests/generics58/integration-wrong-arity.yv",
+      "bytes": 91,
+      "sha256": "f8a7c4cb1a2ead15efedb1a2cef8c0050a9fd6f83e35877ff83dfebe263f673a"
+    },
+    {
+      "path": "selfhost/tests/generics58/integration-wrong-borrow-source.yv",
+      "bytes": 165,
+      "sha256": "92f3d1d9fca7602254fcefb16d7b77062f112e90d226d442d3dd93919dc31783"
+    },
+    {
+      "path": "selfhost/tests/generics58/integration-wrong-explicit-type.yv",
+      "bytes": 88,
+      "sha256": "f0e89072ac894a36c7561d71afe5f422e6bff3023a74a29d3da4ffadf4a8170d"
+    },
+    {
+      "path": "selfhost/tests/generics58/originals.json",
+      "bytes": 1126,
+      "sha256": "07aefd69ddcb5e247481a505420122c258035732f71f490d277d35acd669004e"
+    },
+    {
+      "path": "selfhost/tests/generics58/promotions.json",
+      "bytes": 1413,
+      "sha256": "5bc8a948bdd471bf3c7fb24f533230c7f9211b70c2ca5fc8aba5ca1d4142f5d5"
+    },
+    {
+      "path": "selfhost/tests/generics58/review-cases.json",
+      "bytes": 6419,
+      "sha256": "3d7931a68f63b550ef464d1ac9758c0709db2c23be9872274e733739bb4736ce"
+    },
+    {
+      "path": "selfhost/tests/generics58/review-late-copy-bound.yv",
+      "bytes": 193,
+      "sha256": "4eea06fedeaef67735c26fefeba327c3b5f82e3c63284df44ab8555d857e8809"
+    },
+    {
+      "path": "selfhost/tests/generics58/review-late-owned-move.yv",
+      "bytes": 177,
+      "sha256": "771e8548b25f3fff626c6e8eca248e0eae324859d6f66582e691a3d74a18867d"
+    },
+    {
+      "path": "selfhost/tests/generics58/type-argument-count.yv",
+      "bytes": 79,
+      "sha256": "d8b95ff352a2c324aa5b575c0fb499a7767390eb584d8732ce8fd03cb8ec2c35"
+    },
+    {
+      "path": "selfhost/tests/generics58/type-borrowed-argument.yv",
+      "bytes": 77,
+      "sha256": "6e6e03fd667449774edaaa66987f2dc244a04547caf5cd25c41d1b3371d86cf3"
+    },
+    {
+      "path": "selfhost/tests/generics58/type-borrowed-field.yv",
+      "bytes": 93,
+      "sha256": "0120c4b260ea694d792c2d0b9f850a33876aca0a13fe33594d98a0bc6a1ff6f2"
+    },
+    {
+      "path": "selfhost/tests/generics58/type-bounds-product.yv",
+      "bytes": 337,
+      "sha256": "b102457e49c2f57224e6cd6fed36e455480f28e4f76c178470c3c8b6007f5a28"
+    },
+    {
+      "path": "selfhost/tests/generics58/type-cases.json",
+      "bytes": 27873,
+      "sha256": "3be7341517497b4a8588e1dde21962486f2d1747c48aed87d0cc7ef98c7bf615"
+    },
+    {
+      "path": "selfhost/tests/generics58/type-copy-owned.yv",
+      "bytes": 107,
+      "sha256": "32f6a56fb55f9aedb12dc12c742771bb1f28fd452aa118eebe9dad721a7aa90c"
+    },
+    {
+      "path": "selfhost/tests/generics58/type-duplicate-parameter.yv",
+      "bytes": 48,
+      "sha256": "ce7c2ef487d02d96c6b51d744c1a6b38b6904621897b3aea7c7b01d00068c0e1"
+    },
+    {
+      "path": "selfhost/tests/generics58/type-late-value-cycle.yv",
+      "bytes": 76,
+      "sha256": "9f0da0c3e70a4889a198e92af0269f763fcb188f859ed30723f88e83499cf27e"
+    },
+    {
+      "path": "selfhost/tests/generics58/type-nominal-instance.yv",
+      "bytes": 102,
+      "sha256": "13915b0e3d2d9f3a4746a59610171ee24e66c77c11b41b72503460516f01c178"
+    },
+    {
+      "path": "selfhost/tests/generics58/type-ord-enum.yv",
+      "bytes": 115,
+      "sha256": "5f4f642b0270c184b44f9626854fd01aa6cd957683017e83949285373dc895cc"
+    },
+    {
+      "path": "selfhost/tests/generics58/type-owned-nominal.yv",
+      "bytes": 405,
+      "sha256": "0b6f36a67452bea8e72547ac10634ee87862849e32a03f116d4cc9441b0904ef"
+    },
+    {
+      "path": "selfhost/tests/generics58/type-parameter-type-name.yv",
+      "bytes": 88,
+      "sha256": "306f804fd326b49f15e033c9945757e6c41151e2e085bc5ce7a3fc68d7e7ec7e"
+    },
+    {
+      "path": "selfhost/tests/generics58/type-recursive-explicit.yv",
+      "bytes": 417,
+      "sha256": "acb5f5963b7d969c0cab3b801d0410341e1295cc09a4b30b3681e4ded2c49111"
+    },
+    {
+      "path": "selfhost/tests/generics58/type-recursive-self.yv",
+      "bytes": 338,
+      "sha256": "09e2b4843176e442a6dc0e275556fbc9cadc0fb8cb726947dc8d77520ee39515"
+    },
+    {
+      "path": "selfhost/tests/generics58/type-unknown-bound.yv",
+      "bytes": 52,
+      "sha256": "f1bac592a2883e187a0ca890e83efa800a0f796b5362ea5ee884920ad8eeee3d"
+    },
+    {
+      "path": "selfhost/tests/generics58/type-unused-template.yv",
+      "bytes": 68,
+      "sha256": "93f350c1152ccdb6d72bf9ca9a9100ad86cad6e5a8a44346d966e57857497e77"
+    },
+    {
+      "path": "selfhost/types.yv",
+      "bytes": 52667,
+      "sha256": "98030b7333c52b54bf7be87f04726db455aa7ca0e997a5e3ee566236da5b3949"
+    },
+    {
+      "path": "tools/ci/run.py",
+      "bytes": 16196,
+      "sha256": "84215ace8487059c103cd984cc43f6bf1cb07dc2178abd7b8fa35456e935361e"
+    },
+    {
+      "path": "tools/ci/validation-policy.json",
+      "bytes": 3622,
+      "sha256": "87b01ad845097c3e83e8ee21d4f357e626e6705a7ed0c540c035b47c1c2b168d"
+    }
+  ],
+  "failures_and_corrections": [
+    {
+      "issue": "Candidate v1 accepted generic recursive field defaults that stage0 checks in the declaration environment.",
+      "correction": "Preserved the original new draft as an E0001 contract and added a separate valid explicit-construction case; no original-corpus source or old fixture was changed.",
+      "evidence": {
+        "path": "compiler/target/batch58/types-probe/type-checks-v1.json",
+        "bytes": 33621,
+        "sha256": "84acdb3a4527350464886d643b6c488a70bfd9e92fa29f71a2510e53c6b1a891"
+      }
+    },
+    {
+      "issue": "Generic type resolution regressed the existing user Guard constructor and accepted generic T=String construction.",
+      "correction": "One shared resolver distinguishes root construction from annotation; UTF8Error and String keep their existing construction semantics. The old Guard fixture bytes are unchanged.",
+      "evidence": {
+        "path": "compiler/target/batch58/constructor-candidate-v4/receipt.json",
+        "bytes": 5586,
+        "sha256": "566d1d87ea3e1539e358333ba48dd8322958f725f26f541fa3f3a1a51ae381e3"
+      }
+    },
+    {
+      "issue": "Stage0 missed late inline cycles, used incomplete aggregate Copy/drop properties and validated nested Copy bounds before properties settled.",
+      "correction": "Early/late completion uses one ordered dependency closure and one deferred-bound validation per instance; invalid programs were check-only.",
+      "evidence": {
+        "path": "compiler/validation/batch58-stage0-generics-2026-11-30.json",
+        "bytes": 98291,
+        "sha256": "9ddb4c949ba42fc8d68f8ba9c8221211c5bfbdaf26150facc7d0419028ab5cce"
+      }
+    },
+    {
+      "issue": "Core01 was interrupted after an independent review found the remaining stage0 property defect.",
+      "correction": "Retained the old frozen reference and partial receipt; Core02 completed with corrected Release-v2.",
+      "evidence": {
+        "path": "compiler/target/batch58/core-01-stop.json",
+        "bytes": 286,
+        "sha256": "dfa54747e0d8f44c4122f5a567108e6c85f7c39f33f74b3b0a459b4fafc0164c"
+      }
+    },
+    {
+      "issue": "The first P0 audit helper filtered WARNING although the JSON protocol uses WARN.",
+      "correction": "Corrected the helper field filter, preserved the false-failure receipt and reran the exact same 113 expectations; no compiler source or expected diagnostics changed.",
+      "evidence": {
+        "path": "compiler/target/batch58/p0-diagnostics-helper-v1/correction.json",
+        "bytes": 391,
+        "sha256": "44336972df38c0e4481f3cb1778a6b4cf26624539d258a44411a803c41da6370"
+      }
+    }
+  ],
+  "metrics": {
+    "generated_c": {
+      "bytes": 1763837,
+      "sha256": "fea130242638133332ce96b22852ff79766c9d6718a1e14c70f237f87ca0aafb"
+    },
+    "binary": {
+      "path": "compiler/target/ci/selfhost-batch58-core-02/run-egdwlm7s/stages/stage2/yavo-selfhost",
+      "bytes": 870664,
+      "sha256": "752eec2b2f13608d08b300347d15307c5be57a0a48e8dba805756a98faeddeac"
+    },
+    "timing_and_rss_qualified": false,
+    "performance_status": "unqualified_shared_host_load",
+    "reason": "Shared server measurements are excluded from performance conclusions. Native CI observations retain runner and load metadata; the controlled pair remains a separate series.",
+    "static_size_analysis": {
+      "path": "compiler/validation/batch58-size-analysis-2026-11-30.json",
+      "bytes": 28607,
+      "sha256": "818b8dd16ecadf977708c32778887ef13709673cc8eeadb508a201b438ad3dbd"
+    }
+  },
+  "ci": {
+    "status": "pending",
+    "required": [
+      "native Linux Core",
+      "native macOS Core",
+      "native Windows Core"
+    ],
+    "run_id": null,
+    "head_sha": null,
+    "sequence": [
+      "batch55 Full completed",
+      "batch56 Core completed",
+      "batch57 Core completed",
+      "batch58 Core pending"
+    ],
+    "periodic_full": {
+      "every_batches": 5,
+      "next_batch": 60,
+      "current_batch_full": false
+    }
+  },
+  "cost_experiment": {
+    "status": "paused_by_user",
+    "api_key_required": false,
+    "blocks_selfhost_delivery": false,
+    "paid_model_calls": 0
+  },
+  "sh3": {
+    "completed_work_packages": 0,
+    "remaining_work_packages": 8,
+    "baseline_completion_batches": [
+      65,
+      66
+    ],
+    "status": "SH3-03 local acceptance scope is fully mapped; no package closes until the required native qualification chain passes.",
+    "closure_review": {
+      "path": "compiler/validation/batch58-sh3-closure-2026-11-30.json",
+      "bytes": 173313,
+      "sha256": "3b96da1846fd8481e4b2870dadf1b5cc08bbde80a0711b78b49b2df550e8f463"
+    },
+    "conditionally_closable_packages": [
+      "SH3-03"
+    ]
+  },
+  "known_gaps": [
+    "User methods and interfaces remain outside this generic-function/structure delivery.",
+    "Owned pattern aliases, temporary owned projections and Optional/unit boundaries remain separate SH3 closure work.",
+    "Stage0 projection precision remains conservative when inline and Box content have the same target type; historical safe-program rejection evidence is retained.",
+    "Unbounded expanding generic recursion is checked only on the candidate budget probe; no unsafe or potentially unbounded reference program was executed.",
+    "Three native Core jobs still must qualify this implementation in sequence after batch55 Full and batches56/57 Core."
+  ],
+  "next_batch": {
+    "batch": 59,
+    "scope": "Close shared owned-pattern aliases, temporary-projection lifetimes and explicit Optional/unit scope; then rerank user methods/interfaces from complete modeled blocker sets.",
+    "coverage_promise": null,
+    "guard": "Do not equate model candidate counts or passing subgroup tests with complete SH3 package acceptance."
+  },
+  "contract_metadata_scope": "Frozen manifests retain their expectation-freeze state. This index binds completed local qualifications to exact immutable receipts, including the corrected reference; it does not rewrite a frozen oracle from candidate output.",
+  "documentation": {
+    "mechanism": "docs/batch58-generics.md",
+    "handoff": "HANDOFF.md",
+    "roadmap": "docs/sh3-roadmap.md"
+  },
+  "integration_qualification": {
+    "recorded_at_utc": "2026-11-30T13:21:07.633773+00:00",
+    "frozen_local_commit": "5444e0c62fc9714536bb049c5f68318e48713d0d",
+    "prior_qualified_main": "bf8adf1b469273d50c493b64f10f3ece52c28087",
+    "frozen_local_delivery": {
+      "kind": "git_blob",
+      "git_ref": "5444e0c62fc9714536bb049c5f68318e48713d0d",
+      "repository_path": "compiler/validation/batch58-delivery-2026-11-30.json",
+      "git_blob_oid": "1ce85b82f5a0f284c91db6d7ee4a9455267eacca",
+      "bytes": 73356,
+      "sha256": "3edbd24176f09c94ea8793bf85d68bf55aa18916b0db402f576015c1031b85f0"
+    },
+    "changed_implementation_identities": [
+      {
+        "path": "tools/ci/run.py",
+        "frozen_identity": {
+          "path": "tools/ci/run.py",
+          "bytes": 16178,
+          "sha256": "0a533dfceb7d6abb430dfefb710caa1629c0b136e40245786f2c70d9735233cc"
+        },
+        "integrated_identity": {
+          "path": "tools/ci/run.py",
+          "bytes": 16196,
+          "sha256": "84215ace8487059c103cd984cc43f6bf1cb07dc2178abd7b8fa35456e935361e"
+        },
+        "change": "Retain batch55 Full cargo --no-fail-fast while adding batch58 generic_instances selected native suite (20 to21). Core setup and bootstrap semantics unchanged."
+      }
+    ],
+    "unchanged_frozen_implementation_files": 55,
+    "inherited_qualified_platform_fixes": [
+      {
+        "path": "compiler/tests/p0_regressions.rs",
+        "bytes": 9845,
+        "sha256": "7991f1264825cbef1a0d5c9529ff0392cf66da5a02c65dbf16c44025a2326dbe"
+      },
+      {
+        "path": "tools/ci/csv_support.py",
+        "bytes": 16760,
+        "sha256": "a7846483f326428658be7efb5f6b6a3ce70cfc27147df70136a737831c3ae7aa"
+      },
+      {
+        "path": "tools/ci/dep_support.py",
+        "bytes": 4945,
+        "sha256": "4a13dac4db256224ebb67146337dace988644caaae598b49afa0ec5d4ea7fda7"
+      },
+      {
+        "path": "tools/ci/dep_support_test.py",
+        "bytes": 6722,
+        "sha256": "f0b2860b5d4e8c0b41e389a39299fdb6232ee2f2e6b093dfcef0991d3da6f956"
+      }
+    ],
+    "local_core_receipts_preserved": true,
+    "native_core_status": "pending_current_integrated_producer"
+  }
+}
