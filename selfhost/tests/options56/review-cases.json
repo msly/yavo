@@ -1,0 +1,754 @@
+{
+  "schema": "yavo-selfhost-review-cases/v1",
+  "status": "frozen-reference-and-candidate-checks-passed",
+  "description": "17 batch56 mechanism controls selected from independent review: 12 precise rejects and 5 accepted programs; original fixture bytes copied unchanged; no duplicate central manifest edits.",
+  "created_at_utc": "2026-11-30T09:42:18.188314+00:00",
+  "reference": {
+    "compiler": {
+      "path": "/data1/workspace/github/workspace/yavo/compiler/target/release/yavo",
+      "bytes": 2968056,
+      "sha256": "f0d0e3bca9aa61fbf273a30f5f47a891beb87cd183342e3feb5e3fdb9120df58"
+    },
+    "check_scope": "all 17 source bytes checked by stage0; receipt rows preserved inline; one nonempty main executed once to freeze stdout",
+    "receipts": [
+      {
+        "path": "compiler/target/batch56/borrow-review/stage0-check.json",
+        "bytes": 11343,
+        "sha256": "a3433eaf3bdee519f8d337a9955fb479f5747f3ec39e16f9475e1825377694f1"
+      },
+      {
+        "path": "compiler/target/batch56/borrow-review/candidate-v3-check.json",
+        "bytes": 9346,
+        "sha256": "41480a8c73177a459f5a9e73761cbbd551f3aee7b886d4888878c39cda8ad198"
+      },
+      {
+        "path": "compiler/target/batch56/borrow-review/pin-liveness/stage0-check.json",
+        "bytes": 9128,
+        "sha256": "4c91bb6055cda581f77c775b783b8aaf23bb5195495625d38f82ebb7373d3072"
+      },
+      {
+        "path": "compiler/target/batch56/borrow-review/pin-liveness/candidate-v3-check.json",
+        "bytes": 9620,
+        "sha256": "06ee23101a2659f0532b9d7f00e39c3b6ecc526b8861de9e82294ac2a9d9f837"
+      }
+    ]
+  },
+  "candidate": {
+    "path": "/data1/workspace/github/workspace/yavo-batch56/compiler/target/batch56/stage1-v3",
+    "bytes": 689120,
+    "sha256": "1d6e9aeb62c9fb5ad15adfbf81521eb927cef485f87af074fe045bec82bd6ce1",
+    "sha256_after": "1d6e9aeb62c9fb5ad15adfbf81521eb927cef485f87af074fe045bec82bd6ce1"
+  },
+  "codegen_source_sha256": "fd6613f8b7a4f87a46fc4891950db1d349e2fc9fe7c023afe27d1e23b348fd57",
+  "cases": [
+    {
+      "id": "options56_review_reject_replace_branch_parameter",
+      "kind": "reject",
+      "file": "options56/review_reject_replace_branch_parameter.yv",
+      "source_sha256": "c516ca8933000ded741c557fdc66a1ac0e41b6b221c456c84e08ab46b8c3b47a",
+      "source_bytes": 153,
+      "reason": "Live branch replacement adds b to destination provenance.",
+      "reference_case_id": "reject_replace_branch_parameter",
+      "candidate_verified": true,
+      "reference_check": {
+        "argv": [
+          "/data1/workspace/github/workspace/yavo/compiler/target/release/yavo",
+          "check",
+          "/data1/workspace/github/workspace/yavo-batch56/compiler/target/batch56/borrow-review/reject_replace_branch_parameter.yv",
+          "--json-diagnostics"
+        ],
+        "source_sha256": "c516ca8933000ded741c557fdc66a1ac0e41b6b221c456c84e08ab46b8c3b47a",
+        "exit_code": 1,
+        "error_codes": [
+          "E0303"
+        ]
+      },
+      "candidate_check": {
+        "argv": [
+          "/data1/workspace/github/workspace/yavo-batch56/compiler/target/batch56/stage1-v3",
+          "check",
+          "/data1/workspace/github/workspace/yavo-batch56/compiler/target/batch56/borrow-review/reject_replace_branch_parameter.yv",
+          "--json-diagnostics"
+        ],
+        "source_sha256": "c516ca8933000ded741c557fdc66a1ac0e41b6b221c456c84e08ab46b8c3b47a",
+        "exit_code": 1,
+        "error_codes": [
+          "E0303"
+        ]
+      },
+      "diagnostic": "E0303",
+      "reference_diagnostic": "E0303",
+      "reference_error_codes": [
+        "E0303"
+      ]
+    },
+    {
+      "id": "options56_review_accept_replace_branch_parameters",
+      "kind": "run",
+      "file": "options56/review_accept_replace_branch_parameters.yv",
+      "source_sha256": "7f606bc377da3bddc7a50bad4b57e66256982fc1ac5ac9f6235821fe0d43dd7f",
+      "source_bytes": 158,
+      "reason": "Valid declaration includes both branch origins.",
+      "reference_case_id": "accept_replace_branch_parameters",
+      "candidate_verified": true,
+      "reference_check": {
+        "argv": [
+          "/data1/workspace/github/workspace/yavo/compiler/target/release/yavo",
+          "check",
+          "/data1/workspace/github/workspace/yavo-batch56/compiler/target/batch56/borrow-review/accept_replace_branch_parameters.yv",
+          "--json-diagnostics"
+        ],
+        "source_sha256": "7f606bc377da3bddc7a50bad4b57e66256982fc1ac5ac9f6235821fe0d43dd7f",
+        "exit_code": 0,
+        "error_codes": []
+      },
+      "candidate_check": {
+        "argv": [
+          "/data1/workspace/github/workspace/yavo-batch56/compiler/target/batch56/stage1-v3",
+          "check",
+          "/data1/workspace/github/workspace/yavo-batch56/compiler/target/batch56/borrow-review/accept_replace_branch_parameters.yv",
+          "--json-diagnostics"
+        ],
+        "source_sha256": "7f606bc377da3bddc7a50bad4b57e66256982fc1ac5ac9f6235821fe0d43dd7f",
+        "exit_code": 0,
+        "error_codes": []
+      },
+      "stdout": "",
+      "stderr": "",
+      "stdout_basis": "empty main; tested functions are semantically checked but not invoked"
+    },
+    {
+      "id": "options56_review_reject_replace_branch_local",
+      "kind": "reject",
+      "file": "options56/review_reject_replace_branch_local.yv",
+      "source_sha256": "0870929d0610e8f61e1759bfc2120a7722c55ef7ab9bf854b1b01ffdc8fdd995",
+      "source_bytes": 191,
+      "reason": "Source owner predates slot but cannot escape function through branch merge.",
+      "reference_case_id": "reject_replace_branch_local",
+      "candidate_verified": true,
+      "reference_check": {
+        "argv": [
+          "/data1/workspace/github/workspace/yavo/compiler/target/release/yavo",
+          "check",
+          "/data1/workspace/github/workspace/yavo-batch56/compiler/target/batch56/borrow-review/reject_replace_branch_local.yv",
+          "--json-diagnostics"
+        ],
+        "source_sha256": "0870929d0610e8f61e1759bfc2120a7722c55ef7ab9bf854b1b01ffdc8fdd995",
+        "exit_code": 1,
+        "error_codes": [
+          "E0303"
+        ]
+      },
+      "candidate_check": {
+        "argv": [
+          "/data1/workspace/github/workspace/yavo-batch56/compiler/target/batch56/stage1-v3",
+          "check",
+          "/data1/workspace/github/workspace/yavo-batch56/compiler/target/batch56/borrow-review/reject_replace_branch_local.yv",
+          "--json-diagnostics"
+        ],
+        "source_sha256": "0870929d0610e8f61e1759bfc2120a7722c55ef7ab9bf854b1b01ffdc8fdd995",
+        "exit_code": 1,
+        "error_codes": [
+          "E0303"
+        ]
+      },
+      "diagnostic": "E0303",
+      "reference_diagnostic": "E0303",
+      "reference_error_codes": [
+        "E0303"
+      ]
+    },
+    {
+      "id": "options56_review_reject_replace_short_scope",
+      "kind": "reject",
+      "file": "options56/review_reject_replace_short_scope.yv",
+      "source_sha256": "8589ab7ee993067e07a545f9d42c6a16d7faa619482afe4d4c0fec0061c85db3",
+      "source_bytes": 202,
+      "reason": "A branch-local owner does not outlive destination storage.",
+      "reference_case_id": "reject_replace_short_scope",
+      "candidate_verified": true,
+      "reference_check": {
+        "argv": [
+          "/data1/workspace/github/workspace/yavo/compiler/target/release/yavo",
+          "check",
+          "/data1/workspace/github/workspace/yavo-batch56/compiler/target/batch56/borrow-review/reject_replace_short_scope.yv",
+          "--json-diagnostics"
+        ],
+        "source_sha256": "8589ab7ee993067e07a545f9d42c6a16d7faa619482afe4d4c0fec0061c85db3",
+        "exit_code": 1,
+        "error_codes": [
+          "E0305"
+        ]
+      },
+      "candidate_check": {
+        "argv": [
+          "/data1/workspace/github/workspace/yavo-batch56/compiler/target/batch56/stage1-v3",
+          "check",
+          "/data1/workspace/github/workspace/yavo-batch56/compiler/target/batch56/borrow-review/reject_replace_short_scope.yv",
+          "--json-diagnostics"
+        ],
+        "source_sha256": "8589ab7ee993067e07a545f9d42c6a16d7faa619482afe4d4c0fec0061c85db3",
+        "exit_code": 1,
+        "error_codes": [
+          "E0305"
+        ]
+      },
+      "diagnostic": "E0305",
+      "reference_diagnostic": "E0305",
+      "reference_error_codes": [
+        "E0305"
+      ]
+    },
+    {
+      "id": "options56_review_reject_swap_loop_parameter",
+      "kind": "reject",
+      "file": "options56/review_reject_swap_loop_parameter.yv",
+      "source_sha256": "25df26df5eea4bf476842bdc613db2a09b1925b6df2f97599ee2261fae0fdd0c",
+      "source_bytes": 179,
+      "reason": "Loop break exit preserves both swapped sources.",
+      "reference_case_id": "reject_swap_loop_parameter",
+      "candidate_verified": true,
+      "reference_check": {
+        "argv": [
+          "/data1/workspace/github/workspace/yavo/compiler/target/release/yavo",
+          "check",
+          "/data1/workspace/github/workspace/yavo-batch56/compiler/target/batch56/borrow-review/reject_swap_loop_parameter.yv",
+          "--json-diagnostics"
+        ],
+        "source_sha256": "25df26df5eea4bf476842bdc613db2a09b1925b6df2f97599ee2261fae0fdd0c",
+        "exit_code": 1,
+        "error_codes": [
+          "E0303"
+        ]
+      },
+      "candidate_check": {
+        "argv": [
+          "/data1/workspace/github/workspace/yavo-batch56/compiler/target/batch56/stage1-v3",
+          "check",
+          "/data1/workspace/github/workspace/yavo-batch56/compiler/target/batch56/borrow-review/reject_swap_loop_parameter.yv",
+          "--json-diagnostics"
+        ],
+        "source_sha256": "25df26df5eea4bf476842bdc613db2a09b1925b6df2f97599ee2261fae0fdd0c",
+        "exit_code": 1,
+        "error_codes": [
+          "E0303"
+        ]
+      },
+      "diagnostic": "E0303",
+      "reference_diagnostic": "E0303",
+      "reference_error_codes": [
+        "E0303"
+      ]
+    },
+    {
+      "id": "options56_review_accept_swap_loop_parameters",
+      "kind": "run",
+      "file": "options56/review_accept_swap_loop_parameters.yv",
+      "source_sha256": "da20b81c9c8b91eb45a461f1764428cd9f0fba40d72d0c13a340a538ecb997c4",
+      "source_bytes": 184,
+      "reason": "A loop swap with both declared parameter sources is valid.",
+      "reference_case_id": "accept_swap_loop_parameters",
+      "candidate_verified": true,
+      "reference_check": {
+        "argv": [
+          "/data1/workspace/github/workspace/yavo/compiler/target/release/yavo",
+          "check",
+          "/data1/workspace/github/workspace/yavo-batch56/compiler/target/batch56/borrow-review/accept_swap_loop_parameters.yv",
+          "--json-diagnostics"
+        ],
+        "source_sha256": "da20b81c9c8b91eb45a461f1764428cd9f0fba40d72d0c13a340a538ecb997c4",
+        "exit_code": 0,
+        "error_codes": []
+      },
+      "candidate_check": {
+        "argv": [
+          "/data1/workspace/github/workspace/yavo-batch56/compiler/target/batch56/stage1-v3",
+          "check",
+          "/data1/workspace/github/workspace/yavo-batch56/compiler/target/batch56/borrow-review/accept_swap_loop_parameters.yv",
+          "--json-diagnostics"
+        ],
+        "source_sha256": "da20b81c9c8b91eb45a461f1764428cd9f0fba40d72d0c13a340a538ecb997c4",
+        "exit_code": 0,
+        "error_codes": []
+      },
+      "stdout": "",
+      "stderr": "",
+      "stdout_basis": "empty main; tested functions are semantically checked but not invoked"
+    },
+    {
+      "id": "options56_review_reject_replace_continue_parameter",
+      "kind": "reject",
+      "file": "options56/review_reject_replace_continue_parameter.yv",
+      "source_sha256": "4594a31ffcf124ae15299c0cf3ee451e1a1f27819b14dc3f041530bba0ffc151",
+      "source_bytes": 255,
+      "reason": "Continue backedge must not lose replacement provenance before later break.",
+      "reference_case_id": "reject_replace_continue_parameter",
+      "candidate_verified": true,
+      "reference_check": {
+        "argv": [
+          "/data1/workspace/github/workspace/yavo/compiler/target/release/yavo",
+          "check",
+          "/data1/workspace/github/workspace/yavo-batch56/compiler/target/batch56/borrow-review/reject_replace_continue_parameter.yv",
+          "--json-diagnostics"
+        ],
+        "source_sha256": "4594a31ffcf124ae15299c0cf3ee451e1a1f27819b14dc3f041530bba0ffc151",
+        "exit_code": 1,
+        "error_codes": [
+          "E0303"
+        ]
+      },
+      "candidate_check": {
+        "argv": [
+          "/data1/workspace/github/workspace/yavo-batch56/compiler/target/batch56/stage1-v3",
+          "check",
+          "/data1/workspace/github/workspace/yavo-batch56/compiler/target/batch56/borrow-review/reject_replace_continue_parameter.yv",
+          "--json-diagnostics"
+        ],
+        "source_sha256": "4594a31ffcf124ae15299c0cf3ee451e1a1f27819b14dc3f041530bba0ffc151",
+        "exit_code": 1,
+        "error_codes": [
+          "E0303"
+        ]
+      },
+      "diagnostic": "E0303",
+      "reference_diagnostic": "E0303",
+      "reference_error_codes": [
+        "E0303"
+      ]
+    },
+    {
+      "id": "options56_review_accept_catch_replace_old_source",
+      "kind": "run",
+      "file": "options56/review_accept_catch_replace_old_source.yv",
+      "source_sha256": "8a996b8628e4044ca9ec24ead657fe860bd005145a58bd205a87ac701d928d85",
+      "source_bytes": 208,
+      "reason": "Catch result uses replace old-source snapshot even though destination gets new source.",
+      "reference_case_id": "accept_catch_replace_old_source",
+      "candidate_verified": true,
+      "reference_check": {
+        "argv": [
+          "/data1/workspace/github/workspace/yavo/compiler/target/release/yavo",
+          "check",
+          "/data1/workspace/github/workspace/yavo-batch56/compiler/target/batch56/borrow-review/accept_catch_replace_old_source.yv",
+          "--json-diagnostics"
+        ],
+        "source_sha256": "8a996b8628e4044ca9ec24ead657fe860bd005145a58bd205a87ac701d928d85",
+        "exit_code": 0,
+        "error_codes": []
+      },
+      "candidate_check": {
+        "argv": [
+          "/data1/workspace/github/workspace/yavo-batch56/compiler/target/batch56/stage1-v3",
+          "check",
+          "/data1/workspace/github/workspace/yavo-batch56/compiler/target/batch56/borrow-review/accept_catch_replace_old_source.yv",
+          "--json-diagnostics"
+        ],
+        "source_sha256": "8a996b8628e4044ca9ec24ead657fe860bd005145a58bd205a87ac701d928d85",
+        "exit_code": 0,
+        "error_codes": []
+      },
+      "stdout": "",
+      "stderr": "",
+      "stdout_basis": "empty main; tested functions are semantically checked but not invoked"
+    },
+    {
+      "id": "options56_review_reject_catch_replace_target_source",
+      "kind": "reject",
+      "file": "options56/review_reject_catch_replace_target_source.yv",
+      "source_sha256": "e868028ba12cf17d12bee0d152377bec8cf9e38e5be364b4ca88ca5d7b5ccb1b",
+      "source_bytes": 210,
+      "reason": "Catch state merge preserves the handler replacement source.",
+      "reference_case_id": "reject_catch_replace_target_source",
+      "candidate_verified": true,
+      "reference_check": {
+        "argv": [
+          "/data1/workspace/github/workspace/yavo/compiler/target/release/yavo",
+          "check",
+          "/data1/workspace/github/workspace/yavo-batch56/compiler/target/batch56/borrow-review/reject_catch_replace_target_source.yv",
+          "--json-diagnostics"
+        ],
+        "source_sha256": "e868028ba12cf17d12bee0d152377bec8cf9e38e5be364b4ca88ca5d7b5ccb1b",
+        "exit_code": 1,
+        "error_codes": [
+          "E0303"
+        ]
+      },
+      "candidate_check": {
+        "argv": [
+          "/data1/workspace/github/workspace/yavo-batch56/compiler/target/batch56/stage1-v3",
+          "check",
+          "/data1/workspace/github/workspace/yavo-batch56/compiler/target/batch56/borrow-review/reject_catch_replace_target_source.yv",
+          "--json-diagnostics"
+        ],
+        "source_sha256": "e868028ba12cf17d12bee0d152377bec8cf9e38e5be364b4ca88ca5d7b5ccb1b",
+        "exit_code": 1,
+        "error_codes": [
+          "E0303"
+        ]
+      },
+      "diagnostic": "E0303",
+      "reference_diagnostic": "E0303",
+      "reference_error_codes": [
+        "E0303"
+      ]
+    },
+    {
+      "id": "options56_review_accept_replace_branch_live_owner",
+      "kind": "run",
+      "file": "options56/review_accept_replace_branch_live_owner.yv",
+      "source_sha256": "4296982d29ded847a2b0534d19ddc1233d2d72734a4cdbc564f3aeb6d5d0e36b",
+      "source_bytes": 185,
+      "reason": "A persistent owner declared before the destination remains valid across a branch merge.",
+      "reference_case_id": "accept_replace_branch_live_owner",
+      "candidate_verified": true,
+      "reference_check": {
+        "argv": [
+          "/data1/workspace/github/workspace/yavo/compiler/target/release/yavo",
+          "check",
+          "/data1/workspace/github/workspace/yavo-batch56/compiler/target/batch56/borrow-review/accept_replace_branch_live_owner.yv",
+          "--json-diagnostics"
+        ],
+        "source_sha256": "4296982d29ded847a2b0534d19ddc1233d2d72734a4cdbc564f3aeb6d5d0e36b",
+        "exit_code": 0,
+        "error_codes": []
+      },
+      "candidate_check": {
+        "argv": [
+          "/data1/workspace/github/workspace/yavo-batch56/compiler/target/batch56/stage1-v3",
+          "check",
+          "/data1/workspace/github/workspace/yavo-batch56/compiler/target/batch56/borrow-review/accept_replace_branch_live_owner.yv",
+          "--json-diagnostics"
+        ],
+        "source_sha256": "4296982d29ded847a2b0534d19ddc1233d2d72734a4cdbc564f3aeb6d5d0e36b",
+        "exit_code": 0,
+        "error_codes": []
+      },
+      "stdout": "",
+      "stderr": "",
+      "stdout_basis": "empty main; tested functions are semantically checked but not invoked"
+    },
+    {
+      "id": "options56_review_reject_loop_replay_local_owner",
+      "kind": "reject",
+      "file": "options56/review_reject_loop_replay_local_owner.yv",
+      "source_sha256": "5b5375f82b72456e1019e583d2d6eb65c64df8e1c3c8b11cf9e42332bd9fbfe3",
+      "source_bytes": 234,
+      "reason": "A local owner added late in the loop must reach the earlier return on the next iteration.",
+      "reference_case_id": "reject_loop_replay_local_owner",
+      "candidate_verified": true,
+      "reference_check": {
+        "argv": [
+          "/data1/workspace/github/workspace/yavo/compiler/target/release/yavo",
+          "check",
+          "/data1/workspace/github/workspace/yavo-batch56/compiler/target/batch56/borrow-review/reject_loop_replay_local_owner.yv",
+          "--json-diagnostics"
+        ],
+        "source_sha256": "5b5375f82b72456e1019e583d2d6eb65c64df8e1c3c8b11cf9e42332bd9fbfe3",
+        "exit_code": 1,
+        "error_codes": [
+          "E0303"
+        ]
+      },
+      "candidate_check": {
+        "argv": [
+          "/data1/workspace/github/workspace/yavo-batch56/compiler/target/batch56/stage1-v3",
+          "check",
+          "/data1/workspace/github/workspace/yavo-batch56/compiler/target/batch56/borrow-review/reject_loop_replay_local_owner.yv",
+          "--json-diagnostics"
+        ],
+        "source_sha256": "5b5375f82b72456e1019e583d2d6eb65c64df8e1c3c8b11cf9e42332bd9fbfe3",
+        "exit_code": 1,
+        "error_codes": [
+          "E0303"
+        ]
+      },
+      "diagnostic": "E0303",
+      "reference_diagnostic": "E0303",
+      "reference_error_codes": [
+        "E0303"
+      ]
+    },
+    {
+      "id": "options56_review_reject_outer_pin_loop",
+      "kind": "reject",
+      "file": "options56/review_reject_outer_pin_loop.yv",
+      "source_sha256": "9e78aa2863bb2e7fe5f7763b1d3fefb70238424603002d4fe2be3e36b3446959",
+      "source_bytes": 187,
+      "reason": "A binding declared outside the loop is read again on the next iteration.",
+      "reference_case_id": "reject_outer_pin_loop",
+      "candidate_verified": true,
+      "reference_check": {
+        "argv": [
+          "/data1/workspace/github/workspace/yavo/compiler/target/release/yavo",
+          "check",
+          "/data1/workspace/github/workspace/yavo-batch56/compiler/target/batch56/borrow-review/pin-liveness/reject_outer_pin_loop.yv",
+          "--json-diagnostics"
+        ],
+        "source_sha256": "9e78aa2863bb2e7fe5f7763b1d3fefb70238424603002d4fe2be3e36b3446959",
+        "exit_code": 1,
+        "error_codes": [
+          "E0102"
+        ]
+      },
+      "candidate_check": {
+        "argv": [
+          "/data1/workspace/github/workspace/yavo-batch56/compiler/target/batch56/stage1-v3",
+          "check",
+          "/data1/workspace/github/workspace/yavo-batch56/compiler/target/batch56/borrow-review/pin-liveness/reject_outer_pin_loop.yv",
+          "--json-diagnostics"
+        ],
+        "source_sha256": "9e78aa2863bb2e7fe5f7763b1d3fefb70238424603002d4fe2be3e36b3446959",
+        "exit_code": 1,
+        "error_codes": [
+          "E0102"
+        ]
+      },
+      "diagnostic": "E0102",
+      "reference_diagnostic": "E0102",
+      "reference_error_codes": [
+        "E0102"
+      ]
+    },
+    {
+      "id": "options56_review_accept_fresh_pin_loop",
+      "kind": "run",
+      "file": "options56/review_accept_fresh_pin_loop.yv",
+      "source_sha256": "33734745ccd7eb7f4017d6e17ed99e574b847ebd11eb2c87093a833091492f95",
+      "source_bytes": 179,
+      "reason": "A binding is recreated within each iteration and is dead before the write.",
+      "reference_case_id": "accept_fresh_pin_loop",
+      "candidate_verified": true,
+      "reference_check": {
+        "argv": [
+          "/data1/workspace/github/workspace/yavo/compiler/target/release/yavo",
+          "check",
+          "/data1/workspace/github/workspace/yavo-batch56/compiler/target/batch56/borrow-review/pin-liveness/accept_fresh_pin_loop.yv",
+          "--json-diagnostics"
+        ],
+        "source_sha256": "33734745ccd7eb7f4017d6e17ed99e574b847ebd11eb2c87093a833091492f95",
+        "exit_code": 0,
+        "error_codes": []
+      },
+      "candidate_check": {
+        "argv": [
+          "/data1/workspace/github/workspace/yavo-batch56/compiler/target/batch56/stage1-v3",
+          "check",
+          "/data1/workspace/github/workspace/yavo-batch56/compiler/target/batch56/borrow-review/pin-liveness/accept_fresh_pin_loop.yv",
+          "--json-diagnostics"
+        ],
+        "source_sha256": "33734745ccd7eb7f4017d6e17ed99e574b847ebd11eb2c87093a833091492f95",
+        "exit_code": 0,
+        "error_codes": []
+      },
+      "stdout": "1\n",
+      "stderr": "",
+      "stdout_basis": "observed reference run",
+      "reference_run": {
+        "build_argv": [
+          "/data1/workspace/github/workspace/yavo/compiler/target/release/yavo",
+          "build",
+          "/data1/workspace/github/workspace/yavo-batch56/selfhost/tests/options56/review_accept_fresh_pin_loop.yv",
+          "-o",
+          "/data1/workspace/github/workspace/yavo-batch56/compiler/target/batch56/borrow-review/reference-run/fresh-pin-loop",
+          "--emit-c",
+          "/data1/workspace/github/workspace/yavo-batch56/compiler/target/batch56/borrow-review/reference-run/fresh-pin-loop.c"
+        ],
+        "build_exit_code": 0,
+        "argv": [
+          "/data1/workspace/github/workspace/yavo-batch56/compiler/target/batch56/borrow-review/reference-run/fresh-pin-loop"
+        ],
+        "cwd": "/data1/workspace/github/workspace/yavo-batch56/compiler",
+        "stdin": "DEVNULL",
+        "exit_code": 0,
+        "stdout": "1\n",
+        "stderr": "",
+        "binary": {
+          "bytes": 4073552,
+          "sha256": "7b03d0675a89dbcf19f1c77a891b81f96c8e9efa7d13d39032debf1e6f097a1b"
+        },
+        "generated_c": {
+          "bytes": 5546,
+          "sha256": "72f1e1d65bfecf28d9f769840eb7d724575b9e40a30dfd687115424a7d0e169d"
+        }
+      }
+    },
+    {
+      "id": "options56_review_reject_branch_pin_restore",
+      "kind": "reject",
+      "file": "options56/review_reject_branch_pin_restore.yv",
+      "source_sha256": "acb5649e718fada6a4038f429500406c79782b55a4997043f88d79dbff3a769b",
+      "source_bytes": 239,
+      "reason": "Releasing a dead binding on one branch must not release the other branch pin.",
+      "reference_case_id": "reject_branch_pin_restore",
+      "candidate_verified": true,
+      "reference_check": {
+        "argv": [
+          "/data1/workspace/github/workspace/yavo/compiler/target/release/yavo",
+          "check",
+          "/data1/workspace/github/workspace/yavo-batch56/compiler/target/batch56/borrow-review/pin-liveness/reject_branch_pin_restore.yv",
+          "--json-diagnostics"
+        ],
+        "source_sha256": "acb5649e718fada6a4038f429500406c79782b55a4997043f88d79dbff3a769b",
+        "exit_code": 1,
+        "error_codes": [
+          "E0102",
+          "E0102"
+        ]
+      },
+      "candidate_check": {
+        "argv": [
+          "/data1/workspace/github/workspace/yavo-batch56/compiler/target/batch56/stage1-v3",
+          "check",
+          "/data1/workspace/github/workspace/yavo-batch56/compiler/target/batch56/borrow-review/pin-liveness/reject_branch_pin_restore.yv",
+          "--json-diagnostics"
+        ],
+        "source_sha256": "acb5649e718fada6a4038f429500406c79782b55a4997043f88d79dbff3a769b",
+        "exit_code": 1,
+        "error_codes": [
+          "E0102"
+        ]
+      },
+      "diagnostic": "E0102",
+      "reference_diagnostic": "E0102",
+      "reference_error_codes": [
+        "E0102",
+        "E0102"
+      ]
+    },
+    {
+      "id": "options56_review_probe_call_argument_pin",
+      "kind": "reject",
+      "file": "options56/review_probe_call_argument_pin.yv",
+      "source_sha256": "09a3d66db605e3933b139f1e4092f024213c3e821f6053c92b87ca172e4d371b",
+      "source_bytes": 203,
+      "reason": "Reference classification for a copied pattern argument followed by an inout mutation in the same call.",
+      "reference_case_id": "probe_call_argument_pin",
+      "candidate_verified": true,
+      "reference_check": {
+        "argv": [
+          "/data1/workspace/github/workspace/yavo/compiler/target/release/yavo",
+          "check",
+          "/data1/workspace/github/workspace/yavo-batch56/compiler/target/batch56/borrow-review/pin-liveness/probe_call_argument_pin.yv",
+          "--json-diagnostics"
+        ],
+        "source_sha256": "09a3d66db605e3933b139f1e4092f024213c3e821f6053c92b87ca172e4d371b",
+        "exit_code": 1,
+        "error_codes": [
+          "E0102"
+        ]
+      },
+      "candidate_check": {
+        "argv": [
+          "/data1/workspace/github/workspace/yavo-batch56/compiler/target/batch56/stage1-v3",
+          "check",
+          "/data1/workspace/github/workspace/yavo-batch56/compiler/target/batch56/borrow-review/pin-liveness/probe_call_argument_pin.yv",
+          "--json-diagnostics"
+        ],
+        "source_sha256": "09a3d66db605e3933b139f1e4092f024213c3e821f6053c92b87ca172e4d371b",
+        "exit_code": 1,
+        "error_codes": [
+          "E0102"
+        ]
+      },
+      "diagnostic": "E0102",
+      "reference_diagnostic": "E0102",
+      "reference_error_codes": [
+        "E0102"
+      ]
+    },
+    {
+      "id": "options56_review_reject_late_interpolation",
+      "kind": "reject",
+      "file": "options56/review_reject_late_interpolation.yv",
+      "source_sha256": "59fb17868b54e4f66fa454285023b7ed1abeebdc890efe1e7c938186f12cc943",
+      "source_bytes": 120,
+      "reason": "Interpolated args index stringParts, not ordinary expression lists.",
+      "reference_case_id": "reject_late_interpolation",
+      "candidate_verified": true,
+      "reference_check": {
+        "argv": [
+          "/data1/workspace/github/workspace/yavo/compiler/target/release/yavo",
+          "check",
+          "/data1/workspace/github/workspace/yavo-batch56/compiler/target/batch56/borrow-review/pin-liveness/reject_late_interpolation.yv",
+          "--json-diagnostics"
+        ],
+        "source_sha256": "59fb17868b54e4f66fa454285023b7ed1abeebdc890efe1e7c938186f12cc943",
+        "exit_code": 1,
+        "error_codes": [
+          "E0102"
+        ]
+      },
+      "candidate_check": {
+        "argv": [
+          "/data1/workspace/github/workspace/yavo-batch56/compiler/target/batch56/stage1-v3",
+          "check",
+          "/data1/workspace/github/workspace/yavo-batch56/compiler/target/batch56/borrow-review/pin-liveness/reject_late_interpolation.yv",
+          "--json-diagnostics"
+        ],
+        "source_sha256": "59fb17868b54e4f66fa454285023b7ed1abeebdc890efe1e7c938186f12cc943",
+        "exit_code": 1,
+        "error_codes": [
+          "E0102"
+        ]
+      },
+      "diagnostic": "E0102",
+      "reference_diagnostic": "E0102",
+      "reference_error_codes": [
+        "E0102"
+      ]
+    },
+    {
+      "id": "options56_review_reject_late_catch_block",
+      "kind": "reject",
+      "file": "options56/review_reject_late_catch_block.yv",
+      "source_sha256": "046e059669353dad2057faa20dd245a046e5e57e96260512f5c823d5920a92ee",
+      "source_bytes": 231,
+      "reason": "Catch block args index statement IDs.",
+      "reference_case_id": "reject_late_catch_block",
+      "candidate_verified": true,
+      "reference_check": {
+        "argv": [
+          "/data1/workspace/github/workspace/yavo/compiler/target/release/yavo",
+          "check",
+          "/data1/workspace/github/workspace/yavo-batch56/compiler/target/batch56/borrow-review/pin-liveness/reject_late_catch_block.yv",
+          "--json-diagnostics"
+        ],
+        "source_sha256": "046e059669353dad2057faa20dd245a046e5e57e96260512f5c823d5920a92ee",
+        "exit_code": 1,
+        "error_codes": [
+          "E0102"
+        ]
+      },
+      "candidate_check": {
+        "argv": [
+          "/data1/workspace/github/workspace/yavo-batch56/compiler/target/batch56/stage1-v3",
+          "check",
+          "/data1/workspace/github/workspace/yavo-batch56/compiler/target/batch56/borrow-review/pin-liveness/reject_late_catch_block.yv",
+          "--json-diagnostics"
+        ],
+        "source_sha256": "046e059669353dad2057faa20dd245a046e5e57e96260512f5c823d5920a92ee",
+        "exit_code": 1,
+        "error_codes": [
+          "E0102"
+        ]
+      },
+      "diagnostic": "E0102",
+      "reference_diagnostic": "E0102",
+      "reference_error_codes": [
+        "E0102"
+      ]
+    }
+  ],
+  "summary": {
+    "cases": 17,
+    "reject": 12,
+    "run": 5,
+    "reference_programs_executed": 1,
+    "empty_main_run_cases": 4,
+    "negative_programs_executed": 0
+  },
+  "excluded_controls": [
+    "Nested shadow probes rejected by stage0 E0011 are not promoted as borrow-safety cases.",
+    "Remaining flat Name pool representation controls stay in target review evidence; interpolation and catch block are sufficient persistent representatives."
+  ]
+}

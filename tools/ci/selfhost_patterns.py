@@ -115,7 +115,11 @@ def main():
                         build,_,_=run(itemlabel+'-build',[zig,'cc',*FLAGS[mode],'-I',include,cfile,'-o',product],180)
                         item={'mode':mode,'flavor':flavor,'build':build,'passed':False}
                         if completed(build):
-                            execute,stdout,stderr=run(itemlabel+'-run',[product],frontend=True,cwd=path.parent if args.originals else None,
+                            execution_cwd = path.parent if args.originals else None
+                            if case.get('isolated_cwd', False):
+                                execution_cwd = work / (itemlabel + '-cwd')
+                                execution_cwd.mkdir(exist_ok=False)
+                            execute,stdout,stderr=run(itemlabel+'-run',[product],frontend=True,cwd=execution_cwd,
                                 stdin=(ROOT/case['stdin_file']).read_bytes() if 'stdin_file' in case else None)
                             item.update(run=execute,binary=execution.identity(product),
                                 passed=completed(execute) and stdout==((ROOT/case['stdout_file']).read_bytes() if 'stdout_file' in case else case['stdout'].encode()) and stderr==case.get('stderr','').encode())

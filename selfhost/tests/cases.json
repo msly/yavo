@@ -2508,11 +2508,12 @@
     },
     {
       "id": "unsupported_result_arrow_catch",
-      "kind": "unsupported",
-      "diagnostic": "U0001",
-      "reason": "This batch accepts terminating block catch handlers; arrow catch expressions remain outside the bootstrap subset.",
+      "kind": "run",
+      "reason": "General take/default or catch-expression support; original source unchanged; handwritten stage0 oracle and candidate Debug allocation-check execution independently passed.",
       "file": "unsupported/unsupported_result_arrow_catch.yv",
-      "batch": "user-result"
+      "batch": "user-result",
+      "stdout": "1\n",
+      "stderr": ""
     },
     {
       "id": "unsupported_result_field",
@@ -5279,16 +5280,19 @@
       "id": "iflet42_live_loan",
       "kind": "reject",
       "file": "reject/iflet42_live_loan.yv",
-      "diagnostic": "U0001",
-      "reason": "Stage0 rejects the live loan with E0102; selfhost conservatively keeps the loan through the then scope and reports U0001.",
-      "batch": "indexed-for-if-let"
+      "diagnostic": "E0102",
+      "reason": "A demonstrably live pattern access pin now emits the reference E0102 instead of a conservative subset error.",
+      "batch": "indexed-for-if-let",
+      "reference_diagnostic": "E0102"
     },
     {
       "id": "iflet42_dead_loan",
-      "kind": "unsupported",
+      "kind": "run",
       "file": "unsupported/iflet42_dead_loan.yv",
-      "diagnostic": "U0001",
-      "batch": "indexed-for-if-let"
+      "batch": "indexed-for-if-let",
+      "stdout": "1\n",
+      "stderr": "",
+      "reason": "A Copy pattern access pin ends after its last statement-level use in the same binding body; frozen original source and independent stage0 stdout are preserved."
     },
     {
       "id": "iflet42_owned_string",
@@ -6503,11 +6507,12 @@
     },
     {
       "id": "set47_take",
-      "kind": "unsupported",
+      "kind": "run",
       "file": "unsupported/set47_take.yv",
       "batch": "string-set-csv-cli",
-      "diagnostic": "U0001",
-      "reason": "Taking and resetting a Set remains outside the subset."
+      "reason": "General take/default or catch-expression support; original source unchanged; handwritten stage0 oracle and candidate Debug allocation-check execution independently passed.",
+      "stdout": "1\n",
+      "stderr": ""
     },
     {
       "id": "set47_optional",
@@ -7709,10 +7714,13 @@
     },
     {
       "id": "errors51_unsupported_arrow_catch",
-      "kind": "unsupported",
+      "kind": "run",
       "file": "errors51/programs/unsupported_arrow_catch.yv",
       "batch": "standard-error-values",
-      "diagnostic": "U0001"
+      "stdout": "Io(code: 2)\n",
+      "stderr": "",
+      "reason": "General take/default or catch-expression support; original source unchanged; handwritten stage0 oracle and candidate Debug allocation-check execution independently passed.",
+      "isolated_cwd": true
     },
     {
       "id": "errors51_unsupported_readline",
@@ -8525,6 +8533,278 @@
       "file": "tuples55/tuple_call_owner_release.yv",
       "batch": "recursive-tuples-owned-composition",
       "stdout": "live:0\n5\nlive!\n"
+    },
+    {
+      "id": "options56_owned_optional_operations",
+      "kind": "run",
+      "source_sha256": "5533230405d4ebc7679e204b73c56ca43276783f7ff3559574c290507bb84592",
+      "file": "options56/owned_optional_operations.yv",
+      "stdout": "previous right 1\nconsume left left\nempty true full true\ndiscarded\nall empty true\n",
+      "stderr": ""
+    },
+    {
+      "id": "options56_copy_nested_and_result_operations",
+      "kind": "run",
+      "source_sha256": "eeeaa1299e347a0783409f5d5e6c2dc65967f415c3ca7425f5127ef5bf456169",
+      "file": "options56/copy_nested_and_result_operations.yv",
+      "stdout": "nested 8\nouter empty true\ncopy 9 0\nerr bad\nok new -1\nok good 3\n",
+      "stderr": ""
+    },
+    {
+      "id": "options56_optional_borrowed_return",
+      "kind": "unsupported",
+      "source_sha256": "610a9fd279663a1197c3e0ccea8bcfa4da83a3f59455451ade3fe8775b0b58da",
+      "file": "options56/optional_borrowed_return.yv",
+      "stdout": "word beta none\nold alpha beta\nswapped other\n",
+      "stderr": "",
+      "diagnostic": "U0001",
+      "reason": "Returning a view whose arguments map to two independent local owning Strings still requires a general owner-set representation; original source and accepted-reference stdout remain frozen.",
+      "remaining_blockers": [
+        "multiple_local_borrow_owners"
+      ]
+    },
+    {
+      "id": "options56_catch_owned_and_borrowed_fallback",
+      "kind": "run",
+      "source_sha256": "c6674bd814824bc9fdc0f67f2cb88e81a0747b63264638d0eea3c751f010e4a7",
+      "file": "options56/catch_owned_and_borrowed_fallback.yv",
+      "stdout": "success error fallback 1\nhandled unit\nearly guard\nborrowed outer\n",
+      "stderr": ""
+    },
+    {
+      "id": "options56_while_let_owned_sources_and_exits",
+      "kind": "run",
+      "source_sha256": "7977837889ffebf4971b41c196363b62e58d054e687ed8a0adf03f3b2dbe9758",
+      "file": "options56/while_let_owned_sources_and_exits.yv",
+      "stdout": "beforediscard\ndiscardbody\nafterdiscard\nleft 1 return 6\ntaken\nempty true\nborrowed\nretained true\n",
+      "stderr": ""
+    },
+    {
+      "id": "options56_coalesce_owned_lazy_and_jump",
+      "kind": "run",
+      "source_sha256": "3497a3da689af092e4b513449e66a7a2f95c0f484c53315ddc6446efb8a3683a",
+      "file": "options56/coalesce_owned_lazy_and_jump.yv",
+      "stdout": "present fallback 1 early 5\nloop\ndone true\n",
+      "stderr": ""
+    },
+    {
+      "id": "options56_reject_take_without_default",
+      "kind": "reject",
+      "source_sha256": "33d6c1e54d15afa88f6c9a0ea4816091bdc44aa998abc7915a52036ff3dc04c3",
+      "file": "options56/reject_take_without_default.yv",
+      "diagnostic": "E0405",
+      "reference_diagnostic": "E0405"
+    },
+    {
+      "id": "options56_reject_overlap_and_replace_alias",
+      "kind": "reject",
+      "source_sha256": "4fac3c09a5bb20e118d39e52aaa9bbfbef0cd8265bcbfd78ced96f5b888bfab3",
+      "file": "options56/reject_overlap_and_replace_alias.yv",
+      "diagnostic": "E0102",
+      "reference_diagnostic": "E0102"
+    },
+    {
+      "id": "options56_reject_optional_local_escape",
+      "kind": "reject",
+      "source_sha256": "53a64c446b121082e83d6b247036a47911df49ecbfbf063f56a22b4e67e8a5a5",
+      "file": "options56/reject_optional_local_escape.yv",
+      "diagnostic": "E0303",
+      "reference_diagnostic": "E0303"
+    },
+    {
+      "id": "options56_reject_catch_handler_view",
+      "kind": "reject",
+      "source_sha256": "c179120e12b2c488303dd4fd38aa4e0a29d6d3171d8e61a0991507f04f6d7e99",
+      "file": "options56/reject_catch_handler_view.yv",
+      "diagnostic": "E0305",
+      "reference_diagnostic": "E0305"
+    },
+    {
+      "id": "options56_reject_while_borrow_mutation",
+      "kind": "reject",
+      "source_sha256": "fbf997202d777a8ff681b35f1cb368c1ef1ae37444b3d5ac39b2a9671386c17f",
+      "file": "options56/reject_while_borrow_mutation.yv",
+      "diagnostic": "E0102",
+      "reference_diagnostic": "E0102"
+    },
+    {
+      "id": "options56_reject_readonly_binding_move",
+      "kind": "reject",
+      "source_sha256": "a46dbc4c79710413bec756e126f23f6a0aa836b2e6e2667f63df17bc975f0dcd",
+      "file": "options56/reject_readonly_binding_move.yv",
+      "diagnostic": "E0401",
+      "reference_diagnostic": "E0401"
+    },
+    {
+      "id": "options56_boundary_borrowed_inout_swap",
+      "kind": "shared_unsupported",
+      "source_sha256": "35b2b83e9db0f1313a492d3da97410916e8f529137b35ca36bb1259e84dea594",
+      "file": "options56/boundary_borrowed_inout_swap.yv",
+      "diagnostic": "U0001",
+      "reference_diagnostic": "U0001",
+      "reason": "The reference compiler rejects swapping borrowed values through inout with U0001; preserve this shared capability boundary."
+    },
+    {
+      "id": "options56_borrowed_optional_parameter_paths",
+      "file": "options56/borrowed_optional_parameter_paths.yv",
+      "source_sha256": "7b49b776d8fdb4badc0527231c61c2b6e9523bec1d5df6767aa25f296b8ec87b",
+      "kind": "run",
+      "stdout": "old owned\nnew static\nowner owned\n",
+      "stderr": "",
+      "expectation_basis": "Independent handwritten result for replace old-view and swap union with a live owner plus static input; does not claim two-local-owner support."
+    },
+    {
+      "id": "options56_review_reject_replace_branch_parameter",
+      "kind": "reject",
+      "file": "options56/review_reject_replace_branch_parameter.yv",
+      "source_sha256": "c516ca8933000ded741c557fdc66a1ac0e41b6b221c456c84e08ab46b8c3b47a",
+      "reason": "Live branch replacement adds b to destination provenance.",
+      "diagnostic": "E0303",
+      "reference_diagnostic": "E0303"
+    },
+    {
+      "id": "options56_review_accept_replace_branch_parameters",
+      "kind": "run",
+      "file": "options56/review_accept_replace_branch_parameters.yv",
+      "source_sha256": "7f606bc377da3bddc7a50bad4b57e66256982fc1ac5ac9f6235821fe0d43dd7f",
+      "reason": "Valid declaration includes both branch origins.",
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "id": "options56_review_reject_replace_branch_local",
+      "kind": "reject",
+      "file": "options56/review_reject_replace_branch_local.yv",
+      "source_sha256": "0870929d0610e8f61e1759bfc2120a7722c55ef7ab9bf854b1b01ffdc8fdd995",
+      "reason": "Source owner predates slot but cannot escape function through branch merge.",
+      "diagnostic": "E0303",
+      "reference_diagnostic": "E0303"
+    },
+    {
+      "id": "options56_review_reject_replace_short_scope",
+      "kind": "reject",
+      "file": "options56/review_reject_replace_short_scope.yv",
+      "source_sha256": "8589ab7ee993067e07a545f9d42c6a16d7faa619482afe4d4c0fec0061c85db3",
+      "reason": "A branch-local owner does not outlive destination storage.",
+      "diagnostic": "E0305",
+      "reference_diagnostic": "E0305"
+    },
+    {
+      "id": "options56_review_reject_swap_loop_parameter",
+      "kind": "reject",
+      "file": "options56/review_reject_swap_loop_parameter.yv",
+      "source_sha256": "25df26df5eea4bf476842bdc613db2a09b1925b6df2f97599ee2261fae0fdd0c",
+      "reason": "Loop break exit preserves both swapped sources.",
+      "diagnostic": "E0303",
+      "reference_diagnostic": "E0303"
+    },
+    {
+      "id": "options56_review_accept_swap_loop_parameters",
+      "kind": "run",
+      "file": "options56/review_accept_swap_loop_parameters.yv",
+      "source_sha256": "da20b81c9c8b91eb45a461f1764428cd9f0fba40d72d0c13a340a538ecb997c4",
+      "reason": "A loop swap with both declared parameter sources is valid.",
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "id": "options56_review_reject_replace_continue_parameter",
+      "kind": "reject",
+      "file": "options56/review_reject_replace_continue_parameter.yv",
+      "source_sha256": "4594a31ffcf124ae15299c0cf3ee451e1a1f27819b14dc3f041530bba0ffc151",
+      "reason": "Continue backedge must not lose replacement provenance before later break.",
+      "diagnostic": "E0303",
+      "reference_diagnostic": "E0303"
+    },
+    {
+      "id": "options56_review_accept_catch_replace_old_source",
+      "kind": "run",
+      "file": "options56/review_accept_catch_replace_old_source.yv",
+      "source_sha256": "8a996b8628e4044ca9ec24ead657fe860bd005145a58bd205a87ac701d928d85",
+      "reason": "Catch result uses replace old-source snapshot even though destination gets new source.",
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "id": "options56_review_reject_catch_replace_target_source",
+      "kind": "reject",
+      "file": "options56/review_reject_catch_replace_target_source.yv",
+      "source_sha256": "e868028ba12cf17d12bee0d152377bec8cf9e38e5be364b4ca88ca5d7b5ccb1b",
+      "reason": "Catch state merge preserves the handler replacement source.",
+      "diagnostic": "E0303",
+      "reference_diagnostic": "E0303"
+    },
+    {
+      "id": "options56_review_accept_replace_branch_live_owner",
+      "kind": "run",
+      "file": "options56/review_accept_replace_branch_live_owner.yv",
+      "source_sha256": "4296982d29ded847a2b0534d19ddc1233d2d72734a4cdbc564f3aeb6d5d0e36b",
+      "reason": "A persistent owner declared before the destination remains valid across a branch merge.",
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "id": "options56_review_reject_loop_replay_local_owner",
+      "kind": "reject",
+      "file": "options56/review_reject_loop_replay_local_owner.yv",
+      "source_sha256": "5b5375f82b72456e1019e583d2d6eb65c64df8e1c3c8b11cf9e42332bd9fbfe3",
+      "reason": "A local owner added late in the loop must reach the earlier return on the next iteration.",
+      "diagnostic": "E0303",
+      "reference_diagnostic": "E0303"
+    },
+    {
+      "id": "options56_review_reject_outer_pin_loop",
+      "kind": "reject",
+      "file": "options56/review_reject_outer_pin_loop.yv",
+      "source_sha256": "9e78aa2863bb2e7fe5f7763b1d3fefb70238424603002d4fe2be3e36b3446959",
+      "reason": "A binding declared outside the loop is read again on the next iteration.",
+      "diagnostic": "E0102",
+      "reference_diagnostic": "E0102"
+    },
+    {
+      "id": "options56_review_accept_fresh_pin_loop",
+      "kind": "run",
+      "file": "options56/review_accept_fresh_pin_loop.yv",
+      "source_sha256": "33734745ccd7eb7f4017d6e17ed99e574b847ebd11eb2c87093a833091492f95",
+      "reason": "A binding is recreated within each iteration and is dead before the write.",
+      "stdout": "1\n",
+      "stderr": ""
+    },
+    {
+      "id": "options56_review_reject_branch_pin_restore",
+      "kind": "reject",
+      "file": "options56/review_reject_branch_pin_restore.yv",
+      "source_sha256": "acb5649e718fada6a4038f429500406c79782b55a4997043f88d79dbff3a769b",
+      "reason": "Releasing a dead binding on one branch must not release the other branch pin.",
+      "diagnostic": "E0102",
+      "reference_diagnostic": "E0102"
+    },
+    {
+      "id": "options56_review_probe_call_argument_pin",
+      "kind": "reject",
+      "file": "options56/review_probe_call_argument_pin.yv",
+      "source_sha256": "09a3d66db605e3933b139f1e4092f024213c3e821f6053c92b87ca172e4d371b",
+      "reason": "Reference classification for a copied pattern argument followed by an inout mutation in the same call.",
+      "diagnostic": "E0102",
+      "reference_diagnostic": "E0102"
+    },
+    {
+      "id": "options56_review_reject_late_interpolation",
+      "kind": "reject",
+      "file": "options56/review_reject_late_interpolation.yv",
+      "source_sha256": "59fb17868b54e4f66fa454285023b7ed1abeebdc890efe1e7c938186f12cc943",
+      "reason": "Interpolated args index stringParts, not ordinary expression lists.",
+      "diagnostic": "E0102",
+      "reference_diagnostic": "E0102"
+    },
+    {
+      "id": "options56_review_reject_late_catch_block",
+      "kind": "reject",
+      "file": "options56/review_reject_late_catch_block.yv",
+      "source_sha256": "046e059669353dad2057faa20dd245a046e5e57e96260512f5c823d5920a92ee",
+      "reason": "Catch block args index statement IDs.",
+      "diagnostic": "E0102",
+      "reference_diagnostic": "E0102"
     }
   ],
   "promotions": [
@@ -9440,6 +9720,62 @@
       "kind": "run",
       "source_sha256": "d1d46a33c3f3e49384e1e81985762cae5841da62bc2cac0bb59e04ee3ec96b61",
       "reason": "Batch55 recursive composite types and common lifecycle/source propagation support this unchanged original fixture; behavior is fixed by an independent handwritten stage0 oracle."
+    },
+    {
+      "previous_id": "unsupported_result_arrow_catch",
+      "previous_file": "unsupported/unsupported_result_arrow_catch.yv",
+      "previous_kind": "unsupported",
+      "id": "unsupported_result_arrow_catch",
+      "file": "unsupported/unsupported_result_arrow_catch.yv",
+      "kind": "run",
+      "baseline_commit": "e1a34287a6e58900d8039feaeefda0f3f4c71eb6",
+      "source_sha256": "31f052c9465527743adb7ff1a1bfa6cc3804ccac44c93b80fa4d8fc91c9bcd93",
+      "reason": "General take/default or catch-expression support; original source unchanged; handwritten stage0 oracle and candidate Debug allocation-check execution independently passed."
+    },
+    {
+      "previous_id": "set47_take",
+      "previous_file": "unsupported/set47_take.yv",
+      "previous_kind": "unsupported",
+      "id": "set47_take",
+      "file": "unsupported/set47_take.yv",
+      "kind": "run",
+      "baseline_commit": "e1a34287a6e58900d8039feaeefda0f3f4c71eb6",
+      "source_sha256": "e350dbd2bd9132ca013dca158dad70d5afd834c7b1fa96e75c8c98a1d5813f48",
+      "reason": "General take/default or catch-expression support; original source unchanged; handwritten stage0 oracle and candidate Debug allocation-check execution independently passed."
+    },
+    {
+      "previous_id": "errors51_unsupported_arrow_catch",
+      "previous_file": "errors51/programs/unsupported_arrow_catch.yv",
+      "previous_kind": "unsupported",
+      "id": "errors51_unsupported_arrow_catch",
+      "file": "errors51/programs/unsupported_arrow_catch.yv",
+      "kind": "run",
+      "baseline_commit": "e1a34287a6e58900d8039feaeefda0f3f4c71eb6",
+      "source_sha256": "9142a1ac0a4b8b6f8eac89e31b0c60858c145269cadfddff87785c939bf085d0",
+      "reason": "General take/default or catch-expression support; original source unchanged; handwritten stage0 oracle and candidate Debug allocation-check execution independently passed."
+    },
+    {
+      "previous_id": "iflet42_dead_loan",
+      "previous_file": "unsupported/iflet42_dead_loan.yv",
+      "previous_kind": "unsupported",
+      "id": "iflet42_dead_loan",
+      "file": "unsupported/iflet42_dead_loan.yv",
+      "kind": "run",
+      "baseline_commit": "e1a34287a6e58900d8039feaeefda0f3f4c71eb6",
+      "source_sha256": "d50276674e36bba1689a429428823de327504c36d4a76aa7bc29e3fc14061c79",
+      "reason": "A Copy pattern access pin ends after its last statement-level use in the same binding body; frozen original source and independent stage0 stdout are preserved."
+    }
+  ],
+  "contract_refinements": [
+    {
+      "id": "iflet42_live_loan",
+      "file": "reject/iflet42_live_loan.yv",
+      "source_sha256": "a2a8c61008316bd0bacbe9fca1c450d8f0aaed91114b48c7bba8482bc62c9e5a",
+      "before_diagnostic": "U0001",
+      "after_diagnostic": "E0102",
+      "stage0_diagnostic": "E0102",
+      "baseline_commit": "e1a34287a6e58900d8039feaeefda0f3f4c71eb6",
+      "reason": "A demonstrably live pattern access pin now emits the reference E0102 instead of a conservative subset error."
     }
   ]
 }

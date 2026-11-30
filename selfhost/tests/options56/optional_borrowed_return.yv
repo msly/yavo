@@ -1,0 +1,23 @@
+fn second(text: str) -> ?str of text {
+    let words = text.fields()
+    if words.len() < 2 { return none }
+    return words[1]
+}
+fn previous(a: str, b: str) -> ?str of a {
+    var slot: ?str = a
+    let old = replace(&slot, b)
+    return old
+}
+fn swapped(a: str, b: str) -> ?str of (a, b) {
+    var left: ?str = a
+    var right: ?str = b
+    swap(&left, &right)
+    return left
+}
+fn main() {
+    let a = "alpha beta".toString()
+    let b = "other".toString()
+    println("word ${second(a) ?? "none"} ${second(b) ?? "none"}")
+    println("old ${previous(a, b) ?? "none"}")
+    println("swapped ${swapped(a, b) ?? "none"}")
+}

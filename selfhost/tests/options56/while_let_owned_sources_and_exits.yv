@@ -1,0 +1,29 @@
+fn firstLength() -> int {
+    let guard = "guard".toString()
+    var words: Vec[String] = ["z".toString()]
+    while let item = words.pop() { return item.len() + guard.len() }
+    return 0
+}
+fn discard() {
+    var words: Vec[String] = ["x".toString()]
+    println("beforediscard")
+    while let _ = words.pop() { println("discardbody") }
+    println("afterdiscard")
+}
+fn main() {
+    discard()
+    var words: Vec[String] = ["a".toString(), "bb".toString(), "ccc".toString()]
+    while let item = words.pop() {
+        if item == "ccc" { continue }
+        if item == "bb" { break }
+        println("bad")
+    }
+    println("left ${words.len()} return ${firstLength()}")
+    var maybe: ?String = "taken".toString()
+    while let item = take(&maybe) { println(item) }
+    println("empty ${maybe.isNone()}")
+    var retained: ?String = "borrowed".toString()
+    while let item = retained { println(item)
+        break }
+    println("retained ${retained.isSome()}")
+}

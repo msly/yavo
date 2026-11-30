@@ -1,0 +1,11 @@
+fn overlap() {
+    var value: ?String = "same".toString()
+    swap(&value, &value)
+}
+fn replaceAlias() {
+    var text = "old".toString()
+    let old = replace(&text, text.clone())
+    println(old)
+}
+fn main() { overlap()
+    replaceAlias() }

@@ -1,0 +1,240 @@
+{
+  "schema": "yavo-batch56-contracts/1",
+  "status": "reference_frozen_candidate_unmeasured",
+  "stage0_receipt": "compiler/target/batch56-prep/stage0-contract.json",
+  "stage0_receipt_sha256": "b2150f2b991e3110186cf2c9513886330c2f01c2559d534436c35100c9565087",
+  "count": 15,
+  "cases": [
+    {
+      "id": "owned_optional_operations",
+      "intent": "run",
+      "source": "compiler/target/batch56-prep/fixtures/owned_optional_operations.yv",
+      "bytes": 773,
+      "sha256": "5533230405d4ebc7679e204b73c56ca43276783f7ff3559574c290507bb84592",
+      "expected": {
+        "check_exit": 0,
+        "run_exit": 0,
+        "stdout_hex": "70726576696f757320726967687420310a636f6e73756d65206c656674206c6566740a656d70747920747275652066756c6c20747275650a6469736361726465640a616c6c20656d70747920747275650a",
+        "stdout": "previous right 1\nconsume left left\nempty true full true\ndiscarded\nall empty true\n",
+        "stderr_hex": ""
+      },
+      "candidate_expectation": null
+    },
+    {
+      "id": "copy_nested_and_result_operations",
+      "intent": "run",
+      "source": "compiler/target/batch56-prep/fixtures/copy_nested_and_result_operations.yv",
+      "bytes": 748,
+      "sha256": "eeeaa1299e347a0783409f5d5e6c2dc65967f415c3ca7425f5127ef5bf456169",
+      "expected": {
+        "check_exit": 0,
+        "run_exit": 0,
+        "stdout_hex": "6e657374656420380a6f7574657220656d70747920747275650a636f7079203920300a657272206261640a6f6b206e6577202d310a6f6b20676f6f6420330a",
+        "stdout": "nested 8\nouter empty true\ncopy 9 0\nerr bad\nok new -1\nok good 3\n",
+        "stderr_hex": ""
+      },
+      "candidate_expectation": null
+    },
+    {
+      "id": "optional_borrowed_return",
+      "intent": "run",
+      "source": "compiler/target/batch56-prep/fixtures/optional_borrowed_return.yv",
+      "bytes": 625,
+      "sha256": "610a9fd279663a1197c3e0ccea8bcfa4da83a3f59455451ade3fe8775b0b58da",
+      "expected": {
+        "check_exit": 0,
+        "run_exit": 0,
+        "stdout_hex": "776f72642062657461206e6f6e650a6f6c6420616c70686120626574610a73776170706564206f746865720a",
+        "stdout": "word beta none\nold alpha beta\nswapped other\n",
+        "stderr_hex": ""
+      },
+      "candidate_expectation": null
+    },
+    {
+      "id": "catch_owned_and_borrowed_fallback",
+      "intent": "run",
+      "source": "compiler/target/batch56-prep/fixtures/catch_owned_and_borrowed_fallback.yv",
+      "bytes": 1030,
+      "sha256": "c6674bd814824bc9fdc0f67f2cb88e81a0747b63264638d0eea3c751f010e4a7",
+      "expected": {
+        "check_exit": 0,
+        "run_exit": 0,
+        "stdout_hex": "73756363657373206572726f722066616c6c6261636b20310a68616e646c656420756e69740a6561726c792067756172640a626f72726f776564206f757465720a",
+        "stdout": "success error fallback 1\nhandled unit\nearly guard\nborrowed outer\n",
+        "stderr_hex": ""
+      },
+      "candidate_expectation": null
+    },
+    {
+      "id": "while_let_owned_sources_and_exits",
+      "intent": "run",
+      "source": "compiler/target/batch56-prep/fixtures/while_let_owned_sources_and_exits.yv",
+      "bytes": 964,
+      "sha256": "7977837889ffebf4971b41c196363b62e58d054e687ed8a0adf03f3b2dbe9758",
+      "expected": {
+        "check_exit": 0,
+        "run_exit": 0,
+        "stdout_hex": "6265666f7265646973636172640a64697363617264626f64790a6166746572646973636172640a6c65667420312072657475726e20360a74616b656e0a656d70747920747275650a626f72726f7765640a72657461696e656420747275650a",
+        "stdout": "beforediscard\ndiscardbody\nafterdiscard\nleft 1 return 6\ntaken\nempty true\nborrowed\nretained true\n",
+        "stderr_hex": ""
+      },
+      "candidate_expectation": null,
+      "live_blocks_at_output": {
+        "beforediscard": 2,
+        "discardbody": 1,
+        "afterdiscard": 1
+      }
+    },
+    {
+      "id": "coalesce_owned_lazy_and_jump",
+      "intent": "run",
+      "source": "compiler/target/batch56-prep/fixtures/coalesce_owned_lazy_and_jump.yv",
+      "bytes": 668,
+      "sha256": "3497a3da689af092e4b513449e66a7a2f95c0f484c53315ddc6446efb8a3683a",
+      "expected": {
+        "check_exit": 0,
+        "run_exit": 0,
+        "stdout_hex": "70726573656e742066616c6c6261636b2031206561726c7920350a6c6f6f700a646f6e6520747275650a",
+        "stdout": "present fallback 1 early 5\nloop\ndone true\n",
+        "stderr_hex": ""
+      },
+      "candidate_expectation": null
+    },
+    {
+      "id": "reject_take_without_default",
+      "intent": "reject",
+      "source": "compiler/target/batch56-prep/fixtures/reject_take_without_default.yv",
+      "bytes": 114,
+      "sha256": "33d6c1e54d15afa88f6c9a0ea4816091bdc44aa998abc7915a52036ff3dc04c3",
+      "expected": {
+        "check_exit": 1,
+        "error_codes": [
+          "E0405"
+        ],
+        "classification": "reject"
+      },
+      "candidate_expectation": null
+    },
+    {
+      "id": "reject_overlap_and_replace_alias",
+      "intent": "reject",
+      "source": "compiler/target/batch56-prep/fixtures/reject_overlap_and_replace_alias.yv",
+      "bytes": 242,
+      "sha256": "4fac3c09a5bb20e118d39e52aaa9bbfbef0cd8265bcbfd78ced96f5b888bfab3",
+      "expected": {
+        "check_exit": 1,
+        "error_codes": [
+          "E0102",
+          "E0102"
+        ],
+        "classification": "reject"
+      },
+      "candidate_expectation": null
+    },
+    {
+      "id": "reject_optional_local_escape",
+      "intent": "reject",
+      "source": "compiler/target/batch56-prep/fixtures/reject_optional_local_escape.yv",
+      "bytes": 143,
+      "sha256": "53a64c446b121082e83d6b247036a47911df49ecbfbf063f56a22b4e67e8a5a5",
+      "expected": {
+        "check_exit": 1,
+        "error_codes": [
+          "E0303"
+        ],
+        "classification": "reject"
+      },
+      "candidate_expectation": null
+    },
+    {
+      "id": "reject_catch_handler_view",
+      "intent": "reject",
+      "source": "compiler/target/batch56-prep/fixtures/reject_catch_handler_view.yv",
+      "bytes": 139,
+      "sha256": "c179120e12b2c488303dd4fd38aa4e0a29d6d3171d8e61a0991507f04f6d7e99",
+      "expected": {
+        "check_exit": 1,
+        "error_codes": [
+          "E0305"
+        ],
+        "classification": "reject"
+      },
+      "candidate_expectation": null
+    },
+    {
+      "id": "reject_while_borrow_mutation",
+      "intent": "reject",
+      "source": "compiler/target/batch56-prep/fixtures/reject_while_borrow_mutation.yv",
+      "bytes": 159,
+      "sha256": "fbf997202d777a8ff681b35f1cb368c1ef1ae37444b3d5ac39b2a9671386c17f",
+      "expected": {
+        "check_exit": 1,
+        "error_codes": [
+          "E0102"
+        ],
+        "classification": "reject"
+      },
+      "candidate_expectation": null
+    },
+    {
+      "id": "reject_readonly_binding_move",
+      "intent": "reject",
+      "source": "compiler/target/batch56-prep/fixtures/reject_readonly_binding_move.yv",
+      "bytes": 188,
+      "sha256": "a46dbc4c79710413bec756e126f23f6a0aa836b2e6e2667f63df17bc975f0dcd",
+      "expected": {
+        "check_exit": 1,
+        "error_codes": [
+          "E0401"
+        ],
+        "classification": "reject"
+      },
+      "candidate_expectation": null
+    },
+    {
+      "id": "boundary_borrowed_inout_swap",
+      "intent": "reference_boundary",
+      "source": "compiler/target/batch56-prep/fixtures/boundary_borrowed_inout_swap.yv",
+      "bytes": 155,
+      "sha256": "35b2b83e9db0f1313a492d3da97410916e8f529137b35ca36bb1259e84dea594",
+      "expected": {
+        "check_exit": 1,
+        "error_codes": [
+          "U0001"
+        ],
+        "classification": "reference_boundary"
+      },
+      "candidate_expectation": null
+    },
+    {
+      "id": "run_optionals",
+      "intent": "run",
+      "source": "compiler/tests/p0/run_optionals.yv",
+      "bytes": 5384,
+      "sha256": "4213141fc1f56e91bfbd7353daf0f567f9b2ec6db7adbec3e915b4fd5845829d",
+      "expected": {
+        "check_exit": 0,
+        "run_exit": 0,
+        "stdout_hex": "37206e6f6e650a736f6d6520350a736f6d6520390a6e6f6e650a77696c6420310a77696c64206e6f6e650a33202d310a7268730a3420320a6a6f620a746f6f6b206a6f622c206c65667420656d7074790a6f6c64206e65770a622061203220310a63632062622061610a706f7070656420330a66697273742031300a73746f7020617420390a6f64642031206f64642033206f646420350a706f696e742030206e6f6e6520340a3432206e6f6e650a5b785d203220320a61620a76656320320a6e657374656420380a776f72642062657461202d0a736f6d6520747275652066616c73650a666c61672035206e6f6e650a64726f70706564206f6b0a",
+        "stdout": "7 none\nsome 5\nsome 9\nnone\nwild 1\nwild none\n3 -1\nrhs\n4 2\njob\ntook job, left empty\nold new\nb a 2 1\ncc bb aa\npopped 3\nfirst 10\nstop at 9\nodd 1 odd 3 odd 5\npoint 0 none 4\n42 none\n[x] 2 2\nab\nvec 2\nnested 8\nword beta -\nsome true false\nflag 5 none\ndropped ok\n",
+        "stderr_hex": ""
+      },
+      "candidate_expectation": null
+    },
+    {
+      "id": "run_fields",
+      "intent": "run",
+      "source": "compiler/tests/p0/run_fields.yv",
+      "bytes": 2376,
+      "sha256": "318aeaf57652efd8ee24e98bb651545f84fb1cea5ccd0bdc2f18616a7b1f25c6",
+      "expected": {
+        "check_exit": 0,
+        "run_exit": 0,
+        "stdout_hex": "416e6e2028616e6e69652920696e2050617269733a203220746167732c20312073636f7265730a5b61646d696e5d5b6465765d0a6669727374207461672061646d696e2c2033206c6574746572730a73636f726520330a416e6e612028616e6e69652920696e205061726973213a203220746167732c20312073636f7265730a506172697321202d3e20526f6d653b206e69636b20616e6e69652c206e6f7720747275650a3020320a6465760a6c6f6e6765737420340a416e6e610a",
+        "stdout": "Ann (annie) in Paris: 2 tags, 1 scores\n[admin][dev]\nfirst tag admin, 3 letters\nscore 3\nAnna (annie) in Paris!: 2 tags, 1 scores\nParis! -> Rome; nick annie, now true\n0 2\ndev\nlongest 4\nAnna\n",
+        "stderr_hex": ""
+      },
+      "candidate_expectation": null
+    }
+  ]
+}

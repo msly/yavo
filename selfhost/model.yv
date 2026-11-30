@@ -105,11 +105,12 @@ pub enum ExprKind {
     Match
 }
 
-// args/names index Program.lists. A Slice keeps its end in extra; a Catch
-// keeps its handler statements in args and its binding token in extra.
+// args/names index Program.lists. A Slice keeps its end in extra. A Catch
+// keeps its input in left and its binding token in extra; right is its value
+// handler, or -1 for a block handler whose statements are stored in args.
 // Interpolated is the exception: its args directly index Program.stringParts.
-// A Jump is the `return [value]`, `break` or `continue` fallback of `??`: its
-// token is the keyword and left is the returned value or -1.
+// A Jump is `return [value]`, `break` or `continue` in a match arm, `??`
+// fallback or catch handler: token is the keyword and left is the value or -1.
 // HeapType keeps its explicit type in annotation. A Closure has its parameter
 // tokens at nameStart/nameCount and its single expression body in left.
 pub struct Expression {

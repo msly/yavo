@@ -1,0 +1,25 @@
+fn fallback(calls: inout int) -> String {
+    calls += 1
+    return "fallback".toString()
+}
+fn early() -> int {
+    let guard = "guard".toString()
+    var words: Vec[String] = []
+    let word = words.pop() ?? return guard.len()
+    return word.len()
+}
+fn main() {
+    var calls = 0
+    let present: ?String = "present".toString()
+    let absent: ?String = none
+    let a = present ?? fallback(&calls)
+    let b = absent ?? fallback(&calls)
+    println("${a} ${b} ${calls} early ${early()}")
+    var slot: ?String = "loop".toString()
+    loop {
+        let word = take(&slot) ?? break
+        println(word)
+        continue
+    }
+    println("done ${slot.isNone()}")
+}
