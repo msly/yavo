@@ -1,0 +1,5 @@
+fn escaped() -> ?str of static {
+    let owner = "local".toString()
+    return some(owner.trim())
+}
+fn main() { println(escaped() ?? "none") }

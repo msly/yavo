@@ -61,6 +61,7 @@ struct Analysis<'a> {
     legacy_radix: bool,
     general_patterns: bool,
     recursive_composites: bool,
+    optional_result_control: bool,
 }
 
 fn primitive(t: Ty) -> bool { matches!(t, Ty::Int(IntTy::I64 | IntTy::U8) | Ty::Bool) }
@@ -92,7 +93,9 @@ impl<'a> Analysis<'a> {
     fn new(project: &'a Project, profile: &str) -> Self {
         Self { project, blockers:BTreeMap::new(), seen:BTreeSet::new(), seen_types:HashSet::new(),
             ast_nodes:0, typed_nodes:0, legacy_radix:profile=="batch51",
-            general_patterns:matches!(profile,"batch53"|"batch55"), recursive_composites:profile=="batch55" }
+            general_patterns:matches!(profile,"batch53"|"batch55"|"batch56"),
+            recursive_composites:matches!(profile,"batch55"|"batch56"),
+            optional_result_control:profile=="batch56" }
     }
     fn add(&mut self, feature: &str, span: Span, detail: impl Into<String>) {
         let detail = detail.into();
@@ -390,7 +393,7 @@ impl<'a> Analysis<'a> {
             ExprKind::Named{value,..}=>self.expr(value,false),
             ExprKind::Spawn(x)=>{self.add("concurrency",e.span,"spawn");self.expr(x,false);}
             ExprKind::Catch{value,handler,block,..}=>{
-                if !block {self.add("catch_expression",e.span,"expression catch");}
+                if !block && !self.optional_result_control {self.add("catch_expression",e.span,"expression catch");}
                 self.expr(value,false);self.expr(handler,false);
             }
             ExprKind::Match{value,arms}=>{
@@ -498,10 +501,15 @@ impl<'a> Analysis<'a> {
             HExprKind::ChanSend{chan,value}=>{self.hexpr(chan,f);self.hexpr(value,f);}
             HExprKind::Return(x)|HExprKind::Ok(x)=>if let Some(x)=x{self.hexpr(x,f);},
             HExprKind::Take(p)=>{
-                if !matches!(p.ty,Ty::String|Ty::Vec(_)){self.add("take_general",e.span,p.ty.to_string());}
+                if !self.optional_result_control && !matches!(p.ty,Ty::String|Ty::Vec(_)){self.add("take_general",e.span,p.ty.to_string());}
             }
-            HExprKind::Replace(_,x)=>{self.add("replace_swap",e.span,"replace");self.hexpr(x,f);}
-            HExprKind::Swap(_,_)=>self.add("replace_swap",e.span,"swap"),
+            HExprKind::Replace(_,x)=>{
+                if !self.optional_result_control {self.add("replace_swap",e.span,"replace");}
+                self.hexpr(x,f);
+            }
+            HExprKind::Swap(_,_)=>{
+                if !self.optional_result_control {self.add("replace_swap",e.span,"swap");}
+            }
             HExprKind::MapLit(items)=>for(k,v)in items{self.hexpr(k,f);self.hexpr(v,f);},
             HExprKind::MapWrite{op,args,..}=>{
                 if matches!(op,MapWrite::GetMut){self.add("map_borrow",e.span,"Map.getMut");}

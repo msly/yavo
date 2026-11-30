@@ -1,0 +1,30 @@
+fn outcome(fail: bool) -> String ! String {
+    if fail { return err("error".toString()) }
+    return "success".toString()
+}
+fn fallback(word: str, calls: inout int) -> String {
+    calls += 1
+    return word.toString()
+}
+fn empty(fail: bool) -> () ! String {
+    if fail { return err("unit".toString()) }
+}
+fn early() -> String {
+    let guard = "guard".toString()
+    let text = outcome(true) catch _ => return guard
+    return text
+}
+fn view() -> str ! String of static { return err("view error".toString()) }
+fn main() {
+    var calls = 0
+    let yes = outcome(false) catch e => fallback(e, &calls)
+    let recovered = outcome(true) catch e => e
+    let replaced = outcome(true) catch _ => fallback("fallback", &calls)
+    println("${yes} ${recovered} ${replaced} ${calls}")
+    empty(true) catch e => println("handled ${e}")
+    empty(false) catch _ => println("bad")
+    println("early ${early()}")
+    let owner = " outer ".toString()
+    let borrowed = view() catch _ => owner.trim()
+    println("borrowed ${borrowed}")
+}

@@ -1,0 +1,7 @@
+fn changed(a: str, flag: bool) -> ?str of a {
+    let owner = "local".toString()
+    var slot: ?str = a
+    if flag { let _old = replace(&slot, owner.trim()) }
+    return slot
+}
+fn main() {}

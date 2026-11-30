@@ -1,0 +1,24 @@
+fn report(r: (String, ?int) ! String) {
+    match r {
+        ok(p) => println("ok ${p.0} ${p.1 ?? -1}")
+        err(e) => println("err ${e}")
+    }
+}
+fn main() {
+    var first: ??int = some(some(8))
+    var second: ??int = none
+    swap(&first, &second)
+    let before = replace(&second, some(none))
+    if let inside = before { println("nested ${inside ?? -1}") }
+    println("outer empty ${first.isNone()}")
+    var count = 9
+    let old = take(&count)
+    println("copy ${old} ${count}")
+    var a: (String, ?int) ! String = ok(("good".toString(), some(3)))
+    var b: (String, ?int) ! String = err("bad".toString())
+    swap(&a, &b)
+    let earlier = replace(&a, ok(("new".toString(), none)))
+    report(earlier)
+    report(a)
+    report(b)
+}

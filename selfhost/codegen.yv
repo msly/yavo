@@ -26,8 +26,12 @@ struct Local {
     // A str or Vec[str] binding that points into the owned value of local
     // viewOf; while it is in scope that owner may not be modified or moved.
     viewOf: int = -1
-    // Copy if-let payloads still loan an existing Optional until this scope ends.
+    // Existing Optional places retain a pattern access pin. Pure Copy payloads
+    // may release it after their final complete statement in this loop scope.
     matchRoot: int = -1
+    pinLastUse: int = -1
+    pinLoops: int = -1
+    pinCopy: bool = false
     // 1: read-only place; 2: writable place or temporary (writes are unsupported).
     matchBinding: int = 0
 }
@@ -62,6 +66,12 @@ struct HintedValue {
     extra: int = 0
 }
 
+struct BorrowState {
+    sources: int = 0
+    transient: bool = false
+    owner: int = -1
+}
+
 struct Place {
     ty: Type
     name: String
@@ -69,6 +79,7 @@ struct Place {
     root: int
     whole: bool = true
     indexed: bool = false
+    path: Vec[int] = []
 }
 
 // Statement temporaries are always named t_<id>.
@@ -83,6 +94,7 @@ struct LoopState {
     localCount: int
     tempCount: int
     exitBase: int
+    token: int = -1
     hasBreak: bool = false
     hasContinue: bool = false
 }
@@ -91,16 +103,16 @@ struct LoopExit {
     breaks: Vec[bool]
     continues: Vec[bool]
     hasBreak: bool
-    breakSources: Vec[int]
-    continueSources: Vec[int]
+    breakSources: Vec[BorrowState]
+    continueSources: Vec[BorrowState]
 }
 
 // A replayed loop body: its break states and the source state that reaches
 // the next iteration (the end of the body joined with its continue paths).
 struct Replay {
     breaks: Vec[bool]
-    breakSources: Vec[int]
-    nextSources: Vec[int]
+    breakSources: Vec[BorrowState]
+    nextSources: Vec[BorrowState]
 }
 
 struct Flow {
@@ -128,11 +140,14 @@ struct Generator {
     inoutLocks: Vec[int] = []
     loopStates: Vec[LoopState] = []
     exits: Vec[bool] = []
-    sourceExits: Vec[int] = []
+    sourceExits: Vec[BorrowState] = []
     result: Type
     allowed: int = 0
     loops: int = 0
     nesting: int = 0
+    statementToken: int = -1
+    // Nested catch/match blocks remain part of their enclosing expression.
+    pinStatement: int = -1
     outputRoot: int = -1
     jumpExpr: int = -1
     loopCondition: bool = false
@@ -409,51 +424,85 @@ fn joinStates(a: Vec[bool], b: Vec[bool]) -> Vec[bool] {
 // Source states mirror moved states: restored before each alternative path
 // and joined where paths meet, so a source taken on any path reaching a use
 // is kept (stage0 loans, semantics O2/O4).
-fn sourceState(g: Generator) -> Vec[int] {
-    var state: Vec[int] = []
-    var i = 0
-    while i < g.locals.len() {
-        state.push(g.locals[i].sources)
-        i += 1
-    }
+fn valueBorrow(value: Value) -> BorrowState {
+    var state = BorrowState{sources: value.sources, transient: value.transient}
+    if value.transient { state.owner = ownerOf(value) }
     return state
 }
 
-fn restoreSources(g: inout Generator, state: []int) {
+fn localBorrow(local: Local) -> BorrowState {
+    return BorrowState{sources: local.sources, transient: local.viewOf >= 0, owner: local.viewOf}
+}
+
+fn applyBorrow(reg: Registry, value: Value, state: BorrowState) -> Value {
+    var out = copyValue(value)
+    if types.carriesBorrow(reg, value.ty) {
+        out.sources = state.sources
+        out.transient = state.transient
+        out.owner = -1
+        if state.transient { out.owner = state.owner }
+    }
+    return out
+}
+
+fn mergeBorrow(ts: Vec[Token], token: int, a: BorrowState, b: BorrowState) -> BorrowState {
+    var out = BorrowState{sources: a.sources | b.sources}
+    if a.transient { out.transient = true
+        out.owner = a.owner }
+    if b.transient {
+        if out.transient && out.owner != b.owner {
+            lexer.fail(ts, token, "U0001", "joining views of several local owners requires a multi-owner lifetime")
+        }
+        out.transient = true
+        out.owner = b.owner
+    }
+    return out
+}
+
+fn sourceState(g: Generator) -> Vec[BorrowState] {
+    var state: Vec[BorrowState] = []
+    for local in g.locals { state.push(localBorrow(local)) }
+    return state
+}
+
+fn restoreSources(g: inout Generator, state: []BorrowState) {
     var i = 0
     while i < state.len() && i < g.locals.len() {
-        g.locals[i].sources = state[i]
+        g.locals[i].sources = state[i].sources
+        g.locals[i].viewOf = -1
+        if state[i].transient { g.locals[i].viewOf = state[i].owner }
         i += 1
     }
 }
 
-fn joinSources(a: []int, b: []int) -> Vec[int] {
-    var out: Vec[int] = []
+fn joinSources(ts: Vec[Token], token: int, a: []BorrowState, b: []BorrowState) -> Vec[BorrowState] {
+    var out: Vec[BorrowState] = []
     var i = 0
     while i < a.len() || i < b.len() {
-        var bits = 0
-        if i < a.len() { bits = a[i] }
-        if i < b.len() { bits = bits | b[i] }
-        out.push(bits)
+        var state = BorrowState{}
+        if i < a.len() { state = a[i] }
+        if i < b.len() { state = mergeBorrow(ts, token, state, b[i]) }
+        out.push(state)
         i += 1
     }
     return out
 }
 
-fn sourcesGrew(before: []int, after: []int) -> bool {
+fn sourcesGrew(before: []BorrowState, after: []BorrowState) -> bool {
     var i = 0
     while i < before.len() && i < after.len() {
-        if (before[i] | after[i]) != before[i] { return true }
+        if (before[i].sources | after[i].sources) != before[i].sources { return true }
+        if after[i].transient && (!before[i].transient || before[i].owner != after[i].owner) { return true }
         i += 1
     }
     return false
 }
 
-// The state entering another iteration: the previous entry state joined
-// with the end of the body and every continue path, for the outer locals.
-fn iterationSources(before: []int, ended: []int, continues: []int) -> Vec[int] {
-    let reached = joinSources(ended, continues)
-    var out = joinSources(before, reached)
+// The entry state includes both continuing paths and newly recorded owners.
+fn iterationSources(ts: Vec[Token], token: int, before: []BorrowState,
+    ended: []BorrowState, continues: []BorrowState) -> Vec[BorrowState] {
+    let reached = joinSources(ts, token, ended, continues)
+    var out = joinSources(ts, token, before, reached)
     while out.len() > before.len() { let _ = out.pop() }
     return out
 }
@@ -481,6 +530,23 @@ fn readable(g: Generator, ts: Vec[Token], root: int, token: int) {
     }
 }
 
+fn patternPinReleased(g: Generator, local: Local) -> bool {
+    return local.pinCopy && local.pinLastUse >= 0 && g.statementToken >= 0 &&
+        local.pinLastUse < g.statementToken && local.pinLoops == g.loops
+}
+
+fn patternPinLive(g: Generator, local: Local) -> bool {
+    if local.pinLastUse < 0 || g.statementToken < 0 { return false }
+    if local.pinLastUse >= g.statementToken { return true }
+    // A binding from outside an active loop can be used again on its next
+    // iteration. A fresh per-iteration binding has the current loop depth.
+    if local.pinLoops >= 0 && local.pinLoops < g.loops && local.pinLoops < g.loopStates.len() {
+        let start = g.loopStates[local.pinLoops].token
+        return start >= 0 && local.pinLastUse >= start
+    }
+    return false
+}
+
 fn writable(g: Generator, ts: Vec[Token], root: int, token: int) {
     if root >= 0 && g.locals[root].mapKey {
         lexer.fail(ts, token, "E0103", "a Map key cannot be modified")
@@ -504,14 +570,19 @@ fn writable(g: Generator, ts: Vec[Token], root: int, token: int) {
         lexer.fail(ts, token, "E0102", "an earlier call argument has exclusive access to this value")
     }
     if root >= 0 {
-        // Stage0 reports E0102 only if the view is used afterwards; without
-        // liveness any bound view keeps its owner unchanged (U0001).
+        // Only a proved-dead, borrow-free Copy pattern releases its access
+        // pin. This is a query: branch checking must never clear another
+        // branch's pin. Other bound views keep their conservative U boundary.
         var i = 0
         while i < g.locals.len() {
+            if g.locals[i].matchRoot == root && !patternPinReleased(g, g.locals[i]) &&
+                patternPinLive(g, g.locals[i]) {
+                lexer.fail(ts, token, "E0102", "the pattern binding still borrows this value")
+            }
             if g.locals[i].viewOf == root {
                 lexer.fail(ts, token, "U0001", "modifying or moving a value while a view of it is bound is outside this subset")
             }
-            if g.locals[i].matchRoot == root {
+            if g.locals[i].matchRoot == root && !patternPinReleased(g, g.locals[i]) {
                 lexer.fail(ts, token, "U0001", "modifying a value while an if-let binding of it is in scope is outside this subset")
             }
             i += 1
@@ -551,13 +622,7 @@ fn normalizeBorrow(g: Generator, value: Value) -> Value {
 }
 
 fn withBorrow(reg: Registry, target: Value, source: Value) -> Value {
-    var out = copyValue(target)
-    if types.carriesBorrow(reg, out.ty) {
-        out.sources = source.sources
-        out.transient = source.transient
-        if source.transient { out.owner = ownerOf(source) }
-    }
-    return out
+    return applyBorrow(reg, target, valueBorrow(source))
 }
 
 // Keep both the value's place and an independent owner of its borrowed leaves.
@@ -571,10 +636,7 @@ fn retainBorrowRoots(locks: inout Vec[int], value: Value) {
 
 // take/pop copy element lifetimes even though the returned storage is a new owner.
 fn withLocalBorrow(g: Generator, reg: Registry, target: Value, root: int) -> Value {
-    let local = g.locals[root]
-    let source = Value{ty: local.ty, name: String{}, sources: local.sources,
-        transient: local.viewOf >= 0, owner: local.viewOf}
-    return withBorrow(reg, target, source)
+    return applyBorrow(reg, target, localBorrow(g.locals[root]))
 }
 
 fn takeValue(g: inout Generator, reg: Registry, ts: Vec[Token], token: int, v: Value) -> Value {
@@ -872,24 +934,72 @@ fn refPlace(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry,
     return target2
 }
 
-fn takeCall(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, e: Expression) -> Value {
-    if e.argCount != 1 { lexer.fail(ts, e.token, "E0012", "take requires one argument") }
-    let argId = p.lists[e.argStart]
-    if p.expressions[argId].kind != .Ref {
-        lexer.fail(ts, p.expressions[argId].token, "E0001", "take requires a borrowed place written as &place")
+fn pathPrefix(a: []int, b: []int) -> bool {
+    if a.len() > b.len() { return false }
+    for i in 0..a.len() { if a[i] != b[i] { return false } }
+    return true
+}
+
+fn placeBuiltin(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, e: Expression) -> Value {
+    let name = ts[e.token].text.clone()
+    var count = 2
+    if name == "take" { count = 1 }
+    if e.argCount != count { lexer.fail(ts, e.token, "E0012", "wrong number of place builtin arguments") }
+    let first = p.lists[e.argStart]
+    if p.expressions[first].kind != .Ref {
+        lexer.fail(ts, p.expressions[first].token, "E0001", "this builtin requires a borrowed place written as &place")
     }
-    let target = refPlace(&g, p, ts, &reg, argId)
-    if target.ty.kind != .String && target.ty.kind != .Vec {
-        lexer.fail(ts, e.token, "U0001", "take is limited to String and Vec places in this subset")
+    let target = refPlace(&g, p, ts, &reg, first)
+    let oldState = localBorrow(g.locals[target.root])
+    if name == "take" {
+        if !types.hasDefault(target.ty) {
+            lexer.fail(ts, p.expressions[first].token, "E0405", "take requires a type with a default value")
+        }
+        let old = typedValue(&g, reg, target.ty, target.name)
+        emit(&g, format("${target.name} = (${types.cType(target.ty)}){0};"))
+        // Stage0 conservatively retains the emptied place's previous loans.
+        return applyBorrow(reg, old, oldState)
     }
-    let materialized = typedValue(&g, reg, target.ty, target.name)
-    // Like stage0, the emptied place keeps its sources.
-    let taken = withLocalBorrow(g, reg, materialized, target.root)
-    put(&g, target.name)
-    put(&g, " = (")
-    put(&g, types.cType(target.ty))
-    emit(&g, "){0};")
-    return taken
+    let second = p.lists[e.argStart + 1]
+    if name == "replace" {
+        let lock = g.inoutLocks.len()
+        g.inoutLocks.push(target.root)
+        let emitted = emitExpected(&g, p, ts, &reg, second, target.ty)
+        let replacement = normalizeBorrow(g, emitted)
+        require(reg, ts, p.expressions[second].token, replacement.ty, target.ty)
+        let taken = takeValue(&g, reg, ts, p.expressions[second].token, replacement)
+        while g.inoutLocks.len() > lock { let _ = g.inoutLocks.pop() }
+        if types.carriesBorrow(reg, target.ty) {
+            storeBorrow(&g, reg, ts, p.expressions[second].token, target.root,
+                valueBorrow(taken), false, false)
+        }
+        // RHS evaluation precedes reading the previous value at run time.
+        let old = typedValue(&g, reg, target.ty, target.name)
+        emit(&g, format("${target.name} = ${taken.name};"))
+        zeroValue(&g, reg, taken)
+        return applyBorrow(reg, old, oldState)
+    }
+    if p.expressions[second].kind != .Ref {
+        lexer.fail(ts, p.expressions[second].token, "E0001", "swap requires two borrowed places")
+    }
+    let other = refPlace(&g, p, ts, &reg, second)
+    require(reg, ts, p.expressions[second].token, other.ty, target.ty)
+    if target.root == other.root && (pathPrefix(target.path, other.path) || pathPrefix(other.path, target.path)) {
+        lexer.fail(ts, p.expressions[second].token, "E0102", "the two places given to swap overlap")
+    }
+    if types.carriesBorrow(reg, target.ty) {
+        if g.locals[target.root].byRef || g.locals[other.root].byRef {
+            lexer.fail(ts, e.token, "U0001", "swapping borrowed values through inout parameters is outside the stage0 subset")
+        }
+        let otherState = localBorrow(g.locals[other.root])
+        storeBorrow(&g, reg, ts, p.expressions[second].token, target.root, otherState, false, false)
+        storeBorrow(&g, reg, ts, p.expressions[first].token, other.root, oldState, false, false)
+    }
+    let saved = typedValue(&g, reg, target.ty, target.name)
+    emit(&g, format("${target.name} = ${other.name};"))
+    emit(&g, format("${other.name} = ${saved.name};"))
+    zeroValue(&g, reg, saved)
+    return Value{ty: types.primitive(.Unit), name: String{}}
 }
 
 fn minMaxValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, e: Expression,
@@ -960,7 +1070,9 @@ fn callValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry
     if index < 0 && (name == "min" || name == "max") {
         return minMaxValue(&g, p, ts, &reg, e, expected)
     }
-    if index < 0 && name == "take" { return takeCall(&g, p, ts, &reg, e) }
+    if index < 0 && (name == "take" || name == "replace" || name == "swap") {
+        return placeBuiltin(&g, p, ts, &reg, e)
+    }
     if index < 0 && name == "format" {
         if e.argCount != 1 { lexer.fail(ts, e.token, "E0012", "format requires one argument") }
         let outputIndex = g.counter
@@ -1270,15 +1382,15 @@ fn returnedSources(g: Generator, p: Program, ts: Vec[Token], id: int, returned: 
 // O4: an inout parameter may only receive static text. Stage0 also keeps a loan
 // on an inout parameter while a local still points into it (E0102 if that local
 // is used later); without liveness, any such local blocks the write (U0001).
-fn storeSources(g: inout Generator, reg: Registry, ts: Vec[Token], token: int, root: int, sources: int,
-    replace: bool, pushing: bool) {
+fn storeBorrow(g: inout Generator, reg: Registry, ts: Vec[Token], token: int, root: int,
+    state: BorrowState, replace: bool, pushing: bool) {
     let local = g.locals[root]
     if local.byRef && types.carriesBorrow(reg, local.ty) {
         let own = sourceBit(root)
-        if pushing && (sources & own) != 0 {
+        if pushing && ((state.sources & own) != 0 || (state.transient && state.owner == root)) {
             lexer.fail(ts, token, "E0403", "this argument still points into the receiver")
         }
-        if sources != 0 {
+        if state.sources != 0 || state.transient {
             lexer.fail(ts, token, "E0306", "cannot store a borrow into the caller's inout parameter")
         }
         var i = 0
@@ -1289,11 +1401,27 @@ fn storeSources(g: inout Generator, reg: Registry, ts: Vec[Token], token: int, r
             i += 1
         }
     }
-    if replace {
-        g.locals[root].sources = sources
-    } else {
-        g.locals[root].sources = local.sources | sources
+    if state.transient {
+        if pushing && state.owner == root {
+            lexer.fail(ts, token, "E0403", "this argument still points into the receiver")
+        }
+        if state.owner < 0 || state.owner >= root {
+            lexer.fail(ts, token, "E0305", "the borrowed owner does not outlive the destination")
+        }
+        if g.locals[state.owner].byRef {
+            lexer.fail(ts, token, "U0001", "storing a view of an inout owner requires tracked lifetimes")
+        }
     }
+    var joined = state
+    if !replace { joined = mergeBorrow(ts, token, localBorrow(local), state) }
+    g.locals[root].sources = joined.sources
+    g.locals[root].viewOf = -1
+    if joined.transient { g.locals[root].viewOf = joined.owner }
+}
+
+fn storeSources(g: inout Generator, reg: Registry, ts: Vec[Token], token: int, root: int, sources: int,
+    replace: bool, pushing: bool) {
+    storeBorrow(&g, reg, ts, token, root, BorrowState{sources: sources}, replace, pushing)
 }
 
 fn standardModule(g: Generator, p: Program, ts: Vec[Token], receiver: Expression) -> int {
@@ -1880,6 +2008,22 @@ fn someConstructor(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Re
     return wrapOptional(&g, reg, ts, e.token, ty, arg)
 }
 
+fn branchBorrow(g: Generator, reg: Registry, ts: Vec[Token], token: int,
+    value: Value, localCount: int) -> Value {
+    var out = normalizeBorrow(g, value)
+    if types.carriesBorrow(reg, out.ty) && out.transient {
+        var owner = ownerOf(out)
+        while owner >= 0 && owner < g.locals.len() && g.locals[owner].viewOf >= 0 {
+            owner = g.locals[owner].viewOf
+        }
+        if owner < 0 || owner >= localCount {
+            lexer.fail(ts, token, "E0305", "the branch result views an owner dropped before it can be used")
+        }
+        out.owner = owner
+    }
+    return out
+}
+
 fn coalesceValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, id: int, e: Expression, expected: Hint) -> Value {
     // Like stage0, a jumping fallback may only end a whole let initializer or
     // assigned value, possibly through the right side of a ?? chain.
@@ -1936,25 +2080,19 @@ fn coalesceValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regi
         return output
     }
     let before = movedState(g)
+    let sourcesBefore = sourceState(g)
+    let localsBefore = g.locals.len()
     let temps = g.temps.len()
     emit(&g, support.join3("if (!", present.name, ") {"))
     if allowed && p.expressions[e.right].kind == .Coalesce { g.jumpExpr = e.right }
     let rhs = emitHint(&g, p, ts, &reg, e.right, inner)
     g.jumpExpr = -1
     requireHint(reg, ts, e.token, rhs, inner)
-    let fallback = takeValue(&g, reg, ts, e.token, rhs.value)
+    let transferred = takeValue(&g, reg, ts, e.token, rhs.value)
+    let fallback = branchBorrow(g, reg, ts, p.expressions[e.right].token, transferred, localsBefore)
     if types.carriesBorrow(reg, inner.ty) {
-        if fallback.transient && ownerOf(fallback) < 0 {
-            lexer.fail(ts, p.expressions[e.right].token, "E0305", "the fallback view points into a temporary dropped before it is used")
-        }
-        output.sources = output.sources | fallback.sources
-        if fallback.transient {
-            if output.transient && ownerOf(output) != ownerOf(fallback) {
-                lexer.fail(ts, e.token, "U0001", "coalescing views of several owners requires a multi-owner lifetime")
-            }
-            output.transient = true
-            output.owner = ownerOf(fallback)
-        }
+        let joined = mergeBorrow(ts, e.token, valueBorrow(output), valueBorrow(fallback))
+        output = applyBorrow(reg, output, joined)
     }
     emit(&g, support.join4(output.name, " = ", fallback.name, ";"))
     zeroValue(&g, reg, fallback)
@@ -1962,6 +2100,8 @@ fn coalesceValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regi
     let after = movedState(g)
     let joined = joinStates(before, after)
     restoreState(&g, joined)
+    let sourcesAfter = sourceState(g)
+    restoreSources(&g, joinSources(ts, e.token, sourcesBefore, sourcesAfter))
     emit(&g, "}")
     return output
 }
@@ -2039,38 +2179,100 @@ fn tryValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry,
     return resultPayload(&g, reg, taken)
 }
 
-fn userCatchValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, e: Expression) -> Value {
+fn userCatchValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry,
+    id: int, e: Expression) -> Value {
+    let jumpingAllowed = g.jumpExpr == id || g.outputRoot == id
+    g.jumpExpr = -1
     let emitted = emitExpr(&g, p, ts, &reg, e.left)
     let value = normalizeBorrow(g, emitted)
-    if value.transient && ownerOf(value) < 0 { lexer.fail(ts, e.token, "U0001", "catching a temporary borrowed result requires tracked lifetimes") }
+    if value.transient && ownerOf(value) < 0 {
+        lexer.fail(ts, e.token, "U0001", "catching a temporary borrowed result requires tracked lifetimes")
+    }
     if value.ty.kind != .Result { lexer.fail(ts, e.token, "E0001", "catch requires a result value") }
     let taken = takeValue(&g, reg, ts, p.expressions[e.left].token, value)
+    let successType = types.resultOk(reg, value.ty)
     let errorType = types.resultError(reg, value.ty)
     let count = g.locals.len()
     let before = movedState(g)
-    emit(&g, support.join3("if (!(", taken.name, ").ok) {"))
+    let sourcesBefore = sourceState(g)
+    var output = Value{ty: successType, name: String{}}
+    if successType.kind != .Unit {
+        let materialized = typedValue(&g, reg, successType, format("(${types.cType(successType)}){0}"))
+        output = withBorrow(reg, materialized, taken)
+    }
+    let temps = g.temps.len()
+    emit(&g, format("if ((${taken.name}).ok) {"))
+    if successType.kind != .Unit { emit(&g, format("${output.name} = (${taken.name}).val;")) }
+    zeroValue(&g, reg, taken)
+    emit(&g, "} else {")
     if ts[e.extra].text == "_" {
-        dropValue(&g, reg, taken.ty, taken.name)
+        dropValue(&g, reg, errorType, format("(${taken.name}).err"))
     } else {
         declare(&g, ts, e.extra, errorType, false, false, false)
+        let index = g.locals.len() - 1
         if types.carriesBorrow(reg, errorType) {
-            g.locals[g.locals.len() - 1].sources = taken.sources
-            if taken.transient { g.locals[g.locals.len() - 1].viewOf = ownerOf(taken) }
+            g.locals[index].sources = taken.sources
+            if taken.transient { g.locals[index].viewOf = ownerOf(taken) }
         }
-        put(&g, types.cType(errorType))
-        put(&g, support.join3(" v_", support.decimal(e.extra), " = ("))
-        emit(&g, support.join2(taken.name, ").err;"))
+        emit(&g, format("${types.cType(errorType)} v_${e.extra} = (${taken.name}).err;"))
     }
     zeroValue(&g, reg, taken)
-    let sourcesBefore = sourceState(g)
-    let flow = emitBlock(&g, p, ts, &reg, e.argStart, e.argCount)
-    if flow.falls { lexer.fail(ts, e.extra, "E0601", "this catch block can reach its closing brace") }
+    var flow = Flow{}
+    if e.right < 0 {
+        flow = emitBlock(&g, p, ts, &reg, e.argStart, e.argCount)
+        if flow.falls { lexer.fail(ts, e.extra, "E0601", "this catch block can reach its closing brace") }
+    } else {
+        let handler = p.expressions[e.right]
+        if handler.kind == .Jump {
+            if !jumpingAllowed {
+                lexer.fail(ts, handler.token, "U0001", "a catch jump is only supported as a whole initializer, assigned value or statement")
+            }
+            if ts[handler.token].text == "return" {
+                flow = returnStatement(&g, p, ts, &reg, handler.token, handler.left)
+            } else {
+                flow = loopExit(&g, ts, reg, handler.token, ts[handler.token].text == "break")
+            }
+        } else {
+            let previousOutput = g.outputRoot
+            let effect = successType.kind == .Unit && (handler.kind == .Call || handler.kind == .Method)
+            if effect { g.outputRoot = e.right }
+            var replacement = Value{ty: types.primitive(.Unknown), name: String{}}
+            if effect { replacement = emitExpr(&g, p, ts, &reg, e.right) } else {
+                replacement = emitExpected(&g, p, ts, &reg, e.right, successType)
+            }
+            g.outputRoot = previousOutput
+            if effect {
+                if replacement.ty.kind == .Result {
+                    lexer.fail(ts, handler.token, "E0001", "the result of this handler call must be handled or discarded")
+                }
+            } else {
+                require(reg, ts, handler.token, replacement.ty, successType)
+                let moved = takeValue(&g, reg, ts, handler.token, replacement)
+                let result = branchBorrow(g, reg, ts, handler.token, moved, count)
+                if successType.kind != .Unit {
+                    let joined = mergeBorrow(ts, handler.token, valueBorrow(output), valueBorrow(result))
+                    output = applyBorrow(reg, output, joined)
+                    emit(&g, format("${output.name} = ${result.name};"))
+                    zeroValue(&g, reg, result)
+                }
+            }
+            if exitsProcess(g, p, ts, e.right) { flow = Flow{falls: false} }
+        }
+    }
+    discardTemps(&g, reg, temps)
     cleanLocals(&g, reg, count)
     while g.locals.len() > count { let _ = g.locals.pop() }
-    restoreState(&g, before)
-    restoreSources(&g, sourcesBefore)
+    let after = movedState(g)
+    let sourcesAfter = sourceState(g)
+    if flow.falls {
+        restoreState(&g, joinStates(before, after))
+        restoreSources(&g, joinSources(ts, e.token, sourcesBefore, sourcesAfter))
+    } else {
+        restoreState(&g, before)
+        restoreSources(&g, sourcesBefore)
+    }
     emit(&g, "}")
-    return resultPayload(&g, reg, taken)
+    return output
 }
 
 // The runtime status becomes a nominal Copy error value. All fallible
@@ -2179,8 +2381,8 @@ fn standardCallValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout 
     return result
 }
 
-fn catchValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, e: Expression) -> Value {
-    return userCatchValue(&g, p, ts, &reg, e)
+fn catchValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, id: int, e: Expression) -> Value {
+    return userCatchValue(&g, p, ts, &reg, id, e)
 }
 
 // Match stage0's contextual integer expression set. These expressions have no
@@ -2213,6 +2415,7 @@ fn binaryValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regist
         basic(reg, ts, e.token, lhs.ty, .Bool)
         let output = scalar(&g, .Bool, lhs.name)
         let before = movedState(g)
+        let sourcesBefore = sourceState(g)
         let temps = g.temps.len()
         if op == "&&" { emit(&g, support.join3("if (", output.name, ") {")) } else {
             emit(&g, support.join3("if (!", output.name, ") {"))
@@ -2224,6 +2427,8 @@ fn binaryValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regist
         let after = movedState(g)
         let joined = joinStates(before, after)
         restoreState(&g, joined)
+        let sourcesAfter = sourceState(g)
+        restoreSources(&g, joinSources(ts, e.token, sourcesBefore, sourcesAfter))
         emit(&g, "}")
         return output
     }
@@ -2294,9 +2499,12 @@ fn emitHint(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry,
     if g.nesting >= 256 {
         lexer.fail(ts, p.expressions[id].token, "U0001", "selfhost lowering nesting limit (256) exceeded")
     }
+    let previousPin = g.pinStatement
+    if g.pinStatement < 0 { g.pinStatement = g.statementToken }
     g.nesting += 1
     let result = hintedExpression(&g, p, ts, &reg, id, expected)
     g.nesting -= 1
+    g.pinStatement = previousPin
     return result
 }
 
@@ -2329,18 +2537,25 @@ fn emitContext(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regist
     return copyValue(result.value)
 }
 
+fn fitValue(g: inout Generator, reg: Registry, ts: Vec[Token], token: int,
+    value: Value, expected: Type) -> Value {
+    if expected.kind == .Result && !types.same(value.ty, expected) {
+        let success = types.resultOk(reg, expected)
+        let fitted = fitValue(&g, reg, ts, token, value, success)
+        if success.kind != .Unit && types.same(fitted.ty, success) {
+            return wrapResult(&g, reg, ts, token, expected, fitted, true)
+        }
+        return fitted
+    }
+    if expected.kind == .Optional && types.same(value.ty, types.element(reg, expected)) {
+        return wrapOptional(&g, reg, ts, token, expected, value)
+    }
+    return copyValue(value)
+}
+
 fn emitExpected(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, id: int, expected: Type) -> Value {
     let result = emitContext(&g, p, ts, &reg, id, expected)
-    if expected.kind == .Optional && types.same(result.ty, types.element(reg, expected)) {
-        return wrapOptional(&g, reg, ts, p.expressions[id].token, expected, result)
-    }
-    if expected.kind == .Result && !types.same(result.ty, expected) {
-        let ok = types.resultOk(reg, expected)
-        if ok.kind != .Unit && types.same(result.ty, ok) {
-            return wrapResult(&g, reg, ts, p.expressions[id].token, expected, result, true)
-        }
-    }
-    return result
+    return fitValue(&g, reg, ts, p.expressions[id].token, result, expected)
 }
 
 fn minimumMagnitude(text: str) -> bool {
@@ -2581,12 +2796,12 @@ fn matchValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registr
             allSources = endSources.clone()
         } else {
             allState = joinStates(allState, ended)
-            allSources = joinSources(allSources, endSources)
+            allSources = joinSources(ts, e.token, allSources, endSources)
         }
         if flow.falls {
             if falls {
                 liveState = joinStates(liveState, ended)
-                liveSources = joinSources(liveSources, endSources)
+                liveSources = joinSources(ts, e.token, liveSources, endSources)
             } else {
                 liveState = ended.clone()
                 liveSources = endSources.clone()
@@ -3212,7 +3427,7 @@ fn expressionValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Re
     if e.kind == .Slice { return sliceValue(&g, p, ts, &reg, e) }
     if e.kind == .Field { return fieldValue(&g, p, ts, &reg, e) }
     if e.kind == .Method { return methodValue(&g, p, ts, &reg, e) }
-    if e.kind == .Catch { return catchValue(&g, p, ts, &reg, e) }
+    if e.kind == .Catch { return catchValue(&g, p, ts, &reg, id, e) }
     if e.kind == .Try { return tryValue(&g, p, ts, &reg, e) }
     if e.kind == .Ref {
         lexer.fail(ts, e.token, "U0001", "borrow expressions outside inout and take arguments are outside this subset")
@@ -3234,11 +3449,17 @@ fn placeRoot(p: Program, id: int) -> int {
     }
 }
 
+fn fieldPath(base: Place, field: int) -> Vec[int] {
+    var path = base.path.clone()
+    path.push(field)
+    return path
+}
+
 fn fieldPlace(reg: Registry, ts: Vec[Token], e: Expression, base: Place) -> Place {
     if base.ty.kind == .Utf8Error {
         if ts[e.token].text != "offset" { lexer.fail(ts, e.token, "E0010", "unknown struct field") }
         return Place{ty: types.primitive(.Int), name: format("(${base.name}).offset"),
-            mutable: base.mutable, root: base.root, whole: false, indexed: base.indexed}
+            mutable: base.mutable, root: base.root, whole: false, indexed: base.indexed, path: fieldPath(base, 0)}
     }
     if base.ty.kind == .Tuple && !base.mutable {
         lexer.fail(ts, e.token, "E0014", "cannot modify a read-only tuple")
@@ -3250,7 +3471,7 @@ fn fieldPlace(reg: Registry, ts: Vec[Token], e: Expression, base: Place) -> Plac
     if index < 0 { lexer.fail(ts, e.token, "E0010", "unknown struct field") }
     let ty = types.fieldOf(reg, base.ty.decl, index).ty
     return Place{ty: ty, name: support.join4("(", base.name, ").f_", support.decimal(index)),
-        mutable: base.mutable, root: base.root, whole: false, indexed: base.indexed}
+        mutable: base.mutable, root: base.root, whole: false, indexed: base.indexed, path: fieldPath(base, index)}
 }
 
 // Determine assignment context without evaluating the receiver or index. Indexed
@@ -3339,15 +3560,15 @@ fn placeOf(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, 
     return placeType(g, p, ts, reg, id, depth)
 }
 
-fn pushLoop(g: inout Generator, localCount: int, tempCount: int) {
+fn pushLoop(g: inout Generator, localCount: int, tempCount: int, token: int) {
     let base = g.exits.len()
     var i = 0
     while i < localCount * 2 {
         g.exits.push(false)
-        g.sourceExits.push(0)
+        g.sourceExits.push(BorrowState{})
         i += 1
     }
-    g.loopStates.push(LoopState{localCount: localCount, tempCount: tempCount, exitBase: base})
+    g.loopStates.push(LoopState{localCount: localCount, tempCount: tempCount, exitBase: base, token: token})
 }
 
 fn popLoop(g: inout Generator) -> LoopExit {
@@ -3356,8 +3577,8 @@ fn popLoop(g: inout Generator) -> LoopExit {
     let frame = g.loopStates[index]
     var breaks: Vec[bool] = []
     var continues: Vec[bool] = []
-    var breakSources: Vec[int] = []
-    var continueSources: Vec[int] = []
+    var breakSources: Vec[BorrowState] = []
+    var continueSources: Vec[BorrowState] = []
     var i = 0
     while frame.hasBreak && i < frame.localCount {
         breaks.push(g.exits[frame.exitBase + i])
@@ -3377,6 +3598,68 @@ fn popLoop(g: inout Generator) -> LoopExit {
         breakSources: breakSources, continueSources: continueSources}
 }
 
+// Postfix and binary nodes use their operator token, so follow the left
+// expression spine to retain all arguments until their whole statement ends.
+fn expressionStart(p: Program, id: int) -> int {
+    var current = id
+    var first = p.expressions[id].token
+    while current >= 0 {
+        let e = p.expressions[current]
+        if e.token < first { first = e.token }
+        current = e.left
+    }
+    return first
+}
+
+fn statementStart(p: Program, s: Statement) -> int {
+    var first = s.token
+    if s.expr >= 0 {
+        let token = expressionStart(p, s.expr)
+        if token < first { first = token }
+    }
+    if s.kind == .Assign {
+        let token = expressionStart(p, s.target)
+        if token < first { first = token }
+    }
+    return first
+}
+
+// Restrict the flat Name pool to this binding's lexical body. This includes
+// names inside every expression/statement variant without interpreting their
+// union-style arg/extra indices as expression IDs. Shadowing is conservative.
+fn patternLastUse(p: Program, ts: Vec[Token], s: Statement) -> int {
+    if s.bodyCount == 0 { return s.name }
+    var start = statementStart(p, p.statements[p.lists[s.bodyStart]]) - 1
+    var depth = 0
+    while start >= 0 {
+        if ts[start].kind == .Symbol {
+            if ts[start].text == "}" { depth += 1 }
+            if ts[start].text == "{" {
+                if depth == 0 { break }
+                depth -= 1
+            }
+        }
+        start -= 1
+    }
+    if start < 0 { return -1 }
+    var end = start + 1
+    depth = 1
+    while end < ts.len() && depth > 0 {
+        if ts[end].kind == .Symbol {
+            if ts[end].text == "{" { depth += 1 }
+            if ts[end].text == "}" { depth -= 1 }
+        }
+        if depth > 0 { end += 1 }
+    }
+    if depth != 0 { return -1 }
+    var last = s.name
+    for e in p.expressions {
+        if e.kind == .Name && e.token > start && e.token < end &&
+            ts[e.token].text == ts[s.name].text && e.token > last { last = e.token }
+    }
+    return last
+}
+
 fn emitBlock(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, start: int, count: int) -> Flow {
     let localCount = g.locals.len()
     var flow = Flow{}
@@ -3384,7 +3667,11 @@ fn emitBlock(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry
     var i = 0
     while i < count {
         let tempCount = g.temps.len()
+        let previousStatement = g.statementToken
+        g.statementToken = statementStart(p, p.statements[p.lists[start + i]])
+        if g.pinStatement >= 0 && g.pinStatement < g.statementToken { g.statementToken = g.pinStatement }
         let next = emitStatement(&g, p, ts, &reg, p.lists[start + i])
+        g.statementToken = previousStatement
         discardTemps(&g, reg, tempCount)
         // Stage0 counts syntactic breaks, including after a terminating statement.
         flow.breaks = flow.breaks || next.breaks
@@ -3397,7 +3684,7 @@ fn emitBlock(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry
     return flow
 }
 
-fn recordExit(g: inout Generator, breaking: bool) {
+fn recordExit(g: inout Generator, ts: Vec[Token], token: int, breaking: bool) {
     let index = g.loopStates.len() - 1
     let frame = g.loopStates[index]
     var offset = frame.exitBase
@@ -3411,8 +3698,8 @@ fn recordExit(g: inout Generator, breaking: bool) {
         var moved = g.locals[i].moved
         if had { moved = moved || g.exits[offset + i] }
         g.exits[offset + i] = moved
-        var sources = g.locals[i].sources
-        if had { sources = sources | g.sourceExits[offset + i] }
+        var sources = localBorrow(g.locals[i])
+        if had { sources = mergeBorrow(ts, token, sources, g.sourceExits[offset + i]) }
         g.sourceExits[offset + i] = sources
         i += 1
     }
@@ -3424,7 +3711,7 @@ fn recordExit(g: inout Generator, breaking: bool) {
 // Recheck the body with a repeated iteration's moved/source state. While-let
 // also recreates its header binding; generated C and analysis state stay local.
 fn replayBody(parent: Generator, p: Program, ts: Vec[Token], reg: inout Registry, s: Statement,
-    next: Vec[bool], nextSources: Vec[int]) -> Replay {
+    next: Vec[bool], nextSources: Vec[BorrowState]) -> Replay {
     var probe = Generator{
         counter: parent.counter,
         locals: parent.locals.clone(),
@@ -3442,6 +3729,8 @@ fn replayBody(parent: Generator, p: Program, ts: Vec[Token], reg: inout Registry
         result: parent.result,
         allowed: parent.allowed,
         loops: parent.loops,
+        statementToken: parent.statementToken,
+        pinStatement: parent.pinStatement,
         file: parent.file
     }
     restoreState(&probe, next)
@@ -3451,13 +3740,13 @@ fn replayBody(parent: Generator, p: Program, ts: Vec[Token], reg: inout Registry
     // A while-let payload is a fresh local at every iteration. Re-evaluate its
     // header under the joined outer state rather than replaying an old binding.
     if s.kind == .WhileLet { whileLetHeader(&probe, p, ts, &reg, s) }
-    pushLoop(&probe, count, tempCount)
+    pushLoop(&probe, count, tempCount, s.token)
     probe.loops += 1
     let _flow = emitBlock(&probe, p, ts, &reg, s.bodyStart, s.bodyCount)
     cleanLocals(&probe, reg, count)
     while probe.locals.len() > count { let _ = probe.locals.pop() }
     let frame = popLoop(&probe)
-    let following = iterationSources(nextSources, sourceState(probe), frame.continueSources)
+    let following = iterationSources(ts, s.token, nextSources, sourceState(probe), frame.continueSources)
     return Replay{breaks: frame.breaks.clone(), breakSources: frame.breakSources.clone(),
         nextSources: following}
 }
@@ -3471,7 +3760,7 @@ fn emitLoopBody(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regis
     while before.len() > count { let _ = before.pop() }
     while sourcesBefore.len() > count { let _ = sourcesBefore.pop() }
     // Exits must clean the per-iteration binding as well as body locals.
-    pushLoop(&g, count, tempCount)
+    pushLoop(&g, count, tempCount, s.token)
     g.loops += 1
     let _inner = emitBlock(&g, p, ts, &reg, s.bodyStart, s.bodyCount)
     g.loops -= 1
@@ -3481,7 +3770,7 @@ fn emitLoopBody(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regis
     let ended = movedState(g)
     let end = joinStates(ended, frame.continues)
     let next = joinStates(before, end)
-    var nextSources = iterationSources(sourcesBefore, sourceState(g), frame.continueSources)
+    var nextSources = iterationSources(ts, s.token, sourcesBefore, sourceState(g), frame.continueSources)
     var exits = frame.breaks.clone()
     var exitSources = frame.breakSources.clone()
     var grew = false
@@ -3498,9 +3787,9 @@ fn emitLoopBody(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regis
             if exits.len() == 0 { exits = repeated.breaks.clone() } else {
                 exits = joinStates(exits, repeated.breaks)
             }
-            exitSources = joinSources(exitSources, repeated.breakSources)
+            exitSources = joinSources(ts, s.token, exitSources, repeated.breakSources)
             if !sourcesGrew(nextSources, repeated.nextSources) { break }
-            nextSources = joinSources(nextSources, repeated.nextSources)
+            nextSources = joinSources(ts, s.token, nextSources, repeated.nextSources)
         }
     }
     if s.kind == .Loop && frame.hasBreak {
@@ -3509,7 +3798,7 @@ fn emitLoopBody(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regis
         let after = joinStates(next, exits)
         restoreState(&g, after)
     }
-    restoreSources(&g, joinSources(nextSources, exitSources))
+    restoreSources(&g, joinSources(ts, s.token, nextSources, exitSources))
     emit(&g, "}")
     // recordExit also sees break inside expression handlers. A syntactically
     // nested catch must not make an escapable loop look non-terminating.
@@ -3525,8 +3814,8 @@ fn whileLetHeader(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Reg
     if scrutinee.ty.kind != .Optional {
         lexer.fail(ts, p.expressions[s.expr].token, "E0001", "while let requires an Optional value")
     }
-    if types.owned(reg, scrutinee.ty) && !scrutinee.temporary {
-        lexer.fail(ts, s.token, "U0001", "while let over an existing owned Optional is outside this subset")
+    if types.owned(reg, scrutinee.ty) && !scrutinee.temporary && ownerOf(scrutinee) < 0 {
+        lexer.fail(ts, s.token, "E0305", "while let borrows a field of a temporary dropped before the body")
     }
     emit(&g, support.join3("if (!(", scrutinee.name, ").has) {"))
     // The failed match leaves no binding. Its temporaries still need cleanup
@@ -3707,6 +3996,12 @@ fn bindOptionalPayload(g: inout Generator, p: Program, ts: Vec[Token], reg: Regi
         declare(&g, ts, s.name, ty, false, borrowed, false)
         let local = g.locals.len() - 1
         g.locals[local].matchRoot = root
+        if root >= 0 {
+            g.locals[local].pinLastUse = patternLastUse(p, ts, s)
+            g.locals[local].pinLoops = g.loops
+            if s.kind == .WhileLet { g.locals[local].pinLoops += 1 }
+            g.locals[local].pinCopy = !owned && !types.carriesBorrow(reg, ty)
+        }
         g.locals[local].matchBinding = binding
         g.locals[local].sources = scrutinee.sources
         if borrowed || (scrutinee.transient && types.carriesBorrow(reg, ty)) { g.locals[local].viewOf = ownerOf(scrutinee) }
@@ -3926,7 +4221,10 @@ fn emitStatement(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regi
     }
     if s.kind == .Return { return returnStatement(&g, p, ts, &reg, s.token, s.expr) }
     if s.kind == .Match {
+        let previousPin = g.pinStatement
+        if g.pinStatement < 0 { g.pinStatement = g.statementToken }
         let matched = matchValue(&g, p, ts, &reg, p.expressions[s.expr], types.primitive(.Unknown), true)
+        g.pinStatement = previousPin
         return Flow{falls: matched.falls, breaks: matched.breaks}
     }
     if s.kind == .If || s.kind == .IfLet {
@@ -3973,7 +4271,7 @@ fn emitStatement(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regi
         } else {
             let merged = joinStates(yesState, noState)
             restoreState(&g, merged)
-            restoreSources(&g, joinSources(yesSources, noSources))
+            restoreSources(&g, joinSources(ts, s.token, yesSources, noSources))
         }
         if s.kind == .IfLet { discardTemps(&g, reg, tempCount) }
         return Flow{falls: yes.falls || no.falls, breaks: yes.breaks || no.breaks}
@@ -4052,7 +4350,7 @@ fn loopExit(g: inout Generator, ts: Vec[Token], reg: Registry, token: int, break
     let index = g.loopStates.len() - 1
     let localCount = g.loopStates[index].localCount
     let tempCount = g.loopStates[index].tempCount
-    recordExit(&g, breaking)
+    recordExit(&g, ts, token, breaking)
     cleanTemps(&g, reg, tempCount)
     cleanLocals(&g, reg, localCount)
     if breaking {

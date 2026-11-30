@@ -539,6 +539,19 @@ fn matchPattern(s: inout State, ts: Vec[Token]) -> MatchArm {
         payloadStart: node.payloadStart, payloadCount: node.payloadCount}
 }
 
+fn parseJump(s: inout State, ts: Vec[Token]) -> int {
+    if !at(s, ts, "return") && !at(s, ts, "break") && !at(s, ts, "continue") { return -1 }
+    // Where the jump may stand is decided when the statement is checked.
+    let keyword = s.pos
+    s.pos += 1
+    var value = -1
+    if ts[keyword].text == "return" && ts[s.pos].kind != .Newline && ts[s.pos].kind != .Eof &&
+        !at(s, ts, "}") && !at(s, ts, ")") && !at(s, ts, ",") {
+        value = parseExpression(&s, ts)
+    }
+    return pushExpr(&s, .Jump, keyword, value, -1)
+}
+
 fn matchExpression(s: inout State, ts: Vec[Token], statement: bool) -> int {
     enter(&s, ts)
     let token = expect(&s, ts, "match")
@@ -561,17 +574,13 @@ fn matchExpression(s: inout State, ts: Vec[Token], statement: bool) -> int {
             arm.bodyStart = store(&s, [item])
             arm.bodyCount = 1
             arm.block = true
-        } else if at(s, ts, "return") || at(s, ts, "break") || at(s, ts, "continue") {
-            let keyword = s.pos
-            s.pos += 1
-            var returned = -1
-            if ts[keyword].text == "return" && ts[s.pos].kind != .Newline && ts[s.pos].kind != .Eof &&
-                !at(s, ts, "}") && !at(s, ts, ")") && !at(s, ts, ",") {
-                returned = parseExpression(&s, ts)
-            }
-            arm.value = pushExpr(&s, .Jump, keyword, returned, -1)
         } else {
-            arm.value = parseExpression(&s, ts)
+            let jump = parseJump(&s, ts)
+            if jump >= 0 {
+                arm.value = jump
+            } else {
+                arm.value = parseExpression(&s, ts)
+            }
         }
         arms.push(arm)
         if ts[s.pos].kind != .Newline && !at(s, ts, ",") && !at(s, ts, "}") {
@@ -877,16 +886,8 @@ fn parseBinary(s: inout State, ts: Vec[Token], minimum: int) -> int {
         let op = s.pos
         s.pos += 1
         if level == 4 {
-            if at(s, ts, "return") || at(s, ts, "break") || at(s, ts, "continue") {
-                // Where the jump may stand is decided when the statement is checked.
-                let keyword = s.pos
-                s.pos += 1
-                var value = -1
-                if ts[keyword].text == "return" && ts[s.pos].kind != .Newline && ts[s.pos].kind != .Eof &&
-                    !at(s, ts, "}") && !at(s, ts, ")") && !at(s, ts, ",") {
-                    value = parseExpression(&s, ts)
-                }
-                let jump = pushExpr(&s, .Jump, keyword, value, -1)
+            let jump = parseJump(&s, ts)
+            if jump >= 0 {
                 lhs = pushExpr(&s, .Coalesce, op, lhs, jump)
                 continue
             }
@@ -910,25 +911,32 @@ fn parseBinary(s: inout State, ts: Vec[Token], minimum: int) -> int {
 fn parseExpression(s: inout State, ts: Vec[Token]) -> int {
     enter(&s, ts)
     var value = parseBinary(&s, ts, 1)
-    s.nesting -= 1
-    if at(s, ts, "catch") {
+    while at(s, ts, "catch") {
         let token = s.pos
         s.pos += 1
         var binding = s.pos
         if ts[s.pos].kind == .Word && ts[s.pos].text == "_" { s.pos += 1 } else {
             binding = identifier(&s, ts)
         }
-        if at(s, ts, "=>") {
-            syntax(s, ts, "U0001", "expression catch handlers are outside the selfhost subset")
+        if at(s, ts, "{") {
+            let handler = parseBlock(&s, ts)
+            value = pushList(&s, .Catch, token, value, handler)
+        } else {
+            expect(&s, ts, "=>")
+            var handler = parseJump(&s, ts)
+            if handler < 0 {
+                // A following catch belongs to the whole value, not this handler.
+                handler = parseBinary(&s, ts, 1)
+            }
+            value = pushExpr(&s, .Catch, token, value, handler)
         }
-        let handler = parseBlock(&s, ts)
-        value = pushList(&s, .Catch, token, value, handler)
         s.expressions[value].extra = binding
     }
     if at(s, ts, "??") ||
         at(s, ts, "catch") || at(s, ts, "=>") || at(s, ts, "(") {
         syntax(s, ts, "U0001", "expression suffix is outside the selfhost SH-1 subset")
     }
+    s.nesting -= 1
     return value
 }
 

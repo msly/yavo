@@ -1,0 +1,77 @@
+{
+  "schema": "yavo-batch56-fixture-promotions/1",
+  "baseline_commit": "e1a34287a6e58900d8039feaeefda0f3f4c71eb6",
+  "status": "local_core_debug_release_passed_native_core_pending",
+  "source_bytes_unchanged": true,
+  "count": 4,
+  "promotions": [
+    {
+      "previous_id": "unsupported_result_arrow_catch",
+      "previous_file": "unsupported/unsupported_result_arrow_catch.yv",
+      "previous_kind": "unsupported",
+      "id": "unsupported_result_arrow_catch",
+      "file": "unsupported/unsupported_result_arrow_catch.yv",
+      "kind": "run",
+      "baseline_commit": "e1a34287a6e58900d8039feaeefda0f3f4c71eb6",
+      "source_sha256": "31f052c9465527743adb7ff1a1bfa6cc3804ccac44c93b80fa4d8fc91c9bcd93",
+      "reason": "General take/default or catch-expression support; original source unchanged; handwritten stage0 oracle and candidate Debug allocation-check execution independently passed."
+    },
+    {
+      "previous_id": "set47_take",
+      "previous_file": "unsupported/set47_take.yv",
+      "previous_kind": "unsupported",
+      "id": "set47_take",
+      "file": "unsupported/set47_take.yv",
+      "kind": "run",
+      "baseline_commit": "e1a34287a6e58900d8039feaeefda0f3f4c71eb6",
+      "source_sha256": "e350dbd2bd9132ca013dca158dad70d5afd834c7b1fa96e75c8c98a1d5813f48",
+      "reason": "General take/default or catch-expression support; original source unchanged; handwritten stage0 oracle and candidate Debug allocation-check execution independently passed."
+    },
+    {
+      "previous_id": "errors51_unsupported_arrow_catch",
+      "previous_file": "errors51/programs/unsupported_arrow_catch.yv",
+      "previous_kind": "unsupported",
+      "id": "errors51_unsupported_arrow_catch",
+      "file": "errors51/programs/unsupported_arrow_catch.yv",
+      "kind": "run",
+      "baseline_commit": "e1a34287a6e58900d8039feaeefda0f3f4c71eb6",
+      "source_sha256": "9142a1ac0a4b8b6f8eac89e31b0c60858c145269cadfddff87785c939bf085d0",
+      "reason": "General take/default or catch-expression support; original source unchanged; handwritten stage0 oracle and candidate Debug allocation-check execution independently passed."
+    },
+    {
+      "previous_id": "iflet42_dead_loan",
+      "previous_file": "unsupported/iflet42_dead_loan.yv",
+      "previous_kind": "unsupported",
+      "id": "iflet42_dead_loan",
+      "file": "unsupported/iflet42_dead_loan.yv",
+      "kind": "run",
+      "baseline_commit": "e1a34287a6e58900d8039feaeefda0f3f4c71eb6",
+      "source_sha256": "d50276674e36bba1689a429428823de327504c36d4a76aa7bc29e3fc14061c79",
+      "reason": "A Copy pattern access pin ends after its last statement-level use in the same binding body; frozen original source and independent stage0 stdout are preserved."
+    }
+  ],
+  "reference_evidence": [
+    "compiler/target/batch56/promotions-reference/receipt.json",
+    "compiler/target/batch56/promotions-reference-isolated/receipt.json",
+    "compiler/target/batch56/pin-promotion-reference/receipt.json"
+  ],
+  "candidate_evidence": "compiler/target/batch56/candidate-feature-probes-v2/receipt.json",
+  "diagnostic_refinements": [
+    {
+      "id": "iflet42_live_loan",
+      "file": "reject/iflet42_live_loan.yv",
+      "source_sha256": "a2a8c61008316bd0bacbe9fca1c450d8f0aaed91114b48c7bba8482bc62c9e5a",
+      "before_diagnostic": "U0001",
+      "after_diagnostic": "E0102",
+      "stage0_diagnostic": "E0102",
+      "baseline_commit": "e1a34287a6e58900d8039feaeefda0f3f4c71eb6",
+      "reason": "A demonstrably live pattern access pin now emits the reference E0102 instead of a conservative subset error."
+    }
+  ],
+  "additional_candidate_evidence": "compiler/target/batch56/pin-promotion-candidate/receipt.json",
+  "local_core_receipt": {
+    "path": "compiler/target/ci/selfhost-batch56-core-01/receipt.json",
+    "bytes": 1896064,
+    "sha256": "1bdd6535cfa084708e4211d5d437424b52d5232313a49cdd6618c107873ce844"
+  }
+}

@@ -1,0 +1,237 @@
+{
+  "schema": "yavo-options56-cases/1",
+  "status": "stage0_frozen_candidate_pending",
+  "description": "Frozen Optional/Result control-flow and owning place-operation contracts. Candidate expectations require current implementation verification; no coverage gain is implied by this manifest.",
+  "reference": {
+    "receipt": "selfhost/tests/options56/stage0-contract.json",
+    "bytes": 126477,
+    "sha256": "b2150f2b991e3110186cf2c9513886330c2f01c2559d534436c35100c9565087",
+    "preparation_path": "compiler/target/batch56-prep/stage0-contract.json",
+    "compiler": {
+      "path": "/data1/workspace/github/workspace/yavo/compiler/target/batch56-prep/tools/stage0",
+      "bytes": 2968040,
+      "sha256": "febd5a79b812140da708127e07afa54f267eca96e9610064f61e56756a6a7ab8"
+    },
+    "summary": {
+      "cases": 15,
+      "accepted": 8,
+      "rejected": 6,
+      "reference_boundaries": 1,
+      "normal_products": 16,
+      "drop_observer_products": 2
+    },
+    "copied_without_rerunning": true
+  },
+  "cases": [
+    {
+      "id": "options56_owned_optional_operations",
+      "kind": "run",
+      "source_sha256": "5533230405d4ebc7679e204b73c56ca43276783f7ff3559574c290507bb84592",
+      "reference_case_id": "owned_optional_operations",
+      "candidate_verified": false,
+      "file": "options56/owned_optional_operations.yv",
+      "stdout": "previous right 1\nconsume left left\nempty true full true\ndiscarded\nall empty true\n",
+      "stderr": ""
+    },
+    {
+      "id": "options56_copy_nested_and_result_operations",
+      "kind": "run",
+      "source_sha256": "eeeaa1299e347a0783409f5d5e6c2dc65967f415c3ca7425f5127ef5bf456169",
+      "reference_case_id": "copy_nested_and_result_operations",
+      "candidate_verified": false,
+      "file": "options56/copy_nested_and_result_operations.yv",
+      "stdout": "nested 8\nouter empty true\ncopy 9 0\nerr bad\nok new -1\nok good 3\n",
+      "stderr": ""
+    },
+    {
+      "id": "options56_optional_borrowed_return",
+      "kind": "unsupported",
+      "source_sha256": "610a9fd279663a1197c3e0ccea8bcfa4da83a3f59455451ade3fe8775b0b58da",
+      "reference_case_id": "optional_borrowed_return",
+      "candidate_verified": false,
+      "file": "options56/optional_borrowed_return.yv",
+      "stdout": "word beta none\nold alpha beta\nswapped other\n",
+      "stderr": "",
+      "diagnostic": "U0001",
+      "remaining_blockers": [
+        "multiple_local_borrow_owners"
+      ],
+      "reason": "Returning a view whose arguments map to two independent local owning Strings still requires a general owner-set representation; original source and accepted-reference stdout remain frozen."
+    },
+    {
+      "id": "options56_catch_owned_and_borrowed_fallback",
+      "kind": "run",
+      "source_sha256": "c6674bd814824bc9fdc0f67f2cb88e81a0747b63264638d0eea3c751f010e4a7",
+      "reference_case_id": "catch_owned_and_borrowed_fallback",
+      "candidate_verified": false,
+      "file": "options56/catch_owned_and_borrowed_fallback.yv",
+      "stdout": "success error fallback 1\nhandled unit\nearly guard\nborrowed outer\n",
+      "stderr": ""
+    },
+    {
+      "id": "options56_while_let_owned_sources_and_exits",
+      "kind": "run",
+      "source_sha256": "7977837889ffebf4971b41c196363b62e58d054e687ed8a0adf03f3b2dbe9758",
+      "reference_case_id": "while_let_owned_sources_and_exits",
+      "candidate_verified": false,
+      "file": "options56/while_let_owned_sources_and_exits.yv",
+      "stdout": "beforediscard\ndiscardbody\nafterdiscard\nleft 1 return 6\ntaken\nempty true\nborrowed\nretained true\n",
+      "stderr": "",
+      "live_blocks_at_output": {
+        "beforediscard": 2,
+        "discardbody": 1,
+        "afterdiscard": 1
+      }
+    },
+    {
+      "id": "options56_coalesce_owned_lazy_and_jump",
+      "kind": "run",
+      "source_sha256": "3497a3da689af092e4b513449e66a7a2f95c0f484c53315ddc6446efb8a3683a",
+      "reference_case_id": "coalesce_owned_lazy_and_jump",
+      "candidate_verified": false,
+      "file": "options56/coalesce_owned_lazy_and_jump.yv",
+      "stdout": "present fallback 1 early 5\nloop\ndone true\n",
+      "stderr": ""
+    },
+    {
+      "id": "options56_reject_take_without_default",
+      "kind": "reject",
+      "source_sha256": "33d6c1e54d15afa88f6c9a0ea4816091bdc44aa998abc7915a52036ff3dc04c3",
+      "reference_case_id": "reject_take_without_default",
+      "candidate_verified": false,
+      "file": "options56/reject_take_without_default.yv",
+      "diagnostic": "E0405",
+      "reference_diagnostic": "E0405",
+      "reference_error_codes": [
+        "E0405"
+      ]
+    },
+    {
+      "id": "options56_reject_overlap_and_replace_alias",
+      "kind": "reject",
+      "source_sha256": "4fac3c09a5bb20e118d39e52aaa9bbfbef0cd8265bcbfd78ced96f5b888bfab3",
+      "reference_case_id": "reject_overlap_and_replace_alias",
+      "candidate_verified": false,
+      "file": "options56/reject_overlap_and_replace_alias.yv",
+      "diagnostic": "E0102",
+      "reference_diagnostic": "E0102",
+      "reference_error_codes": [
+        "E0102",
+        "E0102"
+      ]
+    },
+    {
+      "id": "options56_reject_optional_local_escape",
+      "kind": "reject",
+      "source_sha256": "53a64c446b121082e83d6b247036a47911df49ecbfbf063f56a22b4e67e8a5a5",
+      "reference_case_id": "reject_optional_local_escape",
+      "candidate_verified": false,
+      "file": "options56/reject_optional_local_escape.yv",
+      "diagnostic": "E0303",
+      "reference_diagnostic": "E0303",
+      "reference_error_codes": [
+        "E0303"
+      ]
+    },
+    {
+      "id": "options56_reject_catch_handler_view",
+      "kind": "reject",
+      "source_sha256": "c179120e12b2c488303dd4fd38aa4e0a29d6d3171d8e61a0991507f04f6d7e99",
+      "reference_case_id": "reject_catch_handler_view",
+      "candidate_verified": false,
+      "file": "options56/reject_catch_handler_view.yv",
+      "diagnostic": "E0305",
+      "reference_diagnostic": "E0305",
+      "reference_error_codes": [
+        "E0305"
+      ]
+    },
+    {
+      "id": "options56_reject_while_borrow_mutation",
+      "kind": "reject",
+      "source_sha256": "fbf997202d777a8ff681b35f1cb368c1ef1ae37444b3d5ac39b2a9671386c17f",
+      "reference_case_id": "reject_while_borrow_mutation",
+      "candidate_verified": false,
+      "file": "options56/reject_while_borrow_mutation.yv",
+      "diagnostic": "E0102",
+      "reference_diagnostic": "E0102",
+      "reference_error_codes": [
+        "E0102"
+      ]
+    },
+    {
+      "id": "options56_reject_readonly_binding_move",
+      "kind": "reject",
+      "source_sha256": "a46dbc4c79710413bec756e126f23f6a0aa836b2e6e2667f63df17bc975f0dcd",
+      "reference_case_id": "reject_readonly_binding_move",
+      "candidate_verified": false,
+      "file": "options56/reject_readonly_binding_move.yv",
+      "diagnostic": "E0401",
+      "reference_diagnostic": "E0401",
+      "reference_error_codes": [
+        "E0401"
+      ]
+    },
+    {
+      "id": "options56_boundary_borrowed_inout_swap",
+      "kind": "shared_unsupported",
+      "source_sha256": "35b2b83e9db0f1313a492d3da97410916e8f529137b35ca36bb1259e84dea594",
+      "reference_case_id": "boundary_borrowed_inout_swap",
+      "candidate_verified": false,
+      "file": "options56/boundary_borrowed_inout_swap.yv",
+      "diagnostic": "U0001",
+      "reference_diagnostic": "U0001",
+      "reference_error_codes": [
+        "U0001"
+      ],
+      "reason": "The reference compiler rejects swapping borrowed values through inout with U0001; preserve this shared capability boundary."
+    },
+    {
+      "id": "options56_borrowed_optional_parameter_paths",
+      "file": "options56/borrowed_optional_parameter_paths.yv",
+      "source_sha256": "7b49b776d8fdb4badc0527231c61c2b6e9523bec1d5df6767aa25f296b8ec87b",
+      "kind": "run",
+      "stdout": "old owned\nnew static\nowner owned\n",
+      "stderr": "",
+      "expectation_basis": "Independent handwritten result for replace old-view and swap union with a live owner plus static input; does not claim two-local-owner support.",
+      "candidate_verified": false
+    }
+  ],
+  "originals": [
+    {
+      "id": "options56_run_optionals",
+      "kind": "run",
+      "source_sha256": "4213141fc1f56e91bfbd7353daf0f567f9b2ec6db7adbec3e915b4fd5845829d",
+      "reference_case_id": "run_optionals",
+      "candidate_verified": false,
+      "repository_file": "compiler/tests/p0/run_optionals.yv",
+      "reference_source_copy": "selfhost/tests/options56/reference-sources/run_optionals.yv",
+      "stdout": "7 none\nsome 5\nsome 9\nnone\nwild 1\nwild none\n3 -1\nrhs\n4 2\njob\ntook job, left empty\nold new\nb a 2 1\ncc bb aa\npopped 3\nfirst 10\nstop at 9\nodd 1 odd 3 odd 5\npoint 0 none 4\n42 none\n[x] 2 2\nab\nvec 2\nnested 8\nword beta -\nsome true false\nflag 5 none\ndropped ok\n",
+      "stderr": ""
+    },
+    {
+      "id": "options56_run_fields",
+      "kind": "unsupported",
+      "source_sha256": "318aeaf57652efd8ee24e98bb651545f84fb1cea5ccd0bdc2f18616a7b1f25c6",
+      "reference_case_id": "run_fields",
+      "candidate_verified": false,
+      "repository_file": "compiler/tests/p0/run_fields.yv",
+      "reference_source_copy": "selfhost/tests/options56/reference-sources/run_fields.yv",
+      "stdout": "Ann (annie) in Paris: 2 tags, 1 scores\n[admin][dev]\nfirst tag admin, 3 letters\nscore 3\nAnna (annie) in Paris!: 2 tags, 1 scores\nParis! -> Rome; nick annie, now true\n0 2\ndev\nlongest 4\nAnna\n",
+      "stderr": "",
+      "diagnostic": "U0001",
+      "remaining_blockers": [
+        "map_borrow"
+      ],
+      "planned_batch": 57,
+      "reason": "The unchanged original still needs Map.getMut/general mutable references. Preserve its accepted stage0 output; it is not a batch56 unlocked entry."
+    }
+  ],
+  "supplemental_reference": {
+    "case_id": "options56_borrowed_optional_parameter_paths",
+    "receipt": "compiler/target/batch56/borrowed-positive-reference/receipt.json",
+    "source_sha256": "7b49b776d8fdb4badc0527231c61c2b6e9523bec1d5df6767aa25f296b8ec87b",
+    "stdout": "old owned\nnew static\nowner owned\n",
+    "candidate_debug_receipt": "compiler/target/batch56/candidate-feature-probes-v2/receipt.json"
+  }
+}

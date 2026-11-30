@@ -74,6 +74,14 @@ pub fn primitive(kind: BasicType) -> Type {
     return Type{elementKind: .Unknown, kind: kind}
 }
 
+// Language defaults are a top-level property, not recursive C zeroability.
+// In particular, Optional always defaults to none, independently of its child.
+pub fn hasDefault(ty: Type) -> bool {
+    return ty.kind == .Int || ty.kind == .Byte || ty.kind == .Bool ||
+        ty.kind == .String || ty.kind == .Vec || ty.kind == .Optional ||
+        ty.kind == .Map || ty.kind == .Set
+}
+
 pub fn element(reg: Registry, ty: Type) -> Type {
     if ty.kind == .Args { return primitive(.Str) }
     // An untyped empty vector may temporarily exist before its first element

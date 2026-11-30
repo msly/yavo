@@ -296,3 +296,30 @@ fn tryRead() -> ?String { return io.readLine() catch _ { return none } }
                vec!["io_read_line"], "{report}");
     assert_eq!(report["semantic_complete"], false);
 }
+
+#[test]
+fn batch56_original_optional_result_programs_keep_historical_blockers() {
+    for (file, before_features) in [
+        ("run_optionals.yv", vec!["replace_swap", "take_general"]),
+        ("run_results.yv", vec!["catch_expression"]),
+        ("run_from_utf8.yv", vec!["catch_expression"]),
+    ] {
+        let relative = format!("../../compiler/tests/p0/{file}");
+        let before = fixture_at(&relative, "batch55");
+        let after = fixture_at(&relative, "batch56");
+        assert_eq!(before["blockers"].as_object().unwrap().keys().map(String::as_str).collect::<Vec<_>>(),
+                   before_features, "{file}: {before}");
+        assert!(after["blockers"].as_object().unwrap().is_empty(), "{file}: {after}");
+        assert_eq!(after["profile"], "selfhost-batch56-structural-v1");
+        assert_eq!(after["semantic_complete"], false);
+        assert_eq!(after["unknown"].as_array().unwrap().len(), 3);
+    }
+}
+
+#[test]
+fn batch56_place_updates_do_not_hide_map_borrow() {
+    let report = fixture_at("../../compiler/tests/p0/run_fields.yv", "batch56");
+    assert_eq!(report["blockers"].as_object().unwrap().keys().map(String::as_str).collect::<Vec<_>>(),
+               vec!["map_borrow"], "{report}");
+    assert_eq!(report["semantic_complete"], false);
+}

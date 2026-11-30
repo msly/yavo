@@ -1,0 +1,7 @@
+fn missing() -> ?str ! bool of static { return err(false) }
+fn changed(a: str, b: str) -> ?str of a {
+    var slot: ?str = a
+    let old = missing() catch _ => replace(&slot, b)
+    return old
+}
+fn main() {}

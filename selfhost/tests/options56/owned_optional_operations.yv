@@ -1,0 +1,25 @@
+struct Parcel {
+    text: String
+    words: Vec[String]
+}
+fn parcel(word: str) -> Parcel {
+    return Parcel{text: word.toString(), words: [word.toString()]}
+}
+fn consume(p: sink Parcel) { println("consume ${p.text} ${p.words[0]}") }
+fn main() {
+    var left: ?Parcel = parcel("left")
+    var right: ?Parcel = parcel("right")
+    swap(&left, &right)
+    let previous = replace(&left, parcel("next"))
+    if let p = previous { println("previous ${p.text} ${p.words.len()}") }
+    match take(&right) {
+        some(p) => consume(p)
+        none => println("bad")
+    }
+    println("empty ${right.isNone()} full ${left.isSome()}")
+    match take(&left) {
+        some(_) => println("discarded")
+        none => println("bad")
+    }
+    println("all empty ${left.isNone()}")
+}

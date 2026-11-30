@@ -1,28 +1,24 @@
-# Yavo 交接文档（2026-11-30，第55批：本机Core通过，Full待验收）
+# Yavo 交接文档（2026-11-30，第56批：本机Core通过，三平台待验收）
 
 给下一个会话：先读第1、2、33、34节及 docs/sh3-roadmap.md、docs/validation-tiers.md。第二十七至第三十批在 `history/handoff-batches-2026-11-23-to-24.md`，第十二至第二十六批在 `history/handoff-batches-2026-11-21-to-23.md`，第六至第十一批在 `history/handoff-batches-2026-11-19-to-21.md`。
 
 ## 1. 一句话状态
 
-**第55批本机Core通过，三平台Full待执行。** 递归组合类型统一保留完整成员类型，支持完整元组、拥有载荷、容器/Optional/Result组合及统一析构。新增36项合同、38项原路径原字节unsupported迁移；原稿覆盖**135→152/394（38.58%，+17）**，独立模块图**68→75/224（+7）**。覆盖不是阻塞模型预测：7个新增独立原稿已完成Debug/Release执行；另2个候选仍缺`io.readLine`，明确保留U0001。
+**第56批本机Core123/123、辅助13/13及C/二进制固定点通过。** 通用take/replace/swap、catch表达式、拥有Optional循环和完整来源快照已交付；Copy模式绑定的访问锁按语句最后使用及循环约束释放。31项新增合同、4个原字节unsupported升级及1个精确诊断对齐；原稿覆盖**152→165/394（41.88%，+13）**，独立模块图**75→82/224（+7）**。7图原稿Debug/Release14个产物通过，全部分类1273/1273，校准467/0/3，while载荷销毁时点2→1→1已在两模式验证。[56验证索引](compiler/validation/batch56-delivery-2026-11-30.json)、[机制与边界](docs/batch56-optionals.md)。
 
-本机Core158/158、辅助13/13，C及二进制固定点通过；全部fixture分类1242/1242，另3项组装源码由Core覆盖；阻塞校准452/0/3。独立借用审查64个负例全部拒绝，20个正例中11接受、8既有U边界、1既有不可达match分支来源过度合并。审查修复了嵌套Slice存储来源、`??`临时fallback、`take`借用状态及多实参求值锁四类问题。[验证索引](compiler/validation/batch55-delivery-2026-11-30.json)记录精确身份、原稿差集和失败修正；[机制与边界](docs/batch55-composites.md)。
+当前stage2 C 1,551,131 B、二进制759,680 B；共享服务器时间/RSS继续不作为有效性能结果。第56批三平台Core须在第55批Full完成后触发，当前不得标为CI完成；活动目录`compiler/target/batch56/`保留。
 
-当前stage2 C为1,496,845 B（相对本机54批+0.18%），二进制735,152 B（−4.09%）；不使用共享服务器时间/RSS作为有效性能结果。本批按N=5执行Full：六产物、外部sanitizer、全部归档成员和SHA须由当前head CI收口。完整门尚未通过时不得将本批标为完成。活动目录`compiler/target/batch55/`及54历史证据保留。
+**SH-3工作包：完整验收0/8、剩余8；覆盖51批125/394→52批125/394→53批135/394→54批135/394→55批152/394→56批165/394。** SH3-01原53–55窗口未收口，引用和精确来源仍开放，当前预计57–58；原65–66总窗口保留。[台账](compiler/validation/sh3-progress.json)。
 
-**SH-3工作包：已完整验收0/8、剩余8；覆盖51批125/394→52批125/394→53批135/394→54批135/394→55批152/394。** SH3-01原53–55窗口已出现偏差，组合类型交付后仍缺通用引用与精确来源收口，当前预计57–58；整体65–66原估计保留，不静默顺延。[台账](compiler/validation/sh3-progress.json)。第56批按最新完整阻塞集合推进通用`take/replace/swap`、`catch`及拥有Optional/Result控制流；`run_fields`仍缺Map.getMut，不能提前算作解锁。
+第57批推进通用Ref/RefMut、多local owner来源集合和Map.get/getMut的共同位置路径。`run_fields`实际还需要更早的持久视图赋值来源传播和普通借用的最后使用；6路径/4图仍只是模型候选。原多local owner Optional返回正例及stage0输出保留，当前自举U0001；既有不可达match分支来源过度合并也尚未修复。
 
-首轮Full的macOS新增缓存套件暴露Mach-O签名嵌入随机临时输出名；已改为独立临时目录内固定basename并升级缓存schema，原字节断言保留。Windows有限panic用例被统一100ms期限误分为超时，现有限失败用5s、无限循环仍100ms。局部修复回归4+1通过，修正head的三平台Full仍待完成。[失败与修正证据](compiler/validation/batch55-ci-corrections-2026-11-30.json)。
+### 第55批Full与平台缺口状态
 
-第二轮已确认macOS缓存套件Debug/Release各18/18，Windows扩展Rust套件通过；随后macOS故障注入头因`_DARWIN_C_SOURCE`晚于首个libc include导致NSIG/mkdtemp声明缺失。修复仅提前测试头的Apple宏，生产runtime未改；原头反例、四个交叉编译正例及Linux原控制通过，等待第三轮原生Full。[补充证据](compiler/validation/batch55-darwin-fault-header-2026-11-30.json)。
+第55批实现及两个平台修复依次为c46f1ac、e1a3428、50117d4；当前[第三轮Full](https://github.com/msly/yavo/actions/runs/46393903006)正在执行。首轮两原生作业失败后整体取消；第二轮已确认macOS缓存套件Debug/Release各18/18、Windows扩展Rust套件通过，随后macOS故障注入头失败并修复。Mach-O改用独立writer目录内固定输出名，有限错误/超时控制分开限时，Darwin特性宏提前到测试头首个libc include之前。原断言保留；[55索引](compiler/validation/batch55-delivery-2026-11-30.json)及失败修正回执不改写历史资格。
 
-### 本批平台缺口与补齐状态
+macOS/Windows Full已从14扩到20套件；Linux冻结整语料conformance及实际POSIX条件逐测试列明。新增Windows UTF-16、真实管道读错和PeakWorkingSetSize控制，以及本轮全归档成员/SHA核验须等当前Full结果；不以旧producer替代。workflow全局PYTHONUTF8=1、显式UTF-8及ANSI负控制保留。Linux外部P0的50run/15panic随N=5 Full定期执行。完整门下一正常周期为60；普通批次使用Core。
 
-macOS/Windows Full Rust清单已从14扩到20套件，补入build_cache、conformance、harness、p0_regressions、targets、verify；`subset_features`另有Release门。Linux冻结整语料conformance及实际POSIX条件逐测试列明。新增Windows UTF-16环境转换、真实继承管道读错和子进程PeakWorkingSetSize控制；生产协议显式UTF-8、workflow全局PYTHONUTF8=1及ANSI默认编码负控制均保留。**这些新增原生能力当前等待本轮CI，不借用历史绿色。** 原48项错误清单不改写，Windows两个POSIX输入不适用，由4个原生对应场景补齐；原生控制和RSS资格须以Full回执确认。Linux外部P0每次Full覆盖50个run与15个panic，0排除，保留1正/2负控制。
-
-第54批本机/三平台Core及独立性能/P0专项已经完成，历史producer和失败修正在[54索引](compiler/validation/batch54-delivery-2026-11-28.json)。其独立runner配对后端P50为52→53批6.393912→6.644827秒（+3.92%），54四个PCH小程序P50为115.713–125.971ms；不同runner与口径分开存放，不拼成跨主机因果结论。[性能证据](docs/batch54-performance-protocol.md)。
-
-用户于2026-11-30明确暂停API配置与成本实验，继续55及后续自举；不再等待或请求key，不发起付费调用。相对Rust交付成本优势尚无provider计量证据，12题协议与54环境失败回执保留在[成本实验](experiments/cost-pilot-2026-11-28/README.md)。
+第54批隔离性能/P0专项仍是独立历史证据，见[性能协议](docs/batch54-performance-protocol.md)。原生CI不同runner与口径分别记录，不把跨主机时间/RSS拼成因果趋势。用户已暂停API配置与成本实验，不等待或请求key，不发起付费调用；相对Rust交付成本优势尚无provider计量结果。[实验协议与历史回执](experiments/cost-pilot-2026-11-28/README.md)。
 
 ## 2. 仓库与环境
 

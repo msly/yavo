@@ -1,0 +1,11 @@
+fn failed() -> int ! bool { return err(false) }
+fn main() {
+    var slot: ?int = 1
+    if let item = slot {
+        slot = none
+        let _value = failed() catch _ {
+            println(item)
+            return
+        }
+    }
+}
