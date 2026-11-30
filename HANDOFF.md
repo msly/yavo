@@ -1,10 +1,12 @@
-# Yavo 交接文档（2026-11-30，第57批：本机Core通过，三平台待验收）
+# Yavo 交接文档（2026-11-30，第57批：本机与三平台Core通过）
 
 给下一个会话：先读第1、2、35节及 docs/sh3-roadmap.md、docs/validation-tiers.md。历史交付细节按各批验证索引查阅。
 
 ## 1. 一句话状态
 
-**第57批本机Core158/158、辅助13/13及C/二进制固定点通过。** 通用引用位置、Map借用槽、多个局部拥有者来源与最后使用已接入共同实现；stage0同时区分局部槽位与拥有内容，修复真实元素取址及引用容器索引。36项新合同、27项原字节run升级及8项精确诊断升级。固定原稿覆盖**165→175/394（44.42%，+10）**，独立模块图**82→88/224（+6）**；622原稿字节、stage0接受集合不变，已接受原稿无回退。[57验证索引](compiler/validation/batch57-delivery-2026-11-30.json)、[共同机制与边界](docs/batch57-references.md)。
+**第57批本机及三平台Core158/158、辅助13/13及C/二进制固定点通过。** 通用引用位置、Map借用槽、多个局部拥有者来源与最后使用已接入共同实现；stage0同时区分局部槽位与拥有内容，修复真实元素取址及引用容器索引。36项新合同、27项原字节run升级及8项精确诊断升级。固定原稿覆盖**165→175/394（44.42%，+10）**，独立模块图**82→88/224（+6）**；622原稿字节、stage0接受集合不变，已接受原稿无回退。[57验证索引](compiler/validation/batch57-delivery-2026-11-30.json)、[共同机制与边界](docs/batch57-references.md)。
+
+第57批三平台Core已完成：[CI](https://github.com/msly/yavo/actions/runs/46424861384)绑定`ec164a771056c98ebdc3c1bfe855240b0174e5f3`，各平台用例与本机选择一致，固定点、原稿集合、校准及清理时点门通过。[原生证据](compiler/validation/batch57-native-core-2026-11-30.json)保留六份定名回执、平台Rust范围和资源观察；本轮按Core策略跳过Full门。
 
 1309直接输入和3个组装输入分类通过；其中2个组装run属于Core，第3个仅补stage0/1/2 check、运行归Full。校准504/0/3，6图原稿Debug/Release12产物、拥有Optional循环清理1用例4产物及stage0三套Rust21/21通过。已有113个P0诊断的码、数量、位置保持一致；没有运行悬垂地址负例。
 
@@ -16,7 +18,7 @@ stage0有明确精度边界：同类型同时可从inline字段与Box堆字段�
 
 第58批准备通用泛型实例化及约束：完整已知阻塞模型6路径/2图，加方法10/6，加接口21/12；未知保留、confirmed=0，不计为已交付。共同实例环境、递归占位、环境化Result、非Copy参数权限一并设计；模式拥有性收口继续单列。[候选索引](compiler/validation/batch58-selection-2026-11-30.json)。
 
-第55批Full与第56批三平台Core已收口；[56原生证据](compiler/validation/batch56-native-core-2026-11-30.json)绑定e80ac318。第57批将在本次合并后触发三平台Core；第58批保持独立冻结，等待本批原生资格完成后再推送。
+第55批Full及第56、57批三平台Core均已收口；[56原生证据](compiler/validation/batch56-native-core-2026-11-30.json)绑定e80ac318，[57原生证据](compiler/validation/batch57-native-core-2026-11-30.json)绑定ec164a77。第58批保持独立冻结，现在可按序合并并触发原生Core。
 
 ### 第55批Full与平台缺口状态
 

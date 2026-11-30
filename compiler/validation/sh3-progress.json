@@ -1,6 +1,6 @@
 {
   "schema": "yavo-sh3-progress/1",
-  "recorded_at_utc": "2026-11-30T13:05:10.282059+00:00",
+  "recorded_at_utc": "2026-11-30T13:19:26.026916+00:00",
   "baseline_commit": "f0183c07195c658de0d0fc859d79406b53893655",
   "baseline_target_completion_batches": [
     65,
@@ -215,12 +215,14 @@
       "accepted_module_graphs": 88,
       "reference_module_graphs": 224,
       "source": "compiler/validation/batch57-sh3-closure-2026-11-30.json",
-      "qualification": "local_final_core_passed_three_native_core_pending"
+      "qualification": "local_and_three_native_core_passed",
+      "tested_commit": "ec164a771056c98ebdc3c1bfe855240b0174e5f3",
+      "ci_run_id": 46424861384
     }
   ],
   "current_batch": {
     "batch": 57,
-    "status": "local_final_core_passed_native_core_pending",
+    "status": "three_native_core_passed",
     "accepted_paths": 175,
     "accepted_module_graphs": 88,
     "added_paths": 10,
@@ -256,9 +258,9 @@
       "bytes": 15983,
       "sha256": "ed020bc33bd7f2faa26978a77f083339ca331e751ac988585849e897c75e6827"
     },
-    "tested_commit": null,
-    "ci_run_id": null,
-    "ci_conclusion": null,
+    "tested_commit": "ec164a771056c98ebdc3c1bfe855240b0174e5f3",
+    "ci_run_id": 46424861384,
+    "ci_conclusion": "success",
     "prior_native_qualifications": [
       {
         "batch": 55,
@@ -272,7 +274,12 @@
         "run_id": 46421823045,
         "report": "compiler/validation/batch56-native-core-2026-11-30.json"
       }
-    ]
+    ],
+    "native_evidence": {
+      "path": "compiler/validation/batch57-native-core-2026-11-30.json",
+      "bytes": 148546,
+      "sha256": "a816d649f2954a9a8be57dd4fd3a8d9e75db529bef213e539120ec8188474d74"
+    }
   },
   "report_line_template": "SH-3工作包：已完成{completed}/8、剩余{remaining}；原稿覆盖：51批125/394→52批125/394→53批135/394→本批{accepted}/394。",
   "denominator_rule": "Keep original 622 source paths and the historical 394 accepted-reference denominator. Record any stage0 correctness reclassification separately; never rewrite historical coverage.",
