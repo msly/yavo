@@ -1,0 +1,18 @@
+struct Owner { values: Vec[int] }
+
+fn step(calls: inout int) -> int { calls += 1
+    return 0
+}
+fn first(values: Vec[int], calls: inout int) -> &int of values {
+    return &values[step(&calls)]
+}
+fn member(owner: Owner) -> &int of owner { return &owner.values[0] }
+
+fn main() {
+    let values: Vec[int] = [5, 6]
+    var calls = 0
+    println(*first(values, &calls))
+    println(calls)
+    let owner = Owner{values: [9]}
+    println(*member(owner))
+}

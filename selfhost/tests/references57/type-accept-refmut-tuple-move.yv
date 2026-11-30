@@ -1,0 +1,9 @@
+fn main() {
+ var n = 1
+ let p: &inout int = &n
+ let pair = (p, 2)
+ let moved = pair
+ let (q, count) = moved
+ *q += count
+ println(n)
+}

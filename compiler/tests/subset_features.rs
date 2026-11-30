@@ -323,3 +323,53 @@ fn batch56_place_updates_do_not_hide_map_borrow() {
                vec!["map_borrow"], "{report}");
     assert_eq!(report["semantic_complete"], false);
 }
+
+#[test]
+fn batch57_reference_and_map_profiles_preserve_the_batch56_snapshot() {
+    for (path, feature) in [
+        ("../../benchmarks/small-c-v1/mutref_scatter.yv", "references"),
+        ("../../compiler/tests/p0/run_fields.yv", "map_borrow"),
+        ("../../yavo-tests/check/T-G01.yv", "references"),
+        ("../../yavo-tests/check/T-G03.yv", "references"),
+    ] {
+        let before = fixture_at(path, "batch56");
+        let after = fixture_at(path, "batch57");
+        assert!(before["blockers"][feature].is_array(), "{path}: {before}");
+        assert!(after["blockers"].as_object().unwrap().is_empty(), "{path}: {after}");
+        assert_eq!(after["profile"], "selfhost-batch57-structural-v1");
+        assert_eq!(after["semantic_complete"], false);
+        assert!(after["unknown"].as_array().unwrap().iter().any(|x| x == "flow_sensitive_selfhost_restrictions"));
+    }
+}
+
+#[test]
+fn batch57_readonly_reference_elements_use_the_recursive_container_model() {
+    let source = [("main.yv", r#"
+fn main() {
+    let value = 7
+    let r: &int = &value
+    let values: Vec[&int] = [r]
+    println(*values[0])
+}
+"#)];
+    let (old_code, before) = profile_at(&source, "batch56");
+    let (code, after) = profile_at(&source, "batch57");
+    assert_eq!(old_code, 0, "{before}");
+    assert_eq!(code, 0, "{after}");
+    assert!(before["blockers"]["vec_general"].is_array(), "{before}");
+    assert!(before["blockers"]["references"].is_array(), "{before}");
+    assert!(after["blockers"].as_object().unwrap().is_empty(), "{after}");
+    assert_eq!(after["semantic_complete"], false);
+}
+
+#[test]
+fn batch57_references_do_not_hide_other_container_or_io_boundaries() {
+    let report = fixture_at("unsupported/batch48_heap_copy_tuple_element.yv", "batch57");
+    assert!(report["blockers"]["heap_general"].is_array(), "{report}");
+    let (code, report) = profile_at(&[("main.yv", r#"
+use std/io
+fn main() { let line = io.readLine() catch _ { return } }
+"#)], "batch57");
+    assert_eq!(code, 0, "{report}");
+    assert!(report["blockers"]["io_read_line"].is_array(), "{report}");
+}

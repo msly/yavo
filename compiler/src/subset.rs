@@ -62,6 +62,7 @@ struct Analysis<'a> {
     general_patterns: bool,
     recursive_composites: bool,
     optional_result_control: bool,
+    general_references: bool,
 }
 
 fn primitive(t: Ty) -> bool { matches!(t, Ty::Int(IntTy::I64 | IntTy::U8) | Ty::Bool) }
@@ -93,9 +94,10 @@ impl<'a> Analysis<'a> {
     fn new(project: &'a Project, profile: &str) -> Self {
         Self { project, blockers:BTreeMap::new(), seen:BTreeSet::new(), seen_types:HashSet::new(),
             ast_nodes:0, typed_nodes:0, legacy_radix:profile=="batch51",
-            general_patterns:matches!(profile,"batch53"|"batch55"|"batch56"),
-            recursive_composites:matches!(profile,"batch55"|"batch56"),
-            optional_result_control:profile=="batch56" }
+            general_patterns:matches!(profile,"batch53"|"batch55"|"batch56"|"batch57"),
+            recursive_composites:matches!(profile,"batch55"|"batch56"|"batch57"),
+            optional_result_control:matches!(profile,"batch56"|"batch57"),
+            general_references:profile=="batch57" }
     }
     fn add(&mut self, feature: &str, span: Span, detail: impl Into<String>) {
         let detail = detail.into();
@@ -121,7 +123,8 @@ impl<'a> Analysis<'a> {
                     Ty::Res(_) if !self.recursive_composites => self.add("vec_result", span, text),
                     Ty::Vec(inner) if !self.recursive_composites && types::vec_elem(inner) != Ty::Int(IntTy::I64) => self.add("vec_nested", span, text),
                     Ty::Map(_) | Ty::Set(_) | Ty::Heap(_) | Ty::Slice(_) if !self.recursive_composites => self.add("vec_general", span, text),
-                    Ty::Deque(_) | Ty::Arena(_) | Ty::Box(_) | Ty::Dyn(_) | Ty::Sync(_) | Ty::Ref(_) | Ty::RefMut(_) => self.add("vec_general", span, text),
+                    Ty::Ref(_) if !self.general_references => self.add("vec_general", span, text),
+                    Ty::Deque(_) | Ty::Arena(_) | Ty::Box(_) | Ty::Dyn(_) | Ty::Sync(_) | Ty::RefMut(_) => self.add("vec_general", span, text),
                     _ => {}
                 }
                 self.ty(e, span);
@@ -200,7 +203,7 @@ impl<'a> Analysis<'a> {
             // Typed occurrences can refine named tuple elements below.
             if kind!="vec_tuple_unresolved" {self.add(kind,t.span,"Vec tuple annotation");}
         }
-        if matches!(t.name.as_str(),"&" | "&inout") { self.add("references",t.span,t.name.clone()); }
+        if !self.general_references && matches!(t.name.as_str(),"&" | "&inout") { self.add("references",t.span,t.name.clone()); }
         if matches!(t.name.as_str(),"i8"|"i16"|"i32"|"i64"|"u8"|"u16"|"u32"|"u64") {
             self.add("numeric_types",t.span,t.name.clone());
         }
@@ -376,7 +379,7 @@ impl<'a> Analysis<'a> {
             ExprKind::SliceRange{base,start,end}=>{self.expr(base,false);self.expr(start,false);self.expr(end,false);}
             ExprKind::Borrow(x)|ExprKind::Paren(x)|ExprKind::Err(x)|ExprKind::Try(x)=>self.expr(x,false),
             ExprKind::Unary{op,expr,..}=>{
-                if matches!(op,UnOp::Deref){self.add("references",e.span,"dereference");}
+                if !self.general_references && matches!(op,UnOp::Deref){self.add("references",e.span,"dereference");}
                 self.expr(expr,false);
             }
             ExprKind::Binary{lhs,rhs,..}|ExprKind::Coalesce{lhs,rhs,..}=>{self.expr(lhs,false);self.expr(rhs,false);}
@@ -477,7 +480,7 @@ impl<'a> Analysis<'a> {
             HExprKind::Field{base,..}=>self.hexpr(base,f),
             HExprKind::VecLit(items)|HExprKind::TupleLit(items)=>for x in items{self.hexpr(x,f);},
             HExprKind::ArenaRead{recv,key,..}|HExprKind::MapRead{recv,key,..}=>{
-                if matches!(&e.kind,HExprKind::MapRead{op:MapRead::Get,..}){self.add("map_borrow",e.span,"Map.get");}
+                if !self.general_references && matches!(&e.kind,HExprKind::MapRead{op:MapRead::Get,..}){self.add("map_borrow",e.span,"Map.get");}
                 self.hexpr(recv,f);self.hexpr(key,f);
             }
             HExprKind::ArenaWrite{value,..}|HExprKind::DequePush{value,..}|HExprKind::Push{value,..}=>self.hexpr(value,f),
@@ -512,7 +515,7 @@ impl<'a> Analysis<'a> {
             }
             HExprKind::MapLit(items)=>for(k,v)in items{self.hexpr(k,f);self.hexpr(v,f);},
             HExprKind::MapWrite{op,args,..}=>{
-                if matches!(op,MapWrite::GetMut){self.add("map_borrow",e.span,"Map.getMut");}
+                if !self.general_references && matches!(op,MapWrite::GetMut){self.add("map_borrow",e.span,"Map.getMut");}
                 for x in args{self.hexpr(x,f);}
             }
             HExprKind::Catch{value,handler,..}=>{

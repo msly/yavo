@@ -1,0 +1,738 @@
+{
+  "schema": "yavo-references57-type-cases/1",
+  "status": "reference_checks_frozen_candidate_pending",
+  "description": "Nineteen unchanged reference-language safety and movement contracts. Shared stage0 U0001 boundaries remain reject cases. Candidate verification belongs to a separate receipt; this frozen manifest is not a delivery result.",
+  "reference_sources": [
+    {
+      "path": "/data1/workspace/github/workspace/yavo-batch56/compiler/target/batch57-prep/type-safety-contracts.json",
+      "sha256": "0506f1b8b5d9e6c7e55b74f15cd5dbbab37e9f1758dadcd346e01fdc18f2e60e"
+    },
+    {
+      "path": "/data1/workspace/github/workspace/yavo-batch57/compiler/target/batch57/move-review/stage0-move-contracts.json",
+      "sha256": "89864cd31de7ce606a0eeb742ac16945859c827daec8c8906d8253cde3c3b6df"
+    }
+  ],
+  "internal_type_probe_evidence": {
+    "path": "compiler/target/batch57/type-probe/type-interface-report.json",
+    "sha256": "59d83032af6ccb7e0168e98ed37dad0f9f0a5641f2c03080dd912db55bfd3174",
+    "scope": "Internal type-property and annotation probe; not included in these language fixtures."
+  },
+  "cases": [
+    {
+      "id": "references57_type_accept_readonly_reference_copy",
+      "kind": "run",
+      "contract_kind": "accepted",
+      "file": "references57/type-accept-readonly-reference-copy.yv",
+      "source_sha256": "d88a770701ff664c4945a7bd3e3b73e7d87a56c2b86c368344db5b7cdc5a8df6",
+      "source_bytes": 132,
+      "reference_case_id": "accept_readonly_reference_copy",
+      "reason": "Shared Ref is Copy while its pointee remains read-only.",
+      "candidate_verified": false,
+      "candidate_status": "pending",
+      "reference_origin": {
+        "path": "/data1/workspace/github/workspace/yavo-batch56/compiler/target/batch57-prep/type-safety-contracts.json",
+        "sha256": "0506f1b8b5d9e6c7e55b74f15cd5dbbab37e9f1758dadcd346e01fdc18f2e60e"
+      },
+      "reference_check": {
+        "label": "stage0",
+        "argv": [
+          "/data1/workspace/github/workspace/yavo/compiler/target/release/yavo",
+          "check",
+          "/data1/workspace/github/workspace/yavo-batch56/compiler/target/batch57-prep/type-safety/accept_readonly_reference_copy.yv",
+          "--json-diagnostics"
+        ],
+        "exit_code": 0,
+        "error_codes": [],
+        "compiler": {
+          "path": "/data1/workspace/github/workspace/yavo/compiler/target/release/yavo",
+          "sha256": "f0d0e3bca9aa61fbf273a30f5f47a891beb87cd183342e3feb5e3fdb9120df58"
+        },
+        "stdout": "{\"diagnostics\":[],\"error_count\":0,\"file\":\"/data1/workspace/github/workspace/yavo-batch56/compiler/target/batch57-prep/type-safety/accept_readonly_reference_copy.yv\",\"schema\":\"yavo-diagnostics/p0\",\"source_sha256\":\"d88a770701ff664c4945a7bd3e3b73e7d87a56c2b86c368344db5b7cdc5a8df6\",\"warning_count\":0}\n",
+        "stderr": ""
+      },
+      "stdout": "4\n",
+      "stderr": "",
+      "expected_exit": 0,
+      "output_basis": "Handwritten from the frozen original source before Debug/Release execution."
+    },
+    {
+      "id": "references57_type_accept_returned_owned_vector_reference",
+      "kind": "run",
+      "contract_kind": "accepted",
+      "file": "references57/type-accept-returned-owned-vector-reference.yv",
+      "source_sha256": "e69441f8e0ec916e7e876d2172055cffd4aca77e884869a2a5587e3a54d70f08",
+      "source_bytes": 270,
+      "reference_case_id": "accept_returned_owned_vector_reference",
+      "reason": "A nonowning RefMut can operate on an owned Vec[String] and move a popped owned value.",
+      "candidate_verified": false,
+      "candidate_status": "pending",
+      "reference_origin": {
+        "path": "/data1/workspace/github/workspace/yavo-batch56/compiler/target/batch57-prep/type-safety-contracts.json",
+        "sha256": "0506f1b8b5d9e6c7e55b74f15cd5dbbab37e9f1758dadcd346e01fdc18f2e60e"
+      },
+      "reference_check": {
+        "label": "stage0",
+        "argv": [
+          "/data1/workspace/github/workspace/yavo/compiler/target/release/yavo",
+          "check",
+          "/data1/workspace/github/workspace/yavo-batch56/compiler/target/batch57-prep/type-safety/accept_returned_owned_vector_reference.yv",
+          "--json-diagnostics"
+        ],
+        "exit_code": 0,
+        "error_codes": [],
+        "compiler": {
+          "path": "/data1/workspace/github/workspace/yavo/compiler/target/release/yavo",
+          "sha256": "f0d0e3bca9aa61fbf273a30f5f47a891beb87cd183342e3feb5e3fdb9120df58"
+        },
+        "stdout": "{\"diagnostics\":[],\"error_count\":0,\"file\":\"/data1/workspace/github/workspace/yavo-batch56/compiler/target/batch57-prep/type-safety/accept_returned_owned_vector_reference.yv\",\"schema\":\"yavo-diagnostics/p0\",\"source_sha256\":\"e69441f8e0ec916e7e876d2172055cffd4aca77e884869a2a5587e3a54d70f08\",\"warning_count\":0}\n",
+        "stderr": ""
+      },
+      "stdout": "last\n1\n",
+      "stderr": "",
+      "expected_exit": 0,
+      "output_basis": "Handwritten from the frozen original source before Debug/Release execution."
+    },
+    {
+      "id": "references57_type_reject_local_reference_escape",
+      "kind": "reject",
+      "contract_kind": "semantic-reject",
+      "file": "references57/type-reject-local-reference-escape.yv",
+      "source_sha256": "4e8fbe2ee96cda6a5917fdb954812bae443ae5da10812641d059eb1d5c122eee",
+      "source_bytes": 78,
+      "reference_case_id": "reject_local_reference_escape",
+      "reason": "Returning an address of local storage cannot be justified by of static.",
+      "candidate_verified": false,
+      "candidate_status": "pending",
+      "reference_origin": {
+        "path": "/data1/workspace/github/workspace/yavo-batch56/compiler/target/batch57-prep/type-safety-contracts.json",
+        "sha256": "0506f1b8b5d9e6c7e55b74f15cd5dbbab37e9f1758dadcd346e01fdc18f2e60e"
+      },
+      "reference_check": {
+        "label": "stage0",
+        "argv": [
+          "/data1/workspace/github/workspace/yavo/compiler/target/release/yavo",
+          "check",
+          "/data1/workspace/github/workspace/yavo-batch56/compiler/target/batch57-prep/type-safety/reject_local_reference_escape.yv",
+          "--json-diagnostics"
+        ],
+        "exit_code": 1,
+        "error_codes": [
+          "E0303"
+        ],
+        "compiler": {
+          "path": "/data1/workspace/github/workspace/yavo/compiler/target/release/yavo",
+          "sha256": "f0d0e3bca9aa61fbf273a30f5f47a891beb87cd183342e3feb5e3fdb9120df58"
+        },
+        "stdout": "{\"diagnostics\":[{\"code\":\"E0303\",\"column\":12,\"end_column\":14,\"end_line\":3,\"file\":\"/data1/workspace/github/workspace/yavo-batch56/compiler/target/batch57-prep/type-safety/reject_local_reference_escape.yv\",\"fixes\":[],\"line\":3,\"message\":\"the returned value points into `n`, which the signature's `of` does not list\",\"notes\":[\"a local variable is dropped when the function returns; return an owned value instead\"],\"primary\":{\"column\":12,\"end\":62,\"end_column\":14,\"end_line\":3,\"file\":\"/data1/workspace/github/workspace/yavo-batch56/compiler/target/batch57-prep/type-safety/reject_local_reference_escape.yv\",\"line\":3,\"start\":60},\"severity\":\"ERROR\"}],\"error_count\":1,\"file\":\"/data1/workspace/github/workspace/yavo-batch56/compiler/target/batch57-prep/type-safety/reject_local_reference_escape.yv\",\"schema\":\"yavo-diagnostics/p0\",\"source_sha256\":\"4e8fbe2ee96cda6a5917fdb954812bae443ae5da10812641d059eb1d5c122eee\",\"warning_count\":0}\n",
+        "stderr": ""
+      },
+      "diagnostic": "E0303",
+      "reference_diagnostic": "E0303",
+      "expected_exit": 1
+    },
+    {
+      "id": "references57_type_reject_wrong_reference_source",
+      "kind": "reject",
+      "contract_kind": "semantic-reject",
+      "file": "references57/type-reject-wrong-reference-source.yv",
+      "source_sha256": "d2263946dca59c450eac2ded0cb76daf225fca49e29bc4a271875ced3e0efa3e",
+      "source_bytes": 100,
+      "reference_case_id": "reject_wrong_reference_source",
+      "reason": "A mutable reference result must name its actual parameter source.",
+      "candidate_verified": false,
+      "candidate_status": "pending",
+      "reference_origin": {
+        "path": "/data1/workspace/github/workspace/yavo-batch56/compiler/target/batch57-prep/type-safety-contracts.json",
+        "sha256": "0506f1b8b5d9e6c7e55b74f15cd5dbbab37e9f1758dadcd346e01fdc18f2e60e"
+      },
+      "reference_check": {
+        "label": "stage0",
+        "argv": [
+          "/data1/workspace/github/workspace/yavo/compiler/target/release/yavo",
+          "check",
+          "/data1/workspace/github/workspace/yavo-batch56/compiler/target/batch57-prep/type-safety/reject_wrong_reference_source.yv",
+          "--json-diagnostics"
+        ],
+        "exit_code": 1,
+        "error_codes": [
+          "E0303"
+        ],
+        "compiler": {
+          "path": "/data1/workspace/github/workspace/yavo/compiler/target/release/yavo",
+          "sha256": "f0d0e3bca9aa61fbf273a30f5f47a891beb87cd183342e3feb5e3fdb9120df58"
+        },
+        "stdout": "{\"diagnostics\":[{\"code\":\"E0303\",\"column\":12,\"end_column\":14,\"end_line\":3,\"file\":\"/data1/workspace/github/workspace/yavo-batch56/compiler/target/batch57-prep/type-safety/reject_wrong_reference_source.yv\",\"fixes\":[],\"line\":3,\"message\":\"the returned value points into `b`, which the signature's `of` does not list\",\"notes\":[\"list it: `of b`, or `of (a, b)` for several sources\"],\"primary\":{\"column\":12,\"end\":84,\"end_column\":14,\"end_line\":3,\"file\":\"/data1/workspace/github/workspace/yavo-batch56/compiler/target/batch57-prep/type-safety/reject_wrong_reference_source.yv\",\"line\":3,\"start\":82},\"severity\":\"ERROR\"}],\"error_count\":1,\"file\":\"/data1/workspace/github/workspace/yavo-batch56/compiler/target/batch57-prep/type-safety/reject_wrong_reference_source.yv\",\"schema\":\"yavo-diagnostics/p0\",\"source_sha256\":\"d2263946dca59c450eac2ded0cb76daf225fca49e29bc4a271875ced3e0efa3e\",\"warning_count\":0}\n",
+        "stderr": ""
+      },
+      "diagnostic": "E0303",
+      "reference_diagnostic": "E0303",
+      "expected_exit": 1
+    },
+    {
+      "id": "references57_type_reject_default_refmut_parameter_write",
+      "kind": "reject",
+      "contract_kind": "shared-U",
+      "file": "references57/type-reject-default-refmut-parameter-write.yv",
+      "source_sha256": "66228a234e6f77d8f745721ad486a0f27fbf001518e00364a640f0dc7a628b5f",
+      "source_bytes": 49,
+      "reference_case_id": "reject_default_refmut_parameter_write",
+      "reason": "Explicit RefMut parameter types are a stage0 position boundary before the readonly write checker.",
+      "candidate_verified": false,
+      "candidate_status": "pending",
+      "reference_origin": {
+        "path": "/data1/workspace/github/workspace/yavo-batch56/compiler/target/batch57-prep/type-safety-contracts.json",
+        "sha256": "0506f1b8b5d9e6c7e55b74f15cd5dbbab37e9f1758dadcd346e01fdc18f2e60e"
+      },
+      "reference_check": {
+        "label": "stage0",
+        "argv": [
+          "/data1/workspace/github/workspace/yavo/compiler/target/release/yavo",
+          "check",
+          "/data1/workspace/github/workspace/yavo-batch56/compiler/target/batch57-prep/type-safety/reject_default_refmut_parameter_write.yv",
+          "--json-diagnostics"
+        ],
+        "exit_code": 1,
+        "error_codes": [
+          "U0001"
+        ],
+        "compiler": {
+          "path": "/data1/workspace/github/workspace/yavo/compiler/target/release/yavo",
+          "sha256": "f0d0e3bca9aa61fbf273a30f5f47a891beb87cd183342e3feb5e3fdb9120df58"
+        },
+        "stdout": "{\"diagnostics\":[{\"code\":\"U0001\",\"column\":14,\"end_column\":24,\"end_line\":1,\"file\":\"/data1/workspace/github/workspace/yavo-batch56/compiler/target/batch57-prep/type-safety/reject_default_refmut_parameter_write.yv\",\"fixes\":[],\"line\":1,\"message\":\"`&inout T` is supported for local variables and return values; explicit parameter and nested types are not supported yet\",\"notes\":[\"use an `inout` parameter to modify the caller's value\"],\"primary\":{\"column\":14,\"end\":23,\"end_column\":24,\"end_line\":1,\"file\":\"/data1/workspace/github/workspace/yavo-batch56/compiler/target/batch57-prep/type-safety/reject_default_refmut_parameter_write.yv\",\"line\":1,\"start\":13},\"severity\":\"ERROR\"}],\"error_count\":1,\"file\":\"/data1/workspace/github/workspace/yavo-batch56/compiler/target/batch57-prep/type-safety/reject_default_refmut_parameter_write.yv\",\"schema\":\"yavo-diagnostics/p0\",\"source_sha256\":\"66228a234e6f77d8f745721ad486a0f27fbf001518e00364a640f0dc7a628b5f\",\"warning_count\":0}\n",
+        "stderr": ""
+      },
+      "diagnostic": "U0001",
+      "reference_diagnostic": "U0001",
+      "expected_exit": 1
+    },
+    {
+      "id": "references57_type_reject_refmut_move_reuse",
+      "kind": "reject",
+      "contract_kind": "semantic-reject",
+      "file": "references57/type-reject-refmut-move-reuse.yv",
+      "source_sha256": "51cdb5c0acf2aa814e7196c918f68335d6d592c28111a081935cd888104f3994",
+      "source_bytes": 153,
+      "reference_case_id": "reject_refmut_move_reuse",
+      "reason": "RefMut moves without owning heap memory; the old descriptor cannot be reused.",
+      "candidate_verified": false,
+      "candidate_status": "pending",
+      "reference_origin": {
+        "path": "/data1/workspace/github/workspace/yavo-batch56/compiler/target/batch57-prep/type-safety-contracts.json",
+        "sha256": "0506f1b8b5d9e6c7e55b74f15cd5dbbab37e9f1758dadcd346e01fdc18f2e60e"
+      },
+      "reference_check": {
+        "label": "stage0",
+        "argv": [
+          "/data1/workspace/github/workspace/yavo/compiler/target/release/yavo",
+          "check",
+          "/data1/workspace/github/workspace/yavo-batch56/compiler/target/batch57-prep/type-safety/reject_refmut_move_reuse.yv",
+          "--json-diagnostics"
+        ],
+        "exit_code": 1,
+        "error_codes": [
+          "E0402"
+        ],
+        "compiler": {
+          "path": "/data1/workspace/github/workspace/yavo/compiler/target/release/yavo",
+          "sha256": "f0d0e3bca9aa61fbf273a30f5f47a891beb87cd183342e3feb5e3fdb9120df58"
+        },
+        "stdout": "{\"diagnostics\":[{\"code\":\"E0402\",\"column\":6,\"end_column\":7,\"end_line\":6,\"file\":\"/data1/workspace/github/workspace/yavo-batch56/compiler/target/batch57-prep/type-safety/reject_refmut_move_reuse.yv\",\"fixes\":[],\"line\":6,\"message\":\"use of moved value `p`\",\"notes\":[\"it was moved on line 5 (on at least one path to here)\",\"keep a copy with `p.clone()` there, or use it before moving it\"],\"primary\":{\"column\":6,\"end\":130,\"end_column\":7,\"end_line\":6,\"file\":\"/data1/workspace/github/workspace/yavo-batch56/compiler/target/batch57-prep/type-safety/reject_refmut_move_reuse.yv\",\"line\":6,\"start\":129},\"severity\":\"ERROR\"}],\"error_count\":1,\"file\":\"/data1/workspace/github/workspace/yavo-batch56/compiler/target/batch57-prep/type-safety/reject_refmut_move_reuse.yv\",\"schema\":\"yavo-diagnostics/p0\",\"source_sha256\":\"51cdb5c0acf2aa814e7196c918f68335d6d592c28111a081935cd888104f3994\",\"warning_count\":0}\n",
+        "stderr": ""
+      },
+      "diagnostic": "E0402",
+      "reference_diagnostic": "E0402",
+      "expected_exit": 1
+    },
+    {
+      "id": "references57_type_reject_transitive_reborrow_mutation",
+      "kind": "reject",
+      "contract_kind": "semantic-reject",
+      "file": "references57/type-reject-transitive-reborrow-mutation.yv",
+      "source_sha256": "f9f325888862038afcfe3e37f4a1c29f8b114a6eecbf419eeaaeba2e027865d1",
+      "source_bytes": 210,
+      "reference_case_id": "reject_transitive_reborrow_mutation",
+      "reason": "Reborrowing a descriptor keeps the original pointee owner exclusive.",
+      "candidate_verified": false,
+      "candidate_status": "pending",
+      "reference_origin": {
+        "path": "/data1/workspace/github/workspace/yavo-batch56/compiler/target/batch57-prep/type-safety-contracts.json",
+        "sha256": "0506f1b8b5d9e6c7e55b74f15cd5dbbab37e9f1758dadcd346e01fdc18f2e60e"
+      },
+      "reference_check": {
+        "label": "stage0",
+        "argv": [
+          "/data1/workspace/github/workspace/yavo/compiler/target/release/yavo",
+          "check",
+          "/data1/workspace/github/workspace/yavo-batch56/compiler/target/batch57-prep/type-safety/reject_transitive_reborrow_mutation.yv",
+          "--json-diagnostics"
+        ],
+        "exit_code": 1,
+        "error_codes": [
+          "E0102"
+        ],
+        "compiler": {
+          "path": "/data1/workspace/github/workspace/yavo/compiler/target/release/yavo",
+          "sha256": "f0d0e3bca9aa61fbf273a30f5f47a891beb87cd183342e3feb5e3fdb9120df58"
+        },
+        "stdout": "{\"diagnostics\":[{\"code\":\"E0102\",\"column\":5,\"end_column\":11,\"end_line\":6,\"file\":\"/data1/workspace/github/workspace/yavo-batch56/compiler/target/batch57-prep/type-safety/reject_transitive_reborrow_mutation.yv\",\"fixes\":[],\"line\":6,\"message\":\"cannot modify `values` while `second` still points into it\",\"notes\":[\"`second` is used again on line 7\"],\"primary\":{\"column\":5,\"end\":180,\"end_column\":11,\"end_line\":6,\"file\":\"/data1/workspace/github/workspace/yavo-batch56/compiler/target/batch57-prep/type-safety/reject_transitive_reborrow_mutation.yv\",\"line\":6,\"start\":174},\"severity\":\"ERROR\"}],\"error_count\":1,\"file\":\"/data1/workspace/github/workspace/yavo-batch56/compiler/target/batch57-prep/type-safety/reject_transitive_reborrow_mutation.yv\",\"schema\":\"yavo-diagnostics/p0\",\"source_sha256\":\"f9f325888862038afcfe3e37f4a1c29f8b114a6eecbf419eeaaeba2e027865d1\",\"warning_count\":0}\n",
+        "stderr": ""
+      },
+      "diagnostic": "E0102",
+      "reference_diagnostic": "E0102",
+      "expected_exit": 1
+    },
+    {
+      "id": "references57_type_reject_multi_source_exclusive_owner",
+      "kind": "reject",
+      "contract_kind": "semantic-reject",
+      "file": "references57/type-reject-multi-source-exclusive-owner.yv",
+      "source_sha256": "e679a492f0f057a10b28927f35f2d01bfc2fda2aad88888d92ba3c824da7863f",
+      "source_bytes": 247,
+      "reference_case_id": "reject_multi_source_exclusive_owner",
+      "reason": "A result declared of two parameters conservatively retains both owner roots.",
+      "candidate_verified": false,
+      "candidate_status": "pending",
+      "reference_origin": {
+        "path": "/data1/workspace/github/workspace/yavo-batch56/compiler/target/batch57-prep/type-safety-contracts.json",
+        "sha256": "0506f1b8b5d9e6c7e55b74f15cd5dbbab37e9f1758dadcd346e01fdc18f2e60e"
+      },
+      "reference_check": {
+        "label": "stage0",
+        "argv": [
+          "/data1/workspace/github/workspace/yavo/compiler/target/release/yavo",
+          "check",
+          "/data1/workspace/github/workspace/yavo-batch56/compiler/target/batch57-prep/type-safety/reject_multi_source_exclusive_owner.yv",
+          "--json-diagnostics"
+        ],
+        "exit_code": 1,
+        "error_codes": [
+          "E0102"
+        ],
+        "compiler": {
+          "path": "/data1/workspace/github/workspace/yavo/compiler/target/release/yavo",
+          "sha256": "f0d0e3bca9aa61fbf273a30f5f47a891beb87cd183342e3feb5e3fdb9120df58"
+        },
+        "stdout": "{\"diagnostics\":[{\"code\":\"E0102\",\"column\":5,\"end_column\":6,\"end_line\":8,\"file\":\"/data1/workspace/github/workspace/yavo-batch56/compiler/target/batch57-prep/type-safety/reject_multi_source_exclusive_owner.yv\",\"fixes\":[],\"line\":8,\"message\":\"cannot modify `b` while `p` still points into it\",\"notes\":[\"`p` is used again on line 9\"],\"primary\":{\"column\":5,\"end\":222,\"end_column\":6,\"end_line\":8,\"file\":\"/data1/workspace/github/workspace/yavo-batch56/compiler/target/batch57-prep/type-safety/reject_multi_source_exclusive_owner.yv\",\"line\":8,\"start\":221},\"severity\":\"ERROR\"}],\"error_count\":1,\"file\":\"/data1/workspace/github/workspace/yavo-batch56/compiler/target/batch57-prep/type-safety/reject_multi_source_exclusive_owner.yv\",\"schema\":\"yavo-diagnostics/p0\",\"source_sha256\":\"e679a492f0f057a10b28927f35f2d01bfc2fda2aad88888d92ba3c824da7863f\",\"warning_count\":0}\n",
+        "stderr": ""
+      },
+      "diagnostic": "E0102",
+      "reference_diagnostic": "E0102",
+      "expected_exit": 1
+    },
+    {
+      "id": "references57_type_reject_held_map_reference_mutation",
+      "kind": "reject",
+      "contract_kind": "semantic-reject",
+      "file": "references57/type-reject-held-map-reference-mutation.yv",
+      "source_sha256": "53189df1f08cc97063cd54007a8dcd8b91590f5825b7f915858cdd25344d27c3",
+      "source_bytes": 190,
+      "reference_case_id": "reject_held_map_reference_mutation",
+      "reason": "A temporary getMut result grants a mutable reference that pins Map storage while the binding is live.",
+      "candidate_verified": false,
+      "candidate_status": "pending",
+      "reference_origin": {
+        "path": "/data1/workspace/github/workspace/yavo-batch56/compiler/target/batch57-prep/type-safety-contracts.json",
+        "sha256": "0506f1b8b5d9e6c7e55b74f15cd5dbbab37e9f1758dadcd346e01fdc18f2e60e"
+      },
+      "reference_check": {
+        "label": "stage0",
+        "argv": [
+          "/data1/workspace/github/workspace/yavo/compiler/target/release/yavo",
+          "check",
+          "/data1/workspace/github/workspace/yavo-batch56/compiler/target/batch57-prep/type-safety/reject_held_map_reference_mutation.yv",
+          "--json-diagnostics"
+        ],
+        "exit_code": 1,
+        "error_codes": [
+          "E0102"
+        ],
+        "compiler": {
+          "path": "/data1/workspace/github/workspace/yavo/compiler/target/release/yavo",
+          "sha256": "f0d0e3bca9aa61fbf273a30f5f47a891beb87cd183342e3feb5e3fdb9120df58"
+        },
+        "stdout": "{\"diagnostics\":[{\"code\":\"E0102\",\"column\":9,\"end_column\":15,\"end_line\":5,\"file\":\"/data1/workspace/github/workspace/yavo-batch56/compiler/target/batch57-prep/type-safety/reject_held_map_reference_mutation.yv\",\"fixes\":[],\"line\":5,\"message\":\"cannot modify `values` while `p` still points into it\",\"notes\":[\"`p` is used again on line 6\"],\"primary\":{\"column\":9,\"end\":139,\"end_column\":15,\"end_line\":5,\"file\":\"/data1/workspace/github/workspace/yavo-batch56/compiler/target/batch57-prep/type-safety/reject_held_map_reference_mutation.yv\",\"line\":5,\"start\":133},\"severity\":\"ERROR\"}],\"error_count\":1,\"file\":\"/data1/workspace/github/workspace/yavo-batch56/compiler/target/batch57-prep/type-safety/reject_held_map_reference_mutation.yv\",\"schema\":\"yavo-diagnostics/p0\",\"source_sha256\":\"53189df1f08cc97063cd54007a8dcd8b91590f5825b7f915858cdd25344d27c3\",\"warning_count\":0}\n",
+        "stderr": ""
+      },
+      "diagnostic": "E0102",
+      "reference_diagnostic": "E0102",
+      "expected_exit": 1
+    },
+    {
+      "id": "references57_type_boundary_store_borrow_through_refmut",
+      "kind": "reject",
+      "contract_kind": "shared-U",
+      "file": "references57/type-boundary-store-borrow-through-refmut.yv",
+      "source_sha256": "f7f469d0a5088cfb3676d82f72cae0376b8091e43481c60f197c71ff1f243d5f",
+      "source_bytes": 217,
+      "reference_case_id": "boundary_store_borrow_through_refmut",
+      "reason": "Stage0 does not yet support storing a borrowed element through a RefMut receiver.",
+      "candidate_verified": false,
+      "candidate_status": "pending",
+      "reference_origin": {
+        "path": "/data1/workspace/github/workspace/yavo-batch56/compiler/target/batch57-prep/type-safety-contracts.json",
+        "sha256": "0506f1b8b5d9e6c7e55b74f15cd5dbbab37e9f1758dadcd346e01fdc18f2e60e"
+      },
+      "reference_check": {
+        "label": "stage0",
+        "argv": [
+          "/data1/workspace/github/workspace/yavo/compiler/target/release/yavo",
+          "check",
+          "/data1/workspace/github/workspace/yavo-batch56/compiler/target/batch57-prep/type-safety/boundary_store_borrow_through_refmut.yv",
+          "--json-diagnostics"
+        ],
+        "exit_code": 1,
+        "error_codes": [
+          "U0001"
+        ],
+        "compiler": {
+          "path": "/data1/workspace/github/workspace/yavo/compiler/target/release/yavo",
+          "sha256": "f0d0e3bca9aa61fbf273a30f5f47a891beb87cd183342e3feb5e3fdb9120df58"
+        },
+        "stdout": "{\"diagnostics\":[{\"code\":\"U0001\",\"column\":12,\"end_column\":24,\"end_line\":6,\"file\":\"/data1/workspace/github/workspace/yavo-batch56/compiler/target/batch57-prep/type-safety/boundary_store_borrow_through_refmut.yv\",\"fixes\":[],\"line\":6,\"message\":\"storing a borrowed value through an `&inout` reference is not supported yet\",\"notes\":[],\"primary\":{\"column\":12,\"end\":213,\"end_column\":24,\"end_line\":6,\"file\":\"/data1/workspace/github/workspace/yavo-batch56/compiler/target/batch57-prep/type-safety/boundary_store_borrow_through_refmut.yv\",\"line\":6,\"start\":201},\"severity\":\"ERROR\"}],\"error_count\":1,\"file\":\"/data1/workspace/github/workspace/yavo-batch56/compiler/target/batch57-prep/type-safety/boundary_store_borrow_through_refmut.yv\",\"schema\":\"yavo-diagnostics/p0\",\"source_sha256\":\"f7f469d0a5088cfb3676d82f72cae0376b8091e43481c60f197c71ff1f243d5f\",\"warning_count\":0}\n",
+        "stderr": ""
+      },
+      "diagnostic": "U0001",
+      "reference_diagnostic": "U0001",
+      "expected_exit": 1
+    },
+    {
+      "id": "references57_type_accept_view_owner_after_last_use",
+      "kind": "run",
+      "contract_kind": "accepted",
+      "file": "references57/type-accept-view-owner-after-last-use.yv",
+      "source_sha256": "2e16e3e66f26bc5f97198285b35cf4f486c634ee52e6a23edaaec7bcaa19a3ff",
+      "source_bytes": 227,
+      "reference_case_id": "accept_view_owner_after_last_use",
+      "reason": "An ordinary local view may release its owner after its last use; Copy pattern pin support is insufficient.",
+      "candidate_verified": false,
+      "candidate_status": "pending",
+      "reference_origin": {
+        "path": "/data1/workspace/github/workspace/yavo-batch56/compiler/target/batch57-prep/type-safety-contracts.json",
+        "sha256": "0506f1b8b5d9e6c7e55b74f15cd5dbbab37e9f1758dadcd346e01fdc18f2e60e"
+      },
+      "reference_check": {
+        "label": "stage0",
+        "argv": [
+          "/data1/workspace/github/workspace/yavo/compiler/target/release/yavo",
+          "check",
+          "/data1/workspace/github/workspace/yavo-batch56/compiler/target/batch57-prep/type-safety/accept_view_owner_after_last_use.yv",
+          "--json-diagnostics"
+        ],
+        "exit_code": 0,
+        "error_codes": [],
+        "compiler": {
+          "path": "/data1/workspace/github/workspace/yavo/compiler/target/release/yavo",
+          "sha256": "f0d0e3bca9aa61fbf273a30f5f47a891beb87cd183342e3feb5e3fdb9120df58"
+        },
+        "stdout": "{\"diagnostics\":[],\"error_count\":0,\"file\":\"/data1/workspace/github/workspace/yavo-batch56/compiler/target/batch57-prep/type-safety/accept_view_owner_after_last_use.yv\",\"schema\":\"yavo-diagnostics/p0\",\"source_sha256\":\"2e16e3e66f26bc5f97198285b35cf4f486c634ee52e6a23edaaec7bcaa19a3ff\",\"warning_count\":0}\n",
+        "stderr": ""
+      },
+      "stdout": "old\nnew\n",
+      "stderr": "",
+      "expected_exit": 0,
+      "output_basis": "Handwritten from the frozen original source before Debug/Release execution."
+    },
+    {
+      "id": "references57_type_reject_refmut_tuple_original_reuse",
+      "kind": "reject",
+      "contract_kind": "semantic-reject",
+      "file": "references57/type-reject-refmut-tuple-original-reuse.yv",
+      "source_sha256": "7f06491aa66fc8c4d5920226f3ece84379d7a03904be592712458284437becd5",
+      "source_bytes": 94,
+      "reference_case_id": "reject_refmut_tuple_original_reuse",
+      "reason": "Moving a mutable reference into a tuple invalidates the original handle although the tuple needs no destructor.",
+      "candidate_verified": false,
+      "candidate_status": "pending",
+      "reference_origin": {
+        "path": "/data1/workspace/github/workspace/yavo-batch57/compiler/target/batch57/move-review/stage0-move-contracts.json",
+        "sha256": "89864cd31de7ce606a0eeb742ac16945859c827daec8c8906d8253cde3c3b6df"
+      },
+      "reference_check": {
+        "exit": 1,
+        "codes": [
+          "E0402"
+        ],
+        "stdout": "{\"diagnostics\":[{\"code\":\"E0402\",\"column\":3,\"end_column\":4,\"end_line\":5,\"file\":\"/data1/workspace/github/workspace/yavo-batch57/compiler/target/batch57/move-review/reject_refmut_tuple_original_reuse.yv\",\"fixes\":[],\"line\":5,\"message\":\"use of moved value `p`\",\"notes\":[\"it was moved on line 4 (on at least one path to here)\",\"keep a copy with `p.clone()` there, or use it before moving it\"],\"primary\":{\"column\":3,\"end\":69,\"end_column\":4,\"end_line\":5,\"file\":\"/data1/workspace/github/workspace/yavo-batch57/compiler/target/batch57/move-review/reject_refmut_tuple_original_reuse.yv\",\"line\":5,\"start\":68},\"severity\":\"ERROR\"}],\"error_count\":1,\"file\":\"/data1/workspace/github/workspace/yavo-batch57/compiler/target/batch57/move-review/reject_refmut_tuple_original_reuse.yv\",\"schema\":\"yavo-diagnostics/p0\",\"source_sha256\":\"7f06491aa66fc8c4d5920226f3ece84379d7a03904be592712458284437becd5\",\"warning_count\":0}\n",
+        "stderr": "",
+        "compiler": {
+          "path": "/data1/workspace/github/workspace/yavo-batch56/compiler/target/release/yavo",
+          "sha256": "d659cda89aae80dc27f8e22e204a55ae145791c19e62e94a17f3b2f43dbb6adf"
+        },
+        "argv": [
+          "/data1/workspace/github/workspace/yavo-batch56/compiler/target/release/yavo",
+          "check",
+          "/data1/workspace/github/workspace/yavo-batch57/compiler/target/batch57/move-review/reject_refmut_tuple_original_reuse.yv",
+          "--json-diagnostics"
+        ]
+      },
+      "diagnostic": "E0402",
+      "reference_diagnostic": "E0402",
+      "expected_exit": 1
+    },
+    {
+      "id": "references57_type_reject_refmut_tuple_copy_reuse",
+      "kind": "reject",
+      "contract_kind": "semantic-reject",
+      "file": "references57/type-reject-refmut-tuple-copy-reuse.yv",
+      "source_sha256": "5ae6f5e62342ef64ec4f58b5de8f63153c53f121817f51c010be0dc179d2724e",
+      "source_bytes": 121,
+      "reference_case_id": "reject_refmut_tuple_copy_reuse",
+      "reason": "Moving an inferred tuple containing a mutable reference invalidates the entire old tuple.",
+      "candidate_verified": false,
+      "candidate_status": "pending",
+      "reference_origin": {
+        "path": "/data1/workspace/github/workspace/yavo-batch57/compiler/target/batch57/move-review/stage0-move-contracts.json",
+        "sha256": "89864cd31de7ce606a0eeb742ac16945859c827daec8c8906d8253cde3c3b6df"
+      },
+      "reference_check": {
+        "exit": 1,
+        "codes": [
+          "E0402"
+        ],
+        "stdout": "{\"diagnostics\":[{\"code\":\"E0402\",\"column\":10,\"end_column\":14,\"end_line\":6,\"file\":\"/data1/workspace/github/workspace/yavo-batch57/compiler/target/batch57/move-review/reject_refmut_tuple_copy_reuse.yv\",\"fixes\":[],\"line\":6,\"message\":\"use of moved value `pair`\",\"notes\":[\"it was moved on line 5 (on at least one path to here)\",\"keep a copy with `pair.clone()` there, or use it before moving it\"],\"primary\":{\"column\":10,\"end\":97,\"end_column\":14,\"end_line\":6,\"file\":\"/data1/workspace/github/workspace/yavo-batch57/compiler/target/batch57/move-review/reject_refmut_tuple_copy_reuse.yv\",\"line\":6,\"start\":93},\"severity\":\"ERROR\"}],\"error_count\":1,\"file\":\"/data1/workspace/github/workspace/yavo-batch57/compiler/target/batch57/move-review/reject_refmut_tuple_copy_reuse.yv\",\"schema\":\"yavo-diagnostics/p0\",\"source_sha256\":\"5ae6f5e62342ef64ec4f58b5de8f63153c53f121817f51c010be0dc179d2724e\",\"warning_count\":0}\n",
+        "stderr": "",
+        "compiler": {
+          "path": "/data1/workspace/github/workspace/yavo-batch56/compiler/target/release/yavo",
+          "sha256": "d659cda89aae80dc27f8e22e204a55ae145791c19e62e94a17f3b2f43dbb6adf"
+        },
+        "argv": [
+          "/data1/workspace/github/workspace/yavo-batch56/compiler/target/release/yavo",
+          "check",
+          "/data1/workspace/github/workspace/yavo-batch57/compiler/target/batch57/move-review/reject_refmut_tuple_copy_reuse.yv",
+          "--json-diagnostics"
+        ]
+      },
+      "diagnostic": "E0402",
+      "reference_diagnostic": "E0402",
+      "expected_exit": 1
+    },
+    {
+      "id": "references57_type_reject_refmut_optional_copy_reuse",
+      "kind": "reject",
+      "contract_kind": "semantic-reject",
+      "file": "references57/type-reject-refmut-optional-copy-reuse.yv",
+      "source_sha256": "fe58afcc4255f3398daa114b35ebc9aabbc21db9f18c9cfb2980ce8b76bb74e4",
+      "source_bytes": 142,
+      "reference_case_id": "reject_refmut_optional_copy_reuse",
+      "reason": "Moving an inferred Optional mutable reference invalidates the old Optional even though it needs no destructor.",
+      "candidate_verified": false,
+      "candidate_status": "pending",
+      "reference_origin": {
+        "path": "/data1/workspace/github/workspace/yavo-batch57/compiler/target/batch57/move-review/stage0-move-contracts.json",
+        "sha256": "89864cd31de7ce606a0eeb742ac16945859c827daec8c8906d8253cde3c3b6df"
+      },
+      "reference_check": {
+        "exit": 1,
+        "codes": [
+          "E0402"
+        ],
+        "stdout": "{\"diagnostics\":[{\"code\":\"E0402\",\"column\":10,\"end_column\":16,\"end_line\":6,\"file\":\"/data1/workspace/github/workspace/yavo-batch57/compiler/target/batch57/move-review/reject_refmut_optional_copy_reuse.yv\",\"fixes\":[],\"line\":6,\"message\":\"use of moved value `option`\",\"notes\":[\"it was moved on line 5 (on at least one path to here)\",\"keep a copy with `option.clone()` there, or use it before moving it\"],\"primary\":{\"column\":10,\"end\":104,\"end_column\":16,\"end_line\":6,\"file\":\"/data1/workspace/github/workspace/yavo-batch57/compiler/target/batch57/move-review/reject_refmut_optional_copy_reuse.yv\",\"line\":6,\"start\":98},\"severity\":\"ERROR\"}],\"error_count\":1,\"file\":\"/data1/workspace/github/workspace/yavo-batch57/compiler/target/batch57/move-review/reject_refmut_optional_copy_reuse.yv\",\"schema\":\"yavo-diagnostics/p0\",\"source_sha256\":\"fe58afcc4255f3398daa114b35ebc9aabbc21db9f18c9cfb2980ce8b76bb74e4\",\"warning_count\":0}\n",
+        "stderr": "",
+        "compiler": {
+          "path": "/data1/workspace/github/workspace/yavo-batch56/compiler/target/release/yavo",
+          "sha256": "d659cda89aae80dc27f8e22e204a55ae145791c19e62e94a17f3b2f43dbb6adf"
+        },
+        "argv": [
+          "/data1/workspace/github/workspace/yavo-batch56/compiler/target/release/yavo",
+          "check",
+          "/data1/workspace/github/workspace/yavo-batch57/compiler/target/batch57/move-review/reject_refmut_optional_copy_reuse.yv",
+          "--json-diagnostics"
+        ]
+      },
+      "diagnostic": "E0402",
+      "reference_diagnostic": "E0402",
+      "expected_exit": 1
+    },
+    {
+      "id": "references57_type_reject_refmut_vector_clone",
+      "kind": "reject",
+      "contract_kind": "shared-U",
+      "file": "references57/type-reject-refmut-vector-clone.yv",
+      "source_sha256": "61e766bdc4d450658dd254b5554b171d65f0d947adf0ce068887b428a279a1dc",
+      "source_bytes": 119,
+      "reference_case_id": "reject_refmut_vector_clone",
+      "reason": "Stage0 rejects construction of collections containing mutable references before clone is reached; this is a collection boundary, not a clone diagnostic.",
+      "candidate_verified": false,
+      "candidate_status": "pending",
+      "reference_origin": {
+        "path": "/data1/workspace/github/workspace/yavo-batch57/compiler/target/batch57/move-review/stage0-move-contracts.json",
+        "sha256": "89864cd31de7ce606a0eeb742ac16945859c827daec8c8906d8253cde3c3b6df"
+      },
+      "reference_check": {
+        "exit": 1,
+        "codes": [
+          "U0001"
+        ],
+        "stdout": "{\"diagnostics\":[{\"code\":\"U0001\",\"column\":15,\"end_column\":18,\"end_line\":4,\"file\":\"/data1/workspace/github/workspace/yavo-batch57/compiler/target/batch57/move-review/reject_refmut_vector_clone.yv\",\"fixes\":[],\"line\":4,\"message\":\"collections of `&inout` references are not supported yet\",\"notes\":[],\"primary\":{\"column\":15,\"end\":64,\"end_column\":18,\"end_line\":4,\"file\":\"/data1/workspace/github/workspace/yavo-batch57/compiler/target/batch57/move-review/reject_refmut_vector_clone.yv\",\"line\":4,\"start\":61},\"severity\":\"ERROR\"}],\"error_count\":1,\"file\":\"/data1/workspace/github/workspace/yavo-batch57/compiler/target/batch57/move-review/reject_refmut_vector_clone.yv\",\"schema\":\"yavo-diagnostics/p0\",\"source_sha256\":\"61e766bdc4d450658dd254b5554b171d65f0d947adf0ce068887b428a279a1dc\",\"warning_count\":0}\n",
+        "stderr": "",
+        "compiler": {
+          "path": "/data1/workspace/github/workspace/yavo-batch56/compiler/target/release/yavo",
+          "sha256": "d659cda89aae80dc27f8e22e204a55ae145791c19e62e94a17f3b2f43dbb6adf"
+        },
+        "argv": [
+          "/data1/workspace/github/workspace/yavo-batch56/compiler/target/release/yavo",
+          "check",
+          "/data1/workspace/github/workspace/yavo-batch57/compiler/target/batch57/move-review/reject_refmut_vector_clone.yv",
+          "--json-diagnostics"
+        ]
+      },
+      "diagnostic": "U0001",
+      "reference_diagnostic": "U0001",
+      "expected_exit": 1
+    },
+    {
+      "id": "references57_type_reject_owned_readonly_deref_move",
+      "kind": "reject",
+      "contract_kind": "semantic-reject",
+      "file": "references57/type-reject-owned-readonly-deref-move.yv",
+      "source_sha256": "8369bf25c0446c2a95c1c143d500cca3e58a550d2535608f116e678f25ae66fd",
+      "source_bytes": 101,
+      "reference_case_id": "reject_owned_readonly_deref_move",
+      "reason": "An owned String cannot move through a read-only reference dereference.",
+      "candidate_verified": false,
+      "candidate_status": "pending",
+      "reference_origin": {
+        "path": "/data1/workspace/github/workspace/yavo-batch57/compiler/target/batch57/move-review/stage0-move-contracts.json",
+        "sha256": "89864cd31de7ce606a0eeb742ac16945859c827daec8c8906d8253cde3c3b6df"
+      },
+      "reference_check": {
+        "exit": 1,
+        "codes": [
+          "E0401"
+        ],
+        "stdout": "{\"diagnostics\":[{\"code\":\"E0401\",\"column\":15,\"end_column\":16,\"end_line\":4,\"file\":\"/data1/workspace/github/workspace/yavo-batch57/compiler/target/batch57/move-review/reject_owned_readonly_deref_move.yv\",\"fixes\":[],\"line\":4,\"message\":\"cannot move a `String` out of a reference\",\"notes\":[\"make a copy with `.clone()`\"],\"primary\":{\"column\":15,\"end\":82,\"end_column\":16,\"end_line\":4,\"file\":\"/data1/workspace/github/workspace/yavo-batch57/compiler/target/batch57/move-review/reject_owned_readonly_deref_move.yv\",\"line\":4,\"start\":81},\"severity\":\"ERROR\"}],\"error_count\":1,\"file\":\"/data1/workspace/github/workspace/yavo-batch57/compiler/target/batch57/move-review/reject_owned_readonly_deref_move.yv\",\"schema\":\"yavo-diagnostics/p0\",\"source_sha256\":\"8369bf25c0446c2a95c1c143d500cca3e58a550d2535608f116e678f25ae66fd\",\"warning_count\":0}\n",
+        "stderr": "",
+        "compiler": {
+          "path": "/data1/workspace/github/workspace/yavo-batch56/compiler/target/release/yavo",
+          "sha256": "d659cda89aae80dc27f8e22e204a55ae145791c19e62e94a17f3b2f43dbb6adf"
+        },
+        "argv": [
+          "/data1/workspace/github/workspace/yavo-batch56/compiler/target/release/yavo",
+          "check",
+          "/data1/workspace/github/workspace/yavo-batch57/compiler/target/batch57/move-review/reject_owned_readonly_deref_move.yv",
+          "--json-diagnostics"
+        ]
+      },
+      "diagnostic": "E0401",
+      "reference_diagnostic": "E0401",
+      "expected_exit": 1
+    },
+    {
+      "id": "references57_type_reject_owned_refmut_deref_move",
+      "kind": "reject",
+      "contract_kind": "semantic-reject",
+      "file": "references57/type-reject-owned-refmut-deref-move.yv",
+      "source_sha256": "a45f8f92fb2a4741ea894d6effccae6b1f3192471fae00260bb1567f48da91ca",
+      "source_bytes": 107,
+      "reference_case_id": "reject_owned_refmut_deref_move",
+      "reason": "An owned String cannot move through a mutable reference dereference; place operations must leave a valid value.",
+      "candidate_verified": false,
+      "candidate_status": "pending",
+      "reference_origin": {
+        "path": "/data1/workspace/github/workspace/yavo-batch57/compiler/target/batch57/move-review/stage0-move-contracts.json",
+        "sha256": "89864cd31de7ce606a0eeb742ac16945859c827daec8c8906d8253cde3c3b6df"
+      },
+      "reference_check": {
+        "exit": 1,
+        "codes": [
+          "E0401"
+        ],
+        "stdout": "{\"diagnostics\":[{\"code\":\"E0401\",\"column\":15,\"end_column\":16,\"end_line\":4,\"file\":\"/data1/workspace/github/workspace/yavo-batch57/compiler/target/batch57/move-review/reject_owned_refmut_deref_move.yv\",\"fixes\":[],\"line\":4,\"message\":\"cannot move a `String` out of a reference\",\"notes\":[\"make a copy with `.clone()`\"],\"primary\":{\"column\":15,\"end\":88,\"end_column\":16,\"end_line\":4,\"file\":\"/data1/workspace/github/workspace/yavo-batch57/compiler/target/batch57/move-review/reject_owned_refmut_deref_move.yv\",\"line\":4,\"start\":87},\"severity\":\"ERROR\"}],\"error_count\":1,\"file\":\"/data1/workspace/github/workspace/yavo-batch57/compiler/target/batch57/move-review/reject_owned_refmut_deref_move.yv\",\"schema\":\"yavo-diagnostics/p0\",\"source_sha256\":\"a45f8f92fb2a4741ea894d6effccae6b1f3192471fae00260bb1567f48da91ca\",\"warning_count\":0}\n",
+        "stderr": "",
+        "compiler": {
+          "path": "/data1/workspace/github/workspace/yavo-batch56/compiler/target/release/yavo",
+          "sha256": "d659cda89aae80dc27f8e22e204a55ae145791c19e62e94a17f3b2f43dbb6adf"
+        },
+        "argv": [
+          "/data1/workspace/github/workspace/yavo-batch56/compiler/target/release/yavo",
+          "check",
+          "/data1/workspace/github/workspace/yavo-batch57/compiler/target/batch57/move-review/reject_owned_refmut_deref_move.yv",
+          "--json-diagnostics"
+        ]
+      },
+      "diagnostic": "E0401",
+      "reference_diagnostic": "E0401",
+      "expected_exit": 1
+    },
+    {
+      "id": "references57_type_accept_refmut_tuple_move",
+      "kind": "run",
+      "contract_kind": "accepted",
+      "file": "references57/type-accept-refmut-tuple-move.yv",
+      "source_sha256": "6584f6575897c1fdbb20a358a841abdcd0b118f2c94e4f188c80abb61e22f554",
+      "source_bytes": 135,
+      "reference_case_id": "accept_refmut_tuple_move",
+      "reason": "An inferred tuple containing a mutable reference can move and destructure exactly once, then update its pointee.",
+      "candidate_verified": false,
+      "candidate_status": "pending",
+      "reference_origin": {
+        "path": "/data1/workspace/github/workspace/yavo-batch57/compiler/target/batch57/move-review/stage0-move-contracts.json",
+        "sha256": "89864cd31de7ce606a0eeb742ac16945859c827daec8c8906d8253cde3c3b6df"
+      },
+      "reference_check": {
+        "exit": 0,
+        "codes": [],
+        "stdout": "{\"diagnostics\":[],\"error_count\":0,\"file\":\"/data1/workspace/github/workspace/yavo-batch57/compiler/target/batch57/move-review/accept_refmut_tuple_move.yv\",\"schema\":\"yavo-diagnostics/p0\",\"source_sha256\":\"6584f6575897c1fdbb20a358a841abdcd0b118f2c94e4f188c80abb61e22f554\",\"warning_count\":0}\n",
+        "stderr": "",
+        "compiler": {
+          "path": "/data1/workspace/github/workspace/yavo-batch56/compiler/target/release/yavo",
+          "sha256": "d659cda89aae80dc27f8e22e204a55ae145791c19e62e94a17f3b2f43dbb6adf"
+        },
+        "argv": [
+          "/data1/workspace/github/workspace/yavo-batch56/compiler/target/release/yavo",
+          "check",
+          "/data1/workspace/github/workspace/yavo-batch57/compiler/target/batch57/move-review/accept_refmut_tuple_move.yv",
+          "--json-diagnostics"
+        ]
+      },
+      "stdout": "3\n",
+      "stderr": "",
+      "expected_exit": 0,
+      "output_basis": "Handwritten from the frozen original source before Debug/Release execution."
+    },
+    {
+      "id": "references57_type_accept_refmut_optional_take",
+      "kind": "run",
+      "contract_kind": "accepted",
+      "file": "references57/type-accept-refmut-optional-take.yv",
+      "source_sha256": "186fb3a8b950cd8c01b52c7cc7135b9e28ab535588073578f88fe67a5b8e7fe0",
+      "source_bytes": 147,
+      "reference_case_id": "accept_refmut_optional_take",
+      "reason": "take empties an inferred Optional mutable reference and produces a temporary that may be matched and used.",
+      "candidate_verified": false,
+      "candidate_status": "pending",
+      "reference_origin": {
+        "path": "/data1/workspace/github/workspace/yavo-batch57/compiler/target/batch57/move-review/stage0-move-contracts.json",
+        "sha256": "89864cd31de7ce606a0eeb742ac16945859c827daec8c8906d8253cde3c3b6df"
+      },
+      "reference_check": {
+        "exit": 0,
+        "codes": [],
+        "stdout": "{\"diagnostics\":[],\"error_count\":0,\"file\":\"/data1/workspace/github/workspace/yavo-batch57/compiler/target/batch57/move-review/accept_refmut_optional_take.yv\",\"schema\":\"yavo-diagnostics/p0\",\"source_sha256\":\"186fb3a8b950cd8c01b52c7cc7135b9e28ab535588073578f88fe67a5b8e7fe0\",\"warning_count\":0}\n",
+        "stderr": "",
+        "compiler": {
+          "path": "/data1/workspace/github/workspace/yavo-batch56/compiler/target/release/yavo",
+          "sha256": "d659cda89aae80dc27f8e22e204a55ae145791c19e62e94a17f3b2f43dbb6adf"
+        },
+        "argv": [
+          "/data1/workspace/github/workspace/yavo-batch56/compiler/target/release/yavo",
+          "check",
+          "/data1/workspace/github/workspace/yavo-batch57/compiler/target/batch57/move-review/accept_refmut_optional_take.yv",
+          "--json-diagnostics"
+        ]
+      },
+      "stdout": "false\n3\n",
+      "stderr": "",
+      "expected_exit": 0,
+      "output_basis": "Handwritten from the frozen original source before Debug/Release execution."
+    }
+  ],
+  "summary": {
+    "cases": 19,
+    "run": 5,
+    "semantic_reject": 11,
+    "shared_stage0_boundary": 3,
+    "normal_products_expected": 10
+  }
+}

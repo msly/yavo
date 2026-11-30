@@ -195,6 +195,14 @@ fn typeAtom(s: inout State, ts: Vec[Token]) -> TypeRef {
     } else if eat(&s, ts, "bool") { result = TypeRef{elementKind: .Unknown, kind: .Bool}
     } else if eat(&s, ts, "str") { result = TypeRef{elementKind: .Unknown, kind: .Str}
     } else if eat(&s, ts, "String") { result = TypeRef{elementKind: .Unknown, kind: .String}
+    } else if at(s, ts, "&") {
+        let ampersand = s.pos
+        s.pos += 1
+        var kind = BasicType.Ref
+        if eat(&s, ts, "inout") { kind = .RefMut }
+        let token = s.pos
+        let inner = typeAtom(&s, ts)
+        result = wrapType(&s, kind, ampersand, token, inner)
     } else if at(s, ts, "?") || at(s, ts, "??") {
         let question = s.pos
         let doubled = at(s, ts, "??")
@@ -256,7 +264,7 @@ fn typeAtom(s: inout State, ts: Vec[Token]) -> TypeRef {
         }
         result = TypeRef{elementKind: .Unknown, kind: .Named, name: name}
     } else if at(s, ts, "inout") || at(s, ts, "sink") || at(s, ts, "Self") ||
-        at(s, ts, "[") || at(s, ts, "??") || at(s, ts, "&") {
+        at(s, ts, "[") || at(s, ts, "??") {
         syntax(s, ts, "U0001", "type is outside the selfhost subset")
     } else {
         syntax(s, ts, "E0020", "expected a type name")
@@ -654,17 +662,16 @@ fn primary(s: inout State, ts: Vec[Token]) -> int {
     }
     if at(s, ts, "[") { return vectorLiteral(&s, ts) }
     if at(s, ts, "&") {
-        // Borrow syntax is accepted only as an inout or take argument by the checker.
+        // The expected type or inout argument mode determines permissions.
         enter(&s, ts)
         s.pos += 1
-        let target = postfix(&s, ts)
+        let target = unary(&s, ts)
         s.nesting -= 1
         return pushExpr(&s, .Ref, p, target, -1)
     }
     if at(s, ts, "spawn") {
         syntax(s, ts, "U0001", "expression is outside the selfhost SH-1 subset")
     }
-    if at(s, ts, "*") { syntax(s, ts, "U0001", "dereference is outside the selfhost subset") }
     syntax(s, ts, "E0020", "expected an expression")
     return -1
 }
@@ -866,7 +873,7 @@ fn unary(s: inout State, ts: Vec[Token]) -> int {
         s.nesting -= 1
         return pushExpr(&s, .Try, token, operand, -1)
     }
-    if at(s, ts, "-") || at(s, ts, "!") {
+    if at(s, ts, "-") || at(s, ts, "!") || at(s, ts, "*") {
         enter(&s, ts)
         let p = s.pos
         s.pos += 1

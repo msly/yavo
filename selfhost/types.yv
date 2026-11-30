@@ -3,7 +3,7 @@ use lexer
 use model
 
 // Copy handles into canonical type pools. Named, Tuple and Result use their
-// respective declaration/node ids. Unary containers use an interned complete
+// respective declaration/node ids. Unary containers and references use an interned complete
 // child Type; elementKind/elementDecl are cached dispatch hints, not a second
 // representation. Source names remain lexer token indices throughout checking.
 
@@ -34,6 +34,7 @@ pub struct Info {
     fieldCount: int = 0
     variantStart: int = 0
     variantCount: int = 0
+    copy: bool = true
     owned: bool = false
     cloneable: bool = true
     file: int = 0
@@ -88,13 +89,15 @@ pub fn element(reg: Registry, ty: Type) -> Type {
     // is inferred; it owns no element storage yet.
     if ty.decl < 0 { return primitive(.Unknown) }
     assert(ty.kind == .Vec || ty.kind == .Optional || ty.kind == .Slice ||
-        ty.kind == .Map || ty.kind == .Set || ty.kind == .Heap)
+        ty.kind == .Map || ty.kind == .Set || ty.kind == .Heap ||
+        ty.kind == .Ref || ty.kind == .RefMut)
     return reg.elements[ty.decl]
 }
 
 pub fn unary(reg: inout Registry, kind: BasicType, item: Type) -> Type {
     assert(kind == .Vec || kind == .Optional || kind == .Slice ||
-        kind == .Map || kind == .Set || kind == .Heap)
+        kind == .Map || kind == .Set || kind == .Heap ||
+        kind == .Ref || kind == .RefMut)
     if item.kind == .Unknown { return Type{kind: kind, elementKind: .Unknown} }
     var index = -1
     var i = 0
@@ -133,31 +136,73 @@ pub fn same(a: Type, b: Type) -> bool {
     }
     if a.kind != b.kind { return false }
     if a.kind == .Named || a.kind == .Result || a.kind == .Tuple || a.kind == .StdError { return a.decl == b.decl }
-    if a.kind == .Vec || a.kind == .Optional || a.kind == .Slice || a.kind == .Map || a.kind == .Set || a.kind == .Heap {
+    if a.kind == .Vec || a.kind == .Optional || a.kind == .Slice || a.kind == .Map || a.kind == .Set || a.kind == .Heap ||
+        a.kind == .Ref || a.kind == .RefMut {
         return a.decl == b.decl
     }
     return true
 }
 
-pub fn owned(reg: Registry, ty: Type) -> bool {
-    if ty.kind == .String || ty.kind == .Vec || ty.kind == .Map || ty.kind == .Set || ty.kind == .Heap { return true }
-    if ty.kind == .Optional { return owned(reg, element(reg, ty)) }
+// A mutable reference is linear but owns no storage. Movement and cleanup
+// must consult separate predicates, including through anonymous products.
+pub fn isCopy(reg: Registry, ty: Type) -> bool {
+    if ty.kind == .String || ty.kind == .Vec || ty.kind == .Map || ty.kind == .Set ||
+        ty.kind == .Heap || ty.kind == .RefMut { return false }
+    if ty.kind == .Named { return reg.entries[ty.decl].copy }
+    if ty.kind == .Optional { return isCopy(reg, element(reg, ty)) }
     if ty.kind == .Tuple {
         for index in 0..tupleCount(reg, ty) {
-            if owned(reg, tupleElement(reg, ty, index)) { return true }
+            if !isCopy(reg, tupleElement(reg, ty, index)) { return false }
+        }
+    }
+    if ty.kind == .Result {
+        return isCopy(reg, resultOk(reg, ty)) && isCopy(reg, resultError(reg, ty))
+    }
+    return true
+}
+
+pub fn needsDrop(reg: Registry, ty: Type) -> bool {
+    if ty.kind == .String || ty.kind == .Vec || ty.kind == .Map || ty.kind == .Set || ty.kind == .Heap { return true }
+    if ty.kind == .Optional { return needsDrop(reg, element(reg, ty)) }
+    if ty.kind == .Tuple {
+        for index in 0..tupleCount(reg, ty) {
+            if needsDrop(reg, tupleElement(reg, ty, index)) { return true }
         }
         return false
     }
     if ty.kind == .Result {
-        return owned(reg, resultOk(reg, ty)) || owned(reg, resultError(reg, ty))
+        return needsDrop(reg, resultOk(reg, ty)) || needsDrop(reg, resultError(reg, ty))
     }
     return ty.kind == .Named && reg.entries[ty.decl].owned
+}
+
+// Compatibility for cleanup callers; this does not imply non-Copy movement.
+pub fn owned(reg: Registry, ty: Type) -> bool { return needsDrop(reg, ty) }
+
+// Nominal fields cannot carry borrows. A read-only Ref points at a value but
+// does not itself grant the exclusive permissions that value may contain.
+pub fn containsRefMut(reg: Registry, ty: Type) -> bool {
+    if ty.kind == .RefMut { return true }
+    if ty.kind == .Optional || ty.kind == .Vec || ty.kind == .Slice ||
+        ty.kind == .Map || ty.kind == .Set || ty.kind == .Heap {
+        return containsRefMut(reg, element(reg, ty))
+    }
+    if ty.kind == .Tuple {
+        for index in 0..tupleCount(reg, ty) {
+            if containsRefMut(reg, tupleElement(reg, ty, index)) { return true }
+        }
+    }
+    if ty.kind == .Result {
+        return containsRefMut(reg, resultOk(reg, ty)) || containsRefMut(reg, resultError(reg, ty))
+    }
+    return false
 }
 
 // Aggregate fields cannot carry borrows, so Named is a leaf. Anonymous
 // containers and products preserve every nested view in their contents.
 pub fn carriesBorrow(reg: Registry, ty: Type) -> bool {
-    if ty.kind == .Str || ty.kind == .Slice || ty.kind == .Args { return true }
+    if ty.kind == .Str || ty.kind == .Slice || ty.kind == .Args ||
+        ty.kind == .Ref || ty.kind == .RefMut { return true }
     if ty.kind == .Vec || ty.kind == .Optional || ty.kind == .Map || ty.kind == .Set || ty.kind == .Heap {
         return carriesBorrow(reg, element(reg, ty))
     }
@@ -175,7 +220,7 @@ pub fn carriesBorrow(reg: Registry, ty: Type) -> bool {
 // Named cloneability is a monotone fixed point, allowing recursive Vec edges
 // without recursing through a nominal cycle while checking this predicate.
 pub fn cloneable(reg: Registry, ty: Type) -> bool {
-    if ty.kind == .Heap { return false }
+    if ty.kind == .Heap || ty.kind == .RefMut { return false }
     if ty.kind == .Named { return reg.entries[ty.decl].cloneable }
     if ty.kind == .Vec || ty.kind == .Optional || ty.kind == .Map || ty.kind == .Set {
         return cloneable(reg, element(reg, ty))
@@ -210,6 +255,8 @@ pub fn cType(t: Type) -> String {
     if t.kind == .Result { return support.join2("sh_result_", support.decimal(t.decl)) }
     if t.kind == .Tuple { return support.join2("sh_tuple_", support.decimal(t.decl)) }
     if t.kind == .Optional { return support.join2("sh_optional_", support.decimal(t.decl)) }
+    if t.kind == .Ref { return support.join2("sh_ref_", support.decimal(t.decl)) }
+    if t.kind == .RefMut { return support.join2("sh_ref_mut_", support.decimal(t.decl)) }
     return "void".toString()
 }
 
@@ -299,6 +346,8 @@ pub fn describe(reg: Registry, ts: Vec[Token], t: Type) -> String {
     if t.kind == .Vec { return support.join3("Vec[", describe(reg, ts, element(reg, t)), "]") }
     if t.kind == .Heap { return support.join3("Heap[", describe(reg, ts, element(reg, t)), "]") }
     if t.kind == .Optional { return support.join2("?", describe(reg, ts, element(reg, t))) }
+    if t.kind == .Ref { return support.join2("&", describe(reg, ts, element(reg, t))) }
+    if t.kind == .RefMut { return support.join2("&inout ", describe(reg, ts, element(reg, t))) }
     if t.kind == .Map { return support.join3("Map[String, ", describe(reg, ts, element(reg, t)), "]") }
     if t.kind == .Set { return "Set[String]".toString() }
     if t.kind == .Args { return "[]str".toString() }
@@ -659,6 +708,9 @@ pub fn vector(reg: inout Registry, ts: Vec[Token], token: int, elem: Type) -> Ty
     if elem.kind == .Unknown {
         lexer.fail(ts, token, "E0001", "cannot infer the vector element type")
     }
+    if containsRefMut(reg, elem) {
+        lexer.fail(ts, token, "U0001", "collections of &inout references are not supported yet")
+    }
     if elem.kind == .Unit {
         lexer.fail(ts, token, "U0001", "vectors of unit are outside the selfhost subset")
     }
@@ -689,6 +741,9 @@ pub fn optional(reg: inout Registry, ts: Vec[Token], token: int, elem: Type) -> 
 }
 
 pub fn resolve(reg: inout Registry, ts: Vec[Token], syn: TypeRef) -> Type {
+    if syn.kind == .RefMut {
+        lexer.fail(ts, syn.name, "U0001", "&inout types are supported only as top-level local and return annotations")
+    }
     if syn.kind == .Result {
         return Type{kind: .Result, decl: reg.resultRefs[syn.result], elementKind: .Unknown}
     }
@@ -701,7 +756,7 @@ pub fn resolve(reg: inout Registry, ts: Vec[Token], syn: TypeRef) -> Type {
         return tuple(&reg, ts, syn.name, items)
     }
     if syn.kind == .Optional || syn.kind == .Vec || syn.kind == .Heap ||
-        syn.kind == .Map || syn.kind == .Set || syn.kind == .Slice {
+        syn.kind == .Map || syn.kind == .Set || syn.kind == .Slice || syn.kind == .Ref {
         assert(syn.child >= 0 && syn.child < reg.typeArgs.len())
         let child = reg.typeArgs[syn.child]
         let elem = resolve(&reg, ts, child)
@@ -738,6 +793,18 @@ pub fn resolve(reg: inout Registry, ts: Vec[Token], syn: TypeRef) -> Type {
         lexer.fail(ts, syn.name, "E0010", support.join3("unknown type '", ts[syn.name].text, "'"))
     }
     return Type{elementKind: .Unknown, kind: .Named, decl: decl}
+}
+
+// Stage0's local_ty is also used for function returns. Explicit parameter
+// and nested RefMut annotations still pass through ordinary resolve above.
+pub fn resolveLocal(reg: inout Registry, ts: Vec[Token], syn: TypeRef) -> Type {
+    if syn.kind == .RefMut {
+        assert(syn.child >= 0 && syn.child < reg.typeArgs.len())
+        let child = reg.typeArgs[syn.child]
+        let elem = resolve(&reg, ts, child)
+        return unary(&reg, .RefMut, elem)
+    }
+    return resolve(&reg, ts, syn)
 }
 
 fn collectResults(p: Program, ts: Vec[Token], reg: inout Registry) {
@@ -947,17 +1014,21 @@ pub fn collect(p: Program, ts: Vec[Token]) -> Registry {
             lexer.fail(ts, name, "E0017", support.join3("type '", ts[name].text, "' has a recursive by-value dependency"))
         }
     }
-    // Layout order is sufficient for by-value ownership propagation.
-    // Vec is owned independently of its element, including recursive Vec edges.
+    // Layout order propagates Copy and cleanup independently. Vec is non-Copy
+    // and needs cleanup independently of its element, including recursive edges.
     i = 0
     while i < reg.order.len() {
         let index = reg.order[i]
+        var allCopy = true
         var hasOwned = false
         var j = 0
         while j < reg.entries[index].fieldCount {
-            if owned(reg, fieldOf(reg, index, j).ty) { hasOwned = true }
+            let ty = fieldOf(reg, index, j).ty
+            if !isCopy(reg, ty) { allCopy = false }
+            if needsDrop(reg, ty) { hasOwned = true }
             j += 1
         }
+        reg.entries[index].copy = allCopy
         reg.entries[index].owned = hasOwned
         i += 1
     }

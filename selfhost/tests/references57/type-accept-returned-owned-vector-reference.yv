@@ -1,0 +1,8 @@
+fn words(v: inout Vec[String]) -> &inout Vec[String] of v { return &v }
+fn main() {
+    var values = ["first".toString(), "last".toString()]
+    let reference = words(&values)
+    let last = reference.pop() ?? "".toString()
+    println(last)
+    println(values.len())
+}

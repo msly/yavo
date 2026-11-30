@@ -1,0 +1,13 @@
+fn pick(values: Map[String, int]) -> ?&int of values {
+    let alias: &Map[String, int] = &values
+    return alias.get("x")
+}
+
+fn main() {
+    var values: Map[String, int] = [:]
+    values.set("x".toString(), 7)
+    if let slot = pick(values) { println(*slot) }
+    if let slot = values.getMut("x") { *slot = 9 }
+    if let slot = values.get("x") { println(*slot) }
+    println(values.get("missing").isSome())
+}

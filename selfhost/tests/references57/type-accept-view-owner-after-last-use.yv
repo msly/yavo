@@ -1,0 +1,9 @@
+struct Person { text: String }
+fn rename(p: inout Person) { p.text = "new".toString() }
+fn main() {
+    var p = Person{text: "old".toString()}
+    let view = p.text.trim()
+    println(view)
+    rename(&p)
+    println(p.text)
+}

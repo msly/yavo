@@ -74,6 +74,8 @@ def main():
     for c in cases:
         if 'source_sha256' in c and execution.digest(source(c))!=c['source_sha256']:
             raise ValueError('frozen original source identity changed: '+c['id'])
+        if 'args' in c and (not isinstance(c['args'],list) or not all(isinstance(x,str) for x in c['args'])):
+            raise ValueError('program args must be a list of strings: '+c['id'])
     modes=args.mode or ['debug','release'];zig=args.zig.resolve() if args.zig else None
     if not args.checks_only and not zig:raise ValueError('--zig required for executable checks')
     report={'schema':'yavo-patterns53-verification/1','role':args.role,'work':str(work),
@@ -119,7 +121,7 @@ def main():
                             if case.get('isolated_cwd', False):
                                 execution_cwd = work / (itemlabel + '-cwd')
                                 execution_cwd.mkdir(exist_ok=False)
-                            execute,stdout,stderr=run(itemlabel+'-run',[product],frontend=True,cwd=execution_cwd,
+                            execute,stdout,stderr=run(itemlabel+'-run',[product,*case.get('args',[])],frontend=True,cwd=execution_cwd,
                                 stdin=(ROOT/case['stdin_file']).read_bytes() if 'stdin_file' in case else None)
                             item.update(run=execute,binary=execution.identity(product),
                                 passed=completed(execute) and stdout==((ROOT/case['stdout_file']).read_bytes() if 'stdout_file' in case else case['stdout'].encode()) and stderr==case.get('stderr','').encode())

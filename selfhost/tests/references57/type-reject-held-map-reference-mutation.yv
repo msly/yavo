@@ -1,0 +1,8 @@
+fn main() {
+    var values: Map[String, int] = [:]
+    values.set("key".toString(), 1)
+    if let p = values.getMut("key") {
+        values.set("next".toString(), 2)
+        *p += 1
+    }
+}
