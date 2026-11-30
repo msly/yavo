@@ -1,7 +1,7 @@
 {
   "schema": "yavo-batch58-sh3-closure/1",
-  "recorded_at_utc": "2026-11-30T13:21:07.633773+00:00",
-  "status": "open_local_tuple_acceptance_mapped_native_chain_pending",
+  "recorded_at_utc": "2026-11-30T13:52:53.715140+00:00",
+  "status": "local_tuple_scope_mapped_two_native_platforms_passed_macos_blocked",
   "accounting": {
     "completed_work_packages": 0,
     "remaining_work_packages": 8,
@@ -14,7 +14,7 @@
     "progress_risk": "at_risk",
     "risk_reasons": [
       "01原53–55、02原54–57窗口已延期至当前估计59，不能用58泛型部分交付填补其剩余借用机制。",
-      "03本机范围已映射，平台资格链尚未闭合；04方法/接口及05–08仍未完成。"
+      "03本机与Linux/Windows资格已映射，58 macOS因runner容量未执行且单作业重跑HTTP403；04方法/接口及05–08仍未完成。"
     ],
     "forecast_policy": "保留原65–66总窗口，不随批次自动后移；当前风险记录不构成新的达成承诺。"
   },
@@ -169,8 +169,11 @@
           "macos",
           "windows"
         ],
-        "status": "pending",
-        "qualification_recorded": false
+        "status": "blocked_macos_not_executed",
+        "qualification_recorded": false,
+        "producer_commit": "0b9f79caed8c574420b5c7a54b6a3639fb0c842a",
+        "run_id": 46427586203,
+        "evidence": "native_qualification_chain.batch58_core"
       }
     ],
     "satisfied": false,
@@ -578,7 +581,35 @@
       }
     },
     "batch58_core": {
-      "status": "pending"
+      "status": "blocked",
+      "producer_commit": "0b9f79caed8c574420b5c7a54b6a3639fb0c842a",
+      "run_id": 46427586203,
+      "run_attempt": 1,
+      "run_url": "https://github.com/msly/yavo/actions/runs/46427586203",
+      "conclusion": "failure",
+      "evidence": {
+        "path": "compiler/validation/batch58-native-core-2026-11-30.json",
+        "bytes": 120434,
+        "sha256": "130168d87e844c7a7a93b4746c136eda48c4facb66bb26ec8efde40e51ecfa59"
+      },
+      "qualified_platforms": [
+        "linux",
+        "windows"
+      ],
+      "pending_platforms": [
+        "macos"
+      ],
+      "macos_status": "not_executed_runner_unavailable",
+      "needs_user_action": {
+        "reason": "The macOS hosted runner was never acquired; the authorized job-only rerun request received HTTP 403 and was not accepted.",
+        "action": "An operator with GitHub Actions rerun permission must rerun only Native macOS arm64 for this same producer, then return control for its six-receipt verification.",
+        "job_url": "https://github.com/msly/yavo/actions/runs/46427586203/job/141878553849",
+        "job_id": 141878553849,
+        "head_sha": "0b9f79caed8c574420b5c7a54b6a3639fb0c842a",
+        "rerun_linux_windows": false,
+        "push_new_commit": false,
+        "automatic_further_retries": false
+      }
     }
   },
   "packages": [
@@ -642,7 +673,7 @@
     {
       "id": "SH3-03",
       "name": "完整元组（按stage0已有范围）",
-      "status": "local_acceptance_mapped_native_pending",
+      "status": "blocked_native_macos_qualification",
       "baseline_batches": [
         54,
         58
@@ -661,7 +692,7 @@
       "tuple55_reject": 21,
       "current_tuple55_independent_U": 0,
       "remaining": [
-        "55 Full + 56/57/58三平台Core资格链闭合（55已过）"
+        "第58批macOS原生Core实际通过并绑定回执；其他前序资格已闭合。"
       ],
       "closure_condition": "closure_rule",
       "attribution": "公共owned pattern alias归01/02；一般Heap/方法/闭包归独立能力，沿用57路线图分工；未通过重定义标准排除Tuple自身缺口。",
@@ -775,9 +806,8 @@
   "sh3_03_acceptance": {
     "schema": "yavo-batch58-sh3-03-acceptance-map/1",
     "recorded_at_utc": "2026-11-30T12:39:34.596490+00:00",
-    "status": "local_acceptance_mapped_native_pending",
+    "status": "local_and_two_native_platforms_qualified_macos_blocked",
     "work_package": "SH3-03",
-    "completed_work_packages_unchanged": 0,
     "decision": {
       "local_scope_mapping_complete": true,
       "native_core58_qualified": false,
@@ -785,16 +815,17 @@
       "other_packages_closed": [],
       "basis": "按既有roadmap的Copy/拥有字段、已支持元数、已交付容器/结构组合、参数返回、投影及析构标准逐项绑定机制与实证；独立Heap/方法和公共模式别名范围沿用57明确分工，不因模型零U而判关闭。",
       "can_close_after_required_native_chain_passes": true,
-      "qualification_condition": "55 Full + 56/57/58三平台Core完整链闭合；当前仅55 Full已完整通过。",
+      "qualification_condition": "55 Full及56/57三平台Core已通过；58 Linux/Windows通过，macOS未执行且重跑403。整包继续0/8，待macOS实际资格。",
       "prior_short_condition_superseded": "原临时映射的native Core58简写由本永久索引明确为完整依赖链，不单凭Core58孤立成功关闭。",
-      "native_core58_alone_sufficient": false
+      "native_core58_alone_sufficient": false,
+      "required_native_chain_qualified": false
     },
     "audit_scope": "读取既有55/57/58回执、冻结合同与当前冻结实现；只增加root授权的3输入×2编译器check-only范围控制。未构建、emit、运行新程序或扩大矩阵，未改tracked文件。",
     "qualification_layers": {
       "runtime": "历史Core记录的实际Debug/Release候选与stage0执行、stdout/stderr、alloc_check逐项复核；并保留各自producer身份。",
       "current_regression": "58最终1344项是check分类，元组相关原字节和类别均匹配；不声称这些全为58 runtime。",
       "original": "run_tuples有55双方Debug/Release真实执行；58最终sweep双方check0。",
-      "platform": "55三平台Full已过；56/57/58三平台Core链尚未闭合，当前仍0/8。"
+      "platform": "55 Full、56/57三平台Core及58 Linux/Windows已过；58 macOS未执行，当前完整工作包0/8。"
     },
     "evidence": {
       "acceptance_document": {
@@ -4418,7 +4449,8 @@
         }
       ],
       "passed": true
-    }
+    },
+    "completed_work_packages_at_local_mapping": 0
   },
   "history": {
     "batch57_closure": {
@@ -4444,12 +4476,481 @@
       "contracts": 51,
       "historical_runtime_products": 112
     },
-    "precision_transition": "tuples55_reject_result_local的55阶段0 E0303/selfhost U0001历史保留，57 Core后才双方E0303。"
+    "precision_transition": "tuples55_reject_result_local的55阶段0 E0303/selfhost U0001历史保留，57 Core后才双方E0303。",
+    "pre_native_integrated_closure": {
+      "kind": "git_blob",
+      "git_ref": "0b9f79caed8c574420b5c7a54b6a3639fb0c842a",
+      "repository_path": "compiler/validation/batch58-sh3-closure-2026-11-30.json",
+      "git_blob_oid": "2522e864700d7ef68e6e4c6b888c5d435267abd4",
+      "bytes": 173313,
+      "sha256": "3b96da1846fd8481e4b2870dadf1b5cc08bbde80a0711b78b49b2df550e8f463"
+    },
+    "original_scope_audit": {
+      "path": "/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58/types-probe/tuple-original-scope-audit.json",
+      "bytes": 25094,
+      "sha256": "d86b34a3898688a9a9fcc0843fbefe83aeca56cd621d22a74a9020beb9ea6e09"
+    }
   },
   "scope": {
-    "changes": "仅新增本永久JSON及target辅助记录；不修改ledger、HANDOFF、docs、语言源或冻结合同。",
-    "new_validation": "本次固化只读已有文件/git对象并核对身份；映射阶段新增的6项check-only范围控制已单列，无新增编译/emit/runtime矩阵。",
-    "cost_experiment": "paused_by_user_no_api_key_gate"
+    "cost_experiment": "paused_by_user_no_api_key_gate",
+    "original_mapping_changes": "仅新增本永久JSON及target辅助记录；不修改ledger、HANDOFF、docs、语言源或冻结合同。",
+    "original_mapping_validation": "本次固化只读已有文件/git对象并核对身份；映射阶段新增的6项check-only范围控制已单列，无新增编译/emit/runtime矩阵。",
+    "current_update": "仅记录已取得的两平台资格、macOS容量取消和重跑403；当前0/8不变，未改写语言源、原稿、合同或历史运行产品。"
   },
-  "acceptance_document_scope": "绑定58实施前继承的57验收标准Git快照；本报告状态更新不会重定义这7项标准。当前工作树roadmap由root同步报告状态，避免将旧hash错误绑定到其可变路径。"
+  "acceptance_document_scope": "绑定58实施前继承的57验收标准Git快照；本报告状态更新不会重定义这7项标准。当前工作树roadmap由root同步报告状态，避免将旧hash错误绑定到其可变路径。",
+  "original_scope_audit": {
+    "schema": "yavo-batch58-tuple-original-scope-audit/1",
+    "recorded_at_utc": "2026-11-30T13:20:16.695329+00:00",
+    "scope": "只读Git对象、既有规范/交付边界/冻结回执；没有新编译、check、emit或程序执行；仅写本ignored审计JSON。",
+    "conclusion": {
+      "original_sh3_03_title": "完整元组（按stage0已支持范围）",
+      "unit_and_explicit_singleton_exclusions_predate_sh3_implementation": true,
+      "basis": "原始52路线图已限定“约定的stage0语义”“按stage0已支持范围”“任意已支持元数”；更早43交付文档逐项写明Unit元素E0001、推断singleton支持、显式singleton类型E0020；初始stage0 Tuple P0也冻结Unit元素拒绝。结论来自原始范围与先前显式交付边界，不只来自当前两端同拒绝。",
+      "qualification_limit": "可以作为原约定stage0范围的闭包依据；不能将其扩写成完整Yavo语言规范已实现或全部规范冲突已解决。",
+      "counting_condition": "仍须55Full和56/57/58三平台Core全部qualified才可计SH3-03完成；本审计不改变当前计数。"
+    },
+    "commit_timeline": {
+      "roadmap": {
+        "commit": "9f350b2a5a3e221c9ce64de6b17bca998abd6bc4",
+        "authored_at": "2026-11-27T09:59:10-08:00",
+        "committed_at": "2026-11-27T09:59:10-08:00",
+        "subject": "Rebalance selfhost validation and planning; fix integer radix lexer"
+      },
+      "tuple43": {
+        "commit": "7a2d08fe34fd93b297ec1ab8ffbc8fc7902988f1",
+        "authored_at": "2026-11-25T22:59:14-08:00",
+        "committed_at": "2026-11-25T22:59:14-08:00",
+        "subject": "selfhost: Copy tuples and unit-conversion application gate"
+      },
+      "stage0_tuple": {
+        "commit": "f0b812636e08be34c3a54645682520198af6ce03",
+        "authored_at": "2026-11-19T01:16:05-08:00",
+        "committed_at": "2026-11-19T01:16:05-08:00",
+        "subject": "feat(p1): tuples (types, literals, t.0, let (a, b) = t)"
+      },
+      "pre58": {
+        "commit": "67f4a5fbf88773ae53db6672128cb350dfc25e49",
+        "authored_at": "2026-11-30T03:25:08-08:00",
+        "committed_at": "2026-11-30T03:25:08-08:00",
+        "subject": "docs: freeze generic-instantiation design for batch 58"
+      },
+      "frozen58": {
+        "commit": "5444e0c62fc9714536bb049c5f68318e48713d0d",
+        "authored_at": "2026-11-30T04:55:59-08:00",
+        "committed_at": "2026-11-30T04:55:59-08:00",
+        "subject": "feat: deliver batch 58 shared generic instances and aggregate closure"
+      }
+    },
+    "original_sources": {
+      "initial_roadmap": {
+        "identity": {
+          "kind": "git_blob",
+          "git_ref": "9f350b2a5a3e221c9ce64de6b17bca998abd6bc4",
+          "repository_path": "docs/sh3-roadmap.md",
+          "git_blob_oid": "7d5b4b0b7bb7d4c54b3c65d7e38c03892a8389e8",
+          "bytes": 4954,
+          "sha256": "3ed68cacadf68b100538c5da54c0e09d12190ba7bd6d4538a68bff359ab7b661"
+        },
+        "passages": [
+          {
+            "line_start": 1,
+            "line_end": 16,
+            "text": "# SH-3 接替清单（2026-11-28）\n\nSH-2 固定点已完成，SH-4 独立应用 3/3。SH-3 的结束条件是 selfhost 覆盖约定的 stage0 语义和日常工具链，并成为默认入口；125/394 是语料入口覆盖，不能替代此验收。\n\n下表是按完整工作包安排的估计；相互依赖允许并行，批次不是性能/功能承诺。每完成一包，用原语料阻塞集合重排剩余工作，不以首错路径数承诺增量。\n\n| 剩余项 | 验收标准 | 估计批次 |\n| --- | --- | --- |\n| 用户 enum＋通用 match | 用户无/有载荷枚举；表达式/语句 match；穷尽、重复分支、名义类型；载荷移动/借用与分支清理；标准 Error 全部迁入同一路径 | 53–55 |\n| Optional/Result 模式和拥有载荷 | 原语料需要的拥有/嵌套 payload、字段/容器、匹配、try/catch 与提前退出；正向原稿通过，错误码/资源拒绝用例无回退 | 54–57 |\n| 完整元组（按 stage0 已支持范围） | Copy/拥有字段、任意已支持元数、容器元素、结构字段、参数/返回、字段投影及析构；Copy Vec 作为共同布局/生命周期的一部分 | 55–58 |\n| 泛型与接口 | stage0 已有泛型函数/结构、约束与接口调用；单态化、所有权与 Send/Sync 规则一致；未实例化函数等既定边界明确 | 57–61 |\n| 其余原语料语义与库缺口 | 按完整集合推进数值/Map/Set、方法/闭包、并发等；固定 394 个 stage0 接受入口逐个有结论；严格子集 0 越界、0 已支持退步；源码/模块图去重同时报告 | 59–64，按扫描结果再估 |\n| 日常构建与分发 | 原生 build/run JSON、锁定后端安装/离线、交叉目标、缓存/PCH；干净目录独立构建，三平台原生执行；默认命令不偷偷委托 Rust 前端 | 60–64 |\n| 现有工具入口与结构化诊断 | 对齐 stage0 已交付的 check/fix/verify/allocations/toolchain；明确错误码、源范围、多文件与 stdout 协议；outline/type-at/explain/doc/audit 仍按原产品路线另列，不能冒充 stage0 已有能力 | 62–65 |\n| 默认接替与平台收口 | 干净检出由 selfhost 完成自身和既有应用的常规开发；完整门通过；回滚入口保留；Windows/macOS 各套件缺口逐项关闭或列明不适用 | 65–66 |"
+          }
+        ]
+      },
+      "tuple43_readme": {
+        "identity": {
+          "kind": "git_blob",
+          "git_ref": "7a2d08fe34fd93b297ec1ab8ffbc8fc7902988f1",
+          "repository_path": "selfhost/README.md",
+          "git_blob_oid": "aae8e2881bc6c9e8ea84111fcdd64bc102c85bc0",
+          "bytes": 60225,
+          "sha256": "ba221cbd04c8c28f87a2fd0a07b291b25f88abf8ed6b206c3196503acefad1e1"
+        },
+        "passages": [
+          {
+            "line_start": 396,
+            "line_end": 401,
+            "text": "and inout. Numeric projection accepts decimal ordinals (including `.01`) and\nreports E0010 for unknown/out-of-range members. A singleton `(value,)` is inferred;\nan explicit singleton tuple type remains E0020, matching stage0. Nested, owned,\nborrowed or Optional elements, tuple fields/containers, tuple Results, references\nand destructuring are not implemented. Unit element expressions are E0001. Tuple element writes are\nrejected (E0014 through an immutable root, otherwise E0001); comparison is E0501"
+          }
+        ]
+      },
+      "tuple43_handoff": {
+        "identity": {
+          "kind": "git_blob",
+          "git_ref": "7a2d08fe34fd93b297ec1ab8ffbc8fc7902988f1",
+          "repository_path": "HANDOFF.md",
+          "git_blob_oid": "953851fb98139bb8c4a324a172ac8a2a26f03da1",
+          "bytes": 71939,
+          "sha256": "0126c71cde3b10cfde8357e3ef615eb9a55a775ae0fd0ad108a17ed1435cbabe"
+        },
+        "passages": [
+          {
+            "line_start": 350,
+            "line_end": 350,
+            "text": "- **边界与诊断**：嵌套/拥有/借用/Optional 元素、元组字段、Vec/Slice/Result 元组、引用和解构仍 U0001；unit 元素表达式 E0001。推导单元素 `(x,)` 可用，显式单元素类型 E0020。十进制数字投影（包括 `.01`）可用，越界/未知字段 E0010；同形比较 E0501、异形 E0001；元素写入经不可变根 E0014，否则 E0001。Optional 不透传隐式包装的字面量上下文：`?(byte, byte) = (1, 2)` 为 E0001，`some((1, 2))` 可接受。"
+          }
+        ]
+      },
+      "initial_stage0_tuple_errors": {
+        "identity": {
+          "kind": "git_blob",
+          "git_ref": "f0b812636e08be34c3a54645682520198af6ce03",
+          "repository_path": "compiler/tests/p0/errors_tuples.yv",
+          "git_blob_oid": "8e56f954ceb5cb010aef99331da7bd7b3e0a3488",
+          "bytes": 750,
+          "sha256": "94d44fe0aee55da838393ef82b762fec4816d3f2d7cb6fd364bbe9f27e474272"
+        },
+        "passages": [
+          {
+            "line_start": 1,
+            "line_end": 7,
+            "text": "// expect-error: E0401 15:16\n// expect-error: E0402 22:13\n// expect-error: E0001 28:21\n// expect-error: E0001 29:18\n// expect-error: E0010 30:13\n// expect-error: E0305 37:16\n// expect-error: E0001 43:17"
+          },
+          {
+            "line_start": 42,
+            "line_end": 44,
+            "text": "fn unit() {\n    let t = (1, ())\n}"
+          }
+        ]
+      },
+      "semantics_before_58": {
+        "identity": {
+          "kind": "git_blob",
+          "git_ref": "67f4a5fbf88773ae53db6672128cb350dfc25e49",
+          "repository_path": "docs/semantics.md",
+          "git_blob_oid": "cb5e163db54c061b0752a57880954622f49f378d",
+          "bytes": 34259,
+          "sha256": "33c33e8a8a8c951bb983c1908e6843e6a3d91d240edc53f889367a3e55b0b94d"
+        },
+        "passages": [
+          {
+            "line_start": 44,
+            "line_end": 44,
+            "text": "- **C5 模式匹配的所有权。** 对已有位置（变量、字段、集合元素）做匹配时，按访问权限借用其中的值；对拥有的临时结果（如 `ch.recv()`、`v.pop()`、函数返回值）做匹配时，可以把其中的值移出来。要消费一个已有的可选变量，写 `match take(&opt)`。这是禁止部分移动的限定例外：对完整拥有的临时可选值、结果值、枚举或元组做解包，可以移出其有效载荷。直接从普通字段、`Box` 内容或集合元素移出非 Copy 值一律禁止，即使外层对象由当前函数唯一拥有。已有位置仍用 `take`、`replace`、`swap`，或复制/借用；不启用 Rust 式任意部分移动。实现了用户 Drop 的类型不能被模式解体。"
+          },
+          {
+            "line_start": 48,
+            "line_end": 48,
+            "text": "- **C8 字段和整体移动。** `sink` 可以接收整个拥有变量；不能因此允许 `sink` 接收非 Copy 字段。`let (a, b) = pair` 对已有位置按 C5 借用，`let (a, b) = makePair()` 可消费完整临时元组。`Box` 可整个移动，但不增加直接取出其内容或字段的特殊语法。"
+          }
+        ]
+      },
+      "compiler_readme_before_58": {
+        "identity": {
+          "kind": "git_blob",
+          "git_ref": "67f4a5fbf88773ae53db6672128cb350dfc25e49",
+          "repository_path": "compiler/README.md",
+          "git_blob_oid": "4df60f385a5b50b4a157202cc0e4a7813bbec811",
+          "bytes": 97990,
+          "sha256": "5b3c62f9b49893ef53716ffa3c91c2a2f2a53ed1f81d11c9beb9b12ee3407d6e"
+        },
+        "passages": [
+          {
+            "line_start": 1023,
+            "line_end": 1042,
+            "text": "### Tuples\n\nSupported (cheat sheet Â§2; semantic table E2, V10, rule 8):\n\n- Tuple types `(A, B, ...)` in signatures, fields, collections and optionals; literals\n  `(a, b)`; elements `t.0`, `t.1` (also nested: `t.0.1`); `let (a, b) = t` and\n  `var (a, b) = t`, with `_` dropping that element at once.\n- A tuple is copyable when all elements are, and needs dropping when any element does\n  (elements are dropped in reverse order). Moving a non-copyable element out of a tuple\n  variable is `E0401` (no partial moves); destructure with `let (a, b) = t` instead, which\n  consumes the whole tuple.\n- A tuple holding a view (`(str, int)`) carries a borrow: it may be a local, a parameter or\n  a return value with `of`, and its elements keep the tuple's sources.\n- Not yet: assigning to an element (`t.0 = x`), tuples as `Map` keys, comparing tuples with\n  `==`/`<`, printing a whole tuple, tuple patterns in `match`/`for`.\n\nCode generation: each tuple type is a C struct with members `f0`, `f1`, ... defined before\nits first use, with drop and clone helpers when needed. The lexer never reads a number after\n`.` as a float, so `t.0.1` is two element accesses. Tests: `tests/p0/run_tuples.yv`,\n`tests/p0/errors_tuples.yv` (7 errors)."
+          }
+        ]
+      },
+      "stage0_frozen_checker": {
+        "identity": {
+          "kind": "git_blob",
+          "git_ref": "5444e0c62fc9714536bb049c5f68318e48713d0d",
+          "repository_path": "compiler/src/check.rs",
+          "git_blob_oid": "0733701f7afa2d7b4c420b07ec577ff5d059007b",
+          "bytes": 459657,
+          "sha256": "54833d9d2e4308a8ea376195c7e32c43ae67fafa869ffc4e878016391d988dbd"
+        },
+        "passages": [
+          {
+            "line_start": 5275,
+            "line_end": 5308,
+            "text": "            StmtKind::LetTuple { mutable, names, init } => {\n                let init = self.expr(init, None, cx);\n                let elems = match init.ty {\n                    Ty::Tuple(t) => tuple_elems(t),\n                    Ty::Error => return None,\n                    other => {\n                        self.diags.error(\"E0001\", init.span, format!(\"`let (...)` needs a tuple, found `{other}`\"));\n                        return None;\n                    }\n                };\n                if elems.len() != names.len() {\n                    self.diags.error(\n                        \"E0001\",\n                        init.span,\n                        format!(\"this tuple has {} but the pattern names {}\", plural(elems.len(), \"element\"), names.len()),\n                    );\n                    return None;\n                }\n                let init = self.consume(init, cx);\n                let loans = if init.ty.carries_borrow() { self.loans_of(&init, cx) } else { Vec::new() };\n                let kind = if *mutable { LocalKind::Var } else { LocalKind::Let };\n                let mut locals = Vec::new();\n                for ((name, sp), ty) in names.iter().zip(elems) {\n                    if name == \"_\" {\n                        locals.push(None);\n                        continue;\n                    }\n                    let local = self.declare(cx, name, *sp, ty, kind);\n                    if ty.carries_borrow() {\n                        self.store_loans(cx, local, loans.clone(), init.span, true);\n                    }\n                    locals.push(Some(local));\n                }\n                HStmtKind::LetTuple { locals, init }"
+          }
+        ]
+      },
+      "selfhost_frozen_codegen": {
+        "identity": {
+          "kind": "git_blob",
+          "git_ref": "5444e0c62fc9714536bb049c5f68318e48713d0d",
+          "repository_path": "selfhost/codegen.yv",
+          "git_blob_oid": "500329e168f4ff3a955c83b9107022d640bd6dff",
+          "bytes": 250898,
+          "sha256": "5bb306da745084a346cf0a0abe2ef3b3140afb2b1379665372c75242919f5614"
+        },
+        "passages": [
+          {
+            "line_start": 4606,
+            "line_end": 4637,
+            "text": "fn tupleBinding(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, s: Statement) -> Flow {\n    let expected = types.resolveLocalIn(&reg, p, ts, s.annotation, g.env)\n    g.jumpExpr = s.expr\n    let initial = emitExpected(&g, p, ts, &reg, s.expr, expected)\n    g.jumpExpr = -1\n    if initial.ty.kind != .Tuple {\n        lexer.fail(ts, s.token, \"E0001\", \"tuple destructuring requires a tuple value\")\n    }\n    if types.tupleCount(reg, initial.ty) != s.nameCount {\n        lexer.fail(ts, s.token, \"E0001\", \"tuple destructuring arity does not match the value\")\n    }\n    let source = normalizeBorrow(&g, initial)\n    let taken = takeValue(&g, reg, ts, s.token, source)\n    for field in 0..s.nameCount {\n        let token = p.lists[s.nameStart + field]\n        if ts[token].text != \"_\" {\n            let ty = types.tupleElement(reg, taken.ty, field)\n            declare(&g, p, ts, reg, token, ty, s.mutable, false, false)\n            let index = g.locals.len() - 1\n            storeBorrow(&g, reg, ts, token, index, valueBorrow(taken), true, false)\n            emit(&g, format(\"${types.cType(ty)} v_${token} = (${taken.name}).f_${field};\"))\n            if !types.isCopy(reg, ty) {\n                emit(&g, format(\"(${taken.name}).f_${field} = (${types.cType(ty)}){0};\"))\n            }\n        }\n    }\n    if types.needsDrop(reg, taken.ty) {\n        dropValue(&g, reg, taken.ty, taken.name)\n        zeroValue(&g, reg, taken)\n    }\n    return Flow{}\n}"
+          }
+        ]
+      },
+      "tuple_move_reuse_contract": {
+        "identity": {
+          "kind": "git_blob",
+          "git_ref": "5444e0c62fc9714536bb049c5f68318e48713d0d",
+          "repository_path": "selfhost/tests/tuples55/reject_move_twice.yv",
+          "git_blob_oid": "1b0b826ae57de62d8c10b712b079f5e5111bd82a",
+          "bytes": 135,
+          "sha256": "ff5aafc994e0e3752547fe9927dbcfed052141ca513f568a93d40d576a807d5e"
+        },
+        "source_text": "fn main() {\n    let tuple = ((\"owner\".toString(), [1, 2]), 3)\n    let (first, _) = tuple\n    println(first.0)\n    println(tuple.0.0)\n}\n"
+      }
+    },
+    "original_criteria_mapping": [
+      {
+        "original_item": "Copy/拥有字段",
+        "mapped_criterion": "03-01",
+        "basis": "原始roadmap逐字包含；动态类型/性质与Copy、拥有正反例在冻结映射中。"
+      },
+      {
+        "original_item": "任意已支持元数",
+        "mapped_criterion": "03-02",
+        "basis": "原始roadmap已经用“已支持”限定元数；43预先记载推断singleton支持/显式singleton type E0020，不能把二者混成一个不支持项。"
+      },
+      {
+        "original_item": "容器元素",
+        "mapped_criterion": "03-03",
+        "basis": "原始roadmap逐字包含，并明确Copy Vec走共同布局/生命周期；已有Vec/Slice及组合载荷证据保留，独立容器能力边界不因本审查改写。"
+      },
+      {
+        "original_item": "结构字段",
+        "mapped_criterion": "03-04",
+        "basis": "原始roadmap逐字包含；Named/组合载荷采用共同按值依赖与生命周期。"
+      },
+      {
+        "original_item": "参数/返回",
+        "mapped_criterion": "03-05",
+        "basis": "原始roadmap逐字包含；sink、默认只读与借用来源合同保留。"
+      },
+      {
+        "original_item": "字段投影",
+        "mapped_criterion": "03-06",
+        "basis": "原始roadmap逐字包含；嵌套、引用、拥有字段投影及拒绝合同保留。"
+      },
+      {
+        "original_item": "析构；Copy Vec作为共同布局/生命周期的一部分",
+        "mapped_criterion": "03-07",
+        "basis": "原始roadmap逐字包含；解构/丢弃/早退/递归析构按既有原型合同验证，不声称语义候选C8冲突已消解。"
+      }
+    ],
+    "unit_arity_interpretation": [
+      {
+        "form": "((), 1) / ((), int)",
+        "original_boundary": "Unit元素E0001",
+        "prior_evidence": [
+          "initial_stage0_tuple_errors",
+          "tuple43_readme",
+          "tuple43_handoff"
+        ],
+        "decision": "工作包开始前已明确不在原型合法Tuple元素范围；不是58才追加的排除。"
+      },
+      {
+        "form": "(int,) type annotation",
+        "original_boundary": "E0020",
+        "prior_evidence": [
+          "tuple43_readme",
+          "tuple43_handoff"
+        ],
+        "decision": "显式singleton类型不属于原有可用类型语法；不以该结论排除推断singleton值。"
+      },
+      {
+        "form": "(value,) inferred expression",
+        "original_boundary": "accepted",
+        "prior_evidence": [
+          "tuple43_readme",
+          "tuple43_handoff"
+        ],
+        "decision": "属于原验收范围，58已经保留并以先前6项check-only控制中的正例确认。"
+      },
+      {
+        "form": "()",
+        "original_boundary": "Unit syntax, distinct from Tuple",
+        "decision": "空Unit自身可作函数返回；不能把禁止Unit作Tuple成员泛化为Unit整体未实现。"
+      }
+    ],
+    "language_spec_caveat": {
+      "document": "docs/semantics.md",
+      "finding": "已检查的规范候选没有逐条声明Unit成员/显式singleton类型语法规则；本报告不伪造一条规范级禁止条款。已有SH3工作包明确采用stage0既有支持范围，其原型边界在43交付文档中先行固定。"
+    },
+    "documentation_debt": {
+      "id": "tuple-existing-place-destructure-c8-vs-prototype",
+      "status": "unresolved_documentation_and_language_contract_alignment",
+      "normative_text_source": "original_sources.semantics_before_58",
+      "prototype_text_source": "original_sources.compiler_readme_before_58",
+      "contradiction": "semantics C8写已有位置的let(a,b)=pair按C5借用；compiler/README写同一解构consumes the whole tuple。二者不能同时描述同一非Copy拥有变量行为。",
+      "actual_frozen_behavior": "stage0 StmtKind::LetTuple在元数检查后调用consume(init)，selfhost tupleBinding调用takeValue并移出字段；非Copy拥有Tuple整体被消费，再读原Tuple属于E0402。Copy Tuple复制；借用来源仍随结果传播。",
+      "existing_contract_evidence": {
+        "id": "tuples55_reject_move_twice",
+        "kind": "reject",
+        "source": {
+          "path": "/data1/workspace/github/workspace/yavo-batch58/selfhost/tests/tuples55/reject_move_twice.yv",
+          "bytes": 135,
+          "sha256": "ff5aafc994e0e3752547fe9927dbcfed052141ca513f568a93d40d576a807d5e"
+        },
+        "contract": {
+          "diagnostic": "E0402"
+        },
+        "final_stage2_classification": {
+          "exit_code": 1,
+          "codes": [
+            "E0402"
+          ],
+          "passed": true
+        },
+        "core_evidence": [
+          {
+            "batch": 55,
+            "receipt": "core55",
+            "case_id": "tuples55_reject_move_twice",
+            "kind_at_time": "reject",
+            "passed": true,
+            "stage0_check_exit": 1,
+            "selfhost_check_exit": 1,
+            "stage2_check_exit": 1,
+            "selfhost_diagnostics": [
+              "E0402"
+            ],
+            "stage0_diagnostics": [
+              "E0402"
+            ]
+          }
+        ]
+      },
+      "existing_core_receipts": {
+        "core55": {
+          "path": "/data1/workspace/github/workspace/yavo/compiler/target/ci/selfhost-batch55-core-01/receipt.json",
+          "bytes": 2374199,
+          "sha256": "c39f20590e76ab3e11e98320e3b29dad5569c81cfa0dd7681bfbf304af29c4c9"
+        },
+        "core57": {
+          "path": "/data1/workspace/github/workspace/yavo-batch57/compiler/target/ci/selfhost-batch57-core-01/receipt.json",
+          "bytes": 2327472,
+          "sha256": "cc5789fe189db78d1a2bb9f33efe991cb1976d090ed1016cd49a64544ec3c29f"
+        },
+        "core58": {
+          "path": "/data1/workspace/github/workspace/yavo-batch58/compiler/target/ci/selfhost-batch58-core-02/receipt.json",
+          "bytes": 1814428,
+          "sha256": "f86b7bb603387e2db2a7a43addcf804dc834ca28c4b7cdc02b310ee52dd7cf14"
+        }
+      },
+      "classification_reason": "原工作包承诺是既有stage0范围，且prototype手册与冻结合同明确采用整体消费。该旧冲突应公开列为文档/规范对齐债，不能通过本次关闭03偷偷切换为借用解构，也不能只改C8或oracle来制造一致。",
+      "unresolved_decision": "未发现正式语言决定宣布prototype手册覆盖C8；如后续选择C8借用解构，需要独立语义变更及新验收，不属于本次纯元数据收口。",
+      "no_new_test_claim": true
+    },
+    "recommended_historical_bindings": {
+      "$.sh3_03_acceptance.evidence.delivery57": {
+        "kind": "git_blob",
+        "git_ref": "67f4a5fbf88773ae53db6672128cb350dfc25e49",
+        "repository_path": "compiler/validation/batch57-delivery-2026-11-30.json",
+        "git_blob_oid": "4c8d5c8938f607435b7b444e395a143228150ebe",
+        "bytes": 91904,
+        "sha256": "3d12dd3cb842ad56e2e782c9aa8fc43be7cf0d0d914ae5e8520f87914b317085"
+      },
+      "$.sh3_03_acceptance.evidence.delivery55": {
+        "kind": "git_blob",
+        "git_ref": "67f4a5fbf88773ae53db6672128cb350dfc25e49",
+        "repository_path": "compiler/validation/batch55-delivery-2026-11-30.json",
+        "git_blob_oid": "23ca5d6ac17a2e538f00e2815e825f2b55d9693a",
+        "bytes": 78586,
+        "sha256": "7974a6c4b68c19aca0b802b12aa11709ac771c048e7daf927d17196afecc91f4"
+      },
+      "$.sh3_03_acceptance.evidence.closure57_history": {
+        "kind": "git_blob",
+        "git_ref": "67f4a5fbf88773ae53db6672128cb350dfc25e49",
+        "repository_path": "compiler/validation/batch57-sh3-closure-2026-11-30.json",
+        "git_blob_oid": "8673bed2c626daf0403902fa733edc54db90f2e9",
+        "bytes": 15983,
+        "sha256": "ed020bc33bd7f2faa26978a77f083339ca331e751ac988585849e897c75e6827"
+      },
+      "$.history.batch57_closure": {
+        "kind": "git_blob",
+        "git_ref": "67f4a5fbf88773ae53db6672128cb350dfc25e49",
+        "repository_path": "compiler/validation/batch57-sh3-closure-2026-11-30.json",
+        "git_blob_oid": "8673bed2c626daf0403902fa733edc54db90f2e9",
+        "bytes": 15983,
+        "sha256": "ed020bc33bd7f2faa26978a77f083339ca331e751ac988585849e897c75e6827"
+      }
+    },
+    "preserve_existing_full_binding": {
+      "jsonpath": "$.native_qualification_chain.batch55_full",
+      "git_ref": "a55b0d2df92187fec46c028dfc38797d3842a1ef",
+      "producer_commit": "f457b85c5b36ab035fcac982fd6365943df19758",
+      "run_id": 46408092382,
+      "action": "保持既有Git对象绑定不变；4个新建议仅转换历史快照定位方式，不替换该最新Full资格。"
+    },
+    "native57_update_separation": {
+      "historical_binding": "$.sh3_03_acceptance.evidence.delivery57",
+      "current_qualification": "$.native_qualification_chain.batch57_core",
+      "rule": "旧3d12…SHA转为67f4 Gitblob；新native报告单独绑定run/head/回执，不能把旧SHA继续当当前工作树文件身份。"
+    }
+  },
+  "documentation_debt": {
+    "id": "tuple-existing-place-destructure-c8-vs-prototype",
+    "status": "unresolved_documentation_and_language_contract_alignment",
+    "normative_text_source": "original_sources.semantics_before_58",
+    "prototype_text_source": "original_sources.compiler_readme_before_58",
+    "contradiction": "semantics C8写已有位置的let(a,b)=pair按C5借用；compiler/README写同一解构consumes the whole tuple。二者不能同时描述同一非Copy拥有变量行为。",
+    "actual_frozen_behavior": "stage0 StmtKind::LetTuple在元数检查后调用consume(init)，selfhost tupleBinding调用takeValue并移出字段；非Copy拥有Tuple整体被消费，再读原Tuple属于E0402。Copy Tuple复制；借用来源仍随结果传播。",
+    "existing_contract_evidence": {
+      "id": "tuples55_reject_move_twice",
+      "kind": "reject",
+      "source": {
+        "path": "/data1/workspace/github/workspace/yavo-batch58/selfhost/tests/tuples55/reject_move_twice.yv",
+        "bytes": 135,
+        "sha256": "ff5aafc994e0e3752547fe9927dbcfed052141ca513f568a93d40d576a807d5e"
+      },
+      "contract": {
+        "diagnostic": "E0402"
+      },
+      "final_stage2_classification": {
+        "exit_code": 1,
+        "codes": [
+          "E0402"
+        ],
+        "passed": true
+      },
+      "core_evidence": [
+        {
+          "batch": 55,
+          "receipt": "core55",
+          "case_id": "tuples55_reject_move_twice",
+          "kind_at_time": "reject",
+          "passed": true,
+          "stage0_check_exit": 1,
+          "selfhost_check_exit": 1,
+          "stage2_check_exit": 1,
+          "selfhost_diagnostics": [
+            "E0402"
+          ],
+          "stage0_diagnostics": [
+            "E0402"
+          ]
+        }
+      ]
+    },
+    "existing_core_receipts": {
+      "core55": {
+        "path": "/data1/workspace/github/workspace/yavo/compiler/target/ci/selfhost-batch55-core-01/receipt.json",
+        "bytes": 2374199,
+        "sha256": "c39f20590e76ab3e11e98320e3b29dad5569c81cfa0dd7681bfbf304af29c4c9"
+      },
+      "core57": {
+        "path": "/data1/workspace/github/workspace/yavo-batch57/compiler/target/ci/selfhost-batch57-core-01/receipt.json",
+        "bytes": 2327472,
+        "sha256": "cc5789fe189db78d1a2bb9f33efe991cb1976d090ed1016cd49a64544ec3c29f"
+      },
+      "core58": {
+        "path": "/data1/workspace/github/workspace/yavo-batch58/compiler/target/ci/selfhost-batch58-core-02/receipt.json",
+        "bytes": 1814428,
+        "sha256": "f86b7bb603387e2db2a7a43addcf804dc834ca28c4b7cdc02b310ee52dd7cf14"
+      }
+    },
+    "classification_reason": "原工作包承诺是既有stage0范围，且prototype手册与冻结合同明确采用整体消费。该旧冲突应公开列为文档/规范对齐债，不能通过本次关闭03偷偷切换为借用解构，也不能只改C8或oracle来制造一致。",
+    "unresolved_decision": "未发现正式语言决定宣布prototype手册覆盖C8；如后续选择C8借用解构，需要独立语义变更及新验收，不属于本次纯元数据收口。",
+    "no_new_test_claim": true
+  }
 }

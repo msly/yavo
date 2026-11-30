@@ -1,0 +1,2548 @@
+{
+  "schema": "yavo-frontend-regression-analysis/1",
+  "batch": 58,
+  "status": "open_regression_signal",
+  "recorded_at_utc": "2026-11-30T13:33:11.658169+00:00",
+  "scope": {
+    "measurement": "stage2 emit-c self-compilation; process wall time with allocation checking enabled",
+    "analysis_mode": "read-only analysis of existing native CI receipts and exact Git source objects",
+    "new_compilation_or_timing_samples": false,
+    "shared_server_performance_samples": false,
+    "source_modifications": false,
+    "ci_trigger_or_api_poll": false,
+    "not_the_small_program_compile_p50_200ms_target": true,
+    "performance_goal_evaluated": false,
+    "closure": "Open: signal and algorithmic work are established; hot-path fractions and controlled performance recovery are not measured."
+  },
+  "finding": {
+    "regression_signal": "56→57 三平台五样本区间完全分离；Linux同CPU型号、核数和镜像、相近loadavg下由56.832ms升至694.652ms。此信号需处理，不能用runner不同直接消解。",
+    "strongest_static_candidate": "57把lastNameUse扩大到每个参数和局部声明；它仍线性扫描整个Program.expressions，局部token范围只在扫描内过滤。",
+    "confirmed_mechanisms_not_quantified_hotspots": [
+      "声明×全程序表达式扫描",
+      "跨函数累积来源集合的线性intern与临时Vec分配",
+      "loop replay复制来源arena并再次执行声明和借用检查",
+      "读写访问时遍历活动局部的来源与活性"
+    ],
+    "causal_status": "未运行计数、剖析或同runner同输入配对；不把观测倍数分配给某一个函数，也不把macOS负载或CPU型号差异当作已证因果。",
+    "next_priority": "第59批先做等价Name使用位置索引，保留借用合法性与清理语义；独立runner验证相同输入的56/57差异及当前版本/修复版恢复幅度。"
+  },
+  "producer_bindings": {
+    "56": {
+      "native_index": {
+        "path": "compiler/validation/batch56-native-core-2026-11-30.json",
+        "bytes": 147465,
+        "sha256": "17656d9ca27eb4ff2031d9f90b924edcb943dce6edf4bca086846087592c744d"
+      },
+      "run_id": 46421823045,
+      "head_sha": "e80ac31878f6dcd9f6fb806f0338a4f4d24b3e6b",
+      "run_url": "https://github.com/msly/yavo/actions/runs/46421823045",
+      "finished_at": "2026-11-30T12:52:26Z",
+      "recorded_at_utc": "2026-11-30T12:58:03.077113+00:00"
+    },
+    "57": {
+      "native_index": {
+        "path": "compiler/validation/batch57-native-core-2026-11-30.json",
+        "bytes": 148546,
+        "sha256": "a816d649f2954a9a8be57dd4fd3a8d9e75db529bef213e539120ec8188474d74"
+      },
+      "run_id": 46424861384,
+      "head_sha": "ec164a771056c98ebdc3c1bfe855240b0174e5f3",
+      "run_url": "https://github.com/msly/yavo/actions/runs/46424861384",
+      "finished_at": "2026-11-30T13:15:33Z",
+      "recorded_at_utc": "2026-11-30T13:17:53.599178+00:00"
+    }
+  },
+  "measurement_observations": {
+    "56": {
+      "linux": {
+        "native_index_json_pointer": "/platforms/linux/metrics",
+        "environment_qualification": {
+          "status": "github_hosted_observation",
+          "github_hosted": true,
+          "run_id": "46421823045",
+          "run_attempt": "1",
+          "head_sha": "e80ac31878f6dcd9f6fb806f0338a4f4d24b3e6b",
+          "runner_os": "Linux",
+          "runner_arch": "X64",
+          "runner_name": "GitHub Actions 1000001294",
+          "image_os": "ubuntu24",
+          "image_version": "20261122.23.1",
+          "cpu_model": "Intel(R) Xeon(R) 6975P-C",
+          "cpu_model_source": "/proc/cpuinfo",
+          "cpu_count": 4,
+          "affinity": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "isolation_evidence": "separate GitHub job; no per-sample foreign-build audit",
+          "eligible_for_controlled_performance_trend": false
+        },
+        "compiler": {
+          "path": "/home/runner/work/yavo/yavo/compiler/target/ci/selfhost/run-7nv2pr3s/stages/stage2/yavo-selfhost",
+          "bytes": 765320,
+          "sha256": "64aa2bca53c5a459f572e7c6261aab3c0693f576a4f73f3a58aaa0ee10bd1ddd"
+        },
+        "source": "/home/runner/work/yavo/yavo/compiler/target/ci/selfhost/run-7nv2pr3s/selfhost-src/main.yv",
+        "generated_c": {
+          "path": "/home/runner/work/yavo/yavo/compiler/target/ci/selfhost/run-7nv2pr3s/stages/stage3/yavo-selfhost.c",
+          "bytes": 1550746,
+          "sha256": "68f0c54f6252f6e48e9b8f3a05aae9dca1a9a7395043fc14d269402e47488817"
+        },
+        "argv_first_sample": [
+          "/home/runner/work/yavo/yavo/compiler/target/ci/selfhost/run-7nv2pr3s/stages/stage2/yavo-selfhost",
+          "emit-c",
+          "/home/runner/work/yavo/yavo/compiler/target/ci/selfhost/run-7nv2pr3s/selfhost-src/main.yv",
+          "-o",
+          "/home/runner/work/yavo/yavo/compiler/target/ci/selfhost/metrics-gnue3yhw/sample-1.c"
+        ],
+        "cwd": "/home/runner/work/yavo/yavo",
+        "environment": {
+          "YAVO_NO_CACHE": "1",
+          "YAVO_ALLOC_CHECK": "1"
+        },
+        "warmup": {
+          "elapsed_seconds": 0.057647911999993084,
+          "peak_process_memory_bytes": 30564352,
+          "host_before": {
+            "timestamp_utc": "2026-11-30T12:48:46.257157+00:00",
+            "load_average": [
+              1.09326171875,
+              0.6279296875,
+              0.2529296875
+            ]
+          },
+          "host_after": {
+            "timestamp_utc": "2026-11-30T12:48:46.315459+00:00",
+            "load_average": [
+              1.09326171875,
+              0.6279296875,
+              0.2529296875
+            ]
+          }
+        },
+        "samples": [
+          {
+            "ordinal": 1,
+            "elapsed_seconds": 0.05693669099997578,
+            "peak_process_memory_bytes": 30568448,
+            "host_before": {
+              "timestamp_utc": "2026-11-30T12:48:46.316894+00:00",
+              "load_average": [
+                1.09326171875,
+                0.6279296875,
+                0.2529296875
+              ]
+            },
+            "host_after": {
+              "timestamp_utc": "2026-11-30T12:48:46.374419+00:00",
+              "load_average": [
+                1.09326171875,
+                0.6279296875,
+                0.2529296875
+              ]
+            }
+          },
+          {
+            "ordinal": 2,
+            "elapsed_seconds": 0.05674643000000401,
+            "peak_process_memory_bytes": 30564352,
+            "host_before": {
+              "timestamp_utc": "2026-11-30T12:48:46.376022+00:00",
+              "load_average": [
+                1.09326171875,
+                0.6279296875,
+                0.2529296875
+              ]
+            },
+            "host_after": {
+              "timestamp_utc": "2026-11-30T12:48:46.433374+00:00",
+              "load_average": [
+                1.09326171875,
+                0.6279296875,
+                0.2529296875
+              ]
+            }
+          },
+          {
+            "ordinal": 3,
+            "elapsed_seconds": 0.05683225499998912,
+            "peak_process_memory_bytes": 30564352,
+            "host_before": {
+              "timestamp_utc": "2026-11-30T12:48:46.434931+00:00",
+              "load_average": [
+                1.09326171875,
+                0.6279296875,
+                0.2529296875
+              ]
+            },
+            "host_after": {
+              "timestamp_utc": "2026-11-30T12:48:46.492328+00:00",
+              "load_average": [
+                1.09326171875,
+                0.6279296875,
+                0.2529296875
+              ]
+            }
+          },
+          {
+            "ordinal": 4,
+            "elapsed_seconds": 0.05689458099999456,
+            "peak_process_memory_bytes": 30568448,
+            "host_before": {
+              "timestamp_utc": "2026-11-30T12:48:46.494136+00:00",
+              "load_average": [
+                1.09326171875,
+                0.6279296875,
+                0.2529296875
+              ]
+            },
+            "host_after": {
+              "timestamp_utc": "2026-11-30T12:48:46.551698+00:00",
+              "load_average": [
+                1.09326171875,
+                0.6279296875,
+                0.2529296875
+              ]
+            }
+          },
+          {
+            "ordinal": 5,
+            "elapsed_seconds": 0.056630552000001444,
+            "peak_process_memory_bytes": 30568448,
+            "host_before": {
+              "timestamp_utc": "2026-11-30T12:48:46.553321+00:00",
+              "load_average": [
+                1.09326171875,
+                0.6279296875,
+                0.2529296875
+              ]
+            },
+            "host_after": {
+              "timestamp_utc": "2026-11-30T12:48:46.610516+00:00",
+              "load_average": [
+                1.09326171875,
+                0.6279296875,
+                0.2529296875
+              ]
+            }
+          }
+        ],
+        "sample_output_paths": [
+          "/home/runner/work/yavo/yavo/compiler/target/ci/selfhost/metrics-gnue3yhw/sample-1.c",
+          "/home/runner/work/yavo/yavo/compiler/target/ci/selfhost/metrics-gnue3yhw/sample-2.c",
+          "/home/runner/work/yavo/yavo/compiler/target/ci/selfhost/metrics-gnue3yhw/sample-3.c",
+          "/home/runner/work/yavo/yavo/compiler/target/ci/selfhost/metrics-gnue3yhw/sample-4.c",
+          "/home/runner/work/yavo/yavo/compiler/target/ci/selfhost/metrics-gnue3yhw/sample-5.c"
+        ],
+        "p50_ms": 56.83225499998912,
+        "p95_ms": 56.93669099997578,
+        "min_ms": 56.630552000001444,
+        "max_ms": 56.93669099997578,
+        "peak_process_memory_bytes": 30568448,
+        "all_five_exit_zero_not_timed_out_match_fixed_point": true,
+        "input_changes": [],
+        "scope": "stage2 emit-c of the compiler itself; separate native backend observation",
+        "cache": "Yavo frontend cache disabled; existing OS and Zig caches; not cold builds",
+        "memory_scope": "Windows: GetProcessMemoryInfo PeakWorkingSetSize of the retained waited-child handle; POSIX: wait4 ru_maxrss of the waited child (Python launcher floor can remain). Both are single-process OS peaks, not a process-tree sum; the measurement process does not parse the Full receipt; null and explicit reason on unavailable queries",
+        "formal_small_program_target_evaluated": false
+      },
+      "macos": {
+        "native_index_json_pointer": "/platforms/macos/metrics",
+        "environment_qualification": {
+          "status": "github_hosted_observation",
+          "github_hosted": true,
+          "run_id": "46421823045",
+          "run_attempt": "1",
+          "head_sha": "e80ac31878f6dcd9f6fb806f0338a4f4d24b3e6b",
+          "runner_os": "macOS",
+          "runner_arch": "ARM64",
+          "runner_name": "GitHub Actions 1000001296",
+          "image_os": "macos15",
+          "image_version": "20261123.0558.1",
+          "cpu_model": "Apple M1 (Virtual)",
+          "cpu_model_source": "sysctl machdep.cpu.brand_string",
+          "cpu_count": 3,
+          "affinity": null,
+          "isolation_evidence": "separate GitHub job; no per-sample foreign-build audit",
+          "eligible_for_controlled_performance_trend": false
+        },
+        "compiler": {
+          "path": "/Users/runner/work/yavo/yavo/compiler/target/ci/selfhost/run-pkj3ng7w/stages/stage2/yavo-selfhost",
+          "bytes": 701040,
+          "sha256": "5519387cec849cfd4183d5b0293b1a9dd56236e2f4b1e53d4c33c83c17ab59da"
+        },
+        "source": "/Users/runner/work/yavo/yavo/compiler/target/ci/selfhost/run-pkj3ng7w/selfhost-src/main.yv",
+        "generated_c": {
+          "path": "/Users/runner/work/yavo/yavo/compiler/target/ci/selfhost/run-pkj3ng7w/stages/stage3/yavo-selfhost.c",
+          "bytes": 1550757,
+          "sha256": "bfd5e54b5da0ef858a34db5a0156d6368be9ac92bd9dabfc2e9ac4476624f63b"
+        },
+        "argv_first_sample": [
+          "/Users/runner/work/yavo/yavo/compiler/target/ci/selfhost/run-pkj3ng7w/stages/stage2/yavo-selfhost",
+          "emit-c",
+          "/Users/runner/work/yavo/yavo/compiler/target/ci/selfhost/run-pkj3ng7w/selfhost-src/main.yv",
+          "-o",
+          "/Users/runner/work/yavo/yavo/compiler/target/ci/selfhost/metrics-l331inp3/sample-1.c"
+        ],
+        "cwd": "/Users/runner/work/yavo/yavo",
+        "environment": {
+          "YAVO_NO_CACHE": "1",
+          "YAVO_ALLOC_CHECK": "1"
+        },
+        "warmup": {
+          "elapsed_seconds": 0.1283666250000124,
+          "peak_process_memory_bytes": 39911424,
+          "host_before": {
+            "timestamp_utc": "2026-11-30T12:51:03.660430+00:00",
+            "load_average": [
+              7.42041015625,
+              19.84228515625,
+              12.7236328125
+            ]
+          },
+          "host_after": {
+            "timestamp_utc": "2026-11-30T12:51:03.789884+00:00",
+            "load_average": [
+              7.42041015625,
+              19.84228515625,
+              12.7236328125
+            ]
+          }
+        },
+        "samples": [
+          {
+            "ordinal": 1,
+            "elapsed_seconds": 0.1417515420000086,
+            "peak_process_memory_bytes": 38715392,
+            "host_before": {
+              "timestamp_utc": "2026-11-30T12:51:03.790625+00:00",
+              "load_average": [
+                7.42041015625,
+                19.84228515625,
+                12.7236328125
+              ]
+            },
+            "host_after": {
+              "timestamp_utc": "2026-11-30T12:51:03.934806+00:00",
+              "load_average": [
+                7.42041015625,
+                19.84228515625,
+                12.7236328125
+              ]
+            }
+          },
+          {
+            "ordinal": 2,
+            "elapsed_seconds": 0.09826216600004045,
+            "peak_process_memory_bytes": 34897920,
+            "host_before": {
+              "timestamp_utc": "2026-11-30T12:51:03.936825+00:00",
+              "load_average": [
+                7.42041015625,
+                19.84228515625,
+                12.7236328125
+              ]
+            },
+            "host_after": {
+              "timestamp_utc": "2026-11-30T12:51:04.037001+00:00",
+              "load_average": [
+                7.42041015625,
+                19.84228515625,
+                12.7236328125
+              ]
+            }
+          },
+          {
+            "ordinal": 3,
+            "elapsed_seconds": 0.11125125000000935,
+            "peak_process_memory_bytes": 37814272,
+            "host_before": {
+              "timestamp_utc": "2026-11-30T12:51:04.038664+00:00",
+              "load_average": [
+                7.42041015625,
+                19.84228515625,
+                12.7236328125
+              ]
+            },
+            "host_after": {
+              "timestamp_utc": "2026-11-30T12:51:04.152426+00:00",
+              "load_average": [
+                7.42041015625,
+                19.84228515625,
+                12.7236328125
+              ]
+            }
+          },
+          {
+            "ordinal": 4,
+            "elapsed_seconds": 0.07177079100000583,
+            "peak_process_memory_bytes": 34897920,
+            "host_before": {
+              "timestamp_utc": "2026-11-30T12:51:04.153938+00:00",
+              "load_average": [
+                7.42041015625,
+                19.84228515625,
+                12.7236328125
+              ]
+            },
+            "host_after": {
+              "timestamp_utc": "2026-11-30T12:51:04.227683+00:00",
+              "load_average": [
+                7.42041015625,
+                19.84228515625,
+                12.7236328125
+              ]
+            }
+          },
+          {
+            "ordinal": 5,
+            "elapsed_seconds": 0.11610445799999525,
+            "peak_process_memory_bytes": 34897920,
+            "host_before": {
+              "timestamp_utc": "2026-11-30T12:51:04.229151+00:00",
+              "load_average": [
+                7.42041015625,
+                19.84228515625,
+                12.7236328125
+              ]
+            },
+            "host_after": {
+              "timestamp_utc": "2026-11-30T12:51:04.346991+00:00",
+              "load_average": [
+                7.42041015625,
+                19.84228515625,
+                12.7236328125
+              ]
+            }
+          }
+        ],
+        "sample_output_paths": [
+          "/Users/runner/work/yavo/yavo/compiler/target/ci/selfhost/metrics-l331inp3/sample-1.c",
+          "/Users/runner/work/yavo/yavo/compiler/target/ci/selfhost/metrics-l331inp3/sample-2.c",
+          "/Users/runner/work/yavo/yavo/compiler/target/ci/selfhost/metrics-l331inp3/sample-3.c",
+          "/Users/runner/work/yavo/yavo/compiler/target/ci/selfhost/metrics-l331inp3/sample-4.c",
+          "/Users/runner/work/yavo/yavo/compiler/target/ci/selfhost/metrics-l331inp3/sample-5.c"
+        ],
+        "p50_ms": 111.25125000000935,
+        "p95_ms": 141.7515420000086,
+        "min_ms": 71.77079100000583,
+        "max_ms": 141.7515420000086,
+        "peak_process_memory_bytes": 38715392,
+        "all_five_exit_zero_not_timed_out_match_fixed_point": true,
+        "input_changes": [],
+        "scope": "stage2 emit-c of the compiler itself; separate native backend observation",
+        "cache": "Yavo frontend cache disabled; existing OS and Zig caches; not cold builds",
+        "memory_scope": "Windows: GetProcessMemoryInfo PeakWorkingSetSize of the retained waited-child handle; POSIX: wait4 ru_maxrss of the waited child (Python launcher floor can remain). Both are single-process OS peaks, not a process-tree sum; the measurement process does not parse the Full receipt; null and explicit reason on unavailable queries",
+        "formal_small_program_target_evaluated": false
+      },
+      "windows": {
+        "native_index_json_pointer": "/platforms/windows/metrics",
+        "environment_qualification": {
+          "status": "github_hosted_observation",
+          "github_hosted": true,
+          "run_id": "46421823045",
+          "run_attempt": "1",
+          "head_sha": "e80ac31878f6dcd9f6fb806f0338a4f4d24b3e6b",
+          "runner_os": "Windows",
+          "runner_arch": "X64",
+          "runner_name": "GitHub Actions 1000001295",
+          "image_os": null,
+          "image_version": null,
+          "cpu_model": "AMD64 Family 26 Model 2 Stepping 1, AuthenticAMD",
+          "cpu_model_source": "platform.processor/PROCESSOR_IDENTIFIER",
+          "cpu_count": 4,
+          "affinity": null,
+          "isolation_evidence": "separate GitHub job; no per-sample foreign-build audit",
+          "eligible_for_controlled_performance_trend": false
+        },
+        "compiler": {
+          "path": "D:\\a\\yavo\\yavo\\compiler\\target\\ci\\selfhost\\run-b5layd4t\\stages\\stage2\\yavo-selfhost.exe",
+          "bytes": 919040,
+          "sha256": "b3a6729cfb9ea3e37155fe529db6557cf604ecf46b986f2c73e087ebfb45f9b8"
+        },
+        "source": "D:\\a\\yavo\\yavo\\compiler\\target\\ci\\selfhost\\run-b5layd4t\\selfhost-src\\main.yv",
+        "generated_c": {
+          "path": "D:\\a\\yavo\\yavo\\compiler\\target\\ci\\selfhost\\run-b5layd4t\\stages\\stage3\\yavo-selfhost.c",
+          "bytes": 1550713,
+          "sha256": "3d730cd225c9846c7a67531835b2de9104da7e0e90cd71851b2b4495ea525854"
+        },
+        "argv_first_sample": [
+          "D:\\a\\yavo\\yavo\\compiler\\target\\ci\\selfhost\\run-b5layd4t\\stages\\stage2\\yavo-selfhost.exe",
+          "emit-c",
+          "D:\\a\\yavo\\yavo\\compiler\\target\\ci\\selfhost\\run-b5layd4t\\selfhost-src\\main.yv",
+          "-o",
+          "D:\\a\\yavo\\yavo\\compiler\\target\\ci\\selfhost\\metrics-oztjpe44\\sample-1.c"
+        ],
+        "cwd": "D:\\a\\yavo\\yavo",
+        "environment": {
+          "YAVO_NO_CACHE": "1",
+          "YAVO_ALLOC_CHECK": "1"
+        },
+        "warmup": {
+          "elapsed_seconds": 0.06299999999998818,
+          "peak_process_memory_bytes": 33796096,
+          "host_before": {
+            "timestamp_utc": "2026-11-30T12:51:59.004584+00:00",
+            "load_average": null
+          },
+          "host_after": {
+            "timestamp_utc": "2026-11-30T12:51:59.064181+00:00",
+            "load_average": null
+          }
+        },
+        "samples": [
+          {
+            "ordinal": 1,
+            "elapsed_seconds": 0.047000000000025466,
+            "peak_process_memory_bytes": 33742848,
+            "host_before": {
+              "timestamp_utc": "2026-11-30T12:51:59.069947+00:00",
+              "load_average": null
+            },
+            "host_after": {
+              "timestamp_utc": "2026-11-30T12:51:59.131900+00:00",
+              "load_average": null
+            }
+          },
+          {
+            "ordinal": 2,
+            "elapsed_seconds": 0.06299999999998818,
+            "peak_process_memory_bytes": 33714176,
+            "host_before": {
+              "timestamp_utc": "2026-11-30T12:51:59.131900+00:00",
+              "load_average": null
+            },
+            "host_after": {
+              "timestamp_utc": "2026-11-30T12:51:59.193938+00:00",
+              "load_average": null
+            }
+          },
+          {
+            "ordinal": 3,
+            "elapsed_seconds": 0.06200000000001182,
+            "peak_process_memory_bytes": 33816576,
+            "host_before": {
+              "timestamp_utc": "2026-11-30T12:51:59.194256+00:00",
+              "load_average": null
+            },
+            "host_after": {
+              "timestamp_utc": "2026-11-30T12:51:59.258006+00:00",
+              "load_average": null
+            }
+          },
+          {
+            "ordinal": 4,
+            "elapsed_seconds": 0.047000000000025466,
+            "peak_process_memory_bytes": 33730560,
+            "host_before": {
+              "timestamp_utc": "2026-11-30T12:51:59.259509+00:00",
+              "load_average": null
+            },
+            "host_after": {
+              "timestamp_utc": "2026-11-30T12:51:59.320280+00:00",
+              "load_average": null
+            }
+          },
+          {
+            "ordinal": 5,
+            "elapsed_seconds": 0.047000000000025466,
+            "peak_process_memory_bytes": 33820672,
+            "host_before": {
+              "timestamp_utc": "2026-11-30T12:51:59.320749+00:00",
+              "load_average": null
+            },
+            "host_after": {
+              "timestamp_utc": "2026-11-30T12:51:59.383939+00:00",
+              "load_average": null
+            }
+          }
+        ],
+        "sample_output_paths": [
+          "D:\\a\\yavo\\yavo\\compiler\\target\\ci\\selfhost\\metrics-oztjpe44\\sample-1.c",
+          "D:\\a\\yavo\\yavo\\compiler\\target\\ci\\selfhost\\metrics-oztjpe44\\sample-2.c",
+          "D:\\a\\yavo\\yavo\\compiler\\target\\ci\\selfhost\\metrics-oztjpe44\\sample-3.c",
+          "D:\\a\\yavo\\yavo\\compiler\\target\\ci\\selfhost\\metrics-oztjpe44\\sample-4.c",
+          "D:\\a\\yavo\\yavo\\compiler\\target\\ci\\selfhost\\metrics-oztjpe44\\sample-5.c"
+        ],
+        "p50_ms": 47.000000000025466,
+        "p95_ms": 62.99999999998818,
+        "min_ms": 47.000000000025466,
+        "max_ms": 62.99999999998818,
+        "peak_process_memory_bytes": 33820672,
+        "all_five_exit_zero_not_timed_out_match_fixed_point": true,
+        "input_changes": [],
+        "scope": "stage2 emit-c of the compiler itself; separate native backend observation",
+        "cache": "Yavo frontend cache disabled; existing OS and Zig caches; not cold builds",
+        "memory_scope": "Windows: GetProcessMemoryInfo PeakWorkingSetSize of the retained waited-child handle; POSIX: wait4 ru_maxrss of the waited child (Python launcher floor can remain). Both are single-process OS peaks, not a process-tree sum; the measurement process does not parse the Full receipt; null and explicit reason on unavailable queries",
+        "formal_small_program_target_evaluated": false
+      }
+    },
+    "57": {
+      "linux": {
+        "native_index_json_pointer": "/platforms/linux/metrics",
+        "environment_qualification": {
+          "status": "github_hosted_observation",
+          "github_hosted": true,
+          "run_id": "46424861384",
+          "run_attempt": "1",
+          "head_sha": "ec164a771056c98ebdc3c1bfe855240b0174e5f3",
+          "runner_os": "Linux",
+          "runner_arch": "X64",
+          "runner_name": "GitHub Actions 1000001302",
+          "image_os": "ubuntu24",
+          "image_version": "20261122.23.1",
+          "cpu_model": "Intel(R) Xeon(R) 6975P-C",
+          "cpu_model_source": "/proc/cpuinfo",
+          "cpu_count": 4,
+          "affinity": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "isolation_evidence": "separate GitHub job; no per-sample foreign-build audit",
+          "eligible_for_controlled_performance_trend": false
+        },
+        "compiler": {
+          "path": "/home/runner/work/yavo/yavo/compiler/target/ci/selfhost/run-wjyw2_hc/stages/stage2/yavo-selfhost",
+          "bytes": 836496,
+          "sha256": "e543cf7b421a864a397d14a2abffcac8e5b9c70bff957f2bfacb34f662f29d34"
+        },
+        "source": "/home/runner/work/yavo/yavo/compiler/target/ci/selfhost/run-wjyw2_hc/selfhost-src/main.yv",
+        "generated_c": {
+          "path": "/home/runner/work/yavo/yavo/compiler/target/ci/selfhost/run-wjyw2_hc/stages/stage3/yavo-selfhost.c",
+          "bytes": 1644634,
+          "sha256": "d9ea4ee88f628265e2148ece7ea77c2a3751a663743b423cc0fa9aef0a0ed4fe"
+        },
+        "argv_first_sample": [
+          "/home/runner/work/yavo/yavo/compiler/target/ci/selfhost/run-wjyw2_hc/stages/stage2/yavo-selfhost",
+          "emit-c",
+          "/home/runner/work/yavo/yavo/compiler/target/ci/selfhost/run-wjyw2_hc/selfhost-src/main.yv",
+          "-o",
+          "/home/runner/work/yavo/yavo/compiler/target/ci/selfhost/metrics-h7gvxdtd/sample-1.c"
+        ],
+        "cwd": "/home/runner/work/yavo/yavo",
+        "environment": {
+          "YAVO_NO_CACHE": "1",
+          "YAVO_ALLOC_CHECK": "1"
+        },
+        "warmup": {
+          "elapsed_seconds": 0.6953175129999636,
+          "peak_process_memory_bytes": 32346112,
+          "host_before": {
+            "timestamp_utc": "2026-11-30T13:08:10.451679+00:00",
+            "load_average": [
+              1.10595703125,
+              0.6630859375,
+              0.29345703125
+            ]
+          },
+          "host_after": {
+            "timestamp_utc": "2026-11-30T13:08:11.147704+00:00",
+            "load_average": [
+              1.10595703125,
+              0.6630859375,
+              0.29345703125
+            ]
+          }
+        },
+        "samples": [
+          {
+            "ordinal": 1,
+            "elapsed_seconds": 0.6944719140000188,
+            "peak_process_memory_bytes": 32346112,
+            "host_before": {
+              "timestamp_utc": "2026-11-30T13:08:11.149402+00:00",
+              "load_average": [
+                1.10595703125,
+                0.6630859375,
+                0.29345703125
+              ]
+            },
+            "host_after": {
+              "timestamp_utc": "2026-11-30T13:08:11.844516+00:00",
+              "load_average": [
+                1.09716796875,
+                0.6689453125,
+                0.29736328125
+              ]
+            }
+          },
+          {
+            "ordinal": 2,
+            "elapsed_seconds": 0.6947731829999952,
+            "peak_process_memory_bytes": 32342016,
+            "host_before": {
+              "timestamp_utc": "2026-11-30T13:08:11.846342+00:00",
+              "load_average": [
+                1.09716796875,
+                0.6689453125,
+                0.29736328125
+              ]
+            },
+            "host_after": {
+              "timestamp_utc": "2026-11-30T13:08:12.541694+00:00",
+              "load_average": [
+                1.09716796875,
+                0.6689453125,
+                0.29736328125
+              ]
+            }
+          },
+          {
+            "ordinal": 3,
+            "elapsed_seconds": 0.6432689779999805,
+            "peak_process_memory_bytes": 32342016,
+            "host_before": {
+              "timestamp_utc": "2026-11-30T13:08:12.543447+00:00",
+              "load_average": [
+                1.09716796875,
+                0.6689453125,
+                0.29736328125
+              ]
+            },
+            "host_after": {
+              "timestamp_utc": "2026-11-30T13:08:13.187369+00:00",
+              "load_average": [
+                1.09716796875,
+                0.6689453125,
+                0.29736328125
+              ]
+            }
+          },
+          {
+            "ordinal": 4,
+            "elapsed_seconds": 0.6948117389999879,
+            "peak_process_memory_bytes": 32342016,
+            "host_before": {
+              "timestamp_utc": "2026-11-30T13:08:13.189063+00:00",
+              "load_average": [
+                1.09716796875,
+                0.6689453125,
+                0.29736328125
+              ]
+            },
+            "host_after": {
+              "timestamp_utc": "2026-11-30T13:08:13.884525+00:00",
+              "load_average": [
+                1.09716796875,
+                0.6689453125,
+                0.29736328125
+              ]
+            }
+          },
+          {
+            "ordinal": 5,
+            "elapsed_seconds": 0.6946518830000059,
+            "peak_process_memory_bytes": 32342016,
+            "host_before": {
+              "timestamp_utc": "2026-11-30T13:08:13.886392+00:00",
+              "load_average": [
+                1.09716796875,
+                0.6689453125,
+                0.29736328125
+              ]
+            },
+            "host_after": {
+              "timestamp_utc": "2026-11-30T13:08:14.581664+00:00",
+              "load_average": [
+                1.09716796875,
+                0.6689453125,
+                0.29736328125
+              ]
+            }
+          }
+        ],
+        "sample_output_paths": [
+          "/home/runner/work/yavo/yavo/compiler/target/ci/selfhost/metrics-h7gvxdtd/sample-1.c",
+          "/home/runner/work/yavo/yavo/compiler/target/ci/selfhost/metrics-h7gvxdtd/sample-2.c",
+          "/home/runner/work/yavo/yavo/compiler/target/ci/selfhost/metrics-h7gvxdtd/sample-3.c",
+          "/home/runner/work/yavo/yavo/compiler/target/ci/selfhost/metrics-h7gvxdtd/sample-4.c",
+          "/home/runner/work/yavo/yavo/compiler/target/ci/selfhost/metrics-h7gvxdtd/sample-5.c"
+        ],
+        "p50_ms": 694.6518830000059,
+        "p95_ms": 694.8117389999879,
+        "min_ms": 643.2689779999805,
+        "max_ms": 694.8117389999879,
+        "peak_process_memory_bytes": 32346112,
+        "all_five_exit_zero_not_timed_out_match_fixed_point": true,
+        "input_changes": [],
+        "scope": "stage2 emit-c of the compiler itself; separate native backend observation",
+        "cache": "Yavo frontend cache disabled; existing OS and Zig caches; not cold builds",
+        "memory_scope": "Windows: GetProcessMemoryInfo PeakWorkingSetSize of the retained waited-child handle; POSIX: wait4 ru_maxrss of the waited child (Python launcher floor can remain). Both are single-process OS peaks, not a process-tree sum; the measurement process does not parse the Full receipt; null and explicit reason on unavailable queries",
+        "formal_small_program_target_evaluated": false
+      },
+      "macos": {
+        "native_index_json_pointer": "/platforms/macos/metrics",
+        "environment_qualification": {
+          "status": "github_hosted_observation",
+          "github_hosted": true,
+          "run_id": "46424861384",
+          "run_attempt": "1",
+          "head_sha": "ec164a771056c98ebdc3c1bfe855240b0174e5f3",
+          "runner_os": "macOS",
+          "runner_arch": "ARM64",
+          "runner_name": "GitHub Actions 1000001303",
+          "image_os": "macos15",
+          "image_version": "20261123.0558.1",
+          "cpu_model": "Apple M1 (Virtual)",
+          "cpu_model_source": "sysctl machdep.cpu.brand_string",
+          "cpu_count": 3,
+          "affinity": null,
+          "isolation_evidence": "separate GitHub job; no per-sample foreign-build audit",
+          "eligible_for_controlled_performance_trend": false
+        },
+        "compiler": {
+          "path": "/Users/runner/work/yavo/yavo/compiler/target/ci/selfhost/run-vz2ov39o/stages/stage2/yavo-selfhost",
+          "bytes": 767520,
+          "sha256": "32169eb233dc4015dd93c0db6a1b7faf75e4466d0cb405ecb596901a1bc6908e"
+        },
+        "source": "/Users/runner/work/yavo/yavo/compiler/target/ci/selfhost/run-vz2ov39o/selfhost-src/main.yv",
+        "generated_c": {
+          "path": "/Users/runner/work/yavo/yavo/compiler/target/ci/selfhost/run-vz2ov39o/stages/stage3/yavo-selfhost.c",
+          "bytes": 1644645,
+          "sha256": "040514695bd38329643395b68e3276c0ff102e18a2d30aa93427bc3e10696d86"
+        },
+        "argv_first_sample": [
+          "/Users/runner/work/yavo/yavo/compiler/target/ci/selfhost/run-vz2ov39o/stages/stage2/yavo-selfhost",
+          "emit-c",
+          "/Users/runner/work/yavo/yavo/compiler/target/ci/selfhost/run-vz2ov39o/selfhost-src/main.yv",
+          "-o",
+          "/Users/runner/work/yavo/yavo/compiler/target/ci/selfhost/metrics-0tm4ji0c/sample-1.c"
+        ],
+        "cwd": "/Users/runner/work/yavo/yavo",
+        "environment": {
+          "YAVO_NO_CACHE": "1",
+          "YAVO_ALLOC_CHECK": "1"
+        },
+        "warmup": {
+          "elapsed_seconds": 0.5029786660000468,
+          "peak_process_memory_bytes": 46120960,
+          "host_before": {
+            "timestamp_utc": "2026-11-30T13:14:59.028724+00:00",
+            "load_average": [
+              8.28369140625,
+              22.04931640625,
+              13.83056640625
+            ]
+          },
+          "host_after": {
+            "timestamp_utc": "2026-11-30T13:14:59.532642+00:00",
+            "load_average": [
+              8.28369140625,
+              22.04931640625,
+              13.83056640625
+            ]
+          }
+        },
+        "samples": [
+          {
+            "ordinal": 1,
+            "elapsed_seconds": 0.3939842920000274,
+            "peak_process_memory_bytes": 38420480,
+            "host_before": {
+              "timestamp_utc": "2026-11-30T13:14:59.533623+00:00",
+              "load_average": [
+                8.28369140625,
+                22.04931640625,
+                13.83056640625
+              ]
+            },
+            "host_after": {
+              "timestamp_utc": "2026-11-30T13:14:59.928506+00:00",
+              "load_average": [
+                8.28369140625,
+                22.04931640625,
+                13.83056640625
+              ]
+            }
+          },
+          {
+            "ordinal": 2,
+            "elapsed_seconds": 0.4561480000000415,
+            "peak_process_memory_bytes": 38502400,
+            "host_before": {
+              "timestamp_utc": "2026-11-30T13:14:59.929381+00:00",
+              "load_average": [
+                8.28369140625,
+                22.04931640625,
+                13.83056640625
+              ]
+            },
+            "host_after": {
+              "timestamp_utc": "2026-11-30T13:15:00.386781+00:00",
+              "load_average": [
+                8.28369140625,
+                22.04931640625,
+                13.83056640625
+              ]
+            }
+          },
+          {
+            "ordinal": 3,
+            "elapsed_seconds": 0.5710608750000006,
+            "peak_process_memory_bytes": 40140800,
+            "host_before": {
+              "timestamp_utc": "2026-11-30T13:15:00.387759+00:00",
+              "load_average": [
+                8.28369140625,
+                22.04931640625,
+                13.83056640625
+              ]
+            },
+            "host_after": {
+              "timestamp_utc": "2026-11-30T13:15:00.959864+00:00",
+              "load_average": [
+                8.28369140625,
+                22.04931640625,
+                13.83056640625
+              ]
+            }
+          },
+          {
+            "ordinal": 4,
+            "elapsed_seconds": 0.6279922090000127,
+            "peak_process_memory_bytes": 42401792,
+            "host_before": {
+              "timestamp_utc": "2026-11-30T13:15:00.960848+00:00",
+              "load_average": [
+                8.28369140625,
+                22.04931640625,
+                13.83056640625
+              ]
+            },
+            "host_after": {
+              "timestamp_utc": "2026-11-30T13:15:01.589886+00:00",
+              "load_average": [
+                8.28369140625,
+                22.04931640625,
+                13.83056640625
+              ]
+            }
+          },
+          {
+            "ordinal": 5,
+            "elapsed_seconds": 0.34491816600001357,
+            "peak_process_memory_bytes": 36814848,
+            "host_before": {
+              "timestamp_utc": "2026-11-30T13:15:01.590769+00:00",
+              "load_average": [
+                8.28369140625,
+                22.04931640625,
+                13.83056640625
+              ]
+            },
+            "host_after": {
+              "timestamp_utc": "2026-11-30T13:15:01.936597+00:00",
+              "load_average": [
+                8.28369140625,
+                22.04931640625,
+                13.83056640625
+              ]
+            }
+          }
+        ],
+        "sample_output_paths": [
+          "/Users/runner/work/yavo/yavo/compiler/target/ci/selfhost/metrics-0tm4ji0c/sample-1.c",
+          "/Users/runner/work/yavo/yavo/compiler/target/ci/selfhost/metrics-0tm4ji0c/sample-2.c",
+          "/Users/runner/work/yavo/yavo/compiler/target/ci/selfhost/metrics-0tm4ji0c/sample-3.c",
+          "/Users/runner/work/yavo/yavo/compiler/target/ci/selfhost/metrics-0tm4ji0c/sample-4.c",
+          "/Users/runner/work/yavo/yavo/compiler/target/ci/selfhost/metrics-0tm4ji0c/sample-5.c"
+        ],
+        "p50_ms": 456.1480000000415,
+        "p95_ms": 627.9922090000127,
+        "min_ms": 344.91816600001357,
+        "max_ms": 627.9922090000127,
+        "peak_process_memory_bytes": 42401792,
+        "all_five_exit_zero_not_timed_out_match_fixed_point": true,
+        "input_changes": [],
+        "scope": "stage2 emit-c of the compiler itself; separate native backend observation",
+        "cache": "Yavo frontend cache disabled; existing OS and Zig caches; not cold builds",
+        "memory_scope": "Windows: GetProcessMemoryInfo PeakWorkingSetSize of the retained waited-child handle; POSIX: wait4 ru_maxrss of the waited child (Python launcher floor can remain). Both are single-process OS peaks, not a process-tree sum; the measurement process does not parse the Full receipt; null and explicit reason on unavailable queries",
+        "formal_small_program_target_evaluated": false
+      },
+      "windows": {
+        "native_index_json_pointer": "/platforms/windows/metrics",
+        "environment_qualification": {
+          "status": "github_hosted_observation",
+          "github_hosted": true,
+          "run_id": "46424861384",
+          "run_attempt": "1",
+          "head_sha": "ec164a771056c98ebdc3c1bfe855240b0174e5f3",
+          "runner_os": "Windows",
+          "runner_arch": "X64",
+          "runner_name": "GitHub Actions 1000001301",
+          "image_os": null,
+          "image_version": null,
+          "cpu_model": "AMD64 Family 26 Model 2 Stepping 1, AuthenticAMD",
+          "cpu_model_source": "platform.processor/PROCESSOR_IDENTIFIER",
+          "cpu_count": 4,
+          "affinity": null,
+          "isolation_evidence": "separate GitHub job; no per-sample foreign-build audit",
+          "eligible_for_controlled_performance_trend": false
+        },
+        "compiler": {
+          "path": "D:\\a\\yavo\\yavo\\compiler\\target\\ci\\selfhost\\run-dhv8rqkl\\stages\\stage2\\yavo-selfhost.exe",
+          "bytes": 985088,
+          "sha256": "2d197d03a62f3388028d34bc6a8030e1ede5e16cf9c9eeed8898389ed1bd7ad1"
+        },
+        "source": "D:\\a\\yavo\\yavo\\compiler\\target\\ci\\selfhost\\run-dhv8rqkl\\selfhost-src\\main.yv",
+        "generated_c": {
+          "path": "D:\\a\\yavo\\yavo\\compiler\\target\\ci\\selfhost\\run-dhv8rqkl\\stages\\stage3\\yavo-selfhost.c",
+          "bytes": 1644601,
+          "sha256": "6154488444b73f942111c99aac0b932e3f9d45404bfdbea3559be1076b8896b1"
+        },
+        "argv_first_sample": [
+          "D:\\a\\yavo\\yavo\\compiler\\target\\ci\\selfhost\\run-dhv8rqkl\\stages\\stage2\\yavo-selfhost.exe",
+          "emit-c",
+          "D:\\a\\yavo\\yavo\\compiler\\target\\ci\\selfhost\\run-dhv8rqkl\\selfhost-src\\main.yv",
+          "-o",
+          "D:\\a\\yavo\\yavo\\compiler\\target\\ci\\selfhost\\metrics-juvgd70_\\sample-1.c"
+        ],
+        "cwd": "D:\\a\\yavo\\yavo",
+        "environment": {
+          "YAVO_NO_CACHE": "1",
+          "YAVO_ALLOC_CHECK": "1"
+        },
+        "warmup": {
+          "elapsed_seconds": 0.23500000000001364,
+          "peak_process_memory_bytes": 35577856,
+          "host_before": {
+            "timestamp_utc": "2026-11-30T13:12:10.076135+00:00",
+            "load_average": null
+          },
+          "host_after": {
+            "timestamp_utc": "2026-11-30T13:12:10.300089+00:00",
+            "load_average": null
+          }
+        },
+        "samples": [
+          {
+            "ordinal": 1,
+            "elapsed_seconds": 0.2340000000000373,
+            "peak_process_memory_bytes": 35598336,
+            "host_before": {
+              "timestamp_utc": "2026-11-30T13:12:10.306109+00:00",
+              "load_average": null
+            },
+            "host_after": {
+              "timestamp_utc": "2026-11-30T13:12:10.545393+00:00",
+              "load_average": null
+            }
+          },
+          {
+            "ordinal": 2,
+            "elapsed_seconds": 0.21800000000007458,
+            "peak_process_memory_bytes": 35688448,
+            "host_before": {
+              "timestamp_utc": "2026-11-30T13:12:10.545393+00:00",
+              "load_average": null
+            },
+            "host_after": {
+              "timestamp_utc": "2026-11-30T13:12:10.774488+00:00",
+              "load_average": null
+            }
+          },
+          {
+            "ordinal": 3,
+            "elapsed_seconds": 0.21899999999993724,
+            "peak_process_memory_bytes": 35692544,
+            "host_before": {
+              "timestamp_utc": "2026-11-30T13:12:10.776497+00:00",
+              "load_average": null
+            },
+            "host_after": {
+              "timestamp_utc": "2026-11-30T13:12:10.996215+00:00",
+              "load_average": null
+            }
+          },
+          {
+            "ordinal": 4,
+            "elapsed_seconds": 0.23500000000001364,
+            "peak_process_memory_bytes": 35467264,
+            "host_before": {
+              "timestamp_utc": "2026-11-30T13:12:10.997466+00:00",
+              "load_average": null
+            },
+            "host_after": {
+              "timestamp_utc": "2026-11-30T13:12:11.223990+00:00",
+              "load_average": null
+            }
+          },
+          {
+            "ordinal": 5,
+            "elapsed_seconds": 0.2179999999999609,
+            "peak_process_memory_bytes": 35520512,
+            "host_before": {
+              "timestamp_utc": "2026-11-30T13:12:11.223990+00:00",
+              "load_average": null
+            },
+            "host_after": {
+              "timestamp_utc": "2026-11-30T13:12:11.449120+00:00",
+              "load_average": null
+            }
+          }
+        ],
+        "sample_output_paths": [
+          "D:\\a\\yavo\\yavo\\compiler\\target\\ci\\selfhost\\metrics-juvgd70_\\sample-1.c",
+          "D:\\a\\yavo\\yavo\\compiler\\target\\ci\\selfhost\\metrics-juvgd70_\\sample-2.c",
+          "D:\\a\\yavo\\yavo\\compiler\\target\\ci\\selfhost\\metrics-juvgd70_\\sample-3.c",
+          "D:\\a\\yavo\\yavo\\compiler\\target\\ci\\selfhost\\metrics-juvgd70_\\sample-4.c",
+          "D:\\a\\yavo\\yavo\\compiler\\target\\ci\\selfhost\\metrics-juvgd70_\\sample-5.c"
+        ],
+        "p50_ms": 218.99999999993724,
+        "p95_ms": 235.00000000001364,
+        "min_ms": 217.9999999999609,
+        "max_ms": 235.00000000001364,
+        "peak_process_memory_bytes": 35692544,
+        "all_five_exit_zero_not_timed_out_match_fixed_point": true,
+        "input_changes": [],
+        "scope": "stage2 emit-c of the compiler itself; separate native backend observation",
+        "cache": "Yavo frontend cache disabled; existing OS and Zig caches; not cold builds",
+        "memory_scope": "Windows: GetProcessMemoryInfo PeakWorkingSetSize of the retained waited-child handle; POSIX: wait4 ru_maxrss of the waited child (Python launcher floor can remain). Both are single-process OS peaks, not a process-tree sum; the measurement process does not parse the Full receipt; null and explicit reason on unavailable queries",
+        "formal_small_program_target_evaluated": false
+      }
+    }
+  },
+  "cross_batch_observation_comparisons": {
+    "linux": {
+      "batch56_five_ms": [
+        56.93669099997578,
+        56.74643000000401,
+        56.83225499998912,
+        56.89458099999456,
+        56.630552000001444
+      ],
+      "batch57_five_ms": [
+        694.4719140000188,
+        694.7731829999952,
+        643.2689779999805,
+        694.8117389999879,
+        694.6518830000059
+      ],
+      "batch56_p50_ms": 56.83225499998912,
+      "batch57_p50_ms": 694.6518830000059,
+      "p50_observation_ratio": 12.222845688599527,
+      "batch57_min_exceeds_batch56_max": true,
+      "p50_ratio_is_not_a_paired_causal_estimate": true
+    },
+    "macos": {
+      "batch56_five_ms": [
+        141.7515420000086,
+        98.26216600004045,
+        111.25125000000935,
+        71.77079100000583,
+        116.10445799999525
+      ],
+      "batch57_five_ms": [
+        393.9842920000274,
+        456.1480000000415,
+        571.0608750000006,
+        627.9922090000127,
+        344.91816600001357
+      ],
+      "batch56_p50_ms": 111.25125000000935,
+      "batch57_p50_ms": 456.1480000000415,
+      "p50_observation_ratio": 4.1001606723520245,
+      "batch57_min_exceeds_batch56_max": true,
+      "p50_ratio_is_not_a_paired_causal_estimate": true
+    },
+    "windows": {
+      "batch56_five_ms": [
+        47.000000000025466,
+        62.99999999998818,
+        62.00000000001182,
+        47.000000000025466,
+        47.000000000025466
+      ],
+      "batch57_five_ms": [
+        234.0000000000373,
+        218.00000000007458,
+        218.99999999993724,
+        235.00000000001364,
+        217.9999999999609
+      ],
+      "batch56_p50_ms": 47.000000000025466,
+      "batch57_p50_ms": 218.99999999993724,
+      "p50_observation_ratio": 4.659574468081247,
+      "batch57_min_exceeds_batch56_max": true,
+      "p50_ratio_is_not_a_paired_causal_estimate": true
+    }
+  },
+  "measurement_contract": {
+    "argv_shape": [
+      "frozen-stage2",
+      "emit-c",
+      "frozen-selfhost-src/main.yv",
+      "-o",
+      "fresh-sample-N.c"
+    ],
+    "warmups": 1,
+    "timed_samples_per_platform": 5,
+    "sample_order": "One batch per job; contiguous samples after one warmup; no alternating 56/57 pairs.",
+    "overrides": {
+      "YAVO_NO_CACHE": "1",
+      "YAVO_ALLOC_CHECK": "1"
+    },
+    "cache": "Existing OS caches; no cold-cache reset. emit-c does not invoke Zig/PCH. The native-backend command is run once only after all frontend samples and is not included here.",
+    "timer": "csv_support.execute starts time.monotonic before stream open/Popen, stops after waited child and stream closure; output hashing, JSON save and fixed-point comparison occur afterward.",
+    "timer_resolution": "POSIX wait4(WNOHANG) uses exponential sleep capped at 10ms; wall observations include polling/reaping delay. Windows uses process.wait and the host clock. Same implementation in both batches.",
+    "memory": "Single-process OS peak; POSIX inherited Python-launcher RSS floor can remain, Windows retained child PeakWorkingSetSize. No peak-memory causal claim is made.",
+    "p95": "Nearest-rank p95 with five samples equals the maximum; no confidence interval is inferred.",
+    "helpers": [
+      {
+        "path": "tools/ci/selfhost_metrics.py",
+        "git_blob": "5c2d406dd37648631c6cd7d47213a61013401dd1",
+        "sha256": "194308f68d76c3b88a36cd7233be859edbb36fc2592e018f254edcf4273bf324",
+        "bytes": 9467,
+        "same_in_commits": [
+          "e80ac31878f6dcd9f6fb806f0338a4f4d24b3e6b",
+          "ec164a771056c98ebdc3c1bfe855240b0174e5f3"
+        ]
+      },
+      {
+        "path": "tools/ci/csv_support.py",
+        "git_blob": "5d7dca66ae845a31662a542986afc120de2fd7d1",
+        "sha256": "a7846483f326428658be7efb5f6b6a3ce70cfc27147df70136a737831c3ae7aa",
+        "bytes": 16760,
+        "same_in_commits": [
+          "e80ac31878f6dcd9f6fb806f0338a4f4d24b3e6b",
+          "ec164a771056c98ebdc3c1bfe855240b0174e5f3"
+        ]
+      },
+      {
+        "path": "tools/ci/windows_support.py",
+        "git_blob": "e8ec10a69e29882c8e521880afe3890f23a58605",
+        "sha256": "997989b6664eeab359969b7abb354e25b0306f36838adebd3ff566b53e6c9ab8",
+        "bytes": 5690,
+        "same_in_commits": [
+          "e80ac31878f6dcd9f6fb806f0338a4f4d24b3e6b",
+          "ec164a771056c98ebdc3c1bfe855240b0174e5f3"
+        ]
+      }
+    ],
+    "toolchain": "The platform-specific Zig 0.17.1 executable hashes are unchanged between 56/57; Zig is not part of the timed emit-c command.",
+    "qualification": "Both report github_hosted_observation with eligible_for_controlled_performance_trend=false. A separate job is recorded; there is no per-sample foreign-build audit."
+  },
+  "source_inputs": {
+    "snapshots": {
+      "56": {
+        "entry": "main.yv",
+        "files_in_frozen_directory": {
+          "codegen.yv": "fd6613f8b7a4f87a46fc4891950db1d349e2fc9fe7c023afe27d1e23b348fd57",
+          "digest.yv": "e7c6a6a496bbdcdee401f897032ee9447f1b7f9982e23c1bf9f7e124f4cb68d7",
+          "driver.yv": "01f543793f2bce65c2bf04aca0e463a894d1d9336feb0d96b55c335bec647464",
+          "lexer.yv": "668743282425eaea209ded5e499a6a12608728bd4e6bae16fb03886fe7485b40",
+          "lexer_test.yv": "9105c9728e6728237070fce90c7755e1c30acd652594534ccf11d875b46bf49f",
+          "main.yv": "fcf554007b4dda50dcc0d7ef3e4c57b234878ca0352161a5055fa6001a203be5",
+          "model.yv": "d570cbb9825dd41630976e020424409a2917e36d818a17bc497f03c8b7af257c",
+          "parser.yv": "fdd4ba7c25c4838b9d751ba2010ddaebe3a0f378ef73cfb9a6fb1f7b95cef9bf",
+          "runtime_source.yv": "21a5f8f7d558d7c6570b2525d4525ede1d75d64e58371b8c8589315d2a18e754",
+          "support.yv": "12a4b08856d7b8f1203e95f2d92639a6de7c3be56d35ad964cb0f526868197ce",
+          "types.yv": "135b92223a2c64f2646e7726314b4c1708cfa0468e7706f27a4843055ab141ff"
+        },
+        "three_platform_source_manifests_identical": true,
+        "scope_note": "Frozen directory includes lexer_test.yv; the timed command starts at main.yv and follows its imports."
+      },
+      "57": {
+        "entry": "main.yv",
+        "files_in_frozen_directory": {
+          "codegen.yv": "fa9ac943e7cd5b028b09cbf7b88c1db54a209f00029ee265047006830c594a2d",
+          "digest.yv": "e7c6a6a496bbdcdee401f897032ee9447f1b7f9982e23c1bf9f7e124f4cb68d7",
+          "driver.yv": "01f543793f2bce65c2bf04aca0e463a894d1d9336feb0d96b55c335bec647464",
+          "lexer.yv": "668743282425eaea209ded5e499a6a12608728bd4e6bae16fb03886fe7485b40",
+          "lexer_test.yv": "9105c9728e6728237070fce90c7755e1c30acd652594534ccf11d875b46bf49f",
+          "main.yv": "fcf554007b4dda50dcc0d7ef3e4c57b234878ca0352161a5055fa6001a203be5",
+          "model.yv": "6b31062cc225e2c4587e28f566bb68c9f0d0ff3437951b8fed899289a3d7af07",
+          "parser.yv": "658f1f193bba597a7bf6b561b2807d0334aeac97e6a72fe68f0413a1491602e7",
+          "runtime_source.yv": "21a5f8f7d558d7c6570b2525d4525ede1d75d64e58371b8c8589315d2a18e754",
+          "support.yv": "12a4b08856d7b8f1203e95f2d92639a6de7c3be56d35ad964cb0f526868197ce",
+          "types.yv": "b6681863502392af0c93bd2f443813eb36e1e634b27590b3d053bf693fa5fa00"
+        },
+        "three_platform_source_manifests_identical": true,
+        "scope_note": "Frozen directory includes lexer_test.yv; the timed command starts at main.yv and follows its imports."
+      }
+    },
+    "changed_files": [
+      {
+        "path": "selfhost/codegen.yv",
+        "before": {
+          "commit": "e80ac31878f6dcd9f6fb806f0338a4f4d24b3e6b",
+          "path": "selfhost/codegen.yv",
+          "git_blob": "c162120ecf44a170183b447553ecfe630aa66bcd",
+          "bytes": 221305,
+          "sha256": "fd6613f8b7a4f87a46fc4891950db1d349e2fc9fe7c023afe27d1e23b348fd57"
+        },
+        "after": {
+          "commit": "ec164a771056c98ebdc3c1bfe855240b0174e5f3",
+          "path": "selfhost/codegen.yv",
+          "git_blob": "43971dccd4233e5d10b808f42576800aa7a7571c",
+          "bytes": 236422,
+          "sha256": "fa9ac943e7cd5b028b09cbf7b88c1db54a209f00029ee265047006830c594a2d"
+        },
+        "byte_delta": 15117
+      },
+      {
+        "path": "selfhost/model.yv",
+        "before": {
+          "commit": "e80ac31878f6dcd9f6fb806f0338a4f4d24b3e6b",
+          "path": "selfhost/model.yv",
+          "git_blob": "d5aa4049ab14d3bc39028b879654e53f6cc782c9",
+          "bytes": 6337,
+          "sha256": "d570cbb9825dd41630976e020424409a2917e36d818a17bc497f03c8b7af257c"
+        },
+        "after": {
+          "commit": "ec164a771056c98ebdc3c1bfe855240b0174e5f3",
+          "path": "selfhost/model.yv",
+          "git_blob": "8a4adb5d720948b24ce547d3bb031ad76b4fc267",
+          "bytes": 6370,
+          "sha256": "6b31062cc225e2c4587e28f566bb68c9f0d0ff3437951b8fed899289a3d7af07"
+        },
+        "byte_delta": 33
+      },
+      {
+        "path": "selfhost/parser.yv",
+        "before": {
+          "commit": "e80ac31878f6dcd9f6fb806f0338a4f4d24b3e6b",
+          "path": "selfhost/parser.yv",
+          "git_blob": "add124331a1bb57ea2609bf70180650424f03f0d",
+          "bytes": 52455,
+          "sha256": "fdd4ba7c25c4838b9d751ba2010ddaebe3a0f378ef73cfb9a6fb1f7b95cef9bf"
+        },
+        "after": {
+          "commit": "ec164a771056c98ebdc3c1bfe855240b0174e5f3",
+          "path": "selfhost/parser.yv",
+          "git_blob": "ba62355177b7124875eddc993d49a161aaeb50e6",
+          "bytes": 52635,
+          "sha256": "658f1f193bba597a7bf6b561b2807d0334aeac97e6a72fe68f0413a1491602e7"
+        },
+        "byte_delta": 180
+      },
+      {
+        "path": "selfhost/types.yv",
+        "before": {
+          "commit": "e80ac31878f6dcd9f6fb806f0338a4f4d24b3e6b",
+          "path": "selfhost/types.yv",
+          "git_blob": "fc760a348f63759d515e846291e76f310047cc6f",
+          "bytes": 38778,
+          "sha256": "135b92223a2c64f2646e7726314b4c1708cfa0468e7706f27a4843055ab141ff"
+        },
+        "after": {
+          "commit": "ec164a771056c98ebdc3c1bfe855240b0174e5f3",
+          "path": "selfhost/types.yv",
+          "git_blob": "047e5c56e3e8a09fac6252997319dd9ab95a121d",
+          "bytes": 42077,
+          "sha256": "b6681863502392af0c93bd2f443813eb36e1e634b27590b3d053bf693fa5fa00"
+        },
+        "byte_delta": 3299
+      }
+    ],
+    "changed_source_total_bytes": 18629,
+    "unchanged_entry_sha256": "fcf554007b4dda50dcc0d7ef3e4c57b234878ca0352161a5055fa6001a203be5",
+    "confounding": "Both the compiler implementation and its self-compilation input changed. This is an end-to-end self-compilation observation, not a same-input algorithm comparison.",
+    "generated_c_growth_context": "Each native platform generated 93,888 more C bytes in57. C/output growth is input/output context, not an explanation of wall-time ratios."
+  },
+  "static_analysis": {
+    "definitions": {
+      "E": "Number of expressions in the complete merged Program, across imported modules.",
+      "D": "Calls to declare, including parameters, bindings and repeated declarations in loop replay.",
+      "S": "Number of already-interned OriginSets, retained across functions in the Generator.",
+      "K": "Number of tokens in a source-origin set.",
+      "A": "Element count of the accumulated originSets plus originItems arena.",
+      "L": "Currently active locals.",
+      "R": "Loop replay invocations; not observed in these receipts."
+    },
+    "last_use_scan": {
+      "evidence_level": "direct source fact",
+      "before": [
+        {
+          "name": "declare",
+          "start_line": 701,
+          "end_line": 712,
+          "source_bytes": 625,
+          "source_sha256": "79be3e4832b25da45cc7a6a50c805943cc118e01bba0625f9148d3a967046fae"
+        },
+        {
+          "name": "patternLastUse",
+          "start_line": 3630,
+          "end_line": 3662,
+          "source_bytes": 1027,
+          "source_sha256": "eb9b87e749f5e32b8b1999fffa9572985080a811f97cc9f87e77107e9165d5ce"
+        }
+      ],
+      "after": [
+        {
+          "name": "declare",
+          "start_line": 848,
+          "end_line": 863,
+          "source_bytes": 866,
+          "source_sha256": "8e52c2e195acd15a0fca679dd7577154c0fa384d9447822146303046874a4d9d"
+        },
+        {
+          "name": "lastNameUse",
+          "start_line": 3927,
+          "end_line": 3936,
+          "source_bytes": 338,
+          "source_sha256": "026d3a673b087fd24960cce331c36d468604d74abe4e97b47a629917bb393e00"
+        },
+        {
+          "name": "patternLastUse",
+          "start_line": 3937,
+          "end_line": 3942,
+          "source_bytes": 228,
+          "source_sha256": "3429e386f98f4665dec40af39a5a5293954e114d23add1e3f1009e0898a4df39"
+        },
+        {
+          "name": "lexicalBlockEnd",
+          "start_line": 3899,
+          "end_line": 3926,
+          "source_bytes": 821,
+          "source_sha256": "90e551d80a04d12dee04289f42b8e60bd456984ae75e1a33ac5a0d9ab03d8772"
+        },
+        {
+          "name": "emitBlock",
+          "start_line": 3943,
+          "end_line": 3969,
+          "source_bytes": 1115,
+          "source_sha256": "942f1f12dd4abfb43cc8f318e9c5f9fca6588d0b147107e97a0928430a98c029"
+        }
+      ],
+      "change": "56 ordinary declare only appended Local; full Program.expressions scan occurred in patternLastUse. 57 declare unconditionally computes pinLastUse for every parameter/local with lastNameUse.",
+      "complexity": "Each query with end>=0 traverses all E expressions; total O(D*E), including names outside the current function/file and declarations replayed in loop analysis.",
+      "additional_work": "lexicalBlockEnd rescans tokens to find braces at function entry, every emitted block and certain bindings; this is also repeated during replay.",
+      "priority_basis": "The whole-expression scan is unconditional on the declaration path. Origin-set routines have empty-set fast paths, so their active load requires counters."
+    },
+    "origin_interning": {
+      "evidence_level": "direct source fact",
+      "functions": [
+        {
+          "name": "originValues",
+          "start_line": 450,
+          "end_line": 457,
+          "source_bytes": 232,
+          "source_sha256": "b03437408bdc830f655952457a952389f04d55df7e8fe812074e2cb379ffd043"
+        },
+        {
+          "name": "internOrigins",
+          "start_line": 465,
+          "end_line": 485,
+          "source_bytes": 720,
+          "source_sha256": "2289f05d6ee0683e710f4a373b024fd283fc3a192a29536e16140f3f535e6211"
+        },
+        {
+          "name": "mergeBorrow",
+          "start_line": 514,
+          "end_line": 520,
+          "source_bytes": 409,
+          "source_sha256": "9869ed1e84889e194b7ab2203936faf56a00186db9831ad999c16ab2922e2f7c"
+        },
+        {
+          "name": "normalizeState",
+          "start_line": 521,
+          "end_line": 533,
+          "source_bytes": 575,
+          "source_sha256": "6ab8567ec0d0fa9b605d7d3dc53ff59214026fe7a2aa7cf4fc63947a339d04eb"
+        },
+        {
+          "name": "storageBorrow",
+          "start_line": 534,
+          "end_line": 552,
+          "source_bytes": 936,
+          "source_sha256": "f14c5f0a1b4156968b5400e99fe5e2330789f3f8299a178dc6cc1a431200c492"
+        },
+        {
+          "name": "addressBorrow",
+          "start_line": 553,
+          "end_line": 575,
+          "source_bytes": 1025,
+          "source_sha256": "c0d24213371fd21b70ac487377ba7533d63d0aebd2a74f0aebace416a786d91e"
+        },
+        {
+          "name": "expandedBorrow",
+          "start_line": 1561,
+          "end_line": 1582,
+          "source_bytes": 923,
+          "source_sha256": "cc1b041b2632411ad12691e5277bcbda01f217ab0000604c9f5194a9b00476ea"
+        },
+        {
+          "name": "generate",
+          "start_line": 4911,
+          "end_line": 5031,
+          "source_bytes": 4951,
+          "source_sha256": "1781ff23fa894b35a9750724746a3245bdfa2ac2c68c089948b764d1d40f517e"
+        }
+      ],
+      "mechanism": "originValues copies a nonempty set into a fresh Vec. internOrigins removes duplicates with contains, sorts, then linearly visits all historical sets and compares matching-length members. generate creates one Generator for all functions and clears only locals between functions.",
+      "complexity": "For a K-item request, duplicate removal is O(K^2), plus sort(K), plus up to O(S*K) historical-set comparisons. Repeated insertion of distinct constant-size sets can accumulate O(S^2) comparison work.",
+      "qualification": "The asymptotic path exists; actual request counts, distinct-set counts and K distribution were not recorded. Empty requests return immediately."
+    },
+    "borrow_state_and_replay": {
+      "evidence_level": "direct source fact",
+      "functions": [
+        {
+          "name": "sourceState",
+          "start_line": 582,
+          "end_line": 587,
+          "source_bytes": 169,
+          "source_sha256": "570f171f62df251cbf2f1323aef921dc2f5a07bcdfb8b11bdd047db84c20ffe8"
+        },
+        {
+          "name": "joinSources",
+          "start_line": 599,
+          "end_line": 611,
+          "source_bytes": 382,
+          "source_sha256": "bccfb03ae7a3a397ba1d52465a37c50922266a43c7ba16a26f4bf9ee508e1550"
+        },
+        {
+          "name": "sourcesGrew",
+          "start_line": 612,
+          "end_line": 625,
+          "source_bytes": 561,
+          "source_sha256": "6bbe315409d10d5efa00304be4a917ceaf1aa37a4d5c7ffed7d64dc2850aead6"
+        },
+        {
+          "name": "accessLoans",
+          "start_line": 668,
+          "end_line": 680,
+          "source_bytes": 592,
+          "source_sha256": "658bd1fe04c4a5d9d6ede6b8f2cf17c5b904bebfc5f3aad9ccdd2eb3e40732ef"
+        },
+        {
+          "name": "checkPlaceAccess",
+          "start_line": 716,
+          "end_line": 752,
+          "source_bytes": 2199,
+          "source_sha256": "a0bb6a0529063249148bab1ca896802969fb780f8415a7fc40f39b753fa81593"
+        },
+        {
+          "name": "replayBody",
+          "start_line": 3999,
+          "end_line": 4045,
+          "source_bytes": 2147,
+          "source_sha256": "3f2d23092e86f0f8f72833c3bb3a3999ddc0bf87b4047cc66318c01e3f6afec5"
+        },
+        {
+          "name": "emitLoopBody",
+          "start_line": 4046,
+          "end_line": 4101,
+          "source_bytes": 2440,
+          "source_sha256": "2cc2eac24dc02cb9b7adbf4ac05e292cc007e5824b6f08bb8c5ce7ccd48eb413"
+        }
+      ],
+      "before_replay": {
+        "name": "replayBody",
+        "start_line": 3713,
+        "end_line": 3753,
+        "source_bytes": 1881,
+        "source_sha256": "caa2ed2c0319070fc72316444321727eb1cb83885a93af061d851457b6721d61"
+      },
+      "change": "Loop fixed-point replay already existed in56. 57 adds full originSets/originItems clones to each probe, adopts the arena back, and compares/merges origin sets in BorrowState joins.",
+      "cost": "Each replay adds O(A) arena copying plus set-union/intern work and the repeated O(D_replay*E) declaration scans; readable/writable now scan active locals through accessLoans.",
+      "correctness_dependency": "Stable origin IDs, conservative source union, accessEmpty AND joins, owner/ephemeral growth and break/continue fixed-point replay are safety obligations and must remain."
+    },
+    "unmeasured": [
+      "Per-query E visits",
+      "Number of lastNameUse queries and replay invocations",
+      "Distinct origin sets and maximum set size",
+      "Allocated bytes and allocator-counter cost per helper",
+      "Per-function CPU time and per-phase elapsed time"
+    ],
+    "not_inferred": [
+      "The percentage of total time attributable to each mechanism",
+      "A performance trend from source/ELF byte growth",
+      "An exact amount due to runner contention",
+      "A small-program 200ms pass/fail"
+    ]
+  },
+  "batch58_linux_observation": {
+    "status": "observed_only_full_native_index_pending_parent_binding",
+    "metrics": {
+      "path": "compiler/target/batch58/native-core/0b9f79c/linux/selfhost-metrics.json",
+      "bytes": 18508,
+      "sha256": "4abf7cdc083aaf34242c0dcbb12210a8e81693d526c9ee419874e2814ef011f5"
+    },
+    "producer_run": "46427586203",
+    "producer_head": "0b9f79caed8c574420b5c7a54b6a3639fb0c842a",
+    "record": {
+      "environment_qualification": {
+        "status": "github_hosted_observation",
+        "github_hosted": true,
+        "run_id": "46427586203",
+        "run_attempt": "1",
+        "head_sha": "0b9f79caed8c574420b5c7a54b6a3639fb0c842a",
+        "runner_os": "Linux",
+        "runner_arch": "X64",
+        "runner_name": "GitHub Actions 1000001306",
+        "image_os": "ubuntu24",
+        "image_version": "20261122.23.1",
+        "cpu_model": "AMD EPYC 9V74 80-Core Processor",
+        "cpu_model_source": "/proc/cpuinfo",
+        "cpu_count": 4,
+        "affinity": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "isolation_evidence": "separate GitHub job; no per-sample foreign-build audit",
+        "eligible_for_controlled_performance_trend": false
+      },
+      "compiler": {
+        "path": "/home/runner/work/yavo/yavo/compiler/target/ci/selfhost/run-4h6tvfpl/stages/stage2/yavo-selfhost",
+        "bytes": 957960,
+        "sha256": "350406d71f142ee4c30b48647c228454ed129ecdd031b8cfd560e77f8e47efd0"
+      },
+      "source": "/home/runner/work/yavo/yavo/compiler/target/ci/selfhost/run-4h6tvfpl/selfhost-src/main.yv",
+      "generated_c": {
+        "path": "/home/runner/work/yavo/yavo/compiler/target/ci/selfhost/run-4h6tvfpl/stages/stage3/yavo-selfhost.c",
+        "bytes": 1763452,
+        "sha256": "32680dfa94fb9c2e7a5c33bc9bc33e67420bcb0d3321f97dc27dd5335be3ea12"
+      },
+      "argv_first_sample": [
+        "/home/runner/work/yavo/yavo/compiler/target/ci/selfhost/run-4h6tvfpl/stages/stage2/yavo-selfhost",
+        "emit-c",
+        "/home/runner/work/yavo/yavo/compiler/target/ci/selfhost/run-4h6tvfpl/selfhost-src/main.yv",
+        "-o",
+        "/home/runner/work/yavo/yavo/compiler/target/ci/selfhost/metrics-ldgxys4m/sample-1.c"
+      ],
+      "cwd": "/home/runner/work/yavo/yavo",
+      "environment": {
+        "YAVO_NO_CACHE": "1",
+        "YAVO_ALLOC_CHECK": "1"
+      },
+      "warmup": {
+        "elapsed_seconds": 0.25929304899997874,
+        "peak_process_memory_bytes": 35401728,
+        "host_before": {
+          "timestamp_utc": "2026-11-30T13:24:08.565942+00:00",
+          "load_average": [
+            1.28759765625,
+            0.67431640625,
+            0.26513671875
+          ]
+        },
+        "host_after": {
+          "timestamp_utc": "2026-11-30T13:24:08.826005+00:00",
+          "load_average": [
+            1.28759765625,
+            0.67431640625,
+            0.26513671875
+          ]
+        }
+      },
+      "samples": [
+        {
+          "ordinal": 1,
+          "elapsed_seconds": 0.2689147180000191,
+          "peak_process_memory_bytes": 35397632,
+          "host_before": {
+            "timestamp_utc": "2026-11-30T13:24:08.827875+00:00",
+            "load_average": [
+              1.28759765625,
+              0.67431640625,
+              0.26513671875
+            ]
+          },
+          "host_after": {
+            "timestamp_utc": "2026-11-30T13:24:09.097525+00:00",
+            "load_average": [
+              1.28759765625,
+              0.67431640625,
+              0.26513671875
+            ]
+          }
+        },
+        {
+          "ordinal": 2,
+          "elapsed_seconds": 0.2687373750000006,
+          "peak_process_memory_bytes": 35274752,
+          "host_before": {
+            "timestamp_utc": "2026-11-30T13:24:09.099396+00:00",
+            "load_average": [
+              1.28759765625,
+              0.67431640625,
+              0.26513671875
+            ]
+          },
+          "host_after": {
+            "timestamp_utc": "2026-11-30T13:24:09.368815+00:00",
+            "load_average": [
+              1.28759765625,
+              0.67431640625,
+              0.26513671875
+            ]
+          }
+        },
+        {
+          "ordinal": 3,
+          "elapsed_seconds": 0.2687143400000025,
+          "peak_process_memory_bytes": 35401728,
+          "host_before": {
+            "timestamp_utc": "2026-11-30T13:24:09.370605+00:00",
+            "load_average": [
+              1.28759765625,
+              0.67431640625,
+              0.26513671875
+            ]
+          },
+          "host_after": {
+            "timestamp_utc": "2026-11-30T13:24:09.639969+00:00",
+            "load_average": [
+              1.28759765625,
+              0.67431640625,
+              0.26513671875
+            ]
+          }
+        },
+        {
+          "ordinal": 4,
+          "elapsed_seconds": 0.278698549000012,
+          "peak_process_memory_bytes": 35397632,
+          "host_before": {
+            "timestamp_utc": "2026-11-30T13:24:09.641725+00:00",
+            "load_average": [
+              1.28759765625,
+              0.67431640625,
+              0.26513671875
+            ]
+          },
+          "host_after": {
+            "timestamp_utc": "2026-11-30T13:24:09.921121+00:00",
+            "load_average": [
+              1.26416015625,
+              0.68017578125,
+              0.26953125
+            ]
+          }
+        },
+        {
+          "ordinal": 5,
+          "elapsed_seconds": 0.258709945000021,
+          "peak_process_memory_bytes": 35401728,
+          "host_before": {
+            "timestamp_utc": "2026-11-30T13:24:09.922933+00:00",
+            "load_average": [
+              1.26416015625,
+              0.68017578125,
+              0.26953125
+            ]
+          },
+          "host_after": {
+            "timestamp_utc": "2026-11-30T13:24:10.182313+00:00",
+            "load_average": [
+              1.26416015625,
+              0.68017578125,
+              0.26953125
+            ]
+          }
+        }
+      ],
+      "sample_output_paths": [
+        "/home/runner/work/yavo/yavo/compiler/target/ci/selfhost/metrics-ldgxys4m/sample-1.c",
+        "/home/runner/work/yavo/yavo/compiler/target/ci/selfhost/metrics-ldgxys4m/sample-2.c",
+        "/home/runner/work/yavo/yavo/compiler/target/ci/selfhost/metrics-ldgxys4m/sample-3.c",
+        "/home/runner/work/yavo/yavo/compiler/target/ci/selfhost/metrics-ldgxys4m/sample-4.c",
+        "/home/runner/work/yavo/yavo/compiler/target/ci/selfhost/metrics-ldgxys4m/sample-5.c"
+      ],
+      "p50_ms": 268.7373750000006,
+      "p95_ms": 278.698549000012,
+      "min_ms": 258.709945000021,
+      "max_ms": 278.698549000012,
+      "peak_process_memory_bytes": 35401728,
+      "all_five_exit_zero_not_timed_out_match_fixed_point": true,
+      "input_changes": [],
+      "scope": "stage2 emit-c of the compiler itself; separate native backend observation",
+      "cache": "Yavo frontend cache disabled; existing OS and Zig caches; not cold builds",
+      "memory_scope": "Windows: GetProcessMemoryInfo PeakWorkingSetSize of the retained waited-child handle; POSIX: wait4 ru_maxrss of the waited child (Python launcher floor can remain). Both are single-process OS peaks, not a process-tree sum; the measurement process does not parse the Full receipt; null and explicit reason on unavailable queries",
+      "formal_small_program_target_evaluated": false
+    },
+    "interpretation": "58 Linux P50=268.737ms on a different AMD EPYC9V74 runner versus56/57 Xeon6975P-C. This is another same-scope observation, not evidence that the indexed-scan issue was fixed or a comparable recovery percentage.",
+    "source_object": {
+      "commit": "0b9f79caed8c574420b5c7a54b6a3639fb0c842a",
+      "path": "selfhost/codegen.yv",
+      "git_blob": "500329e168f4ff3a955c83b9107022d640bd6dff",
+      "bytes": 250898,
+      "sha256": "5bb306da745084a346cf0a0abe2ef3b3140afb2b1379665372c75242919f5614"
+    },
+    "mechanism_body_comparison": {
+      "lastNameUse": {
+        "batch57": {
+          "name": "lastNameUse",
+          "start_line": 3927,
+          "end_line": 3936,
+          "source_bytes": 338,
+          "source_sha256": "026d3a673b087fd24960cce331c36d468604d74abe4e97b47a629917bb393e00"
+        },
+        "batch58": {
+          "name": "lastNameUse",
+          "start_line": 4198,
+          "end_line": 4207,
+          "source_bytes": 338,
+          "source_sha256": "026d3a673b087fd24960cce331c36d468604d74abe4e97b47a629917bb393e00"
+        },
+        "body_sha256_identical": true
+      },
+      "internOrigins": {
+        "batch57": {
+          "name": "internOrigins",
+          "start_line": 465,
+          "end_line": 485,
+          "source_bytes": 720,
+          "source_sha256": "2289f05d6ee0683e710f4a373b024fd283fc3a192a29536e16140f3f535e6211"
+        },
+        "batch58": {
+          "name": "internOrigins",
+          "start_line": 468,
+          "end_line": 488,
+          "source_bytes": 720,
+          "source_sha256": "2289f05d6ee0683e710f4a373b024fd283fc3a192a29536e16140f3f535e6211"
+        },
+        "body_sha256_identical": true
+      },
+      "originValues": {
+        "batch57": {
+          "name": "originValues",
+          "start_line": 450,
+          "end_line": 457,
+          "source_bytes": 232,
+          "source_sha256": "b03437408bdc830f655952457a952389f04d55df7e8fe812074e2cb379ffd043"
+        },
+        "batch58": {
+          "name": "originValues",
+          "start_line": 453,
+          "end_line": 460,
+          "source_bytes": 232,
+          "source_sha256": "b03437408bdc830f655952457a952389f04d55df7e8fe812074e2cb379ffd043"
+        },
+        "body_sha256_identical": true
+      }
+    },
+    "remaining_platforms": "Parent will bind final58 native metadata; this analysis neither polled nor waited for other platforms."
+  },
+  "batch59_minimum_fix_plan": {
+    "status": "proposed_not_implemented",
+    "scope": "codegen-private immutable Name-use index; no language acceptance or borrow-policy changes",
+    "affected_paths": [
+      "selfhost/codegen.yv"
+    ],
+    "affected_functions": [
+      "generate",
+      "Generator initialization",
+      "declare",
+      "lastNameUse",
+      "patternLastUse",
+      "ForEach binding pin setup",
+      "replayBody index ownership handoff"
+    ],
+    "index_contract": "Build once from every merged Program Expression.kind==Name. Group by exact identifier spelling and retain all token positions in sorted order. Query the greatest occurrence strictly below end; accept it only when >=start, then apply max(nameToken, occurrence). Return -1 unchanged when end<0.",
+    "complexity_target": "One O(E) collection plus grouping/sorting and O(log occurrences-of-name) range lookup; no full Program.expressions traversal per declaration. Exact data-structure choice must preserve stable token identity and avoid quadratic string lookup.",
+    "ownership": "Store only token IDs and owned indexing data. Treat the completed index as immutable and share or transfer it through sequential replay; do not clone the complete index for each probe.",
+    "invariants": [
+      "Keep exact [start,end) lexical filtering and the fallback last=nameToken; end<0 remains conservative.",
+      "Use global token IDs to distinguish files/functions while matching exact name text. Never key a cached answer by spelling alone without its range.",
+      "Include Name occurrences in interpolation, match arms, catch blocks, slice end and for-range endpoints; flat Expression.kind filtering must cover the same complete pool.",
+      "Retain statementStart, statementToken and pinStatement so a value read in an earlier call argument stays live through the entire call/statement.",
+      "Retain pinLoops and loop frame start tests: an outer binding used in a loop remains live into the next iteration; a binding recreated inside the loop may end after that iteration last use.",
+      "Keep branch release as a read-only liveness query; never mutate a pin globally when one branch no longer needs it.",
+      "Preserve all type predicates, exclusive access and accessEmpty rules, source/owner unions, descriptor-vs-content origins, cleanup and diagnostic precedence.",
+      "Do not change pattern reachability, shadowing rules or iterate only a convenient AST union arm to make indexing easier."
+    ],
+    "first_patch_non_goals": [
+      "Changing source-set representation",
+      "Disabling loop fixed-point replay",
+      "Clearing arenas before origin-handle lifetimes are proven",
+      "Changing timing flags, allocation checking or workload to cross a threshold"
+    ],
+    "secondary_after_evidence": "Only if counters show remaining cost: evaluate hash-based canonical-origin interning and sequential ownership transfer instead of replay arena clone. Treat those as separately reviewed changes with stable-ID proof.",
+    "validation": {
+      "equivalence": "On the frozen selfhost inputs and the selected existing contracts, compare every actual new query against the old linear lastNameUse result before removing the checker; include empty blocks and imported-file ranges. This is semantic equivalence checking, not a performance sample.",
+      "existing_contracts": [
+        {
+          "manifest": {
+            "path": "selfhost/tests/options56/review-cases.json",
+            "bytes": 30674,
+            "sha256": "0f3a8a11a3e5ccd60e05bb00bb63624a568e731f8b68bdc338af5efc7f564d06"
+          },
+          "selected_cases": [
+            {
+              "id": "options56_review_reject_replace_branch_parameter",
+              "kind": "reject",
+              "diagnostic": "E0303",
+              "source": {
+                "path": "selfhost/tests/options56/review_reject_replace_branch_parameter.yv",
+                "bytes": 153,
+                "sha256": "c516ca8933000ded741c557fdc66a1ac0e41b6b221c456c84e08ab46b8c3b47a"
+              },
+              "mechanism": "Live branch replacement adds b to destination provenance."
+            },
+            {
+              "id": "options56_review_accept_replace_branch_parameters",
+              "kind": "run",
+              "diagnostic": null,
+              "source": {
+                "path": "selfhost/tests/options56/review_accept_replace_branch_parameters.yv",
+                "bytes": 158,
+                "sha256": "7f606bc377da3bddc7a50bad4b57e66256982fc1ac5ac9f6235821fe0d43dd7f"
+              },
+              "mechanism": "Valid declaration includes both branch origins."
+            },
+            {
+              "id": "options56_review_reject_replace_branch_local",
+              "kind": "reject",
+              "diagnostic": "E0303",
+              "source": {
+                "path": "selfhost/tests/options56/review_reject_replace_branch_local.yv",
+                "bytes": 191,
+                "sha256": "0870929d0610e8f61e1759bfc2120a7722c55ef7ab9bf854b1b01ffdc8fdd995"
+              },
+              "mechanism": "Source owner predates slot but cannot escape function through branch merge."
+            },
+            {
+              "id": "options56_review_reject_replace_short_scope",
+              "kind": "reject",
+              "diagnostic": "E0305",
+              "source": {
+                "path": "selfhost/tests/options56/review_reject_replace_short_scope.yv",
+                "bytes": 202,
+                "sha256": "8589ab7ee993067e07a545f9d42c6a16d7faa619482afe4d4c0fec0061c85db3"
+              },
+              "mechanism": "A branch-local owner does not outlive destination storage."
+            },
+            {
+              "id": "options56_review_reject_swap_loop_parameter",
+              "kind": "reject",
+              "diagnostic": "E0303",
+              "source": {
+                "path": "selfhost/tests/options56/review_reject_swap_loop_parameter.yv",
+                "bytes": 179,
+                "sha256": "25df26df5eea4bf476842bdc613db2a09b1925b6df2f97599ee2261fae0fdd0c"
+              },
+              "mechanism": "Loop break exit preserves both swapped sources."
+            },
+            {
+              "id": "options56_review_accept_swap_loop_parameters",
+              "kind": "run",
+              "diagnostic": null,
+              "source": {
+                "path": "selfhost/tests/options56/review_accept_swap_loop_parameters.yv",
+                "bytes": 184,
+                "sha256": "da20b81c9c8b91eb45a461f1764428cd9f0fba40d72d0c13a340a538ecb997c4"
+              },
+              "mechanism": "A loop swap with both declared parameter sources is valid."
+            },
+            {
+              "id": "options56_review_reject_replace_continue_parameter",
+              "kind": "reject",
+              "diagnostic": "E0303",
+              "source": {
+                "path": "selfhost/tests/options56/review_reject_replace_continue_parameter.yv",
+                "bytes": 255,
+                "sha256": "4594a31ffcf124ae15299c0cf3ee451e1a1f27819b14dc3f041530bba0ffc151"
+              },
+              "mechanism": "Continue backedge must not lose replacement provenance before later break."
+            },
+            {
+              "id": "options56_review_accept_catch_replace_old_source",
+              "kind": "run",
+              "diagnostic": null,
+              "source": {
+                "path": "selfhost/tests/options56/review_accept_catch_replace_old_source.yv",
+                "bytes": 208,
+                "sha256": "8a996b8628e4044ca9ec24ead657fe860bd005145a58bd205a87ac701d928d85"
+              },
+              "mechanism": "Catch result uses replace old-source snapshot even though destination gets new source."
+            },
+            {
+              "id": "options56_review_reject_catch_replace_target_source",
+              "kind": "reject",
+              "diagnostic": "E0303",
+              "source": {
+                "path": "selfhost/tests/options56/review_reject_catch_replace_target_source.yv",
+                "bytes": 210,
+                "sha256": "e868028ba12cf17d12bee0d152377bec8cf9e38e5be364b4ca88ca5d7b5ccb1b"
+              },
+              "mechanism": "Catch state merge preserves the handler replacement source."
+            },
+            {
+              "id": "options56_review_accept_replace_branch_live_owner",
+              "kind": "run",
+              "diagnostic": null,
+              "source": {
+                "path": "selfhost/tests/options56/review_accept_replace_branch_live_owner.yv",
+                "bytes": 185,
+                "sha256": "4296982d29ded847a2b0534d19ddc1233d2d72734a4cdbc564f3aeb6d5d0e36b"
+              },
+              "mechanism": "A persistent owner declared before the destination remains valid across a branch merge."
+            },
+            {
+              "id": "options56_review_reject_loop_replay_local_owner",
+              "kind": "reject",
+              "diagnostic": "E0303",
+              "source": {
+                "path": "selfhost/tests/options56/review_reject_loop_replay_local_owner.yv",
+                "bytes": 234,
+                "sha256": "5b5375f82b72456e1019e583d2d6eb65c64df8e1c3c8b11cf9e42332bd9fbfe3"
+              },
+              "mechanism": "A local owner added late in the loop must reach the earlier return on the next iteration."
+            },
+            {
+              "id": "options56_review_reject_outer_pin_loop",
+              "kind": "reject",
+              "diagnostic": "E0102",
+              "source": {
+                "path": "selfhost/tests/options56/review_reject_outer_pin_loop.yv",
+                "bytes": 187,
+                "sha256": "9e78aa2863bb2e7fe5f7763b1d3fefb70238424603002d4fe2be3e36b3446959"
+              },
+              "mechanism": "A binding declared outside the loop is read again on the next iteration."
+            },
+            {
+              "id": "options56_review_accept_fresh_pin_loop",
+              "kind": "run",
+              "diagnostic": null,
+              "source": {
+                "path": "selfhost/tests/options56/review_accept_fresh_pin_loop.yv",
+                "bytes": 179,
+                "sha256": "33734745ccd7eb7f4017d6e17ed99e574b847ebd11eb2c87093a833091492f95"
+              },
+              "mechanism": "A binding is recreated within each iteration and is dead before the write."
+            },
+            {
+              "id": "options56_review_reject_branch_pin_restore",
+              "kind": "reject",
+              "diagnostic": "E0102",
+              "source": {
+                "path": "selfhost/tests/options56/review_reject_branch_pin_restore.yv",
+                "bytes": 239,
+                "sha256": "acb5649e718fada6a4038f429500406c79782b55a4997043f88d79dbff3a769b"
+              },
+              "mechanism": "Releasing a dead binding on one branch must not release the other branch pin."
+            },
+            {
+              "id": "options56_review_probe_call_argument_pin",
+              "kind": "reject",
+              "diagnostic": "E0102",
+              "source": {
+                "path": "selfhost/tests/options56/review_probe_call_argument_pin.yv",
+                "bytes": 203,
+                "sha256": "09a3d66db605e3933b139f1e4092f024213c3e821f6053c92b87ca172e4d371b"
+              },
+              "mechanism": "Reference classification for a copied pattern argument followed by an inout mutation in the same call."
+            },
+            {
+              "id": "options56_review_reject_late_interpolation",
+              "kind": "reject",
+              "diagnostic": "E0102",
+              "source": {
+                "path": "selfhost/tests/options56/review_reject_late_interpolation.yv",
+                "bytes": 120,
+                "sha256": "59fb17868b54e4f66fa454285023b7ed1abeebdc890efe1e7c938186f12cc943"
+              },
+              "mechanism": "Interpolated args index stringParts, not ordinary expression lists."
+            },
+            {
+              "id": "options56_review_reject_late_catch_block",
+              "kind": "reject",
+              "diagnostic": "E0102",
+              "source": {
+                "path": "selfhost/tests/options56/review_reject_late_catch_block.yv",
+                "bytes": 231,
+                "sha256": "046e059669353dad2057faa20dd245a046e5e57e96260512f5c823d5920a92ee"
+              },
+              "mechanism": "Catch block args index statement IDs."
+            }
+          ]
+        },
+        {
+          "manifest": {
+            "path": "selfhost/tests/references57/type-cases.json",
+            "bytes": 46541,
+            "sha256": "6bba6f3a76b8d6e8f926716a9b4851e4c61d7a0904489520900f31fc6276d4b3"
+          },
+          "selected_cases": [
+            {
+              "id": "references57_type_reject_transitive_reborrow_mutation",
+              "kind": "reject",
+              "diagnostic": "E0102",
+              "source": {
+                "path": "selfhost/tests/references57/type-reject-transitive-reborrow-mutation.yv",
+                "bytes": 210,
+                "sha256": "f9f325888862038afcfe3e37f4a1c29f8b114a6eecbf419eeaaeba2e027865d1"
+              },
+              "mechanism": "Reborrowing a descriptor keeps the original pointee owner exclusive."
+            },
+            {
+              "id": "references57_type_reject_multi_source_exclusive_owner",
+              "kind": "reject",
+              "diagnostic": "E0102",
+              "source": {
+                "path": "selfhost/tests/references57/type-reject-multi-source-exclusive-owner.yv",
+                "bytes": 247,
+                "sha256": "e679a492f0f057a10b28927f35f2d01bfc2fda2aad88888d92ba3c824da7863f"
+              },
+              "mechanism": "A result declared of two parameters conservatively retains both owner roots."
+            },
+            {
+              "id": "references57_type_reject_held_map_reference_mutation",
+              "kind": "reject",
+              "diagnostic": "E0102",
+              "source": {
+                "path": "selfhost/tests/references57/type-reject-held-map-reference-mutation.yv",
+                "bytes": 190,
+                "sha256": "53189df1f08cc97063cd54007a8dcd8b91590f5825b7f915858cdd25344d27c3"
+              },
+              "mechanism": "A temporary getMut result grants a mutable reference that pins Map storage while the binding is live."
+            },
+            {
+              "id": "references57_type_accept_view_owner_after_last_use",
+              "kind": "run",
+              "diagnostic": null,
+              "source": {
+                "path": "selfhost/tests/references57/type-accept-view-owner-after-last-use.yv",
+                "bytes": 227,
+                "sha256": "2e16e3e66f26bc5f97198285b35cf4f486c634ee52e6a23edaaec7bcaa19a3ff"
+              },
+              "mechanism": "An ordinary local view may release its owner after its last use; Copy pattern pin support is insufficient."
+            },
+            {
+              "id": "references57_type_accept_refmut_optional_take",
+              "kind": "run",
+              "diagnostic": null,
+              "source": {
+                "path": "selfhost/tests/references57/type-accept-refmut-optional-take.yv",
+                "bytes": 147,
+                "sha256": "186fb3a8b950cd8c01b52c7cc7135b9e28ab535588073578f88fe67a5b8e7fe0"
+              },
+              "mechanism": "take empties an inferred Optional mutable reference and produces a temporary that may be matched and used."
+            }
+          ]
+        },
+        {
+          "manifest": {
+            "path": "selfhost/tests/references57/type-review-cases.json",
+            "bytes": 7941,
+            "sha256": "3a330743af73356e53d8f2b34aa5092c57c4f5b2110c843475ed7d4f9366db4a"
+          },
+          "selected_cases": [
+            {
+              "id": "references57_type_review_reject_untyped_borrow",
+              "kind": "reject",
+              "diagnostic": "E0004",
+              "source": {
+                "path": "selfhost/tests/references57/type-review-reject-untyped-borrow.yv",
+                "bytes": 49,
+                "sha256": "eb280b53a426fea9091534382a390c37c50ddb4e7ac513b1a56eb5a04252c481"
+              },
+              "mechanism": "A bare address expression without a permission-bearing expected type must report E0004 rather than infer a shared reference."
+            },
+            {
+              "id": "references57_type_review_accept_shared_reborrow",
+              "kind": "run",
+              "diagnostic": null,
+              "source": {
+                "path": "selfhost/tests/references57/type-review-accept-shared-reborrow.yv",
+                "bytes": 74,
+                "sha256": "3e7633f8eee25fdaa2433c3ec6447fd02927c123c94cf08a1061cdf2a0f0a1b5"
+              },
+              "mechanism": "A shared borrow of an existing shared reference addresses its pointee after one implicit dereference."
+            },
+            {
+              "id": "references57_type_review_reject_extra_shared_reference_layer",
+              "kind": "reject",
+              "diagnostic": "E0001",
+              "source": {
+                "path": "selfhost/tests/references57/type-review-reject-extra-shared-reference-layer.yv",
+                "bytes": 75,
+                "sha256": "f3eef13f23f505475e5604ff2e67294df780da75fc0f45e4ff10e7062d1129dc"
+              },
+              "mechanism": "Address-of performs one implicit dereference and cannot introduce an extra shared reference layer rejected by stage0."
+            },
+            {
+              "id": "references57_type_review_accept_mutable_reborrow_release",
+              "kind": "run",
+              "diagnostic": null,
+              "source": {
+                "path": "selfhost/tests/references57/type-review-accept-mutable-reborrow-release.yv",
+                "bytes": 103,
+                "sha256": "ec46227a2d704c9f89bc2c4319eb05c4601042bc1012564f25088d2fed0ab55e"
+              },
+              "mechanism": "A child mutable reborrow may update its pointee; after its last use the parent handle can update it again."
+            },
+            {
+              "id": "references57_type_review_reject_mutable_reborrow_parent_early_use",
+              "kind": "reject",
+              "diagnostic": "E0102",
+              "source": {
+                "path": "selfhost/tests/references57/type-review-reject-mutable-reborrow-parent-early-use.yv",
+                "bytes": 103,
+                "sha256": "6c00707c8bc47bc99de4036caa69137e523af814ac332538a23a3d99fc954bbf"
+              },
+              "mechanism": "A parent mutable handle remains pinned while its child reborrow will still be used."
+            }
+          ]
+        },
+        {
+          "manifest": {
+            "path": "selfhost/tests/references57/type-access-cases.json",
+            "bytes": 2722,
+            "sha256": "8b875712bb645664cd7738d74d3ab17139b52aace2a9ab36e0afb4b053150e68"
+          },
+          "selected_cases": [
+            {
+              "id": "references57_type_reject_empty_optional_owner_read",
+              "kind": "reject",
+              "diagnostic": "E0102",
+              "source": {
+                "path": "selfhost/tests/references57/type-reject-empty-optional-owner-read.yv",
+                "bytes": 132,
+                "sha256": "b6a0e4aa4fc971d62b69b79610f8f41dc9b266e0ba43eb8f3725af7629b3ee31"
+              },
+              "mechanism": "After take, stage0 retains conservative source obligations for direct owner access while the emptied Optional is used later; permission on the extracted reference does not authorize direct owner access."
+            }
+          ]
+        }
+      ],
+      "central_scope_contracts": [
+        {
+          "id": "iflet42_shadow",
+          "kind": "reject",
+          "diagnostic": "E0011",
+          "source": {
+            "path": "selfhost/tests/reject/iflet42_shadow.yv",
+            "bytes": 66,
+            "sha256": "9ece7839cc0ada66c1a0916fcbb22a874c34fe5ebb8c449167451b4c79d3a3f1"
+          }
+        },
+        {
+          "id": "iflet42_else_scope",
+          "kind": "reject",
+          "diagnostic": "E0010",
+          "source": {
+            "path": "selfhost/tests/reject/iflet42_else_scope.yv",
+            "bytes": 101,
+            "sha256": "1f645c7ada133ed19c5dec79cbe6f2c9266b0f9a0765a2d5066d64ba30d0a1e3"
+          }
+        },
+        {
+          "id": "iflet42_after_scope",
+          "kind": "reject",
+          "diagnostic": "E0010",
+          "source": {
+            "path": "selfhost/tests/reject/iflet42_after_scope.yv",
+            "bytes": 67,
+            "sha256": "8227af79ec4578206fa37d618448b3a1c2d61da53c9a8648e047d58573bd68aa"
+          }
+        },
+        {
+          "id": "iflet42_live_loan",
+          "kind": "reject",
+          "diagnostic": "E0102",
+          "source": {
+            "path": "selfhost/tests/reject/iflet42_live_loan.yv",
+            "bytes": 110,
+            "sha256": "a2a8c61008316bd0bacbe9fca1c450d8f0aaed91114b48c7bba8482bc62c9e5a"
+          }
+        },
+        {
+          "id": "iflet42_dead_loan",
+          "kind": "run",
+          "diagnostic": null,
+          "source": {
+            "path": "selfhost/tests/unsupported/iflet42_dead_loan.yv",
+            "bytes": 110,
+            "sha256": "d50276674e36bba1689a429428823de327504c36d4a76aa7bc29e3fc14061c79"
+          }
+        }
+      ],
+      "program_checks": "Run the normal batch59 Core and full manifest check classification to ensure no accepted/rejected contract changes; retain fixed-point and allocation checks. Do not add a new six-product/ZIP audit for this algorithm change.",
+      "performance": "Use an independent hosted Linux job with serial preparation/measurements and no other builds. Pin toolchain, flags, binaries, sources and allocation checking. At least seven alternating pairs after warmup for56/57 on one common frozen input accepted by both; a second pair on one common frozen current input compares the pre-fix current compiler to the indexed candidate. Keep own-source self-compilation observations separate.",
+      "records": "Capture each command, input/output SHA, wall time, child user/system CPU and RSS via the existing isolated C/wait4 meter, before/after load, CPU/image/affinity and observed foreign-build processes. Preparation is outside timed samples.",
+      "bounded_diagnostics": "If attribution remains unclear, one untimed counter pass on the same input is enough initially: lastNameUse calls/visits, origin intern calls/comparisons/distinct sets, maximum set size, replay count and arena elements copied. Do not instrument timed samples.",
+      "acceptance": "Equivalent diagnostics and C for identical inputs on pre-fix versus index-only compiler; output identity validated outside each timed interval; a qualified same-input pair quantifies recovery. No numeric recovery percentage is promised here."
+    }
+  },
+  "open_items": [
+    "Quantify56→57 same-input causal change on one isolated runner",
+    "Implement and review the last-use index in59",
+    "Measure pre-fix/current versus index-only recovery without changing workload or flags",
+    "If needed, identify residual origin-interning/arena-copy cost with bounded counters",
+    "Parent to append58 complete native evidence when available"
+  ],
+  "report_write_scope": "Only this new permanent report was written. No source, prior index, CI workflow or frozen producer was modified.",
+  "batch58_native_followup": {
+    "source_identity": {
+      "path": "compiler/validation/batch58-native-core-2026-11-30.json",
+      "bytes": 120434,
+      "sha256": "130168d87e844c7a7a93b4746c136eda48c4facb66bb26ec8efde40e51ecfa59"
+    },
+    "producer_commit": "0b9f79caed8c574420b5c7a54b6a3639fb0c842a",
+    "run_id": 46427586203,
+    "status": "two_platforms_passed_macos_not_executed",
+    "qualified_platforms": [
+      "linux",
+      "windows"
+    ],
+    "observations": {
+      "linux": {
+        "environment_qualification": {
+          "status": "github_hosted_observation",
+          "github_hosted": true,
+          "run_id": "46427586203",
+          "run_attempt": "1",
+          "head_sha": "0b9f79caed8c574420b5c7a54b6a3639fb0c842a",
+          "runner_os": "Linux",
+          "runner_arch": "X64",
+          "runner_name": "GitHub Actions 1000001306",
+          "image_os": "ubuntu24",
+          "image_version": "20261122.23.1",
+          "cpu_model": "AMD EPYC 9V74 80-Core Processor",
+          "cpu_model_source": "/proc/cpuinfo",
+          "cpu_count": 4,
+          "affinity": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "isolation_evidence": "separate GitHub job; no per-sample foreign-build audit",
+          "eligible_for_controlled_performance_trend": false
+        },
+        "frontend": {
+          "samples": 5,
+          "p50_seconds": 0.2687373750000006,
+          "p95_seconds": 0.278698549000012,
+          "peak_rss_bytes": 35401728,
+          "rss_observations": 5
+        },
+        "backend_seconds": 8.997465132999992,
+        "backend_peak_process_memory_bytes": 211394560,
+        "memory_scope": "Windows: GetProcessMemoryInfo PeakWorkingSetSize of the retained waited-child handle; POSIX: wait4 ru_maxrss of the waited child (Python launcher floor can remain). Both are single-process OS peaks, not a process-tree sum; the measurement process does not parse the Full receipt; null and explicit reason on unavailable queries",
+        "compiler": {
+          "path": "/home/runner/work/yavo/yavo/compiler/target/ci/selfhost/run-4h6tvfpl/stages/stage2/yavo-selfhost",
+          "bytes": 957960,
+          "sha256": "350406d71f142ee4c30b48647c228454ed129ecdd031b8cfd560e77f8e47efd0"
+        },
+        "generated_c": {
+          "path": "/home/runner/work/yavo/yavo/compiler/target/ci/selfhost/run-4h6tvfpl/stages/stage3/yavo-selfhost.c",
+          "bytes": 1763452,
+          "sha256": "32680dfa94fb9c2e7a5c33bc9bc33e67420bcb0d3321f97dc27dd5335be3ea12"
+        },
+        "frontend_load_observations": [
+          {
+            "before": {
+              "timestamp_utc": "2026-11-30T13:24:08.827875+00:00",
+              "load_average": [
+                1.28759765625,
+                0.67431640625,
+                0.26513671875
+              ]
+            },
+            "after": {
+              "timestamp_utc": "2026-11-30T13:24:09.097525+00:00",
+              "load_average": [
+                1.28759765625,
+                0.67431640625,
+                0.26513671875
+              ]
+            }
+          },
+          {
+            "before": {
+              "timestamp_utc": "2026-11-30T13:24:09.099396+00:00",
+              "load_average": [
+                1.28759765625,
+                0.67431640625,
+                0.26513671875
+              ]
+            },
+            "after": {
+              "timestamp_utc": "2026-11-30T13:24:09.368815+00:00",
+              "load_average": [
+                1.28759765625,
+                0.67431640625,
+                0.26513671875
+              ]
+            }
+          },
+          {
+            "before": {
+              "timestamp_utc": "2026-11-30T13:24:09.370605+00:00",
+              "load_average": [
+                1.28759765625,
+                0.67431640625,
+                0.26513671875
+              ]
+            },
+            "after": {
+              "timestamp_utc": "2026-11-30T13:24:09.639969+00:00",
+              "load_average": [
+                1.28759765625,
+                0.67431640625,
+                0.26513671875
+              ]
+            }
+          },
+          {
+            "before": {
+              "timestamp_utc": "2026-11-30T13:24:09.641725+00:00",
+              "load_average": [
+                1.28759765625,
+                0.67431640625,
+                0.26513671875
+              ]
+            },
+            "after": {
+              "timestamp_utc": "2026-11-30T13:24:09.921121+00:00",
+              "load_average": [
+                1.26416015625,
+                0.68017578125,
+                0.26953125
+              ]
+            }
+          },
+          {
+            "before": {
+              "timestamp_utc": "2026-11-30T13:24:09.922933+00:00",
+              "load_average": [
+                1.26416015625,
+                0.68017578125,
+                0.26953125
+              ]
+            },
+            "after": {
+              "timestamp_utc": "2026-11-30T13:24:10.182313+00:00",
+              "load_average": [
+                1.26416015625,
+                0.68017578125,
+                0.26953125
+              ]
+            }
+          }
+        ],
+        "backend_load_observations": {
+          "before": {
+            "timestamp_utc": "2026-11-30T13:24:10.184084+00:00",
+            "load_average": [
+              1.26416015625,
+              0.68017578125,
+              0.26953125
+            ]
+          },
+          "after": {
+            "timestamp_utc": "2026-11-30T13:24:19.182239+00:00",
+            "load_average": [
+              1.3232421875,
+              0.7021484375,
+              0.279296875
+            ]
+          }
+        }
+      },
+      "windows": {
+        "environment_qualification": {
+          "status": "github_hosted_observation",
+          "github_hosted": true,
+          "run_id": "46427586203",
+          "run_attempt": "1",
+          "head_sha": "0b9f79caed8c574420b5c7a54b6a3639fb0c842a",
+          "runner_os": "Windows",
+          "runner_arch": "X64",
+          "runner_name": "GitHub Actions 1000001305",
+          "image_os": null,
+          "image_version": null,
+          "cpu_model": "AMD64 Family 25 Model 1 Stepping 1, AuthenticAMD",
+          "cpu_model_source": "platform.processor/PROCESSOR_IDENTIFIER",
+          "cpu_count": 4,
+          "affinity": null,
+          "isolation_evidence": "separate GitHub job; no per-sample foreign-build audit",
+          "eligible_for_controlled_performance_trend": false
+        },
+        "frontend": {
+          "samples": 5,
+          "p50_seconds": 0.625,
+          "p95_seconds": 0.625,
+          "peak_rss_bytes": 38731776,
+          "rss_observations": 5
+        },
+        "backend_seconds": 13.187000000000012,
+        "backend_peak_process_memory_bytes": 20447232,
+        "memory_scope": "Windows: GetProcessMemoryInfo PeakWorkingSetSize of the retained waited-child handle; POSIX: wait4 ru_maxrss of the waited child (Python launcher floor can remain). Both are single-process OS peaks, not a process-tree sum; the measurement process does not parse the Full receipt; null and explicit reason on unavailable queries",
+        "compiler": {
+          "path": "D:\\a\\yavo\\yavo\\compiler\\target\\ci\\selfhost\\run-3yv9qt8w\\stages\\stage2\\yavo-selfhost.exe",
+          "bytes": 970240,
+          "sha256": "6c106ca2653e6913b80dd873495280835362ca61db771eb68916ce4326b53e0a"
+        },
+        "generated_c": {
+          "path": "D:\\a\\yavo\\yavo\\compiler\\target\\ci\\selfhost\\run-3yv9qt8w\\stages\\stage3\\yavo-selfhost.c",
+          "bytes": 1763419,
+          "sha256": "ffc2505bf3c71d5e0792ea2f7069a58fd494bb1e1a5dcf6e0f65bebbafa28c38"
+        },
+        "frontend_load_observations": [
+          {
+            "before": {
+              "timestamp_utc": "2026-11-30T13:33:51.842263+00:00",
+              "load_average": null
+            },
+            "after": {
+              "timestamp_utc": "2026-11-30T13:33:52.474997+00:00",
+              "load_average": null
+            }
+          },
+          {
+            "before": {
+              "timestamp_utc": "2026-11-30T13:33:52.477013+00:00",
+              "load_average": null
+            },
+            "after": {
+              "timestamp_utc": "2026-11-30T13:33:53.101169+00:00",
+              "load_average": null
+            }
+          },
+          {
+            "before": {
+              "timestamp_utc": "2026-11-30T13:33:53.102121+00:00",
+              "load_average": null
+            },
+            "after": {
+              "timestamp_utc": "2026-11-30T13:33:53.730872+00:00",
+              "load_average": null
+            }
+          },
+          {
+            "before": {
+              "timestamp_utc": "2026-11-30T13:33:53.732113+00:00",
+              "load_average": null
+            },
+            "after": {
+              "timestamp_utc": "2026-11-30T13:33:54.354092+00:00",
+              "load_average": null
+            }
+          },
+          {
+            "before": {
+              "timestamp_utc": "2026-11-30T13:33:54.356123+00:00",
+              "load_average": null
+            },
+            "after": {
+              "timestamp_utc": "2026-11-30T13:33:54.982988+00:00",
+              "load_average": null
+            }
+          }
+        ],
+        "backend_load_observations": {
+          "before": {
+            "timestamp_utc": "2026-11-30T13:33:54.984999+00:00",
+            "load_average": null
+          },
+          "after": {
+            "timestamp_utc": "2026-11-30T13:34:08.185460+00:00",
+            "load_average": null
+          }
+        }
+      }
+    },
+    "interpretation": "Observations from distinct hosted runners; the identified source mechanisms remain unchanged. No paired causal attribution or performance recovery is claimed; macOS has no sample."
+  }
+}

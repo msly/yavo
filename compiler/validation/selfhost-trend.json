@@ -234,7 +234,13 @@
         "path": "compiler/validation/batch58-size-analysis-2026-11-30.json",
         "bytes": 28607,
         "sha256": "818b8dd16ecadf977708c32778887ef13709673cc8eeadb508a201b438ad3dbd"
-      }
+      },
+      "native_ci_evidence": {
+        "path": "compiler/validation/batch58-native-core-2026-11-30.json",
+        "bytes": 120434,
+        "sha256": "130168d87e844c7a7a93b4746c136eda48c4facb66bb26ec8efde40e51ecfa59"
+      },
+      "native_qualification": "linux_windows_passed_macos_not_executed"
     }
   ],
   "paired_measurement_correction": "compiler/validation/batch53-metrics-correction-2026-11-28.json",
@@ -2110,6 +2116,279 @@
             },
             "after": {
               "timestamp_utc": "2026-11-30T13:12:18.090456+00:00",
+              "load_average": null
+            }
+          }
+        }
+      }
+    },
+    {
+      "batch": 58,
+      "source": "compiler/validation/batch58-native-core-2026-11-30.json",
+      "source_identity": {
+        "path": "compiler/validation/batch58-native-core-2026-11-30.json",
+        "bytes": 120434,
+        "sha256": "130168d87e844c7a7a93b4746c136eda48c4facb66bb26ec8efde40e51ecfa59"
+      },
+      "run_id": 46427586203,
+      "head_sha": "0b9f79caed8c574420b5c7a54b6a3639fb0c842a",
+      "qualification": "linux_windows_passed_macos_not_executed",
+      "three_platform_qualified": false,
+      "scope": "Two successful producer-bound GitHub-hosted jobs. macOS has no observation. Five self-compilation emit-c frontend samples and one backend observation per successful platform; distinct from paired measurement and the 200ms small-program full-compilation target.",
+      "platforms": {
+        "linux": {
+          "environment_qualification": {
+            "status": "github_hosted_observation",
+            "github_hosted": true,
+            "run_id": "46427586203",
+            "run_attempt": "1",
+            "head_sha": "0b9f79caed8c574420b5c7a54b6a3639fb0c842a",
+            "runner_os": "Linux",
+            "runner_arch": "X64",
+            "runner_name": "GitHub Actions 1000001306",
+            "image_os": "ubuntu24",
+            "image_version": "20261122.23.1",
+            "cpu_model": "AMD EPYC 9V74 80-Core Processor",
+            "cpu_model_source": "/proc/cpuinfo",
+            "cpu_count": 4,
+            "affinity": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "isolation_evidence": "separate GitHub job; no per-sample foreign-build audit",
+            "eligible_for_controlled_performance_trend": false
+          },
+          "frontend": {
+            "samples": 5,
+            "p50_seconds": 0.2687373750000006,
+            "p95_seconds": 0.278698549000012,
+            "peak_rss_bytes": 35401728,
+            "rss_observations": 5
+          },
+          "backend_seconds": 8.997465132999992,
+          "backend_peak_process_memory_bytes": 211394560,
+          "memory_scope": "Windows: GetProcessMemoryInfo PeakWorkingSetSize of the retained waited-child handle; POSIX: wait4 ru_maxrss of the waited child (Python launcher floor can remain). Both are single-process OS peaks, not a process-tree sum; the measurement process does not parse the Full receipt; null and explicit reason on unavailable queries",
+          "compiler": {
+            "path": "/home/runner/work/yavo/yavo/compiler/target/ci/selfhost/run-4h6tvfpl/stages/stage2/yavo-selfhost",
+            "bytes": 957960,
+            "sha256": "350406d71f142ee4c30b48647c228454ed129ecdd031b8cfd560e77f8e47efd0"
+          },
+          "generated_c": {
+            "path": "/home/runner/work/yavo/yavo/compiler/target/ci/selfhost/run-4h6tvfpl/stages/stage3/yavo-selfhost.c",
+            "bytes": 1763452,
+            "sha256": "32680dfa94fb9c2e7a5c33bc9bc33e67420bcb0d3321f97dc27dd5335be3ea12"
+          },
+          "frontend_load_observations": [
+            {
+              "before": {
+                "timestamp_utc": "2026-11-30T13:24:08.827875+00:00",
+                "load_average": [
+                  1.28759765625,
+                  0.67431640625,
+                  0.26513671875
+                ]
+              },
+              "after": {
+                "timestamp_utc": "2026-11-30T13:24:09.097525+00:00",
+                "load_average": [
+                  1.28759765625,
+                  0.67431640625,
+                  0.26513671875
+                ]
+              }
+            },
+            {
+              "before": {
+                "timestamp_utc": "2026-11-30T13:24:09.099396+00:00",
+                "load_average": [
+                  1.28759765625,
+                  0.67431640625,
+                  0.26513671875
+                ]
+              },
+              "after": {
+                "timestamp_utc": "2026-11-30T13:24:09.368815+00:00",
+                "load_average": [
+                  1.28759765625,
+                  0.67431640625,
+                  0.26513671875
+                ]
+              }
+            },
+            {
+              "before": {
+                "timestamp_utc": "2026-11-30T13:24:09.370605+00:00",
+                "load_average": [
+                  1.28759765625,
+                  0.67431640625,
+                  0.26513671875
+                ]
+              },
+              "after": {
+                "timestamp_utc": "2026-11-30T13:24:09.639969+00:00",
+                "load_average": [
+                  1.28759765625,
+                  0.67431640625,
+                  0.26513671875
+                ]
+              }
+            },
+            {
+              "before": {
+                "timestamp_utc": "2026-11-30T13:24:09.641725+00:00",
+                "load_average": [
+                  1.28759765625,
+                  0.67431640625,
+                  0.26513671875
+                ]
+              },
+              "after": {
+                "timestamp_utc": "2026-11-30T13:24:09.921121+00:00",
+                "load_average": [
+                  1.26416015625,
+                  0.68017578125,
+                  0.26953125
+                ]
+              }
+            },
+            {
+              "before": {
+                "timestamp_utc": "2026-11-30T13:24:09.922933+00:00",
+                "load_average": [
+                  1.26416015625,
+                  0.68017578125,
+                  0.26953125
+                ]
+              },
+              "after": {
+                "timestamp_utc": "2026-11-30T13:24:10.182313+00:00",
+                "load_average": [
+                  1.26416015625,
+                  0.68017578125,
+                  0.26953125
+                ]
+              }
+            }
+          ],
+          "backend_load_observations": {
+            "before": {
+              "timestamp_utc": "2026-11-30T13:24:10.184084+00:00",
+              "load_average": [
+                1.26416015625,
+                0.68017578125,
+                0.26953125
+              ]
+            },
+            "after": {
+              "timestamp_utc": "2026-11-30T13:24:19.182239+00:00",
+              "load_average": [
+                1.3232421875,
+                0.7021484375,
+                0.279296875
+              ]
+            }
+          }
+        },
+        "windows": {
+          "environment_qualification": {
+            "status": "github_hosted_observation",
+            "github_hosted": true,
+            "run_id": "46427586203",
+            "run_attempt": "1",
+            "head_sha": "0b9f79caed8c574420b5c7a54b6a3639fb0c842a",
+            "runner_os": "Windows",
+            "runner_arch": "X64",
+            "runner_name": "GitHub Actions 1000001305",
+            "image_os": null,
+            "image_version": null,
+            "cpu_model": "AMD64 Family 25 Model 1 Stepping 1, AuthenticAMD",
+            "cpu_model_source": "platform.processor/PROCESSOR_IDENTIFIER",
+            "cpu_count": 4,
+            "affinity": null,
+            "isolation_evidence": "separate GitHub job; no per-sample foreign-build audit",
+            "eligible_for_controlled_performance_trend": false
+          },
+          "frontend": {
+            "samples": 5,
+            "p50_seconds": 0.625,
+            "p95_seconds": 0.625,
+            "peak_rss_bytes": 38731776,
+            "rss_observations": 5
+          },
+          "backend_seconds": 13.187000000000012,
+          "backend_peak_process_memory_bytes": 20447232,
+          "memory_scope": "Windows: GetProcessMemoryInfo PeakWorkingSetSize of the retained waited-child handle; POSIX: wait4 ru_maxrss of the waited child (Python launcher floor can remain). Both are single-process OS peaks, not a process-tree sum; the measurement process does not parse the Full receipt; null and explicit reason on unavailable queries",
+          "compiler": {
+            "path": "D:\\a\\yavo\\yavo\\compiler\\target\\ci\\selfhost\\run-3yv9qt8w\\stages\\stage2\\yavo-selfhost.exe",
+            "bytes": 970240,
+            "sha256": "6c106ca2653e6913b80dd873495280835362ca61db771eb68916ce4326b53e0a"
+          },
+          "generated_c": {
+            "path": "D:\\a\\yavo\\yavo\\compiler\\target\\ci\\selfhost\\run-3yv9qt8w\\stages\\stage3\\yavo-selfhost.c",
+            "bytes": 1763419,
+            "sha256": "ffc2505bf3c71d5e0792ea2f7069a58fd494bb1e1a5dcf6e0f65bebbafa28c38"
+          },
+          "frontend_load_observations": [
+            {
+              "before": {
+                "timestamp_utc": "2026-11-30T13:33:51.842263+00:00",
+                "load_average": null
+              },
+              "after": {
+                "timestamp_utc": "2026-11-30T13:33:52.474997+00:00",
+                "load_average": null
+              }
+            },
+            {
+              "before": {
+                "timestamp_utc": "2026-11-30T13:33:52.477013+00:00",
+                "load_average": null
+              },
+              "after": {
+                "timestamp_utc": "2026-11-30T13:33:53.101169+00:00",
+                "load_average": null
+              }
+            },
+            {
+              "before": {
+                "timestamp_utc": "2026-11-30T13:33:53.102121+00:00",
+                "load_average": null
+              },
+              "after": {
+                "timestamp_utc": "2026-11-30T13:33:53.730872+00:00",
+                "load_average": null
+              }
+            },
+            {
+              "before": {
+                "timestamp_utc": "2026-11-30T13:33:53.732113+00:00",
+                "load_average": null
+              },
+              "after": {
+                "timestamp_utc": "2026-11-30T13:33:54.354092+00:00",
+                "load_average": null
+              }
+            },
+            {
+              "before": {
+                "timestamp_utc": "2026-11-30T13:33:54.356123+00:00",
+                "load_average": null
+              },
+              "after": {
+                "timestamp_utc": "2026-11-30T13:33:54.982988+00:00",
+                "load_average": null
+              }
+            }
+          ],
+          "backend_load_observations": {
+            "before": {
+              "timestamp_utc": "2026-11-30T13:33:54.984999+00:00",
+              "load_average": null
+            },
+            "after": {
+              "timestamp_utc": "2026-11-30T13:34:08.185460+00:00",
               "load_average": null
             }
           }

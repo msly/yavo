@@ -1,10 +1,10 @@
 {
   "schema": "yavo-batch58-delivery/1",
   "batch": 58,
-  "recorded_at_utc": "2026-11-30T12:29:12.981348+00:00",
+  "recorded_at_utc": "2026-11-30T13:52:53.715140+00:00",
   "baseline_commit": "67f4a5fbf88773ae53db6672128cb350dfc25e49",
-  "status": "local_core_passed_native_core_pending",
-  "tested_commit": null,
+  "status": "local_and_two_native_core_passed_macos_blocked",
+  "tested_commit": "0b9f79caed8c574420b5c7a54b6a3639fb0c842a",
   "validation_tier": "core",
   "delivered": [
     "Common generic function and structure instances with explicit arguments and pure type inference.",
@@ -1343,6 +1343,30 @@
         "bytes": 391,
         "sha256": "44336972df38c0e4481f3cb1778a6b4cf26624539d258a44411a803c41da6370"
       }
+    },
+    {
+      "kind": "ci_infrastructure_and_rerun_access_blocker",
+      "status": "unresolved",
+      "source": {
+        "path": "compiler/validation/batch58-native-core-2026-11-30.json",
+        "bytes": 120434,
+        "sha256": "130168d87e844c7a7a93b4746c136eda48c4facb66bb26ec8efde40e51ecfa59"
+      },
+      "workflow_attempt_conclusion": "failure",
+      "macos_job_conclusion": "cancelled",
+      "cause": "Hosted macOS arm64 capacity; no runner acquired, zero steps,901s wait.",
+      "authorized_recovery": "Single macOS job rerun on the same producer requested; HTTP403,accepted=false. No attempt2 exists.",
+      "code_or_oracle_change": false,
+      "needs_user_action": {
+        "reason": "The macOS hosted runner was never acquired; the authorized job-only rerun request received HTTP 403 and was not accepted.",
+        "action": "An operator with GitHub Actions rerun permission must rerun only Native macOS arm64 for this same producer, then return control for its six-receipt verification.",
+        "job_url": "https://github.com/msly/yavo/actions/runs/46427586203/job/141878553849",
+        "job_id": 141878553849,
+        "head_sha": "0b9f79caed8c574420b5c7a54b6a3639fb0c842a",
+        "rerun_linux_windows": false,
+        "push_new_commit": false,
+        "automatic_further_retries": false
+      }
     }
   ],
   "metrics": {
@@ -1362,27 +1386,532 @@
       "path": "compiler/validation/batch58-size-analysis-2026-11-30.json",
       "bytes": 28607,
       "sha256": "818b8dd16ecadf977708c32778887ef13709673cc8eeadb508a201b438ad3dbd"
+    },
+    "native_ci_observations": {
+      "linux": {
+        "environment_qualification": {
+          "status": "github_hosted_observation",
+          "github_hosted": true,
+          "run_id": "46427586203",
+          "run_attempt": "1",
+          "head_sha": "0b9f79caed8c574420b5c7a54b6a3639fb0c842a",
+          "runner_os": "Linux",
+          "runner_arch": "X64",
+          "runner_name": "GitHub Actions 1000001306",
+          "image_os": "ubuntu24",
+          "image_version": "20261122.23.1",
+          "cpu_model": "AMD EPYC 9V74 80-Core Processor",
+          "cpu_model_source": "/proc/cpuinfo",
+          "cpu_count": 4,
+          "affinity": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "isolation_evidence": "separate GitHub job; no per-sample foreign-build audit",
+          "eligible_for_controlled_performance_trend": false
+        },
+        "frontend": {
+          "samples": 5,
+          "p50_seconds": 0.2687373750000006,
+          "p95_seconds": 0.278698549000012,
+          "peak_rss_bytes": 35401728,
+          "rss_observations": 5
+        },
+        "backend_seconds": 8.997465132999992,
+        "backend_peak_process_memory_bytes": 211394560,
+        "memory_scope": "Windows: GetProcessMemoryInfo PeakWorkingSetSize of the retained waited-child handle; POSIX: wait4 ru_maxrss of the waited child (Python launcher floor can remain). Both are single-process OS peaks, not a process-tree sum; the measurement process does not parse the Full receipt; null and explicit reason on unavailable queries",
+        "compiler": {
+          "path": "/home/runner/work/yavo/yavo/compiler/target/ci/selfhost/run-4h6tvfpl/stages/stage2/yavo-selfhost",
+          "bytes": 957960,
+          "sha256": "350406d71f142ee4c30b48647c228454ed129ecdd031b8cfd560e77f8e47efd0"
+        },
+        "generated_c": {
+          "path": "/home/runner/work/yavo/yavo/compiler/target/ci/selfhost/run-4h6tvfpl/stages/stage3/yavo-selfhost.c",
+          "bytes": 1763452,
+          "sha256": "32680dfa94fb9c2e7a5c33bc9bc33e67420bcb0d3321f97dc27dd5335be3ea12"
+        },
+        "frontend_load_observations": [
+          {
+            "before": {
+              "timestamp_utc": "2026-11-30T13:24:08.827875+00:00",
+              "load_average": [
+                1.28759765625,
+                0.67431640625,
+                0.26513671875
+              ]
+            },
+            "after": {
+              "timestamp_utc": "2026-11-30T13:24:09.097525+00:00",
+              "load_average": [
+                1.28759765625,
+                0.67431640625,
+                0.26513671875
+              ]
+            }
+          },
+          {
+            "before": {
+              "timestamp_utc": "2026-11-30T13:24:09.099396+00:00",
+              "load_average": [
+                1.28759765625,
+                0.67431640625,
+                0.26513671875
+              ]
+            },
+            "after": {
+              "timestamp_utc": "2026-11-30T13:24:09.368815+00:00",
+              "load_average": [
+                1.28759765625,
+                0.67431640625,
+                0.26513671875
+              ]
+            }
+          },
+          {
+            "before": {
+              "timestamp_utc": "2026-11-30T13:24:09.370605+00:00",
+              "load_average": [
+                1.28759765625,
+                0.67431640625,
+                0.26513671875
+              ]
+            },
+            "after": {
+              "timestamp_utc": "2026-11-30T13:24:09.639969+00:00",
+              "load_average": [
+                1.28759765625,
+                0.67431640625,
+                0.26513671875
+              ]
+            }
+          },
+          {
+            "before": {
+              "timestamp_utc": "2026-11-30T13:24:09.641725+00:00",
+              "load_average": [
+                1.28759765625,
+                0.67431640625,
+                0.26513671875
+              ]
+            },
+            "after": {
+              "timestamp_utc": "2026-11-30T13:24:09.921121+00:00",
+              "load_average": [
+                1.26416015625,
+                0.68017578125,
+                0.26953125
+              ]
+            }
+          },
+          {
+            "before": {
+              "timestamp_utc": "2026-11-30T13:24:09.922933+00:00",
+              "load_average": [
+                1.26416015625,
+                0.68017578125,
+                0.26953125
+              ]
+            },
+            "after": {
+              "timestamp_utc": "2026-11-30T13:24:10.182313+00:00",
+              "load_average": [
+                1.26416015625,
+                0.68017578125,
+                0.26953125
+              ]
+            }
+          }
+        ],
+        "backend_load_observations": {
+          "before": {
+            "timestamp_utc": "2026-11-30T13:24:10.184084+00:00",
+            "load_average": [
+              1.26416015625,
+              0.68017578125,
+              0.26953125
+            ]
+          },
+          "after": {
+            "timestamp_utc": "2026-11-30T13:24:19.182239+00:00",
+            "load_average": [
+              1.3232421875,
+              0.7021484375,
+              0.279296875
+            ]
+          }
+        }
+      },
+      "windows": {
+        "environment_qualification": {
+          "status": "github_hosted_observation",
+          "github_hosted": true,
+          "run_id": "46427586203",
+          "run_attempt": "1",
+          "head_sha": "0b9f79caed8c574420b5c7a54b6a3639fb0c842a",
+          "runner_os": "Windows",
+          "runner_arch": "X64",
+          "runner_name": "GitHub Actions 1000001305",
+          "image_os": null,
+          "image_version": null,
+          "cpu_model": "AMD64 Family 25 Model 1 Stepping 1, AuthenticAMD",
+          "cpu_model_source": "platform.processor/PROCESSOR_IDENTIFIER",
+          "cpu_count": 4,
+          "affinity": null,
+          "isolation_evidence": "separate GitHub job; no per-sample foreign-build audit",
+          "eligible_for_controlled_performance_trend": false
+        },
+        "frontend": {
+          "samples": 5,
+          "p50_seconds": 0.625,
+          "p95_seconds": 0.625,
+          "peak_rss_bytes": 38731776,
+          "rss_observations": 5
+        },
+        "backend_seconds": 13.187000000000012,
+        "backend_peak_process_memory_bytes": 20447232,
+        "memory_scope": "Windows: GetProcessMemoryInfo PeakWorkingSetSize of the retained waited-child handle; POSIX: wait4 ru_maxrss of the waited child (Python launcher floor can remain). Both are single-process OS peaks, not a process-tree sum; the measurement process does not parse the Full receipt; null and explicit reason on unavailable queries",
+        "compiler": {
+          "path": "D:\\a\\yavo\\yavo\\compiler\\target\\ci\\selfhost\\run-3yv9qt8w\\stages\\stage2\\yavo-selfhost.exe",
+          "bytes": 970240,
+          "sha256": "6c106ca2653e6913b80dd873495280835362ca61db771eb68916ce4326b53e0a"
+        },
+        "generated_c": {
+          "path": "D:\\a\\yavo\\yavo\\compiler\\target\\ci\\selfhost\\run-3yv9qt8w\\stages\\stage3\\yavo-selfhost.c",
+          "bytes": 1763419,
+          "sha256": "ffc2505bf3c71d5e0792ea2f7069a58fd494bb1e1a5dcf6e0f65bebbafa28c38"
+        },
+        "frontend_load_observations": [
+          {
+            "before": {
+              "timestamp_utc": "2026-11-30T13:33:51.842263+00:00",
+              "load_average": null
+            },
+            "after": {
+              "timestamp_utc": "2026-11-30T13:33:52.474997+00:00",
+              "load_average": null
+            }
+          },
+          {
+            "before": {
+              "timestamp_utc": "2026-11-30T13:33:52.477013+00:00",
+              "load_average": null
+            },
+            "after": {
+              "timestamp_utc": "2026-11-30T13:33:53.101169+00:00",
+              "load_average": null
+            }
+          },
+          {
+            "before": {
+              "timestamp_utc": "2026-11-30T13:33:53.102121+00:00",
+              "load_average": null
+            },
+            "after": {
+              "timestamp_utc": "2026-11-30T13:33:53.730872+00:00",
+              "load_average": null
+            }
+          },
+          {
+            "before": {
+              "timestamp_utc": "2026-11-30T13:33:53.732113+00:00",
+              "load_average": null
+            },
+            "after": {
+              "timestamp_utc": "2026-11-30T13:33:54.354092+00:00",
+              "load_average": null
+            }
+          },
+          {
+            "before": {
+              "timestamp_utc": "2026-11-30T13:33:54.356123+00:00",
+              "load_average": null
+            },
+            "after": {
+              "timestamp_utc": "2026-11-30T13:33:54.982988+00:00",
+              "load_average": null
+            }
+          }
+        ],
+        "backend_load_observations": {
+          "before": {
+            "timestamp_utc": "2026-11-30T13:33:54.984999+00:00",
+            "load_average": null
+          },
+          "after": {
+            "timestamp_utc": "2026-11-30T13:34:08.185460+00:00",
+            "load_average": null
+          }
+        }
+      }
+    },
+    "native_ci_report": {
+      "path": "compiler/validation/batch58-native-core-2026-11-30.json",
+      "bytes": 120434,
+      "sha256": "130168d87e844c7a7a93b4746c136eda48c4facb66bb26ec8efde40e51ecfa59"
+    },
+    "native_observation_scope": "Two successful producer-bound GitHub-hosted jobs. macOS has no observation. Five self-compilation emit-c frontend samples and one backend observation per successful platform; distinct from paired measurement and the 200ms small-program full-compilation target.",
+    "frontend_regression_review": {
+      "path": "compiler/validation/batch58-frontend-regression-2026-11-30.json",
+      "bytes": 107493,
+      "sha256": "0d0ea8fa77ee19e4b3911f51f8b03451ee1977e5a702e7ed02e3b46d52df7570"
     }
   },
   "ci": {
-    "status": "pending",
+    "status": "blocked",
     "required": [
       "native Linux Core",
       "native macOS Core",
       "native Windows Core"
     ],
-    "run_id": null,
-    "head_sha": null,
+    "run_id": 46427586203,
+    "head_sha": "0b9f79caed8c574420b5c7a54b6a3639fb0c842a",
     "sequence": [
       "batch55 Full completed",
       "batch56 Core completed",
       "batch57 Core completed",
-      "batch58 Core pending"
+      "batch58 Linux/Windows Core completed; macOS not executed"
     ],
     "periodic_full": {
       "every_batches": 5,
       "next_batch": 60,
       "current_batch_full": false
+    },
+    "run_attempt": 1,
+    "run_url": "https://github.com/msly/yavo/actions/runs/46427586203",
+    "conclusion": "failure",
+    "finished_at": "2026-11-30T13:36:44Z",
+    "native_core_report": {
+      "path": "compiler/validation/batch58-native-core-2026-11-30.json",
+      "bytes": 120434,
+      "sha256": "130168d87e844c7a7a93b4746c136eda48c4facb66bb26ec8efde40e51ecfa59"
+    },
+    "jobs_success": 3,
+    "jobs_skipped": 4,
+    "jobs_cancelled": 1,
+    "qualified_platforms": [
+      "linux",
+      "windows"
+    ],
+    "three_platform_qualified": false,
+    "ci_attempt_history": [
+      {
+        "schema": "yavo-core-ci-attempt-history/1",
+        "run_id": 46427586203,
+        "head_sha": "0b9f79caed8c574420b5c7a54b6a3639fb0c842a",
+        "attempt": 1,
+        "status": "completed",
+        "conclusion": "failure",
+        "updated_at": "2026-11-30T13:36:45Z",
+        "jobs": [
+          {
+            "id": 141878455392,
+            "name": "Validation tier",
+            "run_attempt": 1,
+            "status": "completed",
+            "conclusion": "success",
+            "started_at": "2026-11-30T13:21:35Z",
+            "completed_at": "2026-11-30T13:21:43Z"
+          },
+          {
+            "id": 141878553849,
+            "name": "Native macOS arm64",
+            "run_attempt": 1,
+            "status": "completed",
+            "conclusion": "cancelled",
+            "started_at": "2026-11-30T13:21:43Z",
+            "completed_at": "2026-11-30T13:36:44Z"
+          },
+          {
+            "id": 141878553853,
+            "name": "Native Linux x86_64",
+            "run_attempt": 1,
+            "status": "completed",
+            "conclusion": "success",
+            "started_at": "2026-11-30T13:21:46Z",
+            "completed_at": "2026-11-30T13:24:44Z"
+          },
+          {
+            "id": 141878553889,
+            "name": "Native Windows x86_64",
+            "run_attempt": 1,
+            "status": "completed",
+            "conclusion": "success",
+            "started_at": "2026-11-30T13:21:47Z",
+            "completed_at": "2026-11-30T13:34:44Z"
+          },
+          {
+            "id": 141878555886,
+            "name": "Round-five experiment evidence",
+            "run_attempt": 1,
+            "status": "completed",
+            "conclusion": "skipped",
+            "started_at": "2026-11-30T13:21:44Z",
+            "completed_at": "2026-11-30T13:21:43Z"
+          },
+          {
+            "id": 141878556580,
+            "name": "Agent evaluation preparation",
+            "run_attempt": 1,
+            "status": "completed",
+            "conclusion": "skipped",
+            "started_at": "2026-11-30T13:21:44Z",
+            "completed_at": "2026-11-30T13:21:43Z"
+          },
+          {
+            "id": 141878556621,
+            "name": "Isolated paired performance",
+            "run_attempt": 1,
+            "status": "completed",
+            "conclusion": "skipped",
+            "started_at": "2026-11-30T13:21:44Z",
+            "completed_at": "2026-11-30T13:21:43Z"
+          },
+          {
+            "id": 141878557785,
+            "name": "Independent Linux ASan and UBSan",
+            "run_attempt": 1,
+            "status": "completed",
+            "conclusion": "skipped",
+            "started_at": "2026-11-30T13:21:44Z",
+            "completed_at": "2026-11-30T13:21:43Z"
+          }
+        ],
+        "macos_not_executed": {
+          "job_id": 141878553849,
+          "runner_id": 0,
+          "runner_name": "",
+          "steps": [],
+          "queue_seconds": 901,
+          "conclusion": "cancelled"
+        },
+        "cause": "GitHub-hosted macOS arm64 runner capacity; job not acquired after multiple attempts",
+        "annotations": [
+          {
+            "path": ".github",
+            "blob_href": "https://github.com/msly/yavo/blob/0b9f79caed8c574420b5c7a54b6a3639fb0c842a/.github",
+            "start_line": 1,
+            "start_column": null,
+            "end_line": 1,
+            "end_column": null,
+            "annotation_level": "failure",
+            "title": "",
+            "message": "The job was not acquired by Runner of type hosted even after multiple attempts",
+            "raw_details": ""
+          },
+          {
+            "path": ".github",
+            "blob_href": "https://github.com/msly/yavo/blob/0b9f79caed8c574420b5c7a54b6a3639fb0c842a/.github",
+            "start_line": 1,
+            "start_column": null,
+            "end_line": 1,
+            "end_column": null,
+            "annotation_level": "notice",
+            "title": "",
+            "message": "Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times.",
+            "raw_details": ""
+          }
+        ],
+        "raw_evidence": {
+          "run-latest.json": {
+            "path": "compiler/target/batch58/ci-watch/run-latest.json",
+            "bytes": 10954,
+            "sha256": "0b8f5584d55be50a5af5f653a44b8da7d33598a720473eb2ae66667ea9fe361e"
+          },
+          "jobs-latest.json": {
+            "path": "compiler/target/batch58/ci-watch/jobs-latest.json",
+            "bytes": 24279,
+            "sha256": "d52996c2f1f99ae821c634f10db27b507ec48ffae36880b5ec43f319023d38eb"
+          },
+          "artifacts-latest.json": {
+            "path": "compiler/target/batch58/ci-watch/artifacts-latest.json",
+            "bytes": 1451,
+            "sha256": "815fbb033e21c4d425937f8e8d0afb8f12e28e590c98f616fb9777b7a8f243bf"
+          },
+          "final-summary.json": {
+            "path": "compiler/target/batch58/ci-watch/final-summary.json",
+            "bytes": 2845,
+            "sha256": "bae3b83225576ea60491db359a6d7c16f0815c8a0185fa59746768cd3c3cb675"
+          },
+          "terminal-evidence.json": {
+            "path": "compiler/target/batch58/ci-watch/terminal-evidence.json",
+            "bytes": 57429,
+            "sha256": "3198700fb31e3f3fa745bb14fa9b51a6729e8981da5470a8f0107c01afd3027e"
+          }
+        },
+        "check_run": {
+          "path": "compiler/target/batch58/ci-watch/attempt1-cancellation/check-run.json",
+          "bytes": 3026,
+          "sha256": "5b9e126dd76c472a8f13da81292338bafbfd36c853e59e32f62096b4e7d7c93a"
+        },
+        "annotation_response": {
+          "path": "compiler/target/batch58/ci-watch/attempt1-cancellation/annotations.json",
+          "bytes": 680,
+          "sha256": "f62b806f5ce6f257ccbf01d4fa3da89fa5648aa5d808af7cadfb653cba41add9"
+        },
+        "retry_authorization": "Parent authorized one rerun of this macOS job only on the same producer after confirming infrastructure cancellation; successful Linux/Windows jobs are retained.",
+        "history_receipt": {
+          "path": "compiler/target/batch58/ci-watch/attempt1-cancellation/history.json",
+          "bytes": 5129,
+          "sha256": "e8443de024fef68ff2ddeabd4fa3e015aca9bf413ce171dd9ac8e518c93b740a"
+        },
+        "annotation_texts": [
+          "The job was not acquired by Runner of type hosted even after multiple attempts",
+          "Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times."
+        ],
+        "job_only_rerun": {
+          "schema": "yavo-authorized-job-only-rerun/1",
+          "requested_at_utc": "2026-11-30T13:42:38.032134+00:00",
+          "method": "POST",
+          "url": "https://api.github.com/repos/msly/yavo/actions/jobs/141878553849/rerun",
+          "body": {
+            "enable_debug_logging": false
+          },
+          "run_id": 46427586203,
+          "head_sha": "0b9f79caed8c574420b5c7a54b6a3639fb0c842a",
+          "source_attempt": 1,
+          "source_job_id": 141878553849,
+          "job_name": "Native macOS arm64",
+          "scope": "Only the unacquired macOS job; no rerun request for Linux/Windows or the entire workflow.",
+          "http_status": 403,
+          "accepted": false,
+          "receipt": {
+            "path": "compiler/target/batch58/ci-watch/attempt1-cancellation/rerun-response.json",
+            "bytes": 585,
+            "sha256": "8510d85838a45fc49634da4d1178cf7aa3932d34496f8aaedf0208293a21ba76"
+          },
+          "new_attempt": null,
+          "new_job_id": null
+        },
+        "post_denial_readonly_observation": {
+          "run_attempt": 1,
+          "status": "completed",
+          "conclusion": "failure",
+          "updated_at": "2026-11-30T13:36:45Z",
+          "evidence": {
+            "path": "compiler/target/batch58/ci-watch/attempt1-cancellation/post-denial-run.json",
+            "bytes": 10954,
+            "sha256": "0b8f5584d55be50a5af5f653a44b8da7d33598a720473eb2ae66667ea9fe361e"
+          }
+        },
+        "platform_attempt_mapping": {
+          "linux": 1,
+          "windows": 1,
+          "macos_cancelled": 1,
+          "macos_retry": null
+        }
+      }
+    ],
+    "needs_user_action": {
+      "reason": "The macOS hosted runner was never acquired; the authorized job-only rerun request received HTTP 403 and was not accepted.",
+      "action": "An operator with GitHub Actions rerun permission must rerun only Native macOS arm64 for this same producer, then return control for its six-receipt verification.",
+      "job_url": "https://github.com/msly/yavo/actions/runs/46427586203/job/141878553849",
+      "job_id": 141878553849,
+      "head_sha": "0b9f79caed8c574420b5c7a54b6a3639fb0c842a",
+      "rerun_linux_windows": false,
+      "push_new_commit": false,
+      "automatic_further_retries": false
     }
   },
   "cost_experiment": {
@@ -1398,11 +1927,11 @@
       65,
       66
     ],
-    "status": "SH3-03 local acceptance scope is fully mapped; no package closes until the required native qualification chain passes.",
+    "status": "SH3-03 original stage0 scope mapped; final macOS Core58 qualification is blocked. No package is counted complete.",
     "closure_review": {
       "path": "compiler/validation/batch58-sh3-closure-2026-11-30.json",
-      "bytes": 173313,
-      "sha256": "3b96da1846fd8481e4b2870dadf1b5cc08bbde80a0711b78b49b2df550e8f463"
+      "bytes": 204902,
+      "sha256": "9510ff4b1271da67f3f4f5c2727b646a453028865ec40b1635acc96dd6be7a10"
     },
     "conditionally_closable_packages": [
       "SH3-03"
@@ -1413,13 +1942,20 @@
     "Owned pattern aliases, temporary owned projections and Optional/unit boundaries remain separate SH3 closure work.",
     "Stage0 projection precision remains conservative when inline and Box content have the same target type; historical safe-program rejection evidence is retained.",
     "Unbounded expanding generic recursion is checked only on the candidate budget probe; no unsafe or potentially unbounded reference program was executed.",
-    "Three native Core jobs still must qualify this implementation in sequence after batch55 Full and batches56/57 Core."
+    "Batch58 macOS Core did not execute because no hosted arm64 runner was acquired; the authorized single-job rerun request returned HTTP403 and no attempt2 was created.",
+    "Tuple existing-place destructuring retains an unresolved semantics C8 versus prototype documentation conflict; actual non-Copy tuple consumption is recorded without changing language semantics or frozen contracts.",
+    "The batch57 self-compilation frontend regression remains open: every declaration scans the full expression pool for last use; isolated paired attribution and an index-based fix are planned for59."
   ],
   "next_batch": {
     "batch": 59,
-    "scope": "Close shared owned-pattern aliases, temporary-projection lifetimes and explicit Optional/unit scope; then rerank user methods/interfaces from complete modeled blocker sets.",
+    "scope": "First replace repeated full-expression-pool last-use scans with an index while preserving borrow rules and measure the same input on an isolated paired runner; then close SH3-01/02 shared owned-pattern aliases, temporary projections and Optional/unit scope. Rerank methods/interfaces from complete blocker sets.",
     "coverage_promise": null,
-    "guard": "Do not equate model candidate counts or passing subgroup tests with complete SH3 package acceptance."
+    "guard": "Do not equate model candidate counts or passing subgroup tests with complete SH3 package acceptance.",
+    "selection_evidence": {
+      "path": "compiler/validation/batch59-selection-2026-11-30.json",
+      "bytes": 1088126,
+      "sha256": "2e03c4278da098b64ae4f6a3042031b816a4f20c2b6f42acc17f5ab4734a11ec"
+    }
   },
   "contract_metadata_scope": "Frozen manifests retain their expectation-freeze state. This index binds completed local qualifications to exact immutable receipts, including the corrected reference; it does not rewrite a frozen oracle from candidate output.",
   "documentation": {
@@ -1479,6 +2015,12 @@
       }
     ],
     "local_core_receipts_preserved": true,
-    "native_core_status": "pending_current_integrated_producer"
+    "native_core_status": "two_platforms_passed_macos_not_executed",
+    "native_core_evidence": {
+      "path": "compiler/validation/batch58-native-core-2026-11-30.json",
+      "bytes": 120434,
+      "sha256": "130168d87e844c7a7a93b4746c136eda48c4facb66bb26ec8efde40e51ecfa59"
+    },
+    "observed_producer": "0b9f79caed8c574420b5c7a54b6a3639fb0c842a"
   }
 }
