@@ -1,0 +1,2527 @@
+{
+  "schema": "yavo-batch57-delivery/1",
+  "batch": 57,
+  "recorded_at_utc": "2026-11-30T11:13:26.154933+00:00",
+  "baseline_commit": "ee931eb0946efb63892eab0d8d0c74abe6b3c252",
+  "status": "local_core_passed_native_core_pending",
+  "tested_commit": null,
+  "validation_tier": "core",
+  "delivered": [
+    "General reference places, Map borrowed slots and readonly reference containers.",
+    "Multiple local owner sets, assignment and last-use release, full branch/loop state preservation.",
+    "Stage0 local-slot lifetime rejection, actual element address lowering and reference-valued index reads."
+  ],
+  "coverage": {
+    "fixed_original_paths": 622,
+    "reference_accepted_paths": 394,
+    "reference_module_graphs": 224,
+    "before": {
+      "paths": 165,
+      "module_graphs": 82
+    },
+    "after": {
+      "paths": 175,
+      "module_graphs": 88
+    },
+    "delta": {
+      "paths": 10,
+      "module_graphs": 6
+    },
+    "coverage_percent": 44.41624365482234,
+    "stage0_reclassifications": {
+      "added": [],
+      "removed": []
+    },
+    "supported_original_regressions": [],
+    "source_bytes_unchanged": true,
+    "added_original_entries": [
+      {
+        "path": "benchmarks/small-c-v1/mutref_scatter.yv",
+        "sha256": "919c079186f9f2250452018c6d0021bf96de59c1d8e55f17df39a964c438b8ea",
+        "project_sha256": "af44570363cc4278865669c2ed1e31361b8862042870b8f902ca40104b371e6a",
+        "sources": [
+          {
+            "bytes": 753,
+            "path": "mutref_scatter.yv",
+            "relative_path": "mutref_scatter.yv",
+            "sha256": "919c079186f9f2250452018c6d0021bf96de59c1d8e55f17df39a964c438b8ea"
+          }
+        ]
+      },
+      {
+        "path": "compiler/tests/p0/run_fields.yv",
+        "sha256": "318aeaf57652efd8ee24e98bb651545f84fb1cea5ccd0bdc2f18616a7b1f25c6",
+        "project_sha256": "eb6ee83d47cb8da4115935783569c142122a8428876622903e3f4476761282f7",
+        "sources": [
+          {
+            "bytes": 2376,
+            "path": "run_fields.yv",
+            "relative_path": "run_fields.yv",
+            "sha256": "318aeaf57652efd8ee24e98bb651545f84fb1cea5ccd0bdc2f18616a7b1f25c6"
+          }
+        ]
+      },
+      {
+        "path": "compiler/tests/p0/run_views.yv",
+        "sha256": "579515dbc4bbc7f9fbd324f4e4e67b2a4b4c1ea80a47a758b71adaf72d77755d",
+        "project_sha256": "2d96ccc7b26119e28dae4b16e64483075dcf1066345f41d9d0dcdfbf5ca89ae4",
+        "sources": [
+          {
+            "bytes": 926,
+            "path": "run_views.yv",
+            "relative_path": "run_views.yv",
+            "sha256": "579515dbc4bbc7f9fbd324f4e4e67b2a4b4c1ea80a47a758b71adaf72d77755d"
+          }
+        ]
+      },
+      {
+        "path": "history/v0.4/yavo-tests/check/T-O3p.yv",
+        "sha256": "66f19cbc6d5c48ea88f772b607cb26aca8b0913d6e7d0779836257a71b598bec",
+        "project_sha256": "ba6046d1eea4a49759285677e6d2746610a965a5ac42fe215391892168ca38ee",
+        "sources": [
+          {
+            "bytes": 338,
+            "path": "T-O3p.yv",
+            "relative_path": "T-O3p.yv",
+            "sha256": "66f19cbc6d5c48ea88f772b607cb26aca8b0913d6e7d0779836257a71b598bec"
+          }
+        ]
+      },
+      {
+        "path": "history/v0.5/yavo-tests/check/T-G01.yv",
+        "sha256": "dc6cc70bfcc5552a114fb7de2dc96594594dc09ae708388904bb05d0a027426b",
+        "project_sha256": "6d0718dc5285c6040817f6994645e91d0fee03590f82ee81b4a1e6fa8e460223",
+        "sources": [
+          {
+            "bytes": 222,
+            "path": "T-G01.yv",
+            "relative_path": "T-G01.yv",
+            "sha256": "dc6cc70bfcc5552a114fb7de2dc96594594dc09ae708388904bb05d0a027426b"
+          }
+        ]
+      },
+      {
+        "path": "history/v0.5/yavo-tests/check/T-G03.yv",
+        "sha256": "e1cecdd9f1a0c81d3fb66a6ecb12a5a0111f3623b21d4c57789eb86919789949",
+        "project_sha256": "1196d01dfa564b0087cb381c1d3d10dd43f69723f6d501c5df73838bad83fc54",
+        "sources": [
+          {
+            "bytes": 248,
+            "path": "T-G03.yv",
+            "relative_path": "T-G03.yv",
+            "sha256": "e1cecdd9f1a0c81d3fb66a6ecb12a5a0111f3623b21d4c57789eb86919789949"
+          }
+        ]
+      },
+      {
+        "path": "history/v0.5/yavo-tests/check/T-O3p.yv",
+        "sha256": "66f19cbc6d5c48ea88f772b607cb26aca8b0913d6e7d0779836257a71b598bec",
+        "project_sha256": "ba6046d1eea4a49759285677e6d2746610a965a5ac42fe215391892168ca38ee",
+        "sources": [
+          {
+            "bytes": 338,
+            "path": "T-O3p.yv",
+            "relative_path": "T-O3p.yv",
+            "sha256": "66f19cbc6d5c48ea88f772b607cb26aca8b0913d6e7d0779836257a71b598bec"
+          }
+        ]
+      },
+      {
+        "path": "yavo-tests/check/T-G01.yv",
+        "sha256": "dc6cc70bfcc5552a114fb7de2dc96594594dc09ae708388904bb05d0a027426b",
+        "project_sha256": "6d0718dc5285c6040817f6994645e91d0fee03590f82ee81b4a1e6fa8e460223",
+        "sources": [
+          {
+            "bytes": 222,
+            "path": "T-G01.yv",
+            "relative_path": "T-G01.yv",
+            "sha256": "dc6cc70bfcc5552a114fb7de2dc96594594dc09ae708388904bb05d0a027426b"
+          }
+        ]
+      },
+      {
+        "path": "yavo-tests/check/T-G03.yv",
+        "sha256": "e1cecdd9f1a0c81d3fb66a6ecb12a5a0111f3623b21d4c57789eb86919789949",
+        "project_sha256": "1196d01dfa564b0087cb381c1d3d10dd43f69723f6d501c5df73838bad83fc54",
+        "sources": [
+          {
+            "bytes": 248,
+            "path": "T-G03.yv",
+            "relative_path": "T-G03.yv",
+            "sha256": "e1cecdd9f1a0c81d3fb66a6ecb12a5a0111f3623b21d4c57789eb86919789949"
+          }
+        ]
+      },
+      {
+        "path": "yavo-tests/check/T-O3p.yv",
+        "sha256": "66f19cbc6d5c48ea88f772b607cb26aca8b0913d6e7d0779836257a71b598bec",
+        "project_sha256": "ba6046d1eea4a49759285677e6d2746610a965a5ac42fe215391892168ca38ee",
+        "sources": [
+          {
+            "bytes": 338,
+            "path": "T-O3p.yv",
+            "relative_path": "T-O3p.yv",
+            "sha256": "66f19cbc6d5c48ea88f772b607cb26aca8b0913d6e7d0779836257a71b598bec"
+          }
+        ]
+      }
+    ],
+    "selection_plan": {
+      "path": "compiler/validation/batch57-plan-2026-11-30.json",
+      "bytes": 129553,
+      "sha256": "804d001e073c3470f8b7c10cd14e662cf9b58ced32c456cabb99a1c153a3eb4f"
+    },
+    "model_qualification": "All known blockers and unknowns preserved; actual acceptance is separately measured."
+  },
+  "local_core": {
+    "receipt": {
+      "path": "compiler/target/ci/selfhost-batch57-core-01/receipt.json",
+      "bytes": 2327472,
+      "sha256": "cc5789fe189db78d1a2bb9f33efe991cb1976d090ed1016cd49a64544ec3c29f"
+    },
+    "summary": {
+      "total": 158,
+      "passed": 158,
+      "failed": 0,
+      "checks_passed": 13,
+      "checks_failed": 0,
+      "checks_skipped": 0,
+      "case_counts": {
+        "panic": 10,
+        "reject": 51,
+        "run": 94,
+        "shared_unsupported": 2,
+        "unsupported": 1
+      }
+    },
+    "selected_cases": 158,
+    "available_cases": 1312,
+    "selection": {
+      "available_cases": 1312,
+      "baseline_commit": "ee931eb0946efb63892eab0d8d0c74abe6b3c252",
+      "reasons": {
+        "aggregate_copy": [
+          "semantic spine"
+        ],
+        "aggregate_functions": [
+          "semantic spine"
+        ],
+        "aggregate_nested_forward": [
+          "semantic spine"
+        ],
+        "annotation_mismatch": [
+          "semantic spine"
+        ],
+        "arithmetic": [
+          "semantic spine"
+        ],
+        "assertion": [
+          "semantic spine"
+        ],
+        "borrowed_index_temporary_lifetimes": [
+          "semantic spine"
+        ],
+        "borrowed_index_token_scan": [
+          "semantic spine"
+        ],
+        "borrowed_return_inout_source": [
+          "new or changed expectation"
+        ],
+        "borrowed_return_two_views": [
+          "new or changed expectation"
+        ],
+        "byte_conversions": [
+          "semantic spine"
+        ],
+        "byte_vector_lifecycle": [
+          "semantic spine"
+        ],
+        "constructor_wrong_nominal": [
+          "semantic spine"
+        ],
+        "control": [
+          "semantic spine"
+        ],
+        "division_overflow": [
+          "semantic spine"
+        ],
+        "division_zero": [
+          "semantic spine"
+        ],
+        "duplicate_function": [
+          "semantic spine"
+        ],
+        "enum_nominal_context": [
+          "semantic spine"
+        ],
+        "evaluation_order": [
+          "semantic spine"
+        ],
+        "for_element_alias": [
+          "new or changed expectation"
+        ],
+        "for_element_alias_then_push": [
+          "new or changed expectation"
+        ],
+        "for_element_view_return": [
+          "new or changed expectation"
+        ],
+        "immutable_assignment": [
+          "semantic spine"
+        ],
+        "inout_params": [
+          "semantic spine"
+        ],
+        "inout_str_read_then_store": [
+          "new or changed expectation"
+        ],
+        "integer_limits": [
+          "semantic spine"
+        ],
+        "integer_out_of_range": [
+          "semantic spine"
+        ],
+        "invalid_escape": [
+          "semantic spine"
+        ],
+        "map46_key_alias": [
+          "new or changed expectation"
+        ],
+        "map46_outer_view": [
+          "new or changed expectation"
+        ],
+        "map46_parameter_view_return": [
+          "new or changed expectation"
+        ],
+        "map46_push_view": [
+          "new or changed expectation"
+        ],
+        "map46_temp_view_return": [
+          "new or changed expectation"
+        ],
+        "map_get_reference": [
+          "new or changed expectation"
+        ],
+        "missing_return": [
+          "semantic spine"
+        ],
+        "model_original_source": [
+          "semantic spine"
+        ],
+        "model_original_traversal": [
+          "semantic spine"
+        ],
+        "modules_panic_in_module": [
+          "semantic spine"
+        ],
+        "negative_out_of_range": [
+          "semantic spine"
+        ],
+        "newline_rules": [
+          "semantic spine"
+        ],
+        "options56_optional_borrowed_return": [
+          "new or changed expectation"
+        ],
+        "overflow_add": [
+          "semantic spine"
+        ],
+        "overflow_neg": [
+          "semantic spine"
+        ],
+        "owned_argument_order": [
+          "semantic spine"
+        ],
+        "owned_branch_cleanup": [
+          "semantic spine"
+        ],
+        "owned_branch_move_use": [
+          "semantic spine"
+        ],
+        "owned_field_defaults": [
+          "semantic spine"
+        ],
+        "owned_field_move": [
+          "semantic spine"
+        ],
+        "owned_loop_cleanup": [
+          "semantic spine"
+        ],
+        "owned_loop_move": [
+          "semantic spine"
+        ],
+        "owned_nested_fields": [
+          "semantic spine"
+        ],
+        "owned_parameter_move": [
+          "semantic spine"
+        ],
+        "owned_push_alias": [
+          "semantic spine"
+        ],
+        "owned_return_cleanup": [
+          "semantic spine"
+        ],
+        "owned_string_returns": [
+          "semantic spine"
+        ],
+        "owned_string_utf8_nul": [
+          "semantic spine"
+        ],
+        "owned_struct_move": [
+          "semantic spine"
+        ],
+        "owned_temporary_borrows": [
+          "semantic spine"
+        ],
+        "owned_use_after_move": [
+          "semantic spine"
+        ],
+        "owned_vec_literal_temporaries": [
+          "semantic spine"
+        ],
+        "owned_vec_recursive_node": [
+          "semantic spine"
+        ],
+        "owned_vec_string_clone_lifetimes": [
+          "semantic spine"
+        ],
+        "owned_view_assign_outer": [
+          "new or changed expectation"
+        ],
+        "owned_view_inout_owner": [
+          "new or changed expectation"
+        ],
+        "owned_view_owner_mutated_later": [
+          "new or changed expectation"
+        ],
+        "owned_view_push": [
+          "new or changed expectation"
+        ],
+        "patterns53_escape_local_view": [
+          "new or changed expectation"
+        ],
+        "patterns53_escape_temporary_view": [
+          "new or changed expectation"
+        ],
+        "patterns53_escaping_view": [
+          "new or changed expectation"
+        ],
+        "patterns53_source_mutation": [
+          "new or changed expectation"
+        ],
+        "recursion": [
+          "semantic spine"
+        ],
+        "recursive_struct_direct": [
+          "semantic spine"
+        ],
+        "references57_element_address": [
+          "new or changed expectation"
+        ],
+        "references57_map_slot_provenance": [
+          "new or changed expectation"
+        ],
+        "references57_readonly_container_provenance": [
+          "new or changed expectation"
+        ],
+        "references57_slot_alias": [
+          "new or changed expectation"
+        ],
+        "references57_slot_arm_local": [
+          "new or changed expectation"
+        ],
+        "references57_slot_forward_call": [
+          "new or changed expectation"
+        ],
+        "references57_slot_inline_field": [
+          "new or changed expectation"
+        ],
+        "references57_slot_optional": [
+          "new or changed expectation"
+        ],
+        "references57_slot_parameter_int": [
+          "new or changed expectation"
+        ],
+        "references57_slot_parameter_string": [
+          "new or changed expectation"
+        ],
+        "references57_slot_vector_call": [
+          "new or changed expectation"
+        ],
+        "references57_type_accept_readonly_reference_copy": [
+          "new or changed expectation"
+        ],
+        "references57_type_accept_refmut_optional_take": [
+          "new or changed expectation"
+        ],
+        "references57_type_accept_refmut_tuple_move": [
+          "new or changed expectation"
+        ],
+        "references57_type_accept_returned_owned_vector_reference": [
+          "new or changed expectation"
+        ],
+        "references57_type_accept_view_owner_after_last_use": [
+          "new or changed expectation"
+        ],
+        "references57_type_boundary_store_borrow_through_refmut": [
+          "new or changed expectation"
+        ],
+        "references57_type_reject_default_refmut_parameter_write": [
+          "new or changed expectation"
+        ],
+        "references57_type_reject_empty_optional_owner_read": [
+          "new or changed expectation"
+        ],
+        "references57_type_reject_held_map_reference_mutation": [
+          "new or changed expectation"
+        ],
+        "references57_type_reject_local_reference_escape": [
+          "new or changed expectation"
+        ],
+        "references57_type_reject_multi_source_exclusive_owner": [
+          "new or changed expectation"
+        ],
+        "references57_type_reject_owned_readonly_deref_move": [
+          "new or changed expectation"
+        ],
+        "references57_type_reject_owned_refmut_deref_move": [
+          "new or changed expectation"
+        ],
+        "references57_type_reject_refmut_move_reuse": [
+          "new or changed expectation"
+        ],
+        "references57_type_reject_refmut_optional_copy_reuse": [
+          "new or changed expectation"
+        ],
+        "references57_type_reject_refmut_tuple_copy_reuse": [
+          "new or changed expectation"
+        ],
+        "references57_type_reject_refmut_tuple_original_reuse": [
+          "new or changed expectation"
+        ],
+        "references57_type_reject_refmut_vector_clone": [
+          "new or changed expectation"
+        ],
+        "references57_type_reject_transitive_reborrow_mutation": [
+          "new or changed expectation"
+        ],
+        "references57_type_reject_wrong_reference_source": [
+          "new or changed expectation"
+        ],
+        "references57_type_review_accept_mutable_reborrow_release": [
+          "new or changed expectation"
+        ],
+        "references57_type_review_accept_shared_reborrow": [
+          "new or changed expectation"
+        ],
+        "references57_type_review_reject_extra_shared_reference_layer": [
+          "new or changed expectation"
+        ],
+        "references57_type_review_reject_mutable_reborrow_parent_early_use": [
+          "new or changed expectation"
+        ],
+        "references57_type_review_reject_untyped_borrow": [
+          "new or changed expectation"
+        ],
+        "result_argument_try_order": [
+          "semantic spine"
+        ],
+        "result_catch_return": [
+          "semantic spine"
+        ],
+        "result_forms": [
+          "semantic spine"
+        ],
+        "result_multilevel_try": [
+          "semantic spine"
+        ],
+        "result_owned_string": [
+          "semantic spine"
+        ],
+        "result_owned_vec": [
+          "semantic spine"
+        ],
+        "scopes": [
+          "semantic spine"
+        ],
+        "set47_key_view": [
+          "new or changed expectation"
+        ],
+        "shift_range": [
+          "semantic spine"
+        ],
+        "short_circuit": [
+          "semantic spine"
+        ],
+        "sort45_unknown_name": [
+          "semantic spine"
+        ],
+        "sort46_string_dead_view": [
+          "new or changed expectation"
+        ],
+        "sort46_string_live_view": [
+          "new or changed expectation"
+        ],
+        "std_catch_args": [
+          "semantic spine"
+        ],
+        "string_view_binding": [
+          "semantic spine"
+        ],
+        "strings": [
+          "semantic spine"
+        ],
+        "struct_basic": [
+          "semantic spine"
+        ],
+        "system49_slice_alias": [
+          "new or changed expectation"
+        ],
+        "take_places": [
+          "semantic spine"
+        ],
+        "text_slice_boundary": [
+          "semantic spine"
+        ],
+        "text_slice_owned_print": [
+          "semantic spine"
+        ],
+        "text_slices": [
+          "semantic spine"
+        ],
+        "tuple43_pair_len": [
+          "semantic spine"
+        ],
+        "tuple43_pair_readonly_ref": [
+          "new or changed expectation"
+        ],
+        "tuple43_pair_vec": [
+          "semantic spine"
+        ],
+        "tuples55_reject_result_local": [
+          "new or changed expectation"
+        ],
+        "unit_return": [
+          "semantic spine"
+        ],
+        "unknown_name": [
+          "semantic spine"
+        ],
+        "unsupported_borrow": [
+          "new or changed expectation"
+        ],
+        "unsupported_borrowed_index_reference_vector": [
+          "new or changed expectation"
+        ],
+        "unsupported_borrowed_index_string_binding": [
+          "new or changed expectation"
+        ],
+        "unsupported_borrowed_index_token_binding": [
+          "new or changed expectation"
+        ],
+        "unsupported_enum_payload": [
+          "semantic spine"
+        ],
+        "unsupported_generic": [
+          "semantic spine"
+        ],
+        "unsupported_optional_field": [
+          "semantic spine"
+        ],
+        "unsupported_optional_match": [
+          "semantic spine"
+        ],
+        "unsupported_result_borrowed_view": [
+          "new or changed expectation"
+        ],
+        "unsupported_result_temporary_view": [
+          "new or changed expectation"
+        ],
+        "unsupported_result_vec_element": [
+          "semantic spine"
+        ],
+        "unterminated_string": [
+          "semantic spine"
+        ],
+        "vec_assignment_bounds_order": [
+          "semantic spine"
+        ],
+        "vec_clone_independence": [
+          "semantic spine"
+        ],
+        "vec_control_flow_cleanup": [
+          "semantic spine"
+        ],
+        "vec_index_evaluation_order": [
+          "semantic spine"
+        ],
+        "vec_loop_move_reinitialize": [
+          "semantic spine"
+        ],
+        "vec_str_inout_read_then_push": [
+          "new or changed expectation"
+        ],
+        "vec_str_owned_element": [
+          "new or changed expectation"
+        ],
+        "vec_upper_index": [
+          "semantic spine"
+        ],
+        "vector_basic": [
+          "semantic spine"
+        ],
+        "while_condition": [
+          "semantic spine"
+        ]
+      },
+      "selected_cases": 158
+    },
+    "source_inputs": {
+      "stage0": {
+        "path": "/data1/workspace/github/workspace/yavo-batch57/compiler/target/batch57/stage0-final",
+        "sha256": "7cd1783256d19b6366118f5e9662f5a104d7e7c7ce3d837e5b1ff82f0000b3f7"
+      },
+      "yavo_sources": {
+        "selfhost/codegen.yv": "fa9ac943e7cd5b028b09cbf7b88c1db54a209f00029ee265047006830c594a2d",
+        "selfhost/digest.yv": "e7c6a6a496bbdcdee401f897032ee9447f1b7f9982e23c1bf9f7e124f4cb68d7",
+        "selfhost/driver.yv": "01f543793f2bce65c2bf04aca0e463a894d1d9336feb0d96b55c335bec647464",
+        "selfhost/lexer.yv": "668743282425eaea209ded5e499a6a12608728bd4e6bae16fb03886fe7485b40",
+        "selfhost/lexer_test.yv": "9105c9728e6728237070fce90c7755e1c30acd652594534ccf11d875b46bf49f",
+        "selfhost/main.yv": "fcf554007b4dda50dcc0d7ef3e4c57b234878ca0352161a5055fa6001a203be5",
+        "selfhost/model.yv": "6b31062cc225e2c4587e28f566bb68c9f0d0ff3437951b8fed899289a3d7af07",
+        "selfhost/parser.yv": "658f1f193bba597a7bf6b561b2807d0334aeac97e6a72fe68f0413a1491602e7",
+        "selfhost/runtime_source.yv": "21a5f8f7d558d7c6570b2525d4525ede1d75d64e58371b8c8589315d2a18e754",
+        "selfhost/support.yv": "12a4b08856d7b8f1203e95f2d92639a6de7c3be56d35ad964cb0f526868197ce",
+        "selfhost/types.yv": "b6681863502392af0c93bd2f443813eb36e1e634b27590b3d053bf693fa5fa00"
+      },
+      "runtime_sha256": "4b490ca18f810211b35acca525e9ec1b1284e1488dd38d9ce6e391c78ac79b0a",
+      "manifest_sha256": "336352069f7d6d152b39ebf2a8f7ea767ed52dedcfd1600f82f8a68da4986ced",
+      "harness_sha256": "986509439ec26395af5304db7c1572275b7fc99de1aad657e3f48a90d52a86dd",
+      "core_selector_sha256": "cd938c97fc13c2258ff389f0a5b17d0f333a9f2a8c3900b494b5d61396283b33",
+      "validation_policy_sha256": "2a91c2909bfb3a5ca1b7fe6b1f95d58ffc84afe56a26bc38550a6c9a8647e8d3",
+      "toolchain_lock_sha256": "a9bbe83e644b0e1cee19c8dba8b5157eaed3e9ddc71b96d8aab2b2d2bb15f53c",
+      "zig": {
+        "expected_version": "0.17.1",
+        "path": "/home/appops/.yavo/toolchains/zig-x86_64-linux-0.17.1/zig",
+        "sha256": "58959f01285c05a74276f09327b551d42ed6006bf325a78dc661a024e314987b"
+      }
+    },
+    "fixed_point": {
+      "stage2_c": {
+        "bytes": 1645019,
+        "sha256": "a7e6e494f13170583262960ad8eb21a50987da731bfabf7a49aba0fb3056a4d8"
+      },
+      "stage2_sha256": "8f2f986c290e8df5696278e53513bb67f1bab2575e0f1ba16b7fcf72325de58e",
+      "stage3_c": {
+        "bytes": 1645019,
+        "sha256": "a7e6e494f13170583262960ad8eb21a50987da731bfabf7a49aba0fb3056a4d8"
+      },
+      "stage3_sha256": "8f2f986c290e8df5696278e53513bb67f1bab2575e0f1ba16b7fcf72325de58e"
+    },
+    "subset_sweep": {
+      "path": "compiler/target/batch57/sweep-final.json",
+      "bytes": 1275255,
+      "sha256": "9c20c660fc28be980e4a70782aba090bb5bcb7061d38f04a94f5f07f9aa9d63e"
+    },
+    "sweep_summary": {
+      "sources": 622,
+      "stage0_accepted": {
+        "paths": 394,
+        "unique_entry_bytes": 224,
+        "unique_module_graphs": 224
+      },
+      "selfhost_accepted": {
+        "paths": 175,
+        "unique_entry_bytes": 88,
+        "unique_module_graphs": 88
+      },
+      "stage0_rejected": 228,
+      "blocked": {
+        "paths": 219,
+        "unique_entry_bytes": 136,
+        "unique_module_graphs": 136
+      },
+      "analysis_complete": 394,
+      "unresolved_semantics": 219,
+      "accepted_profile_false_positive_paths": 0
+    },
+    "profile_calibration": {
+      "path": "compiler/target/batch57/calibration-final.json",
+      "bytes": 250037,
+      "sha256": "5816b16dd2e6820d1d9792c2bcf398b05292a22ab7f5d03fd8860d50a5f74ac7"
+    },
+    "calibration_summary": {
+      "passed": 504,
+      "failed": 0,
+      "skipped": 3
+    }
+  },
+  "targeted_validation": {
+    "new_contracts": [
+      {
+        "id": "references57_type_accept_readonly_reference_copy",
+        "kind": "run",
+        "source": {
+          "path": "selfhost/tests/references57/type-accept-readonly-reference-copy.yv",
+          "bytes": 132,
+          "sha256": "d88a770701ff664c4945a7bd3e3b73e7d87a56c2b86c368344db5b7cdc5a8df6"
+        },
+        "diagnostic": null,
+        "reference_diagnostic": null,
+        "stdout": "4\n",
+        "freeze_manifest": {
+          "path": "selfhost/tests/references57/type-cases.json",
+          "bytes": 46541,
+          "sha256": "6bba6f3a76b8d6e8f926716a9b4851e4c61d7a0904489520900f31fc6276d4b3"
+        },
+        "core_passed": true
+      },
+      {
+        "id": "references57_type_accept_returned_owned_vector_reference",
+        "kind": "run",
+        "source": {
+          "path": "selfhost/tests/references57/type-accept-returned-owned-vector-reference.yv",
+          "bytes": 270,
+          "sha256": "e69441f8e0ec916e7e876d2172055cffd4aca77e884869a2a5587e3a54d70f08"
+        },
+        "diagnostic": null,
+        "reference_diagnostic": null,
+        "stdout": "last\n1\n",
+        "freeze_manifest": {
+          "path": "selfhost/tests/references57/type-cases.json",
+          "bytes": 46541,
+          "sha256": "6bba6f3a76b8d6e8f926716a9b4851e4c61d7a0904489520900f31fc6276d4b3"
+        },
+        "core_passed": true
+      },
+      {
+        "id": "references57_type_reject_local_reference_escape",
+        "kind": "reject",
+        "source": {
+          "path": "selfhost/tests/references57/type-reject-local-reference-escape.yv",
+          "bytes": 78,
+          "sha256": "4e8fbe2ee96cda6a5917fdb954812bae443ae5da10812641d059eb1d5c122eee"
+        },
+        "diagnostic": "E0303",
+        "reference_diagnostic": "E0303",
+        "stdout": null,
+        "freeze_manifest": {
+          "path": "selfhost/tests/references57/type-cases.json",
+          "bytes": 46541,
+          "sha256": "6bba6f3a76b8d6e8f926716a9b4851e4c61d7a0904489520900f31fc6276d4b3"
+        },
+        "core_passed": true
+      },
+      {
+        "id": "references57_type_reject_wrong_reference_source",
+        "kind": "reject",
+        "source": {
+          "path": "selfhost/tests/references57/type-reject-wrong-reference-source.yv",
+          "bytes": 100,
+          "sha256": "d2263946dca59c450eac2ded0cb76daf225fca49e29bc4a271875ced3e0efa3e"
+        },
+        "diagnostic": "E0303",
+        "reference_diagnostic": "E0303",
+        "stdout": null,
+        "freeze_manifest": {
+          "path": "selfhost/tests/references57/type-cases.json",
+          "bytes": 46541,
+          "sha256": "6bba6f3a76b8d6e8f926716a9b4851e4c61d7a0904489520900f31fc6276d4b3"
+        },
+        "core_passed": true
+      },
+      {
+        "id": "references57_type_reject_default_refmut_parameter_write",
+        "kind": "reject",
+        "source": {
+          "path": "selfhost/tests/references57/type-reject-default-refmut-parameter-write.yv",
+          "bytes": 49,
+          "sha256": "66228a234e6f77d8f745721ad486a0f27fbf001518e00364a640f0dc7a628b5f"
+        },
+        "diagnostic": "U0001",
+        "reference_diagnostic": "U0001",
+        "stdout": null,
+        "freeze_manifest": {
+          "path": "selfhost/tests/references57/type-cases.json",
+          "bytes": 46541,
+          "sha256": "6bba6f3a76b8d6e8f926716a9b4851e4c61d7a0904489520900f31fc6276d4b3"
+        },
+        "core_passed": true
+      },
+      {
+        "id": "references57_type_reject_refmut_move_reuse",
+        "kind": "reject",
+        "source": {
+          "path": "selfhost/tests/references57/type-reject-refmut-move-reuse.yv",
+          "bytes": 153,
+          "sha256": "51cdb5c0acf2aa814e7196c918f68335d6d592c28111a081935cd888104f3994"
+        },
+        "diagnostic": "E0402",
+        "reference_diagnostic": "E0402",
+        "stdout": null,
+        "freeze_manifest": {
+          "path": "selfhost/tests/references57/type-cases.json",
+          "bytes": 46541,
+          "sha256": "6bba6f3a76b8d6e8f926716a9b4851e4c61d7a0904489520900f31fc6276d4b3"
+        },
+        "core_passed": true
+      },
+      {
+        "id": "references57_type_reject_transitive_reborrow_mutation",
+        "kind": "reject",
+        "source": {
+          "path": "selfhost/tests/references57/type-reject-transitive-reborrow-mutation.yv",
+          "bytes": 210,
+          "sha256": "f9f325888862038afcfe3e37f4a1c29f8b114a6eecbf419eeaaeba2e027865d1"
+        },
+        "diagnostic": "E0102",
+        "reference_diagnostic": "E0102",
+        "stdout": null,
+        "freeze_manifest": {
+          "path": "selfhost/tests/references57/type-cases.json",
+          "bytes": 46541,
+          "sha256": "6bba6f3a76b8d6e8f926716a9b4851e4c61d7a0904489520900f31fc6276d4b3"
+        },
+        "core_passed": true
+      },
+      {
+        "id": "references57_type_reject_multi_source_exclusive_owner",
+        "kind": "reject",
+        "source": {
+          "path": "selfhost/tests/references57/type-reject-multi-source-exclusive-owner.yv",
+          "bytes": 247,
+          "sha256": "e679a492f0f057a10b28927f35f2d01bfc2fda2aad88888d92ba3c824da7863f"
+        },
+        "diagnostic": "E0102",
+        "reference_diagnostic": "E0102",
+        "stdout": null,
+        "freeze_manifest": {
+          "path": "selfhost/tests/references57/type-cases.json",
+          "bytes": 46541,
+          "sha256": "6bba6f3a76b8d6e8f926716a9b4851e4c61d7a0904489520900f31fc6276d4b3"
+        },
+        "core_passed": true
+      },
+      {
+        "id": "references57_type_reject_held_map_reference_mutation",
+        "kind": "reject",
+        "source": {
+          "path": "selfhost/tests/references57/type-reject-held-map-reference-mutation.yv",
+          "bytes": 190,
+          "sha256": "53189df1f08cc97063cd54007a8dcd8b91590f5825b7f915858cdd25344d27c3"
+        },
+        "diagnostic": "E0102",
+        "reference_diagnostic": "E0102",
+        "stdout": null,
+        "freeze_manifest": {
+          "path": "selfhost/tests/references57/type-cases.json",
+          "bytes": 46541,
+          "sha256": "6bba6f3a76b8d6e8f926716a9b4851e4c61d7a0904489520900f31fc6276d4b3"
+        },
+        "core_passed": true
+      },
+      {
+        "id": "references57_type_boundary_store_borrow_through_refmut",
+        "kind": "reject",
+        "source": {
+          "path": "selfhost/tests/references57/type-boundary-store-borrow-through-refmut.yv",
+          "bytes": 217,
+          "sha256": "f7f469d0a5088cfb3676d82f72cae0376b8091e43481c60f197c71ff1f243d5f"
+        },
+        "diagnostic": "U0001",
+        "reference_diagnostic": "U0001",
+        "stdout": null,
+        "freeze_manifest": {
+          "path": "selfhost/tests/references57/type-cases.json",
+          "bytes": 46541,
+          "sha256": "6bba6f3a76b8d6e8f926716a9b4851e4c61d7a0904489520900f31fc6276d4b3"
+        },
+        "core_passed": true
+      },
+      {
+        "id": "references57_type_accept_view_owner_after_last_use",
+        "kind": "run",
+        "source": {
+          "path": "selfhost/tests/references57/type-accept-view-owner-after-last-use.yv",
+          "bytes": 227,
+          "sha256": "2e16e3e66f26bc5f97198285b35cf4f486c634ee52e6a23edaaec7bcaa19a3ff"
+        },
+        "diagnostic": null,
+        "reference_diagnostic": null,
+        "stdout": "old\nnew\n",
+        "freeze_manifest": {
+          "path": "selfhost/tests/references57/type-cases.json",
+          "bytes": 46541,
+          "sha256": "6bba6f3a76b8d6e8f926716a9b4851e4c61d7a0904489520900f31fc6276d4b3"
+        },
+        "core_passed": true
+      },
+      {
+        "id": "references57_type_reject_refmut_tuple_original_reuse",
+        "kind": "reject",
+        "source": {
+          "path": "selfhost/tests/references57/type-reject-refmut-tuple-original-reuse.yv",
+          "bytes": 94,
+          "sha256": "7f06491aa66fc8c4d5920226f3ece84379d7a03904be592712458284437becd5"
+        },
+        "diagnostic": "E0402",
+        "reference_diagnostic": "E0402",
+        "stdout": null,
+        "freeze_manifest": {
+          "path": "selfhost/tests/references57/type-cases.json",
+          "bytes": 46541,
+          "sha256": "6bba6f3a76b8d6e8f926716a9b4851e4c61d7a0904489520900f31fc6276d4b3"
+        },
+        "core_passed": true
+      },
+      {
+        "id": "references57_type_reject_refmut_tuple_copy_reuse",
+        "kind": "reject",
+        "source": {
+          "path": "selfhost/tests/references57/type-reject-refmut-tuple-copy-reuse.yv",
+          "bytes": 121,
+          "sha256": "5ae6f5e62342ef64ec4f58b5de8f63153c53f121817f51c010be0dc179d2724e"
+        },
+        "diagnostic": "E0402",
+        "reference_diagnostic": "E0402",
+        "stdout": null,
+        "freeze_manifest": {
+          "path": "selfhost/tests/references57/type-cases.json",
+          "bytes": 46541,
+          "sha256": "6bba6f3a76b8d6e8f926716a9b4851e4c61d7a0904489520900f31fc6276d4b3"
+        },
+        "core_passed": true
+      },
+      {
+        "id": "references57_type_reject_refmut_optional_copy_reuse",
+        "kind": "reject",
+        "source": {
+          "path": "selfhost/tests/references57/type-reject-refmut-optional-copy-reuse.yv",
+          "bytes": 142,
+          "sha256": "fe58afcc4255f3398daa114b35ebc9aabbc21db9f18c9cfb2980ce8b76bb74e4"
+        },
+        "diagnostic": "E0402",
+        "reference_diagnostic": "E0402",
+        "stdout": null,
+        "freeze_manifest": {
+          "path": "selfhost/tests/references57/type-cases.json",
+          "bytes": 46541,
+          "sha256": "6bba6f3a76b8d6e8f926716a9b4851e4c61d7a0904489520900f31fc6276d4b3"
+        },
+        "core_passed": true
+      },
+      {
+        "id": "references57_type_reject_refmut_vector_clone",
+        "kind": "reject",
+        "source": {
+          "path": "selfhost/tests/references57/type-reject-refmut-vector-clone.yv",
+          "bytes": 119,
+          "sha256": "61e766bdc4d450658dd254b5554b171d65f0d947adf0ce068887b428a279a1dc"
+        },
+        "diagnostic": "U0001",
+        "reference_diagnostic": "U0001",
+        "stdout": null,
+        "freeze_manifest": {
+          "path": "selfhost/tests/references57/type-cases.json",
+          "bytes": 46541,
+          "sha256": "6bba6f3a76b8d6e8f926716a9b4851e4c61d7a0904489520900f31fc6276d4b3"
+        },
+        "core_passed": true
+      },
+      {
+        "id": "references57_type_reject_owned_readonly_deref_move",
+        "kind": "reject",
+        "source": {
+          "path": "selfhost/tests/references57/type-reject-owned-readonly-deref-move.yv",
+          "bytes": 101,
+          "sha256": "8369bf25c0446c2a95c1c143d500cca3e58a550d2535608f116e678f25ae66fd"
+        },
+        "diagnostic": "E0401",
+        "reference_diagnostic": "E0401",
+        "stdout": null,
+        "freeze_manifest": {
+          "path": "selfhost/tests/references57/type-cases.json",
+          "bytes": 46541,
+          "sha256": "6bba6f3a76b8d6e8f926716a9b4851e4c61d7a0904489520900f31fc6276d4b3"
+        },
+        "core_passed": true
+      },
+      {
+        "id": "references57_type_reject_owned_refmut_deref_move",
+        "kind": "reject",
+        "source": {
+          "path": "selfhost/tests/references57/type-reject-owned-refmut-deref-move.yv",
+          "bytes": 107,
+          "sha256": "a45f8f92fb2a4741ea894d6effccae6b1f3192471fae00260bb1567f48da91ca"
+        },
+        "diagnostic": "E0401",
+        "reference_diagnostic": "E0401",
+        "stdout": null,
+        "freeze_manifest": {
+          "path": "selfhost/tests/references57/type-cases.json",
+          "bytes": 46541,
+          "sha256": "6bba6f3a76b8d6e8f926716a9b4851e4c61d7a0904489520900f31fc6276d4b3"
+        },
+        "core_passed": true
+      },
+      {
+        "id": "references57_type_accept_refmut_tuple_move",
+        "kind": "run",
+        "source": {
+          "path": "selfhost/tests/references57/type-accept-refmut-tuple-move.yv",
+          "bytes": 135,
+          "sha256": "6584f6575897c1fdbb20a358a841abdcd0b118f2c94e4f188c80abb61e22f554"
+        },
+        "diagnostic": null,
+        "reference_diagnostic": null,
+        "stdout": "3\n",
+        "freeze_manifest": {
+          "path": "selfhost/tests/references57/type-cases.json",
+          "bytes": 46541,
+          "sha256": "6bba6f3a76b8d6e8f926716a9b4851e4c61d7a0904489520900f31fc6276d4b3"
+        },
+        "core_passed": true
+      },
+      {
+        "id": "references57_type_accept_refmut_optional_take",
+        "kind": "run",
+        "source": {
+          "path": "selfhost/tests/references57/type-accept-refmut-optional-take.yv",
+          "bytes": 147,
+          "sha256": "186fb3a8b950cd8c01b52c7cc7135b9e28ab535588073578f88fe67a5b8e7fe0"
+        },
+        "diagnostic": null,
+        "reference_diagnostic": null,
+        "stdout": "false\n3\n",
+        "freeze_manifest": {
+          "path": "selfhost/tests/references57/type-cases.json",
+          "bytes": 46541,
+          "sha256": "6bba6f3a76b8d6e8f926716a9b4851e4c61d7a0904489520900f31fc6276d4b3"
+        },
+        "core_passed": true
+      },
+      {
+        "id": "references57_type_review_reject_untyped_borrow",
+        "kind": "reject",
+        "source": {
+          "path": "selfhost/tests/references57/type-review-reject-untyped-borrow.yv",
+          "bytes": 49,
+          "sha256": "eb280b53a426fea9091534382a390c37c50ddb4e7ac513b1a56eb5a04252c481"
+        },
+        "diagnostic": "E0004",
+        "reference_diagnostic": "E0004",
+        "stdout": null,
+        "freeze_manifest": {
+          "path": "selfhost/tests/references57/type-review-cases.json",
+          "bytes": 7941,
+          "sha256": "3a330743af73356e53d8f2b34aa5092c57c4f5b2110c843475ed7d4f9366db4a"
+        },
+        "core_passed": true
+      },
+      {
+        "id": "references57_type_review_accept_shared_reborrow",
+        "kind": "run",
+        "source": {
+          "path": "selfhost/tests/references57/type-review-accept-shared-reborrow.yv",
+          "bytes": 74,
+          "sha256": "3e7633f8eee25fdaa2433c3ec6447fd02927c123c94cf08a1061cdf2a0f0a1b5"
+        },
+        "diagnostic": null,
+        "reference_diagnostic": null,
+        "stdout": "1\n",
+        "freeze_manifest": {
+          "path": "selfhost/tests/references57/type-review-cases.json",
+          "bytes": 7941,
+          "sha256": "3a330743af73356e53d8f2b34aa5092c57c4f5b2110c843475ed7d4f9366db4a"
+        },
+        "core_passed": true
+      },
+      {
+        "id": "references57_type_review_reject_extra_shared_reference_layer",
+        "kind": "reject",
+        "source": {
+          "path": "selfhost/tests/references57/type-review-reject-extra-shared-reference-layer.yv",
+          "bytes": 75,
+          "sha256": "f3eef13f23f505475e5604ff2e67294df780da75fc0f45e4ff10e7062d1129dc"
+        },
+        "diagnostic": "E0001",
+        "reference_diagnostic": "E0001",
+        "stdout": null,
+        "freeze_manifest": {
+          "path": "selfhost/tests/references57/type-review-cases.json",
+          "bytes": 7941,
+          "sha256": "3a330743af73356e53d8f2b34aa5092c57c4f5b2110c843475ed7d4f9366db4a"
+        },
+        "core_passed": true
+      },
+      {
+        "id": "references57_type_review_accept_mutable_reborrow_release",
+        "kind": "run",
+        "source": {
+          "path": "selfhost/tests/references57/type-review-accept-mutable-reborrow-release.yv",
+          "bytes": 103,
+          "sha256": "ec46227a2d704c9f89bc2c4319eb05c4601042bc1012564f25088d2fed0ab55e"
+        },
+        "diagnostic": null,
+        "reference_diagnostic": null,
+        "stdout": "3\n",
+        "freeze_manifest": {
+          "path": "selfhost/tests/references57/type-review-cases.json",
+          "bytes": 7941,
+          "sha256": "3a330743af73356e53d8f2b34aa5092c57c4f5b2110c843475ed7d4f9366db4a"
+        },
+        "core_passed": true
+      },
+      {
+        "id": "references57_type_review_reject_mutable_reborrow_parent_early_use",
+        "kind": "reject",
+        "source": {
+          "path": "selfhost/tests/references57/type-review-reject-mutable-reborrow-parent-early-use.yv",
+          "bytes": 103,
+          "sha256": "6c00707c8bc47bc99de4036caa69137e523af814ac332538a23a3d99fc954bbf"
+        },
+        "diagnostic": "E0102",
+        "reference_diagnostic": "E0102",
+        "stdout": null,
+        "freeze_manifest": {
+          "path": "selfhost/tests/references57/type-review-cases.json",
+          "bytes": 7941,
+          "sha256": "3a330743af73356e53d8f2b34aa5092c57c4f5b2110c843475ed7d4f9366db4a"
+        },
+        "core_passed": true
+      },
+      {
+        "id": "references57_type_reject_empty_optional_owner_read",
+        "kind": "reject",
+        "source": {
+          "path": "selfhost/tests/references57/type-reject-empty-optional-owner-read.yv",
+          "bytes": 132,
+          "sha256": "b6a0e4aa4fc971d62b69b79610f8f41dc9b266e0ba43eb8f3725af7629b3ee31"
+        },
+        "diagnostic": "E0102",
+        "reference_diagnostic": "E0102",
+        "stdout": null,
+        "freeze_manifest": {
+          "path": "selfhost/tests/references57/type-access-cases.json",
+          "bytes": 2722,
+          "sha256": "8b875712bb645664cd7738d74d3ab17139b52aace2a9ab36e0afb4b053150e68"
+        },
+        "core_passed": true
+      },
+      {
+        "id": "references57_slot_parameter_int",
+        "kind": "reject",
+        "source": {
+          "path": "selfhost/tests/references57/slot-parameter-int.yv",
+          "bytes": 55,
+          "sha256": "41e151d755a4cd8056d54be91a12a6d2a90a8b2cdc6d367aa1a7d16229a667d8"
+        },
+        "diagnostic": "E0303",
+        "reference_diagnostic": "E0303",
+        "stdout": null,
+        "freeze_manifest": {
+          "path": "selfhost/tests/references57/source-cases.json",
+          "bytes": 3581,
+          "sha256": "b552aac935f86555a2f344bc407ef3ffd49f1116ee2facce2534a2a6f9d3c902"
+        },
+        "core_passed": true
+      },
+      {
+        "id": "references57_slot_parameter_string",
+        "kind": "reject",
+        "source": {
+          "path": "selfhost/tests/references57/slot-parameter-string.yv",
+          "bytes": 61,
+          "sha256": "90269abea661d49732e7979827eaaef3c6728fd7dc643c7584d40311b10b216c"
+        },
+        "diagnostic": "E0303",
+        "reference_diagnostic": "E0303",
+        "stdout": null,
+        "freeze_manifest": {
+          "path": "selfhost/tests/references57/source-cases.json",
+          "bytes": 3581,
+          "sha256": "b552aac935f86555a2f344bc407ef3ffd49f1116ee2facce2534a2a6f9d3c902"
+        },
+        "core_passed": true
+      },
+      {
+        "id": "references57_slot_inline_field",
+        "kind": "reject",
+        "source": {
+          "path": "selfhost/tests/references57/slot-inline-field.yv",
+          "bytes": 91,
+          "sha256": "e78e098fcc2e124f94d6807f9cf9b889fd41c8cc5c52bf00ee3bd6abaad7e7af"
+        },
+        "diagnostic": "E0303",
+        "reference_diagnostic": "E0303",
+        "stdout": null,
+        "freeze_manifest": {
+          "path": "selfhost/tests/references57/source-cases.json",
+          "bytes": 3581,
+          "sha256": "b552aac935f86555a2f344bc407ef3ffd49f1116ee2facce2534a2a6f9d3c902"
+        },
+        "core_passed": true
+      },
+      {
+        "id": "references57_slot_alias",
+        "kind": "reject",
+        "source": {
+          "path": "selfhost/tests/references57/slot-alias.yv",
+          "bytes": 71,
+          "sha256": "bcc3ed7db14c49aa22630aeb59598e653a23b4e372ba71b46102957deec6a7aa"
+        },
+        "diagnostic": "E0303",
+        "reference_diagnostic": "E0303",
+        "stdout": null,
+        "freeze_manifest": {
+          "path": "selfhost/tests/references57/source-cases.json",
+          "bytes": 3581,
+          "sha256": "b552aac935f86555a2f344bc407ef3ffd49f1116ee2facce2534a2a6f9d3c902"
+        },
+        "core_passed": true
+      },
+      {
+        "id": "references57_slot_optional",
+        "kind": "reject",
+        "source": {
+          "path": "selfhost/tests/references57/slot-optional.yv",
+          "bytes": 62,
+          "sha256": "f9789c466a55f47d1df7c79e7d6d7eb05cfd89fa6690e4a2eedb0bd5b8c0a0e5"
+        },
+        "diagnostic": "E0303",
+        "reference_diagnostic": "E0303",
+        "stdout": null,
+        "freeze_manifest": {
+          "path": "selfhost/tests/references57/source-cases.json",
+          "bytes": 3581,
+          "sha256": "b552aac935f86555a2f344bc407ef3ffd49f1116ee2facce2534a2a6f9d3c902"
+        },
+        "core_passed": true
+      },
+      {
+        "id": "references57_slot_forward_call",
+        "kind": "reject",
+        "source": {
+          "path": "selfhost/tests/references57/slot-forward-call.yv",
+          "bytes": 104,
+          "sha256": "faebbc1dec3f488895b0a6c2bfff618525b8898d1a1e1c945981c250990b0079"
+        },
+        "diagnostic": "E0303",
+        "reference_diagnostic": "E0303",
+        "stdout": null,
+        "freeze_manifest": {
+          "path": "selfhost/tests/references57/source-cases.json",
+          "bytes": 3581,
+          "sha256": "b552aac935f86555a2f344bc407ef3ffd49f1116ee2facce2534a2a6f9d3c902"
+        },
+        "core_passed": true
+      },
+      {
+        "id": "references57_slot_vector_call",
+        "kind": "reject",
+        "source": {
+          "path": "selfhost/tests/references57/slot-vector-call.yv",
+          "bytes": 116,
+          "sha256": "7a9ddb68027c6e341e25376171ad59dc40bad708e78562ebdea178c34b48a681"
+        },
+        "diagnostic": "E0303",
+        "reference_diagnostic": "E0303",
+        "stdout": null,
+        "freeze_manifest": {
+          "path": "selfhost/tests/references57/source-cases.json",
+          "bytes": 3581,
+          "sha256": "b552aac935f86555a2f344bc407ef3ffd49f1116ee2facce2534a2a6f9d3c902"
+        },
+        "core_passed": true
+      },
+      {
+        "id": "references57_slot_arm_local",
+        "kind": "reject",
+        "source": {
+          "path": "selfhost/tests/references57/slot-arm-local.yv",
+          "bytes": 80,
+          "sha256": "c64840f1bec286f474f2c9eff7441e5ff623ea3f042c4820e37c0bef82d7ea5a"
+        },
+        "diagnostic": "E0305",
+        "reference_diagnostic": "E0305",
+        "stdout": null,
+        "freeze_manifest": {
+          "path": "selfhost/tests/references57/source-cases.json",
+          "bytes": 3581,
+          "sha256": "b552aac935f86555a2f344bc407ef3ffd49f1116ee2facce2534a2a6f9d3c902"
+        },
+        "core_passed": true
+      },
+      {
+        "id": "references57_readonly_container_provenance",
+        "kind": "run",
+        "source": {
+          "path": "selfhost/tests/references57/readonly-container-provenance.yv",
+          "bytes": 402,
+          "sha256": "f40c40dfaa59e0b77ce87df6a3274ec645e285d5de122fd20099d44c41ec1c6e"
+        },
+        "diagnostic": null,
+        "reference_diagnostic": null,
+        "stdout": "24\n11\n13\n1\n",
+        "freeze_manifest": {
+          "path": "selfhost/tests/references57/source-cases.json",
+          "bytes": 3581,
+          "sha256": "b552aac935f86555a2f344bc407ef3ffd49f1116ee2facce2534a2a6f9d3c902"
+        },
+        "core_passed": true
+      },
+      {
+        "id": "references57_map_slot_provenance",
+        "kind": "run",
+        "source": {
+          "path": "selfhost/tests/references57/map-slot-provenance.yv",
+          "bytes": 412,
+          "sha256": "094fd200e18c0b7c7d301cd98a1ffb233dcd98dcc7d48e97ab9a840ff3d48291"
+        },
+        "diagnostic": null,
+        "reference_diagnostic": null,
+        "stdout": "7\n9\nfalse\n",
+        "freeze_manifest": {
+          "path": "selfhost/tests/references57/source-cases.json",
+          "bytes": 3581,
+          "sha256": "b552aac935f86555a2f344bc407ef3ffd49f1116ee2facce2534a2a6f9d3c902"
+        },
+        "core_passed": true
+      },
+      {
+        "id": "references57_element_address",
+        "kind": "run",
+        "source": {
+          "path": "selfhost/tests/references57/element-address.yv",
+          "bytes": 450,
+          "sha256": "6771ac2467e475ea1090066b517a52f03764560a87927c98499896e3720f093a"
+        },
+        "diagnostic": null,
+        "reference_diagnostic": null,
+        "stdout": "5\n1\n9\n",
+        "freeze_manifest": {
+          "path": "selfhost/tests/references57/source-cases.json",
+          "bytes": 3581,
+          "sha256": "b552aac935f86555a2f344bc407ef3ffd49f1116ee2facce2534a2a6f9d3c902"
+        },
+        "core_passed": true
+      }
+    ],
+    "promotions": {
+      "path": "compiler/validation/batch57-promotions-2026-11-30.json",
+      "bytes": 91384,
+      "sha256": "755d15cffbcc2a29fddd10ab32fac05a4d5ca997cb1bea06ce7482c4b20d9932"
+    },
+    "all_fixture_classification": {
+      "receipt": {
+        "path": "compiler/target/batch57/classification-final/receipt.json",
+        "bytes": 438078,
+        "sha256": "fe9c9e790edd14d9bae980b451b1b903501985a33079f69362f1e44be6304ca6"
+      },
+      "direct_passed": 1309,
+      "direct_failed": 0,
+      "assembled_core_runs": [
+        "model_original_source",
+        "model_original_traversal"
+      ],
+      "additional_assembled_classification": {
+        "receipt": {
+          "path": "compiler/target/batch57/assembled-check/receipt.json",
+          "bytes": 2203,
+          "sha256": "b0c7e8a1cd5bad767b8ec6053bd310cca7e875e265c630471b42c873239d12ee"
+        },
+        "details": {
+          "schema": "yavo-assembled-classification/1",
+          "id": "diagnostic_original_source",
+          "scope": "classification only; unchanged run remains in periodic Full",
+          "source_prefix": {
+            "path": "selfhost/tests/prefixes/diagnostic-2026-11-23.yv",
+            "bytes": 438,
+            "sha256": "9172df140e7e78c1413f21eb03ab350b73657693a7643534c9b9c5899453a624"
+          },
+          "fixture": {
+            "path": "selfhost/tests/run/diagnostic_original_source.yv",
+            "bytes": 277,
+            "sha256": "d0349a60e82d2702abe99e90cfb0fd24442fd9b56c23326ba7a487d204dddb07"
+          },
+          "assembled": {
+            "path": "compiler/target/batch57/assembled-check/input.yv",
+            "bytes": 715,
+            "sha256": "5e125ecc74f10aad11eda9d741043e8ee1beecb6fe30dcaf30006b5c2713f82f"
+          },
+          "rows": [
+            {
+              "role": "stage0",
+              "argv": [
+                "/data1/workspace/github/workspace/yavo-batch57/compiler/target/batch57/stage0-final",
+                "check",
+                "/data1/workspace/github/workspace/yavo-batch57/compiler/target/batch57/assembled-check/input.yv"
+              ],
+              "compiler_sha256": "7cd1783256d19b6366118f5e9662f5a104d7e7c7ce3d837e5b1ff82f0000b3f7",
+              "exit_code": 0,
+              "stdout": "",
+              "stderr": "",
+              "passed": true
+            },
+            {
+              "role": "stage1",
+              "argv": [
+                "/data1/workspace/github/workspace/yavo-batch57/compiler/target/ci/selfhost-batch57-core-01/run-l8ff16y9/yavo-selfhost",
+                "check",
+                "/data1/workspace/github/workspace/yavo-batch57/compiler/target/batch57/assembled-check/input.yv"
+              ],
+              "compiler_sha256": "23a4de62e094c56675989760ec82670586dd9cc70a9f42e7e4e7b8d2dd50f365",
+              "exit_code": 0,
+              "stdout": "",
+              "stderr": "",
+              "passed": true
+            },
+            {
+              "role": "stage2",
+              "argv": [
+                "/data1/workspace/github/workspace/yavo-batch57/compiler/target/ci/selfhost-batch57-core-01/run-l8ff16y9/stages/stage2/yavo-selfhost",
+                "check",
+                "/data1/workspace/github/workspace/yavo-batch57/compiler/target/batch57/assembled-check/input.yv"
+              ],
+              "compiler_sha256": "8f2f986c290e8df5696278e53513bb67f1bab2575e0f1ba16b7fcf72325de58e",
+              "exit_code": 0,
+              "stdout": "",
+              "stderr": "",
+              "passed": true
+            }
+          ],
+          "passed": true
+        }
+      },
+      "scope": "1312 current-source classifications; runtime execution is the selected Core, original contracts and targeted cleanup, not a new Full."
+    },
+    "original_execution": [
+      {
+        "receipt": {
+          "path": "compiler/target/batch57/originals-final/receipt.json",
+          "bytes": 48223,
+          "sha256": "f1240e024d64b02ed9506c5756674e09fdc303071749e193062955ef8c5bec4a"
+        },
+        "summary": {
+          "cases": 4,
+          "passed": 4,
+          "products": 8,
+          "failed": 0
+        },
+        "inputs": {
+          "compiler": {
+            "path": "/data1/workspace/github/workspace/yavo-batch57/compiler/target/ci/selfhost-batch57-core-01/run-l8ff16y9/stages/stage2/yavo-selfhost",
+            "bytes": 830200,
+            "sha256": "8f2f986c290e8df5696278e53513bb67f1bab2575e0f1ba16b7fcf72325de58e"
+          },
+          "manifest": {
+            "path": "/data1/workspace/github/workspace/yavo-batch57/selfhost/tests/references57/originals.json",
+            "bytes": 2391,
+            "sha256": "722619cf82a486d09d9eb96414cf6e085fcc121c8143e2d45bc1bec4730edd19"
+          },
+          "runtime": {
+            "path": "/data1/workspace/github/workspace/yavo-batch57/compiler/runtime/yavo_rt.h",
+            "bytes": 89063,
+            "sha256": "4b490ca18f810211b35acca525e9ec1b1284e1488dd38d9ce6e391c78ac79b0a"
+          },
+          "harness": {
+            "path": "/data1/workspace/github/workspace/yavo-batch57/tools/ci/selfhost_patterns.py",
+            "bytes": 10226,
+            "sha256": "a9f5d4e11759401eb3263ae229945e4e5bf91323f9b77afb4991129e3ee39a20"
+          },
+          "sources": {
+            "benchmarks/small-c-v1/mutref_scatter.yv": {
+              "path": "/data1/workspace/github/workspace/yavo-batch57/benchmarks/small-c-v1/mutref_scatter.yv",
+              "bytes": 753,
+              "sha256": "919c079186f9f2250452018c6d0021bf96de59c1d8e55f17df39a964c438b8ea"
+            },
+            "compiler/tests/p0/run_fields.yv": {
+              "path": "/data1/workspace/github/workspace/yavo-batch57/compiler/tests/p0/run_fields.yv",
+              "bytes": 2376,
+              "sha256": "318aeaf57652efd8ee24e98bb651545f84fb1cea5ccd0bdc2f18616a7b1f25c6"
+            },
+            "yavo-tests/check/T-G01.yv": {
+              "path": "/data1/workspace/github/workspace/yavo-batch57/yavo-tests/check/T-G01.yv",
+              "bytes": 222,
+              "sha256": "dc6cc70bfcc5552a114fb7de2dc96594594dc09ae708388904bb05d0a027426b"
+            },
+            "yavo-tests/check/T-G03.yv": {
+              "path": "/data1/workspace/github/workspace/yavo-batch57/yavo-tests/check/T-G03.yv",
+              "bytes": 248,
+              "sha256": "e1cecdd9f1a0c81d3fb66a6ecb12a5a0111f3623b21d4c57789eb86919789949"
+            }
+          },
+          "auxiliary": {},
+          "zig": {
+            "path": "/home/appops/.yavo/toolchains/zig-x86_64-linux-0.17.1/zig",
+            "bytes": 185530576,
+            "sha256": "58959f01285c05a74276f09327b551d42ed6006bf325a78dc661a024e314987b"
+          },
+          "bootstrap_receipt": {
+            "path": "/data1/workspace/github/workspace/yavo-batch57/compiler/target/ci/selfhost-batch57-core-01/receipt.json",
+            "bytes": 2327472,
+            "sha256": "cc5789fe189db78d1a2bb9f33efe991cb1976d090ed1016cd49a64544ec3c29f"
+          }
+        },
+        "rows": [
+          {
+            "id": "references57_original_scatter",
+            "kind": "run",
+            "passed": true,
+            "check_exit": 0,
+            "diagnostic": null,
+            "generated_c": {
+              "bytes": 5706,
+              "sha256": "cde2bbc204f209a26778cc49b1d81728a91a904c8a226573ece33507ab19ef56"
+            },
+            "products": [
+              {
+                "mode": "debug",
+                "flavor": "normal",
+                "passed": true,
+                "binary": {
+                  "bytes": 4093064,
+                  "sha256": "46a1ef7282cc1a275b85a7b5a2d22f33ba8820ae581cefc5bc77329301ad7d92"
+                },
+                "run_exit": 0,
+                "stdout": {
+                  "bytes": 6,
+                  "sha256": "994fa1914a6d03549794f3188baa3980a2ec2993270a1c251e13b79cb61d32a7"
+                },
+                "stderr": {
+                  "bytes": 0,
+                  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+                }
+              },
+              {
+                "mode": "release",
+                "flavor": "normal",
+                "passed": true,
+                "binary": {
+                  "bytes": 12920,
+                  "sha256": "76ebda6f83ec78d895667b8e16d1794464e6852ab69d59b0f1d64b3b76ec68b9"
+                },
+                "run_exit": 0,
+                "stdout": {
+                  "bytes": 6,
+                  "sha256": "994fa1914a6d03549794f3188baa3980a2ec2993270a1c251e13b79cb61d32a7"
+                },
+                "stderr": {
+                  "bytes": 0,
+                  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+                }
+              }
+            ]
+          },
+          {
+            "id": "references57_original_fields",
+            "kind": "run",
+            "passed": true,
+            "check_exit": 0,
+            "diagnostic": null,
+            "generated_c": {
+              "bytes": 15913,
+              "sha256": "45a8ab65c0b4062f873defe8d205d72d55a09efedf2116479d94318fbee226ba"
+            },
+            "products": [
+              {
+                "mode": "debug",
+                "flavor": "normal",
+                "passed": true,
+                "binary": {
+                  "bytes": 4129400,
+                  "sha256": "d4dc084c4f8c7f429b5992ec1d4d6a9e2a493daa2826c08791ab33bbb2dcd1d6"
+                },
+                "run_exit": 0,
+                "stdout": {
+                  "bytes": 188,
+                  "sha256": "52f91e7215d91a4da97710e21ebe9f77e35b792ac4216cde1a3a572649c2c133"
+                },
+                "stderr": {
+                  "bytes": 0,
+                  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+                }
+              },
+              {
+                "mode": "release",
+                "flavor": "normal",
+                "passed": true,
+                "binary": {
+                  "bytes": 20784,
+                  "sha256": "23149c45e3aa7c57b41ace5fc5694171dffd0bc91aa40d175a19a8c1d6bb0a41"
+                },
+                "run_exit": 0,
+                "stdout": {
+                  "bytes": 188,
+                  "sha256": "52f91e7215d91a4da97710e21ebe9f77e35b792ac4216cde1a3a572649c2c133"
+                },
+                "stderr": {
+                  "bytes": 0,
+                  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+                }
+              }
+            ]
+          },
+          {
+            "id": "references57_original_G01",
+            "kind": "run",
+            "passed": true,
+            "check_exit": 0,
+            "diagnostic": null,
+            "generated_c": {
+              "bytes": 960,
+              "sha256": "9b335f6b520321446cdb0ff9ded71bcf9842cc38cf29d7d0847cd4fe8cff6a69"
+            },
+            "products": [
+              {
+                "mode": "debug",
+                "flavor": "normal",
+                "passed": true,
+                "binary": {
+                  "bytes": 4074424,
+                  "sha256": "46bca73b76801df07fe19adb1e957964967ab825841c710a7b3a7f3617a95563"
+                },
+                "run_exit": 0,
+                "stdout": {
+                  "bytes": 2,
+                  "sha256": "f0b5c2c2211c8d67ed15e75e656c7862d086e9245420892a7de62cd9ec582a06"
+                },
+                "stderr": {
+                  "bytes": 0,
+                  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+                }
+              },
+              {
+                "mode": "release",
+                "flavor": "normal",
+                "passed": true,
+                "binary": {
+                  "bytes": 10648,
+                  "sha256": "e5bdffafe87ce3c69b9d1e07dc765f52c407c3a2377668e31a8fd6d078723b41"
+                },
+                "run_exit": 0,
+                "stdout": {
+                  "bytes": 2,
+                  "sha256": "f0b5c2c2211c8d67ed15e75e656c7862d086e9245420892a7de62cd9ec582a06"
+                },
+                "stderr": {
+                  "bytes": 0,
+                  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+                }
+              }
+            ]
+          },
+          {
+            "id": "references57_original_G03",
+            "kind": "run",
+            "passed": true,
+            "check_exit": 0,
+            "diagnostic": null,
+            "generated_c": {
+              "bytes": 1105,
+              "sha256": "eeb77e1f67d22196c7184dbaf5c9c4057e8afeb22b63a3c9be27b653210975ca"
+            },
+            "products": [
+              {
+                "mode": "debug",
+                "flavor": "normal",
+                "passed": true,
+                "binary": {
+                  "bytes": 4074560,
+                  "sha256": "0d12f069dd710cbe6a063f6a5d7ac8d8b2184ef1fb1288efe5beacc672d8ade6"
+                },
+                "run_exit": 0,
+                "stdout": {
+                  "bytes": 2,
+                  "sha256": "10159baf262b43a92d95db59dae1f72c645127301661e0a3ce4e38b295a97c58"
+                },
+                "stderr": {
+                  "bytes": 0,
+                  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+                }
+              },
+              {
+                "mode": "release",
+                "flavor": "normal",
+                "passed": true,
+                "binary": {
+                  "bytes": 10648,
+                  "sha256": "783685e0404cbb318fe5e75113b1f798679e5a67a4edaee12c39b22323295fcc"
+                },
+                "run_exit": 0,
+                "stdout": {
+                  "bytes": 2,
+                  "sha256": "10159baf262b43a92d95db59dae1f72c645127301661e0a3ce4e38b295a97c58"
+                },
+                "stderr": {
+                  "bytes": 0,
+                  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "receipt": {
+          "path": "compiler/target/batch57/borrow-originals-final/receipt.json",
+          "bytes": 25343,
+          "sha256": "2b0eb68ae9a5a024015dfc79af0e6decd15d08c1cdf34b84f2228e3d29a5862c"
+        },
+        "summary": {
+          "cases": 2,
+          "passed": 2,
+          "products": 4,
+          "failed": 0
+        },
+        "inputs": {
+          "compiler": {
+            "path": "/data1/workspace/github/workspace/yavo-batch57/compiler/target/ci/selfhost-batch57-core-01/run-l8ff16y9/stages/stage2/yavo-selfhost",
+            "bytes": 830200,
+            "sha256": "8f2f986c290e8df5696278e53513bb67f1bab2575e0f1ba16b7fcf72325de58e"
+          },
+          "manifest": {
+            "path": "/data1/workspace/github/workspace/yavo-batch57/selfhost/tests/references57/borrow-originals.json",
+            "bytes": 1132,
+            "sha256": "3698832c8d4dd362224b580835b14d0a0fc7b676cd05427051b6cfb7234a4112"
+          },
+          "runtime": {
+            "path": "/data1/workspace/github/workspace/yavo-batch57/compiler/runtime/yavo_rt.h",
+            "bytes": 89063,
+            "sha256": "4b490ca18f810211b35acca525e9ec1b1284e1488dd38d9ce6e391c78ac79b0a"
+          },
+          "harness": {
+            "path": "/data1/workspace/github/workspace/yavo-batch57/tools/ci/selfhost_patterns.py",
+            "bytes": 10226,
+            "sha256": "a9f5d4e11759401eb3263ae229945e4e5bf91323f9b77afb4991129e3ee39a20"
+          },
+          "sources": {
+            "compiler/tests/p0/run_views.yv": {
+              "path": "/data1/workspace/github/workspace/yavo-batch57/compiler/tests/p0/run_views.yv",
+              "bytes": 926,
+              "sha256": "579515dbc4bbc7f9fbd324f4e4e67b2a4b4c1ea80a47a758b71adaf72d77755d"
+            },
+            "yavo-tests/check/T-O3p.yv": {
+              "path": "/data1/workspace/github/workspace/yavo-batch57/yavo-tests/check/T-O3p.yv",
+              "bytes": 338,
+              "sha256": "66f19cbc6d5c48ea88f772b607cb26aca8b0913d6e7d0779836257a71b598bec"
+            }
+          },
+          "auxiliary": {},
+          "zig": {
+            "path": "/home/appops/.yavo/toolchains/zig-x86_64-linux-0.17.1/zig",
+            "bytes": 185530576,
+            "sha256": "58959f01285c05a74276f09327b551d42ed6006bf325a78dc661a024e314987b"
+          },
+          "bootstrap_receipt": {
+            "path": "/data1/workspace/github/workspace/yavo-batch57/compiler/target/ci/selfhost-batch57-core-01/receipt.json",
+            "bytes": 2327472,
+            "sha256": "cc5789fe189db78d1a2bb9f33efe991cb1976d090ed1016cd49a64544ec3c29f"
+          }
+        },
+        "rows": [
+          {
+            "id": "references57_original_views",
+            "kind": "run",
+            "passed": true,
+            "check_exit": 0,
+            "diagnostic": null,
+            "generated_c": {
+              "bytes": 4569,
+              "sha256": "a4766f097721583d3ca0f556e8fa0602eef0a7303e60a50875b400f4bcc371f7"
+            },
+            "products": [
+              {
+                "mode": "debug",
+                "flavor": "normal",
+                "passed": true,
+                "binary": {
+                  "bytes": 4093176,
+                  "sha256": "45b9b6d7eaea547a6642aa453ea3442f5ff7a03300284c0dc379e30372eda270"
+                },
+                "run_exit": 0,
+                "stdout": {
+                  "bytes": 69,
+                  "sha256": "f33f4d67331bfb125c347849c01693a19c4f92712d2cf7f1d481fb82e5eabc79"
+                },
+                "stderr": {
+                  "bytes": 0,
+                  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+                }
+              },
+              {
+                "mode": "release",
+                "flavor": "normal",
+                "passed": true,
+                "binary": {
+                  "bytes": 14536,
+                  "sha256": "0d591896a17da16f15ba1daab94b8a8e1b8a23ba6fb79232a26bf75b75a89432"
+                },
+                "run_exit": 0,
+                "stdout": {
+                  "bytes": 69,
+                  "sha256": "f33f4d67331bfb125c347849c01693a19c4f92712d2cf7f1d481fb82e5eabc79"
+                },
+                "stderr": {
+                  "bytes": 0,
+                  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+                }
+              }
+            ]
+          },
+          {
+            "id": "references57_original_O3p",
+            "kind": "run",
+            "passed": true,
+            "check_exit": 0,
+            "diagnostic": null,
+            "generated_c": {
+              "bytes": 1425,
+              "sha256": "c3d336449e9fa102725e70274d8e5f0f77f1ff18cb7a9caf6d7eae4057aca51c"
+            },
+            "products": [
+              {
+                "mode": "debug",
+                "flavor": "normal",
+                "passed": true,
+                "binary": {
+                  "bytes": 4076784,
+                  "sha256": "dda9f8d537608f1d0f188aae033a552420dfea2bd5bf1d0aecd102d399da46a5"
+                },
+                "run_exit": 0,
+                "stdout": {
+                  "bytes": 5,
+                  "sha256": "14156f2c20b45bf665145b1c56eda12810f16be3e85007050928ecd6556d283a"
+                },
+                "stderr": {
+                  "bytes": 0,
+                  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+                }
+              },
+              {
+                "mode": "release",
+                "flavor": "normal",
+                "passed": true,
+                "binary": {
+                  "bytes": 11144,
+                  "sha256": "fb37e500c13bbaec17fc80dd70acb4d0fc61bfde819f0bb88389cdc623df1bd0"
+                },
+                "run_exit": 0,
+                "stdout": {
+                  "bytes": 5,
+                  "sha256": "14156f2c20b45bf665145b1c56eda12810f16be3e85007050928ecd6556d283a"
+                },
+                "stderr": {
+                  "bytes": 0,
+                  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "owned_while_drop_timing": {
+      "receipt": {
+        "path": "compiler/target/batch57/drop-final/receipt.json",
+        "bytes": 22504,
+        "sha256": "3e5f539dedd0abc6fcbd470f878575767531f153de6fd09b12ae702536b88421"
+      },
+      "summary": {
+        "cases": 1,
+        "passed": 1,
+        "products": 4,
+        "failed": 0
+      },
+      "inputs": {
+        "compiler": {
+          "path": "/data1/workspace/github/workspace/yavo-batch57/compiler/target/ci/selfhost-batch57-core-01/run-l8ff16y9/stages/stage2/yavo-selfhost",
+          "bytes": 830200,
+          "sha256": "8f2f986c290e8df5696278e53513bb67f1bab2575e0f1ba16b7fcf72325de58e"
+        },
+        "manifest": {
+          "path": "/data1/workspace/github/workspace/yavo-batch57/selfhost/tests/options56/cases.json",
+          "bytes": 10141,
+          "sha256": "23f0ea7962a6c3d8614619a5e7041c2c50e0e6ca9d61956f9ccbfd596bd3c11a"
+        },
+        "runtime": {
+          "path": "/data1/workspace/github/workspace/yavo-batch57/compiler/runtime/yavo_rt.h",
+          "bytes": 89063,
+          "sha256": "4b490ca18f810211b35acca525e9ec1b1284e1488dd38d9ce6e391c78ac79b0a"
+        },
+        "harness": {
+          "path": "/data1/workspace/github/workspace/yavo-batch57/tools/ci/selfhost_patterns.py",
+          "bytes": 10226,
+          "sha256": "a9f5d4e11759401eb3263ae229945e4e5bf91323f9b77afb4991129e3ee39a20"
+        },
+        "sources": {
+          "selfhost/tests/options56/while_let_owned_sources_and_exits.yv": {
+            "path": "/data1/workspace/github/workspace/yavo-batch57/selfhost/tests/options56/while_let_owned_sources_and_exits.yv",
+            "bytes": 964,
+            "sha256": "7977837889ffebf4971b41c196363b62e58d054e687ed8a0adf03f3b2dbe9758"
+          }
+        },
+        "auxiliary": {},
+        "zig": {
+          "path": "/home/appops/.yavo/toolchains/zig-x86_64-linux-0.17.1/zig",
+          "bytes": 185530576,
+          "sha256": "58959f01285c05a74276f09327b551d42ed6006bf325a78dc661a024e314987b"
+        },
+        "bootstrap_receipt": {
+          "path": "/data1/workspace/github/workspace/yavo-batch57/compiler/target/ci/selfhost-batch57-core-01/receipt.json",
+          "bytes": 2327472,
+          "sha256": "cc5789fe189db78d1a2bb9f33efe991cb1976d090ed1016cd49a64544ec3c29f"
+        }
+      },
+      "rows": [
+        {
+          "id": "options56_while_let_owned_sources_and_exits",
+          "kind": "run",
+          "passed": true,
+          "check_exit": 0,
+          "diagnostic": null,
+          "generated_c": {
+            "bytes": 7765,
+            "sha256": "f4719616a582d39ae9453df4f5229a43f77c56fbc6de6b85195f866fc1f60674"
+          },
+          "products": [
+            {
+              "mode": "debug",
+              "flavor": "normal",
+              "passed": true,
+              "binary": {
+                "bytes": 4095688,
+                "sha256": "7f048ebaeebc91fc9d19c0c59da8d4c2f0fe45770b17e4c9b9f56c37c6a4b27b"
+              },
+              "run_exit": 0,
+              "stdout": {
+                "bytes": 95,
+                "sha256": "2881df81e2e23f78a10d028f60fc6dc6b8be98fb02595d5e52d156d66feb016a"
+              },
+              "stderr": {
+                "bytes": 0,
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              }
+            },
+            {
+              "mode": "debug",
+              "flavor": "drop-observer",
+              "passed": true,
+              "binary": {
+                "bytes": 4097160,
+                "sha256": "1f08c8c48904e3d641cf4ba388c715451c0d1525ea4e3a0a00569bd1cdbe62a6"
+              },
+              "run_exit": 0,
+              "stdout": {
+                "bytes": 95,
+                "sha256": "2881df81e2e23f78a10d028f60fc6dc6b8be98fb02595d5e52d156d66feb016a"
+              },
+              "stderr": {
+                "bytes": 0,
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              }
+            },
+            {
+              "mode": "release",
+              "flavor": "normal",
+              "passed": true,
+              "binary": {
+                "bytes": 14320,
+                "sha256": "ac05194e3d0d7194b4e2cf6379b2df89448e3774ac0e54cb2fa3688dffd68f2f"
+              },
+              "run_exit": 0,
+              "stdout": {
+                "bytes": 95,
+                "sha256": "2881df81e2e23f78a10d028f60fc6dc6b8be98fb02595d5e52d156d66feb016a"
+              },
+              "stderr": {
+                "bytes": 0,
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              }
+            },
+            {
+              "mode": "release",
+              "flavor": "drop-observer",
+              "passed": true,
+              "binary": {
+                "bytes": 14496,
+                "sha256": "273bb5a4ba3a4a1883e81d588dca36a8b0d09291b27626eb152a787ae062b169"
+              },
+              "run_exit": 0,
+              "stdout": {
+                "bytes": 95,
+                "sha256": "2881df81e2e23f78a10d028f60fc6dc6b8be98fb02595d5e52d156d66feb016a"
+              },
+              "stderr": {
+                "bytes": 0,
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "stage0_provenance": {
+      "path": "compiler/validation/batch57-stage0-provenance-2026-11-30.json",
+      "bytes": 25836,
+      "sha256": "ebf11a6607ee7fa79db3a526bfb6366e703c59680a37b2ab47a63a75044daca1"
+    },
+    "subset_model_tests": {
+      "receipt": {
+        "path": "compiler/target/batch57/slot-origin/first-focused.log",
+        "bytes": 5415,
+        "sha256": "ea3b79c951285c73ae70fe8385704e6a0b02edca7fae3769c6424e6db5f41e1b"
+      },
+      "passed": 24,
+      "failed": 0,
+      "scope": "Unchanged subset/main implementations; later changes affect address provenance/code generation."
+    }
+  },
+  "implementation_file_identities": [
+    {
+      "path": ".github/workflows/ci.yml",
+      "bytes": 19233,
+      "sha256": "d580806d2c172e68b9c480415387b1d1ddfa4b60e8deaf5c8e670f572bc0f102"
+    },
+    {
+      "path": "compiler/src/check.rs",
+      "bytes": 457427,
+      "sha256": "3c68600168b10483511a55c571cd253d31452159b14ebb85c5210f653acbf2e2"
+    },
+    {
+      "path": "compiler/src/codegen.rs",
+      "bytes": 139875,
+      "sha256": "566ad895ac05aa5339069d48a7c5f09f56bc7e25ca0ed521532da2b2e16a3a0b"
+    },
+    {
+      "path": "compiler/src/main.rs",
+      "bytes": 20823,
+      "sha256": "672d293eb73cf373e8aec022b26cac5455d8e55b47c3544fa9dd3d2e71d19654"
+    },
+    {
+      "path": "compiler/src/subset.rs",
+      "bytes": 33121,
+      "sha256": "1978690208672b226e7829d5ff41b39e395e30049bfd022af5a5380d9394b3e9"
+    },
+    {
+      "path": "compiler/tests/borrow_provenance.rs",
+      "bytes": 21069,
+      "sha256": "6045a7a31cb524496aeb3ceeab2fb8a0f985ed66620d92002789fbd8725c39a9"
+    },
+    {
+      "path": "compiler/tests/subset_features.rs",
+      "bytes": 15504,
+      "sha256": "cfdd703982c68aef400ecd5d17694ba7325742fbbbe6d6d6e1e06c9c0020e67d"
+    },
+    {
+      "path": "selfhost/calibrate_subset.py",
+      "bytes": 2868,
+      "sha256": "19212a518278a952eb9ab4426c27f08b0671ec60ee7dbb3087647cd71507a840"
+    },
+    {
+      "path": "selfhost/codegen.yv",
+      "bytes": 236422,
+      "sha256": "fa9ac943e7cd5b028b09cbf7b88c1db54a209f00029ee265047006830c594a2d"
+    },
+    {
+      "path": "selfhost/core_cases.py",
+      "bytes": 3944,
+      "sha256": "cd938c97fc13c2258ff389f0a5b17d0f333a9f2a8c3900b494b5d61396283b33"
+    },
+    {
+      "path": "selfhost/model.yv",
+      "bytes": 6370,
+      "sha256": "6b31062cc225e2c4587e28f566bb68c9f0d0ff3437951b8fed899289a3d7af07"
+    },
+    {
+      "path": "selfhost/parser.yv",
+      "bytes": 52635,
+      "sha256": "658f1f193bba597a7bf6b561b2807d0334aeac97e6a72fe68f0413a1491602e7"
+    },
+    {
+      "path": "selfhost/subset_sweep.py",
+      "bytes": 16530,
+      "sha256": "f9cd1614e47be6628198ee501ef46e88c29df0b24ddd1f2d4303ba498882e847"
+    },
+    {
+      "path": "selfhost/tests/cases.json",
+      "bytes": 334253,
+      "sha256": "336352069f7d6d152b39ebf2a8f7ea767ed52dedcfd1600f82f8a68da4986ced"
+    },
+    {
+      "path": "selfhost/tests/references57/borrow-originals.json",
+      "bytes": 1132,
+      "sha256": "3698832c8d4dd362224b580835b14d0a0fc7b676cd05427051b6cfb7234a4112"
+    },
+    {
+      "path": "selfhost/tests/references57/element-address.yv",
+      "bytes": 450,
+      "sha256": "6771ac2467e475ea1090066b517a52f03764560a87927c98499896e3720f093a"
+    },
+    {
+      "path": "selfhost/tests/references57/map-slot-provenance.yv",
+      "bytes": 412,
+      "sha256": "094fd200e18c0b7c7d301cd98a1ffb233dcd98dcc7d48e97ab9a840ff3d48291"
+    },
+    {
+      "path": "selfhost/tests/references57/originals.json",
+      "bytes": 2391,
+      "sha256": "722619cf82a486d09d9eb96414cf6e085fcc121c8143e2d45bc1bec4730edd19"
+    },
+    {
+      "path": "selfhost/tests/references57/promotion-cases.json",
+      "bytes": 40320,
+      "sha256": "9eb43cd3cf5798ff4fd026ae08eea437616a7539ed64c972d7980a7ded73924b"
+    },
+    {
+      "path": "selfhost/tests/references57/readonly-container-provenance.yv",
+      "bytes": 402,
+      "sha256": "f40c40dfaa59e0b77ce87df6a3274ec645e285d5de122fd20099d44c41ec1c6e"
+    },
+    {
+      "path": "selfhost/tests/references57/slot-alias.yv",
+      "bytes": 71,
+      "sha256": "bcc3ed7db14c49aa22630aeb59598e653a23b4e372ba71b46102957deec6a7aa"
+    },
+    {
+      "path": "selfhost/tests/references57/slot-arm-local.yv",
+      "bytes": 80,
+      "sha256": "c64840f1bec286f474f2c9eff7441e5ff623ea3f042c4820e37c0bef82d7ea5a"
+    },
+    {
+      "path": "selfhost/tests/references57/slot-forward-call.yv",
+      "bytes": 104,
+      "sha256": "faebbc1dec3f488895b0a6c2bfff618525b8898d1a1e1c945981c250990b0079"
+    },
+    {
+      "path": "selfhost/tests/references57/slot-inline-field.yv",
+      "bytes": 91,
+      "sha256": "e78e098fcc2e124f94d6807f9cf9b889fd41c8cc5c52bf00ee3bd6abaad7e7af"
+    },
+    {
+      "path": "selfhost/tests/references57/slot-optional.yv",
+      "bytes": 62,
+      "sha256": "f9789c466a55f47d1df7c79e7d6d7eb05cfd89fa6690e4a2eedb0bd5b8c0a0e5"
+    },
+    {
+      "path": "selfhost/tests/references57/slot-parameter-int.yv",
+      "bytes": 55,
+      "sha256": "41e151d755a4cd8056d54be91a12a6d2a90a8b2cdc6d367aa1a7d16229a667d8"
+    },
+    {
+      "path": "selfhost/tests/references57/slot-parameter-string.yv",
+      "bytes": 61,
+      "sha256": "90269abea661d49732e7979827eaaef3c6728fd7dc643c7584d40311b10b216c"
+    },
+    {
+      "path": "selfhost/tests/references57/slot-vector-call.yv",
+      "bytes": 116,
+      "sha256": "7a9ddb68027c6e341e25376171ad59dc40bad708e78562ebdea178c34b48a681"
+    },
+    {
+      "path": "selfhost/tests/references57/source-cases.json",
+      "bytes": 3581,
+      "sha256": "b552aac935f86555a2f344bc407ef3ffd49f1116ee2facce2534a2a6f9d3c902"
+    },
+    {
+      "path": "selfhost/tests/references57/type-accept-readonly-reference-copy.yv",
+      "bytes": 132,
+      "sha256": "d88a770701ff664c4945a7bd3e3b73e7d87a56c2b86c368344db5b7cdc5a8df6"
+    },
+    {
+      "path": "selfhost/tests/references57/type-accept-refmut-optional-take.yv",
+      "bytes": 147,
+      "sha256": "186fb3a8b950cd8c01b52c7cc7135b9e28ab535588073578f88fe67a5b8e7fe0"
+    },
+    {
+      "path": "selfhost/tests/references57/type-accept-refmut-tuple-move.yv",
+      "bytes": 135,
+      "sha256": "6584f6575897c1fdbb20a358a841abdcd0b118f2c94e4f188c80abb61e22f554"
+    },
+    {
+      "path": "selfhost/tests/references57/type-accept-returned-owned-vector-reference.yv",
+      "bytes": 270,
+      "sha256": "e69441f8e0ec916e7e876d2172055cffd4aca77e884869a2a5587e3a54d70f08"
+    },
+    {
+      "path": "selfhost/tests/references57/type-accept-view-owner-after-last-use.yv",
+      "bytes": 227,
+      "sha256": "2e16e3e66f26bc5f97198285b35cf4f486c634ee52e6a23edaaec7bcaa19a3ff"
+    },
+    {
+      "path": "selfhost/tests/references57/type-access-cases.json",
+      "bytes": 2722,
+      "sha256": "8b875712bb645664cd7738d74d3ab17139b52aace2a9ab36e0afb4b053150e68"
+    },
+    {
+      "path": "selfhost/tests/references57/type-boundary-store-borrow-through-refmut.yv",
+      "bytes": 217,
+      "sha256": "f7f469d0a5088cfb3676d82f72cae0376b8091e43481c60f197c71ff1f243d5f"
+    },
+    {
+      "path": "selfhost/tests/references57/type-cases.json",
+      "bytes": 46541,
+      "sha256": "6bba6f3a76b8d6e8f926716a9b4851e4c61d7a0904489520900f31fc6276d4b3"
+    },
+    {
+      "path": "selfhost/tests/references57/type-reject-default-refmut-parameter-write.yv",
+      "bytes": 49,
+      "sha256": "66228a234e6f77d8f745721ad486a0f27fbf001518e00364a640f0dc7a628b5f"
+    },
+    {
+      "path": "selfhost/tests/references57/type-reject-empty-optional-owner-read.yv",
+      "bytes": 132,
+      "sha256": "b6a0e4aa4fc971d62b69b79610f8f41dc9b266e0ba43eb8f3725af7629b3ee31"
+    },
+    {
+      "path": "selfhost/tests/references57/type-reject-held-map-reference-mutation.yv",
+      "bytes": 190,
+      "sha256": "53189df1f08cc97063cd54007a8dcd8b91590f5825b7f915858cdd25344d27c3"
+    },
+    {
+      "path": "selfhost/tests/references57/type-reject-local-reference-escape.yv",
+      "bytes": 78,
+      "sha256": "4e8fbe2ee96cda6a5917fdb954812bae443ae5da10812641d059eb1d5c122eee"
+    },
+    {
+      "path": "selfhost/tests/references57/type-reject-multi-source-exclusive-owner.yv",
+      "bytes": 247,
+      "sha256": "e679a492f0f057a10b28927f35f2d01bfc2fda2aad88888d92ba3c824da7863f"
+    },
+    {
+      "path": "selfhost/tests/references57/type-reject-owned-readonly-deref-move.yv",
+      "bytes": 101,
+      "sha256": "8369bf25c0446c2a95c1c143d500cca3e58a550d2535608f116e678f25ae66fd"
+    },
+    {
+      "path": "selfhost/tests/references57/type-reject-owned-refmut-deref-move.yv",
+      "bytes": 107,
+      "sha256": "a45f8f92fb2a4741ea894d6effccae6b1f3192471fae00260bb1567f48da91ca"
+    },
+    {
+      "path": "selfhost/tests/references57/type-reject-refmut-move-reuse.yv",
+      "bytes": 153,
+      "sha256": "51cdb5c0acf2aa814e7196c918f68335d6d592c28111a081935cd888104f3994"
+    },
+    {
+      "path": "selfhost/tests/references57/type-reject-refmut-optional-copy-reuse.yv",
+      "bytes": 142,
+      "sha256": "fe58afcc4255f3398daa114b35ebc9aabbc21db9f18c9cfb2980ce8b76bb74e4"
+    },
+    {
+      "path": "selfhost/tests/references57/type-reject-refmut-tuple-copy-reuse.yv",
+      "bytes": 121,
+      "sha256": "5ae6f5e62342ef64ec4f58b5de8f63153c53f121817f51c010be0dc179d2724e"
+    },
+    {
+      "path": "selfhost/tests/references57/type-reject-refmut-tuple-original-reuse.yv",
+      "bytes": 94,
+      "sha256": "7f06491aa66fc8c4d5920226f3ece84379d7a03904be592712458284437becd5"
+    },
+    {
+      "path": "selfhost/tests/references57/type-reject-refmut-vector-clone.yv",
+      "bytes": 119,
+      "sha256": "61e766bdc4d450658dd254b5554b171d65f0d947adf0ce068887b428a279a1dc"
+    },
+    {
+      "path": "selfhost/tests/references57/type-reject-transitive-reborrow-mutation.yv",
+      "bytes": 210,
+      "sha256": "f9f325888862038afcfe3e37f4a1c29f8b114a6eecbf419eeaaeba2e027865d1"
+    },
+    {
+      "path": "selfhost/tests/references57/type-reject-wrong-reference-source.yv",
+      "bytes": 100,
+      "sha256": "d2263946dca59c450eac2ded0cb76daf225fca49e29bc4a271875ced3e0efa3e"
+    },
+    {
+      "path": "selfhost/tests/references57/type-review-accept-mutable-reborrow-release.yv",
+      "bytes": 103,
+      "sha256": "ec46227a2d704c9f89bc2c4319eb05c4601042bc1012564f25088d2fed0ab55e"
+    },
+    {
+      "path": "selfhost/tests/references57/type-review-accept-shared-reborrow.yv",
+      "bytes": 74,
+      "sha256": "3e7633f8eee25fdaa2433c3ec6447fd02927c123c94cf08a1061cdf2a0f0a1b5"
+    },
+    {
+      "path": "selfhost/tests/references57/type-review-cases.json",
+      "bytes": 7941,
+      "sha256": "3a330743af73356e53d8f2b34aa5092c57c4f5b2110c843475ed7d4f9366db4a"
+    },
+    {
+      "path": "selfhost/tests/references57/type-review-reject-extra-shared-reference-layer.yv",
+      "bytes": 75,
+      "sha256": "f3eef13f23f505475e5604ff2e67294df780da75fc0f45e4ff10e7062d1129dc"
+    },
+    {
+      "path": "selfhost/tests/references57/type-review-reject-mutable-reborrow-parent-early-use.yv",
+      "bytes": 103,
+      "sha256": "6c00707c8bc47bc99de4036caa69137e523af814ac332538a23a3d99fc954bbf"
+    },
+    {
+      "path": "selfhost/tests/references57/type-review-reject-untyped-borrow.yv",
+      "bytes": 49,
+      "sha256": "eb280b53a426fea9091534382a390c37c50ddb4e7ac513b1a56eb5a04252c481"
+    },
+    {
+      "path": "selfhost/types.yv",
+      "bytes": 42077,
+      "sha256": "b6681863502392af0c93bd2f443813eb36e1e634b27590b3d053bf693fa5fa00"
+    },
+    {
+      "path": "tools/ci/selfhost_patterns.py",
+      "bytes": 10226,
+      "sha256": "a9f5d4e11759401eb3263ae229945e4e5bf91323f9b77afb4991129e3ee39a20"
+    },
+    {
+      "path": "tools/ci/validation-policy.json",
+      "bytes": 3551,
+      "sha256": "2a91c2909bfb3a5ca1b7fe6b1f95d58ffc84afe56a26bc38550a6c9a8647e8d3"
+    }
+  ],
+  "failures_and_corrections": [
+    {
+      "problem": "Candidate control-flow origin and access-state regressions.",
+      "correction": "Preserve full BorrowState, allow only proven-empty indirect Optional content access, retain owners across loop headers and replay.",
+      "evidence": {
+        "path": "compiler/target/batch57/classification-v5/receipt.json",
+        "bytes": 438027,
+        "sha256": "a59334df96bf6adba2a6f7c425fdde5018006a2280547a5a9c568a34cc745e82"
+      }
+    },
+    {
+      "problem": "Three late candidate regressions: slice_local_from_vec, for_element_inout and map46_lifetimes.",
+      "correction": "Restore the explicit U boundary and original readonly-loop diagnostic; establish a real loop-header owner for temporary Map content.",
+      "evidence": {
+        "path": "compiler/target/batch57/classification-final/receipt.json",
+        "bytes": 438078,
+        "sha256": "fe9c9e790edd14d9bae980b451b1b903501985a33079f69362f1e44be6304ca6"
+      }
+    },
+    {
+      "problem": "Stage0 returned addresses of copied element temporaries and treated reference-valued vector indexes as new borrows.",
+      "correction": "Generate actual lvalue addresses; distinguish the element type from an added reference layer.",
+      "evidence": {
+        "path": "compiler/validation/batch57-stage0-provenance-2026-11-30.json",
+        "bytes": 25836,
+        "sha256": "ebf11a6607ee7fa79db3a526bfb6366e703c59680a37b2ab47a63a75044daca1"
+      }
+    },
+    {
+      "problem": "Address-slot checking can report duplicate Local/Slot origins.",
+      "correction": "Deduplicate diagnostics by local source while retaining warnings and original P0 positions.",
+      "evidence": {
+        "path": "compiler/target/batch57/p0-diagnostics/receipt.json",
+        "bytes": 58393,
+        "sha256": "b2a2b7d519a889108387a7288ea6d232715b4447ec2d98c0b495bb4963966be6"
+      }
+    },
+    {
+      "problem": "Post-Core orchestration first used unsupported role stage2.",
+      "correction": "Use the existing bootstrap-output entry to bind the actual passing stage2; no compiler or oracle was changed.",
+      "evidence": {
+        "path": "compiler/target/batch57/originals-invalid-role.log",
+        "bytes": 487,
+        "sha256": "515c4be33716aef75c7d8999a9b2ba011b13cb8e5a4432fe2df959d15e05d6f7"
+      }
+    }
+  ],
+  "metrics": {
+    "generated_c_bytes": 1645019,
+    "binary_bytes": 830200,
+    "generated_c_sha256": "a7e6e494f13170583262960ad8eb21a50987da731bfabf7a49aba0fb3056a4d8",
+    "binary_sha256": "8f2f986c290e8df5696278e53513bb67f1bab2575e0f1ba16b7fcf72325de58e",
+    "comparison_to_local56": {
+      "generated_c_delta_bytes": 93888,
+      "generated_c_delta_percent": 6.05287367733609,
+      "binary_delta_bytes": 70520,
+      "binary_delta_percent": 9.282855939342882
+    },
+    "size_conditions": "Same locked Linux x86_64 Zig and release flags; separate worktree/source-path identities are retained. Size is a deterministic observation, not a runtime measurement.",
+    "frontend_p50_seconds": null,
+    "frontend_peak_rss_bytes": null,
+    "backend_seconds": null,
+    "backend_peak_rss_bytes": null,
+    "performance_status": "unqualified_shared_host_load",
+    "prior_controlled_series": "compiler/validation/batch54-paired-performance-2026-11-28.json",
+    "static_size_analysis": {
+      "path": "compiler/validation/batch57-size-analysis-2026-11-30.json",
+      "bytes": 28818,
+      "sha256": "ea793c318ea3631bba6c356a33c48b4e99b5e963f455e27e48561df067d064b6"
+    },
+    "size_growth_explanation": {
+      "c_function_definitions_delta": 87707,
+      "helper_count_before": 66,
+      "helper_count_after": 66,
+      "helper_definition_bytes_delta": 211,
+      "elf_text_delta": 69104,
+      "elf_growth_text_share_percent": 97.99205899035735,
+      "embedded_path_delta": 0,
+      "new_exact_function_duplicates": 0,
+      "limit": "ELF stripped; section-level accounting does not attribute individual machine functions or runtime performance."
+    }
+  },
+  "ci": {
+    "status": "pending",
+    "required": [
+      "native-linux-core",
+      "native-macos-core",
+      "native-windows-core"
+    ],
+    "run_id": null,
+    "head_sha": null,
+    "sequence": "Batch55 Full must close, then batch56 Core, before this producer is pushed.",
+    "periodic_full": {
+      "every_batches": 5,
+      "last_scheduled": 55,
+      "next_scheduled": 60
+    }
+  },
+  "cost_experiment": {
+    "status": "paused_by_user",
+    "requires_user_input": false,
+    "paid_api_calls_started": 0
+  },
+  "sh3": {
+    "completed_work_packages": 0,
+    "remaining_work_packages": 8,
+    "baseline_completion_batches": [
+      65,
+      66
+    ],
+    "closure_review": "compiler/validation/batch57-sh3-closure-2026-11-30.json"
+  },
+  "known_gaps": [
+    "Owned pattern payload implicit aliases, temporary owned projections and unit payload/field coverage remain open.",
+    "Same-type inline/Box projections through an of-parameter signature are conservatively rejected by stage0; frozen original corpus has no reclassification.",
+    "Generic functions/structs, user methods/interfaces and other library mechanisms remain separate work packages.",
+    "Native platform historical skips and pending batch55 Full corrections remain explicitly tracked."
+  ],
+  "next_batch": {
+    "batch": 58,
+    "scope": "General generic instantiation and constraints; retain separate pattern-ownership closure work.",
+    "modeled_candidates": {
+      "generics": {
+        "paths": 6,
+        "module_graphs": 2
+      },
+      "with_methods": {
+        "paths": 10,
+        "module_graphs": 6
+      },
+      "with_interfaces": {
+        "paths": 21,
+        "module_graphs": 12
+      }
+    },
+    "confirmed_full_unlock": 0,
+    "guard": "Unknowns remain; no actual new acceptance is claimed before implementation and verification."
+  },
+  "contract_metadata_scope": "Frozen manifest status fields record the expectation-freeze state. Current qualifications are bound here to immutable receipts; no frozen expectation was rewritten from candidate output.",
+  "documentation": {
+    "mechanism": "docs/batch57-references.md",
+    "handoff": "HANDOFF.md",
+    "roadmap": "docs/sh3-roadmap.md"
+  }
+}

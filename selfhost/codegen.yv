@@ -6,9 +6,8 @@ use types
 // Typed C lowering. Every value is materialized in source order.
 // Owned values have one owner; borrowed reads and statement temporaries are explicit.
 
-// sources: for a str local, the parameters its text may point into (bit k
-// is parameter k; static data has no bit). Persistent str values never point
-// into owned locals in this subset, so parameters are the only lifetimes.
+// sources records parameter lifetimes; origins records stable storage and
+// descriptor identities. Both survive joins independently of lexical aliases.
 struct Local {
     token: int
     ty: Type
@@ -23,9 +22,15 @@ struct Local {
     indexedAlias: bool = false
     // Map keys remain immutable even when the collection itself is writable.
     mapKey: bool = false
-    // A str or Vec[str] binding that points into the owned value of local
-    // viewOf; while it is in scope that owner may not be modified or moved.
-    viewOf: int = -1
+    // Immutable set of actual storage origins, independent of this local slot.
+    origins: int = 0
+    ephemeral: bool = false
+    accessEmpty: bool = false
+    // A header temporary owns storage until the complete collection loop ends.
+    headerOwner: bool = false
+    parameter: bool = false
+    consuming: bool = false
+    exclusive: bool = false
     // Existing Optional places retain a pattern access pin. Pure Copy payloads
     // may release it after their final complete statement in this loop scope.
     matchRoot: int = -1
@@ -36,8 +41,7 @@ struct Local {
     matchBinding: int = 0
 }
 
-// transient: a str view into an owned String; it may not outlive its statement.
-// sources: as for Local, for a non-transient str value.
+// Lifetime state: parameter sources, stable local origins, and an ephemeral-owner marker.
 struct Value {
     ty: Type
     name: String
@@ -46,11 +50,11 @@ struct Value {
     field: bool = false
     indexedBorrow: bool = false
     temporary: bool = false
-    transient: bool = false
     sources: int = 0
-    // For a transient value that is itself a local (a view binding), the owner
-    // it points into; otherwise root is the owner.
-    owner: int = -1
+    origins: int = 0
+    ephemeral: bool = false
+    // A dereference accesses pointee storage, not the pointer descriptor.
+    indirect: bool = false
 }
 
 // Expected types can acquire extra Optional layers while checking ??, even
@@ -68,8 +72,16 @@ struct HintedValue {
 
 struct BorrowState {
     sources: int = 0
-    transient: bool = false
-    owner: int = -1
+    origins: int = 0
+    ephemeral: bool = false
+    accessEmpty: bool = false
+}
+
+// IDs index immutable sets of lexical declaration tokens; zero is empty.
+// Tokens survive scope pops and cannot alias a reused local-vector slot.
+struct OriginSet {
+    start: int
+    count: int
 }
 
 struct Place {
@@ -80,6 +92,10 @@ struct Place {
     whole: bool = true
     indexed: bool = false
     path: Vec[int] = []
+    indirect: bool = false
+    sources: int = 0
+    origins: int = 0
+    ephemeral: bool = false
 }
 
 // Statement temporaries are always named t_<id>.
@@ -141,6 +157,9 @@ struct Generator {
     loopStates: Vec[LoopState] = []
     exits: Vec[bool] = []
     sourceExits: Vec[BorrowState] = []
+    originSets: Vec[OriginSet] = []
+    originItems: Vec[int] = []
+    blockEnd: int = -1
     result: Type
     allowed: int = 0
     loops: int = 0
@@ -159,6 +178,10 @@ struct Generator {
 
 fn require(reg: Registry, ts: Vec[Token], token: int, actual: Type, expected: Type) {
     if !types.same(actual, expected) {
+        if (actual.kind == .Ref || actual.kind == .RefMut) &&
+            types.same(types.element(reg, actual), expected) && !types.isCopy(reg, expected) {
+            lexer.fail(ts, token, "E0404", "cannot take a non-Copy value out of a reference; clone it")
+        }
         var message = support.join2("expected ", types.describe(reg, ts, expected))
         message.push(", found ")
         message.push(types.describe(reg, ts, actual))
@@ -235,9 +258,9 @@ fn typedValue(g: inout Generator, reg: Registry, ty: Type, expression: str) -> V
     put(&g, " = ")
     put(&g, expression)
     emit(&g, ";")
-    let isOwned = types.owned(reg, ty)
+    let isOwned = types.needsDrop(reg, ty)
     if isOwned { g.temps.push(Temporary{ty: ty, id: n}) }
-    return Value{ty: ty, name: name, temporary: isOwned}
+    return Value{ty: ty, name: name, temporary: !types.isCopy(reg, ty)}
 }
 
 fn scalar(g: inout Generator, ty: BasicType, expression: str) -> Value {
@@ -286,7 +309,7 @@ fn dropName(reg: Registry, ty: Type) -> String {
     if ty.kind == .Optional { return support.join2("sh_optional_drop_", support.decimal(ty.decl)) }
     if ty.kind == .Heap { return support.join2("sh_heap_drop_", support.decimal(ty.decl)) }
     if ty.kind == .Vec {
-        if ty.decl >= 0 && types.owned(reg, types.element(reg, ty)) {
+        if ty.decl >= 0 && types.needsDrop(reg, types.element(reg, ty)) {
             return support.join2("sh_vec_drop_", vectorHelper(ty))
         }
         return "yv_vec_free".toString()
@@ -309,7 +332,7 @@ fn cloneExpression(reg: Registry, ty: Type, source: str, lineText: str, columnTe
         out.push(")), ")
     } else if ty.kind == .Vec {
         let elem = types.element(reg, ty)
-        if types.owned(reg, elem) {
+        if types.needsDrop(reg, elem) {
             out.push("sh_vec_clone_")
             out.push(vectorHelper(ty))
             out.push("(&(")
@@ -328,7 +351,7 @@ fn cloneExpression(reg: Registry, ty: Type, source: str, lineText: str, columnTe
         out.push("(&(")
         out.push(source)
         out.push("), ")
-    } else if types.owned(reg, ty) {
+    } else if types.needsDrop(reg, ty) {
         out.push(cloneName(ty))
         out.push("(&(")
         out.push(source)
@@ -345,7 +368,7 @@ fn cloneExpression(reg: Registry, ty: Type, source: str, lineText: str, columnTe
 
 fn dropValue(g: inout Generator, reg: Registry, ty: Type, name: str) {
     if ty.kind == .Map || ty.kind == .Set { useMap(&g, ty) }
-    if types.owned(reg, ty) {
+    if types.needsDrop(reg, ty) {
         put(&g, dropName(reg, ty))
         put(&g, "(&(")
         put(&g, name)
@@ -354,7 +377,7 @@ fn dropValue(g: inout Generator, reg: Registry, ty: Type, name: str) {
 }
 
 fn zeroValue(g: inout Generator, reg: Registry, v: Value) {
-    if types.owned(reg, v.ty) {
+    if !types.isCopy(reg, v.ty) {
         put(&g, v.name)
         put(&g, " = (")
         put(&g, types.cType(v.ty))
@@ -424,39 +447,136 @@ fn joinStates(a: Vec[bool], b: Vec[bool]) -> Vec[bool] {
 // Source states mirror moved states: restored before each alternative path
 // and joined where paths meet, so a source taken on any path reaching a use
 // is kept (stage0 loans, semantics O2/O4).
+fn originValues(g: Generator, id: int) -> Vec[int] {
+    var out: Vec[int] = []
+    if id == 0 { return out }
+    let set = g.originSets[id - 1]
+    for i in 0..set.count { out.push(g.originItems[set.start + i]) }
+    return out
+}
+
+fn originContains(g: Generator, id: int, token: int) -> bool {
+    if id == 0 { return false }
+    let set = g.originSets[id - 1]
+    for i in 0..set.count { if g.originItems[set.start + i] == token { return true } }
+    return false
+}
+
+fn internOrigins(g: inout Generator, input: []int) -> int {
+    if input.len() == 0 { return 0 }
+    var items: Vec[int] = []
+    for token in input { if !contains(items, token) { items.push(token) } }
+    items.sort()
+    for i in 0..g.originSets.len() {
+        let set = g.originSets[i]
+        var same = set.count == items.len()
+        var j = 0
+        while same && j < set.count {
+            if g.originItems[set.start + j] != items[j] { same = false }
+            j += 1
+        }
+        if same { return i + 1 }
+    }
+    let start = g.originItems.len()
+    for token in items { g.originItems.push(token) }
+    g.originSets.push(OriginSet{start: start, count: items.len()})
+    return g.originSets.len()
+}
+
+fn originToken(origin: int) -> int {
+    if origin < 0 { return -origin - 1 }
+    return origin
+}
+
+fn originLocal(g: Generator, token: int) -> int {
+    for i in 0..g.locals.len() { if g.locals[i].token == originToken(token) { return i } }
+    return -1
+}
+
 fn valueBorrow(value: Value) -> BorrowState {
-    var state = BorrowState{sources: value.sources, transient: value.transient}
-    if value.transient { state.owner = ownerOf(value) }
-    return state
+    return BorrowState{sources: value.sources, origins: value.origins, ephemeral: value.ephemeral}
 }
 
 fn localBorrow(local: Local) -> BorrowState {
-    return BorrowState{sources: local.sources, transient: local.viewOf >= 0, owner: local.viewOf}
+    return BorrowState{sources: local.sources, origins: local.origins, ephemeral: local.ephemeral, accessEmpty: local.accessEmpty}
 }
 
 fn applyBorrow(reg: Registry, value: Value, state: BorrowState) -> Value {
     var out = copyValue(value)
     if types.carriesBorrow(reg, value.ty) {
         out.sources = state.sources
-        out.transient = state.transient
-        out.owner = -1
-        if state.transient { out.owner = state.owner }
+        out.origins = state.origins
+        out.ephemeral = state.ephemeral
     }
     return out
 }
 
-fn mergeBorrow(ts: Vec[Token], token: int, a: BorrowState, b: BorrowState) -> BorrowState {
-    var out = BorrowState{sources: a.sources | b.sources}
-    if a.transient { out.transient = true
-        out.owner = a.owner }
-    if b.transient {
-        if out.transient && out.owner != b.owner {
-            lexer.fail(ts, token, "U0001", "joining views of several local owners requires a multi-owner lifetime")
-        }
-        out.transient = true
-        out.owner = b.owner
+fn mergeBorrow(g: inout Generator, a: BorrowState, b: BorrowState) -> BorrowState {
+    var items = originValues(g, a.origins)
+    for token in originValues(g, b.origins) { if !contains(items, token) { items.push(token) } }
+    return BorrowState{sources: a.sources | b.sources,
+        origins: internOrigins(&g, items), ephemeral: a.ephemeral || b.ephemeral, accessEmpty: a.accessEmpty && b.accessEmpty}
+}
+
+fn normalizeState(g: inout Generator, state: BorrowState) -> BorrowState {
+    var out = BorrowState{sources: state.sources, ephemeral: state.ephemeral, accessEmpty: state.accessEmpty}
+    var kept: Vec[int] = []
+    for token in originValues(g, state.origins) {
+        let local = originLocal(g, token)
+        if token >= 0 && local >= 0 && local < 62 && g.locals[local].parameter && !g.locals[local].consuming {
+            out.sources = out.sources | sourceBit(local)
+        } else { kept.push(token) }
     }
+    out.origins = internOrigins(&g, kept)
     return out
+}
+
+fn storageBorrow(g: inout Generator, value: Value) -> BorrowState {
+    var state = valueBorrow(value)
+    if value.ty.kind == .Str || value.ty.kind == .Slice || value.ty.kind == .Args { return normalizeState(&g, state) }
+    if !value.indirect {
+        if value.root >= 0 && g.locals[value.root].borrowed && !g.locals[value.root].parameter && !g.locals[value.root].headerOwner {
+            return normalizeState(&g, state)
+        }
+        if value.root >= 0 {
+            var tokens = originValues(g, state.origins)
+            tokens.push(g.locals[value.root].token)
+            state.origins = internOrigins(&g, tokens)
+        } else { state.ephemeral = true }
+    }
+    return normalizeState(&g, state)
+}
+
+// Direct local/field addresses borrow a stack descriptor; unlike a String
+// view or a Vec element address, a by-value parameter's descriptor cannot
+// outlive the call. Negative origin tokens preserve that distinction.
+fn addressBorrow(g: inout Generator, value: Value) -> BorrowState {
+    if value.indirect || value.indexedBorrow {
+        var state = storageBorrow(&g, value)
+        if value.root >= 0 && (g.locals[value.root].ty.kind == .Ref || g.locals[value.root].ty.kind == .RefMut) {
+            var tokens = originValues(g, state.origins)
+            tokens.push(g.locals[value.root].token)
+            state.origins = internOrigins(&g, tokens)
+        }
+        return normalizeState(&g, state)
+    }
+    var state = valueBorrow(value)
+    if value.root >= 0 {
+        let token = g.locals[value.root].token
+        var tokens = originValues(g, state.origins)
+        // Content and descriptor address are separate obligations. A content
+        // projection may discard Slot while retaining the actual owner.
+        tokens.push(token)
+        if !g.locals[value.root].byRef { tokens.push(-token - 1) }
+        state.origins = internOrigins(&g, tokens)
+    } else { state.ephemeral = true }
+    return normalizeState(&g, state)
+}
+
+fn placeBorrow(g: inout Generator, place: Place) -> BorrowState {
+    let value = Value{ty: place.ty, name: String{}, root: place.root,
+        indirect: place.indirect, sources: place.sources, origins: place.origins, ephemeral: place.ephemeral}
+    return storageBorrow(&g, value)
 }
 
 fn sourceState(g: Generator) -> Vec[BorrowState] {
@@ -466,43 +586,47 @@ fn sourceState(g: Generator) -> Vec[BorrowState] {
 }
 
 fn restoreSources(g: inout Generator, state: []BorrowState) {
-    var i = 0
-    while i < state.len() && i < g.locals.len() {
-        g.locals[i].sources = state[i].sources
-        g.locals[i].viewOf = -1
-        if state[i].transient { g.locals[i].viewOf = state[i].owner }
-        i += 1
+    for i in 0..state.len() {
+        if i < g.locals.len() {
+            g.locals[i].sources = state[i].sources
+            g.locals[i].origins = state[i].origins
+            g.locals[i].ephemeral = state[i].ephemeral
+            g.locals[i].accessEmpty = state[i].accessEmpty
+        }
     }
 }
 
-fn joinSources(ts: Vec[Token], token: int, a: []BorrowState, b: []BorrowState) -> Vec[BorrowState] {
+fn joinSources(g: inout Generator, a: []BorrowState, b: []BorrowState) -> Vec[BorrowState] {
     var out: Vec[BorrowState] = []
     var i = 0
     while i < a.len() || i < b.len() {
         var state = BorrowState{}
         if i < a.len() { state = a[i] }
-        if i < b.len() { state = mergeBorrow(ts, token, state, b[i]) }
+        if i < b.len() { state = mergeBorrow(&g, state, b[i]) }
         out.push(state)
         i += 1
     }
     return out
 }
 
-fn sourcesGrew(before: []BorrowState, after: []BorrowState) -> bool {
+fn sourcesGrew(g: Generator, before: []BorrowState, after: []BorrowState) -> bool {
     var i = 0
     while i < before.len() && i < after.len() {
         if (before[i].sources | after[i].sources) != before[i].sources { return true }
-        if after[i].transient && (!before[i].transient || before[i].owner != after[i].owner) { return true }
+        if after[i].ephemeral && !before[i].ephemeral { return true }
+        if before[i].accessEmpty && !after[i].accessEmpty { return true }
+        for token in originValues(g, after[i].origins) {
+            if !originContains(g, before[i].origins, token) { return true }
+        }
         i += 1
     }
     return false
 }
 
-// The entry state includes both continuing paths and newly recorded owners.
-fn iterationSources(ts: Vec[Token], token: int, before: []BorrowState,
+fn iterationSources(g: inout Generator, before: []BorrowState,
     ended: []BorrowState, continues: []BorrowState) -> Vec[BorrowState] {
-    let reached = joinSources(ts, token, ended, continues)
-    var out = joinSources(ts, token, before, reached)
+    let reached = joinSources(&g, ended, continues)
+    var out = joinSources(&g, before, reached)
     while out.len() > before.len() { let _ = out.pop() }
     return out
 }
@@ -518,28 +642,9 @@ fn contains(values: []int, wanted: int) -> bool {
     return false
 }
 
-fn readable(g: Generator, ts: Vec[Token], root: int, token: int) {
-    if root >= 0 && g.locals[root].moved {
-        lexer.fail(ts, token, "E0402", "use of a moved value")
-    }
-    if root >= 0 && contains(g.inoutLocks, root) {
-        lexer.fail(ts, token, "E0102", "an earlier call argument has exclusive access to this value")
-    }
-    if root >= 0 && contains(g.indexedReservations, root) {
-        lexer.fail(ts, token, "E0403", "an indexed modifying receiver has exclusive access to this value")
-    }
-}
-
-fn patternPinReleased(g: Generator, local: Local) -> bool {
-    return local.pinCopy && local.pinLastUse >= 0 && g.statementToken >= 0 &&
-        local.pinLastUse < g.statementToken && local.pinLoops == g.loops
-}
-
 fn patternPinLive(g: Generator, local: Local) -> bool {
-    if local.pinLastUse < 0 || g.statementToken < 0 { return false }
+    if local.pinLastUse < 0 || g.statementToken < 0 { return true }
     if local.pinLastUse >= g.statementToken { return true }
-    // A binding from outside an active loop can be used again on its next
-    // iteration. A fresh per-iteration binding has the current loop depth.
     if local.pinLoops >= 0 && local.pinLoops < g.loops && local.pinLoops < g.loopStates.len() {
         let start = g.loopStates[local.pinLoops].token
         return start >= 0 && local.pinLastUse >= start
@@ -547,19 +652,48 @@ fn patternPinLive(g: Generator, local: Local) -> bool {
     return false
 }
 
+fn patternPinReleased(g: Generator, local: Local) -> bool {
+    return !patternPinLive(g, local)
+}
+
+fn borrowsRoot(g: Generator, state: BorrowState, root: int) -> bool {
+    if root < 0 { return false }
+    if root < 62 && g.locals[root].parameter && (state.sources & sourceBit(root)) != 0 { return true }
+    for token in originValues(g, state.origins) {
+        if originToken(token) == g.locals[root].token { return true }
+    }
+    return false
+}
+
+fn accessLoans(g: Generator, ts: Vec[Token], root: int, token: int, writing: bool, permit: BorrowState) {
+    if root < 0 { return }
+    for i in 0..g.locals.len() {
+        let local = g.locals[i]
+        if i != root && !local.moved && !(local.accessEmpty && borrowsRoot(g, permit, root)) && patternPinLive(g, local) &&
+            (writing || local.exclusive) && !borrowsRoot(g, permit, i) {
+            if borrowsRoot(g, localBorrow(local), root) {
+                lexer.fail(ts, token, "E0102", "a live reference or view still has access to this value")
+            }
+        }
+    }
+}
+
+fn readable(g: Generator, ts: Vec[Token], root: int, token: int) {
+    if root >= 0 && g.locals[root].moved { lexer.fail(ts, token, "E0402", "use of a moved value") }
+    if root >= 0 && contains(g.inoutLocks, root) {
+        lexer.fail(ts, token, "E0102", "an earlier call argument has exclusive access to this value")
+    }
+    if root >= 0 && contains(g.indexedReservations, root) {
+        lexer.fail(ts, token, "E0403", "an indexed modifying receiver has exclusive access to this value")
+    }
+    accessLoans(g, ts, root, token, false, BorrowState{})
+}
+
 fn writable(g: Generator, ts: Vec[Token], root: int, token: int) {
-    if root >= 0 && g.locals[root].mapKey {
-        lexer.fail(ts, token, "E0103", "a Map key cannot be modified")
-    }
-    if contains(g.reservations, root) {
-        lexer.fail(ts, token, "E0403", "mutation conflicts with a reserved receiver")
-    }
-    if contains(g.locks, root) {
-        lexer.fail(ts, token, "E0102", "an earlier expression still borrows this value")
-    }
-    if contains(g.iterationLocks, root) {
-        lexer.fail(ts, token, "E0102", "cannot modify a collection while iterating over it")
-    }
+    if root >= 0 && g.locals[root].mapKey { lexer.fail(ts, token, "E0103", "a Map key cannot be modified") }
+    if contains(g.reservations, root) { lexer.fail(ts, token, "E0403", "mutation conflicts with a reserved receiver") }
+    if contains(g.locks, root) { lexer.fail(ts, token, "E0102", "an earlier expression still borrows this value") }
+    if contains(g.iterationLocks, root) { lexer.fail(ts, token, "E0102", "cannot modify a collection while iterating over it") }
     if contains(g.binaryLocks, root) {
         lexer.fail(ts, token, "U0001", "transferring a comparison operand while it is borrowed is outside this subset")
     }
@@ -569,55 +703,65 @@ fn writable(g: Generator, ts: Vec[Token], root: int, token: int) {
     if root >= 0 && contains(g.inoutLocks, root) {
         lexer.fail(ts, token, "E0102", "an earlier call argument has exclusive access to this value")
     }
+    accessLoans(g, ts, root, token, true, BorrowState{})
     if root >= 0 {
-        // Only a proved-dead, borrow-free Copy pattern releases its access
-        // pin. This is a query: branch checking must never clear another
-        // branch's pin. Other bound views keep their conservative U boundary.
-        var i = 0
-        while i < g.locals.len() {
-            if g.locals[i].matchRoot == root && !patternPinReleased(g, g.locals[i]) &&
-                patternPinLive(g, g.locals[i]) {
+        for local in g.locals {
+            if local.matchRoot == root && !patternPinReleased(g, local) {
                 lexer.fail(ts, token, "E0102", "the pattern binding still borrows this value")
             }
-            if g.locals[i].viewOf == root {
-                lexer.fail(ts, token, "U0001", "modifying or moving a value while a view of it is bound is outside this subset")
-            }
-            if g.locals[i].matchRoot == root && !patternPinReleased(g, g.locals[i]) {
-                lexer.fail(ts, token, "U0001", "modifying a value while an if-let binding of it is in scope is outside this subset")
-            }
-            i += 1
         }
+    }
+}
+
+fn checkPlaceAccess(g: inout Generator, ts: Vec[Token], place: Place, token: int) {
+    if place.root >= 0 && g.locals[place.root].mapKey { lexer.fail(ts, token, "E0103", "a Map key cannot be modified") }
+    if place.root >= 0 && g.locals[place.root].element && !g.locals[place.root].mapKey { lexer.fail(ts, token, "E0014", "an iterated element is read-only") }
+    if place.root >= 0 && !place.indirect {
+        if g.locals[place.root].mapKey { lexer.fail(ts, token, "E0103", "a Map key cannot be modified") }
+        if g.locals[place.root].matchBinding == 1 { lexer.fail(ts, token, "E0101", "cannot modify a pattern binding of a read-only place") }
+        if g.locals[place.root].matchBinding == 2 { lexer.fail(ts, token, "U0001", "modifying this pattern binding is outside the subset") }
+    }
+    if !place.mutable {
+        if place.indexed && place.root >= 0 && g.locals[place.root].ty.kind == .Slice { lexer.fail(ts, token, "E0101", "a slice grants read-only element access") }
+        if place.indirect { lexer.fail(ts, token, "E0101", "cannot write through a read-only reference") }
+        lexer.fail(ts, token, "E0014", "cannot modify a read-only value")
+    }
+    if !place.indirect {
+        readable(g, ts, place.root, token)
+        writable(g, ts, place.root, token)
+        return
+    }
+    readable(g, ts, place.root, token)
+    var permit = placeBorrow(&g, place)
+    if place.root >= 0 {
+        var tokens = originValues(g, permit.origins)
+        tokens.push(g.locals[place.root].token)
+        permit.origins = internOrigins(&g, tokens)
+    }
+    let value = Value{ty: place.ty, name: String{}, sources: permit.sources, origins: permit.origins}
+    for root in borrowRoots(g, value) {
+        if contains(g.reservations, root) || contains(g.indexedReservations, root) {
+            lexer.fail(ts, token, "E0403", "a modifying receiver reserves this reference source")
+        }
+        if contains(g.locks, root) || contains(g.inoutLocks, root) || contains(g.iterationLocks, root) {
+            lexer.fail(ts, token, "E0102", "an earlier argument or iteration still accesses this reference source")
+        }
+        accessLoans(g, ts, root, token, true, permit)
     }
 }
 
 fn copyValue(v: Value) -> Value {
     return Value{ty: v.ty, name: v.name.clone(), local: v.local,
         root: v.root, field: v.field, indexedBorrow: v.indexedBorrow, temporary: v.temporary,
-        transient: v.transient, sources: v.sources, owner: v.owner}
+        sources: v.sources, origins: v.origins, ephemeral: v.ephemeral, indirect: v.indirect}
 }
 
-// The owned local a transient value points into, or -1 for a temporary.
-fn ownerOf(v: Value) -> int {
-    if v.owner >= 0 { return v.owner }
-    return v.root
-}
-
-// Anonymous composites keep the same conservative source set as their
-// borrowed leaves. Immutable caller parameters become durable source bits;
-// views of local owners remain explicit and cannot silently escape.
-fn normalizeBorrow(g: Generator, value: Value) -> Value {
+fn normalizeBorrow(g: inout Generator, value: Value) -> Value {
     var out = copyValue(value)
-    if value.transient {
-        let root = ownerOf(value)
-        if root >= 0 && root < 62 {
-            let source = g.locals[root]
-            if source.borrowed && !source.byRef && !source.element && source.matchBinding == 0 {
-                out.sources = out.sources | sourceBit(root)
-                out.transient = false
-                out.owner = -1
-            }
-        }
-    }
+    let state = normalizeState(&g, valueBorrow(value))
+    out.sources = state.sources
+    out.origins = state.origins
+    out.ephemeral = state.ephemeral
     return out
 }
 
@@ -625,22 +769,27 @@ fn withBorrow(reg: Registry, target: Value, source: Value) -> Value {
     return applyBorrow(reg, target, valueBorrow(source))
 }
 
-// Keep both the value's place and an independent owner of its borrowed leaves.
-fn retainBorrowRoots(locks: inout Vec[int], value: Value) {
+// Preserve the access place as well as every independent borrowed owner.
+fn borrowRoots(g: Generator, value: Value) -> Vec[int] {
+    var locks: Vec[int] = []
     if value.root >= 0 { locks.push(value.root) }
-    if value.transient {
-        let owner = ownerOf(value)
-        if owner >= 0 && owner != value.root { locks.push(owner) }
+    for token in originValues(g, value.origins) {
+        let root = originLocal(g, token)
+        if root >= 0 && !contains(locks, root) { locks.push(root) }
     }
+    for i in 0..g.locals.len() {
+        if i < 62 && (value.sources & sourceBit(i)) != 0 && !contains(locks, i) { locks.push(i) }
+    }
+    return locks
 }
 
-// take/pop copy element lifetimes even though the returned storage is a new owner.
 fn withLocalBorrow(g: Generator, reg: Registry, target: Value, root: int) -> Value {
     return applyBorrow(reg, target, localBorrow(g.locals[root]))
 }
 
 fn takeValue(g: inout Generator, reg: Registry, ts: Vec[Token], token: int, v: Value) -> Value {
-    if !types.owned(reg, v.ty) { return copyValue(v) }
+    if types.isCopy(reg, v.ty) { return copyValue(v) }
+    if v.indirect { lexer.fail(ts, token, "E0401", "cannot move a non-Copy value out of a reference") }
     if v.indexedBorrow && !v.field {
         lexer.fail(ts, token, "E0404", "an indexed element is borrowed; clone it to obtain an owned value")
     }
@@ -664,10 +813,8 @@ fn takeValue(g: inout Generator, reg: Registry, ts: Vec[Token], token: int, v: V
         }
         var taken = typedValue(&g, reg, v.ty, v.name)
         taken.sources = v.sources
-        if v.transient {
-            taken.transient = true
-            taken.owner = ownerOf(v)
-        }
+        taken.origins = v.origins
+        taken.ephemeral = v.ephemeral
         zeroValue(&g, reg, v)
         g.locals[v.local].moved = true
         return taken
@@ -698,7 +845,7 @@ fn localIndex(g: Generator, ts: Vec[Token], token: int) -> int {
     return -1
 }
 
-fn declare(g: inout Generator, ts: Vec[Token], token: int, ty: Type, mutable: bool, borrowed: bool, mode: bool) {
+fn declare(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry, token: int, ty: Type, mutable: bool, borrowed: bool, mode: bool) {
     if localIndex(g, ts, token) >= 0 {
         lexer.fail(ts, token, "E0011", "Yavo does not allow shadowing an active local")
     }
@@ -706,6 +853,10 @@ fn declare(g: inout Generator, ts: Vec[Token], token: int, ty: Type, mutable: bo
         lexer.fail(ts, token, "U0001", "unit-valued bindings are outside the selfhost subset")
     }
     g.locals.push(Local{token: token, ty: ty, mutable: mutable, borrowed: borrowed, byRef: mode})
+    let index = g.locals.len() - 1
+    g.locals[index].pinLoops = g.loops
+    g.locals[index].pinLastUse = lastNameUse(p, ts, token, token, g.blockEnd)
+    g.locals[index].exclusive = types.containsRefMut(reg, ty)
 }
 
 // Unqualified calls see only the current file's functions; other modules'
@@ -871,9 +1022,10 @@ fn interpolationSpec(ts: Vec[Token], token: int, spec: int) {
 // g.out, so every value is evaluated before any outer message bytes are written.
 fn outputValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, id: int, spec: int, output: int) -> String {
     let token = p.expressions[id].token
-    let arg = emitExpr(&g, p, ts, &reg, id)
+    let evaluatedArg = emitExpr(&g, p, ts, &reg, id)
+    let arg = derefValue(g, reg, evaluatedArg)
     interpolationSpec(ts, token, spec)
-    if stringLike(arg.ty) { retainBorrowRoots(&g.locks, arg) }
+    if stringLike(arg.ty) { for held in borrowRoots(g, arg) { g.locks.push(held) } }
     var value = copyValue(arg)
     if arg.ty.kind == .String {
         // Snapshot a borrowed descriptor, not a second String owner. The
@@ -917,21 +1069,33 @@ fn messageWrites(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regi
 
 // A borrow argument names a mutable place; its root stays unavailable until the call ends.
 fn refPlace(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, id: int) -> Place {
-    let token = p.expressions[id].token
-    let target = p.expressions[id].left
-    var current = target
-    while p.expressions[current].kind == .Paren || p.expressions[current].kind == .Field {
-        current = p.expressions[current].left
+    let expression = p.expressions[id]
+    var operand = expression.left
+    while p.expressions[operand].kind == .Paren || p.expressions[operand].kind == .Field {
+        operand = p.expressions[operand].left
     }
-    if p.expressions[current].kind != .Name {
-        lexer.fail(ts, token, "U0001", "only variables and their fields can be passed as inout for now")
-    }
-    let shape = placeType(g, p, ts, reg, target, 0)
-    if !shape.mutable { lexer.fail(ts, token, "E0014", "cannot modify a read-only value") }
-    let target2 = placeOf(&g, p, ts, &reg, target, 0)
-    readable(g, ts, target2.root, token)
-    writable(g, ts, target2.root, token)
-    return target2
+    if p.expressions[operand].kind != .Name { lexer.fail(ts, expression.token, "U0001", "only variables and their fields can be passed to a place builtin or inout call") }
+    var target = placeOf(&g, p, ts, &reg, expression.left, 0)
+    if target.ty.kind == .RefMut { target = derefPlace(g, reg, target) }
+    return target
+}
+
+fn referenceValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry,
+    e: Expression, expected: Type) -> Value {
+    let mutable = expected.kind == .RefMut
+    var target = placeOf(&g, p, ts, &reg, e.left, 0)
+    if target.ty.kind == .Ref || target.ty.kind == .RefMut { target = derefPlace(g, reg, target) }
+    require(reg, ts, e.token, target.ty, types.element(reg, expected))
+    if mutable { checkPlaceAccess(&g, ts, target, e.token) } else { readable(g, ts, target.root, e.token) }
+    var kind: BasicType = .Ref
+    if mutable { kind = .RefMut }
+    let ty = types.unary(&reg, kind, target.ty)
+    let source = Value{ty: target.ty, name: target.name.clone(), root: target.root,
+        indexedBorrow: target.indexed, indirect: target.indirect, sources: target.sources,
+        origins: target.origins, ephemeral: target.ephemeral}
+    let state = addressBorrow(&g, source)
+    let result = typedValue(&g, reg, ty, format("&(${target.name})"))
+    return applyBorrow(reg, result, state)
 }
 
 fn pathPrefix(a: []int, b: []int) -> bool {
@@ -950,6 +1114,7 @@ fn placeBuiltin(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regis
         lexer.fail(ts, p.expressions[first].token, "E0001", "this builtin requires a borrowed place written as &place")
     }
     let target = refPlace(&g, p, ts, &reg, first)
+    checkPlaceAccess(&g, ts, target, p.expressions[first].token)
     let oldState = localBorrow(g.locals[target.root])
     if name == "take" {
         if !types.hasDefault(target.ty) {
@@ -957,18 +1122,30 @@ fn placeBuiltin(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regis
         }
         let old = typedValue(&g, reg, target.ty, target.name)
         emit(&g, format("${target.name} = (${types.cType(target.ty)}){0};"))
-        // Stage0 conservatively retains the emptied place's previous loans.
+        // Lifetime obligations remain conservative. An emptied whole container
+        // no longer competes for exclusive access with the moved payload.
+        if target.whole && types.containsRefMut(reg, target.ty) { g.locals[target.root].accessEmpty = true }
         return applyBorrow(reg, old, oldState)
     }
     let second = p.lists[e.argStart + 1]
     if name == "replace" {
         let lock = g.inoutLocks.len()
         g.inoutLocks.push(target.root)
+        if target.indirect {
+            let accessState = placeBorrow(&g, target)
+            let access = Value{ty: target.ty, name: String{}, root: target.root,
+                sources: accessState.sources, origins: accessState.origins}
+            for held in borrowRoots(g, access) { if held != target.root { g.inoutLocks.push(held) } }
+        }
         let emitted = emitExpected(&g, p, ts, &reg, second, target.ty)
-        let replacement = normalizeBorrow(g, emitted)
+        let replacement = normalizeBorrow(&g, emitted)
         require(reg, ts, p.expressions[second].token, replacement.ty, target.ty)
         let taken = takeValue(&g, reg, ts, p.expressions[second].token, replacement)
         while g.inoutLocks.len() > lock { let _ = g.inoutLocks.pop() }
+        if target.indirect && types.carriesBorrow(reg, target.ty) &&
+            (taken.sources != 0 || taken.origins != 0 || taken.ephemeral) {
+            lexer.fail(ts, e.token, "U0001", "replacing borrowed contents through a writable reference requires caller lifetime effects")
+        }
         if types.carriesBorrow(reg, target.ty) {
             storeBorrow(&g, reg, ts, p.expressions[second].token, target.root,
                 valueBorrow(taken), false, false)
@@ -984,11 +1161,12 @@ fn placeBuiltin(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regis
     }
     let other = refPlace(&g, p, ts, &reg, second)
     require(reg, ts, p.expressions[second].token, other.ty, target.ty)
+    checkPlaceAccess(&g, ts, other, p.expressions[second].token)
     if target.root == other.root && (pathPrefix(target.path, other.path) || pathPrefix(other.path, target.path)) {
         lexer.fail(ts, p.expressions[second].token, "E0102", "the two places given to swap overlap")
     }
     if types.carriesBorrow(reg, target.ty) {
-        if g.locals[target.root].byRef || g.locals[other.root].byRef {
+        if target.indirect || other.indirect || g.locals[target.root].byRef || g.locals[other.root].byRef {
             lexer.fail(ts, e.token, "U0001", "swapping borrowed values through inout parameters is outside the stage0 subset")
         }
         let otherState = localBorrow(g.locals[other.root])
@@ -1013,18 +1191,18 @@ fn minMaxValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regist
         // Infer from the typed operand, but put the literal's checked operations
         // before the RHS effects. The literal expression has no owner or loan.
         let before = take(&g.out)
-        rhs = emitContext(&g, p, ts, &reg, right, expected)
+        rhs = emitReadContext(&g, p, ts, &reg, right, expected)
         let rightCode = take(&g.out)
         g.out = before
         let hint = operandHint(reg, rhs.ty, expected)
-        lhs = emitContext(&g, p, ts, &reg, left, hint)
+        lhs = emitReadContext(&g, p, ts, &reg, left, hint)
         g.out.push(rightCode)
     } else {
         // Scalar reads are materialized immediately, before a later inout call
         // can change the source. Numeric arguments keep no borrow on that source.
-        lhs = emitContext(&g, p, ts, &reg, left, expected)
+        lhs = emitReadContext(&g, p, ts, &reg, left, expected)
         let hint = operandHint(reg, lhs.ty, expected)
-        rhs = emitContext(&g, p, ts, &reg, right, hint)
+        rhs = emitReadContext(&g, p, ts, &reg, right, hint)
     }
     requireInteger(ts, e.token, lhs.ty)
     require(reg, ts, e.token, rhs.ty, lhs.ty)
@@ -1046,7 +1224,7 @@ fn callValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry
         }
         // Conversion arguments have no destination context: byte(256) is a
         // checked run-time conversion, unlike a byte-annotated literal.
-        let arg = emitExpr(&g, p, ts, &reg, p.lists[e.argStart])
+        let arg = emitRead(&g, p, ts, &reg, p.lists[e.argStart], types.primitive(.Unknown))
         requireInteger(ts, e.token, arg.ty)
         var target: BasicType = .Int
         if name == "byte" { target = .Byte }
@@ -1060,7 +1238,7 @@ fn callValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry
         let argId = p.lists[e.argStart]
         // Context guides byte literals, but Optional/Result wrapping belongs to
         // the outer assignment or argument boundary, not this operand.
-        let arg = emitContext(&g, p, ts, &reg, argId, expected)
+        let arg = emitReadContext(&g, p, ts, &reg, argId, expected)
         requireInteger(ts, p.expressions[argId].token, arg.ty)
         if arg.ty.kind == .Byte { return copyValue(arg) }
         let negated = support.join5("yv_neg_i64(", arg.name, ", ", lineColumn(ts, e.token), ")")
@@ -1141,7 +1319,7 @@ fn callValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry
 // A slice nested in a returned composite can still borrow a vector's storage.
 // Other borrowed Copy leaves, such as str, carry their own element sources.
 fn carriesStorageBorrow(reg: Registry, ty: Type) -> bool {
-    if ty.kind == .Slice || ty.kind == .Args { return true }
+    if ty.kind == .Slice || ty.kind == .Args || ty.kind == .Ref || ty.kind == .RefMut { return true }
     if ty.kind == .Tuple {
         for index in 0..types.tupleCount(reg, ty) {
             if carriesStorageBorrow(reg, types.tupleElement(reg, ty, index)) { return true }
@@ -1158,25 +1336,74 @@ fn carriesStorageBorrow(reg: Registry, ty: Type) -> bool {
     return false
 }
 
+// Nominal fields cannot carry borrows. Ref-bearing contents require retaining
+// their existing descriptor obligations when a call derives another view.
+fn containsAddressRef(reg: Registry, ty: Type) -> bool {
+    if ty.kind == .Ref || ty.kind == .RefMut { return true }
+    if ty.kind == .Tuple {
+        for i in 0..types.tupleCount(reg, ty) {
+            if containsAddressRef(reg, types.tupleElement(reg, ty, i)) { return true }
+        }
+    }
+    if ty.kind == .Result {
+        return containsAddressRef(reg, types.resultOk(reg, ty)) || containsAddressRef(reg, types.resultError(reg, ty))
+    }
+    if ty.kind == .Optional || ty.kind == .Vec || ty.kind == .Slice || ty.kind == .Map ||
+        ty.kind == .Set || ty.kind == .Heap { return containsAddressRef(reg, types.element(reg, ty)) }
+    return false
+}
+
+fn inlineType(reg: Registry, source: Type, target: Type) -> bool {
+    if types.same(source, target) { return true }
+    for i in 0..types.layoutDependencyCount(reg, source) {
+        if inlineType(reg, types.layoutDependency(reg, source, i), target) { return true }
+    }
+    return false
+}
+
+fn resultAddressesInline(reg: Registry, source: Type, result: Type) -> bool {
+    if result.kind == .Ref || result.kind == .RefMut {
+        return inlineType(reg, source, types.element(reg, result))
+    }
+    if result.kind == .Tuple {
+        for i in 0..types.tupleCount(reg, result) {
+            if resultAddressesInline(reg, source, types.tupleElement(reg, result, i)) { return true }
+        }
+    }
+    if result.kind == .Result {
+        return resultAddressesInline(reg, source, types.resultOk(reg, result)) ||
+            resultAddressesInline(reg, source, types.resultError(reg, result))
+    }
+    if result.kind == .Optional || result.kind == .Vec || result.kind == .Slice || result.kind == .Map ||
+        result.kind == .Set || result.kind == .Heap {
+        return resultAddressesInline(reg, source, types.element(reg, result))
+    }
+    return false
+}
+
+fn derivedBorrow(g: inout Generator, reg: Registry, source: Type, result: Type, state: BorrowState) -> BorrowState {
+    var from = source
+    if from.kind == .Ref || from.kind == .RefMut { from = types.element(reg, from) }
+    let clear = !containsAddressRef(reg, result) ||
+        (!containsAddressRef(reg, from) && !resultAddressesInline(reg, from, result))
+    if !clear { return state }
+    var origins: Vec[int] = []
+    for origin in originValues(g, state.origins) { if origin >= 0 { origins.push(origin) } }
+    return BorrowState{sources: state.sources, origins: internOrigins(&g, origins), ephemeral: state.ephemeral}
+}
+
 // A call of user function `index`; e supplies the argument list and location.
 fn userCall(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, e: Expression, index: int) -> Value {
     let f = p.functions[index]
-    if f.paramCount != e.argCount {
-        lexer.fail(ts, e.token, "E0012", "wrong number of function arguments")
-    }
+    if f.paramCount != e.argCount { lexer.fail(ts, e.token, "E0012", "wrong number of function arguments") }
     let locks = g.locks.len()
     let inoutMark = g.inoutLocks.len()
-    let result = types.resolve(&reg, ts, f.result)
+    let result = types.resolveLocal(&reg, ts, f.result)
     let borrowedResult = types.carriesBorrow(reg, result) && f.sourced
-    var sources = 0
-    var viewed = false
-    var viewRoot = -1
+    var borrowed = BorrowState{}
     var args = String{}
-    // Preserve transferred arguments while later arguments are evaluated.
-    // The callee becomes their owner when the emitted call executes.
     var consumed: Vec[Value] = []
-    var i = 0
-    while i < e.argCount {
+    for i in 0..e.argCount {
         let argId = p.lists[e.argStart + i]
         let argToken = p.expressions[argId].token
         let param = p.params[f.paramStart + i]
@@ -1184,38 +1411,28 @@ fn userCall(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry,
         let named = borrowedResult && sourceListed(p, ts, f, param.name)
         if i > 0 { args.push(", ") }
         if param.byRef {
-            if p.expressions[argId].kind != .Ref {
-                lexer.fail(ts, argToken, "E0001", "an inout argument must be written as &place")
-            }
-            if named {
-                lexer.fail(ts, argToken, "U0001", "borrowed returns from inout arguments are outside this subset")
-            }
+            if p.expressions[argId].kind != .Ref { lexer.fail(ts, argToken, "E0001", "an inout argument must be written as &place") }
             let operand = p.expressions[unparenthesized(p, p.expressions[argId].left)]
-            if operand.kind == .Name {
-                let source = localIndex(g, ts, operand.token)
-                if source >= 0 && g.locals[source].indexedAlias && types.owned(reg, expected) {
-                    lexer.fail(ts, argToken, "E0404", "an indexed element alias cannot supply an owned inout value")
-                }
-                if source >= 0 && g.locals[source].mapKey {
-                    // Stage0 checks the borrowed key's value conversion before
-                    // its mutability when supplying an inout argument.
-                    if expected.kind == .String {
-                        lexer.fail(ts, argToken, "E0404", "an inout String argument cannot consume a borrowed Map key")
-                    }
-                    lexer.fail(ts, argToken, "E0001", "a borrowed Map key does not have the expected inout type")
-                }
-            }
+            if operand.kind != .Name && operand.kind != .Field { lexer.fail(ts, argToken, "U0001", "only variables and their fields can be passed as inout") }
             let target = refPlace(&g, p, ts, &reg, argId)
-            require(reg, ts, argToken, target.ty, expected)
-            args.push("&(")
-            args.push(target.name)
-            args.push(")")
-            g.inoutLocks.push(target.root)
-        } else {
-            if p.expressions[argId].kind == .Ref {
-                lexer.fail(ts, argToken, "U0001", "borrow arguments for read-only parameters are outside this subset")
+            if target.root >= 0 && g.locals[target.root].element && !g.locals[target.root].mapKey {
+                lexer.fail(ts, argToken, "E0014", "an iterated element is read-only")
             }
-            if param.consuming && types.owned(reg, expected) {
+            require(reg, ts, argToken, target.ty, expected)
+            checkPlaceAccess(&g, ts, target, argToken)
+            args.push(format("&(${target.name})"))
+            let origin = placeBorrow(&g, target)
+            if named {
+                let source = Value{ty: target.ty, name: String{}, root: target.root, indexedBorrow: target.indexed,
+                    indirect: target.indirect, sources: target.sources, origins: target.origins, ephemeral: target.ephemeral}
+                let address = addressBorrow(&g, source)
+                let derived = derivedBorrow(&g, reg, target.ty, result, address)
+                borrowed = mergeBorrow(&g, borrowed, derived)
+            }
+            let access = Value{ty: target.ty, name: String{}, root: target.root, sources: origin.sources, origins: origin.origins}
+            for held in borrowRoots(g, access) { g.inoutLocks.push(held) }
+        } else {
+            if param.consuming && !types.isCopy(reg, expected) {
                 let operand = p.expressions[unparenthesized(p, argId)]
                 if operand.kind == .Name {
                     let root = localIndex(g, ts, operand.token)
@@ -1224,65 +1441,50 @@ fn userCall(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry,
                     }
                 }
             }
-            let arg = emitExpected(&g, p, ts, &reg, argId, expected)
-            // Built-in view parameters accept String -> str and Vec[T] -> []T.
-            if param.consuming && types.owned(reg, expected) {
+            var arg = emitExpected(&g, p, ts, &reg, argId, expected)
+            if expected.kind != .Ref && expected.kind != .RefMut {
+                arg = derefValue(g, reg, arg)
+            }
+            if param.consuming && !types.isCopy(reg, expected) {
                 require(reg, ts, argToken, arg.ty, expected)
                 let taken = takeValue(&g, reg, ts, argToken, arg)
                 args.push(taken.name)
                 consumed.push(taken)
-                if types.carriesBorrow(reg, expected) && arg.transient && ownerOf(arg) >= 0 {
-                    g.locks.push(ownerOf(arg))
+                if types.carriesBorrow(reg, expected) {
+                    for held in borrowRoots(g, arg) { g.locks.push(held) }
                 }
-                i += 1
                 continue
             }
             let sliceView = expected.kind == .Slice && arg.ty.kind == .Vec &&
                 types.same(types.element(reg, arg.ty), types.element(reg, expected))
-            if expected.kind == .Str && arg.ty.kind == .String {
-                args.push(view(arg))
-            } else if sliceView {
-                args.push(arg.name)
-            } else {
+            if expected.kind == .Str && arg.ty.kind == .String { args.push(view(arg)) } else if sliceView { args.push(arg.name) } else {
                 require(reg, ts, argToken, arg.ty, expected)
                 args.push(arg.name)
             }
-            // The result points where its listed arguments point. A view of an
-            // owned String keeps that owner as the root of a transient result.
-            // A vector of Copy elements lends only its elements' sources to a str
-            // result; any other owner lends its own storage (stage0 recv_loans).
-            // A view of a vector's storage ([]T parameter or []T result) borrows the vector.
-            let copyVector = arg.ty.kind == .Vec && !types.owned(reg, types.element(reg, arg.ty)) &&
-                !sliceView && !carriesStorageBorrow(reg, result)
-            if named && (arg.transient || (types.owned(reg, arg.ty) && !copyVector)) {
-                if viewed && viewRoot != ownerOf(arg) {
-                    lexer.fail(ts, argToken, "U0001", "borrowed returns viewing several owned strings are outside this subset")
-                }
-                viewed = true
-                viewRoot = ownerOf(arg)
-            } else if named {
-                sources = sources | arg.sources
+            if named {
+                let copyVector = arg.ty.kind == .Vec && types.isCopy(reg, types.element(reg, arg.ty)) &&
+                    !sliceView && !carriesStorageBorrow(reg, result)
+                var origin = valueBorrow(arg)
+                if sliceView || (types.needsDrop(reg, arg.ty) && !copyVector) { origin = storageBorrow(&g, arg) }
+                let derived = derivedBorrow(&g, reg, expected, result, origin)
+                borrowed = mergeBorrow(&g, borrowed, derived)
             }
-            if !param.consuming || types.carriesBorrow(reg, expected) { retainBorrowRoots(&g.locks, arg) }
+            if !param.consuming || types.carriesBorrow(reg, expected) {
+                for held in borrowRoots(g, arg) { g.locks.push(held) }
+            }
         }
-        i += 1
     }
-    let expression = support.join5("sh_fn_", support.decimal(index), "(", args, ")")
+    let expression = format("sh_fn_${index}(${args})")
     releaseLocks(&g, locks)
     while g.inoutLocks.len() > inoutMark { let _ = g.inoutLocks.pop() }
     if result.kind == .Unit {
         emit(&g, support.join2(expression, ";"))
         for value in consumed { zeroValue(&g, reg, value) }
-        return Value{ty: result, name: "".toString()}
+        return Value{ty: result, name: String{}}
     }
-    var value = typedValue(&g, reg, result, expression)
+    let value = typedValue(&g, reg, result, expression)
     for argument in consumed { zeroValue(&g, reg, argument) }
-    value.sources = sources
-    if viewed {
-        value.transient = true
-        value.root = viewRoot
-    }
-    return value
+    return applyBorrow(reg, value, borrowed)
 }
 
 // Whether a parameter is named by its function's `of` clause.
@@ -1299,7 +1501,7 @@ fn sourceListed(p: Program, ts: Vec[Token], f: Function, param: int) -> bool {
 // parameters a returned str may point into.
 fn allowedSources(p: Program, ts: Vec[Token], reg: inout Registry, index: int) -> int {
     let f = p.functions[index]
-    let result = types.resolve(&reg, ts, f.result)
+    let result = types.resolveLocal(&reg, ts, f.result)
     let borrowed = types.carriesBorrow(reg, result)
     if !f.sourced {
         if borrowed {
@@ -1338,85 +1540,72 @@ fn allowedSources(p: Program, ts: Vec[Token], reg: inout Registry, index: int) -
 
 // O2: a returned str may point only into parameters listed after `of`, or
 // into static data. Parameters are the first locals of a function.
-fn returnedSources(g: Generator, p: Program, ts: Vec[Token], id: int, returned: Value) {
-    var token = p.expressions[id].token
-    var base = id
-    while p.expressions[base].kind == .Field { base = p.expressions[base].left }
-    if p.expressions[base].kind == .Name {
-        let local = localIndex(g, ts, p.expressions[base].token)
-        if local >= 0 && g.locals[local].matchBinding > 0 { token = p.expressions[base].token }
+fn returnedSources(g: inout Generator, p: Program, ts: Vec[Token], id: int, returned: Value) {
+    let token = p.expressions[id].token
+    let state = expandedBorrow(&g, valueBorrow(returned))
+    if state.ephemeral { lexer.fail(ts, token, "E0303", "the returned value points into a temporary dropped here") }
+    for origin in originValues(g, state.origins) {
+        let root = originLocal(g, origin)
+        if root >= 0 && g.locals[root].parameter && !g.locals[root].consuming && origin < 0 {
+            lexer.fail(ts, token, "E0303", "a by-value parameter descriptor is dropped when this function returns")
+        }
+        lexer.fail(ts, token, "E0303", "the returned value points into a local dropped here")
     }
-    if returned.transient {
-        let root = ownerOf(returned)
-        if root >= 0 && root < 62 && g.locals[root].ty.kind == .Slice &&
-            g.locals[root].sources == sourceBit(root) {
-            let sources = returned.sources | sourceBit(root)
-            if (sources | g.allowed) != g.allowed {
-                lexer.fail(ts, token, "E0303", "the returned view points into a slice parameter that of does not list")
-            }
-            return
-        }
-        if root >= 0 && g.locals[root].element {
-            lexer.fail(ts, token, "U0001", "returning a view of an iterated element is outside this subset")
-        }
-        if root >= 62 && (g.locals[root].borrowed || g.locals[root].byRef) {
-            lexer.fail(ts, token, "U0001", "returning a view of a String parameter is outside this subset")
-        }
-        if root >= 0 && (g.locals[root].borrowed || g.locals[root].byRef) {
-            if (g.allowed & sourceBit(root)) == 0 {
-                lexer.fail(ts, token, "E0303", "the returned value points into a parameter that of does not list")
-            }
-            // A read-only parameter outlives the call; an inout one may change.
-            if !g.locals[root].byRef { return }
-            lexer.fail(ts, token, "U0001", "returning a view of an inout parameter is outside this subset")
-        }
-        lexer.fail(ts, token, "E0303", "the returned value points into a local or temporary that is dropped here")
-    }
-    if (returned.sources | g.allowed) != g.allowed {
+    if (state.sources | g.allowed) != g.allowed {
         lexer.fail(ts, token, "E0303", "the returned value points into a parameter that of does not list")
     }
 }
 
-// Store a str value with these sources into a str or Vec[str] local: a whole
-// assignment replaces the local's sources, push and element stores join them.
-// O4: an inout parameter may only receive static text. Stage0 also keeps a loan
-// on an inout parameter while a local still points into it (E0102 if that local
-// is used later); without liveness, any such local blocks the write (U0001).
-fn storeBorrow(g: inout Generator, reg: Registry, ts: Vec[Token], token: int, root: int,
-    state: BorrowState, replace: bool, pushing: bool) {
-    let local = g.locals[root]
-    if local.byRef && types.carriesBorrow(reg, local.ty) {
-        let own = sourceBit(root)
-        if pushing && ((state.sources & own) != 0 || (state.transient && state.owner == root)) {
-            lexer.fail(ts, token, "E0403", "this argument still points into the receiver")
-        }
-        if state.sources != 0 || state.transient {
-            lexer.fail(ts, token, "E0306", "cannot store a borrow into the caller's inout parameter")
-        }
-        var i = 0
-        while i < g.locals.len() {
-            if i != root && (g.locals[i].sources & own) != 0 {
-                lexer.fail(ts, token, "U0001", "modifying an inout parameter while a local points into it is outside this subset")
-            }
-            i += 1
+// Reference descriptors are transparent across a cleanup boundary. Real
+// storage origins remain, even when the descriptor itself is no longer used.
+fn expandedBorrow(g: inout Generator, source: BorrowState) -> BorrowState {
+    var out = BorrowState{sources: source.sources, ephemeral: source.ephemeral}
+    var pending = originValues(g, source.origins)
+    var seen: Vec[int] = []
+    var kept: Vec[int] = []
+    while pending.len() > 0 {
+        let origin = pending[pending.len() - 1]
+        let _ = pending.pop()
+        if !contains(seen, origin) {
+            seen.push(origin)
+            let index = originLocal(g, origin)
+            if origin >= 0 && index >= 0 && (g.locals[index].ty.kind == .Ref || g.locals[index].ty.kind == .RefMut) {
+                let local = g.locals[index]
+                out.sources = out.sources | local.sources
+                for root in originValues(g, local.origins) { pending.push(root) }
+            } else { kept.push(origin) }
         }
     }
-    if state.transient {
-        if pushing && state.owner == root {
-            lexer.fail(ts, token, "E0403", "this argument still points into the receiver")
+    out.origins = internOrigins(&g, kept)
+    return normalizeState(&g, out)
+}
+
+fn storeBorrow(g: inout Generator, reg: Registry, ts: Vec[Token], token: int, root: int,
+    incoming: BorrowState, replace: bool, pushing: bool) {
+    if root < 0 || !types.carriesBorrow(reg, g.locals[root].ty) { return }
+    let state = normalizeState(&g, incoming)
+    let local = g.locals[root]
+    if state.ephemeral { lexer.fail(ts, token, "E0305", "this value keeps a view of a temporary dropped at the statement boundary") }
+    let nonempty = state.sources != 0 || state.origins != 0
+    if local.byRef && nonempty {
+        if pushing && borrowsRoot(g, state, root) {
+            lexer.fail(ts, token, "E0403", "the inserted value still borrows the modifying receiver")
         }
-        if state.owner < 0 || state.owner >= root {
-            lexer.fail(ts, token, "E0305", "the borrowed owner does not outlive the destination")
-        }
-        if g.locals[state.owner].byRef {
-            lexer.fail(ts, token, "U0001", "storing a view of an inout owner requires tracked lifetimes")
+        lexer.fail(ts, token, "E0306", "cannot store a borrow into a caller-owned inout value")
+    }
+    for origin in originValues(g, state.origins) {
+        let owner = originLocal(g, origin)
+        if pushing && owner == root { lexer.fail(ts, token, "E0403", "the inserted value still borrows the receiver") }
+        if owner < 0 || owner >= root {
+            lexer.fail(ts, token, "E0305", "a borrowed owner does not outlive this destination")
         }
     }
     var joined = state
-    if !replace { joined = mergeBorrow(ts, token, localBorrow(local), state) }
+    if !replace { joined = mergeBorrow(&g, localBorrow(local), state) }
     g.locals[root].sources = joined.sources
-    g.locals[root].viewOf = -1
-    if joined.transient { g.locals[root].viewOf = joined.owner }
+    g.locals[root].origins = joined.origins
+    g.locals[root].ephemeral = joined.ephemeral
+    g.locals[root].accessEmpty = false
 }
 
 fn storeSources(g: inout Generator, reg: Registry, ts: Vec[Token], token: int, root: int, sources: int,
@@ -1482,7 +1671,7 @@ fn sortValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry
     // Invalid fields fail in stage0's receiver precheck. For a valid field path,
     // mutability precedes loans; a plain name checks loans first.
     if !fields { writable(g, ts, root, e.token) }
-    let target = placeOf(&g, p, ts, &reg, e.left, 0)
+    let target = receiverPlace(&g, p, ts, &reg, e.left)
     if !g.locals[root].mutable { lexer.fail(ts, e.token, "E0014", "cannot modify a read-only value") }
     if fields { writable(g, ts, root, e.token) }
     if e.argCount != 0 { lexer.fail(ts, e.token, "E0012", "sort takes no arguments") }
@@ -1551,8 +1740,8 @@ fn heapConstructor(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Re
     g.counter += 1
     let callbackName = format("sh_heap_compare_${index}")
     var nested = Generator{result: types.primitive(.Bool), file: g.file}
-    declare(&nested, ts, first, elem, false, true, false)
-    declare(&nested, ts, second, elem, false, true, false)
+    declare(&nested, p, ts, reg, first, elem, false, true, false)
+    declare(&nested, p, ts, reg, second, elem, false, true, false)
     emit(&nested, format("static int ${callbackName}(void *context, const void *left, const void *right) {"))
     emit(&nested, "(void)context;")
     emit(&nested, format("${types.cType(elem)} v_${first} = *(const ${types.cType(elem)} *)left;"))
@@ -1571,9 +1760,12 @@ fn heapPush(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry,
     readable(g, ts, target.root, e.token)
     if !target.mutable { lexer.fail(ts, e.token, "E0014", "cannot modify a read-only Heap") }
     if e.argCount != 1 { lexer.fail(ts, e.token, "E0012", "Heap.push requires one value") }
-    writable(g, ts, target.root, e.token)
+    checkPlaceAccess(&g, ts, target, e.token)
     let mark = g.reservations.len()
-    g.reservations.push(target.root)
+    let reservedState = placeBorrow(&g, target)
+            let reservedValue = Value{ty: target.ty, name: String{}, root: target.root,
+                sources: reservedState.sources, origins: reservedState.origins}
+            for heldRoot in borrowRoots(g, reservedValue) { g.reservations.push(heldRoot) }
     let elem = types.element(reg, target.ty)
     let argument = p.lists[e.argStart]
     let value = emitExpected(&g, p, ts, &reg, argument, elem)
@@ -1637,12 +1829,11 @@ fn methodValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regist
     }
     if name == "sort" { return sortValue(&g, p, ts, &reg, e) }
     if name == "pop" {
-        let target = placeOf(&g, p, ts, &reg, e.left, 0)
+        let target = receiverPlace(&g, p, ts, &reg, e.left)
         readable(g, ts, target.root, e.token)
-        if !target.mutable { lexer.fail(ts, e.token, "E0014", "cannot modify a read-only value") }
         if e.argCount != 0 { lexer.fail(ts, e.token, "E0012", "pop takes no arguments") }
         if target.ty.kind != .Vec && target.ty.kind != .Heap { lexer.fail(ts, e.token, "U0001", "pop requires a Vec or Heap in this subset") }
-        writable(g, ts, target.root, e.token)
+        checkPlaceAccess(&g, ts, target, e.token)
         let elem = types.element(reg, target.ty)
         let ty = types.optional(&reg, ts, e.token, elem)
         let materialized = typedValue(&g, reg, ty, support.join3("(", types.cType(ty), "){0}"))
@@ -1659,9 +1850,9 @@ fn methodValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regist
         emit(&g, "}")
         return result
     }
-    if name == "set" || name == "remove" || name == "add" { return mapUpdate(&g, p, ts, &reg, e) }
+    if name == "set" || name == "remove" || name == "add" || name == "getMut" { return mapUpdate(&g, p, ts, &reg, e) }
     if name == "push" || name == "reserve" {
-        let target = placeOf(&g, p, ts, &reg, e.left, 0)
+        let target = receiverPlace(&g, p, ts, &reg, e.left)
         if target.ty.kind == .Heap && name == "push" { return heapPush(&g, p, ts, &reg, e, target) }
         readable(g, ts, target.root, e.token)
         if target.ty.kind == .Slice && !target.mutable {
@@ -1670,9 +1861,8 @@ fn methodValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regist
         if target.ty.kind != .Vec && (name != "push" || target.ty.kind != .String) {
             lexer.fail(ts, e.token, "U0001", "this modifying method is outside the selfhost subset")
         }
-        if !target.mutable { lexer.fail(ts, e.token, "E0014", "cannot modify a read-only value") }
         if e.argCount != 1 { lexer.fail(ts, e.token, "E0012", "this modifying method requires one argument") }
-        writable(g, ts, target.root, e.token)
+        checkPlaceAccess(&g, ts, target, e.token)
         let argId = p.lists[e.argStart]
         if name == "reserve" {
             if target.indexed { lexer.fail(ts, e.token, "U0001", "reserving an indexed vector is outside this subset") }
@@ -1692,10 +1882,13 @@ fn methodValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regist
         } else {
             let reservations = g.reservations.len()
             let indexedReservations = g.indexedReservations.len()
-            g.reservations.push(target.root)
+            let reservedState = placeBorrow(&g, target)
+            let reservedValue = Value{ty: target.ty, name: String{}, root: target.root,
+                sources: reservedState.sources, origins: reservedState.origins}
+            for heldRoot in borrowRoots(g, reservedValue) { g.reservations.push(heldRoot) }
             if target.indexed { g.indexedReservations.push(target.root) }
             if target.ty.kind == .String {
-                let arg = emitExpr(&g, p, ts, &reg, argId)
+                let arg = emitRead(&g, p, ts, &reg, argId, types.primitive(.Unknown))
                 if !stringLike(arg.ty) { lexer.fail(ts, e.token, "E0001", "String.push requires str or String") }
                 if arg.root == target.root {
                     lexer.fail(ts, e.token, "E0403", "push argument still borrows the receiver's root")
@@ -1709,10 +1902,10 @@ fn methodValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regist
                 let arg = emitExpected(&g, p, ts, &reg, argId, elem)
                 require(reg, ts, p.expressions[argId].token, arg.ty, elem)
                 if types.carriesBorrow(reg, elem) {
-                    if arg.transient {
-                        lexer.fail(ts, p.expressions[argId].token, "U0001", "persistent views of owned strings are outside this subset")
+                    if target.indirect && (arg.sources != 0 || arg.origins != 0 || arg.ephemeral) {
+                        lexer.fail(ts, p.expressions[argId].token, "U0001", "storing a borrow through an exclusive reference is outside stage0's supported effects")
                     }
-                    storeSources(&g, reg, ts, p.expressions[argId].token, target.root, arg.sources, false, true)
+                    storeBorrow(&g, reg, ts, p.expressions[argId].token, target.root, valueBorrow(arg), false, true)
                 }
                 // Keep the receiver reserved until consuming the argument has checked
                 // its source root; storing the value transfers ownership to the slot.
@@ -1730,7 +1923,8 @@ fn methodValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regist
         }
         return Value{ty: types.primitive(.Unit), name: "".toString()}
     }
-    let base = emitExpr(&g, p, ts, &reg, e.left)
+    let evaluatedBase = emitExpr(&g, p, ts, &reg, e.left)
+    let base = derefValue(g, reg, evaluatedBase)
     if base.ty.kind == .Heap {
         if name == "len" {
             if e.argCount != 0 { lexer.fail(ts, e.token, "E0012", "Heap.len takes no arguments") }
@@ -1765,13 +1959,8 @@ fn methodValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regist
             let cloned = cloneExpression(reg, base.ty, base.name,
                 support.decimal(ts[e.token].line + ts[e.token].lineBase), support.decimal(ts[e.token].column))
             // A cloned Vec[str] owns new storage; its elements keep their sources.
-            var copied = typedValue(&g, reg, base.ty, cloned)
-            copied.sources = base.sources
-            if base.transient {
-                copied.transient = true
-                copied.owner = ownerOf(base)
-            }
-            return copied
+            let copied = typedValue(&g, reg, base.ty, cloned)
+            return withBorrow(reg, copied, base)
         }
         lexer.fail(ts, e.token, "U0001", "vector method is outside the selfhost subset")
     }
@@ -1793,15 +1982,46 @@ fn methodValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regist
 // query. Like push, the receiver is reserved while the arguments are evaluated
 // (reads are allowed, E0403 on writes), and the key is taken before the value
 // is evaluated (stage0: `m.set(k, m.getCopy(k) ?? 0)` is E0402).
+fn borrowedSlot(g: inout Generator, reg: inout Registry, ts: Vec[Token], token: int,
+    mapType: Type, receiver: str, query: Value, mutable: bool, state: BorrowState) -> Value {
+    let elem = types.element(reg, mapType)
+    var kind: BasicType = .Ref
+    if mutable { kind = .RefMut }
+    let reference = types.unary(&reg, kind, elem)
+    let ty = types.optional(&reg, ts, token, reference)
+    let result = typedValue(&g, reg, ty, format("(${types.cType(ty)}){0}"))
+    let slot = g.counter
+    g.counter += 1
+    let helper = mapHelper(mapType)
+    emit(&g, format("int64_t map_slot_${slot} = sh_map_find_${helper}(&(${receiver}), ${view(query)});"))
+    emit(&g, format("if (map_slot_${slot} >= 0) { ${result.name}.has = true;"))
+    emit(&g, format("${result.name}.val = &((sh_ment_${helper} *)(${receiver}).ents.ptr)[map_slot_${slot}].val; }"))
+    let derived = derivedBorrow(&g, reg, mapType, ty, state)
+    return applyBorrow(reg, result, derived)
+}
+
+fn borrowOverlap(g: Generator, a: BorrowState, b: BorrowState) -> bool {
+    if (a.sources & b.sources) != 0 { return true }
+    for origin in originValues(g, a.origins) {
+        let root = originLocal(g, origin)
+        if root >= 0 && borrowsRoot(g, b, root) { return true }
+    }
+    for origin in originValues(g, b.origins) {
+        let root = originLocal(g, origin)
+        if root >= 0 && borrowsRoot(g, a, root) { return true }
+    }
+    return false
+}
+
 fn mapUpdate(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, e: Expression) -> Value {
     let name = ts[e.token].text.clone()
-    let target = placeOf(&g, p, ts, &reg, e.left, 0)
+    let target = receiverPlace(&g, p, ts, &reg, e.left)
     readable(g, ts, target.root, e.token)
     if (target.ty.kind != .Map && target.ty.kind != .Set) ||
         (target.ty.kind == .Map && name == "add") || (target.ty.kind == .Set && name == "set") {
         lexer.fail(ts, e.token, "U0001", "this modifying method is outside the selfhost subset")
     }
-    if !target.mutable { lexer.fail(ts, e.token, "E0014", "cannot modify a read-only value") }
+    checkPlaceAccess(&g, ts, target, e.token)
     let s = mapHelper(target.ty)
     useMap(&g, target.ty)
     if name == "set" {
@@ -1809,14 +2029,27 @@ fn mapUpdate(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry
     } else if e.argCount != 1 {
         lexer.fail(ts, e.token, "E0012", "this collection method takes exactly one argument")
     }
-    writable(g, ts, target.root, e.token)
+    checkPlaceAccess(&g, ts, target, e.token)
     let reservations = g.reservations.len()
-    g.reservations.push(target.root)
+    let reservedState = placeBorrow(&g, target)
+            let reservedValue = Value{ty: target.ty, name: String{}, root: target.root,
+                sources: reservedState.sources, origins: reservedState.origins}
+            for heldRoot in borrowRoots(g, reservedValue) { g.reservations.push(heldRoot) }
     let keyId = p.lists[e.argStart]
-    if name == "remove" {
-        let query = emitExpected(&g, p, ts, &reg, keyId, types.primitive(.Str))
+    if name == "remove" || name == "getMut" {
+        let emittedQuery = emitExpected(&g, p, ts, &reg, keyId, types.primitive(.Str))
+        let query = derefValue(g, reg, emittedQuery)
         if !stringLike(query.ty) { require(reg, ts, p.expressions[keyId].token, query.ty, types.primitive(.Str)) }
+        var queryState = valueBorrow(query)
+        if query.ty.kind == .String { queryState = storageBorrow(&g, query) }
+        if borrowOverlap(g, queryState, reservedState) {
+            lexer.fail(ts, p.expressions[keyId].token, "E0403", "the key query still borrows the modifying receiver")
+        }
         while g.reservations.len() > reservations { let _ = g.reservations.pop() }
+        if name == "getMut" {
+            if target.ty.kind != .Map { lexer.fail(ts, e.token, "E0010", "Set has no getMut operation") }
+            return borrowedSlot(&g, &reg, ts, e.token, target.ty, target.name, query, true, reservedState)
+        }
         if target.ty.kind == .Set {
             return scalar(&g, .Bool, format("sh_map_remove_${s}(&(${target.name}), ${view(query)}).has"))
         }
@@ -1851,7 +2084,7 @@ fn mapUpdate(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry
 
 // Read-only Map methods. Stage0 reads the receiver after the text query, so an
 // argument that modifies or moves the Map is accepted there; this subset keeps
-// it out (U0001). get returns a reference into the Map, which it does not model.
+// it out (U0001). get uses the same reference and origin model as other places.
 fn mapQuery(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, e: Expression, base: Value) -> Value {
     let name = ts[e.token].text.clone()
     let s = mapHelper(base.ty)
@@ -1862,22 +2095,28 @@ fn mapQuery(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry,
         let line = support.decimal(ts[e.token].line + ts[e.token].lineBase)
         return typedValue(&g, reg, base.ty, cloneExpression(reg, base.ty, base.name, line, support.decimal(ts[e.token].column)))
     }
-    if name != "has" && (name != "getCopy" || base.ty.kind == .Set) {
+    if name != "has" && ((name != "getCopy" && name != "get") || base.ty.kind == .Set) {
         lexer.fail(ts, e.token, "U0001", "this Map method is outside the selfhost subset")
     }
     if e.argCount != 1 { lexer.fail(ts, e.token, "E0012", format("${name} takes exactly one argument")) }
     let guards = g.accessLocks.len()
-    retainBorrowRoots(&g.accessLocks, base)
+    for held in borrowRoots(g, base) { g.accessLocks.push(held) }
     let argId = p.lists[e.argStart]
-    let query = emitExpected(&g, p, ts, &reg, argId, types.primitive(.Str))
+    let query = emitRead(&g, p, ts, &reg, argId, types.primitive(.Str))
     if !stringLike(query.ty) { require(reg, ts, p.expressions[argId].token, query.ty, types.primitive(.Str)) }
     while g.accessLocks.len() > guards { let _ = g.accessLocks.pop() }
     if name == "has" {
         return scalar(&g, .Bool, format("(sh_map_find_${s}(&(${base.name}), ${view(query)}) >= 0)"))
     }
     let elem = types.element(reg, base.ty)
+    if name == "get" {
+        let state = storageBorrow(&g, base)
+        return borrowedSlot(&g, &reg, ts, e.token, base.ty, base.name, query, false, state)
+    }
+    if !types.isCopy(reg, elem) { lexer.fail(ts, e.token, "E0404", "getCopy requires a Copy value type") }
     let ty = types.optional(&reg, ts, e.token, elem)
-    return typedValue(&g, reg, ty, format("sh_map_get_${s}(&(${base.name}), ${view(query)})"))
+    let result = typedValue(&g, reg, ty, format("sh_map_get_${s}(&(${base.name}), ${view(query)})"))
+    return withBorrow(reg, result, base)
 }
 
 // Text queries (stdlib contract section 2), lowered to the runtime helpers stage0
@@ -1899,14 +2138,14 @@ fn textQuery(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry
     if wantsArgument {
         let locks = g.locks.len()
         let guards = g.accessLocks.len()
-        retainBorrowRoots(&g.locks, base)
+        for held in borrowRoots(g, base) { g.locks.push(held) }
         let receiver = p.expressions[e.left]
         if receiver.kind == .Name && base.ty.kind == .Str {
             let slot = localIndex(g, ts, receiver.token)
             if slot >= 0 { g.accessLocks.push(slot) }
         }
         let argId = p.lists[e.argStart]
-        let arg = emitExpected(&g, p, ts, &reg, argId, types.primitive(.Str))
+        let arg = emitRead(&g, p, ts, &reg, argId, types.primitive(.Str))
         if !stringLike(arg.ty) { require(reg, ts, p.expressions[argId].token, arg.ty, types.primitive(.Str)) }
         argument = view(arg)
         releaseLocks(&g, locks)
@@ -1935,13 +2174,10 @@ fn textQuery(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry
         } else {
             result = typedValue(&g, reg, pieces, code)
         }
-        if base.ty.kind == .String || base.transient {
-            result.transient = true
-            result.root = ownerOf(base)
-        } else {
-            result.sources = base.sources
-        }
-        return result
+        var state = valueBorrow(base)
+        if base.ty.kind == .String { state = storageBorrow(&g, base) }
+        let derived = derivedBorrow(&g, reg, base.ty, result.ty, state)
+        return applyBorrow(reg, result, derived)
     }
     let ty = types.optional(&reg, ts, e.token, types.primitive(.Int))
     let result = typedValue(&g, reg, ty, format("(${types.cType(ty)}){0}"))
@@ -2008,20 +2244,18 @@ fn someConstructor(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Re
     return wrapOptional(&g, reg, ts, e.token, ty, arg)
 }
 
-fn branchBorrow(g: Generator, reg: Registry, ts: Vec[Token], token: int,
+fn branchBorrow(g: inout Generator, reg: Registry, ts: Vec[Token], token: int,
     value: Value, localCount: int) -> Value {
-    var out = normalizeBorrow(g, value)
-    if types.carriesBorrow(reg, out.ty) && out.transient {
-        var owner = ownerOf(out)
-        while owner >= 0 && owner < g.locals.len() && g.locals[owner].viewOf >= 0 {
-            owner = g.locals[owner].viewOf
-        }
+    if !types.carriesBorrow(reg, value.ty) { return copyValue(value) }
+    let state = expandedBorrow(&g, valueBorrow(value))
+    if state.ephemeral { lexer.fail(ts, token, "E0305", "a temporary is dropped before this branch result can be used") }
+    for origin in originValues(g, state.origins) {
+        let owner = originLocal(g, origin)
         if owner < 0 || owner >= localCount {
-            lexer.fail(ts, token, "E0305", "the branch result views an owner dropped before it can be used")
+            lexer.fail(ts, token, "E0305", "a branch local is dropped before this borrowed result can be used")
         }
-        out.owner = owner
     }
-    return out
+    return applyBorrow(reg, value, state)
 }
 
 fn coalesceValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, id: int, e: Expression, expected: Hint) -> Value {
@@ -2089,9 +2323,9 @@ fn coalesceValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regi
     g.jumpExpr = -1
     requireHint(reg, ts, e.token, rhs, inner)
     let transferred = takeValue(&g, reg, ts, e.token, rhs.value)
-    let fallback = branchBorrow(g, reg, ts, p.expressions[e.right].token, transferred, localsBefore)
+    let fallback = branchBorrow(&g, reg, ts, p.expressions[e.right].token, transferred, localsBefore)
     if types.carriesBorrow(reg, inner.ty) {
-        let joined = mergeBorrow(ts, e.token, valueBorrow(output), valueBorrow(fallback))
+        let joined = mergeBorrow(&g, valueBorrow(output), valueBorrow(fallback))
         output = applyBorrow(reg, output, joined)
     }
     emit(&g, support.join4(output.name, " = ", fallback.name, ";"))
@@ -2101,7 +2335,8 @@ fn coalesceValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regi
     let joined = joinStates(before, after)
     restoreState(&g, joined)
     let sourcesAfter = sourceState(g)
-    restoreSources(&g, joinSources(ts, e.token, sourcesBefore, sourcesAfter))
+    let joinedSources = joinSources(&g, sourcesBefore, sourcesAfter)
+    restoreSources(&g, joinedSources)
     emit(&g, "}")
     return output
 }
@@ -2109,10 +2344,8 @@ fn coalesceValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regi
 // Moving a payload into a Result leaves the original owner empty. The inactive
 // branch stays zero, and the Result destructor visits only the active branch.
 fn wrapResult(g: inout Generator, reg: Registry, ts: Vec[Token], token: int, ty: Type, value: Value, success: bool) -> Value {
-    let source = normalizeBorrow(g, value)
-    if source.transient {
-        lexer.fail(ts, token, "U0001", "result payloads holding views of owned strings are outside this subset; use String")
-    }
+    let source = normalizeBorrow(&g, value)
+
     let taken = takeValue(&g, reg, ts, token, source)
     var initial = support.join3("(", types.cType(ty), "){ .ok = ")
     if success { initial.push("true") } else { initial.push("false") }
@@ -2160,7 +2393,7 @@ fn tryValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry,
     if g.result.kind != .Result { lexer.fail(ts, e.token, "E0001", "try requires a result-returning function") }
     require(reg, ts, e.token, types.resultError(reg, value.ty), types.resultError(reg, g.result))
     let taken = takeValue(&g, reg, ts, p.expressions[e.left].token, value)
-    if types.carriesBorrow(reg, types.resultError(reg, value.ty)) { returnedSources(g, p, ts, e.left, taken) }
+    if types.carriesBorrow(reg, types.resultError(reg, value.ty)) { returnedSources(&g, p, ts, e.left, taken) }
     emit(&g, support.join3("if (!(", taken.name, ").ok) {"))
     let n = g.counter
     g.counter += 1
@@ -2184,8 +2417,8 @@ fn userCatchValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Reg
     let jumpingAllowed = g.jumpExpr == id || g.outputRoot == id
     g.jumpExpr = -1
     let emitted = emitExpr(&g, p, ts, &reg, e.left)
-    let value = normalizeBorrow(g, emitted)
-    if value.transient && ownerOf(value) < 0 {
+    let value = normalizeBorrow(&g, emitted)
+    if value.ephemeral {
         lexer.fail(ts, e.token, "U0001", "catching a temporary borrowed result requires tracked lifetimes")
     }
     if value.ty.kind != .Result { lexer.fail(ts, e.token, "E0001", "catch requires a result value") }
@@ -2208,11 +2441,12 @@ fn userCatchValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Reg
     if ts[e.extra].text == "_" {
         dropValue(&g, reg, errorType, format("(${taken.name}).err"))
     } else {
-        declare(&g, ts, e.extra, errorType, false, false, false)
+        declare(&g, p, ts, reg, e.extra, errorType, false, false, false)
         let index = g.locals.len() - 1
         if types.carriesBorrow(reg, errorType) {
             g.locals[index].sources = taken.sources
-            if taken.transient { g.locals[index].viewOf = ownerOf(taken) }
+            g.locals[index].origins = taken.origins
+            g.locals[index].ephemeral = taken.ephemeral
         }
         emit(&g, format("${types.cType(errorType)} v_${e.extra} = (${taken.name}).err;"))
     }
@@ -2248,9 +2482,9 @@ fn userCatchValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Reg
             } else {
                 require(reg, ts, handler.token, replacement.ty, successType)
                 let moved = takeValue(&g, reg, ts, handler.token, replacement)
-                let result = branchBorrow(g, reg, ts, handler.token, moved, count)
+                let result = branchBorrow(&g, reg, ts, handler.token, moved, count)
                 if successType.kind != .Unit {
-                    let joined = mergeBorrow(ts, handler.token, valueBorrow(output), valueBorrow(result))
+                    let joined = mergeBorrow(&g, valueBorrow(output), valueBorrow(result))
                     output = applyBorrow(reg, output, joined)
                     emit(&g, format("${output.name} = ${result.name};"))
                     zeroValue(&g, reg, result)
@@ -2266,7 +2500,8 @@ fn userCatchValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Reg
     let sourcesAfter = sourceState(g)
     if flow.falls {
         restoreState(&g, joinStates(before, after))
-        restoreSources(&g, joinSources(ts, e.token, sourcesBefore, sourcesAfter))
+        let joinedSources = joinSources(&g, sourcesBefore, sourcesAfter)
+        restoreSources(&g, joinedSources)
     } else {
         restoreState(&g, before)
         restoreSources(&g, sourcesBefore)
@@ -2302,7 +2537,7 @@ fn standardCallValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout 
     if op == 3 {
         let bytesType = types.unary(&reg, .Vec, types.primitive(.Byte))
         let argId = p.lists[call.argStart]
-        let arg = emitExpected(&g, p, ts, &reg, argId, bytesType)
+        let arg = emitRead(&g, p, ts, &reg, argId, bytesType)
         require(reg, ts, p.expressions[argId].token, arg.ty, bytesType)
         let taken = takeValue(&g, reg, ts, p.expressions[argId].token, arg)
         let result = typedValue(&g, reg, resultType, format("(${types.cType(resultType)}){0}"))
@@ -2333,7 +2568,7 @@ fn standardCallValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout 
         var expected = types.primitive(.Str)
         if op == 9 && i == 1 { expected = types.unary(&reg, .Slice, types.primitive(.String)) }
         if op == 9 && i == 2 { expected = types.primitive(.Bool) }
-        let arg = emitExpected(&g, p, ts, &reg, argId, expected)
+        let arg = emitRead(&g, p, ts, &reg, argId, expected)
         if expected.kind == .Str {
             if !stringLike(arg.ty) { require(reg, ts, argToken, arg.ty, expected) }
             args.push(view(arg))
@@ -2344,7 +2579,7 @@ fn standardCallValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout 
             args.push(arg.name)
         }
         args.push(", ")
-        retainBorrowRoots(&g.locks, arg)
+        for held in borrowRoots(g, arg) { g.locks.push(held) }
         i += 1
     }
     releaseLocks(&g, locks)
@@ -2411,7 +2646,7 @@ fn operandHint(reg: Registry, ty: Type, fallback: Type) -> Type {
 fn binaryValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, e: Expression, expected: Type) -> Value {
     let op = ts[e.token].text.clone()
     if op == "&&" || op == "||" {
-        let lhs = emitContext(&g, p, ts, &reg, e.left, types.primitive(.Bool))
+        let lhs = emitReadContext(&g, p, ts, &reg, e.left, types.primitive(.Bool))
         basic(reg, ts, e.token, lhs.ty, .Bool)
         let output = scalar(&g, .Bool, lhs.name)
         let before = movedState(g)
@@ -2420,7 +2655,7 @@ fn binaryValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regist
         if op == "&&" { emit(&g, support.join3("if (", output.name, ") {")) } else {
             emit(&g, support.join3("if (!", output.name, ") {"))
         }
-        let rhs = emitContext(&g, p, ts, &reg, e.right, types.primitive(.Bool))
+        let rhs = emitReadContext(&g, p, ts, &reg, e.right, types.primitive(.Bool))
         basic(reg, ts, e.token, rhs.ty, .Bool)
         emit(&g, support.join4(output.name, " = ", rhs.name, ";"))
         discardTemps(&g, reg, temps)
@@ -2428,7 +2663,8 @@ fn binaryValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regist
         let joined = joinStates(before, after)
         restoreState(&g, joined)
         let sourcesAfter = sourceState(g)
-        restoreSources(&g, joinSources(ts, e.token, sourcesBefore, sourcesAfter))
+        let joinedSources = joinSources(&g, sourcesBefore, sourcesAfter)
+        restoreSources(&g, joinedSources)
         emit(&g, "}")
         return output
     }
@@ -2444,19 +2680,19 @@ fn binaryValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regist
         // C. Type inference is bidirectional; run-time evaluation stays left
         // to right, including a literal-expression panic before RHS effects.
         let before = take(&g.out)
-        rhs = emitContext(&g, p, ts, &reg, e.right, context)
+        rhs = emitReadContext(&g, p, ts, &reg, e.right, context)
         let rightCode = take(&g.out)
         g.out = before
         let hint = operandHint(reg, rhs.ty, context)
-        lhs = emitContext(&g, p, ts, &reg, e.left, hint)
+        lhs = emitReadContext(&g, p, ts, &reg, e.left, hint)
         g.out.push(rightCode)
     } else {
-        lhs = emitContext(&g, p, ts, &reg, e.left, context)
+        lhs = emitReadContext(&g, p, ts, &reg, e.left, context)
         let locks = g.binaryLocks.len()
-        retainBorrowRoots(&g.binaryLocks, lhs)
+        for held in borrowRoots(g, lhs) { g.binaryLocks.push(held) }
         var hint = operandHint(reg, lhs.ty, context)
         if shift { hint = types.primitive(.Unknown) }
-        rhs = emitContext(&g, p, ts, &reg, e.right, hint)
+        rhs = emitReadContext(&g, p, ts, &reg, e.right, hint)
         while g.binaryLocks.len() > locks { let _ = g.binaryLocks.pop() }
     }
     if shift {
@@ -2537,8 +2773,28 @@ fn emitContext(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regist
     return copyValue(result.value)
 }
 
+fn derefValue(_g: Generator, reg: Registry, value: Value) -> Value {
+    var out = copyValue(value)
+    if out.ty.kind == .Ref || out.ty.kind == .RefMut {
+        out.name = format("(*(${out.name}))")
+        out.ty = types.element(reg, out.ty)
+        out.local = -1
+        out.field = true
+        out.indexedBorrow = false
+        out.temporary = false
+        out.indirect = true
+    }
+    return out
+}
+
 fn fitValue(g: inout Generator, reg: Registry, ts: Vec[Token], token: int,
     value: Value, expected: Type) -> Value {
+    if (value.ty.kind == .Ref || value.ty.kind == .RefMut) &&
+        types.same(types.element(reg, value.ty), expected) && types.isCopy(reg, expected) {
+        let read = derefValue(g, reg, value)
+        let copied = typedValue(&g, reg, expected, read.name)
+        return withBorrow(reg, copied, read)
+    }
     if expected.kind == .Result && !types.same(value.ty, expected) {
         let success = types.resultOk(reg, expected)
         let fitted = fitValue(&g, reg, ts, token, value, success)
@@ -2546,6 +2802,12 @@ fn fitValue(g: inout Generator, reg: Registry, ts: Vec[Token], token: int,
             return wrapResult(&g, reg, ts, token, expected, fitted, true)
         }
         return fitted
+    }
+    if expected.kind == .Optional && value.ty.kind == .Ref &&
+        types.same(types.element(reg, value.ty), types.element(reg, expected)) &&
+        types.isCopy(reg, types.element(reg, value.ty)) {
+        let read = derefValue(g, reg, value)
+        return wrapOptional(&g, reg, ts, token, expected, read)
     }
     if expected.kind == .Optional && types.same(value.ty, types.element(reg, expected)) {
         return wrapOptional(&g, reg, ts, token, expected, value)
@@ -2556,6 +2818,18 @@ fn fitValue(g: inout Generator, reg: Registry, ts: Vec[Token], token: int,
 fn emitExpected(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, id: int, expected: Type) -> Value {
     let result = emitContext(&g, p, ts, &reg, id, expected)
     return fitValue(&g, reg, ts, p.expressions[id].token, result, expected)
+}
+
+// Read-only operands dereference one level, matching the stage0 expression
+// rule. Assignment and ownership boundaries continue to use fitValue.
+fn emitRead(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, id: int, expected: Type) -> Value {
+    let value = emitExpected(&g, p, ts, &reg, id, expected)
+    return derefValue(g, reg, value)
+}
+
+fn emitReadContext(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, id: int, expected: Type) -> Value {
+    let value = emitContext(&g, p, ts, &reg, id, expected)
+    return derefValue(g, reg, value)
 }
 
 fn minimumMagnitude(text: str) -> bool {
@@ -2615,7 +2889,7 @@ fn patternCondition(p: Program, ts: Vec[Token], reg: Registry,
 }
 
 fn bindPattern(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry,
-    id: int, ty: Type, name: str, root: int, owned: bool, sources: int, depth: int) {
+    id: int, ty: Type, name: str, root: int, owned: bool, sources: BorrowState, depth: int) {
     let pat = p.patterns[id]
     if depth >= 256 { lexer.fail(ts, pat.token, "U0001", "selfhost pattern nesting limit (256) exceeded") }
     if pat.kind == .Wild { return }
@@ -2625,16 +2899,24 @@ fn bindPattern(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry,
             if ts[token].text.startsWith("_") { return }
             lexer.fail(ts, token, "E0001", "a unit payload cannot be bound to a value")
         }
-        let ownsValue = types.owned(reg, ty)
+        let ownsValue = !types.isCopy(reg, ty)
         let borrowed = ownsValue && !owned
-        declare(&g, ts, token, ty, false, borrowed, false)
+        declare(&g, p, ts, reg, token, ty, false, borrowed, false)
         let index = g.locals.len() - 1
         var binding = 2
         if root >= 0 && !g.locals[root].mutable { binding = 1 }
         g.locals[index].matchRoot = root
         g.locals[index].matchBinding = binding
-        g.locals[index].sources = sources
-        if borrowed { g.locals[index].viewOf = root }
+        var origin = sources
+        if borrowed && root >= 0 {
+            let local = g.locals[root]
+            let value = Value{ty: local.ty, name: String{}, root: root,
+                sources: local.sources, origins: local.origins, ephemeral: local.ephemeral}
+            origin = storageBorrow(&g, value)
+        }
+        g.locals[index].sources = origin.sources
+        g.locals[index].origins = origin.origins
+        g.locals[index].ephemeral = origin.ephemeral
         emit(&g, format("${types.cType(ty)} v_${token} = ${name};"))
         if owned && ownsValue { zeroValue(&g, reg, Value{ty: ty, name: name.toString()}) }
         return
@@ -2653,60 +2935,76 @@ fn wildPattern(p: Program, id: int) -> bool {
 
 // Specialize every column of the pattern matrix, preserving correlations
 // between sibling fields. -1 denotes a synthetic wildcard; no tag bitmask.
-fn patternsComplete(p: Program, ts: Vec[Token], reg: Registry, token: int,
-    rows: []int, rowCount: int, columns: []Type, depth: int) -> bool {
-    if rowCount == 0 { return false }
-    if columns.len() == 0 { return true }
-    for r in 0..rowCount {
-        var all = true
-        for c in 0..columns.len() {
-            if !wildPattern(p, rows[r * columns.len() + c]) { all = false }
-        }
-        if all { return true }
-    }
+fn patternUseful(p: Program, ts: Vec[Token], reg: Registry, token: int,
+    rows: []int, rowCount: int, query: []int, columns: []Type, depth: int) -> bool {
+    if columns.len() == 0 { return rowCount == 0 }
     if depth >= 256 { lexer.fail(ts, token, "U0001", "selfhost pattern matrix nesting limit (256) exceeded") }
     let head = columns[0]
     let variants = types.variantCount(reg, head)
+    let question = query[0]
+    let wildQuestion = wildPattern(p, question)
+    var selected = -1
+    if !wildQuestion { selected = patternConstructor(reg, p, ts, question, head) }
     var choices = variants
     if choices == 0 { choices = 1 }
     for v in 0..choices {
-        var arity = 0
-        if variants > 0 { arity = types.variantPayloadCount(reg, head, v) }
-        var nextTypes: Vec[Type] = []
-        for f in 0..arity { nextTypes.push(types.variantField(reg, head, v, f).ty) }
-        for c in 1..columns.len() { nextTypes.push(columns[c]) }
-        var nextRows: Vec[int] = []
-        var count = 0
-        for r in 0..rowCount {
-            let id = rows[r * columns.len()]
-            let wild = wildPattern(p, id)
-            if wild || (variants > 0 && patternConstructor(reg, p, ts, id, head) == v) {
-                for f in 0..arity {
-                    var child = -1
-                    if !wild { child = p.lists[p.patterns[id].payloadStart + f] }
-                    nextRows.push(child)
-                }
-                for c in 1..columns.len() { nextRows.push(rows[r * columns.len() + c]) }
-                count += 1
+        if wildQuestion || selected == v {
+            var arity = 0
+            if variants > 0 { arity = types.variantPayloadCount(reg, head, v) }
+            var nextTypes: Vec[Type] = []
+            var nextQuery: Vec[int] = []
+            for f in 0..arity {
+                nextTypes.push(types.variantField(reg, head, v, f).ty)
+                var child = -1
+                if !wildQuestion { child = p.lists[p.patterns[question].payloadStart + f] }
+                nextQuery.push(child)
             }
+            for c in 1..columns.len() {
+                nextTypes.push(columns[c])
+                nextQuery.push(query[c])
+            }
+            var nextRows: Vec[int] = []
+            var count = 0
+            for r in 0..rowCount {
+                let id = rows[r * columns.len()]
+                let wild = wildPattern(p, id)
+                if wild || (variants > 0 && patternConstructor(reg, p, ts, id, head) == v) {
+                    for f in 0..arity {
+                        var child = -1
+                        if !wild { child = p.lists[p.patterns[id].payloadStart + f] }
+                        nextRows.push(child)
+                    }
+                    for c in 1..columns.len() { nextRows.push(rows[r * columns.len() + c]) }
+                    count += 1
+                }
+            }
+            if patternUseful(p, ts, reg, token, nextRows, count, nextQuery, nextTypes, depth + 1) { return true }
         }
-        if !patternsComplete(p, ts, reg, token, nextRows, count, nextTypes, depth + 1) { return false }
     }
-    return true
+    return false
+}
+
+fn patternsComplete(p: Program, ts: Vec[Token], reg: Registry, token: int,
+    rows: []int, rowCount: int, columns: []Type, depth: int) -> bool {
+    var query: Vec[int] = []
+    for _column in columns { query.push(-1) }
+    return !patternUseful(p, ts, reg, token, rows, rowCount, query, columns, depth)
 }
 
 // Shared type checking, coverage, borrowing and cleanup for every match.
 fn matchValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry,
     e: Expression, expected: Type, statement: bool) -> MatchValue {
-    let scrutinee = emitExpr(&g, p, ts, &reg, e.left)
-    if scrutinee.transient {
-        lexer.fail(ts, e.token, "U0001", "matching a transient owned view requires tracked pattern lifetimes")
+    let emittedScrutinee = emitExpr(&g, p, ts, &reg, e.left)
+    let scrutinee = derefValue(g, reg, emittedScrutinee)
+    if scrutinee.ephemeral { lexer.fail(ts, e.token, "E0305", "a match would retain a view of a temporary dropped before its arm") }
+    if types.containsRefMut(reg, scrutinee.ty) && !scrutinee.temporary {
+        lexer.fail(ts, e.token, "U0001", "matching a stored value with an exclusive reference is outside stage0's supported patterns")
     }
     var root = -1
     let rootToken = placeRoot(p, e.left)
     if rootToken >= 0 { root = localIndex(g, ts, rootToken) }
     let ownsScrutinee = root < 0 && !scrutinee.indexedBorrow && !scrutinee.field
-    if root < 0 && types.owned(reg, scrutinee.ty) && !scrutinee.temporary {
+    if root < 0 && types.needsDrop(reg, scrutinee.ty) && !scrutinee.temporary && !scrutinee.indirect {
         lexer.fail(ts, e.token, "U0001", "matching an owned projection of a temporary requires a tracked reference")
     }
     var patterns: Vec[int] = []
@@ -2725,7 +3023,7 @@ fn matchValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registr
     let resultId = g.counter
     g.counter += 1
     let resultName = temporaryName(resultId)
-    var resultSources = 0
+    var resultSources = BorrowState{}
     // The output type may be inferred from a later non-diverging arm. Buffer
     // arm code so its zero-initialized slot can precede all branch scopes.
     let prefix = take(&g.out)
@@ -2734,12 +3032,13 @@ fn matchValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registr
         let arm = p.matchArms[e.argStart + i]
         restoreState(&g, before)
         restoreSources(&g, sourcesBefore)
+        let reachable = patternUseful(p, ts, reg, arm.token, patterns, patterns.len(), [arm.pattern], [scrutinee.ty], 0)
         patterns.push(arm.pattern)
         let condition = patternCondition(p, ts, reg, arm.pattern, scrutinee.ty, scrutinee.name, 0)
         if i > 0 { put(&g, "else ") }
         emit(&g, format("if (${condition}) {"))
         bindPattern(&g, p, ts, reg, arm.pattern, scrutinee.ty, scrutinee.name,
-            root, ownsScrutinee, scrutinee.sources, 0)
+            root, ownsScrutinee, valueBorrow(scrutinee), 0)
         if ownsScrutinee {
             // Moved fields are empty. Unbound owners die before the arm starts.
             dropValue(&g, reg, scrutinee.ty, scrutinee.name)
@@ -2764,24 +3063,11 @@ fn matchValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registr
                 if value.ty.kind == .Unit { lexer.fail(ts, valueExpr.token, "E0001", "this match arm produces no value") }
                 if resultType.kind == .Unknown { resultType = value.ty }
                 require(reg, ts, valueExpr.token, value.ty, resultType)
-                if value.transient {
-                    var owner = ownerOf(value)
-                    // Pattern aliases can refer to another pattern alias. Only
-                    // an immutable parameter is a durable source in this model.
-                    while owner >= 0 && g.locals[owner].viewOf >= 0 {
-                        owner = g.locals[owner].viewOf
-                    }
-                    if owner < 0 || owner >= localsBefore || owner >= 62 ||
-                        !g.locals[owner].borrowed || g.locals[owner].byRef ||
-                        g.locals[owner].element || g.locals[owner].matchBinding > 0 {
-                        lexer.fail(ts, valueExpr.token, "U0001", "a match result view requires an immutable parameter source")
-                    }
-                    value.sources = value.sources | sourceBit(owner)
-                    value.transient = false
-                    value.owner = -1
-                }
                 let taken = takeValue(&g, reg, ts, valueExpr.token, value)
-                resultSources = resultSources | taken.sources
+                if reachable {
+                    value = branchBorrow(&g, reg, ts, valueExpr.token, taken, localsBefore)
+                    resultSources = mergeBorrow(&g, resultSources, valueBorrow(value))
+                }
                 emit(&g, format("${resultName} = ${taken.name};"))
                 zeroValue(&g, reg, taken)
             }
@@ -2796,18 +3082,18 @@ fn matchValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registr
             allSources = endSources.clone()
         } else {
             allState = joinStates(allState, ended)
-            allSources = joinSources(ts, e.token, allSources, endSources)
+            allSources = joinSources(&g, allSources, endSources)
         }
-        if flow.falls {
+        if reachable && flow.falls {
             if falls {
                 liveState = joinStates(liveState, ended)
-                liveSources = joinSources(ts, e.token, liveSources, endSources)
+                liveSources = joinSources(&g, liveSources, endSources)
             } else {
                 liveState = ended.clone()
                 liveSources = endSources.clone()
             }
         }
-        falls = falls || flow.falls
+        falls = falls || (reachable && flow.falls)
         breaks = breaks || flow.breaks
         emit(&g, "}")
         i += 1
@@ -2830,10 +3116,10 @@ fn matchValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registr
     }
     emit(&g, format("${types.cType(resultType)} ${resultName} = {0};"))
     g.out.push(branches)
-    let owned = types.owned(reg, resultType)
+    let owned = types.needsDrop(reg, resultType)
     if owned { g.temps.push(Temporary{ty: resultType, id: resultId}) }
-    return MatchValue{value: Value{ty: resultType, name: resultName, temporary: owned, sources: resultSources},
-        falls: falls, breaks: breaks}
+    let result = Value{ty: resultType, name: resultName, temporary: !types.isCopy(reg, resultType)}
+    return MatchValue{value: applyBorrow(reg, result, resultSources), falls: falls, breaks: breaks}
 }
 
 fn standardErrorValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry,
@@ -3058,7 +3344,8 @@ fn fieldValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registr
             return enumValue(&g, p, &reg, ts, e, Type{kind: .Named, decl: declared, elementKind: .Unknown})
         }
     }
-    let base = emitExpr(&g, p, ts, &reg, e.left)
+    let evaluatedBase = emitExpr(&g, p, ts, &reg, e.left)
+    let base = derefValue(g, reg, evaluatedBase)
     if base.ty.kind == .Utf8Error {
         if ts[e.token].text != "offset" { lexer.fail(ts, e.token, "E0010", "unknown struct field") }
         return scalar(&g, .Int, format("(${base.name}).offset"))
@@ -3070,10 +3357,10 @@ fn fieldValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registr
         }
         let ty = types.tupleElement(reg, base.ty, index)
         let name = support.join4("(", base.name, ").f_", support.decimal(index))
-        if types.owned(reg, ty) {
-            return Value{ty: ty, name: name, root: ownerOf(base), field: true,
+        if !types.isCopy(reg, ty) {
+            return Value{ty: ty, name: name, root: base.root, field: true,
                 indexedBorrow: base.indexedBorrow, sources: base.sources,
-                transient: base.transient, owner: base.owner}
+                origins: base.origins, ephemeral: base.ephemeral, indirect: base.indirect}
         }
         return withBorrow(reg, typedValue(&g, reg, ty, name), base)
     }
@@ -3084,10 +3371,10 @@ fn fieldValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registr
     if index < 0 { lexer.fail(ts, e.token, "E0010", "unknown struct field") }
     let ty = types.fieldOf(reg, base.ty.decl, index).ty
     let name = support.join4("(", base.name, ").f_", support.decimal(index))
-    if types.owned(reg, ty) {
-        return Value{ty: ty, name: name, root: ownerOf(base), field: true,
+    if !types.isCopy(reg, ty) {
+        return Value{ty: ty, name: name, root: base.root, field: true,
             indexedBorrow: base.indexedBorrow, sources: base.sources,
-            transient: base.transient, owner: base.owner}
+            origins: base.origins, ephemeral: base.ephemeral, indirect: base.indirect}
     }
     return withBorrow(reg, typedValue(&g, reg, ty, name), base)
 }
@@ -3099,9 +3386,7 @@ fn tupleValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registr
     var items: Vec[Type] = []
     var fields = String{}
     var held: Vec[Value] = []
-    var sources = 0
-    var transient = false
-    var owner = -1
+    var borrowed = BorrowState{}
     let locks = g.binaryLocks.len()
     for i in 0..e.argCount {
         let arg = p.lists[e.argStart + i]
@@ -3109,7 +3394,7 @@ fn tupleValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registr
         var hint = types.primitive(.Unknown)
         if expected.kind == .Tuple { hint = types.tupleElement(reg, expected, i) }
         let emitted = emitContext(&g, p, ts, &reg, arg, hint)
-        let item = normalizeBorrow(g, emitted)
+        let item = normalizeBorrow(&g, emitted)
         if item.ty.kind == .Unit { lexer.fail(ts, token, "E0001", "a tuple element must have a value") }
         if hint.kind != .Unknown { require(reg, ts, token, item.ty, hint) }
         let taken = takeValue(&g, reg, ts, token, item)
@@ -3118,16 +3403,8 @@ fn tupleValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registr
         zeroValue(&g, reg, taken)
         held.push(copyValue(saved))
         items.push(item.ty)
-        sources = sources | item.sources
-        if item.transient {
-            let root = ownerOf(item)
-            if transient && owner != root {
-                lexer.fail(ts, token, "U0001", "a composite viewing several local owners requires a multi-owner lifetime")
-            }
-            transient = true
-            owner = root
-            if root >= 0 { g.binaryLocks.push(root) }
-        }
+        borrowed = mergeBorrow(&g, borrowed, valueBorrow(item))
+        for heldRoot in borrowRoots(g, item) { g.binaryLocks.push(heldRoot) }
         if i > 0 { fields.push(", ") }
         fields.push(format(".f_${i} = ${saved.name}"))
     }
@@ -3135,10 +3412,7 @@ fn tupleValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registr
     var result = typedValue(&g, reg, ty, support.join5("(", types.cType(ty), "){", fields, "}"))
     for item in held { zeroValue(&g, reg, item) }
     while g.binaryLocks.len() > locks { let _ = g.binaryLocks.pop() }
-    result.sources = sources
-    result.transient = transient
-    result.owner = owner
-    return result
+    return applyBorrow(reg, result, borrowed)
 }
 
 fn vectorValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, e: Expression, expected: Type) -> Value {
@@ -3170,9 +3444,7 @@ fn vectorValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regist
     var registered = types.primitive(.Vec)
     if ty.kind != .Unknown { registered = ty }
     g.temps.push(Temporary{ty: registered, id: n})
-    var sources = 0
-    var transient = false
-    var owner = -1
+    var borrowed = BorrowState{}
     let locks = g.binaryLocks.len()
     let before = take(&g.out)
     var i = 0
@@ -3180,7 +3452,7 @@ fn vectorValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regist
         let arg = p.lists[e.argStart + i]
         let argToken = p.expressions[arg].token
         let emitted = emitExpected(&g, p, ts, &reg, arg, elem)
-        let item = normalizeBorrow(g, emitted)
+        let item = normalizeBorrow(&g, emitted)
         if elem.kind == .Unknown {
             if item.indexedBorrow && !item.field {
                 lexer.fail(ts, argToken, "U0001", "vectors of borrowed elements are outside this subset")
@@ -3195,17 +3467,9 @@ fn vectorValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regist
             g.temps[temporary].ty = ty
         }
         require(reg, ts, argToken, item.ty, elem)
-        if item.transient {
-            let root = ownerOf(item)
-            if transient && owner != root {
-                lexer.fail(ts, argToken, "U0001", "a vector viewing several local owners requires a multi-owner lifetime")
-            }
-            transient = true
-            owner = root
-            if root >= 0 { g.binaryLocks.push(root) }
-        }
-        sources = sources | item.sources
+        borrowed = mergeBorrow(&g, borrowed, valueBorrow(item))
         let taken = takeValue(&g, reg, ts, argToken, item)
+        for heldRoot in borrowRoots(g, taken) { g.binaryLocks.push(heldRoot) }
         let et = types.cType(elem)
         put(&g, support.join5("*(", et, " *)yv_vec_push_slot(&", name, ", (int64_t)sizeof("))
         put(&g, et)
@@ -3227,7 +3491,8 @@ fn vectorValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regist
     emit(&g, ");")
     g.out.push(body)
     while g.binaryLocks.len() > locks { let _ = g.binaryLocks.pop() }
-    return Value{ty: ty, name: name, temporary: true, sources: sources, transient: transient, owner: owner}
+    let result = Value{ty: ty, name: name, temporary: true}
+    return applyBorrow(reg, result, borrowed)
 }
 
 fn indexValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, e: Expression) -> Value {
@@ -3239,7 +3504,8 @@ fn indexValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registr
             lexer.fail(ts, e.token, "U0001", "type arguments without construction are outside this subset")
         }
     }
-    let base = emitExpr(&g, p, ts, &reg, e.left)
+    let evaluatedBase = emitExpr(&g, p, ts, &reg, e.left)
+    let base = derefValue(g, reg, evaluatedBase)
     if base.ty.kind != .Vec && base.ty.kind != .Args && base.ty.kind != .Slice && !stringLike(base.ty) {
         lexer.fail(ts, e.token, "E0001", "this value cannot be indexed")
     }
@@ -3251,7 +3517,7 @@ fn indexValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registr
         if token >= 0 { borrowRoot = localIndex(g, ts, token) }
     }
     let mark = g.accessLocks.len()
-    retainBorrowRoots(&g.accessLocks, base)
+    for held in borrowRoots(g, base) { g.accessLocks.push(held) }
     if borrowRoot >= 0 && borrowRoot != base.root { g.accessLocks.push(borrowRoot) }
     let index = emitExpected(&g, p, ts, &reg, e.right, types.primitive(.Int))
     requireInteger(ts, e.token, index.ty)
@@ -3269,40 +3535,30 @@ fn indexValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registr
     }
     let elem = types.element(reg, base.ty)
     let et = types.cType(elem)
-    if types.owned(reg, elem) {
-        // Materialize the checked address once. This is a borrowed slot, never a
-        // new owner; a temporary receiver stays alive in g.temps for the statement.
-        let n = g.counter
-        g.counter += 1
-        put(&g, support.join5("const ", et, " *borrow_", support.decimal(n), " = (const "))
-        put(&g, support.join5(et, " *)yv_vec_at(&(", base.name, "), (int64_t)sizeof(", et))
-        emit(&g, support.join3(")", at, ";"))
-        return Value{ty: elem, name: support.join3("(*borrow_", support.decimal(n), ")"),
-            root: borrowRoot, indexedBorrow: true, sources: base.sources,
-            transient: base.transient, owner: base.owner}
+    if !types.isCopy(reg, elem) {
+        let reference = types.unary(&reg, .Ref, elem)
+        let state = storageBorrow(&g, base)
+        let value = typedValue(&g, reg, reference,
+            format("(const ${et} *)yv_vec_at(&(${base.name}), (int64_t)sizeof(${et})${at}"))
+        let derived = derivedBorrow(&g, reg, base.ty, reference, state)
+        return applyBorrow(reg, value, derived)
     }
-    // Copy reads immediately detach from the source container.
-    // A str element keeps the sources of the text it points into.
-    var element = typedValue(&g, reg, elem,
+    let element = typedValue(&g, reg, elem,
         support.join5("*(", et, " *)yv_vec_at(&(", base.name, support.join4("), (int64_t)sizeof(", et, ")", at)))
-    element.sources = base.sources
-    if base.transient {
-        element.transient = true
-        element.owner = ownerOf(base)
-    }
-    return element
+    return withBorrow(reg, element, base)
 }
 
 // An expression-local text slice. A view of an owned String keeps its root
 // borrowed and may not be stored in a binding.
 fn sliceValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, e: Expression) -> Value {
-    let base = emitExpr(&g, p, ts, &reg, e.left)
+    let evaluatedBase = emitExpr(&g, p, ts, &reg, e.left)
+    let base = derefValue(g, reg, evaluatedBase)
     if base.ty.kind == .Vec || base.ty.kind == .Slice || base.ty.kind == .Args {
         lexer.fail(ts, e.token, "U0001", "vector slices are outside the selfhost subset")
     }
     if !stringLike(base.ty) { lexer.fail(ts, e.token, "E0001", "this value cannot be sliced") }
     let mark = g.accessLocks.len()
-    retainBorrowRoots(&g.accessLocks, base)
+    for held in borrowRoots(g, base) { g.accessLocks.push(held) }
     let start = emitExpected(&g, p, ts, &reg, e.right, types.primitive(.Int))
     basic(reg, ts, e.token, start.ty, .Int)
     let end = emitExpected(&g, p, ts, &reg, e.extra, types.primitive(.Int))
@@ -3314,13 +3570,10 @@ fn sliceValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registr
     code.push(lineColumn(ts, e.token))
     code.push(")")
     var result = scalar(&g, .Str, code)
-    if base.ty.kind == .String || base.transient {
-        result.transient = true
-        result.root = ownerOf(base)
-    } else {
-        result.sources = base.sources
-    }
-    return result
+    var state = valueBorrow(base)
+    if base.ty.kind == .String { state = storageBorrow(&g, base) }
+    let derived = derivedBorrow(&g, reg, base.ty, result.ty, state)
+    return applyBorrow(reg, result, derived)
 }
 
 fn expressionValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, id: int, expected: Type) -> Value {
@@ -3373,19 +3626,19 @@ fn expressionValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Re
         readable(g, ts, index, e.token)
         let local = g.locals[index]
         let name = localName(local)
-        if types.owned(reg, local.ty) {
-            return Value{ty: local.ty, name: name, local: index, root: index, sources: local.sources,
-                transient: local.viewOf >= 0, owner: local.viewOf}
+        if !types.isCopy(reg, local.ty) {
+            return Value{ty: local.ty, name: name, local: index, root: index,
+                sources: local.sources, origins: local.origins, ephemeral: local.ephemeral}
         }
-        var value = typedValue(&g, reg, local.ty, name)
-        value.sources = local.sources
-        if local.viewOf >= 0 {
-            value.transient = true
-            value.owner = local.viewOf
-        }
-        return value
+        let value = typedValue(&g, reg, local.ty, name)
+        return applyBorrow(reg, value, localBorrow(local))
     }
     if e.kind == .Unary {
+        if ts[e.token].text == "*" {
+            let value = emitExpr(&g, p, ts, &reg, e.left)
+            if value.ty.kind != .Ref && value.ty.kind != .RefMut { lexer.fail(ts, e.token, "E0001", "dereference requires a reference") }
+            return derefValue(g, reg, value)
+        }
         let child = p.expressions[unparenthesized(p, e.left)]
         let minus = ts[e.token].text == "-"
         if minus && child.kind == .Number && expected.kind == .Byte {
@@ -3400,7 +3653,8 @@ fn expressionValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Re
         }
         var context = expected
         if !minus { context = types.primitive(.Bool) }
-        let arg = emitContext(&g, p, ts, &reg, e.left, context)
+        let emittedArg = emitContext(&g, p, ts, &reg, e.left, context)
+        let arg = derefValue(g, reg, emittedArg)
         if !minus {
             basic(reg, ts, e.token, arg.ty, .Bool)
             return scalar(&g, .Bool, support.join3("(!", arg.name, ")"))
@@ -3430,7 +3684,9 @@ fn expressionValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Re
     if e.kind == .Catch { return catchValue(&g, p, ts, &reg, id, e) }
     if e.kind == .Try { return tryValue(&g, p, ts, &reg, e) }
     if e.kind == .Ref {
-        lexer.fail(ts, e.token, "U0001", "borrow expressions outside inout and take arguments are outside this subset")
+        if expected.kind == .Unknown { lexer.fail(ts, e.token, "E0004", "a borrow requires an explicit read-only or writable reference type") }
+        if expected.kind != .Ref && expected.kind != .RefMut { lexer.fail(ts, e.token, "U0001", "this borrow expression has no reference permission context") }
+        return referenceValue(&g, p, ts, &reg, e, expected)
     }
     if (ts[e.token].text == "ok" || ts[e.token].text == "err") &&
         functionIndex(g, p, ts, e.token) < 0 && localIndex(g, ts, e.token) < 0 {
@@ -3455,74 +3711,83 @@ fn fieldPath(base: Place, field: int) -> Vec[int] {
     return path
 }
 
-fn fieldPlace(reg: Registry, ts: Vec[Token], e: Expression, base: Place) -> Place {
-    if base.ty.kind == .Utf8Error {
-        if ts[e.token].text != "offset" { lexer.fail(ts, e.token, "E0010", "unknown struct field") }
-        return Place{ty: types.primitive(.Int), name: format("(${base.name}).offset"),
-            mutable: base.mutable, root: base.root, whole: false, indexed: base.indexed, path: fieldPath(base, 0)}
+fn derefPlace(g: Generator, reg: Registry, base: Place) -> Place {
+    var out = Place{ty: base.ty, name: base.name.clone(), mutable: base.mutable,
+        root: base.root, whole: base.whole, indexed: base.indexed, path: base.path.clone(),
+        indirect: base.indirect, sources: base.sources, origins: base.origins, ephemeral: base.ephemeral}
+    var access = true
+    if base.indirect { access = base.mutable }
+    if out.ty.kind == .Ref || out.ty.kind == .RefMut {
+        if out.ty.kind == .Ref { access = false }
+        if out.root >= 0 && g.locals[out.root].parameter && !g.locals[out.root].byRef && !g.locals[out.root].consuming { access = false }
+        out.name = format("(*(${out.name}))")
+        out.ty = types.element(reg, out.ty)
+        out.whole = false
+        out.indirect = true
+        out.mutable = access
+        out.path.push(-1)
     }
-    if base.ty.kind == .Tuple && !base.mutable {
-        lexer.fail(ts, e.token, "E0014", "cannot modify a read-only tuple")
-    }
-    if base.ty.kind != .Named || reg.entries[base.ty.decl].kind != .Struct {
-        lexer.fail(ts, e.token, "E0001", "field assignment requires a struct")
-    }
-    let index = types.fieldIndex(reg, ts, base.ty.decl, e.token)
-    if index < 0 { lexer.fail(ts, e.token, "E0010", "unknown struct field") }
-    let ty = types.fieldOf(reg, base.ty.decl, index).ty
-    return Place{ty: ty, name: support.join4("(", base.name, ").f_", support.decimal(index)),
-        mutable: base.mutable, root: base.root, whole: false, indexed: base.indexed, path: fieldPath(base, index)}
+    return out
 }
 
-// Determine assignment context without evaluating the receiver or index. Indexed
-// assignment evaluates the RHS before locating its slot, including compound writes.
+fn fieldPlace(reg: Registry, ts: Vec[Token], e: Expression, base: Place) -> Place {
+    var ty = types.primitive(.Unknown)
+    var name = String{}
+    var index = 0
+    if base.ty.kind == .Utf8Error {
+        if ts[e.token].text != "offset" { lexer.fail(ts, e.token, "E0010", "unknown struct field") }
+        ty = types.primitive(.Int)
+        name = format("(${base.name}).offset")
+    } else {
+        if base.ty.kind != .Named || reg.entries[base.ty.decl].kind != .Struct {
+            lexer.fail(ts, e.token, "E0001", "field assignment requires a struct")
+        }
+        index = types.fieldIndex(reg, ts, base.ty.decl, e.token)
+        if index < 0 { lexer.fail(ts, e.token, "E0010", "unknown struct field") }
+        ty = types.fieldOf(reg, base.ty.decl, index).ty
+        name = format("(${base.name}).f_${index}")
+    }
+    return Place{ty: ty, name: name, mutable: base.mutable, root: base.root, whole: false,
+        indexed: base.indexed, path: fieldPath(base, index), indirect: base.indirect,
+        sources: base.sources, origins: base.origins, ephemeral: base.ephemeral}
+}
+
 fn placeType(g: Generator, p: Program, ts: Vec[Token], reg: Registry, id: int, depth: int) -> Place {
     let e = p.expressions[id]
     if depth >= 256 { lexer.fail(ts, e.token, "U0001", "selfhost place nesting limit (256) exceeded") }
     if e.kind == .Paren { return placeType(g, p, ts, reg, e.left, depth + 1) }
     if e.kind == .Name {
         let index = localIndex(g, ts, e.token)
-        if index < 0 { lexer.fail(ts, e.token, "E0010", "assignment to an unknown local") }
+        if index < 0 { lexer.fail(ts, e.token, "E0010", "unknown place") }
         let local = g.locals[index]
-        if local.mapKey {
-            lexer.fail(ts, e.token, "E0103", "a Map key cannot be modified")
-        }
-        if local.indexedAlias && depth > 0 {
-            lexer.fail(ts, e.token, "E0101", "cannot modify through a read-only indexed element alias")
-        }
-        if local.indexedAlias && local.mutable {
-            lexer.fail(ts, e.token, "U0001", "rebinding an indexed element reference is outside this subset")
-        }
-        if local.matchBinding == 1 {
-            lexer.fail(ts, e.token, "E0101", "cannot modify an if-let binding of a read-only value")
-        }
-        if local.matchBinding == 2 {
-            lexer.fail(ts, e.token, "U0001", "modifying an if-let binding is outside this subset")
-        }
-        return Place{ty: local.ty, name: localName(local), mutable: local.mutable, root: index}
+        return Place{ty: local.ty, name: localName(local), mutable: local.mutable, root: index,
+            sources: local.sources, origins: local.origins, ephemeral: local.ephemeral}
+    }
+    if e.kind == .Unary && ts[e.token].text == "*" {
+        let value = placeType(g, p, ts, reg, e.left, depth + 1)
+        if value.ty.kind != .Ref && value.ty.kind != .RefMut { lexer.fail(ts, e.token, "E0001", "dereference requires a reference") }
+        return derefPlace(g, reg, value)
     }
     if e.kind == .Field {
-        let base = placeType(g, p, ts, reg, e.left, depth + 1)
+        let raw = placeType(g, p, ts, reg, e.left, depth + 1)
+        let base = derefPlace(g, reg, raw)
         if base.indexed && base.ty.kind == .Tuple {
             lexer.fail(ts, e.token, "U0001", "cannot determine this indexed tuple-field assignment target")
         }
         return fieldPlace(reg, ts, e, base)
     }
     if e.kind == .Index {
-        if placeRoot(p, e.left) < 0 {
-            lexer.fail(ts, e.token, "E0014", "cannot assign through a temporary container")
-        }
-        let base = placeType(g, p, ts, reg, e.left, depth + 1)
+        if placeRoot(p, e.left) < 0 && p.expressions[e.left].kind != .Unary { lexer.fail(ts, e.token, "E0014", "cannot assign through a temporary collection") }
+        let raw = placeType(g, p, ts, reg, e.left, depth + 1)
+        let base = derefPlace(g, reg, raw)
         if stringLike(base.ty) { lexer.fail(ts, e.token, "E0101", "text elements are read-only") }
-        if base.ty.kind == .Slice {
-            if !base.mutable { lexer.fail(ts, e.token, "E0014", "cannot modify a read-only value") }
-            lexer.fail(ts, e.token, "E0101", "a slice is read-only; its elements cannot be modified")
-        }
-        if base.ty.kind != .Vec { lexer.fail(ts, e.token, "E0001", "indexed assignment requires a vector") }
+        if base.ty.kind != .Vec && base.ty.kind != .Slice { lexer.fail(ts, e.token, "E0001", "indexed place requires a vector") }
         return Place{ty: types.element(reg, base.ty), name: String{},
-            mutable: base.mutable, root: base.root, whole: false, indexed: true}
+            mutable: base.mutable && base.ty.kind == .Vec, root: base.root, whole: false,
+            indexed: true, path: fieldPath(base, -2), indirect: base.indirect,
+            sources: base.sources, origins: base.origins, ephemeral: base.ephemeral}
     }
-    lexer.fail(ts, e.token, "U0001", "assignment to this form is outside the supported place syntax")
+    lexer.fail(ts, e.token, "U0001", "this expression does not provide a stable place")
     return Place{ty: types.primitive(.Unknown), name: String{}, mutable: false, root: -1}
 }
 
@@ -3531,33 +3796,37 @@ fn placeOf(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, 
     if depth >= 256 { lexer.fail(ts, e.token, "U0001", "selfhost place nesting limit (256) exceeded") }
     if e.kind == .Paren { return placeOf(&g, p, ts, &reg, e.left, depth + 1) }
     if e.kind == .Field {
-        let base = placeOf(&g, p, ts, &reg, e.left, depth + 1)
+        let raw = placeOf(&g, p, ts, &reg, e.left, depth + 1)
+        let base = derefPlace(g, reg, raw)
         readable(g, ts, base.root, e.token)
         return fieldPlace(reg, ts, e, base)
     }
     if e.kind == .Index {
         let shape = placeType(g, p, ts, reg, id, depth)
-        if !shape.mutable { lexer.fail(ts, e.token, "E0014", "cannot modify a read-only container") }
-        let base = placeOf(&g, p, ts, &reg, e.left, depth + 1)
+        let raw = placeOf(&g, p, ts, &reg, e.left, depth + 1)
+        let base = derefPlace(g, reg, raw)
         readable(g, ts, base.root, e.token)
-        writable(g, ts, base.root, e.token)
         let reservations = g.reservations.len()
-        g.reservations.push(base.root)
+        let borrowed = placeBorrow(&g, base)
+        let value = Value{ty: base.ty, name: String{}, root: base.root, sources: borrowed.sources, origins: borrowed.origins}
+        for root in borrowRoots(g, value) { g.reservations.push(root) }
         let index = emitExpected(&g, p, ts, &reg, e.right, types.primitive(.Int))
         requireInteger(ts, e.token, index.ty)
         while g.reservations.len() > reservations { let _ = g.reservations.pop() }
         let n = g.counter
         g.counter += 1
         let et = types.cType(shape.ty)
-        put(&g, support.join5(et, " *slot_", support.decimal(n), " = (", et))
-        put(&g, support.join3(" *)yv_vec_at(&(", base.name, "), (int64_t)sizeof("))
-        put(&g, support.join4(et, "), ", index.name, ", "))
-        put(&g, lineColumn(ts, e.token))
-        emit(&g, ");")
-        return Place{ty: shape.ty, name: support.join3("(*slot_", support.decimal(n), ")"),
-            mutable: base.mutable, root: base.root, whole: false, indexed: true}
+        emit(&g, format("${et} *slot_${n} = (${et} *)yv_vec_at(&(${base.name}), (int64_t)sizeof(${et}), ${index.name}, ${lineColumn(ts, e.token)});"))
+        return Place{ty: shape.ty, name: format("(*slot_${n})"), mutable: shape.mutable,
+            root: shape.root, whole: false, indexed: true, path: shape.path.clone(),
+            indirect: shape.indirect, sources: shape.sources, origins: shape.origins, ephemeral: shape.ephemeral}
     }
     return placeType(g, p, ts, reg, id, depth)
+}
+
+fn receiverPlace(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, id: int) -> Place {
+    let raw = placeOf(&g, p, ts, &reg, id, 0)
+    return derefPlace(g, reg, raw)
 }
 
 fn pushLoop(g: inout Generator, localCount: int, tempCount: int, token: int) {
@@ -3627,9 +3896,9 @@ fn statementStart(p: Program, s: Statement) -> int {
 // Restrict the flat Name pool to this binding's lexical body. This includes
 // names inside every expression/statement variant without interpreting their
 // union-style arg/extra indices as expression IDs. Shadowing is conservative.
-fn patternLastUse(p: Program, ts: Vec[Token], s: Statement) -> int {
-    if s.bodyCount == 0 { return s.name }
-    var start = statementStart(p, p.statements[p.lists[s.bodyStart]]) - 1
+fn lexicalBlockEnd(p: Program, ts: Vec[Token], startList: int, count: int) -> int {
+    if count == 0 { return -1 }
+    var start = statementStart(p, p.statements[p.lists[startList]]) - 1
     var depth = 0
     while start >= 0 {
         if ts[start].kind == .Symbol {
@@ -3652,16 +3921,29 @@ fn patternLastUse(p: Program, ts: Vec[Token], s: Statement) -> int {
         if depth > 0 { end += 1 }
     }
     if depth != 0 { return -1 }
-    var last = s.name
+    return end
+}
+
+fn lastNameUse(p: Program, ts: Vec[Token], name: int, start: int, end: int) -> int {
+    if end < 0 { return -1 }
+    var last = name
     for e in p.expressions {
-        if e.kind == .Name && e.token > start && e.token < end &&
-            ts[e.token].text == ts[s.name].text && e.token > last { last = e.token }
+        if e.kind == .Name && e.token >= start && e.token < end &&
+            ts[e.token].text == ts[name].text && e.token > last { last = e.token }
     }
     return last
 }
 
+fn patternLastUse(p: Program, ts: Vec[Token], s: Statement) -> int {
+    if s.bodyCount == 0 { return s.name }
+    let end = lexicalBlockEnd(p, ts, s.bodyStart, s.bodyCount)
+    return lastNameUse(p, ts, s.name, s.name, end)
+}
+
 fn emitBlock(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, start: int, count: int) -> Flow {
     let localCount = g.locals.len()
+    let previousEnd = g.blockEnd
+    g.blockEnd = lexicalBlockEnd(p, ts, start, count)
     var flow = Flow{}
     emit(&g, "{")
     var i = 0
@@ -3681,10 +3963,11 @@ fn emitBlock(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry
     cleanLocals(&g, reg, localCount)
     while g.locals.len() > localCount { let _ = g.locals.pop() }
     emit(&g, "}")
+    g.blockEnd = previousEnd
     return flow
 }
 
-fn recordExit(g: inout Generator, ts: Vec[Token], token: int, breaking: bool) {
+fn recordExit(g: inout Generator, _ts: Vec[Token], _token: int, breaking: bool) {
     let index = g.loopStates.len() - 1
     let frame = g.loopStates[index]
     var offset = frame.exitBase
@@ -3699,7 +3982,10 @@ fn recordExit(g: inout Generator, ts: Vec[Token], token: int, breaking: bool) {
         if had { moved = moved || g.exits[offset + i] }
         g.exits[offset + i] = moved
         var sources = localBorrow(g.locals[i])
-        if had { sources = mergeBorrow(ts, token, sources, g.sourceExits[offset + i]) }
+        if had {
+            let previous = g.sourceExits[offset + i]
+            sources = mergeBorrow(&g, sources, previous)
+        }
         g.sourceExits[offset + i] = sources
         i += 1
     }
@@ -3710,7 +3996,7 @@ fn recordExit(g: inout Generator, ts: Vec[Token], token: int, breaking: bool) {
 
 // Recheck the body with a repeated iteration's moved/source state. While-let
 // also recreates its header binding; generated C and analysis state stay local.
-fn replayBody(parent: Generator, p: Program, ts: Vec[Token], reg: inout Registry, s: Statement,
+fn replayBody(parent: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, s: Statement,
     next: Vec[bool], nextSources: Vec[BorrowState]) -> Replay {
     var probe = Generator{
         counter: parent.counter,
@@ -3726,6 +4012,9 @@ fn replayBody(parent: Generator, p: Program, ts: Vec[Token], reg: inout Registry
         loopStates: parent.loopStates.clone(),
         exits: parent.exits.clone(),
         sourceExits: parent.sourceExits.clone(),
+        originSets: parent.originSets.clone(),
+        originItems: parent.originItems.clone(),
+        blockEnd: parent.blockEnd,
         result: parent.result,
         allowed: parent.allowed,
         loops: parent.loops,
@@ -3746,7 +4035,10 @@ fn replayBody(parent: Generator, p: Program, ts: Vec[Token], reg: inout Registry
     cleanLocals(&probe, reg, count)
     while probe.locals.len() > count { let _ = probe.locals.pop() }
     let frame = popLoop(&probe)
-    let following = iterationSources(ts, s.token, nextSources, sourceState(probe), frame.continueSources)
+    let endedSources = sourceState(probe)
+    let following = iterationSources(&probe, nextSources, endedSources, frame.continueSources)
+    parent.originSets = take(&probe.originSets)
+    parent.originItems = take(&probe.originItems)
     return Replay{breaks: frame.breaks.clone(), breakSources: frame.breakSources.clone(),
         nextSources: following}
 }
@@ -3770,7 +4062,8 @@ fn emitLoopBody(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regis
     let ended = movedState(g)
     let end = joinStates(ended, frame.continues)
     let next = joinStates(before, end)
-    var nextSources = iterationSources(ts, s.token, sourcesBefore, sourceState(g), frame.continueSources)
+    let endedSources = sourceState(g)
+    var nextSources = iterationSources(&g, sourcesBefore, endedSources, frame.continueSources)
     var exits = frame.breaks.clone()
     var exitSources = frame.breakSources.clone()
     var grew = false
@@ -3781,15 +4074,15 @@ fn emitLoopBody(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regis
     }
     // Sources written late in the body reach earlier statements of the next
     // iteration: replay until the entry state stops growing.
-    if grew || sourcesGrew(sourcesBefore, nextSources) {
+    if grew || sourcesGrew(g, sourcesBefore, nextSources) {
         loop {
-            let repeated = replayBody(g, p, ts, &reg, s, next, nextSources)
+            let repeated = replayBody(&g, p, ts, &reg, s, next, nextSources)
             if exits.len() == 0 { exits = repeated.breaks.clone() } else {
                 exits = joinStates(exits, repeated.breaks)
             }
-            exitSources = joinSources(ts, s.token, exitSources, repeated.breakSources)
-            if !sourcesGrew(nextSources, repeated.nextSources) { break }
-            nextSources = joinSources(ts, s.token, nextSources, repeated.nextSources)
+            exitSources = joinSources(&g, exitSources, repeated.breakSources)
+            if !sourcesGrew(g, nextSources, repeated.nextSources) { break }
+            nextSources = joinSources(&g, nextSources, repeated.nextSources)
         }
     }
     if s.kind == .Loop && frame.hasBreak {
@@ -3798,7 +4091,8 @@ fn emitLoopBody(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regis
         let after = joinStates(next, exits)
         restoreState(&g, after)
     }
-    restoreSources(&g, joinSources(ts, s.token, nextSources, exitSources))
+    let joinedSources = joinSources(&g, nextSources, exitSources)
+    restoreSources(&g, joinedSources)
     emit(&g, "}")
     // recordExit also sees break inside expression handlers. A syntactically
     // nested catch must not make an escapable loop look non-terminating.
@@ -3809,12 +4103,12 @@ fn whileLetHeader(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Reg
     let tempCount = g.temps.len()
     let previousCondition = g.loopCondition
     g.loopCondition = true
-    let scrutinee = emitExpr(&g, p, ts, &reg, s.expr)
+    let scrutinee = emitRead(&g, p, ts, &reg, s.expr, types.primitive(.Unknown))
     g.loopCondition = previousCondition
     if scrutinee.ty.kind != .Optional {
         lexer.fail(ts, p.expressions[s.expr].token, "E0001", "while let requires an Optional value")
     }
-    if types.owned(reg, scrutinee.ty) && !scrutinee.temporary && ownerOf(scrutinee) < 0 {
+    if types.needsDrop(reg, scrutinee.ty) && !scrutinee.temporary && scrutinee.root < 0 && !scrutinee.indirect {
         lexer.fail(ts, s.token, "E0305", "while let borrows a field of a temporary dropped before the body")
     }
     emit(&g, support.join3("if (!(", scrutinee.name, ").has) {"))
@@ -3843,7 +4137,7 @@ fn loopStatement(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regi
     return emitLoopBody(&g, p, ts, &reg, s)
 }
 
-fn mapLoopHeader(g: inout Generator, reg: Registry, ts: Vec[Token], s: Statement, value: Value) {
+fn mapLoopHeader(g: inout Generator, p: Program, reg: inout Registry, ts: Vec[Token], s: Statement, value: Value) {
     // A temporary Map itself owns its header for the whole loop. A field
     // borrowed from a temporary owner instead expires with that expression.
     if value.field && value.root < 0 {
@@ -3853,14 +4147,19 @@ fn mapLoopHeader(g: inout Generator, reg: Registry, ts: Vec[Token], s: Statement
         lexer.fail(ts, s.name, "E0001", "Map iteration requires a key and a value binding")
     }
     useMap(&g, value.ty)
-    retainBorrowRoots(&g.iterationLocks, value)
+    for held in borrowRoots(g, value) { g.iterationLocks.push(held) }
     // The key descriptor is a borrowed view. The map owns its allocation and
     // stays unchanged throughout the loop; neither binding owns that storage.
-    declare(&g, ts, s.name, types.primitive(.String), false, true, false)
+    let keyType = types.unary(&reg, .Ref, types.primitive(.String))
+    declare(&g, p, ts, reg, s.name, keyType, false, false, false)
+    let keyState = storageBorrow(&g, value)
+    g.locals[g.locals.len() - 1].sources = keyState.sources
+    g.locals[g.locals.len() - 1].origins = keyState.origins
+    g.locals[g.locals.len() - 1].ephemeral = keyState.ephemeral
     g.locals[g.locals.len() - 1].element = true
     g.locals[g.locals.len() - 1].mapKey = true
     let elem = types.element(reg, value.ty)
-    declare(&g, ts, s.target, elem, false, false, false)
+    declare(&g, p, ts, reg, s.target, elem, false, false, false)
     let suffix = support.decimal(g.counter)
     g.counter += 1
     let index = support.join2("iter_", suffix)
@@ -3869,7 +4168,7 @@ fn mapLoopHeader(g: inout Generator, reg: Registry, ts: Vec[Token], s: Statement
     emit(&g, format("for (int64_t ${index} = 0; ${index} < (${value.name}).ents.len; ${index}++) {"))
     emit(&g, format("const ${entryType} *${entry} = &((const ${entryType} *)(${value.name}).ents.ptr)[${index}];"))
     emit(&g, format("if (!${entry}->live) continue;"))
-    emit(&g, format("yv_string v_${s.name} = ${entry}->key;"))
+    emit(&g, format("${types.cType(keyType)} v_${s.name} = &${entry}->key;"))
     emit(&g, format("${types.cType(elem)} v_${s.target} = ${entry}->val;"))
 }
 
@@ -3898,16 +4197,26 @@ fn forLoopStatement(g: inout Generator, p: Program, ts: Vec[Token], reg: inout R
         }
         requireInteger(ts, s.token, start.ty)
         require(reg, ts, s.token, end.ty, start.ty)
-        declare(&g, ts, s.name, start.ty, false, false, false)
+        declare(&g, p, ts, reg, s.name, start.ty, false, false, false)
         let name = support.join2("v_", support.decimal(s.name))
         put(&g, support.join5("for (", types.cType(start.ty), " ", name, " = "))
         put(&g, support.join5(start.name, "; ", name, " < ", end.name))
         // The half-open comparison guarantees the increment cannot overflow.
         emit(&g, support.join3("; ", name, "++) {"))
     } else {
-        let value = emitExpr(&g, p, ts, &reg, s.expr)
+        if p.expressions[s.expr].kind == .Ref { lexer.fail(ts, s.token, "U0001", "mutable collection iteration is outside this work package") }
+        let emitted = emitExpr(&g, p, ts, &reg, s.expr)
+        var value = derefValue(g, reg, emitted)
+        if value.root < 0 && value.temporary && types.needsDrop(reg, value.ty) && !value.field {
+            // The owner has no source-language binding, but its storage outlives
+            // all loop-body locals. Cleanup remains with the registered C temp.
+            let index = g.locals.len()
+            g.locals.push(Local{token: s.token, ty: value.ty, mutable: false,
+                borrowed: true, headerOwner: true, pinLoops: g.loops})
+            value.root = index
+        }
         if value.ty.kind == .Map {
-            mapLoopHeader(&g, reg, ts, s, value)
+            mapLoopHeader(&g, p, &reg, ts, s, value)
         } else {
             if value.ty.kind == .Set {
                 lexer.fail(ts, s.token, "U0001", "Set iteration is outside the selfhost subset")
@@ -3921,34 +4230,29 @@ fn forLoopStatement(g: inout Generator, p: Program, ts: Vec[Token], reg: inout R
             if value.ty.kind == .Args { elem = types.primitive(.Str) }
             // Owned String and struct elements are bound as read-only views of the
             // element (A2): never dropped or moved, and the vector stays locked.
-            let owned = types.owned(reg, elem)
-            var iterationRoot = value.root
-            if iterationRoot < 0 && value.ty.kind == .Slice {
-                let token = placeRoot(p, s.expr)
-                if token >= 0 { iterationRoot = localIndex(g, ts, token) }
-            }
-            retainBorrowRoots(&g.iterationLocks, value)
-            if iterationRoot >= 0 && iterationRoot != value.root { g.iterationLocks.push(iterationRoot) }
+            let owned = !types.isCopy(reg, elem)
+            var bindingType = elem
+            if owned { bindingType = types.unary(&reg, .Ref, elem) }
+            let state = storageBorrow(&g, value)
+            for held in borrowRoots(g, value) { g.iterationLocks.push(held) }
             var itemName = s.name
             if s.target >= 0 {
-                declare(&g, ts, s.name, types.primitive(.Int), false, false, false)
+                declare(&g, p, ts, reg, s.name, types.primitive(.Int), false, false, false)
                 itemName = s.target
             }
-            declare(&g, ts, itemName, elem, false, owned, false)
-            g.locals[g.locals.len() - 1].sources = value.sources
-            g.locals[g.locals.len() - 1].element = owned
-            if value.transient { g.locals[g.locals.len() - 1].viewOf = ownerOf(value) }
-            if owned && value.ty.kind == .Slice && iterationRoot >= 0 {
-                g.locals[g.locals.len() - 1].viewOf = iterationRoot
-                // An immutable slice parameter outlives each iteration. Its
-                // element may share the same read-only aliases as an index;
-                // elements of locally owned vectors keep their U0001 boundary.
-                let source = g.locals[iterationRoot]
-                if elem.kind == .Named && iterationRoot < 62 &&
-                    source.ty.kind == .Slice && !source.mutable && !source.byRef &&
-                    source.sources == sourceBit(iterationRoot) {
-                    g.locals[g.locals.len() - 1].indexedAlias = true
-                }
+            declare(&g, p, ts, reg, itemName, bindingType, false, false, false)
+            let item = g.locals.len() - 1
+            g.locals[item].element = owned
+            g.locals[item].pinLoops = g.loops + 1
+            g.locals[item].pinLastUse = lastNameUse(p, ts, itemName, itemName, lexicalBlockEnd(p, ts, s.bodyStart, s.bodyCount))
+            if owned {
+                g.locals[item].sources = state.sources
+                g.locals[item].origins = state.origins
+                g.locals[item].ephemeral = state.ephemeral
+            } else {
+                g.locals[item].sources = value.sources
+                g.locals[item].origins = value.origins
+                g.locals[item].ephemeral = value.ephemeral
             }
             let index = support.join2("iter_", support.decimal(g.counter))
             g.counter += 1
@@ -3957,8 +4261,9 @@ fn forLoopStatement(g: inout Generator, p: Program, ts: Vec[Token], reg: inout R
             if s.target >= 0 {
                 emit(&g, support.join5("const int64_t v_", support.decimal(s.name), " = ", index, ";"))
             }
-            put(&g, support.join5(types.cType(elem), " v_", support.decimal(itemName), " = ((", types.cType(elem)))
-            emit(&g, support.join5(" *)(", value.name, ").ptr)[", index, "];"))
+            var address = String{}
+            if owned { address = "&".toString() }
+            emit(&g, format("${types.cType(bindingType)} v_${itemName} = ${address}((${types.cType(elem)} *)(${value.name}).ptr)[${index}];"))
         }
     }
     // A header catch still targets the enclosing loop. Enter this loop only
@@ -3981,8 +4286,10 @@ fn exitsProcess(g: Generator, p: Program, ts: Vec[Token], id: int) -> bool {
 
 fn bindOptionalPayload(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry,
     s: Statement, scrutinee: Value) {
-    if scrutinee.transient && ownerOf(scrutinee) < 0 {
-        lexer.fail(ts, s.token, "U0001", "an Optional view of a temporary needs a tracked owner lifetime")
+    if scrutinee.ephemeral { lexer.fail(ts, s.token, "E0305", "an Optional binding points into a temporary dropped before its body") }
+    let ty = types.element(reg, scrutinee.ty)
+    if types.containsRefMut(reg, ty) && !scrutinee.temporary {
+        lexer.fail(ts, s.token, "U0001", "matching a stored Optional with an exclusive reference is not implemented by stage0")
     }
     if ts[s.name].text != "_" {
         var root = -1
@@ -3990,24 +4297,23 @@ fn bindOptionalPayload(g: inout Generator, p: Program, ts: Vec[Token], reg: Regi
         if rootToken >= 0 { root = localIndex(g, ts, rootToken) }
         var binding = 2
         if root >= 0 && !g.locals[root].mutable { binding = 1 }
-        let ty = types.element(reg, scrutinee.ty)
-        let owned = types.owned(reg, ty)
-        let borrowed = owned && !scrutinee.temporary
-        declare(&g, ts, s.name, ty, false, borrowed, false)
+        let linear = !types.isCopy(reg, ty)
+        let borrowed = linear && !scrutinee.temporary
+        declare(&g, p, ts, reg, s.name, ty, false, borrowed, false)
         let local = g.locals.len() - 1
         g.locals[local].matchRoot = root
-        if root >= 0 {
-            g.locals[local].pinLastUse = patternLastUse(p, ts, s)
-            g.locals[local].pinLoops = g.loops
-            if s.kind == .WhileLet { g.locals[local].pinLoops += 1 }
-            g.locals[local].pinCopy = !owned && !types.carriesBorrow(reg, ty)
-        }
+        g.locals[local].pinLastUse = patternLastUse(p, ts, s)
+        g.locals[local].pinLoops = g.loops
+        if s.kind == .WhileLet { g.locals[local].pinLoops += 1 }
+        g.locals[local].pinCopy = types.isCopy(reg, ty) && !types.carriesBorrow(reg, ty)
         g.locals[local].matchBinding = binding
-        g.locals[local].sources = scrutinee.sources
-        if borrowed || (scrutinee.transient && types.carriesBorrow(reg, ty)) { g.locals[local].viewOf = ownerOf(scrutinee) }
-        emit(&g, support.join5(types.cType(ty), " v_", support.decimal(s.name), " = (", scrutinee.name))
-        emit(&g, ").val;")
-        if owned && scrutinee.temporary { zeroValue(&g, reg, scrutinee) }
+        var state = valueBorrow(scrutinee)
+        if borrowed { state = storageBorrow(&g, scrutinee) }
+        g.locals[local].sources = state.sources
+        g.locals[local].origins = state.origins
+        g.locals[local].ephemeral = state.ephemeral
+        emit(&g, format("${types.cType(ty)} v_${s.name} = (${scrutinee.name}).val;"))
+        if linear && scrutinee.temporary { zeroValue(&g, reg, scrutinee) }
     }
 }
 
@@ -4024,7 +4330,7 @@ fn ifLetBody(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry
 }
 
 fn tupleBinding(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, s: Statement) -> Flow {
-    let expected = types.resolve(&reg, ts, s.annotation)
+    let expected = types.resolveLocal(&reg, ts, s.annotation)
     g.jumpExpr = s.expr
     let initial = emitExpected(&g, p, ts, &reg, s.expr, expected)
     g.jumpExpr = -1
@@ -4034,28 +4340,22 @@ fn tupleBinding(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regis
     if types.tupleCount(reg, initial.ty) != s.nameCount {
         lexer.fail(ts, s.token, "E0001", "tuple destructuring arity does not match the value")
     }
-    let source = normalizeBorrow(g, initial)
+    let source = normalizeBorrow(&g, initial)
     let taken = takeValue(&g, reg, ts, s.token, source)
-    if source.transient && (ownerOf(source) < 0 || g.locals[ownerOf(source)].byRef) {
-        lexer.fail(ts, s.token, "U0001", "destructuring views of temporary or inout owners requires tracked lifetimes")
-    }
     for field in 0..s.nameCount {
         let token = p.lists[s.nameStart + field]
         if ts[token].text != "_" {
             let ty = types.tupleElement(reg, taken.ty, field)
-            declare(&g, ts, token, ty, s.mutable, false, false)
+            declare(&g, p, ts, reg, token, ty, s.mutable, false, false)
             let index = g.locals.len() - 1
-            if types.carriesBorrow(reg, ty) {
-                g.locals[index].sources = taken.sources
-                if taken.transient { g.locals[index].viewOf = ownerOf(taken) }
-            }
+            storeBorrow(&g, reg, ts, token, index, valueBorrow(taken), true, false)
             emit(&g, format("${types.cType(ty)} v_${token} = (${taken.name}).f_${field};"))
-            if types.owned(reg, ty) {
+            if !types.isCopy(reg, ty) {
                 emit(&g, format("(${taken.name}).f_${field} = (${types.cType(ty)}){0};"))
             }
         }
     }
-    if types.owned(reg, taken.ty) {
+    if types.needsDrop(reg, taken.ty) {
         dropValue(&g, reg, taken.ty, taken.name)
         zeroValue(&g, reg, taken)
     }
@@ -4066,142 +4366,85 @@ fn emitStatement(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regi
     let s = p.statements[id]
     if s.kind == .TupleBind { return tupleBinding(&g, p, ts, &reg, s) }
     if s.kind == .Bind {
-        var ty = types.resolve(&reg, ts, s.annotation)
-        let inferAlias = ty.kind == .Unknown
+        var ty = types.resolveLocal(&reg, ts, s.annotation)
+        let inferred = ty.kind == .Unknown
         g.jumpExpr = s.expr
-        let initial = emitExpected(&g, p, ts, &reg, s.expr, ty)
+        let raw = emitExpected(&g, p, ts, &reg, s.expr, ty)
+        let initial = normalizeBorrow(&g, raw)
         g.jumpExpr = -1
-        let mapKey = initial.local >= 0 && g.locals[initial.local].mapKey
-        if mapKey && ty.kind == .Unknown {
-            // Stage0 infers a borrowed &String here, including discarded keys.
-            // Discarding reads it without moving; persistent aliases need the
-            // reference type that this subset does not yet represent.
-            if ts[s.name].text == "_" { return Flow{} }
-            lexer.fail(ts, s.token, "U0001", "aliasing a borrowed Map key is outside this subset")
-        }
-        if ty.kind == .Unknown && initial.indexedBorrow && !initial.field {
-            if ts[s.name].text == "_" { return Flow{} }
-            // The parameter descriptor outlives this function and cannot be
-            // rebound. Its owned element is read through a non-owning alias;
-            // local vectors and temporary receivers retain explicit U0001.
-            if initial.ty.kind == .Named && initial.root >= 0 && initial.root < 62 {
-                let source = g.locals[initial.root]
-                if source.ty.kind == .Slice && !source.mutable && !source.byRef &&
-                    source.sources == sourceBit(initial.root) {
-                    declare(&g, ts, s.name, initial.ty, s.mutable, true, false)
-                    let alias = g.locals.len() - 1
-                    g.locals[alias].element = true
-                    g.locals[alias].indexedAlias = true
-                    g.locals[alias].sources = initial.sources
-                    g.locals[alias].viewOf = initial.root
-                    emit(&g, support.join5("const ", types.cType(initial.ty), " v_", support.decimal(s.name), " = "))
-                    emit(&g, support.join2(initial.name, ";"))
-                    return Flow{}
-                }
-            }
-            lexer.fail(ts, s.token, "U0001", "persistent indexed-element borrows are outside this subset")
-        }
-        var viewOwner = -1
-        if initial.transient && ts[s.name].text != "_" {
-            viewOwner = ownerOf(initial)
-            if viewOwner < 0 || g.locals[viewOwner].byRef {
-                lexer.fail(ts, s.token, "U0001", "persistent views of temporaries or inout values are outside this subset")
-            }
-        }
-        if ty.kind == .Slice && initial.ty.kind == .Vec {
-            lexer.fail(ts, s.token, "U0001", "persistent slice views of vectors are outside this subset")
+        if ty.kind == .Slice && initial.ty.kind == .Vec && types.same(types.element(reg, ty), types.element(reg, initial.ty)) {
+            lexer.fail(ts, s.token, "U0001", "a local slice view of a vector remains outside this subset")
         }
         if ty.kind == .Unknown { ty = initial.ty }
         require(reg, ts, s.token, initial.ty, ty)
-        if initial.local >= 0 && types.owned(reg, initial.ty) {
-            let source = g.locals[initial.local]
-            if source.borrowed && source.matchBinding > 0 {
-                // Inference keeps an existing Optional payload as a reference;
-                // it does not move the owner's tuple into another local.
-                if inferAlias {
-                    if ts[s.name].text == "_" { return Flow{} }
-                    lexer.fail(ts, s.token, "U0001", "aliasing an existing Optional payload is outside this subset")
-                }
-                lexer.fail(ts, s.token, "E0404", "an Optional payload is borrowed; clone it to obtain an owned value")
-            }
-        }
-        if initial.local >= 0 && g.locals[initial.local].element && !mapKey && ts[s.name].text != "_" {
-            let source = g.locals[initial.local]
-            if source.indexedAlias {
-                if inferAlias {
-                    declare(&g, ts, s.name, ty, s.mutable, true, false)
-                    let alias = g.locals.len() - 1
-                    g.locals[alias].element = true
-                    g.locals[alias].indexedAlias = true
-                    g.locals[alias].sources = source.sources
-                    g.locals[alias].viewOf = source.viewOf
-                    emit(&g, support.join5("const ", types.cType(ty), " v_", support.decimal(s.name), " = "))
-                    emit(&g, support.join2(initial.name, ";"))
-                    return Flow{}
-                }
-                // An explicit owned type annotation still reaches takeValue,
-                // which rejects taking ownership out of the borrowed alias.
-            } else {
-                lexer.fail(ts, s.token, "U0001", "aliasing an iterated element is outside this subset")
-            }
+        if ts[s.name].text == "_" && !types.isCopy(reg, ty) &&
+            (initial.indirect || (initial.local >= 0 && g.locals[initial.local].borrowed)) { return Flow{} }
+        if initial.local >= 0 && !types.isCopy(reg, ty) && g.locals[initial.local].borrowed &&
+            g.locals[initial.local].matchBinding > 0 {
+            if inferred { lexer.fail(ts, s.token, "U0001", "aliasing an existing owned pattern payload requires a direct reference binding") }
+            lexer.fail(ts, s.token, "E0404", "the pattern payload is borrowed; clone it to obtain an owned value")
         }
         let taken = takeValue(&g, reg, ts, s.token, initial)
         if ts[s.name].text != "_" {
-            declare(&g, ts, s.name, ty, s.mutable, false, false)
-            g.locals[g.locals.len() - 1].sources = taken.sources
-            if viewOwner >= 0 {
-                let owner = g.locals[viewOwner]
-                if owner.borrowed && !owner.element {
-                    // A read-only parameter outlives the function: an ordinary source.
-                    if viewOwner >= 62 {
-                        lexer.fail(ts, s.token, "U0001", "views of parameters after the 62nd are outside this subset")
-                    }
-                    g.locals[g.locals.len() - 1].sources = taken.sources | sourceBit(viewOwner)
-                } else {
-                    g.locals[g.locals.len() - 1].viewOf = viewOwner
-                }
-            }
-            put(&g, types.cType(ty))
-            put(&g, support.join3(" v_", support.decimal(s.name), " = "))
-            emit(&g, support.join2(taken.name, ";"))
+            declare(&g, p, ts, reg, s.name, ty, s.mutable, false, false)
+            let local = g.locals.len() - 1
+            storeBorrow(&g, reg, ts, s.token, local, valueBorrow(taken), true, false)
+            emit(&g, format("${types.cType(ty)} v_${s.name} = ${taken.name};"))
             zeroValue(&g, reg, taken)
         }
         return Flow{}
     }
     if s.kind == .Assign {
+        let rootToken = placeRoot(p, s.target)
+        var assignmentRoot = -1
+        if rootToken >= 0 { assignmentRoot = localIndex(g, ts, rootToken) }
+        if assignmentRoot >= 0 && !g.locals[assignmentRoot].mutable && g.locals[assignmentRoot].ty.kind != .Ref &&
+            g.locals[assignmentRoot].ty.kind != .RefMut && g.locals[assignmentRoot].matchBinding == 0 && !g.locals[assignmentRoot].mapKey {
+            lexer.fail(ts, s.token, "E0014", "cannot modify a read-only value")
+        }
         var target = placeType(g, p, ts, reg, s.target, 0)
         if !target.indexed {
-            if !target.mutable { lexer.fail(ts, s.token, "E0014", "cannot assign through an immutable local or parameter") }
-            if !target.whole { readable(g, ts, target.root, s.token) }
-            writable(g, ts, target.root, s.token)
+            let wasMoved = g.locals[target.root].moved
+            if target.whole && ts[s.token].text == "=" { g.locals[target.root].moved = false }
+            checkPlaceAccess(&g, ts, target, s.token)
+            g.locals[target.root].moved = wasMoved
         }
         if ts[s.token].text == "=" { g.jumpExpr = s.expr }
-        let rhs = emitExpected(&g, p, ts, &reg, s.expr, target.ty)
+        let emitted = emitExpected(&g, p, ts, &reg, s.expr, target.ty)
+        let rhs = normalizeBorrow(&g, emitted)
         g.jumpExpr = -1
         require(reg, ts, s.token, rhs.ty, target.ty)
-        if rhs.transient {
-            lexer.fail(ts, s.token, "U0001", "persistent views of owned strings are outside this subset")
+        if target.indirect && types.carriesBorrow(reg, target.ty) &&
+            (rhs.sources != 0 || rhs.origins != 0 || rhs.ephemeral) {
+            lexer.fail(ts, s.token, "U0001", "storing a borrowed value through a writable reference requires caller lifetime effects")
         }
         if ts[s.token].text == "=" {
-            let valueToken = p.expressions[s.expr].token
-            if target.whole && !target.indexed && types.carriesBorrow(reg, target.ty) {
-                storeSources(&g, reg, ts, valueToken, target.root, rhs.sources, true, false)
-            } else if !target.whole && types.carriesBorrow(reg, target.ty) {
-                storeSources(&g, reg, ts, valueToken, target.root, rhs.sources, false, false)
+            if types.carriesBorrow(reg, target.ty) && !target.indirect {
+                storeBorrow(&g, reg, ts, p.expressions[s.expr].token, target.root,
+                    valueBorrow(rhs), target.whole, false)
             }
             let taken = takeValue(&g, reg, ts, s.token, rhs)
-            if target.indexed { target = placeOf(&g, p, ts, &reg, s.target, 0) }
-            if !target.whole { readable(g, ts, target.root, s.token) }
+            let held = g.locks.len()
+            if types.carriesBorrow(reg, rhs.ty) {
+                for root in borrowRoots(g, rhs) { g.locks.push(root) }
+            }
+            if target.indexed {
+                target = placeOf(&g, p, ts, &reg, s.target, 0)
+                checkPlaceAccess(&g, ts, target, s.token)
+            }
+            releaseLocks(&g, held)
             dropValue(&g, reg, target.ty, target.name)
-            emit(&g, support.join4(target.name, " = ", taken.name, ";"))
+            emit(&g, format("${target.name} = ${taken.name};"))
             zeroValue(&g, reg, taken)
             if target.whole { g.locals[target.root].moved = false }
         } else {
-            if target.indexed { target = placeOf(&g, p, ts, &reg, s.target, 0) }
-            readable(g, ts, target.root, s.token)
+            if target.indexed {
+                target = placeOf(&g, p, ts, &reg, s.target, 0)
+                checkPlaceAccess(&g, ts, target, s.token)
+            }
             requireInteger(ts, s.token, target.ty)
             let code = integerOperation(ts, s.token, target.ty.kind, ts[s.token].text, target.name, rhs.name)
-            emit(&g, support.join4(target.name, " = ", code, ";"))
+            emit(&g, format("${target.name} = ${code};"))
         }
         return Flow{}
     }
@@ -4231,7 +4474,7 @@ fn emitStatement(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regi
         let tempCount = g.temps.len()
         var condition = Value{ty: types.primitive(.Unknown), name: String{}}
         if s.kind == .IfLet {
-            condition = emitExpr(&g, p, ts, &reg, s.expr)
+            condition = emitRead(&g, p, ts, &reg, s.expr, types.primitive(.Unknown))
             if condition.ty.kind != .Optional {
                 lexer.fail(ts, p.expressions[s.expr].token, "E0001", "if let requires an Optional value")
             }
@@ -4271,7 +4514,8 @@ fn emitStatement(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regi
         } else {
             let merged = joinStates(yesState, noState)
             restoreState(&g, merged)
-            restoreSources(&g, joinSources(ts, s.token, yesSources, noSources))
+            let joinedSources = joinSources(&g, yesSources, noSources)
+            restoreSources(&g, joinedSources)
         }
         if s.kind == .IfLet { discardTemps(&g, reg, tempCount) }
         return Flow{falls: yes.falls || no.falls, breaks: yes.breaks || no.breaks}
@@ -4307,23 +4551,16 @@ fn returnStatement(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Re
         // but an explicit `let view: str = ownedString` remains a type error.
         if resultType.kind == .Str && returned.ty.kind == .String &&
             !(returned.indexedBorrow && !returned.field) {
-            var converted = scalar(&g, .Str, view(returned))
-            converted.transient = true
-            converted.root = ownerOf(returned)
-            converted.sources = returned.sources
-            let root = converted.root
-            if root >= 0 && root < 62 && g.locals[root].ty.kind == .Slice &&
-                g.locals[root].sources == sourceBit(root) {
-                converted.transient = false
-                converted.sources = returned.sources | sourceBit(root)
-            }
+            let convertedValue = scalar(&g, .Str, view(returned))
+            let returnedState = storageBorrow(&g, returned)
+            let converted = applyBorrow(reg, convertedValue, returnedState)
             returned = converted
         }
         if resultType.kind == .Slice && returned.ty.kind == .Vec {
             lexer.fail(ts, token, "U0001", "returning a vector as a slice view is outside this subset")
         }
         require(reg, ts, token, returned.ty, resultType)
-        if types.carriesBorrow(reg, returned.ty) { returnedSources(g, p, ts, expr, returned) }
+        if types.carriesBorrow(reg, returned.ty) { returnedSources(&g, p, ts, expr, returned) }
         if returned.ty.kind == .Unit {
             cleanTemps(&g, reg, 0)
             cleanLocals(&g, reg, 0)
@@ -4376,7 +4613,7 @@ fn signature(p: Program, ts: Vec[Token], reg: inout Registry, index: int) -> Str
         i += 1
     }
     if f.paramCount == 0 { params.push("void") }
-    let result = types.resolve(&reg, ts, f.result)
+    let result = types.resolveLocal(&reg, ts, f.result)
     return support.join5(support.join3("static ", types.cType(result), " sh_fn_"), support.decimal(index), "(", params, ")")
 }
 
@@ -4388,7 +4625,7 @@ fn containsType(items: []Type, ty: Type) -> bool {
 fn valueLayout(g: inout Generator, reg: Registry, ty: Type) {
     let name = types.cType(ty)
     if ty.kind == .Optional {
-        emit(&g, format("typedef struct { bool has; ${types.cType(types.element(reg, ty))} val; } ${name};"))
+        emit(&g, format("typedef struct ${name} { bool has; ${types.cType(types.element(reg, ty))} val; } ${name};"))
         return
     }
     if ty.kind == .Result {
@@ -4437,7 +4674,7 @@ fn valueLayout(g: inout Generator, reg: Registry, ty: Type) {
 }
 
 fn lifecyclePrototype(g: inout Generator, reg: Registry, ty: Type) {
-    if !types.owned(reg, ty) { return }
+    if !types.needsDrop(reg, ty) { return }
     let name = types.cType(ty)
     emit(&g, format("static void ${dropName(reg, ty)}(${name} *p);"))
     if types.cloneable(reg, ty) {
@@ -4446,7 +4683,7 @@ fn lifecyclePrototype(g: inout Generator, reg: Registry, ty: Type) {
 }
 
 fn valueLifecycle(g: inout Generator, reg: Registry, ty: Type) {
-    if !types.owned(reg, ty) { return }
+    if !types.needsDrop(reg, ty) { return }
     let name = types.cType(ty)
     emit(&g, format("static void ${dropName(reg, ty)}(${name} *p) {"))
     if ty.kind == .Optional {
@@ -4510,7 +4747,7 @@ fn valueLifecycle(g: inout Generator, reg: Registry, ty: Type) {
     } else if ty.kind == .Tuple {
         for field in 0..types.tupleCount(reg, ty) {
             let item = types.tupleElement(reg, ty, field)
-            if types.owned(reg, item) {
+            if types.needsDrop(reg, item) {
                 let cloned = cloneExpression(reg, item, format("p->f_${field}"), "line", "col")
                 emit(&g, format("out.f_${field} = ${cloned};"))
             }
@@ -4521,7 +4758,7 @@ fn valueLifecycle(g: inout Generator, reg: Registry, ty: Type) {
             emit(&g, format("case ${variant}:"))
             for field in 0..types.variantPayloadCount(reg, ty, variant) {
                 let item = types.variantField(reg, ty, variant, field).ty
-                if types.owned(reg, item) {
+                if types.needsDrop(reg, item) {
                     let cloned = cloneExpression(reg, item, format("p->payload.v_${variant}.f_${field}"), "line", "col")
                     emit(&g, format("out.payload.v_${variant}.f_${field} = ${cloned};"))
                 }
@@ -4532,7 +4769,7 @@ fn valueLifecycle(g: inout Generator, reg: Registry, ty: Type) {
     } else {
         for field in 0..reg.entries[ty.decl].fieldCount {
             let item = types.fieldOf(reg, ty.decl, field).ty
-            if types.owned(reg, item) {
+            if types.needsDrop(reg, item) {
                 let cloned = cloneExpression(reg, item, format("p->f_${field}"), "line", "col")
                 emit(&g, format("out.f_${field} = ${cloned};"))
             }
@@ -4602,6 +4839,31 @@ fn declarations(g: inout Generator, reg: Registry) {
     if reg.utf8Error { emit(&g, "typedef struct sh_utf8_error { int64_t offset; } sh_utf8_error;") }
     let layouts = types.layoutTypes(reg)
     var done: Vec[Type] = []
+    for ty in layouts {
+        if ty.kind == .Named && reg.entries[ty.decl].kind == .Enum && reg.entries[ty.decl].fieldCount == 0 {
+            valueLayout(&g, reg, ty)
+            done.push(ty)
+        } else { emit(&g, format("typedef struct ${types.cType(ty)} ${types.cType(ty)};")) }
+    }
+    var references: Vec[Type] = []
+    var referenceCount = 0
+    for ty in reg.unaries { if ty.kind == .Ref || ty.kind == .RefMut { referenceCount += 1 } }
+    while references.len() < referenceCount {
+        var progress = false
+        for ty in reg.unaries {
+            if (ty.kind == .Ref || ty.kind == .RefMut) && !containsType(references, ty) {
+                let child = types.element(reg, ty)
+                if (child.kind != .Ref && child.kind != .RefMut) || containsType(references, child) {
+                    var readonly = String{}
+                    if ty.kind == .Ref { readonly = "const ".toString() }
+                    emit(&g, format("typedef ${readonly}${types.cType(child)} *${types.cType(ty)};"))
+                    references.push(ty)
+                    progress = true
+                }
+            }
+        }
+        assert(progress)
+    }
     while done.len() < layouts.len() {
         var progress = false
         for ty in layouts {
@@ -4617,7 +4879,7 @@ fn declarations(g: inout Generator, reg: Registry) {
     // permit indirect cycles such as Node -> Vec[(String, Node)].
     for ty in done { lifecyclePrototype(&g, reg, ty) }
     for ty in reg.unaries {
-        if ty.kind == .Vec && types.owned(reg, types.element(reg, ty)) {
+        if ty.kind == .Vec && types.needsDrop(reg, types.element(reg, ty)) {
             emit(&g, format("static void ${dropName(reg, ty)}(yv_vec *p);"))
             if types.cloneable(reg, ty) {
                 emit(&g, format("static yv_vec sh_vec_clone_${vectorHelper(ty)}(const yv_vec *p, uint32_t line, uint32_t col);"))
@@ -4640,7 +4902,7 @@ fn declarations(g: inout Generator, reg: Registry) {
     emit(&g, "}")
     for ty in done { valueLifecycle(&g, reg, ty) }
     for ty in reg.unaries {
-        if ty.kind == .Vec && types.owned(reg, types.element(reg, ty)) { vectorLifecycle(&g, reg, ty) }
+        if ty.kind == .Vec && types.needsDrop(reg, types.element(reg, ty)) { vectorLifecycle(&g, reg, ty) }
         if ty.kind == .Heap { heapLifecycle(&g, reg, ty) }
     }
 }
@@ -4681,14 +4943,17 @@ pub fn generate(p: Program, ts: Vec[Token], filename: str) -> String {
     while i < p.functions.len() {
         let f = p.functions[i]
         g.file = f.file
-        g.result = types.resolve(&reg, ts, f.result)
+        g.blockEnd = lexicalBlockEnd(p, ts, f.bodyStart, f.bodyCount)
+        g.result = types.resolveLocal(&reg, ts, f.result)
         g.allowed = allowedSources(p, ts, &reg, i)
         var k = 0
         while k < f.paramCount {
             let param = p.params[f.paramStart + k]
             let ty = types.resolve(&reg, ts, param.ty)
-            declare(&g, ts, param.name, ty, param.byRef,
-                param.byRef || (types.owned(reg, ty) && !param.consuming), param.byRef)
+            declare(&g, p, ts, reg, param.name, ty, param.byRef,
+                param.byRef || (types.needsDrop(reg, ty) && !param.consuming), param.byRef)
+            g.locals[k].parameter = true
+            g.locals[k].consuming = param.consuming
             if param.byRef && ty.kind == .Slice {
                 lexer.fail(ts, param.name, "U0001", "inout slice parameters are outside this subset")
             }

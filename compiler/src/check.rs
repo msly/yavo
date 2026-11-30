@@ -531,6 +531,9 @@ struct LocalState {
 enum Loan {
     /// Points into this variable (an owned `String`/`Vec`, or a parameter).
     Local(LocalId),
+    /// Points into the actual C slot or one of its inline fields. Ordinary
+    /// parameters are C values too; `of parameter` cannot extend that slot.
+    Slot(LocalId),
     /// Points into a temporary that is dropped at the end of the statement.
     Temp,
 }
@@ -3804,6 +3807,7 @@ impl Checker<'_> {
             if a.ty.is_copy() && !a.ty.carries_borrow() {
                 ls.clear();
             }
+            let mut reported_locals = Vec::new();
             for l in ls {
                 match l {
                     Loan::Temp => {
@@ -3812,7 +3816,9 @@ impl Checker<'_> {
                             .note("store the value in a variable declared before the `scope`, then pass it");
                         ok = false;
                     }
-                    Loan::Local(s) if cx.locals[s].decl > cx.locals[scope].decl => {
+                    Loan::Local(s) | Loan::Slot(s) if cx.locals[s].decl > cx.locals[scope].decl => {
+                        if reported_locals.contains(&s) { continue; }
+                        reported_locals.push(s);
                         let sn = cx.locals[s].name.clone();
                         self.diags
                             .error("E0705", a.span, format!("a thread cannot borrow `{sn}`: it is declared inside the `scope` and dropped before the scope waits for its threads"))
@@ -4146,7 +4152,7 @@ impl Checker<'_> {
             loans.extend(self.storage_loans(h, cx));
         }
         let hit = loans.iter().any(|l| match *l {
-            Loan::Local(s) => s == recv || cx.locals[s].loans.contains(&Loan::Local(recv)),
+            Loan::Local(s) | Loan::Slot(s) => s == recv || cx.locals[s].loans.contains(&Loan::Local(recv)),
             Loan::Temp => false,
         });
         if hit {
@@ -4222,6 +4228,74 @@ impl Checker<'_> {
         }
     }
 
+    /// Types stored inside a value, including heap contents when requested.
+    /// An inline walk never follows a reference or a container's data pointer.
+    fn loan_members(&self, ty: Ty, heap: bool) -> Vec<Ty> {
+        match ty {
+            Ty::Struct(id) | Ty::Enum(id) => {
+                let d = &self.structs[id as usize];
+                d.fields.iter().map(|(_, t, _)| *t)
+                    .chain(d.variants.iter().flat_map(|v| v.fields.iter().map(|(_, t, _)| *t))).collect()
+            }
+            Ty::Opt(id) => vec![opt_inner(id)],
+            Ty::Tuple(id) => tuple_elems(id),
+            Ty::Res(id) => { let (a, b) = res_parts(id); vec![a, b] }
+            Ty::Box(id) if heap => vec![box_inner(id)],
+            Ty::Vec(id) | Ty::Deque(id) | Ty::Heap(id) | Ty::Arena(id) if heap => vec![vec_elem(id)],
+            Ty::Slice(id) if heap => vec![slice_elem(id)],
+            Ty::Map(id) | Ty::Set(id) if heap => { let (k, v) = map_parts(id); vec![k, v] }
+            _ => Vec::new(),
+        }
+    }
+
+    /// References can name inline C storage. Text and slice data are created
+    /// only from static/heap buffers; their elements may still contain refs.
+    fn carries_slot(&self, ty: Ty, seen: &mut Vec<Ty>) -> bool {
+        if matches!(ty, Ty::Ref(_) | Ty::RefMut(_) | Ty::Dyn(_) | Ty::Sync(_) | Ty::Error) {
+            return true;
+        }
+        if matches!(ty, Ty::Int(_) | Ty::Float(_) | Ty::Bool | Ty::Str | Ty::String | Ty::Unit | Ty::Id(_)) {
+            return false;
+        }
+        if seen.contains(&ty) { return false; }
+        seen.push(ty);
+        self.loan_members(ty, true).iter().any(|t| self.carries_slot(*t, seen))
+    }
+
+    fn inline_contains(&self, ty: Ty, target: Ty, seen: &mut Vec<Ty>) -> bool {
+        if ty == target { return true; }
+        if seen.contains(&ty) { return false; }
+        seen.push(ty);
+        self.loan_members(ty, false).iter().any(|t| self.inline_contains(*t, target, seen))
+    }
+
+    fn result_may_address_inline(&self, source: Ty, result: Ty, seen: &mut Vec<Ty>) -> bool {
+        if seen.contains(&result) { return false; }
+        seen.push(result);
+        match result {
+            Ty::Ref(id) => self.inline_contains(source, ref_inner(id), &mut Vec::new()),
+            Ty::RefMut(id) => self.inline_contains(source, ref_mut_inner(id), &mut Vec::new()),
+            Ty::Dyn(_) | Ty::Sync(_) | Ty::Error => true,
+            _ => self.loan_members(result, true).iter()
+                .any(|t| self.result_may_address_inline(source, *t, seen)),
+        }
+    }
+
+    /// Drop only a descriptor-address dependence that cannot describe this
+    /// result. `of` does not distinguish equal-type inline/heap projections, so
+    /// those remain conservative. Reference-bearing contents (e.g. Vec[&T])
+    /// keep all Slots: a contained reference may already point into a slot.
+    fn derived_loans(&self, source: Ty, result: Ty, mut loans: Vec<Loan>) -> Vec<Loan> {
+        if !loans.iter().any(|loan| matches!(loan, Loan::Slot(_))) { return loans; }
+        let source = match source { Ty::Ref(id) => ref_inner(id), Ty::RefMut(id) => ref_mut_inner(id), t => t };
+        let content_only = !self.carries_slot(result, &mut Vec::new());
+        if content_only || (!self.carries_slot(source, &mut Vec::new())
+            && !self.result_may_address_inline(source, result, &mut Vec::new())) {
+            loans.retain(|loan| !matches!(loan, Loan::Slot(_)));
+        }
+        loans
+    }
+
     /// The variables a value of a borrow-carrying type points into.
     fn loans_of(&self, h: &HExpr, cx: &FnCx) -> Vec<Loan> {
         // InoutPlace carries an address although its HIR type is the target's
@@ -4230,7 +4304,12 @@ impl Checker<'_> {
             return Vec::new();
         }
         if let Some(loans) = &h.result_loans {
-            return loans.clone();
+            let mut loans = loans.clone();
+            if !matches!(h.kind, HExprKind::InoutPlace(_)) && loans.iter().any(|loan| matches!(loan, Loan::Slot(_)))
+                && !self.carries_slot(h.ty, &mut Vec::new()) {
+                loans.retain(|loan| !matches!(loan, Loan::Slot(_)));
+            }
+            return loans;
         }
         let ret = h.ty;
         let recv_loans = |r: &HExpr| -> Vec<Loan> {
@@ -4272,7 +4351,7 @@ impl Checker<'_> {
                 _ => self.loans_of(r, cx),
             }
         };
-        match &h.kind {
+        let mut loans = match &h.kind {
             HExprKind::Local(id) | HExprKind::Move(id) => cx.locals[*id].value_loans.as_ref().unwrap_or(&cx.locals[*id].loans).clone(),
             HExprKind::LetTemp { value, .. } => self.loans_of(value, cx),
             // A guard is `of` its mutex (stdlib contract §6).
@@ -4282,10 +4361,16 @@ impl Checker<'_> {
             HExprKind::InoutPlace(p) => {
                 let mut out = if cx.locals[p.local].name.starts_with("$receiver") { Vec::new() } else { vec![Loan::Local(p.local)] };
                 out.extend(cx.locals[p.local].loans.iter().copied());
+                let local = &cx.locals[p.local];
+                if local.kind != LocalKind::InoutParam && !matches!(local.ty, Ty::RefMut(_)) && !p.path.contains(&BOX_STEP) {
+                    out.push(Loan::Slot(p.local));
+                } else if p.path.contains(&BOX_STEP) {
+                    out = self.derived_loans(local.ty, Ty::Ref(ref_of(p.ty)), out);
+                }
                 out
             }
             HExprKind::Deref(inner) => self.loans_of(inner, cx),
-            HExprKind::AddrOf(inner) => self.storage_loans(inner, cx),
+            HExprKind::AddrOf(inner) => self.address_loans(inner, h.ty, cx),
             HExprKind::SliceOf(inner) => match inner.kind {
                 HExprKind::Local(_) | HExprKind::Field { .. } | HExprKind::Deref(_) | HExprKind::Unbox(_) => {
                     self.storage_loans(inner, cx)
@@ -4323,8 +4408,10 @@ impl Checker<'_> {
             HExprKind::Pop(p) | HExprKind::DequePop { place: p, .. } => cx.locals[p.local].loans.clone(),
             HExprKind::Take(p) | HExprKind::Replace(p, _) => cx.locals[p.local].loans.clone(),
             // `get` borrows the map's slot; `getCopy` copies a value that keeps the elements' loans.
-            HExprKind::MapRead { op: MapRead::Get, recv, .. } => self.storage_loans(recv, cx),
-            HExprKind::ArenaRead { op: MapRead::Get, recv, .. } => self.storage_loans(recv, cx),
+            HExprKind::MapRead { op: MapRead::Get, recv, .. }
+            | HExprKind::ArenaRead { op: MapRead::Get, recv, .. } => {
+                self.derived_loans(recv.ty, h.ty, self.storage_loans(recv, cx))
+            }
             HExprKind::ArenaRead { recv, .. } => self.loans_of(recv, cx),
             HExprKind::MapRead { recv, .. } => self.loans_of(recv, cx),
             HExprKind::MapWrite { op: MapWrite::GetMut, place, .. }
@@ -4333,7 +4420,7 @@ impl Checker<'_> {
                 // returned by getMut belongs to its actual Map/Guard sources.
                 let mut out = if cx.locals[place.local].name.starts_with("$receiver") { Vec::new() } else { vec![Loan::Local(place.local)] };
                 out.extend(cx.locals[place.local].loans.iter().copied());
-                out
+                self.derived_loans(place.ty, h.ty, out)
             }
             HExprKind::MapWrite { place, .. } => cx.locals[place.local].loans.clone(),
             HExprKind::ArenaWrite { place, .. } => cx.locals[place.local].loans.clone(),
@@ -4350,7 +4437,9 @@ impl Checker<'_> {
                 out
             }
             // `&v[i]` points into `v`'s storage (and into whatever `v`'s elements point into).
-            HExprKind::Index { base, .. } if matches!(h.ty, Ty::Ref(_) | Ty::RefMut(_)) => self.storage_loans(base, cx),
+            HExprKind::Index { base, .. } if matches!(h.ty, Ty::Ref(_) | Ty::RefMut(_)) => {
+                self.derived_loans(base.ty, h.ty, self.storage_loans(base, cx))
+            }
             // A view of a view points where it points; a view of owned data borrows its storage.
             HExprKind::SliceRange { base, .. } => match (base.ty, &base.kind) {
                 (Ty::Str | Ty::Slice(_), _) => self.loans_of(base, cx),
@@ -4391,7 +4480,7 @@ impl Checker<'_> {
                 let mut out = Vec::new();
                 for i in picked {
                     if let Some(a) = args.get(i) {
-                        for l in recv_loans(a) {
+                        for l in self.derived_loans(a.ty, h.ty, recv_loans(a)) {
                             if !out.contains(&l) {
                                 out.push(l);
                             }
@@ -4401,6 +4490,30 @@ impl Checker<'_> {
                 out
             }
             _ => Vec::new(),
+        };
+        if !matches!(h.kind, HExprKind::InoutPlace(_)) && loans.iter().any(|loan| matches!(loan, Loan::Slot(_)))
+            && !self.carries_slot(h.ty, &mut Vec::new()) {
+            loans.retain(|loan| !matches!(loan, Loan::Slot(_)));
+        }
+        loans
+    }
+
+    /// Taking an address follows inline fields; indexing and unboxing cross
+    /// into another allocation. Dereferencing a reference preserves its exact
+    /// pointee origins, including a Slot received from an earlier `&local`.
+    fn address_loans(&self, h: &HExpr, result: Ty, cx: &FnCx) -> Vec<Loan> {
+        match &h.kind {
+            HExprKind::Local(id) => {
+                let mut out = self.storage_loans(h, cx);
+                if cx.locals[*id].kind != LocalKind::InoutParam { out.push(Loan::Slot(*id)); }
+                out
+            }
+            HExprKind::Field { base, .. } => self.address_loans(base, result, cx),
+            HExprKind::Deref(inner) => self.loans_of(inner, cx),
+            HExprKind::Unbox(base) | HExprKind::Index { base, .. } => {
+                self.derived_loans(base.ty, result, self.storage_loans(base, cx))
+            }
+            _ => self.storage_loans(h, cx),
         }
     }
 
@@ -4452,9 +4565,9 @@ impl Checker<'_> {
         for loan in &loans {
             let reason = match *loan {
                 Loan::Temp => Some("a temporary is dropped before this expression's result can be used".to_string()),
-                Loan::Local(id) if cx.locals[id].depth > surviving_depth =>
+                Loan::Local(id) | Loan::Slot(id) if cx.locals[id].depth > surviving_depth =>
                     Some(format!("`{}` is dropped before this expression's result can be used", cx.locals[id].name)),
-                Loan::Local(_) => None,
+                Loan::Local(_) | Loan::Slot(_) => None,
             };
             if let Some(reason) = reason {
                 self.diags.error("E0305", value.span, format!("this value keeps a borrow, but {reason}"))
@@ -4474,6 +4587,7 @@ impl Checker<'_> {
     /// Records that variable `v` now points into `loans`; each source must live at least as
     /// long as `v` (semantic table E4).
     fn store_loans(&mut self, cx: &mut FnCx, v: LocalId, loans: Vec<Loan>, span: Span, replace: bool) {
+        let mut reported_locals = Vec::new();
         for l in &loans {
             match *l {
                 Loan::Temp => {
@@ -4481,7 +4595,9 @@ impl Checker<'_> {
                         .error("E0305", span, "this value points into a temporary that is dropped at the end of the statement")
                         .note("store the owned value in a variable first, then take the view from it");
                 }
-                Loan::Local(s) if !Self::outlives(cx, s, v) => {
+                Loan::Local(s) | Loan::Slot(s) if !Self::outlives(cx, s, v) => {
+                    if reported_locals.contains(&s) { continue; }
+                    reported_locals.push(s);
                     let (sn, vn) = (cx.locals[s].name.clone(), cx.locals[v].name.clone());
                     if cx.locals[s].guard {
                         self.diags
@@ -4493,7 +4609,7 @@ impl Checker<'_> {
                             .note(format!("declare `{sn}` before `{vn}`, in the same or an enclosing block"));
                     }
                 }
-                Loan::Local(_) => {}
+                Loan::Local(_) | Loan::Slot(_) => {}
             }
         }
         // A loan of a temporary has been reported here; copies of `v` do not report it again.
@@ -4679,10 +4795,18 @@ impl Checker<'_> {
     /// A returned borrow may only point into parameters listed after `of` (O2).
     fn check_returned(&mut self, h: &HExpr, cx: &FnCx) {
         let Some(names) = &cx.ret_of else { return };
+        let mut reported_locals = Vec::new();
         for l in self.loans_of(h, cx) {
             match l {
                 Loan::Temp => {
                     self.diags.error("E0303", h.span, "the returned value points into a temporary that is dropped here");
+                }
+                Loan::Slot(id) => {
+                    if reported_locals.contains(&id) { continue; }
+                    reported_locals.push(id);
+                    self.diags.error("E0303", h.span,
+                        format!("the returned value points into the local storage of `{}`, which ends when this function returns", cx.locals[id].name))
+                        .note("return an owned value, the caller's referenced data, or an `inout` parameter's place");
                 }
                 Loan::Local(id) => {
                     let local = &cx.locals[id];
@@ -4696,6 +4820,8 @@ impl Checker<'_> {
                     if is_param && names.contains(&local.name) {
                         continue;
                     }
+                    if reported_locals.contains(&id) { continue; }
+                    reported_locals.push(id);
                     let d = self.diags.error(
                         "E0303",
                         h.span,

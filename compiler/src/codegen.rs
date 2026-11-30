@@ -2373,7 +2373,7 @@ impl Gen {
                 }
             }
             HExprKind::AddrOf(inner) => {
-                let p = self.expr(inner, f);
+                let p = self.address_lvalue(inner, f);
                 format!("(&{p})")
             }
             HExprKind::Field { base, field } => {
@@ -2521,8 +2521,10 @@ impl Gen {
                 let i = self.expr(index, f);
                 let at = pos(e.at);
                 let text = match base.ty {
-                    // A non-copyable element is read in place: the value is a pointer into `v`.
-                    Ty::Vec(_) | Ty::Slice(_) if matches!(e.ty, Ty::Ref(_) | Ty::RefMut(_)) => {
+                    // Borrowing a slot adds a reference layer to its element type.
+                    // A Copy reference element is already the result type: read the
+                    // pointer stored in the slot instead of returning its address.
+                    Ty::Vec(_) | Ty::Slice(_) if seq_elem(base.ty).is_some_and(|element| element != e.ty) => {
                         let et = seq_elem(base.ty).expect("a sequence").c_name();
                         format!("(({et} *)yv_vec_at(&{b}, (int64_t)sizeof({et}), (int64_t){i}, {at}))")
                     }
@@ -2705,6 +2707,48 @@ impl Gen {
     /// argument, a return value or a vector element. Moving a local empties it (see `Move`).
     fn owned(&mut self, e: &HExpr, f: &HFn) -> String {
         self.expr(e, f)
+    }
+
+    /// The storage named by `&e`, before ordinary expression lowering copies
+    /// Copy elements into C temporaries. Field projection keeps that same
+    /// lvalue; the base and index are evaluated once in source order.
+    fn address_lvalue(&mut self, e: &HExpr, f: &HFn) -> String {
+        match &e.kind {
+            HExprKind::Field { base, field } => {
+                let b = self.address_lvalue(base, f);
+                if let Ty::Tuple(_) = base.ty {
+                    format!("({b}).f{field}")
+                } else {
+                    let Ty::Struct(id) = base.ty else { unreachable!() };
+                    format!("({b}).f_{}", self.fields[&id][*field].0)
+                }
+            }
+            HExprKind::Index { base, index } => {
+                let b = self.borrowed(base, f);
+                let i = self.expr(index, f);
+                let at = pos(e.at);
+                match base.ty {
+                    Ty::Vec(_) | Ty::Slice(_) => {
+                        let et = seq_elem(base.ty).expect("a sequence").c_name();
+                        format!("(*({et} *)yv_vec_at(&{b}, (int64_t)sizeof({et}), (int64_t){i}, {at}))")
+                    }
+                    Ty::String | Ty::Str => {
+                        let view = if base.ty == Ty::String { format!("yv_string_view(&{b})") } else { b };
+                        let view = self.bind(Ty::Str, &view);
+                        self.line(&format!("(void)yv_str_at({view}, (int64_t){i}, {at});"));
+                        format!("(((const uint8_t *){view}.ptr)[{i}])")
+                    }
+                    _ => unreachable!(),
+                }
+            }
+            HExprKind::Local(_) | HExprKind::Deref(_) | HExprKind::Unbox(_) => self.expr(e, f),
+            _ => {
+                // Literal/temporary borrows are valid for the statement. The
+                // checker prevents their address from escaping its lifetime.
+                let value = self.borrowed(e, f);
+                self.bind(e.ty, &value)
+            }
+        }
     }
 
     /// The value of `e` where it is only borrowed. An owned temporary (a call result, a

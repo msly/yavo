@@ -1,0 +1,124 @@
+{
+  "schema": "yavo-references57-type-review-cases/1",
+  "status": "reference_checks_frozen_candidate_pending",
+  "description": "Five concrete permission/reborrow regressions found during independent review; source bytes and expected diagnostics are frozen. Candidate qualification is recorded separately.",
+  "reference": {
+    "path": "/data1/workspace/github/workspace/yavo-batch56/compiler/target/release/yavo",
+    "sha256": "d659cda89aae80dc27f8e22e204a55ae145791c19e62e94a17f3b2f43dbb6adf"
+  },
+  "preparation": {
+    "path": "compiler/target/batch57/move-review/stage0-reborrow-controls.json",
+    "sha256": "58584ebbb9d245869fc3a3fe82ea32e3819327b281bb43889f7b9adf018518af"
+  },
+  "cases": [
+    {
+      "id": "references57_type_review_reject_untyped_borrow",
+      "kind": "reject",
+      "file": "references57/type-review-reject-untyped-borrow.yv",
+      "source_sha256": "eb280b53a426fea9091534382a390c37c50ddb4e7ac513b1a56eb5a04252c481",
+      "source_bytes": 49,
+      "reason": "A bare address expression without a permission-bearing expected type must report E0004 rather than infer a shared reference.",
+      "candidate_verified": false,
+      "candidate_status": "pending-final-receipt",
+      "reference_check": {
+        "exit": 1,
+        "codes": [
+          "E0004"
+        ],
+        "stdout": "{\"diagnostics\":[{\"code\":\"E0004\",\"column\":10,\"end_column\":12,\"end_line\":3,\"file\":\"/data1/workspace/github/workspace/yavo-batch57/compiler/target/batch57/move-review/reject_untyped_borrow.yv\",\"fixes\":[],\"line\":3,\"message\":\"a borrow needs a type that says whether it is read-only or writable\",\"notes\":[\"write the type, e.g. `let p: &int = &x` or `let p: &inout int = &x`\"],\"primary\":{\"column\":10,\"end\":34,\"end_column\":12,\"end_line\":3,\"file\":\"/data1/workspace/github/workspace/yavo-batch57/compiler/target/batch57/move-review/reject_untyped_borrow.yv\",\"line\":3,\"start\":32},\"severity\":\"ERROR\"}],\"error_count\":1,\"file\":\"/data1/workspace/github/workspace/yavo-batch57/compiler/target/batch57/move-review/reject_untyped_borrow.yv\",\"schema\":\"yavo-diagnostics/p0\",\"source_sha256\":\"eb280b53a426fea9091534382a390c37c50ddb4e7ac513b1a56eb5a04252c481\",\"warning_count\":0}\n",
+        "stderr": ""
+      },
+      "diagnostic": "E0004",
+      "reference_diagnostic": "E0004",
+      "expected_exit": 1
+    },
+    {
+      "id": "references57_type_review_accept_shared_reborrow",
+      "kind": "run",
+      "file": "references57/type-review-accept-shared-reborrow.yv",
+      "source_sha256": "3e7633f8eee25fdaa2433c3ec6447fd02927c123c94cf08a1061cdf2a0f0a1b5",
+      "source_bytes": 74,
+      "reason": "A shared borrow of an existing shared reference addresses its pointee after one implicit dereference.",
+      "candidate_verified": false,
+      "candidate_status": "pending-final-receipt",
+      "reference_check": {
+        "exit": 0,
+        "codes": [],
+        "stdout": "{\"diagnostics\":[],\"error_count\":0,\"file\":\"/data1/workspace/github/workspace/yavo-batch57/compiler/target/batch57/move-review/accept_shared_reborrow.yv\",\"schema\":\"yavo-diagnostics/p0\",\"source_sha256\":\"3e7633f8eee25fdaa2433c3ec6447fd02927c123c94cf08a1061cdf2a0f0a1b5\",\"warning_count\":0}\n",
+        "stderr": ""
+      },
+      "stdout": "1\n",
+      "stderr": "",
+      "expected_exit": 0,
+      "output_basis": "Handwritten from source before execution."
+    },
+    {
+      "id": "references57_type_review_reject_extra_shared_reference_layer",
+      "kind": "reject",
+      "file": "references57/type-review-reject-extra-shared-reference-layer.yv",
+      "source_sha256": "f3eef13f23f505475e5604ff2e67294df780da75fc0f45e4ff10e7062d1129dc",
+      "source_bytes": 75,
+      "reason": "Address-of performs one implicit dereference and cannot introduce an extra shared reference layer rejected by stage0.",
+      "candidate_verified": false,
+      "candidate_status": "pending-final-receipt",
+      "reference_check": {
+        "exit": 1,
+        "codes": [
+          "E0001"
+        ],
+        "stdout": "{\"diagnostics\":[{\"code\":\"E0001\",\"column\":18,\"end_column\":20,\"end_line\":4,\"file\":\"/data1/workspace/github/workspace/yavo-batch57/compiler/target/batch57/move-review/reject_extra_shared_reference_layer.yv\",\"fixes\":[],\"line\":4,\"message\":\"mismatched types: expected `&&int`, found `&int`\",\"notes\":[],\"primary\":{\"column\":18,\"end\":60,\"end_column\":20,\"end_line\":4,\"file\":\"/data1/workspace/github/workspace/yavo-batch57/compiler/target/batch57/move-review/reject_extra_shared_reference_layer.yv\",\"line\":4,\"start\":58},\"severity\":\"ERROR\"}],\"error_count\":1,\"file\":\"/data1/workspace/github/workspace/yavo-batch57/compiler/target/batch57/move-review/reject_extra_shared_reference_layer.yv\",\"schema\":\"yavo-diagnostics/p0\",\"source_sha256\":\"f3eef13f23f505475e5604ff2e67294df780da75fc0f45e4ff10e7062d1129dc\",\"warning_count\":0}\n",
+        "stderr": ""
+      },
+      "diagnostic": "E0001",
+      "reference_diagnostic": "E0001",
+      "expected_exit": 1
+    },
+    {
+      "id": "references57_type_review_accept_mutable_reborrow_release",
+      "kind": "run",
+      "file": "references57/type-review-accept-mutable-reborrow-release.yv",
+      "source_sha256": "ec46227a2d704c9f89bc2c4319eb05c4601042bc1012564f25088d2fed0ab55e",
+      "source_bytes": 103,
+      "reason": "A child mutable reborrow may update its pointee; after its last use the parent handle can update it again.",
+      "candidate_verified": false,
+      "candidate_status": "pending-final-receipt",
+      "reference_check": {
+        "exit": 0,
+        "codes": [],
+        "stdout": "{\"diagnostics\":[],\"error_count\":0,\"file\":\"/data1/workspace/github/workspace/yavo-batch57/compiler/target/batch57/move-review/accept_mutable_reborrow_release.yv\",\"schema\":\"yavo-diagnostics/p0\",\"source_sha256\":\"ec46227a2d704c9f89bc2c4319eb05c4601042bc1012564f25088d2fed0ab55e\",\"warning_count\":0}\n",
+        "stderr": ""
+      },
+      "stdout": "3\n",
+      "stderr": "",
+      "expected_exit": 0,
+      "output_basis": "Handwritten from source before execution."
+    },
+    {
+      "id": "references57_type_review_reject_mutable_reborrow_parent_early_use",
+      "kind": "reject",
+      "file": "references57/type-review-reject-mutable-reborrow-parent-early-use.yv",
+      "source_sha256": "6c00707c8bc47bc99de4036caa69137e523af814ac332538a23a3d99fc954bbf",
+      "source_bytes": 103,
+      "reason": "A parent mutable handle remains pinned while its child reborrow will still be used.",
+      "candidate_verified": false,
+      "candidate_status": "pending-final-receipt",
+      "reference_check": {
+        "exit": 1,
+        "codes": [
+          "E0102"
+        ],
+        "stdout": "{\"diagnostics\":[{\"code\":\"E0102\",\"column\":2,\"end_column\":4,\"end_line\":5,\"file\":\"/data1/workspace/github/workspace/yavo-batch57/compiler/target/batch57/move-review/reject_mutable_reborrow_parent_early_use.yv\",\"fixes\":[],\"line\":5,\"message\":\"cannot write through `p` while `q` still points into it\",\"notes\":[\"`q` is used again on line 6\"],\"primary\":{\"column\":2,\"end\":74,\"end_column\":4,\"end_line\":5,\"file\":\"/data1/workspace/github/workspace/yavo-batch57/compiler/target/batch57/move-review/reject_mutable_reborrow_parent_early_use.yv\",\"line\":5,\"start\":72},\"severity\":\"ERROR\"}],\"error_count\":1,\"file\":\"/data1/workspace/github/workspace/yavo-batch57/compiler/target/batch57/move-review/reject_mutable_reborrow_parent_early_use.yv\",\"schema\":\"yavo-diagnostics/p0\",\"source_sha256\":\"6c00707c8bc47bc99de4036caa69137e523af814ac332538a23a3d99fc954bbf\",\"warning_count\":0}\n",
+        "stderr": ""
+      },
+      "diagnostic": "E0102",
+      "reference_diagnostic": "E0102",
+      "expected_exit": 1
+    }
+  ],
+  "summary": {
+    "cases": 5,
+    "run": 2,
+    "semantic_reject": 3,
+    "normal_products_expected": 4
+  }
+}

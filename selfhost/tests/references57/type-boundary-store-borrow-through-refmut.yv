@@ -1,0 +1,7 @@
+fn identity(values: inout Vec[str]) -> &inout Vec[str] of values { return &values }
+fn main() {
+    let owner = "text".toString()
+    var values: Vec[str] = []
+    let p = identity(&values)
+    p.push(owner.trim())
+}

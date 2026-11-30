@@ -1,6 +1,6 @@
 {
   "schema": "yavo-sh3-progress/1",
-  "recorded_at_utc": "2026-11-30T13:03:11.324001+00:00",
+  "recorded_at_utc": "2026-11-30T13:05:10.282059+00:00",
   "baseline_commit": "f0183c07195c658de0d0fc859d79406b53893655",
   "baseline_target_completion_batches": [
     65,
@@ -11,7 +11,7 @@
     {
       "id": "SH3-01",
       "name": "用户 enum＋通用 match",
-      "acceptance": "第53批通用enum/match与Error合流、第55批组合字段及拥有载荷已交付；通用引用、多个局部来源与精确借用收口仍待验收",
+      "acceptance": "第53批通用enum/match与Error合流、第55批组合字段及拥有载荷、第57批引用与多局部来源已交付；共同模式载荷别名、临时投影和精确借用闭包仍待完整验收",
       "baseline_estimate_batches": [
         53,
         55
@@ -20,10 +20,17 @@
       "completed_batch": null,
       "completion_evidence": null,
       "current_estimate_completion_batches": [
-        57,
+        58,
         58
       ],
-      "schedule_deviation": "Original 53-55 window missed; reference/provenance closure remains. Do not count partial composite delivery as package completion."
+      "schedule_deviation": "Original 53-55 window missed. Batch57 delivered references and multi-origin state, but implicit owned-pattern aliases and temporary-projection boundaries remain; target batch58 with explicit package evidence. Preserve original global 65-66 window.",
+      "delivered_through_batch57": "通用Ref/RefMut、来源集合及移动/析构分离完成本机资格；patterns53最终59/59，不能据此关闭全部精确来源范围",
+      "remaining_scope": [
+        "owned pattern payload implicit alias",
+        "temporary owned projection in match",
+        "complete precision and package acceptance evidence"
+      ],
+      "closure_review": "compiler/validation/batch57-sh3-closure-2026-11-30.json"
     },
     {
       "id": "SH3-02",
@@ -37,7 +44,19 @@
       "completed_batch": null,
       "completion_evidence": null,
       "delivered_through_batch55": "递归Optional/Result载荷、字段/容器组合及参数借用；剩余通用take/replace/swap、catch表达式及精确来源边界",
-      "delivered_through_batch56": "通用take/replace/swap、catch表达式、拥有Optional循环及完整来源快照；多local owner/引用边界仍待收口"
+      "delivered_through_batch56": "通用take/replace/swap、catch表达式、拥有Optional循环及完整来源快照；多local owner/引用边界仍待收口",
+      "delivered_through_batch57": "通用引用与多来源基础完成本机资格；options56最终31/31，仍有更早的拥有Optional tuple载荷隐式别名U",
+      "current_estimate_completion_batches": [
+        58,
+        58
+      ],
+      "schedule_deviation": "Original 54-57 window has been reached without full package closure; estimated closure is batch58 after the shared owned-payload alias mechanism and explicit Optional-unit scope are resolved.",
+      "remaining_scope": [
+        "owned Optional tuple payload implicit alias",
+        "explicit acceptance scope for Optional unit",
+        "complete package evidence"
+      ],
+      "closure_review": "compiler/validation/batch57-sh3-closure-2026-11-30.json"
     },
     {
       "id": "SH3-03",
@@ -50,7 +69,17 @@
       "status": "open",
       "completed_batch": null,
       "completion_evidence": null,
-      "delivered_through_batch55": "支持范围内元数、Copy/拥有成员、解构、容器、参数/返回与析构；引用及多个本地拥有者视图边界仍需收口"
+      "delivered_through_batch55": "支持范围内元数、Copy/拥有成员、解构、容器、参数/返回与析构；引用及多个本地拥有者视图边界仍需收口",
+      "delivered_through_batch57": "引用、多本地来源及线性移动已完成本机资格；tuples55最终36/36无U，完整stage0范围和跨包模式载荷别名归属仍需验收闭合",
+      "current_estimate_completion_batches": [
+        58,
+        58
+      ],
+      "remaining_scope": [
+        "complete stage0-supported tuple acceptance binding",
+        "shared owned tuple payload alias closure"
+      ],
+      "closure_review": "compiler/validation/batch57-sh3-closure-2026-11-30.json"
     },
     {
       "id": "SH3-04",
@@ -177,37 +206,79 @@
       "qualification": "local_and_three_native_core_passed",
       "tested_commit": "e80ac31878f6dcd9f6fb806f0338a4f4d24b3e6b",
       "ci_run_id": 46421823045
+    },
+    {
+      "batch": 57,
+      "accepted_paths": 175,
+      "reference_accepted_paths": 394,
+      "coverage_percent": 44.4162,
+      "accepted_module_graphs": 88,
+      "reference_module_graphs": 224,
+      "source": "compiler/validation/batch57-sh3-closure-2026-11-30.json",
+      "qualification": "local_final_core_passed_three_native_core_pending"
     }
   ],
   "current_batch": {
-    "batch": 56,
-    "status": "three_native_core_passed",
-    "accepted_paths": 165,
-    "accepted_module_graphs": 82,
+    "batch": 57,
+    "status": "local_final_core_passed_native_core_pending",
+    "accepted_paths": 175,
+    "accepted_module_graphs": 88,
+    "added_paths": 10,
+    "added_module_graphs": 6,
     "stage0_reclassifications": {
       "added": [],
       "removed": []
     },
-    "schedule_note": "General Optional/Result place updates and control flow delivered; references and owner-set closure next. Preserve original 65-66 completion estimate and the recorded SH3-01 slip.",
-    "tested_commit": "e80ac31878f6dcd9f6fb806f0338a4f4d24b3e6b",
-    "ci_run_id": 46421823045,
-    "ci_conclusion": "success",
-    "upstream_batch55_full": {
-      "status": "passed",
-      "producer_commit": "f457b85c5b36ab035fcac982fd6365943df19758",
-      "run_id": 46408092382,
-      "evidence": {
-        "path": "compiler/validation/batch55-full-archives-2026-11-30.json",
-        "bytes": 773122,
-        "sha256": "5695351237dc031cb8094dff42f0007f26e8743087a1eb948f2f216821526226"
-      }
+    "selfhost_original_regressions": [],
+    "qualification": {
+      "core_passed": 158,
+      "core_total": 158,
+      "auxiliary_passed": 13,
+      "classification_direct": 1309,
+      "classification_assembled": 3,
+      "assembled_core_runtime_cases": 2,
+      "additional_assembled_case": "diagnostic_original_source check-only stage0/1/2; runtime remains Full",
+      "calibration": {
+        "passed": 504,
+        "failed": 0,
+        "skipped": 3
+      },
+      "original_graphs": 6,
+      "original_products": 12
     },
-    "native_evidence": {
-      "path": "compiler/validation/batch56-native-core-2026-11-30.json",
-      "bytes": 147465,
-      "sha256": "17656d9ca27eb4ff2031d9f90b924edcb943dce6edf4bca086846087592c744d"
-    }
+    "schedule_note": "SH3-01 original53-55 delay remains; SH3-02 original54-57 window reached without complete closure. Current target for their remaining alias/lifetime scope is58. Preserve original65-66 global window.",
+    "native_core_dependencies": [
+      "batch55 Full completed",
+      "batch56 Core completed"
+    ],
+    "closure_evidence": {
+      "path": "compiler/validation/batch57-sh3-closure-2026-11-30.json",
+      "bytes": 15983,
+      "sha256": "ed020bc33bd7f2faa26978a77f083339ca331e751ac988585849e897c75e6827"
+    },
+    "tested_commit": null,
+    "ci_run_id": null,
+    "ci_conclusion": null,
+    "prior_native_qualifications": [
+      {
+        "batch": 55,
+        "producer_commit": "f457b85c5b36ab035fcac982fd6365943df19758",
+        "run_id": 46408092382,
+        "report": "compiler/validation/batch55-full-archives-2026-11-30.json"
+      },
+      {
+        "batch": 56,
+        "producer_commit": "e80ac31878f6dcd9f6fb806f0338a4f4d24b3e6b",
+        "run_id": 46421823045,
+        "report": "compiler/validation/batch56-native-core-2026-11-30.json"
+      }
+    ]
   },
   "report_line_template": "SH-3工作包：已完成{completed}/8、剩余{remaining}；原稿覆盖：51批125/394→52批125/394→53批135/394→本批{accepted}/394。",
-  "denominator_rule": "Keep original 622 source paths and the historical 394 accepted-reference denominator. Record any stage0 correctness reclassification separately; never rewrite historical coverage."
+  "denominator_rule": "Keep original 622 source paths and the historical 394 accepted-reference denominator. Record any stage0 correctness reclassification separately; never rewrite historical coverage.",
+  "cost_experiment": {
+    "status": "paused_by_user",
+    "api_key_required": false,
+    "blocks_selfhost_delivery": false
+  }
 }

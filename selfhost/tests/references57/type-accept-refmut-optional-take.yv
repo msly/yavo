@@ -1,0 +1,8 @@
+fn main() {
+ var n = 1
+ let p: &inout int = &n
+ var option = some(p)
+ if let q = take(&option) { *q += 2 }
+ println(option.isSome())
+ println(n)
+}

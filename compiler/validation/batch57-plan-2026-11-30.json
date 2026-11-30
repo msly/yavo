@@ -1,0 +1,3795 @@
+{
+  "schema": "yavo-batch57-plan/1",
+  "recorded_at_utc": "2026-11-30T10:14:38.312782+00:00",
+  "baseline_commit": "ee931eb0946efb63892eab0d8d0c74abe6b3c252",
+  "baseline_actual": {
+    "paths": 165,
+    "denominator": 394,
+    "graphs": 82,
+    "graph_denominator": 224
+  },
+  "baseline_sweep": {
+    "path": "../yavo-batch56/compiler/target/ci/selfhost-batch56-core-01/subset-sweep.json",
+    "bytes": 1295168,
+    "sha256": "1cfcab4bddb8fbcbaf30e4d4f7ac69831df52748a49cc38c5b163b688ee8dbdb",
+    "compiler_sha256": {
+      "stage0": "d659cda89aae80dc27f8e22e204a55ae145791c19e62e94a17f3b2f43dbb6adf",
+      "selfhost": "9ffdfd276b94819206fa3d072cf3c70f63217ebb0bf2dc7d0d56e973f9841c5d",
+      "analyzer": "d659cda89aae80dc27f8e22e204a55ae145791c19e62e94a17f3b2f43dbb6adf"
+    }
+  },
+  "method": "Postprocess the frozen batch56 actual check and AST/HIR results: include every observed mapped first diagnostic alongside structural blockers, and preserve unmapped first diagnostics even if other blockers exist. No compilation was rerun for this planning estimate.",
+  "selected_plan": {
+    "name": "references_and_borrow_provenance",
+    "features": [
+      "borrow_last_use",
+      "map_borrow",
+      "multiple_local_borrow_owners",
+      "references",
+      "view_rebinding"
+    ],
+    "confirmed_full_unlock": {
+      "paths": 0,
+      "unique_entry_bytes": 0,
+      "unique_module_graphs": 0
+    },
+    "modeled_candidates": {
+      "paths": 10,
+      "unique_entry_bytes": 6,
+      "unique_module_graphs": 6
+    },
+    "unknown_paths": 10,
+    "candidate_paths": [
+      "benchmarks/small-c-v1/mutref_scatter.yv",
+      "compiler/tests/p0/run_fields.yv",
+      "compiler/tests/p0/run_views.yv",
+      "history/v0.4/yavo-tests/check/T-O3p.yv",
+      "history/v0.5/yavo-tests/check/T-G01.yv",
+      "history/v0.5/yavo-tests/check/T-G03.yv",
+      "history/v0.5/yavo-tests/check/T-O3p.yv",
+      "yavo-tests/check/T-G01.yv",
+      "yavo-tests/check/T-G03.yv",
+      "yavo-tests/check/T-O3p.yv"
+    ]
+  },
+  "selection_reason": "General reference representation and multiple-owner provenance complete dependencies of SH3-01 and SH3-03, including known source-tracking boundaries. The larger generic/interface package remains planned; no measured implementation-cost dominance is claimed.",
+  "candidate_rows": [
+    {
+      "path": "benchmarks/small-c-v1/mutref_scatter.yv",
+      "sha256": "919c079186f9f2250452018c6d0021bf96de59c1d8e55f17df39a964c438b8ea",
+      "stage0": {
+        "exit": 0,
+        "first": "",
+        "code": null,
+        "seconds": 0.0015314985066652298
+      },
+      "selfhost": {
+        "exit": 1,
+        "first": "mutref_scatter.yv:3:44: U0001: type is outside the selfhost subset",
+        "code": "U0001",
+        "seconds": 0.00101405568420887
+      },
+      "blockers": {
+        "references": [
+          {
+            "column": 44,
+            "detail": "&inout",
+            "end": 65,
+            "file": "mutref_scatter.yv",
+            "line": 3,
+            "start": 55
+          },
+          {
+            "column": 9,
+            "detail": "dereference",
+            "end": 626,
+            "file": "mutref_scatter.yv",
+            "line": 23,
+            "start": 624
+          },
+          {
+            "column": 15,
+            "detail": "dereference",
+            "end": 632,
+            "file": "mutref_scatter.yv",
+            "line": 23,
+            "start": 630
+          }
+        ]
+      },
+      "unknown": [
+        "flow_sensitive_selfhost_restrictions",
+        "unmodeled_structural_capabilities",
+        "implementation_limits",
+        "unmodeled_first_diagnostic: type is outside the selfhost subset"
+      ],
+      "analysis_complete": true,
+      "project_sha256": "af44570363cc4278865669c2ed1e31361b8862042870b8f902ca40104b371e6a",
+      "sources": [
+        {
+          "bytes": 753,
+          "path": "mutref_scatter.yv",
+          "relative_path": "mutref_scatter.yv",
+          "sha256": "919c079186f9f2250452018c6d0021bf96de59c1d8e55f17df39a964c438b8ea"
+        }
+      ],
+      "profile": "selfhost-batch56-structural-v1",
+      "semantic_complete": false
+    },
+    {
+      "path": "compiler/tests/p0/run_fields.yv",
+      "sha256": "318aeaf57652efd8ee24e98bb651545f84fb1cea5ccd0bdc2f18616a7b1f25c6",
+      "stage0": {
+        "exit": 0,
+        "first": "",
+        "code": null,
+        "seconds": 0.003931902348995209
+      },
+      "selfhost": {
+        "exit": 1,
+        "first": "run_fields.yv:40:11: U0001: persistent views of owned strings are outside this subset",
+        "code": "U0001",
+        "seconds": 0.0018909350037574768
+      },
+      "blockers": {
+        "map_borrow": [
+          {
+            "column": 16,
+            "detail": "Map.getMut",
+            "end": 1766,
+            "file": "run_fields.yv",
+            "line": 73,
+            "start": 1743
+          }
+        ],
+        "view_rebinding": [
+          {
+            "source": "selfhost_first_diagnostic",
+            "detail": "persistent views of owned strings are outside this subset"
+          }
+        ]
+      },
+      "unknown": [
+        "flow_sensitive_selfhost_restrictions",
+        "unmodeled_structural_capabilities",
+        "implementation_limits"
+      ],
+      "analysis_complete": true,
+      "project_sha256": "eb6ee83d47cb8da4115935783569c142122a8428876622903e3f4476761282f7",
+      "sources": [
+        {
+          "bytes": 2376,
+          "path": "run_fields.yv",
+          "relative_path": "run_fields.yv",
+          "sha256": "318aeaf57652efd8ee24e98bb651545f84fb1cea5ccd0bdc2f18616a7b1f25c6"
+        }
+      ],
+      "profile": "selfhost-batch56-structural-v1",
+      "semantic_complete": false
+    },
+    {
+      "path": "compiler/tests/p0/run_views.yv",
+      "sha256": "579515dbc4bbc7f9fbd324f4e4e67b2a4b4c1ea80a47a758b71adaf72d77755d",
+      "stage0": {
+        "exit": 0,
+        "first": "",
+        "code": null,
+        "seconds": 0.0032257530838251114
+      },
+      "selfhost": {
+        "exit": 1,
+        "first": "run_views.yv:34:24: U0001: borrowed returns viewing several owned strings are outside this subset",
+        "code": "U0001",
+        "seconds": 0.0016363561153411865
+      },
+      "blockers": {
+        "multiple_local_borrow_owners": [
+          {
+            "source": "selfhost_first_diagnostic",
+            "detail": "borrowed returns viewing several owned strings are outside this subset"
+          }
+        ]
+      },
+      "unknown": [
+        "flow_sensitive_selfhost_restrictions",
+        "unmodeled_structural_capabilities",
+        "implementation_limits",
+        "unmodeled_first_diagnostic: borrowed returns viewing several owned strings are outside this subset"
+      ],
+      "analysis_complete": true,
+      "project_sha256": "2d96ccc7b26119e28dae4b16e64483075dcf1066345f41d9d0dcdfbf5ca89ae4",
+      "sources": [
+        {
+          "bytes": 926,
+          "path": "run_views.yv",
+          "relative_path": "run_views.yv",
+          "sha256": "579515dbc4bbc7f9fbd324f4e4e67b2a4b4c1ea80a47a758b71adaf72d77755d"
+        }
+      ],
+      "profile": "selfhost-batch56-structural-v1",
+      "semantic_complete": false
+    },
+    {
+      "path": "history/v0.4/yavo-tests/check/T-O3p.yv",
+      "sha256": "66f19cbc6d5c48ea88f772b607cb26aca8b0913d6e7d0779836257a71b598bec",
+      "stage0": {
+        "exit": 0,
+        "first": "",
+        "code": null,
+        "seconds": 0.002096310257911682
+      },
+      "selfhost": {
+        "exit": 1,
+        "first": "T-O3p.yv:17:23: U0001: borrowed returns viewing several owned strings are outside this subset",
+        "code": "U0001",
+        "seconds": 0.0016149841248989105
+      },
+      "blockers": {
+        "multiple_local_borrow_owners": [
+          {
+            "source": "selfhost_first_diagnostic",
+            "detail": "borrowed returns viewing several owned strings are outside this subset"
+          }
+        ]
+      },
+      "unknown": [
+        "flow_sensitive_selfhost_restrictions",
+        "unmodeled_structural_capabilities",
+        "implementation_limits",
+        "unmodeled_first_diagnostic: borrowed returns viewing several owned strings are outside this subset"
+      ],
+      "analysis_complete": true,
+      "project_sha256": "ba6046d1eea4a49759285677e6d2746610a965a5ac42fe215391892168ca38ee",
+      "sources": [
+        {
+          "bytes": 338,
+          "path": "T-O3p.yv",
+          "relative_path": "T-O3p.yv",
+          "sha256": "66f19cbc6d5c48ea88f772b607cb26aca8b0913d6e7d0779836257a71b598bec"
+        }
+      ],
+      "profile": "selfhost-batch56-structural-v1",
+      "semantic_complete": false
+    },
+    {
+      "path": "history/v0.5/yavo-tests/check/T-G01.yv",
+      "sha256": "dc6cc70bfcc5552a114fb7de2dc96594594dc09ae708388904bb05d0a027426b",
+      "stage0": {
+        "exit": 0,
+        "first": "",
+        "code": null,
+        "seconds": 0.0018896032124757767
+      },
+      "selfhost": {
+        "exit": 1,
+        "first": "T-G01.yv:9:12: U0001: type is outside the selfhost subset",
+        "code": "U0001",
+        "seconds": 0.0012069474905729294
+      },
+      "blockers": {
+        "references": [
+          {
+            "column": 12,
+            "detail": "&inout",
+            "end": 168,
+            "file": "T-G01.yv",
+            "line": 9,
+            "start": 158
+          },
+          {
+            "column": 5,
+            "detail": "dereference",
+            "end": 184,
+            "file": "T-G01.yv",
+            "line": 10,
+            "start": 182
+          },
+          {
+            "column": 5,
+            "detail": "dereference",
+            "end": 195,
+            "file": "T-G01.yv",
+            "line": 11,
+            "start": 193
+          }
+        ]
+      },
+      "unknown": [
+        "flow_sensitive_selfhost_restrictions",
+        "unmodeled_structural_capabilities",
+        "implementation_limits",
+        "unmodeled_first_diagnostic: type is outside the selfhost subset"
+      ],
+      "analysis_complete": true,
+      "project_sha256": "6d0718dc5285c6040817f6994645e91d0fee03590f82ee81b4a1e6fa8e460223",
+      "sources": [
+        {
+          "bytes": 222,
+          "path": "T-G01.yv",
+          "relative_path": "T-G01.yv",
+          "sha256": "dc6cc70bfcc5552a114fb7de2dc96594594dc09ae708388904bb05d0a027426b"
+        }
+      ],
+      "profile": "selfhost-batch56-structural-v1",
+      "semantic_complete": false
+    },
+    {
+      "path": "history/v0.5/yavo-tests/check/T-G03.yv",
+      "sha256": "e1cecdd9f1a0c81d3fb66a6ecb12a5a0111f3623b21d4c57789eb86919789949",
+      "stage0": {
+        "exit": 0,
+        "first": "",
+        "code": null,
+        "seconds": 0.0017949435859918594
+      },
+      "selfhost": {
+        "exit": 1,
+        "first": "T-G03.yv:10:12: U0001: type is outside the selfhost subset",
+        "code": "U0001",
+        "seconds": 0.0013938099145889282
+      },
+      "blockers": {
+        "references": [
+          {
+            "column": 12,
+            "detail": "&inout",
+            "end": 188,
+            "file": "T-G03.yv",
+            "line": 10,
+            "start": 178
+          },
+          {
+            "column": 5,
+            "detail": "dereference",
+            "end": 200,
+            "file": "T-G03.yv",
+            "line": 11,
+            "start": 198
+          },
+          {
+            "column": 5,
+            "detail": "dereference",
+            "end": 222,
+            "file": "T-G03.yv",
+            "line": 13,
+            "start": 220
+          }
+        ]
+      },
+      "unknown": [
+        "flow_sensitive_selfhost_restrictions",
+        "unmodeled_structural_capabilities",
+        "implementation_limits",
+        "unmodeled_first_diagnostic: type is outside the selfhost subset"
+      ],
+      "analysis_complete": true,
+      "project_sha256": "1196d01dfa564b0087cb381c1d3d10dd43f69723f6d501c5df73838bad83fc54",
+      "sources": [
+        {
+          "bytes": 248,
+          "path": "T-G03.yv",
+          "relative_path": "T-G03.yv",
+          "sha256": "e1cecdd9f1a0c81d3fb66a6ecb12a5a0111f3623b21d4c57789eb86919789949"
+        }
+      ],
+      "profile": "selfhost-batch56-structural-v1",
+      "semantic_complete": false
+    },
+    {
+      "path": "history/v0.5/yavo-tests/check/T-O3p.yv",
+      "sha256": "66f19cbc6d5c48ea88f772b607cb26aca8b0913d6e7d0779836257a71b598bec",
+      "stage0": {
+        "exit": 0,
+        "first": "",
+        "code": null,
+        "seconds": 0.0011262968182563782
+      },
+      "selfhost": {
+        "exit": 1,
+        "first": "T-O3p.yv:17:23: U0001: borrowed returns viewing several owned strings are outside this subset",
+        "code": "U0001",
+        "seconds": 0.0009298082441091537
+      },
+      "blockers": {
+        "multiple_local_borrow_owners": [
+          {
+            "source": "selfhost_first_diagnostic",
+            "detail": "borrowed returns viewing several owned strings are outside this subset"
+          }
+        ]
+      },
+      "unknown": [
+        "flow_sensitive_selfhost_restrictions",
+        "unmodeled_structural_capabilities",
+        "implementation_limits",
+        "unmodeled_first_diagnostic: borrowed returns viewing several owned strings are outside this subset"
+      ],
+      "analysis_complete": true,
+      "project_sha256": "ba6046d1eea4a49759285677e6d2746610a965a5ac42fe215391892168ca38ee",
+      "sources": [
+        {
+          "bytes": 338,
+          "path": "T-O3p.yv",
+          "relative_path": "T-O3p.yv",
+          "sha256": "66f19cbc6d5c48ea88f772b607cb26aca8b0913d6e7d0779836257a71b598bec"
+        }
+      ],
+      "profile": "selfhost-batch56-structural-v1",
+      "semantic_complete": false
+    },
+    {
+      "path": "yavo-tests/check/T-G01.yv",
+      "sha256": "dc6cc70bfcc5552a114fb7de2dc96594594dc09ae708388904bb05d0a027426b",
+      "stage0": {
+        "exit": 0,
+        "first": "",
+        "code": null,
+        "seconds": 0.0012713391333818436
+      },
+      "selfhost": {
+        "exit": 1,
+        "first": "T-G01.yv:9:12: U0001: type is outside the selfhost subset",
+        "code": "U0001",
+        "seconds": 0.0007425248622894287
+      },
+      "blockers": {
+        "references": [
+          {
+            "column": 12,
+            "detail": "&inout",
+            "end": 168,
+            "file": "T-G01.yv",
+            "line": 9,
+            "start": 158
+          },
+          {
+            "column": 5,
+            "detail": "dereference",
+            "end": 184,
+            "file": "T-G01.yv",
+            "line": 10,
+            "start": 182
+          },
+          {
+            "column": 5,
+            "detail": "dereference",
+            "end": 195,
+            "file": "T-G01.yv",
+            "line": 11,
+            "start": 193
+          }
+        ]
+      },
+      "unknown": [
+        "flow_sensitive_selfhost_restrictions",
+        "unmodeled_structural_capabilities",
+        "implementation_limits",
+        "unmodeled_first_diagnostic: type is outside the selfhost subset"
+      ],
+      "analysis_complete": true,
+      "project_sha256": "6d0718dc5285c6040817f6994645e91d0fee03590f82ee81b4a1e6fa8e460223",
+      "sources": [
+        {
+          "bytes": 222,
+          "path": "T-G01.yv",
+          "relative_path": "T-G01.yv",
+          "sha256": "dc6cc70bfcc5552a114fb7de2dc96594594dc09ae708388904bb05d0a027426b"
+        }
+      ],
+      "profile": "selfhost-batch56-structural-v1",
+      "semantic_complete": false
+    },
+    {
+      "path": "yavo-tests/check/T-G03.yv",
+      "sha256": "e1cecdd9f1a0c81d3fb66a6ecb12a5a0111f3623b21d4c57789eb86919789949",
+      "stage0": {
+        "exit": 0,
+        "first": "",
+        "code": null,
+        "seconds": 0.0011427979916334152
+      },
+      "selfhost": {
+        "exit": 1,
+        "first": "T-G03.yv:10:12: U0001: type is outside the selfhost subset",
+        "code": "U0001",
+        "seconds": 0.0008014962077140808
+      },
+      "blockers": {
+        "references": [
+          {
+            "column": 12,
+            "detail": "&inout",
+            "end": 188,
+            "file": "T-G03.yv",
+            "line": 10,
+            "start": 178
+          },
+          {
+            "column": 5,
+            "detail": "dereference",
+            "end": 200,
+            "file": "T-G03.yv",
+            "line": 11,
+            "start": 198
+          },
+          {
+            "column": 5,
+            "detail": "dereference",
+            "end": 222,
+            "file": "T-G03.yv",
+            "line": 13,
+            "start": 220
+          }
+        ]
+      },
+      "unknown": [
+        "flow_sensitive_selfhost_restrictions",
+        "unmodeled_structural_capabilities",
+        "implementation_limits",
+        "unmodeled_first_diagnostic: type is outside the selfhost subset"
+      ],
+      "analysis_complete": true,
+      "project_sha256": "1196d01dfa564b0087cb381c1d3d10dd43f69723f6d501c5df73838bad83fc54",
+      "sources": [
+        {
+          "bytes": 248,
+          "path": "T-G03.yv",
+          "relative_path": "T-G03.yv",
+          "sha256": "e1cecdd9f1a0c81d3fb66a6ecb12a5a0111f3623b21d4c57789eb86919789949"
+        }
+      ],
+      "profile": "selfhost-batch56-structural-v1",
+      "semantic_complete": false
+    },
+    {
+      "path": "yavo-tests/check/T-O3p.yv",
+      "sha256": "66f19cbc6d5c48ea88f772b607cb26aca8b0913d6e7d0779836257a71b598bec",
+      "stage0": {
+        "exit": 0,
+        "first": "",
+        "code": null,
+        "seconds": 0.0009821467101573944
+      },
+      "selfhost": {
+        "exit": 1,
+        "first": "T-O3p.yv:17:23: U0001: borrowed returns viewing several owned strings are outside this subset",
+        "code": "U0001",
+        "seconds": 0.0008419230580329895
+      },
+      "blockers": {
+        "multiple_local_borrow_owners": [
+          {
+            "source": "selfhost_first_diagnostic",
+            "detail": "borrowed returns viewing several owned strings are outside this subset"
+          }
+        ]
+      },
+      "unknown": [
+        "flow_sensitive_selfhost_restrictions",
+        "unmodeled_structural_capabilities",
+        "implementation_limits",
+        "unmodeled_first_diagnostic: borrowed returns viewing several owned strings are outside this subset"
+      ],
+      "analysis_complete": true,
+      "project_sha256": "ba6046d1eea4a49759285677e6d2746610a965a5ac42fe215391892168ca38ee",
+      "sources": [
+        {
+          "bytes": 338,
+          "path": "T-O3p.yv",
+          "relative_path": "T-O3p.yv",
+          "sha256": "66f19cbc6d5c48ea88f772b607cb26aca8b0913d6e7d0779836257a71b598bec"
+        }
+      ],
+      "profile": "selfhost-batch56-structural-v1",
+      "semantic_complete": false
+    }
+  ],
+  "rankings": [
+    {
+      "name": "bundle:concurrency+generic_construction+references+std_modules",
+      "features": [
+        "concurrency",
+        "generic_construction",
+        "references",
+        "std_modules"
+      ],
+      "confirmed_full_unlock": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "modeled_candidates": {
+        "paths": 39,
+        "unique_entry_bytes": 20,
+        "unique_module_graphs": 20
+      },
+      "unknown_paths": 39,
+      "candidate_paths": [
+        "benchmarks/small-c-v1/mutref_scatter.yv",
+        "compiler/tests/p0/panic_channel_cap.yv",
+        "compiler/tests/p0/run_channels.yv",
+        "compiler/tests/p0/run_sync_local.yv",
+        "experiments/coldstart-2026-11-21-r4/yavo/T10.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T06/final/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T06/snapshots/0001/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T06/work/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T06/final/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T06/snapshots/0001/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T06/work/main.yv",
+        "history/v0.4/yavo-tests/concurrency/T-P1p.yv",
+        "history/v0.4/yavo-tests/concurrency/T-P3.yv",
+        "history/v0.4/yavo-tests/concurrency/T-P4p.yv",
+        "history/v0.4/yavo-tests/concurrency/T-P5p.yv",
+        "history/v0.4/yavo-tests/concurrency/T-P6p.yv",
+        "history/v0.4/yavo-tests/concurrency/T-V5.yv",
+        "history/v0.5/yavo-tests/check/T-G01.yv",
+        "history/v0.5/yavo-tests/check/T-G03.yv",
+        "history/v0.5/yavo-tests/concurrency/T-GP3.yv",
+        "history/v0.5/yavo-tests/concurrency/T-GP4.yv",
+        "history/v0.5/yavo-tests/concurrency/T-GP5.yv",
+        "history/v0.5/yavo-tests/concurrency/T-P1p.yv",
+        "history/v0.5/yavo-tests/concurrency/T-P3.yv",
+        "history/v0.5/yavo-tests/concurrency/T-P4p.yv",
+        "history/v0.5/yavo-tests/concurrency/T-P5p.yv",
+        "history/v0.5/yavo-tests/concurrency/T-P6p.yv",
+        "history/v0.5/yavo-tests/concurrency/T-V5.yv",
+        "yavo-tests/check/T-G01.yv",
+        "yavo-tests/check/T-G03.yv",
+        "yavo-tests/concurrency/T-GP3.yv",
+        "yavo-tests/concurrency/T-GP4.yv",
+        "yavo-tests/concurrency/T-GP5.yv",
+        "yavo-tests/concurrency/T-P1p.yv",
+        "yavo-tests/concurrency/T-P3.yv",
+        "yavo-tests/concurrency/T-P4p.yv",
+        "yavo-tests/concurrency/T-P5p.yv",
+        "yavo-tests/concurrency/T-P6p.yv",
+        "yavo-tests/concurrency/T-V5.yv"
+      ]
+    },
+    {
+      "name": "bundle:concurrency+extra_methods+sequence_slices+std_modules",
+      "features": [
+        "concurrency",
+        "extra_methods",
+        "sequence_slices",
+        "std_modules"
+      ],
+      "confirmed_full_unlock": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "modeled_candidates": {
+        "paths": 37,
+        "unique_entry_bytes": 19,
+        "unique_module_graphs": 19
+      },
+      "unknown_paths": 37,
+      "candidate_paths": [
+        "compiler/tests/p0/panic_slice_bounds.yv",
+        "compiler/tests/p0/run_threads.yv",
+        "experiments/coldstart-2026-11-20/yavo/T04.yv",
+        "experiments/coldstart-2026-11-21-r4/yavo/T06.yv",
+        "experiments/coldstart-2026-11-21/yavo/T06.yv",
+        "experiments/coldstart-2026-11-21/yavo/T09.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T06/final/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T06/snapshots/0001/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T06/work/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T10/final/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T10/snapshots/0001/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T10/work/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T06/final/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T06/snapshots/0001/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T06/work/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T10/final/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T10/snapshots/0001/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T10/work/main.yv",
+        "history/v0.4/yavo-tests/concurrency/T-P1p.yv",
+        "history/v0.4/yavo-tests/concurrency/T-P3.yv",
+        "history/v0.4/yavo-tests/concurrency/T-P4p.yv",
+        "history/v0.4/yavo-tests/concurrency/T-P6p.yv",
+        "history/v0.4/yavo-tests/concurrency/T-V5.yv",
+        "history/v0.5/yavo-tests/concurrency/T-GP1.yv",
+        "history/v0.5/yavo-tests/concurrency/T-GP5.yv",
+        "history/v0.5/yavo-tests/concurrency/T-P1p.yv",
+        "history/v0.5/yavo-tests/concurrency/T-P3.yv",
+        "history/v0.5/yavo-tests/concurrency/T-P4p.yv",
+        "history/v0.5/yavo-tests/concurrency/T-P6p.yv",
+        "history/v0.5/yavo-tests/concurrency/T-V5.yv",
+        "yavo-tests/concurrency/T-GP1.yv",
+        "yavo-tests/concurrency/T-GP5.yv",
+        "yavo-tests/concurrency/T-P1p.yv",
+        "yavo-tests/concurrency/T-P3.yv",
+        "yavo-tests/concurrency/T-P4p.yv",
+        "yavo-tests/concurrency/T-P6p.yv",
+        "yavo-tests/concurrency/T-V5.yv"
+      ]
+    },
+    {
+      "name": "bundle:deque+extra_methods+generic_construction+map_borrow+map_values+methods",
+      "features": [
+        "deque",
+        "extra_methods",
+        "generic_construction",
+        "map_borrow",
+        "map_values",
+        "methods"
+      ],
+      "confirmed_full_unlock": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "modeled_candidates": {
+        "paths": 32,
+        "unique_entry_bytes": 19,
+        "unique_module_graphs": 19
+      },
+      "unknown_paths": 32,
+      "candidate_paths": [
+        "compiler/tests/p0/run_methods.yv",
+        "experiments/coldstart-2026-11-20/yavo/T04.yv",
+        "experiments/coldstart-2026-11-20/yavo/T05.yv",
+        "experiments/coldstart-2026-11-20/yavo/T10.yv",
+        "experiments/coldstart-2026-11-21-r4/yavo/T01.yv",
+        "experiments/coldstart-2026-11-21-r4/yavo/T02.yv",
+        "experiments/coldstart-2026-11-21-r4/yavo/T03.yv",
+        "experiments/coldstart-2026-11-21-r4/yavo/T09.yv",
+        "experiments/coldstart-2026-11-21/yavo/T01.yv",
+        "experiments/coldstart-2026-11-21/yavo/T03.yv",
+        "experiments/coldstart-2026-11-21/yavo/T04/main.yv",
+        "experiments/coldstart-2026-11-21/yavo/T09.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T08/final/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T08/snapshots/0001/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T08/work/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T10/final/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T10/snapshots/0001/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T10/work/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T08/final/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T08/snapshots/0001/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T08/work/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T10/final/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T10/snapshots/0001/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T10/work/main.yv",
+        "history/v0.4/yavo-tests/check/T-A1p.yv",
+        "history/v0.4/yavo-tests/check/T-C1p.yv",
+        "history/v0.5/yavo-tests/check/T-A1p.yv",
+        "history/v0.5/yavo-tests/check/T-C1p.yv",
+        "history/v0.5/yavo-tests/run/T-GR10.yv",
+        "yavo-tests/check/T-A1p.yv",
+        "yavo-tests/check/T-C1p.yv",
+        "yavo-tests/run/T-GR10.yv"
+      ]
+    },
+    {
+      "name": "bundle:closures+extra_methods+map_update+sequence_slices+sort_by+view_rebinding",
+      "features": [
+        "closures",
+        "extra_methods",
+        "map_update",
+        "sequence_slices",
+        "sort_by",
+        "view_rebinding"
+      ],
+      "confirmed_full_unlock": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "modeled_candidates": {
+        "paths": 33,
+        "unique_entry_bytes": 17,
+        "unique_module_graphs": 17
+      },
+      "unknown_paths": 33,
+      "candidate_paths": [
+        "compiler/tests/p0/panic_slice_bounds.yv",
+        "experiments/coldstart-2026-11-19/programs/T01.yv",
+        "experiments/coldstart-2026-11-20/yavo/T02.yv",
+        "experiments/coldstart-2026-11-20/yavo/T04.yv",
+        "experiments/coldstart-2026-11-20/yavo/T09.yv",
+        "experiments/coldstart-2026-11-21-r4/yavo/T05/main.yv",
+        "experiments/coldstart-2026-11-21-r4/yavo/T08.yv",
+        "experiments/coldstart-2026-11-21/yavo/T08.yv",
+        "experiments/coldstart-2026-11-21/yavo/T09.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T03/final/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T03/snapshots/0001/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T03/work/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T10/final/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T10/snapshots/0001/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T10/work/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T12/final/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T12/snapshots/0001/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T12/work/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T03/final/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T03/snapshots/0001/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T03/work/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T10/final/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T10/snapshots/0001/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T10/work/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T12/final/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T12/snapshots/0001/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T12/work/main.yv",
+        "history/v0.4/yavo-tests/check/T-C7.yv",
+        "history/v0.4/yavo-tests/check/T-O5p.yv",
+        "history/v0.5/yavo-tests/check/T-O5p.yv",
+        "history/v0.5/yavo-tests/run/T-GR9.yv",
+        "yavo-tests/check/T-O5p.yv",
+        "yavo-tests/run/T-GR9.yv"
+      ]
+    },
+    {
+      "name": "bundle:arena+concurrency+generic_construction+generics+interfaces+methods",
+      "features": [
+        "arena",
+        "concurrency",
+        "generic_construction",
+        "generics",
+        "interfaces",
+        "methods"
+      ],
+      "confirmed_full_unlock": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "modeled_candidates": {
+        "paths": 31,
+        "unique_entry_bytes": 17,
+        "unique_module_graphs": 17
+      },
+      "unknown_paths": 31,
+      "candidate_paths": [
+        "compiler/tests/p0/run_arena_drops.yv",
+        "compiler/tests/p0/run_arena_resources.yv",
+        "compiler/tests/p0/run_drop.yv",
+        "compiler/tests/p0/run_methods.yv",
+        "experiments/coldstart-2026-11-21-r4/yavo/T02.yv",
+        "experiments/coldstart-2026-11-21-r4/yavo/T03.yv",
+        "experiments/coldstart-2026-11-21/yavo/T03.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T06/final/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T06/snapshots/0001/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T06/work/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T06/final/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T06/snapshots/0001/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T06/work/main.yv",
+        "history/v0.4/yavo-tests/check/T-E1p.yv",
+        "history/v0.4/yavo-tests/check/T-O7.yv",
+        "history/v0.4/yavo-tests/concurrency/T-P3.yv",
+        "history/v0.4/yavo-tests/run/T-D1.yv",
+        "history/v0.5/yavo-tests/check/T-E1p.yv",
+        "history/v0.5/yavo-tests/check/T-O7.yv",
+        "history/v0.5/yavo-tests/concurrency/T-P3.yv",
+        "history/v0.5/yavo-tests/report/fixtures/alloc-unknown.yv",
+        "history/v0.5/yavo-tests/run/T-D1.yv",
+        "history/v0.5/yavo-tests/run/T-GR1.yv",
+        "history/v0.5/yavo-tests/run/T-GR2.yv",
+        "yavo-tests/check/T-E1p.yv",
+        "yavo-tests/check/T-O7.yv",
+        "yavo-tests/concurrency/T-P3.yv",
+        "yavo-tests/report/fixtures/alloc-unknown.yv",
+        "yavo-tests/run/T-D1.yv",
+        "yavo-tests/run/T-GR1.yv",
+        "yavo-tests/run/T-GR2.yv"
+      ]
+    },
+    {
+      "name": "bundle:concurrency+generic_construction+std_modules",
+      "features": [
+        "concurrency",
+        "generic_construction",
+        "std_modules"
+      ],
+      "confirmed_full_unlock": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "modeled_candidates": {
+        "paths": 32,
+        "unique_entry_bytes": 15,
+        "unique_module_graphs": 15
+      },
+      "unknown_paths": 32,
+      "candidate_paths": [
+        "compiler/tests/p0/panic_channel_cap.yv",
+        "compiler/tests/p0/run_channels.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T06/final/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T06/snapshots/0001/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T06/work/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T06/final/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T06/snapshots/0001/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T06/work/main.yv",
+        "history/v0.4/yavo-tests/concurrency/T-P1p.yv",
+        "history/v0.4/yavo-tests/concurrency/T-P3.yv",
+        "history/v0.4/yavo-tests/concurrency/T-P4p.yv",
+        "history/v0.4/yavo-tests/concurrency/T-P5p.yv",
+        "history/v0.4/yavo-tests/concurrency/T-P6p.yv",
+        "history/v0.4/yavo-tests/concurrency/T-V5.yv",
+        "history/v0.5/yavo-tests/concurrency/T-GP3.yv",
+        "history/v0.5/yavo-tests/concurrency/T-GP4.yv",
+        "history/v0.5/yavo-tests/concurrency/T-GP5.yv",
+        "history/v0.5/yavo-tests/concurrency/T-P1p.yv",
+        "history/v0.5/yavo-tests/concurrency/T-P3.yv",
+        "history/v0.5/yavo-tests/concurrency/T-P4p.yv",
+        "history/v0.5/yavo-tests/concurrency/T-P5p.yv",
+        "history/v0.5/yavo-tests/concurrency/T-P6p.yv",
+        "history/v0.5/yavo-tests/concurrency/T-V5.yv",
+        "yavo-tests/concurrency/T-GP3.yv",
+        "yavo-tests/concurrency/T-GP4.yv",
+        "yavo-tests/concurrency/T-GP5.yv",
+        "yavo-tests/concurrency/T-P1p.yv",
+        "yavo-tests/concurrency/T-P3.yv",
+        "yavo-tests/concurrency/T-P4p.yv",
+        "yavo-tests/concurrency/T-P5p.yv",
+        "yavo-tests/concurrency/T-P6p.yv",
+        "yavo-tests/concurrency/T-V5.yv"
+      ]
+    },
+    {
+      "name": "bundle:closures+extra_methods+map_update+sequence_slices+sort_by",
+      "features": [
+        "closures",
+        "extra_methods",
+        "map_update",
+        "sequence_slices",
+        "sort_by"
+      ],
+      "confirmed_full_unlock": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "modeled_candidates": {
+        "paths": 30,
+        "unique_entry_bytes": 15,
+        "unique_module_graphs": 15
+      },
+      "unknown_paths": 30,
+      "candidate_paths": [
+        "compiler/tests/p0/panic_slice_bounds.yv",
+        "experiments/coldstart-2026-11-19/programs/T01.yv",
+        "experiments/coldstart-2026-11-20/yavo/T02.yv",
+        "experiments/coldstart-2026-11-20/yavo/T04.yv",
+        "experiments/coldstart-2026-11-21-r4/yavo/T05/main.yv",
+        "experiments/coldstart-2026-11-21/yavo/T09.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T03/final/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T03/snapshots/0001/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T03/work/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T10/final/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T10/snapshots/0001/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T10/work/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T12/final/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T12/snapshots/0001/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T12/work/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T03/final/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T03/snapshots/0001/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T03/work/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T10/final/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T10/snapshots/0001/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T10/work/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T12/final/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T12/snapshots/0001/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T12/work/main.yv",
+        "history/v0.4/yavo-tests/check/T-C7.yv",
+        "history/v0.4/yavo-tests/check/T-O5p.yv",
+        "history/v0.5/yavo-tests/check/T-O5p.yv",
+        "history/v0.5/yavo-tests/run/T-GR9.yv",
+        "yavo-tests/check/T-O5p.yv",
+        "yavo-tests/run/T-GR9.yv"
+      ]
+    },
+    {
+      "name": "bundle:numeric_constants+numeric_conversions+numeric_types",
+      "features": [
+        "numeric_constants",
+        "numeric_conversions",
+        "numeric_types"
+      ],
+      "confirmed_full_unlock": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "modeled_candidates": {
+        "paths": 27,
+        "unique_entry_bytes": 15,
+        "unique_module_graphs": 15
+      },
+      "unknown_paths": 27,
+      "candidate_paths": [
+        "compiler/tests/p0/panic_convert.yv",
+        "compiler/tests/p0/panic_div_overflow.yv",
+        "compiler/tests/p0/panic_neg.yv",
+        "compiler/tests/p0/panic_overflow.yv",
+        "compiler/tests/p0/panic_shift.yv",
+        "compiler/tests/p0/run_arith.yv",
+        "compiler/tests/p0/run_convert.yv",
+        "history/v0.4/yavo-tests/run/T-N1a.yv",
+        "history/v0.4/yavo-tests/run/T-N1b.yv",
+        "history/v0.4/yavo-tests/run/T-N1c.yv",
+        "history/v0.4/yavo-tests/run/T-N2.yv",
+        "history/v0.5/yavo-tests/check/T-G23.yv",
+        "history/v0.5/yavo-tests/run/T-GR12.yv",
+        "history/v0.5/yavo-tests/run/T-GR5.yv",
+        "history/v0.5/yavo-tests/run/T-GR7.yv",
+        "history/v0.5/yavo-tests/run/T-N1a.yv",
+        "history/v0.5/yavo-tests/run/T-N1b.yv",
+        "history/v0.5/yavo-tests/run/T-N1c.yv",
+        "history/v0.5/yavo-tests/run/T-N2.yv",
+        "yavo-tests/check/T-G23.yv",
+        "yavo-tests/run/T-GR12.yv",
+        "yavo-tests/run/T-GR5.yv",
+        "yavo-tests/run/T-GR7.yv",
+        "yavo-tests/run/T-N1a.yv",
+        "yavo-tests/run/T-N1b.yv",
+        "yavo-tests/run/T-N1c.yv",
+        "yavo-tests/run/T-N2.yv"
+      ]
+    },
+    {
+      "name": "bundle:generic_construction+generic_expressions+generics+interfaces+methods+references",
+      "features": [
+        "generic_construction",
+        "generic_expressions",
+        "generics",
+        "interfaces",
+        "methods",
+        "references"
+      ],
+      "confirmed_full_unlock": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "modeled_candidates": {
+        "paths": 26,
+        "unique_entry_bytes": 15,
+        "unique_module_graphs": 15
+      },
+      "unknown_paths": 26,
+      "candidate_paths": [
+        "benchmarks/small-c-v1/mutref_scatter.yv",
+        "compiler/tests/modules/basic/main.yv",
+        "compiler/tests/p0/run_drop.yv",
+        "compiler/tests/p0/run_methods.yv",
+        "experiments/coldstart-2026-11-21-r4/yavo/T02.yv",
+        "experiments/coldstart-2026-11-21-r4/yavo/T03.yv",
+        "experiments/coldstart-2026-11-21/yavo/T03.yv",
+        "history/v0.4/yavo-tests/check/T-E1p.yv",
+        "history/v0.4/yavo-tests/check/T-O7.yv",
+        "history/v0.4/yavo-tests/run/T-D1.yv",
+        "history/v0.5/yavo-tests/check/T-E1p.yv",
+        "history/v0.5/yavo-tests/check/T-G01.yv",
+        "history/v0.5/yavo-tests/check/T-G03.yv",
+        "history/v0.5/yavo-tests/check/T-O7.yv",
+        "history/v0.5/yavo-tests/report/fixtures/alloc-unknown.yv",
+        "history/v0.5/yavo-tests/run/T-D1.yv",
+        "history/v0.5/yavo-tests/run/T-GR1.yv",
+        "history/v0.5/yavo-tests/run/T-GR2.yv",
+        "yavo-tests/check/T-E1p.yv",
+        "yavo-tests/check/T-G01.yv",
+        "yavo-tests/check/T-G03.yv",
+        "yavo-tests/check/T-O7.yv",
+        "yavo-tests/report/fixtures/alloc-unknown.yv",
+        "yavo-tests/run/T-D1.yv",
+        "yavo-tests/run/T-GR1.yv",
+        "yavo-tests/run/T-GR2.yv"
+      ]
+    },
+    {
+      "name": "bundle:generics+interfaces+methods+references+sort_by",
+      "features": [
+        "generics",
+        "interfaces",
+        "methods",
+        "references",
+        "sort_by"
+      ],
+      "confirmed_full_unlock": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "modeled_candidates": {
+        "paths": 25,
+        "unique_entry_bytes": 15,
+        "unique_module_graphs": 15
+      },
+      "unknown_paths": 25,
+      "candidate_paths": [
+        "benchmarks/small-c-v1/mutref_scatter.yv",
+        "compiler/tests/p0/run_drop.yv",
+        "compiler/tests/p0/run_methods.yv",
+        "compiler/tests/p0/run_protocols.yv",
+        "experiments/coldstart-2026-11-21-r4/yavo/T02.yv",
+        "experiments/coldstart-2026-11-21-r4/yavo/T03.yv",
+        "experiments/coldstart-2026-11-21/yavo/T03.yv",
+        "history/v0.4/yavo-tests/check/T-O7.yv",
+        "history/v0.4/yavo-tests/run/T-D1.yv",
+        "history/v0.5/yavo-tests/check/T-G01.yv",
+        "history/v0.5/yavo-tests/check/T-G03.yv",
+        "history/v0.5/yavo-tests/check/T-G25.yv",
+        "history/v0.5/yavo-tests/check/T-O7.yv",
+        "history/v0.5/yavo-tests/report/fixtures/alloc-unknown.yv",
+        "history/v0.5/yavo-tests/run/T-D1.yv",
+        "history/v0.5/yavo-tests/run/T-GR1.yv",
+        "history/v0.5/yavo-tests/run/T-GR2.yv",
+        "yavo-tests/check/T-G01.yv",
+        "yavo-tests/check/T-G03.yv",
+        "yavo-tests/check/T-G25.yv",
+        "yavo-tests/check/T-O7.yv",
+        "yavo-tests/report/fixtures/alloc-unknown.yv",
+        "yavo-tests/run/T-D1.yv",
+        "yavo-tests/run/T-GR1.yv",
+        "yavo-tests/run/T-GR2.yv"
+      ]
+    },
+    {
+      "name": "bundle:closures+extra_methods+map_values+sort_by",
+      "features": [
+        "closures",
+        "extra_methods",
+        "map_values",
+        "sort_by"
+      ],
+      "confirmed_full_unlock": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "modeled_candidates": {
+        "paths": 34,
+        "unique_entry_bytes": 14,
+        "unique_module_graphs": 14
+      },
+      "unknown_paths": 34,
+      "candidate_paths": [
+        "experiments/coldstart-2026-11-20/yavo/T04.yv",
+        "experiments/coldstart-2026-11-21-r4/yavo/T05/main.yv",
+        "experiments/coldstart-2026-11-21/yavo/T09.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T03/final/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T03/snapshots/0001/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T03/work/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T07/final/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T07/snapshots/0001/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T07/work/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T10/final/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T10/snapshots/0001/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T10/work/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T12/final/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T12/snapshots/0001/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T12/work/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T03/final/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T03/snapshots/0001/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T03/work/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T07/final/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T07/snapshots/0001/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T07/work/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T10/final/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T10/snapshots/0001/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T10/work/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T12/final/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T12/snapshots/0001/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T12/work/main.yv",
+        "history/v0.4/yavo-tests/check/T-O5p.yv",
+        "history/v0.5/yavo-tests/check/T-O5p.yv",
+        "history/v0.5/yavo-tests/run/T-GR10.yv",
+        "history/v0.5/yavo-tests/run/T-GR9.yv",
+        "yavo-tests/check/T-O5p.yv",
+        "yavo-tests/run/T-GR10.yv",
+        "yavo-tests/run/T-GR9.yv"
+      ]
+    },
+    {
+      "name": "bundle:concurrency+references+std_modules",
+      "features": [
+        "concurrency",
+        "references",
+        "std_modules"
+      ],
+      "confirmed_full_unlock": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "modeled_candidates": {
+        "paths": 29,
+        "unique_entry_bytes": 14,
+        "unique_module_graphs": 14
+      },
+      "unknown_paths": 29,
+      "candidate_paths": [
+        "benchmarks/small-c-v1/mutref_scatter.yv",
+        "compiler/tests/p0/run_sync_local.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T06/final/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T06/snapshots/0001/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T06/work/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T06/final/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T06/snapshots/0001/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T06/work/main.yv",
+        "history/v0.4/yavo-tests/concurrency/T-P1p.yv",
+        "history/v0.4/yavo-tests/concurrency/T-P3.yv",
+        "history/v0.4/yavo-tests/concurrency/T-P4p.yv",
+        "history/v0.4/yavo-tests/concurrency/T-P6p.yv",
+        "history/v0.4/yavo-tests/concurrency/T-V5.yv",
+        "history/v0.5/yavo-tests/check/T-G01.yv",
+        "history/v0.5/yavo-tests/check/T-G03.yv",
+        "history/v0.5/yavo-tests/concurrency/T-GP5.yv",
+        "history/v0.5/yavo-tests/concurrency/T-P1p.yv",
+        "history/v0.5/yavo-tests/concurrency/T-P3.yv",
+        "history/v0.5/yavo-tests/concurrency/T-P4p.yv",
+        "history/v0.5/yavo-tests/concurrency/T-P6p.yv",
+        "history/v0.5/yavo-tests/concurrency/T-V5.yv",
+        "yavo-tests/check/T-G01.yv",
+        "yavo-tests/check/T-G03.yv",
+        "yavo-tests/concurrency/T-GP5.yv",
+        "yavo-tests/concurrency/T-P1p.yv",
+        "yavo-tests/concurrency/T-P3.yv",
+        "yavo-tests/concurrency/T-P4p.yv",
+        "yavo-tests/concurrency/T-P6p.yv",
+        "yavo-tests/concurrency/T-V5.yv"
+      ]
+    },
+    {
+      "name": "bundle:deque+extra_methods+generic_construction+map_borrow+map_values",
+      "features": [
+        "deque",
+        "extra_methods",
+        "generic_construction",
+        "map_borrow",
+        "map_values"
+      ],
+      "confirmed_full_unlock": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "modeled_candidates": {
+        "paths": 26,
+        "unique_entry_bytes": 13,
+        "unique_module_graphs": 13
+      },
+      "unknown_paths": 26,
+      "candidate_paths": [
+        "experiments/coldstart-2026-11-20/yavo/T04.yv",
+        "experiments/coldstart-2026-11-20/yavo/T05.yv",
+        "experiments/coldstart-2026-11-20/yavo/T10.yv",
+        "experiments/coldstart-2026-11-21/yavo/T01.yv",
+        "experiments/coldstart-2026-11-21/yavo/T04/main.yv",
+        "experiments/coldstart-2026-11-21/yavo/T09.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T08/final/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T08/snapshots/0001/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T08/work/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T10/final/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T10/snapshots/0001/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T10/work/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T08/final/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T08/snapshots/0001/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T08/work/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T10/final/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T10/snapshots/0001/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T10/work/main.yv",
+        "history/v0.4/yavo-tests/check/T-A1p.yv",
+        "history/v0.4/yavo-tests/check/T-C1p.yv",
+        "history/v0.5/yavo-tests/check/T-A1p.yv",
+        "history/v0.5/yavo-tests/check/T-C1p.yv",
+        "history/v0.5/yavo-tests/run/T-GR10.yv",
+        "yavo-tests/check/T-A1p.yv",
+        "yavo-tests/check/T-C1p.yv",
+        "yavo-tests/run/T-GR10.yv"
+      ]
+    },
+    {
+      "name": "bundle:box+concurrency+interfaces+methods",
+      "features": [
+        "box",
+        "concurrency",
+        "interfaces",
+        "methods"
+      ],
+      "confirmed_full_unlock": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "modeled_candidates": {
+        "paths": 25,
+        "unique_entry_bytes": 13,
+        "unique_module_graphs": 13
+      },
+      "unknown_paths": 25,
+      "candidate_paths": [
+        "compiler/tests/p0/run_methods.yv",
+        "experiments/coldstart-2026-11-19/programs/T05.yv",
+        "experiments/coldstart-2026-11-21-r4/yavo/T02.yv",
+        "experiments/coldstart-2026-11-21-r4/yavo/T03.yv",
+        "experiments/coldstart-2026-11-21/yavo/T03.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T06/final/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T06/snapshots/0001/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T06/work/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T06/final/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T06/snapshots/0001/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T06/work/main.yv",
+        "history/v0.4/yavo-tests/check/T-A3.yv",
+        "history/v0.4/yavo-tests/check/T-E2p.yv",
+        "history/v0.4/yavo-tests/concurrency/T-P2p.yv",
+        "history/v0.4/yavo-tests/concurrency/T-P3.yv",
+        "history/v0.5/yavo-tests/check/T-A3.yv",
+        "history/v0.5/yavo-tests/check/T-E2p.yv",
+        "history/v0.5/yavo-tests/concurrency/T-P2p.yv",
+        "history/v0.5/yavo-tests/concurrency/T-P3.yv",
+        "history/v0.5/yavo-tests/report/fixtures/alloc-unknown.yv",
+        "yavo-tests/check/T-A3.yv",
+        "yavo-tests/check/T-E2p.yv",
+        "yavo-tests/concurrency/T-P2p.yv",
+        "yavo-tests/concurrency/T-P3.yv",
+        "yavo-tests/report/fixtures/alloc-unknown.yv"
+      ]
+    },
+    {
+      "name": "bundle:closures+extra_methods+float+sort_by",
+      "features": [
+        "closures",
+        "extra_methods",
+        "float",
+        "sort_by"
+      ],
+      "confirmed_full_unlock": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "modeled_candidates": {
+        "paths": 29,
+        "unique_entry_bytes": 12,
+        "unique_module_graphs": 12
+      },
+      "unknown_paths": 29,
+      "candidate_paths": [
+        "experiments/coldstart-2026-11-20/yavo/T04.yv",
+        "experiments/coldstart-2026-11-21-r4/yavo/T05/main.yv",
+        "experiments/coldstart-2026-11-21/yavo/T09.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T03/final/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T03/snapshots/0001/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T03/work/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T10/final/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T10/snapshots/0001/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T10/work/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T12/final/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T12/snapshots/0001/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T12/work/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T03/final/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T03/snapshots/0001/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T03/work/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T10/final/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T10/snapshots/0001/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T10/work/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T12/final/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T12/snapshots/0001/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T12/work/main.yv",
+        "history/v0.4/yavo-tests/check/T-K1p.yv",
+        "history/v0.4/yavo-tests/check/T-O5p.yv",
+        "history/v0.5/yavo-tests/check/T-K1p.yv",
+        "history/v0.5/yavo-tests/check/T-O5p.yv",
+        "history/v0.5/yavo-tests/run/T-GR9.yv",
+        "yavo-tests/check/T-K1p.yv",
+        "yavo-tests/check/T-O5p.yv",
+        "yavo-tests/run/T-GR9.yv"
+      ]
+    },
+    {
+      "name": "bundle:closures+extra_methods+map_keys+sort_by",
+      "features": [
+        "closures",
+        "extra_methods",
+        "map_keys",
+        "sort_by"
+      ],
+      "confirmed_full_unlock": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "modeled_candidates": {
+        "paths": 27,
+        "unique_entry_bytes": 12,
+        "unique_module_graphs": 12
+      },
+      "unknown_paths": 27,
+      "candidate_paths": [
+        "experiments/coldstart-2026-11-20/yavo/T04.yv",
+        "experiments/coldstart-2026-11-21-r4/yavo/T05/main.yv",
+        "experiments/coldstart-2026-11-21/yavo/T05/main.yv",
+        "experiments/coldstart-2026-11-21/yavo/T09.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T03/final/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T03/snapshots/0001/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T03/work/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T10/final/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T10/snapshots/0001/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T10/work/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T12/final/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T12/snapshots/0001/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T12/work/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T03/final/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T03/snapshots/0001/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T03/work/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T10/final/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T10/snapshots/0001/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T10/work/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T12/final/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T12/snapshots/0001/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T12/work/main.yv",
+        "history/v0.4/yavo-tests/check/T-O5p.yv",
+        "history/v0.5/yavo-tests/check/T-O5p.yv",
+        "history/v0.5/yavo-tests/run/T-GR9.yv",
+        "yavo-tests/check/T-O5p.yv",
+        "yavo-tests/run/T-GR9.yv"
+      ]
+    },
+    {
+      "name": "bundle:extra_methods+map_borrow+map_values",
+      "features": [
+        "extra_methods",
+        "map_borrow",
+        "map_values"
+      ],
+      "confirmed_full_unlock": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "modeled_candidates": {
+        "paths": 25,
+        "unique_entry_bytes": 12,
+        "unique_module_graphs": 12
+      },
+      "unknown_paths": 25,
+      "candidate_paths": [
+        "experiments/coldstart-2026-11-20/yavo/T04.yv",
+        "experiments/coldstart-2026-11-20/yavo/T05.yv",
+        "experiments/coldstart-2026-11-20/yavo/T10.yv",
+        "experiments/coldstart-2026-11-21/yavo/T04/main.yv",
+        "experiments/coldstart-2026-11-21/yavo/T09.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T08/final/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T08/snapshots/0001/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T08/work/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T10/final/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T10/snapshots/0001/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T10/work/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T08/final/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T08/snapshots/0001/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T08/work/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T10/final/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T10/snapshots/0001/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T10/work/main.yv",
+        "history/v0.4/yavo-tests/check/T-A1p.yv",
+        "history/v0.4/yavo-tests/check/T-C1p.yv",
+        "history/v0.5/yavo-tests/check/T-A1p.yv",
+        "history/v0.5/yavo-tests/check/T-C1p.yv",
+        "history/v0.5/yavo-tests/run/T-GR10.yv",
+        "yavo-tests/check/T-A1p.yv",
+        "yavo-tests/check/T-C1p.yv",
+        "yavo-tests/run/T-GR10.yv"
+      ]
+    },
+    {
+      "name": "bundle:arena+generic_construction+generics+interfaces+methods",
+      "features": [
+        "arena",
+        "generic_construction",
+        "generics",
+        "interfaces",
+        "methods"
+      ],
+      "confirmed_full_unlock": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "modeled_candidates": {
+        "paths": 21,
+        "unique_entry_bytes": 12,
+        "unique_module_graphs": 12
+      },
+      "unknown_paths": 21,
+      "candidate_paths": [
+        "compiler/tests/p0/run_arena_drops.yv",
+        "compiler/tests/p0/run_drop.yv",
+        "compiler/tests/p0/run_methods.yv",
+        "experiments/coldstart-2026-11-21-r4/yavo/T02.yv",
+        "experiments/coldstart-2026-11-21-r4/yavo/T03.yv",
+        "experiments/coldstart-2026-11-21/yavo/T03.yv",
+        "history/v0.4/yavo-tests/check/T-E1p.yv",
+        "history/v0.4/yavo-tests/check/T-O7.yv",
+        "history/v0.4/yavo-tests/run/T-D1.yv",
+        "history/v0.5/yavo-tests/check/T-E1p.yv",
+        "history/v0.5/yavo-tests/check/T-O7.yv",
+        "history/v0.5/yavo-tests/report/fixtures/alloc-unknown.yv",
+        "history/v0.5/yavo-tests/run/T-D1.yv",
+        "history/v0.5/yavo-tests/run/T-GR1.yv",
+        "history/v0.5/yavo-tests/run/T-GR2.yv",
+        "yavo-tests/check/T-E1p.yv",
+        "yavo-tests/check/T-O7.yv",
+        "yavo-tests/report/fixtures/alloc-unknown.yv",
+        "yavo-tests/run/T-D1.yv",
+        "yavo-tests/run/T-GR1.yv",
+        "yavo-tests/run/T-GR2.yv"
+      ]
+    },
+    {
+      "name": "bundle:closures+extra_methods+sort_by",
+      "features": [
+        "closures",
+        "extra_methods",
+        "sort_by"
+      ],
+      "confirmed_full_unlock": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "modeled_candidates": {
+        "paths": 26,
+        "unique_entry_bytes": 11,
+        "unique_module_graphs": 11
+      },
+      "unknown_paths": 26,
+      "candidate_paths": [
+        "experiments/coldstart-2026-11-20/yavo/T04.yv",
+        "experiments/coldstart-2026-11-21-r4/yavo/T05/main.yv",
+        "experiments/coldstart-2026-11-21/yavo/T09.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T03/final/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T03/snapshots/0001/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T03/work/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T10/final/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T10/snapshots/0001/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T10/work/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T12/final/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T12/snapshots/0001/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T12/work/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T03/final/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T03/snapshots/0001/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T03/work/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T10/final/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T10/snapshots/0001/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T10/work/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T12/final/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T12/snapshots/0001/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T12/work/main.yv",
+        "history/v0.4/yavo-tests/check/T-O5p.yv",
+        "history/v0.5/yavo-tests/check/T-O5p.yv",
+        "history/v0.5/yavo-tests/run/T-GR9.yv",
+        "yavo-tests/check/T-O5p.yv",
+        "yavo-tests/run/T-GR9.yv"
+      ]
+    },
+    {
+      "name": "generics_and_interfaces",
+      "features": [
+        "generic_construction",
+        "generic_expressions",
+        "generics",
+        "interfaces",
+        "methods"
+      ],
+      "confirmed_full_unlock": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "modeled_candidates": {
+        "paths": 20,
+        "unique_entry_bytes": 11,
+        "unique_module_graphs": 11
+      },
+      "unknown_paths": 20,
+      "candidate_paths": [
+        "compiler/tests/p0/run_drop.yv",
+        "compiler/tests/p0/run_methods.yv",
+        "experiments/coldstart-2026-11-21-r4/yavo/T02.yv",
+        "experiments/coldstart-2026-11-21-r4/yavo/T03.yv",
+        "experiments/coldstart-2026-11-21/yavo/T03.yv",
+        "history/v0.4/yavo-tests/check/T-E1p.yv",
+        "history/v0.4/yavo-tests/check/T-O7.yv",
+        "history/v0.4/yavo-tests/run/T-D1.yv",
+        "history/v0.5/yavo-tests/check/T-E1p.yv",
+        "history/v0.5/yavo-tests/check/T-O7.yv",
+        "history/v0.5/yavo-tests/report/fixtures/alloc-unknown.yv",
+        "history/v0.5/yavo-tests/run/T-D1.yv",
+        "history/v0.5/yavo-tests/run/T-GR1.yv",
+        "history/v0.5/yavo-tests/run/T-GR2.yv",
+        "yavo-tests/check/T-E1p.yv",
+        "yavo-tests/check/T-O7.yv",
+        "yavo-tests/report/fixtures/alloc-unknown.yv",
+        "yavo-tests/run/T-D1.yv",
+        "yavo-tests/run/T-GR1.yv",
+        "yavo-tests/run/T-GR2.yv"
+      ]
+    },
+    {
+      "name": "bundle:extra_methods+float+format_specifiers+numeric_conversions",
+      "features": [
+        "extra_methods",
+        "float",
+        "format_specifiers",
+        "numeric_conversions"
+      ],
+      "confirmed_full_unlock": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "modeled_candidates": {
+        "paths": 19,
+        "unique_entry_bytes": 11,
+        "unique_module_graphs": 11
+      },
+      "unknown_paths": 19,
+      "candidate_paths": [
+        "compiler/tests/p0/panic_convert.yv",
+        "compiler/tests/p0/panic_float_convert.yv",
+        "compiler/tests/p0/run_format_fixed.yv",
+        "experiments/coldstart-2026-11-20/yavo/T04.yv",
+        "experiments/coldstart-2026-11-21-r4/yavo/T07.yv",
+        "experiments/coldstart-2026-11-21/yavo/T09.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T10/final/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T10/snapshots/0001/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T10/work/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T10/final/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T10/snapshots/0001/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T10/work/main.yv",
+        "history/v0.4/yavo-tests/run/T-N1d.yv",
+        "history/v0.5/yavo-tests/check/T-G23.yv",
+        "history/v0.5/yavo-tests/run/T-GR12.yv",
+        "history/v0.5/yavo-tests/run/T-N1d.yv",
+        "yavo-tests/check/T-G23.yv",
+        "yavo-tests/run/T-GR12.yv",
+        "yavo-tests/run/T-N1d.yv"
+      ]
+    },
+    {
+      "name": "bundle:extra_methods+float+numeric_conversions+std_modules",
+      "features": [
+        "extra_methods",
+        "float",
+        "numeric_conversions",
+        "std_modules"
+      ],
+      "confirmed_full_unlock": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "modeled_candidates": {
+        "paths": 19,
+        "unique_entry_bytes": 11,
+        "unique_module_graphs": 11
+      },
+      "unknown_paths": 19,
+      "candidate_paths": [
+        "compiler/tests/p0/panic_convert.yv",
+        "compiler/tests/p0/panic_float_convert.yv",
+        "experiments/coldstart-2026-11-20/yavo/T01.yv",
+        "experiments/coldstart-2026-11-20/yavo/T04.yv",
+        "experiments/coldstart-2026-11-20/yavo/T08.yv",
+        "experiments/coldstart-2026-11-21/yavo/T09.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T10/final/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T10/snapshots/0001/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T10/work/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T10/final/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T10/snapshots/0001/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T10/work/main.yv",
+        "history/v0.4/yavo-tests/run/T-N1d.yv",
+        "history/v0.5/yavo-tests/check/T-G23.yv",
+        "history/v0.5/yavo-tests/run/T-GR12.yv",
+        "history/v0.5/yavo-tests/run/T-N1d.yv",
+        "yavo-tests/check/T-G23.yv",
+        "yavo-tests/run/T-GR12.yv",
+        "yavo-tests/run/T-N1d.yv"
+      ]
+    },
+    {
+      "name": "bundle:concurrency+std_modules",
+      "features": [
+        "concurrency",
+        "std_modules"
+      ],
+      "confirmed_full_unlock": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "modeled_candidates": {
+        "paths": 23,
+        "unique_entry_bytes": 10,
+        "unique_module_graphs": 10
+      },
+      "unknown_paths": 23,
+      "candidate_paths": [
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T06/final/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T06/snapshots/0001/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T06/work/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T06/final/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T06/snapshots/0001/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T06/work/main.yv",
+        "history/v0.4/yavo-tests/concurrency/T-P1p.yv",
+        "history/v0.4/yavo-tests/concurrency/T-P3.yv",
+        "history/v0.4/yavo-tests/concurrency/T-P4p.yv",
+        "history/v0.4/yavo-tests/concurrency/T-P6p.yv",
+        "history/v0.4/yavo-tests/concurrency/T-V5.yv",
+        "history/v0.5/yavo-tests/concurrency/T-GP5.yv",
+        "history/v0.5/yavo-tests/concurrency/T-P1p.yv",
+        "history/v0.5/yavo-tests/concurrency/T-P3.yv",
+        "history/v0.5/yavo-tests/concurrency/T-P4p.yv",
+        "history/v0.5/yavo-tests/concurrency/T-P6p.yv",
+        "history/v0.5/yavo-tests/concurrency/T-V5.yv",
+        "yavo-tests/concurrency/T-GP5.yv",
+        "yavo-tests/concurrency/T-P1p.yv",
+        "yavo-tests/concurrency/T-P3.yv",
+        "yavo-tests/concurrency/T-P4p.yv",
+        "yavo-tests/concurrency/T-P6p.yv",
+        "yavo-tests/concurrency/T-V5.yv"
+      ]
+    },
+    {
+      "name": "bundle:generics+interfaces+methods",
+      "features": [
+        "generics",
+        "interfaces",
+        "methods"
+      ],
+      "confirmed_full_unlock": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "modeled_candidates": {
+        "paths": 17,
+        "unique_entry_bytes": 10,
+        "unique_module_graphs": 10
+      },
+      "unknown_paths": 17,
+      "candidate_paths": [
+        "compiler/tests/p0/run_drop.yv",
+        "compiler/tests/p0/run_methods.yv",
+        "experiments/coldstart-2026-11-21-r4/yavo/T02.yv",
+        "experiments/coldstart-2026-11-21-r4/yavo/T03.yv",
+        "experiments/coldstart-2026-11-21/yavo/T03.yv",
+        "history/v0.4/yavo-tests/check/T-O7.yv",
+        "history/v0.4/yavo-tests/run/T-D1.yv",
+        "history/v0.5/yavo-tests/check/T-O7.yv",
+        "history/v0.5/yavo-tests/report/fixtures/alloc-unknown.yv",
+        "history/v0.5/yavo-tests/run/T-D1.yv",
+        "history/v0.5/yavo-tests/run/T-GR1.yv",
+        "history/v0.5/yavo-tests/run/T-GR2.yv",
+        "yavo-tests/check/T-O7.yv",
+        "yavo-tests/report/fixtures/alloc-unknown.yv",
+        "yavo-tests/run/T-D1.yv",
+        "yavo-tests/run/T-GR1.yv",
+        "yavo-tests/run/T-GR2.yv"
+      ]
+    },
+    {
+      "name": "bundle:numeric_constants+numeric_types",
+      "features": [
+        "numeric_constants",
+        "numeric_types"
+      ],
+      "confirmed_full_unlock": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "modeled_candidates": {
+        "paths": 15,
+        "unique_entry_bytes": 9,
+        "unique_module_graphs": 9
+      },
+      "unknown_paths": 15,
+      "candidate_paths": [
+        "compiler/tests/p0/panic_div_overflow.yv",
+        "compiler/tests/p0/panic_neg.yv",
+        "compiler/tests/p0/panic_overflow.yv",
+        "compiler/tests/p0/panic_shift.yv",
+        "compiler/tests/p0/run_arith.yv",
+        "history/v0.4/yavo-tests/run/T-N1a.yv",
+        "history/v0.4/yavo-tests/run/T-N1b.yv",
+        "history/v0.5/yavo-tests/run/T-GR5.yv",
+        "history/v0.5/yavo-tests/run/T-GR7.yv",
+        "history/v0.5/yavo-tests/run/T-N1a.yv",
+        "history/v0.5/yavo-tests/run/T-N1b.yv",
+        "yavo-tests/run/T-GR5.yv",
+        "yavo-tests/run/T-GR7.yv",
+        "yavo-tests/run/T-N1a.yv",
+        "yavo-tests/run/T-N1b.yv"
+      ]
+    },
+    {
+      "name": "bundle:block_statements+box+interfaces+methods",
+      "features": [
+        "block_statements",
+        "box",
+        "interfaces",
+        "methods"
+      ],
+      "confirmed_full_unlock": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "modeled_candidates": {
+        "paths": 14,
+        "unique_entry_bytes": 9,
+        "unique_module_graphs": 9
+      },
+      "unknown_paths": 14,
+      "candidate_paths": [
+        "compiler/tests/p0/run_box.yv",
+        "compiler/tests/p0/run_methods.yv",
+        "experiments/coldstart-2026-11-19/programs/T05.yv",
+        "experiments/coldstart-2026-11-21-r4/yavo/T02.yv",
+        "experiments/coldstart-2026-11-21-r4/yavo/T03.yv",
+        "experiments/coldstart-2026-11-21/yavo/T03.yv",
+        "history/v0.4/yavo-tests/check/T-A3.yv",
+        "history/v0.4/yavo-tests/check/T-E2p.yv",
+        "history/v0.5/yavo-tests/check/T-A3.yv",
+        "history/v0.5/yavo-tests/check/T-E2p.yv",
+        "history/v0.5/yavo-tests/report/fixtures/alloc-unknown.yv",
+        "yavo-tests/check/T-A3.yv",
+        "yavo-tests/check/T-E2p.yv",
+        "yavo-tests/report/fixtures/alloc-unknown.yv"
+      ]
+    },
+    {
+      "name": "bundle:box+interfaces+methods+vec_general",
+      "features": [
+        "box",
+        "interfaces",
+        "methods",
+        "vec_general"
+      ],
+      "confirmed_full_unlock": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "modeled_candidates": {
+        "paths": 14,
+        "unique_entry_bytes": 9,
+        "unique_module_graphs": 9
+      },
+      "unknown_paths": 14,
+      "candidate_paths": [
+        "compiler/tests/p0/run_interfaces.yv",
+        "compiler/tests/p0/run_methods.yv",
+        "experiments/coldstart-2026-11-19/programs/T05.yv",
+        "experiments/coldstart-2026-11-21-r4/yavo/T02.yv",
+        "experiments/coldstart-2026-11-21-r4/yavo/T03.yv",
+        "experiments/coldstart-2026-11-21/yavo/T03.yv",
+        "history/v0.4/yavo-tests/check/T-A3.yv",
+        "history/v0.4/yavo-tests/check/T-E2p.yv",
+        "history/v0.5/yavo-tests/check/T-A3.yv",
+        "history/v0.5/yavo-tests/check/T-E2p.yv",
+        "history/v0.5/yavo-tests/report/fixtures/alloc-unknown.yv",
+        "yavo-tests/check/T-A3.yv",
+        "yavo-tests/check/T-E2p.yv",
+        "yavo-tests/report/fixtures/alloc-unknown.yv"
+      ]
+    },
+    {
+      "name": "bundle:extra_methods+methods",
+      "features": [
+        "extra_methods",
+        "methods"
+      ],
+      "confirmed_full_unlock": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "modeled_candidates": {
+        "paths": 13,
+        "unique_entry_bytes": 9,
+        "unique_module_graphs": 9
+      },
+      "unknown_paths": 13,
+      "candidate_paths": [
+        "compiler/tests/p0/run_methods.yv",
+        "experiments/coldstart-2026-11-20/yavo/T04.yv",
+        "experiments/coldstart-2026-11-21-r4/yavo/T02.yv",
+        "experiments/coldstart-2026-11-21-r4/yavo/T03.yv",
+        "experiments/coldstart-2026-11-21-r4/yavo/T09.yv",
+        "experiments/coldstart-2026-11-21/yavo/T03.yv",
+        "experiments/coldstart-2026-11-21/yavo/T09.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T10/final/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T10/snapshots/0001/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T10/work/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T10/final/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T10/snapshots/0001/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T10/work/main.yv"
+      ]
+    },
+    {
+      "name": "bundle:generic_construction+generics+io_read_line+methods",
+      "features": [
+        "generic_construction",
+        "generics",
+        "io_read_line",
+        "methods"
+      ],
+      "confirmed_full_unlock": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "modeled_candidates": {
+        "paths": 13,
+        "unique_entry_bytes": 9,
+        "unique_module_graphs": 9
+      },
+      "unknown_paths": 13,
+      "candidate_paths": [
+        "compiler/tests/p0/run_methods.yv",
+        "experiments/coldstart-2026-11-19/programs/T04.yv",
+        "experiments/coldstart-2026-11-19/programs/T06.yv",
+        "experiments/coldstart-2026-11-19/programs/T09.yv",
+        "experiments/coldstart-2026-11-21-r4/yavo/T02.yv",
+        "experiments/coldstart-2026-11-21-r4/yavo/T03.yv",
+        "experiments/coldstart-2026-11-21/yavo/T03.yv",
+        "history/v0.4/yavo-tests/check/T-E1p.yv",
+        "history/v0.4/yavo-tests/check/T-O7.yv",
+        "history/v0.5/yavo-tests/check/T-E1p.yv",
+        "history/v0.5/yavo-tests/check/T-O7.yv",
+        "yavo-tests/check/T-E1p.yv",
+        "yavo-tests/check/T-O7.yv"
+      ]
+    },
+    {
+      "name": "bundle:numeric_conversions+numeric_types",
+      "features": [
+        "numeric_conversions",
+        "numeric_types"
+      ],
+      "confirmed_full_unlock": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "modeled_candidates": {
+        "paths": 15,
+        "unique_entry_bytes": 8,
+        "unique_module_graphs": 8
+      },
+      "unknown_paths": 15,
+      "candidate_paths": [
+        "compiler/tests/p0/panic_convert.yv",
+        "compiler/tests/p0/panic_overflow.yv",
+        "compiler/tests/p0/panic_shift.yv",
+        "history/v0.4/yavo-tests/run/T-N1b.yv",
+        "history/v0.4/yavo-tests/run/T-N1c.yv",
+        "history/v0.5/yavo-tests/check/T-G23.yv",
+        "history/v0.5/yavo-tests/run/T-GR12.yv",
+        "history/v0.5/yavo-tests/run/T-GR5.yv",
+        "history/v0.5/yavo-tests/run/T-N1b.yv",
+        "history/v0.5/yavo-tests/run/T-N1c.yv",
+        "yavo-tests/check/T-G23.yv",
+        "yavo-tests/run/T-GR12.yv",
+        "yavo-tests/run/T-GR5.yv",
+        "yavo-tests/run/T-N1b.yv",
+        "yavo-tests/run/T-N1c.yv"
+      ]
+    },
+    {
+      "name": "bundle:arena+concurrency+generic_construction+generic_expressions+references",
+      "features": [
+        "arena",
+        "concurrency",
+        "generic_construction",
+        "generic_expressions",
+        "references"
+      ],
+      "confirmed_full_unlock": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "modeled_candidates": {
+        "paths": 15,
+        "unique_entry_bytes": 8,
+        "unique_module_graphs": 8
+      },
+      "unknown_paths": 15,
+      "candidate_paths": [
+        "benchmarks/small-c-v1/mutref_scatter.yv",
+        "compiler/tests/modules/arena/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T06/final/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T06/snapshots/0001/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T06/work/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T06/final/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T06/snapshots/0001/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T06/work/main.yv",
+        "history/v0.4/yavo-tests/concurrency/T-P3.yv",
+        "history/v0.5/yavo-tests/check/T-G01.yv",
+        "history/v0.5/yavo-tests/check/T-G03.yv",
+        "history/v0.5/yavo-tests/concurrency/T-P3.yv",
+        "yavo-tests/check/T-G01.yv",
+        "yavo-tests/check/T-G03.yv",
+        "yavo-tests/concurrency/T-P3.yv"
+      ]
+    },
+    {
+      "name": "bundle:concurrency+sequence_slices",
+      "features": [
+        "concurrency",
+        "sequence_slices"
+      ],
+      "confirmed_full_unlock": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "modeled_candidates": {
+        "paths": 14,
+        "unique_entry_bytes": 8,
+        "unique_module_graphs": 8
+      },
+      "unknown_paths": 14,
+      "candidate_paths": [
+        "compiler/tests/p0/panic_slice_bounds.yv",
+        "experiments/coldstart-2026-11-21-r4/yavo/T06.yv",
+        "experiments/coldstart-2026-11-21/yavo/T06.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T06/final/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T06/snapshots/0001/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T06/work/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T06/final/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T06/snapshots/0001/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T06/work/main.yv",
+        "history/v0.4/yavo-tests/concurrency/T-P3.yv",
+        "history/v0.5/yavo-tests/concurrency/T-GP1.yv",
+        "history/v0.5/yavo-tests/concurrency/T-P3.yv",
+        "yavo-tests/concurrency/T-GP1.yv",
+        "yavo-tests/concurrency/T-P3.yv"
+      ]
+    },
+    {
+      "name": "bundle:float+io_read_line+numeric_conversions",
+      "features": [
+        "float",
+        "io_read_line",
+        "numeric_conversions"
+      ],
+      "confirmed_full_unlock": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "modeled_candidates": {
+        "paths": 12,
+        "unique_entry_bytes": 8,
+        "unique_module_graphs": 8
+      },
+      "unknown_paths": 12,
+      "candidate_paths": [
+        "compiler/tests/p0/panic_convert.yv",
+        "compiler/tests/p0/panic_float_convert.yv",
+        "experiments/coldstart-2026-11-19/programs/T02.yv",
+        "experiments/coldstart-2026-11-19/programs/T04.yv",
+        "experiments/coldstart-2026-11-19/programs/T06.yv",
+        "history/v0.4/yavo-tests/run/T-N1d.yv",
+        "history/v0.5/yavo-tests/check/T-G23.yv",
+        "history/v0.5/yavo-tests/run/T-GR12.yv",
+        "history/v0.5/yavo-tests/run/T-N1d.yv",
+        "yavo-tests/check/T-G23.yv",
+        "yavo-tests/run/T-GR12.yv",
+        "yavo-tests/run/T-N1d.yv"
+      ]
+    },
+    {
+      "name": "bundle:map_borrow+methods+references+set_general",
+      "features": [
+        "map_borrow",
+        "methods",
+        "references",
+        "set_general"
+      ],
+      "confirmed_full_unlock": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "modeled_candidates": {
+        "paths": 10,
+        "unique_entry_bytes": 8,
+        "unique_module_graphs": 8
+      },
+      "unknown_paths": 10,
+      "candidate_paths": [
+        "benchmarks/small-c-v1/mutref_scatter.yv",
+        "compiler/tests/p0/run_index_methods.yv",
+        "compiler/tests/p0/run_methods.yv",
+        "experiments/coldstart-2026-11-21-r4/yavo/T02.yv",
+        "experiments/coldstart-2026-11-21-r4/yavo/T03.yv",
+        "experiments/coldstart-2026-11-21/yavo/T03.yv",
+        "history/v0.5/yavo-tests/check/T-G01.yv",
+        "history/v0.5/yavo-tests/check/T-G03.yv",
+        "yavo-tests/check/T-G01.yv",
+        "yavo-tests/check/T-G03.yv"
+      ]
+    },
+    {
+      "name": "bundle:map_borrow+mutable_iteration+references",
+      "features": [
+        "map_borrow",
+        "mutable_iteration",
+        "references"
+      ],
+      "confirmed_full_unlock": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "modeled_candidates": {
+        "paths": 11,
+        "unique_entry_bytes": 7,
+        "unique_module_graphs": 7
+      },
+      "unknown_paths": 11,
+      "candidate_paths": [
+        "benchmarks/small-c-v1/mutref_scatter.yv",
+        "benchmarks/small-c-v1/vec_transform.yv",
+        "compiler/tests/p0/run_deref.yv",
+        "history/v0.5/yavo-tests/check/T-G01.yv",
+        "history/v0.5/yavo-tests/check/T-G03.yv",
+        "history/v0.5/yavo-tests/check/T-G18.yv",
+        "history/v0.5/yavo-tests/run/T-GR11.yv",
+        "yavo-tests/check/T-G01.yv",
+        "yavo-tests/check/T-G03.yv",
+        "yavo-tests/check/T-G18.yv",
+        "yavo-tests/run/T-GR11.yv"
+      ]
+    },
+    {
+      "name": "bundle:float+format_specifiers+numeric_conversions+set_general",
+      "features": [
+        "float",
+        "format_specifiers",
+        "numeric_conversions",
+        "set_general"
+      ],
+      "confirmed_full_unlock": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "modeled_candidates": {
+        "paths": 11,
+        "unique_entry_bytes": 7,
+        "unique_module_graphs": 7
+      },
+      "unknown_paths": 11,
+      "candidate_paths": [
+        "compiler/tests/p0/panic_convert.yv",
+        "compiler/tests/p0/panic_float_convert.yv",
+        "experiments/coldstart-2026-11-21-r4/yavo/T07.yv",
+        "experiments/coldstart-2026-11-21/yavo/T07.yv",
+        "history/v0.4/yavo-tests/run/T-N1d.yv",
+        "history/v0.5/yavo-tests/check/T-G23.yv",
+        "history/v0.5/yavo-tests/run/T-GR12.yv",
+        "history/v0.5/yavo-tests/run/T-N1d.yv",
+        "yavo-tests/check/T-G23.yv",
+        "yavo-tests/run/T-GR12.yv",
+        "yavo-tests/run/T-N1d.yv"
+      ]
+    },
+    {
+      "name": "bundle:empty_output+references",
+      "features": [
+        "empty_output",
+        "references"
+      ],
+      "confirmed_full_unlock": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "modeled_candidates": {
+        "paths": 9,
+        "unique_entry_bytes": 7,
+        "unique_module_graphs": 7
+      },
+      "unknown_paths": 9,
+      "candidate_paths": [
+        "benchmarks/small-c-v1/mutref_scatter.yv",
+        "compiler/tests/p0/run_interpolation_order.yv",
+        "compiler/tests/p0/run_order.yv",
+        "compiler/tests/p0/run_ownership.yv",
+        "compiler/tests/p0/run_refs.yv",
+        "history/v0.5/yavo-tests/check/T-G01.yv",
+        "history/v0.5/yavo-tests/check/T-G03.yv",
+        "yavo-tests/check/T-G01.yv",
+        "yavo-tests/check/T-G03.yv"
+      ]
+    },
+    {
+      "name": "bundle:mutable_iteration+references",
+      "features": [
+        "mutable_iteration",
+        "references"
+      ],
+      "confirmed_full_unlock": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "modeled_candidates": {
+        "paths": 10,
+        "unique_entry_bytes": 6,
+        "unique_module_graphs": 6
+      },
+      "unknown_paths": 10,
+      "candidate_paths": [
+        "benchmarks/small-c-v1/mutref_scatter.yv",
+        "benchmarks/small-c-v1/vec_transform.yv",
+        "history/v0.5/yavo-tests/check/T-G01.yv",
+        "history/v0.5/yavo-tests/check/T-G03.yv",
+        "history/v0.5/yavo-tests/check/T-G18.yv",
+        "history/v0.5/yavo-tests/run/T-GR11.yv",
+        "yavo-tests/check/T-G01.yv",
+        "yavo-tests/check/T-G03.yv",
+        "yavo-tests/check/T-G18.yv",
+        "yavo-tests/run/T-GR11.yv"
+      ]
+    },
+    {
+      "name": "bundle:extra_methods+sequence_slices+slice_to_vec",
+      "features": [
+        "extra_methods",
+        "sequence_slices",
+        "slice_to_vec"
+      ],
+      "confirmed_full_unlock": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "modeled_candidates": {
+        "paths": 10,
+        "unique_entry_bytes": 6,
+        "unique_module_graphs": 6
+      },
+      "unknown_paths": 10,
+      "candidate_paths": [
+        "compiler/tests/p0/panic_slice_bounds.yv",
+        "compiler/tests/p0/run_slices.yv",
+        "experiments/coldstart-2026-11-20/yavo/T04.yv",
+        "experiments/coldstart-2026-11-21/yavo/T09.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T10/final/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T10/snapshots/0001/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T10/work/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T10/final/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T10/snapshots/0001/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T10/work/main.yv"
+      ]
+    },
+    {
+      "name": "bundle:float+format_specifiers+numeric_conversions",
+      "features": [
+        "float",
+        "format_specifiers",
+        "numeric_conversions"
+      ],
+      "confirmed_full_unlock": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "modeled_candidates": {
+        "paths": 10,
+        "unique_entry_bytes": 6,
+        "unique_module_graphs": 6
+      },
+      "unknown_paths": 10,
+      "candidate_paths": [
+        "compiler/tests/p0/panic_convert.yv",
+        "compiler/tests/p0/panic_float_convert.yv",
+        "experiments/coldstart-2026-11-21-r4/yavo/T07.yv",
+        "history/v0.4/yavo-tests/run/T-N1d.yv",
+        "history/v0.5/yavo-tests/check/T-G23.yv",
+        "history/v0.5/yavo-tests/run/T-GR12.yv",
+        "history/v0.5/yavo-tests/run/T-N1d.yv",
+        "yavo-tests/check/T-G23.yv",
+        "yavo-tests/run/T-GR12.yv",
+        "yavo-tests/run/T-N1d.yv"
+      ]
+    },
+    {
+      "name": "references_and_borrow_provenance",
+      "features": [
+        "borrow_last_use",
+        "map_borrow",
+        "multiple_local_borrow_owners",
+        "references",
+        "view_rebinding"
+      ],
+      "confirmed_full_unlock": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "modeled_candidates": {
+        "paths": 10,
+        "unique_entry_bytes": 6,
+        "unique_module_graphs": 6
+      },
+      "unknown_paths": 10,
+      "candidate_paths": [
+        "benchmarks/small-c-v1/mutref_scatter.yv",
+        "compiler/tests/p0/run_fields.yv",
+        "compiler/tests/p0/run_views.yv",
+        "history/v0.4/yavo-tests/check/T-O3p.yv",
+        "history/v0.5/yavo-tests/check/T-G01.yv",
+        "history/v0.5/yavo-tests/check/T-G03.yv",
+        "history/v0.5/yavo-tests/check/T-O3p.yv",
+        "yavo-tests/check/T-G01.yv",
+        "yavo-tests/check/T-G03.yv",
+        "yavo-tests/check/T-O3p.yv"
+      ]
+    },
+    {
+      "name": "bundle:borrow_last_use+closures+map_update+sort_by",
+      "features": [
+        "borrow_last_use",
+        "closures",
+        "map_update",
+        "sort_by"
+      ],
+      "confirmed_full_unlock": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "modeled_candidates": {
+        "paths": 12,
+        "unique_entry_bytes": 5,
+        "unique_module_graphs": 5
+      },
+      "unknown_paths": 12,
+      "candidate_paths": [
+        "experiments/coldstart-2026-11-21-r4/ref/T08/good.yv",
+        "experiments/coldstart-2026-11-21/ref/T08/good.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T12/final/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T12/snapshots/0001/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T12/work/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T12/final/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T12/snapshots/0001/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T12/work/main.yv",
+        "history/v0.4/yavo-tests/check/T-C7.yv",
+        "history/v0.4/yavo-tests/check/T-O5p.yv",
+        "history/v0.5/yavo-tests/check/T-O5p.yv",
+        "yavo-tests/check/T-O5p.yv"
+      ]
+    },
+    {
+      "name": "bundle:closures+map_update+sort_by+view_rebinding",
+      "features": [
+        "closures",
+        "map_update",
+        "sort_by",
+        "view_rebinding"
+      ],
+      "confirmed_full_unlock": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "modeled_candidates": {
+        "paths": 12,
+        "unique_entry_bytes": 5,
+        "unique_module_graphs": 5
+      },
+      "unknown_paths": 12,
+      "candidate_paths": [
+        "experiments/coldstart-2026-11-21-r4/yavo/T08.yv",
+        "experiments/coldstart-2026-11-21/yavo/T08.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T12/final/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T12/snapshots/0001/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T12/work/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T12/final/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T12/snapshots/0001/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T12/work/main.yv",
+        "history/v0.4/yavo-tests/check/T-C7.yv",
+        "history/v0.4/yavo-tests/check/T-O5p.yv",
+        "history/v0.5/yavo-tests/check/T-O5p.yv",
+        "yavo-tests/check/T-O5p.yv"
+      ]
+    },
+    {
+      "name": "bundle:map_borrow+map_values+sequence_slices",
+      "features": [
+        "map_borrow",
+        "map_values",
+        "sequence_slices"
+      ],
+      "confirmed_full_unlock": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "modeled_candidates": {
+        "paths": 10,
+        "unique_entry_bytes": 5,
+        "unique_module_graphs": 5
+      },
+      "unknown_paths": 10,
+      "candidate_paths": [
+        "compiler/tests/p0/panic_slice_bounds.yv",
+        "experiments/coldstart-2026-11-21-r4/yavo/T04/main.yv",
+        "history/v0.4/yavo-tests/check/T-A1p.yv",
+        "history/v0.4/yavo-tests/check/T-C1p.yv",
+        "history/v0.5/yavo-tests/check/T-A1p.yv",
+        "history/v0.5/yavo-tests/check/T-C1p.yv",
+        "history/v0.5/yavo-tests/run/T-GR10.yv",
+        "yavo-tests/check/T-A1p.yv",
+        "yavo-tests/check/T-C1p.yv",
+        "yavo-tests/run/T-GR10.yv"
+      ]
+    },
+    {
+      "name": "bundle:closures+map_borrow+map_keys+map_update+map_values",
+      "features": [
+        "closures",
+        "map_borrow",
+        "map_keys",
+        "map_update",
+        "map_values"
+      ],
+      "confirmed_full_unlock": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "modeled_candidates": {
+        "paths": 10,
+        "unique_entry_bytes": 5,
+        "unique_module_graphs": 5
+      },
+      "unknown_paths": 10,
+      "candidate_paths": [
+        "experiments/coldstart-2026-11-21/yavo/T12.yv",
+        "history/v0.4/yavo-tests/check/T-A1p.yv",
+        "history/v0.4/yavo-tests/check/T-C1p.yv",
+        "history/v0.4/yavo-tests/check/T-C7.yv",
+        "history/v0.5/yavo-tests/check/T-A1p.yv",
+        "history/v0.5/yavo-tests/check/T-C1p.yv",
+        "history/v0.5/yavo-tests/run/T-GR10.yv",
+        "yavo-tests/check/T-A1p.yv",
+        "yavo-tests/check/T-C1p.yv",
+        "yavo-tests/run/T-GR10.yv"
+      ]
+    },
+    {
+      "name": "bundle:extra_methods+sort_general",
+      "features": [
+        "extra_methods",
+        "sort_general"
+      ],
+      "confirmed_full_unlock": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "modeled_candidates": {
+        "paths": 9,
+        "unique_entry_bytes": 5,
+        "unique_module_graphs": 5
+      },
+      "unknown_paths": 9,
+      "candidate_paths": [
+        "compiler/tests/p0/run_stdlib.yv",
+        "experiments/coldstart-2026-11-20/yavo/T04.yv",
+        "experiments/coldstart-2026-11-21/yavo/T09.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T10/final/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T10/snapshots/0001/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T10/work/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T10/final/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T10/snapshots/0001/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T10/work/main.yv"
+      ]
+    },
+    {
+      "name": "bundle:float+numeric_conversions",
+      "features": [
+        "float",
+        "numeric_conversions"
+      ],
+      "confirmed_full_unlock": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "modeled_candidates": {
+        "paths": 9,
+        "unique_entry_bytes": 5,
+        "unique_module_graphs": 5
+      },
+      "unknown_paths": 9,
+      "candidate_paths": [
+        "compiler/tests/p0/panic_convert.yv",
+        "compiler/tests/p0/panic_float_convert.yv",
+        "history/v0.4/yavo-tests/run/T-N1d.yv",
+        "history/v0.5/yavo-tests/check/T-G23.yv",
+        "history/v0.5/yavo-tests/run/T-GR12.yv",
+        "history/v0.5/yavo-tests/run/T-N1d.yv",
+        "yavo-tests/check/T-G23.yv",
+        "yavo-tests/run/T-GR12.yv",
+        "yavo-tests/run/T-N1d.yv"
+      ]
+    },
+    {
+      "name": "bundle:interfaces+methods",
+      "features": [
+        "interfaces",
+        "methods"
+      ],
+      "confirmed_full_unlock": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "modeled_candidates": {
+        "paths": 6,
+        "unique_entry_bytes": 5,
+        "unique_module_graphs": 5
+      },
+      "unknown_paths": 6,
+      "candidate_paths": [
+        "compiler/tests/p0/run_methods.yv",
+        "experiments/coldstart-2026-11-21-r4/yavo/T02.yv",
+        "experiments/coldstart-2026-11-21-r4/yavo/T03.yv",
+        "experiments/coldstart-2026-11-21/yavo/T03.yv",
+        "history/v0.5/yavo-tests/report/fixtures/alloc-unknown.yv",
+        "yavo-tests/report/fixtures/alloc-unknown.yv"
+      ]
+    },
+    {
+      "name": "single:concurrency",
+      "features": [
+        "concurrency"
+      ],
+      "confirmed_full_unlock": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "modeled_candidates": {
+        "paths": 9,
+        "unique_entry_bytes": 4,
+        "unique_module_graphs": 4
+      },
+      "unknown_paths": 9,
+      "candidate_paths": [
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T06/final/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T06/snapshots/0001/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T06/work/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T06/final/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T06/snapshots/0001/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T06/work/main.yv",
+        "history/v0.4/yavo-tests/concurrency/T-P3.yv",
+        "history/v0.5/yavo-tests/concurrency/T-P3.yv",
+        "yavo-tests/concurrency/T-P3.yv"
+      ]
+    },
+    {
+      "name": "bundle:map_borrow+map_keys+map_literals+map_values+mutable_iteration",
+      "features": [
+        "map_borrow",
+        "map_keys",
+        "map_literals",
+        "map_values",
+        "mutable_iteration"
+      ],
+      "confirmed_full_unlock": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "modeled_candidates": {
+        "paths": 9,
+        "unique_entry_bytes": 4,
+        "unique_module_graphs": 4
+      },
+      "unknown_paths": 9,
+      "candidate_paths": [
+        "compiler/tests/p0/run_maps.yv",
+        "history/v0.4/yavo-tests/check/T-A1p.yv",
+        "history/v0.4/yavo-tests/check/T-C1p.yv",
+        "history/v0.5/yavo-tests/check/T-A1p.yv",
+        "history/v0.5/yavo-tests/check/T-C1p.yv",
+        "history/v0.5/yavo-tests/run/T-GR10.yv",
+        "yavo-tests/check/T-A1p.yv",
+        "yavo-tests/check/T-C1p.yv",
+        "yavo-tests/run/T-GR10.yv"
+      ]
+    },
+    {
+      "name": "single:extra_methods",
+      "features": [
+        "extra_methods"
+      ],
+      "confirmed_full_unlock": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "modeled_candidates": {
+        "paths": 8,
+        "unique_entry_bytes": 4,
+        "unique_module_graphs": 4
+      },
+      "unknown_paths": 8,
+      "candidate_paths": [
+        "experiments/coldstart-2026-11-20/yavo/T04.yv",
+        "experiments/coldstart-2026-11-21/yavo/T09.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T10/final/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T10/snapshots/0001/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T10/work/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T10/final/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T10/snapshots/0001/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T10/work/main.yv"
+      ]
+    },
+    {
+      "name": "single:numeric_types",
+      "features": [
+        "numeric_types"
+      ],
+      "confirmed_full_unlock": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "modeled_candidates": {
+        "paths": 7,
+        "unique_entry_bytes": 4,
+        "unique_module_graphs": 4
+      },
+      "unknown_paths": 7,
+      "candidate_paths": [
+        "compiler/tests/p0/panic_overflow.yv",
+        "compiler/tests/p0/panic_shift.yv",
+        "history/v0.4/yavo-tests/run/T-N1b.yv",
+        "history/v0.5/yavo-tests/run/T-GR5.yv",
+        "history/v0.5/yavo-tests/run/T-N1b.yv",
+        "yavo-tests/run/T-GR5.yv",
+        "yavo-tests/run/T-N1b.yv"
+      ]
+    },
+    {
+      "name": "bundle:deque+generic_construction+heap_captures+heap_comparator_expression+heap_general+references",
+      "features": [
+        "deque",
+        "generic_construction",
+        "heap_captures",
+        "heap_comparator_expression",
+        "heap_general",
+        "references"
+      ],
+      "confirmed_full_unlock": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "modeled_candidates": {
+        "paths": 6,
+        "unique_entry_bytes": 4,
+        "unique_module_graphs": 4
+      },
+      "unknown_paths": 6,
+      "candidate_paths": [
+        "benchmarks/small-c-v1/mutref_scatter.yv",
+        "compiler/tests/p0/run_collection_returns.yv",
+        "history/v0.5/yavo-tests/check/T-G01.yv",
+        "history/v0.5/yavo-tests/check/T-G03.yv",
+        "yavo-tests/check/T-G01.yv",
+        "yavo-tests/check/T-G03.yv"
+      ]
+    },
+    {
+      "name": "single:methods",
+      "features": [
+        "methods"
+      ],
+      "confirmed_full_unlock": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "modeled_candidates": {
+        "paths": 4,
+        "unique_entry_bytes": 4,
+        "unique_module_graphs": 4
+      },
+      "unknown_paths": 4,
+      "candidate_paths": [
+        "compiler/tests/p0/run_methods.yv",
+        "experiments/coldstart-2026-11-21-r4/yavo/T02.yv",
+        "experiments/coldstart-2026-11-21-r4/yavo/T03.yv",
+        "experiments/coldstart-2026-11-21/yavo/T03.yv"
+      ]
+    },
+    {
+      "name": "bundle:block_statements+empty_output",
+      "features": [
+        "block_statements",
+        "empty_output"
+      ],
+      "confirmed_full_unlock": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "modeled_candidates": {
+        "paths": 4,
+        "unique_entry_bytes": 4,
+        "unique_module_graphs": 4
+      },
+      "unknown_paths": 4,
+      "candidate_paths": [
+        "compiler/tests/p0/run_control.yv",
+        "compiler/tests/p0/run_interpolation_order.yv",
+        "compiler/tests/p0/run_order.yv",
+        "compiler/tests/p0/run_ownership.yv"
+      ]
+    },
+    {
+      "name": "bundle:closures+sort_by",
+      "features": [
+        "closures",
+        "sort_by"
+      ],
+      "confirmed_full_unlock": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "modeled_candidates": {
+        "paths": 9,
+        "unique_entry_bytes": 3,
+        "unique_module_graphs": 3
+      },
+      "unknown_paths": 9,
+      "candidate_paths": [
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T12/final/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T12/snapshots/0001/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T12/work/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T12/final/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T12/snapshots/0001/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T12/work/main.yv",
+        "history/v0.4/yavo-tests/check/T-O5p.yv",
+        "history/v0.5/yavo-tests/check/T-O5p.yv",
+        "yavo-tests/check/T-O5p.yv"
+      ]
+    },
+    {
+      "name": "bundle:map_borrow+map_values",
+      "features": [
+        "map_borrow",
+        "map_values"
+      ],
+      "confirmed_full_unlock": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "modeled_candidates": {
+        "paths": 8,
+        "unique_entry_bytes": 3,
+        "unique_module_graphs": 3
+      },
+      "unknown_paths": 8,
+      "candidate_paths": [
+        "history/v0.4/yavo-tests/check/T-A1p.yv",
+        "history/v0.4/yavo-tests/check/T-C1p.yv",
+        "history/v0.5/yavo-tests/check/T-A1p.yv",
+        "history/v0.5/yavo-tests/check/T-C1p.yv",
+        "history/v0.5/yavo-tests/run/T-GR10.yv",
+        "yavo-tests/check/T-A1p.yv",
+        "yavo-tests/check/T-C1p.yv",
+        "yavo-tests/run/T-GR10.yv"
+      ]
+    },
+    {
+      "name": "single:box",
+      "features": [
+        "box"
+      ],
+      "confirmed_full_unlock": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "modeled_candidates": {
+        "paths": 7,
+        "unique_entry_bytes": 3,
+        "unique_module_graphs": 3
+      },
+      "unknown_paths": 7,
+      "candidate_paths": [
+        "experiments/coldstart-2026-11-19/programs/T05.yv",
+        "history/v0.4/yavo-tests/check/T-A3.yv",
+        "history/v0.4/yavo-tests/check/T-E2p.yv",
+        "history/v0.5/yavo-tests/check/T-A3.yv",
+        "history/v0.5/yavo-tests/check/T-E2p.yv",
+        "yavo-tests/check/T-A3.yv",
+        "yavo-tests/check/T-E2p.yv"
+      ]
+    },
+    {
+      "name": "single:numeric_conversions",
+      "features": [
+        "numeric_conversions"
+      ],
+      "confirmed_full_unlock": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "modeled_candidates": {
+        "paths": 5,
+        "unique_entry_bytes": 3,
+        "unique_module_graphs": 3
+      },
+      "unknown_paths": 5,
+      "candidate_paths": [
+        "compiler/tests/p0/panic_convert.yv",
+        "history/v0.5/yavo-tests/check/T-G23.yv",
+        "history/v0.5/yavo-tests/run/T-GR12.yv",
+        "yavo-tests/check/T-G23.yv",
+        "yavo-tests/run/T-GR12.yv"
+      ]
+    },
+    {
+      "name": "single:references",
+      "features": [
+        "references"
+      ],
+      "confirmed_full_unlock": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "modeled_candidates": {
+        "paths": 5,
+        "unique_entry_bytes": 3,
+        "unique_module_graphs": 3
+      },
+      "unknown_paths": 5,
+      "candidate_paths": [
+        "benchmarks/small-c-v1/mutref_scatter.yv",
+        "history/v0.5/yavo-tests/check/T-G01.yv",
+        "history/v0.5/yavo-tests/check/T-G03.yv",
+        "yavo-tests/check/T-G01.yv",
+        "yavo-tests/check/T-G03.yv"
+      ]
+    },
+    {
+      "name": "single:empty_output",
+      "features": [
+        "empty_output"
+      ],
+      "confirmed_full_unlock": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "modeled_candidates": {
+        "paths": 3,
+        "unique_entry_bytes": 3,
+        "unique_module_graphs": 3
+      },
+      "unknown_paths": 3,
+      "candidate_paths": [
+        "compiler/tests/p0/run_interpolation_order.yv",
+        "compiler/tests/p0/run_order.yv",
+        "compiler/tests/p0/run_ownership.yv"
+      ]
+    },
+    {
+      "name": "bundle:generic_construction+generics",
+      "features": [
+        "generic_construction",
+        "generics"
+      ],
+      "confirmed_full_unlock": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "modeled_candidates": {
+        "paths": 6,
+        "unique_entry_bytes": 2,
+        "unique_module_graphs": 2
+      },
+      "unknown_paths": 6,
+      "candidate_paths": [
+        "history/v0.4/yavo-tests/check/T-E1p.yv",
+        "history/v0.4/yavo-tests/check/T-O7.yv",
+        "history/v0.5/yavo-tests/check/T-E1p.yv",
+        "history/v0.5/yavo-tests/check/T-O7.yv",
+        "yavo-tests/check/T-E1p.yv",
+        "yavo-tests/check/T-O7.yv"
+      ]
+    },
+    {
+      "name": "single:multiple_local_borrow_owners",
+      "features": [
+        "multiple_local_borrow_owners"
+      ],
+      "confirmed_full_unlock": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "modeled_candidates": {
+        "paths": 4,
+        "unique_entry_bytes": 2,
+        "unique_module_graphs": 2
+      },
+      "unknown_paths": 4,
+      "candidate_paths": [
+        "compiler/tests/p0/run_views.yv",
+        "history/v0.4/yavo-tests/check/T-O3p.yv",
+        "history/v0.5/yavo-tests/check/T-O3p.yv",
+        "yavo-tests/check/T-O3p.yv"
+      ]
+    },
+    {
+      "name": "single:numeric_constants",
+      "features": [
+        "numeric_constants"
+      ],
+      "confirmed_full_unlock": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "modeled_candidates": {
+        "paths": 4,
+        "unique_entry_bytes": 2,
+        "unique_module_graphs": 2
+      },
+      "unknown_paths": 4,
+      "candidate_paths": [
+        "compiler/tests/p0/panic_div_overflow.yv",
+        "history/v0.4/yavo-tests/run/T-N1a.yv",
+        "history/v0.5/yavo-tests/run/T-N1a.yv",
+        "yavo-tests/run/T-N1a.yv"
+      ]
+    },
+    {
+      "name": "bundle:closures+map_update+mutable_iteration",
+      "features": [
+        "closures",
+        "map_update",
+        "mutable_iteration"
+      ],
+      "confirmed_full_unlock": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "modeled_candidates": {
+        "paths": 3,
+        "unique_entry_bytes": 2,
+        "unique_module_graphs": 2
+      },
+      "unknown_paths": 3,
+      "candidate_paths": [
+        "history/v0.4/yavo-tests/check/T-C7.yv",
+        "history/v0.5/yavo-tests/check/T-C7.yv",
+        "yavo-tests/check/T-C7.yv"
+      ]
+    },
+    {
+      "name": "single:assert_message",
+      "features": [
+        "assert_message"
+      ],
+      "confirmed_full_unlock": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "modeled_candidates": {
+        "paths": 2,
+        "unique_entry_bytes": 2,
+        "unique_module_graphs": 2
+      },
+      "unknown_paths": 2,
+      "candidate_paths": [
+        "compiler/tests/p0/panic_assert.yv",
+        "compiler/tests/p0/run_output_part_borrows.yv"
+      ]
+    },
+    {
+      "name": "single:io_read_line",
+      "features": [
+        "io_read_line"
+      ],
+      "confirmed_full_unlock": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "modeled_candidates": {
+        "paths": 2,
+        "unique_entry_bytes": 2,
+        "unique_module_graphs": 2
+      },
+      "unknown_paths": 2,
+      "candidate_paths": [
+        "experiments/coldstart-2026-11-19/programs/T04.yv",
+        "experiments/coldstart-2026-11-19/programs/T06.yv"
+      ]
+    },
+    {
+      "name": "single:generics",
+      "features": [
+        "generics"
+      ],
+      "confirmed_full_unlock": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "modeled_candidates": {
+        "paths": 3,
+        "unique_entry_bytes": 1,
+        "unique_module_graphs": 1
+      },
+      "unknown_paths": 3,
+      "candidate_paths": [
+        "history/v0.4/yavo-tests/check/T-O7.yv",
+        "history/v0.5/yavo-tests/check/T-O7.yv",
+        "yavo-tests/check/T-O7.yv"
+      ]
+    },
+    {
+      "name": "single:map_values",
+      "features": [
+        "map_values"
+      ],
+      "confirmed_full_unlock": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "modeled_candidates": {
+        "paths": 2,
+        "unique_entry_bytes": 1,
+        "unique_module_graphs": 1
+      },
+      "unknown_paths": 2,
+      "candidate_paths": [
+        "history/v0.5/yavo-tests/run/T-GR10.yv",
+        "yavo-tests/run/T-GR10.yv"
+      ]
+    },
+    {
+      "name": "single:panic_builtin",
+      "features": [
+        "panic_builtin"
+      ],
+      "confirmed_full_unlock": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "modeled_candidates": {
+        "paths": 1,
+        "unique_entry_bytes": 1,
+        "unique_module_graphs": 1
+      },
+      "unknown_paths": 1,
+      "candidate_paths": [
+        "compiler/tests/p0/panic_user.yv"
+      ]
+    },
+    {
+      "name": "single:sequence_slices",
+      "features": [
+        "sequence_slices"
+      ],
+      "confirmed_full_unlock": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "modeled_candidates": {
+        "paths": 1,
+        "unique_entry_bytes": 1,
+        "unique_module_graphs": 1
+      },
+      "unknown_paths": 1,
+      "candidate_paths": [
+        "compiler/tests/p0/panic_slice_bounds.yv"
+      ]
+    },
+    {
+      "name": "bundle:closures+map_update",
+      "features": [
+        "closures",
+        "map_update"
+      ],
+      "confirmed_full_unlock": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "modeled_candidates": {
+        "paths": 1,
+        "unique_entry_bytes": 1,
+        "unique_module_graphs": 1
+      },
+      "unknown_paths": 1,
+      "candidate_paths": [
+        "history/v0.4/yavo-tests/check/T-C7.yv"
+      ]
+    },
+    {
+      "name": "bundle:map_borrow+view_rebinding",
+      "features": [
+        "map_borrow",
+        "view_rebinding"
+      ],
+      "confirmed_full_unlock": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "modeled_candidates": {
+        "paths": 1,
+        "unique_entry_bytes": 1,
+        "unique_module_graphs": 1
+      },
+      "unknown_paths": 1,
+      "candidate_paths": [
+        "compiler/tests/p0/run_fields.yv"
+      ]
+    },
+    {
+      "name": "bundle:set_general+set_iteration",
+      "features": [
+        "set_general",
+        "set_iteration"
+      ],
+      "confirmed_full_unlock": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "modeled_candidates": {
+        "paths": 1,
+        "unique_entry_bytes": 1,
+        "unique_module_graphs": 1
+      },
+      "unknown_paths": 1,
+      "candidate_paths": [
+        "compiler/tests/p0/run_sets.yv"
+      ]
+    },
+    {
+      "name": "bundle:deque+generic_construction+generic_expressions",
+      "features": [
+        "deque",
+        "generic_construction",
+        "generic_expressions"
+      ],
+      "confirmed_full_unlock": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "modeled_candidates": {
+        "paths": 1,
+        "unique_entry_bytes": 1,
+        "unique_module_graphs": 1
+      },
+      "unknown_paths": 1,
+      "candidate_paths": [
+        "benchmarks/small-c-v1/deque_ring.yv"
+      ]
+    },
+    {
+      "name": "copy_tuple_vec",
+      "features": [
+        "vec_copy_tuple"
+      ],
+      "confirmed_full_unlock": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "modeled_candidates": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "unknown_paths": 0,
+      "candidate_paths": []
+    },
+    {
+      "name": "single:arena",
+      "features": [
+        "arena"
+      ],
+      "confirmed_full_unlock": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "modeled_candidates": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "unknown_paths": 0,
+      "candidate_paths": []
+    },
+    {
+      "name": "single:block_statements",
+      "features": [
+        "block_statements"
+      ],
+      "confirmed_full_unlock": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "modeled_candidates": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "unknown_paths": 0,
+      "candidate_paths": []
+    },
+    {
+      "name": "single:borrow_last_use",
+      "features": [
+        "borrow_last_use"
+      ],
+      "confirmed_full_unlock": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "modeled_candidates": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "unknown_paths": 0,
+      "candidate_paths": []
+    },
+    {
+      "name": "single:closure_block",
+      "features": [
+        "closure_block"
+      ],
+      "confirmed_full_unlock": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "modeled_candidates": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "unknown_paths": 0,
+      "candidate_paths": []
+    },
+    {
+      "name": "single:closures",
+      "features": [
+        "closures"
+      ],
+      "confirmed_full_unlock": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "modeled_candidates": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "unknown_paths": 0,
+      "candidate_paths": []
+    },
+    {
+      "name": "single:deque",
+      "features": [
+        "deque"
+      ],
+      "confirmed_full_unlock": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "modeled_candidates": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "unknown_paths": 0,
+      "candidate_paths": []
+    },
+    {
+      "name": "single:float",
+      "features": [
+        "float"
+      ],
+      "confirmed_full_unlock": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "modeled_candidates": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "unknown_paths": 0,
+      "candidate_paths": []
+    },
+    {
+      "name": "single:format_specifiers",
+      "features": [
+        "format_specifiers"
+      ],
+      "confirmed_full_unlock": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "modeled_candidates": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "unknown_paths": 0,
+      "candidate_paths": []
+    },
+    {
+      "name": "single:generic_construction",
+      "features": [
+        "generic_construction"
+      ],
+      "confirmed_full_unlock": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "modeled_candidates": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "unknown_paths": 0,
+      "candidate_paths": []
+    },
+    {
+      "name": "single:generic_expressions",
+      "features": [
+        "generic_expressions"
+      ],
+      "confirmed_full_unlock": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "modeled_candidates": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "unknown_paths": 0,
+      "candidate_paths": []
+    },
+    {
+      "name": "single:heap_captures",
+      "features": [
+        "heap_captures"
+      ],
+      "confirmed_full_unlock": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "modeled_candidates": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "unknown_paths": 0,
+      "candidate_paths": []
+    },
+    {
+      "name": "single:heap_comparator_expression",
+      "features": [
+        "heap_comparator_expression"
+      ],
+      "confirmed_full_unlock": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "modeled_candidates": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "unknown_paths": 0,
+      "candidate_paths": []
+    },
+    {
+      "name": "single:heap_general",
+      "features": [
+        "heap_general"
+      ],
+      "confirmed_full_unlock": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "modeled_candidates": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "unknown_paths": 0,
+      "candidate_paths": []
+    },
+    {
+      "name": "single:interfaces",
+      "features": [
+        "interfaces"
+      ],
+      "confirmed_full_unlock": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "modeled_candidates": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "unknown_paths": 0,
+      "candidate_paths": []
+    },
+    {
+      "name": "single:map_borrow",
+      "features": [
+        "map_borrow"
+      ],
+      "confirmed_full_unlock": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "modeled_candidates": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "unknown_paths": 0,
+      "candidate_paths": []
+    },
+    {
+      "name": "single:map_keys",
+      "features": [
+        "map_keys"
+      ],
+      "confirmed_full_unlock": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "modeled_candidates": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "unknown_paths": 0,
+      "candidate_paths": []
+    },
+    {
+      "name": "single:map_literals",
+      "features": [
+        "map_literals"
+      ],
+      "confirmed_full_unlock": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "modeled_candidates": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "unknown_paths": 0,
+      "candidate_paths": []
+    },
+    {
+      "name": "single:map_update",
+      "features": [
+        "map_update"
+      ],
+      "confirmed_full_unlock": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "modeled_candidates": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "unknown_paths": 0,
+      "candidate_paths": []
+    },
+    {
+      "name": "single:mutable_iteration",
+      "features": [
+        "mutable_iteration"
+      ],
+      "confirmed_full_unlock": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "modeled_candidates": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "unknown_paths": 0,
+      "candidate_paths": []
+    },
+    {
+      "name": "single:set_general",
+      "features": [
+        "set_general"
+      ],
+      "confirmed_full_unlock": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "modeled_candidates": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "unknown_paths": 0,
+      "candidate_paths": []
+    },
+    {
+      "name": "single:set_iteration",
+      "features": [
+        "set_iteration"
+      ],
+      "confirmed_full_unlock": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "modeled_candidates": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "unknown_paths": 0,
+      "candidate_paths": []
+    },
+    {
+      "name": "single:slice_to_vec",
+      "features": [
+        "slice_to_vec"
+      ],
+      "confirmed_full_unlock": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "modeled_candidates": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "unknown_paths": 0,
+      "candidate_paths": []
+    },
+    {
+      "name": "single:sort_by",
+      "features": [
+        "sort_by"
+      ],
+      "confirmed_full_unlock": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "modeled_candidates": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "unknown_paths": 0,
+      "candidate_paths": []
+    },
+    {
+      "name": "single:sort_general",
+      "features": [
+        "sort_general"
+      ],
+      "confirmed_full_unlock": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "modeled_candidates": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "unknown_paths": 0,
+      "candidate_paths": []
+    },
+    {
+      "name": "single:std_modules",
+      "features": [
+        "std_modules"
+      ],
+      "confirmed_full_unlock": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "modeled_candidates": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "unknown_paths": 0,
+      "candidate_paths": []
+    },
+    {
+      "name": "single:vec_general",
+      "features": [
+        "vec_general"
+      ],
+      "confirmed_full_unlock": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "modeled_candidates": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "unknown_paths": 0,
+      "candidate_paths": []
+    },
+    {
+      "name": "single:view_rebinding",
+      "features": [
+        "view_rebinding"
+      ],
+      "confirmed_full_unlock": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "modeled_candidates": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "unknown_paths": 0,
+      "candidate_paths": []
+    },
+    {
+      "name": "copy_tuple_vec_and_numeric_builtins",
+      "features": [
+        "numeric_builtins",
+        "vec_copy_tuple"
+      ],
+      "confirmed_full_unlock": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "modeled_candidates": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "unknown_paths": 0,
+      "candidate_paths": []
+    },
+    {
+      "name": "optional_result_patterns",
+      "features": [
+        "match_user_enum",
+        "patterns_nested",
+        "patterns_optional_result"
+      ],
+      "confirmed_full_unlock": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "modeled_candidates": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "unknown_paths": 0,
+      "candidate_paths": []
+    },
+    {
+      "name": "user_enum_and_match",
+      "features": [
+        "enum_payload",
+        "match_user_enum",
+        "patterns_nested"
+      ],
+      "confirmed_full_unlock": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "modeled_candidates": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "unknown_paths": 0,
+      "candidate_paths": []
+    },
+    {
+      "name": "complete_tuples",
+      "features": [
+        "aggregate_composition",
+        "result_composition",
+        "slice_general",
+        "tuple_destructure",
+        "tuple_general",
+        "vec_copy_tuple",
+        "vec_owned_tuple"
+      ],
+      "confirmed_full_unlock": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "modeled_candidates": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "unknown_paths": 0,
+      "candidate_paths": []
+    }
+  ],
+  "remaining_unknowns": "The complete AST/HIR walk is not an exhaustive recoverable semantic checker. Actual unchanged-source checks and execution determine delivered gains.",
+  "new_stage0_defect": "By-value parameter C descriptor addresses can escape through of; fix together with independent positive and negative contracts.",
+  "cost_experiment": "paused_by_user_no_api_calls"
+}

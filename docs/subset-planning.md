@@ -1,6 +1,19 @@
 # Selfhost 子集选题：完整语法图、阻塞集合与兑现收益
 
-## 第53批当前状态
+## 第57批选题：引用与借用来源
+
+第56批实际覆盖为165/394、82/224独立模块图。第57批以该冻结扫描为输入，把实际首错中已识别的视图重绑定、多本地拥有者和最后使用限制补入集合；即使已有其他结构阻塞，未识别的首错也保留到unknown。原稿、旧检查结果和历史profile均不改写。
+
+| 工作包 | 模型候选路径 / 模块图 | 当前含义 |
+| --- | ---: | --- |
+| 仅通用引用 | 5 / 3 | 仍需来源与生命周期验证 |
+| 仅Map借用 | 0 / 0 | `run_fields`还需要视图重绑定，不能算单项收益 |
+| 引用、Map借用、重绑定、最后使用及多来源 | 10 / 6 | 本批完整机制范围；尚未计为实际覆盖 |
+| 泛型、接口、方法及泛型构造 | 20 / 11 | 后续通用工作包；未测实现成本，不宣称前者收益更优 |
+
+本批选择引用与来源集合，是为了收口SH3-01/03的共同表示与安全依赖。6个独立原稿已在实现前冻结期望值：4个引用/Map图和2个视图图；最终候选必须在原字节上检查并执行。计划的confirmed_full_unlock仍为0，交付索引再记录实际差集。[逐入口集合与计划](../compiler/validation/batch57-plan-2026-11-30.json)。
+
+## 第53批历史快照
 
 最终stage2原稿135/394、完整模块图68/224，较52批增加10路径/6图；raw已接受入口误报0，run/panic夹具校准399/399（3个source_prefix组合显式跳过）。用户enum、嵌套match和String/Named拥有Optional组合已兑现；259个剩余入口仍保留结构、流敏感和容量unknown。不能称为全部语义阻塞集合。
 
@@ -45,7 +58,7 @@ python3 selfhost/subset_sweep.py \
   --json compiler/target/subset-sweep.json
 ```
 
-默认 `--profile batch53` 包含本批通用模式与已支持的拥有Optional；回测第51/52批使用对应历史profile。只读 CLI 为 `yavo subset-features file.yv [--profile batch51|batch52|batch53]`。它加载源码而不执行用户程序、不生成 C、不修改输入。
+当前默认 `--profile batch57`；回测使用对应历史profile（batch51、52、53、55、56）。只读 CLI 为 `yavo subset-features file.yv [--profile batch51|batch52|batch53|batch55|batch56|batch57]`。它加载源码而不执行用户程序、不生成 C、不修改输入。新增profile只调整已实现的结构能力，流敏感限制和实现容量仍保留unknown，必须由当前编译器实际检查校准。
 
 622 路径的固定清单已入库；其中 30 份过去被 ignored 的 R5 原始副本纳入 git，保持原路径、原字节，clean CI 不再依赖服务器残留文件。新的成本实验样本不进入这个固定分母。
 

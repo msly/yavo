@@ -128,6 +128,12 @@ jobs:
         run: ${{ matrix.python }} tools/ci/run.py native --suite ${{ matrix.suite }}
       - name: Check the complete blocker-analysis contract
         run: cargo test --manifest-path compiler/Cargo.toml --locked --offline --release --test subset_features
+      - name: Check current borrow and reference regressions
+        if: needs.plan.outputs.tier == 'core'
+        env:
+          YAVO_HOME: ${{ runner.temp }}/yavo-home
+          YAVO_CACHE_DIR: ${{ runner.temp }}/yavo-cache
+        run: cargo test --manifest-path compiler/Cargo.toml --locked --offline --release --test borrow_provenance --test mutref_returns --test index_assignment
       - name: Compile starter-guide examples and ownership diagnostics
         if: needs.plan.outputs.tier == 'full' && matrix.suite == 'full'
         env:
@@ -152,6 +158,12 @@ jobs:
       - name: Validate original Optional and Result control-flow programs
         if: needs.plan.outputs.tier == 'full'
         run: ${{ matrix.python }} tools/ci/selfhost_patterns.py --bootstrap-output compiler/target/ci/selfhost --manifest selfhost/tests/options56/originals.json --originals --output compiler/target/ci/selfhost/options56-originals
+      - name: Validate original reference and Map slot programs
+        if: needs.plan.outputs.tier == 'full'
+        run: ${{ matrix.python }} tools/ci/selfhost_patterns.py --bootstrap-output compiler/target/ci/selfhost --manifest selfhost/tests/references57/originals.json --originals --output compiler/target/ci/selfhost/references57-originals
+      - name: Validate original multiple-owner view programs
+        if: needs.plan.outputs.tier == 'full'
+        run: ${{ matrix.python }} tools/ci/selfhost_patterns.py --bootstrap-output compiler/target/ci/selfhost --manifest selfhost/tests/references57/borrow-originals.json --originals --output compiler/target/ci/selfhost/references57-borrow-originals
       - name: Check owned Optional loop cleanup
         run: ${{ matrix.python }} tools/ci/selfhost_patterns.py --bootstrap-output compiler/target/ci/selfhost --manifest selfhost/tests/options56/cases.json --case options56_while_let_owned_sources_and_exits --output compiler/target/ci/selfhost/options56-drop-timing
       - name: Check pattern payload destruction before arm execution

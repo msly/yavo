@@ -1,0 +1,1901 @@
+{
+  "schema": "yavo-batch58-final57-candidate-review/1",
+  "basis": {
+    "path": "compiler/target/batch57/sweep-final.json",
+    "sha256": "9c20c660fc28be980e4a70782aba090bb5bcb7061d38f04a94f5f07f9aa9d63e",
+    "bytes": 1275255,
+    "profile": "batch57",
+    "compiler_sha256": {
+      "stage0": "7cd1783256d19b6366118f5e9662f5a104d7e7c7ce3d837e5b1ff82f0000b3f7",
+      "selfhost": "8f2f986c290e8df5696278e53513bb67f1bab2575e0f1ba16b7fcf72325de58e",
+      "analyzer": "7cd1783256d19b6366118f5e9662f5a104d7e7c7ce3d837e5b1ff82f0000b3f7"
+    },
+    "summary": {
+      "sources": 622,
+      "stage0_accepted": {
+        "paths": 394,
+        "unique_entry_bytes": 224,
+        "unique_module_graphs": 224
+      },
+      "selfhost_accepted": {
+        "paths": 175,
+        "unique_entry_bytes": 88,
+        "unique_module_graphs": 88
+      },
+      "stage0_rejected": 228,
+      "blocked": {
+        "paths": 219,
+        "unique_entry_bytes": 136,
+        "unique_module_graphs": 136
+      },
+      "analysis_complete": 394,
+      "unresolved_semantics": 219,
+      "accepted_profile_false_positive_paths": 0
+    }
+  },
+  "historical_candidate_calculation": {
+    "path": "compiler/target/batch58-prep/codegen-candidates-final57.json",
+    "sha256": "1aa2e3ff0fd86219f4d5cab012a6437e620d42f4c557d145d174835e07fb0237",
+    "status": "retained unchanged; v5 candidate basis superseded by formal sweep-final"
+  },
+  "calculation": "Stage0 accepted, selfhost blocked, nonempty entire observed known-blocker set contained in plan features; preserve all unknowns. No first-blocker ranking or implementation claim.",
+  "plans": [
+    {
+      "name": "generics",
+      "features": [
+        "generic_construction",
+        "generic_expressions",
+        "generics"
+      ],
+      "model_candidates": {
+        "paths": 6,
+        "module_graphs": 2
+      },
+      "confirmed_full_unlock": {
+        "paths": 0,
+        "module_graphs": 0
+      },
+      "rows": [
+        {
+          "path": "history/v0.4/yavo-tests/check/T-E1p.yv",
+          "sha256": "688e815bb57a9a16417a99064b38f3b0f01b7ee8ade6f1b3268c7473794760c9",
+          "project_sha256": "e310efbdc949fc527f7eb94b41065af679406e6dc90d83ce30df83bc2aa7f989",
+          "blockers": {
+            "generic_construction": [
+              {
+                "column": 13,
+                "detail": "generic struct construction",
+                "end": 243,
+                "file": "T-E1p.yv",
+                "line": 13,
+                "start": 197
+              }
+            ],
+            "generics": [
+              {
+                "column": 8,
+                "detail": "Wrapper",
+                "end": 119,
+                "file": "T-E1p.yv",
+                "line": 7,
+                "start": 112
+              },
+              {
+                "source": "selfhost_first_diagnostic",
+                "detail": "generic types and interfaces are outside the selfhost subset"
+              }
+            ]
+          },
+          "unknown": [
+            "flow_sensitive_selfhost_restrictions",
+            "unmodeled_structural_capabilities",
+            "implementation_limits"
+          ],
+          "selfhost": {
+            "exit": 1,
+            "first": "T-E1p.yv:7:15: U0001: generic types and interfaces are outside the selfhost subset",
+            "code": "U0001",
+            "seconds": 0.0008863359689712524
+          }
+        },
+        {
+          "path": "history/v0.4/yavo-tests/check/T-O7.yv",
+          "sha256": "6bc4dc398b714fc803ee16e217c523d082bc23d3e639b4d8949ca8ca52fb3a3c",
+          "project_sha256": "d1a32bc7b11f65dfeb43fe30f131293b7594c40d294ba8fc55600ab25c5186d8",
+          "blockers": {
+            "generics": [
+              {
+                "column": 4,
+                "detail": "largest",
+                "end": 118,
+                "file": "T-O7.yv",
+                "line": 7,
+                "start": 111
+              },
+              {
+                "source": "selfhost_first_diagnostic",
+                "detail": "generics are outside the selfhost SH-1 subset"
+              }
+            ]
+          },
+          "unknown": [
+            "flow_sensitive_selfhost_restrictions",
+            "unmodeled_structural_capabilities",
+            "implementation_limits"
+          ],
+          "selfhost": {
+            "exit": 1,
+            "first": "T-O7.yv:7:11: U0001: generics are outside the selfhost SH-1 subset",
+            "code": "U0001",
+            "seconds": 0.0014631617814302444
+          }
+        },
+        {
+          "path": "history/v0.5/yavo-tests/check/T-E1p.yv",
+          "sha256": "688e815bb57a9a16417a99064b38f3b0f01b7ee8ade6f1b3268c7473794760c9",
+          "project_sha256": "e310efbdc949fc527f7eb94b41065af679406e6dc90d83ce30df83bc2aa7f989",
+          "blockers": {
+            "generic_construction": [
+              {
+                "column": 13,
+                "detail": "generic struct construction",
+                "end": 243,
+                "file": "T-E1p.yv",
+                "line": 13,
+                "start": 197
+              }
+            ],
+            "generics": [
+              {
+                "column": 8,
+                "detail": "Wrapper",
+                "end": 119,
+                "file": "T-E1p.yv",
+                "line": 7,
+                "start": 112
+              },
+              {
+                "source": "selfhost_first_diagnostic",
+                "detail": "generic types and interfaces are outside the selfhost subset"
+              }
+            ]
+          },
+          "unknown": [
+            "flow_sensitive_selfhost_restrictions",
+            "unmodeled_structural_capabilities",
+            "implementation_limits"
+          ],
+          "selfhost": {
+            "exit": 1,
+            "first": "T-E1p.yv:7:15: U0001: generic types and interfaces are outside the selfhost subset",
+            "code": "U0001",
+            "seconds": 0.0017893854528665543
+          }
+        },
+        {
+          "path": "history/v0.5/yavo-tests/check/T-O7.yv",
+          "sha256": "6bc4dc398b714fc803ee16e217c523d082bc23d3e639b4d8949ca8ca52fb3a3c",
+          "project_sha256": "d1a32bc7b11f65dfeb43fe30f131293b7594c40d294ba8fc55600ab25c5186d8",
+          "blockers": {
+            "generics": [
+              {
+                "column": 4,
+                "detail": "largest",
+                "end": 118,
+                "file": "T-O7.yv",
+                "line": 7,
+                "start": 111
+              },
+              {
+                "source": "selfhost_first_diagnostic",
+                "detail": "generics are outside the selfhost SH-1 subset"
+              }
+            ]
+          },
+          "unknown": [
+            "flow_sensitive_selfhost_restrictions",
+            "unmodeled_structural_capabilities",
+            "implementation_limits"
+          ],
+          "selfhost": {
+            "exit": 1,
+            "first": "T-O7.yv:7:11: U0001: generics are outside the selfhost SH-1 subset",
+            "code": "U0001",
+            "seconds": 0.0015068817883729935
+          }
+        },
+        {
+          "path": "yavo-tests/check/T-E1p.yv",
+          "sha256": "688e815bb57a9a16417a99064b38f3b0f01b7ee8ade6f1b3268c7473794760c9",
+          "project_sha256": "e310efbdc949fc527f7eb94b41065af679406e6dc90d83ce30df83bc2aa7f989",
+          "blockers": {
+            "generic_construction": [
+              {
+                "column": 13,
+                "detail": "generic struct construction",
+                "end": 243,
+                "file": "T-E1p.yv",
+                "line": 13,
+                "start": 197
+              }
+            ],
+            "generics": [
+              {
+                "column": 8,
+                "detail": "Wrapper",
+                "end": 119,
+                "file": "T-E1p.yv",
+                "line": 7,
+                "start": 112
+              },
+              {
+                "source": "selfhost_first_diagnostic",
+                "detail": "generic types and interfaces are outside the selfhost subset"
+              }
+            ]
+          },
+          "unknown": [
+            "flow_sensitive_selfhost_restrictions",
+            "unmodeled_structural_capabilities",
+            "implementation_limits"
+          ],
+          "selfhost": {
+            "exit": 1,
+            "first": "T-E1p.yv:7:15: U0001: generic types and interfaces are outside the selfhost subset",
+            "code": "U0001",
+            "seconds": 0.0007094331085681915
+          }
+        },
+        {
+          "path": "yavo-tests/check/T-O7.yv",
+          "sha256": "6bc4dc398b714fc803ee16e217c523d082bc23d3e639b4d8949ca8ca52fb3a3c",
+          "project_sha256": "d1a32bc7b11f65dfeb43fe30f131293b7594c40d294ba8fc55600ab25c5186d8",
+          "blockers": {
+            "generics": [
+              {
+                "column": 4,
+                "detail": "largest",
+                "end": 118,
+                "file": "T-O7.yv",
+                "line": 7,
+                "start": 111
+              },
+              {
+                "source": "selfhost_first_diagnostic",
+                "detail": "generics are outside the selfhost SH-1 subset"
+              }
+            ]
+          },
+          "unknown": [
+            "flow_sensitive_selfhost_restrictions",
+            "unmodeled_structural_capabilities",
+            "implementation_limits"
+          ],
+          "selfhost": {
+            "exit": 1,
+            "first": "T-O7.yv:7:11: U0001: generics are outside the selfhost SH-1 subset",
+            "code": "U0001",
+            "seconds": 0.0009959414601325989
+          }
+        }
+      ]
+    },
+    {
+      "name": "generics_methods",
+      "features": [
+        "generic_construction",
+        "generic_expressions",
+        "generics",
+        "methods"
+      ],
+      "model_candidates": {
+        "paths": 10,
+        "module_graphs": 6
+      },
+      "confirmed_full_unlock": {
+        "paths": 0,
+        "module_graphs": 0
+      },
+      "rows": [
+        {
+          "path": "compiler/tests/p0/run_methods.yv",
+          "sha256": "550476df01178decf17499b272f94863a940eb30b8248ce0c21ea1dc1a9a6f87",
+          "project_sha256": "e64ec7aa26cb0eaf99cb6f2dad53ddb72fecb1ad5be95599c8efe816c1752b44",
+          "blockers": {
+            "methods": [
+              {
+                "column": 8,
+                "detail": "Counter.new",
+                "end": 167,
+                "file": "run_methods.yv",
+                "line": 13,
+                "start": 164
+              },
+              {
+                "column": 8,
+                "detail": "Counter.label",
+                "end": 276,
+                "file": "run_methods.yv",
+                "line": 16,
+                "start": 271
+              },
+              {
+                "column": 8,
+                "detail": "Counter.count",
+                "end": 343,
+                "file": "run_methods.yv",
+                "line": 19,
+                "start": 338
+              },
+              {
+                "column": 8,
+                "detail": "Counter.add",
+                "end": 406,
+                "file": "run_methods.yv",
+                "line": 22,
+                "start": 403
+              },
+              {
+                "column": 8,
+                "detail": "Counter.bump",
+                "end": 516,
+                "file": "run_methods.yv",
+                "line": 27,
+                "start": 512
+              },
+              {
+                "column": 8,
+                "detail": "Counter.finish",
+                "end": 577,
+                "file": "run_methods.yv",
+                "line": 30,
+                "start": 571
+              },
+              {
+                "column": 8,
+                "detail": "Shape.area",
+                "end": 734,
+                "file": "run_methods.yv",
+                "line": 39,
+                "start": 730
+              },
+              {
+                "source": "selfhost_first_diagnostic",
+                "detail": "methods are outside the selfhost subset"
+              }
+            ]
+          },
+          "unknown": [
+            "flow_sensitive_selfhost_restrictions",
+            "unmodeled_structural_capabilities",
+            "implementation_limits"
+          ],
+          "selfhost": {
+            "exit": 1,
+            "first": "run_methods.yv:13:5: U0001: methods are outside the selfhost subset",
+            "code": "U0001",
+            "seconds": 0.000898558646440506
+          }
+        },
+        {
+          "path": "experiments/coldstart-2026-11-21-r4/yavo/T02.yv",
+          "sha256": "f55dcb24de25cd8cffff6ee3f73a0d06efda037e2a1c243da5c4e7e72b3fd76a",
+          "project_sha256": "43b09ad3e184d2deca981dc602671337cb2d6deb8f9199a3e144fce1ee1ca829",
+          "blockers": {
+            "methods": [
+              {
+                "column": 8,
+                "detail": "Buf.save",
+                "end": 140,
+                "file": "T02.yv",
+                "line": 13,
+                "start": 136
+              },
+              {
+                "column": 8,
+                "detail": "Buf.splice",
+                "end": 262,
+                "file": "T02.yv",
+                "line": 18,
+                "start": 256
+              },
+              {
+                "source": "selfhost_first_diagnostic",
+                "detail": "methods are outside the selfhost subset"
+              }
+            ]
+          },
+          "unknown": [
+            "flow_sensitive_selfhost_restrictions",
+            "unmodeled_structural_capabilities",
+            "implementation_limits"
+          ],
+          "selfhost": {
+            "exit": 1,
+            "first": "T02.yv:13:5: U0001: methods are outside the selfhost subset",
+            "code": "U0001",
+            "seconds": 0.0018096622079610825
+          }
+        },
+        {
+          "path": "experiments/coldstart-2026-11-21-r4/yavo/T03.yv",
+          "sha256": "c0d900491f397703f3ff60f31d0965074881e25ed842394f50ccbd84771e0d92",
+          "project_sha256": "37a145e55127491af0d5a51368e5eb9e7136beecd65646ef79d79c9a8e22c607",
+          "blockers": {
+            "methods": [
+              {
+                "column": 8,
+                "detail": "Parser.unexpected",
+                "end": 1103,
+                "file": "T03.yv",
+                "line": 51,
+                "start": 1093
+              },
+              {
+                "column": 8,
+                "detail": "Parser.expr",
+                "end": 1334,
+                "file": "T03.yv",
+                "line": 59,
+                "start": 1330
+              },
+              {
+                "column": 8,
+                "detail": "Parser.term",
+                "end": 1956,
+                "file": "T03.yv",
+                "line": 79,
+                "start": 1952
+              },
+              {
+                "column": 8,
+                "detail": "Parser.unary",
+                "end": 2760,
+                "file": "T03.yv",
+                "line": 103,
+                "start": 2755
+              },
+              {
+                "column": 8,
+                "detail": "Parser.primary",
+                "end": 3136,
+                "file": "T03.yv",
+                "line": 116,
+                "start": 3129
+              },
+              {
+                "source": "selfhost_first_diagnostic",
+                "detail": "methods are outside the selfhost subset"
+              }
+            ]
+          },
+          "unknown": [
+            "flow_sensitive_selfhost_restrictions",
+            "unmodeled_structural_capabilities",
+            "implementation_limits"
+          ],
+          "selfhost": {
+            "exit": 1,
+            "first": "T03.yv:51:5: U0001: methods are outside the selfhost subset",
+            "code": "U0001",
+            "seconds": 0.001439535990357399
+          }
+        },
+        {
+          "path": "experiments/coldstart-2026-11-21/yavo/T03.yv",
+          "sha256": "ccad2fbc9ffcca4ed07c4851cc0be88d961825717c095716a8cba94df5b73f13",
+          "project_sha256": "83825a322099ade13d1fa1ca8369a060ccf73040d03cf1d165c235f13d6c4579",
+          "blockers": {
+            "methods": [
+              {
+                "column": 8,
+                "detail": "Parser.bad",
+                "end": 241,
+                "file": "T03.yv",
+                "line": 21,
+                "start": 238
+              },
+              {
+                "column": 8,
+                "detail": "Parser.expr",
+                "end": 361,
+                "file": "T03.yv",
+                "line": 25,
+                "start": 357
+              },
+              {
+                "column": 8,
+                "detail": "Parser.term",
+                "end": 1026,
+                "file": "T03.yv",
+                "line": 48,
+                "start": 1022
+              },
+              {
+                "column": 8,
+                "detail": "Parser.unary",
+                "end": 1860,
+                "file": "T03.yv",
+                "line": 75,
+                "start": 1855
+              },
+              {
+                "column": 8,
+                "detail": "Parser.primary",
+                "end": 2291,
+                "file": "T03.yv",
+                "line": 91,
+                "start": 2284
+              },
+              {
+                "source": "selfhost_first_diagnostic",
+                "detail": "methods are outside the selfhost subset"
+              }
+            ]
+          },
+          "unknown": [
+            "flow_sensitive_selfhost_restrictions",
+            "unmodeled_structural_capabilities",
+            "implementation_limits"
+          ],
+          "selfhost": {
+            "exit": 1,
+            "first": "T03.yv:21:5: U0001: methods are outside the selfhost subset",
+            "code": "U0001",
+            "seconds": 0.001403776928782463
+          }
+        },
+        {
+          "path": "history/v0.4/yavo-tests/check/T-E1p.yv",
+          "sha256": "688e815bb57a9a16417a99064b38f3b0f01b7ee8ade6f1b3268c7473794760c9",
+          "project_sha256": "e310efbdc949fc527f7eb94b41065af679406e6dc90d83ce30df83bc2aa7f989",
+          "blockers": {
+            "generic_construction": [
+              {
+                "column": 13,
+                "detail": "generic struct construction",
+                "end": 243,
+                "file": "T-E1p.yv",
+                "line": 13,
+                "start": 197
+              }
+            ],
+            "generics": [
+              {
+                "column": 8,
+                "detail": "Wrapper",
+                "end": 119,
+                "file": "T-E1p.yv",
+                "line": 7,
+                "start": 112
+              },
+              {
+                "source": "selfhost_first_diagnostic",
+                "detail": "generic types and interfaces are outside the selfhost subset"
+              }
+            ]
+          },
+          "unknown": [
+            "flow_sensitive_selfhost_restrictions",
+            "unmodeled_structural_capabilities",
+            "implementation_limits"
+          ],
+          "selfhost": {
+            "exit": 1,
+            "first": "T-E1p.yv:7:15: U0001: generic types and interfaces are outside the selfhost subset",
+            "code": "U0001",
+            "seconds": 0.0008863359689712524
+          }
+        },
+        {
+          "path": "history/v0.4/yavo-tests/check/T-O7.yv",
+          "sha256": "6bc4dc398b714fc803ee16e217c523d082bc23d3e639b4d8949ca8ca52fb3a3c",
+          "project_sha256": "d1a32bc7b11f65dfeb43fe30f131293b7594c40d294ba8fc55600ab25c5186d8",
+          "blockers": {
+            "generics": [
+              {
+                "column": 4,
+                "detail": "largest",
+                "end": 118,
+                "file": "T-O7.yv",
+                "line": 7,
+                "start": 111
+              },
+              {
+                "source": "selfhost_first_diagnostic",
+                "detail": "generics are outside the selfhost SH-1 subset"
+              }
+            ]
+          },
+          "unknown": [
+            "flow_sensitive_selfhost_restrictions",
+            "unmodeled_structural_capabilities",
+            "implementation_limits"
+          ],
+          "selfhost": {
+            "exit": 1,
+            "first": "T-O7.yv:7:11: U0001: generics are outside the selfhost SH-1 subset",
+            "code": "U0001",
+            "seconds": 0.0014631617814302444
+          }
+        },
+        {
+          "path": "history/v0.5/yavo-tests/check/T-E1p.yv",
+          "sha256": "688e815bb57a9a16417a99064b38f3b0f01b7ee8ade6f1b3268c7473794760c9",
+          "project_sha256": "e310efbdc949fc527f7eb94b41065af679406e6dc90d83ce30df83bc2aa7f989",
+          "blockers": {
+            "generic_construction": [
+              {
+                "column": 13,
+                "detail": "generic struct construction",
+                "end": 243,
+                "file": "T-E1p.yv",
+                "line": 13,
+                "start": 197
+              }
+            ],
+            "generics": [
+              {
+                "column": 8,
+                "detail": "Wrapper",
+                "end": 119,
+                "file": "T-E1p.yv",
+                "line": 7,
+                "start": 112
+              },
+              {
+                "source": "selfhost_first_diagnostic",
+                "detail": "generic types and interfaces are outside the selfhost subset"
+              }
+            ]
+          },
+          "unknown": [
+            "flow_sensitive_selfhost_restrictions",
+            "unmodeled_structural_capabilities",
+            "implementation_limits"
+          ],
+          "selfhost": {
+            "exit": 1,
+            "first": "T-E1p.yv:7:15: U0001: generic types and interfaces are outside the selfhost subset",
+            "code": "U0001",
+            "seconds": 0.0017893854528665543
+          }
+        },
+        {
+          "path": "history/v0.5/yavo-tests/check/T-O7.yv",
+          "sha256": "6bc4dc398b714fc803ee16e217c523d082bc23d3e639b4d8949ca8ca52fb3a3c",
+          "project_sha256": "d1a32bc7b11f65dfeb43fe30f131293b7594c40d294ba8fc55600ab25c5186d8",
+          "blockers": {
+            "generics": [
+              {
+                "column": 4,
+                "detail": "largest",
+                "end": 118,
+                "file": "T-O7.yv",
+                "line": 7,
+                "start": 111
+              },
+              {
+                "source": "selfhost_first_diagnostic",
+                "detail": "generics are outside the selfhost SH-1 subset"
+              }
+            ]
+          },
+          "unknown": [
+            "flow_sensitive_selfhost_restrictions",
+            "unmodeled_structural_capabilities",
+            "implementation_limits"
+          ],
+          "selfhost": {
+            "exit": 1,
+            "first": "T-O7.yv:7:11: U0001: generics are outside the selfhost SH-1 subset",
+            "code": "U0001",
+            "seconds": 0.0015068817883729935
+          }
+        },
+        {
+          "path": "yavo-tests/check/T-E1p.yv",
+          "sha256": "688e815bb57a9a16417a99064b38f3b0f01b7ee8ade6f1b3268c7473794760c9",
+          "project_sha256": "e310efbdc949fc527f7eb94b41065af679406e6dc90d83ce30df83bc2aa7f989",
+          "blockers": {
+            "generic_construction": [
+              {
+                "column": 13,
+                "detail": "generic struct construction",
+                "end": 243,
+                "file": "T-E1p.yv",
+                "line": 13,
+                "start": 197
+              }
+            ],
+            "generics": [
+              {
+                "column": 8,
+                "detail": "Wrapper",
+                "end": 119,
+                "file": "T-E1p.yv",
+                "line": 7,
+                "start": 112
+              },
+              {
+                "source": "selfhost_first_diagnostic",
+                "detail": "generic types and interfaces are outside the selfhost subset"
+              }
+            ]
+          },
+          "unknown": [
+            "flow_sensitive_selfhost_restrictions",
+            "unmodeled_structural_capabilities",
+            "implementation_limits"
+          ],
+          "selfhost": {
+            "exit": 1,
+            "first": "T-E1p.yv:7:15: U0001: generic types and interfaces are outside the selfhost subset",
+            "code": "U0001",
+            "seconds": 0.0007094331085681915
+          }
+        },
+        {
+          "path": "yavo-tests/check/T-O7.yv",
+          "sha256": "6bc4dc398b714fc803ee16e217c523d082bc23d3e639b4d8949ca8ca52fb3a3c",
+          "project_sha256": "d1a32bc7b11f65dfeb43fe30f131293b7594c40d294ba8fc55600ab25c5186d8",
+          "blockers": {
+            "generics": [
+              {
+                "column": 4,
+                "detail": "largest",
+                "end": 118,
+                "file": "T-O7.yv",
+                "line": 7,
+                "start": 111
+              },
+              {
+                "source": "selfhost_first_diagnostic",
+                "detail": "generics are outside the selfhost SH-1 subset"
+              }
+            ]
+          },
+          "unknown": [
+            "flow_sensitive_selfhost_restrictions",
+            "unmodeled_structural_capabilities",
+            "implementation_limits"
+          ],
+          "selfhost": {
+            "exit": 1,
+            "first": "T-O7.yv:7:11: U0001: generics are outside the selfhost SH-1 subset",
+            "code": "U0001",
+            "seconds": 0.0009959414601325989
+          }
+        }
+      ]
+    },
+    {
+      "name": "generics_methods_interfaces",
+      "features": [
+        "generic_construction",
+        "generic_expressions",
+        "generics",
+        "interfaces",
+        "methods"
+      ],
+      "model_candidates": {
+        "paths": 21,
+        "module_graphs": 12
+      },
+      "confirmed_full_unlock": {
+        "paths": 0,
+        "module_graphs": 0
+      },
+      "rows": [
+        {
+          "path": "compiler/tests/modules/basic/main.yv",
+          "sha256": "42f5fc95a45d004f329658699208ca692ae4aaeef8f798261e8f2cd70755d167",
+          "project_sha256": "e624822a6777ef45a22c3d742efa1c62e2e2fb474f3637a946afe2c16aa31e4a",
+          "blockers": {
+            "generic_construction": [
+              {
+                "column": 19,
+                "detail": "generic struct construction",
+                "end": 174,
+                "file": "main.yv",
+                "line": 9,
+                "start": 155
+              }
+            ],
+            "generics": [
+              {
+                "column": 12,
+                "detail": "__yvm_1_Wrap",
+                "end": 141,
+                "file": "models.yv",
+                "line": 8,
+                "start": 137
+              },
+              {
+                "column": 8,
+                "detail": "__yvm_3_display",
+                "end": 29,
+                "file": "algorithms.yv",
+                "line": 3,
+                "start": 22
+              }
+            ],
+            "interfaces": [
+              {
+                "column": 12,
+                "detail": "__yvm_1_Person",
+                "end": 32,
+                "file": "models.yv",
+                "line": 3,
+                "start": 26
+              },
+              {
+                "column": 15,
+                "detail": "__yvm_2_Named",
+                "end": 19,
+                "file": "contracts.yv",
+                "line": 1,
+                "start": 14
+              }
+            ],
+            "methods": [
+              {
+                "column": 8,
+                "detail": "__yvm_2_Named.name",
+                "end": 33,
+                "file": "contracts.yv",
+                "line": 2,
+                "start": 29
+              },
+              {
+                "column": 8,
+                "detail": "__yvm_1_Person.name",
+                "end": 80,
+                "file": "models.yv",
+                "line": 5,
+                "start": 76
+              },
+              {
+                "column": 8,
+                "detail": "__yvm_1_Wrap.get",
+                "end": 170,
+                "file": "models.yv",
+                "line": 10,
+                "start": 167
+              }
+            ],
+            "generic_expressions": [
+              {
+                "source": "selfhost_first_diagnostic",
+                "detail": "generic expressions are outside the selfhost subset"
+              }
+            ]
+          },
+          "unknown": [
+            "flow_sensitive_selfhost_restrictions",
+            "unmodeled_structural_capabilities",
+            "implementation_limits"
+          ],
+          "selfhost": {
+            "exit": 1,
+            "first": "main.yv:9:23: U0001: generic expressions are outside the selfhost subset",
+            "code": "U0001",
+            "seconds": 0.0013123471289873123
+          }
+        },
+        {
+          "path": "compiler/tests/p0/run_drop.yv",
+          "sha256": "381c11bc832b74fce39c4f19c84a0b2d2a4f016d3776dca81eeec1f11ac1a18c",
+          "project_sha256": "58c9486ddfa89894737224fa6801b6ee9edc130d4930c509967c4d1887f38046",
+          "blockers": {
+            "interfaces": [
+              {
+                "column": 8,
+                "detail": "Res",
+                "end": 401,
+                "file": "run_drop.yv",
+                "line": 23,
+                "start": 398
+              },
+              {
+                "column": 8,
+                "detail": "Zero",
+                "end": 995,
+                "file": "run_drop.yv",
+                "line": 52,
+                "start": 991
+              },
+              {
+                "column": 6,
+                "detail": "Slot",
+                "end": 782,
+                "file": "run_drop.yv",
+                "line": 40,
+                "start": 778
+              }
+            ],
+            "methods": [
+              {
+                "column": 8,
+                "detail": "Res.new",
+                "end": 459,
+                "file": "run_drop.yv",
+                "line": 27,
+                "start": 456
+              },
+              {
+                "column": 8,
+                "detail": "Res.note",
+                "end": 580,
+                "file": "run_drop.yv",
+                "line": 31,
+                "start": 576
+              },
+              {
+                "column": 8,
+                "detail": "Res.drop",
+                "end": 656,
+                "file": "run_drop.yv",
+                "line": 34,
+                "start": 652
+              },
+              {
+                "column": 8,
+                "detail": "Slot.drop",
+                "end": 830,
+                "file": "run_drop.yv",
+                "line": 44,
+                "start": 826
+              },
+              {
+                "column": 8,
+                "detail": "Zero.drop",
+                "end": 1026,
+                "file": "run_drop.yv",
+                "line": 54,
+                "start": 1022
+              }
+            ],
+            "generics": [
+              {
+                "source": "selfhost_first_diagnostic",
+                "detail": "generic types and interfaces are outside the selfhost subset"
+              }
+            ]
+          },
+          "unknown": [
+            "flow_sensitive_selfhost_restrictions",
+            "unmodeled_structural_capabilities",
+            "implementation_limits"
+          ],
+          "selfhost": {
+            "exit": 1,
+            "first": "run_drop.yv:23:11: U0001: generic types and interfaces are outside the selfhost subset",
+            "code": "U0001",
+            "seconds": 0.002137336879968643
+          }
+        },
+        {
+          "path": "compiler/tests/p0/run_methods.yv",
+          "sha256": "550476df01178decf17499b272f94863a940eb30b8248ce0c21ea1dc1a9a6f87",
+          "project_sha256": "e64ec7aa26cb0eaf99cb6f2dad53ddb72fecb1ad5be95599c8efe816c1752b44",
+          "blockers": {
+            "methods": [
+              {
+                "column": 8,
+                "detail": "Counter.new",
+                "end": 167,
+                "file": "run_methods.yv",
+                "line": 13,
+                "start": 164
+              },
+              {
+                "column": 8,
+                "detail": "Counter.label",
+                "end": 276,
+                "file": "run_methods.yv",
+                "line": 16,
+                "start": 271
+              },
+              {
+                "column": 8,
+                "detail": "Counter.count",
+                "end": 343,
+                "file": "run_methods.yv",
+                "line": 19,
+                "start": 338
+              },
+              {
+                "column": 8,
+                "detail": "Counter.add",
+                "end": 406,
+                "file": "run_methods.yv",
+                "line": 22,
+                "start": 403
+              },
+              {
+                "column": 8,
+                "detail": "Counter.bump",
+                "end": 516,
+                "file": "run_methods.yv",
+                "line": 27,
+                "start": 512
+              },
+              {
+                "column": 8,
+                "detail": "Counter.finish",
+                "end": 577,
+                "file": "run_methods.yv",
+                "line": 30,
+                "start": 571
+              },
+              {
+                "column": 8,
+                "detail": "Shape.area",
+                "end": 734,
+                "file": "run_methods.yv",
+                "line": 39,
+                "start": 730
+              },
+              {
+                "source": "selfhost_first_diagnostic",
+                "detail": "methods are outside the selfhost subset"
+              }
+            ]
+          },
+          "unknown": [
+            "flow_sensitive_selfhost_restrictions",
+            "unmodeled_structural_capabilities",
+            "implementation_limits"
+          ],
+          "selfhost": {
+            "exit": 1,
+            "first": "run_methods.yv:13:5: U0001: methods are outside the selfhost subset",
+            "code": "U0001",
+            "seconds": 0.000898558646440506
+          }
+        },
+        {
+          "path": "experiments/coldstart-2026-11-21-r4/yavo/T02.yv",
+          "sha256": "f55dcb24de25cd8cffff6ee3f73a0d06efda037e2a1c243da5c4e7e72b3fd76a",
+          "project_sha256": "43b09ad3e184d2deca981dc602671337cb2d6deb8f9199a3e144fce1ee1ca829",
+          "blockers": {
+            "methods": [
+              {
+                "column": 8,
+                "detail": "Buf.save",
+                "end": 140,
+                "file": "T02.yv",
+                "line": 13,
+                "start": 136
+              },
+              {
+                "column": 8,
+                "detail": "Buf.splice",
+                "end": 262,
+                "file": "T02.yv",
+                "line": 18,
+                "start": 256
+              },
+              {
+                "source": "selfhost_first_diagnostic",
+                "detail": "methods are outside the selfhost subset"
+              }
+            ]
+          },
+          "unknown": [
+            "flow_sensitive_selfhost_restrictions",
+            "unmodeled_structural_capabilities",
+            "implementation_limits"
+          ],
+          "selfhost": {
+            "exit": 1,
+            "first": "T02.yv:13:5: U0001: methods are outside the selfhost subset",
+            "code": "U0001",
+            "seconds": 0.0018096622079610825
+          }
+        },
+        {
+          "path": "experiments/coldstart-2026-11-21-r4/yavo/T03.yv",
+          "sha256": "c0d900491f397703f3ff60f31d0965074881e25ed842394f50ccbd84771e0d92",
+          "project_sha256": "37a145e55127491af0d5a51368e5eb9e7136beecd65646ef79d79c9a8e22c607",
+          "blockers": {
+            "methods": [
+              {
+                "column": 8,
+                "detail": "Parser.unexpected",
+                "end": 1103,
+                "file": "T03.yv",
+                "line": 51,
+                "start": 1093
+              },
+              {
+                "column": 8,
+                "detail": "Parser.expr",
+                "end": 1334,
+                "file": "T03.yv",
+                "line": 59,
+                "start": 1330
+              },
+              {
+                "column": 8,
+                "detail": "Parser.term",
+                "end": 1956,
+                "file": "T03.yv",
+                "line": 79,
+                "start": 1952
+              },
+              {
+                "column": 8,
+                "detail": "Parser.unary",
+                "end": 2760,
+                "file": "T03.yv",
+                "line": 103,
+                "start": 2755
+              },
+              {
+                "column": 8,
+                "detail": "Parser.primary",
+                "end": 3136,
+                "file": "T03.yv",
+                "line": 116,
+                "start": 3129
+              },
+              {
+                "source": "selfhost_first_diagnostic",
+                "detail": "methods are outside the selfhost subset"
+              }
+            ]
+          },
+          "unknown": [
+            "flow_sensitive_selfhost_restrictions",
+            "unmodeled_structural_capabilities",
+            "implementation_limits"
+          ],
+          "selfhost": {
+            "exit": 1,
+            "first": "T03.yv:51:5: U0001: methods are outside the selfhost subset",
+            "code": "U0001",
+            "seconds": 0.001439535990357399
+          }
+        },
+        {
+          "path": "experiments/coldstart-2026-11-21/yavo/T03.yv",
+          "sha256": "ccad2fbc9ffcca4ed07c4851cc0be88d961825717c095716a8cba94df5b73f13",
+          "project_sha256": "83825a322099ade13d1fa1ca8369a060ccf73040d03cf1d165c235f13d6c4579",
+          "blockers": {
+            "methods": [
+              {
+                "column": 8,
+                "detail": "Parser.bad",
+                "end": 241,
+                "file": "T03.yv",
+                "line": 21,
+                "start": 238
+              },
+              {
+                "column": 8,
+                "detail": "Parser.expr",
+                "end": 361,
+                "file": "T03.yv",
+                "line": 25,
+                "start": 357
+              },
+              {
+                "column": 8,
+                "detail": "Parser.term",
+                "end": 1026,
+                "file": "T03.yv",
+                "line": 48,
+                "start": 1022
+              },
+              {
+                "column": 8,
+                "detail": "Parser.unary",
+                "end": 1860,
+                "file": "T03.yv",
+                "line": 75,
+                "start": 1855
+              },
+              {
+                "column": 8,
+                "detail": "Parser.primary",
+                "end": 2291,
+                "file": "T03.yv",
+                "line": 91,
+                "start": 2284
+              },
+              {
+                "source": "selfhost_first_diagnostic",
+                "detail": "methods are outside the selfhost subset"
+              }
+            ]
+          },
+          "unknown": [
+            "flow_sensitive_selfhost_restrictions",
+            "unmodeled_structural_capabilities",
+            "implementation_limits"
+          ],
+          "selfhost": {
+            "exit": 1,
+            "first": "T03.yv:21:5: U0001: methods are outside the selfhost subset",
+            "code": "U0001",
+            "seconds": 0.001403776928782463
+          }
+        },
+        {
+          "path": "history/v0.4/yavo-tests/check/T-E1p.yv",
+          "sha256": "688e815bb57a9a16417a99064b38f3b0f01b7ee8ade6f1b3268c7473794760c9",
+          "project_sha256": "e310efbdc949fc527f7eb94b41065af679406e6dc90d83ce30df83bc2aa7f989",
+          "blockers": {
+            "generic_construction": [
+              {
+                "column": 13,
+                "detail": "generic struct construction",
+                "end": 243,
+                "file": "T-E1p.yv",
+                "line": 13,
+                "start": 197
+              }
+            ],
+            "generics": [
+              {
+                "column": 8,
+                "detail": "Wrapper",
+                "end": 119,
+                "file": "T-E1p.yv",
+                "line": 7,
+                "start": 112
+              },
+              {
+                "source": "selfhost_first_diagnostic",
+                "detail": "generic types and interfaces are outside the selfhost subset"
+              }
+            ]
+          },
+          "unknown": [
+            "flow_sensitive_selfhost_restrictions",
+            "unmodeled_structural_capabilities",
+            "implementation_limits"
+          ],
+          "selfhost": {
+            "exit": 1,
+            "first": "T-E1p.yv:7:15: U0001: generic types and interfaces are outside the selfhost subset",
+            "code": "U0001",
+            "seconds": 0.0008863359689712524
+          }
+        },
+        {
+          "path": "history/v0.4/yavo-tests/check/T-O7.yv",
+          "sha256": "6bc4dc398b714fc803ee16e217c523d082bc23d3e639b4d8949ca8ca52fb3a3c",
+          "project_sha256": "d1a32bc7b11f65dfeb43fe30f131293b7594c40d294ba8fc55600ab25c5186d8",
+          "blockers": {
+            "generics": [
+              {
+                "column": 4,
+                "detail": "largest",
+                "end": 118,
+                "file": "T-O7.yv",
+                "line": 7,
+                "start": 111
+              },
+              {
+                "source": "selfhost_first_diagnostic",
+                "detail": "generics are outside the selfhost SH-1 subset"
+              }
+            ]
+          },
+          "unknown": [
+            "flow_sensitive_selfhost_restrictions",
+            "unmodeled_structural_capabilities",
+            "implementation_limits"
+          ],
+          "selfhost": {
+            "exit": 1,
+            "first": "T-O7.yv:7:11: U0001: generics are outside the selfhost SH-1 subset",
+            "code": "U0001",
+            "seconds": 0.0014631617814302444
+          }
+        },
+        {
+          "path": "history/v0.4/yavo-tests/run/T-D1.yv",
+          "sha256": "995ee1d0ef0346e344cc7cd06abf8ff9ca1d3225f69e1dba665748b60937e0df",
+          "project_sha256": "0295cb9542795524df8567b7e87148f03cf898f9fc734c443aaf2d9314f1ebde",
+          "blockers": {
+            "interfaces": [
+              {
+                "column": 8,
+                "detail": "Tracer",
+                "end": 360,
+                "file": "T-D1.yv",
+                "line": 23,
+                "start": 354
+              }
+            ],
+            "methods": [
+              {
+                "column": 8,
+                "detail": "Tracer.drop",
+                "end": 398,
+                "file": "T-D1.yv",
+                "line": 26,
+                "start": 394
+              }
+            ],
+            "generics": [
+              {
+                "source": "selfhost_first_diagnostic",
+                "detail": "generic types and interfaces are outside the selfhost subset"
+              }
+            ]
+          },
+          "unknown": [
+            "flow_sensitive_selfhost_restrictions",
+            "unmodeled_structural_capabilities",
+            "implementation_limits"
+          ],
+          "selfhost": {
+            "exit": 1,
+            "first": "T-D1.yv:23:14: U0001: generic types and interfaces are outside the selfhost subset",
+            "code": "U0001",
+            "seconds": 0.001211598515510559
+          }
+        },
+        {
+          "path": "history/v0.5/yavo-tests/check/T-E1p.yv",
+          "sha256": "688e815bb57a9a16417a99064b38f3b0f01b7ee8ade6f1b3268c7473794760c9",
+          "project_sha256": "e310efbdc949fc527f7eb94b41065af679406e6dc90d83ce30df83bc2aa7f989",
+          "blockers": {
+            "generic_construction": [
+              {
+                "column": 13,
+                "detail": "generic struct construction",
+                "end": 243,
+                "file": "T-E1p.yv",
+                "line": 13,
+                "start": 197
+              }
+            ],
+            "generics": [
+              {
+                "column": 8,
+                "detail": "Wrapper",
+                "end": 119,
+                "file": "T-E1p.yv",
+                "line": 7,
+                "start": 112
+              },
+              {
+                "source": "selfhost_first_diagnostic",
+                "detail": "generic types and interfaces are outside the selfhost subset"
+              }
+            ]
+          },
+          "unknown": [
+            "flow_sensitive_selfhost_restrictions",
+            "unmodeled_structural_capabilities",
+            "implementation_limits"
+          ],
+          "selfhost": {
+            "exit": 1,
+            "first": "T-E1p.yv:7:15: U0001: generic types and interfaces are outside the selfhost subset",
+            "code": "U0001",
+            "seconds": 0.0017893854528665543
+          }
+        },
+        {
+          "path": "history/v0.5/yavo-tests/check/T-O7.yv",
+          "sha256": "6bc4dc398b714fc803ee16e217c523d082bc23d3e639b4d8949ca8ca52fb3a3c",
+          "project_sha256": "d1a32bc7b11f65dfeb43fe30f131293b7594c40d294ba8fc55600ab25c5186d8",
+          "blockers": {
+            "generics": [
+              {
+                "column": 4,
+                "detail": "largest",
+                "end": 118,
+                "file": "T-O7.yv",
+                "line": 7,
+                "start": 111
+              },
+              {
+                "source": "selfhost_first_diagnostic",
+                "detail": "generics are outside the selfhost SH-1 subset"
+              }
+            ]
+          },
+          "unknown": [
+            "flow_sensitive_selfhost_restrictions",
+            "unmodeled_structural_capabilities",
+            "implementation_limits"
+          ],
+          "selfhost": {
+            "exit": 1,
+            "first": "T-O7.yv:7:11: U0001: generics are outside the selfhost SH-1 subset",
+            "code": "U0001",
+            "seconds": 0.0015068817883729935
+          }
+        },
+        {
+          "path": "history/v0.5/yavo-tests/report/fixtures/alloc-unknown.yv",
+          "sha256": "1724e041e22f0340c4035c87de373d520d401b1c5be188d351632a40a65ac7b5",
+          "project_sha256": "24e25e9e3be313adca55e1f88f21ef7876564a261ecd20274cfb779662027306",
+          "blockers": {
+            "interfaces": [
+              {
+                "column": 11,
+                "detail": "Inspect",
+                "end": 17,
+                "file": "alloc-unknown.yv",
+                "line": 1,
+                "start": 10
+              },
+              {
+                "column": 4,
+                "detail": "Box[Inspect]",
+                "end": 57,
+                "file": "alloc-unknown.yv",
+                "line": 4,
+                "start": 53
+              },
+              {
+                "column": 12,
+                "detail": "Box[Inspect]",
+                "end": 96,
+                "file": "alloc-unknown.yv",
+                "line": 5,
+                "start": 95
+              }
+            ],
+            "methods": [
+              {
+                "column": 8,
+                "detail": "Inspect.inspect",
+                "end": 34,
+                "file": "alloc-unknown.yv",
+                "line": 2,
+                "start": 27
+              }
+            ]
+          },
+          "unknown": [
+            "flow_sensitive_selfhost_restrictions",
+            "unmodeled_structural_capabilities",
+            "implementation_limits",
+            "unmodeled_first_diagnostic: item is outside the selfhost subset"
+          ],
+          "selfhost": {
+            "exit": 1,
+            "first": "alloc-unknown.yv:1:1: U0001: item is outside the selfhost subset",
+            "code": "U0001",
+            "seconds": 0.0008512195199728012
+          }
+        },
+        {
+          "path": "history/v0.5/yavo-tests/run/T-D1.yv",
+          "sha256": "995ee1d0ef0346e344cc7cd06abf8ff9ca1d3225f69e1dba665748b60937e0df",
+          "project_sha256": "0295cb9542795524df8567b7e87148f03cf898f9fc734c443aaf2d9314f1ebde",
+          "blockers": {
+            "interfaces": [
+              {
+                "column": 8,
+                "detail": "Tracer",
+                "end": 360,
+                "file": "T-D1.yv",
+                "line": 23,
+                "start": 354
+              }
+            ],
+            "methods": [
+              {
+                "column": 8,
+                "detail": "Tracer.drop",
+                "end": 398,
+                "file": "T-D1.yv",
+                "line": 26,
+                "start": 394
+              }
+            ],
+            "generics": [
+              {
+                "source": "selfhost_first_diagnostic",
+                "detail": "generic types and interfaces are outside the selfhost subset"
+              }
+            ]
+          },
+          "unknown": [
+            "flow_sensitive_selfhost_restrictions",
+            "unmodeled_structural_capabilities",
+            "implementation_limits"
+          ],
+          "selfhost": {
+            "exit": 1,
+            "first": "T-D1.yv:23:14: U0001: generic types and interfaces are outside the selfhost subset",
+            "code": "U0001",
+            "seconds": 0.0008790306746959686
+          }
+        },
+        {
+          "path": "history/v0.5/yavo-tests/run/T-GR1.yv",
+          "sha256": "2dfe19999adec8c9ddace1b0ee6879ec52e8e195de6cb1d320f8d4fdb3cefe9f",
+          "project_sha256": "f94cf3bd94f1dac76be00f22576d4089953f24ecceafbcc85d77435dc54075ef",
+          "blockers": {
+            "interfaces": [
+              {
+                "column": 8,
+                "detail": "Failure",
+                "end": 226,
+                "file": "T-GR1.yv",
+                "line": 12,
+                "start": 219
+              }
+            ],
+            "methods": [
+              {
+                "column": 8,
+                "detail": "Failure.drop",
+                "end": 263,
+                "file": "T-GR1.yv",
+                "line": 14,
+                "start": 259
+              }
+            ],
+            "generics": [
+              {
+                "source": "selfhost_first_diagnostic",
+                "detail": "generic types and interfaces are outside the selfhost subset"
+              }
+            ]
+          },
+          "unknown": [
+            "flow_sensitive_selfhost_restrictions",
+            "unmodeled_structural_capabilities",
+            "implementation_limits"
+          ],
+          "selfhost": {
+            "exit": 1,
+            "first": "T-GR1.yv:12:15: U0001: generic types and interfaces are outside the selfhost subset",
+            "code": "U0001",
+            "seconds": 0.0007171574980020523
+          }
+        },
+        {
+          "path": "history/v0.5/yavo-tests/run/T-GR2.yv",
+          "sha256": "87526ba8b0f0e55ca69f08c504e8ef10f8ff00900cd6a0aaf10326a7284d9ef8",
+          "project_sha256": "40b37512b934d4d13b5fc70387f9285355097b3eb6235e8c7dc750908f676bc2",
+          "blockers": {
+            "interfaces": [
+              {
+                "column": 8,
+                "detail": "Child",
+                "end": 228,
+                "file": "T-GR2.yv",
+                "line": 13,
+                "start": 223
+              },
+              {
+                "column": 8,
+                "detail": "Parent",
+                "end": 339,
+                "file": "T-GR2.yv",
+                "line": 19,
+                "start": 333
+              }
+            ],
+            "methods": [
+              {
+                "column": 8,
+                "detail": "Child.drop",
+                "end": 265,
+                "file": "T-GR2.yv",
+                "line": 15,
+                "start": 261
+              },
+              {
+                "column": 8,
+                "detail": "Parent.drop",
+                "end": 385,
+                "file": "T-GR2.yv",
+                "line": 22,
+                "start": 381
+              }
+            ],
+            "generics": [
+              {
+                "source": "selfhost_first_diagnostic",
+                "detail": "generic types and interfaces are outside the selfhost subset"
+              }
+            ]
+          },
+          "unknown": [
+            "flow_sensitive_selfhost_restrictions",
+            "unmodeled_structural_capabilities",
+            "implementation_limits"
+          ],
+          "selfhost": {
+            "exit": 1,
+            "first": "T-GR2.yv:13:13: U0001: generic types and interfaces are outside the selfhost subset",
+            "code": "U0001",
+            "seconds": 0.0013183578848838806
+          }
+        },
+        {
+          "path": "yavo-tests/check/T-E1p.yv",
+          "sha256": "688e815bb57a9a16417a99064b38f3b0f01b7ee8ade6f1b3268c7473794760c9",
+          "project_sha256": "e310efbdc949fc527f7eb94b41065af679406e6dc90d83ce30df83bc2aa7f989",
+          "blockers": {
+            "generic_construction": [
+              {
+                "column": 13,
+                "detail": "generic struct construction",
+                "end": 243,
+                "file": "T-E1p.yv",
+                "line": 13,
+                "start": 197
+              }
+            ],
+            "generics": [
+              {
+                "column": 8,
+                "detail": "Wrapper",
+                "end": 119,
+                "file": "T-E1p.yv",
+                "line": 7,
+                "start": 112
+              },
+              {
+                "source": "selfhost_first_diagnostic",
+                "detail": "generic types and interfaces are outside the selfhost subset"
+              }
+            ]
+          },
+          "unknown": [
+            "flow_sensitive_selfhost_restrictions",
+            "unmodeled_structural_capabilities",
+            "implementation_limits"
+          ],
+          "selfhost": {
+            "exit": 1,
+            "first": "T-E1p.yv:7:15: U0001: generic types and interfaces are outside the selfhost subset",
+            "code": "U0001",
+            "seconds": 0.0007094331085681915
+          }
+        },
+        {
+          "path": "yavo-tests/check/T-O7.yv",
+          "sha256": "6bc4dc398b714fc803ee16e217c523d082bc23d3e639b4d8949ca8ca52fb3a3c",
+          "project_sha256": "d1a32bc7b11f65dfeb43fe30f131293b7594c40d294ba8fc55600ab25c5186d8",
+          "blockers": {
+            "generics": [
+              {
+                "column": 4,
+                "detail": "largest",
+                "end": 118,
+                "file": "T-O7.yv",
+                "line": 7,
+                "start": 111
+              },
+              {
+                "source": "selfhost_first_diagnostic",
+                "detail": "generics are outside the selfhost SH-1 subset"
+              }
+            ]
+          },
+          "unknown": [
+            "flow_sensitive_selfhost_restrictions",
+            "unmodeled_structural_capabilities",
+            "implementation_limits"
+          ],
+          "selfhost": {
+            "exit": 1,
+            "first": "T-O7.yv:7:11: U0001: generics are outside the selfhost SH-1 subset",
+            "code": "U0001",
+            "seconds": 0.0009959414601325989
+          }
+        },
+        {
+          "path": "yavo-tests/report/fixtures/alloc-unknown.yv",
+          "sha256": "1724e041e22f0340c4035c87de373d520d401b1c5be188d351632a40a65ac7b5",
+          "project_sha256": "24e25e9e3be313adca55e1f88f21ef7876564a261ecd20274cfb779662027306",
+          "blockers": {
+            "interfaces": [
+              {
+                "column": 11,
+                "detail": "Inspect",
+                "end": 17,
+                "file": "alloc-unknown.yv",
+                "line": 1,
+                "start": 10
+              },
+              {
+                "column": 4,
+                "detail": "Box[Inspect]",
+                "end": 57,
+                "file": "alloc-unknown.yv",
+                "line": 4,
+                "start": 53
+              },
+              {
+                "column": 12,
+                "detail": "Box[Inspect]",
+                "end": 96,
+                "file": "alloc-unknown.yv",
+                "line": 5,
+                "start": 95
+              }
+            ],
+            "methods": [
+              {
+                "column": 8,
+                "detail": "Inspect.inspect",
+                "end": 34,
+                "file": "alloc-unknown.yv",
+                "line": 2,
+                "start": 27
+              }
+            ]
+          },
+          "unknown": [
+            "flow_sensitive_selfhost_restrictions",
+            "unmodeled_structural_capabilities",
+            "implementation_limits",
+            "unmodeled_first_diagnostic: item is outside the selfhost subset"
+          ],
+          "selfhost": {
+            "exit": 1,
+            "first": "alloc-unknown.yv:1:1: U0001: item is outside the selfhost subset",
+            "code": "U0001",
+            "seconds": 0.0014924556016921997
+          }
+        },
+        {
+          "path": "yavo-tests/run/T-D1.yv",
+          "sha256": "995ee1d0ef0346e344cc7cd06abf8ff9ca1d3225f69e1dba665748b60937e0df",
+          "project_sha256": "0295cb9542795524df8567b7e87148f03cf898f9fc734c443aaf2d9314f1ebde",
+          "blockers": {
+            "interfaces": [
+              {
+                "column": 8,
+                "detail": "Tracer",
+                "end": 360,
+                "file": "T-D1.yv",
+                "line": 23,
+                "start": 354
+              }
+            ],
+            "methods": [
+              {
+                "column": 8,
+                "detail": "Tracer.drop",
+                "end": 398,
+                "file": "T-D1.yv",
+                "line": 26,
+                "start": 394
+              }
+            ],
+            "generics": [
+              {
+                "source": "selfhost_first_diagnostic",
+                "detail": "generic types and interfaces are outside the selfhost subset"
+              }
+            ]
+          },
+          "unknown": [
+            "flow_sensitive_selfhost_restrictions",
+            "unmodeled_structural_capabilities",
+            "implementation_limits"
+          ],
+          "selfhost": {
+            "exit": 1,
+            "first": "T-D1.yv:23:14: U0001: generic types and interfaces are outside the selfhost subset",
+            "code": "U0001",
+            "seconds": 0.0014358088374137878
+          }
+        },
+        {
+          "path": "yavo-tests/run/T-GR1.yv",
+          "sha256": "2dfe19999adec8c9ddace1b0ee6879ec52e8e195de6cb1d320f8d4fdb3cefe9f",
+          "project_sha256": "f94cf3bd94f1dac76be00f22576d4089953f24ecceafbcc85d77435dc54075ef",
+          "blockers": {
+            "interfaces": [
+              {
+                "column": 8,
+                "detail": "Failure",
+                "end": 226,
+                "file": "T-GR1.yv",
+                "line": 12,
+                "start": 219
+              }
+            ],
+            "methods": [
+              {
+                "column": 8,
+                "detail": "Failure.drop",
+                "end": 263,
+                "file": "T-GR1.yv",
+                "line": 14,
+                "start": 259
+              }
+            ],
+            "generics": [
+              {
+                "source": "selfhost_first_diagnostic",
+                "detail": "generic types and interfaces are outside the selfhost subset"
+              }
+            ]
+          },
+          "unknown": [
+            "flow_sensitive_selfhost_restrictions",
+            "unmodeled_structural_capabilities",
+            "implementation_limits"
+          ],
+          "selfhost": {
+            "exit": 1,
+            "first": "T-GR1.yv:12:15: U0001: generic types and interfaces are outside the selfhost subset",
+            "code": "U0001",
+            "seconds": 0.0011337026953697205
+          }
+        },
+        {
+          "path": "yavo-tests/run/T-GR2.yv",
+          "sha256": "87526ba8b0f0e55ca69f08c504e8ef10f8ff00900cd6a0aaf10326a7284d9ef8",
+          "project_sha256": "40b37512b934d4d13b5fc70387f9285355097b3eb6235e8c7dc750908f676bc2",
+          "blockers": {
+            "interfaces": [
+              {
+                "column": 8,
+                "detail": "Child",
+                "end": 228,
+                "file": "T-GR2.yv",
+                "line": 13,
+                "start": 223
+              },
+              {
+                "column": 8,
+                "detail": "Parent",
+                "end": 339,
+                "file": "T-GR2.yv",
+                "line": 19,
+                "start": 333
+              }
+            ],
+            "methods": [
+              {
+                "column": 8,
+                "detail": "Child.drop",
+                "end": 265,
+                "file": "T-GR2.yv",
+                "line": 15,
+                "start": 261
+              },
+              {
+                "column": 8,
+                "detail": "Parent.drop",
+                "end": 385,
+                "file": "T-GR2.yv",
+                "line": 22,
+                "start": 381
+              }
+            ],
+            "generics": [
+              {
+                "source": "selfhost_first_diagnostic",
+                "detail": "generic types and interfaces are outside the selfhost subset"
+              }
+            ]
+          },
+          "unknown": [
+            "flow_sensitive_selfhost_restrictions",
+            "unmodeled_structural_capabilities",
+            "implementation_limits"
+          ],
+          "selfhost": {
+            "exit": 1,
+            "first": "T-GR2.yv:13:13: U0001: generic types and interfaces are outside the selfhost subset",
+            "code": "U0001",
+            "seconds": 0.0025229230523109436
+          }
+        }
+      ]
+    }
+  ]
+}

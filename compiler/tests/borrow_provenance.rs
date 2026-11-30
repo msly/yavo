@@ -340,3 +340,138 @@ fn main() {}"#, "E0020");
     rejects("enum-cannot-store-borrow", "enum Bad { Value(value: (str, int)) }\nfn main() {}", "E0301");
     rejects("box-cannot-store-borrow", "fn bad(value: str) -> Box[str] of value { return Box(value) }\nfn main() {}", "E0301");
 }
+
+#[test]
+fn by_value_parameter_slots_cannot_escape_through_names_carriers_or_calls() {
+    for (name, source) in [
+        ("copy-parameter", "fn bad(x: int) -> &int of x { return &x }\nfn main() {}"),
+        ("owned-descriptor", "fn bad(x: String) -> &String of x { return &x }\nfn main() {}"),
+        ("inline-field", "struct Owner { value: int }\nfn bad(x: Owner) -> &int of x { return &x.value }\nfn main() {}"),
+        ("owned-inline-field", "struct Owner { text: String }\nfn bad(x: Owner) -> &String of x { return &x.text }\nfn main() {}"),
+        ("tuple-field", "fn bad(x: (int, int)) -> &int of x { return &x.0 }\nfn main() {}"),
+        ("local-reference-alias", "fn bad(x: int) -> &int of x { let p: &int = &x\nreturn p }\nfn main() {}"),
+        ("match-value", "fn bad(x: int) -> &int of x { return match 0 { _ => &x } }\nfn main() {}"),
+        ("optional", "fn bad(x: int) -> ?&int of x { return some(&x) }\nfn main() {}"),
+        ("coalesce", "fn bad(x: int) -> &int of x { let absent: ?&int = none\nreturn absent ?? &x }\nfn main() {}"),
+        ("result", "fn bad(x: int) -> &int ! int of x { return ok(&x) }\nfn main() {}"),
+        ("identity-call", "fn same(x: &int) -> &int of x { return x }\nfn bad(x: int) -> &int of x { return same(&x) }\nfn main() {}"),
+        ("optional-call", "fn same(x: &int) -> ?&int of x { return some(x) }\nfn bad(x: int) -> ?&int of x { return same(&x) }\nfn main() {}"),
+        ("vector-call", "fn same(x: &int) -> Vec[&int] of x { return [x] }\nfn bad(x: int) -> Vec[&int] of x { return same(&x) }\nfn main() {}"),
+        ("reference-bearing-elements", "fn first(x: &Vec[&int]) -> &int of x { return x[0] }\nfn bad(x: int) -> &int of x { let p: &int = &x\nlet values: Vec[&int] = [p]\nreturn first(&values) }\nfn main() {}"),
+    ] {
+        // These programs are only checked: no dangling-address product is run.
+        rejects(name, source, "E0303");
+    }
+    rejects("arm-local-slot", "fn bad(x: int) -> &int of x { return match x { value => &value } }\nfn main() {}", "E0305");
+    for (source, code) in [
+        ("fn bad() -> &int of static { let x = 1\nreturn &x }\nfn main() {}", "E0303"),
+        ("fn main() { var saved: ?&int = none\n{ let x = 1\nsaved = some(&x) } }", "E0305"),
+    ] {
+        let (output, report) = check(source);
+        assert_eq!(output.status.code(), Some(1), "{report}");
+        assert_eq!(report["error_count"], 1, "one local source must not produce duplicate address/content errors: {report}");
+        let errors: Vec<_> = report["diagnostics"].as_array().unwrap().iter()
+            .filter(|d| d["severity"] == "ERROR").map(|d| &d["code"]).collect();
+        assert_eq!(errors, vec![&Value::String(code.into())], "{report}");
+    }
+}
+
+#[test]
+fn caller_places_heap_contents_and_statement_local_addresses_remain_valid() {
+    let source = r#"
+struct Owner { value: int, text: String, values: Vec[int] }
+struct Cell { value: int }
+fn identity(x: &int) -> &int of x { return x }
+fn forwarded(x: &int) -> &int of x { return identity(x) }
+fn writable(x: inout int) -> &inout int of x { return &x }
+fn textRef(x: &String) -> str of x { return x.trim() }
+fn text(x: String) -> str of x { return textRef(&x) }
+fn firstRef(x: &Vec[int]) -> &int of x { return &x[0] }
+fn first(x: Vec[int]) -> &int of x { return firstRef(&x) }
+fn sliceRef(x: &Vec[int]) -> []int of x { return x[0..1] }
+fn slice(x: Vec[int]) -> []int of x { return sliceRef(&x) }
+fn boxRef(x: &Box[Cell]) -> &int of x { return &x.value }
+fn boxed(x: Box[Cell]) -> &int of x { return boxRef(&x) }
+fn fieldText(x: Owner) -> str of x { return x.text.trim() }
+fn fieldElement(x: Owner) -> &int of x { return &x.values[0] }
+fn inlineReference(x: &Owner) -> &int of x { return &x.value }
+fn mapSlot(m: Map[String, int]) -> ?&int of m {
+    let p: &Map[String, int] = &m
+    return p.get("x")
+}
+fn setSlotViaAlias(m: inout Map[String, int]) {
+    let p: &inout Map[String, int] = &m
+    if let value = p.getMut("x") { *value = 12 }
+}
+fn arenaSlot(a: Arena[int], id: Id[int]) -> ?&int of a {
+    let p: &Arena[int] = &a
+    return p.get(id)
+}
+fn base(x: &Vec[int]) -> &Vec[int] of x { println("base")
+    return x
+}
+fn index(calls: inout int) -> int { println("index")
+    calls += 1
+    return 0
+}
+fn once(x: Vec[int], calls: inout int) -> &int of x { return &base(&x)[index(&calls)] }
+fn indexedField(x: Vec[Cell]) -> &int of x { return &x[0].value }
+fn indexedTuple(x: Vec[(int, int)]) -> &int of x { return &x[0].1 }
+fn textByte(x: String) -> &byte of x { return &x[0] }
+fn localBorrow(x: int) -> int { let p: &int = &x
+    return p
+}
+fn main() {
+    var n = 3
+    println(forwarded(&n))
+    let p = writable(&n)
+    *p = 4
+    println(n)
+    let word = " text ".toString()
+    println(text(word))
+    let values: Vec[int] = [5, 6]
+    println(first(values))
+    println(slice(values)[0])
+    let item = Box(Cell{value: 7})
+    println(boxed(item))
+    let owner = Owner{value: 8, text: " field ".toString(), values: [9]}
+    println(fieldText(owner))
+    println(fieldElement(owner))
+    println(inlineReference(&owner))
+    println(localBorrow(10))
+    var entries: Map[String, int] = ["x".toString(): 11]
+    if let value = mapSlot(entries) { println(value) }
+    setSlotViaAlias(&entries)
+    println(entries.getCopy("x") ?? 0)
+    var arena = Arena[int]{}
+    let id = arena.add(13)
+    if let value = arenaSlot(arena, id) { println(value) }
+    var calls = 0
+    println(once(values, &calls))
+    println(calls)
+    let records: Vec[Cell] = [Cell{value: 14}]
+    println(indexedField(records))
+    let pairs: Vec[(int, int)] = [(1, 15)]
+    println(indexedTuple(pairs))
+    let firstByte: byte = textByte(word)
+    let space: byte = 32
+    println(firstByte == space)
+}
+"#;
+    let scratch = common::Scratch::new("borrow-slot-run").unwrap();
+    let input = scratch.0.join("program.yv");
+    fs::write(&input, source).unwrap();
+    for release in [false, true] {
+        let exe = scratch.exe(if release { "release" } else { "debug" });
+        let mut command = Command::new(env!("CARGO_BIN_EXE_yavo"));
+        command.arg("build").arg(&input).arg("-o").arg(&exe).env("YAVO_ALLOC_CHECK", "1").stdin(Stdio::null());
+        if release { command.arg("--release"); }
+        let built = common::output(&mut command, common::BUILD_TIMEOUT).unwrap();
+        assert!(built.status.success(), "{}", String::from_utf8_lossy(&built.stderr));
+        assert!(built.stderr.is_empty(), "{}", String::from_utf8_lossy(&built.stderr));
+        let ran = common::output(Command::new(exe).stdin(Stdio::null()), common::RUN_TIMEOUT).unwrap();
+        assert_eq!(ran.status.code(), Some(0), "{ran:?}");
+        assert_eq!(ran.stdout, b"3\n4\ntext\n5\n5\n7\nfield\n9\n8\n10\n11\n12\n13\nbase\nindex\n5\n1\n14\n15\ntrue\n");
+        assert!(ran.stderr.is_empty(), "{ran:?}");
+    }
+}

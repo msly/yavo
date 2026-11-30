@@ -1,0 +1,14 @@
+fn head(values: &Vec[&int]) -> &int of values { return values[0] }
+
+fn main() {
+    let first = 11
+    let second = 13
+    let a: &int = &first
+    let b: &int = &second
+    var references: Vec[&int] = [a, b]
+    let copied = references.clone()
+    println(*copied[0] + *copied[1])
+    println(*head(&references))
+    if let value = references.pop() { println(*value) }
+    println(references.len())
+}

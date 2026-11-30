@@ -39,6 +39,8 @@ PLANS = {
     "generics_and_interfaces": {"generics", "generic_construction", "generic_expressions", "interfaces", "methods"},
     "complete_tuples": {"vec_copy_tuple", "vec_owned_tuple", "tuple_general", "tuple_destructure",
                         "aggregate_composition", "result_composition", "slice_general"},
+    "references_and_borrow_provenance": {"references", "map_borrow", "view_rebinding",
+                                          "borrow_last_use", "multiple_local_borrow_owners"},
 }
 
 
@@ -90,7 +92,7 @@ def inventory(corpus=None):
                 yield Path(directory)/name, {}
 
 
-def analyze(analyzer, path, timeout, profile="batch56"):
+def analyze(analyzer, path, timeout, profile="batch57"):
     try:
         done = subprocess.run([str(analyzer), "subset-features", path.name, "--profile", profile], cwd=path.parent,
                               capture_output=True, timeout=timeout, text=True, encoding="utf-8", errors="replace")
@@ -163,6 +165,9 @@ def first_reason_feature(reason):
         "assert messages are outside the selfhost subset": "assert_message",
         "zero-argument output is outside the selfhost subset": "empty_output",
         "Set iteration is outside the selfhost subset": "set_iteration",
+        "persistent views of owned strings are outside this subset": "view_rebinding",
+        "borrowed returns viewing several owned strings are outside this subset": "multiple_local_borrow_owners",
+        "modifying or moving a value while a view of it is bound is outside this subset": "borrow_last_use",
     }
     return exact.get(reason)
 
@@ -176,8 +181,8 @@ def main():
     parser.add_argument("--corpus", "--baseline-corpus", type=Path, help="frozen source inventory")
     parser.add_argument("--timeout", type=float, default=30)
     parser.add_argument("--no-analysis", action="store_true", help="strict subset check only")
-    parser.add_argument("--profile", choices=("batch51", "batch52", "batch53", "batch55", "batch56"), default="batch56",
-                        help="selfhost capability baseline (batch56 adds general place updates and catch expressions)")
+    parser.add_argument("--profile", choices=("batch51", "batch52", "batch53", "batch55", "batch56", "batch57"), default="batch57",
+                        help="selfhost capability baseline (batch57 adds general references and Map borrowed slots)")
     parser.add_argument("--enabled-feature", action="append", default=[],
                         help="capability independently verified in this selfhost since the batch51 profile")
     args = parser.parse_args()
@@ -231,7 +236,7 @@ def main():
                 feature=first_reason_feature(reason)
                 if feature and feature not in args.enabled_feature:
                     row["blockers"].setdefault(feature,[]).append({"source":"selfhost_first_diagnostic","detail":reason})
-                if not row["blockers"]:
+                if not feature:
                     row["unknown"].append("unmodeled_first_diagnostic: " + reason)
             else:
                 # Preserve raw model flags even when the real compiler accepts.

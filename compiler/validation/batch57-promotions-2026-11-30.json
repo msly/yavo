@@ -1,0 +1,2523 @@
+{
+  "schema": "yavo-batch57-promotions/1",
+  "baseline_commit": "ee931eb0946efb63892eab0d8d0c74abe6b3c252",
+  "source_bytes_unchanged": true,
+  "changes": [
+    {
+      "id": "unsupported_borrow",
+      "source_sha256": "f5db590498bb914621c448b58622892f7fa4843f4b03d55ed407df355963986f",
+      "previous": {
+        "id": "unsupported_borrow",
+        "kind": "unsupported",
+        "diagnostic": "U0001",
+        "file": "unsupported/unsupported_borrow.yv"
+      },
+      "expected": {
+        "id": "unsupported_borrow",
+        "file": "unsupported/unsupported_borrow.yv",
+        "source_sha256": "f5db590498bb914621c448b58622892f7fa4843f4b03d55ed407df355963986f",
+        "kind": "run",
+        "stdout": "",
+        "stderr": ""
+      },
+      "expectation_basis": "Handwritten from unchanged program text before runtime verification; frozen old stage0 check accepted."
+    },
+    {
+      "id": "unsupported_borrowed_index_string_binding",
+      "source_sha256": "f14c747b22c8d143ef264aeec27d7cdc31637b2211e7654c518c4fb6acba6995",
+      "previous": {
+        "id": "unsupported_borrowed_index_string_binding",
+        "kind": "unsupported",
+        "batch": "borrow-index",
+        "diagnostic": "U0001",
+        "file": "unsupported/unsupported_borrowed_index_string_binding.yv"
+      },
+      "expected": {
+        "id": "unsupported_borrowed_index_string_binding",
+        "file": "unsupported/unsupported_borrowed_index_string_binding.yv",
+        "source_sha256": "f14c747b22c8d143ef264aeec27d7cdc31637b2211e7654c518c4fb6acba6995",
+        "kind": "run",
+        "stdout": "hello\n",
+        "stderr": ""
+      },
+      "expectation_basis": "Handwritten from unchanged program text before runtime verification; frozen old stage0 check accepted."
+    },
+    {
+      "id": "unsupported_borrowed_index_token_binding",
+      "source_sha256": "6e0eea1c4c9322ceb84e84e39c32e07d16d40b00b0319b9320fd1be8f53f36b1",
+      "previous": {
+        "id": "unsupported_borrowed_index_token_binding",
+        "kind": "unsupported",
+        "batch": "borrow-index",
+        "diagnostic": "U0001",
+        "file": "unsupported/unsupported_borrowed_index_token_binding.yv"
+      },
+      "expected": {
+        "id": "unsupported_borrowed_index_token_binding",
+        "file": "unsupported/unsupported_borrowed_index_token_binding.yv",
+        "source_sha256": "6e0eea1c4c9322ceb84e84e39c32e07d16d40b00b0319b9320fd1be8f53f36b1",
+        "kind": "run",
+        "stdout": "1\n",
+        "stderr": ""
+      },
+      "expectation_basis": "Handwritten from unchanged program text before runtime verification; frozen old stage0 check accepted."
+    },
+    {
+      "id": "unsupported_borrowed_index_reference_vector",
+      "source_sha256": "738a354db32584f82cbea1b295c89172d5d103637bcce8aa5963684edb8cfb18",
+      "previous": {
+        "id": "unsupported_borrowed_index_reference_vector",
+        "kind": "unsupported",
+        "batch": "borrow-index",
+        "diagnostic": "U0001",
+        "file": "unsupported/unsupported_borrowed_index_reference_vector.yv"
+      },
+      "expected": {
+        "id": "unsupported_borrowed_index_reference_vector",
+        "file": "unsupported/unsupported_borrowed_index_reference_vector.yv",
+        "source_sha256": "738a354db32584f82cbea1b295c89172d5d103637bcce8aa5963684edb8cfb18",
+        "kind": "run",
+        "stdout": "1\n",
+        "stderr": ""
+      },
+      "expectation_basis": "Handwritten from unchanged program text before runtime verification; frozen old stage0 check accepted."
+    },
+    {
+      "id": "unsupported_result_borrowed_view",
+      "source_sha256": "c72902463f974929b6fff4af6fee372932b28b783130f157636c6d786c6d5087",
+      "previous": {
+        "id": "unsupported_result_borrowed_view",
+        "kind": "unsupported",
+        "file": "unsupported/unsupported_result_borrowed_view.yv",
+        "diagnostic": "U0001",
+        "reason": "Implicit Result wrapping of a transient view into owned String requires borrow-lifetime tracking beyond this batch; the stage0-valid owner is not mutated.",
+        "batch": "user-result"
+      },
+      "expected": {
+        "id": "unsupported_result_borrowed_view",
+        "file": "unsupported/unsupported_result_borrowed_view.yv",
+        "source_sha256": "c72902463f974929b6fff4af6fee372932b28b783130f157636c6d786c6d5087",
+        "kind": "run",
+        "stdout": "a\n",
+        "stderr": ""
+      },
+      "expectation_basis": "Handwritten from unchanged program text before runtime verification; frozen old stage0 check accepted."
+    },
+    {
+      "id": "unsupported_result_temporary_view",
+      "source_sha256": "2e50aa37044630d8c0fc7000cfca10b7bbbbd4783fc0824859ca98cfbad6ad81",
+      "previous": {
+        "id": "unsupported_result_temporary_view",
+        "kind": "unsupported",
+        "file": "unsupported/unsupported_result_temporary_view.yv",
+        "diagnostic": "U0001",
+        "reason": "Explicit ok wrapping of a transient view into a temporary String remains outside the subset; stage0 consumes the view during the call and drops the owner after the call returns.",
+        "batch": "user-result"
+      },
+      "expected": {
+        "id": "unsupported_result_temporary_view",
+        "file": "unsupported/unsupported_result_temporary_view.yv",
+        "source_sha256": "2e50aa37044630d8c0fc7000cfca10b7bbbbd4783fc0824859ca98cfbad6ad81",
+        "kind": "run",
+        "stdout": "a\n",
+        "stderr": ""
+      },
+      "expectation_basis": "Handwritten from unchanged program text before runtime verification; frozen old stage0 check accepted."
+    },
+    {
+      "id": "borrowed_return_inout_source",
+      "source_sha256": "54ae8040fdf3f187e875a2fdd6fac8ccffa7387b74662e4c5b1e7f82a2730d7c",
+      "previous": {
+        "id": "borrowed_return_inout_source",
+        "kind": "unsupported",
+        "diagnostic": "U0001",
+        "file": "unsupported/borrowed_return_inout_source.yv"
+      },
+      "expected": {
+        "id": "borrowed_return_inout_source",
+        "file": "unsupported/borrowed_return_inout_source.yv",
+        "source_sha256": "54ae8040fdf3f187e875a2fdd6fac8ccffa7387b74662e4c5b1e7f82a2730d7c",
+        "kind": "run",
+        "stdout": "a\n",
+        "stderr": ""
+      },
+      "expectation_basis": "Handwritten from unchanged program text before runtime verification; frozen old stage0 check accepted."
+    },
+    {
+      "id": "borrowed_return_two_views",
+      "source_sha256": "c66e87082388fe68bee20e5f6d05ef8872639761acc0bcc14d17cd58b171b9bf",
+      "previous": {
+        "id": "borrowed_return_two_views",
+        "kind": "unsupported",
+        "diagnostic": "U0001",
+        "file": "unsupported/borrowed_return_two_views.yv"
+      },
+      "expected": {
+        "id": "borrowed_return_two_views",
+        "file": "unsupported/borrowed_return_two_views.yv",
+        "source_sha256": "c66e87082388fe68bee20e5f6d05ef8872639761acc0bcc14d17cd58b171b9bf",
+        "kind": "run",
+        "stdout": "two\n",
+        "stderr": ""
+      },
+      "expectation_basis": "Handwritten from unchanged program text before runtime verification; frozen old stage0 check accepted."
+    },
+    {
+      "id": "vec_str_owned_element",
+      "source_sha256": "9ed80969d0b128bcf3d825610518fbac7f4df851e8c8d562f314215da04595f3",
+      "previous": {
+        "id": "vec_str_owned_element",
+        "kind": "unsupported",
+        "diagnostic": "U0001",
+        "file": "unsupported/vec_str_owned_element.yv"
+      },
+      "expected": {
+        "id": "vec_str_owned_element",
+        "file": "unsupported/vec_str_owned_element.yv",
+        "source_sha256": "9ed80969d0b128bcf3d825610518fbac7f4df851e8c8d562f314215da04595f3",
+        "kind": "run",
+        "stdout": "a\n",
+        "stderr": ""
+      },
+      "expectation_basis": "Handwritten from unchanged program text before runtime verification; frozen old stage0 check accepted."
+    },
+    {
+      "id": "vec_str_inout_read_then_push",
+      "source_sha256": "811c5113b2153fc61fcf9d8cbb69638c84e98275eb17298bb8fd21f238e93511",
+      "previous": {
+        "id": "vec_str_inout_read_then_push",
+        "kind": "unsupported",
+        "diagnostic": "U0001",
+        "file": "unsupported/vec_str_inout_read_then_push.yv"
+      },
+      "expected": {
+        "id": "vec_str_inout_read_then_push",
+        "file": "unsupported/vec_str_inout_read_then_push.yv",
+        "source_sha256": "811c5113b2153fc61fcf9d8cbb69638c84e98275eb17298bb8fd21f238e93511",
+        "kind": "run",
+        "stdout": "a\n2\n",
+        "stderr": ""
+      },
+      "expectation_basis": "Handwritten from unchanged program text before runtime verification; frozen old stage0 check accepted."
+    },
+    {
+      "id": "inout_str_read_then_store",
+      "source_sha256": "50a87fd12be4e552d5938a2e42df6dafd7bccff83fee6254da536579fe567176",
+      "previous": {
+        "id": "inout_str_read_then_store",
+        "kind": "unsupported",
+        "diagnostic": "U0001",
+        "file": "unsupported/inout_str_read_then_store.yv"
+      },
+      "expected": {
+        "id": "inout_str_read_then_store",
+        "file": "unsupported/inout_str_read_then_store.yv",
+        "source_sha256": "50a87fd12be4e552d5938a2e42df6dafd7bccff83fee6254da536579fe567176",
+        "kind": "run",
+        "stdout": "a\nx\n",
+        "stderr": ""
+      },
+      "expectation_basis": "Handwritten from unchanged program text before runtime verification; frozen old stage0 check accepted."
+    },
+    {
+      "id": "for_element_alias",
+      "source_sha256": "f7a8379fd0d2ae9605b3d12c299a9f0e926a205690c1985ffac091ed49d38c26",
+      "previous": {
+        "id": "for_element_alias",
+        "kind": "unsupported",
+        "diagnostic": "U0001",
+        "file": "unsupported/for_element_alias.yv"
+      },
+      "expected": {
+        "id": "for_element_alias",
+        "file": "unsupported/for_element_alias.yv",
+        "source_sha256": "f7a8379fd0d2ae9605b3d12c299a9f0e926a205690c1985ffac091ed49d38c26",
+        "kind": "run",
+        "stdout": "a\n",
+        "stderr": ""
+      },
+      "expectation_basis": "Handwritten from unchanged program text before runtime verification; frozen old stage0 check accepted."
+    },
+    {
+      "id": "for_element_alias_then_push",
+      "source_sha256": "ec983ef8f3ca7eb19d08ce33d8b5092621b08a61991455c1743cbd0c66786769",
+      "previous": {
+        "id": "for_element_alias_then_push",
+        "kind": "unsupported",
+        "diagnostic": "U0001",
+        "file": "unsupported/for_element_alias_then_push.yv"
+      },
+      "expected": {
+        "id": "for_element_alias_then_push",
+        "file": "unsupported/for_element_alias_then_push.yv",
+        "source_sha256": "ec983ef8f3ca7eb19d08ce33d8b5092621b08a61991455c1743cbd0c66786769",
+        "kind": "run",
+        "stdout": "a\n2\n",
+        "stderr": ""
+      },
+      "expectation_basis": "Handwritten from unchanged program text before runtime verification; frozen old stage0 check accepted."
+    },
+    {
+      "id": "for_element_view_return",
+      "source_sha256": "150c689d51d872f5268d994a16d8a1236e51e746184724a00c245ebdbfcf6e18",
+      "previous": {
+        "id": "for_element_view_return",
+        "kind": "unsupported",
+        "diagnostic": "U0001",
+        "file": "unsupported/for_element_view_return.yv"
+      },
+      "expected": {
+        "id": "for_element_view_return",
+        "file": "unsupported/for_element_view_return.yv",
+        "source_sha256": "150c689d51d872f5268d994a16d8a1236e51e746184724a00c245ebdbfcf6e18",
+        "kind": "run",
+        "stdout": "2\n",
+        "stderr": ""
+      },
+      "expectation_basis": "Handwritten from unchanged program text before runtime verification; frozen old stage0 check accepted."
+    },
+    {
+      "id": "map_get_reference",
+      "source_sha256": "a247072bba5d2c366615d516bb4edeacf4e0d4f17f69511818841b022b047c5d",
+      "previous": {
+        "id": "map_get_reference",
+        "kind": "unsupported",
+        "diagnostic": "U0001",
+        "file": "unsupported/map_get_reference.yv"
+      },
+      "expected": {
+        "id": "map_get_reference",
+        "file": "unsupported/map_get_reference.yv",
+        "source_sha256": "a247072bba5d2c366615d516bb4edeacf4e0d4f17f69511818841b022b047c5d",
+        "kind": "run",
+        "stdout": "1\n",
+        "stderr": ""
+      },
+      "expectation_basis": "Handwritten from unchanged program text before runtime verification; frozen old stage0 check accepted."
+    },
+    {
+      "id": "owned_view_owner_mutated_later",
+      "source_sha256": "c636433c13835553288fb79328b8f18b6c470707ee3a9d4b0c720478c13cb71e",
+      "previous": {
+        "id": "owned_view_owner_mutated_later",
+        "kind": "unsupported",
+        "diagnostic": "U0001",
+        "file": "unsupported/owned_view_owner_mutated_later.yv"
+      },
+      "expected": {
+        "id": "owned_view_owner_mutated_later",
+        "file": "unsupported/owned_view_owner_mutated_later.yv",
+        "source_sha256": "c636433c13835553288fb79328b8f18b6c470707ee3a9d4b0c720478c13cb71e",
+        "kind": "run",
+        "stdout": "2\na\nbc\n",
+        "stderr": ""
+      },
+      "expectation_basis": "Handwritten from unchanged program text before runtime verification; frozen old stage0 check accepted."
+    },
+    {
+      "id": "owned_view_inout_owner",
+      "source_sha256": "1af80591575d8d9b75dd880214ed64b312203f0c50a04fe4cfe26c776584fafd",
+      "previous": {
+        "id": "owned_view_inout_owner",
+        "kind": "unsupported",
+        "diagnostic": "U0001",
+        "file": "unsupported/owned_view_inout_owner.yv"
+      },
+      "expected": {
+        "id": "owned_view_inout_owner",
+        "file": "unsupported/owned_view_inout_owner.yv",
+        "source_sha256": "1af80591575d8d9b75dd880214ed64b312203f0c50a04fe4cfe26c776584fafd",
+        "kind": "run",
+        "stdout": "1\n",
+        "stderr": ""
+      },
+      "expectation_basis": "Handwritten from unchanged program text before runtime verification; frozen old stage0 check accepted."
+    },
+    {
+      "id": "owned_view_assign_outer",
+      "source_sha256": "4030ba8ab60119b57131c737bb2c00cb3ed62aafd11ff2492fc36e90174f9ff7",
+      "previous": {
+        "id": "owned_view_assign_outer",
+        "kind": "unsupported",
+        "diagnostic": "U0001",
+        "file": "unsupported/owned_view_assign_outer.yv"
+      },
+      "expected": {
+        "id": "owned_view_assign_outer",
+        "file": "unsupported/owned_view_assign_outer.yv",
+        "source_sha256": "4030ba8ab60119b57131c737bb2c00cb3ed62aafd11ff2492fc36e90174f9ff7",
+        "kind": "run",
+        "stdout": "b\n",
+        "stderr": ""
+      },
+      "expectation_basis": "Handwritten from unchanged program text before runtime verification; frozen old stage0 check accepted."
+    },
+    {
+      "id": "owned_view_push",
+      "source_sha256": "b4223af33fe14da8abd3df83f84f77c0dd835ec7b3b49dfaf7ee39b07f6e1190",
+      "previous": {
+        "id": "owned_view_push",
+        "kind": "unsupported",
+        "diagnostic": "U0001",
+        "file": "unsupported/owned_view_push.yv"
+      },
+      "expected": {
+        "id": "owned_view_push",
+        "file": "unsupported/owned_view_push.yv",
+        "source_sha256": "b4223af33fe14da8abd3df83f84f77c0dd835ec7b3b49dfaf7ee39b07f6e1190",
+        "kind": "run",
+        "stdout": "2\n",
+        "stderr": ""
+      },
+      "expectation_basis": "Handwritten from unchanged program text before runtime verification; frozen old stage0 check accepted."
+    },
+    {
+      "id": "tuple43_pair_readonly_ref",
+      "source_sha256": "35574212817374edc210229653cea3c9c07b385741aa4a2c26b72bcffa1c4c87",
+      "previous": {
+        "id": "tuple43_pair_readonly_ref",
+        "kind": "unsupported",
+        "file": "unsupported/tuple43_pair_readonly_ref.yv",
+        "batch": "copy-tuples-unit-conversion",
+        "diagnostic": "U0001",
+        "reason": "Explicit tuple references remain outside the subset."
+      },
+      "expected": {
+        "id": "tuple43_pair_readonly_ref",
+        "file": "unsupported/tuple43_pair_readonly_ref.yv",
+        "source_sha256": "35574212817374edc210229653cea3c9c07b385741aa4a2c26b72bcffa1c4c87",
+        "kind": "run",
+        "stdout": "1\n",
+        "stderr": ""
+      },
+      "expectation_basis": "Handwritten from unchanged program text before runtime verification; frozen old stage0 check accepted."
+    },
+    {
+      "id": "map46_key_alias",
+      "source_sha256": "a2d43fab65dc51a397de6ed9557f3274cb5e5c73349d5526c22168133e4a2672",
+      "previous": {
+        "id": "map46_key_alias",
+        "kind": "unsupported",
+        "file": "unsupported/map46_key_alias.yv",
+        "batch": "map-iteration-string-sort",
+        "diagnostic": "U0001",
+        "reason": "Stage0 infers a borrowed &String alias; the subset does not support persistent Map key aliases."
+      },
+      "expected": {
+        "id": "map46_key_alias",
+        "file": "unsupported/map46_key_alias.yv",
+        "source_sha256": "a2d43fab65dc51a397de6ed9557f3274cb5e5c73349d5526c22168133e4a2672",
+        "kind": "run",
+        "stdout": " a \n7\n",
+        "stderr": ""
+      },
+      "expectation_basis": "Handwritten from unchanged program text before runtime verification; frozen old stage0 check accepted."
+    },
+    {
+      "id": "map46_parameter_view_return",
+      "source_sha256": "60df44781357bab1083171904facfc2b5d433a46547474d115a5ee5fd5559712",
+      "previous": {
+        "id": "map46_parameter_view_return",
+        "kind": "unsupported",
+        "file": "unsupported/map46_parameter_view_return.yv",
+        "batch": "map-iteration-string-sort",
+        "diagnostic": "U0001",
+        "reason": "Returning a key view tied to a Map parameter is outside the current iteration subset."
+      },
+      "expected": {
+        "id": "map46_parameter_view_return",
+        "file": "unsupported/map46_parameter_view_return.yv",
+        "source_sha256": "60df44781357bab1083171904facfc2b5d433a46547474d115a5ee5fd5559712",
+        "kind": "run",
+        "stdout": "",
+        "stderr": ""
+      },
+      "expectation_basis": "Handwritten from unchanged program text before runtime verification; frozen old stage0 check accepted."
+    },
+    {
+      "id": "map46_outer_view",
+      "source_sha256": "b49ab30038472d4a50fbb2ab782f109ef28a9551de6b58be447f37ef6e35de62",
+      "previous": {
+        "id": "map46_outer_view",
+        "kind": "unsupported",
+        "file": "unsupported/map46_outer_view.yv",
+        "batch": "map-iteration-string-sort",
+        "diagnostic": "U0001",
+        "reason": "Storing an iterated key view in an outer binding is outside the subset."
+      },
+      "expected": {
+        "id": "map46_outer_view",
+        "file": "unsupported/map46_outer_view.yv",
+        "source_sha256": "b49ab30038472d4a50fbb2ab782f109ef28a9551de6b58be447f37ef6e35de62",
+        "kind": "run",
+        "stdout": "a\n",
+        "stderr": ""
+      },
+      "expectation_basis": "Handwritten from unchanged program text before runtime verification; frozen old stage0 check accepted."
+    },
+    {
+      "id": "map46_push_view",
+      "source_sha256": "7fc859b6178168a2e45264195001c8f2a7cf67ab99f00a17744dc30a07d5b4cc",
+      "previous": {
+        "id": "map46_push_view",
+        "kind": "unsupported",
+        "file": "unsupported/map46_push_view.yv",
+        "batch": "map-iteration-string-sort",
+        "diagnostic": "U0001",
+        "reason": "Storing iterated key views in another vector is outside the subset."
+      },
+      "expected": {
+        "id": "map46_push_view",
+        "file": "unsupported/map46_push_view.yv",
+        "source_sha256": "7fc859b6178168a2e45264195001c8f2a7cf67ab99f00a17744dc30a07d5b4cc",
+        "kind": "run",
+        "stdout": "a\n",
+        "stderr": ""
+      },
+      "expectation_basis": "Handwritten from unchanged program text before runtime verification; frozen old stage0 check accepted."
+    },
+    {
+      "id": "sort46_string_dead_view",
+      "source_sha256": "15708313b4f97cd8d4ae86d9fb966e4d18a44658e7c64cd1ea9eb75158ada6a4",
+      "previous": {
+        "id": "sort46_string_dead_view",
+        "kind": "unsupported",
+        "file": "unsupported/sort46_string_dead_view.yv",
+        "batch": "map-iteration-string-sort",
+        "diagnostic": "U0001",
+        "reason": "Stage0 proves the prior view is dead; the subset keeps its loan through the lexical scope."
+      },
+      "expected": {
+        "id": "sort46_string_dead_view",
+        "file": "unsupported/sort46_string_dead_view.yv",
+        "source_sha256": "15708313b4f97cd8d4ae86d9fb966e4d18a44658e7c64cd1ea9eb75158ada6a4",
+        "kind": "run",
+        "stdout": "b\n b \n",
+        "stderr": ""
+      },
+      "expectation_basis": "Handwritten from unchanged program text before runtime verification; frozen old stage0 check accepted."
+    },
+    {
+      "id": "system49_slice_alias",
+      "source_sha256": "f0a522610e85d1d86e687b4c8660f264d5c8f8ff87a82802f89f15d525fa786e",
+      "previous": {
+        "id": "system49_slice_alias",
+        "kind": "unsupported",
+        "file": "unsupported/system49_slice_alias.yv",
+        "diagnostic": "U0001"
+      },
+      "expected": {
+        "id": "system49_slice_alias",
+        "file": "unsupported/system49_slice_alias.yv",
+        "source_sha256": "f0a522610e85d1d86e687b4c8660f264d5c8f8ff87a82802f89f15d525fa786e",
+        "kind": "run",
+        "stdout": "x\n",
+        "stderr": ""
+      },
+      "expectation_basis": "Handwritten from unchanged program text before runtime verification; frozen old stage0 check accepted."
+    },
+    {
+      "id": "options56_optional_borrowed_return",
+      "source_sha256": "610a9fd279663a1197c3e0ccea8bcfa4da83a3f59455451ade3fe8775b0b58da",
+      "previous": {
+        "id": "options56_optional_borrowed_return",
+        "kind": "unsupported",
+        "source_sha256": "610a9fd279663a1197c3e0ccea8bcfa4da83a3f59455451ade3fe8775b0b58da",
+        "file": "options56/optional_borrowed_return.yv",
+        "stdout": "word beta none\nold alpha beta\nswapped other\n",
+        "stderr": "",
+        "diagnostic": "U0001",
+        "reason": "Returning a view whose arguments map to two independent local owning Strings still requires a general owner-set representation; original source and accepted-reference stdout remain frozen.",
+        "remaining_blockers": [
+          "multiple_local_borrow_owners"
+        ]
+      },
+      "expected": {
+        "id": "options56_optional_borrowed_return",
+        "file": "options56/optional_borrowed_return.yv",
+        "source_sha256": "610a9fd279663a1197c3e0ccea8bcfa4da83a3f59455451ade3fe8775b0b58da",
+        "kind": "run",
+        "stdout": "word beta none\nold alpha beta\nswapped other\n",
+        "stderr": ""
+      },
+      "expectation_basis": "Handwritten from unchanged program text before runtime verification; frozen old stage0 check accepted."
+    },
+    {
+      "id": "map46_temp_view_return",
+      "source_sha256": "2100826c96388c1ef1119883099b49813656b0975ef0561c2ae255b88057a1db",
+      "previous": {
+        "id": "map46_temp_view_return",
+        "kind": "reject",
+        "file": "reject/map46_temp_view_return.yv",
+        "batch": "map-iteration-string-sort",
+        "diagnostic": "U0001",
+        "reason": "Stage0 reports E0303; the subset conservatively rejects returned views of iterated elements with U0001."
+      },
+      "expected": {
+        "id": "map46_temp_view_return",
+        "file": "reject/map46_temp_view_return.yv",
+        "source_sha256": "2100826c96388c1ef1119883099b49813656b0975ef0561c2ae255b88057a1db",
+        "kind": "reject",
+        "diagnostic": "E0303",
+        "reference_diagnostic": "E0303"
+      },
+      "expectation_basis": "Frozen stage0 semantic diagnostic; candidate v3 now agrees. Negative program is checked only."
+    },
+    {
+      "id": "sort46_string_live_view",
+      "source_sha256": "cde9cd7fafa2ee68d13f5b9bfc88181aa4c0998825d83b5abf82909ca3363836",
+      "previous": {
+        "id": "sort46_string_live_view",
+        "kind": "reject",
+        "file": "reject/sort46_string_live_view.yv",
+        "batch": "map-iteration-string-sort",
+        "diagnostic": "U0001",
+        "reason": "Stage0 reports E0102 for the live view; the subset keeps local view loans for their scope and reports U0001."
+      },
+      "expected": {
+        "id": "sort46_string_live_view",
+        "file": "reject/sort46_string_live_view.yv",
+        "source_sha256": "cde9cd7fafa2ee68d13f5b9bfc88181aa4c0998825d83b5abf82909ca3363836",
+        "kind": "reject",
+        "diagnostic": "E0102",
+        "reference_diagnostic": "E0102"
+      },
+      "expectation_basis": "Frozen stage0 semantic diagnostic; candidate v3 now agrees. Negative program is checked only."
+    },
+    {
+      "id": "set47_key_view",
+      "source_sha256": "6c3c90413cbb3225aba1ca055e9ddde561963f1bf1c50e9b8bbe6c537425b7ad",
+      "previous": {
+        "id": "set47_key_view",
+        "kind": "reject",
+        "file": "reject/set47_key_view.yv",
+        "batch": "string-set-csv-cli",
+        "diagnostic": "U0001",
+        "reason": "Stage0 reports E0102 for moving a key used by a later view; the subset conservatively rejects persistent owned-value views with U0001."
+      },
+      "expected": {
+        "id": "set47_key_view",
+        "file": "reject/set47_key_view.yv",
+        "source_sha256": "6c3c90413cbb3225aba1ca055e9ddde561963f1bf1c50e9b8bbe6c537425b7ad",
+        "kind": "reject",
+        "diagnostic": "E0102",
+        "reference_diagnostic": "E0102"
+      },
+      "expectation_basis": "Frozen stage0 semantic diagnostic; candidate v3 now agrees. Negative program is checked only."
+    },
+    {
+      "id": "patterns53_source_mutation",
+      "source_sha256": "8dbf868cba8a4ce1ceae48c38c911e156be377c0c59e19c0ea54186a6f5b3963",
+      "previous": {
+        "id": "patterns53_source_mutation",
+        "kind": "reject",
+        "file": "patterns53/programs/source_mutation.yv",
+        "diagnostic": "U0001",
+        "reference_diagnostic": "E0102",
+        "note": "conservative source liveness guard"
+      },
+      "expected": {
+        "id": "patterns53_source_mutation",
+        "file": "patterns53/programs/source_mutation.yv",
+        "source_sha256": "8dbf868cba8a4ce1ceae48c38c911e156be377c0c59e19c0ea54186a6f5b3963",
+        "kind": "reject",
+        "diagnostic": "E0102",
+        "reference_diagnostic": "E0102"
+      },
+      "expectation_basis": "Frozen stage0 semantic diagnostic; candidate v3 now agrees. Negative program is checked only."
+    },
+    {
+      "id": "patterns53_escaping_view",
+      "source_sha256": "2ae45f41b21ea89776a5dd4d637318813d20622f8c534085b096699f4706cb3c",
+      "previous": {
+        "id": "patterns53_escaping_view",
+        "kind": "reject",
+        "file": "patterns53/programs/escaping_view.yv",
+        "diagnostic": "U0001",
+        "note": "Batch54 safety reclassification: stage0 now rejects the view with E0305 before the match arm drops its owned binding; original source and selfhost diagnostic remain unchanged. Batch53 recorded this input as stage0-accepted unsupported.",
+        "reference_diagnostic": "E0305"
+      },
+      "expected": {
+        "id": "patterns53_escaping_view",
+        "file": "patterns53/programs/escaping_view.yv",
+        "source_sha256": "2ae45f41b21ea89776a5dd4d637318813d20622f8c534085b096699f4706cb3c",
+        "kind": "reject",
+        "diagnostic": "E0305",
+        "reference_diagnostic": "E0305"
+      },
+      "expectation_basis": "Frozen stage0 semantic diagnostic; candidate v3 now agrees. Negative program is checked only."
+    },
+    {
+      "id": "patterns53_escape_local_view",
+      "source_sha256": "80e6cb826cc44ebf5c90f90a802834a20a254ab55b612b5969825594882ba06c",
+      "previous": {
+        "id": "patterns53_escape_local_view",
+        "kind": "reject",
+        "file": "patterns53/programs/escape_local_view.yv",
+        "diagnostic": "U0001",
+        "note": "Batch54 safety reclassification: stage0 now preserves match result provenance and rejects with E0303; original source and selfhost diagnostic remain unchanged. Batch53 recorded this input as stage0-accepted unsupported.",
+        "reference_diagnostic": "E0303"
+      },
+      "expected": {
+        "id": "patterns53_escape_local_view",
+        "file": "patterns53/programs/escape_local_view.yv",
+        "source_sha256": "80e6cb826cc44ebf5c90f90a802834a20a254ab55b612b5969825594882ba06c",
+        "kind": "reject",
+        "diagnostic": "E0303",
+        "reference_diagnostic": "E0303"
+      },
+      "expectation_basis": "Frozen stage0 semantic diagnostic; candidate v3 now agrees. Negative program is checked only."
+    },
+    {
+      "id": "patterns53_escape_temporary_view",
+      "source_sha256": "fcf154d75babe154438e6d8dd6990daf3ba10fe785041028130f0d05d07159dc",
+      "previous": {
+        "id": "patterns53_escape_temporary_view",
+        "kind": "reject",
+        "file": "patterns53/programs/escape_temporary_view.yv",
+        "diagnostic": "U0001",
+        "reference_diagnostic": "E0305",
+        "note": "stage0 rejects temporary-loan binding; selfhost conservatively rejects transient scrutinee"
+      },
+      "expected": {
+        "id": "patterns53_escape_temporary_view",
+        "file": "patterns53/programs/escape_temporary_view.yv",
+        "source_sha256": "fcf154d75babe154438e6d8dd6990daf3ba10fe785041028130f0d05d07159dc",
+        "kind": "reject",
+        "diagnostic": "E0305",
+        "reference_diagnostic": "E0305"
+      },
+      "expectation_basis": "Frozen stage0 semantic diagnostic; candidate v3 now agrees. Negative program is checked only."
+    },
+    {
+      "id": "tuples55_reject_result_local",
+      "source_sha256": "12a9a88fb6a1be0a1b70c82fd1b2812e569de743ba853dddc336e5feff770f7d",
+      "previous": {
+        "id": "tuples55_reject_result_local",
+        "kind": "reject",
+        "file": "tuples55/reject_result_local.yv",
+        "diagnostic": "U0001",
+        "reference_diagnostic": "E0303",
+        "batch": "recursive-tuples-owned-composition",
+        "reason": "Result views of locally owned values remain conservatively unsupported before escape; parameter-source Result/catch propagation is supported."
+      },
+      "expected": {
+        "id": "tuples55_reject_result_local",
+        "file": "tuples55/reject_result_local.yv",
+        "source_sha256": "12a9a88fb6a1be0a1b70c82fd1b2812e569de743ba853dddc336e5feff770f7d",
+        "kind": "reject",
+        "diagnostic": "E0303",
+        "reference_diagnostic": "E0303"
+      },
+      "expectation_basis": "Frozen stage0 semantic diagnostic; candidate v3 now agrees. Negative program is checked only."
+    }
+  ],
+  "summary": {
+    "run_promotions": 27,
+    "precise_semantic_diagnostic_upgrades": 8
+  },
+  "independent_stage0": {
+    "receipt": {
+      "path": "compiler/target/batch57/promotions-reference/receipt.json",
+      "bytes": 329097,
+      "sha256": "283ff98f0e1fed954f9f2b1b4083ada22a77330c668ed516fdc0030f3b834fb5"
+    },
+    "summary": {
+      "cases": 35,
+      "passed": 35,
+      "products": 54,
+      "failed": 0
+    },
+    "inputs": {
+      "compiler": {
+        "path": "/data1/workspace/github/workspace/yavo-batch57/compiler/target/batch57/stage0-fixed",
+        "bytes": 2985752,
+        "sha256": "a2b10ef480eb25909a2aa1f4a0b7a4c04be8080602f3e40cb879b2abd1210c21"
+      },
+      "manifest": {
+        "path": "/data1/workspace/github/workspace/yavo-batch57/selfhost/tests/references57/promotion-cases.json",
+        "bytes": 40320,
+        "sha256": "9eb43cd3cf5798ff4fd026ae08eea437616a7539ed64c972d7980a7ded73924b"
+      },
+      "runtime": {
+        "path": "/data1/workspace/github/workspace/yavo-batch57/compiler/runtime/yavo_rt.h",
+        "bytes": 89063,
+        "sha256": "4b490ca18f810211b35acca525e9ec1b1284e1488dd38d9ce6e391c78ac79b0a"
+      },
+      "harness": {
+        "path": "/data1/workspace/github/workspace/yavo-batch57/tools/ci/selfhost_patterns.py",
+        "bytes": 10226,
+        "sha256": "a9f5d4e11759401eb3263ae229945e4e5bf91323f9b77afb4991129e3ee39a20"
+      },
+      "sources": {
+        "selfhost/tests/unsupported/unsupported_borrow.yv": {
+          "path": "/data1/workspace/github/workspace/yavo-batch57/selfhost/tests/unsupported/unsupported_borrow.yv",
+          "bytes": 52,
+          "sha256": "f5db590498bb914621c448b58622892f7fa4843f4b03d55ed407df355963986f"
+        },
+        "selfhost/tests/unsupported/unsupported_borrowed_index_string_binding.yv": {
+          "path": "/data1/workspace/github/workspace/yavo-batch57/selfhost/tests/unsupported/unsupported_borrowed_index_string_binding.yv",
+          "bytes": 91,
+          "sha256": "f14c747b22c8d143ef264aeec27d7cdc31637b2211e7654c518c4fb6acba6995"
+        },
+        "selfhost/tests/unsupported/unsupported_borrowed_index_token_binding.yv": {
+          "path": "/data1/workspace/github/workspace/yavo-batch57/selfhost/tests/unsupported/unsupported_borrowed_index_token_binding.yv",
+          "bytes": 155,
+          "sha256": "6e0eea1c4c9322ceb84e84e39c32e07d16d40b00b0319b9320fd1be8f53f36b1"
+        },
+        "selfhost/tests/unsupported/unsupported_borrowed_index_reference_vector.yv": {
+          "path": "/data1/workspace/github/workspace/yavo-batch57/selfhost/tests/unsupported/unsupported_borrowed_index_reference_vector.yv",
+          "bytes": 97,
+          "sha256": "738a354db32584f82cbea1b295c89172d5d103637bcce8aa5963684edb8cfb18"
+        },
+        "selfhost/tests/unsupported/unsupported_result_borrowed_view.yv": {
+          "path": "/data1/workspace/github/workspace/yavo-batch57/selfhost/tests/unsupported/unsupported_result_borrowed_view.yv",
+          "bytes": 148,
+          "sha256": "c72902463f974929b6fff4af6fee372932b28b783130f157636c6d786c6d5087"
+        },
+        "selfhost/tests/unsupported/unsupported_result_temporary_view.yv": {
+          "path": "/data1/workspace/github/workspace/yavo-batch57/selfhost/tests/unsupported/unsupported_result_temporary_view.yv",
+          "bytes": 139,
+          "sha256": "2e50aa37044630d8c0fc7000cfca10b7bbbbd4783fc0824859ca98cfbad6ad81"
+        },
+        "selfhost/tests/unsupported/borrowed_return_inout_source.yv": {
+          "path": "/data1/workspace/github/workspace/yavo-batch57/selfhost/tests/unsupported/borrowed_return_inout_source.yv",
+          "bytes": 102,
+          "sha256": "54ae8040fdf3f187e875a2fdd6fac8ccffa7387b74662e4c5b1e7f82a2730d7c"
+        },
+        "selfhost/tests/unsupported/borrowed_return_two_views.yv": {
+          "path": "/data1/workspace/github/workspace/yavo-batch57/selfhost/tests/unsupported/borrowed_return_two_views.yv",
+          "bytes": 201,
+          "sha256": "c66e87082388fe68bee20e5f6d05ef8872639761acc0bcc14d17cd58b171b9bf"
+        },
+        "selfhost/tests/unsupported/vec_str_owned_element.yv": {
+          "path": "/data1/workspace/github/workspace/yavo-batch57/selfhost/tests/unsupported/vec_str_owned_element.yv",
+          "bytes": 114,
+          "sha256": "9ed80969d0b128bcf3d825610518fbac7f4df851e8c8d562f314215da04595f3"
+        },
+        "selfhost/tests/unsupported/vec_str_inout_read_then_push.yv": {
+          "path": "/data1/workspace/github/workspace/yavo-batch57/selfhost/tests/unsupported/vec_str_inout_read_then_push.yv",
+          "bytes": 187,
+          "sha256": "811c5113b2153fc61fcf9d8cbb69638c84e98275eb17298bb8fd21f238e93511"
+        },
+        "selfhost/tests/unsupported/inout_str_read_then_store.yv": {
+          "path": "/data1/workspace/github/workspace/yavo-batch57/selfhost/tests/unsupported/inout_str_read_then_store.yv",
+          "bytes": 119,
+          "sha256": "50a87fd12be4e552d5938a2e42df6dafd7bccff83fee6254da536579fe567176"
+        },
+        "selfhost/tests/unsupported/for_element_alias.yv": {
+          "path": "/data1/workspace/github/workspace/yavo-batch57/selfhost/tests/unsupported/for_element_alias.yv",
+          "bytes": 104,
+          "sha256": "f7a8379fd0d2ae9605b3d12c299a9f0e926a205690c1985ffac091ed49d38c26"
+        },
+        "selfhost/tests/unsupported/for_element_alias_then_push.yv": {
+          "path": "/data1/workspace/github/workspace/yavo-batch57/selfhost/tests/unsupported/for_element_alias_then_push.yv",
+          "bytes": 164,
+          "sha256": "ec983ef8f3ca7eb19d08ce33d8b5092621b08a61991455c1743cbd0c66786769"
+        },
+        "selfhost/tests/unsupported/for_element_view_return.yv": {
+          "path": "/data1/workspace/github/workspace/yavo-batch57/selfhost/tests/unsupported/for_element_view_return.yv",
+          "bytes": 185,
+          "sha256": "150c689d51d872f5268d994a16d8a1236e51e746184724a00c245ebdbfcf6e18"
+        },
+        "selfhost/tests/unsupported/map_get_reference.yv": {
+          "path": "/data1/workspace/github/workspace/yavo-batch57/selfhost/tests/unsupported/map_get_reference.yv",
+          "bytes": 115,
+          "sha256": "a247072bba5d2c366615d516bb4edeacf4e0d4f17f69511818841b022b047c5d"
+        },
+        "selfhost/tests/unsupported/owned_view_owner_mutated_later.yv": {
+          "path": "/data1/workspace/github/workspace/yavo-batch57/selfhost/tests/unsupported/owned_view_owner_mutated_later.yv",
+          "bytes": 138,
+          "sha256": "c636433c13835553288fb79328b8f18b6c470707ee3a9d4b0c720478c13cb71e"
+        },
+        "selfhost/tests/unsupported/owned_view_inout_owner.yv": {
+          "path": "/data1/workspace/github/workspace/yavo-batch57/selfhost/tests/unsupported/owned_view_inout_owner.yv",
+          "bytes": 135,
+          "sha256": "1af80591575d8d9b75dd880214ed64b312203f0c50a04fe4cfe26c776584fafd"
+        },
+        "selfhost/tests/unsupported/owned_view_assign_outer.yv": {
+          "path": "/data1/workspace/github/workspace/yavo-batch57/selfhost/tests/unsupported/owned_view_assign_outer.yv",
+          "bytes": 138,
+          "sha256": "4030ba8ab60119b57131c737bb2c00cb3ed62aafd11ff2492fc36e90174f9ff7"
+        },
+        "selfhost/tests/unsupported/owned_view_push.yv": {
+          "path": "/data1/workspace/github/workspace/yavo-batch57/selfhost/tests/unsupported/owned_view_push.yv",
+          "bytes": 139,
+          "sha256": "b4223af33fe14da8abd3df83f84f77c0dd835ec7b3b49dfaf7ee39b07f6e1190"
+        },
+        "selfhost/tests/unsupported/tuple43_pair_readonly_ref.yv": {
+          "path": "/data1/workspace/github/workspace/yavo-batch57/selfhost/tests/unsupported/tuple43_pair_readonly_ref.yv",
+          "bytes": 58,
+          "sha256": "35574212817374edc210229653cea3c9c07b385741aa4a2c26b72bcffa1c4c87"
+        },
+        "selfhost/tests/unsupported/map46_key_alias.yv": {
+          "path": "/data1/workspace/github/workspace/yavo-batch57/selfhost/tests/unsupported/map46_key_alias.yv",
+          "bytes": 142,
+          "sha256": "a2d43fab65dc51a397de6ed9557f3274cb5e5c73349d5526c22168133e4a2672"
+        },
+        "selfhost/tests/unsupported/map46_parameter_view_return.yv": {
+          "path": "/data1/workspace/github/workspace/yavo-batch57/selfhost/tests/unsupported/map46_parameter_view_return.yv",
+          "bytes": 110,
+          "sha256": "60df44781357bab1083171904facfc2b5d433a46547474d115a5ee5fd5559712"
+        },
+        "selfhost/tests/unsupported/map46_outer_view.yv": {
+          "path": "/data1/workspace/github/workspace/yavo-batch57/selfhost/tests/unsupported/map46_outer_view.yv",
+          "bytes": 148,
+          "sha256": "b49ab30038472d4a50fbb2ab782f109ef28a9551de6b58be447f37ef6e35de62"
+        },
+        "selfhost/tests/unsupported/map46_push_view.yv": {
+          "path": "/data1/workspace/github/workspace/yavo-batch57/selfhost/tests/unsupported/map46_push_view.yv",
+          "bytes": 162,
+          "sha256": "7fc859b6178168a2e45264195001c8f2a7cf67ab99f00a17744dc30a07d5b4cc"
+        },
+        "selfhost/tests/unsupported/sort46_string_dead_view.yv": {
+          "path": "/data1/workspace/github/workspace/yavo-batch57/selfhost/tests/unsupported/sort46_string_dead_view.yv",
+          "bytes": 132,
+          "sha256": "15708313b4f97cd8d4ae86d9fb966e4d18a44658e7c64cd1ea9eb75158ada6a4"
+        },
+        "selfhost/tests/unsupported/system49_slice_alias.yv": {
+          "path": "/data1/workspace/github/workspace/yavo-batch57/selfhost/tests/unsupported/system49_slice_alias.yv",
+          "bytes": 124,
+          "sha256": "f0a522610e85d1d86e687b4c8660f264d5c8f8ff87a82802f89f15d525fa786e"
+        },
+        "selfhost/tests/options56/optional_borrowed_return.yv": {
+          "path": "/data1/workspace/github/workspace/yavo-batch57/selfhost/tests/options56/optional_borrowed_return.yv",
+          "bytes": 625,
+          "sha256": "610a9fd279663a1197c3e0ccea8bcfa4da83a3f59455451ade3fe8775b0b58da"
+        },
+        "selfhost/tests/reject/map46_temp_view_return.yv": {
+          "path": "/data1/workspace/github/workspace/yavo-batch57/selfhost/tests/reject/map46_temp_view_return.yv",
+          "bytes": 197,
+          "sha256": "2100826c96388c1ef1119883099b49813656b0975ef0561c2ae255b88057a1db"
+        },
+        "selfhost/tests/reject/sort46_string_live_view.yv": {
+          "path": "/data1/workspace/github/workspace/yavo-batch57/selfhost/tests/reject/sort46_string_live_view.yv",
+          "bytes": 113,
+          "sha256": "cde9cd7fafa2ee68d13f5b9bfc88181aa4c0998825d83b5abf82909ca3363836"
+        },
+        "selfhost/tests/reject/set47_key_view.yv": {
+          "path": "/data1/workspace/github/workspace/yavo-batch57/selfhost/tests/reject/set47_key_view.yv",
+          "bytes": 122,
+          "sha256": "6c3c90413cbb3225aba1ca055e9ddde561963f1bf1c50e9b8bbe6c537425b7ad"
+        },
+        "selfhost/tests/patterns53/programs/source_mutation.yv": {
+          "path": "/data1/workspace/github/workspace/yavo-batch57/selfhost/tests/patterns53/programs/source_mutation.yv",
+          "bytes": 111,
+          "sha256": "8dbf868cba8a4ce1ceae48c38c911e156be377c0c59e19c0ea54186a6f5b3963"
+        },
+        "selfhost/tests/patterns53/programs/escaping_view.yv": {
+          "path": "/data1/workspace/github/workspace/yavo-batch57/selfhost/tests/patterns53/programs/escaping_view.yv",
+          "bytes": 138,
+          "sha256": "2ae45f41b21ea89776a5dd4d637318813d20622f8c534085b096699f4706cb3c"
+        },
+        "selfhost/tests/patterns53/programs/escape_local_view.yv": {
+          "path": "/data1/workspace/github/workspace/yavo-batch57/selfhost/tests/patterns53/programs/escape_local_view.yv",
+          "bytes": 108,
+          "sha256": "80e6cb826cc44ebf5c90f90a802834a20a254ab55b612b5969825594882ba06c"
+        },
+        "selfhost/tests/patterns53/programs/escape_temporary_view.yv": {
+          "path": "/data1/workspace/github/workspace/yavo-batch57/selfhost/tests/patterns53/programs/escape_temporary_view.yv",
+          "bytes": 91,
+          "sha256": "fcf154d75babe154438e6d8dd6990daf3ba10fe785041028130f0d05d07159dc"
+        },
+        "selfhost/tests/tuples55/reject_result_local.yv": {
+          "path": "/data1/workspace/github/workspace/yavo-batch57/selfhost/tests/tuples55/reject_result_local.yv",
+          "bytes": 189,
+          "sha256": "12a9a88fb6a1be0a1b70c82fd1b2812e569de743ba853dddc336e5feff770f7d"
+        }
+      },
+      "auxiliary": {},
+      "zig": {
+        "path": "/home/appops/.yavo/toolchains/zig-x86_64-linux-0.17.1/zig",
+        "bytes": 185530576,
+        "sha256": "58959f01285c05a74276f09327b551d42ed6006bf325a78dc661a024e314987b"
+      }
+    },
+    "rows": [
+      {
+        "id": "unsupported_borrow",
+        "kind": "run",
+        "passed": true,
+        "check_exit": 0,
+        "diagnostic": null,
+        "generated_c": {
+          "bytes": 4929,
+          "sha256": "3ed722149b85fcd2ce13df5f9342440f29e3d22ae2cb0d67ceb6887c7424b2c5"
+        },
+        "products": [
+          {
+            "mode": "debug",
+            "flavor": "normal",
+            "passed": true,
+            "binary": {
+              "bytes": 4065720,
+              "sha256": "98c56ccf614f68f12939cb195c902fab395722da27672e55a9faffcc2ac53c7b"
+            },
+            "run_exit": 0,
+            "stdout": {
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "stderr": {
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          },
+          {
+            "mode": "release",
+            "flavor": "normal",
+            "passed": true,
+            "binary": {
+              "bytes": 8896,
+              "sha256": "433a59d440e2045cc8afafd2f25c0f62e5d344fd5e0a7a578c00b82fe20bc5ce"
+            },
+            "run_exit": 0,
+            "stdout": {
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "stderr": {
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          }
+        ]
+      },
+      {
+        "id": "unsupported_borrowed_index_string_binding",
+        "kind": "run",
+        "passed": true,
+        "check_exit": 0,
+        "diagnostic": null,
+        "generated_c": {
+          "bytes": 6112,
+          "sha256": "3371676eb05082dc33a837bfcd40f9e8c1f79300d16e585c63dc67c257c0aee3"
+        },
+        "products": [
+          {
+            "mode": "debug",
+            "flavor": "normal",
+            "passed": true,
+            "binary": {
+              "bytes": 4081888,
+              "sha256": "340281a4918cecef9cb8ee1b8806c9fe41666adfba62a16adf0468624fc52e94"
+            },
+            "run_exit": 0,
+            "stdout": {
+              "bytes": 6,
+              "sha256": "5891b5b522d5df086d0ff0b110fbd9d21bb4fc7163af34d08286a2e846f6be03"
+            },
+            "stderr": {
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          },
+          {
+            "mode": "release",
+            "flavor": "normal",
+            "passed": true,
+            "binary": {
+              "bytes": 10808,
+              "sha256": "b97fca7cc9b06927f718fd386794c6142fdf583963361e3de5afdb407196018d"
+            },
+            "run_exit": 0,
+            "stdout": {
+              "bytes": 6,
+              "sha256": "5891b5b522d5df086d0ff0b110fbd9d21bb4fc7163af34d08286a2e846f6be03"
+            },
+            "stderr": {
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          }
+        ]
+      },
+      {
+        "id": "unsupported_borrowed_index_token_binding",
+        "kind": "run",
+        "passed": true,
+        "check_exit": 0,
+        "diagnostic": null,
+        "generated_c": {
+          "bytes": 6787,
+          "sha256": "8cc741a65a8e6dfebaf54b46dd2770497bef7a27edf7c43c1d49cb56b45fa30c"
+        },
+        "products": [
+          {
+            "mode": "debug",
+            "flavor": "normal",
+            "passed": true,
+            "binary": {
+              "bytes": 4082672,
+              "sha256": "b2d922bdd1aead2ada20689bb9b68000f67011e6a5ac432b46cc35d7ddc93b20"
+            },
+            "run_exit": 0,
+            "stdout": {
+              "bytes": 2,
+              "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865"
+            },
+            "stderr": {
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          },
+          {
+            "mode": "release",
+            "flavor": "normal",
+            "passed": true,
+            "binary": {
+              "bytes": 10584,
+              "sha256": "a90dab4ad93a2566482d3333fe8cf03989bde989c826e6c189fbc3a49e9742d2"
+            },
+            "run_exit": 0,
+            "stdout": {
+              "bytes": 2,
+              "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865"
+            },
+            "stderr": {
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          }
+        ]
+      },
+      {
+        "id": "unsupported_borrowed_index_reference_vector",
+        "kind": "run",
+        "passed": true,
+        "check_exit": 0,
+        "diagnostic": null,
+        "generated_c": {
+          "bytes": 6862,
+          "sha256": "a1c4956310b26d57d455fef62a626fe3b358606fd435067be8c51fc28c9eca93"
+        },
+        "products": [
+          {
+            "mode": "debug",
+            "flavor": "normal",
+            "passed": true,
+            "binary": {
+              "bytes": 4082432,
+              "sha256": "a13932711b2dd46ee8a6ff1f40385575d62a929a449d60736f19633a20296cb6"
+            },
+            "run_exit": 0,
+            "stdout": {
+              "bytes": 2,
+              "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865"
+            },
+            "stderr": {
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          },
+          {
+            "mode": "release",
+            "flavor": "normal",
+            "passed": true,
+            "binary": {
+              "bytes": 10616,
+              "sha256": "bb45382f5f8cc193f194e998814874856607f3feb165bff2a95945b408ac931f"
+            },
+            "run_exit": 0,
+            "stdout": {
+              "bytes": 2,
+              "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865"
+            },
+            "stderr": {
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          }
+        ]
+      },
+      {
+        "id": "unsupported_result_borrowed_view",
+        "kind": "run",
+        "passed": true,
+        "check_exit": 0,
+        "diagnostic": null,
+        "generated_c": {
+          "bytes": 5619,
+          "sha256": "2e50c34cf6aa1cbeeb16bf4014fdba9a1f1681ca182cd14c109aea231c96979b"
+        },
+        "products": [
+          {
+            "mode": "debug",
+            "flavor": "normal",
+            "passed": true,
+            "binary": {
+              "bytes": 4078440,
+              "sha256": "66e63e9e3528ec4c2298a6c2cd3b526677c5502029cc85a9d275a8541966cea4"
+            },
+            "run_exit": 0,
+            "stdout": {
+              "bytes": 2,
+              "sha256": "87428fc522803d31065e7bce3cf03fe475096631e5e07bbd7a0fde60c4cf25c7"
+            },
+            "stderr": {
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          },
+          {
+            "mode": "release",
+            "flavor": "normal",
+            "passed": true,
+            "binary": {
+              "bytes": 10760,
+              "sha256": "e9960c4e9c0c093ad454dd4b3f243ba28a06a9cf98ad4bb4199e7eb7ae539943"
+            },
+            "run_exit": 0,
+            "stdout": {
+              "bytes": 2,
+              "sha256": "87428fc522803d31065e7bce3cf03fe475096631e5e07bbd7a0fde60c4cf25c7"
+            },
+            "stderr": {
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          }
+        ]
+      },
+      {
+        "id": "unsupported_result_temporary_view",
+        "kind": "run",
+        "passed": true,
+        "check_exit": 0,
+        "diagnostic": null,
+        "generated_c": {
+          "bytes": 5635,
+          "sha256": "84410862ae3cec709feb4a01e7a23bcac3d731a9edc8705b824d2638c8da9c69"
+        },
+        "products": [
+          {
+            "mode": "debug",
+            "flavor": "normal",
+            "passed": true,
+            "binary": {
+              "bytes": 4078432,
+              "sha256": "33de96b261861db964b3bee7d8dd42a2f099e53f4c477f47e229bbcfbf97926c"
+            },
+            "run_exit": 0,
+            "stdout": {
+              "bytes": 2,
+              "sha256": "87428fc522803d31065e7bce3cf03fe475096631e5e07bbd7a0fde60c4cf25c7"
+            },
+            "stderr": {
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          },
+          {
+            "mode": "release",
+            "flavor": "normal",
+            "passed": true,
+            "binary": {
+              "bytes": 10760,
+              "sha256": "990175fcb7c4eafc5323f5f946491ba704b323e1594f0344f15859528101a6b3"
+            },
+            "run_exit": 0,
+            "stdout": {
+              "bytes": 2,
+              "sha256": "87428fc522803d31065e7bce3cf03fe475096631e5e07bbd7a0fde60c4cf25c7"
+            },
+            "stderr": {
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          }
+        ]
+      },
+      {
+        "id": "borrowed_return_inout_source",
+        "kind": "run",
+        "passed": true,
+        "check_exit": 0,
+        "diagnostic": null,
+        "generated_c": {
+          "bytes": 5184,
+          "sha256": "98f53298f8b66045fefd936e1363a98a4a7649779bc7e393aa3f6712efdab20f"
+        },
+        "products": [
+          {
+            "mode": "debug",
+            "flavor": "normal",
+            "passed": true,
+            "binary": {
+              "bytes": 4072768,
+              "sha256": "69c31317c4e70faa5eed0b2f1ebe7d5bec3fdd026ebb2fa4ace7d10e5e2919e0"
+            },
+            "run_exit": 0,
+            "stdout": {
+              "bytes": 2,
+              "sha256": "87428fc522803d31065e7bce3cf03fe475096631e5e07bbd7a0fde60c4cf25c7"
+            },
+            "stderr": {
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          },
+          {
+            "mode": "release",
+            "flavor": "normal",
+            "passed": true,
+            "binary": {
+              "bytes": 9976,
+              "sha256": "2a59e4336757b0519f18dcebbca4b0b3547198c6fda6209420446ed1bcdf39de"
+            },
+            "run_exit": 0,
+            "stdout": {
+              "bytes": 2,
+              "sha256": "87428fc522803d31065e7bce3cf03fe475096631e5e07bbd7a0fde60c4cf25c7"
+            },
+            "stderr": {
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          }
+        ]
+      },
+      {
+        "id": "borrowed_return_two_views",
+        "kind": "run",
+        "passed": true,
+        "check_exit": 0,
+        "diagnostic": null,
+        "generated_c": {
+          "bytes": 5601,
+          "sha256": "16366dd24181aebd54c64bce1c41001d284fb17d9a7fbecafd73cbf1a972e541"
+        },
+        "products": [
+          {
+            "mode": "debug",
+            "flavor": "normal",
+            "passed": true,
+            "binary": {
+              "bytes": 4076520,
+              "sha256": "661b8531c1db9c362cf65bb1c7203c766866fbdb27a95eab0230d78d2a60083e"
+            },
+            "run_exit": 0,
+            "stdout": {
+              "bytes": 4,
+              "sha256": "27dd8ed44a83ff94d557f9fd0412ed5a8cbca69ea04922d88c01184a07300a5a"
+            },
+            "stderr": {
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          },
+          {
+            "mode": "release",
+            "flavor": "normal",
+            "passed": true,
+            "binary": {
+              "bytes": 10792,
+              "sha256": "5e62bb8d961c21dae31f47711a17ef9af808ed553b4bc4726f8e0b71be8e69bf"
+            },
+            "run_exit": 0,
+            "stdout": {
+              "bytes": 4,
+              "sha256": "27dd8ed44a83ff94d557f9fd0412ed5a8cbca69ea04922d88c01184a07300a5a"
+            },
+            "stderr": {
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          }
+        ]
+      },
+      {
+        "id": "vec_str_owned_element",
+        "kind": "run",
+        "passed": true,
+        "check_exit": 0,
+        "diagnostic": null,
+        "generated_c": {
+          "bytes": 5992,
+          "sha256": "495885045c4485b7af48b670fdc9c9522fa65bcf758ec10df4599db9897b3c3c"
+        },
+        "products": [
+          {
+            "mode": "debug",
+            "flavor": "normal",
+            "passed": true,
+            "binary": {
+              "bytes": 4083000,
+              "sha256": "541e2a66bcaf39881271fcbe3412f3d1d29353ce23d0bae10d500e67b02d5f91"
+            },
+            "run_exit": 0,
+            "stdout": {
+              "bytes": 2,
+              "sha256": "87428fc522803d31065e7bce3cf03fe475096631e5e07bbd7a0fde60c4cf25c7"
+            },
+            "stderr": {
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          },
+          {
+            "mode": "release",
+            "flavor": "normal",
+            "passed": true,
+            "binary": {
+              "bytes": 10792,
+              "sha256": "c060c32a329b5081a373c282fa05aeb2e6ed569a94a8cbdc303c74b93768f93e"
+            },
+            "run_exit": 0,
+            "stdout": {
+              "bytes": 2,
+              "sha256": "87428fc522803d31065e7bce3cf03fe475096631e5e07bbd7a0fde60c4cf25c7"
+            },
+            "stderr": {
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          }
+        ]
+      },
+      {
+        "id": "vec_str_inout_read_then_push",
+        "kind": "run",
+        "passed": true,
+        "check_exit": 0,
+        "diagnostic": null,
+        "generated_c": {
+          "bytes": 6318,
+          "sha256": "2f1f16b0b1e2aef0cbba34b31f95768099ef5ff747b91df0a8147948ccc8b4f5"
+        },
+        "products": [
+          {
+            "mode": "debug",
+            "flavor": "normal",
+            "passed": true,
+            "binary": {
+              "bytes": 4080312,
+              "sha256": "27ccbc78fa4f923b5b738ad4d2972fa74202d2f30da7ae384bd065934ba44a2d"
+            },
+            "run_exit": 0,
+            "stdout": {
+              "bytes": 4,
+              "sha256": "fa39ab7bea456781477b3697b4380ea256af38b0fe75aa3b0d477fc74be511be"
+            },
+            "stderr": {
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          },
+          {
+            "mode": "release",
+            "flavor": "normal",
+            "passed": true,
+            "binary": {
+              "bytes": 11992,
+              "sha256": "39c100bd9e8f8531ed3cb4124308445508b7fd3a8384c93b9e34603af78403d2"
+            },
+            "run_exit": 0,
+            "stdout": {
+              "bytes": 4,
+              "sha256": "fa39ab7bea456781477b3697b4380ea256af38b0fe75aa3b0d477fc74be511be"
+            },
+            "stderr": {
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          }
+        ]
+      },
+      {
+        "id": "inout_str_read_then_store",
+        "kind": "run",
+        "passed": true,
+        "check_exit": 0,
+        "diagnostic": null,
+        "generated_c": {
+          "bytes": 5327,
+          "sha256": "96346dc9394341fb69b66911fc4dd28e2dd6dda12d976d4cbb6fb16785d25122"
+        },
+        "products": [
+          {
+            "mode": "debug",
+            "flavor": "normal",
+            "passed": true,
+            "binary": {
+              "bytes": 4072968,
+              "sha256": "9b31df32f8c2e25b8fe602ed4bc9ac37166406ec956f69dccb57522f6d31a4b8"
+            },
+            "run_exit": 0,
+            "stdout": {
+              "bytes": 4,
+              "sha256": "7a0e624fe91589d1deb4c2eb4dd23be329140728ca8c8571bcdc13124cf0f5a2"
+            },
+            "stderr": {
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          },
+          {
+            "mode": "release",
+            "flavor": "normal",
+            "passed": true,
+            "binary": {
+              "bytes": 10952,
+              "sha256": "ce20115254438974df29c471c5ae7a78648819848cf8cd98131228a68a25034e"
+            },
+            "run_exit": 0,
+            "stdout": {
+              "bytes": 4,
+              "sha256": "7a0e624fe91589d1deb4c2eb4dd23be329140728ca8c8571bcdc13124cf0f5a2"
+            },
+            "stderr": {
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          }
+        ]
+      },
+      {
+        "id": "for_element_alias",
+        "kind": "run",
+        "passed": true,
+        "check_exit": 0,
+        "diagnostic": null,
+        "generated_c": {
+          "bytes": 6061,
+          "sha256": "85f0e620234dcf495ac2f61cf17e0241166b514c75de50172dae30c4f4305bf8"
+        },
+        "products": [
+          {
+            "mode": "debug",
+            "flavor": "normal",
+            "passed": true,
+            "binary": {
+              "bytes": 4081016,
+              "sha256": "756c8011a65c8656505f0daba7b040bb8b8e0510128af9cc0e17bd84757d7eff"
+            },
+            "run_exit": 0,
+            "stdout": {
+              "bytes": 2,
+              "sha256": "87428fc522803d31065e7bce3cf03fe475096631e5e07bbd7a0fde60c4cf25c7"
+            },
+            "stderr": {
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          },
+          {
+            "mode": "release",
+            "flavor": "normal",
+            "passed": true,
+            "binary": {
+              "bytes": 10728,
+              "sha256": "52e6d859e22cdff9feec81e7f4e9da865b0c989d53111d29ed9343284086b268"
+            },
+            "run_exit": 0,
+            "stdout": {
+              "bytes": 2,
+              "sha256": "87428fc522803d31065e7bce3cf03fe475096631e5e07bbd7a0fde60c4cf25c7"
+            },
+            "stderr": {
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          }
+        ]
+      },
+      {
+        "id": "for_element_alias_then_push",
+        "kind": "run",
+        "passed": true,
+        "check_exit": 0,
+        "diagnostic": null,
+        "generated_c": {
+          "bytes": 6450,
+          "sha256": "21e154e9d35b6416ec050d4d7d8366010c3bf09503e13e3233633d269bb156e9"
+        },
+        "products": [
+          {
+            "mode": "debug",
+            "flavor": "normal",
+            "passed": true,
+            "binary": {
+              "bytes": 4082976,
+              "sha256": "a94af3c9c90867955dda8577c610998e2da025c38c30115229fda4e0b93e22ed"
+            },
+            "run_exit": 0,
+            "stdout": {
+              "bytes": 4,
+              "sha256": "fa39ab7bea456781477b3697b4380ea256af38b0fe75aa3b0d477fc74be511be"
+            },
+            "stderr": {
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          },
+          {
+            "mode": "release",
+            "flavor": "normal",
+            "passed": true,
+            "binary": {
+              "bytes": 11384,
+              "sha256": "73ba9b539300df5db7b0d15c12fbe518dca5c8fe2703ca96b2f255ea6f1985ef"
+            },
+            "run_exit": 0,
+            "stdout": {
+              "bytes": 4,
+              "sha256": "fa39ab7bea456781477b3697b4380ea256af38b0fe75aa3b0d477fc74be511be"
+            },
+            "stderr": {
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          }
+        ]
+      },
+      {
+        "id": "for_element_view_return",
+        "kind": "run",
+        "passed": true,
+        "check_exit": 0,
+        "diagnostic": null,
+        "generated_c": {
+          "bytes": 6941,
+          "sha256": "2485471c278a754a955497c353fd8069ea5eb755d4585df4616459c95601d5e6"
+        },
+        "products": [
+          {
+            "mode": "debug",
+            "flavor": "normal",
+            "passed": true,
+            "binary": {
+              "bytes": 4085600,
+              "sha256": "652911cd910f1a0d4b65bccaac5776bae8ddedc2d447ccfa73b58be1377db5c7"
+            },
+            "run_exit": 0,
+            "stdout": {
+              "bytes": 2,
+              "sha256": "53c234e5e8472b6ac51c1ae1cab3fe06fad053beb8ebfd8977b010655bfdd3c3"
+            },
+            "stderr": {
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          },
+          {
+            "mode": "release",
+            "flavor": "normal",
+            "passed": true,
+            "binary": {
+              "bytes": 10600,
+              "sha256": "9d028ed168cf6632f537a2edcb6eb09c36f644b21ab8bab9acba447edab0739a"
+            },
+            "run_exit": 0,
+            "stdout": {
+              "bytes": 2,
+              "sha256": "53c234e5e8472b6ac51c1ae1cab3fe06fad053beb8ebfd8977b010655bfdd3c3"
+            },
+            "stderr": {
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          }
+        ]
+      },
+      {
+        "id": "map_get_reference",
+        "kind": "run",
+        "passed": true,
+        "check_exit": 0,
+        "diagnostic": null,
+        "generated_c": {
+          "bytes": 8810,
+          "sha256": "9666948ad0dad56b916f3802d74be6da8e89d1bf8513645c30340d05afc2e19b"
+        },
+        "products": [
+          {
+            "mode": "debug",
+            "flavor": "normal",
+            "passed": true,
+            "binary": {
+              "bytes": 4101488,
+              "sha256": "f09cbc55bb2791e35f257829bd7595346c54326852a06c82f55d29f596506c63"
+            },
+            "run_exit": 0,
+            "stdout": {
+              "bytes": 2,
+              "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865"
+            },
+            "stderr": {
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          },
+          {
+            "mode": "release",
+            "flavor": "normal",
+            "passed": true,
+            "binary": {
+              "bytes": 11168,
+              "sha256": "5a4d0e77a79b53fedbf79baa358cea679c26929807f49a966a5017cc23b604b0"
+            },
+            "run_exit": 0,
+            "stdout": {
+              "bytes": 2,
+              "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865"
+            },
+            "stderr": {
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          }
+        ]
+      },
+      {
+        "id": "owned_view_owner_mutated_later",
+        "kind": "run",
+        "passed": true,
+        "check_exit": 0,
+        "diagnostic": null,
+        "generated_c": {
+          "bytes": 5987,
+          "sha256": "c9a8cf73f83f7b2b4422e9f0047cd9e9695d8037391e3bf2f6071971731652c7"
+        },
+        "products": [
+          {
+            "mode": "debug",
+            "flavor": "normal",
+            "passed": true,
+            "binary": {
+              "bytes": 4083304,
+              "sha256": "5c4b993acf3a5209eaaccd68b8b51a18e372157315db0d029106b37d33b0fa7d"
+            },
+            "run_exit": 0,
+            "stdout": {
+              "bytes": 7,
+              "sha256": "02721be95b61e14877d21d36cefd41a78c47201b5ae7fde3fb07561de520917a"
+            },
+            "stderr": {
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          },
+          {
+            "mode": "release",
+            "flavor": "normal",
+            "passed": true,
+            "binary": {
+              "bytes": 11928,
+              "sha256": "f00e1d25daf314966aced2954c2ae91ad7b70d0cb2a03141d43557b769ddd661"
+            },
+            "run_exit": 0,
+            "stdout": {
+              "bytes": 7,
+              "sha256": "02721be95b61e14877d21d36cefd41a78c47201b5ae7fde3fb07561de520917a"
+            },
+            "stderr": {
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          }
+        ]
+      },
+      {
+        "id": "owned_view_inout_owner",
+        "kind": "run",
+        "passed": true,
+        "check_exit": 0,
+        "diagnostic": null,
+        "generated_c": {
+          "bytes": 5386,
+          "sha256": "bcb336a76b68f10e98efa1031d4c5109bf2371c62e065970b081924342a7d7b9"
+        },
+        "products": [
+          {
+            "mode": "debug",
+            "flavor": "normal",
+            "passed": true,
+            "binary": {
+              "bytes": 4078776,
+              "sha256": "783fcc98ba8eba3d81a1159c99a85f799391917a5812376cf9b29a2fc0b451b2"
+            },
+            "run_exit": 0,
+            "stdout": {
+              "bytes": 2,
+              "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865"
+            },
+            "stderr": {
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          },
+          {
+            "mode": "release",
+            "flavor": "normal",
+            "passed": true,
+            "binary": {
+              "bytes": 10536,
+              "sha256": "51f7cabda33922b0d3d6f23e73a7e50febe0e44e036e6510572082ccc0881ac9"
+            },
+            "run_exit": 0,
+            "stdout": {
+              "bytes": 2,
+              "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865"
+            },
+            "stderr": {
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          }
+        ]
+      },
+      {
+        "id": "owned_view_assign_outer",
+        "kind": "run",
+        "passed": true,
+        "check_exit": 0,
+        "diagnostic": null,
+        "generated_c": {
+          "bytes": 5834,
+          "sha256": "fdd089ae6314ab90dbd96f8c560c38f76c95f2b918a45f58d78298c8b2325789"
+        },
+        "products": [
+          {
+            "mode": "debug",
+            "flavor": "normal",
+            "passed": true,
+            "binary": {
+              "bytes": 4082192,
+              "sha256": "fb52f79d469e95752d242f8c8e926a293dcd39eecaf3b5c99e4ca689045e8644"
+            },
+            "run_exit": 0,
+            "stdout": {
+              "bytes": 2,
+              "sha256": "0263829989b6fd954f72baaf2fc64bc2e2f01d692d4de72986ea808f6e99813f"
+            },
+            "stderr": {
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          },
+          {
+            "mode": "release",
+            "flavor": "normal",
+            "passed": true,
+            "binary": {
+              "bytes": 11400,
+              "sha256": "82c37b08586d0d7341fc78ff5e6406ee48b31359d7cc3e1bc5078c1f18bc8b29"
+            },
+            "run_exit": 0,
+            "stdout": {
+              "bytes": 2,
+              "sha256": "0263829989b6fd954f72baaf2fc64bc2e2f01d692d4de72986ea808f6e99813f"
+            },
+            "stderr": {
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          }
+        ]
+      },
+      {
+        "id": "owned_view_push",
+        "kind": "run",
+        "passed": true,
+        "check_exit": 0,
+        "diagnostic": null,
+        "generated_c": {
+          "bytes": 6063,
+          "sha256": "b3c192a5784e972a93b27b6e045d460c5de2b7f68384dbbad7f8dbf5fd68dcfa"
+        },
+        "products": [
+          {
+            "mode": "debug",
+            "flavor": "normal",
+            "passed": true,
+            "binary": {
+              "bytes": 4083952,
+              "sha256": "576a5828fd59fd2388a04b18c852954f864246f1da376f4bc7ab1f542145d6e8"
+            },
+            "run_exit": 0,
+            "stdout": {
+              "bytes": 2,
+              "sha256": "53c234e5e8472b6ac51c1ae1cab3fe06fad053beb8ebfd8977b010655bfdd3c3"
+            },
+            "stderr": {
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          },
+          {
+            "mode": "release",
+            "flavor": "normal",
+            "passed": true,
+            "binary": {
+              "bytes": 12008,
+              "sha256": "95c9a3810427e4cf3dbe3de07b7f238520d033116aec4f5d4388faa629af4912"
+            },
+            "run_exit": 0,
+            "stdout": {
+              "bytes": 2,
+              "sha256": "53c234e5e8472b6ac51c1ae1cab3fe06fad053beb8ebfd8977b010655bfdd3c3"
+            },
+            "stderr": {
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          }
+        ]
+      },
+      {
+        "id": "tuple43_pair_readonly_ref",
+        "kind": "run",
+        "passed": true,
+        "check_exit": 0,
+        "diagnostic": null,
+        "generated_c": {
+          "bytes": 5282,
+          "sha256": "fa9ccd3a976bd13703f2fbb4602bd4b066bb614da777b6d21c26dc1efc6d17bf"
+        },
+        "products": [
+          {
+            "mode": "debug",
+            "flavor": "normal",
+            "passed": true,
+            "binary": {
+              "bytes": 4074120,
+              "sha256": "188fa749e879150db3a8cc986a92ebfbbef87a0d3a6c49235f9593157ed39082"
+            },
+            "run_exit": 0,
+            "stdout": {
+              "bytes": 2,
+              "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865"
+            },
+            "stderr": {
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          },
+          {
+            "mode": "release",
+            "flavor": "normal",
+            "passed": true,
+            "binary": {
+              "bytes": 9976,
+              "sha256": "1594ec7f08a9b25f15d293bf11dd178ed1cf180d3782f0e2f5ea8453e200294a"
+            },
+            "run_exit": 0,
+            "stdout": {
+              "bytes": 2,
+              "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865"
+            },
+            "stderr": {
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          }
+        ]
+      },
+      {
+        "id": "map46_key_alias",
+        "kind": "run",
+        "passed": true,
+        "check_exit": 0,
+        "diagnostic": null,
+        "generated_c": {
+          "bytes": 9100,
+          "sha256": "66e131234a750f8fc20963adb04c75fc1a589ff8259b677e0ef8578584b4eab2"
+        },
+        "products": [
+          {
+            "mode": "debug",
+            "flavor": "normal",
+            "passed": true,
+            "binary": {
+              "bytes": 4102216,
+              "sha256": "dc41dbc0f98bd42803d9c31aa4fc4b2d28bab312b5fdcee1ed30ea5d0c305009"
+            },
+            "run_exit": 0,
+            "stdout": {
+              "bytes": 6,
+              "sha256": "658e30d61818b6d0f3b4522e4a33a4a3bcb0cc40852397da06473860de86dbf0"
+            },
+            "stderr": {
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          },
+          {
+            "mode": "release",
+            "flavor": "normal",
+            "passed": true,
+            "binary": {
+              "bytes": 11648,
+              "sha256": "45bfb226662d616361d18192d2c3a744132736174131d25ab0e0610a22c15094"
+            },
+            "run_exit": 0,
+            "stdout": {
+              "bytes": 6,
+              "sha256": "658e30d61818b6d0f3b4522e4a33a4a3bcb0cc40852397da06473860de86dbf0"
+            },
+            "stderr": {
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          }
+        ]
+      },
+      {
+        "id": "map46_parameter_view_return",
+        "kind": "run",
+        "passed": true,
+        "check_exit": 0,
+        "diagnostic": null,
+        "generated_c": {
+          "bytes": 8684,
+          "sha256": "39e13d4fbe9c2fa759a9921a1ae39266ed8b73678a4b178b875e3213c5ecae7b"
+        },
+        "products": [
+          {
+            "mode": "debug",
+            "flavor": "normal",
+            "passed": true,
+            "binary": {
+              "bytes": 4065784,
+              "sha256": "a4dd9b44463ffa7f1e83950e19c8a2ab30f9058bf9f09ab539a1a23894a9baea"
+            },
+            "run_exit": 0,
+            "stdout": {
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "stderr": {
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          },
+          {
+            "mode": "release",
+            "flavor": "normal",
+            "passed": true,
+            "binary": {
+              "bytes": 8912,
+              "sha256": "11165d620a21a7b39dbb31bb828033f57e02b8a3b7a9e30390e40053f821ce4d"
+            },
+            "run_exit": 0,
+            "stdout": {
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "stderr": {
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          }
+        ]
+      },
+      {
+        "id": "map46_outer_view",
+        "kind": "run",
+        "passed": true,
+        "check_exit": 0,
+        "diagnostic": null,
+        "generated_c": {
+          "bytes": 8913,
+          "sha256": "2e1081d3772b63ab184db1b1c1347ed20a54e6b81dc02ead799a8b9527e162c8"
+        },
+        "products": [
+          {
+            "mode": "debug",
+            "flavor": "normal",
+            "passed": true,
+            "binary": {
+              "bytes": 4102240,
+              "sha256": "0d0a22e9ecb4395d99e5e8fa9761353b3f1804162ccb9f6302210c80c673a360"
+            },
+            "run_exit": 0,
+            "stdout": {
+              "bytes": 2,
+              "sha256": "87428fc522803d31065e7bce3cf03fe475096631e5e07bbd7a0fde60c4cf25c7"
+            },
+            "stderr": {
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          },
+          {
+            "mode": "release",
+            "flavor": "normal",
+            "passed": true,
+            "binary": {
+              "bytes": 11120,
+              "sha256": "a3dcee1e56cb65340e7bce8b66249403242183151d6f912db9cda81bc845293c"
+            },
+            "run_exit": 0,
+            "stdout": {
+              "bytes": 2,
+              "sha256": "87428fc522803d31065e7bce3cf03fe475096631e5e07bbd7a0fde60c4cf25c7"
+            },
+            "stderr": {
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          }
+        ]
+      },
+      {
+        "id": "map46_push_view",
+        "kind": "run",
+        "passed": true,
+        "check_exit": 0,
+        "diagnostic": null,
+        "generated_c": {
+          "bytes": 9646,
+          "sha256": "c1f6d929d78e84e08d96c1306da9a7fa4f11a64c65cf7955d219819a79aeca1e"
+        },
+        "products": [
+          {
+            "mode": "debug",
+            "flavor": "normal",
+            "passed": true,
+            "binary": {
+              "bytes": 4104248,
+              "sha256": "d93aaa48c31c45aab265e1676c0c93805ce865753866fe50131e6dc1e6b0457a"
+            },
+            "run_exit": 0,
+            "stdout": {
+              "bytes": 2,
+              "sha256": "87428fc522803d31065e7bce3cf03fe475096631e5e07bbd7a0fde60c4cf25c7"
+            },
+            "stderr": {
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          },
+          {
+            "mode": "release",
+            "flavor": "normal",
+            "passed": true,
+            "binary": {
+              "bytes": 11152,
+              "sha256": "b1d68ba63f608895c37ae377fdba697a48ed1ade633d44f2d26a95a58498eac7"
+            },
+            "run_exit": 0,
+            "stdout": {
+              "bytes": 2,
+              "sha256": "87428fc522803d31065e7bce3cf03fe475096631e5e07bbd7a0fde60c4cf25c7"
+            },
+            "stderr": {
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          }
+        ]
+      },
+      {
+        "id": "sort46_string_dead_view",
+        "kind": "run",
+        "passed": true,
+        "check_exit": 0,
+        "diagnostic": null,
+        "generated_c": {
+          "bytes": 6633,
+          "sha256": "8485bf7647efeda92247248daad4caf57ea7763f03655f6806ba69764dcb96b0"
+        },
+        "products": [
+          {
+            "mode": "debug",
+            "flavor": "normal",
+            "passed": true,
+            "binary": {
+              "bytes": 4093664,
+              "sha256": "a93c37c54988bc1b18458172b7856d4edd67357f7919c6ea4cea6f81bfc498f3"
+            },
+            "run_exit": 0,
+            "stdout": {
+              "bytes": 6,
+              "sha256": "e3d54382565fb7291c412195fd071adcb4ac7b879fe0b555524eaaf8037c147c"
+            },
+            "stderr": {
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          },
+          {
+            "mode": "release",
+            "flavor": "normal",
+            "passed": true,
+            "binary": {
+              "bytes": 11944,
+              "sha256": "b3036208e3063a25404a75de10ab4e2077f469d173e0700ab6b03eb3ea53eef5"
+            },
+            "run_exit": 0,
+            "stdout": {
+              "bytes": 6,
+              "sha256": "e3d54382565fb7291c412195fd071adcb4ac7b879fe0b555524eaaf8037c147c"
+            },
+            "stderr": {
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          }
+        ]
+      },
+      {
+        "id": "system49_slice_alias",
+        "kind": "run",
+        "passed": true,
+        "check_exit": 0,
+        "diagnostic": null,
+        "generated_c": {
+          "bytes": 6191,
+          "sha256": "0ab82f6955d42479af9333f2461ec311e1067c7abb146145e491e00992aece88"
+        },
+        "products": [
+          {
+            "mode": "debug",
+            "flavor": "normal",
+            "passed": true,
+            "binary": {
+              "bytes": 4081976,
+              "sha256": "74e8204530f24c3dab22964d289ce81640745d46d8efaeca0e8249dd37a7054c"
+            },
+            "run_exit": 0,
+            "stdout": {
+              "bytes": 2,
+              "sha256": "73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac"
+            },
+            "stderr": {
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          },
+          {
+            "mode": "release",
+            "flavor": "normal",
+            "passed": true,
+            "binary": {
+              "bytes": 10792,
+              "sha256": "71e567fbf20ca72fa3448386b386297edc46a49509e8414abf11653a82148c16"
+            },
+            "run_exit": 0,
+            "stdout": {
+              "bytes": 2,
+              "sha256": "73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac"
+            },
+            "stderr": {
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          }
+        ]
+      },
+      {
+        "id": "options56_optional_borrowed_return",
+        "kind": "run",
+        "passed": true,
+        "check_exit": 0,
+        "diagnostic": null,
+        "generated_c": {
+          "bytes": 8920,
+          "sha256": "b867a26fcb8d41693ca4eb1c154a1d2d09ae9fb5a1abdf94bf110b76e7bdcd20"
+        },
+        "products": [
+          {
+            "mode": "debug",
+            "flavor": "normal",
+            "passed": true,
+            "binary": {
+              "bytes": 4087384,
+              "sha256": "cc1e723bc177182cff39f09f811d5e1b6ec024388dafd6fee8a1a0e117c34036"
+            },
+            "run_exit": 0,
+            "stdout": {
+              "bytes": 44,
+              "sha256": "fcfab3a08182d6fb1a5d5332765b3119550486e659ef78675dd3d60df68ca8e9"
+            },
+            "stderr": {
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          },
+          {
+            "mode": "release",
+            "flavor": "normal",
+            "passed": true,
+            "binary": {
+              "bytes": 12536,
+              "sha256": "5d934ffcc63b641f30a94d2ea50e099d11687cd4aae7711b70b4f5b4b2cbf631"
+            },
+            "run_exit": 0,
+            "stdout": {
+              "bytes": 44,
+              "sha256": "fcfab3a08182d6fb1a5d5332765b3119550486e659ef78675dd3d60df68ca8e9"
+            },
+            "stderr": {
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          }
+        ]
+      },
+      {
+        "id": "map46_temp_view_return",
+        "kind": "reject",
+        "passed": true,
+        "check_exit": 1,
+        "diagnostic": "E0303",
+        "generated_c": {},
+        "products": []
+      },
+      {
+        "id": "sort46_string_live_view",
+        "kind": "reject",
+        "passed": true,
+        "check_exit": 1,
+        "diagnostic": "E0102",
+        "generated_c": {},
+        "products": []
+      },
+      {
+        "id": "set47_key_view",
+        "kind": "reject",
+        "passed": true,
+        "check_exit": 1,
+        "diagnostic": "E0102",
+        "generated_c": {},
+        "products": []
+      },
+      {
+        "id": "patterns53_source_mutation",
+        "kind": "reject",
+        "passed": true,
+        "check_exit": 1,
+        "diagnostic": "E0102",
+        "generated_c": {},
+        "products": []
+      },
+      {
+        "id": "patterns53_escaping_view",
+        "kind": "reject",
+        "passed": true,
+        "check_exit": 1,
+        "diagnostic": "E0305",
+        "generated_c": {},
+        "products": []
+      },
+      {
+        "id": "patterns53_escape_local_view",
+        "kind": "reject",
+        "passed": true,
+        "check_exit": 1,
+        "diagnostic": "E0303",
+        "generated_c": {},
+        "products": []
+      },
+      {
+        "id": "patterns53_escape_temporary_view",
+        "kind": "reject",
+        "passed": true,
+        "check_exit": 1,
+        "diagnostic": "E0305",
+        "generated_c": {},
+        "products": []
+      },
+      {
+        "id": "tuples55_reject_result_local",
+        "kind": "reject",
+        "passed": true,
+        "check_exit": 1,
+        "diagnostic": "E0303",
+        "generated_c": {},
+        "products": []
+      }
+    ]
+  },
+  "final_stage0_and_selfhost_execution": {
+    "receipt": {
+      "path": "compiler/target/ci/selfhost-batch57-core-01/receipt.json",
+      "bytes": 2327472,
+      "sha256": "cc5789fe189db78d1a2bb9f33efe991cb1976d090ed1016cd49a64544ec3c29f"
+    },
+    "cases": [
+      {
+        "id": "unsupported_borrow",
+        "kind": "run",
+        "passed": true
+      },
+      {
+        "id": "unsupported_borrowed_index_string_binding",
+        "kind": "run",
+        "passed": true
+      },
+      {
+        "id": "unsupported_borrowed_index_token_binding",
+        "kind": "run",
+        "passed": true
+      },
+      {
+        "id": "unsupported_borrowed_index_reference_vector",
+        "kind": "run",
+        "passed": true
+      },
+      {
+        "id": "unsupported_result_borrowed_view",
+        "kind": "run",
+        "passed": true
+      },
+      {
+        "id": "unsupported_result_temporary_view",
+        "kind": "run",
+        "passed": true
+      },
+      {
+        "id": "borrowed_return_inout_source",
+        "kind": "run",
+        "passed": true
+      },
+      {
+        "id": "borrowed_return_two_views",
+        "kind": "run",
+        "passed": true
+      },
+      {
+        "id": "vec_str_owned_element",
+        "kind": "run",
+        "passed": true
+      },
+      {
+        "id": "vec_str_inout_read_then_push",
+        "kind": "run",
+        "passed": true
+      },
+      {
+        "id": "inout_str_read_then_store",
+        "kind": "run",
+        "passed": true
+      },
+      {
+        "id": "for_element_alias",
+        "kind": "run",
+        "passed": true
+      },
+      {
+        "id": "for_element_alias_then_push",
+        "kind": "run",
+        "passed": true
+      },
+      {
+        "id": "for_element_view_return",
+        "kind": "run",
+        "passed": true
+      },
+      {
+        "id": "map_get_reference",
+        "kind": "run",
+        "passed": true
+      },
+      {
+        "id": "owned_view_owner_mutated_later",
+        "kind": "run",
+        "passed": true
+      },
+      {
+        "id": "owned_view_inout_owner",
+        "kind": "run",
+        "passed": true
+      },
+      {
+        "id": "owned_view_assign_outer",
+        "kind": "run",
+        "passed": true
+      },
+      {
+        "id": "owned_view_push",
+        "kind": "run",
+        "passed": true
+      },
+      {
+        "id": "tuple43_pair_readonly_ref",
+        "kind": "run",
+        "passed": true
+      },
+      {
+        "id": "map46_key_alias",
+        "kind": "run",
+        "passed": true
+      },
+      {
+        "id": "map46_parameter_view_return",
+        "kind": "run",
+        "passed": true
+      },
+      {
+        "id": "map46_outer_view",
+        "kind": "run",
+        "passed": true
+      },
+      {
+        "id": "map46_push_view",
+        "kind": "run",
+        "passed": true
+      },
+      {
+        "id": "sort46_string_dead_view",
+        "kind": "run",
+        "passed": true
+      },
+      {
+        "id": "system49_slice_alias",
+        "kind": "run",
+        "passed": true
+      },
+      {
+        "id": "options56_optional_borrowed_return",
+        "kind": "run",
+        "passed": true
+      },
+      {
+        "id": "map46_temp_view_return",
+        "kind": "reject",
+        "passed": true
+      },
+      {
+        "id": "sort46_string_live_view",
+        "kind": "reject",
+        "passed": true
+      },
+      {
+        "id": "set47_key_view",
+        "kind": "reject",
+        "passed": true
+      },
+      {
+        "id": "patterns53_source_mutation",
+        "kind": "reject",
+        "passed": true
+      },
+      {
+        "id": "patterns53_escaping_view",
+        "kind": "reject",
+        "passed": true
+      },
+      {
+        "id": "patterns53_escape_local_view",
+        "kind": "reject",
+        "passed": true
+      },
+      {
+        "id": "patterns53_escape_temporary_view",
+        "kind": "reject",
+        "passed": true
+      },
+      {
+        "id": "tuples55_reject_result_local",
+        "kind": "reject",
+        "passed": true
+      }
+    ]
+  },
+  "freeze_manifest": {
+    "path": "selfhost/tests/references57/promotion-cases.json",
+    "bytes": 40320,
+    "sha256": "9eb43cd3cf5798ff4fd026ae08eea437616a7539ed64c972d7980a7ded73924b"
+  }
+}

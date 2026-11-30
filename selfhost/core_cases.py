@@ -34,14 +34,14 @@ tuple43_pair_len sort45_unknown_name
 
 
 def select(cases, baseline=None):
-    policy = json.loads((ROOT / "tools/ci/validation-policy.json").read_text())
+    policy = json.loads((ROOT / "tools/ci/validation-policy.json").read_text(encoding="utf-8"))
     baseline = baseline or policy["baseline_commit"]
     prior = json.loads(subprocess.check_output(
         ["git", "show", baseline + ":selfhost/tests/cases.json"], cwd=ROOT))
     previous = {case["id"]: case for case in prior["cases"]}
     changed = set(subprocess.check_output(
         ["git", "diff", "--name-only", baseline, "--", "selfhost"], cwd=ROOT,
-        text=True).splitlines())
+        text=True, encoding="utf-8").splitlines())
     by_id = {case["id"]: case for case in cases}
     missing = set(CORE_IDS) - by_id.keys()
     if missing:

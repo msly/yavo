@@ -1,0 +1,8 @@
+fn identity(v: inout int) -> &inout int of v { return &v }
+fn main() {
+    var n = 1
+    let p = identity(&n)
+    let q = p
+    *p = 2
+    println(*q)
+}

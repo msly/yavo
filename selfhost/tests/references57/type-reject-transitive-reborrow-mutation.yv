@@ -1,0 +1,8 @@
+fn identity(v: inout Vec[int]) -> &inout Vec[int] of v { return &v }
+fn main() {
+    var values = [1]
+    let first = identity(&values)
+    let second = identity(&first)
+    values.push(2)
+    second.push(3)
+}

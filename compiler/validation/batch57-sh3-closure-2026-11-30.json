@@ -1,0 +1,462 @@
+{
+  "schema": "yavo-batch57-sh3-closure/1",
+  "recorded_at_utc": "2026-11-30T11:12:58.064614+00:00",
+  "status": "local_final_qualified_packages_open_native_core_pending",
+  "acceptance_document": "docs/sh3-roadmap.md",
+  "accounting": {
+    "completed": 0,
+    "remaining": 8,
+    "total": 8,
+    "baseline_completion_batches": [
+      65,
+      66
+    ]
+  },
+  "final_qualification": {
+    "stage2_sha256": "8f2f986c290e8df5696278e53513bb67f1bab2575e0f1ba16b7fcf72325de58e",
+    "core": {
+      "passed": 158,
+      "total": 158,
+      "auxiliary_passed": 13,
+      "auxiliary_total": 13,
+      "fixed_point": true,
+      "stage3_binary_matches_stage2": true
+    },
+    "classification": {
+      "direct_passed": 1309,
+      "direct_total": 1309,
+      "assembled_classification_passed": 3,
+      "assembled_core_runtime": [
+        "model_original_source",
+        "model_original_traversal"
+      ],
+      "additional_check_only": "diagnostic_original_source",
+      "additional_check_roles": [
+        "stage0",
+        "stage1",
+        "stage2"
+      ],
+      "additional_runtime_scope": "periodic Full; not executed by this Core"
+    },
+    "calibration": {
+      "passed": 504,
+      "failed": 0,
+      "skipped": 3
+    },
+    "original_graph_execution": {
+      "graphs": 6,
+      "products": 12,
+      "passed": true
+    }
+  },
+  "original_corpus": {
+    "sources": 622,
+    "stage0_accepted_paths": 394,
+    "stage0_accepted_module_graphs": 224,
+    "selfhost_accepted_paths": 175,
+    "selfhost_accepted_module_graphs": 88,
+    "added_paths": 10,
+    "added_module_graphs": 6,
+    "stage0_reclassification": {
+      "added": [],
+      "removed": []
+    },
+    "selfhost_regressions": [],
+    "new_accepted_paths": [
+      "benchmarks/small-c-v1/mutref_scatter.yv",
+      "compiler/tests/p0/run_fields.yv",
+      "compiler/tests/p0/run_views.yv",
+      "history/v0.4/yavo-tests/check/T-O3p.yv",
+      "history/v0.5/yavo-tests/check/T-G01.yv",
+      "history/v0.5/yavo-tests/check/T-G03.yv",
+      "history/v0.5/yavo-tests/check/T-O3p.yv",
+      "yavo-tests/check/T-G01.yv",
+      "yavo-tests/check/T-G03.yv",
+      "yavo-tests/check/T-O3p.yv"
+    ],
+    "interpretation": "Original path sets are unchanged for stage0 and have no selfhost regressions; this is not a universal no-regression claim for all legal programs."
+  },
+  "native_status": {
+    "batch55_full": "pending",
+    "batch56_core": "pending",
+    "batch57_core": "pending",
+    "order": [
+      "batch55 Full",
+      "batch56 Core",
+      "batch57 Core"
+    ]
+  },
+  "packages": [
+    {
+      "id": "SH3-01",
+      "status": "open",
+      "baseline_batches": [
+        53,
+        55
+      ],
+      "current_estimate_batches": [
+        58,
+        58
+      ],
+      "deviation": "Original 53-55 window missed; reference and multi-origin foundation now delivered, shared pattern alias/temporary-projection closure remains.",
+      "remaining": [
+        "implicit alias of owned pattern payload (common mechanism, existing if-let fixture)",
+        "owned projection of a temporary match scrutinee (source guard; no new isolated acceptance test)",
+        "complete precision/acceptance evidence"
+      ]
+    },
+    {
+      "id": "SH3-02",
+      "status": "open",
+      "baseline_batches": [
+        54,
+        57
+      ],
+      "current_estimate_batches": [
+        58,
+        58
+      ],
+      "deviation": "Original 54-57 window reached without full package closure.",
+      "remaining": [
+        "owned Optional tuple payload implicit alias",
+        "Optional unit acceptance scope must be explicit",
+        "complete package acceptance after common lifetime closure"
+      ]
+    },
+    {
+      "id": "SH3-03",
+      "status": "open",
+      "baseline_batches": [
+        54,
+        58
+      ],
+      "current_estimate_batches": [
+        58,
+        58
+      ],
+      "remaining": [
+        "bind complete stage0-supported tuple acceptance scope",
+        "shared owned tuple payload alias belongs to pattern/ownership closure, not a failed tuple layout"
+      ],
+      "qualification": "All 36 tuple-specific final classifications match; absence of an independent U in this group is not whole-package proof."
+    }
+  ],
+  "final_case_groups": {
+    "patterns53/": {
+      "cases": 59,
+      "matches": 59,
+      "U0001": 0
+    },
+    "tuples55/": {
+      "cases": 36,
+      "matches": 36,
+      "U0001": 0
+    },
+    "options56/": {
+      "cases": 31,
+      "matches": 31,
+      "U0001": 1
+    },
+    "references57/": {
+      "cases": 36,
+      "matches": 36,
+      "U0001": 3
+    }
+  },
+  "fixture_boundaries": {
+    "package_or_shared_mechanism_U": [
+      {
+        "id": "unsupported_unit_field",
+        "file": "selfhost/tests/unsupported/unsupported_unit_field.yv",
+        "kind": "unsupported",
+        "source_sha256": "29ccd7540df8a756571592523c59631f1782024b63c0bee8a24cd51b72591298",
+        "final_codes": [
+          "U0001"
+        ]
+      },
+      {
+        "id": "unsupported_optional_unit",
+        "file": "selfhost/tests/unsupported/unsupported_optional_unit.yv",
+        "kind": "unsupported",
+        "source_sha256": "d0d9bacb87e570089eaaf0633d356e9ef93c599fd510c8c4d7a87ece47714fc0",
+        "final_codes": [
+          "U0001"
+        ]
+      },
+      {
+        "id": "batch48_optional_borrow_move",
+        "file": "selfhost/tests/unsupported/batch48_optional_borrow_move.yv",
+        "kind": "unsupported",
+        "source_sha256": "1bbbe88841b74e75827a12363eb1660effc9f143ec8d8f3185061c2930ebab52",
+        "final_codes": [
+          "U0001"
+        ]
+      }
+    ],
+    "later_work_package_dependency": [
+      {
+        "id": "unsupported_generic",
+        "file": "selfhost/tests/unsupported/unsupported_generic.yv",
+        "kind": "unsupported",
+        "source_sha256": "9f53c08e56526a6bc058db3938c31b432259b4bd162df94e0802cb62d82c4f5e",
+        "final_codes": [
+          "U0001"
+        ]
+      },
+      {
+        "id": "unsupported_generic_struct",
+        "file": "selfhost/tests/unsupported/unsupported_generic_struct.yv",
+        "kind": "unsupported",
+        "source_sha256": "f5b3e3f4f7413610ab9fce77fa9d38fe5a216db1c1b3c71915175a52208526d8",
+        "final_codes": [
+          "U0001"
+        ]
+      },
+      {
+        "id": "unsupported_struct_method",
+        "file": "selfhost/tests/unsupported/unsupported_struct_method.yv",
+        "kind": "unsupported",
+        "source_sha256": "801616a5b280f58f6c971b37ddf3361b626302da015e7b5a142544de25477245",
+        "final_codes": [
+          "U0001"
+        ]
+      },
+      {
+        "id": "map_enum_value",
+        "file": "selfhost/tests/unsupported/map_enum_value.yv",
+        "kind": "unsupported",
+        "source_sha256": "03d1d704154323711fc46fe2ab5a0fdd90dcb41f1bb99bc8e5200664a02d0aa0",
+        "final_codes": [
+          "U0001"
+        ]
+      },
+      {
+        "id": "batch48_heap_copy_tuple_element",
+        "file": "selfhost/tests/unsupported/batch48_heap_copy_tuple_element.yv",
+        "kind": "unsupported",
+        "source_sha256": "8b45beda11a05630716dd84391cf5336207c3857585736223f92f089f4e597d9",
+        "final_codes": [
+          "U0001"
+        ]
+      },
+      {
+        "id": "tuple43_pair_closure_boundary",
+        "file": "selfhost/tests/unsupported/tuple43_pair_closure_boundary.yv",
+        "kind": "unsupported",
+        "source_sha256": "4c19c3efd8b22750e7db1362d1feba7e38574949d9ac8394bea6973b32bd7ff4",
+        "final_codes": [
+          "U0001"
+        ]
+      }
+    ],
+    "stage0_shared_boundary": [
+      {
+        "id": "unsupported_result_field",
+        "file": "selfhost/tests/unsupported/unsupported_result_field.yv",
+        "kind": "shared_unsupported",
+        "source_sha256": "0386094d2f5959d73e229f104f2bf7749abd9af6f3ab3c943771ed1a4d452f87",
+        "final_codes": [
+          "U0001"
+        ]
+      },
+      {
+        "id": "unsupported_optional_compare",
+        "file": "selfhost/tests/unsupported/unsupported_optional_compare.yv",
+        "kind": "shared_unsupported",
+        "source_sha256": "a24dca8818e73c98f2663683e2a1bb44fb310736ebb4a7de5aa13e3b3db67004",
+        "final_codes": [
+          "U0001"
+        ]
+      },
+      {
+        "id": "unsupported_optional_print",
+        "file": "selfhost/tests/unsupported/unsupported_optional_print.yv",
+        "kind": "shared_unsupported",
+        "source_sha256": "29faf749879b106e1ce9e833f63aaccfd059d2d0a6b3ba7515d3f6dc6d4c8398",
+        "final_codes": [
+          "U0001"
+        ]
+      },
+      {
+        "id": "iflet42_pattern",
+        "file": "selfhost/tests/unsupported/iflet42_pattern.yv",
+        "kind": "shared_unsupported",
+        "source_sha256": "89fbb2d4ee767d7f7713ef4ef4f5c99177efae63082a20d07fec5b6746e0a569",
+        "final_codes": [
+          "U0001"
+        ]
+      },
+      {
+        "id": "iflet42_tuple_pattern",
+        "file": "selfhost/tests/unsupported/iflet42_tuple_pattern.yv",
+        "kind": "shared_unsupported",
+        "source_sha256": "14dcec38f0134c6bd9118b6ae6089f7111b7390208b92aace80ef32f5b1b00e4",
+        "final_codes": [
+          "U0001"
+        ]
+      },
+      {
+        "id": "tuple43_pair_clone",
+        "file": "selfhost/tests/unsupported/tuple43_pair_clone.yv",
+        "kind": "shared_unsupported",
+        "source_sha256": "ac1815e74c06ec870f5d684d65ba8951bf0b9277ecc44e80ea590066b71aa639",
+        "final_codes": [
+          "U0001"
+        ]
+      },
+      {
+        "id": "tuple43_pair_len",
+        "file": "selfhost/tests/unsupported/tuple43_pair_len.yv",
+        "kind": "shared_unsupported",
+        "source_sha256": "39a382f240cb900d50d50afef39beb4897d9643a2a96b6ba7e289d69a54d234f",
+        "final_codes": [
+          "U0001"
+        ]
+      },
+      {
+        "id": "tuple43_pair_compare",
+        "file": "selfhost/tests/reject/tuple43_pair_compare.yv",
+        "kind": "reject",
+        "source_sha256": "be866acb38f5c3c721cc9095f0efc1a8795707157c9b6dc7d2c1236a653a40db",
+        "final_codes": [
+          "E0501"
+        ]
+      },
+      {
+        "id": "options56_boundary_borrowed_inout_swap",
+        "file": "selfhost/tests/options56/boundary_borrowed_inout_swap.yv",
+        "kind": "shared_unsupported",
+        "source_sha256": "35b2b83e9db0f1313a492d3da97410916e8f529137b35ca36bb1259e84dea594",
+        "final_codes": [
+          "U0001"
+        ]
+      },
+      {
+        "id": "references57_type_reject_default_refmut_parameter_write",
+        "file": "selfhost/tests/references57/type-reject-default-refmut-parameter-write.yv",
+        "kind": "reject",
+        "source_sha256": "66228a234e6f77d8f745721ad486a0f27fbf001518e00364a640f0dc7a628b5f",
+        "final_codes": [
+          "U0001"
+        ]
+      },
+      {
+        "id": "references57_type_boundary_store_borrow_through_refmut",
+        "file": "selfhost/tests/references57/type-boundary-store-borrow-through-refmut.yv",
+        "kind": "reject",
+        "source_sha256": "f7f469d0a5088cfb3676d82f72cae0376b8091e43481c60f197c71ff1f243d5f",
+        "final_codes": [
+          "U0001"
+        ]
+      },
+      {
+        "id": "references57_type_reject_refmut_vector_clone",
+        "file": "selfhost/tests/references57/type-reject-refmut-vector-clone.yv",
+        "kind": "reject",
+        "source_sha256": "61e766bdc4d450658dd254b5554b171d65f0d947adf0ce068887b428a279a1dc",
+        "final_codes": [
+          "U0001"
+        ]
+      }
+    ]
+  },
+  "boundary_interpretation": {
+    "unit_aggregate": "Existing fixture directly covers struct unit field; common resolver also handles enum payload, but no new enum-specific run is claimed.",
+    "optional_unit": "Independent U; decide inclusion against roadmap original-corpus scope explicitly.",
+    "temporary_owned_projection": "Explicit matchValue U guard, source-level review only.",
+    "later_dependencies": "Box/user methods, generics, general Map/Heap element support and closures are separate packages; tuple43_pair_closure_boundary actually contains only Vec[int].sortBy.",
+    "tuple_comparison": "Both compilers reject ordinary equal tuple comparison with E0501; recursive Eq/Ord constraint satisfaction is a distinct stage0 rule.",
+    "source_limits": "Parameter source-bit limit and parsing/pattern/lowering depth limits remain declared implementation bounds."
+  },
+  "legal_conservative_stage0_boundary": {
+    "name": "same result type reachable inline and through Box",
+    "old_check_exit": 0,
+    "repaired_check_exit": 1,
+    "code": "E0303",
+    "dangerous_negative": false,
+    "explanation": "of x records the parameter but no inline-versus-heap projection. The actual helper can return safe caller-owned Box content; equal-type inline reachability forces conservative Slot retention. No signature expansion or cross-function body inference was added."
+  },
+  "history": {
+    "v4_is_review_history_only": true,
+    "final_qualification_sources": [
+      "final_core",
+      "final_classification",
+      "final_sweep",
+      "final_calibration"
+    ],
+    "historical_files_unchanged": true
+  },
+  "cost_experiment": {
+    "status": "paused_by_user",
+    "api_key_required": false,
+    "blocks_selfhost_delivery": false
+  },
+  "evidence": {
+    "final_core": {
+      "path": "compiler/target/ci/selfhost-batch57-core-01/receipt.json",
+      "bytes": 2327472,
+      "sha256": "cc5789fe189db78d1a2bb9f33efe991cb1976d090ed1016cd49a64544ec3c29f"
+    },
+    "final_classification": {
+      "path": "compiler/target/batch57/classification-final/receipt.json",
+      "bytes": 438078,
+      "sha256": "fe9c9e790edd14d9bae980b451b1b903501985a33079f69362f1e44be6304ca6"
+    },
+    "final_sweep": {
+      "path": "compiler/target/batch57/sweep-final.json",
+      "bytes": 1275255,
+      "sha256": "9c20c660fc28be980e4a70782aba090bb5bcb7061d38f04a94f5f07f9aa9d63e"
+    },
+    "final_calibration": {
+      "path": "compiler/target/batch57/calibration-final.json",
+      "bytes": 250037,
+      "sha256": "5816b16dd2e6820d1d9792c2bcf398b05292a22ab7f5d03fd8860d50a5f74ac7"
+    },
+    "diagnostic_assembled_check": {
+      "path": "compiler/target/batch57/assembled-check/receipt.json",
+      "bytes": 2203,
+      "sha256": "b0c7e8a1cd5bad767b8ec6053bd310cca7e875e265c630471b42c873239d12ee"
+    },
+    "original_reference_map_graphs": {
+      "path": "compiler/target/batch57/originals-final/receipt.json",
+      "bytes": 48223,
+      "sha256": "f1240e024d64b02ed9506c5756674e09fdc303071749e193062955ef8c5bec4a"
+    },
+    "original_borrow_graphs": {
+      "path": "compiler/target/batch57/borrow-originals-final/receipt.json",
+      "bytes": 25343,
+      "sha256": "2b0eb68ae9a5a024015dfc79af0e6decd15d08c1cdf34b84f2228e3d29a5862c"
+    },
+    "historical_v4_classification": {
+      "path": "compiler/target/batch57/classification-v4/receipt.json",
+      "bytes": 438524,
+      "sha256": "22674da4cf84b24deeb57ab5a8681fed153ffa2ce711ed2f89e98eea7a736ae3"
+    },
+    "historical_v4_closure_review": {
+      "path": "compiler/target/batch57/sh3-closure-review.json",
+      "bytes": 28630,
+      "sha256": "fb2cd3cef5bde634bf07ccd6f26fadc2eb3aab8cc4dd9ccf79add89b1d9bbead"
+    },
+    "stage0_slot_review": {
+      "path": "compiler/target/batch57/stage0-review/review.json",
+      "bytes": 2673,
+      "sha256": "46e7cff20a0b57855986784a11261f65874b1d6da7845499cdbc7dc852faeba2"
+    },
+    "same_type_inline_box_check": {
+      "path": "compiler/target/batch57/stage0-review/same-type-inline-box.json",
+      "bytes": 3035,
+      "sha256": "907b0e60dc5b49e840015c097e6361174f520fa5f56e0ac6a1d0be985a81f35b"
+    },
+    "manifest": {
+      "path": "selfhost/tests/cases.json",
+      "bytes": 334253,
+      "sha256": "336352069f7d6d152b39ebf2a8f7ea767ed52dedcfd1600f82f8a68da4986ced"
+    },
+    "batch56_final_sweep": {
+      "path": "/data1/workspace/github/workspace/yavo-batch56/compiler/target/ci/selfhost-batch56-core-01/subset-sweep.json",
+      "bytes": 1295168,
+      "sha256": "1cfcab4bddb8fbcbaf30e4d4f7ac69831df52748a49cc38c5b163b688ee8dbdb",
+      "workspace": "../yavo-batch56"
+    }
+  }
+}

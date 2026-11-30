@@ -20,6 +20,8 @@ pub enum BasicType {
     Heap
     StdError
     Utf8Error
+    Ref
+    RefMut
 }
 
 pub struct TypeRef {
@@ -33,7 +35,7 @@ pub struct TypeRef {
     child: int = -1
 }
 
-// Tuple members index Program.tupleAtoms. Container children index
+// Tuple members index Program.tupleAtoms. Container and reference children index
 // Program.typeArgs, preserving the complete child reference at every depth.
 // elementKind/elementName retain source-dispatch hints; child owns the meaning.
 

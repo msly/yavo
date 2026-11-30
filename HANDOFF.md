@@ -1,18 +1,22 @@
-# Yavo 交接文档（2026-11-30，第56批：本机与三平台Core通过）
+# Yavo 交接文档（2026-11-30，第57批：本机Core通过，三平台待验收）
 
-给下一个会话：先读第1、2、33、34节及 docs/sh3-roadmap.md、docs/validation-tiers.md。第二十七至第三十批在 `history/handoff-batches-2026-11-23-to-24.md`，第十二至第二十六批在 `history/handoff-batches-2026-11-21-to-23.md`，第六至第十一批在 `history/handoff-batches-2026-11-19-to-21.md`。
+给下一个会话：先读第1、2、35节及 docs/sh3-roadmap.md、docs/validation-tiers.md。历史交付细节按各批验证索引查阅。
 
 ## 1. 一句话状态
 
-**第56批本机及三平台Core123/123、辅助13/13及C/二进制固定点通过。** 通用take/replace/swap、catch表达式、拥有Optional循环和完整来源快照已交付；Copy模式绑定的访问锁按语句最后使用及循环约束释放。31项新增合同、4个原字节unsupported升级及1个精确诊断对齐；原稿覆盖**152→165/394（41.88%，+13）**，独立模块图**75→82/224（+7）**。7图原稿Debug/Release14个产物通过，全部分类1273/1273，校准467/0/3，while载荷销毁时点2→1→1已在两模式验证。[56验证索引](compiler/validation/batch56-delivery-2026-11-30.json)、[机制与边界](docs/batch56-optionals.md)。
+**第57批本机Core158/158、辅助13/13及C/二进制固定点通过。** 通用引用位置、Map借用槽、多个局部拥有者来源与最后使用已接入共同实现；stage0同时区分局部槽位与拥有内容，修复真实元素取址及引用容器索引。36项新合同、27项原字节run升级及8项精确诊断升级。固定原稿覆盖**165→175/394（44.42%，+10）**，独立模块图**82→88/224（+6）**；622原稿字节、stage0接受集合不变，已接受原稿无回退。[57验证索引](compiler/validation/batch57-delivery-2026-11-30.json)、[共同机制与边界](docs/batch57-references.md)。
 
-第56批三平台Core已完成：[CI](https://github.com/msly/yavo/actions/runs/46421823045)绑定`e80ac31878f6dcd9f6fb806f0338a4f4d24b3e6b`，各平台用例与本机选择一致，固定点、原稿集合、校准及清理时点门通过。[原生证据](compiler/validation/batch56-native-core-2026-11-30.json)保留六份定名回执、平台Rust范围和资源观察；本轮按Core策略跳过Full门。
+1309直接输入和3个组装输入分类通过；其中2个组装run属于Core，第3个仅补stage0/1/2 check、运行归Full。校准504/0/3，6图原稿Debug/Release12产物、拥有Optional循环清理1用例4产物及stage0三套Rust21/21通过。已有113个P0诊断的码、数量、位置保持一致；没有运行悬垂地址负例。
 
-当前stage2 C 1,551,131 B、二进制759,680 B；共享服务器时间/RSS继续不作为有效性能结果。第55批Full与第56批三平台Core均已闭合，后续按57→58依次验收；活动目录`compiler/target/batch56/`保留。
+当前stage2 C **1,645,019 B**、二进制**830,200 B**，较56本机观察分别+6.05%/+9.28%；记录具体路径和工具链身份。共享服务器耗时/RSS不作为有效性能结果，原生CI观测独立保留runner和负载口径。[尺寸分解](compiler/validation/batch57-size-analysis-2026-11-30.json)：C函数定义贡献87,707 B，ELF.text贡献69,104 B，helper数量及既有重复模式未增加。
 
-**SH-3工作包：完整验收0/8、剩余8；覆盖51批125/394→52批125/394→53批135/394→54批135/394→55批152/394→56批165/394。** SH3-01原53–55窗口未收口，引用和精确来源仍开放，当前预计57–58；原65–66总窗口保留。[台账](compiler/validation/sh3-progress.json)。
+**SH-3工作包：完整验收0/8、剩余8；覆盖51批125/394→52批125/394→53批135/394→54批135/394→55批152/394→56批165/394→57批175/394。** SH3-01原53–55窗口延期保留，SH3-02原54–57窗口已到而未闭合；拥有模式载荷隐式别名、临时投影和unit范围继续计入未完项，当前收口目标58，原65–66总窗口保留。[台账](compiler/validation/sh3-progress.json)、[闭包审查](compiler/validation/batch57-sh3-closure-2026-11-30.json)。
 
-第57批推进通用Ref/RefMut、多local owner来源集合和Map.get/getMut的共同位置路径。`run_fields`实际还需要更早的持久视图赋值来源传播和普通借用的最后使用；6路径/4图仍只是模型候选。原多local owner Optional返回正例及stage0输出保留，当前自举U0001；既有不可达match分支来源过度合并也尚未修复。
+stage0有明确精度边界：同类型同时可从inline字段与Box堆字段到达时，`of x`不能表达投影路径，转交调用保守报E0303；已保存实际安全程序旧接受/新拒绝的证据，不能概括为全部程序无退步。[来源审查](compiler/validation/batch57-stage0-provenance-2026-11-30.json)。
+
+第58批准备通用泛型实例化及约束：完整已知阻塞模型6路径/2图，加方法10/6，加接口21/12；未知保留、confirmed=0，不计为已交付。共同实例环境、递归占位、环境化Result、非Copy参数权限一并设计；模式拥有性收口继续单列。[候选索引](compiler/validation/batch58-selection-2026-11-30.json)。
+
+第55批Full与第56批三平台Core已收口；[56原生证据](compiler/validation/batch56-native-core-2026-11-30.json)绑定e80ac318。第57批将在本次合并后触发三平台Core；第58批保持独立冻结，等待本批原生资格完成后再推送。
 
 ### 第55批Full与平台缺口状态
 
@@ -512,3 +516,7 @@ YAVO_UPDATE_BASELINE=1 cargo test --locked --offline --test conformance   # 有�
 平台已知缺口继续单列：macOS/Windows Full目前选定14个Rust套件；Windows标准错误门的env_invalid_utf8和stdin_read_error是POSIX场景，原生对应测试计划55；Windows峰值RSS仍null。原生完整Rust套件的可移植/平台前提分类及可移植项补齐按路线图55执行。成本实验现为明确等待API配置决策，建议gpt-6.2-sol/high与10美元总上限仅为提案，未获付费执行授权。
 
 下一批：恢复完整元组与拥有载荷的共同表示/生命周期工作，按全部已识别阻塞集合排序并以原稿实编译确认收益；完成55周期Full及平台缺口核对。SH-3完整工作包0/8、剩余8，覆盖51–54批125→125→135→135（固定分母394）；本批新增覆盖0，原第65–66批窗口保留，偏差显式重估。
+
+## 35. 第55至57批：组合类型、Optional控制流与通用引用
+
+55批本机覆盖152/394，56批165/394，57批175/394；各批实际交付、修正、固定点与原稿执行逐项见[55](compiler/validation/batch55-delivery-2026-11-30.json)、[56](compiler/validation/batch56-delivery-2026-11-30.json)、[57](compiler/validation/batch57-delivery-2026-11-30.json)。原分母394、模块图224不变。CI状态以第1节和各批producer资格为准；本节不把候选、历史通过或本机Core充当当前三平台验收。
