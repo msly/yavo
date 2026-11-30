@@ -1,10 +1,10 @@
 {
   "schema": "yavo-batch55-delivery/1",
   "batch": 55,
-  "recorded_at_utc": "2026-11-30T10:07:50.015822+00:00",
+  "recorded_at_utc": "2026-11-30T12:39:08.986310+00:00",
   "baseline_commit": "0aa4da3d9c5b93ea7b6055aaec49542b4f3d8296",
-  "status": "local_core_passed_ci_corrections_ready",
-  "tested_commit": null,
+  "status": "completed",
+  "tested_commit": "f457b85c5b36ab035fcac982fd6365943df19758",
   "validation_tier": "full",
   "full_every_batches": 5,
   "delivered": [
@@ -842,6 +842,21 @@
       "path": "compiler/validation/batch55-darwin-fault-header-2026-11-30.json",
       "bytes": 14839,
       "sha256": "8d55f8d3bb5db8438ad614dd10775f5c918fe52e87cebc175acba7e4f6f57f3f"
+    },
+    "darwin_write_prelude": {
+      "path": "compiler/validation/batch55-darwin-write-prelude-2026-11-30.json",
+      "bytes": 16107,
+      "sha256": "b0e48fb6d312b07971bf50bd6002614a2896da81a324ae052342023b5dd7d6e9"
+    },
+    "windows_dynamic_import": {
+      "path": "compiler/validation/batch55-windows-import-2026-11-30.json",
+      "bytes": 112621,
+      "sha256": "59171bfeec3c1864ecaa1b18e3f3d52a07263dfdcc080f37a047aaaae7780067"
+    },
+    "final_full_archives": {
+      "path": "compiler/validation/batch55-full-archives-2026-11-30.json",
+      "bytes": 773122,
+      "sha256": "5695351237dc031cb8094dff42f0007f26e8743087a1eb948f2f216821526226"
     }
   },
   "implementation_file_identities": [
@@ -1147,13 +1162,13 @@
     },
     {
       "path": "tools/ci/csv_support.py",
-      "bytes": 16162,
-      "sha256": "ebfa3e89d8af57e78b528b2e96d063e51db69f55b7f88626d795ceaf2a6c84c1"
+      "bytes": 16760,
+      "sha256": "a7846483f326428658be7efb5f6b6a3ce70cfc27147df70136a737831c3ae7aa"
     },
     {
       "path": "tools/ci/run.py",
-      "bytes": 16157,
-      "sha256": "f166a254b965912a321ffe61217f961b5fa0fe031f0740e60265e9d88a760cbb"
+      "bytes": 16175,
+      "sha256": "ab366f99544383cbf90a4356c6e9028fe622a4891fd6c239a9c075330a113724"
     },
     {
       "path": "tools/ci/selfhost_diagnostics.py",
@@ -1219,6 +1234,21 @@
       "path": "compiler/tests/common/fault_alloc.h",
       "bytes": 1708,
       "sha256": "06a028359c4d71dbdfcbe19fe452e4694e3758ab70f72c84e489fa6338a47230"
+    },
+    {
+      "path": "compiler/tests/p0_regressions.rs",
+      "bytes": 9845,
+      "sha256": "7991f1264825cbef1a0d5c9529ff0392cf66da5a02c65dbf16c44025a2326dbe"
+    },
+    {
+      "path": "tools/ci/dep_support.py",
+      "bytes": 4945,
+      "sha256": "4a13dac4db256224ebb67146337dace988644caaae598b49afa0ec5d4ea7fda7"
+    },
+    {
+      "path": "tools/ci/dep_support_test.py",
+      "bytes": 6722,
+      "sha256": "f0b2860b5d4e8c0b41e389a39299fdb6232ee2f2e6b093dfcef0991d3da6f956"
     }
   ],
   "failures_and_corrections": [
@@ -1256,6 +1286,16 @@
       "finding": "fault_alloc.h included libc headers after _XOPEN_SOURCE but before runtime introduced _DARWIN_C_SOURCE. Darwin feature declarations were already fixed, so NSIG and mkdtemp were unavailable.",
       "fix": "Set the same Apple feature macro before the fault-injection header first includes libc. Only the test header changes; production runtime and all assertions remain unchanged.",
       "scope": "Second Full macOS conformance control"
+    },
+    {
+      "finding": "The P0 write-fault C wrapper repeated Darwin libc feature-macro ordering; Cargo stopped at the first failing test binary.",
+      "fix": "Move the Apple feature macro before the first libc include and use --no-fail-fast in Full/native Cargo, preserving failures and all assertions. Fourth native Rust modes passed.",
+      "scope": "third_full_macos_p0_write_prelude"
+    },
+    {
+      "finding": "Fourth Windows Full completed 1245 cases and 17 checks, then dynamically loaded csv_support could not import its sibling windows_support. The uncaught import error left a running checkpoint.",
+      "fix": "Resolve/cache the sibling helper by file path for both wait and pipe entry points; bind it in CSV/dep input identities. Actual old-entry failure and 27 configuration/dynamic-entry controls passed. The exact fifth producer completed all three native Full runs, Windows counterpart/RSS qualification and all six archive audits.",
+      "scope": "fourth_full_windows_dynamic_import"
     }
   ],
   "metrics": {
@@ -1272,16 +1312,179 @@
       },
       "qualification": "Deterministic byte-size observation on the same local toolchain; source path conditions retained."
     },
-    "performance_status": "local_shared_host_unqualified_ci_observations_pending",
+    "performance_status": "local_shared_host_unqualified_native_ci_observations_recorded",
     "frontend_p50_seconds": null,
     "frontend_peak_rss_bytes": null,
     "backend_seconds": null,
     "backend_peak_rss_bytes": null,
     "prior_controlled_series": "compiler/validation/batch54-paired-performance-2026-11-28.json",
-    "rule": "Keep runner/loadavg/cache/method with each sample. Never compare shared-host timings as qualified performance or merge different runners into one causal series."
+    "rule": "Keep runner/loadavg/cache/method with each sample. Never compare shared-host timings as qualified performance or merge different runners into one causal series.",
+    "native_ci_observations": {
+      "linux": {
+        "metrics": {
+          "frontend": {
+            "samples": 5,
+            "p50_seconds": 0.05658711499995661,
+            "p95_seconds": 0.056623998000077336,
+            "peak_rss_bytes": 29646848,
+            "rss_observations": 5
+          },
+          "backend_seconds": 7.6441231530000096,
+          "backend_peak_process_memory_bytes": 202211328,
+          "compiler": {
+            "path": "/home/runner/work/yavo/yavo/compiler/target/ci/selfhost/run-ogfz0act/stages/stage2/yavo-selfhost",
+            "bytes": 792344,
+            "sha256": "5b86b797e4fba685bcc1d51183a499072a5b943cb768c56ed18d657ba694ac4c"
+          },
+          "generated_c": {
+            "path": "/home/runner/work/yavo/yavo/compiler/target/ci/selfhost/run-ogfz0act/stages/stage3/yavo-selfhost.c",
+            "bytes": 1496548,
+            "sha256": "b69feeb5516c81f6e6b7df667c740a6de222f9790bbe78026530c8ad3288946c"
+          }
+        },
+        "qualification": {
+          "scope": "Windows: GetProcessMemoryInfo PeakWorkingSetSize of the retained waited-child handle; POSIX: wait4 ru_maxrss of the waited child (Python launcher floor can remain). Both are single-process OS peaks, not a process-tree sum; the measurement process does not parse the Full receipt; null and explicit reason on unavailable queries",
+          "frontend": {
+            "samples": 5,
+            "p50_seconds": 0.05658711499995661,
+            "p95_seconds": 0.056623998000077336,
+            "peak_rss_bytes": 29646848,
+            "rss_observations": 5
+          },
+          "backend_peak_process_memory_bytes": 202211328,
+          "environment_qualification": {
+            "status": "github_hosted_observation",
+            "github_hosted": true,
+            "run_id": "46408092382",
+            "run_attempt": "1",
+            "head_sha": "f457b85c5b36ab035fcac982fd6365943df19758",
+            "runner_os": "Linux",
+            "runner_arch": "X64",
+            "runner_name": "GitHub Actions 1000001288",
+            "image_os": "ubuntu24",
+            "image_version": "20261122.23.1",
+            "cpu_model": "AMD EPYC 9V74 80-Core Processor",
+            "cpu_model_source": "/proc/cpuinfo",
+            "cpu_count": 4,
+            "affinity": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "isolation_evidence": "separate GitHub job; no per-sample foreign-build audit",
+            "eligible_for_controlled_performance_trend": false
+          }
+        }
+      },
+      "macos": {
+        "metrics": {
+          "frontend": {
+            "samples": 5,
+            "p50_seconds": 0.08082812499992542,
+            "p95_seconds": 0.10646791700014546,
+            "peak_rss_bytes": 40697856,
+            "rss_observations": 5
+          },
+          "backend_seconds": 6.4495535409998865,
+          "backend_peak_process_memory_bytes": 236552192,
+          "compiler": {
+            "path": "/Users/runner/work/yavo/yavo/compiler/target/ci/selfhost/run-py2299q8/stages/stage2/yavo-selfhost",
+            "bytes": 684464,
+            "sha256": "c651bccd242c4003b1603f025e6211ad61448f39d6222257c3616c59e1ffaee8"
+          },
+          "generated_c": {
+            "path": "/Users/runner/work/yavo/yavo/compiler/target/ci/selfhost/run-py2299q8/stages/stage3/yavo-selfhost.c",
+            "bytes": 1496559,
+            "sha256": "386538c1773516e58beff2730c975a4d82189c13be05a05368495b3762c3de4f"
+          }
+        },
+        "qualification": {
+          "scope": "Windows: GetProcessMemoryInfo PeakWorkingSetSize of the retained waited-child handle; POSIX: wait4 ru_maxrss of the waited child (Python launcher floor can remain). Both are single-process OS peaks, not a process-tree sum; the measurement process does not parse the Full receipt; null and explicit reason on unavailable queries",
+          "frontend": {
+            "samples": 5,
+            "p50_seconds": 0.08082812499992542,
+            "p95_seconds": 0.10646791700014546,
+            "peak_rss_bytes": 40697856,
+            "rss_observations": 5
+          },
+          "backend_peak_process_memory_bytes": 236552192,
+          "environment_qualification": {
+            "status": "github_hosted_observation",
+            "github_hosted": true,
+            "run_id": "46408092382",
+            "run_attempt": "1",
+            "head_sha": "f457b85c5b36ab035fcac982fd6365943df19758",
+            "runner_os": "macOS",
+            "runner_arch": "ARM64",
+            "runner_name": "GitHub Actions 1000001287",
+            "image_os": "macos15",
+            "image_version": "20261123.0558.1",
+            "cpu_model": "Apple M1 (Virtual)",
+            "cpu_model_source": "sysctl machdep.cpu.brand_string",
+            "cpu_count": 3,
+            "affinity": null,
+            "isolation_evidence": "separate GitHub job; no per-sample foreign-build audit",
+            "eligible_for_controlled_performance_trend": false
+          }
+        }
+      },
+      "windows": {
+        "metrics": {
+          "frontend": {
+            "samples": 5,
+            "p50_seconds": 0.07799999999997453,
+            "p95_seconds": 0.07799999999997453,
+            "peak_rss_bytes": 32915456,
+            "rss_observations": 5
+          },
+          "backend_seconds": 8.016000000000076,
+          "backend_peak_process_memory_bytes": 20455424,
+          "compiler": {
+            "path": "D:\\a\\yavo\\yavo\\compiler\\target\\ci\\selfhost\\run-ui_pfx2j\\stages\\stage2\\yavo-selfhost.exe",
+            "bytes": 891392,
+            "sha256": "d0336e9b1285c892416d1352db541a7c24d56de188b5f56e19c8086cb70da9cc"
+          },
+          "generated_c": {
+            "path": "D:\\a\\yavo\\yavo\\compiler\\target\\ci\\selfhost\\run-ui_pfx2j\\stages\\stage3\\yavo-selfhost.c",
+            "bytes": 1496515,
+            "sha256": "8030366bab3aea276522c79349d849491efddd3340fac7eded19761aa8497125"
+          }
+        },
+        "qualification": {
+          "scope": "Windows: GetProcessMemoryInfo PeakWorkingSetSize of the retained waited-child handle; POSIX: wait4 ru_maxrss of the waited child (Python launcher floor can remain). Both are single-process OS peaks, not a process-tree sum; the measurement process does not parse the Full receipt; null and explicit reason on unavailable queries",
+          "frontend": {
+            "samples": 5,
+            "p50_seconds": 0.07799999999997453,
+            "p95_seconds": 0.07799999999997453,
+            "peak_rss_bytes": 32915456,
+            "rss_observations": 5
+          },
+          "backend_peak_process_memory_bytes": 20455424,
+          "environment_qualification": {
+            "status": "github_hosted_observation",
+            "github_hosted": true,
+            "run_id": "46408092382",
+            "run_attempt": "1",
+            "head_sha": "f457b85c5b36ab035fcac982fd6365943df19758",
+            "runner_os": "Windows",
+            "runner_arch": "X64",
+            "runner_name": "GitHub Actions 1000001290",
+            "image_os": null,
+            "image_version": null,
+            "cpu_model": "AMD64 Family 25 Model 17 Stepping 1, AuthenticAMD",
+            "cpu_model_source": "platform.processor/PROCESSOR_IDENTIFIER",
+            "cpu_count": 4,
+            "affinity": null,
+            "isolation_evidence": "separate GitHub job; no per-sample foreign-build audit",
+            "eligible_for_controlled_performance_trend": false
+          }
+        }
+      }
+    }
   },
   "ci": {
-    "status": "third_full_macos_write_prelude_failure_fourth_full_pending",
+    "status": "completed",
     "required": [
       "three_native_full",
       "six_product_gates",
@@ -1289,8 +1492,8 @@
       "archive_all_member_hash_audit",
       "native_windows_errors_and_memory_controls"
     ],
-    "run_id": null,
-    "head_sha": null,
+    "run_id": 46408092382,
+    "head_sha": "f457b85c5b36ab035fcac982fd6365943df19758",
     "qualification_reuse": "Batch54 sanitizer/performance producers remain historical. No batch54 result substitutes for a batch55 Full gate.",
     "prior_runs": [
       {
@@ -1299,23 +1502,967 @@
         "macos": "failed_build_cache_binary_identity",
         "windows": "failed_finite_panic_deadline_assumption",
         "linux": "in_progress_at_correction",
-        "corrections": "compiler/validation/batch55-ci-corrections-2026-11-30.json"
+        "corrections": "compiler/validation/batch55-ci-corrections-2026-11-30.json",
+        "terminal": {
+          "status": "completed",
+          "conclusion": "cancelled",
+          "jobs": [
+            {
+              "id": 141743133440,
+              "name": "Validation tier",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-11-30T09:10:17Z",
+              "completed_at": "2026-11-30T09:10:27Z"
+            },
+            {
+              "id": 141743236065,
+              "name": "Round-five experiment evidence",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-11-30T09:10:29Z",
+              "completed_at": "2026-11-30T09:10:39Z"
+            },
+            {
+              "id": 141743236103,
+              "name": "Independent Linux ASan and UBSan",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-11-30T09:10:29Z",
+              "completed_at": "2026-11-30T09:11:24Z"
+            },
+            {
+              "id": 141743236116,
+              "name": "Native Linux x86_64",
+              "status": "completed",
+              "conclusion": "cancelled",
+              "started_at": "2026-11-30T09:10:29Z",
+              "completed_at": "2026-11-30T09:31:13Z"
+            },
+            {
+              "id": 141743236233,
+              "name": "Native macOS arm64",
+              "status": "completed",
+              "conclusion": "failure",
+              "started_at": "2026-11-30T09:10:37Z",
+              "completed_at": "2026-11-30T09:15:13Z"
+            },
+            {
+              "id": 141743236277,
+              "name": "Native Windows x86_64",
+              "status": "completed",
+              "conclusion": "failure",
+              "started_at": "2026-11-30T09:10:29Z",
+              "completed_at": "2026-11-30T09:23:00Z"
+            },
+            {
+              "id": 141743236499,
+              "name": "Agent evaluation preparation",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-11-30T09:10:29Z",
+              "completed_at": "2026-11-30T09:10:45Z"
+            },
+            {
+              "id": 141743238467,
+              "name": "Isolated paired performance",
+              "status": "completed",
+              "conclusion": "skipped",
+              "started_at": "2026-11-30T09:10:27Z",
+              "completed_at": "2026-11-30T09:10:27Z"
+            }
+          ],
+          "evidence": {
+            "path": "compiler/target/batch55/full-evidence/first-run-history.json",
+            "bytes": 7245,
+            "sha256": "c4ab8d3d0b3b69382c43f81aa71660efd55ae753d9bcf7c10238bb5a92153828"
+          },
+          "reused_as_final_full": false
+        }
       },
       {
         "run_id": 46390886208,
         "head_sha": "e1a34287a6e58900d8039feaeefda0f3f4c71eb6",
         "macos": "build_cache_passed_conformance_fault_header_failed",
         "windows": "rust_suites_passed_selfhost_full_in_progress_at_correction",
-        "corrections": "compiler/validation/batch55-darwin-fault-header-2026-11-30.json"
+        "corrections": "compiler/validation/batch55-darwin-fault-header-2026-11-30.json",
+        "terminal": {
+          "status": "completed",
+          "conclusion": "cancelled",
+          "jobs": [
+            {
+              "id": 141754097787,
+              "name": "Validation tier",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-11-30T09:31:15Z",
+              "completed_at": "2026-11-30T09:31:23Z"
+            },
+            {
+              "id": 141754182241,
+              "name": "Native Windows x86_64",
+              "status": "completed",
+              "conclusion": "cancelled",
+              "started_at": "2026-11-30T09:31:25Z",
+              "completed_at": "2026-11-30T09:48:17Z"
+            },
+            {
+              "id": 141754182306,
+              "name": "Agent evaluation preparation",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-11-30T09:31:26Z",
+              "completed_at": "2026-11-30T09:31:47Z"
+            },
+            {
+              "id": 141754182381,
+              "name": "Native Linux x86_64",
+              "status": "completed",
+              "conclusion": "cancelled",
+              "started_at": "2026-11-30T09:31:26Z",
+              "completed_at": "2026-11-30T09:49:18Z"
+            },
+            {
+              "id": 141754182435,
+              "name": "Independent Linux ASan and UBSan",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-11-30T09:31:26Z",
+              "completed_at": "2026-11-30T09:32:20Z"
+            },
+            {
+              "id": 141754182445,
+              "name": "Native macOS arm64",
+              "status": "completed",
+              "conclusion": "failure",
+              "started_at": "2026-11-30T09:31:48Z",
+              "completed_at": "2026-11-30T09:36:05Z"
+            },
+            {
+              "id": 141754182614,
+              "name": "Round-five experiment evidence",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-11-30T09:31:25Z",
+              "completed_at": "2026-11-30T09:31:35Z"
+            },
+            {
+              "id": 141754184716,
+              "name": "Isolated paired performance",
+              "status": "completed",
+              "conclusion": "skipped",
+              "started_at": "2026-11-30T09:31:24Z",
+              "completed_at": "2026-11-30T09:31:23Z"
+            }
+          ],
+          "evidence": {
+            "path": "compiler/target/batch55/full-evidence-corrected/second-run-history.json",
+            "bytes": 12967,
+            "sha256": "473bad204df2275d6d8afe84ad866e57b6ad0228490edf51002d4b2a521dbf62"
+          },
+          "reused_as_final_full": false
+        }
       },
       {
         "run_id": 46393903006,
         "head_sha": "50117d4613d1476e7f7501faaa27fcb393bda6cb",
         "macos": "build_cache_and_conformance_passed_p0_write_prelude_failed",
         "workflow_status": "in_progress_at_correction",
-        "corrections": "compiler/validation/batch55-darwin-write-prelude-2026-11-30.json"
+        "corrections": "compiler/validation/batch55-darwin-write-prelude-2026-11-30.json",
+        "terminal": {
+          "status": "completed",
+          "conclusion": "cancelled",
+          "jobs": [
+            {
+              "id": 141763752147,
+              "name": "Validation tier",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-11-30T09:49:21Z",
+              "completed_at": "2026-11-30T09:49:39Z"
+            },
+            {
+              "id": 141763933746,
+              "name": "Independent Linux ASan and UBSan",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-11-30T09:49:41Z",
+              "completed_at": "2026-11-30T09:50:30Z"
+            },
+            {
+              "id": 141763933830,
+              "name": "Agent evaluation preparation",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-11-30T09:49:42Z",
+              "completed_at": "2026-11-30T09:49:58Z"
+            },
+            {
+              "id": 141763933865,
+              "name": "Round-five experiment evidence",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-11-30T09:49:41Z",
+              "completed_at": "2026-11-30T09:49:55Z"
+            },
+            {
+              "id": 141763933904,
+              "name": "Native Linux x86_64",
+              "status": "completed",
+              "conclusion": "cancelled",
+              "started_at": "2026-11-30T09:49:41Z",
+              "completed_at": "2026-11-30T10:10:29Z"
+            },
+            {
+              "id": 141763933927,
+              "name": "Native Windows x86_64",
+              "status": "completed",
+              "conclusion": "cancelled",
+              "started_at": "2026-11-30T09:49:41Z",
+              "completed_at": "2026-11-30T10:08:27Z"
+            },
+            {
+              "id": 141763933965,
+              "name": "Native macOS arm64",
+              "status": "completed",
+              "conclusion": "failure",
+              "started_at": "2026-11-30T09:50:58Z",
+              "completed_at": "2026-11-30T09:57:54Z"
+            },
+            {
+              "id": 141763935537,
+              "name": "Isolated paired performance",
+              "status": "completed",
+              "conclusion": "skipped",
+              "started_at": "2026-11-30T09:49:40Z",
+              "completed_at": "2026-11-30T09:49:39Z"
+            }
+          ],
+          "evidence": {
+            "path": "compiler/target/batch55/full-evidence-final/third-run-history.json",
+            "bytes": 11315,
+            "sha256": "8026ea853e5533174d31708baf45bac9d719383348c65da59f7129041cc56920"
+          },
+          "reused_as_final_full": false
+        }
+      },
+      {
+        "run_id": 46397077129,
+        "head_sha": "99de34682283e6002e93abdfef181a8445133b24",
+        "corrections": "compiler/validation/batch55-windows-import-2026-11-30.json",
+        "native_outcomes": {
+          "windows": "1245 cases and 17 recorded checks passed; dynamically loaded csv_support could not import sibling windows_support. CSV, dep-index and unchanged-input checks did not complete. The uncaught ModuleNotFoundError left a running checkpoint; Full failed.",
+          "linux": "Full succeeded and its complete archive/member audit passed at this exact producer.",
+          "macos": "Full succeeded and its complete archive/member audit passed at this exact producer."
+        },
+        "terminal": {
+          "status": "completed",
+          "conclusion": "failure",
+          "jobs": [
+            {
+              "id": 141775087556,
+              "name": "Validation tier",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-11-30T10:10:32Z",
+              "completed_at": "2026-11-30T10:10:41Z"
+            },
+            {
+              "id": 141775192276,
+              "name": "Agent evaluation preparation",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-11-30T10:10:43Z",
+              "completed_at": "2026-11-30T10:11:03Z"
+            },
+            {
+              "id": 141775192368,
+              "name": "Independent Linux ASan and UBSan",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-11-30T10:10:43Z",
+              "completed_at": "2026-11-30T10:11:32Z"
+            },
+            {
+              "id": 141775192372,
+              "name": "Round-five experiment evidence",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-11-30T10:10:43Z",
+              "completed_at": "2026-11-30T10:11:00Z"
+            },
+            {
+              "id": 141775192445,
+              "name": "Native Linux x86_64",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-11-30T10:10:44Z",
+              "completed_at": "2026-11-30T10:34:49Z"
+            },
+            {
+              "id": 141775192487,
+              "name": "Native macOS arm64",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-11-30T10:15:44Z",
+              "completed_at": "2026-11-30T10:46:31Z"
+            },
+            {
+              "id": 141775192496,
+              "name": "Native Windows x86_64",
+              "status": "completed",
+              "conclusion": "failure",
+              "started_at": "2026-11-30T10:10:43Z",
+              "completed_at": "2026-11-30T11:10:02Z"
+            },
+            {
+              "id": 141775195001,
+              "name": "Isolated paired performance",
+              "status": "completed",
+              "conclusion": "skipped",
+              "started_at": "2026-11-30T10:10:42Z",
+              "completed_at": "2026-11-30T10:10:41Z"
+            }
+          ],
+          "evidence": {
+            "path": "compiler/target/batch55/full-evidence-fourth/fourth-run-history.json",
+            "bytes": 5504,
+            "sha256": "4ed2c72ef6ce9b8dcb1b9bf7da326385470df813bc5675dabf4aa0520e7c05ef"
+          },
+          "reused_as_final_full": false
+        }
       }
-    ]
+    ],
+    "run_url": "https://github.com/msly/yavo/actions/runs/46408092382",
+    "conclusion": "success",
+    "finished_at": "2026-11-30T12:27:12Z",
+    "workflow_updated_at": "2026-11-30T12:27:13Z",
+    "jobs": [
+      {
+        "id": 141811554997,
+        "name": "Validation tier",
+        "status": "completed",
+        "conclusion": "success",
+        "started_at": "2026-11-30T11:18:31Z",
+        "completed_at": "2026-11-30T11:18:45Z"
+      },
+      {
+        "id": 141811703580,
+        "name": "Round-five experiment evidence",
+        "status": "completed",
+        "conclusion": "success",
+        "started_at": "2026-11-30T11:18:47Z",
+        "completed_at": "2026-11-30T11:19:00Z"
+      },
+      {
+        "id": 141811703628,
+        "name": "Native macOS arm64",
+        "status": "completed",
+        "conclusion": "success",
+        "started_at": "2026-11-30T11:18:49Z",
+        "completed_at": "2026-11-30T11:49:20Z"
+      },
+      {
+        "id": 141811703635,
+        "name": "Agent evaluation preparation",
+        "status": "completed",
+        "conclusion": "success",
+        "started_at": "2026-11-30T11:18:47Z",
+        "completed_at": "2026-11-30T11:19:10Z"
+      },
+      {
+        "id": 141811703636,
+        "name": "Native Linux x86_64",
+        "status": "completed",
+        "conclusion": "success",
+        "started_at": "2026-11-30T11:18:47Z",
+        "completed_at": "2026-11-30T11:47:54Z"
+      },
+      {
+        "id": 141811703755,
+        "name": "Independent Linux ASan and UBSan",
+        "status": "completed",
+        "conclusion": "success",
+        "started_at": "2026-11-30T11:18:47Z",
+        "completed_at": "2026-11-30T11:19:39Z"
+      },
+      {
+        "id": 141811703781,
+        "name": "Native Windows x86_64",
+        "status": "completed",
+        "conclusion": "success",
+        "started_at": "2026-11-30T11:18:48Z",
+        "completed_at": "2026-11-30T12:27:12Z"
+      },
+      {
+        "id": 141811706937,
+        "name": "Isolated paired performance",
+        "status": "completed",
+        "conclusion": "skipped",
+        "started_at": "2026-11-30T11:18:45Z",
+        "completed_at": "2026-11-30T11:18:45Z"
+      }
+    ],
+    "raw_terminal_evidence": {
+      "run-latest.json": {
+        "path": "compiler/target/batch55/full-evidence-fifth/terminal/run-latest.json",
+        "bytes": 10936,
+        "sha256": "15d14d47afeb6067bd12f1d400f7f0077d3fd953b492ebef13fd871df3c4127a"
+      },
+      "jobs-latest.json": {
+        "path": "compiler/target/batch55/full-evidence-fifth/terminal/jobs-latest.json",
+        "bytes": 33417,
+        "sha256": "9052d712c20c622fc1a3d230f3002c7ce92ad555864d9af43302e14b5cd111f5"
+      },
+      "artifacts-latest.json": {
+        "path": "compiler/target/batch55/full-evidence-fifth/terminal/artifacts-latest.json",
+        "bytes": 4279,
+        "sha256": "63027f0c2232ff5a2b2a82e70eafccb9485388cb44411543e2f04f4347bd33cd"
+      },
+      "terminal-evidence.json": {
+        "path": "compiler/target/batch55/full-evidence-fifth/terminal/terminal-evidence.json",
+        "bytes": 76283,
+        "sha256": "3e1078704f561e83146aebbb97272251e4850cad4dd0b8faf8bbbceb26a96749"
+      },
+      "final-summary.json": {
+        "path": "compiler/target/batch55/full-evidence-fifth/terminal/final-summary.json",
+        "bytes": 2765,
+        "sha256": "9fb3684b5760a65557f2539d880814e85a5badf83fe414f71a614577034ecf9d"
+      }
+    },
+    "full_archive_report": {
+      "path": "compiler/validation/batch55-full-archives-2026-11-30.json",
+      "bytes": 773122,
+      "sha256": "5695351237dc031cb8094dff42f0007f26e8743087a1eb948f2f216821526226"
+    },
+    "artifacts": {
+      "linux": {
+        "audit": {
+          "path": "compiler/target/batch55/full-evidence-fifth/native-linux.json",
+          "bytes": 2353750,
+          "sha256": "9bc39a3570854ed8b935a536b4e57dac996f441218e66aad7d26387added063a"
+        },
+        "artifact_id": 15375251921
+      },
+      "macos": {
+        "audit": {
+          "path": "compiler/target/batch55/full-evidence-fifth/native-macos.json",
+          "bytes": 1831073,
+          "sha256": "6083f4f7953b68850ce354867fe2e68fc008bee8a8f773b18d7368b974e776ac"
+        },
+        "artifact_id": 15375541915
+      },
+      "windows": {
+        "audit": {
+          "path": "compiler/target/batch55/full-evidence-fifth/native-windows.json",
+          "bytes": 1884804,
+          "sha256": "5eb36147dcf6389c986a97faca9c25a36c7b1a4e5920b3ba04419f1e6c6fe8d0"
+        },
+        "artifact_id": 15377013804
+      },
+      "sanitizers": {
+        "audit": {
+          "path": "compiler/target/batch55/full-evidence-fifth/p0-sanitizers.json",
+          "bytes": 191609,
+          "sha256": "e82475e6b1f81d19b8391be30dca5923245de5461fd9790efc6bb0b4291a883d"
+        },
+        "artifact_id": 15372792762
+      },
+      "agent-preparation": {
+        "audit": {
+          "path": "compiler/target/batch55/full-evidence-fifth/agent-preparation.json",
+          "bytes": 5154,
+          "sha256": "d429e5afb444e1a051e65e7c26ef4bd330402882f936220ce235ab0c357f36c0"
+        },
+        "artifact_id": 15373896483
+      },
+      "experiment-evidence": {
+        "audit": {
+          "path": "compiler/target/batch55/full-evidence-fifth/experiment-evidence.json",
+          "bytes": 4353,
+          "sha256": "f086fad6815f37d1f6e0a6d358729f196c12d243277402f5c6c51cdc0b70c02a"
+        },
+        "artifact_id": 15373201894
+      }
+    },
+    "native_summary": {
+      "linux": {
+        "job": {
+          "completed_job": {
+            "id": 141811703636,
+            "name": "Native Linux x86_64",
+            "head_sha": "f457b85c5b36ab035fcac982fd6365943df19758",
+            "status": "completed",
+            "conclusion": "success",
+            "started_at": "2026-11-30T11:18:47Z",
+            "completed_at": "2026-11-30T11:47:54Z"
+          },
+          "completion_qualification": {
+            "kind": "completed-success",
+            "ci_job_success": true
+          },
+          "download_receipt_sha256": "9c984fbdb1fe8e8f32cd8ca3b57803d406fc41383d651b0d839490553d2f4742",
+          "fetch_source_sha256": "93d68c10943c8ae88a95b89669c85b5589b57580e5a7ba6007bd12f0a8b69c7e"
+        },
+        "rust": {
+          "debug": {
+            "passed": 179,
+            "failed": 0,
+            "ignored": 1,
+            "measured": 0,
+            "filtered_out": 0
+          },
+          "release": {
+            "passed": 179,
+            "failed": 0,
+            "ignored": 1,
+            "measured": 0,
+            "filtered_out": 0
+          }
+        },
+        "native_rust_scope": "All Cargo tests and frozen conformance on Linux x86_64",
+        "bootstrap_cases": 1245,
+        "bootstrap_checks": 20,
+        "bootstrap_skip_count": 0,
+        "fixed_point_c_byte_identical": true,
+        "fixed_point_binary_hash_equal": true,
+        "coverage": {
+          "sources": 622,
+          "stage0_accepted": {
+            "paths": 394,
+            "unique_entry_bytes": 224,
+            "unique_module_graphs": 224
+          },
+          "selfhost_accepted": {
+            "paths": 152,
+            "unique_entry_bytes": 75,
+            "unique_module_graphs": 75
+          },
+          "stage0_rejected": 228,
+          "blocked": {
+            "paths": 242,
+            "unique_entry_bytes": 149,
+            "unique_module_graphs": 149
+          },
+          "analysis_complete": 394,
+          "unresolved_semantics": 242,
+          "accepted_profile_false_positive_paths": 0
+        },
+        "calibration": {
+          "passed": 452,
+          "failed": 0,
+          "skipped": 3
+        },
+        "originals": {
+          "patterns53": {
+            "cases": 7,
+            "passed": 7,
+            "products": 14,
+            "failed": 0
+          },
+          "patterns53_focused": {
+            "cases": 1,
+            "passed": 1,
+            "products": 4,
+            "failed": 0
+          },
+          "tuples55": {
+            "cases": 9,
+            "passed": 9,
+            "products": 14,
+            "failed": 0
+          }
+        },
+        "standard_error_executions": 288,
+        "member_counts": {
+          "outer_zip": 41707,
+          "all_entries": 76668,
+          "files_and_links": 65049,
+          "nested_tar": 34961
+        }
+      },
+      "macos": {
+        "job": {
+          "completed_job": {
+            "id": 141811703628,
+            "name": "Native macOS arm64",
+            "head_sha": "f457b85c5b36ab035fcac982fd6365943df19758",
+            "status": "completed",
+            "conclusion": "success",
+            "started_at": "2026-11-30T11:18:49Z",
+            "completed_at": "2026-11-30T11:49:20Z"
+          },
+          "completion_qualification": {
+            "kind": "completed-success",
+            "ci_job_success": true
+          },
+          "download_receipt_sha256": "b91f4ffc6be611bafb6952166411cda6716288d4a9726c857fc1a2704e914c74",
+          "fetch_source_sha256": "93d68c10943c8ae88a95b89669c85b5589b57580e5a7ba6007bd12f0a8b69c7e"
+        },
+        "rust": {
+          "debug": {
+            "passed": 157,
+            "failed": 0,
+            "ignored": 2,
+            "measured": 0,
+            "filtered_out": 0
+          },
+          "release": {
+            "passed": 157,
+            "failed": 0,
+            "ignored": 2,
+            "measured": 0,
+            "filtered_out": 0
+          }
+        },
+        "native_rust_scope": "Native compiler unit tests plus p0, alloc_check, arena, modules, index_assignment, mutref_returns, borrow_provenance, collections, fix, runtime_io_concurrency, stdlib_io, fs_create_new, selfhost_blockers, system, build_cache, conformance, harness, p0_regressions, targets, verify; selected Rust suites with explicit test-level platform boundaries",
+        "bootstrap_cases": 1245,
+        "bootstrap_checks": 20,
+        "bootstrap_skip_count": 0,
+        "fixed_point_c_byte_identical": true,
+        "fixed_point_binary_hash_equal": true,
+        "coverage": {
+          "sources": 622,
+          "stage0_accepted": {
+            "paths": 394,
+            "unique_entry_bytes": 224,
+            "unique_module_graphs": 224
+          },
+          "selfhost_accepted": {
+            "paths": 152,
+            "unique_entry_bytes": 75,
+            "unique_module_graphs": 75
+          },
+          "stage0_rejected": 228,
+          "blocked": {
+            "paths": 242,
+            "unique_entry_bytes": 149,
+            "unique_module_graphs": 149
+          },
+          "analysis_complete": 394,
+          "unresolved_semantics": 242,
+          "accepted_profile_false_positive_paths": 0
+        },
+        "calibration": {
+          "passed": 452,
+          "failed": 0,
+          "skipped": 3
+        },
+        "originals": {
+          "patterns53": {
+            "cases": 7,
+            "passed": 7,
+            "products": 14,
+            "failed": 0
+          },
+          "patterns53_focused": {
+            "cases": 1,
+            "passed": 1,
+            "products": 4,
+            "failed": 0
+          },
+          "tuples55": {
+            "cases": 9,
+            "passed": 9,
+            "products": 14,
+            "failed": 0
+          }
+        },
+        "standard_error_executions": 288,
+        "member_counts": {
+          "outer_zip": 41599,
+          "all_entries": 58330,
+          "files_and_links": 51790,
+          "nested_tar": 16731
+        }
+      },
+      "windows": {
+        "job": {
+          "completed_job": {
+            "id": 141811703781,
+            "name": "Native Windows x86_64",
+            "head_sha": "f457b85c5b36ab035fcac982fd6365943df19758",
+            "status": "completed",
+            "conclusion": "success",
+            "started_at": "2026-11-30T11:18:48Z",
+            "completed_at": "2026-11-30T12:27:12Z"
+          },
+          "completion_qualification": {
+            "kind": "completed-success",
+            "ci_job_success": true
+          },
+          "download_receipt_sha256": "16be82716784f76ca45b67f4bbf7b2737ce299de911395d6dfa5637e20493c93",
+          "fetch_source_sha256": "93d68c10943c8ae88a95b89669c85b5589b57580e5a7ba6007bd12f0a8b69c7e"
+        },
+        "rust": {
+          "debug": {
+            "passed": 147,
+            "failed": 0,
+            "ignored": 2,
+            "measured": 0,
+            "filtered_out": 0
+          },
+          "release": {
+            "passed": 147,
+            "failed": 0,
+            "ignored": 2,
+            "measured": 0,
+            "filtered_out": 0
+          }
+        },
+        "native_rust_scope": "Native compiler unit tests plus p0, alloc_check, arena, modules, index_assignment, mutref_returns, borrow_provenance, collections, fix, runtime_io_concurrency, stdlib_io, fs_create_new, selfhost_blockers, system, build_cache, conformance, harness, p0_regressions, targets, verify; selected Rust suites with explicit test-level platform boundaries",
+        "bootstrap_cases": 1245,
+        "bootstrap_checks": 20,
+        "bootstrap_skip_count": 0,
+        "fixed_point_c_byte_identical": true,
+        "fixed_point_binary_hash_equal": true,
+        "coverage": {
+          "sources": 622,
+          "stage0_accepted": {
+            "paths": 394,
+            "unique_entry_bytes": 224,
+            "unique_module_graphs": 224
+          },
+          "selfhost_accepted": {
+            "paths": 152,
+            "unique_entry_bytes": 75,
+            "unique_module_graphs": 75
+          },
+          "stage0_rejected": 228,
+          "blocked": {
+            "paths": 242,
+            "unique_entry_bytes": 149,
+            "unique_module_graphs": 149
+          },
+          "analysis_complete": 394,
+          "unresolved_semantics": 242,
+          "accepted_profile_false_positive_paths": 0
+        },
+        "calibration": {
+          "passed": 452,
+          "failed": 0,
+          "skipped": 3
+        },
+        "originals": {
+          "patterns53": {
+            "cases": 7,
+            "passed": 7,
+            "products": 14,
+            "failed": 0
+          },
+          "patterns53_focused": {
+            "cases": 1,
+            "passed": 1,
+            "products": 4,
+            "failed": 0
+          },
+          "tuples55": {
+            "cases": 9,
+            "passed": 9,
+            "products": 14,
+            "failed": 0
+          }
+        },
+        "standard_error_executions": 300,
+        "member_counts": {
+          "outer_zip": 42403,
+          "all_entries": 58900,
+          "files_and_links": 52461,
+          "nested_tar": 16497
+        }
+      }
+    },
+    "p0_sanitizers": {
+      "status": "passed",
+      "tested_commit": "f457b85c5b36ab035fcac982fd6365943df19758",
+      "ci": {
+        "run_id": 46408092382,
+        "run_url": "https://github.com/msly/yavo/actions/runs/46408092382",
+        "head_sha": "f457b85c5b36ab035fcac982fd6365943df19758",
+        "job": {
+          "id": 141811703755,
+          "run_id": 46408092382,
+          "workflow_name": "Yavo CI",
+          "head_branch": "main",
+          "run_url": "https://api.github.com/repos/msly/yavo/actions/runs/46408092382",
+          "run_attempt": 1,
+          "node_id": "CR_kwDOV3RR0c8AAAAhBKLfyw",
+          "head_sha": "f457b85c5b36ab035fcac982fd6365943df19758",
+          "url": "https://api.github.com/repos/msly/yavo/actions/jobs/141811703755",
+          "html_url": "https://github.com/msly/yavo/actions/runs/46408092382/job/141811703755",
+          "status": "completed",
+          "conclusion": "success",
+          "created_at": "2026-11-30T11:18:45Z",
+          "started_at": "2026-11-30T11:18:47Z",
+          "completed_at": "2026-11-30T11:19:39Z",
+          "name": "Independent Linux ASan and UBSan",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1,
+              "started_at": "2026-11-30T11:18:47Z",
+              "completed_at": "2026-11-30T11:18:49Z"
+            },
+            {
+              "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2,
+              "started_at": "2026-11-30T11:18:49Z",
+              "completed_at": "2026-11-30T11:18:55Z"
+            },
+            {
+              "name": "Build the exporter compiler",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3,
+              "started_at": "2026-11-30T11:18:55Z",
+              "completed_at": "2026-11-30T11:19:18Z"
+            },
+            {
+              "name": "Export current sources and validate generated C",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4,
+              "started_at": "2026-11-30T11:19:18Z",
+              "completed_at": "2026-11-30T11:19:35Z"
+            },
+            {
+              "name": "Preserve sanitizer probes, programs, and receipts",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5,
+              "started_at": "2026-11-30T11:19:35Z",
+              "completed_at": "2026-11-30T11:19:37Z"
+            },
+            {
+              "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 10,
+              "started_at": "2026-11-30T11:19:37Z",
+              "completed_at": "2026-11-30T11:19:37Z"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 11,
+              "started_at": "2026-11-30T11:19:37Z",
+              "completed_at": "2026-11-30T11:19:37Z"
+            }
+          ],
+          "check_run_url": "https://api.github.com/repos/msly/yavo/check-runs/141811703755",
+          "labels": [
+            "ubuntu-24.04"
+          ],
+          "runner_id": 1000001289,
+          "runner_name": "GitHub Actions 1000001289",
+          "runner_group_id": 0,
+          "runner_group_name": "GitHub Actions"
+        },
+        "whole_workflow_pass_claimed": false
+      },
+      "coverage": {
+        "run": {
+          "required": 50,
+          "executed": 50,
+          "passed": 50,
+          "failed": 0
+        },
+        "panic": {
+          "required": 15,
+          "executed": 15,
+          "passed": 15,
+          "failed": 0
+        }
+      },
+      "not_applicable": [],
+      "controls": {
+        "positive": 1,
+        "negative": 2,
+        "passed": 3,
+        "failed": 0,
+        "details": {
+          "clean": {
+            "kind": "positive",
+            "passed": true,
+            "exit_code": 0,
+            "required_diagnostic": null,
+            "stdout_sha256": "2e6d31a5983a91251bfae5aefa1c0a19d8ba3cf601d0e8a706b4cfa9661a6b8a",
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "address": {
+            "kind": "negative",
+            "passed": true,
+            "exit_code": 1,
+            "required_diagnostic": "AddressSanitizer: heap-use-after-free",
+            "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderr_sha256": "b5090b2648f4954a73fb3237f3e6bbb11d040e47383b464aa89f445881a7dc55"
+          },
+          "undefined": {
+            "kind": "negative",
+            "passed": true,
+            "exit_code": 1,
+            "required_diagnostic": "runtime error: signed integer overflow",
+            "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderr_sha256": "a492d529880af0187a42777dabea7ad5594e4bf8e65e7a24b79f05f50792727e"
+          }
+        }
+      }
+    },
+    "windows_gap_closure": {
+      "producer": "f457b85c5b36ab035fcac982fd6365943df19758",
+      "run_id": 46408092382,
+      "counterpart_cases": [
+        "env_invalid_utf16_high",
+        "env_invalid_utf16_low",
+        "env_unicode",
+        "stdin_write_pipe_error"
+      ],
+      "counterpart_executions": 24,
+      "native_controls": {
+        "checks": 5,
+        "receipt": {
+          "bytes": 10592,
+          "path": "D:\\a\\yavo\\yavo\\compiler\\target\\ci\\selfhost-errors\\attempt-dr7d4bl5\\native-y3lwtw05\\receipt.json",
+          "sha256": "c1195eff56d7589afa70ae4aaaa3ae2395d43afb481878167e2e52fabafeebfc"
+        },
+        "status": "passed"
+      },
+      "memory_qualification": {
+        "scope": "Windows: GetProcessMemoryInfo PeakWorkingSetSize of the retained waited-child handle; POSIX: wait4 ru_maxrss of the waited child (Python launcher floor can remain). Both are single-process OS peaks, not a process-tree sum; the measurement process does not parse the Full receipt; null and explicit reason on unavailable queries",
+        "frontend": {
+          "samples": 5,
+          "p50_seconds": 0.07799999999997453,
+          "p95_seconds": 0.07799999999997453,
+          "peak_rss_bytes": 32915456,
+          "rss_observations": 5
+        },
+        "backend_peak_process_memory_bytes": 20455424,
+        "environment_qualification": {
+          "status": "github_hosted_observation",
+          "github_hosted": true,
+          "run_id": "46408092382",
+          "run_attempt": "1",
+          "head_sha": "f457b85c5b36ab035fcac982fd6365943df19758",
+          "runner_os": "Windows",
+          "runner_arch": "X64",
+          "runner_name": "GitHub Actions 1000001290",
+          "image_os": null,
+          "image_version": null,
+          "cpu_model": "AMD64 Family 25 Model 17 Stepping 1, AuthenticAMD",
+          "cpu_model_source": "platform.processor/PROCESSOR_IDENTIFIER",
+          "cpu_count": 4,
+          "affinity": null,
+          "isolation_evidence": "separate GitHub job; no per-sample foreign-build audit",
+          "eligible_for_controlled_performance_trend": false
+        }
+      },
+      "remaining_scope": "macOS/Windows use the selected 20-suite Rust set with explicit test-level platform boundaries; this is not all-Rust parity with Linux."
+    }
   },
   "cost_experiment": {
     "status": "paused_by_user",
@@ -1336,7 +2483,7 @@
   "known_gaps": [
     "General references, multi-local-owner composite views, some inout provenance, local-owned views wrapped into Result, generic/interface/Map/Heap capabilities remain explicit boundaries.",
     "Unreachable wildcard match arm source union overreject is pre-existing in batch54; final55 audit records one positive E0303 overreject.",
-    "macOS/Windows expanded suites and native Windows controls await current Full execution; true POSIX/Linux-only preconditions remain itemized.",
+    "macOS/Windows Full executes the selected 20-suite Rust set, not every Linux Rust suite; actual Linux/POSIX-only test preconditions remain itemized. Windows Unicode/conversion, read-error counterparts and native process-memory controls passed at the final producer.",
     "io.readLine blocks the two original evaluation/inventory candidates; no original source rewrite.",
     "No provider-metered evidence for the relative-to-Rust delivery cost hypothesis; experiment paused by user."
   ],
@@ -1349,5 +2496,181 @@
     ],
     "planning_status": "Independent stage0 contracts prepared; rerank against final55 full-blocker sweep before implementation. run_fields retains map_borrow and is not an expected complete unlock."
   },
-  "implementation_commit": "c46f1acba6d314df5623e43cc7256b78c35ab4dc"
+  "implementation_commit": "c46f1acba6d314df5623e43cc7256b78c35ab4dc",
+  "implementation_identity_scope": {
+    "commit": "f457b85c5b36ab035fcac982fd6365943df19758",
+    "description": "Final Full producer inputs, including all CI corrections; local Core receipts retain their original compiler/input identities."
+  },
+  "fifth_correction_source_scope": {
+    "base_commit": "99de34682283e6002e93abdfef181a8445133b24",
+    "commit": "f457b85c5b36ab035fcac982fd6365943df19758",
+    "changed_paths": [
+      "tools/ci/csv_support.py",
+      "tools/ci/dep_support.py",
+      "tools/ci/dep_support_test.py"
+    ],
+    "unchanged_language_and_fixture_paths": [
+      "compiler/src",
+      "compiler/runtime",
+      "compiler/tests",
+      "selfhost"
+    ],
+    "language_and_fixture_diff_empty": true
+  },
+  "archive_retention": {
+    "cleanup_manifests": [
+      {
+        "path": "compiler/target/batch55/archive-cleanup-2026-11-30/manifest.json",
+        "bytes": 10762,
+        "sha256": "3a8504cfdf21c546ad8e5e74aebc45c7a8bc1b1b7edb946c6ff5d3005883c238"
+      },
+      {
+        "path": "compiler/target/batch55/archive-cleanup-fourth-native-2026-11-30/manifest.json",
+        "bytes": 3459,
+        "sha256": "c3884d4a4e3cf1065cc8f1c8bec78f34b1b90dda2e1fb1f2c85d2da62dee2876"
+      },
+      {
+        "path": "compiler/target/batch55/archive-cleanup-fifth-native-2026-11-30/manifest.json",
+        "bytes": 3905,
+        "sha256": "c330569f03fbc012aa3b4debb3549767dfda1dda0a83673ca4ecf15f774742ad"
+      }
+    ],
+    "deleted_local_copies": 14,
+    "deleted_bytes": 4184196725,
+    "scope": "Three explicit authorizations: first three cancelled-run archive copies plus fourth failed Windows ZIP; fourth Linux/macOS copies after independent fifth-run success; fifth Linux/macOS caches after their complete member audits and fresh remote identity/expiry checks. All named receipts, full audits, metadata, logs and frozen compilers remain; fifth Windows ZIP is retained.",
+    "remote_availability_checked_at_cleanup": true,
+    "retained_receipts_and_audits": true,
+    "original_archive_identities_and_recovery_links": [
+      {
+        "path": "compiler/target/batch55/full-evidence/agent-preparation/artifact.zip",
+        "artifact_id": 15361571631,
+        "run_id": 46388016200,
+        "head_sha": "c46f1acba6d314df5623e43cc7256b78c35ab4dc",
+        "bytes": 12887,
+        "sha256": "1caa1c89c1b96c404817918d408e9628d0b4602957b49243e0cd41e017e29c34",
+        "recovery_url": "https://github.com/msly/yavo/actions/runs/46388016200/artifacts/15361571631"
+      },
+      {
+        "path": "compiler/target/batch55/full-evidence/experiment-evidence/artifact.zip",
+        "artifact_id": 15361008077,
+        "run_id": 46388016200,
+        "head_sha": "c46f1acba6d314df5623e43cc7256b78c35ab4dc",
+        "bytes": 11935,
+        "sha256": "77238ce56ea576187f670f3a6e6ad094bc3fda5ff4c1c1c201d92ee492694cdf",
+        "recovery_url": "https://github.com/msly/yavo/actions/runs/46388016200/artifacts/15361008077"
+      },
+      {
+        "path": "compiler/target/batch55/full-evidence/sanitizers/artifact.zip",
+        "artifact_id": 15362170447,
+        "run_id": 46388016200,
+        "head_sha": "c46f1acba6d314df5623e43cc7256b78c35ab4dc",
+        "bytes": 4551116,
+        "sha256": "150269e9d16fdf0a2022e8a929e2b5cd859a9dece3f02ee5ba40ae0349b7291a",
+        "recovery_url": "https://github.com/msly/yavo/actions/runs/46388016200/artifacts/15362170447"
+      },
+      {
+        "path": "compiler/target/batch55/full-evidence-corrected/agent-preparation/artifact.zip",
+        "artifact_id": 15365295018,
+        "run_id": 46390886208,
+        "head_sha": "e1a34287a6e58900d8039feaeefda0f3f4c71eb6",
+        "bytes": 12885,
+        "sha256": "d2a03b5c95e3026db104a6b24e629d14fb72da1b03b90065fcb82f38f8b4ed9b",
+        "recovery_url": "https://github.com/msly/yavo/actions/runs/46390886208/artifacts/15365295018"
+      },
+      {
+        "path": "compiler/target/batch55/full-evidence-corrected/experiment-evidence/artifact.zip",
+        "artifact_id": 15365100063,
+        "run_id": 46390886208,
+        "head_sha": "e1a34287a6e58900d8039feaeefda0f3f4c71eb6",
+        "bytes": 11934,
+        "sha256": "8de0fedda7c158b03fc57a133597f618a28d904f7a709beb354857e502151b8e",
+        "recovery_url": "https://github.com/msly/yavo/actions/runs/46390886208/artifacts/15365100063"
+      },
+      {
+        "path": "compiler/target/batch55/full-evidence-corrected/sanitizers/artifact.zip",
+        "artifact_id": 15364295708,
+        "run_id": 46390886208,
+        "head_sha": "e1a34287a6e58900d8039feaeefda0f3f4c71eb6",
+        "bytes": 4551062,
+        "sha256": "88382512c9d5d77d229903330ad37524dee3d448f527ea99f2c897594108a90e",
+        "recovery_url": "https://github.com/msly/yavo/actions/runs/46390886208/artifacts/15364295708"
+      },
+      {
+        "path": "compiler/target/batch55/full-evidence-final/agent-preparation/artifact.zip",
+        "artifact_id": 15365018571,
+        "run_id": 46393903006,
+        "head_sha": "50117d4613d1476e7f7501faaa27fcb393bda6cb",
+        "bytes": 12888,
+        "sha256": "5c2310fc888b7b9f82746f96bb9ee30c5f388c340450f2bb99cd2c675790f57f",
+        "recovery_url": "https://github.com/msly/yavo/actions/runs/46393903006/artifacts/15365018571"
+      },
+      {
+        "path": "compiler/target/batch55/full-evidence-final/experiment-evidence/artifact.zip",
+        "artifact_id": 15365458495,
+        "run_id": 46393903006,
+        "head_sha": "50117d4613d1476e7f7501faaa27fcb393bda6cb",
+        "bytes": 11932,
+        "sha256": "f80e7ff5780b3b828bd73c5dd7c3fabf435b58ec6a703942ca17ecf88b53adc0",
+        "recovery_url": "https://github.com/msly/yavo/actions/runs/46393903006/artifacts/15365458495"
+      },
+      {
+        "path": "compiler/target/batch55/full-evidence-final/sanitizers/artifact.zip",
+        "artifact_id": 15364908617,
+        "run_id": 46393903006,
+        "head_sha": "50117d4613d1476e7f7501faaa27fcb393bda6cb",
+        "bytes": 4551090,
+        "sha256": "e59ceb0fde659aed695d2a3479c71e02ba51a4e3bb45f3ec142b61b5af46d784",
+        "recovery_url": "https://github.com/msly/yavo/actions/runs/46393903006/artifacts/15364908617"
+      },
+      {
+        "path": "compiler/target/batch55/fourth-windows-failure/artifact.zip",
+        "artifact_id": 15372316344,
+        "run_id": 46397077129,
+        "head_sha": "99de34682283e6002e93abdfef181a8445133b24",
+        "bytes": 1002476851,
+        "sha256": "80902e5d1ec240d7545c5fd77d01fc060e6c68b92027e9b5a0d33ad707fd7d9d",
+        "recovery_url": "https://github.com/msly/yavo/actions/runs/46397077129/artifacts/15372316344"
+      },
+      {
+        "path": "compiler/target/batch55/full-evidence-fourth/linux/artifact.zip",
+        "artifact_id": 15369975927,
+        "run_id": 46397077129,
+        "head_sha": "99de34682283e6002e93abdfef181a8445133b24",
+        "bytes": 1246514640,
+        "sha256": "a6de2750b618254e56b36a9fd72b78b81e77dc3705db2a7fd386d15ff30bc298",
+        "recovery_url": "https://github.com/msly/yavo/actions/runs/46397077129/artifacts/15369975927"
+      },
+      {
+        "path": "compiler/target/batch55/full-evidence-fourth/macos/artifact.zip",
+        "artifact_id": 15371716017,
+        "run_id": 46397077129,
+        "head_sha": "99de34682283e6002e93abdfef181a8445133b24",
+        "bytes": 322907108,
+        "sha256": "9f43cd59857d9f85ecb7ea8ea5e292254d41dbf333ffba1e403aea36a9377272",
+        "recovery_url": "https://github.com/msly/yavo/actions/runs/46397077129/artifacts/15371716017"
+      },
+      {
+        "path": "compiler/target/batch55/full-evidence-fifth/linux/artifact.zip",
+        "artifact_id": 15375251921,
+        "run_id": 46408092382,
+        "head_sha": "f457b85c5b36ab035fcac982fd6365943df19758",
+        "bytes": 1275669557,
+        "sha256": "f8a78197e090b287f47475cfb3a773fdefae94f88379d77ce22698d1473243f2",
+        "recovery_url": "https://github.com/msly/yavo/actions/runs/46408092382/artifacts/15375251921",
+        "removed_after_verified": true,
+        "removed_at_utc": "2026-11-30T12:26:29.615044+00:00"
+      },
+      {
+        "path": "compiler/target/batch55/full-evidence-fifth/macos/artifact.zip",
+        "artifact_id": 15375541915,
+        "run_id": 46408092382,
+        "head_sha": "f457b85c5b36ab035fcac982fd6365943df19758",
+        "bytes": 322900840,
+        "sha256": "b393771c0fef739aa196029418c7ababaffe9142e0486270b0767038d74af5ab",
+        "recovery_url": "https://github.com/msly/yavo/actions/runs/46408092382/artifacts/15375541915",
+        "removed_after_verified": true,
+        "removed_at_utc": "2026-11-30T12:26:29.671466+00:00"
+      }
+    ]
+  }
 }
