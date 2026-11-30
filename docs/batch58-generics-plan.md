@@ -1,6 +1,6 @@
 # 第58批：通用泛型实例化计划
 
-准备方案，尚未实施。最小交付是函数/结构模板、显式类型应用、结构化实参推断与内建 Copy/Eq/Ord 约束，复用已交付类型的布局、引用和生命周期；不建立标量专用版本。
+尚未实施。最小范围是函数/结构模板、显式应用、结构化实参推断与内建Copy/Eq/Ord约束，共用已交付类型的布局、引用和生命周期。
 
 ## 范围与候选
 
@@ -22,7 +22,7 @@
 
 先登记Resolving/Queued占位和具体签名，再解析字段或检查函数体；同key递归复用ID，新key不断扩大的多态递归以确定性预算报U0001。所有普通函数都检查，其触发的实例即使main未调用也必须检查；完全未实例化的模板体继续延迟，参数名和约束名仍在声明阶段检查。
 
-Result必须在当前Env递归解析后intern；现有`resultRefs[syntaxId]`不能把`T ! Error`的多个实例映射成同一类型。Tuple、Optional、容器和引用同走完整子类型解析。模板槽不进入布局；具体实例在移动/清理前完成字段、按值依赖和isCopy/needsDrop/containsRefMut/carriesBorrow/cloneable收敛，禁止把Resolving的默认属性当证明。队列结束后统一输出布局、生命周期原型、函数原型与函数体。
+Result在当前Env解析后intern；`resultRefs[syntaxId]`不能跨`T ! Error`实例复用。Tuple、Optional、容器和引用同走完整子类型解析。具体实例须先完成字段、按值依赖及isCopy/needsDrop/containsRefMut/carriesBorrow/cloneable收敛；模板槽不生成布局，Resolving初值不作证明。队列排空后统一输出布局、生命周期及函数原型/定义。
 
 ## 推断、调用与权限
 
@@ -30,7 +30,7 @@ Result必须在当前Env递归解析后intern；现有`resultRefs[syntaxId]`不�
 
 约束满足与具体操作能力分开：Copy使用isCopy；stage0认可Tuple递归Eq/Ord、部分Bool的Ord约束，但普通Tuple比较仍E0501、Bool排序操作仍拒绝。实例体复用原运算规则，不增加泛型专用运算或擅自放开新语义。
 
-默认参数不可移动的判定必须是`!isCopy && !consuming`，析构仍只看needsDrop。泛型推断可得到无需析构但非Copy的`?RefMut[int]`，默认参数移动仍须E0401。每个实例重建具体参数来源；Copy且不含借用的结果不因of声明给caller延长锁。借用结果继续执行第57批Slot/内容区分与多owner规则；类型替换不能绕过Result错误载荷、借用型结构实参E0301及现有RefMut位置/容器限制。
+默认参数不可移动的判定必须是`!isCopy && !consuming`，析构仍只看needsDrop。泛型推断可得到无需析构但非Copy的`?RefMut[int]`，默认参数移动仍须E0401。每个实例重建具体参数来源；Copy且不含借用的结果不因of声明给caller延长锁。借用结果沿用Slot/内容区分与多owner规则；结构借用实参仍E0301，Result错误载荷/容器限制照旧，显式RefMut注解位置与合法推断实例分开处理。
 
 ## 必须闭合的风险与验收
 
