@@ -1,22 +1,22 @@
-# Yavo 交接文档（2026-11-30，第58批：本机及Linux/Windows Core通过，macOS待重跑）
+# Yavo 交接文档（2026-12-01，第58批：本机与三平台Core通过，SH3-03完成）
 
 给下一个会话：先读第1、2、35节及 docs/sh3-roadmap.md、docs/validation-tiers.md。历史交付细节按各批验证索引查阅。
 
 ## 1. 一句话状态
 
-**第58批本机及Linux/Windows Core均123/123、辅助13/13及C/二进制固定点通过；macOS尚未执行。** 泛型函数、结构、显式类型实参与纯类型推断共用不可变环境和完整实参实例缓存；Copy/Eq/Ord约束、Result环境化、借用来源与循环重放复用共同机制。35项新合同、2项原字节unsupported升级。原稿覆盖**175→181/394（45.94%，+6）**，独立模块图**88→90/224（+2）**；622原稿字节、stage0接受集合不变，已接受原稿无回退。[58验证索引](compiler/validation/batch58-delivery-2026-11-30.json)、[机制与边界](docs/batch58-generics.md)。
+**第58批本机与Linux/Windows/macOS Core均123/123、辅助13/13及C/二进制固定点通过。** 泛型函数、结构、显式类型实参与纯类型推断共用不可变环境和完整实参实例缓存；Copy/Eq/Ord约束、Result环境化、借用来源与循环重放复用共同机制。35项新合同、2项原字节unsupported升级。原稿覆盖**175→181/394（45.94%，+6）**，独立模块图**88→90/224（+2）**；622原稿字节、stage0接受集合不变，已接受原稿无回退。[58验证索引](compiler/validation/batch58-delivery-2026-11-30.json)、[机制与边界](docs/batch58-generics.md)。
 
 最终stage2直接分类1344/1344，另3项组装分类通过（2项Core运行、1项仅stage0/1/2 check，运行留Full）；校准518/0/3。两个独立原稿Debug/Release4产物、拥有Optional循环清理1例4产物通过。stage0修复晚实例化按值环、Copy/drop属性顺序及未完成类型上的约束误收：6项Rust/26项profile控制通过，原113项P0诊断逐码逐位置一致。误收的负例只做check。[stage0证据](compiler/validation/batch58-stage0-generics-2026-11-30.json)。
 
 stage2 C **1,763,837 B**、二进制**870,664 B**，较57批分别+7.22%/+4.87%。C增量118,818 B中源函数定义占114,216 B；ELF增量40,464 B中.text占38,240 B，helper数66→66、严格重复整函数0。共享服务器时间/RSS不作性能结论，各平台CI观察与独立配对基线分开记录。[尺寸分解](compiler/validation/batch58-size-analysis-2026-11-30.json)。
 
-**SH-3工作包：完整验收0/8、剩余8；覆盖51/52批125→53/54批135→55批152→56批165→57批175→58批181/394。** SH3-03已按第52批原约定stage0范围映射7项标准、51条合同和112个历史运行产品；前序及58 Linux/Windows资格已过，仍待58 macOS实际通过，当前不计完成。SH3-01/02的拥有模式载荷隐式别名、临时投影和Optional/unit边界仍开放，原53–55/54–57窗口及未达成的58估计均保留，当前目标59；原65–66总窗口保留并标进度风险。[台账](compiler/validation/sh3-progress.json)、[验收映射](compiler/validation/batch58-sh3-closure-2026-11-30.json)。
+**SH-3工作包：完整验收1/8、剩余7；覆盖51/52批125→53/54批135→55批152→56批165→57批175→58批181/394。** SH3-03已按第52批原约定stage0范围完成：7项标准、51条合同和112个历史运行产品已映射，55 Full及56–58三平台Core资格链全部闭合。SH3-01/02的拥有模式载荷隐式别名、临时投影和Optional/unit边界仍开放，原53–55/54–57窗口及未达成的58估计均保留，当前目标59；原65–66总窗口保留并标进度风险。[台账](compiler/validation/sh3-progress.json)、[验收映射](compiler/validation/batch58-sh3-closure-2026-11-30.json)。
 
 stage0仍有已记录的精度边界：同类型同时可从inline字段与Box堆字段到达时，`of x`不能表达投影路径，转交调用保守报E0303；安全程序的历史旧接受/新拒绝证据保留，不能将固定原稿零回退扩大为全部程序无退步。[57来源审查](compiler/validation/batch57-stage0-provenance-2026-11-30.json)。方法、接口与相应Send/Sync依赖尚未交付；下一批先修复重复扫描成本，再收口共同拥有模式/临时投影机制，后续能力按完整已知阻塞集合排程，不按首错数承诺覆盖。
 
-第55批Full及第56、57批三平台Core已闭合：[56原生证据](compiler/validation/batch56-native-core-2026-11-30.json)、[57原生证据](compiler/validation/batch57-native-core-2026-11-30.json)。第58批[原生索引](compiler/validation/batch58-native-core-2026-11-30.json)绑定`0b9f79caed8c574420b5c7a54b6a3639fb0c842a`：Linux/Windows通过，macOS因GitHub arm64 runner容量等待901秒后取消，0步骤、runner ID0。工作流attempt1真实结论failure；单job重跑请求HTTP403，未创建attempt2。
+第55批Full及第56、57批三平台Core已闭合：[56原生证据](compiler/validation/batch56-native-core-2026-11-30.json)、[57原生证据](compiler/validation/batch57-native-core-2026-11-30.json)。第58批[原生索引](compiler/validation/batch58-native-core-2026-11-30.json)绑定`0b9f79caed8c574420b5c7a54b6a3639fb0c842a`：[CI](https://github.com/msly/yavo/actions/runs/46427586203)最终success，4成功/4策略跳过。实际执行为Linux/Windows attempt1、macOS attempt2；API最新attempt3沿用这些结果，不重复计算执行次数。
 
-**续验操作：** 有Actions重跑权限的操作者在[macOS作业](https://github.com/msly/yavo/actions/runs/46427586203/job/141878553849)仅重跑该job，保持producer `0b9f79c`。取得mac六份回执后，补58原生索引，并同步其在性能报告、closure、delivery、ledger和trend中的身份绑定；完整资格链成立后才可将SH3-03计为1/8。当前元数据提交不改变已测试源码；续验必须核对producer与实现文件身份，不能直接运行旧的仅接受producer HEAD的收口脚本。
+第58批首次macOS容量取消及重跑HTTP403作为历史保留，用户重跑后已解决。旧partial索引通过精确Git对象保存，当前三平台回执、性能观察、closure、delivery和台账身份同步；本次只回填资格与进度文档。
 
 第57批三平台自编译emit-c前端样本均明显高于56；每次声明扫描全程序表达式池的新增复杂度已定位。59优先做保持借用规则的索引修复和独立runner成对复测，与小程序≤200ms完整编译目标分开。[回归分析](compiler/validation/batch58-frontend-regression-2026-11-30.json)、[59完整阻塞排程](compiler/validation/batch59-selection-2026-11-30.json)。
 

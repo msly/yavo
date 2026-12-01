@@ -1,6 +1,6 @@
 {
   "schema": "yavo-sh3-progress/1",
-  "recorded_at_utc": "2026-11-30T13:52:53.715140+00:00",
+  "recorded_at_utc": "2026-12-01T07:00:43.385419+00:00",
   "baseline_commit": "f0183c07195c658de0d0fc859d79406b53893655",
   "baseline_target_completion_batches": [
     65,
@@ -74,20 +74,22 @@
         54,
         58
       ],
-      "status": "open",
-      "completed_batch": null,
-      "completion_evidence": null,
+      "status": "completed",
+      "completed_batch": 58,
+      "completion_evidence": {
+        "path": "compiler/validation/batch58-sh3-closure-2026-11-30.json",
+        "bytes": 208565,
+        "sha256": "5ac51461bf50904369ffb2daeb335065a41ed3acd444f5ecf5c34573db2e6904"
+      },
       "delivered_through_batch55": "支持范围内元数、Copy/拥有成员、解构、容器、参数/返回与析构；引用及多个本地拥有者视图边界仍需收口",
       "delivered_through_batch57": "引用、多本地来源及线性移动已完成本机资格；tuples55最终36/36无U，完整stage0范围和跨包模式载荷别名归属仍需验收闭合",
       "current_estimate_completion_batches": [
         58,
         58
       ],
-      "remaining_scope": [
-        "Successful native macOS Core58 qualification on producer0b9f79c; previous55Full/56-57Core and58Linux/Windows already passed."
-      ],
+      "remaining_scope": [],
       "closure_review": "compiler/validation/batch58-sh3-closure-2026-11-30.json",
-      "local_acceptance_status": "mapped_two_native_platforms_passed_macos_blocked",
+      "local_acceptance_status": "local_and_three_native_core_qualified",
       "scope_note": "Seven original criteria mapped to unchanged contracts; ordinary tuple moves differ from pattern-payload aliases. Unit members are a shared E0001 boundary; inferred singleton expressions are accepted, explicit singleton type annotations retain shared E0020."
     },
     {
@@ -152,8 +154,8 @@
       "completion_evidence": null
     }
   ],
-  "completed_work_packages": 0,
-  "remaining_work_packages": 8,
+  "completed_work_packages": 1,
+  "remaining_work_packages": 7,
   "total_work_packages": 8,
   "coverage_history": [
     {
@@ -237,14 +239,14 @@
       "accepted_module_graphs": 90,
       "reference_module_graphs": 224,
       "source": "compiler/validation/batch58-delivery-2026-11-30.json",
-      "qualification": "local_and_two_native_core_passed_macos_not_executed",
+      "qualification": "local_and_three_native_core_passed",
       "tested_commit": "0b9f79caed8c574420b5c7a54b6a3639fb0c842a",
       "ci_run_id": 46427586203
     }
   ],
   "current_batch": {
     "batch": 58,
-    "status": "local_and_two_native_core_passed_macos_blocked",
+    "status": "three_native_core_passed",
     "accepted_paths": 181,
     "accepted_module_graphs": 90,
     "added_paths": 6,
@@ -268,7 +270,7 @@
       "original_graphs": 2,
       "original_products": 4
     },
-    "schedule_note": "SH3-03 original local scope mapped,58 Linux/Windows passed,macOS not executed after runner capacity timeout and rerun403. Count stays0/8.01/02 missed original windows and later58 estimate; target59. Last-use scan indexing and paired validation are prioritized. Original65-66 baseline remains at risk.",
+    "schedule_note": "SH3-03 completed in58 under original stage0 scope.01/02 missed original windows and later58 estimate; current target59. Repeated last-use scan indexing and paired validation remain prioritized. Original65-66 global baseline retained and at risk.",
     "native_core_dependencies": [
       "batch55 Full completed",
       "batch56 Core completed",
@@ -276,12 +278,12 @@
     ],
     "closure_evidence": {
       "path": "compiler/validation/batch58-sh3-closure-2026-11-30.json",
-      "bytes": 204902,
-      "sha256": "9510ff4b1271da67f3f4f5c2727b646a453028865ec40b1635acc96dd6be7a10"
+      "bytes": 208565,
+      "sha256": "5ac51461bf50904369ffb2daeb335065a41ed3acd444f5ecf5c34573db2e6904"
     },
     "tested_commit": "0b9f79caed8c574420b5c7a54b6a3639fb0c842a",
     "ci_run_id": 46427586203,
-    "ci_conclusion": "failure",
+    "ci_conclusion": "success",
     "prior_native_qualifications": [
       {
         "batch": 55,
@@ -304,26 +306,16 @@
     ],
     "native_evidence": {
       "path": "compiler/validation/batch58-native-core-2026-11-30.json",
-      "bytes": 120434,
-      "sha256": "130168d87e844c7a7a93b4746c136eda48c4facb66bb26ec8efde40e51ecfa59"
+      "bytes": 163641,
+      "sha256": "75d7a891400be4f6917f942848d3334a8cad0050b02bfc5c0d7d163431e66be5"
     },
     "native_qualified_platforms": [
       "linux",
+      "macos",
       "windows"
     ],
-    "native_pending_platforms": [
-      "macos"
-    ],
-    "needs_user_action": {
-      "reason": "The macOS hosted runner was never acquired; the authorized job-only rerun request received HTTP 403 and was not accepted.",
-      "action": "An operator with GitHub Actions rerun permission must rerun only Native macOS arm64 for this same producer, then return control for its six-receipt verification.",
-      "job_url": "https://github.com/msly/yavo/actions/runs/46427586203/job/141878553849",
-      "job_id": 141878553849,
-      "head_sha": "0b9f79caed8c574420b5c7a54b6a3639fb0c842a",
-      "rerun_linux_windows": false,
-      "push_new_commit": false,
-      "automatic_further_retries": false
-    }
+    "native_pending_platforms": [],
+    "needs_user_action": null
   },
   "report_line_template": "SH-3工作包：已完成{completed}/8、剩余{remaining}；原稿覆盖：51批125/394→52批125/394→53批135/394→本批{accepted}/394。",
   "denominator_rule": "Keep original 622 source paths and the historical 394 accepted-reference denominator. Record any stage0 correctness reclassification separately; never rewrite historical coverage.",

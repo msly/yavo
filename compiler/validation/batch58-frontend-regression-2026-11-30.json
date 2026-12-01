@@ -2274,14 +2274,21 @@
   "batch58_native_followup": {
     "source_identity": {
       "path": "compiler/validation/batch58-native-core-2026-11-30.json",
-      "bytes": 120434,
-      "sha256": "130168d87e844c7a7a93b4746c136eda48c4facb66bb26ec8efde40e51ecfa59"
+      "bytes": 163641,
+      "sha256": "75d7a891400be4f6917f942848d3334a8cad0050b02bfc5c0d7d163431e66be5"
     },
     "producer_commit": "0b9f79caed8c574420b5c7a54b6a3639fb0c842a",
     "run_id": 46427586203,
-    "status": "two_platforms_passed_macos_not_executed",
+    "latest_api_run_attempt": 3,
+    "actual_execution_attempts": {
+      "linux": 1,
+      "macos": 2,
+      "windows": 1
+    },
+    "status": "three_platforms_passed",
     "qualified_platforms": [
       "linux",
+      "macos",
       "windows"
     ],
     "observations": {
@@ -2440,6 +2447,156 @@
           }
         }
       },
+      "macos": {
+        "environment_qualification": {
+          "status": "github_hosted_observation",
+          "github_hosted": true,
+          "run_id": "46427586203",
+          "run_attempt": "2",
+          "head_sha": "0b9f79caed8c574420b5c7a54b6a3639fb0c842a",
+          "runner_os": "macOS",
+          "runner_arch": "ARM64",
+          "runner_name": "GitHub Actions 1000001311",
+          "image_os": "macos15",
+          "image_version": "20261123.0558.1",
+          "cpu_model": "Apple M1 (Virtual)",
+          "cpu_model_source": "sysctl machdep.cpu.brand_string",
+          "cpu_count": 3,
+          "affinity": null,
+          "isolation_evidence": "separate GitHub job; no per-sample foreign-build audit",
+          "eligible_for_controlled_performance_trend": false
+        },
+        "frontend": {
+          "samples": 5,
+          "p50_seconds": 0.7784482920000073,
+          "p95_seconds": 0.8734047500000202,
+          "peak_rss_bytes": 44105728,
+          "rss_observations": 5
+        },
+        "backend_seconds": 16.474545708999983,
+        "backend_peak_process_memory_bytes": 274104320,
+        "memory_scope": "Windows: GetProcessMemoryInfo PeakWorkingSetSize of the retained waited-child handle; POSIX: wait4 ru_maxrss of the waited child (Python launcher floor can remain). Both are single-process OS peaks, not a process-tree sum; the measurement process does not parse the Full receipt; null and explicit reason on unavailable queries",
+        "compiler": {
+          "path": "/Users/runner/work/yavo/yavo/compiler/target/ci/selfhost/run-14uxa6u8/stages/stage2/yavo-selfhost",
+          "bytes": 801168,
+          "sha256": "31904ac49e945059a0d6fb59db9c8365a08151988130d222c8c1ccfd494f15c9"
+        },
+        "generated_c": {
+          "path": "/Users/runner/work/yavo/yavo/compiler/target/ci/selfhost/run-14uxa6u8/stages/stage3/yavo-selfhost.c",
+          "bytes": 1763463,
+          "sha256": "01e2be1bf8d7a3262fb1202d1f7907c9cc2cec6e455658b99f3f92ab848c2d11"
+        },
+        "frontend_load_observations": [
+          {
+            "before": {
+              "timestamp_utc": "2026-11-30T14:25:14.369967+00:00",
+              "load_average": [
+                6.53076171875,
+                19.16162109375,
+                11.30615234375
+              ]
+            },
+            "after": {
+              "timestamp_utc": "2026-11-30T14:25:15.150964+00:00",
+              "load_average": [
+                7.76904296875,
+                19.20849609375,
+                11.36865234375
+              ]
+            }
+          },
+          {
+            "before": {
+              "timestamp_utc": "2026-11-30T14:25:15.153243+00:00",
+              "load_average": [
+                7.76904296875,
+                19.20849609375,
+                11.36865234375
+              ]
+            },
+            "after": {
+              "timestamp_utc": "2026-11-30T14:25:15.893192+00:00",
+              "load_average": [
+                7.76904296875,
+                19.20849609375,
+                11.36865234375
+              ]
+            }
+          },
+          {
+            "before": {
+              "timestamp_utc": "2026-11-30T14:25:15.894894+00:00",
+              "load_average": [
+                7.76904296875,
+                19.20849609375,
+                11.36865234375
+              ]
+            },
+            "after": {
+              "timestamp_utc": "2026-11-30T14:25:16.748613+00:00",
+              "load_average": [
+                7.76904296875,
+                19.20849609375,
+                11.36865234375
+              ]
+            }
+          },
+          {
+            "before": {
+              "timestamp_utc": "2026-11-30T14:25:16.750052+00:00",
+              "load_average": [
+                7.76904296875,
+                19.20849609375,
+                11.36865234375
+              ]
+            },
+            "after": {
+              "timestamp_utc": "2026-11-30T14:25:17.483754+00:00",
+              "load_average": [
+                7.76904296875,
+                19.20849609375,
+                11.36865234375
+              ]
+            }
+          },
+          {
+            "before": {
+              "timestamp_utc": "2026-11-30T14:25:17.486575+00:00",
+              "load_average": [
+                7.76904296875,
+                19.20849609375,
+                11.36865234375
+              ]
+            },
+            "after": {
+              "timestamp_utc": "2026-11-30T14:25:18.361538+00:00",
+              "load_average": [
+                7.76904296875,
+                19.20849609375,
+                11.36865234375
+              ]
+            }
+          }
+        ],
+        "backend_load_observations": {
+          "before": {
+            "timestamp_utc": "2026-11-30T14:25:18.363135+00:00",
+            "load_average": [
+              7.76904296875,
+              19.20849609375,
+              11.36865234375
+            ]
+          },
+          "after": {
+            "timestamp_utc": "2026-11-30T14:25:34.843394+00:00",
+            "load_average": [
+              8.48388671875,
+              18.6279296875,
+              11.34228515625
+            ]
+          }
+        }
+      },
       "windows": {
         "environment_qualification": {
           "status": "github_hosted_observation",
@@ -2543,6 +2700,15 @@
         }
       }
     },
-    "interpretation": "Observations from distinct hosted runners; the identified source mechanisms remain unchanged. No paired causal attribution or performance recovery is claimed; macOS has no sample."
+    "interpretation": "Distinct hosted runner observations; no paired causal attribution or recovery claim. No implementation change occurred during this qualification update. This measures self-compilation emit-c, not the 200ms small-program full-compilation target."
+  },
+  "previous_batch58_native_followup": {
+    "kind": "git_blob",
+    "git_ref": "3dd6e6eea71389e2aa390d979c00ac1b79f6314c",
+    "repository_path": "compiler/validation/batch58-frontend-regression-2026-11-30.json",
+    "git_blob_oid": "7bf43199ba76375133c720e418e79ea5bfc9e5a9",
+    "bytes": 107493,
+    "sha256": "0d0ea8fa77ee19e4b3911f51f8b03451ee1977e5a702e7ed02e3b46d52df7570",
+    "json_pointer": "/batch58_native_followup"
   }
 }

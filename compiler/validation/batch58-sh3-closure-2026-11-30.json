@@ -1,20 +1,22 @@
 {
   "schema": "yavo-batch58-sh3-closure/1",
-  "recorded_at_utc": "2026-11-30T13:52:53.715140+00:00",
-  "status": "local_tuple_scope_mapped_two_native_platforms_passed_macos_blocked",
+  "recorded_at_utc": "2026-12-01T07:00:43.385419+00:00",
+  "status": "sh3_03_completed_original_stage0_scope_other_packages_open",
   "accounting": {
-    "completed_work_packages": 0,
-    "remaining_work_packages": 8,
+    "completed_work_packages": 1,
+    "remaining_work_packages": 7,
     "baseline_completion_batches": [
       65,
       66
     ],
-    "completed_package_ids": [],
+    "completed_package_ids": [
+      "SH3-03"
+    ],
     "baseline_preserved": true,
     "progress_risk": "at_risk",
     "risk_reasons": [
       "01原53–55、02原54–57窗口已延期至当前估计59，不能用58泛型部分交付填补其剩余借用机制。",
-      "03本机与Linux/Windows资格已映射，58 macOS因runner容量未执行且单作业重跑HTTP403；04方法/接口及05–08仍未完成。"
+      "SH3-03已按原约定stage0支持范围完成；04方法/接口及05–08仍未完成，自编译前端回归亦尚待修复与受控复测。"
     ],
     "forecast_policy": "保留原65–66总窗口，不随批次自动后移；当前风险记录不构成新的达成承诺。"
   },
@@ -131,7 +133,8 @@
         "status": "passed",
         "run_id": 46408092382,
         "producer_commit": "f457b85c5b36ab035fcac982fd6365943df19758",
-        "evidence": "native_qualification_chain.batch55_full"
+        "evidence": "native_qualification_chain.batch55_full",
+        "qualification_recorded": true
       },
       {
         "batch": 56,
@@ -169,14 +172,14 @@
           "macos",
           "windows"
         ],
-        "status": "blocked_macos_not_executed",
-        "qualification_recorded": false,
+        "status": "passed",
+        "qualification_recorded": true,
         "producer_commit": "0b9f79caed8c574420b5c7a54b6a3639fb0c842a",
         "run_id": 46427586203,
         "evidence": "native_qualification_chain.batch58_core"
       }
     ],
-    "satisfied": false,
+    "satisfied": true,
     "rule": "55 Full、56/57/58三平台Core均实际成功并绑定各自producer/回执后，才可将SH3-03计为完成；旧平台结果不替代新批次。"
   },
   "native_qualification_chain": {
@@ -581,34 +584,149 @@
       }
     },
     "batch58_core": {
-      "status": "blocked",
+      "status": "passed",
       "producer_commit": "0b9f79caed8c574420b5c7a54b6a3639fb0c842a",
       "run_id": 46427586203,
-      "run_attempt": 1,
+      "latest_api_run_attempt": 3,
+      "actual_execution_attempts": {
+        "linux": 1,
+        "macos": 2,
+        "windows": 1
+      },
       "run_url": "https://github.com/msly/yavo/actions/runs/46427586203",
-      "conclusion": "failure",
+      "conclusion": "success",
       "evidence": {
         "path": "compiler/validation/batch58-native-core-2026-11-30.json",
-        "bytes": 120434,
-        "sha256": "130168d87e844c7a7a93b4746c136eda48c4facb66bb26ec8efde40e51ecfa59"
+        "bytes": 163641,
+        "sha256": "75d7a891400be4f6917f942848d3334a8cad0050b02bfc5c0d7d163431e66be5"
       },
-      "qualified_platforms": [
-        "linux",
-        "windows"
-      ],
-      "pending_platforms": [
-        "macos"
-      ],
-      "macos_status": "not_executed_runner_unavailable",
-      "needs_user_action": {
-        "reason": "The macOS hosted runner was never acquired; the authorized job-only rerun request received HTTP 403 and was not accepted.",
-        "action": "An operator with GitHub Actions rerun permission must rerun only Native macOS arm64 for this same producer, then return control for its six-receipt verification.",
-        "job_url": "https://github.com/msly/yavo/actions/runs/46427586203/job/141878553849",
-        "job_id": 141878553849,
-        "head_sha": "0b9f79caed8c574420b5c7a54b6a3639fb0c842a",
-        "rerun_linux_windows": false,
-        "push_new_commit": false,
-        "automatic_further_retries": false
+      "platforms": {
+        "linux": {
+          "status": "passed",
+          "producer_attempt": 1,
+          "bootstrap": {
+            "status": "passed",
+            "passed": 123,
+            "failed": 0,
+            "total": 123,
+            "checks_passed": 13,
+            "checks_failed": 0,
+            "checks_skipped": 0,
+            "case_counts": {
+              "panic": 10,
+              "reject": 40,
+              "run": 71,
+              "shared_unsupported": 2
+            },
+            "validation_tier": "core"
+          },
+          "sweep_summary": {
+            "sources": 622,
+            "stage0_accepted": {
+              "paths": 394,
+              "unique_entry_bytes": 224,
+              "unique_module_graphs": 224
+            },
+            "selfhost_accepted": {
+              "paths": 181,
+              "unique_entry_bytes": 90,
+              "unique_module_graphs": 90
+            },
+            "stage0_rejected": 228,
+            "blocked": {
+              "paths": 213,
+              "unique_entry_bytes": 134,
+              "unique_module_graphs": 134
+            },
+            "analysis_complete": 394,
+            "unresolved_semantics": 213,
+            "accepted_profile_false_positive_paths": 0
+          }
+        },
+        "macos": {
+          "status": "passed",
+          "producer_attempt": 2,
+          "bootstrap": {
+            "status": "passed",
+            "passed": 123,
+            "failed": 0,
+            "total": 123,
+            "checks_passed": 13,
+            "checks_failed": 0,
+            "checks_skipped": 0,
+            "case_counts": {
+              "panic": 10,
+              "reject": 40,
+              "run": 71,
+              "shared_unsupported": 2
+            },
+            "validation_tier": "core"
+          },
+          "sweep_summary": {
+            "sources": 622,
+            "stage0_accepted": {
+              "paths": 394,
+              "unique_entry_bytes": 224,
+              "unique_module_graphs": 224
+            },
+            "selfhost_accepted": {
+              "paths": 181,
+              "unique_entry_bytes": 90,
+              "unique_module_graphs": 90
+            },
+            "stage0_rejected": 228,
+            "blocked": {
+              "paths": 213,
+              "unique_entry_bytes": 134,
+              "unique_module_graphs": 134
+            },
+            "analysis_complete": 394,
+            "unresolved_semantics": 213,
+            "accepted_profile_false_positive_paths": 0
+          }
+        },
+        "windows": {
+          "status": "passed",
+          "producer_attempt": 1,
+          "bootstrap": {
+            "status": "passed",
+            "passed": 123,
+            "failed": 0,
+            "total": 123,
+            "checks_passed": 13,
+            "checks_failed": 0,
+            "checks_skipped": 0,
+            "case_counts": {
+              "panic": 10,
+              "reject": 40,
+              "run": 71,
+              "shared_unsupported": 2
+            },
+            "validation_tier": "core"
+          },
+          "sweep_summary": {
+            "sources": 622,
+            "stage0_accepted": {
+              "paths": 394,
+              "unique_entry_bytes": 224,
+              "unique_module_graphs": 224
+            },
+            "selfhost_accepted": {
+              "paths": 181,
+              "unique_entry_bytes": 90,
+              "unique_module_graphs": 90
+            },
+            "stage0_rejected": 228,
+            "blocked": {
+              "paths": 213,
+              "unique_entry_bytes": 134,
+              "unique_module_graphs": 134
+            },
+            "analysis_complete": 394,
+            "unresolved_semantics": 213,
+            "accepted_profile_false_positive_paths": 0
+          }
+        }
       }
     }
   },
@@ -673,7 +791,7 @@
     {
       "id": "SH3-03",
       "name": "完整元组（按stage0已有范围）",
-      "status": "blocked_native_macos_qualification",
+      "status": "completed",
       "baseline_batches": [
         54,
         58
@@ -691,12 +809,14 @@
       "tuple55_run": 15,
       "tuple55_reject": 21,
       "current_tuple55_independent_U": 0,
-      "remaining": [
-        "第58批macOS原生Core实际通过并绑定回执；其他前序资格已闭合。"
-      ],
+      "remaining": [],
       "closure_condition": "closure_rule",
       "attribution": "公共owned pattern alias归01/02；一般Heap/方法/闭包归独立能力，沿用57路线图分工；未通过重定义标准排除Tuple自身缺口。",
-      "unit_scope": "推断(1,)受支持；(int,)类型注解双方E0020；Tuple含Unit双方E0001；空()为Unit，不是零字段Tuple。"
+      "unit_scope": "推断(1,)受支持；(int,)类型注解双方E0020；Tuple含Unit双方E0001；空()为Unit，不是零字段Tuple。",
+      "completed_batch": 58,
+      "native_qualification_complete": true,
+      "completed_at_qualification_recorded_utc": "2026-12-01T07:00:43.385419+00:00",
+      "scope_qualification": "按原约定stage0已支持范围关闭；既有C8与原型文档冲突仍单列，未改写语言行为或冻结合同。"
     },
     {
       "id": "SH3-04",
@@ -806,26 +926,27 @@
   "sh3_03_acceptance": {
     "schema": "yavo-batch58-sh3-03-acceptance-map/1",
     "recorded_at_utc": "2026-11-30T12:39:34.596490+00:00",
-    "status": "local_and_two_native_platforms_qualified_macos_blocked",
+    "status": "completed_original_stage0_scope_with_native_chain",
     "work_package": "SH3-03",
     "decision": {
       "local_scope_mapping_complete": true,
-      "native_core58_qualified": false,
+      "native_core58_qualified": true,
       "new_tuple_intrinsic_gap_found": false,
       "other_packages_closed": [],
       "basis": "按既有roadmap的Copy/拥有字段、已支持元数、已交付容器/结构组合、参数返回、投影及析构标准逐项绑定机制与实证；独立Heap/方法和公共模式别名范围沿用57明确分工，不因模型零U而判关闭。",
       "can_close_after_required_native_chain_passes": true,
-      "qualification_condition": "55 Full及56/57三平台Core已通过；58 Linux/Windows通过，macOS未执行且重跑403。整包继续0/8，待macOS实际资格。",
+      "qualification_condition": "55 Full及56/57/58三平台Core均已实际通过并分别绑定producer与回执；SH3-03按原约定stage0范围完成。",
       "prior_short_condition_superseded": "原临时映射的native Core58简写由本永久索引明确为完整依赖链，不单凭Core58孤立成功关闭。",
       "native_core58_alone_sufficient": false,
-      "required_native_chain_qualified": false
+      "required_native_chain_qualified": true,
+      "completed_batch": 58
     },
     "audit_scope": "读取既有55/57/58回执、冻结合同与当前冻结实现；只增加root授权的3输入×2编译器check-only范围控制。未构建、emit、运行新程序或扩大矩阵，未改tracked文件。",
     "qualification_layers": {
       "runtime": "历史Core记录的实际Debug/Release候选与stage0执行、stdout/stderr、alloc_check逐项复核；并保留各自producer身份。",
       "current_regression": "58最终1344项是check分类，元组相关原字节和类别均匹配；不声称这些全为58 runtime。",
       "original": "run_tuples有55双方Debug/Release真实执行；58最终sweep双方check0。",
-      "platform": "55 Full、56/57三平台Core及58 Linux/Windows已过；58 macOS未执行，当前完整工作包0/8。"
+      "platform": "55三平台Full与56/57/58三平台Core资格链闭合；当前完整工作包1/8，仅SH3-03。"
     },
     "evidence": {
       "acceptance_document": {
@@ -4489,13 +4610,21 @@
       "path": "/data1/workspace/github/workspace/yavo-batch58/compiler/target/batch58/types-probe/tuple-original-scope-audit.json",
       "bytes": 25094,
       "sha256": "d86b34a3898688a9a9fcc0843fbefe83aeca56cd621d22a74a9020beb9ea6e09"
+    },
+    "pre_completion_blocked_closure": {
+      "kind": "git_blob",
+      "git_ref": "3dd6e6eea71389e2aa390d979c00ac1b79f6314c",
+      "repository_path": "compiler/validation/batch58-sh3-closure-2026-11-30.json",
+      "git_blob_oid": "e0ba07276097e946ae6ed44d0eb5980a687757fe",
+      "bytes": 204902,
+      "sha256": "9510ff4b1271da67f3f4f5c2727b646a453028865ec40b1635acc96dd6be7a10"
     }
   },
   "scope": {
     "cost_experiment": "paused_by_user_no_api_key_gate",
     "original_mapping_changes": "仅新增本永久JSON及target辅助记录；不修改ledger、HANDOFF、docs、语言源或冻结合同。",
     "original_mapping_validation": "本次固化只读已有文件/git对象并核对身份；映射阶段新增的6项check-only范围控制已单列，无新增编译/emit/runtime矩阵。",
-    "current_update": "仅记录已取得的两平台资格、macOS容量取消和重跑403；当前0/8不变，未改写语言源、原稿、合同或历史运行产品。"
+    "current_update": "核验用户重跑产生的macOS六份回执，补齐58三平台资格并按原范围关闭SH3-03；实现源码、原稿、合同及历史运行证据均未改写。"
   },
   "acceptance_document_scope": "绑定58实施前继承的57验收标准Git快照；本报告状态更新不会重定义这7项标准。当前工作树roadmap由root同步报告状态，避免将旧hash错误绑定到其可变路径。",
   "original_scope_audit": {
