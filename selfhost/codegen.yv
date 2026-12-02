@@ -2076,7 +2076,8 @@ fn osCall(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, e
     return Value{ty: types.primitive(.Unit), name: "".toString()}
 }
 
-fn sortValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, e: Expression) -> Value {
+// The writable vector place a sorting method works on (stage0's mutable_place).
+fn sortTarget(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, e: Expression, method: str) -> Place {
     // Stage0 accepts names and field chains, but not `(v).sort()` or temporaries.
     // Indexed owned places remain outside this subset.
     var rootId = e.left
@@ -2092,12 +2093,12 @@ fn sortValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry
     }
     let rootExpr = p.expressions[rootId]
     if rootExpr.kind != .Name || (!fields && p.expressions[e.left].kind != .Name) {
-        lexer.fail(ts, e.token, "U0001", "sort requires a named vector or a field in this subset")
+        lexer.fail(ts, e.token, "U0001", format("${method} requires a named vector or a field in this subset"))
     }
     let root = localIndex(g, ts, rootExpr.token)
     if root < 0 {
-        if !fields { lexer.fail(ts, e.token, "U0001", "sort receiver is outside the selfhost subset") }
-        lexer.fail(ts, rootExpr.token, "E0010", "sort receiver is an unknown local")
+        if !fields { lexer.fail(ts, e.token, "U0001", format("${method} receiver is outside the selfhost subset")) }
+        lexer.fail(ts, rootExpr.token, "E0010", format("${method} receiver is an unknown local"))
     }
     readable(g, ts, root, e.token)
     // Invalid fields fail in stage0's receiver precheck. For a valid field path,
@@ -2106,6 +2107,11 @@ fn sortValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry
     let target = receiverPlace(&g, p, ts, &reg, e.left)
     if !g.locals[root].mutable { lexer.fail(ts, e.token, "E0014", "cannot modify a read-only value") }
     if fields { writable(g, ts, root, e.token) }
+    return target
+}
+
+fn sortValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, e: Expression) -> Value {
+    let target = sortTarget(&g, p, ts, &reg, e, "sort")
     if e.argCount != 0 { lexer.fail(ts, e.token, "E0012", "sort takes no arguments") }
     if target.ty.kind != .Vec { lexer.fail(ts, e.token, "U0001", "sort requires a Vec in this subset") }
     let elem = types.element(reg, target.ty)
@@ -2121,6 +2127,200 @@ fn sortValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry
     // Only the vector's eventual element cleanup drops the strings.
     put(&g, support.join5("yv_sort(&(", target.name, "), sizeof(", types.cType(elem), "), "))
     put(&g, support.join2(comparator, ", "))
+    put(&g, lineColumn(ts, e.token))
+    emit(&g, ");")
+    return Value{ty: types.primitive(.Unit), name: "".toString()}
+}
+
+// A closure lifted into its own static C function (stdlib contract O5). The
+// captured outer locals come first, as read-only parameters, then the closure's
+// own parameters; callers pass the captures in caps order.
+struct Lifted {
+    name: String
+    caps: Vec[int]
+}
+
+// Whether token starts a Name expression (p.nameTokens is ascending).
+fn isNameToken(p: Program, token: int) -> bool {
+    var low = 0
+    var high = p.nameTokens.len()
+    while low < high {
+        let mid = (low + high) / 2
+        if p.nameTokens[mid] < token { low = mid + 1 } else { high = mid }
+    }
+    return low < p.nameTokens.len() && p.nameTokens[low] == token
+}
+
+// The outer locals a closure body reads, in first-use order: every Name
+// expression between its first and last token that is not one of its own
+// parameters and resolves to an active local of the enclosing function.
+fn closureCaptures(g: Generator, p: Program, ts: Vec[Token], e: Expression) -> Vec[int] {
+    var caps: Vec[int] = []
+    var low = 0
+    var high = p.nameTokens.len()
+    while low < high {
+        let mid = (low + high) / 2
+        if p.nameTokens[mid] <= e.token { low = mid + 1 } else { high = mid }
+    }
+    var i = low
+    while i < p.nameTokens.len() && p.nameTokens[i] <= e.extra {
+        let token = p.nameTokens[i]
+        i += 1
+        var isParameter = false
+        for k in 0..e.nameCount {
+            if ts[p.lists[e.nameStart + k]].text == ts[token].text { isParameter = true }
+        }
+        if isParameter { continue }
+        let index = localIndex(g, ts, token)
+        if index >= 0 && !contains(caps, index) { caps.push(index) }
+    }
+    return caps
+}
+
+// Stage0 decides by position whether a name the closure binds itself is the
+// outer local; this lowering treats any such rebinding of a captured name as
+// outside its subset.
+fn closureRebinds(p: Program, ts: Vec[Token], e: Expression, name: str) -> bool {
+    var t = e.token + 1
+    while t <= e.extra {
+        if ts[t].kind == .Word && ts[t].text == name && !isNameToken(p, t) && ts[t - 1].text != "." {
+            return true
+        }
+        t += 1
+    }
+    return false
+}
+
+fn liftClosure(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, e: Expression,
+    paramTypes: []Type, result: Type, what: str) -> Lifted {
+    if e.kind != .Closure {
+        lexer.fail(ts, e.token, "E0001", format("`${what}` takes a closure here, e.g. `(a, b) => a < b`"))
+    }
+    if e.nameCount != paramTypes.len() {
+        var expected = format("${paramTypes.len()} parameters")
+        if paramTypes.len() == 1 { expected = "1 parameter".toString() }
+        lexer.fail(ts, e.token, "E0012", format("the closure for `${what}` takes ${expected} but this one has ${e.nameCount}"))
+    }
+    let caps = closureCaptures(g, p, ts, e)
+    if caps.len() + e.nameCount > 32 {
+        lexer.fail(ts, e.token, "U0001", "closures with more than 32 captured values and parameters are outside this subset")
+    }
+    for index in caps {
+        let outer = g.locals[index]
+        let outerName = ts[outer.token].text.clone()
+        if closureRebinds(p, ts, e, outerName) {
+            lexer.fail(ts, e.token, "U0001", "a closure that rebinds a name it also captures is outside the selfhost subset")
+        }
+        readable(g, ts, index, e.token)
+        if types.containsRefMut(reg, outer.ty) {
+            lexer.fail(ts, e.token, "U0001", format("a closure cannot use the `&inout` value `${outerName}` yet"))
+        }
+    }
+    let functionIndex = g.counter
+    g.counter += 1
+    let functionName = format("sh_closure_${functionIndex}")
+    var nested = Generator{result: result, file: g.file, env: g.env, instance: g.instance,
+        instanceDepth: g.instanceDepth, counter: g.counter}
+    if e.left < 0 { nested.blockEnd = lexicalBlockEnd(p, ts, e.argStart, e.argCount) }
+    var parameters = String{}
+    var unused = String{}
+    var position = 0
+    for index in caps {
+        let outer = g.locals[index]
+        declare(&nested, p, ts, reg, outer.token, outer.ty, false, !types.isCopy(reg, outer.ty), false)
+        nested.locals[position].parameter = true
+        if types.carriesBorrow(reg, outer.ty) { nested.locals[position].sources = sourceBit(position) }
+        if position > 0 { parameters.push(", ") }
+        parameters.push(format("${types.cType(outer.ty)} v_${outer.token}"))
+        unused.push(format("(void)v_${outer.token};\n"))
+        position += 1
+    }
+    for k in 0..e.nameCount {
+        let token = p.lists[e.nameStart + k]
+        let expected = paramTypes[k]
+        let written = p.typeArgs[e.typeStart + k]
+        if written.kind != .Unknown {
+            let resolved = types.resolveIn(&reg, p, ts, written, g.env)
+            if !types.same(resolved, expected) {
+                lexer.fail(ts, token, "E0001", format("this parameter of the `${what}` closure is `${types.describe(reg, ts, expected)}`, not `${types.describe(reg, ts, resolved)}`"))
+            }
+        }
+        declare(&nested, p, ts, reg, token, expected, false, true, false)
+        nested.locals[position].parameter = true
+        if types.carriesBorrow(reg, expected) { nested.locals[position].sources = sourceBit(position) }
+        if position > 0 { parameters.push(", ") }
+        parameters.push(format("${types.cType(expected)} v_${token}"))
+        unused.push(format("(void)v_${token};\n"))
+        position += 1
+    }
+    if e.left >= 0 {
+        let bodyToken = expressionStart(p, e.left)
+        let value = emitExpected(&nested, p, ts, &reg, e.left, result)
+        require(reg, ts, bodyToken, value.ty, result)
+        let returned = takeValue(&nested, reg, ts, bodyToken, value)
+        discardTemps(&nested, reg, 0)
+        emit(&nested, format("return ${returned.name};"))
+    } else {
+        let flow = emitBlock(&nested, p, ts, &reg, e.argStart, e.argCount)
+        if flow.falls && result.kind != .Unit {
+            lexer.fail(ts, e.extra, "E0013", format("this closure can reach its end without returning a value of type `${types.describe(reg, ts, result)}`"))
+        }
+    }
+    var text = String{}
+    text.push(format("static ${types.cType(result)} ${functionName}("))
+    if position == 0 { text.push("void") } else { text.push(parameters) }
+    text.push(") {\n")
+    text.push(unused)
+    text.push(take(&nested.out))
+    text.push("}\n")
+    g.comparators.push(take(&nested.comparators))
+    g.comparators.push(text)
+    g.counter = nested.counter
+    return Lifted{name: functionName, caps: caps}
+}
+
+// v.sortBy((a, b) => a < b): a stable sort where the closure says whether a goes before b.
+fn sortByValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, e: Expression) -> Value {
+    let target = sortTarget(&g, p, ts, &reg, e, "sortBy")
+    if e.argCount != 1 {
+        lexer.fail(ts, e.token, "E0012", "`sortBy` takes one argument: a closure such as `(a, b) => a < b`")
+    }
+    if target.ty.kind != .Vec {
+        lexer.fail(ts, e.token, "U0001", format("method `sortBy` on `${types.describe(reg, ts, target.ty)}` is not supported yet"))
+    }
+    let elem = types.element(reg, target.ty)
+    let closureId = p.lists[e.argStart]
+    let paramTypes: Vec[Type] = [elem, elem]
+    let lifted = liftClosure(&g, p, ts, &reg, p.expressions[closureId], paramTypes, types.primitive(.Bool), "sortBy")
+    if target.root >= 0 && contains(lifted.caps, target.root) {
+        lexer.fail(ts, p.expressions[closureId].token, "E0102",
+            format("`${ts[g.locals[target.root].token].text}` is being sorted, so the closure cannot use it"))
+    }
+    let n = g.counter
+    g.counter += 1
+    // The runtime sort asks whether element a goes before b.
+    let elemC = types.cType(elem)
+    var captured = String{}
+    var addresses = String{}
+    var j = 0
+    for index in lifted.caps {
+        let local = g.locals[index]
+        captured.push(format("*(${types.cType(local.ty)} *)c[${j}], "))
+        if j > 0 { addresses.push(", ") }
+        addresses.push(format("(void *)&${localName(local)}"))
+        j += 1
+    }
+    var tramp = String{}
+    tramp.push(format("static int sh_tramp_${n}(void *ctx, const void *a, const void *b) {\n"))
+    tramp.push("void **c = (void **)ctx;\n(void)c;\n")
+    tramp.push(format("return ${lifted.name}(${captured}*(const ${elemC} *)a, *(const ${elemC} *)b) ? -1 : 0;\n}\n"))
+    g.comparators.push(tramp)
+    var context = "NULL".toString()
+    if j > 0 {
+        emit(&g, format("void *sh_ctx_${n}[] = {${addresses}};"))
+        context = format("sh_ctx_${n}")
+    }
+    put(&g, format("yv_sort_ctx(&(${target.name}), sizeof(${elemC}), sh_tramp_${n}, ${context}, "))
     put(&g, lineColumn(ts, e.token))
     emit(&g, ");")
     return Value{ty: types.primitive(.Unit), name: "".toString()}
@@ -2161,6 +2361,14 @@ fn heapConstructor(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Re
     let callback = p.expressions[unparenthesized(p, p.lists[e.argStart])]
     if callback.kind != .Closure {
         lexer.fail(ts, e.token, "U0001", "Heap.by requires a capture-free closure in this subset")
+    }
+    if callback.left < 0 {
+        lexer.fail(ts, callback.token, "U0001", "Heap comparators must have a single expression body")
+    }
+    for k in 0..callback.nameCount {
+        if p.typeArgs[callback.typeStart + k].kind != .Unknown {
+            lexer.fail(ts, callback.token, "U0001", "typed closure parameters are outside the Heap.by subset")
+        }
     }
     if callback.nameCount != 2 {
         lexer.fail(ts, callback.token, "E0012", "a Heap comparator needs two parameters")
@@ -2390,6 +2598,8 @@ fn methodValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regist
         lexer.fail(ts, e.token, "U0001", "this standard function is outside the selfhost subset")
     }
     if name == "sort" { return sortValue(&g, p, ts, &reg, e) }
+    if name == "sortBy" { return sortByValue(&g, p, ts, &reg, e) }
+    if name == "update" && receiverTy.kind == .Map { return mapUpdateClosure(&g, p, ts, &reg, e) }
     if name == "pop" {
         let target = receiverPlace(&g, p, ts, &reg, e.left)
         readable(g, ts, target.root, e.token)
@@ -2643,6 +2853,67 @@ fn mapUpdate(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry
     put(&g, format("sh_map_set_${s}(&(${target.name}), ${takenKey.name}, ${value.name}, "))
     put(&g, lineColumn(ts, e.token))
     emit(&g, ");")
+    zeroValue(&g, reg, takenKey)
+    return Value{ty: types.primitive(.Unit), name: "".toString()}
+}
+
+// m.update(key, initial, (v) => ...): the closure runs exactly once, on the stored
+// value or on the initial one (stdlib contract section 3; a Copy value type).
+fn mapUpdateClosure(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, e: Expression) -> Value {
+    let target = receiverPlace(&g, p, ts, &reg, e.left)
+    readable(g, ts, target.root, e.token)
+    checkPlaceAccess(&g, ts, target, e.token)
+    if e.argCount != 3 {
+        lexer.fail(ts, e.token, "E0012", "`update` takes a key, an initial value and a closure, e.g. `m.update(k, 0, (n) => n + 1)`")
+    }
+    let s = mapHelper(target.ty)
+    useMap(&g, target.ty)
+    let valueType = types.element(reg, target.ty)
+    if !types.isCopy(reg, valueType) || types.carriesBorrow(reg, valueType) {
+        lexer.fail(ts, e.token, "E0001", format("`update` needs a copyable value type without borrows, and `${types.describe(reg, ts, valueType)}` is not"))
+    }
+    let reservations = g.reservations.len()
+    let reservedState = placeBorrow(&g, target)
+    let reservedValue = Value{ty: target.ty, name: String{}, root: target.root,
+        sources: reservedState.sources, origins: reservedState.origins}
+    for heldRoot in borrowRoots(g, reservedValue) { g.reservations.push(heldRoot) }
+    let keyId = p.lists[e.argStart]
+    let keyType = types.primitive(.String)
+    let key = emitExpected(&g, p, ts, &reg, keyId, keyType)
+    require(reg, ts, p.expressions[keyId].token, key.ty, keyType)
+    if key.root == target.root {
+        lexer.fail(ts, p.expressions[keyId].token, "E0403", "the key still borrows the receiver")
+    }
+    let takenKey = takeValue(&g, reg, ts, p.expressions[keyId].token, key)
+    let initialId = p.lists[e.argStart + 1]
+    let initial = emitExpected(&g, p, ts, &reg, initialId, valueType)
+    require(reg, ts, p.expressions[initialId].token, initial.ty, valueType)
+    while g.reservations.len() > reservations { let _ = g.reservations.pop() }
+    let closureId = p.lists[e.argStart + 2]
+    let paramTypes: Vec[Type] = [valueType]
+    let lifted = liftClosure(&g, p, ts, &reg, p.expressions[closureId], paramTypes, valueType, "update")
+    if target.root >= 0 && contains(lifted.caps, target.root) {
+        lexer.fail(ts, p.expressions[closureId].token, "E0102",
+            format("`${ts[g.locals[target.root].token].text}` is being updated, so the closure cannot use it"))
+    }
+    let n = g.counter
+    g.counter += 1
+    var captured = String{}
+    for index in lifted.caps {
+        captured.push(localName(g.locals[index]))
+        captured.push(", ")
+    }
+    let valueC = types.cType(valueType)
+    emit(&g, format("int64_t sh_at_${n} = sh_map_find_${s}(&(${target.name}), yv_string_view(&${takenKey.name}));"))
+    emit(&g, format("if (sh_at_${n} >= 0) {"))
+    emit(&g, format("${valueC} *sh_slot_${n} = &((sh_ment_${s} *)(${target.name}).ents.ptr)[sh_at_${n}].val;"))
+    emit(&g, format("*sh_slot_${n} = ${lifted.name}(${captured}*sh_slot_${n});"))
+    emit(&g, format("yv_string_drop(&${takenKey.name});"))
+    emit(&g, "} else {")
+    put(&g, format("sh_map_set_${s}(&(${target.name}), ${takenKey.name}, ${lifted.name}(${captured}${initial.name}), "))
+    put(&g, lineColumn(ts, e.token))
+    emit(&g, ");")
+    emit(&g, "}")
     zeroValue(&g, reg, takenKey)
     return Value{ty: types.primitive(.Unit), name: "".toString()}
 }
@@ -4183,7 +4454,7 @@ fn sliceValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registr
 fn expressionValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, id: int, expected: Type) -> Value {
     let e = p.expressions[id]
     if e.kind == .Closure || e.kind == .HeapType {
-        lexer.fail(ts, e.token, "U0001", "only a capture-free Heap.by comparator is supported here")
+        lexer.fail(ts, e.token, "U0001", "a closure is only supported as the argument of sortBy, update or Heap.by")
     }
     if e.kind == .Generic { lexer.fail(ts, e.token, "E0001", "a function with type arguments must be called") }
     if e.kind == .Call && e.left >= 0 && p.expressions[e.left].kind == .Generic {
@@ -5042,7 +5313,7 @@ fn emitStatement(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regi
         if rootToken >= 0 { assignmentRoot = localIndex(g, ts, rootToken) }
         if assignmentRoot >= 0 && !g.locals[assignmentRoot].mutable && g.locals[assignmentRoot].ty.kind != .Ref &&
             g.locals[assignmentRoot].ty.kind != .RefMut && g.locals[assignmentRoot].matchBinding == 0 && !g.locals[assignmentRoot].mapKey {
-            lexer.fail(ts, s.token, "E0014", "cannot modify a read-only value")
+            lexer.fail(ts, s.token, "E0014", "cannot assign through an immutable local or parameter")
         }
         var target = placeType(g, p, ts, reg, s.target, 0)
         if !target.indexed {

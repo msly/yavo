@@ -1,0 +1,21 @@
+struct Board {
+    items: Vec[int]
+    bonus: int
+
+    fn rank(inout self) {
+        self.items.sortBy((a, b) => a % 3 < b % 3)
+    }
+
+    fn rankBonus(inout self) {
+        let b = self.bonus
+        self.items.sortBy((x, y) => x + b > y + b)
+    }
+}
+
+fn main() {
+    var b = Board{items: [5, 3, 9, 4, 7, 1], bonus: 2}
+    b.rank()
+    for x in b.items { println(x) }
+    b.rankBonus()
+    for x in b.items { println(x) }
+}

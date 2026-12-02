@@ -1,0 +1,36 @@
+fn byKeys(keys: []int, v: inout Vec[int]) {
+    v.sortBy((a, b) => keys[a] < keys[b])
+}
+
+fn byLength(text: str, v: inout Vec[int]) {
+    v.sortBy((a, b) => text.len() * a > text.len() * b)
+}
+
+fn nearest(v: inout Vec[int], k: int) {
+    v.sortBy((a, b) => (a - k) * (a - k) < (b - k) * (b - k))
+}
+
+fn grow(n: inout int, v: inout Vec[int]) {
+    v.sortBy((a, b) => a + n < b + n)
+    n += 1
+}
+
+fn main() {
+    var v = [0, 1, 2]
+    byKeys([9, 3, 6], &v)
+    for x in v { println(x) }
+    byLength("abc", &v)
+    for x in v { println(x) }
+    var w = [10, 1, 5, 8, 3]
+    nearest(&w, 6)
+    for x in w { println(x) }
+    var n = 2
+    var z = [5, 4, 3]
+    grow(&n, &z)
+    for x in z { println(x) }
+    println(n)
+    let weight = [30, 10, 20, 5]
+    var ids = [0, 1, 2, 3]
+    ids.sortBy((a, b) => weight[a] < weight[b])
+    for i in ids { println(i) }
+}

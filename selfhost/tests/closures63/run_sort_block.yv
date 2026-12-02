@@ -1,0 +1,19 @@
+struct Player {
+    name: String
+    score: int
+}
+
+fn main() {
+    var ps: Vec[Player] = []
+    ps.push(Player{name: "cy".toString(), score: 3})
+    ps.push(Player{name: "al".toString(), score: 9})
+    ps.push(Player{name: "bo".toString(), score: 3})
+    ps.push(Player{name: "di".toString(), score: 9})
+    ps.sortBy((a, b) => {
+        if a.score != b.score { return a.score > b.score }
+        return a.name < b.name
+    })
+    for p in ps { println("${p.name} ${p.score}") }
+    ps.sortBy((a: Player, b: Player) => a.name > b.name)
+    for p in ps { println(p.name) }
+}

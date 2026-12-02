@@ -5763,11 +5763,12 @@
     },
     {
       "id": "tuple43_pair_closure_boundary",
-      "kind": "unsupported",
+      "kind": "run",
       "file": "unsupported/tuple43_pair_closure_boundary.yv",
-      "batch": "copy-tuples-unit-conversion",
-      "diagnostic": "U0001",
-      "reason": "Comparator closures must keep U0001 when tuple syntax becomes supported."
+      "batch": "closures63",
+      "stdout": "1\n",
+      "stderr": "",
+      "source_sha256": "4c19c3efd8b22750e7db1362d1feba7e38574949d9ac8394bea6973b32bd7ff4"
     },
     {
       "id": "tuple43_slice",
@@ -10337,6 +10338,372 @@
       "source_sha256": "e3f648eb006c1a96afbd5c49046a001787caf65200e8249622d7ebe75274855c",
       "stdout": "5.0\n4.5\n3.141592653589793\n1.0\n3.25\n2.5 1.0 -0.5 10.0\n0.30000000000000004\n0.3333333333333333\n100000000000000000000.0\n-0.0\ninf\n-inf\nNaN\nfalse\n3\n-3\n127\n3.5\n0.5\n0.33333334\n1.0\n1.5\n2.5\n2.25\n2.0\n3.0\n1024.0\n3.0\n6.5\n-1.0\ntrue\n2.0\n1.25|100.0|0.0000001\n4.5 0.0\n1e21\n100000000000000000000.0\n123456.789\n0.000001\n1.5e-8\n-2.5e30\n1e301\n0.1\n16777216.0\n5e-324\n",
       "batch": "floats62"
+    },
+    {
+      "id": "closures63_panic_sort_overflow",
+      "kind": "panic",
+      "file": "closures63/panic_sort_overflow.yv",
+      "source_sha256": "a6523791c3392b3177cd83b69bf7d5e5f2b4e67c0ef364a989bc82b9cdcae670",
+      "stdout": "",
+      "panic": "P-OVERFLOW",
+      "batch": "closures63"
+    },
+    {
+      "id": "closures63_panic_update_overflow",
+      "kind": "panic",
+      "file": "closures63/panic_update_overflow.yv",
+      "source_sha256": "d9c402a09800d116b2264daafc17d58f93c690aa29711f0db43b2e2d56d66fdd",
+      "stdout": "253\n",
+      "panic": "P-OVERFLOW",
+      "batch": "closures63"
+    },
+    {
+      "id": "closures63_reject_sort_arity",
+      "kind": "reject",
+      "file": "closures63/reject_sort_arity.yv",
+      "source_sha256": "d9f7bdc8b735815083532b32ac773506fc7843fa61c9c4bab2378a112284aa72",
+      "diagnostic": "E0012",
+      "reference_diagnostic": "E0012",
+      "batch": "closures63"
+    },
+    {
+      "id": "closures63_reject_sort_assign_capture",
+      "kind": "reject",
+      "file": "closures63/reject_sort_assign_capture.yv",
+      "source_sha256": "f4197d120edfb880cd1c9fa0c03921135d47632ce5b0ee25c4d58844ff28802f",
+      "diagnostic": "E0014",
+      "reference_diagnostic": "E0014",
+      "batch": "closures63"
+    },
+    {
+      "id": "closures63_reject_sort_block_wrong_result",
+      "kind": "reject",
+      "file": "closures63/reject_sort_block_wrong_result.yv",
+      "source_sha256": "cd4a96b142521000fe5e5f0457c1d571c02f949047a1504e383cc4915c2bf02c",
+      "diagnostic": "E0001",
+      "reference_diagnostic": "E0001",
+      "batch": "closures63"
+    },
+    {
+      "id": "closures63_reject_sort_immutable",
+      "kind": "reject",
+      "file": "closures63/reject_sort_immutable.yv",
+      "source_sha256": "3eb687f4dfcd5fbf93d6b3e7816a3065cdfe59f988116db0f7db499a3d1ae1f5",
+      "diagnostic": "E0014",
+      "reference_diagnostic": "E0014",
+      "batch": "closures63"
+    },
+    {
+      "id": "closures63_reject_sort_map",
+      "kind": "shared_unsupported",
+      "file": "closures63/reject_sort_map.yv",
+      "source_sha256": "f334d294df2e874b66405f5082659e48ea28b0fff749532d30b9689f19f1ef09",
+      "diagnostic": "U0001",
+      "reference_diagnostic": "U0001",
+      "batch": "closures63"
+    },
+    {
+      "id": "closures63_reject_sort_move_capture",
+      "kind": "reject",
+      "file": "closures63/reject_sort_move_capture.yv",
+      "source_sha256": "a16002a1501289523beda2ea9ab90b135b26c85134bde2451ac72da5c2e996b5",
+      "diagnostic": "E0401",
+      "reference_diagnostic": "E0401",
+      "batch": "closures63"
+    },
+    {
+      "id": "closures63_reject_sort_moved_capture",
+      "kind": "reject",
+      "file": "closures63/reject_sort_moved_capture.yv",
+      "source_sha256": "6c0da6f53d3c6066b65c64a0a93b5307966ca5f99f787b838e647b35904dba86",
+      "diagnostic": "E0402",
+      "reference_diagnostic": "E0402",
+      "batch": "closures63"
+    },
+    {
+      "id": "closures63_reject_sort_named_function",
+      "kind": "reject",
+      "file": "closures63/reject_sort_named_function.yv",
+      "source_sha256": "70cf015ca9f702d0e0bfb42cb6eaf44baed8651ae2c1aef47911cb2ff7528d6c",
+      "diagnostic": "E0001",
+      "reference_diagnostic": "E0001",
+      "batch": "closures63"
+    },
+    {
+      "id": "closures63_reject_sort_no_args",
+      "kind": "reject",
+      "file": "closures63/reject_sort_no_args.yv",
+      "source_sha256": "3aa6cd98133ac20bdef4a0c17aedae30b124cb9068559b50905ecfdef479812e",
+      "diagnostic": "E0012",
+      "reference_diagnostic": "E0012",
+      "batch": "closures63"
+    },
+    {
+      "id": "closures63_reject_sort_no_return",
+      "kind": "reject",
+      "file": "closures63/reject_sort_no_return.yv",
+      "source_sha256": "93685c6b3854968c30f15b8d782a2e0facfe88abcd45a04fcdb00c642604420f",
+      "diagnostic": "E0013",
+      "reference_diagnostic": "E0013",
+      "batch": "closures63"
+    },
+    {
+      "id": "closures63_reject_sort_not_closure",
+      "kind": "reject",
+      "file": "closures63/reject_sort_not_closure.yv",
+      "source_sha256": "bd63df2d55ef380528fd554dfe599d63b452bcc519338b3af0836b4130ef5e72",
+      "diagnostic": "E0001",
+      "reference_diagnostic": "E0001",
+      "batch": "closures63"
+    },
+    {
+      "id": "closures63_reject_sort_paren_closure",
+      "kind": "reject",
+      "file": "closures63/reject_sort_paren_closure.yv",
+      "source_sha256": "4848e6802d3e9dd7978c0bd97a19cc37bde0174a717ed15212270c4034f3dc74",
+      "diagnostic": "E0001",
+      "reference_diagnostic": "E0001",
+      "batch": "closures63"
+    },
+    {
+      "id": "closures63_reject_sort_self",
+      "kind": "reject",
+      "file": "closures63/reject_sort_self.yv",
+      "source_sha256": "a4fe9892bb78c90c9f7dfd67db112458858c70fcb6f42f3436e9d1df8dfd0071",
+      "diagnostic": "E0102",
+      "reference_diagnostic": "E0102",
+      "batch": "closures63"
+    },
+    {
+      "id": "closures63_reject_sort_two_args",
+      "kind": "reject",
+      "file": "closures63/reject_sort_two_args.yv",
+      "source_sha256": "a1c6f6b4a264e27b1f3ddbdbc9a69a9893e88464b107de1a2187e5ce4ae628d1",
+      "diagnostic": "E0012",
+      "reference_diagnostic": "E0012",
+      "batch": "closures63"
+    },
+    {
+      "id": "closures63_reject_sort_typed_mismatch",
+      "kind": "reject",
+      "file": "closures63/reject_sort_typed_mismatch.yv",
+      "source_sha256": "c63904bef65585127a3745f3e8a5aecbba20fd8f58db10ddfd9bc8e547df2736",
+      "diagnostic": "E0001",
+      "reference_diagnostic": "E0001",
+      "batch": "closures63"
+    },
+    {
+      "id": "closures63_reject_sort_unknown_name",
+      "kind": "reject",
+      "file": "closures63/reject_sort_unknown_name.yv",
+      "source_sha256": "0e53814589eae826d665d8b6841119e6554d832970585f85121ae35efef5064e",
+      "diagnostic": "E0010",
+      "reference_diagnostic": "E0010",
+      "batch": "closures63"
+    },
+    {
+      "id": "closures63_reject_sort_wrong_result",
+      "kind": "reject",
+      "file": "closures63/reject_sort_wrong_result.yv",
+      "source_sha256": "51c8214e42e74a455f24c395281828eb21abd771e6b4d75b87ff45606a66dd4e",
+      "diagnostic": "E0001",
+      "reference_diagnostic": "E0001",
+      "batch": "closures63"
+    },
+    {
+      "id": "closures63_reject_stored_closure",
+      "kind": "shared_unsupported",
+      "file": "closures63/reject_stored_closure.yv",
+      "source_sha256": "9ebfc4ffa19bdb5d7009ec16023b4372b78e805b1f108dfa85feb0cc7e52c819",
+      "diagnostic": "U0001",
+      "reference_diagnostic": "U0001",
+      "batch": "closures63"
+    },
+    {
+      "id": "closures63_reject_update_args",
+      "kind": "reject",
+      "file": "closures63/reject_update_args.yv",
+      "source_sha256": "01378ecbe7f76e4a59d71088f6243ce13c57fd4ceaecb383c0ceb32db3231287",
+      "diagnostic": "E0012",
+      "reference_diagnostic": "E0012",
+      "batch": "closures63"
+    },
+    {
+      "id": "closures63_reject_update_arity",
+      "kind": "reject",
+      "file": "closures63/reject_update_arity.yv",
+      "source_sha256": "41245d749edc07f1a22fc7634ed35a9cccf96a9faf1fff3de08a848e9df68f0c",
+      "diagnostic": "E0012",
+      "reference_diagnostic": "E0012",
+      "batch": "closures63"
+    },
+    {
+      "id": "closures63_reject_update_immutable",
+      "kind": "reject",
+      "file": "closures63/reject_update_immutable.yv",
+      "source_sha256": "e963cb44d232e6b02ccd040d1b48ccfe83e7d9646c1591495c63e1686e789002",
+      "diagnostic": "E0014",
+      "reference_diagnostic": "E0014",
+      "batch": "closures63"
+    },
+    {
+      "id": "closures63_reject_update_key_use",
+      "kind": "reject",
+      "file": "closures63/reject_update_key_use.yv",
+      "source_sha256": "76883cbbccae084eff50babd5eb7db377b7c14a8fe812abe0d490d90112f5ede",
+      "diagnostic": "E0403",
+      "reference_diagnostic": "E0403",
+      "batch": "closures63"
+    },
+    {
+      "id": "closures63_reject_update_moved_key",
+      "kind": "reject",
+      "file": "closures63/reject_update_moved_key.yv",
+      "source_sha256": "ca3a289e692a79fb8192d1ba3a2897ba1c41431511ce8f3886f2263d75f50c53",
+      "diagnostic": "E0402",
+      "reference_diagnostic": "E0402",
+      "batch": "closures63"
+    },
+    {
+      "id": "closures63_reject_update_self",
+      "kind": "reject",
+      "file": "closures63/reject_update_self.yv",
+      "source_sha256": "62b20e3373f1964f090bab4062fb2f298476c68caeba711b93470f98b8f4275c",
+      "diagnostic": "E0102",
+      "reference_diagnostic": "E0102",
+      "batch": "closures63"
+    },
+    {
+      "id": "closures63_reject_update_str_key",
+      "kind": "reject",
+      "file": "closures63/reject_update_str_key.yv",
+      "source_sha256": "fe5660e43aaa88d8a2eb2ed8339a52154b8f9c74a0bae9e89a42ae2ac4bb9e63",
+      "diagnostic": "E0001",
+      "reference_diagnostic": "E0001",
+      "batch": "closures63"
+    },
+    {
+      "id": "closures63_reject_update_typed_mismatch",
+      "kind": "reject",
+      "file": "closures63/reject_update_typed_mismatch.yv",
+      "source_sha256": "632cf220b4b6cd57bbff72752cc6d0b0e28a9e3df10c07bc21b6733b011ee8fd",
+      "diagnostic": "E0001",
+      "reference_diagnostic": "E0001",
+      "batch": "closures63"
+    },
+    {
+      "id": "closures63_reject_update_wrong_result",
+      "kind": "reject",
+      "file": "closures63/reject_update_wrong_result.yv",
+      "source_sha256": "eb3f67fca13503d9ab624b0f4adaabac4dfce2b279c7eabcf30e1244c4050aa9",
+      "diagnostic": "E0001",
+      "reference_diagnostic": "E0001",
+      "batch": "closures63"
+    },
+    {
+      "id": "closures63_run_sort_block",
+      "kind": "run",
+      "file": "closures63/run_sort_block.yv",
+      "source_sha256": "842a872b1c115909783d06b069b0b46e1a53fa13b46d61b0472e0908425f9fee",
+      "stdout": "al 9\ndi 9\nbo 3\ncy 3\ndi\ncy\nbo\nal\n",
+      "batch": "closures63"
+    },
+    {
+      "id": "closures63_run_sort_calls",
+      "kind": "run",
+      "file": "closures63/run_sort_calls.yv",
+      "source_sha256": "08fcbc85a835285d41f5aa39106bd646fcaf67826acaab08e1d8bfedc5f0672f",
+      "stdout": "ink 1\npad 2\npen 3\ncmp pad ink\ncmp pen ink\ncmp pen pad\n0\nink\npad\npen\n",
+      "batch": "closures63"
+    },
+    {
+      "id": "closures63_run_sort_capture",
+      "kind": "run",
+      "file": "closures63/run_sort_capture.yv",
+      "source_sha256": "d0702e781c6b68ced1e2059a5427617d3733a21c48d6c06468d642e12dd76d5c",
+      "stdout": "1\n2\n0\n2\n1\n0\n5\n8\n3\n10\n1\n3\n4\n5\n3\n3\n1\n2\n0\n",
+      "batch": "closures63"
+    },
+    {
+      "id": "closures63_run_sort_field",
+      "kind": "run",
+      "file": "closures63/run_sort_field.yv",
+      "source_sha256": "75c97ced635fda8f8bf79e2d0208583b3ff2e4e1d445e68d63b9047ac7990358",
+      "stdout": "3\n9\n4\n7\n1\n5\n9\n7\n5\n4\n3\n1\n",
+      "batch": "closures63"
+    },
+    {
+      "id": "closures63_run_sort_floats",
+      "kind": "run",
+      "file": "closures63/run_sort_floats.yv",
+      "source_sha256": "e01659ada4c182f796e889a1e097fc9ff22530f6066149969da744fb07e13915",
+      "stdout": "-1.0\n0.5\n2.5\n9.75\n9.75\n2.5\n0.5\n-1.0\n0.25\n1.5\n3.0\n",
+      "batch": "closures63"
+    },
+    {
+      "id": "closures63_run_sort_generic",
+      "kind": "run",
+      "file": "closures63/run_sort_generic.yv",
+      "source_sha256": "8b52f88e66c4ada6d27192f633ecd0fcd30129d91e89cab18ba7992a139bb8ce",
+      "stdout": "3\n1\n2\ny\nx\n",
+      "batch": "closures63"
+    },
+    {
+      "id": "closures63_run_sort_int",
+      "kind": "run",
+      "file": "closures63/run_sort_int.yv",
+      "source_sha256": "9953f4ea1c44265cad5e5091afd6fb0fada00bb596e22fcad1012e39d77eee34",
+      "stdout": "1\n2\n2\n5\n7\n9\n9\n7\n5\n2\n2\n1\n1\n",
+      "batch": "closures63"
+    },
+    {
+      "id": "closures63_run_sort_loops",
+      "kind": "run",
+      "file": "closures63/run_sort_loops.yv",
+      "source_sha256": "e2b0af4f2d6b5f78e5240e143dc5b22179478df43606c9e71d684d171486aad4",
+      "stdout": "10\n20\n30\n3\n2\n1\n0\n2\n1\n3\n2\n1\n",
+      "batch": "closures63"
+    },
+    {
+      "id": "closures63_run_sort_nested",
+      "kind": "run",
+      "file": "closures63/run_sort_nested.yv",
+      "source_sha256": "b1361a6d3b247651dac297f77b46176af13984d83d94f0852a52ef61fccd0b17",
+      "stdout": "3\n2\n1\n",
+      "batch": "closures63"
+    },
+    {
+      "id": "closures63_run_sort_stable",
+      "kind": "run",
+      "file": "closures63/run_sort_stable.yv",
+      "source_sha256": "a250fc61e4b799e459748d93b569307fdd2bbb817586e6216fda2a915610f378",
+      "stdout": "0 e0\n0 e3\n0 e6\n1 e1\n1 e4\n1 e7\n2 e2\n2 e5\n2 e8\n2 e2\n2 e5\n2 e8\n1 e1\n1 e4\n1 e7\n0 e0\n0 e3\n0 e6\n",
+      "batch": "closures63"
+    },
+    {
+      "id": "closures63_run_sort_strings",
+      "kind": "run",
+      "file": "closures63/run_sort_strings.yv",
+      "source_sha256": "8f89d5c7c1bb78a15cc6cff4edee4cf21e92b2591ee7763d783d776699988d43",
+      "stdout": "bb\na\nccc\ndd\ndd\nccc\nbb\na\n",
+      "batch": "closures63"
+    },
+    {
+      "id": "closures63_run_update_basic",
+      "kind": "run",
+      "file": "closures63/run_update_basic.yv",
+      "source_sha256": "098779384b8749ec327c2a935c49cd0cb184d820866897a4452797def6170d9c",
+      "stdout": "12\n13\n5\n2\n1\nfalse\ntrue\n",
+      "batch": "closures63"
+    },
+    {
+      "id": "closures63_unsupported_closure_rebind",
+      "kind": "unsupported",
+      "file": "closures63/unsupported_closure_rebind.yv",
+      "source_sha256": "32273663441fe2119a80e161c9984f0e69c5d51bdcc061dac15599c7962bb9d9",
+      "diagnostic": "U0001",
+      "batch": "closures63",
+      "reason": "Stage0 accepts a closure that rebinds a name it also captures; this subset keeps U0001."
     }
   ],
   "promotions": [
@@ -11417,6 +11784,17 @@
       "baseline_commit": "47a83cea54881f5d4efc580ff153352f1f3b6041",
       "source_sha256": "9b83d71b3699e7f6f747992964f87dfaa941437b1567e8a4d5663cf1702487d9",
       "reason": "min and max on floating-point values are accepted now; the program is unchanged."
+    },
+    {
+      "previous_id": "tuple43_pair_closure_boundary",
+      "previous_file": "unsupported/tuple43_pair_closure_boundary.yv",
+      "previous_kind": "unsupported",
+      "id": "tuple43_pair_closure_boundary",
+      "file": "unsupported/tuple43_pair_closure_boundary.yv",
+      "kind": "run",
+      "baseline_commit": "8ecdb30afef1cbf780764a189c3b03fbd69abd38",
+      "source_sha256": "4c19c3efd8b22750e7db1362d1feba7e38574949d9ac8394bea6973b32bd7ff4",
+      "reason": "sortBy closures are accepted now; the program is unchanged."
     }
   ],
   "contract_refinements": [

@@ -1,0 +1,12 @@
+fn main() {
+    var v = [5, 2, 9, 1, 7, 2]
+    v.sortBy((a, b) => a < b)
+    for x in v { println(x) }
+    v.sortBy((a, b) => a > b)
+    for x in v { println(x) }
+    var empty: Vec[int] = []
+    empty.sortBy((a, b) => a < b)
+    var one = [4]
+    one.sortBy((a, b) => a < b)
+    println(empty.len() + one.len())
+}

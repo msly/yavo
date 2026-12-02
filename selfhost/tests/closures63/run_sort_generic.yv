@@ -1,0 +1,12 @@
+fn shuffle[T](v: inout Vec[T], flip: bool) {
+    v.sortBy((a, b) => flip)
+}
+
+fn main() {
+    var n = [3, 1, 2]
+    shuffle(&n, false)
+    for x in n { println(x) }
+    var s = ["x".toString(), "y".toString()]
+    shuffle(&s, true)
+    for x in s { println(x) }
+}

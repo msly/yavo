@@ -1,0 +1,17 @@
+struct Entry {
+    key: int
+    tag: String
+}
+
+fn main() {
+    var items: Vec[Entry] = []
+    var i = 0
+    while i < 9 {
+        items.push(Entry{key: i % 3, tag: format("e${i}")})
+        i += 1
+    }
+    items.sortBy((a, b) => a.key < b.key)
+    for it in items { println("${it.key} ${it.tag}") }
+    items.sortBy((a, b) => a.key > b.key)
+    for it in items { println("${it.key} ${it.tag}") }
+}

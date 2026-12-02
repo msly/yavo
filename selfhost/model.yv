@@ -136,7 +136,10 @@ pub enum ExprKind {
 // A Jump is `return [value]`, `break` or `continue` in a match arm, `??`
 // fallback or catch handler: token is the keyword and left is the value or -1.
 // HeapType keeps its explicit type in annotation. A Closure has its parameter
-// tokens at nameStart/nameCount and its single expression body in left.
+// tokens at nameStart/nameCount, one TypeRef per parameter at typeArgs[typeStart..]
+// (kind Unknown when untyped), and either its expression body in left or, when
+// left is -1, a block body whose statements are in args. extra is the closure's
+// last token (the closing brace of a block body).
 pub struct Expression {
     kind: ExprKind
     token: int
@@ -150,6 +153,7 @@ pub struct Expression {
     argCount: int = 0
     nameStart: int = 0
     nameCount: int = 0
+    typeStart: int = -1
 }
 
 // A text part uses token's decoded text and expr=-1. A value part keeps its

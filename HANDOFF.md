@@ -603,6 +603,32 @@ YAVO_UPDATE_BASELINE=1 cargo test --locked --offline --test conformance   # 有�
 
 **已知差异（可接受）。** 多错误文件（如 `compiler/tests/p0/errors_floats.yv`）首个诊断码可能与 stage0 不同（selfhost 先报签名/声明类，stage0 按位置）；诊断列号使用 selfhost 自己的锚点（运算符/表达式起点），不与 stage0 逐列比较。`12abcE+3` 这类“非法后缀后跟指数”的输入保持冻结诊断期望（`invalid integer literal`，范围 `12abcE`），与 stage0 的文字不同、错误码都是 E0020。
 
-**遗留问题（非本批引入，Full 档里程碑前要处理）。** 用候选模式（`selfhost_diagnostics.py --candidate`）跑 `diagnostics50` 的 98 项，97 项通过；`immutable_assignment` 不通过：第 57 批起 `let` 局部的赋值报“cannot modify a read-only value”，冻结期望仍是旧文案“cannot assign through an immutable local or parameter”（E0014、位置一致，只是消息不同）。用方法批的二进制同样失败，所以不是浮点引入的；Full 档在批 57 之后没有跑过，所以一直没暴露。
+**遗留问题（非本批引入；已在第 40 节修复）。** 用候选模式（`selfhost_diagnostics.py --candidate`）跑 `diagnostics50` 的 98 项，97 项通过；`immutable_assignment` 不通过：第 57 批起 `let` 局部的赋值报“cannot modify a read-only value”，冻结期望仍是旧文案“cannot assign through an immutable local or parameter”（E0014、位置一致，只是消息不同）。用方法批的二进制同样失败，所以不是浮点引入的；Full 档在批 57 之后没有跑过，所以一直没暴露。
 
 **不在本批。** `totalCmp`（需要 `Ordering`，与 `sortBy` 闭包同批）、闭包、浮点作 Map 值、`Vec[f64].join` 等 Vec 方法、`match` 浮点模式。下一批：闭包与 `sortBy`。
+
+## 40. 阶段 B 第四批：闭包与 `sortBy`（2026-12-02）
+
+按既定顺序做闭包；编译器自己的源码仍不使用闭包，所有行为以 stage0 为裁判。批次标签 `closures63`。
+
+**先修的遗留问题。** 第 39 节记录的 `immutable_assignment` 冻结诊断不一致：赋值给 `let` 局部时 selfhost 报“cannot modify a read-only value”，冻结期望是“cannot assign through an immutable local or parameter”（E0014，位置一致）。已把 Assign 处的文案恢复为冻结文案；`selfhost_diagnostics.py --candidate` 现在 98/98、文本 80/80、补充 8/8。
+
+**新增能力。**
+- 闭包字面量只能直接作为 `Vec.sortBy`、`Map.update`、`Heap.by` 的实参。参数可不写类型或写类型（必须等于期望类型，E0001）；参数个数 E0012；表达式体按期望返回类型检查（E0001）；块体必须每条路径都终止（E0013）。具名函数、带括号的闭包是 E0001；存成变量的闭包（`let f = ...`）在两个编译器里都是 U0001。
+- 捕获：闭包体里指向外层局部的自由变量是捕获，变成提升后 C 函数的只读形参；拥有型值只借用不移动。赋值捕获 E0014，移出拥有型捕获 E0401，使用已移动的捕获 E0402，`&inout` 值 U0001。
+- `v.sortBy((a, b) => a < b)`：接收者必须是可写位置，Vec 以外 U0001，一个实参（E0012），闭包回答“a 是否排在 b 前”；稳定归并排序，对任何比较器（`<=`、恒真）都终止，结果与 stage0 一致；闭包里用到正被排序的向量是 E0102；浮点、String、带字段的结构体等 Vec 元素都有用例。
+- `m.update(key, init, (n) => ...)`：仅 `Map[String, int/bool/byte]`；key 不存在时从 `init` 起算再应用闭包（首次得到 `init` 的闭包结果）；key/init 用到 map 是 E0403，闭包用到 map 是 E0102；闭包里的整数溢出与普通运算一样 panic。
+
+**实现落点。** `model.yv`：`Expression.typeStart`；闭包布局写在注释里（参数名 token 在 `nameStart/nameCount`，类型在 `typeArgs[typeStart..]`，未写类型记 `Unknown`，表达式体放 `left`，块体语句放 `args` 且 `left == -1`，`extra` 为闭包最后一个 token）。`parser.yv`：`closure()` 支持类型与块体。`codegen.yv`：`liftClosure`（预扫描 `p.nameTokens` 范围确定捕获，嵌套 `Generator` 生成 `static ... sh_closure_N(...)` 放进 `g.comparators`）、`sortByValue`（`sortTarget`/`sortValue` 拆分，C 端复用 `yv_sort_ctx` 的上下文比较器 + 蹦床）、`mapUpdateClosure`；`heapConstructor` 对块体/带类型闭包给 U0001。运行时未改。
+
+**验证。**
+- 对照裁判：约 60 个小程序逐项对比 stage0 的“接受/拒绝、首个诊断码、运行输出”，除故意的“重绑定捕获名”（见下）外全部一致。
+- 新夹具 42 个，在 `selfhost/tests/closures63/`（run 12、panic 2、reject 25 个与 stage0 同码、共同 U0001 2、unsupported 1）；`tuple43_pair_closure_boundary` 以原稿提升为 run 并记入 `promotions`；`closures63` 已加入 `calibrate_subset.py` 的 `POST_FREEZE_BATCHES`。诊断冻结体系不需要新的提升层。
+- 新旧自举编译器在 622 个原稿上：0 回归，新增接受 14 个（stage0 也接受），16 个改变的拒绝都是 U0001 的位置或措辞变化（含 `totalCmp`）。
+- 种子已更新（本批源码没有使用闭包）。
+
+**已知差异（可接受）。** 闭包体里重新声明一个与捕获同名的局部（`let q = a` 而外层有 `q`）stage0 接受，selfhost 给 U0001（`unsupported_closure_rebind`）；`Map.update` 只支持 int/bool/byte 值，Map[String, Vec]/f64 值是 U0001。多错误文件的首个诊断码可能与 stage0 不同，沿用第 39 节的说明。
+
+**明确推迟：`Ordering` / `totalCmp`。** 需要内置枚举，用户类型还需要 `Ord` 接口，所以与“接口”一起做（或做成接口之前的一个小步）。因此 `a.totalCmp(b)` 目前仍是 U0001，`Vec[f64]` 排序请用 `sortBy((a, b) => a < b)`。
+
+**不在本批。** 存储、返回、逃逸的闭包；`Map.update` 以外的 Map 回调方法；`Heap.by` 带捕获/块体/类型参数；`totalCmp`。下一批：Map/Set（更完整的 API 与遍历）。

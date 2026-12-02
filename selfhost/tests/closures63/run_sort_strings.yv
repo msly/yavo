@@ -1,0 +1,8 @@
+fn main() {
+    let owner = "k".toString()
+    var names = ["bb".toString(), "a".toString(), "ccc".toString(), "dd".toString()]
+    names.sortBy((x, y) => x.len() + owner.len() < y.len() || (x.len() == y.len() && x < y))
+    for n in names { println(n) }
+    names.sortBy((x, y) => x > y)
+    for n in names { println(n) }
+}

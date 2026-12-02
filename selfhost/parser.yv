@@ -489,7 +489,7 @@ fn interpolatedString(s: inout State, ts: Vec[Token]) -> int {
 }
 
 // The same lookahead as stage0: a parenthesized header immediately followed
-// by => is a closure, not a tuple expression. Closures remain unsupported.
+// by => is a closure, not a tuple expression.
 fn closureAhead(s: State, ts: Vec[Token]) -> bool {
     var depth = 0
     var i = s.pos
@@ -512,22 +512,31 @@ fn closureAhead(s: State, ts: Vec[Token]) -> bool {
 fn closure(s: inout State, ts: Vec[Token]) -> int {
     let token = expect(&s, ts, "(")
     var names: Vec[int] = []
+    var declared: Vec[TypeRef] = []
     while !at(s, ts, ")") {
         names.push(identifier(&s, ts))
-        if at(s, ts, ":") {
-            syntax(s, ts, "U0001", "typed closure parameters are outside the selfhost subset")
+        if eat(&s, ts, ":") {
+            declared.push(typeName(&s, ts))
+        } else {
+            declared.push(TypeRef{kind: .Unknown, elementKind: .Unknown})
         }
         if !eat(&s, ts, ",") { break }
     }
     expect(&s, ts, ")")
     expect(&s, ts, "=>")
+    var id = -1
     if at(s, ts, "{") {
-        syntax(s, ts, "U0001", "block closures are outside the selfhost subset")
+        let block = parseBlock(&s, ts)
+        id = pushList(&s, .Closure, token, -1, block)
+    } else {
+        let body = parseExpression(&s, ts)
+        id = pushExpr(&s, .Closure, token, body, -1)
     }
-    let body = parseExpression(&s, ts)
-    let id = pushExpr(&s, .Closure, token, body, -1)
     s.expressions[id].nameStart = store(&s, names)
     s.expressions[id].nameCount = names.len()
+    s.expressions[id].typeStart = s.typeArgs.len()
+    for item in declared { s.typeArgs.push(item) }
+    s.expressions[id].extra = s.pos - 1
     return id
 }
 

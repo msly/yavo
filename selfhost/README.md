@@ -27,8 +27,8 @@ The compiler sources were rewritten into a *bootstrap dialect*: a strict
 subset of the stage0 language that the compiler itself implements (see
 [decision 20–24](../docs/decisions.md)). It is not yet the default compiler:
 stage0 accepts far more of the language (general owned Optionals,
-mutable/reference iteration, float formatting, methods, generics, broader
-Map/Set APIs, general closures and threads).
+mutable/reference iteration, generic methods, broader Map/Set APIs,
+stored or escaping closures, interfaces and threads).
 Batch 49 adds a native ordinary `build`/`run` entrypoint in Yavo, using the
 already-installed locked backend and an embedded runtime header. Seven public
 system interfaces cover environment values, host identity, temporary directories,
@@ -738,7 +738,8 @@ diagnostic data and multi-error recovery remain future work.
 | Literals | Decimal, hexadecimal, binary and octal integers with supported separators, decimal `f64`/`f32` literals (fraction and/or exponent), including negative `INT64_MIN`; contextual byte-range integers, single-quoted ASCII byte literals and seven escapes, booleans, unit, non-interpolated UTF-8 strings with supported escapes and NUL; vector literals with contextual or first-element type inference |
 | Functions | Typed parameters and supported return types, forward calls and recursion; ordinary owned parameters borrow read-only; sink parameters take ownership of supported owning types while Copy inputs remain copies; inout with `&variable`/`&variable.field`; borrowed str/Vec[str]/slice returns require `of` sources and cannot name sink parameters |
 | Methods | `fn` members of non-generic structs and enums (`pub fn` for export): `self` (read-only), `inout self`, `sink self` and static functions; `recv.m(args)` and `Type.f(args)` (also `module.Type.f(args)`), `self` as a reserved word inside methods; user methods win over builtin names; an `inout self` receiver is reserved two-phase while the arguments run (reads allowed, writes/views into it are E0403); generic methods, methods of generic types and indexed `inout` receivers are U0001 |
-| Floats | `f64` and `f32`: decimal literals with `.digit` and/or an exponent (an integer literal takes the float type of its context or neighbour), `+ - * /`, unary minus, IEEE comparisons, `+= -= *= /=`, conversions `f64(x)`/`f32(x)`/`int(f)`/`i8(f)` (float to integer truncates and panics P-FLOAT-CONVERT when NaN or out of range), `min`/`max`/`abs`, `${x}` and `${x:.N}`, `std/math` (`sqrt floor ceil round pow`, `math.pi`, `math.e`), `s.parseFloat()` as `?f64`, floats in struct/enum fields, defaults, Vec, slices, parameters and returns; `%`, bit operations, mixed int/float operands and `f32` with `f64` are E0001, floats as Map keys, Set elements, `sort`/`contains` or `T: Ord` are E0501; `totalCmp` and closure-based sorting are U0001 |
+| Floats | `f64` and `f32`: decimal literals with `.digit` and/or an exponent (an integer literal takes the float type of its context or neighbour), `+ - * /`, unary minus, IEEE comparisons, `+= -= *= /=`, conversions `f64(x)`/`f32(x)`/`int(f)`/`i8(f)` (float to integer truncates and panics P-FLOAT-CONVERT when NaN or out of range), `min`/`max`/`abs`, `${x}` and `${x:.N}`, `std/math` (`sqrt floor ceil round pow`, `math.pi`, `math.e`), `s.parseFloat()` as `?f64`, floats in struct/enum fields, defaults, Vec, slices, parameters and returns; `%`, bit operations, mixed int/float operands and `f32` with `f64` are E0001, floats as Map keys, Set elements, `sort`/`contains` or `T: Ord` are E0501; `totalCmp` needs `Ordering` and is U0001; closure-based sorting of floats works (see Closures) |
+| Closures | Closure literals `(a, b) => expr`, `(a: T) => { ... }` as the argument of `v.sortBy(...)`, `m.update(key, init, ...)` and `Heap.by`; typed or untyped parameters, expression or block bodies, read-only captures of outer locals; `sortBy` is a stable sort whose closure says whether `a` goes before `b`; `Map[String, int/bool/byte].update` starts a missing key at `init` and then applies the closure; stored, returned, passed-by-name and escaping closures and closures that rebind a captured name are U0001; `Ordering`/`totalCmp` are not implemented |
 | Results | User-function `T ! E` and complete Results from the ten supported fallible standard calls; contextual `ok(value)`/`err(error)`, implicit success wrapping, `try`, terminating `catch name { ... }`/`catch _ { ... }`; standard Error/Utf8Error and supported owned String/Vec/Map/Set/struct payloads, with cleanup on propagation |
 | Optionals | `?T` for int/byte/bool/String/named types/flat tuples including String; some/none/wrapping, tag queries, lazy coalesce and terminating fallbacks; if-let borrows an existing owned payload or moves a temporary payload; while-let supports temporary owning Optional values; nested match shares the enum/Result pattern checker |
 | Read-only slices | Supported scalar/str/String/named element slices, including owned structs; Vec-to-slice borrowing, read-only traversal and indexed access; direct owned-struct slice parameters support inferred aliases and alias chains, while persistent String-element aliases remain U0001 |
@@ -994,8 +995,51 @@ the integer rules for arity and operand types.
 
 Floats cannot be compared for ordering by a type bound, hashed or deduplicated:
 `Map[f64, _]`, `Set[f64]`, `Vec[f64].sort()`/`contains` and `T: Ord` are E0501, as
-in stage0. `totalCmp` needs `Ordering` and closures and stays U0001, as do Map
-values other than int, bool and byte.
+in stage0. `totalCmp` needs a built-in `Ordering` enum and stays U0001, as do Map
+values other than int, bool and byte. Closure-based sorting of floats works:
+`xs.sortBy((a, b) => a < b)`.
+
+### Closures, sortBy and Map.update
+
+A closure literal is accepted only as the argument of `Vec.sortBy`, `Map.update`
+and `Heap.by`: `(a, b) => a < b` or `(a: int, b: int) => { ... }`. Parameters are
+untyped or typed (a written type must equal the expected one, E0001), the
+arity must match (E0012), an expression body is checked against the expected
+result type (E0001) and a block body must end in `return` on every path (E0013).
+Anything else in that position - a named function or a parenthesized closure -
+is E0001 as in stage0, and a stored closure (`let f = (x) => ...`) is U0001 in
+both compilers. Closures cannot be stored, returned or passed on.
+
+A closure may read outer locals. Each capture becomes a read-only parameter of the
+lifted C function; owned values (String, Vec, Map, structs with owned fields) are
+borrowed, never moved. The closure cannot assign a capture
+(E0014), move an owned capture out (E0401) or use one that was already moved
+(E0402). The vector being sorted, or the map being updated, is exclusively
+borrowed while the closure runs, so naming it inside the closure is E0102.
+A closure that redeclares a captured name in its own body (`let q = ...` with
+an outer `q`) is U0001 here; stage0 accepts it.
+
+`v.sortBy(closure)` needs a mutable place (E0014 otherwise, E0402 after a move,
+E0102 or E0403 with live loans or reservations), one argument (E0012) and a
+`Vec` receiver; other receivers are U0001. The closure takes two elements by
+read-only reference and returns whether the first goes before the second. The
+sort is stable (a merge sort in the runtime) and terminates for any comparator,
+including `<=` or a constant `true`, with the same results as stage0. Element
+types are whatever the analyzer admits in a `Vec`, floats included.
+
+`m.update(key, init, closure)` takes three arguments (E0012) on a mutable
+`Map[String, V]` with `V` of int, bool or byte. A missing key starts at `init`
+and the closure then maps the current value to the new one (`(n) => n + 1`),
+so the first call yields `init + 1`. The key may not use the map (E0403) and
+the closure may not either (E0102). Integer overflow inside the closure panics
+exactly as outside. Map values of other types (String, Vec, f64) make `update`
+U0001.
+
+`Heap.by` keeps its earlier restriction: a capture-free, untyped, single
+expression comparator; block bodies and typed parameters stay U0001.
+
+`Ordering` and `totalCmp` are **not** part of this batch. They need a built-in
+enum and, for user types, the `Ord` interface, so they wait for interfaces.
 
 ### Integer builtins
 
@@ -1034,7 +1078,7 @@ reservations block mutation. Read-only receivers are E0014, moved roots E0402,
 earlier call borrows and iteration locks E0102, and reservations E0403;
 bound-view and access-lock restrictions retain their U0001 boundary. Wrong
 arity is E0012 and unordered bool/Named elements are E0501. Byte and str
-vector sorting and sortBy remain U0001. `let _ = values.sort()`
+vector sorting remain U0001 (`sortBy` is described under Closures). `let _ = values.sort()`
 is allowed; a normal binding or return cannot use its no-value result.
 
 ### Optionals, pop and matching
@@ -1349,9 +1393,9 @@ The principal remaining U0001 boundaries are:
 | Aliases and places | Persistent local-Vec/temporary/Map-key/other-owned-foreach aliases; rebinding supported read-only aliases; owned indexed modification outside inner Vec[int] places; indexed inout/take, general explicit references and mutable pattern bindings |
 | Tuples and aggregate layout | Nested or borrowed/container/Optional tuple elements, owned named tuple elements, tuple fields/Result combinations, destructuring and general tuple containers other than the admitted Heap; aggregate fields with Optional/Tuple/Result/Heap payloads |
 | Owning Optionals | Vec/Map/Set/Heap/borrowed-str/unit payloads; nested Optional, fields, container elements and Result combinations; inferred named aliases of an existing owning payload; while-let over an existing owning Optional |
-| Heap and callbacks | Other element shapes, fields, Result combinations and unimplemented APIs; captures, calls or block/typed-parameter comparator bodies; ordinary standalone or escaping closures |
+| Heap and callbacks | Other element shapes, fields, Result combinations and unimplemented APIs; captures, calls or block/typed-parameter Heap comparator bodies; stored, returned or escaping closures, closures as arguments of anything but `sortBy`/`Map.update`/`Heap.by`, rebinding a captured name inside a closure, `Map.update` on non-int/bool/byte values |
 | Broader language | Other collection APIs, imports after other items, Result fields/nesting, direct standard Error/Utf8Error Vec/Optional/tuple storage, qualified standard-error payload construction, arrow catch, io.readLine/fs.writeText, interfaces and `: Drop`, generic methods and methods of generic types, generics bounded by interfaces, mutable/reference iteration and concurrency |
-| Text and numerics | Interpolation outside direct output/format arguments and format specifiers other than `:.N` on floats; `totalCmp`, closure-based float sorting and float Map values; integers, floats, radix literals and supported separators are implemented |
+| Text and numerics | Interpolation outside direct output/format arguments and format specifiers other than `:.N` on floats; `Ordering`/`totalCmp` and float Map values; integers, floats, radix literals and supported separators are implemented |
 
 Other invalid operations retain their stage0 error categories rather than
 being classified as unsupported. String temporary receivers cannot be modified.

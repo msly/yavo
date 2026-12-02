@@ -1,0 +1,26 @@
+struct Item {
+    name: String
+    price: int
+}
+
+fn cheaper(a: Item, b: Item) -> bool {
+    return a.price < b.price
+}
+
+fn main() {
+    var items: Vec[Item] = []
+    items.push(Item{name: "pen".toString(), price: 3})
+    items.push(Item{name: "ink".toString(), price: 1})
+    items.push(Item{name: "pad".toString(), price: 2})
+    items.sortBy((a, b) => cheaper(a, b))
+    for it in items { println("${it.name} ${it.price}") }
+    var calls = 0
+    items.sortBy((a, b) => {
+        println("cmp ${a.name} ${b.name}")
+        return a.name < b.name
+    })
+    println(calls)
+    let limit = 2
+    items.sortBy((limit, b) => limit.price < b.price)
+    for it in items { println(it.name) }
+}

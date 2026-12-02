@@ -1,0 +1,10 @@
+fn main() {
+    var v = [3, 1, 2]
+    let extra = 7
+    v.sortBy((a, b) => {
+        var inner = [a, b, extra]
+        inner.sortBy((x, y) => x > y)
+        return inner[1] == a
+    })
+    for x in v { println(x) }
+}

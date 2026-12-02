@@ -1,0 +1,25 @@
+fn main() {
+    var v = [3, 1, 2]
+    let w = [10, 20, 30]
+    for x in w {
+        v.sortBy((a, b) => a * x < b * x)
+        println(x)
+    }
+    var i = 0
+    while i < 2 {
+        v.sortBy((a, b) => a + i > b + i)
+        i += 1
+    }
+    for y in v { println(y) }
+    for k in 0..3 {
+        var idx = [0, 1, 2]
+        let bias = k
+        idx.sortBy((a, b) => (a + bias) % 3 < (b + bias) % 3)
+        println(idx[0])
+    }
+    let flag: ?int = some(4)
+    if let t = flag {
+        v.sortBy((a, b) => a * t > b * t)
+    }
+    for y in v { println(y) }
+}

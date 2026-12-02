@@ -1,0 +1,7 @@
+fn main() {
+    var w: Map[String, u8] = [:]
+    w.update("a".toString(), 250, (x) => x + 3)
+    println(w.getCopy("a") ?? 0)
+    w.update("a".toString(), 0, (x) => x + 3)
+    println(w.getCopy("a") ?? 0)
+}

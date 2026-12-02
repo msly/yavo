@@ -1,0 +1,42 @@
+struct Tally {
+    counts: Map[String, int]
+    flags: Map[String, bool]
+
+    fn bump(inout self, key: String) {
+        self.counts.update(key.clone(), 0, (n) => n + 1)
+    }
+
+    fn flip(inout self, key: String) {
+        self.flags.update(key.clone(), false, (b) => !b)
+    }
+}
+
+fn main() {
+    var m: Map[String, int] = [:]
+    m.update("a".toString(), 1, (n) => n + 1)
+    m.update("a".toString(), 1, (n) => n + 10)
+    m.update("b".toString(), 5, (n) => n * 2)
+    let step = 3
+    m.update("b".toString(), 0, (n: int) => n + step)
+    println(m.getCopy("a") ?? -1)
+    println(m.getCopy("b") ?? -1)
+    let cap = 5
+    for i in 0..8 {
+        m.update("k".toString(), 1, (n) => {
+            if n >= cap { return cap }
+            return n + 2
+        })
+    }
+    println(m.getCopy("k") ?? 0)
+    var t = Tally{counts: [:], flags: [:]}
+    t.bump("x".toString())
+    t.bump("x".toString())
+    t.bump("y".toString())
+    t.flip("x".toString())
+    t.flip("x".toString())
+    t.flip("y".toString())
+    println(t.counts.getCopy("x") ?? -1)
+    println(t.counts.getCopy("y") ?? -1)
+    println(t.flags.getCopy("x") ?? true)
+    println(t.flags.getCopy("y") ?? false)
+}
