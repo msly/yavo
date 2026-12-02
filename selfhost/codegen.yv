@@ -2737,9 +2737,7 @@ fn methodValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regist
             let copied = typedValue(&g, reg, base.ty, cloned)
             return withBorrow(reg, copied, base)
         }
-        if name == "contains" && types.isFloat(types.element(reg, base.ty).kind) {
-            lexer.fail(ts, e.token, "E0501", "floating-point values cannot be compared, so contains cannot be used")
-        }
+        if name == "join" || name == "contains" { return sequenceQuery(&g, p, ts, &reg, e, base) }
         lexer.fail(ts, e.token, "U0001", "vector method is outside the selfhost subset")
     }
     if base.ty.kind == .Map || base.ty.kind == .Set { return mapQuery(&g, p, ts, &reg, e, base) }
@@ -2964,6 +2962,75 @@ fn mapQuery(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry,
 // uses. The receiver is read after the argument, so while the argument is
 // evaluated an owned receiver is locked (stage0 hold_call_argument, E0102); a str
 // local's own slot is guarded too, which stage0 decides by its loans (U0001 here).
+// `join` on a vector or slice of text and `contains` on a vector or slice of
+// comparable scalars or text. The receiver is read after the argument has been
+// evaluated, so the argument may not modify or move what the receiver points into.
+fn sequenceQuery(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, e: Expression, base: Value) -> Value {
+    let name = ts[e.token].text.clone()
+    var elem = types.primitive(.Str)
+    if base.ty.kind != .Args { elem = types.element(reg, base.ty) }
+    let join = name == "join"
+    let text = elem.kind == .Str || elem.kind == .String
+    if join {
+        if !text {
+            lexer.fail(ts, e.token, "E0001", format("`join` needs text elements (`str` or `String`), found `${types.describe(reg, ts, elem)}`"))
+        }
+    } else {
+        if types.isFloat(elem.kind) {
+            lexer.fail(ts, e.token, "E0501", "floating-point values cannot be compared, so contains cannot be used")
+        }
+        if !text && !comparableScalar(elem.kind) {
+            lexer.fail(ts, e.token, "E0501", format("values of type `${types.describe(reg, ts, elem)}` cannot be compared, so `contains` cannot be used"))
+        }
+    }
+    if e.argCount != 1 { lexer.fail(ts, e.token, "E0012", format("`${name}` takes exactly one argument")) }
+    let locks = g.locks.len()
+    let guards = g.accessLocks.len()
+    for held in borrowRoots(g, base) { g.locks.push(held) }
+    let receiver = p.expressions[e.left]
+    if receiver.kind == .Name {
+        let slot = localIndex(g, ts, receiver.token)
+        if slot >= 0 { g.accessLocks.push(slot) }
+    }
+    let argId = p.lists[e.argStart]
+    var expected = elem
+    if text { expected = types.primitive(.Str) }
+    let arg = emitRead(&g, p, ts, &reg, argId, expected)
+    var argument = arg.name.clone()
+    if text {
+        if !stringLike(arg.ty) { require(reg, ts, p.expressions[argId].token, arg.ty, expected) }
+        argument = view(arg)
+    } else {
+        require(reg, ts, p.expressions[argId].token, arg.ty, elem)
+    }
+    releaseLocks(&g, locks)
+    while g.accessLocks.len() > guards { let _ = g.accessLocks.pop() }
+    let n = g.counter
+    g.counter += 1
+    let i = format("ji_${n}")
+    let item = format("((const ${types.cType(elem)} *)(${base.name}).ptr)[${i}]")
+    var viewed = item.clone()
+    if elem.kind == .String { viewed = format("yv_string_view(&${item})") }
+    if join {
+        emit(&g, format("yv_string jr_${n} = {0};"))
+        emit(&g, format("for (int64_t ${i} = 0; ${i} < (${base.name}).len; ${i}++) {"))
+        emit(&g, format("if (${i} > 0) yv_string_push(&jr_${n}, ${argument}, ${lineColumn(ts, e.token)});"))
+        emit(&g, format("yv_string_push(&jr_${n}, ${viewed}, ${lineColumn(ts, e.token)});"))
+        emit(&g, "}")
+        return typedValue(&g, reg, types.primitive(.String), format("jr_${n}"))
+    }
+    var same = format("${item} == ${argument}")
+    if text { same = format("yv_str_eq(${viewed}, ${argument})") }
+    emit(&g, format("bool jc_${n} = false;"))
+    emit(&g, format("for (int64_t ${i} = 0; ${i} < (${base.name}).len; ${i}++) if (${same}) { jc_${n} = true; break; }"))
+    return scalar(&g, .Bool, format("jc_${n}"))
+}
+
+fn comparableScalar(kind: BasicType) -> bool {
+    return kind == .Int || kind == .Bool || kind == .Byte || kind == .I8 || kind == .I16 ||
+        kind == .I32 || kind == .U16 || kind == .U32 || kind == .U64
+}
+
 fn textQuery(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, e: Expression, base: Value) -> Value {
     let name = ts[e.token].text.clone()
     let wantsArgument = name != "parseInt" && name != "parseFloat" && name != "trim" && name != "lines" && name != "fields"
@@ -4433,10 +4500,15 @@ fn indexValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registr
 fn sliceValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, e: Expression) -> Value {
     let evaluatedBase = emitExpr(&g, p, ts, &reg, e.left)
     let base = derefValue(g, reg, evaluatedBase)
-    if base.ty.kind == .Vec || base.ty.kind == .Slice || base.ty.kind == .Args {
-        lexer.fail(ts, e.token, "U0001", "vector slices are outside the selfhost subset")
+    let sequence = base.ty.kind == .Vec || base.ty.kind == .Slice || base.ty.kind == .Args
+    if !sequence && !stringLike(base.ty) { lexer.fail(ts, e.token, "E0001", "this value cannot be sliced") }
+    var elem = types.primitive(.Str)
+    if sequence && base.ty.kind != .Args {
+        elem = types.element(reg, base.ty)
+        if !types.isCopy(reg, elem) && elem.kind != .String && elem.kind != .Named {
+            lexer.fail(ts, e.token, "U0001", "slices of this element type are outside the selfhost subset")
+        }
     }
-    if !stringLike(base.ty) { lexer.fail(ts, e.token, "E0001", "this value cannot be sliced") }
     let mark = g.accessLocks.len()
     for held in borrowRoots(g, base) { g.accessLocks.push(held) }
     let start = emitExpected(&g, p, ts, &reg, e.right, types.primitive(.Int))
@@ -4444,6 +4516,16 @@ fn sliceValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registr
     let end = emitExpected(&g, p, ts, &reg, e.extra, types.primitive(.Int))
     basic(reg, ts, e.token, end.ty, .Int)
     while g.accessLocks.len() > mark { let _ = g.accessLocks.pop() }
+    if sequence {
+        // A vector range is a read-only Copy descriptor over the elements; the
+        // owner stays borrowed for as long as the descriptor lives.
+        let sliceType = types.unary(&reg, .Slice, elem)
+        let window = typedValue(&g, reg, sliceType, format("yv_vec_slice(${base.name}, ${start.name}, ${end.name}, (int64_t)sizeof(${types.cType(elem)}), ${lineColumn(ts, e.token)})"))
+        var windowState = valueBorrow(base)
+        if base.ty.kind == .Vec { windowState = storageBorrow(&g, base) }
+        let windowDerived = derivedBorrow(&g, reg, base.ty, sliceType, windowState)
+        return applyBorrow(reg, window, windowDerived)
+    }
     var code = support.join5("yv_str_slice(", view(base), ", ", start.name, ", ")
     code.push(end.name)
     code.push(", ")

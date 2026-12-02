@@ -1,0 +1,14 @@
+fn sum(xs: []int) -> int {
+    var n = 0
+    for x in xs { n += x }
+    return n
+}
+fn main() {
+    var v = [1, 2, 3, 4, 5]
+    let a = v[0..2]
+    let b = v[3..5]
+    println(sum(a) + sum(b))
+    let big = v[0..5]
+    println(sum(big[1..4]))
+    println(big.contains(3))
+}

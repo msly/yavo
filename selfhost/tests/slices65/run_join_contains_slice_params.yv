@@ -1,0 +1,17 @@
+fn join2(xs: []String) -> String {
+    return xs.join("+")
+}
+fn has(xs: []int, n: int) -> bool {
+    return xs.contains(n)
+}
+fn main() {
+    var names: Vec[String] = []
+    names.push("a".toString())
+    names.push("b".toString())
+    println(join2(names))
+    println(has([1, 2, 3], 3))
+    let words = "u v w".split(" ")
+    var out = words.join("_")
+    out.push("!")
+    println(out)
+}

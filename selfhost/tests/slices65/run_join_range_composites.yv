@@ -1,0 +1,18 @@
+fn main() {
+    println("a b c".split(" ")[0..2].join(","))
+    var names: Vec[String] = []
+    names.push("x".toString())
+    names.push("y".toString())
+    names.push("z".toString())
+    let s = names[0..2].join("-")
+    names.push("w".toString())
+    println(s)
+    println("${names[1..4].join("/")}")
+    let ok = names[2..4].contains("w")
+    println(ok)
+    var lines: Vec[String] = []
+    for i in 0..3 {
+        lines.push(names[i..i + 1].join(""))
+    }
+    println(lines.join("|"))
+}

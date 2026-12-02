@@ -1,0 +1,12 @@
+struct Doc { parts: Vec[String] }
+fn render(d: Doc) -> String {
+    return d.parts.join(" ")
+}
+fn main() {
+    var d = Doc{parts: []}
+    d.parts.push("p".toString())
+    d.parts.push("q".toString())
+    println(render(d))
+    println(d.parts.contains("q"))
+    println(d.parts[0..1].join(""))
+}

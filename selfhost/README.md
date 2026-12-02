@@ -728,7 +728,7 @@ diagnostic data and multi-error recovery remain future work.
 | Files | Source modules via leading `use a`, `use a/b`, `use a/{b, c}`; per-file imports and top-level `pub`, cyclic imports, qualified functions and original source locations; standard fs/io/os/process imports and the supported std/collections Heap API; standard/user import alias conflicts are E0011; required entry `fn main()` |
 | Types | `i8`/`i16`/`i32`/`i64`/`u8`/`u16`/`u32`/`u64` (`int` is `i64`, `byte` is `u8`), `bool`, borrowed `str`, owned `String`, supported scalar/str/String/named vectors and `Vec[Vec[int]]`, unit return; nominal structs, Copy/owned user enums, four nominal standard Error enums, prelude Utf8Error, flat tuples including String, supported `T ! E` results, and Optional scalar/String/named/flat-tuple payloads |
 | String | Empty construction, str.toString, len, clone, push, output, String/str comparison, UTF-8/NUL; byte indexing; startsWith/endsWith/contains/find/split/parseInt/trim/lines/fields |
-| Vec | Typed empty construction, empty/nonempty literals including Vec[byte] and Vec[Vec[int]], len, consuming push, reserve, recursive clone/drop; stable in-place int/String sort; pop for supported Copy or owned String/named elements; checked Copy reads/writes and nested-int-vector places; expression-local owned-element access and the restricted slice-parameter aliases described below |
+| Vec | Typed empty construction, empty/nonempty literals including Vec[byte] and Vec[Vec[int]], len, consuming push, reserve, recursive clone/drop; stable in-place int/String sort; `join` on text elements and `contains` on integer/bool/byte/text elements (Vec, slices and `os.args()`); range slices `v[a..b]`; pop for supported Copy or owned String/named elements; checked Copy reads/writes and nested-int-vector places; expression-local owned-element access and the restricted slice-parameter aliases described below |
 | Map | Map[String, V] with Copy values (all numeric scalars, bool, byte) or owned values (String, Vec, Set, nested Map, named structs/enums, flat tuples); contextual [:], consuming set (replaced values are dropped), has/get/getMut/remove/len/clone, getCopy for Copy values, locals/parameters/returns/fields and read-only two-binding traversal; non-empty literals are U0001 |
 | Set | Set[String], empty []/[:]/Set[String]{}, consuming add, has/remove, len/clone; locals, parameters, returns, fields and Result payloads; read-only `for x in s` in insertion order |
 | Heap | `Heap[(String, int)].by((a, b) => expression)` after `use std/collections`; pure capture-free comparator, consuming push, owning pop, len, whole-value moves and recursive cleanup; locals, ordinary/sink/inout parameters and returns |
@@ -742,7 +742,7 @@ diagnostic data and multi-error recovery remain future work.
 | Closures | Closure literals `(a, b) => expr`, `(a: T) => { ... }` as the argument of `v.sortBy(...)`, `m.update(key, init, ...)` and `Heap.by`; typed or untyped parameters, expression or block bodies, read-only captures of outer locals; `sortBy` is a stable sort whose closure says whether `a` goes before `b`; `Map[String, int/bool/byte].update` starts a missing key at `init` and then applies the closure; stored, returned, passed-by-name and escaping closures and closures that rebind a captured name are U0001; `Ordering`/`totalCmp` are not implemented |
 | Results | User-function `T ! E` and complete Results from the ten supported fallible standard calls; contextual `ok(value)`/`err(error)`, implicit success wrapping, `try`, terminating `catch name { ... }`/`catch _ { ... }`; standard Error/Utf8Error and supported owned String/Vec/Map/Set/struct payloads, with cleanup on propagation |
 | Optionals | `?T` for int/byte/bool/String/named types/flat tuples including String; some/none/wrapping, tag queries, lazy coalesce and terminating fallbacks; if-let borrows an existing owned payload or moves a temporary payload; while-let supports temporary owning Optional values; nested match shares the enum/Result pattern checker |
-| Read-only slices | Supported scalar/str/String/named element slices, including owned structs; Vec-to-slice borrowing, read-only traversal and indexed access; direct owned-struct slice parameters support inferred aliases and alias chains, while persistent String-element aliases remain U0001 |
+| Read-only slices | Supported scalar/str/String/named element slices, including owned structs; range slices `v[a..b]` of vectors, slices and `os.args()` (also bound to locals); Vec-to-slice borrowing, read-only traversal and indexed access; direct owned-struct slice parameters support inferred aliases and alias chains, while persistent String-element aliases remain U0001 |
 | Text slices | `s[start..end]` on str/String with int bounds and P-INDEX/P-STR-BOUNDARY checks; views of owned values may be bound locally while their owner stays unchanged; escaping the owner scope remains rejected |
 | Standard calls | `take(&place)` for String/Vec places; `os.args()`, `os.exit(code)` and static `os.host()`; `io.readAll`, `fs.readText`, `fs.writeNewText`, `String.fromUtf8`, `os.env`, `fs.tempDir/removeFile/removeDir/sameFile` and `process.run` return full typed Results, supporting saved values, return, try and named/discard catch |
 | Locals | `let`/`var`, inferred or explicit types, assignment and arithmetic compound assignment; active locals cannot be shadowed |
@@ -932,6 +932,30 @@ argument modifies or moves its own receiver remains U0001. `take`, other
 key types and Set-valued Optional payloads remain outside this subset. These are
 explicit U0001 boundaries. Set iteration is described under "Set iteration"
 below.
+
+### Vector ranges, `join` and `contains`
+
+`v[a..b]` on a `Vec`, a slice or `os.args()` yields a read-only slice over the
+elements `a` up to (not including) `b`; both bounds must be `int` (E0001) and
+the runtime checks them (`P-INDEX` when `a < 0`, `b < a` or `b` is past the end).
+The result is a Copy descriptor that owns nothing, so it can be indexed,
+iterated, passed to a slice parameter, sliced again, joined or searched, and it
+can be bound to a local (`let mid = v[1..3]` or `let s: []int = v[1..3]`).
+While such a local is still used later, its owner stays borrowed: pushing to or
+moving the vector is E0102, assigning an element through the slice is E0014,
+and returning a slice needs an `of` clause (E0302). A range of a temporary
+vector can be used inside one expression but not bound (E0305). The element
+type must be a Copy scalar, `String` or a named type; ranges of
+`Vec[Vec[...]]` and other nested shapes are U0001 although stage0 accepts them.
+Text ranges `s[a..b]` are unchanged.
+
+`join(sep)` works on a vector, slice or `os.args()` of `str` or `String` and
+returns a new `String` (E0001 for other elements, E0012 unless there is exactly
+one argument). `contains(x)` accepts integer, bool, byte, `str` and `String`
+elements; `String` elements are searched with a `str` or `String`; floats and
+other element types are E0501. The receiver is read after the argument has been
+evaluated, so an argument that modifies or moves it is E0102 while an argument
+that only reads it is fine. Both methods emit the same inline C loops as stage0.
 
 ### Flat tuples
 
@@ -1425,7 +1449,7 @@ The principal remaining U0001 boundaries are:
 
 | Area | Remaining boundary |
 | --- | --- |
-| Nested collections | Nested Vec shapes other than Vec[Vec[int]], including a third level; Vec[tuple/Optional/Result], unit elements, vector slices, and pop whose element lies outside the admitted Optional payload types |
+| Nested collections | Nested Vec shapes other than Vec[Vec[int]], including a third level; Vec[tuple/Optional/Result], unit elements, range slices of such nested elements, and pop whose element lies outside the admitted Optional payload types |
 | Aliases and places | Persistent local-Vec/temporary/Map-key/other-owned-foreach aliases; rebinding supported read-only aliases; owned indexed modification outside inner Vec[int] places; indexed inout/take, general explicit references and mutable pattern bindings |
 | Tuples and aggregate layout | Nested or borrowed/container/Optional tuple elements, owned named tuple elements, tuple fields/Result combinations, destructuring and general tuple containers other than the admitted Heap; aggregate fields with Optional/Tuple/Result/Heap payloads |
 | Owning Optionals | Vec/Map/Set/Heap/borrowed-str/unit payloads; nested Optional, fields, container elements and Result combinations; inferred named aliases of an existing owning payload; while-let over an existing owning Optional |

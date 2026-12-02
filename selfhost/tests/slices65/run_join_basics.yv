@@ -1,0 +1,20 @@
+use std/os
+
+fn main() {
+    var names: Vec[String] = []
+    names.push("a".toString())
+    names.push("bb".toString())
+    names.push("ccc".toString())
+    println(names.join(","))
+    println(names.join(", ").len())
+    let parts = "x/y/z".split("/")
+    println(parts.join("-"))
+    println("p-q-r".split("-").join("+"))
+    let sep = "::".toString()
+    println(names.join(sep))
+    var empty: Vec[String] = []
+    println(empty.join(",").len())
+    let args = os.args()
+    println(args.join(" ").len() > 0)
+    println(args.contains("zzz"))
+}

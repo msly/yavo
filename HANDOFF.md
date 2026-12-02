@@ -655,3 +655,28 @@ YAVO_UPDATE_BASELINE=1 cargo test --locked --offline --test conformance   # 有�
 **推迟。** `Ordering`/`totalCmp`（等接口）；`for k, v in &m` 这类可变遍历（需要显式引用和 `*x`）；非 String 键、`Set[int]`、`Map[str, V]`（`Type` 编码里没有键信息，需要先改编码）；非空 Map 字面量（stage0 接受，这里仍是 U0001）；`Map.update` 作用于拥有型/浮点值。
 
 **下一批：** 切片（`&Vec[T]` 的视图、范围切片、`for` 与方法）。
+
+## 42. 阶段 B 第六批：切片与 `join`/`contains`（2026-12-02）
+
+按既定顺序做切片；编译器自己的源码仍不使用新能力，所有行为以 stage0 为裁判。批次标签 `slices65`。先用 622 个原稿里 stage0 接受的程序按“第一个 U0001”统计：直接卡在切片上的只有 4 个，但 Vec 方法缺口里 `Vec[String].join` 约 33 个、`contains` 3 个，而这两个方法在 stage0 里对 Vec 和切片通用，所以和范围切片放在同一批。
+
+**新增能力。**
+- `v.join(sep)`：接收者是文本元素（`str`/`String`）的 Vec、切片或命令行参数，分隔符是 `str`/`String`，结果是新的 `String`；元素不是文本是 E0001，参数个数不对 E0012。
+- `v.contains(x)`：元素为各整数类型、bool、byte、`str`、`String` 的 Vec、切片或命令行参数；`String` 元素用 `str` 或 `String` 查找；浮点或其它元素类型是 E0501，参数类型不符 E0001，个数 E0012。参数里修改或移走接收者是 E0102（读接收者允许），和 stage0 一致。
+- 范围切片 `v[a..b]`（Vec、切片、`os.args()`）：得到只读的 Copy 切片描述符，运行时 `yv_vec_slice` 检查边界（越界、`b < a`、负起点都是 P-INDEX panic）；可以直接用于 `len`/下标/`for`/`join`/`contains`、作为切片形参的实参、嵌套切片（`v[1..4][1..2]`），也可以绑定到局部（`let mid = v[1..3]`，也可写 `let s: []int = ...`）：只要这个局部还会被使用，原向量就保持被借用（修改或移走是 E0102）；对临时值的切片绑定是 E0305，返回切片缺 `of` 是 E0302，改切片元素是 E0014，非整数边界是 E0001，非序列是 E0001。
+- 元素类型：Copy 标量、`String`、具名 struct/enum；`Vec[Vec[...]]` 等其它元素的范围切片仍是 U0001。
+
+**实现落点。** `codegen.yv`：`sequenceQuery`（join/contains 的类型检查、参数求值期间的借用锁、内联 C 循环，与 stage0 的发射一致）、`comparableScalar`；`sliceValue` 不再对 Vec/切片/Args 报 U0001，而是求值边界、调用 `yv_vec_slice`，按 Vec 的存储借用（切片则沿用其借用）派生结果的借用状态；文本切片路径不变。运行时、解析器、类型模块都没有改。
+
+**验证。**
+- 对照裁判：约 45 个小程序逐项对比 stage0 的“接受/拒绝、首个诊断码、运行输出、`YAVO_ALLOC_CHECK=1` 分配检查”，除故意推迟的 `Vec[Vec[int]]` 范围切片外全部一致（含借用冲突、panic、临时值、结构体/String 元素、`os.args()`）。
+- 新夹具 44 个，在 `selfhost/tests/slices65/`（run 22、panic 3、reject 18 个与 stage0 同码、unsupported 1）；`unsupported_vec_slice`、`unsupported_for_slice`、`slice_range`、`slice_vec_range_argument` 四个旧 unsupported 原样晋升为 run 并记入 `promotions`；`slices65` 已加入 `calibrate_subset.py` 的 `POST_FREEZE_BATCHES`；`subset_sweep.py` 把新的 U0001 措辞归入 `sequence_slices`。诊断冻结体系不需要新的提升层。
+- 在 622 个原稿上，新旧自举编译器对拍：0 回归，新增接受 38 个（241 → 279，stage0 也接受），6 个改变的拒绝是 U0001 的位置或措辞变化；“vector method”和“vector slices”两类阻塞在语料里清零。
+- 本机：core 档全部通过（固定点达成）；`subset_core` 643/0/3；Rust `subset_features` 26 项与四个借用回归测试集全过；`selfhost_diagnostics.py --candidate` 98/98、文本 80/80、补充 8/8；`diagnostics52/test_promotions.py` 9 项、`seed_test.py` 5 项通过，`seed.py check` 为 current。
+- 种子已更新（本批源码没有使用新能力）。
+
+**推迟。** `Vec[Vec[int]]` 等嵌套元素的范围切片（U0001，stage0 接受）；`Ordering`/`totalCmp`；可变遍历；非 String 键；非空 Map 字面量。
+
+**语料现状（stage0 接受的 394 个原稿，selfhost 接受 279）。** 首个阻塞按数量：标准库模块 29（`std/…` 里还没实现的）、接口 17、语句 14、可变遍历 8、其它 item 7、`Box` 7、非 String 的 Map 键 5、Set 元素 4、零参数输出 4。
+
+**下一批：** 标准库模块（先统计缺哪些模块与函数）。

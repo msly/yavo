@@ -1578,10 +1578,12 @@
     },
     {
       "id": "unsupported_vec_slice",
-      "kind": "unsupported",
-      "batch": "vec-copy",
+      "kind": "run",
       "file": "unsupported/unsupported_vec_slice.yv",
-      "diagnostic": "U0001"
+      "batch": "slices65",
+      "stdout": "1\n",
+      "stderr": "",
+      "source_sha256": "f8c9ac9c725a4a4afbb6ea964a94628bc16a744cc56a5c2441b8a0b59dc88a82"
     },
     {
       "id": "unsupported_vec_index_receiver_move",
@@ -3408,11 +3410,12 @@
     },
     {
       "id": "unsupported_for_slice",
-      "kind": "unsupported",
-      "diagnostic": "U0001",
-      "reason": "Slice iteration and its borrow lifetime are outside this Vec-name iteration batch.",
+      "kind": "run",
       "file": "unsupported/unsupported_for_slice.yv",
-      "batch": "range-copy-for"
+      "batch": "slices65",
+      "stdout": "1\n2\n",
+      "stderr": "",
+      "source_sha256": "4c151fb133923b98180c0ba1a71b22776bbf9007714e6640f05f9f62276de28a"
     },
     {
       "id": "unsupported_for_map",
@@ -4544,9 +4547,12 @@
     },
     {
       "id": "slice_range",
-      "kind": "unsupported",
-      "diagnostic": "U0001",
-      "file": "unsupported/slice_range.yv"
+      "kind": "run",
+      "file": "unsupported/slice_range.yv",
+      "batch": "slices65",
+      "stdout": "1\n",
+      "stderr": "",
+      "source_sha256": "0e255ac3fac0e06f4970c73dc3d36cbdf512c0af049a4afc159c924d2a943a26"
     },
     {
       "id": "slice_to_vec",
@@ -4556,9 +4562,12 @@
     },
     {
       "id": "slice_vec_range_argument",
-      "kind": "unsupported",
-      "diagnostic": "U0001",
-      "file": "unsupported/slice_vec_range_argument.yv"
+      "kind": "run",
+      "file": "unsupported/slice_vec_range_argument.yv",
+      "batch": "slices65",
+      "stdout": "2\n",
+      "stderr": "",
+      "source_sha256": "3b2c13139afcc22bcd40ce6f1240e40c38170a05c91bda89c4a4426eace41be1"
     },
     {
       "id": "slice_clone",
@@ -11069,6 +11078,380 @@
       "source_sha256": "23517ca7fe4555fd3c60c84d1282136b60ab2086ebc02dcedca75a1de16548c5",
       "stdout": "k\n1\n",
       "batch": "mapset64"
+    },
+    {
+      "id": "slices65_panic_range_end_past_len",
+      "kind": "panic",
+      "file": "slices65/panic_range_end_past_len.yv",
+      "source_sha256": "1d8ada9a3883e4fe5212ab3957ce1b0f523745402e653764328c7ec2134db9b8",
+      "stdout": "",
+      "panic": "P-INDEX",
+      "batch": "slices65"
+    },
+    {
+      "id": "slices65_panic_range_negative_start",
+      "kind": "panic",
+      "file": "slices65/panic_range_negative_start.yv",
+      "source_sha256": "805f6727630cc8870ac53b2e6d5b4ef98569459fe0f4fccfbb9c3641beeb27ba",
+      "stdout": "",
+      "panic": "P-INDEX",
+      "batch": "slices65"
+    },
+    {
+      "id": "slices65_panic_range_start_after_end",
+      "kind": "panic",
+      "file": "slices65/panic_range_start_after_end.yv",
+      "source_sha256": "9b9eeb2b03a273de86a9d4fb26c23f7a7d2b6d8ec3d042a3f92bcaba8632d566",
+      "stdout": "",
+      "panic": "P-INDEX",
+      "batch": "slices65"
+    },
+    {
+      "id": "slices65_reject_contains_argument_mutates_receiver",
+      "kind": "reject",
+      "file": "slices65/reject_contains_argument_mutates_receiver.yv",
+      "source_sha256": "8b20d85a3e2c33d4ce1c1d9164546013324743bf9e87b03b07ea111495b2de1d",
+      "diagnostic": "E0102",
+      "reference_diagnostic": "E0102",
+      "batch": "slices65"
+    },
+    {
+      "id": "slices65_reject_contains_floats",
+      "kind": "reject",
+      "file": "slices65/reject_contains_floats.yv",
+      "source_sha256": "27a5c9e50c65ff514b38a9900ab8870b02a1bb77160a94c4a8d4749d7bd0d000",
+      "diagnostic": "E0501",
+      "reference_diagnostic": "E0501",
+      "batch": "slices65"
+    },
+    {
+      "id": "slices65_reject_contains_no_argument",
+      "kind": "reject",
+      "file": "slices65/reject_contains_no_argument.yv",
+      "source_sha256": "d5478330fcd3dd3bed9e77b65337e0d6055d3c1d5776b0669ad645f9b11c1b90",
+      "diagnostic": "E0012",
+      "reference_diagnostic": "E0012",
+      "batch": "slices65"
+    },
+    {
+      "id": "slices65_reject_contains_struct",
+      "kind": "reject",
+      "file": "slices65/reject_contains_struct.yv",
+      "source_sha256": "be7749fc85b22b4fabc641c716c9f0328e31850a00c7872a49bc99172e491ddc",
+      "diagnostic": "E0501",
+      "reference_diagnostic": "E0501",
+      "batch": "slices65"
+    },
+    {
+      "id": "slices65_reject_contains_wrong_type",
+      "kind": "reject",
+      "file": "slices65/reject_contains_wrong_type.yv",
+      "source_sha256": "09faa15da3472814636d8ca94ebb98a2d1a489e54e6d2258890b1bb776fe480e",
+      "diagnostic": "E0001",
+      "reference_diagnostic": "E0001",
+      "batch": "slices65"
+    },
+    {
+      "id": "slices65_reject_join_argument_moves_receiver",
+      "kind": "reject",
+      "file": "slices65/reject_join_argument_moves_receiver.yv",
+      "source_sha256": "bda939a7da5fe07898109acb8d4439c6e72bd35ae69524f7843dd2e9853ebe0e",
+      "diagnostic": "E0102",
+      "reference_diagnostic": "E0102",
+      "batch": "slices65"
+    },
+    {
+      "id": "slices65_reject_join_ints",
+      "kind": "reject",
+      "file": "slices65/reject_join_ints.yv",
+      "source_sha256": "75fb63244b4db6d7cfaf2bd1aa9be14a621101162e50c278cc7718cf7ca7c68e",
+      "diagnostic": "E0001",
+      "reference_diagnostic": "E0001",
+      "batch": "slices65"
+    },
+    {
+      "id": "slices65_reject_join_no_argument",
+      "kind": "reject",
+      "file": "slices65/reject_join_no_argument.yv",
+      "source_sha256": "25df56b19c530738ef5ab9686362956df38d61caa2066086110eec2ee7b12def",
+      "diagnostic": "E0012",
+      "reference_diagnostic": "E0012",
+      "batch": "slices65"
+    },
+    {
+      "id": "slices65_reject_move_while_range_live",
+      "kind": "reject",
+      "file": "slices65/reject_move_while_range_live.yv",
+      "source_sha256": "f8f535aed2cfaa2caf4e7d437e954fd8aa28757af256264c67f729a991533540",
+      "diagnostic": "E0102",
+      "reference_diagnostic": "E0102",
+      "batch": "slices65"
+    },
+    {
+      "id": "slices65_reject_push_before_range_use",
+      "kind": "reject",
+      "file": "slices65/reject_push_before_range_use.yv",
+      "source_sha256": "4fc1d2a1b7dae00ccceaa13d90d681732f74f91ec87147737e9e13cb5f4d5ffa",
+      "diagnostic": "E0102",
+      "reference_diagnostic": "E0102",
+      "batch": "slices65"
+    },
+    {
+      "id": "slices65_reject_push_in_range_loop",
+      "kind": "reject",
+      "file": "slices65/reject_push_in_range_loop.yv",
+      "source_sha256": "8565e4d1082e13eb56438eea037bd26e07cc7a0fac6c092c85bb5c69af0826bb",
+      "diagnostic": "E0102",
+      "reference_diagnostic": "E0102",
+      "batch": "slices65"
+    },
+    {
+      "id": "slices65_reject_push_while_range_live",
+      "kind": "reject",
+      "file": "slices65/reject_push_while_range_live.yv",
+      "source_sha256": "3f1ec252b5f59e4fb0d1ac5362b3acd402f7d6afd30fe38c9c3f15397d2bc808",
+      "diagnostic": "E0102",
+      "reference_diagnostic": "E0102",
+      "batch": "slices65"
+    },
+    {
+      "id": "slices65_reject_push_while_string_range_live",
+      "kind": "reject",
+      "file": "slices65/reject_push_while_string_range_live.yv",
+      "source_sha256": "7a41c9e385165c196a3d5a6e090a19bcdbb35a538a409fdac84b3ba9ff4865be",
+      "diagnostic": "E0102",
+      "reference_diagnostic": "E0102",
+      "batch": "slices65"
+    },
+    {
+      "id": "slices65_reject_range_assign_element",
+      "kind": "reject",
+      "file": "slices65/reject_range_assign_element.yv",
+      "source_sha256": "ae4b8330c5c9e3bd08ddd40c1ab0b021ff898d47c5d2d54f7fb65f35b466e01e",
+      "diagnostic": "E0014",
+      "reference_diagnostic": "E0014",
+      "batch": "slices65"
+    },
+    {
+      "id": "slices65_reject_range_bound_type",
+      "kind": "reject",
+      "file": "slices65/reject_range_bound_type.yv",
+      "source_sha256": "112d41ef894082a1aefd389b5624ec27c92f1a4540bc9b3242802fe061c8d7ec",
+      "diagnostic": "E0001",
+      "reference_diagnostic": "E0001",
+      "batch": "slices65"
+    },
+    {
+      "id": "slices65_reject_range_of_int",
+      "kind": "reject",
+      "file": "slices65/reject_range_of_int.yv",
+      "source_sha256": "950c5b107f7feb903030284139619c72339d5da433ec7720a92c6ec80fe30dc7",
+      "diagnostic": "E0001",
+      "reference_diagnostic": "E0001",
+      "batch": "slices65"
+    },
+    {
+      "id": "slices65_reject_range_of_temporary_binding",
+      "kind": "reject",
+      "file": "slices65/reject_range_of_temporary_binding.yv",
+      "source_sha256": "19863bcb395017192b57a648d924aca293efb6e037ee0f83ccd66a27e7783277",
+      "diagnostic": "E0305",
+      "reference_diagnostic": "E0305",
+      "batch": "slices65"
+    },
+    {
+      "id": "slices65_reject_return_range_without_of",
+      "kind": "reject",
+      "file": "slices65/reject_return_range_without_of.yv",
+      "source_sha256": "1d8a0c141d04346d593960ec5db449dae6f734e7ebb8e14e87787dc1316f6259",
+      "diagnostic": "E0302",
+      "reference_diagnostic": "E0302",
+      "batch": "slices65"
+    },
+    {
+      "id": "slices65_run_annotated_slice_binding",
+      "kind": "run",
+      "file": "slices65/run_annotated_slice_binding.yv",
+      "source_sha256": "120aae0b26c92837b66a5e36d7fca72a41e6829e5c172b468576cee0b8a69e09",
+      "stdout": "2\n",
+      "batch": "slices65"
+    },
+    {
+      "id": "slices65_run_contains_scalars_and_text",
+      "kind": "run",
+      "file": "slices65/run_contains_scalars_and_text.yv",
+      "source_sha256": "9a5ffe582aa90dcd970ccd79ff16473e3c5d7be912be6cab0b833a53fe1e4e2f",
+      "stdout": "true\nfalse\ntrue\nfalse\ntrue\ntrue\nfalse\ntrue\nfalse\n",
+      "batch": "slices65"
+    },
+    {
+      "id": "slices65_run_join_basics",
+      "kind": "run",
+      "file": "slices65/run_join_basics.yv",
+      "source_sha256": "c0262e1ec269c007f84e5d06922a6c6f67f2cdfc08cf6fa2d3284f11f70fffee",
+      "stdout": "a,bb,ccc\n10\nx-y-z\np+q+r\na::bb::ccc\n0\ntrue\nfalse\n",
+      "batch": "slices65"
+    },
+    {
+      "id": "slices65_run_join_contains_slice_params",
+      "kind": "run",
+      "file": "slices65/run_join_contains_slice_params.yv",
+      "source_sha256": "696d122da97d6d47fbd06214e4685a583f412abb50d2f51151e6de9aa4c38243",
+      "stdout": "a+b\ntrue\nu_v_w!\n",
+      "batch": "slices65"
+    },
+    {
+      "id": "slices65_run_join_field_vector",
+      "kind": "run",
+      "file": "slices65/run_join_field_vector.yv",
+      "source_sha256": "0a0c54005d6dd09b730b28441cd49101500d0d871d057597ab9d3f9ce710e389",
+      "stdout": "p q\ntrue\np\n",
+      "batch": "slices65"
+    },
+    {
+      "id": "slices65_run_join_range_composites",
+      "kind": "run",
+      "file": "slices65/run_join_range_composites.yv",
+      "source_sha256": "8b214215941152e4a23cf50ecb7ecbcada06845941cdce55cdbf90f90777eb46",
+      "stdout": "a,b\nx-y\ny/z/w\ntrue\nx|y|z\n",
+      "batch": "slices65"
+    },
+    {
+      "id": "slices65_run_join_result_independent",
+      "kind": "run",
+      "file": "slices65/run_join_result_independent.yv",
+      "source_sha256": "c1a679bed68a6f4c076cf31a8befd76daac972f39125c47cba3036de85d54b54",
+      "stdout": "a\n3\n",
+      "batch": "slices65"
+    },
+    {
+      "id": "slices65_run_range_args",
+      "kind": "run",
+      "file": "slices65/run_range_args.yv",
+      "source_sha256": "41dd5234ee1a01e711494b9b3e0cf097a7b3ab4f83cf46cb33a3dc0aacc428f8",
+      "stdout": "1\n",
+      "batch": "slices65"
+    },
+    {
+      "id": "slices65_run_range_argument_then_push",
+      "kind": "run",
+      "file": "slices65/run_range_argument_then_push.yv",
+      "source_sha256": "cd21a1a9acfbab284bdba3bdac2b470cbb29229a89a3906348ba7c109da56528",
+      "stdout": "5\n4\n",
+      "batch": "slices65"
+    },
+    {
+      "id": "slices65_run_range_binding_then_mutate_after_last_use",
+      "kind": "run",
+      "file": "slices65/run_range_binding_then_mutate_after_last_use.yv",
+      "source_sha256": "43edaba67760e1975a670fa478d38a745b40ecc2b1a170d693f4992518026aec",
+      "stdout": "2\n4\n",
+      "batch": "slices65"
+    },
+    {
+      "id": "slices65_run_range_in_loop",
+      "kind": "run",
+      "file": "slices65/run_range_in_loop.yv",
+      "source_sha256": "651c55869930c258abbe53cd14e2f9db3463cb0380b8e48608c6eb638469d532",
+      "stdout": "1\n2\n4\n",
+      "batch": "slices65"
+    },
+    {
+      "id": "slices65_run_range_ints",
+      "kind": "run",
+      "file": "slices65/run_range_ints.yv",
+      "source_sha256": "719c39a65a26553011f915cf4a7665d1d93309449ed1745375e1b214ddd2aa73",
+      "stdout": "2\n3\n20\n30\n40\n50\n30\n90\n70\n30\n0\n5\n90\n",
+      "batch": "slices65"
+    },
+    {
+      "id": "slices65_run_range_of_range",
+      "kind": "run",
+      "file": "slices65/run_range_of_range.yv",
+      "source_sha256": "e5fa3d0541a2ad5b12a1713b38f27e6788a755ba0d9eb75512b69846204917f0",
+      "stdout": "12\n9\ntrue\n",
+      "batch": "slices65"
+    },
+    {
+      "id": "slices65_run_range_strings",
+      "kind": "run",
+      "file": "slices65/run_range_strings.yv",
+      "source_sha256": "d26fd1c9b8ef59ca8ee372033eef23f817c23309063b81e6c870eeaf87d6348a",
+      "stdout": "b+c\ntrue\nb\nc\n2\nb\n",
+      "batch": "slices65"
+    },
+    {
+      "id": "slices65_run_range_struct_elements",
+      "kind": "run",
+      "file": "slices65/run_range_struct_elements.yv",
+      "source_sha256": "ca5d026aeec9ed01839adf4dbcbf2ad39d6b06cd951d8b1eacf02e1c0c145415",
+      "stdout": "2\n2\n1\n",
+      "batch": "slices65"
+    },
+    {
+      "id": "slices65_run_range_text_and_split",
+      "kind": "run",
+      "file": "slices65/run_range_text_and_split.yv",
+      "source_sha256": "6397c0ea960b8b16ab258df20082d4336e783e3de9d62d7310c1eb72a078bc54",
+      "stdout": "hello\nhello\n1\n",
+      "batch": "slices65"
+    },
+    {
+      "id": "slices65_run_range_then_mutate_after",
+      "kind": "run",
+      "file": "slices65/run_range_then_mutate_after.yv",
+      "source_sha256": "6f7dc7a0b4af8fc08cacc334f9215c10e2dfde37912b5bad8d2625133468653e",
+      "stdout": "6\n",
+      "batch": "slices65"
+    },
+    {
+      "id": "slices65_run_receiver_read_in_argument",
+      "kind": "run",
+      "file": "slices65/run_receiver_read_in_argument.yv",
+      "source_sha256": "153b33d3c2db624bb0a406b6f600902bb89c72122624cdb13806090714915f56",
+      "stdout": "aab\ntrue\ntrue\n",
+      "batch": "slices65"
+    },
+    {
+      "id": "slices65_run_slice_copy_and_reassign",
+      "kind": "run",
+      "file": "slices65/run_slice_copy_and_reassign.yv",
+      "source_sha256": "0db98374964662d6bd321e4d7db6a3aaa4d61cca27c8d5b1d9d69077cadb27e0",
+      "stdout": "2\n2\n3\n",
+      "batch": "slices65"
+    },
+    {
+      "id": "slices65_run_slice_local_of_strings",
+      "kind": "run",
+      "file": "slices65/run_slice_local_of_strings.yv",
+      "source_sha256": "c414c0046050cc3afc562c395d4d9b93eea56a2da9e346e2b6f8407a8d8fd84e",
+      "stdout": "x\ny\nx,y\ntrue\n3\n",
+      "batch": "slices65"
+    },
+    {
+      "id": "slices65_run_slice_param_of_range",
+      "kind": "run",
+      "file": "slices65/run_slice_param_of_range.yv",
+      "source_sha256": "4a1c77e8253d9264494da4e6b9eb7bbb862d77903a3959196ca6326f72c02967",
+      "stdout": "y\ny\n",
+      "batch": "slices65"
+    },
+    {
+      "id": "slices65_run_slice_return_of_param",
+      "kind": "run",
+      "file": "slices65/run_slice_return_of_param.yv",
+      "source_sha256": "ea6f418a647e1861e73d674981f1fb5c08deaae910d2547910bad77a791fd2a4",
+      "stdout": "2\n1\n",
+      "batch": "slices65"
+    },
+    {
+      "id": "slices65_unsupported_range_of_vectors",
+      "kind": "unsupported",
+      "file": "slices65/unsupported_range_of_vectors.yv",
+      "source_sha256": "892c664c080dc33da419f06f9134d216cc05ac4f4a02358c6f480abc0c64a8cd",
+      "diagnostic": "U0001",
+      "batch": "slices65",
+      "reason": "Stage0 slices a vector of vectors; the selfhost subset keeps U0001 for slices of such element types."
     }
   ],
   "promotions": [
@@ -12193,6 +12576,50 @@
       "baseline_commit": "13289021d0b12c54f3a19ea876f046c93b86ea24",
       "source_sha256": "97c4635915609052ab07088f273cf4c69449596d8f9d0bdcc42904562473b971",
       "reason": "Set iteration with one binding is accepted now; the program is unchanged."
+    },
+    {
+      "previous_id": "unsupported_vec_slice",
+      "previous_file": "unsupported/unsupported_vec_slice.yv",
+      "previous_kind": "unsupported",
+      "id": "unsupported_vec_slice",
+      "file": "unsupported/unsupported_vec_slice.yv",
+      "kind": "run",
+      "baseline_commit": "1d085dfcbd0547021f05bc6f3355eab6179fa277",
+      "source_sha256": "f8c9ac9c725a4a4afbb6ea964a94628bc16a744cc56a5c2441b8a0b59dc88a82",
+      "reason": "Vector range slices are accepted now; the program is unchanged."
+    },
+    {
+      "previous_id": "unsupported_for_slice",
+      "previous_file": "unsupported/unsupported_for_slice.yv",
+      "previous_kind": "unsupported",
+      "id": "unsupported_for_slice",
+      "file": "unsupported/unsupported_for_slice.yv",
+      "kind": "run",
+      "baseline_commit": "1d085dfcbd0547021f05bc6f3355eab6179fa277",
+      "source_sha256": "4c151fb133923b98180c0ba1a71b22776bbf9007714e6640f05f9f62276de28a",
+      "reason": "Vector range slices are accepted now; the program is unchanged."
+    },
+    {
+      "previous_id": "slice_range",
+      "previous_file": "unsupported/slice_range.yv",
+      "previous_kind": "unsupported",
+      "id": "slice_range",
+      "file": "unsupported/slice_range.yv",
+      "kind": "run",
+      "baseline_commit": "1d085dfcbd0547021f05bc6f3355eab6179fa277",
+      "source_sha256": "0e255ac3fac0e06f4970c73dc3d36cbdf512c0af049a4afc159c924d2a943a26",
+      "reason": "Vector range slices are accepted now; the program is unchanged."
+    },
+    {
+      "previous_id": "slice_vec_range_argument",
+      "previous_file": "unsupported/slice_vec_range_argument.yv",
+      "previous_kind": "unsupported",
+      "id": "slice_vec_range_argument",
+      "file": "unsupported/slice_vec_range_argument.yv",
+      "kind": "run",
+      "baseline_commit": "1d085dfcbd0547021f05bc6f3355eab6179fa277",
+      "source_sha256": "3b2c13139afcc22bcd40ce6f1240e40c38170a05c91bda89c4a4426eace41be1",
+      "reason": "Vector range slices are accepted now; the program is unchanged."
     }
   ],
   "contract_refinements": [

@@ -1,0 +1,10 @@
+struct P { n: int }
+fn main() {
+    var ps: Vec[P] = []
+    ps.push(P{n: 1})
+    ps.push(P{n: 2})
+    let s = ps[0..2]
+    println(s.len())
+    println(s[1].n)
+    for p in ps[0..1] { println(p.n) }
+}
