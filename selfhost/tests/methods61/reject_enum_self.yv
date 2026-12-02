@@ -1,0 +1,9 @@
+enum Sh { Sq(side: int)
+ Re(w: int, h: int)
+ fn area(self) -> int { match self { .Sq(s) => return s * s
+   .Re(w, h) => return w * h } }
+ fn name(self) -> str { match self { .Sq(_) => return "sq"
+   .Re(_, _) => return "re" } } }
+fn main() { let s = Sh.Re(w: 2, h: 3)
+ println(s.area())
+ println(s.name()) }

@@ -1,0 +1,10 @@
+struct Buf {
+    text: String
+    other: String
+    fn put(inout self, s: sink String) { self.text.push(s) }
+}
+fn main() {
+    var b = Buf{text: "ab".toString(), other: "x".toString()}
+    b.put(b.other)
+    print(b.text)
+}

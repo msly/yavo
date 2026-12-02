@@ -1,0 +1,8 @@
+struct A { n: int
+ fn bump(inout self) { self.n += 1 } }
+fn main() {
+ var xs = [A{n: 1}, A{n: 2}]
+ for x in xs { x.bump() }
+ xs[0].bump()
+ println(xs[0].n)
+}

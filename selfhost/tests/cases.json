@@ -780,10 +780,12 @@
     },
     {
       "id": "unsupported_struct_method",
-      "kind": "unsupported",
+      "kind": "run",
       "file": "unsupported/unsupported_struct_method.yv",
-      "batch": "copy-aggregates",
-      "diagnostic": "U0001"
+      "batch": "methods61",
+      "stdout": "",
+      "stderr": "",
+      "source_sha256": "801616a5b280f58f6c971b37ddf3361b626302da015e7b5a142544de25477245"
     },
     {
       "id": "owned_field_declaration",
@@ -9752,6 +9754,228 @@
       "source_sha256": "71578e103d87016c0ce8b77423a672126d436f1f7fb4316fb9f0fdb3d2078580",
       "stdout": "2 250 5 65535 18446744073709551615\n65536\n-100 -3 0 5 100 \n1 5 9\n",
       "batch": "integers60"
+    },
+    {
+      "id": "methods61_reject_dup_method",
+      "kind": "reject",
+      "file": "methods61/reject_dup_method.yv",
+      "source_sha256": "3eef91698ea22813bdd50a7dc1a8ad6d68e9cc3e7e4fa3d2caf159ea5584ff12",
+      "diagnostic": "E0011",
+      "reference_diagnostic": "E0011",
+      "batch": "methods61"
+    },
+    {
+      "id": "methods61_reject_elem_inout",
+      "kind": "reject",
+      "file": "methods61/reject_elem_inout.yv",
+      "source_sha256": "7f7b0a139aab7bc1dd16b8d23c6b4ea4e9672ef6a29a04d22171a894c9fe6430",
+      "diagnostic": "E0014",
+      "reference_diagnostic": "E0014",
+      "batch": "methods61"
+    },
+    {
+      "id": "methods61_reject_enum_self",
+      "kind": "reject",
+      "file": "methods61/reject_enum_self.yv",
+      "source_sha256": "9262f244354cc3505bfc5aad9169ae320b68b63696c9f0d6b6c3c78e2a287ecf",
+      "diagnostic": "E0302",
+      "reference_diagnostic": "E0302",
+      "batch": "methods61"
+    },
+    {
+      "id": "methods61_reject_inout_on_let",
+      "kind": "reject",
+      "file": "methods61/reject_inout_on_let.yv",
+      "source_sha256": "a12bd1aac79db401ca259516464cd64168840c8629efb4b585c38a054b81c82a",
+      "diagnostic": "E0014",
+      "reference_diagnostic": "E0014",
+      "batch": "methods61"
+    },
+    {
+      "id": "methods61_reject_method_call_static_via_instance",
+      "kind": "reject",
+      "file": "methods61/reject_method_call_static_via_instance.yv",
+      "source_sha256": "7131a6d6262bff8f024dede5771345cf72b1119d782b719d6588639789814b2e",
+      "diagnostic": "E0001",
+      "reference_diagnostic": "E0001",
+      "batch": "methods61"
+    },
+    {
+      "id": "methods61_reject_read_param_inout_method",
+      "kind": "reject",
+      "file": "methods61/reject_read_param_inout_method.yv",
+      "source_sha256": "d0f0ae2e4b24c5b0e2c55d9821bf3cbc191faaeac943f660182c27acd8ddef2c",
+      "diagnostic": "E0014",
+      "reference_diagnostic": "E0014",
+      "batch": "methods61"
+    },
+    {
+      "id": "methods61_reject_self_write",
+      "kind": "reject",
+      "file": "methods61/reject_self_write.yv",
+      "source_sha256": "2cb21c6c11dd3dea435ea6ac68c4b1e6d37dcd44e36d6e3c54edb6bdac14a34f",
+      "diagnostic": "E0014",
+      "reference_diagnostic": "E0014",
+      "batch": "methods61"
+    },
+    {
+      "id": "methods61_reject_sink_then_use",
+      "kind": "reject",
+      "file": "methods61/reject_sink_then_use.yv",
+      "source_sha256": "06f00e4ffc9693be122ad8fe34edb931b43cb965927bb52c629e1f79baca2a71",
+      "diagnostic": "E0401",
+      "reference_diagnostic": "E0401",
+      "batch": "methods61"
+    },
+    {
+      "id": "methods61_reject_static_with_self_called_static",
+      "kind": "reject",
+      "file": "methods61/reject_static_with_self_called_static.yv",
+      "source_sha256": "e6432972a23ff92c352a822a78c96723ca592a0180eb187a45dbe8bba8421952",
+      "diagnostic": "E0001",
+      "reference_diagnostic": "E0001",
+      "batch": "methods61"
+    },
+    {
+      "id": "methods61_reject_str_result_of_self",
+      "kind": "reject",
+      "file": "methods61/reject_str_result_of_self.yv",
+      "source_sha256": "7b99fafebbc42c42cb35063d8921904d6651303ffa3ab340c29cd8b68a4faa11",
+      "diagnostic": "E0302",
+      "reference_diagnostic": "E0302",
+      "batch": "methods61"
+    },
+    {
+      "id": "methods61_reject_temp_recv_sink",
+      "kind": "reject",
+      "file": "methods61/reject_temp_recv_sink.yv",
+      "source_sha256": "537c8c75bf68802ade10ee454dd4fb900c52f95438151b98ac899bd1b75b95f9",
+      "diagnostic": "E0401",
+      "reference_diagnostic": "E0401",
+      "batch": "methods61"
+    },
+    {
+      "id": "methods61_reject_two_phase_move",
+      "kind": "reject",
+      "file": "methods61/reject_two_phase_move.yv",
+      "source_sha256": "182d50cd1e7326bb23d0db56401a2c9f9510e29339e169cfb29dd9e9297c758f",
+      "diagnostic": "E0401",
+      "reference_diagnostic": "E0401",
+      "batch": "methods61"
+    },
+    {
+      "id": "methods61_reject_two_phase_view",
+      "kind": "reject",
+      "file": "methods61/reject_two_phase_view.yv",
+      "source_sha256": "b07645e86e06b8400f7323986473f9f7fe4f07c9f5889c04ffe25b5d8f16e294",
+      "diagnostic": "E0403",
+      "reference_diagnostic": "E0403",
+      "batch": "methods61"
+    },
+    {
+      "id": "methods61_reject_unknown_method",
+      "kind": "reject",
+      "file": "methods61/reject_unknown_method.yv",
+      "source_sha256": "2737b20838a1b6b8499268800d545c2612cd7c6e32edfc5fcb5e4fe8c38e347e",
+      "diagnostic": "E0010",
+      "reference_diagnostic": "E0010",
+      "batch": "methods61"
+    },
+    {
+      "id": "methods61_reject_wrong_arity",
+      "kind": "reject",
+      "file": "methods61/reject_wrong_arity.yv",
+      "source_sha256": "84faddd02888e5ee4c2f1680adaaa0820ca5506f6f5a00d7a42d35aa350a2c15",
+      "diagnostic": "E0012",
+      "reference_diagnostic": "E0012",
+      "batch": "methods61"
+    },
+    {
+      "id": "methods61_run_basic",
+      "kind": "run",
+      "file": "methods61/run_basic.yv",
+      "source_sha256": "550476df01178decf17499b272f94863a940eb30b8248ce0c21ea1dc1a9a6f87",
+      "stdout": "clicks 2 2007\n0 1 b\nclicks=2007\n9\n10\n16\n",
+      "batch": "methods61"
+    },
+    {
+      "id": "methods61_run_field_clash",
+      "kind": "run",
+      "file": "methods61/run_field_clash.yv",
+      "source_sha256": "d65fb29d68548b17a99a3821b39595ef86af199719748ef5de7949c102424be6",
+      "stdout": "1\n",
+      "batch": "methods61"
+    },
+    {
+      "id": "methods61_run_inout_param_recv",
+      "kind": "run",
+      "file": "methods61/run_inout_param_recv.yv",
+      "source_sha256": "d4dc21acb699783209c67b60d43ccca3aa885a871a30638a724e259ef9fe18e1",
+      "stdout": "1\n",
+      "batch": "methods61"
+    },
+    {
+      "id": "methods61_run_method_name_builtin",
+      "kind": "run",
+      "file": "methods61/run_method_name_builtin.yv",
+      "source_sha256": "4c789cf52f00f1de3968e9bcc29d2008212999241139b4c03e7c406feaed1522",
+      "stdout": "2\n20\n",
+      "batch": "methods61"
+    },
+    {
+      "id": "methods61_run_nested_self_call",
+      "kind": "run",
+      "file": "methods61/run_nested_self_call.yv",
+      "source_sha256": "30a53ae7b86649a65d6fb06501e70ee8323a67d29ad7fb2291955618c11e5f70",
+      "stdout": "2\n",
+      "batch": "methods61"
+    },
+    {
+      "id": "methods61_run_pub_method",
+      "kind": "run",
+      "file": "methods61/run_pub_method.yv",
+      "source_sha256": "5d8c9d9c43be0ba02ae65dcad933d4b4de4fab0594b593210210c71cad631157",
+      "stdout": "3\n",
+      "batch": "methods61"
+    },
+    {
+      "id": "methods61_run_same_name_free",
+      "kind": "run",
+      "file": "methods61/run_same_name_free.yv",
+      "source_sha256": "061b7cb4e69580722e8ef0a59066e8d51889490be6531f37b092cea6e5b8df87",
+      "stdout": "1\n101\n",
+      "batch": "methods61"
+    },
+    {
+      "id": "methods61_run_static_call",
+      "kind": "run",
+      "file": "methods61/run_static_call.yv",
+      "source_sha256": "6ef7a37e46941edd2d99d497478751b7b77d2c624c18db828aeb87845c615bc2",
+      "stdout": "8\n",
+      "batch": "methods61"
+    },
+    {
+      "id": "methods61_run_two_phase_clone",
+      "kind": "run",
+      "file": "methods61/run_two_phase_clone.yv",
+      "source_sha256": "f7f038a2861f1c965543b059a115c36600c42ab220595de95e2faa3dbed5a79e",
+      "stdout": "abababab",
+      "batch": "methods61"
+    },
+    {
+      "id": "methods61_run_two_phase_read",
+      "kind": "run",
+      "file": "methods61/run_two_phase_read.yv",
+      "source_sha256": "88444d5a6ba70f59a988bd1b0a85c92e2d3912e6ecda48ea8f06f2542d1a5e95",
+      "stdout": "9",
+      "batch": "methods61"
+    },
+    {
+      "id": "methods61_modules",
+      "kind": "run",
+      "file": "methods61/mod_basic/main.yv",
+      "stdout": "sum 7\n14\n9\n1\nsum:7\n",
+      "batch": "methods61"
     }
   ],
   "promotions": [
@@ -10777,6 +11001,17 @@
       "kind": "run",
       "source_sha256": "032ea1d75feafff1899d1a110105d304bb3422968052d9e85eee6de88e9771b2",
       "reason": "Sorting a Vec of any integer type, byte included, is accepted now; the program is unchanged."
+    },
+    {
+      "previous_id": "unsupported_struct_method",
+      "previous_file": "unsupported/unsupported_struct_method.yv",
+      "previous_kind": "unsupported",
+      "id": "unsupported_struct_method",
+      "file": "unsupported/unsupported_struct_method.yv",
+      "kind": "run",
+      "baseline_commit": "bd8caa0b55c80855493c3ead5e3e05e6eb43b252",
+      "source_sha256": "801616a5b280f58f6c971b37ddf3361b626302da015e7b5a142544de25477245",
+      "reason": "Struct methods are accepted now; the program is unchanged."
     }
   ],
   "contract_refinements": [

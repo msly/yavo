@@ -27,6 +27,7 @@ struct State {
     files: Vec[SourceFile] = []
     imports: Vec[ModuleImport] = []
     file: int = 0
+    inMethod: bool = false
     importsFs: bool = false
     importsIo: bool = false
     importsOs: bool = false
@@ -698,7 +699,7 @@ fn primary(s: inout State, ts: Vec[Token]) -> int {
         expect(&s, ts, ")")
         return pushList(&s, .Call, p, -1, [error])
     }
-    if ts[p].kind == .Word && !reservedWord(ts[p].text) {
+    if ts[p].kind == .Word && (!reservedWord(ts[p].text) || (s.inMethod && ts[p].text == "self")) {
         s.pos += 1
         return pushExpr(&s, .Name, p, -1, -1)
     }
@@ -1201,13 +1202,30 @@ fn parseStatement(s: inout State, ts: Vec[Token]) -> int {
     return pushStmt(&s, .Expr, p, lhs)
 }
 
-fn parseFunction(s: inout State, ts: Vec[Token]) -> Function {
+// A method (owner >= 0) may start with the receiver `self`, `inout self` or `sink self`; ownerName
+// is the owning type's name token, which spells the receiver's type.
+fn parseFunction(s: inout State, ts: Vec[Token], owner: int, ownerName: int) -> Function {
     expect(&s, ts, "fn")
     let name = identifier(&s, ts)
     let genericStart = typeParameters(&s, ts)
     let genericCount = s.typeParams.len() - genericStart
+    if owner >= 0 && genericCount > 0 {
+        syntax(s, ts, "U0001", "generic methods are outside the selfhost subset")
+    }
     expect(&s, ts, "(")
     var params: Vec[Parameter] = []
+    var hasSelf = false
+    if owner >= 0 && (at(s, ts, "self") ||
+        ((at(s, ts, "inout") || at(s, ts, "sink")) && ts[s.pos + 1].text == "self")) {
+        let inoutSelf = eat(&s, ts, "inout")
+        var sinkSelf = false
+        if !inoutSelf { sinkSelf = eat(&s, ts, "sink") }
+        let selfToken = expect(&s, ts, "self")
+        params.push(Parameter{name: selfToken, ty: TypeRef{elementKind: .Unknown, kind: .Named, name: ownerName},
+            byRef: inoutSelf, consuming: sinkSelf})
+        hasSelf = true
+        if !at(s, ts, ")") { expect(&s, ts, ",") }
+    }
     while !at(s, ts, ")") {
         let param = identifier(&s, ts)
         expect(&s, ts, ":")
@@ -1238,7 +1256,9 @@ fn parseFunction(s: inout State, ts: Vec[Token]) -> Function {
         }
         if paren { expect(&s, ts, ")") }
     }
+    s.inMethod = owner >= 0
     let body = parseBlock(&s, ts)
+    s.inMethod = false
     let paramStart = s.params.len()
     var i = 0
     while i < params.len() {
@@ -1249,7 +1269,8 @@ fn parseFunction(s: inout State, ts: Vec[Token]) -> Function {
     let bodyStart = store(&s, body)
     return Function{name: name, result: result, paramStart: paramStart, paramCount: params.len(),
         bodyStart: bodyStart, bodyCount: body.len(), sourced: sourced, sourceStart: sourceStart,
-        sourceCount: sources.len(), genericStart: genericStart, genericCount: genericCount}
+        sourceCount: sources.len(), genericStart: genericStart, genericCount: genericCount,
+        owner: owner, hasSelf: hasSelf}
 }
 
 fn aggregate(s: inout State, ts: Vec[Token]) -> TypeDecl {
@@ -1274,28 +1295,35 @@ fn aggregate(s: inout State, ts: Vec[Token]) -> TypeDecl {
             syntax(s, ts, "E0020", "unclosed type declaration")
         }
         if at(s, ts, "fn") || at(s, ts, "pub") {
-            syntax(s, ts, "U0001", "methods are outside the selfhost subset")
-        }
-        let member = identifier(&s, ts)
-        if kind == .Struct {
-            expect(&s, ts, ":")
-            let ty = typeName(&s, ts)
-            var initial = -1
-            if eat(&s, ts, "=") { initial = parseExpression(&s, ts) }
-            fields.push(FieldDecl{name: member, ty: ty, initial: initial})
+            if genericCount > 0 { syntax(s, ts, "U0001", "methods are outside the selfhost subset") }
+            let public = eat(&s, ts, "pub")
+            let owner = s.types.len()
+            var method = parseFunction(&s, ts, owner, name)
+            method.file = s.file
+            method.public = public
+            s.functions.push(method)
         } else {
-            let first = fields.len()
-            if eat(&s, ts, "(") {
-                while !at(s, ts, ")") {
-                    let field = identifier(&s, ts)
-                    expect(&s, ts, ":")
-                    let ty = typeName(&s, ts)
-                    fields.push(FieldDecl{name: field, ty: ty})
-                    if !eat(&s, ts, ",") { break }
+            let member = identifier(&s, ts)
+            if kind == .Struct {
+                expect(&s, ts, ":")
+                let ty = typeName(&s, ts)
+                var initial = -1
+                if eat(&s, ts, "=") { initial = parseExpression(&s, ts) }
+                fields.push(FieldDecl{name: member, ty: ty, initial: initial})
+            } else {
+                let first = fields.len()
+                if eat(&s, ts, "(") {
+                    while !at(s, ts, ")") {
+                        let field = identifier(&s, ts)
+                        expect(&s, ts, ":")
+                        let ty = typeName(&s, ts)
+                        fields.push(FieldDecl{name: field, ty: ty})
+                        if !eat(&s, ts, ",") { break }
+                    }
+                    expect(&s, ts, ")")
                 }
-                expect(&s, ts, ")")
+                variants.push(VariantDecl{name: member, fieldStart: first, fieldCount: fields.len() - first})
             }
-            variants.push(VariantDecl{name: member, fieldStart: first, fieldCount: fields.len() - first})
         }
         if ts[s.pos].kind != .Newline && !at(s, ts, ",") && !at(s, ts, "}") {
             syntax(s, ts, "E0020", "expected a newline or comma after the member")
@@ -1415,7 +1443,7 @@ pub fn parseFile(s: inout State, ts: Vec[Token]) {
             declaration.public = public
             s.types.push(declaration)
         } else if at(s, ts, "fn") {
-            var f = parseFunction(&s, ts)
+            var f = parseFunction(&s, ts, -1, -1)
             f.file = s.file
             f.public = public
             s.functions.push(f)
@@ -1450,7 +1478,7 @@ pub fn parseFile(s: inout State, ts: Vec[Token]) {
         var clash = false
         var k = 0
         while k < s.functions.len() {
-            if s.functions[k].file == s.file && ts[s.functions[k].name].text == ts[alias].text { clash = true }
+            if s.functions[k].owner < 0 && s.functions[k].file == s.file && ts[s.functions[k].name].text == ts[alias].text { clash = true }
             k += 1
         }
         k = 0

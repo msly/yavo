@@ -568,3 +568,21 @@ YAVO_UPDATE_BASELINE=1 cargo test --locked --offline --test conformance   # 有�
 - 种子已按规则更新（本批源码里没有使用定宽整数；以后的提交可以用）。
 
 **不在本批。** 浮点、整数与浮点的转换、`u64` 的十进制以外字面量；这些都按未支持处理，报原有诊断。
+
+## 38. 阶段 B 第二批：方法（2026-12-02）
+
+方法/接口原定排最前；定宽整数先做之后，本批做方法，接口留到下一批（接口依赖方法，且要动态分派与 `: Drop`，单独成批更稳）。
+
+**新增能力。** 非泛型 struct/enum 里的 `fn` 成员（`pub fn` 可跨模块）：`self`（只读）、`inout self`、`sink self`、无 `self` 的静态函数；`recv.m(args)`、`Type.f(args)`、`module.Type.f(args)`；`self` 只在方法体内是保留字；用户方法优先于同名内置方法；同名自由函数、字段同名、嵌套 `self` 调用、返回 `str of self` 都和 stage0 一致。`inout self` 接收者按 two-phase 预留：参数可以读接收者（`c.add(c.total)`），不能改它，也不能带指向它的借用（E0403）。泛型方法、泛型类型的方法、索引位置上的 `inout` 接收者仍是 U0001。
+
+**实现落点。** `model.yv`：`Function` 增 `owner`（Program.types 下标）与 `hasSelf`。`parser.yv`：`parseFunction` 接受接收者并把 `self` 作为第一个形参（`inout`→byRef，`sink`→consuming），方法体内 `State.inMethod` 让 `self` 成为合法名字；`aggregate` 成员循环接受 `fn`/`pub fn`。`codegen.yv`：`userCall` 增 `receiver` 参数（隐式第 0 个实参，inout 接收者走 `g.reservations` 而不是 `inoutLocks`，并对每个实参检查是否仍指向接收者）；`methodValue` 先处理静态调用（含模块限定类型），再按新的不失败查询 `receiverType` 分派到用户方法，然后才走内置方法；`peekType` 保持纯查询、不认用户方法。
+
+**验证。**
+- 对照裁判：622 个原稿新旧对比零回退；新增接受 4 个（`run_methods.yv`、两个 T03、r4/T02）；7 个仍被拒绝的原稿只是拒绝理由从“methods are outside”变成下一个未支持点（接口、非 String 的 Map 键、Vec 方法等）。
+- 原稿扫描：selfhost 接受 208 → 212 / 394。
+- 新夹具 26 个，在 `selfhost/tests/methods61/`（正例 10 个加一个跨模块目录 `mod_basic/`、reject 15 个，全部与 stage0 的首个诊断码一致）；旧的 `unsupported_struct_method` 改为 run 并记入 `promotions`，批次改标 `methods61`；`methods61` 已加入 `calibrate_subset.py` 的 `POST_FREEZE_BATCHES`。
+- 本机：core 档 180 项全过（固定点达成）；`subset_core` 550/0/3；Rust `subset_features` 26 项与四个借用回归测试集全过；种子已更新（本批源码没有使用方法，以后的提交可以用）。
+
+**已知差异（可接受）。** 一个文件里同时有“签名错误”和“函数体错误”时，selfhost 先报签名类（如 E0302），stage0 按位置先报函数体类（E0401），所以 `compiler/tests/p0/errors_methods.yv` 这种多错误文件的首个诊断码不同；单错误夹具全部一致。索引位置上的 `inout` 方法调用，stage0 报 E0403，selfhost 报 U0001；`Self` 类型别名两边都未支持，stage0 报 E0020，selfhost 报 U0001。
+
+**不在本批。** 接口（`interface`、`struct X: Iface`、`: Drop`、泛型约束）、泛型方法、方法值/函数指针。

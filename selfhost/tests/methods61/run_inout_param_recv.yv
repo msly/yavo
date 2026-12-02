@@ -1,0 +1,8 @@
+struct A { n: int
+ fn bump(inout self) { self.n += 1 } }
+fn go(a: inout A) { a.bump() }
+fn main() {
+ var a = A{n: 0}
+ go(&a)
+ println(a.n)
+}

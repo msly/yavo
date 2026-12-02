@@ -1,0 +1,10 @@
+struct Counter {
+    total: int
+    fn add(inout self, n: int) { self.total += n }
+}
+fn main() {
+    var c = Counter{total: 2}
+    c.add(c.total)
+    c.add(c.total + 1)
+    print(c.total)
+}

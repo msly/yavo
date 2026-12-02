@@ -1,0 +1,32 @@
+pub struct Acc {
+    name: String
+    total: int
+
+    pub fn start(name: str) -> Acc {
+        return Acc{name: name.toString(), total: 0}
+    }
+    pub fn label(self) -> str of self {
+        return self.name
+    }
+    pub fn add(inout self, n: int) {
+        self.total += n
+    }
+    pub fn twice(self) -> int {
+        return self.total * 2
+    }
+    pub fn finish(sink self) -> String {
+        return format("${self.name}:${self.total}")
+    }
+}
+
+pub struct Rect {
+    w: int
+    h: int
+
+    pub fn area(self) -> int {
+        return self.w * self.h
+    }
+    pub fn unit() -> Rect {
+        return Rect{w: 1, h: 1}
+    }
+}

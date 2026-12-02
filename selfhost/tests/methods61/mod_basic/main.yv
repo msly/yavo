@@ -1,0 +1,13 @@
+use geom
+
+fn main() {
+    var acc = geom.Acc.start("sum")
+    acc.add(3)
+    acc.add(4)
+    println("${acc.label()} ${acc.total}")
+    println(acc.twice())
+    let sq = geom.Rect{w: 3, h: 3}
+    println(sq.area())
+    println(geom.Rect.unit().area())
+    println(acc.finish())
+}

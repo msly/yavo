@@ -1,0 +1,12 @@
+struct Buf {
+    text: String
+    fn append(inout self, s: str) { self.text.push(s) }
+    fn put(inout self, s: sink String) { self.text.push(s) }
+}
+fn main() {
+    var b = Buf{text: "ab".toString()}
+    let copy = b.text.clone()
+    b.append(copy)
+    b.put(b.text.clone())
+    print(b.text)
+}

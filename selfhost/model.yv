@@ -241,7 +241,9 @@ pub struct Parameter {
 
 // params index Program.params; body indexes Program.lists. A returned-borrow
 // clause `of a` / `of (a, b)` keeps its name tokens in Program.lists at
-// sourceStart; sourced records whether the clause was written at all.
+// sourceStart; sourced records whether the clause was written at all. A method
+// is a Function with owner = its Program.types index; hasSelf says its first
+// parameter is the receiver `self` (inout/sink as written), absent for static functions.
 pub struct Function {
     name: int
     result: TypeRef
@@ -256,6 +258,8 @@ pub struct Function {
     sourceCount: int = 0
     genericStart: int = 0
     genericCount: int = 0
+    owner: int = -1
+    hasSelf: bool = false
 }
 
 // One source file of a module program. Its tokens run from firstToken to its

@@ -1,0 +1,9 @@
+struct Buf {
+    text: String
+    fn append(inout self, s: str) { self.text.push(s) }
+}
+fn main() {
+    var b = Buf{text: "ab".toString()}
+    b.append(b.text)
+    print(b.text)
+}

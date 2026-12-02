@@ -1,0 +1,10 @@
+struct A { n: int
+ fn bump(inout self) { self.n += 1 }
+ fn twice(inout self) { self.bump()
+  self.bump() }
+ fn get(self) -> int { return self.n } }
+fn main() {
+ var a = A{n: 0}
+ a.twice()
+ println(a.get())
+}

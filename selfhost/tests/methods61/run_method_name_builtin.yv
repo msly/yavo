@@ -1,0 +1,9 @@
+struct S { items: Vec[int]
+ fn push(inout self, x: int) { self.items.push(x) }
+ fn len(self) -> int { return self.items.len() }
+ fn add(inout self, x: int) { self.items.push(x * 10) } }
+fn main() { var s = S{items: []}
+ s.push(1)
+ s.add(2)
+ println(s.len())
+ println(s.items[1]) }

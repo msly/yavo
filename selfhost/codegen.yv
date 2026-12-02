@@ -871,7 +871,7 @@ fn functionIndex(g: Generator, p: Program, ts: Vec[Token], token: int) -> int {
 fn functionIn(p: Program, ts: Vec[Token], file: int, token: int) -> int {
     var i = 0
     while i < p.functions.len() {
-        if p.functions[i].file == file && ts[p.functions[i].name].text == ts[token].text { return i }
+        if p.functions[i].owner < 0 && p.functions[i].file == file && ts[p.functions[i].name].text == ts[token].text { return i }
         i += 1
     }
     return -1
@@ -1104,12 +1104,17 @@ fn messageWrites(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regi
 // A borrow argument names a mutable place; its root stays unavailable until the call ends.
 fn refPlace(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, id: int) -> Place {
     let expression = p.expressions[id]
-    var operand = expression.left
+    return operandPlace(&g, p, ts, &reg, expression.left, expression.token)
+}
+
+// The place an inout argument or an inout receiver names: a variable or a field path of one.
+fn operandPlace(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, operandId: int, token: int) -> Place {
+    var operand = operandId
     while p.expressions[operand].kind == .Paren || p.expressions[operand].kind == .Field {
         operand = p.expressions[operand].left
     }
-    if p.expressions[operand].kind != .Name { lexer.fail(ts, expression.token, "U0001", "only variables and their fields can be passed to a place builtin or inout call") }
-    var target = placeOf(&g, p, ts, &reg, expression.left, 0)
+    if p.expressions[operand].kind != .Name { lexer.fail(ts, token, "U0001", "only variables and their fields can be passed to a place builtin or inout call") }
+    var target = placeOf(&g, p, ts, &reg, operandId, 0)
     if target.ty.kind == .RefMut { target = derefPlace(g, reg, target) }
     return target
 }
@@ -1347,7 +1352,7 @@ fn callValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry
         }
         lexer.fail(ts, e.token, "E0010", support.join3("unknown function '", name, "'"))
     }
-    return userCall(&g, p, ts, &reg, e, index)
+    return userCall(&g, p, ts, &reg, e, index, -1)
 }
 
 // A slice nested in a returned composite can still borrow a vector's storage.
@@ -1686,7 +1691,7 @@ fn genericCallValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout R
     if decl < 0 || p.functions[decl].genericCount == 0 {
         lexer.fail(ts, e.token, "E0001", "type arguments require a generic function")
     }
-    return userCall(&g, p, ts, &reg, e, decl)
+    return userCall(&g, p, ts, &reg, e, decl, -1)
 }
 
 fn constructorSyntax(e: Expression) -> TypeRef {
@@ -1697,30 +1702,44 @@ fn constructorSyntax(e: Expression) -> TypeRef {
 }
 
 // A call of a source declaration; preparation selects its concrete signature.
-fn userCall(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, e: Expression, index: int) -> Value {
+// receiver is the expression id of a method call's receiver, or -1: it is then the first argument.
+fn userCall(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, e: Expression, index: int,
+    receiver: int) -> Value {
     let concrete = prepareFunction(g, p, ts, &reg, e, index)
     let instance = reg.fnInstances[concrete]
     let f = p.functions[instance.decl]
-    if f.paramCount != e.argCount { lexer.fail(ts, e.token, "E0012", "wrong number of function arguments") }
+    var implicit = 0
+    if receiver >= 0 { implicit = 1 }
+    if f.paramCount != e.argCount + implicit { lexer.fail(ts, e.token, "E0012", "wrong number of function arguments") }
     let locks = g.locks.len()
     let inoutMark = g.inoutLocks.len()
+    let reservationMark = g.reservations.len()
+    // An `inout self` receiver is reserved while the arguments run (two-phase): they may read it,
+    // but must not modify it or keep pointing into it.
+    var reserved = false
+    var reservedState = BorrowState{}
     let result = instance.result
     let borrowedResult = types.carriesBorrow(reg, result) && f.sourced
     var borrowed = BorrowState{}
     var args = String{}
     var consumed: Vec[Value] = []
-    for i in 0..e.argCount {
-        let argId = p.lists[e.argStart + i]
+    for i in 0..f.paramCount {
+        var argId = receiver
+        if receiver < 0 || i > 0 { argId = p.lists[e.argStart + i - implicit] }
         let argToken = p.expressions[argId].token
         let param = p.params[f.paramStart + i]
         let expected = reg.fnParams[instance.paramStart + i]
         let named = borrowedResult && sourceListed(p, ts, f, param.name)
         if i > 0 { args.push(", ") }
         if param.byRef {
-            if p.expressions[argId].kind != .Ref { lexer.fail(ts, argToken, "E0001", "an inout argument must be written as &place") }
-            let operand = p.expressions[unparenthesized(p, p.expressions[argId].left)]
+            var operandId = argId
+            if receiver < 0 || i > 0 {
+                if p.expressions[argId].kind != .Ref { lexer.fail(ts, argToken, "E0001", "an inout argument must be written as &place") }
+                operandId = p.expressions[argId].left
+            }
+            let operand = p.expressions[unparenthesized(p, operandId)]
             if operand.kind != .Name && operand.kind != .Field { lexer.fail(ts, argToken, "U0001", "only variables and their fields can be passed as inout") }
-            let target = refPlace(&g, p, ts, &reg, argId)
+            let target = operandPlace(&g, p, ts, &reg, operandId, argToken)
             if target.root >= 0 && g.locals[target.root].element && !g.locals[target.root].mapKey {
                 lexer.fail(ts, argToken, "E0014", "an iterated element is read-only")
             }
@@ -1736,7 +1755,13 @@ fn userCall(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry,
                 borrowed = mergeBorrow(&g, borrowed, derived)
             }
             let access = Value{ty: target.ty, name: String{}, root: target.root, sources: origin.sources, origins: origin.origins}
-            for held in borrowRoots(g, access) { g.inoutLocks.push(held) }
+            if receiver >= 0 && i == 0 {
+                reserved = true
+                reservedState = origin
+                for held in borrowRoots(g, access) { g.reservations.push(held) }
+            } else {
+                for held in borrowRoots(g, access) { g.inoutLocks.push(held) }
+            }
         } else {
             if param.consuming && !types.isCopy(reg, expected) {
                 let operand = p.expressions[unparenthesized(p, argId)]
@@ -1750,6 +1775,16 @@ fn userCall(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry,
             var arg = emitExpected(&g, p, ts, &reg, argId, expected)
             if expected.kind != .Ref && expected.kind != .RefMut {
                 arg = derefValue(g, reg, arg)
+            }
+            if reserved {
+                var held = valueBorrow(arg)
+                if !param.consuming && !types.isCopy(reg, arg.ty) {
+                    let storage = storageBorrow(&g, arg)
+                    held = mergeBorrow(&g, held, storage)
+                }
+                if borrowOverlap(g, held, reservedState) {
+                    lexer.fail(ts, argToken, "E0403", "this argument still points into the receiver that the method is about to modify")
+                }
             }
             if param.consuming && !types.isCopy(reg, expected) {
                 require(reg, ts, argToken, arg.ty, expected)
@@ -1783,6 +1818,7 @@ fn userCall(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry,
     let expression = format("sh_fn_${concrete}(${args})")
     releaseLocks(&g, locks)
     while g.inoutLocks.len() > inoutMark { let _ = g.inoutLocks.pop() }
+    while g.reservations.len() > reservationMark { let _ = g.reservations.pop() }
     if result.kind == .Unit {
         emit(&g, support.join2(expression, ";"))
         for value in consumed { zeroValue(&g, reg, value) }
@@ -2097,6 +2133,93 @@ fn builtinReceiverType(g: Generator, p: Program, ts: Vec[Token], reg: Registry,
     return types.primitive(.Unknown)
 }
 
+// The method named by token declared in the type declaration `owner` (a Program.types index), or -1.
+fn methodIn(p: Program, ts: Vec[Token], owner: int, token: int) -> int {
+    var i = 0
+    while i < p.functions.len() {
+        if p.functions[i].owner == owner && ts[p.functions[i].name].text == ts[token].text { return i }
+        i += 1
+    }
+    return -1
+}
+
+fn derefType(reg: Registry, ty: Type) -> Type {
+    var result = ty
+    while result.kind == .Ref || result.kind == .RefMut { result = types.element(reg, result) }
+    return result
+}
+
+// The result type of an ordinary (non-generic) function, registered before any body is checked.
+fn instanceResult(reg: Registry, decl: int) -> Type {
+    let noArgs: Vec[Type] = []
+    let index = findFunctionInstance(reg, decl, noArgs)
+    if index < 0 { return types.primitive(.Unknown) }
+    return reg.fnInstances[index].result
+}
+
+// The result type of a user method call or enum construction, without checking it.
+fn methodResultType(g: Generator, p: Program, ts: Vec[Token], reg: inout Registry, e: Expression, depth: int) -> Type {
+    let receiver = p.expressions[e.left]
+    if receiver.kind == .Name && localIndex(g, ts, receiver.token) < 0 {
+        if moduleOf(g, reg, ts, receiver) >= 0 { return types.primitive(.Unknown) }
+        let declared = types.lookup(reg, ts, receiver.token)
+        if declared < 0 { return types.primitive(.Unknown) }
+        let method = methodIn(p, ts, reg.entries[declared].source, e.token)
+        if method >= 0 { return instanceResult(reg, method) }
+        if reg.entries[declared].kind == .Enum && !reg.entries[declared].template {
+            return Type{kind: .Named, decl: declared, elementKind: .Unknown}
+        }
+        return types.primitive(.Unknown)
+    }
+    if receiver.kind == .Field && moduleOf(g, reg, ts, p.expressions[receiver.left]) >= 0 {
+        let declared = types.qualifiedType(reg, ts, p.expressions[receiver.left].token, receiver.token)
+        let method = methodIn(p, ts, reg.entries[declared].source, e.token)
+        if method >= 0 { return instanceResult(reg, method) }
+        return types.primitive(.Unknown)
+    }
+    let baseRaw = receiverType(g, p, ts, &reg, e.left, depth + 1)
+    let base = derefType(reg, baseRaw)
+    if base.kind == .Named {
+        let method = methodIn(p, ts, reg.entries[base.decl].source, e.token)
+        if method >= 0 { return instanceResult(reg, method) }
+    }
+    return types.primitive(.Unknown)
+}
+
+// The static type of a receiver, or Unknown when it cannot be told without checking the expression.
+// Only used to choose between a user method and the builtin methods; it creates no C, loans or moves.
+fn receiverType(g: Generator, p: Program, ts: Vec[Token], reg: inout Registry, id: int, depth: int) -> Type {
+    if id < 0 || depth >= 128 { return types.primitive(.Unknown) }
+    let e = p.expressions[id]
+    if e.kind == .Paren { return receiverType(g, p, ts, &reg, e.left, depth + 1) }
+    if e.kind == .Field {
+        let baseRaw = receiverType(g, p, ts, &reg, e.left, depth + 1)
+        let base = derefType(reg, baseRaw)
+        if base.kind == .Named {
+            let index = types.fieldIndex(reg, ts, base.decl, e.token)
+            if index >= 0 { return types.fieldOf(reg, base.decl, index).ty }
+        }
+        if base.kind == .Tuple {
+            let index = support.parseDecimal(ts[e.token].text)
+            if index >= 0 && index < types.tupleCount(reg, base) { return types.tupleElement(reg, base, index) }
+        }
+        return types.primitive(.Unknown)
+    }
+    if e.kind == .Index {
+        let baseRaw = receiverType(g, p, ts, &reg, e.left, depth + 1)
+        let base = derefType(reg, baseRaw)
+        if base.kind == .Vec || base.kind == .Slice || base.kind == .Args { return types.element(reg, base) }
+        return types.primitive(.Unknown)
+    }
+    if e.kind == .Unary && ts[e.token].text == "*" {
+        let inner = receiverType(g, p, ts, &reg, e.left, depth + 1)
+        if inner.kind == .Ref || inner.kind == .RefMut { return types.element(reg, inner) }
+        return types.primitive(.Unknown)
+    }
+    if e.kind == .Method { return methodResultType(g, p, ts, &reg, e, depth) }
+    return peekType(g, p, ts, &reg, id, 0)
+}
+
 // T.wrap(x): the truncating conversion; only integers are accepted.
 fn wrapConversion(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, e: Expression,
     target: BasicType) -> Value {
@@ -2116,6 +2239,15 @@ fn methodValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regist
     }
     if receiver.kind == .Name && localIndex(g, ts, receiver.token) < 0 {
         let declared = types.lookup(reg, ts, receiver.token)
+        if declared >= 0 {
+            let method = methodIn(p, ts, reg.entries[declared].source, e.token)
+            if method >= 0 {
+                if p.functions[method].hasSelf {
+                    lexer.fail(ts, e.token, "E0001", support.join3("'", name, "' is a method: call it on a value"))
+                }
+                return userCall(&g, p, ts, &reg, e, method, -1)
+            }
+        }
         if declared >= 0 && reg.entries[declared].kind == .Enum {
             return enumValue(&g, p, &reg, ts, e, Type{kind: .Named, decl: declared, elementKind: .Unknown})
         }
@@ -2126,19 +2258,37 @@ fn methodValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regist
     }
     if receiver.kind == .Field && moduleOf(g, reg, ts, p.expressions[receiver.left]) >= 0 {
         let declared = types.qualifiedType(reg, ts, p.expressions[receiver.left].token, receiver.token)
+        let method = methodIn(p, ts, reg.entries[declared].source, e.token)
+        if method >= 0 {
+            if p.functions[method].hasSelf {
+                lexer.fail(ts, e.token, "E0001", support.join3("'", name, "' is a method: call it on a value"))
+            }
+            return userCall(&g, p, ts, &reg, e, method, -1)
+        }
         if reg.entries[declared].kind == .Enum {
             return enumValue(&g, p, &reg, ts, e, Type{kind: .Named, decl: declared, elementKind: .Unknown})
         }
     }
     if e.nameCount > 0 { lexer.fail(ts, e.token, "U0001", "named arguments outside enum construction are outside this subset") }
     if receiver.kind == .HeapType { return heapConstructor(&g, p, ts, &reg, e) }
+    let receiverTyRaw = receiverType(g, p, ts, &reg, e.left, 0)
+    let receiverTy = derefType(reg, receiverTyRaw)
+    if receiverTy.kind == .Named {
+        let method = methodIn(p, ts, reg.entries[receiverTy.decl].source, e.token)
+        if method >= 0 {
+            if !p.functions[method].hasSelf {
+                lexer.fail(ts, e.token, "E0001", support.join3("'", name, "' has no self parameter: call it on the type"))
+            }
+            return userCall(&g, p, ts, &reg, e, method, e.left)
+        }
+    }
     let userModule = moduleOf(g, reg, ts, receiver)
     if userModule >= 0 {
         let index = functionIn(p, ts, userModule, e.token)
         if index < 0 || !p.functions[index].public {
             lexer.fail(ts, e.token, "E0010", support.join5("module '", ts[receiver.token].text, "' has no exported function '", name, "'"))
         }
-        return userCall(&g, p, ts, &reg, e, index)
+        return userCall(&g, p, ts, &reg, e, index, -1)
     }
     let module = standardModule(g, p, ts, receiver)
     let operation = standardCallOp(module, name)
@@ -5279,16 +5429,17 @@ pub fn generate(p: Program, ts: Vec[Token], filename: str) -> String {
     while i < p.functions.len() {
         let f = p.functions[i]
         let name = ts[f.name].text.clone()
-        if reservedFunction(name) { lexer.fail(ts, f.name, "E0011", "cannot redefine a builtin") }
+        if f.owner < 0 && reservedFunction(name) { lexer.fail(ts, f.name, "E0011", "cannot redefine a builtin") }
         var j = 0
         while j < i {
-            if p.functions[j].file == f.file && ts[p.functions[j].name].text == name {
+            if p.functions[j].owner == f.owner && p.functions[j].file == f.file && ts[p.functions[j].name].text == name {
+                if f.owner >= 0 { lexer.fail(ts, f.name, "E0011", "method is defined more than once") }
                 lexer.fail(ts, f.name, "E0011", "duplicate function")
             }
             j += 1
         }
         // Only the entry file's main is the program entry point.
-        if name == "main" && f.file == 0 {
+        if f.owner < 0 && name == "main" && f.file == 0 {
             if f.paramCount != 0 || f.result.kind != .Unit || f.genericCount != 0 {
                 lexer.fail(ts, f.name, "E0016", "entry point must be fn main()")
             }

@@ -1,0 +1,9 @@
+struct A { name: String
+ fn into(sink self) -> String { return self.name }
+ fn len(self) -> int { return self.name.len() } }
+fn mk(s: str) -> A { return A{name: s.toString()} }
+fn main() {
+ println(mk("abc").len())
+ let s = mk("xyz").into()
+ println(s)
+}
