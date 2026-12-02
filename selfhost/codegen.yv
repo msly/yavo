@@ -4198,9 +4198,18 @@ fn lexicalBlockEnd(p: Program, ts: Vec[Token], startList: int, count: int) -> in
 fn lastNameUse(p: Program, ts: Vec[Token], name: int, start: int, end: int) -> int {
     if end < 0 { return -1 }
     var last = name
-    for e in p.expressions {
-        if e.kind == .Name && e.token >= start && e.token < end &&
-            ts[e.token].text == ts[name].text && e.token > last { last = e.token }
+    var low = 0
+    var high = p.nameTokens.len()
+    while low < high {
+        let mid = (low + high) / 2
+        if p.nameTokens[mid] < start { low = mid + 1 } else { high = mid }
+    }
+    var i = low
+    while i < p.nameTokens.len() {
+        let token = p.nameTokens[i]
+        if token >= end { break }
+        if ts[token].text == ts[name].text && token > last { last = token }
+        i += 1
     }
     return last
 }

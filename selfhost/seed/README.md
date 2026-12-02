@@ -1,0 +1,68 @@
+# Compiler seed
+
+`yavo-selfhost.c` is the C that the Yavo-written compiler (`selfhost/*.yv`) emits for its
+own sources. With the pinned Zig (`compiler/toolchain.lock`) it is enough to build the whole
+compiler: **no Rust, no Cargo.** `SEED.json` records the seed hash, the hash of every compiler
+module, the runtime header hash, the Zig version and the compile flags.
+
+## Build without Rust
+
+```sh
+python3 tools/seed/seed.py build --require-current     # installs the pinned Zig if needed
+```
+
+The script verifies the inputs, builds S0 from the seed, lets S0 emit C (`c1`) from the sources,
+builds S1 from `c1`, lets S1 emit `c2`, builds S2 from `c2`, and requires `c1 == c2` and
+`S1 == S2` (the fixed point). `--require-current` also requires `c1` to equal the committed seed.
+It then smoke-tests S1 (`check`, `run`, and `build` of the compiler itself). The compiler is
+written to `build/seed/yavo-selfhost` with a `receipt.json`. Every child process runs with a
+PATH from which any directory containing `cargo`, `rustc` or `rustup` was removed.
+
+`python3 tools/seed/seed.py check` is the fast gate (hashes only, no build).
+
+## Emission protocol
+
+The generated C embeds source paths exactly as passed on the command line. The seed is
+therefore always made like this: copy the module files unchanged into one directory, make it
+the working directory, run `emit-c main.yv -o <output>`. Any other invocation produces a
+different (equally valid) C file and will not match the seed.
+
+## Daily use
+
+`python3 tools/seed/seed.py build` leaves `build/seed/yavo` (the same binary is also named
+`yavo-selfhost`). If the pinned Zig is missing, `python3 tools/seed/seed.py install-zig` installs
+it under `YAVO_HOME` (default `~/.yavo`) after a SHA-256 check. `--with-apps` additionally builds
+and runs the three example applications with the new compiler.
+
+| Command | Yavo compiler (`yavo`) | Still only in the Rust stage0 |
+| --- | --- | --- |
+| `check <f.yv> [--json \| --json-diagnostics]` | yes | `--emit-c` option of `check` |
+| `emit-c <f.yv> -o <out.c>` | yes | |
+| `build <f.yv> [-o out] [--release]` | yes, native target only | `--target`, `--emit-c`, `--json` |
+| `run <f.yv> [--release] [-- args]` | yes | `--target` |
+| `fix`, `verify`, `allocations`, `toolchain install` | no | yes |
+
+The Yavo compiler never delegates to the Rust compiler: its only backend is the pinned Zig, and a
+`YAVO_CC` override is refused. A construct it does not support is reported with `U0001`; some
+unsupported syntax is currently reported as an ordinary syntax error (for example `E0020` for a
+closure literal), so a syntax error on code that is valid per `docs/semantics.md` can mean
+"not implemented yet". Remaining commands and options move into the Yavo compiler in phase B.
+
+## Changing the compiler
+
+The seed compiler can only compile what it understands. So a change is made in two steps:
+
+1. Implement the new feature in the compiler **without using it** in the compiler's own
+   sources. Run `python3 tools/seed/seed.py update`, which builds from the current seed, requires
+   the fixed point and rewrites `yavo-selfhost.c` and `SEED.json`. Commit sources and seed together.
+2. In a later commit the compiler's own sources may use the new feature; run `update` again.
+
+A change to any compiler module, to `compiler/runtime/yavo_rt.h` or to the Zig version makes the
+seed stale, and `seed.py check` (and CI) fail until `update` has been run and committed.
+If the seed can no longer build the sources (a feature was used too early), go back one commit,
+or run `update --from-compiler <path>` with any working Yavo compiler to start from it.
+
+## Relation to the Rust stage0
+
+The Rust compiler (`compiler/`) is frozen and is only a reference for behavior and for the
+differential checks (see HANDOFF.md). It is no longer needed to build the Yavo compiler.

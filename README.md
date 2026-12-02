@@ -10,7 +10,13 @@ passed all six jobs at `4739ffc`, including Linux x86-64, Windows x86-64 and
 macOS arm64. The [native confirmation index](compiler/validation/selfhost-fixed-point-native-2026-11-23.json)
 preserves those results separately from the original local fixed-point receipt.
 
-**Current goal: daily compiler replacement after practical CLI acceptance.**
+**Direction (2026-12-02): cut over first, extend the language afterwards.** The Yavo
+compiler builds without Rust from a committed C [seed](selfhost/seed/README.md) and the
+pinned Zig: `python3 tools/seed/seed.py build`. The Rust stage0 is frozen as a behavioral
+reference; new language features are implemented in Yavo ([HANDOFF.md](HANDOFF.md) section 36,
+[decisions 29–33](docs/decisions.md)). The older SH-3 plan below is kept as history.
+
+**Previous goal: daily compiler replacement after practical CLI acceptance.**
 Rust stage0 remains the daily compiler and supports substantially more of the
 language. The [roadmap](docs/self-hosting.md) separates SH-3 replacement from
 SH-4 application acceptance and the completed SH-2 fixed point.

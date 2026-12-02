@@ -1,5 +1,7 @@
 # Yavo compiler prototype
 
+> **Frozen (2026-12-02).** This Rust compiler (stage0) no longer gains language features and is not needed to build the Yavo compiler (see `selfhost/seed/README.md`). It remains the behavioral reference and differential oracle: fix only defects that would mislead the comparison, plus safety issues. Semantics are defined by `docs/semantics.md`, not by this implementation.
+
 The prototype compiles a limited `.yv` subset to C17, then uses the pinned
 `zig cc` toolchain (or the explicit `YAVO_CC` development override).
 The implementation includes ownership, views, containers, generics, interfaces and

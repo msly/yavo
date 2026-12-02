@@ -1,6 +1,8 @@
-# Yavo 交接文档（2026-12-01，第58批：本机与三平台Core通过，SH3-03完成）
+# Yavo 交接文档（2026-12-02，路线调整：先切换、再扩充；基线为第58批）
 
-给下一个会话：先读第1、2、35节及 docs/sh3-roadmap.md、docs/validation-tiers.md。历史交付细节按各批验证索引查阅。
+**2026-12-02 路线调整（先读第36节）：** 目标是摆脱 Rust 依赖。不再等 selfhost 追平 stage0 全部语义才接替（原 SH-3），改为：C 种子 + 锁定 Zig 即可构建编译器（`python3 tools/seed/seed.py build`，见 selfhost/seed/README.md），Rust stage0 冻结为对照裁判，之后在 Yavo 里扩充语言。“比 Rust 便宜”不再是目标。下面第1、10节及 docs/sh3-roadmap.md 中的 SH-3 计划、批次编号和覆盖率目标仅作历史记录；决定见 docs/decisions.md 第十一节。
+
+给下一个会话：先读第36节、selfhost/seed/README.md，再按需读第1、2、35节。历史交付细节按各批验证索引查阅。
 
 ## 1. 一句话状态
 
@@ -525,3 +527,26 @@ YAVO_UPDATE_BASELINE=1 cargo test --locked --offline --test conformance   # 有�
 ## 35. 第55至57批：组合类型、Optional控制流与通用引用
 
 55批本机覆盖152/394，56批165/394，57批175/394；各批实际交付、修正、固定点与原稿执行逐项见[55](compiler/validation/batch55-delivery-2026-11-30.json)、[56](compiler/validation/batch56-delivery-2026-11-30.json)、[57](compiler/validation/batch57-delivery-2026-11-30.json)。原分母394、模块图224不变。CI状态以第1节和各批producer资格为准；本节不把候选、历史通过或本机Core充当当前三平台验收。
+
+## 36. 路线调整：先切换，再扩充（2026-12-02）
+
+**为什么调整。** 自举固定点 2026-11-23 就完成了。SH-3 把“接替”定义为“selfhost 覆盖 stage0 全部语义（394 个原稿）并逐位对齐”，于是每个能力要在 Rust 与 Yavo 各做一遍，近 16 批覆盖只有 125→181/394，批次精力大多在证据材料上。用户决定：目标是摆脱 Rust 依赖，先切换再扩充；“比 Rust 便宜”不作目标。
+
+**阶段 A：切换。**
+
+| 项 | 内容 | 状态 |
+| --- | --- | --- |
+| A1 C 种子 | `selfhost/seed/yavo-selfhost.c` + `SEED.json`；`tools/seed/seed.py build/check/update/install-zig`；CI 作业 `seed`（三平台，不需要 cargo，子进程 PATH 去掉 cargo/rustc/rustup） | 已完成并本机通过：约 70 秒从种子构建到固定点（c1==c2、S1==S2），含冒烟与三个示例应用；三平台 CI 待推送后确认 |
+| A2 冻结 stage0 | `compiler/src` 不再加语言能力；语义以 docs/semantics.md 为准；stage0 只当对照裁判（selfhost 接受 ⊆ stage0 接受、运行输出对照） | 本节与决定 31 |
+| A3 默认入口 | 种子构建产出 `build/seed/yavo`（同一二进制也叫 `yavo-selfhost`）；它提供 check / emit-c / build / run，驱动不委托 Rust（`YAVO_CC` 被拒绝）。`fix`、`verify`、`allocations`、`toolchain`、`--target`、`build --json/--emit-c` 仍只在 Rust 里，命令对照表见 selfhost/seed/README.md。部分未支持语法现在报普通语法错误（如闭包字面量报 E0020），而非 U0001 | 已完成；剩余命令并入阶段 B |
+| A4 内部整理 | ① `lastNameUse` 全表达式池扫描已改为 Program.nameTokens 有序索引 + 二分，语义不变：前端自编译 0.57s→0.12s，622 个原稿加 2 个编译器入口的新旧编译器退出码/输出/生成 C 逐字节一致（`tools/seed/diff_compilers.py`），完整 bootstrap 套件 123/123、13/13 检查通过，种子已更新。② 拆分 codegen.yv：**未做**。codegen.yv 是检查与发射融合的单遍实现（207 个函数、共享一个可变 Generator），check/borrow/emit 不是机械的文件切分，需要先设计独立检查遍；留到方法/接口可用之后 | ① 完成；② 推迟 |
+
+**阶段 B：在 Yavo 里扩充。** 顺序按“编译器自己想用的”与“agent 写普通程序最常用的”：方法/接口 → 数值与浮点 → 闭包与 sortBy → Map/Set → 切片 → 标准库模块 → Box → 并发。验收用 stage0 已有的正例与负例 fixture；覆盖率只作副产品。某能力完成并有独立 fixture 后，对照裁判里对应部分撤出；常用能力齐备后整体退役 stage0。
+
+**阶段 C：agent 体验回归（轻量）。** 每隔几批用固定的 24 题只记录首次编译通过率、修复轮数、诊断质量，不比较 Rust、不计费。
+
+**验收（取代决定 25/26 的逐批材料）。** 功能测试、固定点、三平台 CI；回执留在 CI artifacts，不再提交大 JSON；Full 只在里程碑做。
+
+**种子规则。** 改动任一编译器模块、`compiler/runtime/yavo_rt.h` 或 Zig 版本后，`seed.py check` 会失败，须运行 `seed.py update` 并同提交种子。种子编译器只能编译它理解的语法：新特性先实现、不在编译器自身源码里使用，更新种子后才可使用。生成 C 嵌入源码路径，只能在源码目录内执行 `emit-c main.yv`（见 selfhost/seed/README.md）。
+
+**已知前提。** 种子在 Linux x86_64 生成；是否与 Windows/macOS 上的重新生成逐字节一致，要由 CI 的 `seed` 作业确认。

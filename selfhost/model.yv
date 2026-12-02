@@ -294,4 +294,7 @@ pub struct Program {
     patterns: Vec[Pattern] = []
     files: Vec[SourceFile] = []
     imports: Vec[ModuleImport] = []
+    // Token index of every Name expression, ascending; lets lastNameUse search a
+    // lexical range instead of scanning every expression of the program.
+    nameTokens: Vec[int] = []
 }

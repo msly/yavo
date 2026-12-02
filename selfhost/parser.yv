@@ -1458,6 +1458,9 @@ pub fn parseFile(s: inout State, ts: Vec[Token]) {
 }
 
 pub fn finishParse(s: inout State) -> Program {
+    var names: Vec[int] = []
+    for e in s.expressions { if e.kind == .Name { names.push(e.token) } }
+    names.sort()
     return Program{expressions: take(&s.expressions), statements: take(&s.statements),
         functions: take(&s.functions), types: take(&s.types), lists: take(&s.lists),
         params: take(&s.params), fields: take(&s.fields), variants: take(&s.variants),
@@ -1465,7 +1468,7 @@ pub fn finishParse(s: inout State) -> Program {
         typeParams: take(&s.typeParams), typeApplications: take(&s.typeApplications),
         stringParts: take(&s.stringParts),
         matchArms: take(&s.matchArms), patterns: take(&s.patterns),
-        files: take(&s.files), imports: take(&s.imports)}
+        files: take(&s.files), imports: take(&s.imports), nameTokens: names}
 }
 
 pub fn parse(ts: Vec[Token]) -> Program {
