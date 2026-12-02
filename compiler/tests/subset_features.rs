@@ -170,7 +170,7 @@ fn standard_error_container_boundaries_are_detected() {
 #[test]
 fn collection_method_boundaries_survive_typed_lowering() {
     for (path,feature) in [
-        ("unsupported/sort45_byte.yv","sort_general"),
+        ("run/sort45_byte.yv","sort_general"),
         ("unsupported/sort45_str.yv","sort_general"),
         ("unsupported/set47_iterate.yv","set_iteration"),
         ("unsupported/vec_str_result.yv","result_borrow"),

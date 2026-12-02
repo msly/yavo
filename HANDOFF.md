@@ -564,6 +564,7 @@ YAVO_UPDATE_BASELINE=1 cargo test --locked --offline --test conformance   # 有�
 - 原稿扫描（`tools/ci/subset_core.py`）：181 → 208 / 394，分母不变。
 - 新夹具 26 个，在 `selfhost/tests/integers60/`（panic 11、reject 9 加 `member` 一个 shared_unsupported U0001、其余 5 个为正例）；另有 4 个原 `unsupported/` 夹具改为 run 并记入 `promotions`：`numeric_conversion`、`numeric_type_constant`、`abs43_other_integer`，以及 `sort45_byte`（`Vec[byte]` 排序，由全量 bootstrap 暴露出旧预期过时，stage0 输出 `1`，已核对一致）。
 - 本机：全量 bootstrap 1391 项通过（唯一的真实失败是上面的 `sort45_byte` 旧预期，另有一项 `inputs_unchanged_during_run` 是因为运行中改了 cases.json）；修正后 core 档 166 项全过，驱动检查 114/114；`seed.py update` 达到固定点，`build --require-current --with-apps` 通过。三平台 CI 以推送后的运行为准。
+- 首次推送（7b8527f）后 Native Linux 在两处与分析器相关的检查失败，随后修正：`compiler/tests/subset_features.rs` 里仍指向已移走的 `unsupported/sort45_byte.yv`，改指 `run/sort45_byte.yv`（冻结的 batch52 画像仍标出 `sort_general`，该测试检查的正是这一点）；`selfhost/calibrate_subset.py` 要求每个 run/panic 夹具在 Rust 分析器画像里没有阻塞项，而分析器已冻结、不认识定宽整数，所以对冻结之后的批次（常量 `POST_FREEZE_BATCHES`，现为 `integers60`）只要求 selfhost 接受，分析器的原始阻塞项仍记录在回执里。以后每个新批次的 `batch` 名加进这个集合，不再改 Rust 分析器。
 - 种子已按规则更新（本批源码里没有使用定宽整数；以后的提交可以用）。
 
 **不在本批。** 浮点、整数与浮点的转换、`u64` 的十进制以外字面量；这些都按未支持处理，报原有诊断。

@@ -13,6 +13,11 @@ spec = importlib.util.spec_from_file_location("subset_sweep", ROOT/"selfhost/sub
 sweep = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(sweep)
 
+# Batches delivered after the Rust analyzer was frozen (HANDOFF section 36, decision 31). The analyzer
+# no longer learns new selfhost capability, so for these only the selfhost compiler's own acceptance
+# is required; the analyzer's raw blockers are still recorded but cannot fail the calibration.
+POST_FREEZE_BATCHES = frozenset({"integers60"})
+
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
@@ -37,10 +42,14 @@ def main():
             row.update({"selfhost":actual,"raw_model_blockers":model.get("blockers",{}),
                         "unknown":model.get("unknown",[]),
                         "ast_complete":model.get("ast_complete",False)})
-            row["status"]="passed" if (actual["exit"]==0 and row["ast_complete"] and not row["raw_model_blockers"]) else "failed"
+            if case.get("batch") in POST_FREEZE_BATCHES:
+                row["analyzer_required"]=False
+                row["status"]="passed" if actual["exit"]==0 else "failed"
+            else:
+                row["status"]="passed" if (actual["exit"]==0 and row["ast_complete"] and not row["raw_model_blockers"]) else "failed"
         rows.append(row)
     report={"schema":"yavo-subset-profile-calibration/1",
-            "scope":"Read-only check and raw AST/HIR flags for current run/panic fixtures; source_prefix cases explicitly skipped; no program execution or C compilation.",
+            "scope":"Read-only check and raw AST/HIR flags for current run/panic fixtures; source_prefix cases explicitly skipped; fixtures of post-freeze batches require only selfhost acceptance; no program execution or C compilation.",
             "analyzer_sha256":sweep.sha256(analyzer),"selfhost_sha256":sweep.sha256(selfhost),
             "summary":{k:sum(r["status"]==k for r in rows) for k in ("passed","failed","skipped")},
             "rows":rows}
