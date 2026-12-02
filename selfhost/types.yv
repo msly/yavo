@@ -112,10 +112,91 @@ pub fn primitive(kind: BasicType) -> Type {
     return Type{elementKind: .Unknown, kind: kind}
 }
 
+// Fixed-width integers. `int` is i64 and `byte` is u8, so those two kinds
+// double as the i64/u8 spellings; every other width has its own kind.
+pub fn isInteger(kind: BasicType) -> bool {
+    return kind == .Int || kind == .Byte || kind == .I8 || kind == .I16 || kind == .I32 ||
+        kind == .U16 || kind == .U32 || kind == .U64
+}
+
+// Unknown when the name is not an integer type spelling.
+pub fn integerKind(name: str) -> BasicType {
+    if name == "int" || name == "i64" { return .Int }
+    if name == "byte" || name == "u8" { return .Byte }
+    if name == "i8" { return .I8 }
+    if name == "i16" { return .I16 }
+    if name == "i32" { return .I32 }
+    if name == "u16" { return .U16 }
+    if name == "u32" { return .U32 }
+    if name == "u64" { return .U64 }
+    return .Unknown
+}
+
+// Suffix of the runtime helper families yv_add_<suffix>, yv_conv_<from>_<to>, ...
+pub fn integerSuffix(kind: BasicType) -> str of static {
+    if kind == .Byte { return "u8" }
+    if kind == .I8 { return "i8" }
+    if kind == .I16 { return "i16" }
+    if kind == .I32 { return "i32" }
+    if kind == .U16 { return "u16" }
+    if kind == .U32 { return "u32" }
+    if kind == .U64 { return "u64" }
+    return "i64"
+}
+
+pub fn integerSigned(kind: BasicType) -> bool {
+    return kind == .Int || kind == .I8 || kind == .I16 || kind == .I32
+}
+
+// Largest value, as canonical decimal digits.
+pub fn integerMaxDigits(kind: BasicType) -> str of static {
+    if kind == .Byte { return "255" }
+    if kind == .I8 { return "127" }
+    if kind == .I16 { return "32767" }
+    if kind == .I32 { return "2147483647" }
+    if kind == .U16 { return "65535" }
+    if kind == .U32 { return "4294967295" }
+    if kind == .U64 { return "18446744073709551615" }
+    return "9223372036854775807"
+}
+
+// Magnitude of the smallest value, as canonical decimal digits ("0" when unsigned).
+pub fn integerMinMagnitude(kind: BasicType) -> str of static {
+    if kind == .I8 { return "128" }
+    if kind == .I16 { return "32768" }
+    if kind == .I32 { return "2147483648" }
+    if kind == .Int { return "9223372036854775808" }
+    return "0"
+}
+
+// C macro that spells an integer constant of this type, e.g. INT32_C(5).
+pub fn integerLiteralMacro(kind: BasicType) -> str of static {
+    if kind == .Byte { return "UINT8_C" }
+    if kind == .I8 { return "INT8_C" }
+    if kind == .I16 { return "INT16_C" }
+    if kind == .I32 { return "INT32_C" }
+    if kind == .U16 { return "UINT16_C" }
+    if kind == .U32 { return "UINT32_C" }
+    if kind == .U64 { return "UINT64_C" }
+    return "INT64_C"
+}
+
+// Name of the C limit macros without the _MIN/_MAX suffix, e.g. INT32.
+pub fn integerLimitStem(kind: BasicType) -> str of static {
+    if kind == .Byte { return "UINT8" }
+    if kind == .I8 { return "INT8" }
+    if kind == .I16 { return "INT16" }
+    if kind == .I32 { return "INT32" }
+    if kind == .U16 { return "UINT16" }
+    if kind == .U32 { return "UINT32" }
+    if kind == .U64 { return "UINT64" }
+    return "INT64"
+}
+
 // Language defaults are a top-level property, not recursive C zeroability.
 // In particular, Optional always defaults to none, independently of its child.
 pub fn hasDefault(ty: Type) -> bool {
-    return ty.kind == .Int || ty.kind == .Byte || ty.kind == .Bool ||
+    return isInteger(ty.kind) || ty.kind == .Bool ||
         ty.kind == .String || ty.kind == .Vec || ty.kind == .Optional ||
         ty.kind == .Map || ty.kind == .Set
 }
@@ -280,6 +361,12 @@ pub fn fieldOf(reg: Registry, decl: int, index: int) -> Field {
 pub fn cType(t: Type) -> String {
     if t.kind == .Int { return "int64_t".toString() }
     if t.kind == .Byte { return "uint8_t".toString() }
+    if t.kind == .I8 { return "int8_t".toString() }
+    if t.kind == .I16 { return "int16_t".toString() }
+    if t.kind == .I32 { return "int32_t".toString() }
+    if t.kind == .U16 { return "uint16_t".toString() }
+    if t.kind == .U32 { return "uint32_t".toString() }
+    if t.kind == .U64 { return "uint64_t".toString() }
     if t.kind == .Bool { return "bool".toString() }
     if t.kind == .Str { return "yv_str".toString() }
     if t.kind == .String { return "yv_string".toString() }
@@ -377,6 +464,7 @@ pub fn byValueReady(reg: Registry, ty: Type, done: []Type) -> bool {
 pub fn describe(reg: Registry, ts: Vec[Token], t: Type) -> String {
     if t.kind == .Int { return "int".toString() }
     if t.kind == .Byte { return "byte".toString() }
+    if isInteger(t.kind) { return integerSuffix(t.kind).toString() }
     if t.kind == .Bool { return "bool".toString() }
     if t.kind == .Str { return "str".toString() }
     if t.kind == .String { return "String".toString() }
@@ -858,7 +946,7 @@ pub fn boundSatisfied(reg: Registry, ts: Vec[Token], ty: Type, bound: int) -> bo
     let name = ts[bound].text.trim()
     if name == "Copy" { return isCopy(reg, ty) }
     if name != "Eq" && name != "Ord" { return false }
-    if ty.kind == .Int || ty.kind == .Byte || ty.kind == .Bool || ty.kind == .Str || ty.kind == .String {
+    if isInteger(ty.kind) || ty.kind == .Bool || ty.kind == .Str || ty.kind == .String {
         return true
     }
     if ty.kind == .Tuple {
@@ -1156,7 +1244,7 @@ fn checkDefault(p: Program, reg: Registry, ts: Vec[Token], item: Field) {
     var target = item.ty
     if target.kind == .Optional { target = element(reg, target) }
     var fits = false
-    if literal == .Int { fits = target.kind == .Int || target.kind == .Byte
+    if literal == .Int { fits = isInteger(target.kind)
     } else if literal == .Bool { fits = target.kind == .Bool
     } else if literal == .String { fits = target.kind == .String
     } else if literal == .Optional { fits = item.ty.kind == .Optional

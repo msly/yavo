@@ -726,7 +726,7 @@ diagnostic data and multi-error recovery remain future work.
 | Area | Implemented |
 | --- | --- |
 | Files | Source modules via leading `use a`, `use a/b`, `use a/{b, c}`; per-file imports and top-level `pub`, cyclic imports, qualified functions and original source locations; standard fs/io/os/process imports and the supported std/collections Heap API; standard/user import alias conflicts are E0011; required entry `fn main()` |
-| Types | `int` (signed 64-bit), `byte` (unsigned 8-bit), `bool`, borrowed `str`, owned `String`, supported scalar/str/String/named vectors and `Vec[Vec[int]]`, unit return; nominal structs, Copy/owned user enums, four nominal standard Error enums, prelude Utf8Error, flat tuples including String, supported `T ! E` results, and Optional scalar/String/named/flat-tuple payloads |
+| Types | `i8`/`i16`/`i32`/`i64`/`u8`/`u16`/`u32`/`u64` (`int` is `i64`, `byte` is `u8`), `bool`, borrowed `str`, owned `String`, supported scalar/str/String/named vectors and `Vec[Vec[int]]`, unit return; nominal structs, Copy/owned user enums, four nominal standard Error enums, prelude Utf8Error, flat tuples including String, supported `T ! E` results, and Optional scalar/String/named/flat-tuple payloads |
 | String | Empty construction, str.toString, len, clone, push, output, String/str comparison, UTF-8/NUL; byte indexing; startsWith/endsWith/contains/find/split/parseInt/trim/lines/fields |
 | Vec | Typed empty construction, empty/nonempty literals including Vec[byte] and Vec[Vec[int]], len, consuming push, reserve, recursive clone/drop; stable in-place int/String sort; pop for supported Copy or owned String/named elements; checked Copy reads/writes and nested-int-vector places; expression-local owned-element access and the restricted slice-parameter aliases described below |
 | Map | Map[String, V] for int/bool/byte values; contextual [:], consuming set, has/getCopy/remove, len/clone, locals/parameters/returns/fields and read-only two-binding traversal |
@@ -744,8 +744,8 @@ diagnostic data and multi-error recovery remain future work.
 | Standard calls | `take(&place)` for String/Vec places; `os.args()`, `os.exit(code)` and static `os.host()`; `io.readAll`, `fs.readText`, `fs.writeNewText`, `String.fromUtf8`, `os.env`, `fs.tempDir/removeFile/removeDir/sameFile` and `process.run` return full typed Results, supporting saved values, return, try and named/discard catch |
 | Locals | `let`/`var`, inferred or explicit types, assignment and arithmetic compound assignment; active locals cannot be shadowed |
 | Control flow | if/else-if/else, if-let and supported while-let; shared user-enum/standard-Error/Optional/Result match expressions/statements with nested payload patterns, plus scalar wildcard/bind; while/loop; int/byte half-open range for; one/two-binding read-only Vec/slice/args traversal and two-binding Map traversal; fresh per-iteration owning payloads, break/continue/return cleanup and return-path checks |
-| Expressions | Parentheses, int unary minus, boolean not, checked int/byte arithmetic, wrapping arithmetic, bit operations/shifts, contextual integer arithmetic, equality/order, short-circuit boolean operators |
-| Builtins | Single-argument `print`/`println`/`eprintln` as direct statements including decimal byte output, `assert(bool)`, explicit `int(...)`/`byte(...)` conversions, checked `abs(int)`, identity `abs(byte)` and matching int/byte `min`/`max`; user functions take precedence over assert/abs/min/max preludes |
+| Expressions | Parentheses, signed unary minus, boolean not, checked fixed-width integer arithmetic, wrapping arithmetic, bit operations/shifts, contextual integer arithmetic, equality/order, short-circuit boolean operators |
+| Builtins | Single-argument `print`/`println`/`eprintln` as direct statements including decimal byte output, `assert(bool)`, explicit `T(x)` conversions and `T.wrap(x)` for every integer type, `T.min`/`T.max`, checked `abs` on signed types, identity `abs` on unsigned types and matching-integer `min`/`max`; user functions take precedence over assert/abs/min/max preludes |
 | Ownership | Consuming bindings/assignment/construction/returns and sink calls; moved-value checking, read-only parameters/aliases, argument staging, indexed-receiver exclusive access and root-based receiver protection |
 | Runtime behavior | Checked arithmetic/panic/output, ordered evaluation, moved-source zeroing and cleanup on scope/statement/control-flow exits |
 
@@ -944,11 +944,36 @@ Result combinations, default construction without `.by` and additional Heap
 APIs remain unsupported. `Heap.clone()` is E0001 and matching-Heap comparison
 is E0501; these are invalid operations, not newly supported APIs.
 
+### Fixed-width integers
+
+Every integer type of the language is accepted: `i8`, `i16`, `i32`, `i64`, `u8`,
+`u16`, `u32` and `u64`; `int` is `i64` and `byte` is `u8`, so both spellings name
+one type. Literals take their type from the context (`let n: u16 = 7`) and
+default to `int`; a literal that does not fit is E0003, compared as decimal text
+so `u64` values above the `int` range work. `-0` is the only negative unsigned
+literal, and `-128` is a valid `i8` literal.
+
+Arithmetic reuses the runtime's per-type helpers, so overflow (P-OVERFLOW),
+division by zero (P-DIV-ZERO), minimum-by-minus-one (P-DIV-OVERFLOW) and bad shift
+amounts (P-SHIFT) behave as in `docs/semantics.md` section 7. A shift amount may
+have any integer type; a `u64` amount is range-checked before it narrows.
+Operands must have the same type (no implicit widening): `i32 + int` is E0001.
+Negating an unsigned value is E0001. Bit operations on the narrow types are cast
+back to the operand type.
+
+`T(x)` is the checked conversion (P-CONVERT when the value does not fit),
+`T.wrap(x)` the truncating one, and `T.min` / `T.max` the limits. Conversions take
+no context, so `u8(256)` is a run-time panic rather than E0003. Vectors, struct
+fields (with defaults), tuples, Optional/Result payloads, parameters, returns,
+range `for` loops and `sort` work for every integer type. `Map` values stay
+limited to int, bool and byte and `Set` to String (U0001 otherwise); integer match
+patterns are U0001 in stage0 as well. Floats are not part of this batch.
+
 ### Integer builtins
 
-`abs` evaluates its argument once and preserves int/byte context. Negative int
-values use checked negation, so `abs(INT64_MIN)` panics with P-OVERFLOW; byte
-arguments are returned unchanged. Other numeric types remain U0001.
+`abs` evaluates its argument once and preserves integer context. Signed values
+use checked negation, so `abs(i32.min)` panics with P-OVERFLOW; unsigned
+arguments are returned unchanged.
 
 `min(a, b)` and `max(a, b)` require exactly two matching int/byte operands.
 Each operand is evaluated once from left to right, including snapshots of locals,
@@ -963,7 +988,7 @@ incompatible operands E0001 and out-of-range literals E0003.
 
 ### Integer and String vector sorting
 
-`Vec[int].sort()` and `Vec[String].sort()` take no arguments, return Unit and
+`Vec[T].sort()` for any integer `T` and `Vec[String].sort()` take no arguments, return Unit and
 sort ascending in place. They reuse the stable runtime merge sort, with a
 relational int comparator or lexicographic UTF-8 byte comparison for String.
 Integer comparison cannot overflow at either extreme. String descriptors move

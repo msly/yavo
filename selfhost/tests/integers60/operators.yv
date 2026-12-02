@@ -1,0 +1,29 @@
+fn main() {
+    var n: u16 = 10
+    n += 5
+    n -= 3
+    n *= 4
+    n /= 3
+    n %= 7
+    println(n)
+    let big: u32 = 0xFFFF_FFFF
+    println(big)
+    let sh: u64 = 3
+    let one: i8 = 1
+    let amount: i8 = 4
+    println("${one << amount} ${big >> sh} ${one << 6}")
+    let amt16: u16 = 2
+    println(u8(1) << amt16)
+    let lo: i32 = 5
+    let hi: i32 = 9
+    println("${lo < hi} ${lo == 5} ${hi != 9} ${lo >= hi}")
+    let mask: u32 = 0xF0
+    println("${mask & 0x3C} ${mask | 0x0F} ${mask ^ 0xFF}")
+    let q = i32(300) + 5
+    println(q)
+    println(250 +% u8(10))
+    println(0 -% u16(1))
+    println(7 *% u8(200))
+    println(i64(i32.min) - 1)
+    println(u64(u32.max) + 1)
+}

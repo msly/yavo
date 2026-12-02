@@ -536,7 +536,7 @@ YAVO_UPDATE_BASELINE=1 cargo test --locked --offline --test conformance   # 有�
 
 | 项 | 内容 | 状态 |
 | --- | --- | --- |
-| A1 C 种子 | `selfhost/seed/yavo-selfhost.c` + `SEED.json`；`tools/seed/seed.py build/check/update/install-zig`；CI 作业 `seed`（三平台，不需要 cargo，子进程 PATH 去掉 cargo/rustc/rustup） | 已完成并本机通过：约 70 秒从种子构建到固定点（c1==c2、S1==S2），含冒烟与三个示例应用；三平台 CI 待推送后确认 |
+| A1 C 种子 | `selfhost/seed/yavo-selfhost.c` + `SEED.json`；`tools/seed/seed.py build/check/update/install-zig`；CI 作业 `seed`（三平台，不需要 cargo，子进程 PATH 去掉 cargo/rustc/rustup） | 已完成并本机通过：约 70 秒从种子构建到固定点（c1==c2、S1==S2），含冒烟与三个示例应用；三平台 CI 已确认（提交 dee876d，运行 46814108440，11 个作业全绿，Linux 生成的种子在 macOS 与 Windows 上逐字节复现） |
 | A2 冻结 stage0 | `compiler/src` 不再加语言能力；语义以 docs/semantics.md 为准；stage0 只当对照裁判（selfhost 接受 ⊆ stage0 接受、运行输出对照） | 本节与决定 31 |
 | A3 默认入口 | 种子构建产出 `build/seed/yavo`（同一二进制也叫 `yavo-selfhost`）；它提供 check / emit-c / build / run，驱动不委托 Rust（`YAVO_CC` 被拒绝）。`fix`、`verify`、`allocations`、`toolchain`、`--target`、`build --json/--emit-c` 仍只在 Rust 里，命令对照表见 selfhost/seed/README.md。部分未支持语法现在报普通语法错误（如闭包字面量报 E0020），而非 U0001 | 已完成；剩余命令并入阶段 B |
 | A4 内部整理 | ① `lastNameUse` 全表达式池扫描已改为 Program.nameTokens 有序索引 + 二分，语义不变：前端自编译 0.57s→0.12s，622 个原稿加 2 个编译器入口的新旧编译器退出码/输出/生成 C 逐字节一致（`tools/seed/diff_compilers.py`），完整 bootstrap 套件 123/123、13/13 检查通过，种子已更新。② 拆分 codegen.yv：**未做**。codegen.yv 是检查与发射融合的单遍实现（207 个函数、共享一个可变 Generator），check/borrow/emit 不是机械的文件切分，需要先设计独立检查遍；留到方法/接口可用之后 | ① 完成；② 推迟 |
@@ -549,4 +549,21 @@ YAVO_UPDATE_BASELINE=1 cargo test --locked --offline --test conformance   # 有�
 
 **种子规则。** 改动任一编译器模块、`compiler/runtime/yavo_rt.h` 或 Zig 版本后，`seed.py check` 会失败，须运行 `seed.py update` 并同提交种子。种子编译器只能编译它理解的语法：新特性先实现、不在编译器自身源码里使用，更新种子后才可使用。生成 C 嵌入源码路径，只能在源码目录内执行 `emit-c main.yv`（见 selfhost/seed/README.md）。
 
-**已知前提。** 种子在 Linux x86_64 生成；是否与 Windows/macOS 上的重新生成逐字节一致，要由 CI 的 `seed` 作业确认。
+**已知前提（已验证）。** 种子在 Linux x86_64 生成；CI 的 `seed` 作业已在三个平台上确认重新生成逐字节一致（运行 46814108440）。
+
+## 37. 阶段 B 第一批：定宽整数（2026-12-02）
+
+方法/接口排在最前，但先做了数值里的定宽整数，因为它不依赖新的类型系统机制，改动面清楚，且 stage0 已有的 numeric 与 abs 夹具可直接当验收。浮点留到下一批。
+
+**新增能力。** `i8 i16 i32 u16 u32 u64`（`i64`/`u8` 是已有 `int`/`byte` 的别名，行为不变）。算术、比较、位运算、移位、`abs`、`sort`、打印、字面量范围检查都按各自宽度处理；溢出、除零、`MIN / -1`、移位量越界、转换越界分别报 docs/semantics.md §7 的 P-OVERFLOW、P-DIV-ZERO、P-DIV-OVERFLOW、P-SHIFT、P-CONVERT。`T(x)` 是检查转换，`T.wrap(x)` 是显式回绕，`T.min` / `T.max` 是类型常量；对整数类型的其他成员报 U0001。
+
+**实现落点。** `model.yv` 的 `BasicType` 追加六个枚举值；`parser.yv` 的 `typeAtom` 认这些拼写；`types.yv` 里 `isInteger`、`integerKind`、`integerSuffix`、`integerSigned`、`integerMaxDigits`、`integerMinMagnitude`、`integerLiteralMacro`、`integerLimitStem` 一组帮助函数；`codegen.yv` 的 `integerOperation`、`shiftAmount`、`printValue`、`callValue`、`wrapConversion`、`integerLimit`、数字字面量与一元负号、`sort`；`compiler/runtime/yavo_rt.h` 不变，沿用已有的 `yv_<op>_<suffix>`、`yv_conv_<from>_<to>`、`yv_cmp_<suffix>` 系列。`peekType` 保持原样（它只做泛型推断用的纯查询，必须与 stage0 的 `peek_ty` 一致）。
+
+**验证。**
+- 对照裁判：`tools/seed/diff_compilers.py` 在 622 个原稿加编译器入口上新旧对比，零回退；现在分类为“新增接受 / 不变 / 回退”，只有回退使检查失败，`--verbose` 列出明细。
+- 原稿扫描（`tools/ci/subset_core.py`）：181 → 208 / 394，分母不变。
+- 新夹具 26 个，在 `selfhost/tests/integers60/`（panic 11、reject 9 加 `member` 一个 shared_unsupported U0001、其余 5 个为正例）；另有 4 个原 `unsupported/` 夹具改为 run 并记入 `promotions`：`numeric_conversion`、`numeric_type_constant`、`abs43_other_integer`，以及 `sort45_byte`（`Vec[byte]` 排序，由全量 bootstrap 暴露出旧预期过时，stage0 输出 `1`，已核对一致）。
+- 本机：全量 bootstrap 1391 项通过（唯一的真实失败是上面的 `sort45_byte` 旧预期，另有一项 `inputs_unchanged_during_run` 是因为运行中改了 cases.json）；修正后 core 档 166 项全过，驱动检查 114/114；`seed.py update` 达到固定点，`build --require-current --with-apps` 通过。三平台 CI 以推送后的运行为准。
+- 种子已按规则更新（本批源码里没有使用定宽整数；以后的提交可以用）。
+
+**不在本批。** 浮点、整数与浮点的转换、`u64` 的十进制以外字面量；这些都按未支持处理，报原有诊断。

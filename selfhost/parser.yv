@@ -194,6 +194,14 @@ fn typeAtom(s: inout State, ts: Vec[Token]) -> TypeRef {
     var result = TypeRef{elementKind: .Unknown, kind: .Unknown}
     if eat(&s, ts, "int") { result = TypeRef{elementKind: .Unknown, kind: .Int}
     } else if eat(&s, ts, "byte") { result = TypeRef{elementKind: .Unknown, kind: .Byte}
+    } else if eat(&s, ts, "i64") { result = TypeRef{elementKind: .Unknown, kind: .Int}
+    } else if eat(&s, ts, "u8") { result = TypeRef{elementKind: .Unknown, kind: .Byte}
+    } else if eat(&s, ts, "i8") { result = TypeRef{elementKind: .Unknown, kind: .I8}
+    } else if eat(&s, ts, "i16") { result = TypeRef{elementKind: .Unknown, kind: .I16}
+    } else if eat(&s, ts, "i32") { result = TypeRef{elementKind: .Unknown, kind: .I32}
+    } else if eat(&s, ts, "u16") { result = TypeRef{elementKind: .Unknown, kind: .U16}
+    } else if eat(&s, ts, "u32") { result = TypeRef{elementKind: .Unknown, kind: .U32}
+    } else if eat(&s, ts, "u64") { result = TypeRef{elementKind: .Unknown, kind: .U64}
     } else if eat(&s, ts, "bool") { result = TypeRef{elementKind: .Unknown, kind: .Bool}
     } else if eat(&s, ts, "str") { result = TypeRef{elementKind: .Unknown, kind: .Str}
     } else if eat(&s, ts, "String") { result = TypeRef{elementKind: .Unknown, kind: .String}

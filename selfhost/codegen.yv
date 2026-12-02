@@ -196,7 +196,7 @@ fn basic(reg: Registry, ts: Vec[Token], token: int, actual: Type, expected: Basi
     require(reg, ts, token, actual, types.primitive(expected))
 }
 
-fn integerType(ty: Type) -> bool { return ty.kind == .Int || ty.kind == .Byte }
+fn integerType(ty: Type) -> bool { return types.isInteger(ty.kind) }
 
 fn requireInteger(ts: Vec[Token], token: int, ty: Type) {
     if !integerType(ty) {
@@ -916,15 +916,25 @@ fn wrappingStem(op: str) -> str of static {
 }
 
 fn integerOperation(ts: Vec[Token], token: int, kind: BasicType, op: str, left: str, right: str) -> String {
-    var suffix = "i64"
-    if kind == .Byte { suffix = "u8" }
+    let suffix = types.integerSuffix(kind)
     var stem = checkedStem(op)
     var wrapping = false
     if stem.len() == 0 {
         stem = wrappingStem(op)
         wrapping = true
     }
-    if stem.len() == 0 { return support.join5("(", left, support.join3(" ", op, " "), right, ")") }
+    if stem.len() == 0 {
+        // C promotes the narrow types; cast the bit operation back to the operand type.
+        if kind != .Int && kind != .Byte && (op == "&" || op == "|" || op == "^") {
+            var masked = support.join3("((", types.cType(types.primitive(kind)), ")(")
+            masked.push(left)
+            masked.push(support.join3(" ", op, " "))
+            masked.push(right)
+            masked.push("))")
+            return masked
+        }
+        return support.join5("(", left, support.join3(" ", op, " "), right, ")")
+    }
     var out = support.join4("yv_", stem, "_", suffix)
     out.push("(")
     out.push(left)
@@ -938,6 +948,15 @@ fn integerOperation(ts: Vec[Token], token: int, kind: BasicType, op: str, left: 
     }
     out.push(")")
     return out
+}
+
+// A u64 shift amount is range-checked before it narrows to int64_t; every
+// other amount type converts to int64_t without changing its value.
+fn shiftAmount(ts: Vec[Token], token: int, kind: BasicType, amount: str) -> String {
+    if kind == .U64 {
+        return support.join5("yv_shift_amount_u64(", amount, ", ", lineColumn(ts, token), ")")
+    }
+    return amount.toString()
 }
 
 // Run-time locations use program-wide line numbers; the runtime maps them back
@@ -958,6 +977,18 @@ fn printValue(g: inout Generator, reg: Registry, ts: Vec[Token], token: int, arg
         put(&g, "yv_out_u64")
         put(&g, target)
         put(&g, "(uint64_t)")
+        put(&g, arg.name)
+        emit(&g, ");")
+    } else if types.isInteger(arg.ty.kind) {
+        if types.integerSigned(arg.ty.kind) {
+            put(&g, "yv_out_i64")
+            put(&g, target)
+            put(&g, "(int64_t)")
+        } else {
+            put(&g, "yv_out_u64")
+            put(&g, target)
+            put(&g, "(uint64_t)")
+        }
         put(&g, arg.name)
         emit(&g, ");")
     } else if arg.ty.kind == .Bool {
@@ -1221,7 +1252,8 @@ fn callValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry
         lexer.fail(ts, e.token, "E0001", "a local value cannot be called as a function")
     }
     let index = functionIndex(g, p, ts, e.token)
-    if index < 0 && (name == "int" || name == "byte") {
+    let conversionTarget = types.integerKind(name)
+    if index < 0 && conversionTarget != .Unknown {
         if e.argCount != 1 {
             lexer.fail(ts, e.token, "E0012", "an integer conversion requires one argument")
         }
@@ -1229,12 +1261,10 @@ fn callValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry
         // checked run-time conversion, unlike a byte-annotated literal.
         let arg = emitRead(&g, p, ts, &reg, p.lists[e.argStart], types.primitive(.Unknown))
         requireInteger(ts, e.token, arg.ty)
-        var target: BasicType = .Int
-        if name == "byte" { target = .Byte }
-        if arg.ty.kind == target { return copyValue(arg) }
-        var helper = "yv_conv_u8_i64(".toString()
-        if target == .Byte { helper = "yv_conv_i64_u8(".toString() }
-        return scalar(&g, target, support.join5(helper, arg.name, ", ", lineColumn(ts, e.token), ")"))
+        if arg.ty.kind == conversionTarget { return copyValue(arg) }
+        let helper = support.join5("yv_conv_", types.integerSuffix(arg.ty.kind), "_",
+            types.integerSuffix(conversionTarget), "(")
+        return scalar(&g, conversionTarget, support.join5(helper, arg.name, ", ", lineColumn(ts, e.token), ")"))
     }
     if index < 0 && name == "abs" {
         if e.argCount != 1 { lexer.fail(ts, e.token, "E0012", "abs requires one argument") }
@@ -1243,9 +1273,10 @@ fn callValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry
         // the outer assignment or argument boundary, not this operand.
         let arg = emitReadContext(&g, p, ts, &reg, argId, expected)
         requireInteger(ts, p.expressions[argId].token, arg.ty)
-        if arg.ty.kind == .Byte { return copyValue(arg) }
-        let negated = support.join5("yv_neg_i64(", arg.name, ", ", lineColumn(ts, e.token), ")")
-        return scalar(&g, .Int, support.join5("(", arg.name, " < 0 ? ", negated,
+        if !types.integerSigned(arg.ty.kind) { return copyValue(arg) }
+        let negated = support.join5(support.join3("yv_neg_", types.integerSuffix(arg.ty.kind), "("), arg.name, ", ",
+            lineColumn(ts, e.token), ")")
+        return scalar(&g, arg.ty.kind, support.join5("(", arg.name, " < 0 ? ", negated,
             support.join3(" : ", arg.name, ")")))
     }
     if index < 0 && (name == "min" || name == "max") {
@@ -1954,11 +1985,11 @@ fn sortValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry
     if elem.kind == .Bool || elem.kind == .Named {
         lexer.fail(ts, e.token, "E0501", "this vector element type cannot be ordered")
     }
-    if elem.kind != .Int && elem.kind != .String {
+    if !types.isInteger(elem.kind) && elem.kind != .String {
         lexer.fail(ts, e.token, "U0001", "sorting this vector element type is outside the selfhost subset")
     }
-    var comparator = "yv_cmp_i64"
-    if elem.kind == .String { comparator = "yv_cmp_String" }
+    var comparator = "yv_cmp_String".toString()
+    if elem.kind != .String { comparator = support.join2("yv_cmp_", types.integerSuffix(elem.kind)) }
     // The stable runtime sort moves descriptors, not their owned allocations.
     // Only the vector's eventual element cleanup drops the strings.
     put(&g, support.join5("yv_sort(&(", target.name, "), sizeof(", types.cType(elem), "), "))
@@ -2066,6 +2097,17 @@ fn builtinReceiverType(g: Generator, p: Program, ts: Vec[Token], reg: Registry,
     return types.primitive(.Unknown)
 }
 
+// T.wrap(x): the truncating conversion; only integers are accepted.
+fn wrapConversion(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, e: Expression,
+    target: BasicType) -> Value {
+    if e.argCount != 1 {
+        lexer.fail(ts, e.token, "E0012", "an integer conversion requires one argument")
+    }
+    let arg = emitRead(&g, p, ts, &reg, p.lists[e.argStart], types.primitive(.Unknown))
+    requireInteger(ts, e.token, arg.ty)
+    return scalar(&g, target, support.join5("((", types.cType(types.primitive(target)), ")(uint64_t)(", arg.name, "))"))
+}
+
 fn methodValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, e: Expression) -> Value {
     let name = ts[e.token].text.clone()
     let receiver = p.expressions[e.left]
@@ -2076,6 +2118,10 @@ fn methodValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regist
         let declared = types.lookup(reg, ts, receiver.token)
         if declared >= 0 && reg.entries[declared].kind == .Enum {
             return enumValue(&g, p, &reg, ts, e, Type{kind: .Named, decl: declared, elementKind: .Unknown})
+        }
+        let wrapTarget = types.integerKind(ts[receiver.token].text)
+        if name == "wrap" && wrapTarget != .Unknown {
+            return wrapConversion(&g, p, ts, &reg, e, wrapTarget)
         }
     }
     if receiver.kind == .Field && moduleOf(g, reg, ts, p.expressions[receiver.left]) >= 0 {
@@ -2972,7 +3018,8 @@ fn binaryValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regist
     if shift {
         requireInteger(ts, e.token, lhs.ty)
         requireInteger(ts, e.token, rhs.ty)
-        let code = integerOperation(ts, e.token, lhs.ty.kind, op, lhs.name, rhs.name)
+        let amount = shiftAmount(ts, e.token, rhs.ty.kind, rhs.name)
+        let code = integerOperation(ts, e.token, lhs.ty.kind, op, lhs.name, amount)
         return scalar(&g, lhs.ty.kind, code)
     }
     if comparison && stringLike(lhs.ty) && stringLike(rhs.ty) {
@@ -3106,10 +3153,23 @@ fn emitReadContext(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Re
     return derefValue(g, reg, value)
 }
 
-fn minimumMagnitude(text: str) -> bool {
+// Canonical decimal digits: leading zeros removed, at least one digit kept.
+fn trimZeros(text: str) -> String {
     var start = 0
     while start + 1 < text.len() && text[start] == '0' { start += 1 }
-    return text[start..text.len()] == "9223372036854775808"
+    return text[start..text.len()].toString()
+}
+
+// Both arguments are canonical decimal digits.
+fn digitsAtMost(digits: str, limit: str) -> bool {
+    if digits.len() != limit.len() { return digits.len() < limit.len() }
+    return digits <= limit
+}
+
+// The integer type a literal takes from its context; int when the context names none.
+fn literalKind(expected: Type) -> BasicType {
+    if types.isInteger(expected.kind) { return expected.kind }
+    return .Int
 }
 
 fn unparenthesized(p: Program, id: int) -> int {
@@ -3582,8 +3642,24 @@ fn constructValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Reg
     return result
 }
 
+// T.min and T.max are constants of the integer type itself.
+fn integerLimit(g: inout Generator, ts: Vec[Token], e: Expression, kind: BasicType) -> Value {
+    let member = ts[e.token].text.clone()
+    if member == "max" { return scalar(&g, kind, support.join2(types.integerLimitStem(kind), "_MAX")) }
+    if member == "min" {
+        if types.integerSigned(kind) { return scalar(&g, kind, support.join2(types.integerLimitStem(kind), "_MIN")) }
+        return scalar(&g, kind, support.join2(types.integerLiteralMacro(kind), "(0)"))
+    }
+    lexer.fail(ts, e.token, "U0001", "only T.min, T.max and T.wrap(x) are supported on integer types")
+    return Value{ty: types.primitive(.Unknown), name: String{}}
+}
+
 fn fieldValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, e: Expression) -> Value {
     let baseExpr = p.expressions[e.left]
+    if baseExpr.kind == .Name && localIndex(g, ts, baseExpr.token) < 0 {
+        let limitKind = types.integerKind(ts[baseExpr.token].text)
+        if limitKind != .Unknown { return integerLimit(&g, ts, e, limitKind) }
+    }
     let builtin = builtinReceiverType(g, p, ts, reg, baseExpr)
     if builtin.kind == .StdError {
         return standardErrorValue(&g, p, ts, &reg, e, builtin)
@@ -3867,15 +3943,15 @@ fn expressionValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Re
         return typedValue(&g, reg, expected, "(yv_map){0}")
     }
     if e.kind == .Number {
-        let number = support.parseDecimal(ts[e.token].text)
-        if number < 0 { lexer.fail(ts, e.token, "E0003", "integer literal is outside int range") }
-        if expected.kind == .Byte {
-            if number > 255 {
-                lexer.fail(ts, e.token, "E0003", "integer literal is outside byte range")
-            }
-            return scalar(&g, .Byte, support.join3("UINT8_C(", support.decimal(number), ")"))
+        // The context types the literal; its digits are compared as text so that
+        // u64 values above the int range need no wider integer.
+        let kind = literalKind(expected)
+        let digits = trimZeros(ts[e.token].text)
+        if !digitsAtMost(digits, types.integerMaxDigits(kind)) {
+            lexer.fail(ts, e.token, "E0003", support.join3("integer literal is outside ",
+                types.describe(reg, ts, types.primitive(kind)), " range"))
         }
-        return scalar(&g, .Int, support.join3("INT64_C(", support.decimal(number), ")"))
+        return scalar(&g, kind, support.join4(types.integerLiteralMacro(kind), "(", digits, ")"))
     }
     if e.kind == .Byte { return scalar(&g, .Byte, support.join3("UINT8_C(", ts[e.token].text, ")")) }
     if e.kind == .Boolean { return scalar(&g, .Bool, ts[e.token].text) }
@@ -3912,15 +3988,21 @@ fn expressionValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Re
         }
         let child = p.expressions[unparenthesized(p, e.left)]
         let minus = ts[e.token].text == "-"
-        if minus && child.kind == .Number && expected.kind == .Byte {
-            let number = support.parseDecimal(ts[child.token].text)
-            if number != 0 {
-                lexer.fail(ts, e.token, "E0003", "negative literal is outside byte range")
+        if minus && child.kind == .Number && types.isInteger(expected.kind) &&
+            !types.integerSigned(expected.kind) {
+            // Only -0 is an unsigned literal.
+            if trimZeros(ts[child.token].text) != "0" {
+                lexer.fail(ts, e.token, "E0003", support.join3("negative literal is outside ",
+                    types.describe(reg, ts, expected), " range"))
             }
-            return scalar(&g, .Byte, "UINT8_C(0)")
+            return scalar(&g, expected.kind, support.join2(types.integerLiteralMacro(expected.kind), "(0)"))
         }
-        if minus && child.kind == .Number && minimumMagnitude(ts[child.token].text) {
-            return scalar(&g, .Int, "INT64_MIN")
+        if minus && child.kind == .Number {
+            // The magnitude of the minimum has no positive spelling.
+            let signedKind = literalKind(expected)
+            if trimZeros(ts[child.token].text) == types.integerMinMagnitude(signedKind) {
+                return scalar(&g, signedKind, support.join2(types.integerLimitStem(signedKind), "_MIN"))
+            }
         }
         var context = expected
         if !minus { context = types.primitive(.Bool) }
@@ -3930,8 +4012,10 @@ fn expressionValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Re
             basic(reg, ts, e.token, arg.ty, .Bool)
             return scalar(&g, .Bool, support.join3("(!", arg.name, ")"))
         }
-        basic(reg, ts, e.token, arg.ty, .Int)
-        return scalar(&g, .Int, support.join5("yv_neg_i64(", arg.name, ", ", lineColumn(ts, e.token), ")"))
+        // Unsigned and non-integer operands report the same type mismatch as before.
+        if !types.integerSigned(arg.ty.kind) { basic(reg, ts, e.token, arg.ty, .Int) }
+        return scalar(&g, arg.ty.kind, support.join5(support.join3("yv_neg_", types.integerSuffix(arg.ty.kind), "("),
+            arg.name, ", ", lineColumn(ts, e.token), ")"))
     }
     if e.kind == .Binary { return binaryValue(&g, p, ts, &reg, e, expected) }
     if e.kind == .Match {

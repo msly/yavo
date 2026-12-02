@@ -4977,15 +4977,19 @@
     },
     {
       "id": "numeric_conversion",
-      "kind": "unsupported",
-      "diagnostic": "U0001",
-      "file": "unsupported/numeric_conversion.yv"
+      "kind": "run",
+      "file": "run/numeric_conversion.yv",
+      "source_sha256": "c4f5724ca10ecf83afb38b28cdfa0678103a9e10a08bba6fffaa2d213284e7c7",
+      "stdout": "7\n",
+      "batch": "integers60"
     },
     {
       "id": "numeric_type_constant",
-      "kind": "unsupported",
-      "diagnostic": "U0001",
-      "file": "unsupported/numeric_type_constant.yv"
+      "kind": "run",
+      "file": "run/numeric_type_constant.yv",
+      "source_sha256": "cbc967d3c235d9c53faf76a3661320db719e5ab753b8d003b4e6d2fef90bec7a",
+      "stdout": "-9223372036854775808\n",
+      "batch": "integers60"
     },
     {
       "id": "mutable_iteration_deref",
@@ -5495,11 +5499,12 @@
       "batch": "copy-tuples-unit-conversion"
     },
     {
-      "kind": "unsupported",
       "id": "abs43_other_integer",
-      "diagnostic": "U0001",
-      "file": "unsupported/abs43_other_integer.yv",
-      "batch": "copy-tuples-unit-conversion"
+      "kind": "run",
+      "file": "run/abs43_other_integer.yv",
+      "source_sha256": "fe8c950977f8031a3749b5368d173b0cbad6cd8a3fba24ea82c3b3bd61adf5e9",
+      "stdout": "32\n",
+      "batch": "integers60"
     },
     {
       "id": "tuple43_values",
@@ -6102,11 +6107,11 @@
     },
     {
       "id": "sort45_byte",
-      "kind": "unsupported",
-      "file": "unsupported/sort45_byte.yv",
-      "batch": "int-sort-window-median",
-      "diagnostic": "U0001",
-      "reason": "Only int vector sorting is in this batch; byte sorting remains outside the subset."
+      "kind": "run",
+      "file": "run/sort45_byte.yv",
+      "source_sha256": "032ea1d75feafff1899d1a110105d304bb3422968052d9e85eee6de88e9771b2",
+      "stdout": "1\n",
+      "batch": "integers60"
     },
     {
       "id": "sort45_str",
@@ -9518,6 +9523,235 @@
       "diagnostic": "E0001",
       "reference_diagnostic": "E0001",
       "batch": "generics58"
+    },
+    {
+      "id": "integers60_edge_literals",
+      "kind": "run",
+      "file": "integers60/edge_literals.yv",
+      "source_sha256": "5f1187e6f60f738dd6d276cd631565a6d81d96ad166e34056aea994e580f39dd",
+      "stdout": "-128 -32768 -2147483648 -9223372036854775808 0 18446744073709551615\n",
+      "batch": "integers60"
+    },
+    {
+      "id": "integers60_fixed_width",
+      "kind": "run",
+      "file": "integers60/fixed_width.yv",
+      "source_sha256": "8ef2233b5433c27fe7fc43e2a871c80418f829225383155e00e04299d70cc7e7",
+      "stdout": "-128 32767 -2147483648 65535 4294967295 18446744073709551615\n-128 127 -32768 32767 -2147483648 2147483647\n0 255 0 65535 0 4294967295 0 18446744073709551615\n-9223372036854775808 9223372036854775807\n-126 255 4464 -1\n42\n65535\n14 7 2 -5\n32 15 -1\n200 40000 7 -5\n-1 2 3\n45000000000\n2147483643\n-128\n65535\n44\n-3\n",
+      "batch": "integers60"
+    },
+    {
+      "id": "integers60_misc",
+      "kind": "run",
+      "file": "integers60/misc.yv",
+      "source_sha256": "9fe392253d6e76428ecd2dc56ebbb72f614ac5565339e711c36f354cb0b61d66",
+      "stdout": "4\n-1\n6\n9\none\nmany\n-3 200\n99\n6\n42 500\n7\n-1\n36\n250 251 252 253 254 \n",
+      "batch": "integers60"
+    },
+    {
+      "id": "integers60_operators",
+      "kind": "run",
+      "file": "integers60/operators.yv",
+      "source_sha256": "2f7b048012e09ed010e8acc8580b75df628f510f17ed58481d771bd7a849a6ec",
+      "stdout": "2\n4294967295\n16 536870911 64\n4\ntrue true false false\n48 255 15\n305\n4\n65535\n120\n-2147483649\n4294967296\n",
+      "batch": "integers60"
+    },
+    {
+      "id": "integers60_panic_abs_min",
+      "kind": "panic",
+      "file": "integers60/panic_abs_min.yv",
+      "source_sha256": "e473d73e94eee6be5f16bfcb5048c01d630d41d7c2f6eab54a70e48063698728",
+      "stdout": "",
+      "panic": "P-OVERFLOW",
+      "batch": "integers60"
+    },
+    {
+      "id": "integers60_panic_add_i8",
+      "kind": "panic",
+      "file": "integers60/panic_add_i8.yv",
+      "source_sha256": "e5abe0e87e950f59cbee04970ffd844fa6356a62fe450dd159f8272c576794e8",
+      "stdout": "",
+      "panic": "P-OVERFLOW",
+      "batch": "integers60"
+    },
+    {
+      "id": "integers60_panic_conv_i8",
+      "kind": "panic",
+      "file": "integers60/panic_conv_i8.yv",
+      "source_sha256": "cb6d73235b9d45fcd1cbdb4749f01959fa1aa115c6304312591cea10b3332ce7",
+      "stdout": "",
+      "panic": "P-CONVERT",
+      "batch": "integers60"
+    },
+    {
+      "id": "integers60_panic_conv_u16",
+      "kind": "panic",
+      "file": "integers60/panic_conv_u16.yv",
+      "source_sha256": "7a723e26a9982027480e265dcf430f08380d42be447c8d3a7ab2701af7fd0d71",
+      "stdout": "",
+      "panic": "P-CONVERT",
+      "batch": "integers60"
+    },
+    {
+      "id": "integers60_panic_div_min",
+      "kind": "panic",
+      "file": "integers60/panic_div_min.yv",
+      "source_sha256": "70e339d121cbaaded496d93a83f4861035cd0aab027038cc8380a31a5d16d80e",
+      "stdout": "",
+      "panic": "P-DIV-OVERFLOW",
+      "batch": "integers60"
+    },
+    {
+      "id": "integers60_panic_div_zero_u32",
+      "kind": "panic",
+      "file": "integers60/panic_div_zero_u32.yv",
+      "source_sha256": "1727c0b4c8c6dd280a1d05c064d49405f7dfde02e390ade85868f8eecd9dc36f",
+      "stdout": "",
+      "panic": "P-DIV-ZERO",
+      "batch": "integers60"
+    },
+    {
+      "id": "integers60_panic_mul_u64",
+      "kind": "panic",
+      "file": "integers60/panic_mul_u64.yv",
+      "source_sha256": "946e17cb4129e05fce443f9f6d79c1947865af90a7dbb1e0a4ccea8403aafdc1",
+      "stdout": "",
+      "panic": "P-OVERFLOW",
+      "batch": "integers60"
+    },
+    {
+      "id": "integers60_panic_neg_min",
+      "kind": "panic",
+      "file": "integers60/panic_neg_min.yv",
+      "source_sha256": "36b6dc5d7067e85a56699b0fa177e4bb756b18c1a3a7ff599d336327c9383bec",
+      "stdout": "",
+      "panic": "P-OVERFLOW",
+      "batch": "integers60"
+    },
+    {
+      "id": "integers60_panic_shift_neg",
+      "kind": "panic",
+      "file": "integers60/panic_shift_neg.yv",
+      "source_sha256": "bca5f29771c909dd2c7f479c109b36011410150485710ce72865c58285fc7663",
+      "stdout": "",
+      "panic": "P-SHIFT",
+      "batch": "integers60"
+    },
+    {
+      "id": "integers60_panic_shift_u64",
+      "kind": "panic",
+      "file": "integers60/panic_shift_u64.yv",
+      "source_sha256": "3df584d11cef1ed0bf234beb758e6db1668aea9f08db49aae71eb5b1c2bb7582",
+      "stdout": "",
+      "panic": "P-SHIFT",
+      "batch": "integers60"
+    },
+    {
+      "id": "integers60_panic_sub_u32",
+      "kind": "panic",
+      "file": "integers60/panic_sub_u32.yv",
+      "source_sha256": "335d0fcb4e598c58b08abef148d004d4a9dd65958599fcb754d3fea5cfafc30b",
+      "stdout": "",
+      "panic": "P-OVERFLOW",
+      "batch": "integers60"
+    },
+    {
+      "id": "integers60_reject_assign",
+      "kind": "reject",
+      "file": "integers60/reject_assign.yv",
+      "source_sha256": "8c823dab63d63a12699f82513e7326b84bbb4afa6c6d981359fa4a6305087924",
+      "diagnostic": "E0001",
+      "reference_diagnostic": "E0001",
+      "batch": "integers60"
+    },
+    {
+      "id": "integers60_reject_conv_bool",
+      "kind": "reject",
+      "file": "integers60/reject_conv_bool.yv",
+      "source_sha256": "0835a46689ef980550f44422f7cb553d9c4752bba1d568f275ac20e6870a636f",
+      "diagnostic": "E0001",
+      "reference_diagnostic": "E0001",
+      "batch": "integers60"
+    },
+    {
+      "id": "integers60_reject_lit_i8",
+      "kind": "reject",
+      "file": "integers60/reject_lit_i8.yv",
+      "source_sha256": "de117b8201e1cd7e9f38a79906e6c8750031c19a7c04dd866e5e01066bd0377e",
+      "diagnostic": "E0003",
+      "reference_diagnostic": "E0003",
+      "batch": "integers60"
+    },
+    {
+      "id": "integers60_reject_lit_u32_neg",
+      "kind": "reject",
+      "file": "integers60/reject_lit_u32_neg.yv",
+      "source_sha256": "098ebf3c63594ee90d4647c2212dd8dff724e33fe8788701dba030bb83470721",
+      "diagnostic": "E0003",
+      "reference_diagnostic": "E0003",
+      "batch": "integers60"
+    },
+    {
+      "id": "integers60_reject_lit_u64",
+      "kind": "reject",
+      "file": "integers60/reject_lit_u64.yv",
+      "source_sha256": "898938ddfcb0fefd405d2e00d42fb0878d4fc4a2088cfa7687d60c6ab6dc3134",
+      "diagnostic": "E0003",
+      "reference_diagnostic": "E0003",
+      "batch": "integers60"
+    },
+    {
+      "id": "integers60_reject_lit_u8",
+      "kind": "reject",
+      "file": "integers60/reject_lit_u8.yv",
+      "source_sha256": "216210498a48831e28ea1003a175a9ef2f83cfa31b225b9d3fcfb1142215ead5",
+      "diagnostic": "E0003",
+      "reference_diagnostic": "E0003",
+      "batch": "integers60"
+    },
+    {
+      "id": "integers60_reject_member",
+      "kind": "shared_unsupported",
+      "file": "integers60/reject_member.yv",
+      "source_sha256": "7515ea116e123d3590c27382d530fc5a3913d44e79e755eb1074870a36d773b7",
+      "diagnostic": "U0001",
+      "reference_diagnostic": "U0001",
+      "batch": "integers60"
+    },
+    {
+      "id": "integers60_reject_mix",
+      "kind": "reject",
+      "file": "integers60/reject_mix.yv",
+      "source_sha256": "4cec858f07c3c528f2e7cce293f25396620d9c1c64c872c56469bda5a7f4f769",
+      "diagnostic": "E0001",
+      "reference_diagnostic": "E0001",
+      "batch": "integers60"
+    },
+    {
+      "id": "integers60_reject_neg_unsigned",
+      "kind": "reject",
+      "file": "integers60/reject_neg_unsigned.yv",
+      "source_sha256": "2e46b9422b1742738377a5ac360edc554532b1729fd8f29629ba4ba92141354c",
+      "diagnostic": "E0001",
+      "reference_diagnostic": "E0001",
+      "batch": "integers60"
+    },
+    {
+      "id": "integers60_reject_wrap_args",
+      "kind": "reject",
+      "file": "integers60/reject_wrap_args.yv",
+      "source_sha256": "b57508b59d42b3d5fe76669e826f8a944ce29cf62046741e51fc286594ad6767",
+      "diagnostic": "E0012",
+      "reference_diagnostic": "E0012",
+      "batch": "integers60"
+    },
+    {
+      "id": "integers60_vec_sort",
+      "kind": "run",
+      "file": "integers60/vec_sort.yv",
+      "source_sha256": "71578e103d87016c0ce8b77423a672126d436f1f7fb4316fb9f0fdb3d2078580",
+      "stdout": "2 250 5 65535 18446744073709551615\n65536\n-100 -3 0 5 100 \n1 5 9\n",
+      "batch": "integers60"
     }
   ],
   "promotions": [
@@ -10499,6 +10733,50 @@
       "baseline_commit": "67f4a5fbf88773ae53db6672128cb350dfc25e49",
       "source_sha256": "f5b3e3f4f7413610ab9fce77fa9d38fe5a216db1c1b3c71915175a52208526d8",
       "reason": "Common generic function/struct support; original source unchanged. Frozen independent expected output is recorded in generics58/promotions.json; qualification belongs to batch58 delivery receipts."
+    },
+    {
+      "previous_id": "numeric_conversion",
+      "previous_file": "unsupported/numeric_conversion.yv",
+      "previous_kind": "unsupported",
+      "baseline_commit": "dee876d",
+      "id": "numeric_conversion",
+      "file": "run/numeric_conversion.yv",
+      "kind": "run",
+      "source_sha256": "c4f5724ca10ecf83afb38b28cdfa0678103a9e10a08bba6fffaa2d213284e7c7",
+      "reason": "Integer conversions i32(x) are accepted now; the program is unchanged."
+    },
+    {
+      "previous_id": "numeric_type_constant",
+      "previous_file": "unsupported/numeric_type_constant.yv",
+      "previous_kind": "unsupported",
+      "baseline_commit": "dee876d",
+      "id": "numeric_type_constant",
+      "file": "run/numeric_type_constant.yv",
+      "kind": "run",
+      "source_sha256": "cbc967d3c235d9c53faf76a3661320db719e5ab753b8d003b4e6d2fef90bec7a",
+      "reason": "T.min and T.max on integer types are accepted now; the program is unchanged."
+    },
+    {
+      "previous_id": "abs43_other_integer",
+      "previous_file": "unsupported/abs43_other_integer.yv",
+      "previous_kind": "unsupported",
+      "baseline_commit": "dee876d",
+      "id": "abs43_other_integer",
+      "file": "run/abs43_other_integer.yv",
+      "kind": "run",
+      "source_sha256": "fe8c950977f8031a3749b5368d173b0cbad6cd8a3fba24ea82c3b3bd61adf5e9",
+      "reason": "abs on every signed integer type is accepted now; the program is unchanged."
+    },
+    {
+      "previous_id": "sort45_byte",
+      "previous_file": "unsupported/sort45_byte.yv",
+      "previous_kind": "unsupported",
+      "baseline_commit": "dee876d",
+      "id": "sort45_byte",
+      "file": "run/sort45_byte.yv",
+      "kind": "run",
+      "source_sha256": "032ea1d75feafff1899d1a110105d304bb3422968052d9e85eee6de88e9771b2",
+      "reason": "Sorting a Vec of any integer type, byte included, is accepted now; the program is unchanged."
     }
   ],
   "contract_refinements": [

@@ -1,0 +1,50 @@
+struct Pixel {
+    r: u8
+    g: u16
+    count: u32 = 7
+    delta: i16 = -5
+}
+
+fn widen(x: i32) -> i64 {
+    return i64(x) * 2
+}
+
+fn mix(a: u32, b: u32) -> u32 {
+    return (a ^ b) | (a & 255)
+}
+
+fn main() {
+    let a: i8 = -128
+    let b: i16 = 32767
+    let c: i32 = -2147483648
+    let d: u16 = 65535
+    let e: u32 = 4294967295
+    let f: u64 = 18446744073709551615
+    println("${a} ${b} ${c} ${d} ${e} ${f}")
+    println("${i8.min} ${i8.max} ${i16.min} ${i16.max} ${i32.min} ${i32.max}")
+    println("${u8.min} ${u8.max} ${u16.min} ${u16.max} ${u32.min} ${u32.max} ${u64.min} ${u64.max}")
+    println("${i64.min} ${i64.max}")
+    println("${i8.wrap(130)} ${u8.wrap(-1)} ${u16.wrap(70000)} ${i32.wrap(4294967295)}")
+    println(widen(21))
+    println(mix(0xF0F0, 0x0F0F))
+    let x: i32 = 5
+    let y = x * 3 - 1
+    println("${y} ${y / 2} ${y % 4} ${-x}")
+    let s: u32 = 1
+    println("${s << 5} ${e >> 28} ${c >> 31}")
+    let p = Pixel{r: 200, g: 40000}
+    println("${p.r} ${p.g} ${p.count} ${p.delta}")
+    var v: Vec[i32] = [3, -1, 2]
+    v.sort()
+    println("${v[0]} ${v[1]} ${v[2]}")
+    var acc: u64 = 0
+    for i in 0..10 {
+        acc += u64(i) * 1000000000
+    }
+    println(acc)
+    println(abs(c + 5))
+    println(min(a, 5))
+    println(max(d, 3))
+    println(u8(200) +% u8(100))
+    println(i32(-7) / 2)
+}

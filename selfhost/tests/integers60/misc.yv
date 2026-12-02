@@ -1,0 +1,57 @@
+fn pick(x: i32) -> ?i32 {
+    if x > 0 { return x }
+    return none
+}
+
+fn identity[T](x: T) -> T {
+    return x
+}
+
+fn describe(n: u8) -> String {
+    if n == 0 { return "zero".toString() }
+    if n == 1 { return "one".toString() }
+    return "many".toString()
+}
+
+struct Counter {
+    hits: u32
+    limit: u16 = 500
+}
+
+fn bump(c: inout Counter, by: u32) {
+    c.hits += by
+}
+
+fn parse(x: i32) -> i16 ! Failure {
+    if x > 100 { return err(Failure.TooBig) }
+    return i16(x)
+}
+
+enum Failure { TooBig }
+
+fn main() {
+    let v: ?i32 = pick(4)
+    println(v ?? -1)
+    let w: ?i32 = pick(-4)
+    println(w ?? -1)
+    println(identity[i32](5) + 1)
+    println(identity[u16](9))
+    println(describe(1))
+    println(describe(77))
+    let pair: (i32, u8) = (-3, 200)
+    println("${pair.0} ${pair.1}")
+    let s = "abc"
+    println(int(s[1]) + 1)
+    println(u32(s.len()) * 2)
+    var c = Counter{hits: 1}
+    bump(&c, 41)
+    println("${c.hits} ${c.limit}")
+    println(parse(7) catch e => 0)
+    println(parse(700) catch e => -1)
+    let k: u8 = 9
+    var total = 0
+    for i in 0..int(k) { total += i }
+    println(total)
+    for j in u8(250)..u8(255) { print("${j} ") }
+    println("")
+}

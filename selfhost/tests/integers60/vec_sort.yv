@@ -1,0 +1,27 @@
+fn total(v: &Vec[u16]) -> u32 {
+    var t: u32 = 0
+    for x in v {
+        t += u32(x)
+    }
+    return t
+}
+
+fn main() {
+    var bytes: Vec[u8] = []
+    var words: Vec[u16] = []
+    var big: Vec[u64] = [1, 2, 3]
+    bytes.push(250)
+    bytes.push(5)
+    words.push(65535)
+    words.push(1)
+    big.push(u64.max)
+    println("${bytes.len()} ${bytes[0]} ${bytes[1]} ${words[0]} ${big[3]}")
+    println(total(&words))
+    var small: Vec[i8] = [5, -3, 100, -100, 0]
+    small.sort()
+    for s in small { print("${s} ") }
+    println("")
+    var sorted: Vec[u32] = [9, 1, 5]
+    sorted.sort()
+    println("${sorted[0]} ${sorted[1]} ${sorted[2]}")
+}
