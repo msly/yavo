@@ -1,0 +1,17 @@
+struct P { name: String, n: int }
+fn main() {
+    var m: Map[String, P] = [:]
+    m.set("a".toString(), P{name: "one".toString(), n: 1})
+    m.set("b".toString(), P{name: "two".toString(), n: 2})
+    if let p = m.getMut("a") {
+        p.n = p.n + 10
+    }
+    for k, p in m {
+        println("${k} ${p.name} ${p.n}")
+    }
+    let c = m.clone()
+    let r = m.remove("a")
+    println(r.isSome())
+    println(m.len())
+    println(c.len())
+}

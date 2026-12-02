@@ -1,0 +1,13 @@
+fn main() {
+    var m: Map[String, Vec[String]] = [:]
+    for i in 0..5 {
+        m.set("k".toString(), ["a".toString(), "b".toString()])
+        m.set("j".toString(), ["c".toString()])
+    }
+    println(m.len())
+    var total = 0
+    for _k, v in m {
+        total += v.len()
+    }
+    println(total)
+}

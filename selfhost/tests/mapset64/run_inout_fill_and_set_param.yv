@@ -1,0 +1,22 @@
+fn fill(m: inout Map[String, Vec[String]]) {
+    var v: Vec[String] = []
+    v.push("k".toString())
+    m.set("a".toString(), v)
+}
+fn names(s: Set[String]) -> Vec[String] {
+    var out: Vec[String] = []
+    for x in s {
+        out.push(x.clone())
+    }
+    return out
+}
+fn main() {
+    var m: Map[String, Vec[String]] = [:]
+    fill(&m)
+    println(m.len())
+    var s: Set[String] = []
+    s.add("u".toString())
+    s.add("v".toString())
+    let n = names(s)
+    println(n.len())
+}

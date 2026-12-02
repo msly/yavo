@@ -1,0 +1,28 @@
+fn build(names: Vec[String]) -> Map[String, String] {
+    var m: Map[String, String] = [:]
+    for n in names {
+        m.set(n.clone(), n.clone())
+    }
+    return m
+}
+
+fn size(m: Map[String, String]) -> int {
+    return m.len()
+}
+
+fn extend(m: inout Map[String, String]) {
+    m.set("extra".toString(), "yes".toString())
+}
+
+fn main() {
+    var names: Vec[String] = []
+    names.push("a".toString())
+    names.push("b".toString())
+    var m = build(names)
+    extend(&m)
+    println(size(m))
+    for k, v in m {
+        println("${k}:${v}")
+    }
+    println(names.len())
+}

@@ -1,0 +1,14 @@
+fn main() {
+    var ms: Vec[Map[String, Vec[String]]] = []
+    var m: Map[String, Vec[String]] = [:]
+    var v: Vec[String] = []
+    v.push("q".toString())
+    m.set("k".toString(), v)
+    ms.push(m)
+    println(ms.len())
+    for mm in ms {
+        for k, vs in mm {
+            println("${k} ${vs.len()}")
+        }
+    }
+}

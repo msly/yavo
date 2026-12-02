@@ -105,8 +105,16 @@ fn wrapType(s: inout State, kind: BasicType, name: int, token: int, inner: TypeR
         child: child, tupleStart: inner.tupleStart, tupleCount: inner.tupleCount}
 }
 
-// Map retains its existing String-key/scalar-value boundary. The syntax node
-// nevertheless stores the same complete child reference as every container.
+// Map keeps its String-key boundary; values may be scalars, String, Vec, Set, Map,
+// tuples or named types. The syntax node stores the same complete child
+// reference as every container.
+fn mapValueAllowed(kind: BasicType) -> bool {
+    return kind == .Int || kind == .Bool || kind == .Byte || kind == .I8 || kind == .I16 ||
+        kind == .I32 || kind == .U16 || kind == .U32 || kind == .U64 || kind == .F64 ||
+        kind == .F32 || kind == .String || kind == .Vec || kind == .Set || kind == .Map ||
+        kind == .Tuple || kind == .Named
+}
+
 fn mapType(s: inout State, ts: Vec[Token]) -> TypeRef {
     let name = s.pos
     s.pos += 1
@@ -135,8 +143,8 @@ fn mapType(s: inout State, ts: Vec[Token]) -> TypeRef {
     if key.kind != .String {
         lexer.fail(ts, keyToken, "U0001", "Map keys other than String are outside the selfhost subset")
     }
-    if value.kind != .Int && value.kind != .Bool && value.kind != .Byte {
-        lexer.fail(ts, valueToken, "U0001", "Map values other than int, bool and byte are outside the selfhost subset")
+    if !mapValueAllowed(value.kind) {
+        lexer.fail(ts, valueToken, "U0001", "Map values of this type are outside the selfhost subset")
     }
     return wrapType(&s, .Map, name, valueToken, value)
 }

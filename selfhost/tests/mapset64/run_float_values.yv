@@ -1,0 +1,12 @@
+fn main() {
+    var m: Map[String, f64] = [:]
+    m.set("pi".toString(), 3.14)
+    m.set("e".toString(), 2.71)
+    println(m.getCopy("pi") ?? 0.0)
+    var n: Map[String, i32] = [:]
+    n.set("a".toString(), 7)
+    println(n.getCopy("a") ?? 0)
+    for k, v in m {
+        println("${k} ${v}")
+    }
+}

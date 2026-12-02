@@ -1,0 +1,17 @@
+fn main() {
+    var m: Map[String, Map[String, int]] = [:]
+    var inner: Map[String, int] = [:]
+    inner.set("x".toString(), 1)
+    m.set("a".toString(), inner)
+    if let i = m.getMut("a") {
+        i.set("y".toString(), 2)
+    }
+    if let i = m.get("a") {
+        println(i.len())
+        println(i.has("y"))
+    }
+    let c = m.clone()
+    let _ = m.remove("a")
+    println(c.len())
+    println(m.len())
+}

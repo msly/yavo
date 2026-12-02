@@ -1,0 +1,12 @@
+fn main() {
+    var m: Map[String, Map[String, int]] = [:]
+    var inner: Map[String, int] = [:]
+    inner.set("x".toString(), 1)
+    m.set("o".toString(), inner)
+    if let g = m.getMut("o") {
+        g.set("y".toString(), 2)
+    }
+    if let g = m.get("o") {
+        println(g.len())
+    }
+}

@@ -1,0 +1,23 @@
+fn main() {
+    var adj: Map[String, Set[String]] = [:]
+    var a: Set[String] = []
+    a.add("b".toString())
+    a.add("c".toString())
+    adj.set("a".toString(), a)
+    adj.set("b".toString(), Set[String]{})
+    for k, ns in adj {
+        println("${k} ${ns.len()}")
+        for n in ns {
+            println(n)
+        }
+    }
+    if let ns = adj.getMut("b") {
+        ns.add("a".toString())
+    }
+    var total = 0
+    for k, ns in adj {
+        total += ns.len()
+        println(k)
+    }
+    println(total)
+}

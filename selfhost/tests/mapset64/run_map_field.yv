@@ -1,0 +1,31 @@
+struct Registry {
+    names: Map[String, String]
+    tags: Map[String, Vec[String]]
+}
+
+fn make() -> Map[String, Vec[String]] {
+    var m: Map[String, Vec[String]] = [:]
+    m.set("a".toString(), ["x".toString(), "y".toString()])
+    return m
+}
+
+fn count(m: Map[String, Vec[String]]) -> int {
+    var n = 0
+    for _k, v in m {
+        n += v.len()
+    }
+    return n
+}
+
+fn main() {
+    var r = Registry{names: [:], tags: make()}
+    r.names.set("k".toString(), "v".toString())
+    println(count(r.tags))
+    if let t = r.tags.getMut("a") {
+        t.push("z".toString())
+    }
+    println(count(r.tags))
+    println(r.names.len())
+    let c = r.tags.clone()
+    println(count(c))
+}

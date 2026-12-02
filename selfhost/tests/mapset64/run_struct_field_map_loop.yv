@@ -1,0 +1,11 @@
+struct H { m: Map[String, Vec[String]] }
+fn main() {
+    var v: Vec[String] = []
+    v.push("a".toString())
+    var mm: Map[String, Vec[String]] = [:]
+    mm.set("k".toString(), v)
+    let h = H{m: mm}
+    for k, vs in h.m {
+        println("${k} ${vs.len()}")
+    }
+}

@@ -325,11 +325,14 @@ fn numericTypeName(name: str) -> bool {
         name == "f32" || name == "f64"
 }
 
+// Scalar int/bool/byte maps (and sets) share one helper set per C value type;
+// every other value type gets helpers named after its interned element index.
 fn mapHelper(ty: Type) -> String {
     if ty.kind == .Set { return "bool".toString() }
     if ty.elementKind == .Int { return "int".toString() }
     if ty.elementKind == .Bool { return "bool".toString() }
-    return "byte".toString()
+    if ty.elementKind == .Byte { return "byte".toString() }
+    return support.join2("e", support.decimal(ty.decl))
 }
 
 fn useMap(g: inout Generator, ty: Type) {
@@ -2849,11 +2852,13 @@ fn mapUpdate(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry
     let valueType = types.element(reg, target.ty)
     let value = emitExpected(&g, p, ts, &reg, valueId, valueType)
     require(reg, ts, p.expressions[valueId].token, value.ty, valueType)
+    let takenValue = takeValue(&g, reg, ts, p.expressions[valueId].token, value)
     while g.reservations.len() > reservations { let _ = g.reservations.pop() }
-    put(&g, format("sh_map_set_${s}(&(${target.name}), ${takenKey.name}, ${value.name}, "))
+    put(&g, format("sh_map_set_${s}(&(${target.name}), ${takenKey.name}, ${takenValue.name}, "))
     put(&g, lineColumn(ts, e.token))
     emit(&g, ");")
     zeroValue(&g, reg, takenKey)
+    zeroValue(&g, reg, takenValue)
     return Value{ty: types.primitive(.Unit), name: "".toString()}
 }
 
@@ -5053,11 +5058,14 @@ fn loopStatement(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regi
 fn mapLoopHeader(g: inout Generator, p: Program, reg: inout Registry, ts: Vec[Token], s: Statement, value: Value) {
     // A temporary Map itself owns its header for the whole loop. A field
     // borrowed from a temporary owner instead expires with that expression.
-    if value.field && value.root < 0 {
+    if value.field && value.root < 0 && !value.indirect {
         lexer.fail(ts, s.token, "E0305", "iteration borrows a Map field of a temporary owner")
     }
-    if s.target < 0 {
+    if s.target < 0 && value.ty.kind == .Map {
         lexer.fail(ts, s.name, "E0001", "Map iteration requires a key and a value binding")
+    }
+    if s.target >= 0 && value.ty.kind == .Set {
+        lexer.fail(ts, s.name, "E0001", "a Set is iterated with one variable: `for x in s`")
     }
     useMap(&g, value.ty)
     for held in borrowRoots(g, value) { g.iterationLocks.push(held) }
@@ -5071,8 +5079,22 @@ fn mapLoopHeader(g: inout Generator, p: Program, reg: inout Registry, ts: Vec[To
     g.locals[g.locals.len() - 1].ephemeral = keyState.ephemeral
     g.locals[g.locals.len() - 1].element = true
     g.locals[g.locals.len() - 1].mapKey = true
-    let elem = types.element(reg, value.ty)
-    declare(&g, p, ts, reg, s.target, elem, false, false, false)
+    // A Set has only the key binding: its elements are the keys.
+    let elem = mapElement(reg, value.ty)
+    // Owned values are bound as read-only views of the stored value, like the
+    // elements of a Vec: never moved or dropped, and the map stays locked.
+    let ownedValue = !types.isCopy(reg, elem)
+    var valueBinding = elem
+    if ownedValue { valueBinding = types.unary(&reg, .Ref, elem) }
+    if value.ty.kind == .Map {
+        declare(&g, p, ts, reg, s.target, valueBinding, false, false, false)
+        if ownedValue {
+            g.locals[g.locals.len() - 1].sources = keyState.sources
+            g.locals[g.locals.len() - 1].origins = keyState.origins
+            g.locals[g.locals.len() - 1].ephemeral = keyState.ephemeral
+            g.locals[g.locals.len() - 1].element = true
+        }
+    }
     let suffix = support.decimal(g.counter)
     g.counter += 1
     let index = support.join2("iter_", suffix)
@@ -5082,7 +5104,13 @@ fn mapLoopHeader(g: inout Generator, p: Program, reg: inout Registry, ts: Vec[To
     emit(&g, format("const ${entryType} *${entry} = &((const ${entryType} *)(${value.name}).ents.ptr)[${index}];"))
     emit(&g, format("if (!${entry}->live) continue;"))
     emit(&g, format("${types.cType(keyType)} v_${s.name} = &${entry}->key;"))
-    emit(&g, format("${types.cType(elem)} v_${s.target} = ${entry}->val;"))
+    if value.ty.kind == .Map {
+        if ownedValue {
+            emit(&g, format("${types.cType(valueBinding)} v_${s.target} = &${entry}->val;"))
+        } else {
+            emit(&g, format("${types.cType(elem)} v_${s.target} = ${entry}->val;"))
+        }
+    }
 }
 
 fn forLoopStatement(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, s: Statement) -> Flow {
@@ -5117,7 +5145,19 @@ fn forLoopStatement(g: inout Generator, p: Program, ts: Vec[Token], reg: inout R
         // The half-open comparison guarantees the increment cannot overflow.
         emit(&g, support.join3("; ", name, "++) {"))
     } else {
-        if p.expressions[s.expr].kind == .Ref { lexer.fail(ts, s.token, "U0001", "mutable collection iteration is outside this work package") }
+        if p.expressions[s.expr].kind == .Ref {
+            // The elements of a Set are read-only keys, so `&s` has no legal use;
+            // every other mutable iteration stays outside the subset.
+            let refValue = emitExpr(&g, p, ts, &reg, p.expressions[s.expr].left)
+            let probe = derefValue(g, reg, refValue)
+            if probe.ty.kind == .Set {
+                if s.target >= 0 {
+                    lexer.fail(ts, s.name, "E0001", "a Set is iterated with one variable: `for x in s`")
+                }
+                lexer.fail(ts, s.name, "E0103", "the elements of a Set cannot be modified")
+            }
+            lexer.fail(ts, s.token, "U0001", "mutable collection iteration is outside this work package")
+        }
         let emitted = emitExpr(&g, p, ts, &reg, s.expr)
         var value = derefValue(g, reg, emitted)
         if value.root < 0 && value.temporary && types.needsDrop(reg, value.ty) && !value.field {
@@ -5128,12 +5168,9 @@ fn forLoopStatement(g: inout Generator, p: Program, ts: Vec[Token], reg: inout R
                 borrowed: true, headerOwner: true, pinLoops: g.loops})
             value.root = index
         }
-        if value.ty.kind == .Map {
+        if value.ty.kind == .Map || value.ty.kind == .Set {
             mapLoopHeader(&g, p, &reg, ts, s, value)
         } else {
-            if value.ty.kind == .Set {
-                lexer.fail(ts, s.token, "U0001", "Set iteration is outside the selfhost subset")
-            }
             if value.ty.kind != .Vec && value.ty.kind != .Slice && value.ty.kind != .Args {
                 lexer.fail(ts, s.token, "E0001", "iteration requires a vector or an integer range")
             }
@@ -5803,6 +5840,24 @@ fn declarations(g: inout Generator, reg: Registry) {
             emit(&g, format("static void ${dropName(reg, ty)}(yv_heap *p);"))
         }
     }
+    // Maps whose values own resources call each other (Map -> Set -> ...) and the
+    // by-value lifecycles above, so every drop/clone prototype comes first.
+    var ownedMaps = false
+    for ty in g.maps {
+        if types.needsDrop(reg, mapElement(reg, ty)) { ownedMaps = true }
+    }
+    if ownedMaps {
+        emit(&g, "static yv_vec sh_vec_clone_copy(const yv_vec *p, int64_t elem, uint32_t line, uint32_t col);")
+        var prototype = 0
+        while prototype < g.maps.len() {
+            let ty = g.maps[prototype]
+            emit(&g, format("static void sh_map_drop_${mapHelper(ty)}(yv_map *p);"))
+            if types.cloneable(reg, ty) {
+                emit(&g, format("static yv_map sh_map_clone_${mapHelper(ty)}(const yv_map *p, uint32_t line, uint32_t col);"))
+            }
+            prototype += 1
+        }
+    }
     var map = 0
     while map < g.maps.len() {
         let ty = g.maps[map]
@@ -5967,6 +6022,7 @@ fn mapLifecycle(g: inout Generator, reg: Registry, ty: Type) {
     let v = types.cType(elem)
     let o = types.cType(knownOptional(reg, elem))
     let e = format("sh_ment_${s}")
+    let owned = types.needsDrop(reg, elem)
     emit(&g, format("typedef struct ${e} {"))
     emit(&g, "bool live;")
     emit(&g, "yv_string key;")
@@ -6003,6 +6059,7 @@ fn mapLifecycle(g: inout Generator, reg: Registry, ty: Type) {
     emit(&g, format("int64_t i = sh_map_find_${s}(m, yv_string_view(&key));"))
     emit(&g, "if (i >= 0) {")
     emit(&g, "yv_string_drop(&key);")
+    if owned { dropValue(&g, reg, elem, format("((${e} *)m->ents.ptr)[i].val")) }
     emit(&g, format("((${e} *)m->ents.ptr)[i].val = val;"))
     emit(&g, "return;")
     emit(&g, "}")
@@ -6036,16 +6093,25 @@ fn mapLifecycle(g: inout Generator, reg: Registry, ty: Type) {
     emit(&g, format("static void sh_map_drop_${s}(yv_map *p) {"))
     emit(&g, format("${e} *es = (${e} *)p->ents.ptr;"))
     emit(&g, "for (int64_t i = 0; i < p->ents.len; i++) {")
-    emit(&g, "if (es[i].live) yv_string_drop(&es[i].key);")
+    if owned {
+        emit(&g, "if (es[i].live) {")
+        emit(&g, "yv_string_drop(&es[i].key);")
+        dropValue(&g, reg, elem, "es[i].val")
+        emit(&g, "}")
+    } else {
+        emit(&g, "if (es[i].live) yv_string_drop(&es[i].key);")
+    }
     emit(&g, "}")
     emit(&g, "yv_map_free(p);")
     emit(&g, "*p = (yv_map){0};")
     emit(&g, "}")
+    if !types.cloneable(reg, ty) { return }
     emit(&g, format("static yv_map sh_map_clone_${s}(const yv_map *p, uint32_t line, uint32_t col) {"))
     emit(&g, "yv_map m = {0};")
     emit(&g, format("const ${e} *es = (const ${e} *)p->ents.ptr;"))
     emit(&g, "for (int64_t i = 0; i < p->ents.len; i++) {")
-    emit(&g, format("if (es[i].live) sh_map_set_${s}(&m, yv_string_from(yv_string_view(&es[i].key), line, col), es[i].val, line, col);"))
+    let clonedValue = cloneExpression(reg, elem, "es[i].val", "line", "col")
+    emit(&g, format("if (es[i].live) sh_map_set_${s}(&m, yv_string_from(yv_string_view(&es[i].key), line, col), ${clonedValue}, line, col);"))
     emit(&g, "}")
     emit(&g, "return m;")
     emit(&g, "}")

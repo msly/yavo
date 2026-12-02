@@ -1,0 +1,29 @@
+struct Counter {
+    n: int
+    name: String
+}
+
+fn bump(m: inout Map[String, Counter], key: str) {
+    if let c = m.getMut(key) {
+        c.n += 1
+        return
+    }
+    m.set(key.toString(), Counter{n: 1, name: key.toString()})
+}
+
+fn main() {
+    var m: Map[String, Counter] = [:]
+    for w in "a b a a c".fields() {
+        bump(&m, w)
+    }
+    for k, c in m {
+        println("${k} ${c.n} ${c.name}")
+    }
+    if let c = m.get("a") {
+        println(c.n)
+    }
+    let copy = m.clone()
+    let _ = m.remove("a")
+    println(copy.len())
+    println(m.len())
+}

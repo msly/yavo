@@ -1,0 +1,11 @@
+enum Kind { A, B(n: int) }
+fn main() {
+    var m: Map[String, Kind] = [:]
+    m.set("x".toString(), Kind.B(n: 3))
+    if let k = m.get("x") {
+        match k {
+            .A => println("a"),
+            .B(n) => println(n),
+        }
+    }
+}

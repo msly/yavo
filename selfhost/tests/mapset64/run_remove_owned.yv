@@ -1,0 +1,15 @@
+fn main() {
+    var m: Map[String, String] = [:]
+    m.set("a".toString(), "alpha".toString())
+    m.set("b".toString(), "beta".toString())
+    if let v = m.remove("a") {
+        println("removed ${v}")
+    }
+    match m.remove("b") {
+        some(v) => println("matched ${v}"),
+        none => println("none")
+    }
+    let again = m.remove("b")
+    println(again.isNone())
+    println(m.len())
+}

@@ -4922,9 +4922,12 @@
     },
     {
       "id": "map_string_value",
-      "kind": "unsupported",
-      "diagnostic": "U0001",
-      "file": "unsupported/map_string_value.yv"
+      "kind": "run",
+      "file": "unsupported/map_string_value.yv",
+      "batch": "mapset64",
+      "stdout": "1\n",
+      "stderr": "",
+      "source_sha256": "41509244b620c7e224e9cd04500b9c8e050442fb37a54b0ef92621386b18cc88"
     },
     {
       "id": "map_str_key",
@@ -4953,9 +4956,12 @@
     },
     {
       "id": "map_enum_value",
-      "kind": "unsupported",
-      "diagnostic": "U0001",
-      "file": "unsupported/map_enum_value.yv"
+      "kind": "run",
+      "file": "unsupported/map_enum_value.yv",
+      "batch": "mapset64",
+      "stdout": "1\n",
+      "stderr": "",
+      "source_sha256": "03d1d704154323711fc46fe2ab5a0fdd90dcb41f1bb99bc8e5200664a02d0aa0"
     },
     {
       "id": "map_unknown_method",
@@ -6591,11 +6597,12 @@
     },
     {
       "id": "set47_iterate",
-      "kind": "unsupported",
+      "kind": "run",
       "file": "unsupported/set47_iterate.yv",
-      "batch": "string-set-csv-cli",
-      "diagnostic": "U0001",
-      "reason": "Set iteration remains outside the subset."
+      "batch": "mapset64",
+      "stdout": "x\n",
+      "stderr": "",
+      "source_sha256": "97c4635915609052ab07088f273cf4c69449596d8f9d0bdcc42904562473b971"
     },
     {
       "id": "set47_take",
@@ -10704,6 +10711,364 @@
       "diagnostic": "U0001",
       "batch": "closures63",
       "reason": "Stage0 accepts a closure that rebinds a name it also captures; this subset keeps U0001."
+    },
+    {
+      "id": "mapset64_panic_map_value_overflow",
+      "kind": "panic",
+      "file": "mapset64/panic_map_value_overflow.yv",
+      "source_sha256": "01a3b9795215a4c7a5e67a837aaa7a8c6c16cf84008ca76a05500ba4cf270e1e",
+      "stdout": "",
+      "panic": "P-OVERFLOW",
+      "batch": "mapset64"
+    },
+    {
+      "id": "mapset64_reject_get_then_modify",
+      "kind": "reject",
+      "file": "mapset64/reject_get_then_modify.yv",
+      "source_sha256": "b554ab0e19d3b6c3df913b09311b83967cc97adc556dfa99b537da2e90e2521a",
+      "diagnostic": "E0102",
+      "reference_diagnostic": "E0102",
+      "batch": "mapset64"
+    },
+    {
+      "id": "mapset64_reject_getcopy_owned",
+      "kind": "reject",
+      "file": "mapset64/reject_getcopy_owned.yv",
+      "source_sha256": "74d4de408fb158428cf42256e9009d5be6f9706330a0810ab734d587358720b5",
+      "diagnostic": "E0404",
+      "reference_diagnostic": "E0404",
+      "batch": "mapset64"
+    },
+    {
+      "id": "mapset64_reject_iter_modify",
+      "kind": "reject",
+      "file": "mapset64/reject_iter_modify.yv",
+      "source_sha256": "68602e431e0843b1db7eaeea7d8043b6c1a67a2e7fb75b9dd4c9cfbda6a73e69",
+      "diagnostic": "E0102",
+      "reference_diagnostic": "E0102",
+      "batch": "mapset64"
+    },
+    {
+      "id": "mapset64_reject_map_remove_in_loop",
+      "kind": "reject",
+      "file": "mapset64/reject_map_remove_in_loop.yv",
+      "source_sha256": "337ffafdc69814db2a4ee9dd2197836fb77f28fba92d6eef1a8be187d1a9c4c0",
+      "diagnostic": "E0102",
+      "reference_diagnostic": "E0102",
+      "batch": "mapset64"
+    },
+    {
+      "id": "mapset64_reject_move_from_iter",
+      "kind": "reject",
+      "file": "mapset64/reject_move_from_iter.yv",
+      "source_sha256": "d296b852d56459b45e15c5c1979f2af2e38fa3e1a039df0a451b6ab9e3bd8324",
+      "diagnostic": "E0404",
+      "reference_diagnostic": "E0404",
+      "batch": "mapset64"
+    },
+    {
+      "id": "mapset64_reject_set_add_in_loop",
+      "kind": "reject",
+      "file": "mapset64/reject_set_add_in_loop.yv",
+      "source_sha256": "8df4048c8d4da911a69992833eacf2ea6c56d1abcc14656f92d27202c99ba77b",
+      "diagnostic": "E0102",
+      "reference_diagnostic": "E0102",
+      "batch": "mapset64"
+    },
+    {
+      "id": "mapset64_reject_set_key_move",
+      "kind": "reject",
+      "file": "mapset64/reject_set_key_move.yv",
+      "source_sha256": "e86dd0fae6d7af3a9af8cfa26667c063732dbdf33ddb99361d7c5f1d1875e3b9",
+      "diagnostic": "E0404",
+      "reference_diagnostic": "E0404",
+      "batch": "mapset64"
+    },
+    {
+      "id": "mapset64_reject_set_key_type",
+      "kind": "reject",
+      "file": "mapset64/reject_set_key_type.yv",
+      "source_sha256": "fc5831947b4aaf59478217a675819436c0133d98e0bb5eb2844324e795ec943f",
+      "diagnostic": "E0001",
+      "reference_diagnostic": "E0001",
+      "batch": "mapset64"
+    },
+    {
+      "id": "mapset64_reject_set_ref_iteration",
+      "kind": "reject",
+      "file": "mapset64/reject_set_ref_iteration.yv",
+      "source_sha256": "a6299c9cfecc27cad21ac10b3b2105cdf1da37a0a52c4cfacff752d3900c1421",
+      "diagnostic": "E0103",
+      "reference_diagnostic": "E0103",
+      "batch": "mapset64"
+    },
+    {
+      "id": "mapset64_reject_set_remove_in_loop",
+      "kind": "reject",
+      "file": "mapset64/reject_set_remove_in_loop.yv",
+      "source_sha256": "195af24f27f3711efa32f32f3e6c43b7eb5e70cdd83d6ef039cb048bb82d0628",
+      "diagnostic": "E0102",
+      "reference_diagnostic": "E0102",
+      "batch": "mapset64"
+    },
+    {
+      "id": "mapset64_reject_set_two_bindings",
+      "kind": "reject",
+      "file": "mapset64/reject_set_two_bindings.yv",
+      "source_sha256": "15dccdc8e064b401ba06de86d8935a787014072543641af853cfb60a13101c3d",
+      "diagnostic": "E0001",
+      "reference_diagnostic": "E0001",
+      "batch": "mapset64"
+    },
+    {
+      "id": "mapset64_reject_value_moved_into_map",
+      "kind": "reject",
+      "file": "mapset64/reject_value_moved_into_map.yv",
+      "source_sha256": "de09b7a069f2b362cad8ee854e82ee21b473e2fa7ff5ccc511690575e47e0094",
+      "diagnostic": "E0402",
+      "reference_diagnostic": "E0402",
+      "batch": "mapset64"
+    },
+    {
+      "id": "mapset64_run_enum_values",
+      "kind": "run",
+      "file": "mapset64/run_enum_values.yv",
+      "source_sha256": "8d66b046f879e99e25000ad32f718e639a28fef725fa8aacd5cb7bb1bc4897a7",
+      "stdout": "3\n",
+      "batch": "mapset64"
+    },
+    {
+      "id": "mapset64_run_float_values",
+      "kind": "run",
+      "file": "mapset64/run_float_values.yv",
+      "source_sha256": "e8f9ff3d304780a8a03ac8525b6a12473901fdd260649ec2d8c0bf32c1a8c452",
+      "stdout": "3.14\n7\npi 3.14\ne 2.71\n",
+      "batch": "mapset64"
+    },
+    {
+      "id": "mapset64_run_inout_fill_and_set_param",
+      "kind": "run",
+      "file": "mapset64/run_inout_fill_and_set_param.yv",
+      "source_sha256": "50ed6b3ac2131f569b4a5994e8d3227eb308bfe2b1524d4588225762cc6322de",
+      "stdout": "1\n2\n",
+      "batch": "mapset64"
+    },
+    {
+      "id": "mapset64_run_map_argument",
+      "kind": "run",
+      "file": "mapset64/run_map_argument.yv",
+      "source_sha256": "a7cec5791c1bbf3e79ca9f69fb61e96aa2557fec4837ebc14863b4f2127a995a",
+      "stdout": "1\n1\n",
+      "batch": "mapset64"
+    },
+    {
+      "id": "mapset64_run_map_field",
+      "kind": "run",
+      "file": "mapset64/run_map_field.yv",
+      "source_sha256": "df77dba786328fdd4dc50bfb607f39b0c96232e85f7015011e557a73206a89d2",
+      "stdout": "2\n3\n1\n3\n",
+      "batch": "mapset64"
+    },
+    {
+      "id": "mapset64_run_map_return",
+      "kind": "run",
+      "file": "mapset64/run_map_return.yv",
+      "source_sha256": "6fe9eea3679bff0255cacad5b4a2031cbc3d42454fc1cbe64c1f63b8a79021b1",
+      "stdout": "3\na:a\nb:b\nextra:yes\n2\n",
+      "batch": "mapset64"
+    },
+    {
+      "id": "mapset64_run_move_into_map",
+      "kind": "run",
+      "file": "mapset64/run_move_into_map.yv",
+      "source_sha256": "4c2302c90cc2c28d341ed86f64f16803d983a771f5d46b078b960dbf909b36e5",
+      "stdout": "1\n",
+      "batch": "mapset64"
+    },
+    {
+      "id": "mapset64_run_nested_getmut",
+      "kind": "run",
+      "file": "mapset64/run_nested_getmut.yv",
+      "source_sha256": "8b5cd18ad31e358f96b26eef27d5b77b0a463fe46b97fb2eedcdf018ee8105fc",
+      "stdout": "2\n",
+      "batch": "mapset64"
+    },
+    {
+      "id": "mapset64_run_nested_maps",
+      "kind": "run",
+      "file": "mapset64/run_nested_maps.yv",
+      "source_sha256": "62d9289b770b01c984fd23f6a3895b99a96454787785586ef8f13524113b4347",
+      "stdout": "2\ntrue\n1\n0\n",
+      "batch": "mapset64"
+    },
+    {
+      "id": "mapset64_run_overwrite",
+      "kind": "run",
+      "file": "mapset64/run_overwrite.yv",
+      "source_sha256": "4802ce0c378bbcc6ccefbe012e7ab91ec7e1e65d9ebba6c0637e514cdc23683b",
+      "stdout": "2\n3\n",
+      "batch": "mapset64"
+    },
+    {
+      "id": "mapset64_run_remove_owned",
+      "kind": "run",
+      "file": "mapset64/run_remove_owned.yv",
+      "source_sha256": "0ceacf34aaa853f2e09c261a4514e823ced816d4453e15c2cce4ef39279b312c",
+      "stdout": "removed alpha\nmatched beta\ntrue\n0\n",
+      "batch": "mapset64"
+    },
+    {
+      "id": "mapset64_run_remove_vec",
+      "kind": "run",
+      "file": "mapset64/run_remove_vec.yv",
+      "source_sha256": "5b3a543fc68c8cd8501aecd7eec8836d1451084a96163bd2ccaf56ba0fff9df5",
+      "stdout": "2\n0\n",
+      "batch": "mapset64"
+    },
+    {
+      "id": "mapset64_run_set_collect_keys",
+      "kind": "run",
+      "file": "mapset64/run_set_collect_keys.yv",
+      "source_sha256": "27ab11e20e98e895b54561ca540fb8efa46f404d8a0f820a97f7a1a01a8496f4",
+      "stdout": "2\na\nb\n",
+      "batch": "mapset64"
+    },
+    {
+      "id": "mapset64_run_set_iteration",
+      "kind": "run",
+      "file": "mapset64/run_set_iteration.yv",
+      "source_sha256": "e58955a4965192467ab54f3f129bc84c57f90084ff398b1d5437022f78b34bf7",
+      "stdout": "a\nb\n1\n1\nis b\n",
+      "batch": "mapset64"
+    },
+    {
+      "id": "mapset64_run_set_key_refs",
+      "kind": "run",
+      "file": "mapset64/run_set_key_refs.yv",
+      "source_sha256": "a14f56e1a46c8f37ed22e45a1c91cf6ab6fcd8850f7f01701f85fcaa71e0ebf3",
+      "stdout": "1\n",
+      "batch": "mapset64"
+    },
+    {
+      "id": "mapset64_run_set_of_sets_adjacency",
+      "kind": "run",
+      "file": "mapset64/run_set_of_sets_adjacency.yv",
+      "source_sha256": "1d9aae1aed4aff46046c02642db2c43d4baf94223095feb566a79a9db7f6fef4",
+      "stdout": "a 2\nb\nc\nb 0\na\nb\n3\n",
+      "batch": "mapset64"
+    },
+    {
+      "id": "mapset64_run_set_values",
+      "kind": "run",
+      "file": "mapset64/run_set_values.yv",
+      "source_sha256": "63bc7352bedcc254c9a22f00dd3e34ecc5fee2e0dd4ed7ca1168997a9c78034e",
+      "stdout": "2\ntrue\nfalse\ntrue\n",
+      "batch": "mapset64"
+    },
+    {
+      "id": "mapset64_run_string_values",
+      "kind": "run",
+      "file": "mapset64/run_string_values.yv",
+      "source_sha256": "3524559430a5dec38b0204a86c374a372547915472d7c091c64698005dc61f65",
+      "stdout": "2\nALPHA\nnone\na=ALPHA\nb=beta!\ntrue\n2\n1\ntrue\n",
+      "batch": "mapset64"
+    },
+    {
+      "id": "mapset64_run_struct_field_map_loop",
+      "kind": "run",
+      "file": "mapset64/run_struct_field_map_loop.yv",
+      "source_sha256": "c95b178b369fc595604bf626fe1fc15686dd4741d4eb5b0947d2f13232497636",
+      "stdout": "k 1\n",
+      "batch": "mapset64"
+    },
+    {
+      "id": "mapset64_run_struct_getmut_clone",
+      "kind": "run",
+      "file": "mapset64/run_struct_getmut_clone.yv",
+      "source_sha256": "a2cf51b1aad03d2ab58217efcf06aeeece73fb485f5150fe8769d2e572b68878",
+      "stdout": "a one 11\nb two 2\ntrue\n1\n2\n",
+      "batch": "mapset64"
+    },
+    {
+      "id": "mapset64_run_struct_values",
+      "kind": "run",
+      "file": "mapset64/run_struct_values.yv",
+      "source_sha256": "10a30189ec22d91e4a229ca11c57a2a92a7b6b25391fb3e7bf3426f086538a56",
+      "stdout": "a 3 a\nb 1 b\nc 1 c\n3\n3\n2\n",
+      "batch": "mapset64"
+    },
+    {
+      "id": "mapset64_run_tuple_iteration",
+      "kind": "run",
+      "file": "mapset64/run_tuple_iteration.yv",
+      "source_sha256": "179b476fe7ecf71cdfeb5cd38a20f30b427e4321b3a0aa24f1f9751d9179b4f6",
+      "stdout": "k 1 a\n",
+      "batch": "mapset64"
+    },
+    {
+      "id": "mapset64_run_tuple_values",
+      "kind": "run",
+      "file": "mapset64/run_tuple_values.yv",
+      "source_sha256": "dcca580e6a6a01f8cc5712907cef7f911f4bbdf3a864b756cac378b9eb3cda25",
+      "stdout": "x 1 2 3\ny 4 5 6\n2\n1\n",
+      "batch": "mapset64"
+    },
+    {
+      "id": "mapset64_run_vec_of_int_maps",
+      "kind": "run",
+      "file": "mapset64/run_vec_of_int_maps.yv",
+      "source_sha256": "809a93e98bdde3d4459fd56aca3219a3e78c74bac1330d8e26fccfca64e44c82",
+      "stdout": "k 1\n",
+      "batch": "mapset64"
+    },
+    {
+      "id": "mapset64_run_vec_of_maps_nested_loop",
+      "kind": "run",
+      "file": "mapset64/run_vec_of_maps_nested_loop.yv",
+      "source_sha256": "ba6636a3133e3880ebd476c249ae274cad9b9608378ecf25ce67bb4c9413e62a",
+      "stdout": "1\nk 1\n",
+      "batch": "mapset64"
+    },
+    {
+      "id": "mapset64_run_vec_of_sets",
+      "kind": "run",
+      "file": "mapset64/run_vec_of_sets.yv",
+      "source_sha256": "65505fdac1daecdb7705e8d4f7ca7b2090cfc6c0bee8abdf98ea4e43c1885926",
+      "stdout": "k\n",
+      "batch": "mapset64"
+    },
+    {
+      "id": "mapset64_run_vec_values",
+      "kind": "run",
+      "file": "mapset64/run_vec_values.yv",
+      "source_sha256": "d4fc3da175b51fe0c749a8eee0cc8b8d3b7fa5dc301ab1991970e0509630bcf3",
+      "stdout": "3\n1\n36\n2\n1\n",
+      "batch": "mapset64"
+    },
+    {
+      "id": "mapset64_run_vec_values_and_set",
+      "kind": "run",
+      "file": "mapset64/run_vec_values_and_set.yv",
+      "source_sha256": "e3462e17154514e698296fcc7f6d15226da3e665587e9bdeaace998be6db19ae",
+      "stdout": "a: 2\nb: 1\n2\np\nq\n2\n",
+      "batch": "mapset64"
+    },
+    {
+      "id": "mapset64_unsupported_map_literal",
+      "kind": "unsupported",
+      "file": "mapset64/unsupported_map_literal.yv",
+      "source_sha256": "676b0a43c135cb4077c03a0317be8d73cee4e15d0a087b7965cd52434f6c7378",
+      "diagnostic": "U0001",
+      "batch": "mapset64",
+      "reason": "Stage0 accepts map literals; the selfhost subset still reports U0001 for them."
+    },
+    {
+      "id": "mapset64_run_map_ref_param_loop",
+      "kind": "run",
+      "file": "mapset64/run_map_ref_param_loop.yv",
+      "source_sha256": "23517ca7fe4555fd3c60c84d1282136b60ab2086ebc02dcedca75a1de16548c5",
+      "stdout": "k\n1\n",
+      "batch": "mapset64"
     }
   ],
   "promotions": [
@@ -11795,6 +12160,39 @@
       "baseline_commit": "8ecdb30afef1cbf780764a189c3b03fbd69abd38",
       "source_sha256": "4c19c3efd8b22750e7db1362d1feba7e38574949d9ac8394bea6973b32bd7ff4",
       "reason": "sortBy closures are accepted now; the program is unchanged."
+    },
+    {
+      "previous_id": "map_string_value",
+      "previous_file": "unsupported/map_string_value.yv",
+      "previous_kind": "unsupported",
+      "id": "map_string_value",
+      "file": "unsupported/map_string_value.yv",
+      "kind": "run",
+      "baseline_commit": "13289021d0b12c54f3a19ea876f046c93b86ea24",
+      "source_sha256": "41509244b620c7e224e9cd04500b9c8e050442fb37a54b0ef92621386b18cc88",
+      "reason": "Map values that own heap storage are accepted now; the program is unchanged."
+    },
+    {
+      "previous_id": "map_enum_value",
+      "previous_file": "unsupported/map_enum_value.yv",
+      "previous_kind": "unsupported",
+      "id": "map_enum_value",
+      "file": "unsupported/map_enum_value.yv",
+      "kind": "run",
+      "baseline_commit": "13289021d0b12c54f3a19ea876f046c93b86ea24",
+      "source_sha256": "03d1d704154323711fc46fe2ab5a0fdd90dcb41f1bb99bc8e5200664a02d0aa0",
+      "reason": "Map values that are named enums are accepted now; the program is unchanged."
+    },
+    {
+      "previous_id": "set47_iterate",
+      "previous_file": "unsupported/set47_iterate.yv",
+      "previous_kind": "unsupported",
+      "id": "set47_iterate",
+      "file": "unsupported/set47_iterate.yv",
+      "kind": "run",
+      "baseline_commit": "13289021d0b12c54f3a19ea876f046c93b86ea24",
+      "source_sha256": "97c4635915609052ab07088f273cf4c69449596d8f9d0bdcc42904562473b971",
+      "reason": "Set iteration with one binding is accepted now; the program is unchanged."
     }
   ],
   "contract_refinements": [

@@ -729,8 +729,8 @@ diagnostic data and multi-error recovery remain future work.
 | Types | `i8`/`i16`/`i32`/`i64`/`u8`/`u16`/`u32`/`u64` (`int` is `i64`, `byte` is `u8`), `bool`, borrowed `str`, owned `String`, supported scalar/str/String/named vectors and `Vec[Vec[int]]`, unit return; nominal structs, Copy/owned user enums, four nominal standard Error enums, prelude Utf8Error, flat tuples including String, supported `T ! E` results, and Optional scalar/String/named/flat-tuple payloads |
 | String | Empty construction, str.toString, len, clone, push, output, String/str comparison, UTF-8/NUL; byte indexing; startsWith/endsWith/contains/find/split/parseInt/trim/lines/fields |
 | Vec | Typed empty construction, empty/nonempty literals including Vec[byte] and Vec[Vec[int]], len, consuming push, reserve, recursive clone/drop; stable in-place int/String sort; pop for supported Copy or owned String/named elements; checked Copy reads/writes and nested-int-vector places; expression-local owned-element access and the restricted slice-parameter aliases described below |
-| Map | Map[String, V] for int/bool/byte values; contextual [:], consuming set, has/getCopy/remove, len/clone, locals/parameters/returns/fields and read-only two-binding traversal |
-| Set | Set[String], empty []/[:]/Set[String]{}, consuming add, has/remove, len/clone; locals, parameters, returns, fields and Result payloads; iteration remains U0001 |
+| Map | Map[String, V] with Copy values (all numeric scalars, bool, byte) or owned values (String, Vec, Set, nested Map, named structs/enums, flat tuples); contextual [:], consuming set (replaced values are dropped), has/get/getMut/remove/len/clone, getCopy for Copy values, locals/parameters/returns/fields and read-only two-binding traversal; non-empty literals are U0001 |
+| Set | Set[String], empty []/[:]/Set[String]{}, consuming add, has/remove, len/clone; locals, parameters, returns, fields and Result payloads; read-only `for x in s` in insertion order |
 | Heap | `Heap[(String, int)].by((a, b) => expression)` after `use std/collections`; pure capture-free comparator, consuming push, owning pop, len, whole-value moves and recursive cleanup; locals, ordinary/sink/inout parameters and returns |
 | Aggregates | Forward/nested fields, construction, reads and mutable struct fields; Copy values or owned String/Vec/Map/Set/named fields; constant struct defaults and empty aggregates; by-value cycles rejected |
 | Tuples | Flat int/byte/bool/String/non-owning named elements; left-to-right construction and ownership transfer, numeric projection, locals, arguments, returns, whole-value assignment/inout and Optional payloads; bounded structural signatures |
@@ -855,11 +855,13 @@ The migrations preserve the original input strings, loop bodies and assertions;
 
 ### Read-only Map loops
 
-`for key, value in map` accepts `Map[String, V]` with int, bool or byte values.
+`for key, value in map` accepts `Map[String, V]` for every admitted value type.
 Both bindings are required; `_` may discard either. Iteration follows insertion
 order, skips removed entries and visits a reinserted key at its new position.
-The key is a borrowed read-only String; the value is a read-only Copy local.
-`key.clone()` creates an independent owner. `let _ = key` reads without moving
+The key is a borrowed read-only String; a Copy value is a read-only local copy,
+and an owned value (String, Vec, Set, Map, struct, enum, tuple) is a read-only
+view of the stored value, like the elements of a Vec, so it is never moved or
+dropped by the loop. `key.clone()` creates an independent owner. `let _ = key` reads without moving
 or dropping it, while an inferred persistent key alias remains U0001.
 
 The Map or named field's owner stays frozen for the loop. Queries, cloning and
@@ -871,10 +873,43 @@ Value assignment remains E0014.
 
 A whole temporary Map lives through the loop and is cleaned on completion,
 break, return or propagation. Iterating a Map field of a temporary structure
-is E0305, matching stage0. Local views produced by `key.trim()` may be used
-inside the iteration; returning them, assigning them to outer bindings or
-storing them in another Vec remains U0001. Explicit/mutable references and
-other Map key/value types remain outside this subset.
+is E0305, matching stage0; a Map reached through a reference (an element of a
+`Vec[Map[...]]` loop, a `&` parameter) can be iterated. Local views produced by
+`key.trim()` may be used inside the iteration; returning them, assigning them
+to outer bindings or storing them in another Vec remains U0001. Mutable
+iteration (`for k, v in &m`), non-String keys and borrowed values remain outside
+this subset.
+
+### Owned Map values
+
+`Map[String, V]` now accepts `V` of any Copy scalar and of String, Vec, Set,
+Map, named struct or enum and flat tuple types, with the Copy-versus-owned
+split used everywhere else. A value that carries a borrow (`str`, slices,
+`Ref`) is U0001 ("Map values that carry borrows"), as is a value type outside
+that list.
+
+`set(key, value)` consumes both arguments and drops the value it replaces.
+`get(key)` returns `?&V` and `getMut(key)` returns `?&inout V`; both are
+consumed by `if let`, and the map stays borrowed while the binding is live
+(E0102 for a conflicting use). `getCopy` is for Copy values only (owned values
+are E0404). `remove(key)` returns the owned value as `?V`. `clone` clones the
+values recursively and `drop` releases every live key and value. Moving a
+variable into `set` zeroes the source (E0402 if it is used afterwards). The C
+helpers for the legacy int/bool/byte maps keep their names and bodies, so the
+emitted C for previously accepted programs is byte-identical; owned value types
+get helpers named after the interned element type.
+
+`Map.update` is still limited to int, bool and byte values, and non-empty map
+literals (`["a": 1]`) stay U0001 here although stage0 accepts them.
+
+### Set iteration
+
+`for x in set` visits the keys in insertion order. `x` is a read-only borrowed
+String (like a Map key): it can be read, compared and cloned, but moving it
+(E0404) or modifying the set inside the loop (E0102) is rejected. A Set takes
+exactly one binding (two is E0001) and `for x in &set` is E0103, as in stage0.
+A Set held in a Map value or a `Vec[Set[String]]` element can be iterated the
+same way. Sets of other element types remain outside the subset.
 
 ### String sets
 
@@ -893,9 +928,10 @@ ordinary scope and early-exit cleanup releases their keys and storage.
 The C representation reuses `Map[String, bool]` helpers with a hidden true value,
 while type checking keeps Set and Map distinct. Writable receivers retain the
 existing reservation rules during argument evaluation. A read-only query whose
-argument modifies or moves its own receiver remains U0001. Set iteration,
-`take`, other key types, direct `Vec[Set[String]]` and Set-valued Optional payloads
-remain outside this subset. These are explicit U0001 boundaries.
+argument modifies or moves its own receiver remains U0001. `take`, other
+key types and Set-valued Optional payloads remain outside this subset. These are
+explicit U0001 boundaries. Set iteration is described under "Set iteration"
+below.
 
 ### Flat tuples
 
@@ -1395,7 +1431,8 @@ The principal remaining U0001 boundaries are:
 | Owning Optionals | Vec/Map/Set/Heap/borrowed-str/unit payloads; nested Optional, fields, container elements and Result combinations; inferred named aliases of an existing owning payload; while-let over an existing owning Optional |
 | Heap and callbacks | Other element shapes, fields, Result combinations and unimplemented APIs; captures, calls or block/typed-parameter Heap comparator bodies; stored, returned or escaping closures, closures as arguments of anything but `sortBy`/`Map.update`/`Heap.by`, rebinding a captured name inside a closure, `Map.update` on non-int/bool/byte values |
 | Broader language | Other collection APIs, imports after other items, Result fields/nesting, direct standard Error/Utf8Error Vec/Optional/tuple storage, qualified standard-error payload construction, arrow catch, io.readLine/fs.writeText, interfaces and `: Drop`, generic methods and methods of generic types, generics bounded by interfaces, mutable/reference iteration and concurrency |
-| Text and numerics | Interpolation outside direct output/format arguments and format specifiers other than `:.N` on floats; `Ordering`/`totalCmp` and float Map values; integers, floats, radix literals and supported separators are implemented |
+| Text and numerics | Interpolation outside direct output/format arguments and format specifiers other than `:.N` on floats; `Ordering`/`totalCmp`; integers, floats, radix literals and supported separators are implemented |
+| Maps and Sets | Non-String keys, `Set` of other element types, non-empty map literals, mutable `&` iteration, values that carry borrows, `Map.update` on owned or float values |
 
 Other invalid operations retain their stage0 error categories rather than
 being classified as unsupported. String temporary receivers cannot be modified.

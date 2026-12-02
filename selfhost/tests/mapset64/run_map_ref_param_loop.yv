@@ -1,0 +1,15 @@
+fn total(m: &Map[String, Vec[String]]) -> int {
+    var n = 0
+    for k, v in m {
+        n += v.len()
+        println(k)
+    }
+    return n
+}
+fn main() {
+    var m: Map[String, Vec[String]] = [:]
+    var v: Vec[String] = []
+    v.push("a".toString())
+    m.set("k".toString(), v)
+    println(total(&m))
+}

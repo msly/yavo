@@ -1,0 +1,24 @@
+fn main() {
+    var m: Map[String, Vec[int]] = [:]
+    m.set("a".toString(), [1, 2, 3])
+    m.set("b".toString(), [])
+    if let v = m.getMut("b") {
+        v.push(10)
+        v.push(20)
+    }
+    if let v = m.get("a") {
+        println(v.len())
+        println(v[0])
+    }
+    var total = 0
+    for _k, v in m {
+        for x in v {
+            total += x
+        }
+    }
+    println(total)
+    let c = m.clone()
+    let _ = m.remove("a")
+    println(c.len())
+    println(m.len())
+}

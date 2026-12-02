@@ -147,6 +147,8 @@ def first_reason_feature(reason):
     exact = {
         "tuple vector elements are outside the selfhost subset": None,  # Copy requires type information.
         "Map values other than int, bool and byte are outside the selfhost subset": "map_values",
+        "Map values of this type are outside the selfhost subset": "map_values",
+        "Map values that carry borrows are outside the selfhost subset": "map_values",
         "Map keys other than String are outside the selfhost subset": "map_keys",
         "floating-point numbers are not in the bootstrap subset": "float",
         "numeric conversions are outside the selfhost subset": "numeric_conversions",

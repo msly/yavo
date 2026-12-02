@@ -1,0 +1,8 @@
+fn main() {
+    var m: Map[String, i32] = [:]
+    m.set("a".toString(), 2147483647)
+    if let v = m.getMut("a") {
+        *v = *v + 1
+    }
+    println("unreachable")
+}

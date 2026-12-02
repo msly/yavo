@@ -1,0 +1,17 @@
+fn names(s: Set[String]) -> Vec[String] {
+    var out: Vec[String] = []
+    for x in s {
+        out.push(x.clone())
+    }
+    return out
+}
+fn main() {
+    var s: Set[String] = []
+    s.add("b".toString())
+    s.add("a".toString())
+    var v = names(s)
+    v.sort()
+    for x in v { println(x) }
+    for x in s { println(x.len()) }
+    for x in s { if x == "b" { println("is b") } }
+}

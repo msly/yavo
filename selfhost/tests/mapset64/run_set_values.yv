@@ -1,0 +1,18 @@
+fn main() {
+    var adj: Map[String, Set[String]] = [:]
+    adj.set("a".toString(), Set[String]{})
+    adj.set("b".toString(), Set[String]{})
+    if let s = adj.getMut("a") {
+        s.add("b".toString())
+        s.add("c".toString())
+    }
+    if let s = adj.get("a") {
+        println(s.len())
+        println(s.has("b"))
+        println(s.has("z"))
+    }
+    if let s = adj.getMut("a") {
+        let _r = s.remove("b")
+    }
+    println(adj.has("a"))
+}

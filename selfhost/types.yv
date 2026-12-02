@@ -1060,6 +1060,9 @@ fn resolveInner(reg: inout Registry, p: Program, ts: Vec[Token], syn: TypeRef, e
         if syn.kind == .Slice && elem.kind == .Unit {
             lexer.fail(ts, syn.elementName, "U0001", "slices of unit are outside the selfhost subset")
         }
+        if syn.kind == .Map && carriesBorrow(reg, elem) {
+            lexer.fail(ts, syn.elementName, "U0001", "Map values that carry borrows are outside the selfhost subset")
+        }
         return unary(&reg, syn.kind, elem)
     }
     if syn.kind != .Named { return primitive(syn.kind) }

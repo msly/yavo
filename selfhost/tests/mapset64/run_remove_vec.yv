@@ -1,0 +1,9 @@
+fn main() {
+    var m: Map[String, Vec[int]] = [:]
+    m.set("a".toString(), [1, 2])
+    if let v = m.remove("a") {
+        println(v.len())
+    }
+    let _ = m.remove("zz")
+    println(m.len())
+}

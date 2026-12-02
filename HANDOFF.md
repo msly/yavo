@@ -632,3 +632,26 @@ YAVO_UPDATE_BASELINE=1 cargo test --locked --offline --test conformance   # 有�
 **明确推迟：`Ordering` / `totalCmp`。** 需要内置枚举，用户类型还需要 `Ord` 接口，所以与“接口”一起做（或做成接口之前的一个小步）。因此 `a.totalCmp(b)` 目前仍是 U0001，`Vec[f64]` 排序请用 `sortBy((a, b) => a < b)`。
 
 **不在本批。** 存储、返回、逃逸的闭包；`Map.update` 以外的 Map 回调方法；`Heap.by` 带捕获/块体/类型参数；`totalCmp`。下一批：Map/Set（更完整的 API 与遍历）。
+
+## 41. 阶段 B 第五批：Map/Set（2026-12-02）
+
+按既定顺序做 Map/Set；编译器自己的源码仍不使用新能力，所有行为以 stage0 为裁判。批次标签 `mapset64`。先用 `/tmp` 里的脚本把 622 个原稿中 stage0 接受的程序按“第一个 U0001”统计，结果是“拥有型 Map 值”缺口最大，所以先补它，再补 Set 遍历。
+
+**新增能力。**
+- 拥有型 Map 值：`Map[String, V]` 的 `V` 可以是所有数值标量、bool、byte（原有），也可以是 String、Vec、Set、嵌套 Map、具名 struct/enum、平坦元组。`set` 消费键和值并释放被覆盖的旧值；`get`/`getMut` 返回 `?&V`/`?&inout V`（由 `if let` 消费，借用期间冲突使用是 E0102）；`remove` 返回拥有型 `?V`；`clone` 递归克隆；`drop` 释放所有存活的键和值；`getCopy` 对拥有型值是 E0404；把变量放进 `set` 之后再使用是 E0402；携带借用的值类型（`str`、切片、引用）是 U0001（“Map values that carry borrows”），其它不支持的值类型是 U0001（“Map values of this type”）。
+- 双绑定遍历 `for k, v in m`：拥有型值绑定为只读视图（和 Vec 元素一样，不移动、不释放，遍历期间 Map 被冻结）。
+- Set 遍历：`for x in s` 按插入顺序，`x` 是只读借用 String；两个绑定是 E0001，`for x in &s` 是 E0103，循环里增删 Set 是 E0102，移动 `x` 是 E0404。
+- 顺带放开一个旧限制：通过引用拿到的 Map/Set（`for mm in vecOfMaps { for k, v in mm ... }`、`&Map` 形参）现在可以遍历；临时结构体的 Map 字段仍是 E0305，和 stage0 一致。
+
+**实现落点。** `parser.yv`：`mapValueAllowed`，`mapType` 对不支持的值类型报 U0001。`types.yv`：`resolveInner` 拒绝携带借用的 Map 值。`codegen.yv`：`mapHelper` 给拥有型值按元素类型编号命名（int/bool/byte 的旧命名与发射保持不变，所以此前接受的程序生成的 C 逐字节一致）；`mapLifecycle` 按 `needsDrop`/`cloneable` 生成 drop/clone/set 的释放与克隆代码，`declarations` 在任一拥有型 Map 出现时提前声明 `sh_vec_clone_copy` 和各 Map 的 drop/clone 原型；`mapUpdate` 的 set 路径对值做 `takeValue`/`zeroValue`；`mapLoopHeader` 同时处理 Map 和 Set（Set 只有键绑定）；`forLoopStatement` 的 `&` 迭代对 Set 给 E0001/E0103。运行时未改。
+
+**验证。**
+- 对照裁判：约 55 个小程序逐项对比 stage0 的“接受/拒绝、首个诊断码、运行输出、`YAVO_ALLOC_CHECK=1` 分配检查”，全部一致（含 Vec 里的 Map、`&Map` 形参、结构体字段、嵌套 Map 与 Set 邻接表）。
+- 新夹具 43 个，在 `selfhost/tests/mapset64/`（run 29、panic 1、reject 12 个与 stage0 同码、unsupported 1）；`map_string_value`、`map_enum_value`、`set47_iterate` 三个旧 unsupported 原样晋升为 run 并记入 `promotions`；`mapset64` 已加入 `calibrate_subset.py` 的 `POST_FREEZE_BATCHES`；`subset_sweep.py` 把两条新措辞归入 `map_values`。诊断冻结体系不需要新的提升层。
+- 新旧自举编译器在 622 个原稿上：0 回归，新增接受 8 个（233 → 241，stage0 也接受），31 个改变的拒绝是 U0001 的位置或措辞变化。
+- 本机：core 档全部通过（固定点达成）；`subset_core` 614/0/3；Rust `subset_features` 26 项与四个借用回归测试集全过；`selfhost_diagnostics.py --candidate` 98/98、文本 80/80、补充 8/8；`diagnostics52/test_promotions.py` 9 项、`seed_test.py` 5 项通过，`seed.py check` 为 current。
+- 种子已更新（本批源码没有使用新能力）。
+
+**推迟。** `Ordering`/`totalCmp`（等接口）；`for k, v in &m` 这类可变遍历（需要显式引用和 `*x`）；非 String 键、`Set[int]`、`Map[str, V]`（`Type` 编码里没有键信息，需要先改编码）；非空 Map 字面量（stage0 接受，这里仍是 U0001）；`Map.update` 作用于拥有型/浮点值。
+
+**下一批：** 切片（`&Vec[T]` 的视图、范围切片、`for` 与方法）。

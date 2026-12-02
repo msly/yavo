@@ -1,0 +1,27 @@
+fn main() {
+    var m: Map[String, String] = [:]
+    m.set("a".toString(), "alpha".toString())
+    m.set("b".toString(), "beta".toString())
+    m.set("a".toString(), "ALPHA".toString())
+    println(m.len())
+    if let v = m.get("a") {
+        println(v)
+    }
+    if let v = m.get("zz") {
+        println(v)
+    } else {
+        println("none")
+    }
+    if let v = m.getMut("b") {
+        v.push("!")
+    }
+    for k, v in m {
+        println("${k}=${v}")
+    }
+    let c = m.clone()
+    let r = m.remove("a")
+    println(r.isSome())
+    println(c.len())
+    println(m.len())
+    println(m.has("b"))
+}
