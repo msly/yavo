@@ -1,0 +1,43 @@
+fn main() {
+    var adj: Map[int, Set[int]] = [:]
+    var a: Set[int] = []
+    a.add(2)
+    a.add(3)
+    adj.set(1, a)
+    adj.set(2, Set[int]{})
+    if let ns = adj.getMut(2) {
+        ns.add(1)
+        ns.add(3)
+    }
+    for k, ns in adj {
+        print("${k}: ")
+        for n in ns {
+            print("${n} ")
+        }
+        println("")
+    }
+    var total = 0
+    for _k, ns in adj {
+        total += ns.len()
+    }
+    println(total)
+    var names: Map[int, Map[String, int]] = [:]
+    var inner: Map[String, int] = [:]
+    inner.set("x".toString(), 1)
+    names.set(7, inner)
+    if let m = names.getMut(7) {
+        m.set("y".toString(), 2)
+    }
+    for k, m in names {
+        println("${k} ${m.len()}")
+    }
+    var byName: Map[String, Map[int, int]] = [:]
+    var ids: Map[int, int] = [:]
+    ids.set(4, 16)
+    byName.set("sq".toString(), ids)
+    for k, m in byName {
+        for p, q in m {
+            println("${k} ${p} ${q}")
+        }
+    }
+}

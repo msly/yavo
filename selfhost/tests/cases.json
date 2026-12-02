@@ -3427,11 +3427,12 @@
     },
     {
       "id": "unsupported_for_set",
-      "kind": "unsupported",
-      "diagnostic": "U0001",
-      "reason": "Set iteration is outside this Vec and integer-range batch.",
+      "kind": "run",
       "file": "unsupported/unsupported_for_set.yv",
-      "batch": "range-copy-for"
+      "batch": "intkeys67",
+      "stdout": "1\n2\n",
+      "stderr": "",
+      "source_sha256": "dcb0f7d622ebeea406fae2f79d4cfdee68cb771df1bd62b8d724ef0eb7467ded"
     },
     {
       "id": "for_basic",
@@ -4933,9 +4934,12 @@
     },
     {
       "id": "map_int_key",
-      "kind": "unsupported",
-      "diagnostic": "U0001",
-      "file": "unsupported/map_int_key.yv"
+      "kind": "run",
+      "file": "unsupported/map_int_key.yv",
+      "batch": "intkeys67",
+      "stdout": "1\n",
+      "stderr": "",
+      "source_sha256": "256a05cc50f606495f2e6772e98cad4e65954b868704590d45cba1979d836b35"
     },
     {
       "id": "map_string_value",
@@ -6605,11 +6609,12 @@
     },
     {
       "id": "set47_int_set",
-      "kind": "unsupported",
+      "kind": "run",
       "file": "unsupported/set47_int_set.yv",
-      "batch": "string-set-csv-cli",
-      "diagnostic": "U0001",
-      "reason": "Only owned String Set elements are supported."
+      "batch": "intkeys67",
+      "stdout": "1\n",
+      "stderr": "",
+      "source_sha256": "5f6f4927ec333ef000e67e13815129ec802f530d1e82fb1ed38f8e1074aa6bd0"
     },
     {
       "id": "set47_str_set",
@@ -11824,6 +11829,311 @@
       "diagnostic": "U0001",
       "batch": "stdlib66",
       "reason": "Stage0 copies a slice of borrowed str elements; the selfhost subset keeps U0001 for toVec of borrowing elements."
+    },
+    {
+      "id": "intkeys67_panic_int_map_value_overflow",
+      "kind": "panic",
+      "file": "intkeys67/panic_int_map_value_overflow.yv",
+      "source_sha256": "53c29a5f87e97c84c1f616e604f2c9e1bf9f9dd50cc5d0a5e480563ec8ef8a33",
+      "stdout": "",
+      "panic": "P-OVERFLOW",
+      "batch": "intkeys67"
+    },
+    {
+      "id": "intkeys67_reject_int_key_getcopy_owned",
+      "kind": "reject",
+      "file": "intkeys67/reject_int_key_getcopy_owned.yv",
+      "source_sha256": "cac4947ef95eaa3af878831d1c69eb9f773898d421b8e1854e82d6333e65e8bd",
+      "diagnostic": "E0404",
+      "reference_diagnostic": "E0404",
+      "batch": "intkeys67"
+    },
+    {
+      "id": "intkeys67_reject_int_key_key_move_arg",
+      "kind": "reject",
+      "file": "intkeys67/reject_int_key_key_move_arg.yv",
+      "source_sha256": "cc7865517388011a47428315946fa2ca655e7772267bd1462e655be9233ad16c",
+      "diagnostic": "E0403",
+      "reference_diagnostic": "E0403",
+      "batch": "intkeys67"
+    },
+    {
+      "id": "intkeys67_reject_int_key_modify_loop_key",
+      "kind": "reject",
+      "file": "intkeys67/reject_int_key_modify_loop_key.yv",
+      "source_sha256": "e8faeb5f6f9e519736324cf696467fabdf16e605b53e9a1603b2f696ae1b08cc",
+      "diagnostic": "E0103",
+      "reference_diagnostic": "E0103",
+      "batch": "intkeys67"
+    },
+    {
+      "id": "intkeys67_reject_int_key_set_text",
+      "kind": "reject",
+      "file": "intkeys67/reject_int_key_set_text.yv",
+      "source_sha256": "66a44ac8a9662338ca16db3da611bacc5f10ad95d9c34ffee333e6a1b858fcae",
+      "diagnostic": "E0001",
+      "reference_diagnostic": "E0001",
+      "batch": "intkeys67"
+    },
+    {
+      "id": "intkeys67_reject_int_key_text_query",
+      "kind": "reject",
+      "file": "intkeys67/reject_int_key_text_query.yv",
+      "source_sha256": "758ce8f04db94faa57e381eb2a3d7acc1779fc8cb4ff6542b785c37f43ae0495",
+      "diagnostic": "E0001",
+      "reference_diagnostic": "E0001",
+      "batch": "intkeys67"
+    },
+    {
+      "id": "intkeys67_reject_int_key_wrong_width",
+      "kind": "reject",
+      "file": "intkeys67/reject_int_key_wrong_width.yv",
+      "source_sha256": "47f57f8cea4cd472b87e041778de69fefed75f958e8df5cf52ecdb4cacb830c6",
+      "diagnostic": "E0001",
+      "reference_diagnostic": "E0001",
+      "batch": "intkeys67"
+    },
+    {
+      "id": "intkeys67_reject_int_map_float_key",
+      "kind": "reject",
+      "file": "intkeys67/reject_int_map_float_key.yv",
+      "source_sha256": "48cd732c0876d90b14c3a194f896d93e05660cb165e00bc6468396ce31e18f6d",
+      "diagnostic": "E0501",
+      "reference_diagnostic": "E0501",
+      "batch": "intkeys67"
+    },
+    {
+      "id": "intkeys67_reject_int_map_one_binding",
+      "kind": "reject",
+      "file": "intkeys67/reject_int_map_one_binding.yv",
+      "source_sha256": "dd4695409204d42b0ecc1677743625322f77bb37cfbf9014e857f5155262fac9",
+      "diagnostic": "E0001",
+      "reference_diagnostic": "E0001",
+      "batch": "intkeys67"
+    },
+    {
+      "id": "intkeys67_reject_int_map_remove_in_loop",
+      "kind": "reject",
+      "file": "intkeys67/reject_int_map_remove_in_loop.yv",
+      "source_sha256": "76af7048dd631fb57644172dede1b2d85af2f65154cf5c8dc713369aecfa4877",
+      "diagnostic": "E0102",
+      "reference_diagnostic": "E0102",
+      "batch": "intkeys67"
+    },
+    {
+      "id": "intkeys67_reject_int_map_set_in_loop",
+      "kind": "reject",
+      "file": "intkeys67/reject_int_map_set_in_loop.yv",
+      "source_sha256": "0f4d74abf16e1897e7928b7a16d37aecb62d915673621603392e9070029fb37b",
+      "diagnostic": "E0102",
+      "reference_diagnostic": "E0102",
+      "batch": "intkeys67"
+    },
+    {
+      "id": "intkeys67_reject_int_set_add_in_loop",
+      "kind": "reject",
+      "file": "intkeys67/reject_int_set_add_in_loop.yv",
+      "source_sha256": "460b8544e0f156447f76bb4ad4667b662873cd5408fc53cd7d8e1c0aa7a2370e",
+      "diagnostic": "E0102",
+      "reference_diagnostic": "E0102",
+      "batch": "intkeys67"
+    },
+    {
+      "id": "intkeys67_reject_int_set_two_bindings",
+      "kind": "reject",
+      "file": "intkeys67/reject_int_set_two_bindings.yv",
+      "source_sha256": "f9723cf6bc70434283407e94130bf8fa98c9ebc2cc10d977a3cf58257fab1a71",
+      "diagnostic": "E0001",
+      "reference_diagnostic": "E0001",
+      "batch": "intkeys67"
+    },
+    {
+      "id": "intkeys67_reject_named_const_item",
+      "kind": "shared_unsupported",
+      "file": "intkeys67/reject_named_const_item.yv",
+      "source_sha256": "b8025a9de243dac62246a5af9be28062c67d85d0b66872b3d3a1adf92355c728",
+      "diagnostic": "U0001",
+      "reference_diagnostic": "U0001",
+      "batch": "intkeys67",
+      "message": "(`const`)"
+    },
+    {
+      "id": "intkeys67_reject_named_defer",
+      "kind": "shared_unsupported",
+      "file": "intkeys67/reject_named_defer.yv",
+      "source_sha256": "0db4f7ee1597a19816c33f446f7af7c9e008a7f399a12c9fc53b542adee7d8c2",
+      "diagnostic": "U0001",
+      "reference_diagnostic": "U0001",
+      "batch": "intkeys67",
+      "message": "(`defer`)"
+    },
+    {
+      "id": "intkeys67_reject_named_map_method",
+      "kind": "shared_unsupported",
+      "file": "intkeys67/reject_named_map_method.yv",
+      "source_sha256": "30bce6a33dbf1e2e08c77d5ebfa7e699fb8272da4b2c1f4a00d71bb46686ae73",
+      "diagnostic": "U0001",
+      "reference_diagnostic": "U0001",
+      "batch": "intkeys67",
+      "message": "(`keys`)"
+    },
+    {
+      "id": "intkeys67_reject_named_string_method",
+      "kind": "shared_unsupported",
+      "file": "intkeys67/reject_named_string_method.yv",
+      "source_sha256": "c00ad3a930226192cf74d00f3a925fe88ca49be6df9349ea8ce0652f2e856bb0",
+      "diagnostic": "U0001",
+      "reference_diagnostic": "U0001",
+      "batch": "intkeys67",
+      "message": "(`trimStart`)"
+    },
+    {
+      "id": "intkeys67_reject_named_vec_method",
+      "kind": "shared_unsupported",
+      "file": "intkeys67/reject_named_vec_method.yv",
+      "source_sha256": "6e0f1d9332482ac47ad5ebad2f68a3ac138393ca2aa709e777bd84f6ac275d76",
+      "diagnostic": "U0001",
+      "reference_diagnostic": "U0001",
+      "batch": "intkeys67",
+      "message": "(`reverse`)"
+    },
+    {
+      "id": "intkeys67_reject_tuple_key_set",
+      "kind": "reject",
+      "file": "intkeys67/reject_tuple_key_set.yv",
+      "source_sha256": "ee0d2ef655a6b0e6ea476f8af18ec8ef1f2e04fb500d3e4a1dbe53707039ca42",
+      "diagnostic": "E0501",
+      "reference_diagnostic": "E0501",
+      "batch": "intkeys67"
+    },
+    {
+      "id": "intkeys67_reject_vec_key_map",
+      "kind": "reject",
+      "file": "intkeys67/reject_vec_key_map.yv",
+      "source_sha256": "b4a25f0b089f5c92b671c1119b6ba5754d21bc41039821ade99f7beebe9454a9",
+      "diagnostic": "E0501",
+      "reference_diagnostic": "E0501",
+      "batch": "intkeys67"
+    },
+    {
+      "id": "intkeys67_run_graph_adjacency",
+      "kind": "run",
+      "file": "intkeys67/run_graph_adjacency.yv",
+      "source_sha256": "45269a6946a8301c1301d4a9c5decc9966b5ca512dd08dba3e90ea94e5d42ba3",
+      "stdout": "1: 2 3 \n2: 1 3 \n4\n7 2\nsq 4 16\n",
+      "batch": "intkeys67"
+    },
+    {
+      "id": "intkeys67_run_int_key_expressions",
+      "kind": "run",
+      "file": "intkeys67/run_int_key_expressions.yv",
+      "source_sha256": "d97441c9a0f069f8da42dd09c3bc82fde7d7f20b6aa0fe11ad1c955843f1c2f2",
+      "stdout": "225\n2\n-1\ntrue false\n0\n1\n4\n",
+      "batch": "intkeys67"
+    },
+    {
+      "id": "intkeys67_run_int_map_basic",
+      "kind": "run",
+      "file": "intkeys67/run_int_map_basic.yv",
+      "source_sha256": "150796620622ba9e7c102d181860eb0a79a8e84bfb9d545a96f868a427694cc8",
+      "stdout": "3 true false true\n10=4\n-3=2\n7=3\n4 -1\nremoved 2\n0\n10 7 -3 \n100 100 40000\ntrue false 199\n",
+      "batch": "intkeys67"
+    },
+    {
+      "id": "intkeys67_run_int_map_containers",
+      "kind": "run",
+      "file": "intkeys67/run_int_map_containers.yv",
+      "source_sha256": "0bf7eaf3270868cd0a223b565c0a56b5b75dfec03ab164a644fd8dc239550685",
+      "stdout": "1 true false\n5\n40\n33\n1\n",
+      "batch": "intkeys67"
+    },
+    {
+      "id": "intkeys67_run_int_sets",
+      "kind": "run",
+      "file": "intkeys67/run_int_sets.yv",
+      "source_sha256": "b3288ec5026abc9be2f2330b420ca7b90ca80c737999fc69414b76ffd249c194",
+      "stdout": "2 true false\n5\n-1\ntrue\nfalse\n-1,5,\n4\n4 5\n5 0\n200\n100\n",
+      "batch": "intkeys67"
+    },
+    {
+      "id": "intkeys67_run_int_string_values",
+      "kind": "run",
+      "file": "intkeys67/run_int_string_values.yv",
+      "source_sha256": "066ce2273c9d01939076e6abded6404b6390115080e3ede91331afb497721438",
+      "stdout": "1 uno\n2 two\ntwo!\ntook uno\n1 false\n1 2\n",
+      "batch": "intkeys67"
+    },
+    {
+      "id": "intkeys67_run_int_struct_values",
+      "kind": "run",
+      "file": "intkeys67/run_int_struct_values.yv",
+      "source_sha256": "445728b7055c3e18c9edb0ee7acd0718a1377ccc79b6fc498fc521b5db392c5b",
+      "stdout": "12\n5 2 new\n2 1 new\n0 2\n1 0\n2\n",
+      "batch": "intkeys67"
+    },
+    {
+      "id": "intkeys67_run_int_update_closure",
+      "kind": "run",
+      "file": "intkeys67/run_int_update_closure.yv",
+      "source_sha256": "a9df730b1ecb535e2677c8aa4eb855395bc8fa430ceb6b66f87723b2b742c96e",
+      "stdout": "3: 3\n1: 2\n2: 1\n253\n6.0\n",
+      "batch": "intkeys67"
+    },
+    {
+      "id": "intkeys67_run_narrow_int_keys",
+      "kind": "run",
+      "file": "intkeys67/run_narrow_int_keys.yv",
+      "source_sha256": "0a5e790dd608473ba503179a2f4eb8907a4b6353870918143eef437181b184e7",
+      "stdout": "-128 1\n127 2\n0 3\ntrue false\n255 max\n0 zero\n1\n-2147483648 5\n2147483647 6\ntrue 1\n2\ntrue false\n",
+      "batch": "intkeys67"
+    },
+    {
+      "id": "intkeys67_run_u64_keys",
+      "kind": "run",
+      "file": "intkeys67/run_u64_keys.yv",
+      "source_sha256": "3ba030f1ffc4dfb028d3985743038945ab8389cf14de62c315ac119ef8db6a84",
+      "stdout": "0 1\n9223372036854775808 2\n18446744073709551615 3\ntrue false\n2\n2\n18446744073709551615\n18446744073709551614\n",
+      "batch": "intkeys67"
+    },
+    {
+      "id": "intkeys67_unsupported_bool_key_map",
+      "kind": "unsupported",
+      "file": "intkeys67/unsupported_bool_key_map.yv",
+      "source_sha256": "122c5c1bda3462ab692e0556bde64b8805d0e9a61d872e9c760f13d133d9c8ef",
+      "diagnostic": "U0001",
+      "batch": "intkeys67",
+      "reason": "Stage0 accepts bool Map keys; the selfhost subset keeps U0001 for keys other than String and integers.",
+      "message": "Map keys of type bool"
+    },
+    {
+      "id": "intkeys67_unsupported_named_scope",
+      "kind": "unsupported",
+      "file": "intkeys67/unsupported_named_scope.yv",
+      "source_sha256": "a686304a111a00d3769ae89f2649f9f277758441b534eb4ec949c634ccb3b21b",
+      "diagnostic": "U0001",
+      "batch": "intkeys67",
+      "reason": "Structured concurrency is outside the selfhost subset; the diagnostic must name `scope`.",
+      "message": "(`scope`)"
+    },
+    {
+      "id": "intkeys67_unsupported_named_std_sync",
+      "kind": "unsupported",
+      "file": "intkeys67/unsupported_named_std_sync.yv",
+      "source_sha256": "2bce8da3a81c96d5153a572e0c5ff605e1942f4d5068ee11998da8402d690c43",
+      "diagnostic": "U0001",
+      "batch": "intkeys67",
+      "reason": "std/sync is outside the selfhost subset; the diagnostic must name `std/sync`.",
+      "message": "(`std/sync`)"
+    },
+    {
+      "id": "intkeys67_unsupported_str_key_map",
+      "kind": "unsupported",
+      "file": "intkeys67/unsupported_str_key_map.yv",
+      "source_sha256": "4b568e3fb6baa7c18cf6997e4e5e0e39a4e6934abe83e8acfbe337b985ff3610",
+      "diagnostic": "U0001",
+      "batch": "intkeys67",
+      "reason": "Stage0 accepts str Map keys, which borrow; the selfhost subset keeps U0001 for them.",
+      "message": "Map keys of type str"
     }
   ],
   "promotions": [
@@ -13080,6 +13390,39 @@
       "baseline_commit": "abd14385a9dbb1df5f2035a5c5cfcccb3a7828fa",
       "source_sha256": "505c5c93393ffe1bf074109cf882767d8e38e92a414620487267e0eb142a8615",
       "reason": "io.readLine is accepted now; the program is unchanged."
+    },
+    {
+      "previous_id": "unsupported_for_set",
+      "previous_file": "unsupported/unsupported_for_set.yv",
+      "previous_kind": "unsupported",
+      "id": "unsupported_for_set",
+      "file": "unsupported/unsupported_for_set.yv",
+      "kind": "run",
+      "baseline_commit": "a52e0a3a9e49b1c62c24afa08649dcfa6429b24c",
+      "source_sha256": "dcb0f7d622ebeea406fae2f79d4cfdee68cb771df1bd62b8d724ef0eb7467ded",
+      "reason": "Iterating an integer-keyed Set is accepted now; the program is unchanged."
+    },
+    {
+      "previous_id": "map_int_key",
+      "previous_file": "unsupported/map_int_key.yv",
+      "previous_kind": "unsupported",
+      "id": "map_int_key",
+      "file": "unsupported/map_int_key.yv",
+      "kind": "run",
+      "baseline_commit": "a52e0a3a9e49b1c62c24afa08649dcfa6429b24c",
+      "source_sha256": "256a05cc50f606495f2e6772e98cad4e65954b868704590d45cba1979d836b35",
+      "reason": "Integer-keyed Map is accepted now; the program is unchanged."
+    },
+    {
+      "previous_id": "set47_int_set",
+      "previous_file": "unsupported/set47_int_set.yv",
+      "previous_kind": "unsupported",
+      "id": "set47_int_set",
+      "file": "unsupported/set47_int_set.yv",
+      "kind": "run",
+      "baseline_commit": "a52e0a3a9e49b1c62c24afa08649dcfa6429b24c",
+      "source_sha256": "5f6f4927ec333ef000e67e13815129ec802f530d1e82fb1ed38f8e1074aa6bd0",
+      "reason": "Integer-keyed Set is accepted now; the program is unchanged."
     }
   ],
   "contract_refinements": [

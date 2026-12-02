@@ -615,3 +615,11 @@ vector receipt, commands, logs, copied inputs, generated C and executables for
 artifact packaging. A stale or incomplete producer fails before vector
 compilation. Vector counts are functional acceptance, not compile-latency or
 delivery-cost measurements.
+
+## Agent replay regression
+
+`agent_replay.py --compiler build/seed/yavo` rebuilds the 24 frozen round-five Yavo
+first drafts with the given compiler and judges them with the frozen public and
+hidden cases (needs `perl`; about 40 seconds). It reports first-build success,
+public/hidden correctness and the first diagnostic of each rejected delivery. Results
+and the per-batch history are in `docs/agent-regression.md`.

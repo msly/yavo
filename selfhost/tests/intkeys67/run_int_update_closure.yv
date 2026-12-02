@@ -1,0 +1,17 @@
+fn main() {
+    var counts: Map[int, int] = [:]
+    let data = [3, 1, 3, 2, 3, 1]
+    for x in data {
+        counts.update(x, 0, (n) => n + 1)
+    }
+    for k, v in counts {
+        println("${k}: ${v}")
+    }
+    var w: Map[u8, u8] = [:]
+    w.update(7, 250, (x) => x + 3)
+    println(w.getCopy(7) ?? 0)
+    var s: Map[i32, f64] = [:]
+    s.update(-4, 1.5, (x) => x * 2.0)
+    s.update(-4, 0.0, (x) => x * 2.0)
+    println(s.getCopy(-4) ?? 0.0)
+}

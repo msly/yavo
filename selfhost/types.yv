@@ -12,6 +12,7 @@ pub struct Type {
     decl: int = -1
     elementKind: BasicType
     elementDecl: int = -1
+    key: int = 0
 }
 
 pub struct Field {
@@ -119,6 +120,16 @@ pub fn isInteger(kind: BasicType) -> bool {
         kind == .U16 || kind == .U32 || kind == .U64
 }
 
+// The key kind of a Map or Set type (String unless the keys are integers).
+pub fn mapKey(ty: Type) -> BasicType {
+    if ty.kind == .Set { return ty.elementKind }
+    return model.keyKindOf(ty.key)
+}
+
+pub fn integerKeys(ty: Type) -> bool {
+    return (ty.kind == .Map || ty.kind == .Set) && isInteger(mapKey(ty))
+}
+
 pub fn isFloat(kind: BasicType) -> bool {
     return kind == .F64 || kind == .F32
 }
@@ -224,10 +235,16 @@ pub fn element(reg: Registry, ty: Type) -> Type {
 }
 
 pub fn unary(reg: inout Registry, kind: BasicType, item: Type) -> Type {
+    return keyedUnary(&reg, kind, 0, item)
+}
+
+// A Map with an integer key kind (model.keyCode) is a different type from the
+// String-keyed Map with the same value type; every other container ignores the key.
+pub fn keyedUnary(reg: inout Registry, kind: BasicType, key: int, item: Type) -> Type {
     assert(kind == .Vec || kind == .Optional || kind == .Slice ||
         kind == .Map || kind == .Set || kind == .Heap ||
         kind == .Ref || kind == .RefMut)
-    if item.kind == .Unknown { return Type{kind: kind, elementKind: .Unknown} }
+    if item.kind == .Unknown { return Type{kind: kind, elementKind: .Unknown, key: key} }
     var index = -1
     var i = 0
     while i < reg.elements.len() {
@@ -241,7 +258,7 @@ pub fn unary(reg: inout Registry, kind: BasicType, item: Type) -> Type {
         index = reg.elements.len()
         reg.elements.push(item)
     }
-    let result = Type{kind: kind, decl: index, elementKind: item.kind, elementDecl: item.decl}
+    let result = Type{kind: kind, decl: index, elementKind: item.kind, elementDecl: item.decl, key: key}
     for known in reg.unaries {
         if same(known, result) { return known }
     }
@@ -265,6 +282,7 @@ pub fn same(a: Type, b: Type) -> bool {
     }
     if a.kind != b.kind { return false }
     if a.kind == .Named || a.kind == .Result || a.kind == .Tuple || a.kind == .StdError { return a.decl == b.decl }
+    if a.kind == .Map && a.key != b.key { return false }
     if a.kind == .Vec || a.kind == .Optional || a.kind == .Slice || a.kind == .Map || a.kind == .Set || a.kind == .Heap ||
         a.kind == .Ref || a.kind == .RefMut {
         return a.decl == b.decl
@@ -490,8 +508,12 @@ pub fn describe(reg: Registry, ts: Vec[Token], t: Type) -> String {
     if t.kind == .Optional { return support.join2("?", describe(reg, ts, element(reg, t))) }
     if t.kind == .Ref { return support.join2("&", describe(reg, ts, element(reg, t))) }
     if t.kind == .RefMut { return support.join2("&inout ", describe(reg, ts, element(reg, t))) }
-    if t.kind == .Map { return support.join3("Map[String, ", describe(reg, ts, element(reg, t)), "]") }
-    if t.kind == .Set { return "Set[String]".toString() }
+    if t.kind == .Map {
+        var keyText = "String".toString()
+        if t.key != 0 { keyText = describe(reg, ts, primitive(model.keyKindOf(t.key))) }
+        return support.join5("Map[", keyText, ", ", describe(reg, ts, element(reg, t)), "]")
+    }
+    if t.kind == .Set { return support.join3("Set[", describe(reg, ts, primitive(t.elementKind)), "]") }
     if t.kind == .Args { return "[]str".toString() }
     if t.kind == .Slice { return support.join2("[]", describe(reg, ts, element(reg, t))) }
     if t.kind == .Unit { return "()".toString() }
@@ -1083,6 +1105,7 @@ fn resolveInner(reg: inout Registry, p: Program, ts: Vec[Token], syn: TypeRef, e
         if syn.kind == .Map && carriesBorrow(reg, elem) {
             lexer.fail(ts, syn.elementName, "U0001", "Map values that carry borrows are outside the selfhost subset")
         }
+        if syn.kind == .Map { return keyedUnary(&reg, .Map, syn.key, elem) }
         return unary(&reg, syn.kind, elem)
     }
     if syn.kind != .Named { return primitive(syn.kind) }

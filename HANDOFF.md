@@ -707,3 +707,36 @@ YAVO_UPDATE_BASELINE=1 cargo test --locked --offline --test conformance   # 有�
 **语料现状（stage0 接受的 394 个原稿，selfhost 接受 291）。** 首个阻塞按数量：`std/sync` 并发 29、接口 17、语句 14、可变遍历 8、`Box` 7、非 String 的 Map 键 5、`totalCmp` 4、Set 非 String 元素 4、`Deque` 3、`Heap` 泛化 2。冷启动 24 题里 T05/T07/T12 都用整数键的 Map/Set。
 
 **下一批建议：** 非 String 的 Map 键与 `Set[int]`（有冷启动程序直接证据），其次可变遍历 `for x in &v`；再往后是接口/`Box`，并发最后。阶段 C 的 24 题智能体体验回归已经拖了 7 批，建议在下一批之后做。
+
+## 44. 阶段 C 第一次回归：回放第五轮 24 份首稿（2026-12-02）
+
+阶段 C 已经隔了七批。没有新开冷启动会话，而是把第五轮冻结的 24 份 Yavo 首稿（12 题 × 两个独立会话，公开 2 + 隐藏 12 用例/题）逐份交给自举编译器重新构建并评判，脚本是 `tools/ci/agent_replay.py`，记录和结果表在 [docs/agent-regression.md](docs/agent-regression.md)。
+
+- **当前（a52e0a3）：** 首编 22/24，首编通过的全部公开、隐藏用例正确（公开 44/48，隐藏 264/288，含 `YAVO_ALLOC_CHECK=1`）；唯一失败是 T06 的两份，`scope { spawn ... }` 报 U0001。
+- **逐批趋势：** 阶段 A 末 12/24 → 闭包批 14/24（T12）→ 切片批 22/24（T03、T07、T08、T10，全是 `join`）；定宽整数、方法、浮点、Map/Set、stdlib66 在这组题上不改变结果。
+- **诊断质量：** 8 份曾因不点名的 `vector method is outside the selfhost subset` 被拒；T06 的 `statement is outside the selfhost SH-1 subset` 也没写出 `scope`。整个语料里 `statement`、`item`、`method`、`this standard module` 四类消息不点名，约占自举编译器 103 个拒绝的一半。已列入第八批。
+- **没测到的：** 修复轮数与“诊断能否一次改对”需要活的受试者（要启动子 agent，未做）；这组题在 Rust 编译器下已 24/24，只能当覆盖面回归，不是语言比较。
+
+## 45. 阶段 B 第八批：整数键 Map/Set 与 U0001 点名（2026-12-03）
+
+按第七批的建议和阶段 C 回归的发现，本批做两件事，批次标签 `intkeys67`：整数键的 `Map[K, V]`/`Set[K]`（冷启动第三轮的 T05/T07/T12 直接用到），以及让不点名的 U0001 说出具体构造。编译器自己的源码仍不使用新能力。
+
+**新增能力。**
+- `Map[K, V]` 与 `Set[K]` 的 K 可以是 `int`/`i64`、`i8`、`i16`、`i32`、`byte`/`u8`、`u16`、`u32`、`u64`。`set/add/get/getCopy/getMut/has/remove/update/len/clone`、局部/参数/字段/返回/嵌套（`Map[int, Set[int]]`、`Map[String, Map[int,int]]`、`Vec[Map[int,int]]`）、`take(&set)`、`Set[int]{}`、`for k, v in m` 与 `for x in s`（插入序，键是 Copy 局部，赋值为 E0103）都和 String 键行为一致。查询/插入按键类型定型（字面量取键类型，宽度不符是 E0001，文本查询整数 Map 是 E0001）。
+- 不可哈希的键直接报 E0501，和 stage0 一致：浮点（原有）、元组、`Vec`、`Option`、`Map`/`Set`/`Heap`、切片、引用。bool、`str`、`Id`、具名类型仍是 U0001，消息写明键类型：`Map keys of type bool are outside the selfhost subset (String and integer keys only)`。
+- U0001 点名：语句、表达式、表达式后缀、类型、item、`std/…` 模块、Map 值类型和七处方法（`vector/string/this Map/this Heap/this modifying method/method`）的消息末尾加 ``(`构造`)``，如 ``statement is outside the selfhost SH-1 subset (`scope`)``、``this standard module is outside the selfhost subset (`std/sync`)``。`bootstrap.py` 的 reject 类用例支持可选 `message` 子串；`subset_sweep.py` 的 `first_reason_feature` 先去掉点名后缀再归类，`Map keys of type …` 仍归入 `map_keys`。
+
+**实现落点。** `model.yv`：`TypeRef.key`（0 为 String）、`keyCode/keyKindOf`；`types.yv`：`Type.key`、`mapKey/integerKeys`、`keyedUnary`（`unary` 的带键版本）、`same` 比较键、`describe` 打印 `Map[int, V]`/`Set[int]`、`resolveInner` 传递键；`parser.yv`：`mapType/setType` 接受整数键并编码，`unhashable` 给 E0501，点名；`codegen.yv`：`valueHelper/mapHelper`（整数键加 `i_` 前缀，String 键的名字不变）、`keyArgument/storedKey/mapKeyType`、`integerMapLifecycle`（`int64_t` 键、`yv_hash_u64`、无键释放）、`borrowedSlot/mapUpdate/mapUpdateClosure/mapQuery` 的键定型、`constructValue` 的 `Set[<integer>]{}`、`mapLoopHeader` 的整数键绑定。
+
+**验证。**
+- 对照裁判：用小程序探针逐项对比 stage0 的接受/拒绝、首个诊断码、stdout/stderr、退出码（含 `YAVO_ALLOC_CHECK=1`）；全部一致，唯一的差异是下面的 unsupported 夹具（stage0 接受、自举 U0001）。
+- 新用例 34 个，在 `selfhost/tests/intkeys67/`：run 10、panic 1、reject 14（与 stage0 同码）、shared_unsupported 5（点名消息）、unsupported 4（bool 键、`str` 键、点名 `scope`、点名 `std/sync`）；3 个旧 unsupported 晋升为 run 并记入 `promotions`（`map_int_key`、`set47_int_set`、`unsupported_for_set`）；`intkeys67` 已加入 `calibrate_subset.py` 的 `POST_FREEZE_BATCHES`。
+- 在 622 个原稿上新旧自举编译器对拍：0 回归（已接受程序的 C 输出不变），新增接受 3 个（291 → 294，都是冷启动第三轮的 T05/T07/T12），101 个拒绝只是消息文字多了点名后缀。
+- 本机：core 档通过（固定点达成）；`subset_core` 688/0/3；Rust `subset_features` 26 项与四个借用回归集全过；`selfhost_diagnostics.py --candidate` 98/98、文本 80/80、补充 8/8；`test_promotions.py` 9 项、`seed_test.py` 5 项通过，`seed.py check` 为 current。种子已更新。
+- 阶段 C 回放（`tools/ci/agent_replay.py`）在新编译器上：首编 22/24，公开 44/48、隐藏 264/288，与上一批相同；T06 的拒绝现在写成 ``statement is outside the selfhost SH-1 subset (`scope`)``。
+
+**推迟。** bool/`str`/`Id` 键、`Set[str]`、`Map[str, V]`（`str` 键是借用，要进借用模型）、非空 map 字面量（`run_maps`、`unsupported_for_map` 仍被它挡住）、元组键（stage0 也是 E0501）。
+
+**语料现状（stage0 接受的 394 个原稿，selfhost 接受 294，拒绝 100，首个阻塞全部点名）。** 并发 43（`std/sync` 29 + `scope` 14）、接口 24（`interfaces are outside` 17 + `item (interface)` 7）、可变遍历 8、`Box` 8、`totalCmp` 4、`Deque` 3、`Heap` 泛化 2，其余各 1（`Id` 键、`str` 键、`Set[str]`、map 字面量、块语句、inout 实参形状、切片元素类型、泛型方法）。
+
+**下一批建议：** 可变遍历 `for x in &v`（8 个程序，复用现有的 place/借用机制，范围小），然后接口（24 个，是并发之外最大的块，需要先定设计），再 `Box`，并发最后。阶段 C 的修复轮数测量需要活的受试者（启动子 agent），要你点头才做。

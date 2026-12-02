@@ -1,0 +1,33 @@
+fn main() {
+    var s: Set[int] = []
+    s.add(5)
+    s.add(-1)
+    s.add(5)
+    println("${s.len()} ${s.has(5)} ${s.has(6)}")
+    for x in s {
+        println(x)
+    }
+    println(s.remove(5))
+    println(s.remove(5))
+    s.add(5)
+    for x in s {
+        print("${x},")
+    }
+    println("")
+    var nums = Set[int]{}
+    for i in 0..10 {
+        nums.add(i % 4)
+    }
+    println(nums.len())
+    let copy = nums.clone()
+    nums.add(100)
+    println("${copy.len()} ${nums.len()}")
+    let gone = take(&nums)
+    println("${gone.len()} ${nums.len()}")
+    var bytes: Set[byte] = []
+    bytes.add(200)
+    bytes.add(100)
+    for b in bytes {
+        println(b)
+    }
+}

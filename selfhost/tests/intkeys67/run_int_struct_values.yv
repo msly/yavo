@@ -1,0 +1,45 @@
+struct Counter {
+    n: int
+    label: String
+}
+
+fn bump(m: inout Map[int, Counter], key: int) {
+    if let c = m.getMut(key) {
+        c.n += 1
+        return
+    }
+    m.set(key, Counter{n: 1, label: "new".toString()})
+}
+
+fn total(m: &Map[int, Counter]) -> int {
+    var t = 0
+    for k, c in m {
+        t += k * c.n
+    }
+    return t
+}
+
+fn main() {
+    var m: Map[int, Counter] = [:]
+    bump(&m, 5)
+    bump(&m, 5)
+    bump(&m, 2)
+    println(total(&m))
+    for k, c in m {
+        println("${k} ${c.n} ${c.label}")
+    }
+    var lists: Map[int, Vec[int]] = [:]
+    var first: Vec[int] = []
+    first.push(1)
+    lists.set(0, first)
+    if let l = lists.getMut(0) {
+        l.push(2)
+    }
+    lists.set(1, Vec[int]{})
+    for k, l in lists {
+        println("${k} ${l.len()}")
+    }
+    if let taken = lists.remove(0) {
+        println(taken.len())
+    }
+}

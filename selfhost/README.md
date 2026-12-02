@@ -729,8 +729,8 @@ diagnostic data and multi-error recovery remain future work.
 | Types | `i8`/`i16`/`i32`/`i64`/`u8`/`u16`/`u32`/`u64` (`int` is `i64`, `byte` is `u8`), `bool`, borrowed `str`, owned `String`, supported scalar/str/String/named vectors and `Vec[Vec[int]]`, unit return; nominal structs, Copy/owned user enums, four nominal standard Error enums, prelude Utf8Error, flat tuples including String, supported `T ! E` results, and Optional scalar/String/named/flat-tuple payloads |
 | String | Empty construction, str.toString, len, clone, push, output, String/str comparison, UTF-8/NUL; byte indexing; startsWith/endsWith/contains/find/split/parseInt/trim/lines/fields; `toLower`/`toUpper` (ASCII and Unicode case mapping, new `String`) |
 | Vec | Typed empty construction, empty/nonempty literals including Vec[byte] and Vec[Vec[int]], len, consuming push, reserve, recursive clone/drop; stable in-place int/str/String sort; slice `toVec` of Copy elements; `join` on text elements and `contains` on integer/bool/byte/text elements (Vec, slices and `os.args()`); range slices `v[a..b]`; pop for supported Copy or owned String/named elements; checked Copy reads/writes and nested-int-vector places; expression-local owned-element access and the restricted slice-parameter aliases described below |
-| Map | Map[String, V] with Copy values (all numeric scalars, bool, byte) or owned values (String, Vec, Set, nested Map, named structs/enums, flat tuples); contextual [:], consuming set (replaced values are dropped), has/get/getMut/remove/len/clone, getCopy for Copy values, locals/parameters/returns/fields and read-only two-binding traversal; non-empty literals are U0001 |
-| Set | Set[String], empty []/[:]/Set[String]{}, consuming add, has/remove, len/clone; locals, parameters, returns, fields and Result payloads; read-only `for x in s` in insertion order |
+| Map | Map[K, V] with K String or an integer type (int, i8, i16, i32, byte/u8, u16, u32, u64) and Copy values (all numeric scalars, bool, byte) or owned values (String, Vec, Set, nested Map, named structs/enums, flat tuples); contextual [:], consuming set (replaced values are dropped), has/get/getMut/remove/len/clone, getCopy for Copy values, locals/parameters/returns/fields and read-only two-binding traversal; non-empty literals are U0001 |
+| Set | Set[String] and Set[<integer>], empty []/[:]/Set[String]{}/Set[int]{}, add (consuming for String), has/remove, len/clone; locals, parameters, returns, fields and Result payloads; read-only `for x in s` in insertion order |
 | Heap | `Heap[(String, int)].by((a, b) => expression)` after `use std/collections`; pure capture-free comparator, consuming push, owning pop, len, whole-value moves and recursive cleanup; locals, ordinary/sink/inout parameters and returns |
 | Aggregates | Forward/nested fields, construction, reads and mutable struct fields; Copy values or owned String/Vec/Map/Set/named fields; constant struct defaults and empty aggregates; by-value cycles rejected |
 | Tuples | Flat int/byte/bool/String/non-owning named elements; left-to-right construction and ownership transfer, numeric projection, locals, arguments, returns, whole-value assignment/inout and Optional payloads; bounded structural signatures |
@@ -928,10 +928,34 @@ ordinary scope and early-exit cleanup releases their keys and storage.
 The C representation reuses `Map[String, bool]` helpers with a hidden true value,
 while type checking keeps Set and Map distinct. Writable receivers retain the
 existing reservation rules during argument evaluation. A read-only query whose
-argument modifies or moves its own receiver remains U0001. `take`, other
-key types and Set-valued Optional payloads remain outside this subset. These are
-explicit U0001 boundaries. Set iteration is described under "Set iteration"
+argument modifies or moves its own receiver remains U0001. `take`, bool, `str`
+and `Id` keys and Set-valued Optional payloads remain outside this subset. These
+are explicit U0001 boundaries. Set iteration is described under "Set iteration"
 below.
+
+### Integer keys (batch intkeys67)
+
+`Map[K, V]` and `Set[K]` accept `int`/`i64`, `i8`, `i16`, `i32`, `byte`/`u8`, `u16`,
+`u32` and `u64` keys. The key kind is part of the Map type (`Type.key`, parsed into
+`TypeRef.key` by `model.keyCode`; a Set keeps it as its element kind), so
+`Map[int, V]` and `Map[String, V]` are different types and `m.has("a")` on an
+integer Map is E0001, like a `Map[i32, V]` queried with an `int` variable.
+Queries and insertions are typed by the key (literals take the key's type).
+Integers are stored as `int64_t` whatever their width and hashed with
+`yv_hash_u64`; the generated helpers carry an `i_` prefix (`sh_map_find_i_int`,
+`sh_ment_i_bool` for sets, ...) next to the String-keyed ones, which are
+unchanged byte for byte. There is no key allocation, so insertion, `remove`,
+drop and clone never touch a key. `for k, v in m` and `for x in s` bind the key
+as a Copy local of the key type; assigning to it is E0103 and iteration order is
+insertion order, as for String keys. Floats are E0501 (like stage0), and so are
+tuple, `Vec`, `Option` and other container keys; bool, `str`, `Id` and named
+types stay U0001 (`Map keys of type bool are outside the selfhost subset ...`).
+
+U0001 messages now end with the offending construct in backticks (statement,
+expression, expression suffix, type, item, `std/...` module, Map value type and
+every method site), so a rejected program names what to rewrite. Fixture cases
+may pin this with a `message` substring that `bootstrap.py` checks on the
+candidate's first diagnostic.
 
 ### Vector ranges, `join` and `contains`
 

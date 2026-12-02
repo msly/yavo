@@ -489,6 +489,9 @@ def main():
                     # that only the subset compiler has yet to implement.
                     oracle_matches = rejected(oracle) and codes(oracle) == ["U0001"]
                     wanted_code = diagnostic_codes == ["U0001"]
+                if case.get("message"):
+                    # Some rejections must also name the construct they refuse.
+                    wanted_code = wanted_code and case["message"].encode("utf-8") in checked["stderr"]
                 item.update(observed_diagnostics=diagnostic_codes,
                             reference_diagnostics=codes(oracle),
                             emit_rejected_new=emitted["record"], emit_rejected_existing=preserved["record"],

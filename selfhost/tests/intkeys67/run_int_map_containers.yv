@@ -1,0 +1,39 @@
+struct Table {
+    rows: Map[int, String]
+    seen: Set[int]
+}
+
+fn make() -> Map[int, int] {
+    var m: Map[int, int] = [:]
+    m.set(1, 10)
+    m.set(2, 20)
+    return m
+}
+
+fn fill(m: inout Map[int, int], n: int) {
+    for i in 0..n {
+        m.set(i, i * i)
+    }
+}
+
+fn main() {
+    var t = Table{rows: [:], seen: []}
+    t.rows.set(4, "four".toString())
+    t.seen.add(4)
+    println("${t.rows.len()} ${t.seen.has(4)} ${t.seen.has(5)}")
+    var m = make()
+    fill(&m, 5)
+    println(m.len())
+    var vs: Vec[Map[int, int]] = []
+    vs.push(m)
+    vs.push(make())
+    for mm in vs {
+        var t2 = 0
+        for k, v in mm {
+            t2 += k + v
+        }
+        println(t2)
+    }
+    let c = t.rows.clone()
+    println(c.len())
+}

@@ -1,0 +1,26 @@
+fn lookup(m: &Map[int, int], key: int) -> int {
+    return m.getCopy(key + 1) ?? -1
+}
+
+fn main() {
+    var m: Map[int, int] = [:]
+    for i in 0..6 {
+        m.set(i * i, i)
+    }
+    var total = 0
+    for k, v in m {
+        total += k * v
+    }
+    println(total)
+    println(lookup(&m, 3))
+    println(lookup(&m, 4))
+    let key = 9
+    println("${m.has(key)} ${m.has(key + 1)}")
+    var seen: Set[int] = []
+    for k, _v in m {
+        seen.add(k % 5)
+    }
+    for x in seen {
+        println(x)
+    }
+}

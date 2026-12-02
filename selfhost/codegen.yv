@@ -327,12 +327,35 @@ fn numericTypeName(name: str) -> bool {
 
 // Scalar int/bool/byte maps (and sets) share one helper set per C value type;
 // every other value type gets helpers named after its interned element index.
-fn mapHelper(ty: Type) -> String {
+fn valueHelper(ty: Type) -> String {
     if ty.kind == .Set { return "bool".toString() }
     if ty.elementKind == .Int { return "int".toString() }
     if ty.elementKind == .Bool { return "bool".toString() }
     if ty.elementKind == .Byte { return "byte".toString() }
     return support.join2("e", support.decimal(ty.decl))
+}
+
+// Integer-keyed maps and sets get helpers of their own ("i_" prefix): the key is
+// stored as an int64_t whatever its width.
+fn mapHelper(ty: Type) -> String {
+    if types.integerKeys(ty) { return support.join2("i_", valueHelper(ty)) }
+    return valueHelper(ty)
+}
+
+fn mapKeyType(ty: Type) -> Type {
+    return types.primitive(types.mapKey(ty))
+}
+
+// The C argument of a key query: a text view, or the integer key widened.
+fn keyArgument(ty: Type, key: Value) -> String {
+    if types.integerKeys(ty) { return format("(int64_t)(${key.name})") }
+    return view(key)
+}
+
+// The C argument that hands a key to an insertion.
+fn storedKey(ty: Type, key: Value) -> String {
+    if types.integerKeys(ty) { return format("(int64_t)(${key.name})") }
+    return key.name.clone()
 }
 
 fn useMap(g: inout Generator, ty: Type) {
@@ -2663,7 +2686,7 @@ fn methodValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regist
             lexer.fail(ts, e.token, "E0014", "cannot modify a read-only value")
         }
         if target.ty.kind != .Vec && (name != "push" || target.ty.kind != .String) {
-            lexer.fail(ts, e.token, "U0001", "this modifying method is outside the selfhost subset")
+            lexer.fail(ts, e.token, "U0001", format("this modifying method is outside the selfhost subset (`${ts[e.token].text}`)"))
         }
         if e.argCount != 1 { lexer.fail(ts, e.token, "E0012", "this modifying method requires one argument") }
         checkPlaceAccess(&g, ts, target, e.token)
@@ -2735,7 +2758,7 @@ fn methodValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regist
             return scalar(&g, .Int, support.join3("(", base.name, ").elems.len"))
         }
         if name == "clone" { lexer.fail(ts, e.token, "E0001", "Heap has no clone operation") }
-        lexer.fail(ts, e.token, "U0001", "this Heap method is outside the selfhost subset")
+        lexer.fail(ts, e.token, "U0001", format("this Heap method is outside the selfhost subset (`${ts[e.token].text}`)"))
     }
     if stringLike(base.ty) {
         if name == "startsWith" || name == "endsWith" || name == "contains" || name == "find" ||
@@ -2758,7 +2781,7 @@ fn methodValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regist
             return typedValue(&g, reg, types.primitive(.String),
                 support.join5("yv_str_case(", view(base), support.join3(", ", upper, ", "), lineColumn(ts, e.token), ")"))
         }
-        lexer.fail(ts, e.token, "U0001", "string method is outside the selfhost subset")
+        lexer.fail(ts, e.token, "U0001", format("string method is outside the selfhost subset (`${ts[e.token].text}`)"))
     }
     if base.ty.kind == .Vec || base.ty.kind == .Args || base.ty.kind == .Slice {
         if name == "len" || (name == "clone" && base.ty.kind == .Vec) {
@@ -2788,7 +2811,7 @@ fn methodValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regist
                 support.decimal(ts[e.token].line + ts[e.token].lineBase), support.decimal(ts[e.token].column))
             return typedValue(&g, reg, vectorType, copied)
         }
-        lexer.fail(ts, e.token, "U0001", "vector method is outside the selfhost subset")
+        lexer.fail(ts, e.token, "U0001", format("vector method is outside the selfhost subset (`${ts[e.token].text}`)"))
     }
     if base.ty.kind == .Map || base.ty.kind == .Set { return mapQuery(&g, p, ts, &reg, e, base) }
     if base.ty.kind == .Optional && (name == "isSome" || name == "isNone") {
@@ -2800,7 +2823,7 @@ fn methodValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regist
     if base.ty.kind == .Named && reg.entries[base.ty.decl].kind == .Struct {
         lexer.fail(ts, e.token, "E0010", "unknown struct method")
     }
-    lexer.fail(ts, e.token, "U0001", "method is outside the selfhost subset")
+    lexer.fail(ts, e.token, "U0001", format("method is outside the selfhost subset (`${ts[e.token].text}`)"))
     return Value{ty: types.primitive(.Unit), name: "".toString()}
 }
 
@@ -2819,7 +2842,7 @@ fn borrowedSlot(g: inout Generator, reg: inout Registry, ts: Vec[Token], token: 
     let slot = g.counter
     g.counter += 1
     let helper = mapHelper(mapType)
-    emit(&g, format("int64_t map_slot_${slot} = sh_map_find_${helper}(&(${receiver}), ${view(query)});"))
+    emit(&g, format("int64_t map_slot_${slot} = sh_map_find_${helper}(&(${receiver}), ${keyArgument(mapType, query)});"))
     emit(&g, format("if (map_slot_${slot} >= 0) { ${result.name}.has = true;"))
     emit(&g, format("${result.name}.val = &((sh_ment_${helper} *)(${receiver}).ents.ptr)[map_slot_${slot}].val; }"))
     let derived = derivedBorrow(&g, reg, mapType, ty, state)
@@ -2845,7 +2868,7 @@ fn mapUpdate(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry
     readable(g, ts, target.root, e.token)
     if (target.ty.kind != .Map && target.ty.kind != .Set) ||
         (target.ty.kind == .Map && name == "add") || (target.ty.kind == .Set && name == "set") {
-        lexer.fail(ts, e.token, "U0001", "this modifying method is outside the selfhost subset")
+        lexer.fail(ts, e.token, "U0001", format("this modifying method is outside the selfhost subset (`${ts[e.token].text}`)"))
     }
     checkPlaceAccess(&g, ts, target, e.token)
     let s = mapHelper(target.ty)
@@ -2863,9 +2886,13 @@ fn mapUpdate(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry
             for heldRoot in borrowRoots(g, reservedValue) { g.reservations.push(heldRoot) }
     let keyId = p.lists[e.argStart]
     if name == "remove" || name == "getMut" {
-        let emittedQuery = emitExpected(&g, p, ts, &reg, keyId, types.primitive(.Str))
+        var queryType = types.primitive(.Str)
+        if types.integerKeys(target.ty) { queryType = mapKeyType(target.ty) }
+        let emittedQuery = emitExpected(&g, p, ts, &reg, keyId, queryType)
         let query = derefValue(g, reg, emittedQuery)
-        if !stringLike(query.ty) { require(reg, ts, p.expressions[keyId].token, query.ty, types.primitive(.Str)) }
+        if types.integerKeys(target.ty) || !stringLike(query.ty) {
+            require(reg, ts, p.expressions[keyId].token, query.ty, queryType)
+        }
         var queryState = valueBorrow(query)
         if query.ty.kind == .String { queryState = storageBorrow(&g, query) }
         if borrowOverlap(g, queryState, reservedState) {
@@ -2877,13 +2904,14 @@ fn mapUpdate(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry
             return borrowedSlot(&g, &reg, ts, e.token, target.ty, target.name, query, true, reservedState)
         }
         if target.ty.kind == .Set {
-            return scalar(&g, .Bool, format("sh_map_remove_${s}(&(${target.name}), ${view(query)}).has"))
+            return scalar(&g, .Bool, format("sh_map_remove_${s}(&(${target.name}), ${keyArgument(target.ty, query)}).has"))
         }
         let elem = types.element(reg, target.ty)
         let ty = types.optional(&reg, ts, e.token, elem)
-        return typedValue(&g, reg, ty, format("sh_map_remove_${s}(&(${target.name}), ${view(query)})"))
+        return typedValue(&g, reg, ty, format("sh_map_remove_${s}(&(${target.name}), ${keyArgument(target.ty, query)})"))
     }
-    let keyType = types.primitive(.String)
+    var keyType = types.primitive(.String)
+    if types.integerKeys(target.ty) { keyType = mapKeyType(target.ty) }
     let key = emitExpected(&g, p, ts, &reg, keyId, keyType)
     require(reg, ts, p.expressions[keyId].token, key.ty, keyType)
     if key.root == target.root {
@@ -2892,7 +2920,7 @@ fn mapUpdate(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry
     let takenKey = takeValue(&g, reg, ts, p.expressions[keyId].token, key)
     if target.ty.kind == .Set {
         while g.reservations.len() > reservations { let _ = g.reservations.pop() }
-        emit(&g, format("sh_map_set_${s}(&(${target.name}), ${takenKey.name}, true, ${lineColumn(ts, e.token)});"))
+        emit(&g, format("sh_map_set_${s}(&(${target.name}), ${storedKey(target.ty, takenKey)}, true, ${lineColumn(ts, e.token)});"))
         zeroValue(&g, reg, takenKey)
         return Value{ty: types.primitive(.Unit), name: "".toString()}
     }
@@ -2902,7 +2930,7 @@ fn mapUpdate(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry
     require(reg, ts, p.expressions[valueId].token, value.ty, valueType)
     let takenValue = takeValue(&g, reg, ts, p.expressions[valueId].token, value)
     while g.reservations.len() > reservations { let _ = g.reservations.pop() }
-    put(&g, format("sh_map_set_${s}(&(${target.name}), ${takenKey.name}, ${takenValue.name}, "))
+    put(&g, format("sh_map_set_${s}(&(${target.name}), ${storedKey(target.ty, takenKey)}, ${takenValue.name}, "))
     put(&g, lineColumn(ts, e.token))
     emit(&g, ");")
     zeroValue(&g, reg, takenKey)
@@ -2931,7 +2959,8 @@ fn mapUpdateClosure(g: inout Generator, p: Program, ts: Vec[Token], reg: inout R
         sources: reservedState.sources, origins: reservedState.origins}
     for heldRoot in borrowRoots(g, reservedValue) { g.reservations.push(heldRoot) }
     let keyId = p.lists[e.argStart]
-    let keyType = types.primitive(.String)
+    var keyType = types.primitive(.String)
+    if types.integerKeys(target.ty) { keyType = mapKeyType(target.ty) }
     let key = emitExpected(&g, p, ts, &reg, keyId, keyType)
     require(reg, ts, p.expressions[keyId].token, key.ty, keyType)
     if key.root == target.root {
@@ -2957,13 +2986,15 @@ fn mapUpdateClosure(g: inout Generator, p: Program, ts: Vec[Token], reg: inout R
         captured.push(", ")
     }
     let valueC = types.cType(valueType)
-    emit(&g, format("int64_t sh_at_${n} = sh_map_find_${s}(&(${target.name}), yv_string_view(&${takenKey.name}));"))
+    var findKey = format("yv_string_view(&${takenKey.name})")
+    if types.integerKeys(target.ty) { findKey = format("(int64_t)(${takenKey.name})") }
+    emit(&g, format("int64_t sh_at_${n} = sh_map_find_${s}(&(${target.name}), ${findKey});"))
     emit(&g, format("if (sh_at_${n} >= 0) {"))
     emit(&g, format("${valueC} *sh_slot_${n} = &((sh_ment_${s} *)(${target.name}).ents.ptr)[sh_at_${n}].val;"))
     emit(&g, format("*sh_slot_${n} = ${lifted.name}(${captured}*sh_slot_${n});"))
-    emit(&g, format("yv_string_drop(&${takenKey.name});"))
+    if !types.integerKeys(target.ty) { emit(&g, format("yv_string_drop(&${takenKey.name});")) }
     emit(&g, "} else {")
-    put(&g, format("sh_map_set_${s}(&(${target.name}), ${takenKey.name}, ${lifted.name}(${captured}${initial.name}), "))
+    put(&g, format("sh_map_set_${s}(&(${target.name}), ${storedKey(target.ty, takenKey)}, ${lifted.name}(${captured}${initial.name}), "))
     put(&g, lineColumn(ts, e.token))
     emit(&g, ");")
     emit(&g, "}")
@@ -2985,17 +3016,21 @@ fn mapQuery(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry,
         return typedValue(&g, reg, base.ty, cloneExpression(reg, base.ty, base.name, line, support.decimal(ts[e.token].column)))
     }
     if name != "has" && ((name != "getCopy" && name != "get") || base.ty.kind == .Set) {
-        lexer.fail(ts, e.token, "U0001", "this Map method is outside the selfhost subset")
+        lexer.fail(ts, e.token, "U0001", format("this Map method is outside the selfhost subset (`${ts[e.token].text}`)"))
     }
     if e.argCount != 1 { lexer.fail(ts, e.token, "E0012", format("${name} takes exactly one argument")) }
     let guards = g.accessLocks.len()
     for held in borrowRoots(g, base) { g.accessLocks.push(held) }
     let argId = p.lists[e.argStart]
-    let query = emitRead(&g, p, ts, &reg, argId, types.primitive(.Str))
-    if !stringLike(query.ty) { require(reg, ts, p.expressions[argId].token, query.ty, types.primitive(.Str)) }
+    var queryType = types.primitive(.Str)
+    if types.integerKeys(base.ty) { queryType = mapKeyType(base.ty) }
+    let query = emitRead(&g, p, ts, &reg, argId, queryType)
+    if types.integerKeys(base.ty) || !stringLike(query.ty) {
+        require(reg, ts, p.expressions[argId].token, query.ty, queryType)
+    }
     while g.accessLocks.len() > guards { let _ = g.accessLocks.pop() }
     if name == "has" {
-        return scalar(&g, .Bool, format("(sh_map_find_${s}(&(${base.name}), ${view(query)}) >= 0)"))
+        return scalar(&g, .Bool, format("(sh_map_find_${s}(&(${base.name}), ${keyArgument(base.ty, query)}) >= 0)"))
     }
     let elem = types.element(reg, base.ty)
     if name == "get" {
@@ -3004,7 +3039,7 @@ fn mapQuery(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry,
     }
     if !types.isCopy(reg, elem) { lexer.fail(ts, e.token, "E0404", "getCopy requires a Copy value type") }
     let ty = types.optional(&reg, ts, e.token, elem)
-    let result = typedValue(&g, reg, ty, format("sh_map_get_${s}(&(${base.name}), ${view(query)})"))
+    let result = typedValue(&g, reg, ty, format("sh_map_get_${s}(&(${base.name}), ${keyArgument(base.ty, query)})"))
     return withBorrow(reg, result, base)
 }
 
@@ -4237,8 +4272,8 @@ fn constructValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Reg
     let builtin = types.builtinType(reg, ts, typeToken)
     if builtin.kind == .Utf8Error { return utf8ErrorConstruct(&g, p, ts, &reg, e) }
     if builtin.kind == .StdError { lexer.fail(ts, e.token, "E0001", "struct construction requires a struct type") }
-    if ts[e.token].text == "Set" && e.elementKind == .String {
-        let ty = types.unary(&reg, .Set, types.primitive(.String))
+    if ts[e.token].text == "Set" && (e.elementKind == .String || model.keyCode(e.elementKind) != 0) {
+        let ty = types.unary(&reg, .Set, types.primitive(e.elementKind))
         useMap(&g, ty)
         return typedValue(&g, reg, ty, "(yv_map){0}")
     }
@@ -5228,13 +5263,17 @@ fn mapLoopHeader(g: inout Generator, p: Program, reg: inout Registry, ts: Vec[To
     for held in borrowRoots(g, value) { g.iterationLocks.push(held) }
     // The key descriptor is a borrowed view. The map owns its allocation and
     // stays unchanged throughout the loop; neither binding owns that storage.
-    let keyType = types.unary(&reg, .Ref, types.primitive(.String))
+    let integerKeys = types.integerKeys(value.ty)
+    var keyType = types.unary(&reg, .Ref, types.primitive(.String))
+    if integerKeys { keyType = mapKeyType(value.ty) }
     declare(&g, p, ts, reg, s.name, keyType, false, false, false)
     let keyState = storageBorrow(&g, value)
-    g.locals[g.locals.len() - 1].sources = keyState.sources
-    g.locals[g.locals.len() - 1].origins = keyState.origins
-    g.locals[g.locals.len() - 1].ephemeral = keyState.ephemeral
-    g.locals[g.locals.len() - 1].element = true
+    if !integerKeys {
+        g.locals[g.locals.len() - 1].sources = keyState.sources
+        g.locals[g.locals.len() - 1].origins = keyState.origins
+        g.locals[g.locals.len() - 1].ephemeral = keyState.ephemeral
+        g.locals[g.locals.len() - 1].element = true
+    }
     g.locals[g.locals.len() - 1].mapKey = true
     // A Set has only the key binding: its elements are the keys.
     let elem = mapElement(reg, value.ty)
@@ -5260,7 +5299,11 @@ fn mapLoopHeader(g: inout Generator, p: Program, reg: inout Registry, ts: Vec[To
     emit(&g, format("for (int64_t ${index} = 0; ${index} < (${value.name}).ents.len; ${index}++) {"))
     emit(&g, format("const ${entryType} *${entry} = &((const ${entryType} *)(${value.name}).ents.ptr)[${index}];"))
     emit(&g, format("if (!${entry}->live) continue;"))
-    emit(&g, format("${types.cType(keyType)} v_${s.name} = &${entry}->key;"))
+    if integerKeys {
+        emit(&g, format("${types.cType(keyType)} v_${s.name} = (${types.cType(keyType)})${entry}->key;"))
+    } else {
+        emit(&g, format("${types.cType(keyType)} v_${s.name} = &${entry}->key;"))
+    }
     if value.ty.kind == .Map {
         if ownedValue {
             emit(&g, format("${types.cType(valueBinding)} v_${s.target} = &${entry}->val;"))
@@ -6181,7 +6224,104 @@ pub fn generate(p: Program, ts: Vec[Token], filename: str) -> String {
 // The helpers stage0 generates for Map[String, V] with a Copy V: entries in
 // insertion order, open-addressing slots, and a rebuild that drops removed
 // entries. All-zero is the empty map.
+// Integer keys live in the entry as int64_t: no key allocation to drop or clone.
+fn integerMapLifecycle(g: inout Generator, reg: Registry, ty: Type) {
+    let s = mapHelper(ty)
+    let elem = mapElement(reg, ty)
+    let v = types.cType(elem)
+    let o = types.cType(knownOptional(reg, elem))
+    let e = format("sh_ment_${s}")
+    let owned = types.needsDrop(reg, elem)
+    emit(&g, format("typedef struct ${e} {"))
+    emit(&g, "bool live;")
+    emit(&g, "int64_t key;")
+    emit(&g, format("${v} val;"))
+    emit(&g, format("} ${e};"))
+    emit(&g, format("static int64_t sh_map_find_${s}(const yv_map *m, int64_t q) {"))
+    emit(&g, "if (m->nslots == 0) return -1;")
+    emit(&g, "uint64_t mask = (uint64_t)m->nslots - 1, i = yv_hash_u64((uint64_t)q) & mask;")
+    emit(&g, "for (;;) {")
+    emit(&g, "int64_t s = m->slots[i];")
+    emit(&g, "if (s == 0) return -1;")
+    emit(&g, format("const ${e} *e = &((const ${e} *)m->ents.ptr)[s - 1];"))
+    emit(&g, "if (e->live && e->key == q) return s - 1;")
+    emit(&g, "i = (i + 1) & mask;")
+    emit(&g, "}")
+    emit(&g, "}")
+    emit(&g, format("static void sh_map_rebuild_${s}(yv_map *m, uint32_t line, uint32_t col) {"))
+    emit(&g, format("${e} *es = (${e} *)m->ents.ptr;"))
+    emit(&g, "int64_t j = 0;")
+    emit(&g, "for (int64_t i = 0; i < m->ents.len; i++) {")
+    emit(&g, "if (es[i].live) {")
+    emit(&g, "if (i != j) es[j] = es[i];")
+    emit(&g, "j++;")
+    emit(&g, "}")
+    emit(&g, "}")
+    emit(&g, "m->ents.len = j;")
+    emit(&g, "yv_map_slots_reset(m, yv_map_slot_count(j, line, col), line, col);")
+    emit(&g, "for (int64_t i = 0; i < j; i++) yv_map_slot_put(m, yv_hash_u64((uint64_t)es[i].key), i);")
+    emit(&g, "}")
+    emit(&g, format("static void sh_map_set_${s}(yv_map *m, int64_t key, ${v} val, uint32_t line, uint32_t col) {"))
+    emit(&g, format("int64_t i = sh_map_find_${s}(m, key);"))
+    emit(&g, "if (i >= 0) {")
+    if owned { dropValue(&g, reg, elem, format("((${e} *)m->ents.ptr)[i].val")) }
+    emit(&g, format("((${e} *)m->ents.ptr)[i].val = val;"))
+    emit(&g, "return;")
+    emit(&g, "}")
+    emit(&g, format("if ((m->ents.len + 1) * 2 > m->nslots) sh_map_rebuild_${s}(m, line, col);"))
+    emit(&g, format("${e} *e = (${e} *)yv_vec_push_slot(&m->ents, (int64_t)sizeof(${e}), line, col);"))
+    emit(&g, "e->live = true;")
+    emit(&g, "e->key = key;")
+    emit(&g, "e->val = val;")
+    emit(&g, "m->live++;")
+    emit(&g, "yv_map_slot_put(m, yv_hash_u64((uint64_t)key), m->ents.len - 1);")
+    emit(&g, "}")
+    emit(&g, format("static ${o} sh_map_get_${s}(const yv_map *m, int64_t q) {"))
+    emit(&g, format("${o} r = {0};"))
+    emit(&g, format("int64_t i = sh_map_find_${s}(m, q);"))
+    emit(&g, format("if (i >= 0) { r.has = true; r.val = ((const ${e} *)m->ents.ptr)[i].val; }"))
+    emit(&g, "return r;")
+    emit(&g, "}")
+    emit(&g, format("static ${o} sh_map_remove_${s}(yv_map *m, int64_t q) {"))
+    emit(&g, format("${o} r = {0};"))
+    emit(&g, format("int64_t i = sh_map_find_${s}(m, q);"))
+    emit(&g, "if (i < 0) return r;")
+    emit(&g, format("${e} *e = &((${e} *)m->ents.ptr)[i];"))
+    emit(&g, "r.has = true;")
+    emit(&g, "r.val = e->val;")
+    emit(&g, "e->live = false;")
+    emit(&g, "m->live--;")
+    emit(&g, "return r;")
+    emit(&g, "}")
+    emit(&g, format("static void sh_map_drop_${s}(yv_map *p) {"))
+    if owned {
+        emit(&g, format("${e} *es = (${e} *)p->ents.ptr;"))
+        emit(&g, "for (int64_t i = 0; i < p->ents.len; i++) {")
+        emit(&g, "if (es[i].live) {")
+        dropValue(&g, reg, elem, "es[i].val")
+        emit(&g, "}")
+        emit(&g, "}")
+    }
+    emit(&g, "yv_map_free(p);")
+    emit(&g, "*p = (yv_map){0};")
+    emit(&g, "}")
+    if !types.cloneable(reg, ty) { return }
+    emit(&g, format("static yv_map sh_map_clone_${s}(const yv_map *p, uint32_t line, uint32_t col) {"))
+    emit(&g, "yv_map m = {0};")
+    emit(&g, format("const ${e} *es = (const ${e} *)p->ents.ptr;"))
+    emit(&g, "for (int64_t i = 0; i < p->ents.len; i++) {")
+    let clonedValue = cloneExpression(reg, elem, "es[i].val", "line", "col")
+    emit(&g, format("if (es[i].live) sh_map_set_${s}(&m, es[i].key, ${clonedValue}, line, col);"))
+    emit(&g, "}")
+    emit(&g, "return m;")
+    emit(&g, "}")
+}
+
 fn mapLifecycle(g: inout Generator, reg: Registry, ty: Type) {
+    if types.integerKeys(ty) {
+        integerMapLifecycle(&g, reg, ty)
+        return
+    }
     let s = mapHelper(ty)
     let elem = mapElement(reg, ty)
     let v = types.cType(elem)

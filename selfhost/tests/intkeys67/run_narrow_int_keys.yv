@@ -1,0 +1,36 @@
+fn main() {
+    var a: Map[i8, int] = [:]
+    a.set(-128, 1)
+    a.set(127, 2)
+    a.set(0, 3)
+    for k, v in a {
+        println("${k} ${v}")
+    }
+    println("${a.has(-128)} ${a.has(1)}")
+    var b: Map[u8, String] = [:]
+    b.set(255, "max".toString())
+    b.set(0, "zero".toString())
+    for k, v in b {
+        println("${k} ${v}")
+    }
+    var c: Map[u16, int] = [:]
+    c.set(65535, 1)
+    println(c.getCopy(65535) ?? 0)
+    var d: Map[i32, int] = [:]
+    d.set(-2147483648, 5)
+    d.set(2147483647, 6)
+    for k, v in d {
+        println("${k} ${v}")
+    }
+    var e: Map[u32, int] = [:]
+    e.set(4294967295, 7)
+    println("${e.has(4294967295)} ${e.len()}")
+    var f: Set[u16] = []
+    f.add(1)
+    f.add(65535)
+    f.add(1)
+    println(f.len())
+    var g: Set[i32] = []
+    g.add(-1)
+    println("${g.has(-1)} ${g.has(1)}")
+}

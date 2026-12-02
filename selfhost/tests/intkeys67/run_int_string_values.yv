@@ -1,0 +1,22 @@
+fn main() {
+    var names: Map[int, String] = [:]
+    names.set(1, "one".toString())
+    names.set(2, "two".toString())
+    names.set(1, "uno".toString())
+    for k, v in names {
+        println("${k} ${v}")
+    }
+    if let n = names.getMut(2) {
+        n.push("!")
+    }
+    if let n = names.get(2) {
+        println(n)
+    }
+    if let owned = names.remove(1) {
+        println("took ${owned}")
+    }
+    println("${names.len()} ${names.has(1)}")
+    let copy = names.clone()
+    names.set(3, "three".toString())
+    println("${copy.len()} ${names.len()}")
+}

@@ -144,6 +144,12 @@ def rank(rows):
 
 
 def first_reason_feature(reason):
+    # Messages may end with the offending construct in backticks, e.g.
+    # "statement is outside the selfhost SH-1 subset (`scope`)"; the category
+    # is decided by the message without that naming suffix.
+    if reason.startswith("Map keys of type "):
+        return "map_keys"
+    reason = re.sub(r" \(`.*`\)$", "", reason)
     exact = {
         "tuple vector elements are outside the selfhost subset": None,  # Copy requires type information.
         "Map values other than int, bool and byte are outside the selfhost subset": "map_values",

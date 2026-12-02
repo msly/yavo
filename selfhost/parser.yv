@@ -115,6 +115,12 @@ fn mapValueAllowed(kind: BasicType) -> bool {
         kind == .Tuple || kind == .Named
 }
 
+// Container, tuple and reference types are never hashable (stage0 E0501).
+fn unhashable(kind: BasicType) -> bool {
+    return kind == .Tuple || kind == .Vec || kind == .Optional || kind == .Map || kind == .Set ||
+        kind == .Heap || kind == .Slice || kind == .Ref || kind == .RefMut
+}
+
 fn mapType(s: inout State, ts: Vec[Token]) -> TypeRef {
     let name = s.pos
     s.pos += 1
@@ -140,13 +146,18 @@ fn mapType(s: inout State, ts: Vec[Token]) -> TypeRef {
     if key.kind == .F64 || key.kind == .F32 {
         lexer.fail(ts, keyToken, "E0501", "floating-point types cannot be Map keys")
     }
-    if key.kind != .String {
-        lexer.fail(ts, keyToken, "U0001", "Map keys other than String are outside the selfhost subset")
+    if unhashable(key.kind) {
+        lexer.fail(ts, keyToken, "E0501", "this type cannot be a Map key; keys are integers, bool, str, String or Id")
+    }
+    if key.kind != .String && model.keyCode(key.kind) == 0 {
+        lexer.fail(ts, keyToken, "U0001", format("Map keys of type ${ts[keyToken].text} are outside the selfhost subset (String and integer keys only)"))
     }
     if !mapValueAllowed(value.kind) {
-        lexer.fail(ts, valueToken, "U0001", "Map values of this type are outside the selfhost subset")
+        lexer.fail(ts, valueToken, "U0001", format("Map values of this type are outside the selfhost subset (`${ts[valueToken].text}`)"))
     }
-    return wrapType(&s, .Map, name, valueToken, value)
+    var mapRef = wrapType(&s, .Map, name, valueToken, value)
+    mapRef.key = model.keyCode(key.kind)
+    return mapRef
 }
 
 fn vectorType(s: inout State, ts: Vec[Token], name: int) -> TypeRef {
@@ -199,8 +210,11 @@ fn setType(s: inout State, ts: Vec[Token], name: int) -> TypeRef {
     if elem.kind == .F64 || elem.kind == .F32 {
         lexer.fail(ts, token, "E0501", "floating-point types cannot be Set elements")
     }
-    if elem.kind != .String {
-        lexer.fail(ts, token, "U0001", "Set elements other than String are outside the selfhost subset")
+    if unhashable(elem.kind) {
+        lexer.fail(ts, token, "E0501", "this type cannot be a Set element; elements are integers, bool, str, String or Id")
+    }
+    if elem.kind != .String && model.keyCode(elem.kind) == 0 {
+        lexer.fail(ts, token, "U0001", format("Set elements of type ${ts[token].text} are outside the selfhost subset (String and integer elements only)"))
     }
     return wrapType(&s, .Set, name, token, elem)
 }
@@ -293,7 +307,7 @@ fn typeAtom(s: inout State, ts: Vec[Token]) -> TypeRef {
         result = TypeRef{elementKind: .Unknown, kind: .Named, name: name}
     } else if at(s, ts, "inout") || at(s, ts, "sink") || at(s, ts, "Self") ||
         at(s, ts, "[") || at(s, ts, "??") {
-        syntax(s, ts, "U0001", "type is outside the selfhost subset")
+        syntax(s, ts, "U0001", format("type is outside the selfhost subset (`${ts[s.pos].text}`)"))
     } else {
         syntax(s, ts, "E0020", "expected a type name")
     }
@@ -301,7 +315,7 @@ fn typeAtom(s: inout State, ts: Vec[Token]) -> TypeRef {
         result = typeApplication(&s, ts, result)
     }
     if at(s, ts, "[") || at(s, ts, ".") || at(s, ts, "->") || at(s, ts, "+") {
-        syntax(s, ts, "U0001", "type suffix is outside the selfhost subset")
+        syntax(s, ts, "U0001", format("type suffix is outside the selfhost subset (`${ts[s.pos].text}`)"))
     }
     s.nesting -= 1
     return result
@@ -747,7 +761,7 @@ fn primary(s: inout State, ts: Vec[Token]) -> int {
         return pushExpr(&s, .Ref, p, target, -1)
     }
     if at(s, ts, "spawn") {
-        syntax(s, ts, "U0001", "expression is outside the selfhost SH-1 subset")
+        syntax(s, ts, "U0001", format("expression is outside the selfhost SH-1 subset (`${ts[s.pos].text}`)"))
     }
     syntax(s, ts, "E0020", "expected an expression")
     return -1
@@ -1039,7 +1053,7 @@ fn parseExpression(s: inout State, ts: Vec[Token]) -> int {
     }
     if at(s, ts, "??") ||
         at(s, ts, "catch") || at(s, ts, "=>") || at(s, ts, "(") {
-        syntax(s, ts, "U0001", "expression suffix is outside the selfhost SH-1 subset")
+        syntax(s, ts, "U0001", format("expression suffix is outside the selfhost SH-1 subset (`${ts[s.pos].text}`)"))
     }
     s.nesting -= 1
     return value
@@ -1215,7 +1229,7 @@ fn parseStatement(s: inout State, ts: Vec[Token]) -> int {
     if eat(&s, ts, "continue") { return pushStmt(&s, .Continue, p, -1) }
     if at(s, ts, "with") || at(s, ts, "scope") ||
         at(s, ts, "defer") || at(s, ts, "unsafe") {
-        syntax(s, ts, "U0001", "statement is outside the selfhost SH-1 subset")
+        syntax(s, ts, "U0001", format("statement is outside the selfhost SH-1 subset (`${ts[s.pos].text}`)"))
     }
     let lhs = parseExpression(&s, ts)
     if at(s, ts, "=") || at(s, ts, "+=") || at(s, ts, "-=") ||
@@ -1403,7 +1417,7 @@ fn importItem(s: inout State, ts: Vec[Token]) {
         } else if ts[names[i]].text == "collections" { s.importsCollections = true
         } else if ts[names[i]].text == "math" { s.importsMath = true
         } else {
-            lexer.fail(ts, names[i], "U0001", "this standard module is outside the selfhost subset")
+            lexer.fail(ts, names[i], "U0001", format("this standard module is outside the selfhost subset (`std/${ts[names[i]].text}`)"))
         }
         i += 1
     }
@@ -1482,7 +1496,7 @@ pub fn parseFile(s: inout State, ts: Vec[Token]) {
         } else {
             if at(s, ts, "interface") || at(s, ts, "impl") ||
                 at(s, ts, "const") || at(s, ts, "type") {
-                syntax(s, ts, "U0001", "item is outside the selfhost subset")
+                syntax(s, ts, "U0001", format("item is outside the selfhost subset (`${ts[s.pos].text}`)"))
             }
             syntax(s, ts, "E0020", "expected a function or type item")
         }

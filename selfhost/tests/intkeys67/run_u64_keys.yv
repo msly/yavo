@@ -1,0 +1,19 @@
+fn main() {
+    var m: Map[u64, int] = [:]
+    m.set(0, 1)
+    m.set(9223372036854775808, 2)
+    m.set(18446744073709551615, 3)
+    for k, v in m {
+        println("${k} ${v}")
+    }
+    println("${m.has(18446744073709551615)} ${m.has(9223372036854775807)}")
+    println(m.getCopy(9223372036854775808) ?? 0)
+    let _ = m.remove(18446744073709551615)
+    println(m.len())
+    var s: Set[u64] = []
+    s.add(18446744073709551615)
+    s.add(18446744073709551614)
+    for x in s {
+        println(x)
+    }
+}

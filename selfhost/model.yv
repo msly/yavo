@@ -43,6 +43,7 @@ pub struct TypeRef {
     child: int = -1
     applicationStart: int = -1
     applicationCount: int = 0
+    key: int = 0
 }
 
 // Tuple members index Program.tupleAtoms. Container and reference children index
@@ -315,4 +316,30 @@ pub struct Program {
     // Token index of every Name expression, ascending; lets lastNameUse search a
     // lexical range instead of scanning every expression of the program.
     nameTokens: Vec[int] = []
+}
+
+// Map keys: 0 is String; an integer key kind has a nonzero code. A Set stores its
+// key kind as the element kind instead.
+pub fn keyCode(kind: BasicType) -> int {
+    if kind == .Int { return 1 }
+    if kind == .Byte { return 2 }
+    if kind == .I8 { return 3 }
+    if kind == .I16 { return 4 }
+    if kind == .I32 { return 5 }
+    if kind == .U16 { return 6 }
+    if kind == .U32 { return 7 }
+    if kind == .U64 { return 8 }
+    return 0
+}
+
+pub fn keyKindOf(code: int) -> BasicType {
+    if code == 1 { return .Int }
+    if code == 2 { return .Byte }
+    if code == 3 { return .I8 }
+    if code == 4 { return .I16 }
+    if code == 5 { return .I32 }
+    if code == 6 { return .U16 }
+    if code == 7 { return .U32 }
+    if code == 8 { return .U64 }
+    return .String
 }
