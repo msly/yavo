@@ -48,10 +48,12 @@ fn lexerRangeChecks() {
     badRange("🙂", "E0020", 0, 4, 1, 1)
     badRange("\r\n  🙂", "E0020", 4, 8, 2, 3)
     badRange("/* comment */", "E0020", 0, 2, 1, 1)
-    badRange("1e-2+3", "U0001", 0, 4, 1, 1)
-    badRange("1.2e+3", "U0001", 0, 6, 1, 1)
-    badRange("1_0e+2", "U0001", 0, 6, 1, 1)
     badRange("12abcE+3", "E0020", 0, 6, 1, 1)
+    badRange("1.5e", "E0020", 0, 4, 1, 1)
+    badRange("1.5x", "E0020", 0, 4, 1, 1)
+    badRange("1e5e5", "E0020", 0, 5, 1, 1)
+    badRange("1e400", "E0003", 0, 5, 1, 1)
+    badRange("1.8e308", "E0003", 0, 7, 1, 1)
     badRange("12name.", "E0020", 0, 6, 1, 1)
     badRange("1e+", "E0020", 0, 2, 1, 1)
     badRange("340282366920938463463374607431768211456", "E0003", 0, 39, 1, 1)
@@ -72,6 +74,27 @@ fn lexerRangeChecks() {
     assert(range[0].text == "1" && range[0].end == 1)
     assert(range[1].text == ".." && range[1].start == 1 && range[1].end == 3)
     assert(range[2].text == "3" && range[2].start == 3)
+}
+
+fn lexerFloatChecks() {
+    let forms = good("1.5 1e3 1e-3 2E+4 1_0.2_5 0.5e1 007.5 1.7976931348623157e308 4.9e-324 1e-400 0e999")
+    let values = ["1.5", "1e3", "1e-3", "2E+4", "10.25", "0.5e1", "007.5", "1.7976931348623157e308", "4.9e-324", "1e-400", "0e999"]
+    for i in 0..values.len() {
+        assert(forms[i].kind == .Float && forms[i].text == values[i])
+    }
+    let split = good("1e-2+3")
+    assert(split[0].kind == .Float && split[0].text == "1e-2" && split[0].end == 4)
+    assert(split[1].text == "+" && split[2].kind == .Number && split[2].text == "3")
+    let underscored = good("1_0e+2")
+    assert(underscored[0].kind == .Float && underscored[0].text == "10e+2" && underscored[0].end == 6)
+    let projection = good("t.0.1")
+    assert(projection[2].kind == .Number && projection[2].text == "0")
+    assert(projection[4].kind == .Number && projection[4].text == "1")
+    let edge = good("1.7976931348623158e308 1.79769313486231580793728971405303415079934132710037826936173778980444968292764750946649017977587207096330286416692887910946555547851940402630657488671505820681908902000708383676273854845817711531764475730270069855571366959622842914819860834936475292719074168444365510704342711559699508093042880177904174497791e308")
+    assert(edge[0].kind == .Float && edge[1].kind == .Float)
+    badRange("1.7976931348623159e308", "E0003", 0, 22, 1, 1)
+    badRange("179769313486231580793728971405303415079934132710037826936173778980444968292764750946649017977587207096330286416692887910946555547851940402630657488671505820681908902000708383676273854845817711531764475730270069855571366959622842914819860834936475292719074168444365510704342711559699508093042880177904174497792.0", "E0003", 0, 311, 1, 1)
+    badRange("1e99999999999999999999", "E0003", 0, 22, 1, 1)
 }
 
 fn lexerIntegerRadixChecks() {
@@ -404,9 +427,7 @@ fn main() {
     bad("12name", "E0020", 0, 1, 1)
     bad("1e", "E0020", 0, 1, 1)
     bad("1e+", "E0020", 0, 1, 1)
-    bad("1.5", "U0001", 0, 1, 1)
-    bad("1e3", "U0001", 0, 1, 1)
-    bad("1e-3", "U0001", 0, 1, 1)
+    lexerFloatChecks()
     var interpolation = "\"".toString()
     interpolation.push("$")
     interpolation.push("{x}\"")

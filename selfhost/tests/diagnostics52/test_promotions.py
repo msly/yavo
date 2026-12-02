@@ -42,13 +42,14 @@ class DiagnosticPromotions(unittest.TestCase):
         effective, _, record = acceptance.load_effective(bound)
         self.assertEqual(len(effective['cases']), 98)
         self.assertEqual(record['schema'], 'yavo-diagnostic-promotion-chain/1')
-        self.assertEqual([layer['batch'] for layer in record['layers']], [52, 53])
+        self.assertEqual([layer['batch'] for layer in record['layers']], [52, 53, 62])
         self.assertEqual(record['layers'][0], first_record)
-        self.assertEqual(set(record['ids']), acceptance.PROMOTED_IDS | acceptance.PROMOTED_IDS53)
-        for path in (acceptance.PROMOTIONS, acceptance.PROMOTIONS53):
+        self.assertEqual(set(record['ids']),
+                         acceptance.PROMOTED_IDS | acceptance.PROMOTED_IDS53 | acceptance.PROMOTED_IDS62)
+        for path in (acceptance.PROMOTIONS, acceptance.PROMOTIONS53, acceptance.PROMOTIONS62):
             self.assertEqual(bound[str(path.resolve())], acceptance.digest(path))
         for before, after in zip(first['cases'], effective['cases']):
-            if before['id'] not in acceptance.PROMOTED_IDS53:
+            if before['id'] not in acceptance.PROMOTED_IDS53 | acceptance.PROMOTED_IDS62:
                 self.assertEqual(before, after)
                 continue
             for key in ('files', 'loaded', 'arguments', 'platforms', 'input', 'kind'):
@@ -75,6 +76,43 @@ class DiagnosticPromotions(unittest.TestCase):
                 data = json.dumps(changed).encode()
                 def read(path):
                     return data if path == acceptance.PROMOTIONS53 else real_read(path)
+                with patch.object(Path, 'read_bytes', read), self.assertRaises(ValueError):
+                    acceptance.load_effective({})
+
+    def test_third_layer_promotes_float_literals_and_rejects_tampering(self):
+        frozen, oracle = acceptance.load_frozen({})
+        second, _ = acceptance.apply_promotions(frozen, oracle, {})
+        second, _ = acceptance.apply_promotions(second, oracle, {}, path=acceptance.PROMOTIONS53,
+                                                batch=53, promoted_ids=acceptance.PROMOTED_IDS53)
+        effective, record = acceptance.apply_promotions(second, oracle, {}, path=acceptance.PROMOTIONS62,
+                                                        batch=62, promoted_ids=acceptance.PROMOTED_IDS62)
+        self.assertEqual(record['ids'], sorted(acceptance.PROMOTED_IDS62))
+        self.assertEqual(len(effective['cases']), 98)
+        for before, after in zip(second['cases'], effective['cases']):
+            if before['id'] not in acceptance.PROMOTED_IDS62:
+                self.assertEqual(before, after)
+                continue
+            self.assertEqual(before['expected']['exit'], 1)
+            self.assertEqual(after['expected']['exit'], 0)
+            self.assertEqual(after['expected']['document']['diagnostics'], [])
+            self.assertEqual(oracle.legacy(after), {'exit': 0, 'stdout': '', 'stderr': ''})
+        original = json.loads(acceptance.PROMOTIONS62.read_bytes())
+        real_read = Path.read_bytes
+        changes = {
+            'overlapping_earlier_layer': lambda r: r['promotions'][0].__setitem__('id', 'unsupported_hex'),
+            'missing_row': lambda r: r['promotions'].pop(),
+            'wrong_before_hash': lambda r: r['promotions'][0].__setitem__('before_case_sha256', '0' * 64),
+            'changed_source': lambda r: r['promotions'][0]['files'][0].__setitem__('sha256', '0' * 64),
+            'wrong_success': lambda r: r['promotions'][0]['after_expected']['document'].__setitem__('error_count', 1),
+            'hidden_text_output': lambda r: r['promotions'][0]['after_legacy_text'].__setitem__('stdout', 'unexpected'),
+        }
+        for name, change in changes.items():
+            with self.subTest(name=name):
+                changed = copy.deepcopy(original)
+                change(changed)
+                data = json.dumps(changed).encode()
+                def read(path):
+                    return data if path == acceptance.PROMOTIONS62 else real_read(path)
                 with patch.object(Path, 'read_bytes', read), self.assertRaises(ValueError):
                     acceptance.load_effective({})
 

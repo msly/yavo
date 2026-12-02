@@ -7,6 +7,7 @@ use support
 pub enum TokenKind {
     Word
     Number
+    Float
     Text
     Symbol
     Newline
@@ -119,40 +120,6 @@ fn digit(c: byte) -> bool {
     return c >= '0' && c <= '9'
 }
 
-// Is source[start..end] a decimal mantissa followed by its first exponent
-// marker? This prevents a suffix or hexadecimal E from absorbing a later sign.
-fn decimalExponentPrefix(source: str, start: int, end: int) -> bool {
-    var pos = start
-    while pos < end && (digit(source[pos]) || source[pos] == '_') { pos += 1 }
-    if pos == start { return false }
-    if pos < end && source[pos] == '.' {
-        pos += 1
-        let fraction = pos
-        while pos < end && (digit(source[pos]) || source[pos] == '_') { pos += 1 }
-        if pos == fraction { return false }
-    }
-    return pos + 1 == end && (source[pos] == 'e' || source[pos] == 'E')
-}
-
-// Frozen lexical-candidate range, independent of how far recognition consumed.
-fn numericEnd(source: str, start: int) -> int {
-    var pos = start
-    while pos < source.len() {
-        let c = source[pos]
-        if wordStart(c) || digit(c) {
-            pos += 1
-        } else if c == '.' && pos + 1 < source.len() && digit(source[pos + 1]) {
-            pos += 1
-        } else if (c == '+' || c == '-') && pos + 1 < source.len() &&
-            digit(source[pos + 1]) && decimalExponentPrefix(source, start, pos) {
-            pos += 1
-        } else {
-            break
-        }
-    }
-    return pos
-}
-
 fn detectedScalarEnd(source: str, pos: int) -> int {
     if pos == source.len() { return pos }
     return pos + scalarWidth(source[pos])
@@ -257,10 +224,9 @@ fn integerToken(cursor: inout Cursor, source: str, start: int, line: int, column
     }
     if radix == 10 && !afterDot && cursor.pos < source.len() {
         let next = source[cursor.pos]
-        if ((next == 'e' || next == 'E') && exponentAhead(source, cursor.pos)) ||
-            (next == '.' && cursor.pos + 1 < source.len() && digit(source[cursor.pos + 1])) {
-            stopWithEnd(numericEnd(source, start), &cursor, "U0001", "floating-point numbers are not in the bootstrap subset", start, line, column)
-            return String{}
+        let fraction = next == '.' && cursor.pos + 1 < source.len() && digit(source[cursor.pos + 1])
+        if fraction || next == 'e' || next == 'E' {
+            return floatToken(&cursor, source, start, line, column, invalid, fraction)
         }
     }
     if invalid || digits == 0 {
@@ -279,6 +245,140 @@ fn integerToken(cursor: inout Cursor, source: str, start: int, line: int, column
         return String{}
     }
     return text
+}
+
+// The decimal float forms: digits, an optional fraction, an optional exponent.
+fn floatShape(text: str) -> bool {
+    var pos = 0
+    var count = 0
+    while pos < text.len() && digit(text[pos]) {
+        pos += 1
+        count += 1
+    }
+    if count == 0 { return false }
+    if pos < text.len() && text[pos] == '.' {
+        pos += 1
+        count = 0
+        while pos < text.len() && digit(text[pos]) {
+            pos += 1
+            count += 1
+        }
+        if count == 0 { return false }
+    }
+    if pos < text.len() && (text[pos] == 'e' || text[pos] == 'E') {
+        pos += 1
+        if pos < text.len() && (text[pos] == '+' || text[pos] == '-') { pos += 1 }
+        count = 0
+        while pos < text.len() && digit(text[pos]) {
+            pos += 1
+            count += 1
+        }
+        if count == 0 { return false }
+    }
+    return pos == text.len()
+}
+
+// Does a well-formed decimal float literal round to a finite f64? Values at or
+// above the midpoint between the largest finite f64 and 2^1024 round to
+// infinity (ties go to the even neighbour, which is 2^1024).
+fn floatFinite(text: str) -> bool {
+    let half = "179769313486231580793728971405303415079934132710037826936173778980444968292764750946649017977587207096330286416692887910946555547851940402630657488671505820681908902000708383676273854845817711531764475730270069855571366959622842914819860834936475292719074168444365510704342711559699508093042880177904174497792"
+    var pos = 0
+    var intLen = 0
+    var leading = 0
+    var nonzero = false
+    var inFraction = false
+    var significant: Vec[byte] = []
+    while pos < text.len() && text[pos] != 'e' && text[pos] != 'E' {
+        let c = text[pos]
+        if c == '.' {
+            inFraction = true
+        } else {
+            if !inFraction { intLen += 1 }
+            if nonzero || c != '0' {
+                nonzero = true
+                significant.push(c)
+            } else {
+                leading += 1
+            }
+        }
+        pos += 1
+    }
+    if !nonzero { return true }
+    var exponent = 0
+    var negative = false
+    if pos < text.len() {
+        pos += 1
+        if pos < text.len() && (text[pos] == '+' || text[pos] == '-') {
+            negative = text[pos] == '-'
+            pos += 1
+        }
+        while pos < text.len() {
+            if exponent < 100000000 { exponent = exponent * 10 + (int(text[pos]) - int('0')) }
+            pos += 1
+        }
+    }
+    if negative { exponent = 0 - exponent }
+    let magnitude = intLen - 1 - leading + exponent
+    if magnitude > 308 { return false }
+    if magnitude < 308 { return true }
+    var i = 0
+    while i < half.len() {
+        var c = '0'
+        if i < significant.len() { c = significant[i] }
+        if c > half[i] { return false }
+        if c < half[i] { return true }
+        i += 1
+    }
+    return false
+}
+
+// Mirrors stage0: the integer part is consumed; read the optional fraction and
+// exponent, drop underscores, and accept only finite decimal floats.
+fn floatToken(cursor: inout Cursor, source: str, start: int, line: int, column: int, invalid: bool, fraction: bool) -> String {
+    if fraction { bump(&cursor, source) }
+    var bad = invalid
+    while cursor.pos < source.len() {
+        let c = source[cursor.pos]
+        if digit(c) || c == '_' {
+            bump(&cursor, source)
+        } else if c == 'e' || c == 'E' {
+            bump(&cursor, source)
+            if cursor.pos < source.len() && (source[cursor.pos] == '+' || source[cursor.pos] == '-') {
+                bump(&cursor, source)
+            }
+            if !(cursor.pos < source.len() && digit(source[cursor.pos])) { bad = true }
+        } else if wordStart(c) {
+            bump(&cursor, source)
+            bad = true
+        } else {
+            break
+        }
+    }
+    var text = String{}
+    var i = start
+    while i < cursor.pos {
+        if source[i] != '_' { text.push(source[i..i + 1]) }
+        i += 1
+    }
+    if bad || !floatShape(text) {
+        stop(&cursor, "E0020", support.join3("invalid floating-point literal `", text, "`"), start, line, column)
+        return String{}
+    }
+    if !floatFinite(text) {
+        stop(&cursor, "E0003", support.join3("floating-point literal `", text, "` is too large for `f64`"), start, line, column)
+        return String{}
+    }
+    return text
+}
+
+fn floatText(text: str) -> bool {
+    var i = 0
+    while i < text.len() {
+        if text[i] == '.' || text[i] == 'e' || text[i] == 'E' { return true }
+        i += 1
+    }
+    return false
 }
 
 fn scalarText(value: int) -> String {
@@ -624,6 +724,7 @@ fn lexTokenRange(cursor: inout Cursor, source: str, tokens: inout Vec[Token], fi
             let afterDot = tokens.len() > 0 && tokens[tokens.len() - 1].kind == .Symbol && tokens[tokens.len() - 1].text == "."
             text = integerToken(&cursor, source, start, line, column, afterDot)
             if cursor.failed { return }
+            if floatText(text) { kind = .Float }
         } else if c == '"' {
             stringTokens(&cursor, source, &tokens, depth)
             if cursor.failed { return }
@@ -643,7 +744,7 @@ fn lexTokenRange(cursor: inout Cursor, source: str, tokens: inout Vec[Token], fi
             stopWithEnd(detectedScalarEnd(source, start), &cursor, "E0020", "unexpected character", start, line, column)
             return
         }
-        endsStatement = kind == .Word || kind == .Number || kind == .Text || kind == .Byte ||
+        endsStatement = kind == .Word || kind == .Number || kind == .Float || kind == .Text || kind == .Byte ||
             text == ")" || text == "]" || text == "}"
         if kind == .Symbol {
             if text == "(" || text == "[" { delimiters.push('(')

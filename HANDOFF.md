@@ -586,3 +586,23 @@ YAVO_UPDATE_BASELINE=1 cargo test --locked --offline --test conformance   # 有�
 **已知差异（可接受）。** 一个文件里同时有“签名错误”和“函数体错误”时，selfhost 先报签名类（如 E0302），stage0 按位置先报函数体类（E0401），所以 `compiler/tests/p0/errors_methods.yv` 这种多错误文件的首个诊断码不同；单错误夹具全部一致。索引位置上的 `inout` 方法调用，stage0 报 E0403，selfhost 报 U0001；`Self` 类型别名两边都未支持，stage0 报 E0020，selfhost 报 U0001。
 
 **不在本批。** 接口（`interface`、`struct X: Iface`、`: Drop`、泛型约束）、泛型方法、方法值/函数指针。
+
+## 39. 阶段 B 第三批：浮点数（2026-12-02）
+
+按既定顺序做 `f64`/`f32`，编译器自己的源码仍不使用浮点；所有行为以 stage0 为裁判。
+
+**新增能力。** `f64`/`f32` 类型和十进制字面量（需要 `.数字` 或指数；去下划线；溢出为无穷是 E0003，写法错误是 E0020；整数字面量在浮点上下文里变成浮点，整数变量不隐式转换，E0001）；`+ - * /`、一元负号、IEEE 比较、`+= -= *= /=`；转换 `f64(x)`/`f32(x)`/`int(f)`/`i8(f)` 等（浮点转整数向零截断，NaN 或越界是 P-FLOAT-CONVERT）；`print`/`println`/`format`/`${x}`/`${x:.N}`；浮点的 `min`/`max`/`abs`；`std/math`（`sqrt floor ceil round pow`、`math.pi`、`math.e`）；`s.parseFloat()` 得 `?f64`；浮点用于 struct/enum 字段、字段默认值、Vec、切片、参数、返回、`take`。`%`、位运算、整数浮点混合（非字面量）、`f32` 与 `f64` 混用是 E0001；浮点做 Map 键、Set 元素、`sort`/`contains`、`T: Ord` 是 E0501（与 stage0 同码）。
+
+**实现落点。** `lexer.yv`：新 `TokenKind.Float`；`floatToken` 扫描小数/指数并重建去下划线文本；有限性在文本上判定（阈值取 2^1024−2^970 的 309 位十进制串，按有效位与量级比较，指数夹到 1e8），所以编译器不需要浮点运算。`model.yv`：`BasicType` 增 `F64`/`F32`，`ExprKind.Float`，`SourceFile.importsMath`。`types.yv`：`isFloat`/`floatKind`，C 类型 `double`/`float`，默认值，`checkDefault`（整数字面量可作浮点默认值，浮点字面量不能作整数）。`codegen.yv`：浮点运算每次落在独立临时变量（避免 FMA 合并，与 stage0 逐位一致）；转换走 `yv_f2i_<后缀>`；`:.N` 走 `yv_out_fixed`；`mathCall`；`parseFloat` 走 `yv_str_parse_float`；`sortValue`/Map 键/Set 元素/`contains` 对浮点给 E0501。`parser.yv`：类型名 `f64`/`f32`、`use std/math`。
+
+**验证。**
+- 对照裁判：约 60 个小程序（字面量类型推断、转换、`:.N`、math、parseFloat、聚合字段、泛型、take、各类 E0001/E0003/E0020/E0501）逐项对比 stage0 的“接受/拒绝、首个诊断码、运行输出”，全部一致；新旧自举编译器 622 个原稿对比见下。
+- 新夹具 40 个，在 `selfhost/tests/floats62/`（run 6、panic 6、reject 28，诊断码均与 stage0 一致）；4 个旧 unsupported 夹具（`unsupported_float`、`unsupported_format_float`、`abs43_float`、`minmax44_float`）以原稿提升为 run 并记入 `promotions`；`floats62` 已加入 `calibrate_subset.py` 的 `POST_FREEZE_BATCHES`。
+- 诊断冻结体系：`diagnostics50` 里的 `unsupported_float`（`1.25+4`）和 `unsupported_exponent`（`1e-2+4`）现在是合法程序；按第 52/53 批的做法新增第三层显式提升 `selfhost/tests/diagnostics62/promotions.json`，`selfhost_diagnostics.py`/`selfhost_compiler_sanitize.py`/`diagnostics52/test_promotions.py` 同步（三层、98 项清单不变）。
+- 种子已更新（本批源码没有使用浮点）。
+
+**已知差异（可接受）。** 多错误文件（如 `compiler/tests/p0/errors_floats.yv`）首个诊断码可能与 stage0 不同（selfhost 先报签名/声明类，stage0 按位置）；诊断列号使用 selfhost 自己的锚点（运算符/表达式起点），不与 stage0 逐列比较。`12abcE+3` 这类“非法后缀后跟指数”的输入保持冻结诊断期望（`invalid integer literal`，范围 `12abcE`），与 stage0 的文字不同、错误码都是 E0020。
+
+**遗留问题（非本批引入，Full 档里程碑前要处理）。** 用候选模式（`selfhost_diagnostics.py --candidate`）跑 `diagnostics50` 的 98 项，97 项通过；`immutable_assignment` 不通过：第 57 批起 `let` 局部的赋值报“cannot modify a read-only value”，冻结期望仍是旧文案“cannot assign through an immutable local or parameter”（E0014、位置一致，只是消息不同）。用方法批的二进制同样失败，所以不是浮点引入的；Full 档在批 57 之后没有跑过，所以一直没暴露。
+
+**不在本批。** `totalCmp`（需要 `Ordering`，与 `sortBy` 闭包同批）、闭包、浮点作 Map 值、`Vec[f64].join` 等 Vec 方法、`match` 浮点模式。下一批：闭包与 `sortBy`。

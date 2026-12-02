@@ -735,9 +735,10 @@ diagnostic data and multi-error recovery remain future work.
 | Aggregates | Forward/nested fields, construction, reads and mutable struct fields; Copy values or owned String/Vec/Map/Set/named fields; constant struct defaults and empty aggregates; by-value cycles rejected |
 | Tuples | Flat int/byte/bool/String/non-owning named elements; left-to-right construction and ownership transfer, numeric projection, locals, arguments, returns, whole-value assignment/inout and Optional payloads; bounded structural signatures |
 | Enums | User enums with zero, one or multiple Copy/owned payload fields; qualified/context-inferred cases, positional/named/mixed arguments evaluated in source order, nominal type checks, recursive display and shared nested match; zero-payload enums support equality/inequality, payload enums reject comparison |
-| Literals | Decimal, hexadecimal, binary and octal integers with supported separators, including negative `INT64_MIN`; contextual byte-range integers, single-quoted ASCII byte literals and seven escapes, booleans, unit, non-interpolated UTF-8 strings with supported escapes and NUL; vector literals with contextual or first-element type inference |
+| Literals | Decimal, hexadecimal, binary and octal integers with supported separators, decimal `f64`/`f32` literals (fraction and/or exponent), including negative `INT64_MIN`; contextual byte-range integers, single-quoted ASCII byte literals and seven escapes, booleans, unit, non-interpolated UTF-8 strings with supported escapes and NUL; vector literals with contextual or first-element type inference |
 | Functions | Typed parameters and supported return types, forward calls and recursion; ordinary owned parameters borrow read-only; sink parameters take ownership of supported owning types while Copy inputs remain copies; inout with `&variable`/`&variable.field`; borrowed str/Vec[str]/slice returns require `of` sources and cannot name sink parameters |
 | Methods | `fn` members of non-generic structs and enums (`pub fn` for export): `self` (read-only), `inout self`, `sink self` and static functions; `recv.m(args)` and `Type.f(args)` (also `module.Type.f(args)`), `self` as a reserved word inside methods; user methods win over builtin names; an `inout self` receiver is reserved two-phase while the arguments run (reads allowed, writes/views into it are E0403); generic methods, methods of generic types and indexed `inout` receivers are U0001 |
+| Floats | `f64` and `f32`: decimal literals with `.digit` and/or an exponent (an integer literal takes the float type of its context or neighbour), `+ - * /`, unary minus, IEEE comparisons, `+= -= *= /=`, conversions `f64(x)`/`f32(x)`/`int(f)`/`i8(f)` (float to integer truncates and panics P-FLOAT-CONVERT when NaN or out of range), `min`/`max`/`abs`, `${x}` and `${x:.N}`, `std/math` (`sqrt floor ceil round pow`, `math.pi`, `math.e`), `s.parseFloat()` as `?f64`, floats in struct/enum fields, defaults, Vec, slices, parameters and returns; `%`, bit operations, mixed int/float operands and `f32` with `f64` are E0001, floats as Map keys, Set elements, `sort`/`contains` or `T: Ord` are E0501; `totalCmp` and closure-based sorting are U0001 |
 | Results | User-function `T ! E` and complete Results from the ten supported fallible standard calls; contextual `ok(value)`/`err(error)`, implicit success wrapping, `try`, terminating `catch name { ... }`/`catch _ { ... }`; standard Error/Utf8Error and supported owned String/Vec/Map/Set/struct payloads, with cleanup on propagation |
 | Optionals | `?T` for int/byte/bool/String/named types/flat tuples including String; some/none/wrapping, tag queries, lazy coalesce and terminating fallbacks; if-let borrows an existing owned payload or moves a temporary payload; while-let supports temporary owning Optional values; nested match shares the enum/Result pattern checker |
 | Read-only slices | Supported scalar/str/String/named element slices, including owned structs; Vec-to-slice borrowing, read-only traversal and indexed access; direct owned-struct slice parameters support inferred aliases and alias chains, while persistent String-element aliases remain U0001 |
@@ -968,7 +969,33 @@ no context, so `u8(256)` is a run-time panic rather than E0003. Vectors, struct
 fields (with defaults), tuples, Optional/Result payloads, parameters, returns,
 range `for` loops and `sort` work for every integer type. `Map` values stay
 limited to int, bool and byte and `Set` to String (U0001 otherwise); integer match
-patterns are U0001 in stage0 as well. Floats are not part of this batch.
+patterns are U0001 in stage0 as well. Floats are the next section.
+
+### Floating-point numbers
+
+`f64` is a C `double` and `f32` a C `float`. A literal needs digits on both sides
+of a `.` (`1.`, `.5` do not lex as floats) or an exponent (`1e3`, `2E-4`);
+underscores are removed; a value that rounds to infinity is E0003 and a malformed
+literal (`1.5e`, `1.5x`) is E0020. Literals have type `f64` unless the context says
+`f32`; an integer literal is accepted wherever a float is expected (`let x: f64 = 1`,
+`x * 2`, `x < 1`) and becomes the float with that value, but an integer *variable*
+never converts implicitly (E0001). The lexer decides finiteness on the decimal
+text, so the compiler itself needs no floating-point arithmetic.
+
+Arithmetic is the plain IEEE operation in its own C statement (no fused
+multiply-add), so results match stage0 bit for bit; division by zero gives
+infinity or NaN rather than a panic. `T(x)` converts between `f64`/`f32` and the
+integer types; float to integer truncates toward zero and panics with
+P-FLOAT-CONVERT for NaN or an out-of-range value, and `f32` to `f64` is explicit.
+Printing uses the runtime's shortest round-trip form; `${x:.N}` (N up to 17) is
+fixed notation as C `printf` rounds it. `std/math` provides `sqrt`, `floor`, `ceil`,
+`round`, `pow`, `math.pi` and `math.e`. `abs`, `min` and `max` work on floats with
+the integer rules for arity and operand types.
+
+Floats cannot be compared for ordering by a type bound, hashed or deduplicated:
+`Map[f64, _]`, `Set[f64]`, `Vec[f64].sort()`/`contains` and `T: Ord` are E0501, as
+in stage0. `totalCmp` needs `Ordering` and closures and stays U0001, as do Map
+values other than int, bool and byte.
 
 ### Integer builtins
 
@@ -1324,7 +1351,7 @@ The principal remaining U0001 boundaries are:
 | Owning Optionals | Vec/Map/Set/Heap/borrowed-str/unit payloads; nested Optional, fields, container elements and Result combinations; inferred named aliases of an existing owning payload; while-let over an existing owning Optional |
 | Heap and callbacks | Other element shapes, fields, Result combinations and unimplemented APIs; captures, calls or block/typed-parameter comparator bodies; ordinary standalone or escaping closures |
 | Broader language | Other collection APIs, imports after other items, Result fields/nesting, direct standard Error/Utf8Error Vec/Optional/tuple storage, qualified standard-error payload construction, arrow catch, io.readLine/fs.writeText, interfaces and `: Drop`, generic methods and methods of generic types, generics bounded by interfaces, mutable/reference iteration and concurrency |
-| Text and numerics | Interpolation outside direct output/format arguments, format specifiers and floating-point literals; radix integers and supported integer separators are implemented |
+| Text and numerics | Interpolation outside direct output/format arguments and format specifiers other than `:.N` on floats; `totalCmp`, closure-based float sorting and float Map values; integers, floats, radix literals and supported separators are implemented |
 
 Other invalid operations retain their stage0 error categories rather than
 being classified as unsupported. String temporary receivers cannot be modified.

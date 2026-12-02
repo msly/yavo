@@ -299,9 +299,12 @@
     },
     {
       "id": "unsupported_float",
-      "kind": "unsupported",
-      "diagnostic": "U0001",
-      "file": "unsupported/unsupported_float.yv"
+      "kind": "run",
+      "file": "unsupported/unsupported_float.yv",
+      "batch": "floats62",
+      "stdout": "1.5\n",
+      "stderr": "",
+      "source_sha256": "bf51c7039210214404cc9a0d4244efec972f8ba25dce30bb77e4b2ff8989eda4"
     },
     {
       "id": "byte_literal_basic",
@@ -3826,11 +3829,12 @@
     },
     {
       "id": "unsupported_format_float",
-      "kind": "unsupported",
-      "diagnostic": "U0001",
-      "reason": "Floating-point values and their formatting remain outside the selfhost subset.",
+      "kind": "run",
       "file": "unsupported/unsupported_format_float.yv",
-      "batch": "format-interpolation"
+      "batch": "floats62",
+      "stdout": "1.5\n",
+      "stderr": "",
+      "source_sha256": "42cb9c0049b00fa2428392f68a15d6f8b22edf1bea1d12daf8e2533c08afb40c"
     },
     {
       "id": "owner_slice_chain_mutate",
@@ -5494,11 +5498,13 @@
       "batch": "copy-tuples-unit-conversion"
     },
     {
-      "kind": "unsupported",
       "id": "abs43_float",
-      "diagnostic": "U0001",
+      "kind": "run",
       "file": "unsupported/abs43_float.yv",
-      "batch": "copy-tuples-unit-conversion"
+      "batch": "floats62",
+      "stdout": "1.25\n",
+      "stderr": "",
+      "source_sha256": "2f415bde0e7769c46ba75dac2e02760dd8f8a5fe7c3dd620010e1601fb17ce08"
     },
     {
       "id": "abs43_other_integer",
@@ -5995,11 +6001,12 @@
     },
     {
       "id": "minmax44_float",
-      "kind": "unsupported",
+      "kind": "run",
       "file": "unsupported/minmax44_float.yv",
-      "batch": "integer-minmax",
-      "diagnostic": "U0001",
-      "reason": "Floating-point min/max remain outside the integer-only selfhost subset."
+      "batch": "floats62",
+      "stdout": "1.5\n",
+      "stderr": "",
+      "source_sha256": "9b83d71b3699e7f6f747992964f87dfaa941437b1567e8a4d5663cf1702487d9"
     },
     {
       "id": "minmax44_left_panic",
@@ -9976,6 +9983,360 @@
       "file": "methods61/mod_basic/main.yv",
       "stdout": "sum 7\n14\n9\n1\nsum:7\n",
       "batch": "methods61"
+    },
+    {
+      "id": "floats62_panic_big_i64",
+      "kind": "panic",
+      "file": "floats62/panic_big_i64.yv",
+      "source_sha256": "9a74dcb2a257b1d7cd0694d346bebecf5e87dc2efd564dc81ef7a7ca9fef6322",
+      "stdout": "",
+      "panic": "P-FLOAT-CONVERT",
+      "batch": "floats62"
+    },
+    {
+      "id": "floats62_panic_f32_range",
+      "kind": "panic",
+      "file": "floats62/panic_f32_range.yv",
+      "source_sha256": "e9fd9fd230f2bcb9f32f9b9b3f3820af33a293dc61dd77425c07ada3e3badbbc",
+      "stdout": "",
+      "panic": "P-FLOAT-CONVERT",
+      "batch": "floats62"
+    },
+    {
+      "id": "floats62_panic_float_convert",
+      "kind": "panic",
+      "file": "floats62/panic_float_convert.yv",
+      "source_sha256": "835d03bd0c5cd1e3b5b6eb4007102fe2aa2fe8f03b0da0d3f5e0c4ce29757c1c",
+      "stdout": "",
+      "panic": "P-FLOAT-CONVERT",
+      "batch": "floats62"
+    },
+    {
+      "id": "floats62_panic_nan_to_int",
+      "kind": "panic",
+      "file": "floats62/panic_nan_to_int.yv",
+      "source_sha256": "3722528e5fd04a53b8e914e2dd2297f25c115c36f78567b8220b397aa2a3c1d4",
+      "stdout": "",
+      "panic": "P-FLOAT-CONVERT",
+      "batch": "floats62"
+    },
+    {
+      "id": "floats62_panic_negative_unsigned",
+      "kind": "panic",
+      "file": "floats62/panic_negative_unsigned.yv",
+      "source_sha256": "d78cfe20ddbfe468667f0693b2e37ee92e6a21e9046b870f3811ef919319132e",
+      "stdout": "",
+      "panic": "P-FLOAT-CONVERT",
+      "batch": "floats62"
+    },
+    {
+      "id": "floats62_panic_range_u8",
+      "kind": "panic",
+      "file": "floats62/panic_range_u8.yv",
+      "source_sha256": "10b86c06b396e30e4705a84a7d291ec15d718bbf5fb326c5896381c74c477dc7",
+      "stdout": "",
+      "panic": "P-FLOAT-CONVERT",
+      "batch": "floats62"
+    },
+    {
+      "id": "floats62_reject_bitand_literal",
+      "kind": "reject",
+      "file": "floats62/reject_bitand_literal.yv",
+      "source_sha256": "7888fe63c61e5451e31100c7839085c1cb30650e83b895e8e2c9bf7bff54ae7a",
+      "diagnostic": "E0001",
+      "reference_diagnostic": "E0001",
+      "batch": "floats62"
+    },
+    {
+      "id": "floats62_reject_bitand_var",
+      "kind": "reject",
+      "file": "floats62/reject_bitand_var.yv",
+      "source_sha256": "f0f7b65ba9bc7325da5ef43795516c8dc6d9eeca6fb735281854880e7370e662",
+      "diagnostic": "E0001",
+      "reference_diagnostic": "E0001",
+      "batch": "floats62"
+    },
+    {
+      "id": "floats62_reject_bitnot",
+      "kind": "reject",
+      "file": "floats62/reject_bitnot.yv",
+      "source_sha256": "d9d9cb508fb46e5317a8956a9f14252ad2d02633f63a3431905972c922866744",
+      "diagnostic": "E0020",
+      "reference_diagnostic": "E0020",
+      "batch": "floats62"
+    },
+    {
+      "id": "floats62_reject_bool_to_float",
+      "kind": "reject",
+      "file": "floats62/reject_bool_to_float.yv",
+      "source_sha256": "be7f105aef3b18b9f9c680310e3bae89d109a0e721e4a07b7cfcbc5e54678d6b",
+      "diagnostic": "E0001",
+      "reference_diagnostic": "E0001",
+      "batch": "floats62"
+    },
+    {
+      "id": "floats62_reject_cmp_mixed_width",
+      "kind": "reject",
+      "file": "floats62/reject_cmp_mixed_width.yv",
+      "source_sha256": "05f567707fc3676e28e541f26531dd51358fdd767fe42c12d400baeccbb40b1e",
+      "diagnostic": "E0001",
+      "reference_diagnostic": "E0001",
+      "batch": "floats62"
+    },
+    {
+      "id": "floats62_reject_contains",
+      "kind": "reject",
+      "file": "floats62/reject_contains.yv",
+      "source_sha256": "659be0a084cd221d0991a7acf4adf83ef130f36abec5b595275c5230b60408ed",
+      "diagnostic": "E0501",
+      "reference_diagnostic": "E0501",
+      "batch": "floats62"
+    },
+    {
+      "id": "floats62_reject_convert_arity",
+      "kind": "reject",
+      "file": "floats62/reject_convert_arity.yv",
+      "source_sha256": "fa65e43f6246ed4aa67f050aac0328b134187ba6ce553cf853b314b668864cd4",
+      "diagnostic": "E0012",
+      "reference_diagnostic": "E0012",
+      "batch": "floats62"
+    },
+    {
+      "id": "floats62_reject_convert_bool",
+      "kind": "reject",
+      "file": "floats62/reject_convert_bool.yv",
+      "source_sha256": "0835a46689ef980550f44422f7cb553d9c4752bba1d568f275ac20e6870a636f",
+      "diagnostic": "E0001",
+      "reference_diagnostic": "E0001",
+      "batch": "floats62"
+    },
+    {
+      "id": "floats62_reject_convert_string",
+      "kind": "reject",
+      "file": "floats62/reject_convert_string.yv",
+      "source_sha256": "25f0e60079f1525b835d3dc1286228edf4f18d213e57ed4ea29bc40882345209",
+      "diagnostic": "E0001",
+      "reference_diagnostic": "E0001",
+      "batch": "floats62"
+    },
+    {
+      "id": "floats62_reject_f32_to_f64",
+      "kind": "reject",
+      "file": "floats62/reject_f32_to_f64.yv",
+      "source_sha256": "8e07b2281f5d42ea5185afb239b6ab09a1cdd781c530e85ac6761c318d478446",
+      "diagnostic": "E0001",
+      "reference_diagnostic": "E0001",
+      "batch": "floats62"
+    },
+    {
+      "id": "floats62_reject_float_literal_to_int",
+      "kind": "reject",
+      "file": "floats62/reject_float_literal_to_int.yv",
+      "source_sha256": "38f34e2b0891a2470b92b9a501980c3424623684da7fc514a7d5e35e92575950",
+      "diagnostic": "E0001",
+      "reference_diagnostic": "E0001",
+      "batch": "floats62"
+    },
+    {
+      "id": "floats62_reject_float_to_int_let",
+      "kind": "reject",
+      "file": "floats62/reject_float_to_int_let.yv",
+      "source_sha256": "0eb8b9a0e2447ed8498de24c5fac82c39418b60d2daac1ced92fc9b8a39dcd37",
+      "diagnostic": "E0001",
+      "reference_diagnostic": "E0001",
+      "batch": "floats62"
+    },
+    {
+      "id": "floats62_reject_if_float",
+      "kind": "reject",
+      "file": "floats62/reject_if_float.yv",
+      "source_sha256": "7b35816881d46e488aed223ac2d0e60c3ad7bda4f1c15e1b4b128c9cc6c63223",
+      "diagnostic": "E0001",
+      "reference_diagnostic": "E0001",
+      "batch": "floats62"
+    },
+    {
+      "id": "floats62_reject_int_assign_float",
+      "kind": "reject",
+      "file": "floats62/reject_int_assign_float.yv",
+      "source_sha256": "6cb0101fe617d3e67dcb160a38ad08e0127b2fdc535f7a4328249ca85460185b",
+      "diagnostic": "E0001",
+      "reference_diagnostic": "E0001",
+      "batch": "floats62"
+    },
+    {
+      "id": "floats62_reject_literal_malformed",
+      "kind": "reject",
+      "file": "floats62/reject_literal_malformed.yv",
+      "source_sha256": "c8f3debb5dd4fcf695a731fdd6e23548391d4967b66fb716e5089cb919ac770f",
+      "diagnostic": "E0020",
+      "reference_diagnostic": "E0020",
+      "batch": "floats62"
+    },
+    {
+      "id": "floats62_reject_literal_too_large",
+      "kind": "reject",
+      "file": "floats62/reject_literal_too_large.yv",
+      "source_sha256": "a166f8a0085218ef60e7d6aa8491c703e5eae84c8d7308e154d4d2bbed40d552",
+      "diagnostic": "E0003",
+      "reference_diagnostic": "E0003",
+      "batch": "floats62"
+    },
+    {
+      "id": "floats62_reject_map_key",
+      "kind": "reject",
+      "file": "floats62/reject_map_key.yv",
+      "source_sha256": "be991dc6221a931033f6e50a96fa16bd77a1cb1dc453ede923ee48fbd034aafd",
+      "diagnostic": "E0501",
+      "reference_diagnostic": "E0501",
+      "batch": "floats62"
+    },
+    {
+      "id": "floats62_reject_mix_literal",
+      "kind": "reject",
+      "file": "floats62/reject_mix_literal.yv",
+      "source_sha256": "02e3b8bd152513bf02a7d7d84a0bbafbd3f62c023a4c2430f88462d2a6cfc7a2",
+      "diagnostic": "E0001",
+      "reference_diagnostic": "E0001",
+      "batch": "floats62"
+    },
+    {
+      "id": "floats62_reject_mix_var",
+      "kind": "reject",
+      "file": "floats62/reject_mix_var.yv",
+      "source_sha256": "f4315e2ba3a46d53540f237ce2bc73b55e505060f22d5d9d13945a6a9e6c0536",
+      "diagnostic": "E0001",
+      "reference_diagnostic": "E0001",
+      "batch": "floats62"
+    },
+    {
+      "id": "floats62_reject_not_float",
+      "kind": "reject",
+      "file": "floats62/reject_not_float.yv",
+      "source_sha256": "1c065becd002356409ac38b50a695e74ff754599c66c901c5e5766446ad0b1bd",
+      "diagnostic": "E0001",
+      "reference_diagnostic": "E0001",
+      "batch": "floats62"
+    },
+    {
+      "id": "floats62_reject_ord_bound",
+      "kind": "reject",
+      "file": "floats62/reject_ord_bound.yv",
+      "source_sha256": "6e8a049f27e211e9ff582cc2435075020439709eb8b8bc98738c234b87d0ec1d",
+      "diagnostic": "E0501",
+      "reference_diagnostic": "E0501",
+      "batch": "floats62"
+    },
+    {
+      "id": "floats62_reject_rem",
+      "kind": "reject",
+      "file": "floats62/reject_rem.yv",
+      "source_sha256": "bb64b6fa75a882cfe8441f0eb9adbe83355b829bb7b22d38d5d109cde802abf3",
+      "diagnostic": "E0001",
+      "reference_diagnostic": "E0001",
+      "batch": "floats62"
+    },
+    {
+      "id": "floats62_reject_rem_assign",
+      "kind": "reject",
+      "file": "floats62/reject_rem_assign.yv",
+      "source_sha256": "da5a9e8aef7a4332d08c4e5c6e690912b80fba8b1b1fab6419d1d2a61652f5cc",
+      "diagnostic": "E0001",
+      "reference_diagnostic": "E0001",
+      "batch": "floats62"
+    },
+    {
+      "id": "floats62_reject_rem_var",
+      "kind": "reject",
+      "file": "floats62/reject_rem_var.yv",
+      "source_sha256": "5bde3666de1970d498aab7ce2b2093e3829d1d5c6d4aedab9ceb3f3bea51b5b0",
+      "diagnostic": "E0001",
+      "reference_diagnostic": "E0001",
+      "batch": "floats62"
+    },
+    {
+      "id": "floats62_reject_set_element",
+      "kind": "reject",
+      "file": "floats62/reject_set_element.yv",
+      "source_sha256": "04cd98ca187c99c0edc778766990ba904a3f0d47cdf953b9113488f2f8d8c012",
+      "diagnostic": "E0501",
+      "reference_diagnostic": "E0501",
+      "batch": "floats62"
+    },
+    {
+      "id": "floats62_reject_shift",
+      "kind": "reject",
+      "file": "floats62/reject_shift.yv",
+      "source_sha256": "4e647932ab5f44fa7fbc8971caa84a701d7fe873f090a34b4519cd904dec48a2",
+      "diagnostic": "E0001",
+      "reference_diagnostic": "E0001",
+      "batch": "floats62"
+    },
+    {
+      "id": "floats62_reject_sort",
+      "kind": "reject",
+      "file": "floats62/reject_sort.yv",
+      "source_sha256": "29ab43a172c879e35f09e461eda0d6279633568508e0492bcbf5939be9d0cb41",
+      "diagnostic": "E0501",
+      "reference_diagnostic": "E0501",
+      "batch": "floats62"
+    },
+    {
+      "id": "floats62_reject_wrap",
+      "kind": "reject",
+      "file": "floats62/reject_wrap.yv",
+      "source_sha256": "92e8d3dfd2014001822d8ebfa746f5a31b3b4386d3b2178465f084437d8bb34a",
+      "diagnostic": "E0001",
+      "reference_diagnostic": "E0001",
+      "batch": "floats62"
+    },
+    {
+      "id": "floats62_run_aggregates",
+      "kind": "run",
+      "file": "floats62/run_aggregates.yv",
+      "source_sha256": "6def5dd06c7e7a403502a85a944b72593186dea3a4314d44a514cd8fbe1afdeb",
+      "stdout": "0.0\n1.0\n3.5\n2\n2.0\n5.5\n12.0\n2.5\n1.0\n-2.0\n4.0\n-1.0\n8.0\nnone\n2.0\n7.0\n7.25\n7.5\n7.5\n3.0\n6.0\n0.3\n",
+      "batch": "floats62"
+    },
+    {
+      "id": "floats62_run_format_fixed",
+      "kind": "run",
+      "file": "floats62/run_format_fixed.yv",
+      "source_sha256": "7051fc8894e13aec27b2fad70338f156af23f0b30789726d4aa4ca73cc994f56",
+      "stdout": "13.15 2.5 3.000 13 -0.00\n[26.3]\ninf -inf\nx:y }\n13.15000000000000036\n",
+      "batch": "floats62"
+    },
+    {
+      "id": "floats62_run_literal_typing",
+      "kind": "run",
+      "file": "floats62/run_literal_typing.yv",
+      "source_sha256": "89456b9b892f0a4e11c98af7dfd1d047ca6ae82759723774148d2f9e840652d7",
+      "stdout": "2.0\n2.5\n2.5\n3.0\n8.0\n3.0\nfalse\ntrue\n11.5\n2.75\n3.75\n2\n2\n3\n200.5\n18446744073709551616.0\n-9223372036854775808.0\n3\n",
+      "batch": "floats62"
+    },
+    {
+      "id": "floats62_run_literals",
+      "kind": "run",
+      "file": "floats62/run_literals.yv",
+      "source_sha256": "6a9f1feb76ba0bfe47fdedd456614f8490a2b46342a3045d83fb09800506b752",
+      "stdout": "2.5\n0.0\n1.5\n1.0\n3.5\n7.5\n1000.0\n1000.5\n0.000001\n1000000000000000.0\n10000000000000000.0\n123456789012345683968.0\n16777216.0\n0.1\n0.10000000149011612\n2147483647\n4294967295\n-3.5\n3.5\n-1.5\ntrue\n-3.0\n-0.001\n5e-324\n1.7976931348623157e308\n0.0\n7.5\n20000.0\n",
+      "batch": "floats62"
+    },
+    {
+      "id": "floats62_run_math_conversions",
+      "kind": "run",
+      "file": "floats62/run_math_conversions.yv",
+      "source_sha256": "8110d68caa5550cd8fac633e9dd9c728c9b774f0f39d4c404788152f29314ef8",
+      "stdout": "1.4142135623730951\n-2.0\n2.0\n3.0\n-3.0\n1024.0\n1.4142135623730951\n3.141592653589793\n2.718281828459045\n1.4142135623730951\n3.905124837953327\n2.5\n1.5\n2\n3.141592653589793\n7.0\n1.0\nCircle(r: 0.5)\n10.75\n2.5\n5\n14.75\n5.0 2.5 3.0 4.0 0.25 \n3.75\n2.5\n0.3333333333333333\n0.33333334\n0.3333333432674408\n0.33333334\n3.5\n7\n-7\n100\n255\n1000000000000000000\n0.30000000000000004\n-0.0\n1e21\n0.0000001\n123456789.12345679\n5.0\nNaN\ninf\n-inf\nfalse\ntrue\nfalse\n9007199254740992.0\n2.5\n2.0\n0.0\n3.25\n1.25\n2.5\n2.5\n1.25 and 1.250 and 1.2\n2.5\n-1.0\n1000.0\n0.0\n",
+      "batch": "floats62"
+    },
+    {
+      "id": "floats62_run_stage0_floats",
+      "kind": "run",
+      "file": "floats62/run_stage0_floats.yv",
+      "source_sha256": "e3f648eb006c1a96afbd5c49046a001787caf65200e8249622d7ebe75274855c",
+      "stdout": "5.0\n4.5\n3.141592653589793\n1.0\n3.25\n2.5 1.0 -0.5 10.0\n0.30000000000000004\n0.3333333333333333\n100000000000000000000.0\n-0.0\ninf\n-inf\nNaN\nfalse\n3\n-3\n127\n3.5\n0.5\n0.33333334\n1.0\n1.5\n2.5\n2.25\n2.0\n3.0\n1024.0\n3.0\n6.5\n-1.0\ntrue\n2.0\n1.25|100.0|0.0000001\n4.5 0.0\n1e21\n100000000000000000000.0\n123456.789\n0.000001\n1.5e-8\n-2.5e30\n1e301\n0.1\n16777216.0\n5e-324\n",
+      "batch": "floats62"
     }
   ],
   "promotions": [
@@ -11012,6 +11373,50 @@
       "baseline_commit": "bd8caa0b55c80855493c3ead5e3e05e6eb43b252",
       "source_sha256": "801616a5b280f58f6c971b37ddf3361b626302da015e7b5a142544de25477245",
       "reason": "Struct methods are accepted now; the program is unchanged."
+    },
+    {
+      "previous_id": "unsupported_float",
+      "previous_file": "unsupported/unsupported_float.yv",
+      "previous_kind": "unsupported",
+      "id": "unsupported_float",
+      "file": "unsupported/unsupported_float.yv",
+      "kind": "run",
+      "baseline_commit": "47a83cea54881f5d4efc580ff153352f1f3b6041",
+      "source_sha256": "bf51c7039210214404cc9a0d4244efec972f8ba25dce30bb77e4b2ff8989eda4",
+      "reason": "Floating-point literals are accepted now; the program is unchanged."
+    },
+    {
+      "previous_id": "unsupported_format_float",
+      "previous_file": "unsupported/unsupported_format_float.yv",
+      "previous_kind": "unsupported",
+      "id": "unsupported_format_float",
+      "file": "unsupported/unsupported_format_float.yv",
+      "kind": "run",
+      "baseline_commit": "47a83cea54881f5d4efc580ff153352f1f3b6041",
+      "source_sha256": "42cb9c0049b00fa2428392f68a15d6f8b22edf1bea1d12daf8e2533c08afb40c",
+      "reason": "Floating-point values and their formatting are accepted now; the program is unchanged."
+    },
+    {
+      "previous_id": "abs43_float",
+      "previous_file": "unsupported/abs43_float.yv",
+      "previous_kind": "unsupported",
+      "id": "abs43_float",
+      "file": "unsupported/abs43_float.yv",
+      "kind": "run",
+      "baseline_commit": "47a83cea54881f5d4efc580ff153352f1f3b6041",
+      "source_sha256": "2f415bde0e7769c46ba75dac2e02760dd8f8a5fe7c3dd620010e1601fb17ce08",
+      "reason": "abs on floating-point values is accepted now; the program is unchanged."
+    },
+    {
+      "previous_id": "minmax44_float",
+      "previous_file": "unsupported/minmax44_float.yv",
+      "previous_kind": "unsupported",
+      "id": "minmax44_float",
+      "file": "unsupported/minmax44_float.yv",
+      "kind": "run",
+      "baseline_commit": "47a83cea54881f5d4efc580ff153352f1f3b6041",
+      "source_sha256": "9b83d71b3699e7f6f747992964f87dfaa941437b1567e8a4d5663cf1702487d9",
+      "reason": "min and max on floating-point values are accepted now; the program is unchanged."
     }
   ],
   "contract_refinements": [

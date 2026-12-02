@@ -1,0 +1,102 @@
+use std/math
+
+struct Point { x: f64, y: f64 = 2.5 }
+struct Pair { a: f32, b: i32 }
+enum Shape { Circle(r: f64), Rect(w: f64, h: f64), Unit }
+
+fn area(s: Shape) -> f64 {
+    match s {
+        Shape.Circle(r) => { return math.pi * r * r }
+        Shape.Rect(w, h) => { return w * h }
+        Shape.Unit => { return 1.0 }
+    }
+}
+
+fn norm(p: Point) -> f64 { return math.sqrt(p.x * p.x + p.y * p.y) }
+
+fn sum(xs: []f64) -> f64 {
+    var t = 0.0
+    for x in xs { t += x }
+    return t
+}
+
+fn idf[T](x: T) -> T { return x }
+
+fn main() {
+    println(math.sqrt(2.0))
+    println(math.floor(-1.5))
+    println(math.ceil(1.2))
+    println(math.round(2.5))
+    println(math.round(-2.5))
+    println(math.pow(2.0, 10.0))
+    println(math.pow(2.0, 0.5))
+    println(math.pi)
+    println(math.e)
+    println(math.sqrt(2))
+    let p = Point{x: 3.0}
+    println(norm(p))
+    println(p.y)
+    let q = Pair{a: 1.5, b: 2}
+    println(q.a)
+    println(q.b)
+    println(area(Shape.Circle(r: 1.0)))
+    println(area(Shape.Rect(w: 2.0, h: 3.5)))
+    println(area(Shape.Unit))
+    println(Shape.Circle(r: 0.5))
+    var v: Vec[f64] = [1.0, 2.5, 3.0]
+    v.push(4)
+    v.push(0.25)
+    println(sum(v))
+    println(v[1])
+    println(v.len())
+    v[0] = v[1] * 2.0
+    println(sum(v))
+    for x in v { print("${x} ") }
+    println("")
+    let fs: Vec[f32] = [1.5, 2.25]
+    println(fs[0] + fs[1])
+    println(idf[f64](2.5))
+    println(idf[f64](1.0 / 3.0))
+    let third: f32 = 1.0 / 3.0
+    println(third)
+    println(f64(third))
+    println(f32(1.0 / 3.0))
+    println(f64(7) / 2.0)
+    println(int(7.9))
+    println(int(-7.9))
+    println(i8(100.5))
+    println(u8(255.9))
+    println(i64(1e18))
+    println(0.1 + 0.2)
+    println(-0.0)
+    println(1e21)
+    println(1e-7)
+    println(123456789.123456789)
+    println(5.0)
+    let z = 0.0
+    println(z / z)
+    println(1.0 / z)
+    println(-1.0 / z)
+    println(z / z == z / z)
+    println(1.5 < 2.5 && 2.5 >= 2.5)
+    println(1.5 != 1.5)
+    let big: f64 = 9007199254740993
+    println(big)
+    println(min(3.5, 2.5))
+    println(max(1.0, 2))
+    println(abs(-0.0))
+    println(abs(-3.25))
+    var acc = 1.0
+    acc *= 3
+    acc -= 0.5
+    acc /= 2
+    println(acc)
+    let n = 10
+    println(f64(n) / 4.0)
+    println(f32(n) / 4.0)
+    println("${acc} and ${acc:.3} and ${f32(acc):.1}")
+    println("2.5".parseFloat() ?? 0.0)
+    println("abc".parseFloat() ?? -1.0)
+    println("1e3".parseFloat() ?? 0.0)
+    println(" 7 ".parseFloat() ?? 0.0)
+}

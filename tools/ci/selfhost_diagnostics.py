@@ -26,6 +26,8 @@ PROMOTIONS = ROOT / "selfhost/tests/diagnostics52/promotions.json"
 PROMOTED_IDS = {"unsupported_hex", "unsupported_hex_e_sign", "unsupported_separator"}
 PROMOTIONS53 = ROOT / "selfhost/tests/diagnostics53/promotions.json"
 PROMOTED_IDS53 = {"unsupported_owned_optional"}
+PROMOTIONS62 = ROOT / "selfhost/tests/diagnostics62/promotions.json"
+PROMOTED_IDS62 = {"unsupported_float", "unsupported_exponent"}
 PRODUCT53 = ROOT / "selfhost/tests/diagnostics53/legacy-product.json"
 PRODUCT53_C = ROOT / "selfhost/tests/diagnostics53/expected.c"
 PRODUCT55 = ROOT / "selfhost/tests/diagnostics55/legacy-product.json"
@@ -123,9 +125,11 @@ def load_effective(bound):
     manifest, first = apply_promotions(manifest, oracle, bound)
     manifest, second = apply_promotions(manifest, oracle, bound, path=PROMOTIONS53,
                                         batch=53, promoted_ids=PROMOTED_IDS53)
+    manifest, third = apply_promotions(manifest, oracle, bound, path=PROMOTIONS62,
+                                       batch=62, promoted_ids=PROMOTED_IDS62)
     return manifest, oracle, {"schema": "yavo-diagnostic-promotion-chain/1",
-                             "layers": [first, second],
-                             "ids": sorted(PROMOTED_IDS | PROMOTED_IDS53),
+                             "layers": [first, second, third],
+                             "ids": sorted(PROMOTED_IDS | PROMOTED_IDS53 | PROMOTED_IDS62),
                              "base_manifest_sha256": first["base_manifest_sha256"],
                              "source_bytes_unchanged": True}
 

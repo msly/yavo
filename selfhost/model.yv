@@ -28,6 +28,8 @@ pub enum BasicType {
     U16
     U32
     U64
+    F64
+    F32
 }
 
 pub struct TypeRef {
@@ -97,6 +99,7 @@ pub enum ExprKind {
     Unit
     Paren
     Number
+    Float
     Boolean
     Text
     Name
@@ -271,6 +274,7 @@ pub struct SourceFile {
     importsOs: bool = false
     importsProcess: bool = false
     importsCollections: bool = false
+    importsMath: bool = false
     importStart: int = 0
     importCount: int = 0
 }

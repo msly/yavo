@@ -1,0 +1,183 @@
+{
+  "schema": "yavo-diagnostics62-promotions/1",
+  "batch": 62,
+  "base_manifest": "selfhost/tests/diagnostics50/cases.json",
+  "base_manifest_sha256": "248609abc98feb03d81e114b7d2a82d5094b0b3f6b04e383ab28021b384e8edc",
+  "base_freeze_sha256": "ee3930a89003dd6c361df89b7b3803225d025925ec0d51282ad2e6110350fa9f",
+  "source_bytes_unchanged": true,
+  "expectation_basis": "Batch 62 implements f64/f32 literals and arithmetic. The unchanged `1.25+4` and `1e-2+4` fixtures are valid (an integer literal takes the float type of its neighbour) and have a successful check JSON/text contract; this expectation is derived from the source semantics, the stage0 compiler and the independent frozen diagnostic oracle.",
+  "promotions": [
+    {
+      "id": "unsupported_float",
+      "before_case_sha256": "c1ed41dab62448edf2cb0c12300735f91aa00bd82fcd722dd93b1384ea81828f",
+      "files": [
+        {
+          "path": "main.yv",
+          "fixture": "fixtures/unsupported_float/main.yv",
+          "sha256": "3b35fea56efae4dadc2db57fb403a1638a17382f1f273a6f44477481edf806e8",
+          "bytes": 33
+        }
+      ],
+      "before_expected": {
+        "exit": 1,
+        "document": {
+          "schema": "yavo-diagnostics/p0",
+          "frontend": "selfhost",
+          "diagnostic_mode": "first-error",
+          "file": "main.yv",
+          "source_sha256": "3b35fea56efae4dadc2db57fb403a1638a17382f1f273a6f44477481edf806e8",
+          "sources": [
+            {
+              "path": "main.yv",
+              "bytes": 33,
+              "sha256": "3b35fea56efae4dadc2db57fb403a1638a17382f1f273a6f44477481edf806e8"
+            }
+          ],
+          "error_count": 1,
+          "warning_count": 0,
+          "diagnostics": [
+            {
+              "severity": "ERROR",
+              "code": "U0001",
+              "message": "floating-point numbers are not in the bootstrap subset",
+              "file": "main.yv",
+              "line": 1,
+              "column": 25,
+              "end_line": 1,
+              "end_column": 29,
+              "primary": {
+                "file": "main.yv",
+                "start": 24,
+                "end": 28,
+                "line": 1,
+                "column": 25,
+                "end_line": 1,
+                "end_column": 29
+              },
+              "notes": [],
+              "fixes": []
+            }
+          ]
+        },
+        "stderr": ""
+      },
+      "before_legacy_text": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "main.yv:1:25: U0001: floating-point numbers are not in the bootstrap subset\n"
+      },
+      "after_expected": {
+        "exit": 0,
+        "document": {
+          "schema": "yavo-diagnostics/p0",
+          "frontend": "selfhost",
+          "diagnostic_mode": "first-error",
+          "file": "main.yv",
+          "source_sha256": "3b35fea56efae4dadc2db57fb403a1638a17382f1f273a6f44477481edf806e8",
+          "sources": [
+            {
+              "path": "main.yv",
+              "bytes": 33,
+              "sha256": "3b35fea56efae4dadc2db57fb403a1638a17382f1f273a6f44477481edf806e8"
+            }
+          ],
+          "error_count": 0,
+          "warning_count": 0,
+          "diagnostics": []
+        },
+        "stderr": ""
+      },
+      "after_legacy_text": {
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "unsupported_exponent",
+      "before_case_sha256": "c9dcf9121b8509261065594f6453bde9e8ab20a70210d2e4760c7c6bf31a8180",
+      "files": [
+        {
+          "path": "main.yv",
+          "fixture": "fixtures/unsupported_exponent/main.yv",
+          "sha256": "d40eb51e63d87f5861f684f7370c9a6376afa2c68d1df01cc523bc7c1b941c55",
+          "bytes": 33
+        }
+      ],
+      "before_expected": {
+        "exit": 1,
+        "document": {
+          "schema": "yavo-diagnostics/p0",
+          "frontend": "selfhost",
+          "diagnostic_mode": "first-error",
+          "file": "main.yv",
+          "source_sha256": "d40eb51e63d87f5861f684f7370c9a6376afa2c68d1df01cc523bc7c1b941c55",
+          "sources": [
+            {
+              "path": "main.yv",
+              "bytes": 33,
+              "sha256": "d40eb51e63d87f5861f684f7370c9a6376afa2c68d1df01cc523bc7c1b941c55"
+            }
+          ],
+          "error_count": 1,
+          "warning_count": 0,
+          "diagnostics": [
+            {
+              "severity": "ERROR",
+              "code": "U0001",
+              "message": "floating-point numbers are not in the bootstrap subset",
+              "file": "main.yv",
+              "line": 1,
+              "column": 25,
+              "end_line": 1,
+              "end_column": 29,
+              "primary": {
+                "file": "main.yv",
+                "start": 24,
+                "end": 28,
+                "line": 1,
+                "column": 25,
+                "end_line": 1,
+                "end_column": 29
+              },
+              "notes": [],
+              "fixes": []
+            }
+          ]
+        },
+        "stderr": ""
+      },
+      "before_legacy_text": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "main.yv:1:25: U0001: floating-point numbers are not in the bootstrap subset\n"
+      },
+      "after_expected": {
+        "exit": 0,
+        "document": {
+          "schema": "yavo-diagnostics/p0",
+          "frontend": "selfhost",
+          "diagnostic_mode": "first-error",
+          "file": "main.yv",
+          "source_sha256": "d40eb51e63d87f5861f684f7370c9a6376afa2c68d1df01cc523bc7c1b941c55",
+          "sources": [
+            {
+              "path": "main.yv",
+              "bytes": 33,
+              "sha256": "d40eb51e63d87f5861f684f7370c9a6376afa2c68d1df01cc523bc7c1b941c55"
+            }
+          ],
+          "error_count": 0,
+          "warning_count": 0,
+          "diagnostics": []
+        },
+        "stderr": ""
+      },
+      "after_legacy_text": {
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      }
+    }
+  ]
+}

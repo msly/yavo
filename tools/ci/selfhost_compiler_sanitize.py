@@ -267,6 +267,7 @@ def validate_json_diagnostics(bootstrap, compiler, stages, directory, command, b
         required_inputs = {str(harness.resolve()), str(compiler.resolve()), str((fixtures / "freeze.json").resolve()),
                            str(diagnostic_acceptance.PROMOTIONS.resolve()),
                            str(diagnostic_acceptance.PROMOTIONS53.resolve()),
+                           str(diagnostic_acceptance.PROMOTIONS62.resolve()),
                            str(diagnostic_acceptance.PRODUCT53.resolve()),
                            str(diagnostic_acceptance.PRODUCT53_C.resolve()),
                            str((supplement / "freeze.json").resolve()),

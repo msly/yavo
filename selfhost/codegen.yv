@@ -198,6 +198,41 @@ fn basic(reg: Registry, ts: Vec[Token], token: int, actual: Type, expected: Basi
 
 fn integerType(ty: Type) -> bool { return types.isInteger(ty.kind) }
 
+fn floatType(ty: Type) -> bool { return types.isFloat(ty.kind) }
+
+fn requireNumber(ts: Vec[Token], token: int, ty: Type) {
+    if !integerType(ty) && !floatType(ty) {
+        lexer.fail(ts, token, "E0001", "expected a numeric value")
+    }
+}
+
+// The C spelling of a float literal. An f32 literal rounds from the f64 value,
+// exactly as stage0 narrows it.
+fn floatLiteral(kind: BasicType, text: str) -> String {
+    if kind == .F32 { return support.join3("((float)", text, ")") }
+    return text.toString()
+}
+
+// An integer literal in a float context is that float.
+fn floatFromDigits(kind: BasicType, digits: str) -> String {
+    return floatLiteral(kind, support.join2(trimZeros(digits), ".0"))
+}
+
+fn floatOperator(op: str) -> str of static {
+    if op == "+" || op == "+=" { return "+" }
+    if op == "-" || op == "-=" { return "-" }
+    if op == "*" || op == "*=" { return "*" }
+    if op == "/" || op == "/=" { return "/" }
+    return ""
+}
+
+// IEEE arithmetic never panics; only the four basic operators are defined.
+fn floatOperation(ts: Vec[Token], token: int, op: str, left: str, right: str) -> String {
+    let c = floatOperator(op)
+    if c.len() == 0 { lexer.fail(ts, token, "E0001", "operator is not defined for floating-point values") }
+    return support.join5("(", left, support.join3(" ", c, " "), right, ")")
+}
+
 fn requireInteger(ts: Vec[Token], token: int, ty: Type) {
     if !integerType(ty) {
         lexer.fail(ts, token, "E0001", "expected an integer value")
@@ -991,6 +1026,11 @@ fn printValue(g: inout Generator, reg: Registry, ts: Vec[Token], token: int, arg
         }
         put(&g, arg.name)
         emit(&g, ");")
+    } else if floatType(arg.ty) {
+        if arg.ty.kind == .F32 { put(&g, "yv_out_f32") } else { put(&g, "yv_out_f64") }
+        put(&g, target)
+        put(&g, arg.name)
+        emit(&g, ");")
     } else if arg.ty.kind == .Bool {
         put(&g, "yv_out_bool")
         put(&g, target)
@@ -1015,7 +1055,7 @@ fn printValue(g: inout Generator, reg: Registry, ts: Vec[Token], token: int, arg
                 label.push(": ")
                 emit(&g, format("yv_out_bytes(&o_${output}, ${cString(label)}, ${label.len()});"))
                 let ty = types.variantField(reg, arg.ty, i, field).ty
-                if integerType(ty) || ty.kind == .Bool || stringLike(ty) || ty.kind == .StdError ||
+                if integerType(ty) || floatType(ty) || ty.kind == .Bool || stringLike(ty) || ty.kind == .StdError ||
                     (ty.kind == .Named && reg.entries[ty.decl].kind == .Enum) {
                     printValue(&g, reg, ts, token, Value{ty: ty, name: matchField(reg, arg.ty, i, field, arg.name)}, output)
                 } else {
@@ -1031,25 +1071,23 @@ fn printValue(g: inout Generator, reg: Registry, ts: Vec[Token], token: int, arg
     }
 }
 
-fn interpolationSpec(ts: Vec[Token], token: int, spec: int) {
-    if spec < 0 { return }
+// The number of fixed decimals for a `:.N` specifier on a float, or -1 without a specifier.
+fn interpolationSpec(ts: Vec[Token], token: int, spec: int, ty: Type) -> int {
+    if spec < 0 { return -1 }
     let text = ts[spec].text.clone()
-    if text.len() >= 2 && text.len() <= 3 && text[0] == '.' {
-        var digits = true
-        var places = 0
-        var i = 1
-        while i < text.len() {
-            if text[i] < '0' || text[i] > '9' { digits = false } else {
-                places = places * 10 + int(text[i]) - int('0')
-            }
-            i += 1
+    var digits = text.len() >= 2 && text.len() <= 3 && text[0] == '.'
+    var places = 0
+    var i = 1
+    while digits && i < text.len() {
+        if text[i] < '0' || text[i] > '9' { digits = false } else {
+            places = places * 10 + int(text[i]) - int('0')
         }
-        if digits {
-            if places > 17 { lexer.fail(ts, token, "E0001", "at most 17 decimal places can be printed") }
-            lexer.fail(ts, token, "E0001", "fixed-decimal formatting requires a float")
-        }
+        i += 1
     }
-    lexer.fail(ts, token, "U0001", "this format specifier is not supported")
+    if !digits { lexer.fail(ts, token, "U0001", "this format specifier is not supported") }
+    if places > 17 { lexer.fail(ts, token, "E0001", "at most 17 decimal places can be printed") }
+    if !floatType(ty) { lexer.fail(ts, token, "E0001", "fixed-decimal formatting requires a float") }
+    return places
 }
 
 // Keep only the write in the returned string. Operand evaluation remains in
@@ -1058,7 +1096,7 @@ fn outputValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regist
     let token = p.expressions[id].token
     let evaluatedArg = emitExpr(&g, p, ts, &reg, id)
     let arg = derefValue(g, reg, evaluatedArg)
-    interpolationSpec(ts, token, spec)
+    let places = interpolationSpec(ts, token, spec, arg.ty)
     if stringLike(arg.ty) { for held in borrowRoots(g, arg) { g.locks.push(held) } }
     var value = copyValue(arg)
     if arg.ty.kind == .String {
@@ -1067,7 +1105,11 @@ fn outputValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regist
         value = scalar(&g, .Str, view(arg))
     }
     let before = take(&g.out)
-    printValue(&g, reg, ts, token, value, output)
+    if places >= 0 {
+        emit(&g, format("yv_out_fixed(&o_${output}, (double)${value.name}, ${places});"))
+    } else {
+        printValue(&g, reg, ts, token, value, output)
+    }
     let writes = take(&g.out)
     g.out = before
     return writes
@@ -1243,7 +1285,7 @@ fn minMaxValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regist
         let hint = operandHint(reg, lhs.ty, expected)
         rhs = emitReadContext(&g, p, ts, &reg, right, hint)
     }
-    requireInteger(ts, e.token, lhs.ty)
+    requireNumber(ts, e.token, lhs.ty)
     require(reg, ts, e.token, rhs.ty, lhs.ty)
     var op = "<"
     if ts[e.token].text == "max" { op = ">" }
@@ -1257,6 +1299,20 @@ fn callValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry
         lexer.fail(ts, e.token, "E0001", "a local value cannot be called as a function")
     }
     let index = functionIndex(g, p, ts, e.token)
+    let floatTarget = types.floatKind(name)
+    if index < 0 && floatTarget != .Unknown {
+        if e.argCount != 1 {
+            lexer.fail(ts, e.token, "E0012", "a float conversion requires one argument")
+        }
+        let argId = p.lists[e.argStart]
+        // An integer literal argument is the float itself; `f32(x)` types a float literal as f32.
+        let arg = emitRead(&g, p, ts, &reg, argId, types.primitive(floatTarget))
+        if !integerType(arg.ty) && !floatType(arg.ty) {
+            lexer.fail(ts, p.expressions[argId].token, "E0001", "cannot convert this value to a float")
+        }
+        if arg.ty.kind == floatTarget { return copyValue(arg) }
+        return scalar(&g, floatTarget, support.join5("((", types.cType(types.primitive(floatTarget)), ")", arg.name, ")"))
+    }
     let conversionTarget = types.integerKind(name)
     if index < 0 && conversionTarget != .Unknown {
         if e.argCount != 1 {
@@ -1265,6 +1321,11 @@ fn callValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry
         // Conversion arguments have no destination context: byte(256) is a
         // checked run-time conversion, unlike a byte-annotated literal.
         let arg = emitRead(&g, p, ts, &reg, p.lists[e.argStart], types.primitive(.Unknown))
+        if floatType(arg.ty) {
+            // Truncates toward zero; NaN and values outside the target panic at run time.
+            let converter = support.join3("yv_f2i_", types.integerSuffix(conversionTarget), "((double)")
+            return scalar(&g, conversionTarget, support.join5(converter, arg.name, ", ", lineColumn(ts, e.token), ")"))
+        }
         requireInteger(ts, e.token, arg.ty)
         if arg.ty.kind == conversionTarget { return copyValue(arg) }
         let helper = support.join5("yv_conv_", types.integerSuffix(arg.ty.kind), "_",
@@ -1277,6 +1338,11 @@ fn callValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry
         // Context guides byte literals, but Optional/Result wrapping belongs to
         // the outer assignment or argument boundary, not this operand.
         let arg = emitReadContext(&g, p, ts, &reg, argId, expected)
+        if floatType(arg.ty) {
+            var function = "fabs"
+            if arg.ty.kind == .F32 { function = "fabsf" }
+            return scalar(&g, arg.ty.kind, support.join4(function, "(", arg.name, ")"))
+        }
         requireInteger(ts, p.expressions[argId].token, arg.ty)
         if !types.integerSigned(arg.ty.kind) { return copyValue(arg) }
         let negated = support.join5(support.join3("yv_neg_", types.integerSuffix(arg.ty.kind), "("), arg.name, ", ",
@@ -1955,14 +2021,39 @@ fn storeSources(g: inout Generator, reg: Registry, ts: Vec[Token], token: int, r
 }
 
 fn standardModule(g: Generator, p: Program, ts: Vec[Token], receiver: Expression) -> int {
-    // 1: os, 2: fs, 3: String, 4: io, 5: process; 0 otherwise.
+    // 1: os, 2: fs, 3: String, 4: io, 5: process, 6: math; 0 otherwise.
     if receiver.kind != .Name || localIndex(g, ts, receiver.token) >= 0 { return 0 }
     if ts[receiver.token].text == "os" && p.files[g.file].importsOs { return 1 }
     if ts[receiver.token].text == "fs" && p.files[g.file].importsFs { return 2 }
     if ts[receiver.token].text == "String" { return 3 }
     if ts[receiver.token].text == "io" && p.files[g.file].importsIo { return 4 }
     if ts[receiver.token].text == "process" && p.files[g.file].importsProcess { return 5 }
+    if ts[receiver.token].text == "math" && p.files[g.file].importsMath { return 6 }
     return 0
+}
+
+// std/math: f64 functions over the C library; arguments are f64 (integer literals convert).
+fn mathCall(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, e: Expression) -> Value {
+    let name = ts[e.token].text.clone()
+    var arity = 1
+    if name == "pow" {
+        arity = 2
+    } else if name != "sqrt" && name != "floor" && name != "ceil" && name != "round" {
+        lexer.fail(ts, e.token, "U0001", "this math function is outside the selfhost subset")
+    }
+    if e.argCount != arity { lexer.fail(ts, e.token, "E0012", "wrong number of function arguments") }
+    let f64Type = types.primitive(.F64)
+    var args = String{}
+    var i = 0
+    while i < arity {
+        let argId = p.lists[e.argStart + i]
+        let arg = emitExpected(&g, p, ts, &reg, argId, f64Type)
+        require(reg, ts, p.expressions[argId].token, arg.ty, f64Type)
+        if i > 0 { args.push(", ") }
+        args.push(arg.name)
+        i += 1
+    }
+    return scalar(&g, .F64, support.join4(name, "(", args, ")"))
 }
 
 fn osCall(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, e: Expression) -> Value {
@@ -2018,7 +2109,7 @@ fn sortValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry
     if e.argCount != 0 { lexer.fail(ts, e.token, "E0012", "sort takes no arguments") }
     if target.ty.kind != .Vec { lexer.fail(ts, e.token, "U0001", "sort requires a Vec in this subset") }
     let elem = types.element(reg, target.ty)
-    if elem.kind == .Bool || elem.kind == .Named {
+    if elem.kind == .Bool || elem.kind == .Named || floatType(elem) {
         lexer.fail(ts, e.token, "E0501", "this vector element type cannot be ordered")
     }
     if !types.isInteger(elem.kind) && elem.kind != .String {
@@ -2048,7 +2139,7 @@ fn comparatorExpression(g: Generator, p: Program, ts: Vec[Token], id: int,
         }
         return
     }
-    if e.kind == .Number || e.kind == .Byte || e.kind == .Boolean || e.kind == .Text { return }
+    if e.kind == .Number || e.kind == .Float || e.kind == .Byte || e.kind == .Boolean || e.kind == .Text { return }
     if e.kind == .Paren || e.kind == .Unary || e.kind == .Field {
         comparatorExpression(g, p, ts, e.left, first, second, depth + 1)
         return
@@ -2294,6 +2385,7 @@ fn methodValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regist
     let operation = standardCallOp(module, name)
     if operation > 0 { return standardCallValue(&g, p, ts, &reg, e, module, operation) }
     if module == 1 { return osCall(&g, p, ts, &reg, e) }
+    if module == 6 { return mathCall(&g, p, ts, &reg, e) }
     if module == 2 || module == 4 || module == 5 {
         lexer.fail(ts, e.token, "U0001", "this standard function is outside the selfhost subset")
     }
@@ -2405,7 +2497,7 @@ fn methodValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regist
     }
     if stringLike(base.ty) {
         if name == "startsWith" || name == "endsWith" || name == "contains" || name == "find" ||
-            name == "split" || name == "parseInt" || name == "trim" || name == "lines" || name == "fields" {
+            name == "split" || name == "parseInt" || name == "parseFloat" || name == "trim" || name == "lines" || name == "fields" {
             return textQuery(&g, p, ts, &reg, e, base)
         }
         if name == "len" || (name == "toString" && base.ty.kind == .Str) ||
@@ -2431,6 +2523,9 @@ fn methodValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regist
             // A cloned Vec[str] owns new storage; its elements keep their sources.
             let copied = typedValue(&g, reg, base.ty, cloned)
             return withBorrow(reg, copied, base)
+        }
+        if name == "contains" && types.isFloat(types.element(reg, base.ty).kind) {
+            lexer.fail(ts, e.token, "E0501", "floating-point values cannot be compared, so contains cannot be used")
         }
         lexer.fail(ts, e.token, "U0001", "vector method is outside the selfhost subset")
     }
@@ -2595,7 +2690,7 @@ fn mapQuery(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry,
 // local's own slot is guarded too, which stage0 decides by its loans (U0001 here).
 fn textQuery(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, e: Expression, base: Value) -> Value {
     let name = ts[e.token].text.clone()
-    let wantsArgument = name != "parseInt" && name != "trim" && name != "lines" && name != "fields"
+    let wantsArgument = name != "parseInt" && name != "parseFloat" && name != "trim" && name != "lines" && name != "fields"
     var arity = 0
     if wantsArgument { arity = 1 }
     if e.argCount != arity {
@@ -2648,6 +2743,15 @@ fn textQuery(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry
         if base.ty.kind == .String { state = storageBorrow(&g, base) }
         let derived = derivedBorrow(&g, reg, base.ty, result.ty, state)
         return applyBorrow(reg, result, derived)
+    }
+    if name == "parseFloat" {
+        let floatOptional = types.optional(&reg, ts, e.token, types.primitive(.F64))
+        let parsed = typedValue(&g, reg, floatOptional, format("(${types.cType(floatOptional)}){0}"))
+        let m = g.counter
+        g.counter += 1
+        emit(&g, format("double n_${m} = 0;"))
+        emit(&g, format("if (yv_str_parse_float(${text}, &n_${m})) { ${parsed.name}.has = true; ${parsed.name}.val = n_${m}; }"))
+        return parsed
     }
     let ty = types.optional(&reg, ts, e.token, types.primitive(.Int))
     let result = typedValue(&g, reg, ty, format("(${types.cType(ty)}){0}"))
@@ -3094,7 +3198,7 @@ fn catchValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registr
 // owners or side effects, but their checked arithmetic can still panic.
 fn untypedInteger(p: Program, ts: Vec[Token], id: int) -> bool {
     let e = p.expressions[id]
-    if e.kind == .Number { return true }
+    if e.kind == .Number || e.kind == .Float { return true }
     if e.kind == .Paren { return untypedInteger(p, ts, e.left) }
     if e.kind == .Unary && ts[e.token].text == "-" {
         return untypedInteger(p, ts, e.left)
@@ -3107,7 +3211,7 @@ fn untypedInteger(p: Program, ts: Vec[Token], id: int) -> bool {
 }
 
 fn operandHint(reg: Registry, ty: Type, fallback: Type) -> Type {
-    if integerType(ty) || (ty.kind == .Named && reg.entries[ty.decl].kind == .Enum) {
+    if integerType(ty) || floatType(ty) || (ty.kind == .Named && reg.entries[ty.decl].kind == .Enum) {
         return ty
     }
     return fallback
@@ -3190,6 +3294,9 @@ fn binaryValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regist
             lexer.fail(ts, e.token, "E0501", "this aggregate does not implement the required comparison")
         }
         return scalar(&g, .Bool, support.join5("(", lhs.name, support.join3(" ", op, " "), rhs.name, ")"))
+    }
+    if floatType(lhs.ty) {
+        return scalar(&g, lhs.ty.kind, floatOperation(ts, e.token, op, lhs.name, rhs.name))
     }
     requireInteger(ts, e.token, lhs.ty)
     let code = integerOperation(ts, e.token, lhs.ty.kind, op, lhs.name, rhs.name)
@@ -3809,6 +3916,11 @@ fn fieldValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registr
     if baseExpr.kind == .Name && localIndex(g, ts, baseExpr.token) < 0 {
         let limitKind = types.integerKind(ts[baseExpr.token].text)
         if limitKind != .Unknown { return integerLimit(&g, ts, e, limitKind) }
+        if ts[baseExpr.token].text == "math" && p.files[g.file].importsMath {
+            if ts[e.token].text == "pi" { return scalar(&g, .F64, "3.141592653589793") }
+            if ts[e.token].text == "e" { return scalar(&g, .F64, "2.718281828459045") }
+            lexer.fail(ts, e.token, "U0001", "this math member is outside the selfhost subset")
+        }
     }
     let builtin = builtinReceiverType(g, p, ts, reg, baseExpr)
     if builtin.kind == .StdError {
@@ -4092,6 +4204,14 @@ fn expressionValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Re
         useMap(&g, expected)
         return typedValue(&g, reg, expected, "(yv_map){0}")
     }
+    if e.kind == .Float {
+        var floatKind: BasicType = .F64
+        if expected.kind == .F32 { floatKind = .F32 }
+        return scalar(&g, floatKind, floatLiteral(floatKind, ts[e.token].text))
+    }
+    if e.kind == .Number && floatType(expected) {
+        return scalar(&g, expected.kind, floatFromDigits(expected.kind, ts[e.token].text))
+    }
     if e.kind == .Number {
         // The context types the literal; its digits are compared as text so that
         // u64 values above the int range need no wider integer.
@@ -4138,6 +4258,10 @@ fn expressionValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Re
         }
         let child = p.expressions[unparenthesized(p, e.left)]
         let minus = ts[e.token].text == "-"
+        if minus && child.kind == .Number && floatType(expected) {
+            // -N in a float context is the negated float literal (including -0.0).
+            return scalar(&g, expected.kind, support.join3("(-", floatFromDigits(expected.kind, ts[child.token].text), ")"))
+        }
         if minus && child.kind == .Number && types.isInteger(expected.kind) &&
             !types.integerSigned(expected.kind) {
             // Only -0 is an unsigned literal.
@@ -4162,6 +4286,7 @@ fn expressionValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Re
             basic(reg, ts, e.token, arg.ty, .Bool)
             return scalar(&g, .Bool, support.join3("(!", arg.name, ")"))
         }
+        if floatType(arg.ty) { return scalar(&g, arg.ty.kind, support.join3("(-", arg.name, ")")) }
         // Unsigned and non-integer operands report the same type mismatch as before.
         if !types.integerSigned(arg.ty.kind) { basic(reg, ts, e.token, arg.ty, .Int) }
         return scalar(&g, arg.ty.kind, support.join5(support.join3("yv_neg_", types.integerSuffix(arg.ty.kind), "("),
@@ -4958,6 +5083,11 @@ fn emitStatement(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regi
             if target.indexed {
                 target = placeOf(&g, p, ts, &reg, s.target, 0)
                 checkPlaceAccess(&g, ts, target, s.token)
+            }
+            if floatType(target.ty) {
+                let floatCode = floatOperation(ts, s.token, ts[s.token].text, target.name, rhs.name)
+                emit(&g, format("${target.name} = ${floatCode};"))
+                return Flow{}
             }
             requireInteger(ts, s.token, target.ty)
             let code = integerOperation(ts, s.token, target.ty.kind, ts[s.token].text, target.name, rhs.name)

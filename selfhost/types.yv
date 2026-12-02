@@ -119,6 +119,17 @@ pub fn isInteger(kind: BasicType) -> bool {
         kind == .U16 || kind == .U32 || kind == .U64
 }
 
+pub fn isFloat(kind: BasicType) -> bool {
+    return kind == .F64 || kind == .F32
+}
+
+// Unknown when the name is not a float type spelling.
+pub fn floatKind(name: str) -> BasicType {
+    if name == "f64" { return .F64 }
+    if name == "f32" { return .F32 }
+    return .Unknown
+}
+
 // Unknown when the name is not an integer type spelling.
 pub fn integerKind(name: str) -> BasicType {
     if name == "int" || name == "i64" { return .Int }
@@ -196,7 +207,7 @@ pub fn integerLimitStem(kind: BasicType) -> str of static {
 // Language defaults are a top-level property, not recursive C zeroability.
 // In particular, Optional always defaults to none, independently of its child.
 pub fn hasDefault(ty: Type) -> bool {
-    return isInteger(ty.kind) || ty.kind == .Bool ||
+    return isInteger(ty.kind) || isFloat(ty.kind) || ty.kind == .Bool ||
         ty.kind == .String || ty.kind == .Vec || ty.kind == .Optional ||
         ty.kind == .Map || ty.kind == .Set
 }
@@ -367,6 +378,8 @@ pub fn cType(t: Type) -> String {
     if t.kind == .U16 { return "uint16_t".toString() }
     if t.kind == .U32 { return "uint32_t".toString() }
     if t.kind == .U64 { return "uint64_t".toString() }
+    if t.kind == .F64 { return "double".toString() }
+    if t.kind == .F32 { return "float".toString() }
     if t.kind == .Bool { return "bool".toString() }
     if t.kind == .Str { return "yv_str".toString() }
     if t.kind == .String { return "yv_string".toString() }
@@ -465,6 +478,8 @@ pub fn describe(reg: Registry, ts: Vec[Token], t: Type) -> String {
     if t.kind == .Int { return "int".toString() }
     if t.kind == .Byte { return "byte".toString() }
     if isInteger(t.kind) { return integerSuffix(t.kind).toString() }
+    if t.kind == .F64 { return "f64".toString() }
+    if t.kind == .F32 { return "f32".toString() }
     if t.kind == .Bool { return "bool".toString() }
     if t.kind == .Str { return "str".toString() }
     if t.kind == .String { return "String".toString() }
@@ -1227,13 +1242,16 @@ fn defaultKind(p: Program, ts: Vec[Token], initial: int) -> BasicType {
     var id = initial
     while p.expressions[id].kind == .Paren { id = p.expressions[id].left }
     let e = p.expressions[id]
-    if e.kind == .Number || e.kind == .Byte { return .Int }
+    if e.kind == .Number { return .Int }
+    if e.kind == .Byte { return .Byte }
+    if e.kind == .Float { return .F64 }
     if e.kind == .Boolean { return .Bool }
     if e.kind == .Text { return .String }
     if e.kind == .None { return .Optional }
     if e.kind == .Vector && e.argCount == 0 && e.elementKind == .Unknown { return .Vec }
     if e.kind == .EmptyMap { return .Map }
     if e.kind == .Unary && ts[e.token].text == "-" && p.expressions[e.left].kind == .Number { return .Int }
+    if e.kind == .Unary && ts[e.token].text == "-" && p.expressions[e.left].kind == .Float { return .F64 }
     lexer.fail(ts, p.expressions[initial].token, "E0001", "a field default must be a constant literal")
     return .Unknown
 }
@@ -1244,7 +1262,9 @@ fn checkDefault(p: Program, reg: Registry, ts: Vec[Token], item: Field) {
     var target = item.ty
     if target.kind == .Optional { target = element(reg, target) }
     var fits = false
-    if literal == .Int { fits = isInteger(target.kind)
+    if literal == .Int { fits = isInteger(target.kind) || isFloat(target.kind)
+    } else if literal == .Byte { fits = isInteger(target.kind)
+    } else if literal == .F64 { fits = isFloat(target.kind)
     } else if literal == .Bool { fits = target.kind == .Bool
     } else if literal == .String { fits = target.kind == .String
     } else if literal == .Optional { fits = item.ty.kind == .Optional

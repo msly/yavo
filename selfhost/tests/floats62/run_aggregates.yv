@@ -1,0 +1,71 @@
+struct Acc { total: f64 = 0, n: i32 = 0, scale: f32 = 1 }
+struct Wrap { inner: Acc, tag: f64 }
+enum Num { I(v: i64), F(v: f64) }
+
+fn half(x: f64) -> f64 { return x / 2 }
+fn one() -> f64 { return 1 }
+fn neg() -> f32 { return -2 }
+fn maybe(x: f64) -> ?f64 {
+    if x < 0.0 { return none }
+    return x * 2.0
+}
+fn pick(a: f64, b: f64, first: bool) -> f64 {
+    if first { return a }
+    return b
+}
+fn takeIt(a: Acc) -> f64 { return a.total + f64(a.scale) }
+fn describe(n: Num) -> f64 {
+    match n {
+        Num.I(v) => { return f64(v) }
+        Num.F(v) => { return v }
+    }
+}
+fn bump(a: inout Acc, by: f64) {
+    a.total += by
+    a.n += 1
+}
+
+fn main() {
+    var a = Acc{}
+    println(a.total)
+    println(a.scale)
+    bump(&a, 2.5)
+    bump(&a, 1)
+    println(a.total)
+    println(a.n)
+    a.scale = 0.5
+    a.scale *= 4
+    println(a.scale)
+    println(takeIt(a))
+    let w = Wrap{inner: Acc{total: 9}, tag: 3}
+    println(w.inner.total + w.tag)
+    println(half(5))
+    println(one())
+    println(neg())
+    println(maybe(2.0) ?? -1.0)
+    println(maybe(-2.0) ?? -1.0)
+    if let v = maybe(4.0) { println(v) }
+    if let v = maybe(-4.0) { println(v) } else { println("none") }
+    println(pick(1, 2, false))
+    println(describe(Num.I(v: 7)))
+    println(describe(Num.F(v: 7.25)))
+    var xs: Vec[f64] = []
+    xs.push(1)
+    xs.push(2.5)
+    xs[0] += 1.5
+    xs[1] *= 2
+    println(xs[0] + xs[1])
+    var total = 0.0
+    var i = 0
+    while i < xs.len() {
+        total += xs[i]
+        i += 1
+    }
+    println(total)
+    let t = (1.5, 2)
+    println(t.0 * f64(t.1))
+    let c: f64 = 2 * 3
+    let d: f32 = 0.1 + 0.2
+    println(c)
+    println(d)
+}
