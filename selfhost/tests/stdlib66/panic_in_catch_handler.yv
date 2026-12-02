@@ -1,0 +1,9 @@
+use std/fs
+
+fn main() {
+    println("reading")
+    let text = fs.readText("/nonexistent/definitely/missing.txt") catch _ {
+        panic("cannot read input")
+    }
+    println(text)
+}

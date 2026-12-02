@@ -1,0 +1,26 @@
+use std/io
+
+fn upperLines() -> Vec[String] ! io.Error {
+    var out: Vec[String] = []
+    while let line = try io.readLine() {
+        out.push(line.toUpper())
+    }
+    return out
+}
+
+fn main() {
+    let first = io.readLine() catch _ {
+        println("failed")
+        return
+    }
+    match first {
+        some(line) => println("got ${line}")
+        none => println("eof")
+    }
+    let lines = upperLines() catch _ {
+        println("error")
+        return
+    }
+    for line in lines { println(line) }
+    println(lines.len())
+}

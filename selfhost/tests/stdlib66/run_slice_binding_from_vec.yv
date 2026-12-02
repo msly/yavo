@@ -1,0 +1,28 @@
+fn total(xs: []int) -> int {
+    var t = 0
+    for x in xs { t += x }
+    return t
+}
+
+struct Bag {
+    items: Vec[int]
+}
+
+fn first(b: Bag) -> int {
+    let v: []int = b.items
+    return v[0]
+}
+
+fn main() {
+    var xs = [5, 3, 9, 1, 3]
+    xs.sort()
+    let view: []int = xs
+    println("${view.len()} ${view[1]} ${total(view)}")
+    var names: Vec[String] = []
+    names.push("a".toString())
+    names.push("b".toString())
+    let named: []String = names
+    println("${named.len()} ${named[1]}")
+    let b = Bag{items: [4, 5]}
+    println(first(b))
+}

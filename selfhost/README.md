@@ -727,8 +727,8 @@ diagnostic data and multi-error recovery remain future work.
 | --- | --- |
 | Files | Source modules via leading `use a`, `use a/b`, `use a/{b, c}`; per-file imports and top-level `pub`, cyclic imports, qualified functions and original source locations; standard fs/io/os/process imports and the supported std/collections Heap API; standard/user import alias conflicts are E0011; required entry `fn main()` |
 | Types | `i8`/`i16`/`i32`/`i64`/`u8`/`u16`/`u32`/`u64` (`int` is `i64`, `byte` is `u8`), `bool`, borrowed `str`, owned `String`, supported scalar/str/String/named vectors and `Vec[Vec[int]]`, unit return; nominal structs, Copy/owned user enums, four nominal standard Error enums, prelude Utf8Error, flat tuples including String, supported `T ! E` results, and Optional scalar/String/named/flat-tuple payloads |
-| String | Empty construction, str.toString, len, clone, push, output, String/str comparison, UTF-8/NUL; byte indexing; startsWith/endsWith/contains/find/split/parseInt/trim/lines/fields |
-| Vec | Typed empty construction, empty/nonempty literals including Vec[byte] and Vec[Vec[int]], len, consuming push, reserve, recursive clone/drop; stable in-place int/String sort; `join` on text elements and `contains` on integer/bool/byte/text elements (Vec, slices and `os.args()`); range slices `v[a..b]`; pop for supported Copy or owned String/named elements; checked Copy reads/writes and nested-int-vector places; expression-local owned-element access and the restricted slice-parameter aliases described below |
+| String | Empty construction, str.toString, len, clone, push, output, String/str comparison, UTF-8/NUL; byte indexing; startsWith/endsWith/contains/find/split/parseInt/trim/lines/fields; `toLower`/`toUpper` (ASCII and Unicode case mapping, new `String`) |
+| Vec | Typed empty construction, empty/nonempty literals including Vec[byte] and Vec[Vec[int]], len, consuming push, reserve, recursive clone/drop; stable in-place int/str/String sort; slice `toVec` of Copy elements; `join` on text elements and `contains` on integer/bool/byte/text elements (Vec, slices and `os.args()`); range slices `v[a..b]`; pop for supported Copy or owned String/named elements; checked Copy reads/writes and nested-int-vector places; expression-local owned-element access and the restricted slice-parameter aliases described below |
 | Map | Map[String, V] with Copy values (all numeric scalars, bool, byte) or owned values (String, Vec, Set, nested Map, named structs/enums, flat tuples); contextual [:], consuming set (replaced values are dropped), has/get/getMut/remove/len/clone, getCopy for Copy values, locals/parameters/returns/fields and read-only two-binding traversal; non-empty literals are U0001 |
 | Set | Set[String], empty []/[:]/Set[String]{}, consuming add, has/remove, len/clone; locals, parameters, returns, fields and Result payloads; read-only `for x in s` in insertion order |
 | Heap | `Heap[(String, int)].by((a, b) => expression)` after `use std/collections`; pure capture-free comparator, consuming push, owning pop, len, whole-value moves and recursive cleanup; locals, ordinary/sink/inout parameters and returns |
@@ -742,13 +742,13 @@ diagnostic data and multi-error recovery remain future work.
 | Closures | Closure literals `(a, b) => expr`, `(a: T) => { ... }` as the argument of `v.sortBy(...)`, `m.update(key, init, ...)` and `Heap.by`; typed or untyped parameters, expression or block bodies, read-only captures of outer locals; `sortBy` is a stable sort whose closure says whether `a` goes before `b`; `Map[String, int/bool/byte].update` starts a missing key at `init` and then applies the closure; stored, returned, passed-by-name and escaping closures and closures that rebind a captured name are U0001; `Ordering`/`totalCmp` are not implemented |
 | Results | User-function `T ! E` and complete Results from the ten supported fallible standard calls; contextual `ok(value)`/`err(error)`, implicit success wrapping, `try`, terminating `catch name { ... }`/`catch _ { ... }`; standard Error/Utf8Error and supported owned String/Vec/Map/Set/struct payloads, with cleanup on propagation |
 | Optionals | `?T` for int/byte/bool/String/named types/flat tuples including String; some/none/wrapping, tag queries, lazy coalesce and terminating fallbacks; if-let borrows an existing owned payload or moves a temporary payload; while-let supports temporary owning Optional values; nested match shares the enum/Result pattern checker |
-| Read-only slices | Supported scalar/str/String/named element slices, including owned structs; range slices `v[a..b]` of vectors, slices and `os.args()` (also bound to locals); Vec-to-slice borrowing, read-only traversal and indexed access; direct owned-struct slice parameters support inferred aliases and alias chains, while persistent String-element aliases remain U0001 |
+| Read-only slices | Supported scalar/str/String/named element slices, including owned structs; range slices `v[a..b]` of vectors, slices and `os.args()` (also bound to locals); Vec-to-slice borrowing (also an annotated local `let s: []T = v` that keeps `v` borrowed while `s` is used), `s.toVec()` for Copy elements, read-only traversal and indexed access; direct owned-struct slice parameters support inferred aliases and alias chains, while persistent String-element aliases remain U0001 |
 | Text slices | `s[start..end]` on str/String with int bounds and P-INDEX/P-STR-BOUNDARY checks; views of owned values may be bound locally while their owner stays unchanged; escaping the owner scope remains rejected |
-| Standard calls | `take(&place)` for String/Vec places; `os.args()`, `os.exit(code)` and static `os.host()`; `io.readAll`, `fs.readText`, `fs.writeNewText`, `String.fromUtf8`, `os.env`, `fs.tempDir/removeFile/removeDir/sameFile` and `process.run` return full typed Results, supporting saved values, return, try and named/discard catch |
+| Standard calls | `take(&place)` for String/Vec places; `os.args()`, `os.exit(code)` and static `os.host()`; `io.readAll`, `io.readLine` (`Result[?String, io.Error]`, `none` at end of input), `fs.readText`, `fs.writeNewText`, `fs.writeText`, `String.fromUtf8`, `os.env`, `fs.tempDir/removeFile/removeDir/sameFile` and `process.run` return full typed Results, supporting saved values, return, try and named/discard catch; `io.readLine` and `fs.writeText` are the two additions of batch stdlib66 |
 | Locals | `let`/`var`, inferred or explicit types, assignment and arithmetic compound assignment; active locals cannot be shadowed |
 | Control flow | if/else-if/else, if-let and supported while-let; shared user-enum/standard-Error/Optional/Result match expressions/statements with nested payload patterns, plus scalar wildcard/bind; while/loop; int/byte half-open range for; one/two-binding read-only Vec/slice/args traversal and two-binding Map traversal; fresh per-iteration owning payloads, break/continue/return cleanup and return-path checks |
 | Expressions | Parentheses, signed unary minus, boolean not, checked fixed-width integer arithmetic, wrapping arithmetic, bit operations/shifts, contextual integer arithmetic, equality/order, short-circuit boolean operators |
-| Builtins | Single-argument `print`/`println`/`eprintln` as direct statements including decimal byte output, `assert(bool)`, explicit `T(x)` conversions and `T.wrap(x)` for every integer type, `T.min`/`T.max`, checked `abs` on signed types, identity `abs` on unsigned types and matching-integer `min`/`max`; user functions take precedence over assert/abs/min/max preludes |
+| Builtins | `print`/`println`/`eprintln` with one argument as direct statements including decimal byte output (`println()`/`eprintln()` with no argument print an empty line; `print()` and two arguments are E0012), `assert(cond)` and `assert(cond, message)` (the message is evaluated only when the condition fails, any printable value), `panic(message)` (exactly one argument, never returns, P-PANIC), explicit `T(x)` conversions and `T.wrap(x)` for every integer type, `T.min`/`T.max`, checked `abs` on signed types, identity `abs` on unsigned types and matching-integer `min`/`max`; user functions take precedence over assert/abs/min/max preludes |
 | Ownership | Consuming bindings/assignment/construction/returns and sink calls; moved-value checking, read-only parameters/aliases, argument staging, indexed-receiver exclusive access and root-based receiver protection |
 | Runtime behavior | Checked arithmetic/panic/output, ordered evaluation, moved-source zeroing and cleanup on scope/statement/control-flow exits |
 
@@ -1100,6 +1100,35 @@ expression comparator; block bodies and typed parameters stay U0001.
 
 `Ordering` and `totalCmp` are **not** part of this batch. They need a built-in
 enum and, for user types, the `Ord` interface, so they wait for interfaces.
+
+### Output, assert messages and panic
+
+`println()` and `eprintln()` with no argument write a bare newline; `print()` and
+`println("a", "b")` stay E0012. `assert(cond, message)` builds its message only
+when `cond` fails, and the message may be any printable value, including a text
+value computed by a call; a failed assertion reports `P-ASSERT` at the call.
+`panic(message)` takes exactly one argument (E0012 otherwise), reports
+`P-PANIC` with the same `yavo panic [CAT] at file:line:col: msg` layout, and is a
+never-returning call: like `os.exit` it ends a statement block, so a
+value-returning function may finish with it and a `catch` handler may end with
+it. `let x = panic(...)` is not accepted (U0001 here, E0001 in stage0).
+
+`s.toLower()` and `s.toUpper()` return a new `String` using the runtime case
+mapping (ASCII and non-ASCII); arguments are E0012.
+
+`io.readLine()` needs `use std/io` (otherwise E0010) and returns
+`Result[?String, io.Error]`: `ok(some(line))` without the line terminator,
+`ok(none)` at end of input, `err(...)` for read failures. `fs.writeText(path,
+text)` creates or truncates the file and returns a unit Result. The
+`Result[?String, io.Error]` layout is only instantiated by programs that call
+`io.readLine`, so previously accepted programs keep byte-identical C.
+
+`s.toVec()` on a slice of Copy elements returns an independent `Vec`; String
+elements are E0001, Vec receivers are U0001 like stage0, and elements that
+themselves borrow are U0001. A local slice may now be bound from a Vec when the
+annotation is explicit (`let s: []int = v`): the Vec stays borrowed while `s` is
+used later, a slice of a temporary or a call result is E0305, and mutating or
+moving the Vec while `s` is live is E0102.
 
 ### Integer builtins
 

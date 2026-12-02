@@ -3731,19 +3731,21 @@
     },
     {
       "id": "unsupported_println_zero",
-      "kind": "unsupported",
-      "diagnostic": "U0001",
-      "reason": "Zero-argument newline output is valid in stage0 but is not added to the selfhost subset in this formatting batch.",
+      "kind": "run",
       "file": "unsupported/unsupported_println_zero.yv",
-      "batch": "format-interpolation"
+      "batch": "stdlib66",
+      "stdout": "\n",
+      "stderr": "",
+      "source_sha256": "3393e8238d75348322681dcc4d1e8fbce55a1980fc44bc7129c28c12a8be9794"
     },
     {
       "id": "unsupported_eprintln_zero",
-      "kind": "unsupported",
-      "diagnostic": "U0001",
-      "reason": "Zero-argument newline output is valid in stage0 but is not added to the selfhost subset in this formatting batch.",
+      "kind": "run",
       "file": "unsupported/unsupported_eprintln_zero.yv",
-      "batch": "format-interpolation"
+      "batch": "stdlib66",
+      "stdout": "",
+      "stderr": "\n",
+      "source_sha256": "a963bdc37361bf2eca5816749eb8e0ee94b7e1d9085be6994256e26026b005a4"
     },
     {
       "id": "format_optional",
@@ -4523,9 +4525,12 @@
     },
     {
       "id": "slice_local_from_vec",
-      "kind": "unsupported",
-      "diagnostic": "U0001",
-      "file": "unsupported/slice_local_from_vec.yv"
+      "kind": "run",
+      "file": "unsupported/slice_local_from_vec.yv",
+      "batch": "stdlib66",
+      "stdout": "2\n",
+      "stderr": "",
+      "source_sha256": "c52091155e97ec74db5739f6482c199ab72d154ba4470777ce61d3e5dae6d1ba"
     },
     {
       "id": "slice_result_from_owned_vec",
@@ -4556,9 +4561,12 @@
     },
     {
       "id": "slice_to_vec",
-      "kind": "unsupported",
-      "diagnostic": "U0001",
-      "file": "unsupported/slice_to_vec.yv"
+      "kind": "run",
+      "file": "unsupported/slice_to_vec.yv",
+      "batch": "stdlib66",
+      "stdout": "2\n",
+      "stderr": "",
+      "source_sha256": "c64ae081041bd600392e624021c476f4dc021e2696121173dcc485d6784dff89"
     },
     {
       "id": "slice_vec_range_argument",
@@ -4992,9 +5000,12 @@
     },
     {
       "id": "assert_message",
-      "kind": "unsupported",
-      "diagnostic": "U0001",
-      "file": "unsupported/assert_message.yv"
+      "kind": "run",
+      "file": "unsupported/assert_message.yv",
+      "batch": "stdlib66",
+      "stdout": "1\n",
+      "stderr": "",
+      "source_sha256": "c25c1dadd6c994a6264b45c9c8cdf6937c32f02a40d0a4f1dad4509fe54a88a4"
     },
     {
       "id": "numeric_conversion",
@@ -5124,9 +5135,12 @@
     },
     {
       "id": "io_read_line",
-      "kind": "unsupported",
-      "diagnostic": "U0001",
-      "file": "unsupported/io_read_line.yv"
+      "kind": "run",
+      "file": "unsupported/io_read_line.yv",
+      "batch": "stdlib66",
+      "stdout": "0\n",
+      "stderr": "",
+      "source_sha256": "627ecba283b7f6ebf2a219012240c63d5eddf4c455040817bbc445db64e225b3"
     },
     {
       "id": "owned_view_owner_mutated_later",
@@ -6140,11 +6154,12 @@
     },
     {
       "id": "sort45_str",
-      "kind": "unsupported",
+      "kind": "run",
       "file": "unsupported/sort45_str.yv",
-      "batch": "int-sort-window-median",
-      "diagnostic": "U0001",
-      "reason": "Sorting vectors of borrowed text remains outside the subset."
+      "batch": "stdlib66",
+      "stdout": "a\n",
+      "stderr": "",
+      "source_sha256": "de19f1082e3efeb1e150f2f97ff1603230aa51f70f8b75a62a3ebf613b15eade"
     },
     {
       "id": "sort45_string",
@@ -7835,10 +7850,12 @@
     },
     {
       "id": "errors51_unsupported_readline",
-      "kind": "unsupported",
+      "kind": "run",
       "file": "errors51/programs/unsupported_readline.yv",
-      "batch": "standard-error-values",
-      "diagnostic": "U0001"
+      "batch": "stdlib66",
+      "stdout": "",
+      "stderr": "",
+      "source_sha256": "505c5c93393ffe1bf074109cf882767d8e38e92a414620487267e0eb142a8615"
     },
     {
       "id": "errors51_qualified_payload_fs",
@@ -11452,6 +11469,361 @@
       "diagnostic": "U0001",
       "batch": "slices65",
       "reason": "Stage0 slices a vector of vectors; the selfhost subset keeps U0001 for slices of such element types."
+    },
+    {
+      "id": "stdlib66_panic_after_partial_output",
+      "kind": "panic",
+      "file": "stdlib66/panic_after_partial_output.yv",
+      "source_sha256": "99ba9453448ddd822a00caab1f0d751acbd1143afa4ccf81d97a85ba6a610aff",
+      "stdout": "before\npartial",
+      "panic": "P-PANIC",
+      "batch": "stdlib66"
+    },
+    {
+      "id": "stdlib66_panic_assert_message",
+      "kind": "panic",
+      "file": "stdlib66/panic_assert_message.yv",
+      "source_sha256": "c17869f6c4e789dad7508e5d8bcaffc41bb05fb0f4551a5e7e764c479732c68d",
+      "stdout": "before\n",
+      "panic": "P-ASSERT",
+      "batch": "stdlib66"
+    },
+    {
+      "id": "stdlib66_panic_assert_message_calls",
+      "kind": "panic",
+      "file": "stdlib66/panic_assert_message_calls.yv",
+      "source_sha256": "883ac59a2a51c316b0cf9b4a055b05f4a48816f9d4e69a4e1678317470245d7e",
+      "stdout": "2\n",
+      "panic": "P-ASSERT",
+      "batch": "stdlib66"
+    },
+    {
+      "id": "stdlib66_panic_assert_message_text_value",
+      "kind": "panic",
+      "file": "stdlib66/panic_assert_message_text_value.yv",
+      "source_sha256": "0152011dab97f287ddb8e2b2539771bdcd14005b5848bf8dc08f2ee2e20a0c3b",
+      "stdout": "checking\n",
+      "panic": "P-ASSERT",
+      "batch": "stdlib66"
+    },
+    {
+      "id": "stdlib66_panic_in_catch_handler",
+      "kind": "panic",
+      "file": "stdlib66/panic_in_catch_handler.yv",
+      "source_sha256": "c2cd591e67d21b28d06e2c65907f6ef583a3b40aec30f12f39668b445c081b6d",
+      "stdout": "reading\n",
+      "panic": "P-PANIC",
+      "batch": "stdlib66"
+    },
+    {
+      "id": "stdlib66_panic_inside_loop",
+      "kind": "panic",
+      "file": "stdlib66/panic_inside_loop.yv",
+      "source_sha256": "8eac362be96e374f31c56c6163d5334b57f359680e8df26e892b221bb3968278",
+      "stdout": "a\n",
+      "panic": "P-PANIC",
+      "batch": "stdlib66"
+    },
+    {
+      "id": "stdlib66_panic_integer_message",
+      "kind": "panic",
+      "file": "stdlib66/panic_integer_message.yv",
+      "source_sha256": "d230b7bfa09fbec7ef795189fbce045c7346ac6b916d7ca35ce5fabd4cd4342a",
+      "stdout": "start\n",
+      "panic": "P-PANIC",
+      "batch": "stdlib66"
+    },
+    {
+      "id": "stdlib66_panic_user_message",
+      "kind": "panic",
+      "file": "stdlib66/panic_user_message.yv",
+      "source_sha256": "d0fc24e5a4e2056295e463bd6d3356e308091eda29b541d5658befaa41546658",
+      "stdout": "2\n",
+      "panic": "P-PANIC",
+      "batch": "stdlib66"
+    },
+    {
+      "id": "stdlib66_reject_assert_condition_not_bool",
+      "kind": "reject",
+      "file": "stdlib66/reject_assert_condition_not_bool.yv",
+      "source_sha256": "1c80198be0498b49cd214bf7a73ce37104498129bb3e8fef38615943d72be9b6",
+      "diagnostic": "E0001",
+      "reference_diagnostic": "E0001",
+      "batch": "stdlib66"
+    },
+    {
+      "id": "stdlib66_reject_assert_three_arguments",
+      "kind": "reject",
+      "file": "stdlib66/reject_assert_three_arguments.yv",
+      "source_sha256": "de63d1d6a6484604875d69dd2bc520ddae88e3bd55219271cf35f426043e3c8b",
+      "diagnostic": "E0012",
+      "reference_diagnostic": "E0012",
+      "batch": "stdlib66"
+    },
+    {
+      "id": "stdlib66_reject_assert_without_arguments",
+      "kind": "reject",
+      "file": "stdlib66/reject_assert_without_arguments.yv",
+      "source_sha256": "f1da8acb32db6e70cd067bcf8ea0bc13dc33a97be827ce8cc3b0564991812e2f",
+      "diagnostic": "E0012",
+      "reference_diagnostic": "E0012",
+      "batch": "stdlib66"
+    },
+    {
+      "id": "stdlib66_reject_panic_without_message",
+      "kind": "reject",
+      "file": "stdlib66/reject_panic_without_message.yv",
+      "source_sha256": "cf389aed05232f26634a86e74c4cac0f58530098490dde22675444e48963f0b9",
+      "diagnostic": "E0012",
+      "reference_diagnostic": "E0012",
+      "batch": "stdlib66"
+    },
+    {
+      "id": "stdlib66_reject_print_without_argument",
+      "kind": "reject",
+      "file": "stdlib66/reject_print_without_argument.yv",
+      "source_sha256": "5bc9c10e3ffa5e95e7813d2972280942173969b16c3acb840f6cd8ec33881c07",
+      "diagnostic": "E0012",
+      "reference_diagnostic": "E0012",
+      "batch": "stdlib66"
+    },
+    {
+      "id": "stdlib66_reject_println_two_arguments",
+      "kind": "reject",
+      "file": "stdlib66/reject_println_two_arguments.yv",
+      "source_sha256": "a7c13d6b01fdafafff61536600c81880a2dc83a6822e3bcae0af2a35a377fb87",
+      "diagnostic": "E0012",
+      "reference_diagnostic": "E0012",
+      "batch": "stdlib66"
+    },
+    {
+      "id": "stdlib66_reject_read_line_argument",
+      "kind": "reject",
+      "file": "stdlib66/reject_read_line_argument.yv",
+      "source_sha256": "d07d2c8c8ab7c8f8150cdc896e8f6eac61b705b31d6c1c391269f5e8639ad10c",
+      "diagnostic": "E0012",
+      "reference_diagnostic": "E0012",
+      "batch": "stdlib66"
+    },
+    {
+      "id": "stdlib66_reject_read_line_without_import",
+      "kind": "reject",
+      "file": "stdlib66/reject_read_line_without_import.yv",
+      "source_sha256": "c88d3d7c924d07f8cbad2dae31e9720fd78042ef8f7e051587314f228a66bbe2",
+      "diagnostic": "E0010",
+      "reference_diagnostic": "E0010",
+      "batch": "stdlib66"
+    },
+    {
+      "id": "stdlib66_reject_slice_binding_assign_element",
+      "kind": "reject",
+      "file": "stdlib66/reject_slice_binding_assign_element.yv",
+      "source_sha256": "f96e8705c7b091473440c0e330fe9f165943a1a6b75f573857344a8489c0eb80",
+      "diagnostic": "E0102",
+      "reference_diagnostic": "E0102",
+      "batch": "stdlib66"
+    },
+    {
+      "id": "stdlib66_reject_slice_binding_move_while_live",
+      "kind": "reject",
+      "file": "stdlib66/reject_slice_binding_move_while_live.yv",
+      "source_sha256": "525895dfce738e608199fc3d3f5a991108e8775a20db32cdc8857c390a3586c6",
+      "diagnostic": "E0102",
+      "reference_diagnostic": "E0102",
+      "batch": "stdlib66"
+    },
+    {
+      "id": "stdlib66_reject_slice_binding_of_call_result",
+      "kind": "reject",
+      "file": "stdlib66/reject_slice_binding_of_call_result.yv",
+      "source_sha256": "a3b9c14d2ce5545601a833e989ea20f3ed0c7a67873a87ccc0b23b4e7efa0acf",
+      "diagnostic": "E0305",
+      "reference_diagnostic": "E0305",
+      "batch": "stdlib66"
+    },
+    {
+      "id": "stdlib66_reject_slice_binding_of_literal",
+      "kind": "reject",
+      "file": "stdlib66/reject_slice_binding_of_literal.yv",
+      "source_sha256": "2ffd59b0da527a6813b47ded71a97569f21de5dda99c31f0b8b5a28bb822007b",
+      "diagnostic": "E0305",
+      "reference_diagnostic": "E0305",
+      "batch": "stdlib66"
+    },
+    {
+      "id": "stdlib66_reject_slice_binding_then_push",
+      "kind": "reject",
+      "file": "stdlib66/reject_slice_binding_then_push.yv",
+      "source_sha256": "55df1d3224f9354fb135c2faddc40ce33863ca28d3cef9613072e73c0cf14408",
+      "diagnostic": "E0102",
+      "reference_diagnostic": "E0102",
+      "batch": "stdlib66"
+    },
+    {
+      "id": "stdlib66_reject_slice_to_vec_argument",
+      "kind": "reject",
+      "file": "stdlib66/reject_slice_to_vec_argument.yv",
+      "source_sha256": "7bb93b8c08b25787c47631388e9cab822e3ea83b92a720541a8eb5eee6d63cb5",
+      "diagnostic": "E0012",
+      "reference_diagnostic": "E0012",
+      "batch": "stdlib66"
+    },
+    {
+      "id": "stdlib66_reject_slice_to_vec_strings",
+      "kind": "reject",
+      "file": "stdlib66/reject_slice_to_vec_strings.yv",
+      "source_sha256": "ccf0ca32cfa1769e8191f0b653bacf14ee60db169902b9417b354da05e00e01b",
+      "diagnostic": "E0001",
+      "reference_diagnostic": "E0001",
+      "batch": "stdlib66"
+    },
+    {
+      "id": "stdlib66_reject_to_lower_argument",
+      "kind": "reject",
+      "file": "stdlib66/reject_to_lower_argument.yv",
+      "source_sha256": "7071352793476408b9648ebf089c90c4aa11d68cf4fbcfc38240f454652b10e2",
+      "diagnostic": "E0012",
+      "reference_diagnostic": "E0012",
+      "batch": "stdlib66"
+    },
+    {
+      "id": "stdlib66_reject_write_text_arity",
+      "kind": "reject",
+      "file": "stdlib66/reject_write_text_arity.yv",
+      "source_sha256": "1cdfdd752d65cd9c8853943dcbdb8565e4c6273d563d9d457becbfe3daffcca6",
+      "diagnostic": "E0012",
+      "reference_diagnostic": "E0012",
+      "batch": "stdlib66"
+    },
+    {
+      "id": "stdlib66_run_assert_message_passes",
+      "kind": "run",
+      "file": "stdlib66/run_assert_message_passes.yv",
+      "source_sha256": "ca5a6b85c96dfba9c693e9cf7eb903a49423e3bb6332d7868cf83d2f265bf060",
+      "stdout": "0\ndone\n",
+      "batch": "stdlib66"
+    },
+    {
+      "id": "stdlib66_run_panic_ends_a_function",
+      "kind": "run",
+      "file": "stdlib66/run_panic_ends_a_function.yv",
+      "source_sha256": "f0be8451b3697a3253a3f0d4e9e153e42a5564a2dd6d157d03108820b8cb0ace",
+      "stdout": "2\nzero\n42\n",
+      "batch": "stdlib66"
+    },
+    {
+      "id": "stdlib66_run_panic_guarded_branches",
+      "kind": "run",
+      "file": "stdlib66/run_panic_guarded_branches.yv",
+      "source_sha256": "7345de2aaf78f70cb9a39a7551b519c0581aea4a96565eb766ad7d91c98aae19",
+      "stdout": "fine\n1\n2\n3\n6\n",
+      "batch": "stdlib66"
+    },
+    {
+      "id": "stdlib66_run_panic_in_catch_handler",
+      "kind": "run",
+      "file": "stdlib66/run_panic_in_catch_handler.yv",
+      "source_sha256": "5bc71a94ac578d628aedf6093079fa032011a8612e6f73194d72c96692fc9b18",
+      "stdout": "fallback\n",
+      "batch": "stdlib66"
+    },
+    {
+      "id": "stdlib66_run_println_empty_line",
+      "kind": "run",
+      "file": "stdlib66/run_println_empty_line.yv",
+      "source_sha256": "35b98b7bbeeca247e39f867d5fc0c60a47d0216f6c553b8cab187bc6f5b3609a",
+      "stdout": "first\n\nsecond\n\n",
+      "batch": "stdlib66",
+      "stderr": "\n"
+    },
+    {
+      "id": "stdlib66_run_read_line_at_end_of_input",
+      "kind": "run",
+      "file": "stdlib66/run_read_line_at_end_of_input.yv",
+      "source_sha256": "4dbeef1de3d36a9fd61bffa0d155b2db61de3bddb4557653f4c404b1ee596be0",
+      "stdout": "lines: 0\n",
+      "batch": "stdlib66"
+    },
+    {
+      "id": "stdlib66_run_read_line_optional_result",
+      "kind": "run",
+      "file": "stdlib66/run_read_line_optional_result.yv",
+      "source_sha256": "853412997c318da37862cb3dcc021f5c5117f25e5acfa7b1ecf5def951d08394",
+      "stdout": "eof\n0\n",
+      "batch": "stdlib66"
+    },
+    {
+      "id": "stdlib66_run_slice_binding_from_vec",
+      "kind": "run",
+      "file": "stdlib66/run_slice_binding_from_vec.yv",
+      "source_sha256": "aadf8a57271eac8849d0e2debdbf8bb4fc7fa75cdca998345f490c5965b1a0fd",
+      "stdout": "5 3 21\n2 b\n4\n",
+      "batch": "stdlib66"
+    },
+    {
+      "id": "stdlib66_run_slice_binding_reassign",
+      "kind": "run",
+      "file": "stdlib66/run_slice_binding_reassign.yv",
+      "source_sha256": "43379d2e3fc938ac66a97e7fa39d0316eb52901c0c3d5aafe1cf5734575d7ab4",
+      "stdout": "3\n2\n2\n3\n",
+      "batch": "stdlib66"
+    },
+    {
+      "id": "stdlib66_run_slice_to_vec",
+      "kind": "run",
+      "file": "stdlib66/run_slice_to_vec.yv",
+      "source_sha256": "88524fa1d220d1603078678fc4ca91ff4a9363a505201b13a33716c8e6c8b5c6",
+      "stdout": "19\n4\n6\n2\n13\n",
+      "batch": "stdlib66"
+    },
+    {
+      "id": "stdlib66_run_slice_to_vec_independent",
+      "kind": "run",
+      "file": "stdlib66/run_slice_to_vec_independent.yv",
+      "source_sha256": "1e3574017dfad269687cd599c84680d41e72ff22792b245fc359898e30901528",
+      "stdout": "99\n10\n2\n",
+      "batch": "stdlib66"
+    },
+    {
+      "id": "stdlib66_run_sort_str",
+      "kind": "run",
+      "file": "stdlib66/run_sort_str.yv",
+      "source_sha256": "66d2c155d6cbbbf99cb8f4405b3d9b8e0277fef7c3ce5bd9dff72cff40be255a",
+      "stdout": "apple,apple,fig,pear\nalpha bravo charlie delta\ntrue\n",
+      "batch": "stdlib66"
+    },
+    {
+      "id": "stdlib66_run_to_lower_upper",
+      "kind": "run",
+      "file": "stdlib66/run_to_lower_upper.yv",
+      "source_sha256": "db816793eb936a3c22df923b9703e0b9cc5e4c3a290f7419a642128c6d37a6f3",
+      "stdout": "hello world\nHELLO WORLD\nmixed\nMIXED!\na\n1\nABC\ntrue\n",
+      "batch": "stdlib66"
+    },
+    {
+      "id": "stdlib66_run_to_lower_upper_non_ascii",
+      "kind": "run",
+      "file": "stdlib66/run_to_lower_upper_non_ascii.yv",
+      "source_sha256": "42e0f8f1ba4c31790e140cc495ba6c14e9dd12a4bc38d8dc48b5d2efbf9e552e",
+      "stdout": "ÀÉ ß ABC\n11\nABC DEF\n",
+      "batch": "stdlib66"
+    },
+    {
+      "id": "stdlib66_run_write_text",
+      "kind": "run",
+      "file": "stdlib66/run_write_text.yv",
+      "source_sha256": "15a27356b2b78b5cc11e2d01995fc61050bb9ecb3b2a9cddb4f9ff0aea8051a1",
+      "stdout": "no temporary directory\n",
+      "batch": "stdlib66"
+    },
+    {
+      "id": "stdlib66_unsupported_slice_to_vec_borrowed_elements",
+      "kind": "unsupported",
+      "file": "stdlib66/unsupported_slice_to_vec_borrowed_elements.yv",
+      "source_sha256": "ea3af9b5dd8b119c1831deb583dc00fe90f1f8642a92f7ed34362276c54d9f1b",
+      "diagnostic": "U0001",
+      "batch": "stdlib66",
+      "reason": "Stage0 copies a slice of borrowed str elements; the selfhost subset keeps U0001 for toVec of borrowing elements."
     }
   ],
   "promotions": [
@@ -12620,6 +12992,94 @@
       "baseline_commit": "1d085dfcbd0547021f05bc6f3355eab6179fa277",
       "source_sha256": "3b2c13139afcc22bcd40ce6f1240e40c38170a05c91bda89c4a4426eace41be1",
       "reason": "Vector range slices are accepted now; the program is unchanged."
+    },
+    {
+      "previous_id": "unsupported_println_zero",
+      "previous_file": "unsupported/unsupported_println_zero.yv",
+      "previous_kind": "unsupported",
+      "id": "unsupported_println_zero",
+      "file": "unsupported/unsupported_println_zero.yv",
+      "kind": "run",
+      "baseline_commit": "abd14385a9dbb1df5f2035a5c5cfcccb3a7828fa",
+      "source_sha256": "3393e8238d75348322681dcc4d1e8fbce55a1980fc44bc7129c28c12a8be9794",
+      "reason": "Zero-argument println is accepted now; the program is unchanged."
+    },
+    {
+      "previous_id": "unsupported_eprintln_zero",
+      "previous_file": "unsupported/unsupported_eprintln_zero.yv",
+      "previous_kind": "unsupported",
+      "id": "unsupported_eprintln_zero",
+      "file": "unsupported/unsupported_eprintln_zero.yv",
+      "kind": "run",
+      "baseline_commit": "abd14385a9dbb1df5f2035a5c5cfcccb3a7828fa",
+      "source_sha256": "a963bdc37361bf2eca5816749eb8e0ee94b7e1d9085be6994256e26026b005a4",
+      "reason": "Zero-argument eprintln is accepted now; the program is unchanged."
+    },
+    {
+      "previous_id": "slice_local_from_vec",
+      "previous_file": "unsupported/slice_local_from_vec.yv",
+      "previous_kind": "unsupported",
+      "id": "slice_local_from_vec",
+      "file": "unsupported/slice_local_from_vec.yv",
+      "kind": "run",
+      "baseline_commit": "abd14385a9dbb1df5f2035a5c5cfcccb3a7828fa",
+      "source_sha256": "c52091155e97ec74db5739f6482c199ab72d154ba4470777ce61d3e5dae6d1ba",
+      "reason": "An annotated slice binding of a vector is accepted now; the program is unchanged."
+    },
+    {
+      "previous_id": "slice_to_vec",
+      "previous_file": "unsupported/slice_to_vec.yv",
+      "previous_kind": "unsupported",
+      "id": "slice_to_vec",
+      "file": "unsupported/slice_to_vec.yv",
+      "kind": "run",
+      "baseline_commit": "abd14385a9dbb1df5f2035a5c5cfcccb3a7828fa",
+      "source_sha256": "c64ae081041bd600392e624021c476f4dc021e2696121173dcc485d6784dff89",
+      "reason": "toVec on a slice of copyable elements is accepted now; the program is unchanged."
+    },
+    {
+      "previous_id": "assert_message",
+      "previous_file": "unsupported/assert_message.yv",
+      "previous_kind": "unsupported",
+      "id": "assert_message",
+      "file": "unsupported/assert_message.yv",
+      "kind": "run",
+      "baseline_commit": "abd14385a9dbb1df5f2035a5c5cfcccb3a7828fa",
+      "source_sha256": "c25c1dadd6c994a6264b45c9c8cdf6937c32f02a40d0a4f1dad4509fe54a88a4",
+      "reason": "assert with a message is accepted now; the program is unchanged."
+    },
+    {
+      "previous_id": "io_read_line",
+      "previous_file": "unsupported/io_read_line.yv",
+      "previous_kind": "unsupported",
+      "id": "io_read_line",
+      "file": "unsupported/io_read_line.yv",
+      "kind": "run",
+      "baseline_commit": "abd14385a9dbb1df5f2035a5c5cfcccb3a7828fa",
+      "source_sha256": "627ecba283b7f6ebf2a219012240c63d5eddf4c455040817bbc445db64e225b3",
+      "reason": "io.readLine is accepted now; the program is unchanged."
+    },
+    {
+      "previous_id": "sort45_str",
+      "previous_file": "unsupported/sort45_str.yv",
+      "previous_kind": "unsupported",
+      "id": "sort45_str",
+      "file": "unsupported/sort45_str.yv",
+      "kind": "run",
+      "baseline_commit": "abd14385a9dbb1df5f2035a5c5cfcccb3a7828fa",
+      "source_sha256": "de19f1082e3efeb1e150f2f97ff1603230aa51f70f8b75a62a3ebf613b15eade",
+      "reason": "Sorting a Vec[str] is accepted now; the program is unchanged."
+    },
+    {
+      "previous_id": "errors51_unsupported_readline",
+      "previous_file": "errors51/programs/unsupported_readline.yv",
+      "previous_kind": "unsupported",
+      "id": "errors51_unsupported_readline",
+      "file": "errors51/programs/unsupported_readline.yv",
+      "kind": "run",
+      "baseline_commit": "abd14385a9dbb1df5f2035a5c5cfcccb3a7828fa",
+      "source_sha256": "505c5c93393ffe1bf074109cf882767d8e38e92a414620487267e0eb142a8615",
+      "reason": "io.readLine is accepted now; the program is unchanged."
     }
   ],
   "contract_refinements": [

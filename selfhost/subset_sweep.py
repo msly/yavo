@@ -164,6 +164,7 @@ def first_reason_feature(reason):
         "this standard module is outside the selfhost subset": "std_modules",
         "vector slices are outside the selfhost subset": "sequence_slices",
         "slices of this element type are outside the selfhost subset": "sequence_slices",
+        "toVec of borrowing elements is outside the selfhost subset": "sequence_slices",
         "expression catch handlers are outside the selfhost subset": "catch_expression",
         "assert messages are outside the selfhost subset": "assert_message",
         "zero-argument output is outside the selfhost subset": "empty_output",

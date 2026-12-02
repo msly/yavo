@@ -1,0 +1,21 @@
+// panic never returns, so a value-returning function may end with it.
+fn pick(n: int) -> int {
+    if n > 0 {
+        return n
+    }
+    panic("bad n: ${n}")
+}
+
+fn describe(n: int) -> String {
+    if n == 0 {
+        return "zero".toString()
+    } else {
+        panic("only zero is supported")
+    }
+}
+
+fn main() {
+    println(pick(2))
+    println(describe(0))
+    println(pick(40) + 2)
+}

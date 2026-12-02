@@ -679,4 +679,31 @@ YAVO_UPDATE_BASELINE=1 cargo test --locked --offline --test conformance   # 有�
 
 **语料现状（stage0 接受的 394 个原稿，selfhost 接受 279）。** 首个阻塞按数量：标准库模块 29（`std/…` 里还没实现的）、接口 17、语句 14、可变遍历 8、其它 item 7、`Box` 7、非 String 的 Map 键 5、Set 元素 4、零参数输出 4。
 
-**下一批：** 标准库模块（先统计缺哪些模块与函数）。
+**下一批：** 见 §43（原定“标准库模块”经统计其实是并发，改为先补零碎缺口）。
+
+## 43. 阶段 B 第七批：输出、panic 与小标准库缺口（2026-12-02）
+
+按计划先统计“标准库模块”：语料里卡在 `std/…` 上的 29 个程序几乎全是 `std/sync`（`Mutex`/`Channel`/`scope`，即并发），这一类放到最后。本批改为补齐证据充分、便宜且能和 stage0 逐项对拍的零碎缺口，批次标签 `stdlib66`。编译器自己的源码仍不使用新能力。
+
+**新增能力。**
+- `println()`/`eprintln()` 零参数输出空行；`print()` 与 `println(a, b)` 仍是 E0012。
+- `assert(cond, message)`：消息只在条件失败时求值，可以是任何可打印值；`P-ASSERT` 报告位置与 stage0 一致。
+- `panic(message)`：恰好一个参数，`P-PANIC`；和 `os.exit` 一样是不返回的调用（值返回函数可以以它结尾，`catch` 处理块可以以它结尾，`exitsProcess` 同步处理）。`let x = panic(..)` 是 U0001（stage0 为 E0001，推迟）。
+- 字符串 `toLower()`/`toUpper()`（运行时已有 `yv_str_case`）。
+- `io.readLine()`：`Result[?String, io.Error]`，结尾为 `none`；缺 `use std/io` 为 E0010。`fs.writeText(path, text)`：返回 unit Result。新的 Result 布局只在程序真的调用 `io.readLine` 时才驻留，所以已接受程序的 C 不变。
+- 切片 `toVec()`（Copy 元素；String 元素 E0001；借用元素 U0001）；`Vec[str].sort`；带类型标注的切片局部绑定 `let s: []T = v`（原 U0001），原向量在切片仍被使用期间保持被借用。
+
+**实现落点。** `codegen.yv`：`panicMessage`（输出/断言/panic 共用的失败分支消息发射）、`callValue` 的输出/断言/panic 分支、`exitsProcess`、`standardCallOp`/`standardCallValue` 新增 op 11（readLine）与 12（writeText）、`sortValue` 接受 `.Str`、`.Bind` 的切片标注绑定；`types.yv`：`standardSuccess`/`standardResult`/`collectStandardResults`。运行时、解析器没有改。
+
+**验证。**
+- 对照裁判：每个特性用小程序逐项对比 stage0 的接受/拒绝、首个诊断码、stdout/stderr、退出码（`io.readLine` 带 stdin 的版本也对拍）。已知的差异只有两类：stage0 运行时 W0001 警告造成的 stderr 差别，以及“所有分支都以 panic/return 结尾的 match”触发的 C `-Wreturn-type` 警告（基线编译器对全 `return` 的 match 同样有，不是本批引入）。
+- 新夹具 41 个，在 `selfhost/tests/stdlib66/`（run 15、panic 8、reject 17 个与 stage0 同码、unsupported 1）；另有 8 个旧 unsupported 用例晋升（`unsupported_println_zero`、`unsupported_eprintln_zero`、`slice_local_from_vec`、`slice_to_vec`、`assert_message`、`io_read_line`、`sort45_str`、`errors51_unsupported_readline`）并记入 `promotions`；`stdlib66` 已加入 `calibrate_subset.py` 的 `POST_FREEZE_BATCHES`，`subset_sweep.py` 把新的 `toVec` U0001 归入 `sequence_slices`。readLine 夹具以 stdin=DEVNULL 运行，只覆盖到输入结束。
+- 在 622 个原稿上，新旧自举编译器对拍：0 回归，新增接受 12 个（279 → 291，stage0 也接受），1 个改变的拒绝（coldstart T01，现在走到“元组元素切片”的 U0001）。
+- 本机：core 档全部通过（固定点达成）；`subset_core` 674/0/3；Rust `subset_features` 26 项与四个借用回归测试集全过；`selfhost_diagnostics.py --candidate` 98/98、文本 80/80、补充 8/8；`diagnostics52/test_promotions.py` 9 项、`seed_test.py` 5 项通过，`seed.py check` 为 current。
+- 种子已更新（本批源码没有使用新能力）。
+
+**推迟。** `std/sync`（`Mutex`/`Channel`/`scope`，语料 29 个阻塞的主体）；`Ordering`/`totalCmp`；`Deque`；`Heap` 的 `(String,int)` 以外元素；块语句 `{...}`；可变遍历 `for x in &v`；非 String 的 Map 键与 `Set[int]`；元组元素的切片；泛型类型的方法；`time`/`rand`（stage0 里没有函数）；`str` 元素的 `toVec`；`let x = panic(..)`。
+
+**语料现状（stage0 接受的 394 个原稿，selfhost 接受 291）。** 首个阻塞按数量：`std/sync` 并发 29、接口 17、语句 14、可变遍历 8、`Box` 7、非 String 的 Map 键 5、`totalCmp` 4、Set 非 String 元素 4、`Deque` 3、`Heap` 泛化 2。冷启动 24 题里 T05/T07/T12 都用整数键的 Map/Set。
+
+**下一批建议：** 非 String 的 Map 键与 `Set[int]`（有冷启动程序直接证据），其次可变遍历 `for x in &v`；再往后是接口/`Box`，并发最后。阶段 C 的 24 题智能体体验回归已经拖了 7 批，建议在下一批之后做。

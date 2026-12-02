@@ -1,0 +1,30 @@
+use std/fs
+
+fn main() {
+    let dir = fs.tempDir("yv", "x") catch _ {
+        println("no temporary directory")
+        return
+    }
+    let path = format("${dir}/a.txt")
+    fs.writeText(path, "hello") catch _ {
+        println("write failed")
+        return
+    }
+    fs.writeText(path, "again") catch _ {
+        println("second write failed")
+        return
+    }
+    let back = fs.readText(path) catch _ {
+        println("read failed")
+        return
+    }
+    println(back)
+    fs.removeFile(path) catch _ {
+        println("remove failed")
+        return
+    }
+    fs.removeDir(dir) catch _ {
+        println("remove directory failed")
+        return
+    }
+}

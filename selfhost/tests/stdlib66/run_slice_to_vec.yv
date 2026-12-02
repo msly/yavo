@@ -1,0 +1,24 @@
+fn total(xs: []int) -> int {
+    var t = 0
+    for x in xs { t += x }
+    return t
+}
+
+fn tail(v: Vec[int]) -> Vec[int] {
+    let rest = v[1..v.len()]
+    return rest.toVec()
+}
+
+fn main() {
+    var v = [1, 2, 3, 4, 5]
+    let mid = v[1..4]
+    var copy = mid.toVec()
+    copy.push(10)
+    v.push(6)
+    println(total(copy[0..copy.len()]))
+    println(copy.len())
+    println(v.len())
+    let rest = tail([5, 6, 7])
+    println(rest.len())
+    println(rest[0] + rest[1])
+}

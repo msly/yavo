@@ -700,7 +700,7 @@ fn standardSuccess(module: int, name: str) -> Type {
         (module == 3 && name == "fromUtf8") || (module == 4 && name == "readAll") {
         return primitive(.String)
     }
-    if module == 2 && (name == "writeNewText" || name == "removeFile" || name == "removeDir") {
+    if module == 2 && (name == "writeNewText" || name == "writeText" || name == "removeFile" || name == "removeDir") {
         return primitive(.Unit)
     }
     if module == 2 && name == "sameFile" { return primitive(.Bool) }
@@ -709,7 +709,13 @@ fn standardSuccess(module: int, name: str) -> Type {
 }
 
 pub fn standardResult(reg: Registry, module: int, name: str) -> Type {
-    let ok = standardSuccess(module, name)
+    var ok = standardSuccess(module, name)
+    if module == 4 && name == "readLine" {
+        // `io.readLine()` yields `Result[?String, io.Error]`; collectStandardResults interned it.
+        for known in reg.unaries {
+            if known.kind == .Optional && known.elementKind == .String { ok = known }
+        }
+    }
     if ok.kind == .Unknown { return primitive(.Unknown) }
     var error = standardError(module)
     if module == 3 { error = primitive(.Utf8Error) }
@@ -762,6 +768,20 @@ fn collectStandardResults(p: Program, ts: Vec[Token], reg: inout Registry) {
     }
     for token in ts {
         if token.kind == .Word && token.text == "Utf8Error" { reg.utf8Error = true }
+    }
+    // The line reader's Result layout exists only in programs that call io.readLine.
+    var importsIo = false
+    for file in p.files { if file.importsIo { importsIo = true } }
+    if importsIo {
+        var index = 0
+        while index + 2 < ts.len() {
+            if ts[index].text == "io" && ts[index + 1].text == "." && ts[index + 2].text == "readLine" {
+                let lines = unary(&reg, .Optional, primitive(.String))
+                let _line = internResult(&reg, lines, standardError(4))
+                break
+            }
+            index += 1
+        }
     }
 }
 

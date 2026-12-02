@@ -1,0 +1,19 @@
+fn main() {
+    let flag = false
+    if flag {
+        panic("flag set")
+    } else {
+        println("fine")
+    }
+    let values = [1, 2, 3]
+    for value in values {
+        if value > 5 { panic("too large: ${value}") }
+        println(value)
+    }
+    var total = 0
+    for i in 0..4 {
+        total += i
+        assert(total < 100, "total grew to ${total}")
+    }
+    println(total)
+}

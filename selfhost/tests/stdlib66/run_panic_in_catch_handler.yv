@@ -1,0 +1,9 @@
+use std/fs
+
+fn main() {
+    let text = fs.readText("selfhost-stdlib66-missing-file.txt") catch _ {
+        println("fallback")
+        return
+    }
+    println(text)
+}

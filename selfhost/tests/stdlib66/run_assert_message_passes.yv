@@ -1,0 +1,15 @@
+// A passing assert never builds its message.
+fn bump(value: inout int) -> int {
+    value += 1
+    return value
+}
+
+fn main() {
+    var calls = 0
+    assert(true, "side effect ${bump(&calls)}")
+    assert(calls == 0, "the message stayed lazy")
+    println(calls)
+    let name = "ok".toString()
+    assert(name.len() == 2, name)
+    println("done")
+}
