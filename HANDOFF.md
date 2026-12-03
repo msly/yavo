@@ -740,3 +740,29 @@ YAVO_UPDATE_BASELINE=1 cargo test --locked --offline --test conformance   # 有�
 **语料现状（stage0 接受的 394 个原稿，selfhost 接受 294，拒绝 100，首个阻塞全部点名）。** 并发 43（`std/sync` 29 + `scope` 14）、接口 24（`interfaces are outside` 17 + `item (interface)` 7）、可变遍历 8、`Box` 8、`totalCmp` 4、`Deque` 3、`Heap` 泛化 2，其余各 1（`Id` 键、`str` 键、`Set[str]`、map 字面量、块语句、inout 实参形状、切片元素类型、泛型方法）。
 
 **下一批建议：** 可变遍历 `for x in &v`（8 个程序，复用现有的 place/借用机制，范围小），然后接口（24 个，是并发之外最大的块，需要先定设计），再 `Box`，并发最后。阶段 C 的修复轮数测量需要活的受试者（启动子 agent），要你点头才做。
+
+## 46. 阶段 B 第九批：可变遍历 `for x in &v`（2026-12-03）
+
+按第八批的建议做可变遍历，批次标签 `mutiter68`。编译器自己的源码仍不使用新能力。语料里被“mutable collection iteration”挡住的 8 个程序全部放行（294 → 302）。
+
+**新增能力。**
+- `for x in &v`、`for i, x in &v`（`var` 的 `Vec` 或 `inout` 参数）与 `for k, n in &m`（`Map`，只绑定值，键仍是只读视图，赋值是 E0103）。循环变量是指向存储的 `&inout T`（Copy 与拥有型元素一样，`T *v_x = &((T *)(v).ptr)[i]`；Map 取非 const 的条目指针）。体内可以 `*x = ...`、`*x += 1`、`x.f = ...`、`x.push(...)`、方法调用，或 `bump(&x)`（重借用给 `inout` 参数）；Copy 元素在算术、比较、实参、区间边界和 `return` 里不写 `*` 也自动读取。
+- 循环整体独占被遍历的集合：体内任何直接使用它（读、写、嵌套的 `for y in v` / `for y in &v`、`v.len()`、`v[0]`）都是 E0102，哪怕已经过了 `x` 的最后一次使用（stage0 就是整循环范围）。别的集合照常使用，嵌套 `for y in &w` 也行。
+- 按 stage0 拒绝：`let` 所有者、按值参数、`&Vec` 参数是 E0014；切片所有者是 E0101（切片参数先报 E0014）；`Set` 是 E0103；`x = ...`、`swap(&x, ..)`、`replace(&x, ..)`、`take(&x)` 是 E0014；把 `String` 元素或键移出循环是 E0404；`let y = x` 移走引用（后续再用 `x` 是 E0402）；`w[x]`、`-x`、`!x`、`x || y` 对引用是 E0001（要写 `*x`）。
+- 所有者必须是普通变量：`&s.xs`、`&v.len()`、`&[1, 2]` 以及通过 `&inout` 引用再遍历（`for row in &v { for y in &row }`）stage0 自己就是 U0001，这里也是。
+- 只读 `for` 变量支持 `*e`：stage0 把它们当只读引用，`*e` 读值（Vec 元素、区间变量 `*i`、Map 的 `*k`/`*n`），`*e = ...` 是 E0101；`compiler/tests/p0/run_deref.yv` 因此从阻塞变成通过，它是那 8 个程序里最后被发现的一个。
+
+**实现落点。** 都在 `codegen.yv`：`Generator.exclusiveLoops`（`readable`/`writable` 检查，与只读遍历的 `iterationLocks` 并列；通过 `x` 的间接读写不经过这两处，所以不会自己挡自己）；`forLoopStatement` 的 `&` 分支（原 U0001 的位置）按 `writing` 选择绑定类型 `RefMut(elem)`、所有者检查（`placeOf` + `checkPlaceAccess` 给出 E0014/E0102，再判切片 E0101）和锁的种类；`mapLoopHeader(…, writing)`；`Local.iterRef`（`swap/replace/take(&x)` 的 E0014，`loopReferenceOperand`）、`Local.loopVar`（`*x` 读取/E0101，`loopVariable`）；`accessLoans` 跳过 `mapKey` 局部（键视图与同一条目值的写入不冲突）；`readReference`（区间边界自动读取一次并物化）；`referenceVariable`/`rejectReferenceIndex` 与一元、逻辑运算对引用操作数的 E0001。已接受程序的 C 输出不变（新旧编译器在 622 个原稿上对拍 0 回归）。
+
+**验证。**
+- 对照裁判：一百多个小程序逐项对比 stage0 的接受/拒绝、首个诊断码、stdout/stderr、退出码（含 `YAVO_ALLOC_CHECK=1`），最终零差异。探针过程中修掉的差异：Map 值写入被键视图挡住、`&Vec` 参数应为 E0014、`swap(&x, ..)` 应为 E0014、`w[x]` 应为 E0001、区间边界 `0..x` 要自动读取、`-x`/`!x`/`x || y` 要 E0001、`*e` 读取只读循环变量。
+- 新用例 64 个，在 `selfhost/tests/mutiter68/`：run 27、panic 1、reject 31（与 stage0 同码）、shared_unsupported 5（点名消息：`for ... in &` 只支持变量、`&inout` 引用）；2 个旧 unsupported 晋升为 run 并记入 `promotions`（`unsupported_for_mutable`、`mutable_iteration_deref`）；`mutiter68` 已加入 `calibrate_subset.py` 的 `POST_FREEZE_BATCHES`。
+- 622 个原稿新旧对拍：0 回归，新增接受 8 个（294 → 302）。
+- 本机：core 档 513/513、13/13 检查，stage2/stage3 同一哈希（固定点）；`subset_core` 718/0/3；Rust `subset_features` 26 项与四个借用回归集全过；`selfhost_diagnostics.py --candidate` 98/98、文本 80/80、补充 8/8；`test_promotions.py` 9 项、`seed_test.py` 5 项通过，`seed.py check` 为 current。种子已更新。
+- 阶段 C 回放在新编译器上：首编 22/24，公开 44/48、隐藏 264/288，与上一批相同（这组题没有用 `for x in &v` 的）。
+
+**推迟。** 字段/调用/字面量作所有者和经 `&inout` 引用的再遍历（stage0 也是 U0001）；通过 `x` 返回元素引用的函数（`-> &inout T`）与把 `x` 存进别处，沿用已有的返回/存储借用规则，没有新增。
+
+**语料现状（stage0 接受的 394 个原稿，selfhost 接受 302，拒绝 92，首个阻塞全部点名）。** 并发 43（`std/sync` 29 + `scope` 14）、接口 24（`interfaces are outside` 17 + `item (interface)` 7）、`Box` 8、`totalCmp` 4、`Deque` 3、`Heap` 泛化 2，其余各 1（`Id` 键、`str` 键、`Set[str]`、map 字面量、块语句、inout 实参形状、切片元素类型、泛型方法）。
+
+**下一批建议：** 接口（24 个，是并发之外最大的块，要先定设计：方法集、静态分派还是字典、与泛型约束 `T: Ord` 的关系），`totalCmp`（4 个）依赖它；然后 `Box`（8）、`Deque`（3）、`Heap` 泛化（2），并发（43）最后。阶段 C 的修复轮数测量需要活的受试者（启动子 agent），要你点头才做。

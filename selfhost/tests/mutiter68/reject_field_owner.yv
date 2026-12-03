@@ -1,0 +1,11 @@
+struct S {
+    xs: Vec[int]
+}
+
+fn main() {
+    var s = S{xs: [1, 2]}
+    for x in &s.xs {
+        *x += 1
+    }
+    println(s.xs[1])
+}

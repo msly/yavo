@@ -1,0 +1,18 @@
+fn main() {
+    var m: Map[String, String] = [:]
+    m.set("a".toString(), "x".toString())
+    var w: Map[String, Vec[int]] = [:]
+    w.set("k".toString(), [1])
+    for _k, s in &m {
+        s.push("y")
+    }
+    for _k, vs in &w {
+        vs.push(2)
+    }
+    for k, s in m {
+        println("${k} ${s}")
+    }
+    for k, vs in w {
+        println("${k} ${vs.len()}")
+    }
+}

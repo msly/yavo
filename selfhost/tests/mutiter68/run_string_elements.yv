@@ -1,0 +1,18 @@
+fn main() {
+    var v: Vec[String] = []
+    v.push("ab".toString())
+    v.push("cd".toString())
+    var n = 0
+    for s in &v {
+        n += s.len()
+        if s == "ab" {
+            s.push("x")
+        } else {
+            *s = "z".toString()
+        }
+    }
+    println(n)
+    for s in v {
+        println(s)
+    }
+}

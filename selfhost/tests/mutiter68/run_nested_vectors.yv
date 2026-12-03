@@ -1,0 +1,16 @@
+fn main() {
+    var v: Vec[Vec[int]] = []
+    v.push([1])
+    v.push([2, 3])
+    var t = 0
+    for row in &v {
+        for y in row {
+            t += y
+        }
+        row.push(t)
+    }
+    for row in v {
+        println(row.len())
+    }
+    println(t)
+}

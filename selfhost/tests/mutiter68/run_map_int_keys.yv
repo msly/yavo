@@ -1,0 +1,12 @@
+fn main() {
+    var m: Map[int, int] = [:]
+    m.set(1, 10)
+    m.set(2, 20)
+    m.set(3, 30)
+    for k, n in &m {
+        *n += k
+    }
+    for k, n in m {
+        println("${k} ${n}")
+    }
+}

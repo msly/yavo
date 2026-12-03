@@ -3395,11 +3395,12 @@
     },
     {
       "id": "unsupported_for_mutable",
-      "kind": "unsupported",
-      "diagnostic": "U0001",
-      "reason": "Explicit mutable iterator borrowing remains outside this read-only Copy iteration batch.",
+      "kind": "run",
       "file": "unsupported/unsupported_for_mutable.yv",
-      "batch": "range-copy-for"
+      "batch": "mutiter68",
+      "stdout": "1\n2\n1\n",
+      "stderr": "",
+      "source_sha256": "82d931d85587c7c6c64137eebf8a066c00ddcabf304aa3666d647a520911893b"
     },
     {
       "id": "for_two_bindings_basic",
@@ -5029,9 +5030,12 @@
     },
     {
       "id": "mutable_iteration_deref",
-      "kind": "unsupported",
-      "diagnostic": "U0001",
-      "file": "unsupported/mutable_iteration_deref.yv"
+      "kind": "run",
+      "file": "unsupported/mutable_iteration_deref.yv",
+      "batch": "mutiter68",
+      "stdout": "6\n",
+      "stderr": "",
+      "source_sha256": "8059370846a71dfe965028c0b16a8ed443ea7518008c94afc9b1551414812671"
     },
     {
       "id": "text_trim_lines_fields",
@@ -12134,6 +12138,560 @@
       "batch": "intkeys67",
       "reason": "Stage0 accepts str Map keys, which borrow; the selfhost subset keeps U0001 for them.",
       "message": "Map keys of type str"
+    },
+    {
+      "id": "mutiter68_panic_write_overflow",
+      "kind": "panic",
+      "file": "mutiter68/panic_write_overflow.yv",
+      "source_sha256": "1d685475311650ae79203b1ec2d1568afc3582d17296803b13adda276fab0584",
+      "stdout": "in\nin\n",
+      "panic": "P-OVERFLOW",
+      "batch": "mutiter68"
+    },
+    {
+      "id": "mutiter68_reject_alias_loop_reference",
+      "kind": "reject",
+      "file": "mutiter68/reject_alias_loop_reference.yv",
+      "source_sha256": "a6e4aa46729aae165a596f644a689194b995979ff79d1b962ec846b08278b74a",
+      "diagnostic": "E0402",
+      "reference_diagnostic": "E0402",
+      "batch": "mutiter68"
+    },
+    {
+      "id": "mutiter68_reject_assign_loop_variable",
+      "kind": "reject",
+      "file": "mutiter68/reject_assign_loop_variable.yv",
+      "source_sha256": "9992f1302007804ba4060e8d0a2e3f610c0f7fa31c5c442b73a5e471c85d2a81",
+      "diagnostic": "E0014",
+      "reference_diagnostic": "E0014",
+      "batch": "mutiter68"
+    },
+    {
+      "id": "mutiter68_reject_by_value_param_owner",
+      "kind": "reject",
+      "file": "mutiter68/reject_by_value_param_owner.yv",
+      "source_sha256": "dc24a06abe7f36182c611afa7e3c20fd8c84ebef22eac19a5f91a3fd496136e3",
+      "diagnostic": "E0014",
+      "reference_diagnostic": "E0014",
+      "batch": "mutiter68"
+    },
+    {
+      "id": "mutiter68_reject_call_owner",
+      "kind": "shared_unsupported",
+      "file": "mutiter68/reject_call_owner.yv",
+      "source_sha256": "bae6e28dc7f5d622df8edad29c379ce9eb818d42a6ff947147cb43fa4d9d3297",
+      "diagnostic": "U0001",
+      "reference_diagnostic": "U0001",
+      "batch": "mutiter68",
+      "message": "`for ... in &` is only supported on a variable for now"
+    },
+    {
+      "id": "mutiter68_reject_field_owner",
+      "kind": "shared_unsupported",
+      "file": "mutiter68/reject_field_owner.yv",
+      "source_sha256": "8e55a01d98d4f4c5fe166a9bbf85e1a7d2902d8188c93267430fd303a50c4bd1",
+      "diagnostic": "U0001",
+      "reference_diagnostic": "U0001",
+      "batch": "mutiter68",
+      "message": "`for ... in &` is only supported on a variable for now"
+    },
+    {
+      "id": "mutiter68_reject_index_by_reference",
+      "kind": "reject",
+      "file": "mutiter68/reject_index_by_reference.yv",
+      "source_sha256": "cf313a129938f30fe3122e314a454232dc17b547c49c137304475bf7cf984579",
+      "diagnostic": "E0001",
+      "reference_diagnostic": "E0001",
+      "batch": "mutiter68"
+    },
+    {
+      "id": "mutiter68_reject_index_in_loop",
+      "kind": "reject",
+      "file": "mutiter68/reject_index_in_loop.yv",
+      "source_sha256": "5cfdef6041baa80164c83d4eb9ca92429a1e42b211c07f47d62e22fbd7e0e62c",
+      "diagnostic": "E0102",
+      "reference_diagnostic": "E0102",
+      "batch": "mutiter68"
+    },
+    {
+      "id": "mutiter68_reject_inout_reference_owner",
+      "kind": "shared_unsupported",
+      "file": "mutiter68/reject_inout_reference_owner.yv",
+      "source_sha256": "6b2318f99525b0c8e30362456b03f0868c990aad88ee7150cdf3f2161e063492",
+      "diagnostic": "U0001",
+      "reference_diagnostic": "U0001",
+      "batch": "mutiter68",
+      "message": "iterating through an `&inout` reference is not supported yet"
+    },
+    {
+      "id": "mutiter68_reject_int_owner",
+      "kind": "reject",
+      "file": "mutiter68/reject_int_owner.yv",
+      "source_sha256": "923f7d4a4fbf202c0c3fbb9577f5ff294d34fa2033ad95cd368f2462253f8787",
+      "diagnostic": "E0001",
+      "reference_diagnostic": "E0001",
+      "batch": "mutiter68"
+    },
+    {
+      "id": "mutiter68_reject_let_owner",
+      "kind": "reject",
+      "file": "mutiter68/reject_let_owner.yv",
+      "source_sha256": "adff84e08ea0f37a4fdc8a84c1457e7b99108227211871e1aae50a68549fbec2",
+      "diagnostic": "E0014",
+      "reference_diagnostic": "E0014",
+      "batch": "mutiter68"
+    },
+    {
+      "id": "mutiter68_reject_literal_owner",
+      "kind": "shared_unsupported",
+      "file": "mutiter68/reject_literal_owner.yv",
+      "source_sha256": "0f80b4dc99a40520f0efb102bf05e1c0fd606829344e3f881ce83ca7652390d2",
+      "diagnostic": "U0001",
+      "reference_diagnostic": "U0001",
+      "batch": "mutiter68",
+      "message": "`for ... in &` is only supported on a variable for now"
+    },
+    {
+      "id": "mutiter68_reject_logical_reference",
+      "kind": "reject",
+      "file": "mutiter68/reject_logical_reference.yv",
+      "source_sha256": "4b95a6f090c1171a912aa7099250ae5b27fd843353d6387bb5d58986fbeef6d2",
+      "diagnostic": "E0001",
+      "reference_diagnostic": "E0001",
+      "batch": "mutiter68"
+    },
+    {
+      "id": "mutiter68_reject_map_one_binding",
+      "kind": "reject",
+      "file": "mutiter68/reject_map_one_binding.yv",
+      "source_sha256": "53608242e707c5f0719138cd49aff6aeb917016b4fa43490d811c9022715d760",
+      "diagnostic": "E0001",
+      "reference_diagnostic": "E0001",
+      "batch": "mutiter68"
+    },
+    {
+      "id": "mutiter68_reject_map_read_in_loop",
+      "kind": "reject",
+      "file": "mutiter68/reject_map_read_in_loop.yv",
+      "source_sha256": "5cf388471c503596ca74296acccd3edbbe7e1800a87643dd92faffca6e343671",
+      "diagnostic": "E0102",
+      "reference_diagnostic": "E0102",
+      "batch": "mutiter68"
+    },
+    {
+      "id": "mutiter68_reject_map_set_in_loop",
+      "kind": "reject",
+      "file": "mutiter68/reject_map_set_in_loop.yv",
+      "source_sha256": "5e9d34c903c19ea10285208b7596ee951c8625f01d4332285d65ecda530a7dfe",
+      "diagnostic": "E0102",
+      "reference_diagnostic": "E0102",
+      "batch": "mutiter68"
+    },
+    {
+      "id": "mutiter68_reject_map_value_reference_owner",
+      "kind": "shared_unsupported",
+      "file": "mutiter68/reject_map_value_reference_owner.yv",
+      "source_sha256": "8973ffce4aa105a786258e451c79b4140fd3f6047bc43b2c96040792055334c5",
+      "diagnostic": "U0001",
+      "reference_diagnostic": "U0001",
+      "batch": "mutiter68",
+      "message": "iterating through an `&inout` reference is not supported yet"
+    },
+    {
+      "id": "mutiter68_reject_modify_in_loop",
+      "kind": "reject",
+      "file": "mutiter68/reject_modify_in_loop.yv",
+      "source_sha256": "b19988db1e052e41ac8475bbd40106c0aa558c9fabbc6a19f53af51a3c323c88",
+      "diagnostic": "E0102",
+      "reference_diagnostic": "E0102",
+      "batch": "mutiter68"
+    },
+    {
+      "id": "mutiter68_reject_modify_map_key",
+      "kind": "reject",
+      "file": "mutiter68/reject_modify_map_key.yv",
+      "source_sha256": "c0da631b3fcb1035c83461d817a6bb7d54fee5ac364bed18d28abc234bc01c4f",
+      "diagnostic": "E0103",
+      "reference_diagnostic": "E0103",
+      "batch": "mutiter68"
+    },
+    {
+      "id": "mutiter68_reject_move_element_out",
+      "kind": "reject",
+      "file": "mutiter68/reject_move_element_out.yv",
+      "source_sha256": "bd1d177b07f352e4e3cfde92128b9db66baa5706ca75257eb25bc3cdcdb20c1b",
+      "diagnostic": "E0404",
+      "reference_diagnostic": "E0404",
+      "batch": "mutiter68"
+    },
+    {
+      "id": "mutiter68_reject_move_key_out",
+      "kind": "reject",
+      "file": "mutiter68/reject_move_key_out.yv",
+      "source_sha256": "bf3830259af73a8b5d7cd64f8b55eeeb6e55927e728d1e8f1a8225d958d8eeda",
+      "diagnostic": "E0404",
+      "reference_diagnostic": "E0404",
+      "batch": "mutiter68"
+    },
+    {
+      "id": "mutiter68_reject_negate_reference",
+      "kind": "reject",
+      "file": "mutiter68/reject_negate_reference.yv",
+      "source_sha256": "3ae4e6ca5eae6c273ec9f63615d244800498b976438e766fc1c6da160cad4c9a",
+      "diagnostic": "E0001",
+      "reference_diagnostic": "E0001",
+      "batch": "mutiter68"
+    },
+    {
+      "id": "mutiter68_reject_nested_read_same_collection",
+      "kind": "reject",
+      "file": "mutiter68/reject_nested_read_same_collection.yv",
+      "source_sha256": "d7c358dc9df56f3a46b1c7156896fa575fd36b14c0c93128a8f70a970e33a4c2",
+      "diagnostic": "E0102",
+      "reference_diagnostic": "E0102",
+      "batch": "mutiter68"
+    },
+    {
+      "id": "mutiter68_reject_nested_same_collection",
+      "kind": "reject",
+      "file": "mutiter68/reject_nested_same_collection.yv",
+      "source_sha256": "f8a8319e6507286f93a3274acb20b0c3e8a93a3db75398b72bbccd8a0b5e1df4",
+      "diagnostic": "E0102",
+      "reference_diagnostic": "E0102",
+      "batch": "mutiter68"
+    },
+    {
+      "id": "mutiter68_reject_not_reference",
+      "kind": "reject",
+      "file": "mutiter68/reject_not_reference.yv",
+      "source_sha256": "ca1604f4e6cedd3a3e248abcc252e81e7626e10df57caa73865dd736d1f4cb95",
+      "diagnostic": "E0001",
+      "reference_diagnostic": "E0001",
+      "batch": "mutiter68"
+    },
+    {
+      "id": "mutiter68_reject_read_len_in_loop",
+      "kind": "reject",
+      "file": "mutiter68/reject_read_len_in_loop.yv",
+      "source_sha256": "dfcd3ace23e205d30d5c1b15ee1f8da5d09b989232329ac07218ac25dc3dee83",
+      "diagnostic": "E0102",
+      "reference_diagnostic": "E0102",
+      "batch": "mutiter68"
+    },
+    {
+      "id": "mutiter68_reject_read_ref_param_owner",
+      "kind": "reject",
+      "file": "mutiter68/reject_read_ref_param_owner.yv",
+      "source_sha256": "b78e9c7e4d8605de4b085a1d55dde993e777231773796232f8e64f9433266f99",
+      "diagnostic": "E0014",
+      "reference_diagnostic": "E0014",
+      "batch": "mutiter68"
+    },
+    {
+      "id": "mutiter68_reject_read_view_owner",
+      "kind": "reject",
+      "file": "mutiter68/reject_read_view_owner.yv",
+      "source_sha256": "f8b48629ed908b40e036fc5b6d6c8bfe6ecf19c25e1312f1e0ea149dae2cb8da",
+      "diagnostic": "E0014",
+      "reference_diagnostic": "E0014",
+      "batch": "mutiter68"
+    },
+    {
+      "id": "mutiter68_reject_replace_loop_variable",
+      "kind": "reject",
+      "file": "mutiter68/reject_replace_loop_variable.yv",
+      "source_sha256": "1257de6695d638dfeb042fe20600e507e52c7c990d2343d0bf5ff92940ce3f4d",
+      "diagnostic": "E0014",
+      "reference_diagnostic": "E0014",
+      "batch": "mutiter68"
+    },
+    {
+      "id": "mutiter68_reject_slice_param_owner",
+      "kind": "reject",
+      "file": "mutiter68/reject_slice_param_owner.yv",
+      "source_sha256": "9ab0f59c7c29be63fdcf47b53d138d2ed20790c692ecd3df2d12a311f5cbfb36",
+      "diagnostic": "E0014",
+      "reference_diagnostic": "E0014",
+      "batch": "mutiter68"
+    },
+    {
+      "id": "mutiter68_reject_slice_variable_owner",
+      "kind": "reject",
+      "file": "mutiter68/reject_slice_variable_owner.yv",
+      "source_sha256": "a2247d2c149c63284ee6d37cef28accfdbeefb4a51b5bf74b26441eac8364fdd",
+      "diagnostic": "E0101",
+      "reference_diagnostic": "E0101",
+      "batch": "mutiter68"
+    },
+    {
+      "id": "mutiter68_reject_swap_loop_variable",
+      "kind": "reject",
+      "file": "mutiter68/reject_swap_loop_variable.yv",
+      "source_sha256": "084314d81d0e8184b11150fc180d5088f56eeae992dfd46e2890850f38b9c1a6",
+      "diagnostic": "E0014",
+      "reference_diagnostic": "E0014",
+      "batch": "mutiter68"
+    },
+    {
+      "id": "mutiter68_reject_unused_element_use",
+      "kind": "reject",
+      "file": "mutiter68/reject_unused_element_use.yv",
+      "source_sha256": "b7fedfbcd9b1255fa17b54346d6d1c29c403d35e39043fa8e6fe6128f1654b64",
+      "diagnostic": "E0102",
+      "reference_diagnostic": "E0102",
+      "batch": "mutiter68"
+    },
+    {
+      "id": "mutiter68_reject_use_after_last_element_use",
+      "kind": "reject",
+      "file": "mutiter68/reject_use_after_last_element_use.yv",
+      "source_sha256": "79e94b5ee1d0ba18d41b645939f21659fee5435f6e62eaf4b5ab80a259734c07",
+      "diagnostic": "E0102",
+      "reference_diagnostic": "E0102",
+      "batch": "mutiter68"
+    },
+    {
+      "id": "mutiter68_run_alias_free_after_loop",
+      "kind": "run",
+      "file": "mutiter68/run_alias_free_after_loop.yv",
+      "source_sha256": "98b9ecd5c070c0e0726985345ce96eba3dbcb4f91aee529731ec41c399236f04",
+      "stdout": "4\n10\n",
+      "batch": "mutiter68"
+    },
+    {
+      "id": "mutiter68_run_auto_read",
+      "kind": "run",
+      "file": "mutiter68/run_auto_read.yv",
+      "source_sha256": "b0e354c95f162066257f7fcf750a3677d874a914def991d73b3b334043787a76",
+      "stdout": "1 2 2 false\n2 4 3 true\n3 6 4 false\n206\n3\n6\n",
+      "batch": "mutiter68"
+    },
+    {
+      "id": "mutiter68_run_compound_ops",
+      "kind": "run",
+      "file": "mutiter68/run_compound_ops.yv",
+      "source_sha256": "a8bd2ca8f81c4b51ee9ee5e8763873cd5377d7a3994cc54bdfbe5e604c8febae",
+      "stdout": "6\n5\n5\n",
+      "batch": "mutiter68"
+    },
+    {
+      "id": "mutiter68_run_empty_and_unused",
+      "kind": "run",
+      "file": "mutiter68/run_empty_and_unused.yv",
+      "source_sha256": "ce47bca7c1829f2fccce3e91ec4a1efed1011ff38ff8546f6591e820136d5d18",
+      "stdout": "2\n0\n3\n",
+      "batch": "mutiter68"
+    },
+    {
+      "id": "mutiter68_run_enum_elements",
+      "kind": "run",
+      "file": "mutiter68/run_enum_elements.yv",
+      "source_sha256": "76e25ae65c4b3407724a396efdf6bc3e9af8fefba15b2e2a354d830a6d8d7318",
+      "stdout": "20\n",
+      "batch": "mutiter68"
+    },
+    {
+      "id": "mutiter68_run_index_by_value",
+      "kind": "run",
+      "file": "mutiter68/run_index_by_value.yv",
+      "source_sha256": "d935aeec3509953d3d4a196a9a02eb6f7a4e3517524271713a98bf82f8b87367",
+      "stdout": "1\n3\n3\n2\n",
+      "batch": "mutiter68"
+    },
+    {
+      "id": "mutiter68_run_index_form",
+      "kind": "run",
+      "file": "mutiter68/run_index_form.yv",
+      "source_sha256": "c967fc4f05ae13324a89e603b15b47d55c0a47c7af97daf9e80a594aef962b0f",
+      "stdout": "0 5\n1 7\n2 9\n",
+      "batch": "mutiter68"
+    },
+    {
+      "id": "mutiter68_run_inout_param",
+      "kind": "run",
+      "file": "mutiter68/run_inout_param.yv",
+      "source_sha256": "0a94a84d1163f971137e62c1a1dd093a277716cf5c874208096b6ca9de271ead",
+      "stdout": "23\n12\n3\n2\n3\n",
+      "batch": "mutiter68"
+    },
+    {
+      "id": "mutiter68_run_loop_control",
+      "kind": "run",
+      "file": "mutiter68/run_loop_control.yv",
+      "source_sha256": "a8a4b6952e7cc48abf16bd15dc092402ec56ff72285a5f8f7fb76d6eba89c8e3",
+      "stdout": "11\n2\n13\n4\n14\n",
+      "batch": "mutiter68"
+    },
+    {
+      "id": "mutiter68_run_map_copy_keys_out",
+      "kind": "run",
+      "file": "mutiter68/run_map_copy_keys_out.yv",
+      "source_sha256": "cc6e10db9f5819117c7535e2a30cbad5c183b984d4749ca343d4a00113b50c94",
+      "stdout": "2\n2\n0\n",
+      "batch": "mutiter68"
+    },
+    {
+      "id": "mutiter68_run_map_int_keys",
+      "kind": "run",
+      "file": "mutiter68/run_map_int_keys.yv",
+      "source_sha256": "e2b9128049eb5805fd768f09076018049f4002cadde65e7750fc17d9d6fd6f0e",
+      "stdout": "1 11\n2 22\n3 33\n",
+      "batch": "mutiter68"
+    },
+    {
+      "id": "mutiter68_run_map_int_values",
+      "kind": "run",
+      "file": "mutiter68/run_map_int_values.yv",
+      "source_sha256": "0f41112c4a2e215d2e36e2cc42f7399c60f3b9a4c8ac0fa2dddce639d90e4585",
+      "stdout": "a b \n5\n12\n",
+      "batch": "mutiter68"
+    },
+    {
+      "id": "mutiter68_run_map_owned_values",
+      "kind": "run",
+      "file": "mutiter68/run_map_owned_values.yv",
+      "source_sha256": "ffa66df741627e76e9e0e08b3bf59e5ca92d270913f1407f1404c333179b9912",
+      "stdout": "a xy\nk 2\n",
+      "batch": "mutiter68"
+    },
+    {
+      "id": "mutiter68_run_map_read_inner",
+      "kind": "run",
+      "file": "mutiter68/run_map_read_inner.yv",
+      "source_sha256": "c4d715b03669e8a69400834e7ad8780872ff70a818df02bdc318178283eca1ad",
+      "stdout": "3\n",
+      "batch": "mutiter68"
+    },
+    {
+      "id": "mutiter68_run_map_struct_values",
+      "kind": "run",
+      "file": "mutiter68/run_map_struct_values.yv",
+      "source_sha256": "999dda8e0cbfe65cf9e6234877ee192c9af66fb3e329ec658b61e0ac6124e4eb",
+      "stdout": "a 2 x!\nb 3 y!\n",
+      "batch": "mutiter68"
+    },
+    {
+      "id": "mutiter68_run_methods_on_elements",
+      "kind": "run",
+      "file": "mutiter68/run_methods_on_elements.yv",
+      "source_sha256": "804a2e7673803364359b2f404826dd4ee1174dbe1e84e6dab3eb907d244a6cad",
+      "stdout": "8\n6\n",
+      "batch": "mutiter68"
+    },
+    {
+      "id": "mutiter68_run_nested_vectors",
+      "kind": "run",
+      "file": "mutiter68/run_nested_vectors.yv",
+      "source_sha256": "5457d0ff50abb6739ce25b923141c554544d546815928ccd73bb5b498912e412",
+      "stdout": "2\n3\n6\n",
+      "batch": "mutiter68"
+    },
+    {
+      "id": "mutiter68_run_range_bound_reference",
+      "kind": "run",
+      "file": "mutiter68/run_range_bound_reference.yv",
+      "source_sha256": "070f5b49b2a95e02859e233e4246cd85461ea73ba95f866e4653d11b1d345305",
+      "stdout": "4\n",
+      "batch": "mutiter68"
+    },
+    {
+      "id": "mutiter68_run_reborrow_calls",
+      "kind": "run",
+      "file": "mutiter68/run_reborrow_calls.yv",
+      "source_sha256": "928338fdc905e8c744043e48c83a8df3c8e773a0bc15b9612b945968b5eba7a6",
+      "stdout": "2\n3\n3\n",
+      "batch": "mutiter68"
+    },
+    {
+      "id": "mutiter68_run_return_value_in_loop",
+      "kind": "run",
+      "file": "mutiter68/run_return_value_in_loop.yv",
+      "source_sha256": "6cf217d22f81a2290f8b4d36a8eddeddf426ad4b0f964732b19cb64892a2fe65",
+      "stdout": "2\n",
+      "batch": "mutiter68"
+    },
+    {
+      "id": "mutiter68_run_scalar_kinds",
+      "kind": "run",
+      "file": "mutiter68/run_scalar_kinds.yv",
+      "source_sha256": "8b349c0d37d833334e0ba3a43a19a8e70f7945c8f92699d973fb839d364bdaa2",
+      "stdout": "3\n3.0\nfalse\ntrue\n-3\n",
+      "batch": "mutiter68"
+    },
+    {
+      "id": "mutiter68_run_string_elements",
+      "kind": "run",
+      "file": "mutiter68/run_string_elements.yv",
+      "source_sha256": "4d630261f97331775fdf36b2c25b615b478a254b5392c18dfbe7a9e4db4d9485",
+      "stdout": "4\nabx\nz\n",
+      "batch": "mutiter68"
+    },
+    {
+      "id": "mutiter68_run_struct_fields",
+      "kind": "run",
+      "file": "mutiter68/run_struct_fields.yv",
+      "source_sha256": "0062b5161b4b1af7ab2f8a620c57f9a7f817008cf12fca79d5d783952ac6e9ab",
+      "stdout": "11\n12\n11 a!\n12 b!\nz\n",
+      "batch": "mutiter68"
+    },
+    {
+      "id": "mutiter68_run_two_collections",
+      "kind": "run",
+      "file": "mutiter68/run_two_collections.yv",
+      "source_sha256": "3097d00f06689210791e5f3920f155e049f0829919c073f0bdfff805733a2331",
+      "stdout": "20\n10\n2\n1\n23\n",
+      "batch": "mutiter68"
+    },
+    {
+      "id": "mutiter68_run_vec_int_write",
+      "kind": "run",
+      "file": "mutiter68/run_vec_int_write.yv",
+      "source_sha256": "d99d53569ad36ca71a3acdc44b46ed35487374d4d32e4e4d90dc99e7a77e798c",
+      "stdout": "4\n7\n10\n21\n",
+      "batch": "mutiter68"
+    },
+    {
+      "id": "mutiter68_run_vec_of_maps",
+      "kind": "run",
+      "file": "mutiter68/run_vec_of_maps.yv",
+      "source_sha256": "8ebdddeaf64e37e5c2eb94684dcfbfe442625232187fef83f8d77c1a86b9bd86",
+      "stdout": "2\n",
+      "batch": "mutiter68"
+    },
+    {
+      "id": "mutiter68_reject_deref_plain_local",
+      "kind": "reject",
+      "file": "mutiter68/reject_deref_plain_local.yv",
+      "source_sha256": "3cd9347a466110af9f4386db7df7253333326e3c337e26a166cb6d675ece57a4",
+      "diagnostic": "E0001",
+      "reference_diagnostic": "E0001",
+      "batch": "mutiter68"
+    },
+    {
+      "id": "mutiter68_reject_write_through_element",
+      "kind": "reject",
+      "file": "mutiter68/reject_write_through_element.yv",
+      "source_sha256": "0d6edc4f4bcd1bc59ccddc64ed4716b1c38800932b79cefef39446379d04cfdb",
+      "diagnostic": "E0101",
+      "reference_diagnostic": "E0101",
+      "batch": "mutiter68"
+    },
+    {
+      "id": "mutiter68_reject_write_through_range_variable",
+      "kind": "reject",
+      "file": "mutiter68/reject_write_through_range_variable.yv",
+      "source_sha256": "ed80cd3843bbf936f32cc91d39d6942d9a327fca03bb54f79c5170f3ddc8b3d8",
+      "diagnostic": "E0101",
+      "reference_diagnostic": "E0101",
+      "batch": "mutiter68"
+    },
+    {
+      "id": "mutiter68_run_deref_loop_variables",
+      "kind": "run",
+      "file": "mutiter68/run_deref_loop_variables.yv",
+      "source_sha256": "350fbc0dc909f377eda1b699af6e105e48d6898eef8206104eeae5fde09e2fda",
+      "stdout": "2\n3\nbig\n4\nbig\n6\n0 1\n1 2\n2 3\n0\n1\na\nk\n4\n3\n",
+      "batch": "mutiter68"
     }
   ],
   "promotions": [
@@ -13423,6 +13981,28 @@
       "baseline_commit": "a52e0a3a9e49b1c62c24afa08649dcfa6429b24c",
       "source_sha256": "5f6f4927ec333ef000e67e13815129ec802f530d1e82fb1ed38f8e1074aa6bd0",
       "reason": "Integer-keyed Set is accepted now; the program is unchanged."
+    },
+    {
+      "previous_id": "unsupported_for_mutable",
+      "previous_file": "unsupported/unsupported_for_mutable.yv",
+      "previous_kind": "unsupported",
+      "id": "unsupported_for_mutable",
+      "file": "unsupported/unsupported_for_mutable.yv",
+      "kind": "run",
+      "baseline_commit": "84dc1dcdc79f57faa50d5d895aefcfe9c6e90dab",
+      "source_sha256": "82d931d85587c7c6c64137eebf8a066c00ddcabf304aa3666d647a520911893b",
+      "reason": "`for x in &v` is accepted now; the program is unchanged."
+    },
+    {
+      "previous_id": "mutable_iteration_deref",
+      "previous_file": "unsupported/mutable_iteration_deref.yv",
+      "previous_kind": "unsupported",
+      "id": "mutable_iteration_deref",
+      "file": "unsupported/mutable_iteration_deref.yv",
+      "kind": "run",
+      "baseline_commit": "84dc1dcdc79f57faa50d5d895aefcfe9c6e90dab",
+      "source_sha256": "8059370846a71dfe965028c0b16a8ed443ea7518008c94afc9b1551414812671",
+      "reason": "`for x in &v` with `*x` writes is accepted now; the program is unchanged."
     }
   ],
   "contract_refinements": [

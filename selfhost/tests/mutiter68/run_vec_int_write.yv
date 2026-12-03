@@ -1,0 +1,16 @@
+fn main() {
+    var v: Vec[int] = [1, 2, 3]
+    for x in &v {
+        *x = *x * 3
+        *x += 1
+    }
+    for y in v {
+        println(y)
+    }
+    var sum = 0
+    for x in &v {
+        sum += *x
+        *x = sum
+    }
+    println(v[2])
+}

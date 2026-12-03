@@ -1,0 +1,15 @@
+fn main() {
+    var m: Map[String, int] = [:]
+    m.set("a".toString(), 1)
+    m.set("b".toString(), 2)
+    var o: Map[String, int] = [:]
+    var names: Vec[String] = []
+    for k, n in &m {
+        o.set(k.clone(), *n * 10)
+        names.push(k.clone())
+        *n = 0
+    }
+    println(o.len())
+    println(names.len())
+    println(m.getCopy("b") ?? 9)
+}

@@ -1,0 +1,20 @@
+struct C {
+    n: int
+    fn bump(inout self) {
+        self.n += 1
+    }
+    fn get(self) -> int {
+        return self.n
+    }
+}
+
+fn main() {
+    var v: Vec[C] = [C{n: 1}, C{n: 5}]
+    var t = 0
+    for c in &v {
+        c.bump()
+        t += c.get()
+    }
+    println(t)
+    println(v[1].n)
+}

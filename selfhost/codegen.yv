@@ -22,6 +22,10 @@ struct Local {
     indexedAlias: bool = false
     // Map keys remain immutable even when the collection itself is writable.
     mapKey: bool = false
+    // The writable reference a `for x in &v` loop binds to the current element.
+    iterRef: bool = false
+    // A `for` variable reads like a read-only reference: `*x` yields its value.
+    loopVar: bool = false
     // Immutable set of actual storage origins, independent of this local slot.
     origins: int = 0
     ephemeral: bool = false
@@ -151,6 +155,7 @@ struct Generator {
     binaryLocks: Vec[int] = []
     accessLocks: Vec[int] = []
     iterationLocks: Vec[int] = []
+    exclusiveLoops: Vec[int] = []
     reservations: Vec[int] = []
     indexedReservations: Vec[int] = []
     inoutLocks: Vec[int] = []
@@ -733,7 +738,7 @@ fn accessLoans(g: Generator, ts: Vec[Token], root: int, token: int, writing: boo
     if root < 0 { return }
     for i in 0..g.locals.len() {
         let local = g.locals[i]
-        if i != root && !local.moved && !(local.accessEmpty && borrowsRoot(g, permit, root)) && patternPinLive(g, local) &&
+        if i != root && !local.moved && !local.mapKey && !(local.accessEmpty && borrowsRoot(g, permit, root)) && patternPinLive(g, local) &&
             (writing || local.exclusive) && !borrowsRoot(g, permit, i) {
             if borrowsRoot(g, localBorrow(local), root) {
                 lexer.fail(ts, token, "E0102", "a live reference or view still has access to this value")
@@ -744,6 +749,9 @@ fn accessLoans(g: Generator, ts: Vec[Token], root: int, token: int, writing: boo
 
 fn readable(g: Generator, ts: Vec[Token], root: int, token: int) {
     if root >= 0 && g.locals[root].moved { lexer.fail(ts, token, "E0402", "use of a moved value") }
+    if root >= 0 && contains(g.exclusiveLoops, root) {
+        lexer.fail(ts, token, "E0102", "cannot use a collection inside `for ... in &`: the loop has exclusive access to it")
+    }
     if root >= 0 && contains(g.inoutLocks, root) {
         lexer.fail(ts, token, "E0102", "an earlier call argument has exclusive access to this value")
     }
@@ -758,6 +766,9 @@ fn writable(g: Generator, ts: Vec[Token], root: int, token: int) {
     if contains(g.reservations, root) { lexer.fail(ts, token, "E0403", "mutation conflicts with a reserved receiver") }
     if contains(g.locks, root) { lexer.fail(ts, token, "E0102", "an earlier expression still borrows this value") }
     if contains(g.iterationLocks, root) { lexer.fail(ts, token, "E0102", "cannot modify a collection while iterating over it") }
+    if contains(g.exclusiveLoops, root) {
+        lexer.fail(ts, token, "E0102", "cannot use a collection inside `for ... in &`: the loop has exclusive access to it")
+    }
     if contains(g.binaryLocks, root) {
         lexer.fail(ts, token, "U0001", "transferring a comparison operand while it is borrowed is outside this subset")
     }
@@ -1226,6 +1237,17 @@ fn pathPrefix(a: []int, b: []int) -> bool {
     return true
 }
 
+// `&x` for the variable of `for x in &v` names the read-only variable itself,
+// so a place builtin cannot reassign it; inout calls reborrow through it.
+fn loopReferenceOperand(g: Generator, p: Program, ts: Vec[Token], borrowId: int) {
+    let operand = p.expressions[unparenthesized(p, p.expressions[borrowId].left)]
+    if operand.kind != .Name { return }
+    let root = localIndex(g, ts, operand.token)
+    if root >= 0 && g.locals[root].iterRef {
+        lexer.fail(ts, operand.token, "E0014", "cannot modify a loop variable")
+    }
+}
+
 fn placeBuiltin(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, e: Expression) -> Value {
     let name = ts[e.token].text.clone()
     var count = 2
@@ -1235,6 +1257,7 @@ fn placeBuiltin(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regis
     if p.expressions[first].kind != .Ref {
         lexer.fail(ts, p.expressions[first].token, "E0001", "this builtin requires a borrowed place written as &place")
     }
+    loopReferenceOperand(g, p, ts, first)
     let target = refPlace(&g, p, ts, &reg, first)
     checkPlaceAccess(&g, ts, target, p.expressions[first].token)
     let oldState = localBorrow(g.locals[target.root])
@@ -1281,6 +1304,7 @@ fn placeBuiltin(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regis
     if p.expressions[second].kind != .Ref {
         lexer.fail(ts, p.expressions[second].token, "E0001", "swap requires two borrowed places")
     }
+    loopReferenceOperand(g, p, ts, second)
     let other = refPlace(&g, p, ts, &reg, second)
     require(reg, ts, p.expressions[second].token, other.ty, target.ty)
     checkPlaceAccess(&g, ts, other, p.expressions[second].token)
@@ -3673,6 +3697,9 @@ fn operandHint(reg: Registry, ty: Type, fallback: Type) -> Type {
 fn binaryValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, e: Expression, expected: Type) -> Value {
     let op = ts[e.token].text.clone()
     if op == "&&" || op == "||" {
+        if referenceVariable(g, p, ts, e.left) || referenceVariable(g, p, ts, e.right) {
+            lexer.fail(ts, e.token, "E0001", "a logical operand must be a bool value, not a reference; write `*r`")
+        }
         let lhs = emitReadContext(&g, p, ts, &reg, e.left, types.primitive(.Bool))
         basic(reg, ts, e.token, lhs.ty, .Bool)
         let output = scalar(&g, .Bool, lhs.name)
@@ -3816,6 +3843,17 @@ fn derefValue(_g: Generator, reg: Registry, value: Value) -> Value {
         out.indirect = true
     }
     return out
+}
+
+// A reference to a Copy value is read implicitly where a number is expected,
+// for example in a range bound. The read is materialized once, in order.
+fn readReference(g: inout Generator, reg: Registry, value: Value) -> Value {
+    if (value.ty.kind == .Ref || value.ty.kind == .RefMut) && types.isCopy(reg, types.element(reg, value.ty)) {
+        let read = derefValue(g, reg, value)
+        let copied = typedValue(&g, reg, read.ty, read.name)
+        return withBorrow(reg, copied, read)
+    }
+    return copyValue(value)
 }
 
 fn fitValue(g: inout Generator, reg: Registry, ts: Vec[Token], token: int,
@@ -4552,6 +4590,30 @@ fn vectorValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regist
     return applyBorrow(reg, result, borrowed)
 }
 
+// A reference variable is read implicitly in arithmetic and comparisons, but
+// an index must be an integer value: `v[x]` for `x: &inout int` is an error.
+// `*x` on a `for` variable reads its value (stage0 treats these variables as
+// read-only references); writing through it is E0101.
+fn loopVariable(g: Generator, p: Program, ts: Vec[Token], id: int) -> bool {
+    let operand = p.expressions[unparenthesized(p, id)]
+    if operand.kind != .Name { return false }
+    let root = localIndex(g, ts, operand.token)
+    return root >= 0 && g.locals[root].loopVar
+}
+
+fn referenceVariable(g: Generator, p: Program, ts: Vec[Token], id: int) -> bool {
+    let operand = p.expressions[unparenthesized(p, id)]
+    if operand.kind != .Name { return false }
+    let root = localIndex(g, ts, operand.token)
+    return root >= 0 && (g.locals[root].ty.kind == .Ref || g.locals[root].ty.kind == .RefMut)
+}
+
+fn rejectReferenceIndex(g: Generator, p: Program, ts: Vec[Token], id: int) {
+    if referenceVariable(g, p, ts, id) {
+        lexer.fail(ts, p.expressions[unparenthesized(p, id)].token, "E0001", "an index must be an integer, found a reference")
+    }
+}
+
 fn indexValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, e: Expression) -> Value {
     let receiver = p.expressions[e.left]
     if receiver.kind == .Name && localIndex(g, ts, receiver.token) < 0 {
@@ -4576,6 +4638,7 @@ fn indexValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registr
     let mark = g.accessLocks.len()
     for held in borrowRoots(g, base) { g.accessLocks.push(held) }
     if borrowRoot >= 0 && borrowRoot != base.root { g.accessLocks.push(borrowRoot) }
+    rejectReferenceIndex(g, p, ts, e.right)
     let index = emitExpected(&g, p, ts, &reg, e.right, types.primitive(.Int))
     requireInteger(ts, e.token, index.ty)
     while g.accessLocks.len() > mark { let _ = g.accessLocks.pop() }
@@ -4721,7 +4784,10 @@ fn expressionValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Re
     if e.kind == .Unary {
         if ts[e.token].text == "*" {
             let value = emitExpr(&g, p, ts, &reg, e.left)
-            if value.ty.kind != .Ref && value.ty.kind != .RefMut { lexer.fail(ts, e.token, "E0001", "dereference requires a reference") }
+            if value.ty.kind != .Ref && value.ty.kind != .RefMut {
+                if loopVariable(g, p, ts, e.left) { return copyValue(value) }
+                lexer.fail(ts, e.token, "E0001", "dereference requires a reference")
+            }
             return derefValue(g, reg, value)
         }
         let child = p.expressions[unparenthesized(p, e.left)]
@@ -4749,6 +4815,9 @@ fn expressionValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Re
         var context = expected
         if !minus { context = types.primitive(.Bool) }
         let emittedArg = emitContext(&g, p, ts, &reg, e.left, context)
+        if emittedArg.ty.kind == .Ref || emittedArg.ty.kind == .RefMut {
+            lexer.fail(ts, e.token, "E0001", "a unary operator needs a value, not a reference; write `*r`")
+        }
         let arg = derefValue(g, reg, emittedArg)
         if !minus {
             basic(reg, ts, e.token, arg.ty, .Bool)
@@ -4863,7 +4932,10 @@ fn placeType(g: Generator, p: Program, ts: Vec[Token], reg: Registry, id: int, d
     }
     if e.kind == .Unary && ts[e.token].text == "*" {
         let value = placeType(g, p, ts, reg, e.left, depth + 1)
-        if value.ty.kind != .Ref && value.ty.kind != .RefMut { lexer.fail(ts, e.token, "E0001", "dereference requires a reference") }
+        if value.ty.kind != .Ref && value.ty.kind != .RefMut {
+            if loopVariable(g, p, ts, e.left) { lexer.fail(ts, e.token, "E0101", "cannot write through a loop variable: it is read-only") }
+            lexer.fail(ts, e.token, "E0001", "dereference requires a reference")
+        }
         return derefPlace(g, reg, value)
     }
     if e.kind == .Field {
@@ -4908,6 +4980,7 @@ fn placeOf(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, 
         let borrowed = placeBorrow(&g, base)
         let value = Value{ty: base.ty, name: String{}, root: base.root, sources: borrowed.sources, origins: borrowed.origins}
         for root in borrowRoots(g, value) { g.reservations.push(root) }
+        rejectReferenceIndex(g, p, ts, e.right)
         let index = emitExpected(&g, p, ts, &reg, e.right, types.primitive(.Int))
         requireInteger(ts, e.token, index.ty)
         while g.reservations.len() > reservations { let _ = g.reservations.pop() }
@@ -5113,6 +5186,7 @@ fn replayBody(parent: inout Generator, p: Program, ts: Vec[Token], reg: inout Re
         binaryLocks: parent.binaryLocks.clone(),
         accessLocks: parent.accessLocks.clone(),
         iterationLocks: parent.iterationLocks.clone(),
+        exclusiveLoops: parent.exclusiveLoops.clone(),
         reservations: parent.reservations.clone(),
         indexedReservations: parent.indexedReservations.clone(),
         inoutLocks: parent.inoutLocks.clone(),
@@ -5247,7 +5321,7 @@ fn loopStatement(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regi
     return emitLoopBody(&g, p, ts, &reg, s)
 }
 
-fn mapLoopHeader(g: inout Generator, p: Program, reg: inout Registry, ts: Vec[Token], s: Statement, value: Value) {
+fn mapLoopHeader(g: inout Generator, p: Program, reg: inout Registry, ts: Vec[Token], s: Statement, value: Value, writing: bool) {
     // A temporary Map itself owns its header for the whole loop. A field
     // borrowed from a temporary owner instead expires with that expression.
     if value.field && value.root < 0 && !value.indirect {
@@ -5260,7 +5334,13 @@ fn mapLoopHeader(g: inout Generator, p: Program, reg: inout Registry, ts: Vec[To
         lexer.fail(ts, s.name, "E0001", "a Set is iterated with one variable: `for x in s`")
     }
     useMap(&g, value.ty)
-    for held in borrowRoots(g, value) { g.iterationLocks.push(held) }
+    // `for k, v in &m` gives the body exclusive access to the whole map, so
+    // every direct use of it is rejected; a plain loop only forbids changes.
+    if writing {
+        for held in borrowRoots(g, value) { g.exclusiveLoops.push(held) }
+    } else {
+        for held in borrowRoots(g, value) { g.iterationLocks.push(held) }
+    }
     // The key descriptor is a borrowed view. The map owns its allocation and
     // stays unchanged throughout the loop; neither binding owns that storage.
     let integerKeys = types.integerKeys(value.ty)
@@ -5275,6 +5355,7 @@ fn mapLoopHeader(g: inout Generator, p: Program, reg: inout Registry, ts: Vec[To
         g.locals[g.locals.len() - 1].element = true
     }
     g.locals[g.locals.len() - 1].mapKey = true
+    g.locals[g.locals.len() - 1].loopVar = true
     // A Set has only the key binding: its elements are the keys.
     let elem = mapElement(reg, value.ty)
     // Owned values are bound as read-only views of the stored value, like the
@@ -5282,14 +5363,18 @@ fn mapLoopHeader(g: inout Generator, p: Program, reg: inout Registry, ts: Vec[To
     let ownedValue = !types.isCopy(reg, elem)
     var valueBinding = elem
     if ownedValue { valueBinding = types.unary(&reg, .Ref, elem) }
+    // A writing loop binds every value as a writable reference into the entry.
+    if writing { valueBinding = types.unary(&reg, .RefMut, elem) }
     if value.ty.kind == .Map {
         declare(&g, p, ts, reg, s.target, valueBinding, false, false, false)
-        if ownedValue {
+        if ownedValue || writing {
             g.locals[g.locals.len() - 1].sources = keyState.sources
             g.locals[g.locals.len() - 1].origins = keyState.origins
             g.locals[g.locals.len() - 1].ephemeral = keyState.ephemeral
-            g.locals[g.locals.len() - 1].element = true
+            g.locals[g.locals.len() - 1].element = !writing
         }
+        g.locals[g.locals.len() - 1].iterRef = writing
+        g.locals[g.locals.len() - 1].loopVar = true
     }
     let suffix = support.decimal(g.counter)
     g.counter += 1
@@ -5297,7 +5382,11 @@ fn mapLoopHeader(g: inout Generator, p: Program, reg: inout Registry, ts: Vec[To
     let entry = support.join2("entry_", suffix)
     let entryType = support.join2("sh_ment_", mapHelper(value.ty))
     emit(&g, format("for (int64_t ${index} = 0; ${index} < (${value.name}).ents.len; ${index}++) {"))
-    emit(&g, format("const ${entryType} *${entry} = &((const ${entryType} *)(${value.name}).ents.ptr)[${index}];"))
+    if writing {
+        emit(&g, format("${entryType} *${entry} = &((${entryType} *)(${value.name}).ents.ptr)[${index}];"))
+    } else {
+        emit(&g, format("const ${entryType} *${entry} = &((const ${entryType} *)(${value.name}).ents.ptr)[${index}];"))
+    }
     emit(&g, format("if (!${entry}->live) continue;"))
     if integerKeys {
         emit(&g, format("${types.cType(keyType)} v_${s.name} = (${types.cType(keyType)})${entry}->key;"))
@@ -5305,7 +5394,7 @@ fn mapLoopHeader(g: inout Generator, p: Program, reg: inout Registry, ts: Vec[To
         emit(&g, format("${types.cType(keyType)} v_${s.name} = &${entry}->key;"))
     }
     if value.ty.kind == .Map {
-        if ownedValue {
+        if ownedValue || writing {
             emit(&g, format("${types.cType(valueBinding)} v_${s.target} = &${entry}->val;"))
         } else {
             emit(&g, format("${types.cType(elem)} v_${s.target} = ${entry}->val;"))
@@ -5316,6 +5405,7 @@ fn mapLoopHeader(g: inout Generator, p: Program, reg: inout Registry, ts: Vec[To
 fn forLoopStatement(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, s: Statement) -> Flow {
     let localCount = g.locals.len()
     let lockCount = g.iterationLocks.len()
+    let exclusiveCount = g.exclusiveLoops.len()
     let tempCount = g.temps.len()
     emit(&g, "{")
     if s.kind == .ForRange {
@@ -5326,6 +5416,7 @@ fn forLoopStatement(g: inout Generator, p: Program, ts: Vec[Token], reg: inout R
             // observable left-to-right evaluation of the two bounds.
             let before = take(&g.out)
             end = emitContext(&g, p, ts, &reg, s.target, types.primitive(.Unknown))
+            end = readReference(&g, reg, end)
             let endCode = take(&g.out)
             g.out = before
             let hint = operandHint(reg, end.ty, types.primitive(.Unknown))
@@ -5333,33 +5424,55 @@ fn forLoopStatement(g: inout Generator, p: Program, ts: Vec[Token], reg: inout R
             g.out.push(endCode)
         } else {
             start = emitContext(&g, p, ts, &reg, s.expr, types.primitive(.Unknown))
+            start = readReference(&g, reg, start)
             let hint = operandHint(reg, start.ty, types.primitive(.Unknown))
             end = emitContext(&g, p, ts, &reg, s.target, hint)
+            end = readReference(&g, reg, end)
         }
         requireInteger(ts, s.token, start.ty)
         require(reg, ts, s.token, end.ty, start.ty)
         declare(&g, p, ts, reg, s.name, start.ty, false, false, false)
+        g.locals[g.locals.len() - 1].loopVar = true
         let name = support.join2("v_", support.decimal(s.name))
         put(&g, support.join5("for (", types.cType(start.ty), " ", name, " = "))
         put(&g, support.join5(start.name, "; ", name, " < ", end.name))
         // The half-open comparison guarantees the increment cannot overflow.
         emit(&g, support.join3("; ", name, "++) {"))
     } else {
+        // `for x in &v` iterates a variable with writable access to its elements.
+        var writing = false
+        var iterated = s.expr
         if p.expressions[s.expr].kind == .Ref {
-            // The elements of a Set are read-only keys, so `&s` has no legal use;
-            // every other mutable iteration stays outside the subset.
-            let refValue = emitExpr(&g, p, ts, &reg, p.expressions[s.expr].left)
-            let probe = derefValue(g, reg, refValue)
-            if probe.ty.kind == .Set {
+            writing = true
+            iterated = p.expressions[s.expr].left
+            if p.expressions[iterated].kind != .Name {
+                lexer.fail(ts, s.token, "U0001", "`for ... in &` is only supported on a variable for now")
+            }
+        }
+        let emitted = emitExpr(&g, p, ts, &reg, iterated)
+        var value = derefValue(g, reg, emitted)
+        if writing {
+            if emitted.ty.kind == .Ref {
+                lexer.fail(ts, s.token, "E0014", "cannot modify through a read-only reference")
+            }
+            if emitted.ty.kind == .RefMut {
+                lexer.fail(ts, s.token, "U0001", "iterating through an `&inout` reference is not supported yet")
+            }
+            // The elements of a Set are read-only keys, so `&s` has no legal use.
+            if value.ty.kind == .Set {
                 if s.target >= 0 {
                     lexer.fail(ts, s.name, "E0001", "a Set is iterated with one variable: `for x in s`")
                 }
                 lexer.fail(ts, s.name, "E0103", "the elements of a Set cannot be modified")
             }
-            lexer.fail(ts, s.token, "U0001", "mutable collection iteration is outside this work package")
+            if value.ty.kind == .Vec || value.ty.kind == .Slice || value.ty.kind == .Args || value.ty.kind == .Map {
+                let owner = placeOf(&g, p, ts, &reg, iterated, 0)
+                checkPlaceAccess(&g, ts, owner, s.token)
+            }
+            if value.ty.kind == .Slice || value.ty.kind == .Args {
+                lexer.fail(ts, s.token, "E0101", "a slice is read-only, so `for ... in &` cannot modify its elements")
+            }
         }
-        let emitted = emitExpr(&g, p, ts, &reg, s.expr)
-        var value = derefValue(g, reg, emitted)
         if value.root < 0 && value.temporary && types.needsDrop(reg, value.ty) && !value.field {
             // The owner has no source-language binding, but its storage outlives
             // all loop-body locals. Cleanup remains with the registered C temp.
@@ -5369,7 +5482,7 @@ fn forLoopStatement(g: inout Generator, p: Program, ts: Vec[Token], reg: inout R
             value.root = index
         }
         if value.ty.kind == .Map || value.ty.kind == .Set {
-            mapLoopHeader(&g, p, &reg, ts, s, value)
+            mapLoopHeader(&g, p, &reg, ts, s, value, writing)
         } else {
             if value.ty.kind != .Vec && value.ty.kind != .Slice && value.ty.kind != .Args {
                 lexer.fail(ts, s.token, "E0001", "iteration requires a vector or an integer range")
@@ -5380,22 +5493,32 @@ fn forLoopStatement(g: inout Generator, p: Program, ts: Vec[Token], reg: inout R
             if value.ty.kind == .Args { elem = types.primitive(.Str) }
             // Owned String and struct elements are bound as read-only views of the
             // element (A2): never dropped or moved, and the vector stays locked.
+            // `for x in &v` binds every element as a writable reference instead,
+            // and the loop takes exclusive access to the vector.
             let owned = !types.isCopy(reg, elem)
             var bindingType = elem
             if owned { bindingType = types.unary(&reg, .Ref, elem) }
+            if writing { bindingType = types.unary(&reg, .RefMut, elem) }
             let state = storageBorrow(&g, value)
-            for held in borrowRoots(g, value) { g.iterationLocks.push(held) }
+            if writing {
+                for held in borrowRoots(g, value) { g.exclusiveLoops.push(held) }
+            } else {
+                for held in borrowRoots(g, value) { g.iterationLocks.push(held) }
+            }
             var itemName = s.name
             if s.target >= 0 {
                 declare(&g, p, ts, reg, s.name, types.primitive(.Int), false, false, false)
+                g.locals[g.locals.len() - 1].loopVar = true
                 itemName = s.target
             }
             declare(&g, p, ts, reg, itemName, bindingType, false, false, false)
             let item = g.locals.len() - 1
-            g.locals[item].element = owned
+            g.locals[item].loopVar = true
+            g.locals[item].element = owned && !writing
+            g.locals[item].iterRef = writing
             g.locals[item].pinLoops = g.loops + 1
             g.locals[item].pinLastUse = lastNameUse(p, ts, itemName, itemName, lexicalBlockEnd(p, ts, s.bodyStart, s.bodyCount))
-            if owned {
+            if owned || writing {
                 g.locals[item].sources = state.sources
                 g.locals[item].origins = state.origins
                 g.locals[item].ephemeral = state.ephemeral
@@ -5412,7 +5535,7 @@ fn forLoopStatement(g: inout Generator, p: Program, ts: Vec[Token], reg: inout R
                 emit(&g, support.join5("const int64_t v_", support.decimal(s.name), " = ", index, ";"))
             }
             var address = String{}
-            if owned { address = "&".toString() }
+            if owned || writing { address = "&".toString() }
             emit(&g, format("${types.cType(bindingType)} v_${itemName} = ${address}((${types.cType(elem)} *)(${value.name}).ptr)[${index}];"))
         }
     }
@@ -5421,6 +5544,7 @@ fn forLoopStatement(g: inout Generator, p: Program, ts: Vec[Token], reg: inout R
     let flow = emitLoopBody(&g, p, ts, &reg, s)
     while g.locals.len() > localCount { let _ = g.locals.pop() }
     while g.iterationLocks.len() > lockCount { let _ = g.iterationLocks.pop() }
+    while g.exclusiveLoops.len() > exclusiveCount { let _ = g.exclusiveLoops.pop() }
     // Header owners live across continue, then drop while their C declarations
     // are still in scope. Abrupt outer exits use the existing cleanup edges.
     discardTemps(&g, reg, tempCount)

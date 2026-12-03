@@ -1,0 +1,21 @@
+fn main() {
+    var v: Vec[int] = [1, 2]
+    var w: Vec[int] = [10, 20]
+    for x in &v {
+        for y in &w {
+            let t = *x
+            *x = *y
+            *y = t
+        }
+    }
+    println(v[0])
+    println(v[1])
+    println(w[0])
+    println(w[1])
+    for x in &v {
+        for y in w {
+            *x += y
+        }
+    }
+    println(v[0])
+}

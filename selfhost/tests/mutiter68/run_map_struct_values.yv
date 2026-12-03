@@ -1,0 +1,17 @@
+struct C {
+    n: int
+    tag: String
+}
+
+fn main() {
+    var m: Map[String, C] = [:]
+    m.set("a".toString(), C{n: 1, tag: "x".toString()})
+    m.set("b".toString(), C{n: 2, tag: "y".toString()})
+    for _k, c in &m {
+        c.n += 1
+        c.tag.push("!")
+    }
+    for k, c in m {
+        println("${k} ${c.n} ${c.tag}")
+    }
+}

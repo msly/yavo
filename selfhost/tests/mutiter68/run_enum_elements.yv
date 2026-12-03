@@ -1,0 +1,19 @@
+enum E {
+    A
+    B
+}
+
+fn main() {
+    var v: Vec[E] = [E.A, E.B]
+    for e in &v {
+        *e = E.B
+    }
+    var n = 0
+    for e in v {
+        match e {
+            .A => n += 1
+            .B => n += 10
+        }
+    }
+    println(n)
+}

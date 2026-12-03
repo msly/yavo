@@ -1,0 +1,12 @@
+fn main() {
+    var m: Map[String, Vec[int]] = [:]
+    m.set("a".toString(), [1, 2])
+    var t = 0
+    for _k, vs in &m {
+        for y in vs {
+            t += y
+        }
+        vs.push(t)
+    }
+    println(t)
+}

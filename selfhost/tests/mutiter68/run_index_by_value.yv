@@ -1,0 +1,13 @@
+fn main() {
+    var v: Vec[int] = [0, 1, 1]
+    var w: Vec[int] = [0, 0, 0, 0]
+    for x in &v {
+        w[*x] += 1
+        let i = *x
+        w[i + 1] += 1
+        w[x + 2] += 1
+    }
+    for y in w {
+        println(y)
+    }
+}

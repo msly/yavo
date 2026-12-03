@@ -1,0 +1,26 @@
+struct P {
+    n: int
+}
+
+fn bump(n: inout int) {
+    n += 1
+}
+
+fn bumpP(p: inout P) {
+    p.n += 1
+}
+
+fn main() {
+    var v: Vec[int] = [1, 2]
+    for x in &v {
+        bump(&x)
+    }
+    var ps: Vec[P] = [P{n: 1}]
+    for p in &ps {
+        bumpP(&p)
+        bumpP(&p)
+    }
+    println(v[0])
+    println(v[1])
+    println(ps[0].n)
+}

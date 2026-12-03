@@ -1,0 +1,34 @@
+fn main() {
+    var v: Vec[int] = [1, 2, 3]
+    var t = 0
+    for e in v {
+        t += *e
+        println(*e + 1)
+        if *e > 1 {
+            println("big")
+        }
+    }
+    println(t)
+    for i, e in v {
+        println("${i} ${*e}")
+    }
+    for i in 0..2 {
+        println(*i)
+    }
+    var names: Vec[String] = []
+    names.push("a".toString())
+    for s in names {
+        println(*s)
+    }
+    var m: Map[String, int] = [:]
+    m.set("k".toString(), 4)
+    for k, n in m {
+        println(*k)
+        println(*n)
+    }
+    var q: Map[int, int] = [:]
+    q.set(1, 2)
+    for k, n in q {
+        println(*n + *k)
+    }
+}

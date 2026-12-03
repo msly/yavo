@@ -1,0 +1,26 @@
+struct P {
+    n: int
+    name: String
+}
+
+fn show(p: P) -> int {
+    return p.n
+}
+
+fn main() {
+    var v: Vec[P] = []
+    v.push(P{n: 1, name: "a".toString()})
+    v.push(P{n: 2, name: "b".toString()})
+    for p in &v {
+        p.n += 10
+        p.name.push("!")
+        println(show(p))
+    }
+    for p in v {
+        println("${p.n} ${p.name}")
+    }
+    for p in &v {
+        *p = P{n: 7, name: "z".toString()}
+    }
+    println(v[1].name)
+}

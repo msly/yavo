@@ -1,0 +1,25 @@
+fn dbl(a: int) -> int {
+    return a * 2
+}
+
+fn main() {
+    var v: Vec[int] = [1, 2, 3]
+    var total = 0
+    var biggest = 0
+    for x in &v {
+        total += x
+        if x > 1 {
+            total += 100
+        }
+        if x > biggest {
+            biggest = x
+        }
+        let twice = dbl(x)
+        let shifted = x + 1
+        println("${x} ${twice} ${shifted} ${x == 2}")
+        *x = dbl(x)
+    }
+    println(total)
+    println(biggest)
+    println(v[2])
+}

@@ -743,6 +743,7 @@ diagnostic data and multi-error recovery remain future work.
 | Results | User-function `T ! E` and complete Results from the ten supported fallible standard calls; contextual `ok(value)`/`err(error)`, implicit success wrapping, `try`, terminating `catch name { ... }`/`catch _ { ... }`; standard Error/Utf8Error and supported owned String/Vec/Map/Set/struct payloads, with cleanup on propagation |
 | Optionals | `?T` for int/byte/bool/String/named types/flat tuples including String; some/none/wrapping, tag queries, lazy coalesce and terminating fallbacks; if-let borrows an existing owned payload or moves a temporary payload; while-let supports temporary owning Optional values; nested match shares the enum/Result pattern checker |
 | Read-only slices | Supported scalar/str/String/named element slices, including owned structs; range slices `v[a..b]` of vectors, slices and `os.args()` (also bound to locals); Vec-to-slice borrowing (also an annotated local `let s: []T = v` that keeps `v` borrowed while `s` is used), `s.toVec()` for Copy elements, read-only traversal and indexed access; direct owned-struct slice parameters support inferred aliases and alias chains, while persistent String-element aliases remain U0001 |
+| Mutable iteration | `for x in &v`, `for i, x in &v` over a `var`/`inout` Vec and `for k, n in &m` over a Map (values only): the variable is an `&inout T` into the storage for Copy and owned elements, written with `*x = ...`, `x.f = ...`, `x.push(...)` or reborrowed with `bump(&x)`; Copy elements also read without `*` in arithmetic, comparisons, arguments, range bounds and `return`; the loop owns the whole collection for its body (any use of it is E0102); `let`/by-value/`&T`/slice owners are E0014/E0101, sets E0103; a field, call or literal owner and iterating through an `&inout` reference are U0001 as in stage0; `*x` also reads read-only `for` variables |
 | Text slices | `s[start..end]` on str/String with int bounds and P-INDEX/P-STR-BOUNDARY checks; views of owned values may be bound locally while their owner stays unchanged; escaping the owner scope remains rejected |
 | Standard calls | `take(&place)` for String/Vec places; `os.args()`, `os.exit(code)` and static `os.host()`; `io.readAll`, `io.readLine` (`Result[?String, io.Error]`, `none` at end of input), `fs.readText`, `fs.writeNewText`, `fs.writeText`, `String.fromUtf8`, `os.env`, `fs.tempDir/removeFile/removeDir/sameFile` and `process.run` return full typed Results, supporting saved values, return, try and named/discard catch; `io.readLine` and `fs.writeText` are the two additions of batch stdlib66 |
 | Locals | `let`/`var`, inferred or explicit types, assignment and arithmetic compound assignment; active locals cannot be shadowed |
@@ -956,6 +957,44 @@ expression, expression suffix, type, item, `std/...` module, Map value type and
 every method site), so a rejected program names what to rewrite. Fixture cases
 may pin this with a `message` substring that `bootstrap.py` checks on the
 candidate's first diagnostic.
+
+### Mutable iteration (batch mutiter68)
+
+`for x in &v`, `for i, x in &v` and `for k, n in &m` iterate a writable owner with a
+writable reference to each element: `x` has type `&inout T` for every element type
+(Copy or owned) and points into the vector's storage (`T *v_x = &((T *)(v).ptr)[i]`)
+or into the Map entry (`for k, n in &m` binds only the value that way; the key stays
+a read-only view and assigning it is E0103). The body writes through it: `*x = ...`,
+`*x += 1`, `x.n += 1`, `x.push(...)`, `x.set(...)`, a method call, or `bump(&x)`,
+which reborrows into an `inout` parameter. Reading a Copy element needs no `*`:
+`t += x`, `x > 1`, `println(x)`, `dbl(x)`, `0..x`, `return x` and `*x` all work, but
+a reference is not an integer where stage0 says so: `w[x]`, `-x`, `!x` and `x || y`
+are E0001 (write `w[*x]`, `-*x`, ...).
+
+While the loop runs it has exclusive access to the whole collection. Any use of `v`
+(or of the Map) in the body is E0102, including a nested loop over the same `v`,
+`v.len()` and `v[0]`, and also after the last use of `x`; stage0 treats the loop as
+holding the collection for its body. The check is a second list next to
+`iterationLocks`, `exclusiveLoops`, consulted by `readable` and `writable`, so the
+reads and writes made through `x` (an indirect place that borrows `v`) are not
+affected, and a read-only `for x in v` keeps its old rules (reads allowed, changes
+E0102). Other collections can be used freely, including a nested `for y in &w` over a
+different `w`. A Map key view never conflicts with a write to the same entry's value
+(`accessLoans` skips `mapKey` locals).
+
+Rejected like stage0: a `let` owner, a by-value parameter or a `&Vec` parameter is E0014,
+a slice owner is E0101 (a slice parameter reports E0014 first), a `Set` is E0103 (E0001 with two
+bindings), assigning `x = ...`, `swap(&x, ...)`, `replace(&x, ...)` and `take(&x)` are E0014
+(`x` itself is read-only; calls with `inout` parameters reborrow), moving a `String`
+element or key out of the loop is E0404, `let y = x` moves the reference (E0402 on the next
+use of `x`). The owner has to be a plain variable: `&s.xs`, `&v.len()`, `&[1, 2]` and
+iterating through an `&inout` reference (`for y in &row` with `row` from `for row in &v`) are
+U0001 in both compilers.
+
+Read-only `for` variables now accept `*x` (stage0 treats them as read-only references): `*e`
+on a Vec element, `*i` on a range variable, `*k`/`*n` on Map bindings read the value;
+`*e = ...` is E0101. A range bound or any other Copy read of a `&T` variable is read implicitly
+and materialized once.
 
 ### Vector ranges, `join` and `contains`
 

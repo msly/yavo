@@ -1,0 +1,23 @@
+fn main() {
+    var bytes: Vec[byte] = [1, 2]
+    var floats: Vec[f64] = [1.5]
+    var flags: Vec[bool] = [true, false]
+    var small: Vec[i32] = [7]
+    for x in &bytes {
+        *x += 1
+    }
+    for x in &floats {
+        *x = *x * 2.0
+    }
+    for x in &flags {
+        *x = !*x
+    }
+    for x in &small {
+        *x = *x - 10
+    }
+    println(bytes[1])
+    println(floats[0])
+    println(flags[0])
+    println(flags[1])
+    println(small[0])
+}

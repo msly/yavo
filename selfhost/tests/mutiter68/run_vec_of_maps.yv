@@ -1,0 +1,12 @@
+fn main() {
+    var v: Vec[Map[String, int]] = []
+    var m: Map[String, int] = [:]
+    m.set("a".toString(), 1)
+    v.push(m)
+    for mm in &v {
+        mm.set("b".toString(), 2)
+    }
+    for mm in v {
+        println(mm.len())
+    }
+}

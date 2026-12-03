@@ -1,0 +1,28 @@
+fn bump(v: inout Vec[int], k: int) -> int {
+    var t = 0
+    for x in &v {
+        *x += k
+        t += *x
+    }
+    return t
+}
+
+fn firstBig(v: inout Vec[int]) -> int {
+    for x in &v {
+        *x += 1
+        if *x > 2 {
+            return x
+        }
+    }
+    return 0
+}
+
+fn main() {
+    var v: Vec[int] = [1, 2]
+    println(bump(&v, 10))
+    println(v[1])
+    var w: Vec[int] = [1, 2]
+    println(firstBig(&w))
+    println(w[0])
+    println(w[1])
+}
