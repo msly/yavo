@@ -13,6 +13,7 @@ pub struct Type {
     elementKind: BasicType
     elementDecl: int = -1
     key: int = 0
+    keyType: int = -1
 }
 
 pub struct Field {
@@ -107,6 +108,8 @@ pub struct Registry {
     tupleItems: Vec[Type] = []
     elements: Vec[Type] = []
     unaries: Vec[Type] = []
+    // Separate from elements so legacy scalar Map helper identities stay fixed.
+    mapKeys: Vec[Type] = []
     files: Vec[SourceFile] = []
     imports: Vec[ModuleImport] = []
     environments: Vec[TypeEnvironment] = []
@@ -140,6 +143,29 @@ pub fn isInteger(kind: BasicType) -> bool {
 pub fn mapKey(ty: Type) -> BasicType {
     if ty.kind == .Set { return ty.elementKind }
     return model.keyKindOf(ty.key)
+}
+
+// A key's representation code is not its type identity: Id[T] keeps T.
+pub fn keyType(reg: Registry, ty: Type) -> Type {
+    if ty.kind == .Set { return element(reg, ty) }
+    if ty.keyType >= 0 { return reg.mapKeys[ty.keyType] }
+    return primitive(model.keyKindOf(ty.key))
+}
+
+pub fn map(reg: inout Registry, key: Type, value: Type) -> Type {
+    if key.kind != .Id { return keyedUnary(&reg, .Map, model.keyCode(key.kind), value) }
+    var keyIndex = -1
+    for index, known in reg.mapKeys {
+        if same(known, key) {
+            keyIndex = index
+            break
+        }
+    }
+    if keyIndex < 0 {
+        keyIndex = reg.mapKeys.len()
+        reg.mapKeys.push(key)
+    }
+    return fullUnary(&reg, .Map, model.keyCode(key.kind), keyIndex, value)
 }
 
 pub fn integerKeys(ty: Type) -> bool {
@@ -245,7 +271,7 @@ pub fn element(reg: Registry, ty: Type) -> Type {
     // is inferred; it owns no element storage yet.
     if ty.decl < 0 { return primitive(.Unknown) }
     assert(ty.kind == .Vec || ty.kind == .Optional || ty.kind == .Slice ||
-        ty.kind == .Map || ty.kind == .Set || ty.kind == .Heap || ty.kind == .Deque || ty.kind == .Box ||
+        ty.kind == .Map || ty.kind == .Set || ty.kind == .Heap || ty.kind == .Deque || ty.kind == .Box || ty.kind == .Arena || ty.kind == .Id ||
         ty.kind == .Ref || ty.kind == .RefMut)
     return reg.elements[ty.decl]
 }
@@ -257,10 +283,14 @@ pub fn unary(reg: inout Registry, kind: BasicType, item: Type) -> Type {
 // A Map key code (model.keyCode) distinguishes String, str and integer maps
 // with the same value type; every other container ignores the key.
 pub fn keyedUnary(reg: inout Registry, kind: BasicType, key: int, item: Type) -> Type {
+    return fullUnary(&reg, kind, key, -1, item)
+}
+
+fn fullUnary(reg: inout Registry, kind: BasicType, key: int, keyType: int, item: Type) -> Type {
     assert(kind == .Vec || kind == .Optional || kind == .Slice ||
-        kind == .Map || kind == .Set || kind == .Heap || kind == .Deque || kind == .Box ||
+        kind == .Map || kind == .Set || kind == .Heap || kind == .Deque || kind == .Box || kind == .Arena || kind == .Id ||
         kind == .Ref || kind == .RefMut)
-    if item.kind == .Unknown { return Type{kind: kind, elementKind: .Unknown, key: key} }
+    if item.kind == .Unknown { return Type{kind: kind, elementKind: .Unknown, key: key, keyType: keyType} }
     var index = -1
     var i = 0
     while i < reg.elements.len() {
@@ -274,7 +304,7 @@ pub fn keyedUnary(reg: inout Registry, kind: BasicType, key: int, item: Type) ->
         index = reg.elements.len()
         reg.elements.push(item)
     }
-    let result = Type{kind: kind, decl: index, elementKind: item.kind, elementDecl: item.decl, key: key}
+    let result = Type{kind: kind, decl: index, elementKind: item.kind, elementDecl: item.decl, key: key, keyType: keyType}
     for known in reg.unaries {
         if same(known, result) { return known }
     }
@@ -298,9 +328,9 @@ pub fn same(a: Type, b: Type) -> bool {
     }
     if a.kind != b.kind { return false }
     if a.kind == .Named || a.kind == .Result || a.kind == .Tuple || a.kind == .StdError || a.kind == .Dyn { return a.decl == b.decl }
-    if a.kind == .Map && a.key != b.key { return false }
+    if a.kind == .Map && (a.key != b.key || a.keyType != b.keyType) { return false }
     if a.kind == .Vec || a.kind == .Optional || a.kind == .Slice || a.kind == .Map || a.kind == .Set || a.kind == .Heap || a.kind == .Deque ||
-        a.kind == .Ref || a.kind == .RefMut || a.kind == .Box {
+        a.kind == .Ref || a.kind == .RefMut || a.kind == .Box || a.kind == .Arena || a.kind == .Id {
         return a.decl == b.decl
     }
     return true
@@ -310,7 +340,7 @@ pub fn same(a: Type, b: Type) -> bool {
 // must consult separate predicates, including through anonymous products.
 pub fn isCopy(reg: Registry, ty: Type) -> bool {
     if ty.kind == .String || ty.kind == .Vec || ty.kind == .Map || ty.kind == .Set ||
-        ty.kind == .Heap || ty.kind == .Deque || ty.kind == .RefMut || ty.kind == .Box || ty.kind == .Dyn { return false }
+        ty.kind == .Heap || ty.kind == .Deque || ty.kind == .RefMut || ty.kind == .Box || ty.kind == .Dyn || ty.kind == .Arena { return false }
     if ty.kind == .Named { return reg.entries[ty.decl].copy }
     if ty.kind == .Optional { return isCopy(reg, element(reg, ty)) }
     if ty.kind == .Tuple {
@@ -325,7 +355,7 @@ pub fn isCopy(reg: Registry, ty: Type) -> bool {
 }
 
 pub fn needsDrop(reg: Registry, ty: Type) -> bool {
-    if ty.kind == .String || ty.kind == .Vec || ty.kind == .Map || ty.kind == .Set || ty.kind == .Heap || ty.kind == .Deque || ty.kind == .Box || ty.kind == .Dyn { return true }
+    if ty.kind == .String || ty.kind == .Vec || ty.kind == .Map || ty.kind == .Set || ty.kind == .Heap || ty.kind == .Deque || ty.kind == .Box || ty.kind == .Dyn || ty.kind == .Arena { return true }
     if ty.kind == .Optional { return needsDrop(reg, element(reg, ty)) }
     if ty.kind == .Tuple {
         for index in 0..tupleCount(reg, ty) {
@@ -359,7 +389,7 @@ fn userDropInside(reg: Registry, ty: Type, seen: inout Vec[int]) -> bool {
             if userDropInside(reg, fieldOf(reg, ty.decl, i).ty, &seen) { return true }
         }
     }
-    if ty.kind == .Vec || ty.kind == .Deque || ty.kind == .Box || ty.kind == .Optional || ty.kind == .Map || ty.kind == .Set {
+    if ty.kind == .Vec || ty.kind == .Deque || ty.kind == .Box || ty.kind == .Optional || ty.kind == .Map || ty.kind == .Set || ty.kind == .Arena {
         return userDropInside(reg, element(reg, ty), &seen)
     }
     if ty.kind == .Tuple {
@@ -382,7 +412,7 @@ pub fn mayRunUserDrop(reg: Registry, ty: Type) -> bool {
 // visited set across recursive nominal and dynamic edges. -1 means no blocker;
 // 0 is a non-cloneable builtin and 1 is a user destructor.
 fn cloneBlocker(reg: Registry, ty: Type, seen: inout Vec[int]) -> int {
-    if ty.kind == .Heap || ty.kind == .RefMut { return 0 }
+    if ty.kind == .Heap || ty.kind == .RefMut || ty.kind == .Arena { return 0 }
     if ty.kind == .Named || ty.kind == .Dyn {
         if ty.kind == .Named && reg.entries[ty.decl].hasDrop { return 1 }
         var key = ty.decl
@@ -438,7 +468,7 @@ pub fn dropBlocksClone(reg: Registry, ty: Type, depth: int) -> bool {
 pub fn containsRefMut(reg: Registry, ty: Type) -> bool {
     if ty.kind == .RefMut { return true }
     if ty.kind == .Optional || ty.kind == .Vec || ty.kind == .Slice ||
-        ty.kind == .Map || ty.kind == .Set || ty.kind == .Heap || ty.kind == .Deque || ty.kind == .Box {
+        ty.kind == .Map || ty.kind == .Set || ty.kind == .Heap || ty.kind == .Deque || ty.kind == .Box || ty.kind == .Arena {
         return containsRefMut(reg, element(reg, ty))
     }
     if ty.kind == .Tuple {
@@ -458,7 +488,7 @@ pub fn carriesBorrow(reg: Registry, ty: Type) -> bool {
     if ty.kind == .Str || ty.kind == .Slice || ty.kind == .Args ||
         ty.kind == .Ref || ty.kind == .RefMut { return true }
     if ty.kind == .Map && mapKey(ty) == .Str { return true }
-    if ty.kind == .Vec || ty.kind == .Optional || ty.kind == .Map || ty.kind == .Set || ty.kind == .Heap || ty.kind == .Deque || ty.kind == .Box {
+    if ty.kind == .Vec || ty.kind == .Optional || ty.kind == .Map || ty.kind == .Set || ty.kind == .Heap || ty.kind == .Deque || ty.kind == .Box || ty.kind == .Arena {
         return carriesBorrow(reg, element(reg, ty))
     }
     if ty.kind == .Tuple {
@@ -475,7 +505,7 @@ pub fn carriesBorrow(reg: Registry, ty: Type) -> bool {
 // Named cloneability is a monotone fixed point, allowing recursive Vec edges
 // without recursing through a nominal cycle while checking this predicate.
 pub fn cloneable(reg: Registry, ty: Type) -> bool {
-    if ty.kind == .Heap || ty.kind == .RefMut { return false }
+    if ty.kind == .Heap || ty.kind == .RefMut || ty.kind == .Arena { return false }
     if ty.kind == .Named { return reg.entries[ty.decl].cloneable }
     if ty.kind == .Dyn {
         for index in 0..reg.entries.len() {
@@ -523,6 +553,8 @@ pub fn cType(t: Type) -> String {
     if t.kind == .Map || t.kind == .Set { return "yv_map".toString() }
     if t.kind == .Heap { return "yv_heap".toString() }
     if t.kind == .Deque { return "yv_deque".toString() }
+    if t.kind == .Arena { return "yv_arena".toString() }
+    if t.kind == .Id { return "yv_id".toString() }
     if t.kind == .Box { return support.join2("sh_box_", support.decimal(t.decl)) }
     if t.kind == .Dyn { return support.join2("sh_dyn_", support.decimal(t.decl)) }
     if t.kind == .Named { return support.join2("sh_type_", support.decimal(t.decl)) }
@@ -628,17 +660,18 @@ pub fn describe(reg: Registry, ts: Vec[Token], t: Type) -> String {
     if t.kind == .Vec { return support.join3("Vec[", describe(reg, ts, element(reg, t)), "]") }
     if t.kind == .Heap { return support.join3("Heap[", describe(reg, ts, element(reg, t)), "]") }
     if t.kind == .Deque { return support.join3("Deque[", describe(reg, ts, element(reg, t)), "]") }
+    if t.kind == .Arena { return support.join3("Arena[", describe(reg, ts, element(reg, t)), "]") }
+    if t.kind == .Id { return support.join3("Id[", describe(reg, ts, element(reg, t)), "]") }
     if t.kind == .Box { return support.join3("Box[", describe(reg, ts, element(reg, t)), "]") }
     if t.kind == .Dyn { return support.join3("Box[", ts[reg.entries[t.decl].name].text, "]") }
     if t.kind == .Optional { return support.join2("?", describe(reg, ts, element(reg, t))) }
     if t.kind == .Ref { return support.join2("&", describe(reg, ts, element(reg, t))) }
     if t.kind == .RefMut { return support.join2("&inout ", describe(reg, ts, element(reg, t))) }
     if t.kind == .Map {
-        var keyText = "String".toString()
-        if t.key != 0 { keyText = describe(reg, ts, primitive(model.keyKindOf(t.key))) }
+        let keyText = describe(reg, ts, keyType(reg, t))
         return support.join5("Map[", keyText, ", ", describe(reg, ts, element(reg, t)), "]")
     }
-    if t.kind == .Set { return support.join3("Set[", describe(reg, ts, primitive(t.elementKind)), "]") }
+    if t.kind == .Set { return support.join3("Set[", describe(reg, ts, element(reg, t)), "]") }
     if t.kind == .Args { return "[]str".toString() }
     if t.kind == .Slice { return support.join2("[]", describe(reg, ts, element(reg, t))) }
     if t.kind == .Unit { return "()".toString() }
@@ -1079,6 +1112,22 @@ pub fn deque(reg: inout Registry, ts: Vec[Token], token: int, elem: Type) -> Typ
     return unary(&reg, .Deque, elem)
 }
 
+// Arena and Id share element identity but neither requires std/collections.
+fn arenaType(reg: inout Registry, ts: Vec[Token], token: int, kind: BasicType, elem: Type) -> Type {
+    if elem.kind == .Unknown { lexer.fail(ts, token, "E0001", "cannot infer the Arena element type") }
+    if elem.kind == .Unit { lexer.fail(ts, token, "E0001", "an Arena element cannot be ()") }
+    return unary(&reg, kind, elem)
+}
+
+fn checkKey(reg: Registry, ts: Vec[Token], token: int, key: Type, name: str) {
+    if key.kind == .Bool {
+        lexer.fail(ts, token, "U0001", support.join2(name, " bool keys are outside the selfhost subset"))
+    }
+    if !isInteger(key.kind) && key.kind != .String && key.kind != .Str && key.kind != .Id {
+        lexer.fail(ts, token, "E0501", support.join5("type '", describe(reg, ts, key), "' cannot be a ", name, " key"))
+    }
+}
+
 pub fn optional(reg: inout Registry, ts: Vec[Token], token: int, elem: Type) -> Type {
     if elem.kind == .Unknown {
         lexer.fail(ts, token, "E0001", "cannot infer the Optional payload type")
@@ -1181,7 +1230,7 @@ pub fn boundSatisfied(reg: Registry, ts: Vec[Token], ty: Type, bound: int) -> bo
         let info = reg.entries[ty.decl]
         if info.hasOrd || (name == "Eq" && info.hasEq) { return true }
     }
-    if isInteger(ty.kind) || ty.kind == .Bool || ty.kind == .Str || ty.kind == .String {
+    if isInteger(ty.kind) || ty.kind == .Bool || ty.kind == .Str || ty.kind == .String || ty.kind == .Id {
         return true
     }
     if ty.kind == .Tuple {
@@ -1274,9 +1323,14 @@ fn resolveInner(reg: inout Registry, p: Program, ts: Vec[Token], syn: TypeRef, e
         return tuple(&reg, ts, syn.name, items)
     }
     if syn.kind == .Optional || syn.kind == .Vec || syn.kind == .Heap || syn.kind == .Deque ||
-        syn.kind == .Map || syn.kind == .Set || syn.kind == .Slice || syn.kind == .Ref || syn.kind == .Box {
+        syn.kind == .Map || syn.kind == .Set || syn.kind == .Slice || syn.kind == .Ref || syn.kind == .Box ||
+        syn.kind == .Arena || syn.kind == .Id {
         assert(syn.child >= 0 && syn.child < p.typeArgs.len())
         let child = p.typeArgs[syn.child]
+        var key = primitive(model.keyKindOf(syn.key))
+        if syn.kind == .Map && syn.keyChild >= 0 {
+            key = resolveInner(&reg, p, ts, p.typeArgs[syn.keyChild], env)
+        }
         if syn.kind == .Box && child.kind == .Named {
             var iface = -1
             let qualified = ts[child.name + 1].kind == .Symbol && ts[child.name + 1].text == "."
@@ -1308,13 +1362,20 @@ fn resolveInner(reg: inout Registry, p: Program, ts: Vec[Token], syn: TypeRef, e
         if syn.kind == .Heap { return heap(&reg, ts, syn.name, elem) }
         if syn.kind == .Deque { return deque(&reg, ts, syn.name, elem) }
         if syn.kind == .Box { return boxed(&reg, ts, syn.elementName, elem) }
+        if syn.kind == .Arena || syn.kind == .Id { return arenaType(&reg, ts, syn.elementName, syn.kind, elem) }
         if syn.kind == .Slice && elem.kind == .Unit {
             lexer.fail(ts, syn.elementName, "U0001", "slices of unit are outside the selfhost subset")
         }
         if syn.kind == .Map && carriesBorrow(reg, elem) {
             lexer.fail(ts, syn.elementName, "U0001", "Map values that carry borrows are outside the selfhost subset")
         }
-        if syn.kind == .Map { return keyedUnary(&reg, .Map, syn.key, elem) }
+        if syn.kind == .Map {
+            var token = syn.name
+            if syn.keyChild >= 0 { token = p.typeArgs[syn.keyChild].name }
+            checkKey(reg, ts, token, key, "Map")
+            return map(&reg, key, elem)
+        }
+        if syn.kind == .Set { checkKey(reg, ts, syn.elementName, elem, "Set") }
         return unary(&reg, syn.kind, elem)
     }
     if syn.kind != .Named { return primitive(syn.kind) }
@@ -1355,6 +1416,9 @@ fn resolveNamed(reg: inout Registry, p: Program, ts: Vec[Token], syn: TypeRef, e
         }
         if ts[syn.name].text == "Box" {
             lexer.fail(ts, syn.name, "E0001", "Box takes exactly one type argument")
+        }
+        if !qualified && (ts[syn.name].text == "Arena" || ts[syn.name].text == "Id") {
+            lexer.fail(ts, syn.name, "E0001", support.join2(ts[syn.name].text, " takes exactly one type argument"))
         }
         if !qualified && (ts[syn.name].text == "Heap" || ts[syn.name].text == "Deque") {
             if !reg.files[fileOf(reg, syn.name)].importsCollections {

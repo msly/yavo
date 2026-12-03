@@ -27,7 +27,7 @@ The compiler sources were rewritten into a *bootstrap dialect*: a strict
 subset of the stage0 language that the compiler itself implements (see
 [decision 20–24](../docs/decisions.md)). It is not yet the default compiler:
 stage0 accepts more of the language, including broader container/Optional
-compositions, remaining Map/Set forms, Arena, Send/Sync capability combinations
+compositions, remaining Map/Set forms, Send/Sync capability combinations
 and threads.
 Batch 49 adds a native ordinary `build`/`run` entrypoint in Yavo, using the
 already-installed locked backend and an embedded runtime header. Seven public
@@ -918,7 +918,7 @@ E0404. Integer and str elements are Copy values; str retains the original text
 sources. Modifying the set inside the loop is E0102. A Set takes
 exactly one binding (two is E0001) and `for x in &set` is E0103, as in stage0.
 A Set held in a Map value or a `Vec[Set[String]]` element can be iterated the
-same way. Keys other than the admitted String, str and integer kinds retain
+same way. Keys other than the admitted String, str, integer and Id kinds retain
 their separately documented boundaries.
 
 ### String sets
@@ -939,7 +939,7 @@ The C representation reuses `Map[String, bool]` helpers with a hidden true value
 while type checking keeps Set and Map distinct. Writable receivers retain the
 existing reservation rules during argument evaluation. A read-only query whose
 argument modifies or moves its own receiver remains U0001. Integer keys were
-added by intkeys67 and borrowed str keys by mapviews75. `take`, bool/Id keys
+added by intkeys67, borrowed str keys by mapviews75 and Id keys by arenaid76. `take`, bool keys
 and Set-valued Optional payloads retain their existing boundaries. Set
 iteration follows the rules above.
 
@@ -959,8 +959,9 @@ drop and clone never touch a key. `for k, v in m` and `for x in s` bind the key
 as a Copy local of the key type; assigning to it is E0103 and iteration order is
 insertion order, as for String keys. Floats are E0501 (like stage0), and so are
 tuple, `Vec`, `Option` and other container keys. Borrowed str keys were added
-by mapviews75; bool, `Id` and named key types stay U0001 (`Map keys of type bool
-are outside the selfhost subset ...`).
+by mapviews75 and Id keys by arenaid76. Bool keys remain U0001; other named
+types that cannot be keys report E0501. Generic key parameters are checked after
+substitution and may resolve to any admitted key type.
 
 U0001 messages now end with the offending construct in backticks (statement,
 expression, expression suffix, type, item, `std/...` module, Map value type and
@@ -1051,11 +1052,61 @@ including `groups[i].sort()` and `rows[i].items.sortBy(...)`, use the same
 place acquisition and argument-conflict checks.
 
 This batch changes only the Yavo frontend and generated helpers; the Rust
-reference and runtime remain frozen. Map values carrying borrows, bool/Id or
-generic key kinds, first-class closure values and explicit ordinary-function
+reference and runtime remain frozen. Map values carrying borrows, bool keys,
+first-class closure values and explicit ordinary-function
 indexed inout arguments (`f(&v[i])`) retain their existing subset boundaries.
 Dynamic indexed inout methods remain E0014. Borrow-carrying collections cannot
 be aggregate fields, and nonempty Map literals are not constant field defaults.
+
+### Arena and typed identities (phase B batch 17, arenaid76)
+
+`Arena[T]` owns values in reusable slots. `Id[T]` is a Copy identity containing
+the Arena identity, slot index and generation; the complete `T` remains part of
+its compile-time type. Neither requires an import. Arena is owned and cannot be
+cloned. It has no implicit default: `Arena[T]{}` calls the runtime constructor
+to acquire a unique identity. Id values come from `add`, not direct construction.
+
+| Operation | Result and ownership |
+| --- | --- |
+| `add(value)` | Consumes T and returns `Id[T]`; the Id does not borrow the Arena |
+| `remove(id)` | Returns `?T`, transfers the live value and invalidates that generation |
+| `get(id)` | Returns `?&T` tied to Arena storage |
+| `getMut(id)` | Returns an exclusive reference in an Optional, tied to Arena storage |
+| `getCopy(id)` | Returns `?T` only for Copy T; otherwise E0404 |
+| `has(id)`, `len()` | Query current membership and the number of live values |
+
+An expired Id returns none/false. Passing an Id from a different Arena of the
+same T panics `P-ARENA-ID`; Ids of different T are rejected by type checking.
+Moving an Arena preserves its identity and existing Ids. Slot reuse increments
+the generation, so an old Id cannot access a replacement value. Removal clears
+the transferred payload. Destruction walks physical slots in reverse order,
+drops only live values, then frees the slot storage; it does not use insertion
+order after reuse. User Drop and early-return/try cleanup use the existing
+ownership machinery.
+
+Arena element borrows retain their sources on insertion and removal.
+`get`/`getMut` additionally borrow the Arena's storage; nested reborrows retain
+both the parent reference and the underlying owner. `getCopy` of a borrowed
+Copy value, such as str, retains its text source without borrowing the Arena
+header. Temporary or late owners report E0305, and storing nonstatic borrows in
+a caller-owned inout Arena reports E0306. Borrowed insertion through an existing
+exclusive-reference descriptor retains stage0's U0001 boundary.
+
+Id does not inherit the borrow, Drop or non-Copy properties of T. It can outlive
+its Arena, and recursive structures such as `Person { friends: Vec[Id[Person]] }`
+do not recursively expand type properties through the Id. Id supports equality,
+ordering, Vec sorting and Vec/Slice `contains`. `Map[Id[T], V]`, `Set[Id[T]]`,
+nonempty Id-keyed literals and generic key parameters preserve complete key
+identity. Hashing includes all three runtime identity components. Clones copy
+the Id keys; keys extracted during iteration do not borrow the collection header.
+The separate map-key pool and helper identities preserve existing String, str
+and integer helper names and generated C.
+
+The unchanged `run_arena_drops.yv` is now accepted and executable. `run_arena.yv`
+still contains Rc and scoped threads; its complete-program acceptance remains
+pending those features. The 40 new contracts are in `tests/arenaid76/`; final
+validation and platform results are recorded in
+[the delivery index](../compiler/validation/arenaid76-delivery-2026-12-03.json).
 
 ### Methods of generic structs (phase B batch 15, genericmethods74)
 
@@ -2070,7 +2121,7 @@ The principal remaining U0001 boundaries are:
 | Collections and callbacks | Deque/Heap APIs not provided by stage0, Heap clone/default and Deque default; first-class stored/returned/passed-by-name closure values, closures as arguments of anything but `sortBy`/`Map.update`/`Heap.by`, redeclaring an outer captured name inside a closure, and separately documented Map.update limits; saved Heap captures carrying borrows are E0307 |
 | Broader language | Other collection APIs, imports after other items, Result fields/nesting, direct standard Error/Utf8Error Vec/Optional/tuple storage, qualified standard-error payload construction, arrow catch, method-owned type parameters and static calls on generic owners, generic structs declaring protocols, payload-less enum Drop, Send/Sync capability combinations and concurrency |
 | Text and numerics | Interpolation outside direct output/format arguments and format specifiers other than `:.N` on floats; integers, floats, radix literals, supported separators and Ordering/totalCmp are implemented; Ordering Ord retains the frozen-reference discrepancy described above |
-| Maps and Sets | Bool/Id or generic key kinds, Map values that carry borrows, `Map.update` on owned or float values, and inserting borrowed keys through stored exclusive-reference collection descriptors. String/str/integer keys, nonempty Map literals and mutable Map value iteration are supported; mutable Set iteration is E0103 |
+| Maps and Sets | Bool keys, Map values that carry borrows, `Map.update` on owned or float values, and inserting borrowed keys through stored exclusive-reference collection descriptors. String/str/integer/Id keys, generic key substitution, nonempty Map literals and mutable Map value iteration are supported; mutable Set iteration is E0103 |
 
 Other invalid operations retain their stage0 error categories rather than
 being classified as unsupported. String temporary receivers cannot be modified.
@@ -2120,8 +2171,9 @@ application.
 Deque operations, generic Heap element types and saved comparison environments
 are delivered in collections73; ordinary methods of generic structs are delivered
 in genericmethods74. mapviews75 adds borrowed text keys, nonempty Map literals,
-owned tuple slices and indexed user inout methods. Remaining work includes
-Arena/Id, payload-less enum Drop and the separately documented container,
+owned tuple slices and indexed user inout methods. arenaid76 adds Arena lifecycle,
+generational Ids and complete Map/Set key identity. Remaining work includes
+payload-less enum Drop and the separately documented container,
 Map/Set and reference boundaries. Method-owned
 type parameters, static calls on generic owners, generic type protocol
 declarations, Send/Sync capability combinations and concurrency remain U0001.

@@ -1,0 +1,7 @@
+fn alter(a: inout Arena[int], id: Id[int]) -> Id[int] { let _ = a.remove(id)
+    return id
+}
+fn main() { var a = Arena[int]{}
+    let id = a.add(1)
+    println(a.has(alter(&a, id)))
+}

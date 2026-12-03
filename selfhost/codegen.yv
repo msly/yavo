@@ -352,16 +352,21 @@ fn valueHelper(ty: Type) -> String {
 fn mapHelper(ty: Type) -> String {
     if types.integerKeys(ty) { return support.join2("i_", valueHelper(ty)) }
     if types.mapKey(ty) == .Str { return support.join2("s_", valueHelper(ty)) }
+    if types.mapKey(ty) == .Id {
+        if ty.kind == .Set { return format("idset_${ty.decl}_bool") }
+        return format("idmap_${ty.keyType}_${valueHelper(ty)}")
+    }
     return valueHelper(ty)
 }
 
-fn mapKeyType(ty: Type) -> Type {
-    return types.primitive(types.mapKey(ty))
+fn mapKeyType(reg: Registry, ty: Type) -> Type {
+    return types.keyType(reg, ty)
 }
 
 // The C argument of a key query: a text view, or the integer key widened.
 fn keyArgument(ty: Type, key: Value) -> String {
     if types.integerKeys(ty) { return format("(int64_t)(${key.name})") }
+    if types.mapKey(ty) == .Id { return key.name.clone() }
     return view(key)
 }
 
@@ -386,6 +391,7 @@ fn useMap(g: inout Generator, ty: Type) {
 
 fn dropName(reg: Registry, ty: Type) -> String {
     if ty.kind == .String { return "yv_string_drop".toString() }
+    if ty.kind == .Arena { return support.join2("sh_arena_drop_", support.decimal(ty.decl)) }
     if ty.kind == .Dyn { return support.join2("sh_drop_dyn_", support.decimal(ty.decl)) }
     if ty.kind == .Box { return support.join2("sh_box_drop_", support.decimal(ty.decl)) }
     if ty.kind == .Map || ty.kind == .Set { return support.join2("sh_map_drop_", mapHelper(ty)) }
@@ -1570,7 +1576,7 @@ fn carriesStorageBorrow(reg: Registry, ty: Type) -> bool {
         return carriesStorageBorrow(reg, types.resultOk(reg, ty)) ||
             carriesStorageBorrow(reg, types.resultError(reg, ty))
     }
-    if ty.kind == .Vec || ty.kind == .Optional || ty.kind == .Heap || ty.kind == .Deque ||
+    if ty.kind == .Vec || ty.kind == .Optional || ty.kind == .Heap || ty.kind == .Deque || ty.kind == .Arena ||
         ty.kind == .Map || ty.kind == .Set {
         return carriesStorageBorrow(reg, types.element(reg, ty))
     }
@@ -1590,7 +1596,7 @@ fn containsAddressRef(reg: Registry, ty: Type) -> bool {
         return containsAddressRef(reg, types.resultOk(reg, ty)) || containsAddressRef(reg, types.resultError(reg, ty))
     }
     if ty.kind == .Optional || ty.kind == .Vec || ty.kind == .Slice || ty.kind == .Map ||
-        ty.kind == .Set || ty.kind == .Heap || ty.kind == .Deque { return containsAddressRef(reg, types.element(reg, ty)) }
+        ty.kind == .Set || ty.kind == .Heap || ty.kind == .Deque || ty.kind == .Arena { return containsAddressRef(reg, types.element(reg, ty)) }
     return false
 }
 
@@ -1616,7 +1622,7 @@ fn resultAddressesInline(reg: Registry, source: Type, result: Type) -> bool {
             resultAddressesInline(reg, source, types.resultError(reg, result))
     }
     if result.kind == .Optional || result.kind == .Vec || result.kind == .Slice || result.kind == .Map ||
-        result.kind == .Set || result.kind == .Heap || result.kind == .Deque {
+        result.kind == .Set || result.kind == .Heap || result.kind == .Deque || result.kind == .Arena {
         return resultAddressesInline(reg, source, types.element(reg, result))
     }
     return false
@@ -1833,8 +1839,11 @@ fn unifyType(p: Program, ts: Vec[Token], reg: Registry, syn: TypeRef, actual: Ty
         unifyType(p, ts, reg, p.typeArgs[syn.child], value, f, &bound, at, depth + 1)
         return
     }
-    if syn.kind == .Vec || syn.kind == .Slice || syn.kind == .Heap || syn.kind == .Deque || syn.kind == .Map || syn.kind == .Set || syn.kind == .Box {
+    if syn.kind == .Vec || syn.kind == .Slice || syn.kind == .Heap || syn.kind == .Deque || syn.kind == .Map || syn.kind == .Set || syn.kind == .Box || syn.kind == .Arena || syn.kind == .Id {
         if value.kind == syn.kind || (syn.kind == .Slice && (value.kind == .Vec || value.kind == .Args)) {
+            if syn.kind == .Map && syn.keyChild >= 0 {
+                unifyType(p, ts, reg, p.typeArgs[syn.keyChild], types.keyType(reg, value), f, &bound, at, depth + 1)
+            }
             unifyType(p, ts, reg, p.typeArgs[syn.child], types.element(reg, value), f, &bound, at, depth + 1)
         }
         return
@@ -2378,12 +2387,14 @@ fn sortValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry
     if elem.kind == .Bool || elem.kind == .Named || elem.kind == .Ordering || floatType(elem) {
         lexer.fail(ts, e.token, "E0501", "this vector element type cannot be ordered")
     }
-    if !types.isInteger(elem.kind) && elem.kind != .String && elem.kind != .Str {
+    if !types.isInteger(elem.kind) && elem.kind != .String && elem.kind != .Str && elem.kind != .Id {
         lexer.fail(ts, e.token, "U0001", "sorting this vector element type is outside the selfhost subset")
     }
     var comparator = "yv_cmp_String".toString()
     if elem.kind == .Str {
         comparator = "yv_cmp_str".toString()
+    } else if elem.kind == .Id {
+        comparator = "yv_cmp_id".toString()
     } else if elem.kind != .String {
         comparator = support.join2("yv_cmp_", types.integerSuffix(elem.kind))
     }
@@ -2773,6 +2784,20 @@ fn methodResultType(g: Generator, p: Program, ts: Vec[Token], reg: inout Registr
     }
     let baseRaw = receiverType(g, p, ts, &reg, e.left, depth + 1)
     let base = memberType(reg, baseRaw)
+    if base.kind == .Arena {
+        let name = ts[e.token].text.clone()
+        let elem = types.element(reg, base)
+        if name == "add" { return types.unary(&reg, .Id, elem) }
+        if name == "remove" || name == "getCopy" { return types.optional(&reg, ts, e.token, elem) }
+        if name == "get" || name == "getMut" {
+            var kind: BasicType = .Ref
+            if name == "getMut" { kind = .RefMut }
+            let reference = types.unary(&reg, kind, elem)
+            return types.optional(&reg, ts, e.token, reference)
+        }
+        if name == "len" { return types.primitive(.Int) }
+        if name == "has" { return types.primitive(.Bool) }
+    }
     if base.kind == .Named {
         let method = methodIn(p, ts, reg.entries[base.decl].source, e.token)
         if method >= 0 && p.functions[method].hasSelf {
@@ -2976,6 +3001,9 @@ fn methodValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regist
     if receiverTy.kind == .Deque && (name == "pushFront" || name == "pushBack" || name == "popFront" || name == "popBack") {
         return dequeMutation(&g, p, ts, &reg, e)
     }
+    if receiverTy.kind == .Arena && (name == "add" || name == "remove" || name == "getMut") {
+        return arenaMutation(&g, p, ts, &reg, e)
+    }
     if name == "pop" {
         let target = receiverPlace(&g, p, ts, &reg, e.left)
         receiverArgumentConflict(&g, p, ts, e, target)
@@ -3094,6 +3122,7 @@ fn methodValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regist
             return checkedCall(&g, p, ts, &reg, e, instance, concrete, -1, e.left, base)
         }
     }
+    if base.ty.kind == .Arena { return arenaQuery(&g, p, ts, &reg, e, base) }
     if base.ty.kind == .Deque {
         if name == "len" || name == "clone" {
             if e.argCount != 0 { lexer.fail(ts, e.token, "E0012", "this Deque method takes no arguments") }
@@ -3271,10 +3300,10 @@ fn mapUpdate(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry
     let keyId = p.lists[e.argStart]
     if name == "remove" || name == "getMut" {
         var queryType = types.primitive(.Str)
-        if types.integerKeys(target.ty) { queryType = mapKeyType(target.ty) }
+        if types.integerKeys(target.ty) || types.mapKey(target.ty) == .Id { queryType = mapKeyType(reg, target.ty) }
         let emittedQuery = emitExpected(&g, p, ts, &reg, keyId, queryType)
         let query = derefValue(g, reg, emittedQuery)
-        if types.integerKeys(target.ty) || !stringLike(query.ty) {
+        if types.integerKeys(target.ty) || types.mapKey(target.ty) == .Id || !stringLike(query.ty) {
             require(reg, ts, p.expressions[keyId].token, query.ty, queryType)
         }
         var queryState = valueBorrow(query)
@@ -3300,7 +3329,7 @@ fn mapUpdate(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry
         let ty = types.optional(&reg, ts, e.token, elem)
         return typedValue(&g, reg, ty, format("sh_map_remove_${s}(&(${target.name}), ${keyArgument(target.ty, query)})"))
     }
-    let keyType = mapKeyType(target.ty)
+    let keyType = mapKeyType(reg, target.ty)
     let key = emitExpected(&g, p, ts, &reg, keyId, keyType)
     require(reg, ts, p.expressions[keyId].token, key.ty, keyType)
     if target.root >= 0 && (key.root == target.root || borrowsRoot(g, valueBorrow(key), target.root)) {
@@ -3352,7 +3381,7 @@ fn mapUpdateClosure(g: inout Generator, p: Program, ts: Vec[Token], reg: inout R
         sources: reservedState.sources, origins: reservedState.origins}
     for heldRoot in borrowRoots(g, reservedValue) { g.reservations.push(heldRoot) }
     let keyId = p.lists[e.argStart]
-    let keyType = mapKeyType(target.ty)
+    let keyType = mapKeyType(reg, target.ty)
     let key = emitExpected(&g, p, ts, &reg, keyId, keyType)
     require(reg, ts, p.expressions[keyId].token, key.ty, keyType)
     if target.root >= 0 && (key.root == target.root || borrowsRoot(g, valueBorrow(key), target.root)) {
@@ -3381,7 +3410,7 @@ fn mapUpdateClosure(g: inout Generator, p: Program, ts: Vec[Token], reg: inout R
     let valueC = types.cType(valueType)
     var findKey = format("yv_string_view(&${takenKey.name})")
     if types.integerKeys(target.ty) { findKey = format("(int64_t)(${takenKey.name})")
-    } else if keyType.kind == .Str { findKey = takenKey.name.clone() }
+    } else if keyType.kind == .Str || keyType.kind == .Id { findKey = takenKey.name.clone() }
     emit(&g, format("int64_t sh_at_${n} = sh_map_find_${s}(&(${target.name}), ${findKey});"))
     emit(&g, format("if (sh_at_${n} >= 0) {"))
     emit(&g, format("${valueC} *sh_slot_${n} = &((sh_ment_${s} *)(${target.name}).ents.ptr)[sh_at_${n}].val;"))
@@ -3423,9 +3452,9 @@ fn mapQuery(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry,
     for held in borrowRoots(g, base) { g.accessLocks.push(held) }
     let argId = p.lists[e.argStart]
     var queryType = types.primitive(.Str)
-    if types.integerKeys(base.ty) { queryType = mapKeyType(base.ty) }
+    if types.integerKeys(base.ty) || types.mapKey(base.ty) == .Id { queryType = mapKeyType(reg, base.ty) }
     let query = emitRead(&g, p, ts, &reg, argId, queryType)
-    if types.integerKeys(base.ty) || !stringLike(query.ty) {
+    if types.integerKeys(base.ty) || types.mapKey(base.ty) == .Id || !stringLike(query.ty) {
         require(reg, ts, p.expressions[argId].token, query.ty, queryType)
     }
     while g.accessLocks.len() > guards { let _ = g.accessLocks.pop() }
@@ -3464,7 +3493,7 @@ fn sequenceQuery(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regi
         if types.isFloat(elem.kind) {
             lexer.fail(ts, e.token, "E0501", "floating-point values cannot be compared, so contains cannot be used")
         }
-        if !text && !comparableScalar(elem.kind) {
+        if !text && !comparableScalar(elem.kind) && elem.kind != .Id {
             lexer.fail(ts, e.token, "E0501", format("values of type `${types.describe(reg, ts, elem)}` cannot be compared, so `contains` cannot be used"))
         }
     }
@@ -3506,6 +3535,7 @@ fn sequenceQuery(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regi
     }
     var same = format("${item} == ${argument}")
     if text { same = format("yv_str_eq(${viewed}, ${argument})") }
+    if elem.kind == .Id { same = format("yv_id_eq(${item}, ${argument})") }
     emit(&g, format("bool jc_${n} = false;"))
     emit(&g, format("for (int64_t ${i} = 0; ${i} < (${base.name}).len; ${i}++) if (${same}) { jc_${n} = true; break; }"))
     return scalar(&g, .Bool, format("jc_${n}"))
@@ -4150,6 +4180,14 @@ fn binaryValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regist
     }
     require(reg, ts, e.token, rhs.ty, lhs.ty)
     if comparison {
+        if lhs.ty.kind == .Id {
+            if equality {
+                let equal = scalar(&g, .Bool, format("yv_id_eq(${lhs.name}, ${rhs.name})"))
+                if op == "!=" { return scalar(&g, .Bool, format("(!${equal.name})")) }
+                return equal
+            }
+            return scalar(&g, .Bool, format("(yv_id_cmp(${lhs.name}, ${rhs.name}) ${op} 0)"))
+        }
         if lhs.ty.kind == .Named {
             let info = reg.entries[lhs.ty.decl]
             // Both operands have already been evaluated and kept alive. A
@@ -4177,7 +4215,7 @@ fn binaryValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regist
             lexer.fail(ts, e.token, "E0001", "operator is not defined for this type")
         }
         if lhs.ty.kind == .Vec || lhs.ty.kind == .Args || lhs.ty.kind == .Slice || lhs.ty.kind == .Result ||
-            lhs.ty.kind == .Map || lhs.ty.kind == .Set || lhs.ty.kind == .Heap || lhs.ty.kind == .Deque || lhs.ty.kind == .Tuple ||
+            lhs.ty.kind == .Map || lhs.ty.kind == .Set || lhs.ty.kind == .Heap || lhs.ty.kind == .Deque || lhs.ty.kind == .Tuple || lhs.ty.kind == .Arena ||
             lhs.ty.kind == .StdError || lhs.ty.kind == .Utf8Error || (lhs.ty.kind == .Ordering && !equality) ||
             (lhs.ty.kind == .Named && (reg.entries[lhs.ty.decl].kind == .Struct || types.enumPayload(reg, lhs.ty) || !equality)) {
             lexer.fail(ts, e.token, "E0501", "this aggregate does not implement the required comparison")
@@ -4758,6 +4796,14 @@ fn enumValue(g: inout Generator, p: Program, reg: inout Registry, ts: Vec[Token]
 }
 
 fn constructValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, e: Expression) -> Value {
+    if e.annotation.kind == .Id {
+        lexer.fail(ts, e.token, "E0001", "Id values are produced by Arena.add and cannot be constructed directly")
+    }
+    if e.annotation.kind == .Arena {
+        let ty = types.resolveIn(&reg, p, ts, e.annotation, g.env)
+        if e.nameCount > 0 { lexer.fail(ts, e.token, "E0001", "Arena takes no constructor fields") }
+        return typedValue(&g, reg, ty, format("yv_arena_new(${lineColumn(ts, e.token)})"))
+    }
     if e.annotation.kind == .Deque {
         let ty = types.resolveIn(&reg, p, ts, e.annotation, g.env)
         if e.nameCount > 0 { lexer.fail(ts, e.token, "E0001", "Deque takes no constructor fields") }
@@ -4768,8 +4814,8 @@ fn constructValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Reg
     let builtin = types.builtinType(reg, ts, typeToken)
     if builtin.kind == .Utf8Error { return utf8ErrorConstruct(&g, p, ts, &reg, e) }
     if builtin.kind == .StdError || builtin.kind == .Ordering { lexer.fail(ts, e.token, "E0001", "struct construction requires a struct type") }
-    if ts[e.token].text == "Set" && (e.elementKind == .String || model.keyCode(e.elementKind) != 0) {
-        let ty = types.unary(&reg, .Set, types.primitive(e.elementKind))
+    if e.annotation.kind == .Set {
+        let ty = types.resolveIn(&reg, p, ts, e.annotation, g.env)
         useMap(&g, ty)
         return typedValue(&g, reg, ty, "(yv_map){0}")
     }
@@ -4974,7 +5020,7 @@ fn tupleValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registr
 // each completed pair; an owned key remains a tracked temporary while its
 // value is evaluated, including a try-return before insertion.
 fn mapLiteralType(reg: inout Registry, ts: Vec[Token], token: int, key: Type, item: Type) -> Type {
-    if key.kind != .String && key.kind != .Str && !types.isInteger(key.kind) {
+    if key.kind != .String && key.kind != .Str && key.kind != .Id && !types.isInteger(key.kind) {
         if key.kind == .Bool || key.kind == .Named {
             lexer.fail(ts, token, "U0001", "this Map key type is outside the selfhost subset")
         }
@@ -4985,7 +5031,7 @@ fn mapLiteralType(reg: inout Registry, ts: Vec[Token], token: int, key: Type, it
         types.carriesBorrow(reg, item) {
         lexer.fail(ts, token, "U0001", "this Map value type is outside the selfhost subset")
     }
-    return types.keyedUnary(&reg, .Map, model.keyCode(key.kind), item)
+    return types.map(&reg, key, item)
 }
 
 fn mapValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, e: Expression, expected: Type) -> Value {
@@ -4994,7 +5040,7 @@ fn mapValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry,
     var ty = types.primitive(.Unknown)
     if expected.kind == .Map {
         ty = expected
-        keyType = mapKeyType(ty)
+        keyType = mapKeyType(reg, ty)
         itemType = types.element(reg, ty)
     }
     let n = g.counter
@@ -6058,13 +6104,14 @@ fn mapLoopHeader(g: inout Generator, p: Program, reg: inout Registry, ts: Vec[To
     // stays unchanged throughout the loop; neither binding owns that storage.
     let integerKeys = types.integerKeys(value.ty)
     let viewKeys = types.mapKey(value.ty) == .Str
+    let idKeys = types.mapKey(value.ty) == .Id
     var keyType = types.unary(&reg, .Ref, types.primitive(.String))
-    if integerKeys || viewKeys { keyType = mapKeyType(value.ty) }
+    if integerKeys || viewKeys || idKeys { keyType = mapKeyType(reg, value.ty) }
     declare(&g, p, ts, reg, s.name, keyType, false, false, false)
     let keyState = storageBorrow(&g, value)
     var keyBorrow = keyState
     if viewKeys { keyBorrow = valueBorrow(value) }
-    if !integerKeys {
+    if !integerKeys && !idKeys {
         g.locals[g.locals.len() - 1].sources = keyBorrow.sources
         g.locals[g.locals.len() - 1].origins = keyBorrow.origins
         g.locals[g.locals.len() - 1].ephemeral = keyBorrow.ephemeral
@@ -6104,7 +6151,7 @@ fn mapLoopHeader(g: inout Generator, p: Program, reg: inout Registry, ts: Vec[To
         emit(&g, format("const ${entryType} *${entry} = &((const ${entryType} *)(${value.name}).ents.ptr)[${index}];"))
     }
     emit(&g, format("if (!${entry}->live) continue;"))
-    if viewKeys {
+    if viewKeys || idKeys {
         emit(&g, format("${types.cType(keyType)} v_${s.name} = ${entry}->key;"))
     } else if integerKeys {
         emit(&g, format("${types.cType(keyType)} v_${s.name} = (${types.cType(keyType)})${entry}->key;"))
@@ -6954,11 +7001,17 @@ fn declarations(g: inout Generator, p: Program, reg: Registry) {
         assert(progress)
     }
     interfaceDeclarations(&g, p, reg)
+    // Arena slots are indirect storage, but their payloads need complete layouts.
+    for ty in reg.unaries {
+        if ty.kind == .Arena {
+            emit(&g, format("typedef struct ${arenaEntry(ty)} { yv_arena_slot header; ${types.cType(types.element(reg, ty))} val; } ${arenaEntry(ty)};"))
+        }
+    }
     // Every by-value layout precedes all lifecycle prototypes. The prototypes
     // permit indirect cycles such as Node -> Vec[(String, Node)].
     for ty in done { lifecyclePrototype(&g, reg, ty) }
     for ty in reg.unaries {
-        if ty.kind == .Box || ty.kind == .Deque { lifecyclePrototype(&g, reg, ty) }
+        if ty.kind == .Box || ty.kind == .Deque || ty.kind == .Arena { lifecyclePrototype(&g, reg, ty) }
         if ty.kind == .Vec && types.needsDrop(reg, types.element(reg, ty)) {
             emit(&g, format("static void ${dropName(reg, ty)}(yv_vec *p);"))
             if types.cloneable(reg, ty) {
@@ -7004,6 +7057,7 @@ fn declarations(g: inout Generator, p: Program, reg: Registry) {
         if ty.kind == .Vec && types.needsDrop(reg, types.element(reg, ty)) { vectorLifecycle(&g, reg, ty) }
         if ty.kind == .Heap { heapLifecycle(&g, reg, ty) }
         if ty.kind == .Deque { dequeLifecycle(&g, reg, ty) }
+        if ty.kind == .Arena { arenaLifecycle(&g, reg, ty) }
     }
 }
 
@@ -7234,7 +7288,14 @@ pub fn generate(p: Program, ts: Vec[Token], filename: str) -> String {
 // The helpers stage0 generates for Map[String, V] with a Copy V: entries in
 // insertion order, open-addressing slots, and a rebuild that drops removed
 // entries. All-zero is the empty map.
-// Integer keys live in the entry as int64_t: no key allocation to drop or clone.
+// Integer and Id keys are Copy. Id hashing includes every identity component.
+fn copyKeyHash(ty: Type, key: str) -> String {
+    if types.mapKey(ty) == .Id {
+        return format("yv_hash_u64(${key}.arena ^ yv_hash_u64(${key}.slot ^ yv_hash_u64(${key}.generation)))")
+    }
+    return format("yv_hash_u64((uint64_t)${key})")
+}
+
 fn integerMapLifecycle(g: inout Generator, reg: Registry, ty: Type) {
     let s = mapHelper(ty)
     let elem = mapElement(reg, ty)
@@ -7242,19 +7303,23 @@ fn integerMapLifecycle(g: inout Generator, reg: Registry, ty: Type) {
     let o = types.cType(knownOptional(reg, elem))
     let e = format("sh_ment_${s}")
     let owned = types.needsDrop(reg, elem)
+    var keyC = "int64_t"
+    if types.mapKey(ty) == .Id { keyC = "yv_id" }
     emit(&g, format("typedef struct ${e} {"))
     emit(&g, "bool live;")
-    emit(&g, "int64_t key;")
+    emit(&g, format("${keyC} key;"))
     emit(&g, format("${v} val;"))
     emit(&g, format("} ${e};"))
-    emit(&g, format("static int64_t sh_map_find_${s}(const yv_map *m, int64_t q) {"))
+    emit(&g, format("static int64_t sh_map_find_${s}(const yv_map *m, ${keyC} q) {"))
     emit(&g, "if (m->nslots == 0) return -1;")
-    emit(&g, "uint64_t mask = (uint64_t)m->nslots - 1, i = yv_hash_u64((uint64_t)q) & mask;")
+    emit(&g, format("uint64_t mask = (uint64_t)m->nslots - 1, i = ${copyKeyHash(ty, "q")} & mask;"))
     emit(&g, "for (;;) {")
     emit(&g, "int64_t s = m->slots[i];")
     emit(&g, "if (s == 0) return -1;")
     emit(&g, format("const ${e} *e = &((const ${e} *)m->ents.ptr)[s - 1];"))
-    emit(&g, "if (e->live && e->key == q) return s - 1;")
+    if types.mapKey(ty) == .Id {
+        emit(&g, "if (e->live && yv_id_eq(e->key, q)) return s - 1;")
+    } else { emit(&g, "if (e->live && e->key == q) return s - 1;") }
     emit(&g, "i = (i + 1) & mask;")
     emit(&g, "}")
     emit(&g, "}")
@@ -7269,9 +7334,9 @@ fn integerMapLifecycle(g: inout Generator, reg: Registry, ty: Type) {
     emit(&g, "}")
     emit(&g, "m->ents.len = j;")
     emit(&g, "yv_map_slots_reset(m, yv_map_slot_count(j, line, col), line, col);")
-    emit(&g, "for (int64_t i = 0; i < j; i++) yv_map_slot_put(m, yv_hash_u64((uint64_t)es[i].key), i);")
+    emit(&g, format("for (int64_t i = 0; i < j; i++) yv_map_slot_put(m, ${copyKeyHash(ty, "es[i].key")}, i);"))
     emit(&g, "}")
-    emit(&g, format("static void sh_map_set_${s}(yv_map *m, int64_t key, ${v} val, uint32_t line, uint32_t col) {"))
+    emit(&g, format("static void sh_map_set_${s}(yv_map *m, ${keyC} key, ${v} val, uint32_t line, uint32_t col) {"))
     emit(&g, format("int64_t i = sh_map_find_${s}(m, key);"))
     emit(&g, "if (i >= 0) {")
     if owned { dropValue(&g, reg, elem, format("((${e} *)m->ents.ptr)[i].val")) }
@@ -7284,15 +7349,15 @@ fn integerMapLifecycle(g: inout Generator, reg: Registry, ty: Type) {
     emit(&g, "e->key = key;")
     emit(&g, "e->val = val;")
     emit(&g, "m->live++;")
-    emit(&g, "yv_map_slot_put(m, yv_hash_u64((uint64_t)key), m->ents.len - 1);")
+    emit(&g, format("yv_map_slot_put(m, ${copyKeyHash(ty, "key")}, m->ents.len - 1);"))
     emit(&g, "}")
-    emit(&g, format("static ${o} sh_map_get_${s}(const yv_map *m, int64_t q) {"))
+    emit(&g, format("static ${o} sh_map_get_${s}(const yv_map *m, ${keyC} q) {"))
     emit(&g, format("${o} r = {0};"))
     emit(&g, format("int64_t i = sh_map_find_${s}(m, q);"))
     emit(&g, format("if (i >= 0) { r.has = true; r.val = ((const ${e} *)m->ents.ptr)[i].val; }"))
     emit(&g, "return r;")
     emit(&g, "}")
-    emit(&g, format("static ${o} sh_map_remove_${s}(yv_map *m, int64_t q) {"))
+    emit(&g, format("static ${o} sh_map_remove_${s}(yv_map *m, ${keyC} q) {"))
     emit(&g, format("${o} r = {0};"))
     emit(&g, format("int64_t i = sh_map_find_${s}(m, q);"))
     emit(&g, "if (i < 0) return r;")
@@ -7328,7 +7393,7 @@ fn integerMapLifecycle(g: inout Generator, reg: Registry, ty: Type) {
 }
 
 fn mapLifecycle(g: inout Generator, reg: Registry, ty: Type) {
-    if types.integerKeys(ty) {
+    if types.integerKeys(ty) || types.mapKey(ty) == .Id {
         integerMapLifecycle(&g, reg, ty)
         return
     }
@@ -7763,6 +7828,164 @@ fn savedHeapConstructor(g: inout Generator, p: Program, ts: Vec[Token], reg: ino
         }
     }
     return result
+}
+
+fn arenaEntry(ty: Type) -> String {
+    return support.join2("sh_arena_entry_", support.decimal(ty.decl))
+}
+
+fn arenaStorageBorrow(g: inout Generator, value: Value) -> BorrowState {
+    var state = storageBorrow(&g, value)
+    // A reborrow authorizes access through its parent reference as well as
+    // retaining the actual slot owner. The parent descriptor itself is not moved.
+    if value.indirect && value.root >= 0 &&
+        (g.locals[value.root].ty.kind == .Ref || g.locals[value.root].ty.kind == .RefMut) {
+        var origins = originValues(g, state.origins)
+        origins.push(g.locals[value.root].token)
+        state.origins = internOrigins(&g, origins)
+    }
+    return normalizeState(&g, state)
+}
+
+// Arena handles have no loan. Reads borrow the slot storage, while remove
+// transfers the payload and preserves only the payload's existing sources.
+fn arenaMutation(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, e: Expression) -> Value {
+    if !stableReceiverSyntax(p, ts, e.left) {
+        let raw = receiverType(g, p, ts, &reg, e.left, 0)
+        if raw.kind != .RefMut {
+            lexer.fail(ts, e.token, "E0014", "this operation requires a writable Arena position")
+        }
+    }
+    let target = receiverPlace(&g, p, ts, &reg, e.left)
+    receiverArgumentConflict(&g, p, ts, e, target)
+    readable(g, ts, target.root, e.token)
+    checkPlaceAccess(&g, ts, target, e.token)
+    let method = ts[e.token].text.clone()
+    if e.argCount != 1 { lexer.fail(ts, e.token, "E0012", "this Arena method takes exactly one argument") }
+    let elem = types.element(reg, target.ty)
+    let handle = types.unary(&reg, .Id, elem)
+    let entry = arenaEntry(target.ty)
+    let mark = g.reservations.len()
+    let indexedMark = g.indexedReservations.len()
+    let access = Value{ty: target.ty, name: String{}, root: target.root,
+        indirect: target.indirect, sources: target.sources, origins: target.origins, ephemeral: target.ephemeral}
+    let reserved = arenaStorageBorrow(&g, access)
+    let owner = Value{ty: target.ty, name: String{}, root: target.root,
+        sources: reserved.sources, origins: reserved.origins}
+    for root in borrowRoots(g, owner) { g.reservations.push(root) }
+    if target.indexed { for root in borrowRoots(g, owner) { g.indexedReservations.push(root) } }
+    var wanted = handle
+    if method == "add" { wanted = elem }
+    let argument = p.lists[e.argStart]
+    let at = p.expressions[argument].token
+    let value = emitExpected(&g, p, ts, &reg, argument, wanted)
+    require(reg, ts, at, value.ty, wanted)
+    var taken = copyValue(value)
+    if method == "add" {
+        taken = takeValue(&g, reg, ts, at, value)
+        if types.carriesBorrow(reg, elem) {
+            let borrowed = valueBorrow(value)
+            if target.indirect && (borrowed.sources != 0 || borrowed.origins != 0 || borrowed.ephemeral) {
+                lexer.fail(ts, at, "U0001", "storing a borrowed value through an exclusive reference is outside stage0's supported effects")
+            }
+            storeBorrow(&g, reg, ts, at, target.root, borrowed, false, true)
+        }
+    }
+    while g.reservations.len() > mark { let _ = g.reservations.pop() }
+    while g.indexedReservations.len() > indexedMark { let _ = g.indexedReservations.pop() }
+    if method == "add" {
+        let result = typedValue(&g, reg, handle, format("yv_arena_add_slot(&(${target.name}), sizeof(${entry}), ${lineColumn(ts, e.token)})"))
+        emit(&g, format("((${entry} *)yv_arena_entry(&(${target.name}), sizeof(${entry}), ${result.name}.slot))->val = ${taken.name};"))
+        zeroValue(&g, reg, taken)
+        return result
+    }
+    var resultElem = elem
+    var operation = "remove"
+    var address = ""
+    if method == "getMut" {
+        resultElem = types.unary(&reg, .RefMut, elem)
+        operation = "get"
+        address = "&"
+    }
+    let ty = types.optional(&reg, ts, e.token, resultElem)
+    let result = typedValue(&g, reg, ty, format("(${types.cType(ty)}){0}"))
+    let slot = g.counter
+    g.counter += 1
+    emit(&g, format("${entry} *arena_slot_${slot} = (${entry} *)yv_arena_${operation}(&(${target.name}), ${taken.name}, sizeof(${entry}), ${lineColumn(ts, e.token)});"))
+    emit(&g, format("if (arena_slot_${slot}) { ${result.name}.has = true; ${result.name}.val = ${address}arena_slot_${slot}->val;"))
+    if method == "remove" { emit(&g, format("memset(&arena_slot_${slot}->val, 0, sizeof(arena_slot_${slot}->val));")) }
+    emit(&g, "}")
+    if method == "getMut" {
+        return applyBorrow(reg, result, derivedBorrow(&g, reg, target.ty, ty, reserved))
+    }
+    return applyBorrow(reg, result,
+        BorrowState{sources: target.sources, origins: target.origins, ephemeral: target.ephemeral})
+}
+
+fn arenaQuery(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, e: Expression, base: Value) -> Value {
+    let name = ts[e.token].text.clone()
+    if name == "clone" { lexer.fail(ts, e.token, "E0001", "Arena has no clone operation") }
+    if name == "len" {
+        if e.argCount != 0 { lexer.fail(ts, e.token, "E0012", "Arena.len takes no arguments") }
+        return scalar(&g, .Int, format("(${base.name}).len"))
+    }
+    if name != "get" && name != "getCopy" && name != "has" {
+        lexer.fail(ts, e.token, "U0001", format("this Arena method is outside the selfhost subset (`${name}`)"))
+    }
+    if e.argCount != 1 { lexer.fail(ts, e.token, "E0012", "this Arena query takes exactly one Id") }
+    let receiver = Place{ty: base.ty, name: base.name.clone(), root: base.root, mutable: false,
+        indirect: base.indirect, sources: base.sources, origins: base.origins, ephemeral: base.ephemeral}
+    receiverArgumentConflict(&g, p, ts, e, receiver)
+    let elem = types.element(reg, base.ty)
+    let handle = types.unary(&reg, .Id, elem)
+    let locks = g.locks.len()
+    let exclusive = g.inoutLocks.len()
+    for root in borrowRoots(g, base) {
+        if types.containsRefMut(reg, base.ty) { g.inoutLocks.push(root) } else { g.locks.push(root) }
+    }
+    let argId = p.lists[e.argStart]
+    let query = emitExpected(&g, p, ts, &reg, argId, handle)
+    require(reg, ts, p.expressions[argId].token, query.ty, handle)
+    releaseLocks(&g, locks)
+    while g.inoutLocks.len() > exclusive { let _ = g.inoutLocks.pop() }
+    if name == "getCopy" && !types.isCopy(reg, elem) {
+        lexer.fail(ts, e.token, "E0404", "getCopy requires a Copy element type")
+    }
+    let entry = arenaEntry(base.ty)
+    let slot = g.counter
+    g.counter += 1
+    emit(&g, format("const ${entry} *arena_slot_${slot} = (const ${entry} *)yv_arena_get(&(${base.name}), ${query.name}, sizeof(${entry}), ${lineColumn(ts, e.token)});"))
+    if name == "has" { return scalar(&g, .Bool, format("(arena_slot_${slot} != NULL)")) }
+    var resultElem = elem
+    var address = ""
+    if name == "get" {
+        resultElem = types.unary(&reg, .Ref, elem)
+        address = "&"
+    }
+    let ty = types.optional(&reg, ts, e.token, resultElem)
+    let result = typedValue(&g, reg, ty, format("(${types.cType(ty)}){0}"))
+    emit(&g, format("if (arena_slot_${slot}) { ${result.name}.has = true; ${result.name}.val = ${address}arena_slot_${slot}->val; }"))
+    if name == "get" {
+        let state = arenaStorageBorrow(&g, base)
+        return applyBorrow(reg, result, derivedBorrow(&g, reg, base.ty, ty, state))
+    }
+    return withBorrow(reg, result, base)
+}
+
+// Runtime removal clears live before returning the payload, so this walk drops
+// only remaining values, in reverse physical slot order even after slot reuse.
+fn arenaLifecycle(g: inout Generator, reg: Registry, ty: Type) {
+    let elem = types.element(reg, ty)
+    let entry = arenaEntry(ty)
+    emit(&g, format("static void ${dropName(reg, ty)}(yv_arena *p) {"))
+    if types.needsDrop(reg, elem) {
+        emit(&g, format("${entry} *entries = (${entry} *)p->slots.ptr;"))
+        emit(&g, "for (int64_t i = p->slots.len; i > 0; --i) { if (entries[i - 1].header.live) {")
+        dropValue(&g, reg, elem, "entries[i - 1].val")
+        emit(&g, "} }")
+    }
+    emit(&g, "yv_arena_free(p);")
+    emit(&g, "}")
 }
 
 // Deque operations preserve logical order across wrapping and growth. A pop

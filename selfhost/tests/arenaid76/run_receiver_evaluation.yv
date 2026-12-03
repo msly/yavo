@@ -1,0 +1,15 @@
+fn index() -> int { println("index")
+    return 0
+}
+fn value() -> int { println("value")
+    return 7
+}
+fn main() {
+    var a = Arena[int]{}
+    let id = a.add(a.len() + value())
+    assert((a.getCopy(id) ?? -1) == 7)
+    var all = [a]
+    let second = all[index()].add(value())
+    if let n = all[index()].getMut(second) { *n += 1 }
+    println(all[0].getCopy(second) ?? -1)
+}

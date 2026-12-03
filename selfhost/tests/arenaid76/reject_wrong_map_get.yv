@@ -1,0 +1,7 @@
+fn main() { var a = Arena[int]{}
+    var b = Arena[String]{}
+    let id = a.add(1)
+    let wrong = b.add("x".toString())
+    var m: Map[Id[int],int] = [id: 1]
+    println(m.getCopy(wrong) ?? -1)
+}

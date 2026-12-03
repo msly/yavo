@@ -1,0 +1,15 @@
+struct Person { name: String
+    friends: Vec[Id[Person]] }
+struct World { people: Arena[Person] }
+fn people(w: inout World) -> &inout Arena[Person] of w { return &w.people }
+fn main() {
+    var world = World{people: Arena[Person]{}}
+    let a = people(&world).add(Person{name: "Ann".toString(), friends: []})
+    let b = people(&world).add(Person{name: "Bo".toString(), friends: [a]})
+    if let p = people(&world).getMut(a) { p.friends.push(b) }
+    if let p = world.people.get(b) { assert(p.friends[0] == a)
+        println(p.name) }
+    let old = people(&world).remove(a) ?? Person{name: "missing".toString(), friends: []}
+    assert(old.friends[0] == b)
+    println(old.name)
+}

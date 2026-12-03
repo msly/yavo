@@ -1,0 +1,6 @@
+fn borrow(a: inout Arena[str]) -> &inout Arena[str] of a { return &a }
+fn main() { let owner = "text".toString()
+    var a = Arena[str]{}
+    let id = borrow(&a).add(owner[0..owner.len()])
+    println(a.has(id))
+}

@@ -112,13 +112,14 @@ fn mapValueAllowed(kind: BasicType) -> bool {
     return kind == .Int || kind == .Bool || kind == .Byte || kind == .I8 || kind == .I16 ||
         kind == .I32 || kind == .U16 || kind == .U32 || kind == .U64 || kind == .F64 ||
         kind == .F32 || kind == .String || kind == .Vec || kind == .Set || kind == .Map ||
-        kind == .Tuple || kind == .Named || kind == .Box || kind == .Deque || kind == .Heap
+        kind == .Tuple || kind == .Named || kind == .Box || kind == .Deque || kind == .Heap ||
+        kind == .Arena || kind == .Id
 }
 
 // Container, tuple and reference types are never hashable (stage0 E0501).
 fn unhashable(kind: BasicType) -> bool {
     return kind == .Tuple || kind == .Vec || kind == .Optional || kind == .Map || kind == .Set ||
-        kind == .Heap || kind == .Deque || kind == .Slice || kind == .Ref || kind == .RefMut || kind == .Box
+        kind == .Heap || kind == .Deque || kind == .Slice || kind == .Ref || kind == .RefMut || kind == .Box || kind == .Arena
 }
 
 fn mapType(s: inout State, ts: Vec[Token]) -> TypeRef {
@@ -149,7 +150,7 @@ fn mapType(s: inout State, ts: Vec[Token]) -> TypeRef {
     if unhashable(key.kind) {
         lexer.fail(ts, keyToken, "E0501", "this type cannot be a Map key; keys are integers, bool, str, String or Id")
     }
-    if key.kind != .String && model.keyCode(key.kind) == 0 {
+    if key.kind != .String && key.kind != .Named && model.keyCode(key.kind) == 0 {
         lexer.fail(ts, keyToken, "U0001", format("Map keys of type ${ts[keyToken].text} are outside the selfhost subset (String, str and integer keys only)"))
     }
     if !mapValueAllowed(value.kind) {
@@ -157,6 +158,10 @@ fn mapType(s: inout State, ts: Vec[Token]) -> TypeRef {
     }
     var mapRef = wrapType(&s, .Map, name, valueToken, value)
     mapRef.key = model.keyCode(key.kind)
+    if key.kind == .Id || key.kind == .Named {
+        mapRef.keyChild = s.typeArgs.len()
+        s.typeArgs.push(key)
+    }
     return mapRef
 }
 
@@ -196,6 +201,9 @@ fn boxType(s: inout State, ts: Vec[Token], name: int) -> TypeRef {
 // checks module visibility and element validity after generic substitution.
 fn collectionType(s: inout State, ts: Vec[Token], name: int, kind: BasicType) -> TypeRef {
     expect(&s, ts, "[")
+    if (kind == .Arena || kind == .Id) && at(s, ts, "]") {
+        syntax(s, ts, "E0020", "expected an element type before ]")
+    }
     let token = s.pos
     var elem = TypeRef{kind: .Unknown, elementKind: .Unknown}
     var count = 0
@@ -237,7 +245,7 @@ fn setType(s: inout State, ts: Vec[Token], name: int) -> TypeRef {
     if unhashable(elem.kind) {
         lexer.fail(ts, token, "E0501", "this type cannot be a Set element; elements are integers, bool, str, String or Id")
     }
-    if elem.kind != .String && model.keyCode(elem.kind) == 0 {
+    if elem.kind != .String && elem.kind != .Named && model.keyCode(elem.kind) == 0 {
         lexer.fail(ts, token, "U0001", format("Set elements of type ${ts[token].text} are outside the selfhost subset (String, str and integer elements only)"))
     }
     return wrapType(&s, .Set, name, token, elem)
@@ -290,6 +298,12 @@ fn typeAtom(s: inout State, ts: Vec[Token]) -> TypeRef {
         let name = s.pos
         s.pos += 1
         result = setType(&s, ts, name)
+    } else if (at(s, ts, "Arena") || at(s, ts, "Id")) && ts[s.pos + 1].text == "[" {
+        let name = s.pos
+        s.pos += 1
+        var kind: BasicType = .Arena
+        if ts[name].text == "Id" { kind = .Id }
+        result = collectionType(&s, ts, name, kind)
     } else if at(s, ts, "Deque") && ts[s.pos + 1].text == "[" {
         let name = s.pos
         s.pos += 1
@@ -946,10 +960,13 @@ fn postfix(s: inout State, ts: Vec[Token]) -> int {
                 current = pushExpr(&s, .HeapType, target, -1, -1)
                 s.expressions[current].annotation = ty
             } else if s.expressions[current].kind == .Name &&
-                (ts[target].text == "Vec" || ts[target].text == "Set" || ts[target].text == "Deque") && typeArgumentsAhead(s, ts) {
+                (ts[target].text == "Vec" || ts[target].text == "Set" || ts[target].text == "Deque" ||
+                 ts[target].text == "Arena" || ts[target].text == "Id") && typeArgumentsAhead(s, ts) {
                 var ty = TypeRef{kind: .Unknown, elementKind: .Unknown}
                 if ts[target].text == "Set" { ty = setType(&s, ts, target)
-                } else if ts[target].text == "Deque" { ty = dequeType(&s, ts, target) } else {
+                } else if ts[target].text == "Deque" { ty = dequeType(&s, ts, target)
+                } else if ts[target].text == "Arena" { ty = collectionType(&s, ts, target, .Arena)
+                } else if ts[target].text == "Id" { ty = collectionType(&s, ts, target, .Id) } else {
                     ty = vectorType(&s, ts, target)
                 }
                 if !at(s, ts, "{") {

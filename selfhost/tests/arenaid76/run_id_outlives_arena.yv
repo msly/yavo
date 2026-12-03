@@ -1,0 +1,22 @@
+struct Item: Drop { name: String
+    fn drop(inout self) { println(self.name) }
+}
+fn token() -> Id[Item] {
+    var a = Arena[Item]{}
+    return a.add(Item{name: "gone".toString()})
+}
+fn first(text: str) -> Id[str] { var a = Arena[str]{}
+    return a.add(text)
+}
+fn main() {
+    let id = token()
+    let copied = id
+    assert(id == copied)
+    var text = "text".toString()
+    let borrowed = first(text[0..text.len()])
+    text.push("!")
+    assert(borrowed == borrowed)
+    var map: Map[Id[Item],int] = [id: 7]
+    println(map.getCopy(copied) ?? -1)
+    println(text)
+}

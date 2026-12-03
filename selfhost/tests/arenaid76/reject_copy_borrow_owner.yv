@@ -1,0 +1,8 @@
+fn main() { var owner = "text".toString()
+    var a = Arena[str]{}
+    let id = a.add(owner[0..owner.len()])
+    let view = a.getCopy(id) ?? "missing"
+    let _ = a
+    owner.push("!")
+    println(view)
+}

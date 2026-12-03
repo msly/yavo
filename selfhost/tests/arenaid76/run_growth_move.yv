@@ -1,0 +1,20 @@
+fn pool[T](a: inout Arena[T]) -> &inout Arena[T] of a { return &a }
+fn read[T: Copy](a: Arena[T], id: Id[T]) -> ?T of a { return a.getCopy(id) }
+fn moved(a: sink Arena[int]) -> Arena[int] { return a }
+fn main() {
+    var a = Arena[int]{}
+    var ids: Vec[Id[int]] = []
+    for i in 0..300 { ids.push(pool(&a).add(i)) }
+    for i in 0..300 {
+        if let value = pool(&a).getMut(ids[i]) { *value += 10 }
+        assert((read(a, ids[i]) ?? -1) == i + 10)
+    }
+    var b = moved(a)
+    for i in 0..300 { assert((b.remove(ids[i]) ?? -1) == i + 10) }
+    assert(b.len() == 0)
+    for i in 0..300 { let _ = b.add(i) }
+    for id in ids { assert(!b.has(id))
+        assert(b.get(id).isNone())
+        assert(b.remove(id).isNone()) }
+    println(b.len())
+}

@@ -1,0 +1,38 @@
+fn main() {
+    var a = Arena[int]{}
+    var keys: Vec[Id[int]] = []
+    var values: Map[Id[int],int] = [:]
+    var set: Set[Id[int]] = Set[Id[int]]{}
+    for i in 0..100 {
+        let id = a.add(i)
+        keys.push(id)
+        values.set(id, i)
+        set.add(id)
+    }
+    for i in 0..100 {
+        if i % 2 == 0 {
+            assert((values.remove(keys[i]) ?? -1) == i)
+            assert(set.remove(keys[i]))
+            let _ = a.remove(keys[i])
+        }
+    }
+    for i in 0..100 {
+        if i % 2 == 0 {
+            let fresh = a.add(i + 100)
+            assert(!values.has(fresh) && !set.has(fresh))
+            values.set(fresh, i + 100)
+            set.add(fresh)
+            assert(!values.has(keys[i]) && !set.has(keys[i]))
+        } else {
+            assert((values.getCopy(keys[i]) ?? -1) == i && set.has(keys[i]))
+        }
+    }
+    let copy = values.clone()
+    let setCopy = set.clone()
+    var total = 0
+    for key, value in copy { total += value
+        assert(setCopy.has(key))
+    }
+    println(copy.len())
+    println(total)
+}

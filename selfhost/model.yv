@@ -34,6 +34,8 @@ pub enum BasicType {
     Box
     Dyn
     Deque
+    Arena
+    Id
 }
 
 pub struct TypeRef {
@@ -48,6 +50,8 @@ pub struct TypeRef {
     applicationStart: int = -1
     applicationCount: int = 0
     key: int = 0
+    // Non-scalar Map keys retain their complete child syntax.
+    keyChild: int = -1
 }
 
 // Tuple members index Program.tupleAtoms. Container and reference children index
@@ -340,8 +344,8 @@ pub struct Program {
     nameTokens: Vec[int] = []
 }
 
-// Map keys: 0 is String, 1–8 are integers, and 9 is borrowed str. A Set
-// stores its key kind as the element kind instead.
+// Map keys: 0 is String, 1–8 are integers, 9 is borrowed str and 10 is Id.
+// Id also needs its complete child identity; a Set stores its full element.
 pub fn keyCode(kind: BasicType) -> int {
     if kind == .Int { return 1 }
     if kind == .Byte { return 2 }
@@ -352,6 +356,7 @@ pub fn keyCode(kind: BasicType) -> int {
     if kind == .U32 { return 7 }
     if kind == .U64 { return 8 }
     if kind == .Str { return 9 }
+    if kind == .Id { return 10 }
     return 0
 }
 
@@ -365,5 +370,6 @@ pub fn keyKindOf(code: int) -> BasicType {
     if code == 7 { return .U32 }
     if code == 8 { return .U64 }
     if code == 9 { return .Str }
+    if code == 10 { return .Id }
     return .String
 }

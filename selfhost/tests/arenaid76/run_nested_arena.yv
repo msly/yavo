@@ -1,0 +1,20 @@
+struct World { people: Arena[Arena[int]] }
+fn pool(w: inout World) -> &inout Arena[Arena[int]] of w { return &w.people }
+fn main() {
+    var inner = Arena[String]{}
+    let id = inner.add("hello".toString())
+    var outer = Arena[Arena[String]]{}
+    let key = outer.add(inner)
+    var moved = outer.remove(key) ?? Arena[String]{}
+    if let value = moved.getMut(id) { value.push("!") }
+    if let value = moved.get(id) { println(value) }
+    assert(outer.len() == 0)
+    println(moved.len())
+    var world = World{people: Arena[Arena[int]]{}}
+    let nestedId = pool(&world).add(Arena[int]{})
+    if let nested = pool(&world).getMut(nestedId) {
+        let localId = nested.add(10)
+        if let n = nested.getMut(localId) { *n += 2 }
+        println(nested.getCopy(localId) ?? 0)
+    }
+}

@@ -1,0 +1,6 @@
+fn alter(a: inout Arena[int]) -> int { let _ = a.add(2)
+    return 3
+}
+fn main() { var a = Arena[int]{}
+    let _ = a.add(alter(&a))
+}

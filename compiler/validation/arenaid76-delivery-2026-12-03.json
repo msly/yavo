@@ -1,0 +1,388 @@
+{
+  "schema": "yavo-selfhost-feature-delivery/1",
+  "batch": "arenaid76",
+  "stage_b_batch": 17,
+  "date": "2026-12-03",
+  "baseline_commit": "ee2c511a12bfda2f1d1f1307011164119227f0d7",
+  "sources": {
+    "selfhost/codegen.yv": "b755df4e27f7a58c94e9f85b0d96fd033b35e58e068a92abce3a7041b77e6ff9",
+    "selfhost/digest.yv": "e7c6a6a496bbdcdee401f897032ee9447f1b7f9982e23c1bf9f7e124f4cb68d7",
+    "selfhost/driver.yv": "01f543793f2bce65c2bf04aca0e463a894d1d9336feb0d96b55c335bec647464",
+    "selfhost/lexer.yv": "c6d4e422bde381d1a187ce16eb70f9e7bd4d30dbd05740308d984c9bbf1cf1a1",
+    "selfhost/lexer_test.yv": "1eb1a90a5b8c10fa60fd98c9ecee0bc7994a45108e68ec8acd5062ceb32bfd7b",
+    "selfhost/main.yv": "fcf554007b4dda50dcc0d7ef3e4c57b234878ca0352161a5055fa6001a203be5",
+    "selfhost/model.yv": "25e32632209d21a8d5a53767a5fad213f156744cb92e7a77637cf048f7fd89d3",
+    "selfhost/parser.yv": "d5f52a3c2edd52b8f3e5e95ace655a5bc6cf06ddb14669a7b90237408eff1aa2",
+    "selfhost/runtime_source.yv": "21a5f8f7d558d7c6570b2525d4525ede1d75d64e58371b8c8589315d2a18e754",
+    "selfhost/support.yv": "12a4b08856d7b8f1203e95f2d92639a6de7c3be56d35ad964cb0f526868197ce",
+    "selfhost/types.yv": "9b6ea23bc2d8df3f0142a0d995545ff2cb8804e7aeb41cb22e5d0e930c2d88e6",
+    "selfhost/tests/cases.json": "b5ba778ebaf9be6d07512a62a1b5c1784e52ae62f95e81dee5950957c14fe82b",
+    "selfhost/calibrate_subset.py": "6b952dfcdba5d3703b61fa5dd70d883365edd1a36106d96497bfa5a526769e5b",
+    "tools/ci/validation-policy.json": "7f67cfcb64413e80dc3a3ba1cc6e5e2430c2c898bc27ca8716f674ffc07582a8",
+    "selfhost/tests/arenaid76/panic_foreign_id.yv": "437b61da4f2104e281a1d1f8a056178f132049d9b511033e3230e30233b0d91f",
+    "selfhost/tests/arenaid76/reject_after_move.yv": "74e0bb0f16c78f870316fe7078287a5a34e4fe158006edcdac0e7730d3a771cf",
+    "selfhost/tests/arenaid76/reject_arena_clone.yv": "e4ab9a984cf5332cef2fab3224a9315b682a6166413098b43684bd01a6e58a55",
+    "selfhost/tests/arenaid76/reject_arena_fields.yv": "7bba05eaee6ed990e867d5168fd5fa747d241725cf670a15a24695ce0c3c068e",
+    "selfhost/tests/arenaid76/reject_arena_unit.yv": "c7aeaaf916dcc5bb49e41f255d55f65bfa4f76ae82aaef291ef11acce12d1c72",
+    "selfhost/tests/arenaid76/reject_caller_borrow.yv": "fe4dc001384d15c9ba675f784f4797d0013d6fa507c8a51ab854b77055380408",
+    "selfhost/tests/arenaid76/reject_copy_borrow_owner.yv": "e88779c198c6dcc99c834589fbcae677694741c8fe06fe6bb83c5b2ca2aa6100",
+    "selfhost/tests/arenaid76/reject_empty_type_arguments.yv": "3391912d64ab02413588d5680da6763b2f6cc6c09a0bcced07a183dc03bbf240",
+    "selfhost/tests/arenaid76/reject_get_borrow_mutation.yv": "6c01e6de87e46a6972bc9a5c3f84a9f616eec58456353afe499db3ad11dd274e",
+    "selfhost/tests/arenaid76/reject_getcopy_owned.yv": "f7aea28c21796c3f9cbe0d5d4b0fdf25f2585a2b432e34572ae32c175b5bf1c3",
+    "selfhost/tests/arenaid76/reject_getmut_alias.yv": "37998dae0340a9c26bcdfa3ee193e21d085beb4e1d487c5df69435fa7994b499",
+    "selfhost/tests/arenaid76/reject_id_constructor.yv": "6e7c54d5621a6db2a0a4cd9e89795088300cb53571d3fa2fae9cb8d069340154",
+    "selfhost/tests/arenaid76/reject_id_unit.yv": "c124e3a694297deb333e1578295c9df38cd93ea69a163ac6373c5205b410526c",
+    "selfhost/tests/arenaid76/reject_id_unknown_constructor.yv": "2d9f44b31ea4e2e418316b0a3739076fa1f08da1ebc3e4e44eb91b25bd008576",
+    "selfhost/tests/arenaid76/reject_late_owner.yv": "91d7fe34c31f57e48541e0d0572324e651cd837044d607f803887b7f1b411106",
+    "selfhost/tests/arenaid76/reject_mixed_id_literal.yv": "cd3ccc2a8824279eec543deb32fd542d8ef0e90b4c94a53dd559b579cc34c699",
+    "selfhost/tests/arenaid76/reject_read_argument_mutation.yv": "6a020d67a0f59ddc4d8f33589fa5a5b34c98d632166583de6e92317b08cb4f41",
+    "selfhost/tests/arenaid76/reject_refmut_read_argument.yv": "34eac69983e7e7a1049b7cdc6f3be721a03ca99b3368f882a1627f4a21de7613",
+    "selfhost/tests/arenaid76/reject_temporary_borrow.yv": "e4fbd8ebb1659025bb5534eb284505160488c151bf07cb65185c619b467f6979",
+    "selfhost/tests/arenaid76/reject_write_argument_mutation.yv": "f62a901e54bf98c79806ae0cd88e1bf2d0b796c2865f166f8d89948735bdf38b",
+    "selfhost/tests/arenaid76/reject_wrong_arena_id.yv": "43e9a32a0e681325d83828f2b4480791a0f48c994a64c2f2c4645e8699282ce8",
+    "selfhost/tests/arenaid76/reject_wrong_id_compare.yv": "60aac1e4f2c35e3e7d89e00d224b25be7e10d0b0a21c1d0975591ceb81d13fe4",
+    "selfhost/tests/arenaid76/reject_wrong_map_get.yv": "bbb9dff848d0c3c1559073ff2abe725fb5e89599c39041e8e75fe631e5dd05f2",
+    "selfhost/tests/arenaid76/reject_wrong_map_id.yv": "256a0f2c7916403151f3801f8d9de5fd7d24051519f11daabda6ccee8adf55de",
+    "selfhost/tests/arenaid76/reject_wrong_map_remove.yv": "3f7a0b5684e869152292dc3485ccfd7fc842082d15fe39f15176e76987033bd9",
+    "selfhost/tests/arenaid76/reject_wrong_map_type.yv": "086d85c4cf84fd9290f51468a67d8a7446378769f9d1a15ddd213546ff1d8799",
+    "selfhost/tests/arenaid76/reject_wrong_set_id.yv": "0a92b770a57798b4d45a107e880f4c3f727000a2835cdf47e84ce59ac414b703",
+    "selfhost/tests/arenaid76/run_borrowed_elements.yv": "1a9b9e4d48cb8bcf4901b47be05ac36f9a5663d9ac05209aeae4ed82f97a4ca7",
+    "selfhost/tests/arenaid76/run_drop_slot_order.yv": "a432b8e233bf2da813495f6eb87c62f2f7e3be23ecdb15c3567b80aa4ee1a60e",
+    "selfhost/tests/arenaid76/run_growth_move.yv": "becd0553ae78b27851a46e7baf902d525aa7e454911de7f4c6a21382186fe19a",
+    "selfhost/tests/arenaid76/run_id_collections.yv": "9fbe142d70758d913116deeec91df45134e8015dc0668b319001451cd2b1cc44",
+    "selfhost/tests/arenaid76/run_id_generation_keys.yv": "bc4d34b23ae09be452a20613772a174b33820462789709c45e6ea059310e7fff",
+    "selfhost/tests/arenaid76/run_id_map_rehash.yv": "9b0e8e3282af40c07410909b919a48f3124b7448372ba592b00bbcd6f4f08b9a",
+    "selfhost/tests/arenaid76/run_id_outlives_arena.yv": "45a9323e5bbf19b356f5362b7b6fabcea8de627d536fda3668e13f016fc3d56c",
+    "selfhost/tests/arenaid76/run_nested_arena.yv": "90c1a941ea2fb38e73c760fa10b4704843009a86bfd39ed20536883061a439d8",
+    "selfhost/tests/arenaid76/run_receiver_evaluation.yv": "ec544cd08ebf4d94c435b3c34cc2003f439ff06b63b13afbf45d9b6fd25552a5",
+    "selfhost/tests/arenaid76/run_recursive_elements.yv": "370aded4c60f126073407ae365a924c901dfc83c7c30dfe6e31181b115edac22",
+    "selfhost/tests/arenaid76/run_try_cleanup.yv": "443d96679874cc054dc10b6c37a93e86c4a36afd060a128f586f58b704392fa8",
+    "selfhost/tests/arenaid76/unsupported_id_clone.yv": "3985976c08796448e9780cda5a7579e2e790ffe96f166a8f7b66717b3c3538be",
+    "selfhost/tests/arenaid76/unsupported_refmut_borrow.yv": "2b28dbd819c9efc201ae325f4566cafe73d9129f2002b40a65d686c75d676290"
+  },
+  "stage0_sha256": "f07a630f14ef9896a3c6c6195deb921a0b48293ac0ae1280b2ee7e106cab3c01",
+  "rust_stage0_and_runtime_changed": false,
+  "contracts": {
+    "total": 40,
+    "panic": 1,
+    "reject": 26,
+    "run": 11,
+    "shared_unsupported": 2,
+    "oracle": "frozen stage0",
+    "final_core_matches": 40,
+    "promotions": [],
+    "manifest_total": 1979,
+    "ids": [
+      "arenaid76_panic_foreign_id",
+      "arenaid76_reject_after_move",
+      "arenaid76_reject_arena_clone",
+      "arenaid76_reject_arena_fields",
+      "arenaid76_reject_arena_unit",
+      "arenaid76_reject_caller_borrow",
+      "arenaid76_reject_copy_borrow_owner",
+      "arenaid76_reject_get_borrow_mutation",
+      "arenaid76_reject_getcopy_owned",
+      "arenaid76_reject_getmut_alias",
+      "arenaid76_reject_id_constructor",
+      "arenaid76_reject_id_unit",
+      "arenaid76_reject_late_owner",
+      "arenaid76_reject_mixed_id_literal",
+      "arenaid76_reject_read_argument_mutation",
+      "arenaid76_reject_temporary_borrow",
+      "arenaid76_reject_write_argument_mutation",
+      "arenaid76_reject_wrong_arena_id",
+      "arenaid76_reject_wrong_id_compare",
+      "arenaid76_reject_wrong_map_get",
+      "arenaid76_reject_wrong_map_id",
+      "arenaid76_reject_wrong_map_remove",
+      "arenaid76_reject_wrong_map_type",
+      "arenaid76_reject_wrong_set_id",
+      "arenaid76_run_borrowed_elements",
+      "arenaid76_run_drop_slot_order",
+      "arenaid76_run_growth_move",
+      "arenaid76_run_id_collections",
+      "arenaid76_run_id_generation_keys",
+      "arenaid76_run_id_map_rehash",
+      "arenaid76_run_id_outlives_arena",
+      "arenaid76_run_nested_arena",
+      "arenaid76_run_receiver_evaluation",
+      "arenaid76_run_recursive_elements",
+      "arenaid76_run_try_cleanup",
+      "arenaid76_unsupported_id_clone",
+      "arenaid76_unsupported_refmut_borrow",
+      "arenaid76_reject_empty_type_arguments",
+      "arenaid76_reject_refmut_read_argument",
+      "arenaid76_reject_id_unknown_constructor"
+    ]
+  },
+  "core": {
+    "status": "passed",
+    "passed": 127,
+    "failed": 0,
+    "total": 127,
+    "checks_passed": 13,
+    "checks_failed": 0,
+    "checks_skipped": 0,
+    "achieved": "self-hosted-fixed-point",
+    "case_counts": {
+      "panic": 11,
+      "reject": 43,
+      "run": 69,
+      "shared_unsupported": 4
+    },
+    "receipt": {
+      "path": "compiler/target/ci/arenaid76/receipt.json",
+      "bytes": 1844608,
+      "sha256": "66de6de0825e4caa0a8562145208899f55af8c8eb59b30eee16fda9d286ed0c9"
+    },
+    "inputs_unchanged": true
+  },
+  "original_corpus": {
+    "diff": {
+      "schema": "yavo-original-corpus-differential/1",
+      "old_compiler": "/data1/workspace/github/workspace/yavo/compiler/target/ci/mapviews75/run-9ki__m50/stages/stage2/yavo-selfhost",
+      "old_sha256": "2e217988e69af488131155532e11d5fe01dd519c898befbbfd84e25bd2049120",
+      "new_compiler": "/data1/workspace/github/workspace/yavo/compiler/target/ci/arenaid76/run-3gfy9pz4/stages/stage2/yavo-selfhost",
+      "new_sha256": "66f13aee1021b65e32d0dc1feffe8f1ea757d5642a27730625c84eded1b6a421",
+      "programs": 622,
+      "accepted_by_old": 344,
+      "accepted_by_new": 345,
+      "regressions": [],
+      "regression_count": 0,
+      "changed_rejections": [
+        "compiler/tests/modules/arena/graph.yv",
+        "compiler/tests/p0/run_arena.yv"
+      ],
+      "changed_rejection_count": 2,
+      "newly_accepted": [
+        "compiler/tests/p0/run_arena_drops.yv"
+      ],
+      "newly_accepted_count": 1,
+      "subset_violations_or_abnormal_exits": []
+    },
+    "final_compiler_sha256": "66f13aee1021b65e32d0dc1feffe8f1ea757d5642a27730625c84eded1b6a421",
+    "coverage": {
+      "sources": 622,
+      "stage0_accepted": {
+        "paths": 394,
+        "unique_entry_bytes": 224,
+        "unique_module_graphs": 224
+      },
+      "selfhost_accepted": {
+        "paths": 345,
+        "unique_entry_bytes": 195,
+        "unique_module_graphs": 195
+      },
+      "stage0_rejected": 228,
+      "blocked": {
+        "paths": 49,
+        "unique_entry_bytes": 29,
+        "unique_module_graphs": 29
+      },
+      "analysis_complete": 394,
+      "unresolved_semantics": 49,
+      "accepted_profile_false_positive_paths": 164
+    },
+    "remaining_first_blockers": {
+      "scope": 17,
+      "std/sync": 29,
+      "Send/Sync capability suffix": 3
+    },
+    "runtime_originals": [
+      {
+        "source": "compiler/tests/p0/run_arena_drops.yv",
+        "sha256": "01fe755212744a0ede0c5f295dad97d7b6b41b12b44aa50ea168577c6c46cce0",
+        "stdin": "",
+        "alloc_check_at_build_and_run": true,
+        "mode": "Release",
+        "runs": [
+          {
+            "label": "stage0",
+            "compiler_sha256": "f07a630f14ef9896a3c6c6195deb921a0b48293ac0ae1280b2ee7e106cab3c01",
+            "build_command": [
+              "/data1/workspace/github/workspace/yavo/compiler/target/release/yavo",
+              "build",
+              "compiler/tests/p0/run_arena_drops.yv",
+              "--release",
+              "-o",
+              "/data1/workspace/github/workspace/yavo/compiler/target/arenaid76/run_arena_drops.stage0"
+            ],
+            "build_exit": 0,
+            "build_stdout": "",
+            "build_stderr": "",
+            "exit": 0,
+            "stdout": "drop one\nremoved\ndrop two\ndrop three\ndone\n",
+            "stderr": ""
+          },
+          {
+            "label": "final_stage2",
+            "compiler_sha256": "66f13aee1021b65e32d0dc1feffe8f1ea757d5642a27730625c84eded1b6a421",
+            "build_command": [
+              "/data1/workspace/github/workspace/yavo/compiler/target/ci/arenaid76/run-3gfy9pz4/stages/stage2/yavo-selfhost",
+              "build",
+              "compiler/tests/p0/run_arena_drops.yv",
+              "--release",
+              "-o",
+              "/data1/workspace/github/workspace/yavo/compiler/target/arenaid76/run_arena_drops.final_stage2"
+            ],
+            "build_exit": 0,
+            "build_stdout": "",
+            "build_stderr": "",
+            "exit": 0,
+            "stdout": "drop one\nremoved\ndrop two\ndrop three\ndone\n",
+            "stderr": ""
+          }
+        ],
+        "expected_stdout": "drop one\nremoved\ndrop two\ndrop three\ndone\n",
+        "okay": true
+      }
+    ]
+  },
+  "calibration": {
+    "passed": 860,
+    "failed": 0,
+    "skipped": 3
+  },
+  "seed": {
+    "current": true,
+    "rust_free_fixed_point": true,
+    "checks": {
+      "c1_equals_c2": true,
+      "s1_equals_s2": true,
+      "s1_run_hello": true,
+      "driver_built_compiler_reproduces_c1": true
+    },
+    "c_sha256": "894141cb00043a6b6934e40c04899c7dd7edb3a25c4289040e547c1502c2a966",
+    "manifest_sha256": "45c425e094d56944afa0af9cdfe54d8194a459c8960ce794fc2faea3c95cd4f4",
+    "compiler_sha256": "22bb4ecc015ce1c6ae2e0837e02d3dc22247743b99988643e7877caebee33b36"
+  },
+  "size": {
+    "generated_c_bytes": 2482855,
+    "binary_bytes": 1245320,
+    "source": "completed Core artifacts"
+  },
+  "verification_scope": {
+    "completed_core_runs": 1,
+    "interrupted_core_attempts": [
+      {
+        "command_id": 16364,
+        "status": "interrupted_by_tool_default_timeout",
+        "work": "/data1/workspace/github/workspace/yavo/compiler/target/ci/arenaid76/run-mwvlw_dr",
+        "completed_cases": 63,
+        "completed_cases_failed": 0,
+        "frozen_sources_unchanged": true,
+        "cause": "Connector advertises timeout but server exec.rs expects timeout_ms; unknown timeout argument ignored. Retry uses actual supported timeout_ms=900000.",
+        "resume_supported": false
+      }
+    ],
+    "candidate_initial": {
+      "passed": 34,
+      "total": 37,
+      "failed_mechanism": "Set[Id[T]] constructor lost complete child identity"
+    },
+    "candidate_final": {
+      "passed": 40,
+      "total": 40
+    },
+    "corrected_audit_findings": [
+      "Empty Arena/Id type arguments must report E0020",
+      "Direct Id construction is E0001 before resolving its inner type",
+      "Nested Arena reborrows retain parent descriptor and actual storage owner",
+      "A RefMut receiver query rejects argument access to its owner with E0403"
+    ],
+    "focused_historical_key_contracts": {
+      "checked": 6,
+      "mismatches": 0
+    },
+    "new_live_subjects": 0,
+    "fixed_24_submission_replay_repeated": false,
+    "rust_test_suites": "required CI only; Rust implementation unchanged",
+    "local_metrics_repeated": false
+  },
+  "next_batch_plan": {
+    "name": "shared77",
+    "scope": [
+      "Rc",
+      "Arc",
+      "Mutex",
+      "Guard",
+      "with"
+    ],
+    "candidate_original_paths": 12,
+    "candidate_unique_entry_bytes": 6,
+    "qualification": "Complete-source dependency targets; actual acceptance must be rescanned after implementation",
+    "notes": "docs/arenaid76-next-shared.md",
+    "remaining_dependency_groups": [
+      {
+        "name": "shared ownership and guards",
+        "paths": 12,
+        "unique_entry_bytes": 6
+      },
+      {
+        "name": "scoped threads and structural capabilities",
+        "paths": 22,
+        "unique_entry_bytes": 14
+      },
+      {
+        "name": "channels",
+        "paths": 11,
+        "unique_entry_bytes": 7
+      },
+      {
+        "name": "dynamic interface capabilities",
+        "paths": 4,
+        "unique_entry_bytes": 2
+      }
+    ]
+  },
+  "raw_evidence": [
+    {
+      "path": "compiler/target/ci/arenaid76/receipt.json",
+      "bytes": 1844608,
+      "sha256": "66de6de0825e4caa0a8562145208899f55af8c8eb59b30eee16fda9d286ed0c9"
+    },
+    {
+      "path": "compiler/target/ci/arenaid76/subset-sweep.json",
+      "bytes": 1141173,
+      "sha256": "0288da3102fe41e68b551a40f96398b0728ed050ba36bd9a13fdeb3d81561b74"
+    },
+    {
+      "path": "compiler/target/ci/arenaid76/profile-calibration.json",
+      "bytes": 1258453,
+      "sha256": "01668ba6df0ced91cdf6ffb964a32d3f3b6536a7813950960066e2a0672000cb"
+    },
+    {
+      "path": "compiler/target/arenaid76/corpus-diff-final.json",
+      "bytes": 419555,
+      "sha256": "07dc940b04abcabee6bb7af3a3e063b7b4e40326fedc9a1f45de052498987617"
+    },
+    {
+      "path": "compiler/target/arenaid76/original-runtime-final.json",
+      "bytes": 1706,
+      "sha256": "40af0806b9e6b55d74cbc9c822bf5d83b7e5fda3644626909f89e496b1930651"
+    },
+    {
+      "path": "compiler/target/arenaid76/core-interruption.json",
+      "bytes": 455,
+      "sha256": "5f46df81fcdf950414fc34c04a44c9b10c93216858f987a21db70913d59a5102"
+    },
+    {
+      "path": "compiler/target/arenaid76-contracts/candidate-contracts.json",
+      "bytes": 61229,
+      "sha256": "34ac85deec636cc57735baee357b609f5bf0badcccbdc71b9edadf8ad22abf0b"
+    },
+    {
+      "path": "compiler/target/arenaid76-contracts/candidate2-contracts.json",
+      "bytes": 64993,
+      "sha256": "8ed49ffdea02a4253d198ba2f868a80f43a1b533b4e5d58a98407f88bd9ef185"
+    },
+    {
+      "path": "build/seed/receipt.json",
+      "bytes": 6816,
+      "sha256": "ac54eb7d5865042bbd77be89b5c46a314c135108ec722fd9477b26ccc79b80d9"
+    }
+  ],
+  "ci": {
+    "status": "not_started"
+  }
+}

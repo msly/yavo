@@ -1,0 +1,17 @@
+fn make(text: str) -> Arena[str] of text {
+    var a = Arena[str]{}
+    let _ = a.add(text)
+    return a
+}
+fn main() {
+    var owner = "source".toString()
+    var a = make(owner[0..owner.len()])
+    let id = a.add(owner[0..owner.len()])
+    let value = a.getCopy(id) ?? "missing"
+    let removed = a.remove(id) ?? "missing"
+    let _ = a
+    println(value)
+    println(removed)
+    owner.push("!")
+    println(owner)
+}

@@ -1,10 +1,10 @@
-# Yavo 交接文档（2026-12-03，阶段 B 第十六批：借用文本集合与视图）
+# Yavo 交接文档（2026-12-03，阶段 B 第十七批：Arena 与 Id）
 
-**最新交付：** `mapviews75` 已接通借用文本 Map/Set、非空 Map 字面量、拥有型 tuple Slice、索引用户方法及排序 receiver；原稿接受 344/394（独立源码/模块图 194/224）。本机 Core 121/121、辅助 13/13、C/二进制固定点及校准 848/0/3 通过，Rust-free 种子 current。实现提交 `92c097e` 已推送，[CI 47105591772](https://github.com/msly/yavo/actions/runs/47105591772) 三平台 Seed 与 Native 全通过；详见第53节及 [交付证据](compiler/validation/mapviews75-delivery-2026-12-03.json)。第52、51节保留前批记录。
+**最新交付：** `arenaid76` 已接通 Arena/Id、完整 Id Map/Set 键、比较排序与泛型；原稿接受 345/394（独立源码/模块图 195/224）。本机 Core 127/127、辅助 13/13、C/二进制固定点及校准 860/0/3 通过，Rust-free 种子 current。实现待提交推送，CI 结果随后回填；详见第54节及 [交付证据](compiler/validation/arenaid76-delivery-2026-12-03.json)。第53、52节保留前批记录。
 
 **2026-12-02 路线调整（先读第36节）：** 目标是摆脱 Rust 依赖。不再等 selfhost 追平 stage0 全部语义才接替（原 SH-3），改为：C 种子 + 锁定 Zig 即可构建编译器（`python3 tools/seed/seed.py build`，见 selfhost/seed/README.md），Rust stage0 冻结为对照裁判，之后在 Yavo 里扩充语言。“比 Rust 便宜”不再是目标。下面第1、10节及 docs/sh3-roadmap.md 中的 SH-3 计划、批次编号和覆盖率目标仅作历史记录；决定见 docs/decisions.md 第十一节。
 
-给下一个会话：先读第53节（最新状态）、第36节（当前路线）和 selfhost/seed/README.md；第2节保留环境信息，第1、35节及历史交付按需查阅。
+给下一个会话：先读第54节（最新状态）、第36节（当前路线）和 selfhost/seed/README.md；第2节保留环境信息，第1、35节及历史交付按需查阅。
 
 ## 1. 一句话状态
 
@@ -933,3 +933,25 @@ YAVO_UPDATE_BASELINE=1 cargo test --locked --offline --test conformance   # 有�
 **提交与 CI。** 实现提交 `92c097e5819d40e18a0a2137745a5d9b0557b78e` 已推送。[CI 47105591772](https://github.com/msly/yavo/actions/runs/47105591772) 绑定该提交，最终 **success**：Validation tier、Linux/macOS/Windows 三个 Seed bootstrap 与三个 Native 共 **7 项成功**；独立 ASan/UBSan、配对性能、agent evaluation preparation、第五轮实验归档共 **4 项按策略跳过**。三平台新种子均已复现。
 
 **下一批。** Arena/Id：用完整 Type 身份保存 `Id[T]` 的 T，贯通 Map/Set key、相等、排序和泛型；复用 runtime 已有 arena/slot/id 的 add/get/getMut/remove、代际失效和槽复用。Arena 拥有元素、不可 clone，Id 是 Copy 身份且不继承 T 的借用/Drop；析构按物理槽逆序只丢 live 值。直接完整原稿目标为 run_arena_drops；run_arena 后半仍含 Rc 与 scope/spawn，并发/Send/Sync 留联合批。实现入口笔记在本机 `compiler/target/mapviews75/next-arena.md`。本批证据见 [mapviews75-delivery-2026-12-03.json](compiler/validation/mapviews75-delivery-2026-12-03.json)。
+
+## 54. 阶段 B 第十七批：Arena 与完整 Id 类型身份（2026-12-03）
+
+批次标签 `arenaid76`。接通 `Arena[T]`、`Id[T]`、完整 Id Map/Set 键、比较排序与泛型。冻结 runtime 已提供底层槽位、代际与身份管理；本批只改 Yavo 编译器和生成的类型化 helper，Rust stage0 与 runtime 均未改。
+
+**类型身份。** AST 新增 Map keyChild，类型增加 keyType 与独立 mapKeys pool；只为 Id 键登记完整类型，String/str/整数沿用原编码、注册顺序和 helper 名。Map/Set 构造、参数推断、字面量、查询和更新均保留 Id 的 T；Id[int] 与 Id[Person] 即使 C 都是 yv_id，也不能混用。hash 同时包含 arena/slot/generation；相等、排序、Vec/Slice contains 复用 runtime Id 比较。遍历拷出的 Id 不借用集合头。
+
+**Arena 生存期。** 空构造取得唯一 identity；add 消费元素并返回无借用的 Id；remove 转移 Optional 载荷并清零旧槽；get/getMut 借用实际槽位；getCopy 要求 Copy，否则 E0404。移动 Arena 不改变 Id；旧代际返回 none/false，异 Arena 同型 Id 查询触发 P-ARENA-ID。析构按物理槽逆序只丢 live 元素，包含用户 Drop、嵌套容器及 try/return 提前退出。Id 是 Copy、无 drop，不继承 T 的借用或析构性质，递归 Person→Vec[Id[Person]] 在 Id 处截断属性遍历。
+
+**借用与边界。** Arena 保存借用元素的实际来源；get/getMut 额外保护 Arena 存储，嵌套 RefMut 再借用同时保留父引用和底层 owner。getCopy/remove 的 str 结果只保留文本来源。临时/晚生 owner 为 E0305，caller-owned inout 借用存储为 E0306；借用插入经已有 RefMut descriptor、Id.clone 继续 stage0 的 U0001。Arena 不可 clone、不能隐式默认构造，Id 不可直接构造。现有 Map bool 键、借用值和其余容器边界保持。
+
+**合同与修正。** 新增 **40** 合同：run **11**、panic **1**、reject **26**、shared_unsupported **2**；主清单 **1979**，无旧夹具晋升。首轮候选 34/37，三份运行失败均为 Set[Id[T]] 构造丢失子类型，已改为解析完整 annotation。独立审查另补齐空类型参数 E0020、Id[Missing] 构造 E0001 优先级、嵌套 getMut 来源和 RefMut 查询参数冲突 E0403；最终候选 40/40。额外核对六个可能受键解析影响的旧合同，0 差异。源码与合同随后冻结。
+
+**最终验证。** 完整 Core **127/127**、辅助 **13/13**，两代 C/二进制固定点通过，校准 **860/0/3**。第一次 Core 在 63 个通过用例后被远程工具默认超时终止，未产生失败；连接器公布 timeout 而服务器要求 timeout_ms，修正调用后从头完成一轮 Core，中断回执和原因保留。C 种子已更新、Rust-free 固定点通过、seed check 为 current。最终 C **2,482,855 B**、二进制 **1,245,320 B**；本机未额外性能采样，Rust 回归留必需 CI。
+
+**完整原稿。** 最终 stage2 对 622 份冻结原稿差分：原先接受的 **344** 份退出码、诊断和 C 字节均不变；新增未修改的 run_arena_drops，Release 的 stage0/最终 stage2 两产物输出与既有期望相同，构建和运行均启用分配检查。输出顺序为 drop one→removed→drop two→drop three→done，锁定槽位复用后按物理槽逆序析构。无子集越界、异常退出或超时。run_arena 的首错从 Map Id 键移到 scope，仍不计完整接受。
+
+**覆盖与剩余。** 原稿 **344→345/394**，独立源码/模块图 **194→195/224**。剩余 **49** 个首错：std/sync **29**、scope **17**、Send/Sync 类型后缀 **3**。未新开活受试者或重跑固定 24 份提交，历史首编和修复轮数不改写。Core 以已验证 ee2c511 为变更基线，legacy batch=58 与 Full 升级规则不变。
+
+**提交与 CI。** 本机门禁已完成，实现提交与三平台 CI 结果在推送后回填。
+
+**下一批。** 按完整源码依赖细分剩余 49 路径：共享所有权/锁守卫 12，作用域线程与结构能力 22，Channel 11，动态接口能力 4。先做 `shared77`：Rc/Arc/Mutex/Guard、clone/lock/tryLock/with 和透明投影，直接目标 run_sync_local、T-P4p/T-P6p/T-V5/T-GP5 及副本（12 路径/6 份不同源码）；再接 scope/spawn/Join。Rc/Arc clone 只增引用计数，不要求 T 可克隆；Guard 到作用域末尾解锁，来源不能逃出 with（E0703）。后续线程批必须把 scope loan 固定到 scope 结束，并补 println 整条语句锁。详细入口、源码裁判与分组见 [后续实施计划](docs/arenaid76-next-shared.md)。[本批交付证据](compiler/validation/arenaid76-delivery-2026-12-03.json)。

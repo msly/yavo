@@ -1,0 +1,25 @@
+fn main() {
+    var a = Arena[int]{}
+    var other = Arena[int]{}
+    let old = a.add(1)
+    let foreign = other.add(1)
+    let _ = a.remove(old)
+    let fresh = a.add(2)
+    assert(old != fresh && old != foreign && fresh != foreign)
+    var m: Map[Id[int],String] = [old: "old".toString(), fresh: "fresh".toString(), foreign: "other".toString()]
+    assert(m.len() == 3)
+    var copied = m.clone()
+    let value = copied.remove(old) ?? "missing".toString()
+    println(value)
+    if let current = m.get(fresh) { println(current) }
+    var keys: Vec[Id[int]] = []
+    for key, entry in m { keys.push(key)
+        println(entry) }
+    m.set(old, "again".toString())
+    assert(keys.contains(old) && keys.contains(fresh) && keys.contains(foreign))
+    var set: Set[Id[int]] = Set[Id[int]]{}
+    for key in keys { set.add(key) }
+    assert(set.len() == 3)
+    for key in set { assert(m.has(key)) }
+    println(m.len())
+}

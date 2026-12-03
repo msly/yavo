@@ -1,0 +1,17 @@
+struct Item: Drop {
+    name: String
+    fn drop(inout self) { println("drop ${self.name}") }
+}
+fn main() {
+    var a = Arena[Item]{}
+    let first = a.add(Item{name: "one".toString()})
+    let _ = a.add(Item{name: "two".toString()})
+    let removed = a.remove(first) ?? Item{name: "missing".toString()}
+    println(removed.name)
+    let _ = removed
+    let newer = a.add(Item{name: "three".toString()})
+    assert(newer != first)
+    assert(a.remove(first).isNone())
+    let _ = a
+    println("done")
+}

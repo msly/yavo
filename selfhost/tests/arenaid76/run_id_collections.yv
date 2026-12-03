@@ -1,0 +1,35 @@
+struct Person { value: int }
+fn fetch[K, V: Copy](m: Map[K,V], key: K) -> ?V of m { return m.getCopy(key) }
+fn same[T](id: Id[T]) -> Id[T] { return id }
+fn main() {
+    var a = Arena[int]{}
+    let first = a.add(10)
+    let second = a.add(20)
+    var m = [first: 1, second: 2, first: 3]
+    assert((fetch(m, first) ?? -1) == 3)
+    m.update(second, 0, (v) => v + 5)
+    var copied = m.clone()
+    for id, value in m { assert(copied.has(id))
+        println(value) }
+    assert((copied.remove(first) ?? -1) == 3)
+    var s: Set[Id[int]] = Set[Id[int]]{}
+    s.add(first)
+    s.add(second)
+    s.add(first)
+    var sc = s.clone()
+    assert(sc.remove(first))
+    assert(sc.has(second))
+    var ids: Vec[Id[int]] = [second, first, second]
+    ids.sort()
+    assert(ids[0] == same(first))
+    assert(ids.contains(second))
+    assert(first < second && second > first && first <= first && second >= first)
+    var people = Arena[Person]{}
+    let p = people.add(Person{value: 9})
+    var names: Map[Id[Person],int] = [p: 9]
+    var ps: Set[Id[Person]] = Set[Id[Person]]{}
+    ps.add(p)
+    assert(ps.has(p) && (names.getCopy(p) ?? -1) == 9)
+    println(m.len())
+    println(sc.len())
+}

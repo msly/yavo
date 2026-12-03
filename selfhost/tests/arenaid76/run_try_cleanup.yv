@@ -1,0 +1,19 @@
+use std/fs
+struct Item: Drop {
+    name: String
+    fn drop(inout self) { println("drop ${self.name}") }
+}
+fn fail() -> Item ! fs.Error { let value = try fs.readText("bad\0path")
+    return Item{name: value}
+}
+fn build() -> Arena[Item] ! fs.Error {
+    var a = Arena[Item]{}
+    let _ = a.add(Item{name: "first".toString()})
+    let _ = a.add(Item{name: "second".toString()})
+    let _ = a.add(try fail())
+    return a
+}
+fn main() { let result = build() catch e { println(e)
+    return }
+    println(result.len())
+}
