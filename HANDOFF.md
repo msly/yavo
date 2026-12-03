@@ -1,6 +1,6 @@
 # Yavo 交接文档（2026-12-03，阶段 B 第十六批：借用文本集合与视图）
 
-**最新交付：** `mapviews75` 已接通借用文本 Map/Set、非空 Map 字面量、拥有型 tuple Slice、索引用户方法及排序 receiver；原稿接受 344/394（独立源码/模块图 194/224）。本机 Core 121/121、辅助 13/13、C/二进制固定点及校准 848/0/3 通过，Rust-free 种子 current。实现待提交推送，CI 结果随后回填；详见第53节及 [交付证据](compiler/validation/mapviews75-delivery-2026-12-03.json)。第52、51节保留前批记录。
+**最新交付：** `mapviews75` 已接通借用文本 Map/Set、非空 Map 字面量、拥有型 tuple Slice、索引用户方法及排序 receiver；原稿接受 344/394（独立源码/模块图 194/224）。本机 Core 121/121、辅助 13/13、C/二进制固定点及校准 848/0/3 通过，Rust-free 种子 current。实现提交 `92c097e` 已推送，[CI 47105591772](https://github.com/msly/yavo/actions/runs/47105591772) 三平台 Seed 与 Native 全通过；详见第53节及 [交付证据](compiler/validation/mapviews75-delivery-2026-12-03.json)。第52、51节保留前批记录。
 
 **2026-12-02 路线调整（先读第36节）：** 目标是摆脱 Rust 依赖。不再等 selfhost 追平 stage0 全部语义才接替（原 SH-3），改为：C 种子 + 锁定 Zig 即可构建编译器（`python3 tools/seed/seed.py build`，见 selfhost/seed/README.md），Rust stage0 冻结为对照裁判，之后在 Yavo 里扩充语言。“比 Rust 便宜”不再是目标。下面第1、10节及 docs/sh3-roadmap.md 中的 SH-3 计划、批次编号和覆盖率目标仅作历史记录；决定见 docs/decisions.md 第十一节。
 
@@ -930,6 +930,6 @@ YAVO_UPDATE_BASELINE=1 cargo test --locked --offline --test conformance   # 有�
 
 **覆盖与剩余。** stage0 接受 394 个路径；selfhost **339 → 344/394**，独立源码/模块图 **189 → 194/224**。剩余 **50** 个首错：并发 **45**（std/sync 29、scope 16），Send/Sync 能力组合 **3**，Map Id 键 **1**、Arena **1**。本批未新开活受试者、未重跑第五轮固定 24 份提交，历史成功率保持冻结测量。Core 继续采用语义骨架与相对 `51bb07c` 的变更合同，legacy batch=58 和 Full 升级规则不变。
 
-**提交与 CI。** 本机门禁已完成，实现提交与三平台 CI 结果在推送后回填。
+**提交与 CI。** 实现提交 `92c097e5819d40e18a0a2137745a5d9b0557b78e` 已推送。[CI 47105591772](https://github.com/msly/yavo/actions/runs/47105591772) 绑定该提交，最终 **success**：Validation tier、Linux/macOS/Windows 三个 Seed bootstrap 与三个 Native 共 **7 项成功**；独立 ASan/UBSan、配对性能、agent evaluation preparation、第五轮实验归档共 **4 项按策略跳过**。三平台新种子均已复现。
 
 **下一批。** Arena/Id：用完整 Type 身份保存 `Id[T]` 的 T，贯通 Map/Set key、相等、排序和泛型；复用 runtime 已有 arena/slot/id 的 add/get/getMut/remove、代际失效和槽复用。Arena 拥有元素、不可 clone，Id 是 Copy 身份且不继承 T 的借用/Drop；析构按物理槽逆序只丢 live 值。直接完整原稿目标为 run_arena_drops；run_arena 后半仍含 Rc 与 scope/spawn，并发/Send/Sync 留联合批。实现入口笔记在本机 `compiler/target/mapviews75/next-arena.md`。本批证据见 [mapviews75-delivery-2026-12-03.json](compiler/validation/mapviews75-delivery-2026-12-03.json)。

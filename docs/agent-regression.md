@@ -84,7 +84,7 @@
 
 `Map[str,V]`／`Set[str]`、非空 Map 字面量、拥有型 tuple Slice 和 indexed 用户 inout／排序 receiver 已实现。借用键保存其文本 owner，clone/迭代/返回不丢来源；字面量按 key→value 求值并处理部分构造清理；索引求值一次，元素借出后的参数访问 owner 报 E0403。Rust stage0 与 runtime 冻结。
 
-新增 28 合同（run 10、reject 16、shared_unsupported 2），6 个旧边界晋升；首轮 33/34 的 tuple Slice 诊断差异已修正，实际原稿发现的 indexed sort 已补入现有合同。最终 Core 121/121、辅助 13/13、固定点和校准 848/0/3 通过，种子 current。622 原稿差分零回归，五份完整原稿运行及分配检查通过；覆盖 339→344/394，独立源码/模块图 189→194/224。三平台 CI 将随实现提交运行；[本批交付证据](../compiler/validation/mapviews75-delivery-2026-12-03.json)。
+新增 28 合同（run 10、reject 16、shared_unsupported 2），6 个旧边界晋升；首轮 33/34 的 tuple Slice 诊断差异已修正，实际原稿发现的 indexed sort 已补入现有合同。最终 Core 121/121、辅助 13/13、固定点和校准 848/0/3 通过，种子 current。622 原稿差分零回归，五份完整原稿运行及分配检查通过；覆盖 339→344/394，独立源码/模块图 189→194/224。实现提交 `92c097e` 已推送，[CI 47105591772](https://github.com/msly/yavo/actions/runs/47105591772) 三平台 Seed 与 Native 全通过，共 7 项成功、4 项按策略跳过；[本批交付证据](../compiler/validation/mapviews75-delivery-2026-12-03.json)。
 
 本批未新开活受试者，也未重跑固定 24 份提交；历史首编、契约正确率和修复轮数不因功能上线而改写。剩余 50 个原稿首错为并发 45、Send/Sync 组合 3、Map Id 键 1、Arena 1，下一批先接通 Arena/Id。
 
