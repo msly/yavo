@@ -1,0 +1,13 @@
+use std/sync
+fn consume(g: sink Guard[Vec[int]]) {
+    g.push(7)
+    println(g.len())
+}
+fn main() {
+    let m = Mutex([1])
+    let g = m.lock()
+    consume(g)
+    assert(m.tryLock().isSome())
+    let moved = m
+    with h = moved.lock() { println(h[1]) }
+}

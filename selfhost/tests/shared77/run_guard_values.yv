@@ -1,0 +1,27 @@
+use std/sync
+struct Counter {
+    n: int
+    values: Vec[int]
+    fn inc(inout self) { self.n += 1 }
+}
+fn append(g: inout Guard[Vec[int]]) { g.push(8) }
+fn read(g: Guard[Vec[int]]) -> int { return g.len() }
+fn acquire(m: Mutex[Vec[int]]) -> Guard[Vec[int]] of m { return m.lock() }
+fn main() {
+    let shared = Arc(Mutex(Counter{n: 1, values: [2]}))
+    let other = shared.clone()
+    with g = other.lock() {
+        g.inc()
+        g.n += 3
+        g.values.push(4)
+        println("${g.n} ${g.values[1]}")
+    }
+    let m = Mutex([1])
+    {
+        var g = acquire(m)
+        append(&g)
+        println("${read(g)} ${g[1]}")
+    }
+    if let g = m.tryLock() { println(g.len()) }
+    with g = shared.lock() { println("${g.n} ${g.values.len()}") }
+}

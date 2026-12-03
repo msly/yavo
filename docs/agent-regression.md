@@ -96,6 +96,14 @@ Arena 的增删、借用查询、代际失效、槽复用和析构已实现；Id
 
 622 原稿差分零回归，run_arena_drops 完整原稿与 stage0 的实际运行及分配检查通过；覆盖 344→345/394、独立源码/模块图 194→195/224。实现提交 `43e9b7b` 已推送，[CI 47137087064](https://github.com/msly/yavo/actions/runs/47137087064) 三平台 Seed 与 Native 全通过，共 7 项成功、4 项按策略跳过；[本批交付证据](../compiler/validation/arenaid76-delivery-2026-12-03.json)。未新开活受试者或重跑固定 24 份提交，历史测量不改写。剩余 49 路径按实际依赖分为共享所有权/守卫 12、作用域线程 22、Channel 11、动态接口能力 4；下一批 shared77 先接 Rc/Arc/Mutex/Guard 和 with。
 
+## 阶段 B 第十八批：共享所有权与锁守卫（shared77，2026-12-04）
+
+Rc/Arc/Mutex/Guard、clone/lock/tryLock、with及透明投影已实现。共享clone不要求元素可克隆；Guard词法清理和借用来源完整保留。新增53合同（run18、panic1、reject29、共同不支持3、安全保留2），最终候选四53/53；首次候选30/44暴露的helper身份、临时清理和绑定权限问题已修正，审查新增的自引用实参与泛型推断边界已锁定。Rust stage0/runtime未改。
+
+最终Core 140/140、辅助13/13、固定点与校准879/0/3通过，种子current。首轮Core因ENOSPC中断，源码未变；清理未使用构建缓存后完整重跑，原证据保留。622原稿差分零回归，12个新增原稿实际运行通过（10正常、2预期panic），覆盖345→357/394、独立源码/模块图195→201/224。三平台 CI 将随实现提交运行；[交付证据](../compiler/validation/shared77-delivery-2026-12-04.json)。未新增活受试者或重跑固定24份提交，历史测量不改写。
+
+剩余37路径按完整依赖分为作用域线程22、Channel11、动态能力4；下一批threads78的入口与生存期约束见[实施计划](shared77-next-threads.md)。
+
 ## 诊断质量发现
 
 被拒时第一条诊断是否点名了具体构造，直接决定 agent 能否一轮修好：

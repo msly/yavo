@@ -14975,6 +14975,467 @@
       "source_sha256": "2d9f44b31ea4e2e418316b0a3739076fa1f08da1ebc3e4e44eb91b25bd008576",
       "batch": "arenaid76",
       "diagnostic": "E0001"
+    },
+    {
+      "id": "shared77_run_reference_counts",
+      "kind": "run",
+      "file": "shared77/run_reference_counts.yv",
+      "source_sha256": "f18460f22856d95726197a1603df7ca0f52886820134706b13dbbb19535363c2",
+      "batch": "shared77",
+      "stdout": "rc\ndrop rc\narc\ndrop arc\nnested\nend\ndrop nested\n"
+    },
+    {
+      "id": "shared77_run_shared_projection",
+      "kind": "run",
+      "file": "shared77/run_shared_projection.yv",
+      "source_sha256": "7b8ebb01b724d6d6565697dd863fc68a5a3b6ec3b5a176073cc572d350740acd",
+      "batch": "shared77",
+      "stdout": "3 6\n7 8\n5 hello\n"
+    },
+    {
+      "id": "shared77_run_guard_values",
+      "kind": "run",
+      "file": "shared77/run_guard_values.yv",
+      "source_sha256": "e590bf736af2d21dfd99400b184b953dd9dee84297c128c6e74fc8bbbd42fb34",
+      "batch": "shared77",
+      "stdout": "5 4\n2 8\n2\n5 2\n"
+    },
+    {
+      "id": "shared77_run_guard_lifetime",
+      "kind": "run",
+      "file": "shared77/run_guard_lifetime.yv",
+      "source_sha256": "5f09f56010784608adf4012b05c6bd28c51791b9c24b9f0d9ec752b6bfce4405",
+      "batch": "shared77",
+      "stdout": "1\nheld\nreleased\n"
+    },
+    {
+      "id": "shared77_run_guard_sink",
+      "kind": "run",
+      "file": "shared77/run_guard_sink.yv",
+      "source_sha256": "58c4b3761df301bc87c7c533887d0f2b52b8620044c247067832811805ec6bc3",
+      "batch": "shared77",
+      "stdout": "2\n7\n"
+    },
+    {
+      "id": "shared77_run_guard_exits",
+      "kind": "run",
+      "file": "shared77/run_guard_exits.yv",
+      "source_sha256": "a790e9700b0fc46caf659085c9b9cef52212b7747a33d777db2cc326d3265437",
+      "batch": "shared77",
+      "stdout": "2\nInvalidPath\n5 2\n"
+    },
+    {
+      "id": "shared77_run_guard_arena",
+      "kind": "run",
+      "file": "shared77/run_guard_arena.yv",
+      "source_sha256": "c5c5b9cae24482ecb22cdc126ad7f48a37570efd0b51f6bd8a0e1217f75ed150",
+      "batch": "shared77",
+      "stdout": "one!\none!\n1\n"
+    },
+    {
+      "id": "shared77_run_mutex_drop",
+      "kind": "run",
+      "file": "shared77/run_mutex_drop.yv",
+      "source_sha256": "8d2ca4c8eb3d2dc6cb4c00df49fa4c30c3ee9c54ca52a77e96988f39aee8dce0",
+      "batch": "shared77",
+      "stdout": "local\nunlocked\ndrop local\nshared\nend\ndrop shared\n"
+    },
+    {
+      "id": "shared77_run_guard_returned_view",
+      "kind": "run",
+      "file": "shared77/run_guard_returned_view.yv",
+      "source_sha256": "92cec1b32cc5d0e0ae13680132ce8ac9142c44adc7b0e210a626df20411b3fe4",
+      "batch": "shared77",
+      "stdout": "value\nalpha\n"
+    },
+    {
+      "id": "shared77_run_guard_try_binding",
+      "kind": "run",
+      "file": "shared77/run_guard_try_binding.yv",
+      "source_sha256": "07961881e368b9b6c64d98c370709d67032e7b0ed8c11ce16554853eec04d07c",
+      "batch": "shared77",
+      "stdout": "4\nok\n"
+    },
+    {
+      "id": "shared77_run_imported_sync_module",
+      "kind": "run",
+      "file": "shared77/run_imported_sync_module.yv",
+      "source_sha256": "f4b15826fd097320f44c12c7c5a7d012d0ae12124046a03ef42c77b18fe113e4",
+      "batch": "shared77",
+      "stdout": "2\n"
+    },
+    {
+      "id": "shared77_panic_reentrant_lock",
+      "kind": "panic",
+      "file": "shared77/panic_reentrant_lock.yv",
+      "source_sha256": "c58da8195ae6250a2b645442491e195125810cbb1125ff7f03570f26c4b4b1cc",
+      "batch": "shared77",
+      "stdout": "1\n",
+      "panic": "P-LOCK-REENTRANT"
+    },
+    {
+      "id": "shared77_reject_rc_field_write",
+      "kind": "reject",
+      "file": "shared77/reject_rc_field_write.yv",
+      "source_sha256": "f757274b51820a65f26781c0949e85a83c33bce55bdc2f628ff91b599d726253",
+      "batch": "shared77",
+      "diagnostic": "E0101",
+      "reference_diagnostic": "E0101"
+    },
+    {
+      "id": "shared77_reject_arc_method_write",
+      "kind": "reject",
+      "file": "shared77/reject_arc_method_write.yv",
+      "source_sha256": "417a5712752cdeb2f8ebc183762fe36a5ac0aa2ea7428d38f3adbffc0a1bde2b",
+      "batch": "shared77",
+      "diagnostic": "E0101",
+      "reference_diagnostic": "E0101"
+    },
+    {
+      "id": "shared77_reject_rc_nested_write",
+      "kind": "reject",
+      "file": "shared77/reject_rc_nested_write.yv",
+      "source_sha256": "ef2506ebeed208ce0191e22d0bb67eff8d01d1a4254d8f7bfd05ef03592f5a0e",
+      "batch": "shared77",
+      "diagnostic": "E0101",
+      "reference_diagnostic": "E0101"
+    },
+    {
+      "id": "shared77_reject_borrowed_payload",
+      "kind": "reject",
+      "file": "shared77/reject_borrowed_payload.yv",
+      "source_sha256": "6322624706b7f4da8eb1f3e1e8a91a227fdfaee32824498c62611acaef8c60a5",
+      "batch": "shared77",
+      "diagnostic": "E0301",
+      "reference_diagnostic": "E0301"
+    },
+    {
+      "id": "shared77_reject_guard_payload",
+      "kind": "reject",
+      "file": "shared77/reject_guard_payload.yv",
+      "source_sha256": "77c7423a77a624ac74d10e41043400c8f759fe3318472c632e4f417924ee8d00",
+      "batch": "shared77",
+      "diagnostic": "E0301",
+      "reference_diagnostic": "E0301"
+    },
+    {
+      "id": "shared77_reject_guard_escape",
+      "kind": "reject",
+      "file": "shared77/reject_guard_escape.yv",
+      "source_sha256": "876464f0836fd91e16abdbedee041f3845e6c5077af80c09d2ca6eacd5c17f11",
+      "batch": "shared77",
+      "diagnostic": "E0703",
+      "reference_diagnostic": "E0703"
+    },
+    {
+      "id": "shared77_reject_guard_reference_escape",
+      "kind": "reject",
+      "file": "shared77/reject_guard_reference_escape.yv",
+      "source_sha256": "59e8cc22f1a920b961e91c9194b991b2cc01681193ea56f74debc4374173910e",
+      "batch": "shared77",
+      "diagnostic": "E0303",
+      "reference_diagnostic": "E0303"
+    },
+    {
+      "id": "shared77_reject_move_held_mutex",
+      "kind": "reject",
+      "file": "shared77/reject_move_held_mutex.yv",
+      "source_sha256": "24fbfd4e71a557ac35c6a53b2110ff139b0dfc2db37d3ad67cb97c98f11e1b47",
+      "batch": "shared77",
+      "diagnostic": "E0102",
+      "reference_diagnostic": "E0102"
+    },
+    {
+      "id": "shared77_reject_guard_readonly_param",
+      "kind": "reject",
+      "file": "shared77/reject_guard_readonly_param.yv",
+      "source_sha256": "712ef6ef993d94168f264fa762d9b7e9fc59d2e05a1269ba58edade8cfcc2e19",
+      "batch": "shared77",
+      "diagnostic": "E0101",
+      "reference_diagnostic": "E0101"
+    },
+    {
+      "id": "shared77_reject_guard_readonly_loop",
+      "kind": "reject",
+      "file": "shared77/reject_guard_readonly_loop.yv",
+      "source_sha256": "ee97b5d0136806c9e84f91e229fe9956bf461b0fde6456b3df8f1c21179a83da",
+      "batch": "shared77",
+      "diagnostic": "E0014",
+      "reference_diagnostic": "E0014"
+    },
+    {
+      "id": "shared77_reject_unit_constructor",
+      "kind": "reject",
+      "file": "shared77/reject_unit_constructor.yv",
+      "source_sha256": "cf10576ca449ae0dab3d818a69eba61f98976eed4ca1ebd5cd0b653390af5670",
+      "batch": "shared77",
+      "diagnostic": "E0001",
+      "reference_diagnostic": "E0001"
+    },
+    {
+      "id": "shared77_reject_constructor_arity",
+      "kind": "reject",
+      "file": "shared77/reject_constructor_arity.yv",
+      "source_sha256": "f03102dcd4dfaadfca093102b6ba77247b3d09593228cd982babf597a830456f",
+      "batch": "shared77",
+      "diagnostic": "E0012",
+      "reference_diagnostic": "E0012"
+    },
+    {
+      "id": "shared77_reject_lock_arity",
+      "kind": "reject",
+      "file": "shared77/reject_lock_arity.yv",
+      "source_sha256": "281a141efe83c403c72910c57ea59b8df0619bf27ad96261301ba1533cc3d5cb",
+      "batch": "shared77",
+      "diagnostic": "E0012",
+      "reference_diagnostic": "E0012"
+    },
+    {
+      "id": "shared77_reject_with_not_guard",
+      "kind": "reject",
+      "file": "shared77/reject_with_not_guard.yv",
+      "source_sha256": "e19f9c43b6fdae7dd13b0047e419540586f1984abc76fb4298f6531130cd5fa4",
+      "batch": "shared77",
+      "diagnostic": "E0001",
+      "reference_diagnostic": "E0001"
+    },
+    {
+      "id": "shared77_reject_missing_sync_constructor",
+      "kind": "reject",
+      "file": "shared77/reject_missing_sync_constructor.yv",
+      "source_sha256": "4b66c6a566a3b1f1779b70ecf3d9748f5f67143ddc8ab0e89142a7d3d40b1f2e",
+      "batch": "shared77",
+      "diagnostic": "E0010",
+      "reference_diagnostic": "E0010"
+    },
+    {
+      "id": "shared77_reject_missing_sync_type",
+      "kind": "reject",
+      "file": "shared77/reject_missing_sync_type.yv",
+      "source_sha256": "023dfc4359e2f79db67c00b920b2aedc04ab4c9e71551f7017d340908c10ea4c",
+      "batch": "shared77",
+      "diagnostic": "E0010",
+      "reference_diagnostic": "E0010"
+    },
+    {
+      "id": "shared77_reject_missing_module_import",
+      "kind": "reject",
+      "file": "shared77/reject_missing_module_import.yv",
+      "source_sha256": "0c3bdcec94f134d14e266d74dfb39783cddfc14cbd72e34960aabecde82b28bf",
+      "batch": "shared77",
+      "diagnostic": "E0010",
+      "reference_diagnostic": "E0010"
+    },
+    {
+      "id": "shared77_reject_type_arity",
+      "kind": "reject",
+      "file": "shared77/reject_type_arity.yv",
+      "source_sha256": "9ca9cc32b556c6a1cfcf21adc12afef3e89bd43e3caacfa1c4a2abe1fbedd5eb",
+      "batch": "shared77",
+      "diagnostic": "E0001",
+      "reference_diagnostic": "E0001"
+    },
+    {
+      "id": "shared77_reject_empty_type_arguments",
+      "kind": "reject",
+      "file": "shared77/reject_empty_type_arguments.yv",
+      "source_sha256": "62d35eb7dd1982e155872b93bda96f5188c0ec9cb30fb3be5953a457326894ac",
+      "batch": "shared77",
+      "diagnostic": "E0020",
+      "reference_diagnostic": "E0020"
+    },
+    {
+      "id": "shared77_reject_borrowed_type",
+      "kind": "reject",
+      "file": "shared77/reject_borrowed_type.yv",
+      "source_sha256": "f1dbeab2470b49f2a11826b9637fffbfeee62aaf4a460596c22905fc12a063fd",
+      "batch": "shared77",
+      "diagnostic": "E0301",
+      "reference_diagnostic": "E0301"
+    },
+    {
+      "id": "shared77_reject_after_move",
+      "kind": "reject",
+      "file": "shared77/reject_after_move.yv",
+      "source_sha256": "8c66522c81e1f91cf4e7e8c722f5ca8a9a412e36a0412fe7071e9bab79d6e2bd",
+      "batch": "shared77",
+      "diagnostic": "E0402",
+      "reference_diagnostic": "E0402"
+    },
+    {
+      "id": "shared77_reject_temporary_guard",
+      "kind": "reject",
+      "file": "shared77/reject_temporary_guard.yv",
+      "source_sha256": "1707ce6f6918b07fc0ef9f11b2e9d101277288500e24b45a2bce80c2ee65aff2",
+      "batch": "shared77",
+      "diagnostic": "E0305",
+      "reference_diagnostic": "E0305"
+    },
+    {
+      "id": "shared77_reject_guard_mutation_borrow",
+      "kind": "reject",
+      "file": "shared77/reject_guard_mutation_borrow.yv",
+      "source_sha256": "984b1807fa360a5fc186b253ca7c08e3f7129322ee4078867c43ee0aa8476fd2",
+      "batch": "shared77",
+      "diagnostic": "E0102",
+      "reference_diagnostic": "E0102"
+    },
+    {
+      "id": "shared77_unsupported_refmut_payload_type",
+      "kind": "shared_unsupported",
+      "file": "shared77/unsupported_refmut_payload_type.yv",
+      "source_sha256": "688e6394a047387bd8612c08f0e4ec047940c0b9aa3ef4df6f10ac903534d813",
+      "batch": "shared77",
+      "diagnostic": "U0001",
+      "reference_diagnostic": "U0001"
+    },
+    {
+      "id": "shared77_unsupported_mutex_clone",
+      "kind": "shared_unsupported",
+      "file": "shared77/unsupported_mutex_clone.yv",
+      "source_sha256": "826e26aaeb02bbb5b0fa52b425b641e683951de8791beb643f0d046e50f8acc3",
+      "batch": "shared77",
+      "diagnostic": "U0001",
+      "reference_diagnostic": "U0001"
+    },
+    {
+      "id": "shared77_unsupported_mutex_projection",
+      "kind": "shared_unsupported",
+      "file": "shared77/unsupported_mutex_projection.yv",
+      "source_sha256": "b248604ccb7c83368ca1c14bada65e76698366806029c90dd6d1f9c007e82503",
+      "batch": "shared77",
+      "diagnostic": "U0001",
+      "reference_diagnostic": "U0001"
+    },
+    {
+      "id": "shared77_run_guard_iflet_mutation",
+      "kind": "run",
+      "file": "shared77/run_guard_iflet_mutation.yv",
+      "source_sha256": "eb4ad223c02bc7cee5258d39624d06275b1be5b909e92cdbd4b713a77aeee62d",
+      "batch": "shared77",
+      "stdout": "2\n"
+    },
+    {
+      "id": "shared77_run_guard_clone_content",
+      "kind": "run",
+      "file": "shared77/run_guard_clone_content.yv",
+      "source_sha256": "fa7c2f9fdc7aa5476549421cf5f248ba373c65ea2a5351b9a365a23c3f24ee85",
+      "batch": "shared77",
+      "stdout": "1 2\n"
+    },
+    {
+      "id": "shared77_reject_guard_aggregate_clone",
+      "kind": "reject",
+      "file": "shared77/reject_guard_aggregate_clone.yv",
+      "source_sha256": "231ecfb00fd9566926f470eefa23dec4067ac97237b5b88b55a0b5489fba5c2d",
+      "batch": "shared77",
+      "diagnostic": "E0001",
+      "reference_diagnostic": "E0001"
+    },
+    {
+      "id": "shared77_reject_guard_readonly_pattern",
+      "kind": "reject",
+      "file": "shared77/reject_guard_readonly_pattern.yv",
+      "source_sha256": "e1eabe4bde31b2cc350e7cad5fe7d83a85a39b7b97f53ac8531ad4497c9f58f7",
+      "batch": "shared77",
+      "diagnostic": "E0101",
+      "reference_diagnostic": "E0101"
+    },
+    {
+      "id": "shared77_unsupported_guard_owner_nll",
+      "kind": "unsupported",
+      "file": "shared77/unsupported_guard_owner_nll.yv",
+      "source_sha256": "6a6b855cbeb5cf7ac0988e26fb0259596b8e2a7d895c607805822c8fd9a76f7d",
+      "batch": "shared77",
+      "diagnostic": "U0001",
+      "known_gap": "stage0-guard-outlives-moved-mutex",
+      "reason": "Stage0 accepts moving a Mutex after the last syntactic use of its still-owned Guard, although the guard unlocks at lexical scope exit. Selfhost rejects the potential unlock-after-free; this source is checked only and is never run as an oracle."
+    },
+    {
+      "id": "shared77_unsupported_guard_with_owner_nll",
+      "kind": "unsupported",
+      "file": "shared77/unsupported_guard_with_owner_nll.yv",
+      "source_sha256": "d19cf4198098e1c81fc50d5b5f63db00d114e3b7f6aa823bc00cc85441f31682",
+      "batch": "shared77",
+      "diagnostic": "U0001",
+      "known_gap": "stage0-guard-outlives-moved-mutex",
+      "reason": "Stage0 accepts moving a Mutex after the last syntactic use of its still-owned Guard, although the guard unlocks at lexical scope exit. Selfhost rejects the potential unlock-after-free; this source is checked only and is never run as an oracle."
+    },
+    {
+      "id": "shared77_run_unit_annotations",
+      "file": "shared77/run_unit_annotations.yv",
+      "source_sha256": "3e98652f9fcd2dc95055d546584a3ef17691b6bfd00f74d1d669fc5624619b49",
+      "batch": "shared77",
+      "kind": "run",
+      "stdout": "types ok\n"
+    },
+    {
+      "id": "shared77_run_nominal_shared_names",
+      "file": "shared77/run_nominal_shared_names.yv",
+      "source_sha256": "f127ee15835830a82b1bb75a1cdd0245831535611c719e8b2df500d64b385264",
+      "batch": "shared77",
+      "kind": "run",
+      "stdout": "7 names\n"
+    },
+    {
+      "id": "shared77_run_temporary_struct_reference",
+      "file": "shared77/run_temporary_struct_reference.yv",
+      "source_sha256": "b0ffda5254922d50c28ab36d4ea8c8816920880456f9ec5c4ccc4821f7a6698e",
+      "batch": "shared77",
+      "kind": "run",
+      "stdout": "drop 3 1\n4\n"
+    },
+    {
+      "id": "shared77_reject_temporary_struct_reference",
+      "file": "shared77/reject_temporary_struct_reference.yv",
+      "source_sha256": "87abcda711fe84acb1e63095a2911b49afc024b662b74001f660f359159c7ff7",
+      "batch": "shared77",
+      "kind": "reject",
+      "diagnostic": "E0305",
+      "reference_diagnostic": "E0305"
+    },
+    {
+      "id": "shared77_run_guard_self_argument",
+      "file": "shared77/run_guard_self_argument.yv",
+      "source_sha256": "dc5c31866748b1a2b68031b4208ab0c6129dc3a04896d41bf73bd18a4a916f10",
+      "batch": "shared77",
+      "kind": "run",
+      "stdout": "2 1\n"
+    },
+    {
+      "id": "shared77_reject_guard_arena_self_argument",
+      "file": "shared77/reject_guard_arena_self_argument.yv",
+      "source_sha256": "909737d28b0e33de53632bb32d03bdf746e38b582405e4ba644efcf47dddb2be",
+      "batch": "shared77",
+      "kind": "reject",
+      "diagnostic": "E0102",
+      "reference_diagnostic": "E0102"
+    },
+    {
+      "id": "shared77_reject_shared_generic_inference",
+      "file": "shared77/reject_shared_generic_inference.yv",
+      "source_sha256": "b5ae01fbc8ac3ff7795822ea0a07f5a7655f28fff17d79221e9160b0ffbf41d2",
+      "batch": "shared77",
+      "kind": "reject",
+      "diagnostic": "E0001",
+      "reference_diagnostic": "E0001"
+    },
+    {
+      "id": "shared77_reject_shared_constructor_inference",
+      "file": "shared77/reject_shared_constructor_inference.yv",
+      "source_sha256": "55f76ebd16822541e5cbf9893f94cfd79606246f3bc74496102f875a666e06aa",
+      "batch": "shared77",
+      "kind": "reject",
+      "diagnostic": "E0001",
+      "reference_diagnostic": "E0001"
+    },
+    {
+      "id": "shared77_run_explicit_recursive_shared",
+      "file": "shared77/run_explicit_recursive_shared.yv",
+      "source_sha256": "bf07cf39364c02f19a64cda513ab59d9ca847cca0b880f53b3a4d8a41faaa91c",
+      "batch": "shared77",
+      "kind": "run",
+      "stdout": "2\nhead\ntail\n"
     }
   ],
   "promotions": [

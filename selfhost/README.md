@@ -1103,10 +1103,67 @@ The separate map-key pool and helper identities preserve existing String, str
 and integer helper names and generated C.
 
 The unchanged `run_arena_drops.yv` is now accepted and executable. `run_arena.yv`
-still contains Rc and scoped threads; its complete-program acceptance remains
-pending those features. The 40 new contracts are in `tests/arenaid76/`; final
+still requires scoped threads; its Rc dependency is delivered in shared77.
+The 40 new contracts are in `tests/arenaid76/`; final
 validation and platform results are recorded in
 [the delivery index](../compiler/validation/arenaid76-delivery-2026-12-03.json).
+
+### Shared ownership and lock guards (phase B batch 18, shared77)
+
+`Rc(value)`, `Arc(value)` and `Mutex(value)` consume an owned value into the
+existing runtime header allocation. Rc and Arc need no import; Mutex and Guard
+require `use std/sync` in the source file using their built-in names. All four
+types preserve their complete element type and are non-Copy. Shared payloads
+cannot contain borrowed views. Unit annotations are allowed, but a unit value
+cannot be constructed into a shared allocation.
+
+| Type | Access | Cleanup and cloning |
+| --- | --- | --- |
+| `Rc[T]` | Read-only field, index and method projection | Non-atomic retain/release; last release drops T and frees the header |
+| `Arc[T]` | Read-only projection, including `Arc[Mutex[T]]` lock access | Atomic retain/release; last release drops T and frees the header |
+| `Mutex[T]` | `lock()` and `tryLock()`; no direct payload projection | Drops T and destroys the lock; no handle clone |
+| `Guard[T]` | Writable owned projection; borrowed parameters and borrowed pattern/loop aliases remain read-only | Unlocks without dropping T; the guard itself is not cloneable |
+
+Rc/Arc `.clone()` retains the same allocation and does not require T to be
+cloneable. For payloads supporting the built-in clone operation, `g.clone()`
+transparently clones T without duplicating the guard; ordinary payload methods
+retain their dispatch semantics. A guard extracted by `if let` from a temporary
+`tryLock()` result is owned and can mutate its payload. Typed lifecycle helpers
+include both pointer kind and element identity, and recursive nominal types
+cross shared pointers without requiring a by-value recursive layout.
+
+`with g = m.lock() { ... }` owns the guard for the block. Normal block exit,
+return, `try`, break and continue release any guard still owned by the block.
+An ordinary named Guard local
+also holds the lock until its lexical cleanup; last use does not unlock it.
+`let _ = m.lock()` discards it immediately. Moving a guard to a sink parameter
+transfers the unlock obligation. Locking twice on the same thread panics with
+`P-LOCK-REENTRANT`; `tryLock()` returns none under any contention, including
+contention from that thread.
+
+Guard values retain the Mutex storage owner's borrow source through containing
+pointer handles or aggregate fields, without retaining another reference count.
+Projections add the guard's protection lifetime. Views stored outside a `with` block report
+E0703. A move conflicting with a later Guard use reports E0102. Frozen stage0
+also accepts an unsafe corner where a mutex owner is moved after the guard's
+last use even though unlock still happens at lexical cleanup. This subset
+keeps those owner moves/replacements at U0001 until the guard is released;
+check-only contracts record the oracle difference without executing that path.
+
+Built-in shared types retain stage0's generic inference limits: explicit type
+arguments work, but inference does not descend through a shared wrapper or
+peek through its constructors and field/index projections. Generic nominal
+types named Rc or Guard retain their existing lookup precedence. Read-only
+`&Struct{...}` arguments materialize an owner until statement cleanup; storing
+the resulting temporary reference reports E0305.
+
+The unchanged `run_sync_local`, T-P4p, T-P6p, T-V5 and T-GP5 originals and their
+historical copies are the complete-program targets. Contracts are in
+`tests/shared77/`; frozen source identities, final validation and platform
+results are recorded in
+[the delivery index](../compiler/validation/shared77-delivery-2026-12-04.json).
+Rust stage0 and the runtime remain unchanged. Scoped threads, Channel and
+dynamic Send/Sync capability combinations are subsequent increments.
 
 ### Methods of generic structs (phase B batch 15, genericmethods74)
 
@@ -2172,19 +2229,19 @@ Deque operations, generic Heap element types and saved comparison environments
 are delivered in collections73; ordinary methods of generic structs are delivered
 in genericmethods74. mapviews75 adds borrowed text keys, nonempty Map literals,
 owned tuple slices and indexed user inout methods. arenaid76 adds Arena lifecycle,
-generational Ids and complete Map/Set key identity. Remaining work includes
+generational Ids and complete Map/Set key identity. shared77 adds Rc/Arc ownership,
+Mutex/Guard operations and lexical lock cleanup. Remaining work includes
 payload-less enum Drop and the separately documented container,
 Map/Set and reference boundaries. Method-owned
 type parameters, static calls on generic owners, generic type protocol
-declarations, Send/Sync capability combinations and concurrency remain U0001.
+declarations, Send/Sync capability combinations, scoped threads and Channel remain U0001.
 Select the next increment from the unchanged original programs and measure its
 actual acceptance gain, including any second blocker exposed after a first
 blocker is removed.
 
-String and owned named Optionals are delivered. Broader Optional composition
-remains open: the unchanged r5/yavo-b/T02 CSV program uses `?Vec[String]`, outside
-the admitted payload types. That work includes container-valued construction and
-returns, borrowed access and cleanup across branches and early exits.
+String, owned named and container-valued Optionals are delivered. The unchanged
+r5/yavo-b/T02 CSV original using `?Vec[String]` is accepted; the final original
+corpus sweep remains the source of current complete-program coverage.
 
 The historical batch53 planning snapshot (2026-11-28) recorded 259 remaining
 stage0-accepted paths / 156 complete module graphs. Its complete-tuple candidate

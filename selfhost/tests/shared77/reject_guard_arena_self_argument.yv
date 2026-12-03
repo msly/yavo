@@ -1,0 +1,8 @@
+use std/sync
+fn main() {
+ let m = Mutex(Arena[int]{})
+ with g = m.lock() {
+  let id = g.add(g.len())
+  println(g.has(id))
+ }
+}

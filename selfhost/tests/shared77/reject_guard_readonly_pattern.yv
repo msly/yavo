@@ -1,0 +1,9 @@
+use std/sync
+fn main() {
+    let m = Mutex([1])
+    let possible = m.tryLock()
+    match possible {
+        some(g) => { g.push(2) }
+        none => {}
+    }
+}

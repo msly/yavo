@@ -1,0 +1,36 @@
+use std/sync
+use std/fs
+fn early(m: Mutex[Vec[int]]) -> int {
+    with g = m.lock() { g.push(2)
+        return g.len()
+    }
+}
+fn fail(m: Mutex[Vec[int]]) -> int ! fs.Error {
+    with g = m.lock() {
+        g.push(3)
+        let _ = try fs.readText("bad\0path")
+        return 0
+    }
+}
+fn report(m: Mutex[Vec[int]]) {
+    let _ = fail(m) catch e { println(e)
+        return
+    }
+}
+fn main() {
+    let m = Mutex([1])
+    println(early(m))
+    assert(m.tryLock().isSome())
+    report(m)
+    assert(m.tryLock().isSome())
+    var n = 0
+    while n < 3 {
+        n += 1
+        with g = m.lock() {
+            g.push(n)
+            if n == 1 { continue }
+            break
+        }
+    }
+    with g = m.lock() { println("${g.len()} ${g[4]}") }
+}

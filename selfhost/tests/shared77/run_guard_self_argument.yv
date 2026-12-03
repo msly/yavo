@@ -1,0 +1,8 @@
+use std/sync
+fn main() {
+    let m = Mutex([1])
+    with g = m.lock() {
+        g.push(g.len())
+        println("${g.len()} ${g[1]}")
+    }
+}

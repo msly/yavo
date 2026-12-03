@@ -1,0 +1,1211 @@
+{
+  "schema": "yavo-selfhost-feature-delivery/1",
+  "batch": "shared77",
+  "stage_b_batch": 18,
+  "date": "2026-12-04",
+  "date_timezone": "Asia/Shanghai",
+  "baseline_commit": "58a12677c374861c4f1b0438e32e8d78ab484ce7",
+  "sources": {
+    "selfhost/codegen.yv": "777ebf6466b69dc44565e24df663f931a1e9bf6f2ccb8995d9012b1296051f07",
+    "selfhost/digest.yv": "e7c6a6a496bbdcdee401f897032ee9447f1b7f9982e23c1bf9f7e124f4cb68d7",
+    "selfhost/driver.yv": "01f543793f2bce65c2bf04aca0e463a894d1d9336feb0d96b55c335bec647464",
+    "selfhost/lexer.yv": "c6d4e422bde381d1a187ce16eb70f9e7bd4d30dbd05740308d984c9bbf1cf1a1",
+    "selfhost/lexer_test.yv": "1eb1a90a5b8c10fa60fd98c9ecee0bc7994a45108e68ec8acd5062ceb32bfd7b",
+    "selfhost/main.yv": "fcf554007b4dda50dcc0d7ef3e4c57b234878ca0352161a5055fa6001a203be5",
+    "selfhost/model.yv": "157b268a330cb2363decac25e4a2679c584ca43ce769c15a83281efa45b584c5",
+    "selfhost/parser.yv": "d851b7c288ac5b93f3b590913633fc7bac21853dfa9fb3be3d7cd4913af6bf27",
+    "selfhost/runtime_source.yv": "21a5f8f7d558d7c6570b2525d4525ede1d75d64e58371b8c8589315d2a18e754",
+    "selfhost/support.yv": "12a4b08856d7b8f1203e95f2d92639a6de7c3be56d35ad964cb0f526868197ce",
+    "selfhost/types.yv": "5ce02062c37dec974b6a4c89546c91bc88936ef07a26b7f87b42f30e0a4ea1a1",
+    "selfhost/tests/cases.json": "734a378dd70c8ee9bc5c0add4c8b12bd3452a443e31bcf9ba2035ed5e33f4fa1",
+    "selfhost/calibrate_subset.py": "4cda53557bc63140c59f6a6f1dbfddcb933d85175cdfd8e465f1da4cdfc8192d",
+    "tools/ci/validation-policy.json": "06f2bc16eea78732bc58c4d18e9119937b674fa29b8f6fb3ba4ec057be94d7de",
+    "selfhost/tests/shared77/panic_reentrant_lock.yv": "c58da8195ae6250a2b645442491e195125810cbb1125ff7f03570f26c4b4b1cc",
+    "selfhost/tests/shared77/reject_after_move.yv": "8c66522c81e1f91cf4e7e8c722f5ca8a9a412e36a0412fe7071e9bab79d6e2bd",
+    "selfhost/tests/shared77/reject_arc_method_write.yv": "417a5712752cdeb2f8ebc183762fe36a5ac0aa2ea7428d38f3adbffc0a1bde2b",
+    "selfhost/tests/shared77/reject_borrowed_payload.yv": "6322624706b7f4da8eb1f3e1e8a91a227fdfaee32824498c62611acaef8c60a5",
+    "selfhost/tests/shared77/reject_borrowed_type.yv": "f1dbeab2470b49f2a11826b9637fffbfeee62aaf4a460596c22905fc12a063fd",
+    "selfhost/tests/shared77/reject_constructor_arity.yv": "f03102dcd4dfaadfca093102b6ba77247b3d09593228cd982babf597a830456f",
+    "selfhost/tests/shared77/reject_empty_type_arguments.yv": "62d35eb7dd1982e155872b93bda96f5188c0ec9cb30fb3be5953a457326894ac",
+    "selfhost/tests/shared77/reject_guard_aggregate_clone.yv": "231ecfb00fd9566926f470eefa23dec4067ac97237b5b88b55a0b5489fba5c2d",
+    "selfhost/tests/shared77/reject_guard_arena_self_argument.yv": "909737d28b0e33de53632bb32d03bdf746e38b582405e4ba644efcf47dddb2be",
+    "selfhost/tests/shared77/reject_guard_escape.yv": "876464f0836fd91e16abdbedee041f3845e6c5077af80c09d2ca6eacd5c17f11",
+    "selfhost/tests/shared77/reject_guard_mutation_borrow.yv": "984b1807fa360a5fc186b253ca7c08e3f7129322ee4078867c43ee0aa8476fd2",
+    "selfhost/tests/shared77/reject_guard_payload.yv": "77c7423a77a624ac74d10e41043400c8f759fe3318472c632e4f417924ee8d00",
+    "selfhost/tests/shared77/reject_guard_readonly_loop.yv": "ee97b5d0136806c9e84f91e229fe9956bf461b0fde6456b3df8f1c21179a83da",
+    "selfhost/tests/shared77/reject_guard_readonly_param.yv": "712ef6ef993d94168f264fa762d9b7e9fc59d2e05a1269ba58edade8cfcc2e19",
+    "selfhost/tests/shared77/reject_guard_readonly_pattern.yv": "e1eabe4bde31b2cc350e7cad5fe7d83a85a39b7b97f53ac8531ad4497c9f58f7",
+    "selfhost/tests/shared77/reject_guard_reference_escape.yv": "59e8cc22f1a920b961e91c9194b991b2cc01681193ea56f74debc4374173910e",
+    "selfhost/tests/shared77/reject_lock_arity.yv": "281a141efe83c403c72910c57ea59b8df0619bf27ad96261301ba1533cc3d5cb",
+    "selfhost/tests/shared77/reject_missing_module_import.yv": "0c3bdcec94f134d14e266d74dfb39783cddfc14cbd72e34960aabecde82b28bf",
+    "selfhost/tests/shared77/reject_missing_sync_constructor.yv": "4b66c6a566a3b1f1779b70ecf3d9748f5f67143ddc8ab0e89142a7d3d40b1f2e",
+    "selfhost/tests/shared77/reject_missing_sync_type.yv": "023dfc4359e2f79db67c00b920b2aedc04ab4c9e71551f7017d340908c10ea4c",
+    "selfhost/tests/shared77/reject_move_held_mutex.yv": "24fbfd4e71a557ac35c6a53b2110ff139b0dfc2db37d3ad67cb97c98f11e1b47",
+    "selfhost/tests/shared77/reject_rc_field_write.yv": "f757274b51820a65f26781c0949e85a83c33bce55bdc2f628ff91b599d726253",
+    "selfhost/tests/shared77/reject_rc_nested_write.yv": "ef2506ebeed208ce0191e22d0bb67eff8d01d1a4254d8f7bfd05ef03592f5a0e",
+    "selfhost/tests/shared77/reject_shared_constructor_inference.yv": "55f76ebd16822541e5cbf9893f94cfd79606246f3bc74496102f875a666e06aa",
+    "selfhost/tests/shared77/reject_shared_generic_inference.yv": "b5ae01fbc8ac3ff7795822ea0a07f5a7655f28fff17d79221e9160b0ffbf41d2",
+    "selfhost/tests/shared77/reject_temporary_guard.yv": "1707ce6f6918b07fc0ef9f11b2e9d101277288500e24b45a2bce80c2ee65aff2",
+    "selfhost/tests/shared77/reject_temporary_struct_reference.yv": "87abcda711fe84acb1e63095a2911b49afc024b662b74001f660f359159c7ff7",
+    "selfhost/tests/shared77/reject_type_arity.yv": "9ca9cc32b556c6a1cfcf21adc12afef3e89bd43e3caacfa1c4a2abe1fbedd5eb",
+    "selfhost/tests/shared77/reject_unit_constructor.yv": "cf10576ca449ae0dab3d818a69eba61f98976eed4ca1ebd5cd0b653390af5670",
+    "selfhost/tests/shared77/reject_with_not_guard.yv": "e19f9c43b6fdae7dd13b0047e419540586f1984abc76fb4298f6531130cd5fa4",
+    "selfhost/tests/shared77/run_explicit_recursive_shared.yv": "bf07cf39364c02f19a64cda513ab59d9ca847cca0b880f53b3a4d8a41faaa91c",
+    "selfhost/tests/shared77/run_guard_arena.yv": "c5c5b9cae24482ecb22cdc126ad7f48a37570efd0b51f6bd8a0e1217f75ed150",
+    "selfhost/tests/shared77/run_guard_clone_content.yv": "fa7c2f9fdc7aa5476549421cf5f248ba373c65ea2a5351b9a365a23c3f24ee85",
+    "selfhost/tests/shared77/run_guard_exits.yv": "a790e9700b0fc46caf659085c9b9cef52212b7747a33d777db2cc326d3265437",
+    "selfhost/tests/shared77/run_guard_iflet_mutation.yv": "eb4ad223c02bc7cee5258d39624d06275b1be5b909e92cdbd4b713a77aeee62d",
+    "selfhost/tests/shared77/run_guard_lifetime.yv": "5f09f56010784608adf4012b05c6bd28c51791b9c24b9f0d9ec752b6bfce4405",
+    "selfhost/tests/shared77/run_guard_returned_view.yv": "92cec1b32cc5d0e0ae13680132ce8ac9142c44adc7b0e210a626df20411b3fe4",
+    "selfhost/tests/shared77/run_guard_self_argument.yv": "dc5c31866748b1a2b68031b4208ab0c6129dc3a04896d41bf73bd18a4a916f10",
+    "selfhost/tests/shared77/run_guard_sink.yv": "58c4b3761df301bc87c7c533887d0f2b52b8620044c247067832811805ec6bc3",
+    "selfhost/tests/shared77/run_guard_try_binding.yv": "07961881e368b9b6c64d98c370709d67032e7b0ed8c11ce16554853eec04d07c",
+    "selfhost/tests/shared77/run_guard_values.yv": "e590bf736af2d21dfd99400b184b953dd9dee84297c128c6e74fc8bbbd42fb34",
+    "selfhost/tests/shared77/run_imported_sync_module.yv": "f4b15826fd097320f44c12c7c5a7d012d0ae12124046a03ef42c77b18fe113e4",
+    "selfhost/tests/shared77/run_mutex_drop.yv": "8d2ca4c8eb3d2dc6cb4c00df49fa4c30c3ee9c54ca52a77e96988f39aee8dce0",
+    "selfhost/tests/shared77/run_nominal_shared_names.yv": "f127ee15835830a82b1bb75a1cdd0245831535611c719e8b2df500d64b385264",
+    "selfhost/tests/shared77/run_reference_counts.yv": "f18460f22856d95726197a1603df7ca0f52886820134706b13dbbb19535363c2",
+    "selfhost/tests/shared77/run_shared_projection.yv": "7b8ebb01b724d6d6565697dd863fc68a5a3b6ec3b5a176073cc572d350740acd",
+    "selfhost/tests/shared77/run_temporary_struct_reference.yv": "b0ffda5254922d50c28ab36d4ea8c8816920880456f9ec5c4ccc4821f7a6698e",
+    "selfhost/tests/shared77/run_unit_annotations.yv": "3e98652f9fcd2dc95055d546584a3ef17691b6bfd00f74d1d669fc5624619b49",
+    "selfhost/tests/shared77/shared77_no_sync.yv": "ac275a00ad75d98a72e0a9720b94be1e9e2317f400574e1117f11c78ce1fa37f",
+    "selfhost/tests/shared77/shared77_sync.yv": "91f817dedcd89d083732c5f329488d5aa39f43e98d19a884e6b92764fd8f53a2",
+    "selfhost/tests/shared77/unsupported_guard_owner_nll.yv": "6a6b855cbeb5cf7ac0988e26fb0259596b8e2a7d895c607805822c8fd9a76f7d",
+    "selfhost/tests/shared77/unsupported_guard_with_owner_nll.yv": "d19cf4198098e1c81fc50d5b5f63db00d114e3b7f6aa823bc00cc85441f31682",
+    "selfhost/tests/shared77/unsupported_mutex_clone.yv": "826e26aaeb02bbb5b0fa52b425b641e683951de8791beb643f0d046e50f8acc3",
+    "selfhost/tests/shared77/unsupported_mutex_projection.yv": "b248604ccb7c83368ca1c14bada65e76698366806029c90dd6d1f9c007e82503",
+    "selfhost/tests/shared77/unsupported_refmut_payload_type.yv": "688e6394a047387bd8612c08f0e4ec047940c0b9aa3ef4df6f10ac903534d813"
+  },
+  "stage0_sha256": "f07a630f14ef9896a3c6c6195deb921a0b48293ac0ae1280b2ee7e106cab3c01",
+  "rust_stage0_and_runtime_changed": false,
+  "contracts": {
+    "total": 53,
+    "run": 18,
+    "panic": 1,
+    "reject": 29,
+    "shared_unsupported": 3,
+    "unsupported": 2,
+    "oracle": "frozen stage0",
+    "final_core_matches": 53,
+    "promotions": [],
+    "manifest_total": 2032,
+    "ids": [
+      "shared77_run_reference_counts",
+      "shared77_run_shared_projection",
+      "shared77_run_guard_values",
+      "shared77_run_guard_lifetime",
+      "shared77_run_guard_sink",
+      "shared77_run_guard_exits",
+      "shared77_run_guard_arena",
+      "shared77_run_mutex_drop",
+      "shared77_run_guard_returned_view",
+      "shared77_run_guard_try_binding",
+      "shared77_run_imported_sync_module",
+      "shared77_panic_reentrant_lock",
+      "shared77_reject_rc_field_write",
+      "shared77_reject_arc_method_write",
+      "shared77_reject_rc_nested_write",
+      "shared77_reject_borrowed_payload",
+      "shared77_reject_guard_payload",
+      "shared77_reject_guard_escape",
+      "shared77_reject_guard_reference_escape",
+      "shared77_reject_move_held_mutex",
+      "shared77_reject_guard_readonly_param",
+      "shared77_reject_guard_readonly_loop",
+      "shared77_reject_unit_constructor",
+      "shared77_reject_constructor_arity",
+      "shared77_reject_lock_arity",
+      "shared77_reject_with_not_guard",
+      "shared77_reject_missing_sync_constructor",
+      "shared77_reject_missing_sync_type",
+      "shared77_reject_missing_module_import",
+      "shared77_reject_type_arity",
+      "shared77_reject_empty_type_arguments",
+      "shared77_reject_borrowed_type",
+      "shared77_reject_after_move",
+      "shared77_reject_temporary_guard",
+      "shared77_reject_guard_mutation_borrow",
+      "shared77_unsupported_refmut_payload_type",
+      "shared77_unsupported_mutex_clone",
+      "shared77_unsupported_mutex_projection",
+      "shared77_run_guard_iflet_mutation",
+      "shared77_run_guard_clone_content",
+      "shared77_reject_guard_aggregate_clone",
+      "shared77_reject_guard_readonly_pattern",
+      "shared77_unsupported_guard_owner_nll",
+      "shared77_unsupported_guard_with_owner_nll",
+      "shared77_run_unit_annotations",
+      "shared77_run_nominal_shared_names",
+      "shared77_run_temporary_struct_reference",
+      "shared77_reject_temporary_struct_reference",
+      "shared77_run_guard_self_argument",
+      "shared77_reject_guard_arena_self_argument",
+      "shared77_reject_shared_generic_inference",
+      "shared77_reject_shared_constructor_inference",
+      "shared77_run_explicit_recursive_shared"
+    ]
+  },
+  "core": {
+    "status": "passed",
+    "passed": 140,
+    "failed": 0,
+    "total": 140,
+    "checks_passed": 13,
+    "checks_failed": 0,
+    "checks_skipped": 0,
+    "achieved": "self-hosted-fixed-point",
+    "case_counts": {
+      "panic": 11,
+      "reject": 46,
+      "run": 76,
+      "shared_unsupported": 5,
+      "unsupported": 2
+    },
+    "receipt": {
+      "path": "compiler/target/ci/shared77/receipt.json",
+      "bytes": 2024179,
+      "sha256": "ecdd92c3e1324c1bd20b4fb52e8b89896a04801df07b9e9d8542c359e4670716"
+    },
+    "inputs_unchanged": true
+  },
+  "original_corpus": {
+    "diff": {
+      "schema": "yavo-original-corpus-differential/1",
+      "old_compiler": "/data1/workspace/github/workspace/yavo/compiler/target/ci/arenaid76/run-3gfy9pz4/stages/stage2/yavo-selfhost",
+      "old_sha256": "66f13aee1021b65e32d0dc1feffe8f1ea757d5642a27730625c84eded1b6a421",
+      "new_compiler": "/data1/workspace/github/workspace/yavo/compiler/target/ci/shared77/run-qe7t98jt/stages/stage2/yavo-selfhost",
+      "new_sha256": "fe65e730de6775939b026785a3fc0bc36f4d06947af50f1403fd0c74cd5ad052",
+      "programs": 622,
+      "accepted_by_old": 345,
+      "accepted_by_new": 357,
+      "regressions": [],
+      "regression_count": 0,
+      "changed_rejections": [
+        "compiler/tests/p0/errors_channels.yv",
+        "compiler/tests/p0/errors_clone_interface_resources.yv",
+        "compiler/tests/p0/errors_clone_resources.yv",
+        "compiler/tests/p0/errors_maps.yv",
+        "compiler/tests/p0/errors_saved_collections.yv",
+        "compiler/tests/p0/errors_sync_local.yv",
+        "compiler/tests/p0/panic_channel_cap.yv",
+        "compiler/tests/p0/run_arena_sync.yv",
+        "compiler/tests/p0/run_channels.yv",
+        "compiler/tests/p0/run_safety_combinations.yv",
+        "compiler/tests/p0/run_threads.yv",
+        "experiments/coldstart-2026-11-21/yavo/T10.yv",
+        "experiments/coldstart-2026-11-21-r4/yavo/T10.yv",
+        "history/v0.4/yavo-tests/concurrency/T-P1.yv",
+        "history/v0.4/yavo-tests/concurrency/T-P1p.yv",
+        "history/v0.4/yavo-tests/concurrency/T-P4.yv",
+        "history/v0.4/yavo-tests/concurrency/T-P5.yv",
+        "history/v0.4/yavo-tests/concurrency/T-P5p.yv",
+        "history/v0.4/yavo-tests/concurrency/T-P6.yv",
+        "history/v0.5/yavo-tests/concurrency/T-GP3.yv",
+        "history/v0.5/yavo-tests/concurrency/T-GP4.yv",
+        "history/v0.5/yavo-tests/concurrency/T-P1.yv",
+        "history/v0.5/yavo-tests/concurrency/T-P1p.yv",
+        "history/v0.5/yavo-tests/concurrency/T-P4.yv",
+        "history/v0.5/yavo-tests/concurrency/T-P5.yv",
+        "history/v0.5/yavo-tests/concurrency/T-P5p.yv",
+        "history/v0.5/yavo-tests/concurrency/T-P6.yv",
+        "yavo-tests/concurrency/T-GP3.yv",
+        "yavo-tests/concurrency/T-GP4.yv",
+        "yavo-tests/concurrency/T-P1.yv",
+        "yavo-tests/concurrency/T-P1p.yv",
+        "yavo-tests/concurrency/T-P4.yv",
+        "yavo-tests/concurrency/T-P5.yv",
+        "yavo-tests/concurrency/T-P5p.yv",
+        "yavo-tests/concurrency/T-P6.yv"
+      ],
+      "changed_rejection_count": 35,
+      "newly_accepted": [
+        "compiler/tests/p0/run_sync_local.yv",
+        "history/v0.4/yavo-tests/concurrency/T-P4p.yv",
+        "history/v0.4/yavo-tests/concurrency/T-P6p.yv",
+        "history/v0.4/yavo-tests/concurrency/T-V5.yv",
+        "history/v0.5/yavo-tests/concurrency/T-GP5.yv",
+        "history/v0.5/yavo-tests/concurrency/T-P4p.yv",
+        "history/v0.5/yavo-tests/concurrency/T-P6p.yv",
+        "history/v0.5/yavo-tests/concurrency/T-V5.yv",
+        "yavo-tests/concurrency/T-GP5.yv",
+        "yavo-tests/concurrency/T-P4p.yv",
+        "yavo-tests/concurrency/T-P6p.yv",
+        "yavo-tests/concurrency/T-V5.yv"
+      ],
+      "newly_accepted_count": 12,
+      "subset_violations_or_abnormal_exits": []
+    },
+    "final_compiler_sha256": "fe65e730de6775939b026785a3fc0bc36f4d06947af50f1403fd0c74cd5ad052",
+    "coverage": {
+      "sources": 622,
+      "stage0_accepted": {
+        "paths": 394,
+        "unique_entry_bytes": 224,
+        "unique_module_graphs": 224
+      },
+      "selfhost_accepted": {
+        "paths": 357,
+        "unique_entry_bytes": 201,
+        "unique_module_graphs": 201
+      },
+      "stage0_rejected": 228,
+      "blocked": {
+        "paths": 37,
+        "unique_entry_bytes": 23,
+        "unique_module_graphs": 23
+      },
+      "analysis_complete": 394,
+      "unresolved_semantics": 37,
+      "accepted_profile_false_positive_paths": 176
+    },
+    "remaining_first_blockers": {
+      "scope": 25,
+      "Channel": 8,
+      "Send/Sync capability suffix": 4
+    },
+    "runtime_originals": {
+      "stage0": {
+        "schema": "yavo-original-runtime/1",
+        "compiler": "/data1/workspace/github/workspace/yavo/compiler/target/release/yavo",
+        "compiler_sha256": "f07a630f14ef9896a3c6c6195deb921a0b48293ac0ae1280b2ee7e106cab3c01",
+        "mode": "Release",
+        "alloc_check_at_build_and_run": true,
+        "stdin": "",
+        "paths": 12,
+        "unique_source_bytes": 6,
+        "run_paths": 10,
+        "panic_paths": 2,
+        "passed": 12,
+        "rows": [
+          {
+            "source": "compiler/tests/p0/run_sync_local.yv",
+            "source_sha256": "1cd5c069b423f102e3f453680ee4cff3c578500cae5fd5524b49fa3d1b3c2512",
+            "expected_stdout": "1 1 1\n5\n3\nfalse\ntrue\n5 five\n4\n",
+            "expected_panic": null,
+            "build_command": [
+              "/data1/workspace/github/workspace/yavo/compiler/target/release/yavo",
+              "build",
+              "compiler/tests/p0/run_sync_local.yv",
+              "--release",
+              "-o",
+              "/data1/workspace/github/workspace/yavo/compiler/target/shared77/0-stage0"
+            ],
+            "build_exit": 0,
+            "build_stdout": "",
+            "build_stderr": "",
+            "exit": 0,
+            "stdout": "1 1 1\n5\n3\nfalse\ntrue\n5 five\n4\n",
+            "stderr": "",
+            "okay": true
+          },
+          {
+            "source": "history/v0.4/yavo-tests/concurrency/T-P4p.yv",
+            "source_sha256": "37355d8495f8f3d2c66513ef1af08343371abffdd0ba428d767acf0aaa9552a4",
+            "expected_stdout": "apple\n",
+            "expected_panic": null,
+            "build_command": [
+              "/data1/workspace/github/workspace/yavo/compiler/target/release/yavo",
+              "build",
+              "history/v0.4/yavo-tests/concurrency/T-P4p.yv",
+              "--release",
+              "-o",
+              "/data1/workspace/github/workspace/yavo/compiler/target/shared77/1-stage0"
+            ],
+            "build_exit": 0,
+            "build_stdout": "",
+            "build_stderr": "",
+            "exit": 0,
+            "stdout": "apple\n",
+            "stderr": "",
+            "okay": true
+          },
+          {
+            "source": "history/v0.4/yavo-tests/concurrency/T-P6p.yv",
+            "source_sha256": "6ca220054b38e2353a6be12229ff685c4571fa843334a658a5846a5a2093ffd2",
+            "expected_stdout": "released\n",
+            "expected_panic": null,
+            "build_command": [
+              "/data1/workspace/github/workspace/yavo/compiler/target/release/yavo",
+              "build",
+              "history/v0.4/yavo-tests/concurrency/T-P6p.yv",
+              "--release",
+              "-o",
+              "/data1/workspace/github/workspace/yavo/compiler/target/shared77/2-stage0"
+            ],
+            "build_exit": 0,
+            "build_stdout": "",
+            "build_stderr": "",
+            "exit": 0,
+            "stdout": "released\n",
+            "stderr": "",
+            "okay": true
+          },
+          {
+            "source": "history/v0.4/yavo-tests/concurrency/T-V5.yv",
+            "source_sha256": "72be3c832ebb8a25b64f83cb64fec7fb7e0355d16c8ae440fd5e124ab70374c6",
+            "expected_stdout": "true\nfalse\n",
+            "expected_panic": null,
+            "build_command": [
+              "/data1/workspace/github/workspace/yavo/compiler/target/release/yavo",
+              "build",
+              "history/v0.4/yavo-tests/concurrency/T-V5.yv",
+              "--release",
+              "-o",
+              "/data1/workspace/github/workspace/yavo/compiler/target/shared77/3-stage0"
+            ],
+            "build_exit": 0,
+            "build_stdout": "",
+            "build_stderr": "",
+            "exit": 0,
+            "stdout": "true\nfalse\n",
+            "stderr": "",
+            "okay": true
+          },
+          {
+            "source": "history/v0.5/yavo-tests/concurrency/T-GP5.yv",
+            "source_sha256": "abe176758de56763334c90878f6ed73dde9c56cf11bef7027d50567e5ae36c80",
+            "expected_stdout": "",
+            "expected_panic": "P-LOCK-REENTRANT",
+            "build_command": [
+              "/data1/workspace/github/workspace/yavo/compiler/target/release/yavo",
+              "build",
+              "history/v0.5/yavo-tests/concurrency/T-GP5.yv",
+              "--release",
+              "-o",
+              "/data1/workspace/github/workspace/yavo/compiler/target/shared77/4-stage0"
+            ],
+            "build_exit": 0,
+            "build_stdout": "",
+            "build_stderr": "",
+            "exit": 101,
+            "stdout": "",
+            "stderr": "yavo panic [P-LOCK-REENTRANT] at history/v0.5/yavo-tests/concurrency/T-GP5.yv:13:19: this thread already holds the lock\n",
+            "okay": true
+          },
+          {
+            "source": "history/v0.5/yavo-tests/concurrency/T-P4p.yv",
+            "source_sha256": "37355d8495f8f3d2c66513ef1af08343371abffdd0ba428d767acf0aaa9552a4",
+            "expected_stdout": "apple\n",
+            "expected_panic": null,
+            "build_command": [
+              "/data1/workspace/github/workspace/yavo/compiler/target/release/yavo",
+              "build",
+              "history/v0.5/yavo-tests/concurrency/T-P4p.yv",
+              "--release",
+              "-o",
+              "/data1/workspace/github/workspace/yavo/compiler/target/shared77/5-stage0"
+            ],
+            "build_exit": 0,
+            "build_stdout": "",
+            "build_stderr": "",
+            "exit": 0,
+            "stdout": "apple\n",
+            "stderr": "",
+            "okay": true
+          },
+          {
+            "source": "history/v0.5/yavo-tests/concurrency/T-P6p.yv",
+            "source_sha256": "6ca220054b38e2353a6be12229ff685c4571fa843334a658a5846a5a2093ffd2",
+            "expected_stdout": "released\n",
+            "expected_panic": null,
+            "build_command": [
+              "/data1/workspace/github/workspace/yavo/compiler/target/release/yavo",
+              "build",
+              "history/v0.5/yavo-tests/concurrency/T-P6p.yv",
+              "--release",
+              "-o",
+              "/data1/workspace/github/workspace/yavo/compiler/target/shared77/6-stage0"
+            ],
+            "build_exit": 0,
+            "build_stdout": "",
+            "build_stderr": "",
+            "exit": 0,
+            "stdout": "released\n",
+            "stderr": "",
+            "okay": true
+          },
+          {
+            "source": "history/v0.5/yavo-tests/concurrency/T-V5.yv",
+            "source_sha256": "57c0feecb6f44d8aead5378f153612fa15311c636c3680c3aa07e0860593c618",
+            "expected_stdout": "true\nfalse\n",
+            "expected_panic": null,
+            "build_command": [
+              "/data1/workspace/github/workspace/yavo/compiler/target/release/yavo",
+              "build",
+              "history/v0.5/yavo-tests/concurrency/T-V5.yv",
+              "--release",
+              "-o",
+              "/data1/workspace/github/workspace/yavo/compiler/target/shared77/7-stage0"
+            ],
+            "build_exit": 0,
+            "build_stdout": "",
+            "build_stderr": "",
+            "exit": 0,
+            "stdout": "true\nfalse\n",
+            "stderr": "",
+            "okay": true
+          },
+          {
+            "source": "yavo-tests/concurrency/T-GP5.yv",
+            "source_sha256": "abe176758de56763334c90878f6ed73dde9c56cf11bef7027d50567e5ae36c80",
+            "expected_stdout": "",
+            "expected_panic": "P-LOCK-REENTRANT",
+            "build_command": [
+              "/data1/workspace/github/workspace/yavo/compiler/target/release/yavo",
+              "build",
+              "yavo-tests/concurrency/T-GP5.yv",
+              "--release",
+              "-o",
+              "/data1/workspace/github/workspace/yavo/compiler/target/shared77/8-stage0"
+            ],
+            "build_exit": 0,
+            "build_stdout": "",
+            "build_stderr": "",
+            "exit": 101,
+            "stdout": "",
+            "stderr": "yavo panic [P-LOCK-REENTRANT] at yavo-tests/concurrency/T-GP5.yv:13:19: this thread already holds the lock\n",
+            "okay": true
+          },
+          {
+            "source": "yavo-tests/concurrency/T-P4p.yv",
+            "source_sha256": "37355d8495f8f3d2c66513ef1af08343371abffdd0ba428d767acf0aaa9552a4",
+            "expected_stdout": "apple\n",
+            "expected_panic": null,
+            "build_command": [
+              "/data1/workspace/github/workspace/yavo/compiler/target/release/yavo",
+              "build",
+              "yavo-tests/concurrency/T-P4p.yv",
+              "--release",
+              "-o",
+              "/data1/workspace/github/workspace/yavo/compiler/target/shared77/9-stage0"
+            ],
+            "build_exit": 0,
+            "build_stdout": "",
+            "build_stderr": "",
+            "exit": 0,
+            "stdout": "apple\n",
+            "stderr": "",
+            "okay": true
+          },
+          {
+            "source": "yavo-tests/concurrency/T-P6p.yv",
+            "source_sha256": "6ca220054b38e2353a6be12229ff685c4571fa843334a658a5846a5a2093ffd2",
+            "expected_stdout": "released\n",
+            "expected_panic": null,
+            "build_command": [
+              "/data1/workspace/github/workspace/yavo/compiler/target/release/yavo",
+              "build",
+              "yavo-tests/concurrency/T-P6p.yv",
+              "--release",
+              "-o",
+              "/data1/workspace/github/workspace/yavo/compiler/target/shared77/10-stage0"
+            ],
+            "build_exit": 0,
+            "build_stdout": "",
+            "build_stderr": "",
+            "exit": 0,
+            "stdout": "released\n",
+            "stderr": "",
+            "okay": true
+          },
+          {
+            "source": "yavo-tests/concurrency/T-V5.yv",
+            "source_sha256": "57c0feecb6f44d8aead5378f153612fa15311c636c3680c3aa07e0860593c618",
+            "expected_stdout": "true\nfalse\n",
+            "expected_panic": null,
+            "build_command": [
+              "/data1/workspace/github/workspace/yavo/compiler/target/release/yavo",
+              "build",
+              "yavo-tests/concurrency/T-V5.yv",
+              "--release",
+              "-o",
+              "/data1/workspace/github/workspace/yavo/compiler/target/shared77/11-stage0"
+            ],
+            "build_exit": 0,
+            "build_stdout": "",
+            "build_stderr": "",
+            "exit": 0,
+            "stdout": "true\nfalse\n",
+            "stderr": "",
+            "okay": true
+          }
+        ]
+      },
+      "final_stage2": {
+        "schema": "yavo-original-runtime/1",
+        "compiler": "/data1/workspace/github/workspace/yavo/compiler/target/ci/shared77/run-qe7t98jt/stages/stage2/yavo-selfhost",
+        "compiler_sha256": "fe65e730de6775939b026785a3fc0bc36f4d06947af50f1403fd0c74cd5ad052",
+        "mode": "Release",
+        "alloc_check_at_build_and_run": true,
+        "stdin": "",
+        "paths": 12,
+        "unique_source_bytes": 6,
+        "run_paths": 10,
+        "panic_paths": 2,
+        "passed": 12,
+        "rows": [
+          {
+            "source": "compiler/tests/p0/run_sync_local.yv",
+            "source_sha256": "1cd5c069b423f102e3f453680ee4cff3c578500cae5fd5524b49fa3d1b3c2512",
+            "expected_stdout": "1 1 1\n5\n3\nfalse\ntrue\n5 five\n4\n",
+            "expected_panic": null,
+            "build_command": [
+              "/data1/workspace/github/workspace/yavo/compiler/target/ci/shared77/run-qe7t98jt/stages/stage2/yavo-selfhost",
+              "build",
+              "compiler/tests/p0/run_sync_local.yv",
+              "--release",
+              "-o",
+              "/data1/workspace/github/workspace/yavo/compiler/target/shared77/0-final"
+            ],
+            "build_exit": 0,
+            "build_stdout": "",
+            "build_stderr": "",
+            "exit": 0,
+            "stdout": "1 1 1\n5\n3\nfalse\ntrue\n5 five\n4\n",
+            "stderr": "",
+            "okay": true
+          },
+          {
+            "source": "history/v0.4/yavo-tests/concurrency/T-P4p.yv",
+            "source_sha256": "37355d8495f8f3d2c66513ef1af08343371abffdd0ba428d767acf0aaa9552a4",
+            "expected_stdout": "apple\n",
+            "expected_panic": null,
+            "build_command": [
+              "/data1/workspace/github/workspace/yavo/compiler/target/ci/shared77/run-qe7t98jt/stages/stage2/yavo-selfhost",
+              "build",
+              "history/v0.4/yavo-tests/concurrency/T-P4p.yv",
+              "--release",
+              "-o",
+              "/data1/workspace/github/workspace/yavo/compiler/target/shared77/1-final"
+            ],
+            "build_exit": 0,
+            "build_stdout": "",
+            "build_stderr": "",
+            "exit": 0,
+            "stdout": "apple\n",
+            "stderr": "",
+            "okay": true
+          },
+          {
+            "source": "history/v0.4/yavo-tests/concurrency/T-P6p.yv",
+            "source_sha256": "6ca220054b38e2353a6be12229ff685c4571fa843334a658a5846a5a2093ffd2",
+            "expected_stdout": "released\n",
+            "expected_panic": null,
+            "build_command": [
+              "/data1/workspace/github/workspace/yavo/compiler/target/ci/shared77/run-qe7t98jt/stages/stage2/yavo-selfhost",
+              "build",
+              "history/v0.4/yavo-tests/concurrency/T-P6p.yv",
+              "--release",
+              "-o",
+              "/data1/workspace/github/workspace/yavo/compiler/target/shared77/2-final"
+            ],
+            "build_exit": 0,
+            "build_stdout": "",
+            "build_stderr": "",
+            "exit": 0,
+            "stdout": "released\n",
+            "stderr": "",
+            "okay": true
+          },
+          {
+            "source": "history/v0.4/yavo-tests/concurrency/T-V5.yv",
+            "source_sha256": "72be3c832ebb8a25b64f83cb64fec7fb7e0355d16c8ae440fd5e124ab70374c6",
+            "expected_stdout": "true\nfalse\n",
+            "expected_panic": null,
+            "build_command": [
+              "/data1/workspace/github/workspace/yavo/compiler/target/ci/shared77/run-qe7t98jt/stages/stage2/yavo-selfhost",
+              "build",
+              "history/v0.4/yavo-tests/concurrency/T-V5.yv",
+              "--release",
+              "-o",
+              "/data1/workspace/github/workspace/yavo/compiler/target/shared77/3-final"
+            ],
+            "build_exit": 0,
+            "build_stdout": "",
+            "build_stderr": "",
+            "exit": 0,
+            "stdout": "true\nfalse\n",
+            "stderr": "",
+            "okay": true
+          },
+          {
+            "source": "history/v0.5/yavo-tests/concurrency/T-GP5.yv",
+            "source_sha256": "abe176758de56763334c90878f6ed73dde9c56cf11bef7027d50567e5ae36c80",
+            "expected_stdout": "",
+            "expected_panic": "P-LOCK-REENTRANT",
+            "build_command": [
+              "/data1/workspace/github/workspace/yavo/compiler/target/ci/shared77/run-qe7t98jt/stages/stage2/yavo-selfhost",
+              "build",
+              "history/v0.5/yavo-tests/concurrency/T-GP5.yv",
+              "--release",
+              "-o",
+              "/data1/workspace/github/workspace/yavo/compiler/target/shared77/4-final"
+            ],
+            "build_exit": 0,
+            "build_stdout": "",
+            "build_stderr": "",
+            "exit": 101,
+            "stdout": "",
+            "stderr": "yavo panic [P-LOCK-REENTRANT] at history/v0.5/yavo-tests/concurrency/T-GP5.yv:13:21: this thread already holds the lock\n",
+            "okay": true
+          },
+          {
+            "source": "history/v0.5/yavo-tests/concurrency/T-P4p.yv",
+            "source_sha256": "37355d8495f8f3d2c66513ef1af08343371abffdd0ba428d767acf0aaa9552a4",
+            "expected_stdout": "apple\n",
+            "expected_panic": null,
+            "build_command": [
+              "/data1/workspace/github/workspace/yavo/compiler/target/ci/shared77/run-qe7t98jt/stages/stage2/yavo-selfhost",
+              "build",
+              "history/v0.5/yavo-tests/concurrency/T-P4p.yv",
+              "--release",
+              "-o",
+              "/data1/workspace/github/workspace/yavo/compiler/target/shared77/5-final"
+            ],
+            "build_exit": 0,
+            "build_stdout": "",
+            "build_stderr": "",
+            "exit": 0,
+            "stdout": "apple\n",
+            "stderr": "",
+            "okay": true
+          },
+          {
+            "source": "history/v0.5/yavo-tests/concurrency/T-P6p.yv",
+            "source_sha256": "6ca220054b38e2353a6be12229ff685c4571fa843334a658a5846a5a2093ffd2",
+            "expected_stdout": "released\n",
+            "expected_panic": null,
+            "build_command": [
+              "/data1/workspace/github/workspace/yavo/compiler/target/ci/shared77/run-qe7t98jt/stages/stage2/yavo-selfhost",
+              "build",
+              "history/v0.5/yavo-tests/concurrency/T-P6p.yv",
+              "--release",
+              "-o",
+              "/data1/workspace/github/workspace/yavo/compiler/target/shared77/6-final"
+            ],
+            "build_exit": 0,
+            "build_stdout": "",
+            "build_stderr": "",
+            "exit": 0,
+            "stdout": "released\n",
+            "stderr": "",
+            "okay": true
+          },
+          {
+            "source": "history/v0.5/yavo-tests/concurrency/T-V5.yv",
+            "source_sha256": "57c0feecb6f44d8aead5378f153612fa15311c636c3680c3aa07e0860593c618",
+            "expected_stdout": "true\nfalse\n",
+            "expected_panic": null,
+            "build_command": [
+              "/data1/workspace/github/workspace/yavo/compiler/target/ci/shared77/run-qe7t98jt/stages/stage2/yavo-selfhost",
+              "build",
+              "history/v0.5/yavo-tests/concurrency/T-V5.yv",
+              "--release",
+              "-o",
+              "/data1/workspace/github/workspace/yavo/compiler/target/shared77/7-final"
+            ],
+            "build_exit": 0,
+            "build_stdout": "",
+            "build_stderr": "",
+            "exit": 0,
+            "stdout": "true\nfalse\n",
+            "stderr": "",
+            "okay": true
+          },
+          {
+            "source": "yavo-tests/concurrency/T-GP5.yv",
+            "source_sha256": "abe176758de56763334c90878f6ed73dde9c56cf11bef7027d50567e5ae36c80",
+            "expected_stdout": "",
+            "expected_panic": "P-LOCK-REENTRANT",
+            "build_command": [
+              "/data1/workspace/github/workspace/yavo/compiler/target/ci/shared77/run-qe7t98jt/stages/stage2/yavo-selfhost",
+              "build",
+              "yavo-tests/concurrency/T-GP5.yv",
+              "--release",
+              "-o",
+              "/data1/workspace/github/workspace/yavo/compiler/target/shared77/8-final"
+            ],
+            "build_exit": 0,
+            "build_stdout": "",
+            "build_stderr": "",
+            "exit": 101,
+            "stdout": "",
+            "stderr": "yavo panic [P-LOCK-REENTRANT] at yavo-tests/concurrency/T-GP5.yv:13:21: this thread already holds the lock\n",
+            "okay": true
+          },
+          {
+            "source": "yavo-tests/concurrency/T-P4p.yv",
+            "source_sha256": "37355d8495f8f3d2c66513ef1af08343371abffdd0ba428d767acf0aaa9552a4",
+            "expected_stdout": "apple\n",
+            "expected_panic": null,
+            "build_command": [
+              "/data1/workspace/github/workspace/yavo/compiler/target/ci/shared77/run-qe7t98jt/stages/stage2/yavo-selfhost",
+              "build",
+              "yavo-tests/concurrency/T-P4p.yv",
+              "--release",
+              "-o",
+              "/data1/workspace/github/workspace/yavo/compiler/target/shared77/9-final"
+            ],
+            "build_exit": 0,
+            "build_stdout": "",
+            "build_stderr": "",
+            "exit": 0,
+            "stdout": "apple\n",
+            "stderr": "",
+            "okay": true
+          },
+          {
+            "source": "yavo-tests/concurrency/T-P6p.yv",
+            "source_sha256": "6ca220054b38e2353a6be12229ff685c4571fa843334a658a5846a5a2093ffd2",
+            "expected_stdout": "released\n",
+            "expected_panic": null,
+            "build_command": [
+              "/data1/workspace/github/workspace/yavo/compiler/target/ci/shared77/run-qe7t98jt/stages/stage2/yavo-selfhost",
+              "build",
+              "yavo-tests/concurrency/T-P6p.yv",
+              "--release",
+              "-o",
+              "/data1/workspace/github/workspace/yavo/compiler/target/shared77/10-final"
+            ],
+            "build_exit": 0,
+            "build_stdout": "",
+            "build_stderr": "",
+            "exit": 0,
+            "stdout": "released\n",
+            "stderr": "",
+            "okay": true
+          },
+          {
+            "source": "yavo-tests/concurrency/T-V5.yv",
+            "source_sha256": "57c0feecb6f44d8aead5378f153612fa15311c636c3680c3aa07e0860593c618",
+            "expected_stdout": "true\nfalse\n",
+            "expected_panic": null,
+            "build_command": [
+              "/data1/workspace/github/workspace/yavo/compiler/target/ci/shared77/run-qe7t98jt/stages/stage2/yavo-selfhost",
+              "build",
+              "yavo-tests/concurrency/T-V5.yv",
+              "--release",
+              "-o",
+              "/data1/workspace/github/workspace/yavo/compiler/target/shared77/11-final"
+            ],
+            "build_exit": 0,
+            "build_stdout": "",
+            "build_stderr": "",
+            "exit": 0,
+            "stdout": "true\nfalse\n",
+            "stderr": "",
+            "okay": true
+          }
+        ]
+      },
+      "matching_exit_and_stdout": true,
+      "expected_panics_match": true
+    }
+  },
+  "calibration": {
+    "passed": 879,
+    "failed": 0,
+    "skipped": 3
+  },
+  "seed": {
+    "current": true,
+    "rust_free_fixed_point": true,
+    "checks": {
+      "c1_equals_c2": true,
+      "s1_equals_s2": true,
+      "s1_run_hello": true,
+      "driver_built_compiler_reproduces_c1": true
+    },
+    "c_sha256": "baa3a4b0c0411f7cae248cf3f6321ba88b545dc2fc3289535f570823e70c4301",
+    "manifest_sha256": "a1bb7e0ecf646490c78bbd27604cc67c595b2094c53dae4f458690e722bf3369",
+    "compiler_sha256": "6090a05a4d24f670f720723c5546e1c8f8579ea5a0d714d773031c17be4342fc"
+  },
+  "size": {
+    "generated_c_bytes": 2547169,
+    "binary_bytes": 1273048,
+    "source": "completed Core artifacts"
+  },
+  "verification_scope": {
+    "completed_core_runs": 1,
+    "interrupted_core_attempts": [
+      {
+        "command_id": 16579,
+        "status": "interrupted_by_disk_full",
+        "error": "[Errno 28] No space left on device",
+        "work": "/data1/workspace/github/workspace/yavo/compiler/target/ci/shared77/run-e_ouixii",
+        "completed_cases": 3,
+        "completed_cases_failed": 0,
+        "sources_unchanged": true,
+        "cache_cleanup": "compiler/target/shared77/disk-recovery.json"
+      }
+    ],
+    "disk_recovery": {
+      "cause": "Core interrupted by ENOSPC",
+      "cache_cleanup": [
+        {
+          "path": "/home/appops/.cache/zig",
+          "allocated_bytes": 5192581120,
+          "reason": "rebuildable compiler cache; no active zig processes"
+        },
+        {
+          "path": "/home/appops/.cache/yavo/build",
+          "allocated_bytes": 577798144,
+          "reason": "rebuildable compiler cache; no active zig processes"
+        }
+      ],
+      "disk_before": {
+        "total": 105087164416,
+        "used": 99701796864,
+        "free": 0
+      },
+      "disk_after": {
+        "total": 105087164416,
+        "used": 93931425792,
+        "free": 5770358784
+      },
+      "source_and_evidence_deleted": false
+    },
+    "candidate_initial": {
+      "passed": 30,
+      "total": 44,
+      "failed_mechanisms": [
+        "shared helper kind collision",
+        "with initializer cleanup outside C block",
+        "owned Optional Guard write permission"
+      ]
+    },
+    "candidate_final": {
+      "passed": 53,
+      "total": 53,
+      "compiler_sha256": "188f05b3c267ba33ca2827ca5173ec26db55c91c21f274da96ce92b4295ccabc"
+    },
+    "corrected_audit_findings": [
+      "materialize readonly temporary struct reference through statement cleanup",
+      "retain Vec two-phase guard call semantics and Arena E0102 reservation",
+      "preserve frozen shared wrapper/constructor/field/index generic inference limits"
+    ],
+    "focused_inference_checks": 12,
+    "unsafe_oracle_paths_executed": false,
+    "safe_subset_boundaries": [
+      "Guard lexical cleanup outlives ordinary NLL owner loan; premature owner moves/replacements are U0001"
+    ],
+    "new_live_subjects": 0,
+    "fixed_24_submission_replay_repeated": false,
+    "rust_test_suites": "required CI only; Rust implementation unchanged",
+    "local_metrics_repeated": false
+  },
+  "next_batch_plan": {
+    "name": "threads78",
+    "scope": [
+      "scope",
+      "spawn",
+      "Join",
+      "structural Send/Sync",
+      "scope-pinned borrows",
+      "whole output statement locking"
+    ],
+    "candidate_original_paths": 22,
+    "candidate_unique_entry_bytes": 14,
+    "qualification": "Complete-source dependency targets; actual acceptance must be rescanned after implementation",
+    "notes": "docs/shared77-next-threads.md",
+    "remaining_dependency_groups": {
+      "compiler_sha256": "fe65e730de6775939b026785a3fc0bc36f4d06947af50f1403fd0c74cd5ad052",
+      "remaining_paths": 37,
+      "remaining_unique_source_bytes": 23,
+      "first_errors": {
+        "statement is outside the selfhost SH-1 subset (`scope`)": 25,
+        "type 'Channel' is outside the selfhost subset": 8,
+        "type suffix is outside the selfhost subset (`+`)": 4
+      },
+      "groups": {
+        "threads78": [
+          {
+            "path": "compiler/tests/modules/arena/main.yv",
+            "source_sha256": "11aed70e7dcb0948e589b5590034135cd7af618eda5589b5bc15eab814ea8277",
+            "first_error": "statement is outside the selfhost SH-1 subset (`scope`)"
+          },
+          {
+            "path": "compiler/tests/p0/run_arena.yv",
+            "source_sha256": "766af13c580c9b3eb64e627a7fd32ac5a2357b3289f97041215b6f4f084088c5",
+            "first_error": "statement is outside the selfhost SH-1 subset (`scope`)"
+          },
+          {
+            "path": "compiler/tests/p0/run_arena_resources.yv",
+            "source_sha256": "167142e5ef3fb708bf7675039f37398d725a96a34ac230a2355bc23b80091591",
+            "first_error": "statement is outside the selfhost SH-1 subset (`scope`)"
+          },
+          {
+            "path": "compiler/tests/p0/run_arena_sync.yv",
+            "source_sha256": "a9e6194c8877ed280c15a6ff7eaf892f17e6282dcc4398446d110d8e01733756",
+            "first_error": "statement is outside the selfhost SH-1 subset (`scope`)"
+          },
+          {
+            "path": "compiler/tests/p0/run_collections.yv",
+            "source_sha256": "24ee4bf3915de8634fea47bdeb96fc780c912bf14ba1739bf1f65e4f7ed37f0e",
+            "first_error": "statement is outside the selfhost SH-1 subset (`scope`)"
+          },
+          {
+            "path": "compiler/tests/p0/run_threads.yv",
+            "source_sha256": "8d5325f69d16b9ac878bd3ad68fdb4a45c7c814f3869504c50a1b05f3b5d0b32",
+            "first_error": "statement is outside the selfhost SH-1 subset (`scope`)"
+          },
+          {
+            "path": "experiments/coldstart-2026-11-21/yavo/T06.yv",
+            "source_sha256": "99c40e7f4c16d9dbc4bb566e9663ccc7f76de4b487d20f92bc66daf5f593bb02",
+            "first_error": "statement is outside the selfhost SH-1 subset (`scope`)"
+          },
+          {
+            "path": "experiments/coldstart-2026-11-21-r4/yavo/T06.yv",
+            "source_sha256": "af1d1674646ebe7696b7253a7828dc58c2e76db2f984f00e044ebf3c9057495d",
+            "first_error": "statement is outside the selfhost SH-1 subset (`scope`)"
+          },
+          {
+            "path": "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T06/final/main.yv",
+            "source_sha256": "ff7396ddda258b0677e912f54c5c6f5518b8ea64477bcdd6f92e5600effe7ecf",
+            "first_error": "statement is outside the selfhost SH-1 subset (`scope`)"
+          },
+          {
+            "path": "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T06/snapshots/0001/main.yv",
+            "source_sha256": "ff7396ddda258b0677e912f54c5c6f5518b8ea64477bcdd6f92e5600effe7ecf",
+            "first_error": "statement is outside the selfhost SH-1 subset (`scope`)"
+          },
+          {
+            "path": "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T06/work/main.yv",
+            "source_sha256": "ff7396ddda258b0677e912f54c5c6f5518b8ea64477bcdd6f92e5600effe7ecf",
+            "first_error": "statement is outside the selfhost SH-1 subset (`scope`)"
+          },
+          {
+            "path": "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T06/final/main.yv",
+            "source_sha256": "9b4769be31bd0752a79ca91d5127d8d18730218963ccbd85eb8b8801c278708a",
+            "first_error": "statement is outside the selfhost SH-1 subset (`scope`)"
+          },
+          {
+            "path": "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T06/snapshots/0001/main.yv",
+            "source_sha256": "9b4769be31bd0752a79ca91d5127d8d18730218963ccbd85eb8b8801c278708a",
+            "first_error": "statement is outside the selfhost SH-1 subset (`scope`)"
+          },
+          {
+            "path": "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T06/work/main.yv",
+            "source_sha256": "9b4769be31bd0752a79ca91d5127d8d18730218963ccbd85eb8b8801c278708a",
+            "first_error": "statement is outside the selfhost SH-1 subset (`scope`)"
+          },
+          {
+            "path": "history/v0.4/yavo-tests/concurrency/T-P1p.yv",
+            "source_sha256": "d151b7c3e04e320c8e03957553b426e41d86dcc9d28a60ec567b7237cac38210",
+            "first_error": "statement is outside the selfhost SH-1 subset (`scope`)"
+          },
+          {
+            "path": "history/v0.4/yavo-tests/concurrency/T-P3.yv",
+            "source_sha256": "14a8898b18664bba386f1606f6567f4699e7766196a58aff51b6f7c4dcf12b85",
+            "first_error": "statement is outside the selfhost SH-1 subset (`scope`)"
+          },
+          {
+            "path": "history/v0.5/yavo-tests/concurrency/T-GP1.yv",
+            "source_sha256": "ad79c4a36fa561bcf9aa2d102ffed246b5e8cf695f66ecf9a99cc819d27f7009",
+            "first_error": "statement is outside the selfhost SH-1 subset (`scope`)"
+          },
+          {
+            "path": "history/v0.5/yavo-tests/concurrency/T-P1p.yv",
+            "source_sha256": "d151b7c3e04e320c8e03957553b426e41d86dcc9d28a60ec567b7237cac38210",
+            "first_error": "statement is outside the selfhost SH-1 subset (`scope`)"
+          },
+          {
+            "path": "history/v0.5/yavo-tests/concurrency/T-P3.yv",
+            "source_sha256": "f52bcdc8c68de13956a966a7438455a370718abc2c064dbf85572d433acc5156",
+            "first_error": "statement is outside the selfhost SH-1 subset (`scope`)"
+          },
+          {
+            "path": "yavo-tests/concurrency/T-GP1.yv",
+            "source_sha256": "ad79c4a36fa561bcf9aa2d102ffed246b5e8cf695f66ecf9a99cc819d27f7009",
+            "first_error": "statement is outside the selfhost SH-1 subset (`scope`)"
+          },
+          {
+            "path": "yavo-tests/concurrency/T-P1p.yv",
+            "source_sha256": "d151b7c3e04e320c8e03957553b426e41d86dcc9d28a60ec567b7237cac38210",
+            "first_error": "statement is outside the selfhost SH-1 subset (`scope`)"
+          },
+          {
+            "path": "yavo-tests/concurrency/T-P3.yv",
+            "source_sha256": "f52bcdc8c68de13956a966a7438455a370718abc2c064dbf85572d433acc5156",
+            "first_error": "statement is outside the selfhost SH-1 subset (`scope`)"
+          }
+        ],
+        "channels79": [
+          {
+            "path": "compiler/tests/p0/panic_channel_cap.yv",
+            "source_sha256": "8315efbc1316a5bfe376724e6fb112aaaca4f6ebd5b65ef4a28990d9cfb5cc82",
+            "first_error": "type 'Channel' is outside the selfhost subset"
+          },
+          {
+            "path": "compiler/tests/p0/run_channels.yv",
+            "source_sha256": "d4cdd466cc62a099c67ec2103e4e57add68b139b362c2ce1d0d842e4a9fae71a",
+            "first_error": "statement is outside the selfhost SH-1 subset (`scope`)"
+          },
+          {
+            "path": "experiments/coldstart-2026-11-21/yavo/T10.yv",
+            "source_sha256": "c8f6957c806852e16be7ce15765e9fc840b1896f6998df83eaa3d0c704cf6281",
+            "first_error": "statement is outside the selfhost SH-1 subset (`scope`)"
+          },
+          {
+            "path": "experiments/coldstart-2026-11-21-r4/yavo/T10.yv",
+            "source_sha256": "6e4d4980cb15176f0690237dd6f8174ea7e14e35b2250bf639238cf04a204d75",
+            "first_error": "statement is outside the selfhost SH-1 subset (`scope`)"
+          },
+          {
+            "path": "history/v0.4/yavo-tests/concurrency/T-P5p.yv",
+            "source_sha256": "8a4b6d6297f8493b85d58dbca45226ed184445fe66bbc470af07e3eb47636cb6",
+            "first_error": "type 'Channel' is outside the selfhost subset"
+          },
+          {
+            "path": "history/v0.5/yavo-tests/concurrency/T-GP3.yv",
+            "source_sha256": "1b3290f3318da52e28d47cb893c46b22d3352a744ec5d539d7ce9b46391ee440",
+            "first_error": "type 'Channel' is outside the selfhost subset"
+          },
+          {
+            "path": "history/v0.5/yavo-tests/concurrency/T-GP4.yv",
+            "source_sha256": "8d560f140eb1dcfff769c4c3173d97ab736c6e6a5e8752f294b7cf0b3e9417f1",
+            "first_error": "type 'Channel' is outside the selfhost subset"
+          },
+          {
+            "path": "history/v0.5/yavo-tests/concurrency/T-P5p.yv",
+            "source_sha256": "8a4b6d6297f8493b85d58dbca45226ed184445fe66bbc470af07e3eb47636cb6",
+            "first_error": "type 'Channel' is outside the selfhost subset"
+          },
+          {
+            "path": "yavo-tests/concurrency/T-GP3.yv",
+            "source_sha256": "1b3290f3318da52e28d47cb893c46b22d3352a744ec5d539d7ce9b46391ee440",
+            "first_error": "type 'Channel' is outside the selfhost subset"
+          },
+          {
+            "path": "yavo-tests/concurrency/T-GP4.yv",
+            "source_sha256": "8d560f140eb1dcfff769c4c3173d97ab736c6e6a5e8752f294b7cf0b3e9417f1",
+            "first_error": "type 'Channel' is outside the selfhost subset"
+          },
+          {
+            "path": "yavo-tests/concurrency/T-P5p.yv",
+            "source_sha256": "8a4b6d6297f8493b85d58dbca45226ed184445fe66bbc470af07e3eb47636cb6",
+            "first_error": "type 'Channel' is outside the selfhost subset"
+          }
+        ],
+        "dyncaps80": [
+          {
+            "path": "compiler/tests/p0/run_safety_combinations.yv",
+            "source_sha256": "67d7bcc2804e3d60b795a0b914536f89e652c7bf5bedd5b622a51ecb87a96240",
+            "first_error": "type suffix is outside the selfhost subset (`+`)"
+          },
+          {
+            "path": "history/v0.4/yavo-tests/concurrency/T-P2p.yv",
+            "source_sha256": "4eee0787b1880a92327a73a3224905fb7032a302bc1bb2675b5c745580b0f285",
+            "first_error": "type suffix is outside the selfhost subset (`+`)"
+          },
+          {
+            "path": "history/v0.5/yavo-tests/concurrency/T-P2p.yv",
+            "source_sha256": "4eee0787b1880a92327a73a3224905fb7032a302bc1bb2675b5c745580b0f285",
+            "first_error": "type suffix is outside the selfhost subset (`+`)"
+          },
+          {
+            "path": "yavo-tests/concurrency/T-P2p.yv",
+            "source_sha256": "4eee0787b1880a92327a73a3224905fb7032a302bc1bb2675b5c745580b0f285",
+            "first_error": "type suffix is outside the selfhost subset (`+`)"
+          }
+        ]
+      },
+      "initial_compiler_sha256": "24ed587553e84fb697c70ff6dcb787e822cf7d6714b8d85d9ba4a36c0dfb532f"
+    }
+  },
+  "raw_evidence": [
+    {
+      "path": "compiler/target/ci/shared77/receipt.json",
+      "bytes": 2024179,
+      "sha256": "ecdd92c3e1324c1bd20b4fb52e8b89896a04801df07b9e9d8542c359e4670716"
+    },
+    {
+      "path": "compiler/target/ci/shared77/subset-sweep.json",
+      "bytes": 1133458,
+      "sha256": "1b31c0ac009f4d59d54f6ca36b758d0cac0fc006a8a1d474dff9094dc9e631f8"
+    },
+    {
+      "path": "compiler/target/ci/shared77/profile-calibration.json",
+      "bytes": 1345501,
+      "sha256": "09a45408499e94afacf54ff62891166552f7f2505a6e569b7ee4e9b35c4f05c5"
+    },
+    {
+      "path": "compiler/target/shared77/corpus-diff-final.json",
+      "bytes": 420003,
+      "sha256": "480f38bb4ea41f28a1f0815eb6a2073c6178e67ce9e7e1a2fafce9da4091f8f4"
+    },
+    {
+      "path": "compiler/target/shared77/original-runtime-stage0.json",
+      "bytes": 8979,
+      "sha256": "2a499afb43e348f6ba7bb6de6b08fae22ec49d908081126f48862ad173db0205"
+    },
+    {
+      "path": "compiler/target/shared77/original-runtime-final.json",
+      "bytes": 9487,
+      "sha256": "42d44c6ca8eeec930c2dbac21cbb648d58f7901a67630cecef225400bf813b1a"
+    },
+    {
+      "path": "compiler/target/shared77/core-disk-full-receipt.json",
+      "bytes": 123205,
+      "sha256": "18a53d0b04914702d47429a2d71da5f29b941d9836806628bf7267585a26b828"
+    },
+    {
+      "path": "compiler/target/shared77/core-interruption.json",
+      "bytes": 358,
+      "sha256": "442f53560b676adc0ce0aaa29aa5e66811bb749f0bfdc4d58808495443910dda"
+    },
+    {
+      "path": "compiler/target/shared77/disk-recovery.json",
+      "bytes": 625,
+      "sha256": "9095a61f0953f6a1c47839131969234f10a2d3f03aa2ee283865f7d78fbcfae0"
+    },
+    {
+      "path": "compiler/target/shared77/next-contract-groups.json",
+      "bytes": 9898,
+      "sha256": "5113c14ebd6a376f74451be706077dc65e27bb2e51abdda0a93d70c0cb7d73e6"
+    },
+    {
+      "path": "compiler/target/shared77-contracts/oracle-final.json",
+      "bytes": 76593,
+      "sha256": "bcd9064d3a82e0ab569fe2eb96a22c68ad6023464f4805ea7e4aedfd174f3b1a"
+    },
+    {
+      "path": "compiler/target/shared77-contracts/candidate-contracts.json",
+      "bytes": 78900,
+      "sha256": "cb8e62a47fdf5182bc49c3af18b3b744c9ef34f353a61e8d71aa54967b4bde39"
+    },
+    {
+      "path": "compiler/target/shared77-contracts/candidate3-contracts.json",
+      "bytes": 77131,
+      "sha256": "ebb7d044b3654dbb6dde95dc07e97f84d2d9eaadb871259173727677bc542aab"
+    },
+    {
+      "path": "compiler/target/shared77-contracts/candidate4-contracts.json",
+      "bytes": 85109,
+      "sha256": "1297bf121fc493296640cb0bb563dffd88fcb8d90db7d9639ae5a7edcf676299"
+    },
+    {
+      "path": "compiler/target/shared77-types/safety-probes.json",
+      "bytes": 1501,
+      "sha256": "e9c026dbf9c3ae4abcb5fb0736e4e32ed0979d3eb376236a9ed19f486fc54c02"
+    },
+    {
+      "path": "compiler/target/shared77-types/recursive-explicit.json",
+      "bytes": 239,
+      "sha256": "5f524abf1195a359608e416c4b8ecae78cf4772355e79dffb283a15cecb43efa"
+    },
+    {
+      "path": "compiler/target/shared77-types/candidate4-inference.json",
+      "bytes": 1293,
+      "sha256": "b316c00fb520c46fbd318c29688d5254eb7c2f2009daaa10b2f1ee79df12d10e"
+    },
+    {
+      "path": "build/seed/receipt.json",
+      "bytes": 6814,
+      "sha256": "396e33448a725bc1e6b73e92fc83281ac790495136c4d31f34fccddc770f6d3f"
+    }
+  ],
+  "ci": {
+    "status": "not_started"
+  }
+}

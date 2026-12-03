@@ -1,0 +1,6 @@
+use std/sync
+struct Value { n: int }
+fn bad(m: Mutex[Value]) -> &int of m {
+    with g = m.lock() { return &g.n }
+}
+fn main() {}

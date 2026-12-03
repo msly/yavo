@@ -272,7 +272,7 @@ pub fn element(reg: Registry, ty: Type) -> Type {
     if ty.decl < 0 { return primitive(.Unknown) }
     assert(ty.kind == .Vec || ty.kind == .Optional || ty.kind == .Slice ||
         ty.kind == .Map || ty.kind == .Set || ty.kind == .Heap || ty.kind == .Deque || ty.kind == .Box || ty.kind == .Arena || ty.kind == .Id ||
-        ty.kind == .Ref || ty.kind == .RefMut)
+        ty.kind == .Ref || ty.kind == .RefMut || sharedKind(ty.kind))
     return reg.elements[ty.decl]
 }
 
@@ -289,7 +289,7 @@ pub fn keyedUnary(reg: inout Registry, kind: BasicType, key: int, item: Type) ->
 fn fullUnary(reg: inout Registry, kind: BasicType, key: int, keyType: int, item: Type) -> Type {
     assert(kind == .Vec || kind == .Optional || kind == .Slice ||
         kind == .Map || kind == .Set || kind == .Heap || kind == .Deque || kind == .Box || kind == .Arena || kind == .Id ||
-        kind == .Ref || kind == .RefMut)
+        kind == .Ref || kind == .RefMut || sharedKind(kind))
     if item.kind == .Unknown { return Type{kind: kind, elementKind: .Unknown, key: key, keyType: keyType} }
     var index = -1
     var i = 0
@@ -330,7 +330,7 @@ pub fn same(a: Type, b: Type) -> bool {
     if a.kind == .Named || a.kind == .Result || a.kind == .Tuple || a.kind == .StdError || a.kind == .Dyn { return a.decl == b.decl }
     if a.kind == .Map && (a.key != b.key || a.keyType != b.keyType) { return false }
     if a.kind == .Vec || a.kind == .Optional || a.kind == .Slice || a.kind == .Map || a.kind == .Set || a.kind == .Heap || a.kind == .Deque ||
-        a.kind == .Ref || a.kind == .RefMut || a.kind == .Box || a.kind == .Arena || a.kind == .Id {
+        a.kind == .Ref || a.kind == .RefMut || a.kind == .Box || a.kind == .Arena || a.kind == .Id || sharedKind(a.kind) {
         return a.decl == b.decl
     }
     return true
@@ -340,7 +340,7 @@ pub fn same(a: Type, b: Type) -> bool {
 // must consult separate predicates, including through anonymous products.
 pub fn isCopy(reg: Registry, ty: Type) -> bool {
     if ty.kind == .String || ty.kind == .Vec || ty.kind == .Map || ty.kind == .Set ||
-        ty.kind == .Heap || ty.kind == .Deque || ty.kind == .RefMut || ty.kind == .Box || ty.kind == .Dyn || ty.kind == .Arena { return false }
+        ty.kind == .Heap || ty.kind == .Deque || ty.kind == .RefMut || ty.kind == .Box || ty.kind == .Dyn || ty.kind == .Arena || sharedKind(ty.kind) { return false }
     if ty.kind == .Named { return reg.entries[ty.decl].copy }
     if ty.kind == .Optional { return isCopy(reg, element(reg, ty)) }
     if ty.kind == .Tuple {
@@ -355,7 +355,7 @@ pub fn isCopy(reg: Registry, ty: Type) -> bool {
 }
 
 pub fn needsDrop(reg: Registry, ty: Type) -> bool {
-    if ty.kind == .String || ty.kind == .Vec || ty.kind == .Map || ty.kind == .Set || ty.kind == .Heap || ty.kind == .Deque || ty.kind == .Box || ty.kind == .Dyn || ty.kind == .Arena { return true }
+    if ty.kind == .String || ty.kind == .Vec || ty.kind == .Map || ty.kind == .Set || ty.kind == .Heap || ty.kind == .Deque || ty.kind == .Box || ty.kind == .Dyn || ty.kind == .Arena || sharedKind(ty.kind) { return true }
     if ty.kind == .Optional { return needsDrop(reg, element(reg, ty)) }
     if ty.kind == .Tuple {
         for index in 0..tupleCount(reg, ty) {
@@ -389,7 +389,7 @@ fn userDropInside(reg: Registry, ty: Type, seen: inout Vec[int]) -> bool {
             if userDropInside(reg, fieldOf(reg, ty.decl, i).ty, &seen) { return true }
         }
     }
-    if ty.kind == .Vec || ty.kind == .Deque || ty.kind == .Box || ty.kind == .Optional || ty.kind == .Map || ty.kind == .Set || ty.kind == .Arena {
+    if ty.kind == .Vec || ty.kind == .Deque || ty.kind == .Box || ty.kind == .Optional || ty.kind == .Map || ty.kind == .Set || ty.kind == .Arena || sharedKind(ty.kind) {
         return userDropInside(reg, element(reg, ty), &seen)
     }
     if ty.kind == .Tuple {
@@ -412,7 +412,7 @@ pub fn mayRunUserDrop(reg: Registry, ty: Type) -> bool {
 // visited set across recursive nominal and dynamic edges. -1 means no blocker;
 // 0 is a non-cloneable builtin and 1 is a user destructor.
 fn cloneBlocker(reg: Registry, ty: Type, seen: inout Vec[int]) -> int {
-    if ty.kind == .Heap || ty.kind == .RefMut || ty.kind == .Arena { return 0 }
+    if ty.kind == .Heap || ty.kind == .RefMut || ty.kind == .Arena || ty.kind == .Mutex || ty.kind == .Guard { return 0 }
     if ty.kind == .Named || ty.kind == .Dyn {
         if ty.kind == .Named && reg.entries[ty.decl].hasDrop { return 1 }
         var key = ty.decl
@@ -486,8 +486,9 @@ pub fn containsRefMut(reg: Registry, ty: Type) -> bool {
 // containers and products preserve every nested view in their contents.
 pub fn carriesBorrow(reg: Registry, ty: Type) -> bool {
     if ty.kind == .Str || ty.kind == .Slice || ty.kind == .Args ||
-        ty.kind == .Ref || ty.kind == .RefMut { return true }
+        ty.kind == .Ref || ty.kind == .RefMut || ty.kind == .Guard { return true }
     if ty.kind == .Map && mapKey(ty) == .Str { return true }
+    if ty.kind == .Rc || ty.kind == .Arc || ty.kind == .Mutex { return carriesBorrow(reg, element(reg, ty)) }
     if ty.kind == .Vec || ty.kind == .Optional || ty.kind == .Map || ty.kind == .Set || ty.kind == .Heap || ty.kind == .Deque || ty.kind == .Box || ty.kind == .Arena {
         return carriesBorrow(reg, element(reg, ty))
     }
@@ -505,7 +506,7 @@ pub fn carriesBorrow(reg: Registry, ty: Type) -> bool {
 // Named cloneability is a monotone fixed point, allowing recursive Vec edges
 // without recursing through a nominal cycle while checking this predicate.
 pub fn cloneable(reg: Registry, ty: Type) -> bool {
-    if ty.kind == .Heap || ty.kind == .RefMut || ty.kind == .Arena { return false }
+    if ty.kind == .Heap || ty.kind == .RefMut || ty.kind == .Arena || ty.kind == .Mutex || ty.kind == .Guard { return false }
     if ty.kind == .Named { return reg.entries[ty.decl].cloneable }
     if ty.kind == .Dyn {
         for index in 0..reg.entries.len() {
@@ -555,6 +556,10 @@ pub fn cType(t: Type) -> String {
     if t.kind == .Deque { return "yv_deque".toString() }
     if t.kind == .Arena { return "yv_arena".toString() }
     if t.kind == .Id { return "yv_id".toString() }
+    if t.kind == .Rc { return support.join2("sh_rc_", support.decimal(t.decl)) }
+    if t.kind == .Arc { return support.join2("sh_arc_", support.decimal(t.decl)) }
+    if t.kind == .Mutex { return support.join2("sh_mutex_", support.decimal(t.decl)) }
+    if t.kind == .Guard { return support.join2("sh_guard_", support.decimal(t.decl)) }
     if t.kind == .Box { return support.join2("sh_box_", support.decimal(t.decl)) }
     if t.kind == .Dyn { return support.join2("sh_dyn_", support.decimal(t.decl)) }
     if t.kind == .Named { return support.join2("sh_type_", support.decimal(t.decl)) }
@@ -662,6 +667,7 @@ pub fn describe(reg: Registry, ts: Vec[Token], t: Type) -> String {
     if t.kind == .Deque { return support.join3("Deque[", describe(reg, ts, element(reg, t)), "]") }
     if t.kind == .Arena { return support.join3("Arena[", describe(reg, ts, element(reg, t)), "]") }
     if t.kind == .Id { return support.join3("Id[", describe(reg, ts, element(reg, t)), "]") }
+    if sharedKind(t.kind) { return support.join4(sharedName(t.kind), "[", describe(reg, ts, element(reg, t)), "]") }
     if t.kind == .Box { return support.join3("Box[", describe(reg, ts, element(reg, t)), "]") }
     if t.kind == .Dyn { return support.join3("Box[", ts[reg.entries[t.decl].name].text, "]") }
     if t.kind == .Optional { return support.join2("?", describe(reg, ts, element(reg, t))) }
@@ -1084,6 +1090,46 @@ pub fn vector(reg: inout Registry, ts: Vec[Token], token: int, elem: Type) -> Ty
     return unary(&reg, .Vec, elem)
 }
 
+pub fn sharedKind(kind: BasicType) -> bool {
+    return kind == .Rc || kind == .Arc || kind == .Mutex || kind == .Guard
+}
+
+pub fn sharedName(kind: BasicType) -> str of static {
+    if kind == .Rc { return "Rc" }
+    if kind == .Arc { return "Arc" }
+    if kind == .Mutex { return "Mutex" }
+    if kind == .Guard { return "Guard" }
+    return ""
+}
+
+pub fn sharedNamed(name: str) -> BasicType {
+    if name == "Rc" { return .Rc }
+    if name == "Arc" { return .Arc }
+    if name == "Mutex" { return .Mutex }
+    if name == "Guard" { return .Guard }
+    return .Unknown
+}
+
+fn requireSharedImport(reg: Registry, ts: Vec[Token], token: int, kind: BasicType) {
+    if (kind == .Mutex || kind == .Guard) && !reg.files[fileOf(reg, token)].importsSync {
+        lexer.fail(ts, token, "E0010", support.join3("type '", sharedName(kind), "' requires use std/sync"))
+    }
+}
+
+// Type annotations permit a unit payload; constructors reject an actual unit
+// value. Shared pointer annotations retain ordinary Named syntax so a generic
+// nominal declaration with the same name keeps stage0's lookup precedence.
+pub fn shared(reg: inout Registry, ts: Vec[Token], token: int, kind: BasicType, elem: Type) -> Type {
+    assert(sharedKind(kind))
+    requireSharedImport(reg, ts, token, kind)
+    if elem.kind == .Unknown { lexer.fail(ts, token, "E0001", "cannot infer the shared content type") }
+    if carriesBorrow(reg, elem) {
+        lexer.fail(ts, token, "E0301", support.join5("a ", sharedName(kind), " cannot hold '", describe(reg, ts, elem),
+            "': a view cannot be stored in it; store owned values instead"))
+    }
+    return unary(&reg, kind, elem)
+}
+
 pub fn boxed(reg: inout Registry, ts: Vec[Token], token: int, elem: Type) -> Type {
     if elem.kind == .Unknown { lexer.fail(ts, token, "E0001", "cannot infer the Box content type") }
     if elem.kind == .Unit { lexer.fail(ts, token, "E0001", "a Box cannot hold ()") }
@@ -1404,6 +1450,10 @@ fn resolveNamed(reg: inout Registry, p: Program, ts: Vec[Token], syn: TypeRef, e
         if qualified { decl = qualifiedType(reg, ts, syn.name, syn.name + 2)
         } else { decl = lookup(reg, ts, syn.name) }
     }
+    if decl < 0 && !qualified && sharedNamed(ts[syn.name].text) != .Unknown {
+        let nominal = lookup(reg, ts, syn.name)
+        if nominal >= 0 && reg.entries[nominal].template && reg.entries[nominal].kind == .Struct { decl = nominal }
+    }
     if decl < 0 {
         let builtin = builtinType(reg, ts, syn.name)
         if builtin.kind == .Ordering && (qualified || syn.applicationStart >= 0) {
@@ -1426,12 +1476,18 @@ fn resolveNamed(reg: inout Registry, p: Program, ts: Vec[Token], syn: TypeRef, e
             }
             lexer.fail(ts, syn.name, "E0001", support.join2(ts[syn.name].text, " takes exactly one type argument"))
         }
-        // These three builtin types share stage0's required std/sync import.
-        // That import remains a parser boundary, so no admitted file has it.
-        if !qualified && (ts[syn.name].text == "Mutex" || ts[syn.name].text == "Guard" ||
-            ts[syn.name].text == "Channel") {
-            lexer.fail(ts, syn.name, "E0010", support.join3("type '", ts[syn.name].text,
-                "' requires use std/sync"))
+        if !qualified && sharedNamed(ts[syn.name].text) != .Unknown {
+            let kind = sharedNamed(ts[syn.name].text)
+            requireSharedImport(reg, ts, syn.name, kind)
+            if syn.applicationCount != 1 {
+                lexer.fail(ts, syn.name, "E0001", support.join2(sharedName(kind), " takes exactly one type argument"))
+            }
+            let child = p.typeApplications[syn.applicationStart]
+            let elem = resolveInner(&reg, p, ts, child, env)
+            return shared(&reg, ts, syn.name, kind, elem)
+        }
+        if !qualified && ts[syn.name].text == "Channel" && !reg.files[fileOf(reg, syn.name)].importsSync {
+            lexer.fail(ts, syn.name, "E0010", "type 'Channel' requires use std/sync")
         }
         if unsupportedType(ts[syn.name].text) {
             lexer.fail(ts, syn.name, "U0001", support.join3("type '", ts[syn.name].text, "' is outside the selfhost subset"))

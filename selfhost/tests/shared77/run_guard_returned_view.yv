@@ -1,0 +1,13 @@
+use std/sync
+fn first(g: Guard[Vec[String]]) -> str of g { return g[0].trim() }
+fn main() {
+    let m = Mutex(["  value  ".toString()])
+    with g = m.lock() {
+        let value = first(g)
+        println(value)
+    }
+    assert(m.tryLock().isSome())
+    let r = Rc(["alpha".toString()])
+    let v = r[0].trim()
+    println(v)
+}

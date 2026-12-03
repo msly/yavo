@@ -1,0 +1,16 @@
+use std/sync
+struct Item: Drop {
+    name: String
+    fn drop(inout self) { println("drop ${self.name}") }
+}
+fn main() {
+    let m = Mutex(Item{name: "local".toString()})
+    with g = m.lock() { println(g.name) }
+    println("unlocked")
+    let _ = m
+    let a = Arc(Mutex(Item{name: "shared".toString()}))
+    let b = a.clone()
+    let _ = a
+    with g = b.lock() { println(g.name) }
+    println("end")
+}

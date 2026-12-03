@@ -1,0 +1,13 @@
+struct Node: Drop {
+    text: String
+    next: ?Rc[Node] = none
+    fn drop(inout self) { println(self.text) }
+}
+fn clone[T](r: Rc[T]) -> Rc[T] { return r.clone() }
+fn main() {
+    let tail = Rc(Node{text: "tail".toString()})
+    let head = Rc(Node{text: "head".toString(), next: tail})
+    let again = clone[Node](head)
+    let values = [head, again]
+    println(values.len())
+}

@@ -1,0 +1,17 @@
+use std/sync
+fn main() {
+    let m = Mutex([1])
+    {
+        let g = m.lock()
+        println(g.len())
+        assert(m.tryLock().isNone())
+        println("held")
+    }
+    assert(m.tryLock().isSome())
+    let _ = m.lock()
+    assert(m.tryLock().isSome())
+    let g = m.lock()
+    let _ = g
+    assert(m.tryLock().isSome())
+    println("released")
+}

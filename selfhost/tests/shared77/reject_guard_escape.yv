@@ -1,0 +1,7 @@
+use std/sync
+fn main() {
+    let m = Mutex(["a".toString()])
+    var text: str = ""
+    with g = m.lock() { text = g[0].trim() }
+    println(text)
+}

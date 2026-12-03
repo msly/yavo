@@ -1,0 +1,6 @@
+use std/sync
+fn main() {
+    let m = Mutex([1])
+    if let g = m.tryLock() { g.push(2) }
+    with g = m.lock() { println(g.len()) }
+}

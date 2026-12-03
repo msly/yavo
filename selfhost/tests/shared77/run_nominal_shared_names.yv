@@ -1,0 +1,9 @@
+struct Rc[T] { value: T }
+struct Guard[T] { value: T }
+fn number(value: Rc[int]) -> int { return value.value }
+fn text(value: Guard[String]) -> str of value { return value.value.trim() }
+fn main() {
+    let rc = Rc[int]{value: 7}
+    let guard = Guard[String]{value: " names ".toString()}
+    println("${number(rc)} ${text(guard)}")
+}

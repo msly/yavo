@@ -1,0 +1,7 @@
+use std/sync
+fn main() {
+    let m = Mutex([1])
+    let g = m.lock()
+    println(g.len())
+    let _ = m.lock()
+}

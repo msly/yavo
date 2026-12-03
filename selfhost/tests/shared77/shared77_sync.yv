@@ -1,0 +1,5 @@
+use std/sync
+pub fn count() -> int {
+    let m = Mutex([1, 2])
+    with g = m.lock() { return g.len() }
+}

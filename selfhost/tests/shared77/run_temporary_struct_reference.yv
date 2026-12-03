@@ -1,0 +1,15 @@
+use std/sync
+struct Value: Drop {
+    n: int
+    words: Vec[String]
+    fn drop(inout self) { println("drop ${self.n} ${self.words.len()}") }
+}
+struct Source { n: int }
+fn count(v: &Value) -> int { return v.n + v.words.len() }
+fn main() {
+    let m = Mutex(Source{n: 3})
+    with g = m.lock() {
+        let result = count(&Value{n: g.n, words: ["owned".toString()]})
+        println(result)
+    }
+}

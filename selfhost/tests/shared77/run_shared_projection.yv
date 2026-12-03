@@ -1,0 +1,16 @@
+struct Counter {
+    n: int
+    values: Vec[int]
+    fn total(self) -> int { return self.n + self.values.len() }
+}
+fn share[T](value: sink T) -> Rc[T] { return Rc(value) }
+fn main() {
+    let a = share(Counter{n: 4, values: [2, 3]})
+    let b: Arc[Counter] = Arc(Counter{n: a.total(), values: []})
+    println("${a.values[1]} ${b.total()}")
+    let nested = Box(Rc(Arc(Counter{n: 7, values: [8]})))
+    println("${nested.n} ${nested.total()}")
+    let text = Rc("hello".toString())
+    let copy = text.clone()
+    println("${copy.len()} ${copy.trim()}")
+}

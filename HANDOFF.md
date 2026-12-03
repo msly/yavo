@@ -1,10 +1,10 @@
-# Yavo 交接文档（2026-12-03，阶段 B 第十七批：Arena 与 Id）
+# Yavo 交接文档（2026-12-04，阶段 B 第十八批：共享所有权与锁守卫）
 
-**最新交付：** `arenaid76` 已接通 Arena/Id、完整 Id Map/Set 键、比较排序与泛型；原稿接受 345/394（独立源码/模块图 195/224）。本机 Core 127/127、辅助 13/13、C/二进制固定点及校准 860/0/3 通过，Rust-free 种子 current。实现提交 `43e9b7b` 已推送，[CI 47137087064](https://github.com/msly/yavo/actions/runs/47137087064) 三平台 Seed 与 Native 全通过，共 7 项成功、4 项按策略跳过；详见第54节及 [交付证据](compiler/validation/arenaid76-delivery-2026-12-03.json)。第53、52节保留前批记录。
+**最新交付：** `shared77` 已接通 Rc/Arc/Mutex/Guard、with与透明投影；原稿接受357/394（独立源码/模块图201/224）。本机Core 140/140、辅助13/13、固定点及校准879/0/3通过，Rust-free种子current。实现待提交推送，CI结果随后回填；详见第55节及[交付证据](compiler/validation/shared77-delivery-2026-12-04.json)。第54、53节保留前批记录。
 
 **2026-12-02 路线调整（先读第36节）：** 目标是摆脱 Rust 依赖。不再等 selfhost 追平 stage0 全部语义才接替（原 SH-3），改为：C 种子 + 锁定 Zig 即可构建编译器（`python3 tools/seed/seed.py build`，见 selfhost/seed/README.md），Rust stage0 冻结为对照裁判，之后在 Yavo 里扩充语言。“比 Rust 便宜”不再是目标。下面第1、10节及 docs/sh3-roadmap.md 中的 SH-3 计划、批次编号和覆盖率目标仅作历史记录；决定见 docs/decisions.md 第十一节。
 
-给下一个会话：先读第54节（最新状态）、第36节（当前路线）和 selfhost/seed/README.md；第2节保留环境信息，第1、35节及历史交付按需查阅。
+给下一个会话：先读第55节（最新状态）、第36节（当前路线）和 selfhost/seed/README.md；第2节保留环境信息，第1、35节及历史交付按需查阅。
 
 ## 1. 一句话状态
 
@@ -955,3 +955,23 @@ YAVO_UPDATE_BASELINE=1 cargo test --locked --offline --test conformance   # 有�
 **提交与 CI。** 实现提交 `43e9b7b00bb46176d99b799c565468642cfad9ca` 已推送。[CI 47137087064](https://github.com/msly/yavo/actions/runs/47137087064) 绑定该提交，最终 **success**：Validation tier、Linux/macOS/Windows 三个 Seed bootstrap 与三个 Native 共 **7 项成功**；独立 ASan/UBSan、配对性能、agent evaluation preparation、第五轮实验归档共 **4 项按策略跳过**。三平台新种子均已复现。
 
 **下一批。** 按完整源码依赖细分剩余 49 路径：共享所有权/锁守卫 12，作用域线程与结构能力 22，Channel 11，动态接口能力 4。先做 `shared77`：Rc/Arc/Mutex/Guard、clone/lock/tryLock/with 和透明投影，直接目标 run_sync_local、T-P4p/T-P6p/T-V5/T-GP5 及副本（12 路径/6 份不同源码）；再接 scope/spawn/Join。Rc/Arc clone 只增引用计数，不要求 T 可克隆；Guard 到作用域末尾解锁，来源不能逃出 with（E0703）。后续线程批必须把 scope loan 固定到 scope 结束，并补 println 整条语句锁。详细入口、源码裁判与分组见 [后续实施计划](docs/arenaid76-next-shared.md)。[本批交付证据](compiler/validation/arenaid76-delivery-2026-12-03.json)。
+
+## 55. 阶段 B 第十八批：共享所有权与锁守卫（2026-12-04）
+
+批次标签 `shared77`。接通 Rc/Arc/Mutex/Guard、clone/lock/tryLock、with 和透明字段/索引/方法投影；Rc/Arc clone 只增加引用计数，不要求元素可克隆。最后引用析构元素，Mutex 析构元素与锁，Guard 只解锁。Rust stage0 与 runtime 未修改。
+
+**类型与权限。** 四类保留完整 child 身份；Rc/Arc 只读，Mutex 不透明投影，拥有型 Guard 可修改。普通借用参数和借用 pattern/loop 不传递写权限；if-let 从临时 tryLock 取出的 Guard 拥有修改权限。支持内建clone的内容可经g.clone克隆，Guard本身不复制，Vec[Guard].clone仍不可用。Mutex/Guard 要求逐文件 use std/sync；泛型用户 Rc/Guard 名称优先级与 unit 注解保持 stage0 语义，unit 构造拒绝。
+
+**生命周期。** with 与普通 Guard 绑定持锁到词法清理；return/try/break/continue 释放块内仍拥有的Guard。let _ 立即解锁，sink 转移后原 owner 可移动。Guard 保留 Mutex 存储所有者的借用来源，经外层指针或聚合字段传播，不额外增加引用计数；with 视图逃逸 E0703。冻结 stage0 对 Guard 最后使用后提前移动 Mutex 的个别路径检查过宽，会导致释放后解锁；selfhost 对这两类路径保留 U0001，仅做静态 oracle 校验。Guard 后续仍使用的冲突为 E0102。同线程二次 lock 精确 panic P-LOCK-REENTRANT，tryLock 返回 none。
+
+**合同与修正。** 新增 **53** 合同：run **18**、panic **1**、reject **29**、shared_unsupported **3**、安全保留边界 unsupported **2**；主清单 **2032**，无旧合同晋升。初版 30/44 暴露共享 helper 重名、with 初始化临时值作用域和 if-let Guard 权限；候选三 48/48。审查补齐 Vec Guard 自引用实参、Arena E0102、冻结泛型推断边界，最终候选四 **53/53**，另有12项推断检查符合裁判。原稿附带的 &Struct 临时只读借用补齐到语句末尾清理，存储逃逸 E0305。
+
+**最终验证。** Core **140/140**、辅助 **13/13**，C/二进制固定点通过，子集校准 **879/0/3**。首轮 Core 在固定点及3个语义用例通过后遇到磁盘 ENOSPC；无语义用例失败，源码未变，清理约5.37 GiB未使用 Zig/Yavo 构建缓存后完整重跑通过，回执与清理记录保留。C 种子已更新，Rust-free 固定点通过，seed check 为 current。最终 C **2,547,169 B**、二进制 **1,273,048 B**；未在共享服务器另做性能采样，Rust 回归交给必需 CI。
+
+**完整原稿。** 最终 stage2 对 **622** 份冻结原稿差分：既有 **345** 份退出码、诊断与生成 C 字节不变；新增 **12路径/6份不同源码**，含 run_sync_local、T-P4p/T-P6p/T-V5/T-GP5 及历史副本。stage0 与最终 stage2 实际构建运行全部符合原期望，10个正常退出、2个精确递归锁 panic；正常程序无分配泄漏。覆盖 **345→357/394**，独立源码/模块图 **195→201/224**。无子集越界、异常退出或超时。
+
+**剩余与验证口径。** 剩余 **37路径/23份不同源码**，首错 scope **25**、Channel **8**、能力后缀 **4**。本批未新开活受试者，也未重跑固定24份提交；历史首编和修复次数不改写。Core 基线为58a1267，legacy batch=58与Full升级规则保持。
+
+**提交与 CI。** 本机门禁已完成，实现提交与三平台 CI 结果在推送后回填。
+
+**下一批。** `threads78` 完成 scope/spawn/Join、结构化 Send/Sync、scope借用固定和整条println锁，完整原稿候选22路径/14份不同源码；之后 Channel 11/7、动态能力4/2。目标包括 run_arena、run_arena_resources、run_arena_sync、run_collections、run_threads、模块Arena与各轮T06。详见[下一批计划](docs/shared77-next-threads.md)及[本批交付证据](compiler/validation/shared77-delivery-2026-12-04.json)。

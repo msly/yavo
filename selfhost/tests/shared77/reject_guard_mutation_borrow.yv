@@ -1,0 +1,9 @@
+use std/sync
+fn main() {
+    let m = Mutex(["x".toString()])
+    with g = m.lock() {
+        let view = g[0].trim()
+        g.push("y".toString())
+        println(view)
+    }
+}

@@ -1,0 +1,21 @@
+struct Item: Drop {
+    name: String
+    fn drop(inout self) { println("drop ${self.name}") }
+}
+fn main() {
+    let a = Rc(Item{name: "rc".toString()})
+    let b = a.clone()
+    let _ = a
+    println(b.name)
+    let _ = b
+    let c = Arc(Item{name: "arc".toString()})
+    let d = c.clone()
+    let _ = c
+    println(d.name)
+    let _ = d
+    let nested = [Rc(Item{name: "nested".toString()})]
+    let copy = nested.clone()
+    let _ = nested
+    println(copy[0].name)
+    println("end")
+}

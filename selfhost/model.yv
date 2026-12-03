@@ -36,6 +36,10 @@ pub enum BasicType {
     Deque
     Arena
     Id
+    Rc
+    Arc
+    Mutex
+    Guard
 }
 
 pub struct TypeRef {
@@ -241,6 +245,7 @@ pub enum StmtKind {
     Match
     TupleBind
     Block
+    With
 }
 
 // body/otherwise index Program.lists. For loops keep the first binding token in
@@ -248,6 +253,7 @@ pub enum StmtKind {
 // ForEach keeps its second binding token in target, or -1 for a single binding.
 // IfLet/WhileLet keep their payload binding token in name and Optional in expr.
 // Block is a lexical scope with no expression and its statements in body.
+// With stores its guard initializer in expr, binding token in name and block in body.
 pub struct Statement {
     kind: StmtKind
     token: int
@@ -306,6 +312,7 @@ pub struct SourceFile {
     importsProcess: bool = false
     importsCollections: bool = false
     importsMath: bool = false
+    importsSync: bool = false
     importStart: int = 0
     importCount: int = 0
 }

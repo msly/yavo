@@ -1,0 +1,6 @@
+use std/sync
+fn main() {
+    let m = Mutex([1])
+    let all = [m.lock()]
+    for g in all { g.push(2) }
+}

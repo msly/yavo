@@ -1,0 +1,6 @@
+use std/sync
+fn main() { let m = Mutex([1])
+    let g = m.lock()
+    let r = Arc(g)
+    println(r.len())
+}

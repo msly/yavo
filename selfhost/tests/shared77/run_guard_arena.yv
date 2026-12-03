@@ -1,0 +1,16 @@
+use std/sync
+struct Store { pool: Arena[String] }
+fn pool(g: inout Guard[Store]) -> &inout Arena[String] of g { return &g.pool }
+fn main() {
+    let m = Mutex(Store{pool: Arena[String]{}})
+    {
+        var g = m.lock()
+        let id = pool(&g).add("one".toString())
+        if let v = pool(&g).getMut(id) { v.push("!") }
+        if let v = pool(&g).get(id) { println(v) }
+        println(pool(&g).remove(id) ?? "".toString())
+        let n = g.pool.add("two".toString())
+        assert(g.pool.has(n))
+    }
+    with g = m.lock() { println(g.pool.len()) }
+}

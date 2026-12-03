@@ -1,0 +1,14 @@
+use std/sync
+fn main() {
+    let m = Mutex([4])
+    {
+        let possible = m.tryLock()
+        assert(possible.isSome())
+        assert(m.tryLock().isNone())
+        if let g = possible { println(g[0]) }
+    }
+    assert(m.tryLock().isSome())
+    let _ = m.tryLock()
+    assert(m.tryLock().isSome())
+    println("ok")
+}

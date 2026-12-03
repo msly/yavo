@@ -1,0 +1,12 @@
+use std/sync
+fn main() {
+    let m = Mutex([1])
+    {
+        let g = m.lock()
+        var copy: Vec[int] = g.clone()
+        copy.push(2)
+        println("${g.len()} ${copy.len()}")
+        assert(m.tryLock().isNone())
+    }
+    assert(m.tryLock().isSome())
+}
