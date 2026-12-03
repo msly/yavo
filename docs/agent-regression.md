@@ -70,7 +70,7 @@
 
 31 项新合同加 7 项原 Heap 合同升级，共 38 项；主清单 1891 项。622 个原稿差分零回归，新增接受 6 个：deque_ring、collection_drops、collection_returns、index_two_phase_defaults 与两份历史冷启动 T01。两个完整集合原稿的运行及分配检查与 stage0 对拍通过。这两份 T01 与上表第五轮 T01 不是同一题；本批没有新增活受试者或回放测量列。
 
-最终本机 Core 125/125、辅助 13/13、C/二进制固定点通过，校准 823/0/3，种子 current；原稿覆盖 330→336/394，独立源码/模块图 180→186/224。三平台 CI 将随实现提交运行；[本批交付证据](../compiler/validation/collections73-delivery-2026-12-03.json)。
+最终本机 Core 125/125、辅助 13/13、C/二进制固定点通过，校准 823/0/3，种子 current；原稿覆盖 330→336/394，独立源码/模块图 180→186/224。实现提交 `c34140f` 已推送，[CI 47085695291](https://github.com/msly/yavo/actions/runs/47085695291) 三平台 Seed 与 Native 全通过，共 7 项成功、4 项按策略跳过；[本批交付证据](../compiler/validation/collections73-delivery-2026-12-03.json)。
 
 ## 诊断质量发现
 

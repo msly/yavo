@@ -1,6 +1,6 @@
 # Yavo 交接文档（2026-12-03，阶段 B 第十四批：Deque 与通用 Heap）
 
-**最新交付：** `collections73` 已实现 Deque、通用 Heap 与保存的比较闭包环境；原稿接受 336/394（独立源码/模块图 186/224）。本机 Core 125/125、辅助 13/13、C/二进制固定点及校准 823/0/3 通过，Rust-free 种子 current。实现待提交推送，CI 结果随后回填；详见第51节及 [交付证据](compiler/validation/collections73-delivery-2026-12-03.json)。前批动态接口、Box 与比较协议记录保留在第50、49、48节。
+**最新交付：** `collections73` 已实现 Deque、通用 Heap 与保存的比较闭包环境；原稿接受 336/394（独立源码/模块图 186/224）。本机 Core 125/125、辅助 13/13、C/二进制固定点及校准 823/0/3 通过，Rust-free 种子 current。实现提交 `c34140f` 已推送，[CI 47085695291](https://github.com/msly/yavo/actions/runs/47085695291) 三平台 Seed 与 Native 全通过；详见第51节及 [交付证据](compiler/validation/collections73-delivery-2026-12-03.json)。前批动态接口、Box 与比较协议记录保留在第50、49、48节。
 
 **2026-12-02 路线调整（先读第36节）：** 目标是摆脱 Rust 依赖。不再等 selfhost 追平 stage0 全部语义才接替（原 SH-3），改为：C 种子 + 锁定 Zig 即可构建编译器（`python3 tools/seed/seed.py build`，见 selfhost/seed/README.md），Rust stage0 冻结为对照裁判，之后在 Yavo 里扩充语言。“比 Rust 便宜”不再是目标。下面第1、10节及 docs/sh3-roadmap.md 中的 SH-3 计划、批次编号和覆盖率目标仅作历史记录；决定见 docs/decisions.md 第十一节。
 
@@ -884,6 +884,6 @@ YAVO_UPDATE_BASELINE=1 cargo test --locked --offline --test conformance   # 有�
 
 **范围与证据。** 源码和清单冻结后只运行一次最终 Core，选择语义骨架与本批变更；基线为已验证的 `a293180d`，Full 升级规则与 legacy batch=58 保持不变。本批没有新开活受试者，也没有重跑第五轮固定 24 份提交或独立 Rust 测试矩阵；Rust 回归由必需 CI 作业执行。紧凑记录为 [collections73-delivery-2026-12-03.json](compiler/validation/collections73-delivery-2026-12-03.json)，本机证据在 `compiler/target/ci/collections73/` 与 `compiler/target/collections73*/`。
 
-**提交与 CI。** 本机门禁已完成，实现提交与三平台 CI 结果在推送后回填。
+**提交与 CI。** 实现提交 `c34140f94c5c52b4a4da65d70546ef76fd1a4443` 已推送。[CI 47085695291](https://github.com/msly/yavo/actions/runs/47085695291) 绑定该提交，最终 **success**：Validation tier、Linux/macOS/Windows 三个 Seed bootstrap 与三个 Native 共 **7 项成功**；独立 ASan/UBSan、配对性能、agent evaluation preparation、第五轮实验归档共 **4 项按策略跳过**。三平台新种子均已复现。
 
-**下一批。** 优先接通泛型 struct 的普通方法：原稿阻塞为 `compiler/tests/modules/basic/main.yv`、`compiler/tests/p0/run_generics.yv` 和 `experiments/coldstart-2026-11-19/programs/T09.yv`。按接收者实例化 owner 的类型环境并复用现有函数实例缓存；方法自己的类型参数、泛型类型声明 Drop/Eq/Ord/interface 仍按冻结 stage0 的边界处理。并发与 Send/Sync 留作联合实现，避免只放开语法而缺失线程安全能力检查。
+**下一批。** 优先接通泛型 struct 的普通方法：原稿阻塞为 `compiler/tests/modules/basic/main.yv`、`compiler/tests/p0/run_generics.yv` 和 `experiments/coldstart-2026-11-19/programs/T09.yv`。按接收者实例化 owner 的类型环境并复用现有函数实例缓存；方法自己的类型参数、泛型类型声明 Drop/Eq/Ord/interface 仍按冻结 stage0 的边界处理。具体入口为 generate 的惰性模板分类、registerFunctionInstance 的 owner 实参绑定、userCall/methodResultType/receiverType 的具体签名取得，以及 currentTypeParameter 的 owner 环境查找；计算得到的 receiver 必须只求值一次，不扩大全局 peekType。只读设计在本机 `compiler/target/collections73/next-generic-methods.md`，尚未实现。并发与 Send/Sync 留作联合实现，避免只放开语法而缺失线程安全能力检查。
