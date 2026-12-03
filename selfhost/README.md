@@ -1037,7 +1037,12 @@ methods. All expected outputs and first diagnostic codes come from the frozen
 stage0 compiler; the candidate matches all 29 contracts. The 622-original
 comparison against the final box71 compiler has zero regressions and four newly
 accepted paths, increasing selfhost acceptance from 326 to 330. These are path
-counts, including historical copies.
+counts, including historical copies. Final coverage is 330/394 accepted paths
+and 180/224 unique source/module graphs. Core passes 116/116 cases and 13/13
+checks with C and binary fixed points; profile calibration is 804/0/3, and the
+Rust-free seed is current. [CI 47076482334](https://github.com/msly/yavo/actions/runs/47076482334)
+binds implementation commit `2f47c81`: all three Seed bootstrap and Native jobs
+pass (seven successes including tier selection, four policy skips).
 
 ### Concrete Box ownership (phase B batch 12, box71)
 

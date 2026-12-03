@@ -1,6 +1,6 @@
 # Yavo 交接文档（2026-12-03，阶段 B 第十三批：用户接口与动态分派）
 
-**最新交付：** `interface72` 已实现用户接口、名义方法集检查及 `Box[Interface]` 动态分派；原稿接受 330/394（独立源码/模块图 180/224）。本机 Core 116/116、辅助 13/13、C/二进制固定点及校准 804/0/3 通过，Rust-free 种子 current。平台 CI 在提交后回填，详见第50节及 [交付证据](compiler/validation/interface72-delivery-2026-12-03.json)。前批 Box 与比较协议记录保留在第49、48节。
+**最新交付：** `interface72` 已实现用户接口、名义方法集检查及 `Box[Interface]` 动态分派；原稿接受 330/394（独立源码/模块图 180/224）。本机 Core 116/116、辅助 13/13、C/二进制固定点及校准 804/0/3 通过，Rust-free 种子 current。实现提交 `2f47c81` 已推送，[CI 47076482334](https://github.com/msly/yavo/actions/runs/47076482334) 三平台 Seed 与 Native 全通过，详见第50节及 [交付证据](compiler/validation/interface72-delivery-2026-12-03.json)。前批 Box 与比较协议记录保留在第49、48节。
 
 **2026-12-02 路线调整（先读第36节）：** 目标是摆脱 Rust 依赖。不再等 selfhost 追平 stage0 全部语义才接替（原 SH-3），改为：C 种子 + 锁定 Zig 即可构建编译器（`python3 tools/seed/seed.py build`，见 selfhost/seed/README.md），Rust stage0 冻结为对照裁判，之后在 Yavo 里扩充语言。“比 Rust 便宜”不再是目标。下面第1、10节及 docs/sh3-roadmap.md 中的 SH-3 计划、批次编号和覆盖率目标仅作历史记录；决定见 docs/decisions.md 第十一节。
 
@@ -858,6 +858,8 @@ YAVO_UPDATE_BASELINE=1 cargo test --locked --offline --test conformance   # 有�
 
 **范围与证据。** Core 变更基线推进到前批已验证的 `0686a3d`，选语义骨架与本批变更；Full 升级规则和历史批次计数不变。没有重跑阶段 C 或 24 份固定交付，历史测量保留。紧凑交付记录为 [interface72-delivery-2026-12-03.json](compiler/validation/interface72-delivery-2026-12-03.json)，本机完整证据在 `compiler/target/ci/interface72/` 与 `compiler/target/interface72*/`。
 
-**提交与 CI。** 本机验收完成；实现提交和三平台 CI 结果在推送后回填。
+**提交与 CI。** 实现提交 `2f47c8175f7c656f1656f9406a41e577b542c6a6` 已推送。[CI 47076482334](https://github.com/msly/yavo/actions/runs/47076482334) 绑定该提交，最终 **success**：Validation tier、Linux/macOS/Windows 三个 Seed bootstrap 与三个 Native 共 **7 项成功**；独立 ASan/UBSan、配对性能、agent evaluation preparation、第五轮实验归档共 **4 项按策略跳过**。macOS Native 先排队、随后取得 runner 并完成；三平台新种子均已复现。
 
-**下一批。** 优先实现 Deque 与 Heap 泛化，复用当前元素拥有/借用/Drop 与比较机制。它们分别是 4、3 个原稿的首错，完整增量仍以原稿验收为准；泛型类型的方法是下一独立块，并发与 Send/Sync 合并设计。
+**下一批。** 优先接通 Deque，再做 Heap[T] 与保存的拥有型比较闭包。冻结 runtime 已有 `yv_deque`/`yv_heap`；Deque 从 BasicType、parser 类型/构造、unary 能力递归、`methodValue` 及生命周期 helper 接入，四个端点操作、len、clone 是实际语言合同，元素按逻辑逆序析构。Heap 的三份原稿均含 captures：`heapConstructor` 要复用 `liftClosure` 并建立拥有 ctx/drop_ctx；当前 `heapLifecycle` 的正序元素析构须改成 stage0 的逆序。保存环境禁止含借用的捕获（E0307），元素本身可带借用，两套规则分别处理。
+
+集合后续接入共用两阶段 receiver 保留、借用元素存储/弹出来源，以及 Call 返回 `&inout` 的临时稳定 place；后者是 `run_collection_returns` 的实际依赖。Deque 的 4 个首错包括 deque_ring、run_index_two_phase_defaults 与两份冷启动 T01；Heap 的 3 个包括 collection_drops/returns/collections，其中 run_collections 仍有 scope/spawn，不按 7 个首错承诺新增接受 7 个。泛型类型的方法留作独立块，并发与 Send/Sync 合并设计。只读接入路线保存在本机 `compiler/target/interface72/next-collections.md`，本批未开始实现集合功能。
