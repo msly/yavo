@@ -1,0 +1,15 @@
+interface Label {
+    fn name(self) -> str of self
+    fn change(inout self)
+}
+struct Text: Label {
+    text: String
+    fn name(self) -> str of self { return self.text }
+    fn change(inout self) { self.text.push("x") }
+}
+fn main() {
+    var value: Box[Label] = Box(Text{text: "a".toString()})
+    let name = value.name()
+    value.change()
+    println(name)
+}

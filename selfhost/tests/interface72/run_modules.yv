@@ -1,0 +1,8 @@
+use iface72_contract
+use iface72_values
+fn main() {
+    let value: Box[iface72_contract.Named] = Box(iface72_values.Text{text: "module".toString()})
+    println(value.name())
+    let other = iface72_values.make("other".toString())
+    println(other.name())
+}

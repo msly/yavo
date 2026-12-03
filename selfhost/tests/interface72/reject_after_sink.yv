@@ -1,0 +1,7 @@
+interface Task { fn run(sink self) -> int }
+struct Job: Task { n: int, fn run(sink self) -> int { return self.n } }
+fn main() {
+    let value: Box[Task] = Box(Job{n: 1})
+    println(value.run())
+    println(value.run())
+}

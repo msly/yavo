@@ -1,0 +1,12 @@
+interface Read { fn read(self) -> int }
+struct Number: Read {
+    n: int
+    fn read(self) -> int { return self.n }
+}
+fn read[T: Read](value: T) -> int { return value.read() }
+fn erase[T: Read](value: sink T) -> Box[Read] { return Box(value) }
+fn main() {
+    println(read(Number{n: 7}))
+    let erased = erase(Number{n: 9})
+    println(erased.read())
+}

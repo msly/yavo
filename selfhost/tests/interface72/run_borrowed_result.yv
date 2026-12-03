@@ -1,0 +1,17 @@
+interface Label { fn label(self) -> str of self }
+struct Text: Label {
+    text: String
+    fn label(self) -> str of self { return self.text.trim() }
+}
+fn read(value: Box[Label]) -> str of value { return value.label() }
+fn borrowed(value: &Box[Label]) -> str of value { return value.label() }
+fn main() {
+    let value: Box[Label] = Box(Text{text: "  borrowed  ".toString()})
+    let view = read(value)
+    println(view)
+    println(borrowed(&value))
+    var all: Vec[Box[Label]] = []
+    all.push(Box(Text{text: " first ".toString()}))
+    all.push(Box(Text{text: " second ".toString()}))
+    for item in all { println(item.label()) }
+}

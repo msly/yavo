@@ -380,6 +380,14 @@ fn typeApplication(s: inout State, ts: Vec[Token], base: TypeRef) -> TypeRef {
     return result
 }
 
+// Keep the alias token for a qualified protocol. Its following dot/name tokens
+// let type lookup apply the same visibility rules as ordinary annotations.
+fn protocolName(s: inout State, ts: Vec[Token]) -> int {
+    let name = identifier(&s, ts)
+    if eat(&s, ts, ".") { let _member = identifier(&s, ts) }
+    return name
+}
+
 fn typeParameters(s: inout State, ts: Vec[Token]) -> int {
     let start = s.typeParams.len()
     if !eat(&s, ts, "[") { return start }
@@ -387,8 +395,8 @@ fn typeParameters(s: inout State, ts: Vec[Token]) -> int {
         let name = identifier(&s, ts)
         var bounds: Vec[int] = []
         if eat(&s, ts, ":") {
-            bounds.push(identifier(&s, ts))
-            while eat(&s, ts, "+") { bounds.push(identifier(&s, ts)) }
+            bounds.push(protocolName(&s, ts))
+            while eat(&s, ts, "+") { bounds.push(protocolName(&s, ts)) }
         }
         let first = store(&s, bounds)
         s.typeParams.push(TypeParam{name: name, boundStart: first, boundCount: bounds.len()})
@@ -1282,7 +1290,7 @@ fn parseStatement(s: inout State, ts: Vec[Token]) -> int {
 
 // A method (owner >= 0) may start with the receiver `self`, `inout self` or `sink self`; ownerName
 // is the owning type's name token, which spells the receiver's type.
-fn parseFunction(s: inout State, ts: Vec[Token], owner: int, ownerName: int) -> Function {
+fn parseFunction(s: inout State, ts: Vec[Token], owner: int, ownerName: int, signatureOnly: bool) -> Function {
     expect(&s, ts, "fn")
     let name = identifier(&s, ts)
     let previousSelf = s.selfType
@@ -1336,9 +1344,12 @@ fn parseFunction(s: inout State, ts: Vec[Token], owner: int, ownerName: int) -> 
         }
         if paren { expect(&s, ts, ")") }
     }
-    s.inMethod = owner >= 0
-    let body = parseBlock(&s, ts)
-    s.inMethod = false
+    var body: Vec[int] = []
+    if !signatureOnly {
+        s.inMethod = owner >= 0
+        body = parseBlock(&s, ts)
+        s.inMethod = false
+    }
     s.selfType = previousSelf
     let paramStart = s.params.len()
     var i = 0
@@ -1351,7 +1362,7 @@ fn parseFunction(s: inout State, ts: Vec[Token], owner: int, ownerName: int) -> 
     return Function{name: name, result: result, paramStart: paramStart, paramCount: params.len(),
         bodyStart: bodyStart, bodyCount: body.len(), sourced: sourced, sourceStart: sourceStart,
         sourceCount: sources.len(), genericStart: genericStart, genericCount: genericCount,
-        owner: owner, hasSelf: hasSelf}
+        owner: owner, hasSelf: hasSelf, signature: signatureOnly}
 }
 
 fn aggregate(s: inout State, ts: Vec[Token]) -> TypeDecl {
@@ -1371,25 +1382,29 @@ fn aggregate(s: inout State, ts: Vec[Token]) -> TypeDecl {
     var eqToken = -1
     var hasOrd = false
     var ordToken = -1
+    var implementations: Vec[int] = []
     if eat(&s, ts, ":") {
         loop {
-            if !at(s, ts, "Drop") && !at(s, ts, "Eq") && !at(s, ts, "Ord") {
-                syntax(s, ts, "U0001", "interfaces are outside the selfhost subset")
+            let qualified = ts[s.pos + 1].text == "."
+            if !qualified && (at(s, ts, "Copy") || at(s, ts, "Send") || at(s, ts, "Sync")) {
+                syntax(s, ts, "U0001", "this protocol cannot be declared explicitly yet")
             }
             if genericCount > 0 {
                 syntax(s, ts, "U0001", format("a generic struct cannot declare `${ts[s.pos].text}` yet"))
             }
-            if at(s, ts, "Drop") {
+            if !qualified && at(s, ts, "Drop") {
                 if dropToken < 0 { dropToken = s.pos }
                 hasDrop = true
-            } else if at(s, ts, "Eq") {
+            } else if !qualified && at(s, ts, "Eq") {
                 if eqToken < 0 { eqToken = s.pos }
                 hasEq = true
-            } else {
+            } else if !qualified && at(s, ts, "Ord") {
                 if ordToken < 0 { ordToken = s.pos }
                 hasOrd = true
+            } else {
+                implementations.push(s.pos)
             }
-            s.pos += 1
+            let _protocol = protocolName(&s, ts)
             if !eat(&s, ts, "+") { break }
         }
     }
@@ -1406,7 +1421,7 @@ fn aggregate(s: inout State, ts: Vec[Token]) -> TypeDecl {
             if genericCount > 0 { syntax(s, ts, "U0001", "methods are outside the selfhost subset") }
             let public = eat(&s, ts, "pub")
             let owner = s.types.len()
-            var method = parseFunction(&s, ts, owner, name)
+            var method = parseFunction(&s, ts, owner, name, false)
             method.file = s.file
             method.public = public
             s.functions.push(method)
@@ -1444,10 +1459,42 @@ fn aggregate(s: inout State, ts: Vec[Token]) -> TypeDecl {
         s.variants.push(VariantDecl{name: variant.name, fieldStart: fieldStart + variant.fieldStart,
             fieldCount: variant.fieldCount})
     }
+    let implStart = store(&s, implementations)
     return TypeDecl{kind: kind, name: name, fieldStart: fieldStart, fieldCount: fields.len(),
         variantStart: variantStart, variantCount: variants.len(),
         genericStart: genericStart, genericCount: genericCount, hasDrop: hasDrop, dropToken: dropToken,
-        hasEq: hasEq, eqToken: eqToken, hasOrd: hasOrd, ordToken: ordToken}
+        hasEq: hasEq, eqToken: eqToken, hasOrd: hasOrd, ordToken: ordToken,
+        implStart: implStart, implCount: implementations.len()}
+}
+
+fn interfaceDecl(s: inout State, ts: Vec[Token]) -> TypeDecl {
+    expect(&s, ts, "interface")
+    let name = identifier(&s, ts)
+    if at(s, ts, "[") { syntax(s, ts, "U0001", "generic interfaces are not supported yet") }
+    if at(s, ts, ":") { syntax(s, ts, "U0001", "interface inheritance is not supported yet") }
+    expect(&s, ts, "{")
+    let firstMethod = s.functions.len()
+    let owner = s.types.len()
+    loop {
+        while ts[s.pos].kind == .Newline || at(s, ts, ",") { s.pos += 1 }
+        if eat(&s, ts, "}") { break }
+        let public = eat(&s, ts, "pub")
+        if !at(s, ts, "fn") { syntax(s, ts, "E0020", "expected an interface method signature") }
+        var method = parseFunction(&s, ts, owner, name, true)
+        if !method.hasSelf { lexer.fail(ts, method.name, "E0001", "an interface method must have a self parameter") }
+        for index in firstMethod..s.functions.len() {
+            if ts[s.functions[index].name].text == ts[method.name].text {
+                lexer.fail(ts, method.name, "E0011", "interface method is declared more than once")
+            }
+        }
+        method.file = s.file
+        method.public = public
+        s.functions.push(method)
+        if ts[s.pos].kind != .Newline && !at(s, ts, "}") {
+            syntax(s, ts, "E0020", "an interface method has no body; expected a newline after its signature")
+        }
+    }
+    return TypeDecl{kind: .Interface, name: name}
 }
 
 // Standard fs/os imports set per-file flags; any other path names a user
@@ -1553,14 +1600,18 @@ pub fn parseFile(s: inout State, ts: Vec[Token]) {
             declaration.file = s.file
             declaration.public = public
             s.types.push(declaration)
+        } else if at(s, ts, "interface") {
+            var declaration = interfaceDecl(&s, ts)
+            declaration.file = s.file
+            declaration.public = public
+            s.types.push(declaration)
         } else if at(s, ts, "fn") {
-            var f = parseFunction(&s, ts, -1, -1)
+            var f = parseFunction(&s, ts, -1, -1, false)
             f.file = s.file
             f.public = public
             s.functions.push(f)
         } else {
-            if at(s, ts, "interface") || at(s, ts, "impl") ||
-                at(s, ts, "const") || at(s, ts, "type") {
+            if at(s, ts, "impl") || at(s, ts, "const") || at(s, ts, "type") {
                 syntax(s, ts, "U0001", format("item is outside the selfhost subset (`${ts[s.pos].text}`)"))
             }
             syntax(s, ts, "E0020", "expected a function or type item")

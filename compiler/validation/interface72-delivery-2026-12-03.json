@@ -1,0 +1,151 @@
+{
+  "schema": "yavo-selfhost-feature-delivery/1",
+  "batch": "interface72",
+  "stage_b_batch": 13,
+  "date": "2026-12-03",
+  "baseline_commit": "0686a3d5bce1c90cc81d81f5faa984e09716b0da",
+  "sources": {
+    "selfhost/model.yv": "1fcf0e0bcdece6354ab1345e385a34d3c78bd4aa19be61d384ed22428c08b981",
+    "selfhost/parser.yv": "6d4ceb1b9f2a90ae939910d672236f4b968f33fef668b688850aa484ac8e6f35",
+    "selfhost/types.yv": "0c1a7fd64d37edc7150c324907bac7f9164b4e5264d4789b4736d159161380a1",
+    "selfhost/codegen.yv": "c0d9bb90baf6082701a2693e6b7f121793366bfca80bd5f9cd47e508b5110b63",
+    "selfhost/tests/cases.json": "6829e8e1b416316be1a4f798374fb06bfe932a83a8a156a02b23901a205ac70a",
+    "tools/ci/validation-policy.json": "4c33a78ebcedfd919fc09d7297cadefa60d344beea9c839db9aa0eeeb60c4659"
+  },
+  "stage0_sha256": "f07a630f14ef9896a3c6c6195deb921a0b48293ac0ae1280b2ee7e106cab3c01",
+  "rust_stage0_and_runtime_changed": false,
+  "contracts": {
+    "total": 29,
+    "run": 11,
+    "reject": 17,
+    "shared_unsupported": 1,
+    "oracle": "frozen stage0",
+    "candidate_matches": 29,
+    "manifest_total": 1860
+  },
+  "core": {
+    "status": "passed",
+    "passed": 116,
+    "failed": 0,
+    "total": 116,
+    "checks_passed": 13,
+    "checks_failed": 0,
+    "checks_skipped": 0,
+    "achieved": "self-hosted-fixed-point",
+    "case_counts": {
+      "panic": 10,
+      "reject": 34,
+      "run": 69,
+      "shared_unsupported": 3
+    },
+    "receipt": {
+      "path": "compiler/target/ci/interface72/receipt.json",
+      "sha256": "0241ae1411fd0e8c42dc6e0f9449e998fb85fc945c06e1b275b4d195b016a3c4"
+    },
+    "inputs_unchanged": true
+  },
+  "original_corpus": {
+    "diff": {
+      "programs": 622,
+      "accepted_by_old": 326,
+      "regressions": [],
+      "regression_count": 0,
+      "changed_rejections": [
+        "compiler/tests/modules/basic/algorithms.yv",
+        "compiler/tests/modules/basic/contracts.yv",
+        "compiler/tests/modules/basic/main.yv",
+        "compiler/tests/modules/basic/models.yv",
+        "compiler/tests/p0/errors_interfaces.yv",
+        "compiler/tests/p0/errors_thread_caps_nested.yv",
+        "compiler/tests/p0/errors_threads.yv",
+        "history/v0.4/yavo-tests/concurrency/T-P2.yv",
+        "history/v0.4/yavo-tests/concurrency/T-P2p.yv",
+        "history/v0.4/yavo-tests/concurrency/T-P2s.yv",
+        "history/v0.5/yavo-tests/concurrency/T-P2.yv",
+        "history/v0.5/yavo-tests/concurrency/T-P2p.yv",
+        "history/v0.5/yavo-tests/concurrency/T-P2s.yv",
+        "yavo-tests/concurrency/T-P2.yv",
+        "yavo-tests/concurrency/T-P2p.yv",
+        "yavo-tests/concurrency/T-P2s.yv"
+      ],
+      "changed_rejection_count": 16,
+      "newly_accepted": [
+        "compiler/tests/p0/run_interfaces.yv",
+        "experiments/coldstart-2026-11-19/programs/T08.yv",
+        "history/v0.5/yavo-tests/report/fixtures/alloc-unknown.yv",
+        "yavo-tests/report/fixtures/alloc-unknown.yv"
+      ],
+      "newly_accepted_count": 4,
+      "seconds": {
+        "old": 0.96,
+        "new": 0.97
+      }
+    },
+    "coverage": {
+      "sources": 622,
+      "stage0_accepted": {
+        "paths": 394,
+        "unique_entry_bytes": 224,
+        "unique_module_graphs": 224
+      },
+      "selfhost_accepted": {
+        "paths": 330,
+        "unique_entry_bytes": 180,
+        "unique_module_graphs": 180
+      },
+      "stage0_rejected": 228,
+      "blocked": {
+        "paths": 64,
+        "unique_entry_bytes": 44,
+        "unique_module_graphs": 44
+      },
+      "analysis_complete": 394,
+      "unresolved_semantics": 64,
+      "accepted_profile_false_positive_paths": 149
+    },
+    "remaining_first_blockers": {
+      "Deque": 4,
+      "concurrency": 44,
+      "methods on generic types": 3,
+      "Map Id keys": 1,
+      "Arena": 1,
+      "Map str keys": 1,
+      "Heap generalization": 3,
+      "indexed inout argument": 1,
+      "Map literals": 1,
+      "Set str elements": 1,
+      "slice element type": 1,
+      "Send/Sync capability combination": 3
+    },
+    "runtime_original_interfaces": true
+  },
+  "calibration": {
+    "passed": 804,
+    "failed": 0,
+    "skipped": 3
+  },
+  "seed": {
+    "current": true,
+    "rust_free_fixed_point": true,
+    "c_sha256": "a78e64b428fd24cf3833c35145252b78e401f2f746a6f3be84aec3e7f3c51ec0",
+    "manifest_sha256": "aea2c3cdb6fc518b2000a8283239c3360c5c4357386bb07bf70aa5c73569d44e",
+    "compiler_sha256": "237d0b7ef760140fee5e805e3b056559e8f5b4d82fdc7ddf029483a3765491dc"
+  },
+  "size": {
+    "generated_c_bytes": 2268062,
+    "binary_bytes": 1113560
+  },
+  "verification_scope": {
+    "core_runs": 1,
+    "new_live_subjects": 0,
+    "fixed_24_submission_replay_repeated": false,
+    "rust_test_suites": "required CI only; Rust implementation unchanged",
+    "mechanism_probes": {
+      "sink_argument_early_exit": "stage0 and candidate output matched; try failure, catch return, successful sink",
+      "inout_two_phase": "receiver read allowed; nested write E0403"
+    }
+  },
+  "ci": {
+    "status": "pending_push"
+  }
+}

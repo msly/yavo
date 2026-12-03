@@ -1,0 +1,15 @@
+interface First { fn read(self) -> int }
+interface Second { fn read(self) -> int
+    fn name(self) -> String }
+struct Both: First + Second + Eq {
+    n: int
+    fn read(self) -> int { return self.n }
+    fn name(self) -> String { return "both".toString() }
+    fn eq(self, other: &Self) -> bool { return self.n == other.n }
+}
+fn main() {
+    let first: Box[First] = Box(Both{n: 2})
+    let second: Box[Second] = Box(Both{n: 3})
+    println("${first.read()} ${second.read()} ${second.name()}")
+    println(Both{n: 4} == Both{n: 4})
+}

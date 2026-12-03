@@ -1,0 +1,24 @@
+interface Counter {
+    fn value(self) -> int
+    fn bump(inout self, n: int)
+}
+struct Item: Counter {
+    n: int
+    label: String
+    fn value(self) -> int { return self.n }
+    fn bump(inout self, n: int) { self.n += n }
+}
+fn main() {
+    var values: Vec[Box[Counter]] = []
+    values.push(Box(Item{n: 1, label: "vector".toString()}))
+    var copy = values.clone()
+    var popped = copy.pop()
+    if let value = popped { value.bump(10)
+        println(value.value()) }
+    println(values[0].value())
+    var map: Map[String, Box[Counter]] = [:]
+    map.set("x".toString(), Box(Item{n: 5, label: "map".toString()}))
+    let other = map.clone()
+    if let value = other.get("x") { println(value.value()) }
+    if let value = map.get("x") { println(value.value()) }
+}

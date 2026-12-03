@@ -1,0 +1,4 @@
+interface Read { fn read(self) -> int }
+struct Number { n: int, fn read(self) -> int { return self.n } }
+fn read[T: Read](value: T) -> int { return value.read() }
+fn main() { println(read(Number{n: 1})) }

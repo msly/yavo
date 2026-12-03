@@ -1,0 +1,22 @@
+interface Task {
+    fn id(self) -> int
+    fn run(sink self, suffix: sink String) -> String
+}
+struct Job: Task + Drop {
+    n: int
+    text: String
+    fn id(self) -> int { return self.n }
+    fn run(sink self, suffix: sink String) -> String { return format("${self.text}:${suffix}") }
+    fn drop(inout self) { println("drop ${self.n}") }
+}
+fn consume(task: sink Box[Task]) { println(task.run("arg".toString())) }
+fn main() {
+    let first: Box[Task] = Box(Job{n: 1, text: "one".toString()})
+    let second: Box[Task] = Box(Job{n: 2, text: "two".toString()})
+    println(second.id())
+    println(first.run("done".toString()))
+    consume(second)
+    var third: ?Box[Task] = Box(Job{n: 3, text: "three".toString()})
+    third = none
+    println("end")
+}

@@ -1,0 +1,6 @@
+use iface72_contract
+pub struct Text: iface72_contract.Named {
+    text: String
+    fn name(self) -> str of self { return self.text }
+}
+pub fn make(text: sink String) -> Box[iface72_contract.Named] { return Box(Text{text: text}) }

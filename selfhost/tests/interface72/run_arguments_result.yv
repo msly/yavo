@@ -1,0 +1,28 @@
+enum Failure { Missing }
+interface Calc {
+    fn add(inout self, n: int, text: sink String, out: inout int) -> int
+    fn part(self, n: int) -> Box[Calc]
+    fn result(self, good: bool) -> int ! Failure
+}
+struct Acc: Calc {
+    n: int
+    fn add(inout self, n: int, text: sink String, out: inout int) -> int {
+        self.n += n + text.len()
+        out += self.n
+        return self.n
+    }
+    fn part(self, n: int) -> Box[Calc] { return Box(Acc{n: self.n + n}) }
+    fn result(self, good: bool) -> int ! Failure {
+        if good { return self.n }
+        return err(Failure.Missing)
+    }
+}
+fn main() {
+    var value: Box[Calc] = Box(Acc{n: 1})
+    var sum = 10
+    println(value.add(2, "abc".toString(), &sum))
+    println(sum)
+    let part = value.part(4)
+    println(part.result(true) catch _ => 0)
+    println(value.result(false) catch _ => -1)
+}

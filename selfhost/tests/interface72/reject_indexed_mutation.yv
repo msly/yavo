@@ -1,0 +1,10 @@
+interface Change { fn change(inout self) }
+struct Number: Change {
+    n: int
+    fn change(inout self) { self.n += 1 }
+}
+fn main() {
+    var values: Vec[Box[Change]] = []
+    values.push(Box(Number{n: 1}))
+    values[0].change()
+}

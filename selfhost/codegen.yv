@@ -379,6 +379,7 @@ fn useMap(g: inout Generator, ty: Type) {
 
 fn dropName(reg: Registry, ty: Type) -> String {
     if ty.kind == .String { return "yv_string_drop".toString() }
+    if ty.kind == .Dyn { return support.join2("sh_drop_dyn_", support.decimal(ty.decl)) }
     if ty.kind == .Box { return support.join2("sh_box_drop_", support.decimal(ty.decl)) }
     if ty.kind == .Map || ty.kind == .Set { return support.join2("sh_map_drop_", mapHelper(ty)) }
     if ty.kind == .Result { return support.join2("sh_result_drop_", support.decimal(ty.decl)) }
@@ -395,6 +396,7 @@ fn dropName(reg: Registry, ty: Type) -> String {
 }
 
 fn cloneName(ty: Type) -> String {
+    if ty.kind == .Dyn { return support.join2("sh_clone_dyn_", support.decimal(ty.decl)) }
     if ty.kind == .Box { return support.join2("sh_box_clone_", support.decimal(ty.decl)) }
     if ty.kind == .Tuple { return support.join2("sh_tuple_clone_", support.decimal(ty.decl)) }
     if ty.kind == .Optional { return support.join2("sh_optional_clone_", support.decimal(ty.decl)) }
@@ -1908,6 +1910,29 @@ fn userCall(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry,
     }
     let concrete = prepareFunction(g, p, ts, &reg, e, index)
     let instance = reg.fnInstances[concrete]
+    return checkedCall(&g, p, ts, &reg, e, instance, concrete, -1, receiver)
+}
+
+fn ifaceMethod(p: Program, ts: Vec[Token], reg: Registry, owner: int, token: int) -> int {
+    for index, instance in reg.ifaceInstances {
+        let f = p.functions[instance.decl]
+        if f.owner == reg.entries[owner].source && ts[f.name].text == ts[token].text { return index }
+    }
+    return -1
+}
+
+// Dynamic calls share the ordinary call checker, including receiver reservation,
+// source-order moves, returned loans, and cleanup on argument early exits.
+fn dynamicCall(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry,
+    e: Expression, owner: int) -> Value {
+    let index = ifaceMethod(p, ts, reg, owner, e.token)
+    if index < 0 { lexer.fail(ts, e.token, "E0010", "the interface has no method with this name") }
+    let instance = reg.ifaceInstances[index]
+    return checkedCall(&g, p, ts, &reg, e, instance, -1, owner, e.left)
+}
+
+fn checkedCall(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry,
+    e: Expression, instance: FnInstance, concrete: int, iface: int, receiver: int) -> Value {
     let f = p.functions[instance.decl]
     var implicit = 0
     if receiver >= 0 { implicit = 1 }
@@ -1923,6 +1948,7 @@ fn userCall(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry,
     let borrowedResult = types.carriesBorrow(reg, result) && f.sourced
     var borrowed = BorrowState{}
     var args = String{}
+    var dynamicVtable = String{}
     var consumed: Vec[Value] = []
     for i in 0..f.paramCount {
         var argId = receiver
@@ -1939,15 +1965,22 @@ fn userCall(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry,
                 operandId = p.expressions[argId].left
             }
             let operand = p.expressions[unparenthesized(p, operandId)]
-            if operand.kind != .Name && operand.kind != .Field { lexer.fail(ts, argToken, "U0001", "only variables and their fields can be passed as inout") }
+            if operand.kind != .Name && operand.kind != .Field {
+                if iface >= 0 && i == 0 { lexer.fail(ts, argToken, "E0014", "an inout dynamic receiver must be a variable or its field") }
+                lexer.fail(ts, argToken, "U0001", "only variables and their fields can be passed as inout")
+            }
             var target = operandPlace(&g, p, ts, &reg, operandId, argToken)
             if receiver >= 0 && i == 0 { target = memberPlaceState(&g, reg, target) }
+            if iface >= 0 && i == 0 { target = ifaceReceiverPlace(&g, target) }
             if target.root >= 0 && g.locals[target.root].element && !g.locals[target.root].mapKey {
                 lexer.fail(ts, argToken, "E0014", "an iterated element is read-only")
             }
             require(reg, ts, argToken, target.ty, expected)
             checkPlaceAccess(&g, ts, target, argToken)
-            args.push(format("&(${target.name})"))
+            if iface >= 0 && i == 0 {
+                args.push(format("(${target.name}).data"))
+                dynamicVtable = format("(${target.name}).vt")
+            } else { args.push(format("&(${target.name})")) }
             let origin = placeBorrow(&g, target)
             if named {
                 let source = Value{ty: target.ty, name: String{}, root: target.root, indexedBorrow: target.indexed,
@@ -1993,7 +2026,10 @@ fn userCall(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry,
             if param.consuming && !types.isCopy(reg, expected) {
                 require(reg, ts, argToken, arg.ty, expected)
                 let taken = takeValue(&g, reg, ts, argToken, arg)
-                args.push(taken.name)
+                if iface >= 0 && i == 0 {
+                    args.push(format("(${taken.name}).data"))
+                    dynamicVtable = format("(${taken.name}).vt")
+                } else { args.push(taken.name) }
                 consumed.push(taken)
                 if types.carriesBorrow(reg, expected) {
                     for held in borrowRoots(g, arg) { g.locks.push(held) }
@@ -2004,7 +2040,10 @@ fn userCall(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry,
                 types.same(types.element(reg, arg.ty), types.element(reg, expected))
             if expected.kind == .Str && arg.ty.kind == .String { args.push(view(arg)) } else if sliceView { args.push(arg.name) } else {
                 require(reg, ts, argToken, arg.ty, expected)
-                args.push(arg.name)
+                if iface >= 0 && i == 0 {
+                    args.push(format("(${arg.name}).data"))
+                    dynamicVtable = format("(${arg.name}).vt")
+                } else { args.push(arg.name) }
             }
             if named {
                 let copyVector = arg.ty.kind == .Vec && types.isCopy(reg, types.element(reg, arg.ty)) &&
@@ -2019,7 +2058,8 @@ fn userCall(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry,
             }
         }
     }
-    let expression = format("sh_fn_${concrete}(${args})")
+    var expression = format("sh_fn_${concrete}(${args})")
+    if iface >= 0 { expression = format("((const sh_vtable_${iface} *)(${dynamicVtable}))->m_${instance.decl}(${args})") }
     releaseLocks(&g, locks)
     while g.inoutLocks.len() > inoutMark { let _ = g.inoutLocks.pop() }
     while g.reservations.len() > reservationMark { let _ = g.reservations.pop() }
@@ -2643,6 +2683,10 @@ fn methodResultType(g: Generator, p: Program, ts: Vec[Token], reg: inout Registr
         let method = methodIn(p, ts, reg.entries[base.decl].source, e.token)
         if method >= 0 { return instanceResult(reg, method) }
     }
+    if base.kind == .Dyn {
+        let method = ifaceMethod(p, ts, reg, base.decl, e.token)
+        if method >= 0 { return reg.ifaceInstances[method].result }
+    }
     return types.primitive(.Unknown)
 }
 
@@ -2776,6 +2820,7 @@ fn methodValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regist
     if receiver.kind == .HeapType { return heapConstructor(&g, p, ts, &reg, e) }
     let receiverTyRaw = receiverType(g, p, ts, &reg, e.left, 0)
     let receiverTy = memberType(reg, receiverTyRaw)
+    if receiverTy.kind == .Dyn { return dynamicCall(&g, p, ts, &reg, e, receiverTy.decl) }
     if receiverTy.kind == .Named {
         let method = methodIn(p, ts, reg.entries[receiverTy.decl].source, e.token)
         if method >= 0 {
@@ -4067,6 +4112,21 @@ fn readReference(g: inout Generator, reg: Registry, value: Value) -> Value {
 
 fn fitValue(g: inout Generator, reg: Registry, ts: Vec[Token], token: int,
     value: Value, expected: Type) -> Value {
+    if expected.kind == .Dyn && value.ty.kind == .Box {
+        let child = types.element(reg, value.ty)
+        if types.implements(reg, child, expected.decl) {
+            let taken = takeValue(&g, reg, ts, token, value)
+            let converted = typedValue(&g, reg, expected,
+                format("(${types.cType(expected)}){ .data = ${taken.name}, .vt = &sh_vtable_${expected.decl}_${child.decl} }"))
+            zeroValue(&g, reg, taken)
+            return converted
+        }
+    }
+    if expected.kind == .Optional && types.element(reg, expected).kind == .Dyn && value.ty.kind == .Box {
+        let fitted = fitValue(&g, reg, ts, token, value, types.element(reg, expected))
+        if types.same(fitted.ty, types.element(reg, expected)) { return wrapOptional(&g, reg, ts, token, expected, fitted) }
+        return fitted
+    }
     if (value.ty.kind == .Ref || value.ty.kind == .RefMut) &&
         types.same(types.element(reg, value.ty), expected) && types.isCopy(reg, expected) {
         let read = derefValue(g, reg, value)
@@ -5134,6 +5194,27 @@ fn memberPlaceState(g: inout Generator, reg: Registry, base: Place) -> Place {
     let borrowed = placeBorrow(&g, source)
     let state = boxBorrow(&g, borrowed)
     var out = memberPlace(g, reg, base)
+    out.sources = state.sources
+    out.origins = state.origins
+    out.ephemeral = state.ephemeral
+    return out
+}
+
+// An inout interface method mutates the heap object, not its dynamic descriptor.
+// Writable Optional pattern aliases therefore grant the same access as Box fields.
+fn ifaceReceiverPlace(g: inout Generator, base: Place) -> Place {
+    let borrowed = placeBorrow(&g, base)
+    let state = boxBorrow(&g, borrowed)
+    var out = Place{ty: base.ty, name: base.name.clone(), mutable: base.mutable,
+        root: base.root, whole: base.whole, indexed: base.indexed, path: base.path.clone(),
+        indirect: base.indirect, boxed: base.boxed, heap: base.heap, sources: base.sources, origins: base.origins, ephemeral: base.ephemeral}
+    if !out.indirect {
+        out.boxed = true
+        if out.root >= 0 && g.locals[out.root].matchBinding == 2 { out.mutable = true }
+    }
+    out.whole = false
+    out.indirect = true
+    out.heap = true
     out.sources = state.sources
     out.origins = state.origins
     out.ephemeral = state.ephemeral
@@ -6418,7 +6499,12 @@ fn knownOptional(reg: Registry, elem: Type) -> Type {
     return types.primitive(.Unknown)
 }
 
-fn declarations(g: inout Generator, reg: Registry) {
+fn declarations(g: inout Generator, p: Program, reg: Registry) {
+    for id, info in reg.entries {
+        if info.kind == .Interface {
+            emit(&g, format("typedef struct sh_dyn_${id} { void *data; const void *vt; } sh_dyn_${id};"))
+        }
+    }
     // Opaque pointer aliases break recursive layout cycles and make const apply
     // to the Box descriptor, including &Box and lifecycle parameter types.
     for ty in reg.unaries {
@@ -6468,6 +6554,7 @@ fn declarations(g: inout Generator, reg: Registry) {
         }
         assert(progress)
     }
+    interfaceDeclarations(&g, p, reg)
     // Every by-value layout precedes all lifecycle prototypes. The prototypes
     // permit indirect cycles such as Node -> Vec[(String, Node)].
     for ty in done { lifecyclePrototype(&g, reg, ty) }
@@ -6568,6 +6655,7 @@ fn checkProtocols(p: Program, ts: Vec[Token]) {
 // belongs to the protocol, so no other type may declare it.
 fn checkDrops(p: Program, ts: Vec[Token]) {
     for i, d in p.types {
+        if d.kind == .Interface { continue }
         var method = -1
         for j in 0..p.functions.len() {
             if method < 0 && p.functions[j].owner == i && ts[p.functions[j].name].text == "drop" { method = j }
@@ -6626,7 +6714,7 @@ pub fn generate(p: Program, ts: Vec[Token], filename: str) -> String {
     var entryInstance = -1
     i = 0
     while i < p.functions.len() {
-        if p.functions[i].genericCount == 0 {
+        if p.functions[i].genericCount == 0 && !p.functions[i].signature {
             let concrete = registerFunctionInstance(p, ts, &reg, i, noArgs, p.functions[i].name, 0)
             if i == entry { entryInstance = concrete }
             let owner = p.functions[i].owner
@@ -6642,6 +6730,8 @@ pub fn generate(p: Program, ts: Vec[Token], filename: str) -> String {
         }
         i += 1
     }
+    registerInterfaces(p, ts, &reg)
+    checkInterfaceImplementations(p, ts, reg)
     i = 0
     while i < reg.fnInstances.len() {
         let instance = reg.fnInstances[i]
@@ -6730,10 +6820,11 @@ pub fn generate(p: Program, ts: Vec[Token], filename: str) -> String {
     let text = take(&g.out)
     emit(&g, "/* Generated by Yavo selfhost (bootstrap subset). */")
     emit(&g, "#include \"yavo_rt.h\"")
-    declarations(&g, reg)
+    declarations(&g, p, reg)
     // All instances and layouts are now known, including callees discovered
     // while checking a recursive body or replaying a loop's borrow state.
     for concrete in 0..reg.fnInstances.len() { emit(&g, support.join2(signature(p, reg, concrete), ";")) }
+    interfaceAdapters(&g, p, ts, reg)
     let comparatorText = take(&g.comparators)
     g.out.push(comparatorText)
     g.out.push(text)
@@ -6939,4 +7030,229 @@ fn mapLifecycle(g: inout Generator, reg: Registry, ty: Type) {
     emit(&g, "}")
     emit(&g, "return m;")
     emit(&g, "}")
+}
+
+// Interface signatures share the resolved parameter pool, but never receive
+// an ordinary function instance or an executable body.
+fn registerInterfaces(p: Program, ts: Vec[Token], reg: inout Registry) {
+    for decl, f in p.functions {
+        if !f.signature { continue }
+        if f.owner < 0 || p.types[f.owner].kind != .Interface {
+            lexer.fail(ts, f.name, "E0001", "an interface signature needs an interface owner")
+        }
+        if !f.hasSelf || f.paramCount == 0 {
+            lexer.fail(ts, f.name, "E0001", "an interface method must have a self parameter")
+        }
+        let first = reg.fnParams.len()
+        let receiver = Type{kind: .Dyn, decl: f.owner, elementKind: .Unknown}
+        reg.fnParams.push(receiver)
+        for i in 1..f.paramCount {
+            let param = p.params[f.paramStart + i]
+            let ty = types.resolveIn(&reg, p, ts, param.ty, -1)
+            if ty.kind == .Unit {
+                lexer.fail(ts, param.name, "U0001", "unit parameters are outside the selfhost subset")
+            }
+            reg.fnParams.push(ty)
+        }
+        let result = types.resolveLocalIn(&reg, p, ts, f.result, -1)
+        types.finishConcreteTypes(&reg, p, ts)
+        let allowed = allowedSources(p, ts, reg, decl, result)
+        reg.ifaceInstances.push(FnInstance{decl: decl, paramStart: first,
+            paramCount: f.paramCount, result: result, allowed: allowed,
+            state: 1, trigger: f.name})
+    }
+}
+
+fn ifaceSignatureText(p: Program, ts: Vec[Token], reg: Registry, index: int) -> String {
+    let instance = reg.ifaceInstances[index]
+    let f = p.functions[instance.decl]
+    var text = support.join3("fn ", ts[f.name].text, "(")
+    for i in 0..f.paramCount {
+        if i > 0 { text.push(", ") }
+        let param = p.params[f.paramStart + i]
+        if param.byRef { text.push("inout ")
+        } else if param.consuming { text.push("sink ") }
+        if i == 0 { text.push("self")
+        } else { text.push(types.describe(reg, ts, reg.fnParams[instance.paramStart + i])) }
+    }
+    text.push(")")
+    if instance.result.kind != .Unit {
+        text.push(" -> ")
+        text.push(types.describe(reg, ts, instance.result))
+    }
+    return text
+}
+
+// Conformance compares the receiver permission, every explicit parameter and
+// the result. Stage0 does not compare returned-borrow source sets: calls
+// through a box use the interface signature's allowed mask.
+fn checkInterfaceImplementations(p: Program, ts: Vec[Token], reg: Registry) {
+    let noArgs: Vec[Type] = []
+    // Match stage0's declaration traversal, including first-error precedence.
+    for pass in 0..2 {
+        var kind: AggregateKind = .Struct
+        if pass == 1 { kind = .Enum }
+        for owner, d in p.types {
+            if d.kind != kind { continue }
+            let info = reg.entries[owner]
+            for implementation in 0..info.implCount {
+                let iface = reg.implementations[info.implStart + implementation]
+                let ifaceOwner = reg.entries[iface].source
+                let at = p.lists[d.implStart + implementation]
+                for requirementIndex, want in reg.ifaceInstances {
+                    let requirement = p.functions[want.decl]
+                    if requirement.owner != ifaceOwner { continue }
+                    let required = ifaceSignatureText(p, ts, reg, requirementIndex)
+                    let method = methodIn(p, ts, owner, requirement.name)
+                    if method < 0 {
+                        var message = support.join5(ts[d.name].text, " declares ",
+                            ts[reg.entries[iface].name].text, " but has no method ", ts[requirement.name].text)
+                        message.push("; add ")
+                        message.push(required)
+                        lexer.fail(ts, at, "E0019", message)
+                    }
+                    let actual = p.functions[method]
+                    let concrete = findFunctionInstance(reg, method, noArgs)
+                    var matches = actual.hasSelf && actual.paramCount == requirement.paramCount && concrete >= 0
+                    if matches {
+                        let got = reg.fnInstances[concrete]
+                        matches = types.same(got.result, want.result)
+                        for parameter in 0..requirement.paramCount {
+                            let a = p.params[actual.paramStart + parameter]
+                            let b = p.params[requirement.paramStart + parameter]
+                            if a.byRef != b.byRef || a.consuming != b.consuming { matches = false }
+                            if parameter > 0 && !types.same(reg.fnParams[got.paramStart + parameter],
+                                reg.fnParams[want.paramStart + parameter]) { matches = false }
+                        }
+                    }
+                    if !matches {
+                        var message = support.join5(ts[d.name].text, ".", ts[actual.name].text,
+                            " does not match ", ts[reg.entries[iface].name].text)
+                        message.push(".")
+                        message.push(ts[requirement.name].text)
+                        message.push("; required ")
+                        message.push(required)
+                        lexer.fail(ts, actual.name, "E0019", message)
+                    }
+                }
+            }
+        }
+    }
+}
+
+// Interface values are declared before ordinary layouts. At this point every
+// method parameter/result layout is complete; only erased callbacks are used.
+fn interfaceParameters(p: Program, reg: Registry, instance: FnInstance) -> String {
+    let method = p.functions[instance.decl]
+    var params = "void *self".toString()
+    for position in 1..method.paramCount {
+        let parameter = p.params[method.paramStart + position]
+        let ty = reg.fnParams[instance.paramStart + position]
+        params.push(format(", ${types.cType(ty)}"))
+        if parameter.byRef { params.push(" *") } else { params.push(" ") }
+        params.push(format("a_${position}"))
+    }
+    return params
+}
+
+fn interfaceDeclarations(g: inout Generator, p: Program, reg: Registry) {
+    for iface in 0..reg.entries.len() {
+        let entry = reg.entries[iface]
+        if entry.kind == .Interface {
+            emit(&g, format("typedef struct sh_vtable_${iface} {"))
+            emit(&g, "void (*drop)(void *);")
+            emit(&g, "void *(*clone)(const void *, uint32_t, uint32_t);")
+            for instance in reg.ifaceInstances {
+                let method = p.functions[instance.decl]
+                if method.owner == entry.source {
+                    let params = interfaceParameters(p, reg, instance)
+                    emit(&g, format("${types.cType(instance.result)} (*m_${instance.decl})(${params});"))
+                }
+            }
+            emit(&g, format("} sh_vtable_${iface};"))
+            emit(&g, format("static void sh_drop_dyn_${iface}(sh_dyn_${iface} *p) {"))
+            emit(&g, "if (p->data) {")
+            emit(&g, format("((const sh_vtable_${iface} *)p->vt)->drop(p->data);"))
+            emit(&g, "p->data = NULL;")
+            emit(&g, "}")
+            emit(&g, "}")
+            emit(&g, format("static sh_dyn_${iface} sh_clone_dyn_${iface}(const sh_dyn_${iface} *p, uint32_t line, uint32_t col) {"))
+            emit(&g, format("sh_dyn_${iface} out = *p;"))
+            emit(&g, format("if (out.data) out.data = ((const sh_vtable_${iface} *)out.vt)->clone(out.data, line, col);"))
+            emit(&g, "return out;")
+            emit(&g, "}")
+        }
+    }
+}
+
+// checkInterfaceImplementations has already checked every nominal pair and
+// ordinary function prototypes precede these thunks. A sink method owns the
+// concrete value; its thunk frees only the allocation that held that value.
+fn interfaceAdapters(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry) {
+    let noArgs: Vec[Type] = []
+    for iface in 0..reg.entries.len() {
+        let entry = reg.entries[iface]
+        if entry.kind == .Interface {
+            for concrete in 0..reg.entries.len() {
+                let ty = Type{kind: .Named, decl: concrete, elementKind: .Unknown}
+                if types.implements(reg, ty, iface) {
+                    let item = types.cType(ty)
+                    emit(&g, format("static void sh_interface_drop_${iface}_${concrete}(void *data) {"))
+                    dropValue(&g, reg, ty, format("(*(${item} *)data)"))
+                    emit(&g, "yv_box_free(data);")
+                    emit(&g, "}")
+                    emit(&g, format("static void *sh_interface_clone_${iface}_${concrete}(const void *data, uint32_t line, uint32_t col) {"))
+                    if types.cloneable(reg, ty) {
+                        emit(&g, format("${item} *out = (${item} *)yv_box_alloc(sizeof(${item}), line, col);"))
+                        let cloned = cloneExpression(reg, ty, format("(*(const ${item} *)data)"), "line", "col")
+                        emit(&g, format("*out = ${cloned};"))
+                        emit(&g, "return out;")
+                    } else {
+                        // The checker rejects container cloning if any interface
+                        // implementation is not cloneable. Keep its unused slot
+                        // well formed without naming an absent concrete helper.
+                        emit(&g, "(void)data;")
+                        emit(&g, "yv_panic(\"P-SYSTEM\", \"this interface implementation cannot be cloned\", line, col);")
+                        emit(&g, "return NULL;")
+                    }
+                    emit(&g, "}")
+                    var slots = format(".drop = sh_interface_drop_${iface}_${concrete}, .clone = sh_interface_clone_${iface}_${concrete}")
+                    for instance in reg.ifaceInstances {
+                        let method = p.functions[instance.decl]
+                        if method.owner == entry.source {
+                            let decl = methodIn(p, ts, reg.entries[concrete].source, method.name)
+                            assert(decl >= 0)
+                            let function = findFunctionInstance(reg, decl, noArgs)
+                            assert(function >= 0)
+                            let receiver = p.params[method.paramStart]
+                            var args = format("*(${item} *)self")
+                            if receiver.byRef { args = format("(${item} *)self") }
+                            for position in 1..method.paramCount { args.push(format(", a_${position}")) }
+                            let call = format("sh_fn_${function}(${args})")
+                            let params = interfaceParameters(p, reg, instance)
+                            let result = types.cType(instance.result)
+                            emit(&g, format("static ${result} sh_interface_method_${iface}_${concrete}_${instance.decl}(${params}) {"))
+                            if receiver.consuming {
+                                if instance.result.kind == .Unit {
+                                    emit(&g, format("${call};"))
+                                    emit(&g, "yv_box_free(self);")
+                                } else {
+                                    emit(&g, format("${result} result = ${call};"))
+                                    emit(&g, "yv_box_free(self);")
+                                    emit(&g, "return result;")
+                                }
+                            } else if instance.result.kind == .Unit {
+                                emit(&g, format("${call};"))
+                            } else {
+                                emit(&g, format("return ${call};"))
+                            }
+                            emit(&g, "}")
+                            slots.push(format(", .m_${instance.decl} = sh_interface_method_${iface}_${concrete}_${instance.decl}"))
+                        }
+                    }
+                    emit(&g, format("static const sh_vtable_${iface} sh_vtable_${iface}_${concrete} = { ${slots} };"))
+                }
+            }
+        }
+    }
 }

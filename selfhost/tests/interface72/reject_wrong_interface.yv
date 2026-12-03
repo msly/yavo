@@ -1,0 +1,8 @@
+interface First { fn read(self) -> int }
+interface Second { fn read(self) -> int }
+struct Number: First + Second { n: int, fn read(self) -> int { return self.n } }
+fn main() {
+    let first: Box[First] = Box(Number{n: 1})
+    let second: Box[Second] = first
+    println(second.read())
+}

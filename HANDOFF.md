@@ -1,10 +1,10 @@
-# Yavo 交接文档（2026-12-03，阶段 B 第十二批：Box 与词法块）
+# Yavo 交接文档（2026-12-03，阶段 B 第十三批：用户接口与动态分派）
 
-**最新交付：** `box71` 已完成具体 Box 的拥有、递归结构、容器集成及独立词法块；原稿接受 326/394（独立源码/模块图 177/224）。实现提交 `44141ed`，本机 Core 114/114、13/13 检查与 C/二进制固定点通过；[CI 47071323125](https://github.com/msly/yavo/actions/runs/47071323125) 三平台种子与 Native 全绿，详见第49节。前批 protocol70 的记录保留在第48节。
+**最新交付：** `interface72` 已实现用户接口、名义方法集检查及 `Box[Interface]` 动态分派；原稿接受 330/394（独立源码/模块图 180/224）。本机 Core 116/116、辅助 13/13、C/二进制固定点及校准 804/0/3 通过，Rust-free 种子 current。平台 CI 在提交后回填，详见第50节及 [交付证据](compiler/validation/interface72-delivery-2026-12-03.json)。前批 Box 与比较协议记录保留在第49、48节。
 
 **2026-12-02 路线调整（先读第36节）：** 目标是摆脱 Rust 依赖。不再等 selfhost 追平 stage0 全部语义才接替（原 SH-3），改为：C 种子 + 锁定 Zig 即可构建编译器（`python3 tools/seed/seed.py build`，见 selfhost/seed/README.md），Rust stage0 冻结为对照裁判，之后在 Yavo 里扩充语言。“比 Rust 便宜”不再是目标。下面第1、10节及 docs/sh3-roadmap.md 中的 SH-3 计划、批次编号和覆盖率目标仅作历史记录；决定见 docs/decisions.md 第十一节。
 
-给下一个会话：先读第49节（最新状态）、第36节（当前路线）和 selfhost/seed/README.md；第2节保留环境信息，第1、35节及历史交付按需查阅。
+给下一个会话：先读第50节（最新状态）、第36节（当前路线）和 selfhost/seed/README.md；第2节保留环境信息，第1、35节及历史交付按需查阅。
 
 ## 1. 一句话状态
 
@@ -839,3 +839,25 @@ YAVO_UPDATE_BASELINE=1 cargo test --locked --offline --test conformance   # 有�
 **提交与 CI。** 实现提交 `44141ed4846b99a14a00cdebe31e27d23ce76f3a` 已推送。[CI 47071323125](https://github.com/msly/yavo/actions/runs/47071323125) 绑定该提交，最终 success：Validation tier、Linux/macOS/Windows 三个 Seed bootstrap、三个 Native 共 **7 项成功**，ASan/UBSan、历史实验、agent evaluation preparation、独立性能共 **4 项按策略跳过**。macOS 种子先排队、随后取得 runner 并成功，三平台种子均已复现。
 
 **下一批。** 实现用户 `interface` 方法集检查与 `Box[Interface]` 动态分派，复用本批的具体拥有/释放机制并增加 vtable、具体值转接口、不同 self 权限与借用返回处理。具体 Box 已具备，动态接口仍是实际缺口；Deque、Heap 泛化、泛型类型的方法以及并发继续保留。
+
+## 50. 阶段 B 第十三批：用户接口与 `Box[Interface]` 动态分派（2026-12-03）
+
+批次标签 `interface72`。用户 `interface` 方法集、struct/enum 的显式实现声明、具体 `Box[T]` 到 `Box[I]` 的拥有权转换及动态调用进入自举编译器。支持只读、inout、sink self，非 self 的普通/sink/inout 参数，借用返回，Box/Result 返回，以及普通泛型函数的 `T: I` 约束。public interface、限定名实现和导入后的动态值沿用模块可见性。实现声明可与 `Drop`、`Eq`、`Ord` 组合。Rust stage0 与 runtime 保持冻结。
+
+**机制。** `Box[I]` 是数据指针与 vtable 指针；转换接管具体 Box 的原分配，不重新分配。每个名义实现生成方法适配、内容析构及 clone 回调。动态调用复用普通调用的参数求值、两阶段 inout 保留、借用来源及提前退出清理。sink self 在后续参数求值前移动：成功时由具体方法清理内容、适配函数只释放外层 Box；后续参数 `try` 失败或 `catch` 块 return 时，由临时值清理原对象，调用不发生。两个紧凑机制探针与 stage0 的输出/诊断一致，包含已求值 owned 参数的逆序清理与 `receiver.modify(receiver.read())`。
+
+**值组合与 clone。** 接口值支持局部、参数、返回值、字段、Vec、Optional、Map；容器 drop 分派到具体实现。容器 clone 为每个元素分配独立内容，能力检查遍历程序内该接口的全部名义实现：未使用的 Drop 实现也会以 U0001 阻断 clone，其他非 clone 类型为 E0001。直接 `Box[I].clone()` 只查接口的方法集。借用返回按接口签名的 `of` 传播；stage0 不比较具体实现与接口的 `of` 集合。泛型推断中的 `len`/`clone` 保留 stage0 的名称规则，未扩展推断边界。
+
+**声明、诊断与边界。** 方法缺失或参数数量、接收者/参数权限、非 self 参数类型、结果类型不符为 E0019；重复方法 E0011，未知接口/方法 E0010，裸接口、无 self、非名义实现转换、接口间互转与泛型约束失败 E0001。只读动态 owner 的 inout 为 E0014，借来的 receiver 调 sink 为 E0401，消费后再用 E0402，视图仍存活时修改 E0102。动态 Vec 下标上的 inout 仍按 stage0 报 E0014；临时 `if let x = values.pop()` 不可直接修改（U0001），具名可写 Optional 的模式借用可用。泛型接口、泛型类型协议声明/方法、Send/Sync 能力组合与并发继续保留既有边界。
+
+**交付验证。** 29 个新合同（run 11 / reject 17 / shared_unsupported 1）及两个模块辅助文件，期望来自冻结 stage0；候选 29/29，正例分配检查通过。`cases.json` 共 1860 项；`interface72` 已加入 `POST_FREEZE_BATCHES`。源码和清单冻结后仅运行一次最终 Core：**116/116**、辅助 **13/13**，C 与二进制固定点通过，回执 `compiler/target/ci/interface72/receipt.json`。`subset_core` 校准 **804/0/3**，无子集越界、异常退出或超时；Rust-free 种子已更新且 current。完整 `compiler/tests/p0/run_interfaces.yv` 输出与 stage0 一致、分配检查无输出。生成 C **2,268,062 B**、二进制 **1,113,560 B**；共享主机采样不作性能趋势结论。
+
+**语料增量。** 622 个原稿与 box71 最终编译器逐字节比较，原先接受的 326 个退出码、诊断与生成 C 均无回归。新增 **4 个路径 / 3 种源码**：`compiler/tests/p0/run_interfaces.yv`、`experiments/coldstart-2026-11-19/programs/T08.yv`、`history/v0.5/yavo-tests/report/fixtures/alloc-unknown.yv`、`yavo-tests/report/fixtures/alloc-unknown.yv`。stage0 接受集合仍为 394，自举接受 **326 → 330**，独立源码/模块图 **177 → 180 / 224**。该 T08 与第五轮固定题组的 T08 是不同程序。
+
+**剩余 64 个首错。** 并发 44（std/sync 29、scope 15），Send/Sync 能力组合 3，Deque 4，Heap 泛化 3，泛型类型的方法 3，另 7 项各 1（Map Id 键、Arena、Map str 键、索引 inout 实参、map 字面量、Set[str]、切片元素类型）。原接口首错中的三个 T-P2p 路径推进到 `Box[Named + Send]`，modules/basic 推进到泛型类型的方法；接口方法集与动态分派不再是原稿首错。
+
+**范围与证据。** Core 变更基线推进到前批已验证的 `0686a3d`，选语义骨架与本批变更；Full 升级规则和历史批次计数不变。没有重跑阶段 C 或 24 份固定交付，历史测量保留。紧凑交付记录为 [interface72-delivery-2026-12-03.json](compiler/validation/interface72-delivery-2026-12-03.json)，本机完整证据在 `compiler/target/ci/interface72/` 与 `compiler/target/interface72*/`。
+
+**提交与 CI。** 本机验收完成；实现提交和三平台 CI 结果在推送后回填。
+
+**下一批。** 优先实现 Deque 与 Heap 泛化，复用当前元素拥有/借用/Drop 与比较机制。它们分别是 4、3 个原稿的首错，完整增量仍以原稿验收为准；泛型类型的方法是下一独立块，并发与 Send/Sync 合并设计。

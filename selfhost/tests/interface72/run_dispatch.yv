@@ -1,0 +1,29 @@
+interface Score {
+    fn score(self) -> int
+    fn shift(inout self, n: int)
+}
+struct Counter: Score {
+    n: int
+    name: String
+    fn score(self) -> int { return self.n }
+    fn shift(inout self, n: int) { self.n += n }
+}
+enum Step: Score {
+    Low
+    High(n: int)
+    fn score(self) -> int {
+        match self {
+            .Low => return 1
+            .High(n) => return n
+        }
+    }
+    fn shift(inout self, n: int) { self = .High(n: n) }
+}
+fn read(value: Box[Score]) -> int { return value.score() }
+fn main() {
+    var first: Box[Score] = Box(Counter{n: 4, name: "owned".toString()})
+    var second: Box[Score] = Box(Step.Low)
+    first.shift(3)
+    second.shift(9)
+    println("${read(first)} ${read(second)}")
+}

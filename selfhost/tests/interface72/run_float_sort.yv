@@ -1,0 +1,18 @@
+interface Measure {
+    fn area(self) -> f64
+    fn name(self) -> str of self
+}
+struct Shape: Measure {
+    area: f64
+    label: String
+    fn area(self) -> f64 { return self.area }
+    fn name(self) -> str of self { return self.label }
+}
+fn main() {
+    var values: Vec[Box[Measure]] = []
+    values.push(Box(Shape{area: 3.0, label: "three".toString()}))
+    values.push(Box(Shape{area: 1.0, label: "one-a".toString()}))
+    values.push(Box(Shape{area: 1.0, label: "one-b".toString()}))
+    values.sortBy((a, b) => a.area().totalCmp(b.area()) == .Less)
+    for value in values { println(value.name()) }
+}

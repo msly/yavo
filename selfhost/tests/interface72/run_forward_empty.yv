@@ -1,0 +1,12 @@
+struct Number: Later { n: int, fn n(self) -> int { return self.n } }
+struct Token: Marker { n: int }
+interface Marker {}
+interface Later { fn n(self) -> int }
+fn main() {
+    let value: Box[Later] = Box(Number{n: 12})
+    println(value.n())
+    var empty: Vec[Box[Marker]] = []
+    empty.push(Box(Token{n: 3}))
+    let copy = empty.clone()
+    println(copy.len())
+}

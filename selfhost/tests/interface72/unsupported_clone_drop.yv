@@ -1,0 +1,16 @@
+interface Read { fn read(self) -> int }
+struct Plain: Read {
+    n: int
+    fn read(self) -> int { return self.n }
+}
+struct UnusedResource: Read + Drop {
+    n: int
+    fn read(self) -> int { return self.n }
+    fn drop(inout self) { println(self.n) }
+}
+fn main() {
+    var values: Vec[Box[Read]] = []
+    values.push(Box(Plain{n: 1}))
+    let copy = values.clone()
+    println(copy.len())
+}

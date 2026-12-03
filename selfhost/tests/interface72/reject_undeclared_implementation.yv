@@ -1,0 +1,6 @@
+interface Read { fn read(self) -> int }
+struct Number { n: int, fn read(self) -> int { return self.n } }
+fn main() {
+    let value: Box[Read] = Box(Number{n: 1})
+    println(value.read())
+}

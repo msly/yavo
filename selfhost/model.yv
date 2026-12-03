@@ -32,6 +32,7 @@ pub enum BasicType {
     F32
     Ordering
     Box
+    Dyn
 }
 
 pub struct TypeRef {
@@ -62,6 +63,7 @@ pub struct ResultRef {
 pub enum AggregateKind {
     Struct
     Enum
+    Interface
 }
 
 pub struct FieldDecl {
@@ -104,6 +106,9 @@ pub struct TypeDecl {
     eqToken: int = -1
     hasOrd: bool = false
     ordToken: int = -1
+    // User interface names, as tokens in Program.lists.
+    implStart: int = 0
+    implCount: int = 0
 }
 
 pub enum ExprKind {
@@ -280,6 +285,8 @@ pub struct Function {
     genericCount: int = 0
     owner: int = -1
     hasSelf: bool = false
+    // An interface requirement has no executable body.
+    signature: bool = false
 }
 
 // One source file of a module program. Its tokens run from firstToken to its

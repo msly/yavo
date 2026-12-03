@@ -38,19 +38,31 @@
 
 本批增加显式 `Eq`/`Ord`、内建 `Ordering`、`f32`/`f64.totalCmp`、用户比较类型进入泛型函数约束、`Vec[用户 Ord]` 稳定排序，以及方法签名和方法体内的 `Self` 类型别名。具名拥有值的比较保留所有权，临时值按既有规则清理；`Drop + Ord` 可以组合。
 
-`Ord + Eq` 同时验证 `cmp` 和 `eq` 的签名，比较运算符优先调用 `cmp`，显式 `.eq()` 仍调用 `eq`。`Ordering` 本身沿用冻结 stage0 的行为：满足 Eq，`<`、`T: Ord` 和 `Vec[Ordering].sort()` 为 E0501；这与 `docs/semantics.md` K2 的 Eq/Ord 描述有差异，已在 `selfhost/README.md` 的 protocol70 一节记录。泛型结构声明协议、动态 `interface` 和 `Box` 留待后续。
+`Ord + Eq` 同时验证 `cmp` 和 `eq` 的签名，比较运算符优先调用 `cmp`，显式 `.eq()` 仍调用 `eq`。`Ordering` 本身沿用冻结 stage0 的行为：满足 Eq，`<`、`T: Ord` 和 `Vec[Ordering].sort()` 为 E0501；这与 `docs/semantics.md` K2 的 Eq/Ord 描述有差异，已在 `selfhost/README.md` 的 protocol70 一节记录。泛型结构声明协议仍在边界之外；具体 `Box` 与动态 `interface` 分别见第十二、十三批。
 
 本批以 `selfhost/tests/protocol70/` 的功能合同验证这些能力，没有新开阶段 C 受试者，也没有新增回放测量列。上表及“活的受试者”一节保留各自冻结编译器的实测结果；本批不据此推断新的首编通过率或修复轮数。功能合同 21/21、本机 Core 108/108 和 13/13 检查通过；622 原稿对比零回归，接受 310→317/394（新增 7 路径、4 种源码）；种子固定点及完整扫描校准 781/0/3 通过。[CI 47064563513](https://github.com/msly/yavo/actions/runs/47064563513) 绑定 `8fc63f6`，三平台种子和 Native 全通过（7 成功、4 策略跳过）。
 
 ## 阶段 B 第十二批：Box 与词法块（box71，2026-12-03）
 
-本批增加具体类型的 `Box[T]`：`Box(value)` 转移拥有权，字段、方法和下标自动投影到堆上内容，支持嵌套 Box、递归结构、泛型替换、深拷贝以及 Optional/Vec/Map 中的拥有与释放。Box 永远非 Copy、没有默认值，禁止保存借用；含用户 `Drop` 的内容按既有析构顺序同步释放，不含用户析构的递归内容使用工作队列回收。独立 `{ ... }` 词法块接通局部变量生命周期和提前退出清理，使完整 `run_box.yv` 的块内析构场景可以运行。用户 `interface` 与 `Box[Interface]` 动态分派仍留待后续。
+本批增加具体类型的 `Box[T]`：`Box(value)` 转移拥有权，字段、方法和下标自动投影到堆上内容，支持嵌套 Box、递归结构、泛型替换、深拷贝以及 Optional/Vec/Map 中的拥有与释放。Box 永远非 Copy、没有默认值，禁止保存借用；含用户 `Drop` 的内容按既有析构顺序同步释放，不含用户析构的递归内容使用工作队列回收。独立 `{ ... }` 词法块接通局部变量生命周期和提前退出清理，使完整 `run_box.yv` 的块内析构场景可以运行。用户 `interface` 与 `Box[Interface]` 动态分派在下述第十三批接入。
 
 新增 `selfhost/tests/box71/` 功能合同 27 个（run 12、reject 13、shared_unsupported 2）。修复 Map 的递归 clone 能力漏检，`Map[String, Box[含 Drop 类型]].clone()` 在前端拒绝，避免生成调用缺失 helper 的 C。622 个原稿的新旧编译器差分零回归；在 stage0 接受的 394 个原稿中，自举编译器接受 **317→326**，新增 9 个路径：`compiler/tests/p0/run_box.yv`、`compiler/tests/p0/run_control.yv`、`experiments/coldstart-2026-11-19/programs/T05.yv`，以及 `T-A3.yv`、`T-E2p.yv` 各自位于 `history/v0.4/yavo-tests/check/`、`history/v0.5/yavo-tests/check/` 和 `yavo-tests/check/` 的三个版本。
 
 本批未重跑 24 份固定交付，也未新增活受试者；上表和 48 份冷启动提交的首编通过率、契约正确率及修复轮数保持各自冻结编译器下的历史测量。
 
 最终本机 Core 114/114、辅助检查 13/13、C 与二进制固定点通过；完整原稿校准 793/0/3，种子已更新且 current。实现提交 `44141ed` 已推送；[CI 47071323125](https://github.com/msly/yavo/actions/runs/47071323125) 的 Validation tier、三平台 Seed bootstrap 与三平台 Native 共 7 项成功，4 项按策略跳过。
+
+## 阶段 B 第十三批：用户接口与动态分派（interface72，2026-12-03）
+
+本批接通用户 `interface`、struct/enum 的名义实现检查、`Box[T]` 到 `Box[I]` 的拥有权转换及 vtable 调用。只读、inout、sink self 共用原有参数求值与借用规则；接口方法可返回借用、Box 或 Result，并支持非 self 的 sink/inout 参数。接口值可进入字段、Vec、Optional、Map；普通泛型函数的 `T: I` 与跨模块 public/限定名实现同步可用。
+
+转换接管具体 Box 的原分配。sink 动态调用先移动接收者，成功时由具体方法析构内容、适配函数释放外层分配；后续参数 `try` 失败或提前 return 时，由调用方临时值清理。容器 clone 检查程序中该接口的全部名义实现，未使用的 Drop 实现也会阻断 clone；动态 Box 自身只有接口声明的方法。泛型接口、泛型类型的方法、Send/Sync 组合及并发仍保留边界。
+
+新增 29 个合同（run 11 / reject 17 / shared_unsupported 1）全部与冻结 stage0 对拍通过。622 个原稿与 box71 比较零回归，自举接受 **326→330/394**；新增 `compiler/tests/p0/run_interfaces.yv`、首轮冷启动 `T08.yv` 和两份 `alloc-unknown.yv`。完整 `run_interfaces.yv` 已构建运行，stdout 与 stage0 相同，分配检查通过。动态 Vec 下标上的 inout 调用按 stage0 拒绝为 E0014。
+
+本批沿用功能合同和原稿验收，没有新增活受试者或重跑 24 份固定交付。这里的首轮冷启动 T08 是原稿语料中的接口程序，与上表第五轮的 T08 不同；原有 48 份活受试者和回放统计维持各自冻结编译器下的测量。
+
+最终本机 Core 116/116、辅助 13/13、C 与二进制固定点通过；完整原稿校准 804/0/3，独立源码/模块图接受 177→180/224，Rust-free 种子 current。实现提交与三平台 CI 在推送后回填；[本批交付证据](../compiler/validation/interface72-delivery-2026-12-03.json)。
 
 ## 诊断质量发现
 
@@ -92,5 +104,5 @@ python3 tools/ci/agent_replay.py --compiler build/seed/yavo
 ## 局限
 
 - 受试者与开发者是同一模型，题目偏小（单文件、单线程，T04 要模块、T06 要线程），首稿在 Rust 编译器下已 24/24 通过，所以 Rust 侧没有区分度；这组题的作用是衡量自举编译器覆盖面的回归，而不是比较语言。
-- 题组固定，未覆盖接口、`Box`、`Deque` 等能力；具体 `Box` 已在第十二批实现，但固定题组不能测出它的体验收益。整数键 Map/Set 在第八批、可变遍历在第九批实现，这组题也没有因此改变得分：用到整数键的 T05 本来就通过，没有题用 `for x in &v`。原稿语料统计在 `selfhost/tests/original-corpus.json` 和 HANDOFF 里按首个阻塞给出；新增能力的 agent 体验需要新题或新的冷启动会话。
+- 题组固定，未覆盖接口、`Box`、`Deque` 等能力；具体 `Box` 和动态接口已分别在第十二、十三批实现，但固定题组不能测出这些功能的体验收益。整数键 Map/Set 在第八批、可变遍历在第九批实现，这组题也没有因此改变得分：用到整数键的 T05 本来就通过，没有题用 `for x in &v`。原稿语料统计在 `selfhost/tests/original-corpus.json` 和 HANDOFF 里按首个阻塞给出；新增能力的 agent 体验需要新题或新的冷启动会话。
 - 修复轮数和“诊断能否一次改对”需要活的受试者，回放测不到；活的受试者只做过一次（4 个会话、同一组题，无模型标识和用量记录），其中 T06 没有等价写法，所以一轮修复率只有 2 个样本，不能当趋势线。

@@ -48,6 +48,9 @@ pub struct Info {
     hasOrd: bool = false
     eqFn: int = -1
     cmpFn: int = -1
+    // Nominal interface ids in Registry.implementations.
+    implStart: int = 0
+    implCount: int = 0
     file: int = 0
     public: bool = false
     template: bool = false
@@ -110,6 +113,8 @@ pub struct Registry {
     environmentArgs: Vec[Type] = []
     namedArgs: Vec[Type] = []
     fnInstances: Vec[FnInstance] = []
+    ifaceInstances: Vec[FnInstance] = []
+    implementations: Vec[int] = []
     fnArgs: Vec[Type] = []
     fnParams: Vec[Type] = []
     resolving: int = 0
@@ -292,7 +297,7 @@ pub fn same(a: Type, b: Type) -> bool {
         return true
     }
     if a.kind != b.kind { return false }
-    if a.kind == .Named || a.kind == .Result || a.kind == .Tuple || a.kind == .StdError { return a.decl == b.decl }
+    if a.kind == .Named || a.kind == .Result || a.kind == .Tuple || a.kind == .StdError || a.kind == .Dyn { return a.decl == b.decl }
     if a.kind == .Map && a.key != b.key { return false }
     if a.kind == .Vec || a.kind == .Optional || a.kind == .Slice || a.kind == .Map || a.kind == .Set || a.kind == .Heap ||
         a.kind == .Ref || a.kind == .RefMut || a.kind == .Box {
@@ -305,7 +310,7 @@ pub fn same(a: Type, b: Type) -> bool {
 // must consult separate predicates, including through anonymous products.
 pub fn isCopy(reg: Registry, ty: Type) -> bool {
     if ty.kind == .String || ty.kind == .Vec || ty.kind == .Map || ty.kind == .Set ||
-        ty.kind == .Heap || ty.kind == .RefMut || ty.kind == .Box { return false }
+        ty.kind == .Heap || ty.kind == .RefMut || ty.kind == .Box || ty.kind == .Dyn { return false }
     if ty.kind == .Named { return reg.entries[ty.decl].copy }
     if ty.kind == .Optional { return isCopy(reg, element(reg, ty)) }
     if ty.kind == .Tuple {
@@ -320,7 +325,7 @@ pub fn isCopy(reg: Registry, ty: Type) -> bool {
 }
 
 pub fn needsDrop(reg: Registry, ty: Type) -> bool {
-    if ty.kind == .String || ty.kind == .Vec || ty.kind == .Map || ty.kind == .Set || ty.kind == .Heap || ty.kind == .Box { return true }
+    if ty.kind == .String || ty.kind == .Vec || ty.kind == .Map || ty.kind == .Set || ty.kind == .Heap || ty.kind == .Box || ty.kind == .Dyn { return true }
     if ty.kind == .Optional { return needsDrop(reg, element(reg, ty)) }
     if ty.kind == .Tuple {
         for index in 0..tupleCount(reg, ty) {
@@ -345,7 +350,7 @@ pub fn hasUserDrop(reg: Registry, ty: Type) -> bool {
 // through the runtime worklist. Visit each nominal node once so Box/Vec edges
 // in recursive types do not recurse forever while deciding that property.
 fn userDropInside(reg: Registry, ty: Type, seen: inout Vec[int]) -> bool {
-    if ty.kind == .Heap { return true }
+    if ty.kind == .Heap || ty.kind == .Dyn { return true }
     if ty.kind == .Named {
         for decl in seen { if decl == ty.decl { return false } }
         seen.push(ty.decl)
@@ -373,33 +378,59 @@ pub fn mayRunUserDrop(reg: Registry, ty: Type) -> bool {
     return userDropInside(reg, ty, &seen)
 }
 
-// True when the first value inside ty that has no clone operation, in stage0's
-// search order, is a type with a user destructor (stage0 reports U0001 there).
-pub fn dropBlocksClone(reg: Registry, ty: Type, depth: int) -> bool {
-    if depth > 32 { return false }
-    if ty.kind == .Named {
-        if reg.entries[ty.decl].hasDrop { return true }
-        for field in 0..reg.entries[ty.decl].fieldCount {
-            let item = fieldOf(reg, ty.decl, field).ty
-            if !cloneable(reg, item) { return dropBlocksClone(reg, item, depth + 1) }
+// Stage0 searches declarations and payloads in source order, sharing one
+// visited set across recursive nominal and dynamic edges. -1 means no blocker;
+// 0 is a non-cloneable builtin and 1 is a user destructor.
+fn cloneBlocker(reg: Registry, ty: Type, seen: inout Vec[int]) -> int {
+    if ty.kind == .Heap || ty.kind == .RefMut { return 0 }
+    if ty.kind == .Named || ty.kind == .Dyn {
+        if ty.kind == .Named && reg.entries[ty.decl].hasDrop { return 1 }
+        var key = ty.decl
+        if ty.kind == .Dyn { key = -1 - key }
+        for old in seen { if old == key { return -1 } }
+        seen.push(key)
+        if ty.kind == .Dyn {
+            // Stage0 registers all struct implementations before enum ones.
+            for pass in 0..2 {
+                var kind: AggregateKind = .Struct
+                if pass == 1 { kind = .Enum }
+                for index in 0..reg.entries.len() {
+                    let concrete = Type{kind: .Named, decl: index, elementKind: .Unknown}
+                    if reg.entries[index].kind == kind && implements(reg, concrete, ty.decl) {
+                        let blocker = cloneBlocker(reg, concrete, &seen)
+                        if blocker >= 0 { return blocker }
+                    }
+                }
+            }
+        } else {
+            for field in 0..reg.entries[ty.decl].fieldCount {
+                let blocker = cloneBlocker(reg, fieldOf(reg, ty.decl, field).ty, &seen)
+                if blocker >= 0 { return blocker }
+            }
         }
-        return false
+        return -1
     }
     if ty.kind == .Vec || ty.kind == .Optional || ty.kind == .Map || ty.kind == .Set || ty.kind == .Box {
-        return dropBlocksClone(reg, element(reg, ty), depth + 1)
+        return cloneBlocker(reg, element(reg, ty), &seen)
     }
     if ty.kind == .Tuple {
         for i in 0..tupleCount(reg, ty) {
-            let item = tupleElement(reg, ty, i)
-            if !cloneable(reg, item) { return dropBlocksClone(reg, item, depth + 1) }
+            let blocker = cloneBlocker(reg, tupleElement(reg, ty, i), &seen)
+            if blocker >= 0 { return blocker }
         }
-        return false
     }
     if ty.kind == .Result {
-        if !cloneable(reg, resultOk(reg, ty)) { return dropBlocksClone(reg, resultOk(reg, ty), depth + 1) }
-        return dropBlocksClone(reg, resultError(reg, ty), depth + 1)
+        let blocker = cloneBlocker(reg, resultOk(reg, ty), &seen)
+        if blocker >= 0 { return blocker }
+        return cloneBlocker(reg, resultError(reg, ty), &seen)
     }
-    return false
+    return -1
+}
+
+// True when stage0's first clone blocker is a user destructor (U0001).
+pub fn dropBlocksClone(reg: Registry, ty: Type, depth: int) -> bool {
+    var seen: Vec[int] = []
+    return cloneBlocker(reg, ty, &seen) == 1
 }
 
 // Nominal fields cannot carry borrows. A read-only Ref points at a value but
@@ -445,6 +476,13 @@ pub fn carriesBorrow(reg: Registry, ty: Type) -> bool {
 pub fn cloneable(reg: Registry, ty: Type) -> bool {
     if ty.kind == .Heap || ty.kind == .RefMut { return false }
     if ty.kind == .Named { return reg.entries[ty.decl].cloneable }
+    if ty.kind == .Dyn {
+        for index in 0..reg.entries.len() {
+            let concrete = Type{kind: .Named, decl: index, elementKind: .Unknown}
+            if implements(reg, concrete, ty.decl) && !reg.entries[index].cloneable { return false }
+        }
+        return true
+    }
     if ty.kind == .Vec || ty.kind == .Optional || ty.kind == .Map || ty.kind == .Set || ty.kind == .Box {
         return cloneable(reg, element(reg, ty))
     }
@@ -484,6 +522,7 @@ pub fn cType(t: Type) -> String {
     if t.kind == .Map || t.kind == .Set { return "yv_map".toString() }
     if t.kind == .Heap { return "yv_heap".toString() }
     if t.kind == .Box { return support.join2("sh_box_", support.decimal(t.decl)) }
+    if t.kind == .Dyn { return support.join2("sh_dyn_", support.decimal(t.decl)) }
     if t.kind == .Named { return support.join2("sh_type_", support.decimal(t.decl)) }
     if t.kind == .Result { return support.join2("sh_result_", support.decimal(t.decl)) }
     if t.kind == .Tuple { return support.join2("sh_tuple_", support.decimal(t.decl)) }
@@ -533,7 +572,9 @@ pub fn tupleElement(reg: Registry, ty: Type, index: int) -> Type {
 pub fn layoutTypes(reg: Registry) -> Vec[Type] {
     var result: Vec[Type] = []
     for i in 0..reg.entries.len() {
-        if !reg.entries[i].template { result.push(Type{kind: .Named, decl: i, elementKind: .Unknown}) }
+        if !reg.entries[i].template && reg.entries[i].kind != .Interface {
+            result.push(Type{kind: .Named, decl: i, elementKind: .Unknown})
+        }
     }
     for i in 0..reg.tuples.len() { result.push(Type{kind: .Tuple, decl: i, elementKind: .Unknown}) }
     for i in 0..reg.results.len() { result.push(Type{kind: .Result, decl: i, elementKind: .Unknown}) }
@@ -585,6 +626,7 @@ pub fn describe(reg: Registry, ts: Vec[Token], t: Type) -> String {
     if t.kind == .Vec { return support.join3("Vec[", describe(reg, ts, element(reg, t)), "]") }
     if t.kind == .Heap { return support.join3("Heap[", describe(reg, ts, element(reg, t)), "]") }
     if t.kind == .Box { return support.join3("Box[", describe(reg, ts, element(reg, t)), "]") }
+    if t.kind == .Dyn { return support.join3("Box[", ts[reg.entries[t.decl].name].text, "]") }
     if t.kind == .Optional { return support.join2("?", describe(reg, ts, element(reg, t))) }
     if t.kind == .Ref { return support.join2("&", describe(reg, ts, element(reg, t))) }
     if t.kind == .RefMut { return support.join2("&inout ", describe(reg, ts, element(reg, t))) }
@@ -1100,12 +1142,32 @@ pub fn namedEnvironment(reg: Registry, ty: Type) -> int {
     return reg.entries[ty.decl].env
 }
 
+// Interface conformance is nominal. A dynamic box does not itself implement
+// its interface and cannot satisfy a generic bound on the concrete payload.
+pub fn implements(reg: Registry, ty: Type, iface: int) -> bool {
+    if ty.kind != .Named { return false }
+    let info = reg.entries[ty.decl]
+    for i in 0..info.implCount {
+        if reg.implementations[info.implStart + i] == iface { return true }
+    }
+    return false
+}
+
+fn protocolDecl(reg: Registry, ts: Vec[Token], token: int) -> int {
+    if ts[token + 1].text == "." { return qualifiedType(reg, ts, token, token + 2) }
+    return lookup(reg, ts, token)
+}
+
 // Satisfying a protocol is independent of whether a particular operator is
 // defined. In particular, Tuple Eq/Ord and bool Ord do not add new operators.
 pub fn boundSatisfied(reg: Registry, ts: Vec[Token], ty: Type, bound: int) -> bool {
     let name = ts[bound].text.trim()
-    if name == "Copy" { return isCopy(reg, ty) }
-    if name != "Eq" && name != "Ord" { return false }
+    let qualified = ts[bound + 1].text == "."
+    if !qualified && name == "Copy" { return isCopy(reg, ty) }
+    if qualified || (name != "Eq" && name != "Ord") {
+        let iface = protocolDecl(reg, ts, bound)
+        return iface >= 0 && reg.entries[iface].kind == .Interface && implements(reg, ty, iface)
+    }
     if ty.kind == .Ordering { return name == "Eq" }
     if ty.kind == .Named {
         let info = reg.entries[ty.decl]
@@ -1133,7 +1195,7 @@ pub fn checkBounds(reg: Registry, p: Program, ts: Vec[Token], start: int, args: 
             let bound = p.lists[param.boundStart + j]
             if !boundSatisfied(reg, ts, args[i], bound) {
                 var code = "E0001"
-                if ts[bound].text == "Eq" || ts[bound].text == "Ord" { code = "E0501" }
+                if ts[bound + 1].text != "." && (ts[bound].text == "Eq" || ts[bound].text == "Ord") { code = "E0501" }
                 lexer.fail(ts, at, code, support.join5("type '", describe(reg, ts, args[i]),
                     "' does not satisfy the bound '", ts[bound].text, "'"))
             }
@@ -1162,11 +1224,15 @@ fn checkTypeParameters(reg: Registry, p: Program, ts: Vec[Token], start: int, co
         for j in 0..param.boundCount {
             let bound = p.lists[param.boundStart + j]
             let name = ts[bound].text.trim()
-            if name == "Send" || name == "Sync" {
+            let qualified = ts[bound + 1].text == "."
+            if !qualified && (name == "Send" || name == "Sync") {
                 lexer.fail(ts, bound, "U0001", "this generic bound is not supported yet")
             }
-            if name != "Copy" && name != "Eq" && name != "Ord" {
-                lexer.fail(ts, bound, "E0010", support.join3("unknown generic bound '", name, "'"))
+            if qualified || (name != "Copy" && name != "Eq" && name != "Ord") {
+                let iface = protocolDecl(reg, ts, bound)
+                if iface < 0 || reg.entries[iface].kind != .Interface {
+                    lexer.fail(ts, bound, "E0010", support.join3("unknown generic bound '", name, "'"))
+                }
             }
         }
     }
@@ -1203,6 +1269,25 @@ fn resolveInner(reg: inout Registry, p: Program, ts: Vec[Token], syn: TypeRef, e
         syn.kind == .Map || syn.kind == .Set || syn.kind == .Slice || syn.kind == .Ref || syn.kind == .Box {
         assert(syn.child >= 0 && syn.child < p.typeArgs.len())
         let child = p.typeArgs[syn.child]
+        if syn.kind == .Box && child.kind == .Named {
+            var iface = -1
+            let qualified = ts[child.name + 1].kind == .Symbol && ts[child.name + 1].text == "."
+            var parameter = false
+            if env >= 0 && !qualified {
+                let binding = reg.environments[env]
+                parameter = typeParameter(p, ts, binding.genericStart, binding.argCount, child.name) >= 0
+            }
+            if !parameter {
+                if qualified { iface = qualifiedType(reg, ts, child.name, child.name + 2)
+                } else { iface = lookup(reg, ts, child.name) }
+            }
+            if iface >= 0 && reg.entries[iface].kind == .Interface {
+                if child.applicationStart >= 0 {
+                    lexer.fail(ts, child.name, "E0001", "an interface does not take type arguments")
+                }
+                return Type{kind: .Dyn, decl: iface, elementKind: .Unknown}
+            }
+        }
         var elem = primitive(.Unknown)
         if syn.kind == .Box && child.kind == .RefMut {
             // Box diagnoses any stored reference as E0301, even though explicit
@@ -1282,6 +1367,9 @@ fn resolveNamed(reg: inout Registry, p: Program, ts: Vec[Token], syn: TypeRef, e
     if decl < 0 {
         lexer.fail(ts, syn.name, "E0010", support.join3("unknown type '", ts[syn.name].text, "'"))
     }
+    if reg.entries[decl].kind == .Interface {
+        lexer.fail(ts, syn.name, "E0001", "an interface is not a value type; use Box[Interface]")
+    }
     var args: Vec[Type] = []
     if syn.applicationStart >= 0 {
         for i in 0..syn.applicationCount {
@@ -1318,6 +1406,9 @@ pub fn resolveLocalIn(reg: inout Registry, p: Program, ts: Vec[Token], syn: Type
 }
 
 pub fn instantiateNamed(reg: inout Registry, p: Program, ts: Vec[Token], decl: int, args: []Type, at: int) -> Type {
+    if reg.entries[decl].kind == .Interface {
+        lexer.fail(ts, at, "E0001", "an interface is not a value type; use Box[Interface]")
+    }
     let source = reg.entries[decl].source
     let d = p.types[source]
     if args.len() != d.genericCount {
@@ -1479,7 +1570,7 @@ pub fn finishConcreteTypes(reg: inout Registry, p: Program, ts: Vec[Token]) {
     var done: Vec[bool] = []
     var pending = 0
     for entry in reg.entries {
-        let skip = entry.template || entry.state != 2
+        let skip = entry.template || entry.state != 2 || entry.kind == .Interface
         done.push(skip)
         if !skip { pending += 1 }
     }
@@ -1557,7 +1648,10 @@ pub fn collect(p: Program, ts: Vec[Token]) -> Registry {
     // Keep each declaration slot stable, but a generic slot is only a name and
     // template identity. It never supplies fields or a runtime layout.
     for i, d in p.types {
-        if reservedType(ts[d.name].text) {
+        let name = ts[d.name].text.trim()
+        let reservedInterface = d.kind == .Interface && (unsupportedType(name) ||
+            name == "Drop" || name == "Eq" || name == "Ord" || name == "Copy" || name == "Send" || name == "Sync")
+        if reservedType(name) || reservedInterface {
             lexer.fail(ts, d.name, "E0011", support.join3("'", ts[d.name].text, "' is a built-in name and cannot be redefined"))
         }
         if d.hasEq || d.hasOrd { reg.userComparisons = true }
@@ -1568,6 +1662,21 @@ pub fn collect(p: Program, ts: Vec[Token]) -> Registry {
             source: i, template: d.genericCount > 0, trigger: d.name,
             hasEq: d.hasEq, hasOrd: d.hasOrd})
     }
+    // Every declaration name is visible before recording nominal conformance.
+    // This also makes forward-declared interfaces available to generic bounds.
+    for i, d in p.types {
+        reg.entries[i].implStart = reg.implementations.len()
+        reg.entries[i].implCount = d.implCount
+        if d.kind == .Interface { reg.entries[i].state = 2 }
+        for j in 0..d.implCount {
+            let token = p.lists[d.implStart + j]
+            let iface = protocolDecl(reg, ts, token)
+            if iface < 0 || reg.entries[iface].kind != .Interface {
+                lexer.fail(ts, token, "E0010", support.join3("unknown interface '", ts[token].text, "'"))
+            }
+            reg.implementations.push(iface)
+        }
+    }
     for d in p.types { checkTypeParameters(reg, p, ts, d.genericStart, d.genericCount) }
     for f in p.functions { checkTypeParameters(reg, p, ts, f.genericStart, f.genericCount) }
     for d in p.types {
@@ -1575,7 +1684,7 @@ pub fn collect(p: Program, ts: Vec[Token]) -> Registry {
     }
     collectStandardResults(p, ts, &reg)
     for i, d in p.types {
-        if d.genericCount == 0 {
+        if d.genericCount == 0 && d.kind != .Interface {
             let empty: Vec[Type] = []
             let _ty = instantiateNamed(&reg, p, ts, i, empty, d.name)
         }

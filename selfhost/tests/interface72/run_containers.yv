@@ -1,0 +1,25 @@
+interface Read { fn read(self) -> int }
+struct Value: Read {
+    n: int
+    fn read(self) -> int { return self.n }
+}
+struct Holder { item: Box[Read], spare: ?Box[Read] }
+fn erased(n: int) -> Box[Read] { return Box(Value{n: n}) }
+fn read(value: Box[Read]) -> int { return value.read() }
+fn main() {
+    let concrete = Box(Value{n: 2})
+    let item: Box[Read] = concrete
+    var values: Vec[Box[Read]] = []
+    values.push(item)
+    values.push(Box(Value{n: 3}))
+    var holder = Holder{item: erased(4), spare: Box(Value{n: 5})}
+    let old = take(&holder.spare)
+    println(holder.spare.isNone())
+    if let value = old { println(value.read()) }
+    var map: Map[String, Box[Read]] = [:]
+    map.set("a".toString(), Box(Value{n: 6}))
+    if let value = map.get("a") { println(value.read()) }
+    for value in values { println(value.read()) }
+    println(holder.item.read())
+    println(read(Box(Value{n: 7})))
+}
