@@ -1,6 +1,6 @@
 # Yavo 交接文档（2026-12-04，阶段 B 第十八批：共享所有权与锁守卫）
 
-**最新交付：** `shared77` 已接通 Rc/Arc/Mutex/Guard、with与透明投影；原稿接受357/394（独立源码/模块图201/224）。本机Core 140/140、辅助13/13、固定点及校准879/0/3通过，Rust-free种子current。实现待提交推送，CI结果随后回填；详见第55节及[交付证据](compiler/validation/shared77-delivery-2026-12-04.json)。第54、53节保留前批记录。
+**最新交付：** `shared77` 已接通 Rc/Arc/Mutex/Guard、with与透明投影；原稿接受357/394（独立源码/模块图201/224）。本机Core 140/140、辅助13/13、固定点及校准879/0/3通过，Rust-free种子current。实现提交 `47421ef` 已推送，[CI 47148844666](https://github.com/msly/yavo/actions/runs/47148844666) 三平台 Seed 与 Native 全通过，共 7 项成功、4 项按策略跳过；详见第55节及[交付证据](compiler/validation/shared77-delivery-2026-12-04.json)。第54、53节保留前批记录。
 
 **2026-12-02 路线调整（先读第36节）：** 目标是摆脱 Rust 依赖。不再等 selfhost 追平 stage0 全部语义才接替（原 SH-3），改为：C 种子 + 锁定 Zig 即可构建编译器（`python3 tools/seed/seed.py build`，见 selfhost/seed/README.md），Rust stage0 冻结为对照裁判，之后在 Yavo 里扩充语言。“比 Rust 便宜”不再是目标。下面第1、10节及 docs/sh3-roadmap.md 中的 SH-3 计划、批次编号和覆盖率目标仅作历史记录；决定见 docs/decisions.md 第十一节。
 
@@ -972,6 +972,6 @@ YAVO_UPDATE_BASELINE=1 cargo test --locked --offline --test conformance   # 有�
 
 **剩余与验证口径。** 剩余 **37路径/23份不同源码**，首错 scope **25**、Channel **8**、能力后缀 **4**。本批未新开活受试者，也未重跑固定24份提交；历史首编和修复次数不改写。Core 基线为58a1267，legacy batch=58与Full升级规则保持。
 
-**提交与 CI。** 本机门禁已完成，实现提交与三平台 CI 结果在推送后回填。
+**提交与 CI。** 实现提交 `47421efa0b84822f5c506117130aebb770f27bf1` 已推送。[CI 47148844666](https://github.com/msly/yavo/actions/runs/47148844666) 绑定该提交，最终 **success**：Validation tier、Linux/macOS/Windows 三个 Seed bootstrap 与三个 Native 共 **7 项成功**；独立 ASan/UBSan、配对性能、agent evaluation preparation、第五轮实验归档共 **4 项按策略跳过**。三平台新种子均已复现。
 
 **下一批。** `threads78` 完成 scope/spawn/Join、结构化 Send/Sync、scope借用固定和整条println锁，完整原稿候选22路径/14份不同源码；之后 Channel 11/7、动态能力4/2。目标包括 run_arena、run_arena_resources、run_arena_sync、run_collections、run_threads、模块Arena与各轮T06。详见[下一批计划](docs/shared77-next-threads.md)及[本批交付证据](compiler/validation/shared77-delivery-2026-12-04.json)。
