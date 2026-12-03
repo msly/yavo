@@ -1,0 +1,11 @@
+struct Wrap[T] {
+    item: T
+    fn bump(inout self) {}
+    fn chain(sink self) -> Self { return self }
+}
+fn make() -> Wrap[int] { return Wrap[int]{item: 1} }
+fn main() {
+    Wrap[int]{item: 1}.bump()
+    make().bump()
+    make().chain().bump()
+}

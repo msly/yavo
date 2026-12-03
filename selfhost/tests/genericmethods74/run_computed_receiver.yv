@@ -1,0 +1,35 @@
+struct Resource: Drop {
+    id: int
+    fn drop(inout self) { println("drop ${self.id}") }
+}
+struct Wrap[T] {
+    item: T
+    tag: int
+    fn read(self) -> int { return self.tag }
+    fn finish(sink self) -> int { return self.tag }
+    fn chain(sink self) -> Self { return self }
+    fn bump(inout self, n: int) { self.tag += n }
+    fn unused() -> T { return "unchecked template" }
+}
+fn make(n: int) -> Wrap[Resource] {
+    println("make ${n}")
+    return Wrap[Resource]{item: Resource{id: n}, tag: n}
+}
+fn factory[T](value: sink T, n: int) -> Wrap[T] {
+    println("factory ${n}")
+    return Wrap[T]{item: value, tag: n}
+}
+fn access(value: inout Wrap[int]) -> &inout Wrap[int] of value {
+    println("access")
+    return &value
+}
+fn main() {
+    println(Wrap[int]{item: 7, tag: 1}.read())
+    println(make(2).read())
+    println(make(3).chain().finish())
+    println(factory[Resource](Resource{id: 4}, 4).finish())
+    println(factory(Resource{id: 5}, 5).read())
+    var local = Wrap[int]{item: 0, tag: 6}
+    access(&local).bump(1)
+    println(local.read())
+}

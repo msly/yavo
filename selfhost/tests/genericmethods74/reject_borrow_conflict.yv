@@ -1,0 +1,11 @@
+struct Wrap[T] {
+    items: Vec[T]
+    fn view(self) -> &T of self { return &self.items[0] }
+    fn push(inout self, value: sink T) { self.items.push(value) }
+}
+fn main() {
+    var wrapped = Wrap[int]{items: [1]}
+    let view = wrapped.view()
+    wrapped.push(2)
+    println(*view)
+}

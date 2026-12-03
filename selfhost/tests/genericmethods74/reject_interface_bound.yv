@@ -1,0 +1,6 @@
+interface Measure { fn measure(self) -> int }
+struct Measured[T: Measure] {
+    value: T
+    fn read(self) -> int { return self.value.measure() }
+}
+fn main() { let _ = Measured[int]{value: 1} }

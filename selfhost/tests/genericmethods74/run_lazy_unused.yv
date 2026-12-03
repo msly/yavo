@@ -1,0 +1,13 @@
+struct Lazy[T] {
+    value: T
+    fn get(self) -> T { return self.value }
+    fn length(self) -> int { return self.value.len() }
+    fn bad(self) -> int { return missing }
+    fn make() -> Self { return Lazy{value: missing} }
+}
+fn main() {
+    let number = Lazy[int]{value: 17}
+    let word = Lazy[String]{value: "hello".toString()}
+    println(number.get())
+    println(word.length())
+}

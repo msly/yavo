@@ -1,0 +1,24 @@
+struct Stack[T] {
+    items: Vec[T]
+    fn push(inout self, value: sink T) { self.items.push(value) }
+    fn pop(inout self) -> ?T { return self.items.pop() }
+    fn keep(sink self) -> Self { return self }
+}
+fn wrap[T](value: sink T) -> Stack[T] {
+    var stack = Stack[T]{items: []}
+    stack.push(value)
+    return stack.keep()
+}
+fn extract[T](value: sink T) -> ?T {
+    var stack = wrap(value)
+    return stack.pop()
+}
+fn main() {
+    println(extract(12) ?? 0)
+    if let word = extract("word".toString()) { println(word) }
+    var nested = wrap[Stack[int]](wrap(8))
+    if let inner = nested.pop() {
+        var copy = inner
+        println(copy.pop() ?? 0)
+    }
+}

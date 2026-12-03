@@ -1,0 +1,13 @@
+struct Repeat[T: Copy] {
+    value: T
+    fn down(self, n: int) -> T {
+        if n > 0 { return self.down(n - 1) }
+        return self.value
+    }
+}
+fn main() {
+    let number = Repeat[int]{value: 42}
+    let flag = Repeat[bool]{value: true}
+    println(number.down(4))
+    println(flag.down(2))
+}

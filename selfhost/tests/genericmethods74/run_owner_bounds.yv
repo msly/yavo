@@ -1,0 +1,33 @@
+interface Measure { fn measure(self) -> int }
+struct Number: Measure {
+    n: int
+    fn measure(self) -> int { return self.n }
+}
+struct Measured[T: Measure] {
+    value: T
+    fn read(self) -> int { return self.value.measure() }
+}
+struct Rank: Ord {
+    value: int
+    fn cmp(self, other: &Rank) -> Ordering {
+        if self.value < other.value { return .Less }
+        if self.value > other.value { return .Greater }
+        return .Equal
+    }
+}
+struct Larger[T: Ord + Copy] {
+    value: T
+    fn best(self, other: T) -> T {
+        if self.value > other { return self.value }
+        return other
+    }
+}
+fn main() {
+    let item = Measured[Number]{value: Number{n: 11}}
+    println(item.read())
+    let ints = Larger[int]{value: 9}
+    let ranks = Larger[Rank]{value: Rank{value: 3}}
+    println(ints.best(4))
+    let best = ranks.best(Rank{value: 6})
+    println(best.value)
+}

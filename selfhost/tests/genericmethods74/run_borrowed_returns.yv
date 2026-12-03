@@ -1,0 +1,19 @@
+struct Bag[T] {
+    items: Vec[T]
+    label: String
+    fn first(self) -> &T of self { return &self.items[0] }
+    fn firstMut(inout self) -> &inout T of self { return &self.items[0] }
+    fn name(self) -> str of self { return self.label }
+}
+fn main() {
+    var ints = Bag[int]{items: [4, 5], label: "ints".toString()}
+    let first = ints.firstMut()
+    *first += 3
+    println(ints.name())
+    let value = ints.first()
+    println(*value)
+    let words = Bag[String]{items: ["alpha".toString()], label: "words".toString()}
+    let word = words.first()
+    println(*word)
+    println(words.name())
+}

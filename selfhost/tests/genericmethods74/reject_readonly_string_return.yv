@@ -1,0 +1,8 @@
+struct Wrap[T] {
+    value: T
+    fn get(self) -> T { return self.value }
+}
+fn main() {
+    let wrapped = Wrap[String]{value: "owned".toString()}
+    let _ = wrapped.get()
+}

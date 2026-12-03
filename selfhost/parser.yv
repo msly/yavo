@@ -1431,7 +1431,6 @@ fn aggregate(s: inout State, ts: Vec[Token]) -> TypeDecl {
             syntax(s, ts, "E0020", "unclosed type declaration")
         }
         if at(s, ts, "fn") || at(s, ts, "pub") {
-            if genericCount > 0 { syntax(s, ts, "U0001", "methods are outside the selfhost subset") }
             let public = eat(&s, ts, "pub")
             let owner = s.types.len()
             var method = parseFunction(&s, ts, owner, name, false)

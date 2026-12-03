@@ -1,0 +1,18 @@
+struct Pair[A: Copy, B: Copy] {
+    a: A
+    b: B
+    fn swapped(self) -> Pair[B, A] { return Pair[B, A]{a: self.b, b: self.a} }
+    fn keep(self) -> Self {
+        let copy: Pair = Pair{a: self.a, b: self.b}
+        return copy
+    }
+    fn fromOther(self, other: &Self) -> A { return other.a }
+}
+fn main() {
+    let p = Pair[int, bool]{a: 7, b: true}
+    let q = p.swapped()
+    let kept = q.keep()
+    println("${kept.a} ${kept.b} ${p.fromOther(&p)}")
+    let r = Pair[bool, int]{a: false, b: 9}.swapped()
+    println("${r.a} ${r.b}")
+}

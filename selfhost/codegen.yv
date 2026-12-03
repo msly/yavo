@@ -1643,12 +1643,14 @@ fn findFunctionInstance(reg: Registry, decl: int, args: []Type) -> int {
 }
 
 fn currentTypeParameter(g: Generator, p: Program, ts: Vec[Token], reg: Registry, token: int) -> Type {
-    if g.instance < 0 { return types.primitive(.Unknown) }
-    let instance = reg.fnInstances[g.instance]
-    let f = p.functions[instance.decl]
-    let parameter = types.typeParameter(p, ts, f.genericStart, f.genericCount, token)
-    if parameter < 0 { return types.primitive(.Unknown) }
-    return reg.fnArgs[instance.argStart + parameter - f.genericStart]
+    if g.env < 0 { return types.primitive(.Unknown) }
+    let env = reg.environments[g.env]
+    let parameter = types.typeParameter(p, ts, env.genericStart, env.argCount, token)
+    if parameter >= 0 { return types.environmentType(reg, g.env, parameter) }
+    if env.selfDecl >= 0 && ts[p.types[env.selfDecl].name].text == ts[token].text {
+        return env.selfType
+    }
+    return types.primitive(.Unknown)
 }
 
 fn registerFunctionInstance(p: Program, ts: Vec[Token], reg: inout Registry,
@@ -1656,16 +1658,31 @@ fn registerFunctionInstance(p: Program, ts: Vec[Token], reg: inout Registry,
     let found = findFunctionInstance(reg, decl, args)
     if found >= 0 { return found }
     let f = p.functions[decl]
-    if args.len() != f.genericCount { lexer.fail(ts, at, "E0001", "wrong number of function type arguments") }
+    let ownerGeneric = f.owner >= 0 && p.types[f.owner].genericCount > 0
+    var parameterStart = f.genericStart
+    var parameterCount = f.genericCount
+    if ownerGeneric {
+        parameterStart = p.types[f.owner].genericStart
+        parameterCount = p.types[f.owner].genericCount
+    }
+    if args.len() != parameterCount { lexer.fail(ts, at, "E0001", "wrong number of function type arguments") }
     // Only a new key consumes the deterministic expansion budgets. Ordinary
     // recursion and mutually recursive calls reuse their reserved signature.
     if reg.fnInstances.len() >= 4096 || depth >= 128 {
         lexer.fail(ts, at, "U0001", "generic expansion exceeds 4096 concrete functions or 128 instance ancestors")
     }
-    types.checkBounds(reg, p, ts, f.genericStart, args, at)
+    types.checkBounds(reg, p, ts, parameterStart, args, at)
+    var env = -1
+    if ownerGeneric {
+        // The receiver determines every owner argument. Reuse the same immutable
+        // environment as its fields, including bare owner and Self substitution.
+        let owner = types.instantiateNamed(&reg, p, ts, f.owner, args, at)
+        env = types.namedEnvironment(reg, owner)
+    } else {
+        env = types.bindEnv(&reg, f.genericStart, args, -1, types.primitive(.Unknown))
+    }
     let argStart = reg.fnArgs.len()
     for arg in args { reg.fnArgs.push(arg) }
-    let env = types.bindEnv(&reg, f.genericStart, args, -1, types.primitive(.Unknown))
     let index = reg.fnInstances.len()
     reg.fnInstances.push(FnInstance{decl: decl, env: env, argStart: argStart, argCount: args.len(),
         paramStart: reg.fnParams.len(), paramCount: f.paramCount, result: types.primitive(.Unknown),
@@ -1910,9 +1927,20 @@ fn userCall(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry,
     if callee.owner >= 0 && p.types[callee.owner].hasDrop && ts[callee.name].text == "drop" {
         lexer.fail(ts, e.token, "E0801", "a drop method is called by the compiler when the value is dropped; write `let _ = value` to drop early")
     }
-    let concrete = prepareFunction(g, p, ts, &reg, e, index)
+    var concrete = -1
+    if receiver >= 0 {
+        let raw = receiverType(g, p, ts, &reg, receiver, 0)
+        let projected = memberType(reg, raw)
+        concrete = prepareMethodInstance(g, p, ts, &reg, e, index, projected)
+    } else {
+        if callee.owner >= 0 && p.types[callee.owner].genericCount > 0 {
+            lexer.fail(ts, e.token, "U0001", "static calls on generic types are outside the stage0 subset")
+        }
+        concrete = prepareFunction(g, p, ts, &reg, e, index)
+    }
     let instance = reg.fnInstances[concrete]
-    return checkedCall(&g, p, ts, &reg, e, instance, concrete, -1, receiver)
+    let pending = Value{ty: types.primitive(.Unknown), name: String{}}
+    return checkedCall(&g, p, ts, &reg, e, instance, concrete, -1, receiver, pending)
 }
 
 fn ifaceMethod(p: Program, ts: Vec[Token], reg: Registry, owner: int, token: int) -> int {
@@ -1930,11 +1958,12 @@ fn dynamicCall(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regist
     let index = ifaceMethod(p, ts, reg, owner, e.token)
     if index < 0 { lexer.fail(ts, e.token, "E0010", "the interface has no method with this name") }
     let instance = reg.ifaceInstances[index]
-    return checkedCall(&g, p, ts, &reg, e, instance, -1, owner, e.left)
+    let pending = Value{ty: types.primitive(.Unknown), name: String{}}
+    return checkedCall(&g, p, ts, &reg, e, instance, -1, owner, e.left, pending)
 }
 
 fn checkedCall(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry,
-    e: Expression, instance: FnInstance, concrete: int, iface: int, receiver: int) -> Value {
+    e: Expression, instance: FnInstance, concrete: int, iface: int, receiver: int, preparedReceiver: Value) -> Value {
     let f = p.functions[instance.decl]
     var implicit = 0
     if receiver >= 0 { implicit = 1 }
@@ -1967,12 +1996,28 @@ fn checkedCall(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regist
                 operandId = p.expressions[argId].left
             }
             let operand = p.expressions[unparenthesized(p, operandId)]
-            if operand.kind != .Name && operand.kind != .Field {
-                if iface >= 0 && i == 0 { lexer.fail(ts, argToken, "E0014", "an inout dynamic receiver must be a variable or its field") }
-                lexer.fail(ts, argToken, "U0001", "only variables and their fields can be passed as inout")
+            var returnedReference = false
+            if receiver >= 0 && i == 0 && !stableReceiverSyntax(p, ts, operandId) {
+                let rawType = receiverType(g, p, ts, &reg, operandId, 0)
+                returnedReference = rawType.kind == .RefMut
+                if !returnedReference {
+                    lexer.fail(ts, argToken, "E0014", "an inout method receiver must be a variable or its field")
+                }
             }
-            var target = operandPlace(&g, p, ts, &reg, operandId, argToken)
-            if receiver >= 0 && i == 0 { target = memberPlaceState(&g, reg, target) }
+            var target = Place{ty: types.primitive(.Unknown), name: String{}, mutable: false, root: -1}
+            if returnedReference {
+                target = receiverPlace(&g, p, ts, &reg, operandId)
+                receiverArgumentConflict(&g, p, ts, e, target)
+            } else {
+                if operand.kind != .Name && operand.kind != .Field {
+                    if receiver >= 0 && i == 0 && (iface >= 0 || operand.kind != .Index) {
+                        lexer.fail(ts, argToken, "E0014", "an inout method receiver must be a variable or its field")
+                    }
+                    lexer.fail(ts, argToken, "U0001", "only variables and their fields can be passed as inout")
+                }
+                target = operandPlace(&g, p, ts, &reg, operandId, argToken)
+                if receiver >= 0 && i == 0 { target = memberPlaceState(&g, reg, target) }
+            }
             if iface >= 0 && i == 0 { target = ifaceReceiverPlace(&g, target) }
             if target.root >= 0 && g.locals[target.root].element && !g.locals[target.root].mapKey {
                 lexer.fail(ts, argToken, "E0014", "an iterated element is read-only")
@@ -2010,7 +2055,10 @@ fn checkedCall(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regist
                     }
                 }
             }
-            var arg = emitExpected(&g, p, ts, &reg, argId, expected)
+            var arg = Value{ty: types.primitive(.Unknown), name: String{}}
+            if receiver >= 0 && i == 0 && preparedReceiver.ty.kind != .Unknown {
+                arg = copyValue(preparedReceiver)
+            } else { arg = emitExpected(&g, p, ts, &reg, argId, expected) }
             if receiver >= 0 && i == 0 { arg = memberValue(&g, reg, arg) }
             if expected.kind != .Ref && expected.kind != .RefMut {
                 arg = derefValue(g, reg, arg)
@@ -2677,7 +2725,15 @@ fn instanceResult(reg: Registry, decl: int) -> Type {
 fn methodResultType(g: Generator, p: Program, ts: Vec[Token], reg: inout Registry, e: Expression, depth: int) -> Type {
     let receiver = p.expressions[e.left]
     if receiver.kind == .Name && localIndex(g, ts, receiver.token) < 0 {
-        if moduleOf(g, reg, ts, receiver) >= 0 { return types.primitive(.Unknown) }
+        let module = moduleOf(g, reg, ts, receiver)
+        if module >= 0 {
+            let function = functionIn(p, ts, module, e.token)
+            if function >= 0 && p.functions[function].public {
+                let concrete = prepareFunction(g, p, ts, &reg, e, function)
+                return reg.fnInstances[concrete].result
+            }
+            return types.primitive(.Unknown)
+        }
         let declared = types.lookup(reg, ts, receiver.token)
         if declared < 0 { return types.primitive(.Unknown) }
         let method = methodIn(p, ts, reg.entries[declared].source, e.token)
@@ -2697,7 +2753,10 @@ fn methodResultType(g: Generator, p: Program, ts: Vec[Token], reg: inout Registr
     let base = memberType(reg, baseRaw)
     if base.kind == .Named {
         let method = methodIn(p, ts, reg.entries[base.decl].source, e.token)
-        if method >= 0 { return instanceResult(reg, method) }
+        if method >= 0 && p.functions[method].hasSelf {
+            let concrete = prepareMethodInstance(g, p, ts, &reg, e, method, base)
+            return reg.fnInstances[concrete].result
+        }
     }
     if base.kind == .Dyn {
         let method = ifaceMethod(p, ts, reg, base.decl, e.token)
@@ -2735,6 +2794,33 @@ fn receiverType(g: Generator, p: Program, ts: Vec[Token], reg: inout Registry, i
         let inner = receiverType(g, p, ts, &reg, e.left, depth + 1)
         if inner.kind == .Ref || inner.kind == .RefMut { return types.element(reg, inner) }
         return types.primitive(.Unknown)
+    }
+    if e.kind == .Construct {
+        // Receiver selection may resolve explicit types; generic argument
+        // inference deliberately keeps the narrower peekType contract.
+        return types.resolveConstructorIn(&reg, p, ts, constructorSyntax(e), g.env)
+    }
+    if e.kind == .Call {
+        var function = -1
+        if e.left < 0 && localIndex(g, ts, e.token) < 0 {
+            function = functionIndex(g, p, ts, e.token)
+        } else if e.left >= 0 && p.expressions[e.left].kind == .Generic {
+            let applied = p.expressions[e.left]
+            let callee = p.expressions[applied.left]
+            if callee.kind == .Name && localIndex(g, ts, callee.token) < 0 {
+                function = functionIndex(g, p, ts, callee.token)
+            } else if callee.kind == .Field {
+                let module = moduleOf(g, reg, ts, p.expressions[callee.left])
+                if module >= 0 {
+                    let candidate = functionIn(p, ts, module, callee.token)
+                    if candidate >= 0 && p.functions[candidate].public { function = candidate }
+                }
+            }
+        }
+        if function >= 0 && p.functions[function].genericCount > 0 {
+            let concrete = prepareFunction(g, p, ts, &reg, e, function)
+            return reg.fnInstances[concrete].result
+        }
     }
     if e.kind == .Method { return methodResultType(g, p, ts, &reg, e, depth) }
     return peekType(g, p, ts, &reg, id, 0)
@@ -2970,6 +3056,22 @@ fn methodValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regist
     if name == "totalCmp" { evaluatedBase = comparisonReceiver(&g, p, ts, &reg, e.left, 0)
     } else { evaluatedBase = emitExpr(&g, p, ts, &reg, e.left) }
     let base = memberValue(&g, reg, evaluatedBase)
+    if base.ty.kind == .Named {
+        let method = methodIn(p, ts, reg.entries[base.ty.decl].source, e.token)
+        if method >= 0 {
+            let f = p.functions[method]
+            if !f.hasSelf { lexer.fail(ts, e.token, "E0001", "this function has no self parameter: call it on the type") }
+            if p.types[f.owner].hasDrop && ts[f.name].text == "drop" {
+                lexer.fail(ts, e.token, "E0801", "a drop method is called by the compiler when the value is dropped")
+            }
+            if p.params[f.paramStart].byRef {
+                lexer.fail(ts, receiver.token, "E0014", "an inout method receiver must be a variable or its field")
+            }
+            let concrete = prepareMethodInstance(g, p, ts, &reg, e, method, base.ty)
+            let instance = reg.fnInstances[concrete]
+            return checkedCall(&g, p, ts, &reg, e, instance, concrete, -1, e.left, base)
+        }
+    }
     if base.ty.kind == .Deque {
         if name == "len" || name == "clone" {
             if e.argCount != 0 { lexer.fail(ts, e.token, "E0012", "this Deque method takes no arguments") }
@@ -6873,7 +6975,7 @@ pub fn generate(p: Program, ts: Vec[Token], filename: str) -> String {
     var entryInstance = -1
     i = 0
     while i < p.functions.len() {
-        if p.functions[i].genericCount == 0 && !p.functions[i].signature {
+        if !functionIsTemplate(p, p.functions[i]) && !p.functions[i].signature {
             let concrete = registerFunctionInstance(p, ts, &reg, i, noArgs, p.functions[i].name, 0)
             if i == entry { entryInstance = concrete }
             let owner = p.functions[i].owner
@@ -7589,4 +7691,31 @@ fn dequeLifecycle(g: inout Generator, reg: Registry, ty: Type) {
     emit(&g, "}")
     emit(&g, "return out;")
     emit(&g, "}")
+}
+
+
+
+// Methods inherit the type arguments of their owner, not fresh method parameters.
+fn functionIsTemplate(p: Program, f: Function) -> bool {
+    return f.genericCount > 0 || (f.owner >= 0 && p.types[f.owner].genericCount > 0)
+}
+
+// receiver is already projected through references/boxes by memberType. No
+// expression is evaluated here; registering its concrete signature is enough.
+fn prepareMethodInstance(g: Generator, p: Program, ts: Vec[Token], reg: inout Registry,
+    e: Expression, decl: int, receiver: Type) -> int {
+    let f = p.functions[decl]
+    if f.owner < 0 || p.types[f.owner].genericCount == 0 {
+        return prepareFunction(g, p, ts, &reg, e, decl)
+    }
+    if receiver.kind != .Named {
+        lexer.fail(ts, e.token, "E0001", "a generic type method requires a concrete receiver")
+    }
+    let owner = reg.entries[receiver.decl]
+    if owner.template || owner.source != f.owner {
+        lexer.fail(ts, e.token, "E0001", "this method does not belong to the receiver's concrete type")
+    }
+    var args: Vec[Type] = []
+    for i in 0..owner.argCount { args.push(types.instanceArgument(reg, receiver, i)) }
+    return registerFunctionInstance(p, ts, &reg, decl, args, e.token, g.instanceDepth + 1)
 }

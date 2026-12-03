@@ -1,0 +1,8 @@
+struct Lazy[T] {
+    value: T
+    fn bad(self) -> int { return missing }
+}
+fn main() {
+    let wrapped = Lazy[int]{value: 1}
+    println(wrapped.bad())
+}

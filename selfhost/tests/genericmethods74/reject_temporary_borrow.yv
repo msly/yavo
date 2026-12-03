@@ -1,0 +1,10 @@
+struct Wrap[T] {
+    item: T
+    text: String
+    fn view(self) -> str of self { return self.text }
+}
+fn make() -> Wrap[int] { return Wrap[int]{item: 1, text: "owned".toString()} }
+fn main() {
+    let view = make().view()
+    println(view)
+}

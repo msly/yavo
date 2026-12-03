@@ -1,0 +1,262 @@
+{
+  "schema": "yavo-selfhost-feature-delivery/1",
+  "batch": "genericmethods74",
+  "stage_b_batch": 15,
+  "date": "2026-12-03",
+  "baseline_commit": "71103343aa268e5bd52c35a0ece558427de7fdea",
+  "sources": {
+    "selfhost/codegen.yv": "418a3ab6836adf93a37cddc17e7832899426aac462cb6d5a96e54bd1d2790a12",
+    "selfhost/digest.yv": "e7c6a6a496bbdcdee401f897032ee9447f1b7f9982e23c1bf9f7e124f4cb68d7",
+    "selfhost/driver.yv": "01f543793f2bce65c2bf04aca0e463a894d1d9336feb0d96b55c335bec647464",
+    "selfhost/lexer.yv": "c6d4e422bde381d1a187ce16eb70f9e7bd4d30dbd05740308d984c9bbf1cf1a1",
+    "selfhost/lexer_test.yv": "1eb1a90a5b8c10fa60fd98c9ecee0bc7994a45108e68ec8acd5062ceb32bfd7b",
+    "selfhost/main.yv": "fcf554007b4dda50dcc0d7ef3e4c57b234878ca0352161a5055fa6001a203be5",
+    "selfhost/model.yv": "a4a5f25a7f1cd9b11c7ca5501ea1ef095e1870b1bb832c1059e80384d9081b5b",
+    "selfhost/parser.yv": "4f538d62136aadbe9a30d0fcce7f0a9f675b1d2d64bde0f9f056f8c37ed69b0b",
+    "selfhost/runtime_source.yv": "21a5f8f7d558d7c6570b2525d4525ede1d75d64e58371b8c8589315d2a18e754",
+    "selfhost/support.yv": "12a4b08856d7b8f1203e95f2d92639a6de7c3be56d35ad964cb0f526868197ce",
+    "selfhost/types.yv": "1e7c1dac5a821848bf1478b38344492d6a877ac5b46174107a047b891059ba83",
+    "selfhost/tests/cases.json": "c6e529051d961690f5c322815ae8ed3c259e19764a8db1fbd44ae4e2b7406940",
+    "tools/ci/validation-policy.json": "fb794ff1a8ebb4354228d68af2121013e8298189ce0e3fd7214b287ca5b8a840",
+    "selfhost/calibrate_subset.py": "14b76d4bdcd3bf9506574ffc57361b52a88708d8f64d886d150ea41799eb0148"
+  },
+  "stage0_sha256": "f07a630f14ef9896a3c6c6195deb921a0b48293ac0ae1280b2ee7e106cab3c01",
+  "rust_stage0_and_runtime_changed": false,
+  "contracts": {
+    "total": 20,
+    "run": 9,
+    "reject": 8,
+    "shared_unsupported": 3,
+    "module_helpers": 2,
+    "oracle": "frozen stage0",
+    "candidate_matches": 20,
+    "final_core_matches": 20,
+    "manifest_total": 1911,
+    "ids": [
+      "genericmethods74_reject_borrow_conflict",
+      "genericmethods74_reject_called_invalid_body",
+      "genericmethods74_reject_interface_bound",
+      "genericmethods74_reject_owned_temporary_inout",
+      "genericmethods74_reject_private_owner",
+      "genericmethods74_reject_readonly_mutation",
+      "genericmethods74_reject_readonly_string_return",
+      "genericmethods74_reject_temporary_borrow",
+      "genericmethods74_run_borrowed_returns",
+      "genericmethods74_run_computed_receiver",
+      "genericmethods74_run_generic_call_chain",
+      "genericmethods74_run_lazy_unused",
+      "genericmethods74_run_modules",
+      "genericmethods74_run_owner_bounds",
+      "genericmethods74_run_recursion",
+      "genericmethods74_run_self_multi_parameters",
+      "genericmethods74_run_stack_instances",
+      "genericmethods74_unsupported_method_type_parameters",
+      "genericmethods74_unsupported_owner_protocol",
+      "genericmethods74_unsupported_static_applied"
+    ]
+  },
+  "core": {
+    "status": "passed",
+    "passed": 107,
+    "failed": 0,
+    "total": 107,
+    "checks_passed": 13,
+    "checks_failed": 0,
+    "checks_skipped": 0,
+    "achieved": "self-hosted-fixed-point",
+    "case_counts": {
+      "panic": 10,
+      "reject": 25,
+      "run": 67,
+      "shared_unsupported": 5
+    },
+    "receipt": {
+      "path": "compiler/target/ci/genericmethods74/receipt.json",
+      "sha256": "e37ba2267b393fe7976a7474b9077a135cc1f00ab0628b4c6c971c0585885bcd"
+    },
+    "inputs_unchanged": true
+  },
+  "original_corpus": {
+    "diff": {
+      "programs": 622,
+      "accepted_by_old": 336,
+      "regressions": [],
+      "regression_count": 0,
+      "changed_rejections": [
+        "compiler/tests/modules/basic/models.yv"
+      ],
+      "changed_rejection_count": 1,
+      "newly_accepted": [
+        "compiler/tests/modules/basic/main.yv",
+        "compiler/tests/p0/run_generics.yv",
+        "experiments/coldstart-2026-11-19/programs/T09.yv"
+      ],
+      "newly_accepted_count": 3,
+      "seconds": {
+        "old": 0.84,
+        "new": 0.82
+      }
+    },
+    "final_compiler_sha256": "8c23cdd704ab085dc68ba3fa343d8c5be48cf4b2af5b2da90111b40fbd897cbd",
+    "coverage": {
+      "sources": 622,
+      "stage0_accepted": {
+        "paths": 394,
+        "unique_entry_bytes": 224,
+        "unique_module_graphs": 224
+      },
+      "selfhost_accepted": {
+        "paths": 339,
+        "unique_entry_bytes": 189,
+        "unique_module_graphs": 189
+      },
+      "stage0_rejected": 228,
+      "blocked": {
+        "paths": 55,
+        "unique_entry_bytes": 35,
+        "unique_module_graphs": 35
+      },
+      "analysis_complete": 394,
+      "unresolved_semantics": 55,
+      "accepted_profile_false_positive_paths": 158
+    },
+    "remaining_first_blockers": {
+      "concurrency": 45,
+      "Send/Sync capability combination": 3,
+      "Map Id keys": 1,
+      "Arena": 1,
+      "Map str keys": 1,
+      "indexed user-method inout receiver": 1,
+      "Map literals": 1,
+      "Set str elements": 1,
+      "slice element type": 1
+    },
+    "runtime_originals": [
+      {
+        "source": "compiler/tests/modules/basic/main.yv",
+        "sha256": "42f5fc95a45d004f329658699208ca692ae4aaeef8f798261e8f2cd70755d167",
+        "stdin": "",
+        "okay": true,
+        "runs": [
+          {
+            "label": "stage0",
+            "exit": 0,
+            "stdout": "Ada 10 8\n",
+            "stderr": ""
+          },
+          {
+            "label": "candidate",
+            "exit": 0,
+            "stdout": "Ada 10 8\n",
+            "stderr": ""
+          }
+        ]
+      },
+      {
+        "source": "compiler/tests/p0/run_generics.yv",
+        "sha256": "56f5b15368fbcbf89aaf7e4c8ffc8703275322de4a4d99b6e2cba10ede826d72",
+        "stdin": "",
+        "okay": true,
+        "runs": [
+          {
+            "label": "stage0",
+            "exit": 0,
+            "stdout": "9\n10\npear\n1.10\nb\ntrue\n1\n1\n1\n2\ny\n1\n7\n-1\nk=2\n3\n1\n",
+            "stderr": ""
+          },
+          {
+            "label": "candidate",
+            "exit": 0,
+            "stdout": "9\n10\npear\n1.10\nb\ntrue\n1\n1\n1\n2\ny\n1\n7\n-1\nk=2\n3\n1\n",
+            "stderr": ""
+          }
+        ]
+      },
+      {
+        "source": "experiments/coldstart-2026-11-19/programs/T09.yv",
+        "sha256": "1a070c442c253aa0a65bfdfcf4cf66a4f76d0d5172c74df438fd687c4e4718d2",
+        "stdin": "([])\n([)]\n{\n}\n",
+        "okay": true,
+        "runs": [
+          {
+            "label": "stage0",
+            "exit": 0,
+            "stdout": "ok\nerror at column 3: expected ']' found ')'\nunclosed '{' at column 1\nerror at column 1: unexpected '}'\n",
+            "stderr": ""
+          },
+          {
+            "label": "candidate",
+            "exit": 0,
+            "stdout": "ok\nerror at column 3: expected ']' found ')'\nunclosed '{' at column 1\nerror at column 1: unexpected '}'\n",
+            "stderr": ""
+          }
+        ]
+      }
+    ]
+  },
+  "calibration": {
+    "passed": 832,
+    "failed": 0,
+    "skipped": 3
+  },
+  "seed": {
+    "current": true,
+    "rust_free_fixed_point": true,
+    "checks": {
+      "c1_equals_c2": true,
+      "s1_equals_s2": true,
+      "s1_run_hello": true,
+      "driver_built_compiler_reproduces_c1": true
+    },
+    "c_sha256": "095bf68c7e6e3821af2c35cb055c83975da03aaf0080c3a94041f5034875d913",
+    "manifest_sha256": "ca4ba6d663a4eed66dd2a378241c1d5f2ec61a9630e07e22fed002bc1332db8d",
+    "compiler_sha256": "ccf863631b5bc4cb89735bd110007de35902e694cd3758f893f1de87187d7385"
+  },
+  "size": {
+    "generated_c_bytes": 2374940,
+    "binary_bytes": 1164968,
+    "source": "final Core artifacts"
+  },
+  "verification_scope": {
+    "completed_core_runs": 2,
+    "interrupted_preflight_runs": 1,
+    "preflight": {
+      "reason": "Trailing empty line in codegen.yv caught by git diff --check; normalize EOF before final source freeze",
+      "interrupted_jobs": [
+        "core",
+        "seed"
+      ],
+      "source_semantics_changed": false
+    },
+    "earlier_core": {
+      "status": "failed",
+      "passed": 106,
+      "failed": 1,
+      "checks_passed": 13,
+      "work": "/data1/workspace/github/workspace/yavo/compiler/target/ci/genericmethods74/run-r9zbv7we",
+      "failed_cases": [
+        {
+          "id": "genericmethods74_unsupported_owner_protocol",
+          "kind": "shared_unsupported",
+          "observed_diagnostics": [
+            "U0001"
+          ],
+          "reference_diagnostics": [
+            "E0019",
+            "U0001"
+          ],
+          "passed": false
+        }
+      ],
+      "reason": "shared_unsupported oracle emitted an additional E0019; isolate the unsupported declaration in the fixture"
+    },
+    "oracle_correction": "Empty Marker interface isolates the unsupported generic-owner declaration; all stage0 errors are U0001. Compiler source and seed unchanged.",
+    "new_live_subjects": 0,
+    "fixed_24_submission_replay_repeated": false,
+    "rust_test_suites": "required CI only; Rust implementation unchanged",
+    "local_metrics_repeated": false
+  },
+  "ci": {
+    "status": "not_started"
+  }
+}

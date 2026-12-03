@@ -1,0 +1,14 @@
+use gm74_contract
+pub struct Number: gm74_contract.Measure {
+    value: int
+    fn measure(self) -> int { return self.value }
+}
+pub struct Wrap[T: gm74_contract.Measure] {
+    value: T
+    fn read(self) -> int { return self.value.measure() }
+    fn keep(sink self) -> Self { return self }
+}
+struct Hidden[T] {
+    value: T
+    fn read(self) -> int { return 1 }
+}

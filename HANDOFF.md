@@ -1,10 +1,10 @@
-# Yavo 交接文档（2026-12-03，阶段 B 第十四批：Deque 与通用 Heap）
+# Yavo 交接文档（2026-12-03，阶段 B 第十五批：泛型结构方法）
 
-**最新交付：** `collections73` 已实现 Deque、通用 Heap 与保存的比较闭包环境；原稿接受 336/394（独立源码/模块图 186/224）。本机 Core 125/125、辅助 13/13、C/二进制固定点及校准 823/0/3 通过，Rust-free 种子 current。实现提交 `c34140f` 已推送，[CI 47085695291](https://github.com/msly/yavo/actions/runs/47085695291) 三平台 Seed 与 Native 全通过；详见第51节及 [交付证据](compiler/validation/collections73-delivery-2026-12-03.json)。前批动态接口、Box 与比较协议记录保留在第50、49、48节。
+**最新交付：** `genericmethods74` 已实现泛型 struct 的普通方法、接收者驱动实例化与计算 receiver 单次求值；原稿接受 339/394（独立源码/模块图 189/224）。本机 Core 107/107、辅助 13/13、C/二进制固定点及校准 832/0/3 通过，Rust-free 种子 current。实现待提交推送，CI 结果随后回填；详见第52节及 [交付证据](compiler/validation/genericmethods74-delivery-2026-12-03.json)。前批集合、动态接口记录保留在第51、50节。
 
 **2026-12-02 路线调整（先读第36节）：** 目标是摆脱 Rust 依赖。不再等 selfhost 追平 stage0 全部语义才接替（原 SH-3），改为：C 种子 + 锁定 Zig 即可构建编译器（`python3 tools/seed/seed.py build`，见 selfhost/seed/README.md），Rust stage0 冻结为对照裁判，之后在 Yavo 里扩充语言。“比 Rust 便宜”不再是目标。下面第1、10节及 docs/sh3-roadmap.md 中的 SH-3 计划、批次编号和覆盖率目标仅作历史记录；决定见 docs/decisions.md 第十一节。
 
-给下一个会话：先读第51节（最新状态）、第36节（当前路线）和 selfhost/seed/README.md；第2节保留环境信息，第1、35节及历史交付按需查阅。
+给下一个会话：先读第52节（最新状态）、第36节（当前路线）和 selfhost/seed/README.md；第2节保留环境信息，第1、35节及历史交付按需查阅。
 
 ## 1. 一句话状态
 
@@ -887,3 +887,27 @@ YAVO_UPDATE_BASELINE=1 cargo test --locked --offline --test conformance   # 有�
 **提交与 CI。** 实现提交 `c34140f94c5c52b4a4da65d70546ef76fd1a4443` 已推送。[CI 47085695291](https://github.com/msly/yavo/actions/runs/47085695291) 绑定该提交，最终 **success**：Validation tier、Linux/macOS/Windows 三个 Seed bootstrap 与三个 Native 共 **7 项成功**；独立 ASan/UBSan、配对性能、agent evaluation preparation、第五轮实验归档共 **4 项按策略跳过**。三平台新种子均已复现。
 
 **下一批。** 优先接通泛型 struct 的普通方法：原稿阻塞为 `compiler/tests/modules/basic/main.yv`、`compiler/tests/p0/run_generics.yv` 和 `experiments/coldstart-2026-11-19/programs/T09.yv`。按接收者实例化 owner 的类型环境并复用现有函数实例缓存；方法自己的类型参数、泛型类型声明 Drop/Eq/Ord/interface 仍按冻结 stage0 的边界处理。具体入口为 generate 的惰性模板分类、registerFunctionInstance 的 owner 实参绑定、userCall/methodResultType/receiverType 的具体签名取得，以及 currentTypeParameter 的 owner 环境查找；计算得到的 receiver 必须只求值一次，不扩大全局 peekType。只读设计在本机 `compiler/target/collections73/next-generic-methods.md`，尚未实现。并发与 Send/Sync 留作联合实现，避免只放开语法而缺失线程安全能力检查。
+
+## 52. 阶段 B 第十五批：泛型结构的普通方法（2026-12-03）
+
+批次标签 `genericmethods74`。泛型 struct 内的普通 self / inout self / sink self 方法按具体接收者实例化，支持多类型参数、方法参数与结果中的 T、Self 与裸 owner 名、方法链、递归、泛型函数内调用、借用返回及模块导出。原有非泛型方法路径保留，Rust stage0 与 runtime 未改。
+
+**实例化机制。** 解析器移除 generic owner 的方法 blanket U0001；所有 owner-generic 方法进入惰性模板分类，包含无 self 的静态声明。缓存键为 `(methodDecl, ownerArgs)`，实参只从具体接收者取得，复用 owner 的 namedEnvironment、TypeEnvironment.selfDecl/selfType 以及现有 fnInstances 工作队列。先登记签名再检查正文，递归复用同一实例；未调用的错误正文不会提前报错。普通调用、borrow 来源和 drop 沿用具体类型规则，运行时不新增泛型字典或 vtable。
+
+**计算接收者。** receiverType 可查询显式泛型构造、泛型工厂及具体方法结果；全局 peekType 仍保留冻结 stage0 的推断边界。无法静态判定的 receiver 求值一次后，把完整 Value 的临时、owner、借用来源状态传入 checkedCall，readonly/sink 调用共用移动与提前退出清理。返回 `&inout` 的 Call/Paren/Field 接收者复用 receiverPlace 和参数冲突检查；拥有型临时调用 inout 为 E0014，临时 owner 的借用逃逸为 E0305。普通具名 receiver 的两阶段保留规则不变。
+
+**模块与边界。** 导出的 pub owner，其方法无需再单独标 pub；私有 owner 为 E0010。方法自身的类型参数、泛型 owner 的协议声明、泛型 enum/interface 仍 U0001；泛型 owner 的静态调用也保留 U0001。冻结 stage0 对裸 owner 静态调用会读到占位签名，零实参可能不执行正文，本批不把该路径实例化为可用功能。用户方法的结果和显式泛型构造没有加入全局实参推断；`wrap(wrap(8))` 仍需写外层类型实参。索引位置的普通函数 inout/用户方法 inout 保留既有子集边界。
+
+**合同。** 新增 20 项：run 9 / reject 8 / shared_unsupported 3，另 2 个模块辅助文件；无旧合同升级，主清单 1911 项，已加入 POST_FREEZE_BATCHES。覆盖 Stack 的 int/String/Drop 多实例、Self/裸 owner、多参数换实例、同实例递归、惰性错误正文、拥有权/借用、计算 receiver 单次求值、owner bounds 与模块可见性。候选 20/20，9 个运行合同分配检查通过。
+
+**最终验证。** Core **107/107**、辅助 **13/13**，C 与二进制固定点通过；本批 20 项合同全部通过，完整校准 **832/0/3**，原稿无子集越界、异常退出或超时。Rust-free 种子已更新且 current；生成 C **2,374,940 B**、二进制 **1,164,968 B**，尺寸直接读取最终 Core 产物，本机未重复额外性能采样。
+
+**语料增量。** 622 个原稿中，原先接受的 336 个退出码、诊断与生成 C 均不变。新增 `compiler/tests/modules/basic/main.yv`、`compiler/tests/p0/run_generics.yv`、`experiments/coldstart-2026-11-19/programs/T09.yv`，三份完整原稿均与 stage0 运行对拍通过并启用分配检查；括号检查器使用合法、错配、未闭合和多余闭合输入。modules/basic 输出 Ada 10 8；run_generics 的既有期望输出保持一致。
+
+**覆盖与剩余。** stage0 接受集合仍为 394，自举接受 **336 → 339/394**，独立源码/模块图 **186 → 189/224**。剩余 **55** 个首错：并发 **45**（std/sync 29、scope 16），Send/Sync 能力组合 **3**；另 7 项各 1 为 Map Id 键、Arena、Map str 键、索引用户方法 inout 接收者、map 字面量、Set[str]、切片元素类型。泛型类型的方法不再是原稿首错。
+
+**验证范围与修正记录。** Core 选择语义骨架与本批变更，基线为已验证的 `7110334`；Full 升级规则与 legacy batch=58 保持不变。首次启动在发现源码尾部多余空行后中止，规范 EOF 后冻结输入；首个完整 Core 为 106/107、辅助 13/13，唯一失败来自 shared_unsupported 夹具同时产生 stage0 的 U0001 与 E0019，随后收窄该夹具并重新完成最终门禁。编译器实现未因该分类修正而变化，种子无需重建。本批没有新开活受试者、没有重跑第五轮固定 24 份提交，Rust 回归由必需 CI 执行。交付记录为 [genericmethods74-delivery-2026-12-03.json](compiler/validation/genericmethods74-delivery-2026-12-03.json)，本机原始证据保存在 `compiler/target/ci/genericmethods74/` 与 `compiler/target/genericmethods74*/`。
+
+**提交与 CI。** 本机门禁已完成，实现提交与三平台 CI 结果在推送后回填。
+
+**下一批。** 以 Map[str,V] / Set[str] 与非空 Map 字面量为主线，同批补齐拥有型 tuple Slice，独立接入索引用户方法的 inout receiver。实际候选是 run_closures、run_maps、run_sets、首轮冷启动 T01 和 run_index_methods；前两项共享借用键与 storeBorrow 链路，字面量复用临时 owner 清理，索引接收者复用 placeOf/receiverArgumentConflict。Arena/Id 另批：Id[T] 需要保留完整键类型身份，run_arena 还含 Rc 与 scope/spawn；无并发的直接目标是 run_arena_drops。只读接入笔记在本机 `compiler/target/genericmethods74/next-nonthread.md`，上述功能尚未实现。

@@ -26,9 +26,9 @@ future acceptance. [SH-3 exit checklist](../docs/sh3-roadmap.md).
 The compiler sources were rewritten into a *bootstrap dialect*: a strict
 subset of the stage0 language that the compiler itself implements (see
 [decision 20–24](../docs/decisions.md)). It is not yet the default compiler:
-stage0 accepts far more of the language (general owned Optionals,
-mutable/reference iteration, generic methods, broader Map/Set APIs,
-first-class closure values and threads).
+stage0 accepts more of the language, including broader container/Optional
+compositions, remaining Map/Set forms, Arena, Send/Sync capability combinations
+and threads.
 Batch 49 adds a native ordinary `build`/`run` entrypoint in Yavo, using the
 already-installed locked backend and an embedded runtime header. Seven public
 system interfaces cover environment values, host identity, temporary directories,
@@ -738,7 +738,7 @@ diagnostic data and multi-error recovery remain future work.
 | Enums | User enums with zero, one or multiple Copy/owned payload fields; qualified/context-inferred cases, positional/named/mixed arguments evaluated in source order, nominal type checks, recursive display and shared nested match; zero-payload enums support equality/inequality, payload enums need an explicit Eq/Ord protocol for comparison |
 | Literals | Decimal, hexadecimal, binary and octal integers with supported separators, decimal `f64`/`f32` literals (fraction and/or exponent), including negative `INT64_MIN`; contextual byte-range integers, single-quoted ASCII byte literals and seven escapes, booleans, unit, non-interpolated UTF-8 strings with supported escapes and NUL; vector literals with contextual or first-element type inference |
 | Functions | Typed parameters and supported return types, forward calls and recursion; ordinary owned parameters borrow read-only; sink parameters take ownership of supported owning types while Copy inputs remain copies; inout with `&variable`/`&variable.field`; borrowed str/Vec[str]/slice returns require `of` sources and cannot name sink parameters |
-| Methods | `fn` members of non-generic structs and enums (`pub fn` for export): `self` (read-only), `inout self`, `sink self` and static functions; `recv.m(args)` and `Type.f(args)` (also `module.Type.f(args)`), `self` as a reserved word inside methods; user methods win over builtin names; an `inout self` receiver is reserved two-phase while the arguments run (reads allowed, writes/views into it are E0403); generic methods, methods of generic types and concrete indexed `inout` receivers are U0001; dynamic indexed `inout` receivers are E0014 |
+| Methods | `fn` members of structs (including generic structs) and non-generic enums: read-only `self`, `inout self`, `sink self`; a method of an exported `pub` type needs no additional `pub` marker. Generic-owner methods are instantiated from the receiver's type arguments, including `Self` and bare owner names. Non-generic owners also support static `Type.f(args)` / `module.Type.f(args)` calls. User methods win over builtin names; ordinary named inout receivers use two-phase reservations. Method-owned type parameters, static calls on generic owners and concrete indexed inout receivers remain U0001; dynamic indexed inout receivers remain E0014 |
 | Floats | `f64` and `f32`: decimal literals with `.digit` and/or an exponent (an integer literal takes the float type of its context or neighbour), `+ - * /`, unary minus, IEEE comparisons, `+= -= *= /=`, conversions `f64(x)`/`f32(x)`/`int(f)`/`i8(f)` (float to integer truncates and panics P-FLOAT-CONVERT when NaN or out of range), `min`/`max`/`abs`, `${x}` and `${x:.N}`, `std/math` (`sqrt floor ceil round pow`, `math.pi`, `math.e`), `s.parseFloat()` as `?f64`, floats in struct/enum fields, defaults, Vec, slices, parameters and returns; `%`, bit operations, mixed int/float operands and `f32` with `f64` are E0001, floats as Map keys, Set elements, `sort`/`contains` or `T: Ord` are E0501; same-precision `totalCmp` returns Ordering and supports float sorting through `sortBy` |
 | Closures | Closure literals `(a, b) => expr`, `(a: T) => { ... }` as the argument of `v.sortBy(...)`, `m.update(key, init, ...)` and `Heap.by`; typed or untyped parameters, expression or block bodies, read-only captures of outer locals (borrowed by sortBy/update, saved by Heap.by with Copy snapshots and owned moves); `sortBy` is a stable sort whose closure says whether `a` goes before `b`, including `a.totalCmp(b) == .Less`; `Map[String, int/bool/byte].update` starts a missing key at `init` and then applies the closure; first-class stored/returned/passed-by-name closure values and bodies that redeclare an outer captured name are U0001 |
 | Comparison protocols | Explicit `Eq`/`Ord` on non-generic structs and enums, checked `eq`/`cmp` signatures, comparison operators, generic Eq/Ord function bounds and stable `Vec[T].sort()` for user Ord; `Self` in method parameter, result and local type annotations; builtin Ordering has `.Less`, `.Equal`, `.Greater`, equality, match and display; generic protocol declarations remain U0001 |
@@ -962,6 +962,71 @@ every method site), so a rejected program names what to rewrite. Fixture cases
 may pin this with a `message` substring that `bootstrap.py` checks on the
 candidate's first diagnostic.
 
+### Methods of generic structs (phase B batch 15, genericmethods74)
+
+Ordinary methods of a generic struct are instantiated from the concrete
+receiver. `Stack[int]` and `Stack[String]` share their source declaration and
+receive separate concrete signatures and bodies. The method environment binds
+the owner's type parameters, `Self`, and the bare owner name; parameter and
+return types, local annotations and constructors all use that same instance.
+Repeated and recursive calls reuse the existing function instance. Methods of
+an exported `pub` type are callable across modules without marking each method
+`pub` separately.
+
+```yv
+struct Stack[T] {
+    items: Vec[T]
+    fn push(inout self, value: sink T) { self.items.push(value) }
+    fn pop(inout self) -> ?T { return self.items.pop() }
+    fn size(self) -> int { return self.items.len() }
+}
+fn main() {
+    var words = Stack[String]{items: []}
+    words.push("hello".toString())
+    println(words.pop() ?? "empty".toString())
+}
+```
+
+Methods retain the existing receiver modes: read-only `self`, writable
+`inout self`, and consuming `sink self`. Argument ownership and borrowed returns
+such as `str of self` use the concrete signature. Methods can be called from
+generic functions, on fields and boxed values, and in chains whose intermediate
+result is another concrete instance. Computed receivers are evaluated once;
+owned temporaries support read-only and sink methods, while an inout method on
+an owned temporary is E0014. A call returning `&inout T` may supply a writable
+receiver while retaining its original borrow sources. Concrete indexed inout
+user-method receivers remain U0001; dynamic indexed inout remains E0014.
+
+A generic owner's methods are checked only when instantiated. This also keeps
+unused declarations without self as templates: their bodies are not type-checked
+or emitted. A read-only method that returns a field of type T can therefore work
+for a Copy instance and report E0401 when called for an owned instance that
+would move the field out of borrowed self. Declaration-level errors, such as
+duplicate methods or an undeclared Drop method, still apply to unused templates.
+The extra type information used to select a method does not broaden generic
+function argument inference; explicitly applied constructors and user-method
+results retain the frozen stage0 `peek_ty` boundary.
+
+Methods with their own type parameters, generic enums/interfaces, static calls
+on generic owners, and generic structs declaring Drop/Eq/Ord/interface protocols
+remain U0001. Declaring an unused static method does not make its template
+callable. A generic struct may still contain an ordinary Drop type or constrain
+its parameters with Copy, Eq, Ord or an interface; these use the existing
+concrete capabilities and bounds.
+
+The compact contract in `tests/genericmethods74/` contains twenty entries:
+nine run, eight reject and three shared unsupported, bringing the manifest to
+1,911 entries. The generic-owner protocol contract uses an empty marker
+interface to isolate the unsupported declaration; every error in the three
+shared-unsupported contracts is U0001. The candidate matches all twenty
+contracts against frozen stage0. The three target originals—`compiler/tests/modules/basic/main.yv`,
+`compiler/tests/p0/run_generics.yv`, and
+`experiments/coldstart-2026-11-19/programs/T09.yv`—also match stage0 when run
+with allocation checks. In the 622-original comparison, all 336 previously
+accepted originals emit byte-for-byte unchanged C, and three additional
+originals are accepted. These are original-program checks, not new cold-start
+subject measurements.
+
 ### Deque and saved Heap comparators (phase B batch 14, collections73)
 
 `use std/collections` enables `Deque[T]` and `Heap[T]` for supported non-unit
@@ -1041,8 +1106,9 @@ exclusive-reference receivers, and dynamic interface elements. Expected output
 and first diagnostic codes come from frozen stage0; all twelve oracle run cases
 pass allocation checks. Seven original batch48 Heap cases are promoted in place
 from unsupported to run, retaining their IDs, paths and source bytes. The batch
-therefore registers 31 new contracts plus seven promotions; the manifest has
-1,891 entries. Final validation results are recorded in HANDOFF section 51.
+therefore registered 31 new contracts plus seven promotions; its delivery
+manifest had 1,891 entries. Final validation results are recorded in HANDOFF
+section 51.
 
 ### User interfaces and dynamic Box dispatch (phase B batch 13, interface72)
 
@@ -1109,9 +1175,10 @@ is E0102.
 The stage0 receiver restrictions remain: dynamic inout calls through a Vec index
 are E0014, and mutation through a temporary `if let x = values.pop()` binding is
 U0001. A named writable Optional may instead provide a mutable pattern borrow.
-Generic type protocol declarations, generic methods and methods of generic types
-remain outside this batch. Send/Sync capability combinations such as
-`Box[I + Send]` and concurrency remain U0001.
+Ordinary methods of generic structs are provided by genericmethods74 above.
+Generic type protocol declarations, methods with their own type parameters,
+Send/Sync capability combinations such as `Box[I + Send]`, and concurrency
+remain U0001.
 
 The compact contract in `tests/interface72/` has eleven run cases, seventeen
 reject cases and one shared-unsupported clone case. It covers enum dispatch,
@@ -1206,8 +1273,9 @@ Non-generic structs and enums can declare `: Eq`, `: Ord`, or a `+` combination
 with each other and `Drop`. `Eq` requires `fn eq(self, other: &Self) -> bool`;
 `Ord` requires `fn cmp(self, other: &Self) -> Ordering`. The concrete owning type
 may replace `Self`. Method signatures, result types and method-local type
-annotations now resolve `Self` in the declaring type's module. Generic methods
-and methods of generic structs retain their existing U0001 boundary.
+annotations resolve `Self` in the declaring type's module. Ordinary methods of
+generic structs are provided by genericmethods74 above; methods with their own
+type parameters remain U0001.
 
 `Ord` supplies all six comparison operators; `==` and `!=` test whether `cmp`
 returns `.Equal`. An explicit `Ord + Eq` declaration validates both methods,
@@ -1902,7 +1970,7 @@ The principal remaining U0001 boundaries are:
 | Tuples and aggregate layout | Nested or borrowed/container/Optional tuple elements, owned named tuple elements, tuple fields/Result combinations and destructuring outside their admitted shapes; aggregate fields with Optional/Tuple/Result payloads retain their separate limits; Deque/Heap element and field ownership is supported |
 | Owning Optionals | Vec/Map/Set/borrowed-str/unit payloads and other compositions retain their separately documented boundaries; inferred named aliases of an existing owning payload and while-let over an existing owning Optional; Deque/Heap payload ownership follows collections73 |
 | Collections and callbacks | Deque/Heap APIs not provided by stage0, Heap clone/default and Deque default; first-class stored/returned/passed-by-name closure values, closures as arguments of anything but `sortBy`/`Map.update`/`Heap.by`, redeclaring an outer captured name inside a closure, and separately documented Map.update limits; saved Heap captures carrying borrows are E0307 |
-| Broader language | Other collection APIs, imports after other items, Result fields/nesting, direct standard Error/Utf8Error Vec/Optional/tuple storage, qualified standard-error payload construction, arrow catch, generic methods and methods of generic types, generic structs declaring protocols, payload-less enum Drop, Send/Sync capability combinations and concurrency |
+| Broader language | Other collection APIs, imports after other items, Result fields/nesting, direct standard Error/Utf8Error Vec/Optional/tuple storage, qualified standard-error payload construction, arrow catch, method-owned type parameters and static calls on generic owners, generic structs declaring protocols, payload-less enum Drop, Send/Sync capability combinations and concurrency |
 | Text and numerics | Interpolation outside direct output/format arguments and format specifiers other than `:.N` on floats; integers, floats, radix literals, supported separators and Ordering/totalCmp are implemented; Ordering Ord retains the frozen-reference discrepancy described above |
 | Maps and Sets | Non-String keys, `Set` of other element types, non-empty map literals, mutable `&` iteration, values that carry borrows, `Map.update` on owned or float values |
 
@@ -1952,12 +2020,14 @@ provide separate SH-3 capabilities. The error test driver is not a new formal
 application.
 
 Deque operations, generic Heap element types and saved comparison environments
-are delivered in collections73. Remaining feature work includes generic methods
-and methods of generic types, payload-less enum Drop and generic types declaring
-protocols. Send/Sync capability combinations and concurrency remain
-U0001. Select the next increment from the unchanged original programs and measure
-its actual acceptance gain, including any second blocker exposed after a
-first blocker is removed.
+are delivered in collections73; ordinary methods of generic structs are delivered
+in genericmethods74. Remaining work includes payload-less enum Drop and the
+separately documented container, Map/Set and reference boundaries. Method-owned
+type parameters, static calls on generic owners, generic type protocol
+declarations, Send/Sync capability combinations and concurrency remain U0001.
+Select the next increment from the unchanged original programs and measure its
+actual acceptance gain, including any second blocker exposed after a first
+blocker is removed.
 
 String and owned named Optionals are delivered. Broader Optional composition
 remains open: the unchanged r5/yavo-b/T02 CSV program uses `?Vec[String]`, outside

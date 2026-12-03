@@ -1,0 +1,8 @@
+struct Wrap[T] {
+    value: T
+    fn set(self, value: sink T) { self.value = value }
+}
+fn main() {
+    var wrapped = Wrap[int]{value: 1}
+    wrapped.set(2)
+}

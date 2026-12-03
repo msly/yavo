@@ -1,0 +1,26 @@
+struct Resource: Drop {
+    id: int
+    fn drop(inout self) { println("drop ${self.id}") }
+}
+struct Stack[T] {
+    items: Vec[T]
+    fn push(inout self, value: sink T) { self.items.push(value) }
+    fn pop(inout self) -> ?T { return self.items.pop() }
+    fn size(self) -> int { return self.items.len() }
+}
+fn main() {
+    var ints = Stack[int]{items: []}
+    ints.push(3)
+    ints.push(7)
+    println("${ints.size()} ${ints.pop() ?? 0} ${ints.pop() ?? 0}")
+    var words = Stack[String]{items: []}
+    words.push("alpha".toString())
+    words.push("beta".toString())
+    if let word = words.pop() { println(word) }
+    println(words.size())
+    var resources = Stack[Resource]{items: []}
+    resources.push(Resource{id: 1})
+    resources.push(Resource{id: 2})
+    if let value = resources.pop() { println(value.id) }
+    println(resources.size())
+}

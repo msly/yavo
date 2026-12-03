@@ -72,6 +72,14 @@
 
 最终本机 Core 125/125、辅助 13/13、C/二进制固定点通过，校准 823/0/3，种子 current；原稿覆盖 330→336/394，独立源码/模块图 180→186/224。实现提交 `c34140f` 已推送，[CI 47085695291](https://github.com/msly/yavo/actions/runs/47085695291) 三平台 Seed 与 Native 全通过，共 7 项成功、4 项按策略跳过；[本批交付证据](../compiler/validation/collections73-delivery-2026-12-03.json)。
 
+## 阶段 B 第十五批：泛型结构方法（genericmethods74，2026-12-03）
+
+本批接通泛型 struct 的普通 readonly/inout/sink 方法，以具体接收者的类型实参生成函数实例；支持 Self/裸 owner、泛型函数内部调用、方法链、借用返回和跨模块公开类型。计算 receiver 只求值一次；未使用的错误模板正文保持惰性。方法自身类型参数、泛型协议声明和泛型 owner 静态调用仍保留边界。
+
+20 项功能合同（run 9 / reject 8 / shared_unsupported 3），主清单 1911 项。622 个原稿差分零回归，新增模块示例、完整 run_generics 和首轮冷启动括号检查器 T09；三个原稿均与 stage0 运行及分配对拍通过。这里的 T09 与第五轮回放题组不同，本批没有新增活受试者或回放测量列。
+
+最终本机 Core 107/107、辅助 13/13、C/二进制固定点通过，校准 832/0/3，种子 current；原稿覆盖 336→339/394，独立源码/模块图 186→189/224。三平台 CI 将随实现提交运行；[本批交付证据](../compiler/validation/genericmethods74-delivery-2026-12-03.json)。
+
 ## 诊断质量发现
 
 被拒时第一条诊断是否点名了具体构造，直接决定 agent 能否一轮修好：
