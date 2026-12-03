@@ -1,0 +1,8 @@
+struct Res: Drop {
+    name: String
+    fn drop() { println("static") }
+}
+fn main() {
+    let r = Res{name: "a".toString()}
+    println(r.name)
+}

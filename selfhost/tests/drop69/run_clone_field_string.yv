@@ -1,0 +1,15 @@
+struct Res: Drop {
+    name: String
+    fn new(name: str) -> Res {
+        println("open ${name}")
+        return Res{name: name.toString()}
+    }
+    fn drop(inout self) {
+        println("drop ${self.name}")
+    }
+}
+fn main() {
+    let r = Res.new("a")
+    let n = r.name.clone()
+    println(n)
+}

@@ -1,0 +1,9 @@
+struct G: Drop {
+    id: int
+    fn drop(inout self) { println("drop ${self.id}") }
+}
+fn main() {
+    let a = G{id: 1}
+    let b = a
+    println(a.id)
+}

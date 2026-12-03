@@ -1,0 +1,15 @@
+struct Res: Drop {
+    name: String
+    fn new(name: str) -> Res {
+        println("open ${name}")
+        return Res{name: name.toString()}
+    }
+    fn drop(inout self) {
+        println("drop ${self.name}")
+    }
+}
+fn two(a: sink Res, b: sink Res) { println("two") }
+fn main() {
+    two(Res.new("p"), Res.new("q"))
+    println("after")
+}

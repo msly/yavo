@@ -1328,7 +1328,18 @@ fn aggregate(s: inout State, ts: Vec[Token]) -> TypeDecl {
     }
     let genericStart = typeParameters(&s, ts)
     let genericCount = s.typeParams.len() - genericStart
-    if at(s, ts, ":") { syntax(s, ts, "U0001", "interfaces are outside the selfhost subset") }
+    var hasDrop = false
+    var dropToken = -1
+    if eat(&s, ts, ":") {
+        loop {
+            if !at(s, ts, "Drop") { syntax(s, ts, "U0001", "interfaces are outside the selfhost subset") }
+            if genericCount > 0 { syntax(s, ts, "U0001", "a generic struct cannot declare `Drop` yet") }
+            if dropToken < 0 { dropToken = s.pos }
+            hasDrop = true
+            s.pos += 1
+            if !eat(&s, ts, "+") { break }
+        }
+    }
     expect(&s, ts, "{")
     var fields: Vec[FieldDecl] = []
     var variants: Vec[VariantDecl] = []
@@ -1382,7 +1393,7 @@ fn aggregate(s: inout State, ts: Vec[Token]) -> TypeDecl {
     }
     return TypeDecl{kind: kind, name: name, fieldStart: fieldStart, fieldCount: fields.len(),
         variantStart: variantStart, variantCount: variants.len(),
-        genericStart: genericStart, genericCount: genericCount}
+        genericStart: genericStart, genericCount: genericCount, hasDrop: hasDrop, dropToken: dropToken}
 }
 
 // Standard fs/os imports set per-file flags; any other path names a user

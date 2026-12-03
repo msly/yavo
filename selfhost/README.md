@@ -958,6 +958,35 @@ every method site), so a rejected program names what to rewrite. Fixture cases
 may pin this with a `message` substring that `bootstrap.py` checks on the
 candidate's first diagnostic.
 
+### User `Drop` (batch drop69)
+
+`struct T: Drop { ... fn drop(inout self) { ... } }` and `enum E: Drop { ... }` run the
+user's destructor when a value dies (the protocol list also accepts `Drop + Drop`; any other
+protocol name stays U0001, `struct G[T]: Drop` is U0001 like stage0). The destructor runs
+first, on a complete value, then the fields are dropped in reverse declaration order (enums:
+the live variant's payload in reverse). Every place that already dropped an owned value
+now runs it: locals in reverse order at scope exit, early `return`/`try`/`break`/`continue`,
+sink parameters at the end of the callee, `let _ = value` and unused call results at once,
+`_e`-named catch errors at scope end (a bare `catch _` drops at once), overwritten
+assignment targets and Map values, popped/removed/overwritten Vec and Option payloads, and
+Vec elements in forward index order. `panic` and `os.exit` run no destructors.
+
+A `Drop` type is never Copy, always owns resources (even with only `int` fields), and has no
+clone (`.clone()` is E0010; `Vec[T].clone()` is U0001 as in stage0). Its C layout gets a
+hidden `uint8_t sh_live` member: every construction (struct literal, enum case, field
+defaults) sets it, `sh_drop_N` returns at once when it is clear, clears it before calling
+`sh_fn_K(p)` (the user's `drop` instance, registered in `Info.dropFn`), and a moved-from value
+is all zero, so a moved or already-dropped value never runs the destructor twice. A payload-less
+`enum E: Drop` would need the struct layout instead of `typedef int64_t`, so it stays U0001.
+
+Diagnostics follow stage0: E0802 for a missing, misdeclared (not exactly `fn drop(inout self)`:
+extra parameter, `sink`/plain `self`, no `self`, a result) or reserved `drop` method on a type that
+does not declare `Drop`; E0801 for calling `drop` yourself (`r.drop()`; the path form `T.drop(&r)` is E0001 in both compilers: write
+`let _ = r`); E0803 inside the destructor for moving `self` (`let o = self`, passing it as a
+`sink` argument), assigning `self`, or `take`/`replace`/`swap` of the whole `self` (fields are fine);
+E0011 for a second `drop` method. `Generator.inDrop` marks the body being checked.
+`checkDrops` (before any code is emitted) reports the declaration errors.
+
 ### Mutable iteration (batch mutiter68)
 
 `for x in &v`, `for i, x in &v` and `for k, n in &m` iterate a writable owner with a
@@ -1603,6 +1632,9 @@ for Copy tuple Vec alone. Generics/interfaces/methods form a separate 14 / 8
 candidate bundle. These are structural candidates with unresolved conditions;
 confirm each gain by checking the unchanged original source after implementation.
 See [current selection evidence](../docs/subset-planning.md).
+
+User `Drop` is delivered (batch drop69). Still open from that work: payload-less `enum: Drop`,
+generic `Drop` types, and the other protocol names (`Eq`, `Ord`, interfaces), which stay U0001.
 
 String and owned named Optionals are delivered. Broader Optional composition
 remains open: the unchanged r5/yavo-b/T02 CSV program uses `?Vec[String]`, outside

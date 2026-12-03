@@ -1,0 +1,18 @@
+struct Res: Drop {
+    name: String
+    fn new(name: str) -> Res {
+        println("open ${name}")
+        return Res{name: name.toString()}
+    }
+    fn drop(inout self) {
+        println("drop ${self.name}")
+    }
+}
+fn main() {
+    var vv: Vec[Vec[Res]] = []
+    var a: Vec[Res] = []
+    a.push(Res.new("a1"))
+    a.push(Res.new("a2"))
+    vv.push(a)
+    println("end")
+}

@@ -1,0 +1,20 @@
+struct Res: Drop {
+    name: String
+    fn drop(inout self) { println("drop ${self.name}") }
+}
+fn make(name: str) -> Res {
+    return Res{name: name.toString()}
+}
+
+fn main() {
+    var v: Vec[Res] = []
+    v.push(make("v1"))
+    v.push(make("v2"))
+    v.push(make("v3"))
+    let last = v.pop()
+    println("popped")
+    if let l = last {
+        println("have ${l.name}")
+    }
+    println("end ${v.len()}")
+}

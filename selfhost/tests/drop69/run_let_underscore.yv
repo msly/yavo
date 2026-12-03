@@ -1,0 +1,17 @@
+struct Res: Drop {
+    name: String
+    fn new(name: str) -> Res {
+        println("open ${name}")
+        return Res{name: name.toString()}
+    }
+    fn drop(inout self) {
+        println("drop ${self.name}")
+    }
+}
+fn main() {
+    let _ = Res.new("gone")
+    let _keep = Res.new("keep")
+    let moved = Res.new("m")
+    let _ = moved
+    println("end")
+}

@@ -1,0 +1,19 @@
+struct Res: Drop {
+    name: String
+    fn new(name: str) -> Res {
+        println("open ${name}")
+        return Res{name: name.toString()}
+    }
+    fn drop(inout self) {
+        println("drop ${self.name}")
+    }
+}
+struct Cfg: Drop {
+    n: int = 5
+    tag: String = "dflt"
+    fn drop(inout self) { println("cfg ${self.n} ${self.tag}") }
+}
+fn main() {
+    let c = Cfg{}
+    let d = Cfg{n: 9}
+}

@@ -1,0 +1,22 @@
+struct Res: Drop {
+    name: String
+    fn drop(inout self) { println("drop ${self.name}") }
+}
+fn make(name: str) -> Res {
+    return Res{name: name.toString()}
+}
+
+fn main() {
+    var m: Map[String, Res] = [:]
+    m.set("a".toString(), make("one"))
+    m.set("b".toString(), make("two"))
+    println("set")
+    m.set("a".toString(), make("three"))
+    println("overwritten")
+    let removed = m.remove("b")
+    println("removed")
+    if let r = removed {
+        println("have ${r.name}")
+    }
+    println("end ${m.len()}")
+}

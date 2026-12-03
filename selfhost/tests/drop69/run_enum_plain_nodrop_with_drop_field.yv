@@ -1,0 +1,19 @@
+struct Res: Drop {
+    name: String
+    fn new(name: str) -> Res {
+        println("open ${name}")
+        return Res{name: name.toString()}
+    }
+    fn drop(inout self) {
+        println("drop ${self.name}")
+    }
+}
+enum Tag {
+    A(r: Res)
+    B
+}
+fn main() {
+    let t = Tag.A(r: Res.new("a"))
+    let u = Tag.B
+    println("ok")
+}

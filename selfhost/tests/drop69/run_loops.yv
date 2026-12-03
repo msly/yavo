@@ -1,0 +1,27 @@
+struct Res: Drop {
+    name: String
+    fn drop(inout self) { println("drop ${self.name}") }
+}
+fn make(name: str) -> Res {
+    return Res{name: name.toString()}
+}
+
+fn main() {
+    for i in 0..4 {
+        let r = make("loop")
+        if i == 1 {
+            continue
+        }
+        if i == 3 {
+            break
+        }
+        println("body ${i} ${r.name.len()}")
+    }
+    var n = 0
+    while n < 2 {
+        let w = make("while")
+        n += 1
+        println("iter ${n} ${w.name.len()}")
+    }
+    println("end")
+}

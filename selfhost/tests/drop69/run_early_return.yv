@@ -1,0 +1,25 @@
+struct Res: Drop {
+    name: String
+    fn drop(inout self) { println("drop ${self.name}") }
+}
+fn make(name: str) -> Res {
+    return Res{name: name.toString()}
+}
+
+fn pick(n: int) -> int {
+    let a = make("a")
+    if n == 0 {
+        return 0
+    }
+    let b = make("b")
+    if n == 1 {
+        return 1
+    }
+    println("tail ${a.name.len() + b.name.len()}")
+    return 2
+}
+fn main() {
+    println(pick(0))
+    println(pick(1))
+    println(pick(2))
+}

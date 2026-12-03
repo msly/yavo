@@ -1,0 +1,16 @@
+struct Res: Drop {
+    name: String
+    fn new(name: str) -> Res {
+        println("open ${name}")
+        return Res{name: name.toString()}
+    }
+    fn consume(sink self) { println("consume ${self.name}") }
+    fn drop(inout self) {
+        println("drop ${self.name}")
+    }
+}
+fn main() {
+    let r = Res.new("a")
+    r.consume()
+    println("end")
+}

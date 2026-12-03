@@ -1,0 +1,15 @@
+struct Res: Drop {
+    name: String
+    fn new(name: str) -> Res {
+        println("open ${name}")
+        return Res{name: name.toString()}
+    }
+    fn drop(inout self) {
+        println("drop ${self.name}")
+    }
+}
+fn id[T](x: sink T) -> T { return x }
+fn main() {
+    let r = id[Res](Res.new("g"))
+    println("have ${r.name}")
+}

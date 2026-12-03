@@ -1,0 +1,19 @@
+struct Res: Drop {
+    name: String
+    fn drop(inout self) { println("drop ${self.name}") }
+}
+fn make(name: str) -> Res {
+    return Res{name: name.toString()}
+}
+
+fn wrap(name: str) -> Res {
+    let tmp = make("tmp")
+    let r = make(name)
+    println("wrapped ${tmp.name.len()}")
+    return r
+}
+fn main() {
+    let a = wrap("a")
+    let b = wrap("b")
+    println("end ${a.name}${b.name}")
+}

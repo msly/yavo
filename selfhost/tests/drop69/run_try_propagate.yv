@@ -1,0 +1,28 @@
+struct Res: Drop {
+    name: String
+    fn new(name: str) -> Res {
+        println("open ${name}")
+        return Res{name: name.toString()}
+    }
+    fn drop(inout self) {
+        println("drop ${self.name}")
+    }
+}
+fn fail(n: int) -> int ! String {
+    let r = Res.new("inner")
+    if n > 0 { return err("bad".toString()) }
+    return ok(n)
+}
+fn run() -> int ! String {
+    let a = Res.new("outer")
+    let v = try fail(1)
+    println("unreachable ${v}")
+    return ok(v)
+}
+fn main() {
+    let x = run() catch e {
+        println("caught ${e}")
+        return
+    }
+    println("got ${x}")
+}

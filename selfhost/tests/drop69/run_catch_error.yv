@@ -1,0 +1,16 @@
+struct Failure: Drop {
+    name: String
+    fn drop(inout self) { println("drop ${self.name}") }
+}
+fn fail(name: str) -> int ! Failure {
+    return err(Failure{name: name.toString()})
+}
+fn fallback(name: str) -> int {
+    println("fallback ${name}")
+    return 0
+}
+fn main() {
+    let _a = fail("ignored") catch _ => fallback("ignored")
+    let _b = fail("named") catch _e => fallback("named")
+    println("end")
+}

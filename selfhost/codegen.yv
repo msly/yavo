@@ -179,6 +179,8 @@ struct Generator {
     env: int = -1
     instance: int = -1
     instanceDepth: int = 0
+    // The body being checked is a `Drop` type's `fn drop(inout self)`.
+    inDrop: bool = false
     // Scalar Map/Set helper families reached by the resolved type graph.
     maps: Vec[Type] = []
     comparators: String = ""
@@ -864,6 +866,10 @@ fn withLocalBorrow(g: Generator, reg: Registry, target: Value, root: int) -> Val
 
 fn takeValue(g: inout Generator, reg: Registry, ts: Vec[Token], token: int, v: Value) -> Value {
     if types.isCopy(reg, v.ty) { return copyValue(v) }
+    if g.inDrop && v.local >= 0 && !v.field && g.locals[v.local].byRef &&
+        ts[g.locals[v.local].token].text == "self" {
+        lexer.fail(ts, token, "E0803", "a drop method cannot move `self` away")
+    }
     if v.indirect { lexer.fail(ts, token, "E0401", "cannot move a non-Copy value out of a reference") }
     if v.indexedBorrow && !v.field {
         lexer.fail(ts, token, "E0404", "an indexed element is borrowed; clone it to obtain an owned value")
@@ -1259,6 +1265,11 @@ fn placeBuiltin(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regis
     }
     loopReferenceOperand(g, p, ts, first)
     let target = refPlace(&g, p, ts, &reg, first)
+    if g.inDrop && target.whole && g.locals[target.root].byRef &&
+        ts[g.locals[target.root].token].text == "self" {
+        lexer.fail(ts, p.expressions[first].token, "E0803",
+            support.join3("a drop method cannot `", name, "` the whole `self`"))
+    }
     checkPlaceAccess(&g, ts, target, p.expressions[first].token)
     let oldState = localBorrow(g.locals[target.root])
     if name == "take" {
@@ -1306,6 +1317,10 @@ fn placeBuiltin(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regis
     }
     loopReferenceOperand(g, p, ts, second)
     let other = refPlace(&g, p, ts, &reg, second)
+    if g.inDrop && other.whole && g.locals[other.root].byRef &&
+        ts[g.locals[other.root].token].text == "self" {
+        lexer.fail(ts, p.expressions[second].token, "E0803", "a drop method cannot `swap` the whole `self`")
+    }
     require(reg, ts, p.expressions[second].token, other.ty, target.ty)
     checkPlaceAccess(&g, ts, other, p.expressions[second].token)
     if target.root == other.root && (pathPrefix(target.path, other.path) || pathPrefix(other.path, target.path)) {
@@ -1846,6 +1861,10 @@ fn constructorSyntax(e: Expression) -> TypeRef {
 // receiver is the expression id of a method call's receiver, or -1: it is then the first argument.
 fn userCall(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, e: Expression, index: int,
     receiver: int) -> Value {
+    let callee = p.functions[index]
+    if callee.owner >= 0 && p.types[callee.owner].hasDrop && ts[callee.name].text == "drop" {
+        lexer.fail(ts, e.token, "E0801", "a drop method is called by the compiler when the value is dropped; write `let _ = value` to drop early")
+    }
     let concrete = prepareFunction(g, p, ts, &reg, e, index)
     let instance = reg.fnInstances[concrete]
     let f = p.functions[instance.decl]
@@ -2812,7 +2831,9 @@ fn methodValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regist
             if e.argCount != 0 { lexer.fail(ts, e.token, "E0012", "this vector method takes no arguments") }
             if name == "len" { return scalar(&g, .Int, support.join3("(", base.name, ").len")) }
             if !types.cloneable(reg, base.ty) {
-                lexer.fail(ts, e.token, "E0001", "this vector contains a value with no clone operation")
+                var blocked = "E0001"
+                if types.dropBlocksClone(reg, base.ty, 0) { blocked = "U0001" }
+                lexer.fail(ts, e.token, blocked, "this vector contains a value with no clone operation")
             }
             let cloned = cloneExpression(reg, base.ty, base.name,
                 support.decimal(ts[e.token].line + ts[e.token].lineBase), support.decimal(ts[e.token].column))
@@ -4291,6 +4312,7 @@ fn enumValue(g: inout Generator, p: Program, reg: inout Registry, ts: Vec[Token]
         return typedValue(&g, reg, expected, support.decimal(which))
     }
     var fields = format(".tag = ${which}")
+    if types.hasUserDrop(reg, expected) { fields.push(", .sh_live = 1") }
     for i in 0..count {
         var k = 0
         while slots[k] != i { k += 1 }
@@ -4370,16 +4392,17 @@ fn constructValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Reg
         i += 1
     }
     var fields = String{}
+    if info.hasDrop { fields.push(".sh_live = 1") }
     i = 0
     while i < info.fieldCount {
         var k = 0
         while slots[k] != i { k += 1 }
-        if i > 0 { fields.push(", ") }
+        if i > 0 || info.hasDrop { fields.push(", ") }
         fields.push(support.join3(".f_", support.decimal(i), " = "))
         fields.push(taken[k].name)
         i += 1
     }
-    if info.fieldCount == 0 { fields.push(".sh_empty = 0") }
+    if info.fieldCount == 0 && !info.hasDrop { fields.push(".sh_empty = 0") }
     let ty = Type{kind: .Named, decl: index, elementKind: .Unknown}
     let result = typedValue(&g, reg, ty, support.join5("(", types.cType(ty), "){", fields, "}"))
     i = 0
@@ -5685,6 +5708,10 @@ fn emitStatement(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regi
             lexer.fail(ts, s.token, "E0014", "cannot assign through an immutable local or parameter")
         }
         var target = placeType(g, p, ts, reg, s.target, 0)
+        if g.inDrop && target.whole && g.locals[target.root].byRef &&
+            ts[g.locals[target.root].token].text == "self" {
+            lexer.fail(ts, p.expressions[s.target].token, "E0803", "a drop method cannot overwrite `self`")
+        }
         if !target.indexed {
             let wasMoved = g.locals[target.root].moved
             if target.whole && ts[s.token].text == "=" { g.locals[target.root].moved = false }
@@ -5936,14 +5963,18 @@ fn valueLayout(g: inout Generator, reg: Registry, ty: Type) {
     }
     if item.kind == .Struct {
         emit(&g, format("typedef struct ${name} {"))
-        if item.fieldCount == 0 { emit(&g, "char sh_empty;") }
+        if item.hasDrop { emit(&g, "uint8_t sh_live;") } else if item.fieldCount == 0 { emit(&g, "char sh_empty;") }
         for index in 0..item.fieldCount {
             emit(&g, format("${types.cType(types.fieldOf(reg, ty.decl, index).ty)} f_${index};"))
         }
         emit(&g, format("} ${name};"))
         return
     }
-    emit(&g, format("typedef struct ${name} { int64_t tag; union {"))
+    if item.hasDrop {
+        emit(&g, format("typedef struct ${name} { int64_t tag; uint8_t sh_live; union {"))
+    } else {
+        emit(&g, format("typedef struct ${name} { int64_t tag; union {"))
+    }
     for variant in 0..types.variantCount(reg, ty) {
         let count = types.variantPayloadCount(reg, ty, variant)
         if count > 0 {
@@ -5960,6 +5991,9 @@ fn valueLayout(g: inout Generator, reg: Registry, ty: Type) {
 fn lifecyclePrototype(g: inout Generator, reg: Registry, ty: Type) {
     if !types.needsDrop(reg, ty) { return }
     let name = types.cType(ty)
+    if types.hasUserDrop(reg, ty) {
+        emit(&g, format("static void sh_fn_${reg.entries[ty.decl].dropFn}(${name} *);"))
+    }
     emit(&g, format("static void ${dropName(reg, ty)}(${name} *p);"))
     if types.cloneable(reg, ty) {
         emit(&g, format("static ${name} ${cloneName(ty)}(const ${name} *p, uint32_t line, uint32_t col);"))
@@ -5970,6 +6004,13 @@ fn valueLifecycle(g: inout Generator, reg: Registry, ty: Type) {
     if !types.needsDrop(reg, ty) { return }
     let name = types.cType(ty)
     emit(&g, format("static void ${dropName(reg, ty)}(${name} *p) {"))
+    if types.hasUserDrop(reg, ty) {
+        // The user's drop runs once on a complete, live value, then the fields
+        // are dropped. A moved-from value is all zero, so it is not live.
+        emit(&g, "if (!p->sh_live) return;")
+        emit(&g, "p->sh_live = 0;")
+        emit(&g, format("sh_fn_${reg.entries[ty.decl].dropFn}(p);"))
+    }
     if ty.kind == .Optional {
         emit(&g, "if (p->has) {")
         dropValue(&g, reg, types.element(reg, ty), "p->val")
@@ -6210,6 +6251,34 @@ fn declarations(g: inout Generator, reg: Registry) {
 }
 
 
+// A `Drop` declaration needs exactly `fn drop(inout self)`; that method name
+// belongs to the protocol, so no other type may declare it.
+fn checkDrops(p: Program, ts: Vec[Token]) {
+    for i, d in p.types {
+        var method = -1
+        for j in 0..p.functions.len() {
+            if method < 0 && p.functions[j].owner == i && ts[p.functions[j].name].text == "drop" { method = j }
+        }
+        if !d.hasDrop {
+            if method >= 0 {
+                lexer.fail(ts, p.functions[method].name, "E0802",
+                    "the method name `drop` is reserved for types that implement `Drop`")
+            }
+        } else {
+            if method < 0 {
+                lexer.fail(ts, d.dropToken, "E0802", "a `Drop` type needs a method `fn drop(inout self)`")
+            }
+            let f = p.functions[method]
+            if !f.hasSelf || f.paramCount != 1 || !p.params[f.paramStart].byRef || f.result.kind != .Unit {
+                lexer.fail(ts, f.name, "E0802", "a drop method must be declared exactly as `fn drop(inout self)`")
+            }
+            if d.kind == .Enum && d.fieldCount == 0 {
+                lexer.fail(ts, d.dropToken, "U0001", "an enum without payload fields cannot declare `Drop` in the selfhost subset")
+            }
+        }
+    }
+}
+
 pub fn generate(p: Program, ts: Vec[Token], filename: str) -> String {
     var reg = types.collect(p, ts)
     var entry = -1
@@ -6236,6 +6305,7 @@ pub fn generate(p: Program, ts: Vec[Token], filename: str) -> String {
         i += 1
     }
     if entry < 0 { lexer.fail(ts, 0, "E0016", "no fn main() entry point") }
+    checkDrops(p, ts)
     var g = Generator{result: types.primitive(.Unit)}
     // Register every ordinary function, even if main never calls it.
     let noArgs: Vec[Type] = []
@@ -6245,6 +6315,10 @@ pub fn generate(p: Program, ts: Vec[Token], filename: str) -> String {
         if p.functions[i].genericCount == 0 {
             let concrete = registerFunctionInstance(p, ts, &reg, i, noArgs, p.functions[i].name, 0)
             if i == entry { entryInstance = concrete }
+            let owner = p.functions[i].owner
+            if owner >= 0 && p.types[owner].hasDrop && ts[p.functions[i].name].text == "drop" {
+                reg.entries[owner].dropFn = concrete
+            }
         }
         i += 1
     }
@@ -6255,6 +6329,7 @@ pub fn generate(p: Program, ts: Vec[Token], filename: str) -> String {
         reg.fnInstances[i].state = 2
         g.instance = i
         g.instanceDepth = instance.depth
+        g.inDrop = f.owner >= 0 && p.types[f.owner].hasDrop && ts[f.name].text == "drop"
         g.env = instance.env
         g.file = f.file
         g.blockEnd = lexicalBlockEnd(p, ts, f.bodyStart, f.bodyCount)

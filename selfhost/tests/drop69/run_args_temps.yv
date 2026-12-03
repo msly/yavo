@@ -1,0 +1,32 @@
+enum E {
+    Fail
+}
+struct Res: Drop {
+    name: String
+    fn drop(inout self) { println("drop ${self.name}") }
+}
+fn make(name: str) -> Res {
+    println("make ${name}")
+    return Res{name: name.toString()}
+}
+fn fail() -> int ! E {
+    return err(.Fail)
+}
+fn accept(_a: sink Res, _n: int) {}
+fn both(_a: sink Res, _b: sink Res) {
+    println("both")
+}
+fn arguments() -> int ! E {
+    accept(make("argument"), try fail())
+    return ok(1)
+}
+fn partial() -> int ! E {
+    let _pair = (make("p1"), try fail())
+    return ok(1)
+}
+fn main() {
+    let _x = arguments() catch _ => 0
+    let _y = partial() catch _ => 0
+    both(make("x"), make("y"))
+    println("end")
+}

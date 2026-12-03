@@ -1,0 +1,8 @@
+struct Wrap[T]: Drop {
+    value: T
+    fn drop(inout self) { println("drop wrap") }
+}
+fn main() {
+    let w = Wrap[int]{value: 1}
+    println(w.value)
+}

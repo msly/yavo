@@ -1,0 +1,22 @@
+struct Res: Drop {
+    name: String
+    fn new(name: str) -> Res {
+        println("open ${name}")
+        return Res{name: name.toString()}
+    }
+    fn drop(inout self) {
+        println("drop ${self.name}")
+    }
+}
+fn main() {
+    var v: Vec[Res] = []
+    v.push(Res.new("a"))
+    v.push(Res.new("b"))
+    v.push(Res.new("c"))
+    v[1] = Res.new("z")
+    println("overwritten")
+    let last = v.pop()
+    println("popped")
+    for x in &v { println("see ${x.name}") }
+    println(v[0].name)
+}

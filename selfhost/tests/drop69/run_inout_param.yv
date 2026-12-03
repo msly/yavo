@@ -1,0 +1,18 @@
+struct Res: Drop {
+    name: String
+    fn new(name: str) -> Res {
+        println("open ${name}")
+        return Res{name: name.toString()}
+    }
+    fn drop(inout self) {
+        println("drop ${self.name}")
+    }
+}
+fn rename(r: inout Res, n: str) { r.name = n.toString() }
+fn show(r: &Res) { println("show ${r.name}") }
+fn main() {
+    var r = Res.new("a")
+    rename(&r, "b")
+    show(&r)
+    println("end")
+}

@@ -1,0 +1,22 @@
+struct Res: Drop {
+    name: String
+    fn new(name: str) -> Res {
+        println("open ${name}")
+        return Res{name: name.toString()}
+    }
+    fn drop(inout self) {
+        println("drop ${self.name}")
+    }
+}
+struct Outer: Drop {
+    a: Res
+    b: Res
+    tag: String
+    fn drop(inout self) {
+        println("outer ${self.tag}")
+    }
+}
+fn main() {
+    let o = Outer{a: Res.new("a"), b: Res.new("b"), tag: "t".toString()}
+    println("made")
+}

@@ -1,0 +1,15 @@
+struct Res: Drop {
+    name: String
+    fn drop(inout self) { println("drop ${self.name}") }
+}
+fn make(name: str) -> Res {
+    return Res{name: name.toString()}
+}
+
+fn main() {
+    let a = make("a")
+    println("before ${a.name}")
+    let v: Vec[int] = []
+    let x = v[3]
+    println("after ${x}")
+}

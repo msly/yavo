@@ -1,0 +1,13 @@
+struct Plain {
+    n: int
+    name: String
+}
+struct Res: Drop {
+    inner: Plain
+    fn drop(inout self) { println("drop ${self.inner.name} ${self.inner.n}") }
+}
+fn main() {
+    let a = Res{inner: Plain{n: 1, name: "p".toString()}}
+    let copy = a.inner.name.clone()
+    println("end ${copy}")
+}

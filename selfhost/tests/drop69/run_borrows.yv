@@ -1,0 +1,28 @@
+struct Res: Drop {
+    name: String
+    fn drop(inout self) { println("drop ${self.name}") }
+}
+fn make(name: str) -> Res {
+    return Res{name: name.toString()}
+}
+
+fn show(r: Res) {
+    println("show ${r.name}")
+}
+fn rename(r: inout Res, name: str) {
+    r.name = name.toString()
+}
+fn main() {
+    var a = make("a")
+    show(a)
+    rename(&a, "renamed")
+    show(a)
+    var v: Vec[Res] = []
+    v.push(make("v1"))
+    let first = v[0]
+    show(first)
+    for r in v {
+        show(r)
+    }
+    println("end")
+}

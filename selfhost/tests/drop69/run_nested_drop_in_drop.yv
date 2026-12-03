@@ -1,0 +1,24 @@
+struct Res: Drop {
+    name: String
+    fn new(name: str) -> Res {
+        println("open ${name}")
+        return Res{name: name.toString()}
+    }
+    fn drop(inout self) {
+        println("drop ${self.name}")
+    }
+}
+struct Pool: Drop {
+    items: Vec[Res]
+    fn drop(inout self) {
+        println("pool drop ${self.items.len()}")
+        let taken = take(&self.items)
+        println("taken ${taken.len()}")
+    }
+}
+fn main() {
+    var p = Pool{items: []}
+    p.items.push(Res.new("x"))
+    p.items.push(Res.new("y"))
+    println("end")
+}

@@ -1,0 +1,13 @@
+struct Res: Drop {
+    name: String
+    fn drop(inout self) { println("drop ${self.name}") }
+}
+fn make(name: str) -> Res {
+    return Res{name: name.toString()}
+}
+
+fn main() {
+    let t = (make("one"), make("two"))
+    let _ = (make("three"), make("four"))
+    println("end ${t.0.name}")
+}

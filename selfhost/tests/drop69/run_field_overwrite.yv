@@ -1,0 +1,20 @@
+struct Res: Drop {
+    name: String
+    fn new(name: str) -> Res {
+        println("open ${name}")
+        return Res{name: name.toString()}
+    }
+    fn drop(inout self) {
+        println("drop ${self.name}")
+    }
+}
+struct Holder {
+    r: Res
+    n: int
+}
+fn main() {
+    var h = Holder{r: Res.new("a"), n: 1}
+    h.r = Res.new("b")
+    println("over")
+    h.n += 1
+}

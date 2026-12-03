@@ -1,0 +1,13 @@
+struct G: Drop {
+    id: int
+    fn drop(inout self) { println("drop ${self.id}") }
+}
+struct E: Drop {
+    fn drop(inout self) { println("empty drop") }
+}
+fn main() {
+    let a = G{id: 1}
+    let b = G{id: 2}
+    let c = E{}
+    println("made")
+}

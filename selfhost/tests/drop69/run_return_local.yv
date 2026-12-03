@@ -1,0 +1,19 @@
+struct Res: Drop {
+    name: String
+    fn new(name: str) -> Res {
+        println("open ${name}")
+        return Res{name: name.toString()}
+    }
+    fn drop(inout self) {
+        println("drop ${self.name}")
+    }
+}
+fn make() -> Res {
+    let r = Res.new("made")
+    let s = Res.new("spare")
+    return r
+}
+fn main() {
+    let x = make()
+    println("got ${x.name}")
+}

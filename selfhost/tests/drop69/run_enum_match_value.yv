@@ -1,0 +1,31 @@
+struct Res: Drop {
+    name: String
+    fn new(name: str) -> Res {
+        println("open ${name}")
+        return Res{name: name.toString()}
+    }
+    fn drop(inout self) {
+        println("drop ${self.name}")
+    }
+}
+enum Slot: Drop {
+    Empty
+    Full(r: Res)
+    Two(a: Res, b: Res)
+    fn drop(inout self) { println("slot drop") }
+}
+fn main() {
+    let a = Slot.Full(r: Res.new("f"))
+    let b = Slot.Two(a: Res.new("x"), b: Res.new("y"))
+    let c = Slot.Empty
+    match b {
+        .Empty => println("e")
+        .Full(r) => println(r.name)
+        .Two(p, q) => println("two ${p.name} ${q.name}")
+    }
+    match a {
+        .Empty => println("e")
+        .Full(r) => println(r.name)
+        .Two(p, q) => println("two")
+    }
+}

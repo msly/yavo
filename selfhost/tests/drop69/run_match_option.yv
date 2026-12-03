@@ -1,0 +1,25 @@
+struct Res: Drop {
+    name: String
+    fn drop(inout self) { println("drop ${self.name}") }
+}
+fn make(name: str) -> Res {
+    return Res{name: name.toString()}
+}
+
+fn main() {
+    var v: Vec[Res] = []
+    v.push(make("a"))
+    v.push(make("b"))
+    if let x = v.pop() {
+        println("popped ${x.name}")
+    }
+    println("after if")
+    var opt: ?Res = make("o")
+    match take(&opt) {
+        some(r) => println("got ${r.name}")
+        none => println("none")
+    }
+    println("after match")
+    opt = make("o2")
+    println("end")
+}

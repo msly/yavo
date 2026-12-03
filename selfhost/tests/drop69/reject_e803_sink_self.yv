@@ -1,0 +1,9 @@
+fn eat(r: sink R) { println("eat") }
+struct R: Drop {
+    name: String
+    fn drop(inout self) {
+        eat(self)
+    }
+}
+fn main() { let r = R{name: "a".toString()}
+    println(r.name) }

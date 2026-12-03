@@ -38,6 +38,11 @@ pub struct Info {
     copy: bool = true
     owned: bool = false
     cloneable: bool = true
+    // The declaration names `Drop`: a non-Copy, non-cloneable owner whose C
+    // layout carries a liveness flag so a moved-from (zero) value never drops.
+    hasDrop: bool = false
+    // The function instance of the user's `fn drop(inout self)`, set by codegen.
+    dropFn: int = -1
     file: int = 0
     public: bool = false
     template: bool = false
@@ -325,6 +330,39 @@ pub fn needsDrop(reg: Registry, ty: Type) -> bool {
 
 // Compatibility for cleanup callers; this does not imply non-Copy movement.
 pub fn owned(reg: Registry, ty: Type) -> bool { return needsDrop(reg, ty) }
+
+pub fn hasUserDrop(reg: Registry, ty: Type) -> bool {
+    return ty.kind == .Named && reg.entries[ty.decl].hasDrop
+}
+
+// True when the first value inside ty that has no clone operation, in stage0's
+// search order, is a type with a user destructor (stage0 reports U0001 there).
+pub fn dropBlocksClone(reg: Registry, ty: Type, depth: int) -> bool {
+    if depth > 32 { return false }
+    if ty.kind == .Named {
+        if reg.entries[ty.decl].hasDrop { return true }
+        for field in 0..reg.entries[ty.decl].fieldCount {
+            let item = fieldOf(reg, ty.decl, field).ty
+            if !cloneable(reg, item) { return dropBlocksClone(reg, item, depth + 1) }
+        }
+        return false
+    }
+    if ty.kind == .Vec || ty.kind == .Optional || ty.kind == .Map || ty.kind == .Set {
+        return dropBlocksClone(reg, element(reg, ty), depth + 1)
+    }
+    if ty.kind == .Tuple {
+        for i in 0..tupleCount(reg, ty) {
+            let item = tupleElement(reg, ty, i)
+            if !cloneable(reg, item) { return dropBlocksClone(reg, item, depth + 1) }
+        }
+        return false
+    }
+    if ty.kind == .Result {
+        if !cloneable(reg, resultOk(reg, ty)) { return dropBlocksClone(reg, resultOk(reg, ty), depth + 1) }
+        return dropBlocksClone(reg, resultError(reg, ty), depth + 1)
+    }
+    return false
+}
 
 // Nominal fields cannot carry borrows. A read-only Ref points at a value but
 // does not itself grant the exclusive permissions that value may contain.
@@ -1388,6 +1426,13 @@ pub fn finishConcreteTypes(reg: inout Registry, p: Program, ts: Vec[Token]) {
         let index = reg.order[i]
         var allCopy = true
         var hasOwned = false
+        let source = reg.entries[index].source
+        if source >= 0 && p.types[source].hasDrop {
+            reg.entries[index].hasDrop = true
+            allCopy = false
+            hasOwned = true
+            reg.entries[index].cloneable = false
+        }
         for j in 0..reg.entries[index].fieldCount {
             let ty = fieldOf(reg, index, j).ty
             if !isCopy(reg, ty) { allCopy = false }

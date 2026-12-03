@@ -12692,6 +12692,639 @@
       "source_sha256": "350fbc0dc909f377eda1b699af6e105e48d6898eef8206104eeae5fde09e2fda",
       "stdout": "2\n3\nbig\n4\nbig\n6\n0 1\n1 2\n2 3\n0\n1\na\nk\n4\n3\n",
       "batch": "mutiter68"
+    },
+    {
+      "id": "drop69_run_args_temps",
+      "kind": "run",
+      "file": "drop69/run_args_temps.yv",
+      "source_sha256": "e1d65b5a6f04970d26b5c9d4ae175a7f441a19f829e5aedf9a31461a8e6293ce",
+      "stdout": "make argument\ndrop argument\nmake p1\ndrop p1\nmake x\nmake y\nboth\ndrop y\ndrop x\nend\n",
+      "batch": "drop69"
+    },
+    {
+      "id": "drop69_run_basic",
+      "kind": "run",
+      "file": "drop69/run_basic.yv",
+      "source_sha256": "d0fa945a6d619ec2ea2c5656211da73733a89f43fcbd75fdd9ac6352152020c5",
+      "stdout": "end 2\ndrop b\ndrop a\n",
+      "batch": "drop69"
+    },
+    {
+      "id": "drop69_run_borrows",
+      "kind": "run",
+      "file": "drop69/run_borrows.yv",
+      "source_sha256": "d0c5819f40355146493d7ca1cf060e257fe084202bb6bb6d0e95661f900fbe52",
+      "stdout": "show a\nshow renamed\nshow v1\nshow v1\nend\ndrop v1\ndrop renamed\n",
+      "batch": "drop69"
+    },
+    {
+      "id": "drop69_run_catch_error",
+      "kind": "run",
+      "file": "drop69/run_catch_error.yv",
+      "source_sha256": "cb73f6eee45080e961dd5399e835d3ea4cecaa525d8ffcdc7b4264fa4b941e68",
+      "stdout": "drop ignored\nfallback ignored\nfallback named\ndrop named\nend\n",
+      "batch": "drop69"
+    },
+    {
+      "id": "drop69_run_clone_free",
+      "kind": "run",
+      "file": "drop69/run_clone_free.yv",
+      "source_sha256": "803acce3ff1d6f19b3c57ab39bf49d39aa8bb8991d82d718b2a0538d9c1a5222",
+      "stdout": "end p\ndrop p 1\n",
+      "batch": "drop69"
+    },
+    {
+      "id": "drop69_run_discard",
+      "kind": "run",
+      "file": "drop69/run_discard.yv",
+      "source_sha256": "5cb744cc4a5a5da8db8c123ca83cd9d4ef42c8180b5041d441b99b93598c85e8",
+      "stdout": "drop t\nafter t\nafter y\ndrop stmt\nend\ndrop y\n",
+      "batch": "drop69"
+    },
+    {
+      "id": "drop69_run_drop_helpers",
+      "kind": "run",
+      "file": "drop69/run_drop_helpers.yv",
+      "source_sha256": "ccd4c6d4b55939f132556e522607e53d0c2a1046342df2d1305449af4edd0349",
+      "stdout": "open a\nopen b\nend 0\nclose b (0 notes, 0)\nclose a (2 notes, 0)\n",
+      "batch": "drop69"
+    },
+    {
+      "id": "drop69_run_early_return",
+      "kind": "run",
+      "file": "drop69/run_early_return.yv",
+      "source_sha256": "3ca2ddc7eb49509e0c076794ea1c98c9637c5b6d07387c69c0bdb0c7838a30a5",
+      "stdout": "drop a\n0\ndrop b\ndrop a\n1\ntail 2\ndrop b\ndrop a\n2\n",
+      "batch": "drop69"
+    },
+    {
+      "id": "drop69_run_enum",
+      "kind": "run",
+      "file": "drop69/run_enum.yv",
+      "source_sha256": "2d49905bd81f594e87501d78d5728ced6d29a00671bd287e8155b779ba30bd8a",
+      "stdout": "end\ndrop in plain\nslot empty\nslot with in slot\ndrop in slot\n",
+      "batch": "drop69"
+    },
+    {
+      "id": "drop69_run_fields",
+      "kind": "run",
+      "file": "drop69/run_fields.yv",
+      "source_sha256": "49b8c1fdd85bb3cd081265faffa268baba0c43e386a7f913012dfa3c043627e3",
+      "stdout": "make b\nmake a\nmake y\nmake x\nend\nchild y\nchild x\nparent\nchild b\nchild a\n",
+      "batch": "drop69"
+    },
+    {
+      "id": "drop69_run_loops",
+      "kind": "run",
+      "file": "drop69/run_loops.yv",
+      "source_sha256": "e4324812c12af349914b879bf0e9d7b8a49d7fc62d31116d0426c1651e00ff4d",
+      "stdout": "body 0 4\ndrop loop\ndrop loop\nbody 2 4\ndrop loop\ndrop loop\niter 1 5\ndrop while\niter 2 5\ndrop while\nend\n",
+      "batch": "drop69"
+    },
+    {
+      "id": "drop69_run_map_values",
+      "kind": "run",
+      "file": "drop69/run_map_values.yv",
+      "source_sha256": "1fa6dc094d15744f72704783300c7b524753e179995882e16397928a6fae928b",
+      "stdout": "set\ndrop one\noverwritten\nremoved\nhave two\nend 1\ndrop two\ndrop three\n",
+      "batch": "drop69"
+    },
+    {
+      "id": "drop69_run_match_option",
+      "kind": "run",
+      "file": "drop69/run_match_option.yv",
+      "source_sha256": "df03221300ad3a2d5249017aef597a81e9d1cd4c1f7d92d7840476b2a06b6c22",
+      "stdout": "popped b\ndrop b\nafter if\ngot o\ndrop o\nafter match\nend\ndrop o2\ndrop a\n",
+      "batch": "drop69"
+    },
+    {
+      "id": "drop69_run_mutable_loop",
+      "kind": "run",
+      "file": "drop69/run_mutable_loop.yv",
+      "source_sha256": "e4f62c46c3e3918f37b96fe1cde1bc9a3a5e8a187804bf72f8a38ea5b2da268c",
+      "stdout": "renamed\na!\nb!\nend\ndrop a!\ndrop b!\n",
+      "batch": "drop69"
+    },
+    {
+      "id": "drop69_run_nested_vec",
+      "kind": "run",
+      "file": "drop69/run_nested_vec.yv",
+      "source_sha256": "3034e9b0ef18a42e673f0cccb1d6edb6321413f4f9324404197f00800278a5d6",
+      "stdout": "end 2\ndrop i1\ndrop i2\ndrop j1\n",
+      "batch": "drop69"
+    },
+    {
+      "id": "drop69_run_option_field",
+      "kind": "run",
+      "file": "drop69/run_option_field.yv",
+      "source_sha256": "54fe46eb8b1d296312747452fba59e3c458fd9ea760318c4745b0acdadc11aac",
+      "stdout": "built\ndrop first\nreplaced\ndrop second\ncleared\nend\ndrop third\n",
+      "batch": "drop69"
+    },
+    {
+      "id": "drop69_run_overwrite",
+      "kind": "run",
+      "file": "drop69/run_overwrite.yv",
+      "source_sha256": "070dbcb5290f1c179cd47784698cec5ce8ce274e161ffff9ee2d8800d575933b",
+      "stdout": "drop x1\nassigned\ndrop x2\nend x3\ndrop x3\n",
+      "batch": "drop69"
+    },
+    {
+      "id": "drop69_run_return_chain",
+      "kind": "run",
+      "file": "drop69/run_return_chain.yv",
+      "source_sha256": "da7386c47713ff169f554f4859ee52b6683171ad5c301c25705fff5ffe3e65ac",
+      "stdout": "wrapped 3\ndrop tmp\nwrapped 3\ndrop tmp\nend ab\ndrop b\ndrop a\n",
+      "batch": "drop69"
+    },
+    {
+      "id": "drop69_run_sink",
+      "kind": "run",
+      "file": "drop69/run_sink.yv",
+      "source_sha256": "c595ea93d5bc35f94ec8cfd96a1c03dff0f38a9b9b4975c4250c9a887bcae64c",
+      "stdout": "eating a\ndrop a\nafter eat\npassing b\nafter pass b\ndrop b\n",
+      "batch": "drop69"
+    },
+    {
+      "id": "drop69_run_try_exit",
+      "kind": "run",
+      "file": "drop69/run_try_exit.yv",
+      "source_sha256": "7ea8df318fffbd8bb7a72199a394fefc7eb180f30367f5977dcd29cdb44887d8",
+      "stdout": "drop x1\nassigned\nstep done\ndrop b\ndrop a\ndrop b\ndrop a\nsteps 1 0\ndrop l\nbuild failed\nbuilt\ndrop r\ndrop l\ndrop x2\n",
+      "batch": "drop69"
+    },
+    {
+      "id": "drop69_run_tuple",
+      "kind": "run",
+      "file": "drop69/run_tuple.yv",
+      "source_sha256": "8860fb0ab7c8dacf1c53440d59c696ffe47ecec6c7bc408cec24cf20bdf97969",
+      "stdout": "drop four\ndrop three\nend one\ndrop two\ndrop one\n",
+      "batch": "drop69"
+    },
+    {
+      "id": "drop69_run_vec",
+      "kind": "run",
+      "file": "drop69/run_vec.yv",
+      "source_sha256": "e35e8ca950986e8a1d654a53837e81cb45a8856b5c6512b85ccf3d9c8d0f8415",
+      "stdout": "popped\nhave v3\nend 2\ndrop v3\ndrop v1\ndrop v2\n",
+      "batch": "drop69"
+    },
+    {
+      "id": "drop69_run_vec_order",
+      "kind": "run",
+      "file": "drop69/run_vec_order.yv",
+      "source_sha256": "0621b9e1dd28560c9272b1b3ee2f62f6236478a6aa4a8ee3acfad0031bc29d78",
+      "stdout": "built 3\nend 3\ndrop one\ndrop two\ndrop three\ndrop one\ndrop two\ndrop three\n",
+      "batch": "drop69"
+    },
+    {
+      "id": "drop69_run_panic_no_unwind",
+      "kind": "panic",
+      "file": "drop69/run_panic_no_unwind.yv",
+      "source_sha256": "31a22e7309b39c0b9740887e2c8f108edcc44005bb48e9d77ba79cd251b8f3eb",
+      "stdout": "before a\n",
+      "panic": "P-INDEX",
+      "batch": "drop69"
+    },
+    {
+      "id": "drop69_reject_clone_drop",
+      "kind": "reject",
+      "file": "drop69/reject_clone_drop.yv",
+      "source_sha256": "7475191ee62d0fa76fa73e5361bf7dad45de7a89a1f680982df7db11a3bd766a",
+      "diagnostic": "E0010",
+      "reference_diagnostic": "E0010",
+      "batch": "drop69"
+    },
+    {
+      "id": "drop69_reject_copy_bound",
+      "kind": "reject",
+      "file": "drop69/reject_copy_bound.yv",
+      "source_sha256": "71d69f1317588c81f877cbf36e1225fe581548c34505a8fb3cac6e96038c4a92",
+      "diagnostic": "E0001",
+      "reference_diagnostic": "E0001",
+      "batch": "drop69"
+    },
+    {
+      "id": "drop69_reject_deref_copy",
+      "kind": "reject",
+      "file": "drop69/reject_deref_copy.yv",
+      "source_sha256": "97ea8c2335c74e931f5b6dcdad8f1cffee600c40a5f230d861cae646e575983e",
+      "diagnostic": "E0401",
+      "reference_diagnostic": "E0401",
+      "batch": "drop69"
+    },
+    {
+      "id": "drop69_reject_drop_method_without_protocol",
+      "kind": "reject",
+      "file": "drop69/reject_drop_method_without_protocol.yv",
+      "source_sha256": "abb6af4106720649324dc700b086babf1a6f51cbb9307d2d2d52dced716639ef",
+      "diagnostic": "E0802",
+      "reference_diagnostic": "E0802",
+      "batch": "drop69"
+    },
+    {
+      "id": "drop69_reject_drop_not_inout",
+      "kind": "reject",
+      "file": "drop69/reject_drop_not_inout.yv",
+      "source_sha256": "22aa6e1eb6ae7c192058a949dfdd016e18dc4362ed0c48e57d9e0e97345de515",
+      "diagnostic": "E0802",
+      "reference_diagnostic": "E0802",
+      "batch": "drop69"
+    },
+    {
+      "id": "drop69_reject_drop_param",
+      "kind": "reject",
+      "file": "drop69/reject_drop_param.yv",
+      "source_sha256": "e584a6dbc8f3c6d6d8e328cbf83cad0735e7148c611b4e161f94d1345e90ee65",
+      "diagnostic": "E0802",
+      "reference_diagnostic": "E0802",
+      "batch": "drop69"
+    },
+    {
+      "id": "drop69_reject_drop_returns",
+      "kind": "reject",
+      "file": "drop69/reject_drop_returns.yv",
+      "source_sha256": "046fe9bb3205b39fd2c23b0be9efd39605f8a2299f63df8875c3f3a82c42939d",
+      "diagnostic": "E0802",
+      "reference_diagnostic": "E0802",
+      "batch": "drop69"
+    },
+    {
+      "id": "drop69_reject_drop_self_replace",
+      "kind": "reject",
+      "file": "drop69/reject_drop_self_replace.yv",
+      "source_sha256": "9cdc3a6eb8aefcf86ec70596c30be6824d6b102716fcad80ff2255cbbf74d740",
+      "diagnostic": "E0803",
+      "reference_diagnostic": "E0803",
+      "batch": "drop69"
+    },
+    {
+      "id": "drop69_reject_drop_take_self",
+      "kind": "reject",
+      "file": "drop69/reject_drop_take_self.yv",
+      "source_sha256": "6bbe5ef5de13468dce11422d306bede828ebfb7a49b021d28735a99b39cbb2d0",
+      "diagnostic": "E0803",
+      "reference_diagnostic": "E0803",
+      "batch": "drop69"
+    },
+    {
+      "id": "drop69_reject_explicit_drop_call",
+      "kind": "reject",
+      "file": "drop69/reject_explicit_drop_call.yv",
+      "source_sha256": "68f2101bf2734141e5ba70961eb8289aaefa642fc3ca2fa93b257fef649c6059",
+      "diagnostic": "E0801",
+      "reference_diagnostic": "E0801",
+      "batch": "drop69"
+    },
+    {
+      "id": "drop69_reject_field_move_out",
+      "kind": "reject",
+      "file": "drop69/reject_field_move_out.yv",
+      "source_sha256": "42f80af402f2749c215dbf0cb30ad4e1e9ede256670b9bffcf4ffba5e630739c",
+      "diagnostic": "E0401",
+      "reference_diagnostic": "E0401",
+      "batch": "drop69"
+    },
+    {
+      "id": "drop69_reject_generic_drop",
+      "kind": "shared_unsupported",
+      "file": "drop69/reject_generic_drop.yv",
+      "source_sha256": "483d4ba0ed3a0fa1e4366e14a5dab1ae0829e8f17c3d5fa788bcfc8bef45f22b",
+      "diagnostic": "U0001",
+      "reference_diagnostic": "U0001",
+      "batch": "drop69",
+      "message": "a generic struct cannot declare `Drop` yet"
+    },
+    {
+      "id": "drop69_reject_missing_drop",
+      "kind": "reject",
+      "file": "drop69/reject_missing_drop.yv",
+      "source_sha256": "90a710ce0082838e2ed200ecc1c0c7e061e48a45a65eedc9765415cf8f18e183",
+      "diagnostic": "E0802",
+      "reference_diagnostic": "E0802",
+      "batch": "drop69"
+    },
+    {
+      "id": "drop69_reject_sink_drop",
+      "kind": "reject",
+      "file": "drop69/reject_sink_drop.yv",
+      "source_sha256": "52075a37ec95e4b2b84af03a9e27c458017084a445c10ec30e13045c49696422",
+      "diagnostic": "E0802",
+      "reference_diagnostic": "E0802",
+      "batch": "drop69"
+    },
+    {
+      "id": "drop69_reject_static_drop",
+      "kind": "reject",
+      "file": "drop69/reject_static_drop.yv",
+      "source_sha256": "1a625ed8af1fe63c7357e0717cf5622980e1c8321c5218d6fb03288138b676d8",
+      "diagnostic": "E0802",
+      "reference_diagnostic": "E0802",
+      "batch": "drop69"
+    },
+    {
+      "id": "drop69_reject_two_drops",
+      "kind": "reject",
+      "file": "drop69/reject_two_drops.yv",
+      "source_sha256": "7e88388eba3a8fcf03e23fed96b9ec2009a2a5b8105972f8ebaf07a746d719ea",
+      "diagnostic": "E0011",
+      "reference_diagnostic": "E0011",
+      "batch": "drop69"
+    },
+    {
+      "id": "drop69_reject_use_after_move",
+      "kind": "reject",
+      "file": "drop69/reject_use_after_move.yv",
+      "source_sha256": "5de91df4a62a95322efe0c6b39ea1426f6fbb636620be0c596e11b3c02ef0a50",
+      "diagnostic": "E0402",
+      "reference_diagnostic": "E0402",
+      "batch": "drop69"
+    },
+    {
+      "id": "drop69_reject_use_after_sink",
+      "kind": "reject",
+      "file": "drop69/reject_use_after_sink.yv",
+      "source_sha256": "16afc960308ae9ac67753fd0d53a84eecd175e654c6a3856ff42916dd7415efb",
+      "diagnostic": "E0402",
+      "reference_diagnostic": "E0402",
+      "batch": "drop69"
+    },
+    {
+      "id": "drop69_reject_e803_let_self",
+      "kind": "reject",
+      "file": "drop69/reject_e803_let_self.yv",
+      "source_sha256": "faf2287fe1b5c298d9d00cfc3a6d854b356f53c49612ce6794c44e0386ad842c",
+      "diagnostic": "E0803",
+      "reference_diagnostic": "E0803",
+      "batch": "drop69"
+    },
+    {
+      "id": "drop69_reject_e803_sink_self",
+      "kind": "reject",
+      "file": "drop69/reject_e803_sink_self.yv",
+      "source_sha256": "6d2189f375ee0930599f0829f3efb1b14f2d91bb79877128c02113f914ca62b1",
+      "diagnostic": "E0803",
+      "reference_diagnostic": "E0803",
+      "batch": "drop69"
+    },
+    {
+      "id": "drop69_reject_e803_replace_self",
+      "kind": "reject",
+      "file": "drop69/reject_e803_replace_self.yv",
+      "source_sha256": "6b2f34ea9f7cda18efda97df986607a0bc63d9847a2cbba18066fdf66a8acb7d",
+      "diagnostic": "E0803",
+      "reference_diagnostic": "E0803",
+      "batch": "drop69"
+    },
+    {
+      "id": "drop69_reject_e803_swap_self",
+      "kind": "reject",
+      "file": "drop69/reject_e803_swap_self.yv",
+      "source_sha256": "3dac105644f0d8c9697b8069c9b89182b9b2494140b6d33ac4e38e2775a1fe3c",
+      "diagnostic": "E0803",
+      "reference_diagnostic": "E0803",
+      "batch": "drop69"
+    },
+    {
+      "id": "drop69_reject_copy_move",
+      "kind": "reject",
+      "file": "drop69/reject_copy_move.yv",
+      "source_sha256": "7352c4ddb20d052a82c3a64c52b4fce952e655ea10bd2be1be067f7df545d563",
+      "diagnostic": "E0402",
+      "reference_diagnostic": "E0402",
+      "batch": "drop69"
+    },
+    {
+      "id": "drop69_run_drop_replace_field",
+      "kind": "run",
+      "file": "drop69/run_drop_replace_field.yv",
+      "source_sha256": "9a7c27a8bfdfb90a2e784f6eae6425f3fdfeb66615c23bb060c373e222443097",
+      "stdout": "a\ndrop a now z\n",
+      "batch": "drop69"
+    },
+    {
+      "id": "drop69_run_nested_order",
+      "kind": "run",
+      "file": "drop69/run_nested_order.yv",
+      "source_sha256": "96e37a77a4791ba4e0ea950a70474b0786896a7d9ece4f5b49528aa7d9a23986",
+      "stdout": "open a\nopen b\nmade\nouter t\ndrop b\ndrop a\n",
+      "batch": "drop69"
+    },
+    {
+      "id": "drop69_run_plain_wrapper",
+      "kind": "run",
+      "file": "drop69/run_plain_wrapper.yv",
+      "source_sha256": "9e1f72d40e6ff7461a52fd1a9a896bed04479740175171c87f14e3748bc4ce40",
+      "stdout": "open x\nopen y\nmade\ndrop y\ndrop x\n",
+      "batch": "drop69"
+    },
+    {
+      "id": "drop69_run_scalar_drop",
+      "kind": "run",
+      "file": "drop69/run_scalar_drop.yv",
+      "source_sha256": "7e86088f6e9c8df264dcde4144f842aa05fdf24337759ba7f001fe533083ca80",
+      "stdout": "made\nempty drop\ndrop 2\ndrop 1\n",
+      "batch": "drop69"
+    },
+    {
+      "id": "drop69_run_enum_plain_nodrop_with_drop_field",
+      "kind": "run",
+      "file": "drop69/run_enum_plain_nodrop_with_drop_field.yv",
+      "source_sha256": "852a20e8c2d99088624aa6a96b427d3bab263639f33790c692e9fa4f9189c150",
+      "stdout": "open a\nok\ndrop a\n",
+      "batch": "drop69"
+    },
+    {
+      "id": "drop69_run_field_overwrite",
+      "kind": "run",
+      "file": "drop69/run_field_overwrite.yv",
+      "source_sha256": "12175b97bc4750b454431fc397bcfe7ad3ebdf426836c4cf19603206f0f631e1",
+      "stdout": "open a\nopen b\ndrop a\nover\ndrop b\n",
+      "batch": "drop69"
+    },
+    {
+      "id": "drop69_run_let_underscore",
+      "kind": "run",
+      "file": "drop69/run_let_underscore.yv",
+      "source_sha256": "99583eb7cbc3dc41eb4ab674b6a2f47aa519fee33b5fada565e62997bfb15567",
+      "stdout": "open gone\ndrop gone\nopen keep\nopen m\ndrop m\nend\ndrop keep\n",
+      "batch": "drop69"
+    },
+    {
+      "id": "drop69_run_match_option_move",
+      "kind": "run",
+      "file": "drop69/run_match_option_move.yv",
+      "source_sha256": "213f6bb154f26b46477fb8eb70df8b450feb21cabcf23965aa4be17b22190dca",
+      "stdout": "open some\nhas some\nend\ndrop some\n",
+      "batch": "drop69"
+    },
+    {
+      "id": "drop69_run_return_local",
+      "kind": "run",
+      "file": "drop69/run_return_local.yv",
+      "source_sha256": "97cf2c85dbb3206d40d0736a24fa0b9d5e579a6e9b198d2aff54743d74db78df",
+      "stdout": "open made\nopen spare\ndrop spare\ngot made\ndrop made\n",
+      "batch": "drop69"
+    },
+    {
+      "id": "drop69_run_sink_params_order",
+      "kind": "run",
+      "file": "drop69/run_sink_params_order.yv",
+      "source_sha256": "ebbef866c40f2d8f32def0e109c06218b01dbe8bdd142104322c4a61a52c15f7",
+      "stdout": "open p\nopen q\ntwo\ndrop q\ndrop p\nafter\n",
+      "batch": "drop69"
+    },
+    {
+      "id": "drop69_run_struct_default_field",
+      "kind": "run",
+      "file": "drop69/run_struct_default_field.yv",
+      "source_sha256": "82fe5b391bcdabe7249b08ab3b3abd6ccd23499cb29571f674fbb0f98314e022",
+      "stdout": "cfg 9 dflt\ncfg 5 dflt\n",
+      "batch": "drop69"
+    },
+    {
+      "id": "drop69_run_temp_stmt",
+      "kind": "run",
+      "file": "drop69/run_temp_stmt.yv",
+      "source_sha256": "36b6252402f8852101e998488ce602d5da5a1f1792be60ca7d35a4cc2a947645",
+      "stdout": "open temp\nlen 4\ndrop temp\nopen stmt\ndrop stmt\nafter\n",
+      "batch": "drop69"
+    },
+    {
+      "id": "drop69_run_vec_of_vec",
+      "kind": "run",
+      "file": "drop69/run_vec_of_vec.yv",
+      "source_sha256": "1ce93b82b75fa65a0478b0daf556d1ee4f6927216d6d8fa64c6343488f3b2dd9",
+      "stdout": "open a1\nopen a2\nend\ndrop a1\ndrop a2\n",
+      "batch": "drop69"
+    },
+    {
+      "id": "drop69_run_enum_match_value",
+      "kind": "run",
+      "file": "drop69/run_enum_match_value.yv",
+      "source_sha256": "8f4b2f561dff83cb9cc5415909bba1e3c719e806ff99f0ff9088126030901b64",
+      "stdout": "open f\nopen x\nopen y\ntwo x y\nf\nslot drop\nslot drop\ndrop y\ndrop x\nslot drop\ndrop f\n",
+      "batch": "drop69"
+    },
+    {
+      "id": "drop69_run_generic_id",
+      "kind": "run",
+      "file": "drop69/run_generic_id.yv",
+      "source_sha256": "c71366eb21260de222ffdda73087a54619d34cd4c64474207d93aefb8ec9b5c7",
+      "stdout": "open g\nhave g\ndrop g\n",
+      "batch": "drop69"
+    },
+    {
+      "id": "drop69_run_loop_break",
+      "kind": "run",
+      "file": "drop69/run_loop_break.yv",
+      "source_sha256": "cc03d25747ed041256d60b45dbd102c328569177c70c8d02bb37bf72cbf7053e",
+      "stdout": "open loop\nbody loop\ndrop loop\nopen loop\ndrop loop\nopen loop\nbody loop\ndrop loop\nopen loop\ndrop loop\ndone\n",
+      "batch": "drop69"
+    },
+    {
+      "id": "drop69_run_option_assign",
+      "kind": "run",
+      "file": "drop69/run_option_assign.yv",
+      "source_sha256": "10be6e4f845b0175eaa5b253ac80fcf65d2fd7b3e85690297585453e28826933",
+      "stdout": "open a\nopen b\ndrop a\nassigned\ndrop b\ncleared\nopen c\nc\ndrop c\n",
+      "batch": "drop69"
+    },
+    {
+      "id": "drop69_run_vec_ops2",
+      "kind": "run",
+      "file": "drop69/run_vec_ops2.yv",
+      "source_sha256": "ad35ec8dd9c5ea9d010209fa761fb30a464f695afa0ace693ec6d9bad7661ff7",
+      "stdout": "open a\nopen b\nopen c\nopen z\ndrop b\noverwritten\npopped\nsee a\nsee z\na\ndrop c\ndrop a\ndrop z\n",
+      "batch": "drop69"
+    },
+    {
+      "id": "drop69_run_try_propagate",
+      "kind": "run",
+      "file": "drop69/run_try_propagate.yv",
+      "source_sha256": "ab00555e30046d6c9784f78a0153cf2d88d6e8afd7976f658d088a2589ed38cf",
+      "stdout": "open outer\nopen inner\ndrop inner\ndrop outer\ncaught bad\n",
+      "batch": "drop69"
+    },
+    {
+      "id": "drop69_run_tuple_result",
+      "kind": "run",
+      "file": "drop69/run_tuple_result.yv",
+      "source_sha256": "6d6c01418f1549c5ffeda79f675eeaf88d59187e92edf29c7c67f7d787e8a835",
+      "stdout": "open t\npair 3\nopen res\nres\ndrop res\ndrop t\n",
+      "batch": "drop69"
+    },
+    {
+      "id": "drop69_run_shadow_block",
+      "kind": "run",
+      "file": "drop69/run_shadow_block.yv",
+      "source_sha256": "f3b459388868d7978d6c148745384795112abedf401dc799d53e340ec87a67f7",
+      "stdout": "open a\nopen b\ninner\ndrop b\nouter a\ndrop a\n",
+      "batch": "drop69"
+    },
+    {
+      "id": "drop69_run_catch_discard",
+      "kind": "run",
+      "file": "drop69/run_catch_discard.yv",
+      "source_sha256": "e20db5c00b02fac9614ea16510bd75ea2bd98fd5fbd25df17b7a87a0d75a2040",
+      "stdout": "open errval\ndrop errval\ndiscarded\n",
+      "batch": "drop69"
+    },
+    {
+      "id": "drop69_run_catch_named",
+      "kind": "run",
+      "file": "drop69/run_catch_named.yv",
+      "source_sha256": "9fc9580f9cd864a2e51b1942721c76a35e56a45227d6aa521cd3348ea0e488ea",
+      "stdout": "open errval\nnamed\ndrop errval\n",
+      "batch": "drop69"
+    },
+    {
+      "id": "drop69_run_while_let_pop",
+      "kind": "run",
+      "file": "drop69/run_while_let_pop.yv",
+      "source_sha256": "ebd7eaf05d7e4a089b4c2c3bf12055e37b3ce5529c2d91f85c9170ee3e73586d",
+      "stdout": "open a\nopen b\npopped b\ndrop b\npopped a\ndrop a\ndone\n",
+      "batch": "drop69"
+    },
+    {
+      "id": "drop69_run_nested_drop_in_drop",
+      "kind": "run",
+      "file": "drop69/run_nested_drop_in_drop.yv",
+      "source_sha256": "3e05f17bc1d4e71d1d30cebc385441220c660879e9f07dd06af40fbdca7edd2e",
+      "stdout": "open x\nopen y\nend\npool drop 2\ntaken 2\ndrop x\ndrop y\n",
+      "batch": "drop69"
+    },
+    {
+      "id": "drop69_run_inout_param",
+      "kind": "run",
+      "file": "drop69/run_inout_param.yv",
+      "source_sha256": "0c4d1684c1ea708dde179967a1fcf263654f82d044856d84d0d474a9c01c5cc2",
+      "stdout": "open a\nshow b\nend\ndrop b\n",
+      "batch": "drop69"
+    },
+    {
+      "id": "drop69_run_method_sink_self",
+      "kind": "run",
+      "file": "drop69/run_method_sink_self.yv",
+      "source_sha256": "db11ffbd4b62844bc8122112abd831152a9fcf49d19b96adf03f0a41e745ce0f",
+      "stdout": "open a\nconsume a\ndrop a\nend\n",
+      "batch": "drop69"
+    },
+    {
+      "id": "drop69_run_clone_field_string",
+      "kind": "run",
+      "file": "drop69/run_clone_field_string.yv",
+      "source_sha256": "23b8fc3bfdeabac4e16541e993151781c7ae1d9b66fd5188368ae8ab1aed433a",
+      "stdout": "open a\na\ndrop a\n",
+      "batch": "drop69"
+    },
+    {
+      "id": "drop69_run_resource_slot",
+      "kind": "run",
+      "file": "drop69/run_resource_slot.yv",
+      "source_sha256": "381c11bc832b74fce39c4f19c84a0b2d2a4f016d3776dca81eeec1f11ac1a18c",
+      "stdout": "open a\nopen b\nconsume b\nclose b (0 notes)\nopen tmp\nclose tmp (0 notes)\nafter tmp\nopen v1\nopen v2\npopped\nopen in slot\nopen opt\nend 0\nzero 0\nclose opt (0 notes)\nslot empty\nslot with in slot\nclose in slot (0 notes)\nclose v2 (0 notes)\nclose v1 (0 notes)\nclose a (1 notes)\n",
+      "batch": "drop69"
     }
   ],
   "promotions": [

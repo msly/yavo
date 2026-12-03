@@ -1,0 +1,9 @@
+struct Res: Drop {
+    name: String
+    fn drop(inout self) { println("one") }
+    fn drop(inout self) { println("two") }
+}
+fn main() {
+    let r = Res{name: "a".toString()}
+    println(r.name)
+}

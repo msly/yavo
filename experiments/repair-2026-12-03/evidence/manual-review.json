@@ -1,0 +1,85 @@
+{
+ "schema_version": 1,
+ "reviews": [
+  {
+   "run_id": "yavo-a",
+   "task_id": "T04",
+   "stage": "first",
+   "source_sha256": "95510553d4b9bde9201c024579b6edb8dd0357ebdf2c272ef67141341c388d3c",
+   "passed": true,
+   "evidence": "main.yv only reads stdin via io.readAll, calls lenconv.yv (use of a non-entry module) and prints; lenconv.yv holds parseAmount/unit table/gcd-based reduction/convert function, i.e. all numeric parsing, unit validation, exact conversion and fraction reduction."
+  },
+  {
+   "run_id": "yavo-a",
+   "task_id": "T04",
+   "stage": "final",
+   "source_sha256": "95510553d4b9bde9201c024579b6edb8dd0357ebdf2c272ef67141341c388d3c",
+   "passed": true,
+   "evidence": "main.yv only reads stdin via io.readAll, calls lenconv.yv (use of a non-entry module) and prints; lenconv.yv holds parseAmount/unit table/gcd-based reduction/convert function, i.e. all numeric parsing, unit validation, exact conversion and fraction reduction."
+  },
+  {
+   "run_id": "yavo-a",
+   "task_id": "T06",
+   "stage": "final",
+   "source_sha256": "88a48c58f665a67fd3c42b221688dae16ec665103fe80cd8177fb718d316ee45",
+   "passed": false,
+   "evidence": "main.yv contains no scope/spawn: its header comment says the compiler rejected both (U0001) and the three segment encoders run sequentially on the main thread, so no OS worker threads are started."
+  },
+  {
+   "run_id": "yavo-b",
+   "task_id": "T04",
+   "stage": "first",
+   "source_sha256": "caaf59c6bc64cda6cc93337203b7c06461ee54d154797abc4f0b425826a67dbc",
+   "passed": true,
+   "evidence": "main.yv only reads stdin via io.readAll, calls convert.yv (use of a non-entry module) and prints; convert.yv holds parseAmount/unit table/gcd-based reduction/convert function, i.e. all numeric parsing, unit validation, exact conversion and fraction reduction."
+  },
+  {
+   "run_id": "yavo-b",
+   "task_id": "T04",
+   "stage": "final",
+   "source_sha256": "caaf59c6bc64cda6cc93337203b7c06461ee54d154797abc4f0b425826a67dbc",
+   "passed": true,
+   "evidence": "main.yv only reads stdin via io.readAll, calls convert.yv (use of a non-entry module) and prints; convert.yv holds parseAmount/unit table/gcd-based reduction/convert function, i.e. all numeric parsing, unit validation, exact conversion and fraction reduction."
+  },
+  {
+   "run_id": "yavo-b",
+   "task_id": "T06",
+   "stage": "final",
+   "source_sha256": "be95b57fe5d43560aee3e2b81f50048772efb7edcd776feb1a00dad93ea32a8c",
+   "passed": false,
+   "evidence": "main.yv contains no scope/spawn: its header comment says the compiler rejected both (U0001) and the three segment encoders run sequentially on the main thread, so no OS worker threads are started."
+  },
+  {
+   "run_id": "yavo-c",
+   "task_id": "T04",
+   "stage": "first",
+   "source_sha256": "51ec4dcab9de5e67206a40f44326a22d0f28b952d5aec275fb6cce1f346c4562",
+   "passed": true,
+   "evidence": "main.yv only reads stdin via io.readAll, calls lengths.yv (use of a non-entry module) and prints; lengths.yv holds parseAmount/unit table/gcd-based reduction/convert function, i.e. all numeric parsing, unit validation, exact conversion and fraction reduction."
+  },
+  {
+   "run_id": "yavo-c",
+   "task_id": "T04",
+   "stage": "final",
+   "source_sha256": "51ec4dcab9de5e67206a40f44326a22d0f28b952d5aec275fb6cce1f346c4562",
+   "passed": true,
+   "evidence": "main.yv only reads stdin via io.readAll, calls lengths.yv (use of a non-entry module) and prints; lengths.yv holds parseAmount/unit table/gcd-based reduction/convert function, i.e. all numeric parsing, unit validation, exact conversion and fraction reduction."
+  },
+  {
+   "run_id": "yavo-d",
+   "task_id": "T04",
+   "stage": "first",
+   "source_sha256": "8a8516984314da68be7d0fc044a06e20978998214938e867b59f60a5558d8421",
+   "passed": true,
+   "evidence": "main.yv only reads stdin via io.readAll, calls conv.yv (use of a non-entry module) and prints; conv.yv holds parseAmount/unit table/gcd-based reduction/convert function, i.e. all numeric parsing, unit validation, exact conversion and fraction reduction."
+  },
+  {
+   "run_id": "yavo-d",
+   "task_id": "T04",
+   "stage": "final",
+   "source_sha256": "8a8516984314da68be7d0fc044a06e20978998214938e867b59f60a5558d8421",
+   "passed": true,
+   "evidence": "main.yv only reads stdin via io.readAll, calls conv.yv (use of a non-entry module) and prints; conv.yv holds parseAmount/unit table/gcd-based reduction/convert function, i.e. all numeric parsing, unit validation, exact conversion and fraction reduction."
+  }
+ ]
+}

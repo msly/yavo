@@ -1,0 +1,21 @@
+struct Res: Drop {
+    name: String
+    fn drop(inout self) { println("drop ${self.name}") }
+}
+fn make(name: str) -> Res {
+    return Res{name: name.toString()}
+}
+
+fn build() -> Vec[Res] {
+    var v: Vec[Res] = []
+    v.push(make("one"))
+    v.push(make("two"))
+    v.push(make("three"))
+    return v
+}
+fn main() {
+    let v = build()
+    println("built ${v.len()}")
+    let w = build()
+    println("end ${w.len()}")
+}

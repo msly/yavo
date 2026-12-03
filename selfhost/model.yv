@@ -94,6 +94,9 @@ pub struct TypeDecl {
     public: bool = false
     genericStart: int = 0
     genericCount: int = 0
+    // `: Drop` was declared; dropToken names the protocol for diagnostics.
+    hasDrop: bool = false
+    dropToken: int = -1
 }
 
 pub enum ExprKind {

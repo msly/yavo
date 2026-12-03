@@ -1,0 +1,19 @@
+struct Res: Drop {
+    name: String
+    fn new(name: str) -> Res {
+        println("open ${name}")
+        return Res{name: name.toString()}
+    }
+    fn drop(inout self) {
+        println("drop ${self.name}")
+    }
+}
+fn main() {
+    var o: ?Res = some(Res.new("a"))
+    o = some(Res.new("b"))
+    println("assigned")
+    o = none
+    println("cleared")
+    o = some(Res.new("c"))
+    if let r = o { println(r.name) }
+}

@@ -1,0 +1,16 @@
+struct Res: Drop {
+    name: String
+    fn drop(inout self) { println("drop ${self.name}") }
+}
+fn make(name: str) -> Res {
+    return Res{name: name.toString()}
+}
+
+fn dup[T: Copy](x: T) -> T {
+    return x
+}
+fn main() {
+    let a = make("a")
+    let b = dup(a)
+    println(b.name)
+}

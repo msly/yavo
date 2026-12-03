@@ -766,3 +766,31 @@ YAVO_UPDATE_BASELINE=1 cargo test --locked --offline --test conformance   # 有�
 **语料现状（stage0 接受的 394 个原稿，selfhost 接受 302，拒绝 92，首个阻塞全部点名）。** 并发 43（`std/sync` 29 + `scope` 14）、接口 24（`interfaces are outside` 17 + `item (interface)` 7）、`Box` 8、`totalCmp` 4、`Deque` 3、`Heap` 泛化 2，其余各 1（`Id` 键、`str` 键、`Set[str]`、map 字面量、块语句、inout 实参形状、切片元素类型、泛型方法）。
 
 **下一批建议：** 接口（24 个，是并发之外最大的块，要先定设计：方法集、静态分派还是字典、与泛型约束 `T: Ord` 的关系），`totalCmp`（4 个）依赖它；然后 `Box`（8）、`Deque`（3）、`Heap` 泛化（2），并发（43）最后。阶段 C 的修复轮数测量需要活的受试者（启动子 agent），要你点头才做。
+
+## 47. 阶段 B 第十批：用户 `Drop`，阶段 C 活的受试者测量（2026-12-03）
+
+按第九批的建议做析构，批次标签 `drop69`。编译器自己的源码仍不使用新能力。语料里被“interfaces are outside”挡住的程序放行 8 个（302 → 310）；同一批里补做了阶段 C 的“活的受试者”修复轮数测量（见 `docs/agent-regression.md`）。
+
+**新增能力。**
+- `struct T: Drop { ... fn drop(inout self) { ... } }` 与带载荷的 `enum E: Drop { ... }`（协议列表也接受 `Drop + Drop`）。值死亡时先在完整值上跑用户的 `drop`，再按声明的逆序丢字段（枚举：丢当前变体的载荷，逆序）。凡是原来已经丢弃拥有型值的地方都会跑它：局部变量逆序、提前 `return`/`try`/`break`/`continue`、`sink` 形参在被调函数结尾、`let _ = v` 和未使用的调用结果立即丢、`_e` 形式的 catch 错误在作用域末尾丢（裸 `catch _` 立即丢）、被覆盖的赋值目标和 Map 值、弹出/删除/覆盖的 Vec 与 Option 载荷、Vec 元素按下标正序。`panic` 和 `os.exit` 不跑析构，与 stage0 一致。
+- `Drop` 类型永远不是 Copy、永远是拥有型（哪怕只有 `int` 字段），也没有 clone：`.clone()` 是 E0010，`Vec[T].clone()` 是 U0001（stage0 同样）。
+- 其他协议名（`Eq`、`Ord`、接口）、泛型 `struct G[T]: Drop`、没有载荷的 `enum E: Drop` 仍是 U0001（最后一个是因为 C 布局是 `typedef int64_t`，要先改布局；stage0 接受，已记入推迟）。
+
+**实现。** 与 stage0 的 `yv_live` 同一思路：`Drop` 类型的 C 布局多一个隐藏的 `uint8_t sh_live`，所有构造点（结构字面量、枚举构造含字段默认值）置 1；`sh_drop_N` 在它为 0 时直接返回，先清零再调用用户的 `sh_fn_K(p)`，然后丢字段，最后 `*p = (T){0}`；被移走的值整块置零，所以已移动或已丢弃的值不会再跑一次。改动：`parser.yv` 的 `aggregate` 接受协议列表（`hasDrop`、`dropToken` 记在 `TypeDecl`，`model.yv`）；`types.yv` 的拥有/Copy 判定把 `Drop` 类型视为拥有且不可克隆，新增 `hasUserDrop`、`dropBlocksClone`、`Info.hasDrop/dropFn`；`codegen.yv` 的 `checkDrops`（发射前报声明类错误）、`Generator.inDrop`（析构体内的 E0803 检查）、`valueLayout`/`valueLifecycle`/`enumValue`/`constructValue`（`sh_live`）、`userCall`（E0801）。
+
+**诊断（与 stage0 同码）。** E0802：`drop` 方法缺失、签名不是恰好 `fn drop(inout self)`（多参数、`sink`/普通 `self`、无 `self`、有返回值），或者类型没声明 `Drop` 却有保留名 `drop`；E0801：自己调用 `r.drop()`（路径形式 `T.drop(&r)` 两个编译器都是 E0001，要写 `let _ = r`）；E0803：析构体内移走 `self`（`let o = self`、作 `sink` 实参）、给 `self` 赋值、对整个 `self` 做 `take`/`replace`/`swap`（改字段没问题）；E0011：第二个 `drop` 方法；E0010：`.clone()`。因为 `Drop` 类型不是 Copy，`*r` 拷贝出值和把字段移出是 E0401，移动或 `sink` 之后再用是 E0402（与 stage0 同码）。
+
+**验证。**
+- 对照裁判：约 105 个小程序逐项对比 stage0 的接受/拒绝、首个诊断码、stdout/stderr、退出码（含 `YAVO_ALLOC_CHECK=1`），除上面“没有载荷的 `enum: Drop`”这一处记录在案的推迟外零差异。探针过程中发现并修掉的问题：`enumValue` 对 `StdError` 的注册表下标越界（改用 `types.hasUserDrop`）。
+- 新用例 76 个，在 `selfhost/tests/drop69/`：run 52、panic 1、reject 22（E0802 ×7、E0803 ×6、E0402 ×3、E0401 ×2，E0010/E0001/E0801/E0011 各 1，与 stage0 同码）、shared_unsupported 1（`a generic struct cannot declare Drop yet`）；输出全部取自 stage0；`cases.json` 现 1783 个用例。
+- 622 个原稿新旧对拍：0 回归（旧编译器接受的程序生成的 C 逐字节不变），新增接受 8 个（302 → 310）。
+- 本机：core 档 589/589、13/13 检查，stage2/stage3 同一哈希（固定点，C 2,084,643 B、二进制 1,029,800 B）；`subset_core` 771/0/3；Rust `subset_features` 26 项与四个借用回归集（9+6+6+6）全过；`selfhost_diagnostics.py --candidate` 98/98、文本 80/80、补充 8/8（core 档的正式模式要求完整用例清单，只在 Full 层运行）；`test_promotions` 9/9；种子已更新（`seed.py check` 为 current，`seed_test` 5/5）。
+- 阶段 C 回放在新编译器上：首编 22/24，公开 44/48、隐藏 264/288，与上一批相同（T06 是并发，仍被拒）。
+
+**阶段 C：活的受试者。** 4 个新开的冷启动子 agent 独立完成 T01–T12（编译器为冻结的 01614dc 种子编译器）：首次编译通过 42/48（排除 T06 为 42/44），最终契约全对 44/48（4 个失败全是 T06），非 T06 的修复轮数 2 次、均一轮解决。T06 要并发（`scope`/`spawn`），自举编译器没有，诊断点名了构造但没有可行的等价写法。详见 `docs/agent-regression.md`，小体积证据在 `experiments/repair-2026-12-03/`（大文件和中间产物没有提交）。偏差：启动提示里的绝对 `cwd` 被工具拒绝，三个会话在没有任何 lab 操作的情况下停住，更正为相对路径后继续（这三份的墙钟时间含等待，不作指标）；三个会话各有一两次把两个独立调用放进同一个工具块。
+
+**推迟。** 没有载荷的 `enum E: Drop`（要改 C 布局）、泛型 `Drop` 类型、`Eq`/`Ord`/接口协议名。第九批的 macOS 种子作业（无 runner 取消）仍需用户在 Actions 页面 “Re-run failed jobs”。
+
+**语料现状（stage0 接受的 394 个原稿，selfhost 接受 310，拒绝 84，首个阻塞全部点名）。** 并发 44（`std/sync` 29 + `scope` 15）、接口 12（`item (interface)` 7 + `interfaces are outside` 5）、`Box` 8、`totalCmp` 4、`Deque` 3、`Heap` 泛化 3、块语句 2，另有 8 个各一（Map 键 `Id`、`Arena`、`inout` 实参、map 字面量、`Set[str]`、切片元素类型、`Map[str,..]`、方法）。
+
+**下一批建议：** 接口（12 个，是并发之外最大的块；`Drop` 做完以后剩下的都要真正的接口：先定设计——方法集、静态分派还是字典、与泛型约束 `T: Ord` 的关系），`totalCmp`（4 个）依赖它；然后 `Box`（8）、`Deque`（3）、`Heap` 泛化（3）；并发（44 个，也是 T06 的阻塞）最后做，因为设计面最大。

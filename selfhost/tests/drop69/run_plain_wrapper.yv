@@ -1,0 +1,18 @@
+struct Res: Drop {
+    name: String
+    fn new(name: str) -> Res {
+        println("open ${name}")
+        return Res{name: name.toString()}
+    }
+    fn drop(inout self) {
+        println("drop ${self.name}")
+    }
+}
+struct Wrap {
+    x: Res
+    y: Res
+}
+fn main() {
+    let w = Wrap{x: Res.new("x"), y: Res.new("y")}
+    println("made")
+}

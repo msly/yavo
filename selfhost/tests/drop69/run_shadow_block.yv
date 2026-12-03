@@ -1,0 +1,18 @@
+struct Res: Drop {
+    name: String
+    fn new(name: str) -> Res {
+        println("open ${name}")
+        return Res{name: name.toString()}
+    }
+    fn drop(inout self) {
+        println("drop ${self.name}")
+    }
+}
+fn main() {
+    let a = Res.new("a")
+    if true {
+        let b = Res.new("b")
+        println("inner")
+    }
+    println("outer ${a.name}")
+}

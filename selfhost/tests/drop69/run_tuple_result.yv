@@ -1,0 +1,21 @@
+struct Res: Drop {
+    name: String
+    fn new(name: str) -> Res {
+        println("open ${name}")
+        return Res{name: name.toString()}
+    }
+    fn drop(inout self) {
+        println("drop ${self.name}")
+    }
+}
+fn pair() -> (Res, int) { return (Res.new("t"), 3) }
+fn tryit(n: int) -> Res ! String {
+    if n > 0 { return err("no".toString()) }
+    return ok(Res.new("res"))
+}
+fn main() {
+    let p = pair()
+    println("pair ${p.1}")
+    let r = tryit(0) catch e { return }
+    println(r.name)
+}

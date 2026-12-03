@@ -1,0 +1,19 @@
+struct Res: Drop {
+    name: String
+    fn new(name: str) -> Res {
+        println("open ${name}")
+        return Res{name: name.toString()}
+    }
+    fn drop(inout self) {
+        println("drop ${self.name}")
+    }
+}
+fn tryit(n: int) -> Res ! Res {
+    if n > 0 { return err(Res.new("errval")) }
+    return ok(Res.new("okval"))
+}
+fn main() {
+    let a = tryit(1) catch _ { println("discarded") 
+        return }
+    println("unreachable")
+}

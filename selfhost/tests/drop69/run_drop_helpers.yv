@@ -1,0 +1,26 @@
+struct Res: Drop {
+    name: String
+    log: Vec[String]
+
+    fn new(name: str) -> Res {
+        println("open ${name}")
+        return Res{name: name.toString(), log: []}
+    }
+    fn note(inout self, s: str) {
+        self.log.push(s.toString())
+    }
+    fn report(self) -> int {
+        return self.log.len()
+    }
+    fn drop(inout self) {
+        let old = take(&self.log)
+        println("close ${self.name} (${old.len()} notes, ${self.report()})")
+    }
+}
+fn main() {
+    var a = Res.new("a")
+    a.note("x")
+    a.note("y")
+    let b = Res.new("b")
+    println("end ${b.report()}")
+}

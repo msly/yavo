@@ -1,0 +1,8 @@
+struct Res {
+    name: String
+    fn drop(inout self) { println("drop") }
+}
+fn main() {
+    var r = Res{name: "a".toString()}
+    r.drop()
+}

@@ -1,0 +1,22 @@
+struct Res: Drop {
+    name: String
+    fn drop(inout self) { println("drop ${self.name}") }
+}
+fn make(name: str) -> Res {
+    return Res{name: name.toString()}
+}
+
+struct Slot {
+    item: ?Res
+    tag: int
+}
+fn main() {
+    var s = Slot{item: make("first"), tag: 1}
+    println("built")
+    s.item = make("second")
+    println("replaced")
+    s.item = none
+    println("cleared")
+    s.item = make("third")
+    println("end")
+}

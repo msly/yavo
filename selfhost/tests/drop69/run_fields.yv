@@ -1,0 +1,22 @@
+struct Child: Drop {
+    name: String
+    fn drop(inout self) { println("child ${self.name}") }
+}
+struct Parent: Drop {
+    a: Child
+    b: Child
+    fn drop(inout self) { println("parent") }
+}
+struct Holder {
+    x: Child
+    y: Child
+}
+fn make(name: str) -> Child {
+    println("make ${name}")
+    return Child{name: name.toString()}
+}
+fn main() {
+    let _p = Parent{b: make("b"), a: make("a")}
+    let _h = Holder{y: make("y"), x: make("x")}
+    println("end")
+}

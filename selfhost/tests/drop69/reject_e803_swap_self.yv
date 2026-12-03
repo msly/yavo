@@ -1,0 +1,9 @@
+struct R: Drop {
+    name: String
+    fn drop(inout self) {
+        var n = R{name: "n".toString()}
+        swap(&self, &n)
+    }
+}
+fn main() { let r = R{name: "a".toString()}
+    println(r.name) }

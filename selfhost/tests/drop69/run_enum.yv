@@ -1,0 +1,30 @@
+struct Res: Drop {
+    name: String
+    fn drop(inout self) { println("drop ${self.name}") }
+}
+fn make(name: str) -> Res {
+    return Res{name: name.toString()}
+}
+
+enum Slot: Drop {
+    Empty
+    Full(r: Res)
+
+    fn drop(inout self) {
+        match self {
+            .Empty => println("slot empty")
+            .Full(r) => println("slot with ${r.name}")
+        }
+    }
+}
+enum Plain {
+    None
+    One(r: Res)
+}
+fn main() {
+    let _s1 = Slot.Full(r: make("in slot"))
+    let _s2 = Slot.Empty
+    let _p1 = Plain.One(r: make("in plain"))
+    let _p2 = Plain.None
+    println("end")
+}

@@ -1,0 +1,23 @@
+struct Res: Drop {
+    name: String
+    fn drop(inout self) { println("drop ${self.name}") }
+}
+fn make(name: str) -> Res {
+    return Res{name: name.toString()}
+}
+
+struct Group {
+    items: Vec[Res]
+    label: String
+}
+fn main() {
+    var g = Group{items: [], label: "g".toString()}
+    g.items.push(make("i1"))
+    g.items.push(make("i2"))
+    var gs: Vec[Group] = []
+    gs.push(g)
+    var h = Group{items: [], label: "h".toString()}
+    h.items.push(make("j1"))
+    gs.push(h)
+    println("end ${gs.len()}")
+}

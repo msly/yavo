@@ -1,0 +1,22 @@
+struct Res: Drop {
+    name: String
+    fn new(name: str) -> Res {
+        println("open ${name}")
+        return Res{name: name.toString()}
+    }
+    fn drop(inout self) {
+        println("drop ${self.name}")
+    }
+}
+fn get(n: int) -> ?Res {
+    if n > 0 { return some(Res.new("some")) }
+    return none
+}
+fn main() {
+    let o = get(1)
+    match o {
+        some(r) => println("has ${r.name}")
+        none => println("none")
+    }
+    println("end")
+}

@@ -1,0 +1,21 @@
+struct Res: Drop {
+    name: String
+    fn new(name: str) -> Res {
+        println("open ${name}")
+        return Res{name: name.toString()}
+    }
+    fn drop(inout self) {
+        println("drop ${self.name}")
+    }
+}
+fn main() {
+    var i = 0
+    while i < 4 {
+        let r = Res.new("loop")
+        i += 1
+        if i == 2 { continue }
+        if i == 4 { break }
+        println("body ${r.name}")
+    }
+    println("done")
+}
