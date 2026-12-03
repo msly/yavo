@@ -1015,8 +1015,9 @@ distinct sources (`run_floats`, `run_protocols`, `T-G25`, `T-K1p`). The seed
 update reached its fixed point and wrote the new seed. Local Core passed all
 108 selected cases and 13 checks, with identical stage2/stage3 C and binaries.
 The complete corpus sweep passed; calibration was 781 passed, 0 failed,
-3 skipped. Three-platform CI is pending.
-<!-- protocol70-validation: three-platform CI pending. -->
+3 skipped. [CI 47064563513](https://github.com/msly/yavo/actions/runs/47064563513),
+bound to implementation commit `8fc63f6`, passed the validation plan and all
+three native and seed jobs (7 successful jobs, 4 policy skips).
 
 Two exhaustive-match fixtures produce backend `-Wreturn-type` warnings in the
 generated C; execution has empty stderr and passes allocation checks. These
@@ -1027,6 +1028,10 @@ Core changed-case selection now uses the preceding verified drop69 head
 fixtures without accumulating every earlier batch's tests. Full escalation and
 the complete original-corpus sweep are unchanged; the policy's legacy
 `batch: 58` counter was not redefined as the phase B batch number.
+
+A known diagnostic distinction remains: a writable float reference receiver
+whose `totalCmp` argument modifies its pointee is rejected by both compilers,
+with E0102 in selfhost and E0403 in stage0.
 
 ### User `Drop` (batch drop69)
 

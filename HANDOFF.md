@@ -1,8 +1,10 @@
-# Yavo 交接文档（2026-12-02，路线调整：先切换、再扩充；基线为第58批）
+# Yavo 交接文档（2026-12-03，阶段 B 第十一批：比较协议）
+
+**最新交付：** `protocol70` 已推送为 `8fc63f6`，比较协议、Ordering、浮点 totalCmp 与 Self 类型别名完成；原稿接受 317/394（独立源码/模块图 172/224）。[CI 47064563513](https://github.com/msly/yavo/actions/runs/47064563513) 三平台种子和 Native 全绿，详见第48节。
 
 **2026-12-02 路线调整（先读第36节）：** 目标是摆脱 Rust 依赖。不再等 selfhost 追平 stage0 全部语义才接替（原 SH-3），改为：C 种子 + 锁定 Zig 即可构建编译器（`python3 tools/seed/seed.py build`，见 selfhost/seed/README.md），Rust stage0 冻结为对照裁判，之后在 Yavo 里扩充语言。“比 Rust 便宜”不再是目标。下面第1、10节及 docs/sh3-roadmap.md 中的 SH-3 计划、批次编号和覆盖率目标仅作历史记录；决定见 docs/decisions.md 第十一节。
 
-给下一个会话：先读第36节、selfhost/seed/README.md，再按需读第1、2、35节。历史交付细节按各批验证索引查阅。
+给下一个会话：先读第48节（最新状态）、第36节（当前路线）和 selfhost/seed/README.md；第2节保留环境信息，第1、35节及历史交付按需查阅。
 
 ## 1. 一句话状态
 
@@ -809,10 +811,10 @@ YAVO_UPDATE_BASELINE=1 cargo test --locked --offline --test conformance   # 有�
 
 - 新增 21 个夹具：10 run、10 reject、1 shared_unsupported；`cases.json` 共 1804 项。
 - 622 个原稿新旧差分 0 回归，stage0 接受的 394 个原稿中 selfhost 接受 **310 → 317**；新增 7 个路径，去重后是 `run_floats`、`run_protocols`、`T-G25`、`T-K1p` 四种源码。剩余 77 个原稿的首错：并发 44、接口 8、Box 8、Deque 3、Heap 泛化 3、块语句 2、方法 2，另有 7 项各 1（Map 键 Id、Arena、inout 实参、map 字面量、Set[str]、切片元素类型、Map[str,..]）。按独立源码/模块图口径，接受 172/224。
-- 本机 Core 108/108、13/13 检查通过，stage2/stage3 的 C 与二进制均达到固定点；其中完整选入本批 21 例。`subset_core` 完整原稿扫描零越界/超时/异常退出，校准 781/0/3。`seed.py update` 已完成 Rust-free 固定点并写入新种子，`seed.py check` 为 current。核心选择控制 9/9。首次本机 Core 被命令工具执行时限截断，保留该次 running 回执，改为后台运行后完整通过。三平台 CI 待推送后回填。
+- 本机 Core 108/108、13/13 检查通过，stage2/stage3 的 C 与二进制均达到固定点；其中完整选入本批 21 例。`subset_core` 完整原稿扫描零越界/超时/异常退出，校准 781/0/3。`seed.py update` 已完成 Rust-free 固定点并写入新种子，`seed.py check` 为 current。核心选择控制 9/9。首次本机 Core 被命令工具执行时限截断，保留该次 running 回执，改为后台运行后完整通过。[CI 47064563513](https://github.com/msly/yavo/actions/runs/47064563513) 绑定实现提交 `8fc63f6b89cd6aebc5957ddecadf5727c672009d`，Validation tier、三平台 Seed bootstrap、三平台 Native 共 7 作业成功，4 项按策略跳过。
 - 本批两个穷尽 match 夹具的生成 C 触发后端 `-Wreturn-type` 警告，运行 stderr 为空、分配检查通过；保留为非阻塞已知项。
 
-<!-- protocol70-validation: three-platform CI pending. -->
+**诊断边界。** 一个 `&inout f64` 接收者在 `totalCmp` 参数中再次修改其指向值的冲突程序，两编译器均拒绝，但 selfhost 报 E0102、stage0 报 E0403；错误码精度尚未对齐，未计入本批 21 个合同的逐码一致结果。
 
 **验证选择。** Core 的变更用例基线从 `67f4a5f` 更新到前批三平台全绿的 `d4e766e`，继续选择语义骨架及本批新增/改变的夹具，避免每批累积重跑全部旧批用例。Full 升级判定、完整原稿扫描、固定点和三平台 CI 要求不变；策略文件的历史 `batch: 58` 未重定义为阶段 B 的批号。阶段 C 没有新增回放或冷启动受试者，历史实验数字不变。
 

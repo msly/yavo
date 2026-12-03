@@ -40,8 +40,7 @@
 
 `Ord + Eq` 同时验证 `cmp` 和 `eq` 的签名，比较运算符优先调用 `cmp`，显式 `.eq()` 仍调用 `eq`。`Ordering` 本身沿用冻结 stage0 的行为：满足 Eq，`<`、`T: Ord` 和 `Vec[Ordering].sort()` 为 E0501；这与 `docs/semantics.md` K2 的 Eq/Ord 描述有差异，已在 `selfhost/README.md` 的 protocol70 一节记录。泛型结构声明协议、动态 `interface` 和 `Box` 留待后续。
 
-本批以 `selfhost/tests/protocol70/` 的功能合同验证这些能力，没有新开阶段 C 受试者，也没有新增回放测量列。上表及“活的受试者”一节保留各自冻结编译器的实测结果；本批不据此推断新的首编通过率或修复轮数。功能合同 21/21、本机 Core 108/108 和 13/13 检查通过；622 原稿对比零回归，接受 310→317/394（新增 7 路径、4 种源码）；种子固定点及完整扫描校准 781/0/3 通过。三平台 CI 待回填。
-<!-- protocol70-validation: final feature and CI evidence pending root backfill; no new Phase C measurement. -->
+本批以 `selfhost/tests/protocol70/` 的功能合同验证这些能力，没有新开阶段 C 受试者，也没有新增回放测量列。上表及“活的受试者”一节保留各自冻结编译器的实测结果；本批不据此推断新的首编通过率或修复轮数。功能合同 21/21、本机 Core 108/108 和 13/13 检查通过；622 原稿对比零回归，接受 310→317/394（新增 7 路径、4 种源码）；种子固定点及完整扫描校准 781/0/3 通过。[CI 47064563513](https://github.com/msly/yavo/actions/runs/47064563513) 绑定 `8fc63f6`，三平台种子和 Native 全通过（7 成功、4 策略跳过）。
 
 ## 诊断质量发现
 
