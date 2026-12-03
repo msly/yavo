@@ -1,10 +1,10 @@
 # 下一阶段：共享所有权、锁守卫与作用域线程
 
-只读规划；依据 `arenaid76` candidate2 的 `corpus-diff-candidate2.json`（new compiler SHA256 `b36437a65c42142b179206ebd4513d5409695ccc56bc21fe9c6f3ac717b899cc`）、冻结 Rust checker/codegen/runtime 和原稿全文。没有改编译器、测试或 runtime。以下增量是按完整原稿依赖分组的实施目标，需实现后扫描确认。
+只读规划；依据 `arenaid76` 完成 Core 的最终 stage2 差分（new compiler SHA256 `66f13aee1021b65e32d0dc1feffe8f1ea757d5642a27730625c84eded1b6a421`，交付索引 `compiler/validation/arenaid76-delivery-2026-12-03.json`）、冻结 Rust checker/codegen/runtime 和原稿全文。没有改编译器、测试或 runtime。以下增量是按完整原稿依赖分组的实施目标，需实现后扫描确认。
 
 ## 1. 先做 shared77，再做线程生存期
 
-当前 candidate2 接受 **345/394**，剩余 **49 路径 / 29 份不同源码字节**。首错包括 std/sync、scope 和 Box 能力后缀，但“并发”不是一个同质任务。去掉注释后按实际依赖可分成四个互斥组：
+最终 stage2 接受 **345/394**，剩余 **49 路径 / 29 份不同源码字节**。首错包括 std/sync、scope 和 Box 能力后缀，但“并发”不是一个同质任务。去掉注释后按实际依赖可分成四个互斥组：
 
 | 建议批次 | 功能闭环 | 候选路径 / 不同源码 | 完整原稿目标 |
 |---|---|---:|---|

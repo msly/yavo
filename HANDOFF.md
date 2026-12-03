@@ -1,6 +1,6 @@
 # Yavo 交接文档（2026-12-03，阶段 B 第十七批：Arena 与 Id）
 
-**最新交付：** `arenaid76` 已接通 Arena/Id、完整 Id Map/Set 键、比较排序与泛型；原稿接受 345/394（独立源码/模块图 195/224）。本机 Core 127/127、辅助 13/13、C/二进制固定点及校准 860/0/3 通过，Rust-free 种子 current。实现待提交推送，CI 结果随后回填；详见第54节及 [交付证据](compiler/validation/arenaid76-delivery-2026-12-03.json)。第53、52节保留前批记录。
+**最新交付：** `arenaid76` 已接通 Arena/Id、完整 Id Map/Set 键、比较排序与泛型；原稿接受 345/394（独立源码/模块图 195/224）。本机 Core 127/127、辅助 13/13、C/二进制固定点及校准 860/0/3 通过，Rust-free 种子 current。实现提交 `43e9b7b` 已推送，[CI 47137087064](https://github.com/msly/yavo/actions/runs/47137087064) 三平台 Seed 与 Native 全通过，共 7 项成功、4 项按策略跳过；详见第54节及 [交付证据](compiler/validation/arenaid76-delivery-2026-12-03.json)。第53、52节保留前批记录。
 
 **2026-12-02 路线调整（先读第36节）：** 目标是摆脱 Rust 依赖。不再等 selfhost 追平 stage0 全部语义才接替（原 SH-3），改为：C 种子 + 锁定 Zig 即可构建编译器（`python3 tools/seed/seed.py build`，见 selfhost/seed/README.md），Rust stage0 冻结为对照裁判，之后在 Yavo 里扩充语言。“比 Rust 便宜”不再是目标。下面第1、10节及 docs/sh3-roadmap.md 中的 SH-3 计划、批次编号和覆盖率目标仅作历史记录；决定见 docs/decisions.md 第十一节。
 
@@ -952,6 +952,6 @@ YAVO_UPDATE_BASELINE=1 cargo test --locked --offline --test conformance   # 有�
 
 **覆盖与剩余。** 原稿 **344→345/394**，独立源码/模块图 **194→195/224**。剩余 **49** 个首错：std/sync **29**、scope **17**、Send/Sync 类型后缀 **3**。未新开活受试者或重跑固定 24 份提交，历史首编和修复轮数不改写。Core 以已验证 ee2c511 为变更基线，legacy batch=58 与 Full 升级规则不变。
 
-**提交与 CI。** 本机门禁已完成，实现提交与三平台 CI 结果在推送后回填。
+**提交与 CI。** 实现提交 `43e9b7b00bb46176d99b799c565468642cfad9ca` 已推送。[CI 47137087064](https://github.com/msly/yavo/actions/runs/47137087064) 绑定该提交，最终 **success**：Validation tier、Linux/macOS/Windows 三个 Seed bootstrap 与三个 Native 共 **7 项成功**；独立 ASan/UBSan、配对性能、agent evaluation preparation、第五轮实验归档共 **4 项按策略跳过**。三平台新种子均已复现。
 
 **下一批。** 按完整源码依赖细分剩余 49 路径：共享所有权/锁守卫 12，作用域线程与结构能力 22，Channel 11，动态接口能力 4。先做 `shared77`：Rc/Arc/Mutex/Guard、clone/lock/tryLock/with 和透明投影，直接目标 run_sync_local、T-P4p/T-P6p/T-V5/T-GP5 及副本（12 路径/6 份不同源码）；再接 scope/spawn/Join。Rc/Arc clone 只增引用计数，不要求 T 可克隆；Guard 到作用域末尾解锁，来源不能逃出 with（E0703）。后续线程批必须把 scope loan 固定到 scope 结束，并补 println 整条语句锁。详细入口、源码裁判与分组见 [后续实施计划](docs/arenaid76-next-shared.md)。[本批交付证据](compiler/validation/arenaid76-delivery-2026-12-03.json)。

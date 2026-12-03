@@ -94,7 +94,7 @@ Arena 的增删、借用查询、代际失效、槽复用和析构已实现；Id
 
 新增 40 合同（run 11、panic 1、reject 26、shared_unsupported 2）。首轮 34/37 暴露 Set[Id[T]] 构造问题；连同空类型参数、禁止直接构造 Id 的诊断优先级、嵌套 RefMut 来源和 E0403 查询冲突一并修正，最终 40/40。完整 Core 127/127、辅助 13/13、固定点与校准 860/0/3 通过，种子 current。首个 Core 被工具默认超时中断，63 项已通过，源码不变；修正 timeout_ms 后完整重跑通过，原记录保留。
 
-622 原稿差分零回归，run_arena_drops 完整原稿与 stage0 的实际运行及分配检查通过；覆盖 344→345/394、独立源码/模块图 194→195/224。三平台 CI 将随实现提交运行；[本批交付证据](../compiler/validation/arenaid76-delivery-2026-12-03.json)。未新开活受试者或重跑固定 24 份提交，历史测量不改写。剩余 49 路径按实际依赖分为共享所有权/守卫 12、作用域线程 22、Channel 11、动态接口能力 4；下一批 shared77 先接 Rc/Arc/Mutex/Guard 和 with。
+622 原稿差分零回归，run_arena_drops 完整原稿与 stage0 的实际运行及分配检查通过；覆盖 344→345/394、独立源码/模块图 194→195/224。实现提交 `43e9b7b` 已推送，[CI 47137087064](https://github.com/msly/yavo/actions/runs/47137087064) 三平台 Seed 与 Native 全通过，共 7 项成功、4 项按策略跳过；[本批交付证据](../compiler/validation/arenaid76-delivery-2026-12-03.json)。未新开活受试者或重跑固定 24 份提交，历史测量不改写。剩余 49 路径按实际依赖分为共享所有权/守卫 12、作用域线程 22、Channel 11、动态接口能力 4；下一批 shared77 先接 Rc/Arc/Mutex/Guard 和 with。
 
 ## 诊断质量发现
 
