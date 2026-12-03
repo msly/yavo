@@ -78,7 +78,7 @@
 
 20 项功能合同（run 9 / reject 8 / shared_unsupported 3），主清单 1911 项。622 个原稿差分零回归，新增模块示例、完整 run_generics 和首轮冷启动括号检查器 T09；三个原稿均与 stage0 运行及分配对拍通过。这里的 T09 与第五轮回放题组不同，本批没有新增活受试者或回放测量列。
 
-最终本机 Core 107/107、辅助 13/13、C/二进制固定点通过，校准 832/0/3，种子 current；原稿覆盖 336→339/394，独立源码/模块图 186→189/224。三平台 CI 将随实现提交运行；[本批交付证据](../compiler/validation/genericmethods74-delivery-2026-12-03.json)。
+最终本机 Core 107/107、辅助 13/13、C/二进制固定点通过，校准 832/0/3，种子 current；原稿覆盖 336→339/394，独立源码/模块图 186→189/224。实现提交 `c0cba33` 已推送，[CI 47099168561](https://github.com/msly/yavo/actions/runs/47099168561) 三平台 Seed 与 Native 全通过，共 7 项成功、4 项按策略跳过；[本批交付证据](../compiler/validation/genericmethods74-delivery-2026-12-03.json)。
 
 ## 诊断质量发现
 

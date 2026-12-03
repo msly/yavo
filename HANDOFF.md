@@ -1,6 +1,6 @@
 # Yavo 交接文档（2026-12-03，阶段 B 第十五批：泛型结构方法）
 
-**最新交付：** `genericmethods74` 已实现泛型 struct 的普通方法、接收者驱动实例化与计算 receiver 单次求值；原稿接受 339/394（独立源码/模块图 189/224）。本机 Core 107/107、辅助 13/13、C/二进制固定点及校准 832/0/3 通过，Rust-free 种子 current。实现待提交推送，CI 结果随后回填；详见第52节及 [交付证据](compiler/validation/genericmethods74-delivery-2026-12-03.json)。前批集合、动态接口记录保留在第51、50节。
+**最新交付：** `genericmethods74` 已实现泛型 struct 的普通方法、接收者驱动实例化与计算 receiver 单次求值；原稿接受 339/394（独立源码/模块图 189/224）。本机 Core 107/107、辅助 13/13、C/二进制固定点及校准 832/0/3 通过，Rust-free 种子 current。实现提交 `c0cba33` 已推送，[CI 47099168561](https://github.com/msly/yavo/actions/runs/47099168561) 三平台 Seed 与 Native 全通过；详见第52节及 [交付证据](compiler/validation/genericmethods74-delivery-2026-12-03.json)。前批集合、动态接口记录保留在第51、50节。
 
 **2026-12-02 路线调整（先读第36节）：** 目标是摆脱 Rust 依赖。不再等 selfhost 追平 stage0 全部语义才接替（原 SH-3），改为：C 种子 + 锁定 Zig 即可构建编译器（`python3 tools/seed/seed.py build`，见 selfhost/seed/README.md），Rust stage0 冻结为对照裁判，之后在 Yavo 里扩充语言。“比 Rust 便宜”不再是目标。下面第1、10节及 docs/sh3-roadmap.md 中的 SH-3 计划、批次编号和覆盖率目标仅作历史记录；决定见 docs/decisions.md 第十一节。
 
@@ -908,6 +908,6 @@ YAVO_UPDATE_BASELINE=1 cargo test --locked --offline --test conformance   # 有�
 
 **验证范围与修正记录。** Core 选择语义骨架与本批变更，基线为已验证的 `7110334`；Full 升级规则与 legacy batch=58 保持不变。首次启动在发现源码尾部多余空行后中止，规范 EOF 后冻结输入；首个完整 Core 为 106/107、辅助 13/13，唯一失败来自 shared_unsupported 夹具同时产生 stage0 的 U0001 与 E0019，随后收窄该夹具并重新完成最终门禁。编译器实现未因该分类修正而变化，种子无需重建。本批没有新开活受试者、没有重跑第五轮固定 24 份提交，Rust 回归由必需 CI 执行。交付记录为 [genericmethods74-delivery-2026-12-03.json](compiler/validation/genericmethods74-delivery-2026-12-03.json)，本机原始证据保存在 `compiler/target/ci/genericmethods74/` 与 `compiler/target/genericmethods74*/`。
 
-**提交与 CI。** 本机门禁已完成，实现提交与三平台 CI 结果在推送后回填。
+**提交与 CI。** 实现提交 `c0cba3350230ae19480ca83029d1fdb0f6d2f5af` 已推送。[CI 47099168561](https://github.com/msly/yavo/actions/runs/47099168561) 绑定该提交，最终 **success**：Validation tier、Linux/macOS/Windows 三个 Seed bootstrap 与三个 Native 共 **7 项成功**；独立 ASan/UBSan、配对性能、agent evaluation preparation、第五轮实验归档共 **4 项按策略跳过**。三平台新种子均已复现。
 
 **下一批。** 以 Map[str,V] / Set[str] 与非空 Map 字面量为主线，同批补齐拥有型 tuple Slice，独立接入索引用户方法的 inout receiver。实际候选是 run_closures、run_maps、run_sets、首轮冷启动 T01 和 run_index_methods；前两项共享借用键与 storeBorrow 链路，字面量复用临时 owner 清理，索引接收者复用 placeOf/receiverArgumentConflict。Arena/Id 另批：Id[T] 需要保留完整键类型身份，run_arena 还含 Rc 与 scope/spawn；无并发的直接目标是 run_arena_drops。只读接入笔记在本机 `compiler/target/genericmethods74/next-nonthread.md`，上述功能尚未实现。
