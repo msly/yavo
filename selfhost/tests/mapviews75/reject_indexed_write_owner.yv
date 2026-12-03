@@ -1,0 +1,9 @@
+struct Point { x: int
+    fn shift(inout self, amount: int) { self.x += amount }
+}
+fn grow(values: inout Vec[Point]) -> int { values.push(Point{x: 2})
+    return 1
+}
+fn main() { var values = [Point{x: 1}]
+    values[0].shift(grow(&values))
+}

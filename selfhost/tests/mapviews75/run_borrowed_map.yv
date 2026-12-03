@@ -1,0 +1,19 @@
+fn counts(text: str) -> Map[str, int] of text {
+    var result: Map[str, int] = [:]
+    for word in text.fields() { result.update(word, 0, (n) => n + 1) }
+    return result
+}
+fn main() {
+    let text = "red blue red green blue red".toString()
+    var words = counts(text)
+    let copy = words.clone()
+    println(words.getCopy("red") ?? -1)
+    println(words.remove("blue") ?? -1)
+    var keys: Vec[str] = []
+    for key, _ in words { keys.push(key) }
+    words.set("blue", 8)
+    println(keys.join("/"))
+    for key, value in words { println("${key}=${value}") }
+    println(copy.len())
+    println(copy.getCopy("blue") ?? -1)
+}

@@ -1,0 +1,7 @@
+fn size[T](values: Map[str, T]) -> int { return values.len() }
+fn main() {
+    let text = "key".toString()
+    let values: Map[str, String] = [text[0..3]: "value".toString()]
+    println(size(values))
+    if let value = values.get("key") { println(value) }
+}

@@ -1,0 +1,338 @@
+{
+  "schema": "yavo-selfhost-feature-delivery/1",
+  "batch": "mapviews75",
+  "stage_b_batch": 16,
+  "date": "2026-12-03",
+  "baseline_commit": "51bb07c3dae09461c796806066a687f51e37ff9f",
+  "sources": {
+    "selfhost/codegen.yv": "9ed6d483aef4531c4981b4ec2ae8d102beb0ef04d62b47ed4501dc441abeffae",
+    "selfhost/digest.yv": "e7c6a6a496bbdcdee401f897032ee9447f1b7f9982e23c1bf9f7e124f4cb68d7",
+    "selfhost/driver.yv": "01f543793f2bce65c2bf04aca0e463a894d1d9336feb0d96b55c335bec647464",
+    "selfhost/lexer.yv": "c6d4e422bde381d1a187ce16eb70f9e7bd4d30dbd05740308d984c9bbf1cf1a1",
+    "selfhost/lexer_test.yv": "1eb1a90a5b8c10fa60fd98c9ecee0bc7994a45108e68ec8acd5062ceb32bfd7b",
+    "selfhost/main.yv": "fcf554007b4dda50dcc0d7ef3e4c57b234878ca0352161a5055fa6001a203be5",
+    "selfhost/model.yv": "c64ccea25fc58d322676983ac04da89b12d571cce900eefbaec5c4f76269f49c",
+    "selfhost/parser.yv": "5accb14ee97a9b5e9e33899c2368054776cb123c169790f98c845eb1238a110c",
+    "selfhost/runtime_source.yv": "21a5f8f7d558d7c6570b2525d4525ede1d75d64e58371b8c8589315d2a18e754",
+    "selfhost/support.yv": "12a4b08856d7b8f1203e95f2d92639a6de7c3be56d35ad964cb0f526868197ce",
+    "selfhost/types.yv": "443d5d3506b53d6a0051c8e39651f7797cd381e9449e9213ce28ef22c0769ccb",
+    "selfhost/tests/cases.json": "cf90d963a7a69ad9d49954412f0a651ea2da646f171881a62d57b7d5508347d8",
+    "tools/ci/validation-policy.json": "4a500797f2612f5a97522c83b4a879f3b88c19d2c4f7339a04edd09902445ba9",
+    "selfhost/calibrate_subset.py": "ff537a40fe717fb25baaf0e822a284d5761f4597f6821a4c1b742a525caf9564",
+    "selfhost/tests/mapviews75/reject_indexed_read_owner.yv": "b23e3435fa1aa3b13d1f21fadcf78058dcc6ed92edb794f026b5b245cac1ef98",
+    "selfhost/tests/mapviews75/reject_indexed_write_owner.yv": "dd551467c7f803700bb8a0159add2d29979b971fa184679e58c191dec39515d8",
+    "selfhost/tests/mapviews75/reject_key_owner_mutation.yv": "69a8e58ebebc282717974d08d9f5b830a40d95d8abe4144401fb0361c215673d",
+    "selfhost/tests/mapviews75/reject_literal_temporary_key.yv": "3bed49abb3f4d2bbe3cc1eb226abb674aef7cc07ed9a3e4da32bf31e03cc782b",
+    "selfhost/tests/mapviews75/reject_literal_value_type.yv": "58aae263529aecca33e9918c495157470aa3f5dd6fed296d617583393075d3f0",
+    "selfhost/tests/mapviews75/reject_map_caller_borrow.yv": "29a9ab32db156d93fdd4030c30a3be8d06dc10e80dc9cc40ec55b3cb5f82e257",
+    "selfhost/tests/mapviews75/reject_map_late_owner.yv": "26d0f0c87d999ca6b2094408d74f813cbb170668692e54fd40ff1ea50d43f94c",
+    "selfhost/tests/mapviews75/reject_map_owned_string_key.yv": "1df57ec564b2e48b6356f69b9a62a8b7b303992d42b063ceea88338a0fbb61fe",
+    "selfhost/tests/mapviews75/reject_map_temporary_key.yv": "54dc2d309180c7198d7734724ab75c9133981d77ab1f876dae555532a4027869",
+    "selfhost/tests/mapviews75/reject_set_caller_borrow.yv": "180bc103cb481818c6a1b6a3e358b72637ecac9a793b12e0da2e6d01833514b1",
+    "selfhost/tests/mapviews75/reject_set_late_owner.yv": "425ce4ce653b4f6c78a51f87b42b5556373b7da340bae8ebc00d309f5cbc2b8f",
+    "selfhost/tests/mapviews75/reject_set_owned_string_key.yv": "d3833b845bafe77188b1646ee96a26662344d7a9ebc559c0f9c073f45a012fce",
+    "selfhost/tests/mapviews75/reject_set_temporary_key.yv": "e1bf2d4dce5dfdfc897db28d739ce0e8be846eb4f6061318de76813e8459c062",
+    "selfhost/tests/mapviews75/reject_tuple_slice_write.yv": "dae7d5182c187ebcb9af9e320d4ee142c9697796d16250c24642e7295f2cfa63",
+    "selfhost/tests/mapviews75/reject_update_caller_borrow.yv": "241b67f1b84e9044805c238b5c7a646343d308d7e1684ed7df52b139859f9a76",
+    "selfhost/tests/mapviews75/reject_update_refmut_borrow.yv": "6f1e3df3bfe1a11bd3daf1f462e0795365116c2c559a8664273d0eac7b3b979b",
+    "selfhost/tests/mapviews75/run_borrowed_map.yv": "20088df50ff15872e9bfc5fb034f5500a42d7c7f34fda1149022e5a8e8889375",
+    "selfhost/tests/mapviews75/run_borrowed_set.yv": "8a6ed43a160de85b235290cf6d7299b65528ba44341438611a97e4bafd14b4ac",
+    "selfhost/tests/mapviews75/run_generic_str_collections.yv": "a348361583783bbf9f51bc7034945388ce08df7e585543f217f62854bd3987e5",
+    "selfhost/tests/mapviews75/run_indexed_methods.yv": "c085c02d3aeab1b88ac08339014d35747594995ea76f4939d33d90eab8f4b0c6",
+    "selfhost/tests/mapviews75/run_map_literal_borrowed.yv": "637b33d788115bb44cd07c4dd3977237438d58fbd35ac108ae1b74723b84ea1d",
+    "selfhost/tests/mapviews75/run_map_literal_nested.yv": "e0ab8650a8bc990a72c8f34bad88861d7bc00e813411d566f49c2c554ebc4c94",
+    "selfhost/tests/mapviews75/run_map_literal_order.yv": "91c865f527f75dabc20d8023448aa57c679f1b02f772af518651ee8e64e25e84",
+    "selfhost/tests/mapviews75/run_map_literal_try_cleanup.yv": "3527f57daca829e17c2a39fb9702c6bb20a9732ba8294c94e000cb00fd00a7b8",
+    "selfhost/tests/mapviews75/run_map_mutable_iteration.yv": "073a3702b18b921cf95f8165a0a8f692c7644e0da7d1f4b67a7bfbc1ac867681",
+    "selfhost/tests/mapviews75/run_owned_tuple_slice.yv": "e99974e19bb2b65095779fe983d3e78ab92a8e95d8ce7096dadf22a0a0ee466c",
+    "selfhost/tests/mapviews75/unsupported_map_refmut_borrow.yv": "fe1aa67886820ce78811a1796e3c928c4a0d05940dec3c75195b6f12dbd8e72f",
+    "selfhost/tests/mapviews75/unsupported_set_refmut_borrow.yv": "2331c4c7abc05666868381dd3339596cd637740026dc5a7169a1c03259936b18"
+  },
+  "stage0_sha256": "f07a630f14ef9896a3c6c6195deb921a0b48293ac0ae1280b2ee7e106cab3c01",
+  "rust_stage0_and_runtime_changed": false,
+  "contracts": {
+    "total": 28,
+    "run": 10,
+    "reject": 16,
+    "shared_unsupported": 2,
+    "oracle": "frozen stage0",
+    "final_core_matches": 28,
+    "promotions": [
+      "map_str_key",
+      "map_literal",
+      "set47_str_set",
+      "mapset64_unsupported_map_literal",
+      "slices65_unsupported_range_of_vectors",
+      "intkeys67_unsupported_str_key_map"
+    ],
+    "promotions_final_core_matches": 6,
+    "manifest_total": 1939,
+    "ids": [
+      "mapviews75_reject_indexed_read_owner",
+      "mapviews75_reject_indexed_write_owner",
+      "mapviews75_reject_key_owner_mutation",
+      "mapviews75_reject_literal_temporary_key",
+      "mapviews75_reject_literal_value_type",
+      "mapviews75_reject_map_caller_borrow",
+      "mapviews75_reject_map_late_owner",
+      "mapviews75_reject_map_owned_string_key",
+      "mapviews75_reject_map_temporary_key",
+      "mapviews75_reject_set_caller_borrow",
+      "mapviews75_reject_set_late_owner",
+      "mapviews75_reject_set_owned_string_key",
+      "mapviews75_reject_set_temporary_key",
+      "mapviews75_reject_tuple_slice_write",
+      "mapviews75_reject_update_caller_borrow",
+      "mapviews75_reject_update_refmut_borrow",
+      "mapviews75_run_borrowed_map",
+      "mapviews75_run_borrowed_set",
+      "mapviews75_run_generic_str_collections",
+      "mapviews75_run_indexed_methods",
+      "mapviews75_run_map_literal_borrowed",
+      "mapviews75_run_map_literal_nested",
+      "mapviews75_run_map_literal_order",
+      "mapviews75_run_map_literal_try_cleanup",
+      "mapviews75_run_map_mutable_iteration",
+      "mapviews75_run_owned_tuple_slice",
+      "mapviews75_unsupported_map_refmut_borrow",
+      "mapviews75_unsupported_set_refmut_borrow"
+    ]
+  },
+  "core": {
+    "status": "passed",
+    "passed": 121,
+    "failed": 0,
+    "total": 121,
+    "checks_passed": 13,
+    "checks_failed": 0,
+    "checks_skipped": 0,
+    "achieved": "self-hosted-fixed-point",
+    "case_counts": {
+      "panic": 10,
+      "reject": 33,
+      "run": 74,
+      "shared_unsupported": 4
+    },
+    "receipt": {
+      "path": "compiler/target/ci/mapviews75/receipt.json",
+      "sha256": "7bf9a21595c6606bbe360494a5f0ff8a578c06eb94a5e50b7bddcdb8b867e8f0"
+    },
+    "inputs_unchanged": true
+  },
+  "original_corpus": {
+    "diff": {
+      "programs": 622,
+      "accepted_by_old": 339,
+      "regressions": [],
+      "regression_count": 0,
+      "changed_rejections": [
+        "compiler/tests/p0/errors_catch_break_return.yv",
+        "compiler/tests/p0/run_arena.yv"
+      ],
+      "changed_rejection_count": 2,
+      "newly_accepted": [
+        "compiler/tests/p0/run_closures.yv",
+        "compiler/tests/p0/run_index_methods.yv",
+        "compiler/tests/p0/run_maps.yv",
+        "compiler/tests/p0/run_sets.yv",
+        "experiments/coldstart-2026-11-19/programs/T01.yv"
+      ],
+      "newly_accepted_count": 5,
+      "seconds": {
+        "old": 0.94,
+        "new": 0.94
+      }
+    },
+    "final_compiler_sha256": "2e217988e69af488131155532e11d5fe01dd519c898befbbfd84e25bd2049120",
+    "coverage": {
+      "sources": 622,
+      "stage0_accepted": {
+        "paths": 394,
+        "unique_entry_bytes": 224,
+        "unique_module_graphs": 224
+      },
+      "selfhost_accepted": {
+        "paths": 344,
+        "unique_entry_bytes": 194,
+        "unique_module_graphs": 194
+      },
+      "stage0_rejected": 228,
+      "blocked": {
+        "paths": 50,
+        "unique_entry_bytes": 30,
+        "unique_module_graphs": 30
+      },
+      "analysis_complete": 394,
+      "unresolved_semantics": 50,
+      "accepted_profile_false_positive_paths": 163
+    },
+    "remaining_first_blockers": {
+      "concurrency": 45,
+      "Send/Sync capability combination": 3,
+      "Map Id keys": 1,
+      "Arena": 1
+    },
+    "runtime_originals": [
+      {
+        "source": "compiler/tests/p0/run_closures.yv",
+        "sha256": "dd23746d3432fdd07333d78f8df39a22964c99f0f9e09614ddb44ee39e61e1c6",
+        "stdin": "",
+        "alloc_check": true,
+        "runs": [
+          {
+            "label": "stage0",
+            "exit": 0,
+            "stdout": "b=3\na=2\nc=1\nal 9\nbo 3\ncy 3\nzyx\n20\nbdac\n",
+            "stderr": ""
+          },
+          {
+            "label": "final_stage2",
+            "compiler_sha256": "2e217988e69af488131155532e11d5fe01dd519c898befbbfd84e25bd2049120",
+            "exit": 0,
+            "stdout": "b=3\na=2\nc=1\nal 9\nbo 3\ncy 3\nzyx\n20\nbdac\n",
+            "stderr": ""
+          }
+        ],
+        "okay": true
+      },
+      {
+        "source": "compiler/tests/p0/run_maps.yv",
+        "sha256": "0aa3759624738027e64f3f1e8e6a80201a411b2ecd012889439fccf522612c98",
+        "stdin": "",
+        "alloc_check": true,
+        "runs": [
+          {
+            "label": "stage0",
+            "exit": 0,
+            "stdout": "3 true false\napple 3\nbanana 5\ncherry 7\n0 3\nremoved banana 5\napple cherry banana\nsum 2500 50\norder 1 98 100\na=3\nb=1\na=13\nb=11\ntotal 3\ninner 3 true\ncopy 1 orig 0\nvec 2 2\ntaken 2 true\none:1\ntwo:2\nempty 0 0\n",
+            "stderr": ""
+          },
+          {
+            "label": "final_stage2",
+            "compiler_sha256": "2e217988e69af488131155532e11d5fe01dd519c898befbbfd84e25bd2049120",
+            "exit": 0,
+            "stdout": "3 true false\napple 3\nbanana 5\ncherry 7\n0 3\nremoved banana 5\napple cherry banana\nsum 2500 50\norder 1 98 100\na=3\nb=1\na=13\nb=11\ntotal 3\ninner 3 true\ncopy 1 orig 0\nvec 2 2\ntaken 2 true\none:1\ntwo:2\nempty 0 0\n",
+            "stderr": ""
+          }
+        ],
+        "okay": true
+      },
+      {
+        "source": "compiler/tests/p0/run_sets.yv",
+        "sha256": "27bbd7c96e36545d32876751cb1a92315835540c2c7ae9b693ea77b41a0cf26c",
+        "stdin": "",
+        "alloc_check": true,
+        "runs": [
+          {
+            "label": "stage0",
+            "exit": 0,
+            "stdout": "2 true false\nb\na\ntrue\nfalse\nab\n3\n3 true\n3\n3 0\n",
+            "stderr": ""
+          },
+          {
+            "label": "final_stage2",
+            "compiler_sha256": "2e217988e69af488131155532e11d5fe01dd519c898befbbfd84e25bd2049120",
+            "exit": 0,
+            "stdout": "2 true false\nb\na\ntrue\nfalse\nab\n3\n3 true\n3\n3 0\n",
+            "stderr": ""
+          }
+        ],
+        "okay": true
+      },
+      {
+        "source": "compiler/tests/p0/run_index_methods.yv",
+        "sha256": "2afb8211afdf689ca46ce63df0caf0c03f7544b99b54446dc818300178abf9ee",
+        "stdin": "",
+        "alloc_check": true,
+        "runs": [
+          {
+            "label": "stage0",
+            "compiler": "compiler/target/release/yavo",
+            "compiler_sha256": "f07a630f14ef9896a3c6c6195deb921a0b48293ac0ae1280b2ee7e106cab3c01",
+            "build_exit": 0,
+            "build_stdout": "",
+            "build_stderr": "",
+            "exit": 0,
+            "stdout": "5 1 2 1 11 5 a!\n0 9 5 b\n",
+            "stderr": ""
+          },
+          {
+            "label": "final_stage2",
+            "compiler_sha256": "2e217988e69af488131155532e11d5fe01dd519c898befbbfd84e25bd2049120",
+            "exit": 0,
+            "stdout": "5 1 2 1 11 5 a!\n0 9 5 b\n",
+            "stderr": ""
+          }
+        ],
+        "okay": true
+      },
+      {
+        "source": "experiments/coldstart-2026-11-19/programs/T01.yv",
+        "sha256": "6def04ca0b7e02e92af22656432902a5ae84b87358647415db7eb16c6a560418",
+        "stdin": "Gamma gamma gamma BETA beta alpha ALPHA delta epsilon epsilon zeta eta theta Iota\n",
+        "alloc_check": true,
+        "runs": [
+          {
+            "label": "stage0",
+            "compiler": "compiler/target/release/yavo",
+            "compiler_sha256": "f07a630f14ef9896a3c6c6195deb921a0b48293ac0ae1280b2ee7e106cab3c01",
+            "build_exit": 0,
+            "build_stdout": "",
+            "build_stderr": "",
+            "exit": 0,
+            "stdout": "gamma 3\nalpha 2\nbeta 2\nepsilon 2\ndelta 1\n",
+            "stderr": ""
+          },
+          {
+            "label": "final_stage2",
+            "compiler_sha256": "2e217988e69af488131155532e11d5fe01dd519c898befbbfd84e25bd2049120",
+            "exit": 0,
+            "stdout": "gamma 3\nalpha 2\nbeta 2\nepsilon 2\ndelta 1\n",
+            "stderr": ""
+          }
+        ],
+        "okay": true
+      }
+    ]
+  },
+  "calibration": {
+    "passed": 848,
+    "failed": 0,
+    "skipped": 3
+  },
+  "seed": {
+    "current": true,
+    "rust_free_fixed_point": true,
+    "checks": {
+      "c1_equals_c2": true,
+      "s1_equals_s2": true,
+      "s1_run_hello": true,
+      "driver_built_compiler_reproduces_c1": true
+    },
+    "c_sha256": "738a71d1de4984c33e0f67d568b1cfbfbf7a519645bcfc8f255c9a13c5fb3c4e",
+    "manifest_sha256": "68febec39db2f5204c0eb938f4e21f216bcd7d1a05b2fbaaf5f375902e5016ed",
+    "compiler_sha256": "f08eb9af8c1dd86bbd1d815742714beab1286e440c9861e5cdf2dfc8cb38d693"
+  },
+  "size": {
+    "generated_c_bytes": 2402530,
+    "binary_bytes": 1180312,
+    "source": "final Core artifacts"
+  },
+  "verification_scope": {
+    "completed_core_runs": 1,
+    "interrupted_preflight_runs": 0,
+    "candidate_initial": {
+      "passed": 33,
+      "total": 34,
+      "failure": "tuple Slice field mutation emitted E0001 instead of stage0 E0014",
+      "resolution": "Check the indexed container mutability before projecting the field; the contract is unchanged. Also admit indexed sort/sortBy discovered in run_index_methods and extend its existing run contract before the final source freeze."
+    },
+    "new_live_subjects": 0,
+    "fixed_24_submission_replay_repeated": false,
+    "rust_test_suites": "required CI only; Rust implementation unchanged",
+    "local_metrics_repeated": false
+  },
+  "ci": {
+    "status": "not_started"
+  }
+}

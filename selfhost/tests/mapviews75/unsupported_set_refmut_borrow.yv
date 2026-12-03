@@ -1,0 +1,6 @@
+fn access(data: inout Set[str]) -> &inout Set[str] of data { return &data }
+fn main() { let text = "key".toString()
+    var owner: Set[str] = [:]
+    let values = access(&owner)
+    values.add(text[0..3])
+}

@@ -1,0 +1,19 @@
+use std/fs
+struct Item: Drop {
+    tag: String
+    fn drop(inout self) { println("drop ${self.tag}") }
+}
+fn key(tag: str) -> String { println("key ${tag}")
+    return tag.toString()
+}
+fn fail() -> Item ! fs.Error { let text = try fs.readText("bad\0path")
+    return Item{tag: text}
+}
+fn build() -> Map[String, Item] ! fs.Error {
+    let guard = Item{tag: "guard".toString()}
+    return [key("a"): Item{tag: "first".toString()}, key("b"): try fail(), key("z"): Item{tag: "last".toString()}]
+}
+fn main() { let value = build() catch e { println(e)
+    return }
+    println(value.len())
+}

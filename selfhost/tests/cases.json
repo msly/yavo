@@ -4953,15 +4953,19 @@
     },
     {
       "id": "map_str_key",
-      "kind": "unsupported",
-      "diagnostic": "U0001",
-      "file": "unsupported/map_str_key.yv"
+      "kind": "run",
+      "file": "unsupported/map_str_key.yv",
+      "stdout": "1\n",
+      "batch": "mapviews75",
+      "source_sha256": "4b568e3fb6baa7c18cf6997e4e5e0e39a4e6934abe83e8acfbe337b985ff3610"
     },
     {
       "id": "map_literal",
-      "kind": "unsupported",
-      "diagnostic": "U0001",
-      "file": "unsupported/map_literal.yv"
+      "kind": "run",
+      "file": "unsupported/map_literal.yv",
+      "stdout": "1\n",
+      "batch": "mapviews75",
+      "source_sha256": "60656550a662bc30f0b7e50760cfd89e289b5f84b6fbee5fab004ebcd36c2f5b"
     },
     {
       "id": "map_query_modifies_receiver",
@@ -6622,11 +6626,11 @@
     },
     {
       "id": "set47_str_set",
-      "kind": "unsupported",
+      "kind": "run",
       "file": "unsupported/set47_str_set.yv",
-      "batch": "string-set-csv-cli",
-      "diagnostic": "U0001",
-      "reason": "Borrowed str Set elements are outside the subset."
+      "batch": "mapviews75",
+      "stdout": "true\n",
+      "source_sha256": "dbffa2a6010c9e90aeb35dd649705354775742d1d00cb4cb6eca602cacfa8fce"
     },
     {
       "id": "set47_iterate",
@@ -11097,12 +11101,11 @@
     },
     {
       "id": "mapset64_unsupported_map_literal",
-      "kind": "unsupported",
+      "kind": "run",
       "file": "mapset64/unsupported_map_literal.yv",
       "source_sha256": "676b0a43c135cb4077c03a0317be8d73cee4e15d0a087b7965cd52434f6c7378",
-      "diagnostic": "U0001",
-      "batch": "mapset64",
-      "reason": "Stage0 accepts map literals; the selfhost subset still reports U0001 for them."
+      "batch": "mapviews75",
+      "stdout": "2\nx=one\ny=two\n3\n"
     },
     {
       "id": "mapset64_run_map_ref_param_loop",
@@ -11479,12 +11482,11 @@
     },
     {
       "id": "slices65_unsupported_range_of_vectors",
-      "kind": "unsupported",
+      "kind": "run",
       "file": "slices65/unsupported_range_of_vectors.yv",
       "source_sha256": "892c664c080dc33da419f06f9134d216cc05ac4f4a02358c6f480abc0c64a8cd",
-      "diagnostic": "U0001",
-      "batch": "slices65",
-      "reason": "Stage0 slices a vector of vectors; the selfhost subset keeps U0001 for slices of such element types."
+      "batch": "mapviews75",
+      "stdout": "1\n"
     },
     {
       "id": "stdlib66_panic_after_partial_output",
@@ -12138,13 +12140,11 @@
     },
     {
       "id": "intkeys67_unsupported_str_key_map",
-      "kind": "unsupported",
+      "kind": "run",
       "file": "intkeys67/unsupported_str_key_map.yv",
       "source_sha256": "4b568e3fb6baa7c18cf6997e4e5e0e39a4e6934abe83e8acfbe337b985ff3610",
-      "diagnostic": "U0001",
-      "batch": "intkeys67",
-      "reason": "Stage0 accepts str Map keys, which borrow; the selfhost subset keeps U0001 for them.",
-      "message": "Map keys of type str"
+      "batch": "mapviews75",
+      "stdout": "1\n"
     },
     {
       "id": "mutiter68_panic_write_overflow",
@@ -14430,6 +14430,230 @@
       "batch": "genericmethods74",
       "diagnostic": "U0001",
       "reference_diagnostic": "U0001"
+    },
+    {
+      "id": "mapviews75_reject_indexed_read_owner",
+      "kind": "reject",
+      "file": "mapviews75/reject_indexed_read_owner.yv",
+      "source_sha256": "b23e3435fa1aa3b13d1f21fadcf78058dcc6ed92edb794f026b5b245cac1ef98",
+      "batch": "mapviews75",
+      "diagnostic": "E0403"
+    },
+    {
+      "id": "mapviews75_reject_indexed_write_owner",
+      "kind": "reject",
+      "file": "mapviews75/reject_indexed_write_owner.yv",
+      "source_sha256": "dd551467c7f803700bb8a0159add2d29979b971fa184679e58c191dec39515d8",
+      "batch": "mapviews75",
+      "diagnostic": "E0403"
+    },
+    {
+      "id": "mapviews75_reject_key_owner_mutation",
+      "kind": "reject",
+      "file": "mapviews75/reject_key_owner_mutation.yv",
+      "source_sha256": "69a8e58ebebc282717974d08d9f5b830a40d95d8abe4144401fb0361c215673d",
+      "batch": "mapviews75",
+      "diagnostic": "E0102"
+    },
+    {
+      "id": "mapviews75_reject_literal_temporary_key",
+      "kind": "reject",
+      "file": "mapviews75/reject_literal_temporary_key.yv",
+      "source_sha256": "3bed49abb3f4d2bbe3cc1eb226abb674aef7cc07ed9a3e4da32bf31e03cc782b",
+      "batch": "mapviews75",
+      "diagnostic": "E0305"
+    },
+    {
+      "id": "mapviews75_reject_literal_value_type",
+      "kind": "reject",
+      "file": "mapviews75/reject_literal_value_type.yv",
+      "source_sha256": "58aae263529aecca33e9918c495157470aa3f5dd6fed296d617583393075d3f0",
+      "batch": "mapviews75",
+      "diagnostic": "E0001"
+    },
+    {
+      "id": "mapviews75_reject_map_caller_borrow",
+      "kind": "reject",
+      "file": "mapviews75/reject_map_caller_borrow.yv",
+      "source_sha256": "29a9ab32db156d93fdd4030c30a3be8d06dc10e80dc9cc40ec55b3cb5f82e257",
+      "batch": "mapviews75",
+      "diagnostic": "E0306"
+    },
+    {
+      "id": "mapviews75_reject_map_late_owner",
+      "kind": "reject",
+      "file": "mapviews75/reject_map_late_owner.yv",
+      "source_sha256": "26d0f0c87d999ca6b2094408d74f813cbb170668692e54fd40ff1ea50d43f94c",
+      "batch": "mapviews75",
+      "diagnostic": "E0305"
+    },
+    {
+      "id": "mapviews75_reject_map_owned_string_key",
+      "kind": "reject",
+      "file": "mapviews75/reject_map_owned_string_key.yv",
+      "source_sha256": "1df57ec564b2e48b6356f69b9a62a8b7b303992d42b063ceea88338a0fbb61fe",
+      "batch": "mapviews75",
+      "diagnostic": "E0001"
+    },
+    {
+      "id": "mapviews75_reject_map_temporary_key",
+      "kind": "reject",
+      "file": "mapviews75/reject_map_temporary_key.yv",
+      "source_sha256": "54dc2d309180c7198d7734724ab75c9133981d77ab1f876dae555532a4027869",
+      "batch": "mapviews75",
+      "diagnostic": "E0305"
+    },
+    {
+      "id": "mapviews75_reject_set_caller_borrow",
+      "kind": "reject",
+      "file": "mapviews75/reject_set_caller_borrow.yv",
+      "source_sha256": "180bc103cb481818c6a1b6a3e358b72637ecac9a793b12e0da2e6d01833514b1",
+      "batch": "mapviews75",
+      "diagnostic": "E0306"
+    },
+    {
+      "id": "mapviews75_reject_set_late_owner",
+      "kind": "reject",
+      "file": "mapviews75/reject_set_late_owner.yv",
+      "source_sha256": "425ce4ce653b4f6c78a51f87b42b5556373b7da340bae8ebc00d309f5cbc2b8f",
+      "batch": "mapviews75",
+      "diagnostic": "E0305"
+    },
+    {
+      "id": "mapviews75_reject_set_owned_string_key",
+      "kind": "reject",
+      "file": "mapviews75/reject_set_owned_string_key.yv",
+      "source_sha256": "d3833b845bafe77188b1646ee96a26662344d7a9ebc559c0f9c073f45a012fce",
+      "batch": "mapviews75",
+      "diagnostic": "E0001"
+    },
+    {
+      "id": "mapviews75_reject_set_temporary_key",
+      "kind": "reject",
+      "file": "mapviews75/reject_set_temporary_key.yv",
+      "source_sha256": "e1bf2d4dce5dfdfc897db28d739ce0e8be846eb4f6061318de76813e8459c062",
+      "batch": "mapviews75",
+      "diagnostic": "E0305"
+    },
+    {
+      "id": "mapviews75_reject_tuple_slice_write",
+      "kind": "reject",
+      "file": "mapviews75/reject_tuple_slice_write.yv",
+      "source_sha256": "dae7d5182c187ebcb9af9e320d4ee142c9697796d16250c24642e7295f2cfa63",
+      "batch": "mapviews75",
+      "diagnostic": "E0014"
+    },
+    {
+      "id": "mapviews75_reject_update_caller_borrow",
+      "kind": "reject",
+      "file": "mapviews75/reject_update_caller_borrow.yv",
+      "source_sha256": "241b67f1b84e9044805c238b5c7a646343d308d7e1684ed7df52b139859f9a76",
+      "batch": "mapviews75",
+      "diagnostic": "E0306"
+    },
+    {
+      "id": "mapviews75_reject_update_refmut_borrow",
+      "kind": "reject",
+      "file": "mapviews75/reject_update_refmut_borrow.yv",
+      "source_sha256": "6f1e3df3bfe1a11bd3daf1f462e0795365116c2c559a8664273d0eac7b3b979b",
+      "batch": "mapviews75",
+      "diagnostic": "E0306"
+    },
+    {
+      "id": "mapviews75_run_borrowed_map",
+      "kind": "run",
+      "file": "mapviews75/run_borrowed_map.yv",
+      "source_sha256": "20088df50ff15872e9bfc5fb034f5500a42d7c7f34fda1149022e5a8e8889375",
+      "batch": "mapviews75",
+      "stdout": "3\n2\nred/green\nred=3\ngreen=1\nblue=8\n3\n2\n"
+    },
+    {
+      "id": "mapviews75_run_borrowed_set",
+      "kind": "run",
+      "file": "mapviews75/run_borrowed_set.yv",
+      "source_sha256": "8a6ed43a160de85b235290cf6d7299b65528ba44341438611a97e4bafd14b4ac",
+      "batch": "mapviews75",
+      "stdout": "true\ntrue\na\nc\nb\n3\ntrue\n"
+    },
+    {
+      "id": "mapviews75_run_generic_str_collections",
+      "kind": "run",
+      "file": "mapviews75/run_generic_str_collections.yv",
+      "source_sha256": "a348361583783bbf9f51bc7034945388ce08df7e585543f217f62854bd3987e5",
+      "batch": "mapviews75",
+      "stdout": "1\nvalue\n"
+    },
+    {
+      "id": "mapviews75_run_indexed_methods",
+      "kind": "run",
+      "file": "mapviews75/run_indexed_methods.yv",
+      "source_sha256": "c085c02d3aeab1b88ac08339014d35747594995ea76f4939d33d90eab8f4b0c6",
+      "batch": "mapviews75",
+      "stdout": "index 2\namount\n7\n11\nnew\n10\n1:4\n3\n"
+    },
+    {
+      "id": "mapviews75_run_map_literal_borrowed",
+      "kind": "run",
+      "file": "mapviews75/run_map_literal_borrowed.yv",
+      "source_sha256": "637b33d788115bb44cd07c4dd3977237438d58fbd35ac108ae1b74723b84ea1d",
+      "batch": "mapviews75",
+      "stdout": "one:5\ntwo:2\ntrue\n2\n"
+    },
+    {
+      "id": "mapviews75_run_map_literal_nested",
+      "kind": "run",
+      "file": "mapviews75/run_map_literal_nested.yv",
+      "source_sha256": "e0ab8650a8bc990a72c8f34bad88861d7bc00e813411d566f49c2c554ebc4c94",
+      "batch": "mapviews75",
+      "stdout": "12\ninner:3\nnext:1\n19\n"
+    },
+    {
+      "id": "mapviews75_run_map_literal_order",
+      "kind": "run",
+      "file": "mapviews75/run_map_literal_order.yv",
+      "source_sha256": "91c865f527f75dabc20d8023448aa57c679f1b02f772af518651ee8e64e25e84",
+      "batch": "mapviews75",
+      "stdout": "key a\nvalue one\nkey b\nvalue two\nkey a\nvalue three\ndrop one\n2\na:three\nb:two\ndrop three\ndrop two\n"
+    },
+    {
+      "id": "mapviews75_run_map_literal_try_cleanup",
+      "kind": "run",
+      "file": "mapviews75/run_map_literal_try_cleanup.yv",
+      "source_sha256": "3527f57daca829e17c2a39fb9702c6bb20a9732ba8294c94e000cb00fd00a7b8",
+      "batch": "mapviews75",
+      "stdout": "key a\nkey b\ndrop first\ndrop guard\nInvalidPath\n"
+    },
+    {
+      "id": "mapviews75_run_map_mutable_iteration",
+      "kind": "run",
+      "file": "mapviews75/run_map_mutable_iteration.yv",
+      "source_sha256": "073a3702b18b921cf95f8165a0a8f692c7644e0da7d1f4b67a7bfbc1ac867681",
+      "batch": "mapviews75",
+      "stdout": "a:3\nb:7\n"
+    },
+    {
+      "id": "mapviews75_run_owned_tuple_slice",
+      "kind": "run",
+      "file": "mapviews75/run_owned_tuple_slice.yv",
+      "source_sha256": "e99974e19bb2b65095779fe983d3e78ab92a8e95d8ce7096dadf22a0a0ee466c",
+      "batch": "mapviews75",
+      "stdout": "beta:2\nbeta:2\ngamma:3\n1\n"
+    },
+    {
+      "id": "mapviews75_unsupported_map_refmut_borrow",
+      "kind": "shared_unsupported",
+      "file": "mapviews75/unsupported_map_refmut_borrow.yv",
+      "source_sha256": "fe1aa67886820ce78811a1796e3c928c4a0d05940dec3c75195b6f12dbd8e72f",
+      "batch": "mapviews75",
+      "diagnostic": "U0001"
+    },
+    {
+      "id": "mapviews75_unsupported_set_refmut_borrow",
+      "kind": "shared_unsupported",
+      "file": "mapviews75/unsupported_set_refmut_borrow.yv",
+      "source_sha256": "2331c4c7abc05666868381dd3339596cd637740026dc5a7169a1c03259936b18",
+      "batch": "mapviews75",
+      "diagnostic": "U0001"
     }
   ],
   "promotions": [
@@ -15741,6 +15965,72 @@
       "baseline_commit": "84dc1dcdc79f57faa50d5d895aefcfe9c6e90dab",
       "source_sha256": "8059370846a71dfe965028c0b16a8ed443ea7518008c94afc9b1551414812671",
       "reason": "`for x in &v` with `*x` writes is accepted now; the program is unchanged."
+    },
+    {
+      "previous_id": "map_str_key",
+      "previous_file": "unsupported/map_str_key.yv",
+      "previous_kind": "unsupported",
+      "id": "map_str_key",
+      "file": "unsupported/map_str_key.yv",
+      "kind": "run",
+      "baseline_commit": "51bb07c3dae09461c796806066a687f51e37ff9f",
+      "source_sha256": "4b568e3fb6baa7c18cf6997e4e5e0e39a4e6934abe83e8acfbe337b985ff3610",
+      "reason": "Borrowed text keys, nonempty Map literals and owned-element slices are accepted now; the program is unchanged."
+    },
+    {
+      "previous_id": "map_literal",
+      "previous_file": "unsupported/map_literal.yv",
+      "previous_kind": "unsupported",
+      "id": "map_literal",
+      "file": "unsupported/map_literal.yv",
+      "kind": "run",
+      "baseline_commit": "51bb07c3dae09461c796806066a687f51e37ff9f",
+      "source_sha256": "60656550a662bc30f0b7e50760cfd89e289b5f84b6fbee5fab004ebcd36c2f5b",
+      "reason": "Borrowed text keys, nonempty Map literals and owned-element slices are accepted now; the program is unchanged."
+    },
+    {
+      "previous_id": "set47_str_set",
+      "previous_file": "unsupported/set47_str_set.yv",
+      "previous_kind": "unsupported",
+      "id": "set47_str_set",
+      "file": "unsupported/set47_str_set.yv",
+      "kind": "run",
+      "baseline_commit": "51bb07c3dae09461c796806066a687f51e37ff9f",
+      "source_sha256": "dbffa2a6010c9e90aeb35dd649705354775742d1d00cb4cb6eca602cacfa8fce",
+      "reason": "Borrowed text keys, nonempty Map literals and owned-element slices are accepted now; the program is unchanged."
+    },
+    {
+      "previous_id": "mapset64_unsupported_map_literal",
+      "previous_file": "mapset64/unsupported_map_literal.yv",
+      "previous_kind": "unsupported",
+      "id": "mapset64_unsupported_map_literal",
+      "file": "mapset64/unsupported_map_literal.yv",
+      "kind": "run",
+      "baseline_commit": "51bb07c3dae09461c796806066a687f51e37ff9f",
+      "source_sha256": "676b0a43c135cb4077c03a0317be8d73cee4e15d0a087b7965cd52434f6c7378",
+      "reason": "Borrowed text keys, nonempty Map literals and owned-element slices are accepted now; the program is unchanged."
+    },
+    {
+      "previous_id": "slices65_unsupported_range_of_vectors",
+      "previous_file": "slices65/unsupported_range_of_vectors.yv",
+      "previous_kind": "unsupported",
+      "id": "slices65_unsupported_range_of_vectors",
+      "file": "slices65/unsupported_range_of_vectors.yv",
+      "kind": "run",
+      "baseline_commit": "51bb07c3dae09461c796806066a687f51e37ff9f",
+      "source_sha256": "892c664c080dc33da419f06f9134d216cc05ac4f4a02358c6f480abc0c64a8cd",
+      "reason": "Borrowed text keys, nonempty Map literals and owned-element slices are accepted now; the program is unchanged."
+    },
+    {
+      "previous_id": "intkeys67_unsupported_str_key_map",
+      "previous_file": "intkeys67/unsupported_str_key_map.yv",
+      "previous_kind": "unsupported",
+      "id": "intkeys67_unsupported_str_key_map",
+      "file": "intkeys67/unsupported_str_key_map.yv",
+      "kind": "run",
+      "baseline_commit": "51bb07c3dae09461c796806066a687f51e37ff9f",
+      "source_sha256": "4b568e3fb6baa7c18cf6997e4e5e0e39a4e6934abe83e8acfbe337b985ff3610",
+      "reason": "Borrowed text keys, nonempty Map literals and owned-element slices are accepted now; the program is unchanged."
     }
   ],
   "contract_refinements": [

@@ -1,0 +1,13 @@
+fn total(values: Map[int, int]) -> int { var result = 0
+    for _, value in values { result += value }
+    return result
+}
+fn main() {
+    let numbers = [1: 3, 2: 5, 1: 7]
+    println(total(numbers))
+    var nested: Map[String, Map[int, String]] = ["inner".toString(): [1: "one".toString(), 2: "two".toString()]]
+    nested.set("next".toString(), [4: "four".toString()])
+    if let values = nested.getMut("inner") { values.set(3, "three".toString()) }
+    for name, values in nested { println("${name}:${values.len()}") }
+    println(total([4: 9, 6: 10]))
+}

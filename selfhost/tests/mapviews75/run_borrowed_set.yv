@@ -1,0 +1,17 @@
+fn unique(text: str) -> Set[str] of text {
+    var result: Set[str] = [:]
+    for word in text.fields() { result.add(word) }
+    return result
+}
+fn main() {
+    let text = "b a b c".toString()
+    var words = unique(text)
+    let copy = words.clone()
+    let query = "b".toString()
+    println(words.has(query))
+    println(words.remove(query))
+    words.add("b")
+    for word in words { println(word) }
+    println(copy.len())
+    println(copy.has("b"))
+}

@@ -136,7 +136,7 @@ pub fn isInteger(kind: BasicType) -> bool {
         kind == .U16 || kind == .U32 || kind == .U64
 }
 
-// The key kind of a Map or Set type (String unless the keys are integers).
+// The scalar key kind of a Map or Set type, including borrowed str.
 pub fn mapKey(ty: Type) -> BasicType {
     if ty.kind == .Set { return ty.elementKind }
     return model.keyKindOf(ty.key)
@@ -254,8 +254,8 @@ pub fn unary(reg: inout Registry, kind: BasicType, item: Type) -> Type {
     return keyedUnary(&reg, kind, 0, item)
 }
 
-// A Map with an integer key kind (model.keyCode) is a different type from the
-// String-keyed Map with the same value type; every other container ignores the key.
+// A Map key code (model.keyCode) distinguishes String, str and integer maps
+// with the same value type; every other container ignores the key.
 pub fn keyedUnary(reg: inout Registry, kind: BasicType, key: int, item: Type) -> Type {
     assert(kind == .Vec || kind == .Optional || kind == .Slice ||
         kind == .Map || kind == .Set || kind == .Heap || kind == .Deque || kind == .Box ||
@@ -457,6 +457,7 @@ pub fn containsRefMut(reg: Registry, ty: Type) -> bool {
 pub fn carriesBorrow(reg: Registry, ty: Type) -> bool {
     if ty.kind == .Str || ty.kind == .Slice || ty.kind == .Args ||
         ty.kind == .Ref || ty.kind == .RefMut { return true }
+    if ty.kind == .Map && mapKey(ty) == .Str { return true }
     if ty.kind == .Vec || ty.kind == .Optional || ty.kind == .Map || ty.kind == .Set || ty.kind == .Heap || ty.kind == .Deque || ty.kind == .Box {
         return carriesBorrow(reg, element(reg, ty))
     }

@@ -106,9 +106,8 @@ fn wrapType(s: inout State, kind: BasicType, name: int, token: int, inner: TypeR
         child: child, tupleStart: inner.tupleStart, tupleCount: inner.tupleCount}
 }
 
-// Map keeps its String-key boundary; values may be scalars, String, Vec, Set, Map,
-// tuples or named types. The syntax node stores the same complete child
-// reference as every container.
+// Map values may be scalars, String, Vec, Set, Map, tuples or named types.
+// The syntax node stores the same complete child reference as every container.
 fn mapValueAllowed(kind: BasicType) -> bool {
     return kind == .Int || kind == .Bool || kind == .Byte || kind == .I8 || kind == .I16 ||
         kind == .I32 || kind == .U16 || kind == .U32 || kind == .U64 || kind == .F64 ||
@@ -151,7 +150,7 @@ fn mapType(s: inout State, ts: Vec[Token]) -> TypeRef {
         lexer.fail(ts, keyToken, "E0501", "this type cannot be a Map key; keys are integers, bool, str, String or Id")
     }
     if key.kind != .String && model.keyCode(key.kind) == 0 {
-        lexer.fail(ts, keyToken, "U0001", format("Map keys of type ${ts[keyToken].text} are outside the selfhost subset (String and integer keys only)"))
+        lexer.fail(ts, keyToken, "U0001", format("Map keys of type ${ts[keyToken].text} are outside the selfhost subset (String, str and integer keys only)"))
     }
     if !mapValueAllowed(value.kind) {
         lexer.fail(ts, valueToken, "U0001", format("Map values of this type are outside the selfhost subset (`${ts[valueToken].text}`)"))
@@ -239,7 +238,7 @@ fn setType(s: inout State, ts: Vec[Token], name: int) -> TypeRef {
         lexer.fail(ts, token, "E0501", "this type cannot be a Set element; elements are integers, bool, str, String or Id")
     }
     if elem.kind != .String && model.keyCode(elem.kind) == 0 {
-        lexer.fail(ts, token, "U0001", format("Set elements of type ${ts[token].text} are outside the selfhost subset (String and integer elements only)"))
+        lexer.fail(ts, token, "U0001", format("Set elements of type ${ts[token].text} are outside the selfhost subset (String, str and integer elements only)"))
     }
     return wrapType(&s, .Set, name, token, elem)
 }
@@ -467,31 +466,34 @@ fn vectorLiteral(s: inout State, ts: Vec[Token]) -> int {
     enter(&s, ts)
     let token = expect(&s, ts, "[")
     var args: Vec[int] = []
-    if at(s, ts, ":") && ts[s.pos + 1].text == "]" {
+    if eat(&s, ts, ":") {
         // `[:]`, the empty Map; its type comes from the expected type.
-        s.pos += 2
+        expect(&s, ts, "]")
         s.nesting -= 1
         return pushExpr(&s, .EmptyMap, token, -1, -1)
     }
+    var map = false
     loop {
         while ts[s.pos].kind == .Newline || at(s, ts, ",") { s.pos += 1 }
         if eat(&s, ts, "]") { break }
-        if at(s, ts, ":") {
-            syntax(s, ts, "U0001", "map literals are outside the selfhost subset")
-        }
         if ts[s.pos].kind == .Eof {
-            syntax(s, ts, "E0020", "unclosed vector literal")
+            syntax(s, ts, "E0020", "unclosed collection literal")
         }
         let item = parseExpression(&s, ts)
-        if at(s, ts, ":") {
-            syntax(s, ts, "U0001", "map literals are outside the selfhost subset")
-        }
+        // The first entry decides between a vector and a Map. Once selected,
+        // each Map entry must contain a colon and a value.
+        if args.len() == 0 && at(s, ts, ":") { map = true }
         args.push(item)
+        if map {
+            expect(&s, ts, ":")
+            args.push(parseExpression(&s, ts))
+        }
         if ts[s.pos].kind != .Newline && !at(s, ts, ",") && !at(s, ts, "]") {
-            syntax(s, ts, "E0020", "expected a newline or comma after the vector element")
+            syntax(s, ts, "E0020", "expected a newline or comma after the collection element")
         }
     }
     s.nesting -= 1
+    if map { return pushList(&s, .Map, token, -1, args) }
     return pushList(&s, .Vector, token, -1, args)
 }
 

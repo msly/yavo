@@ -1,0 +1,9 @@
+struct Counter { n: int }
+fn main() {
+    let text = "a b".toString()
+    var values: Map[str, Counter] = [:]
+    for key in text.fields() { values.set(key, Counter{n: 1}) }
+    for key, value in &values { value.n += key.len() + 1 }
+    if let value = values.getMut("b") { value.n += 4 }
+    for key, value in values { println("${key}:${value.n}") }
+}

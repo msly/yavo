@@ -1,0 +1,35 @@
+struct Point { x: int
+    fn shift(inout self, amount: int) { self.x += amount }
+    fn read(self) -> int { return self.x }
+}
+struct Holder[T] { value: T
+    fn put(inout self, value: sink T) { self.value = value }
+}
+struct Row { items: Vec[int] }
+fn index(length: int) -> int { println("index ${length}")
+    return length - 1
+}
+fn amount() -> int { println("amount")
+    return 4
+}
+fn main() {
+    var points = [Point{x: 1}, Point{x: 3}]
+    points[index(points.len())].shift(amount())
+    println(points[1].x)
+    var grid = [[Point{x: 9}]]
+    grid[0][0].shift(2)
+    println(grid[0][0].x)
+    var boxes = [Holder[String]{value: "old".toString()}]
+    boxes[0].put("new".toString())
+    println(boxes[0].value)
+    var direct = Point{x: 5}
+    direct.shift(direct.read())
+    println(direct.x)
+    var groups = [[3, 1, 2]]
+    groups[0].sort()
+    var rows = [Row{items: [8, 4]}]
+    rows[0].items.sort()
+    println("${groups[0][0]}:${rows[0].items[0]}")
+    groups[0].sortBy((a, b) => a > b)
+    println(groups[0][0])
+}

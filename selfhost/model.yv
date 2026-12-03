@@ -144,6 +144,8 @@ pub enum ExprKind {
     Closure
     Match
     Generic
+    // Nonempty Map entries are alternating key/value expression ids in args.
+    Map
 }
 
 // args/names index Program.lists. A Slice keeps its end in extra. A Catch
@@ -338,8 +340,8 @@ pub struct Program {
     nameTokens: Vec[int] = []
 }
 
-// Map keys: 0 is String; an integer key kind has a nonzero code. A Set stores its
-// key kind as the element kind instead.
+// Map keys: 0 is String, 1–8 are integers, and 9 is borrowed str. A Set
+// stores its key kind as the element kind instead.
 pub fn keyCode(kind: BasicType) -> int {
     if kind == .Int { return 1 }
     if kind == .Byte { return 2 }
@@ -349,6 +351,7 @@ pub fn keyCode(kind: BasicType) -> int {
     if kind == .U16 { return 6 }
     if kind == .U32 { return 7 }
     if kind == .U64 { return 8 }
+    if kind == .Str { return 9 }
     return 0
 }
 
@@ -361,5 +364,6 @@ pub fn keyKindOf(code: int) -> BasicType {
     if code == 6 { return .U16 }
     if code == 7 { return .U32 }
     if code == 8 { return .U64 }
+    if code == 9 { return .Str }
     return .String
 }

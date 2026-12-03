@@ -1,10 +1,10 @@
-# Yavo 交接文档（2026-12-03，阶段 B 第十五批：泛型结构方法）
+# Yavo 交接文档（2026-12-03，阶段 B 第十六批：借用文本集合与视图）
 
-**最新交付：** `genericmethods74` 已实现泛型 struct 的普通方法、接收者驱动实例化与计算 receiver 单次求值；原稿接受 339/394（独立源码/模块图 189/224）。本机 Core 107/107、辅助 13/13、C/二进制固定点及校准 832/0/3 通过，Rust-free 种子 current。实现提交 `c0cba33` 已推送，[CI 47099168561](https://github.com/msly/yavo/actions/runs/47099168561) 三平台 Seed 与 Native 全通过；详见第52节及 [交付证据](compiler/validation/genericmethods74-delivery-2026-12-03.json)。前批集合、动态接口记录保留在第51、50节。
+**最新交付：** `mapviews75` 已接通借用文本 Map/Set、非空 Map 字面量、拥有型 tuple Slice、索引用户方法及排序 receiver；原稿接受 344/394（独立源码/模块图 194/224）。本机 Core 121/121、辅助 13/13、C/二进制固定点及校准 848/0/3 通过，Rust-free 种子 current。实现待提交推送，CI 结果随后回填；详见第53节及 [交付证据](compiler/validation/mapviews75-delivery-2026-12-03.json)。第52、51节保留前批记录。
 
 **2026-12-02 路线调整（先读第36节）：** 目标是摆脱 Rust 依赖。不再等 selfhost 追平 stage0 全部语义才接替（原 SH-3），改为：C 种子 + 锁定 Zig 即可构建编译器（`python3 tools/seed/seed.py build`，见 selfhost/seed/README.md），Rust stage0 冻结为对照裁判，之后在 Yavo 里扩充语言。“比 Rust 便宜”不再是目标。下面第1、10节及 docs/sh3-roadmap.md 中的 SH-3 计划、批次编号和覆盖率目标仅作历史记录；决定见 docs/decisions.md 第十一节。
 
-给下一个会话：先读第52节（最新状态）、第36节（当前路线）和 selfhost/seed/README.md；第2节保留环境信息，第1、35节及历史交付按需查阅。
+给下一个会话：先读第53节（最新状态）、第36节（当前路线）和 selfhost/seed/README.md；第2节保留环境信息，第1、35节及历史交付按需查阅。
 
 ## 1. 一句话状态
 
@@ -911,3 +911,25 @@ YAVO_UPDATE_BASELINE=1 cargo test --locked --offline --test conformance   # 有�
 **提交与 CI。** 实现提交 `c0cba3350230ae19480ca83029d1fdb0f6d2f5af` 已推送。[CI 47099168561](https://github.com/msly/yavo/actions/runs/47099168561) 绑定该提交，最终 **success**：Validation tier、Linux/macOS/Windows 三个 Seed bootstrap 与三个 Native 共 **7 项成功**；独立 ASan/UBSan、配对性能、agent evaluation preparation、第五轮实验归档共 **4 项按策略跳过**。三平台新种子均已复现。
 
 **下一批。** 以 Map[str,V] / Set[str] 与非空 Map 字面量为主线，同批补齐拥有型 tuple Slice，独立接入索引用户方法的 inout receiver。实际候选是 run_closures、run_maps、run_sets、首轮冷启动 T01 和 run_index_methods；前两项共享借用键与 storeBorrow 链路，字面量复用临时 owner 清理，索引接收者复用 placeOf/receiverArgumentConflict。Arena/Id 另批：Id[T] 需要保留完整键类型身份，run_arena 还含 Rc 与 scope/spawn；无并发的直接目标是 run_arena_drops。只读接入笔记在本机 `compiler/target/genericmethods74/next-nonthread.md`，上述功能尚未实现。
+
+## 53. 阶段 B 第十六批：借用文本集合、Map 字面量与索引接收者（2026-12-03）
+
+批次标签 `mapviews75`。新增 `Map[str,V]`、`Set[str]`、非空 Map 字面量、拥有型 tuple Slice，以及索引位置上的具体用户 `inout self` 和 `sort`/`sortBy`。词频统计、去重、嵌套映射、排序后截取和嵌套容器修改的五个完整原稿现已运行；Rust stage0 与 runtime 未改。
+
+**键表示与借用。** str 使用独立 key code 9 和 `s_` C helper，原 String/整数编码与 helper 保持不变。entry 存 `yv_str` descriptor，按字节 hash/比较，克隆复制 descriptor，释放不碰文本字节。类型系统的 carriesBorrow 包含 Map 的键；set/add/update 将键和值的来源合并到集合，clone 和返回保留来源。临时或晚生 owner 报 E0305，caller-owned inout 写入借用报 E0306；经 RefMut 的 set/add 保持 stage0 U0001，update 为 E0306。插入要求实际 str，查询可接受 String。迭代的 str 键只继承文本 owner，String 键继续借用 Map entry，因此拷出的 str 键不会额外钉住 Map 头。
+
+**字面量与清理。** AST 末尾追加 Map kind，交替记录 key/value；期望类型或首对元素提供键值类型。逐对按 key→value 求值，重复键复用 set 的替换和顺序语义。Map 在首项插入前登记 owner；拥有型 key 在 value 的 try-return 期间保留临时清理，成功插入后清零已转移值，错误边按既有生命周期丢弃已插入条目。推断、嵌套、覆盖 Drop 和中途失败合同均由 stage0 定标并启用分配检查。
+
+**视图与索引。** 删除 Slice 对非 Copy 元素的额外白名单，沿用实际 sizeof(T)、只读引用与字段借用来源；tuple 切片不复制 String，toVec 仍要求 Copy。用户 indexed inout 和 indexed sort/sortBy 复用 receiverPlace；索引求值一次，求索引时可读 owner，元素借出后的参数读写 owner 均 E0403。只读容器先于字段投影报错，修正 tuple Slice 字段修改的 E0014 诊断。命名 receiver 的两阶段预约、动态 indexed inout 的 E0014、普通函数显式 `f(&v[i])` 的 U0001 保持原合同。
+
+**边界与合同。** Map 的借用值、bool/Id/泛型 key、含借用集合的 aggregate 字段、非空 Map 字段默认值仍受现有边界约束。新增 **28** 合同（run **10** / reject **16** / shared_unsupported **2**），**6** 个原字节不变的旧 unsupported 晋升；主清单 **1939**，已注册 POST_FREEZE_BATCHES。首轮 33/34，唯一差异为上述诊断顺序；实际原稿暴露的 indexed sort 已补通并加入原有运行合同。源码与合同随后冻结，一轮最终 Core 完成。
+
+**最终验证。** Core **121/121**、辅助 **13/13**，C/二进制固定点通过；28 新合同和 6 晋升全部通过，校准 **848/0/3**，种子 current。生成 C **2,402,530 B**、二进制 **1,180,312 B**，尺寸直接来自最终 Core。完整原稿扫描无子集越界、异常退出或超时；Rust 回归由必需 CI 执行，本机未额外跑 Rust 套件或性能采样。
+
+**原稿增量。** 622 个原稿差分，原先接受的 **339** 个退出码、诊断和生成 C 均不变。新增 `compiler/tests/p0/run_closures.yv`、`run_maps.yv`、`run_sets.yv`、`run_index_methods.yv` 与 `experiments/coldstart-2026-11-19/programs/T01.yv`；五份均用最终 stage2 与冻结 stage0 的运行输出对照并通过分配检查，T01 使用非空输入覆盖计数、同频次排序和前五截取。
+
+**覆盖与剩余。** stage0 接受 394 个路径；selfhost **339 → 344/394**，独立源码/模块图 **189 → 194/224**。剩余 **50** 个首错：并发 **45**（std/sync 29、scope 16），Send/Sync 能力组合 **3**，Map Id 键 **1**、Arena **1**。本批未新开活受试者、未重跑第五轮固定 24 份提交，历史成功率保持冻结测量。Core 继续采用语义骨架与相对 `51bb07c` 的变更合同，legacy batch=58 和 Full 升级规则不变。
+
+**提交与 CI。** 本机门禁已完成，实现提交与三平台 CI 结果在推送后回填。
+
+**下一批。** Arena/Id：用完整 Type 身份保存 `Id[T]` 的 T，贯通 Map/Set key、相等、排序和泛型；复用 runtime 已有 arena/slot/id 的 add/get/getMut/remove、代际失效和槽复用。Arena 拥有元素、不可 clone，Id 是 Copy 身份且不继承 T 的借用/Drop；析构按物理槽逆序只丢 live 值。直接完整原稿目标为 run_arena_drops；run_arena 后半仍含 Rc 与 scope/spawn，并发/Send/Sync 留联合批。实现入口笔记在本机 `compiler/target/mapviews75/next-arena.md`。本批证据见 [mapviews75-delivery-2026-12-03.json](compiler/validation/mapviews75-delivery-2026-12-03.json)。

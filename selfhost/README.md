@@ -729,23 +729,23 @@ diagnostic data and multi-error recovery remain future work.
 | Types | `i8`/`i16`/`i32`/`i64`/`u8`/`u16`/`u32`/`u64` (`int` is `i64`, `byte` is `u8`), `bool`, borrowed `str`, owned `String`, supported scalar/str/String/named vectors and `Vec[Vec[int]]`, unit return; nominal structs, Copy/owned user enums, four nominal standard Error enums, prelude Utf8Error and Ordering, flat tuples including String, supported `T ! E` results, and Optional scalar/String/named/flat-tuple payloads |
 | String | Empty construction, str.toString, len, clone, push, output, String/str comparison, UTF-8/NUL; byte indexing; startsWith/endsWith/contains/find/split/parseInt/trim/lines/fields; `toLower`/`toUpper` (ASCII and Unicode case mapping, new `String`) |
 | Vec | Typed empty construction, empty/nonempty literals including Vec[byte] and Vec[Vec[int]], len, consuming push, reserve, recursive clone/drop; stable in-place int/str/String and user Ord sort; slice `toVec` of Copy elements; `join` on text elements and `contains` on integer/bool/byte/text elements (Vec, slices and `os.args()`); range slices `v[a..b]`; pop for supported Copy or owned String/named elements; checked Copy reads/writes and nested-int-vector places; expression-local owned-element access and the restricted slice-parameter aliases described below |
-| Map | Map[K, V] with K String or an integer type (int, i8, i16, i32, byte/u8, u16, u32, u64) and Copy values (all numeric scalars, bool, byte) or owned values (String, Vec, Set, nested Map, named structs/enums, flat tuples); contextual [:], consuming set (replaced values are dropped), has/get/getMut/remove/len/clone, getCopy for Copy values, locals/parameters/returns/fields and read-only two-binding traversal; non-empty literals are U0001 |
-| Set | Set[String] and Set[<integer>], empty []/[:]/Set[String]{}/Set[int]{}, add (consuming for String), has/remove, len/clone; locals, parameters, returns, fields and Result payloads; read-only `for x in s` in insertion order |
+| Map | Map[K, V] with K String, str or an integer type (int, i8, i16, i32, byte/u8, u16, u32, u64) and supported Copy or owned values; contextual [:] and nonempty [key: value] literals, consuming set (replaced values are dropped), has/get/getMut/remove/len/clone, getCopy for Copy values, locals/parameters/returns and borrow-free aggregate fields; two-binding traversal with read-only keys and optional mutable value access. Borrowed str keys preserve their text-owner sources |
+| Set | Set[String], Set[str] and Set[<integer>], empty []/[:]/Set[T]{}, add (consuming for String, copying borrowed str descriptors), has/remove, len/clone; locals, parameters, returns, supported Result payloads and borrow-free aggregate fields; read-only `for x in s` in insertion order |
 | Deque | `Deque[T]{}` after `use std/collections`; pushFront/pushBack consume elements, popFront/popBack transfer `?T`, len, recursive clone/drop and ring-buffer wraparound; supported borrowed/owned elements, generic functions, fields and indexed collection receivers |
 | Heap | `Heap[T].by((a, b) => ...)` after `use std/collections`; typed/untyped expression or block comparators, Copy snapshots and moved owned captures, consuming push, owning pop, len, whole-value moves and recursive element/environment cleanup; locals, ordinary/sink/inout parameters, fields and returns |
 | Aggregates | Forward/nested fields, construction, reads and mutable struct fields; Copy values or owned String/Vec/Map/Set/Deque/Heap/named fields; constant struct defaults and empty aggregates; by-value cycles rejected |
 | Tuples | Flat int/byte/bool/String/non-owning named elements; left-to-right construction and ownership transfer, numeric projection, locals, arguments, returns, whole-value assignment/inout and Optional payloads; bounded structural signatures |
 | Enums | User enums with zero, one or multiple Copy/owned payload fields; qualified/context-inferred cases, positional/named/mixed arguments evaluated in source order, nominal type checks, recursive display and shared nested match; zero-payload enums support equality/inequality, payload enums need an explicit Eq/Ord protocol for comparison |
-| Literals | Decimal, hexadecimal, binary and octal integers with supported separators, decimal `f64`/`f32` literals (fraction and/or exponent), including negative `INT64_MIN`; contextual byte-range integers, single-quoted ASCII byte literals and seven escapes, booleans, unit, non-interpolated UTF-8 strings with supported escapes and NUL; vector literals with contextual or first-element type inference |
-| Functions | Typed parameters and supported return types, forward calls and recursion; ordinary owned parameters borrow read-only; sink parameters take ownership of supported owning types while Copy inputs remain copies; inout with `&variable`/`&variable.field`; borrowed str/Vec[str]/slice returns require `of` sources and cannot name sink parameters |
-| Methods | `fn` members of structs (including generic structs) and non-generic enums: read-only `self`, `inout self`, `sink self`; a method of an exported `pub` type needs no additional `pub` marker. Generic-owner methods are instantiated from the receiver's type arguments, including `Self` and bare owner names. Non-generic owners also support static `Type.f(args)` / `module.Type.f(args)` calls. User methods win over builtin names; ordinary named inout receivers use two-phase reservations. Method-owned type parameters, static calls on generic owners and concrete indexed inout receivers remain U0001; dynamic indexed inout receivers remain E0014 |
+| Literals | Decimal, hexadecimal, binary and octal integers with supported separators, decimal `f64`/`f32` literals (fraction and/or exponent), including negative `INT64_MIN`; contextual byte-range integers, single-quoted ASCII byte literals and seven escapes, booleans, unit, non-interpolated UTF-8 strings with supported escapes and NUL; vector and Map literals with contextual or first-element/first-pair type inference |
+| Functions | Typed parameters and supported return types, forward calls and recursion; ordinary owned parameters borrow read-only; sink parameters take ownership of supported owning types while Copy inputs remain copies; inout with `&variable`/`&variable.field`; borrowed str/Vec[str]/slice/Map[str, V]/Set[str] returns require `of` sources and cannot name sink parameters |
+| Methods | `fn` members of structs (including generic structs) and non-generic enums: read-only `self`, `inout self`, `sink self`; a method of an exported `pub` type needs no additional `pub` marker. Generic-owner methods are instantiated from the receiver's type arguments, including `Self` and bare owner names. Non-generic owners also support static `Type.f(args)` / `module.Type.f(args)` calls. User methods win over builtin names; ordinary named inout receivers use two-phase reservations. Concrete indexed inout receivers evaluate the index once and exclude owner access in subsequent arguments. Method-owned type parameters and static calls on generic owners remain U0001; dynamic indexed inout receivers remain E0014 |
 | Floats | `f64` and `f32`: decimal literals with `.digit` and/or an exponent (an integer literal takes the float type of its context or neighbour), `+ - * /`, unary minus, IEEE comparisons, `+= -= *= /=`, conversions `f64(x)`/`f32(x)`/`int(f)`/`i8(f)` (float to integer truncates and panics P-FLOAT-CONVERT when NaN or out of range), `min`/`max`/`abs`, `${x}` and `${x:.N}`, `std/math` (`sqrt floor ceil round pow`, `math.pi`, `math.e`), `s.parseFloat()` as `?f64`, floats in struct/enum fields, defaults, Vec, slices, parameters and returns; `%`, bit operations, mixed int/float operands and `f32` with `f64` are E0001, floats as Map keys, Set elements, `sort`/`contains` or `T: Ord` are E0501; same-precision `totalCmp` returns Ordering and supports float sorting through `sortBy` |
-| Closures | Closure literals `(a, b) => expr`, `(a: T) => { ... }` as the argument of `v.sortBy(...)`, `m.update(key, init, ...)` and `Heap.by`; typed or untyped parameters, expression or block bodies, read-only captures of outer locals (borrowed by sortBy/update, saved by Heap.by with Copy snapshots and owned moves); `sortBy` is a stable sort whose closure says whether `a` goes before `b`, including `a.totalCmp(b) == .Less`; `Map[String, int/bool/byte].update` starts a missing key at `init` and then applies the closure; first-class stored/returned/passed-by-name closure values and bodies that redeclare an outer captured name are U0001 |
+| Closures | Closure literals `(a, b) => expr`, `(a: T) => { ... }` as the argument of `v.sortBy(...)`, `m.update(key, init, ...)` and `Heap.by`; typed or untyped parameters, expression or block bodies, read-only captures of outer locals (borrowed by sortBy/update, saved by Heap.by with Copy snapshots and owned moves); `sortBy` is a stable sort whose closure says whether `a` goes before `b`, including `a.totalCmp(b) == .Less`; `Map[K, int/bool/byte].update` for supported keys starts a missing key at `init` and then applies the closure; first-class stored/returned/passed-by-name closure values and bodies that redeclare an outer captured name are U0001 |
 | Comparison protocols | Explicit `Eq`/`Ord` on non-generic structs and enums, checked `eq`/`cmp` signatures, comparison operators, generic Eq/Ord function bounds and stable `Vec[T].sort()` for user Ord; `Self` in method parameter, result and local type annotations; builtin Ordering has `.Less`, `.Equal`, `.Greater`, equality, match and display; generic protocol declarations remain U0001 |
 | User interfaces | Nominal method sets on non-generic structs/enums, concrete Box erasure to `Box[I]`, readonly/inout/sink dynamic self, owned/inout arguments, borrowed/Box/Result returns, Vec/Optional/Map composition, container clone/drop, qualified public modules and ordinary generic `T: I` function bounds; Send/Sync capability combinations and concurrency remain U0001 |
 | Results | User-function `T ! E` and complete Results from the ten supported fallible standard calls; contextual `ok(value)`/`err(error)`, implicit success wrapping, `try`, terminating `catch name { ... }`/`catch _ { ... }`; standard Error/Utf8Error and supported owned String/Vec/Map/Set/struct payloads, with cleanup on propagation |
 | Optionals | `?T` for int/byte/bool/String/named types/flat tuples including String; some/none/wrapping, tag queries, lazy coalesce and terminating fallbacks; if-let borrows an existing owned payload or moves a temporary payload; while-let supports temporary owning Optional values; nested match shares the enum/Result pattern checker |
-| Read-only slices | Supported scalar/str/String/named element slices, including owned structs; range slices `v[a..b]` of vectors, slices and `os.args()` (also bound to locals); Vec-to-slice borrowing (also an annotated local `let s: []T = v` that keeps `v` borrowed while `s` is used), `s.toVec()` for Copy elements, read-only traversal and indexed access; direct owned-struct slice parameters support inferred aliases and alias chains, while persistent String-element aliases remain U0001 |
+| Read-only slices | Supported element slices, including owned structs and flat tuples such as (String, int); range slices `v[a..b]` of vectors, slices and `os.args()` (also bound to locals); Vec-to-slice borrowing (also an annotated local `let s: []T = v` that keeps `v` borrowed while `s` is used), `s.toVec()` for Copy elements, read-only traversal and indexed access; direct owned-struct slice parameters support inferred aliases and alias chains, while persistent String-element aliases remain U0001 |
 | Mutable iteration | `for x in &v`, `for i, x in &v` over a `var`/`inout` Vec and `for k, n in &m` over a Map (values only): the variable is an `&inout T` into the storage for Copy and owned elements, written with `*x = ...`, `x.f = ...`, `x.push(...)` or reborrowed with `bump(&x)`; Copy elements also read without `*` in arithmetic, comparisons, arguments, range bounds and `return`; the loop owns the whole collection for its body (any use of it is E0102); `let`/by-value/`&T`/slice owners are E0014/E0101, sets E0103; a field, call or literal owner and iterating through an `&inout` reference are U0001 as in stage0; `*x` also reads read-only `for` variables |
 | Text slices | `s[start..end]` on str/String with int bounds and P-INDEX/P-STR-BOUNDARY checks; views of owned values may be bound locally while their owner stays unchanged; escaping the owner scope remains rejected |
 | Standard calls | `take(&place)` for String/Vec places; `os.args()`, `os.exit(code)` and static `os.host()`; `io.readAll`, `io.readLine` (`Result[?String, io.Error]`, `none` at end of input), `fs.readText`, `fs.writeNewText`, `fs.writeText`, `String.fromUtf8`, `os.env`, `fs.tempDir/removeFile/removeDir/sameFile` and `process.run` return full typed Results, supporting saved values, return, try and named/discard catch; `io.readLine` and `fs.writeText` are the two additions of batch stdlib66 |
@@ -826,7 +826,7 @@ analysis, even when their body always returns.
 read-only slice types, including locals, ordinary/inout parameters, fields and
 temporary vectors. `os.args()` is a static []str and supports both forms.
 The index is a read-only int; `_` can discard either binding. Copy elements
-are copied; owned String/struct elements and the inner Vec[int] of a
+are copied; owned String/struct/tuple elements and the inner Vec[int] of a
 Vec[Vec[int]] are read-only views. The iterable
 is not consumed; its root remains borrowed throughout nested loops and calls.
 An otherwise permitted mutation, move, `take` or inout access to that root
@@ -839,8 +839,8 @@ Owned header temporaries survive `continue` in the new loop's body and are
 cleaned when that loop completes or breaks; an enclosing jump, return or
 propagation also cleans the temporaries whose scope it exits.
 
-Explicit reference/mutable traversal (`in &items`) and Set traversal
-remain outside the subset. Two bindings use `for i, item in items`, without
+Mutable traversal (`in &items`) was added by mutiter68; Set traversal follows
+the key rules below, extended to str by mapviews75. Two bindings use `for i, item in items`, without
 parentheses. A range with two bindings is invalid syntax (E0020); an existing
 non-iterable scalar name is E0001. Collection mutation/move remains E0102,
 and writing either loop binding is E0014.
@@ -860,19 +860,21 @@ The migrations preserve the original input strings, loop bodies and assertions;
 
 ### Read-only Map loops
 
-`for key, value in map` accepts `Map[String, V]` for every admitted value type.
+`for key, value in map` accepts every admitted Map key and value type.
 Both bindings are required; `_` may discard either. Iteration follows insertion
 order, skips removed entries and visits a reinserted key at its new position.
-The key is a borrowed read-only String; a Copy value is a read-only local copy,
+A String key is a borrowed read-only `&String`; integer and str keys are Copy
+values, with str retaining its text sources. A Copy value is a read-only local copy,
 and an owned value (String, Vec, Set, Map, struct, enum, tuple) is a read-only
 view of the stored value, like the elements of a Vec, so it is never moved or
-dropped by the loop. `key.clone()` creates an independent owner. `let _ = key` reads without moving
-or dropping it, while an inferred persistent key alias remains U0001.
+dropped by the loop. For String keys, `key.clone()` creates an independent
+owner and `let _ = key` reads without moving or dropping it; an inferred
+persistent String-key alias retains its existing U0001 boundary.
 
 The Map or named field's owner stays frozen for the loop. Queries, cloning and
 nested read-only traversal are allowed; mutation, movement or inout access to
 the Map fails with E0102. Key assignment/modifying methods/take are E0103;
-moving a key into an owned String, return or Vec is E0404. Supplying `&key` to
+moving a borrowed String key into an owner, return or Vec is E0404. Supplying `&key` to
 an inout String parameter is E0404, and to another inout type is E0001.
 Value assignment remains E0014.
 
@@ -880,41 +882,44 @@ A whole temporary Map lives through the loop and is cleaned on completion,
 break, return or propagation. Iterating a Map field of a temporary structure
 is E0305, matching stage0; a Map reached through a reference (an element of a
 `Vec[Map[...]]` loop, a `&` parameter) can be iterated. Local views produced by
-`key.trim()` may be used inside the iteration; returning them, assigning them
-to outer bindings or storing them in another Vec remains U0001. Mutable
-iteration (`for k, v in &m`), non-String keys and borrowed values remain outside
-this subset.
+`key.trim()` on String keys may be used inside the iteration; the existing
+restrictions on escaping those entry-backed views remain. A str key already
+points into its independent text owner and may escape the Map when that owner
+outlives the destination. Mutable value iteration is provided by mutiter68;
+borrow-carrying Map values remain outside the subset.
 
 ### Owned Map values
 
-`Map[String, V]` now accepts `V` of any Copy scalar and of String, Vec, Set,
+`Map[K, V]` with any supported key accepts `V` of any Copy scalar and of String, Vec, Set,
 Map, named struct or enum and flat tuple types, with the Copy-versus-owned
 split used everywhere else. A value that carries a borrow (`str`, slices,
 `Ref`) is U0001 ("Map values that carry borrows"), as is a value type outside
 that list.
 
-`set(key, value)` consumes both arguments and drops the value it replaces.
+`set(key, value)` consumes owned arguments, copies Copy keys, and drops the value it replaces.
 `get(key)` returns `?&V` and `getMut(key)` returns `?&inout V`; both are
 consumed by `if let`, and the map stays borrowed while the binding is live
 (E0102 for a conflicting use). `getCopy` is for Copy values only (owned values
 are E0404). `remove(key)` returns the owned value as `?V`. `clone` clones the
-values recursively and `drop` releases every live key and value. Moving a
+values recursively and `drop` releases every owned live key and value. Moving a
 variable into `set` zeroes the source (E0402 if it is used afterwards). The C
 helpers for the legacy int/bool/byte maps keep their names and bodies, so the
 emitted C for previously accepted programs is byte-identical; owned value types
 get helpers named after the interned element type.
 
-`Map.update` is still limited to int, bool and byte values, and non-empty map
-literals (`["a": 1]`) stay U0001 here although stage0 accepts them.
+`Map.update` is still limited to int, bool and byte values. Nonempty Map
+literals and borrowed str keys are provided by mapviews75 below.
 
 ### Set iteration
 
-`for x in set` visits the keys in insertion order. `x` is a read-only borrowed
-String (like a Map key): it can be read, compared and cloned, but moving it
-(E0404) or modifying the set inside the loop (E0102) is rejected. A Set takes
+`for x in set` visits the keys in insertion order. A String element is a
+read-only `&String`: it can be read, compared and cloned, but moving it is
+E0404. Integer and str elements are Copy values; str retains the original text
+sources. Modifying the set inside the loop is E0102. A Set takes
 exactly one binding (two is E0001) and `for x in &set` is E0103, as in stage0.
 A Set held in a Map value or a `Vec[Set[String]]` element can be iterated the
-same way. Sets of other element types remain outside the subset.
+same way. Keys other than the admitted String, str and integer kinds retain
+their separately documented boundaries.
 
 ### String sets
 
@@ -933,10 +938,10 @@ ordinary scope and early-exit cleanup releases their keys and storage.
 The C representation reuses `Map[String, bool]` helpers with a hidden true value,
 while type checking keeps Set and Map distinct. Writable receivers retain the
 existing reservation rules during argument evaluation. A read-only query whose
-argument modifies or moves its own receiver remains U0001. `take`, bool, `str`
-and `Id` keys and Set-valued Optional payloads remain outside this subset. These
-are explicit U0001 boundaries. Set iteration is described under "Set iteration"
-below.
+argument modifies or moves its own receiver remains U0001. Integer keys were
+added by intkeys67 and borrowed str keys by mapviews75. `take`, bool/Id keys
+and Set-valued Optional payloads retain their existing boundaries. Set
+iteration follows the rules above.
 
 ### Integer keys (batch intkeys67)
 
@@ -953,14 +958,104 @@ unchanged byte for byte. There is no key allocation, so insertion, `remove`,
 drop and clone never touch a key. `for k, v in m` and `for x in s` bind the key
 as a Copy local of the key type; assigning to it is E0103 and iteration order is
 insertion order, as for String keys. Floats are E0501 (like stage0), and so are
-tuple, `Vec`, `Option` and other container keys; bool, `str`, `Id` and named
-types stay U0001 (`Map keys of type bool are outside the selfhost subset ...`).
+tuple, `Vec`, `Option` and other container keys. Borrowed str keys were added
+by mapviews75; bool, `Id` and named key types stay U0001 (`Map keys of type bool
+are outside the selfhost subset ...`).
 
 U0001 messages now end with the offending construct in backticks (statement,
 expression, expression suffix, type, item, `std/...` module, Map value type and
 every method site), so a rejected program names what to rewrite. Fixture cases
 may pin this with a `message` substring that `bootstrap.py` checks on the
 candidate's first diagnostic.
+
+### Borrowed text collections and views (phase B batch 16, mapviews75)
+
+`Map[str, V]` and `Set[str]` store borrowed text keys alongside the existing
+owned String and integer key families. Keys use `yv_str` descriptors and compare
+and hash by bytes. The collection owns its entry storage and owned values;
+it neither allocates nor releases the text behind a str key. Cloning copies key
+descriptors and recursively clones eligible values, preserving the same text
+sources. String and integer helper families keep their existing representations.
+
+| Operation | Borrowed-key behavior |
+| --- | --- |
+| `set`, `add`, `update` | Require a str key; save its text-owner sources with the collection |
+| `has`, `get`, `getCopy`, `getMut`, `remove` | Text queries accept str or String without retaining the query |
+| `clone` | Independent entry storage; the copied keys still borrow the same text |
+| Read-only or mutable-value Map traversal | str keys are readonly Copy descriptors carrying the saved text sources |
+| `for key in set` | Same borrowed-key rule; Set elements cannot be modified in place |
+| Return containing borrowed keys | Requires an `of` source and preserves that source through the call |
+
+```yv
+fn counts(text: str) -> Map[str, int] of text {
+    var result: Map[str, int] = [:]
+    for word in text.fields() {
+        result.update(word, 0, (n) => n + 1)
+    }
+    return result
+}
+fn main() {
+    let text = "red blue red".toString()
+    let words = counts(text)
+    for word, count in words { println("${word}:${count}") }
+}
+```
+
+Stored key loans participate in the existing lifetime and control-flow rules.
+An expiring temporary or later-declared text owner is E0305; saving a nonstatic
+borrowed key into a caller-owned inout collection is E0306. Writing borrowed keys through
+an exclusive-reference collection descriptor retains stage0's U0001 boundary.
+A live collection borrow prevents mutation of its text owner. Generic functions
+such as `size[T](m: Map[str, T])` retain the key kind during instantiation.
+
+A str key copied out by iteration borrows the text, independently of the Map
+header. It can be stored in another `Vec[str]` or returned when that text owner
+outlives the destination. String-key traversal still produces `&String` into
+entry storage. Both forms protect the iterated collection for the loop body;
+mutable Map iteration changes values only, and `for key in &set` remains E0103.
+
+Nonempty Map literals `[key: value, ...]` obtain key and value types from a
+Map context or infer them from the first pair. Entries are evaluated in source
+order, key before value. Later pairs must fit the established types, including
+integer widths. Nested literals receive the expected inner Map type. Repeated
+keys use the same replacement and insertion-order rules as `set`.
+
+```yv
+let totals = [1: 3, 2: 5, 1: 7]
+let nested: Map[String, Map[int, String]] = [
+    "inner".toString(): [1: "one".toString()]
+]
+```
+
+A partially built Map is registered as an owned temporary before its entries
+are filled. An owned key remains tracked while its value expression executes;
+if that expression propagates or returns, both the key and preceding entries
+are cleaned. Successful insertion transfers their ownership and clears the
+transferred temporary. Duplicate replacement runs the old value's destructor.
+
+Read-only range slicing now accepts the element types already admitted by the
+vector, including owned flat tuples such as `(String, int)`. A range of a sorted
+`Vec[(String, int)]` can be indexed, sliced again and traversed without cloning
+its Strings. Owned tuple elements and their projections remain borrowed from
+the vector; writes through the slice are rejected. Existing owner protection,
+bounds checks and Copy-only `toVec` rules remain in force.
+
+A concrete user `inout self` method can use an indexed place, for example
+`points[index()].moveBy(delta)`. The index is evaluated once and checked before
+subsequent arguments. Reading the owner while computing that index is allowed;
+once the element is borrowed, argument reads or mutations of the owner are
+E0403. Named receivers retain their two-phase rule, which permits argument
+reads before mutation. This also composes with generic-owner method instances
+and existing indexed collection receiver paths. Indexed `sort` and `sortBy`,
+including `groups[i].sort()` and `rows[i].items.sortBy(...)`, use the same
+place acquisition and argument-conflict checks.
+
+This batch changes only the Yavo frontend and generated helpers; the Rust
+reference and runtime remain frozen. Map values carrying borrows, bool/Id or
+generic key kinds, first-class closure values and explicit ordinary-function
+indexed inout arguments (`f(&v[i])`) retain their existing subset boundaries.
+Dynamic indexed inout methods remain E0014. Borrow-carrying collections cannot
+be aggregate fields, and nonempty Map literals are not constant field defaults.
 
 ### Methods of generic structs (phase B batch 15, genericmethods74)
 
@@ -995,7 +1090,8 @@ result is another concrete instance. Computed receivers are evaluated once;
 owned temporaries support read-only and sink methods, while an inout method on
 an owned temporary is E0014. A call returning `&inout T` may supply a writable
 receiver while retaining its original borrow sources. Concrete indexed inout
-user-method receivers remain U0001; dynamic indexed inout remains E0014.
+user-method receivers were added by mapviews75; dynamic indexed inout remains
+E0014.
 
 A generic owner's methods are checked only when instantiated. This also keeps
 unused declarations without self as templates: their bodies are not type-checked
@@ -1422,9 +1518,10 @@ can be bound to a local (`let mid = v[1..3]` or `let s: []int = v[1..3]`).
 While such a local is still used later, its owner stays borrowed: pushing to or
 moving the vector is E0102, assigning an element through the slice is E0014,
 and returning a slice needs an `of` clause (E0302). A range of a temporary
-vector can be used inside one expression but not bound (E0305). The element
-type must be a Copy scalar, `String` or a named type; ranges of
-`Vec[Vec[...]]` and other nested shapes are U0001 although stage0 accepts them.
+vector can be used inside one expression but not bound (E0305). Its element
+type must be admitted by the underlying vector type. mapviews75
+removes the extra slice whitelist, including the former rejection of owned
+flat tuples such as `(String, int)`; owned elements remain borrowed read-only.
 Text ranges `s[a..b]` are unchanged.
 
 `join(sep)` works on a vector, slice or `os.args()` of `str` or `String` and
@@ -1452,9 +1549,10 @@ reports E0010 for unknown/out-of-range members. A singleton `(value,)` is inferr
 an explicit singleton tuple type remains E0020, matching stage0. String projection
 borrows the field; whole tuples can move, but a field does not implicitly move
 out of its owner. Drop releases owned String elements. Nested tuples, owned
-named elements, borrowed/container/Optional elements, tuple fields, Vec[tuple],
-tuple Results, general references and destructuring remain outside the subset.
-The original tuple-only Heap support is described below; collections73 extends
+named elements, borrowed/container/Optional elements, tuple fields, tuple
+Results, general references and destructuring retain their separately admitted
+shape limits. Vectors of supported tuples are available; mapviews75 also
+permits their read-only range slices. The original tuple-only Heap support is described below; collections73 extends
 Deque and Heap to the supported non-unit element types.
 Unit element expressions are E0001. Tuple element writes are
 rejected (E0014 through an immutable root, otherwise E0001); comparison is E0501
@@ -1570,7 +1668,7 @@ including `<=` or a constant `true`, with the same results as stage0. Element
 types are whatever the analyzer admits in a `Vec`, floats included.
 
 `m.update(key, init, closure)` takes three arguments (E0012) on a mutable
-`Map[String, V]` with `V` of int, bool or byte. A missing key starts at `init`
+`Map[K, V]` with a supported key kind and `V` of int, bool or byte. A missing key starts at `init`
 and the closure then maps the current value to the new one (`(n) => n + 1`),
 so the first call yields `init + 1`. The key may not use the map (E0403) and
 the closure may not either (E0102). Integer overflow inside the closure panics
@@ -1965,14 +2063,14 @@ The principal remaining U0001 boundaries are:
 
 | Area | Remaining boundary |
 | --- | --- |
-| Nested collections | Nested Vec shapes other than Vec[Vec[int]], including a third level; Vec[tuple/Optional/Result], unit elements, range slices of such nested elements, and pop whose element lies outside the admitted Optional payload types |
-| Aliases and places | Persistent aliases of owned local-Vec elements/owned temporaries/Map keys/other-owned-foreach payloads; rebinding supported read-only aliases; indexed inout/take and user-method receiver restrictions; other explicit-reference and mutable-pattern limits described below. Indexed collection mutators and returned exclusive-reference collection receivers are supported by collections73 |
+| Nested collections | Vector element shapes outside the admitted recursive type rules, unit elements, and pop whose element lies outside the admitted Optional payload types; supported tuple vectors and their read-only ranges are available |
+| Aliases and places | Persistent aliases outside the admitted readonly slice paths, rebinding supported read-only aliases, explicit ordinary-function indexed inout arguments such as f(&v[i]), indexed take, and other explicit-reference/mutable-pattern limits. Indexed collection mutators and returned exclusive-reference receivers are supported by collections73; concrete indexed user inout methods are supported by mapviews75; dynamic indexed inout is E0014 |
 | Tuples and aggregate layout | Nested or borrowed/container/Optional tuple elements, owned named tuple elements, tuple fields/Result combinations and destructuring outside their admitted shapes; aggregate fields with Optional/Tuple/Result payloads retain their separate limits; Deque/Heap element and field ownership is supported |
 | Owning Optionals | Vec/Map/Set/borrowed-str/unit payloads and other compositions retain their separately documented boundaries; inferred named aliases of an existing owning payload and while-let over an existing owning Optional; Deque/Heap payload ownership follows collections73 |
 | Collections and callbacks | Deque/Heap APIs not provided by stage0, Heap clone/default and Deque default; first-class stored/returned/passed-by-name closure values, closures as arguments of anything but `sortBy`/`Map.update`/`Heap.by`, redeclaring an outer captured name inside a closure, and separately documented Map.update limits; saved Heap captures carrying borrows are E0307 |
 | Broader language | Other collection APIs, imports after other items, Result fields/nesting, direct standard Error/Utf8Error Vec/Optional/tuple storage, qualified standard-error payload construction, arrow catch, method-owned type parameters and static calls on generic owners, generic structs declaring protocols, payload-less enum Drop, Send/Sync capability combinations and concurrency |
 | Text and numerics | Interpolation outside direct output/format arguments and format specifiers other than `:.N` on floats; integers, floats, radix literals, supported separators and Ordering/totalCmp are implemented; Ordering Ord retains the frozen-reference discrepancy described above |
-| Maps and Sets | Non-String keys, `Set` of other element types, non-empty map literals, mutable `&` iteration, values that carry borrows, `Map.update` on owned or float values |
+| Maps and Sets | Bool/Id or generic key kinds, Map values that carry borrows, `Map.update` on owned or float values, and inserting borrowed keys through stored exclusive-reference collection descriptors. String/str/integer keys, nonempty Map literals and mutable Map value iteration are supported; mutable Set iteration is E0103 |
 
 Other invalid operations retain their stage0 error categories rather than
 being classified as unsupported. String temporary receivers cannot be modified.
@@ -2021,8 +2119,10 @@ application.
 
 Deque operations, generic Heap element types and saved comparison environments
 are delivered in collections73; ordinary methods of generic structs are delivered
-in genericmethods74. Remaining work includes payload-less enum Drop and the
-separately documented container, Map/Set and reference boundaries. Method-owned
+in genericmethods74. mapviews75 adds borrowed text keys, nonempty Map literals,
+owned tuple slices and indexed user inout methods. Remaining work includes
+Arena/Id, payload-less enum Drop and the separately documented container,
+Map/Set and reference boundaries. Method-owned
 type parameters, static calls on generic owners, generic type protocol
 declarations, Send/Sync capability combinations and concurrency remain U0001.
 Select the next increment from the unchanged original programs and measure its

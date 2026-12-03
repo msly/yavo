@@ -1,0 +1,15 @@
+struct Item: Drop {
+    tag: String
+    fn drop(inout self) { println("drop ${self.tag}") }
+}
+fn key(value: str) -> String { println("key ${value}")
+    return value.toString()
+}
+fn item(value: str) -> Item { println("value ${value}")
+    return Item{tag: value.toString()}
+}
+fn main() {
+    let items = [key("a"): item("one"), key("b"): item("two"), key("a"): item("three")]
+    println(items.len())
+    for name, value in items { println("${name}:${value.tag}") }
+}

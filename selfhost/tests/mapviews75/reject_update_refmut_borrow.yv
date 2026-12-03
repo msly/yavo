@@ -1,0 +1,6 @@
+fn access(data: inout Map[str, int]) -> &inout Map[str, int] of data { return &data }
+fn main() { let text = "key".toString()
+    var owner: Map[str, int] = [:]
+    let values = access(&owner)
+    values.update(text[0..3], 0, (n) => n + 1)
+}
