@@ -1,6 +1,6 @@
 # Yavo 交接文档（2026-12-03，阶段 B 第十二批：Box 与词法块）
 
-**最新交付：** `box71` 已完成具体 Box 的拥有、递归结构、容器集成及独立词法块；原稿接受 326/394（独立源码/模块图 177/224）。本机 Core 114/114、13/13 检查与 C/二进制固定点通过，种子 current；提交与三平台 CI 状态在第49节回填。前批 protocol70 的全绿记录保留在第48节。
+**最新交付：** `box71` 已完成具体 Box 的拥有、递归结构、容器集成及独立词法块；原稿接受 326/394（独立源码/模块图 177/224）。实现提交 `44141ed`，本机 Core 114/114、13/13 检查与 C/二进制固定点通过；[CI 47071323125](https://github.com/msly/yavo/actions/runs/47071323125) 三平台种子与 Native 全绿，详见第49节。前批 protocol70 的记录保留在第48节。
 
 **2026-12-02 路线调整（先读第36节）：** 目标是摆脱 Rust 依赖。不再等 selfhost 追平 stage0 全部语义才接替（原 SH-3），改为：C 种子 + 锁定 Zig 即可构建编译器（`python3 tools/seed/seed.py build`，见 selfhost/seed/README.md），Rust stage0 冻结为对照裁判，之后在 Yavo 里扩充语言。“比 Rust 便宜”不再是目标。下面第1、10节及 docs/sh3-roadmap.md 中的 SH-3 计划、批次编号和覆盖率目标仅作历史记录；决定见 docs/decisions.md 第十一节。
 
@@ -836,6 +836,6 @@ YAVO_UPDATE_BASELINE=1 cargo test --locked --offline --test conformance   # 有�
 
 **验证选择与过程。** Core 变更基线推进到前批已验证的 `e1aaeb7`，选择语义骨架与本批全部夹具；Full 升级规则和历史 batch 计数未改变。夹具冻结前停掉一次尚在构建的自举；第一轮完整 Core 为 113/113，随后审查发现 Map clone 漏检，修复并增加一个拒绝合同后重新完成最终 114/114。前轮与最终回执分开保留，提交使用最终源码与种子。阶段 C 的 48 份受试者提交和 24 份回放本批未重跑，历史指标保持原值。
 
-**提交与 CI。** 本机最终验证完成，待提交后回填绑定该实现提交的三平台结果。
+**提交与 CI。** 实现提交 `44141ed4846b99a14a00cdebe31e27d23ce76f3a` 已推送。[CI 47071323125](https://github.com/msly/yavo/actions/runs/47071323125) 绑定该提交，最终 success：Validation tier、Linux/macOS/Windows 三个 Seed bootstrap、三个 Native 共 **7 项成功**，ASan/UBSan、历史实验、agent evaluation preparation、独立性能共 **4 项按策略跳过**。macOS 种子先排队、随后取得 runner 并成功，三平台种子均已复现。
 
 **下一批。** 实现用户 `interface` 方法集检查与 `Box[Interface]` 动态分派，复用本批的具体拥有/释放机制并增加 vtable、具体值转接口、不同 self 权限与借用返回处理。具体 Box 已具备，动态接口仍是实际缺口；Deque、Heap 泛化、泛型类型的方法以及并发继续保留。
