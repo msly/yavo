@@ -959,6 +959,78 @@ every method site), so a rejected program names what to rewrite. Fixture cases
 may pin this with a `message` substring that `bootstrap.py` checks on the
 candidate's first diagnostic.
 
+### Concrete Box ownership (phase B batch 12, box71)
+
+`Box(value)` moves an owned value into a heap allocation; the type is `Box[T]`.
+Concrete boxes compose with `Vec`, `Map` values, Optionals, tuples and Results.
+A Box edge breaks an inline type-layout cycle, allowing recursive structures,
+payload enums and generic types such as `Chain[T] { next: ?Box[Chain[T]] }`.
+The constructor uses an expected `Box[T]` or `?Box[T]` to infer its payload type,
+including empty vectors. An existing reference to a Copy value can supply a
+copied payload. Borrow-carrying payloads, including static `str` and `Vec[str]`,
+are rejected with E0301; unit payloads are rejected with E0001.
+
+Fields, methods and indexing project through one or more concrete boxes:
+
+```yavo
+struct Node { key: int, next: ?Box[Node] }
+fn main() {
+    var node = Box(Node{key: 1, next: Box(Node{key: 2})})
+    node.key += 10
+    let branch = take(&node.next)
+    if let child = branch { println(child.key) }
+    var values = Box([1, 2, 3])
+    values.push(4)
+    values[0] = 9
+    println("${node.key} ${values[0]} ${values.len()}")
+}
+```
+
+The same projections apply to user methods and to borrowed results (`str of self`
+or `str of value`). Read-only `for value in boxedVector` traverses its payload.
+The frozen stage0 contract rejects `for value in &boxedVector` with E0001;
+mutable iteration remains available on a Vec directly. Explicit `*box` is also
+E0001: `*` dereferences `&T` / `&inout T`, while Box projects at field, method,
+index and read-only iteration sites.
+
+For a bare variable `b: Box[N]`, an explicitly typed writable reference projects
+to the payload: `let r: &inout N = &b` is accepted. Read-only `&b` retains the Box
+descriptor and has type `&Box[N]`. Asking for `&inout Box[N]` from that same bare
+variable is E0001; a Box at the end of a field path can still be borrowed as a
+writable Box descriptor. This follows stage0's distinction between taking a
+writable reference to a bare Box variable and to a Box-valued field.
+
+A Box is always non-Copy and has no default value. Moving it transfers ownership;
+cleanup releases its payload and then its allocation. Recursive contents without
+user destructors use the runtime release worklist, while contents that can run
+user `Drop` are released synchronously to preserve order. Payload `Drop` runs exactly
+once, including on replacement, Optional overwrite, container removal/disposal
+and sink-parameter cleanup. `replace(&box, replacement)` exchanges owners;
+`take(&box)` is E0405. An Optional Box has the `none` default and can be taken.
+Moving an owned field out of a Box is E0401; use its existing borrow, clone, take
+or replace operation. A later use of a moved Box is E0402, overlapping mutable
+arguments are E0102, and assigning through an ordinary read-only Box parameter
+is E0014.
+
+A standalone `{ ... }` statement introduces a lexical scope. Its locals are
+released in reverse order at the closing brace, and updates to outer values
+remain visible. `return`, `break` and `continue` release the scopes they exit;
+a Box moved into a return value or another owner is not released again. Nested
+blocks retain the language's existing prohibition on shadowing live local names.
+
+Direct method dispatch occurs on the payload, including `clone`: a
+`Box[String].clone()` returns String and `Box[Vec[T]].clone()` returns Vec[T].
+A plain struct payload does not acquire a direct `.clone()` method by being
+boxed. Recursive container cloning, such as `Vec[Box[Node]].clone()` or
+`Map[String, Box[Node]].clone()`, allocates independent boxes and recursively
+clones their payloads. A payload with user `Drop` blocks that recursive clone;
+the stage0 diagnostic is U0001.
+
+The compact contract in `tests/box71/` contains twelve run cases, thirteen reject
+cases and two shared-unsupported clone cases, with expected outputs and diagnostic
+codes obtained from the frozen stage0 compiler. Dynamic `Box[Interface]`, vtables
+and user interface dispatch remain outside this concrete ownership batch.
+
 ### Comparison protocols (phase B batch 11, protocol70)
 
 Non-generic structs and enums can declare `: Eq`, `: Ord`, or a `+` combination
@@ -982,7 +1054,7 @@ and remains stable, including for owned elements, vectors stored in fields,
 and writable parameters. Comparisons borrow their operands, so named owners
 remain usable; temporary operands retain expression cleanup and `Drop` order.
 Declaring either protocol on a generic struct is U0001, as in stage0. Protocols
-do not add hashing for user types or implement dynamic `interface` / `Box`.
+do not add hashing for user types or implement dynamic `interface` / `Box[Interface]`.
 
 `Ordering` is a builtin Copy enum with `.Less`, `.Equal`, `.Greater`, qualified
 case names, match, display and equality. **Frozen-reference discrepancy:**
@@ -1651,7 +1723,7 @@ The principal remaining U0001 boundaries are:
 | Tuples and aggregate layout | Nested or borrowed/container/Optional tuple elements, owned named tuple elements, tuple fields/Result combinations, destructuring and general tuple containers other than the admitted Heap; aggregate fields with Optional/Tuple/Result/Heap payloads |
 | Owning Optionals | Vec/Map/Set/Heap/borrowed-str/unit payloads; nested Optional, fields, container elements and Result combinations; inferred named aliases of an existing owning payload; while-let over an existing owning Optional |
 | Heap and callbacks | Other element shapes, fields, Result combinations and unimplemented APIs; captures, calls or block/typed-parameter Heap comparator bodies; stored, returned or escaping closures, closures as arguments of anything but `sortBy`/`Map.update`/`Heap.by`, rebinding a captured name inside a closure, `Map.update` on non-int/bool/byte values |
-| Broader language | Other collection APIs, imports after other items, Result fields/nesting, direct standard Error/Utf8Error Vec/Optional/tuple storage, qualified standard-error payload construction, arrow catch, dynamic interfaces/Box, generic methods and methods of generic types, generic structs declaring protocols, generics bounded by user interfaces, payload-less enum Drop and concurrency |
+| Broader language | Other collection APIs, imports after other items, Result fields/nesting, direct standard Error/Utf8Error Vec/Optional/tuple storage, qualified standard-error payload construction, arrow catch, dynamic interfaces/Box[Interface], generic methods and methods of generic types, generic structs declaring protocols, generics bounded by user interfaces, payload-less enum Drop and concurrency |
 | Text and numerics | Interpolation outside direct output/format arguments and format specifiers other than `:.N` on floats; integers, floats, radix literals, supported separators and Ordering/totalCmp are implemented; Ordering Ord retains the frozen-reference discrepancy described above |
 | Maps and Sets | Non-String keys, `Set` of other element types, non-empty map literals, mutable `&` iteration, values that carry borrows, `Map.update` on owned or float values |
 

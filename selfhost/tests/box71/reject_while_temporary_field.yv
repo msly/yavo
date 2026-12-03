@@ -1,0 +1,8 @@
+struct N { n: int }
+struct Holder { node: ?Box[N] }
+fn main() {
+    while let n = Box(Holder{node: Box(N{n: 7})}).node {
+        println(n.n)
+        break
+    }
+}

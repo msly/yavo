@@ -1,0 +1,34 @@
+struct Noise: Drop {
+    id: int
+    fn drop(inout self) { println("drop ${self.id}") }
+}
+fn early() -> Box[Noise] {
+    let outer = Box(Noise{id: 1})
+    {
+        let middle = Box(Noise{id: 2})
+        {
+            let value = Box(Noise{id: 3})
+            return value
+        }
+    }
+}
+fn main() {
+    var sum = 0
+    for i in 0..4 {
+        let loopOwner = Box(Noise{id: 10 + i})
+        {
+            let blockOwner = Box(Noise{id: 20 + i})
+            {
+                let nested = Box(Noise{id: 30 + i})
+                sum += i
+                if i == 1 { continue }
+                if i == 2 { break }
+                println("body ${i}")
+            }
+            println("after ${i}")
+        }
+    }
+    println("sum ${sum}")
+    let value = early()
+    println("returned ${value.id}")
+}

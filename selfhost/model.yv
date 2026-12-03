@@ -31,6 +31,7 @@ pub enum BasicType {
     F64
     F32
     Ordering
+    Box
 }
 
 pub struct TypeRef {
@@ -227,12 +228,14 @@ pub enum StmtKind {
     ForEach
     Match
     TupleBind
+    Block
 }
 
 // body/otherwise index Program.lists. For loops keep the first binding token in
 // name; expr is the range start or iterable. ForRange keeps its end in target;
 // ForEach keeps its second binding token in target, or -1 for a single binding.
 // IfLet/WhileLet keep their payload binding token in name and Optional in expr.
+// Block is a lexical scope with no expression and its statements in body.
 pub struct Statement {
     kind: StmtKind
     token: int

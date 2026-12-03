@@ -1,0 +1,9 @@
+struct Node { n: int, next: ?Box[Node] }
+fn link(child: inout ?Box[Node], parent: inout Box[Node]) {
+    parent.n += 1
+    child = none
+}
+fn main() {
+    var node = Box(Node{n: 1})
+    link(&node.next, &node)
+}

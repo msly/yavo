@@ -1,0 +1,19 @@
+struct Number { n: int }
+fn main() {
+    let empty: Box[Vec[int]] = Box([])
+    let optional: ?Box[Vec[String]] = Box([])
+    println(empty.len())
+    if let value = optional { println(value.len()) }
+    let n = Number{n: 7}
+    let reference: &Number = &n
+    let copied = Box(reference)
+    println(copied.n)
+    let text = "boxed".toString()
+    let owner = Box(text)
+    let copy: String = owner.clone()
+    println("${owner.len()} ${copy}")
+    var mutable = Box(Number{n: 1})
+    let projected: &inout Number = &mutable
+    projected.n = 2
+    println(mutable.n)
+}

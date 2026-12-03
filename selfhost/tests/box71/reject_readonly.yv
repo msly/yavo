@@ -1,0 +1,6 @@
+struct Cell { n: int }
+fn change(boxed: Box[Cell]) { boxed.n += 1 }
+fn main() {
+    let boxed = Box(Cell{n: 1})
+    change(boxed)
+}

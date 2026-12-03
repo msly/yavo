@@ -1,0 +1,18 @@
+struct Cell { n: int, name: String }
+enum Failure { Missing }
+fn create(okay: bool) -> Box[Cell] ! Failure {
+    if okay { return ok(Box(Cell{n: 9, name: "result".toString()})) }
+    return err(.Missing)
+}
+fn main() {
+    var table: Map[String, Box[Cell]] = [:]
+    table.set("a".toString(), Box(Cell{n: 1, name: "map".toString()}))
+    if let value = table.getMut("a") { value.n += 1 }
+    let copy = table.clone()
+    if let value = table.remove("a") { println("${value.n} ${value.name}") }
+    println("${table.len()} ${copy.len()}")
+    let value = create(true) catch _ { panic("unexpected") }
+    println("${value.n} ${value.name}")
+    let pair = (Box(Cell{n: 3, name: "tuple".toString()}), 4)
+    println("${pair.0.n} ${pair.1}")
+}

@@ -1,0 +1,16 @@
+struct Node { text: String, child: ?Box[Node] }
+fn showChild(node: Box[Node]) {
+    if let child = node.child { println(child.text) }
+}
+fn main() {
+    var nodes: Vec[Box[Node]] = [Box(Node{text: "root".toString(), child: Box(Node{text: "leaf".toString()})})]
+    let copied = nodes.clone()
+    nodes[0].text = "changed".toString()
+    nodes[0].child = none
+    println("${nodes[0].text} ${copied[0].text}")
+    showChild(copied[0])
+    showChild(nodes[0])
+    let text = Box("deep".toString())
+    let plain: String = text.clone()
+    println(plain)
+}

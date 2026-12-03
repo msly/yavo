@@ -1,0 +1,9 @@
+struct N { n: int }
+fn get(b: Box[N]) -> &int of b {
+    let r: &Box[N] = &b
+    return &r.n
+}
+fn main() {
+    let b = Box(N{n: 7})
+    println(*get(b))
+}

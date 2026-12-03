@@ -1,10 +1,10 @@
-# Yavo 交接文档（2026-12-03，阶段 B 第十一批：比较协议）
+# Yavo 交接文档（2026-12-03，阶段 B 第十二批：Box 与词法块）
 
-**最新交付：** `protocol70` 已推送为 `8fc63f6`，比较协议、Ordering、浮点 totalCmp 与 Self 类型别名完成；原稿接受 317/394（独立源码/模块图 172/224）。[CI 47064563513](https://github.com/msly/yavo/actions/runs/47064563513) 三平台种子和 Native 全绿，详见第48节。
+**最新交付：** `box71` 已完成具体 Box 的拥有、递归结构、容器集成及独立词法块；原稿接受 326/394（独立源码/模块图 177/224）。本机 Core 114/114、13/13 检查与 C/二进制固定点通过，种子 current；提交与三平台 CI 状态在第49节回填。前批 protocol70 的全绿记录保留在第48节。
 
 **2026-12-02 路线调整（先读第36节）：** 目标是摆脱 Rust 依赖。不再等 selfhost 追平 stage0 全部语义才接替（原 SH-3），改为：C 种子 + 锁定 Zig 即可构建编译器（`python3 tools/seed/seed.py build`，见 selfhost/seed/README.md），Rust stage0 冻结为对照裁判，之后在 Yavo 里扩充语言。“比 Rust 便宜”不再是目标。下面第1、10节及 docs/sh3-roadmap.md 中的 SH-3 计划、批次编号和覆盖率目标仅作历史记录；决定见 docs/decisions.md 第十一节。
 
-给下一个会话：先读第48节（最新状态）、第36节（当前路线）和 selfhost/seed/README.md；第2节保留环境信息，第1、35节及历史交付按需查阅。
+给下一个会话：先读第49节（最新状态）、第36节（当前路线）和 selfhost/seed/README.md；第2节保留环境信息，第1、35节及历史交付按需查阅。
 
 ## 1. 一句话状态
 
@@ -819,3 +819,23 @@ YAVO_UPDATE_BASELINE=1 cargo test --locked --offline --test conformance   # 有�
 **验证选择。** Core 的变更用例基线从 `67f4a5f` 更新到前批三平台全绿的 `d4e766e`，继续选择语义骨架及本批新增/改变的夹具，避免每批累积重跑全部旧批用例。Full 升级判定、完整原稿扫描、固定点和三平台 CI 要求不变；策略文件的历史 `batch: 58` 未重定义为阶段 B 的批号。阶段 C 没有新增回放或冷启动受试者，历史实验数字不变。
 
 **下一批。** `Box` 的拥有/移动/释放和用户 `interface` 动态分派形成下一功能块；泛型结构声明协议、无载荷 `enum: Drop` 仍开放，`Deque`、`Heap` 泛化及并发继续保留。新的阻塞分类完成前不承诺下一批覆盖数量。
+
+## 49. 阶段 B 第十二批：具体 Box、递归拥有与词法块（2026-12-03）
+
+批次标签 `box71`。`Box(value)` 和 `Box[T]` 进入自举编译器：分配、移动、只读/可写投影、字段/方法/下标/切片、只读迭代、容器深拷贝及释放均接入现有类型与借用系统。支持递归 struct、带载荷 enum、泛型 `Chain[T]`，以及 Vec、Map 值、Optional、Tuple、Result 内的具体 Box。独立 `{ ... }` 语句复用 `emitBlock` 的词法作用域、逆序清理及 return/break/continue 退出路径；外层变量修改保留，禁止遮蔽已有局部名。
+
+**机制。** Box 使用 `typedef void *sh_box_N`，断开按值布局依赖，全部生命周期 helper 先声明后定义。移走或释放后指针归零。内容不运行用户 Drop 时调用运行时工作队列 `yv_box_release`，避免递归链释放消耗栈；内容可能运行用户 Drop 时同步析构再释放，保持顺序。单次 200,000 节点深链探针正常退出且分配检查无输出。Rust stage0 与 runtime 未修改。
+
+**借用与合同。** 成员投影跨过 Box 分配边界，保留实际 owner 来源，去掉指针描述符 Slot；经局部 `&Box[N]` 别名返回堆内字段引用现在与 stage0 一致，派生引用仍阻止冲突写入。裸变量的 `&inout N = &box` 投影到内容，`&Box[N] = &box` 保留只读描述符；最终字段位置的 Box 与普通 inout Box 参数仍保留描述符。显式 `*box`、`for x in &boxedVector` 是 E0001；裸 Box 没有默认值，`take(&box)` 是 E0405，`?Box` 可 take。Box 不存储 str/reference 等借用内容（E0301），不能移出拥有型字段（E0401）。
+
+**clone。** 直接 `Box[String].clone()` 返回 String，`Box[Vec[T]].clone()` 返回 Vec[T]，因为方法在内容上查找。`Vec[Box[T]]`、`Map[String, Box[T]]` 的递归 clone 会分配独立 Box。含用户 Drop 的内容不可自动 clone，诊断为 U0001；同时修复 Map 的 clone 能力漏检，防止发出调用未生成 helper 的 C。
+
+**交付验证。** 新增 27 个夹具（run 12 / reject 13 / shared_unsupported 2），输出与诊断来自冻结 stage0；`cases.json` 共 1831 项。最终 Core **114/114**、辅助 **13/13**，stage2/stage3 的 C 与二进制固定点均通过，回执 `compiler/target/ci/box71-final/receipt.json`。完整原稿与校准 `subset_core` 为 **793/0/3**，无子集越界、超时或异常退出。种子已按 Rust-free 流程更新，`seed.py check` current。完整 `compiler/tests/p0/run_box.yv` 已构建运行，stdout 与原稿期望一致、分配检查 stderr 为空。编译器生成 C 2,180,434 字节、二进制 1,067,560 字节；共享主机采样不作性能比较结论。
+
+**语料增量。** 与 protocol70 最终编译器比较的 622 个原稿，原先接受的 317 个在退出码、诊断与生成 C 上逐字节无回归；新增接受 **9 个路径 / 5 种源码**：`run_box`、`run_control`、首轮冷启动 `T05`，以及 `T-A3`、`T-E2p` 的当前稿与两份历史副本。stage0 接受集合仍为 394，自举接受 **317 → 326**；独立源码/模块图 **172 → 177 / 224**。现存 68 个首错：并发 44、接口 8、Deque 4、Heap 泛化 3、方法 2，另 7 项各 1（Map Id 键、Arena、Map str 键、inout 实参、map 字面量、Set[str]、切片元素类型）。Box 与独立块已不再是原稿首错。
+
+**验证选择与过程。** Core 变更基线推进到前批已验证的 `e1aaeb7`，选择语义骨架与本批全部夹具；Full 升级规则和历史 batch 计数未改变。夹具冻结前停掉一次尚在构建的自举；第一轮完整 Core 为 113/113，随后审查发现 Map clone 漏检，修复并增加一个拒绝合同后重新完成最终 114/114。前轮与最终回执分开保留，提交使用最终源码与种子。阶段 C 的 48 份受试者提交和 24 份回放本批未重跑，历史指标保持原值。
+
+**提交与 CI。** 本机最终验证完成，待提交后回填绑定该实现提交的三平台结果。
+
+**下一批。** 实现用户 `interface` 方法集检查与 `Box[Interface]` 动态分派，复用本批的具体拥有/释放机制并增加 vtable、具体值转接口、不同 self 权限与借用返回处理。具体 Box 已具备，动态接口仍是实际缺口；Deque、Heap 泛化、泛型类型的方法以及并发继续保留。

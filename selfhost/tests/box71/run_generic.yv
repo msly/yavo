@@ -1,0 +1,14 @@
+struct Chain[T] { value: T, next: ?Box[Chain[T]] }
+fn boxed[T](value: sink T) -> Box[T] { return Box(value) }
+fn length[T](chain: ?Box[Chain[T]]) -> int {
+    if let node = chain { return 1 + length(node.next) }
+    return 0
+}
+fn main() {
+    let text = boxed("owned".toString())
+    println(text.len())
+    let list: ?Box[Chain[int]] = Box(Chain[int]{value: 1, next: Box(Chain[int]{value: 2})})
+    println(length(list))
+    let strings: ?Box[Chain[String]] = Box(Chain[String]{value: "a".toString()})
+    println(length[String](strings))
+}

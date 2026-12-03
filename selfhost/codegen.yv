@@ -59,6 +59,8 @@ struct Value {
     ephemeral: bool = false
     // A dereference accesses pointee storage, not the pointer descriptor.
     indirect: bool = false
+    // The place is inside a Box allocation rather than its pointer descriptor.
+    heap: bool = false
 }
 
 // Expected types can acquire extra Optional layers while checking ??, even
@@ -97,6 +99,9 @@ struct Place {
     indexed: bool = false
     path: Vec[int] = []
     indirect: bool = false
+    // A direct owned Box projection, rather than a reference dereference.
+    boxed: bool = false
+    heap: bool = false
     sources: int = 0
     origins: int = 0
     ephemeral: bool = false
@@ -374,6 +379,7 @@ fn useMap(g: inout Generator, ty: Type) {
 
 fn dropName(reg: Registry, ty: Type) -> String {
     if ty.kind == .String { return "yv_string_drop".toString() }
+    if ty.kind == .Box { return support.join2("sh_box_drop_", support.decimal(ty.decl)) }
     if ty.kind == .Map || ty.kind == .Set { return support.join2("sh_map_drop_", mapHelper(ty)) }
     if ty.kind == .Result { return support.join2("sh_result_drop_", support.decimal(ty.decl)) }
     if ty.kind == .Tuple { return support.join2("sh_tuple_drop_", support.decimal(ty.decl)) }
@@ -389,6 +395,7 @@ fn dropName(reg: Registry, ty: Type) -> String {
 }
 
 fn cloneName(ty: Type) -> String {
+    if ty.kind == .Box { return support.join2("sh_box_clone_", support.decimal(ty.decl)) }
     if ty.kind == .Tuple { return support.join2("sh_tuple_clone_", support.decimal(ty.decl)) }
     if ty.kind == .Optional { return support.join2("sh_optional_clone_", support.decimal(ty.decl)) }
     if ty.kind == .Result { return support.join2("sh_result_clone_", support.decimal(ty.decl)) }
@@ -793,14 +800,14 @@ fn writable(g: Generator, ts: Vec[Token], root: int, token: int) {
 fn checkPlaceAccess(g: inout Generator, ts: Vec[Token], place: Place, token: int) {
     if place.root >= 0 && g.locals[place.root].mapKey { lexer.fail(ts, token, "E0103", "a Map key cannot be modified") }
     if place.root >= 0 && g.locals[place.root].element && !g.locals[place.root].mapKey { lexer.fail(ts, token, "E0014", "an iterated element is read-only") }
-    if place.root >= 0 && !place.indirect {
+    if place.root >= 0 && (!place.indirect || place.boxed) {
         if g.locals[place.root].mapKey { lexer.fail(ts, token, "E0103", "a Map key cannot be modified") }
         if g.locals[place.root].matchBinding == 1 { lexer.fail(ts, token, "E0101", "cannot modify a pattern binding of a read-only place") }
-        if g.locals[place.root].matchBinding == 2 { lexer.fail(ts, token, "U0001", "modifying this pattern binding is outside the subset") }
+        if g.locals[place.root].matchBinding == 2 && !place.boxed { lexer.fail(ts, token, "U0001", "modifying this pattern binding is outside the subset") }
     }
     if !place.mutable {
         if place.indexed && place.root >= 0 && g.locals[place.root].ty.kind == .Slice { lexer.fail(ts, token, "E0101", "a slice grants read-only element access") }
-        if place.indirect { lexer.fail(ts, token, "E0101", "cannot write through a read-only reference") }
+        if place.indirect && !place.boxed { lexer.fail(ts, token, "E0101", "cannot write through a read-only reference") }
         lexer.fail(ts, token, "E0014", "cannot modify a read-only value")
     }
     if !place.indirect {
@@ -830,7 +837,7 @@ fn checkPlaceAccess(g: inout Generator, ts: Vec[Token], place: Place, token: int
 fn copyValue(v: Value) -> Value {
     return Value{ty: v.ty, name: v.name.clone(), local: v.local,
         root: v.root, field: v.field, indexedBorrow: v.indexedBorrow, temporary: v.temporary,
-        sources: v.sources, origins: v.origins, ephemeral: v.ephemeral, indirect: v.indirect}
+        sources: v.sources, origins: v.origins, ephemeral: v.ephemeral, indirect: v.indirect, heap: v.heap}
 }
 
 fn normalizeBorrow(g: inout Generator, value: Value) -> Value {
@@ -1224,6 +1231,11 @@ fn referenceValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Reg
     let mutable = expected.kind == .RefMut
     var target = placeOf(&g, p, ts, &reg, e.left, 0)
     if target.ty.kind == .Ref || target.ty.kind == .RefMut { target = derefPlace(g, reg, target) }
+    // A7's mutable address of a variable projects Box contents. A field address
+    // keeps the final field's type, and a read-only address keeps the descriptor.
+    if mutable && target.ty.kind == .Box && p.expressions[unparenthesized(p, e.left)].kind == .Name {
+        target = memberPlaceState(&g, reg, target)
+    }
     require(reg, ts, e.token, target.ty, types.element(reg, expected))
     if mutable { checkPlaceAccess(&g, ts, target, e.token) } else { readable(g, ts, target.root, e.token) }
     var kind: BasicType = .Ref
@@ -1232,7 +1244,8 @@ fn referenceValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Reg
     let source = Value{ty: target.ty, name: target.name.clone(), root: target.root,
         indexedBorrow: target.indexed, indirect: target.indirect, sources: target.sources,
         origins: target.origins, ephemeral: target.ephemeral}
-    let state = addressBorrow(&g, source)
+    var state = BorrowState{}
+    if target.heap { state = placeBorrow(&g, target) } else { state = addressBorrow(&g, source) }
     let result = typedValue(&g, reg, ty, format("&(${target.name})"))
     return applyBorrow(reg, result, state)
 }
@@ -1372,6 +1385,27 @@ fn minMaxValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regist
     return scalar(&g, lhs.ty.kind, format("(${lhs.name} ${op} ${rhs.name} ? ${lhs.name} : ${rhs.name})"))
 }
 
+// Box owns one value; only a direct Box or one Optional layer guides its child.
+// Result lifting happens after construction, just as it does in stage0.
+fn boxValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry,
+    e: Expression, expected: Type) -> Value {
+    if e.argCount != 1 { lexer.fail(ts, e.token, "E0012", "Box requires exactly one argument") }
+    var hint = expected
+    if hint.kind == .Optional { hint = types.element(reg, hint) }
+    var child = types.primitive(.Unknown)
+    if hint.kind == .Box { child = types.element(reg, hint) }
+    let argId = p.lists[e.argStart]
+    let emitted = emitExpected(&g, p, ts, &reg, argId, child)
+    let value = readReference(&g, reg, emitted)
+    let ty = types.boxed(&reg, ts, e.token, value.ty)
+    let taken = takeValue(&g, reg, ts, p.expressions[argId].token, value)
+    let item = types.cType(value.ty)
+    let result = typedValue(&g, reg, ty, format("yv_box_alloc(sizeof(${item}), ${lineColumn(ts, e.token)})"))
+    emit(&g, format("*(${item} *)${result.name} = ${taken.name};"))
+    zeroValue(&g, reg, taken)
+    return result
+}
+
 fn callValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, e: Expression, id: int,
     expected: Type) -> Value {
     let name = ts[e.token].text.clone()
@@ -1380,6 +1414,7 @@ fn callValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry
     }
     let index = functionIndex(g, p, ts, e.token)
     let floatTarget = types.floatKind(name)
+    if index < 0 && name == "Box" { return boxValue(&g, p, ts, &reg, e, expected) }
     if index < 0 && floatTarget != .Unknown {
         if e.argCount != 1 {
             lexer.fail(ts, e.token, "E0012", "a float conversion requires one argument")
@@ -1670,7 +1705,7 @@ fn peekType(g: Generator, p: Program, ts: Vec[Token], reg: inout Registry,
     }
     if e.kind == .Field {
         var base = peekType(g, p, ts, &reg, e.left, depth + 1)
-        while base.kind == .Ref || base.kind == .RefMut { base = types.element(reg, base) }
+        while base.kind == .Ref || base.kind == .RefMut || base.kind == .Box { base = types.element(reg, base) }
         if base.kind == .Tuple {
             let index = support.parseDecimal(ts[e.token].text)
             if index >= 0 && index < types.tupleCount(reg, base) { return types.tupleElement(reg, base, index) }
@@ -1683,6 +1718,7 @@ fn peekType(g: Generator, p: Program, ts: Vec[Token], reg: inout Registry,
     if e.kind == .Index {
         var base = peekType(g, p, ts, &reg, e.left, depth + 1)
         if base.kind == .Ref { base = types.element(reg, base) }
+        while base.kind == .Box { base = types.element(reg, base) }
         if base.kind == .Vec || base.kind == .Slice || base.kind == .Args { return types.element(reg, base) }
         if base.kind == .Str || base.kind == .String { return types.primitive(.Byte) }
     }
@@ -1721,6 +1757,10 @@ fn peekType(g: Generator, p: Program, ts: Vec[Token], reg: inout Registry,
     }
     if e.kind == .Call && e.left < 0 && localIndex(g, ts, e.token) < 0 {
         let decl = functionIndex(g, p, ts, e.token)
+        if decl < 0 && ts[e.token].text == "Box" && e.argCount == 1 {
+            let child = peekType(g, p, ts, &reg, p.lists[e.argStart], depth + 1)
+            if child.kind != .Unknown { return types.unary(&reg, .Box, child) }
+        }
         if decl >= 0 && p.functions[decl].genericCount == 0 {
             let args: Vec[Type] = []
             let index = findFunctionInstance(reg, decl, args)
@@ -1735,6 +1775,7 @@ fn peekType(g: Generator, p: Program, ts: Vec[Token], reg: inout Registry,
         if name == "clone" {
             var base = peekType(g, p, ts, &reg, e.left, depth + 1)
             if base.kind == .Ref { base = types.element(reg, base) }
+            while base.kind == .Box { base = types.element(reg, base) }
             return base
         }
     }
@@ -1764,7 +1805,7 @@ fn unifyType(p: Program, ts: Vec[Token], reg: Registry, syn: TypeRef, actual: Ty
         unifyType(p, ts, reg, p.typeArgs[syn.child], value, f, &bound, at, depth + 1)
         return
     }
-    if syn.kind == .Vec || syn.kind == .Slice || syn.kind == .Heap || syn.kind == .Map || syn.kind == .Set {
+    if syn.kind == .Vec || syn.kind == .Slice || syn.kind == .Heap || syn.kind == .Map || syn.kind == .Set || syn.kind == .Box {
         if value.kind == syn.kind || (syn.kind == .Slice && (value.kind == .Vec || value.kind == .Args)) {
             unifyType(p, ts, reg, p.typeArgs[syn.child], types.element(reg, value), f, &bound, at, depth + 1)
         }
@@ -1899,7 +1940,8 @@ fn userCall(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry,
             }
             let operand = p.expressions[unparenthesized(p, operandId)]
             if operand.kind != .Name && operand.kind != .Field { lexer.fail(ts, argToken, "U0001", "only variables and their fields can be passed as inout") }
-            let target = operandPlace(&g, p, ts, &reg, operandId, argToken)
+            var target = operandPlace(&g, p, ts, &reg, operandId, argToken)
+            if receiver >= 0 && i == 0 { target = memberPlaceState(&g, reg, target) }
             if target.root >= 0 && g.locals[target.root].element && !g.locals[target.root].mapKey {
                 lexer.fail(ts, argToken, "E0014", "an iterated element is read-only")
             }
@@ -1910,7 +1952,8 @@ fn userCall(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry,
             if named {
                 let source = Value{ty: target.ty, name: String{}, root: target.root, indexedBorrow: target.indexed,
                     indirect: target.indirect, sources: target.sources, origins: target.origins, ephemeral: target.ephemeral}
-                let address = addressBorrow(&g, source)
+                var address = BorrowState{}
+                if target.heap { address = placeBorrow(&g, target) } else { address = addressBorrow(&g, source) }
                 let derived = derivedBorrow(&g, reg, target.ty, result, address)
                 borrowed = mergeBorrow(&g, borrowed, derived)
             }
@@ -1933,6 +1976,7 @@ fn userCall(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry,
                 }
             }
             var arg = emitExpected(&g, p, ts, &reg, argId, expected)
+            if receiver >= 0 && i == 0 { arg = memberValue(&g, reg, arg) }
             if expected.kind != .Ref && expected.kind != .RefMut {
                 arg = derefValue(g, reg, arg)
             }
@@ -2555,6 +2599,16 @@ fn derefType(reg: Registry, ty: Type) -> Type {
     return result
 }
 
+// Member access projects through concrete boxes; arithmetic and explicit `*`
+// keep their ordinary reference-only rules.
+fn memberType(reg: Registry, ty: Type) -> Type {
+    var result = ty
+    while result.kind == .Ref || result.kind == .RefMut || result.kind == .Box {
+        result = types.element(reg, result)
+    }
+    return result
+}
+
 // The result type of an ordinary (non-generic) function, registered before any body is checked.
 fn instanceResult(reg: Registry, decl: int) -> Type {
     let noArgs: Vec[Type] = []
@@ -2584,7 +2638,7 @@ fn methodResultType(g: Generator, p: Program, ts: Vec[Token], reg: inout Registr
         return types.primitive(.Unknown)
     }
     let baseRaw = receiverType(g, p, ts, &reg, e.left, depth + 1)
-    let base = derefType(reg, baseRaw)
+    let base = memberType(reg, baseRaw)
     if base.kind == .Named {
         let method = methodIn(p, ts, reg.entries[base.decl].source, e.token)
         if method >= 0 { return instanceResult(reg, method) }
@@ -2600,7 +2654,7 @@ fn receiverType(g: Generator, p: Program, ts: Vec[Token], reg: inout Registry, i
     if e.kind == .Paren { return receiverType(g, p, ts, &reg, e.left, depth + 1) }
     if e.kind == .Field {
         let baseRaw = receiverType(g, p, ts, &reg, e.left, depth + 1)
-        let base = derefType(reg, baseRaw)
+        let base = memberType(reg, baseRaw)
         if base.kind == .Named {
             let index = types.fieldIndex(reg, ts, base.decl, e.token)
             if index >= 0 { return types.fieldOf(reg, base.decl, index).ty }
@@ -2613,7 +2667,7 @@ fn receiverType(g: Generator, p: Program, ts: Vec[Token], reg: inout Registry, i
     }
     if e.kind == .Index {
         let baseRaw = receiverType(g, p, ts, &reg, e.left, depth + 1)
-        let base = derefType(reg, baseRaw)
+        let base = memberType(reg, baseRaw)
         if base.kind == .Vec || base.kind == .Slice || base.kind == .Args { return types.element(reg, base) }
         return types.primitive(.Unknown)
     }
@@ -2656,10 +2710,10 @@ fn comparisonReceiver(g: inout Generator, p: Program, ts: Vec[Token], reg: inout
     }
     if e.kind == .Field {
         let rawType = receiverType(g, p, ts, &reg, e.left, 0)
-        let baseType = derefType(reg, rawType)
+        let baseType = memberType(reg, rawType)
         if baseType.kind == .Tuple || (baseType.kind == .Named && reg.entries[baseType.decl].kind == .Struct) {
             let raw = comparisonReceiver(&g, p, ts, &reg, e.left, depth + 1)
-            let base = derefValue(g, reg, raw)
+            let base = memberValue(&g, reg, raw)
             var index = -1
             var ty = types.primitive(.Unknown)
             if base.ty.kind == .Tuple {
@@ -2672,7 +2726,7 @@ fn comparisonReceiver(g: inout Generator, p: Program, ts: Vec[Token], reg: inout
             if ty.kind == .Unknown { lexer.fail(ts, e.token, "E0010", "unknown field") }
             return Value{ty: ty, name: format("(${base.name}).f_${index}"), root: base.root, field: true,
                 indexedBorrow: base.indexedBorrow, sources: base.sources, origins: base.origins,
-                ephemeral: base.ephemeral, indirect: base.indirect}
+                ephemeral: base.ephemeral, indirect: base.indirect, heap: base.heap}
         }
     }
     return emitExpr(&g, p, ts, &reg, id)
@@ -2721,7 +2775,7 @@ fn methodValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regist
     if e.nameCount > 0 { lexer.fail(ts, e.token, "U0001", "named arguments outside enum construction are outside this subset") }
     if receiver.kind == .HeapType { return heapConstructor(&g, p, ts, &reg, e) }
     let receiverTyRaw = receiverType(g, p, ts, &reg, e.left, 0)
-    let receiverTy = derefType(reg, receiverTyRaw)
+    let receiverTy = memberType(reg, receiverTyRaw)
     if receiverTy.kind == .Named {
         let method = methodIn(p, ts, reg.entries[receiverTy.decl].source, e.token)
         if method >= 0 {
@@ -2848,7 +2902,7 @@ fn methodValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regist
     var evaluatedBase = Value{ty: types.primitive(.Unknown), name: String{}}
     if name == "totalCmp" { evaluatedBase = comparisonReceiver(&g, p, ts, &reg, e.left, 0)
     } else { evaluatedBase = emitExpr(&g, p, ts, &reg, e.left) }
-    let base = derefValue(g, reg, evaluatedBase)
+    let base = memberValue(&g, reg, evaluatedBase)
     if base.ty.kind == .Heap {
         if name == "len" {
             if e.argCount != 0 { lexer.fail(ts, e.token, "E0012", "Heap.len takes no arguments") }
@@ -3125,6 +3179,11 @@ fn mapQuery(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry,
     if name == "len" || name == "clone" {
         if e.argCount != 0 { lexer.fail(ts, e.token, "E0012", "this Map method takes no arguments") }
         if name == "len" { return scalar(&g, .Int, format("(${base.name}).live")) }
+        if !types.cloneable(reg, base.ty) {
+            var blocked = "E0001"
+            if types.dropBlocksClone(reg, base.ty, 0) { blocked = "U0001" }
+            lexer.fail(ts, e.token, blocked, "this Map contains a value with no clone operation")
+        }
         let line = support.decimal(ts[e.token].line + ts[e.token].lineBase)
         return typedValue(&g, reg, base.ty, cloneExpression(reg, base.ty, base.name, line, support.decimal(ts[e.token].column)))
     }
@@ -3967,6 +4026,34 @@ fn derefValue(_g: Generator, reg: Registry, value: Value) -> Value {
     return out
 }
 
+// A Box projection keeps its owner loan but crosses the descriptor's allocation
+// boundary. Addresses inside it do not borrow the caller's stack pointer slot.
+fn boxBorrow(g: inout Generator, state: BorrowState) -> BorrowState {
+    var tokens: Vec[int] = []
+    for token in originValues(g, state.origins) { if token >= 0 { tokens.push(token) } }
+    return BorrowState{sources: state.sources, origins: internOrigins(&g, tokens), ephemeral: state.ephemeral}
+}
+
+fn memberValue(g: inout Generator, reg: Registry, value: Value) -> Value {
+    var out = derefValue(g, reg, value)
+    while out.ty.kind == .Box {
+        let source = storageBorrow(&g, out)
+        let state = boxBorrow(&g, source)
+        let child = types.element(reg, out.ty)
+        out.name = format("(*(${types.cType(child)} *)(${out.name}))")
+        out.ty = child
+        out.local = -1
+        out.field = true
+        out.temporary = false
+        out.indirect = true
+        out.heap = true
+        out.sources = state.sources
+        out.origins = state.origins
+        out.ephemeral = state.ephemeral
+    }
+    return out
+}
+
 // A reference to a Copy value is read implicitly where a number is expected,
 // for example in a range bound. The read is materialized once, in order.
 fn readReference(g: inout Generator, reg: Registry, value: Value) -> Value {
@@ -4565,7 +4652,7 @@ fn fieldValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registr
         }
     }
     let evaluatedBase = emitExpr(&g, p, ts, &reg, e.left)
-    let base = derefValue(g, reg, evaluatedBase)
+    let base = memberValue(&g, reg, evaluatedBase)
     if base.ty.kind == .Utf8Error {
         if ts[e.token].text != "offset" { lexer.fail(ts, e.token, "E0010", "unknown struct field") }
         return scalar(&g, .Int, format("(${base.name}).offset"))
@@ -4580,7 +4667,7 @@ fn fieldValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registr
         if !types.isCopy(reg, ty) {
             return Value{ty: ty, name: name, root: base.root, field: true,
                 indexedBorrow: base.indexedBorrow, sources: base.sources,
-                origins: base.origins, ephemeral: base.ephemeral, indirect: base.indirect}
+                origins: base.origins, ephemeral: base.ephemeral, indirect: base.indirect, heap: base.heap}
         }
         return withBorrow(reg, typedValue(&g, reg, ty, name), base)
     }
@@ -4594,7 +4681,7 @@ fn fieldValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registr
     if !types.isCopy(reg, ty) {
         return Value{ty: ty, name: name, root: base.root, field: true,
             indexedBorrow: base.indexedBorrow, sources: base.sources,
-            origins: base.origins, ephemeral: base.ephemeral, indirect: base.indirect}
+            origins: base.origins, ephemeral: base.ephemeral, indirect: base.indirect, heap: base.heap}
     }
     return withBorrow(reg, typedValue(&g, reg, ty, name), base)
 }
@@ -4749,7 +4836,7 @@ fn indexValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registr
         }
     }
     let evaluatedBase = emitExpr(&g, p, ts, &reg, e.left)
-    let base = derefValue(g, reg, evaluatedBase)
+    let base = memberValue(&g, reg, evaluatedBase)
     if base.ty.kind != .Vec && base.ty.kind != .Args && base.ty.kind != .Slice && !stringLike(base.ty) {
         lexer.fail(ts, e.token, "E0001", "this value cannot be indexed")
     }
@@ -4797,13 +4884,13 @@ fn indexValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registr
 // borrowed and may not be stored in a binding.
 fn sliceValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, e: Expression) -> Value {
     let evaluatedBase = emitExpr(&g, p, ts, &reg, e.left)
-    let base = derefValue(g, reg, evaluatedBase)
+    let base = memberValue(&g, reg, evaluatedBase)
     let sequence = base.ty.kind == .Vec || base.ty.kind == .Slice || base.ty.kind == .Args
     if !sequence && !stringLike(base.ty) { lexer.fail(ts, e.token, "E0001", "this value cannot be sliced") }
     var elem = types.primitive(.Str)
     if sequence && base.ty.kind != .Args {
         elem = types.element(reg, base.ty)
-        if !types.isCopy(reg, elem) && elem.kind != .String && elem.kind != .Named {
+        if !types.isCopy(reg, elem) && elem.kind != .String && elem.kind != .Named && elem.kind != .Box {
             lexer.fail(ts, e.token, "U0001", "slices of this element type are outside the selfhost subset")
         }
     }
@@ -5006,7 +5093,7 @@ fn fieldPath(base: Place, field: int) -> Vec[int] {
 fn derefPlace(g: Generator, reg: Registry, base: Place) -> Place {
     var out = Place{ty: base.ty, name: base.name.clone(), mutable: base.mutable,
         root: base.root, whole: base.whole, indexed: base.indexed, path: base.path.clone(),
-        indirect: base.indirect, sources: base.sources, origins: base.origins, ephemeral: base.ephemeral}
+        indirect: base.indirect, boxed: base.boxed, heap: base.heap, sources: base.sources, origins: base.origins, ephemeral: base.ephemeral}
     var access = true
     if base.indirect { access = base.mutable }
     if out.ty.kind == .Ref || out.ty.kind == .RefMut {
@@ -5019,6 +5106,37 @@ fn derefPlace(g: Generator, reg: Registry, base: Place) -> Place {
         out.mutable = access
         out.path.push(-1)
     }
+    return out
+}
+
+// Shape queries remain pure; actual accesses attach the Box owner's loan below.
+fn memberPlace(g: Generator, reg: Registry, base: Place) -> Place {
+    var out = derefPlace(g, reg, base)
+    while out.ty.kind == .Box {
+        if !out.indirect {
+            out.boxed = true
+            if out.root >= 0 && g.locals[out.root].matchBinding == 2 { out.mutable = true }
+        }
+        let child = types.element(reg, out.ty)
+        out.name = format("(*(${types.cType(child)} *)(${out.name}))")
+        out.ty = child
+        out.whole = false
+        out.indirect = true
+        out.heap = true
+        out.path.push(-1)
+    }
+    return out
+}
+
+fn memberPlaceState(g: inout Generator, reg: Registry, base: Place) -> Place {
+    let source = derefPlace(g, reg, base)
+    if source.ty.kind != .Box { return source }
+    let borrowed = placeBorrow(&g, source)
+    let state = boxBorrow(&g, borrowed)
+    var out = memberPlace(g, reg, base)
+    out.sources = state.sources
+    out.origins = state.origins
+    out.ephemeral = state.ephemeral
     return out
 }
 
@@ -5040,7 +5158,7 @@ fn fieldPlace(reg: Registry, ts: Vec[Token], e: Expression, base: Place) -> Plac
         name = format("(${base.name}).f_${index}")
     }
     return Place{ty: ty, name: name, mutable: base.mutable, root: base.root, whole: false,
-        indexed: base.indexed, path: fieldPath(base, index), indirect: base.indirect,
+        indexed: base.indexed, path: fieldPath(base, index), indirect: base.indirect, boxed: base.boxed, heap: base.heap,
         sources: base.sources, origins: base.origins, ephemeral: base.ephemeral}
 }
 
@@ -5065,7 +5183,7 @@ fn placeType(g: Generator, p: Program, ts: Vec[Token], reg: Registry, id: int, d
     }
     if e.kind == .Field {
         let raw = placeType(g, p, ts, reg, e.left, depth + 1)
-        let base = derefPlace(g, reg, raw)
+        let base = memberPlace(g, reg, raw)
         if base.indexed && base.ty.kind == .Tuple {
             lexer.fail(ts, e.token, "U0001", "cannot determine this indexed tuple-field assignment target")
         }
@@ -5074,12 +5192,12 @@ fn placeType(g: Generator, p: Program, ts: Vec[Token], reg: Registry, id: int, d
     if e.kind == .Index {
         if placeRoot(p, e.left) < 0 && p.expressions[e.left].kind != .Unary { lexer.fail(ts, e.token, "E0014", "cannot assign through a temporary collection") }
         let raw = placeType(g, p, ts, reg, e.left, depth + 1)
-        let base = derefPlace(g, reg, raw)
+        let base = memberPlace(g, reg, raw)
         if stringLike(base.ty) { lexer.fail(ts, e.token, "E0101", "text elements are read-only") }
         if base.ty.kind != .Vec && base.ty.kind != .Slice { lexer.fail(ts, e.token, "E0001", "indexed place requires a vector") }
         return Place{ty: types.element(reg, base.ty), name: String{},
             mutable: base.mutable && base.ty.kind == .Vec, root: base.root, whole: false,
-            indexed: true, path: fieldPath(base, -2), indirect: base.indirect,
+            indexed: true, path: fieldPath(base, -2), indirect: base.indirect, boxed: base.boxed, heap: base.heap,
             sources: base.sources, origins: base.origins, ephemeral: base.ephemeral}
     }
     lexer.fail(ts, e.token, "U0001", "this expression does not provide a stable place")
@@ -5092,14 +5210,14 @@ fn placeOf(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, 
     if e.kind == .Paren { return placeOf(&g, p, ts, &reg, e.left, depth + 1) }
     if e.kind == .Field {
         let raw = placeOf(&g, p, ts, &reg, e.left, depth + 1)
-        let base = derefPlace(g, reg, raw)
+        let base = memberPlaceState(&g, reg, raw)
         readable(g, ts, base.root, e.token)
         return fieldPlace(reg, ts, e, base)
     }
     if e.kind == .Index {
         let shape = placeType(g, p, ts, reg, id, depth)
         let raw = placeOf(&g, p, ts, &reg, e.left, depth + 1)
-        let base = derefPlace(g, reg, raw)
+        let base = memberPlaceState(&g, reg, raw)
         readable(g, ts, base.root, e.token)
         let reservations = g.reservations.len()
         let borrowed = placeBorrow(&g, base)
@@ -5115,14 +5233,14 @@ fn placeOf(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, 
         emit(&g, format("${et} *slot_${n} = (${et} *)yv_vec_at(&(${base.name}), (int64_t)sizeof(${et}), ${index.name}, ${lineColumn(ts, e.token)});"))
         return Place{ty: shape.ty, name: format("(*slot_${n})"), mutable: shape.mutable,
             root: shape.root, whole: false, indexed: true, path: shape.path.clone(),
-            indirect: shape.indirect, sources: shape.sources, origins: shape.origins, ephemeral: shape.ephemeral}
+            indirect: shape.indirect, boxed: shape.boxed, heap: shape.heap, sources: shape.sources, origins: shape.origins, ephemeral: shape.ephemeral}
     }
     return placeType(g, p, ts, reg, id, depth)
 }
 
 fn receiverPlace(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, id: int) -> Place {
     let raw = placeOf(&g, p, ts, &reg, id, 0)
-    return derefPlace(g, reg, raw)
+    return memberPlaceState(&g, reg, raw)
 }
 
 fn pushLoop(g: inout Generator, localCount: int, tempCount: int, token: int) {
@@ -5574,8 +5692,17 @@ fn forLoopStatement(g: inout Generator, p: Program, ts: Vec[Token], reg: inout R
                 lexer.fail(ts, s.token, "U0001", "`for ... in &` is only supported on a variable for now")
             }
         }
-        let emitted = emitExpr(&g, p, ts, &reg, iterated)
-        var value = derefValue(g, reg, emitted)
+        var emitted = emitExpr(&g, p, ts, &reg, iterated)
+        if derefType(reg, emitted.ty).kind == .Box {
+            if writing { lexer.fail(ts, s.token, "E0001", "a Box does not support writable iteration") }
+            if emitted.root < 0 && emitted.temporary && !emitted.field {
+                let index = g.locals.len()
+                g.locals.push(Local{token: s.token, ty: emitted.ty, mutable: false,
+                    borrowed: true, headerOwner: true, pinLoops: g.loops})
+                emitted.root = index
+            }
+        }
+        var value = memberValue(&g, reg, emitted)
         if writing {
             if emitted.ty.kind == .Ref {
                 lexer.fail(ts, s.token, "E0014", "cannot modify through a read-only reference")
@@ -5689,6 +5816,9 @@ fn exitsProcess(g: Generator, p: Program, ts: Vec[Token], id: int) -> bool {
 
 fn bindOptionalPayload(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry,
     s: Statement, scrutinee: Value) {
+    if scrutinee.heap && scrutinee.ephemeral && types.needsDrop(reg, scrutinee.ty) {
+        lexer.fail(ts, s.token, "E0401", "cannot move an owned field out of a temporary Box")
+    }
     if scrutinee.ephemeral { lexer.fail(ts, s.token, "E0305", "an Optional binding points into a temporary dropped before its body") }
     let ty = types.element(reg, scrutinee.ty)
     if types.containsRefMut(reg, ty) && !scrutinee.temporary {
@@ -5767,6 +5897,7 @@ fn tupleBinding(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regis
 
 fn emitStatement(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, id: int) -> Flow {
     let s = p.statements[id]
+    if s.kind == .Block { return emitBlock(&g, p, ts, &reg, s.bodyStart, s.bodyCount) }
     if s.kind == .TupleBind { return tupleBinding(&g, p, ts, &reg, s) }
     if s.kind == .Bind {
         var ty = types.resolveLocalIn(&reg, p, ts, s.annotation, g.env)
@@ -6206,6 +6337,36 @@ fn valueLifecycle(g: inout Generator, reg: Registry, ty: Type) {
     emit(&g, "}")
 }
 
+fn boxLifecycle(g: inout Generator, reg: Registry, ty: Type) {
+    let child = types.element(reg, ty)
+    let item = types.cType(child)
+    let name = types.cType(ty)
+    let queued = types.needsDrop(reg, child) && !types.mayRunUserDrop(reg, child)
+    if queued {
+        emit(&g, format("static void sh_box_contents_${ty.decl}(void *q) {"))
+        dropValue(&g, reg, child, format("(*(${item} *)q)"))
+        emit(&g, "}")
+    }
+    emit(&g, format("static void ${dropName(reg, ty)}(${name} *p) {"))
+    emit(&g, "if (!*p) return;")
+    if queued {
+        emit(&g, format("yv_box_release(*p, sh_box_contents_${ty.decl});"))
+    } else {
+        dropValue(&g, reg, child, format("(*(${item} *)(*p))"))
+        emit(&g, "yv_box_free(*p);")
+    }
+    emit(&g, "*p = NULL;")
+    emit(&g, "}")
+    if !types.cloneable(reg, ty) { return }
+    emit(&g, format("static ${name} ${cloneName(ty)}(const ${name} *p, uint32_t line, uint32_t col) {"))
+    emit(&g, "if (!*p) return NULL;")
+    emit(&g, format("${name} out = yv_box_alloc(sizeof(${item}), line, col);"))
+    let cloned = cloneExpression(reg, child, format("(*(const ${item} *)(*p))"), "line", "col")
+    emit(&g, format("*(${item} *)out = ${cloned};"))
+    emit(&g, "return out;")
+    emit(&g, "}")
+}
+
 fn vectorLifecycle(g: inout Generator, reg: Registry, ty: Type) {
     let elem = types.element(reg, ty)
     let et = types.cType(elem)
@@ -6258,6 +6419,11 @@ fn knownOptional(reg: Registry, elem: Type) -> Type {
 }
 
 fn declarations(g: inout Generator, reg: Registry) {
+    // Opaque pointer aliases break recursive layout cycles and make const apply
+    // to the Box descriptor, including &Box and lifecycle parameter types.
+    for ty in reg.unaries {
+        if ty.kind == .Box { emit(&g, format("typedef void *${types.cType(ty)};")) }
+    }
     for module in 1..6 {
         if (reg.builtinErrors & (1 << module)) != 0 {
             emit(&g, format("typedef struct sh_std_error_${module} { int64_t tag; int64_t payload; } sh_std_error_${module};"))
@@ -6306,6 +6472,7 @@ fn declarations(g: inout Generator, reg: Registry) {
     // permit indirect cycles such as Node -> Vec[(String, Node)].
     for ty in done { lifecyclePrototype(&g, reg, ty) }
     for ty in reg.unaries {
+        if ty.kind == .Box { lifecyclePrototype(&g, reg, ty) }
         if ty.kind == .Vec && types.needsDrop(reg, types.element(reg, ty)) {
             emit(&g, format("static void ${dropName(reg, ty)}(yv_vec *p);"))
             if types.cloneable(reg, ty) {
@@ -6347,6 +6514,7 @@ fn declarations(g: inout Generator, reg: Registry) {
     emit(&g, "}")
     for ty in done { valueLifecycle(&g, reg, ty) }
     for ty in reg.unaries {
+        if ty.kind == .Box { boxLifecycle(&g, reg, ty) }
         if ty.kind == .Vec && types.needsDrop(reg, types.element(reg, ty)) { vectorLifecycle(&g, reg, ty) }
         if ty.kind == .Heap { heapLifecycle(&g, reg, ty) }
     }

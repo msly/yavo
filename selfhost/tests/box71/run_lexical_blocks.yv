@@ -1,0 +1,22 @@
+struct Noise: Drop {
+    id: int
+    fn drop(inout self) { println("drop ${self.id}") }
+}
+fn main() {
+    var outer = Box(Noise{id: 0})
+    var total = 0
+    {
+        let value = Box(Noise{id: 1})
+        total += value.id
+        {
+            let inner = Box(Noise{id: 2})
+            let moved = inner
+            total += moved.id
+            outer.id += 10
+            println("inner ${total}")
+        }
+        println("middle ${value.id}")
+    }
+    let after = Box(Noise{id: 3})
+    println("outer ${outer.id} total ${total} new ${after.id}")
+}

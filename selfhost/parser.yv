@@ -113,13 +113,13 @@ fn mapValueAllowed(kind: BasicType) -> bool {
     return kind == .Int || kind == .Bool || kind == .Byte || kind == .I8 || kind == .I16 ||
         kind == .I32 || kind == .U16 || kind == .U32 || kind == .U64 || kind == .F64 ||
         kind == .F32 || kind == .String || kind == .Vec || kind == .Set || kind == .Map ||
-        kind == .Tuple || kind == .Named
+        kind == .Tuple || kind == .Named || kind == .Box
 }
 
 // Container, tuple and reference types are never hashable (stage0 E0501).
 fn unhashable(kind: BasicType) -> bool {
     return kind == .Tuple || kind == .Vec || kind == .Optional || kind == .Map || kind == .Set ||
-        kind == .Heap || kind == .Slice || kind == .Ref || kind == .RefMut
+        kind == .Heap || kind == .Slice || kind == .Ref || kind == .RefMut || kind == .Box
 }
 
 fn mapType(s: inout State, ts: Vec[Token]) -> TypeRef {
@@ -175,6 +175,22 @@ fn vectorType(s: inout State, ts: Vec[Token], name: int) -> TypeRef {
         lexer.fail(ts, name, "E0001", "Vec takes exactly one type argument")
     }
     return wrapType(&s, .Vec, name, token, elem)
+}
+
+fn boxType(s: inout State, ts: Vec[Token], name: int) -> TypeRef {
+    expect(&s, ts, "[")
+    let token = s.pos
+    var elem = TypeRef{kind: .Unknown, elementKind: .Unknown}
+    var count = 0
+    while !at(s, ts, "]") {
+        let part = typeName(&s, ts)
+        if count == 0 { elem = part }
+        count += 1
+        if !eat(&s, ts, ",") { break }
+    }
+    expect(&s, ts, "]")
+    if count != 1 { lexer.fail(ts, name, "E0001", "Box takes exactly one type argument") }
+    return wrapType(&s, .Box, name, token, elem)
 }
 
 fn heapType(s: inout State, ts: Vec[Token], name: int) -> TypeRef {
@@ -271,6 +287,12 @@ fn typeAtom(s: inout State, ts: Vec[Token]) -> TypeRef {
         let name = s.pos
         s.pos += 1
         result = heapType(&s, ts, name)
+    } else if at(s, ts, "Box") {
+        let name = s.pos
+        s.pos += 1
+        if at(s, ts, "[") { result = boxType(&s, ts, name) } else {
+            result = TypeRef{elementKind: .Unknown, kind: .Named, name: name}
+        }
     } else if at(s, ts, "Vec") {
         let name = s.pos
         s.pos += 1
@@ -1162,7 +1184,12 @@ fn parseStatement(s: inout State, ts: Vec[Token]) -> int {
         let value = matchExpression(&s, ts, true)
         return pushStmt(&s, .Match, p, value)
     }
-    if at(s, ts, "{") { syntax(s, ts, "U0001", "block statements are outside the selfhost subset") }
+    if at(s, ts, "{") {
+        let body = parseBlock(&s, ts)
+        let id = pushStmt(&s, .Block, p, -1)
+        setBody(&s, id, body)
+        return id
+    }
     if at(s, ts, "let") || at(s, ts, "var") {
         let mutable = at(s, ts, "var")
         s.pos += 1

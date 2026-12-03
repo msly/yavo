@@ -1,0 +1,6 @@
+struct N { n: int }
+fn main() {
+    var b = Box(N{n: 1})
+    let r: &inout Box[N] = &b
+    println(r.n)
+}

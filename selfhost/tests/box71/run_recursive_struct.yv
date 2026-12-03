@@ -1,0 +1,31 @@
+struct Node {
+    key: int
+    size: int
+    left: ?Box[Node]
+    right: ?Box[Node]
+}
+fn insert(root: inout ?Box[Node], key: int) {
+    if let node = root {
+        if key < node.key { insert(&node.left, key) } else if key > node.key { insert(&node.right, key) } else { return }
+        node.size += 1
+        return
+    }
+    root = Box(Node{key: key, size: 1})
+}
+fn walk(root: ?Box[Node]) {
+    if let node = root {
+        walk(node.left)
+        println("${node.key}:${node.size}")
+        walk(node.right)
+    }
+}
+fn main() {
+    var root: ?Box[Node] = none
+    for key in [5, 3, 8, 1, 4, 7, 9, 3] { insert(&root, key) }
+    walk(root)
+    if let node = root {
+        let branch = take(&node.left)
+        println(node.left.isNone())
+        walk(branch)
+    }
+}

@@ -1,0 +1,10 @@
+struct Resource: Drop {
+    id: int
+    fn drop(inout self) { let _ = self.id }
+}
+fn main() {
+    var values: Map[String, Box[Resource]] = [:]
+    values.set("key".toString(), Box(Resource{id: 1}))
+    let copy = values.clone()
+    println(copy.len())
+}

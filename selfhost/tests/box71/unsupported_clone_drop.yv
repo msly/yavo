@@ -1,0 +1,8 @@
+struct Noise: Drop {
+    id: int
+    fn drop(inout self) { println(self.id) }
+}
+fn main() {
+    let values = [Box(Noise{id: 1})]
+    let copied = values.clone()
+}

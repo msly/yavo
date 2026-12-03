@@ -1,0 +1,17 @@
+struct Cell {
+    name: String
+    fn view(self) -> str of self { return self.name }
+}
+fn read(value: Box[Cell]) -> str of value { return value.view() }
+fn main() {
+    var values = Box([1, 2, 3])
+    var sum = 0
+    for value in values { sum += value }
+    println(sum)
+    values[0] += 10
+    values[2] += 10
+    println("${values[0]} ${values[2]}")
+    let cell = Box(Cell{name: "borrowed".toString()})
+    println(read(cell))
+    println(cell.name)
+}

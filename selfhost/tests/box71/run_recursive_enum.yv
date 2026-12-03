@@ -1,0 +1,21 @@
+enum List {
+    Nil
+    Cons(head: int, tail: Box[List])
+    fn sum(self) -> int {
+        match self {
+            .Nil => return 0
+            .Cons(head, tail) => return head + tail.sum()
+        }
+    }
+}
+fn build(n: int) -> List {
+    var list = List.Nil
+    for value in 1..n + 1 { list = List.Cons(head: value, tail: Box(list)) }
+    return list
+}
+fn main() {
+    let list = build(4)
+    println(list.sum())
+    let nested = Box(Box(build(3)))
+    println(nested.sum())
+}

@@ -1,0 +1,23 @@
+struct Cell {
+    n: int
+    text: String
+    fn bump(inout self, step: int) { self.n += step }
+    fn label(self) -> str of self { return self.text }
+}
+fn change(cell: inout Box[Cell]) { cell.bump(3) }
+fn main() {
+    var cell = Box(Cell{n: 1, text: "hello".toString()})
+    cell.n += 1
+    cell.bump(2)
+    change(&cell)
+    println("${cell.n} ${cell.label()}")
+    var nested = Box(Box(Cell{n: 8, text: "nested".toString()}))
+    nested.bump(1)
+    println("${nested.n} ${nested.label()}")
+    var vector = Box([1, 2, 3])
+    vector.push(4)
+    vector[0] = 9
+    println("${vector.len()} ${vector[0]} ${vector[3]}")
+    let copy: Vec[int] = vector.clone()
+    println(copy[0])
+}
