@@ -113,13 +113,13 @@ fn mapValueAllowed(kind: BasicType) -> bool {
     return kind == .Int || kind == .Bool || kind == .Byte || kind == .I8 || kind == .I16 ||
         kind == .I32 || kind == .U16 || kind == .U32 || kind == .U64 || kind == .F64 ||
         kind == .F32 || kind == .String || kind == .Vec || kind == .Set || kind == .Map ||
-        kind == .Tuple || kind == .Named || kind == .Box
+        kind == .Tuple || kind == .Named || kind == .Box || kind == .Deque || kind == .Heap
 }
 
 // Container, tuple and reference types are never hashable (stage0 E0501).
 fn unhashable(kind: BasicType) -> bool {
     return kind == .Tuple || kind == .Vec || kind == .Optional || kind == .Map || kind == .Set ||
-        kind == .Heap || kind == .Slice || kind == .Ref || kind == .RefMut || kind == .Box
+        kind == .Heap || kind == .Deque || kind == .Slice || kind == .Ref || kind == .RefMut || kind == .Box
 }
 
 fn mapType(s: inout State, ts: Vec[Token]) -> TypeRef {
@@ -193,24 +193,32 @@ fn boxType(s: inout State, ts: Vec[Token], name: int) -> TypeRef {
     return wrapType(&s, .Box, name, token, elem)
 }
 
-fn heapType(s: inout State, ts: Vec[Token], name: int) -> TypeRef {
+// Heap and Deque use the same single-element type syntax. The type registry
+// checks module visibility and element validity after generic substitution.
+fn collectionType(s: inout State, ts: Vec[Token], name: int, kind: BasicType) -> TypeRef {
     expect(&s, ts, "[")
     let token = s.pos
-    let elem = typeName(&s, ts)
-    var count = 1
-    while eat(&s, ts, ",") {
-        let _extra = typeName(&s, ts)
+    var elem = TypeRef{kind: .Unknown, elementKind: .Unknown}
+    var count = 0
+    while !at(s, ts, "]") {
+        let part = typeName(&s, ts)
+        if count == 0 { elem = part }
         count += 1
+        if !eat(&s, ts, ",") { break }
     }
     expect(&s, ts, "]")
-    if count != 1 { lexer.fail(ts, name, "E0001", "Heap takes exactly one type argument") }
-    if elem.kind != .Tuple || elem.tupleCount != 2 {
-        lexer.fail(ts, token, "U0001", "only Heap[(String, int)] is in the selfhost subset")
+    if count != 1 {
+        lexer.fail(ts, name, "E0001", support.join2(ts[name].text, " takes exactly one type argument"))
     }
-    if s.tupleAtoms[elem.tupleStart].kind != .String || s.tupleAtoms[elem.tupleStart + 1].kind != .Int {
-        lexer.fail(ts, token, "U0001", "only Heap[(String, int)] is in the selfhost subset")
-    }
-    return wrapType(&s, .Heap, name, token, elem)
+    return wrapType(&s, kind, name, token, elem)
+}
+
+fn heapType(s: inout State, ts: Vec[Token], name: int) -> TypeRef {
+    return collectionType(&s, ts, name, .Heap)
+}
+
+fn dequeType(s: inout State, ts: Vec[Token], name: int) -> TypeRef {
+    return collectionType(&s, ts, name, .Deque)
 }
 
 fn setType(s: inout State, ts: Vec[Token], name: int) -> TypeRef {
@@ -283,6 +291,10 @@ fn typeAtom(s: inout State, ts: Vec[Token]) -> TypeRef {
         let name = s.pos
         s.pos += 1
         result = setType(&s, ts, name)
+    } else if at(s, ts, "Deque") && ts[s.pos + 1].text == "[" {
+        let name = s.pos
+        s.pos += 1
+        result = dequeType(&s, ts, name)
     } else if at(s, ts, "Heap") && ts[s.pos + 1].text == "[" {
         let name = s.pos
         s.pos += 1
@@ -932,9 +944,10 @@ fn postfix(s: inout State, ts: Vec[Token]) -> int {
                 current = pushExpr(&s, .HeapType, target, -1, -1)
                 s.expressions[current].annotation = ty
             } else if s.expressions[current].kind == .Name &&
-                (ts[target].text == "Vec" || ts[target].text == "Set") && typeArgumentsAhead(s, ts) {
+                (ts[target].text == "Vec" || ts[target].text == "Set" || ts[target].text == "Deque") && typeArgumentsAhead(s, ts) {
                 var ty = TypeRef{kind: .Unknown, elementKind: .Unknown}
-                if ts[target].text == "Set" { ty = setType(&s, ts, target) } else {
+                if ts[target].text == "Set" { ty = setType(&s, ts, target)
+                } else if ts[target].text == "Deque" { ty = dequeType(&s, ts, target) } else {
                     ty = vectorType(&s, ts, target)
                 }
                 if !at(s, ts, "{") {
@@ -944,7 +957,7 @@ fn postfix(s: inout State, ts: Vec[Token]) -> int {
                 if s.expressions[constructed].argCount > 0 {
                     lexer.fail(ts, target, "E0001", "collection construction takes no fields")
                 }
-                if ty.kind != .Set { s.expressions[constructed].kind = .Vector }
+                if ty.kind == .Vec { s.expressions[constructed].kind = .Vector }
                 s.expressions[constructed].elementKind = ty.elementKind
                 s.expressions[constructed].elementName = ty.elementName
                 s.expressions[constructed].annotation = ty

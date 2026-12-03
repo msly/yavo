@@ -1,0 +1,20 @@
+use std/collections
+struct Item: Drop {
+    name: String
+    fn drop(inout self) { println("drop ${self.name}") }
+}
+fn make() -> Heap[Item] {
+    let one = Item{name: "cap one".toString()}
+    let two = Item{name: "cap two".toString()}
+    return Heap[Item].by((a, b) => a.name.len() + one.name.len() < b.name.len() + two.name.len())
+}
+fn main() {
+    var h = make()
+    h.push(Item{name: "long".toString()})
+    h.push(Item{name: "x".toString()})
+    h.push(Item{name: "middle".toString()})
+    let _ = h.pop()
+    println("before heap")
+    let _ = h
+    println("after heap")
+}

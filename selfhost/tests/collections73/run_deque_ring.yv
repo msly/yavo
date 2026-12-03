@@ -1,0 +1,20 @@
+use std/collections
+fn size[T](q: Deque[T]) -> int { return q.len() }
+fn main() {
+    var q = Deque[int]{}
+    assert(q.popFront().isNone() && q.popBack().isNone())
+    for n in 0..32 { q.pushBack(n) }
+    for n in 0..17 { assert((q.popFront() ?? -1) == n) }
+    for n in 32..100 { q.pushBack(n) }
+    for n in 0..17 { q.pushFront(16 - n) }
+    var copy = q.clone()
+    assert(size(q) == 100)
+    for n in 0..50 {
+        assert((q.popFront() ?? -1) == n)
+        assert((q.popBack() ?? -1) == 99 - n)
+    }
+    for n in 0..100 { assert((copy.popFront() ?? -1) == n) }
+    q.pushBack(q.len())
+    q.pushFront(q.len())
+    println("${q.popFront() ?? -1} ${q.popBack() ?? -1} ${copy.len()}")
+}

@@ -1,0 +1,21 @@
+use std/collections
+struct Item: Drop {
+    name: String
+    fn drop(inout self) { println("drop ${self.name}") }
+}
+enum Failure { Stop }
+fn fail() -> int ! Failure { return err(.Stop) }
+fn heapPart() -> (Heap[int], int) ! Failure {
+    let capture = Item{name: "capture".toString()}
+    return (Heap[int].by((a, b) => a + capture.name.len() < b), try fail())
+}
+fn dequePart() -> (Deque[Item], int) ! Failure {
+    var q = Deque[Item]{}
+    q.pushBack(Item{name: "queued".toString()})
+    return (q, try fail())
+}
+fn main() {
+    let _ = heapPart()
+    let _ = dequePart()
+    println("partial done")
+}

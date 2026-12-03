@@ -1,0 +1,18 @@
+use std/collections
+fn views(text: str) -> Deque[str] of text {
+    var q = Deque[str]{}
+    q.pushBack(text)
+    q.pushFront(text[1..text.len()])
+    return q
+}
+fn prepend[T](q: inout Deque[T], value: sink T) { q.pushFront(value) }
+fn main() {
+    let text = "alpha".toString()
+    var q = views(text)
+    var copy = q.clone()
+    println(q.popBack() ?? "missing")
+    println(copy.popFront() ?? "missing")
+    var numbers = Deque[int]{}
+    prepend(&numbers, 7)
+    println(numbers.popFront() ?? 0)
+}

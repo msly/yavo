@@ -1,0 +1,19 @@
+use std/collections
+fn views(text: str) -> Heap[str] of text {
+    var h = Heap[str].by((a, b) => a < b)
+    h.push(text)
+    h.push(text[1..text.len()])
+    return h
+}
+fn transfer[T](h: sink Heap[T]) -> Heap[T] { return h }
+fn main() {
+    let text = "alpha".toString()
+    var h = views(text)
+    println(h.pop() ?? "missing")
+    println(h.pop() ?? "missing")
+    let original = Heap[int].by((a, b) => a > b)
+    var count = transfer(original)
+    count.push(1)
+    count.push(9)
+    println(count.pop() ?? 0)
+}

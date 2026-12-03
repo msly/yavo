@@ -1,0 +1,6 @@
+use std/collections
+fn main() { var text = "owned".toString()
+    var q = Deque[str]{}
+    q.pushBack(text[0..text.len()])
+    text.push("!")
+    println(q.popFront() ?? "missing") }

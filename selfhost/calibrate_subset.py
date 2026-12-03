@@ -16,7 +16,7 @@ spec.loader.exec_module(sweep)
 # Batches delivered after the Rust analyzer was frozen (HANDOFF section 36, decision 31). The analyzer
 # no longer learns new selfhost capability, so for these only the selfhost compiler's own acceptance
 # is required; the analyzer's raw blockers are still recorded but cannot fail the calibration.
-POST_FREEZE_BATCHES = frozenset({"integers60", "methods61", "floats62", "closures63", "mapset64", "slices65", "stdlib66", "intkeys67", "mutiter68", "drop69", "protocol70", "box71", "interface72"})
+POST_FREEZE_BATCHES = frozenset({"integers60", "methods61", "floats62", "closures63", "mapset64", "slices65", "stdlib66", "intkeys67", "mutiter68", "drop69", "protocol70", "box71", "interface72", "collections73"})
 
 
 def main():

@@ -1,0 +1,22 @@
+use std/collections
+fn size[T](h: Heap[T]) -> int { return h.len() }
+fn main() {
+    var direction = 1
+    var h = Heap[int].by((a: int, b: int) => {
+        let left = a * direction
+        let right = b * direction
+        return left < right
+    })
+    direction = -1
+    h.push(4)
+    h.push(1)
+    h.push(3)
+    h.push(2)
+    println("${size(h)} ${direction}")
+    while let value = h.pop() { println(value) }
+    var bytes = Heap[byte].by((a, b) => a > b)
+    bytes.push('a')
+    bytes.push('c')
+    println(int(bytes.pop() ?? 'x'))
+    assert(h.pop().isNone())
+}

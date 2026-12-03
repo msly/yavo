@@ -386,6 +386,7 @@ fn dropName(reg: Registry, ty: Type) -> String {
     if ty.kind == .Tuple { return support.join2("sh_tuple_drop_", support.decimal(ty.decl)) }
     if ty.kind == .Optional { return support.join2("sh_optional_drop_", support.decimal(ty.decl)) }
     if ty.kind == .Heap { return support.join2("sh_heap_drop_", support.decimal(ty.decl)) }
+    if ty.kind == .Deque { return support.join2("sh_deque_drop_", support.decimal(ty.decl)) }
     if ty.kind == .Vec {
         if ty.decl >= 0 && types.needsDrop(reg, types.element(reg, ty)) {
             return support.join2("sh_vec_drop_", vectorHelper(ty))
@@ -396,6 +397,7 @@ fn dropName(reg: Registry, ty: Type) -> String {
 }
 
 fn cloneName(ty: Type) -> String {
+    if ty.kind == .Deque { return support.join2("sh_deque_clone_", support.decimal(ty.decl)) }
     if ty.kind == .Dyn { return support.join2("sh_clone_dyn_", support.decimal(ty.decl)) }
     if ty.kind == .Box { return support.join2("sh_box_clone_", support.decimal(ty.decl)) }
     if ty.kind == .Tuple { return support.join2("sh_tuple_clone_", support.decimal(ty.decl)) }
@@ -1561,7 +1563,7 @@ fn carriesStorageBorrow(reg: Registry, ty: Type) -> bool {
         return carriesStorageBorrow(reg, types.resultOk(reg, ty)) ||
             carriesStorageBorrow(reg, types.resultError(reg, ty))
     }
-    if ty.kind == .Vec || ty.kind == .Optional || ty.kind == .Heap ||
+    if ty.kind == .Vec || ty.kind == .Optional || ty.kind == .Heap || ty.kind == .Deque ||
         ty.kind == .Map || ty.kind == .Set {
         return carriesStorageBorrow(reg, types.element(reg, ty))
     }
@@ -1581,7 +1583,7 @@ fn containsAddressRef(reg: Registry, ty: Type) -> bool {
         return containsAddressRef(reg, types.resultOk(reg, ty)) || containsAddressRef(reg, types.resultError(reg, ty))
     }
     if ty.kind == .Optional || ty.kind == .Vec || ty.kind == .Slice || ty.kind == .Map ||
-        ty.kind == .Set || ty.kind == .Heap { return containsAddressRef(reg, types.element(reg, ty)) }
+        ty.kind == .Set || ty.kind == .Heap || ty.kind == .Deque { return containsAddressRef(reg, types.element(reg, ty)) }
     return false
 }
 
@@ -1607,7 +1609,7 @@ fn resultAddressesInline(reg: Registry, source: Type, result: Type) -> bool {
             resultAddressesInline(reg, source, types.resultError(reg, result))
     }
     if result.kind == .Optional || result.kind == .Vec || result.kind == .Slice || result.kind == .Map ||
-        result.kind == .Set || result.kind == .Heap {
+        result.kind == .Set || result.kind == .Heap || result.kind == .Deque {
         return resultAddressesInline(reg, source, types.element(reg, result))
     }
     return false
@@ -1807,7 +1809,7 @@ fn unifyType(p: Program, ts: Vec[Token], reg: Registry, syn: TypeRef, actual: Ty
         unifyType(p, ts, reg, p.typeArgs[syn.child], value, f, &bound, at, depth + 1)
         return
     }
-    if syn.kind == .Vec || syn.kind == .Slice || syn.kind == .Heap || syn.kind == .Map || syn.kind == .Set || syn.kind == .Box {
+    if syn.kind == .Vec || syn.kind == .Slice || syn.kind == .Heap || syn.kind == .Deque || syn.kind == .Map || syn.kind == .Set || syn.kind == .Box {
         if value.kind == syn.kind || (syn.kind == .Slice && (value.kind == .Vec || value.kind == .Args)) {
             unifyType(p, ts, reg, p.typeArgs[syn.child], types.element(reg, value), f, &bound, at, depth + 1)
         }
@@ -2283,6 +2285,7 @@ fn sortTarget(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registr
     // mutability precedes loans; a plain name checks loans first.
     if !fields { writable(g, ts, root, e.token) }
     let target = receiverPlace(&g, p, ts, &reg, e.left)
+    receiverArgumentConflict(&g, p, ts, e, target)
     if !g.locals[root].mutable { lexer.fail(ts, e.token, "E0014", "cannot modify a read-only value") }
     if fields { writable(g, ts, root, e.token) }
     return target
@@ -2550,6 +2553,9 @@ fn heapConstructor(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Re
     let ty = types.resolveIn(&reg, p, ts, receiver.annotation, g.env)
     let elem = types.element(reg, ty)
     let callback = p.expressions[unparenthesized(p, p.lists[e.argStart])]
+    if !heapLegacyCallback(g, p, ts, reg, elem, callback) {
+        return savedHeapConstructor(&g, p, ts, &reg, e, ty, callback)
+    }
     if callback.kind != .Closure {
         lexer.fail(ts, e.token, "U0001", "Heap.by requires a capture-free closure in this subset")
     }
@@ -2593,16 +2599,26 @@ fn heapPush(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry,
     if e.argCount != 1 { lexer.fail(ts, e.token, "E0012", "Heap.push requires one value") }
     checkPlaceAccess(&g, ts, target, e.token)
     let mark = g.reservations.len()
+    let indexedMark = g.indexedReservations.len()
     let reservedState = placeBorrow(&g, target)
-            let reservedValue = Value{ty: target.ty, name: String{}, root: target.root,
-                sources: reservedState.sources, origins: reservedState.origins}
-            for heldRoot in borrowRoots(g, reservedValue) { g.reservations.push(heldRoot) }
+    let reservedValue = Value{ty: target.ty, name: String{}, root: target.root,
+        sources: reservedState.sources, origins: reservedState.origins}
+    for heldRoot in borrowRoots(g, reservedValue) { g.reservations.push(heldRoot) }
+    if target.indexed { for heldRoot in borrowRoots(g, reservedValue) { g.indexedReservations.push(heldRoot) } }
     let elem = types.element(reg, target.ty)
     let argument = p.lists[e.argStart]
     let value = emitExpected(&g, p, ts, &reg, argument, elem)
     require(reg, ts, p.expressions[argument].token, value.ty, elem)
+    if types.carriesBorrow(reg, elem) {
+        let borrowed = valueBorrow(value)
+        if target.indirect && (borrowed.sources != 0 || borrowed.origins != 0 || borrowed.ephemeral) {
+            lexer.fail(ts, p.expressions[argument].token, "U0001", "storing a borrow through an exclusive reference is outside stage0's supported effects")
+        }
+        storeBorrow(&g, reg, ts, p.expressions[argument].token, target.root, borrowed, false, true)
+    }
     let taken = takeValue(&g, reg, ts, p.expressions[argument].token, value)
     while g.reservations.len() > mark { let _ = g.reservations.pop() }
+    while g.indexedReservations.len() > indexedMark { let _ = g.indexedReservations.pop() }
     emit(&g, format("*(${types.cType(elem)} *)yv_vec_push_slot(&((${target.name}).elems), sizeof(${types.cType(elem)}), ${lineColumn(ts, e.token)}) = ${taken.name};"))
     zeroValue(&g, reg, taken)
     emit(&g, format("yv_heap_sift_up(&(${target.name}), sizeof(${types.cType(elem)}));"))
@@ -2849,8 +2865,12 @@ fn methodValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regist
     if name == "sort" { return sortValue(&g, p, ts, &reg, e) }
     if name == "sortBy" { return sortByValue(&g, p, ts, &reg, e) }
     if name == "update" && receiverTy.kind == .Map { return mapUpdateClosure(&g, p, ts, &reg, e) }
+    if receiverTy.kind == .Deque && (name == "pushFront" || name == "pushBack" || name == "popFront" || name == "popBack") {
+        return dequeMutation(&g, p, ts, &reg, e)
+    }
     if name == "pop" {
         let target = receiverPlace(&g, p, ts, &reg, e.left)
+        receiverArgumentConflict(&g, p, ts, e, target)
         readable(g, ts, target.root, e.token)
         if e.argCount != 0 { lexer.fail(ts, e.token, "E0012", "pop takes no arguments") }
         if target.ty.kind != .Vec && target.ty.kind != .Heap { lexer.fail(ts, e.token, "U0001", "pop requires a Vec or Heap in this subset") }
@@ -2858,7 +2878,8 @@ fn methodValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regist
         let elem = types.element(reg, target.ty)
         let ty = types.optional(&reg, ts, e.token, elem)
         let materialized = typedValue(&g, reg, ty, support.join3("(", types.cType(ty), "){0}"))
-        let result = withLocalBorrow(g, reg, materialized, target.root)
+        let result = applyBorrow(reg, materialized,
+            BorrowState{sources: target.sources, origins: target.origins, ephemeral: target.ephemeral})
         if target.ty.kind == .Heap {
             emit(&g, format("${result.name}.has = yv_heap_pop(&(${target.name}), sizeof(${types.cType(elem)}), &${result.name}.val);"))
             return result
@@ -2874,6 +2895,7 @@ fn methodValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regist
     if name == "set" || name == "remove" || name == "add" || name == "getMut" { return mapUpdate(&g, p, ts, &reg, e) }
     if name == "push" || name == "reserve" {
         let target = receiverPlace(&g, p, ts, &reg, e.left)
+        receiverArgumentConflict(&g, p, ts, e, target)
         if target.ty.kind == .Heap && name == "push" { return heapPush(&g, p, ts, &reg, e, target) }
         readable(g, ts, target.root, e.token)
         if target.ty.kind == .Slice && !target.mutable {
@@ -2911,7 +2933,7 @@ fn methodValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regist
             if target.ty.kind == .String {
                 let arg = emitRead(&g, p, ts, &reg, argId, types.primitive(.Unknown))
                 if !stringLike(arg.ty) { lexer.fail(ts, e.token, "E0001", "String.push requires str or String") }
-                if arg.root == target.root {
+                if target.root >= 0 && arg.root == target.root {
                     lexer.fail(ts, e.token, "E0403", "push argument still borrows the receiver's root")
                 }
                 while g.reservations.len() > reservations { let _ = g.reservations.pop() }
@@ -2948,6 +2970,22 @@ fn methodValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regist
     if name == "totalCmp" { evaluatedBase = comparisonReceiver(&g, p, ts, &reg, e.left, 0)
     } else { evaluatedBase = emitExpr(&g, p, ts, &reg, e.left) }
     let base = memberValue(&g, reg, evaluatedBase)
+    if base.ty.kind == .Deque {
+        if name == "len" || name == "clone" {
+            if e.argCount != 0 { lexer.fail(ts, e.token, "E0012", "this Deque method takes no arguments") }
+            if name == "len" { return scalar(&g, .Int, format("(${base.name}).len")) }
+            if !types.cloneable(reg, base.ty) {
+                var code = "E0001"
+                if types.dropBlocksClone(reg, base.ty, 0) { code = "U0001" }
+                lexer.fail(ts, e.token, code, "this Deque contains a value with no clone operation")
+            }
+            let cloned = cloneExpression(reg, base.ty, base.name,
+                support.decimal(ts[e.token].line + ts[e.token].lineBase), support.decimal(ts[e.token].column))
+            let result = typedValue(&g, reg, base.ty, cloned)
+            return withBorrow(reg, result, base)
+        }
+        lexer.fail(ts, e.token, "U0001", format("this Deque method is outside the selfhost subset (`${name}`)"))
+    }
     if base.ty.kind == .Heap {
         if name == "len" {
             if e.argCount != 0 { lexer.fail(ts, e.token, "E0012", "Heap.len takes no arguments") }
@@ -3077,6 +3115,7 @@ fn borrowOverlap(g: Generator, a: BorrowState, b: BorrowState) -> bool {
 fn mapUpdate(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, e: Expression) -> Value {
     let name = ts[e.token].text.clone()
     let target = receiverPlace(&g, p, ts, &reg, e.left)
+    receiverArgumentConflict(&g, p, ts, e, target)
     readable(g, ts, target.root, e.token)
     if (target.ty.kind != .Map && target.ty.kind != .Set) ||
         (target.ty.kind == .Map && name == "add") || (target.ty.kind == .Set && name == "set") {
@@ -3126,7 +3165,7 @@ fn mapUpdate(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry
     if types.integerKeys(target.ty) { keyType = mapKeyType(target.ty) }
     let key = emitExpected(&g, p, ts, &reg, keyId, keyType)
     require(reg, ts, p.expressions[keyId].token, key.ty, keyType)
-    if key.root == target.root {
+    if target.root >= 0 && key.root == target.root {
         lexer.fail(ts, p.expressions[keyId].token, "E0403", "the key still borrows the receiver")
     }
     let takenKey = takeValue(&g, reg, ts, p.expressions[keyId].token, key)
@@ -3154,6 +3193,7 @@ fn mapUpdate(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry
 // value or on the initial one (stdlib contract section 3; a Copy value type).
 fn mapUpdateClosure(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, e: Expression) -> Value {
     let target = receiverPlace(&g, p, ts, &reg, e.left)
+    receiverArgumentConflict(&g, p, ts, e, target)
     readable(g, ts, target.root, e.token)
     checkPlaceAccess(&g, ts, target, e.token)
     if e.argCount != 3 {
@@ -3175,7 +3215,7 @@ fn mapUpdateClosure(g: inout Generator, p: Program, ts: Vec[Token], reg: inout R
     if types.integerKeys(target.ty) { keyType = mapKeyType(target.ty) }
     let key = emitExpected(&g, p, ts, &reg, keyId, keyType)
     require(reg, ts, p.expressions[keyId].token, key.ty, keyType)
-    if key.root == target.root {
+    if target.root >= 0 && key.root == target.root {
         lexer.fail(ts, p.expressions[keyId].token, "E0403", "the key still borrows the receiver")
     }
     let takenKey = takeValue(&g, reg, ts, p.expressions[keyId].token, key)
@@ -3994,7 +4034,7 @@ fn binaryValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regist
             lexer.fail(ts, e.token, "E0001", "operator is not defined for this type")
         }
         if lhs.ty.kind == .Vec || lhs.ty.kind == .Args || lhs.ty.kind == .Slice || lhs.ty.kind == .Result ||
-            lhs.ty.kind == .Map || lhs.ty.kind == .Set || lhs.ty.kind == .Heap || lhs.ty.kind == .Tuple ||
+            lhs.ty.kind == .Map || lhs.ty.kind == .Set || lhs.ty.kind == .Heap || lhs.ty.kind == .Deque || lhs.ty.kind == .Tuple ||
             lhs.ty.kind == .StdError || lhs.ty.kind == .Utf8Error || (lhs.ty.kind == .Ordering && !equality) ||
             (lhs.ty.kind == .Named && (reg.entries[lhs.ty.decl].kind == .Struct || types.enumPayload(reg, lhs.ty) || !equality)) {
             lexer.fail(ts, e.token, "E0501", "this aggregate does not implement the required comparison")
@@ -4575,6 +4615,11 @@ fn enumValue(g: inout Generator, p: Program, reg: inout Registry, ts: Vec[Token]
 }
 
 fn constructValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, e: Expression) -> Value {
+    if e.annotation.kind == .Deque {
+        let ty = types.resolveIn(&reg, p, ts, e.annotation, g.env)
+        if e.nameCount > 0 { lexer.fail(ts, e.token, "E0001", "Deque takes no constructor fields") }
+        return typedValue(&g, reg, ty, "(yv_deque){0}")
+    }
     var typeToken = e.token
     if e.extra >= 0 { typeToken = e.extra }
     let builtin = types.builtinType(reg, ts, typeToken)
@@ -5319,9 +5364,117 @@ fn placeOf(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, 
     return placeType(g, p, ts, reg, id, depth)
 }
 
+// Keep temporary receivers local to method lowering: assignments and ordinary
+// inout operands still require the existing place grammar.
+fn stableReceiverSyntax(p: Program, ts: Vec[Token], id: int) -> bool {
+    var current = id
+    while current >= 0 {
+        let e = p.expressions[current]
+        if e.kind == .Name { return true }
+        if e.kind == .Paren || e.kind == .Field || e.kind == .Index ||
+            (e.kind == .Unary && ts[e.token].text == "*") {
+            current = e.left
+        } else { return false }
+    }
+    return false
+}
+
 fn receiverPlace(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, id: int) -> Place {
+    let e = p.expressions[id]
+    if !stableReceiverSyntax(p, ts, id) &&
+        (e.kind == .Call || e.kind == .Method || e.kind == .Paren || e.kind == .Field) {
+        // emitExpected materializes a returned descriptor once. Its loan state
+        // belongs to the actual owner; do not turn it into an ephemeral owner.
+        let value = emitExpected(&g, p, ts, &reg, id, types.primitive(.Unknown))
+        if value.ty.kind != .RefMut {
+            lexer.fail(ts, e.token, "U0001", "a modifying method requires a variable or an exclusive reference receiver")
+        }
+        let raw = Place{ty: value.ty, name: value.name.clone(), mutable: true, root: value.root,
+            sources: value.sources, origins: value.origins, ephemeral: value.ephemeral}
+        return memberPlaceState(&g, reg, raw)
+    }
     let raw = placeOf(&g, p, ts, &reg, id, 0)
     return memberPlaceState(&g, reg, raw)
+}
+
+// Match stage0's identifier walk, including closure/block bodies. The arg pools
+// of Catch, Closure, Match and Interpolated are not expression-list pools.
+fn receiverArgumentNames(p: Program, id: int) -> Vec[int] {
+    var expressions: Vec[int] = [id]
+    var statements: Vec[int] = []
+    var names: Vec[int] = []
+    while expressions.len() > 0 || statements.len() > 0 {
+        if expressions.len() > 0 {
+            let current = expressions.pop() ?? -1
+            if current >= 0 {
+                let e = p.expressions[current]
+                if e.kind == .Name { names.push(e.token) }
+                if e.kind != .Generic && e.kind != .HeapType {
+                    if e.kind != .Construct && e.left >= 0 { expressions.push(e.left) }
+                    if e.right >= 0 { expressions.push(e.right) }
+                    if e.kind == .Slice && e.extra >= 0 { expressions.push(e.extra) }
+                    if e.kind == .Call && e.left < 0 { names.push(e.token) }
+                    if e.kind == .Interpolated {
+                        for i in 0..e.argCount {
+                            let part = p.stringParts[e.argStart + i]
+                            if part.expr >= 0 { expressions.push(part.expr) }
+                        }
+                    } else if e.kind == .Match {
+                        for i in 0..e.argCount {
+                            let arm = p.matchArms[e.argStart + i]
+                            if arm.block {
+                                for j in 0..arm.bodyCount { statements.push(p.lists[arm.bodyStart + j]) }
+                            } else if arm.value >= 0 { expressions.push(arm.value) }
+                        }
+                    } else if e.kind == .Closure {
+                        if e.left < 0 {
+                            for i in 0..e.argCount { statements.push(p.lists[e.argStart + i]) }
+                        }
+                    } else if e.kind == .Catch && e.right < 0 {
+                        for i in 0..e.argCount { statements.push(p.lists[e.argStart + i]) }
+                    } else {
+                        for i in 0..e.argCount { expressions.push(p.lists[e.argStart + i]) }
+                    }
+                }
+            }
+        } else {
+            let current = statements.pop() ?? -1
+            if current >= 0 {
+                let s = p.statements[current]
+                if s.expr >= 0 { expressions.push(s.expr) }
+                if (s.kind == .Assign || s.kind == .ForRange) && s.target >= 0 { expressions.push(s.target) }
+                for i in 0..s.bodyCount { statements.push(p.lists[s.bodyStart + i]) }
+                for i in 0..s.elseCount { statements.push(p.lists[s.elseStart + i]) }
+            }
+        }
+    }
+    names.sort()
+    return names
+}
+
+// A pre-existing exclusive descriptor has already acquired its owner before
+// argument evaluation. Direct named collections retain two-phase reservation,
+// allowing reads such as d.pushBack(d.len()).
+fn receiverArgumentConflict(g: inout Generator, p: Program, ts: Vec[Token], e: Expression, target: Place) {
+    var strict = target.indexed || (target.root < 0 && target.indirect)
+    if target.root >= 0 && g.locals[target.root].ty.kind == .RefMut { strict = true }
+    if !strict { return }
+    var loans = placeBorrow(&g, target)
+    if target.root >= 0 {
+        var origins = originValues(g, loans.origins)
+        origins.push(g.locals[target.root].token)
+        loans.origins = internOrigins(&g, origins)
+    }
+    for i in 0..e.argCount {
+        let arg = p.lists[e.argStart + i]
+        for token in receiverArgumentNames(p, arg) {
+            let local = localIndex(g, ts, token)
+            if local >= 0 && (borrowsRoot(g, loans, local) || borrowOverlap(g, loans, localBorrow(g.locals[local]))) {
+                lexer.fail(ts, expressionStart(p, arg), "E0403",
+                    format("`${ts[token].text}` is already borrowed by the receiver of `${ts[e.token].text}`, so the argument cannot use it"))
+            }
+        }
+    }
 }
 
 fn pushLoop(g: inout Generator, localCount: int, tempCount: int, token: int) {
@@ -6477,7 +6630,12 @@ fn heapLifecycle(g: inout Generator, reg: Registry, ty: Type) {
     let name = types.cType(elem)
     emit(&g, format("static void ${dropName(reg, ty)}(yv_heap *p) {"))
     emit(&g, format("${name} *items = (${name} *)p->elems.ptr;"))
-    emit(&g, "for (int64_t i = 0; i < p->elems.len; ++i) {")
+    // Preserve the old String/int emission; observable user destructors follow
+    // the stage0 reverse order over the Heap's current physical element array.
+    if types.mayRunUserDrop(reg, elem) {
+        emit(&g, "for (int64_t i = p->elems.len; i > 0;) {")
+        emit(&g, "--i;")
+    } else { emit(&g, "for (int64_t i = 0; i < p->elems.len; ++i) {") }
     dropValue(&g, reg, elem, "items[i]")
     emit(&g, "}")
     emit(&g, "yv_vec_free(&p->elems);")
@@ -6559,7 +6717,7 @@ fn declarations(g: inout Generator, p: Program, reg: Registry) {
     // permit indirect cycles such as Node -> Vec[(String, Node)].
     for ty in done { lifecyclePrototype(&g, reg, ty) }
     for ty in reg.unaries {
-        if ty.kind == .Box { lifecyclePrototype(&g, reg, ty) }
+        if ty.kind == .Box || ty.kind == .Deque { lifecyclePrototype(&g, reg, ty) }
         if ty.kind == .Vec && types.needsDrop(reg, types.element(reg, ty)) {
             emit(&g, format("static void ${dropName(reg, ty)}(yv_vec *p);"))
             if types.cloneable(reg, ty) {
@@ -6604,6 +6762,7 @@ fn declarations(g: inout Generator, p: Program, reg: Registry) {
         if ty.kind == .Box { boxLifecycle(&g, reg, ty) }
         if ty.kind == .Vec && types.needsDrop(reg, types.element(reg, ty)) { vectorLifecycle(&g, reg, ty) }
         if ty.kind == .Heap { heapLifecycle(&g, reg, ty) }
+        if ty.kind == .Deque { dequeLifecycle(&g, reg, ty) }
     }
 }
 
@@ -7255,4 +7414,179 @@ fn interfaceAdapters(g: inout Generator, p: Program, ts: Vec[Token], reg: Regist
             }
         }
     }
+}
+
+
+// Retain the existing emission for the previously supported Heap shape. All
+// newly supported callbacks use the shared function-body and ownership checker.
+fn heapLegacyExpression(g: Generator, p: Program, ts: Vec[Token], id: int,
+    first: int, second: int, depth: int) -> bool {
+    if depth >= 256 { return false }
+    let e = p.expressions[id]
+    if e.kind == .Name {
+        return ts[e.token].text == ts[first].text || ts[e.token].text == ts[second].text ||
+            localIndex(g, ts, e.token) < 0
+    }
+    if e.kind == .Number || e.kind == .Float || e.kind == .Byte || e.kind == .Boolean || e.kind == .Text { return true }
+    if e.kind == .Paren || e.kind == .Unary || e.kind == .Field {
+        return heapLegacyExpression(g, p, ts, e.left, first, second, depth + 1)
+    }
+    if e.kind == .Binary {
+        return heapLegacyExpression(g, p, ts, e.left, first, second, depth + 1) &&
+            heapLegacyExpression(g, p, ts, e.right, first, second, depth + 1)
+    }
+    return false
+}
+
+fn heapLegacyCallback(g: Generator, p: Program, ts: Vec[Token], reg: Registry,
+    elem: Type, callback: Expression) -> bool {
+    if elem.kind != .Tuple || types.tupleCount(reg, elem) != 2 { return false }
+    if types.tupleElement(reg, elem, 0).kind != .String || types.tupleElement(reg, elem, 1).kind != .Int { return false }
+    if callback.kind != .Closure || callback.left < 0 || callback.nameCount != 2 { return false }
+    for k in 0..callback.nameCount {
+        if p.typeArgs[callback.typeStart + k].kind != .Unknown { return false }
+    }
+    return heapLegacyExpression(g, p, ts, callback.left,
+        p.lists[callback.nameStart], p.lists[callback.nameStart + 1], 0)
+}
+
+// A stored comparator owns its captures. Its lifted function only borrows each
+// context field, exactly as it borrows the two elements supplied by the Heap.
+fn savedHeapConstructor(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry,
+    e: Expression, ty: Type, callback: Expression) -> Value {
+    if callback.kind != .Closure {
+        lexer.fail(ts, callback.token, "E0001", "`Heap.by` takes a closure here, e.g. `(a, b) => a < b`")
+    }
+    if callback.nameCount != 2 { lexer.fail(ts, callback.token, "E0012", "a Heap comparator needs two parameters") }
+    let caps = closureCaptures(g, p, ts, callback)
+    for index in caps {
+        let outer = g.locals[index]
+        readable(g, ts, index, callback.token)
+        if types.carriesBorrow(reg, outer.ty) {
+            lexer.fail(ts, callback.token, "E0307",
+                format("the stored `Heap.by` closure cannot capture `${ts[outer.token].text}`: `${types.describe(reg, ts, outer.ty)}` carries a borrow"))
+        }
+    }
+    let elem = types.element(reg, ty)
+    let params: Vec[Type] = [elem, elem]
+    let lifted = liftClosure(&g, p, ts, &reg, callback, params, types.primitive(.Bool), "Heap.by")
+    let n = g.counter
+    g.counter += 1
+    let context = format("sh_heap_context_${n}")
+    let trampoline = format("sh_heap_trampoline_${n}")
+    var args = String{}
+    if lifted.caps.len() > 0 {
+        var declaration = format("typedef struct ${context} {\n")
+        for position, index in lifted.caps {
+            declaration.push(format("${types.cType(g.locals[index].ty)} c_${position};\n"))
+            args.push(format("c->c_${position}, "))
+        }
+        declaration.push(format("} ${context};\n"))
+        g.comparators.push(declaration)
+        var drop = format("static void sh_heap_context_drop_${n}(void *data) {\n${context} *c = (${context} *)data;\n")
+        var position = lifted.caps.len()
+        while position > 0 {
+            position -= 1
+            let captured = g.locals[lifted.caps[position]].ty
+            if types.needsDrop(reg, captured) { drop.push(format("${dropName(reg, captured)}(&c->c_${position});\n")) }
+        }
+        drop.push("yv_box_free(c);\n}\n")
+        g.comparators.push(drop)
+    }
+    var adapter = format("static int ${trampoline}(void *ctx, const void *left, const void *right) {\n")
+    if lifted.caps.len() > 0 { adapter.push(format("const ${context} *c = (const ${context} *)ctx;\n"))
+    } else { adapter.push("(void)ctx;\n") }
+    let element = types.cType(elem)
+    adapter.push(format("return ${lifted.name}(${args}*(const ${element} *)left, *(const ${element} *)right) ? -1 : 0;\n}\n"))
+    g.comparators.push(adapter)
+    // Register the owner before filling the context so later expression exits
+    // clean the captures through the normal Heap temporary lifecycle.
+    let result = typedValue(&g, reg, ty, format("(yv_heap){ .cmp = ${trampoline} }"))
+    if lifted.caps.len() > 0 {
+        let storage = format("sh_heap_context_value_${n}")
+        emit(&g, format("${context} *${storage} = (${context} *)yv_box_alloc(sizeof(${context}), ${lineColumn(ts, e.token)});"))
+        emit(&g, format("memset(${storage}, 0, sizeof(*${storage}));"))
+        emit(&g, format("${result.name}.ctx = ${storage}; ${result.name}.drop_ctx = sh_heap_context_drop_${n};"))
+        for position, index in lifted.caps {
+            let outer = g.locals[index]
+            let source = Value{ty: outer.ty, name: localName(outer), local: index, root: index,
+                sources: outer.sources, origins: outer.origins, ephemeral: outer.ephemeral}
+            let captured = takeValue(&g, reg, ts, callback.token, source)
+            emit(&g, format("${storage}->c_${position} = ${captured.name};"))
+            zeroValue(&g, reg, captured)
+        }
+    }
+    return result
+}
+
+// Deque operations preserve logical order across wrapping and growth. A pop
+// transfers a value out of its slot; the runtime clears that slot immediately.
+fn dequeMutation(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, e: Expression) -> Value {
+    let target = receiverPlace(&g, p, ts, &reg, e.left)
+    receiverArgumentConflict(&g, p, ts, e, target)
+    readable(g, ts, target.root, e.token)
+    checkPlaceAccess(&g, ts, target, e.token)
+    let method = ts[e.token].text.clone()
+    let popping = method == "popFront" || method == "popBack"
+    let front = method == "popFront" || method == "pushFront"
+    var frontC = "false"
+    if front { frontC = "true" }
+    let elem = types.element(reg, target.ty)
+    let item = types.cType(elem)
+    if popping {
+        if e.argCount != 0 { lexer.fail(ts, e.token, "E0012", "Deque pop takes no arguments") }
+        let optional = types.optional(&reg, ts, e.token, elem)
+        let result = typedValue(&g, reg, optional, format("(${types.cType(optional)}){0}"))
+        emit(&g, format("${result.name}.has = yv_deque_pop(&(${target.name}), sizeof(${item}), ${frontC}, &${result.name}.val);"))
+        return applyBorrow(reg, result,
+            BorrowState{sources: target.sources, origins: target.origins, ephemeral: target.ephemeral})
+    }
+    if e.argCount != 1 { lexer.fail(ts, e.token, "E0012", "Deque push takes one value") }
+    let mark = g.reservations.len()
+    let indexedMark = g.indexedReservations.len()
+    let reserved = placeBorrow(&g, target)
+    let owner = Value{ty: target.ty, name: String{}, root: target.root,
+        sources: reserved.sources, origins: reserved.origins}
+    for root in borrowRoots(g, owner) { g.reservations.push(root) }
+    if target.indexed { for root in borrowRoots(g, owner) { g.indexedReservations.push(root) } }
+    let argument = p.lists[e.argStart]
+    let at = p.expressions[argument].token
+    let value = emitExpected(&g, p, ts, &reg, argument, elem)
+    require(reg, ts, at, value.ty, elem)
+    if types.carriesBorrow(reg, elem) {
+        let borrowed = valueBorrow(value)
+        if target.indirect && (borrowed.sources != 0 || borrowed.origins != 0 || borrowed.ephemeral) {
+            lexer.fail(ts, at, "E0306", "cannot store a borrow through a caller-owned Deque reference")
+        }
+        storeBorrow(&g, reg, ts, at, target.root, borrowed, false, true)
+    }
+    let taken = takeValue(&g, reg, ts, at, value)
+    while g.reservations.len() > mark { let _ = g.reservations.pop() }
+    while g.indexedReservations.len() > indexedMark { let _ = g.indexedReservations.pop() }
+    emit(&g, format("*(${item} *)yv_deque_push_slot(&(${target.name}), sizeof(${item}), ${frontC}, ${lineColumn(ts, e.token)}) = ${taken.name};"))
+    zeroValue(&g, reg, taken)
+    return Value{ty: types.primitive(.Unit), name: String{}}
+}
+
+fn dequeLifecycle(g: inout Generator, reg: Registry, ty: Type) {
+    let elem = types.element(reg, ty)
+    let item = types.cType(elem)
+    emit(&g, format("static void ${dropName(reg, ty)}(yv_deque *p) {"))
+    if types.needsDrop(reg, elem) {
+        emit(&g, "for (int64_t i = p->len; i > 0; --i) {")
+        dropValue(&g, reg, elem, format("(*(${item} *)yv_deque_slot(p, sizeof(${item}), i - 1))"))
+        emit(&g, "}")
+    }
+    emit(&g, "yv_deque_free(p);")
+    emit(&g, "}")
+    if !types.cloneable(reg, ty) { return }
+    emit(&g, format("static yv_deque ${cloneName(ty)}(const yv_deque *p, uint32_t line, uint32_t col) {"))
+    emit(&g, "yv_deque out = {0};")
+    emit(&g, format("yv_deque_reserve(&out, sizeof(${item}), p->len, line, col);"))
+    emit(&g, "for (int64_t i = 0; i < p->len; ++i) {")
+    let copied = cloneExpression(reg, elem, format("(*(const ${item} *)yv_deque_slot(p, sizeof(${item}), i))"), "line", "col")
+    emit(&g, format("*(${item} *)yv_deque_push_slot(&out, sizeof(${item}), false, line, col) = ${copied};"))
+    emit(&g, "}")
+    emit(&g, "return out;")
+    emit(&g, "}")
 }

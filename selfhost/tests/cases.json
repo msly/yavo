@@ -6979,51 +6979,57 @@
     },
     {
       "id": "batch48_heap_int_element",
-      "kind": "unsupported",
+      "kind": "run",
       "file": "unsupported/batch48_heap_int_element.yv",
-      "batch": "nested-vec-owned-tuple-heap-dep-cli",
-      "diagnostic": "U0001",
-      "reason": "Only Heap[(String, int)] is supported."
+      "batch": "collections73",
+      "reason": "General Heap elements and saved comparators are supported by collections73; the original source path and bytes are unchanged.",
+      "source_sha256": "31e179527418589652b602c0ce843c7fc85175b5fb234beb743e874e8cf66efc",
+      "stdout": "2\n"
     },
     {
       "id": "batch48_heap_string_element",
-      "kind": "unsupported",
+      "kind": "run",
       "file": "unsupported/batch48_heap_string_element.yv",
-      "batch": "nested-vec-owned-tuple-heap-dep-cli",
-      "diagnostic": "U0001",
-      "reason": "Only Heap[(String, int)] is supported."
+      "batch": "collections73",
+      "reason": "General Heap elements and saved comparators are supported by collections73; the original source path and bytes are unchanged.",
+      "source_sha256": "e0f5880e3ee17cd8a8de0eedc6b82021ad8a7b4ee8d5fe7796ef8b1ff7a8d672",
+      "stdout": "1\n"
     },
     {
       "id": "batch48_heap_copy_tuple_element",
-      "kind": "unsupported",
+      "kind": "run",
       "file": "unsupported/batch48_heap_copy_tuple_element.yv",
-      "batch": "nested-vec-owned-tuple-heap-dep-cli",
-      "diagnostic": "U0001",
-      "reason": "Copy tuple Heap elements remain outside this batch."
+      "batch": "collections73",
+      "reason": "General Heap elements and saved comparators are supported by collections73; the original source path and bytes are unchanged.",
+      "source_sha256": "8b45beda11a05630716dd84391cf5336207c3857585736223f92f089f4e597d9",
+      "stdout": "1\n"
     },
     {
       "id": "batch48_heap_captured_comparator",
-      "kind": "unsupported",
+      "kind": "run",
       "file": "unsupported/batch48_heap_captured_comparator.yv",
-      "batch": "nested-vec-owned-tuple-heap-dep-cli",
-      "diagnostic": "U0001",
-      "reason": "Saved comparator closures may not capture even Copy locals in this subset."
+      "batch": "collections73",
+      "reason": "General Heap elements and saved comparators are supported by collections73; the original source path and bytes are unchanged.",
+      "source_sha256": "18b7734fb2b44237a607f495aeace8134d98712a2921ba320e8cb02399ab8194",
+      "stdout": "1\n"
     },
     {
       "id": "batch48_heap_block_comparator",
-      "kind": "unsupported",
+      "kind": "run",
       "file": "unsupported/batch48_heap_block_comparator.yv",
-      "batch": "nested-vec-owned-tuple-heap-dep-cli",
-      "diagnostic": "U0001",
-      "reason": "Heap comparators must have a single expression body."
+      "batch": "collections73",
+      "reason": "General Heap elements and saved comparators are supported by collections73; the original source path and bytes are unchanged.",
+      "source_sha256": "b13d672fb563046c1af5c7618ecaf11200b72798259d0d2be7db31d1598cde52",
+      "stdout": "1\n"
     },
     {
       "id": "batch48_heap_user_call_comparator",
-      "kind": "unsupported",
+      "kind": "run",
       "file": "unsupported/batch48_heap_user_call_comparator.yv",
-      "batch": "nested-vec-owned-tuple-heap-dep-cli",
-      "diagnostic": "U0001",
-      "reason": "Heap comparator expressions exclude user calls."
+      "batch": "collections73",
+      "reason": "General Heap elements and saved comparators are supported by collections73; the original source path and bytes are unchanged.",
+      "source_sha256": "187bd53aa0bd0acb0978f69fe3e691575c382b309fbdc1371676e0356be424f2",
+      "stdout": "1\n"
     },
     {
       "id": "batch48_heap_clone_boundary",
@@ -7081,11 +7087,12 @@
     },
     {
       "id": "batch48_heap_owned_capture",
-      "kind": "unsupported",
+      "kind": "run",
       "file": "unsupported/batch48_heap_owned_capture.yv",
-      "batch": "nested-vec-owned-tuple-heap-dep-cli",
-      "diagnostic": "U0001",
-      "reason": "Heap comparators may not capture owned String environments in this subset."
+      "batch": "collections73",
+      "reason": "General Heap elements and saved comparators are supported by collections73; the original source path and bytes are unchanged.",
+      "source_sha256": "5c1685e6d27617030f244cf558d0cf43f607a6a946dd64386b106fe3491543cc",
+      "stdout": "1\n"
     },
     {
       "id": "batch48_sink_cleanup",
@@ -13985,6 +13992,273 @@
       "batch": "interface72",
       "diagnostic": "U0001",
       "reference_diagnostic": "U0001"
+    },
+    {
+      "id": "collections73_reject_capture_after_move",
+      "kind": "reject",
+      "file": "collections73/reject_capture_after_move.yv",
+      "source_sha256": "e541d35ee6f220f578f83e0e261120079d6eebe76eab01d112e21a8dafbcfe68",
+      "batch": "collections73",
+      "diagnostic": "E0402",
+      "reference_diagnostic": "E0402"
+    },
+    {
+      "id": "collections73_reject_capture_borrowed_owned",
+      "kind": "reject",
+      "file": "collections73/reject_capture_borrowed_owned.yv",
+      "source_sha256": "d71544bfa1e695b873797154a6f0b08b74b51526b8a0026f4444acebea17887b",
+      "batch": "collections73",
+      "diagnostic": "E0401",
+      "reference_diagnostic": "E0401"
+    },
+    {
+      "id": "collections73_reject_capture_consuming",
+      "kind": "reject",
+      "file": "collections73/reject_capture_consuming.yv",
+      "source_sha256": "4365232327a4150fa11598688e4b9f39971076f64e5c7a8df0e3125116bfb460",
+      "batch": "collections73",
+      "diagnostic": "E0401",
+      "reference_diagnostic": "E0401"
+    },
+    {
+      "id": "collections73_reject_capture_mutation",
+      "kind": "reject",
+      "file": "collections73/reject_capture_mutation.yv",
+      "source_sha256": "c19037b4e72eada4cae69ffc17a4acd077a63e606b4fba6670dcbf2a8bfc2bef",
+      "batch": "collections73",
+      "diagnostic": "E0014",
+      "reference_diagnostic": "E0014"
+    },
+    {
+      "id": "collections73_reject_capture_ref",
+      "kind": "reject",
+      "file": "collections73/reject_capture_ref.yv",
+      "source_sha256": "cf63c2e83547aa8c4991185b079d9ccec8253e3e81242eb79be046b9d33583eb",
+      "batch": "collections73",
+      "diagnostic": "E0307",
+      "reference_diagnostic": "E0307"
+    },
+    {
+      "id": "collections73_reject_capture_str",
+      "kind": "reject",
+      "file": "collections73/reject_capture_str.yv",
+      "source_sha256": "7c3c34052a974e9fc15849636e00bdfa51af579cea5b70f9c6def4a6ca178f75",
+      "batch": "collections73",
+      "diagnostic": "E0307",
+      "reference_diagnostic": "E0307"
+    },
+    {
+      "id": "collections73_reject_capture_vec_str",
+      "kind": "reject",
+      "file": "collections73/reject_capture_vec_str.yv",
+      "source_sha256": "46265f7fddac0ac6eec2bcbb92de681b89371a1f37cab69626ea464b436e771b",
+      "batch": "collections73",
+      "diagnostic": "E0307",
+      "reference_diagnostic": "E0307"
+    },
+    {
+      "id": "collections73_reject_deque_borrow_conflict",
+      "kind": "reject",
+      "file": "collections73/reject_deque_borrow_conflict.yv",
+      "source_sha256": "db6dc40593f8f3dd0cc456af23ec015361b8c9472eec9dbd9ae3b63277148a69",
+      "batch": "collections73",
+      "diagnostic": "E0102",
+      "reference_diagnostic": "E0102"
+    },
+    {
+      "id": "collections73_reject_deque_default",
+      "kind": "reject",
+      "file": "collections73/reject_deque_default.yv",
+      "source_sha256": "2b8cee927cc36ecc199c7b48e105b45a66476a1f8d9e4875f58fdc86b1161bdf",
+      "batch": "collections73",
+      "diagnostic": "E0405",
+      "reference_diagnostic": "E0405"
+    },
+    {
+      "id": "collections73_reject_deque_fields",
+      "kind": "reject",
+      "file": "collections73/reject_deque_fields.yv",
+      "source_sha256": "4d104e030c105fc3d73a8b7846674515374d1ad3277e8ca1452573d66540a8ce",
+      "batch": "collections73",
+      "diagnostic": "E0001",
+      "reference_diagnostic": "E0001"
+    },
+    {
+      "id": "collections73_reject_deque_inout_borrow",
+      "kind": "reject",
+      "file": "collections73/reject_deque_inout_borrow.yv",
+      "source_sha256": "5b3bff2fb6c965b90644e536a9f9ce6fffcdb06f20d1f7e24f4a5bb7652d092c",
+      "batch": "collections73",
+      "diagnostic": "E0306",
+      "reference_diagnostic": "E0306"
+    },
+    {
+      "id": "collections73_reject_heap_clone",
+      "kind": "reject",
+      "file": "collections73/reject_heap_clone.yv",
+      "source_sha256": "baf8adc488b019923049fa7539010a5910fb8d0dfa9810c194f245096235e587",
+      "batch": "collections73",
+      "diagnostic": "E0001",
+      "reference_diagnostic": "E0001"
+    },
+    {
+      "id": "collections73_reject_heap_default",
+      "kind": "reject",
+      "file": "collections73/reject_heap_default.yv",
+      "source_sha256": "fbf95167294bc81fc20c249f0cc6c3168784880bdd8f975f1232dcfea4bbf30e",
+      "batch": "collections73",
+      "diagnostic": "E0405",
+      "reference_diagnostic": "E0405"
+    },
+    {
+      "id": "collections73_reject_heap_inout_borrow",
+      "kind": "reject",
+      "file": "collections73/reject_heap_inout_borrow.yv",
+      "source_sha256": "e9bec138b140f0409f49c82489420df13ca10e791bd021d87e54ce31681a507e",
+      "batch": "collections73",
+      "diagnostic": "E0306",
+      "reference_diagnostic": "E0306"
+    },
+    {
+      "id": "collections73_reject_indexed_reservation",
+      "kind": "reject",
+      "file": "collections73/reject_indexed_reservation.yv",
+      "source_sha256": "b9c764e07b85123f648155c5b9b2570bf3c7eac758a122f50cfca8203bae4205",
+      "batch": "collections73",
+      "diagnostic": "E0403",
+      "reference_diagnostic": "E0403"
+    },
+    {
+      "id": "collections73_reject_missing_import",
+      "kind": "reject",
+      "file": "collections73/reject_missing_import.yv",
+      "source_sha256": "8f7e79ccb5ca3f000007e4ce01cc2e2790ff3435ba9cb6f46c813946911159bb",
+      "batch": "collections73",
+      "diagnostic": "E0010",
+      "reference_diagnostic": "E0010"
+    },
+    {
+      "id": "collections73_reject_readonly_deque",
+      "kind": "reject",
+      "file": "collections73/reject_readonly_deque.yv",
+      "source_sha256": "f71f03f94cd832901717254247a29db5f9e154f3153be2cad30169e774ff6f1d",
+      "batch": "collections73",
+      "diagnostic": "E0014",
+      "reference_diagnostic": "E0014"
+    },
+    {
+      "id": "collections73_reject_unknown_deque_method",
+      "kind": "shared_unsupported",
+      "file": "collections73/reject_unknown_deque_method.yv",
+      "source_sha256": "9382990d41d1b01cd4258e5afda95b6bc5e56f36d2eec8b4caac14ce1a9ea0a1",
+      "batch": "collections73",
+      "diagnostic": "U0001",
+      "reference_diagnostic": "U0001"
+    },
+    {
+      "id": "collections73_run_deque_borrow_generic",
+      "kind": "run",
+      "file": "collections73/run_deque_borrow_generic.yv",
+      "source_sha256": "2b6abaa53a9fe0f10d69149a094883e1378539f67c1110cd8b18f7e2982231ba",
+      "batch": "collections73",
+      "stdout": "alpha\nlpha\n7\n"
+    },
+    {
+      "id": "collections73_run_deque_drop",
+      "kind": "run",
+      "file": "collections73/run_deque_drop.yv",
+      "source_sha256": "fb741e84428f3e9b835f8eb5b2726a19ce53ad87b2c397ea832ee9b88458ed43",
+      "batch": "collections73",
+      "stdout": "drop b\nbefore queue\ndrop d\ndrop a\ndrop c\nafter queue\n"
+    },
+    {
+      "id": "collections73_run_deque_owned",
+      "kind": "run",
+      "file": "collections73/run_deque_owned.yv",
+      "source_sha256": "9e838fabeaf5d3ad7af61f6a92448b29fcca8aa0ab041a046437fb3ff14951b9",
+      "batch": "collections73",
+      "stdout": "front\nword 54\nword 54\nboxed\n41 41\n"
+    },
+    {
+      "id": "collections73_run_deque_ring",
+      "kind": "run",
+      "file": "collections73/run_deque_ring.yv",
+      "source_sha256": "5cb251b2273e5b9e2202cf194707fd9a70c59d6535a75d0d63b3649c9180998f",
+      "batch": "collections73",
+      "stdout": "1 0 0\n"
+    },
+    {
+      "id": "collections73_run_heap_borrow_generic",
+      "kind": "run",
+      "file": "collections73/run_heap_borrow_generic.yv",
+      "source_sha256": "de1ba7365af2d1f43f1a04f370bd606b480161d04db274e2d7adb34c474fa6aa",
+      "batch": "collections73",
+      "stdout": "alpha\nlpha\n9\n"
+    },
+    {
+      "id": "collections73_run_heap_drop",
+      "kind": "run",
+      "file": "collections73/run_heap_drop.yv",
+      "source_sha256": "d2dddd39feef200fdd43c2b4a697e56d43e75b91c59b19c93e9a8395d2d1e446",
+      "batch": "collections73",
+      "stdout": "drop x\nbefore heap\ndrop middle\ndrop long\ndrop cap two\ndrop cap one\nafter heap\n"
+    },
+    {
+      "id": "collections73_run_heap_owned_capture",
+      "kind": "run",
+      "file": "collections73/run_heap_owned_capture.yv",
+      "source_sha256": "7837e18802e877a3a5851f08dd370eb4dc517311523f30c82f014b3f1b5dca6c",
+      "batch": "collections73",
+      "stdout": "z\naa\nbb\ncccc\n"
+    },
+    {
+      "id": "collections73_run_heap_scalar_block",
+      "kind": "run",
+      "file": "collections73/run_heap_scalar_block.yv",
+      "source_sha256": "ffe2bd8a7747afb0fb81715e278ec3f143150dd359fe69f07fc613437b0df4e8",
+      "batch": "collections73",
+      "stdout": "4 -1\n1\n2\n3\n4\n99\n"
+    },
+    {
+      "id": "collections73_run_indexed_receivers",
+      "kind": "run",
+      "file": "collections73/run_indexed_receivers.yv",
+      "source_sha256": "f4af844d9155f47a85e06e5f113271589365e75d93986cc213fcd5448817efb1",
+      "batch": "collections73",
+      "stdout": "2 4 1\n3 8 2\n0 1\n"
+    },
+    {
+      "id": "collections73_run_interface_elements",
+      "kind": "run",
+      "file": "collections73/run_interface_elements.yv",
+      "source_sha256": "e87922a28e0c69a842214522fee49ed0faaf63e123fa077190e75b4de8d1e20b",
+      "batch": "collections73",
+      "stdout": "2\n2\n7\n"
+    },
+    {
+      "id": "collections73_run_partial_cleanup",
+      "kind": "run",
+      "file": "collections73/run_partial_cleanup.yv",
+      "source_sha256": "b8cb674a1bb845ea4ae02423e5762dcfc549e21a002a732f6c1b09488c7cf0f2",
+      "batch": "collections73",
+      "stdout": "drop capture\ndrop queued\npartial done\n"
+    },
+    {
+      "id": "collections73_run_temporary_receivers",
+      "kind": "run",
+      "file": "collections73/run_temporary_receivers.yv",
+      "source_sha256": "3700a0cad1047f88f5a645e4e952d3543a497f9e26dc62ed5cd9a866992c1ed9",
+      "batch": "collections73",
+      "stdout": "alias\na\nz\n0\nhello!\n6\n"
+    },
+    {
+      "id": "collections73_reject_temporary_receiver_conflict",
+      "kind": "reject",
+      "file": "collections73/reject_temporary_receiver_conflict.yv",
+      "source_sha256": "d43fc6711e172ad970441dc84f11ca507bbff4551c857d9b5d17b12603a4ac78",
+      "batch": "collections73",
+      "diagnostic": "E0403",
+      "reference_diagnostic": "E0403"
     }
   ],
   "promotions": [

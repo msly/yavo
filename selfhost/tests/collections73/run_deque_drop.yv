@@ -1,0 +1,18 @@
+use std/collections
+struct Item: Drop {
+    name: String
+    fn drop(inout self) { println("drop ${self.name}") }
+}
+fn moveQueue(q: sink Deque[Item]) -> Deque[Item] { return q }
+fn main() {
+    var q = Deque[Item]{}
+    q.pushBack(Item{name: "a".toString()})
+    q.pushBack(Item{name: "b".toString()})
+    q.pushFront(Item{name: "c".toString()})
+    let _ = q.popBack()
+    q.pushBack(Item{name: "d".toString()})
+    let moved = moveQueue(q)
+    println("before queue")
+    let _ = moved
+    println("after queue")
+}

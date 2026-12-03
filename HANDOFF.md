@@ -1,10 +1,10 @@
-# Yavo 交接文档（2026-12-03，阶段 B 第十三批：用户接口与动态分派）
+# Yavo 交接文档（2026-12-03，阶段 B 第十四批：Deque 与通用 Heap）
 
-**最新交付：** `interface72` 已实现用户接口、名义方法集检查及 `Box[Interface]` 动态分派；原稿接受 330/394（独立源码/模块图 180/224）。本机 Core 116/116、辅助 13/13、C/二进制固定点及校准 804/0/3 通过，Rust-free 种子 current。实现提交 `2f47c81` 已推送，[CI 47076482334](https://github.com/msly/yavo/actions/runs/47076482334) 三平台 Seed 与 Native 全通过，详见第50节及 [交付证据](compiler/validation/interface72-delivery-2026-12-03.json)。前批 Box 与比较协议记录保留在第49、48节。
+**最新交付：** `collections73` 已实现 Deque、通用 Heap 与保存的比较闭包环境；原稿接受 336/394（独立源码/模块图 186/224）。本机 Core 125/125、辅助 13/13、C/二进制固定点及校准 823/0/3 通过，Rust-free 种子 current。实现待提交推送，CI 结果随后回填；详见第51节及 [交付证据](compiler/validation/collections73-delivery-2026-12-03.json)。前批动态接口、Box 与比较协议记录保留在第50、49、48节。
 
 **2026-12-02 路线调整（先读第36节）：** 目标是摆脱 Rust 依赖。不再等 selfhost 追平 stage0 全部语义才接替（原 SH-3），改为：C 种子 + 锁定 Zig 即可构建编译器（`python3 tools/seed/seed.py build`，见 selfhost/seed/README.md），Rust stage0 冻结为对照裁判，之后在 Yavo 里扩充语言。“比 Rust 便宜”不再是目标。下面第1、10节及 docs/sh3-roadmap.md 中的 SH-3 计划、批次编号和覆盖率目标仅作历史记录；决定见 docs/decisions.md 第十一节。
 
-给下一个会话：先读第50节（最新状态）、第36节（当前路线）和 selfhost/seed/README.md；第2节保留环境信息，第1、35节及历史交付按需查阅。
+给下一个会话：先读第51节（最新状态）、第36节（当前路线）和 selfhost/seed/README.md；第2节保留环境信息，第1、35节及历史交付按需查阅。
 
 ## 1. 一句话状态
 
@@ -863,3 +863,27 @@ YAVO_UPDATE_BASELINE=1 cargo test --locked --offline --test conformance   # 有�
 **下一批。** 优先接通 Deque，再做 Heap[T] 与保存的拥有型比较闭包。冻结 runtime 已有 `yv_deque`/`yv_heap`；Deque 从 BasicType、parser 类型/构造、unary 能力递归、`methodValue` 及生命周期 helper 接入，四个端点操作、len、clone 是实际语言合同，元素按逻辑逆序析构。Heap 的三份原稿均含 captures：`heapConstructor` 要复用 `liftClosure` 并建立拥有 ctx/drop_ctx；当前 `heapLifecycle` 的正序元素析构须改成 stage0 的逆序。保存环境禁止含借用的捕获（E0307），元素本身可带借用，两套规则分别处理。
 
 集合后续接入共用两阶段 receiver 保留、借用元素存储/弹出来源，以及 Call 返回 `&inout` 的临时稳定 place；后者是 `run_collection_returns` 的实际依赖。Deque 的 4 个首错包括 deque_ring、run_index_two_phase_defaults 与两份冷启动 T01；Heap 的 3 个包括 collection_drops/returns/collections，其中 run_collections 仍有 scope/spawn，不按 7 个首错承诺新增接受 7 个。泛型类型的方法留作独立块，并发与 Send/Sync 合并设计。只读接入路线保存在本机 `compiler/target/interface72/next-collections.md`，本批未开始实现集合功能。
+
+## 51. 阶段 B 第十四批：Deque 与通用 Heap 保存环境（2026-12-03）
+
+批次标签 `collections73`。`use std/collections` 下的 `Deque[T]{}`、四个双端修改方法、`len`/`clone`，以及 `Heap[T].by(...)` 的通用元素和保存捕获环境已进入自举编译器。元素可含 String、用户 Drop、借用 str、动态接口 Box，并沿用字段、Vec/Optional/Map 组合、泛型替换和返回值的共同类型/拥有权机制。Rust stage0 与 runtime 未改动。
+
+**Deque。** 复用冻结 runtime 的环形缓冲区，push 转移拥有权，pop 返回拥有型 Optional 并清空原槽位，clone 按逻辑顺序深拷贝，析构按逻辑逆序释放尚存元素。空构造是显式 API，不代表语言默认值；`take(&deque)` 为 E0405。无直接索引、切片、for 遍历或公开 reserve 方法，后者按 stage0 报 U0001。
+
+**Heap 与保存环境。** 元素不再限定 `(String, int)`；比较闭包支持类型标注、表达式/块正文及普通函数调用，bool true 表示左元素先出。Copy 捕获在构造时复制，拥有型捕获移动进 ctx，随后使用原变量为 E0402；回调的元素参数和捕获只读。任何携带借用的捕获为 E0307，包含 str、Vec[str]、引用；这与元素可携带借用是两条独立规则。环境由已有 `liftClosure` 生成普通函数和适配器，ctx 随 Heap 移动；析构先逆序释放元素，再逆序释放捕获与 ctx。捕获已转移但后续表达式 try/return 提前退出时，由已登记的 Heap 临时值清理。Heap 的 clone/default 仍分别为 E0001/E0405。原先无捕获的 tuple 专用路径保留，已接受原稿的生成 C 不变。
+
+**接收者与借用。** Call 返回 `&inout` 可以直接作为修改方法接收者，只求值一次，并保留真实 owner 来源；该路径同时修复 Vec/String/Map 的相关方法。普通具名集合仍允许 `q.pushBack(q.len())` 两阶段读取，索引位置或已有独占引用在参数求值期间保护 owner。`pick(&lists).push(lists.len())` 为 E0403；临时引用的 root=-1 不再与字面量错误地视为同一局部变量。Deque/Heap 借用元素沿用存储与弹出来源检查，同一外部字符串的多个合法视图可进入同一集合；活着的弹出视图继续保护源 owner。
+
+**合同。** 新增 31 项（run 12 / reject 18 / shared_unsupported 1）；7 个 batch48 Heap 原用例保持 ID、路径和源码字节，原位升级为 run。本批共 38 项合同，主清单 1891 项，已加入 POST_FREEZE_BATCHES。期望全部取自冻结 stage0；重点覆盖 wraparound、clone 独立性、Drop 顺序、捕获移动、部分构造、借用来源、索引/临时引用接收者及动态接口元素。最终门禁数字见下。
+
+**交付验证。** 源码与清单冻结后的唯一一次 Core 为 **125/125**、辅助 **13/13**，C 与二进制固定点通过；本批 38 项合同全部匹配 stage0，完整校准 **823/0/3**，原稿无子集越界、异常退出或超时。Rust-free 种子已更新且 current，种子构建的固定点及驱动自编译检查通过。生成 C **2,352,058 B**、二进制 **1,154,856 B**；共享主机采样不作性能趋势结论。
+
+**语料增量。** 622 个原稿与 interface72 最终编译器比较，原先接受的 330 项退出码、诊断和生成 C 均不变。新增 6 个路径：`benchmarks/small-c-v1/deque_ring.yv`、`compiler/tests/p0/run_collection_drops.yv`、`run_collection_returns.yv`、`run_index_two_phase_defaults.yv`，以及 `experiments/coldstart-2026-11-21/yavo/T01.yv`、`experiments/coldstart-2026-11-21-r4/yavo/T01.yv`。collection_drops/returns 的完整原稿运行输出与 stage0 相同，分配检查通过。`run_collections.yv` 已推进到 scope 并发阻塞。
+
+**覆盖与剩余。** stage0 接受集合仍为 394，自举接受 **330 → 336/394**，独立源码/模块图 **180 → 186/224**。剩余 **58** 个首错：并发 **45**（std/sync 29、scope 16），泛型类型的方法 **3**，Send/Sync 能力组合 **3**；另 7 项各 1 为 Map Id 键、Arena、Map str 键、索引 inout 实参、map 字面量、Set[str]、切片元素类型。Deque 与 Heap 泛化不再是原稿首错。
+
+**范围与证据。** 源码和清单冻结后只运行一次最终 Core，选择语义骨架与本批变更；基线为已验证的 `a293180d`，Full 升级规则与 legacy batch=58 保持不变。本批没有新开活受试者，也没有重跑第五轮固定 24 份提交或独立 Rust 测试矩阵；Rust 回归由必需 CI 作业执行。紧凑记录为 [collections73-delivery-2026-12-03.json](compiler/validation/collections73-delivery-2026-12-03.json)，本机证据在 `compiler/target/ci/collections73/` 与 `compiler/target/collections73*/`。
+
+**提交与 CI。** 本机门禁已完成，实现提交与三平台 CI 结果在推送后回填。
+
+**下一批。** 优先接通泛型 struct 的普通方法：原稿阻塞为 `compiler/tests/modules/basic/main.yv`、`compiler/tests/p0/run_generics.yv` 和 `experiments/coldstart-2026-11-19/programs/T09.yv`。按接收者实例化 owner 的类型环境并复用现有函数实例缓存；方法自己的类型参数、泛型类型声明 Drop/Eq/Ord/interface 仍按冻结 stage0 的边界处理。并发与 Send/Sync 留作联合实现，避免只放开语法而缺失线程安全能力检查。

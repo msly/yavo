@@ -1,0 +1,20 @@
+use std/collections
+fn index(count: inout int) -> int { count += 1
+    return 0 }
+fn main() {
+    var queues: Vec[Deque[int]] = []
+    queues.push(Deque[int]{})
+    var count = 0
+    queues[index(&count)].pushBack(4)
+    queues[0].pushFront(2)
+    println("${queues[0].popFront() ?? 0} ${queues[0].popBack() ?? 0} ${count}")
+    var heaps: Vec[Heap[int]] = []
+    heaps.push(Heap[int].by((a, b) => a < b))
+    heaps[index(&count)].push(8)
+    heaps[0].push(3)
+    println("${heaps[0].pop() ?? 0} ${heaps[0].pop() ?? 0} ${count}")
+    var ordinary = Heap[int].by((a, b) => a < b)
+    ordinary.push(ordinary.len())
+    ordinary.push(ordinary.len())
+    println("${ordinary.pop() ?? -1} ${ordinary.pop() ?? -1}")
+}

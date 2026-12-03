@@ -1,0 +1,18 @@
+use std/collections
+interface Key { fn key(self) -> int }
+struct Record: Key {
+    n: int
+    name: String
+    fn key(self) -> int { return self.n }
+}
+fn main() {
+    var q = Deque[Box[Key]]{}
+    q.pushBack(Box(Record{n: 7, name: "seven".toString()}))
+    q.pushFront(Box(Record{n: 2, name: "two".toString()}))
+    var copy = q.clone()
+    if let item = copy.popFront() { println(item.key()) }
+    let context: Box[Key] = Box(Record{n: 10, name: "context".toString()})
+    var h = Heap[Box[Key]].by((a, b) => a.key() + context.key() < b.key() + context.key())
+    while let item = q.popBack() { h.push(item) }
+    while let item = h.pop() { println(item.key()) }
+}

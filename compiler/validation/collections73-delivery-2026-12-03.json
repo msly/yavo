@@ -1,0 +1,253 @@
+{
+  "schema": "yavo-selfhost-feature-delivery/1",
+  "batch": "collections73",
+  "stage_b_batch": 14,
+  "date": "2026-12-03",
+  "baseline_commit": "a293180d8656c2b447d6bb38cb80a85b46c1c38c",
+  "sources": {
+    "selfhost/codegen.yv": "694adf79e1ddb2c0632e019daacbca8bf49c4eb51ab750bf5f962e511d2f9da7",
+    "selfhost/digest.yv": "e7c6a6a496bbdcdee401f897032ee9447f1b7f9982e23c1bf9f7e124f4cb68d7",
+    "selfhost/driver.yv": "01f543793f2bce65c2bf04aca0e463a894d1d9336feb0d96b55c335bec647464",
+    "selfhost/lexer.yv": "c6d4e422bde381d1a187ce16eb70f9e7bd4d30dbd05740308d984c9bbf1cf1a1",
+    "selfhost/lexer_test.yv": "1eb1a90a5b8c10fa60fd98c9ecee0bc7994a45108e68ec8acd5062ceb32bfd7b",
+    "selfhost/main.yv": "fcf554007b4dda50dcc0d7ef3e4c57b234878ca0352161a5055fa6001a203be5",
+    "selfhost/model.yv": "a4a5f25a7f1cd9b11c7ca5501ea1ef095e1870b1bb832c1059e80384d9081b5b",
+    "selfhost/parser.yv": "f9abd976d56db6ec62d940ae50045f36d50214847daa9c52d61a0ac6be1d8806",
+    "selfhost/runtime_source.yv": "21a5f8f7d558d7c6570b2525d4525ede1d75d64e58371b8c8589315d2a18e754",
+    "selfhost/support.yv": "12a4b08856d7b8f1203e95f2d92639a6de7c3be56d35ad964cb0f526868197ce",
+    "selfhost/types.yv": "1e7c1dac5a821848bf1478b38344492d6a877ac5b46174107a047b891059ba83",
+    "selfhost/tests/cases.json": "0aec51648c4d0372369d1710c4d12c82d22828292f2346b78766dedeebae4beb",
+    "tools/ci/validation-policy.json": "15f1d1a719acd08c8abb6fc587a3a647e6c73040b21237437dc5136a29a71dd1",
+    "selfhost/calibrate_subset.py": "879f6e479295f8129dc2494a7f3e4a31a06c23e39b9eeaefbd9cec94503695f4"
+  },
+  "stage0_sha256": "f07a630f14ef9896a3c6c6195deb921a0b48293ac0ae1280b2ee7e106cab3c01",
+  "rust_stage0_and_runtime_changed": false,
+  "contracts": {
+    "new": {
+      "total": 31,
+      "run": 12,
+      "reject": 18,
+      "shared_unsupported": 1
+    },
+    "promoted_existing_run": 7,
+    "total": 38,
+    "kinds": {
+      "run": 19,
+      "reject": 18,
+      "shared_unsupported": 1
+    },
+    "oracle": "frozen stage0",
+    "final_core_matches": 38,
+    "manifest_total": 1891,
+    "ids": [
+      "batch48_heap_int_element",
+      "batch48_heap_string_element",
+      "batch48_heap_copy_tuple_element",
+      "batch48_heap_captured_comparator",
+      "batch48_heap_block_comparator",
+      "batch48_heap_user_call_comparator",
+      "batch48_heap_owned_capture",
+      "collections73_reject_capture_after_move",
+      "collections73_reject_capture_borrowed_owned",
+      "collections73_reject_capture_consuming",
+      "collections73_reject_capture_mutation",
+      "collections73_reject_capture_ref",
+      "collections73_reject_capture_str",
+      "collections73_reject_capture_vec_str",
+      "collections73_reject_deque_borrow_conflict",
+      "collections73_reject_deque_default",
+      "collections73_reject_deque_fields",
+      "collections73_reject_deque_inout_borrow",
+      "collections73_reject_heap_clone",
+      "collections73_reject_heap_default",
+      "collections73_reject_heap_inout_borrow",
+      "collections73_reject_indexed_reservation",
+      "collections73_reject_missing_import",
+      "collections73_reject_readonly_deque",
+      "collections73_reject_unknown_deque_method",
+      "collections73_run_deque_borrow_generic",
+      "collections73_run_deque_drop",
+      "collections73_run_deque_owned",
+      "collections73_run_deque_ring",
+      "collections73_run_heap_borrow_generic",
+      "collections73_run_heap_drop",
+      "collections73_run_heap_owned_capture",
+      "collections73_run_heap_scalar_block",
+      "collections73_run_indexed_receivers",
+      "collections73_run_interface_elements",
+      "collections73_run_partial_cleanup",
+      "collections73_run_temporary_receivers",
+      "collections73_reject_temporary_receiver_conflict"
+    ]
+  },
+  "core": {
+    "status": "passed",
+    "passed": 125,
+    "failed": 0,
+    "total": 125,
+    "checks_passed": 13,
+    "checks_failed": 0,
+    "checks_skipped": 0,
+    "achieved": "self-hosted-fixed-point",
+    "case_counts": {
+      "panic": 10,
+      "reject": 35,
+      "run": 77,
+      "shared_unsupported": 3
+    },
+    "receipt": {
+      "path": "compiler/target/ci/collections73/receipt.json",
+      "sha256": "e32f94bf30d0720feae93e1a5ce1379f183971e24c324605106c3e6bc3e374ba"
+    },
+    "inputs_unchanged": true
+  },
+  "original_corpus": {
+    "diff": {
+      "programs": 622,
+      "accepted_by_old": 330,
+      "regressions": [],
+      "regression_count": 0,
+      "changed_rejections": [
+        "compiler/tests/p0/errors_index_methods.yv",
+        "compiler/tests/p0/run_collections.yv",
+        "history/v0.4/yavo-tests/check/T-O5.yv",
+        "history/v0.4/yavo-tests/fix/T-V3.yv",
+        "history/v0.5/yavo-tests/check/T-O5.yv",
+        "history/v0.5/yavo-tests/fix/T-V3.yv",
+        "yavo-tests/check/T-O5.yv",
+        "yavo-tests/fix/T-V3.yv"
+      ],
+      "changed_rejection_count": 8,
+      "newly_accepted": [
+        "benchmarks/small-c-v1/deque_ring.yv",
+        "compiler/tests/p0/run_collection_drops.yv",
+        "compiler/tests/p0/run_collection_returns.yv",
+        "compiler/tests/p0/run_index_two_phase_defaults.yv",
+        "experiments/coldstart-2026-11-21/yavo/T01.yv",
+        "experiments/coldstart-2026-11-21-r4/yavo/T01.yv"
+      ],
+      "newly_accepted_count": 6,
+      "seconds": {
+        "old": 0.98,
+        "new": 0.97
+      }
+    },
+    "diff_compilers": {
+      "old": "compiler/target/ci/interface72/run-3jrudu36/stages/stage2/yavo-selfhost",
+      "new": "compiler/target/collections73/yavo-candidate3",
+      "candidate_sha256": "83fa2cb9745a0a9c23e89eeaba33e833def6d4ee0b5c224bd8e3949b56f6a50d"
+    },
+    "coverage": {
+      "sources": 622,
+      "stage0_accepted": {
+        "paths": 394,
+        "unique_entry_bytes": 224,
+        "unique_module_graphs": 224
+      },
+      "selfhost_accepted": {
+        "paths": 336,
+        "unique_entry_bytes": 186,
+        "unique_module_graphs": 186
+      },
+      "stage0_rejected": 228,
+      "blocked": {
+        "paths": 58,
+        "unique_entry_bytes": 38,
+        "unique_module_graphs": 38
+      },
+      "analysis_complete": 394,
+      "unresolved_semantics": 58,
+      "accepted_profile_false_positive_paths": 155
+    },
+    "remaining_first_blockers": {
+      "concurrency": 45,
+      "methods on generic types": 3,
+      "Send/Sync capability combination": 3,
+      "Map Id keys": 1,
+      "Arena": 1,
+      "Map str keys": 1,
+      "indexed inout argument": 1,
+      "Map literals": 1,
+      "Set str elements": 1,
+      "slice element type": 1
+    },
+    "runtime_originals": [
+      {
+        "source": "compiler/tests/p0/run_collection_drops.yv",
+        "sha256": "8a31a3c84efc673fa73a2bb9ff18f11f30a83249145d8785f512e56b3a05ca7b",
+        "okay": true,
+        "runs": [
+          {
+            "label": "stage0",
+            "exit": 0,
+            "stdout": "before early drop\ndrop early\ndrop elem b\ndrop elem a\ndrop retained\ndrop tuple two\ndrop tuple one\nend\ndrop queued\ndrop cap 2\ndrop cap 1\n",
+            "stderr": ""
+          },
+          {
+            "label": "candidate",
+            "exit": 0,
+            "stdout": "before early drop\ndrop early\ndrop elem b\ndrop elem a\ndrop retained\ndrop tuple two\ndrop tuple one\nend\ndrop queued\ndrop cap 2\ndrop cap 1\n",
+            "stderr": ""
+          }
+        ]
+      },
+      {
+        "source": "compiler/tests/p0/run_collection_returns.yv",
+        "sha256": "a6cfd5e5d91405e3c29ee28c3416c4f32d0a6bf43d659ab5008c55ce01a1a384",
+        "okay": true,
+        "runs": [
+          {
+            "label": "stage0",
+            "exit": 0,
+            "stdout": "collection returns ok\n",
+            "stderr": ""
+          },
+          {
+            "label": "candidate",
+            "exit": 0,
+            "stdout": "collection returns ok\n",
+            "stderr": ""
+          }
+        ]
+      }
+    ]
+  },
+  "calibration": {
+    "passed": 823,
+    "failed": 0,
+    "skipped": 3
+  },
+  "seed": {
+    "current": true,
+    "rust_free_fixed_point": true,
+    "checks": {
+      "c1_equals_c2": true,
+      "s1_equals_s2": true,
+      "s1_run_hello": true,
+      "driver_built_compiler_reproduces_c1": true
+    },
+    "c_sha256": "70a311a0a0f7311c9db7168fbae5bfb4c0af74829181450dc294e8b2b30593b9",
+    "manifest_sha256": "d28b273cafd544b3702098e262b1ae35fa26c3cfc850e7a613c5236ea795dc2a",
+    "compiler_sha256": "6fb96db322b5707f5ce1047c7a4e5a3de351f770855ffdfa5bebc14b8c470784"
+  },
+  "size": {
+    "generated_c_bytes": 2352058,
+    "binary_bytes": 1154856
+  },
+  "verification_scope": {
+    "core_runs": 1,
+    "new_live_subjects": 0,
+    "fixed_24_submission_replay_repeated": false,
+    "rust_test_suites": "required CI only; Rust implementation unchanged",
+    "focused_rechecks": [
+      "run_deque_borrow_generic",
+      "run_heap_borrow_generic",
+      "run_temporary_receivers",
+      "reject_temporary_receiver_conflict"
+    ],
+    "final_candidate_inputs_frozen": true
+  },
+  "ci": {
+    "status": "not_started"
+  }
+}

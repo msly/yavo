@@ -1,0 +1,27 @@
+use std/collections
+struct Work { q: Deque[String], h: Heap[String], text: String, counts: Map[int, int] }
+fn queue(work: inout Work) -> &inout Deque[String] of work { return &work.q }
+fn heap(work: inout Work) -> &inout Heap[String] of work { return &work.h }
+fn label(work: inout Work) -> &inout String of work { return &work.text }
+fn tally(work: inout Work) -> &inout Map[int, int] of work { return &work.counts }
+fn main() {
+    var work = Work{q: Deque[String]{}, h: Heap[String].by((a, b) => a < b),
+        text: "hello".toString(), counts: [:]}
+    queue(&work).pushBack("z".toString())
+    queue(&work).pushFront("a".toString())
+    let first = queue(&work).popFront() ?? "missing".toString()
+    heap(&work).push(first)
+    let second = queue(&work).popBack() ?? "missing".toString()
+    heap(&work).push(second)
+    let alias: &inout Deque[String] = queue(&work)
+    alias.pushBack("alias".toString())
+    println(alias.popBack() ?? "missing".toString())
+    println(heap(&work).pop() ?? "missing".toString())
+    println(heap(&work).pop() ?? "missing".toString())
+    println(queue(&work).len())
+    label(&work).push("!")
+    println(work.text)
+    tally(&work).set(1, 4)
+    tally(&work).update(1, 0, (n) => n + 2)
+    println(work.counts.getCopy(1) ?? 0)
+}

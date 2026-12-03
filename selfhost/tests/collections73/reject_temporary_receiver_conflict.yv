@@ -1,0 +1,7 @@
+fn pick(lists: inout Vec[Vec[int]]) -> &inout Vec[int] of lists {
+    return &lists[0]
+}
+fn main() {
+    var lists: Vec[Vec[int]] = [[1], [2]]
+    pick(&lists).push(lists.len())
+}

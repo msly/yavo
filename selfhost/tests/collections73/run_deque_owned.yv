@@ -1,0 +1,18 @@
+use std/collections
+struct Queue { values: Deque[String] }
+fn transfer[T](value: sink Deque[T]) -> Deque[T] { return value }
+fn main() {
+    var q = Deque[String]{}
+    for n in 0..25 { q.pushBack(format("word ${n}")) }
+    for n in 0..13 { assert((q.popFront() ?? "missing".toString()) == format("word ${n}")) }
+    for n in 25..55 { q.pushBack(format("word ${n}")) }
+    var other = q.clone()
+    other.pushFront("front".toString())
+    println(other.popFront() ?? "missing".toString())
+    println(q.popBack() ?? "missing".toString())
+    println(other.popBack() ?? "missing".toString())
+    var boxed = Box(Queue{values: transfer(q)})
+    boxed.values.pushFront("boxed".toString())
+    println(boxed.values.popFront() ?? "missing".toString())
+    println("${boxed.values.len()} ${other.len()}")
+}

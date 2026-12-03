@@ -28,7 +28,7 @@ subset of the stage0 language that the compiler itself implements (see
 [decision 20–24](../docs/decisions.md)). It is not yet the default compiler:
 stage0 accepts far more of the language (general owned Optionals,
 mutable/reference iteration, generic methods, broader Map/Set APIs,
-stored or escaping closures and threads).
+first-class closure values and threads).
 Batch 49 adds a native ordinary `build`/`run` entrypoint in Yavo, using the
 already-installed locked backend and an embedded runtime header. Seven public
 system interfaces cover environment values, host identity, temporary directories,
@@ -725,21 +725,22 @@ diagnostic data and multi-error recovery remain future work.
 
 | Area | Implemented |
 | --- | --- |
-| Files | Source modules via leading `use a`, `use a/b`, `use a/{b, c}`; per-file imports and top-level `pub`, cyclic imports, qualified functions and original source locations; standard fs/io/os/process imports and the supported std/collections Heap API; standard/user import alias conflicts are E0011; required entry `fn main()` |
+| Files | Source modules via leading `use a`, `use a/b`, `use a/{b, c}`; per-file imports and top-level `pub`, cyclic imports, qualified functions and original source locations; standard fs/io/os/process imports and the supported std/collections Deque and Heap APIs; standard/user import alias conflicts are E0011; required entry `fn main()` |
 | Types | `i8`/`i16`/`i32`/`i64`/`u8`/`u16`/`u32`/`u64` (`int` is `i64`, `byte` is `u8`), `bool`, borrowed `str`, owned `String`, supported scalar/str/String/named vectors and `Vec[Vec[int]]`, unit return; nominal structs, Copy/owned user enums, four nominal standard Error enums, prelude Utf8Error and Ordering, flat tuples including String, supported `T ! E` results, and Optional scalar/String/named/flat-tuple payloads |
 | String | Empty construction, str.toString, len, clone, push, output, String/str comparison, UTF-8/NUL; byte indexing; startsWith/endsWith/contains/find/split/parseInt/trim/lines/fields; `toLower`/`toUpper` (ASCII and Unicode case mapping, new `String`) |
 | Vec | Typed empty construction, empty/nonempty literals including Vec[byte] and Vec[Vec[int]], len, consuming push, reserve, recursive clone/drop; stable in-place int/str/String and user Ord sort; slice `toVec` of Copy elements; `join` on text elements and `contains` on integer/bool/byte/text elements (Vec, slices and `os.args()`); range slices `v[a..b]`; pop for supported Copy or owned String/named elements; checked Copy reads/writes and nested-int-vector places; expression-local owned-element access and the restricted slice-parameter aliases described below |
 | Map | Map[K, V] with K String or an integer type (int, i8, i16, i32, byte/u8, u16, u32, u64) and Copy values (all numeric scalars, bool, byte) or owned values (String, Vec, Set, nested Map, named structs/enums, flat tuples); contextual [:], consuming set (replaced values are dropped), has/get/getMut/remove/len/clone, getCopy for Copy values, locals/parameters/returns/fields and read-only two-binding traversal; non-empty literals are U0001 |
 | Set | Set[String] and Set[<integer>], empty []/[:]/Set[String]{}/Set[int]{}, add (consuming for String), has/remove, len/clone; locals, parameters, returns, fields and Result payloads; read-only `for x in s` in insertion order |
-| Heap | `Heap[(String, int)].by((a, b) => expression)` after `use std/collections`; pure capture-free comparator, consuming push, owning pop, len, whole-value moves and recursive cleanup; locals, ordinary/sink/inout parameters and returns |
-| Aggregates | Forward/nested fields, construction, reads and mutable struct fields; Copy values or owned String/Vec/Map/Set/named fields; constant struct defaults and empty aggregates; by-value cycles rejected |
+| Deque | `Deque[T]{}` after `use std/collections`; pushFront/pushBack consume elements, popFront/popBack transfer `?T`, len, recursive clone/drop and ring-buffer wraparound; supported borrowed/owned elements, generic functions, fields and indexed collection receivers |
+| Heap | `Heap[T].by((a, b) => ...)` after `use std/collections`; typed/untyped expression or block comparators, Copy snapshots and moved owned captures, consuming push, owning pop, len, whole-value moves and recursive element/environment cleanup; locals, ordinary/sink/inout parameters, fields and returns |
+| Aggregates | Forward/nested fields, construction, reads and mutable struct fields; Copy values or owned String/Vec/Map/Set/Deque/Heap/named fields; constant struct defaults and empty aggregates; by-value cycles rejected |
 | Tuples | Flat int/byte/bool/String/non-owning named elements; left-to-right construction and ownership transfer, numeric projection, locals, arguments, returns, whole-value assignment/inout and Optional payloads; bounded structural signatures |
 | Enums | User enums with zero, one or multiple Copy/owned payload fields; qualified/context-inferred cases, positional/named/mixed arguments evaluated in source order, nominal type checks, recursive display and shared nested match; zero-payload enums support equality/inequality, payload enums need an explicit Eq/Ord protocol for comparison |
 | Literals | Decimal, hexadecimal, binary and octal integers with supported separators, decimal `f64`/`f32` literals (fraction and/or exponent), including negative `INT64_MIN`; contextual byte-range integers, single-quoted ASCII byte literals and seven escapes, booleans, unit, non-interpolated UTF-8 strings with supported escapes and NUL; vector literals with contextual or first-element type inference |
 | Functions | Typed parameters and supported return types, forward calls and recursion; ordinary owned parameters borrow read-only; sink parameters take ownership of supported owning types while Copy inputs remain copies; inout with `&variable`/`&variable.field`; borrowed str/Vec[str]/slice returns require `of` sources and cannot name sink parameters |
 | Methods | `fn` members of non-generic structs and enums (`pub fn` for export): `self` (read-only), `inout self`, `sink self` and static functions; `recv.m(args)` and `Type.f(args)` (also `module.Type.f(args)`), `self` as a reserved word inside methods; user methods win over builtin names; an `inout self` receiver is reserved two-phase while the arguments run (reads allowed, writes/views into it are E0403); generic methods, methods of generic types and concrete indexed `inout` receivers are U0001; dynamic indexed `inout` receivers are E0014 |
 | Floats | `f64` and `f32`: decimal literals with `.digit` and/or an exponent (an integer literal takes the float type of its context or neighbour), `+ - * /`, unary minus, IEEE comparisons, `+= -= *= /=`, conversions `f64(x)`/`f32(x)`/`int(f)`/`i8(f)` (float to integer truncates and panics P-FLOAT-CONVERT when NaN or out of range), `min`/`max`/`abs`, `${x}` and `${x:.N}`, `std/math` (`sqrt floor ceil round pow`, `math.pi`, `math.e`), `s.parseFloat()` as `?f64`, floats in struct/enum fields, defaults, Vec, slices, parameters and returns; `%`, bit operations, mixed int/float operands and `f32` with `f64` are E0001, floats as Map keys, Set elements, `sort`/`contains` or `T: Ord` are E0501; same-precision `totalCmp` returns Ordering and supports float sorting through `sortBy` |
-| Closures | Closure literals `(a, b) => expr`, `(a: T) => { ... }` as the argument of `v.sortBy(...)`, `m.update(key, init, ...)` and `Heap.by`; typed or untyped parameters, expression or block bodies, read-only captures of outer locals; `sortBy` is a stable sort whose closure says whether `a` goes before `b`, including `a.totalCmp(b) == .Less`; `Map[String, int/bool/byte].update` starts a missing key at `init` and then applies the closure; stored, returned, passed-by-name and escaping closures and closures that rebind a captured name are U0001 |
+| Closures | Closure literals `(a, b) => expr`, `(a: T) => { ... }` as the argument of `v.sortBy(...)`, `m.update(key, init, ...)` and `Heap.by`; typed or untyped parameters, expression or block bodies, read-only captures of outer locals (borrowed by sortBy/update, saved by Heap.by with Copy snapshots and owned moves); `sortBy` is a stable sort whose closure says whether `a` goes before `b`, including `a.totalCmp(b) == .Less`; `Map[String, int/bool/byte].update` starts a missing key at `init` and then applies the closure; first-class stored/returned/passed-by-name closure values and bodies that redeclare an outer captured name are U0001 |
 | Comparison protocols | Explicit `Eq`/`Ord` on non-generic structs and enums, checked `eq`/`cmp` signatures, comparison operators, generic Eq/Ord function bounds and stable `Vec[T].sort()` for user Ord; `Self` in method parameter, result and local type annotations; builtin Ordering has `.Less`, `.Equal`, `.Greater`, equality, match and display; generic protocol declarations remain U0001 |
 | User interfaces | Nominal method sets on non-generic structs/enums, concrete Box erasure to `Box[I]`, readonly/inout/sink dynamic self, owned/inout arguments, borrowed/Box/Result returns, Vec/Optional/Map composition, container clone/drop, qualified public modules and ordinary generic `T: I` function bounds; Send/Sync capability combinations and concurrency remain U0001 |
 | Results | User-function `T ! E` and complete Results from the ten supported fallible standard calls; contextual `ok(value)`/`err(error)`, implicit success wrapping, `try`, terminating `catch name { ... }`/`catch _ { ... }`; standard Error/Utf8Error and supported owned String/Vec/Map/Set/struct payloads, with cleanup on propagation |
@@ -762,7 +763,8 @@ functions allow `return` or `return ()`. The parser bounds syntactic nesting
 at 128 and expression lowering at 256; exceeding either returns `U0001`.
 
 Aggregate fields may hold int, byte, bool, String, supported vectors/Maps/Sets,
-user enums, standard Error/Utf8Error values or nested structs. Optional/Tuple/Result/Heap fields remain outside the supported layouts. Borrowed `str` fields are rejected with E0301;
+Deque/Heap values, user enums, standard Error/Utf8Error values or nested structs.
+Optional/Tuple/Result fields retain their separately documented layout boundaries. Borrowed `str` fields are rejected with E0301;
 unit fields remain outside this subset. Struct equality/printing/clone and enum ordering are
 rejected consistently with stage0. Explicit constructor fields are evaluated
 in source order. Bare enum cases use annotation/parameter/return/field/
@@ -959,6 +961,88 @@ expression, expression suffix, type, item, `std/...` module, Map value type and
 every method site), so a rejected program names what to rewrite. Fixture cases
 may pin this with a `message` substring that `bootstrap.py` checks on the
 candidate's first diagnostic.
+
+### Deque and saved Heap comparators (phase B batch 14, collections73)
+
+`use std/collections` enables `Deque[T]` and `Heap[T]` for supported non-unit
+element types. Both own their stored elements and compose with existing generic
+functions, fields, Box projections and collection ownership. Elements may carry
+borrows; their sources travel through insertion, pop and returned collections.
+
+| Collection | Construction | Operations | Ownership |
+| --- | --- | --- | --- |
+| `Deque[T]` | `Deque[T]{}` | `pushFront`, `pushBack`, `popFront`, `popBack`, `len`, `clone` | Push consumes T; pop transfers T in `?T`; clone recursively copies eligible elements |
+| `Heap[T]` | `Heap[T].by((a, b) => ...)` | `push`, `pop`, `len` | Push consumes T; pop transfers T in `?T`; Heap has no clone operation |
+
+Deque uses the existing ring-buffer runtime: front removal advances the logical
+head, and growth preserves logical order across wraparound. Its drop helper
+visits live elements in reverse logical order, then releases storage. Clone
+walks logical order into independent storage. Deque constructor fields are
+E0001. Runtime capacity helpers do not add public methods: `q.reserve(...)`
+remains U0001. Neither collection has a language default for `take(&collection)`
+(E0405); internal zeroed moved values are only lifecycle representations.
+
+Heap comparison closures accept typed or untyped parameters, expression or block
+bodies, and calls through the ordinary expression checker. Parameters and
+captures are read-only inside the callback. The closure returns bool: true means
+the first element goes before the second; T need not implement Ord.
+
+Unlike the synchronous callbacks of `sortBy` and `Map.update`, `Heap.by` stores
+its environment for the lifetime of the Heap. Copy captures are snapshots;
+owned captures move into the saved environment at construction. Later use of a
+moved capture is E0402, moving a read-only owned parameter into the environment
+is E0401, callback mutation is E0014, and callback consumption of an owned
+capture is E0401. A saved capture whose type carries any borrow is E0307,
+including str, Vec[str] or a reference even when the borrow refers to static
+text. This restriction concerns captures; Heap[str] elements remain supported.
+
+Heap destruction drops the current physical element array in reverse order,
+releases that storage, then drops captures in reverse order and releases the
+environment. A partially constructed Heap is a tracked owned temporary: if a
+later argument or tuple component exits through try/return, its environment is
+cleaned exactly once. Whole-Heap moves transfer both elements and environment.
+
+```yv
+use std/collections
+fn main() {
+    let context = "saved".toString()
+    var heap = Heap[String].by((a, b) => a.len() + context.len() < b.len() + context.len())
+    var queue = Deque[String]{}
+    queue.pushBack("work".toString())
+    if let word = queue.popFront() { heap.push(word) }
+    println(heap.pop() ?? "empty".toString())
+}
+```
+
+Writable named and field receivers retain two-phase argument rules, including
+`q.pushBack(q.len())` and `h.push(h.len())`. A collection located in a Vec element
+can use its modifying methods: the index is evaluated once and the enclosing
+Vec is protected during argument evaluation. An explicit call returning
+`&inout Deque[T]` or `&inout Heap[T]` can be used directly as a receiver; that
+reference is materialized once and retains its original owner sources. The same
+receiver path supports returned exclusive String and integer-key Map references
+for push, set and update. A temporary receiver that retains a borrow of an owner
+still excludes conflicting argument reads, such as
+`pick(&lists).push(lists.len())` (E0403).
+
+Borrowed elements retain existing lifetime checks. A live popped view still
+protects its owner (E0102); storing a borrowed element through an inout
+collection parameter is E0306. The stored-comparator and element-borrow rules
+remain distinct. General first-class closure values, closure-name shadowing
+unsupported by the existing closure checker, and Heap thread capabilities
+remain outside this batch. Direct indexing, slicing and for traversal of Deque
+or Heap are not stage0 APIs.
+
+The compact contract in `tests/collections73/` consists of 31 entry programs:
+twelve run, eighteen reject and one shared unsupported. It combines ring
+wraparound, clone independence, Drop order, generic and borrowed element flows,
+saved capture ownership, partial construction, indexed receivers, returned
+exclusive-reference receivers, and dynamic interface elements. Expected output
+and first diagnostic codes come from frozen stage0; all twelve oracle run cases
+pass allocation checks. Seven original batch48 Heap cases are promoted in place
+from unsupported to run, retaining their IDs, paths and source bytes. The batch
+therefore registers 31 new contracts plus seven promotions; the manifest has
+1,891 entries. Final validation results are recorded in HANDOFF section 51.
 
 ### User interfaces and dynamic Box dispatch (phase B batch 13, interface72)
 
@@ -1302,7 +1386,8 @@ borrows the field; whole tuples can move, but a field does not implicitly move
 out of its owner. Drop releases owned String elements. Nested tuples, owned
 named elements, borrowed/container/Optional elements, tuple fields, Vec[tuple],
 tuple Results, general references and destructuring remain outside the subset.
-The supported Heap is the one tuple-container exception described below.
+The original tuple-only Heap support is described below; collections73 extends
+Deque and Heap to the supported non-unit element types.
 Unit element expressions are E0001. Tuple element writes are
 rejected (E0014 through an immutable root, otherwise E0001); comparison is E0501
 for matching tuple types and E0001 for different types; direct output is E0001.
@@ -1318,20 +1403,21 @@ those arguments is E0403. Read-only traversal of the inner vectors is supported.
 Other nested element types, a third vector level, persistent aliases of local
 owned vector elements and taking an indexed owned value remain U0001.
 
-`use std/collections` enables `Heap[(String, int)]`. Construction requires
-`.by((a, b) => expression)` with two untyped parameters and a boolean result.
-The expression may use its parameters, tuple projections, literals and supported
-unary/binary operators. Captures, calls, block bodies, typed parameters and
-general standalone closures remain U0001. Comparator inputs are read-only;
-constructing the Heap does not transfer their String fields.
+`use std/collections` enables `Heap[T]`. The original batch48 implementation
+accepted only `(String, int)` elements with a pure expression comparator;
+collections73 adds supported non-unit element types and saved typed/untyped
+expression or block comparison closures. Comparator inputs and captures are
+read-only during each invocation. Copy captures are copied at construction,
+owned captures move into the Heap's environment, and borrow-carrying captures
+are E0307. See the collections73 section for environment lifetime and receiver
+rules.
 
-`push` consumes one tuple; `pop` transfers one tuple into an owning Optional;
-`len` borrows the Heap. Remaining entries are recursively released on scope
-exit, normal function fallthrough and early exits. Heap locals, parameters,
-returns and whole-value moves are supported. Other Heap element shapes, fields,
-Result combinations, default construction without `.by` and additional Heap
-APIs remain unsupported. `Heap.clone()` is E0001 and matching-Heap comparison
-is E0501; these are invalid operations, not newly supported APIs.
+`push` consumes an element, `pop` transfers one in an owning Optional, and
+`len` borrows the Heap. Fields, generic functions, returned values and supported
+composite ownership use the common type/lifecycle machinery. Elements are
+released in reverse physical-array order before the saved environment.
+`Heap.clone()` remains E0001, `take(&heap)` is E0405, matching-Heap comparison is
+E0501, and construction still requires `.by(...)`.
 
 ### Fixed-width integers
 
@@ -1397,9 +1483,10 @@ Anything else in that position - a named function or a parenthesized closure -
 is E0001 as in stage0, and a stored closure (`let f = (x) => ...`) is U0001 in
 both compilers. Closures cannot be stored, returned or passed on.
 
-A closure may read outer locals. Each capture becomes a read-only parameter of the
-lifted C function; owned values (String, Vec, Map, structs with owned fields) are
-borrowed, never moved. The closure cannot assign a capture
+A closure may read outer locals. Each capture becomes a read-only parameter of
+the lifted C function. sortBy and Map.update borrow owned captures for their
+synchronous calls. Heap.by copies Copy captures and moves owned captures into
+a saved environment; a capture carrying any borrow is E0307. The closure cannot assign a capture
 (E0014), move an owned capture out (E0401) or use one that was already moved
 (E0402). The vector being sorted, or the map being updated, is exclusively
 borrowed while the closure runs, so naming it inside the closure is E0102.
@@ -1422,8 +1509,9 @@ the closure may not either (E0102). Integer overflow inside the closure panics
 exactly as outside. Map values of other types (String, Vec, f64) make `update`
 U0001.
 
-`Heap.by` keeps its earlier restriction: a capture-free, untyped, single
-expression comparator; block bodies and typed parameters stay U0001.
+`Heap.by` accepts expression/block bodies, typed/untyped parameters and saved
+Copy/owned captures under the collections73 contract above. First-class closure
+values and unsupported capture-name shadowing retain their existing boundary.
 
 `Ordering` and `totalCmp` were added in protocol70; they compose with the
 existing closure comparator without changing its bool return contract.
@@ -1512,9 +1600,11 @@ and transfers the last element into `some`. Capacity is retained. The returned
 Optional has no borrow back to the vector. Vec pop supports int/byte/bool,
 String and named enum/struct elements, including owned named values. A writable
 inner Vec[int] place of Vec[Vec[int]] may also pop an int; popping an entire
-inner Vec is outside the Optional payload shapes. Heap pop supplies the
-supported owning tuple Optional. Temporary receivers and
-other owned indexed places retain their existing U0001 boundaries.
+inner Vec is outside the separately documented Optional payload shapes.
+Heap.pop and Deque.popFront/popBack return the Optional of their supported
+element type. Collection methods accept the indexed collection and returned
+exclusive-reference receivers described in collections73; other temporary
+owned receivers retain their existing boundaries.
 
 `lhs ?? rhs` is right associative, binds more tightly than comparisons and
 less tightly than bitwise OR, and evaluates the RHS only when the LHS is none.
@@ -1544,7 +1634,8 @@ binding from a mutable source or temporary are U0001, matching stage0.
 Branch move/source joins and loop replays preserve these rules.
 
 `while let` supports Copy Optionals and temporary owning Optionals, including
-String/named values from `Vec.pop()` and tuples from `Heap.pop()`. Each iteration creates a fresh payload binding. The failed
+String/named values from `Vec.pop()` and supported element values from
+`Heap.pop()` and Deque pops. Each iteration creates a fresh payload binding. The failed
 match releases header temporaries; normal completion, continue, break and return
 release the current payload. Moving that payload clears its old owner, and
 replay creates a new binding rather than carrying the prior iteration's moved
@@ -1553,8 +1644,9 @@ state. Matching an existing owning Optional with while-let remains U0001.
 Jumping `?? return/break/continue` is accepted for a whole binding initializer
 or assignment RHS. Coalescing an owning Optional consumes the owned
 container and transfers either its payload or the lazily evaluated fallback.
-Vec/Map/Set/Heap/borrowed-str/unit payloads, nested Optional, Optional
-fields/container elements and Optional/Result combinations remain U0001.
+Vec/Map/Set/borrowed-str/unit payloads and other Optional compositions retain
+their separately documented boundaries; Heap/Deque payload ownership follows
+the shared collection rules in collections73.
 Optional comparison and direct printing remain outside the subset. Recursive
 `some(...)`/`none` patterns use the shared matcher described below.
 
@@ -1683,7 +1775,7 @@ into an owned value keep that owner unchanged while the binding is in scope.
 
 `name: sink T` uses the existing supported type shapes, including String,
 vectors (also Vec[Vec[int]]), structs, flat String tuples, supported Optional
-and Result values, Maps, Sets and Heap[(String, int)]. It adds an ownership
+and Result values, Maps, Sets, Deque[T] and Heap[T]. It adds an ownership
 mode, not new payload or container forms. Owning arguments move; Copy arguments
 remain copies and may be reused. A sink parameter is still a read-only binding.
 
@@ -1806,10 +1898,10 @@ The principal remaining U0001 boundaries are:
 | Area | Remaining boundary |
 | --- | --- |
 | Nested collections | Nested Vec shapes other than Vec[Vec[int]], including a third level; Vec[tuple/Optional/Result], unit elements, range slices of such nested elements, and pop whose element lies outside the admitted Optional payload types |
-| Aliases and places | Persistent local-Vec/temporary/Map-key/other-owned-foreach aliases; rebinding supported read-only aliases; owned indexed modification outside inner Vec[int] places; indexed inout/take, general explicit references and mutable pattern bindings |
-| Tuples and aggregate layout | Nested or borrowed/container/Optional tuple elements, owned named tuple elements, tuple fields/Result combinations, destructuring and general tuple containers other than the admitted Heap; aggregate fields with Optional/Tuple/Result/Heap payloads |
-| Owning Optionals | Vec/Map/Set/Heap/borrowed-str/unit payloads; nested Optional, fields, container elements and Result combinations; inferred named aliases of an existing owning payload; while-let over an existing owning Optional |
-| Heap and callbacks | Other element shapes, fields, Result combinations and unimplemented APIs; captures, calls or block/typed-parameter Heap comparator bodies; stored, returned or escaping closures, closures as arguments of anything but `sortBy`/`Map.update`/`Heap.by`, rebinding a captured name inside a closure, `Map.update` on non-int/bool/byte values |
+| Aliases and places | Persistent aliases of owned local-Vec elements/owned temporaries/Map keys/other-owned-foreach payloads; rebinding supported read-only aliases; indexed inout/take and user-method receiver restrictions; other explicit-reference and mutable-pattern limits described below. Indexed collection mutators and returned exclusive-reference collection receivers are supported by collections73 |
+| Tuples and aggregate layout | Nested or borrowed/container/Optional tuple elements, owned named tuple elements, tuple fields/Result combinations and destructuring outside their admitted shapes; aggregate fields with Optional/Tuple/Result payloads retain their separate limits; Deque/Heap element and field ownership is supported |
+| Owning Optionals | Vec/Map/Set/borrowed-str/unit payloads and other compositions retain their separately documented boundaries; inferred named aliases of an existing owning payload and while-let over an existing owning Optional; Deque/Heap payload ownership follows collections73 |
+| Collections and callbacks | Deque/Heap APIs not provided by stage0, Heap clone/default and Deque default; first-class stored/returned/passed-by-name closure values, closures as arguments of anything but `sortBy`/`Map.update`/`Heap.by`, redeclaring an outer captured name inside a closure, and separately documented Map.update limits; saved Heap captures carrying borrows are E0307 |
 | Broader language | Other collection APIs, imports after other items, Result fields/nesting, direct standard Error/Utf8Error Vec/Optional/tuple storage, qualified standard-error payload construction, arrow catch, generic methods and methods of generic types, generic structs declaring protocols, payload-less enum Drop, Send/Sync capability combinations and concurrency |
 | Text and numerics | Interpolation outside direct output/format arguments and format specifiers other than `:.N` on floats; integers, floats, radix literals, supported separators and Ordering/totalCmp are implemented; Ordering Ord retains the frozen-reference discrepancy described above |
 | Maps and Sets | Non-String keys, `Set` of other element types, non-empty map literals, mutable `&` iteration, values that carry borrows, `Map.update` on owned or float values |
@@ -1827,7 +1919,7 @@ The frontend remains a subset of the Rust implementation.
 | `lexer.yv` | UTF-8-aware tokens, escapes, source spans, newline termination; returns `Vec[Token] ! Diagnostic`; precise lexical ends and JSON-only source snapshots on file EOF |
 | `model.yv` | Copy AST nodes; child lists are ranges in shared Program pools |
 | `parser.yv` | Aggregate/function/statement/expression grammar, imports, slices, borrows, catch, contextual payload construction and recursive pattern nodes, unsupported boundaries |
-| `types.yv` | Resolved nominal/vector/Heap/Optional/flat tuple types within the stated shape limits, shared enum/Optional/Result variant descriptors, nominal standard errors and Utf8Error, bounded tuple signatures, Result pool, field/default checks, cycles/layout order and transitive ownership |
+| `types.yv` | Resolved nominal, shared unary vector/Deque/Heap, Optional and tuple types within the stated shape limits, shared enum/Optional/Result variant descriptors, nominal standard errors and Utf8Error, bounded tuple signatures, Result pool, field/default checks, cycles/layout order and transitive ownership |
 | `codegen.yv` | Places, borrowed/consuming values, Optional/Result wrapping and standard-call Results, user/error payload construction/display, recursive patterns and exhaustiveness matrices, lazy coalesce, propagation, inout/take/pop/sort, move-state joins, cleanup, loop replay and ordered C |
 | `driver.yv` | Native build/run options, pinned backend resolution, source-identity protection, explicit argv, stream/exit forwarding and temporary-file cleanup |
 | `runtime_source.yv` | Generated runtime-header bytes and pinned backend version for standalone native compilation |
@@ -1859,9 +1951,10 @@ build/run, first-error check JSON, standard error values and shared enum pattern
 provide separate SH-3 capabilities. The error test driver is not a new formal
 application.
 
-Remaining feature work includes Deque APIs, general Heap element types, generic
-methods and methods of generic types, payload-less enum Drop and generic types
-declaring protocols. Send/Sync capability combinations and concurrency remain
+Deque operations, generic Heap element types and saved comparison environments
+are delivered in collections73. Remaining feature work includes generic methods
+and methods of generic types, payload-less enum Drop and generic types declaring
+protocols. Send/Sync capability combinations and concurrency remain
 U0001. Select the next increment from the unchanged original programs and measure
 its actual acceptance gain, including any second blocker exposed after a
 first blocker is removed.

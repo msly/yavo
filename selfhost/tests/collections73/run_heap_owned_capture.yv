@@ -1,0 +1,16 @@
+use std/collections
+fn make(context: sink String) -> Heap[String] {
+    return Heap[String].by((a, b) => {
+        let width = context.len()
+        if a.len() == b.len() { return a < b }
+        return a.len() + width < b.len() + width
+    })
+}
+fn main() {
+    var h = make("stored environment".toString())
+    h.push("cccc".toString())
+    h.push("bb".toString())
+    h.push("aa".toString())
+    h.push("z".toString())
+    while let value = h.pop() { println(value) }
+}
