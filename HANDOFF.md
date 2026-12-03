@@ -789,7 +789,9 @@ YAVO_UPDATE_BASELINE=1 cargo test --locked --offline --test conformance   # 有�
 
 **阶段 C：活的受试者。** 4 个新开的冷启动子 agent 独立完成 T01–T12（编译器为冻结的 01614dc 种子编译器）：首次编译通过 42/48（排除 T06 为 42/44），最终契约全对 44/48（4 个失败全是 T06），非 T06 的修复轮数 2 次、均一轮解决。T06 要并发（`scope`/`spawn`），自举编译器没有，诊断点名了构造但没有可行的等价写法。详见 `docs/agent-regression.md`，小体积证据在 `experiments/repair-2026-12-03/`（大文件和中间产物没有提交）。偏差：启动提示里的绝对 `cwd` 被工具拒绝，三个会话在没有任何 lab 操作的情况下停住，更正为相对路径后继续（这三份的墙钟时间含等待，不作指标）；三个会话各有一两次把两个独立调用放进同一个工具块。
 
-**推迟。** 没有载荷的 `enum E: Drop`（要改 C 布局）、泛型 `Drop` 类型、`Eq`/`Ord`/接口协议名。第九批的 macOS 种子作业（无 runner 取消）仍需用户在 Actions 页面 “Re-run failed jobs”。
+**CI。** 提交 e69d00d，运行 47054658446：Validation tier、Linux/macOS/Windows 种子自举（macOS 这次分到了 runner，新种子逐字节复现）和 Native 三平台共 7 个作业成功，4 个照旧跳过。第九批自己的运行（47028095990）里被取消的 macOS 种子作业没有重跑；它的源码是 e69d00d 种子的一部分，已在 macOS 上随这一批验证。
+
+**推迟。** 没有载荷的 `enum E: Drop`（要改 C 布局）、泛型 `Drop` 类型、`Eq`/`Ord`/接口协议名。
 
 **语料现状（stage0 接受的 394 个原稿，selfhost 接受 310，拒绝 84，首个阻塞全部点名）。** 并发 44（`std/sync` 29 + `scope` 15）、接口 12（`item (interface)` 7 + `interfaces are outside` 5）、`Box` 8、`totalCmp` 4、`Deque` 3、`Heap` 泛化 3、块语句 2，另有 8 个各一（Map 键 `Id`、`Arena`、`inout` 实参、map 字面量、`Set[str]`、切片元素类型、`Map[str,..]`、方法）。
 
