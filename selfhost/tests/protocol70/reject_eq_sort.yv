@@ -1,0 +1,8 @@
+struct Key: Eq {
+    n: int
+    fn eq(self, other: &Key) -> bool { return self.n == other.n }
+}
+fn main() {
+    var xs = [Key{n: 1}, Key{n: 2}]
+    xs.sort()
+}

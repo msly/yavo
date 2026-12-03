@@ -1,0 +1,23 @@
+struct Item: Drop + Ord {
+    id: int
+    label: String
+    fn cmp(self, other: &Item) -> Ordering {
+        print("c${self.id}${other.id}|")
+        if self.id < other.id { return .Less }
+        if self.id > other.id { return .Greater }
+        return .Equal
+    }
+    fn drop(inout self) { print("d${self.label}|") }
+}
+fn make(id: int, label: str) -> Item {
+    print("m${label}|")
+    return Item{id: id, label: label.toString()}
+}
+fn main() {
+    println(make(1, "a") < make(2, "b"))
+    let x = make(3, "x")
+    let y = make(3, "y")
+    println(x == y)
+    println("${x.label} ${y.label}")
+    println(x != y)
+}

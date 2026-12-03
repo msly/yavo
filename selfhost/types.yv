@@ -43,6 +43,11 @@ pub struct Info {
     hasDrop: bool = false
     // The function instance of the user's `fn drop(inout self)`, set by codegen.
     dropFn: int = -1
+    // Declaration capabilities are available before function registration.
+    hasEq: bool = false
+    hasOrd: bool = false
+    eqFn: int = -1
+    cmpFn: int = -1
     file: int = 0
     public: bool = false
     template: bool = false
@@ -112,6 +117,7 @@ pub struct Registry {
     finishedRevision: int = -1
     builtinErrors: int = 0
     utf8Error: bool = false
+    userComparisons: bool = false
 }
 
 pub fn primitive(kind: BasicType) -> Type {
@@ -441,6 +447,7 @@ pub fn cType(t: Type) -> String {
     if t.kind == .String { return "yv_string".toString() }
     if t.kind == .StdError { return support.join2("sh_std_error_", support.decimal(t.decl)) }
     if t.kind == .Utf8Error { return "sh_utf8_error".toString() }
+    if t.kind == .Ordering { return "int64_t".toString() }
     if t.kind == .Vec || t.kind == .Args || t.kind == .Slice { return "yv_vec".toString() }
     if t.kind == .Map || t.kind == .Set { return "yv_map".toString() }
     if t.kind == .Heap { return "yv_heap".toString() }
@@ -541,6 +548,7 @@ pub fn describe(reg: Registry, ts: Vec[Token], t: Type) -> String {
     if t.kind == .String { return "String".toString() }
     if t.kind == .StdError { return standardErrorName(t.decl).toString() }
     if t.kind == .Utf8Error { return "Utf8Error".toString() }
+    if t.kind == .Ordering { return "Ordering".toString() }
     if t.kind == .Vec { return support.join3("Vec[", describe(reg, ts, element(reg, t)), "]") }
     if t.kind == .Heap { return support.join3("Heap[", describe(reg, ts, element(reg, t)), "]") }
     if t.kind == .Optional { return support.join2("?", describe(reg, ts, element(reg, t))) }
@@ -625,6 +633,7 @@ pub fn standardVariantCount(ty: Type) -> int {
 // adapters in codegen translate these semantic tags into the C representation.
 // Optional: none=0, some=1. Result: err=0, ok=1.
 pub fn variantCount(reg: Registry, ty: Type) -> int {
+    if ty.kind == .Ordering { return 3 }
     if ty.kind == .StdError { return standardVariantCount(ty) }
     if ty.kind == .Optional || ty.kind == .Result { return 2 }
     if ty.kind == .Named && reg.entries[ty.decl].kind == .Enum {
@@ -639,6 +648,12 @@ pub fn enumPayload(reg: Registry, ty: Type) -> bool {
 }
 
 pub fn variantByName(reg: Registry, ts: Vec[Token], ty: Type, nameToken: int) -> int {
+    if ty.kind == .Ordering {
+        if ts[nameToken].text == "Less" { return 0 }
+        if ts[nameToken].text == "Equal" { return 1 }
+        if ts[nameToken].text == "Greater" { return 2 }
+        return -1
+    }
     if ty.kind == .StdError { return standardVariant(ty, ts[nameToken].text) }
     if ty.kind == .Named && reg.entries[ty.decl].kind == .Enum {
         return variantIndex(reg, ts, ty.decl, nameToken)
@@ -674,6 +689,11 @@ pub fn variantField(reg: Registry, ty: Type, variant: int, index: int) -> Field 
 }
 
 pub fn variantName(reg: Registry, ts: Vec[Token], ty: Type, variant: int) -> String {
+    if ty.kind == .Ordering {
+        if variant == 0 { return "Less".toString() }
+        if variant == 1 { return "Equal".toString() }
+        return "Greater".toString()
+    }
     if ty.kind == .StdError {
         if variant == 0 { return "Utf8".toString() }
         if variant == 1 { return "Io".toString() }
@@ -721,6 +741,7 @@ pub fn patternType(reg: Registry, ts: Vec[Token], token: int) -> Type {
 // A user module named fs/io/os/process takes its own exported types. Standard
 // imports never bring the short name Error into scope, exactly as in stage0.
 pub fn builtinType(reg: Registry, ts: Vec[Token], token: int) -> Type {
+    if ts[token].text == "Ordering" { return primitive(.Ordering) }
     if ts[token].text == "Utf8Error" && ts[token + 1].text != "." {
         return primitive(.Utf8Error)
     }
@@ -1041,6 +1062,11 @@ pub fn boundSatisfied(reg: Registry, ts: Vec[Token], ty: Type, bound: int) -> bo
     let name = ts[bound].text.trim()
     if name == "Copy" { return isCopy(reg, ty) }
     if name != "Eq" && name != "Ord" { return false }
+    if ty.kind == .Ordering { return name == "Eq" }
+    if ty.kind == .Named {
+        let info = reg.entries[ty.decl]
+        if info.hasOrd || (name == "Eq" && info.hasEq) { return true }
+    }
     if isInteger(ty.kind) || ty.kind == .Bool || ty.kind == .Str || ty.kind == .String {
         return true
     }
@@ -1174,6 +1200,9 @@ fn resolveNamed(reg: inout Registry, p: Program, ts: Vec[Token], syn: TypeRef, e
     }
     if decl < 0 {
         let builtin = builtinType(reg, ts, syn.name)
+        if builtin.kind == .Ordering && (qualified || syn.applicationStart >= 0) {
+            lexer.fail(ts, syn.name, "E0010", "Ordering is an enum type without type arguments")
+        }
         if builtin.kind != .Unknown { return builtin }
         if ts[syn.name].text == "String" { return primitive(.String) }
         if ts[syn.name].text == "Vec" {
@@ -1477,11 +1506,13 @@ pub fn collect(p: Program, ts: Vec[Token]) -> Registry {
         if reservedType(ts[d.name].text) {
             lexer.fail(ts, d.name, "E0011", support.join3("'", ts[d.name].text, "' is a built-in name and cannot be redefined"))
         }
+        if d.hasEq || d.hasOrd { reg.userComparisons = true }
         if declaredIn(reg, ts, d.file, d.name) >= 0 {
             lexer.fail(ts, d.name, "E0011", support.join3("type '", ts[d.name].text, "' is already declared"))
         }
         reg.entries.push(Info{kind: d.kind, name: d.name, file: d.file, public: d.public,
-            source: i, template: d.genericCount > 0, trigger: d.name})
+            source: i, template: d.genericCount > 0, trigger: d.name,
+            hasEq: d.hasEq, hasOrd: d.hasOrd})
     }
     for d in p.types { checkTypeParameters(reg, p, ts, d.genericStart, d.genericCount) }
     for f in p.functions { checkTypeParameters(reg, p, ts, f.genericStart, f.genericCount) }

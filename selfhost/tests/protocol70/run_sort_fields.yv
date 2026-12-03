@@ -1,0 +1,25 @@
+struct Key: Ord {
+    n: int
+    label: String
+    fn cmp(self, other: &Key) -> Ordering {
+        if self.n < other.n { return .Less }
+        if self.n > other.n { return .Greater }
+        return .Equal
+    }
+}
+struct Bag { items: Vec[Key] }
+fn arrange(xs: inout Vec[Key]) { xs.sort() }
+fn main() {
+    var b = Bag{items: [
+        Key{n: 2, label: "x".toString()},
+        Key{n: 1, label: "a".toString()},
+        Key{n: 2, label: "y".toString()},
+        Key{n: 1, label: "b".toString()}
+    ]}
+    b.items.sort()
+    for k in b.items { print(k.label) }
+    println("")
+    arrange(&b.items)
+    for k in b.items { print(k.label) }
+    println("")
+}

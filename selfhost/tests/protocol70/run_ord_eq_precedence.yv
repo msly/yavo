@@ -1,0 +1,10 @@
+struct Key: Ord + Eq {
+    n: int
+    fn cmp(self, _other: &Key) -> Ordering { return .Equal }
+    fn eq(self, _other: &Key) -> bool { return false }
+}
+fn main() {
+    let a = Key{n: 1}
+    let b = Key{n: 2}
+    println("${a == b} ${a != b} ${a.eq(&b)} ${a.cmp(&b)}")
+}

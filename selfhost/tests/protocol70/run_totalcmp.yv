@@ -1,0 +1,14 @@
+fn main() {
+    let p: f64 = 0.0
+    let n: f64 = -0.0
+    let nan = p / p
+    let inf = 1.0 / p
+    println("${n.totalCmp(p)} ${p.totalCmp(n)} ${p.totalCmp(p)}")
+    println("${(-inf).totalCmp(-1.0)} ${inf.totalCmp(1.0)}")
+    println("${nan.totalCmp(nan)} ${nan == nan}")
+    let a: f32 = -0.0
+    let b: f32 = 0.0
+    let q: f32 = b / b
+    println("${a.totalCmp(b)} ${b.totalCmp(a)} ${q.totalCmp(q)}")
+    println("${f32(1.25).totalCmp(f32(2.5))} ${(2.5).totalCmp(1.25)}")
+}

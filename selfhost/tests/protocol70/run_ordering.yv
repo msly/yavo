@@ -1,0 +1,25 @@
+enum Wrap { V(order: Ordering) }
+fn name(o: Ordering) -> str of static {
+    match o {
+        .Less => return "lt"
+        .Equal => return "eq"
+        .Greater => return "gt"
+    }
+}
+fn identity(o: Ordering) -> Ordering { return o }
+fn main() {
+    let a: Ordering = .Less
+    let b = Ordering.Equal
+    let c = identity(.Greater)
+    println("${a} ${b} ${c}")
+    println("${name(a)} ${name(b)} ${name(c)}")
+    println("${a == .Less} ${b != .Greater} ${c == Ordering.Greater}")
+    var xs: Vec[Ordering] = [a, b, c]
+    xs.push(identity(.Equal))
+    println("${xs[0]} ${xs[3]}")
+    let w = Wrap.V(order: Ordering.Greater)
+    println(w)
+    match w { .V(order) => println(name(order)) }
+    let some: ?Ordering = Ordering.Equal
+    if let order = some { println(order) }
+}

@@ -1,0 +1,26 @@
+enum Value: Ord {
+    Num(n: int)
+    Empty
+    fn cmp(self, other: &Value) -> Ordering {
+        let a = number(self)
+        let b = number(*other)
+        if a < b { return .Less }
+        if a > b { return .Greater }
+        return .Equal
+    }
+}
+fn number(v: Value) -> int {
+    match v {
+        .Num(n) => return n
+        .Empty => return -1
+    }
+}
+fn main() {
+    let a = Value.Num(n: 3)
+    let b = Value.Empty
+    let same = Value.Num(n: 3)
+    println("${a > b} ${a == same} ${b.cmp(&a)}")
+    var xs: Vec[Value] = [a, b, Value.Num(n: 1)]
+    xs.sort()
+    for x in xs { println(number(x)) }
+}

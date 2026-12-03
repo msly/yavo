@@ -726,20 +726,21 @@ diagnostic data and multi-error recovery remain future work.
 | Area | Implemented |
 | --- | --- |
 | Files | Source modules via leading `use a`, `use a/b`, `use a/{b, c}`; per-file imports and top-level `pub`, cyclic imports, qualified functions and original source locations; standard fs/io/os/process imports and the supported std/collections Heap API; standard/user import alias conflicts are E0011; required entry `fn main()` |
-| Types | `i8`/`i16`/`i32`/`i64`/`u8`/`u16`/`u32`/`u64` (`int` is `i64`, `byte` is `u8`), `bool`, borrowed `str`, owned `String`, supported scalar/str/String/named vectors and `Vec[Vec[int]]`, unit return; nominal structs, Copy/owned user enums, four nominal standard Error enums, prelude Utf8Error, flat tuples including String, supported `T ! E` results, and Optional scalar/String/named/flat-tuple payloads |
+| Types | `i8`/`i16`/`i32`/`i64`/`u8`/`u16`/`u32`/`u64` (`int` is `i64`, `byte` is `u8`), `bool`, borrowed `str`, owned `String`, supported scalar/str/String/named vectors and `Vec[Vec[int]]`, unit return; nominal structs, Copy/owned user enums, four nominal standard Error enums, prelude Utf8Error and Ordering, flat tuples including String, supported `T ! E` results, and Optional scalar/String/named/flat-tuple payloads |
 | String | Empty construction, str.toString, len, clone, push, output, String/str comparison, UTF-8/NUL; byte indexing; startsWith/endsWith/contains/find/split/parseInt/trim/lines/fields; `toLower`/`toUpper` (ASCII and Unicode case mapping, new `String`) |
-| Vec | Typed empty construction, empty/nonempty literals including Vec[byte] and Vec[Vec[int]], len, consuming push, reserve, recursive clone/drop; stable in-place int/str/String sort; slice `toVec` of Copy elements; `join` on text elements and `contains` on integer/bool/byte/text elements (Vec, slices and `os.args()`); range slices `v[a..b]`; pop for supported Copy or owned String/named elements; checked Copy reads/writes and nested-int-vector places; expression-local owned-element access and the restricted slice-parameter aliases described below |
+| Vec | Typed empty construction, empty/nonempty literals including Vec[byte] and Vec[Vec[int]], len, consuming push, reserve, recursive clone/drop; stable in-place int/str/String and user Ord sort; slice `toVec` of Copy elements; `join` on text elements and `contains` on integer/bool/byte/text elements (Vec, slices and `os.args()`); range slices `v[a..b]`; pop for supported Copy or owned String/named elements; checked Copy reads/writes and nested-int-vector places; expression-local owned-element access and the restricted slice-parameter aliases described below |
 | Map | Map[K, V] with K String or an integer type (int, i8, i16, i32, byte/u8, u16, u32, u64) and Copy values (all numeric scalars, bool, byte) or owned values (String, Vec, Set, nested Map, named structs/enums, flat tuples); contextual [:], consuming set (replaced values are dropped), has/get/getMut/remove/len/clone, getCopy for Copy values, locals/parameters/returns/fields and read-only two-binding traversal; non-empty literals are U0001 |
 | Set | Set[String] and Set[<integer>], empty []/[:]/Set[String]{}/Set[int]{}, add (consuming for String), has/remove, len/clone; locals, parameters, returns, fields and Result payloads; read-only `for x in s` in insertion order |
 | Heap | `Heap[(String, int)].by((a, b) => expression)` after `use std/collections`; pure capture-free comparator, consuming push, owning pop, len, whole-value moves and recursive cleanup; locals, ordinary/sink/inout parameters and returns |
 | Aggregates | Forward/nested fields, construction, reads and mutable struct fields; Copy values or owned String/Vec/Map/Set/named fields; constant struct defaults and empty aggregates; by-value cycles rejected |
 | Tuples | Flat int/byte/bool/String/non-owning named elements; left-to-right construction and ownership transfer, numeric projection, locals, arguments, returns, whole-value assignment/inout and Optional payloads; bounded structural signatures |
-| Enums | User enums with zero, one or multiple Copy/owned payload fields; qualified/context-inferred cases, positional/named/mixed arguments evaluated in source order, nominal type checks, recursive display and shared nested match; zero-payload enums support equality/inequality, payload enums reject comparison |
+| Enums | User enums with zero, one or multiple Copy/owned payload fields; qualified/context-inferred cases, positional/named/mixed arguments evaluated in source order, nominal type checks, recursive display and shared nested match; zero-payload enums support equality/inequality, payload enums need an explicit Eq/Ord protocol for comparison |
 | Literals | Decimal, hexadecimal, binary and octal integers with supported separators, decimal `f64`/`f32` literals (fraction and/or exponent), including negative `INT64_MIN`; contextual byte-range integers, single-quoted ASCII byte literals and seven escapes, booleans, unit, non-interpolated UTF-8 strings with supported escapes and NUL; vector literals with contextual or first-element type inference |
 | Functions | Typed parameters and supported return types, forward calls and recursion; ordinary owned parameters borrow read-only; sink parameters take ownership of supported owning types while Copy inputs remain copies; inout with `&variable`/`&variable.field`; borrowed str/Vec[str]/slice returns require `of` sources and cannot name sink parameters |
 | Methods | `fn` members of non-generic structs and enums (`pub fn` for export): `self` (read-only), `inout self`, `sink self` and static functions; `recv.m(args)` and `Type.f(args)` (also `module.Type.f(args)`), `self` as a reserved word inside methods; user methods win over builtin names; an `inout self` receiver is reserved two-phase while the arguments run (reads allowed, writes/views into it are E0403); generic methods, methods of generic types and indexed `inout` receivers are U0001 |
-| Floats | `f64` and `f32`: decimal literals with `.digit` and/or an exponent (an integer literal takes the float type of its context or neighbour), `+ - * /`, unary minus, IEEE comparisons, `+= -= *= /=`, conversions `f64(x)`/`f32(x)`/`int(f)`/`i8(f)` (float to integer truncates and panics P-FLOAT-CONVERT when NaN or out of range), `min`/`max`/`abs`, `${x}` and `${x:.N}`, `std/math` (`sqrt floor ceil round pow`, `math.pi`, `math.e`), `s.parseFloat()` as `?f64`, floats in struct/enum fields, defaults, Vec, slices, parameters and returns; `%`, bit operations, mixed int/float operands and `f32` with `f64` are E0001, floats as Map keys, Set elements, `sort`/`contains` or `T: Ord` are E0501; `totalCmp` needs `Ordering` and is U0001; closure-based sorting of floats works (see Closures) |
-| Closures | Closure literals `(a, b) => expr`, `(a: T) => { ... }` as the argument of `v.sortBy(...)`, `m.update(key, init, ...)` and `Heap.by`; typed or untyped parameters, expression or block bodies, read-only captures of outer locals; `sortBy` is a stable sort whose closure says whether `a` goes before `b`; `Map[String, int/bool/byte].update` starts a missing key at `init` and then applies the closure; stored, returned, passed-by-name and escaping closures and closures that rebind a captured name are U0001; `Ordering`/`totalCmp` are not implemented |
+| Floats | `f64` and `f32`: decimal literals with `.digit` and/or an exponent (an integer literal takes the float type of its context or neighbour), `+ - * /`, unary minus, IEEE comparisons, `+= -= *= /=`, conversions `f64(x)`/`f32(x)`/`int(f)`/`i8(f)` (float to integer truncates and panics P-FLOAT-CONVERT when NaN or out of range), `min`/`max`/`abs`, `${x}` and `${x:.N}`, `std/math` (`sqrt floor ceil round pow`, `math.pi`, `math.e`), `s.parseFloat()` as `?f64`, floats in struct/enum fields, defaults, Vec, slices, parameters and returns; `%`, bit operations, mixed int/float operands and `f32` with `f64` are E0001, floats as Map keys, Set elements, `sort`/`contains` or `T: Ord` are E0501; same-precision `totalCmp` returns Ordering and supports float sorting through `sortBy` |
+| Closures | Closure literals `(a, b) => expr`, `(a: T) => { ... }` as the argument of `v.sortBy(...)`, `m.update(key, init, ...)` and `Heap.by`; typed or untyped parameters, expression or block bodies, read-only captures of outer locals; `sortBy` is a stable sort whose closure says whether `a` goes before `b`, including `a.totalCmp(b) == .Less`; `Map[String, int/bool/byte].update` starts a missing key at `init` and then applies the closure; stored, returned, passed-by-name and escaping closures and closures that rebind a captured name are U0001 |
+| Comparison protocols | Explicit `Eq`/`Ord` on non-generic structs and enums, checked `eq`/`cmp` signatures, comparison operators, generic Eq/Ord function bounds and stable `Vec[T].sort()` for user Ord; `Self` in method parameter, result and local type annotations; builtin Ordering has `.Less`, `.Equal`, `.Greater`, equality, match and display; dynamic interfaces and generic protocol declarations remain U0001 |
 | Results | User-function `T ! E` and complete Results from the ten supported fallible standard calls; contextual `ok(value)`/`err(error)`, implicit success wrapping, `try`, terminating `catch name { ... }`/`catch _ { ... }`; standard Error/Utf8Error and supported owned String/Vec/Map/Set/struct payloads, with cleanup on propagation |
 | Optionals | `?T` for int/byte/bool/String/named types/flat tuples including String; some/none/wrapping, tag queries, lazy coalesce and terminating fallbacks; if-let borrows an existing owned payload or moves a temporary payload; while-let supports temporary owning Optional values; nested match shares the enum/Result pattern checker |
 | Read-only slices | Supported scalar/str/String/named element slices, including owned structs; range slices `v[a..b]` of vectors, slices and `os.args()` (also bound to locals); Vec-to-slice borrowing (also an annotated local `let s: []T = v` that keeps `v` borrowed while `s` is used), `s.toVec()` for Copy elements, read-only traversal and indexed access; direct owned-struct slice parameters support inferred aliases and alias chains, while persistent String-element aliases remain U0001 |
@@ -958,11 +959,80 @@ every method site), so a rejected program names what to rewrite. Fixture cases
 may pin this with a `message` substring that `bootstrap.py` checks on the
 candidate's first diagnostic.
 
+### Comparison protocols (phase B batch 11, protocol70)
+
+Non-generic structs and enums can declare `: Eq`, `: Ord`, or a `+` combination
+with each other and `Drop`. `Eq` requires `fn eq(self, other: &Self) -> bool`;
+`Ord` requires `fn cmp(self, other: &Self) -> Ordering`. The concrete owning type
+may replace `Self`. Method signatures, result types and method-local type
+annotations now resolve `Self` in the declaring type's module. Generic methods
+and methods of generic structs retain their existing U0001 boundary.
+
+`Ord` supplies all six comparison operators; `==` and `!=` test whether `cmp`
+returns `.Equal`. An explicit `Ord + Eq` declaration validates both methods,
+and operators still use `cmp`; an explicit `.eq(&other)` call uses `eq`. A type
+declaring only `Eq` supports `==` and `!=`, with E0501 for ordering. A method
+named `eq` or `cmp` alone does not declare a protocol. Missing or mismatched
+required methods are E0502. This follows the frozen stage0 implementation,
+including its accepted `Ord + Eq` combination.
+
+User protocol declarations satisfy existing generic `T: Eq` / `T: Ord`
+constraints (`Ord` also satisfies `Eq`). `Vec[T].sort()` calls the user `cmp`
+and remains stable, including for owned elements, vectors stored in fields,
+and writable parameters. Comparisons borrow their operands, so named owners
+remain usable; temporary operands retain expression cleanup and `Drop` order.
+Declaring either protocol on a generic struct is U0001, as in stage0. Protocols
+do not add hashing for user types or implement dynamic `interface` / `Box`.
+
+`Ordering` is a builtin Copy enum with `.Less`, `.Equal`, `.Greater`, qualified
+case names, match, display and equality. **Frozen-reference discrepancy:**
+`docs/semantics.md` K2 says Ordering itself satisfies Eq/Ord; stage0 implements
+only Eq. This batch follows the executable reference: `Ordering.Less <
+Ordering.Greater`, an Ordering value at `T: Ord`, and `Vec[Ordering].sort()`
+are E0501. The language contract is unchanged; the discrepancy is recorded
+here rather than silently broadening acceptance.
+
+`f64.totalCmp(f64)` and `f32.totalCmp(f32)` return Ordering using the shared
+runtime's bitwise total order. Negative zero sorts before positive zero;
+infinities and NaN bit patterns have deterministic positions, and identical
+NaN bit patterns compare `.Equal`. Ordinary floating comparisons keep IEEE
+semantics, and floats still do not satisfy Eq/Ord. A stable total-order float
+sort uses `xs.sortBy((a, b) => a.totalCmp(b) == .Less)`; mixed f32/f64 arguments
+are E0001.
+
+For user comparisons and `totalCmp`, a left operand that is a name, field or
+dereference retains its place until the right operand has been evaluated; the
+comparison therefore reads it after right-side effects, matching frozen stage0.
+Index and call results keep their snapshots from left-to-right evaluation.
+Two observed output differences were corrected and pinned by
+[`run_evaluation_order.yv`](tests/protocol70/run_evaluation_order.yv).
+
+The batch adds 21 fixtures (10 run, 10 reject, 1 shared_unsupported) in
+[`tests/protocol70/`](tests/protocol70/); the manifest now has 1,804 cases.
+The unchanged 622-source differential has no regression and raises acceptance
+from 310 to 317 of 394 stage0-accepted originals: seven paths representing four
+distinct sources (`run_floats`, `run_protocols`, `T-G25`, `T-K1p`). The seed
+update reached its fixed point and wrote the new seed. Local Core passed all
+108 selected cases and 13 checks, with identical stage2/stage3 C and binaries.
+The complete corpus sweep passed; calibration was 781 passed, 0 failed,
+3 skipped. Three-platform CI is pending.
+<!-- protocol70-validation: three-platform CI pending. -->
+
+Two exhaustive-match fixtures produce backend `-Wreturn-type` warnings in the
+generated C; execution has empty stderr and passes allocation checks. These
+warnings remain a non-blocking known issue.
+
+Core changed-case selection now uses the preceding verified drop69 head
+`d4e766e` instead of `67f4a5f`, retaining the semantic spine and all new or changed
+fixtures without accumulating every earlier batch's tests. Full escalation and
+the complete original-corpus sweep are unchanged; the policy's legacy
+`batch: 58` counter was not redefined as the phase B batch number.
+
 ### User `Drop` (batch drop69)
 
 `struct T: Drop { ... fn drop(inout self) { ... } }` and `enum E: Drop { ... }` run the
-user's destructor when a value dies (the protocol list also accepts `Drop + Drop`; any other
-protocol name stays U0001, `struct G[T]: Drop` is U0001 like stage0). The destructor runs
+user's destructor when a value dies (the protocol list also accepts `Drop + Drop` and, since
+protocol70, Eq/Ord combinations; other interface names and `struct G[T]: Drop` stay U0001). The destructor runs
 first, on a complete value, then the fields are dropped in reverse declaration order (enums:
 the live variant's payload in reverse). Every place that already dropped an owned value
 now runs it: locals in reverse order at scope exit, early `return`/`try`/`break`/`continue`,
@@ -1147,9 +1217,10 @@ the integer rules for arity and operand types.
 
 Floats cannot be compared for ordering by a type bound, hashed or deduplicated:
 `Map[f64, _]`, `Set[f64]`, `Vec[f64].sort()`/`contains` and `T: Ord` are E0501, as
-in stage0. `totalCmp` needs a built-in `Ordering` enum and stays U0001, as do Map
-values other than int, bool and byte. Closure-based sorting of floats works:
-`xs.sortBy((a, b) => a < b)`.
+in stage0. Since protocol70, `totalCmp` returns the builtin `Ordering` enum;
+`xs.sortBy((a, b) => a.totalCmp(b) == .Less)` gives a total order including
+signed zeros and NaNs. Ordinary `xs.sortBy((a, b) => a < b)` keeps IEEE comparison
+semantics. Supported Map value types are listed in the Map section.
 
 ### Closures, sortBy and Map.update
 
@@ -1190,8 +1261,8 @@ U0001.
 `Heap.by` keeps its earlier restriction: a capture-free, untyped, single
 expression comparator; block bodies and typed parameters stay U0001.
 
-`Ordering` and `totalCmp` are **not** part of this batch. They need a built-in
-enum and, for user types, the `Ord` interface, so they wait for interfaces.
+`Ordering` and `totalCmp` were added in protocol70; they compose with the
+existing closure comparator without changing its bool return contract.
 
 ### Output, assert messages and panic
 
@@ -1575,8 +1646,8 @@ The principal remaining U0001 boundaries are:
 | Tuples and aggregate layout | Nested or borrowed/container/Optional tuple elements, owned named tuple elements, tuple fields/Result combinations, destructuring and general tuple containers other than the admitted Heap; aggregate fields with Optional/Tuple/Result/Heap payloads |
 | Owning Optionals | Vec/Map/Set/Heap/borrowed-str/unit payloads; nested Optional, fields, container elements and Result combinations; inferred named aliases of an existing owning payload; while-let over an existing owning Optional |
 | Heap and callbacks | Other element shapes, fields, Result combinations and unimplemented APIs; captures, calls or block/typed-parameter Heap comparator bodies; stored, returned or escaping closures, closures as arguments of anything but `sortBy`/`Map.update`/`Heap.by`, rebinding a captured name inside a closure, `Map.update` on non-int/bool/byte values |
-| Broader language | Other collection APIs, imports after other items, Result fields/nesting, direct standard Error/Utf8Error Vec/Optional/tuple storage, qualified standard-error payload construction, arrow catch, io.readLine/fs.writeText, interfaces and `: Drop`, generic methods and methods of generic types, generics bounded by interfaces, mutable/reference iteration and concurrency |
-| Text and numerics | Interpolation outside direct output/format arguments and format specifiers other than `:.N` on floats; `Ordering`/`totalCmp`; integers, floats, radix literals and supported separators are implemented |
+| Broader language | Other collection APIs, imports after other items, Result fields/nesting, direct standard Error/Utf8Error Vec/Optional/tuple storage, qualified standard-error payload construction, arrow catch, dynamic interfaces/Box, generic methods and methods of generic types, generic structs declaring protocols, generics bounded by user interfaces, payload-less enum Drop and concurrency |
+| Text and numerics | Interpolation outside direct output/format arguments and format specifiers other than `:.N` on floats; integers, floats, radix literals, supported separators and Ordering/totalCmp are implemented; Ordering Ord retains the frozen-reference discrepancy described above |
 | Maps and Sets | Non-String keys, `Set` of other element types, non-empty map literals, mutable `&` iteration, values that carry borrows, `Map.update` on owned or float values |
 
 Other invalid operations retain their stage0 error categories rather than
@@ -1633,8 +1704,9 @@ candidate bundle. These are structural candidates with unresolved conditions;
 confirm each gain by checking the unchanged original source after implementation.
 See [current selection evidence](../docs/subset-planning.md).
 
-User `Drop` is delivered (batch drop69). Still open from that work: payload-less `enum: Drop`,
-generic `Drop` types, and the other protocol names (`Eq`, `Ord`, interfaces), which stay U0001.
+User `Drop` (drop69) and comparison protocols `Eq`/`Ord`, `Ordering` and
+`totalCmp` (protocol70) are delivered. Still open: payload-less `enum: Drop`,
+generic structs declaring protocols, and dynamic user interfaces with `Box`.
 
 String and owned named Optionals are delivered. Broader Optional composition
 remains open: the unchanged r5/yavo-b/T02 CSV program uses `?Vec[String]`, outside

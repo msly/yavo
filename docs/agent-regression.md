@@ -34,6 +34,15 @@
 - **阶段 B 的收益集中在两批。** 闭包批让 T12（`sortBy` 版本号排序）通过；切片批（`join`/`contains`/范围切片）一次解除 T03、T07、T08、T10 共 8 份。定宽整数、方法、浮点三批在这组题上没有改变结果（题目本身没用到它们），Map/Set 批的拥有型 Map 值把 T07/T08 的拒绝从“Map 值类型”换成了下一个缺口（`join`/`contains`），要等切片批才真正通过。
 - **剩下的 2 份全是 T06。** 两份都在 `scope { ... spawn ... }` 上被拒，这是结构化并发，属于计划里最后做的并发批。第八批（整数键 Map/Set 与诊断点名）和第九批（可变遍历）不改变这组题的得分，但 T06 的拒绝现在写成 ``statement is outside the selfhost SH-1 subset (`scope`)``。
 
+## 阶段 B 第十一批：比较协议（protocol70，2026-12-03）
+
+本批增加显式 `Eq`/`Ord`、内建 `Ordering`、`f32`/`f64.totalCmp`、用户比较类型进入泛型函数约束、`Vec[用户 Ord]` 稳定排序，以及方法签名和方法体内的 `Self` 类型别名。具名拥有值的比较保留所有权，临时值按既有规则清理；`Drop + Ord` 可以组合。
+
+`Ord + Eq` 同时验证 `cmp` 和 `eq` 的签名，比较运算符优先调用 `cmp`，显式 `.eq()` 仍调用 `eq`。`Ordering` 本身沿用冻结 stage0 的行为：满足 Eq，`<`、`T: Ord` 和 `Vec[Ordering].sort()` 为 E0501；这与 `docs/semantics.md` K2 的 Eq/Ord 描述有差异，已在 `selfhost/README.md` 的 protocol70 一节记录。泛型结构声明协议、动态 `interface` 和 `Box` 留待后续。
+
+本批以 `selfhost/tests/protocol70/` 的功能合同验证这些能力，没有新开阶段 C 受试者，也没有新增回放测量列。上表及“活的受试者”一节保留各自冻结编译器的实测结果；本批不据此推断新的首编通过率或修复轮数。功能合同 21/21、本机 Core 108/108 和 13/13 检查通过；622 原稿对比零回归，接受 310→317/394（新增 7 路径、4 种源码）；种子固定点及完整扫描校准 781/0/3 通过。三平台 CI 待回填。
+<!-- protocol70-validation: final feature and CI evidence pending root backfill; no new Phase C measurement. -->
+
 ## 诊断质量发现
 
 被拒时第一条诊断是否点名了具体构造，直接决定 agent 能否一轮修好：

@@ -796,3 +796,24 @@ YAVO_UPDATE_BASELINE=1 cargo test --locked --offline --test conformance   # 有�
 **语料现状（stage0 接受的 394 个原稿，selfhost 接受 310，拒绝 84，首个阻塞全部点名）。** 并发 44（`std/sync` 29 + `scope` 15）、接口 12（`item (interface)` 7 + `interfaces are outside` 5）、`Box` 8、`totalCmp` 4、`Deque` 3、`Heap` 泛化 3、块语句 2，另有 8 个各一（Map 键 `Id`、`Arena`、`inout` 实参、map 字面量、`Set[str]`、切片元素类型、`Map[str,..]`、方法）。
 
 **下一批建议：** 接口（12 个，是并发之外最大的块；`Drop` 做完以后剩下的都要真正的接口：先定设计——方法集、静态分派还是字典、与泛型约束 `T: Ord` 的关系），`totalCmp`（4 个）依赖它；然后 `Box`（8）、`Deque`（3）、`Heap` 泛化（3）；并发（44 个，也是 T06 的阻塞）最后做，因为设计面最大。
+
+## 48. 阶段 B 第十一批：比较协议、Ordering 与 totalCmp（2026-12-03）
+
+批次标签 `protocol70`。非泛型 struct/enum 可声明 `Eq`、`Ord` 及与 `Drop` 的组合；用户比较类型进入泛型函数的 `T: Eq` / `T: Ord` 约束，`Vec[用户 Ord].sort()` 稳定排序可用于拥有型元素、结构体字段和可写参数。方法签名、返回及局部类型注解支持 `Self`。内建 `Ordering` 支持 `.Less` / `.Equal` / `.Greater`、match、打印及相等比较；`f32` / `f64.totalCmp` 返回 Ordering，可用于 `sortBy((a, b) => a.totalCmp(b) == .Less)`，保留正负零、无穷与 NaN 位模式的全序。
+
+**协议语义。** `Eq` 要求 `fn eq(self, other: &Self) -> bool`，`Ord` 要求 `fn cmp(self, other: &Self) -> Ordering`，缺失或签名错误是 E0502。`Ord + Eq` 两个签名都验证，六个比较运算符优先调用 `cmp`，显式 `.eq()` 调用 `eq`；仅 Eq 的有序比较是 E0501。泛型结构声明协议仍为 U0001。冻结 stage0 的 `Ordering` 自身只满足 Eq，`<`、`T: Ord` 和 `Vec[Ordering].sort()` 均为 E0501，与 `docs/semantics.md` K2 的 Eq/Ord 描述存在差异；本批保留裁判行为，未改语言合同。
+
+**求值顺序。** 用户比较与 `totalCmp` 的左侧若是 Name/Field/Deref 左值，先保留其位置，在右侧副作用执行后读取用于比较；Index/Call 保持从左到右求值时的快照。这与冻结 stage0 一致。实现过程中发现并修复两处输出差异，固定在 `selfhost/tests/protocol70/run_evaluation_order.yv`。具名拥有值比较后仍可使用，临时值继续按既有规则清理。
+
+**功能与语料验证。**
+
+- 新增 21 个夹具：10 run、10 reject、1 shared_unsupported；`cases.json` 共 1804 项。
+- 622 个原稿新旧差分 0 回归，stage0 接受的 394 个原稿中 selfhost 接受 **310 → 317**；新增 7 个路径，去重后是 `run_floats`、`run_protocols`、`T-G25`、`T-K1p` 四种源码。剩余 77 个原稿的首错：并发 44、接口 8、Box 8、Deque 3、Heap 泛化 3、块语句 2、方法 2，另有 7 项各 1（Map 键 Id、Arena、inout 实参、map 字面量、Set[str]、切片元素类型、Map[str,..]）。按独立源码/模块图口径，接受 172/224。
+- 本机 Core 108/108、13/13 检查通过，stage2/stage3 的 C 与二进制均达到固定点；其中完整选入本批 21 例。`subset_core` 完整原稿扫描零越界/超时/异常退出，校准 781/0/3。`seed.py update` 已完成 Rust-free 固定点并写入新种子，`seed.py check` 为 current。核心选择控制 9/9。首次本机 Core 被命令工具执行时限截断，保留该次 running 回执，改为后台运行后完整通过。三平台 CI 待推送后回填。
+- 本批两个穷尽 match 夹具的生成 C 触发后端 `-Wreturn-type` 警告，运行 stderr 为空、分配检查通过；保留为非阻塞已知项。
+
+<!-- protocol70-validation: three-platform CI pending. -->
+
+**验证选择。** Core 的变更用例基线从 `67f4a5f` 更新到前批三平台全绿的 `d4e766e`，继续选择语义骨架及本批新增/改变的夹具，避免每批累积重跑全部旧批用例。Full 升级判定、完整原稿扫描、固定点和三平台 CI 要求不变；策略文件的历史 `batch: 58` 未重定义为阶段 B 的批号。阶段 C 没有新增回放或冷启动受试者，历史实验数字不变。
+
+**下一批。** `Box` 的拥有/移动/释放和用户 `interface` 动态分派形成下一功能块；泛型结构声明协议、无载荷 `enum: Drop` 仍开放，`Deque`、`Heap` 泛化及并发继续保留。新的阻塞分类完成前不承诺下一批覆盖数量。

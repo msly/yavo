@@ -1,0 +1,24 @@
+struct Key: Ord {
+    n: int
+    fn cmp(self, other: &Key) -> Ordering {
+        if self.n < other.n { return .Less }
+        if self.n > other.n { return .Greater }
+        return .Equal
+    }
+}
+fn changeFloat(x: inout f64) -> f64 {
+    x = 3.0
+    return 2.0
+}
+fn changeKey(x: inout Key) -> Key {
+    x.n = 3
+    return Key{n: 2}
+}
+fn main() {
+    var x = 1.0
+    println(x.totalCmp(changeFloat(&x)))
+    println(x)
+    var k = Key{n: 1}
+    println(k < changeKey(&k))
+    println(k.n)
+}

@@ -1,0 +1,30 @@
+struct Key: Ord {
+    value: int
+    label: String
+    fn cmp(self, other: &Key) -> Ordering {
+        if self.value < other.value { return .Less }
+        if self.value > other.value { return .Greater }
+        return .Equal
+    }
+}
+struct Point: Eq {
+    value: int
+    fn eq(self, other: &Self) -> bool { return self.value == other.value }
+    fn copySelf(self) -> Self {
+        let same: Self = self
+        return same
+    }
+}
+struct Holder[T: Eq + Ord] { value: T }
+fn eqv[T: Eq](a: T, b: T) -> bool { return a == b }
+fn less[T: Ord](a: T, b: T) -> bool { return a < b }
+fn main() {
+    let a = Key{value: 1, label: "a".toString()}
+    let b = Key{value: 2, label: "b".toString()}
+    println("${eqv(a, a)} ${eqv[Key](a, b)} ${less(a, b)}")
+    println("${a.label} ${b.label}")
+    let p = Point{value: 3}
+    println(eqv(p, p.copySelf()))
+    let h = Holder[Key]{value: Key{value: 7, label: "held".toString()}}
+    println("${h.value.value} ${h.value.label}")
+}

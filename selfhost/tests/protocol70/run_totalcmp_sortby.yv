@@ -1,0 +1,10 @@
+fn main() {
+    var xs: Vec[f64] = [3.0, -0.0, -2.0, 0.0, 3.0, 1.0]
+    xs.sortBy((a, b) => a.totalCmp(b) == .Less)
+    for x in xs { print("${x}|") }
+    println("")
+    var ys: Vec[f32] = [f32(2.0), f32(-1.0), f32(0.0), f32(-0.0)]
+    ys.sortBy((a, b) => a.totalCmp(b) == .Less)
+    for y in ys { print("${y}|") }
+    println("")
+}

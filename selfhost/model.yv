@@ -30,6 +30,7 @@ pub enum BasicType {
     U64
     F64
     F32
+    Ordering
 }
 
 pub struct TypeRef {
@@ -97,6 +98,11 @@ pub struct TypeDecl {
     // `: Drop` was declared; dropToken names the protocol for diagnostics.
     hasDrop: bool = false
     dropToken: int = -1
+    // Keep explicit Eq/Ord declarations separate; Ord implies Eq when checked.
+    hasEq: bool = false
+    eqToken: int = -1
+    hasOrd: bool = false
+    ordToken: int = -1
 }
 
 pub enum ExprKind {
