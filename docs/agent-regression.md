@@ -138,7 +138,9 @@ Channel构造与clone/send/recv/close、推断SendError、队列/错误/Optional
 
 新增独立61项/阶段（Windows56项）在候选执行前冻结。最终实际stage1/stage2的新JSON门122/122、普通驱动114/114、结构化诊断196/196、文本160/160、兼容补充16/16通过；原三个JSON拒绝case有精确晋升身份且实际重演。完整旧驱动门同时发现float62的45B原程序仍保留U0001预期；首次112/114的失败保留，旧/新selfhost生成C完全相同，冻结stage0校准`1.5\n`，再独立晋升为真实build+run。所有旧freeze和源码保持原字节，三个CLI门在最终共享helper身份下重新验收。
 
-Core87/87、辅助13/13、C与二进制固定点、校准948/0/3、独立参考后端缺口2/2及种子current通过。622原稿差分零变化，接受仍394/394、独立源码/模块图224/224；该增量不以原稿覆盖增加衡量。三平台 CI 待执行；[交付证据](../compiler/validation/driverjson81-delivery-2026-12-04.json)。
+Core87/87、辅助13/13、C与二进制固定点、校准948/0/3、独立参考后端缺口2/2及种子current通过。622原稿差分零变化，接受仍394/394、独立源码/模块图224/224；该增量不以原稿覆盖增加衡量。CI资格提交 `11256a6` 已推送，[CI 47295562738](https://github.com/msly/yavo/actions/runs/47295562738) 三平台Seed与Native全通过，共7项成功、4项按策略跳过；三个Native均执行完整三套CLI门及归档；[交付证据](../compiler/validation/driverjson81-delivery-2026-12-04.json)。
+
+首次CI的规划门因浅检出缺历史baseline失败，三个Seed通过。用真实depth-1检出复现后，仅将单元控制的Git历史输入改为明确夹具；真实selector与正式资格规则保留，四种环境各17/17。
 
 本批没有新活受试者，也未重跑完整24份固定提交；历史首编率、公开/隐藏评分和修复次数不改写。下一批[driveremit82](driverjson81-next-driver.md)使check诊断与C导出来自同一次编译，先冻结单输出合同，再处理build的双输出边界。
 

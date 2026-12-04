@@ -5,13 +5,259 @@
   "date": "2026-12-04",
   "date_timezone": "Asia/Shanghai",
   "baseline_commit": "5a2ab1dab2a351935a93a8cf58d81cf06d8b54b7",
-  "implementation_commit": null,
-  "qualified_commit": null,
+  "implementation_commit": "58639ec0fe5473e8a04486c19b5ffa57329eba3d",
+  "qualified_commit": "11256a6fd70c07cc2d50b7efac0a94db0fe8cbbc",
   "local_status": "passed",
   "ci": {
-    "status": "pending",
-    "conclusion": null
+    "status": "completed",
+    "conclusion": "success",
+    "run_id": 47295562738,
+    "url": "https://github.com/msly/yavo/actions/runs/47295562738",
+    "head_sha": "11256a6fd70c07cc2d50b7efac0a94db0fe8cbbc",
+    "job_counts": {
+      "success": 7,
+      "skipped": 4
+    },
+    "created_at": "2026-12-04T08:12:47Z",
+    "updated_at": "2026-12-04T08:27:50Z",
+    "jobs": [
+      {
+        "id": 144914149279,
+        "name": "Seed bootstrap Linux x86_64",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/msly/yavo/actions/runs/47295562738/job/144914149279",
+        "started_at": "2026-12-04T08:12:49Z",
+        "completed_at": "2026-12-04T08:14:05Z"
+      },
+      {
+        "id": 144914149606,
+        "name": "Validation tier",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/msly/yavo/actions/runs/47295562738/job/144914149606",
+        "started_at": "2026-12-04T08:12:49Z",
+        "completed_at": "2026-12-04T08:13:00Z"
+      },
+      {
+        "id": 144914149725,
+        "name": "Seed bootstrap Windows x86_64",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/msly/yavo/actions/runs/47295562738/job/144914149725",
+        "started_at": "2026-12-04T08:12:51Z",
+        "completed_at": "2026-12-04T08:15:29Z"
+      },
+      {
+        "id": 144914149743,
+        "name": "Seed bootstrap macOS arm64",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/msly/yavo/actions/runs/47295562738/job/144914149743",
+        "started_at": "2026-12-04T08:12:58Z",
+        "completed_at": "2026-12-04T08:14:37Z"
+      },
+      {
+        "id": 144914250075,
+        "name": "Native macOS arm64",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/msly/yavo/actions/runs/47295562738/job/144914250075",
+        "started_at": "2026-12-04T08:13:03Z",
+        "completed_at": "2026-12-04T08:20:11Z"
+      },
+      {
+        "id": 144914250122,
+        "name": "Native Windows x86_64",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/msly/yavo/actions/runs/47295562738/job/144914250122",
+        "started_at": "2026-12-04T08:13:02Z",
+        "completed_at": "2026-12-04T08:27:50Z"
+      },
+      {
+        "id": 144914250134,
+        "name": "Native Linux x86_64",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/msly/yavo/actions/runs/47295562738/job/144914250134",
+        "started_at": "2026-12-04T08:13:03Z",
+        "completed_at": "2026-12-04T08:18:05Z"
+      },
+      {
+        "id": 144914251646,
+        "name": "Agent evaluation preparation",
+        "status": "completed",
+        "conclusion": "skipped",
+        "html_url": "https://github.com/msly/yavo/actions/runs/47295562738/job/144914251646",
+        "started_at": "2026-12-04T08:13:01Z",
+        "completed_at": "2026-12-04T08:13:00Z"
+      },
+      {
+        "id": 144914252011,
+        "name": "Independent Linux ASan and UBSan",
+        "status": "completed",
+        "conclusion": "skipped",
+        "html_url": "https://github.com/msly/yavo/actions/runs/47295562738/job/144914252011",
+        "started_at": "2026-12-04T08:13:01Z",
+        "completed_at": "2026-12-04T08:13:00Z"
+      },
+      {
+        "id": 144914252066,
+        "name": "Isolated paired performance",
+        "status": "completed",
+        "conclusion": "skipped",
+        "html_url": "https://github.com/msly/yavo/actions/runs/47295562738/job/144914252066",
+        "started_at": "2026-12-04T08:13:01Z",
+        "completed_at": "2026-12-04T08:13:00Z"
+      },
+      {
+        "id": 144914252081,
+        "name": "Round-five experiment evidence",
+        "status": "completed",
+        "conclusion": "skipped",
+        "html_url": "https://github.com/msly/yavo/actions/runs/47295562738/job/144914252081",
+        "started_at": "2026-12-04T08:13:01Z",
+        "completed_at": "2026-12-04T08:13:00Z"
+      }
+    ],
+    "native_required_steps": [
+      {
+        "job": "Native macOS arm64",
+        "job_id": 144914250075,
+        "required_steps_passed": [
+          "Build and validate the Yavo-written subset frontend",
+          "Sweep the original corpus with the final selfhost compiler",
+          "Validate ordinary selfhost build and run",
+          "Validate selfhost structured diagnostics",
+          "Validate native build and run JSON diagnostics",
+          "Package ordinary driver evidence",
+          "Package selfhost structured diagnostic evidence",
+          "Package native JSON driver evidence"
+        ],
+        "formal_cli_inventory_enforced_by_passing_steps": {
+          "native_json": 122,
+          "ordinary_driver": 114,
+          "structured_diagnostics_including_text_and_supplemental": 372
+        }
+      },
+      {
+        "job": "Native Windows x86_64",
+        "job_id": 144914250122,
+        "required_steps_passed": [
+          "Build and validate the Yavo-written subset frontend",
+          "Sweep the original corpus with the final selfhost compiler",
+          "Validate ordinary selfhost build and run",
+          "Validate selfhost structured diagnostics",
+          "Validate native build and run JSON diagnostics",
+          "Package ordinary driver evidence",
+          "Package selfhost structured diagnostic evidence",
+          "Package native JSON driver evidence"
+        ],
+        "formal_cli_inventory_enforced_by_passing_steps": {
+          "native_json": 112,
+          "ordinary_driver": 108,
+          "structured_diagnostics_including_text_and_supplemental": 356
+        }
+      },
+      {
+        "job": "Native Linux x86_64",
+        "job_id": 144914250134,
+        "required_steps_passed": [
+          "Build and validate the Yavo-written subset frontend",
+          "Sweep the original corpus with the final selfhost compiler",
+          "Validate ordinary selfhost build and run",
+          "Validate selfhost structured diagnostics",
+          "Validate native build and run JSON diagnostics",
+          "Package ordinary driver evidence",
+          "Package selfhost structured diagnostic evidence",
+          "Package native JSON driver evidence"
+        ],
+        "formal_cli_inventory_enforced_by_passing_steps": {
+          "native_json": 122,
+          "ordinary_driver": 114,
+          "structured_diagnostics_including_text_and_supplemental": 372
+        }
+      }
+    ]
   },
+  "ci_history": [
+    {
+      "run_id": 47294772529,
+      "url": "https://github.com/msly/yavo/actions/runs/47294772529",
+      "head_sha": "58639ec0fe5473e8a04486c19b5ffa57329eba3d",
+      "conclusion": "failure",
+      "job_counts": {
+        "failure": 1,
+        "success": 3,
+        "skipped": 5
+      },
+      "jobs": [
+        {
+          "id": 144911507843,
+          "name": "Validation tier",
+          "conclusion": "failure",
+          "html_url": "https://github.com/msly/yavo/actions/runs/47294772529/job/144911507843"
+        },
+        {
+          "id": 144911508152,
+          "name": "Seed bootstrap macOS arm64",
+          "conclusion": "success",
+          "html_url": "https://github.com/msly/yavo/actions/runs/47294772529/job/144911508152"
+        },
+        {
+          "id": 144911508214,
+          "name": "Seed bootstrap Linux x86_64",
+          "conclusion": "success",
+          "html_url": "https://github.com/msly/yavo/actions/runs/47294772529/job/144911508214"
+        },
+        {
+          "id": 144911508244,
+          "name": "Seed bootstrap Windows x86_64",
+          "conclusion": "success",
+          "html_url": "https://github.com/msly/yavo/actions/runs/47294772529/job/144911508244"
+        },
+        {
+          "id": 144911620117,
+          "name": "Independent Linux ASan and UBSan",
+          "conclusion": "skipped",
+          "html_url": "https://github.com/msly/yavo/actions/runs/47294772529/job/144911620117"
+        },
+        {
+          "id": 144911620284,
+          "name": "Round-five experiment evidence",
+          "conclusion": "skipped",
+          "html_url": "https://github.com/msly/yavo/actions/runs/47294772529/job/144911620284"
+        },
+        {
+          "id": 144911621223,
+          "name": "Isolated paired performance",
+          "conclusion": "skipped",
+          "html_url": "https://github.com/msly/yavo/actions/runs/47294772529/job/144911621223"
+        },
+        {
+          "id": 144911621298,
+          "name": "Native ${{ matrix.platform }}",
+          "conclusion": "skipped",
+          "html_url": "https://github.com/msly/yavo/actions/runs/47294772529/job/144911621298"
+        },
+        {
+          "id": 144911623540,
+          "name": "Agent evaluation preparation",
+          "conclusion": "skipped",
+          "html_url": "https://github.com/msly/yavo/actions/runs/47294772529/job/144911623540"
+        }
+      ],
+      "failed_step": "Check preserved diagnostic fixture promotions",
+      "failure_log": {
+        "path": "compiler/target/driverjson81/ci-plan-first.log",
+        "bytes": 18519,
+        "sha256": "8d1e6c8b5b2871bd83273e818a24a645df527fa746a0e964fa98ddda2d23e4a6"
+      },
+      "cause": "The new Core qualification unit-test setup read the real policy Git baseline, unavailable in the planning job shallow checkout.",
+      "correction": "Only unit tests changed: the real selector receives explicitly authored prior-manifest and changed-path inputs with strict Git command/baseline/cwd assertions. Production qualification and all compiler/seed/CLI contract inputs remain unchanged."
+    }
+  ],
   "evidence_policy": "Commit compact summaries and source identities. Raw local receipts, logs and streams remain in ignored target directories; native CI uploads tar evidence for each CLI gate.",
   "implementation": {
     "production_files": [
@@ -85,8 +331,8 @@
   },
   "qualification_freeze": {
     "path": "compiler/target/driverjson81/qualification-inputs.json",
-    "bytes": 7068,
-    "sha256": "aaa98e924e8622997f64676f67a498d6f423a3c1f82a9ded74dac0cba840feaf"
+    "bytes": 7152,
+    "sha256": "052388e43522cb11141234ce58248655c839fee26ee396c5c04a81a9a1680568"
   },
   "stage0_sha256": "f07a630f14ef9896a3c6c6195deb921a0b48293ac0ae1280b2ee7e106cab3c01",
   "final_stage2_sha256": "9e1fa1ce114594370ebd9770c8aa780f29fc5db5df1095b1921ebd29c0ee0590",
@@ -360,9 +606,9 @@
         "tests": 17,
         "result": "OK",
         "log": {
-          "path": "compiler/target/driverjson81/preflight-final-promotions.log",
+          "path": "compiler/target/driverjson81/preflight-ci-promotions.log",
           "bytes": 116,
-          "sha256": "c538e12676b0545d7a766e53cfb7c485d1cbe6cf9c784d7f7ab5332a881c0e0a"
+          "sha256": "ec11d6f98574aa7ede9cf0817259724d92b1f546b60a4e0d3b8a9ae6d012157e"
         }
       },
       {
@@ -468,6 +714,8 @@
     "programs": 622,
     "accepted_before": 394,
     "accepted_after": 394,
+    "prior_stage2_sha256": "6ab92566c0dfc75f8811cf0b7662b0228104c5b0b9627fe5662f9b7e296f6613",
+    "current_stage2_sha256": "9e1fa1ce114594370ebd9770c8aa780f29fc5db5df1095b1921ebd29c0ee0590",
     "distinct_source_module_graphs": 224,
     "regressions": 0,
     "changed_rejections": 0,
@@ -576,7 +824,7 @@
       {
         "path": "selfhost/tests/diagnostics52/test_promotions.py",
         "before": "820a9851eb0353cf8be4fdfd6bada4dcec90aa5fed405e0873648794c9ac49ae",
-        "after": "2bef84dceff8c90ae7ba6ed011b24673f82f1be86c26b564f524afc0f9f1a5a1"
+        "after": "cf097fb3183cc7b89d278f40f767d6136b5303db51670cbd4c2cab7f1150f95e"
       },
       {
         "path": "tools/ci/selfhost_driver.py",
@@ -619,6 +867,11 @@
       "sha256": "03befb25b23b3885c42feb677bcccb9b3f71fa1ca09128850509b4aa7a768931"
     }
   ],
+  "ci_control_correction": {
+    "path": "compiler/target/driverjson81/ci-control-correction.json",
+    "bytes": 799,
+    "sha256": "72268a78ef39780a276d58059bc485efef5a4a92da8395f95d96175144ab3630"
+  },
   "verification_scope": {
     "full_semantic_suite_run_locally": false,
     "full_cli_suites_run_locally": true,

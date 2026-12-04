@@ -1,6 +1,6 @@
 # Yavo 交接文档（2026-12-04，阶段 B 第二十二批：原生 build/run JSON）
 
-**最新交付：** `driverjson81` 已接通原生 `build/run --json` 与 `--json-diagnostics`，复用一次前端编译及不可变源码身份，run 保留 JSON 前缀后的程序原始流。本机实际 stage1/stage2 的三套 CLI 门共608项通过，Core87/87、辅助13/13、固定点、校准948/0/3、622原稿零变化，Rust-free种子current。固定接受覆盖保持394/394、独立源码/模块图224/224。CI 待三平台验证；详见第59节及[交付证据](compiler/validation/driverjson81-delivery-2026-12-04.json)。第58、57节保留前批记录。
+**最新交付：** `driverjson81` 已接通原生 `build/run --json` 与 `--json-diagnostics`，复用一次前端编译及不可变源码身份，run 保留 JSON 前缀后的程序原始流。本机实际 stage1/stage2 的三套 CLI 门共608项通过，Core87/87、辅助13/13、固定点、校准948/0/3、622原稿零变化，Rust-free种子current。固定接受覆盖保持394/394、独立源码/模块图224/224。实现 `58639ec` 与CI修正 `11256a6` 已推送，[CI 47295562738](https://github.com/msly/yavo/actions/runs/47295562738) 三平台 Seed 与 Native 全通过，共7项成功、4项按策略跳过；详见第59节及[交付证据](compiler/validation/driverjson81-delivery-2026-12-04.json)。第58、57节保留前批记录。
 
 **2026-12-02 路线调整（先读第36节）：** 目标是摆脱 Rust 依赖。不再等 selfhost 追平 stage0 全部语义才接替（原 SH-3），改为：C 种子 + 锁定 Zig 即可构建编译器（`python3 tools/seed/seed.py build`，见 selfhost/seed/README.md），Rust stage0 冻结为对照裁判，之后在 Yavo 里扩充语言。“比 Rust 便宜”不再是目标。下面第1、10节及 docs/sh3-roadmap.md 中的 SH-3 计划、批次编号和覆盖率目标仅作历史记录；决定见 docs/decisions.md 第十一节。
 
@@ -1069,6 +1069,8 @@ YAVO_UPDATE_BASELINE=1 cargo test --locked --offline --test conformance   # 有�
 
 原稿覆盖保持394/394、独立源码/模块图224/224；本批不增加语言接受数。stage2 C为2,687,777 B、二进制1,354,480 B，种子C为2,686,710 B。Core依现策略选择87项主干；旧结构化诊断默认仍要求Full完整清单，显式`--allow-core`验证当前policy/selector/manifest/fixture身份与完整重算选集后，仍执行全部CLI合同。共享helper因历史晋升更新后，三套CLI门均用不变的最终producer重新验收并实际打包；不重复运行未改输入的Core。三平台Native的Core与Full工作流今后均执行三套CLI门及归档。
 
-**提交与 CI。** 本机正式验收已通过，待实现提交推送后三平台 Seed/Native 验证。
+**首次CI与修正。** [CI 47294772529](https://github.com/msly/yavo/actions/runs/47294772529) 三平台Seed成功，规划作业失败；Native未启动。规划作业只做depth-1检出，新增Core资格单元控制读取历史baseline时git show退出128。用同一提交的真实浅检出复现首次失败，随后仅修测试：真实selector使用明确给定的历史manifest和变更路径，校验baseline、命令、目录与编码。普通、无Git PATH、浅检出及浅检出无Git PATH四种环境各17/17。正式Core资格、三套CLI runner、编译器、种子以及独立合同均未因该修正改变。
+
+**提交与 CI。** 实现提交 `58639ec0fe5473e8a04486c19b5ffa57329eba3d`，CI资格提交 `11256a6fd70c07cc2d50b7efac0a94db0fe8cbbc`，均已推送。[CI 47295562738](https://github.com/msly/yavo/actions/runs/47295562738) 绑定后者，最终 **success**：Validation tier、Linux/macOS/Windows三个Seed bootstrap与三个Native共 **7项成功**；独立ASan/UBSan、配对性能、agent evaluation preparation、第五轮实验归档共 **4项按策略跳过**。三个Seed均从本批C种子复现固定点并通过应用冒烟；三个Native均完成Core、原稿扫描/校准、普通驱动、结构化诊断、新JSON驱动及三份CLI证据打包。
 
 **下一批。** 第23批 `driveremit82` 接 `check --emit-c OUTPUT`，复用同一次编译的诊断、源身份和C，沿独立emit-c的独占创建与退出3。先冻结旧字面路径兼容、JSON成功后写失败、源码别名、C字节一致及无后端副作用；build的C/native双输出合同另行处理。[下一批计划](docs/driverjson81-next-driver.md)。未新增活受试者或重测历史24份交付，首编率、评分和修复次数保持原测量。
