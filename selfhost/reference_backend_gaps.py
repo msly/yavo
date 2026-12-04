@@ -91,15 +91,20 @@ def check_case(case, index, stage0, selfhost, work, environment, result):
     diagnostic = re.compile(rb"(?m)^[^\r\n]*[\\/]main\.c:[1-9][0-9]*:[1-9][0-9]*: error: " +
                             re.escape(case["stage0_build_error"].encode("utf-8")) + rb"\r?$")
     matched = diagnostic.search(built["stderr"])
+    # Darwin Zig may leave an empty output placeholder after a C error. A
+    # failed reference output is never executed; nonempty outputs still fail.
+    output_bytes = reference_binary.stat().st_size if reference_binary.is_file() else None
     result["reference_failure"] = {
         "matched_diagnostic": matched.group().decode("utf-8", errors="replace") if matched else None,
         "same_emitted_c": build_c.is_file() and bootstrap.digest(build_c) == result["stage0_c"]["sha256"],
         "output_exists": reference_binary.exists(),
+        "output_bytes": output_bytes,
         "executed": False,
     }
     require(not built["record"]["timed_out"] and built["record"]["exit_code"] == 4 and matched is not None and
             b"error: the C compiler rejected generated code" in built["stderr"] and
-            result["reference_failure"]["same_emitted_c"] and not reference_binary.exists(),
+            result["reference_failure"]["same_emitted_c"] and
+            (not reference_binary.exists() or output_bytes == 0),
             "reference build did not fail at the declared generated-C collision")
 
     checked = run("selfhost-check", [selfhost, "check", source])

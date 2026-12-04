@@ -1389,6 +1389,13 @@ specified stdout and empty stderr with allocation checking. Native's
 ordinary corpus sweep and calibration. These backend gaps do not become artificial
 U0001 language restrictions or successful reference executions.
 
+On macOS, the pinned Zig can leave a zero-byte output placeholder after the
+expected C error. The gate records its size and accepts only a missing output or
+an empty regular file; any nonempty output still fails. Exit 4, the declared C
+collision, matching emitted C and the prohibition on reference execution remain
+required. The observed CI artifacts and empty/nonempty output controls are
+retained in the delivery evidence.
+
 Rust stage0 and runtime are unchanged. Final source, compiler, original-program,
 fixed-point and platform evidence is recorded in the
 [delivery index](../compiler/validation/dyncaps80-delivery-2026-12-04.json).

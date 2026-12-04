@@ -1032,13 +1032,15 @@ YAVO_UPDATE_BASELINE=1 cargo test --locked --offline --test conformance   # 有�
 
 **普通合同与参考后端缺口。** 新增 **63：运行21、拒绝39、共同 U0001 3**；冻结 stage0 与候选最终校准均63/63。旧2159条预期及2476个fixture文件不变，主清单2222，无旧边界晋升。另有两项独立正例：不同能力的 Optional 同时出现，以及不同能力的泛型实例同时出现。冻结 stage0 check/emit 成功但 C 名称丢失能力身份，分别出现 `yv_opt_Dyn_Read` 重定义和 `yv_fn_wrap__Dyn_Read` 返回类型冲突；从未执行其失败产物。
 
-两项缺口使用单列 manifest 和 `reference_backend_gaps.py`：先锁定源 SHA、具体 C 诊断与退出4，再验证 selfhost Debug/Release 的独立 stdout、stderr、退出码及分配检查，共 **2/2、4次执行**；诊断错误与源 SHA 错误两个负控被拒绝。门已接入 `subset_core.py`，三平台 Native 均须执行。Sweep 步骤补齐与安装步骤一致的 YAVO_HOME/YAVO_CACHE_DIR，使新增真实构建找到锁定 Zig；编译器和本机 Core 的84项冻结输入未变。
+两项缺口使用单列 manifest 和 `reference_backend_gaps.py`：先锁定源 SHA、具体 C 诊断与退出4，再验证 selfhost Debug/Release 的独立 stdout、stderr、退出码及分配检查，共 **2/2、4次执行**；诊断错误与源 SHA 错误两个负控被拒绝。门已接入 `subset_core.py`，三平台 Native 均须执行。Sweep 步骤补齐与安装步骤一致的 YAVO_HOME/YAVO_CACHE_DIR，使新增真实构建找到锁定 Zig；该工作流修正未改变编译器或本机Core的冻结输入；后续runner修正单列如下。
 
 **最终本机验证。** Core **150/150**、辅助 **13/13**，C/二进制固定点通过；完整校准 **948/0/3**，种子更新、Rust-free固定点与 seed check current。stage2 C **2,687,587 B**、二进制 **1,354,656 B**。使用既有Core分层，legacy batch=58与Full升级规则不变；未追加本机性能采样，Rust回归由必需CI执行。
 
 **完整原稿。** 最终stage2对 **622** 份冻结原稿差分，此前接受的 **390** 份退出码、诊断和生成C字节不变，零回归、零子集越界、零异常退出。新增 **4路径/2份不同源码**：`compiler/tests/p0/run_safety_combinations.yv` 及三个历史位置的 `T-P2p.yv`。全部由冻结stage0和最终stage2分别Release构建运行，各4次执行，与冻结输出一致并通过分配检查。接受覆盖 **390→394/394**，独立源码/模块图 **222→224/224**，该冻结接受集合的剩余首错为0；5个拒绝原稿首诊断变化保留在差分记录。
 
 **CI合同修正。** 初始实现 `89cefd8` 的 [CI 47277442154](https://github.com/msly/yavo/actions/runs/47277442154) 在规划门失败：旧Unicode路径合同仍要求2个子进程，独立后端缺口门使实际调用为3。已补第三步的编译器/报告路径断言，保留ANSI默认编码负控，本机3/3通过；编译器、种子及84项冻结输入未变。修正后的提交重新执行完整三平台CI。
+
+**macOS门禁可移植性。** 修正提交 `c625b5f` 的 [CI 47277908349](https://github.com/msly/yavo/actions/runs/47277908349) 为6成功、1失败、4策略跳过：三平台Seed与Linux/Windows Native成功，macOS的Core、原稿扫描及948/0/3校准通过。其两项参考构建均精确命中预期退出4、C诊断和C字节一致，却各留下0字节输出文件；下载归档的SHA及两个成员字节已核实。独立门现记录output_bytes，仅允许缺失或空的普通文件，非空仍拒绝，参考产物仍从不执行。编译器与种子未变；保留原84项Core快照，资格快照仅更新这一runner哈希，另行复验该门和正负控制，再由新提交执行三平台CI。
 
 **提交与 CI。** 本机门禁已完成，实现提交与三平台 CI 结果在推送后回填。
 
