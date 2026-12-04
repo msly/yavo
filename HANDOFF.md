@@ -1,10 +1,10 @@
-# Yavo 交接文档（2026-12-04，阶段 B 第二十四批：原生构建同时导出 C）
+# Yavo 交接文档（2026-12-04，阶段 B 第二十五批：显式构建目标）
 
-**最新交付。** `buildemit83` 接通 `build --emit-c OUTPUT`。Linux、macOS、Windows 的 Seed 和 Native 全部通过，实际 stage1、stage2 五套 CLI 共 **2410/2410**，其中新增双输出 **300/300**。原稿 622 份零变化，种子 current。第61节记录双输出冲突与失败顺序。下一批为 `buildtarget84`。[实现 7e752e5](https://github.com/msly/yavo/commit/7e752e52fce83039992c17378d61352e56e3718b)、[CI 47328256442](https://github.com/msly/yavo/actions/runs/47328256442)、[交付证据](compiler/validation/buildemit83-delivery-2026-12-04.json)。
+**最新交付。** `buildtarget84` 为自举编译器接入六个 `build --target` 目标。Linux 的最终 stage2 生成全部六种架构与格式，三个匹配宿主的实际 stage1、stage2 各自产物均成功运行。三平台六套 CLI 共 **2645/2645**，其中显式目标 **235/235**。第 62 节记录产物和运行范围。下一批接 `run --target`。[实现 27ffb56](https://github.com/msly/yavo/commit/27ffb56a2b0d8bd2cd32a5d94ebf1ad67e2a8cbc)、[CI 47334286248](https://github.com/msly/yavo/actions/runs/47334286248)、[交付证据](compiler/validation/buildtarget84-delivery-2026-12-04.json)。
 
 **2026-12-02 路线调整（先读第36节）：** 目标是摆脱 Rust 依赖。不再等 selfhost 追平 stage0 全部语义才接替（原 SH-3），改为：C 种子 + 锁定 Zig 即可构建编译器（`python3 tools/seed/seed.py build`，见 selfhost/seed/README.md），Rust stage0 冻结为对照裁判，之后在 Yavo 里扩充语言。“比 Rust 便宜”不再是目标。下面第1、10节及 docs/sh3-roadmap.md 中的 SH-3 计划、批次编号和覆盖率目标仅作历史记录；决定见 docs/decisions.md 第十一节。
 
-给下一个会话：先读第61节（最新状态）、第36节（当前路线）和 selfhost/seed/README.md；第2节保留环境信息，第1、35节及历史交付按需查阅。
+给下一个会话：先读第62节（最新状态）、第36节（当前路线）和 selfhost/seed/README.md；第2节保留环境信息，第1、35节及历史交付按需查阅。
 
 ## 1. 一句话状态
 
@@ -540,7 +540,7 @@ YAVO_UPDATE_BASELINE=1 cargo test --locked --offline --test conformance   # 有�
 | --- | --- | --- |
 | A1 C 种子 | `selfhost/seed/yavo-selfhost.c` + `SEED.json`；`tools/seed/seed.py build/check/update/install-zig`；CI 作业 `seed`（三平台，不需要 cargo，子进程 PATH 去掉 cargo/rustc/rustup） | 已完成并本机通过：约 70 秒从种子构建到固定点（c1==c2、S1==S2），含冒烟与三个示例应用；三平台 CI 已确认（提交 dee876d，运行 46814108440，11 个作业全绿，Linux 生成的种子在 macOS 与 Windows 上逐字节复现） |
 | A2 冻结 stage0 | `compiler/src` 不再加语言能力；语义以 docs/semantics.md 为准；stage0 只当对照裁判（selfhost 接受 ⊆ stage0 接受、运行输出对照） | 本节与决定 31 |
-| A3 默认入口 | 种子构建产出 `build/seed/yavo`（同一二进制也叫 `yavo-selfhost`）；它提供 check / emit-c / build / run，驱动不委托 Rust（非空 `YAVO_CC` 被拒绝）。第22批接通 build/run JSON，第23批接通 `check --emit-c`，第24批接通 `build --emit-c`。待迁移入口包括 `--target`、`fix`、`verify`、`allocations` 和编译器内 `toolchain`，命令对照表见 selfhost/seed/README.md。锁定 Zig 可由 Rust-free 的 `seed.py install-zig` 安装；当前语义边界见 selfhost/README.md | 已完成；剩余命令并入阶段 B |
+| A3 默认入口 | 种子构建产出 `build/seed/yavo`（同一二进制也叫 `yavo-selfhost`）；它提供 check / emit-c / build / run，驱动不委托 Rust（非空 `YAVO_CC` 被拒绝）。第22批接通 build/run JSON，第23批接通 `check --emit-c`，第24批接通 `build --emit-c`，第25批接通六项 `build --target`。待迁移入口包括 `run --target`、`fix`、`verify`、`allocations` 和编译器内 `toolchain`，命令对照表见 selfhost/seed/README.md。锁定 Zig 可由 Rust-free 的 `seed.py install-zig` 安装；当前语义边界见 selfhost/README.md | 已完成；剩余命令并入阶段 B |
 | A4 内部整理 | ① `lastNameUse` 全表达式池扫描已改为 Program.nameTokens 有序索引 + 二分，语义不变：前端自编译 0.57s→0.12s，622 个原稿加 2 个编译器入口的新旧编译器退出码/输出/生成 C 逐字节一致（`tools/seed/diff_compilers.py`），完整 bootstrap 套件 123/123、13/13 检查通过，种子已更新。② 拆分 codegen.yv：**未做**。codegen.yv 是检查与发射融合的单遍实现（207 个函数、共享一个可变 Generator），check/borrow/emit 不是机械的文件切分，需要先设计独立检查遍；留到方法/接口可用之后 | ① 完成；② 推迟 |
 
 **阶段 B：在 Yavo 里扩充。** 顺序按“编译器自己想用的”与“agent 写普通程序最常用的”：方法/接口 → 数值与浮点 → 闭包与 sortBy → Map/Set → 切片 → 标准库模块 → Box → 并发。验收用 stage0 已有的正例与负例 fixture；覆盖率只作副产品。某能力完成并有独立 fixture 后，对照裁判里对应部分撤出；常用能力齐备后整体退役 stage0。
@@ -1127,3 +1127,32 @@ YAVO_UPDATE_BASELINE=1 cargo test --locked --offline --test conformance   # 有�
 | Windows x86_64 | 674 | 50 + 50 | 774 |
 
 **下一批。** `buildtarget84` 接显式 `build --target`。宿主决定使用哪一个 Zig，目标决定输出格式、机器架构、默认名和链接器旁文件。[六目标提案](docs/buildemit83-next-target.md)。
+
+## 62. 阶段 B 第二十五批：显式构建目标（2026-12-04）
+
+Rust-free 驱动使用宿主安装的锁定 Zig，把指定目标作为独立的 `-target` 参数传给后端。Linux musl、Windows GNU 和 macOS 均有 x86-64、arm64 两种目标。显式 Windows 目标用源文件 stem 再设置 `.exe` 扩展名，例如 `task.test.yv` 生成 `task.exe`。显式 `-o` 保留字面路径。省略目标沿用此前命名。可与 Release、JSON 和持久 C 导出组合。[命令合同](selfhost/README.md#explicit-build-targets)。
+
+Windows Debug 的链接器会在宿主输出目录生成同名 PDB。驱动在链接前检查旁文件与程序、已加载源码的身份，有 C 导出时还在创建前后检查其身份。POSIX 上的大小写冲突按输出目录实际查找规则判定。未知、空、缺少和重复的目标在读源前退出 2。七份旧清单共 339 项，唯一涉及目标的旧边界传入省略 musl 的 `x86_64-linux`，继续按用法错误处理，晋升 0。[冻结用例](selfhost/tests/buildtarget84/CONTRACT.md)。
+
+| Native 作业 | 原五套 | 显式目标 stage1 + stage2 | 六套总通过 |
+| --- | ---: | ---: | ---: |
+| Linux x86-64 | 818 | 39 + 44 | 901 |
+| macOS arm64 | 818 | 39 + 39 | 896 |
+| Windows x86-64 | 774 | 37 + 37 | 848 |
+
+Linux x86-64 的 stage2 使用同一份输入生成六个真实程序，按 ELF、PE32+、Mach-O 的机器字段验证。三个 Native 作业各运行本机构建的匹配程序，覆盖 Linux x86-64、Windows x86-64、macOS arm64。Linux arm64、Windows arm64、macOS x86-64 只有构建和二进制检查。CI 共 7 项成功、4 项按策略跳过。[实现 27ffb56](https://github.com/msly/yavo/commit/27ffb56a2b0d8bd2cd32a5d94ebf1ad67e2a8cbc)、[CI 47334286248](https://github.com/msly/yavo/actions/runs/47334286248)、[交付证据](compiler/validation/buildtarget84-delivery-2026-12-04.json)。
+
+六个产物来自同一 Linux CI 工作项的最终 stage2，导出 C 均为 1,329 字节且 SHA-256 相同。表中秒数包含该次驱动构建，作业内共享 Zig 缓存。Windows x86-64 的程序大小单列，PDB 另存。
+
+| 目标 | 模式 | 格式 | 程序字节 | 构建秒数 |
+| --- | --- | --- | ---: | ---: |
+| `x86_64-linux-musl` | Release | ELF | 19,504 | 0.19 |
+| `aarch64-linux-musl` | Release | ELF | 22,384 | 27.31 |
+| `x86_64-windows-gnu` | Debug | PE32+ | 843,264 | 106.46 |
+| `aarch64-windows-gnu` | Release | PE32+ | 18,944 | 28.75 |
+| `x86_64-macos` | Release | Mach-O | 23,249 | 2.94 |
+| `aarch64-macos` | Release | Mach-O | 52,776 | 3.06 |
+
+最终本机 Core 87/87、辅助 13/13，C 与二进制固定点通过，Rust-free 种子 current。校准 948 通过、0 失败、3 跳过。622 份完整原稿的退出码、两个输出流和生成 C 与上一批一致，其中原稿接受 394/394，独立源码／模块图 224/224。公开 gcd 例通过显式 Linux 目标构建并输出 `6`，导出 C 共 1,242 字节。
+
+**下一批** `runtarget85` 接通宿主匹配的 `run --target`。在源文件读取前拒绝异系统或异架构目标，保留 `--` 后的参数、进程流和退出码。[第 26 批提案](docs/buildtarget84-next-run.md)。
