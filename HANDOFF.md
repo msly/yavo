@@ -1,6 +1,6 @@
 # Yavo 交接文档（2026-12-04，阶段 B 第二十批：有界 Channel 与拥有值传递）
 
-**最新交付：** `channels79` 已接通有界 Channel、推断 SendError 与队列/结果析构；原稿接受390/394（独立源码/模块图222/224）。本机Core 151/151、辅助13/13、固定点及校准927/0/3通过，Rust-free种子current。实现待提交推送，CI结果随后回填；详见第57节及[交付证据](compiler/validation/channels79-delivery-2026-12-04.json)。第56、55节保留前批记录。
+**最新交付：** `channels79` 已接通有界 Channel、推断 SendError 与队列/结果析构；原稿接受390/394（独立源码/模块图222/224）。本机Core 151/151、辅助13/13、固定点及校准927/0/3通过，Rust-free种子current。实现提交 `1f5791e` 已推送，[CI 47260657056](https://github.com/msly/yavo/actions/runs/47260657056) 三平台 Seed 与 Native 全通过，共 7 项成功、4 项按策略跳过；详见第57节及[交付证据](compiler/validation/channels79-delivery-2026-12-04.json)。第56、55节保留前批记录。
 
 **2026-12-02 路线调整（先读第36节）：** 目标是摆脱 Rust 依赖。不再等 selfhost 追平 stage0 全部语义才接替（原 SH-3），改为：C 种子 + 锁定 Zig 即可构建编译器（`python3 tools/seed/seed.py build`，见 selfhost/seed/README.md），Rust stage0 冻结为对照裁判，之后在 Yavo 里扩充语言。“比 Rust 便宜”不再是目标。下面第1、10节及 docs/sh3-roadmap.md 中的 SH-3 计划、批次编号和覆盖率目标仅作历史记录；决定见 docs/decisions.md 第十一节。
 
@@ -1018,6 +1018,6 @@ YAVO_UPDATE_BASELINE=1 cargo test --locked --offline --test conformance   # 有�
 
 **验证口径。** Core 基线 b8e9c8c，legacy batch=58 与 Full 升级规则不变；本批沿用已有清理/借用框架与冻结 runtime。关闭并发合同用 ready 通道建立先后关系和进程超时，不用睡眠假定调度，也不声称已观察线程进入条件变量等待。无新活受试者、未重跑完整固定24份提交。
 
-**提交与 CI。** 本机门禁已完成，实现提交与三平台 CI 结果在推送后回填。
+**提交与 CI。** 实现提交 `1f5791e18470c82a64c018da9522086f5cb6b099` 已推送。[CI 47260657056](https://github.com/msly/yavo/actions/runs/47260657056) 绑定该提交，最终 **success**：Validation tier、Linux/macOS/Windows 三个 Seed bootstrap 与三个 Native 共 **7 项成功**；独立 ASan/UBSan、配对性能、agent evaluation preparation、第五轮实验归档共 **4 项按策略跳过**。三平台新种子均已复现。
 
 **下一批。** 剩余 **4路径/2份不同源码**，首错均为动态接口 Send/Sync 后缀。接 dyncaps80：能力属于擦除后的完整类型，具体 Box 构造验证、能力单向擦除、虚调用与单次释放及 Arc/Mutex/Channel 组合。目标 run_safety_combinations 与三份 T-P2p；见[实施计划](docs/channels79-next-dyncaps.md)和[本批证据](compiler/validation/channels79-delivery-2026-12-04.json)。
