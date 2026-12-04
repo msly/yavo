@@ -237,6 +237,24 @@ retains its exact 45-byte source and case ID, requires real build plus stdout
 `1.5\n`, and records identical C from the preceding and current selfhost compilers.
 The initial failed replay remains in the delivery evidence.
 
+## Check with C export (phase B batch 23, driveremit82)
+
+```sh
+python3 tools/ci/selfhost_driveremit.py --check-contract
+python3 tools/ci/selfhost_driveremit.py --bootstrap-output compiler/target/ci/selfhost
+python3 tools/ci/package_test_summary.py --input compiler/target/ci/selfhost-driveremit \
+  --output compiler/target/ci/selfhost-driveremit.tar.gz --prefix selfhost-driveremit
+```
+
+Each actual stage1 and stage2 runs 55 cases on Linux/macOS and 49 on Windows.
+Successful exports must match both the previous compiler's frozen C digest
+and the current producer's standalone `emit-c` output. Two POSIX FIFO tests
+modify a loaded file and compare both C and JSON against the original graph.
+The third FIFO tests frontend rejection. Windows runs the hardlink cases and
+omits the three FIFO and three symlink cases. The [contract and frozen
+inventory](../../selfhost/tests/driveremit82/CONTRACT.md) specify stream bytes,
+exit statuses, backend invocation checks and preserved filesystem contents.
+
 ## Native build/run JSON acceptance (phase B batch 22, driverjson81)
 
 ```sh

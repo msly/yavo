@@ -36,11 +36,16 @@ and runs the three example applications with the new compiler.
 
 | Command | Yavo compiler (`yavo`) | Still only in the Rust stage0 |
 | --- | --- | --- |
-| `check <f.yv> [--json \| --json-diagnostics]` | yes | `--emit-c` option of `check` |
+| `check <f.yv> [--emit-c out.c] [--json \| --json-diagnostics]` | yes | |
 | `emit-c <f.yv> -o <out.c>` | yes | |
 | `build <f.yv> [-o out] [--release] [--json \| --json-diagnostics]` | yes, native target only | `--target`, `--emit-c` |
 | `run <f.yv> [--release] [--json \| --json-diagnostics] [-- args]` | yes | `--target` |
 | `fix`, `verify`, `allocations`, `toolchain install` | no | yes |
+
+For example, `build/seed/yavo check main.yv --emit-c main.c --json` checks the
+project and creates a fresh C file from the same compilation. A frontend error
+returns 1. An existing output or another write error returns 3, even when stdout
+contains a successful frontend JSON document. [Check export contract](../README.md#export-c-during-check).
 
 Build/run JSON uses the same first-error frontend schema and source snapshots as
 check. A success object precedes native compilation; the final exit status still

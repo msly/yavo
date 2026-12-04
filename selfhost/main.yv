@@ -144,29 +144,46 @@ fn command(args: []str) -> int {
         return 2
     }
     var input = 2
+    var output = -1
     var jsonMode = false
-    if checkMode {
-        if args.len() == 4 && (jsonFlag(args[2]) || jsonFlag(args[3])) {
-            jsonMode = true
-            if jsonFlag(args[2]) { input = 3 }
-        } else if args.len() != 3 {
+    if checkMode && args.len() == 3 {
+        // Keep single-argument checks literal, including a file named --emit-c.
+        if jsonFlag(args[2]) {
             usage()
             return 2
         }
-        // The original three-argument text form treats its argument as a path.
-        // Only the two new mode spellings are reserved; JSON forms parse flags.
-        if jsonFlag(args[input]) || (jsonMode && args[input].startsWith("-")) {
+    } else if checkMode {
+        input = -1
+        var i = 2
+        while i < args.len() {
+            let argument = args[i]
+            if jsonFlag(argument) && !jsonMode {
+                jsonMode = true
+            } else if argument == "--emit-c" && output < 0 && i + 1 < args.len() {
+                i += 1
+                output = i
+            } else if !argument.startsWith("-") && input < 0 {
+                input = i
+            } else {
+                usage()
+                return 2
+            }
+            i += 1
+        }
+        if input < 0 {
             usage()
             return 2
         }
-    }
-    if emitMode && (args.len() != 5 || args[3] != "-o") {
-        usage()
-        return 2
-    }
-    if emitMode && args[2] == args[4] {
-        eprintln("refusing to overwrite the source file")
-        return 2
+    } else {
+        if args.len() != 5 || args[3] != "-o" {
+            usage()
+            return 2
+        }
+        if args[2] == args[4] {
+            eprintln("refusing to overwrite the source file")
+            return 2
+        }
+        output = 4
     }
     let source = fs.readText(args[input]) catch _ {
         eprintln("cannot read input")
@@ -176,13 +193,13 @@ fn command(args: []str) -> int {
         rootDiagnostic(jsonMode, args[input], source, diagnostic)
         return 1
     }
-    if emitMode {
-        fs.writeNewText(args[4], compiled.generated) catch _ {
+    if jsonMode { support.successJson(compiled.identities) }
+    if output >= 0 {
+        fs.writeNewText(args[output], compiled.generated) catch _ {
             eprintln("cannot write output")
             return 3
         }
     }
-    if checkMode && jsonMode { support.successJson(compiled.identities) }
     return 0
 }
 

@@ -1,0 +1,874 @@
+{
+  "schema": "yavo-driveremit82-cases/1",
+  "prior_stage2_sha256": "9e1fa1ce114594370ebd9770c8aa780f29fc5db5df1095b1921ebd29c0ee0590",
+  "sources": {
+    "success_minimal": {
+      "legacy": "success_minimal"
+    },
+    "success_bfs_diamond": {
+      "legacy": "success_bfs_diamond"
+    },
+    "lexer_unicode": {
+      "legacy": "lexer_unicode"
+    },
+    "type_annotation": {
+      "legacy": "type_annotation"
+    },
+    "ownership_moved": {
+      "legacy": "ownership_moved"
+    },
+    "module_missing": {
+      "legacy": "module_missing"
+    },
+    "unicode_columns_crlf": {
+      "legacy": "unicode_columns_crlf"
+    },
+    "read_invalid_utf8": {
+      "legacy": "read_invalid_utf8"
+    },
+    "snapshot_module_changed": {
+      "legacy": "snapshot_module_changed"
+    },
+    "dash_emit": {
+      "input": "--emit-c",
+      "files": {
+        "--emit-c": "fn main() {}\n"
+      },
+      "loaded": [
+        "--emit-c"
+      ]
+    },
+    "dash_other": {
+      "input": "-legacy.yv",
+      "files": {
+        "-legacy.yv": "fn main() {}\n"
+      },
+      "loaded": [
+        "-legacy.yv"
+      ]
+    },
+    "missing": {
+      "input": "missing.yv",
+      "files": {},
+      "loaded": []
+    },
+    "unicode": {
+      "input": "源码 空间/main.yv",
+      "spelling": "源码 空间/./main.yv",
+      "files": {
+        "源码 空间/main.yv": "use util\r\nfn main() { println(\"你好🙂\" )\r\n println(util.answer()) }\r\n",
+        "源码 空间/util.yv": "pub fn answer() -> int { return 17 }\r\n"
+      },
+      "loaded": [
+        "源码 空间/main.yv",
+        "源码 空间/util.yv"
+      ]
+    },
+    "snapshot": {
+      "input": "main.yv",
+      "files": {
+        "main.yv": "use util\nuse barrier\nfn main() { println(util.answer() + 10) }\n",
+        "util.yv": "pub fn answer() -> int { return 21 }\n",
+        "barrier.yv": "pub fn ready() {}\n"
+      },
+      "loaded": [
+        "main.yv",
+        "util.yv",
+        "barrier.yv"
+      ]
+    }
+  },
+  "products": {
+    "snapshot": {
+      "bytes": 1105,
+      "sha256": "acf0651dc64c2b76cc982be2241fb043d9820ef59e65240e3c3916c10290986c"
+    },
+    "success_bfs_diamond": {
+      "bytes": 1329,
+      "sha256": "a0971176cef70209400db0f43b1bad0fd71e2154f894223a618fc459fb464235"
+    },
+    "success_minimal": {
+      "bytes": 503,
+      "sha256": "e407d6260ab078561eadd4b3b7cb5c4349910070c79ced48b69464cf2cc9e388"
+    },
+    "unicode": {
+      "bytes": 1280,
+      "sha256": "e49ec564f5abf6cb6b318af8f7a25a1b49d10d980e83dc9f4e1eff0ef0a93ecd"
+    }
+  },
+  "cases": [
+    {
+      "id": "text_single",
+      "kind": "export",
+      "source": "success_minimal",
+      "argv": [
+        "check",
+        "@in",
+        "--emit-c",
+        "out.c"
+      ],
+      "expect": "text_c",
+      "output": "out.c"
+    },
+    {
+      "id": "text_output_first",
+      "kind": "export",
+      "source": "success_bfs_diamond",
+      "argv": [
+        "check",
+        "--emit-c",
+        "out.c",
+        "@in"
+      ],
+      "expect": "text_c",
+      "output": "out.c"
+    },
+    {
+      "id": "json_before_input",
+      "kind": "export",
+      "source": "success_bfs_diamond",
+      "argv": [
+        "check",
+        "--json",
+        "@in",
+        "--emit-c",
+        "out.c"
+      ],
+      "expect": "json_c",
+      "output": "out.c"
+    },
+    {
+      "id": "json_after_output",
+      "kind": "export",
+      "source": "success_minimal",
+      "argv": [
+        "check",
+        "@in",
+        "--emit-c",
+        "out.c",
+        "--json-diagnostics"
+      ],
+      "expect": "json_c",
+      "output": "out.c"
+    },
+    {
+      "id": "json_between",
+      "kind": "export",
+      "source": "success_minimal",
+      "argv": [
+        "check",
+        "--emit-c",
+        "out.c",
+        "--json",
+        "@in"
+      ],
+      "expect": "json_c",
+      "output": "out.c"
+    },
+    {
+      "id": "json_after_input",
+      "kind": "export",
+      "source": "success_minimal",
+      "argv": [
+        "check",
+        "@in",
+        "--json-diagnostics",
+        "--emit-c",
+        "out.c"
+      ],
+      "expect": "json_c",
+      "output": "out.c"
+    },
+    {
+      "id": "unicode_crlf",
+      "kind": "export",
+      "source": "unicode",
+      "argv": [
+        "check",
+        "--json",
+        "--emit-c",
+        "导出 文件.c",
+        "@in"
+      ],
+      "expect": "json_c",
+      "output": "导出 文件.c"
+    },
+    {
+      "id": "literal_json",
+      "kind": "export",
+      "source": "success_minimal",
+      "argv": [
+        "check",
+        "@in",
+        "--emit-c",
+        "--json"
+      ],
+      "expect": "text_c",
+      "output": "--json"
+    },
+    {
+      "id": "literal_json_diag",
+      "kind": "export",
+      "source": "success_minimal",
+      "argv": [
+        "check",
+        "--emit-c",
+        "--json-diagnostics",
+        "@in",
+        "--json"
+      ],
+      "expect": "json_c",
+      "output": "--json-diagnostics"
+    },
+    {
+      "id": "literal_emit",
+      "kind": "export",
+      "source": "success_minimal",
+      "argv": [
+        "check",
+        "--emit-c",
+        "--emit-c",
+        "@in"
+      ],
+      "expect": "text_c",
+      "output": "--emit-c"
+    },
+    {
+      "id": "no_backend_setup",
+      "kind": "export",
+      "source": "success_minimal",
+      "argv": [
+        "check",
+        "--json",
+        "--emit-c",
+        "out.c",
+        "@in"
+      ],
+      "expect": "json_c",
+      "output": "out.c",
+      "setup": "poison"
+    },
+    {
+      "id": "one_emit_literal",
+      "kind": "legacy",
+      "source": "dash_emit",
+      "argv": [
+        "check",
+        "@in"
+      ],
+      "expect": "text_ok"
+    },
+    {
+      "id": "one_unknown_literal",
+      "kind": "legacy",
+      "source": "dash_other",
+      "argv": [
+        "check",
+        "@in"
+      ],
+      "expect": "text_ok"
+    },
+    {
+      "id": "legacy_check_json",
+      "kind": "legacy",
+      "source": "success_minimal",
+      "argv": [
+        "check",
+        "--json-diagnostics",
+        "@in"
+      ],
+      "expect": "json_ok"
+    },
+    {
+      "id": "separate_emit_literal",
+      "kind": "legacy",
+      "source": "success_minimal",
+      "argv": [
+        "emit-c",
+        "@in",
+        "-o",
+        "--json"
+      ],
+      "expect": "text_c",
+      "output": "--json"
+    },
+    {
+      "id": "separate_emit_same_before_frontend",
+      "kind": "legacy",
+      "source": "type_annotation",
+      "argv": [
+        "emit-c",
+        "@in",
+        "-o",
+        "@in"
+      ],
+      "expect": "same_early"
+    },
+    {
+      "id": "separate_emit_extra_json",
+      "kind": "legacy",
+      "source": "success_minimal",
+      "argv": [
+        "emit-c",
+        "@in",
+        "-o",
+        "out.c",
+        "--json"
+      ],
+      "expect": "usage"
+    },
+    {
+      "id": "duplicate_emit",
+      "kind": "usage",
+      "source": "success_minimal",
+      "argv": [
+        "check",
+        "@in",
+        "--emit-c",
+        "one.c",
+        "--emit-c",
+        "two.c"
+      ],
+      "expect": "usage"
+    },
+    {
+      "id": "duplicate_json",
+      "kind": "usage",
+      "source": "success_minimal",
+      "argv": [
+        "check",
+        "--json",
+        "@in",
+        "--json",
+        "--emit-c",
+        "out.c"
+      ],
+      "expect": "usage"
+    },
+    {
+      "id": "mixed_json",
+      "kind": "usage",
+      "source": "success_minimal",
+      "argv": [
+        "check",
+        "@in",
+        "--json-diagnostics",
+        "--emit-c",
+        "out.c",
+        "--json"
+      ],
+      "expect": "usage"
+    },
+    {
+      "id": "missing_output",
+      "kind": "usage",
+      "source": "success_minimal",
+      "argv": [
+        "check",
+        "--json",
+        "@in",
+        "--emit-c"
+      ],
+      "expect": "usage"
+    },
+    {
+      "id": "missing_input",
+      "kind": "usage",
+      "source": "success_minimal",
+      "argv": [
+        "check",
+        "--emit-c",
+        "out.c"
+      ],
+      "expect": "usage"
+    },
+    {
+      "id": "missing_input_json",
+      "kind": "usage",
+      "source": "success_minimal",
+      "argv": [
+        "check",
+        "--json-diagnostics",
+        "--emit-c",
+        "out.c"
+      ],
+      "expect": "usage"
+    },
+    {
+      "id": "extra_input",
+      "kind": "usage",
+      "source": "success_minimal",
+      "argv": [
+        "check",
+        "@in",
+        "--emit-c",
+        "out.c",
+        "second.yv"
+      ],
+      "expect": "usage"
+    },
+    {
+      "id": "unknown_option",
+      "kind": "usage",
+      "source": "success_minimal",
+      "argv": [
+        "check",
+        "@in",
+        "--emit-c",
+        "out.c",
+        "--release"
+      ],
+      "expect": "usage"
+    },
+    {
+      "id": "build_o",
+      "kind": "usage",
+      "source": "success_minimal",
+      "argv": [
+        "check",
+        "@in",
+        "--emit-c",
+        "out.c",
+        "-o",
+        "x"
+      ],
+      "expect": "usage"
+    },
+    {
+      "id": "no_args",
+      "kind": "usage",
+      "source": "success_minimal",
+      "argv": [
+        "check"
+      ],
+      "expect": "usage"
+    },
+    {
+      "id": "json_no_input",
+      "kind": "usage",
+      "source": "success_minimal",
+      "argv": [
+        "check",
+        "--json"
+      ],
+      "expect": "usage"
+    },
+    {
+      "id": "dash_input_extended",
+      "kind": "usage",
+      "source": "success_minimal",
+      "argv": [
+        "check",
+        "-legacy.yv",
+        "--emit-c",
+        "out.c"
+      ],
+      "expect": "usage"
+    },
+    {
+      "id": "empty_input_plus_actual",
+      "kind": "usage",
+      "source": "success_minimal",
+      "argv": [
+        "check",
+        "",
+        "@in",
+        "--emit-c",
+        "out.c"
+      ],
+      "expect": "usage"
+    },
+    {
+      "id": "root_missing",
+      "kind": "frontend",
+      "source": "missing",
+      "argv": [
+        "check",
+        "--json",
+        "@in",
+        "--emit-c",
+        "out.c"
+      ],
+      "expect": "read",
+      "output": "out.c"
+    },
+    {
+      "id": "root_invalid_utf8",
+      "kind": "frontend",
+      "source": "read_invalid_utf8",
+      "argv": [
+        "check",
+        "@in",
+        "--emit-c",
+        "out.c",
+        "--json-diagnostics"
+      ],
+      "expect": "read",
+      "output": "out.c",
+      "setup": "existing"
+    },
+    {
+      "id": "empty_input",
+      "kind": "frontend",
+      "source": "success_minimal",
+      "argv": [
+        "check",
+        "",
+        "--json",
+        "--emit-c",
+        "out.c"
+      ],
+      "expect": "read",
+      "output": "out.c"
+    },
+    {
+      "id": "root_lexical",
+      "kind": "frontend",
+      "source": "lexer_unicode",
+      "argv": [
+        "check",
+        "@in",
+        "--emit-c",
+        "out.c",
+        "--json"
+      ],
+      "expect": "json_error",
+      "output": "out.c"
+    },
+    {
+      "id": "borrow_existing",
+      "kind": "frontend",
+      "source": "ownership_moved",
+      "argv": [
+        "check",
+        "--json-diagnostics",
+        "--emit-c",
+        "out.c",
+        "@in"
+      ],
+      "expect": "json_error",
+      "output": "out.c",
+      "setup": "existing"
+    },
+    {
+      "id": "root_type_same",
+      "kind": "frontend",
+      "source": "type_annotation",
+      "argv": [
+        "check",
+        "@in",
+        "--emit-c",
+        "@in",
+        "--json"
+      ],
+      "expect": "json_error",
+      "output": "@in"
+    },
+    {
+      "id": "module_missing",
+      "kind": "frontend",
+      "source": "module_missing",
+      "argv": [
+        "check",
+        "--emit-c",
+        "out.c",
+        "@in"
+      ],
+      "expect": "text_error",
+      "output": "out.c"
+    },
+    {
+      "id": "unicode_crlf_error",
+      "kind": "frontend",
+      "source": "unicode_columns_crlf",
+      "argv": [
+        "check",
+        "--json",
+        "@in",
+        "--emit-c",
+        "out.c"
+      ],
+      "expect": "json_error",
+      "output": "out.c",
+      "setup": "poison"
+    },
+    {
+      "id": "text_error_vs_dir",
+      "kind": "frontend",
+      "source": "type_annotation",
+      "argv": [
+        "check",
+        "@in",
+        "--emit-c",
+        "out.c"
+      ],
+      "expect": "text_error",
+      "output": "out.c",
+      "setup": "directory"
+    },
+    {
+      "id": "existing_text",
+      "kind": "output_guard",
+      "source": "success_bfs_diamond",
+      "argv": [
+        "check",
+        "@in",
+        "--emit-c",
+        "out.c"
+      ],
+      "expect": "text_io",
+      "output": "out.c",
+      "setup": "existing"
+    },
+    {
+      "id": "existing_json",
+      "kind": "output_guard",
+      "source": "success_bfs_diamond",
+      "argv": [
+        "check",
+        "@in",
+        "--emit-c",
+        "out.c",
+        "--json"
+      ],
+      "expect": "json_io",
+      "output": "out.c",
+      "setup": "existing"
+    },
+    {
+      "id": "same_source",
+      "kind": "output_guard",
+      "source": "success_bfs_diamond",
+      "argv": [
+        "check",
+        "@in",
+        "--emit-c",
+        "@in",
+        "--json"
+      ],
+      "expect": "json_io",
+      "output": "@in"
+    },
+    {
+      "id": "dot_alias",
+      "kind": "output_guard",
+      "source": "success_bfs_diamond",
+      "argv": [
+        "check",
+        "@in",
+        "--emit-c",
+        "./main.yv"
+      ],
+      "expect": "text_io",
+      "output": "./main.yv"
+    },
+    {
+      "id": "module_source",
+      "kind": "output_guard",
+      "source": "success_bfs_diamond",
+      "argv": [
+        "check",
+        "@in",
+        "--emit-c",
+        "shared.yv",
+        "--json"
+      ],
+      "expect": "json_io",
+      "output": "shared.yv"
+    },
+    {
+      "id": "hardlink_root",
+      "kind": "output_guard",
+      "source": "success_bfs_diamond",
+      "argv": [
+        "check",
+        "@in",
+        "--emit-c",
+        "out.c",
+        "--json"
+      ],
+      "expect": "json_io",
+      "output": "out.c",
+      "setup": "hardlink_root"
+    },
+    {
+      "id": "hardlink_module",
+      "kind": "output_guard",
+      "source": "success_bfs_diamond",
+      "argv": [
+        "check",
+        "@in",
+        "--emit-c",
+        "out.c",
+        "--json"
+      ],
+      "expect": "json_io",
+      "output": "out.c",
+      "setup": "hardlink_module"
+    },
+    {
+      "id": "symlink_root",
+      "kind": "output_guard",
+      "source": "success_bfs_diamond",
+      "argv": [
+        "check",
+        "@in",
+        "--emit-c",
+        "out.c",
+        "--json"
+      ],
+      "expect": "json_io",
+      "output": "out.c",
+      "setup": "symlink_root",
+      "posix": true
+    },
+    {
+      "id": "symlink_module",
+      "kind": "output_guard",
+      "source": "success_bfs_diamond",
+      "argv": [
+        "check",
+        "@in",
+        "--emit-c",
+        "out.c",
+        "--json"
+      ],
+      "expect": "json_io",
+      "output": "out.c",
+      "setup": "symlink_module",
+      "posix": true
+    },
+    {
+      "id": "symlink_dangling",
+      "kind": "output_guard",
+      "source": "success_bfs_diamond",
+      "argv": [
+        "check",
+        "@in",
+        "--emit-c",
+        "out.c",
+        "--json"
+      ],
+      "expect": "json_io",
+      "output": "out.c",
+      "setup": "symlink_dangling",
+      "posix": true
+    },
+    {
+      "id": "directory",
+      "kind": "output_guard",
+      "source": "success_bfs_diamond",
+      "argv": [
+        "check",
+        "@in",
+        "--emit-c",
+        "out.c",
+        "--json"
+      ],
+      "expect": "json_io",
+      "output": "out.c",
+      "setup": "directory"
+    },
+    {
+      "id": "absent_parent",
+      "kind": "output_guard",
+      "source": "success_bfs_diamond",
+      "argv": [
+        "check",
+        "@in",
+        "--emit-c",
+        "missing/out.c",
+        "--json"
+      ],
+      "expect": "json_io",
+      "output": "missing/out.c",
+      "setup": "poison"
+    },
+    {
+      "id": "empty_output",
+      "kind": "output_guard",
+      "source": "success_bfs_diamond",
+      "argv": [
+        "check",
+        "@in",
+        "--emit-c",
+        "",
+        "--json"
+      ],
+      "expect": "json_io",
+      "output": ""
+    },
+    {
+      "id": "snapshot_root",
+      "kind": "snapshot",
+      "source": "snapshot",
+      "argv": [
+        "check",
+        "@in",
+        "--emit-c",
+        "out.c",
+        "--json-diagnostics"
+      ],
+      "expect": "json_c",
+      "output": "out.c",
+      "setup": {
+        "fifo": "barrier.yv",
+        "replacements": [
+          {
+            "path": "main.yv",
+            "text": "use util\nuse barrier\nfn main() { println(util.answer() + 88) }\n"
+          }
+        ]
+      },
+      "posix": true,
+      "post_mutation_c": {
+        "bytes": 1105,
+        "sha256": "f8495c6d55c4c9b30f2b9f5d0ca27bbd2c4931bcc3850fd7d6c3ec4596cfbc3a"
+      }
+    },
+    {
+      "id": "snapshot_module",
+      "kind": "snapshot",
+      "source": "snapshot",
+      "argv": [
+        "check",
+        "@in",
+        "--emit-c",
+        "out.c",
+        "--json-diagnostics"
+      ],
+      "expect": "json_c",
+      "output": "out.c",
+      "setup": {
+        "fifo": "barrier.yv",
+        "replacements": [
+          {
+            "path": "util.yv",
+            "text": "pub fn answer() -> int { return 97 }\n"
+          }
+        ]
+      },
+      "posix": true,
+      "post_mutation_c": {
+        "bytes": 1105,
+        "sha256": "711e996ec662f55412cdf8b7999f7ad704d6be258c224bf8cc7b9692663b8e61"
+      }
+    },
+    {
+      "id": "snapshot_rejection",
+      "kind": "snapshot",
+      "source": "snapshot_module_changed",
+      "argv": [
+        "check",
+        "--json",
+        "@in",
+        "--emit-c",
+        "out.c"
+      ],
+      "expect": "json_error",
+      "output": "out.c",
+      "setup": "legacy_snapshot",
+      "posix": true
+    }
+  ]
+}

@@ -9,11 +9,10 @@ compiles the same files to stage2 C; stage2 compiles them again to stage3 C.
 Stage2/stage3 C and binaries are byte-identical. No selfhost stage delegates an
 input back to Rust.
 
-**Current phase B delivery: driverjson81 (2026-12-04).** Native `build` and `run`
-accept `--json` and `--json-diagnostics`, sharing check's first-error diagnostics
-and immutable source identities. The frozen original acceptance set remains
-394/394 paths and 224/224 distinct source/module graphs.
-[Delivery evidence](../compiler/validation/driverjson81-delivery-2026-12-04.json).
+**Phase B batch 23, driveremit82 (2026-12-04).** `check --emit-c OUTPUT`
+exports C from the compilation that produced the diagnostics. The command uses
+exclusive creation and runs independently of the native backend.
+[Check export contract](#export-c-during-check).
 
 **Batch 53:** user enums with multiple Copy/owned payloads, recursive enum/Optional/Result
 patterns and owned String/named Optionals share one matcher with standard errors.
@@ -641,7 +640,7 @@ The command forms are:
 
 | Command | Supported form |
 | --- | --- |
-| Check | `check <input.yv> [--json \| --json-diagnostics]` (flag may precede input) |
+| Check | `check <input.yv> [--emit-c <output.c>] [--json \| --json-diagnostics]` (options may precede the input) |
 | Emit C | `emit-c <input.yv> -o <output.c>` |
 | Native build | `build <input.yv> [-o <output>] [--release] [--json \| --json-diagnostics]` |
 | Native run | `run <input.yv> [--release] [--json \| --json-diagnostics] [-- <program arguments>...]` |
@@ -649,8 +648,8 @@ The command forms are:
 ### Structured check diagnostics
 
 Check accepts one input and one optional `--json` or `--json-diagnostics` flag,
-before or after the input. Successful JSON mode writes one compact UTF-8 object
-plus LF to stdout, empty stderr and exit 0; a frontend rejection writes one
+before or after the input. A successful check without an export writes one
+compact UTF-8 object plus LF in JSON mode, leaves stderr empty and exits 0. A frontend rejection writes one
 diagnostic and exits 1. Usage errors exit 2. Root read/UTF-8 errors exit 3 with
 empty stdout and the existing text stderr, since no valid source snapshot exists.
 The original three-argument text form keeps leading-dash filenames; the two new
@@ -673,6 +672,34 @@ The list is the loaded prefix at the first failure; there is no project digest.
 Rendering uses the captured source even if disk contents subsequently change.
 Full JSON field and lexical boundary rules are in the
 [frozen contract](tests/diagnostics50/CONTRACT.md).
+
+### Export C during check
+
+```sh
+./yavo-selfhost check selfhost/examples/gcd.yv --emit-c gcd.c --json
+```
+
+Check uses the generated C and captured source identities from a single frontend
+invocation. With the same input path spelling, the new file is byte-identical to
+the output of the standalone `emit-c` command. Neither command needs to launch Zig.
+
+The `--emit-c` option consumes one literal output path, including a name such as
+`--json`. Supply at most one output and one JSON flag. A lone `check --emit-c`
+retains its meaning as a text check of an input file named `--emit-c`.
+
+| Result | Status and effects |
+| --- | --- |
+| Valid source and fresh output | Exit 0. Text mode is silent. JSON mode writes a success document plus LF to stdout. |
+| Frontend rejection | Exit 1. The output path is never opened. |
+| Invalid option combination | Exit 2 with the usage text. |
+| Root read or UTF-8 failure | Exit 3 with the read diagnostic on stderr. |
+| Frontend succeeds, export fails | Exit 3 with `cannot write output` on stderr. JSON mode also emits the successful frontend document. |
+
+Check attempts exclusive creation only after compilation. An existing file,
+directory, or link is protected, including when the output names a source
+module. A failure after creation can leave a partial new file. Standalone
+`emit-c INPUT -o INPUT` keeps its earlier same-string guard and exits 2.
+[Acceptance contract](tests/driveremit82/CONTRACT.md).
 
 ### Native build/run JSON and process streams
 
@@ -2518,8 +2545,9 @@ dyncaps80 adds complete dynamic Send/Sync identity, concrete capability proofs,
 one-way erasure and interface/thread/container combinations. Driverjson81 adds
 frontend JSON diagnostics to native build/run while retaining opaque run arguments,
 source snapshots, output protection and the existing process/cleanup rules.
-The next [driveremit82 increment](../docs/driverjson81-next-driver.md) joins check
-diagnostics and optional C export in one frontend invocation.
+Driveremit82 adds optional C export to the same check invocation. The next
+driver increment addresses the two persistent output paths in
+[`build --emit-c`](../docs/driveremit82-next-driver.md).
 Remaining work includes
 payload-less enum Drop and the separately documented container,
 Map/Set and reference boundaries. Method-owned
