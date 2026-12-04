@@ -1,0 +1,3 @@
+fn work(n: inout int) { n += 1 }
+fn main() { var n = 0
+ scope { spawn work(&n) } }

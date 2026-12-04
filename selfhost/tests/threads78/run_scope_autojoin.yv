@@ -1,0 +1,13 @@
+use std/sync
+struct Counter { n: int }
+fn bump(m: sink Arc[Mutex[Counter]], n: int) {
+    for _i in 0..n { with g = m.lock() { g.n += 1 } }
+}
+fn main() {
+    let counter = Arc(Mutex(Counter{n: 0}))
+    scope {
+        spawn bump(counter.clone(), 200)
+        spawn bump(counter.clone(), 300)
+    }
+    with g = counter.lock() { println(g.n) }
+}

@@ -1,0 +1,12 @@
+fn maybe() -> ?String { return "yes".toString() }
+fn result() -> Vec[String] ! int { return ok(["a".toString(), "b".toString()]) }
+fn pair() -> (String,int) { return ("pair".toString(), 3) }
+fn main() { scope {
+    let a = spawn maybe()
+    let b = spawn result()
+    let c = spawn pair()
+    let name = a.join() ?? "no".toString()
+    let values = b.join() catch _ => []
+    let (label, n) = c.join()
+    println("${name} ${values.len()} ${label} ${n}")
+} }

@@ -1,0 +1,5 @@
+fn work[T](value: sink T) {}
+fn main() { var n = 0
+ let p: &inout int = &n
+ let value = ((p, 0), 1)
+ scope { spawn work(value) } }

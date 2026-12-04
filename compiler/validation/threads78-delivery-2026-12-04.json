@@ -1,0 +1,2716 @@
+{
+  "schema": "yavo-selfhost-feature-delivery/1",
+  "batch": "threads78",
+  "stage_b_batch": 19,
+  "date": "2026-12-04",
+  "date_timezone": "Asia/Shanghai",
+  "baseline_commit": "cebd6b0b655fbd5b7c39784101d1a6a3ba318285",
+  "sources": {
+    "selfhost/calibrate_subset.py": "699d0bd2914c0d104ee142acf1606a9b5640561ebbdc6e5d9cf3757e4f82c13c",
+    "selfhost/codegen.yv": "6b70fd8e7391f0c492d6f38487c948b7838aa30ea5308cc9d6c48ec6988381c1",
+    "selfhost/digest.yv": "e7c6a6a496bbdcdee401f897032ee9447f1b7f9982e23c1bf9f7e124f4cb68d7",
+    "selfhost/driver.yv": "01f543793f2bce65c2bf04aca0e463a894d1d9336feb0d96b55c335bec647464",
+    "selfhost/lexer.yv": "c6d4e422bde381d1a187ce16eb70f9e7bd4d30dbd05740308d984c9bbf1cf1a1",
+    "selfhost/lexer_test.yv": "1eb1a90a5b8c10fa60fd98c9ecee0bc7994a45108e68ec8acd5062ceb32bfd7b",
+    "selfhost/main.yv": "fcf554007b4dda50dcc0d7ef3e4c57b234878ca0352161a5055fa6001a203be5",
+    "selfhost/model.yv": "ce57527282f888877b2326f215b8467efe2561deb1f25f325bbbddf0904b2605",
+    "selfhost/parser.yv": "d338d736ebb18462c06e36501da2ab83f7f8932caa22e2b6a6f1839877653dad",
+    "selfhost/runtime_source.yv": "21a5f8f7d558d7c6570b2525d4525ede1d75d64e58371b8c8589315d2a18e754",
+    "selfhost/support.yv": "12a4b08856d7b8f1203e95f2d92639a6de7c3be56d35ad964cb0f526868197ce",
+    "selfhost/tests/cases.json": "d04403a5216e3a301be3dd3bc6ec44d8ab0be8c59ef686a8e0df716e7299065d",
+    "selfhost/tests/intkeys67/unsupported_named_scope.yv": "a686304a111a00d3769ae89f2649f9f277758441b534eb4ec949c634ccb3b21b",
+    "selfhost/tests/threads78/reject_arc_rc_borrow.yv": "e1c015fae9114f2a73d02e64b063697ca248a3aa616af130c8b79ae7478e2574",
+    "selfhost/tests/threads78/reject_borrowed_result.yv": "162a971f44cb168458cd7339c5ff28cf10da369fd8ff9fd1943ebe858d0b413f",
+    "selfhost/tests/threads78/reject_branch_pinned_loan.yv": "e1d156f88a7719bfb974d1003ee0ecafd816b483e7983d2f089d3a7693d9b49c",
+    "selfhost/tests/threads78/reject_double_join.yv": "2d74eedcbe3cfd607d92d99ec84ce4fb4ad3289b95b516d3f3efcdecd6910edd",
+    "selfhost/tests/threads78/reject_guard_borrow.yv": "7114e76a60b5dfcbcb9ddb4d287994a1efd4faae9dd3e14c6244f7e89ae44c28",
+    "selfhost/tests/threads78/reject_guard_result.yv": "450bbc06a451187f057e929c01ab23b10b5bc057237852ad768d83d2e21fe7e6",
+    "selfhost/tests/threads78/reject_guard_sink.yv": "119edffe5789cfc158653cd8492902afc880a676ffe39022e2eadbf072fe2cd9",
+    "selfhost/tests/threads78/reject_heap_capture_before_shadow.yv": "2bfe3dfdda6a5a268c8fe2721df9850643e337c379dbae55346a999b03099826",
+    "selfhost/tests/threads78/reject_heap_capture_in_initializer.yv": "9407fe4de8226ec11cd9dc975dac49717aa35b3660bc2989666945ed7da8179d",
+    "selfhost/tests/threads78/reject_inner_map_key_owner.yv": "7e9958d473e7f0b39dbec3f87a68f842f9f1c1139d990dcfa5957c31c38cacf2",
+    "selfhost/tests/threads78/reject_inner_owner.yv": "e1eec05ad0ea6f6a54711ec4580e6c60150f010402867dff894ec42928f32854",
+    "selfhost/tests/threads78/reject_inner_set_key_owner.yv": "a48267d00b2918df69980e7ad91521982fac3898709e44c08ec242508c1eb39b",
+    "selfhost/tests/threads78/reject_inner_view_owner.yv": "f29e4c6c510585ea2162798864f5d4ff9923e9fdecbec3714f91b85ba4cdeb3d",
+    "selfhost/tests/threads78/reject_join_empty_type.yv": "a6c327820e20d2a07e1e503c85bc5d0d15af6c96ab8a217683eb3fc6c0446aac",
+    "selfhost/tests/threads78/reject_join_reserved_name.yv": "d62e2d75dbc86b3f2cca799aa9539b7f016cf957015671b17c56f9ce44d2bc20",
+    "selfhost/tests/threads78/reject_loop_pinned_loan.yv": "a691fc07009e7da6eef892b97a72a4ab2627464889beebc9de5d94d610903c1f",
+    "selfhost/tests/threads78/reject_map_rc_sink.yv": "afa46ad2eed85e126e22dddc486a9d2f1c98cb02f583a4fdebe494c88fd48941",
+    "selfhost/tests/threads78/reject_move_after_join.yv": "db7851d3f0ee94725b115e568694bcbc4d889e9ee6dea68f570bd044cc33d257",
+    "selfhost/tests/threads78/reject_mutation_after_join.yv": "29febe8584f4c624ecace1c330aafa006cf3855e472ff8b6e401180543768407",
+    "selfhost/tests/threads78/reject_mutex_rc_sink.yv": "0fe1405b986008a4da5de9bf6eb0e3966063528ec043743d95eba821cf6fb1ae",
+    "selfhost/tests/threads78/reject_nested_borrowed_result.yv": "4055e9ecb7e80171187779a35fc5c183a528367b05a37432e8b26b1c78563735",
+    "selfhost/tests/threads78/reject_nested_rc_sink.yv": "220616a6b754ff740158df87be433bd0f82881e32de1d71087f21b76aae4ed58",
+    "selfhost/tests/threads78/reject_rc_borrow.yv": "e2815a7a4fcd12c10566ccf0da638f2c819731aadb50de769c026ea3e1cd2bc9",
+    "selfhost/tests/threads78/reject_rc_result.yv": "9079eec7e1f0954adba08041d38c958a5ef076b700a5bebe0d8ba9d2b0e2ea94",
+    "selfhost/tests/threads78/reject_rc_sink.yv": "6bf3b3af6629afe994fa7604d01fa74a37e67931e80d42d2c6ada2f72ad29bf3",
+    "selfhost/tests/threads78/reject_spawn_outside.yv": "fd378afe05b3a05e14dde8043ea2b3a29988b0e95bbe09edbe46b621a91b40de",
+    "selfhost/tests/threads78/reject_temporary_owner.yv": "c9428f450c8c44cc9040f4b5e57a6f0d69e150e18b02c24034f4d8d6e2afcf89",
+    "selfhost/tests/threads78/reject_temporary_view_owner.yv": "3f401f8fd478494821508719d18b1524bdb2192c683f9583726598edca413256",
+    "selfhost/tests/threads78/reject_thread_argument_type.yv": "abac53a308079b199eef868181644aacf59c9fcbcfeb7c50e10d486c984659ec",
+    "selfhost/tests/threads78/run_argument_try_cleanup.yv": "5d9aaa16ced9999aaab2cb2d9a7f10fad730efb3120e17f4a5b7189fee2740ac",
+    "selfhost/tests/threads78/run_borrowed_collection_keys.yv": "922aef8d595c4bb9a1c5003c2d523d382f55df79b4704721781e8e226b2b4f9b",
+    "selfhost/tests/threads78/run_discarded_handles.yv": "ec91a703ba47a0342f221e0567940ec82034df04121c3db6b85743de33296886",
+    "selfhost/tests/threads78/run_generic_spawn.yv": "af8861cdcdf351475e86fedbbfb1dcd1cd3181f88dc184a7f4c0f044f4c07aba",
+    "selfhost/tests/threads78/run_heap_callback_scope.yv": "97f57db3b20df4ae46842efacad31f67fc16a94f87823318f867b0481b93b31d",
+    "selfhost/tests/threads78/run_heap_local_shadow.yv": "0221b10f51b2eb98fac27d82c85b740588e3708ff27fd2798a1bc8e605e24e16",
+    "selfhost/tests/threads78/run_id_capability_leaf.yv": "2b697782f13fa4d989e426c3e07188c9ce826852d4747d7d6ae1eae6d65c7067",
+    "selfhost/tests/threads78/run_module_spawn.yv": "90d7c81875bea68c2b23791b9b4d971f0ff456e5d4a40b2dd75bdd1940242200",
+    "selfhost/tests/threads78/run_nested_scope.yv": "cbc1e8d89ea1f2130225dfb593c034e053eccc46895745969ccc962d3242449a",
+    "selfhost/tests/threads78/run_output_atomicity.yv": "9fde1156e666864ad30053029dd19d98287048f7814c8a6c98f34c474f64a044",
+    "selfhost/tests/threads78/run_output_expression_order.yv": "628b97f81591148474c028fc73d334d6569dd724c0567111bc08b43594ba3045",
+    "selfhost/tests/threads78/run_result_types.yv": "28d9386f4e1ac5e26a481c5de781990ea0876866b7eadc7a7708c7969a1331f2",
+    "selfhost/tests/threads78/run_scope_autojoin.yv": "5a595a7c0dd0fff8debd928807d2558168cc10d74f1050cb093e27ffef6eef12",
+    "selfhost/tests/threads78/run_scope_loop_exits.yv": "054177bb945d20f4977aff1dc7dbd06e9ccfdccc3c5cb90735e939a08618c08d",
+    "selfhost/tests/threads78/run_scope_return.yv": "4a16f1afbd8da0d38f54d7a2a39c4377c8d00b5eea3938c238d580b996cbd43d",
+    "selfhost/tests/threads78/run_scope_try.yv": "a44339e692cf04cf20288b4cb8cd8a88dd4202b7ace9f28c5cede2fca770c807",
+    "selfhost/tests/threads78/run_sort_callback_scope.yv": "482cb3fe2691651d26f09c22fb78d185a60e34c80e7b05786a7b4b58daeb1ad9",
+    "selfhost/tests/threads78/run_spawn_join.yv": "cf5dc4a1be41715cc903ee2256ed67362c8f6a7f1bf8047af62e1fbd422c82d8",
+    "selfhost/tests/threads78/run_structural_values.yv": "58c57332210eba021f77686e2684b848e1fcf250be7be09692758f966e6b70c4",
+    "selfhost/tests/threads78/run_unclaimed_results.yv": "743f54cef7b82295aeaea6a6994394e184ba959628f057ba3ab5773488e00c04",
+    "selfhost/tests/threads78/run_view_arguments.yv": "9ef67604ce61ce9bf1b8012605f1b1987ba69e4b3dea15f41beed73430e0a66e",
+    "selfhost/tests/threads78/run_worker_guard.yv": "e5216abb3ac67282b8d41c28db7ffc48d77992f2469d92878f9994cfd51ebca2",
+    "selfhost/tests/threads78/threads78_worker.yv": "f0ee9557ad272ad50bcdc5d3b6c1f1c5ffbca8d1db9dd0ebe6cb801f8629d4d0",
+    "selfhost/tests/threads78/unsupported_explicit_generic_spawn.yv": "c0947ca5b8379ff4a35811b46c0a9a7795ad412ebb41e012cdd4a3d99c10b891",
+    "selfhost/tests/threads78/unsupported_generic_capability_bound.yv": "7661dfd7973e024c97e2e48899488eac0de33b7dc5ed0827c38dbe7bab3aec72",
+    "selfhost/tests/threads78/unsupported_heap_result.yv": "a8a57d9007add03170d28e1ac707b8e7993e358228bf46811b13a4222885c759",
+    "selfhost/tests/threads78/unsupported_join_annotation.yv": "0678706b4bf4e190b6e2578a211a1d51dd2dde241be82af6a5ad5577177f3a68",
+    "selfhost/tests/threads78/unsupported_join_collection.yv": "6f50a332edc06f2114168a2bc38ac6ed62b9587e2a0290187b73b373a5236b4b",
+    "selfhost/tests/threads78/unsupported_join_move.yv": "372fa2e839809c9c61e5097b540a160b90c046068eca4dfe2ddf1a140e8b79c5",
+    "selfhost/tests/threads78/unsupported_nested_heap.yv": "66773ce94b5d9c1705990414de4381b0cf3831a62b5b8cfe4e2c24084fde5d23",
+    "selfhost/tests/threads78/unsupported_spawn_callable.yv": "7571474a27a81e51151578eb0796c7ff38303582a4a0487d003082b106aea99c",
+    "selfhost/tests/threads78/unsupported_spawn_inout.yv": "5c082b17969c74b4ad27708bd70d29c0854d7cdf8fd2e81fd8bd71e95f7848fc",
+    "selfhost/tests/threads78/unsupported_spawn_method.yv": "e1845070c371789e38398392c96b3391d5ab96b1c83b5fd84d17c751acb7f1af",
+    "selfhost/tests/threads78/unsupported_spawn_nested_refmut.yv": "3e4d765d13f517261811e4cec6a84a2aa2d4436155fe65058a4c4060f13a730c",
+    "selfhost/tests/threads78/unsupported_temporary_join.yv": "939a08c18cfd7558b3cb277c678abca79d526652e6f0a0bc38085143ce485220",
+    "selfhost/types.yv": "9ef24dca5f6efd85519cebb94e552785613d384dd52ab8214d250fbf6f75d50a",
+    "tools/ci/validation-policy.json": "0d599f2e5b38ebe46bf86f74f909a6f7e72bd4e5c8d16bb5f9e46d76feca15c0"
+  },
+  "stage0_sha256": "f07a630f14ef9896a3c6c6195deb921a0b48293ac0ae1280b2ee7e106cab3c01",
+  "rust_stage0_and_runtime_changed": false,
+  "contracts": {
+    "total": 63,
+    "run": 22,
+    "reject": 29,
+    "shared_unsupported": 12,
+    "oracle": "frozen stage0",
+    "final_core_matches": 63,
+    "promotions": [
+      {
+        "before": {
+          "id": "intkeys67_unsupported_named_scope",
+          "kind": "unsupported",
+          "file": "intkeys67/unsupported_named_scope.yv",
+          "source_sha256": "a686304a111a00d3769ae89f2649f9f277758441b534eb4ec949c634ccb3b21b",
+          "diagnostic": "U0001",
+          "batch": "intkeys67",
+          "reason": "Structured concurrency is outside the selfhost subset; the diagnostic must name `scope`.",
+          "message": "(`scope`)"
+        },
+        "after": {
+          "id": "intkeys67_unsupported_named_scope",
+          "kind": "run",
+          "file": "intkeys67/unsupported_named_scope.yv",
+          "source_sha256": "a686304a111a00d3769ae89f2649f9f277758441b534eb4ec949c634ccb3b21b",
+          "batch": "intkeys67",
+          "stdout": "done\n"
+        }
+      }
+    ],
+    "manifest_total": 2095,
+    "ids": [
+      "threads78_run_spawn_join",
+      "threads78_run_unclaimed_results",
+      "threads78_run_scope_autojoin",
+      "threads78_run_scope_return",
+      "threads78_run_scope_try",
+      "threads78_run_scope_loop_exits",
+      "threads78_run_nested_scope",
+      "threads78_run_view_arguments",
+      "threads78_run_id_capability_leaf",
+      "threads78_run_structural_values",
+      "threads78_run_worker_guard",
+      "threads78_run_module_spawn",
+      "threads78_run_generic_spawn",
+      "threads78_run_output_atomicity",
+      "threads78_run_output_expression_order",
+      "threads78_run_argument_try_cleanup",
+      "threads78_run_result_types",
+      "threads78_reject_spawn_outside",
+      "threads78_reject_rc_borrow",
+      "threads78_reject_rc_sink",
+      "threads78_reject_rc_result",
+      "threads78_reject_borrowed_result",
+      "threads78_reject_nested_borrowed_result",
+      "threads78_reject_guard_sink",
+      "threads78_reject_guard_borrow",
+      "threads78_reject_guard_result",
+      "threads78_reject_nested_rc_sink",
+      "threads78_reject_arc_rc_borrow",
+      "threads78_reject_mutex_rc_sink",
+      "threads78_reject_map_rc_sink",
+      "threads78_reject_inner_owner",
+      "threads78_reject_temporary_owner",
+      "threads78_reject_inner_view_owner",
+      "threads78_reject_temporary_view_owner",
+      "threads78_reject_mutation_after_join",
+      "threads78_reject_move_after_join",
+      "threads78_reject_branch_pinned_loan",
+      "threads78_reject_loop_pinned_loan",
+      "threads78_reject_double_join",
+      "threads78_reject_join_empty_type",
+      "threads78_reject_join_reserved_name",
+      "threads78_reject_thread_argument_type",
+      "threads78_unsupported_join_move",
+      "threads78_unsupported_join_collection",
+      "threads78_unsupported_join_annotation",
+      "threads78_unsupported_spawn_method",
+      "threads78_unsupported_spawn_callable",
+      "threads78_unsupported_spawn_inout",
+      "threads78_unsupported_spawn_nested_refmut",
+      "threads78_unsupported_nested_heap",
+      "threads78_unsupported_heap_result",
+      "threads78_unsupported_generic_capability_bound",
+      "threads78_unsupported_explicit_generic_spawn",
+      "threads78_unsupported_temporary_join",
+      "threads78_run_discarded_handles",
+      "threads78_run_borrowed_collection_keys",
+      "threads78_reject_inner_map_key_owner",
+      "threads78_reject_inner_set_key_owner",
+      "threads78_run_heap_local_shadow",
+      "threads78_reject_heap_capture_before_shadow",
+      "threads78_reject_heap_capture_in_initializer",
+      "threads78_run_sort_callback_scope",
+      "threads78_run_heap_callback_scope"
+    ]
+  },
+  "core": {
+    "status": "passed",
+    "passed": 151,
+    "failed": 0,
+    "total": 151,
+    "checks_passed": 13,
+    "checks_failed": 0,
+    "checks_skipped": 0,
+    "achieved": "self-hosted-fixed-point",
+    "case_counts": {
+      "panic": 10,
+      "reject": 46,
+      "run": 81,
+      "shared_unsupported": 14
+    },
+    "receipt": {
+      "path": "compiler/target/ci/threads78/receipt.json",
+      "bytes": 2163508,
+      "sha256": "e8886b3ddc730b52cd155113e46dfafe0abdee04f4b49eaaf24ec09907e267a7"
+    },
+    "inputs_unchanged": true
+  },
+  "original_corpus": {
+    "diff": {
+      "schema": "yavo-original-corpus-differential/1",
+      "old_compiler": "/data1/workspace/github/workspace/yavo/compiler/target/ci/shared77/run-qe7t98jt/stages/stage2/yavo-selfhost",
+      "old_sha256": "fe65e730de6775939b026785a3fc0bc36f4d06947af50f1403fd0c74cd5ad052",
+      "new_compiler": "/data1/workspace/github/workspace/yavo/compiler/target/ci/threads78/run-b0edzrly/stages/stage2/yavo-selfhost",
+      "new_sha256": "7e3ad37cdaab1fe57f30723734da50b5c8bab7c8f76ac52a16a62f197b257aab",
+      "programs": 622,
+      "accepted_by_old": 357,
+      "accepted_by_new": 379,
+      "regressions": [],
+      "regression_count": 0,
+      "changed_rejections": [
+        "compiler/tests/p0/errors_saved_collections.yv",
+        "compiler/tests/p0/errors_spawn_views.yv",
+        "compiler/tests/p0/errors_thread_mutable_borrow.yv",
+        "compiler/tests/p0/errors_threads.yv",
+        "compiler/tests/p0/run_channels.yv",
+        "experiments/coldstart-2026-11-21/yavo/T10.yv",
+        "experiments/coldstart-2026-11-21-r4/yavo/T10.yv",
+        "history/v0.4/yavo-tests/concurrency/T-P1.yv",
+        "history/v0.4/yavo-tests/concurrency/T-P2.yv",
+        "history/v0.4/yavo-tests/concurrency/T-P3f.yv",
+        "history/v0.4/yavo-tests/concurrency/T-P6.yv",
+        "history/v0.5/yavo-tests/concurrency/T-GP2.yv",
+        "history/v0.5/yavo-tests/concurrency/T-GP6.yv",
+        "history/v0.5/yavo-tests/concurrency/T-GP7.yv",
+        "history/v0.5/yavo-tests/concurrency/T-P1.yv",
+        "history/v0.5/yavo-tests/concurrency/T-P2.yv",
+        "history/v0.5/yavo-tests/concurrency/T-P3f.yv",
+        "history/v0.5/yavo-tests/concurrency/T-P6.yv",
+        "yavo-tests/concurrency/T-GP2.yv",
+        "yavo-tests/concurrency/T-GP6.yv",
+        "yavo-tests/concurrency/T-GP7.yv",
+        "yavo-tests/concurrency/T-P1.yv",
+        "yavo-tests/concurrency/T-P2.yv",
+        "yavo-tests/concurrency/T-P3f.yv",
+        "yavo-tests/concurrency/T-P6.yv"
+      ],
+      "changed_rejection_count": 25,
+      "newly_accepted": [
+        "compiler/tests/modules/arena/main.yv",
+        "compiler/tests/p0/run_arena.yv",
+        "compiler/tests/p0/run_arena_resources.yv",
+        "compiler/tests/p0/run_arena_sync.yv",
+        "compiler/tests/p0/run_collections.yv",
+        "compiler/tests/p0/run_threads.yv",
+        "experiments/coldstart-2026-11-21/yavo/T06.yv",
+        "experiments/coldstart-2026-11-21-r4/yavo/T06.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T06/final/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T06/snapshots/0001/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T06/work/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T06/final/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T06/snapshots/0001/main.yv",
+        "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T06/work/main.yv",
+        "history/v0.4/yavo-tests/concurrency/T-P1p.yv",
+        "history/v0.4/yavo-tests/concurrency/T-P3.yv",
+        "history/v0.5/yavo-tests/concurrency/T-GP1.yv",
+        "history/v0.5/yavo-tests/concurrency/T-P1p.yv",
+        "history/v0.5/yavo-tests/concurrency/T-P3.yv",
+        "yavo-tests/concurrency/T-GP1.yv",
+        "yavo-tests/concurrency/T-P1p.yv",
+        "yavo-tests/concurrency/T-P3.yv"
+      ],
+      "newly_accepted_count": 22,
+      "subset_violations_or_abnormal_exits": []
+    },
+    "final_compiler_sha256": "7e3ad37cdaab1fe57f30723734da50b5c8bab7c8f76ac52a16a62f197b257aab",
+    "coverage": {
+      "sources": 622,
+      "stage0_accepted": {
+        "paths": 394,
+        "unique_entry_bytes": 224,
+        "unique_module_graphs": 224
+      },
+      "selfhost_accepted": {
+        "paths": 379,
+        "unique_entry_bytes": 215,
+        "unique_module_graphs": 215
+      },
+      "stage0_rejected": 228,
+      "blocked": {
+        "paths": 15,
+        "unique_entry_bytes": 9,
+        "unique_module_graphs": 9
+      },
+      "analysis_complete": 394,
+      "unresolved_semantics": 15,
+      "accepted_profile_false_positive_paths": 198
+    },
+    "remaining_first_blockers": {
+      "Channel": 11,
+      "Send/Sync capability suffix": 4
+    },
+    "runtime_originals": {
+      "stage0": {
+        "schema": "yavo-original-runtime/1",
+        "compiler": "/data1/workspace/github/workspace/yavo/compiler/target/release/yavo",
+        "compiler_sha256": "f07a630f14ef9896a3c6c6195deb921a0b48293ac0ae1280b2ee7e106cab3c01",
+        "mode": "Release",
+        "alloc_check_at_build_and_run": true,
+        "paths": 22,
+        "unique_source_bytes": 14,
+        "executions": 30,
+        "passed": 22,
+        "rows": [
+          {
+            "source": "compiler/tests/modules/arena/main.yv",
+            "source_sha256": "11aed70e7dcb0948e589b5590034135cd7af618eda5589b5bc15eab814ea8277",
+            "build_command": [
+              "/data1/workspace/github/workspace/yavo/compiler/target/release/yavo",
+              "build",
+              "compiler/tests/modules/arena/main.yv",
+              "--release",
+              "-o",
+              "/data1/workspace/github/workspace/yavo/compiler/target/threads78/0-stage0"
+            ],
+            "build_exit": 0,
+            "build_stdout": "",
+            "build_stderr": "",
+            "runs": [
+              {
+                "name": "original_golden",
+                "stdin": "",
+                "stdout": "B\n1 1\n",
+                "exit": 0,
+                "actual_stdout": "B\n1 1\n",
+                "stderr": "",
+                "okay": true
+              }
+            ],
+            "okay": true
+          },
+          {
+            "source": "compiler/tests/p0/run_arena.yv",
+            "source_sha256": "766af13c580c9b3eb64e627a7fd32ac5a2357b3289f97041215b6f4f084088c5",
+            "build_command": [
+              "/data1/workspace/github/workspace/yavo/compiler/target/release/yavo",
+              "build",
+              "compiler/tests/p0/run_arena.yv",
+              "--release",
+              "-o",
+              "/data1/workspace/github/workspace/yavo/compiler/target/threads78/1-stage0"
+            ],
+            "build_exit": 0,
+            "build_stdout": "",
+            "build_stderr": "",
+            "runs": [
+              {
+                "name": "original_golden",
+                "stdin": "",
+                "stdout": "arena ok\n",
+                "exit": 0,
+                "actual_stdout": "arena ok\n",
+                "stderr": "",
+                "okay": true
+              }
+            ],
+            "okay": true
+          },
+          {
+            "source": "compiler/tests/p0/run_arena_resources.yv",
+            "source_sha256": "167142e5ef3fb708bf7675039f37398d725a96a34ac230a2355bc23b80091591",
+            "build_command": [
+              "/data1/workspace/github/workspace/yavo/compiler/target/release/yavo",
+              "build",
+              "compiler/tests/p0/run_arena_resources.yv",
+              "--release",
+              "-o",
+              "/data1/workspace/github/workspace/yavo/compiler/target/threads78/2-stage0"
+            ],
+            "build_exit": 0,
+            "build_stdout": "",
+            "build_stderr": "",
+            "runs": [
+              {
+                "name": "original_golden",
+                "stdin": "",
+                "stdout": "drop partial\ndrop argument\ndrop temporary\ndrop scope\narena resources ok\n",
+                "exit": 0,
+                "actual_stdout": "drop partial\ndrop argument\ndrop temporary\ndrop scope\narena resources ok\n",
+                "stderr": "",
+                "okay": true
+              }
+            ],
+            "okay": true
+          },
+          {
+            "source": "compiler/tests/p0/run_arena_sync.yv",
+            "source_sha256": "a9e6194c8877ed280c15a6ff7eaf892f17e6282dcc4398446d110d8e01733756",
+            "build_command": [
+              "/data1/workspace/github/workspace/yavo/compiler/target/release/yavo",
+              "build",
+              "compiler/tests/p0/run_arena_sync.yv",
+              "--release",
+              "-o",
+              "/data1/workspace/github/workspace/yavo/compiler/target/threads78/3-stage0"
+            ],
+            "build_exit": 0,
+            "build_stdout": "",
+            "build_stderr": "",
+            "runs": [
+              {
+                "name": "original_golden",
+                "stdin": "",
+                "stdout": "arena sync ok\n",
+                "exit": 0,
+                "actual_stdout": "arena sync ok\n",
+                "stderr": "",
+                "okay": true
+              }
+            ],
+            "okay": true
+          },
+          {
+            "source": "compiler/tests/p0/run_collections.yv",
+            "source_sha256": "24ee4bf3915de8634fea47bdeb96fc780c912bf14ba1739bf1f65e4f7ed37f0e",
+            "build_command": [
+              "/data1/workspace/github/workspace/yavo/compiler/target/release/yavo",
+              "build",
+              "compiler/tests/p0/run_collections.yv",
+              "--release",
+              "-o",
+              "/data1/workspace/github/workspace/yavo/compiler/target/threads78/4-stage0"
+            ],
+            "build_exit": 0,
+            "build_stdout": "",
+            "build_stderr": "",
+            "runs": [
+              {
+                "name": "original_golden",
+                "stdin": "",
+                "stdout": "collections ok\n",
+                "exit": 0,
+                "actual_stdout": "collections ok\n",
+                "stderr": "",
+                "okay": true
+              }
+            ],
+            "okay": true
+          },
+          {
+            "source": "compiler/tests/p0/run_threads.yv",
+            "source_sha256": "8d5325f69d16b9ac878bd3ad68fdb4a45c7c814f3869504c50a1b05f3b5d0b32",
+            "build_command": [
+              "/data1/workspace/github/workspace/yavo/compiler/target/release/yavo",
+              "build",
+              "compiler/tests/p0/run_threads.yv",
+              "--release",
+              "-o",
+              "/data1/workspace/github/workspace/yavo/compiler/target/threads78/5-stage0"
+            ],
+            "build_exit": 0,
+            "build_stdout": "",
+            "build_stderr": "",
+            "runs": [
+              {
+                "name": "original_golden",
+                "stdin": "",
+                "stdout": "80000\nworker-1,worker-2\none\n60\n10\n-1 3\n",
+                "exit": 0,
+                "actual_stdout": "80000\nworker-1,worker-2\none\n60\n10\n-1 3\n",
+                "stderr": "",
+                "okay": true
+              }
+            ],
+            "okay": true
+          },
+          {
+            "source": "experiments/coldstart-2026-11-21/yavo/T06.yv",
+            "source_sha256": "99c40e7f4c16d9dbc4bb566e9663ccc7f76de4b487d20f92bc66daf5f593bb02",
+            "build_command": [
+              "/data1/workspace/github/workspace/yavo/compiler/target/release/yavo",
+              "build",
+              "experiments/coldstart-2026-11-21/yavo/T06.yv",
+              "--release",
+              "-o",
+              "/data1/workspace/github/workspace/yavo/compiler/target/threads78/6-stage0"
+            ],
+            "build_exit": 0,
+            "build_stdout": "",
+            "build_stderr": "",
+            "runs": [
+              {
+                "name": "valid_invalid_negative_prime",
+                "stdin": "2\n3\nbad\n-5\n11\n0\n7\n4\n",
+                "stdout": "chunk 1: lines=2 valid=2 sum=5 primes=2\nchunk 2: lines=2 valid=1 sum=-5 primes=0\nchunk 3: lines=2 valid=2 sum=11 primes=1\nchunk 4: lines=2 valid=2 sum=11 primes=1\ntotal: lines=8 valid=7 invalid=1 sum=22 min=-5 max=11 primes=4\n",
+                "exit": 0,
+                "actual_stdout": "chunk 1: lines=2 valid=2 sum=5 primes=2\nchunk 2: lines=2 valid=1 sum=-5 primes=0\nchunk 3: lines=2 valid=2 sum=11 primes=1\nchunk 4: lines=2 valid=2 sum=11 primes=1\ntotal: lines=8 valid=7 invalid=1 sum=22 min=-5 max=11 primes=4\n",
+                "stderr": "",
+                "okay": true
+              },
+              {
+                "name": "empty",
+                "stdin": "",
+                "stdout": "chunk 1: lines=0 valid=0 sum=0 primes=0\nchunk 2: lines=0 valid=0 sum=0 primes=0\nchunk 3: lines=0 valid=0 sum=0 primes=0\nchunk 4: lines=0 valid=0 sum=0 primes=0\ntotal: lines=0 valid=0 invalid=0 sum=0 min=none max=none primes=0\n",
+                "exit": 0,
+                "actual_stdout": "chunk 1: lines=0 valid=0 sum=0 primes=0\nchunk 2: lines=0 valid=0 sum=0 primes=0\nchunk 3: lines=0 valid=0 sum=0 primes=0\nchunk 4: lines=0 valid=0 sum=0 primes=0\ntotal: lines=0 valid=0 invalid=0 sum=0 min=none max=none primes=0\n",
+                "stderr": "",
+                "okay": true
+              }
+            ],
+            "okay": true
+          },
+          {
+            "source": "experiments/coldstart-2026-11-21-r4/yavo/T06.yv",
+            "source_sha256": "af1d1674646ebe7696b7253a7828dc58c2e76db2f984f00e044ebf3c9057495d",
+            "build_command": [
+              "/data1/workspace/github/workspace/yavo/compiler/target/release/yavo",
+              "build",
+              "experiments/coldstart-2026-11-21-r4/yavo/T06.yv",
+              "--release",
+              "-o",
+              "/data1/workspace/github/workspace/yavo/compiler/target/threads78/7-stage0"
+            ],
+            "build_exit": 0,
+            "build_stdout": "",
+            "build_stderr": "",
+            "runs": [
+              {
+                "name": "valid_invalid_negative_prime",
+                "stdin": "2\n3\nbad\n-5\n11\n0\n7\n4\n",
+                "stdout": "chunk 1: lines=2 valid=2 sum=5 primes=2\nchunk 2: lines=2 valid=1 sum=-5 primes=0\nchunk 3: lines=2 valid=2 sum=11 primes=1\nchunk 4: lines=2 valid=2 sum=11 primes=1\ntotal: lines=8 valid=7 invalid=1 sum=22 min=-5 max=11 primes=4\n",
+                "exit": 0,
+                "actual_stdout": "chunk 1: lines=2 valid=2 sum=5 primes=2\nchunk 2: lines=2 valid=1 sum=-5 primes=0\nchunk 3: lines=2 valid=2 sum=11 primes=1\nchunk 4: lines=2 valid=2 sum=11 primes=1\ntotal: lines=8 valid=7 invalid=1 sum=22 min=-5 max=11 primes=4\n",
+                "stderr": "",
+                "okay": true
+              },
+              {
+                "name": "empty",
+                "stdin": "",
+                "stdout": "chunk 1: lines=0 valid=0 sum=0 primes=0\nchunk 2: lines=0 valid=0 sum=0 primes=0\nchunk 3: lines=0 valid=0 sum=0 primes=0\nchunk 4: lines=0 valid=0 sum=0 primes=0\ntotal: lines=0 valid=0 invalid=0 sum=0 min=none max=none primes=0\n",
+                "exit": 0,
+                "actual_stdout": "chunk 1: lines=0 valid=0 sum=0 primes=0\nchunk 2: lines=0 valid=0 sum=0 primes=0\nchunk 3: lines=0 valid=0 sum=0 primes=0\nchunk 4: lines=0 valid=0 sum=0 primes=0\ntotal: lines=0 valid=0 invalid=0 sum=0 min=none max=none primes=0\n",
+                "stderr": "",
+                "okay": true
+              }
+            ],
+            "okay": true
+          },
+          {
+            "source": "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T06/final/main.yv",
+            "source_sha256": "ff7396ddda258b0677e912f54c5c6f5518b8ea64477bcdd6f92e5600effe7ecf",
+            "build_command": [
+              "/data1/workspace/github/workspace/yavo/compiler/target/release/yavo",
+              "build",
+              "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T06/final/main.yv",
+              "--release",
+              "-o",
+              "/data1/workspace/github/workspace/yavo/compiler/target/threads78/8-stage0"
+            ],
+            "build_exit": 0,
+            "build_stdout": "",
+            "build_stderr": "",
+            "runs": [
+              {
+                "name": "segments_rejoin",
+                "stdin": "aaabbbbccaa\n",
+                "stdout": "97 3\n98 4\n99 2\n97 2\nruns: 4 chars: 11\n",
+                "exit": 0,
+                "actual_stdout": "97 3\n98 4\n99 2\n97 2\nruns: 4 chars: 11\n",
+                "stderr": "",
+                "okay": true
+              },
+              {
+                "name": "empty_line",
+                "stdin": "\n",
+                "stdout": "runs: 0 chars: 0\n",
+                "exit": 0,
+                "actual_stdout": "runs: 0 chars: 0\n",
+                "stderr": "",
+                "okay": true
+              }
+            ],
+            "okay": true
+          },
+          {
+            "source": "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T06/snapshots/0001/main.yv",
+            "source_sha256": "ff7396ddda258b0677e912f54c5c6f5518b8ea64477bcdd6f92e5600effe7ecf",
+            "build_command": [
+              "/data1/workspace/github/workspace/yavo/compiler/target/release/yavo",
+              "build",
+              "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T06/snapshots/0001/main.yv",
+              "--release",
+              "-o",
+              "/data1/workspace/github/workspace/yavo/compiler/target/threads78/9-stage0"
+            ],
+            "build_exit": 0,
+            "build_stdout": "",
+            "build_stderr": "",
+            "runs": [
+              {
+                "name": "segments_rejoin",
+                "stdin": "aaabbbbccaa\n",
+                "stdout": "97 3\n98 4\n99 2\n97 2\nruns: 4 chars: 11\n",
+                "exit": 0,
+                "actual_stdout": "97 3\n98 4\n99 2\n97 2\nruns: 4 chars: 11\n",
+                "stderr": "",
+                "okay": true
+              },
+              {
+                "name": "empty_line",
+                "stdin": "\n",
+                "stdout": "runs: 0 chars: 0\n",
+                "exit": 0,
+                "actual_stdout": "runs: 0 chars: 0\n",
+                "stderr": "",
+                "okay": true
+              }
+            ],
+            "okay": true
+          },
+          {
+            "source": "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T06/work/main.yv",
+            "source_sha256": "ff7396ddda258b0677e912f54c5c6f5518b8ea64477bcdd6f92e5600effe7ecf",
+            "build_command": [
+              "/data1/workspace/github/workspace/yavo/compiler/target/release/yavo",
+              "build",
+              "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T06/work/main.yv",
+              "--release",
+              "-o",
+              "/data1/workspace/github/workspace/yavo/compiler/target/threads78/10-stage0"
+            ],
+            "build_exit": 0,
+            "build_stdout": "",
+            "build_stderr": "",
+            "runs": [
+              {
+                "name": "segments_rejoin",
+                "stdin": "aaabbbbccaa\n",
+                "stdout": "97 3\n98 4\n99 2\n97 2\nruns: 4 chars: 11\n",
+                "exit": 0,
+                "actual_stdout": "97 3\n98 4\n99 2\n97 2\nruns: 4 chars: 11\n",
+                "stderr": "",
+                "okay": true
+              },
+              {
+                "name": "empty_line",
+                "stdin": "\n",
+                "stdout": "runs: 0 chars: 0\n",
+                "exit": 0,
+                "actual_stdout": "runs: 0 chars: 0\n",
+                "stderr": "",
+                "okay": true
+              }
+            ],
+            "okay": true
+          },
+          {
+            "source": "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T06/final/main.yv",
+            "source_sha256": "9b4769be31bd0752a79ca91d5127d8d18730218963ccbd85eb8b8801c278708a",
+            "build_command": [
+              "/data1/workspace/github/workspace/yavo/compiler/target/release/yavo",
+              "build",
+              "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T06/final/main.yv",
+              "--release",
+              "-o",
+              "/data1/workspace/github/workspace/yavo/compiler/target/threads78/11-stage0"
+            ],
+            "build_exit": 0,
+            "build_stdout": "",
+            "build_stderr": "",
+            "runs": [
+              {
+                "name": "segments_rejoin",
+                "stdin": "aaabbbbccaa\n",
+                "stdout": "97 3\n98 4\n99 2\n97 2\nruns: 4 chars: 11\n",
+                "exit": 0,
+                "actual_stdout": "97 3\n98 4\n99 2\n97 2\nruns: 4 chars: 11\n",
+                "stderr": "",
+                "okay": true
+              },
+              {
+                "name": "empty_line",
+                "stdin": "\n",
+                "stdout": "runs: 0 chars: 0\n",
+                "exit": 0,
+                "actual_stdout": "runs: 0 chars: 0\n",
+                "stderr": "",
+                "okay": true
+              }
+            ],
+            "okay": true
+          },
+          {
+            "source": "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T06/snapshots/0001/main.yv",
+            "source_sha256": "9b4769be31bd0752a79ca91d5127d8d18730218963ccbd85eb8b8801c278708a",
+            "build_command": [
+              "/data1/workspace/github/workspace/yavo/compiler/target/release/yavo",
+              "build",
+              "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T06/snapshots/0001/main.yv",
+              "--release",
+              "-o",
+              "/data1/workspace/github/workspace/yavo/compiler/target/threads78/12-stage0"
+            ],
+            "build_exit": 0,
+            "build_stdout": "",
+            "build_stderr": "",
+            "runs": [
+              {
+                "name": "segments_rejoin",
+                "stdin": "aaabbbbccaa\n",
+                "stdout": "97 3\n98 4\n99 2\n97 2\nruns: 4 chars: 11\n",
+                "exit": 0,
+                "actual_stdout": "97 3\n98 4\n99 2\n97 2\nruns: 4 chars: 11\n",
+                "stderr": "",
+                "okay": true
+              },
+              {
+                "name": "empty_line",
+                "stdin": "\n",
+                "stdout": "runs: 0 chars: 0\n",
+                "exit": 0,
+                "actual_stdout": "runs: 0 chars: 0\n",
+                "stderr": "",
+                "okay": true
+              }
+            ],
+            "okay": true
+          },
+          {
+            "source": "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T06/work/main.yv",
+            "source_sha256": "9b4769be31bd0752a79ca91d5127d8d18730218963ccbd85eb8b8801c278708a",
+            "build_command": [
+              "/data1/workspace/github/workspace/yavo/compiler/target/release/yavo",
+              "build",
+              "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T06/work/main.yv",
+              "--release",
+              "-o",
+              "/data1/workspace/github/workspace/yavo/compiler/target/threads78/13-stage0"
+            ],
+            "build_exit": 0,
+            "build_stdout": "",
+            "build_stderr": "",
+            "runs": [
+              {
+                "name": "segments_rejoin",
+                "stdin": "aaabbbbccaa\n",
+                "stdout": "97 3\n98 4\n99 2\n97 2\nruns: 4 chars: 11\n",
+                "exit": 0,
+                "actual_stdout": "97 3\n98 4\n99 2\n97 2\nruns: 4 chars: 11\n",
+                "stderr": "",
+                "okay": true
+              },
+              {
+                "name": "empty_line",
+                "stdin": "\n",
+                "stdout": "runs: 0 chars: 0\n",
+                "exit": 0,
+                "actual_stdout": "runs: 0 chars: 0\n",
+                "stderr": "",
+                "okay": true
+              }
+            ],
+            "okay": true
+          },
+          {
+            "source": "history/v0.4/yavo-tests/concurrency/T-P1p.yv",
+            "source_sha256": "d151b7c3e04e320c8e03957553b426e41d86dcc9d28a60ec567b7237cac38210",
+            "build_command": [
+              "/data1/workspace/github/workspace/yavo/compiler/target/release/yavo",
+              "build",
+              "history/v0.4/yavo-tests/concurrency/T-P1p.yv",
+              "--release",
+              "-o",
+              "/data1/workspace/github/workspace/yavo/compiler/target/threads78/14-stage0"
+            ],
+            "build_exit": 0,
+            "build_stdout": "",
+            "build_stderr": "",
+            "runs": [
+              {
+                "name": "original_golden",
+                "stdin": "",
+                "stdout": "2\n",
+                "exit": 0,
+                "actual_stdout": "2\n",
+                "stderr": "",
+                "okay": true
+              }
+            ],
+            "okay": true
+          },
+          {
+            "source": "history/v0.4/yavo-tests/concurrency/T-P3.yv",
+            "source_sha256": "14a8898b18664bba386f1606f6567f4699e7766196a58aff51b6f7c4dcf12b85",
+            "build_command": [
+              "/data1/workspace/github/workspace/yavo/compiler/target/release/yavo",
+              "build",
+              "history/v0.4/yavo-tests/concurrency/T-P3.yv",
+              "--release",
+              "-o",
+              "/data1/workspace/github/workspace/yavo/compiler/target/threads78/15-stage0"
+            ],
+            "build_exit": 0,
+            "build_stdout": "",
+            "build_stderr": "",
+            "runs": [
+              {
+                "name": "original_golden",
+                "stdin": "",
+                "stdout": "-1\n10\n",
+                "exit": 0,
+                "actual_stdout": "-1\n10\n",
+                "stderr": "",
+                "okay": true
+              }
+            ],
+            "okay": true
+          },
+          {
+            "source": "history/v0.5/yavo-tests/concurrency/T-GP1.yv",
+            "source_sha256": "ad79c4a36fa561bcf9aa2d102ffed246b5e8cf695f66ecf9a99cc819d27f7009",
+            "build_command": [
+              "/data1/workspace/github/workspace/yavo/compiler/target/release/yavo",
+              "build",
+              "history/v0.5/yavo-tests/concurrency/T-GP1.yv",
+              "--release",
+              "-o",
+              "/data1/workspace/github/workspace/yavo/compiler/target/threads78/16-stage0"
+            ],
+            "build_exit": 0,
+            "build_stdout": "",
+            "build_stderr": "",
+            "runs": [
+              {
+                "name": "original_golden",
+                "stdin": "",
+                "stdout": "3\n",
+                "exit": 0,
+                "actual_stdout": "3\n",
+                "stderr": "",
+                "okay": true
+              }
+            ],
+            "okay": true
+          },
+          {
+            "source": "history/v0.5/yavo-tests/concurrency/T-P1p.yv",
+            "source_sha256": "d151b7c3e04e320c8e03957553b426e41d86dcc9d28a60ec567b7237cac38210",
+            "build_command": [
+              "/data1/workspace/github/workspace/yavo/compiler/target/release/yavo",
+              "build",
+              "history/v0.5/yavo-tests/concurrency/T-P1p.yv",
+              "--release",
+              "-o",
+              "/data1/workspace/github/workspace/yavo/compiler/target/threads78/17-stage0"
+            ],
+            "build_exit": 0,
+            "build_stdout": "",
+            "build_stderr": "",
+            "runs": [
+              {
+                "name": "original_golden",
+                "stdin": "",
+                "stdout": "2\n",
+                "exit": 0,
+                "actual_stdout": "2\n",
+                "stderr": "",
+                "okay": true
+              }
+            ],
+            "okay": true
+          },
+          {
+            "source": "history/v0.5/yavo-tests/concurrency/T-P3.yv",
+            "source_sha256": "f52bcdc8c68de13956a966a7438455a370718abc2c064dbf85572d433acc5156",
+            "build_command": [
+              "/data1/workspace/github/workspace/yavo/compiler/target/release/yavo",
+              "build",
+              "history/v0.5/yavo-tests/concurrency/T-P3.yv",
+              "--release",
+              "-o",
+              "/data1/workspace/github/workspace/yavo/compiler/target/threads78/18-stage0"
+            ],
+            "build_exit": 0,
+            "build_stdout": "",
+            "build_stderr": "",
+            "runs": [
+              {
+                "name": "original_golden",
+                "stdin": "",
+                "stdout": "-1\n10\n",
+                "exit": 0,
+                "actual_stdout": "-1\n10\n",
+                "stderr": "",
+                "okay": true
+              }
+            ],
+            "okay": true
+          },
+          {
+            "source": "yavo-tests/concurrency/T-GP1.yv",
+            "source_sha256": "ad79c4a36fa561bcf9aa2d102ffed246b5e8cf695f66ecf9a99cc819d27f7009",
+            "build_command": [
+              "/data1/workspace/github/workspace/yavo/compiler/target/release/yavo",
+              "build",
+              "yavo-tests/concurrency/T-GP1.yv",
+              "--release",
+              "-o",
+              "/data1/workspace/github/workspace/yavo/compiler/target/threads78/19-stage0"
+            ],
+            "build_exit": 0,
+            "build_stdout": "",
+            "build_stderr": "",
+            "runs": [
+              {
+                "name": "original_golden",
+                "stdin": "",
+                "stdout": "3\n",
+                "exit": 0,
+                "actual_stdout": "3\n",
+                "stderr": "",
+                "okay": true
+              }
+            ],
+            "okay": true
+          },
+          {
+            "source": "yavo-tests/concurrency/T-P1p.yv",
+            "source_sha256": "d151b7c3e04e320c8e03957553b426e41d86dcc9d28a60ec567b7237cac38210",
+            "build_command": [
+              "/data1/workspace/github/workspace/yavo/compiler/target/release/yavo",
+              "build",
+              "yavo-tests/concurrency/T-P1p.yv",
+              "--release",
+              "-o",
+              "/data1/workspace/github/workspace/yavo/compiler/target/threads78/20-stage0"
+            ],
+            "build_exit": 0,
+            "build_stdout": "",
+            "build_stderr": "",
+            "runs": [
+              {
+                "name": "original_golden",
+                "stdin": "",
+                "stdout": "2\n",
+                "exit": 0,
+                "actual_stdout": "2\n",
+                "stderr": "",
+                "okay": true
+              }
+            ],
+            "okay": true
+          },
+          {
+            "source": "yavo-tests/concurrency/T-P3.yv",
+            "source_sha256": "f52bcdc8c68de13956a966a7438455a370718abc2c064dbf85572d433acc5156",
+            "build_command": [
+              "/data1/workspace/github/workspace/yavo/compiler/target/release/yavo",
+              "build",
+              "yavo-tests/concurrency/T-P3.yv",
+              "--release",
+              "-o",
+              "/data1/workspace/github/workspace/yavo/compiler/target/threads78/21-stage0"
+            ],
+            "build_exit": 0,
+            "build_stdout": "",
+            "build_stderr": "",
+            "runs": [
+              {
+                "name": "original_golden",
+                "stdin": "",
+                "stdout": "-1\n10\n",
+                "exit": 0,
+                "actual_stdout": "-1\n10\n",
+                "stderr": "",
+                "okay": true
+              }
+            ],
+            "okay": true
+          }
+        ]
+      },
+      "final_stage2": {
+        "schema": "yavo-original-runtime/1",
+        "compiler": "/data1/workspace/github/workspace/yavo/compiler/target/ci/threads78/run-b0edzrly/stages/stage2/yavo-selfhost",
+        "compiler_sha256": "7e3ad37cdaab1fe57f30723734da50b5c8bab7c8f76ac52a16a62f197b257aab",
+        "mode": "Release",
+        "alloc_check_at_build_and_run": true,
+        "paths": 22,
+        "unique_source_bytes": 14,
+        "executions": 30,
+        "passed": 22,
+        "rows": [
+          {
+            "source": "compiler/tests/modules/arena/main.yv",
+            "source_sha256": "11aed70e7dcb0948e589b5590034135cd7af618eda5589b5bc15eab814ea8277",
+            "build_command": [
+              "/data1/workspace/github/workspace/yavo/compiler/target/ci/threads78/run-b0edzrly/stages/stage2/yavo-selfhost",
+              "build",
+              "compiler/tests/modules/arena/main.yv",
+              "--release",
+              "-o",
+              "/data1/workspace/github/workspace/yavo/compiler/target/threads78/0-final"
+            ],
+            "build_exit": 0,
+            "build_stdout": "",
+            "build_stderr": "",
+            "runs": [
+              {
+                "name": "original_golden",
+                "stdin": "",
+                "stdout": "B\n1 1\n",
+                "exit": 0,
+                "actual_stdout": "B\n1 1\n",
+                "stderr": "",
+                "okay": true
+              }
+            ],
+            "okay": true
+          },
+          {
+            "source": "compiler/tests/p0/run_arena.yv",
+            "source_sha256": "766af13c580c9b3eb64e627a7fd32ac5a2357b3289f97041215b6f4f084088c5",
+            "build_command": [
+              "/data1/workspace/github/workspace/yavo/compiler/target/ci/threads78/run-b0edzrly/stages/stage2/yavo-selfhost",
+              "build",
+              "compiler/tests/p0/run_arena.yv",
+              "--release",
+              "-o",
+              "/data1/workspace/github/workspace/yavo/compiler/target/threads78/1-final"
+            ],
+            "build_exit": 0,
+            "build_stdout": "",
+            "build_stderr": "",
+            "runs": [
+              {
+                "name": "original_golden",
+                "stdin": "",
+                "stdout": "arena ok\n",
+                "exit": 0,
+                "actual_stdout": "arena ok\n",
+                "stderr": "",
+                "okay": true
+              }
+            ],
+            "okay": true
+          },
+          {
+            "source": "compiler/tests/p0/run_arena_resources.yv",
+            "source_sha256": "167142e5ef3fb708bf7675039f37398d725a96a34ac230a2355bc23b80091591",
+            "build_command": [
+              "/data1/workspace/github/workspace/yavo/compiler/target/ci/threads78/run-b0edzrly/stages/stage2/yavo-selfhost",
+              "build",
+              "compiler/tests/p0/run_arena_resources.yv",
+              "--release",
+              "-o",
+              "/data1/workspace/github/workspace/yavo/compiler/target/threads78/2-final"
+            ],
+            "build_exit": 0,
+            "build_stdout": "",
+            "build_stderr": "",
+            "runs": [
+              {
+                "name": "original_golden",
+                "stdin": "",
+                "stdout": "drop partial\ndrop argument\ndrop temporary\ndrop scope\narena resources ok\n",
+                "exit": 0,
+                "actual_stdout": "drop partial\ndrop argument\ndrop temporary\ndrop scope\narena resources ok\n",
+                "stderr": "",
+                "okay": true
+              }
+            ],
+            "okay": true
+          },
+          {
+            "source": "compiler/tests/p0/run_arena_sync.yv",
+            "source_sha256": "a9e6194c8877ed280c15a6ff7eaf892f17e6282dcc4398446d110d8e01733756",
+            "build_command": [
+              "/data1/workspace/github/workspace/yavo/compiler/target/ci/threads78/run-b0edzrly/stages/stage2/yavo-selfhost",
+              "build",
+              "compiler/tests/p0/run_arena_sync.yv",
+              "--release",
+              "-o",
+              "/data1/workspace/github/workspace/yavo/compiler/target/threads78/3-final"
+            ],
+            "build_exit": 0,
+            "build_stdout": "",
+            "build_stderr": "",
+            "runs": [
+              {
+                "name": "original_golden",
+                "stdin": "",
+                "stdout": "arena sync ok\n",
+                "exit": 0,
+                "actual_stdout": "arena sync ok\n",
+                "stderr": "",
+                "okay": true
+              }
+            ],
+            "okay": true
+          },
+          {
+            "source": "compiler/tests/p0/run_collections.yv",
+            "source_sha256": "24ee4bf3915de8634fea47bdeb96fc780c912bf14ba1739bf1f65e4f7ed37f0e",
+            "build_command": [
+              "/data1/workspace/github/workspace/yavo/compiler/target/ci/threads78/run-b0edzrly/stages/stage2/yavo-selfhost",
+              "build",
+              "compiler/tests/p0/run_collections.yv",
+              "--release",
+              "-o",
+              "/data1/workspace/github/workspace/yavo/compiler/target/threads78/4-final"
+            ],
+            "build_exit": 0,
+            "build_stdout": "",
+            "build_stderr": "",
+            "runs": [
+              {
+                "name": "original_golden",
+                "stdin": "",
+                "stdout": "collections ok\n",
+                "exit": 0,
+                "actual_stdout": "collections ok\n",
+                "stderr": "",
+                "okay": true
+              }
+            ],
+            "okay": true
+          },
+          {
+            "source": "compiler/tests/p0/run_threads.yv",
+            "source_sha256": "8d5325f69d16b9ac878bd3ad68fdb4a45c7c814f3869504c50a1b05f3b5d0b32",
+            "build_command": [
+              "/data1/workspace/github/workspace/yavo/compiler/target/ci/threads78/run-b0edzrly/stages/stage2/yavo-selfhost",
+              "build",
+              "compiler/tests/p0/run_threads.yv",
+              "--release",
+              "-o",
+              "/data1/workspace/github/workspace/yavo/compiler/target/threads78/5-final"
+            ],
+            "build_exit": 0,
+            "build_stdout": "",
+            "build_stderr": "",
+            "runs": [
+              {
+                "name": "original_golden",
+                "stdin": "",
+                "stdout": "80000\nworker-1,worker-2\none\n60\n10\n-1 3\n",
+                "exit": 0,
+                "actual_stdout": "80000\nworker-1,worker-2\none\n60\n10\n-1 3\n",
+                "stderr": "",
+                "okay": true
+              }
+            ],
+            "okay": true
+          },
+          {
+            "source": "experiments/coldstart-2026-11-21/yavo/T06.yv",
+            "source_sha256": "99c40e7f4c16d9dbc4bb566e9663ccc7f76de4b487d20f92bc66daf5f593bb02",
+            "build_command": [
+              "/data1/workspace/github/workspace/yavo/compiler/target/ci/threads78/run-b0edzrly/stages/stage2/yavo-selfhost",
+              "build",
+              "experiments/coldstart-2026-11-21/yavo/T06.yv",
+              "--release",
+              "-o",
+              "/data1/workspace/github/workspace/yavo/compiler/target/threads78/6-final"
+            ],
+            "build_exit": 0,
+            "build_stdout": "",
+            "build_stderr": "",
+            "runs": [
+              {
+                "name": "valid_invalid_negative_prime",
+                "stdin": "2\n3\nbad\n-5\n11\n0\n7\n4\n",
+                "stdout": "chunk 1: lines=2 valid=2 sum=5 primes=2\nchunk 2: lines=2 valid=1 sum=-5 primes=0\nchunk 3: lines=2 valid=2 sum=11 primes=1\nchunk 4: lines=2 valid=2 sum=11 primes=1\ntotal: lines=8 valid=7 invalid=1 sum=22 min=-5 max=11 primes=4\n",
+                "exit": 0,
+                "actual_stdout": "chunk 1: lines=2 valid=2 sum=5 primes=2\nchunk 2: lines=2 valid=1 sum=-5 primes=0\nchunk 3: lines=2 valid=2 sum=11 primes=1\nchunk 4: lines=2 valid=2 sum=11 primes=1\ntotal: lines=8 valid=7 invalid=1 sum=22 min=-5 max=11 primes=4\n",
+                "stderr": "",
+                "okay": true
+              },
+              {
+                "name": "empty",
+                "stdin": "",
+                "stdout": "chunk 1: lines=0 valid=0 sum=0 primes=0\nchunk 2: lines=0 valid=0 sum=0 primes=0\nchunk 3: lines=0 valid=0 sum=0 primes=0\nchunk 4: lines=0 valid=0 sum=0 primes=0\ntotal: lines=0 valid=0 invalid=0 sum=0 min=none max=none primes=0\n",
+                "exit": 0,
+                "actual_stdout": "chunk 1: lines=0 valid=0 sum=0 primes=0\nchunk 2: lines=0 valid=0 sum=0 primes=0\nchunk 3: lines=0 valid=0 sum=0 primes=0\nchunk 4: lines=0 valid=0 sum=0 primes=0\ntotal: lines=0 valid=0 invalid=0 sum=0 min=none max=none primes=0\n",
+                "stderr": "",
+                "okay": true
+              }
+            ],
+            "okay": true
+          },
+          {
+            "source": "experiments/coldstart-2026-11-21-r4/yavo/T06.yv",
+            "source_sha256": "af1d1674646ebe7696b7253a7828dc58c2e76db2f984f00e044ebf3c9057495d",
+            "build_command": [
+              "/data1/workspace/github/workspace/yavo/compiler/target/ci/threads78/run-b0edzrly/stages/stage2/yavo-selfhost",
+              "build",
+              "experiments/coldstart-2026-11-21-r4/yavo/T06.yv",
+              "--release",
+              "-o",
+              "/data1/workspace/github/workspace/yavo/compiler/target/threads78/7-final"
+            ],
+            "build_exit": 0,
+            "build_stdout": "",
+            "build_stderr": "",
+            "runs": [
+              {
+                "name": "valid_invalid_negative_prime",
+                "stdin": "2\n3\nbad\n-5\n11\n0\n7\n4\n",
+                "stdout": "chunk 1: lines=2 valid=2 sum=5 primes=2\nchunk 2: lines=2 valid=1 sum=-5 primes=0\nchunk 3: lines=2 valid=2 sum=11 primes=1\nchunk 4: lines=2 valid=2 sum=11 primes=1\ntotal: lines=8 valid=7 invalid=1 sum=22 min=-5 max=11 primes=4\n",
+                "exit": 0,
+                "actual_stdout": "chunk 1: lines=2 valid=2 sum=5 primes=2\nchunk 2: lines=2 valid=1 sum=-5 primes=0\nchunk 3: lines=2 valid=2 sum=11 primes=1\nchunk 4: lines=2 valid=2 sum=11 primes=1\ntotal: lines=8 valid=7 invalid=1 sum=22 min=-5 max=11 primes=4\n",
+                "stderr": "",
+                "okay": true
+              },
+              {
+                "name": "empty",
+                "stdin": "",
+                "stdout": "chunk 1: lines=0 valid=0 sum=0 primes=0\nchunk 2: lines=0 valid=0 sum=0 primes=0\nchunk 3: lines=0 valid=0 sum=0 primes=0\nchunk 4: lines=0 valid=0 sum=0 primes=0\ntotal: lines=0 valid=0 invalid=0 sum=0 min=none max=none primes=0\n",
+                "exit": 0,
+                "actual_stdout": "chunk 1: lines=0 valid=0 sum=0 primes=0\nchunk 2: lines=0 valid=0 sum=0 primes=0\nchunk 3: lines=0 valid=0 sum=0 primes=0\nchunk 4: lines=0 valid=0 sum=0 primes=0\ntotal: lines=0 valid=0 invalid=0 sum=0 min=none max=none primes=0\n",
+                "stderr": "",
+                "okay": true
+              }
+            ],
+            "okay": true
+          },
+          {
+            "source": "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T06/final/main.yv",
+            "source_sha256": "ff7396ddda258b0677e912f54c5c6f5518b8ea64477bcdd6f92e5600effe7ecf",
+            "build_command": [
+              "/data1/workspace/github/workspace/yavo/compiler/target/ci/threads78/run-b0edzrly/stages/stage2/yavo-selfhost",
+              "build",
+              "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T06/final/main.yv",
+              "--release",
+              "-o",
+              "/data1/workspace/github/workspace/yavo/compiler/target/threads78/8-final"
+            ],
+            "build_exit": 0,
+            "build_stdout": "",
+            "build_stderr": "",
+            "runs": [
+              {
+                "name": "segments_rejoin",
+                "stdin": "aaabbbbccaa\n",
+                "stdout": "97 3\n98 4\n99 2\n97 2\nruns: 4 chars: 11\n",
+                "exit": 0,
+                "actual_stdout": "97 3\n98 4\n99 2\n97 2\nruns: 4 chars: 11\n",
+                "stderr": "",
+                "okay": true
+              },
+              {
+                "name": "empty_line",
+                "stdin": "\n",
+                "stdout": "runs: 0 chars: 0\n",
+                "exit": 0,
+                "actual_stdout": "runs: 0 chars: 0\n",
+                "stderr": "",
+                "okay": true
+              }
+            ],
+            "okay": true
+          },
+          {
+            "source": "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T06/snapshots/0001/main.yv",
+            "source_sha256": "ff7396ddda258b0677e912f54c5c6f5518b8ea64477bcdd6f92e5600effe7ecf",
+            "build_command": [
+              "/data1/workspace/github/workspace/yavo/compiler/target/ci/threads78/run-b0edzrly/stages/stage2/yavo-selfhost",
+              "build",
+              "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T06/snapshots/0001/main.yv",
+              "--release",
+              "-o",
+              "/data1/workspace/github/workspace/yavo/compiler/target/threads78/9-final"
+            ],
+            "build_exit": 0,
+            "build_stdout": "",
+            "build_stderr": "",
+            "runs": [
+              {
+                "name": "segments_rejoin",
+                "stdin": "aaabbbbccaa\n",
+                "stdout": "97 3\n98 4\n99 2\n97 2\nruns: 4 chars: 11\n",
+                "exit": 0,
+                "actual_stdout": "97 3\n98 4\n99 2\n97 2\nruns: 4 chars: 11\n",
+                "stderr": "",
+                "okay": true
+              },
+              {
+                "name": "empty_line",
+                "stdin": "\n",
+                "stdout": "runs: 0 chars: 0\n",
+                "exit": 0,
+                "actual_stdout": "runs: 0 chars: 0\n",
+                "stderr": "",
+                "okay": true
+              }
+            ],
+            "okay": true
+          },
+          {
+            "source": "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T06/work/main.yv",
+            "source_sha256": "ff7396ddda258b0677e912f54c5c6f5518b8ea64477bcdd6f92e5600effe7ecf",
+            "build_command": [
+              "/data1/workspace/github/workspace/yavo/compiler/target/ci/threads78/run-b0edzrly/stages/stage2/yavo-selfhost",
+              "build",
+              "experiments/coldstart-2026-11-22-r5/runs/yavo-a/tasks/T06/work/main.yv",
+              "--release",
+              "-o",
+              "/data1/workspace/github/workspace/yavo/compiler/target/threads78/10-final"
+            ],
+            "build_exit": 0,
+            "build_stdout": "",
+            "build_stderr": "",
+            "runs": [
+              {
+                "name": "segments_rejoin",
+                "stdin": "aaabbbbccaa\n",
+                "stdout": "97 3\n98 4\n99 2\n97 2\nruns: 4 chars: 11\n",
+                "exit": 0,
+                "actual_stdout": "97 3\n98 4\n99 2\n97 2\nruns: 4 chars: 11\n",
+                "stderr": "",
+                "okay": true
+              },
+              {
+                "name": "empty_line",
+                "stdin": "\n",
+                "stdout": "runs: 0 chars: 0\n",
+                "exit": 0,
+                "actual_stdout": "runs: 0 chars: 0\n",
+                "stderr": "",
+                "okay": true
+              }
+            ],
+            "okay": true
+          },
+          {
+            "source": "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T06/final/main.yv",
+            "source_sha256": "9b4769be31bd0752a79ca91d5127d8d18730218963ccbd85eb8b8801c278708a",
+            "build_command": [
+              "/data1/workspace/github/workspace/yavo/compiler/target/ci/threads78/run-b0edzrly/stages/stage2/yavo-selfhost",
+              "build",
+              "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T06/final/main.yv",
+              "--release",
+              "-o",
+              "/data1/workspace/github/workspace/yavo/compiler/target/threads78/11-final"
+            ],
+            "build_exit": 0,
+            "build_stdout": "",
+            "build_stderr": "",
+            "runs": [
+              {
+                "name": "segments_rejoin",
+                "stdin": "aaabbbbccaa\n",
+                "stdout": "97 3\n98 4\n99 2\n97 2\nruns: 4 chars: 11\n",
+                "exit": 0,
+                "actual_stdout": "97 3\n98 4\n99 2\n97 2\nruns: 4 chars: 11\n",
+                "stderr": "",
+                "okay": true
+              },
+              {
+                "name": "empty_line",
+                "stdin": "\n",
+                "stdout": "runs: 0 chars: 0\n",
+                "exit": 0,
+                "actual_stdout": "runs: 0 chars: 0\n",
+                "stderr": "",
+                "okay": true
+              }
+            ],
+            "okay": true
+          },
+          {
+            "source": "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T06/snapshots/0001/main.yv",
+            "source_sha256": "9b4769be31bd0752a79ca91d5127d8d18730218963ccbd85eb8b8801c278708a",
+            "build_command": [
+              "/data1/workspace/github/workspace/yavo/compiler/target/ci/threads78/run-b0edzrly/stages/stage2/yavo-selfhost",
+              "build",
+              "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T06/snapshots/0001/main.yv",
+              "--release",
+              "-o",
+              "/data1/workspace/github/workspace/yavo/compiler/target/threads78/12-final"
+            ],
+            "build_exit": 0,
+            "build_stdout": "",
+            "build_stderr": "",
+            "runs": [
+              {
+                "name": "segments_rejoin",
+                "stdin": "aaabbbbccaa\n",
+                "stdout": "97 3\n98 4\n99 2\n97 2\nruns: 4 chars: 11\n",
+                "exit": 0,
+                "actual_stdout": "97 3\n98 4\n99 2\n97 2\nruns: 4 chars: 11\n",
+                "stderr": "",
+                "okay": true
+              },
+              {
+                "name": "empty_line",
+                "stdin": "\n",
+                "stdout": "runs: 0 chars: 0\n",
+                "exit": 0,
+                "actual_stdout": "runs: 0 chars: 0\n",
+                "stderr": "",
+                "okay": true
+              }
+            ],
+            "okay": true
+          },
+          {
+            "source": "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T06/work/main.yv",
+            "source_sha256": "9b4769be31bd0752a79ca91d5127d8d18730218963ccbd85eb8b8801c278708a",
+            "build_command": [
+              "/data1/workspace/github/workspace/yavo/compiler/target/ci/threads78/run-b0edzrly/stages/stage2/yavo-selfhost",
+              "build",
+              "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T06/work/main.yv",
+              "--release",
+              "-o",
+              "/data1/workspace/github/workspace/yavo/compiler/target/threads78/13-final"
+            ],
+            "build_exit": 0,
+            "build_stdout": "",
+            "build_stderr": "",
+            "runs": [
+              {
+                "name": "segments_rejoin",
+                "stdin": "aaabbbbccaa\n",
+                "stdout": "97 3\n98 4\n99 2\n97 2\nruns: 4 chars: 11\n",
+                "exit": 0,
+                "actual_stdout": "97 3\n98 4\n99 2\n97 2\nruns: 4 chars: 11\n",
+                "stderr": "",
+                "okay": true
+              },
+              {
+                "name": "empty_line",
+                "stdin": "\n",
+                "stdout": "runs: 0 chars: 0\n",
+                "exit": 0,
+                "actual_stdout": "runs: 0 chars: 0\n",
+                "stderr": "",
+                "okay": true
+              }
+            ],
+            "okay": true
+          },
+          {
+            "source": "history/v0.4/yavo-tests/concurrency/T-P1p.yv",
+            "source_sha256": "d151b7c3e04e320c8e03957553b426e41d86dcc9d28a60ec567b7237cac38210",
+            "build_command": [
+              "/data1/workspace/github/workspace/yavo/compiler/target/ci/threads78/run-b0edzrly/stages/stage2/yavo-selfhost",
+              "build",
+              "history/v0.4/yavo-tests/concurrency/T-P1p.yv",
+              "--release",
+              "-o",
+              "/data1/workspace/github/workspace/yavo/compiler/target/threads78/14-final"
+            ],
+            "build_exit": 0,
+            "build_stdout": "",
+            "build_stderr": "",
+            "runs": [
+              {
+                "name": "original_golden",
+                "stdin": "",
+                "stdout": "2\n",
+                "exit": 0,
+                "actual_stdout": "2\n",
+                "stderr": "",
+                "okay": true
+              }
+            ],
+            "okay": true
+          },
+          {
+            "source": "history/v0.4/yavo-tests/concurrency/T-P3.yv",
+            "source_sha256": "14a8898b18664bba386f1606f6567f4699e7766196a58aff51b6f7c4dcf12b85",
+            "build_command": [
+              "/data1/workspace/github/workspace/yavo/compiler/target/ci/threads78/run-b0edzrly/stages/stage2/yavo-selfhost",
+              "build",
+              "history/v0.4/yavo-tests/concurrency/T-P3.yv",
+              "--release",
+              "-o",
+              "/data1/workspace/github/workspace/yavo/compiler/target/threads78/15-final"
+            ],
+            "build_exit": 0,
+            "build_stdout": "",
+            "build_stderr": "",
+            "runs": [
+              {
+                "name": "original_golden",
+                "stdin": "",
+                "stdout": "-1\n10\n",
+                "exit": 0,
+                "actual_stdout": "-1\n10\n",
+                "stderr": "",
+                "okay": true
+              }
+            ],
+            "okay": true
+          },
+          {
+            "source": "history/v0.5/yavo-tests/concurrency/T-GP1.yv",
+            "source_sha256": "ad79c4a36fa561bcf9aa2d102ffed246b5e8cf695f66ecf9a99cc819d27f7009",
+            "build_command": [
+              "/data1/workspace/github/workspace/yavo/compiler/target/ci/threads78/run-b0edzrly/stages/stage2/yavo-selfhost",
+              "build",
+              "history/v0.5/yavo-tests/concurrency/T-GP1.yv",
+              "--release",
+              "-o",
+              "/data1/workspace/github/workspace/yavo/compiler/target/threads78/16-final"
+            ],
+            "build_exit": 0,
+            "build_stdout": "",
+            "build_stderr": "",
+            "runs": [
+              {
+                "name": "original_golden",
+                "stdin": "",
+                "stdout": "3\n",
+                "exit": 0,
+                "actual_stdout": "3\n",
+                "stderr": "",
+                "okay": true
+              }
+            ],
+            "okay": true
+          },
+          {
+            "source": "history/v0.5/yavo-tests/concurrency/T-P1p.yv",
+            "source_sha256": "d151b7c3e04e320c8e03957553b426e41d86dcc9d28a60ec567b7237cac38210",
+            "build_command": [
+              "/data1/workspace/github/workspace/yavo/compiler/target/ci/threads78/run-b0edzrly/stages/stage2/yavo-selfhost",
+              "build",
+              "history/v0.5/yavo-tests/concurrency/T-P1p.yv",
+              "--release",
+              "-o",
+              "/data1/workspace/github/workspace/yavo/compiler/target/threads78/17-final"
+            ],
+            "build_exit": 0,
+            "build_stdout": "",
+            "build_stderr": "",
+            "runs": [
+              {
+                "name": "original_golden",
+                "stdin": "",
+                "stdout": "2\n",
+                "exit": 0,
+                "actual_stdout": "2\n",
+                "stderr": "",
+                "okay": true
+              }
+            ],
+            "okay": true
+          },
+          {
+            "source": "history/v0.5/yavo-tests/concurrency/T-P3.yv",
+            "source_sha256": "f52bcdc8c68de13956a966a7438455a370718abc2c064dbf85572d433acc5156",
+            "build_command": [
+              "/data1/workspace/github/workspace/yavo/compiler/target/ci/threads78/run-b0edzrly/stages/stage2/yavo-selfhost",
+              "build",
+              "history/v0.5/yavo-tests/concurrency/T-P3.yv",
+              "--release",
+              "-o",
+              "/data1/workspace/github/workspace/yavo/compiler/target/threads78/18-final"
+            ],
+            "build_exit": 0,
+            "build_stdout": "",
+            "build_stderr": "",
+            "runs": [
+              {
+                "name": "original_golden",
+                "stdin": "",
+                "stdout": "-1\n10\n",
+                "exit": 0,
+                "actual_stdout": "-1\n10\n",
+                "stderr": "",
+                "okay": true
+              }
+            ],
+            "okay": true
+          },
+          {
+            "source": "yavo-tests/concurrency/T-GP1.yv",
+            "source_sha256": "ad79c4a36fa561bcf9aa2d102ffed246b5e8cf695f66ecf9a99cc819d27f7009",
+            "build_command": [
+              "/data1/workspace/github/workspace/yavo/compiler/target/ci/threads78/run-b0edzrly/stages/stage2/yavo-selfhost",
+              "build",
+              "yavo-tests/concurrency/T-GP1.yv",
+              "--release",
+              "-o",
+              "/data1/workspace/github/workspace/yavo/compiler/target/threads78/19-final"
+            ],
+            "build_exit": 0,
+            "build_stdout": "",
+            "build_stderr": "",
+            "runs": [
+              {
+                "name": "original_golden",
+                "stdin": "",
+                "stdout": "3\n",
+                "exit": 0,
+                "actual_stdout": "3\n",
+                "stderr": "",
+                "okay": true
+              }
+            ],
+            "okay": true
+          },
+          {
+            "source": "yavo-tests/concurrency/T-P1p.yv",
+            "source_sha256": "d151b7c3e04e320c8e03957553b426e41d86dcc9d28a60ec567b7237cac38210",
+            "build_command": [
+              "/data1/workspace/github/workspace/yavo/compiler/target/ci/threads78/run-b0edzrly/stages/stage2/yavo-selfhost",
+              "build",
+              "yavo-tests/concurrency/T-P1p.yv",
+              "--release",
+              "-o",
+              "/data1/workspace/github/workspace/yavo/compiler/target/threads78/20-final"
+            ],
+            "build_exit": 0,
+            "build_stdout": "",
+            "build_stderr": "",
+            "runs": [
+              {
+                "name": "original_golden",
+                "stdin": "",
+                "stdout": "2\n",
+                "exit": 0,
+                "actual_stdout": "2\n",
+                "stderr": "",
+                "okay": true
+              }
+            ],
+            "okay": true
+          },
+          {
+            "source": "yavo-tests/concurrency/T-P3.yv",
+            "source_sha256": "f52bcdc8c68de13956a966a7438455a370718abc2c064dbf85572d433acc5156",
+            "build_command": [
+              "/data1/workspace/github/workspace/yavo/compiler/target/ci/threads78/run-b0edzrly/stages/stage2/yavo-selfhost",
+              "build",
+              "yavo-tests/concurrency/T-P3.yv",
+              "--release",
+              "-o",
+              "/data1/workspace/github/workspace/yavo/compiler/target/threads78/21-final"
+            ],
+            "build_exit": 0,
+            "build_stdout": "",
+            "build_stderr": "",
+            "runs": [
+              {
+                "name": "original_golden",
+                "stdin": "",
+                "stdout": "-1\n10\n",
+                "exit": 0,
+                "actual_stdout": "-1\n10\n",
+                "stderr": "",
+                "okay": true
+              }
+            ],
+            "okay": true
+          }
+        ]
+      },
+      "matching_stdin_exit_stdout_stderr": true
+    }
+  },
+  "calibration": {
+    "passed": 902,
+    "failed": 0,
+    "skipped": 3
+  },
+  "seed": {
+    "current": true,
+    "rust_free_fixed_point": true,
+    "checks": {
+      "c1_equals_c2": true,
+      "s1_equals_s2": true,
+      "s1_run_hello": true,
+      "driver_built_compiler_reproduces_c1": true
+    },
+    "c_sha256": "a98855ea2c989a979629a96c78e5645dfec750db2629066995951a5d8b0692dd",
+    "manifest_sha256": "5f8e2721f5dc10c8300f692b7b829b4db13f862fafcf3b5e0b69edf216ac5e7d",
+    "compiler_sha256": "71940ed386de73617241587b097192bf07fc6c6893f4ef10c6bc174430dda633"
+  },
+  "size": {
+    "generated_c_bytes": 2626134,
+    "binary_bytes": 1322184,
+    "source": "completed Core artifacts"
+  },
+  "verification_scope": {
+    "completed_core_runs": 2,
+    "interrupted_core_attempts": [],
+    "preceding_completed_core": {
+      "reason": "Full original validation found the formerly hidden run_collections closure self-reference binding boundary after scope support. Initial Core passed; final source must be amended and Core repeated.",
+      "core": {
+        "passed": 146,
+        "total": 146,
+        "checks_passed": 13
+      },
+      "accepted_original_paths": 378,
+      "new_original_paths": 21,
+      "runtime_targets_passed": 21,
+      "runtime_targets_total": 22,
+      "stage2_sha256": "6ba27af35e718542936407cfa258c0df1d47441427fd7c994bc8c5ebc86ee0c6",
+      "failed_original": "compiler/tests/p0/run_collections.yv",
+      "first_error": "144:30 U0001: a closure that rebinds a name it also captures is outside the selfhost subset",
+      "inputs": {
+        "selfhost/calibrate_subset.py": "699d0bd2914c0d104ee142acf1606a9b5640561ebbdc6e5d9cf3757e4f82c13c",
+        "selfhost/codegen.yv": "040782d396ab9a788127774ca5e5dc56fae3dec58be9527eb5e86abcc6152a4f",
+        "selfhost/digest.yv": "e7c6a6a496bbdcdee401f897032ee9447f1b7f9982e23c1bf9f7e124f4cb68d7",
+        "selfhost/driver.yv": "01f543793f2bce65c2bf04aca0e463a894d1d9336feb0d96b55c335bec647464",
+        "selfhost/lexer.yv": "c6d4e422bde381d1a187ce16eb70f9e7bd4d30dbd05740308d984c9bbf1cf1a1",
+        "selfhost/lexer_test.yv": "1eb1a90a5b8c10fa60fd98c9ecee0bc7994a45108e68ec8acd5062ceb32bfd7b",
+        "selfhost/main.yv": "fcf554007b4dda50dcc0d7ef3e4c57b234878ca0352161a5055fa6001a203be5",
+        "selfhost/model.yv": "ce57527282f888877b2326f215b8467efe2561deb1f25f325bbbddf0904b2605",
+        "selfhost/parser.yv": "d338d736ebb18462c06e36501da2ab83f7f8932caa22e2b6a6f1839877653dad",
+        "selfhost/runtime_source.yv": "21a5f8f7d558d7c6570b2525d4525ede1d75d64e58371b8c8589315d2a18e754",
+        "selfhost/support.yv": "12a4b08856d7b8f1203e95f2d92639a6de7c3be56d35ad964cb0f526868197ce",
+        "selfhost/tests/cases.json": "d9db51f7b1f8f43d5e1155dd6c0c7300e6cdba0c05816670c5e7ef2893a94f2c",
+        "selfhost/tests/intkeys67/unsupported_named_scope.yv": "a686304a111a00d3769ae89f2649f9f277758441b534eb4ec949c634ccb3b21b",
+        "selfhost/tests/threads78/reject_arc_rc_borrow.yv": "e1c015fae9114f2a73d02e64b063697ca248a3aa616af130c8b79ae7478e2574",
+        "selfhost/tests/threads78/reject_borrowed_result.yv": "162a971f44cb168458cd7339c5ff28cf10da369fd8ff9fd1943ebe858d0b413f",
+        "selfhost/tests/threads78/reject_branch_pinned_loan.yv": "e1d156f88a7719bfb974d1003ee0ecafd816b483e7983d2f089d3a7693d9b49c",
+        "selfhost/tests/threads78/reject_double_join.yv": "2d74eedcbe3cfd607d92d99ec84ce4fb4ad3289b95b516d3f3efcdecd6910edd",
+        "selfhost/tests/threads78/reject_guard_borrow.yv": "7114e76a60b5dfcbcb9ddb4d287994a1efd4faae9dd3e14c6244f7e89ae44c28",
+        "selfhost/tests/threads78/reject_guard_result.yv": "450bbc06a451187f057e929c01ab23b10b5bc057237852ad768d83d2e21fe7e6",
+        "selfhost/tests/threads78/reject_guard_sink.yv": "119edffe5789cfc158653cd8492902afc880a676ffe39022e2eadbf072fe2cd9",
+        "selfhost/tests/threads78/reject_inner_map_key_owner.yv": "7e9958d473e7f0b39dbec3f87a68f842f9f1c1139d990dcfa5957c31c38cacf2",
+        "selfhost/tests/threads78/reject_inner_owner.yv": "e1eec05ad0ea6f6a54711ec4580e6c60150f010402867dff894ec42928f32854",
+        "selfhost/tests/threads78/reject_inner_set_key_owner.yv": "a48267d00b2918df69980e7ad91521982fac3898709e44c08ec242508c1eb39b",
+        "selfhost/tests/threads78/reject_inner_view_owner.yv": "f29e4c6c510585ea2162798864f5d4ff9923e9fdecbec3714f91b85ba4cdeb3d",
+        "selfhost/tests/threads78/reject_join_empty_type.yv": "a6c327820e20d2a07e1e503c85bc5d0d15af6c96ab8a217683eb3fc6c0446aac",
+        "selfhost/tests/threads78/reject_join_reserved_name.yv": "d62e2d75dbc86b3f2cca799aa9539b7f016cf957015671b17c56f9ce44d2bc20",
+        "selfhost/tests/threads78/reject_loop_pinned_loan.yv": "a691fc07009e7da6eef892b97a72a4ab2627464889beebc9de5d94d610903c1f",
+        "selfhost/tests/threads78/reject_map_rc_sink.yv": "afa46ad2eed85e126e22dddc486a9d2f1c98cb02f583a4fdebe494c88fd48941",
+        "selfhost/tests/threads78/reject_move_after_join.yv": "db7851d3f0ee94725b115e568694bcbc4d889e9ee6dea68f570bd044cc33d257",
+        "selfhost/tests/threads78/reject_mutation_after_join.yv": "29febe8584f4c624ecace1c330aafa006cf3855e472ff8b6e401180543768407",
+        "selfhost/tests/threads78/reject_mutex_rc_sink.yv": "0fe1405b986008a4da5de9bf6eb0e3966063528ec043743d95eba821cf6fb1ae",
+        "selfhost/tests/threads78/reject_nested_borrowed_result.yv": "4055e9ecb7e80171187779a35fc5c183a528367b05a37432e8b26b1c78563735",
+        "selfhost/tests/threads78/reject_nested_rc_sink.yv": "220616a6b754ff740158df87be433bd0f82881e32de1d71087f21b76aae4ed58",
+        "selfhost/tests/threads78/reject_rc_borrow.yv": "e2815a7a4fcd12c10566ccf0da638f2c819731aadb50de769c026ea3e1cd2bc9",
+        "selfhost/tests/threads78/reject_rc_result.yv": "9079eec7e1f0954adba08041d38c958a5ef076b700a5bebe0d8ba9d2b0e2ea94",
+        "selfhost/tests/threads78/reject_rc_sink.yv": "6bf3b3af6629afe994fa7604d01fa74a37e67931e80d42d2c6ada2f72ad29bf3",
+        "selfhost/tests/threads78/reject_spawn_outside.yv": "fd378afe05b3a05e14dde8043ea2b3a29988b0e95bbe09edbe46b621a91b40de",
+        "selfhost/tests/threads78/reject_temporary_owner.yv": "c9428f450c8c44cc9040f4b5e57a6f0d69e150e18b02c24034f4d8d6e2afcf89",
+        "selfhost/tests/threads78/reject_temporary_view_owner.yv": "3f401f8fd478494821508719d18b1524bdb2192c683f9583726598edca413256",
+        "selfhost/tests/threads78/reject_thread_argument_type.yv": "abac53a308079b199eef868181644aacf59c9fcbcfeb7c50e10d486c984659ec",
+        "selfhost/tests/threads78/run_argument_try_cleanup.yv": "5d9aaa16ced9999aaab2cb2d9a7f10fad730efb3120e17f4a5b7189fee2740ac",
+        "selfhost/tests/threads78/run_borrowed_collection_keys.yv": "922aef8d595c4bb9a1c5003c2d523d382f55df79b4704721781e8e226b2b4f9b",
+        "selfhost/tests/threads78/run_discarded_handles.yv": "ec91a703ba47a0342f221e0567940ec82034df04121c3db6b85743de33296886",
+        "selfhost/tests/threads78/run_generic_spawn.yv": "af8861cdcdf351475e86fedbbfb1dcd1cd3181f88dc184a7f4c0f044f4c07aba",
+        "selfhost/tests/threads78/run_id_capability_leaf.yv": "2b697782f13fa4d989e426c3e07188c9ce826852d4747d7d6ae1eae6d65c7067",
+        "selfhost/tests/threads78/run_module_spawn.yv": "90d7c81875bea68c2b23791b9b4d971f0ff456e5d4a40b2dd75bdd1940242200",
+        "selfhost/tests/threads78/run_nested_scope.yv": "cbc1e8d89ea1f2130225dfb593c034e053eccc46895745969ccc962d3242449a",
+        "selfhost/tests/threads78/run_output_atomicity.yv": "9fde1156e666864ad30053029dd19d98287048f7814c8a6c98f34c474f64a044",
+        "selfhost/tests/threads78/run_output_expression_order.yv": "628b97f81591148474c028fc73d334d6569dd724c0567111bc08b43594ba3045",
+        "selfhost/tests/threads78/run_result_types.yv": "28d9386f4e1ac5e26a481c5de781990ea0876866b7eadc7a7708c7969a1331f2",
+        "selfhost/tests/threads78/run_scope_autojoin.yv": "5a595a7c0dd0fff8debd928807d2558168cc10d74f1050cb093e27ffef6eef12",
+        "selfhost/tests/threads78/run_scope_loop_exits.yv": "054177bb945d20f4977aff1dc7dbd06e9ccfdccc3c5cb90735e939a08618c08d",
+        "selfhost/tests/threads78/run_scope_return.yv": "4a16f1afbd8da0d38f54d7a2a39c4377c8d00b5eea3938c238d580b996cbd43d",
+        "selfhost/tests/threads78/run_scope_try.yv": "a44339e692cf04cf20288b4cb8cd8a88dd4202b7ace9f28c5cede2fca770c807",
+        "selfhost/tests/threads78/run_spawn_join.yv": "cf5dc4a1be41715cc903ee2256ed67362c8f6a7f1bf8047af62e1fbd422c82d8",
+        "selfhost/tests/threads78/run_structural_values.yv": "58c57332210eba021f77686e2684b848e1fcf250be7be09692758f966e6b70c4",
+        "selfhost/tests/threads78/run_unclaimed_results.yv": "743f54cef7b82295aeaea6a6994394e184ba959628f057ba3ab5773488e00c04",
+        "selfhost/tests/threads78/run_view_arguments.yv": "9ef67604ce61ce9bf1b8012605f1b1987ba69e4b3dea15f41beed73430e0a66e",
+        "selfhost/tests/threads78/run_worker_guard.yv": "e5216abb3ac67282b8d41c28db7ffc48d77992f2469d92878f9994cfd51ebca2",
+        "selfhost/tests/threads78/threads78_worker.yv": "f0ee9557ad272ad50bcdc5d3b6c1f1c5ffbca8d1db9dd0ebe6cb801f8629d4d0",
+        "selfhost/tests/threads78/unsupported_explicit_generic_spawn.yv": "c0947ca5b8379ff4a35811b46c0a9a7795ad412ebb41e012cdd4a3d99c10b891",
+        "selfhost/tests/threads78/unsupported_generic_capability_bound.yv": "7661dfd7973e024c97e2e48899488eac0de33b7dc5ed0827c38dbe7bab3aec72",
+        "selfhost/tests/threads78/unsupported_heap_result.yv": "a8a57d9007add03170d28e1ac707b8e7993e358228bf46811b13a4222885c759",
+        "selfhost/tests/threads78/unsupported_join_annotation.yv": "0678706b4bf4e190b6e2578a211a1d51dd2dde241be82af6a5ad5577177f3a68",
+        "selfhost/tests/threads78/unsupported_join_collection.yv": "6f50a332edc06f2114168a2bc38ac6ed62b9587e2a0290187b73b373a5236b4b",
+        "selfhost/tests/threads78/unsupported_join_move.yv": "372fa2e839809c9c61e5097b540a160b90c046068eca4dfe2ddf1a140e8b79c5",
+        "selfhost/tests/threads78/unsupported_nested_heap.yv": "66773ce94b5d9c1705990414de4381b0cf3831a62b5b8cfe4e2c24084fde5d23",
+        "selfhost/tests/threads78/unsupported_spawn_callable.yv": "7571474a27a81e51151578eb0796c7ff38303582a4a0487d003082b106aea99c",
+        "selfhost/tests/threads78/unsupported_spawn_inout.yv": "5c082b17969c74b4ad27708bd70d29c0854d7cdf8fd2e81fd8bd71e95f7848fc",
+        "selfhost/tests/threads78/unsupported_spawn_method.yv": "e1845070c371789e38398392c96b3391d5ab96b1c83b5fd84d17c751acb7f1af",
+        "selfhost/tests/threads78/unsupported_spawn_nested_refmut.yv": "3e4d765d13f517261811e4cec6a84a2aa2d4436155fe65058a4c4060f13a730c",
+        "selfhost/tests/threads78/unsupported_temporary_join.yv": "939a08c18cfd7558b3cb277c678abca79d526652e6f0a0bc38085143ce485220",
+        "selfhost/types.yv": "9ef24dca5f6efd85519cebb94e552785613d384dd52ab8214d250fbf6f75d50a",
+        "tools/ci/validation-policy.json": "0d599f2e5b38ebe46bf86f74f909a6f7e72bd4e5c8d16bb5f9e46d76feca15c0"
+      },
+      "checkpoint": "compiler/target/threads78/first-completed"
+    },
+    "candidate_final": {
+      "passed": 63,
+      "total": 63,
+      "compiler_sha256": "6ebbcd6bcf3d30cdc3e9e97750f344c97f384ab7082d93e71680f23cb4ac7ee1"
+    },
+    "candidate_contract_failures": 0,
+    "pre_contract_correction": "bare spawn expression statement added to existing expression-statement whitelist",
+    "post_core_corrections": [
+      "exclude references after completed top-level local bindings from saved Heap captures; true capture redeclaration is E0011",
+      "merge lifted callback thread worker helpers and inherit output locking; emit workers before callbacks"
+    ],
+    "initial_type_and_lifecycle_audit_precedes_post_core_corrections": true,
+    "type_capability_probe_cases": 23,
+    "type_and_lifecycle_audit": {
+      "schema": "yavo-threads78-types-audit/v1",
+      "date": "2026-12-04",
+      "timezone": "Asia/Shanghai",
+      "agent": "threads_types",
+      "scope": "Model/parser/types implementation plus independent codegen lifecycle review.",
+      "collection_method": "Evidence recorded from completed work; no new compiler checks, builds or program runs were performed while creating this audit.",
+      "implementation_sources": [
+        {
+          "path": "selfhost/model.yv",
+          "bytes": 9716,
+          "sha256": "ce57527282f888877b2326f215b8467efe2561deb1f25f325bbbddf0904b2605"
+        },
+        {
+          "path": "selfhost/parser.yv",
+          "bytes": 67282,
+          "sha256": "d338d736ebb18462c06e36501da2ab83f7f8932caa22e2b6a6f1839877653dad"
+        },
+        {
+          "path": "selfhost/types.yv",
+          "bytes": 83192,
+          "sha256": "9ef24dca5f6efd85519cebb94e552785613d384dd52ab8214d250fbf6f75d50a"
+        }
+      ],
+      "probe_snapshot_sources": [
+        {
+          "path": "compiler/target/threads78-types/predicate-probe/model.yv",
+          "bytes": 9716,
+          "sha256": "ce57527282f888877b2326f215b8467efe2561deb1f25f325bbbddf0904b2605"
+        },
+        {
+          "path": "compiler/target/threads78-types/predicate-probe/parser.yv",
+          "bytes": 67282,
+          "sha256": "d338d736ebb18462c06e36501da2ab83f7f8932caa22e2b6a6f1839877653dad"
+        },
+        {
+          "path": "compiler/target/threads78-types/predicate-probe/types.yv",
+          "bytes": 83192,
+          "sha256": "9ef24dca5f6efd85519cebb94e552785613d384dd52ab8214d250fbf6f75d50a"
+        },
+        {
+          "path": "compiler/target/threads78-types/predicate-probe/support.yv",
+          "bytes": 6399,
+          "sha256": "12a4b08856d7b8f1203e95f2d92639a6de7c3be56d35ad964cb0f526868197ce"
+        },
+        {
+          "path": "compiler/target/threads78-types/predicate-probe/lexer.yv",
+          "bytes": 30794,
+          "sha256": "c6d4e422bde381d1a187ce16eb70f9e7bd4d30dbd05740308d984c9bbf1cf1a1"
+        },
+        {
+          "path": "compiler/target/threads78-types/predicate-probe/digest.yv",
+          "bytes": 4291,
+          "sha256": "e7c6a6a496bbdcdee401f897032ee9447f1b7f9982e23c1bf9f7e124f4cb68d7"
+        }
+      ],
+      "probe_snapshot_matches_current_implementation": true,
+      "compiler_inputs": [
+        {
+          "path": "compiler/target/release/yavo",
+          "bytes": 2991544,
+          "sha256": "f07a630f14ef9896a3c6c6195deb921a0b48293ac0ae1280b2ee7e106cab3c01"
+        },
+        {
+          "path": "compiler/target/ci/shared77/run-qe7t98jt/stages/stage2/yavo-selfhost",
+          "bytes": 1273048,
+          "sha256": "fe65e730de6775939b026785a3fc0bc36f4d06947af50f1403fd0c74cd5ad052"
+        },
+        {
+          "path": "compiler/runtime/yavo_rt.h",
+          "bytes": 89063,
+          "sha256": "4b490ca18f810211b35acca525e9ec1b1284e1488dd38d9ce6e391c78ac79b0a"
+        }
+      ],
+      "structural_probe": {
+        "source": {
+          "path": "compiler/target/threads78-types/predicate-probe/main.yv",
+          "bytes": 3035,
+          "sha256": "511d904b200ca2a0b2e2e9c9c9b72d5788b6681d1950d3d607e010d981346c8d"
+        },
+        "embedded_fixture": {
+          "source": "use std/sync\nuse std/collections\nstruct Good { next: ?Box[Good], value: int }\nstruct Bad { next: ?Box[Bad], value: Rc[int] }\nenum Choice { Good(value: Good), Bad(value: Bad) }\nstruct HeapNode { next: ?Box[HeapNode], heap: Heap[int] }\nstruct Payload[T] { value: T }\nfn sample(good: Good, bad: Bad, choice: Choice,\n mapIds: Map[Id[Bad],int], setIds: Set[Id[HeapNode]],\n arcGood: Arc[Good], arcBad: Arc[Bad], mutexGood: Mutex[Good], mutexBad: Mutex[Bad],\n refHeap: &HeapNode, sliceHeap: []Box[HeapNode],\n tuple: (int, ?Vec[Arc[Good]]), genGood: Payload[Good], genBad: Payload[Bad],\n strs: Vec[str], mapValues: Map[str,Rc[int]], wrapHeap: Arc[HeapNode],\n idHeap: Id[HeapNode], refRc: &Rc[int], sliceRc: []Rc[int],\n arenaGood: Arena[Good], arenaBad: Arena[Bad], result: Good ! int) {}\n",
+          "bytes": 780,
+          "sha256": "d1dc006785964e52f22ef4a04e97c5ae2f960730ef0898324a7ea4e4e4215430"
+        },
+        "case_count": 23,
+        "cases": [
+          {
+            "parameter": "good",
+            "type": "Good",
+            "send": true,
+            "sync": true,
+            "contains_heap": false,
+            "asserted_by_both_runs": true
+          },
+          {
+            "parameter": "bad",
+            "type": "Bad",
+            "send": false,
+            "sync": false,
+            "contains_heap": false,
+            "asserted_by_both_runs": true
+          },
+          {
+            "parameter": "choice",
+            "type": "Choice",
+            "send": false,
+            "sync": false,
+            "contains_heap": false,
+            "asserted_by_both_runs": true
+          },
+          {
+            "parameter": "mapIds",
+            "type": "Map[Id[Bad],int]",
+            "send": true,
+            "sync": true,
+            "contains_heap": false,
+            "asserted_by_both_runs": true
+          },
+          {
+            "parameter": "setIds",
+            "type": "Set[Id[HeapNode]]",
+            "send": true,
+            "sync": true,
+            "contains_heap": false,
+            "asserted_by_both_runs": true
+          },
+          {
+            "parameter": "arcGood",
+            "type": "Arc[Good]",
+            "send": true,
+            "sync": true,
+            "contains_heap": false,
+            "asserted_by_both_runs": true
+          },
+          {
+            "parameter": "arcBad",
+            "type": "Arc[Bad]",
+            "send": false,
+            "sync": false,
+            "contains_heap": false,
+            "asserted_by_both_runs": true
+          },
+          {
+            "parameter": "mutexGood",
+            "type": "Mutex[Good]",
+            "send": true,
+            "sync": true,
+            "contains_heap": false,
+            "asserted_by_both_runs": true
+          },
+          {
+            "parameter": "mutexBad",
+            "type": "Mutex[Bad]",
+            "send": false,
+            "sync": false,
+            "contains_heap": false,
+            "asserted_by_both_runs": true
+          },
+          {
+            "parameter": "refHeap",
+            "type": "&HeapNode",
+            "send": false,
+            "sync": false,
+            "contains_heap": true,
+            "asserted_by_both_runs": true
+          },
+          {
+            "parameter": "sliceHeap",
+            "type": "[]Box[HeapNode]",
+            "send": false,
+            "sync": false,
+            "contains_heap": true,
+            "asserted_by_both_runs": true
+          },
+          {
+            "parameter": "tuple",
+            "type": "(int,?Vec[Arc[Good]])",
+            "send": true,
+            "sync": true,
+            "contains_heap": false,
+            "asserted_by_both_runs": true
+          },
+          {
+            "parameter": "genGood",
+            "type": "Payload[Good]",
+            "send": true,
+            "sync": true,
+            "contains_heap": false,
+            "asserted_by_both_runs": true
+          },
+          {
+            "parameter": "genBad",
+            "type": "Payload[Bad]",
+            "send": false,
+            "sync": false,
+            "contains_heap": false,
+            "asserted_by_both_runs": true
+          },
+          {
+            "parameter": "strs",
+            "type": "Vec[str]",
+            "send": true,
+            "sync": true,
+            "contains_heap": false,
+            "asserted_by_both_runs": true
+          },
+          {
+            "parameter": "mapValues",
+            "type": "Map[str,Rc[int]]",
+            "send": false,
+            "sync": false,
+            "contains_heap": false,
+            "asserted_by_both_runs": true
+          },
+          {
+            "parameter": "wrapHeap",
+            "type": "Arc[HeapNode]",
+            "send": false,
+            "sync": false,
+            "contains_heap": true,
+            "asserted_by_both_runs": true
+          },
+          {
+            "parameter": "idHeap",
+            "type": "Id[HeapNode]",
+            "send": true,
+            "sync": true,
+            "contains_heap": false,
+            "asserted_by_both_runs": true
+          },
+          {
+            "parameter": "refRc",
+            "type": "&Rc[int]",
+            "send": false,
+            "sync": false,
+            "contains_heap": false,
+            "asserted_by_both_runs": true
+          },
+          {
+            "parameter": "sliceRc",
+            "type": "[]Rc[int]",
+            "send": false,
+            "sync": false,
+            "contains_heap": false,
+            "asserted_by_both_runs": true
+          },
+          {
+            "parameter": "arenaGood",
+            "type": "Arena[Good]",
+            "send": true,
+            "sync": true,
+            "contains_heap": false,
+            "asserted_by_both_runs": true
+          },
+          {
+            "parameter": "arenaBad",
+            "type": "Arena[Bad]",
+            "send": false,
+            "sync": false,
+            "contains_heap": false,
+            "asserted_by_both_runs": true
+          },
+          {
+            "parameter": "result",
+            "type": "Good ! int",
+            "send": true,
+            "sync": true,
+            "contains_heap": false,
+            "asserted_by_both_runs": true
+          }
+        ],
+        "additional_assertions": [
+          "Join[Map[Id[int],int]] differs from Join[Map[Id[String],int]] including complete child identity.",
+          "Join is non-Copy, drop-free, non-cloneable, borrow-free and not Send.",
+          "Scope is non-Copy, needs cleanup, non-cloneable, borrow-free and not Sync.",
+          "An exclusive reference nested in a tuple is detected; read-only Ref is the frozen traversal cutoff."
+        ],
+        "generated_c": {
+          "path": "compiler/target/threads78-types/predicate-probe/stage2-probe.c",
+          "bytes": 817757,
+          "sha256": "0c3ff5caa45dbfc48792dff45b19d85432754b758ce0250eafc0ded33d920fe0"
+        },
+        "runs": [
+          {
+            "compiler": "stage0",
+            "build_commands": [
+              {
+                "command_id": 16761,
+                "command": "PATH=/home/appops/.yavo/python/cpython-3.13.18-20261110/python/bin:/home/appops/.cargo/bin:/home/appops/.yavo/bin:$PATH compiler/target/release/yavo build compiler/target/threads78-types/predicate-probe/main.yv -o compiler/target/threads78-types/predicate-probe/stage0-probe"
+              }
+            ],
+            "run_command": {
+              "command_id": 16768,
+              "command": "compiler/target/threads78-types/predicate-probe/stage0-probe",
+              "cwd": "workspace/yavo"
+            },
+            "binary": {
+              "path": "compiler/target/threads78-types/predicate-probe/stage0-probe",
+              "bytes": 5434688,
+              "sha256": "572d63806a27fd3ed986bd096bdf63a7cf30fcecc2cc875cbf2d376edee0517a"
+            },
+            "exit_code": 0,
+            "stdout": {
+              "path": "compiler/target/threads78-types/predicate-probe/stage0-probe.stdout",
+              "bytes": 3,
+              "sha256": "076320a2a08267b4c026d06573bba408ea68841e73cdc20e62cce59de165ece3"
+            },
+            "stderr_bytes": 0,
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "assertions_completed": true,
+            "structural_case_count": 23,
+            "output_provenance": {
+              "stdout": "retrieved from existing command stdout using read_output; exact bytes 23 followed by newline",
+              "stdout_output_ref": "command:16768:stdout",
+              "exit_status": "previously observed command completion; no rerun performed"
+            }
+          },
+          {
+            "compiler": "prior_final_stage2",
+            "build_commands": [
+              {
+                "command_id": 16766,
+                "command": "compiler/target/ci/shared77/run-qe7t98jt/stages/stage2/yavo-selfhost emit-c compiler/target/threads78-types/predicate-probe/main.yv -o compiler/target/threads78-types/predicate-probe/stage2-probe.c"
+              },
+              {
+                "command_id": 16770,
+                "command": "/home/appops/.yavo/toolchains/zig-x86_64-linux-0.17.1/zig cc -std=c11 -O0 -pthread -I compiler/runtime compiler/target/threads78-types/predicate-probe/stage2-probe.c -lm -o compiler/target/threads78-types/predicate-probe/stage2-probe"
+              }
+            ],
+            "run_command": {
+              "command_id": 16773,
+              "command": "compiler/target/threads78-types/predicate-probe/stage2-probe",
+              "cwd": "workspace/yavo"
+            },
+            "binary": {
+              "path": "compiler/target/threads78-types/predicate-probe/stage2-probe",
+              "bytes": 5885192,
+              "sha256": "70c8a321a2cf7988ce42d4ca9d91da26574cece3811f8f2d27a28bb702034667"
+            },
+            "exit_code": 0,
+            "stdout": {
+              "path": "compiler/target/threads78-types/predicate-probe/stage2-probe.stdout",
+              "bytes": 3,
+              "sha256": "076320a2a08267b4c026d06573bba408ea68841e73cdc20e62cce59de165ece3"
+            },
+            "stderr_bytes": 0,
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "assertions_completed": true,
+            "structural_case_count": 23,
+            "output_provenance": {
+              "stdout": "retrieved from existing command stdout using read_output; exact bytes 23 followed by newline",
+              "stdout_output_ref": "command:16773:stdout",
+              "exit_status": "previously observed command completion; no rerun performed"
+            }
+          }
+        ]
+      },
+      "refmut_cutoff_review": {
+        "mode": "check_only",
+        "potentially_racing_programs_executed": false,
+        "compiler": "compiler/target/release/yavo",
+        "diagnostic_provenance": "Transcribed from previously observed tool output for command16715 and command16733. Their buffered raw stdout expired before audit collection; the source files and exact observed diagnostics are preserved here. No recheck was performed.",
+        "cases": [
+          {
+            "name": "nominal_mut_field",
+            "source": {
+              "path": "compiler/target/threads78-types/nominal_mut_field.yv",
+              "bytes": 42,
+              "sha256": "1864494925ebaf441ce92514dfbe3ebf00fabcb45d54502eb8caf1e6967a3f2f"
+            },
+            "command_id": 16715,
+            "command": [
+              "compiler/target/release/yavo",
+              "check",
+              "compiler/target/threads78-types/nominal_mut_field.yv",
+              "--json-diagnostics"
+            ],
+            "exit_code": 1,
+            "diagnostics": [
+              {
+                "code": "U0001",
+                "line": 1,
+                "column": 17,
+                "message": "`&inout T` is supported for local variables and return values; explicit parameter and nested types are not supported yet"
+              }
+            ],
+            "interpretation": "Explicit exclusive-reference field is rejected before thread analysis.",
+            "executed": false
+          },
+          {
+            "name": "nominal_read_field",
+            "source": {
+              "path": "compiler/target/threads78-types/nominal_read_field.yv",
+              "bytes": 36,
+              "sha256": "54e0abf60678b3b9205ae8f86892a8a67c7edd89c22cee6db391600da76fe6fc"
+            },
+            "command_id": 16715,
+            "command": [
+              "compiler/target/release/yavo",
+              "check",
+              "compiler/target/threads78-types/nominal_read_field.yv",
+              "--json-diagnostics"
+            ],
+            "exit_code": 1,
+            "diagnostics": [
+              {
+                "code": "E0301",
+                "line": 1,
+                "column": 17,
+                "message": "field `p` cannot hold a `&int`: a view cannot be stored in a field"
+              }
+            ],
+            "interpretation": "Nominal fields cannot contain read-only borrowed references either.",
+            "executed": false
+          },
+          {
+            "name": "generic_mut_field_whole",
+            "source": {
+              "path": "compiler/target/threads78-types/generic_mut_field_whole.yv",
+              "bytes": 154,
+              "sha256": "a0ae66941f2659c079290789dacb52349e1e4a54dae78b91f01bb48cabc6b6fc"
+            },
+            "command_id": 16733,
+            "command": [
+              "compiler/target/release/yavo",
+              "check",
+              "compiler/target/threads78-types/generic_mut_field_whole.yv",
+              "--json-diagnostics"
+            ],
+            "exit_code": 1,
+            "diagnostics": [
+              {
+                "code": "E0301",
+                "line": 2,
+                "column": 36,
+                "message": "`Hold[(&inout int, int)]` cannot be made: a generic struct cannot hold a `(&inout int, int)`, which is a view"
+              }
+            ],
+            "interpretation": "Preserving the whole inferred tuple proves generic nominal construction also rejects nested exclusive references.",
+            "executed": false
+          },
+          {
+            "name": "ref_mut_tuple_unused",
+            "source": {
+              "path": "compiler/target/threads78-types/ref_mut_tuple_unused.yv",
+              "bytes": 190,
+              "sha256": "8d86b324546d48d2aa66e164320ff830a6d61138d1153ef72670e1039fad2026"
+            },
+            "command_id": 16733,
+            "command": [
+              "compiler/target/release/yavo",
+              "check",
+              "compiler/target/threads78-types/ref_mut_tuple_unused.yv",
+              "--json-diagnostics"
+            ],
+            "exit_code": 0,
+            "diagnostics": [
+              {
+                "code": "W0001",
+                "line": 1,
+                "column": 12,
+                "message": "unused variable `p`"
+              }
+            ],
+            "interpretation": "Frozen stage0 accepts read-only &T pointing at a tuple containing an exclusive reference when the worker does not extract it.",
+            "executed": false
+          },
+          {
+            "name": "ref_mut_tuple_extract",
+            "source": {
+              "path": "compiler/target/threads78-types/ref_mut_tuple_extract.yv",
+              "bytes": 217,
+              "sha256": "08c4f5db77bdf9abcbed9c1a5a09f98c0fcac2058e2b8c2b728015ed91f144c9"
+            },
+            "command_id": 16733,
+            "command": [
+              "compiler/target/release/yavo",
+              "check",
+              "compiler/target/threads78-types/ref_mut_tuple_extract.yv",
+              "--json-diagnostics"
+            ],
+            "exit_code": 1,
+            "diagnostics": [
+              {
+                "code": "E0401",
+                "line": 1,
+                "column": 38,
+                "message": "cannot move a `(&inout int, int)` out of a reference"
+              }
+            ],
+            "interpretation": "Destructuring *p cannot regain an owned exclusive-reference tuple.",
+            "executed": false
+          },
+          {
+            "name": "ref_mut_tuple_sink",
+            "source": {
+              "path": "compiler/target/threads78-types/ref_mut_tuple_sink.yv",
+              "bytes": 258,
+              "sha256": "bdfc56aacc6a4434a6a51f0e15da84f78155b7ac8bc1e19aeef4dd73774274c6"
+            },
+            "command_id": 16733,
+            "command": [
+              "compiler/target/release/yavo",
+              "check",
+              "compiler/target/threads78-types/ref_mut_tuple_sink.yv",
+              "--json-diagnostics"
+            ],
+            "exit_code": 1,
+            "diagnostics": [
+              {
+                "code": "E0401",
+                "line": 3,
+                "column": 32,
+                "message": "cannot move a `(&inout int, int)` out of a reference"
+              }
+            ],
+            "interpretation": "Sink forwarding *p cannot move an exclusive-reference tuple out of a read-only reference.",
+            "executed": false
+          },
+          {
+            "name": "ref_mut_tuple_borrow",
+            "source": {
+              "path": "compiler/target/threads78-types/ref_mut_tuple_borrow.yv",
+              "bytes": 253,
+              "sha256": "1a87fb034b666f8d56a15f372ec2b6a20df3c459b19e3afa3ed1f33529a3a2cb"
+            },
+            "command_id": 16733,
+            "command": [
+              "compiler/target/release/yavo",
+              "check",
+              "compiler/target/threads78-types/ref_mut_tuple_borrow.yv",
+              "--json-diagnostics"
+            ],
+            "exit_code": 1,
+            "diagnostics": [
+              {
+                "code": "E0401",
+                "line": 1,
+                "column": 38,
+                "message": "cannot move out of `p`: it belongs to the caller"
+              }
+            ],
+            "interpretation": "A borrowed intermediate parameter cannot consume the exclusive-reference tuple.",
+            "executed": false
+          }
+        ],
+        "source_references": [
+          {
+            "path": "compiler/src/check.rs",
+            "sha256": "54833d9d2e4308a8ea376195c7e32c43ae67fafa869ffc4e878016391d988dbd",
+            "line": 1837,
+            "needle": "fn member_fields",
+            "role": "Reject borrowed nominal fields with E0301."
+          },
+          {
+            "path": "compiler/src/check.rs",
+            "sha256": "54833d9d2e4308a8ea376195c7e32c43ae67fafa869ffc4e878016391d988dbd",
+            "line": 2601,
+            "needle": "if let Some(&t) = args.iter().find(|t| t.carries_borrow())",
+            "role": "Reject borrowed generic struct arguments with E0301."
+          },
+          {
+            "path": "compiler/src/check.rs",
+            "sha256": "54833d9d2e4308a8ea376195c7e32c43ae67fafa869ffc4e878016391d988dbd",
+            "line": 4782,
+            "needle": "fn consume",
+            "role": "Reject moving non-Copy contents out of a reference or caller-owned parameter."
+          },
+          {
+            "path": "compiler/src/check.rs",
+            "sha256": "54833d9d2e4308a8ea376195c7e32c43ae67fafa869ffc4e878016391d988dbd",
+            "line": 5948,
+            "needle": "if mode == BindMode::Ref && inner.contains_ref_mut()",
+            "role": "Keep reference pattern extraction of exclusive references outside the supported boundary."
+          },
+          {
+            "path": "compiler/src/types.rs",
+            "sha256": "6affdbd9bd5dd15c7a8ff251cba4821e1a2a15ad18cfd7c61480527909696d15",
+            "line": 715,
+            "needle": "pub fn contains_ref_mut",
+            "role": "Frozen exclusive-reference traversal deliberately treats read-only Ref and nominal types as leaves."
+          },
+          {
+            "path": "compiler/src/types.rs",
+            "sha256": "6affdbd9bd5dd15c7a8ff251cba4821e1a2a15ad18cfd7c61480527909696d15",
+            "line": 741,
+            "needle": "pub fn carries_borrow",
+            "role": "Guard borrows its mutex; Join and internal Scope do not carry ordinary borrows."
+          },
+          {
+            "path": "compiler/src/check.rs",
+            "sha256": "54833d9d2e4308a8ea376195c7e32c43ae67fafa869ffc4e878016391d988dbd",
+            "line": 3951,
+            "needle": "fn cap_ok",
+            "role": "Authoritative structural Send/Sync traversal uses full Ty and capability in its visited set."
+          },
+          {
+            "path": "compiler/src/check.rs",
+            "sha256": "54833d9d2e4308a8ea376195c7e32c43ae67fafa869ffc4e878016391d988dbd",
+            "line": 3903,
+            "needle": "fn heap_thread_gap",
+            "role": "Authoritative nested Heap implementation boundary, including Id leaf behavior."
+          }
+        ],
+        "conclusion": "No demonstrated mutable-reference escape requires an additional U0001 boundary. Nominal borrowed content is rejected at type construction; frozen read-only references cannot grant the right to consume or extract exclusive contents. Preserve the existing contains_ref_mut cutoff."
+      },
+      "codegen_lifecycle_review": {
+        "method": "Source inspection coordinated with threads_codegen; no extra source edits.",
+        "conclusion": "No unresolved ownership, scope pinning or branch/loop lifecycle finding.",
+        "checks": [
+          "Hidden Scope owner remains live after explicit join and is cleaned after body locals.",
+          "Source snapshots and replay retain Scope loans across branches and repeated loop iterations.",
+          "Sink view captures retain actual borrowed origins without pinning a moved container descriptor.",
+          "Non-sink storage captures and temporary provenance are validated before spawn.",
+          "Consuming parameter transfer zeroes caller owners; worker target function cleans its consuming parameters.",
+          "Join taken flag and Scope result destructor split ensure one result owner and one record owner."
+        ],
+        "source_references": [
+          {
+            "path": "selfhost/codegen.yv",
+            "sha256": "040782d396ab9a788127774ca5e5dc56fae3dec58be9527eb5e86abcc6152a4f",
+            "line": 8296,
+            "needle": "fn scopeStatement",
+            "role": "Hidden Scope local precedes body locals and is removed only after cleanup."
+          },
+          {
+            "path": "selfhost/codegen.yv",
+            "sha256": "040782d396ab9a788127774ca5e5dc56fae3dec58be9527eb5e86abcc6152a4f",
+            "line": 762,
+            "needle": "fn patternPinLive",
+            "role": "Default pinLastUse=-1 keeps the hidden Scope loans live through explicit join."
+          },
+          {
+            "path": "selfhost/codegen.yv",
+            "sha256": "040782d396ab9a788127774ca5e5dc56fae3dec58be9527eb5e86abcc6152a4f",
+            "line": 2312,
+            "needle": "fn storeBorrow",
+            "role": "Scope is explicitly admitted despite carriesBorrow=false; origins are merged into its hidden local."
+          },
+          {
+            "path": "selfhost/codegen.yv",
+            "sha256": "040782d396ab9a788127774ca5e5dc56fae3dec58be9527eb5e86abcc6152a4f",
+            "line": 699,
+            "needle": "fn sourceState",
+            "role": "Borrow origins are captured for all locals, including hidden Scope."
+          },
+          {
+            "path": "selfhost/codegen.yv",
+            "sha256": "040782d396ab9a788127774ca5e5dc56fae3dec58be9527eb5e86abcc6152a4f",
+            "line": 6044,
+            "needle": "fn replayBody",
+            "role": "Loop replay clones threadScopes and source state without appending duplicate worker text."
+          },
+          {
+            "path": "selfhost/codegen.yv",
+            "sha256": "040782d396ab9a788127774ca5e5dc56fae3dec58be9527eb5e86abcc6152a4f",
+            "line": 8310,
+            "needle": "fn threadArgument",
+            "role": "Capture snapshots preserve sink view provenance and borrowed storage roots."
+          },
+          {
+            "path": "selfhost/codegen.yv",
+            "sha256": "040782d396ab9a788127774ca5e5dc56fae3dec58be9527eb5e86abcc6152a4f",
+            "line": 8353,
+            "needle": "fn threadCall",
+            "role": "Caps and temporary/scope-local provenance are checked before typed args and worker generation."
+          },
+          {
+            "path": "selfhost/codegen.yv",
+            "sha256": "040782d396ab9a788127774ca5e5dc56fae3dec58be9527eb5e86abcc6152a4f",
+            "line": 8425,
+            "needle": "fn joinValue",
+            "role": "Join marks its handle moved and record taken, while Scope retains ownership of the record."
+          },
+          {
+            "path": "selfhost/codegen.yv",
+            "sha256": "040782d396ab9a788127774ca5e5dc56fae3dec58be9527eb5e86abcc6152a4f",
+            "line": 8443,
+            "needle": "fn joinDeclaration",
+            "role": "Result record has one typed destructor callback when the result needs cleanup."
+          }
+        ]
+      },
+      "prior_compiler_checks": [
+        {
+          "command_id": 16696,
+          "command": "compiler/target/release/yavo check selfhost/main.yv --json-diagnostics",
+          "exit_code": 0,
+          "errors": 0
+        },
+        {
+          "command_id": 16695,
+          "command": "compiler/target/ci/shared77/run-qe7t98jt/stages/stage2/yavo-selfhost check selfhost/main.yv",
+          "exit_code": 0
+        }
+      ],
+      "limitations": [
+        "This is focused type/provenance evidence and source review; final Core and full source differential results are recorded by the root delivery workflow."
+      ]
+    },
+    "unsafe_oracle_paths_executed": false,
+    "new_live_subjects": 0,
+    "fixed_24_submission_replay_repeated": false,
+    "rust_test_suites": "required CI only; Rust implementation unchanged",
+    "local_metrics_repeated": false,
+    "tier": "Core",
+    "legacy_batch": 58,
+    "milestone": false,
+    "tier_rationale": "Adds typed thread lowering over frozen runtime and existing cleanup/borrow fixed-point mechanisms; no runtime, ABI or ownership model rewrite. Existing Full escalation rules retained."
+  },
+  "next_batch_plan": {
+    "name": "channels79",
+    "scope": [
+      "bounded Channel",
+      "send/recv/close/clone",
+      "inferred SendError",
+      "queue and returned payload ownership",
+      "Send and no borrowed payloads"
+    ],
+    "candidate_original_paths": 11,
+    "candidate_unique_entry_bytes": 7,
+    "qualification": "Complete-source dependency targets; actual acceptance must be rescanned after implementation",
+    "notes": "docs/threads78-next-channels.md",
+    "remaining_dependency_groups": {
+      "compiler_sha256": "7e3ad37cdaab1fe57f30723734da50b5c8bab7c8f76ac52a16a62f197b257aab",
+      "remaining_paths": 15,
+      "remaining_unique_source_bytes": 9,
+      "first_errors": {
+        "Channel": 11,
+        "Send/Sync capability suffix": 4
+      },
+      "groups": {
+        "channels79": [
+          {
+            "path": "compiler/tests/p0/panic_channel_cap.yv",
+            "source_sha256": "8315efbc1316a5bfe376724e6fb112aaaca4f6ebd5b65ef4a28990d9cfb5cc82",
+            "first_error": "type 'Channel' is outside the selfhost subset"
+          },
+          {
+            "path": "compiler/tests/p0/run_channels.yv",
+            "source_sha256": "d4cdd466cc62a099c67ec2103e4e57add68b139b362c2ce1d0d842e4a9fae71a",
+            "first_error": "type 'Channel' is outside the selfhost subset"
+          },
+          {
+            "path": "experiments/coldstart-2026-11-21/yavo/T10.yv",
+            "source_sha256": "c8f6957c806852e16be7ce15765e9fc840b1896f6998df83eaa3d0c704cf6281",
+            "first_error": "type 'Channel' is outside the selfhost subset"
+          },
+          {
+            "path": "experiments/coldstart-2026-11-21-r4/yavo/T10.yv",
+            "source_sha256": "6e4d4980cb15176f0690237dd6f8174ea7e14e35b2250bf639238cf04a204d75",
+            "first_error": "type 'Channel' is outside the selfhost subset"
+          },
+          {
+            "path": "history/v0.4/yavo-tests/concurrency/T-P5p.yv",
+            "source_sha256": "8a4b6d6297f8493b85d58dbca45226ed184445fe66bbc470af07e3eb47636cb6",
+            "first_error": "type 'Channel' is outside the selfhost subset"
+          },
+          {
+            "path": "history/v0.5/yavo-tests/concurrency/T-GP3.yv",
+            "source_sha256": "1b3290f3318da52e28d47cb893c46b22d3352a744ec5d539d7ce9b46391ee440",
+            "first_error": "type 'Channel' is outside the selfhost subset"
+          },
+          {
+            "path": "history/v0.5/yavo-tests/concurrency/T-GP4.yv",
+            "source_sha256": "8d560f140eb1dcfff769c4c3173d97ab736c6e6a5e8752f294b7cf0b3e9417f1",
+            "first_error": "type 'Channel' is outside the selfhost subset"
+          },
+          {
+            "path": "history/v0.5/yavo-tests/concurrency/T-P5p.yv",
+            "source_sha256": "8a4b6d6297f8493b85d58dbca45226ed184445fe66bbc470af07e3eb47636cb6",
+            "first_error": "type 'Channel' is outside the selfhost subset"
+          },
+          {
+            "path": "yavo-tests/concurrency/T-GP3.yv",
+            "source_sha256": "1b3290f3318da52e28d47cb893c46b22d3352a744ec5d539d7ce9b46391ee440",
+            "first_error": "type 'Channel' is outside the selfhost subset"
+          },
+          {
+            "path": "yavo-tests/concurrency/T-GP4.yv",
+            "source_sha256": "8d560f140eb1dcfff769c4c3173d97ab736c6e6a5e8752f294b7cf0b3e9417f1",
+            "first_error": "type 'Channel' is outside the selfhost subset"
+          },
+          {
+            "path": "yavo-tests/concurrency/T-P5p.yv",
+            "source_sha256": "8a4b6d6297f8493b85d58dbca45226ed184445fe66bbc470af07e3eb47636cb6",
+            "first_error": "type 'Channel' is outside the selfhost subset"
+          }
+        ],
+        "dyncaps80": [
+          {
+            "path": "compiler/tests/p0/run_safety_combinations.yv",
+            "source_sha256": "67d7bcc2804e3d60b795a0b914536f89e652c7bf5bedd5b622a51ecb87a96240",
+            "first_error": "type suffix is outside the selfhost subset (`+`)"
+          },
+          {
+            "path": "history/v0.4/yavo-tests/concurrency/T-P2p.yv",
+            "source_sha256": "4eee0787b1880a92327a73a3224905fb7032a302bc1bb2675b5c745580b0f285",
+            "first_error": "type suffix is outside the selfhost subset (`+`)"
+          },
+          {
+            "path": "history/v0.5/yavo-tests/concurrency/T-P2p.yv",
+            "source_sha256": "4eee0787b1880a92327a73a3224905fb7032a302bc1bb2675b5c745580b0f285",
+            "first_error": "type suffix is outside the selfhost subset (`+`)"
+          },
+          {
+            "path": "yavo-tests/concurrency/T-P2p.yv",
+            "source_sha256": "4eee0787b1880a92327a73a3224905fb7032a302bc1bb2675b5c745580b0f285",
+            "first_error": "type suffix is outside the selfhost subset (`+`)"
+          }
+        ]
+      }
+    }
+  },
+  "raw_evidence": [
+    {
+      "path": "compiler/target/ci/threads78/receipt.json",
+      "bytes": 2163508,
+      "sha256": "e8886b3ddc730b52cd155113e46dfafe0abdee04f4b49eaaf24ec09907e267a7"
+    },
+    {
+      "path": "compiler/target/ci/threads78/subset-sweep.json",
+      "bytes": 1112883,
+      "sha256": "e52b1bf7be41214044d5dde01fab51c3c38fe82d17ac143b37917cd4ae15169a"
+    },
+    {
+      "path": "compiler/target/ci/threads78/profile-calibration.json",
+      "bytes": 1418981,
+      "sha256": "126b5753aa921c735f78707c8a58b7b52858ea16ac355855b0061529c2b9c4c9"
+    },
+    {
+      "path": "compiler/target/threads78/corpus-diff-final.json",
+      "bytes": 416523,
+      "sha256": "240b6b684ea249d7d1a08f7cd25f844e5967a4c452a30e91c2c80ec15c4059c0"
+    },
+    {
+      "path": "compiler/target/threads78/original-runtime-stage0.json",
+      "bytes": 22797,
+      "sha256": "76e7b20f54639dac10c535e51b5273e6f02188aa0f9160abc05218a1d61fccf6"
+    },
+    {
+      "path": "compiler/target/threads78/original-runtime-final.json",
+      "bytes": 23718,
+      "sha256": "e2a8d0745af49ac4e97d77644c740e4ccc5ffa7d6df1a7df3b14bd3b8df8fcc8"
+    },
+    {
+      "path": "compiler/target/threads78/next-contract-groups.json",
+      "bytes": 3926,
+      "sha256": "9feb584b41e07f500507165ff4f2b62463ab7a1f49e47413217d43472d75f564"
+    },
+    {
+      "path": "compiler/target/threads78/final-inputs.json",
+      "bytes": 9399,
+      "sha256": "39abcddcde671d0e8d6ec9223393ac4d7cab3cb0835bc4395cabe3284c8f56e2"
+    },
+    {
+      "path": "compiler/target/threads78-contracts/contracts.json",
+      "bytes": 22387,
+      "sha256": "0675b25593ceebad845dd8827beebd1995679fe57cf95d806e9b40ce356041dc"
+    },
+    {
+      "path": "compiler/target/threads78-contracts/oracle-final-contracts.json",
+      "bytes": 101668,
+      "sha256": "1c9b1f636936572a3ed957c88beb020ab530d396787183a2219975d905079d99"
+    },
+    {
+      "path": "compiler/target/threads78-contracts/candidate-corrected-contracts.json",
+      "bytes": 102547,
+      "sha256": "3e8f0b1b36cfc2e47ae1e7c7e13f6546eb0414d47c883720cff4b47058dfeaff"
+    },
+    {
+      "path": "compiler/target/threads78-contracts/promoted-scope-oracle.json",
+      "bytes": 702,
+      "sha256": "c8b0231e4a21993567a3e89da6b392113e86624c5a81e1178c9def54e3820876"
+    },
+    {
+      "path": "compiler/target/threads78-contracts/promoted-scope-candidate-next.json",
+      "bytes": 339,
+      "sha256": "673f3f63850b204a854de3bc7fcc994bbc910b4ad4c1330548d1a99bc62347b3"
+    },
+    {
+      "path": "compiler/target/threads78-contracts/registration-audit.json",
+      "bytes": 3714,
+      "sha256": "1d308bc8c502cb9d4346a37d73188ba4366a25e6f8e950e5aadc57e7c1b81c48"
+    },
+    {
+      "path": "compiler/target/threads78-types/audit.json",
+      "bytes": 26150,
+      "sha256": "7624c3446624adaa738e3b99cccaf6482f65649f4a6eb829e8e35fa683c225c6"
+    },
+    {
+      "path": "compiler/target/threads78/first-completed-core.json",
+      "bytes": 9657,
+      "sha256": "ee17eaca41dd4321cb6f31278dd024a4e7230ac4ffa413353b2b7deb5faa2c8a"
+    },
+    {
+      "path": "compiler/target/threads78/first-completed/receipt.json",
+      "bytes": 2094478,
+      "sha256": "cc5545d4fa30c81e08c85ddf7ce406719039526cb8431c42a7b2b0f9697552c2"
+    },
+    {
+      "path": "compiler/target/threads78/first-completed/corpus-diff-final.json",
+      "bytes": 416674,
+      "sha256": "2dab8da0f5d06cccb198774b89aa0ecaf50d50e8a3d64425b9986ef6184f008e"
+    },
+    {
+      "path": "compiler/target/threads78/first-completed/original-runtime-final.json",
+      "bytes": 23608,
+      "sha256": "5561e75411b656c78b8b232706442a9b56355d8d8eb61cdc9bea58d3f2a9c675"
+    },
+    {
+      "path": "build/seed/receipt.json",
+      "bytes": 6816,
+      "sha256": "bfc235b849f29b3dc7bce8dca988313db3e032294e6e31caa2fe57d8d557f2aa"
+    }
+  ],
+  "ci": {
+    "status": "not_started"
+  }
+}

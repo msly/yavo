@@ -1,0 +1,12 @@
+fn size(s: String) -> int { return s.len() }
+fn main() {
+    let first = "outer".toString()
+    scope {
+        let a = spawn size(first)
+        let second = "in".toString()
+        scope { let b = spawn size(second)
+            println(b.join())
+        }
+        println(a.join())
+    }
+}

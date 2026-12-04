@@ -1,0 +1,20 @@
+use std/collections
+struct Node { n: int
+    next: ?Box[Node] = none
+}
+enum Choice { Values(xs: Vec[String]), Empty }
+fn node(p: sink Box[Node]) -> int { return p.n }
+fn choice(v: sink Choice) -> int {
+    return match v { .Values(xs) => xs.len(), .Empty => 0 }
+}
+fn deque(q: sink Deque[int]) -> int { return q.len() }
+fn main() {
+    var q = Deque[int]{}
+    q.pushBack(3)
+    scope {
+        let a = spawn node(Box(Node{n: 4}))
+        let b = spawn choice(Choice.Values(["a".toString(), "b".toString()]))
+        let c = spawn deque(q)
+        println("${a.join()} ${b.join()} ${c.join()}")
+    }
+}

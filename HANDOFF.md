@@ -1,10 +1,10 @@
-# Yavo 交接文档（2026-12-04，阶段 B 第十八批：共享所有权与锁守卫）
+# Yavo 交接文档（2026-12-04，阶段 B 第十九批：作用域线程与结构化能力）
 
-**最新交付：** `shared77` 已接通 Rc/Arc/Mutex/Guard、with与透明投影；原稿接受357/394（独立源码/模块图201/224）。本机Core 140/140、辅助13/13、固定点及校准879/0/3通过，Rust-free种子current。实现提交 `47421ef` 已推送，[CI 47148844666](https://github.com/msly/yavo/actions/runs/47148844666) 三平台 Seed 与 Native 全通过，共 7 项成功、4 项按策略跳过；详见第55节及[交付证据](compiler/validation/shared77-delivery-2026-12-04.json)。第54、53节保留前批记录。
+**最新交付：** `threads78` 已接通 scope/spawn/Join、结构化 Send/Sync 与 scope 借用固定；原稿接受379/394（独立源码/模块图215/224）。本机Core 151/151、辅助13/13、固定点及校准902/0/3通过，Rust-free种子current。实现待提交推送，CI结果随后回填；详见第56节及[交付证据](compiler/validation/threads78-delivery-2026-12-04.json)。第55、54节保留前批记录。
 
 **2026-12-02 路线调整（先读第36节）：** 目标是摆脱 Rust 依赖。不再等 selfhost 追平 stage0 全部语义才接替（原 SH-3），改为：C 种子 + 锁定 Zig 即可构建编译器（`python3 tools/seed/seed.py build`，见 selfhost/seed/README.md），Rust stage0 冻结为对照裁判，之后在 Yavo 里扩充语言。“比 Rust 便宜”不再是目标。下面第1、10节及 docs/sh3-roadmap.md 中的 SH-3 计划、批次编号和覆盖率目标仅作历史记录；决定见 docs/decisions.md 第十一节。
 
-给下一个会话：先读第55节（最新状态）、第36节（当前路线）和 selfhost/seed/README.md；第2节保留环境信息，第1、35节及历史交付按需查阅。
+给下一个会话：先读第56节（最新状态）、第36节（当前路线）和 selfhost/seed/README.md；第2节保留环境信息，第1、35节及历史交付按需查阅。
 
 ## 1. 一句话状态
 
@@ -975,3 +975,27 @@ YAVO_UPDATE_BASELINE=1 cargo test --locked --offline --test conformance   # 有�
 **提交与 CI。** 实现提交 `47421efa0b84822f5c506117130aebb770f27bf1` 已推送。[CI 47148844666](https://github.com/msly/yavo/actions/runs/47148844666) 绑定该提交，最终 **success**：Validation tier、Linux/macOS/Windows 三个 Seed bootstrap 与三个 Native 共 **7 项成功**；独立 ASan/UBSan、配对性能、agent evaluation preparation、第五轮实验归档共 **4 项按策略跳过**。三平台新种子均已复现。
 
 **下一批。** `threads78` 完成 scope/spawn/Join、结构化 Send/Sync、scope借用固定和整条println锁，完整原稿候选22路径/14份不同源码；之后 Channel 11/7、动态能力4/2。目标包括 run_arena、run_arena_resources、run_arena_sync、run_collections、run_threads、模块Arena与各轮T06。详见[下一批计划](docs/shared77-next-threads.md)及[本批交付证据](compiler/validation/shared77-delivery-2026-12-04.json)。
+
+## 56. 阶段 B 第十九批：作用域线程与结构化能力（2026-12-04）
+
+批次标签 `threads78`。接通 scope/spawn、推断 Join、结构化 Send/Sync、scope 借用固定与整条输出锁。支持普通、推断泛型及导出模块函数，实参从左到右只求值一次。Rust stage0 与 runtime 未修改。
+
+**所有权。** 隐藏 Scope owner 先于块内局部声明；正常退出、return、try、break、continue 都沿既有清理路径等待线程。runtime 先等待全部线程，再按 spawn 顺序析构未领取结果并释放记录。worker 接管 sink 形参，普通函数清理形参，worker 只释放参数包；后续实参 try 失败仍清理已求值拥有值。Join 只能领取一次，第二次使用 E0402；领取后记录仍归 Scope 所有，避免结果和记录的释放责任混合。
+
+**能力与借用。** sink 实参和结果要求 Send，普通实参要求 Sync，结果不得携带借用。完整 Type 与能力组成递归 visited 键，Map/Set 保留完整键身份，Id 在 phantom 子类型处截断；Arc 要求 Send+Sync，Mutex 要求 Send。spawn 来源固定到 scope 结束，显式 join、分支合并与循环重放不提前解除固定；冲突写入/移动 E0102，临时或 scope 内新建 owner 为 E0705。移入 Vec[str] 与 Copy 文本描述符保留实际文本来源，不错误固定已移动的容器槽。
+
+**边界与输出。** 显式 Join 注解、显式泛型 spawn、Join 再移动、分组/临时 Join 接收者、方法/闭包/函数值 spawn，及线程边界中的嵌套 Heap、冻结裁判不支持的可变引用实参仍为 U0001。只读引用无法抽出独占内容，名义字段借用限制另行维持；静态探针未执行潜在竞态路径。带 Spawn AST 的程序在所有输出操作数求值后加锁，覆盖完整 print/println/eprintln；操作数中的用户代码不在锁内运行。没有 spawn 的旧接受源码维持生成 C 字节。
+
+**合同。** 新增 **63**：run **22**、reject **29**、shared_unsupported **12**；修正候选与冻结 stage0 均 63/63。旧 intkeys67_unsupported_named_scope 原字节晋升 run，旧2032条仅此项预期变更；主清单 **2095**。23项结构能力探针与独立生命周期审查通过。候选合同全套开始前修正裸 spawn 表达式语句白名单，合同首跑无失败。首次冻结74个输入；完整原稿发现次级阻塞并修正后，最终冻结79个源码/合同/策略输入。
+
+**原稿驱动修正。** 首轮Core146/146、辅助13/13通过，随后完整原稿只接受21/22：run_collections在线程段后暴露Heap闭包的假捕获。保存型Heap的顶层局部Bind完成后，同名引用不再捕获外层拥有值；初始化器/声明前真实捕获仍以E0011拒绝。普通sortBy/update旧边界不变。复查另补齐lifted callback中的线程helper合并与输出锁标记继承；sortBy与Heap回调各有scope/spawn运行合同。首轮源码及回执独立保留。
+
+**最终验证。** 修正后重新完成最终 Core **151/151**、辅助 **13/13**，C/二进制固定点通过，校准 **902/0/3**。种子更新、Rust-free 固定点及 seed check current。最终 C **2,626,134 B**、二进制 **1,322,184 B**；本机未追加性能采样，Rust 回归由必需 CI 执行。
+
+**完整原稿。** 最终 stage2 对 **622** 份冻结原稿差分：此前接受的 **357** 份退出码、诊断和 C 字节均不变。新增 **22路径/14份不同源码**，全部与冻结 stage0 构建运行核对，包含空输入和跨线程分段边界的 **30次执行/每个编译器**，均通过分配检查。完整目标包括 run_threads、run_arena、run_arena_resources、run_arena_sync、run_collections、模块Arena、各轮T06及T-P1p/T-P3/T-GP1历史副本。覆盖 **357→379/394**，独立源码/模块图 **201→215/224**，无子集越界、异常退出或超时。
+
+**验证口径。** Core 基线为 cebd6b0，legacy batch=58 与 Full 升级规则不变；本批在既有清理/借用框架及冻结 runtime 上增加 typed lowering，未重写所有权模型、ABI或runtime。未新增活受试者，未重跑完整固定24份提交，历史首编与修复次数不改写。
+
+**提交与 CI。** 本机门禁已完成，实现提交与三平台 CI 结果在推送后回填。
+
+**下一批。** 剩余 **15路径/9份不同源码**，首错 Channel **11**、动态能力后缀 **4**。接 channels79：有界 Channel、send/recv/close/clone、推断 SendError 和队列/结果析构，候选11路径/7份不同源码；再接 dyncaps80（4/2）。详见[实施计划](docs/threads78-next-channels.md)与[本批证据](compiler/validation/threads78-delivery-2026-12-04.json)。

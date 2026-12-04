@@ -272,7 +272,7 @@ pub fn element(reg: Registry, ty: Type) -> Type {
     if ty.decl < 0 { return primitive(.Unknown) }
     assert(ty.kind == .Vec || ty.kind == .Optional || ty.kind == .Slice ||
         ty.kind == .Map || ty.kind == .Set || ty.kind == .Heap || ty.kind == .Deque || ty.kind == .Box || ty.kind == .Arena || ty.kind == .Id ||
-        ty.kind == .Ref || ty.kind == .RefMut || sharedKind(ty.kind))
+        ty.kind == .Ref || ty.kind == .RefMut || ty.kind == .Join || sharedKind(ty.kind))
     return reg.elements[ty.decl]
 }
 
@@ -289,7 +289,7 @@ pub fn keyedUnary(reg: inout Registry, kind: BasicType, key: int, item: Type) ->
 fn fullUnary(reg: inout Registry, kind: BasicType, key: int, keyType: int, item: Type) -> Type {
     assert(kind == .Vec || kind == .Optional || kind == .Slice ||
         kind == .Map || kind == .Set || kind == .Heap || kind == .Deque || kind == .Box || kind == .Arena || kind == .Id ||
-        kind == .Ref || kind == .RefMut || sharedKind(kind))
+        kind == .Ref || kind == .RefMut || kind == .Join || sharedKind(kind))
     if item.kind == .Unknown { return Type{kind: kind, elementKind: .Unknown, key: key, keyType: keyType} }
     var index = -1
     var i = 0
@@ -330,7 +330,7 @@ pub fn same(a: Type, b: Type) -> bool {
     if a.kind == .Named || a.kind == .Result || a.kind == .Tuple || a.kind == .StdError || a.kind == .Dyn { return a.decl == b.decl }
     if a.kind == .Map && (a.key != b.key || a.keyType != b.keyType) { return false }
     if a.kind == .Vec || a.kind == .Optional || a.kind == .Slice || a.kind == .Map || a.kind == .Set || a.kind == .Heap || a.kind == .Deque ||
-        a.kind == .Ref || a.kind == .RefMut || a.kind == .Box || a.kind == .Arena || a.kind == .Id || sharedKind(a.kind) {
+        a.kind == .Ref || a.kind == .RefMut || a.kind == .Box || a.kind == .Arena || a.kind == .Id || a.kind == .Join || sharedKind(a.kind) {
         return a.decl == b.decl
     }
     return true
@@ -340,7 +340,8 @@ pub fn same(a: Type, b: Type) -> bool {
 // must consult separate predicates, including through anonymous products.
 pub fn isCopy(reg: Registry, ty: Type) -> bool {
     if ty.kind == .String || ty.kind == .Vec || ty.kind == .Map || ty.kind == .Set ||
-        ty.kind == .Heap || ty.kind == .Deque || ty.kind == .RefMut || ty.kind == .Box || ty.kind == .Dyn || ty.kind == .Arena || sharedKind(ty.kind) { return false }
+        ty.kind == .Heap || ty.kind == .Deque || ty.kind == .RefMut || ty.kind == .Box || ty.kind == .Dyn || ty.kind == .Arena ||
+        ty.kind == .Join || ty.kind == .Scope || sharedKind(ty.kind) { return false }
     if ty.kind == .Named { return reg.entries[ty.decl].copy }
     if ty.kind == .Optional { return isCopy(reg, element(reg, ty)) }
     if ty.kind == .Tuple {
@@ -355,7 +356,7 @@ pub fn isCopy(reg: Registry, ty: Type) -> bool {
 }
 
 pub fn needsDrop(reg: Registry, ty: Type) -> bool {
-    if ty.kind == .String || ty.kind == .Vec || ty.kind == .Map || ty.kind == .Set || ty.kind == .Heap || ty.kind == .Deque || ty.kind == .Box || ty.kind == .Dyn || ty.kind == .Arena || sharedKind(ty.kind) { return true }
+    if ty.kind == .String || ty.kind == .Vec || ty.kind == .Map || ty.kind == .Set || ty.kind == .Heap || ty.kind == .Deque || ty.kind == .Box || ty.kind == .Dyn || ty.kind == .Arena || ty.kind == .Scope || sharedKind(ty.kind) { return true }
     if ty.kind == .Optional { return needsDrop(reg, element(reg, ty)) }
     if ty.kind == .Tuple {
         for index in 0..tupleCount(reg, ty) {
@@ -389,7 +390,7 @@ fn userDropInside(reg: Registry, ty: Type, seen: inout Vec[int]) -> bool {
             if userDropInside(reg, fieldOf(reg, ty.decl, i).ty, &seen) { return true }
         }
     }
-    if ty.kind == .Vec || ty.kind == .Deque || ty.kind == .Box || ty.kind == .Optional || ty.kind == .Map || ty.kind == .Set || ty.kind == .Arena || sharedKind(ty.kind) {
+    if ty.kind == .Vec || ty.kind == .Deque || ty.kind == .Box || ty.kind == .Optional || ty.kind == .Map || ty.kind == .Set || ty.kind == .Arena || ty.kind == .Join || sharedKind(ty.kind) {
         return userDropInside(reg, element(reg, ty), &seen)
     }
     if ty.kind == .Tuple {
@@ -412,7 +413,8 @@ pub fn mayRunUserDrop(reg: Registry, ty: Type) -> bool {
 // visited set across recursive nominal and dynamic edges. -1 means no blocker;
 // 0 is a non-cloneable builtin and 1 is a user destructor.
 fn cloneBlocker(reg: Registry, ty: Type, seen: inout Vec[int]) -> int {
-    if ty.kind == .Heap || ty.kind == .RefMut || ty.kind == .Arena || ty.kind == .Mutex || ty.kind == .Guard { return 0 }
+    if ty.kind == .Heap || ty.kind == .RefMut || ty.kind == .Arena || ty.kind == .Mutex || ty.kind == .Guard ||
+        ty.kind == .Join || ty.kind == .Scope { return 0 }
     if ty.kind == .Named || ty.kind == .Dyn {
         if ty.kind == .Named && reg.entries[ty.decl].hasDrop { return 1 }
         var key = ty.decl
@@ -482,6 +484,117 @@ pub fn containsRefMut(reg: Registry, ty: Type) -> bool {
     return false
 }
 
+// Spawn keeps the frozen boundary for exclusive references before asking for
+// Send/Sync. Nominal fields and read-only references are leaves here, matching
+// contains_ref_mut rather than following every pointer as Heap detection does.
+pub fn threadContainsRefMut(reg: Registry, ty: Type) -> bool {
+    if ty.kind == .RefMut { return true }
+    if ty.kind == .Map {
+        return threadContainsRefMut(reg, keyType(reg, ty)) || threadContainsRefMut(reg, element(reg, ty))
+    }
+    if ty.kind == .Optional || ty.kind == .Vec || ty.kind == .Slice || ty.kind == .Heap ||
+        ty.kind == .Deque || ty.kind == .Box || ty.kind == .Arena {
+        return threadContainsRefMut(reg, element(reg, ty))
+    }
+    if ty.kind == .Tuple {
+        for i in 0..tupleCount(reg, ty) {
+            if threadContainsRefMut(reg, tupleElement(reg, ty, i)) { return true }
+        }
+    }
+    if ty.kind == .Result {
+        return threadContainsRefMut(reg, resultOk(reg, ty)) || threadContainsRefMut(reg, resultError(reg, ty))
+    }
+    return false
+}
+
+fn threadHeapInside(reg: Registry, ty: Type, seen: inout Vec[Type]) -> bool {
+    for old in seen { if same(old, ty) { return false } }
+    seen.push(ty)
+    if ty.kind == .Heap { return true }
+    if ty.kind == .Map {
+        return threadHeapInside(reg, keyType(reg, ty), &seen) || threadHeapInside(reg, element(reg, ty), &seen)
+    }
+    if ty.kind == .Vec || ty.kind == .Deque || ty.kind == .Arena || ty.kind == .Slice ||
+        ty.kind == .Ref || ty.kind == .RefMut || ty.kind == .Optional || ty.kind == .Box ||
+        ty.kind == .Set || ty.kind == .Join || sharedKind(ty.kind) {
+        return threadHeapInside(reg, element(reg, ty), &seen)
+    }
+    if ty.kind == .Tuple {
+        for i in 0..tupleCount(reg, ty) {
+            if threadHeapInside(reg, tupleElement(reg, ty, i), &seen) { return true }
+        }
+    }
+    if ty.kind == .Result {
+        return threadHeapInside(reg, resultOk(reg, ty), &seen) || threadHeapInside(reg, resultError(reg, ty), &seen)
+    }
+    if ty.kind == .Named {
+        for i in 0..reg.entries[ty.decl].fieldCount {
+            if threadHeapInside(reg, fieldOf(reg, ty.decl, i).ty, &seen) { return true }
+        }
+    }
+    // Id identifies an arena slot; its phantom child owns no Heap environment.
+    return false
+}
+
+// The erased comparator environment has no thread capability contract. Report
+// this implementation gap separately from a permanently non-Send/Sync type.
+pub fn threadContainsHeap(reg: Registry, ty: Type) -> bool {
+    var seen: Vec[Type] = []
+    return threadHeapInside(reg, ty, &seen)
+}
+
+struct CapabilityVisit {
+    ty: Type
+    sync: bool
+}
+
+fn capabilityInside(reg: Registry, ty: Type, sync: bool, seen: inout Vec[CapabilityVisit]) -> bool {
+    if ty.kind == .Rc || ty.kind == .Guard || ty.kind == .Join || ty.kind == .Scope ||
+        ty.kind == .Heap || ty.kind == .Dyn { return false }
+    if ty.kind == .Arc {
+        let child = element(reg, ty)
+        return capabilityInside(reg, child, false, &seen) && capabilityInside(reg, child, true, &seen)
+    }
+    if ty.kind == .Mutex { return capabilityInside(reg, element(reg, ty), false, &seen) }
+    if ty.kind == .Slice || ty.kind == .Ref { return capabilityInside(reg, element(reg, ty), true, &seen) }
+    if ty.kind == .Map {
+        return capabilityInside(reg, keyType(reg, ty), sync, &seen) && capabilityInside(reg, element(reg, ty), sync, &seen)
+    }
+    if ty.kind == .Vec || ty.kind == .Deque || ty.kind == .Arena || ty.kind == .Optional ||
+        ty.kind == .Box || ty.kind == .RefMut || ty.kind == .Set {
+        return capabilityInside(reg, element(reg, ty), sync, &seen)
+    }
+    if ty.kind == .Tuple {
+        for i in 0..tupleCount(reg, ty) {
+            if !capabilityInside(reg, tupleElement(reg, ty, i), sync, &seen) { return false }
+        }
+        return true
+    }
+    if ty.kind == .Result {
+        return capabilityInside(reg, resultOk(reg, ty), sync, &seen) && capabilityInside(reg, resultError(reg, ty), sync, &seen)
+    }
+    if ty.kind == .Named {
+        for old in seen { if same(old.ty, ty) && old.sync == sync { return true } }
+        // Recursive Send and Sync proofs are separate, and full Type identity
+        // distinguishes generic instances whose nominal source is the same.
+        seen.push(CapabilityVisit{ty: ty, sync: sync})
+        for i in 0..reg.entries[ty.decl].fieldCount {
+            if !capabilityInside(reg, fieldOf(reg, ty.decl, i).ty, sync, &seen) { return false }
+        }
+        return true
+    }
+    // Id is a leaf independently of its complete phantom child identity.
+    return isInteger(ty.kind) || isFloat(ty.kind) || ty.kind == .Bool || ty.kind == .Unit ||
+        ty.kind == .Str || ty.kind == .String || ty.kind == .Id || ty.kind == .Args ||
+        ty.kind == .StdError || ty.kind == .Utf8Error || ty.kind == .Ordering || ty.kind == .Unknown
+}
+
+// false checks Send (moving a value); true checks Sync (sharing a value).
+pub fn capOkay(reg: Registry, ty: Type, sync: bool) -> bool {
+    var seen: Vec[CapabilityVisit] = []
+    return capabilityInside(reg, ty, sync, &seen)
+}
+
 // Aggregate fields cannot carry borrows, so Named is a leaf. Anonymous
 // containers and products preserve every nested view in their contents.
 pub fn carriesBorrow(reg: Registry, ty: Type) -> bool {
@@ -506,7 +619,8 @@ pub fn carriesBorrow(reg: Registry, ty: Type) -> bool {
 // Named cloneability is a monotone fixed point, allowing recursive Vec edges
 // without recursing through a nominal cycle while checking this predicate.
 pub fn cloneable(reg: Registry, ty: Type) -> bool {
-    if ty.kind == .Heap || ty.kind == .RefMut || ty.kind == .Arena || ty.kind == .Mutex || ty.kind == .Guard { return false }
+    if ty.kind == .Heap || ty.kind == .RefMut || ty.kind == .Arena || ty.kind == .Mutex || ty.kind == .Guard ||
+        ty.kind == .Join || ty.kind == .Scope { return false }
     if ty.kind == .Named { return reg.entries[ty.decl].cloneable }
     if ty.kind == .Dyn {
         for index in 0..reg.entries.len() {
@@ -560,6 +674,8 @@ pub fn cType(t: Type) -> String {
     if t.kind == .Arc { return support.join2("sh_arc_", support.decimal(t.decl)) }
     if t.kind == .Mutex { return support.join2("sh_mutex_", support.decimal(t.decl)) }
     if t.kind == .Guard { return support.join2("sh_guard_", support.decimal(t.decl)) }
+    if t.kind == .Join { return support.join2("sh_join_", support.decimal(t.decl)) }
+    if t.kind == .Scope { return "yv_scope".toString() }
     if t.kind == .Box { return support.join2("sh_box_", support.decimal(t.decl)) }
     if t.kind == .Dyn { return support.join2("sh_dyn_", support.decimal(t.decl)) }
     if t.kind == .Named { return support.join2("sh_type_", support.decimal(t.decl)) }
@@ -668,6 +784,8 @@ pub fn describe(reg: Registry, ts: Vec[Token], t: Type) -> String {
     if t.kind == .Arena { return support.join3("Arena[", describe(reg, ts, element(reg, t)), "]") }
     if t.kind == .Id { return support.join3("Id[", describe(reg, ts, element(reg, t)), "]") }
     if sharedKind(t.kind) { return support.join4(sharedName(t.kind), "[", describe(reg, ts, element(reg, t)), "]") }
+    if t.kind == .Join { return support.join3("Join[", describe(reg, ts, element(reg, t)), "]") }
+    if t.kind == .Scope { return "scope".toString() }
     if t.kind == .Box { return support.join3("Box[", describe(reg, ts, element(reg, t)), "]") }
     if t.kind == .Dyn { return support.join3("Box[", ts[reg.entries[t.decl].name].text, "]") }
     if t.kind == .Optional { return support.join2("?", describe(reg, ts, element(reg, t))) }

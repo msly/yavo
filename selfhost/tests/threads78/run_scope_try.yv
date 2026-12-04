@@ -1,0 +1,15 @@
+struct Item: Drop { n: int
+    fn drop(inout self) { println("drop ${self.n}") }
+}
+fn make() -> Item { return Item{n: 9} }
+fn fail() -> int ! int { return err(3) }
+fn early() -> int ! int {
+    scope { let _h = spawn make()
+        let n = try fail()
+        return ok(n)
+    }
+}
+fn main() { let _ = early() catch e { println(e)
+        return
+    }
+}

@@ -394,7 +394,7 @@ fn typeName(s: inout State, ts: Vec[Token]) -> TypeRef {
 fn typeApplication(s: inout State, ts: Vec[Token], base: TypeRef) -> TypeRef {
     expect(&s, ts, "[")
     if at(s, ts, "]") && (ts[base.name].text == "Rc" || ts[base.name].text == "Arc" ||
-        ts[base.name].text == "Mutex" || ts[base.name].text == "Guard") {
+        ts[base.name].text == "Mutex" || ts[base.name].text == "Guard" || ts[base.name].text == "Join") {
         syntax(s, ts, "E0020", "expected an element type before ]")
     }
     var args: Vec[TypeRef] = []
@@ -830,9 +830,6 @@ fn primary(s: inout State, ts: Vec[Token]) -> int {
         s.nesting -= 1
         return pushExpr(&s, .Ref, p, target, -1)
     }
-    if at(s, ts, "spawn") {
-        syntax(s, ts, "U0001", format("expression is outside the selfhost SH-1 subset (`${ts[s.pos].text}`)"))
-    }
     syntax(s, ts, "E0020", "expected an expression")
     return -1
 }
@@ -1051,6 +1048,14 @@ fn postfix(s: inout State, ts: Vec[Token]) -> int {
 }
 
 fn unary(s: inout State, ts: Vec[Token]) -> int {
+    if at(s, ts, "spawn") {
+        enter(&s, ts)
+        let token = s.pos
+        s.pos += 1
+        let operand = unary(&s, ts)
+        s.nesting -= 1
+        return pushExpr(&s, .Spawn, token, operand, -1)
+    }
     if at(s, ts, "try") {
         enter(&s, ts)
         let token = s.pos
@@ -1316,8 +1321,13 @@ fn parseStatement(s: inout State, ts: Vec[Token]) -> int {
         setBody(&s, id, body)
         return id
     }
-    if at(s, ts, "scope") ||
-        at(s, ts, "defer") || at(s, ts, "unsafe") {
+    if eat(&s, ts, "scope") {
+        let body = parseBlock(&s, ts)
+        let id = pushStmt(&s, .Scope, p, -1)
+        setBody(&s, id, body)
+        return id
+    }
+    if at(s, ts, "defer") || at(s, ts, "unsafe") {
         syntax(s, ts, "U0001", format("statement is outside the selfhost SH-1 subset (`${ts[s.pos].text}`)"))
     }
     let lhs = parseExpression(&s, ts)

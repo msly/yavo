@@ -1,0 +1,14 @@
+struct Item: Drop { name: String
+    fn drop(inout self) { println("drop ${self.name}") }
+}
+fn consume(_x: sink Item, _n: int) {}
+fn fail() -> int ! int { return err(7) }
+fn attempt() -> int ! int { scope {
+    spawn consume(Item{name: "argument".toString()}, try fail())
+}
+    return ok(0)
+}
+fn main() { let _ = attempt() catch e { println(e)
+        return
+    }
+}

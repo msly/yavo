@@ -1,0 +1,15 @@
+fn mapSize(m: sink Map[str,int]) -> int { return m.len() }
+fn setSize(s: sink Set[str]) -> int { return s.len() }
+fn main() {
+    var owner = "name".toString()
+    var map: Map[str,int] = [owner.trim(): 1]
+    var set: Set[str] = Set[str]{}
+    set.add(owner.trim())
+    scope {
+        let a = spawn mapSize(map)
+        let b = spawn setSize(set)
+        println("${a.join()} ${b.join()}")
+    }
+    owner.push("!")
+    println(owner)
+}

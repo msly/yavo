@@ -1,0 +1,3 @@
+struct Worker { fn work(self) -> int { return 1 } }
+fn main() { let x = Worker{}
+ scope { let _h = spawn x.work() } }

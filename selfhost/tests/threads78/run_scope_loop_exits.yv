@@ -1,0 +1,14 @@
+struct Item: Drop { n: int
+    fn drop(inout self) { println("drop ${self.n}") }
+}
+fn make(n: int) -> Item { return Item{n: n} }
+fn main() {
+    var n = 0
+    loop { n += 1
+        scope { let _h = spawn make(n)
+            if n < 3 { continue }
+            break
+        }
+    }
+    println("done")
+}

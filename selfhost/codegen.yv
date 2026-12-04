@@ -155,6 +155,18 @@ struct MatchValue {
     breaks: bool = false
 }
 
+// A spawn reuses ordinary call evaluation, then checks the captured values.
+// Keep their actual loans before later arguments can change caller state.
+struct ThreadArgument {
+    actual: Type
+    expected: Type
+    state: BorrowState
+    name: String
+    token: int
+    consuming: bool
+    byRef: bool
+}
+
 struct Generator {
     out: String = ""
     counter: int = 0
@@ -193,6 +205,9 @@ struct Generator {
     // Scalar Map/Set helper families reached by the resolved type graph.
     maps: Vec[Type] = []
     comparators: String = ""
+    threadScopes: Vec[int] = []
+    threadWorkers: String = ""
+    threadedOutput: bool = false
 }
 
 fn require(reg: Registry, ts: Vec[Token], token: int, actual: Type, expected: Type) {
@@ -395,6 +410,7 @@ fn useMap(g: inout Generator, ty: Type) {
 
 fn dropName(reg: Registry, ty: Type) -> String {
     if ty.kind == .String { return "yv_string_drop".toString() }
+    if ty.kind == .Scope { return "yv_drop_Scope".toString() }
     if types.sharedKind(ty.kind) { return support.join2("sh_drop_", types.cType(ty)) }
     if ty.kind == .Arena { return support.join2("sh_arena_drop_", support.decimal(ty.decl)) }
     if ty.kind == .Dyn { return support.join2("sh_drop_dyn_", support.decimal(ty.decl)) }
@@ -903,6 +919,9 @@ fn withLocalBorrow(g: Generator, reg: Registry, target: Value, root: int) -> Val
 
 fn takeValue(g: inout Generator, reg: Registry, ts: Vec[Token], token: int, v: Value) -> Value {
     if types.isCopy(reg, v.ty) { return copyValue(v) }
+    if v.ty.kind == .Join && !v.temporary {
+        lexer.fail(ts, token, "U0001", "a Join handle cannot be moved; bind spawn directly and call its join method")
+    }
     if g.inDrop && v.local >= 0 && !v.field && g.locals[v.local].byRef &&
         ts[g.locals[v.local].token].text == "self" {
         lexer.fail(ts, token, "E0803", "a drop method cannot move `self` away")
@@ -1563,11 +1582,13 @@ fn callValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry
             put(&g, ", NULL, ")
             put(&g, lineColumn(ts, e.token))
             emit(&g, "};")
+            if g.threadedOutput { emit(&g, "yv_out_lock();") }
             emit(&g, support.join3("yv_output_at(", lineColumn(ts, e.token), ");"))
             g.out.push(writes)
             if name != "print" {
                 emit(&g, support.join3("yv_out_bytes(&o_", support.decimal(outputIndex), ", \"\\n\", 1);"))
             }
+            if g.threadedOutput { emit(&g, "yv_out_unlock();") }
         }
         return Value{ty: types.primitive(.Unit), name: "".toString()}
     }
@@ -1983,7 +2004,7 @@ fn userCall(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry,
     }
     let instance = reg.fnInstances[concrete]
     let pending = Value{ty: types.primitive(.Unknown), name: String{}}
-    return checkedCall(&g, p, ts, &reg, e, instance, concrete, -1, receiver, pending)
+    return checkedCall(&g, p, ts, &reg, e, instance, concrete, -1, receiver, pending, -1)
 }
 
 fn ifaceMethod(p: Program, ts: Vec[Token], reg: Registry, owner: int, token: int) -> int {
@@ -2002,11 +2023,12 @@ fn dynamicCall(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regist
     if index < 0 { lexer.fail(ts, e.token, "E0010", "the interface has no method with this name") }
     let instance = reg.ifaceInstances[index]
     let pending = Value{ty: types.primitive(.Unknown), name: String{}}
-    return checkedCall(&g, p, ts, &reg, e, instance, -1, owner, e.left, pending)
+    return checkedCall(&g, p, ts, &reg, e, instance, -1, owner, e.left, pending, -1)
 }
 
 fn checkedCall(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry,
-    e: Expression, instance: FnInstance, concrete: int, iface: int, receiver: int, preparedReceiver: Value) -> Value {
+    e: Expression, instance: FnInstance, concrete: int, iface: int, receiver: int, preparedReceiver: Value,
+    threadScope: int) -> Value {
     let f = p.functions[instance.decl]
     var implicit = 0
     if receiver >= 0 { implicit = 1 }
@@ -2025,6 +2047,7 @@ fn checkedCall(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regist
     var args = String{}
     var dynamicVtable = String{}
     var consumed: Vec[Value] = []
+    var threadArgs: Vec[ThreadArgument] = []
     for i in 0..f.paramCount {
         var argId = receiver
         if receiver < 0 || i > 0 { argId = p.lists[e.argStart + i - implicit] }
@@ -2077,6 +2100,12 @@ fn checkedCall(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regist
                 dynamicVtable = format("(${target.name}).vt")
             } else { args.push(format("&(${target.name})")) }
             let origin = placeBorrow(&g, target)
+            if threadScope >= 0 {
+                let value = Value{ty: target.ty, name: String{}, root: target.root,
+                    sources: origin.sources, origins: origin.origins, ephemeral: origin.ephemeral}
+                threadArgs.push(threadArgument(&g, reg, value, expected, param.consuming, true,
+                    argToken, format("&(${target.name})")))
+            }
             if named {
                 let source = Value{ty: target.ty, name: String{}, root: target.root, indexedBorrow: target.indexed,
                     indirect: target.indirect, sources: target.sources, origins: target.origins, ephemeral: target.ephemeral}
@@ -2131,6 +2160,9 @@ fn checkedCall(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regist
                     args.push(format("(${taken.name}).data"))
                     dynamicVtable = format("(${taken.name}).vt")
                 } else { args.push(taken.name) }
+                if threadScope >= 0 {
+                    threadArgs.push(threadArgument(&g, reg, arg, expected, true, false, argToken, taken.name))
+                }
                 consumed.push(taken)
                 if types.carriesBorrow(reg, expected) {
                     for held in borrowRoots(g, arg) { g.locks.push(held) }
@@ -2145,6 +2177,11 @@ fn checkedCall(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regist
                     args.push(format("(${arg.name}).data"))
                     dynamicVtable = format("(${arg.name}).vt")
                 } else { args.push(arg.name) }
+            }
+            if threadScope >= 0 {
+                var passed = arg.name.clone()
+                if expected.kind == .Str && arg.ty.kind == .String { passed = view(arg) }
+                threadArgs.push(threadArgument(&g, reg, arg, expected, param.consuming, false, argToken, passed))
             }
             if named {
                 let copyVector = arg.ty.kind == .Vec && types.isCopy(reg, types.element(reg, arg.ty)) &&
@@ -2165,6 +2202,11 @@ fn checkedCall(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regist
     while g.inoutLocks.len() > inoutMark { let _ = g.inoutLocks.pop() }
     while g.reservations.len() > reservationMark { let _ = g.reservations.pop() }
     while g.indexedReservations.len() > indexedMark { let _ = g.indexedReservations.pop() }
+    if threadScope >= 0 {
+        let spawned = threadCall(&g, ts, &reg, e, concrete, result, threadScope, threadArgs)
+        for argument in consumed { zeroValue(&g, reg, argument) }
+        return spawned
+    }
     if result.kind == .Unit {
         emit(&g, support.join2(expression, ";"))
         for value in consumed { zeroValue(&g, reg, value) }
@@ -2269,7 +2311,7 @@ fn expandedBorrow(g: inout Generator, source: BorrowState) -> BorrowState {
 
 fn storeBorrow(g: inout Generator, reg: Registry, ts: Vec[Token], token: int, root: int,
     incoming: BorrowState, replace: bool, pushing: bool) {
-    if root < 0 || !types.carriesBorrow(reg, g.locals[root].ty) { return }
+    if root < 0 || (!types.carriesBorrow(reg, g.locals[root].ty) && g.locals[root].ty.kind != .Scope) { return }
     let state = normalizeState(&g, incoming)
     let local = g.locals[root]
     if state.ephemeral { lexer.fail(ts, token, "E0305", "this value keeps a view of a temporary dropped at the statement boundary") }
@@ -2456,10 +2498,28 @@ fn isNameToken(p: Program, token: int) -> bool {
     return low < p.nameTokens.len() && p.nameTokens[low] == token
 }
 
-// The outer locals a closure body reads, in first-use order: every Name
-// expression between its first and last token that is not one of its own
-// parameters and resolves to an active local of the enclosing function.
-fn closureCaptures(g: Generator, p: Program, ts: Vec[Token], e: Expression) -> Vec[int] {
+// A saved Heap comparator's top-level binding owns every subsequent use of its
+// name. The next statement starts only after its initializer has finished, so
+// an initializer/pre-binding read still captures the outer value and reaches
+// the existing rebind boundary. Nested bindings retain that same boundary.
+fn savedClosureLocal(p: Program, ts: Vec[Token], e: Expression, token: int) -> bool {
+    if e.left >= 0 { return false }
+    var i = 0
+    while i + 1 < e.argCount {
+        let binding = p.statements[p.lists[e.argStart + i]]
+        if binding.kind == .Bind && ts[binding.name].text == ts[token].text {
+            let following = p.statements[p.lists[e.argStart + i + 1]]
+            if statementStart(p, following) <= token { return true }
+        }
+        i += 1
+    }
+    return false
+}
+
+// The outer locals a closure body reads, in first-use order. Stored Heap
+// callbacks additionally exclude provably local top-level binding uses; the
+// existing conservative sortBy/update capture boundary remains unchanged.
+fn closureCaptures(g: Generator, p: Program, ts: Vec[Token], e: Expression, saved: bool) -> Vec[int] {
     var caps: Vec[int] = []
     var low = 0
     var high = p.nameTokens.len()
@@ -2476,6 +2536,7 @@ fn closureCaptures(g: Generator, p: Program, ts: Vec[Token], e: Expression) -> V
             if ts[p.lists[e.nameStart + k]].text == ts[token].text { isParameter = true }
         }
         if isParameter { continue }
+        if saved && savedClosureLocal(p, ts, e, token) { continue }
         let index = localIndex(g, ts, token)
         if index >= 0 && !contains(caps, index) { caps.push(index) }
     }
@@ -2506,7 +2567,7 @@ fn liftClosure(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regist
         if paramTypes.len() == 1 { expected = "1 parameter".toString() }
         lexer.fail(ts, e.token, "E0012", format("the closure for `${what}` takes ${expected} but this one has ${e.nameCount}"))
     }
-    let caps = closureCaptures(g, p, ts, e)
+    let caps = closureCaptures(g, p, ts, e, what == "Heap.by")
     if caps.len() + e.nameCount > 32 {
         lexer.fail(ts, e.token, "U0001", "closures with more than 32 captured values and parameters are outside this subset")
     }
@@ -2514,6 +2575,14 @@ fn liftClosure(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regist
         let outer = g.locals[index]
         let outerName = ts[outer.token].text.clone()
         if closureRebinds(p, ts, e, outerName) {
+            if what == "Heap.by" && e.left < 0 {
+                for i in 0..e.argCount {
+                    let binding = p.statements[p.lists[e.argStart + i]]
+                    if binding.kind == .Bind && ts[binding.name].text == outerName {
+                        lexer.fail(ts, binding.name, "E0011", "a captured name is already defined in this closure")
+                    }
+                }
+            }
             lexer.fail(ts, e.token, "U0001", "a closure that rebinds a name it also captures is outside the selfhost subset")
         }
         readable(g, ts, index, e.token)
@@ -2525,7 +2594,7 @@ fn liftClosure(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regist
     g.counter += 1
     let functionName = format("sh_closure_${functionIndex}")
     var nested = Generator{result: result, file: g.file, env: g.env, instance: g.instance,
-        instanceDepth: g.instanceDepth, counter: g.counter}
+        instanceDepth: g.instanceDepth, counter: g.counter, threadedOutput: g.threadedOutput}
     if e.left < 0 { nested.blockEnd = lexicalBlockEnd(p, ts, e.argStart, e.argCount) }
     var parameters = String{}
     var unused = String{}
@@ -2580,6 +2649,7 @@ fn liftClosure(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regist
     text.push("}\n")
     g.comparators.push(take(&nested.comparators))
     g.comparators.push(text)
+    g.threadWorkers.push(take(&nested.threadWorkers))
     g.counter = nested.counter
     return Lifted{name: functionName, caps: caps}
 }
@@ -2814,6 +2884,7 @@ fn methodResultType(g: Generator, p: Program, ts: Vec[Token], reg: inout Registr
     }
     let baseRaw = receiverType(g, p, ts, &reg, e.left, depth + 1)
     let handle = derefType(reg, baseRaw)
+    if handle.kind == .Join && ts[e.token].text == "join" && e.argCount == 0 { return types.element(reg, handle) }
     if (handle.kind == .Rc || handle.kind == .Arc) && ts[e.token].text == "clone" && e.argCount == 0 { return handle }
     let base = memberType(reg, baseRaw)
     if base.kind == .Mutex && (ts[e.token].text == "lock" || ts[e.token].text == "tryLock") {
@@ -3007,6 +3078,7 @@ fn methodValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regist
     if receiver.kind == .HeapType { return heapConstructor(&g, p, ts, &reg, e) }
     let receiverTyRaw = receiverType(g, p, ts, &reg, e.left, 0)
     let receiverHandle = derefType(reg, receiverTyRaw)
+    if receiverHandle.kind == .Join { return joinValue(&g, p, ts, &reg, e) }
     if name == "clone" && e.argCount == 0 && (receiverHandle.kind == .Rc || receiverHandle.kind == .Arc) {
         let raw = emitExpr(&g, p, ts, &reg, e.left)
         let handle = derefValue(g, reg, raw)
@@ -3168,7 +3240,7 @@ fn methodValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regist
             }
             let concrete = prepareMethodInstance(g, p, ts, &reg, e, method, base.ty)
             let instance = reg.fnInstances[concrete]
-            return checkedCall(&g, p, ts, &reg, e, instance, concrete, -1, e.left, base)
+            return checkedCall(&g, p, ts, &reg, e, instance, concrete, -1, e.left, base, -1)
         }
     }
     if base.ty.kind == .Arena { return arenaQuery(&g, p, ts, &reg, e, base) }
@@ -5336,6 +5408,7 @@ fn sliceValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registr
 
 fn expressionValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, id: int, expected: Type) -> Value {
     let e = p.expressions[id]
+    if e.kind == .Spawn { return spawnValue(&g, p, ts, &reg, e) }
     if e.kind == .Closure || e.kind == .HeapType {
         lexer.fail(ts, e.token, "U0001", "a closure is only supported as the argument of sortBy, update or Heap.by")
     }
@@ -6024,7 +6097,9 @@ fn replayBody(parent: inout Generator, p: Program, ts: Vec[Token], reg: inout Re
         file: parent.file,
         env: parent.env,
         instance: parent.instance,
-        instanceDepth: parent.instanceDepth
+        instanceDepth: parent.instanceDepth,
+        threadScopes: parent.threadScopes.clone(),
+        threadedOutput: parent.threadedOutput
     }
     restoreState(&probe, next)
     restoreSources(&probe, nextSources)
@@ -6484,6 +6559,7 @@ fn emitStatement(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regi
     if s.kind == .Block { return emitBlock(&g, p, ts, &reg, s.bodyStart, s.bodyCount) }
     if s.kind == .TupleBind { return tupleBinding(&g, p, ts, &reg, s) }
     if s.kind == .With { return withStatement(&g, p, ts, &reg, s) }
+    if s.kind == .Scope { return scopeStatement(&g, p, ts, &reg, s) }
     if s.kind == .Bind {
         var ty = types.resolveLocalIn(&reg, p, ts, s.annotation, g.env)
         let inferred = ty.kind == .Unknown
@@ -6583,7 +6659,7 @@ fn emitStatement(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regi
     }
     if s.kind == .Expr {
         let kind = p.expressions[s.expr].kind
-        if kind != .Call && kind != .Method && kind != .Catch && kind != .Try {
+        if kind != .Call && kind != .Method && kind != .Catch && kind != .Try && kind != .Spawn {
             lexer.fail(ts, s.token, "E0001", "only a direct call may stand alone as a statement")
         }
         g.outputRoot = s.expr
@@ -7018,7 +7094,7 @@ fn declarations(g: inout Generator, p: Program, reg: Registry) {
     // Opaque pointer aliases break recursive layout cycles and make const apply
     // to the Box descriptor, including &Box and lifecycle parameter types.
     for ty in reg.unaries {
-        if ty.kind == .Box || types.sharedKind(ty.kind) { emit(&g, format("typedef void *${types.cType(ty)};")) }
+        if ty.kind == .Box || ty.kind == .Join || types.sharedKind(ty.kind) { emit(&g, format("typedef void *${types.cType(ty)};")) }
     }
     for module in 1..6 {
         if (reg.builtinErrors & (1 << module)) != 0 {
@@ -7124,6 +7200,7 @@ fn declarations(g: inout Generator, p: Program, reg: Registry) {
         if ty.kind == .Deque { dequeLifecycle(&g, reg, ty) }
         if ty.kind == .Arena { arenaLifecycle(&g, reg, ty) }
     }
+    for ty in reg.unaries { if ty.kind == .Join { joinDeclaration(&g, reg, ty) } }
 }
 
 
@@ -7228,6 +7305,7 @@ pub fn generate(p: Program, ts: Vec[Token], filename: str) -> String {
     checkDrops(p, ts)
     checkProtocols(p, ts)
     var g = Generator{result: types.primitive(.Unit)}
+    for expression in p.expressions { if expression.kind == .Spawn { g.threadedOutput = true } }
     // Register every ordinary function, even if main never calls it.
     let noArgs: Vec[Type] = []
     var entryInstance = -1
@@ -7344,6 +7422,10 @@ pub fn generate(p: Program, ts: Vec[Token], filename: str) -> String {
     // while checking a recursive body or replaying a loop's borrow state.
     for concrete in 0..reg.fnInstances.len() { emit(&g, support.join2(signature(p, reg, concrete), ";")) }
     interfaceAdapters(&g, p, ts, reg)
+    // A callback may contain its own scope/spawn. Worker helpers call only
+    // declared program functions and must precede those callback bodies.
+    let workerText = take(&g.threadWorkers)
+    g.out.push(workerText)
     let comparatorText = take(&g.comparators)
     g.out.push(comparatorText)
     g.out.push(text)
@@ -7834,7 +7916,7 @@ fn savedHeapConstructor(g: inout Generator, p: Program, ts: Vec[Token], reg: ino
         lexer.fail(ts, callback.token, "E0001", "`Heap.by` takes a closure here, e.g. `(a, b) => a < b`")
     }
     if callback.nameCount != 2 { lexer.fail(ts, callback.token, "E0012", "a Heap comparator needs two parameters") }
-    let caps = closureCaptures(g, p, ts, callback)
+    let caps = closureCaptures(g, p, ts, callback, true)
     for index in caps {
         let outer = g.locals[index]
         readable(g, ts, index, callback.token)
@@ -8237,6 +8319,167 @@ fn mutexQuery(g: inout Generator, _p: Program, ts: Vec[Token], reg: inout Regist
     emit(&g, format("void *locked_${slot} = yv_mutex_try_lock(${value.name});"))
     emit(&g, format("if (locked_${slot}) { ${result.name}.has = true; ${result.name}.val = locked_${slot}; }"))
     return applyBorrow(reg, result, state)
+}
+
+// The hidden scope owner precedes its body locals, so every exit waits after
+// those locals are cleaned and before any outer borrowed owner is released.
+fn scopeStatement(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, s: Statement) -> Flow {
+    let mark = g.locals.len()
+    emit(&g, "{")
+    g.locals.push(Local{token: s.token, ty: types.primitive(.Scope), mutable: false})
+    emit(&g, format("yv_scope v_${s.token} = {0};"))
+    g.threadScopes.push(mark)
+    let flow = emitBlock(&g, p, ts, &reg, s.bodyStart, s.bodyCount)
+    let _ = g.threadScopes.pop()
+    cleanLocals(&g, reg, mark)
+    while g.locals.len() > mark { let _ = g.locals.pop() }
+    emit(&g, "}")
+    return flow
+}
+
+fn threadArgument(g: inout Generator, reg: Registry, value: Value, expected: Type,
+    consuming: bool, byRef: bool, token: int, name: str) -> ThreadArgument {
+    var actual = value.ty
+    var state = valueBorrow(value)
+    let view = (expected.kind == .Str && actual.kind == .String) ||
+        (expected.kind == .Slice && actual.kind == .Vec)
+    if view {
+        state = storageBorrow(&g, value)
+        actual = expected
+    } else if !consuming && !types.isCopy(reg, actual) { state = storageBorrow(&g, value) }
+    if types.isCopy(reg, actual) && !types.carriesBorrow(reg, actual) { state = BorrowState{} }
+    return ThreadArgument{actual: actual, expected: expected, state: state,
+        name: name.toString(), token: token, consuming: consuming, byRef: byRef}
+}
+
+fn spawnValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, e: Expression) -> Value {
+    if g.threadScopes.len() == 0 {
+        lexer.fail(ts, e.token, "E0001", "spawn can only be used inside a scope block")
+    }
+    let call = p.expressions[e.left]
+    var function = -1
+    if call.kind == .Call && call.left < 0 {
+        if localIndex(g, ts, call.token) < 0 { function = functionIndex(g, p, ts, call.token) }
+    } else if call.kind == .Method {
+        let module = moduleOf(g, reg, ts, p.expressions[call.left])
+        if module >= 0 {
+            function = functionIn(p, ts, module, call.token)
+            if function >= 0 && !p.functions[function].public {
+                lexer.fail(ts, call.token, "E0010", "function is not exported by its module")
+            }
+        } else { lexer.fail(ts, call.token, "U0001", "spawn of a method is unsupported; call a program function") }
+    } else { lexer.fail(ts, call.token, "U0001", "spawn requires a call of a named program function") }
+    if function < 0 {
+        let _ = emitExpr(&g, p, ts, &reg, e.left)
+        lexer.fail(ts, call.token, "U0001", "spawn can only run a function defined in this program")
+    }
+    let concrete = prepareFunction(g, p, ts, &reg, call, function)
+    let instance = reg.fnInstances[concrete]
+    let pending = Value{ty: types.primitive(.Unknown), name: String{}}
+    let scopeRoot = g.threadScopes[g.threadScopes.len() - 1]
+    return checkedCall(&g, p, ts, &reg, call, instance, concrete, -1, -1, pending, scopeRoot)
+}
+
+fn threadCall(g: inout Generator, ts: Vec[Token], reg: inout Registry, e: Expression,
+    concrete: int, result: Type, scopeRoot: int, args: Vec[ThreadArgument]) -> Value {
+    var sources = BorrowState{}
+    for arg in args {
+        if arg.byRef || types.threadContainsRefMut(reg, arg.actual) {
+            lexer.fail(ts, arg.token, "U0001", "passing a mutable borrow to a thread is not supported")
+        }
+        var capability = arg.expected
+        if arg.consuming { capability = arg.actual }
+        if types.threadContainsHeap(reg, capability) {
+            lexer.fail(ts, arg.token, "U0001", "thread capabilities of Heap environments are not supported")
+        }
+        if !types.capOkay(reg, capability, !arg.consuming) {
+            if arg.consuming { lexer.fail(ts, arg.token, "E0701", "this value is not Send and cannot move to another thread") }
+            lexer.fail(ts, arg.token, "E0702", "this value is not Sync and cannot be shared with another thread")
+        }
+        let state = normalizeState(&g, arg.state)
+        if state.ephemeral {
+            lexer.fail(ts, arg.token, "E0705", "a thread cannot borrow a temporary; declare its owner before the scope")
+        }
+        for origin in originValues(g, state.origins) {
+            let owner = originLocal(g, origin)
+            if owner < 0 || owner >= scopeRoot {
+                lexer.fail(ts, arg.token, "E0705", "a thread cannot borrow storage declared inside its scope")
+            }
+        }
+        sources = mergeBorrow(&g, sources, state)
+    }
+    if types.threadContainsHeap(reg, result) {
+        lexer.fail(ts, e.token, "U0001", "thread capabilities of Heap results are not supported")
+    }
+    if !types.capOkay(reg, result, false) || types.carriesBorrow(reg, result) {
+        lexer.fail(ts, e.token, "E0701", "a thread result must be Send and own its data")
+    }
+    storeBorrow(&g, reg, ts, e.token, scopeRoot, sources, false, false)
+    let join = types.unary(&reg, .Join, result)
+    let site = g.counter
+    g.counter += 1
+    let record = format("sh_jrec_${join.decl}")
+    // Helpers are emitted after all function prototypes. A replay has its own
+    // buffer, so borrow fixed-point checking never adds duplicate workers.
+    let before = take(&g.out)
+    emit(&g, format("typedef struct sh_args_${site} { ${record} *rec;"))
+    var call = format("sh_fn_${concrete}(")
+    for i, arg in args {
+        emit(&g, format("${types.cType(arg.expected)} a_${i};"))
+        if i > 0 { call.push(", ") }
+        call.push(format("a->a_${i}"))
+    }
+    call.push(");")
+    emit(&g, format("} sh_args_${site};"))
+    emit(&g, format("static void sh_worker_${site}(void *p) {"))
+    emit(&g, format("sh_args_${site} *a = (sh_args_${site} *)p;"))
+    if result.kind != .Unit { put(&g, "a->rec->ret = ") }
+    emit(&g, call)
+    emit(&g, "yv_box_free(a);")
+    emit(&g, "}")
+    let worker = take(&g.out)
+    g.out = before
+    g.threadWorkers.push(worker)
+    emit(&g, format("${record} *thread_${site} = (${record} *)yv_box_alloc(sizeof(${record}), ${lineColumn(ts, e.token)});"))
+    emit(&g, format("memset(thread_${site}, 0, sizeof(${record}));"))
+    emit(&g, format("thread_${site}->b.ret = &thread_${site}->ret;"))
+    if types.needsDrop(reg, result) { emit(&g, format("thread_${site}->b.drop_ret = sh_jdrop_${join.decl};")) }
+    emit(&g, format("sh_args_${site} *args_${site} = (sh_args_${site} *)yv_box_alloc(sizeof(sh_args_${site}), ${lineColumn(ts, e.token)});"))
+    emit(&g, format("args_${site}->rec = thread_${site};"))
+    for i, arg in args { emit(&g, format("args_${site}->a_${i} = ${arg.name};")) }
+    let ownerName = localName(g.locals[scopeRoot])
+    emit(&g, format("yv_spawn(&(${ownerName}), &thread_${site}->b, sh_worker_${site}, args_${site}, ${lineColumn(ts, e.token)});"))
+    return typedValue(&g, reg, join, format("thread_${site}"))
+}
+
+fn joinValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, e: Expression) -> Value {
+    let receiver = p.expressions[e.left]
+    if ts[e.token].text != "join" || e.argCount != 0 || receiver.kind != .Name {
+        lexer.fail(ts, e.token, "U0001", "join requires a directly bound Join handle and no arguments")
+    }
+    let handle = emitExpr(&g, p, ts, &reg, e.left)
+    if handle.ty.kind != .Join || handle.local < 0 {
+        lexer.fail(ts, e.token, "E0001", "join requires a directly bound Join handle")
+    }
+    g.locals[handle.local].moved = true
+    let record = format("((sh_jrec_${handle.ty.decl} *)${handle.name})")
+    emit(&g, format("yv_join_wait(&${record}->b);"))
+    emit(&g, format("${record}->b.taken = true;"))
+    let result = types.element(reg, handle.ty)
+    if result.kind == .Unit { return Value{ty: result, name: String{}} }
+    return typedValue(&g, reg, result, format("${record}->ret"))
+}
+
+fn joinDeclaration(g: inout Generator, reg: Registry, ty: Type) {
+    let result = types.element(reg, ty)
+    var item = types.cType(result)
+    if result.kind == .Unit { item = "uint8_t".toString() }
+    emit(&g, format("typedef struct sh_jrec_${ty.decl} { yv_join_base b; ${item} ret; } sh_jrec_${ty.decl};"))
+    if types.needsDrop(reg, result) {
+        emit(&g, format("static void sh_jdrop_${ty.decl}(void *p) {"))
+        dropValue(&g, reg, result, format("(*(${item} *)p)"))
+        emit(&g, "}")
+    }
 }
 
 fn withStatement(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, s: Statement) -> Flow {

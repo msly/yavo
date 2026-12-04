@@ -1,0 +1,16 @@
+use std/sync
+struct State { values: Vec[int] }
+fn write(p: sink Arc[Mutex[State]], n: int) -> int {
+    with g = p.lock() { g.values.push(n)
+        return g.values.len()
+    }
+}
+fn main() {
+    let shared = Arc(Mutex(State{values: []}))
+    scope { let a = spawn write(shared.clone(), 8)
+        println(a.join())
+        let b = spawn write(shared.clone(), 9)
+        println(b.join())
+    }
+    with g = shared.lock() { println("${g.values[0]} ${g.values[1]}") }
+}

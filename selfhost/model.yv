@@ -40,6 +40,8 @@ pub enum BasicType {
     Arc
     Mutex
     Guard
+    Join
+    Scope
 }
 
 pub struct TypeRef {
@@ -154,6 +156,8 @@ pub enum ExprKind {
     Generic
     // Nonempty Map entries are alternating key/value expression ids in args.
     Map
+    // The spawned named-function call is in left.
+    Spawn
 }
 
 // args/names index Program.lists. A Slice keeps its end in extra. A Catch
@@ -246,6 +250,7 @@ pub enum StmtKind {
     TupleBind
     Block
     With
+    Scope
 }
 
 // body/otherwise index Program.lists. For loops keep the first binding token in
@@ -254,6 +259,7 @@ pub enum StmtKind {
 // IfLet/WhileLet keep their payload binding token in name and Optional in expr.
 // Block is a lexical scope with no expression and its statements in body.
 // With stores its guard initializer in expr, binding token in name and block in body.
+// Scope stores its thread region in body; codegen creates its hidden owner.
 pub struct Statement {
     kind: StmtKind
     token: int

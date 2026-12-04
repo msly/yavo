@@ -1,0 +1,16 @@
+fn parts(p: sink Vec[str]) -> int { return p.len() }
+fn text(s: str) -> int { return s.len() }
+fn values(xs: []int) -> int { return xs.len() }
+fn main() {
+    var owner = "one two".toString()
+    let data = [1, 2, 3]
+    scope {
+        let p = owner.fields()
+        let a = spawn parts(p)
+        let b = spawn text(owner.trim())
+        let c = spawn values(data[1..3])
+        println("${a.join()} ${b.join()} ${c.join()}")
+    }
+    owner.push("!")
+    println(owner)
+}

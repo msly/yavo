@@ -1,0 +1,11 @@
+fn before(a: int, b: int) -> bool { return a < b }
+fn main() {
+    var values = [3, 1, 2]
+    values.sortBy((a, b) => {
+        scope {
+            let task = spawn before(a, b)
+            return task.join()
+        }
+    })
+    for value in values { println(value) }
+}

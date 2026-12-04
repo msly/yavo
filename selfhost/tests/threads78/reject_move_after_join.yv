@@ -1,0 +1,5 @@
+fn read(x: String) {}
+fn main() { let x = "hello".toString()
+ scope { let h = spawn read(x)
+ h.join()
+ let _y = x } }

@@ -1,0 +1,14 @@
+struct Item: Drop { n: int
+    fn drop(inout self) { println("drop ${self.n}") }
+}
+fn make(n: int) -> Item { return Item{n: n} }
+fn early(stop: bool) -> int {
+    scope { let h = spawn make(7)
+        if stop { return 1 }
+        let value = h.join()
+        return value.n
+    }
+}
+fn main() { println(early(true))
+    println(early(false))
+}

@@ -1,0 +1,9 @@
+fn send(s: sink Set[str]) {}
+fn main() {
+    scope {
+        let owner = "name".toString()
+        var set: Set[str] = Set[str]{}
+        set.add(owner.trim())
+        spawn send(set)
+    }
+}

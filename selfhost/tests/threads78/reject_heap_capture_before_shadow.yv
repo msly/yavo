@@ -1,0 +1,12 @@
+use std/collections
+fn main() {
+    let x = "owned capture".toString()
+    var heap = Heap[int].by((a, b) => {
+        let offset = x.len()
+        let x = 1
+        return a + offset + x < b + offset + x
+    })
+    heap.push(2)
+    heap.push(1)
+    println(heap.pop() ?? 0)
+}

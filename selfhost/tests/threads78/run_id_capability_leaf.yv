@@ -1,0 +1,18 @@
+struct Local { value: Rc[int] }
+fn idOkay(id: Id[Local]) -> bool { return id == id }
+fn mapSize(m: sink Map[Id[Local],int]) -> int { return m.len() }
+fn setSize(s: sink Set[Id[Local]]) -> int { return s.len() }
+fn main() {
+    var arena = Arena[Local]{}
+    let id = arena.add(Local{value: Rc(1)})
+    var map: Map[Id[Local],int] = [:]
+    map.set(id, 8)
+    var set = Set[Id[Local]]{}
+    set.add(id)
+    scope {
+        let a = spawn idOkay(id)
+        let b = spawn mapSize(map)
+        let c = spawn setSize(set)
+        println("${a.join()} ${b.join()} ${c.join()}")
+    }
+}

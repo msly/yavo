@@ -1,0 +1,6 @@
+fn identity[T](value: sink T) -> T { return value }
+fn main() { scope {
+    let a = spawn identity(6)
+    let b = spawn identity("generic".toString())
+    println("${a.join()} ${b.join()}")
+} }

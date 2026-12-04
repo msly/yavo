@@ -1,0 +1,8 @@
+fn send(m: sink Map[str,int]) {}
+fn main() {
+    scope {
+        let owner = "name".toString()
+        var map: Map[str,int] = [owner.trim(): 1]
+        spawn send(map)
+    }
+}

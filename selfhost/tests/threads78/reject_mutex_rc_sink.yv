@@ -1,0 +1,4 @@
+use std/sync
+fn send(x: sink Mutex[Rc[int]]) {}
+fn main() { let x = Mutex(Rc(1))
+ scope { spawn send(x) } }

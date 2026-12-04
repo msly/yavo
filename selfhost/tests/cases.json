@@ -35,7 +35,7 @@
     {
       "id": "strings",
       "kind": "run",
-      "stdout": "Yavo 自举\na\u0000btail\ntrue\ntrue\ntrue\n",
+      "stdout": "Yavo \u81ea\u4e3e\na\u0000btail\ntrue\ntrue\ntrue\n",
       "stderr": "stderr\n",
       "file": "run/strings.yv"
     },
@@ -905,7 +905,7 @@
       "kind": "run",
       "file": "run/owned_string_utf8_nul.yv",
       "batch": "string-ownership",
-      "stdout": "5\n9\n雨\u0000a🙂\ntrue\n"
+      "stdout": "5\n9\n\u96e8\u0000a\ud83d\ude42\ntrue\n"
     },
     {
       "id": "owned_struct_move",
@@ -2227,7 +2227,7 @@
     {
       "id": "text_slices",
       "kind": "run",
-      "stdout": "hello\nworld\n汉\n字\n🙂\nok\n0\n🙂 bc\n字\ntrue\ntrue\ntrue\n97531\n",
+      "stdout": "hello\nworld\n\u6c49\n\u5b57\n\ud83d\ude42\nok\n0\n\ud83d\ude42 bc\n\u5b57\ntrue\ntrue\ntrue\n97531\n",
       "file": "run/text_slices.yv",
       "batch": "bootstrap-fixed-point"
     },
@@ -2241,7 +2241,7 @@
     {
       "id": "std_catch_args",
       "kind": "run",
-      "stdout": "1\ntrue\nhi\né\ninvalid utf8\n?\ncannot write\nmissing\n",
+      "stdout": "1\ntrue\nhi\n\u00e9\ninvalid utf8\n?\ncannot write\nmissing\n",
       "file": "run/std_catch_args.yv",
       "batch": "bootstrap-fixed-point"
     },
@@ -3452,7 +3452,7 @@
     {
       "id": "interpolation_literal_bytes",
       "kind": "run",
-      "stdout": "汉🙂 ${literal} 65\u0000end\nquote:\" slash:\\ tab:\t:2\n",
+      "stdout": "\u6c49\ud83d\ude42 ${literal} 65\u0000end\nquote:\" slash:\\ tab:\t:2\n",
       "file": "run/interpolation_literal_bytes.yv",
       "batch": "format-interpolation"
     },
@@ -3460,7 +3460,7 @@
       "id": "format_eprintln",
       "kind": "run",
       "stdout": "stdout:1\n",
-      "stderr": "err:汉🙂:66:true\n",
+      "stderr": "err:\u6c49\ud83d\ude42:66:true\n",
       "file": "run/format_eprintln.yv",
       "batch": "format-interpolation"
     },
@@ -3474,7 +3474,7 @@
     {
       "id": "format_owned_views",
       "kind": "run",
-      "stdout": "owner:ow:own:value:汉\no:t\n",
+      "stdout": "owner:ow:own:value:\u6c49\no:t\n",
       "file": "run/format_owned_views.yv",
       "batch": "format-interpolation"
     },
@@ -7220,7 +7220,7 @@
       "id": "system49_slice",
       "kind": "run",
       "file": "run/system49_slice.yv",
-      "stdout": "2\none\n二\n二\none\n二\n"
+      "stdout": "2\none\n\u4e8c\n\u4e8c\none\n\u4e8c\n"
     },
     {
       "id": "system49_failure_cleanup",
@@ -8423,7 +8423,7 @@
     {
       "id": "string53_literal_roundtrip",
       "kind": "run",
-      "stdout": "\u0000\u0001\u0002\u0003\u0004\u0005\u0006\u0007\b\t\n\u000b\f\r\u000e\u000f\u0010\u0011\u0012\u0013\u0014\u0015\u0016\u0017\u0018\u0019\u001a\u001b\u001c\u001d\u001e\u001f !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~|octal:\u00010123456789\u0007777\u0000099||trigraphs:??= ??/ ??' ??( ??) ??! ??< ??> ??-||quotes:\"\" backslashes:\\\\\\ end:\\||unicode:é漢🙂|\n",
+      "stdout": "\u0000\u0001\u0002\u0003\u0004\u0005\u0006\u0007\b\t\n\u000b\f\r\u000e\u000f\u0010\u0011\u0012\u0013\u0014\u0015\u0016\u0017\u0018\u0019\u001a\u001b\u001c\u001d\u001e\u001f !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~\u007f|octal:\u00010123456789\u0007777\u000009\u007f9||trigraphs:??= ??/ ??' ??( ??) ??! ??< ??> ??-||quotes:\"\" backslashes:\\\\\\ end:\\||unicode:\u00e9\u6f22\ud83d\ude42|\n",
       "file": "strings53/literal_roundtrip.yv"
     },
     {
@@ -11823,7 +11823,7 @@
       "kind": "run",
       "file": "stdlib66/run_to_lower_upper_non_ascii.yv",
       "source_sha256": "42e0f8f1ba4c31790e140cc495ba6c14e9dd12a4bc38d8dc48b5d2efbf9e552e",
-      "stdout": "ÀÉ ß ABC\n11\nABC DEF\n",
+      "stdout": "\u00c0\u00c9 \u00df ABC\n11\nABC DEF\n",
       "batch": "stdlib66"
     },
     {
@@ -12120,13 +12120,11 @@
     },
     {
       "id": "intkeys67_unsupported_named_scope",
-      "kind": "unsupported",
+      "kind": "run",
       "file": "intkeys67/unsupported_named_scope.yv",
       "source_sha256": "a686304a111a00d3769ae89f2649f9f277758441b534eb4ec949c634ccb3b21b",
-      "diagnostic": "U0001",
       "batch": "intkeys67",
-      "reason": "Structured concurrency is outside the selfhost subset; the diagnostic must name `scope`.",
-      "message": "(`scope`)"
+      "stdout": "done\n"
     },
     {
       "id": "intkeys67_unsupported_named_std_sync",
@@ -15436,6 +15434,551 @@
       "batch": "shared77",
       "kind": "run",
       "stdout": "2\nhead\ntail\n"
+    },
+    {
+      "id": "threads78_run_spawn_join",
+      "file": "threads78/run_spawn_join.yv",
+      "source_sha256": "cf5dc4a1be41715cc903ee2256ed67362c8f6a7f1bf8047af62e1fbd422c82d8",
+      "batch": "threads78",
+      "kind": "run",
+      "stdout": "arg 2\narg 3\nwork! 5 5\n"
+    },
+    {
+      "id": "threads78_run_unclaimed_results",
+      "file": "threads78/run_unclaimed_results.yv",
+      "source_sha256": "743f54cef7b82295aeaea6a6994394e184ba959628f057ba3ab5773488e00c04",
+      "batch": "threads78",
+      "kind": "run",
+      "stdout": "drop one\ndrop two\ndone\n"
+    },
+    {
+      "id": "threads78_run_scope_autojoin",
+      "file": "threads78/run_scope_autojoin.yv",
+      "source_sha256": "5a595a7c0dd0fff8debd928807d2558168cc10d74f1050cb093e27ffef6eef12",
+      "batch": "threads78",
+      "kind": "run",
+      "stdout": "500\n"
+    },
+    {
+      "id": "threads78_run_scope_return",
+      "file": "threads78/run_scope_return.yv",
+      "source_sha256": "4a16f1afbd8da0d38f54d7a2a39c4377c8d00b5eea3938c238d580b996cbd43d",
+      "batch": "threads78",
+      "kind": "run",
+      "stdout": "drop 7\n1\ndrop 7\n7\n"
+    },
+    {
+      "id": "threads78_run_scope_try",
+      "file": "threads78/run_scope_try.yv",
+      "source_sha256": "a44339e692cf04cf20288b4cb8cd8a88dd4202b7ace9f28c5cede2fca770c807",
+      "batch": "threads78",
+      "kind": "run",
+      "stdout": "drop 9\n3\n"
+    },
+    {
+      "id": "threads78_run_scope_loop_exits",
+      "file": "threads78/run_scope_loop_exits.yv",
+      "source_sha256": "054177bb945d20f4977aff1dc7dbd06e9ccfdccc3c5cb90735e939a08618c08d",
+      "batch": "threads78",
+      "kind": "run",
+      "stdout": "drop 1\ndrop 2\ndrop 3\ndone\n"
+    },
+    {
+      "id": "threads78_run_nested_scope",
+      "file": "threads78/run_nested_scope.yv",
+      "source_sha256": "cbc1e8d89ea1f2130225dfb593c034e053eccc46895745969ccc962d3242449a",
+      "batch": "threads78",
+      "kind": "run",
+      "stdout": "2\n5\n"
+    },
+    {
+      "id": "threads78_run_view_arguments",
+      "file": "threads78/run_view_arguments.yv",
+      "source_sha256": "9ef67604ce61ce9bf1b8012605f1b1987ba69e4b3dea15f41beed73430e0a66e",
+      "batch": "threads78",
+      "kind": "run",
+      "stdout": "2 7 2\none two!\n"
+    },
+    {
+      "id": "threads78_run_id_capability_leaf",
+      "file": "threads78/run_id_capability_leaf.yv",
+      "source_sha256": "2b697782f13fa4d989e426c3e07188c9ce826852d4747d7d6ae1eae6d65c7067",
+      "batch": "threads78",
+      "kind": "run",
+      "stdout": "true 1 1\n"
+    },
+    {
+      "id": "threads78_run_structural_values",
+      "file": "threads78/run_structural_values.yv",
+      "source_sha256": "58c57332210eba021f77686e2684b848e1fcf250be7be09692758f966e6b70c4",
+      "batch": "threads78",
+      "kind": "run",
+      "stdout": "4 2 1\n"
+    },
+    {
+      "id": "threads78_run_worker_guard",
+      "file": "threads78/run_worker_guard.yv",
+      "source_sha256": "e5216abb3ac67282b8d41c28db7ffc48d77992f2469d92878f9994cfd51ebca2",
+      "batch": "threads78",
+      "kind": "run",
+      "stdout": "1\n2\n8 9\n"
+    },
+    {
+      "id": "threads78_run_module_spawn",
+      "file": "threads78/run_module_spawn.yv",
+      "source_sha256": "90d7c81875bea68c2b23791b9b4d971f0ff456e5d4a40b2dd75bdd1940242200",
+      "batch": "threads78",
+      "kind": "run",
+      "stdout": "7\n"
+    },
+    {
+      "id": "threads78_run_generic_spawn",
+      "file": "threads78/run_generic_spawn.yv",
+      "source_sha256": "af8861cdcdf351475e86fedbbfb1dcd1cd3181f88dc184a7f4c0f044f4c07aba",
+      "batch": "threads78",
+      "kind": "run",
+      "stdout": "6 generic\n"
+    },
+    {
+      "id": "threads78_run_output_atomicity",
+      "file": "threads78/run_output_atomicity.yv",
+      "source_sha256": "9fde1156e666864ad30053029dd19d98287048f7814c8a6c98f34c474f64a044",
+      "batch": "threads78",
+      "kind": "run",
+      "stdout": "left:7\nmiddle:11\nright\nleft:7\nmiddle:11\nright\nleft:7\nmiddle:11\nright\nleft:7\nmiddle:11\nright\nleft:7\nmiddle:11\nright\nleft:7\nmiddle:11\nright\nleft:7\nmiddle:11\nright\nleft:7\nmiddle:11\nright\nleft:7\nmiddle:11\nright\nleft:7\nmiddle:11\nright\nleft:7\nmiddle:11\nright\nleft:7\nmiddle:11\nright\nleft:7\nmiddle:11\nright\nleft:7\nmiddle:11\nright\nleft:7\nmiddle:11\nright\nleft:7\nmiddle:11\nright\nleft:7\nmiddle:11\nright\nleft:7\nmiddle:11\nright\nleft:7\nmiddle:11\nright\nleft:7\nmiddle:11\nright\nleft:7\nmiddle:11\nright\nleft:7\nmiddle:11\nright\nleft:7\nmiddle:11\nright\nleft:7\nmiddle:11\nright\nleft:7\nmiddle:11\nright\nleft:7\nmiddle:11\nright\nleft:7\nmiddle:11\nright\nleft:7\nmiddle:11\nright\nleft:7\nmiddle:11\nright\nleft:7\nmiddle:11\nright\nleft:7\nmiddle:11\nright\nleft:7\nmiddle:11\nright\nleft:7\nmiddle:11\nright\nleft:7\nmiddle:11\nright\nleft:7\nmiddle:11\nright\nleft:7\nmiddle:11\nright\nleft:7\nmiddle:11\nright\nleft:7\nmiddle:11\nright\nleft:7\nmiddle:11\nright\nleft:7\nmiddle:11\nright\nleft:7\nmiddle:11\nright\nleft:7\nmiddle:11\nright\nleft:7\nmiddle:11\nright\nleft:7\nmiddle:11\nright\nleft:7\nmiddle:11\nright\nleft:7\nmiddle:11\nright\nleft:7\nmiddle:11\nright\nleft:7\nmiddle:11\nright\nleft:7\nmiddle:11\nright\nleft:7\nmiddle:11\nright\nleft:7\nmiddle:11\nright\nleft:7\nmiddle:11\nright\nleft:7\nmiddle:11\nright\nleft:7\nmiddle:11\nright\nleft:7\nmiddle:11\nright\nleft:7\nmiddle:11\nright\nleft:7\nmiddle:11\nright\nleft:7\nmiddle:11\nright\nleft:7\nmiddle:11\nright\nleft:7\nmiddle:11\nright\nleft:7\nmiddle:11\nright\nleft:7\nmiddle:11\nright\nleft:7\nmiddle:11\nright\nleft:7\nmiddle:11\nright\n"
+    },
+    {
+      "id": "threads78_run_output_expression_order",
+      "file": "threads78/run_output_expression_order.yv",
+      "source_sha256": "628b97f81591148474c028fc73d334d6569dd724c0567111bc08b43594ba3045",
+      "batch": "threads78",
+      "kind": "run",
+      "stdout": "worker\nvalue:5\n"
+    },
+    {
+      "id": "threads78_run_argument_try_cleanup",
+      "file": "threads78/run_argument_try_cleanup.yv",
+      "source_sha256": "5d9aaa16ced9999aaab2cb2d9a7f10fad730efb3120e17f4a5b7189fee2740ac",
+      "batch": "threads78",
+      "kind": "run",
+      "stdout": "drop argument\n7\n"
+    },
+    {
+      "id": "threads78_run_result_types",
+      "file": "threads78/run_result_types.yv",
+      "source_sha256": "28d9386f4e1ac5e26a481c5de781990ea0876866b7eadc7a7708c7969a1331f2",
+      "batch": "threads78",
+      "kind": "run",
+      "stdout": "yes 2 pair 3\n"
+    },
+    {
+      "id": "threads78_reject_spawn_outside",
+      "file": "threads78/reject_spawn_outside.yv",
+      "source_sha256": "fd378afe05b3a05e14dde8043ea2b3a29988b0e95bbe09edbe46b621a91b40de",
+      "batch": "threads78",
+      "kind": "reject",
+      "diagnostic": "E0001",
+      "reference_diagnostic": "E0001"
+    },
+    {
+      "id": "threads78_reject_rc_borrow",
+      "file": "threads78/reject_rc_borrow.yv",
+      "source_sha256": "e2815a7a4fcd12c10566ccf0da638f2c819731aadb50de769c026ea3e1cd2bc9",
+      "batch": "threads78",
+      "kind": "reject",
+      "diagnostic": "E0702",
+      "reference_diagnostic": "E0702"
+    },
+    {
+      "id": "threads78_reject_rc_sink",
+      "file": "threads78/reject_rc_sink.yv",
+      "source_sha256": "6bf3b3af6629afe994fa7604d01fa74a37e67931e80d42d2c6ada2f72ad29bf3",
+      "batch": "threads78",
+      "kind": "reject",
+      "diagnostic": "E0701",
+      "reference_diagnostic": "E0701"
+    },
+    {
+      "id": "threads78_reject_rc_result",
+      "file": "threads78/reject_rc_result.yv",
+      "source_sha256": "9079eec7e1f0954adba08041d38c958a5ef076b700a5bebe0d8ba9d2b0e2ea94",
+      "batch": "threads78",
+      "kind": "reject",
+      "diagnostic": "E0701",
+      "reference_diagnostic": "E0701"
+    },
+    {
+      "id": "threads78_reject_borrowed_result",
+      "file": "threads78/reject_borrowed_result.yv",
+      "source_sha256": "162a971f44cb168458cd7339c5ff28cf10da369fd8ff9fd1943ebe858d0b413f",
+      "batch": "threads78",
+      "kind": "reject",
+      "diagnostic": "E0701",
+      "reference_diagnostic": "E0701"
+    },
+    {
+      "id": "threads78_reject_nested_borrowed_result",
+      "file": "threads78/reject_nested_borrowed_result.yv",
+      "source_sha256": "4055e9ecb7e80171187779a35fc5c183a528367b05a37432e8b26b1c78563735",
+      "batch": "threads78",
+      "kind": "reject",
+      "diagnostic": "E0701",
+      "reference_diagnostic": "E0701"
+    },
+    {
+      "id": "threads78_reject_guard_sink",
+      "file": "threads78/reject_guard_sink.yv",
+      "source_sha256": "119edffe5789cfc158653cd8492902afc880a676ffe39022e2eadbf072fe2cd9",
+      "batch": "threads78",
+      "kind": "reject",
+      "diagnostic": "E0701",
+      "reference_diagnostic": "E0701"
+    },
+    {
+      "id": "threads78_reject_guard_borrow",
+      "file": "threads78/reject_guard_borrow.yv",
+      "source_sha256": "7114e76a60b5dfcbcb9ddb4d287994a1efd4faae9dd3e14c6244f7e89ae44c28",
+      "batch": "threads78",
+      "kind": "reject",
+      "diagnostic": "E0702",
+      "reference_diagnostic": "E0702"
+    },
+    {
+      "id": "threads78_reject_guard_result",
+      "file": "threads78/reject_guard_result.yv",
+      "source_sha256": "450bbc06a451187f057e929c01ab23b10b5bc057237852ad768d83d2e21fe7e6",
+      "batch": "threads78",
+      "kind": "reject",
+      "diagnostic": "E0701",
+      "reference_diagnostic": "E0701"
+    },
+    {
+      "id": "threads78_reject_nested_rc_sink",
+      "file": "threads78/reject_nested_rc_sink.yv",
+      "source_sha256": "220616a6b754ff740158df87be433bd0f82881e32de1d71087f21b76aae4ed58",
+      "batch": "threads78",
+      "kind": "reject",
+      "diagnostic": "E0701",
+      "reference_diagnostic": "E0701"
+    },
+    {
+      "id": "threads78_reject_arc_rc_borrow",
+      "file": "threads78/reject_arc_rc_borrow.yv",
+      "source_sha256": "e1c015fae9114f2a73d02e64b063697ca248a3aa616af130c8b79ae7478e2574",
+      "batch": "threads78",
+      "kind": "reject",
+      "diagnostic": "E0702",
+      "reference_diagnostic": "E0702"
+    },
+    {
+      "id": "threads78_reject_mutex_rc_sink",
+      "file": "threads78/reject_mutex_rc_sink.yv",
+      "source_sha256": "0fe1405b986008a4da5de9bf6eb0e3966063528ec043743d95eba821cf6fb1ae",
+      "batch": "threads78",
+      "kind": "reject",
+      "diagnostic": "E0701",
+      "reference_diagnostic": "E0701"
+    },
+    {
+      "id": "threads78_reject_map_rc_sink",
+      "file": "threads78/reject_map_rc_sink.yv",
+      "source_sha256": "afa46ad2eed85e126e22dddc486a9d2f1c98cb02f583a4fdebe494c88fd48941",
+      "batch": "threads78",
+      "kind": "reject",
+      "diagnostic": "E0701",
+      "reference_diagnostic": "E0701"
+    },
+    {
+      "id": "threads78_reject_inner_owner",
+      "file": "threads78/reject_inner_owner.yv",
+      "source_sha256": "e1eec05ad0ea6f6a54711ec4580e6c60150f010402867dff894ec42928f32854",
+      "batch": "threads78",
+      "kind": "reject",
+      "diagnostic": "E0705",
+      "reference_diagnostic": "E0705"
+    },
+    {
+      "id": "threads78_reject_temporary_owner",
+      "file": "threads78/reject_temporary_owner.yv",
+      "source_sha256": "c9428f450c8c44cc9040f4b5e57a6f0d69e150e18b02c24034f4d8d6e2afcf89",
+      "batch": "threads78",
+      "kind": "reject",
+      "diagnostic": "E0705",
+      "reference_diagnostic": "E0705"
+    },
+    {
+      "id": "threads78_reject_inner_view_owner",
+      "file": "threads78/reject_inner_view_owner.yv",
+      "source_sha256": "f29e4c6c510585ea2162798864f5d4ff9923e9fdecbec3714f91b85ba4cdeb3d",
+      "batch": "threads78",
+      "kind": "reject",
+      "diagnostic": "E0705",
+      "reference_diagnostic": "E0705"
+    },
+    {
+      "id": "threads78_reject_temporary_view_owner",
+      "file": "threads78/reject_temporary_view_owner.yv",
+      "source_sha256": "3f401f8fd478494821508719d18b1524bdb2192c683f9583726598edca413256",
+      "batch": "threads78",
+      "kind": "reject",
+      "diagnostic": "E0705",
+      "reference_diagnostic": "E0705"
+    },
+    {
+      "id": "threads78_reject_mutation_after_join",
+      "file": "threads78/reject_mutation_after_join.yv",
+      "source_sha256": "29febe8584f4c624ecace1c330aafa006cf3855e472ff8b6e401180543768407",
+      "batch": "threads78",
+      "kind": "reject",
+      "diagnostic": "E0102",
+      "reference_diagnostic": "E0102"
+    },
+    {
+      "id": "threads78_reject_move_after_join",
+      "file": "threads78/reject_move_after_join.yv",
+      "source_sha256": "db7851d3f0ee94725b115e568694bcbc4d889e9ee6dea68f570bd044cc33d257",
+      "batch": "threads78",
+      "kind": "reject",
+      "diagnostic": "E0102",
+      "reference_diagnostic": "E0102"
+    },
+    {
+      "id": "threads78_reject_branch_pinned_loan",
+      "file": "threads78/reject_branch_pinned_loan.yv",
+      "source_sha256": "e1d156f88a7719bfb974d1003ee0ecafd816b483e7983d2f089d3a7693d9b49c",
+      "batch": "threads78",
+      "kind": "reject",
+      "diagnostic": "E0102",
+      "reference_diagnostic": "E0102"
+    },
+    {
+      "id": "threads78_reject_loop_pinned_loan",
+      "file": "threads78/reject_loop_pinned_loan.yv",
+      "source_sha256": "a691fc07009e7da6eef892b97a72a4ab2627464889beebc9de5d94d610903c1f",
+      "batch": "threads78",
+      "kind": "reject",
+      "diagnostic": "E0102",
+      "reference_diagnostic": "E0102"
+    },
+    {
+      "id": "threads78_reject_double_join",
+      "file": "threads78/reject_double_join.yv",
+      "source_sha256": "2d74eedcbe3cfd607d92d99ec84ce4fb4ad3289b95b516d3f3efcdecd6910edd",
+      "batch": "threads78",
+      "kind": "reject",
+      "diagnostic": "E0402",
+      "reference_diagnostic": "E0402"
+    },
+    {
+      "id": "threads78_reject_join_empty_type",
+      "file": "threads78/reject_join_empty_type.yv",
+      "source_sha256": "a6c327820e20d2a07e1e503c85bc5d0d15af6c96ab8a217683eb3fc6c0446aac",
+      "batch": "threads78",
+      "kind": "reject",
+      "diagnostic": "E0020",
+      "reference_diagnostic": "E0020"
+    },
+    {
+      "id": "threads78_reject_join_reserved_name",
+      "file": "threads78/reject_join_reserved_name.yv",
+      "source_sha256": "d62e2d75dbc86b3f2cca799aa9539b7f016cf957015671b17c56f9ce44d2bc20",
+      "batch": "threads78",
+      "kind": "reject",
+      "diagnostic": "E0011",
+      "reference_diagnostic": "E0011"
+    },
+    {
+      "id": "threads78_reject_thread_argument_type",
+      "file": "threads78/reject_thread_argument_type.yv",
+      "source_sha256": "abac53a308079b199eef868181644aacf59c9fcbcfeb7c50e10d486c984659ec",
+      "batch": "threads78",
+      "kind": "reject",
+      "diagnostic": "E0001",
+      "reference_diagnostic": "E0001"
+    },
+    {
+      "id": "threads78_unsupported_join_move",
+      "file": "threads78/unsupported_join_move.yv",
+      "source_sha256": "372fa2e839809c9c61e5097b540a160b90c046068eca4dfe2ddf1a140e8b79c5",
+      "batch": "threads78",
+      "kind": "shared_unsupported",
+      "diagnostic": "U0001",
+      "reference_diagnostic": "U0001"
+    },
+    {
+      "id": "threads78_unsupported_join_collection",
+      "file": "threads78/unsupported_join_collection.yv",
+      "source_sha256": "6f50a332edc06f2114168a2bc38ac6ed62b9587e2a0290187b73b373a5236b4b",
+      "batch": "threads78",
+      "kind": "shared_unsupported",
+      "diagnostic": "U0001",
+      "reference_diagnostic": "U0001"
+    },
+    {
+      "id": "threads78_unsupported_join_annotation",
+      "file": "threads78/unsupported_join_annotation.yv",
+      "source_sha256": "0678706b4bf4e190b6e2578a211a1d51dd2dde241be82af6a5ad5577177f3a68",
+      "batch": "threads78",
+      "kind": "shared_unsupported",
+      "diagnostic": "U0001",
+      "reference_diagnostic": "U0001"
+    },
+    {
+      "id": "threads78_unsupported_spawn_method",
+      "file": "threads78/unsupported_spawn_method.yv",
+      "source_sha256": "e1845070c371789e38398392c96b3391d5ab96b1c83b5fd84d17c751acb7f1af",
+      "batch": "threads78",
+      "kind": "shared_unsupported",
+      "diagnostic": "U0001",
+      "reference_diagnostic": "U0001"
+    },
+    {
+      "id": "threads78_unsupported_spawn_callable",
+      "file": "threads78/unsupported_spawn_callable.yv",
+      "source_sha256": "7571474a27a81e51151578eb0796c7ff38303582a4a0487d003082b106aea99c",
+      "batch": "threads78",
+      "kind": "shared_unsupported",
+      "diagnostic": "U0001",
+      "reference_diagnostic": "U0001"
+    },
+    {
+      "id": "threads78_unsupported_spawn_inout",
+      "file": "threads78/unsupported_spawn_inout.yv",
+      "source_sha256": "5c082b17969c74b4ad27708bd70d29c0854d7cdf8fd2e81fd8bd71e95f7848fc",
+      "batch": "threads78",
+      "kind": "shared_unsupported",
+      "diagnostic": "U0001",
+      "reference_diagnostic": "U0001"
+    },
+    {
+      "id": "threads78_unsupported_spawn_nested_refmut",
+      "file": "threads78/unsupported_spawn_nested_refmut.yv",
+      "source_sha256": "3e4d765d13f517261811e4cec6a84a2aa2d4436155fe65058a4c4060f13a730c",
+      "batch": "threads78",
+      "kind": "shared_unsupported",
+      "diagnostic": "U0001",
+      "reference_diagnostic": "U0001"
+    },
+    {
+      "id": "threads78_unsupported_nested_heap",
+      "file": "threads78/unsupported_nested_heap.yv",
+      "source_sha256": "66773ce94b5d9c1705990414de4381b0cf3831a62b5b8cfe4e2c24084fde5d23",
+      "batch": "threads78",
+      "kind": "shared_unsupported",
+      "diagnostic": "U0001",
+      "reference_diagnostic": "U0001"
+    },
+    {
+      "id": "threads78_unsupported_heap_result",
+      "file": "threads78/unsupported_heap_result.yv",
+      "source_sha256": "a8a57d9007add03170d28e1ac707b8e7993e358228bf46811b13a4222885c759",
+      "batch": "threads78",
+      "kind": "shared_unsupported",
+      "diagnostic": "U0001",
+      "reference_diagnostic": "U0001"
+    },
+    {
+      "id": "threads78_unsupported_generic_capability_bound",
+      "file": "threads78/unsupported_generic_capability_bound.yv",
+      "source_sha256": "7661dfd7973e024c97e2e48899488eac0de33b7dc5ed0827c38dbe7bab3aec72",
+      "batch": "threads78",
+      "kind": "shared_unsupported",
+      "diagnostic": "U0001",
+      "reference_diagnostic": "U0001"
+    },
+    {
+      "id": "threads78_unsupported_explicit_generic_spawn",
+      "file": "threads78/unsupported_explicit_generic_spawn.yv",
+      "source_sha256": "c0947ca5b8379ff4a35811b46c0a9a7795ad412ebb41e012cdd4a3d99c10b891",
+      "batch": "threads78",
+      "kind": "shared_unsupported",
+      "diagnostic": "U0001",
+      "reference_diagnostic": "U0001"
+    },
+    {
+      "id": "threads78_unsupported_temporary_join",
+      "file": "threads78/unsupported_temporary_join.yv",
+      "source_sha256": "939a08c18cfd7558b3cb277c678abca79d526652e6f0a0bc38085143ce485220",
+      "batch": "threads78",
+      "kind": "shared_unsupported",
+      "diagnostic": "U0001",
+      "reference_diagnostic": "U0001"
+    },
+    {
+      "id": "threads78_run_discarded_handles",
+      "file": "threads78/run_discarded_handles.yv",
+      "source_sha256": "ec91a703ba47a0342f221e0567940ec82034df04121c3db6b85743de33296886",
+      "batch": "threads78",
+      "kind": "run",
+      "stdout": "drop wildcard\ndrop statement\ndone\n"
+    },
+    {
+      "id": "threads78_run_borrowed_collection_keys",
+      "file": "threads78/run_borrowed_collection_keys.yv",
+      "source_sha256": "922aef8d595c4bb9a1c5003c2d523d382f55df79b4704721781e8e226b2b4f9b",
+      "batch": "threads78",
+      "kind": "run",
+      "stdout": "1 1\nname!\n"
+    },
+    {
+      "id": "threads78_reject_inner_map_key_owner",
+      "file": "threads78/reject_inner_map_key_owner.yv",
+      "source_sha256": "7e9958d473e7f0b39dbec3f87a68f842f9f1c1139d990dcfa5957c31c38cacf2",
+      "batch": "threads78",
+      "kind": "reject",
+      "diagnostic": "E0705",
+      "reference_diagnostic": "E0705"
+    },
+    {
+      "id": "threads78_reject_inner_set_key_owner",
+      "file": "threads78/reject_inner_set_key_owner.yv",
+      "source_sha256": "a48267d00b2918df69980e7ad91521982fac3898709e44c08ec242508c1eb39b",
+      "batch": "threads78",
+      "kind": "reject",
+      "diagnostic": "E0705",
+      "reference_diagnostic": "E0705"
+    },
+    {
+      "id": "threads78_run_heap_local_shadow",
+      "file": "threads78/run_heap_local_shadow.yv",
+      "source_sha256": "0221b10f51b2eb98fac27d82c85b740588e3708ff27fd2798a1bc8e605e24e16",
+      "batch": "threads78",
+      "kind": "run",
+      "stdout": "1\n2\n3\nouter owner\n"
+    },
+    {
+      "id": "threads78_reject_heap_capture_before_shadow",
+      "file": "threads78/reject_heap_capture_before_shadow.yv",
+      "source_sha256": "2bfe3dfdda6a5a268c8fe2721df9850643e337c379dbae55346a999b03099826",
+      "batch": "threads78",
+      "kind": "reject",
+      "diagnostic": "E0011",
+      "reference_diagnostic": "E0011"
+    },
+    {
+      "id": "threads78_reject_heap_capture_in_initializer",
+      "file": "threads78/reject_heap_capture_in_initializer.yv",
+      "source_sha256": "9407fe4de8226ec11cd9dc975dac49717aa35b3660bc2989666945ed7da8179d",
+      "batch": "threads78",
+      "kind": "reject",
+      "diagnostic": "E0011",
+      "reference_diagnostic": "E0011"
+    },
+    {
+      "id": "threads78_run_sort_callback_scope",
+      "file": "threads78/run_sort_callback_scope.yv",
+      "source_sha256": "482cb3fe2691651d26f09c22fb78d185a60e34c80e7b05786a7b4b58daeb1ad9",
+      "batch": "threads78",
+      "kind": "run",
+      "stdout": "1\n2\n3\n"
+    },
+    {
+      "id": "threads78_run_heap_callback_scope",
+      "file": "threads78/run_heap_callback_scope.yv",
+      "source_sha256": "97f57db3b20df4ae46842efacad31f67fc16a94f87823318f867b0481b93b31d",
+      "batch": "threads78",
+      "kind": "run",
+      "stdout": "1\n2\n3\n"
     }
   ],
   "promotions": [
@@ -16813,6 +17356,17 @@
       "baseline_commit": "51bb07c3dae09461c796806066a687f51e37ff9f",
       "source_sha256": "4b568e3fb6baa7c18cf6997e4e5e0e39a4e6934abe83e8acfbe337b985ff3610",
       "reason": "Borrowed text keys, nonempty Map literals and owned-element slices are accepted now; the program is unchanged."
+    },
+    {
+      "previous_id": "intkeys67_unsupported_named_scope",
+      "previous_file": "intkeys67/unsupported_named_scope.yv",
+      "previous_kind": "unsupported",
+      "id": "intkeys67_unsupported_named_scope",
+      "file": "intkeys67/unsupported_named_scope.yv",
+      "kind": "run",
+      "baseline_commit": "cebd6b0b655fbd5b7c39784101d1a6a3ba318285",
+      "source_sha256": "a686304a111a00d3769ae89f2649f9f277758441b534eb4ec949c634ccb3b21b",
+      "reason": "Scoped thread spawning and automatic joining are now accepted; the original source bytes are unchanged."
     }
   ],
   "contract_refinements": [

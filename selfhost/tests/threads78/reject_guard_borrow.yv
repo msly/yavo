@@ -1,0 +1,5 @@
+use std/sync
+fn read(g: Guard[int]) {}
+fn main() { let m = Mutex(1)
+ let g = m.lock()
+ scope { spawn read(g) } }

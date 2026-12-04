@@ -1,0 +1,5 @@
+enum Choice { Bad(value: Rc[int]), Empty }
+struct Outer { values: Vec[Choice] }
+fn send(x: sink Outer) {}
+fn main() { let x = Outer{values: [Choice.Bad(Rc(1))]}
+ scope { spawn send(x) } }

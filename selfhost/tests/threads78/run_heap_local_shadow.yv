@@ -1,0 +1,13 @@
+use std/collections
+fn main() {
+    let x = "outer owner".toString()
+    var heap = Heap[int].by((a, b) => {
+        let x = 1
+        return a + x < b + x
+    })
+    heap.push(3)
+    heap.push(1)
+    heap.push(2)
+    while let value = heap.pop() { println(value) }
+    println(x)
+}

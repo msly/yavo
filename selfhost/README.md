@@ -27,8 +27,8 @@ The compiler sources were rewritten into a *bootstrap dialect*: a strict
 subset of the stage0 language that the compiler itself implements (see
 [decision 20–24](../docs/decisions.md)). It is not yet the default compiler:
 stage0 accepts more of the language, including broader container/Optional
-compositions, remaining Map/Set forms, Send/Sync capability combinations
-and threads.
+compositions, remaining Map/Set forms, dynamic Send/Sync capability combinations
+and Channel.
 Batch 49 adds a native ordinary `build`/`run` entrypoint in Yavo, using the
 already-installed locked backend and an embedded runtime header. Seven public
 system interfaces cover environment values, host identity, temporary directories,
@@ -740,9 +740,10 @@ diagnostic data and multi-error recovery remain future work.
 | Functions | Typed parameters and supported return types, forward calls and recursion; ordinary owned parameters borrow read-only; sink parameters take ownership of supported owning types while Copy inputs remain copies; inout with `&variable`/`&variable.field`; borrowed str/Vec[str]/slice/Map[str, V]/Set[str] returns require `of` sources and cannot name sink parameters |
 | Methods | `fn` members of structs (including generic structs) and non-generic enums: read-only `self`, `inout self`, `sink self`; a method of an exported `pub` type needs no additional `pub` marker. Generic-owner methods are instantiated from the receiver's type arguments, including `Self` and bare owner names. Non-generic owners also support static `Type.f(args)` / `module.Type.f(args)` calls. User methods win over builtin names; ordinary named inout receivers use two-phase reservations. Concrete indexed inout receivers evaluate the index once and exclude owner access in subsequent arguments. Method-owned type parameters and static calls on generic owners remain U0001; dynamic indexed inout receivers remain E0014 |
 | Floats | `f64` and `f32`: decimal literals with `.digit` and/or an exponent (an integer literal takes the float type of its context or neighbour), `+ - * /`, unary minus, IEEE comparisons, `+= -= *= /=`, conversions `f64(x)`/`f32(x)`/`int(f)`/`i8(f)` (float to integer truncates and panics P-FLOAT-CONVERT when NaN or out of range), `min`/`max`/`abs`, `${x}` and `${x:.N}`, `std/math` (`sqrt floor ceil round pow`, `math.pi`, `math.e`), `s.parseFloat()` as `?f64`, floats in struct/enum fields, defaults, Vec, slices, parameters and returns; `%`, bit operations, mixed int/float operands and `f32` with `f64` are E0001, floats as Map keys, Set elements, `sort`/`contains` or `T: Ord` are E0501; same-precision `totalCmp` returns Ordering and supports float sorting through `sortBy` |
-| Closures | Closure literals `(a, b) => expr`, `(a: T) => { ... }` as the argument of `v.sortBy(...)`, `m.update(key, init, ...)` and `Heap.by`; typed or untyped parameters, expression or block bodies, read-only captures of outer locals (borrowed by sortBy/update, saved by Heap.by with Copy snapshots and owned moves); `sortBy` is a stable sort whose closure says whether `a` goes before `b`, including `a.totalCmp(b) == .Less`; `Map[K, int/bool/byte].update` for supported keys starts a missing key at `init` and then applies the closure; first-class stored/returned/passed-by-name closure values and bodies that redeclare an outer captured name are U0001 |
+| Closures | Closure literals `(a, b) => expr`, `(a: T) => { ... }` as the argument of `v.sortBy(...)`, `m.update(key, init, ...)` and `Heap.by`; typed or untyped parameters, expression or block bodies, read-only captures of outer locals (borrowed by sortBy/update, saved by Heap.by with Copy snapshots and owned moves); `sortBy` is a stable sort whose closure says whether `a` goes before `b`, including `a.totalCmp(b) == .Less`; `Map[K, int/bool/byte].update` for supported keys starts a missing key at `init` and then applies the closure; first-class stored/returned/passed-by-name closure values remain U0001; local and captured-name shadowing follow the separate rules below |
 | Comparison protocols | Explicit `Eq`/`Ord` on non-generic structs and enums, checked `eq`/`cmp` signatures, comparison operators, generic Eq/Ord function bounds and stable `Vec[T].sort()` for user Ord; `Self` in method parameter, result and local type annotations; builtin Ordering has `.Less`, `.Equal`, `.Greater`, equality, match and display; generic protocol declarations remain U0001 |
-| User interfaces | Nominal method sets on non-generic structs/enums, concrete Box erasure to `Box[I]`, readonly/inout/sink dynamic self, owned/inout arguments, borrowed/Box/Result returns, Vec/Optional/Map composition, container clone/drop, qualified public modules and ordinary generic `T: I` function bounds; Send/Sync capability combinations and concurrency remain U0001 |
+| User interfaces | Nominal method sets on non-generic structs/enums, concrete Box erasure to `Box[I]`, readonly/inout/sink dynamic self, owned/inout arguments, borrowed/Box/Result returns, Vec/Optional/Map composition, container clone/drop, qualified public modules and ordinary generic `T: I` function bounds; dynamic Send/Sync capability combinations remain U0001 |
+| Scoped threads | scope-owned thread records, named-function spawn, inferred linear Join, structural Send/Sync, scope-pinned borrowed arguments and whole output statement locking; the detailed retained thread boundaries are listed under threads78 |
 | Results | User-function `T ! E` and complete Results from the ten supported fallible standard calls; contextual `ok(value)`/`err(error)`, implicit success wrapping, `try`, terminating `catch name { ... }`/`catch _ { ... }`; standard Error/Utf8Error and supported owned String/Vec/Map/Set/struct payloads, with cleanup on propagation |
 | Optionals | `?T` for int/byte/bool/String/named types/flat tuples including String; some/none/wrapping, tag queries, lazy coalesce and terminating fallbacks; if-let borrows an existing owned payload or moves a temporary payload; while-let supports temporary owning Optional values; nested match shares the enum/Result pattern checker |
 | Read-only slices | Supported element slices, including owned structs and flat tuples such as (String, int); range slices `v[a..b]` of vectors, slices and `os.args()` (also bound to locals); Vec-to-slice borrowing (also an annotated local `let s: []T = v` that keeps `v` borrowed while `s` is used), `s.toVec()` for Copy elements, read-only traversal and indexed access; direct owned-struct slice parameters support inferred aliases and alias chains, while persistent String-element aliases remain U0001 |
@@ -1103,7 +1104,7 @@ The separate map-key pool and helper identities preserve existing String, str
 and integer helper names and generated C.
 
 The unchanged `run_arena_drops.yv` is now accepted and executable. `run_arena.yv`
-still requires scoped threads; its Rc dependency is delivered in shared77.
+uses scoped threads delivered in threads78 and Rc delivered in shared77.
 The 40 new contracts are in `tests/arenaid76/`; final
 validation and platform results are recorded in
 [the delivery index](../compiler/validation/arenaid76-delivery-2026-12-03.json).
@@ -1162,8 +1163,81 @@ historical copies are the complete-program targets. Contracts are in
 `tests/shared77/`; frozen source identities, final validation and platform
 results are recorded in
 [the delivery index](../compiler/validation/shared77-delivery-2026-12-04.json).
-Rust stage0 and the runtime remain unchanged. Scoped threads, Channel and
-dynamic Send/Sync capability combinations are subsequent increments.
+Rust stage0 and the runtime remain unchanged. Scoped threads are delivered in
+threads78 below; Channel and dynamic Send/Sync capability combinations remain.
+
+### Scoped threads and structural capabilities (phase B batch 19, threads78)
+
+`scope { ... }` owns every thread record created by `spawn function(args)` in
+its body. Named ordinary and generic functions, including exported module
+functions, use the existing call argument evaluation and instantiation rules.
+Arguments are evaluated once, from left to right, before allocating the typed
+argument package and launching its worker. Sink arguments transfer ownership
+into the worker; ordinary arguments borrow their owners. An early `try` exit
+while evaluating a later argument cleans earlier temporaries.
+
+The hidden scope owner is declared before body locals. Normal completion,
+return, `try`, break and continue clean those locals, wait for all remaining
+workers, drop unclaimed results and release every record before outer borrowed
+owners are destroyed. The existing runtime first waits for all workers, then
+drops unclaimed results in spawn order. A directly bound inferred Join supports
+one `join()` call: it waits and transfers the result, with E0402 on a second use.
+The record remains owned by Scope after its result is taken. Join annotations,
+explicit generic spawn arguments,
+moving an existing Join, and indirect/grouped/temporary join receivers retain
+the frozen stage0 U0001 boundaries.
+
+| Boundary | Capability or lifetime requirement |
+| --- | --- |
+| Sink arguments | Send, preserving actual sources of any admitted borrowed contents |
+| Ordinary arguments | Sync, with borrowed owners declared before the receiving scope |
+| Results | Send and no borrowed contents |
+| `Id[T]` | Send and Sync independently of its phantom T |
+| `Arc[T]` | T must be both Send and Sync |
+| `Mutex[T]` | T must be Send |
+| Slice and read-only reference | The referenced element must be Sync |
+| Rc, Guard, Join and Scope | Neither Send nor Sync |
+
+Containers, tuples, results and nominal fields recursively preserve the relevant
+capability; Map/Set checks use full key and value identity. Recursive nominal
+proofs track complete Type and capability together. Heap comparator environments
+remain U0001 when crossing a thread boundary, including nested Heap values.
+Mutable-reference arguments retain the frozen pre-capability U0001 check.
+Borrowed aggregate fields remain forbidden by their existing type rules;
+read-only references cannot be used to recover or move an exclusive reference.
+Generic Send/Sync bounds, Atomic, arbitrary method/closure/function-value spawn,
+Channel and dynamic interface capability suffixes remain outside this increment.
+
+Spawn loans are stored on the hidden scope owner and stay live until that
+scope ends, including after an explicit `join()`, across branches and through
+loop replay. Conflicting moves or writes report E0102. Temporary owners and
+owners declared inside the receiving scope report E0705. Copy descriptors and
+owned containers of borrowed text retain their actual text sources; moving a
+`Vec[str]` into a worker does not pin the moved vector slot itself.
+
+Programs containing spawn evaluate every output operand before acquiring
+`yv_out_lock`, then hold the lock for the complete print/println/eprintln
+statement. User code in output operands can spawn, join or print without being
+executed under that lock. Programs without spawn retain their previous C output.
+Scopes inside lifted callbacks use the same rules: the callback inherits the
+program's output locking mode, and its worker helpers are emitted before callback
+definitions. Both synchronous sortBy and saved Heap comparators can contain
+their own scope and named-function spawn.
+
+The complete `run_collections` original also exposed a saved Heap capture
+false positive after its former scope blocker was removed. A top-level local
+binding now hides an outer name only after its initializer finishes; later
+references use the local and do not move an unrelated outer owned value into
+the Heap. An actual outer capture used before that declaration or in its
+initializer retains the frozen E0011 redeclaration error. General sortBy/update
+capture-name shadowing and unproven nested rebinding keep their prior boundary.
+
+Contracts are in `tests/threads78/`. The original complete-program targets include
+`run_threads`, `run_arena`, `run_arena_resources`, `run_arena_sync`,
+`run_collections`, the Arena module graph and the frozen T06 programs.
+Source identities, final Core, original execution and platform results are in
+[the delivery index](../compiler/validation/threads78-delivery-2026-12-04.json).
+Rust stage0 and the runtime remain unchanged.
 
 ### Methods of generic structs (phase B batch 15, genericmethods74)
 
@@ -1381,8 +1455,7 @@ are E0014, and mutation through a temporary `if let x = values.pop()` binding is
 U0001. A named writable Optional may instead provide a mutable pattern borrow.
 Ordinary methods of generic structs are provided by genericmethods74 above.
 Generic type protocol declarations, methods with their own type parameters,
-Send/Sync capability combinations such as `Box[I + Send]`, and concurrency
-remain U0001.
+dynamic Send/Sync capability combinations such as `Box[I + Send]` remain U0001.
 
 The compact contract in `tests/interface72/` has eleven run cases, seventeen
 reject cases and one shared-unsupported clone case. It covers enum dispatch,
@@ -1764,8 +1837,11 @@ a saved environment; a capture carrying any borrow is E0307. The closure cannot 
 (E0014), move an owned capture out (E0401) or use one that was already moved
 (E0402). The vector being sorted, or the map being updated, is exclusively
 borrowed while the closure runs, so naming it inside the closure is E0102.
-A closure that redeclares a captured name in its own body (`let q = ...` with
-an outer `q`) is U0001 here; stage0 accepts it.
+General sortBy/update callbacks conservatively reject same-name local bindings
+as U0001 even when stage0 accepts a local-only use. Saved Heap callbacks exclude
+references after a completed top-level local binding from outer captures;
+truly capturing that name before redeclaring it reports E0011. Nested rebinding
+outside this proven case retains U0001.
 
 `v.sortBy(closure)` needs a mutable place (E0014 otherwise, E0402 after a move,
 E0102 or E0403 with live loans or reservations), one argument (E0012) and a
@@ -2176,7 +2252,7 @@ The principal remaining U0001 boundaries are:
 | Tuples and aggregate layout | Nested or borrowed/container/Optional tuple elements, owned named tuple elements, tuple fields/Result combinations and destructuring outside their admitted shapes; aggregate fields with Optional/Tuple/Result payloads retain their separate limits; Deque/Heap element and field ownership is supported |
 | Owning Optionals | Vec/Map/Set/borrowed-str/unit payloads and other compositions retain their separately documented boundaries; inferred named aliases of an existing owning payload and while-let over an existing owning Optional; Deque/Heap payload ownership follows collections73 |
 | Collections and callbacks | Deque/Heap APIs not provided by stage0, Heap clone/default and Deque default; first-class stored/returned/passed-by-name closure values, closures as arguments of anything but `sortBy`/`Map.update`/`Heap.by`, redeclaring an outer captured name inside a closure, and separately documented Map.update limits; saved Heap captures carrying borrows are E0307 |
-| Broader language | Other collection APIs, imports after other items, Result fields/nesting, direct standard Error/Utf8Error Vec/Optional/tuple storage, qualified standard-error payload construction, arrow catch, method-owned type parameters and static calls on generic owners, generic structs declaring protocols, payload-less enum Drop, Send/Sync capability combinations and concurrency |
+| Broader language | Other collection APIs, imports after other items, Result fields/nesting, direct standard Error/Utf8Error Vec/Optional/tuple storage, qualified standard-error payload construction, arrow catch, method-owned type parameters and static calls on generic owners, generic structs declaring protocols, payload-less enum Drop, dynamic Send/Sync capability combinations and Channel; scope/spawn/inferred Join are supported with the boundaries above |
 | Text and numerics | Interpolation outside direct output/format arguments and format specifiers other than `:.N` on floats; integers, floats, radix literals, supported separators and Ordering/totalCmp are implemented; Ordering Ord retains the frozen-reference discrepancy described above |
 | Maps and Sets | Bool keys, Map values that carry borrows, `Map.update` on owned or float values, and inserting borrowed keys through stored exclusive-reference collection descriptors. String/str/integer/Id keys, generic key substitution, nonempty Map literals and mutable Map value iteration are supported; mutable Set iteration is E0103 |
 
@@ -2230,11 +2306,13 @@ are delivered in collections73; ordinary methods of generic structs are delivere
 in genericmethods74. mapviews75 adds borrowed text keys, nonempty Map literals,
 owned tuple slices and indexed user inout methods. arenaid76 adds Arena lifecycle,
 generational Ids and complete Map/Set key identity. shared77 adds Rc/Arc ownership,
-Mutex/Guard operations and lexical lock cleanup. Remaining work includes
+Mutex/Guard operations and lexical lock cleanup. threads78 adds scope/spawn,
+inferred linear Join, structural Send/Sync and whole output statement locking.
+Remaining work includes
 payload-less enum Drop and the separately documented container,
 Map/Set and reference boundaries. Method-owned
 type parameters, static calls on generic owners, generic type protocol
-declarations, Send/Sync capability combinations, scoped threads and Channel remain U0001.
+declarations, dynamic Send/Sync capability combinations and Channel remain U0001.
 Select the next increment from the unchanged original programs and measure its
 actual acceptance gain, including any second blocker exposed after a first
 blocker is removed.

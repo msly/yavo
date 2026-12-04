@@ -1,0 +1,5 @@
+use threads78_worker
+fn main() { scope {
+    let h = spawn threads78_worker.add(3)
+    println(h.join())
+} }

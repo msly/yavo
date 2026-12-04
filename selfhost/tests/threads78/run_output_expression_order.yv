@@ -1,0 +1,5 @@
+fn speak() { println("worker") }
+fn calculate() -> int { scope { spawn speak() }
+    return 5
+}
+fn main() { println("value:${calculate()}") }

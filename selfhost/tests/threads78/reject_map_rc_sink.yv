@@ -1,0 +1,4 @@
+fn send(x: sink Map[int,Rc[int]]) {}
+fn main() { var x: Map[int,Rc[int]] = [:]
+ x.set(1, Rc(1))
+ scope { spawn send(x) } }

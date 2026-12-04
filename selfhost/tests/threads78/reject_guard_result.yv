@@ -1,0 +1,4 @@
+use std/sync
+fn lock(m: Mutex[int]) -> Guard[int] of m { return m.lock() }
+fn main() { let m = Mutex(1)
+ scope { let _h = spawn lock(m) } }

@@ -1,0 +1,18 @@
+fn owned(s: sink String) -> String { var out = s
+    out.push("!")
+    return out
+}
+fn size(s: String) -> int { return s.len() }
+fn sum(a: int, b: int) -> int { return a + b }
+fn mark(n: int) -> int { println("arg ${n}")
+    return n
+}
+fn main() {
+    let text = "hello".toString()
+    scope {
+        let a = spawn owned("work".toString())
+        let b = spawn size(text)
+        let c = spawn sum(mark(2), mark(3))
+        println("${a.join()} ${b.join()} ${c.join()}")
+    }
+}

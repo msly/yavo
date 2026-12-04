@@ -1,0 +1,4 @@
+fn send(x: sink Vec[str]) {}
+fn main() { scope { let x = "one two".toString()
+ let parts = x.fields()
+ spawn send(parts) } }

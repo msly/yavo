@@ -1,0 +1,12 @@
+struct Item: Drop {
+    name: String
+    fn drop(inout self) { println("drop ${self.name}") }
+}
+fn make(name: str) -> Item { return Item{name: name.toString()} }
+fn main() {
+    scope {
+        let _ = spawn make("wildcard")
+        spawn make("statement")
+    }
+    println("done")
+}
