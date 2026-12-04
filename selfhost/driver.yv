@@ -2,12 +2,13 @@ use std/{fs, os, process}
 use support
 use runtime_source
 
-// Native, uncached back-end driver. All front-end work finishes before this
-// module creates a unique directory. Every path after creation reaches cleanup.
+// The uncached driver always runs the host's pinned Zig. An explicit build
+// target controls its code generation, output name and debug side files.
 pub struct BuildOptions {
     input: String
     output: String
     cOutput: String
+    target: String
     runMode: bool
     releaseMode: bool
     jsonMode: bool
@@ -37,7 +38,48 @@ fn joinPath(parent: str, name: str) -> String {
     return result
 }
 
-fn defaultOutput(input: str) -> String {
+fn supportedTarget(target: str) -> bool {
+    return target == "x86_64-linux-musl" || target == "aarch64-linux-musl" ||
+        target == "x86_64-windows-gnu" || target == "aarch64-windows-gnu" ||
+        target == "x86_64-macos" || target == "aarch64-macos"
+}
+
+fn windowsOutput(target: str) -> bool {
+    if target.len() == 0 { return os.host().endsWith("-windows") }
+    return target.endsWith("-windows-gnu")
+}
+
+// The host parses paths, including paths used to produce a foreign binary.
+fn basenameStart(path: str, windowsHost: bool) -> int {
+    var start = 0
+    if windowsHost && path.len() > 1 && path[1] == ':' { start = 2 }
+    for i in start..path.len() {
+        if path[i] == '/' || (windowsHost && path[i] == '\\') { start = i + 1 }
+    }
+    return start
+}
+
+fn stemLength(name: str) -> int {
+    var i = name.len()
+    while i > 1 {
+        i -= 1
+        if name[i] == '.' { return i }
+    }
+    return name.len()
+}
+
+fn defaultOutput(input: str, target: str) -> String {
+    if target.len() > 0 {
+        // Match stage0's file_stem followed by set_extension for Windows.
+        let start = basenameStart(input, os.host().endsWith("-windows"))
+        let name = input[start..input.len()]
+        let stem = name[0..stemLength(name)]
+        if windowsOutput(target) && stem != "." && stem != ".." {
+            return support.join2(stem[0..stemLength(stem)], ".exe")
+        }
+        return stem.toString()
+    }
+    // Preserve the original native default for invocations without --target.
     var start = 0
     for i in 0..input.len() {
         if input[i] == '/' || input[i] == '\\' { start = i + 1 }
@@ -53,6 +95,7 @@ pub fn parse(args: []str) -> BuildOptions ! DriverFailure {
     var input = String{}
     var output = String{}
     var cOutput = String{}
+    var target = String{}
     var hasInput = false
     var hasOutput = false
     var releaseMode = false
@@ -79,7 +122,14 @@ pub fn parse(args: []str) -> BuildOptions ! DriverFailure {
             output = args[i].toString()
             hasOutput = true
         } else if argument == "--target" {
-            return err(failure(2, "build/run does not support --target yet; this driver is native-only"))
+            if runMode { return err(failure(2, "run does not support --target; use build --target")) }
+            if target.len() > 0 { return err(failure(2, "duplicate --target")) }
+            i += 1
+            if i >= args.len() { return err(failure(2, "--target needs a target name")) }
+            let name = args[i]
+            if name.len() == 0 { return err(failure(2, "target name must not be empty")) }
+            if !supportedTarget(name) { return err(failure(2, support.join2("unknown target: ", name))) }
+            target = name.toString()
         } else if argument == "--emit-c" {
             if runMode { return err(failure(2, "run does not support --emit-c; use build --emit-c or the emit-c command")) }
             if cOutput.len() > 0 { return err(failure(2, "duplicate --emit-c")) }
@@ -101,9 +151,9 @@ pub fn parse(args: []str) -> BuildOptions ! DriverFailure {
         i += 1
     }
     if !hasInput { return err(failure(2, "missing input file")) }
-    if !runMode && !hasOutput { output = defaultOutput(input) }
+    if !runMode && !hasOutput { output = defaultOutput(input, target) }
     return ok(BuildOptions{
-        input: input, output: output, cOutput: cOutput, runMode: runMode,
+        input: input, output: output, cOutput: cOutput, target: target, runMode: runMode,
         releaseMode: releaseMode, jsonMode: jsonMode, argumentStart: argumentStart
     })
 }
@@ -206,6 +256,10 @@ fn buildInside(options: BuildOptions, generated: str, source: str, directory: st
     compilerArgs.push("cc".toString())
     compilerArgs.push("-std=c17".toString())
     compilerArgs.push("-fno-strict-aliasing".toString())
+    if options.target.len() > 0 {
+        compilerArgs.push("-target".toString())
+        compilerArgs.push(options.target.clone())
+    }
     // Allocation checking is a presence-based test hook in stage0 as well.
     // NUL cannot occur in an actual environment value.
     let allocCheck = os.env("YAVO_ALLOC_CHECK", "\0") catch _ {
@@ -260,17 +314,8 @@ fn protectSources(output: str, sources: []String) -> () ! DriverFailure {
 // Zig's Windows Debug linker replaces the last extension of the basename.
 // A leading dot belongs to the stem; dots in parent directories are irrelevant.
 fn windowsPdb(output: str) -> String {
-    var base = 0
-    if output.len() > 1 && output[1] == ':' { base = 2 }
-    var end = output.len()
-    for i in base..output.len() {
-        if output[i] == '/' || output[i] == '\\' {
-            base = i + 1
-            end = output.len()
-        } else if output[i] == '.' && i > base {
-            end = i
-        }
-    }
+    let base = basenameStart(output, os.host().endsWith("-windows"))
+    let end = base + stemLength(output[base..output.len()])
     return support.join2(output[0..end], ".pdb")
 }
 
@@ -280,6 +325,38 @@ fn requireDistinct(first: str, second: str, message: str) -> () ! DriverFailure 
         return err(failure(3, "cannot inspect output identity"))
     }
     if same { return err(failure(2, message)) }
+    return ok(())
+}
+
+// A POSIX directory can use either case-sensitive or case-insensitive lookup.
+// Probe the directory entry itself, so the test uses the output's parent and
+// never creates a caller-specified program or PDB merely to check its spelling.
+fn caseInsensitiveParent(output: str) -> bool ! DriverFailure {
+    let base = basenameStart(output, false)
+    var parent = ".".toString()
+    if base > 0 { parent = output[0..base].toString() }
+    let probe = fs.tempDir(parent, "yavo-case-") catch _ {
+        return err(failure(3, "cannot inspect output identity"))
+    }
+    let start = basenameStart(probe, false)
+    let alias = support.join3(probe[0..start], "Y", probe[start + 1..probe.len()])
+    let inspection = fs.sameFile(probe, alias)
+    fs.removeDir(probe) catch _ { return err(failure(3, "cannot remove output identity probe")) }
+    let same = inspection catch _ { return err(failure(3, "cannot inspect output identity")) }
+    return ok(same)
+}
+
+fn protectDebugOutput(output: str, pdb: str) -> () ! DriverFailure {
+    let message = "refusing to use the same file for executable and debug symbols"
+    try requireDistinct(output, pdb, message)
+    if os.host().endsWith("-windows") {
+        // Win32 also normalizes trailing spaces and dots.
+        var end = output.len()
+        while end > 0 && (output[end - 1] == ' ' || output[end - 1] == '.') { end -= 1 }
+        if output[0..end].toLower() == pdb.toLower() { return err(failure(2, message)) }
+    } else if output.toLower() == pdb.toLower() {
+        if try caseInsensitiveParent(output) { return err(failure(2, message)) }
+    }
     return ok(())
 }
 
@@ -293,19 +370,14 @@ fn protectCOutput(cOutput: str, executable: str, pdb: str) -> () ! DriverFailure
 
 fn prepareOutputs(options: BuildOptions, generated: str, sources: []String) -> () ! DriverFailure {
     try protectSources(options.output, sources)
-    if options.cOutput.len() == 0 { return ok(()) }
+    if options.cOutput.len() == 0 && options.target.len() == 0 { return ok(()) }
     var pdb = String{}
-    if !options.releaseMode && os.host().endsWith("-windows") {
+    if !options.releaseMode && windowsOutput(options.target) {
         pdb = windowsPdb(options.output)
         try protectSources(pdb, sources)
-        let message = "refusing to use the same file for executable and debug symbols"
-        // Both names may still be missing. Account for case and Win32's
-        // trailing space/dot handling before removing an existing program.
-        var end = options.output.len()
-        while end > 0 && (options.output[end - 1] == ' ' || options.output[end - 1] == '.') { end -= 1 }
-        if options.output[0..end].toLower() == pdb.toLower() { return err(failure(2, message)) }
-        try requireDistinct(options.output, pdb, message)
+        try protectDebugOutput(options.output, pdb)
     }
+    if options.cOutput.len() == 0 { return ok(()) }
     try protectCOutput(options.cOutput, options.output, pdb)
     fs.writeNewText(options.cOutput, generated) catch _ {
         return err(failure(3, "cannot write output"))

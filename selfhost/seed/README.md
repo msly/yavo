@@ -38,7 +38,7 @@ and runs the three example applications with the new compiler.
 | --- | --- | --- |
 | `check <f.yv> [--emit-c out.c] [--json \| --json-diagnostics]` | yes | |
 | `emit-c <f.yv> -o <out.c>` | yes | |
-| `build <f.yv> [--emit-c out.c] [-o out] [--release] [--json \| --json-diagnostics]` | yes, native target only | `--target` |
+| `build <f.yv> [--target name] [--emit-c out.c] [-o out] [--release] [--json \| --json-diagnostics]` | yes, six explicit targets | |
 | `run <f.yv> [--release] [--json \| --json-diagnostics] [-- args]` | yes | `--target` |
 | `fix`, `verify`, `allocations`, `toolchain install` | no | yes |
 
@@ -49,7 +49,9 @@ contains a successful frontend JSON document. [Check export contract](../README.
 
 `build/seed/yavo build main.yv --emit-c main.c -o app` exports the C used for
 the native program. The C must have a fresh path and survives backend failure.
-Windows Debug also checks the PDB path for collisions.
+Windows Debug also checks the PDB path for collisions. Use
+`--target x86_64-windows-gnu` to produce a Windows executable from another host.
+[Supported target names](../README.md#explicit-build-targets).
 [Native build export](../README.md#export-c-during-native-build).
 
 Build/run JSON uses the same first-error frontend schema and source snapshots as

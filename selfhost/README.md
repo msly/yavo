@@ -9,6 +9,10 @@ compiles the same files to stage2 C; stage2 compiles them again to stage3 C.
 Stage2/stage3 C and binaries are byte-identical. No selfhost stage delegates an
 input back to Rust.
 
+**Phase B batch 25, buildtarget84 (2026-12-04).** Build accepts six explicit
+[targets](#explicit-build-targets) on the same installed Zig. The target selects
+the binary format, architecture and default executable name.
+
 **Phase B batch 24, buildemit83 (2026-12-04).** Native build accepts
 `--emit-c OUTPUT` and retains the exported C if the backend fails. The
 [build contract](#export-c-during-native-build) describes output conflicts.
@@ -642,7 +646,7 @@ The command forms are:
 | --- | --- |
 | Check | `check <input.yv> [--emit-c <output.c>] [--json \| --json-diagnostics]` (options may precede the input) |
 | Emit C | `emit-c <input.yv> -o <output.c>` |
-| Native build | `build <input.yv> [--emit-c <output.c>] [-o <output>] [--release] [--json \| --json-diagnostics]` |
+| Build | `build <input.yv> [--target <name>] [--emit-c <output.c>] [-o <output>] [--release] [--json \| --json-diagnostics]` |
 | Native run | `run <input.yv> [--release] [--json \| --json-diagnostics] [-- <program arguments>...]` |
 
 ### Structured check diagnostics
@@ -701,6 +705,32 @@ module. A failure after creation can leave a partial new file. Standalone
 `emit-c INPUT -o INPUT` keeps its earlier same-string guard and exits 2.
 [Acceptance contract](tests/driveremit82/CONTRACT.md).
 
+### Explicit build targets
+
+```sh
+build/seed/yavo build main.yv --target aarch64-linux-musl --release --emit-c main.c
+```
+
+| Target OS | x86-64 | arm64 |
+| --- | --- | --- |
+| Linux | `x86_64-linux-musl` | `aarch64-linux-musl` |
+| Windows | `x86_64-windows-gnu` | `aarch64-windows-gnu` |
+| macOS | `x86_64-macos` | `aarch64-macos` |
+
+Use one exact target name. Unknown, empty, missing or duplicate targets exit 2
+before source I/O. The host selects the installed Zig. The driver sends the
+target to `zig cc -target` for both Debug and Release. The generated C for a
+given input spelling stays identical across all targets. The frontend JSON and
+exclusive C export follow the [build export contract](#export-c-during-native-build).
+
+An explicit target uses the source basename with its last extension removed.
+Windows targets then set the extension to `.exe`. For `lib/task.test.yv` the
+defaults are `task.exe` on a Windows target and `task.test` on a Linux or macOS
+target. An explicit `-o` supplies the actual output name on any host. Windows
+Debug also reserves the PDB that the linker writes beside the executable,
+including when cross-compiling and when building without a C export.
+[Acceptance contract](tests/buildtarget84/CONTRACT.md).
+
 ### Export C during native build
 
 ```sh
@@ -720,7 +750,7 @@ a literal path. An empty or missing operand exits 2.
 | Identity check after export | Creating the C can reveal an alias between previously missing paths. A detected conflict exits 2 and preserves the complete C. |
 | Native build | Toolchain configuration, temporary-file, launch or compiler failures preserve the completed C. Once the driver starts replacing the program, the previous executable may be gone or a partial output may exist. Reusing the C path exits 3 before another link attempt. |
 
-On Windows, Debug builds also write a PDB beside the program. In dual-output
+Debug builds for Windows also write a PDB beside the program. In dual-output
 mode, build checks the inferred PDB against the export, executable and loaded
 sources. Windows Release accepts a fresh C export at the usual PDB path.
 In JSON mode the success document describes the frontend. Use the command's
@@ -767,9 +797,9 @@ are opaque, including empty strings and option-like values; `run` rejects `-o`.
 The two JSON spellings are mutually exclusive, and either spelling repeated is
 a usage error. Build's `-o` consumes its next argument literally, including
 `--json`; JSON-looking arguments after run's `--` are program arguments.
-Build's default output is the input basename with a trailing `.yv` removed
+With no explicit target, build's default output is the input basename with a trailing `.yv` removed
 (a basename exactly `.yv` is preserved), with `.exe` appended on Windows.
-`--target` remains outside the native driver. Run forwards arguments after
+Run accepts native builds only. It forwards arguments after
 `--` literally and rejects `--emit-c` among its own options.
 
 `emit-c` retains exclusive creation through `fs.writeNewText`: an existing
@@ -2573,8 +2603,8 @@ one-way erasure and interface/thread/container combinations. Driverjson81 adds
 frontend JSON diagnostics to native build/run while retaining opaque run arguments,
 source snapshots, output protection and the existing process/cleanup rules.
 Driveremit82 adds optional C export to check. Buildemit83 extends native build
-with two persistent outputs. The next planned increment covers explicit
-[build targets](../docs/buildemit83-next-target.md).
+with two persistent outputs. Buildtarget84 supports six explicit build targets.
+The next increment covers [host-matching run targets](../docs/buildtarget84-next-run.md).
 Remaining work includes
 payload-less enum Drop and the separately documented container,
 Map/Set and reference boundaries. Method-owned
@@ -2597,7 +2627,7 @@ measured on the unchanged originals. See the
 stage0 Match-result escaping/local-owner/wrong-parameter-source examples remain
 reference-side loan-propagation issues.
 
-Broader semantics, richer diagnostics, cross targets, cache/PCH, toolchain
+Broader semantics, richer diagnostics, explicit run targets, cache/PCH, toolchain
 installation and remaining fix/verify/tool entrypoints must satisfy
 [their exit criteria](../docs/sh3-roadmap.md) before selfhost becomes the daily
 default. Routine batches use Core; Full escalation follows the

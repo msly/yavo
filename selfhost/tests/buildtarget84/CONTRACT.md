@@ -1,0 +1,11 @@
+# Explicit build targets
+
+The contract is frozen against 865ce8a71675b62484df686e4ff870ffd2bff67b. The target vocabulary and flag order come from compiler/src/toolchain.rs. The executable name for an explicit target uses the source file stem. A Windows target replaces the stem's last extension with .exe. An explicit -o is literal. An omitted target keeps the previous host naming and omits Zig's -target flag.
+
+The diagnostic stream for invalid build/run options starts with the manifest message and usage. A target error precedes root reads, JSON, persistent output and backend invocation. After the run delimiter the same words are program arguments. Successful frontend JSON and persistent C use the same pre-existing source and C identities as driveremit82, independent of target. Windows Debug sidefiles are protected according to the selected target and the host output directory's path and case rules.
+
+Each stage records the locked host Zig invocation through the driver49 native probe and builds one real program for the matching target. Linux x86_64 stage2 also builds the other five real targets. Independent header checks require 64-bit executable ELF, PE32+ or Mach-O and the matching CPU machine field. Each produced binary, exported C and any Debug PDB has a recorded size and SHA-256. Only a matching OS and CPU are executed, with exact status and output. Inspection alone is recorded for each foreign target. Candidate runs are preliminary. Formal runs require both producers bound to an independently completed bootstrap.
+
+The 44 cases in cases.json comprise 38 CLI, backend and filesystem cases and six real-target cases. Two filesystem cases use POSIX path spellings. After selection, the Linux x86_64 gate runs 39 stage1 and 44 stage2 rows. macOS runs 39 per producer and Windows runs 37 per producer.
+
+The source-export row was corrected after replaying the frozen prior stage2. With the diamond module source, build --json main.yv -o app --emit-c left.yv exits 3 with cannot write output and preserves the imported source. The existing exclusive-create rule applies to C exports, while an executable alias of a source exits 2. The CLI case count and compiler inputs are unchanged.

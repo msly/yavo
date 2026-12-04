@@ -237,6 +237,20 @@ retains its exact 45-byte source and case ID, requires real build plus stdout
 `1.5\n`, and records identical C from the preceding and current selfhost compilers.
 The initial failed replay remains in the delivery evidence.
 
+## Explicit build targets (phase B batch 25, buildtarget84)
+
+```sh
+python3 tools/ci/selfhost_buildtarget.py --check-contract
+python3 tools/ci/selfhost_buildtarget.py --bootstrap-output compiler/target/ci/selfhost
+```
+
+Each Native job exercises the six target spellings on its actual stage1 and stage2
+and executes a program built for its own OS and architecture. Linux x86-64 also
+uses stage2 and the pinned Zig to produce the complete six-target matrix. The
+gate reads the machine field from each ELF, PE or Mach-O binary. The packaged
+receipt distinguishes inspected artifacts from executed programs.
+[Contract](../../selfhost/tests/buildtarget84/CONTRACT.md).
+
 ## Build with C export (phase B batch 24, buildemit83)
 
 ```sh

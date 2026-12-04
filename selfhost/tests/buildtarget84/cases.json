@@ -1,0 +1,692 @@
+{
+  "schema": "yavo-buildtarget84-cases/1",
+  "baseline": "865ce8a71675b62484df686e4ff870ffd2bff67b",
+  "targets": [
+    "x86_64-linux-musl",
+    "aarch64-linux-musl",
+    "x86_64-windows-gnu",
+    "aarch64-windows-gnu",
+    "x86_64-macos",
+    "aarch64-macos"
+  ],
+  "source": "success_bfs_diamond",
+  "product": {
+    "bytes": 1329,
+    "sha256": "a0971176cef70209400db0f43b1bad0fd71e2154f894223a618fc459fb464235"
+  },
+  "cases": [
+    {
+      "id": "argv_x86_64_linux_musl",
+      "kind": "probe",
+      "args": [
+        "build",
+        "multi.part.yv",
+        "--target",
+        "x86_64-linux-musl"
+      ],
+      "target": "x86_64-linux-musl",
+      "program": "multi.part",
+      "multi": true
+    },
+    {
+      "id": "argv_aarch64_linux_musl",
+      "kind": "probe",
+      "args": [
+        "build",
+        "--release",
+        "--target",
+        "aarch64-linux-musl",
+        "multi.part.yv"
+      ],
+      "target": "aarch64-linux-musl",
+      "program": "multi.part",
+      "multi": true
+    },
+    {
+      "id": "argv_x86_64_windows_gnu",
+      "kind": "probe",
+      "args": [
+        "build",
+        "multi.part.yv",
+        "--target",
+        "x86_64-windows-gnu"
+      ],
+      "target": "x86_64-windows-gnu",
+      "program": "multi.exe",
+      "multi": true
+    },
+    {
+      "id": "argv_aarch64_windows_gnu",
+      "kind": "probe",
+      "args": [
+        "build",
+        "--release",
+        "--target",
+        "aarch64-windows-gnu",
+        "multi.part.yv"
+      ],
+      "target": "aarch64-windows-gnu",
+      "program": "multi.exe",
+      "multi": true
+    },
+    {
+      "id": "argv_x86_64_macos",
+      "kind": "probe",
+      "args": [
+        "build",
+        "multi.part.yv",
+        "--target",
+        "x86_64-macos"
+      ],
+      "target": "x86_64-macos",
+      "program": "multi.part",
+      "multi": true
+    },
+    {
+      "id": "argv_aarch64_macos",
+      "kind": "probe",
+      "args": [
+        "build",
+        "--release",
+        "--target",
+        "aarch64-macos",
+        "multi.part.yv"
+      ],
+      "target": "aarch64-macos",
+      "program": "multi.part",
+      "multi": true
+    },
+    {
+      "id": "argv_explicit_output",
+      "kind": "probe",
+      "args": [
+        "build",
+        "--json",
+        "-o",
+        "out file.bin",
+        "main.yv",
+        "--target",
+        "x86_64-windows-gnu",
+        "--emit-c",
+        "side.c"
+      ],
+      "target": "x86_64-windows-gnu",
+      "program": "out file.bin",
+      "export": "side.c"
+    },
+    {
+      "id": "argv_no_target",
+      "kind": "probe",
+      "args": [
+        "build",
+        "multi.part.yv"
+      ],
+      "multi": true,
+      "program": "multi.part@exe"
+    },
+    {
+      "id": "usage_missing",
+      "kind": "usage",
+      "args": [
+        "build",
+        "--json",
+        "unreadable.yv",
+        "--target"
+      ],
+      "diagnostic": "--target needs a target name"
+    },
+    {
+      "id": "usage_empty",
+      "kind": "usage",
+      "args": [
+        "build",
+        "unreadable.yv",
+        "--target",
+        ""
+      ],
+      "diagnostic": "target name must not be empty"
+    },
+    {
+      "id": "usage_unknown",
+      "kind": "usage",
+      "args": [
+        "build",
+        "--emit-c",
+        "side.c",
+        "unreadable.yv",
+        "--target",
+        "wasm32-wasi"
+      ],
+      "diagnostic": "unknown target: wasm32-wasi"
+    },
+    {
+      "id": "usage_partial",
+      "kind": "usage",
+      "args": [
+        "build",
+        "unreadable.yv",
+        "--target",
+        "x86_64-linux"
+      ],
+      "diagnostic": "unknown target: x86_64-linux"
+    },
+    {
+      "id": "usage_case",
+      "kind": "usage",
+      "args": [
+        "build",
+        "unreadable.yv",
+        "--target",
+        "AARCH64-MACOS"
+      ],
+      "diagnostic": "unknown target: AARCH64-MACOS"
+    },
+    {
+      "id": "usage_flag_operand",
+      "kind": "usage",
+      "args": [
+        "build",
+        "unreadable.yv",
+        "--target",
+        "--release"
+      ],
+      "diagnostic": "unknown target: --release"
+    },
+    {
+      "id": "usage_repeat",
+      "kind": "usage",
+      "args": [
+        "build",
+        "--target",
+        "x86_64-linux-musl",
+        "unreadable.yv",
+        "--target",
+        "x86_64-windows-gnu"
+      ],
+      "diagnostic": "duplicate --target"
+    },
+    {
+      "id": "usage_repeat_missing",
+      "kind": "usage",
+      "args": [
+        "build",
+        "--target",
+        "x86_64-linux-musl",
+        "unreadable.yv",
+        "--target"
+      ],
+      "diagnostic": "duplicate --target"
+    },
+    {
+      "id": "usage_run",
+      "kind": "usage",
+      "args": [
+        "run",
+        "unreadable.yv",
+        "--target",
+        "x86_64-linux-musl"
+      ],
+      "diagnostic": "run does not support --target; use build --target"
+    },
+    {
+      "id": "usage_check",
+      "kind": "usage",
+      "args": [
+        "check",
+        "unreadable.yv",
+        "--target",
+        "x86_64-linux-musl"
+      ],
+      "diagnostic": ""
+    },
+    {
+      "id": "usage_emit",
+      "kind": "usage",
+      "args": [
+        "emit-c",
+        "unreadable.yv",
+        "--target",
+        "x86_64-linux-musl",
+        "-o",
+        "side.c"
+      ],
+      "diagnostic": ""
+    },
+    {
+      "id": "target_missing_input",
+      "kind": "read",
+      "args": [
+        "build",
+        "--json",
+        "--target",
+        "x86_64-windows-gnu",
+        "unreadable.yv",
+        "--emit-c",
+        "side.c"
+      ]
+    },
+    {
+      "id": "frontend_before_output",
+      "kind": "frontend",
+      "args": [
+        "build",
+        "--json",
+        "--target",
+        "x86_64-windows-gnu",
+        "main.yv",
+        "-o",
+        "main.yv",
+        "--emit-c",
+        "side.c"
+      ],
+      "source": "type_annotation"
+    },
+    {
+      "id": "run_target_passthrough",
+      "kind": "passthrough",
+      "args": [
+        "run",
+        "main.yv",
+        "--",
+        "--target",
+        "x86_64-windows-gnu",
+        "",
+        "--release"
+      ],
+      "child": [
+        "--target",
+        "x86_64-windows-gnu",
+        "",
+        "--release"
+      ]
+    },
+    {
+      "id": "guard_source_program",
+      "kind": "guard",
+      "args": [
+        "build",
+        "--json",
+        "main.yv",
+        "--target",
+        "x86_64-linux-musl",
+        "-o",
+        "left.yv",
+        "--emit-c",
+        "side.c"
+      ],
+      "expected": "source_guard"
+    },
+    {
+      "id": "guard_source_export",
+      "kind": "guard",
+      "args": [
+        "build",
+        "--json",
+        "main.yv",
+        "--target",
+        "x86_64-linux-musl",
+        "-o",
+        "app",
+        "--emit-c",
+        "left.yv"
+      ],
+      "expected": "export_exists"
+    },
+    {
+      "id": "guard_same_path",
+      "kind": "guard",
+      "args": [
+        "build",
+        "--json",
+        "main.yv",
+        "--target",
+        "x86_64-linux-musl",
+        "-o",
+        "app",
+        "--emit-c",
+        "app"
+      ],
+      "expected": "conflict"
+    },
+    {
+      "id": "guard_late_program",
+      "kind": "guard",
+      "args": [
+        "build",
+        "--json",
+        "main.yv",
+        "--target",
+        "x86_64-linux-musl",
+        "-o",
+        "./name",
+        "--emit-c",
+        "name"
+      ],
+      "expected": "conflict",
+      "export": "name",
+      "alias": "name"
+    },
+    {
+      "id": "guard_windows_debug_pdb",
+      "kind": "guard",
+      "args": [
+        "build",
+        "--json",
+        "main.yv",
+        "--target",
+        "x86_64-windows-gnu",
+        "-o",
+        "prog.ext",
+        "--emit-c",
+        "prog.pdb"
+      ],
+      "expected": "pdb_conflict"
+    },
+    {
+      "id": "guard_windows_debug_late_pdb",
+      "kind": "guard",
+      "args": [
+        "build",
+        "--json",
+        "main.yv",
+        "--target",
+        "x86_64-windows-gnu",
+        "-o",
+        "prog.ext",
+        "--emit-c",
+        "./prog.pdb"
+      ],
+      "expected": "pdb_conflict",
+      "export": "prog.pdb",
+      "alias": "prog.pdb"
+    },
+    {
+      "id": "guard_windows_debug_pdb_source",
+      "kind": "guard",
+      "args": [
+        "build",
+        "--json",
+        "main.yv",
+        "--target",
+        "x86_64-windows-gnu",
+        "-o",
+        "prog.exe"
+      ],
+      "expected": "source_guard",
+      "link": [
+        "prog.pdb",
+        "left.yv"
+      ]
+    },
+    {
+      "id": "guard_windows_program_pdb",
+      "kind": "guard",
+      "args": [
+        "build",
+        "--json",
+        "main.yv",
+        "--target",
+        "x86_64-windows-gnu",
+        "-o",
+        "prog.pdb"
+      ],
+      "expected": "program_pdb_conflict"
+    },
+    {
+      "id": "guard_windows_debug_source_export",
+      "kind": "guard",
+      "args": [
+        "build",
+        "--json",
+        "main.yv",
+        "--target",
+        "x86_64-windows-gnu",
+        "-o",
+        "prog.exe",
+        "--emit-c",
+        "side.c"
+      ],
+      "expected": "source_guard",
+      "link": [
+        "prog.pdb",
+        "shared.yv"
+      ]
+    },
+    {
+      "id": "guard_windows_debug_pdb_hardlink",
+      "kind": "guard",
+      "args": [
+        "build",
+        "--json",
+        "main.yv",
+        "--target",
+        "x86_64-windows-gnu",
+        "-o",
+        "prog.ext",
+        "--emit-c",
+        "alias.c"
+      ],
+      "expected": "pdb_conflict",
+      "setup": [
+        "prog.pdb"
+      ],
+      "link": [
+        "alias.c",
+        "prog.pdb"
+      ]
+    },
+    {
+      "id": "permit_windows_release_pdb",
+      "kind": "probe",
+      "args": [
+        "build",
+        "main.yv",
+        "--target",
+        "x86_64-windows-gnu",
+        "-o",
+        "prog.ext",
+        "--emit-c",
+        "prog.pdb",
+        "--release"
+      ],
+      "target": "x86_64-windows-gnu",
+      "program": "prog.ext",
+      "export": "prog.pdb"
+    },
+    {
+      "id": "permit_linux_debug_pdb",
+      "kind": "probe",
+      "args": [
+        "build",
+        "main.yv",
+        "--target",
+        "x86_64-linux-musl",
+        "-o",
+        "prog.ext",
+        "--emit-c",
+        "prog.pdb"
+      ],
+      "target": "x86_64-linux-musl",
+      "program": "prog.ext",
+      "export": "prog.pdb"
+    },
+    {
+      "id": "permit_macos_debug_pdb",
+      "kind": "probe",
+      "args": [
+        "build",
+        "main.yv",
+        "--target",
+        "aarch64-macos",
+        "-o",
+        "prog.ext",
+        "--emit-c",
+        "prog.pdb"
+      ],
+      "target": "aarch64-macos",
+      "program": "prog.ext",
+      "export": "prog.pdb"
+    },
+    {
+      "id": "guard_posix_backslash_pdb",
+      "kind": "guard",
+      "args": [
+        "build",
+        "--json",
+        "main.yv",
+        "--target",
+        "x86_64-windows-gnu",
+        "-o",
+        "a.dot\\bare",
+        "--emit-c",
+        "a.pdb"
+      ],
+      "expected": "pdb_conflict",
+      "platforms": [
+        "linux",
+        "darwin"
+      ]
+    },
+    {
+      "id": "guard_posix_colon_pdb",
+      "kind": "guard",
+      "args": [
+        "build",
+        "--json",
+        "main.yv",
+        "--target",
+        "x86_64-windows-gnu",
+        "-o",
+        "a:.dot",
+        "--emit-c",
+        "a:.pdb"
+      ],
+      "expected": "pdb_conflict",
+      "platforms": [
+        "linux",
+        "darwin"
+      ]
+    },
+    {
+      "id": "volume_case_pdb_program",
+      "kind": "volume",
+      "args": [
+        "build",
+        "main.yv",
+        "--target",
+        "x86_64-windows-gnu",
+        "-o",
+        "prog.PDB"
+      ],
+      "target": "x86_64-windows-gnu",
+      "program": "prog.PDB"
+    },
+    {
+      "id": "product_x86_64_linux_musl",
+      "kind": "product",
+      "args": [
+        "build",
+        "--target",
+        "x86_64-linux-musl",
+        "main.yv",
+        "--json",
+        "--emit-c",
+        "export.c",
+        "--release"
+      ],
+      "target": "x86_64-linux-musl",
+      "program": "main",
+      "export": "export.c",
+      "selection": "host_or_linux_x86_64_stage2"
+    },
+    {
+      "id": "product_aarch64_linux_musl",
+      "kind": "product",
+      "args": [
+        "build",
+        "--target",
+        "aarch64-linux-musl",
+        "main.yv",
+        "--json",
+        "--emit-c",
+        "export.c",
+        "--release"
+      ],
+      "target": "aarch64-linux-musl",
+      "program": "main",
+      "export": "export.c",
+      "selection": "host_or_linux_x86_64_stage2"
+    },
+    {
+      "id": "product_x86_64_windows_gnu",
+      "kind": "product",
+      "args": [
+        "build",
+        "--target",
+        "x86_64-windows-gnu",
+        "main.yv",
+        "--json",
+        "--emit-c",
+        "export.c"
+      ],
+      "target": "x86_64-windows-gnu",
+      "program": "main.exe",
+      "export": "export.c",
+      "selection": "host_or_linux_x86_64_stage2"
+    },
+    {
+      "id": "product_aarch64_windows_gnu",
+      "kind": "product",
+      "args": [
+        "build",
+        "--target",
+        "aarch64-windows-gnu",
+        "main.yv",
+        "--json",
+        "--emit-c",
+        "export.c",
+        "--release"
+      ],
+      "target": "aarch64-windows-gnu",
+      "program": "main.exe",
+      "export": "export.c",
+      "selection": "host_or_linux_x86_64_stage2"
+    },
+    {
+      "id": "product_x86_64_macos",
+      "kind": "product",
+      "args": [
+        "build",
+        "--target",
+        "x86_64-macos",
+        "main.yv",
+        "--json",
+        "--emit-c",
+        "export.c",
+        "--release"
+      ],
+      "target": "x86_64-macos",
+      "program": "main",
+      "export": "export.c",
+      "selection": "host_or_linux_x86_64_stage2"
+    },
+    {
+      "id": "product_aarch64_macos",
+      "kind": "product",
+      "args": [
+        "build",
+        "--target",
+        "aarch64-macos",
+        "main.yv",
+        "--json",
+        "--emit-c",
+        "export.c",
+        "--release"
+      ],
+      "target": "aarch64-macos",
+      "program": "main",
+      "export": "export.c",
+      "selection": "host_or_linux_x86_64_stage2"
+    }
+  ]
+}
