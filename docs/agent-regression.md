@@ -162,6 +162,10 @@ Core87/87、辅助13/13、C与二进制固定点、校准948/0/3、独立参考�
 
 `build --target` 让同一份应用源码可以在一台构建机上产出六种目标程序。冻结原稿仍为 394/394、模块图 224/224，622 份输入与上一批逐字节差分一致。本批测量构建和执行行为。三平台显式目标 235/235，六套 CLI 2645/2645。三种宿主目标的本机产物实际运行，另三种目标取得文件格式与机器字段证据。既有冷启动受试者数据沿用原测量。[实现 27ffb56](https://github.com/msly/yavo/commit/27ffb56a2b0d8bd2cd32a5d94ebf1ad67e2a8cbc)、[CI 47334286248](https://github.com/msly/yavo/actions/runs/47334286248)、[交付证据](../compiler/validation/buildtarget84-delivery-2026-12-04.json)。
 
+## 阶段 B 第二十六批（2026-12-04）
+
+`run --target` 让 agent 在启动用户程序前明确要求宿主系统和架构。三平台实际 stage1、stage2 共通过 178 条新断言，七套 CLI 合计 2823/2823。原稿接受覆盖 394/394，独立源码／模块图 224/224。真实四模块 CSV 校验器的五组标准输入、文件和错误路径对照中，显式运行与上批原生运行返回相同原始字节和状态码。本批的测量单位是编译器和应用执行。修复轮数沿用此前受试者记录。[实现 dd212ff](https://github.com/msly/yavo/commit/dd212ffbf529bb445736479f5a04731a951ee3a3) · [CI 47338508316](https://github.com/msly/yavo/actions/runs/47338508316) · [交付证据](../compiler/validation/runtarget85-delivery-2026-12-04.json)。
+
 ## 诊断质量发现
 
 被拒时第一条诊断是否点名了具体构造，直接决定 agent 能否一轮修好：

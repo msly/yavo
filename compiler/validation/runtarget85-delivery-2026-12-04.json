@@ -1,0 +1,2615 @@
+{
+  "schema": "yavo-stage-b-delivery/1",
+  "batch": "runtarget85",
+  "stage_b_batch": 26,
+  "date": "2026-12-04",
+  "date_timezone": "Asia/Shanghai",
+  "baseline_commit": "efe2e50aa62f4e0b8005108c94cf096b54111d08",
+  "implementation_commit": "dd212ffbf529bb445736479f5a04731a951ee3a3",
+  "qualified_commit": "dd212ffbf529bb445736479f5a04731a951ee3a3",
+  "ci": {
+    "status": "completed",
+    "conclusion": "success",
+    "run_id": 47338508316,
+    "url": "https://github.com/msly/yavo/actions/runs/47338508316",
+    "head_sha": "dd212ffbf529bb445736479f5a04731a951ee3a3",
+    "job_counts": {
+      "success": 7,
+      "skipped": 4
+    },
+    "created_at": "2026-12-04T12:53:46Z",
+    "updated_at": "2026-12-04T13:18:59Z",
+    "jobs": [
+      {
+        "id": 145059953723,
+        "name": "Validation tier",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/msly/yavo/actions/runs/47338508316/job/145059953723"
+      },
+      {
+        "id": 145059954074,
+        "name": "Seed bootstrap Linux x86_64",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/msly/yavo/actions/runs/47338508316/job/145059954074"
+      },
+      {
+        "id": 145059954198,
+        "name": "Seed bootstrap Windows x86_64",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/msly/yavo/actions/runs/47338508316/job/145059954198"
+      },
+      {
+        "id": 145059954247,
+        "name": "Seed bootstrap macOS arm64",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/msly/yavo/actions/runs/47338508316/job/145059954247"
+      },
+      {
+        "id": 145060120477,
+        "name": "Native Windows x86_64",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/msly/yavo/actions/runs/47338508316/job/145060120477"
+      },
+      {
+        "id": 145060120486,
+        "name": "Native Linux x86_64",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/msly/yavo/actions/runs/47338508316/job/145060120486"
+      },
+      {
+        "id": 145060120597,
+        "name": "Native macOS arm64",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/msly/yavo/actions/runs/47338508316/job/145060120597"
+      },
+      {
+        "id": 145060122753,
+        "name": "Independent Linux ASan and UBSan",
+        "status": "completed",
+        "conclusion": "skipped",
+        "html_url": "https://github.com/msly/yavo/actions/runs/47338508316/job/145060122753"
+      },
+      {
+        "id": 145060122930,
+        "name": "Agent evaluation preparation",
+        "status": "completed",
+        "conclusion": "skipped",
+        "html_url": "https://github.com/msly/yavo/actions/runs/47338508316/job/145060122930"
+      },
+      {
+        "id": 145060123411,
+        "name": "Round-five experiment evidence",
+        "status": "completed",
+        "conclusion": "skipped",
+        "html_url": "https://github.com/msly/yavo/actions/runs/47338508316/job/145060123411"
+      },
+      {
+        "id": 145060123539,
+        "name": "Isolated paired performance",
+        "status": "completed",
+        "conclusion": "skipped",
+        "html_url": "https://github.com/msly/yavo/actions/runs/47338508316/job/145060123539"
+      }
+    ],
+    "native_required_steps": [
+      {
+        "job": "Native Linux x86_64",
+        "job_id": 145060120486,
+        "required_steps_passed": [
+          "Build compiler and install the locked Zig toolchain",
+          "Check the complete blocker-analysis contract",
+          "Check current borrow and reference regressions",
+          "Build and validate the Yavo-written subset frontend",
+          "Sweep the original corpus with the final selfhost compiler",
+          "Validate ordinary selfhost build and run",
+          "Validate selfhost structured diagnostics",
+          "Validate native build and run JSON diagnostics",
+          "Validate check C export",
+          "Validate build C export",
+          "Package build C export evidence",
+          "Package ordinary driver evidence",
+          "Package selfhost structured diagnostic evidence",
+          "Package native JSON driver evidence",
+          "Package check C export evidence",
+          "Validate explicit build targets",
+          "Package explicit build target evidence",
+          "Validate explicit run targets",
+          "Package explicit run target evidence"
+        ],
+        "full_debug_release_step": "skipped",
+        "formal_cli_inventory_enforced_by_passing_steps": {
+          "driver": 114,
+          "diagnostics": 372,
+          "native-json": 122,
+          "check-export": 110,
+          "build-export": 100,
+          "build-target": 83,
+          "run-target": 60
+        }
+      },
+      {
+        "job": "Native macOS arm64",
+        "job_id": 145060120597,
+        "required_steps_passed": [
+          "Build compiler and install the locked Zig toolchain",
+          "Check the complete blocker-analysis contract",
+          "Check current borrow and reference regressions",
+          "Build and validate the Yavo-written subset frontend",
+          "Sweep the original corpus with the final selfhost compiler",
+          "Validate ordinary selfhost build and run",
+          "Validate selfhost structured diagnostics",
+          "Validate native build and run JSON diagnostics",
+          "Validate check C export",
+          "Validate build C export",
+          "Package build C export evidence",
+          "Package ordinary driver evidence",
+          "Package selfhost structured diagnostic evidence",
+          "Package native JSON driver evidence",
+          "Package check C export evidence",
+          "Validate explicit build targets",
+          "Package explicit build target evidence",
+          "Validate explicit run targets",
+          "Package explicit run target evidence"
+        ],
+        "full_debug_release_step": "skipped",
+        "formal_cli_inventory_enforced_by_passing_steps": {
+          "driver": 114,
+          "diagnostics": 372,
+          "native-json": 122,
+          "check-export": 110,
+          "build-export": 100,
+          "build-target": 78,
+          "run-target": 60
+        }
+      },
+      {
+        "job": "Native Windows x86_64",
+        "job_id": 145060120477,
+        "required_steps_passed": [
+          "Build compiler and install the locked Zig toolchain",
+          "Check the complete blocker-analysis contract",
+          "Check current borrow and reference regressions",
+          "Build and validate the Yavo-written subset frontend",
+          "Sweep the original corpus with the final selfhost compiler",
+          "Validate ordinary selfhost build and run",
+          "Validate selfhost structured diagnostics",
+          "Validate native build and run JSON diagnostics",
+          "Validate check C export",
+          "Validate build C export",
+          "Package build C export evidence",
+          "Package ordinary driver evidence",
+          "Package selfhost structured diagnostic evidence",
+          "Package native JSON driver evidence",
+          "Package check C export evidence",
+          "Validate explicit build targets",
+          "Package explicit build target evidence",
+          "Validate explicit run targets",
+          "Package explicit run target evidence"
+        ],
+        "full_debug_release_step": "skipped",
+        "formal_cli_inventory_enforced_by_passing_steps": {
+          "driver": 108,
+          "diagnostics": 356,
+          "native-json": 112,
+          "check-export": 98,
+          "build-export": 100,
+          "build-target": 74,
+          "run-target": 58
+        }
+      }
+    ],
+    "seed_required_steps": [
+      {
+        "job": "Seed bootstrap Linux x86_64",
+        "job_id": 145059954074,
+        "required_steps_passed": [
+          "Check seed tooling and that the seed matches the sources",
+          "Rebuild the compiler from the seed and require the fixed point",
+          "Preserve the seed receipt"
+        ]
+      },
+      {
+        "job": "Seed bootstrap macOS arm64",
+        "job_id": 145059954247,
+        "required_steps_passed": [
+          "Check seed tooling and that the seed matches the sources",
+          "Rebuild the compiler from the seed and require the fixed point",
+          "Preserve the seed receipt"
+        ]
+      },
+      {
+        "job": "Seed bootstrap Windows x86_64",
+        "job_id": 145059954198,
+        "required_steps_passed": [
+          "Check seed tooling and that the seed matches the sources",
+          "Rebuild the compiler from the seed and require the fixed point",
+          "Preserve the seed receipt"
+        ]
+      }
+    ],
+    "plan": {
+      "job": "Validation tier",
+      "job_id": 145059953723,
+      "required_steps_passed": [
+        "Check C export contract controls",
+        "Check build C export contract controls",
+        "Check preserved build C export promotion",
+        "Check explicit build target contract controls",
+        "Check explicit run target contract controls"
+      ]
+    },
+    "cli_cases_enforced_by_native_jobs": 2823,
+    "run_receipt": {
+      "path": "compiler/target/runtarget85/ci-run.json",
+      "bytes": 12251,
+      "sha256": "26bc272dd3ae1d6fc03d63dfe4a13ce6f866f392a96ba97994847c2960355589"
+    },
+    "jobs_receipt": {
+      "path": "compiler/target/runtarget85/ci-jobs.json",
+      "bytes": 67073,
+      "sha256": "1a9389990c6018348c228b105559d8f19508680bbc024b1809e6456c04a48da6"
+    },
+    "legacy_promotion": [
+      {
+        "phase": "previous",
+        "commit": "27ffb56a2b0d8bd2cd32a5d94ebf1ad67e2a8cbc",
+        "run_id": 47334286248,
+        "audit": {
+          "path": "compiler/target/runtarget85-legacy/ci-usage-run-previous.json",
+          "bytes": 11992,
+          "sha256": "889e73530a19f989a64fc014fac0a204835e3eefcedb57551731fcb342268a97"
+        },
+        "platforms": {
+          "linux": {
+            "job_id": 145045706858,
+            "archive_id": 15841672573,
+            "stderr_first_line": "run does not support --target; use build --target",
+            "stderr": {
+              "bytes": 303,
+              "sha256": "aca78d266ccd2e31130dd965555d0b8719103b4028a9f713b3672685c66b73fe"
+            }
+          },
+          "darwin": {
+            "job_id": 145045706881,
+            "archive_id": 15841317398,
+            "stderr_first_line": "run does not support --target; use build --target",
+            "stderr": {
+              "bytes": 303,
+              "sha256": "aca78d266ccd2e31130dd965555d0b8719103b4028a9f713b3672685c66b73fe"
+            }
+          },
+          "win32": {
+            "job_id": 145045706893,
+            "archive_id": 15840944157,
+            "stderr_first_line": "run does not support --target; use build --target",
+            "stderr": {
+              "bytes": 303,
+              "sha256": "aca78d266ccd2e31130dd965555d0b8719103b4028a9f713b3672685c66b73fe"
+            }
+          }
+        }
+      },
+      {
+        "phase": "current",
+        "commit": "dd212ffbf529bb445736479f5a04731a951ee3a3",
+        "run_id": 47338508316,
+        "audit": {
+          "path": "compiler/target/runtarget85-legacy/ci-usage-run-current.json",
+          "bytes": 12196,
+          "sha256": "a468017a84596e27a7d9d16206cb516e087f127f70be13d0da080c501e6730b5"
+        },
+        "platforms": {
+          "linux": {
+            "job_id": 145060120486,
+            "archive_id": 15844087009,
+            "stderr_first_line": "cannot read input",
+            "stderr": {
+              "bytes": 18,
+              "sha256": "d566636d0181c7599e120319198c03edcb4c9e9618e152fb3887ac233d5988de"
+            }
+          },
+          "darwin": {
+            "job_id": 145060120597,
+            "archive_id": 15843376651,
+            "stderr_first_line": "a `x86_64-linux-musl` binary cannot run on this machine; use `yavo build --target x86_64-linux-musl` and run it there",
+            "stderr": {
+              "bytes": 371,
+              "sha256": "506fb1fbdbbd21f45ca0aff11e2c20327efbbc37ea9d923a3047e4322dd0494c"
+            }
+          },
+          "win32": {
+            "job_id": 145060120477,
+            "archive_id": 15845811662,
+            "stderr_first_line": "a `x86_64-linux-musl` binary cannot run on this machine; use `yavo build --target x86_64-linux-musl` and run it there",
+            "stderr": {
+              "bytes": 371,
+              "sha256": "506fb1fbdbbd21f45ca0aff11e2c20327efbbc37ea9d923a3047e4322dd0494c"
+            }
+          }
+        }
+      }
+    ],
+    "execution_coverage": {
+      "actual_host_targets": [
+        "x86_64-linux-musl",
+        "aarch64-macos",
+        "x86_64-windows-gnu"
+      ],
+      "native_process_runs": 18,
+      "controlled_backend_calls": 34,
+      "foreign_matrix_rejections": 30,
+      "distinct_target_names": 6
+    },
+    "native_case_log_audit": {
+      "manifest": {
+        "path": "compiler/target/runtarget85/ci-cli-audit.json",
+        "bytes": 15949,
+        "sha256": "aa033f3c7d8ae48ceb1828b6239a79806d2daf4ffcb0ccb424e7a88c424f74fa"
+      },
+      "head_sha": "dd212ffbf529bb445736479f5a04731a951ee3a3",
+      "run_id": 47338508316,
+      "run_attempt": 1,
+      "totals": {
+        "legacy_passed": 2645,
+        "target_passed": 178,
+        "total_passed": 2823,
+        "failed": 0
+      },
+      "native_jobs": {
+        "linux": {
+          "job_id": 145060120486,
+          "name": "Native Linux x86_64",
+          "conclusion": "success",
+          "log_bytes": 126139,
+          "log_sha256": "82a8ecbaa6d927ec99cd1751dd1936bdc14ace79fe0fd6b0c5c96794d8514689",
+          "total_passed": 961,
+          "failed": 0,
+          "gate_totals": {
+            "driver49": {
+              "passed": 114,
+              "stage1": 57,
+              "stage2": 57
+            },
+            "diagnostics50": {
+              "passed": 372,
+              "stage1": 186,
+              "stage2": 186
+            },
+            "driverjson81": {
+              "passed": 122,
+              "stage1": 61,
+              "stage2": 61
+            },
+            "driveremit82": {
+              "passed": 110,
+              "stage1": 55,
+              "stage2": 55
+            },
+            "buildemit83": {
+              "passed": 100,
+              "stage1": 50,
+              "stage2": 50
+            },
+            "runtarget85": {
+              "passed": 60,
+              "stage1": 30,
+              "stage2": 30
+            },
+            "buildtarget84": {
+              "passed": 83,
+              "stage1": 39,
+              "stage2": 44
+            }
+          }
+        },
+        "darwin": {
+          "job_id": 145060120597,
+          "name": "Native macOS arm64",
+          "conclusion": "success",
+          "log_bytes": 128817,
+          "log_sha256": "4b3e18ac0ab967982e48745e8bea8f319fb3075a63c75f79151b9ef3299d884a",
+          "total_passed": 956,
+          "failed": 0,
+          "gate_totals": {
+            "driver49": {
+              "passed": 114,
+              "stage1": 57,
+              "stage2": 57
+            },
+            "diagnostics50": {
+              "passed": 372,
+              "stage1": 186,
+              "stage2": 186
+            },
+            "driverjson81": {
+              "passed": 122,
+              "stage1": 61,
+              "stage2": 61
+            },
+            "driveremit82": {
+              "passed": 110,
+              "stage1": 55,
+              "stage2": 55
+            },
+            "buildemit83": {
+              "passed": 100,
+              "stage1": 50,
+              "stage2": 50
+            },
+            "runtarget85": {
+              "passed": 60,
+              "stage1": 30,
+              "stage2": 30
+            },
+            "buildtarget84": {
+              "passed": 78,
+              "stage1": 39,
+              "stage2": 39
+            }
+          }
+        },
+        "win32": {
+          "job_id": 145060120477,
+          "name": "Native Windows x86_64",
+          "conclusion": "success",
+          "log_bytes": 130509,
+          "log_sha256": "545bb4a59d84d5ce110a63d992529444f9ca2406558acb57a2fc094391ca9adc",
+          "total_passed": 906,
+          "failed": 0,
+          "gate_totals": {
+            "driver49": {
+              "passed": 108,
+              "stage1": 54,
+              "stage2": 54
+            },
+            "diagnostics50": {
+              "passed": 356,
+              "stage1": 178,
+              "stage2": 178
+            },
+            "driverjson81": {
+              "passed": 112,
+              "stage1": 56,
+              "stage2": 56
+            },
+            "driveremit82": {
+              "passed": 98,
+              "stage1": 49,
+              "stage2": 49
+            },
+            "buildemit83": {
+              "passed": 100,
+              "stage1": 50,
+              "stage2": 50
+            },
+            "runtarget85": {
+              "passed": 58,
+              "stage1": 29,
+              "stage2": 29
+            },
+            "buildtarget84": {
+              "passed": 74,
+              "stage1": 37,
+              "stage2": 37
+            }
+          }
+        }
+      }
+    },
+    "native_run_target_artifacts": {
+      "manifest": {
+        "path": "compiler/target/runtarget85/ci-run-target-artifacts.json",
+        "bytes": 46250,
+        "sha256": "43bda2fea5ed6023e7df55f608fba3e9db1d4057da70b309af30ef1433c495d5"
+      },
+      "complete": true,
+      "platforms": {
+        "linux": {
+          "job_name": "Native Linux x86_64",
+          "job_id": 145060120486,
+          "artifact_id": 15844087009,
+          "target": "x86_64-linux-musl",
+          "case_count": 60,
+          "passed": 60,
+          "stage_passed": {
+            "stage1": 30,
+            "stage2": 30
+          },
+          "receipt": {
+            "sha256": "3b43d8b0ce206df4838c9c03b0eaacc070d4831251d09ec067717279b28bab86",
+            "bytes": 239985
+          },
+          "packed_gate": {
+            "sha256": "c743c2e1d87b3733801f31acc97db5ff715965b98662e73167e59b7a18c14171",
+            "bytes": 81007
+          },
+          "sidecar_sha256": "024f4dccd6e0e415bb83785c5c7f350d57173ddfcad61cc055039bfd1debc7b4",
+          "bootstrap_receipt_sha256": "a52fc93ccd1494aaf085e0dfc7bb3117ca9bd2b463b7cf4fa55e2edef614af68",
+          "zig_sha256": "58959f01285c05a74276f09327b551d42ed6006bf325a78dc661a024e314987b",
+          "independent_bootstrap": {
+            "receipt": {
+              "sha256": "a52fc93ccd1494aaf085e0dfc7bb3117ca9bd2b463b7cf4fa55e2edef614af68",
+              "bytes": 1435965
+            },
+            "producer_files": {
+              "stage1": {
+                "member": "selfhost/run-s8ican9z/yavo-selfhost",
+                "sha256": "68c777694ce76e995d3c316436456e0adabdf942a604c26756be58fbad6e2027",
+                "bytes": 1297064
+              },
+              "stage2": {
+                "member": "selfhost/run-s8ican9z/stages/stage2/yavo-selfhost",
+                "sha256": "bde4e57c66a77c6ae2f2d14a94f6f97bd26329286daf62cb233af86899763f38",
+                "bytes": 1377976
+              }
+            },
+            "stage3_sha256": "bde4e57c66a77c6ae2f2d14a94f6f97bd26329286daf62cb233af86899763f38",
+            "fixed_c_sha256": "959c69425702ff413b75ec9405a011305e86994207421ae11a084f4f2c53e734"
+          },
+          "outer_zip_api_metadata": {
+            "size_in_bytes": 233415419,
+            "digest": "sha256:5c7d3d6e252247f711920204d7dfb69ad6af9403566f13bdb2f69231aa42cef1",
+            "created_at": "2026-12-04T13:01:39Z"
+          },
+          "real_runs": [
+            {
+              "stage": "stage1",
+              "id": "target_x86_64_linux_musl",
+              "mode": "debug",
+              "exit": 0,
+              "stdin": {
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "bytes": 0
+              },
+              "stdout": {
+                "sha256": "871f8ffe32d34975f6c26561f4dbe3bb055f618c1d2fc26b09cc983281b13f1b",
+                "bytes": 680
+              },
+              "stderr": {
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "bytes": 0
+              },
+              "producer_sha256": "68c777694ce76e995d3c316436456e0adabdf942a604c26756be58fbad6e2027"
+            },
+            {
+              "stage": "stage1",
+              "id": "release_opaque_exit7",
+              "mode": "release",
+              "exit": 7,
+              "stdin": {
+                "sha256": "4252f8d56b4bb236d0b1bc95a1202e392ca84ce0644bf628398fbb9517287da8",
+                "bytes": 12
+              },
+              "stdout": {
+                "sha256": "94e8b8dc1279f68dce9c14579874221f06964481c8dcff4ef613586b23f78eef",
+                "bytes": 650
+              },
+              "stderr": {
+                "sha256": "5ae43001884cd615ebc28995395198d0417d3533601a43e96c935625e9aa59c0",
+                "bytes": 13
+              },
+              "producer_sha256": "68c777694ce76e995d3c316436456e0adabdf942a604c26756be58fbad6e2027"
+            },
+            {
+              "stage": "stage1",
+              "id": "debug_text_streams",
+              "mode": "debug",
+              "exit": 0,
+              "stdin": {
+                "sha256": "4252f8d56b4bb236d0b1bc95a1202e392ca84ce0644bf628398fbb9517287da8",
+                "bytes": 12
+              },
+              "stdout": {
+                "sha256": "8e5fce638e6e026d51d495b37c6eb0ab4c28532441218f3497ba55040fe93250",
+                "bytes": 40
+              },
+              "stderr": {
+                "sha256": "5ae43001884cd615ebc28995395198d0417d3533601a43e96c935625e9aa59c0",
+                "bytes": 13
+              },
+              "producer_sha256": "68c777694ce76e995d3c316436456e0adabdf942a604c26756be58fbad6e2027"
+            },
+            {
+              "stage": "stage2",
+              "id": "target_x86_64_linux_musl",
+              "mode": "debug",
+              "exit": 0,
+              "stdin": {
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "bytes": 0
+              },
+              "stdout": {
+                "sha256": "871f8ffe32d34975f6c26561f4dbe3bb055f618c1d2fc26b09cc983281b13f1b",
+                "bytes": 680
+              },
+              "stderr": {
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "bytes": 0
+              },
+              "producer_sha256": "bde4e57c66a77c6ae2f2d14a94f6f97bd26329286daf62cb233af86899763f38"
+            },
+            {
+              "stage": "stage2",
+              "id": "release_opaque_exit7",
+              "mode": "release",
+              "exit": 7,
+              "stdin": {
+                "sha256": "4252f8d56b4bb236d0b1bc95a1202e392ca84ce0644bf628398fbb9517287da8",
+                "bytes": 12
+              },
+              "stdout": {
+                "sha256": "94e8b8dc1279f68dce9c14579874221f06964481c8dcff4ef613586b23f78eef",
+                "bytes": 650
+              },
+              "stderr": {
+                "sha256": "5ae43001884cd615ebc28995395198d0417d3533601a43e96c935625e9aa59c0",
+                "bytes": 13
+              },
+              "producer_sha256": "bde4e57c66a77c6ae2f2d14a94f6f97bd26329286daf62cb233af86899763f38"
+            },
+            {
+              "stage": "stage2",
+              "id": "debug_text_streams",
+              "mode": "debug",
+              "exit": 0,
+              "stdin": {
+                "sha256": "4252f8d56b4bb236d0b1bc95a1202e392ca84ce0644bf628398fbb9517287da8",
+                "bytes": 12
+              },
+              "stdout": {
+                "sha256": "8e5fce638e6e026d51d495b37c6eb0ab4c28532441218f3497ba55040fe93250",
+                "bytes": 40
+              },
+              "stderr": {
+                "sha256": "5ae43001884cd615ebc28995395198d0417d3533601a43e96c935625e9aa59c0",
+                "bytes": 13
+              },
+              "producer_sha256": "bde4e57c66a77c6ae2f2d14a94f6f97bd26329286daf62cb233af86899763f38"
+            }
+          ],
+          "probe_calls_by_exit": {
+            "7": 4,
+            "4": 6,
+            "143": 2
+          }
+        },
+        "darwin": {
+          "job_name": "Native macOS arm64",
+          "job_id": 145060120597,
+          "artifact_id": 15843376651,
+          "target": "aarch64-macos",
+          "case_count": 60,
+          "passed": 60,
+          "stage_passed": {
+            "stage1": 30,
+            "stage2": 30
+          },
+          "receipt": {
+            "sha256": "4c4dca87d9e47e7ef7f44c74d05017c9dd728fcc0c7854ac218a32b8d7df45e9",
+            "bytes": 244652
+          },
+          "packed_gate": {
+            "sha256": "8a34b929491503f455de5400b9e422bf5b2ecd1e9fba9c0a9e8a57e53ace46a9",
+            "bytes": 290284
+          },
+          "sidecar_sha256": "2a3a1923914dafe26837bfb65e9be8e00c9a447645c310cecf60207a7db5cf31",
+          "bootstrap_receipt_sha256": "8f36083ee960cc5f176398192bdb75007377b19280ef923dd24c025f24c5ebe5",
+          "zig_sha256": "bb6397b497438ce9e9d0d668fbfb42e777082f2b0af87ab06dec5ec928e19df5",
+          "independent_bootstrap": {
+            "receipt": {
+              "sha256": "8f36083ee960cc5f176398192bdb75007377b19280ef923dd24c025f24c5ebe5",
+              "bytes": 1623017
+            },
+            "producer_files": {
+              "stage1": {
+                "member": "selfhost/run-7l7p8nu7/yavo-selfhost",
+                "sha256": "5a663c01cdaabb441226dac4be49a65715ecd54e286d85b431a0f9d5a904a4fc",
+                "bytes": 1253296
+              },
+              "stage2": {
+                "member": "selfhost/run-7l7p8nu7/stages/stage2/yavo-selfhost",
+                "sha256": "bd548e140ea5bfa4c52578f884cdceb327c46ee022d4c5f1460d2c32886338f8",
+                "bytes": 1247248
+              }
+            },
+            "stage3_sha256": "bd548e140ea5bfa4c52578f884cdceb327c46ee022d4c5f1460d2c32886338f8",
+            "fixed_c_sha256": "9add8b5b1d90edc14fe32fc7498f03391971bcc142093971fe1a697331ce5580"
+          },
+          "outer_zip_api_metadata": {
+            "size_in_bytes": 68701516,
+            "digest": "sha256:749ed6f0cecdeae2b31d1eae1857b409d7ccd1525d0ec8ca67aa93af7c9c7235",
+            "created_at": "2026-12-04T13:02:09Z"
+          },
+          "real_runs": [
+            {
+              "stage": "stage1",
+              "id": "target_aarch64_macos",
+              "mode": "debug",
+              "exit": 0,
+              "stdin": {
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "bytes": 0
+              },
+              "stdout": {
+                "sha256": "871f8ffe32d34975f6c26561f4dbe3bb055f618c1d2fc26b09cc983281b13f1b",
+                "bytes": 680
+              },
+              "stderr": {
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "bytes": 0
+              },
+              "producer_sha256": "5a663c01cdaabb441226dac4be49a65715ecd54e286d85b431a0f9d5a904a4fc"
+            },
+            {
+              "stage": "stage1",
+              "id": "release_opaque_exit7",
+              "mode": "release",
+              "exit": 7,
+              "stdin": {
+                "sha256": "4252f8d56b4bb236d0b1bc95a1202e392ca84ce0644bf628398fbb9517287da8",
+                "bytes": 12
+              },
+              "stdout": {
+                "sha256": "94e8b8dc1279f68dce9c14579874221f06964481c8dcff4ef613586b23f78eef",
+                "bytes": 650
+              },
+              "stderr": {
+                "sha256": "5ae43001884cd615ebc28995395198d0417d3533601a43e96c935625e9aa59c0",
+                "bytes": 13
+              },
+              "producer_sha256": "5a663c01cdaabb441226dac4be49a65715ecd54e286d85b431a0f9d5a904a4fc"
+            },
+            {
+              "stage": "stage1",
+              "id": "debug_text_streams",
+              "mode": "debug",
+              "exit": 0,
+              "stdin": {
+                "sha256": "4252f8d56b4bb236d0b1bc95a1202e392ca84ce0644bf628398fbb9517287da8",
+                "bytes": 12
+              },
+              "stdout": {
+                "sha256": "8e5fce638e6e026d51d495b37c6eb0ab4c28532441218f3497ba55040fe93250",
+                "bytes": 40
+              },
+              "stderr": {
+                "sha256": "5ae43001884cd615ebc28995395198d0417d3533601a43e96c935625e9aa59c0",
+                "bytes": 13
+              },
+              "producer_sha256": "5a663c01cdaabb441226dac4be49a65715ecd54e286d85b431a0f9d5a904a4fc"
+            },
+            {
+              "stage": "stage2",
+              "id": "target_aarch64_macos",
+              "mode": "debug",
+              "exit": 0,
+              "stdin": {
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "bytes": 0
+              },
+              "stdout": {
+                "sha256": "871f8ffe32d34975f6c26561f4dbe3bb055f618c1d2fc26b09cc983281b13f1b",
+                "bytes": 680
+              },
+              "stderr": {
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "bytes": 0
+              },
+              "producer_sha256": "bd548e140ea5bfa4c52578f884cdceb327c46ee022d4c5f1460d2c32886338f8"
+            },
+            {
+              "stage": "stage2",
+              "id": "release_opaque_exit7",
+              "mode": "release",
+              "exit": 7,
+              "stdin": {
+                "sha256": "4252f8d56b4bb236d0b1bc95a1202e392ca84ce0644bf628398fbb9517287da8",
+                "bytes": 12
+              },
+              "stdout": {
+                "sha256": "94e8b8dc1279f68dce9c14579874221f06964481c8dcff4ef613586b23f78eef",
+                "bytes": 650
+              },
+              "stderr": {
+                "sha256": "5ae43001884cd615ebc28995395198d0417d3533601a43e96c935625e9aa59c0",
+                "bytes": 13
+              },
+              "producer_sha256": "bd548e140ea5bfa4c52578f884cdceb327c46ee022d4c5f1460d2c32886338f8"
+            },
+            {
+              "stage": "stage2",
+              "id": "debug_text_streams",
+              "mode": "debug",
+              "exit": 0,
+              "stdin": {
+                "sha256": "4252f8d56b4bb236d0b1bc95a1202e392ca84ce0644bf628398fbb9517287da8",
+                "bytes": 12
+              },
+              "stdout": {
+                "sha256": "8e5fce638e6e026d51d495b37c6eb0ab4c28532441218f3497ba55040fe93250",
+                "bytes": 40
+              },
+              "stderr": {
+                "sha256": "5ae43001884cd615ebc28995395198d0417d3533601a43e96c935625e9aa59c0",
+                "bytes": 13
+              },
+              "producer_sha256": "bd548e140ea5bfa4c52578f884cdceb327c46ee022d4c5f1460d2c32886338f8"
+            }
+          ],
+          "probe_calls_by_exit": {
+            "7": 4,
+            "4": 6,
+            "143": 2
+          }
+        },
+        "win32": {
+          "job_name": "Native Windows x86_64",
+          "job_id": 145060120477,
+          "artifact_id": 15845811662,
+          "target": "x86_64-windows-gnu",
+          "case_count": 58,
+          "passed": 58,
+          "stage_passed": {
+            "stage1": 29,
+            "stage2": 29
+          },
+          "receipt": {
+            "sha256": "d962e2f82194341614173af9b43c4220e49e4635887f2a0f3370b637fc4308c3",
+            "bytes": 242197
+          },
+          "packed_gate": {
+            "sha256": "c4252bb962a85c1de30dc9452ef67ee01bad143e60ec2b92c7c067c2d8943a00",
+            "bytes": 2067026
+          },
+          "sidecar_sha256": "63611b2627c68ae001fb4d3aa09b8d8fee799f211941c1f40b1e26912bcfe14f",
+          "bootstrap_receipt_sha256": "63fa9dc1e311f39345de8eedef49702189d1ee1647608415a63a18f22f8b4618",
+          "zig_sha256": "8d6f248cdb0fc2ecd5e17c5282ef3f8a4b614beac12e6d27d12462cde59fe56b",
+          "independent_bootstrap": {
+            "receipt": {
+              "sha256": "63fa9dc1e311f39345de8eedef49702189d1ee1647608415a63a18f22f8b4618",
+              "bytes": 3160893
+            },
+            "producer_files": {
+              "stage1": {
+                "member": "selfhost/run-iipk1ukz/yavo-selfhost.exe",
+                "sha256": "a889a842842ce8c88b4b2bdf948fc4aab515e867e18b9a39da192afa0c28df58",
+                "bytes": 1507840
+              },
+              "stage2": {
+                "member": "selfhost/run-iipk1ukz/stages/stage2/yavo-selfhost.exe",
+                "sha256": "16c5adb8af22c01be39751cbd2aa8aa6c339f736095a7f006ecf2d3b7f57f96a",
+                "bytes": 1529344
+              }
+            },
+            "stage3_sha256": "16c5adb8af22c01be39751cbd2aa8aa6c339f736095a7f006ecf2d3b7f57f96a",
+            "fixed_c_sha256": "56ba3abb8df5515b39847c78793ec27d7cddc06f3c85e9a9c44a34701696bcc6"
+          },
+          "outer_zip_api_metadata": {
+            "size_in_bytes": 218858893,
+            "digest": "sha256:a7adc0d78cd1764927d6ae147b1e41bd236273030958a646f053638451eb3560",
+            "created_at": "2026-12-04T13:18:54Z"
+          },
+          "real_runs": [
+            {
+              "stage": "stage1",
+              "id": "target_x86_64_windows_gnu",
+              "mode": "debug",
+              "exit": 0,
+              "stdin": {
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "bytes": 0
+              },
+              "stdout": {
+                "sha256": "871f8ffe32d34975f6c26561f4dbe3bb055f618c1d2fc26b09cc983281b13f1b",
+                "bytes": 680
+              },
+              "stderr": {
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "bytes": 0
+              },
+              "producer_sha256": "a889a842842ce8c88b4b2bdf948fc4aab515e867e18b9a39da192afa0c28df58"
+            },
+            {
+              "stage": "stage1",
+              "id": "release_opaque_exit7",
+              "mode": "release",
+              "exit": 7,
+              "stdin": {
+                "sha256": "4252f8d56b4bb236d0b1bc95a1202e392ca84ce0644bf628398fbb9517287da8",
+                "bytes": 12
+              },
+              "stdout": {
+                "sha256": "94e8b8dc1279f68dce9c14579874221f06964481c8dcff4ef613586b23f78eef",
+                "bytes": 650
+              },
+              "stderr": {
+                "sha256": "5ae43001884cd615ebc28995395198d0417d3533601a43e96c935625e9aa59c0",
+                "bytes": 13
+              },
+              "producer_sha256": "a889a842842ce8c88b4b2bdf948fc4aab515e867e18b9a39da192afa0c28df58"
+            },
+            {
+              "stage": "stage1",
+              "id": "debug_text_streams",
+              "mode": "debug",
+              "exit": 0,
+              "stdin": {
+                "sha256": "4252f8d56b4bb236d0b1bc95a1202e392ca84ce0644bf628398fbb9517287da8",
+                "bytes": 12
+              },
+              "stdout": {
+                "sha256": "8e5fce638e6e026d51d495b37c6eb0ab4c28532441218f3497ba55040fe93250",
+                "bytes": 40
+              },
+              "stderr": {
+                "sha256": "5ae43001884cd615ebc28995395198d0417d3533601a43e96c935625e9aa59c0",
+                "bytes": 13
+              },
+              "producer_sha256": "a889a842842ce8c88b4b2bdf948fc4aab515e867e18b9a39da192afa0c28df58"
+            },
+            {
+              "stage": "stage2",
+              "id": "target_x86_64_windows_gnu",
+              "mode": "debug",
+              "exit": 0,
+              "stdin": {
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "bytes": 0
+              },
+              "stdout": {
+                "sha256": "871f8ffe32d34975f6c26561f4dbe3bb055f618c1d2fc26b09cc983281b13f1b",
+                "bytes": 680
+              },
+              "stderr": {
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "bytes": 0
+              },
+              "producer_sha256": "16c5adb8af22c01be39751cbd2aa8aa6c339f736095a7f006ecf2d3b7f57f96a"
+            },
+            {
+              "stage": "stage2",
+              "id": "release_opaque_exit7",
+              "mode": "release",
+              "exit": 7,
+              "stdin": {
+                "sha256": "4252f8d56b4bb236d0b1bc95a1202e392ca84ce0644bf628398fbb9517287da8",
+                "bytes": 12
+              },
+              "stdout": {
+                "sha256": "94e8b8dc1279f68dce9c14579874221f06964481c8dcff4ef613586b23f78eef",
+                "bytes": 650
+              },
+              "stderr": {
+                "sha256": "5ae43001884cd615ebc28995395198d0417d3533601a43e96c935625e9aa59c0",
+                "bytes": 13
+              },
+              "producer_sha256": "16c5adb8af22c01be39751cbd2aa8aa6c339f736095a7f006ecf2d3b7f57f96a"
+            },
+            {
+              "stage": "stage2",
+              "id": "debug_text_streams",
+              "mode": "debug",
+              "exit": 0,
+              "stdin": {
+                "sha256": "4252f8d56b4bb236d0b1bc95a1202e392ca84ce0644bf628398fbb9517287da8",
+                "bytes": 12
+              },
+              "stdout": {
+                "sha256": "8e5fce638e6e026d51d495b37c6eb0ab4c28532441218f3497ba55040fe93250",
+                "bytes": 40
+              },
+              "stderr": {
+                "sha256": "5ae43001884cd615ebc28995395198d0417d3533601a43e96c935625e9aa59c0",
+                "bytes": 13
+              },
+              "producer_sha256": "16c5adb8af22c01be39751cbd2aa8aa6c339f736095a7f006ecf2d3b7f57f96a"
+            }
+          ],
+          "probe_calls_by_exit": {
+            "7": 4,
+            "4": 6
+          }
+        }
+      },
+      "head_sha": "dd212ffbf529bb445736479f5a04731a951ee3a3",
+      "run_id": 47338508316,
+      "total_applicable_cases": 178,
+      "totals_by_stage": {
+        "stage1": 89,
+        "stage2": 89
+      },
+      "real_executions": 18,
+      "unique_executed_targets": [
+        "aarch64-macos",
+        "x86_64-linux-musl",
+        "x86_64-windows-gnu"
+      ],
+      "real_exit_counts": {
+        "0": 12,
+        "7": 6
+      }
+    }
+  },
+  "local_status": "passed",
+  "implementation": {
+    "production_files": [
+      "selfhost/driver.yv"
+    ],
+    "targets": [
+      "x86_64-linux-musl",
+      "aarch64-linux-musl",
+      "x86_64-windows-gnu",
+      "aarch64-windows-gnu",
+      "x86_64-macos",
+      "aarch64-macos"
+    ],
+    "host_selection": "Compare the compiler runtime's ARCH-OS with the selected target's ARCH-OS; a separate ABI component is allowed.",
+    "error_order": "Finish parsing command options and the input path, validate host compatibility, then read the root, compile and start the backend.",
+    "child_arguments": "Tokens after the run delimiter are passed unchanged to the compiled program.",
+    "backend": "Accepted explicit targets reach the installed host Zig as two distinct arguments: -target and the requested triple."
+  },
+  "stage0_sha256": "f07a630f14ef9896a3c6c6195deb921a0b48293ac0ae1280b2ee7e106cab3c01",
+  "final_stage2_sha256": "1b91ba959f449f499738c8bd82b12622706ec46339d7aa5e8742f0f20e1e353d",
+  "rust_stage0_and_runtime_changed": false,
+  "sources": [
+    {
+      "path": "selfhost/codegen.yv",
+      "bytes": 420495,
+      "sha256": "75c090493729ba5ad572f894fde28655f2c11f7a48ea825720f0977e6661d480"
+    },
+    {
+      "path": "selfhost/digest.yv",
+      "bytes": 4291,
+      "sha256": "e7c6a6a496bbdcdee401f897032ee9447f1b7f9982e23c1bf9f7e124f4cb68d7"
+    },
+    {
+      "path": "selfhost/driver.yv",
+      "bytes": 17436,
+      "sha256": "8482f2d96a75513eb77b65a989667474ab402403fbb2052ba254c31e5a908910"
+    },
+    {
+      "path": "selfhost/lexer.yv",
+      "bytes": 30794,
+      "sha256": "c6d4e422bde381d1a187ce16eb70f9e7bd4d30dbd05740308d984c9bbf1cf1a1"
+    },
+    {
+      "path": "selfhost/lexer_test.yv",
+      "bytes": 21906,
+      "sha256": "1eb1a90a5b8c10fa60fd98c9ecee0bc7994a45108e68ec8acd5062ceb32bfd7b"
+    },
+    {
+      "path": "selfhost/main.yv",
+      "bytes": 7107,
+      "sha256": "8ad9274f204d0d8f433331c805c3d4349f4b22c4b38eb0e4ef651b111a50501f"
+    },
+    {
+      "path": "selfhost/model.yv",
+      "bytes": 9933,
+      "sha256": "cefd6872cca8c869b4e6a1c8a70123a7f5338d03e19aae23d0e19e0dee6ebb89"
+    },
+    {
+      "path": "selfhost/parser.yv",
+      "bytes": 68052,
+      "sha256": "fdae9126b20a49ecc9d2287a4be832142d29fdbda5317d280cd79d1a3b6d2491"
+    },
+    {
+      "path": "selfhost/runtime_source.yv",
+      "bytes": 93029,
+      "sha256": "21a5f8f7d558d7c6570b2525d4525ede1d75d64e58371b8c8589315d2a18e754"
+    },
+    {
+      "path": "selfhost/support.yv",
+      "bytes": 6399,
+      "sha256": "12a4b08856d7b8f1203e95f2d92639a6de7c3be56d35ad964cb0f526868197ce"
+    },
+    {
+      "path": "selfhost/types.yv",
+      "bytes": 87447,
+      "sha256": "562f866a8daa3e699abba7ad7090f63447e16f49f86c7cc5968d673f3344a1bb"
+    }
+  ],
+  "source_freeze": {
+    "record": {
+      "path": "selfhost/tests/runtarget85/freeze.json",
+      "bytes": 1042,
+      "sha256": "66f86f137e2e9812cda745dd6aad5cd0406f6dcb97021fe0b9f3f583ad814409"
+    },
+    "cases": {
+      "path": "selfhost/tests/runtarget85/cases.json",
+      "bytes": 8354,
+      "sha256": "8cd86be2f3601386641060b8f25f795f1054ab2adb535b62c4fad6bc3ec03987"
+    },
+    "independent_expectations": true,
+    "prior_stage2_sha256": "d12459e443309771098ee4c79016fec49a0fdfda4b2efae4365616915b62b623"
+  },
+  "qualification_freeze": {
+    "core_input_receipt": {
+      "path": "compiler/target/runtarget85/core-inputs-final.json",
+      "bytes": 2281,
+      "sha256": "06db98e77e830c2006b3d0962c270e78d335053dea949e0dcc93e06c38a5cc38"
+    },
+    "inputs": [
+      {
+        "path": ".github/workflows/ci.yml",
+        "bytes": 24879,
+        "sha256": "39cd01324827cc4c56bcd51864cbcb65337979d1cc3d14cd67ca9977d77f9086"
+      },
+      {
+        "path": "compiler/runtime/yavo_rt.h",
+        "bytes": 89063,
+        "sha256": "4b490ca18f810211b35acca525e9ec1b1284e1488dd38d9ce6e391c78ac79b0a"
+      },
+      {
+        "path": "compiler/src/main.rs",
+        "bytes": 20851,
+        "sha256": "4f0312c48ee7b505d941808a65105ba2488590690d856f3eeb3e90b27d2f50e7"
+      },
+      {
+        "path": "compiler/src/toolchain.rs",
+        "bytes": 10908,
+        "sha256": "c76e499e77ae812a46b0841c332312a4fb28c91e80b998ad1421c2ba81d79a81"
+      },
+      {
+        "path": "compiler/toolchain.lock",
+        "bytes": 1096,
+        "sha256": "a9bbe83e644b0e1cee19c8dba8b5157eaed3e9ddc71b96d8aab2b2d2bb15f53c"
+      },
+      {
+        "path": "docs/runtarget85-next-cli.md",
+        "bytes": 1796,
+        "sha256": "9190f04d0cab2654d01e2d478996b9948f54ab1172d31f828e6105fe69ee6b6d"
+      },
+      {
+        "path": "selfhost/bootstrap.py",
+        "bytes": 43754,
+        "sha256": "af8f5d7ae5b49581e6487b9127f5ad3fd5dffc08c5dcbd27021b40beb3dd3845"
+      },
+      {
+        "path": "selfhost/codegen.yv",
+        "bytes": 420495,
+        "sha256": "75c090493729ba5ad572f894fde28655f2c11f7a48ea825720f0977e6661d480"
+      },
+      {
+        "path": "selfhost/core_cases.py",
+        "bytes": 3944,
+        "sha256": "cd938c97fc13c2258ff389f0a5b17d0f333a9f2a8c3900b494b5d61396283b33"
+      },
+      {
+        "path": "selfhost/digest.yv",
+        "bytes": 4291,
+        "sha256": "e7c6a6a496bbdcdee401f897032ee9447f1b7f9982e23c1bf9f7e124f4cb68d7"
+      },
+      {
+        "path": "selfhost/driver.yv",
+        "bytes": 17436,
+        "sha256": "8482f2d96a75513eb77b65a989667474ab402403fbb2052ba254c31e5a908910"
+      },
+      {
+        "path": "selfhost/embed_runtime.py",
+        "bytes": 2594,
+        "sha256": "eb6c51bb9508cc8e7f499529f66a3368a0f9befc3944ea27bc0fc2f73ec67cd4"
+      },
+      {
+        "path": "selfhost/lexer.yv",
+        "bytes": 30794,
+        "sha256": "c6d4e422bde381d1a187ce16eb70f9e7bd4d30dbd05740308d984c9bbf1cf1a1"
+      },
+      {
+        "path": "selfhost/lexer_test.yv",
+        "bytes": 21906,
+        "sha256": "1eb1a90a5b8c10fa60fd98c9ecee0bc7994a45108e68ec8acd5062ceb32bfd7b"
+      },
+      {
+        "path": "selfhost/main.yv",
+        "bytes": 7107,
+        "sha256": "8ad9274f204d0d8f433331c805c3d4349f4b22c4b38eb0e4ef651b111a50501f"
+      },
+      {
+        "path": "selfhost/model.yv",
+        "bytes": 9933,
+        "sha256": "cefd6872cca8c869b4e6a1c8a70123a7f5338d03e19aae23d0e19e0dee6ebb89"
+      },
+      {
+        "path": "selfhost/parser.yv",
+        "bytes": 68052,
+        "sha256": "fdae9126b20a49ecc9d2287a4be832142d29fdbda5317d280cd79d1a3b6d2491"
+      },
+      {
+        "path": "selfhost/runtime_source.yv",
+        "bytes": 93029,
+        "sha256": "21a5f8f7d558d7c6570b2525d4525ede1d75d64e58371b8c8589315d2a18e754"
+      },
+      {
+        "path": "selfhost/seed/SEED.json",
+        "bytes": 2051,
+        "sha256": "f944abd484c1ef92948e6e6615b0640228430896a4d2f28980f45c813170bccb"
+      },
+      {
+        "path": "selfhost/seed/yavo-selfhost.c",
+        "bytes": 2723365,
+        "sha256": "008d7e8456d90c5c548bcf545b3669f076fbbd3a827d6ada22d0fab210ba4d38"
+      },
+      {
+        "path": "selfhost/support.yv",
+        "bytes": 6399,
+        "sha256": "12a4b08856d7b8f1203e95f2d92639a6de7c3be56d35ad964cb0f526868197ce"
+      },
+      {
+        "path": "selfhost/tests/buildemit83/cases.json",
+        "bytes": 19084,
+        "sha256": "0aa1470d21bf4eaf85127ea68a249dcad75a0a4b85e8a25060b1a10acd95ecf9"
+      },
+      {
+        "path": "selfhost/tests/buildtarget84/cases.json",
+        "bytes": 14018,
+        "sha256": "0ab23fce2ee5018976bb079bcf77e9f6e3a5f18956cb545ced68f4c1313f30cc"
+      },
+      {
+        "path": "selfhost/tests/buildtarget84/freeze.json",
+        "bytes": 1204,
+        "sha256": "34bd95a2ddcbaac25eaa55217ec356c35740a1a325cea8346985ab1235e9ad11"
+      },
+      {
+        "path": "selfhost/tests/cases.json",
+        "bytes": 646335,
+        "sha256": "6099e1e5244ef967a4dc2ebdae10c9132182adc9fcafbefaab6221f2e0c1891f"
+      },
+      {
+        "path": "selfhost/tests/diagnostics50/cases.json",
+        "bytes": 181078,
+        "sha256": "248609abc98feb03d81e114b7d2a82d5094b0b3f6b04e383ab28021b384e8edc"
+      },
+      {
+        "path": "selfhost/tests/diagnostics50/supplemental/cases.json",
+        "bytes": 3539,
+        "sha256": "2ed36fdb2bffbaad9f2ef9fd55d71cff7911d4cf72af7c3538965a804f3c0d5b"
+      },
+      {
+        "path": "selfhost/tests/driver49/cases.json",
+        "bytes": 32604,
+        "sha256": "56928ddae61ccee21fe5ee19e7ec20e63d36337d09ea16388683376ad2b9293c"
+      },
+      {
+        "path": "selfhost/tests/driver49/supplemental-cases.json",
+        "bytes": 1463,
+        "sha256": "f610edc7af32914811606b84dadcabb10fe4df1ed21c5c09e344e4291ee24b85"
+      },
+      {
+        "path": "selfhost/tests/driveremit82/cases.json",
+        "bytes": 17739,
+        "sha256": "05dffaf54f0951b175d12c835a4d50f51c301d09898ac3aabb2312a1379e7e71"
+      },
+      {
+        "path": "selfhost/tests/driverjson81/cases.json",
+        "bytes": 129956,
+        "sha256": "7a7421b46f7fef6c8e239af35f30e91dd5cd9ad0fb05f59b4f82c362a6f2b1fb"
+      },
+      {
+        "path": "selfhost/tests/driverjson81/freeze.json",
+        "bytes": 6439,
+        "sha256": "5feb7e51f5c0ae772f2560a0552759146d09dc92d7bd367310d24eb9291aa2de"
+      },
+      {
+        "path": "selfhost/tests/driverjson81/native_probe.c",
+        "bytes": 7960,
+        "sha256": "9114d204f360672c1854d0f182b75d43d342552f62f90b062976996c3de8beb8"
+      },
+      {
+        "path": "selfhost/tests/original-corpus.json",
+        "bytes": 116250,
+        "sha256": "a6fef66afce2c2e2d87c6a7df3cd5b98e5bb33f41516c4e945db88931d5669b0"
+      },
+      {
+        "path": "selfhost/tests/runtarget85/CONTRACT.md",
+        "bytes": 1605,
+        "sha256": "b45c2ea1c68b80875a895a78cb3bfef1ee56f214fbdbcd1f4bdd1bf52840d907"
+      },
+      {
+        "path": "selfhost/tests/runtarget85/cases.json",
+        "bytes": 8354,
+        "sha256": "8cd86be2f3601386641060b8f25f795f1054ab2adb535b62c4fad6bc3ec03987"
+      },
+      {
+        "path": "selfhost/tests/runtarget85/freeze.json",
+        "bytes": 1042,
+        "sha256": "66f86f137e2e9812cda745dd6aad5cd0406f6dcb97021fe0b9f3f583ad814409"
+      },
+      {
+        "path": "selfhost/tests/runtarget85/legacy-promotion.json",
+        "bytes": 1315,
+        "sha256": "1b2d7e0f9711e64995bcdfbc69934d76e6d7b88f814e8b6bc2158607e6b42f2d"
+      },
+      {
+        "path": "selfhost/types.yv",
+        "bytes": 87447,
+        "sha256": "562f866a8daa3e699abba7ad7090f63447e16f49f86c7cc5968d673f3344a1bb"
+      },
+      {
+        "path": "tools/ci/package_test_summary.py",
+        "bytes": 3701,
+        "sha256": "8134afa0d47f9719d0e9849456d3122b142cbbd19f3268d4b75eb7f931c0ed58"
+      },
+      {
+        "path": "tools/ci/selfhost_buildemit.py",
+        "bytes": 20577,
+        "sha256": "09c07ac06a5ce2c75acdb2a02f1a28e7c5e939a8a72986239f7993c8578d7684"
+      },
+      {
+        "path": "tools/ci/selfhost_buildtarget.py",
+        "bytes": 21351,
+        "sha256": "dcdff2ffb2fd33c2be2319118cb9b435b4f2761168f374c044fb361fc69e977c"
+      },
+      {
+        "path": "tools/ci/selfhost_diagnostics.py",
+        "bytes": 40407,
+        "sha256": "fb6bb63b74f13aab70b4cbd5f6b0f40c7120a7f36d0916379c7cd674dba3e967"
+      },
+      {
+        "path": "tools/ci/selfhost_driver.py",
+        "bytes": 45567,
+        "sha256": "881815c267f3ab4150599e88d3bba2c154cbc9d9694a4643e48d8e0f37028e7a"
+      },
+      {
+        "path": "tools/ci/selfhost_driveremit.py",
+        "bytes": 17342,
+        "sha256": "17d470322e57ffde904c844aa1369e4ca148243ad1bd766c27939c20be003057"
+      },
+      {
+        "path": "tools/ci/selfhost_driverjson.py",
+        "bytes": 25564,
+        "sha256": "c3b24a498bd1b0696b8891977652cf26a301f7202a6cb78501a3442ef16c0708"
+      },
+      {
+        "path": "tools/ci/selfhost_runtarget.py",
+        "bytes": 12691,
+        "sha256": "bd55f91510ab2806d524fa9d3911c7df4bad6276e0bfe12afb42c82e533e421e"
+      },
+      {
+        "path": "tools/ci/validation-policy.json",
+        "bytes": 3491,
+        "sha256": "273abcccfb2cf5abbf8e82e779939ea4c54c60db2686743775e77d599c329544"
+      }
+    ]
+  },
+  "contracts": {
+    "independent_manifest": {
+      "path": "selfhost/tests/runtarget85/cases.json",
+      "bytes": 8354,
+      "sha256": "8cd86be2f3601386641060b8f25f795f1054ab2adb535b62c4fad6bc3ec03987"
+    },
+    "distinct_cases": 30,
+    "formal_cli": {
+      "driver": {
+        "receipt": {
+          "path": "compiler/target/ci/runtarget85-driver/receipt.json",
+          "bytes": 1197365,
+          "sha256": "bd050486576242047c639866aa4ece2aaf70eeed5f853464ffddb6a931a5fda7"
+        },
+        "archive": {
+          "path": "compiler/target/ci/runtarget85-driver.tar.gz",
+          "bytes": 18908139,
+          "sha256": "d549a3626b4dba35af22b2a7f28a1526f6ea98ed4e4c7fd3735504bee72f1b19"
+        },
+        "package_manifest": {
+          "path": "compiler/target/ci/runtarget85-driver.tar.gz.json",
+          "bytes": 442,
+          "sha256": "4c47b46ef6a3e8195fdb82c780f478d6d143e09e0cf9038e6a83d100fbe77b70"
+        },
+        "package_inventory": {
+          "files": 1333,
+          "directories": 788,
+          "payload_bytes": 67230055,
+          "member_prefix": "runtarget85-driver"
+        },
+        "platform": "linux",
+        "counts": {
+          "primary": 114
+        },
+        "passed": 114,
+        "failed": 0,
+        "checks": [
+          "explicit_historical_language_promotions",
+          "explicit_driver_json_promotions",
+          "explicit_build_export_promotion",
+          "locked_zig",
+          "embedded_runtime_freshness",
+          "native_probe_build",
+          "native_probe_independent_argv_control",
+          "ordinary_stage2_builds_compiler",
+          "ordinary_rebuilt_emits_fixed_point_c",
+          "ordinary_rebuilt_runs_program",
+          "inputs_unchanged_during_run",
+          "complete_case_inventory"
+        ],
+        "producer_sha256": {
+          "stage1": "6e94c28c8b101676255627fa90bbeff13a0576ed4c1cd7124e4cabc5445828c9",
+          "stage2": "1b91ba959f449f499738c8bd82b12622706ec46339d7aa5e8742f0f20e1e353d"
+        },
+        "historical_contract_checks": {
+          "promoted_case": "usage_build_emit_c_boundary",
+          "actual_native_replays": 2,
+          "c_sha256": "34163c0d9a503b262159b94d68fc118fa2dd3fc58958dea9b50ca7dbc9cc8d01",
+          "retained_target_boundary": [
+            {
+              "driver": "stage1",
+              "exit": 2,
+              "stderr_sha256": "9e6d23d7ffe23775ccee587d9de38c81d83607b9ade245693436952ef31b5a1c"
+            },
+            {
+              "driver": "stage2",
+              "exit": 2,
+              "stderr_sha256": "9e6d23d7ffe23775ccee587d9de38c81d83607b9ade245693436952ef31b5a1c"
+            }
+          ]
+        },
+        "invocation_audit": {
+          "path": "compiler/target/runtarget85-legacy/runtarget85-driver-audit.json",
+          "bytes": 2800,
+          "sha256": "db92a3a36ee3d0ad703b58291ec38d4c9cf72d089f5483dc369ad49e76147b32"
+        },
+        "runner": {
+          "path": "tools/ci/selfhost_driver.py",
+          "bytes": 45567,
+          "sha256": "881815c267f3ab4150599e88d3bba2c154cbc9d9694a4643e48d8e0f37028e7a"
+        }
+      },
+      "diagnostics": {
+        "receipt": {
+          "path": "compiler/target/ci/runtarget85-diagnostics/receipt.json",
+          "bytes": 2743026,
+          "sha256": "9b9072aeff9eec183952019ec5fa41bff8f2152cb478e1d6a5bb7be2d8b91020"
+        },
+        "archive": {
+          "path": "compiler/target/ci/runtarget85-diagnostics.tar.gz",
+          "bytes": 1494248,
+          "sha256": "4937e0a91bc5de35a1d46dfc5e1f04e1e8abceeedbbe507762ac7307afd2ce08"
+        },
+        "package_manifest": {
+          "path": "compiler/target/ci/runtarget85-diagnostics.tar.gz.json",
+          "bytes": 451,
+          "sha256": "5d7f49156587a13952625e29ae0a702236ef669625f265ef7e9813cd68703a2e"
+        },
+        "package_inventory": {
+          "files": 2316,
+          "directories": 1705,
+          "payload_bytes": 9118198,
+          "member_prefix": "runtarget85-diagnostics"
+        },
+        "platform": "linux",
+        "counts": {
+          "primary": 196,
+          "text": 160,
+          "supplemental": 16
+        },
+        "passed": 372,
+        "failed": 0,
+        "checks": [
+          "frozen_oracle",
+          "explicit_diagnostic_promotions",
+          "explicit_driver_json_promotions",
+          "oracle_controls",
+          "frozen_legacy_cli_supplement",
+          "explicit_legacy_product_upgrade",
+          "actual_bootstrap_producers",
+          "complete_case_inventory",
+          "frozen_platform_inventory",
+          "legacy_cli_supplement",
+          "inputs_unchanged_during_run",
+          "json_and_text_contracts"
+        ],
+        "producer_sha256": {
+          "stage1": "6e94c28c8b101676255627fa90bbeff13a0576ed4c1cd7124e4cabc5445828c9",
+          "stage2": "1b91ba959f449f499738c8bd82b12622706ec46339d7aa5e8742f0f20e1e353d"
+        },
+        "historical_contract_checks": {
+          "text_passed": 160,
+          "supplemental_passed": 16
+        },
+        "invocation_audit": {
+          "path": "compiler/target/runtarget85-legacy/runtarget85-diagnostics-audit.json",
+          "bytes": 2413,
+          "sha256": "6392e4bd2ee520b8b5796c33d30f27826aaf5d38295428310a84289744be9816"
+        },
+        "runner": {
+          "path": "tools/ci/selfhost_diagnostics.py",
+          "bytes": 40407,
+          "sha256": "fb6bb63b74f13aab70b4cbd5f6b0f40c7120a7f36d0916379c7cd674dba3e967"
+        }
+      },
+      "native-json": {
+        "receipt": {
+          "path": "compiler/target/ci/runtarget85-native-json/receipt.json",
+          "bytes": 1041812,
+          "sha256": "5bf6828d33f145fa8905ff204409aa76422440748437809fe1640f7ed9d341c9"
+        },
+        "archive": {
+          "path": "compiler/target/ci/runtarget85-native-json.tar.gz",
+          "bytes": 20659250,
+          "sha256": "cdf07c54903db640133a9fcdbc5d23536c3e951533ab9fb3b6acbf5cae89bf2e"
+        },
+        "package_manifest": {
+          "path": "compiler/target/ci/runtarget85-native-json.tar.gz.json",
+          "bytes": 452,
+          "sha256": "6bda0e902c7116fd0ea1ff19ce060014e6f42e77619877a66d706b3e3bc026ba"
+        },
+        "package_inventory": {
+          "files": 1076,
+          "directories": 824,
+          "payload_bytes": 72534639,
+          "member_prefix": "runtarget85-native-json"
+        },
+        "platform": "linux",
+        "counts": {
+          "primary": 122
+        },
+        "passed": 122,
+        "failed": 0,
+        "checks": [
+          "independent_oracle_controls",
+          "locked_zig",
+          "native_probe_build",
+          "native_probe_argv_control",
+          "native_probe_raw_control",
+          "selected_case_inventory",
+          "inputs_unchanged_during_run",
+          "complete_case_inventory"
+        ],
+        "producer_sha256": {
+          "stage1": "6e94c28c8b101676255627fa90bbeff13a0576ed4c1cd7124e4cabc5445828c9",
+          "stage2": "1b91ba959f449f499738c8bd82b12622706ec46339d7aa5e8742f0f20e1e353d"
+        },
+        "historical_contract_checks": {
+          "oracle_controls_passed": 15
+        },
+        "invocation_audit": {
+          "path": "compiler/target/runtarget85-legacy/runtarget85-native-json-audit.json",
+          "bytes": 2366,
+          "sha256": "4dd2e2e4c1a4f5a296b66ce204df99f59d2b7c059a081321195a1252c906a39e"
+        },
+        "runner": {
+          "path": "tools/ci/selfhost_driverjson.py",
+          "bytes": 25564,
+          "sha256": "c3b24a498bd1b0696b8891977652cf26a301f7202a6cb78501a3442ef16c0708"
+        }
+      },
+      "check-export": {
+        "receipt": {
+          "path": "compiler/target/ci/runtarget85-check-export/receipt.json",
+          "bytes": 416814,
+          "sha256": "d1e5765dc16e71f33baaae0f6f2eea082c5d76fbb5306f69a9fa6adb94ec7b43"
+        },
+        "archive": {
+          "path": "compiler/target/ci/runtarget85-check-export.tar.gz",
+          "bytes": 1241721,
+          "sha256": "7f1a4ac95548350b700799da4535092bfd2b28cb47d440a35c4d21d89659d09c"
+        },
+        "package_manifest": {
+          "path": "compiler/target/ci/runtarget85-check-export.tar.gz.json",
+          "bytes": 451,
+          "sha256": "551e8cabe0b02a50ff7721df25bdd30418f1d84361351ee940477dcd67e25680"
+        },
+        "package_inventory": {
+          "files": 832,
+          "directories": 600,
+          "payload_bytes": 5298194,
+          "member_prefix": "runtarget85-check-export"
+        },
+        "platform": "linux",
+        "counts": {
+          "primary": 110
+        },
+        "passed": 110,
+        "failed": 0,
+        "checks": [],
+        "producer_sha256": {
+          "stage1": "6e94c28c8b101676255627fa90bbeff13a0576ed4c1cd7124e4cabc5445828c9",
+          "stage2": "1b91ba959f449f499738c8bd82b12622706ec46339d7aa5e8742f0f20e1e353d"
+        },
+        "historical_contract_checks": {
+          "contract_controls": 7
+        },
+        "invocation_audit": {
+          "path": "compiler/target/runtarget85-legacy/runtarget85-check-export-audit.json",
+          "bytes": 2366,
+          "sha256": "9ce4196a52a935194f4120cacf2d93d01b12356f0d49d69fc00d0b26331cf2ae"
+        },
+        "runner": {
+          "path": "tools/ci/selfhost_driveremit.py",
+          "bytes": 17342,
+          "sha256": "17d470322e57ffde904c844aa1369e4ca148243ad1bd766c27939c20be003057"
+        }
+      },
+      "build-export": {
+        "receipt": {
+          "path": "compiler/target/ci/runtarget85-build-export/receipt.json",
+          "bytes": 486583,
+          "sha256": "05f1af82f8e7abe7ba39dd5d71b74307628eb346beff4f2cc77da202f7a3abd7"
+        },
+        "archive": {
+          "path": "compiler/target/ci/runtarget85-build-export.tar.gz",
+          "bytes": 5942129,
+          "sha256": "5bf0c06e376fbf2c19d18f3c81eb60fc3042959980788524de1df26bdd5afce3"
+        },
+        "package_manifest": {
+          "path": "compiler/target/ci/runtarget85-build-export.tar.gz.json",
+          "bytes": 453,
+          "sha256": "e1f3a6d1b34e47ec5ec26f66ba956c4c13fb0d482276f72e6f8d00b102c6738b"
+        },
+        "package_inventory": {
+          "files": 1165,
+          "directories": 586,
+          "payload_bytes": 21969227,
+          "member_prefix": "runtarget85-build-export"
+        },
+        "platform": "linux",
+        "counts": {
+          "primary": 100
+        },
+        "passed": 100,
+        "failed": 0,
+        "checks": [],
+        "producer_sha256": {
+          "stage1": "6e94c28c8b101676255627fa90bbeff13a0576ed4c1cd7124e4cabc5445828c9",
+          "stage2": "1b91ba959f449f499738c8bd82b12622706ec46339d7aa5e8742f0f20e1e353d"
+        },
+        "historical_contract_checks": {
+          "contract_controls": 6,
+          "sidefiles": {
+            "debug": [
+              "sample"
+            ],
+            "release": [
+              "sample"
+            ]
+          },
+          "export": 36,
+          "private_backend_c": 12,
+          "binary": 8,
+          "retry_preserved_outputs": 8,
+          "mutated": 4
+        },
+        "invocation_audit": {
+          "path": "compiler/target/runtarget85-legacy/runtarget85-build-export-audit.json",
+          "bytes": 2594,
+          "sha256": "18689b9909dfb5b3ee21cf42ccfe4a818e30385f20cd1cc3998ffddcfd50ce9f"
+        },
+        "runner": {
+          "path": "tools/ci/selfhost_buildemit.py",
+          "bytes": 20577,
+          "sha256": "09c07ac06a5ce2c75acdb2a02f1a28e7c5e939a8a72986239f7993c8578d7684"
+        }
+      },
+      "build-target": {
+        "receipt": {
+          "path": "compiler/target/ci/runtarget85-build-target/receipt.json",
+          "bytes": 317066,
+          "sha256": "b584006cd7a124a12752172a5c6a3ec3fbfd5caabe08cebbdb04e99814cc4d20"
+        },
+        "archive": {
+          "path": "compiler/target/ci/runtarget85-build-target.tar.gz",
+          "bytes": 1107223,
+          "sha256": "d7ea0ab40b267fae85a2b7b467ed55c7d12d9cc00e88101bfe1932c7beec09c1"
+        },
+        "package_manifest": {
+          "path": "compiler/target/ci/runtarget85-build-target.tar.gz.json",
+          "bytes": 451,
+          "sha256": "b3aa4ca9d5842e6b0bb1be4dfebd6e19b9b2b7895c444cbc7cb6553cb7298933"
+        },
+        "package_inventory": {
+          "files": 761,
+          "directories": 435,
+          "payload_bytes": 4847967,
+          "member_prefix": "runtarget85-build-target"
+        },
+        "platform": "linux",
+        "host": "x86_64-linux",
+        "producer_sha256": {
+          "stage1": "6e94c28c8b101676255627fa90bbeff13a0576ed4c1cd7124e4cabc5445828c9",
+          "stage2": "1b91ba959f449f499738c8bd82b12622706ec46339d7aa5e8742f0f20e1e353d"
+        },
+        "passed": 83,
+        "failed": 0,
+        "per_producer": {
+          "stage1": 39,
+          "stage2": 44
+        },
+        "controls": {
+          "counts": {
+            "darwin": [
+              39,
+              39
+            ],
+            "linux": [
+              39,
+              44
+            ],
+            "win32": [
+              37,
+              37
+            ]
+          },
+          "executable_headers": [
+            "x86_64-linux-musl",
+            "aarch64-linux-musl",
+            "x86_64-windows-gnu",
+            "aarch64-windows-gnu",
+            "x86_64-macos",
+            "aarch64-macos"
+          ],
+          "run_target_promotion": "usage_run"
+        },
+        "runner": {
+          "path": "tools/ci/selfhost_buildtarget.py",
+          "bytes": 21351,
+          "sha256": "dcdff2ffb2fd33c2be2319118cb9b435b4f2761168f374c044fb361fc69e977c"
+        },
+        "products": [
+          {
+            "producer": "stage1",
+            "arch": "x86_64",
+            "bits": 64,
+            "bytes": 19504,
+            "format": "ELF",
+            "machine": 62,
+            "name": "main",
+            "sha256": "d10387d27a9072e83d1a2d2d2738dea14c3916735330623d068da500a7db034b",
+            "static_linked": true,
+            "target": "x86_64-linux-musl",
+            "mode": "release",
+            "c": {
+              "bytes": 1329,
+              "sha256": "a0971176cef70209400db0f43b1bad0fd71e2154f894223a618fc459fb464235"
+            },
+            "executed": true,
+            "execution": {
+              "host": "x86_64-linux",
+              "exit": 0,
+              "stdout": "42\n",
+              "stderr": ""
+            }
+          },
+          {
+            "producer": "stage2",
+            "arch": "x86_64",
+            "bits": 64,
+            "bytes": 19504,
+            "format": "ELF",
+            "machine": 62,
+            "name": "main",
+            "sha256": "d10387d27a9072e83d1a2d2d2738dea14c3916735330623d068da500a7db034b",
+            "static_linked": true,
+            "target": "x86_64-linux-musl",
+            "mode": "release",
+            "c": {
+              "bytes": 1329,
+              "sha256": "a0971176cef70209400db0f43b1bad0fd71e2154f894223a618fc459fb464235"
+            },
+            "executed": true,
+            "execution": {
+              "host": "x86_64-linux",
+              "exit": 0,
+              "stdout": "42\n",
+              "stderr": ""
+            }
+          },
+          {
+            "producer": "stage2",
+            "arch": "aarch64",
+            "bits": 64,
+            "bytes": 22384,
+            "format": "ELF",
+            "machine": 183,
+            "name": "main",
+            "sha256": "9edebafb09030922f74e1c874f6874e20b5cb61623399ae68049af86dceeba7b",
+            "static_linked": true,
+            "target": "aarch64-linux-musl",
+            "mode": "release",
+            "c": {
+              "bytes": 1329,
+              "sha256": "a0971176cef70209400db0f43b1bad0fd71e2154f894223a618fc459fb464235"
+            },
+            "executed": false
+          },
+          {
+            "producer": "stage2",
+            "arch": "x86_64",
+            "bits": 64,
+            "bytes": 843264,
+            "format": "PE32+",
+            "machine": 34404,
+            "name": "main.exe",
+            "sha256": "603d44dd2e40bf0868afe45588bebfa45eac49d88fc134f2c806af668d04c010",
+            "target": "x86_64-windows-gnu",
+            "mode": "debug",
+            "c": {
+              "bytes": 1329,
+              "sha256": "a0971176cef70209400db0f43b1bad0fd71e2154f894223a618fc459fb464235"
+            },
+            "executed": false,
+            "pdb": {
+              "bytes": 2875392,
+              "name": "main.pdb",
+              "sha256": "113f46c1641399dc4136e375bbffcf9fd2167d01fce3c963f068a9fa2c5f25fd"
+            }
+          },
+          {
+            "producer": "stage2",
+            "arch": "aarch64",
+            "bits": 64,
+            "bytes": 18944,
+            "format": "PE32+",
+            "machine": 43620,
+            "name": "main.exe",
+            "sha256": "63a936c8dca37a06895b36aade4692f37faae76f90dbb8e176a15ff6cb6063bb",
+            "target": "aarch64-windows-gnu",
+            "mode": "release",
+            "c": {
+              "bytes": 1329,
+              "sha256": "a0971176cef70209400db0f43b1bad0fd71e2154f894223a618fc459fb464235"
+            },
+            "executed": false
+          },
+          {
+            "producer": "stage2",
+            "arch": "x86_64",
+            "bits": 64,
+            "bytes": 23249,
+            "format": "Mach-O",
+            "machine": 16777223,
+            "name": "main",
+            "sha256": "0440833bc04bd16907a6100fff016e394ae8f4f1d8a46195608786e9040ab4c1",
+            "target": "x86_64-macos",
+            "mode": "release",
+            "c": {
+              "bytes": 1329,
+              "sha256": "a0971176cef70209400db0f43b1bad0fd71e2154f894223a618fc459fb464235"
+            },
+            "executed": false
+          },
+          {
+            "producer": "stage2",
+            "arch": "aarch64",
+            "bits": 64,
+            "bytes": 52776,
+            "format": "Mach-O",
+            "machine": 16777228,
+            "name": "main",
+            "sha256": "4ae6c0067ffdae82610eb05c8359d29a255c21f1608b2e2bf0eed7c70a15fc31",
+            "target": "aarch64-macos",
+            "mode": "release",
+            "c": {
+              "bytes": 1329,
+              "sha256": "a0971176cef70209400db0f43b1bad0fd71e2154f894223a618fc459fb464235"
+            },
+            "executed": false
+          }
+        ],
+        "kind_counts": {
+          "probe": 22,
+          "usage": 20,
+          "read": 4,
+          "frontend": 2,
+          "passthrough": 2,
+          "guard": 24,
+          "volume": 2,
+          "product": 7
+        }
+      },
+      "run-target": {
+        "receipt": {
+          "path": "compiler/target/ci/runtarget85-run-target/receipt.json",
+          "bytes": 256858,
+          "sha256": "f7c8a733655300fafe59e169e41bfaa42d7b004f5ee584ee6ae4d4b08a1f53d2"
+        },
+        "archive": {
+          "path": "compiler/target/ci/runtarget85-run-target.tar.gz",
+          "bytes": 79799,
+          "sha256": "10e987b6e98a13d54b693337a28eaa6add62229934408111181772dbf68695fa"
+        },
+        "package_manifest": {
+          "path": "compiler/target/ci/runtarget85-run-target.tar.gz.json",
+          "bytes": 441,
+          "sha256": "7529c64f7571185c7b585d12e893209203de6c18f5c726dbc99ad77c4439fd81"
+        },
+        "package_inventory": {
+          "files": 516,
+          "directories": 416,
+          "payload_bytes": 1142660,
+          "member_prefix": "selfhost-runtarget"
+        },
+        "real_runs": [
+          {
+            "stage": "stage1",
+            "id": "target_x86_64_linux_musl",
+            "exit": 0,
+            "target": "x86_64-linux-musl",
+            "argv": [
+              "run",
+              "--target",
+              "x86_64-linux-musl",
+              "main.yv",
+              "--json-diagnostics"
+            ],
+            "stdin": {
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "stdout": {
+              "bytes": 680,
+              "sha256": "871f8ffe32d34975f6c26561f4dbe3bb055f618c1d2fc26b09cc983281b13f1b"
+            },
+            "stderr": {
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          },
+          {
+            "stage": "stage1",
+            "id": "release_opaque_exit7",
+            "exit": 7,
+            "target": "x86_64-linux-musl",
+            "argv": [
+              "run",
+              "--release",
+              "--json",
+              "--target",
+              "x86_64-linux-musl",
+              "source space 项目/main.yv",
+              "--",
+              "exit7",
+              "",
+              "--target",
+              "x86_64-linux-musl",
+              "--json-diagnostics",
+              "汉字🙂",
+              "--"
+            ],
+            "stdin": {
+              "bytes": 12,
+              "sha256": "4252f8d56b4bb236d0b1bc95a1202e392ca84ce0644bf628398fbb9517287da8"
+            },
+            "stdout": {
+              "bytes": 650,
+              "sha256": "94e8b8dc1279f68dce9c14579874221f06964481c8dcff4ef613586b23f78eef"
+            },
+            "stderr": {
+              "bytes": 13,
+              "sha256": "5ae43001884cd615ebc28995395198d0417d3533601a43e96c935625e9aa59c0"
+            }
+          },
+          {
+            "stage": "stage1",
+            "id": "debug_text_streams",
+            "exit": 0,
+            "target": "x86_64-linux-musl",
+            "argv": [
+              "run",
+              "source space 项目/main.yv",
+              "--target",
+              "x86_64-linux-musl"
+            ],
+            "stdin": {
+              "bytes": 12,
+              "sha256": "4252f8d56b4bb236d0b1bc95a1202e392ca84ce0644bf628398fbb9517287da8"
+            },
+            "stdout": {
+              "bytes": 40,
+              "sha256": "8e5fce638e6e026d51d495b37c6eb0ab4c28532441218f3497ba55040fe93250"
+            },
+            "stderr": {
+              "bytes": 13,
+              "sha256": "5ae43001884cd615ebc28995395198d0417d3533601a43e96c935625e9aa59c0"
+            }
+          },
+          {
+            "stage": "stage2",
+            "id": "target_x86_64_linux_musl",
+            "exit": 0,
+            "target": "x86_64-linux-musl",
+            "argv": [
+              "run",
+              "--target",
+              "x86_64-linux-musl",
+              "main.yv",
+              "--json-diagnostics"
+            ],
+            "stdin": {
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "stdout": {
+              "bytes": 680,
+              "sha256": "871f8ffe32d34975f6c26561f4dbe3bb055f618c1d2fc26b09cc983281b13f1b"
+            },
+            "stderr": {
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          },
+          {
+            "stage": "stage2",
+            "id": "release_opaque_exit7",
+            "exit": 7,
+            "target": "x86_64-linux-musl",
+            "argv": [
+              "run",
+              "--release",
+              "--json",
+              "--target",
+              "x86_64-linux-musl",
+              "source space 项目/main.yv",
+              "--",
+              "exit7",
+              "",
+              "--target",
+              "x86_64-linux-musl",
+              "--json-diagnostics",
+              "汉字🙂",
+              "--"
+            ],
+            "stdin": {
+              "bytes": 12,
+              "sha256": "4252f8d56b4bb236d0b1bc95a1202e392ca84ce0644bf628398fbb9517287da8"
+            },
+            "stdout": {
+              "bytes": 650,
+              "sha256": "94e8b8dc1279f68dce9c14579874221f06964481c8dcff4ef613586b23f78eef"
+            },
+            "stderr": {
+              "bytes": 13,
+              "sha256": "5ae43001884cd615ebc28995395198d0417d3533601a43e96c935625e9aa59c0"
+            }
+          },
+          {
+            "stage": "stage2",
+            "id": "debug_text_streams",
+            "exit": 0,
+            "target": "x86_64-linux-musl",
+            "argv": [
+              "run",
+              "source space 项目/main.yv",
+              "--target",
+              "x86_64-linux-musl"
+            ],
+            "stdin": {
+              "bytes": 12,
+              "sha256": "4252f8d56b4bb236d0b1bc95a1202e392ca84ce0644bf628398fbb9517287da8"
+            },
+            "stdout": {
+              "bytes": 40,
+              "sha256": "8e5fce638e6e026d51d495b37c6eb0ab4c28532441218f3497ba55040fe93250"
+            },
+            "stderr": {
+              "bytes": 13,
+              "sha256": "5ae43001884cd615ebc28995395198d0417d3533601a43e96c935625e9aa59c0"
+            }
+          }
+        ],
+        "controlled_backend_calls": 12,
+        "platform": "linux",
+        "host_target": "x86_64-linux-musl",
+        "producer_sha256": {
+          "stage1": "6e94c28c8b101676255627fa90bbeff13a0576ed4c1cd7124e4cabc5445828c9",
+          "stage2": "1b91ba959f449f499738c8bd82b12622706ec46339d7aa5e8742f0f20e1e353d"
+        },
+        "passed": 60,
+        "failed": 0,
+        "per_producer": {
+          "stage1": 30,
+          "stage2": 30
+        }
+      }
+    },
+    "local_formal_case_results": 961,
+    "platform_inventories": {
+      "linux": {
+        "driver": 114,
+        "diagnostics": 372,
+        "native-json": 122,
+        "check-export": 110,
+        "build-export": 100,
+        "build-target": 83,
+        "run-target": 60
+      },
+      "darwin": {
+        "driver": 114,
+        "diagnostics": 372,
+        "native-json": 122,
+        "check-export": 110,
+        "build-export": 100,
+        "build-target": 78,
+        "run-target": 60
+      },
+      "win32": {
+        "driver": 108,
+        "diagnostics": 356,
+        "native-json": 112,
+        "check-export": 98,
+        "build-export": 100,
+        "build-target": 74,
+        "run-target": 58
+      }
+    },
+    "unchanged_legacy_manifests": {
+      "selfhost/tests/driver49/cases.json": {
+        "rows": 55,
+        "sha256": "56928ddae61ccee21fe5ee19e7ec20e63d36337d09ea16388683376ad2b9293c"
+      },
+      "selfhost/tests/driver49/supplemental-cases.json": {
+        "rows": 2,
+        "sha256": "f610edc7af32914811606b84dadcabb10fe4df1ed21c5c09e344e4291ee24b85"
+      },
+      "selfhost/tests/diagnostics50/cases.json": {
+        "rows": 98,
+        "sha256": "248609abc98feb03d81e114b7d2a82d5094b0b3f6b04e383ab28021b384e8edc"
+      },
+      "selfhost/tests/diagnostics50/supplemental/cases.json": {
+        "rows": 8,
+        "sha256": "2ed36fdb2bffbaad9f2ef9fd55d71cff7911d4cf72af7c3538965a804f3c0d5b"
+      },
+      "selfhost/tests/driverjson81/cases.json": {
+        "rows": 61,
+        "sha256": "7a7421b46f7fef6c8e239af35f30e91dd5cd9ad0fb05f59b4f82c362a6f2b1fb"
+      },
+      "selfhost/tests/driveremit82/cases.json": {
+        "rows": 55,
+        "sha256": "05dffaf54f0951b175d12c835a4d50f51c301d09898ac3aabb2312a1379e7e71"
+      },
+      "selfhost/tests/buildemit83/cases.json": {
+        "rows": 60,
+        "sha256": "0aa1470d21bf4eaf85127ea68a249dcad75a0a4b85e8a25060b1a10acd95ecf9"
+      },
+      "selfhost/tests/buildtarget84/cases.json": {
+        "rows": 44,
+        "sha256": "0ab23fce2ee5018976bb079bcf77e9f6e3a5f18956cb545ced68f4c1313f30cc"
+      }
+    },
+    "legacy_inventory_cases": 383,
+    "historical_compatibility": {
+      "path": "compiler/target/runtarget85-legacy/compatibility-audit.json",
+      "bytes": 19921,
+      "sha256": "1d6459d03441a5b92c2bebe74a1eb77244ffc9e58539aa256ebebd2a88a907fc"
+    },
+    "retained_suite_index": {
+      "path": "compiler/target/runtarget85-legacy/six-gates-audit.json",
+      "bytes": 3423,
+      "sha256": "7daf41a36d768db490630a1e031f4b00497669574cc6dab0a97451476ca1a22f"
+    },
+    "new_promotions": 1,
+    "promoted": [
+      "buildtarget84/usage_run"
+    ],
+    "promotion": {
+      "path": "selfhost/tests/runtarget85/legacy-promotion.json",
+      "bytes": 1315,
+      "sha256": "1b2d7e0f9711e64995bcdfbc69934d76e6d7b88f814e8b6bc2158607e6b42f2d"
+    },
+    "promotion_replay": {
+      "path": "compiler/target/runtarget85-legacy/usage-run-promotion.json",
+      "bytes": 3456,
+      "sha256": "db9e3c2bf309816a536dc03473b590025138a83cd8acb7cab1ad20532968d73d"
+    },
+    "promoted_contract": {
+      "schema": "yavo-runtarget85-buildtarget84-promotion/1",
+      "baseline": "efe2e50aa62f4e0b8005108c94cf096b54111d08",
+      "base_cases_sha256": "0ab23fce2ee5018976bb079bcf77e9f6e3a5f18956cb545ced68f4c1313f30cc",
+      "base_freeze_sha256": "34bd95a2ddcbaac25eaa55217ec356c35740a1a325cea8346985ab1235e9ad11",
+      "frozen_case": {
+        "id": "usage_run",
+        "kind": "usage",
+        "args": [
+          "run",
+          "unreadable.yv",
+          "--target",
+          "x86_64-linux-musl"
+        ],
+        "diagnostic": "run does not support --target; use build --target"
+      },
+      "matching_host": "x86_64-linux",
+      "matching_expectation": {
+        "kind": "read"
+      },
+      "foreign_expectation": {
+        "kind": "usage",
+        "diagnostic": "a `x86_64-linux-musl` binary cannot run on this machine; use `yavo build --target x86_64-linux-musl` and run it there"
+      },
+      "reason": "The explicit Linux musl target now reaches the missing root read on x86_64 Linux (exit 3). Other hosts reject the architecture or OS before source I/O (exit 2). Both keep stdout empty and preserve the case directory.",
+      "prior_linux_stage2": {
+        "sha256": "d12459e443309771098ee4c79016fec49a0fdfda4b2efae4365616915b62b623",
+        "exit": 2,
+        "stdout_bytes": 0,
+        "stderr_bytes": 303,
+        "stderr_sha256": "aca78d266ccd2e31130dd965555d0b8719103b4028a9f713b3672685c66b73fe"
+      }
+    },
+    "local_run_target_archive": {
+      "path": "compiler/target/runtarget85/local-run-target-artifacts.json",
+      "bytes": 12585,
+      "sha256": "69975b5c774e2331f1f628d92a6296cc50977429bd9d270c331171ca93e4a08f"
+    }
+  },
+  "preliminary_candidate": {
+    "build": {
+      "path": "compiler/target/runtarget85-impl/candidate-build.json",
+      "bytes": 4831,
+      "sha256": "f9e3c31fecf8b2b4a09e28f4b9397a66a21d820dfb4723694d62629f87a99772"
+    },
+    "compiler": {
+      "path": "compiler/target/runtarget85-impl/yavo-selfhost",
+      "bytes": 4367096,
+      "sha256": "fff02963399944744dc4175052c0cd3bf068d3853af2105c6d44b83f5b9ff548"
+    },
+    "c": {
+      "path": "compiler/target/runtarget85-impl/yavo-selfhost.c",
+      "bytes": 2723893,
+      "sha256": "8a30e8d7357b9b0473ae1855bc6989236d86723905a0dd871732632e4e69e351"
+    },
+    "initial_check": {
+      "path": "compiler/target/runtarget85-impl/initial-check.json",
+      "bytes": 2908,
+      "sha256": "a0f3e17e4e7807d9f0f4257df624a4839699a1846be09de8944e5ec1e83bb296"
+    },
+    "initial_check_resolution": "The previous stage2 requires interpolation inside output or format expressions. The final diagnostic uses the existing join5 string helper.",
+    "receipt": {
+      "path": "compiler/target/runtarget85/candidate/receipt.json",
+      "bytes": 130935,
+      "sha256": "0dff5c489742d89fbd5592d8b0bdfe684c6fed20f6fb5565f599f1f92a083614"
+    },
+    "per_producer": {
+      "candidate": 30
+    },
+    "passed": 30,
+    "controlled_backend_calls": 6
+  },
+  "core": {
+    "receipt": {
+      "path": "compiler/target/ci/runtarget85/receipt.json",
+      "bytes": 1423264,
+      "sha256": "1b8c19e74061c9430a2c6f99892b7dfb563604cf851a6356e0e072d6d74a7cc5"
+    },
+    "validation_tier": "core",
+    "passed": 87,
+    "failed": 0,
+    "total": 87,
+    "checks_passed": 13,
+    "checks_failed": 0,
+    "case_counts": {
+      "panic": 10,
+      "reject": 17,
+      "run": 58,
+      "shared_unsupported": 2
+    },
+    "available_cases": 2222,
+    "stage2_binary": {
+      "path": "compiler/target/ci/runtarget85/run-00fs72rt/stages/stage2/yavo-selfhost",
+      "bytes": 1371936,
+      "sha256": "1b91ba959f449f499738c8bd82b12622706ec46339d7aa5e8742f0f20e1e353d"
+    },
+    "stage2_c": {
+      "path": "compiler/target/ci/runtarget85/run-00fs72rt/stages/stage2/yavo-selfhost.c",
+      "bytes": 2724421,
+      "sha256": "bfbd442eb0885faeac9603a2b4bd293c085a4b497ddb3985900969aad733ad1a"
+    },
+    "c_fixed_point": true,
+    "binary_fixed_point": true
+  },
+  "calibration": {
+    "receipt": {
+      "path": "compiler/target/ci/runtarget85/profile-calibration.json",
+      "bytes": 1633186,
+      "sha256": "d9024acdc4ed4d35c6dd918ec442c56c0de29b17baea7d4ab53a5d916e4dc540"
+    },
+    "passed": 948,
+    "failed": 0,
+    "skipped": 3
+  },
+  "original_corpus": {
+    "sweep_receipt": {
+      "path": "compiler/target/ci/runtarget85/subset-sweep.json",
+      "bytes": 1102850,
+      "sha256": "2b2b3422c961a54fd8c64504386df2ff65ca3058616f011a0cdd121af8fde7e8"
+    },
+    "summary": {
+      "sources": 622,
+      "stage0_accepted": {
+        "paths": 394,
+        "unique_entry_bytes": 224,
+        "unique_module_graphs": 224
+      },
+      "selfhost_accepted": {
+        "paths": 394,
+        "unique_entry_bytes": 224,
+        "unique_module_graphs": 224
+      },
+      "stage0_rejected": 228,
+      "blocked": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "analysis_complete": 394,
+      "unresolved_semantics": 0,
+      "accepted_profile_false_positive_paths": 213
+    },
+    "differential_receipt": {
+      "path": "compiler/target/runtarget85/corpus-diff-final.json",
+      "bytes": 641462,
+      "sha256": "307245de109d40777c4d4385b769c315cad970a0d260a62730d2c05d5eececec"
+    },
+    "differential": {
+      "old_sha256": "d12459e443309771098ee4c79016fec49a0fdfda4b2efae4365616915b62b623",
+      "new_sha256": "1b91ba959f449f499738c8bd82b12622706ec46339d7aa5e8742f0f20e1e353d",
+      "programs": 622,
+      "accepted_by_old": 394,
+      "accepted_by_new": 394,
+      "regression_count": 0,
+      "changed_rejection_count": 0,
+      "newly_accepted_count": 0,
+      "subset_violations_or_abnormal_exits": []
+    }
+  },
+  "reference_backend_gaps": {
+    "receipt": {
+      "path": "compiler/target/ci/runtarget85/reference-backend-gaps.json",
+      "bytes": 33960,
+      "sha256": "fdb943e115855c6d37db5aaf8028f5c34b55e99356428a619ab101fdaf796900"
+    },
+    "failed": 0,
+    "passed": 2,
+    "selfhost_runs": 4,
+    "total": 2
+  },
+  "seed": {
+    "manifest": {
+      "path": "selfhost/seed/SEED.json",
+      "bytes": 2051,
+      "sha256": "f944abd484c1ef92948e6e6615b0640228430896a4d2f28980f45c813170bccb"
+    },
+    "seed_c": {
+      "path": "selfhost/seed/yavo-selfhost.c",
+      "bytes": 2723365,
+      "sha256": "008d7e8456d90c5c548bcf545b3669f076fbbd3a827d6ada22d0fab210ba4d38"
+    },
+    "receipt": {
+      "path": "compiler/target/runtarget85/seed-update-receipt.json",
+      "bytes": 6816,
+      "sha256": "b1f1cebc1267016f62b9d2b93ca069fd4d9a6f2e88683df4869240cf75fad307"
+    },
+    "seed_current_before_update": false,
+    "committed_seed_receipt": {
+      "path": "compiler/target/runtarget85/seed-from-commit/receipt.json",
+      "bytes": 7542,
+      "sha256": "20a544cb78202da135271e124e2c6365c2affb566a9d07aaa3c940a4cd536580"
+    },
+    "rebuild_seed_current": true,
+    "published_compiler_execution": {
+      "receipt": {
+        "path": "compiler/target/runtarget85/published-seed-run.json",
+        "bytes": 1386,
+        "sha256": "f8d8ae353ec43e04c198555f395adb48faeed8d73a70246f8eb7e553691ce4be"
+      },
+      "result": {
+        "compiler_sha256": "a7e822d49ae18e27b2d2403d073cb1a70696d2be6893696465743aff05aef169",
+        "fresh_committed_seed_rebuild": true,
+        "matches_build_seed_yavo": true,
+        "seed_receipt_sha256": "20a544cb78202da135271e124e2c6365c2affb566a9d07aaa3c940a4cd536580",
+        "seed_c_sha256": "008d7e8456d90c5c548bcf545b3669f076fbbd3a827d6ada22d0fab210ba4d38",
+        "rust_hidden_at_bootstrap": {
+          "removed_path_entries": [
+            {
+              "entry": "/home/appops/.cargo/bin",
+              "provides": [
+                "cargo",
+                "rustc",
+                "rustup"
+              ]
+            }
+          ],
+          "reachable_after_scrub": {
+            "cargo": null,
+            "rustc": null,
+            "rustup": null
+          }
+        },
+        "cases": [
+          {
+            "argv": [
+              "compiler/target/runtarget85/seed-from-commit/yavo",
+              "run",
+              "selfhost/examples/gcd.yv",
+              "--target",
+              "x86_64-linux-musl",
+              "--release"
+            ],
+            "exit": 0,
+            "stdout": "6\n",
+            "stderr_head": []
+          },
+          {
+            "argv": [
+              "compiler/target/runtarget85/seed-from-commit/yavo",
+              "run",
+              "missing-runtarget85.yv",
+              "--target",
+              "aarch64-linux-musl",
+              "--release"
+            ],
+            "exit": 2,
+            "stdout": "",
+            "stderr_head": [
+              "a `aarch64-linux-musl` binary cannot run on this machine; use `yavo build --target aarch64-linux-musl` and run it there"
+            ]
+          }
+        ]
+      }
+    },
+    "freshness": {
+      "path": "compiler/target/runtarget85/seed-check.log",
+      "bytes": 40,
+      "sha256": "1dbd237404397e381bbd7f46e5e765686374dca73e8cbb3f421573f8d8baec41"
+    },
+    "current": true,
+    "c_fixed_point": {
+      "bytes": 2723365,
+      "sha256": "008d7e8456d90c5c548bcf545b3669f076fbbd3a827d6ada22d0fab210ba4d38"
+    },
+    "binary_fixed_point_sha256": "a7e822d49ae18e27b2d2403d073cb1a70696d2be6893696465743aff05aef169",
+    "checks": {
+      "c1_equals_c2": true,
+      "s1_equals_s2": true,
+      "s1_run_hello": true,
+      "driver_built_compiler_reproduces_c1": true
+    },
+    "reachable_after_scrub": {
+      "cargo": null,
+      "rustc": null,
+      "rustup": null
+    }
+  },
+  "consumer_smoke": {
+    "receipt": {
+      "path": "compiler/target/runtarget85/consumer-smoke.json",
+      "bytes": 3347,
+      "sha256": "55304086299c40ff087d39315e9d9b8c4256e47c309b740f449b346d8108fc13"
+    },
+    "result": {
+      "source": "examples/csv-check/main.yv",
+      "target": "x86_64-linux-musl",
+      "previous_native_producer_sha256": "d12459e443309771098ee4c79016fec49a0fdfda4b2efae4365616915b62b623",
+      "producer_sha256": "1b91ba959f449f499738c8bd82b12622706ec46339d7aa5e8742f0f20e1e353d",
+      "sources": {
+        "examples/csv-check/validator.yv": "5a4dc8c5c3f6e041fec6331cbb232c555875059be035ffae8a708829ba005b64",
+        "examples/csv-check/report.yv": "89a1bc7d4818b7eb39e9add9d4ac5ed2338529fa100d1ca7156e3d1ff09013a0",
+        "examples/csv-check/parser.yv": "10fb26268e3baac19205349a5d8c4bb72f5c1e54fa34f83adbd5c80a36d6220a",
+        "examples/csv-check/main.yv": "878624551562be406ccab79818450359ec5557eebd04edc9526343135f2b2584"
+      },
+      "checks": 5,
+      "cases": [
+        {
+          "id": "stdin",
+          "argv": [
+            "--target",
+            "x86_64-linux-musl",
+            "examples/csv-check/main.yv",
+            "--release",
+            "--",
+            "-"
+          ],
+          "child_stdin": "name,value\nalpha,3\n",
+          "exit": 0,
+          "child_stdout": "file\tcolumns\trows\tbytes\n-\t2\t1\t19\n",
+          "stderr": "",
+          "stdout_sha256": "582988cd0b879a08bc8701415a619e66c529c22f7ea9a6dfea4100ffdae78058",
+          "identical_to_previous_native_run": true
+        },
+        {
+          "id": "literal_target_filename",
+          "argv": [
+            "--target",
+            "x86_64-linux-musl",
+            "examples/csv-check/main.yv",
+            "--json",
+            "--release",
+            "--",
+            "--",
+            "--target",
+            "-"
+          ],
+          "child_stdin": "name,value\nalpha,3\n",
+          "exit": 0,
+          "child_stdout": "file\tcolumns\trows\tbytes\n--target\t2\t1\t19\n-\t2\t1\t19\n",
+          "stderr": "",
+          "stdout_sha256": "d024961e03fd0c4315e9e021615c990eb8587a1fb229e4e00c4b9724e8fc6b49",
+          "identical_to_previous_native_run": true
+        },
+        {
+          "id": "row_width_error",
+          "argv": [
+            "--target",
+            "x86_64-linux-musl",
+            "examples/csv-check/main.yv",
+            "--json-diagnostics",
+            "--",
+            "-"
+          ],
+          "child_stdin": "name,value\nabc\n",
+          "exit": 1,
+          "child_stdout": "",
+          "stderr": "-:2:1: ECSV_WIDTH: record field count differs from header\n",
+          "stdout_sha256": "64b03471f2e4399717d7f2b1bd9943ad7de0494478b28947362b957cc4059f25",
+          "identical_to_previous_native_run": true
+        },
+        {
+          "id": "child_option_error",
+          "argv": [
+            "--target",
+            "x86_64-linux-musl",
+            "examples/csv-check/main.yv",
+            "--release",
+            "--",
+            "--target"
+          ],
+          "child_stdin": "",
+          "exit": 2,
+          "child_stdout": "",
+          "stderr": "ECLI_USAGE: expected file paths and at most one stdin operand\nUsage: yavo-csv-check [--] [FILE...]\n",
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "identical_to_previous_native_run": true
+        },
+        {
+          "id": "child_empty_path",
+          "argv": [
+            "--target",
+            "x86_64-linux-musl",
+            "examples/csv-check/main.yv",
+            "--release",
+            "--",
+            ""
+          ],
+          "child_stdin": "",
+          "exit": 3,
+          "child_stdout": "",
+          "stderr": ": EIO_READ: cannot read UTF-8 CSV\n",
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "identical_to_previous_native_run": true
+        }
+      ],
+      "temporary_directory_empty": true
+    }
+  },
+  "rust_reference_target_matrix": {
+    "receipt": {
+      "path": "compiler/target/runtarget85/reference-target-matrix.json",
+      "bytes": 5024,
+      "sha256": "24cd1fa17d9de5d7e9366a2b73faa9fb79ddeeaf8833eb3e9c76e7ec729dfa73"
+    },
+    "scope": "Linux x86_64; first diagnostic line compared after the Rust error prefix; the complete usage text differs between the CLIs.",
+    "targets": 6,
+    "matching_execution_stdout": "6\n",
+    "foreign_usage_exits": 5
+  },
+  "size": {
+    "stage2_c_bytes": 2724421,
+    "stage2_binary_bytes": 1371936,
+    "seed_c_bytes": 2723365
+  },
+  "verification_scope": {
+    "local_language_tier": "core",
+    "local_full_language_suite": false,
+    "local_formal_cli_gates": 7,
+    "local_platform": "linux",
+    "rust_regressions": "existing required native CI gates"
+  },
+  "next_batch_plan": {
+    "path": "docs/runtarget85-next-cli.md",
+    "bytes": 1796,
+    "sha256": "9190f04d0cab2654d01e2d478996b9948f54ab1172d31f828e6105fe69ee6b6d"
+  }
+}
