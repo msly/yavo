@@ -9,10 +9,10 @@ compiles the same files to stage2 C; stage2 compiles them again to stage3 C.
 Stage2/stage3 C and binaries are byte-identical. No selfhost stage delegates an
 input back to Rust.
 
-**Phase B batch 23, driveremit82 (2026-12-04).** `check --emit-c OUTPUT`
-exports C from the compilation that produced the diagnostics. The command uses
-exclusive creation and runs independently of the native backend.
-[Check export contract](#export-c-during-check).
+**Phase B batch 24, buildemit83 (2026-12-04).** Native build accepts
+`--emit-c OUTPUT` and retains the exported C if the backend fails. The
+[build contract](#export-c-during-native-build) describes output conflicts.
+The existing [check export](#export-c-during-check) works without a backend.
 
 **Batch 53:** user enums with multiple Copy/owned payloads, recursive enum/Optional/Result
 patterns and owned String/named Optionals share one matcher with standard errors.
@@ -642,7 +642,7 @@ The command forms are:
 | --- | --- |
 | Check | `check <input.yv> [--emit-c <output.c>] [--json \| --json-diagnostics]` (options may precede the input) |
 | Emit C | `emit-c <input.yv> -o <output.c>` |
-| Native build | `build <input.yv> [-o <output>] [--release] [--json \| --json-diagnostics]` |
+| Native build | `build <input.yv> [--emit-c <output.c>] [-o <output>] [--release] [--json \| --json-diagnostics]` |
 | Native run | `run <input.yv> [--release] [--json \| --json-diagnostics] [-- <program arguments>...]` |
 
 ### Structured check diagnostics
@@ -701,6 +701,33 @@ module. A failure after creation can leave a partial new file. Standalone
 `emit-c INPUT -o INPUT` keeps its earlier same-string guard and exits 2.
 [Acceptance contract](tests/driveremit82/CONTRACT.md).
 
+### Export C during native build
+
+```sh
+build/seed/yavo build main.yv --emit-c generated.c -o app --json
+```
+
+Supply one fresh C path. Build compiles the root and imports once. The exported
+file and the private C file read by Zig receive the same bytes. Flags may precede
+or follow the input. Each of `--emit-c` and `-o` consumes its next argument as
+a literal path. An empty or missing operand exits 2.
+
+| Phase | Result |
+| --- | --- |
+| Frontend | A rejected program exits 1. A root read failure exits 3. Both persistent outputs are untouched. |
+| Output checks | A program output that aliases a loaded source exits 2. A known conflict between the export and program paths exits 2 before either is changed. |
+| Export | Exclusive creation refuses existing files, directories and links with status 3. A failure after file creation may leave a partial new C file. |
+| Identity check after export | Creating the C can reveal an alias between previously missing paths. A detected conflict exits 2 and preserves the complete C. |
+| Native build | Toolchain configuration, temporary-file, launch or compiler failures preserve the completed C. Once the driver starts replacing the program, the previous executable may be gone or a partial output may exist. Reusing the C path exits 3 before another link attempt. |
+
+On Windows, Debug builds also write a PDB beside the program. In dual-output
+mode, build checks the inferred PDB against the export, executable and loaded
+sources. Windows Release accepts a fresh C export at the usual PDB path.
+In JSON mode the success document describes the frontend. Use the command's
+exit status to determine whether the executable was built. The two file
+outputs have no joint atomic commit.
+[Acceptance contract](tests/buildemit83/CONTRACT.md).
+
 ### Native build/run JSON and process streams
 
 Build/run use the same single frontend compilation and captured source identities
@@ -742,8 +769,8 @@ a usage error. Build's `-o` consumes its next argument literally, including
 `--json`; JSON-looking arguments after run's `--` are program arguments.
 Build's default output is the input basename with a trailing `.yv` removed
 (a basename exactly `.yv` is preserved), with `.exe` appended on Windows.
-`--target` and `--emit-c` remain unsupported by build/run; the separate `emit-c`
-command remains available.
+`--target` remains outside the native driver. Run forwards arguments after
+`--` literally and rejects `--emit-c` among its own options.
 
 `emit-c` retains exclusive creation through `fs.writeNewText`: an existing
 output, including a source link, is refused. Its frontend finishes before
@@ -2545,9 +2572,9 @@ dyncaps80 adds complete dynamic Send/Sync identity, concrete capability proofs,
 one-way erasure and interface/thread/container combinations. Driverjson81 adds
 frontend JSON diagnostics to native build/run while retaining opaque run arguments,
 source snapshots, output protection and the existing process/cleanup rules.
-Driveremit82 adds optional C export to the same check invocation. The next
-driver increment addresses the two persistent output paths in
-[`build --emit-c`](../docs/driveremit82-next-driver.md).
+Driveremit82 adds optional C export to check. Buildemit83 extends native build
+with two persistent outputs. The next planned increment covers explicit
+[build targets](../docs/buildemit83-next-target.md).
 Remaining work includes
 payload-less enum Drop and the separately documented container,
 Map/Set and reference boundaries. Method-owned

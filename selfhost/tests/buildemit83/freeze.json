@@ -1,0 +1,34 @@
+{
+  "schema": "yavo-buildemit83-freeze/1",
+  "baseline": "94693d6e8bfdcb6298a0fc984980409d3167b109",
+  "independent_expectations": true,
+  "prior_stage2": {
+    "bytes": 1354656,
+    "sha256": "2d937c1bc2ebd96fd7d0803a739bdc1e0ead9ce22eb4f6a753fd8fe80558ecc5"
+  },
+  "cases": 60,
+  "applicable": {
+    "linux": 50,
+    "darwin": 50,
+    "win32": 50
+  },
+  "sha256": {
+    "selfhost/tests/buildemit83/cases.json": "0aa1470d21bf4eaf85127ea68a249dcad75a0a4b85e8a25060b1a10acd95ecf9",
+    "selfhost/tests/buildemit83/CONTRACT.md": "aa93d008122f8d5abe53cf7f5ec2761cdb88a06b5f082c4fe092039fee262b34",
+    "selfhost/tests/buildemit83/backend_probe.c": "5f61a4819f412bb00c0e4041dab441ed9fd4a132214402de392d723308df176f",
+    "selfhost/tests/driveremit82/freeze.json": "0d095a68c79119c592f6c86b79f2c3879773922e0e5221ed4b0e78dc6593104a",
+    "selfhost/tests/driveremit82/cases.json": "05dffaf54f0951b175d12c835a4d50f51c301d09898ac3aabb2312a1379e7e71",
+    "selfhost/tests/diagnostics50/oracle.py": "11ec452f3142aaa744e47205ad9912a0c104608895327c5fca2ae18703632872"
+  },
+  "expectation_revision": {
+    "initial_sha256": {
+      "cases.json": "0598a51f2d74d8ee8d3fb279d2700e6a9869787de8bf0a4dbe63e4fe60e04820",
+      "freeze.json": "ca942f61612a410458fa68658ca6490e9b061caf45900a6ae7bf496621129b4d"
+    },
+    "case": "run_flag",
+    "field": "diagnostic",
+    "previous": "build/run does not support --emit-c; use the emit-c command",
+    "current": "run does not support --emit-c; use build --emit-c or the emit-c command",
+    "reason": "Build now accepts the option. Run must describe its own boundary and name the available commands. Status, old usage bytes and filesystem invariants are preserved."
+  }
+}

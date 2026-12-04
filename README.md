@@ -16,11 +16,11 @@ pinned Zig: `python3 tools/seed/seed.py build`. The Rust stage0 is frozen as a b
 reference; new language features are implemented in Yavo ([HANDOFF.md](HANDOFF.md) section 36,
 [decisions 29–33](docs/decisions.md)). The older SH-3 plan below is kept as history.
 
-**Phase B batch 23, driveremit82 (2026-12-04).**
-`yavo check main.yv --json --emit-c main.c` checks the source once, reports frontend diagnostics on stdout
-and creates a new C file on success. The same source snapshots determine the
-diagnostics and generated C. Use the exit status to check that export succeeded.
-[CLI contract](selfhost/README.md#export-c-during-check).
+**Phase B batch 24, buildemit83 (2026-12-04).**
+`yavo build main.yv --emit-c main.c -o app` builds the program and saves the C
+passed to the native backend. A backend failure leaves the completed C export
+available for inspection. Use a fresh C path for each attempt.
+[CLI contract](selfhost/README.md#export-c-during-native-build).
 
 **Previous goal: daily compiler replacement after practical CLI acceptance.**
 Rust stage0 remains the daily compiler and supports substantially more of the

@@ -33,6 +33,8 @@ DRIVERJSON_REPLACEMENTS = {
 }
 DRIVERJSON_BACKEND_ERROR = "YAVO_CC overrides are not supported by the locked selfhost driver\n"
 HISTORICAL_DRIVER_PROMOTIONS = ROOT / "selfhost/tests/driverjson81/historical-driver49-promotions.json"
+BUILDEMIT_PROMOTION = ROOT / "selfhost/tests/buildemit83/legacy-promotions.json"
+BUILDEMIT_PROMOTION_SHA = "9b09152d8f425239907fb2d923c6ff490b3f40d0be88346978e4fdc07528133b"
 
 
 def digest(path):
@@ -331,6 +333,30 @@ def promote_driverjson(manifest, suite, bound):
                                                            for name in promoted)}
 
 
+def promote_buildemit(manifest, bound):
+    """Keep the exact driver49 operands and run the default executable plus C export."""
+    identity = bind(bound, BUILDEMIT_PROMOTION)
+    if identity["sha256"] != BUILDEMIT_PROMOTION_SHA:
+        raise ValueError("build C export promotion record differs")
+    record = json.loads(BUILDEMIT_PROMOTION.read_bytes())
+    if (digest(FIXTURES / "cases.json") != record["base_manifest_sha256"]
+            or digest(FIXTURES / "freeze.json") != record["base_freeze_sha256"]):
+        raise ValueError("build C export promotion baseline differs")
+    for name, wanted in record["fixtures"].items():
+        if bind(bound, FIXTURES / name)["sha256"] != wanted:
+            raise ValueError("build C export promotion fixture differs: " + name)
+    effective = copy.deepcopy(manifest)
+    case = next(c for c in effective["cases"] if c["id"] == record["id"])
+    if hashlib.sha256(canonical_json(case)).hexdigest() != record["before_case_sha256"]:
+        raise ValueError("build C export promotion overlaps a changed case")
+    original = json.loads((FIXTURES / "cases.json").read_bytes())
+    default = next(c for c in original["cases"] if c["id"] == record["after_expected_from"])
+    case.update(kind="real_build", default_output=True, expected=default["expected"])
+    case["export_c"] = record["prior_standalone_c"]["windows" if os.name == "nt" else "posix"]
+    return effective, {"record": identity, "ids": [case["id"]], "live_replay": True,
+                       "source_bytes_unchanged": True, "prior_standalone_c": case["export_c"]}
+
+
 def read_probe_arguments(path):
     data = path.read_bytes()
     result = []
@@ -570,6 +596,9 @@ def main():
         manifest, json_oracle, promotions = promote_driverjson(manifest, "driver49", bound)
         report["driver_json_promotions"] = promotions
         check("explicit_driver_json_promotions", True, **promotions)
+        manifest, export_promotion = promote_buildemit(manifest, bound)
+        report["build_export_promotion"] = export_promotion
+        check("explicit_build_export_promotion", True, **export_promotion)
         supplemental = supplemental_inputs(bound)
         supplemental_ids = {case["id"] for case in supplemental}
         report["primary_frozen_cases"] = len(manifest["cases"])
@@ -659,6 +688,7 @@ def main():
                        "promotion": case.get("promotion"),
                        "historical_promotion": case.get("historical_promotion"),
                        "origin": "explicit_driverjson81_promotion" if case.get("promotion") else
+                       "explicit_buildemit83_promotion" if "export_c" in case else
                        "explicit_historical_language_promotion" if case.get("historical_promotion") else
                        "supplemental_regression" if case["id"] in supplemental_ids else "primary_frozen"}
                 if case["kind"] == "real_build" and completed(record):
@@ -672,6 +702,21 @@ def main():
                         row["program"] = child_record
                         failures += check_streams(child_record, child_out, child_err,
                                                   case["expected"]["program"], {})
+                if "export_c" in case and completed(record):
+                    generated = directory / arguments[-1]
+                    standalone = directory / "standalone.c"
+                    emit, emit_out, emit_err = command(
+                        label + "-" + case["id"] + "-standalone",
+                        [compiler, "emit-c", arguments[1], "-o", standalone], directory, overrides)
+                    if (not completed(emit) or emit_out or emit_err or not standalone.is_file()
+                            or not generated.is_file() or generated.is_symlink()):
+                        failures.append("build C export or standalone emit-c missing")
+                    else:
+                        row["generated_c"] = bind(bound, generated)
+                        row["standalone_c"] = bind(bound, standalone)
+                        if (generated.read_bytes() != standalone.read_bytes()
+                                or any(row["generated_c"][k] != v for k, v in case["export_c"].items())):
+                            failures.append("build C export differs from standalone or frozen C")
                 if case["kind"] == "probe_backend":
                     path = directory / "backend-argv.bin"
                     if not path.is_file():

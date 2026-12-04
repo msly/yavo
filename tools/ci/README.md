@@ -237,6 +237,23 @@ retains its exact 45-byte source and case ID, requires real build plus stdout
 `1.5\n`, and records identical C from the preceding and current selfhost compilers.
 The initial failed replay remains in the delivery evidence.
 
+## Build with C export (phase B batch 24, buildemit83)
+
+```sh
+python3 tools/ci/selfhost_buildemit.py --check-contract
+python3 selfhost/tests/buildemit83/test_driver49_promotion.py
+python3 tools/ci/selfhost_buildemit.py --bootstrap-output compiler/target/ci/selfhost
+```
+
+The four previous CLI gates and the new build-export gate run on the actual
+bootstrap stage1 and stage2. Each platform selects 50 of the 60 build-export
+cases for each producer. A controlled backend captures the private C and can
+leave a partial executable. Locked Zig builds produce programs which the gate
+executes. Windows Debug exercises the real PDB, while POSIX tests use FIFO
+barriers to change source bytes mid-compilation. CI packages the default output
+directory as `compiler/target/ci/selfhost-buildemit.tar.gz`.
+[Contract and inventory](../../selfhost/tests/buildemit83/CONTRACT.md).
+
 ## Check with C export (phase B batch 23, driveremit82)
 
 ```sh

@@ -7,6 +7,7 @@ use runtime_source
 pub struct BuildOptions {
     input: String
     output: String
+    cOutput: String
     runMode: bool
     releaseMode: bool
     jsonMode: bool
@@ -51,6 +52,7 @@ fn defaultOutput(input: str) -> String {
 pub fn parse(args: []str) -> BuildOptions ! DriverFailure {
     var input = String{}
     var output = String{}
+    var cOutput = String{}
     var hasInput = false
     var hasOutput = false
     var releaseMode = false
@@ -79,7 +81,12 @@ pub fn parse(args: []str) -> BuildOptions ! DriverFailure {
         } else if argument == "--target" {
             return err(failure(2, "build/run does not support --target yet; this driver is native-only"))
         } else if argument == "--emit-c" {
-            return err(failure(2, "build/run does not support --emit-c; use the emit-c command"))
+            if runMode { return err(failure(2, "run does not support --emit-c; use build --emit-c or the emit-c command")) }
+            if cOutput.len() > 0 { return err(failure(2, "duplicate --emit-c")) }
+            i += 1
+            if i >= args.len() { return err(failure(2, "--emit-c needs an output path")) }
+            if args[i].len() == 0 { return err(failure(2, "output path must not be empty")) }
+            cOutput = args[i].toString()
         } else if argument == "--json" || argument == "--json-diagnostics" {
             if jsonMode { return err(failure(2, "duplicate JSON diagnostic option")) }
             jsonMode = true
@@ -96,7 +103,7 @@ pub fn parse(args: []str) -> BuildOptions ! DriverFailure {
     if !hasInput { return err(failure(2, "missing input file")) }
     if !runMode && !hasOutput { output = defaultOutput(input) }
     return ok(BuildOptions{
-        input: input, output: output, runMode: runMode,
+        input: input, output: output, cOutput: cOutput, runMode: runMode,
         releaseMode: releaseMode, jsonMode: jsonMode, argumentStart: argumentStart
     })
 }
@@ -240,17 +247,79 @@ fn buildInside(options: BuildOptions, generated: str, source: str, directory: st
     return result
 }
 
+fn protectSources(output: str, sources: []String) -> () ! DriverFailure {
+    for source in sources {
+        let same = fs.sameFile(output, source) catch _ {
+            return err(failure(3, "cannot inspect output/source identity"))
+        }
+        if same { return err(failure(2, "refusing to overwrite a source file")) }
+    }
+    return ok(())
+}
+
+// Zig's Windows Debug linker replaces the last extension of the basename.
+// A leading dot belongs to the stem; dots in parent directories are irrelevant.
+fn windowsPdb(output: str) -> String {
+    var base = 0
+    if output.len() > 1 && output[1] == ':' { base = 2 }
+    var end = output.len()
+    for i in base..output.len() {
+        if output[i] == '/' || output[i] == '\\' {
+            base = i + 1
+            end = output.len()
+        } else if output[i] == '.' && i > base {
+            end = i
+        }
+    }
+    return support.join2(output[0..end], ".pdb")
+}
+
+fn requireDistinct(first: str, second: str, message: str) -> () ! DriverFailure {
+    if first == second { return err(failure(2, message)) }
+    let same = fs.sameFile(first, second) catch _ {
+        return err(failure(3, "cannot inspect output identity"))
+    }
+    if same { return err(failure(2, message)) }
+    return ok(())
+}
+
+fn protectCOutput(cOutput: str, executable: str, pdb: str) -> () ! DriverFailure {
+    try requireDistinct(cOutput, executable, "refusing to use the same file for C and executable output")
+    if pdb.len() > 0 {
+        try requireDistinct(cOutput, pdb, "refusing to use the same file for C and debug symbols")
+    }
+    return ok(())
+}
+
+fn prepareOutputs(options: BuildOptions, generated: str, sources: []String) -> () ! DriverFailure {
+    try protectSources(options.output, sources)
+    if options.cOutput.len() == 0 { return ok(()) }
+    var pdb = String{}
+    if !options.releaseMode && os.host().endsWith("-windows") {
+        pdb = windowsPdb(options.output)
+        try protectSources(pdb, sources)
+        let message = "refusing to use the same file for executable and debug symbols"
+        // Both names may still be missing. Account for case and Win32's
+        // trailing space/dot handling before removing an existing program.
+        var end = options.output.len()
+        while end > 0 && (options.output[end - 1] == ' ' || options.output[end - 1] == '.') { end -= 1 }
+        if options.output[0..end].toLower() == pdb.toLower() { return err(failure(2, message)) }
+        try requireDistinct(options.output, pdb, message)
+    }
+    try protectCOutput(options.cOutput, options.output, pdb)
+    fs.writeNewText(options.cOutput, generated) catch _ {
+        return err(failure(3, "cannot write output"))
+    }
+    // An absent program (or PDB) may now resolve to the new C through an
+    // alias. Leave the completed C in place and stop before backend setup.
+    return protectCOutput(options.cOutput, options.output, pdb)
+}
+
 pub fn execute(options: BuildOptions, generated: str, sources: []String, args: []str) -> int {
     if !options.runMode {
-        for source in sources {
-            let same = fs.sameFile(options.output, source) catch _ {
-                eprintln("cannot inspect output/source identity")
-                return 3
-            }
-            if same {
-                eprintln("refusing to overwrite a source file")
-                return 2
-            }
+        prepareOutputs(options, generated, sources) catch problem {
+            eprintln(problem.message)
+            return problem.status
         }
     }
     let backendPath = backend() catch problem {

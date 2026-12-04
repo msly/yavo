@@ -1,0 +1,1039 @@
+{
+  "schema": "yavo-buildemit83-cases/1",
+  "baseline": "94693d6e8bfdcb6298a0fc984980409d3167b109",
+  "applicable": {
+    "linux": 50,
+    "darwin": 50,
+    "win32": 50
+  },
+  "default_source": "success_bfs_diamond",
+  "default_argv": [
+    "build",
+    "--json",
+    "@in",
+    "--emit-c",
+    "@c",
+    "-o",
+    "@program"
+  ],
+  "default_program": "program@exe",
+  "default_c": "out.c",
+  "source_products": {
+    "success_bfs_diamond": {
+      "bytes": 1329,
+      "sha256": "a0971176cef70209400db0f43b1bad0fd71e2154f894223a618fc459fb464235"
+    },
+    "unicode": {
+      "bytes": 1280,
+      "sha256": "e49ec564f5abf6cb6b318af8f7a25a1b49d10d980e83dc9f4e1eff0ef0a93ecd"
+    },
+    "snapshot": {
+      "bytes": 1105,
+      "sha256": "acf0651dc64c2b76cc982be2241fb043d9820ef59e65240e3c3916c10290986c"
+    }
+  },
+  "cases": [
+    {
+      "id": "debug_default",
+      "kind": "native",
+      "expected": "built",
+      "args": [
+        "build",
+        "@in",
+        "--emit-c",
+        "@c"
+      ],
+      "json": false,
+      "program": "@default",
+      "program_stdout": "42\n",
+      "retry": true
+    },
+    {
+      "id": "release_unicode",
+      "kind": "native",
+      "expected": "built",
+      "source": "unicode",
+      "c": "导出 结果.c",
+      "program": "程序 输出@exe",
+      "args": [
+        "build",
+        "--json-diagnostics",
+        "--emit-c",
+        "@c",
+        "--release",
+        "@in",
+        "-o",
+        "@program"
+      ],
+      "program_stdout": "你好🙂\n17\n",
+      "setup": [
+        [
+          "file",
+          "@program"
+        ]
+      ]
+    },
+    {
+      "id": "literal_c_json",
+      "kind": "native",
+      "expected": "built",
+      "c": "--json",
+      "json": false,
+      "args": [
+        "build",
+        "--emit-c",
+        "@c",
+        "@in",
+        "-o",
+        "@program",
+        "--release"
+      ],
+      "program_stdout": "42\n"
+    },
+    {
+      "id": "literal_c_repeat",
+      "kind": "backend",
+      "expected": "backend_error",
+      "c": "--emit-c",
+      "args": [
+        "build",
+        "-o",
+        "@program",
+        "--emit-c",
+        "@c",
+        "--json",
+        "@in"
+      ],
+      "effect": "captured"
+    },
+    {
+      "id": "literal_program_option",
+      "kind": "backend",
+      "expected": "backend_error",
+      "program": "--json-diagnostics",
+      "args": [
+        "build",
+        "--json",
+        "@in",
+        "-o",
+        "@program",
+        "--emit-c",
+        "@c"
+      ],
+      "effect": "captured"
+    },
+    {
+      "id": "private_c_debug",
+      "kind": "backend",
+      "expected": "backend_error",
+      "effect": "captured",
+      "setup": [
+        [
+          "file",
+          "@program"
+        ]
+      ],
+      "program_effect": "removed",
+      "retry": true
+    },
+    {
+      "id": "private_c_release_partial",
+      "kind": "backend",
+      "expected": "backend_error",
+      "args": [
+        "build",
+        "@in",
+        "--release",
+        "-o",
+        "@program",
+        "--emit-c",
+        "@c",
+        "--json"
+      ],
+      "effect": "captured",
+      "setup": [
+        [
+          "file",
+          "@program"
+        ]
+      ],
+      "program_effect": "partial",
+      "retry": true,
+      "partial": true
+    },
+    {
+      "id": "missing_operand",
+      "kind": "usage",
+      "expected": "usage",
+      "args": [
+        "build",
+        "@in",
+        "--emit-c"
+      ],
+      "json": false,
+      "diagnostic": "--emit-c needs an output path",
+      "setup": [
+        [
+          "file",
+          "@program"
+        ],
+        [
+          "file",
+          "@c"
+        ]
+      ]
+    },
+    {
+      "id": "empty_operand",
+      "kind": "usage",
+      "expected": "usage",
+      "args": [
+        "build",
+        "--emit-c",
+        "",
+        "@in"
+      ],
+      "json": false,
+      "diagnostic": "output path must not be empty",
+      "setup": [
+        [
+          "file",
+          "@program"
+        ],
+        [
+          "file",
+          "@c"
+        ]
+      ]
+    },
+    {
+      "id": "duplicate_export",
+      "kind": "usage",
+      "expected": "usage",
+      "args": [
+        "build",
+        "missing.yv",
+        "--emit-c",
+        "c1",
+        "--emit-c",
+        "c2"
+      ],
+      "json": false,
+      "diagnostic": "duplicate --emit-c",
+      "setup": [
+        [
+          "file",
+          "@program"
+        ],
+        [
+          "file",
+          "@c"
+        ]
+      ]
+    },
+    {
+      "id": "missing_input",
+      "kind": "usage",
+      "expected": "usage",
+      "args": [
+        "build",
+        "--emit-c",
+        "--json"
+      ],
+      "json": false,
+      "diagnostic": "missing input file",
+      "setup": [
+        [
+          "file",
+          "@program"
+        ],
+        [
+          "file",
+          "@c"
+        ]
+      ]
+    },
+    {
+      "id": "extra_input",
+      "kind": "usage",
+      "expected": "usage",
+      "args": [
+        "build",
+        "@in",
+        "--emit-c",
+        "@c",
+        "extra"
+      ],
+      "json": false,
+      "diagnostic": "unexpected extra input path",
+      "setup": [
+        [
+          "file",
+          "@program"
+        ],
+        [
+          "file",
+          "@c"
+        ]
+      ]
+    },
+    {
+      "id": "duplicate_output",
+      "kind": "usage",
+      "expected": "usage",
+      "args": [
+        "build",
+        "-o",
+        "@program",
+        "--emit-c",
+        "@c",
+        "@in",
+        "-o",
+        "extra"
+      ],
+      "json": false,
+      "diagnostic": "duplicate -o",
+      "setup": [
+        [
+          "file",
+          "@program"
+        ],
+        [
+          "file",
+          "@c"
+        ]
+      ]
+    },
+    {
+      "id": "duplicate_json",
+      "kind": "usage",
+      "expected": "usage",
+      "args": [
+        "build",
+        "@in",
+        "--json",
+        "--emit-c",
+        "@c",
+        "--json-diagnostics"
+      ],
+      "json": false,
+      "diagnostic": "duplicate JSON diagnostic option",
+      "setup": [
+        [
+          "file",
+          "@program"
+        ],
+        [
+          "file",
+          "@c"
+        ]
+      ]
+    },
+    {
+      "id": "run_flag",
+      "kind": "usage",
+      "expected": "usage",
+      "args": [
+        "run",
+        "@in",
+        "--emit-c",
+        "@c"
+      ],
+      "json": false,
+      "diagnostic": "run does not support --emit-c; use build --emit-c or the emit-c command",
+      "setup": [
+        [
+          "file",
+          "@program"
+        ],
+        [
+          "file",
+          "@c"
+        ]
+      ]
+    },
+    {
+      "id": "build_separator",
+      "kind": "usage",
+      "expected": "usage",
+      "args": [
+        "build",
+        "@in",
+        "--emit-c",
+        "@c",
+        "--",
+        "x"
+      ],
+      "json": false,
+      "diagnostic": "build does not support --",
+      "setup": [
+        [
+          "file",
+          "@program"
+        ],
+        [
+          "file",
+          "@c"
+        ]
+      ]
+    },
+    {
+      "id": "missing_root",
+      "kind": "frontend",
+      "expected": "read",
+      "args": [
+        "build",
+        "missing.yv",
+        "-o",
+        "@program",
+        "--emit-c",
+        "@c",
+        "--json"
+      ],
+      "setup": [
+        [
+          "file",
+          "@program"
+        ],
+        [
+          "file",
+          "@c"
+        ]
+      ]
+    },
+    {
+      "id": "invalid_utf8",
+      "kind": "frontend",
+      "expected": "read",
+      "source": "read_invalid_utf8",
+      "setup": [
+        [
+          "file",
+          "@program"
+        ],
+        [
+          "file",
+          "@c"
+        ]
+      ]
+    },
+    {
+      "id": "type_error_before_outputs",
+      "kind": "frontend",
+      "expected": "frontend",
+      "source": "type_annotation",
+      "setup": [
+        [
+          "file",
+          "@program"
+        ],
+        [
+          "file",
+          "@c"
+        ]
+      ]
+    },
+    {
+      "id": "frontend_before_exact_collision",
+      "kind": "frontend",
+      "expected": "frontend",
+      "source": "type_annotation",
+      "json": false,
+      "c": "program@exe",
+      "setup": [
+        [
+          "file",
+          "@program"
+        ]
+      ]
+    },
+    {
+      "id": "missing_module",
+      "kind": "frontend",
+      "expected": "frontend",
+      "source": "module_missing",
+      "setup": [
+        [
+          "file",
+          "@program"
+        ]
+      ]
+    },
+    {
+      "id": "root_program",
+      "kind": "source_guard",
+      "expected": "source_guard",
+      "program": "main.yv",
+      "setup": [
+        [
+          "file",
+          "@c"
+        ]
+      ]
+    },
+    {
+      "id": "module_program",
+      "kind": "source_guard",
+      "expected": "source_guard",
+      "program": "shared.yv",
+      "setup": [
+        [
+          "file",
+          "@c"
+        ]
+      ]
+    },
+    {
+      "id": "hardlink_program",
+      "kind": "source_guard",
+      "expected": "source_guard",
+      "program": "program@exe",
+      "setup": [
+        [
+          "hardlink",
+          "@program",
+          "shared.yv"
+        ],
+        [
+          "file",
+          "@c"
+        ]
+      ]
+    },
+    {
+      "id": "symlink_program",
+      "kind": "source_guard",
+      "expected": "source_guard",
+      "program": "program@exe",
+      "setup": [
+        [
+          "symlink",
+          "@program",
+          "main.yv"
+        ],
+        [
+          "file",
+          "@c"
+        ]
+      ],
+      "platforms": [
+        "linux",
+        "darwin"
+      ]
+    },
+    {
+      "id": "priority_both_source",
+      "kind": "source_guard",
+      "expected": "source_guard",
+      "program": "main.yv",
+      "c": "main.yv"
+    },
+    {
+      "id": "existing_export",
+      "kind": "exclusive",
+      "expected": "export_io",
+      "c": "out.c",
+      "setup": [
+        [
+          "file",
+          "@c"
+        ],
+        [
+          "file",
+          "@program"
+        ]
+      ]
+    },
+    {
+      "id": "directory_export",
+      "kind": "exclusive",
+      "expected": "export_io",
+      "c": "out.c",
+      "setup": [
+        [
+          "mkdir",
+          "@c"
+        ],
+        [
+          "file",
+          "@program"
+        ]
+      ]
+    },
+    {
+      "id": "missing_parent",
+      "kind": "exclusive",
+      "expected": "export_io",
+      "c": "absent/out.c",
+      "setup": [
+        [
+          "file",
+          "@program"
+        ]
+      ]
+    },
+    {
+      "id": "root_export",
+      "kind": "exclusive",
+      "expected": "export_io",
+      "c": "main.yv",
+      "setup": [
+        [
+          "file",
+          "@program"
+        ]
+      ]
+    },
+    {
+      "id": "module_export",
+      "kind": "exclusive",
+      "expected": "export_io",
+      "c": "shared.yv",
+      "setup": [
+        [
+          "file",
+          "@program"
+        ]
+      ]
+    },
+    {
+      "id": "hardlink_export",
+      "kind": "exclusive",
+      "expected": "export_io",
+      "c": "out.c",
+      "setup": [
+        [
+          "hardlink",
+          "@c",
+          "main.yv"
+        ],
+        [
+          "file",
+          "@program"
+        ]
+      ]
+    },
+    {
+      "id": "dangling_export",
+      "kind": "exclusive",
+      "expected": "export_io",
+      "c": "out.c",
+      "setup": [
+        [
+          "symlink",
+          "@c",
+          "absent.yv"
+        ],
+        [
+          "file",
+          "@program"
+        ]
+      ],
+      "platforms": [
+        "linux",
+        "darwin"
+      ]
+    },
+    {
+      "id": "symlink_export",
+      "kind": "exclusive",
+      "expected": "export_io",
+      "c": "out.c",
+      "setup": [
+        [
+          "symlink",
+          "@c",
+          "shared.yv"
+        ],
+        [
+          "file",
+          "@program"
+        ]
+      ],
+      "platforms": [
+        "linux",
+        "darwin"
+      ]
+    },
+    {
+      "id": "same_missing",
+      "kind": "collision",
+      "expected": "conflict",
+      "c": "program@exe",
+      "program": "program@exe",
+      "setup": []
+    },
+    {
+      "id": "same_existing",
+      "kind": "collision",
+      "expected": "conflict",
+      "c": "program@exe",
+      "program": "program@exe",
+      "setup": [
+        [
+          "file",
+          "@program"
+        ]
+      ]
+    },
+    {
+      "id": "hardlink_outputs",
+      "kind": "collision",
+      "expected": "conflict",
+      "c": "out.c",
+      "program": "program@exe",
+      "setup": [
+        [
+          "file",
+          "@program"
+        ],
+        [
+          "hardlink",
+          "@c",
+          "@program"
+        ]
+      ]
+    },
+    {
+      "id": "symlink_outputs",
+      "kind": "collision",
+      "expected": "conflict",
+      "c": "out.c",
+      "program": "program@exe",
+      "setup": [
+        [
+          "file",
+          "@program"
+        ],
+        [
+          "symlink",
+          "@c",
+          "@program"
+        ]
+      ],
+      "platforms": [
+        "linux",
+        "darwin"
+      ]
+    },
+    {
+      "id": "late_dot_path",
+      "kind": "collision",
+      "expected": "conflict",
+      "c": "./program@exe",
+      "program": "program@exe",
+      "setup": [],
+      "effect": "exported",
+      "alias_after": true
+    },
+    {
+      "id": "late_default_output",
+      "kind": "collision",
+      "expected": "conflict",
+      "c": "./main@exe",
+      "program": "@default",
+      "setup": [],
+      "args": [
+        "build",
+        "--json",
+        "@in",
+        "--emit-c",
+        "@c"
+      ],
+      "effect": "exported",
+      "alias_after": true
+    },
+    {
+      "id": "late_link_to_c",
+      "kind": "collision",
+      "expected": "conflict",
+      "c": "out.c",
+      "program": "program@exe",
+      "setup": [
+        [
+          "symlink",
+          "@program",
+          "@c"
+        ]
+      ],
+      "effect": "exported",
+      "alias_after": true,
+      "platforms": [
+        "linux",
+        "darwin"
+      ]
+    },
+    {
+      "id": "late_parent_alias",
+      "kind": "collision",
+      "expected": "conflict",
+      "c": "dir/file",
+      "program": "via/file",
+      "setup": [
+        [
+          "mkdir",
+          "dir"
+        ],
+        [
+          "symlink_dir",
+          "via",
+          "dir"
+        ]
+      ],
+      "effect": "exported",
+      "alias_after": true,
+      "platforms": [
+        "linux",
+        "darwin"
+      ]
+    },
+    {
+      "id": "late_windows_case",
+      "kind": "collision",
+      "expected": "conflict",
+      "c": "Output.exe",
+      "program": "OUTPUT.EXE",
+      "setup": [],
+      "effect": "exported",
+      "alias_after": true,
+      "platforms": [
+        "win32"
+      ]
+    },
+    {
+      "id": "output_identity_io",
+      "kind": "source_guard",
+      "expected": "inspect_source",
+      "setup": [
+        [
+          "symlink",
+          "@program",
+          "@program"
+        ]
+      ],
+      "platforms": [
+        "linux",
+        "darwin"
+      ]
+    },
+    {
+      "id": "override_retains_old_program",
+      "kind": "backend",
+      "expected": "override",
+      "setup": [
+        [
+          "file",
+          "@program"
+        ]
+      ],
+      "effect": "exported",
+      "retry": true
+    },
+    {
+      "id": "temp_failure_retains_old_program",
+      "kind": "backend",
+      "expected": "temp_failure",
+      "setup": [
+        [
+          "file",
+          "@program"
+        ]
+      ],
+      "effect": "exported"
+    },
+    {
+      "id": "start_failure_removes_old_program",
+      "kind": "backend",
+      "expected": "launch",
+      "setup": [
+        [
+          "file",
+          "@program"
+        ]
+      ],
+      "effect": "exported",
+      "program_effect": "removed"
+    },
+    {
+      "id": "program_directory",
+      "kind": "backend",
+      "expected": "replace",
+      "setup": [
+        [
+          "mkdir",
+          "@program"
+        ]
+      ],
+      "effect": "exported"
+    },
+    {
+      "id": "snapshot_root",
+      "kind": "snapshot",
+      "expected": "backend_error",
+      "source": "snapshot",
+      "effect": "captured",
+      "barrier": "snapshot_root",
+      "platforms": [
+        "linux",
+        "darwin"
+      ]
+    },
+    {
+      "id": "snapshot_module",
+      "kind": "snapshot",
+      "expected": "backend_error",
+      "source": "snapshot",
+      "effect": "captured",
+      "barrier": "snapshot_module",
+      "platforms": [
+        "linux",
+        "darwin"
+      ]
+    },
+    {
+      "id": "debug_pdb_conflict",
+      "kind": "sidefile",
+      "expected": "pdb_conflict",
+      "platforms": [
+        "win32"
+      ],
+      "c": "program.pdb",
+      "setup": [
+        [
+          "file",
+          "@program"
+        ]
+      ]
+    },
+    {
+      "id": "debug_dotted_program_pdb",
+      "kind": "sidefile",
+      "expected": "pdb_conflict",
+      "platforms": [
+        "win32"
+      ],
+      "c": "tools.bin.pdb",
+      "program": "tools.bin.exe"
+    },
+    {
+      "id": "debug_hidden_program_pdb",
+      "kind": "sidefile",
+      "expected": "pdb_conflict",
+      "platforms": [
+        "win32"
+      ],
+      "c": ".tool.pdb",
+      "program": ".tool"
+    },
+    {
+      "id": "debug_pdb_hardlink",
+      "kind": "sidefile",
+      "expected": "pdb_conflict",
+      "platforms": [
+        "win32"
+      ],
+      "c": "out.c",
+      "setup": [
+        [
+          "file",
+          "program.pdb"
+        ],
+        [
+          "hardlink",
+          "@c",
+          "program.pdb"
+        ],
+        [
+          "file",
+          "@program"
+        ]
+      ]
+    },
+    {
+      "id": "debug_late_pdb_case",
+      "kind": "sidefile",
+      "expected": "pdb_conflict",
+      "platforms": [
+        "win32"
+      ],
+      "c": "./PROGRAM.PDB",
+      "effect": "exported",
+      "alias_pdb_after": true
+    },
+    {
+      "id": "debug_pdb_source_hardlink",
+      "kind": "sidefile",
+      "expected": "source_guard",
+      "platforms": [
+        "win32"
+      ],
+      "setup": [
+        [
+          "hardlink",
+          "program.pdb",
+          "shared.yv"
+        ],
+        [
+          "file",
+          "@program"
+        ]
+      ]
+    },
+    {
+      "id": "release_pdb_as_export",
+      "kind": "sidefile",
+      "expected": "built",
+      "platforms": [
+        "win32"
+      ],
+      "c": "program.pdb",
+      "program_stdout": "42\n",
+      "args": [
+        "build",
+        "--json",
+        "@in",
+        "-o",
+        "@program",
+        "--release",
+        "--emit-c",
+        "@c"
+      ]
+    },
+    {
+      "id": "debug_obj_as_export",
+      "kind": "sidefile",
+      "expected": "built",
+      "platforms": [
+        "win32"
+      ],
+      "c": "program.obj",
+      "program_stdout": "42\n"
+    },
+    {
+      "id": "posix_pdb_as_export",
+      "kind": "sidefile",
+      "expected": "built",
+      "platforms": [
+        "linux",
+        "darwin"
+      ],
+      "c": "program.pdb",
+      "program_stdout": "42\n"
+    },
+    {
+      "id": "debug_program_is_own_pdb",
+      "kind": "sidefile",
+      "expected": "program_pdb_conflict",
+      "platforms": [
+        "win32"
+      ],
+      "program": "foo.pdb",
+      "setup": [
+        [
+          "file",
+          "@program"
+        ]
+      ]
+    }
+  ]
+}
