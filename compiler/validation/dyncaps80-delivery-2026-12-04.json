@@ -1,1233 +1,1459 @@
 {
- "schema": "yavo-selfhost-feature-delivery/1",
- "batch": "dyncaps80",
- "stage_b_batch": 21,
- "date": "2026-12-04",
- "date_timezone": "Asia/Shanghai",
- "baseline_commit": "84f7a491ceb6c5e7b86f9ef5995e0492b95eaa97",
- "implementation_commit": null,
- "local_status": "passed",
- "ci": {
-  "status": "pending"
- },
- "evidence_policy": "Decision 33: commit compact summaries and SHA indexes. Full local receipts remain under ignored target/build; CI gate receipts are CI artifacts. This report does not embed full audits, fixture inventory, or 622 corpus rows.",
- "sources": {
-  "selfhost/calibrate_subset.py": "1d0ee17d65b73cae1866660396a686d6dde8b9e969de0ada833281a498263764",
-  "selfhost/codegen.yv": "75c090493729ba5ad572f894fde28655f2c11f7a48ea825720f0977e6661d480",
-  "selfhost/digest.yv": "e7c6a6a496bbdcdee401f897032ee9447f1b7f9982e23c1bf9f7e124f4cb68d7",
-  "selfhost/driver.yv": "01f543793f2bce65c2bf04aca0e463a894d1d9336feb0d96b55c335bec647464",
-  "selfhost/lexer.yv": "c6d4e422bde381d1a187ce16eb70f9e7bd4d30dbd05740308d984c9bbf1cf1a1",
-  "selfhost/lexer_test.yv": "1eb1a90a5b8c10fa60fd98c9ecee0bc7994a45108e68ec8acd5062ceb32bfd7b",
-  "selfhost/main.yv": "fcf554007b4dda50dcc0d7ef3e4c57b234878ca0352161a5055fa6001a203be5",
-  "selfhost/model.yv": "cefd6872cca8c869b4e6a1c8a70123a7f5338d03e19aae23d0e19e0dee6ebb89",
-  "selfhost/parser.yv": "fdae9126b20a49ecc9d2287a4be832142d29fdbda5317d280cd79d1a3b6d2491",
-  "selfhost/reference_backend_gaps.py": "5cfbd00385d930f0882854cd0731272944e3c383588fafc05d9ea86bd285b497",
-  "selfhost/runtime_source.yv": "21a5f8f7d558d7c6570b2525d4525ede1d75d64e58371b8c8589315d2a18e754",
-  "selfhost/support.yv": "12a4b08856d7b8f1203e95f2d92639a6de7c3be56d35ad964cb0f526868197ce",
-  "selfhost/tests/cases.json": "6099e1e5244ef967a4dc2ebdae10c9132182adc9fcafbefaab6221f2e0c1891f",
-  "selfhost/tests/reference-backend-gaps.json": "139c93d04343db833e28b0f81b4edc90719fe8d38e3d6ecf0ec755f10dbeef96",
-  "selfhost/types.yv": "562f866a8daa3e699abba7ad7090f63447e16f49f86c7cc5968d673f3344a1bb",
-  "tools/ci/subset_core.py": "613923c2721bd1abba188539620616b1579d6ee6df5296b819f36bec19c67883",
-  "tools/ci/validation-policy.json": "2c7db3bd2e4ed7d7c47f013078fa9ee9774c287303cba765b864919db995832d"
- },
- "source_freeze": {
-  "count": 84,
-  "snapshot": "compiler/target/dyncaps80/final-inputs.json",
-  "inline_sources_scope": "Compiler, harness, policy and manifest hashes. The 67 fixture/helper hashes remain in the frozen snapshot and tracked fixture manifests rather than duplicating a source inventory here.",
-  "all_hashes_verified_at_core": true,
-  "scope": "Immutable Core-time snapshot before the runner portability correction",
-  "current_checkout_matches": 83,
-  "changed_since_core": [
-   "selfhost/reference_backend_gaps.py"
-  ]
- },
- "documentation_snapshot": {
-  "stage": "implementation snapshot before CI result backfill",
-  "sha_index_scope": "Documentation entries in raw_evidence record this snapshot, not a claim that later delivery-document bytes remain unchanged.",
-  "expected_ci_backfill_paths": [
-   "HANDOFF.md",
-   "docs/agent-regression.md",
-   "compiler/validation/dyncaps80-delivery-2026-12-04.json"
-  ]
- },
- "stage0_sha256": "f07a630f14ef9896a3c6c6195deb921a0b48293ac0ae1280b2ee7e106cab3c01",
- "final_stage2_sha256": "6ab92566c0dfc75f8811cf0b7662b0228104c5b0b9627fe5662f9b7e296f6613",
- "rust_stage0_and_runtime_changed": false,
- "contracts": {
-  "total": 63,
-  "run": 21,
-  "reject": 39,
-  "shared_unsupported": 3,
-  "counts": {
-   "run": 21,
-   "reject": 39,
-   "shared_unsupported": 3
-  },
-  "manifest_total": 2222,
-  "old_expectations_unchanged": 2159,
-  "old_fixture_files_unchanged": 2476,
-  "promotions": [],
-  "final_core_matches": 63,
-  "oracle": {
-   "total": 63,
-   "passed": 63,
-   "failed": 0,
-   "compiler_sha256": "f07a630f14ef9896a3c6c6195deb921a0b48293ac0ae1280b2ee7e106cab3c01"
-  },
-  "candidate": {
-   "total": 63,
-   "passed": 63,
-   "failed": 0,
-   "compiler_sha256": "ea0ed118a228d07ee922d5d6af0a716ff54a7b6b2929d32bde4d8b241a61107e"
-  },
-  "module_helpers": 2,
-  "reference_gap_sources_separately_counted": 2,
-  "retained_boundaries": [
-   {
-    "id": "dyncaps80_unsupported_nested_heap",
-    "diagnostic": "U0001",
-    "reason": "Heap comparator captures have no thread capability proof in the frozen compiler."
-   },
-   {
-    "id": "dyncaps80_unsupported_clone_drop",
-    "diagnostic": "U0001",
-    "reason": "Capability markers do not supply Clone; the frozen interface clone boundary still applies to Drop implementations."
-   },
-   {
-    "id": "dyncaps80_unsupported_borrow_expression",
-    "diagnostic": "U0001",
-    "reason": "Direct borrow expressions as ordinary Box arguments remain outside the frozen reference; binding the reference first is supported."
-   }
-  ],
-  "inventory_receipt": "compiler/target/dyncaps80-contracts/contracts.json",
-  "registration_receipt": "compiler/target/dyncaps80-contracts/registration-audit.json"
- },
- "core": {
-  "status": "passed",
-  "passed": 150,
-  "failed": 0,
-  "total": 150,
-  "checks_passed": 13,
-  "checks_failed": 0,
-  "checks_skipped": 0,
-  "achieved": "self-hosted-fixed-point",
-  "case_counts": {
-   "panic": 10,
-   "reject": 56,
-   "run": 79,
-   "shared_unsupported": 5
-  },
-  "validation_tier": "core",
-  "receipt": "compiler/target/ci/dyncaps80/receipt.json",
-  "inputs_unchanged": true,
-  "c_fixed_point": {
-   "bytes": 2687587,
-   "sha256": "d097d9305943a90c78be119a8a4820d696544092b775df7746efed7ccac79ebc"
-  },
-  "binary_fixed_point_sha256": "6ab92566c0dfc75f8811cf0b7662b0228104c5b0b9627fe5662f9b7e296f6613",
-  "checks": [
-   {
-    "id": "embedded_runtime_freshness",
-    "passed": true
-   },
-   {
-    "id": "locked_zig",
-    "passed": true
-   },
-   {
-    "id": "build_yavo_frontend",
-    "passed": true
-   },
-   {
-    "id": "self_compilation_fixed_point",
-    "passed": true
-   },
-   {
-    "id": "stage3_binary_reproduces_stage2",
-    "passed": true
-   },
-   {
-    "id": "lexer_units",
-    "passed": true
-   },
-   {
-    "id": "lexer_units_selfhost",
-    "passed": true
-   },
-   {
-    "id": "input_output_guard",
-    "passed": true
-   },
-   {
-    "id": "existing_output_guard",
-    "passed": true
-   },
-   {
-    "id": "dot_alias_output_guard",
-    "passed": true
-   },
-   {
-    "id": "hardlink_output_guard",
-    "passed": true
-   },
-   {
-    "id": "symlink_output_guard",
-    "passed": true
-   },
-   {
-    "id": "inputs_unchanged_during_run",
-    "passed": true
-   }
-  ]
- },
- "calibration": {
-  "passed": 948,
-  "failed": 0,
-  "skipped": 3,
-  "final_compiler_sha256": "6ab92566c0dfc75f8811cf0b7662b0228104c5b0b9627fe5662f9b7e296f6613",
-  "receipt": "compiler/target/ci/dyncaps80/profile-calibration.json"
- },
- "original_corpus": {
-  "programs": 622,
-  "old_accepted_unchanged": 390,
-  "accepted_before": 390,
-  "accepted_after": 394,
-  "unique_module_graphs_before": 222,
-  "unique_module_graphs_after": 224,
-  "regressions": 0,
-  "newly_accepted": [
-   "compiler/tests/p0/run_safety_combinations.yv",
-   "history/v0.4/yavo-tests/concurrency/T-P2p.yv",
-   "history/v0.5/yavo-tests/concurrency/T-P2p.yv",
-   "yavo-tests/concurrency/T-P2p.yv"
-  ],
-  "changed_rejections": [
-   {
-    "path": "compiler/tests/p0/errors_thread_caps_nested.yv",
-    "source_sha256": "9b44cf13eed41a7f8d79f64f574867e703858a33dc91cc7cf731042e23770860",
-    "old_first": "compiler/tests/p0/errors_thread_caps_nested.yv:13:31: U0001: type suffix is outside the selfhost subset (`+`)",
-    "new_first": "compiler/tests/p0/errors_thread_caps_nested.yv:32:28: E0702: this value is not Sync and cannot be shared with another thread"
-   },
-   {
-    "path": "compiler/tests/p0/errors_threads.yv",
-    "source_sha256": "5051d84a7eba7977bc791f5584c28fb4fab2af0021c6acd8471ff9b2e29ddf1a",
-    "old_first": "compiler/tests/p0/errors_threads.yv:57:23: U0001: type suffix is outside the selfhost subset (`+`)",
-    "new_first": "compiler/tests/p0/errors_threads.yv:32:13: E0001: spawn can only be used inside a scope block"
-   },
-   {
-    "path": "history/v0.4/yavo-tests/concurrency/T-P2s.yv",
-    "source_sha256": "0ff77472cf57aff23fe3343c0e5b3402e00221e6c0d771cf77ed22df5a8f4349",
-    "old_first": "history/v0.4/yavo-tests/concurrency/T-P2s.yv:17:22: U0001: type suffix is outside the selfhost subset (`+`)",
-    "new_first": "history/v0.4/yavo-tests/concurrency/T-P2s.yv:24:28: E0702: this value is not Sync and cannot be shared with another thread"
-   },
-   {
-    "path": "history/v0.5/yavo-tests/concurrency/T-P2s.yv",
-    "source_sha256": "0ff77472cf57aff23fe3343c0e5b3402e00221e6c0d771cf77ed22df5a8f4349",
-    "old_first": "history/v0.5/yavo-tests/concurrency/T-P2s.yv:17:22: U0001: type suffix is outside the selfhost subset (`+`)",
-    "new_first": "history/v0.5/yavo-tests/concurrency/T-P2s.yv:24:28: E0702: this value is not Sync and cannot be shared with another thread"
-   },
-   {
-    "path": "yavo-tests/concurrency/T-P2s.yv",
-    "source_sha256": "0ff77472cf57aff23fe3343c0e5b3402e00221e6c0d771cf77ed22df5a8f4349",
-    "old_first": "yavo-tests/concurrency/T-P2s.yv:17:22: U0001: type suffix is outside the selfhost subset (`+`)",
-    "new_first": "yavo-tests/concurrency/T-P2s.yv:24:28: E0702: this value is not Sync and cannot be shared with another thread"
-   }
-  ],
-  "coverage": {
-   "sources": 622,
-   "stage0_accepted": {
-    "paths": 394,
-    "unique_entry_bytes": 224,
-    "unique_module_graphs": 224
-   },
-   "selfhost_accepted": {
-    "paths": 394,
-    "unique_entry_bytes": 224,
-    "unique_module_graphs": 224
-   },
-   "stage0_rejected": 228,
-   "blocked": {
-    "paths": 0,
-    "unique_entry_bytes": 0,
-    "unique_module_graphs": 0
-   },
-   "analysis_complete": 394,
-   "unresolved_semantics": 0,
-   "accepted_profile_false_positive_paths": 213
-  },
-  "remaining_first_blockers": {},
-  "remaining_paths": 0,
-  "runtime_originals": {
-   "paths": 4,
-   "unique_source_bytes": 2,
-   "executions_per_compiler": 4,
-   "mode": "Release",
-   "allocation_check_at_build_and_run": true,
-   "stage0_sha256": "f07a630f14ef9896a3c6c6195deb921a0b48293ac0ae1280b2ee7e106cab3c01",
-   "final_stage2_sha256": "6ab92566c0dfc75f8811cf0b7662b0228104c5b0b9627fe5662f9b7e296f6613",
-   "matching_stdin_exit_stdout_stderr": true,
-   "comparison": "Actual saved bytes and SHA256 for stdin/stdout/stderr/expected stdout, exit code and run name; artifact paths excluded.",
-   "rows": [
-    {
-     "source": "compiler/tests/p0/run_safety_combinations.yv",
-     "source_sha256": "67d7bcc2804e3d60b795a0b914536f89e652c7bf5bedd5b622a51ecb87a96240",
-     "matching_runs": [
-      {
-       "name": "original_golden",
-       "exit": 0,
-       "stdin": {
-        "bytes": 0,
-        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-       },
-       "stdout": {
-        "bytes": 39,
-        "sha256": "7b9f3a65cf9588be3d7f4dbc8d49f5ad0ab47b7fe7b3d0a0a561e324b8511441"
-       },
-       "stderr": {
-        "bytes": 0,
-        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-       },
-       "expected_stdout": {
-        "bytes": 39,
-        "sha256": "7b9f3a65cf9588be3d7f4dbc8d49f5ad0ab47b7fe7b3d0a0a561e324b8511441"
-       }
-      }
-     ],
-     "stdout_text": "2\n2\nhello world!\n5\n2\n3\nitem\n7\none\n11\n3\n",
-     "stage0_binary_sha256": "a989751ba394c58c95a03c4acba33f53cb7b6cfb85a270a71a8d938d5b28ed42",
-     "final_binary_sha256": "9192e4c37c81129369edf1634c01c636109f8552aa5d4b20169e81600d7f5b50"
+  "schema": "yavo-selfhost-feature-delivery/1",
+  "batch": "dyncaps80",
+  "stage_b_batch": 21,
+  "date": "2026-12-04",
+  "date_timezone": "Asia/Shanghai",
+  "baseline_commit": "84f7a491ceb6c5e7b86f9ef5995e0492b95eaa97",
+  "implementation_commit": "55226c4dc325a6482b7bd89503d9462d022dcf4c",
+  "local_status": "passed",
+  "ci": {
+    "status": "completed",
+    "conclusion": "success",
+    "run_id": 47279803978,
+    "url": "https://github.com/msly/yavo/actions/runs/47279803978",
+    "head_sha": "55226c4dc325a6482b7bd89503d9462d022dcf4c",
+    "created_at": "2026-12-04T06:14:38Z",
+    "updated_at": "2026-12-04T06:25:50Z",
+    "job_counts": {
+      "success": 7,
+      "skipped": 4
     },
-    {
-     "source": "history/v0.4/yavo-tests/concurrency/T-P2p.yv",
-     "source_sha256": "4eee0787b1880a92327a73a3224905fb7032a302bc1bb2675b5c745580b0f285",
-     "matching_runs": [
+    "jobs": [
       {
-       "name": "original_golden",
-       "exit": 0,
-       "stdin": {
-        "bytes": 0,
-        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-       },
-       "stdout": {
-        "bytes": 4,
-        "sha256": "b6d8423f6d3423aa233428ab590600486926cf3cd673ab5879d0d36e2dab2671"
-       },
-       "stderr": {
-        "bytes": 0,
-        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-       },
-       "expected_stdout": {
-        "bytes": 4,
-        "sha256": "b6d8423f6d3423aa233428ab590600486926cf3cd673ab5879d0d36e2dab2671"
-       }
+        "id": 144862345231,
+        "name": "Seed bootstrap Linux x86_64",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/msly/yavo/actions/runs/47279803978/job/144862345231",
+        "started_at": "2026-12-04T06:14:41Z",
+        "completed_at": "2026-12-04T06:15:52Z"
+      },
+      {
+        "id": 144862345527,
+        "name": "Seed bootstrap macOS arm64",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/msly/yavo/actions/runs/47279803978/job/144862345527",
+        "started_at": "2026-12-04T06:14:42Z",
+        "completed_at": "2026-12-04T06:16:37Z"
+      },
+      {
+        "id": 144862345573,
+        "name": "Seed bootstrap Windows x86_64",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/msly/yavo/actions/runs/47279803978/job/144862345573",
+        "started_at": "2026-12-04T06:14:41Z",
+        "completed_at": "2026-12-04T06:17:04Z"
+      },
+      {
+        "id": 144862345678,
+        "name": "Validation tier",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/msly/yavo/actions/runs/47279803978/job/144862345678",
+        "started_at": "2026-12-04T06:14:41Z",
+        "completed_at": "2026-12-04T06:14:51Z"
+      },
+      {
+        "id": 144862431693,
+        "name": "Native macOS arm64",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/msly/yavo/actions/runs/47279803978/job/144862431693",
+        "started_at": "2026-12-04T06:15:06Z",
+        "completed_at": "2026-12-04T06:20:05Z"
+      },
+      {
+        "id": 144862431710,
+        "name": "Native Linux x86_64",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/msly/yavo/actions/runs/47279803978/job/144862431710",
+        "started_at": "2026-12-04T06:14:54Z",
+        "completed_at": "2026-12-04T06:19:05Z"
+      },
+      {
+        "id": 144862431777,
+        "name": "Native Windows x86_64",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/msly/yavo/actions/runs/47279803978/job/144862431777",
+        "started_at": "2026-12-04T06:14:53Z",
+        "completed_at": "2026-12-04T06:25:49Z"
+      },
+      {
+        "id": 144862434046,
+        "name": "Isolated paired performance",
+        "status": "completed",
+        "conclusion": "skipped",
+        "html_url": "https://github.com/msly/yavo/actions/runs/47279803978/job/144862434046",
+        "started_at": "2026-12-04T06:14:52Z",
+        "completed_at": "2026-12-04T06:14:52Z"
+      },
+      {
+        "id": 144862434118,
+        "name": "Independent Linux ASan and UBSan",
+        "status": "completed",
+        "conclusion": "skipped",
+        "html_url": "https://github.com/msly/yavo/actions/runs/47279803978/job/144862434118",
+        "started_at": "2026-12-04T06:14:52Z",
+        "completed_at": "2026-12-04T06:14:52Z"
+      },
+      {
+        "id": 144862434373,
+        "name": "Agent evaluation preparation",
+        "status": "completed",
+        "conclusion": "skipped",
+        "html_url": "https://github.com/msly/yavo/actions/runs/47279803978/job/144862434373",
+        "started_at": "2026-12-04T06:14:52Z",
+        "completed_at": "2026-12-04T06:14:52Z"
+      },
+      {
+        "id": 144862434792,
+        "name": "Round-five experiment evidence",
+        "status": "completed",
+        "conclusion": "skipped",
+        "html_url": "https://github.com/msly/yavo/actions/runs/47279803978/job/144862434792",
+        "started_at": "2026-12-04T06:14:52Z",
+        "completed_at": "2026-12-04T06:14:52Z"
       }
-     ],
-     "stdout_text": "dog\n",
-     "stage0_binary_sha256": "bb9870ac20701c501d455de20f7a379195f4b031c7b12bd9885671d84873cebb",
-     "final_binary_sha256": "e83e730b2de9ad5c29f68c672eb20a4e2c106a15911a862d15e6fe2673a78e0f"
+    ],
+    "native_required_steps": [
+      {
+        "job": "Native Linux x86_64",
+        "job_id": 144862431710,
+        "passed_steps": [
+          "Build and validate the Yavo-written subset frontend",
+          "Sweep the original corpus with the final selfhost compiler",
+          "Check current borrow and reference regressions",
+          "Check the complete blocker-analysis contract"
+        ],
+        "reference_backend_gap_gate": "mandatory within subset_core.py"
+      },
+      {
+        "job": "Native macOS arm64",
+        "job_id": 144862431693,
+        "passed_steps": [
+          "Build and validate the Yavo-written subset frontend",
+          "Sweep the original corpus with the final selfhost compiler",
+          "Check current borrow and reference regressions",
+          "Check the complete blocker-analysis contract"
+        ],
+        "reference_backend_gap_gate": "mandatory within subset_core.py"
+      },
+      {
+        "job": "Native Windows x86_64",
+        "job_id": 144862431777,
+        "passed_steps": [
+          "Build and validate the Yavo-written subset frontend",
+          "Sweep the original corpus with the final selfhost compiler",
+          "Check current borrow and reference regressions",
+          "Check the complete blocker-analysis contract"
+        ],
+        "reference_backend_gap_gate": "mandatory within subset_core.py"
+      }
+    ]
+  },
+  "evidence_policy": "Decision 33: commit compact summaries and SHA indexes. Full local receipts remain under ignored target/build; CI gate receipts are CI artifacts. This report does not embed full audits, fixture inventory, or 622 corpus rows.",
+  "sources": {
+    "selfhost/calibrate_subset.py": "1d0ee17d65b73cae1866660396a686d6dde8b9e969de0ada833281a498263764",
+    "selfhost/codegen.yv": "75c090493729ba5ad572f894fde28655f2c11f7a48ea825720f0977e6661d480",
+    "selfhost/digest.yv": "e7c6a6a496bbdcdee401f897032ee9447f1b7f9982e23c1bf9f7e124f4cb68d7",
+    "selfhost/driver.yv": "01f543793f2bce65c2bf04aca0e463a894d1d9336feb0d96b55c335bec647464",
+    "selfhost/lexer.yv": "c6d4e422bde381d1a187ce16eb70f9e7bd4d30dbd05740308d984c9bbf1cf1a1",
+    "selfhost/lexer_test.yv": "1eb1a90a5b8c10fa60fd98c9ecee0bc7994a45108e68ec8acd5062ceb32bfd7b",
+    "selfhost/main.yv": "fcf554007b4dda50dcc0d7ef3e4c57b234878ca0352161a5055fa6001a203be5",
+    "selfhost/model.yv": "cefd6872cca8c869b4e6a1c8a70123a7f5338d03e19aae23d0e19e0dee6ebb89",
+    "selfhost/parser.yv": "fdae9126b20a49ecc9d2287a4be832142d29fdbda5317d280cd79d1a3b6d2491",
+    "selfhost/reference_backend_gaps.py": "5cfbd00385d930f0882854cd0731272944e3c383588fafc05d9ea86bd285b497",
+    "selfhost/runtime_source.yv": "21a5f8f7d558d7c6570b2525d4525ede1d75d64e58371b8c8589315d2a18e754",
+    "selfhost/support.yv": "12a4b08856d7b8f1203e95f2d92639a6de7c3be56d35ad964cb0f526868197ce",
+    "selfhost/tests/cases.json": "6099e1e5244ef967a4dc2ebdae10c9132182adc9fcafbefaab6221f2e0c1891f",
+    "selfhost/tests/reference-backend-gaps.json": "139c93d04343db833e28b0f81b4edc90719fe8d38e3d6ecf0ec755f10dbeef96",
+    "selfhost/types.yv": "562f866a8daa3e699abba7ad7090f63447e16f49f86c7cc5968d673f3344a1bb",
+    "tools/ci/subset_core.py": "613923c2721bd1abba188539620616b1579d6ee6df5296b819f36bec19c67883",
+    "tools/ci/validation-policy.json": "2c7db3bd2e4ed7d7c47f013078fa9ee9774c287303cba765b864919db995832d"
+  },
+  "source_freeze": {
+    "count": 84,
+    "snapshot": "compiler/target/dyncaps80/final-inputs.json",
+    "inline_sources_scope": "Compiler, harness, policy and manifest hashes. The 67 fixture/helper hashes remain in the frozen snapshot and tracked fixture manifests rather than duplicating a source inventory here.",
+    "all_hashes_verified_at_core": true,
+    "scope": "Immutable Core-time snapshot before the runner portability correction",
+    "current_checkout_matches": 83,
+    "changed_since_core": [
+      "selfhost/reference_backend_gaps.py"
+    ]
+  },
+  "documentation_snapshot": {
+    "stage": "implementation snapshot before CI result backfill",
+    "sha_index_scope": "Documentation entries in raw_evidence record this snapshot, not a claim that later delivery-document bytes remain unchanged.",
+    "expected_ci_backfill_paths": [
+      "HANDOFF.md",
+      "docs/agent-regression.md",
+      "compiler/validation/dyncaps80-delivery-2026-12-04.json"
+    ]
+  },
+  "stage0_sha256": "f07a630f14ef9896a3c6c6195deb921a0b48293ac0ae1280b2ee7e106cab3c01",
+  "final_stage2_sha256": "6ab92566c0dfc75f8811cf0b7662b0228104c5b0b9627fe5662f9b7e296f6613",
+  "rust_stage0_and_runtime_changed": false,
+  "contracts": {
+    "total": 63,
+    "run": 21,
+    "reject": 39,
+    "shared_unsupported": 3,
+    "counts": {
+      "run": 21,
+      "reject": 39,
+      "shared_unsupported": 3
     },
-    {
-     "source": "history/v0.5/yavo-tests/concurrency/T-P2p.yv",
-     "source_sha256": "4eee0787b1880a92327a73a3224905fb7032a302bc1bb2675b5c745580b0f285",
-     "matching_runs": [
-      {
-       "name": "original_golden",
-       "exit": 0,
-       "stdin": {
-        "bytes": 0,
-        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-       },
-       "stdout": {
-        "bytes": 4,
-        "sha256": "b6d8423f6d3423aa233428ab590600486926cf3cd673ab5879d0d36e2dab2671"
-       },
-       "stderr": {
-        "bytes": 0,
-        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-       },
-       "expected_stdout": {
-        "bytes": 4,
-        "sha256": "b6d8423f6d3423aa233428ab590600486926cf3cd673ab5879d0d36e2dab2671"
-       }
-      }
-     ],
-     "stdout_text": "dog\n",
-     "stage0_binary_sha256": "5588f2db8bd5dfcf9016b9da0438022435fc8497b10493fbf7f2345f39d1f6b0",
-     "final_binary_sha256": "1bd63afc66f9efc3f57b300a07ae4201bee109b09a6f0cf55094e44c7d4cbb57"
+    "manifest_total": 2222,
+    "old_expectations_unchanged": 2159,
+    "old_fixture_files_unchanged": 2476,
+    "promotions": [],
+    "final_core_matches": 63,
+    "oracle": {
+      "total": 63,
+      "passed": 63,
+      "failed": 0,
+      "compiler_sha256": "f07a630f14ef9896a3c6c6195deb921a0b48293ac0ae1280b2ee7e106cab3c01"
     },
-    {
-     "source": "yavo-tests/concurrency/T-P2p.yv",
-     "source_sha256": "4eee0787b1880a92327a73a3224905fb7032a302bc1bb2675b5c745580b0f285",
-     "matching_runs": [
+    "candidate": {
+      "total": 63,
+      "passed": 63,
+      "failed": 0,
+      "compiler_sha256": "ea0ed118a228d07ee922d5d6af0a716ff54a7b6b2929d32bde4d8b241a61107e"
+    },
+    "module_helpers": 2,
+    "reference_gap_sources_separately_counted": 2,
+    "retained_boundaries": [
       {
-       "name": "original_golden",
-       "exit": 0,
-       "stdin": {
-        "bytes": 0,
-        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-       },
-       "stdout": {
-        "bytes": 4,
-        "sha256": "b6d8423f6d3423aa233428ab590600486926cf3cd673ab5879d0d36e2dab2671"
-       },
-       "stderr": {
-        "bytes": 0,
-        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-       },
-       "expected_stdout": {
-        "bytes": 4,
-        "sha256": "b6d8423f6d3423aa233428ab590600486926cf3cd673ab5879d0d36e2dab2671"
-       }
+        "id": "dyncaps80_unsupported_nested_heap",
+        "diagnostic": "U0001",
+        "reason": "Heap comparator captures have no thread capability proof in the frozen compiler."
+      },
+      {
+        "id": "dyncaps80_unsupported_clone_drop",
+        "diagnostic": "U0001",
+        "reason": "Capability markers do not supply Clone; the frozen interface clone boundary still applies to Drop implementations."
+      },
+      {
+        "id": "dyncaps80_unsupported_borrow_expression",
+        "diagnostic": "U0001",
+        "reason": "Direct borrow expressions as ordinary Box arguments remain outside the frozen reference; binding the reference first is supported."
       }
-     ],
-     "stdout_text": "dog\n",
-     "stage0_binary_sha256": "5f4b052f322230976f94dcd8890fb26458631421c6e9a15637f0334d7070708f",
-     "final_binary_sha256": "c7367d493326b1a67c447183decf3121e33b7cccd27707595d62d21ff04b3028"
-    }
-   ]
-  }
- },
- "reference_backend_gaps": {
-  "summary": {
-   "failed": 0,
-   "passed": 2,
-   "selfhost_runs": 4,
-   "total": 2
-  },
-  "receipt": "compiler/target/dyncaps80/reference-backend-gaps-portable.json",
-  "compiler_sha256": "6ab92566c0dfc75f8811cf0b7662b0228104c5b0b9627fe5662f9b7e296f6613",
-  "inputs_unchanged": true,
-  "normal_contract_count_includes_these": false,
-  "policy": "Keep language-valid complete capability identities supported; frozen checker acceptance plus narrowly pinned C collision and independent Debug/Release output goldens.",
-  "cases": [
-   {
-    "id": "dyncaps80_reference_optional_cap_collision",
-    "file": "dyncaps80/reference_optional_cap_collision.yv",
-    "source_sha256": "97218ed7f22ebb7b631f14dc78937f66d8305219b28a6f41284c500019dd9ef2",
-    "stage0_build_error": "redefinition of 'yv_opt_Dyn_Read'",
-    "stage0_executed": false,
-    "stdout": "2\n3\n4\n",
-    "selfhost_debug_and_release": "passed with allocation checks",
-    "reason": "Frozen compiler accepts both Optional capability identities but emits duplicate C type/drop/clone names. Selfhost uses distinct complete type registrations."
-   },
-   {
-    "id": "dyncaps80_reference_generic_cap_collision",
-    "file": "dyncaps80/reference_generic_cap_collision.yv",
-    "source_sha256": "1025377e249af1aefaec0334a90543f969b6e28c027d3fc9ef071f25c334c427",
-    "stage0_build_error": "conflicting types for 'yv_fn_wrap__Dyn_Read'",
-    "stage0_executed": false,
-    "stdout": "2 3 4\n",
-    "selfhost_debug_and_release": "passed with allocation checks",
-    "reason": "Frozen generic function C names omit capability identity, causing conflicting wrap returns and duplicate keep/wrap definitions."
-   }
-  ],
-  "negative_controls": [
-   {
-    "id": "diagnostic_mismatch",
-    "exit": 1,
-    "compiler_commands": 3,
-    "selfhost_runs": 0,
-    "passed": true
-   },
-   {
-    "id": "source_hash_mismatch",
-    "exit": 1,
-    "compiler_commands": 0,
-    "selfhost_runs": 0,
-    "passed": true
-   }
-  ],
-  "negative_control_receipt": "compiler/target/dyncaps80-codegen/reference-backend-gap-negative-controls.json",
-  "prior_core_receipt": "compiler/target/ci/dyncaps80/reference-backend-gaps.json",
-  "runner_sha256": "5cfbd00385d930f0882854cd0731272944e3c383588fafc05d9ea86bd285b497",
-  "validation_scope": "Local Linux execution with the qualified runner; macOS corrected gate awaits final CI"
- },
- "seed": {
-  "current": true,
-  "rust_free_fixed_point": true,
-  "checks": {
-   "c1_equals_c2": true,
-   "s1_equals_s2": true,
-   "s1_run_hello": true,
-   "driver_built_compiler_reproduces_c1": true
-  },
-  "c_sha256": "ae42e7e7b65fc64c992a9de02574b327613d8915b7b05e11f61aa315a9c5543c",
-  "c_bytes": 2686553,
-  "manifest_sha256": "e0248717d4bb1af82cfe61e6061bef48561f7cbba86125905087917aea6dad92",
-  "compiler_sha256": "c5b4c4b1184b3ffb86ebb421fa4f27826ef01a542d64d69c17cb0006732dd34a",
-  "receipt_seed_current_before_update": false,
-  "updated_currency_evidence": "compiler/target/dyncaps80/seed-check.log",
-  "updated_currency_revalidated_without_build": true,
-  "receipt": "build/seed/receipt.json"
- },
- "size": {
-  "generated_c_bytes": 2687587,
-  "binary_bytes": 1354656,
-  "source": "completed final Core artifacts"
- },
- "implementation_audits": {
-  "types": {
-   "receipt": "compiler/target/dyncaps80-types/audit.json",
-   "frozen": true,
-   "dyn_identities": 4,
-   "erasure_relations": 16,
-   "wrapper_capability_proofs": 20,
-   "predicate_runs": 2,
-   "allocation_check": true,
-   "scope": [
-    "4 independent Dyn identities on one interface base; duplicate and reordered suffix normalization",
-    "16 source/target erasure relations; foreign interface does not erase",
-    "20 wrapper capability pairs across Arc, Mutex, Channel, Ref and RefMut",
-    "Dyn representation/vtable base shared across all flags; ownership, drop and clone predicates preserve base behavior",
-    "Vec full child slots differ while layout remains yv_vec; lifecycle helper names use the distinct slot",
-    "Optional and Result full child identities produce distinct C wrapper names",
-    "Id phantom identity and Id-keyed Map identity retain Dyn caps while Id capability is a leaf",
-    "recursive Send-only versus Send+Sync proofs; Arc requires both",
-    "four synthesized SendError payload identities and capability propagation",
-    "four late generic instances preserve child capabilities and nominal identity",
-    "finished registry revisions and by-value layout ordering complete"
-   ]
-  },
-  "codegen": {
-   "receipt": "compiler/target/dyncaps80-codegen/audit.json",
-   "status": "frozen",
-   "type_identity": "Dyn.decl is the stable base-interface registry index; Type.caps stores Send=1 and Sync=2",
-   "representation": "All capability variants keep one base-interface C descriptor, vtable and concrete drop dispatch; complete child types intern wrappers and generic specializations independently.",
-   "candidate_originals_v1_used_for_final_delivery": false
-  },
-  "calibration_corrections": {
-   "authoring_correction_groups": 8,
-   "candidate_contract_failures": 0,
-   "parser_probe_correction": "Empty interface type arguments with capability suffix preserve frozen E0020 instead of provisional E0001.",
-   "reference_backend_defects": 2
-  }
- },
- "post_core_ci_environment_bridge": {
-  "workflow": {
-   "path": ".github/workflows/ci.yml",
-   "sha256": "6cf290073c351ec8e5a885ad95d56b31d2d6f9261a8e1a2372a4ad2ca1d44e19"
-  },
-  "bridge": {
-   "path": "tools/ci/subset_core.py",
-   "sha256": "613923c2721bd1abba188539620616b1579d6ee6df5296b819f36bec19c67883"
-  },
-  "review_receipt": "compiler/target/dyncaps80-codegen/native-gate-review.json",
-  "review_summary": {
-   "findings": 1,
-   "new_executions": 0,
-   "resolved": 1,
-   "reviewer_source_edits": 0,
-   "unresolved": 0
-  },
-  "change": "Sweep step now receives YAVO_HOME and YAVO_CACHE_DIR for the installed pinned Zig; the new reference-gap gate builds programs.",
-  "frozen_84_inputs_changed": false,
-  "compiler_or_runner_changed": false,
-  "execution_scope": "Existing local Linux candidate gate and negative controls are separate receipts. This static review does not claim macOS or Windows execution; final Native CI remains the acceptance evidence.",
-  "final_ci_status": "pending"
- },
- "verification_scope": {
-  "completed_local_core_runs": 1,
-  "full_repeated_locally": false,
-  "performance_sample_added": false,
-  "rust_regressions": "required CI gate pending",
-  "unsafe_oracle_paths_executed": false,
-  "invalid_reference_c_executed": false,
-  "historical_experiment_scores_rewritten": false,
-  "new_live_subjects": false,
-  "legacy_profile": "batch58",
-  "coverage_interpretation": "Frozen original-source corpus coverage; a byproduct metric, not a claim of all-language conformance."
- },
- "next_batch_plan": {
-  "name": "driverjson81",
-  "document": "docs/dyncaps80-next-driver.md",
-  "remaining_original_paths": 0,
-  "scope": [
-   "build/run JSON diagnostic integration",
-   "program arguments, exit status and output boundaries",
-   "backend failures, cleanup and output guards"
-  ],
-  "planning_probe_receipt": "compiler/target/dyncaps80-types/driverjson81-plan-probe/audit.json",
-  "probe_results": "compiler/target/dyncaps80-types/driverjson81-plan-probe/results.json",
-  "probe_count": 8,
-  "probe_summary": [
-   {
-    "name": "frozen_build_success",
-    "compiler_sha256": "f07a630f14ef9896a3c6c6195deb921a0b48293ac0ae1280b2ee7e106cab3c01",
-    "exit_code": 0
-   },
-   {
-    "name": "frozen_run_status7",
-    "compiler_sha256": "f07a630f14ef9896a3c6c6195deb921a0b48293ac0ae1280b2ee7e106cab3c01",
-    "exit_code": 7
-   },
-   {
-    "name": "frozen_build_frontend_error",
-    "compiler_sha256": "f07a630f14ef9896a3c6c6195deb921a0b48293ac0ae1280b2ee7e106cab3c01",
-    "exit_code": 1
-   },
-   {
-    "name": "frozen_build_backend_failure",
-    "compiler_sha256": "f07a630f14ef9896a3c6c6195deb921a0b48293ac0ae1280b2ee7e106cab3c01",
-    "exit_code": 4
-   },
-   {
-    "name": "frozen_run_separator",
-    "compiler_sha256": "f07a630f14ef9896a3c6c6195deb921a0b48293ac0ae1280b2ee7e106cab3c01",
-    "exit_code": 2
-   },
-   {
-    "name": "previous_run_opaque_args",
-    "compiler_sha256": "20b2e1175091d00244e3f92b17e4cf5940926283257ff332dcd53490a706d78e",
-    "exit_code": 7
-   },
-   {
-    "name": "previous_build_json",
-    "compiler_sha256": "20b2e1175091d00244e3f92b17e4cf5940926283257ff332dcd53490a706d78e",
-    "exit_code": 2
-   },
-   {
-    "name": "previous_run_json",
-    "compiler_sha256": "20b2e1175091d00244e3f92b17e4cf5940926283257ff332dcd53490a706d78e",
-    "exit_code": 2
-   }
-  ],
-  "planning_only": true
- },
- "raw_evidence": [
-  {
-   "path": ".github/workflows/ci.yml",
-   "bytes": 21355,
-   "sha256": "6cf290073c351ec8e5a885ad95d56b31d2d6f9261a8e1a2372a4ad2ca1d44e19"
-  },
-  {
-   "path": "HANDOFF.md",
-   "bytes": 228967,
-   "sha256": "8fc447f37350e9b20fede2dc4f43f9606aab3419ed7e88d8d5b029ec7bbc7b57"
-  },
-  {
-   "path": "README.md",
-   "bytes": 48863,
-   "sha256": "3056ac8a18aa8adc4830ea5dfa0024eea6f939275dce7aa2e1371855f53ffd19"
-  },
-  {
-   "path": "build/seed/receipt.json",
-   "bytes": 6815,
-   "sha256": "ae25b22f2e01fb7e653309785eb9673f28f253655f42252c9b24152211972dc5"
-  },
-  {
-   "path": "compiler/target/ci/dyncaps80/profile-calibration.json",
-   "bytes": 1633449,
-   "sha256": "6aaa49b7f63a9b9ec2f031479cc347c0dedb89154a146335aba1564497d429dd"
-  },
-  {
-   "path": "compiler/target/ci/dyncaps80/receipt.json",
-   "bytes": 2110900,
-   "sha256": "0d1a40ccd9727dfac37a25acb4e32541d2f74ea22cef4581610b1ca6349684a7"
-  },
-  {
-   "path": "compiler/target/ci/dyncaps80/reference-backend-gaps.json",
-   "bytes": 33800,
-   "sha256": "a572711555058f6e69d24e456284ca7c648bffdddd36f6e679cfa8ad2988dd89"
-  },
-  {
-   "path": "compiler/target/ci/dyncaps80/subset-sweep.json",
-   "bytes": 1103425,
-   "sha256": "98dc1a807c497e660edd4ab73c81f3ce34b06aedc54f22be108706ebd0d30bdd"
-  },
-  {
-   "path": "compiler/target/dyncaps80-codegen/audit.json",
-   "bytes": 8736,
-   "sha256": "103e2dd12db332ab656f25bcd685f6287b09ca7d56069a2d994af3589f28bb8d"
-  },
-  {
-   "path": "compiler/target/dyncaps80-codegen/build-v2.json",
-   "bytes": 2530,
-   "sha256": "21d3e2093cd59633759e75def84b207961c8be970f82b6d177f336dd0ec39aa8"
-  },
-  {
-   "path": "compiler/target/dyncaps80-codegen/native-gate-review.json",
-   "bytes": 6331,
-   "sha256": "474f5717365eba9b07779f775ba7f8c9ded0dbe8f1546373120fec32aada08b4"
-  },
-  {
-   "path": "compiler/target/dyncaps80-codegen/negative-diagnostic_mismatch-manifest.json",
-   "bytes": 840,
-   "sha256": "b06b888bbd0c775387ac9123f84bb583680cb533863488c4ca49a22d4ef8ddb2"
-  },
-  {
-   "path": "compiler/target/dyncaps80-codegen/negative-diagnostic_mismatch.json",
-   "bytes": 9067,
-   "sha256": "94a1d4c8e4115a7fc52a080bf8a4f49433bfffede1259ce223e6c096b3f35386"
-  },
-  {
-   "path": "compiler/target/dyncaps80-codegen/negative-source_hash_mismatch-manifest.json",
-   "bytes": 828,
-   "sha256": "9e1a2de3476c6bebaf443a2b8d168a1ca9a648d7ebb328994ba64b813921852a"
-  },
-  {
-   "path": "compiler/target/dyncaps80-codegen/negative-source_hash_mismatch.json",
-   "bytes": 311,
-   "sha256": "e0ae89ae47a3f00dc154ce738146ee6bd12bda0c1feef4f0483a2defcc030ff2"
-  },
-  {
-   "path": "compiler/target/dyncaps80-codegen/reference-backend-gap-negative-controls.json",
-   "bytes": 3257,
-   "sha256": "c60a36570187dae4865b18995a727aef08e23da74ad90fec088b0e2974f1213c"
-  },
-  {
-   "path": "compiler/target/dyncaps80-codegen/reference-backend-gaps-v2.json",
-   "bytes": 33759,
-   "sha256": "de6077b88117d7e2526148f37eaa5ed054f88661fbc2a5d73514ec2aee234005"
-  },
-  {
-   "path": "compiler/target/dyncaps80-contracts/candidate-final-contracts.json",
-   "bytes": 101755,
-   "sha256": "1e181f5d6ad590fb406c39525369d7888207d849751437d3cf81c8dd212bc634"
-  },
-  {
-   "path": "compiler/target/dyncaps80-contracts/contracts.json",
-   "bytes": 29012,
-   "sha256": "735eb399589dcc6e0f45946d3a4a336b274943a547a11ae3b18195dd319ec0b7"
-  },
-  {
-   "path": "compiler/target/dyncaps80-contracts/oracle-final-contracts.json",
-   "bytes": 90010,
-   "sha256": "54804f0c342659f0023b50aa0d90185d220bc84663e06dd4a53cfad86e835c31"
-  },
-  {
-   "path": "compiler/target/dyncaps80-contracts/registration-audit.json",
-   "bytes": 3561,
-   "sha256": "7773bd14243b0489a3cdc9a4d3f2db8114ac35e22ff83ea8ce45e600b2c5ca26"
-  },
-  {
-   "path": "compiler/target/dyncaps80-types/audit.json",
-   "bytes": 12669,
-   "sha256": "38136c6cadeb45e5bbe567ad92fc931eb91943850a0dc8d460ef8ded5c877dd5"
-  },
-  {
-   "path": "compiler/target/dyncaps80-types/driverjson81-plan-probe/audit.json",
-   "bytes": 2845,
-   "sha256": "7dfe015368ce53e6e32187fda404f201f5ee26a93813207745d589c44ec45eb9"
-  },
-  {
-   "path": "compiler/target/dyncaps80-types/driverjson81-plan-probe/results.json",
-   "bytes": 13167,
-   "sha256": "2511b3a4272b90cf29170cc0d200ec72698316300e0522bf4c9dc134dd6b588d"
-  },
-  {
-   "path": "compiler/target/dyncaps80-types/parser-oracle/candidate-v2-empty-args.json",
-   "bytes": 694,
-   "sha256": "ecc58e6fdc323991b9f65a9b0483ddc59c4773bce2cd49071a3e26f6b8f325c4"
-  },
-  {
-   "path": "compiler/target/dyncaps80-types/parser-oracle/comparison-before-fix.json",
-   "bytes": 17915,
-   "sha256": "9cd25f658e2a1cd3bfce84540f595230d566054f55c88f0c3c7b94f4ee3f0c67"
-  },
-  {
-   "path": "compiler/target/dyncaps80-types/parser-oracle/corrected-parser-direct.json",
-   "bytes": 776,
-   "sha256": "3ba62e87bdb6b56ccba8a68d70bc1e531a12dcf8e094cebdcddf7570d362c0f1"
-  },
-  {
-   "path": "compiler/target/dyncaps80-types/parser-oracle/frozen-stage0.json",
-   "bytes": 2311,
-   "sha256": "7969df12d3e39c4bf6d61ecc254e7095d426e36f9d6a0904d00cd060765794ea"
-  },
-  {
-   "path": "compiler/target/dyncaps80-types/predicate-probe/build-stage0-audit.json",
-   "bytes": 1070,
-   "sha256": "3a05c29819955e557b1ee9b351db4349aaa3fc3225248607385f162fc10e0fec"
-  },
-  {
-   "path": "compiler/target/dyncaps80-types/predicate-probe/build-stage2-audit.json",
-   "bytes": 995,
-   "sha256": "416644acf7b18fc39c78f315fcda6f5c51545b4065a3e0a9024d12f7e8a3da95"
-  },
-  {
-   "path": "compiler/target/dyncaps80-types/predicate-probe/input.txt",
-   "bytes": 966,
-   "sha256": "c04c087c11ccbef3692501dbcac7e447ba74bbe1ceb8e1c207fea159a56bd91b"
-  },
-  {
-   "path": "compiler/target/dyncaps80-types/predicate-probe/main.yv",
-   "bytes": 7405,
-   "sha256": "5455febbef874268d7660d423306ba05214a81175174696c725243d6b863a6c1"
-  },
-  {
-   "path": "compiler/target/dyncaps80-types/predicate-probe/runs-audit.json",
-   "bytes": 905,
-   "sha256": "7c710af6d4b45f3c2ea90e71f53ac6ea1444d48a4466b2a6ecd1999747787fc9"
-  },
-  {
-   "path": "compiler/target/dyncaps80-types/predicate-probe/source-freeze.json",
-   "bytes": 277,
-   "sha256": "5d04b329eadc0c6900b293e7e245f829db6302481084c599ce572f7a8551738a"
-  },
-  {
-   "path": "compiler/target/dyncaps80/core.exit",
-   "bytes": 2,
-   "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
-  },
-  {
-   "path": "compiler/target/dyncaps80/core.log",
-   "bytes": 4945,
-   "sha256": "f97c903cb959b396be860333df8883defd4522d080a56410ae46c7eb103f971a"
-  },
-  {
-   "path": "compiler/target/dyncaps80/corpus-diff-final.json",
-   "bytes": 410760,
-   "sha256": "8d70ca6ef522e6a94b7c98196c16a9cb08469112e06bf831428fae1d1ff696f2"
-  },
-  {
-   "path": "compiler/target/dyncaps80/corpus-final.exit",
-   "bytes": 2,
-   "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
-  },
-  {
-   "path": "compiler/target/dyncaps80/final-inputs.json",
-   "bytes": 9795,
-   "sha256": "69deb54cf60ebc0e7e9e70d7cb336abeb723915dcbdc496ca216e9dfdd2cb65d"
-  },
-  {
-   "path": "compiler/target/dyncaps80/original-final.exit",
-   "bytes": 2,
-   "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
-  },
-  {
-   "path": "compiler/target/dyncaps80/original-oracle.exit",
-   "bytes": 2,
-   "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
-  },
-  {
-   "path": "compiler/target/dyncaps80/original-runtime-final.json",
-   "bytes": 8647,
-   "sha256": "5a1f48937be938d79ed31c520a73072c18c35fec8a9ece59b65f7e92640e33c9"
-  },
-  {
-   "path": "compiler/target/dyncaps80/original-runtime-stage0.json",
-   "bytes": 8458,
-   "sha256": "36804a9ce1c5d9028a1b3f288df70bb92a1c12a112d8f97670fdd6f402b54b47"
-  },
-  {
-   "path": "compiler/target/dyncaps80/prepare_report.py",
-   "bytes": 25184,
-   "sha256": "1dc4ff2f085d54ce9540da8944ffe972c8cdf5327d8d97d826c1da7c8fb489b9"
-  },
-  {
-   "path": "compiler/target/dyncaps80/seed-check.exit",
-   "bytes": 2,
-   "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
-  },
-  {
-   "path": "compiler/target/dyncaps80/seed-check.log",
-   "bytes": 40,
-   "sha256": "1dbd237404397e381bbd7f46e5e765686374dca73e8cbb3f421573f8d8baec41"
-  },
-  {
-   "path": "compiler/target/dyncaps80/seed.exit",
-   "bytes": 2,
-   "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
-  },
-  {
-   "path": "compiler/target/dyncaps80/seed.log",
-   "bytes": 1699,
-   "sha256": "a41835d0692fc972a83afca1796e9e56b7ee3479ab97607b63e21ec633f4ce5e"
-  },
-  {
-   "path": "compiler/target/dyncaps80/subset.exit",
-   "bytes": 2,
-   "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
-  },
-  {
-   "path": "compiler/target/dyncaps80/subset.log",
-   "bytes": 956,
-   "sha256": "91a9357c5d8be6a9078309f9d54f5251b0ceab0d02a068a004cae232518b3feb"
-  },
-  {
-   "path": "compiler/validation/channels79-delivery-2026-12-04.json",
-   "bytes": 147380,
-   "sha256": "3131f64aed34e824c131e0e6bebfadf7d307094e820e5d517e07bf0b8c2f2969"
-  },
-  {
-   "path": "docs/agent-regression.md",
-   "bytes": 28032,
-   "sha256": "5265e55935c378d3056a141859950dea86e6d6d5596500bbbdeb51e359f135e7"
-  },
-  {
-   "path": "docs/decisions.md",
-   "bytes": 16050,
-   "sha256": "bd0b3039b367e65c924eac4b0ddb45d2058e5973ebfd474ac03c475a9055c365"
-  },
-  {
-   "path": "docs/dyncaps80-next-driver.md",
-   "bytes": 8388,
-   "sha256": "2784cbbc417ce508c566f518232e0cfa6ac7e85f0a6e221e3330d5ebd06e61a4"
-  },
-  {
-   "path": "selfhost/README.md",
-   "bytes": 189126,
-   "sha256": "5bce6a5da5aacf58c7ed68118d9a4dfc64c921306b52b9410df24839e06ce98d"
-  },
-  {
-   "path": "selfhost/seed/SEED.json",
-   "bytes": 2051,
-   "sha256": "e0248717d4bb1af82cfe61e6061bef48561f7cbba86125905087917aea6dad92"
-  },
-  {
-   "path": "selfhost/seed/yavo-selfhost.c",
-   "bytes": 2686553,
-   "sha256": "ae42e7e7b65fc64c992a9de02574b327613d8915b7b05e11f61aa315a9c5543c"
-  },
-  {
-   "path": "selfhost/tests/cases.json",
-   "bytes": 646335,
-   "sha256": "6099e1e5244ef967a4dc2ebdae10c9132182adc9fcafbefaab6221f2e0c1891f"
-  },
-  {
-   "path": "selfhost/tests/original-corpus.json",
-   "bytes": 116250,
-   "sha256": "a6fef66afce2c2e2d87c6a7df3cd5b98e5bb33f41516c4e945db88931d5669b0"
-  },
-  {
-   "path": "selfhost/tests/reference-backend-gaps.json",
-   "bytes": 1320,
-   "sha256": "139c93d04343db833e28b0f81b4edc90719fe8d38e3d6ecf0ec755f10dbeef96"
-  },
-  {
-   "path": "tools/ci/subset_core.py",
-   "bytes": 2536,
-   "sha256": "613923c2721bd1abba188539620616b1579d6ee6df5296b819f36bec19c67883"
-  },
-  {
-   "path": "tools/ci/validation-policy.json",
-   "bytes": 3693,
-   "sha256": "2c7db3bd2e4ed7d7c47f013078fa9ee9774c287303cba765b864919db995832d"
-  },
-  {
-   "path": "tools/seed/seed.py",
-   "bytes": 21446,
-   "sha256": "4ae9d5546ea576edcaf56960210959be9bafe24e132acf774f316b12dd43cda1"
-  },
-  {
-   "path": "compiler/target/dyncaps80/ci-first-run.json",
-   "bytes": 12272,
-   "sha256": "95e2de6ba59ccf6b9c01f05bf47657cfd3f2a5ca041a5ea06d48fa06f3ba8cc2"
-  },
-  {
-   "path": "compiler/target/dyncaps80/ci-first-jobs.json",
-   "bytes": 20247,
-   "sha256": "4f1fa5767ff7a0304cbcdd328ccec1c0ac0fefc14037c01c99d64238a3f715e0"
-  },
-  {
-   "path": "compiler/target/dyncaps80/encoding.log",
-   "bytes": 584,
-   "sha256": "52d7286f54043c53fd8a09e96c7d2b416ce9fddc0a168359f7789cf4c9731b6b"
-  },
-  {
-   "path": "compiler/target/dyncaps80/encoding.exit",
-   "bytes": 2,
-   "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
-  },
-  {
-   "path": "compiler/target/dyncaps80-codegen/portability-validation.json",
-   "bytes": 22670,
-   "sha256": "a9987ff03a1a3f639d70839086274090a2743aed241dd5d58857e145cce3aa87"
-  },
-  {
-   "path": "selfhost/reference_backend_gaps.py",
-   "bytes": 10728,
-   "sha256": "5cfbd00385d930f0882854cd0731272944e3c383588fafc05d9ea86bd285b497"
-  },
-  {
-   "path": "compiler/target/release/yavo",
-   "bytes": 2991544,
-   "sha256": "f07a630f14ef9896a3c6c6195deb921a0b48293ac0ae1280b2ee7e106cab3c01"
-  },
-  {
-   "path": "compiler/target/ci/dyncaps80/run-yyhlqfeh/stages/stage2/yavo-selfhost",
-   "bytes": 1354656,
-   "sha256": "6ab92566c0dfc75f8811cf0b7662b0228104c5b0b9627fe5662f9b7e296f6613"
-  },
-  {
-   "path": "compiler/target/dyncaps80-codegen/validate_portability.py",
-   "bytes": 11383,
-   "sha256": "73ccca75a95776012e01cdbd06ac6fb5c2cacf41123edbf07dbf5b56289ae5e9"
-  },
-  {
-   "path": "compiler/target/dyncaps80/reference-backend-gaps-portable.json",
-   "bytes": 33788,
-   "sha256": "8aca05a50d4350752be1c3710735a301fbbb02b86b59a65bb05000ec42e48bca"
-  },
-  {
-   "path": "compiler/target/dyncaps80-codegen/portable-diagnostic_mismatch.json",
-   "bytes": 9116,
-   "sha256": "9a24f8c7ea16242b9d22515480f395958ae69ae1f40067c3f78599c5b5933219"
-  },
-  {
-   "path": "compiler/target/dyncaps80-codegen/portable-diagnostic_mismatch-manifest.json",
-   "bytes": 842,
-   "sha256": "36739a4a3b807bdd2745c7762382a594c0219a7290d5388a78549b788e449e9f"
-  },
-  {
-   "path": "compiler/target/dyncaps80-codegen/portable-source_sha_mismatch.json",
-   "bytes": 311,
-   "sha256": "e0ae89ae47a3f00dc154ce738146ee6bd12bda0c1feef4f0483a2defcc030ff2"
-  },
-  {
-   "path": "compiler/target/dyncaps80-codegen/portable-source_sha_mismatch-manifest.json",
-   "bytes": 828,
-   "sha256": "63a6a961964fa386c847e0701c1ae8314de5a8411c4b189f8787249712e661cc"
-  },
-  {
-   "path": "compiler/target/dyncaps80-codegen/portable-empty_output_after_real_failure.json",
-   "bytes": 16993,
-   "sha256": "d99925a1173f7c68dc4aa9b65eb46dbc5f2c645e82cb3da076e8c84546f47643"
-  },
-  {
-   "path": "compiler/target/dyncaps80-codegen/portable-simulated-output-manifest.json",
-   "bytes": 828,
-   "sha256": "1877091f771d55170a4f26d6acf8e88426ccaf5e15b433de8cc7b95b0e03695f"
-  },
-  {
-   "path": "compiler/target/dyncaps80-codegen/portable-nonempty_output_after_real_failure.json",
-   "bytes": 9164,
-   "sha256": "3fc46efa4d13df48e53a11d7dbd1bfd95d518da5ec7595593774a135b9d0cb25"
-  },
-  {
-   "path": "compiler/target/dyncaps80/ci-macos-second.zip",
-   "bytes": 60916913,
-   "sha256": "1843acf417f3257aba73a485bb2e7235b07e6bd6fd0cfb65f4b4870664f5617d"
-  },
-  {
-   "path": "compiler/target/dyncaps80/ci-macos-receipt.json",
-   "bytes": 2381534,
-   "sha256": "e7e9fa3dc36131e83424a791e469fa325090ecd2754817c638eadf60947d0feb"
-  },
-  {
-   "path": "compiler/target/dyncaps80/ci-macos-profile-calibration.json",
-   "bytes": 1633127,
-   "sha256": "75da68aef8cbde7934e81485ce1f71980b01dff5487ec554340426ac35621ed4"
-  },
-  {
-   "path": "compiler/target/dyncaps80/ci-macos-subset-sweep.json",
-   "bytes": 1102796,
-   "sha256": "6a336e60ef9534a1510c01e0f34aca8bb7eda7bd6e84012d84e5844e519abe24"
-  },
-  {
-   "path": "compiler/target/dyncaps80/ci-macos-reference-backend-gaps.json",
-   "bytes": 21476,
-   "sha256": "8e7d224dce79db2db4319d0ed4d7671d007c87036f465bf3abb068f0fca6d501"
-  },
-  {
-   "path": "compiler/target/dyncaps80/ci-initial-final-run.json",
-   "bytes": 12275,
-   "sha256": "a4166356ff6e07f0c0208ea1237ec68bab3a4b657827aeaa4838c7d9561a61ba"
-  },
-  {
-   "path": "compiler/target/dyncaps80/ci-initial-final-jobs.json",
-   "bytes": 20662,
-   "sha256": "465d349731392101f210e1d38a8a74c652842de7bd65da77e48354bf1d76186b"
-  },
-  {
-   "path": "compiler/target/dyncaps80/ci-second-run.json",
-   "bytes": 12259,
-   "sha256": "66ffa654df38d5b04a9fabbc000baaadfc4c585939fea04f0a258fc1cd5c4902"
-  },
-  {
-   "path": "compiler/target/dyncaps80/ci-second-jobs.json",
-   "bytes": 57510,
-   "sha256": "cd9f96ca2c494701fcaffc42149e186a4cb297c3cf5502c189e38f915bfc11cc"
-  },
-  {
-   "path": "compiler/target/dyncaps80/qualified-inputs.json",
-   "bytes": 9795,
-   "sha256": "4cb532d4fe0251f2e61cf1229b3875ebda02fa8c28cf893cac468796d23ad298"
-  },
-  {
-   "path": "compiler/target/dyncaps80/update_portability_report.py",
-   "bytes": 14905,
-   "sha256": "77366f5eaf6ad6188414614caa03e843b63951363df37348034a7a6c50b2c98b"
-  }
- ],
- "initial_implementation_commit": "89cefd8f55aa29182e402f8b4bb2472f58e3aeed",
- "ci_history": [
-  {
-   "run_id": 47277442154,
-   "url": "https://github.com/msly/yavo/actions/runs/47277442154",
-   "head_sha": "89cefd8f55aa29182e402f8b4bb2472f58e3aeed",
-   "status_at_snapshot": "in_progress",
-   "conclusion_at_snapshot": null,
-   "failed_job": {
-    "id": 144854524627,
-    "name": "Validation tier",
-    "url": "https://github.com/msly/yavo/actions/runs/47277442154/job/144854524627"
-   },
-   "failed_step": "Check UTF-8 protocols under an ANSI default encoding",
-   "local_reproduction": "AssertionError: 3 != 2",
-   "cause": "Existing subset Unicode control expected two subprocess calls; the mandatory reference-backend gap gate added a third call.",
-   "final_status_pending": false,
-   "final_status": "completed",
-   "final_conclusion": "failure",
-   "final_job_counts": {
-    "failure": 1,
-    "success": 3,
-    "skipped": 5
-   },
-   "final_receipts": [
-    "compiler/target/dyncaps80/ci-initial-final-run.json",
-    "compiler/target/dyncaps80/ci-initial-final-jobs.json"
-   ]
-  },
-  {
-   "run_id": 47277908349,
-   "url": "https://github.com/msly/yavo/actions/runs/47277908349",
-   "head_sha": "c625b5f23a782c085c1addf1e7fd1a525d84e6a7",
-   "status": "completed",
-   "conclusion": "failure",
-   "job_counts": {
-    "success": 6,
-    "failure": 1,
-    "skipped": 4
-   },
-   "failed_job": {
-    "id": 144856175034,
-    "name": "Native macOS arm64",
-    "url": "https://github.com/msly/yavo/actions/runs/47277908349/job/144856175034"
-   },
-   "failed_step": "Sweep the original corpus with the final selfhost compiler",
-   "receipts": [
-    "compiler/target/dyncaps80/ci-second-run.json",
-    "compiler/target/dyncaps80/ci-second-jobs.json"
-   ],
-   "cause": "macOS Zig left empty output placeholders after the expected backend failures; the old gate required output absence.",
-   "gate_classification": "post-Core validation runner portability",
-   "native_linux": "success",
-   "native_windows": "success",
-   "all_three_seed_jobs": "success",
-   "macos_core": [
-    150,
-    150,
-    13
-   ],
-   "macos_calibration": {
+    ],
+    "inventory_receipt": "compiler/target/dyncaps80-contracts/contracts.json",
+    "registration_receipt": "compiler/target/dyncaps80-contracts/registration-audit.json"
+  },
+  "core": {
+    "status": "passed",
+    "passed": 150,
+    "failed": 0,
+    "total": 150,
+    "checks_passed": 13,
+    "checks_failed": 0,
+    "checks_skipped": 0,
+    "achieved": "self-hosted-fixed-point",
+    "case_counts": {
+      "panic": 10,
+      "reject": 56,
+      "run": 79,
+      "shared_unsupported": 5
+    },
+    "validation_tier": "core",
+    "receipt": "compiler/target/ci/dyncaps80/receipt.json",
+    "inputs_unchanged": true,
+    "c_fixed_point": {
+      "bytes": 2687587,
+      "sha256": "d097d9305943a90c78be119a8a4820d696544092b775df7746efed7ccac79ebc"
+    },
+    "binary_fixed_point_sha256": "6ab92566c0dfc75f8811cf0b7662b0228104c5b0b9627fe5662f9b7e296f6613",
+    "checks": [
+      {
+        "id": "embedded_runtime_freshness",
+        "passed": true
+      },
+      {
+        "id": "locked_zig",
+        "passed": true
+      },
+      {
+        "id": "build_yavo_frontend",
+        "passed": true
+      },
+      {
+        "id": "self_compilation_fixed_point",
+        "passed": true
+      },
+      {
+        "id": "stage3_binary_reproduces_stage2",
+        "passed": true
+      },
+      {
+        "id": "lexer_units",
+        "passed": true
+      },
+      {
+        "id": "lexer_units_selfhost",
+        "passed": true
+      },
+      {
+        "id": "input_output_guard",
+        "passed": true
+      },
+      {
+        "id": "existing_output_guard",
+        "passed": true
+      },
+      {
+        "id": "dot_alias_output_guard",
+        "passed": true
+      },
+      {
+        "id": "hardlink_output_guard",
+        "passed": true
+      },
+      {
+        "id": "symlink_output_guard",
+        "passed": true
+      },
+      {
+        "id": "inputs_unchanged_during_run",
+        "passed": true
+      }
+    ]
+  },
+  "calibration": {
     "passed": 948,
     "failed": 0,
-    "skipped": 3
-   },
-   "corrected_macos_gate_execution": "pending final CI"
+    "skipped": 3,
+    "final_compiler_sha256": "6ab92566c0dfc75f8811cf0b7662b0228104c5b0b9627fe5662f9b7e296f6613",
+    "receipt": "compiler/target/ci/dyncaps80/profile-calibration.json"
+  },
+  "original_corpus": {
+    "programs": 622,
+    "old_accepted_unchanged": 390,
+    "accepted_before": 390,
+    "accepted_after": 394,
+    "unique_module_graphs_before": 222,
+    "unique_module_graphs_after": 224,
+    "regressions": 0,
+    "newly_accepted": [
+      "compiler/tests/p0/run_safety_combinations.yv",
+      "history/v0.4/yavo-tests/concurrency/T-P2p.yv",
+      "history/v0.5/yavo-tests/concurrency/T-P2p.yv",
+      "yavo-tests/concurrency/T-P2p.yv"
+    ],
+    "changed_rejections": [
+      {
+        "path": "compiler/tests/p0/errors_thread_caps_nested.yv",
+        "source_sha256": "9b44cf13eed41a7f8d79f64f574867e703858a33dc91cc7cf731042e23770860",
+        "old_first": "compiler/tests/p0/errors_thread_caps_nested.yv:13:31: U0001: type suffix is outside the selfhost subset (`+`)",
+        "new_first": "compiler/tests/p0/errors_thread_caps_nested.yv:32:28: E0702: this value is not Sync and cannot be shared with another thread"
+      },
+      {
+        "path": "compiler/tests/p0/errors_threads.yv",
+        "source_sha256": "5051d84a7eba7977bc791f5584c28fb4fab2af0021c6acd8471ff9b2e29ddf1a",
+        "old_first": "compiler/tests/p0/errors_threads.yv:57:23: U0001: type suffix is outside the selfhost subset (`+`)",
+        "new_first": "compiler/tests/p0/errors_threads.yv:32:13: E0001: spawn can only be used inside a scope block"
+      },
+      {
+        "path": "history/v0.4/yavo-tests/concurrency/T-P2s.yv",
+        "source_sha256": "0ff77472cf57aff23fe3343c0e5b3402e00221e6c0d771cf77ed22df5a8f4349",
+        "old_first": "history/v0.4/yavo-tests/concurrency/T-P2s.yv:17:22: U0001: type suffix is outside the selfhost subset (`+`)",
+        "new_first": "history/v0.4/yavo-tests/concurrency/T-P2s.yv:24:28: E0702: this value is not Sync and cannot be shared with another thread"
+      },
+      {
+        "path": "history/v0.5/yavo-tests/concurrency/T-P2s.yv",
+        "source_sha256": "0ff77472cf57aff23fe3343c0e5b3402e00221e6c0d771cf77ed22df5a8f4349",
+        "old_first": "history/v0.5/yavo-tests/concurrency/T-P2s.yv:17:22: U0001: type suffix is outside the selfhost subset (`+`)",
+        "new_first": "history/v0.5/yavo-tests/concurrency/T-P2s.yv:24:28: E0702: this value is not Sync and cannot be shared with another thread"
+      },
+      {
+        "path": "yavo-tests/concurrency/T-P2s.yv",
+        "source_sha256": "0ff77472cf57aff23fe3343c0e5b3402e00221e6c0d771cf77ed22df5a8f4349",
+        "old_first": "yavo-tests/concurrency/T-P2s.yv:17:22: U0001: type suffix is outside the selfhost subset (`+`)",
+        "new_first": "yavo-tests/concurrency/T-P2s.yv:24:28: E0702: this value is not Sync and cannot be shared with another thread"
+      }
+    ],
+    "coverage": {
+      "sources": 622,
+      "stage0_accepted": {
+        "paths": 394,
+        "unique_entry_bytes": 224,
+        "unique_module_graphs": 224
+      },
+      "selfhost_accepted": {
+        "paths": 394,
+        "unique_entry_bytes": 224,
+        "unique_module_graphs": 224
+      },
+      "stage0_rejected": 228,
+      "blocked": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "analysis_complete": 394,
+      "unresolved_semantics": 0,
+      "accepted_profile_false_positive_paths": 213
+    },
+    "remaining_first_blockers": {},
+    "remaining_paths": 0,
+    "runtime_originals": {
+      "paths": 4,
+      "unique_source_bytes": 2,
+      "executions_per_compiler": 4,
+      "mode": "Release",
+      "allocation_check_at_build_and_run": true,
+      "stage0_sha256": "f07a630f14ef9896a3c6c6195deb921a0b48293ac0ae1280b2ee7e106cab3c01",
+      "final_stage2_sha256": "6ab92566c0dfc75f8811cf0b7662b0228104c5b0b9627fe5662f9b7e296f6613",
+      "matching_stdin_exit_stdout_stderr": true,
+      "comparison": "Actual saved bytes and SHA256 for stdin/stdout/stderr/expected stdout, exit code and run name; artifact paths excluded.",
+      "rows": [
+        {
+          "source": "compiler/tests/p0/run_safety_combinations.yv",
+          "source_sha256": "67d7bcc2804e3d60b795a0b914536f89e652c7bf5bedd5b622a51ecb87a96240",
+          "matching_runs": [
+            {
+              "name": "original_golden",
+              "exit": 0,
+              "stdin": {
+                "bytes": 0,
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              },
+              "stdout": {
+                "bytes": 39,
+                "sha256": "7b9f3a65cf9588be3d7f4dbc8d49f5ad0ab47b7fe7b3d0a0a561e324b8511441"
+              },
+              "stderr": {
+                "bytes": 0,
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              },
+              "expected_stdout": {
+                "bytes": 39,
+                "sha256": "7b9f3a65cf9588be3d7f4dbc8d49f5ad0ab47b7fe7b3d0a0a561e324b8511441"
+              }
+            }
+          ],
+          "stdout_text": "2\n2\nhello world!\n5\n2\n3\nitem\n7\none\n11\n3\n",
+          "stage0_binary_sha256": "a989751ba394c58c95a03c4acba33f53cb7b6cfb85a270a71a8d938d5b28ed42",
+          "final_binary_sha256": "9192e4c37c81129369edf1634c01c636109f8552aa5d4b20169e81600d7f5b50"
+        },
+        {
+          "source": "history/v0.4/yavo-tests/concurrency/T-P2p.yv",
+          "source_sha256": "4eee0787b1880a92327a73a3224905fb7032a302bc1bb2675b5c745580b0f285",
+          "matching_runs": [
+            {
+              "name": "original_golden",
+              "exit": 0,
+              "stdin": {
+                "bytes": 0,
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              },
+              "stdout": {
+                "bytes": 4,
+                "sha256": "b6d8423f6d3423aa233428ab590600486926cf3cd673ab5879d0d36e2dab2671"
+              },
+              "stderr": {
+                "bytes": 0,
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              },
+              "expected_stdout": {
+                "bytes": 4,
+                "sha256": "b6d8423f6d3423aa233428ab590600486926cf3cd673ab5879d0d36e2dab2671"
+              }
+            }
+          ],
+          "stdout_text": "dog\n",
+          "stage0_binary_sha256": "bb9870ac20701c501d455de20f7a379195f4b031c7b12bd9885671d84873cebb",
+          "final_binary_sha256": "e83e730b2de9ad5c29f68c672eb20a4e2c106a15911a862d15e6fe2673a78e0f"
+        },
+        {
+          "source": "history/v0.5/yavo-tests/concurrency/T-P2p.yv",
+          "source_sha256": "4eee0787b1880a92327a73a3224905fb7032a302bc1bb2675b5c745580b0f285",
+          "matching_runs": [
+            {
+              "name": "original_golden",
+              "exit": 0,
+              "stdin": {
+                "bytes": 0,
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              },
+              "stdout": {
+                "bytes": 4,
+                "sha256": "b6d8423f6d3423aa233428ab590600486926cf3cd673ab5879d0d36e2dab2671"
+              },
+              "stderr": {
+                "bytes": 0,
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              },
+              "expected_stdout": {
+                "bytes": 4,
+                "sha256": "b6d8423f6d3423aa233428ab590600486926cf3cd673ab5879d0d36e2dab2671"
+              }
+            }
+          ],
+          "stdout_text": "dog\n",
+          "stage0_binary_sha256": "5588f2db8bd5dfcf9016b9da0438022435fc8497b10493fbf7f2345f39d1f6b0",
+          "final_binary_sha256": "1bd63afc66f9efc3f57b300a07ae4201bee109b09a6f0cf55094e44c7d4cbb57"
+        },
+        {
+          "source": "yavo-tests/concurrency/T-P2p.yv",
+          "source_sha256": "4eee0787b1880a92327a73a3224905fb7032a302bc1bb2675b5c745580b0f285",
+          "matching_runs": [
+            {
+              "name": "original_golden",
+              "exit": 0,
+              "stdin": {
+                "bytes": 0,
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              },
+              "stdout": {
+                "bytes": 4,
+                "sha256": "b6d8423f6d3423aa233428ab590600486926cf3cd673ab5879d0d36e2dab2671"
+              },
+              "stderr": {
+                "bytes": 0,
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              },
+              "expected_stdout": {
+                "bytes": 4,
+                "sha256": "b6d8423f6d3423aa233428ab590600486926cf3cd673ab5879d0d36e2dab2671"
+              }
+            }
+          ],
+          "stdout_text": "dog\n",
+          "stage0_binary_sha256": "5f4b052f322230976f94dcd8890fb26458631421c6e9a15637f0334d7070708f",
+          "final_binary_sha256": "c7367d493326b1a67c447183decf3121e33b7cccd27707595d62d21ff04b3028"
+        }
+      ]
+    }
+  },
+  "reference_backend_gaps": {
+    "summary": {
+      "failed": 0,
+      "passed": 2,
+      "selfhost_runs": 4,
+      "total": 2
+    },
+    "receipt": "compiler/target/dyncaps80/reference-backend-gaps-portable.json",
+    "compiler_sha256": "6ab92566c0dfc75f8811cf0b7662b0228104c5b0b9627fe5662f9b7e296f6613",
+    "inputs_unchanged": true,
+    "normal_contract_count_includes_these": false,
+    "policy": "Keep language-valid complete capability identities supported; frozen checker acceptance plus narrowly pinned C collision and independent Debug/Release output goldens.",
+    "cases": [
+      {
+        "id": "dyncaps80_reference_optional_cap_collision",
+        "file": "dyncaps80/reference_optional_cap_collision.yv",
+        "source_sha256": "97218ed7f22ebb7b631f14dc78937f66d8305219b28a6f41284c500019dd9ef2",
+        "stage0_build_error": "redefinition of 'yv_opt_Dyn_Read'",
+        "stage0_executed": false,
+        "stdout": "2\n3\n4\n",
+        "selfhost_debug_and_release": "passed with allocation checks",
+        "reason": "Frozen compiler accepts both Optional capability identities but emits duplicate C type/drop/clone names. Selfhost uses distinct complete type registrations."
+      },
+      {
+        "id": "dyncaps80_reference_generic_cap_collision",
+        "file": "dyncaps80/reference_generic_cap_collision.yv",
+        "source_sha256": "1025377e249af1aefaec0334a90543f969b6e28c027d3fc9ef071f25c334c427",
+        "stage0_build_error": "conflicting types for 'yv_fn_wrap__Dyn_Read'",
+        "stage0_executed": false,
+        "stdout": "2 3 4\n",
+        "selfhost_debug_and_release": "passed with allocation checks",
+        "reason": "Frozen generic function C names omit capability identity, causing conflicting wrap returns and duplicate keep/wrap definitions."
+      }
+    ],
+    "negative_controls": [
+      {
+        "id": "diagnostic_mismatch",
+        "exit": 1,
+        "compiler_commands": 3,
+        "selfhost_runs": 0,
+        "passed": true
+      },
+      {
+        "id": "source_hash_mismatch",
+        "exit": 1,
+        "compiler_commands": 0,
+        "selfhost_runs": 0,
+        "passed": true
+      }
+    ],
+    "negative_control_receipt": "compiler/target/dyncaps80-codegen/reference-backend-gap-negative-controls.json",
+    "prior_core_receipt": "compiler/target/ci/dyncaps80/reference-backend-gaps.json",
+    "runner_sha256": "5cfbd00385d930f0882854cd0731272944e3c383588fafc05d9ea86bd285b497",
+    "validation_scope": "Qualified runner passed locally and in the required Linux, macOS and Windows Native CI subset step."
+  },
+  "seed": {
+    "current": true,
+    "rust_free_fixed_point": true,
+    "checks": {
+      "c1_equals_c2": true,
+      "s1_equals_s2": true,
+      "s1_run_hello": true,
+      "driver_built_compiler_reproduces_c1": true
+    },
+    "c_sha256": "ae42e7e7b65fc64c992a9de02574b327613d8915b7b05e11f61aa315a9c5543c",
+    "c_bytes": 2686553,
+    "manifest_sha256": "e0248717d4bb1af82cfe61e6061bef48561f7cbba86125905087917aea6dad92",
+    "compiler_sha256": "c5b4c4b1184b3ffb86ebb421fa4f27826ef01a542d64d69c17cb0006732dd34a",
+    "receipt_seed_current_before_update": false,
+    "updated_currency_evidence": "compiler/target/dyncaps80/seed-check.log",
+    "updated_currency_revalidated_without_build": true,
+    "receipt": "build/seed/receipt.json"
+  },
+  "size": {
+    "generated_c_bytes": 2687587,
+    "binary_bytes": 1354656,
+    "source": "completed final Core artifacts"
+  },
+  "implementation_audits": {
+    "types": {
+      "receipt": "compiler/target/dyncaps80-types/audit.json",
+      "frozen": true,
+      "dyn_identities": 4,
+      "erasure_relations": 16,
+      "wrapper_capability_proofs": 20,
+      "predicate_runs": 2,
+      "allocation_check": true,
+      "scope": [
+        "4 independent Dyn identities on one interface base; duplicate and reordered suffix normalization",
+        "16 source/target erasure relations; foreign interface does not erase",
+        "20 wrapper capability pairs across Arc, Mutex, Channel, Ref and RefMut",
+        "Dyn representation/vtable base shared across all flags; ownership, drop and clone predicates preserve base behavior",
+        "Vec full child slots differ while layout remains yv_vec; lifecycle helper names use the distinct slot",
+        "Optional and Result full child identities produce distinct C wrapper names",
+        "Id phantom identity and Id-keyed Map identity retain Dyn caps while Id capability is a leaf",
+        "recursive Send-only versus Send+Sync proofs; Arc requires both",
+        "four synthesized SendError payload identities and capability propagation",
+        "four late generic instances preserve child capabilities and nominal identity",
+        "finished registry revisions and by-value layout ordering complete"
+      ]
+    },
+    "codegen": {
+      "receipt": "compiler/target/dyncaps80-codegen/audit.json",
+      "status": "frozen",
+      "type_identity": "Dyn.decl is the stable base-interface registry index; Type.caps stores Send=1 and Sync=2",
+      "representation": "All capability variants keep one base-interface C descriptor, vtable and concrete drop dispatch; complete child types intern wrappers and generic specializations independently.",
+      "candidate_originals_v1_used_for_final_delivery": false
+    },
+    "calibration_corrections": {
+      "authoring_correction_groups": 8,
+      "candidate_contract_failures": 0,
+      "parser_probe_correction": "Empty interface type arguments with capability suffix preserve frozen E0020 instead of provisional E0001.",
+      "reference_backend_defects": 2
+    }
+  },
+  "post_core_ci_environment_bridge": {
+    "workflow": {
+      "path": ".github/workflows/ci.yml",
+      "sha256": "6cf290073c351ec8e5a885ad95d56b31d2d6f9261a8e1a2372a4ad2ca1d44e19"
+    },
+    "bridge": {
+      "path": "tools/ci/subset_core.py",
+      "sha256": "613923c2721bd1abba188539620616b1579d6ee6df5296b819f36bec19c67883"
+    },
+    "review_receipt": "compiler/target/dyncaps80-codegen/native-gate-review.json",
+    "review_summary": {
+      "findings": 1,
+      "new_executions": 0,
+      "resolved": 1,
+      "reviewer_source_edits": 0,
+      "unresolved": 0
+    },
+    "change": "Sweep step now receives YAVO_HOME and YAVO_CACHE_DIR for the installed pinned Zig; the new reference-gap gate builds programs.",
+    "frozen_84_inputs_changed": false,
+    "compiler_or_runner_changed": false,
+    "execution_scope": "Existing local Linux candidate gate and negative controls are separate receipts. This static review does not claim macOS or Windows execution; final Native CI remains the acceptance evidence.",
+    "final_ci_status": "passed",
+    "final_ci_run_id": 47279803978
+  },
+  "verification_scope": {
+    "completed_local_core_runs": 1,
+    "full_repeated_locally": false,
+    "performance_sample_added": false,
+    "rust_regressions": "Required Native CI blocker-analysis and borrow/reference regression gates passed on Linux, macOS and Windows.",
+    "unsafe_oracle_paths_executed": false,
+    "invalid_reference_c_executed": false,
+    "historical_experiment_scores_rewritten": false,
+    "new_live_subjects": false,
+    "legacy_profile": "batch58",
+    "coverage_interpretation": "Frozen original-source corpus coverage; a byproduct metric, not a claim of all-language conformance."
+  },
+  "next_batch_plan": {
+    "name": "driverjson81",
+    "document": "docs/dyncaps80-next-driver.md",
+    "remaining_original_paths": 0,
+    "scope": [
+      "build/run JSON diagnostic integration",
+      "program arguments, exit status and output boundaries",
+      "backend failures, cleanup and output guards"
+    ],
+    "planning_probe_receipt": "compiler/target/dyncaps80-types/driverjson81-plan-probe/audit.json",
+    "probe_results": "compiler/target/dyncaps80-types/driverjson81-plan-probe/results.json",
+    "probe_count": 8,
+    "probe_summary": [
+      {
+        "name": "frozen_build_success",
+        "compiler_sha256": "f07a630f14ef9896a3c6c6195deb921a0b48293ac0ae1280b2ee7e106cab3c01",
+        "exit_code": 0
+      },
+      {
+        "name": "frozen_run_status7",
+        "compiler_sha256": "f07a630f14ef9896a3c6c6195deb921a0b48293ac0ae1280b2ee7e106cab3c01",
+        "exit_code": 7
+      },
+      {
+        "name": "frozen_build_frontend_error",
+        "compiler_sha256": "f07a630f14ef9896a3c6c6195deb921a0b48293ac0ae1280b2ee7e106cab3c01",
+        "exit_code": 1
+      },
+      {
+        "name": "frozen_build_backend_failure",
+        "compiler_sha256": "f07a630f14ef9896a3c6c6195deb921a0b48293ac0ae1280b2ee7e106cab3c01",
+        "exit_code": 4
+      },
+      {
+        "name": "frozen_run_separator",
+        "compiler_sha256": "f07a630f14ef9896a3c6c6195deb921a0b48293ac0ae1280b2ee7e106cab3c01",
+        "exit_code": 2
+      },
+      {
+        "name": "previous_run_opaque_args",
+        "compiler_sha256": "20b2e1175091d00244e3f92b17e4cf5940926283257ff332dcd53490a706d78e",
+        "exit_code": 7
+      },
+      {
+        "name": "previous_build_json",
+        "compiler_sha256": "20b2e1175091d00244e3f92b17e4cf5940926283257ff332dcd53490a706d78e",
+        "exit_code": 2
+      },
+      {
+        "name": "previous_run_json",
+        "compiler_sha256": "20b2e1175091d00244e3f92b17e4cf5940926283257ff332dcd53490a706d78e",
+        "exit_code": 2
+      }
+    ],
+    "planning_only": true
+  },
+  "raw_evidence": [
+    {
+      "path": ".github/workflows/ci.yml",
+      "bytes": 21355,
+      "sha256": "6cf290073c351ec8e5a885ad95d56b31d2d6f9261a8e1a2372a4ad2ca1d44e19"
+    },
+    {
+      "path": "HANDOFF.md",
+      "bytes": 228967,
+      "sha256": "8fc447f37350e9b20fede2dc4f43f9606aab3419ed7e88d8d5b029ec7bbc7b57"
+    },
+    {
+      "path": "README.md",
+      "bytes": 48863,
+      "sha256": "3056ac8a18aa8adc4830ea5dfa0024eea6f939275dce7aa2e1371855f53ffd19"
+    },
+    {
+      "path": "build/seed/receipt.json",
+      "bytes": 6815,
+      "sha256": "ae25b22f2e01fb7e653309785eb9673f28f253655f42252c9b24152211972dc5"
+    },
+    {
+      "path": "compiler/target/ci/dyncaps80/profile-calibration.json",
+      "bytes": 1633449,
+      "sha256": "6aaa49b7f63a9b9ec2f031479cc347c0dedb89154a146335aba1564497d429dd"
+    },
+    {
+      "path": "compiler/target/ci/dyncaps80/receipt.json",
+      "bytes": 2110900,
+      "sha256": "0d1a40ccd9727dfac37a25acb4e32541d2f74ea22cef4581610b1ca6349684a7"
+    },
+    {
+      "path": "compiler/target/ci/dyncaps80/reference-backend-gaps.json",
+      "bytes": 33800,
+      "sha256": "a572711555058f6e69d24e456284ca7c648bffdddd36f6e679cfa8ad2988dd89"
+    },
+    {
+      "path": "compiler/target/ci/dyncaps80/subset-sweep.json",
+      "bytes": 1103425,
+      "sha256": "98dc1a807c497e660edd4ab73c81f3ce34b06aedc54f22be108706ebd0d30bdd"
+    },
+    {
+      "path": "compiler/target/dyncaps80-codegen/audit.json",
+      "bytes": 8736,
+      "sha256": "103e2dd12db332ab656f25bcd685f6287b09ca7d56069a2d994af3589f28bb8d"
+    },
+    {
+      "path": "compiler/target/dyncaps80-codegen/build-v2.json",
+      "bytes": 2530,
+      "sha256": "21d3e2093cd59633759e75def84b207961c8be970f82b6d177f336dd0ec39aa8"
+    },
+    {
+      "path": "compiler/target/dyncaps80-codegen/native-gate-review.json",
+      "bytes": 6331,
+      "sha256": "474f5717365eba9b07779f775ba7f8c9ded0dbe8f1546373120fec32aada08b4"
+    },
+    {
+      "path": "compiler/target/dyncaps80-codegen/negative-diagnostic_mismatch-manifest.json",
+      "bytes": 840,
+      "sha256": "b06b888bbd0c775387ac9123f84bb583680cb533863488c4ca49a22d4ef8ddb2"
+    },
+    {
+      "path": "compiler/target/dyncaps80-codegen/negative-diagnostic_mismatch.json",
+      "bytes": 9067,
+      "sha256": "94a1d4c8e4115a7fc52a080bf8a4f49433bfffede1259ce223e6c096b3f35386"
+    },
+    {
+      "path": "compiler/target/dyncaps80-codegen/negative-source_hash_mismatch-manifest.json",
+      "bytes": 828,
+      "sha256": "9e1a2de3476c6bebaf443a2b8d168a1ca9a648d7ebb328994ba64b813921852a"
+    },
+    {
+      "path": "compiler/target/dyncaps80-codegen/negative-source_hash_mismatch.json",
+      "bytes": 311,
+      "sha256": "e0ae89ae47a3f00dc154ce738146ee6bd12bda0c1feef4f0483a2defcc030ff2"
+    },
+    {
+      "path": "compiler/target/dyncaps80-codegen/reference-backend-gap-negative-controls.json",
+      "bytes": 3257,
+      "sha256": "c60a36570187dae4865b18995a727aef08e23da74ad90fec088b0e2974f1213c"
+    },
+    {
+      "path": "compiler/target/dyncaps80-codegen/reference-backend-gaps-v2.json",
+      "bytes": 33759,
+      "sha256": "de6077b88117d7e2526148f37eaa5ed054f88661fbc2a5d73514ec2aee234005"
+    },
+    {
+      "path": "compiler/target/dyncaps80-contracts/candidate-final-contracts.json",
+      "bytes": 101755,
+      "sha256": "1e181f5d6ad590fb406c39525369d7888207d849751437d3cf81c8dd212bc634"
+    },
+    {
+      "path": "compiler/target/dyncaps80-contracts/contracts.json",
+      "bytes": 29012,
+      "sha256": "735eb399589dcc6e0f45946d3a4a336b274943a547a11ae3b18195dd319ec0b7"
+    },
+    {
+      "path": "compiler/target/dyncaps80-contracts/oracle-final-contracts.json",
+      "bytes": 90010,
+      "sha256": "54804f0c342659f0023b50aa0d90185d220bc84663e06dd4a53cfad86e835c31"
+    },
+    {
+      "path": "compiler/target/dyncaps80-contracts/registration-audit.json",
+      "bytes": 3561,
+      "sha256": "7773bd14243b0489a3cdc9a4d3f2db8114ac35e22ff83ea8ce45e600b2c5ca26"
+    },
+    {
+      "path": "compiler/target/dyncaps80-types/audit.json",
+      "bytes": 12669,
+      "sha256": "38136c6cadeb45e5bbe567ad92fc931eb91943850a0dc8d460ef8ded5c877dd5"
+    },
+    {
+      "path": "compiler/target/dyncaps80-types/driverjson81-plan-probe/audit.json",
+      "bytes": 2845,
+      "sha256": "7dfe015368ce53e6e32187fda404f201f5ee26a93813207745d589c44ec45eb9"
+    },
+    {
+      "path": "compiler/target/dyncaps80-types/driverjson81-plan-probe/results.json",
+      "bytes": 13167,
+      "sha256": "2511b3a4272b90cf29170cc0d200ec72698316300e0522bf4c9dc134dd6b588d"
+    },
+    {
+      "path": "compiler/target/dyncaps80-types/parser-oracle/candidate-v2-empty-args.json",
+      "bytes": 694,
+      "sha256": "ecc58e6fdc323991b9f65a9b0483ddc59c4773bce2cd49071a3e26f6b8f325c4"
+    },
+    {
+      "path": "compiler/target/dyncaps80-types/parser-oracle/comparison-before-fix.json",
+      "bytes": 17915,
+      "sha256": "9cd25f658e2a1cd3bfce84540f595230d566054f55c88f0c3c7b94f4ee3f0c67"
+    },
+    {
+      "path": "compiler/target/dyncaps80-types/parser-oracle/corrected-parser-direct.json",
+      "bytes": 776,
+      "sha256": "3ba62e87bdb6b56ccba8a68d70bc1e531a12dcf8e094cebdcddf7570d362c0f1"
+    },
+    {
+      "path": "compiler/target/dyncaps80-types/parser-oracle/frozen-stage0.json",
+      "bytes": 2311,
+      "sha256": "7969df12d3e39c4bf6d61ecc254e7095d426e36f9d6a0904d00cd060765794ea"
+    },
+    {
+      "path": "compiler/target/dyncaps80-types/predicate-probe/build-stage0-audit.json",
+      "bytes": 1070,
+      "sha256": "3a05c29819955e557b1ee9b351db4349aaa3fc3225248607385f162fc10e0fec"
+    },
+    {
+      "path": "compiler/target/dyncaps80-types/predicate-probe/build-stage2-audit.json",
+      "bytes": 995,
+      "sha256": "416644acf7b18fc39c78f315fcda6f5c51545b4065a3e0a9024d12f7e8a3da95"
+    },
+    {
+      "path": "compiler/target/dyncaps80-types/predicate-probe/input.txt",
+      "bytes": 966,
+      "sha256": "c04c087c11ccbef3692501dbcac7e447ba74bbe1ceb8e1c207fea159a56bd91b"
+    },
+    {
+      "path": "compiler/target/dyncaps80-types/predicate-probe/main.yv",
+      "bytes": 7405,
+      "sha256": "5455febbef874268d7660d423306ba05214a81175174696c725243d6b863a6c1"
+    },
+    {
+      "path": "compiler/target/dyncaps80-types/predicate-probe/runs-audit.json",
+      "bytes": 905,
+      "sha256": "7c710af6d4b45f3c2ea90e71f53ac6ea1444d48a4466b2a6ecd1999747787fc9"
+    },
+    {
+      "path": "compiler/target/dyncaps80-types/predicate-probe/source-freeze.json",
+      "bytes": 277,
+      "sha256": "5d04b329eadc0c6900b293e7e245f829db6302481084c599ce572f7a8551738a"
+    },
+    {
+      "path": "compiler/target/dyncaps80/core.exit",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "compiler/target/dyncaps80/core.log",
+      "bytes": 4945,
+      "sha256": "f97c903cb959b396be860333df8883defd4522d080a56410ae46c7eb103f971a"
+    },
+    {
+      "path": "compiler/target/dyncaps80/corpus-diff-final.json",
+      "bytes": 410760,
+      "sha256": "8d70ca6ef522e6a94b7c98196c16a9cb08469112e06bf831428fae1d1ff696f2"
+    },
+    {
+      "path": "compiler/target/dyncaps80/corpus-final.exit",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "compiler/target/dyncaps80/final-inputs.json",
+      "bytes": 9795,
+      "sha256": "69deb54cf60ebc0e7e9e70d7cb336abeb723915dcbdc496ca216e9dfdd2cb65d"
+    },
+    {
+      "path": "compiler/target/dyncaps80/original-final.exit",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "compiler/target/dyncaps80/original-oracle.exit",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "compiler/target/dyncaps80/original-runtime-final.json",
+      "bytes": 8647,
+      "sha256": "5a1f48937be938d79ed31c520a73072c18c35fec8a9ece59b65f7e92640e33c9"
+    },
+    {
+      "path": "compiler/target/dyncaps80/original-runtime-stage0.json",
+      "bytes": 8458,
+      "sha256": "36804a9ce1c5d9028a1b3f288df70bb92a1c12a112d8f97670fdd6f402b54b47"
+    },
+    {
+      "path": "compiler/target/dyncaps80/prepare_report.py",
+      "bytes": 25184,
+      "sha256": "1dc4ff2f085d54ce9540da8944ffe972c8cdf5327d8d97d826c1da7c8fb489b9"
+    },
+    {
+      "path": "compiler/target/dyncaps80/seed-check.exit",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "compiler/target/dyncaps80/seed-check.log",
+      "bytes": 40,
+      "sha256": "1dbd237404397e381bbd7f46e5e765686374dca73e8cbb3f421573f8d8baec41"
+    },
+    {
+      "path": "compiler/target/dyncaps80/seed.exit",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "compiler/target/dyncaps80/seed.log",
+      "bytes": 1699,
+      "sha256": "a41835d0692fc972a83afca1796e9e56b7ee3479ab97607b63e21ec633f4ce5e"
+    },
+    {
+      "path": "compiler/target/dyncaps80/subset.exit",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "compiler/target/dyncaps80/subset.log",
+      "bytes": 956,
+      "sha256": "91a9357c5d8be6a9078309f9d54f5251b0ceab0d02a068a004cae232518b3feb"
+    },
+    {
+      "path": "compiler/validation/channels79-delivery-2026-12-04.json",
+      "bytes": 147380,
+      "sha256": "3131f64aed34e824c131e0e6bebfadf7d307094e820e5d517e07bf0b8c2f2969"
+    },
+    {
+      "path": "docs/agent-regression.md",
+      "bytes": 28032,
+      "sha256": "5265e55935c378d3056a141859950dea86e6d6d5596500bbbdeb51e359f135e7"
+    },
+    {
+      "path": "docs/decisions.md",
+      "bytes": 16050,
+      "sha256": "bd0b3039b367e65c924eac4b0ddb45d2058e5973ebfd474ac03c475a9055c365"
+    },
+    {
+      "path": "docs/dyncaps80-next-driver.md",
+      "bytes": 8388,
+      "sha256": "2784cbbc417ce508c566f518232e0cfa6ac7e85f0a6e221e3330d5ebd06e61a4"
+    },
+    {
+      "path": "selfhost/README.md",
+      "bytes": 189126,
+      "sha256": "5bce6a5da5aacf58c7ed68118d9a4dfc64c921306b52b9410df24839e06ce98d"
+    },
+    {
+      "path": "selfhost/seed/SEED.json",
+      "bytes": 2051,
+      "sha256": "e0248717d4bb1af82cfe61e6061bef48561f7cbba86125905087917aea6dad92"
+    },
+    {
+      "path": "selfhost/seed/yavo-selfhost.c",
+      "bytes": 2686553,
+      "sha256": "ae42e7e7b65fc64c992a9de02574b327613d8915b7b05e11f61aa315a9c5543c"
+    },
+    {
+      "path": "selfhost/tests/cases.json",
+      "bytes": 646335,
+      "sha256": "6099e1e5244ef967a4dc2ebdae10c9132182adc9fcafbefaab6221f2e0c1891f"
+    },
+    {
+      "path": "selfhost/tests/original-corpus.json",
+      "bytes": 116250,
+      "sha256": "a6fef66afce2c2e2d87c6a7df3cd5b98e5bb33f41516c4e945db88931d5669b0"
+    },
+    {
+      "path": "selfhost/tests/reference-backend-gaps.json",
+      "bytes": 1320,
+      "sha256": "139c93d04343db833e28b0f81b4edc90719fe8d38e3d6ecf0ec755f10dbeef96"
+    },
+    {
+      "path": "tools/ci/subset_core.py",
+      "bytes": 2536,
+      "sha256": "613923c2721bd1abba188539620616b1579d6ee6df5296b819f36bec19c67883"
+    },
+    {
+      "path": "tools/ci/validation-policy.json",
+      "bytes": 3693,
+      "sha256": "2c7db3bd2e4ed7d7c47f013078fa9ee9774c287303cba765b864919db995832d"
+    },
+    {
+      "path": "tools/seed/seed.py",
+      "bytes": 21446,
+      "sha256": "4ae9d5546ea576edcaf56960210959be9bafe24e132acf774f316b12dd43cda1"
+    },
+    {
+      "path": "compiler/target/dyncaps80/ci-first-run.json",
+      "bytes": 12272,
+      "sha256": "95e2de6ba59ccf6b9c01f05bf47657cfd3f2a5ca041a5ea06d48fa06f3ba8cc2"
+    },
+    {
+      "path": "compiler/target/dyncaps80/ci-first-jobs.json",
+      "bytes": 20247,
+      "sha256": "4f1fa5767ff7a0304cbcdd328ccec1c0ac0fefc14037c01c99d64238a3f715e0"
+    },
+    {
+      "path": "compiler/target/dyncaps80/encoding.log",
+      "bytes": 584,
+      "sha256": "52d7286f54043c53fd8a09e96c7d2b416ce9fddc0a168359f7789cf4c9731b6b"
+    },
+    {
+      "path": "compiler/target/dyncaps80/encoding.exit",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "compiler/target/dyncaps80-codegen/portability-validation.json",
+      "bytes": 22670,
+      "sha256": "a9987ff03a1a3f639d70839086274090a2743aed241dd5d58857e145cce3aa87"
+    },
+    {
+      "path": "selfhost/reference_backend_gaps.py",
+      "bytes": 10728,
+      "sha256": "5cfbd00385d930f0882854cd0731272944e3c383588fafc05d9ea86bd285b497"
+    },
+    {
+      "path": "compiler/target/release/yavo",
+      "bytes": 2991544,
+      "sha256": "f07a630f14ef9896a3c6c6195deb921a0b48293ac0ae1280b2ee7e106cab3c01"
+    },
+    {
+      "path": "compiler/target/ci/dyncaps80/run-yyhlqfeh/stages/stage2/yavo-selfhost",
+      "bytes": 1354656,
+      "sha256": "6ab92566c0dfc75f8811cf0b7662b0228104c5b0b9627fe5662f9b7e296f6613"
+    },
+    {
+      "path": "compiler/target/dyncaps80-codegen/validate_portability.py",
+      "bytes": 11383,
+      "sha256": "73ccca75a95776012e01cdbd06ac6fb5c2cacf41123edbf07dbf5b56289ae5e9"
+    },
+    {
+      "path": "compiler/target/dyncaps80/reference-backend-gaps-portable.json",
+      "bytes": 33788,
+      "sha256": "8aca05a50d4350752be1c3710735a301fbbb02b86b59a65bb05000ec42e48bca"
+    },
+    {
+      "path": "compiler/target/dyncaps80-codegen/portable-diagnostic_mismatch.json",
+      "bytes": 9116,
+      "sha256": "9a24f8c7ea16242b9d22515480f395958ae69ae1f40067c3f78599c5b5933219"
+    },
+    {
+      "path": "compiler/target/dyncaps80-codegen/portable-diagnostic_mismatch-manifest.json",
+      "bytes": 842,
+      "sha256": "36739a4a3b807bdd2745c7762382a594c0219a7290d5388a78549b788e449e9f"
+    },
+    {
+      "path": "compiler/target/dyncaps80-codegen/portable-source_sha_mismatch.json",
+      "bytes": 311,
+      "sha256": "e0ae89ae47a3f00dc154ce738146ee6bd12bda0c1feef4f0483a2defcc030ff2"
+    },
+    {
+      "path": "compiler/target/dyncaps80-codegen/portable-source_sha_mismatch-manifest.json",
+      "bytes": 828,
+      "sha256": "63a6a961964fa386c847e0701c1ae8314de5a8411c4b189f8787249712e661cc"
+    },
+    {
+      "path": "compiler/target/dyncaps80-codegen/portable-empty_output_after_real_failure.json",
+      "bytes": 16993,
+      "sha256": "d99925a1173f7c68dc4aa9b65eb46dbc5f2c645e82cb3da076e8c84546f47643"
+    },
+    {
+      "path": "compiler/target/dyncaps80-codegen/portable-simulated-output-manifest.json",
+      "bytes": 828,
+      "sha256": "1877091f771d55170a4f26d6acf8e88426ccaf5e15b433de8cc7b95b0e03695f"
+    },
+    {
+      "path": "compiler/target/dyncaps80-codegen/portable-nonempty_output_after_real_failure.json",
+      "bytes": 9164,
+      "sha256": "3fc46efa4d13df48e53a11d7dbd1bfd95d518da5ec7595593774a135b9d0cb25"
+    },
+    {
+      "path": "compiler/target/dyncaps80/ci-macos-second.zip",
+      "bytes": 60916913,
+      "sha256": "1843acf417f3257aba73a485bb2e7235b07e6bd6fd0cfb65f4b4870664f5617d"
+    },
+    {
+      "path": "compiler/target/dyncaps80/ci-macos-receipt.json",
+      "bytes": 2381534,
+      "sha256": "e7e9fa3dc36131e83424a791e469fa325090ecd2754817c638eadf60947d0feb"
+    },
+    {
+      "path": "compiler/target/dyncaps80/ci-macos-profile-calibration.json",
+      "bytes": 1633127,
+      "sha256": "75da68aef8cbde7934e81485ce1f71980b01dff5487ec554340426ac35621ed4"
+    },
+    {
+      "path": "compiler/target/dyncaps80/ci-macos-subset-sweep.json",
+      "bytes": 1102796,
+      "sha256": "6a336e60ef9534a1510c01e0f34aca8bb7eda7bd6e84012d84e5844e519abe24"
+    },
+    {
+      "path": "compiler/target/dyncaps80/ci-macos-reference-backend-gaps.json",
+      "bytes": 21476,
+      "sha256": "8e7d224dce79db2db4319d0ed4d7671d007c87036f465bf3abb068f0fca6d501"
+    },
+    {
+      "path": "compiler/target/dyncaps80/ci-initial-final-run.json",
+      "bytes": 12275,
+      "sha256": "a4166356ff6e07f0c0208ea1237ec68bab3a4b657827aeaa4838c7d9561a61ba"
+    },
+    {
+      "path": "compiler/target/dyncaps80/ci-initial-final-jobs.json",
+      "bytes": 20662,
+      "sha256": "465d349731392101f210e1d38a8a74c652842de7bd65da77e48354bf1d76186b"
+    },
+    {
+      "path": "compiler/target/dyncaps80/ci-second-run.json",
+      "bytes": 12259,
+      "sha256": "66ffa654df38d5b04a9fabbc000baaadfc4c585939fea04f0a258fc1cd5c4902"
+    },
+    {
+      "path": "compiler/target/dyncaps80/ci-second-jobs.json",
+      "bytes": 57510,
+      "sha256": "cd9f96ca2c494701fcaffc42149e186a4cb297c3cf5502c189e38f915bfc11cc"
+    },
+    {
+      "path": "compiler/target/dyncaps80/qualified-inputs.json",
+      "bytes": 9795,
+      "sha256": "4cb532d4fe0251f2e61cf1229b3875ebda02fa8c28cf893cac468796d23ad298"
+    },
+    {
+      "path": "compiler/target/dyncaps80/update_portability_report.py",
+      "bytes": 14905,
+      "sha256": "77366f5eaf6ad6188414614caa03e843b63951363df37348034a7a6c50b2c98b"
+    },
+    {
+      "path": "compiler/target/dyncaps80/ci-run.json",
+      "bytes": 12273,
+      "sha256": "2741bd402eb33a495411487d619a345963d48c60fc03a7ae1c297d25828a8f0e"
+    },
+    {
+      "path": "compiler/target/dyncaps80/ci-jobs.json",
+      "bytes": 57510,
+      "sha256": "c48cb5b094751a8f010057074c45e811803e0185a9b8b09059e8067735a9a363"
+    }
+  ],
+  "initial_implementation_commit": "89cefd8f55aa29182e402f8b4bb2472f58e3aeed",
+  "ci_history": [
+    {
+      "run_id": 47277442154,
+      "url": "https://github.com/msly/yavo/actions/runs/47277442154",
+      "head_sha": "89cefd8f55aa29182e402f8b4bb2472f58e3aeed",
+      "status_at_snapshot": "in_progress",
+      "conclusion_at_snapshot": null,
+      "failed_job": {
+        "id": 144854524627,
+        "name": "Validation tier",
+        "url": "https://github.com/msly/yavo/actions/runs/47277442154/job/144854524627"
+      },
+      "failed_step": "Check UTF-8 protocols under an ANSI default encoding",
+      "local_reproduction": "AssertionError: 3 != 2",
+      "cause": "Existing subset Unicode control expected two subprocess calls; the mandatory reference-backend gap gate added a third call.",
+      "final_status_pending": false,
+      "final_status": "completed",
+      "final_conclusion": "failure",
+      "final_job_counts": {
+        "failure": 1,
+        "success": 3,
+        "skipped": 5
+      },
+      "final_receipts": [
+        "compiler/target/dyncaps80/ci-initial-final-run.json",
+        "compiler/target/dyncaps80/ci-initial-final-jobs.json"
+      ],
+      "final_jobs": [
+        {
+          "id": 144854524627,
+          "name": "Validation tier",
+          "status": "completed",
+          "conclusion": "failure",
+          "html_url": "https://github.com/msly/yavo/actions/runs/47277442154/job/144854524627"
+        },
+        {
+          "id": 144854525021,
+          "name": "Seed bootstrap Windows x86_64",
+          "status": "completed",
+          "conclusion": "success",
+          "html_url": "https://github.com/msly/yavo/actions/runs/47277442154/job/144854525021"
+        },
+        {
+          "id": 144854525054,
+          "name": "Seed bootstrap macOS arm64",
+          "status": "completed",
+          "conclusion": "success",
+          "html_url": "https://github.com/msly/yavo/actions/runs/47277442154/job/144854525054"
+        },
+        {
+          "id": 144854525136,
+          "name": "Seed bootstrap Linux x86_64",
+          "status": "completed",
+          "conclusion": "success",
+          "html_url": "https://github.com/msly/yavo/actions/runs/47277442154/job/144854525136"
+        },
+        {
+          "id": 144854599516,
+          "name": "Round-five experiment evidence",
+          "status": "completed",
+          "conclusion": "skipped",
+          "html_url": "https://github.com/msly/yavo/actions/runs/47277442154/job/144854599516"
+        },
+        {
+          "id": 144854599787,
+          "name": "Agent evaluation preparation",
+          "status": "completed",
+          "conclusion": "skipped",
+          "html_url": "https://github.com/msly/yavo/actions/runs/47277442154/job/144854599787"
+        },
+        {
+          "id": 144854599923,
+          "name": "Isolated paired performance",
+          "status": "completed",
+          "conclusion": "skipped",
+          "html_url": "https://github.com/msly/yavo/actions/runs/47277442154/job/144854599923"
+        },
+        {
+          "id": 144854600410,
+          "name": "Native ${{ matrix.platform }}",
+          "status": "completed",
+          "conclusion": "skipped",
+          "html_url": "https://github.com/msly/yavo/actions/runs/47277442154/job/144854600410"
+        },
+        {
+          "id": 144854600474,
+          "name": "Independent Linux ASan and UBSan",
+          "status": "completed",
+          "conclusion": "skipped",
+          "html_url": "https://github.com/msly/yavo/actions/runs/47277442154/job/144854600474"
+        }
+      ]
+    },
+    {
+      "run_id": 47277908349,
+      "url": "https://github.com/msly/yavo/actions/runs/47277908349",
+      "head_sha": "c625b5f23a782c085c1addf1e7fd1a525d84e6a7",
+      "status": "completed",
+      "conclusion": "failure",
+      "job_counts": {
+        "success": 6,
+        "failure": 1,
+        "skipped": 4
+      },
+      "failed_job": {
+        "id": 144856175034,
+        "name": "Native macOS arm64",
+        "url": "https://github.com/msly/yavo/actions/runs/47277908349/job/144856175034"
+      },
+      "failed_step": "Sweep the original corpus with the final selfhost compiler",
+      "receipts": [
+        "compiler/target/dyncaps80/ci-second-run.json",
+        "compiler/target/dyncaps80/ci-second-jobs.json"
+      ],
+      "cause": "macOS Zig left empty output placeholders after the expected backend failures; the old gate required output absence.",
+      "gate_classification": "post-Core validation runner portability",
+      "native_linux": "success",
+      "native_windows": "success",
+      "all_three_seed_jobs": "success",
+      "macos_core": [
+        150,
+        150,
+        13
+      ],
+      "macos_calibration": {
+        "passed": 948,
+        "failed": 0,
+        "skipped": 3
+      },
+      "corrected_macos_gate_execution": "passed in final CI 47279803978"
+    }
+  ],
+  "ci_contract_correction": {
+    "file": "tools/ci/subset_encoding_test.py",
+    "sha256": "f75cdf9eda577dae2752cacbf76d970c3a2dab277664d9ed1ef6c0829e0fdec6",
+    "change": "Expect all three stages and assert Unicode stage0, final selfhost and JSON report argv for the new reference-gap gate.",
+    "ansi_negative_control_retained": true,
+    "local_tests_passed": 3,
+    "local_tests_failed": 0,
+    "production_compiler_runner_seed_changed": false,
+    "frozen_84_inputs_changed": false,
+    "additional_local_core_run": false,
+    "qualified_commit": "55226c4dc325a6482b7bd89503d9462d022dcf4c",
+    "final_ci_run_id": 47279803978
+  },
+  "qualification_freeze": {
+    "snapshot": "compiler/target/dyncaps80/qualified-inputs.json",
+    "count": 84,
+    "all_hashes_verified": true,
+    "core_snapshot": "compiler/target/dyncaps80/final-inputs.json",
+    "core_snapshot_sha256": "69deb54cf60ebc0e7e9e70d7cb336abeb723915dcbdc496ca216e9dfdd2cb65d",
+    "unchanged_inputs": 83,
+    "changed_inputs": [
+      {
+        "path": "selfhost/reference_backend_gaps.py",
+        "core_sha256": "ffaccf56b895d9a996c6e7d5572011af6f4bc19eeb5eda083a9da85aa3fd768b",
+        "qualified_sha256": "5cfbd00385d930f0882854cd0731272944e3c383588fafc05d9ea86bd285b497"
+      }
+    ],
+    "compiler_and_seed_unchanged": true
+  },
+  "qualified_commit": "55226c4dc325a6482b7bd89503d9462d022dcf4c",
+  "post_core_runner_portability": {
+    "runner": {
+      "path": "selfhost/reference_backend_gaps.py",
+      "sha256": "5cfbd00385d930f0882854cd0731272944e3c383588fafc05d9ea86bd285b497"
+    },
+    "change": "Record output_bytes and accept an absent or zero-byte output after the pinned rc4 backend failure; continue rejecting nonempty output. No stage0 product execution branch exists.",
+    "core_snapshot_preserved": true,
+    "compiler_and_seed_changed": false,
+    "additional_local_core_run": false,
+    "macos_archive": "compiler/target/dyncaps80/ci-macos-second.zip",
+    "macos_failure_cases": [
+      {
+        "id": "dyncaps80_reference_optional_cap_collision",
+        "stage0_build_exit": 4,
+        "diagnostic_matched": true,
+        "emitted_c_identical": true,
+        "output_member": "selfhost/gap-z98khodc/case-01/stage0-never-run",
+        "output_bytes": 0,
+        "stage0_executed": false
+      },
+      {
+        "id": "dyncaps80_reference_generic_cap_collision",
+        "stage0_build_exit": 4,
+        "diagnostic_matched": true,
+        "emitted_c_identical": true,
+        "output_member": "selfhost/gap-z98khodc/case-02/stage0-never-run",
+        "output_bytes": 0,
+        "stage0_executed": false
+      }
+    ],
+    "official_receipt": "compiler/target/dyncaps80/reference-backend-gaps-portable.json",
+    "official_summary": {
+      "failed": 0,
+      "passed": 2,
+      "selfhost_runs": 4,
+      "total": 2
+    },
+    "control_receipt": "compiler/target/dyncaps80-codegen/portability-validation.json",
+    "controls": [
+      {
+        "id": "diagnostic_mismatch",
+        "exit": 1,
+        "real_commands": 3,
+        "selfhost_runs": 0,
+        "passed": true
+      },
+      {
+        "id": "source_sha_mismatch",
+        "exit": 1,
+        "real_commands": 0,
+        "selfhost_runs": 0,
+        "passed": true
+      },
+      {
+        "id": "empty_output_after_real_failure",
+        "exit": 0,
+        "real_commands": 9,
+        "selfhost_runs": 2,
+        "passed": true,
+        "injected_bytes": 0,
+        "after_real_stage0_build_exit": 4
+      },
+      {
+        "id": "nonempty_output_after_real_failure",
+        "exit": 1,
+        "real_commands": 3,
+        "selfhost_runs": 0,
+        "passed": true,
+        "injected_bytes": 24,
+        "after_real_stage0_build_exit": 4
+      }
+    ],
+    "execution_counts": {
+      "gate_cli_processes": 3,
+      "gate_inprocess_controls": 2,
+      "real_child_commands": 33,
+      "selfhost_compiler_commands": 12,
+      "selfhost_program_executions": 6,
+      "stage0_compiler_commands": 15,
+      "stage0_program_executions": 0
+    },
+    "final_ci_status": "passed",
+    "previous_delivery_sha256": "31605906e24675987b112f83e747d9da56a4741f769d438dbf987545c2a1b5ef",
+    "qualified_commit": "55226c4dc325a6482b7bd89503d9462d022dcf4c",
+    "final_ci_run_id": 47279803978
   }
- ],
- "ci_contract_correction": {
-  "file": "tools/ci/subset_encoding_test.py",
-  "sha256": "f75cdf9eda577dae2752cacbf76d970c3a2dab277664d9ed1ef6c0829e0fdec6",
-  "change": "Expect all three stages and assert Unicode stage0, final selfhost and JSON report argv for the new reference-gap gate.",
-  "ansi_negative_control_retained": true,
-  "local_tests_passed": 3,
-  "local_tests_failed": 0,
-  "production_compiler_runner_seed_changed": false,
-  "frozen_84_inputs_changed": false,
-  "additional_local_core_run": false
- },
- "qualification_freeze": {
-  "snapshot": "compiler/target/dyncaps80/qualified-inputs.json",
-  "count": 84,
-  "all_hashes_verified": true,
-  "core_snapshot": "compiler/target/dyncaps80/final-inputs.json",
-  "core_snapshot_sha256": "69deb54cf60ebc0e7e9e70d7cb336abeb723915dcbdc496ca216e9dfdd2cb65d",
-  "unchanged_inputs": 83,
-  "changed_inputs": [
-   {
-    "path": "selfhost/reference_backend_gaps.py",
-    "core_sha256": "ffaccf56b895d9a996c6e7d5572011af6f4bc19eeb5eda083a9da85aa3fd768b",
-    "qualified_sha256": "5cfbd00385d930f0882854cd0731272944e3c383588fafc05d9ea86bd285b497"
-   }
-  ],
-  "compiler_and_seed_unchanged": true
- },
- "qualified_commit": null,
- "post_core_runner_portability": {
-  "runner": {
-   "path": "selfhost/reference_backend_gaps.py",
-   "sha256": "5cfbd00385d930f0882854cd0731272944e3c383588fafc05d9ea86bd285b497"
-  },
-  "change": "Record output_bytes and accept an absent or zero-byte output after the pinned rc4 backend failure; continue rejecting nonempty output. No stage0 product execution branch exists.",
-  "core_snapshot_preserved": true,
-  "compiler_and_seed_changed": false,
-  "additional_local_core_run": false,
-  "macos_archive": "compiler/target/dyncaps80/ci-macos-second.zip",
-  "macos_failure_cases": [
-   {
-    "id": "dyncaps80_reference_optional_cap_collision",
-    "stage0_build_exit": 4,
-    "diagnostic_matched": true,
-    "emitted_c_identical": true,
-    "output_member": "selfhost/gap-z98khodc/case-01/stage0-never-run",
-    "output_bytes": 0,
-    "stage0_executed": false
-   },
-   {
-    "id": "dyncaps80_reference_generic_cap_collision",
-    "stage0_build_exit": 4,
-    "diagnostic_matched": true,
-    "emitted_c_identical": true,
-    "output_member": "selfhost/gap-z98khodc/case-02/stage0-never-run",
-    "output_bytes": 0,
-    "stage0_executed": false
-   }
-  ],
-  "official_receipt": "compiler/target/dyncaps80/reference-backend-gaps-portable.json",
-  "official_summary": {
-   "failed": 0,
-   "passed": 2,
-   "selfhost_runs": 4,
-   "total": 2
-  },
-  "control_receipt": "compiler/target/dyncaps80-codegen/portability-validation.json",
-  "controls": [
-   {
-    "id": "diagnostic_mismatch",
-    "exit": 1,
-    "real_commands": 3,
-    "selfhost_runs": 0,
-    "passed": true
-   },
-   {
-    "id": "source_sha_mismatch",
-    "exit": 1,
-    "real_commands": 0,
-    "selfhost_runs": 0,
-    "passed": true
-   },
-   {
-    "id": "empty_output_after_real_failure",
-    "exit": 0,
-    "real_commands": 9,
-    "selfhost_runs": 2,
-    "passed": true,
-    "injected_bytes": 0,
-    "after_real_stage0_build_exit": 4
-   },
-   {
-    "id": "nonempty_output_after_real_failure",
-    "exit": 1,
-    "real_commands": 3,
-    "selfhost_runs": 0,
-    "passed": true,
-    "injected_bytes": 24,
-    "after_real_stage0_build_exit": 4
-   }
-  ],
-  "execution_counts": {
-   "gate_cli_processes": 3,
-   "gate_inprocess_controls": 2,
-   "real_child_commands": 33,
-   "selfhost_compiler_commands": 12,
-   "selfhost_program_executions": 6,
-   "stage0_compiler_commands": 15,
-   "stage0_program_executions": 0
-  },
-  "final_ci_status": "pending",
-  "previous_delivery_sha256": "31605906e24675987b112f83e747d9da56a4741f769d438dbf987545c2a1b5ef"
- }
 }

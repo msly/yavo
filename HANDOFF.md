@@ -1,6 +1,6 @@
 # Yavo 交接文档（2026-12-04，阶段 B 第二十一批：动态接口 Send/Sync 能力）
 
-**最新交付：** `dyncaps80` 已接通动态接口 Send/Sync 完整身份、具体 Box 能力检查与单向擦除；固定原稿接受394/394（独立源码/模块图224/224）。本机Core150/150、辅助13/13、固定点、校准948/0/3及两项独立参考后端缺口门通过，Rust-free种子current。实现待提交推送，CI结果随后回填；详见第58节及[交付证据](compiler/validation/dyncaps80-delivery-2026-12-04.json)。第57、56节保留前批记录。
+**最新交付：** `dyncaps80` 已接通动态接口 Send/Sync 完整身份、具体 Box 能力检查与单向擦除；固定原稿接受394/394（独立源码/模块图224/224）。本机Core150/150、辅助13/13、固定点、校准948/0/3及两项独立参考后端缺口门通过，Rust-free种子current。实现提交 `55226c4` 已推送，[CI 47279803978](https://github.com/msly/yavo/actions/runs/47279803978) 三平台 Seed 与 Native 全通过，共 7 项成功、4 项按策略跳过；详见第58节及[交付证据](compiler/validation/dyncaps80-delivery-2026-12-04.json)。第57、56节保留前批记录。
 
 **2026-12-02 路线调整（先读第36节）：** 目标是摆脱 Rust 依赖。不再等 selfhost 追平 stage0 全部语义才接替（原 SH-3），改为：C 种子 + 锁定 Zig 即可构建编译器（`python3 tools/seed/seed.py build`，见 selfhost/seed/README.md），Rust stage0 冻结为对照裁判，之后在 Yavo 里扩充语言。“比 Rust 便宜”不再是目标。下面第1、10节及 docs/sh3-roadmap.md 中的 SH-3 计划、批次编号和覆盖率目标仅作历史记录；决定见 docs/decisions.md 第十一节。
 
@@ -1042,6 +1042,6 @@ YAVO_UPDATE_BASELINE=1 cargo test --locked --offline --test conformance   # 有�
 
 **macOS门禁可移植性。** 修正提交 `c625b5f` 的 [CI 47277908349](https://github.com/msly/yavo/actions/runs/47277908349) 为6成功、1失败、4策略跳过：三平台Seed与Linux/Windows Native成功，macOS的Core、原稿扫描及948/0/3校准通过。其两项参考构建均精确命中预期退出4、C诊断和C字节一致，却各留下0字节输出文件；下载归档的SHA及两个成员字节已核实。独立门现记录output_bytes，仅允许缺失或空的普通文件，非空仍拒绝，参考产物仍从不执行。编译器与种子未变；保留原84项Core快照，资格快照仅更新这一runner哈希，另行复验该门和正负控制，再由新提交执行三平台CI。
 
-**提交与 CI。** 本机门禁已完成，实现提交与三平台 CI 结果在推送后回填。
+**提交与 CI。** 实现提交 `55226c4dc325a6482b7bd89503d9462d022dcf4c` 已推送。[CI 47279803978](https://github.com/msly/yavo/actions/runs/47279803978) 绑定该提交，最终 **success**：Validation tier、Linux/macOS/Windows 三个 Seed bootstrap 与三个 Native 共 **7 项成功**；独立 ASan/UBSan、配对性能、agent evaluation preparation、第五轮实验归档共 **4 项按策略跳过**。三平台新种子均已复现，Native 的原稿扫描、校准与新增参考后端缺口门全部通过。
 
 **下一批。** 第22批 `driverjson81` 接原生 `build/run --json` 与 `--json-diagnostics`，复用check的首错、不可变源码身份和现有输出保护/清理。冻结参考及旧selfhost的8个小探针已核实：JSON位于stdout前缀，run随后追加程序原始stdout，最终退出码仍反映后端/程序结果；保留现有 `--` 参数透传。见[实施计划](docs/dyncaps80-next-driver.md)。394/394是固定原稿接受集合的覆盖，CLI与保留语义边界继续按实际代理阻塞和独立合同排程；历史首编率、修复次数与实验评分不改写。

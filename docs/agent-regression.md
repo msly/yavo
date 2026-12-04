@@ -126,7 +126,7 @@ Channel构造与clone/send/recv/close、推断SendError、队列/错误/Optional
 
 两项合法能力组合暴露冻结stage0的Optional和泛型C命名冲突；check/emit可过，build在指定C符号处退出4，失败产物从未运行。独立门固定源SHA与窄诊断，再检查selfhost两种模式的输出和分配，共2/2、4次执行；源SHA与诊断负控均拒绝。该门随subset_core进入三平台Native，普通双端合同口径保持不变。
 
-最终Core150/150、辅助13/13、固定点、校准948/0/3和种子current通过。622原稿差分零回归，此前390份的退出码、诊断及C字节不变；run_safety_combinations及三个T-P2p路径均完成冻结stage0/最终stage2各4次Release运行与分配检查。固定接受集合覆盖390→394/394，独立源码/模块图222→224/224，剩余首错0。首次CI的Unicode路径合同仍按2个子进程计数，已补新增第三门的路径断言并保留ANSI负控，本机3/3通过；编译器和种子未变。三平台CI将随实现提交运行；[交付证据](../compiler/validation/dyncaps80-delivery-2026-12-04.json)。
+最终Core150/150、辅助13/13、固定点、校准948/0/3和种子current通过。622原稿差分零回归，此前390份的退出码、诊断及C字节不变；run_safety_combinations及三个T-P2p路径均完成冻结stage0/最终stage2各4次Release运行与分配检查。固定接受集合覆盖390→394/394，独立源码/模块图222→224/224，剩余首错0。首次CI的Unicode路径合同仍按2个子进程计数，已补新增第三门的路径断言并保留ANSI负控，本机3/3通过；编译器和种子未变。实现提交 `55226c4` 已推送，[CI 47279803978](https://github.com/msly/yavo/actions/runs/47279803978) 三平台 Seed 与 Native 全通过，共 7 项成功、4 项按策略跳过（含新增独立后端缺口门）；[交付证据](../compiler/validation/dyncaps80-delivery-2026-12-04.json)。
 
 第二轮CI中Linux/Windows Native与三平台Seed通过，macOS在完成Core和948/0/3校准后因参考失败构建留下0字节文件而被独立门拒绝。归档核实两个文件确为空；门禁仅增加空文件例外，保留非空拒绝、退出4、精确C诊断、C字节一致和参考产物不执行。该runner修正与新资格快照单列，不重写原Core收据。
 
