@@ -1185,6 +1185,8 @@ Linux x86-64 的 stage2 使用同一份输入生成六个真实程序，按 ELF�
 
 本机：Core 87/87、辅助 13/13，C 与二进制固定点通过（stage2 C 2,740,043 B），种子更新、`seed.py check` current。cliinfo 正式 44/44（stage1 + stage2），子集校准 948/0/3。七套旧 CLI 在新产物上：driver 114、driverjson 122、driveremit 110、buildemit 100、buildtarget 83、runtarget 60，结构化诊断 196/196（Core 档 `--allow-core`）。622 份原稿新旧差分 0 回归、0 处拒绝变化，接受 394/394。
 
+**CI。** [运行 47372009671](https://github.com/msly/yavo/actions/runs/47372009671)：Validation tier、三平台种子自举和三平台 Native 共 7 项成功，4 项按策略跳过；三个 Native 作业的 “Validate help, version and toolchain status” 步骤均成功。[实现 1eadcb5](https://github.com/msly/yavo/commit/1eadcb5)。
+
 **阶段 C 回放。** 自第十批后首次重跑（`agent_replay.py`）：首编 **24/24**，公开 48/48、隐藏 288/288，均含分配检查。T06（`scope { spawn ... }`）在第十九批 threads78 之后已能编译并全对，此前 22/24 的唯一失败消失。
 
 **磁盘。** 按用户决定清理了 `compiler/target` 里的历史批次证据（37G → 保留 `release/`、`debug/`、`ci/selfhost`），服务器空闲从 1.6G 回到 38G。各批交付证据 JSON 仍在 `compiler/validation/`。
