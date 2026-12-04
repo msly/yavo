@@ -1,0 +1,15 @@
+use std/sync
+fn sendBorrowed(ch: &Channel[String]) {
+    ch.send("borrowed".toString()) catch _ { return }
+}
+fn main() {
+    let ch = Channel[String]{cap: 1}
+    sendBorrowed(&ch)
+    if let s = ch.recv() { println(s) }
+    let shared = Arc(Channel[int]{cap: 1})
+    shared.send(7) catch _ { return }
+    println(shared.recv() ?? -1)
+    shared.close()
+    let copied = shared.clone()
+    if let _v = copied.recv() { println(false) } else { println(true) }
+}

@@ -1,0 +1,11 @@
+use std/sync
+fn useOwned(values: sink Vec[String]) {
+    println("${values[0]} ${values.len()}")
+}
+fn main() {
+    let ch = Channel[Vec[String]]{cap: 1}
+    ch.send(["a".toString(), "b".toString()]) catch _ { return }
+    if let values = ch.recv() { useOwned(values) }
+    ch.close()
+    if let _v = ch.recv() { println(false) } else { println(true) }
+}

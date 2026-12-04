@@ -1,0 +1,11 @@
+use std/sync
+fn main() {
+    let ch = Channel[(String,int)]{cap: 1}
+    ch.send(("tuple".toString(), 4)) catch _ { return }
+    if let value = ch.recv() { println("${value.0} ${value.1}") }
+    ch.close()
+    match ch.send(("closed".toString(), 5)) {
+        ok(_u) => println("unexpected")
+        err(.Closed(value)) => println("${value.0} ${value.1}")
+    }
+}

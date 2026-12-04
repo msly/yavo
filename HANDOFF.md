@@ -1,10 +1,10 @@
-# Yavo 交接文档（2026-12-04，阶段 B 第十九批：作用域线程与结构化能力）
+# Yavo 交接文档（2026-12-04，阶段 B 第二十批：有界 Channel 与拥有值传递）
 
-**最新交付：** `threads78` 已接通 scope/spawn/Join、结构化 Send/Sync 与 scope 借用固定；原稿接受379/394（独立源码/模块图215/224）。本机Core 151/151、辅助13/13、固定点及校准902/0/3通过，Rust-free种子current。实现提交 `234d6ba` 已推送，[CI 47253946066](https://github.com/msly/yavo/actions/runs/47253946066) 三平台 Seed 与 Native 全通过，共 7 项成功、4 项按策略跳过；详见第56节及[交付证据](compiler/validation/threads78-delivery-2026-12-04.json)。第55、54节保留前批记录。
+**最新交付：** `channels79` 已接通有界 Channel、推断 SendError 与队列/结果析构；原稿接受390/394（独立源码/模块图222/224）。本机Core 151/151、辅助13/13、固定点及校准927/0/3通过，Rust-free种子current。实现待提交推送，CI结果随后回填；详见第57节及[交付证据](compiler/validation/channels79-delivery-2026-12-04.json)。第56、55节保留前批记录。
 
 **2026-12-02 路线调整（先读第36节）：** 目标是摆脱 Rust 依赖。不再等 selfhost 追平 stage0 全部语义才接替（原 SH-3），改为：C 种子 + 锁定 Zig 即可构建编译器（`python3 tools/seed/seed.py build`，见 selfhost/seed/README.md），Rust stage0 冻结为对照裁判，之后在 Yavo 里扩充语言。“比 Rust 便宜”不再是目标。下面第1、10节及 docs/sh3-roadmap.md 中的 SH-3 计划、批次编号和覆盖率目标仅作历史记录；决定见 docs/decisions.md 第十一节。
 
-给下一个会话：先读第56节（最新状态）、第36节（当前路线）和 selfhost/seed/README.md；第2节保留环境信息，第1、35节及历史交付按需查阅。
+给下一个会话：先读第57节（最新状态）、第36节（当前路线）和 selfhost/seed/README.md；第2节保留环境信息，第1、35节及历史交付按需查阅。
 
 ## 1. 一句话状态
 
@@ -999,3 +999,25 @@ YAVO_UPDATE_BASELINE=1 cargo test --locked --offline --test conformance   # 有�
 **提交与 CI。** 实现提交 `234d6ba6d84a06bf90953617ce733b5911e55b53` 已推送。[CI 47253946066](https://github.com/msly/yavo/actions/runs/47253946066) 绑定该提交，最终 **success**：Validation tier、Linux/macOS/Windows 三个 Seed bootstrap 与三个 Native 共 **7 项成功**；独立 ASan/UBSan、配对性能、agent evaluation preparation、第五轮实验归档共 **4 项按策略跳过**。三平台新种子均已复现。
 
 **下一批。** 剩余 **15路径/9份不同源码**，首错 Channel **11**、动态能力后缀 **4**。接 channels79：有界 Channel、send/recv/close/clone、推断 SendError 和队列/结果析构，候选11路径/7份不同源码；再接 dyncaps80（4/2）。详见[实施计划](docs/threads78-next-channels.md)与[本批证据](compiler/validation/threads78-delivery-2026-12-04.json)。
+
+## 57. 阶段 B 第二十批：有界 Channel 与拥有值传递（2026-12-04）
+
+批次标签 `channels79`。接通 `Channel[T]{cap: n}`、clone/send/recv/close、推断 `SendError[T].Closed(value)`，覆盖普通、借用、Arc 透明、索引及回调中的 receiver。容量表达式只求值一次，容量非正及溢出保持 runtime panic 与源位置。Rust stage0 与 runtime 未修改。
+
+**所有权与关闭。** send 先求值借用 receiver，再消费实参；成功由队列拥有载荷，关闭失败由 Closed 持有，已交接临时归零。recv 将队首元素移入 Optional，旧槽退出队列所有权。clone 只增同一队列引用计数，不要求载荷可克隆；最后一个句柄按 FIFO 清理剩余元素。close 幂等、唤醒发送/接收等待者并保留已有元素，排空后 recv 返回 none；丢弃单个句柄不隐式 close。
+
+**类型与能力。** Channel 保留完整 T，要求 std/sync 的文件级 import；携带借用载荷 E0704，构造的非 Send 载荷 E0701。Channel 的 Send/Sync 都取决于 T:Send，Id 的 phantom 子类型仍为能力叶子；嵌套 Heap 保留 U0001。合成 SendError 使用普通 Named 枚举、Closed tag0/field0 和完整载荷身份，参与延迟布局完成及现有模式/清理生成；不引用不存在的用户声明。
+
+**安全与后端边界。** 冻结 stage0 接受发送实参先销毁/替换 receiver 的四种形状，selfhost 在实参期间固定来源并报 U0001；这些裁判仅静态检查。已有显式借用冲突仍保持 E0102/E0403。Unit 字面量 send 保持 E0001；冻结 check 接受但生成无效 void C 的 unit-return send/Unit recv 保留 U0001，未执行无效生成物。显式 SendError 注解、send Result.clone 和嵌套 Heap 保持共同 U0001；直接 SendError.clone 保持冻结 E0010。
+
+**合同。** 新增 **64：run 22、panic 3、reject 30、共同不支持 3、安全/后端保留 6**。最终候选和冻结 stage0 校准均 64/64；旧 **2095** 条预期不变、无旧边界晋升，主清单 **2159**。独立类型探针覆盖15种Channel与15种合成枚举布局；构造分派及synthetic负索引交叉审查通过。初版候选两个首诊断差异已在最终冻结前修正，记录保留在交付证据。
+
+**最终验证。** 冻结80个源码/合同/策略输入，最终 Core **151/151**、辅助 **13/13**，C/二进制固定点通过，校准 **927/0/3**。种子更新、Rust-free 固定点及 seed check current。最终 C **2,668,355 B**、二进制 **1,335,360 B**。本机未追加性能采样，Rust 回归由必需 CI 执行。
+
+**完整原稿。** 对 **622** 份冻结原稿差分，此前接受的 **379** 份退出码、诊断和生成 C 字节不变；新增 **11路径/7份不同源码**，覆盖 **379→390/394**、独立源码/模块图 **215→222/224**。目标包括 run_channels、panic_channel_cap、两轮 T10 以及 T-P5p/T-GP3/T-GP4 历史副本。全部与冻结 stage0 构建运行核对；每个编译器 **15次执行**，含 T10 冻结公开输入、空输入、全非法输入，输出与分配检查通过。无子集越界、异常退出或超时。历史实验判分、首编与修复次数不改写。
+
+**验证口径。** Core 基线 b8e9c8c，legacy batch=58 与 Full 升级规则不变；本批沿用已有清理/借用框架与冻结 runtime。关闭并发合同用 ready 通道建立先后关系和进程超时，不用睡眠假定调度，也不声称已观察线程进入条件变量等待。无新活受试者、未重跑完整固定24份提交。
+
+**提交与 CI。** 本机门禁已完成，实现提交与三平台 CI 结果在推送后回填。
+
+**下一批。** 剩余 **4路径/2份不同源码**，首错均为动态接口 Send/Sync 后缀。接 dyncaps80：能力属于擦除后的完整类型，具体 Box 构造验证、能力单向擦除、虚调用与单次释放及 Arc/Mutex/Channel 组合。目标 run_safety_combinations 与三份 T-P2p；见[实施计划](docs/channels79-next-dyncaps.md)和[本批证据](compiler/validation/channels79-delivery-2026-12-04.json)。

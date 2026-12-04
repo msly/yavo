@@ -1,0 +1,9 @@
+use std/sync
+fn replace(c: inout Channel[int]) -> int {
+    c = Channel[int]{cap: 1}
+    return 7
+}
+fn main() {
+    var c = Channel[int]{cap: 1}
+    c.send(replace(&c)) catch _ { return }
+}

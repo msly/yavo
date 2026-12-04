@@ -1,0 +1,27 @@
+use std/sync
+use std/collections
+fn main() {
+    let ch = Channel[int]{cap: 1}
+    var values = [2, 1]
+    values.sortBy((a, b) => {
+        ch.close()
+        return a < b
+    })
+    match ch.send(7) {
+        ok(_u) => println("unexpected")
+        err(.Closed(v)) => println(v)
+    }
+    let saved = Channel[int]{cap: 1}
+    let observer = saved.clone()
+    var heap = Heap[int].by((a, b) => {
+        saved.close()
+        return a < b
+    })
+    heap.push(2)
+    heap.push(1)
+    println(heap.pop() ?? -1)
+    match observer.send(8) {
+        ok(_u) => println("unexpected")
+        err(.Closed(v)) => println(v)
+    }
+}

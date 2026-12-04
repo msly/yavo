@@ -1,0 +1,23 @@
+use std/sync
+fn sendAfterReady(data: Channel[int], ready: Channel[int], value: int) -> int {
+    ready.send(value) catch _ { return -1 }
+    match data.send(value) {
+        ok(_u) => { return 0 }
+        err(.Closed(v)) => { return v }
+    }
+}
+fn main() {
+    let data = Channel[int]{cap: 1}
+    let ready = Channel[int]{cap: 3}
+    data.send(9) catch _ { return }
+    scope {
+        let a = spawn sendAfterReady(data, ready, 1)
+        let b = spawn sendAfterReady(data, ready, 2)
+        let c = spawn sendAfterReady(data, ready, 3)
+        for _i in 0..3 { let _ = ready.recv() }
+        data.close()
+        println(a.join() + b.join() + c.join())
+    }
+    println(data.recv() ?? -1)
+    println(data.recv() ?? -1)
+}

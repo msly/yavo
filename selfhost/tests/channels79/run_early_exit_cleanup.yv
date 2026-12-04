@@ -1,0 +1,19 @@
+use std/sync
+struct Item: Drop {
+    id: int
+    fn drop(inout self) { println("drop ${self.id}") }
+}
+fn fail() -> int ! int { return err(7) }
+fn finish(useTry: bool) -> int ! int {
+    let ch = Channel[Item]{cap: 1}
+    ch.send(Item{id: 1}) catch _ { return err(9) }
+    if useTry { let _ = try fail() }
+    return 3
+}
+fn main() {
+    println(finish(false) catch _ { return })
+    match finish(true) {
+        ok(n) => println(n)
+        err(e) => println(e)
+    }
+}

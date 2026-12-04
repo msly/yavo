@@ -1,0 +1,9 @@
+use std/sync
+fn main() {
+    var arena = Arena[Rc[int]]{}
+    let id = arena.add(Rc(3))
+    let ch = Channel[Id[Rc[int]]]{cap: 1}
+    ch.send(id) catch _ { return }
+    if let received = ch.recv() { println(received == id) }
+    ch.close()
+}

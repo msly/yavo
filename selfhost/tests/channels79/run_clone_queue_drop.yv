@@ -1,0 +1,16 @@
+use std/sync
+struct Item: Drop {
+    id: int
+    fn drop(inout self) { println("drop ${self.id}") }
+}
+fn release(ch: sink Channel[Item]) { println("clone dropped") }
+fn main() {
+    {
+        let ch = Channel[Item]{cap: 2}
+        ch.send(Item{id: 1}) catch _ { return }
+        ch.send(Item{id: 2}) catch _ { return }
+        release(ch.clone())
+        println("still queued")
+    }
+    println("done")
+}

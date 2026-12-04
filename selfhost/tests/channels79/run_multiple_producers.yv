@@ -1,0 +1,21 @@
+use std/sync
+fn produce(ch: Channel[int], start: int) {
+    for i in 0..5 { ch.send(start + i) catch _ { return } }
+}
+fn main() {
+    let ch = Channel[int]{cap: 1}
+    var seen = Set[int]{}
+    var total = 0
+    scope {
+        let _a = spawn produce(ch, 0)
+        let _b = spawn produce(ch, 10)
+        for _i in 0..10 {
+            let value = ch.recv() ?? -1
+            seen.add(value)
+            total += value
+        }
+        ch.close()
+    }
+    for i in 0..5 { assert(seen.has(i) && seen.has(10 + i)) }
+    println("${seen.len()} ${total}")
+}

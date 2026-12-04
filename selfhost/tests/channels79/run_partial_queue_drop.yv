@@ -1,0 +1,16 @@
+use std/sync
+struct Item: Drop {
+    id: int
+    fn drop(inout self) { println("drop ${self.id}") }
+}
+fn main() {
+    {
+        let ch = Channel[Item]{cap: 3}
+        ch.send(Item{id: 1}) catch _ { return }
+        ch.send(Item{id: 2}) catch _ { return }
+        ch.send(Item{id: 3}) catch _ { return }
+        if let item = ch.recv() { println("received ${item.id}") }
+        println("remaining")
+    }
+    println("done")
+}

@@ -1,0 +1,6 @@
+use std/sync
+fn destroy(c: sink Vec[Channel[int]]) -> int { return 7 }
+fn main() {
+    let cs = [Channel[int]{cap: 1}]
+    cs[0].send(destroy(cs)) catch _ { return }
+}

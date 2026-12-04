@@ -1,0 +1,5 @@
+use std/sync
+fn main() {
+    let c = Channel[()]{cap: 1}
+    c.send(()) catch _ { return }
+}

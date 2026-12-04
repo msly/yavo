@@ -1,0 +1,6 @@
+use std/sync
+fn unit() {}
+fn main() {
+    let c = Channel[()]{cap: 1}
+    c.send(unit()) catch _ { return }
+}

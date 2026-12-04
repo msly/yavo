@@ -1,0 +1,11 @@
+use std/sync
+fn useOwned(value: sink String) { println("taken ${value}") }
+fn main() {
+    let ch = Channel[String]{cap: 1}
+    ch.close()
+    match ch.send("returned".toString()) {
+        ok(_u) => println("unexpected")
+        err(.Closed(value)) => useOwned(value)
+    }
+    if let _v = ch.recv() { println(false) } else { println(true) }
+}

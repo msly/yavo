@@ -1,0 +1,6 @@
+use std/sync
+pub fn make() -> Channel[String] {
+    let ch = Channel[String]{cap: 1}
+    ch.send("module".toString()) catch _ { return ch }
+    return ch
+}

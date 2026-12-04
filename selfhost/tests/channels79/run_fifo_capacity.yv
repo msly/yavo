@@ -1,0 +1,21 @@
+use std/sync
+fn capacity(n: inout int) -> int {
+    n += 1
+    return 2
+}
+fn main() {
+    var calls = 0
+    let ch = Channel[int]{cap: capacity(&calls)}
+    ch.send(1) catch _ { return }
+    ch.send(2) catch _ { return }
+    println(ch.recv() ?? -1)
+    ch.send(3) catch _ { return }
+    println(ch.recv() ?? -1)
+    ch.send(4) catch _ { return }
+    ch.close()
+    ch.close()
+    println(ch.recv() ?? -1)
+    println(ch.recv() ?? -1)
+    println(ch.recv() ?? -1)
+    println(calls)
+}

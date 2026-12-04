@@ -1,0 +1,13 @@
+use std/sync
+fn main() {
+    let ch = Channel[String]{cap: 1}
+    ch.close()
+    match ch.send("same".toString()) {
+        ok(_u) => println("unexpected")
+        err(e) => {
+            let copied = e.clone()
+            match e { .Closed(value) => println(value) }
+            match copied { .Closed(value) => println(value) }
+        }
+    }
+}

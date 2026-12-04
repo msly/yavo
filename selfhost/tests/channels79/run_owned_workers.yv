@@ -1,0 +1,20 @@
+use std/sync
+fn produce(ch: sink Channel[String]) {
+    for i in 0..20 {
+        ch.send(format("item-${i}")) catch _ { return }
+    }
+    ch.close()
+}
+fn consume(ch: sink Channel[String]) -> int {
+    var total = 0
+    while let item = ch.recv() { total += item.len() }
+    return total
+}
+fn main() {
+    let ch = Channel[String]{cap: 1}
+    scope {
+        let _p = spawn produce(ch.clone())
+        let c = spawn consume(ch.clone())
+        println(c.join())
+    }
+}

@@ -1,0 +1,14 @@
+use std/sync
+struct Item: Drop {
+    id: int
+    fn drop(inout self) { println("drop ${self.id}") }
+}
+fn main() {
+    for i in 0..4 {
+        let ch = Channel[Item]{cap: 1}
+        ch.send(Item{id: i}) catch _ { return }
+        if i == 0 { continue }
+        if i == 2 { break }
+    }
+    println("done")
+}

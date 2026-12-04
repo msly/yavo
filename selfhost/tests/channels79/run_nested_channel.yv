@@ -1,0 +1,19 @@
+use std/sync
+fn main() {
+    let inner = Channel[String]{cap: 1}
+    inner.send("nested".toString()) catch _ { return }
+    let outer = Channel[Channel[String]]{cap: 1}
+    outer.send(inner) catch _ { return }
+    if let received = outer.recv() {
+        if let text = received.recv() { println(text) }
+        received.close()
+    }
+    outer.close()
+    match outer.send(Channel[String]{cap: 1}) {
+        ok(_u) => println("unexpected")
+        err(.Closed(returned)) => {
+            returned.close()
+            println("returned channel")
+        }
+    }
+}

@@ -61,6 +61,9 @@ pub struct Info {
     argCount: int = 0
     state: int = 0
     trigger: int = -1
+    // Inferred Channel send errors are complete synthetic enums, not source
+    // declarations. Their sole Closed(value) payload keeps the full Type.
+    sendError: bool = false
 }
 
 pub struct ResultInfo {
@@ -555,7 +558,7 @@ fn capabilityInside(reg: Registry, ty: Type, sync: bool, seen: inout Vec[Capabil
         let child = element(reg, ty)
         return capabilityInside(reg, child, false, &seen) && capabilityInside(reg, child, true, &seen)
     }
-    if ty.kind == .Mutex { return capabilityInside(reg, element(reg, ty), false, &seen) }
+    if ty.kind == .Mutex || ty.kind == .Channel { return capabilityInside(reg, element(reg, ty), false, &seen) }
     if ty.kind == .Slice || ty.kind == .Ref { return capabilityInside(reg, element(reg, ty), true, &seen) }
     if ty.kind == .Map {
         return capabilityInside(reg, keyType(reg, ty), sync, &seen) && capabilityInside(reg, element(reg, ty), sync, &seen)
@@ -601,7 +604,7 @@ pub fn carriesBorrow(reg: Registry, ty: Type) -> bool {
     if ty.kind == .Str || ty.kind == .Slice || ty.kind == .Args ||
         ty.kind == .Ref || ty.kind == .RefMut || ty.kind == .Guard { return true }
     if ty.kind == .Map && mapKey(ty) == .Str { return true }
-    if ty.kind == .Rc || ty.kind == .Arc || ty.kind == .Mutex { return carriesBorrow(reg, element(reg, ty)) }
+    if ty.kind == .Rc || ty.kind == .Arc || ty.kind == .Mutex || ty.kind == .Channel { return carriesBorrow(reg, element(reg, ty)) }
     if ty.kind == .Vec || ty.kind == .Optional || ty.kind == .Map || ty.kind == .Set || ty.kind == .Heap || ty.kind == .Deque || ty.kind == .Box || ty.kind == .Arena {
         return carriesBorrow(reg, element(reg, ty))
     }
@@ -674,6 +677,7 @@ pub fn cType(t: Type) -> String {
     if t.kind == .Arc { return support.join2("sh_arc_", support.decimal(t.decl)) }
     if t.kind == .Mutex { return support.join2("sh_mutex_", support.decimal(t.decl)) }
     if t.kind == .Guard { return support.join2("sh_guard_", support.decimal(t.decl)) }
+    if t.kind == .Channel { return support.join2("sh_channel_", support.decimal(t.decl)) }
     if t.kind == .Join { return support.join2("sh_join_", support.decimal(t.decl)) }
     if t.kind == .Scope { return "yv_scope".toString() }
     if t.kind == .Box { return support.join2("sh_box_", support.decimal(t.decl)) }
@@ -812,6 +816,7 @@ pub fn describe(reg: Registry, ts: Vec[Token], t: Type) -> String {
     }
     if t.kind == .Named {
         let info = reg.entries[t.decl]
+        if info.sendError { return support.join3("SendError[", describe(reg, ts, fieldOf(reg, t.decl, 0).ty), "]") }
         var text = ts[info.name].text.clone()
         if info.argCount > 0 {
             text.push("[")
@@ -925,6 +930,7 @@ pub fn variantField(reg: Registry, ty: Type, variant: int, index: int) -> Field 
 }
 
 pub fn variantName(reg: Registry, ts: Vec[Token], ty: Type, variant: int) -> String {
+    if ty.kind == .Named && reg.entries[ty.decl].sendError { return "Closed".toString() }
     if ty.kind == .Ordering {
         if variant == 0 { return "Less".toString() }
         if variant == 1 { return "Equal".toString() }
@@ -948,6 +954,7 @@ pub fn variantName(reg: Registry, ts: Vec[Token], ty: Type, variant: int) -> Str
 }
 
 pub fn variantFieldName(reg: Registry, ts: Vec[Token], ty: Type, variant: int, index: int) -> String {
+    if ty.kind == .Named && reg.entries[ty.decl].sendError { return "value".toString() }
     if ty.kind == .StdError {
         if variant == 0 { return "offset".toString() }
         return "code".toString()
@@ -1051,6 +1058,11 @@ fn internResult(reg: inout Registry, ok: Type, error: Type) -> int {
     let index = reg.results.len()
     reg.results.push(ResultInfo{ok: ok, error: error})
     return index
+}
+
+pub fn fallible(reg: inout Registry, ok: Type, error: Type) -> Type {
+    let found = internResult(&reg, ok, error)
+    return Type{kind: .Result, decl: found, elementKind: .Unknown}
 }
 
 fn collectStandardResults(p: Program, ts: Vec[Token], reg: inout Registry) {
@@ -1158,6 +1170,7 @@ pub fn qualifiedType(reg: Registry, ts: Vec[Token], alias: int, nameToken: int) 
 }
 
 pub fn fieldIndex(reg: Registry, ts: Vec[Token], decl: int, nameToken: int) -> int {
+    if reg.entries[decl].sendError { return -1 }
     let start = reg.entries[decl].fieldStart
     var i = 0
     while i < reg.entries[decl].fieldCount {
@@ -1168,6 +1181,10 @@ pub fn fieldIndex(reg: Registry, ts: Vec[Token], decl: int, nameToken: int) -> i
 }
 
 pub fn variantIndex(reg: Registry, ts: Vec[Token], decl: int, nameToken: int) -> int {
+    if reg.entries[decl].sendError {
+        if ts[nameToken].text == "Closed" { return 0 }
+        return -1
+    }
     let start = reg.entries[decl].variantStart
     var i = 0
     while i < reg.entries[decl].variantCount {
@@ -1209,7 +1226,7 @@ pub fn vector(reg: inout Registry, ts: Vec[Token], token: int, elem: Type) -> Ty
 }
 
 pub fn sharedKind(kind: BasicType) -> bool {
-    return kind == .Rc || kind == .Arc || kind == .Mutex || kind == .Guard
+    return kind == .Rc || kind == .Arc || kind == .Mutex || kind == .Guard || kind == .Channel
 }
 
 pub fn sharedName(kind: BasicType) -> str of static {
@@ -1217,6 +1234,7 @@ pub fn sharedName(kind: BasicType) -> str of static {
     if kind == .Arc { return "Arc" }
     if kind == .Mutex { return "Mutex" }
     if kind == .Guard { return "Guard" }
+    if kind == .Channel { return "Channel" }
     return ""
 }
 
@@ -1225,11 +1243,12 @@ pub fn sharedNamed(name: str) -> BasicType {
     if name == "Arc" { return .Arc }
     if name == "Mutex" { return .Mutex }
     if name == "Guard" { return .Guard }
+    if name == "Channel" { return .Channel }
     return .Unknown
 }
 
 fn requireSharedImport(reg: Registry, ts: Vec[Token], token: int, kind: BasicType) {
-    if (kind == .Mutex || kind == .Guard) && !reg.files[fileOf(reg, token)].importsSync {
+    if (kind == .Mutex || kind == .Guard || kind == .Channel) && !reg.files[fileOf(reg, token)].importsSync {
         lexer.fail(ts, token, "E0010", support.join3("type '", sharedName(kind), "' requires use std/sync"))
     }
 }
@@ -1242,10 +1261,37 @@ pub fn shared(reg: inout Registry, ts: Vec[Token], token: int, kind: BasicType, 
     requireSharedImport(reg, ts, token, kind)
     if elem.kind == .Unknown { lexer.fail(ts, token, "E0001", "cannot infer the shared content type") }
     if carriesBorrow(reg, elem) {
+        if kind == .Channel {
+            lexer.fail(ts, token, "E0704", support.join3("a channel cannot carry '", describe(reg, ts, elem),
+                "': its values point into data owned by the sender; send owned values instead"))
+        }
         lexer.fail(ts, token, "E0301", support.join5("a ", sharedName(kind), " cannot hold '", describe(reg, ts, elem),
             "': a view cannot be stored in it; store owned values instead"))
     }
     return unary(&reg, kind, elem)
+}
+
+// A send synthesizes the same ordinary enum graph as stage0. source=-2 cannot
+// match a user method owner or the -1 owner of a free function; no lookup by
+// a source declaration name exposes this internal enum as an annotation.
+pub fn sendError(reg: inout Registry, p: Program, ts: Vec[Token], at: int, elem: Type) -> Type {
+    for index, info in reg.entries {
+        if info.sendError && same(fieldOf(reg, index, 0).ty, elem) {
+            return Type{kind: .Named, decl: index, elementKind: .Unknown}
+        }
+    }
+    let index = reg.entries.len()
+    let fieldStart = reg.fields.len()
+    let variantStart = reg.variants.len()
+    reg.fields.push(Field{name: -1, ty: elem})
+    reg.variants.push(-1)
+    reg.variantInfos.push(VariantInfo{fieldStart: fieldStart, fieldCount: 1})
+    reg.entries.push(Info{kind: .Enum, name: at, source: -2, file: fileOf(reg, at),
+        fieldStart: fieldStart, fieldCount: 1, variantStart: variantStart, variantCount: 1,
+        state: 2, trigger: at, sendError: true})
+    reg.typeRevision += 1
+    finishConcreteTypes(&reg, p, ts)
+    return Type{kind: .Named, decl: index, elementKind: .Unknown}
 }
 
 pub fn boxed(reg: inout Registry, ts: Vec[Token], token: int, elem: Type) -> Type {
@@ -1603,9 +1649,6 @@ fn resolveNamed(reg: inout Registry, p: Program, ts: Vec[Token], syn: TypeRef, e
             let child = p.typeApplications[syn.applicationStart]
             let elem = resolveInner(&reg, p, ts, child, env)
             return shared(&reg, ts, syn.name, kind, elem)
-        }
-        if !qualified && ts[syn.name].text == "Channel" && !reg.files[fileOf(reg, syn.name)].importsSync {
-            lexer.fail(ts, syn.name, "E0010", "type 'Channel' requires use std/sync")
         }
         if unsupportedType(ts[syn.name].text) {
             lexer.fail(ts, syn.name, "U0001", support.join3("type '", ts[syn.name].text, "' is outside the selfhost subset"))

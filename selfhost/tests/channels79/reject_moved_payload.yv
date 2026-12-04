@@ -1,0 +1,7 @@
+use std/sync
+fn main() {
+    let c = Channel[String]{cap: 2}
+    let s = "x".toString()
+    c.send(s) catch _ { return }
+    c.send(s) catch _ { return }
+}

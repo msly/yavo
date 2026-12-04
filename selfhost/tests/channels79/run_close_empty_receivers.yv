@@ -1,0 +1,17 @@
+use std/sync
+fn waitAfterReady(data: Channel[int], ready: Channel[int]) -> int {
+    ready.send(1) catch _ { return -1 }
+    return data.recv() ?? 9
+}
+fn main() {
+    let data = Channel[int]{cap: 1}
+    let ready = Channel[int]{cap: 3}
+    scope {
+        let a = spawn waitAfterReady(data, ready)
+        let b = spawn waitAfterReady(data, ready)
+        let c = spawn waitAfterReady(data, ready)
+        for _i in 0..3 { let _ = ready.recv() }
+        data.close()
+        println(a.join() + b.join() + c.join())
+    }
+}

@@ -175,6 +175,7 @@ struct Generator {
     locks: Vec[int] = []
     binaryLocks: Vec[int] = []
     accessLocks: Vec[int] = []
+    channelLocks: Vec[int] = []
     iterationLocks: Vec[int] = []
     exclusiveLoops: Vec[int] = []
     reservations: Vec[int] = []
@@ -831,6 +832,9 @@ fn writable(g: Generator, ts: Vec[Token], root: int, token: int) {
         lexer.fail(ts, token, "E0102", "an earlier call argument has exclusive access to this value")
     }
     accessLoans(g, ts, root, token, true, BorrowState{})
+    if contains(g.channelLocks, root) {
+        lexer.fail(ts, token, "U0001", "moving or modifying an active Channel receiver is outside this subset")
+    }
     if root >= 0 {
         for local in g.locals {
             if local.matchRoot == root && !patternPinReleased(g, local) {
@@ -877,6 +881,9 @@ fn checkPlaceAccess(g: inout Generator, ts: Vec[Token], place: Place, token: int
             lexer.fail(ts, token, "E0102", "an earlier argument or iteration still accesses this reference source")
         }
         accessLoans(g, ts, root, token, true, permit)
+        if contains(g.channelLocks, root) {
+            lexer.fail(ts, token, "U0001", "modifying an active Channel receiver through a reference is outside this subset")
+        }
     }
 }
 
@@ -2885,8 +2892,20 @@ fn methodResultType(g: Generator, p: Program, ts: Vec[Token], reg: inout Registr
     let baseRaw = receiverType(g, p, ts, &reg, e.left, depth + 1)
     let handle = derefType(reg, baseRaw)
     if handle.kind == .Join && ts[e.token].text == "join" && e.argCount == 0 { return types.element(reg, handle) }
-    if (handle.kind == .Rc || handle.kind == .Arc) && ts[e.token].text == "clone" && e.argCount == 0 { return handle }
+    if (handle.kind == .Rc || handle.kind == .Arc || handle.kind == .Channel) && ts[e.token].text == "clone" && e.argCount == 0 { return handle }
     let base = memberType(reg, baseRaw)
+    if base.kind == .Channel {
+        let name = ts[e.token].text.clone()
+        let child = types.element(reg, base)
+        if name == "recv" && e.argCount == 0 { return types.optional(&reg, ts, e.token, child) }
+        if name == "send" && e.argCount == 1 {
+            if child.kind == .Unit { return types.primitive(.Unknown) }
+            let error = types.sendError(&reg, p, ts, e.token, child)
+            return types.fallible(&reg, types.primitive(.Unit), error)
+        }
+        if name == "close" && e.argCount == 0 { return types.primitive(.Unit) }
+        if name == "clone" && e.argCount == 0 { return base }
+    }
     if base.kind == .Mutex && (ts[e.token].text == "lock" || ts[e.token].text == "tryLock") {
         let child = types.element(reg, base)
         let guard = types.unary(&reg, .Guard, child)
@@ -3079,7 +3098,7 @@ fn methodValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regist
     let receiverTyRaw = receiverType(g, p, ts, &reg, e.left, 0)
     let receiverHandle = derefType(reg, receiverTyRaw)
     if receiverHandle.kind == .Join { return joinValue(&g, p, ts, &reg, e) }
-    if name == "clone" && e.argCount == 0 && (receiverHandle.kind == .Rc || receiverHandle.kind == .Arc) {
+    if name == "clone" && e.argCount == 0 && (receiverHandle.kind == .Rc || receiverHandle.kind == .Arc || receiverHandle.kind == .Channel) {
         let raw = emitExpr(&g, p, ts, &reg, e.left)
         let handle = derefValue(g, reg, raw)
         return sharedClone(&g, reg, ts, e, handle)
@@ -3094,6 +3113,7 @@ fn methodValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regist
             }
             return userCall(&g, p, ts, &reg, e, method, e.left)
         }
+        if reg.entries[receiverTy.decl].sendError { lexer.fail(ts, e.token, "E0010", "SendError has no methods") }
     }
     let userModule = moduleOf(g, reg, ts, receiver)
     if userModule >= 0 {
@@ -3222,12 +3242,30 @@ fn methodValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regist
     if name == "totalCmp" { evaluatedBase = comparisonReceiver(&g, p, ts, &reg, e.left, 0)
     } else { evaluatedBase = emitExpr(&g, p, ts, &reg, e.left) }
     let handle = derefValue(g, reg, evaluatedBase)
-    if name == "clone" && e.argCount == 0 && (handle.ty.kind == .Rc || handle.ty.kind == .Arc) {
+    if name == "clone" && e.argCount == 0 && (handle.ty.kind == .Rc || handle.ty.kind == .Arc || handle.ty.kind == .Channel) {
         return sharedClone(&g, reg, ts, e, handle)
     }
     let base = memberValue(&g, reg, evaluatedBase)
+    if base.ty.kind == .Channel {
+        // A named or returned exclusive descriptor has already acquired its
+        // owner. Preserve stage0's strict alias check even for handle methods.
+        var rootExpr = e.left
+        while p.expressions[rootExpr].kind == .Field || p.expressions[rootExpr].kind == .Paren {
+            rootExpr = p.expressions[rootExpr].left
+        }
+        var root = -1
+        if p.expressions[rootExpr].kind == .Name { root = localIndex(g, ts, p.expressions[rootExpr].token) }
+        let namedExclusive = root >= 0 && g.locals[root].ty.kind == .RefMut
+        if evaluatedBase.ty.kind == .RefMut || namedExclusive {
+            let target = Place{ty: base.ty, name: base.name.clone(), mutable: true, root: root,
+                indirect: true, sources: base.sources, origins: base.origins, ephemeral: base.ephemeral}
+            receiverArgumentConflict(&g, p, ts, e, target)
+        }
+        return channelQuery(&g, p, ts, &reg, e, base)
+    }
     if base.ty.kind == .Mutex { return mutexQuery(&g, p, ts, &reg, e, base) }
     if base.ty.kind == .Named {
+        if reg.entries[base.ty.decl].sendError { lexer.fail(ts, e.token, "E0010", "SendError has no methods") }
         let method = methodIn(p, ts, reg.entries[base.ty.decl].source, e.token)
         if method >= 0 {
             let f = p.functions[method]
@@ -4946,6 +4984,7 @@ fn constructValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Reg
     }
     let resolved = types.resolveConstructorIn(&reg, p, ts, constructorSyntax(e), g.env)
     if resolved.kind == .Utf8Error { return utf8ErrorConstruct(&g, p, ts, &reg, e) }
+    if resolved.kind == .Channel { return channelConstruct(&g, p, ts, &reg, e, resolved) }
     if resolved.kind != .Named { lexer.fail(ts, e.token, "E0001", "struct construction requires a struct type") }
     let index = resolved.decl
     let info = reg.entries[index]
@@ -6078,6 +6117,7 @@ fn replayBody(parent: inout Generator, p: Program, ts: Vec[Token], reg: inout Re
         locks: parent.locks.clone(),
         binaryLocks: parent.binaryLocks.clone(),
         accessLocks: parent.accessLocks.clone(),
+        channelLocks: parent.channelLocks.clone(),
         iterationLocks: parent.iterationLocks.clone(),
         exclusiveLoops: parent.exclusiveLoops.clone(),
         reservations: parent.reservations.clone(),
@@ -8293,9 +8333,85 @@ fn sharedValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regist
 }
 
 fn sharedClone(g: inout Generator, reg: Registry, ts: Vec[Token], e: Expression, value: Value) -> Value {
+    if value.ty.kind == .Channel {
+        return typedValue(&g, reg, value.ty, format("yv_chan_clone((yv_chan *)${value.name})"))
+    }
     var helper = "yv_rc_retain"
     if value.ty.kind == .Arc { helper = "yv_arc_retain" }
     return typedValue(&g, reg, value.ty, format("${helper}(${value.name})"))
+}
+
+fn channelConstruct(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry,
+    e: Expression, ty: Type) -> Value {
+    var capacity = Value{ty: types.primitive(.Unknown), name: String{}}
+    for i in 0..e.nameCount {
+        let field = p.lists[e.nameStart + i]
+        let id = p.lists[e.argStart + i]
+        if ts[field].text != "cap" || capacity.ty.kind != .Unknown {
+            lexer.fail(ts, p.expressions[id].token, "E0001", "a channel has exactly one constructor field, cap")
+        }
+        capacity = emitExpected(&g, p, ts, &reg, id, types.primitive(.Int))
+        basic(reg, ts, p.expressions[id].token, capacity.ty, .Int)
+    }
+    if capacity.ty.kind == .Unknown { lexer.fail(ts, e.token, "E0001", "a channel needs its capacity: Channel[T]{cap: n}") }
+    let child = types.element(reg, ty)
+    if types.threadContainsHeap(reg, child) {
+        lexer.fail(ts, e.token, "U0001", "Heap payloads have no thread capability contract in this subset")
+    }
+    if !types.capOkay(reg, child, false) { lexer.fail(ts, e.token, "E0701", "a channel element must be Send") }
+    var drop = "NULL".toString()
+    if types.needsDrop(reg, child) { drop = format("sh_channel_drop_item_${ty.decl}") }
+    return typedValue(&g, reg, ty,
+        format("yv_chan_new(${capacity.name}, sizeof(${types.cType(child)}), ${drop}, ${lineColumn(ts, e.token)})"))
+}
+
+fn channelQuery(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry,
+    e: Expression, value: Value) -> Value {
+    let name = ts[e.token].text.clone()
+    if name != "send" && name != "recv" && name != "close" && name != "clone" {
+        lexer.fail(ts, e.token, "U0001", format("this Channel method is outside the stage0 subset (`${name}`)"))
+    }
+    var count = 0
+    if name == "send" { count = 1 }
+    if e.argCount != count { lexer.fail(ts, e.token, "E0012", "incorrect number of Channel method arguments") }
+    if name == "clone" { return sharedClone(&g, reg, ts, e, value) }
+    if name == "close" {
+        emit(&g, format("yv_chan_close((yv_chan *)${value.name});"))
+        return Value{ty: types.primitive(.Unit), name: String{}}
+    }
+    let child = types.element(reg, value.ty)
+    if name == "recv" {
+        let ty = types.optional(&reg, ts, e.token, child)
+        let result = typedValue(&g, reg, ty, format("(${types.cType(ty)}){0}"))
+        emit(&g, format("${result.name}.has = yv_chan_recv((yv_chan *)${value.name}, &${result.name}.val);"))
+        return result
+    }
+    // Snapshot the borrowed handle before evaluating the owned payload. It is
+    // not another owner, and every source root stays alive through the send.
+    // Stage0 permits freeing that receiver in the argument, then uses it; keep
+    // that unsafe case check-only instead of implicitly retaining the handle.
+    let receiver = g.counter
+    g.counter += 1
+    emit(&g, format("yv_chan *channel_${receiver} = (yv_chan *)${value.name};"))
+    let locks = g.channelLocks.len()
+    for root in borrowRoots(g, value) { g.channelLocks.push(root) }
+    let id = p.lists[e.argStart]
+    if p.expressions[unparenthesized(p, id)].kind == .Unit {
+        lexer.fail(ts, p.expressions[id].token, "E0001", "() has no value to send")
+    }
+    let argument = emitExpected(&g, p, ts, &reg, id, child)
+    require(reg, ts, p.expressions[id].token, argument.ty, child)
+    if child.kind == .Unit { lexer.fail(ts, e.token, "U0001", "sending a unit payload is outside the stage0 C backend") }
+    let taken = takeValue(&g, reg, ts, p.expressions[id].token, argument)
+    while g.channelLocks.len() > locks { let _ = g.channelLocks.pop() }
+    let error = types.sendError(&reg, p, ts, e.token, child)
+    let ty = types.fallible(&reg, types.primitive(.Unit), error)
+    let result = typedValue(&g, reg, ty, format("(${types.cType(ty)}){0}"))
+    emit(&g, format("if (yv_chan_send(channel_${receiver}, &${taken.name})) ${result.name}.ok = true; else {"))
+    emit(&g, format("${result.name}.err.tag = 0; ${result.name}.err.payload.v_0.f_0 = ${taken.name};"))
+    emit(&g, "}")
+    zeroValue(&g, reg, taken)
+    return result
 }
 
 fn mutexQuery(g: inout Generator, _p: Program, ts: Vec[Token], reg: inout Registry,
@@ -8507,6 +8623,22 @@ fn sharedLifecycle(g: inout Generator, reg: Registry, ty: Type) {
     let name = types.cType(ty)
     let child = types.element(reg, ty)
     let item = types.cType(child)
+    if ty.kind == .Channel {
+        if types.needsDrop(reg, child) {
+            emit(&g, format("static void sh_channel_drop_item_${ty.decl}(void *p) {"))
+            dropValue(&g, reg, child, format("(*(${item} *)p)"))
+            emit(&g, "}")
+        }
+        emit(&g, format("static void ${dropName(reg, ty)}(${name} *p) {"))
+        emit(&g, "yv_chan *value = (yv_chan *)(*p);")
+        emit(&g, "yv_chan_drop(&value); *p = NULL;")
+        emit(&g, "}")
+        emit(&g, format("static ${name} ${cloneName(ty)}(const ${name} *p, uint32_t line, uint32_t col) {"))
+        emit(&g, "(void)line; (void)col;")
+        emit(&g, "return yv_chan_clone((yv_chan *)(*p));")
+        emit(&g, "}")
+        return
+    }
     emit(&g, format("static void ${dropName(reg, ty)}(${name} *p) {"))
     emit(&g, "if (!*p) return;")
     if ty.kind == .Guard {

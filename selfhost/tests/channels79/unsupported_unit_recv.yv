@@ -1,0 +1,6 @@
+use std/sync
+fn main() { let c = Channel[()]{cap: 1}
+    c.close()
+    let x = c.recv()
+    match x { some(_u) => println("some"), none => println("none") }
+}

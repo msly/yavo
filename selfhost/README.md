@@ -27,8 +27,8 @@ The compiler sources were rewritten into a *bootstrap dialect*: a strict
 subset of the stage0 language that the compiler itself implements (see
 [decision 20–24](../docs/decisions.md)). It is not yet the default compiler:
 stage0 accepts more of the language, including broader container/Optional
-compositions, remaining Map/Set forms, dynamic Send/Sync capability combinations
-and Channel.
+compositions, remaining Map/Set forms and dynamic Send/Sync capability combinations.
+Bounded Channel operations are implemented by channels79 below.
 Batch 49 adds a native ordinary `build`/`run` entrypoint in Yavo, using the
 already-installed locked backend and an embedded runtime header. Seven public
 system interfaces cover environment values, host identity, temporary directories,
@@ -744,6 +744,7 @@ diagnostic data and multi-error recovery remain future work.
 | Comparison protocols | Explicit `Eq`/`Ord` on non-generic structs and enums, checked `eq`/`cmp` signatures, comparison operators, generic Eq/Ord function bounds and stable `Vec[T].sort()` for user Ord; `Self` in method parameter, result and local type annotations; builtin Ordering has `.Less`, `.Equal`, `.Greater`, equality, match and display; generic protocol declarations remain U0001 |
 | User interfaces | Nominal method sets on non-generic structs/enums, concrete Box erasure to `Box[I]`, readonly/inout/sink dynamic self, owned/inout arguments, borrowed/Box/Result returns, Vec/Optional/Map composition, container clone/drop, qualified public modules and ordinary generic `T: I` function bounds; dynamic Send/Sync capability combinations remain U0001 |
 | Scoped threads | scope-owned thread records, named-function spawn, inferred linear Join, structural Send/Sync, scope-pinned borrowed arguments and whole output statement locking; the detailed retained thread boundaries are listed under threads78 |
+| Channels | Bounded `Channel[T]{cap: n}`, shared-handle clone, owned send/recv, idempotent close, inferred `SendError[T].Closed(value)` and FIFO queue cleanup; payloads must be Send and carry no borrows; detailed safety and Unit boundaries are listed under channels79 |
 | Results | User-function `T ! E` and complete Results from the ten supported fallible standard calls; contextual `ok(value)`/`err(error)`, implicit success wrapping, `try`, terminating `catch name { ... }`/`catch _ { ... }`; standard Error/Utf8Error and supported owned String/Vec/Map/Set/struct payloads, with cleanup on propagation |
 | Optionals | `?T` for int/byte/bool/String/named types/flat tuples including String; some/none/wrapping, tag queries, lazy coalesce and terminating fallbacks; if-let borrows an existing owned payload or moves a temporary payload; while-let supports temporary owning Optional values; nested match shares the enum/Result pattern checker |
 | Read-only slices | Supported element slices, including owned structs and flat tuples such as (String, int); range slices `v[a..b]` of vectors, slices and `os.args()` (also bound to locals); Vec-to-slice borrowing (also an annotated local `let s: []T = v` that keeps `v` borrowed while `s` is used), `s.toVec()` for Copy elements, read-only traversal and indexed access; direct owned-struct slice parameters support inferred aliases and alias chains, while persistent String-element aliases remain U0001 |
@@ -1164,7 +1165,7 @@ historical copies are the complete-program targets. Contracts are in
 results are recorded in
 [the delivery index](../compiler/validation/shared77-delivery-2026-12-04.json).
 Rust stage0 and the runtime remain unchanged. Scoped threads are delivered in
-threads78 below; Channel and dynamic Send/Sync capability combinations remain.
+threads78 and Channel in channels79 below; dynamic Send/Sync capability combinations remain.
 
 ### Scoped threads and structural capabilities (phase B batch 19, threads78)
 
@@ -1205,8 +1206,9 @@ remain U0001 when crossing a thread boundary, including nested Heap values.
 Mutable-reference arguments retain the frozen pre-capability U0001 check.
 Borrowed aggregate fields remain forbidden by their existing type rules;
 read-only references cannot be used to recover or move an exclusive reference.
-Generic Send/Sync bounds, Atomic, arbitrary method/closure/function-value spawn,
-Channel and dynamic interface capability suffixes remain outside this increment.
+Generic Send/Sync bounds, Atomic, arbitrary method/closure/function-value spawn
+and dynamic interface capability suffixes remain outside this increment.
+Channel is delivered by channels79 below.
 
 Spawn loans are stored on the hidden scope owner and stay live until that
 scope ends, including after an explicit `join()`, across branches and through
@@ -1238,6 +1240,76 @@ Contracts are in `tests/threads78/`. The original complete-program targets inclu
 Source identities, final Core, original execution and platform results are in
 [the delivery index](../compiler/validation/threads78-delivery-2026-12-04.json).
 Rust stage0 and the runtime remain unchanged.
+
+### Bounded channels and owned payloads (phase B batch 20, channels79)
+
+`Channel[T]{cap: n}` constructs a reference-counted bounded queue using the
+unchanged `yv_chan` runtime. The capacity expression is evaluated once and must
+be int; missing, repeated or unknown fields are E0001. Nonpositive capacity and
+allocation-size overflow retain the runtime panic and original source position.
+Channel is a non-Copy owning handle, and `clone()` retains the same queue without
+requiring T to be cloneable. Dropping a handle does not implicitly close it.
+
+| Operation | Result and ownership |
+| --- | --- |
+| `ch.send(value)` | Consumes T and returns `() ! SendError[T]`; waits while full and open. Success transfers the payload to the queue; failure transfers it to `Closed(value)`. |
+| `ch.recv()` | Returns `?T`; waits while empty and open. A successful receive moves the complete payload out of the queue into `some`. |
+| `ch.close()` | Returns unit, is idempotent and wakes both sender and receiver waiters. Already queued values remain available in FIFO order; closed and empty returns none. |
+| Last-handle drop | Drops the remaining queued values in FIFO order, then releases the buffer, synchronization objects and header. |
+
+The methods borrow the handle and support ordinary let bindings, reference
+parameters, indexed handles and transparent `Arc[Channel[T]]` access. Cloning
+an Arc receiver retains the Arc itself, following the existing shared-handle
+rule. Saved callbacks can use Channel and retain their established capture and
+thread rules. The complete original `run_channels` and both frozen T10 worker
+programs are accepted; their source bytes are unchanged.
+
+Send evaluates the receiver before its owned argument, snapshots the borrowed
+queue pointer, and holds the receiver's source roots throughout argument
+evaluation. It does not add a hidden retain. Four check-only fixtures cover
+moving a direct or Arc owner, replacing an owner, and consuming the enclosing
+indexed container from that argument. Frozen stage0 accepts these sources but
+can use a freed receiver; selfhost rejects them with U0001. Existing explicit
+borrow and exclusive-reference conflicts retain E0102 and E0403.
+
+On success or closed failure, the moved send temporary is zeroed after its bytes
+have been transferred. A receive fills the Optional payload and then its presence
+tag; the old queue slot is no longer an owner. Temporary receivers, argument try
+exits, discarded Results/Optionals, matched errors, nested owning payloads and
+scope exits use the existing cleanup machinery. The typed queue drop callback
+uses the complete payload identity, including generic and recursive types.
+
+`SendError[T]` is synthesized only when a send needs it. It is an ordinary Named
+enum with one `Closed` variant (tag 0) and one complete T field (`value`, field 0).
+Synthetic metadata has no user declaration; dedicated name/index accessors avoid
+reading negative source tokens. Adding an error type invalidates the type revision
+and finishes late concrete layouts, preserving the ordinary pattern, drop and
+container-clone generation paths. `Vec` of inferred errors can clone when its
+payload can clone; a direct error `.clone()` retains the frozen E0010 boundary.
+
+Channel requires a file-local `std/sync` import. A payload carrying borrowed text,
+references, slices or nested borrows is E0704, even when a particular value could
+refer to static storage. Construction requires T:Send (E0701 otherwise); both
+Channel Send and Sync depend on that same payload Send proof. The full identity
+of `Id[T]` is preserved while its phantom child remains a capability leaf.
+Nested Heap payloads retain U0001 because their saved comparator owns erased
+captures. Explicit `SendError[T]` annotations and cloning the send Result also
+retain frozen U0001 boundaries.
+
+Unit lowering keeps its narrow reference boundary: `send(())` is E0001;
+unit-returning send arguments and `Channel[()].recv()` are U0001 because frozen
+stage0 accepts their checks but emits invalid void C. Those invalid generated
+programs and the four unsafe receiver programs are never executed as oracles.
+
+The 64 contracts are in `tests/channels79/`: 22 run, 3 panic, 30 reject,
+3 shared unsupported and 6 safety/backend boundaries. Concurrent close contracts
+use ready-channel handshakes and process deadlines without sleeps; they do not
+claim to observe entry into a condition-variable wait. Final Core, source hashes,
+the 11 original paths and 15 executions per compiler, allocation checks and
+platform results are recorded in
+[the delivery index](../compiler/validation/channels79-delivery-2026-12-04.json).
+Rust stage0 and the runtime remain unchanged. The next original-driven increment
+is [dynamic interface capabilities](../docs/channels79-next-dyncaps.md).
 
 ### Methods of generic structs (phase B batch 15, genericmethods74)
 
@@ -2252,7 +2324,7 @@ The principal remaining U0001 boundaries are:
 | Tuples and aggregate layout | Nested or borrowed/container/Optional tuple elements, owned named tuple elements, tuple fields/Result combinations and destructuring outside their admitted shapes; aggregate fields with Optional/Tuple/Result payloads retain their separate limits; Deque/Heap element and field ownership is supported |
 | Owning Optionals | Vec/Map/Set/borrowed-str/unit payloads and other compositions retain their separately documented boundaries; inferred named aliases of an existing owning payload and while-let over an existing owning Optional; Deque/Heap payload ownership follows collections73 |
 | Collections and callbacks | Deque/Heap APIs not provided by stage0, Heap clone/default and Deque default; first-class stored/returned/passed-by-name closure values, closures as arguments of anything but `sortBy`/`Map.update`/`Heap.by`, redeclaring an outer captured name inside a closure, and separately documented Map.update limits; saved Heap captures carrying borrows are E0307 |
-| Broader language | Other collection APIs, imports after other items, Result fields/nesting, direct standard Error/Utf8Error Vec/Optional/tuple storage, qualified standard-error payload construction, arrow catch, method-owned type parameters and static calls on generic owners, generic structs declaring protocols, payload-less enum Drop, dynamic Send/Sync capability combinations and Channel; scope/spawn/inferred Join are supported with the boundaries above |
+| Broader language | Other collection APIs, imports after other items, Result fields/nesting, direct standard Error/Utf8Error Vec/Optional/tuple storage, qualified standard-error payload construction, arrow catch, method-owned type parameters and static calls on generic owners, generic structs declaring protocols, payload-less enum Drop and dynamic Send/Sync capability combinations; scope/spawn/inferred Join and bounded Channel are supported with the boundaries above |
 | Text and numerics | Interpolation outside direct output/format arguments and format specifiers other than `:.N` on floats; integers, floats, radix literals, supported separators and Ordering/totalCmp are implemented; Ordering Ord retains the frozen-reference discrepancy described above |
 | Maps and Sets | Bool keys, Map values that carry borrows, `Map.update` on owned or float values, and inserting borrowed keys through stored exclusive-reference collection descriptors. String/str/integer/Id keys, generic key substitution, nonempty Map literals and mutable Map value iteration are supported; mutable Set iteration is E0103 |
 
@@ -2308,11 +2380,12 @@ owned tuple slices and indexed user inout methods. arenaid76 adds Arena lifecycl
 generational Ids and complete Map/Set key identity. shared77 adds Rc/Arc ownership,
 Mutex/Guard operations and lexical lock cleanup. threads78 adds scope/spawn,
 inferred linear Join, structural Send/Sync and whole output statement locking.
+channels79 adds bounded Channel, inferred SendError and queue/result ownership.
 Remaining work includes
 payload-less enum Drop and the separately documented container,
 Map/Set and reference boundaries. Method-owned
 type parameters, static calls on generic owners, generic type protocol
-declarations, dynamic Send/Sync capability combinations and Channel remain U0001.
+declarations and dynamic Send/Sync capability combinations remain U0001.
 Select the next increment from the unchanged original programs and measure its
 actual acceptance gain, including any second blocker exposed after a first
 blocker is removed.

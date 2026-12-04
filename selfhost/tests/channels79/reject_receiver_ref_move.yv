@@ -1,0 +1,7 @@
+use std/sync
+fn destroy(c: sink Channel[int]) -> int { return 7 }
+fn main() {
+    let c = Channel[int]{cap: 1}
+    let r: &Channel[int] = &c
+    r.send(destroy(c)) catch _ { return }
+}

@@ -394,7 +394,8 @@ fn typeName(s: inout State, ts: Vec[Token]) -> TypeRef {
 fn typeApplication(s: inout State, ts: Vec[Token], base: TypeRef) -> TypeRef {
     expect(&s, ts, "[")
     if at(s, ts, "]") && (ts[base.name].text == "Rc" || ts[base.name].text == "Arc" ||
-        ts[base.name].text == "Mutex" || ts[base.name].text == "Guard" || ts[base.name].text == "Join") {
+        ts[base.name].text == "Mutex" || ts[base.name].text == "Guard" || ts[base.name].text == "Join" ||
+        ts[base.name].text == "Channel") {
         syntax(s, ts, "E0020", "expected an element type before ]")
     }
     var args: Vec[TypeRef] = []

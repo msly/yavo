@@ -1,0 +1,9 @@
+use std/sync
+fn make() -> Channel[String] {
+    let ch = Channel[String]{cap: 1}
+    ch.send("temporary".toString()) catch _ { return ch }
+    return ch
+}
+fn main() {
+    if let value = make().recv() { println(value) }
+}

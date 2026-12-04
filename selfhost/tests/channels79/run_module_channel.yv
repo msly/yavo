@@ -1,0 +1,6 @@
+use channels79_worker
+fn main() {
+    let ch = channels79_worker.make()
+    if let value = ch.recv() { println(value) }
+    ch.close()
+}

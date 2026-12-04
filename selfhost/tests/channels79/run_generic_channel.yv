@@ -1,0 +1,12 @@
+use std/sync
+struct Mail[T] { ch: Channel[T] }
+fn bounce[T](ch: Channel[T], value: sink T) -> ?T {
+    ch.send(value) catch _ { return none }
+    return ch.recv()
+}
+fn main() {
+    let mail = Mail[String]{ch: Channel[String]{cap: 1}}
+    if let value = bounce[String](mail.ch, "generic".toString()) { println(value) }
+    let numbers = Channel[int]{cap: 1}
+    println(bounce[int](numbers, 8) ?? -1)
+}

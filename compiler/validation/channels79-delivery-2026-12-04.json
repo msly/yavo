@@ -1,0 +1,2961 @@
+{
+  "schema": "yavo-selfhost-feature-delivery/1",
+  "batch": "channels79",
+  "stage_b_batch": 20,
+  "date": "2026-12-04",
+  "date_timezone": "Asia/Shanghai",
+  "baseline_commit": "b8e9c8cc844123ac6b45ad02c253a2fc0261eda9",
+  "sources": {
+    "selfhost/calibrate_subset.py": "f6318a73248f091e64b83b3d2153bafbfb32998ae19a3a64ac1a103e27f1cd9c",
+    "selfhost/codegen.yv": "70578144fea6960183e3210727dd6ca7679359555062cfb2414488f7c9fa372f",
+    "selfhost/digest.yv": "e7c6a6a496bbdcdee401f897032ee9447f1b7f9982e23c1bf9f7e124f4cb68d7",
+    "selfhost/driver.yv": "01f543793f2bce65c2bf04aca0e463a894d1d9336feb0d96b55c335bec647464",
+    "selfhost/lexer.yv": "c6d4e422bde381d1a187ce16eb70f9e7bd4d30dbd05740308d984c9bbf1cf1a1",
+    "selfhost/lexer_test.yv": "1eb1a90a5b8c10fa60fd98c9ecee0bc7994a45108e68ec8acd5062ceb32bfd7b",
+    "selfhost/main.yv": "fcf554007b4dda50dcc0d7ef3e4c57b234878ca0352161a5055fa6001a203be5",
+    "selfhost/model.yv": "02d33d57ff737cd16a36cc588ababc0d486fb8931693159f1bda65a14d5855df",
+    "selfhost/parser.yv": "fcbb9f7c0a38a5d8f638f390efef0a6d2662b993856babb0acce9b642a06c7d9",
+    "selfhost/runtime_source.yv": "21a5f8f7d558d7c6570b2525d4525ede1d75d64e58371b8c8589315d2a18e754",
+    "selfhost/support.yv": "12a4b08856d7b8f1203e95f2d92639a6de7c3be56d35ad964cb0f526868197ce",
+    "selfhost/tests/cases.json": "41e3ab91a7492287387faea57464cb12f27e5a79c1dc7b7e40de2f83d51b359d",
+    "selfhost/tests/channels79/channels79_without_sync.yv": "576ca808048d0b75b19e7d605769f1f1aa624fbc8f2128a0f06168b2285a889b",
+    "selfhost/tests/channels79/channels79_worker.yv": "58beb1d3d585a6a5165bf2ebfb340e5c25afb9eece76f97544ba0b81d611b8d7",
+    "selfhost/tests/channels79/panic_capacity_negative.yv": "4a56342b402f4ab9deda5c499b2458793f3366f670a8519a2ce07241b6380418",
+    "selfhost/tests/channels79/panic_capacity_overflow.yv": "f6d24703fe69e9250c62363c1fcaff347cdf3fb2396e5ee565b2b4f6a030455d",
+    "selfhost/tests/channels79/panic_capacity_zero.yv": "3299085522dad3a5d1f8e2b477981bd02d15988cc70f26052518732ba73f4641",
+    "selfhost/tests/channels79/reject_borrowed_payload.yv": "caba7090451d0fde2f804bba28a575dc88343add931841a6d2ef692fe4108d11",
+    "selfhost/tests/channels79/reject_borrowed_vector_payload.yv": "e260ca5d2795cff952ac03cee48b3bb9996b63fa94a14bd60139c229f660bc3e",
+    "selfhost/tests/channels79/reject_capacity_type.yv": "b238679fcc39a35ffa9fec2aab4890deef29fe4ec330511f6d8956256ed48c04",
+    "selfhost/tests/channels79/reject_close_argument.yv": "bde33454f561a20506cfcb930bf95d13276cd035815fc434c842048882ad5dd7",
+    "selfhost/tests/channels79/reject_complete_type_identity.yv": "b2dbc91950ec87cf1c3e92ff3cda3ed561266c0d569b95b50a0f5a096da33225",
+    "selfhost/tests/channels79/reject_duplicate_capacity.yv": "77d4995b600b02102f4a2c33994e65b6b9a6b756dd7bd145f102f88f5b6990a8",
+    "selfhost/tests/channels79/reject_empty_type_args.yv": "6ef2f2065d26683d35bfa0b860c659cb0981f67f9f4c37bdaac29594819a5ccf",
+    "selfhost/tests/channels79/reject_guard_payload.yv": "0c95062da221d86d5104be45c7a756eaf3ae09537439c3d88db055587d9202a5",
+    "selfhost/tests/channels79/reject_map_text_key_payload.yv": "1edaa314269996eb0506bdbbfc6382dbb4238afb8a483006c2cc0cb8ac25b805",
+    "selfhost/tests/channels79/reject_missing_capacity.yv": "06af1339e9d49a15a58e0b5682262e0967b004f33425f827b0ec097fbe4e0dc6",
+    "selfhost/tests/channels79/reject_missing_import.yv": "8d6d52bfae57afda2851fb69a9257a880bbe95f4a7d76e3a81b3c5401516325c",
+    "selfhost/tests/channels79/reject_module_import_scope.yv": "fb02d8f9787fe7c2a12d2894fbd01ccac1313c5b75177e7dc74cf0a60b3d3601",
+    "selfhost/tests/channels79/reject_moved_handle.yv": "0910e3d33c87ed4aa93d20bbb0b7f44cc48aa335267be484cd2ca4a3aff3fe4c",
+    "selfhost/tests/channels79/reject_moved_payload.yv": "5a6aa08b9e22446e4e139dc6d38b4ec67c0d28c259d312931747af23e32684ba",
+    "selfhost/tests/channels79/reject_nested_non_send.yv": "d8979d87d4e3c5c372ff483130bc538f1737ecbbceaf1edc91da0249abd39173",
+    "selfhost/tests/channels79/reject_non_send_rc.yv": "2bbed35148ac38037bc1cc6ed8d561552c57631a3a42508826fc7bcc44bc4e84",
+    "selfhost/tests/channels79/reject_optional_borrow_payload.yv": "b6dcbdb18f9c34de615f7e25c26dae073dc284a51b4199e2019cd3228b41b326",
+    "selfhost/tests/channels79/reject_receiver_ref_move.yv": "ed6f1fc8d96244a801fd50f3e3e629614978cbe271fcae3cb59455ec824808b5",
+    "selfhost/tests/channels79/reject_receiver_reference_replace.yv": "0ef549515fcaef180c80606ffddf60544dc570200ae208bb9d14372c91f9134f",
+    "selfhost/tests/channels79/reject_recv_argument.yv": "dc837eb7fa32e4cfea8a58bb72b312ce598ad6b9515b3b157e4cc3fed536deea",
+    "selfhost/tests/channels79/reject_reference_payload.yv": "4c520bb49a45af36b33823a597f370b213681eaa8d934d7514125f48066bc37c",
+    "selfhost/tests/channels79/reject_send_error_clone.yv": "d21cbf2b4528bb68929a8f79eb1612cd044fc21327c65c0a72a71ad911cd8dbf",
+    "selfhost/tests/channels79/reject_send_extra_argument.yv": "b598e9dd5c6d3379414e5fea629acaffc8cb0c2479e2af2b30e2f2ba6f5771ac",
+    "selfhost/tests/channels79/reject_send_no_argument.yv": "3f9a6d23833135f363e1c37e28d5557ac4391372b035ecc359c5d0716a832675",
+    "selfhost/tests/channels79/reject_send_type.yv": "70e031ba7b1c8931781c2e64a05168e50bf18545194d5b5531bc14a0d0c6bcf4",
+    "selfhost/tests/channels79/reject_text_payload.yv": "6748eaa330fddf449a2cc0a1616cb243f86f37343451c87ce7a0eb900f57bfce",
+    "selfhost/tests/channels79/reject_type_arity.yv": "8579592ec2be4d1429a65e7971adb45d5f2a14f94f7cebea51691b4a8085ce0b",
+    "selfhost/tests/channels79/reject_unhandled_send.yv": "4a674335184781ea26f39126fc07b04d24ca932ca89691e6f2a23d92e6c710df",
+    "selfhost/tests/channels79/reject_unit_send.yv": "7607950cc213331f808c277e5592de3b240e26f82a9b826ae4ae4c9ba35fc43c",
+    "selfhost/tests/channels79/reject_unknown_field.yv": "a0f225bb8351381d7294a5bd80dcc159de86654684b64f6873117bfc85becb6a",
+    "selfhost/tests/channels79/run_borrow_arc_receivers.yv": "8dfe25f25b37d0ec4cdc04af388bab7d63cf271971fee7cd9581040d2d51018b",
+    "selfhost/tests/channels79/run_callback_channel.yv": "439337858034922108297100ebe59d93b80867ed22e790652548dee58f70b425",
+    "selfhost/tests/channels79/run_clone_queue_drop.yv": "3f2ee199360bb76b07a290476b4faddf0e52968cc3dd4fd970405fd669ab034b",
+    "selfhost/tests/channels79/run_close_empty_receivers.yv": "ff99dd9082e178c5400c03606c01a85619f577daa6e5f45050bbe603bf914441",
+    "selfhost/tests/channels79/run_close_full_senders.yv": "63d58426bf4c96bacec6c27f5a7aefa6d88021a8cb4133682ee906a43105a442",
+    "selfhost/tests/channels79/run_closed_return.yv": "846b1c6678d68adc3aeeb17f54871b35c5aee5ee0cd26e2c01fa7f7b48da46ff",
+    "selfhost/tests/channels79/run_discard_send_result.yv": "ff828a39085f80d3e4eac263eb5094fafa53af6cf53ef73399f8bcda5e317f87",
+    "selfhost/tests/channels79/run_early_exit_cleanup.yv": "7e5022195dc2b0cf1849353f363d26dc2fe477523bcf166b6d0f7506eeec4489",
+    "selfhost/tests/channels79/run_error_vec_clone.yv": "a71fb0286ffc56218cbf3183e34e8cc1f0f8c9a11055eff7e429424dcc28b9d4",
+    "selfhost/tests/channels79/run_fifo_capacity.yv": "b21511f68586eb32f7a190be0036dead03ab5a61b6c420792f5c6693b0498f92",
+    "selfhost/tests/channels79/run_generic_channel.yv": "52323ec6bc3d9c7a603ea4b59148384648b6f9c92c5eb6c018887fca62d0a73f",
+    "selfhost/tests/channels79/run_id_phantom.yv": "dbcdd654fc5e941a138a908f2b853d1a8ea085a8740bd8f184ffd93b58fdf533",
+    "selfhost/tests/channels79/run_loop_cleanup.yv": "96c71796b28e6e9ad2dfe7492fe78eaf7dd0769fa5f94d445a8f0d694c3010d8",
+    "selfhost/tests/channels79/run_module_channel.yv": "acdcbeb90ab5bd4073c29eb7b2b39c915720730e5d9b3137dc9dd612718f60c3",
+    "selfhost/tests/channels79/run_multiple_producers.yv": "2b22fe73ab7bbd559e65e675bf1b33dffb467c6a60ecb877cfdb35f2b74871d7",
+    "selfhost/tests/channels79/run_nested_channel.yv": "d3cd7c8e504a03acc03090c2c0754df2ebcdf0f27f38a19df836e95b917e74d7",
+    "selfhost/tests/channels79/run_owned_tuple.yv": "dc35f4e7aed12831df36889fcd9940379f65ded7d5fef5c5904f85221fc5e0f4",
+    "selfhost/tests/channels79/run_owned_workers.yv": "0a9b037388de01d6e75a9916d4d60ffa60fa5c8c0c6795e54819257349bf91a3",
+    "selfhost/tests/channels79/run_partial_queue_drop.yv": "68656af6243d4fcacb7503fef781bcd71e0ff7b80fadb5c6555e258744c4fe1f",
+    "selfhost/tests/channels79/run_recv_owned_transfer.yv": "14cbffd2b5eb2dadf43238827975904ac74c2227513b3575bce6d16fd6a06d34",
+    "selfhost/tests/channels79/run_temporary_receiver_try.yv": "4e955e6e79214df461d12b02b408d647ab9397e35bbc7dd21f7204c5fb81b5f8",
+    "selfhost/tests/channels79/run_temporary_recv.yv": "2159dc5c0a4dd206c59b09577bd3a89049ecc8a0204fc6bcc6fa1b0537fba83a",
+    "selfhost/tests/channels79/unsupported_nested_heap.yv": "c4f9f579d7394fdc12ffbc1269c4924deb2c5440b1ae2b96f6b345e3c595fcbe",
+    "selfhost/tests/channels79/unsupported_receiver_arc_move.yv": "649be20d2e271ad91560099f31cc3caa30d91a4c327e961345f480bcd5344597",
+    "selfhost/tests/channels79/unsupported_receiver_index_move.yv": "be0aa87a8b834f0a0083c692a42fb3b6045aa4bfd8ae178488dc95e94250f58a",
+    "selfhost/tests/channels79/unsupported_receiver_move.yv": "06b4945f0b2c2ff4a4a8bfedbc486ba3f44648b29a551241b4819644b7e8f224",
+    "selfhost/tests/channels79/unsupported_receiver_replace.yv": "57d36cc3f8e35713cb10e76f4997018e941d59ac5d68dab74155c5ec4f7bc2a6",
+    "selfhost/tests/channels79/unsupported_result_clone.yv": "6a4490bb464eca64692b5e756c43020ef819a9dcd4985e9b8ff77009e31141d1",
+    "selfhost/tests/channels79/unsupported_send_error_annotation.yv": "2e00bc64bf32873da4b457c0245d7030b1f4fdc894b01e982e541ed05fbaa7dc",
+    "selfhost/tests/channels79/unsupported_unit_recv.yv": "a6260e162bd530f47c7fb99de33bc71d54acd85199e75971d2a17c342a5011e1",
+    "selfhost/tests/channels79/unsupported_unit_send_call.yv": "b315ebe3e0b8c2b714d60866347e504e613f0318baa24a3b805b03d8ca39354d",
+    "selfhost/types.yv": "3c82716139505c5fc86cbf897f36f58cd1c262af92b41b426864590b48eb8d02",
+    "tools/ci/validation-policy.json": "7d1efb72fedce458cd2e9651324162c919ece33b9606d89408c215abc93ee079"
+  },
+  "stage0_sha256": "f07a630f14ef9896a3c6c6195deb921a0b48293ac0ae1280b2ee7e106cab3c01",
+  "rust_stage0_and_runtime_changed": false,
+  "contracts": {
+    "total": 64,
+    "run": 22,
+    "reject": 30,
+    "panic": 3,
+    "shared_unsupported": 3,
+    "unsupported": 6,
+    "oracle": "frozen stage0",
+    "final_core_matches": 64,
+    "promotions": [],
+    "old_manifest_unchanged": true,
+    "manifest_total": 2159,
+    "ids": [
+      "channels79_run_fifo_capacity",
+      "channels79_run_owned_workers",
+      "channels79_run_clone_queue_drop",
+      "channels79_run_closed_return",
+      "channels79_run_discard_send_result",
+      "channels79_run_recv_owned_transfer",
+      "channels79_run_partial_queue_drop",
+      "channels79_run_close_full_senders",
+      "channels79_run_close_empty_receivers",
+      "channels79_run_multiple_producers",
+      "channels79_run_nested_channel",
+      "channels79_run_borrow_arc_receivers",
+      "channels79_run_generic_channel",
+      "channels79_reject_send_error_clone",
+      "channels79_run_owned_tuple",
+      "channels79_run_early_exit_cleanup",
+      "channels79_run_temporary_receiver_try",
+      "channels79_run_temporary_recv",
+      "channels79_run_callback_channel",
+      "channels79_run_id_phantom",
+      "channels79_run_loop_cleanup",
+      "channels79_run_module_channel",
+      "channels79_panic_capacity_zero",
+      "channels79_panic_capacity_negative",
+      "channels79_panic_capacity_overflow",
+      "channels79_reject_missing_capacity",
+      "channels79_reject_duplicate_capacity",
+      "channels79_reject_unknown_field",
+      "channels79_reject_capacity_type",
+      "channels79_reject_missing_import",
+      "channels79_reject_empty_type_args",
+      "channels79_reject_type_arity",
+      "channels79_reject_send_type",
+      "channels79_reject_send_no_argument",
+      "channels79_reject_send_extra_argument",
+      "channels79_reject_recv_argument",
+      "channels79_reject_close_argument",
+      "channels79_reject_unhandled_send",
+      "channels79_reject_moved_payload",
+      "channels79_reject_borrowed_payload",
+      "channels79_reject_moved_handle",
+      "channels79_reject_non_send_rc",
+      "channels79_reject_nested_non_send",
+      "channels79_reject_text_payload",
+      "channels79_reject_borrowed_vector_payload",
+      "channels79_reject_reference_payload",
+      "channels79_reject_optional_borrow_payload",
+      "channels79_reject_map_text_key_payload",
+      "channels79_reject_guard_payload",
+      "channels79_reject_complete_type_identity",
+      "channels79_reject_unit_send",
+      "channels79_reject_module_import_scope",
+      "channels79_unsupported_nested_heap",
+      "channels79_unsupported_send_error_annotation",
+      "channels79_unsupported_unit_recv",
+      "channels79_unsupported_receiver_move",
+      "channels79_unsupported_receiver_arc_move",
+      "channels79_unsupported_result_clone",
+      "channels79_unsupported_unit_send_call",
+      "channels79_unsupported_receiver_replace",
+      "channels79_unsupported_receiver_index_move",
+      "channels79_reject_receiver_reference_replace",
+      "channels79_reject_receiver_ref_move",
+      "channels79_run_error_vec_clone"
+    ],
+    "inventory": {
+      "schema": "yavo-channels79-contracts/1",
+      "batch": "channels79",
+      "baseline_commit": "b8e9c8cc844123ac6b45ad02c253a2fc0261eda9",
+      "total": 64,
+      "counts": {
+        "run": 22,
+        "reject": 30,
+        "panic": 3,
+        "shared_unsupported": 3,
+        "unsupported": 6
+      },
+      "kinds": {
+        "run": 22,
+        "reject": 30,
+        "panic": 3,
+        "shared_unsupported": 3,
+        "unsupported": 6
+      },
+      "promotions": [],
+      "retained_boundaries": [
+        {
+          "id": "channels79_unsupported_nested_heap",
+          "file": "channels79/unsupported_nested_heap.yv",
+          "kind": "shared_unsupported",
+          "diagnostic": "U0001",
+          "source_sha256": "c4f9f579d7394fdc12ffbc1269c4924deb2c5440b1ae2b96f6b345e3c595fcbe",
+          "reason": "Frozen stage0 rejects Channel construction with any nested Heap because the saved comparator capture environment has no Send capability proof.",
+          "reference_execution": "check rejects U0001; no build or run"
+        },
+        {
+          "id": "channels79_unsupported_send_error_annotation",
+          "file": "channels79/unsupported_send_error_annotation.yv",
+          "kind": "shared_unsupported",
+          "diagnostic": "U0001",
+          "source_sha256": "2e00bc64bf32873da4b457c0245d7030b1f4fdc894b01e982e541ed05fbaa7dc",
+          "reason": "Frozen stage0 keeps explicit SendError[T] source annotations unsupported; send-inferred error values and Closed patterns are supported separately.",
+          "reference_execution": "check rejects U0001; no build or run"
+        },
+        {
+          "id": "channels79_unsupported_unit_recv",
+          "file": "channels79/unsupported_unit_recv.yv",
+          "kind": "unsupported",
+          "diagnostic": "U0001",
+          "source_sha256": "a6260e162bd530f47c7fb99de33bc71d54acd85199e75971d2a17c342a5011e1",
+          "reason": "Frozen stage0 checks this unit recv but emits an invalid C Optional[Unit] representation. Oracle check and failed build only; retain the unit payload lowering boundary.",
+          "reference_execution": "check only; no build or run"
+        },
+        {
+          "id": "channels79_unsupported_receiver_move",
+          "file": "channels79/unsupported_receiver_move.yv",
+          "kind": "unsupported",
+          "diagnostic": "U0001",
+          "source_sha256": "06b4945f0b2c2ff4a4a8bfedbc486ba3f44648b29a551241b4819644b7e8f224",
+          "reason": "Frozen stage0 accepts a send argument that destroys the receiver before send executes. Oracle check only; retain a safe receiver ownership boundary.",
+          "reference_execution": "check only; no build or run"
+        },
+        {
+          "id": "channels79_unsupported_receiver_arc_move",
+          "file": "channels79/unsupported_receiver_arc_move.yv",
+          "kind": "unsupported",
+          "diagnostic": "U0001",
+          "source_sha256": "649be20d2e271ad91560099f31cc3caa30d91a4c327e961345f480bcd5344597",
+          "reason": "Frozen stage0 accepts a send argument that destroys the receiver before send executes. Oracle check only; retain a safe receiver ownership boundary.",
+          "reference_execution": "check only; no build or run"
+        },
+        {
+          "id": "channels79_unsupported_result_clone",
+          "file": "channels79/unsupported_result_clone.yv",
+          "kind": "shared_unsupported",
+          "diagnostic": "U0001",
+          "source_sha256": "6a4490bb464eca64692b5e756c43020ef819a9dcd4985e9b8ff77009e31141d1",
+          "reason": "Frozen stage0 does not support clone() on the send Result. This is distinct from the E0010 rejection of clone() on inferred SendError itself.",
+          "reference_execution": "check rejects U0001; no build or run"
+        },
+        {
+          "id": "channels79_unsupported_unit_send_call",
+          "file": "channels79/unsupported_unit_send_call.yv",
+          "kind": "unsupported",
+          "diagnostic": "U0001",
+          "source_sha256": "b315ebe3e0b8c2b714d60866347e504e613f0318baa24a3b805b03d8ca39354d",
+          "reason": "Frozen stage0 accepts a unit-returning call as Channel[()] payload but emits invalid void C; retain the unit payload lowering boundary. This oracle is check/emit only.",
+          "reference_execution": "check only; no build or run"
+        },
+        {
+          "id": "channels79_unsupported_receiver_replace",
+          "file": "channels79/unsupported_receiver_replace.yv",
+          "kind": "unsupported",
+          "diagnostic": "U0001",
+          "source_sha256": "57d36cc3f8e35713cb10e76f4997018e941d59ac5d68dab74155c5ec4f7bc2a6",
+          "reason": "Frozen stage0 accepts a send argument that can destroy the receiver queue before send executes. Oracle check only; retain a safe receiver ownership boundary.",
+          "reference_execution": "check only; no build or run"
+        },
+        {
+          "id": "channels79_unsupported_receiver_index_move",
+          "file": "channels79/unsupported_receiver_index_move.yv",
+          "kind": "unsupported",
+          "diagnostic": "U0001",
+          "source_sha256": "be0aa87a8b834f0a0083c692a42fb3b6045aa4bfd8ae178488dc95e94250f58a",
+          "reason": "Frozen stage0 accepts a send argument that can destroy the receiver queue before send executes. Oracle check only; retain a safe receiver ownership boundary.",
+          "reference_execution": "check only; no build or run"
+        }
+      ],
+      "cases": [
+        {
+          "id": "channels79_run_fifo_capacity",
+          "file": "channels79/run_fifo_capacity.yv",
+          "source_sha256": "b21511f68586eb32f7a190be0036dead03ab5a61b6c420792f5c6693b0498f92",
+          "batch": "channels79",
+          "kind": "run",
+          "stdout": "1\n2\n3\n4\n-1\n1\n"
+        },
+        {
+          "id": "channels79_run_owned_workers",
+          "file": "channels79/run_owned_workers.yv",
+          "source_sha256": "0a9b037388de01d6e75a9916d4d60ffa60fa5c8c0c6795e54819257349bf91a3",
+          "batch": "channels79",
+          "kind": "run",
+          "stdout": "130\n"
+        },
+        {
+          "id": "channels79_run_clone_queue_drop",
+          "file": "channels79/run_clone_queue_drop.yv",
+          "source_sha256": "3f2ee199360bb76b07a290476b4faddf0e52968cc3dd4fd970405fd669ab034b",
+          "batch": "channels79",
+          "kind": "run",
+          "stdout": "clone dropped\nstill queued\ndrop 1\ndrop 2\ndone\n"
+        },
+        {
+          "id": "channels79_run_closed_return",
+          "file": "channels79/run_closed_return.yv",
+          "source_sha256": "846b1c6678d68adc3aeeb17f54871b35c5aee5ee0cd26e2c01fa7f7b48da46ff",
+          "batch": "channels79",
+          "kind": "run",
+          "stdout": "taken returned\ntrue\n"
+        },
+        {
+          "id": "channels79_run_discard_send_result",
+          "file": "channels79/run_discard_send_result.yv",
+          "source_sha256": "ff828a39085f80d3e4eac263eb5094fafa53af6cf53ef73399f8bcda5e317f87",
+          "batch": "channels79",
+          "kind": "run",
+          "stdout": "drop 2\nqueued\ndrop 1\ndone\n"
+        },
+        {
+          "id": "channels79_run_recv_owned_transfer",
+          "file": "channels79/run_recv_owned_transfer.yv",
+          "source_sha256": "14cbffd2b5eb2dadf43238827975904ac74c2227513b3575bce6d16fd6a06d34",
+          "batch": "channels79",
+          "kind": "run",
+          "stdout": "a 2\ntrue\n"
+        },
+        {
+          "id": "channels79_run_partial_queue_drop",
+          "file": "channels79/run_partial_queue_drop.yv",
+          "source_sha256": "68656af6243d4fcacb7503fef781bcd71e0ff7b80fadb5c6555e258744c4fe1f",
+          "batch": "channels79",
+          "kind": "run",
+          "stdout": "received 1\ndrop 1\nremaining\ndrop 2\ndrop 3\ndone\n"
+        },
+        {
+          "id": "channels79_run_close_full_senders",
+          "file": "channels79/run_close_full_senders.yv",
+          "source_sha256": "63d58426bf4c96bacec6c27f5a7aefa6d88021a8cb4133682ee906a43105a442",
+          "batch": "channels79",
+          "kind": "run",
+          "stdout": "6\n9\n-1\n"
+        },
+        {
+          "id": "channels79_run_close_empty_receivers",
+          "file": "channels79/run_close_empty_receivers.yv",
+          "source_sha256": "ff99dd9082e178c5400c03606c01a85619f577daa6e5f45050bbe603bf914441",
+          "batch": "channels79",
+          "kind": "run",
+          "stdout": "27\n"
+        },
+        {
+          "id": "channels79_run_multiple_producers",
+          "file": "channels79/run_multiple_producers.yv",
+          "source_sha256": "2b22fe73ab7bbd559e65e675bf1b33dffb467c6a60ecb877cfdb35f2b74871d7",
+          "batch": "channels79",
+          "kind": "run",
+          "stdout": "10 70\n"
+        },
+        {
+          "id": "channels79_run_nested_channel",
+          "file": "channels79/run_nested_channel.yv",
+          "source_sha256": "d3cd7c8e504a03acc03090c2c0754df2ebcdf0f27f38a19df836e95b917e74d7",
+          "batch": "channels79",
+          "kind": "run",
+          "stdout": "nested\nreturned channel\n"
+        },
+        {
+          "id": "channels79_run_borrow_arc_receivers",
+          "file": "channels79/run_borrow_arc_receivers.yv",
+          "source_sha256": "8dfe25f25b37d0ec4cdc04af388bab7d63cf271971fee7cd9581040d2d51018b",
+          "batch": "channels79",
+          "kind": "run",
+          "stdout": "borrowed\n7\ntrue\n"
+        },
+        {
+          "id": "channels79_run_generic_channel",
+          "file": "channels79/run_generic_channel.yv",
+          "source_sha256": "52323ec6bc3d9c7a603ea4b59148384648b6f9c92c5eb6c018887fca62d0a73f",
+          "batch": "channels79",
+          "kind": "run",
+          "stdout": "generic\n8\n"
+        },
+        {
+          "id": "channels79_reject_send_error_clone",
+          "file": "channels79/reject_send_error_clone.yv",
+          "source_sha256": "d21cbf2b4528bb68929a8f79eb1612cd044fc21327c65c0a72a71ad911cd8dbf",
+          "batch": "channels79",
+          "kind": "reject",
+          "diagnostic": "E0010",
+          "reference_diagnostic": "E0010"
+        },
+        {
+          "id": "channels79_run_owned_tuple",
+          "file": "channels79/run_owned_tuple.yv",
+          "source_sha256": "dc35f4e7aed12831df36889fcd9940379f65ded7d5fef5c5904f85221fc5e0f4",
+          "batch": "channels79",
+          "kind": "run",
+          "stdout": "tuple 4\nclosed 5\n"
+        },
+        {
+          "id": "channels79_run_early_exit_cleanup",
+          "file": "channels79/run_early_exit_cleanup.yv",
+          "source_sha256": "7e5022195dc2b0cf1849353f363d26dc2fe477523bcf166b6d0f7506eeec4489",
+          "batch": "channels79",
+          "kind": "run",
+          "stdout": "drop 1\n3\ndrop 1\n7\n"
+        },
+        {
+          "id": "channels79_run_temporary_receiver_try",
+          "file": "channels79/run_temporary_receiver_try.yv",
+          "source_sha256": "4e955e6e79214df461d12b02b408d647ab9397e35bbc7dd21f7204c5fb81b5f8",
+          "batch": "channels79",
+          "kind": "run",
+          "stdout": "drop 1\n5\n"
+        },
+        {
+          "id": "channels79_run_temporary_recv",
+          "file": "channels79/run_temporary_recv.yv",
+          "source_sha256": "2159dc5c0a4dd206c59b09577bd3a89049ecc8a0204fc6bcc6fa1b0537fba83a",
+          "batch": "channels79",
+          "kind": "run",
+          "stdout": "temporary\n"
+        },
+        {
+          "id": "channels79_run_callback_channel",
+          "file": "channels79/run_callback_channel.yv",
+          "source_sha256": "439337858034922108297100ebe59d93b80867ed22e790652548dee58f70b425",
+          "batch": "channels79",
+          "kind": "run",
+          "stdout": "7\n1\n8\n"
+        },
+        {
+          "id": "channels79_run_id_phantom",
+          "file": "channels79/run_id_phantom.yv",
+          "source_sha256": "dbcdd654fc5e941a138a908f2b853d1a8ea085a8740bd8f184ffd93b58fdf533",
+          "batch": "channels79",
+          "kind": "run",
+          "stdout": "true\n"
+        },
+        {
+          "id": "channels79_run_loop_cleanup",
+          "file": "channels79/run_loop_cleanup.yv",
+          "source_sha256": "96c71796b28e6e9ad2dfe7492fe78eaf7dd0769fa5f94d445a8f0d694c3010d8",
+          "batch": "channels79",
+          "kind": "run",
+          "stdout": "drop 0\ndrop 1\ndrop 2\ndone\n"
+        },
+        {
+          "id": "channels79_run_module_channel",
+          "file": "channels79/run_module_channel.yv",
+          "source_sha256": "acdcbeb90ab5bd4073c29eb7b2b39c915720730e5d9b3137dc9dd612718f60c3",
+          "batch": "channels79",
+          "kind": "run",
+          "stdout": "module\n"
+        },
+        {
+          "id": "channels79_panic_capacity_zero",
+          "file": "channels79/panic_capacity_zero.yv",
+          "source_sha256": "3299085522dad3a5d1f8e2b477981bd02d15988cc70f26052518732ba73f4641",
+          "batch": "channels79",
+          "kind": "panic",
+          "stdout": "",
+          "panic": "P-CHANNEL-CAP"
+        },
+        {
+          "id": "channels79_panic_capacity_negative",
+          "file": "channels79/panic_capacity_negative.yv",
+          "source_sha256": "4a56342b402f4ab9deda5c499b2458793f3366f670a8519a2ce07241b6380418",
+          "batch": "channels79",
+          "kind": "panic",
+          "stdout": "",
+          "panic": "P-CHANNEL-CAP"
+        },
+        {
+          "id": "channels79_panic_capacity_overflow",
+          "file": "channels79/panic_capacity_overflow.yv",
+          "source_sha256": "f6d24703fe69e9250c62363c1fcaff347cdf3fb2396e5ee565b2b4f6a030455d",
+          "batch": "channels79",
+          "kind": "panic",
+          "stdout": "",
+          "panic": "P-CAPACITY"
+        },
+        {
+          "id": "channels79_reject_missing_capacity",
+          "file": "channels79/reject_missing_capacity.yv",
+          "source_sha256": "06af1339e9d49a15a58e0b5682262e0967b004f33425f827b0ec097fbe4e0dc6",
+          "batch": "channels79",
+          "kind": "reject",
+          "diagnostic": "E0001",
+          "reference_diagnostic": "E0001"
+        },
+        {
+          "id": "channels79_reject_duplicate_capacity",
+          "file": "channels79/reject_duplicate_capacity.yv",
+          "source_sha256": "77d4995b600b02102f4a2c33994e65b6b9a6b756dd7bd145f102f88f5b6990a8",
+          "batch": "channels79",
+          "kind": "reject",
+          "diagnostic": "E0001",
+          "reference_diagnostic": "E0001"
+        },
+        {
+          "id": "channels79_reject_unknown_field",
+          "file": "channels79/reject_unknown_field.yv",
+          "source_sha256": "a0f225bb8351381d7294a5bd80dcc159de86654684b64f6873117bfc85becb6a",
+          "batch": "channels79",
+          "kind": "reject",
+          "diagnostic": "E0001",
+          "reference_diagnostic": "E0001"
+        },
+        {
+          "id": "channels79_reject_capacity_type",
+          "file": "channels79/reject_capacity_type.yv",
+          "source_sha256": "b238679fcc39a35ffa9fec2aab4890deef29fe4ec330511f6d8956256ed48c04",
+          "batch": "channels79",
+          "kind": "reject",
+          "diagnostic": "E0001",
+          "reference_diagnostic": "E0001"
+        },
+        {
+          "id": "channels79_reject_missing_import",
+          "file": "channels79/reject_missing_import.yv",
+          "source_sha256": "8d6d52bfae57afda2851fb69a9257a880bbe95f4a7d76e3a81b3c5401516325c",
+          "batch": "channels79",
+          "kind": "reject",
+          "diagnostic": "E0010",
+          "reference_diagnostic": "E0010"
+        },
+        {
+          "id": "channels79_reject_empty_type_args",
+          "file": "channels79/reject_empty_type_args.yv",
+          "source_sha256": "6ef2f2065d26683d35bfa0b860c659cb0981f67f9f4c37bdaac29594819a5ccf",
+          "batch": "channels79",
+          "kind": "reject",
+          "diagnostic": "E0020",
+          "reference_diagnostic": "E0020"
+        },
+        {
+          "id": "channels79_reject_type_arity",
+          "file": "channels79/reject_type_arity.yv",
+          "source_sha256": "8579592ec2be4d1429a65e7971adb45d5f2a14f94f7cebea51691b4a8085ce0b",
+          "batch": "channels79",
+          "kind": "reject",
+          "diagnostic": "E0001",
+          "reference_diagnostic": "E0001"
+        },
+        {
+          "id": "channels79_reject_send_type",
+          "file": "channels79/reject_send_type.yv",
+          "source_sha256": "70e031ba7b1c8931781c2e64a05168e50bf18545194d5b5531bc14a0d0c6bcf4",
+          "batch": "channels79",
+          "kind": "reject",
+          "diagnostic": "E0001",
+          "reference_diagnostic": "E0001"
+        },
+        {
+          "id": "channels79_reject_send_no_argument",
+          "file": "channels79/reject_send_no_argument.yv",
+          "source_sha256": "3f9a6d23833135f363e1c37e28d5557ac4391372b035ecc359c5d0716a832675",
+          "batch": "channels79",
+          "kind": "reject",
+          "diagnostic": "E0012",
+          "reference_diagnostic": "E0012"
+        },
+        {
+          "id": "channels79_reject_send_extra_argument",
+          "file": "channels79/reject_send_extra_argument.yv",
+          "source_sha256": "b598e9dd5c6d3379414e5fea629acaffc8cb0c2479e2af2b30e2f2ba6f5771ac",
+          "batch": "channels79",
+          "kind": "reject",
+          "diagnostic": "E0012",
+          "reference_diagnostic": "E0012"
+        },
+        {
+          "id": "channels79_reject_recv_argument",
+          "file": "channels79/reject_recv_argument.yv",
+          "source_sha256": "dc837eb7fa32e4cfea8a58bb72b312ce598ad6b9515b3b157e4cc3fed536deea",
+          "batch": "channels79",
+          "kind": "reject",
+          "diagnostic": "E0012",
+          "reference_diagnostic": "E0012"
+        },
+        {
+          "id": "channels79_reject_close_argument",
+          "file": "channels79/reject_close_argument.yv",
+          "source_sha256": "bde33454f561a20506cfcb930bf95d13276cd035815fc434c842048882ad5dd7",
+          "batch": "channels79",
+          "kind": "reject",
+          "diagnostic": "E0012",
+          "reference_diagnostic": "E0012"
+        },
+        {
+          "id": "channels79_reject_unhandled_send",
+          "file": "channels79/reject_unhandled_send.yv",
+          "source_sha256": "4a674335184781ea26f39126fc07b04d24ca932ca89691e6f2a23d92e6c710df",
+          "batch": "channels79",
+          "kind": "reject",
+          "diagnostic": "E0001",
+          "reference_diagnostic": "E0001"
+        },
+        {
+          "id": "channels79_reject_moved_payload",
+          "file": "channels79/reject_moved_payload.yv",
+          "source_sha256": "5a6aa08b9e22446e4e139dc6d38b4ec67c0d28c259d312931747af23e32684ba",
+          "batch": "channels79",
+          "kind": "reject",
+          "diagnostic": "E0402",
+          "reference_diagnostic": "E0402"
+        },
+        {
+          "id": "channels79_reject_borrowed_payload",
+          "file": "channels79/reject_borrowed_payload.yv",
+          "source_sha256": "caba7090451d0fde2f804bba28a575dc88343add931841a6d2ef692fe4108d11",
+          "batch": "channels79",
+          "kind": "reject",
+          "diagnostic": "E0401",
+          "reference_diagnostic": "E0401"
+        },
+        {
+          "id": "channels79_reject_moved_handle",
+          "file": "channels79/reject_moved_handle.yv",
+          "source_sha256": "0910e3d33c87ed4aa93d20bbb0b7f44cc48aa335267be484cd2ca4a3aff3fe4c",
+          "batch": "channels79",
+          "kind": "reject",
+          "diagnostic": "E0402",
+          "reference_diagnostic": "E0402"
+        },
+        {
+          "id": "channels79_reject_non_send_rc",
+          "file": "channels79/reject_non_send_rc.yv",
+          "source_sha256": "2bbed35148ac38037bc1cc6ed8d561552c57631a3a42508826fc7bcc44bc4e84",
+          "batch": "channels79",
+          "kind": "reject",
+          "diagnostic": "E0701",
+          "reference_diagnostic": "E0701"
+        },
+        {
+          "id": "channels79_reject_nested_non_send",
+          "file": "channels79/reject_nested_non_send.yv",
+          "source_sha256": "d8979d87d4e3c5c372ff483130bc538f1737ecbbceaf1edc91da0249abd39173",
+          "batch": "channels79",
+          "kind": "reject",
+          "diagnostic": "E0701",
+          "reference_diagnostic": "E0701"
+        },
+        {
+          "id": "channels79_reject_text_payload",
+          "file": "channels79/reject_text_payload.yv",
+          "source_sha256": "6748eaa330fddf449a2cc0a1616cb243f86f37343451c87ce7a0eb900f57bfce",
+          "batch": "channels79",
+          "kind": "reject",
+          "diagnostic": "E0704",
+          "reference_diagnostic": "E0704"
+        },
+        {
+          "id": "channels79_reject_borrowed_vector_payload",
+          "file": "channels79/reject_borrowed_vector_payload.yv",
+          "source_sha256": "e260ca5d2795cff952ac03cee48b3bb9996b63fa94a14bd60139c229f660bc3e",
+          "batch": "channels79",
+          "kind": "reject",
+          "diagnostic": "E0704",
+          "reference_diagnostic": "E0704"
+        },
+        {
+          "id": "channels79_reject_reference_payload",
+          "file": "channels79/reject_reference_payload.yv",
+          "source_sha256": "4c520bb49a45af36b33823a597f370b213681eaa8d934d7514125f48066bc37c",
+          "batch": "channels79",
+          "kind": "reject",
+          "diagnostic": "E0704",
+          "reference_diagnostic": "E0704"
+        },
+        {
+          "id": "channels79_reject_optional_borrow_payload",
+          "file": "channels79/reject_optional_borrow_payload.yv",
+          "source_sha256": "b6dcbdb18f9c34de615f7e25c26dae073dc284a51b4199e2019cd3228b41b326",
+          "batch": "channels79",
+          "kind": "reject",
+          "diagnostic": "E0704",
+          "reference_diagnostic": "E0704"
+        },
+        {
+          "id": "channels79_reject_map_text_key_payload",
+          "file": "channels79/reject_map_text_key_payload.yv",
+          "source_sha256": "1edaa314269996eb0506bdbbfc6382dbb4238afb8a483006c2cc0cb8ac25b805",
+          "batch": "channels79",
+          "kind": "reject",
+          "diagnostic": "E0704",
+          "reference_diagnostic": "E0704"
+        },
+        {
+          "id": "channels79_reject_guard_payload",
+          "file": "channels79/reject_guard_payload.yv",
+          "source_sha256": "0c95062da221d86d5104be45c7a756eaf3ae09537439c3d88db055587d9202a5",
+          "batch": "channels79",
+          "kind": "reject",
+          "diagnostic": "E0704",
+          "reference_diagnostic": "E0704"
+        },
+        {
+          "id": "channels79_reject_complete_type_identity",
+          "file": "channels79/reject_complete_type_identity.yv",
+          "source_sha256": "b2dbc91950ec87cf1c3e92ff3cda3ed561266c0d569b95b50a0f5a096da33225",
+          "batch": "channels79",
+          "kind": "reject",
+          "diagnostic": "E0001",
+          "reference_diagnostic": "E0001"
+        },
+        {
+          "id": "channels79_reject_unit_send",
+          "file": "channels79/reject_unit_send.yv",
+          "source_sha256": "7607950cc213331f808c277e5592de3b240e26f82a9b826ae4ae4c9ba35fc43c",
+          "batch": "channels79",
+          "kind": "reject",
+          "diagnostic": "E0001",
+          "reference_diagnostic": "E0001"
+        },
+        {
+          "id": "channels79_reject_module_import_scope",
+          "file": "channels79/reject_module_import_scope.yv",
+          "source_sha256": "fb02d8f9787fe7c2a12d2894fbd01ccac1313c5b75177e7dc74cf0a60b3d3601",
+          "batch": "channels79",
+          "kind": "reject",
+          "diagnostic": "E0010",
+          "reference_diagnostic": "E0010"
+        },
+        {
+          "id": "channels79_unsupported_nested_heap",
+          "file": "channels79/unsupported_nested_heap.yv",
+          "source_sha256": "c4f9f579d7394fdc12ffbc1269c4924deb2c5440b1ae2b96f6b345e3c595fcbe",
+          "batch": "channels79",
+          "kind": "shared_unsupported",
+          "diagnostic": "U0001",
+          "reference_diagnostic": "U0001",
+          "reason": "Frozen stage0 rejects Channel construction with any nested Heap because the saved comparator capture environment has no Send capability proof."
+        },
+        {
+          "id": "channels79_unsupported_send_error_annotation",
+          "file": "channels79/unsupported_send_error_annotation.yv",
+          "source_sha256": "2e00bc64bf32873da4b457c0245d7030b1f4fdc894b01e982e541ed05fbaa7dc",
+          "batch": "channels79",
+          "kind": "shared_unsupported",
+          "diagnostic": "U0001",
+          "reference_diagnostic": "U0001",
+          "reason": "Frozen stage0 keeps explicit SendError[T] source annotations unsupported; send-inferred error values and Closed patterns are supported separately."
+        },
+        {
+          "id": "channels79_unsupported_unit_recv",
+          "file": "channels79/unsupported_unit_recv.yv",
+          "source_sha256": "a6260e162bd530f47c7fb99de33bc71d54acd85199e75971d2a17c342a5011e1",
+          "batch": "channels79",
+          "kind": "unsupported",
+          "diagnostic": "U0001",
+          "reason": "Frozen stage0 checks this unit recv but emits an invalid C Optional[Unit] representation. Oracle check and failed build only; retain the unit payload lowering boundary."
+        },
+        {
+          "id": "channels79_unsupported_receiver_move",
+          "file": "channels79/unsupported_receiver_move.yv",
+          "source_sha256": "06b4945f0b2c2ff4a4a8bfedbc486ba3f44648b29a551241b4819644b7e8f224",
+          "batch": "channels79",
+          "kind": "unsupported",
+          "diagnostic": "U0001",
+          "reason": "Frozen stage0 accepts a send argument that destroys the receiver before send executes. Oracle check only; retain a safe receiver ownership boundary."
+        },
+        {
+          "id": "channels79_unsupported_receiver_arc_move",
+          "file": "channels79/unsupported_receiver_arc_move.yv",
+          "source_sha256": "649be20d2e271ad91560099f31cc3caa30d91a4c327e961345f480bcd5344597",
+          "batch": "channels79",
+          "kind": "unsupported",
+          "diagnostic": "U0001",
+          "reason": "Frozen stage0 accepts a send argument that destroys the receiver before send executes. Oracle check only; retain a safe receiver ownership boundary."
+        },
+        {
+          "id": "channels79_unsupported_result_clone",
+          "file": "channels79/unsupported_result_clone.yv",
+          "batch": "channels79",
+          "kind": "shared_unsupported",
+          "diagnostic": "U0001",
+          "reference_diagnostic": "U0001",
+          "source_sha256": "6a4490bb464eca64692b5e756c43020ef819a9dcd4985e9b8ff77009e31141d1",
+          "reason": "Frozen stage0 does not support clone() on the send Result. This is distinct from the E0010 rejection of clone() on inferred SendError itself."
+        },
+        {
+          "id": "channels79_unsupported_unit_send_call",
+          "file": "channels79/unsupported_unit_send_call.yv",
+          "batch": "channels79",
+          "kind": "unsupported",
+          "diagnostic": "U0001",
+          "reason": "Frozen stage0 accepts a unit-returning call as Channel[()] payload but emits invalid void C; retain the unit payload lowering boundary. This oracle is check/emit only.",
+          "source_sha256": "b315ebe3e0b8c2b714d60866347e504e613f0318baa24a3b805b03d8ca39354d"
+        },
+        {
+          "id": "channels79_unsupported_receiver_replace",
+          "file": "channels79/unsupported_receiver_replace.yv",
+          "batch": "channels79",
+          "kind": "unsupported",
+          "diagnostic": "U0001",
+          "reason": "Frozen stage0 accepts a send argument that can destroy the receiver queue before send executes. Oracle check only; retain a safe receiver ownership boundary.",
+          "source_sha256": "57d36cc3f8e35713cb10e76f4997018e941d59ac5d68dab74155c5ec4f7bc2a6"
+        },
+        {
+          "id": "channels79_unsupported_receiver_index_move",
+          "file": "channels79/unsupported_receiver_index_move.yv",
+          "batch": "channels79",
+          "kind": "unsupported",
+          "diagnostic": "U0001",
+          "reason": "Frozen stage0 accepts a send argument that can destroy the receiver queue before send executes. Oracle check only; retain a safe receiver ownership boundary.",
+          "source_sha256": "be0aa87a8b834f0a0083c692a42fb3b6045aa4bfd8ae178488dc95e94250f58a"
+        },
+        {
+          "id": "channels79_reject_receiver_reference_replace",
+          "file": "channels79/reject_receiver_reference_replace.yv",
+          "batch": "channels79",
+          "source_sha256": "0ef549515fcaef180c80606ffddf60544dc570200ae208bb9d14372c91f9134f",
+          "kind": "reject",
+          "diagnostic": "E0403",
+          "reference_diagnostic": "E0403"
+        },
+        {
+          "id": "channels79_reject_receiver_ref_move",
+          "file": "channels79/reject_receiver_ref_move.yv",
+          "batch": "channels79",
+          "source_sha256": "ed6f1fc8d96244a801fd50f3e3e629614978cbe271fcae3cb59455ec824808b5",
+          "kind": "reject",
+          "diagnostic": "E0102",
+          "reference_diagnostic": "E0102"
+        },
+        {
+          "id": "channels79_run_error_vec_clone",
+          "file": "channels79/run_error_vec_clone.yv",
+          "batch": "channels79",
+          "source_sha256": "a71fb0286ffc56218cbf3183e34e8cc1f0f8c9a11055eff7e429424dcc28b9d4",
+          "kind": "run",
+          "stdout": "copy\ncopy\n"
+        }
+      ],
+      "helpers": [
+        {
+          "file": "channels79/channels79_without_sync.yv",
+          "source_sha256": "576ca808048d0b75b19e7d605769f1f1aa624fbc8f2128a0f06168b2285a889b"
+        },
+        {
+          "file": "channels79/channels79_worker.yv",
+          "source_sha256": "58beb1d3d585a6a5165bf2ebfb340e5c25afb9eece76f97544ba0b81d611b8d7"
+        }
+      ],
+      "oracle": {
+        "report": "compiler/target/channels79-contracts/oracle-final-contracts.json",
+        "report_sha256": "8821f48c3ee9bcf613c74b152ed4b730f907014a8cc13a4b16489d20830f8329",
+        "compiler_sha256": "f07a630f14ef9896a3c6c6195deb921a0b48293ac0ae1280b2ee7e106cab3c01",
+        "total": 64,
+        "passed": 64,
+        "failed": 0
+      },
+      "candidate": {
+        "report": "compiler/target/channels79-contracts/candidate-final-contracts.json",
+        "report_sha256": "10fcb68defa9cd3a0ee6d4de9a6e9cf39bc66ba9005d103f74573c7925b024af",
+        "compiler": "/data1/workspace/github/workspace/yavo/compiler/target/channels79-codegen/yavo-selfhost-v3",
+        "compiler_sha256": "ab46f4a3eb358ccd8247ddccc195f868deb2b5b81e187d3d8d57f314f6c52af0",
+        "total": 64,
+        "passed": 64,
+        "failed": 0
+      },
+      "calibration": {
+        "authoring_corrections": [
+          {
+            "cases": [
+              "run_closed_return",
+              "run_recv_owned_transfer",
+              "run_borrow_arc_receivers"
+            ],
+            "frozen_result": "E0001 for uncontextualized none comparison",
+            "resolution": "Use if-let to test empty recv; no expected runtime output changed."
+          },
+          {
+            "cases": [
+              "run_id_phantom"
+            ],
+            "frozen_result": "U0001 for incorrect Arena.insert draft API",
+            "resolution": "Use the frozen Arena.add API."
+          },
+          {
+            "cases": [
+              "unsupported_result_clone"
+            ],
+            "frozen_result": "U0001 for clone() on send Result",
+            "resolution": "Preserve the exact probed source as shared_unsupported."
+          },
+          {
+            "cases": [
+              "reject_send_error_clone"
+            ],
+            "frozen_result": "E0010: inferred SendError has no clone method",
+            "resolution": "Preserve the exact probed source as reject; separately verify structural clone through Vec."
+          }
+        ],
+        "candidate_defects": [
+          {
+            "evidence": "compiler/target/channels79-contracts/candidate-v2-contracts.json",
+            "passed": 59,
+            "failed": 2,
+            "cases": [
+              "reject_unit_send",
+              "reject_send_error_clone"
+            ],
+            "result": "U0001 instead of frozen E0001/E0010; corrected in final candidate."
+          },
+          {
+            "evidence": "compiler/target/channels79-codegen/receiver-reference-check-only.json",
+            "cases": [
+              "reject_receiver_reference_replace",
+              "reject_receiver_ref_move"
+            ],
+            "result": "Receiver guards previously returned U0001 before frozen E0403/E0102; corrected and covered in final candidate."
+          }
+        ],
+        "safe_preserved_boundaries": [
+          {
+            "evidence": "compiler/target/channels79-contracts/unit-oracle-corrected.json",
+            "cases": [
+              "unsupported_unit_recv"
+            ],
+            "result": "Frozen check accepts, C build fails due to void fields/locals; no execution."
+          },
+          {
+            "evidence": "compiler/target/channels79-contracts/unit-send-call-emit-oracle.json",
+            "cases": [
+              "unsupported_unit_send_call"
+            ],
+            "result": "Frozen check/emit accepts and emits an invalid void temporary; no build or execution."
+          },
+          {
+            "evidence": "compiler/target/channels79-codegen/receiver-oracle.json",
+            "cases": [
+              "unsupported_receiver_move",
+              "unsupported_receiver_arc_move"
+            ],
+            "result": "Frozen checks accept argument evaluation that destroys the channel receiver before send; no build or execution."
+          },
+          {
+            "evidence": "compiler/target/channels79-codegen/receiver-extra-check-only.json",
+            "cases": [
+              "unsupported_receiver_replace",
+              "unsupported_receiver_index_move"
+            ],
+            "result": "Frozen checks accept receiver replacement or indexed receiver owner destruction before send; no build or execution."
+          }
+        ]
+      },
+      "concurrency_assertions": "No sleeps or producer scheduling order assumptions. Ready channels establish arrival before close; full/empty close cases assert returned values, queue state, termination and all participants completing. They do not claim that every worker entered a condition wait before close.",
+      "old_manifest_policy": "All 2095 prior cases and all pre-existing fixture bytes are unchanged; this batch has no source-identical promotions."
+    },
+    "registration_audit": {
+      "schema": "yavo-channels79-registration-audit/1",
+      "baseline_commit": "b8e9c8cc844123ac6b45ad02c253a2fc0261eda9",
+      "old_case_count": 2095,
+      "new_case_count": 64,
+      "manifest_case_count": 2159,
+      "changed_old_cases": [],
+      "promotions": [],
+      "old_fixture_files_checked": 2410,
+      "changed_old_fixture_files": [],
+      "old_channel_case_matches": [],
+      "channels79_source_hashes_match": true,
+      "helper_sources": [
+        {
+          "file": "channels79/channels79_without_sync.yv",
+          "source_sha256": "576ca808048d0b75b19e7d605769f1f1aa624fbc8f2128a0f06168b2285a889b"
+        },
+        {
+          "file": "channels79/channels79_worker.yv",
+          "source_sha256": "58beb1d3d585a6a5165bf2ebfb340e5c25afb9eece76f97544ba0b81d611b8d7"
+        }
+      ],
+      "kinds": {
+        "run": 22,
+        "reject": 30,
+        "panic": 3,
+        "shared_unsupported": 3,
+        "unsupported": 6
+      },
+      "retained_boundaries": [
+        {
+          "id": "channels79_unsupported_nested_heap",
+          "file": "channels79/unsupported_nested_heap.yv",
+          "kind": "shared_unsupported",
+          "diagnostic": "U0001",
+          "source_sha256": "c4f9f579d7394fdc12ffbc1269c4924deb2c5440b1ae2b96f6b345e3c595fcbe",
+          "reason": "Frozen stage0 rejects Channel construction with any nested Heap because the saved comparator capture environment has no Send capability proof.",
+          "reference_execution": "check rejects U0001; no build or run"
+        },
+        {
+          "id": "channels79_unsupported_send_error_annotation",
+          "file": "channels79/unsupported_send_error_annotation.yv",
+          "kind": "shared_unsupported",
+          "diagnostic": "U0001",
+          "source_sha256": "2e00bc64bf32873da4b457c0245d7030b1f4fdc894b01e982e541ed05fbaa7dc",
+          "reason": "Frozen stage0 keeps explicit SendError[T] source annotations unsupported; send-inferred error values and Closed patterns are supported separately.",
+          "reference_execution": "check rejects U0001; no build or run"
+        },
+        {
+          "id": "channels79_unsupported_unit_recv",
+          "file": "channels79/unsupported_unit_recv.yv",
+          "kind": "unsupported",
+          "diagnostic": "U0001",
+          "source_sha256": "a6260e162bd530f47c7fb99de33bc71d54acd85199e75971d2a17c342a5011e1",
+          "reason": "Frozen stage0 checks this unit recv but emits an invalid C Optional[Unit] representation. Oracle check and failed build only; retain the unit payload lowering boundary.",
+          "reference_execution": "check only; no build or run"
+        },
+        {
+          "id": "channels79_unsupported_receiver_move",
+          "file": "channels79/unsupported_receiver_move.yv",
+          "kind": "unsupported",
+          "diagnostic": "U0001",
+          "source_sha256": "06b4945f0b2c2ff4a4a8bfedbc486ba3f44648b29a551241b4819644b7e8f224",
+          "reason": "Frozen stage0 accepts a send argument that destroys the receiver before send executes. Oracle check only; retain a safe receiver ownership boundary.",
+          "reference_execution": "check only; no build or run"
+        },
+        {
+          "id": "channels79_unsupported_receiver_arc_move",
+          "file": "channels79/unsupported_receiver_arc_move.yv",
+          "kind": "unsupported",
+          "diagnostic": "U0001",
+          "source_sha256": "649be20d2e271ad91560099f31cc3caa30d91a4c327e961345f480bcd5344597",
+          "reason": "Frozen stage0 accepts a send argument that destroys the receiver before send executes. Oracle check only; retain a safe receiver ownership boundary.",
+          "reference_execution": "check only; no build or run"
+        },
+        {
+          "id": "channels79_unsupported_result_clone",
+          "file": "channels79/unsupported_result_clone.yv",
+          "kind": "shared_unsupported",
+          "diagnostic": "U0001",
+          "source_sha256": "6a4490bb464eca64692b5e756c43020ef819a9dcd4985e9b8ff77009e31141d1",
+          "reason": "Frozen stage0 does not support clone() on the send Result. This is distinct from the E0010 rejection of clone() on inferred SendError itself.",
+          "reference_execution": "check rejects U0001; no build or run"
+        },
+        {
+          "id": "channels79_unsupported_unit_send_call",
+          "file": "channels79/unsupported_unit_send_call.yv",
+          "kind": "unsupported",
+          "diagnostic": "U0001",
+          "source_sha256": "b315ebe3e0b8c2b714d60866347e504e613f0318baa24a3b805b03d8ca39354d",
+          "reason": "Frozen stage0 accepts a unit-returning call as Channel[()] payload but emits invalid void C; retain the unit payload lowering boundary. This oracle is check/emit only.",
+          "reference_execution": "check only; no build or run"
+        },
+        {
+          "id": "channels79_unsupported_receiver_replace",
+          "file": "channels79/unsupported_receiver_replace.yv",
+          "kind": "unsupported",
+          "diagnostic": "U0001",
+          "source_sha256": "57d36cc3f8e35713cb10e76f4997018e941d59ac5d68dab74155c5ec4f7bc2a6",
+          "reason": "Frozen stage0 accepts a send argument that can destroy the receiver queue before send executes. Oracle check only; retain a safe receiver ownership boundary.",
+          "reference_execution": "check only; no build or run"
+        },
+        {
+          "id": "channels79_unsupported_receiver_index_move",
+          "file": "channels79/unsupported_receiver_index_move.yv",
+          "kind": "unsupported",
+          "diagnostic": "U0001",
+          "source_sha256": "be0aa87a8b834f0a0083c692a42fb3b6045aa4bfd8ae178488dc95e94250f58a",
+          "reason": "Frozen stage0 accepts a send argument that can destroy the receiver queue before send executes. Oracle check only; retain a safe receiver ownership boundary.",
+          "reference_execution": "check only; no build or run"
+        }
+      ],
+      "manifest_sha256": "41e3ab91a7492287387faea57464cb12f27e5a79c1dc7b7e40de2f83d51b359d",
+      "candidate_compiler": "/data1/workspace/github/workspace/yavo/compiler/target/channels79-codegen/yavo-selfhost-v3",
+      "candidate_compiler_sha256": "ab46f4a3eb358ccd8247ddccc195f868deb2b5b81e187d3d8d57f314f6c52af0",
+      "oracle_compiler_sha256": "f07a630f14ef9896a3c6c6195deb921a0b48293ac0ae1280b2ee7e106cab3c01",
+      "oracle_final_report": "compiler/target/channels79-contracts/oracle-final-contracts.json",
+      "oracle_final_report_sha256": "8821f48c3ee9bcf613c74b152ed4b730f907014a8cc13a4b16489d20830f8329",
+      "candidate_final_report": "compiler/target/channels79-contracts/candidate-final-contracts.json",
+      "candidate_final_report_sha256": "10fcb68defa9cd3a0ee6d4de9a6e9cf39bc66ba9005d103f74573c7925b024af",
+      "contracts_report_sha256": "247b65b8ad1090f5f9dc073271b402a400ac82c37dcb35f8e78175e8c6d7bb15",
+      "passed": true
+    }
+  },
+  "core": {
+    "status": "passed",
+    "passed": 151,
+    "failed": 0,
+    "total": 151,
+    "checks_passed": 13,
+    "checks_failed": 0,
+    "checks_skipped": 0,
+    "achieved": "self-hosted-fixed-point",
+    "case_counts": {
+      "panic": 13,
+      "reject": 47,
+      "run": 80,
+      "shared_unsupported": 5,
+      "unsupported": 6
+    },
+    "receipt": {
+      "path": "compiler/target/ci/channels79/receipt.json",
+      "bytes": 2178891,
+      "sha256": "488710808322de50be25a3d2c70d686cee5e2053add81dee5fee550cff29e6f5"
+    },
+    "inputs_unchanged": true
+  },
+  "original_corpus": {
+    "diff": {
+      "schema": "yavo-original-corpus-differential/1",
+      "old_compiler": "/data1/workspace/github/workspace/yavo/compiler/target/ci/threads78/run-b0edzrly/stages/stage2/yavo-selfhost",
+      "old_sha256": "7e3ad37cdaab1fe57f30723734da50b5c8bab7c8f76ac52a16a62f197b257aab",
+      "new_compiler": "/data1/workspace/github/workspace/yavo/compiler/target/ci/channels79/run-1s7_lslw/stages/stage2/yavo-selfhost",
+      "new_sha256": "20b2e1175091d00244e3f92b17e4cf5940926283257ff332dcd53490a706d78e",
+      "programs": 622,
+      "accepted_by_old": 379,
+      "accepted_by_new": 390,
+      "regressions": [],
+      "regression_count": 0,
+      "changed_rejections": [
+        "compiler/tests/p0/errors_channels.yv",
+        "history/v0.4/yavo-tests/concurrency/T-P5.yv",
+        "history/v0.5/yavo-tests/concurrency/T-P5.yv",
+        "yavo-tests/concurrency/T-P5.yv"
+      ],
+      "changed_rejection_count": 4,
+      "newly_accepted": [
+        "compiler/tests/p0/panic_channel_cap.yv",
+        "compiler/tests/p0/run_channels.yv",
+        "experiments/coldstart-2026-11-21/yavo/T10.yv",
+        "experiments/coldstart-2026-11-21-r4/yavo/T10.yv",
+        "history/v0.4/yavo-tests/concurrency/T-P5p.yv",
+        "history/v0.5/yavo-tests/concurrency/T-GP3.yv",
+        "history/v0.5/yavo-tests/concurrency/T-GP4.yv",
+        "history/v0.5/yavo-tests/concurrency/T-P5p.yv",
+        "yavo-tests/concurrency/T-GP3.yv",
+        "yavo-tests/concurrency/T-GP4.yv",
+        "yavo-tests/concurrency/T-P5p.yv"
+      ],
+      "newly_accepted_count": 11,
+      "subset_violations_or_abnormal_exits": []
+    },
+    "final_compiler_sha256": "20b2e1175091d00244e3f92b17e4cf5940926283257ff332dcd53490a706d78e",
+    "coverage": {
+      "sources": 622,
+      "stage0_accepted": {
+        "paths": 394,
+        "unique_entry_bytes": 224,
+        "unique_module_graphs": 224
+      },
+      "selfhost_accepted": {
+        "paths": 390,
+        "unique_entry_bytes": 222,
+        "unique_module_graphs": 222
+      },
+      "stage0_rejected": 228,
+      "blocked": {
+        "paths": 4,
+        "unique_entry_bytes": 2,
+        "unique_module_graphs": 2
+      },
+      "analysis_complete": 394,
+      "unresolved_semantics": 4,
+      "accepted_profile_false_positive_paths": 209
+    },
+    "remaining_first_blockers": {
+      "Send/Sync capability suffix": 4
+    },
+    "changed_rejections_detail": [
+      {
+        "path": "compiler/tests/p0/errors_channels.yv",
+        "source_sha256": "e420e8760d41139f91e841c39834f43744ad102c1a6c02a9c5af7a52db0db53a",
+        "stage0_accepted": false,
+        "old": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "/data1/workspace/github/workspace/yavo/compiler/tests/p0/errors_channels.yv:9:15: U0001: type 'Channel' is outside the selfhost subset\n",
+          "c_sha256": null,
+          "seconds": 0.006368
+        },
+        "new": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "/data1/workspace/github/workspace/yavo/compiler/tests/p0/errors_channels.yv:9:15: E0701: a channel element must be Send\n",
+          "c_sha256": null,
+          "seconds": 0.003854
+        }
+      },
+      {
+        "path": "history/v0.4/yavo-tests/concurrency/T-P5.yv",
+        "source_sha256": "b3ce802c39a69f19efe3ecb80c6621b1419e6676f8156fa0b4717c1d55b252a2",
+        "stage0_accepted": false,
+        "old": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "/data1/workspace/github/workspace/yavo/history/v0.4/yavo-tests/concurrency/T-P5.yv:11:14: U0001: type 'Channel' is outside the selfhost subset\n",
+          "c_sha256": null,
+          "seconds": 0.001046
+        },
+        "new": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "/data1/workspace/github/workspace/yavo/history/v0.4/yavo-tests/concurrency/T-P5.yv:11:14: E0704: a channel cannot carry 'Vec[str]': its values point into data owned by the sender; send owned values instead\n",
+          "c_sha256": null,
+          "seconds": 0.00235
+        }
+      },
+      {
+        "path": "history/v0.5/yavo-tests/concurrency/T-P5.yv",
+        "source_sha256": "b3ce802c39a69f19efe3ecb80c6621b1419e6676f8156fa0b4717c1d55b252a2",
+        "stage0_accepted": false,
+        "old": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "/data1/workspace/github/workspace/yavo/history/v0.5/yavo-tests/concurrency/T-P5.yv:11:14: U0001: type 'Channel' is outside the selfhost subset\n",
+          "c_sha256": null,
+          "seconds": 0.001787
+        },
+        "new": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "/data1/workspace/github/workspace/yavo/history/v0.5/yavo-tests/concurrency/T-P5.yv:11:14: E0704: a channel cannot carry 'Vec[str]': its values point into data owned by the sender; send owned values instead\n",
+          "c_sha256": null,
+          "seconds": 0.001787
+        }
+      },
+      {
+        "path": "yavo-tests/concurrency/T-P5.yv",
+        "source_sha256": "b3ce802c39a69f19efe3ecb80c6621b1419e6676f8156fa0b4717c1d55b252a2",
+        "stage0_accepted": false,
+        "old": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "/data1/workspace/github/workspace/yavo/yavo-tests/concurrency/T-P5.yv:11:14: U0001: type 'Channel' is outside the selfhost subset\n",
+          "c_sha256": null,
+          "seconds": 0.002676
+        },
+        "new": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "/data1/workspace/github/workspace/yavo/yavo-tests/concurrency/T-P5.yv:11:14: E0704: a channel cannot carry 'Vec[str]': its values point into data owned by the sender; send owned values instead\n",
+          "c_sha256": null,
+          "seconds": 0.001166
+        }
+      }
+    ],
+    "runtime_originals": {
+      "stage0": {
+        "schema": "yavo-original-runtime/2",
+        "compiler": "/data1/workspace/github/workspace/yavo/compiler/target/release/yavo",
+        "compiler_sha256": "f07a630f14ef9896a3c6c6195deb921a0b48293ac0ae1280b2ee7e106cab3c01",
+        "mode": "Release",
+        "alloc_check_at_build_and_run": true,
+        "paths": 11,
+        "unique_source_bytes": 7,
+        "run_paths": 10,
+        "panic_paths": 1,
+        "executions": 15,
+        "passed": 11,
+        "large_io_policy": "Complete bytes saved separately; evidence records hashes and frozen expected input/output paths.",
+        "rows": [
+          {
+            "source": "compiler/tests/p0/panic_channel_cap.yv",
+            "source_sha256": "8315efbc1316a5bfe376724e6fb112aaaca4f6ebd5b65ef4a28990d9cfb5cc82",
+            "build_command": [
+              "/data1/workspace/github/workspace/yavo/compiler/target/release/yavo",
+              "build",
+              "compiler/tests/p0/panic_channel_cap.yv",
+              "--release",
+              "-o",
+              "/data1/workspace/github/workspace/yavo/compiler/target/channels79/0-stage0"
+            ],
+            "build_exit": 0,
+            "build_stdout": "",
+            "build_stderr": "",
+            "expected_panic": "P-CHANNEL-CAP",
+            "expected_panic_location": "5:14",
+            "runs": [
+              {
+                "name": "original_golden",
+                "stdin": {
+                  "bytes": 0,
+                  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "text": "",
+                  "path": "/data1/workspace/github/workspace/yavo/compiler/target/channels79/original-output-stage0/0-original_golden.stdin"
+                },
+                "expected_stdout": {
+                  "bytes": 0,
+                  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "text": ""
+                },
+                "exit": 101,
+                "stdout": {
+                  "bytes": 0,
+                  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "text": "",
+                  "path": "/data1/workspace/github/workspace/yavo/compiler/target/channels79/original-output-stage0/0-original_golden.stdout"
+                },
+                "stderr": {
+                  "bytes": 109,
+                  "sha256": "0469f740d5c3b5b2d126ba262c52487937e36bc2f54c174ae59e26ffc17353f3",
+                  "text": "yavo panic [P-CHANNEL-CAP] at compiler/tests/p0/panic_channel_cap.yv:5:14: channel capacity must be positive\n",
+                  "path": "/data1/workspace/github/workspace/yavo/compiler/target/channels79/original-output-stage0/0-original_golden.stderr"
+                },
+                "okay": true
+              }
+            ],
+            "binary_sha256": "8a025f00fc691ebdb8ea0cc60b3b5d06f3ad2b8b03c34f6af2cb6fcb1648868f",
+            "okay": true
+          },
+          {
+            "source": "compiler/tests/p0/run_channels.yv",
+            "source_sha256": "d4cdd466cc62a099c67ec2103e4e57add68b139b362c2ce1d0d842e4a9fae71a",
+            "build_command": [
+              "/data1/workspace/github/workspace/yavo/compiler/target/release/yavo",
+              "build",
+              "compiler/tests/p0/run_channels.yv",
+              "--release",
+              "-o",
+              "/data1/workspace/github/workspace/yavo/compiler/target/channels79/1-stage0"
+            ],
+            "build_exit": 0,
+            "build_stdout": "",
+            "build_stderr": "",
+            "expected_panic": null,
+            "expected_panic_location": null,
+            "runs": [
+              {
+                "name": "original_golden",
+                "stdin": {
+                  "bytes": 0,
+                  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "text": "",
+                  "path": "/data1/workspace/github/workspace/yavo/compiler/target/channels79/original-output-stage0/1-original_golden.stdin"
+                },
+                "expected_stdout": {
+                  "bytes": 8,
+                  "sha256": "ac83e5cb1efa87f3ca39ab2dc8171705acfdb203657f93cb366eb11dc18f16ed",
+                  "text": "590\n2\n7\n"
+                },
+                "exit": 0,
+                "stdout": {
+                  "bytes": 8,
+                  "sha256": "ac83e5cb1efa87f3ca39ab2dc8171705acfdb203657f93cb366eb11dc18f16ed",
+                  "text": "590\n2\n7\n",
+                  "path": "/data1/workspace/github/workspace/yavo/compiler/target/channels79/original-output-stage0/1-original_golden.stdout"
+                },
+                "stderr": {
+                  "bytes": 0,
+                  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "text": "",
+                  "path": "/data1/workspace/github/workspace/yavo/compiler/target/channels79/original-output-stage0/1-original_golden.stderr"
+                },
+                "okay": true
+              }
+            ],
+            "binary_sha256": "2f70b6f443b6db1cb2f88afb45c3e861d63f2e95bd0a98812011ee81afebe184",
+            "okay": true
+          },
+          {
+            "source": "experiments/coldstart-2026-11-21/yavo/T10.yv",
+            "source_sha256": "c8f6957c806852e16be7ce15765e9fc840b1896f6998df83eaa3d0c704cf6281",
+            "build_command": [
+              "/data1/workspace/github/workspace/yavo/compiler/target/release/yavo",
+              "build",
+              "experiments/coldstart-2026-11-21/yavo/T10.yv",
+              "--release",
+              "-o",
+              "/data1/workspace/github/workspace/yavo/compiler/target/channels79/2-stage0"
+            ],
+            "build_exit": 0,
+            "build_stdout": "",
+            "build_stderr": "warning[W0001]: unused variable `e`\n  --> experiments/coldstart-2026-11-21/yavo/T10.yv:79:63\n   |\n79 |             ch.send(Job{idx: k, text: line.toString()}) catch e {\n   |                                                               ^\n   = note: rename it to `_e` if this is intentional\n   = automatic fix [rename-unused]: Rename e to _e\n   = impact: Keeps the same binding, writes and destruction time; only suppresses the unused-binding warning.\n   = requires: All edited identifiers resolve to this binding.\n   = requires: The new name does not capture any existing name in the function.\n\nwarning: experiments/coldstart-2026-11-21/yavo/T10.yv: 1 warning(s)\n",
+            "expected_panic": null,
+            "expected_panic_location": null,
+            "runs": [
+              {
+                "name": "frozen_public",
+                "stdin": {
+                  "bytes": 7107,
+                  "sha256": "147f9500c50566ce24442f18622ad48fd3db105a7d8331fafe1adc34aa0ad8de",
+                  "path": "experiments/coldstart-2026-11-21/tasks/T10.in"
+                },
+                "expected_stdout": {
+                  "bytes": 29274,
+                  "sha256": "4194645968de723a676e1a2e398d78bbe4246a2aead48adec5acb7bf891b5e11",
+                  "path": "experiments/coldstart-2026-11-21/tasks/T10.out"
+                },
+                "exit": 0,
+                "stdout": {
+                  "bytes": 29274,
+                  "sha256": "4194645968de723a676e1a2e398d78bbe4246a2aead48adec5acb7bf891b5e11",
+                  "path": "/data1/workspace/github/workspace/yavo/compiler/target/channels79/original-output-stage0/2-frozen_public.stdout"
+                },
+                "stderr": {
+                  "bytes": 0,
+                  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "text": "",
+                  "path": "/data1/workspace/github/workspace/yavo/compiler/target/channels79/original-output-stage0/2-frozen_public.stderr"
+                },
+                "okay": true
+              },
+              {
+                "name": "empty",
+                "stdin": {
+                  "bytes": 0,
+                  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "text": "",
+                  "path": "/data1/workspace/github/workspace/yavo/compiler/target/channels79/original-output-stage0/2-empty.stdin"
+                },
+                "expected_stdout": {
+                  "bytes": 14,
+                  "sha256": "b633758a97617d3303a2d786832ef6270e1f7580b21e68f5fb80f5b4b46f895c",
+                  "text": "longest: none\n"
+                },
+                "exit": 0,
+                "stdout": {
+                  "bytes": 14,
+                  "sha256": "b633758a97617d3303a2d786832ef6270e1f7580b21e68f5fb80f5b4b46f895c",
+                  "text": "longest: none\n",
+                  "path": "/data1/workspace/github/workspace/yavo/compiler/target/channels79/original-output-stage0/2-empty.stdout"
+                },
+                "stderr": {
+                  "bytes": 0,
+                  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "text": "",
+                  "path": "/data1/workspace/github/workspace/yavo/compiler/target/channels79/original-output-stage0/2-empty.stderr"
+                },
+                "okay": true
+              },
+              {
+                "name": "all_invalid",
+                "stdin": {
+                  "bytes": 9,
+                  "sha256": "f919e8f3e5a85fc34fe1470fc5014cd46e4e3780264df81523689ea1b249e564",
+                  "text": "0\n-1\nbad\n",
+                  "path": "/data1/workspace/github/workspace/yavo/compiler/target/channels79/original-output-stage0/2-all_invalid.stdin"
+                },
+                "expected_stdout": {
+                  "bytes": 62,
+                  "sha256": "60558c305d06df4865dea53c532215dc3f0c9f8b06b097f3458f1d1f82f44c69",
+                  "text": "line 1: invalid\nline 2: invalid\nline 3: invalid\nlongest: none\n"
+                },
+                "exit": 0,
+                "stdout": {
+                  "bytes": 62,
+                  "sha256": "60558c305d06df4865dea53c532215dc3f0c9f8b06b097f3458f1d1f82f44c69",
+                  "text": "line 1: invalid\nline 2: invalid\nline 3: invalid\nlongest: none\n",
+                  "path": "/data1/workspace/github/workspace/yavo/compiler/target/channels79/original-output-stage0/2-all_invalid.stdout"
+                },
+                "stderr": {
+                  "bytes": 0,
+                  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "text": "",
+                  "path": "/data1/workspace/github/workspace/yavo/compiler/target/channels79/original-output-stage0/2-all_invalid.stderr"
+                },
+                "okay": true
+              }
+            ],
+            "binary_sha256": "35ad27c822eb2944f89a4913912f9177bd7de39a43738b01a3db4f718bf68956",
+            "okay": true
+          },
+          {
+            "source": "experiments/coldstart-2026-11-21-r4/yavo/T10.yv",
+            "source_sha256": "6e4d4980cb15176f0690237dd6f8174ea7e14e35b2250bf639238cf04a204d75",
+            "build_command": [
+              "/data1/workspace/github/workspace/yavo/compiler/target/release/yavo",
+              "build",
+              "experiments/coldstart-2026-11-21-r4/yavo/T10.yv",
+              "--release",
+              "-o",
+              "/data1/workspace/github/workspace/yavo/compiler/target/channels79/3-stage0"
+            ],
+            "build_exit": 0,
+            "build_stdout": "",
+            "build_stderr": "",
+            "expected_panic": null,
+            "expected_panic_location": null,
+            "runs": [
+              {
+                "name": "frozen_public",
+                "stdin": {
+                  "bytes": 7107,
+                  "sha256": "147f9500c50566ce24442f18622ad48fd3db105a7d8331fafe1adc34aa0ad8de",
+                  "path": "experiments/coldstart-2026-11-21-r4/tasks/T10.in"
+                },
+                "expected_stdout": {
+                  "bytes": 29274,
+                  "sha256": "4194645968de723a676e1a2e398d78bbe4246a2aead48adec5acb7bf891b5e11",
+                  "path": "experiments/coldstart-2026-11-21-r4/tasks/T10.out"
+                },
+                "exit": 0,
+                "stdout": {
+                  "bytes": 29274,
+                  "sha256": "4194645968de723a676e1a2e398d78bbe4246a2aead48adec5acb7bf891b5e11",
+                  "path": "/data1/workspace/github/workspace/yavo/compiler/target/channels79/original-output-stage0/3-frozen_public.stdout"
+                },
+                "stderr": {
+                  "bytes": 0,
+                  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "text": "",
+                  "path": "/data1/workspace/github/workspace/yavo/compiler/target/channels79/original-output-stage0/3-frozen_public.stderr"
+                },
+                "okay": true
+              },
+              {
+                "name": "empty",
+                "stdin": {
+                  "bytes": 0,
+                  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "text": "",
+                  "path": "/data1/workspace/github/workspace/yavo/compiler/target/channels79/original-output-stage0/3-empty.stdin"
+                },
+                "expected_stdout": {
+                  "bytes": 14,
+                  "sha256": "b633758a97617d3303a2d786832ef6270e1f7580b21e68f5fb80f5b4b46f895c",
+                  "text": "longest: none\n"
+                },
+                "exit": 0,
+                "stdout": {
+                  "bytes": 14,
+                  "sha256": "b633758a97617d3303a2d786832ef6270e1f7580b21e68f5fb80f5b4b46f895c",
+                  "text": "longest: none\n",
+                  "path": "/data1/workspace/github/workspace/yavo/compiler/target/channels79/original-output-stage0/3-empty.stdout"
+                },
+                "stderr": {
+                  "bytes": 0,
+                  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "text": "",
+                  "path": "/data1/workspace/github/workspace/yavo/compiler/target/channels79/original-output-stage0/3-empty.stderr"
+                },
+                "okay": true
+              },
+              {
+                "name": "all_invalid",
+                "stdin": {
+                  "bytes": 9,
+                  "sha256": "f919e8f3e5a85fc34fe1470fc5014cd46e4e3780264df81523689ea1b249e564",
+                  "text": "0\n-1\nbad\n",
+                  "path": "/data1/workspace/github/workspace/yavo/compiler/target/channels79/original-output-stage0/3-all_invalid.stdin"
+                },
+                "expected_stdout": {
+                  "bytes": 62,
+                  "sha256": "60558c305d06df4865dea53c532215dc3f0c9f8b06b097f3458f1d1f82f44c69",
+                  "text": "line 1: invalid\nline 2: invalid\nline 3: invalid\nlongest: none\n"
+                },
+                "exit": 0,
+                "stdout": {
+                  "bytes": 62,
+                  "sha256": "60558c305d06df4865dea53c532215dc3f0c9f8b06b097f3458f1d1f82f44c69",
+                  "text": "line 1: invalid\nline 2: invalid\nline 3: invalid\nlongest: none\n",
+                  "path": "/data1/workspace/github/workspace/yavo/compiler/target/channels79/original-output-stage0/3-all_invalid.stdout"
+                },
+                "stderr": {
+                  "bytes": 0,
+                  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "text": "",
+                  "path": "/data1/workspace/github/workspace/yavo/compiler/target/channels79/original-output-stage0/3-all_invalid.stderr"
+                },
+                "okay": true
+              }
+            ],
+            "binary_sha256": "f19e11adb70e826fc7fb6f4d220ad3abbdd2aa88d5a26fef9b396cd9e608b522",
+            "okay": true
+          },
+          {
+            "source": "history/v0.4/yavo-tests/concurrency/T-P5p.yv",
+            "source_sha256": "8a4b6d6297f8493b85d58dbca45226ed184445fe66bbc470af07e3eb47636cb6",
+            "build_command": [
+              "/data1/workspace/github/workspace/yavo/compiler/target/release/yavo",
+              "build",
+              "history/v0.4/yavo-tests/concurrency/T-P5p.yv",
+              "--release",
+              "-o",
+              "/data1/workspace/github/workspace/yavo/compiler/target/channels79/4-stage0"
+            ],
+            "build_exit": 0,
+            "build_stdout": "",
+            "build_stderr": "",
+            "expected_panic": null,
+            "expected_panic_location": null,
+            "runs": [
+              {
+                "name": "original_golden",
+                "stdin": {
+                  "bytes": 0,
+                  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "text": "",
+                  "path": "/data1/workspace/github/workspace/yavo/compiler/target/channels79/original-output-stage0/4-original_golden.stdin"
+                },
+                "expected_stdout": {
+                  "bytes": 2,
+                  "sha256": "53c234e5e8472b6ac51c1ae1cab3fe06fad053beb8ebfd8977b010655bfdd3c3",
+                  "text": "2\n"
+                },
+                "exit": 0,
+                "stdout": {
+                  "bytes": 2,
+                  "sha256": "53c234e5e8472b6ac51c1ae1cab3fe06fad053beb8ebfd8977b010655bfdd3c3",
+                  "text": "2\n",
+                  "path": "/data1/workspace/github/workspace/yavo/compiler/target/channels79/original-output-stage0/4-original_golden.stdout"
+                },
+                "stderr": {
+                  "bytes": 0,
+                  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "text": "",
+                  "path": "/data1/workspace/github/workspace/yavo/compiler/target/channels79/original-output-stage0/4-original_golden.stderr"
+                },
+                "okay": true
+              }
+            ],
+            "binary_sha256": "6c113ea2dcea2b69b731ddc5bcb52508f429d9796827083f28c75f5be4131ae4",
+            "okay": true
+          },
+          {
+            "source": "history/v0.5/yavo-tests/concurrency/T-GP3.yv",
+            "source_sha256": "1b3290f3318da52e28d47cb893c46b22d3352a744ec5d539d7ce9b46391ee440",
+            "build_command": [
+              "/data1/workspace/github/workspace/yavo/compiler/target/release/yavo",
+              "build",
+              "history/v0.5/yavo-tests/concurrency/T-GP3.yv",
+              "--release",
+              "-o",
+              "/data1/workspace/github/workspace/yavo/compiler/target/channels79/5-stage0"
+            ],
+            "build_exit": 0,
+            "build_stdout": "",
+            "build_stderr": "",
+            "expected_panic": null,
+            "expected_panic_location": null,
+            "runs": [
+              {
+                "name": "original_golden",
+                "stdin": {
+                  "bytes": 0,
+                  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "text": "",
+                  "path": "/data1/workspace/github/workspace/yavo/compiler/target/channels79/original-output-stage0/5-original_golden.stdin"
+                },
+                "expected_stdout": {
+                  "bytes": 11,
+                  "sha256": "18704b8011bc5b53006695cef3ce1023a86443aaee58028a0250bc985aa00822",
+                  "text": "job\nclosed\n"
+                },
+                "exit": 0,
+                "stdout": {
+                  "bytes": 11,
+                  "sha256": "18704b8011bc5b53006695cef3ce1023a86443aaee58028a0250bc985aa00822",
+                  "text": "job\nclosed\n",
+                  "path": "/data1/workspace/github/workspace/yavo/compiler/target/channels79/original-output-stage0/5-original_golden.stdout"
+                },
+                "stderr": {
+                  "bytes": 0,
+                  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "text": "",
+                  "path": "/data1/workspace/github/workspace/yavo/compiler/target/channels79/original-output-stage0/5-original_golden.stderr"
+                },
+                "okay": true
+              }
+            ],
+            "binary_sha256": "824fe872c21cedeeaa27ae909e5d9439a6c2755af869a8eeba9fe880990d6104",
+            "okay": true
+          },
+          {
+            "source": "history/v0.5/yavo-tests/concurrency/T-GP4.yv",
+            "source_sha256": "8d560f140eb1dcfff769c4c3173d97ab736c6e6a5e8752f294b7cf0b3e9417f1",
+            "build_command": [
+              "/data1/workspace/github/workspace/yavo/compiler/target/release/yavo",
+              "build",
+              "history/v0.5/yavo-tests/concurrency/T-GP4.yv",
+              "--release",
+              "-o",
+              "/data1/workspace/github/workspace/yavo/compiler/target/channels79/6-stage0"
+            ],
+            "build_exit": 0,
+            "build_stdout": "",
+            "build_stderr": "",
+            "expected_panic": null,
+            "expected_panic_location": null,
+            "runs": [
+              {
+                "name": "original_golden",
+                "stdin": {
+                  "bytes": 0,
+                  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "text": "",
+                  "path": "/data1/workspace/github/workspace/yavo/compiler/target/channels79/original-output-stage0/6-original_golden.stdin"
+                },
+                "expected_stdout": {
+                  "bytes": 7,
+                  "sha256": "2015c11e25ad70d93ab77365b4acc44dbe487dacc71b263560834aafc7b71832",
+                  "text": "1\n2\n-1\n"
+                },
+                "exit": 0,
+                "stdout": {
+                  "bytes": 7,
+                  "sha256": "2015c11e25ad70d93ab77365b4acc44dbe487dacc71b263560834aafc7b71832",
+                  "text": "1\n2\n-1\n",
+                  "path": "/data1/workspace/github/workspace/yavo/compiler/target/channels79/original-output-stage0/6-original_golden.stdout"
+                },
+                "stderr": {
+                  "bytes": 0,
+                  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "text": "",
+                  "path": "/data1/workspace/github/workspace/yavo/compiler/target/channels79/original-output-stage0/6-original_golden.stderr"
+                },
+                "okay": true
+              }
+            ],
+            "binary_sha256": "9d452d371c184ec77de194f3da084a4885064120367a8503ab2f2babf0fe0abb",
+            "okay": true
+          },
+          {
+            "source": "history/v0.5/yavo-tests/concurrency/T-P5p.yv",
+            "source_sha256": "8a4b6d6297f8493b85d58dbca45226ed184445fe66bbc470af07e3eb47636cb6",
+            "build_command": [
+              "/data1/workspace/github/workspace/yavo/compiler/target/release/yavo",
+              "build",
+              "history/v0.5/yavo-tests/concurrency/T-P5p.yv",
+              "--release",
+              "-o",
+              "/data1/workspace/github/workspace/yavo/compiler/target/channels79/7-stage0"
+            ],
+            "build_exit": 0,
+            "build_stdout": "",
+            "build_stderr": "",
+            "expected_panic": null,
+            "expected_panic_location": null,
+            "runs": [
+              {
+                "name": "original_golden",
+                "stdin": {
+                  "bytes": 0,
+                  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "text": "",
+                  "path": "/data1/workspace/github/workspace/yavo/compiler/target/channels79/original-output-stage0/7-original_golden.stdin"
+                },
+                "expected_stdout": {
+                  "bytes": 2,
+                  "sha256": "53c234e5e8472b6ac51c1ae1cab3fe06fad053beb8ebfd8977b010655bfdd3c3",
+                  "text": "2\n"
+                },
+                "exit": 0,
+                "stdout": {
+                  "bytes": 2,
+                  "sha256": "53c234e5e8472b6ac51c1ae1cab3fe06fad053beb8ebfd8977b010655bfdd3c3",
+                  "text": "2\n",
+                  "path": "/data1/workspace/github/workspace/yavo/compiler/target/channels79/original-output-stage0/7-original_golden.stdout"
+                },
+                "stderr": {
+                  "bytes": 0,
+                  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "text": "",
+                  "path": "/data1/workspace/github/workspace/yavo/compiler/target/channels79/original-output-stage0/7-original_golden.stderr"
+                },
+                "okay": true
+              }
+            ],
+            "binary_sha256": "c9df43d5e11ee7a6decd1c1e06bc9cc45580b5329c714747c2a3aa2d91e0b26c",
+            "okay": true
+          },
+          {
+            "source": "yavo-tests/concurrency/T-GP3.yv",
+            "source_sha256": "1b3290f3318da52e28d47cb893c46b22d3352a744ec5d539d7ce9b46391ee440",
+            "build_command": [
+              "/data1/workspace/github/workspace/yavo/compiler/target/release/yavo",
+              "build",
+              "yavo-tests/concurrency/T-GP3.yv",
+              "--release",
+              "-o",
+              "/data1/workspace/github/workspace/yavo/compiler/target/channels79/8-stage0"
+            ],
+            "build_exit": 0,
+            "build_stdout": "",
+            "build_stderr": "",
+            "expected_panic": null,
+            "expected_panic_location": null,
+            "runs": [
+              {
+                "name": "original_golden",
+                "stdin": {
+                  "bytes": 0,
+                  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "text": "",
+                  "path": "/data1/workspace/github/workspace/yavo/compiler/target/channels79/original-output-stage0/8-original_golden.stdin"
+                },
+                "expected_stdout": {
+                  "bytes": 11,
+                  "sha256": "18704b8011bc5b53006695cef3ce1023a86443aaee58028a0250bc985aa00822",
+                  "text": "job\nclosed\n"
+                },
+                "exit": 0,
+                "stdout": {
+                  "bytes": 11,
+                  "sha256": "18704b8011bc5b53006695cef3ce1023a86443aaee58028a0250bc985aa00822",
+                  "text": "job\nclosed\n",
+                  "path": "/data1/workspace/github/workspace/yavo/compiler/target/channels79/original-output-stage0/8-original_golden.stdout"
+                },
+                "stderr": {
+                  "bytes": 0,
+                  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "text": "",
+                  "path": "/data1/workspace/github/workspace/yavo/compiler/target/channels79/original-output-stage0/8-original_golden.stderr"
+                },
+                "okay": true
+              }
+            ],
+            "binary_sha256": "32d2152e6000dc7124cf6fa3213b956e8c70409dbb1cae0636a720bfb93a9d02",
+            "okay": true
+          },
+          {
+            "source": "yavo-tests/concurrency/T-GP4.yv",
+            "source_sha256": "8d560f140eb1dcfff769c4c3173d97ab736c6e6a5e8752f294b7cf0b3e9417f1",
+            "build_command": [
+              "/data1/workspace/github/workspace/yavo/compiler/target/release/yavo",
+              "build",
+              "yavo-tests/concurrency/T-GP4.yv",
+              "--release",
+              "-o",
+              "/data1/workspace/github/workspace/yavo/compiler/target/channels79/9-stage0"
+            ],
+            "build_exit": 0,
+            "build_stdout": "",
+            "build_stderr": "",
+            "expected_panic": null,
+            "expected_panic_location": null,
+            "runs": [
+              {
+                "name": "original_golden",
+                "stdin": {
+                  "bytes": 0,
+                  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "text": "",
+                  "path": "/data1/workspace/github/workspace/yavo/compiler/target/channels79/original-output-stage0/9-original_golden.stdin"
+                },
+                "expected_stdout": {
+                  "bytes": 7,
+                  "sha256": "2015c11e25ad70d93ab77365b4acc44dbe487dacc71b263560834aafc7b71832",
+                  "text": "1\n2\n-1\n"
+                },
+                "exit": 0,
+                "stdout": {
+                  "bytes": 7,
+                  "sha256": "2015c11e25ad70d93ab77365b4acc44dbe487dacc71b263560834aafc7b71832",
+                  "text": "1\n2\n-1\n",
+                  "path": "/data1/workspace/github/workspace/yavo/compiler/target/channels79/original-output-stage0/9-original_golden.stdout"
+                },
+                "stderr": {
+                  "bytes": 0,
+                  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "text": "",
+                  "path": "/data1/workspace/github/workspace/yavo/compiler/target/channels79/original-output-stage0/9-original_golden.stderr"
+                },
+                "okay": true
+              }
+            ],
+            "binary_sha256": "0509fb7e8419703de102a7024b520739f2320bfcbfe45b05e81ee2945780b95c",
+            "okay": true
+          },
+          {
+            "source": "yavo-tests/concurrency/T-P5p.yv",
+            "source_sha256": "8a4b6d6297f8493b85d58dbca45226ed184445fe66bbc470af07e3eb47636cb6",
+            "build_command": [
+              "/data1/workspace/github/workspace/yavo/compiler/target/release/yavo",
+              "build",
+              "yavo-tests/concurrency/T-P5p.yv",
+              "--release",
+              "-o",
+              "/data1/workspace/github/workspace/yavo/compiler/target/channels79/10-stage0"
+            ],
+            "build_exit": 0,
+            "build_stdout": "",
+            "build_stderr": "",
+            "expected_panic": null,
+            "expected_panic_location": null,
+            "runs": [
+              {
+                "name": "original_golden",
+                "stdin": {
+                  "bytes": 0,
+                  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "text": "",
+                  "path": "/data1/workspace/github/workspace/yavo/compiler/target/channels79/original-output-stage0/10-original_golden.stdin"
+                },
+                "expected_stdout": {
+                  "bytes": 2,
+                  "sha256": "53c234e5e8472b6ac51c1ae1cab3fe06fad053beb8ebfd8977b010655bfdd3c3",
+                  "text": "2\n"
+                },
+                "exit": 0,
+                "stdout": {
+                  "bytes": 2,
+                  "sha256": "53c234e5e8472b6ac51c1ae1cab3fe06fad053beb8ebfd8977b010655bfdd3c3",
+                  "text": "2\n",
+                  "path": "/data1/workspace/github/workspace/yavo/compiler/target/channels79/original-output-stage0/10-original_golden.stdout"
+                },
+                "stderr": {
+                  "bytes": 0,
+                  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "text": "",
+                  "path": "/data1/workspace/github/workspace/yavo/compiler/target/channels79/original-output-stage0/10-original_golden.stderr"
+                },
+                "okay": true
+              }
+            ],
+            "binary_sha256": "a413f97efe706458c9e19738d555d52cb61cc69f6c1fa29be1f5a49dd0fc3d38",
+            "okay": true
+          }
+        ]
+      },
+      "final_stage2": {
+        "schema": "yavo-original-runtime/2",
+        "compiler": "/data1/workspace/github/workspace/yavo/compiler/target/ci/channels79/run-1s7_lslw/stages/stage2/yavo-selfhost",
+        "compiler_sha256": "20b2e1175091d00244e3f92b17e4cf5940926283257ff332dcd53490a706d78e",
+        "mode": "Release",
+        "alloc_check_at_build_and_run": true,
+        "paths": 11,
+        "unique_source_bytes": 7,
+        "run_paths": 10,
+        "panic_paths": 1,
+        "executions": 15,
+        "passed": 11,
+        "large_io_policy": "Complete bytes saved separately; evidence records hashes and frozen expected input/output paths.",
+        "rows": [
+          {
+            "source": "compiler/tests/p0/panic_channel_cap.yv",
+            "source_sha256": "8315efbc1316a5bfe376724e6fb112aaaca4f6ebd5b65ef4a28990d9cfb5cc82",
+            "build_command": [
+              "/data1/workspace/github/workspace/yavo/compiler/target/ci/channels79/run-1s7_lslw/stages/stage2/yavo-selfhost",
+              "build",
+              "compiler/tests/p0/panic_channel_cap.yv",
+              "--release",
+              "-o",
+              "/data1/workspace/github/workspace/yavo/compiler/target/channels79/0-final"
+            ],
+            "build_exit": 0,
+            "build_stdout": "",
+            "build_stderr": "",
+            "expected_panic": "P-CHANNEL-CAP",
+            "expected_panic_location": "5:14",
+            "runs": [
+              {
+                "name": "original_golden",
+                "stdin": {
+                  "bytes": 0,
+                  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "text": "",
+                  "path": "/data1/workspace/github/workspace/yavo/compiler/target/channels79/original-output-final/0-original_golden.stdin"
+                },
+                "expected_stdout": {
+                  "bytes": 0,
+                  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "text": ""
+                },
+                "exit": 101,
+                "stdout": {
+                  "bytes": 0,
+                  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "text": "",
+                  "path": "/data1/workspace/github/workspace/yavo/compiler/target/channels79/original-output-final/0-original_golden.stdout"
+                },
+                "stderr": {
+                  "bytes": 109,
+                  "sha256": "0469f740d5c3b5b2d126ba262c52487937e36bc2f54c174ae59e26ffc17353f3",
+                  "text": "yavo panic [P-CHANNEL-CAP] at compiler/tests/p0/panic_channel_cap.yv:5:14: channel capacity must be positive\n",
+                  "path": "/data1/workspace/github/workspace/yavo/compiler/target/channels79/original-output-final/0-original_golden.stderr"
+                },
+                "okay": true
+              }
+            ],
+            "binary_sha256": "2960cb3b22f68b3fdb294b2ae43abdca5edabd0be86a1d521ec3372c80e7f7a6",
+            "okay": true
+          },
+          {
+            "source": "compiler/tests/p0/run_channels.yv",
+            "source_sha256": "d4cdd466cc62a099c67ec2103e4e57add68b139b362c2ce1d0d842e4a9fae71a",
+            "build_command": [
+              "/data1/workspace/github/workspace/yavo/compiler/target/ci/channels79/run-1s7_lslw/stages/stage2/yavo-selfhost",
+              "build",
+              "compiler/tests/p0/run_channels.yv",
+              "--release",
+              "-o",
+              "/data1/workspace/github/workspace/yavo/compiler/target/channels79/1-final"
+            ],
+            "build_exit": 0,
+            "build_stdout": "",
+            "build_stderr": "",
+            "expected_panic": null,
+            "expected_panic_location": null,
+            "runs": [
+              {
+                "name": "original_golden",
+                "stdin": {
+                  "bytes": 0,
+                  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "text": "",
+                  "path": "/data1/workspace/github/workspace/yavo/compiler/target/channels79/original-output-final/1-original_golden.stdin"
+                },
+                "expected_stdout": {
+                  "bytes": 8,
+                  "sha256": "ac83e5cb1efa87f3ca39ab2dc8171705acfdb203657f93cb366eb11dc18f16ed",
+                  "text": "590\n2\n7\n"
+                },
+                "exit": 0,
+                "stdout": {
+                  "bytes": 8,
+                  "sha256": "ac83e5cb1efa87f3ca39ab2dc8171705acfdb203657f93cb366eb11dc18f16ed",
+                  "text": "590\n2\n7\n",
+                  "path": "/data1/workspace/github/workspace/yavo/compiler/target/channels79/original-output-final/1-original_golden.stdout"
+                },
+                "stderr": {
+                  "bytes": 0,
+                  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "text": "",
+                  "path": "/data1/workspace/github/workspace/yavo/compiler/target/channels79/original-output-final/1-original_golden.stderr"
+                },
+                "okay": true
+              }
+            ],
+            "binary_sha256": "6e734eb284b0a265f317ce6bef85a0d773c2225d44053dffb6997fa2af4e7e7a",
+            "okay": true
+          },
+          {
+            "source": "experiments/coldstart-2026-11-21/yavo/T10.yv",
+            "source_sha256": "c8f6957c806852e16be7ce15765e9fc840b1896f6998df83eaa3d0c704cf6281",
+            "build_command": [
+              "/data1/workspace/github/workspace/yavo/compiler/target/ci/channels79/run-1s7_lslw/stages/stage2/yavo-selfhost",
+              "build",
+              "experiments/coldstart-2026-11-21/yavo/T10.yv",
+              "--release",
+              "-o",
+              "/data1/workspace/github/workspace/yavo/compiler/target/channels79/2-final"
+            ],
+            "build_exit": 0,
+            "build_stdout": "",
+            "build_stderr": "",
+            "expected_panic": null,
+            "expected_panic_location": null,
+            "runs": [
+              {
+                "name": "frozen_public",
+                "stdin": {
+                  "bytes": 7107,
+                  "sha256": "147f9500c50566ce24442f18622ad48fd3db105a7d8331fafe1adc34aa0ad8de",
+                  "path": "experiments/coldstart-2026-11-21/tasks/T10.in"
+                },
+                "expected_stdout": {
+                  "bytes": 29274,
+                  "sha256": "4194645968de723a676e1a2e398d78bbe4246a2aead48adec5acb7bf891b5e11",
+                  "path": "experiments/coldstart-2026-11-21/tasks/T10.out"
+                },
+                "exit": 0,
+                "stdout": {
+                  "bytes": 29274,
+                  "sha256": "4194645968de723a676e1a2e398d78bbe4246a2aead48adec5acb7bf891b5e11",
+                  "path": "/data1/workspace/github/workspace/yavo/compiler/target/channels79/original-output-final/2-frozen_public.stdout"
+                },
+                "stderr": {
+                  "bytes": 0,
+                  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "text": "",
+                  "path": "/data1/workspace/github/workspace/yavo/compiler/target/channels79/original-output-final/2-frozen_public.stderr"
+                },
+                "okay": true
+              },
+              {
+                "name": "empty",
+                "stdin": {
+                  "bytes": 0,
+                  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "text": "",
+                  "path": "/data1/workspace/github/workspace/yavo/compiler/target/channels79/original-output-final/2-empty.stdin"
+                },
+                "expected_stdout": {
+                  "bytes": 14,
+                  "sha256": "b633758a97617d3303a2d786832ef6270e1f7580b21e68f5fb80f5b4b46f895c",
+                  "text": "longest: none\n"
+                },
+                "exit": 0,
+                "stdout": {
+                  "bytes": 14,
+                  "sha256": "b633758a97617d3303a2d786832ef6270e1f7580b21e68f5fb80f5b4b46f895c",
+                  "text": "longest: none\n",
+                  "path": "/data1/workspace/github/workspace/yavo/compiler/target/channels79/original-output-final/2-empty.stdout"
+                },
+                "stderr": {
+                  "bytes": 0,
+                  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "text": "",
+                  "path": "/data1/workspace/github/workspace/yavo/compiler/target/channels79/original-output-final/2-empty.stderr"
+                },
+                "okay": true
+              },
+              {
+                "name": "all_invalid",
+                "stdin": {
+                  "bytes": 9,
+                  "sha256": "f919e8f3e5a85fc34fe1470fc5014cd46e4e3780264df81523689ea1b249e564",
+                  "text": "0\n-1\nbad\n",
+                  "path": "/data1/workspace/github/workspace/yavo/compiler/target/channels79/original-output-final/2-all_invalid.stdin"
+                },
+                "expected_stdout": {
+                  "bytes": 62,
+                  "sha256": "60558c305d06df4865dea53c532215dc3f0c9f8b06b097f3458f1d1f82f44c69",
+                  "text": "line 1: invalid\nline 2: invalid\nline 3: invalid\nlongest: none\n"
+                },
+                "exit": 0,
+                "stdout": {
+                  "bytes": 62,
+                  "sha256": "60558c305d06df4865dea53c532215dc3f0c9f8b06b097f3458f1d1f82f44c69",
+                  "text": "line 1: invalid\nline 2: invalid\nline 3: invalid\nlongest: none\n",
+                  "path": "/data1/workspace/github/workspace/yavo/compiler/target/channels79/original-output-final/2-all_invalid.stdout"
+                },
+                "stderr": {
+                  "bytes": 0,
+                  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "text": "",
+                  "path": "/data1/workspace/github/workspace/yavo/compiler/target/channels79/original-output-final/2-all_invalid.stderr"
+                },
+                "okay": true
+              }
+            ],
+            "binary_sha256": "a9120385c976abbaafab66d8038158470377ec2602a78ed8f35758ef250ba25b",
+            "okay": true
+          },
+          {
+            "source": "experiments/coldstart-2026-11-21-r4/yavo/T10.yv",
+            "source_sha256": "6e4d4980cb15176f0690237dd6f8174ea7e14e35b2250bf639238cf04a204d75",
+            "build_command": [
+              "/data1/workspace/github/workspace/yavo/compiler/target/ci/channels79/run-1s7_lslw/stages/stage2/yavo-selfhost",
+              "build",
+              "experiments/coldstart-2026-11-21-r4/yavo/T10.yv",
+              "--release",
+              "-o",
+              "/data1/workspace/github/workspace/yavo/compiler/target/channels79/3-final"
+            ],
+            "build_exit": 0,
+            "build_stdout": "",
+            "build_stderr": "",
+            "expected_panic": null,
+            "expected_panic_location": null,
+            "runs": [
+              {
+                "name": "frozen_public",
+                "stdin": {
+                  "bytes": 7107,
+                  "sha256": "147f9500c50566ce24442f18622ad48fd3db105a7d8331fafe1adc34aa0ad8de",
+                  "path": "experiments/coldstart-2026-11-21-r4/tasks/T10.in"
+                },
+                "expected_stdout": {
+                  "bytes": 29274,
+                  "sha256": "4194645968de723a676e1a2e398d78bbe4246a2aead48adec5acb7bf891b5e11",
+                  "path": "experiments/coldstart-2026-11-21-r4/tasks/T10.out"
+                },
+                "exit": 0,
+                "stdout": {
+                  "bytes": 29274,
+                  "sha256": "4194645968de723a676e1a2e398d78bbe4246a2aead48adec5acb7bf891b5e11",
+                  "path": "/data1/workspace/github/workspace/yavo/compiler/target/channels79/original-output-final/3-frozen_public.stdout"
+                },
+                "stderr": {
+                  "bytes": 0,
+                  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "text": "",
+                  "path": "/data1/workspace/github/workspace/yavo/compiler/target/channels79/original-output-final/3-frozen_public.stderr"
+                },
+                "okay": true
+              },
+              {
+                "name": "empty",
+                "stdin": {
+                  "bytes": 0,
+                  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "text": "",
+                  "path": "/data1/workspace/github/workspace/yavo/compiler/target/channels79/original-output-final/3-empty.stdin"
+                },
+                "expected_stdout": {
+                  "bytes": 14,
+                  "sha256": "b633758a97617d3303a2d786832ef6270e1f7580b21e68f5fb80f5b4b46f895c",
+                  "text": "longest: none\n"
+                },
+                "exit": 0,
+                "stdout": {
+                  "bytes": 14,
+                  "sha256": "b633758a97617d3303a2d786832ef6270e1f7580b21e68f5fb80f5b4b46f895c",
+                  "text": "longest: none\n",
+                  "path": "/data1/workspace/github/workspace/yavo/compiler/target/channels79/original-output-final/3-empty.stdout"
+                },
+                "stderr": {
+                  "bytes": 0,
+                  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "text": "",
+                  "path": "/data1/workspace/github/workspace/yavo/compiler/target/channels79/original-output-final/3-empty.stderr"
+                },
+                "okay": true
+              },
+              {
+                "name": "all_invalid",
+                "stdin": {
+                  "bytes": 9,
+                  "sha256": "f919e8f3e5a85fc34fe1470fc5014cd46e4e3780264df81523689ea1b249e564",
+                  "text": "0\n-1\nbad\n",
+                  "path": "/data1/workspace/github/workspace/yavo/compiler/target/channels79/original-output-final/3-all_invalid.stdin"
+                },
+                "expected_stdout": {
+                  "bytes": 62,
+                  "sha256": "60558c305d06df4865dea53c532215dc3f0c9f8b06b097f3458f1d1f82f44c69",
+                  "text": "line 1: invalid\nline 2: invalid\nline 3: invalid\nlongest: none\n"
+                },
+                "exit": 0,
+                "stdout": {
+                  "bytes": 62,
+                  "sha256": "60558c305d06df4865dea53c532215dc3f0c9f8b06b097f3458f1d1f82f44c69",
+                  "text": "line 1: invalid\nline 2: invalid\nline 3: invalid\nlongest: none\n",
+                  "path": "/data1/workspace/github/workspace/yavo/compiler/target/channels79/original-output-final/3-all_invalid.stdout"
+                },
+                "stderr": {
+                  "bytes": 0,
+                  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "text": "",
+                  "path": "/data1/workspace/github/workspace/yavo/compiler/target/channels79/original-output-final/3-all_invalid.stderr"
+                },
+                "okay": true
+              }
+            ],
+            "binary_sha256": "5473cd84f9180d01804730d589a2f2a8d6734f35cefece84da478c8db2d7c276",
+            "okay": true
+          },
+          {
+            "source": "history/v0.4/yavo-tests/concurrency/T-P5p.yv",
+            "source_sha256": "8a4b6d6297f8493b85d58dbca45226ed184445fe66bbc470af07e3eb47636cb6",
+            "build_command": [
+              "/data1/workspace/github/workspace/yavo/compiler/target/ci/channels79/run-1s7_lslw/stages/stage2/yavo-selfhost",
+              "build",
+              "history/v0.4/yavo-tests/concurrency/T-P5p.yv",
+              "--release",
+              "-o",
+              "/data1/workspace/github/workspace/yavo/compiler/target/channels79/4-final"
+            ],
+            "build_exit": 0,
+            "build_stdout": "",
+            "build_stderr": "",
+            "expected_panic": null,
+            "expected_panic_location": null,
+            "runs": [
+              {
+                "name": "original_golden",
+                "stdin": {
+                  "bytes": 0,
+                  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "text": "",
+                  "path": "/data1/workspace/github/workspace/yavo/compiler/target/channels79/original-output-final/4-original_golden.stdin"
+                },
+                "expected_stdout": {
+                  "bytes": 2,
+                  "sha256": "53c234e5e8472b6ac51c1ae1cab3fe06fad053beb8ebfd8977b010655bfdd3c3",
+                  "text": "2\n"
+                },
+                "exit": 0,
+                "stdout": {
+                  "bytes": 2,
+                  "sha256": "53c234e5e8472b6ac51c1ae1cab3fe06fad053beb8ebfd8977b010655bfdd3c3",
+                  "text": "2\n",
+                  "path": "/data1/workspace/github/workspace/yavo/compiler/target/channels79/original-output-final/4-original_golden.stdout"
+                },
+                "stderr": {
+                  "bytes": 0,
+                  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "text": "",
+                  "path": "/data1/workspace/github/workspace/yavo/compiler/target/channels79/original-output-final/4-original_golden.stderr"
+                },
+                "okay": true
+              }
+            ],
+            "binary_sha256": "e817c885d304b57f796ec56c660a247c4aafdacd70b3f6129ad2335b4ce09faa",
+            "okay": true
+          },
+          {
+            "source": "history/v0.5/yavo-tests/concurrency/T-GP3.yv",
+            "source_sha256": "1b3290f3318da52e28d47cb893c46b22d3352a744ec5d539d7ce9b46391ee440",
+            "build_command": [
+              "/data1/workspace/github/workspace/yavo/compiler/target/ci/channels79/run-1s7_lslw/stages/stage2/yavo-selfhost",
+              "build",
+              "history/v0.5/yavo-tests/concurrency/T-GP3.yv",
+              "--release",
+              "-o",
+              "/data1/workspace/github/workspace/yavo/compiler/target/channels79/5-final"
+            ],
+            "build_exit": 0,
+            "build_stdout": "",
+            "build_stderr": "",
+            "expected_panic": null,
+            "expected_panic_location": null,
+            "runs": [
+              {
+                "name": "original_golden",
+                "stdin": {
+                  "bytes": 0,
+                  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "text": "",
+                  "path": "/data1/workspace/github/workspace/yavo/compiler/target/channels79/original-output-final/5-original_golden.stdin"
+                },
+                "expected_stdout": {
+                  "bytes": 11,
+                  "sha256": "18704b8011bc5b53006695cef3ce1023a86443aaee58028a0250bc985aa00822",
+                  "text": "job\nclosed\n"
+                },
+                "exit": 0,
+                "stdout": {
+                  "bytes": 11,
+                  "sha256": "18704b8011bc5b53006695cef3ce1023a86443aaee58028a0250bc985aa00822",
+                  "text": "job\nclosed\n",
+                  "path": "/data1/workspace/github/workspace/yavo/compiler/target/channels79/original-output-final/5-original_golden.stdout"
+                },
+                "stderr": {
+                  "bytes": 0,
+                  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "text": "",
+                  "path": "/data1/workspace/github/workspace/yavo/compiler/target/channels79/original-output-final/5-original_golden.stderr"
+                },
+                "okay": true
+              }
+            ],
+            "binary_sha256": "0a3ee7269443dc081980b1737e9340d59817c077f97edd53992ddea478bc549e",
+            "okay": true
+          },
+          {
+            "source": "history/v0.5/yavo-tests/concurrency/T-GP4.yv",
+            "source_sha256": "8d560f140eb1dcfff769c4c3173d97ab736c6e6a5e8752f294b7cf0b3e9417f1",
+            "build_command": [
+              "/data1/workspace/github/workspace/yavo/compiler/target/ci/channels79/run-1s7_lslw/stages/stage2/yavo-selfhost",
+              "build",
+              "history/v0.5/yavo-tests/concurrency/T-GP4.yv",
+              "--release",
+              "-o",
+              "/data1/workspace/github/workspace/yavo/compiler/target/channels79/6-final"
+            ],
+            "build_exit": 0,
+            "build_stdout": "",
+            "build_stderr": "",
+            "expected_panic": null,
+            "expected_panic_location": null,
+            "runs": [
+              {
+                "name": "original_golden",
+                "stdin": {
+                  "bytes": 0,
+                  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "text": "",
+                  "path": "/data1/workspace/github/workspace/yavo/compiler/target/channels79/original-output-final/6-original_golden.stdin"
+                },
+                "expected_stdout": {
+                  "bytes": 7,
+                  "sha256": "2015c11e25ad70d93ab77365b4acc44dbe487dacc71b263560834aafc7b71832",
+                  "text": "1\n2\n-1\n"
+                },
+                "exit": 0,
+                "stdout": {
+                  "bytes": 7,
+                  "sha256": "2015c11e25ad70d93ab77365b4acc44dbe487dacc71b263560834aafc7b71832",
+                  "text": "1\n2\n-1\n",
+                  "path": "/data1/workspace/github/workspace/yavo/compiler/target/channels79/original-output-final/6-original_golden.stdout"
+                },
+                "stderr": {
+                  "bytes": 0,
+                  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "text": "",
+                  "path": "/data1/workspace/github/workspace/yavo/compiler/target/channels79/original-output-final/6-original_golden.stderr"
+                },
+                "okay": true
+              }
+            ],
+            "binary_sha256": "e62e3ac53809e6bfb56b7e270eebcd9a740508d2dbe2d69e57c23bf1acf86a7f",
+            "okay": true
+          },
+          {
+            "source": "history/v0.5/yavo-tests/concurrency/T-P5p.yv",
+            "source_sha256": "8a4b6d6297f8493b85d58dbca45226ed184445fe66bbc470af07e3eb47636cb6",
+            "build_command": [
+              "/data1/workspace/github/workspace/yavo/compiler/target/ci/channels79/run-1s7_lslw/stages/stage2/yavo-selfhost",
+              "build",
+              "history/v0.5/yavo-tests/concurrency/T-P5p.yv",
+              "--release",
+              "-o",
+              "/data1/workspace/github/workspace/yavo/compiler/target/channels79/7-final"
+            ],
+            "build_exit": 0,
+            "build_stdout": "",
+            "build_stderr": "",
+            "expected_panic": null,
+            "expected_panic_location": null,
+            "runs": [
+              {
+                "name": "original_golden",
+                "stdin": {
+                  "bytes": 0,
+                  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "text": "",
+                  "path": "/data1/workspace/github/workspace/yavo/compiler/target/channels79/original-output-final/7-original_golden.stdin"
+                },
+                "expected_stdout": {
+                  "bytes": 2,
+                  "sha256": "53c234e5e8472b6ac51c1ae1cab3fe06fad053beb8ebfd8977b010655bfdd3c3",
+                  "text": "2\n"
+                },
+                "exit": 0,
+                "stdout": {
+                  "bytes": 2,
+                  "sha256": "53c234e5e8472b6ac51c1ae1cab3fe06fad053beb8ebfd8977b010655bfdd3c3",
+                  "text": "2\n",
+                  "path": "/data1/workspace/github/workspace/yavo/compiler/target/channels79/original-output-final/7-original_golden.stdout"
+                },
+                "stderr": {
+                  "bytes": 0,
+                  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "text": "",
+                  "path": "/data1/workspace/github/workspace/yavo/compiler/target/channels79/original-output-final/7-original_golden.stderr"
+                },
+                "okay": true
+              }
+            ],
+            "binary_sha256": "384111adc1498183ad0a643da32fa24c851bbca31a59c70f531cab3ccf9cd18c",
+            "okay": true
+          },
+          {
+            "source": "yavo-tests/concurrency/T-GP3.yv",
+            "source_sha256": "1b3290f3318da52e28d47cb893c46b22d3352a744ec5d539d7ce9b46391ee440",
+            "build_command": [
+              "/data1/workspace/github/workspace/yavo/compiler/target/ci/channels79/run-1s7_lslw/stages/stage2/yavo-selfhost",
+              "build",
+              "yavo-tests/concurrency/T-GP3.yv",
+              "--release",
+              "-o",
+              "/data1/workspace/github/workspace/yavo/compiler/target/channels79/8-final"
+            ],
+            "build_exit": 0,
+            "build_stdout": "",
+            "build_stderr": "",
+            "expected_panic": null,
+            "expected_panic_location": null,
+            "runs": [
+              {
+                "name": "original_golden",
+                "stdin": {
+                  "bytes": 0,
+                  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "text": "",
+                  "path": "/data1/workspace/github/workspace/yavo/compiler/target/channels79/original-output-final/8-original_golden.stdin"
+                },
+                "expected_stdout": {
+                  "bytes": 11,
+                  "sha256": "18704b8011bc5b53006695cef3ce1023a86443aaee58028a0250bc985aa00822",
+                  "text": "job\nclosed\n"
+                },
+                "exit": 0,
+                "stdout": {
+                  "bytes": 11,
+                  "sha256": "18704b8011bc5b53006695cef3ce1023a86443aaee58028a0250bc985aa00822",
+                  "text": "job\nclosed\n",
+                  "path": "/data1/workspace/github/workspace/yavo/compiler/target/channels79/original-output-final/8-original_golden.stdout"
+                },
+                "stderr": {
+                  "bytes": 0,
+                  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "text": "",
+                  "path": "/data1/workspace/github/workspace/yavo/compiler/target/channels79/original-output-final/8-original_golden.stderr"
+                },
+                "okay": true
+              }
+            ],
+            "binary_sha256": "bb37843d995a42e0d20343a519b0e0a39a8d7c317cc19f944e8b870a4846858c",
+            "okay": true
+          },
+          {
+            "source": "yavo-tests/concurrency/T-GP4.yv",
+            "source_sha256": "8d560f140eb1dcfff769c4c3173d97ab736c6e6a5e8752f294b7cf0b3e9417f1",
+            "build_command": [
+              "/data1/workspace/github/workspace/yavo/compiler/target/ci/channels79/run-1s7_lslw/stages/stage2/yavo-selfhost",
+              "build",
+              "yavo-tests/concurrency/T-GP4.yv",
+              "--release",
+              "-o",
+              "/data1/workspace/github/workspace/yavo/compiler/target/channels79/9-final"
+            ],
+            "build_exit": 0,
+            "build_stdout": "",
+            "build_stderr": "",
+            "expected_panic": null,
+            "expected_panic_location": null,
+            "runs": [
+              {
+                "name": "original_golden",
+                "stdin": {
+                  "bytes": 0,
+                  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "text": "",
+                  "path": "/data1/workspace/github/workspace/yavo/compiler/target/channels79/original-output-final/9-original_golden.stdin"
+                },
+                "expected_stdout": {
+                  "bytes": 7,
+                  "sha256": "2015c11e25ad70d93ab77365b4acc44dbe487dacc71b263560834aafc7b71832",
+                  "text": "1\n2\n-1\n"
+                },
+                "exit": 0,
+                "stdout": {
+                  "bytes": 7,
+                  "sha256": "2015c11e25ad70d93ab77365b4acc44dbe487dacc71b263560834aafc7b71832",
+                  "text": "1\n2\n-1\n",
+                  "path": "/data1/workspace/github/workspace/yavo/compiler/target/channels79/original-output-final/9-original_golden.stdout"
+                },
+                "stderr": {
+                  "bytes": 0,
+                  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "text": "",
+                  "path": "/data1/workspace/github/workspace/yavo/compiler/target/channels79/original-output-final/9-original_golden.stderr"
+                },
+                "okay": true
+              }
+            ],
+            "binary_sha256": "ec6970eeed83429150b86381b7659c665a033a1f082b6cfd12a38f80f9e3390b",
+            "okay": true
+          },
+          {
+            "source": "yavo-tests/concurrency/T-P5p.yv",
+            "source_sha256": "8a4b6d6297f8493b85d58dbca45226ed184445fe66bbc470af07e3eb47636cb6",
+            "build_command": [
+              "/data1/workspace/github/workspace/yavo/compiler/target/ci/channels79/run-1s7_lslw/stages/stage2/yavo-selfhost",
+              "build",
+              "yavo-tests/concurrency/T-P5p.yv",
+              "--release",
+              "-o",
+              "/data1/workspace/github/workspace/yavo/compiler/target/channels79/10-final"
+            ],
+            "build_exit": 0,
+            "build_stdout": "",
+            "build_stderr": "",
+            "expected_panic": null,
+            "expected_panic_location": null,
+            "runs": [
+              {
+                "name": "original_golden",
+                "stdin": {
+                  "bytes": 0,
+                  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "text": "",
+                  "path": "/data1/workspace/github/workspace/yavo/compiler/target/channels79/original-output-final/10-original_golden.stdin"
+                },
+                "expected_stdout": {
+                  "bytes": 2,
+                  "sha256": "53c234e5e8472b6ac51c1ae1cab3fe06fad053beb8ebfd8977b010655bfdd3c3",
+                  "text": "2\n"
+                },
+                "exit": 0,
+                "stdout": {
+                  "bytes": 2,
+                  "sha256": "53c234e5e8472b6ac51c1ae1cab3fe06fad053beb8ebfd8977b010655bfdd3c3",
+                  "text": "2\n",
+                  "path": "/data1/workspace/github/workspace/yavo/compiler/target/channels79/original-output-final/10-original_golden.stdout"
+                },
+                "stderr": {
+                  "bytes": 0,
+                  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "text": "",
+                  "path": "/data1/workspace/github/workspace/yavo/compiler/target/channels79/original-output-final/10-original_golden.stderr"
+                },
+                "okay": true
+              }
+            ],
+            "binary_sha256": "ad83fec0b303ae7f1d7aba29c15c450b93312f8b6acda69c5a2a2dfb281752a5",
+            "okay": true
+          }
+        ]
+      },
+      "matching_stdin_exit_stdout_stderr": true,
+      "comparison": "bytes and SHA256 for stdin/stdout/stderr/expected stdout, plus exit and run name; compiler-specific artifact paths excluded"
+    }
+  },
+  "calibration": {
+    "passed": 927,
+    "failed": 0,
+    "skipped": 3
+  },
+  "seed": {
+    "current": true,
+    "rust_free_fixed_point": true,
+    "checks": {
+      "c1_equals_c2": true,
+      "s1_equals_s2": true,
+      "s1_run_hello": true,
+      "driver_built_compiler_reproduces_c1": true
+    },
+    "c_sha256": "1be51bfa1f9bd2db6edf99b40368173f5ade4045f6c8673636d2a453a990599c",
+    "manifest_sha256": "3acacbdcf88a62c77ce9dc18f1b117e9080a849b9f566dad70d2c68a3851b368",
+    "compiler_sha256": "a8a3c7e21796c508c9feaae8e991975bdc9c58d093c147d03fefac1c94934b9f"
+  },
+  "size": {
+    "generated_c_bytes": 2668355,
+    "binary_bytes": 1335360,
+    "source": "completed Core artifacts"
+  },
+  "verification_scope": {
+    "completed_core_runs": 1,
+    "interrupted_core_attempts": [],
+    "candidate_final": {
+      "passed": 64,
+      "total": 64,
+      "compiler_sha256": "ab46f4a3eb358ccd8247ddccc195f868deb2b5b81e187d3d8d57f314f6c52af0"
+    },
+    "type_audit": {
+      "batch": "channels79",
+      "base": "b8e9c8cc844123ac6b45ad02c253a2fc0261eda9",
+      "owned_source_hashes": {
+        "selfhost/model.yv": "02d33d57ff737cd16a36cc588ababc0d486fb8931693159f1bda65a14d5855df",
+        "selfhost/parser.yv": "fcbb9f7c0a38a5d8f638f390efef0a6d2662b993856babb0acce9b642a06c7d9",
+        "selfhost/types.yv": "3c82716139505c5fc86cbf897f36f58cd1c262af92b41b426864590b48eb8d02"
+      },
+      "snapshot_matches": {
+        "selfhost/model.yv": true,
+        "selfhost/parser.yv": true,
+        "selfhost/types.yv": true
+      },
+      "probe_source_hashes": {
+        "compiler/target/channels79-types/predicate-probe/digest.yv": "e7c6a6a496bbdcdee401f897032ee9447f1b7f9982e23c1bf9f7e124f4cb68d7",
+        "compiler/target/channels79-types/predicate-probe/lexer.yv": "c6d4e422bde381d1a187ce16eb70f9e7bd4d30dbd05740308d984c9bbf1cf1a1",
+        "compiler/target/channels79-types/predicate-probe/main.yv": "c34be216f1bf2622e44be59d1381ca2300503e4b30742acf44f93d22571a6432",
+        "compiler/target/channels79-types/predicate-probe/model.yv": "02d33d57ff737cd16a36cc588ababc0d486fb8931693159f1bda65a14d5855df",
+        "compiler/target/channels79-types/predicate-probe/parser.yv": "fcbb9f7c0a38a5d8f638f390efef0a6d2662b993856babb0acce9b642a06c7d9",
+        "compiler/target/channels79-types/predicate-probe/support.yv": "12a4b08856d7b8f1203e95f2d92639a6de7c3be56d35ad964cb0f526868197ce",
+        "compiler/target/channels79-types/predicate-probe/types.yv": "3c82716139505c5fc86cbf897f36f58cd1c262af92b41b426864590b48eb8d02"
+      },
+      "compilers": {
+        "frozen_stage0": {
+          "path": "compiler/target/release/yavo",
+          "sha256": "f07a630f14ef9896a3c6c6195deb921a0b48293ac0ae1280b2ee7e106cab3c01"
+        },
+        "previous_stage2": {
+          "path": "compiler/target/ci/threads78/run-b0edzrly/stages/stage2/yavo-selfhost",
+          "sha256": "7e3ad37cdaab1fe57f30723734da50b5c8bab7c8f76ac52a16a62f197b257aab"
+        }
+      },
+      "builds": [
+        {
+          "exit_code": 0,
+          "command": "YAVO_NO_CACHE=1 compiler/target/release/yavo build compiler/target/channels79-types/predicate-probe/main.yv -o compiler/target/channels79-types/predicate-probe/stage0-probe"
+        },
+        {
+          "exit_code": 0,
+          "command": "compiler/target/ci/threads78/run-b0edzrly/stages/stage2/yavo-selfhost emit-c compiler/target/channels79-types/predicate-probe/main.yv -o compiler/target/channels79-types/predicate-probe/stage2-probe.c"
+        },
+        {
+          "exit_code": 0,
+          "command": "/home/appops/.yavo/toolchains/zig-x86_64-linux-0.17.1/zig cc -std=c11 -O0 -Icompiler/runtime compiler/target/channels79-types/predicate-probe/stage2-probe.c -o compiler/target/channels79-types/predicate-probe/stage2-probe -lm -pthread"
+        }
+      ],
+      "runs": [
+        {
+          "name": "stage0-probe",
+          "exit_code": 0,
+          "stdout": "15 Channel shapes; 15 complete synthetic enum layouts\n",
+          "stderr": ""
+        },
+        {
+          "name": "stage2-probe",
+          "exit_code": 0,
+          "stdout": "15 Channel shapes; 15 complete synthetic enum layouts\n",
+          "stderr": ""
+        }
+      ],
+      "checks": {
+        "channel_shapes": 15,
+        "synthetic_enum_layouts": 15,
+        "complete_identity": [
+          "Id phantom child",
+          "Map Id key identity",
+          "nested Channel",
+          "Result and Optional synthetic errors"
+        ],
+        "capabilities": [
+          "Channel Send and Sync require payload Send",
+          "Rc payload is non-Send",
+          "Mutex payload accepted structurally",
+          "Id Heap/Rc phantom child stays leaf"
+        ],
+        "lifecycle": [
+          "Channel clone succeeds for noncloneable Drop/Mutex payload",
+          "SendError inherits payload Copy/drop/clone",
+          "recursive Channel[Node]",
+          "nested synthetic error Drop",
+          "late generic instance completion"
+        ],
+        "metadata": [
+          "source=-2 does not alias free/user method owners",
+          "Closed tag0 payload field0/value",
+          "synthetic direct field lookup rejects cleanly",
+          "layoutTypes and byValueReady include all synthetic nodes",
+          "typeRevision/finishedRevision agree"
+        ],
+        "boundaries": [
+          "explicit SendError annotation remains U0001",
+          "Unit recv retains existing Optional Unit U0001; frozen stage0 produces invalid void C"
+        ]
+      },
+      "notes": [
+        "Registry predicates and synthetic metadata only; runtime Channel execution belongs to the integration contracts.",
+        "First exploratory probe expected Map display without its established comma-space; corrected the probe expectation before both final successful runs.",
+        "Unit stage0 oracle recorded by contracts agent in compiler/target/channels79-contracts/unit-oracle-corrected.json; invalid C was never executed."
+      ]
+    },
+    "codegen_audit": {
+      "schema": "yavo-channels79-codegen-audit/1",
+      "status": "ready to freeze",
+      "owned_tracked_files": [
+        "selfhost/codegen.yv"
+      ],
+      "source_sha256": "70578144fea6960183e3210727dd6ca7679359555062cfb2414488f7c9fa372f",
+      "baseline": "b8e9c8cc844123ac6b45ad02c253a2fc0261eda9",
+      "frozen_compiler": "compiler/target/release/yavo",
+      "candidate": {
+        "path": "compiler/target/channels79-codegen/yavo-selfhost-v3",
+        "sha256": "ab46f4a3eb358ccd8247ddccc195f868deb2b5b81e187d3d8d57f314f6c52af0",
+        "built_by": "compiler/target/ci/threads78/run-b0edzrly/stages/stage2/yavo-selfhost"
+      },
+      "runtime_and_rust_changes": false,
+      "ownership_lowering": [
+        "Channel constructor checks exactly one cap field, evaluates it once before the Send/Heap capability gates, and passes original source position to yv_chan_new.",
+        "Channel handle aliases, clone/drop wrappers, and an element destructor callback use the existing yv_chan runtime; clone retains the queue independently of whether its elements are cloneable.",
+        "send snapshots the borrowed handle before evaluating its payload, transfers T exactly once to the queue or Closed payload, and zeros owned payload temporaries after transfer.",
+        "recv initializes an owned Optional and lets yv_chan_recv fill its val only on success; no borrow of the receiver is attached to the received value.",
+        "close calls the unchanged runtime; queued FIFO contents survive close, and the last handle destructor drops remaining entries through the element callback.",
+        "Inferred SendError is a complete-T ordinary Named enum supplied by types.sendError; its normal Result, enum layout, pattern, clone helper, and drop machinery are reused."
+      ],
+      "receiver_lifetime": {
+        "guard": "channelLocks preserves every source root from receiver evaluation through payload consumption; replayBody copies it.",
+        "coverage": [
+          "direct move or replacement",
+          "Arc projection owner move",
+          "indexed container owner move",
+          "indirect reference writes"
+        ],
+        "diagnostic_precedence": [
+          "strict exclusive reference receiver aliases keep E0403 via receiverArgumentConflict",
+          "existing live reference/view loans keep E0102 before the safety boundary",
+          "otherwise frozen-check-accepted premature owner destruction is U0001"
+        ],
+        "safe_interior_operations": "Channel clone/recv/close during argument evaluation are not treated as owner mutation.",
+        "no_oracle_execution": "Premature owner-destruction probes were checked only; never built or run.",
+        "evidence": [
+          "compiler/target/channels79-codegen/receiver-oracle.json",
+          "compiler/target/channels79-codegen/receiver-extra-check-only.json",
+          "compiler/target/channels79-codegen/receiver-reference-check-only.json",
+          "compiler/target/channels79-codegen/diagnostic-corrections-v3.json"
+        ]
+      },
+      "unit_boundaries": {
+        "literal_send": "Frozen send(()) is E0001; channelQuery rejects the literal before creating a payload temporary.",
+        "unit_call_send": "Frozen send(unit()) checks and emits invalid void C; selfhost returns safe U0001 before synthetic enum layout.",
+        "unit_recv": "Frozen recv() checks and emits invalid void C; existing Optional[Unit] U0001 is retained.",
+        "evidence": [
+          "compiler/target/channels79-contracts/unit-oracle-corrected.json",
+          "compiler/target/channels79-contracts/unit-send-call-emit-oracle.json"
+        ]
+      },
+      "synthetic_metadata_audit": {
+        "source_sentinel": -2,
+        "result": "No direct codegen Program.types indexing consumes the synthetic source; real method owners are -1 or nonnegative, so source=-2 cannot match a method.",
+        "method_boundary": "Inferred SendError has no methods, including clone; E0010 is preserved. Its internal clone helper remains available to enclosing cloneable containers.",
+        "independent_evidence": [
+          "compiler/target/channels79-types/predicate-probe/runs.json",
+          "compiler/target/channels79-types/review/constructor-checks.json"
+        ]
+      },
+      "verification": {
+        "initial_full_originals": {
+          "report": "compiler/target/channels79/original-runtime-candidate.json",
+          "paths": 11,
+          "unique_sources": 7,
+          "executions": 15,
+          "passed_paths": 11,
+          "alloc_check": true,
+          "exact_capacity_panic": true
+        },
+        "v2_contracts": {
+          "report": "compiler/target/channels79-contracts/candidate-v2-contracts.json",
+          "passed": 59,
+          "total": 61,
+          "normal_runtime_cases": 21,
+          "panic_runtime_cases": 3,
+          "runtime_failures": 0,
+          "remaining": "Two first-diagnostic differences fixed in v3."
+        },
+        "v3_changed_diagnostics": "compiler/target/channels79-codegen/diagnostic-corrections-v3.json",
+        "final_gates": "Parent owns final Core/bootstrap, final stage2 full originals, 622-source differential, seed and platform CI.",
+        "v3_contracts": {
+          "report": "compiler/target/channels79-contracts/candidate-v3-contracts.json",
+          "report_sha256": "229c76b5bbc3177770fc8174579fc7ab1a1a2e09087a5f20638db82f9993c976",
+          "passed": 64,
+          "total": 64,
+          "failed": 0,
+          "normal_runtime_cases": 22,
+          "panic_runtime_cases": 3,
+          "alloc_check": true
+        }
+      },
+      "corrections": [
+        "v1 added Channel lowering and safe receiver lifetime guard; all 11 complete originals passed.",
+        "v2 delayed Unit backend rejection after argument checking; further contract evidence showed expressionValue permits Unit literals, requiring the narrow explicit E0001 check added in v3.",
+        "v3 preserves E0010 for inferred SendError methods, E0102 for held readonly reference loans, and E0403 for exclusive descriptor receiver aliases; direct frozen unsafe receiver holes remain U0001."
+      ]
+    },
+    "unsafe_oracle_paths_executed": false,
+    "invalid_unit_c_executed": false,
+    "pre_gate_invocation_errors": [
+      {
+        "gate": "seed",
+        "attempt": "selfhost/seed.py",
+        "exit": 2,
+        "reason": "wrong script path; no seed operation ran",
+        "log": "compiler/target/channels79/seed-entry-path-failed.log",
+        "correct_entry": "tools/seed/seed.py"
+      }
+    ],
+    "close_test_ordering": "ready-channel handshakes and bounded processes; no sleep-based scheduler assumptions or claim to observe condition-wait entry",
+    "new_live_subjects": 0,
+    "fixed_24_submission_replay_repeated": false,
+    "original_runtime_inputs": "frozen golden outputs; both T10 public inputs, empty input and all-invalid input",
+    "rust_test_suites": "required CI only; Rust implementation unchanged",
+    "local_metrics_repeated": false,
+    "tier": "Core",
+    "legacy_batch": 58,
+    "milestone": false,
+    "tier_rationale": "Adds typed Channel lowering and synthetic enum metadata over frozen runtime and existing cleanup/borrow mechanisms; no runtime, ABI or ownership model rewrite. Existing Full escalation rules retained."
+  },
+  "next_batch_plan": {
+    "name": "dyncaps80",
+    "scope": [
+      "complete dynamic interface capability identity",
+      "concrete Box capability checks",
+      "monotone capability erasure",
+      "dynamic calls and exactly-once cleanup",
+      "structural thread, Arc, Mutex and Channel combinations"
+    ],
+    "candidate_original_paths": 4,
+    "candidate_unique_entry_bytes": 2,
+    "qualification": "Complete-source dependency targets; actual acceptance must be rescanned after implementation",
+    "notes": "docs/channels79-next-dyncaps.md",
+    "remaining_dependency_groups": {
+      "compiler_sha256": "20b2e1175091d00244e3f92b17e4cf5940926283257ff332dcd53490a706d78e",
+      "remaining_paths": 4,
+      "remaining_unique_source_bytes": 2,
+      "first_errors": {
+        "Send/Sync capability suffix": 4
+      },
+      "groups": {
+        "dyncaps80": [
+          {
+            "path": "compiler/tests/p0/run_safety_combinations.yv",
+            "source_sha256": "67d7bcc2804e3d60b795a0b914536f89e652c7bf5bedd5b622a51ecb87a96240",
+            "first_error": "type suffix is outside the selfhost subset (`+`)"
+          },
+          {
+            "path": "history/v0.4/yavo-tests/concurrency/T-P2p.yv",
+            "source_sha256": "4eee0787b1880a92327a73a3224905fb7032a302bc1bb2675b5c745580b0f285",
+            "first_error": "type suffix is outside the selfhost subset (`+`)"
+          },
+          {
+            "path": "history/v0.5/yavo-tests/concurrency/T-P2p.yv",
+            "source_sha256": "4eee0787b1880a92327a73a3224905fb7032a302bc1bb2675b5c745580b0f285",
+            "first_error": "type suffix is outside the selfhost subset (`+`)"
+          },
+          {
+            "path": "yavo-tests/concurrency/T-P2p.yv",
+            "source_sha256": "4eee0787b1880a92327a73a3224905fb7032a302bc1bb2675b5c745580b0f285",
+            "first_error": "type suffix is outside the selfhost subset (`+`)"
+          }
+        ]
+      }
+    }
+  },
+  "raw_evidence": [
+    {
+      "path": "compiler/target/ci/channels79/receipt.json",
+      "bytes": 2178891,
+      "sha256": "488710808322de50be25a3d2c70d686cee5e2053add81dee5fee550cff29e6f5"
+    },
+    {
+      "path": "compiler/target/ci/channels79/subset-sweep.json",
+      "bytes": 1107397,
+      "sha256": "19ee034119674af90fdbea36c1f905d4d17280a6e9e10ad6ae1d490412af1605"
+    },
+    {
+      "path": "compiler/target/ci/channels79/profile-calibration.json",
+      "bytes": 1504602,
+      "sha256": "3a76bb50f1a9c9cb664cac850ad1bc4c36243f199456b5c315384a96f74ecee1"
+    },
+    {
+      "path": "compiler/target/channels79/corpus-diff-final.json",
+      "bytes": 411999,
+      "sha256": "cbeb8a0779b79366d159501666959a4ebbc56a6b9891e9036c7ae1edb0e542c1"
+    },
+    {
+      "path": "compiler/target/channels79/original-runtime-stage0.json",
+      "bytes": 27882,
+      "sha256": "aab5632995ff043693542882b4f868613dc31e1cbca5e0324099743ed304667d"
+    },
+    {
+      "path": "compiler/target/channels79/original-runtime-final.json",
+      "bytes": 27657,
+      "sha256": "457612a523324762659c915b4f4510541cf81de922d9c64620085ba51f7aad77"
+    },
+    {
+      "path": "compiler/target/channels79/next-contract-groups.json",
+      "bytes": 1238,
+      "sha256": "df0746161f17eccf02ef93b57136d992fb622f812a424dd33459533722e0279e"
+    },
+    {
+      "path": "compiler/target/channels79/final-inputs.json",
+      "bytes": 9588,
+      "sha256": "7795575a8ed321ad8b292ad7ab98cb86f0fcaba0b32214f23280dc7bbd3f3fda"
+    },
+    {
+      "path": "compiler/target/channels79-contracts/contracts.json",
+      "bytes": 31257,
+      "sha256": "247b65b8ad1090f5f9dc073271b402a400ac82c37dcb35f8e78175e8c6d7bb15"
+    },
+    {
+      "path": "compiler/target/channels79-contracts/oracle-final-contracts.json",
+      "bytes": 98945,
+      "sha256": "8821f48c3ee9bcf613c74b152ed4b730f907014a8cc13a4b16489d20830f8329"
+    },
+    {
+      "path": "compiler/target/channels79-contracts/candidate-final-contracts.json",
+      "bytes": 102349,
+      "sha256": "10fcb68defa9cd3a0ee6d4de9a6e9cf39bc66ba9005d103f74573c7925b024af"
+    },
+    {
+      "path": "compiler/target/channels79-contracts/registration-audit.json",
+      "bytes": 6394,
+      "sha256": "6ea87f383e93782a3cfe4daa55686dc34d9163115aead3e5b245e305db2ad764"
+    },
+    {
+      "path": "compiler/target/channels79-types/audit.json",
+      "bytes": 4589,
+      "sha256": "be1cfc4ec84271968809855851b1ee478b3d7d75584e1963047065d354d7210a"
+    },
+    {
+      "path": "compiler/target/channels79-types/review/constructor-checks.json",
+      "bytes": 4448,
+      "sha256": "447e676c0309aae279ea71e3d370a8a7020b1bc8655dfc444d6fad7dbed60a2e"
+    },
+    {
+      "path": "compiler/target/channels79-codegen/audit.json",
+      "bytes": 5736,
+      "sha256": "555c035d2263e4c48ec5cff63c0bd19e9dc386f637b1a43c2f4933f86527b027"
+    },
+    {
+      "path": "build/seed/receipt.json",
+      "bytes": 6817,
+      "sha256": "55ec94f13ad599a558cf30a2fd02b2f6a51dea2f6c575642edddc5c80df9c0c1"
+    },
+    {
+      "path": "compiler/target/channels79/seed-entry-path-failed.log",
+      "bytes": 120,
+      "sha256": "3f7bd6cb4e35537c77cab7f4da1f3d414c3543fa69f71361f731c63abf907d17"
+    },
+    {
+      "path": "compiler/target/channels79/seed-entry-path-failed.exit",
+      "bytes": 2,
+      "sha256": "53c234e5e8472b6ac51c1ae1cab3fe06fad053beb8ebfd8977b010655bfdd3c3"
+    }
+  ],
+  "ci": {
+    "status": "not_started"
+  }
+}
