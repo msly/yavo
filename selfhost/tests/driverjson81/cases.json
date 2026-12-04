@@ -1,0 +1,5016 @@
+{
+  "schema": "yavo-driverjson81-cases/1",
+  "baseline": "5a2ab1dab2a351935a93a8cf58d81cf06d8b54b7",
+  "source_oracle": "selfhost/tests/diagnostics50/oracle.py",
+  "contract_sha256": "7a62acef45858bd0682fa437d9aa8ba37a7dc81f71e14440d5a670835ac77862",
+  "sources": {
+    "success_minimal": {
+      "id": "success_minimal",
+      "kind": "json",
+      "platforms": [
+        "linux",
+        "darwin",
+        "win32"
+      ],
+      "input": "main.yv",
+      "arguments": [
+        "check",
+        "@input",
+        "--json"
+      ],
+      "files": [
+        {
+          "path": "main.yv",
+          "fixture": "fixtures/success_minimal/main.yv",
+          "sha256": "536e506bb90914c243a12b397b9a998f85ae2cbd9ba02dfd03a9e155ca5ca0f4",
+          "bytes": 13
+        }
+      ],
+      "loaded": [
+        "main.yv"
+      ],
+      "legacy_text": {
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "expected": {
+        "exit": 0,
+        "document": {
+          "schema": "yavo-diagnostics/p0",
+          "frontend": "selfhost",
+          "diagnostic_mode": "first-error",
+          "file": "main.yv",
+          "source_sha256": "536e506bb90914c243a12b397b9a998f85ae2cbd9ba02dfd03a9e155ca5ca0f4",
+          "sources": [
+            {
+              "path": "main.yv",
+              "bytes": 13,
+              "sha256": "536e506bb90914c243a12b397b9a998f85ae2cbd9ba02dfd03a9e155ca5ca0f4"
+            }
+          ],
+          "error_count": 0,
+          "warning_count": 0,
+          "diagnostics": []
+        },
+        "stderr": ""
+      }
+    },
+    "success_bfs_diamond": {
+      "id": "success_bfs_diamond",
+      "kind": "json",
+      "platforms": [
+        "linux",
+        "darwin",
+        "win32"
+      ],
+      "input": "main.yv",
+      "arguments": [
+        "check",
+        "@input",
+        "--json"
+      ],
+      "files": [
+        {
+          "path": "main.yv",
+          "fixture": "fixtures/success_bfs_diamond/main.yv",
+          "sha256": "22d2c78e206f410fb1503586f38d19a4b0c51f1b5982cd8ab2ad20d1476b950d",
+          "bytes": 73
+        },
+        {
+          "path": "left.yv",
+          "fixture": "fixtures/success_bfs_diamond/left.yv",
+          "sha256": "a0c0caeabd771ea428742ae1c662c7ca4867f89e92e2e172d190b6a872a92b5d",
+          "bytes": 61
+        },
+        {
+          "path": "right.yv",
+          "fixture": "fixtures/success_bfs_diamond/right.yv",
+          "sha256": "a0c0caeabd771ea428742ae1c662c7ca4867f89e92e2e172d190b6a872a92b5d",
+          "bytes": 61
+        },
+        {
+          "path": "shared.yv",
+          "fixture": "fixtures/success_bfs_diamond/shared.yv",
+          "sha256": "c98c6779437faa5234b09678c81d3fc3cafcb1c405d41e82c0ac0c2315bbbe27",
+          "bytes": 37
+        }
+      ],
+      "loaded": [
+        "main.yv",
+        "left.yv",
+        "right.yv",
+        "shared.yv"
+      ],
+      "legacy_text": {
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "expected": {
+        "exit": 0,
+        "document": {
+          "schema": "yavo-diagnostics/p0",
+          "frontend": "selfhost",
+          "diagnostic_mode": "first-error",
+          "file": "main.yv",
+          "source_sha256": "22d2c78e206f410fb1503586f38d19a4b0c51f1b5982cd8ab2ad20d1476b950d",
+          "sources": [
+            {
+              "path": "main.yv",
+              "bytes": 73,
+              "sha256": "22d2c78e206f410fb1503586f38d19a4b0c51f1b5982cd8ab2ad20d1476b950d"
+            },
+            {
+              "path": "left.yv",
+              "bytes": 61,
+              "sha256": "a0c0caeabd771ea428742ae1c662c7ca4867f89e92e2e172d190b6a872a92b5d"
+            },
+            {
+              "path": "right.yv",
+              "bytes": 61,
+              "sha256": "a0c0caeabd771ea428742ae1c662c7ca4867f89e92e2e172d190b6a872a92b5d"
+            },
+            {
+              "path": "shared.yv",
+              "bytes": 37,
+              "sha256": "c98c6779437faa5234b09678c81d3fc3cafcb1c405d41e82c0ac0c2315bbbe27"
+            }
+          ],
+          "error_count": 0,
+          "warning_count": 0,
+          "diagnostics": []
+        },
+        "stderr": ""
+      }
+    },
+    "lexer_unicode": {
+      "id": "lexer_unicode",
+      "kind": "json",
+      "platforms": [
+        "linux",
+        "darwin",
+        "win32"
+      ],
+      "input": "main.yv",
+      "arguments": [
+        "check",
+        "@input",
+        "--json"
+      ],
+      "files": [
+        {
+          "path": "main.yv",
+          "fixture": "fixtures/lexer_unicode/main.yv",
+          "sha256": "fd23d17a63418a10d2777c0a5003192480a64c9b190c76d2c9002ce535cbc7e8",
+          "bytes": 39
+        }
+      ],
+      "loaded": [
+        "main.yv"
+      ],
+      "location": {
+        "file": "main.yv",
+        "start": 30,
+        "end": 33,
+        "anchor": "☃",
+        "occurrence": 1
+      },
+      "legacy_text": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "main.yv:1:26: E0020: unexpected character\n"
+      },
+      "diagnostic": {
+        "code": "E0020",
+        "message": "unexpected character"
+      },
+      "expected": {
+        "exit": 1,
+        "document": {
+          "schema": "yavo-diagnostics/p0",
+          "frontend": "selfhost",
+          "diagnostic_mode": "first-error",
+          "file": "main.yv",
+          "source_sha256": "fd23d17a63418a10d2777c0a5003192480a64c9b190c76d2c9002ce535cbc7e8",
+          "sources": [
+            {
+              "path": "main.yv",
+              "bytes": 39,
+              "sha256": "fd23d17a63418a10d2777c0a5003192480a64c9b190c76d2c9002ce535cbc7e8"
+            }
+          ],
+          "error_count": 1,
+          "warning_count": 0,
+          "diagnostics": [
+            {
+              "severity": "ERROR",
+              "code": "E0020",
+              "message": "unexpected character",
+              "file": "main.yv",
+              "line": 1,
+              "column": 26,
+              "end_line": 1,
+              "end_column": 27,
+              "primary": {
+                "file": "main.yv",
+                "start": 30,
+                "end": 33,
+                "line": 1,
+                "column": 26,
+                "end_line": 1,
+                "end_column": 27
+              },
+              "notes": [],
+              "fixes": []
+            }
+          ]
+        },
+        "stderr": ""
+      }
+    },
+    "parser_closing_paren": {
+      "id": "parser_closing_paren",
+      "kind": "json",
+      "platforms": [
+        "linux",
+        "darwin",
+        "win32"
+      ],
+      "input": "main.yv",
+      "arguments": [
+        "check",
+        "@input",
+        "--json"
+      ],
+      "files": [
+        {
+          "path": "main.yv",
+          "fixture": "fixtures/parser_closing_paren/main.yv",
+          "sha256": "8b6fad5694fe8056877301ee32e29acc5408e77172047797d0c3fd986daa38f8",
+          "bytes": 12
+        }
+      ],
+      "loaded": [
+        "main.yv"
+      ],
+      "location": {
+        "file": "main.yv",
+        "start": 9,
+        "end": 10,
+        "anchor": "{",
+        "occurrence": 1
+      },
+      "legacy_text": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "main.yv:1:10: E0020: expected an identifier\n"
+      },
+      "diagnostic": {
+        "code": "E0020",
+        "message": "expected an identifier"
+      },
+      "expected": {
+        "exit": 1,
+        "document": {
+          "schema": "yavo-diagnostics/p0",
+          "frontend": "selfhost",
+          "diagnostic_mode": "first-error",
+          "file": "main.yv",
+          "source_sha256": "8b6fad5694fe8056877301ee32e29acc5408e77172047797d0c3fd986daa38f8",
+          "sources": [
+            {
+              "path": "main.yv",
+              "bytes": 12,
+              "sha256": "8b6fad5694fe8056877301ee32e29acc5408e77172047797d0c3fd986daa38f8"
+            }
+          ],
+          "error_count": 1,
+          "warning_count": 0,
+          "diagnostics": [
+            {
+              "severity": "ERROR",
+              "code": "E0020",
+              "message": "expected an identifier",
+              "file": "main.yv",
+              "line": 1,
+              "column": 10,
+              "end_line": 1,
+              "end_column": 11,
+              "primary": {
+                "file": "main.yv",
+                "start": 9,
+                "end": 10,
+                "line": 1,
+                "column": 10,
+                "end_line": 1,
+                "end_column": 11
+              },
+              "notes": [],
+              "fixes": []
+            }
+          ]
+        },
+        "stderr": ""
+      }
+    },
+    "type_annotation": {
+      "id": "type_annotation",
+      "kind": "json",
+      "platforms": [
+        "linux",
+        "darwin",
+        "win32"
+      ],
+      "input": "main.yv",
+      "arguments": [
+        "check",
+        "@input",
+        "--json"
+      ],
+      "files": [
+        {
+          "path": "main.yv",
+          "fixture": "fixtures/type_annotation/main.yv",
+          "sha256": "607df287d85497f757b4578db88b83a3a50aede4332169fda59e7ce8ce015306",
+          "bytes": 36
+        }
+      ],
+      "loaded": [
+        "main.yv"
+      ],
+      "location": {
+        "file": "main.yv",
+        "start": 12,
+        "end": 15,
+        "anchor": "let",
+        "occurrence": 1
+      },
+      "legacy_text": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "main.yv:1:13: E0001: expected int, found bool\n"
+      },
+      "diagnostic": {
+        "code": "E0001",
+        "message": "expected int, found bool"
+      },
+      "expected": {
+        "exit": 1,
+        "document": {
+          "schema": "yavo-diagnostics/p0",
+          "frontend": "selfhost",
+          "diagnostic_mode": "first-error",
+          "file": "main.yv",
+          "source_sha256": "607df287d85497f757b4578db88b83a3a50aede4332169fda59e7ce8ce015306",
+          "sources": [
+            {
+              "path": "main.yv",
+              "bytes": 36,
+              "sha256": "607df287d85497f757b4578db88b83a3a50aede4332169fda59e7ce8ce015306"
+            }
+          ],
+          "error_count": 1,
+          "warning_count": 0,
+          "diagnostics": [
+            {
+              "severity": "ERROR",
+              "code": "E0001",
+              "message": "expected int, found bool",
+              "file": "main.yv",
+              "line": 1,
+              "column": 13,
+              "end_line": 1,
+              "end_column": 16,
+              "primary": {
+                "file": "main.yv",
+                "start": 12,
+                "end": 15,
+                "line": 1,
+                "column": 13,
+                "end_line": 1,
+                "end_column": 16
+              },
+              "notes": [],
+              "fixes": []
+            }
+          ]
+        },
+        "stderr": ""
+      }
+    },
+    "ownership_moved": {
+      "id": "ownership_moved",
+      "kind": "json",
+      "platforms": [
+        "linux",
+        "darwin",
+        "win32"
+      ],
+      "input": "main.yv",
+      "arguments": [
+        "check",
+        "@input",
+        "--json"
+      ],
+      "files": [
+        {
+          "path": "main.yv",
+          "fixture": "fixtures/ownership_moved/main.yv",
+          "sha256": "559b170fc38cbb3530ac57bba77fad926bedfea7a0932ca8040093d413733417",
+          "bytes": 99
+        }
+      ],
+      "loaded": [
+        "main.yv"
+      ],
+      "location": {
+        "file": "main.yv",
+        "start": 73,
+        "end": 78,
+        "anchor": "first",
+        "occurrence": 3
+      },
+      "legacy_text": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "main.yv:4:10: E0402: use of a moved value\n"
+      },
+      "diagnostic": {
+        "code": "E0402",
+        "message": "use of a moved value"
+      },
+      "expected": {
+        "exit": 1,
+        "document": {
+          "schema": "yavo-diagnostics/p0",
+          "frontend": "selfhost",
+          "diagnostic_mode": "first-error",
+          "file": "main.yv",
+          "source_sha256": "559b170fc38cbb3530ac57bba77fad926bedfea7a0932ca8040093d413733417",
+          "sources": [
+            {
+              "path": "main.yv",
+              "bytes": 99,
+              "sha256": "559b170fc38cbb3530ac57bba77fad926bedfea7a0932ca8040093d413733417"
+            }
+          ],
+          "error_count": 1,
+          "warning_count": 0,
+          "diagnostics": [
+            {
+              "severity": "ERROR",
+              "code": "E0402",
+              "message": "use of a moved value",
+              "file": "main.yv",
+              "line": 4,
+              "column": 10,
+              "end_line": 4,
+              "end_column": 15,
+              "primary": {
+                "file": "main.yv",
+                "start": 73,
+                "end": 78,
+                "line": 4,
+                "column": 10,
+                "end_line": 4,
+                "end_column": 15
+              },
+              "notes": [],
+              "fixes": []
+            }
+          ]
+        },
+        "stderr": ""
+      }
+    },
+    "module_missing": {
+      "id": "module_missing",
+      "kind": "json",
+      "platforms": [
+        "linux",
+        "darwin",
+        "win32"
+      ],
+      "input": "main.yv",
+      "arguments": [
+        "check",
+        "@input",
+        "--json"
+      ],
+      "files": [
+        {
+          "path": "main.yv",
+          "fixture": "fixtures/module_missing/main.yv",
+          "sha256": "7097ee380fff6f9dd1bf51b94bb75fcb7e9a5f6ae9fea865d2a9ba579bfced79",
+          "bytes": 24
+        }
+      ],
+      "loaded": [
+        "main.yv"
+      ],
+      "location": {
+        "file": "main.yv",
+        "start": 4,
+        "end": 10,
+        "anchor": "absent",
+        "occurrence": 1
+      },
+      "legacy_text": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "main.yv:1:5: E0010: cannot load module 'absent'\n"
+      },
+      "diagnostic": {
+        "code": "E0010",
+        "message": "cannot load module 'absent'"
+      },
+      "expected": {
+        "exit": 1,
+        "document": {
+          "schema": "yavo-diagnostics/p0",
+          "frontend": "selfhost",
+          "diagnostic_mode": "first-error",
+          "file": "main.yv",
+          "source_sha256": "7097ee380fff6f9dd1bf51b94bb75fcb7e9a5f6ae9fea865d2a9ba579bfced79",
+          "sources": [
+            {
+              "path": "main.yv",
+              "bytes": 24,
+              "sha256": "7097ee380fff6f9dd1bf51b94bb75fcb7e9a5f6ae9fea865d2a9ba579bfced79"
+            }
+          ],
+          "error_count": 1,
+          "warning_count": 0,
+          "diagnostics": [
+            {
+              "severity": "ERROR",
+              "code": "E0010",
+              "message": "cannot load module 'absent'",
+              "file": "main.yv",
+              "line": 1,
+              "column": 5,
+              "end_line": 1,
+              "end_column": 11,
+              "primary": {
+                "file": "main.yv",
+                "start": 4,
+                "end": 10,
+                "line": 1,
+                "column": 5,
+                "end_line": 1,
+                "end_column": 11
+              },
+              "notes": [],
+              "fixes": []
+            }
+          ]
+        },
+        "stderr": ""
+      }
+    },
+    "module_invalid_utf8": {
+      "id": "module_invalid_utf8",
+      "kind": "json",
+      "platforms": [
+        "linux",
+        "darwin",
+        "win32"
+      ],
+      "input": "main.yv",
+      "arguments": [
+        "check",
+        "@input",
+        "--json"
+      ],
+      "files": [
+        {
+          "path": "main.yv",
+          "fixture": "fixtures/module_invalid_utf8/main.yv",
+          "sha256": "1ae15b888f6ff3243a4b11a1b8307beb66f1dabf8e8e4d0f6d940ed87e8b6e3f",
+          "bytes": 25
+        },
+        {
+          "path": "utility.yv",
+          "fixture": "fixtures/module_invalid_utf8/utility.yv",
+          "sha256": "e4688624e5f1ad0629505e6768e3bb36244f2f3e33e751215afa820334a76ed3",
+          "bytes": 2
+        }
+      ],
+      "loaded": [
+        "main.yv"
+      ],
+      "location": {
+        "file": "main.yv",
+        "start": 4,
+        "end": 11,
+        "anchor": "utility",
+        "occurrence": 1
+      },
+      "legacy_text": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "main.yv:1:5: E0010: cannot load module 'utility'\n"
+      },
+      "diagnostic": {
+        "code": "E0010",
+        "message": "cannot load module 'utility'"
+      },
+      "expected": {
+        "exit": 1,
+        "document": {
+          "schema": "yavo-diagnostics/p0",
+          "frontend": "selfhost",
+          "diagnostic_mode": "first-error",
+          "file": "main.yv",
+          "source_sha256": "1ae15b888f6ff3243a4b11a1b8307beb66f1dabf8e8e4d0f6d940ed87e8b6e3f",
+          "sources": [
+            {
+              "path": "main.yv",
+              "bytes": 25,
+              "sha256": "1ae15b888f6ff3243a4b11a1b8307beb66f1dabf8e8e4d0f6d940ed87e8b6e3f"
+            }
+          ],
+          "error_count": 1,
+          "warning_count": 0,
+          "diagnostics": [
+            {
+              "severity": "ERROR",
+              "code": "E0010",
+              "message": "cannot load module 'utility'",
+              "file": "main.yv",
+              "line": 1,
+              "column": 5,
+              "end_line": 1,
+              "end_column": 12,
+              "primary": {
+                "file": "main.yv",
+                "start": 4,
+                "end": 11,
+                "line": 1,
+                "column": 5,
+                "end_line": 1,
+                "end_column": 12
+              },
+              "notes": [],
+              "fixes": []
+            }
+          ]
+        },
+        "stderr": ""
+      }
+    },
+    "module_lexer": {
+      "id": "module_lexer",
+      "kind": "json",
+      "platforms": [
+        "linux",
+        "darwin",
+        "win32"
+      ],
+      "input": "main.yv",
+      "arguments": [
+        "check",
+        "@input",
+        "--json"
+      ],
+      "files": [
+        {
+          "path": "main.yv",
+          "fixture": "fixtures/module_lexer/main.yv",
+          "sha256": "1ae15b888f6ff3243a4b11a1b8307beb66f1dabf8e8e4d0f6d940ed87e8b6e3f",
+          "bytes": 25
+        },
+        {
+          "path": "utility.yv",
+          "fixture": "fixtures/module_lexer/utility.yv",
+          "sha256": "b54b1a0f8b2c458193bd183b9847fdefb37a19f39af5c032b02877a9ae94d2c2",
+          "bytes": 22
+        }
+      ],
+      "loaded": [
+        "main.yv",
+        "utility.yv"
+      ],
+      "location": {
+        "file": "utility.yv",
+        "start": 18,
+        "end": 19,
+        "anchor": "@",
+        "occurrence": 1
+      },
+      "legacy_text": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "utility.yv:1:19: E0020: unexpected character\n"
+      },
+      "diagnostic": {
+        "code": "E0020",
+        "message": "unexpected character"
+      },
+      "expected": {
+        "exit": 1,
+        "document": {
+          "schema": "yavo-diagnostics/p0",
+          "frontend": "selfhost",
+          "diagnostic_mode": "first-error",
+          "file": "main.yv",
+          "source_sha256": "1ae15b888f6ff3243a4b11a1b8307beb66f1dabf8e8e4d0f6d940ed87e8b6e3f",
+          "sources": [
+            {
+              "path": "main.yv",
+              "bytes": 25,
+              "sha256": "1ae15b888f6ff3243a4b11a1b8307beb66f1dabf8e8e4d0f6d940ed87e8b6e3f"
+            },
+            {
+              "path": "utility.yv",
+              "bytes": 22,
+              "sha256": "b54b1a0f8b2c458193bd183b9847fdefb37a19f39af5c032b02877a9ae94d2c2"
+            }
+          ],
+          "error_count": 1,
+          "warning_count": 0,
+          "diagnostics": [
+            {
+              "severity": "ERROR",
+              "code": "E0020",
+              "message": "unexpected character",
+              "file": "utility.yv",
+              "line": 1,
+              "column": 19,
+              "end_line": 1,
+              "end_column": 20,
+              "primary": {
+                "file": "utility.yv",
+                "start": 18,
+                "end": 19,
+                "line": 1,
+                "column": 19,
+                "end_line": 1,
+                "end_column": 20
+              },
+              "notes": [],
+              "fixes": []
+            }
+          ]
+        },
+        "stderr": ""
+      }
+    },
+    "module_parser": {
+      "id": "module_parser",
+      "kind": "json",
+      "platforms": [
+        "linux",
+        "darwin",
+        "win32"
+      ],
+      "input": "main.yv",
+      "arguments": [
+        "check",
+        "@input",
+        "--json"
+      ],
+      "files": [
+        {
+          "path": "main.yv",
+          "fixture": "fixtures/module_parser/main.yv",
+          "sha256": "1ae15b888f6ff3243a4b11a1b8307beb66f1dabf8e8e4d0f6d940ed87e8b6e3f",
+          "bytes": 25
+        },
+        {
+          "path": "utility.yv",
+          "fixture": "fixtures/module_parser/utility.yv",
+          "sha256": "57f16141eb92429d25f2d281dd94f23dab4c68fa378b50b16e19ef4358e13d7e",
+          "bytes": 14
+        }
+      ],
+      "loaded": [
+        "main.yv",
+        "utility.yv"
+      ],
+      "location": {
+        "file": "utility.yv",
+        "start": 7,
+        "end": 8,
+        "anchor": "7",
+        "occurrence": 1
+      },
+      "legacy_text": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "utility.yv:1:8: E0020: expected an identifier\n"
+      },
+      "diagnostic": {
+        "code": "E0020",
+        "message": "expected an identifier"
+      },
+      "expected": {
+        "exit": 1,
+        "document": {
+          "schema": "yavo-diagnostics/p0",
+          "frontend": "selfhost",
+          "diagnostic_mode": "first-error",
+          "file": "main.yv",
+          "source_sha256": "1ae15b888f6ff3243a4b11a1b8307beb66f1dabf8e8e4d0f6d940ed87e8b6e3f",
+          "sources": [
+            {
+              "path": "main.yv",
+              "bytes": 25,
+              "sha256": "1ae15b888f6ff3243a4b11a1b8307beb66f1dabf8e8e4d0f6d940ed87e8b6e3f"
+            },
+            {
+              "path": "utility.yv",
+              "bytes": 14,
+              "sha256": "57f16141eb92429d25f2d281dd94f23dab4c68fa378b50b16e19ef4358e13d7e"
+            }
+          ],
+          "error_count": 1,
+          "warning_count": 0,
+          "diagnostics": [
+            {
+              "severity": "ERROR",
+              "code": "E0020",
+              "message": "expected an identifier",
+              "file": "utility.yv",
+              "line": 1,
+              "column": 8,
+              "end_line": 1,
+              "end_column": 9,
+              "primary": {
+                "file": "utility.yv",
+                "start": 7,
+                "end": 8,
+                "line": 1,
+                "column": 8,
+                "end_line": 1,
+                "end_column": 9
+              },
+              "notes": [],
+              "fixes": []
+            }
+          ]
+        },
+        "stderr": ""
+      }
+    },
+    "module_type": {
+      "id": "module_type",
+      "kind": "json",
+      "platforms": [
+        "linux",
+        "darwin",
+        "win32"
+      ],
+      "input": "main.yv",
+      "arguments": [
+        "check",
+        "@input",
+        "--json"
+      ],
+      "files": [
+        {
+          "path": "main.yv",
+          "fixture": "fixtures/module_type/main.yv",
+          "sha256": "4d51321e2c63578e6f5b09b38cfdee97ffeadf781c28263547cdfe7597e4434b",
+          "bytes": 52
+        },
+        {
+          "path": "utility.yv",
+          "fixture": "fixtures/module_type/utility.yv",
+          "sha256": "47b1cf05850b78008f2e4259f2b7bc90f2ad4c712517b14d8639f700a4578750",
+          "bytes": 42
+        }
+      ],
+      "loaded": [
+        "main.yv",
+        "utility.yv"
+      ],
+      "location": {
+        "file": "utility.yv",
+        "start": 25,
+        "end": 31,
+        "anchor": "return",
+        "occurrence": 1
+      },
+      "legacy_text": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "utility.yv:1:26: E0001: expected int, found str\n"
+      },
+      "diagnostic": {
+        "code": "E0001",
+        "message": "expected int, found str"
+      },
+      "expected": {
+        "exit": 1,
+        "document": {
+          "schema": "yavo-diagnostics/p0",
+          "frontend": "selfhost",
+          "diagnostic_mode": "first-error",
+          "file": "main.yv",
+          "source_sha256": "4d51321e2c63578e6f5b09b38cfdee97ffeadf781c28263547cdfe7597e4434b",
+          "sources": [
+            {
+              "path": "main.yv",
+              "bytes": 52,
+              "sha256": "4d51321e2c63578e6f5b09b38cfdee97ffeadf781c28263547cdfe7597e4434b"
+            },
+            {
+              "path": "utility.yv",
+              "bytes": 42,
+              "sha256": "47b1cf05850b78008f2e4259f2b7bc90f2ad4c712517b14d8639f700a4578750"
+            }
+          ],
+          "error_count": 1,
+          "warning_count": 0,
+          "diagnostics": [
+            {
+              "severity": "ERROR",
+              "code": "E0001",
+              "message": "expected int, found str",
+              "file": "utility.yv",
+              "line": 1,
+              "column": 26,
+              "end_line": 1,
+              "end_column": 32,
+              "primary": {
+                "file": "utility.yv",
+                "start": 25,
+                "end": 31,
+                "line": 1,
+                "column": 26,
+                "end_line": 1,
+                "end_column": 32
+              },
+              "notes": [],
+              "fixes": []
+            }
+          ]
+        },
+        "stderr": ""
+      }
+    },
+    "unicode_columns_crlf": {
+      "id": "unicode_columns_crlf",
+      "kind": "json",
+      "platforms": [
+        "linux",
+        "darwin",
+        "win32"
+      ],
+      "input": "main.yv",
+      "arguments": [
+        "check",
+        "@input",
+        "--json"
+      ],
+      "files": [
+        {
+          "path": "main.yv",
+          "fixture": "fixtures/unicode_columns_crlf/main.yv",
+          "sha256": "d57f56c0819184240d982484d53145b85fd9fb9884810bb12c84f594b71297ab",
+          "bytes": 57
+        }
+      ],
+      "loaded": [
+        "main.yv"
+      ],
+      "location": {
+        "file": "main.yv",
+        "start": 36,
+        "end": 49,
+        "anchor": "missing_value",
+        "occurrence": 1
+      },
+      "legacy_text": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "main.yv:2:18: E0010: unknown local 'missing_value'\n"
+      },
+      "diagnostic": {
+        "code": "E0010",
+        "message": "unknown local 'missing_value'"
+      },
+      "expected": {
+        "exit": 1,
+        "document": {
+          "schema": "yavo-diagnostics/p0",
+          "frontend": "selfhost",
+          "diagnostic_mode": "first-error",
+          "file": "main.yv",
+          "source_sha256": "d57f56c0819184240d982484d53145b85fd9fb9884810bb12c84f594b71297ab",
+          "sources": [
+            {
+              "path": "main.yv",
+              "bytes": 57,
+              "sha256": "d57f56c0819184240d982484d53145b85fd9fb9884810bb12c84f594b71297ab"
+            }
+          ],
+          "error_count": 1,
+          "warning_count": 0,
+          "diagnostics": [
+            {
+              "severity": "ERROR",
+              "code": "E0010",
+              "message": "unknown local 'missing_value'",
+              "file": "main.yv",
+              "line": 2,
+              "column": 18,
+              "end_line": 2,
+              "end_column": 31,
+              "primary": {
+                "file": "main.yv",
+                "start": 36,
+                "end": 49,
+                "line": 2,
+                "column": 18,
+                "end_line": 2,
+                "end_column": 31
+              },
+              "notes": [],
+              "fixes": []
+            }
+          ]
+        },
+        "stderr": ""
+      }
+    },
+    "bfs_prefix_stops": {
+      "id": "bfs_prefix_stops",
+      "kind": "json",
+      "platforms": [
+        "linux",
+        "darwin",
+        "win32"
+      ],
+      "input": "main.yv",
+      "arguments": [
+        "check",
+        "@input",
+        "--json"
+      ],
+      "files": [
+        {
+          "path": "main.yv",
+          "fixture": "fixtures/bfs_prefix_stops/main.yv",
+          "sha256": "5f5c2aa3ce490c2f1cf71c745accea0a5765fdfb9e5b70d14227501a85ce8a60",
+          "bytes": 32
+        },
+        {
+          "path": "left.yv",
+          "fixture": "fixtures/bfs_prefix_stops/left.yv",
+          "sha256": "b54b1a0f8b2c458193bd183b9847fdefb37a19f39af5c032b02877a9ae94d2c2",
+          "bytes": 22
+        },
+        {
+          "path": "right.yv",
+          "fixture": "fixtures/bfs_prefix_stops/right.yv",
+          "sha256": "f37d3f748920de90e4ab123542d2f8b998e202e2a515c13dfdec793548844e71",
+          "bytes": 19
+        }
+      ],
+      "loaded": [
+        "main.yv",
+        "left.yv"
+      ],
+      "location": {
+        "file": "left.yv",
+        "start": 18,
+        "end": 19,
+        "anchor": "@",
+        "occurrence": 1
+      },
+      "legacy_text": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "left.yv:1:19: E0020: unexpected character\n"
+      },
+      "diagnostic": {
+        "code": "E0020",
+        "message": "unexpected character"
+      },
+      "expected": {
+        "exit": 1,
+        "document": {
+          "schema": "yavo-diagnostics/p0",
+          "frontend": "selfhost",
+          "diagnostic_mode": "first-error",
+          "file": "main.yv",
+          "source_sha256": "5f5c2aa3ce490c2f1cf71c745accea0a5765fdfb9e5b70d14227501a85ce8a60",
+          "sources": [
+            {
+              "path": "main.yv",
+              "bytes": 32,
+              "sha256": "5f5c2aa3ce490c2f1cf71c745accea0a5765fdfb9e5b70d14227501a85ce8a60"
+            },
+            {
+              "path": "left.yv",
+              "bytes": 22,
+              "sha256": "b54b1a0f8b2c458193bd183b9847fdefb37a19f39af5c032b02877a9ae94d2c2"
+            }
+          ],
+          "error_count": 1,
+          "warning_count": 0,
+          "diagnostics": [
+            {
+              "severity": "ERROR",
+              "code": "E0020",
+              "message": "unexpected character",
+              "file": "left.yv",
+              "line": 1,
+              "column": 19,
+              "end_line": 1,
+              "end_column": 20,
+              "primary": {
+                "file": "left.yv",
+                "start": 18,
+                "end": 19,
+                "line": 1,
+                "column": 19,
+                "end_line": 1,
+                "end_column": 20
+              },
+              "notes": [],
+              "fixes": []
+            }
+          ]
+        },
+        "stderr": ""
+      }
+    },
+    "snapshot_root_changed": {
+      "id": "snapshot_root_changed",
+      "kind": "json",
+      "platforms": [
+        "linux",
+        "darwin"
+      ],
+      "input": "main.yv",
+      "arguments": [
+        "check",
+        "@input",
+        "--json"
+      ],
+      "files": [
+        {
+          "path": "main.yv",
+          "fixture": "fixtures/snapshot_root_changed/main.yv",
+          "sha256": "0e61668c421d8c08757b1e3f67d4c4870dc15760444c629f367824dc430899e9",
+          "bytes": 49
+        },
+        {
+          "path": "barrier.yv",
+          "fixture": "fixtures/snapshot_root_changed/barrier.yv",
+          "sha256": "f03fa4025548dc1859b4d65e4fdd897698317bd38e3a9489e19c123a3b4223a5",
+          "bytes": 18
+        }
+      ],
+      "loaded": [
+        "main.yv",
+        "barrier.yv"
+      ],
+      "location": {
+        "file": "main.yv",
+        "start": 32,
+        "end": 45,
+        "anchor": "missing_value",
+        "occurrence": 1
+      },
+      "diagnostic": {
+        "code": "E0010",
+        "message": "unknown local 'missing_value'"
+      },
+      "setup": {
+        "fifo": "barrier.yv",
+        "replacements": [
+          {
+            "path": "main.yv",
+            "text": "fn main() {}\n// changed only after the old root was loaded\n"
+          }
+        ]
+      },
+      "expected": {
+        "exit": 1,
+        "document": {
+          "schema": "yavo-diagnostics/p0",
+          "frontend": "selfhost",
+          "diagnostic_mode": "first-error",
+          "file": "main.yv",
+          "source_sha256": "0e61668c421d8c08757b1e3f67d4c4870dc15760444c629f367824dc430899e9",
+          "sources": [
+            {
+              "path": "main.yv",
+              "bytes": 49,
+              "sha256": "0e61668c421d8c08757b1e3f67d4c4870dc15760444c629f367824dc430899e9"
+            },
+            {
+              "path": "barrier.yv",
+              "bytes": 18,
+              "sha256": "f03fa4025548dc1859b4d65e4fdd897698317bd38e3a9489e19c123a3b4223a5"
+            }
+          ],
+          "error_count": 1,
+          "warning_count": 0,
+          "diagnostics": [
+            {
+              "severity": "ERROR",
+              "code": "E0010",
+              "message": "unknown local 'missing_value'",
+              "file": "main.yv",
+              "line": 2,
+              "column": 21,
+              "end_line": 2,
+              "end_column": 34,
+              "primary": {
+                "file": "main.yv",
+                "start": 32,
+                "end": 45,
+                "line": 2,
+                "column": 21,
+                "end_line": 2,
+                "end_column": 34
+              },
+              "notes": [],
+              "fixes": []
+            }
+          ]
+        },
+        "stderr": ""
+      }
+    },
+    "snapshot_module_changed": {
+      "id": "snapshot_module_changed",
+      "kind": "json",
+      "platforms": [
+        "linux",
+        "darwin"
+      ],
+      "input": "main.yv",
+      "arguments": [
+        "check",
+        "--json-diagnostics",
+        "@input"
+      ],
+      "files": [
+        {
+          "path": "main.yv",
+          "fixture": "fixtures/snapshot_module_changed/main.yv",
+          "sha256": "1d77c5aaf6016988978cd9a6b6d0fdb50445a23e3f94b4518284165e4d0acc89",
+          "bytes": 37
+        },
+        {
+          "path": "utility.yv",
+          "fixture": "fixtures/snapshot_module_changed/utility.yv",
+          "sha256": "47b1cf05850b78008f2e4259f2b7bc90f2ad4c712517b14d8639f700a4578750",
+          "bytes": 42
+        },
+        {
+          "path": "barrier.yv",
+          "fixture": "fixtures/snapshot_module_changed/barrier.yv",
+          "sha256": "f03fa4025548dc1859b4d65e4fdd897698317bd38e3a9489e19c123a3b4223a5",
+          "bytes": 18
+        }
+      ],
+      "loaded": [
+        "main.yv",
+        "utility.yv",
+        "barrier.yv"
+      ],
+      "location": {
+        "file": "utility.yv",
+        "start": 25,
+        "end": 31,
+        "anchor": "return",
+        "occurrence": 1
+      },
+      "diagnostic": {
+        "code": "E0001",
+        "message": "expected int, found str"
+      },
+      "setup": {
+        "fifo": "barrier.yv",
+        "replacements": [
+          {
+            "path": "utility.yv",
+            "text": "pub fn answer() -> int { return 42 }\n"
+          }
+        ]
+      },
+      "expected": {
+        "exit": 1,
+        "document": {
+          "schema": "yavo-diagnostics/p0",
+          "frontend": "selfhost",
+          "diagnostic_mode": "first-error",
+          "file": "main.yv",
+          "source_sha256": "1d77c5aaf6016988978cd9a6b6d0fdb50445a23e3f94b4518284165e4d0acc89",
+          "sources": [
+            {
+              "path": "main.yv",
+              "bytes": 37,
+              "sha256": "1d77c5aaf6016988978cd9a6b6d0fdb50445a23e3f94b4518284165e4d0acc89"
+            },
+            {
+              "path": "utility.yv",
+              "bytes": 42,
+              "sha256": "47b1cf05850b78008f2e4259f2b7bc90f2ad4c712517b14d8639f700a4578750"
+            },
+            {
+              "path": "barrier.yv",
+              "bytes": 18,
+              "sha256": "f03fa4025548dc1859b4d65e4fdd897698317bd38e3a9489e19c123a3b4223a5"
+            }
+          ],
+          "error_count": 1,
+          "warning_count": 0,
+          "diagnostics": [
+            {
+              "severity": "ERROR",
+              "code": "E0001",
+              "message": "expected int, found str",
+              "file": "utility.yv",
+              "line": 1,
+              "column": 26,
+              "end_line": 1,
+              "end_column": 32,
+              "primary": {
+                "file": "utility.yv",
+                "start": 25,
+                "end": 31,
+                "line": 1,
+                "column": 26,
+                "end_line": 1,
+                "end_column": 32
+              },
+              "notes": [],
+              "fixes": []
+            }
+          ]
+        },
+        "stderr": ""
+      }
+    },
+    "read_invalid_utf8": {
+      "id": "read_invalid_utf8",
+      "kind": "read_error",
+      "platforms": [
+        "linux",
+        "darwin",
+        "win32"
+      ],
+      "input": "main.yv",
+      "arguments": [
+        "check",
+        "--json",
+        "@input"
+      ],
+      "files": [
+        {
+          "path": "main.yv",
+          "fixture": "fixtures/read_invalid_utf8/main.yv",
+          "sha256": "9716ef7bbf6b1c2c213fb01585923b944870ac8cad38a120f8e6f87e85704608",
+          "bytes": 14
+        }
+      ],
+      "loaded": [],
+      "expected": {
+        "exit": 3,
+        "document": null,
+        "stderr": "cannot read input\n"
+      }
+    },
+    "program": {
+      "id": "program",
+      "kind": "json",
+      "platforms": [
+        "linux",
+        "darwin",
+        "win32"
+      ],
+      "input": "source space 项目/main.yv",
+      "files": [
+        {
+          "path": "source space 项目/main.yv",
+          "fixture": "../driverjson81/fixtures/program/main.yv",
+          "bytes": 482,
+          "sha256": "9b51f71c54fbe82e5983dc475432dc4a0bdc1fffd87258666fde953ac06ab2cd"
+        },
+        {
+          "path": "source space 项目/utility.yv",
+          "fixture": "../driverjson81/fixtures/program/utility.yv",
+          "bytes": 73,
+          "sha256": "4e142de0c344592841db285a2baa9ae93bd6df49484f8b29927ebe4aecd1c045"
+        }
+      ],
+      "loaded": [
+        "source space 项目/main.yv",
+        "source space 项目/utility.yv"
+      ],
+      "expected": {
+        "exit": 0,
+        "document": {
+          "schema": "yavo-diagnostics/p0",
+          "frontend": "selfhost",
+          "diagnostic_mode": "first-error",
+          "file": "source space 项目/main.yv",
+          "source_sha256": "9b51f71c54fbe82e5983dc475432dc4a0bdc1fffd87258666fde953ac06ab2cd",
+          "sources": [
+            {
+              "path": "source space 项目/main.yv",
+              "bytes": 482,
+              "sha256": "9b51f71c54fbe82e5983dc475432dc4a0bdc1fffd87258666fde953ac06ab2cd"
+            },
+            {
+              "path": "source space 项目/utility.yv",
+              "bytes": 73,
+              "sha256": "4e142de0c344592841db285a2baa9ae93bd6df49484f8b29927ebe4aecd1c045"
+            }
+          ],
+          "error_count": 0,
+          "warning_count": 0,
+          "diagnostics": []
+        },
+        "stderr": ""
+      }
+    },
+    "driver49": {
+      "id": "driver49",
+      "kind": "json",
+      "platforms": [
+        "linux",
+        "darwin",
+        "win32"
+      ],
+      "input": "main.yv",
+      "files": [
+        {
+          "path": "main.yv",
+          "fixture": "../driver49/main.yv",
+          "bytes": 484,
+          "sha256": "2bd19ae6e9aa9acef3fc0ef97e4654c5af13c597cf5f7cee91e508db6e78fe41"
+        },
+        {
+          "path": "utility.yv",
+          "fixture": "../driver49/utility.yv",
+          "bytes": 59,
+          "sha256": "2858ce2c241f7d6be136cb19646ca2b567d2241cfbcad242e24d80f2cb10b823"
+        }
+      ],
+      "loaded": [
+        "main.yv",
+        "utility.yv"
+      ],
+      "expected": {
+        "exit": 0,
+        "document": {
+          "schema": "yavo-diagnostics/p0",
+          "frontend": "selfhost",
+          "diagnostic_mode": "first-error",
+          "file": "main.yv",
+          "source_sha256": "2bd19ae6e9aa9acef3fc0ef97e4654c5af13c597cf5f7cee91e508db6e78fe41",
+          "sources": [
+            {
+              "path": "main.yv",
+              "bytes": 484,
+              "sha256": "2bd19ae6e9aa9acef3fc0ef97e4654c5af13c597cf5f7cee91e508db6e78fe41"
+            },
+            {
+              "path": "utility.yv",
+              "bytes": 59,
+              "sha256": "2858ce2c241f7d6be136cb19646ca2b567d2241cfbcad242e24d80f2cb10b823"
+            }
+          ],
+          "error_count": 0,
+          "warning_count": 0,
+          "diagnostics": []
+        },
+        "stderr": ""
+      }
+    },
+    "promoted_diagnostics50_build": {
+      "id": "promoted_diagnostics50_build",
+      "kind": "json",
+      "platforms": [
+        "linux",
+        "darwin",
+        "win32"
+      ],
+      "input": "main.yv",
+      "arguments": [
+        "build",
+        "@input",
+        "--json"
+      ],
+      "files": [
+        {
+          "path": "main.yv",
+          "fixture": "fixtures/usage_build_json/main.yv",
+          "sha256": "536e506bb90914c243a12b397b9a998f85ae2cbd9ba02dfd03a9e155ca5ca0f4",
+          "bytes": 13
+        }
+      ],
+      "loaded": [
+        "main.yv"
+      ],
+      "expected": {
+        "exit": 0,
+        "document": {
+          "schema": "yavo-diagnostics/p0",
+          "frontend": "selfhost",
+          "diagnostic_mode": "first-error",
+          "file": "main.yv",
+          "source_sha256": "536e506bb90914c243a12b397b9a998f85ae2cbd9ba02dfd03a9e155ca5ca0f4",
+          "sources": [
+            {
+              "path": "main.yv",
+              "bytes": 13,
+              "sha256": "536e506bb90914c243a12b397b9a998f85ae2cbd9ba02dfd03a9e155ca5ca0f4"
+            }
+          ],
+          "error_count": 0,
+          "warning_count": 0,
+          "diagnostics": []
+        },
+        "stderr": ""
+      }
+    },
+    "promoted_diagnostics50_run": {
+      "id": "promoted_diagnostics50_run",
+      "kind": "json",
+      "platforms": [
+        "linux",
+        "darwin",
+        "win32"
+      ],
+      "input": "main.yv",
+      "arguments": [
+        "run",
+        "@input",
+        "--json"
+      ],
+      "files": [
+        {
+          "path": "main.yv",
+          "fixture": "fixtures/usage_run_json/main.yv",
+          "sha256": "536e506bb90914c243a12b397b9a998f85ae2cbd9ba02dfd03a9e155ca5ca0f4",
+          "bytes": 13
+        }
+      ],
+      "loaded": [
+        "main.yv"
+      ],
+      "expected": {
+        "exit": 0,
+        "document": {
+          "schema": "yavo-diagnostics/p0",
+          "frontend": "selfhost",
+          "diagnostic_mode": "first-error",
+          "file": "main.yv",
+          "source_sha256": "536e506bb90914c243a12b397b9a998f85ae2cbd9ba02dfd03a9e155ca5ca0f4",
+          "sources": [
+            {
+              "path": "main.yv",
+              "bytes": 13,
+              "sha256": "536e506bb90914c243a12b397b9a998f85ae2cbd9ba02dfd03a9e155ca5ca0f4"
+            }
+          ],
+          "error_count": 0,
+          "warning_count": 0,
+          "diagnostics": []
+        },
+        "stderr": ""
+      }
+    },
+    "success_absolute": {
+      "id": "success_absolute",
+      "kind": "json",
+      "platforms": [
+        "linux",
+        "darwin",
+        "win32"
+      ],
+      "input": "main.yv",
+      "arguments": [
+        "check",
+        "@input",
+        "--json"
+      ],
+      "files": [
+        {
+          "path": "main.yv",
+          "fixture": "fixtures/success_minimal/main.yv",
+          "sha256": "536e506bb90914c243a12b397b9a998f85ae2cbd9ba02dfd03a9e155ca5ca0f4",
+          "bytes": 13
+        }
+      ],
+      "loaded": [
+        "main.yv"
+      ],
+      "legacy_text": {
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "expected": {
+        "exit": 0,
+        "document": {
+          "schema": "yavo-diagnostics/p0",
+          "frontend": "selfhost",
+          "diagnostic_mode": "first-error",
+          "file": "@ABS/main.yv",
+          "source_sha256": "536e506bb90914c243a12b397b9a998f85ae2cbd9ba02dfd03a9e155ca5ca0f4",
+          "sources": [
+            {
+              "path": "@ABS/main.yv",
+              "bytes": 13,
+              "sha256": "536e506bb90914c243a12b397b9a998f85ae2cbd9ba02dfd03a9e155ca5ca0f4"
+            }
+          ],
+          "error_count": 0,
+          "warning_count": 0,
+          "diagnostics": []
+        },
+        "stderr": ""
+      },
+      "input_mode": "absolute"
+    },
+    "read_missing": {
+      "id": "read_missing",
+      "kind": "read_error",
+      "platforms": [
+        "linux",
+        "darwin",
+        "win32"
+      ],
+      "input": "absent.yv",
+      "arguments": [
+        "check",
+        "@input",
+        "--json"
+      ],
+      "files": [],
+      "loaded": [],
+      "legacy_text": {
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "expected": {
+        "exit": 3,
+        "document": null,
+        "stderr": "cannot read input\n"
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "build_json_debug_explicit",
+      "source": "program",
+      "kind": "real_build",
+      "phase": "driver",
+      "json": true,
+      "platforms": [
+        "linux",
+        "darwin",
+        "win32"
+      ],
+      "arguments": [
+        "build",
+        "@input",
+        "--json",
+        "-o",
+        "@output"
+      ],
+      "setup": "normal",
+      "backend": "real",
+      "stdin_hex": "",
+      "expected": {
+        "exit": 0,
+        "stdout_tail_hex": "",
+        "stderr": {
+          "kind": "exact",
+          "hex": ""
+        },
+        "temporary": "clean",
+        "program": {
+          "exit": 0,
+          "stdout_tail_hex": "7b226170706c69636174696f6e223a747275657d0a737464696e3d66697273740a7365636f6e640a",
+          "stderr": {
+            "kind": "exact",
+            "hex": "6368696c642d7374646572720a"
+          }
+        }
+      },
+      "output": "@output",
+      "program_arguments": [],
+      "program_stdin_hex": "66697273740a7365636f6e64",
+      "expected_document": {
+        "schema": "yavo-diagnostics/p0",
+        "frontend": "selfhost",
+        "diagnostic_mode": "first-error",
+        "file": "source space 项目/main.yv",
+        "source_sha256": "9b51f71c54fbe82e5983dc475432dc4a0bdc1fffd87258666fde953ac06ab2cd",
+        "sources": [
+          {
+            "path": "source space 项目/main.yv",
+            "bytes": 482,
+            "sha256": "9b51f71c54fbe82e5983dc475432dc4a0bdc1fffd87258666fde953ac06ab2cd"
+          },
+          {
+            "path": "source space 项目/utility.yv",
+            "bytes": 73,
+            "sha256": "4e142de0c344592841db285a2baa9ae93bd6df49484f8b29927ebe4aecd1c045"
+          }
+        ],
+        "error_count": 0,
+        "warning_count": 0,
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "build_jsondiag_release_before_input",
+      "source": "program",
+      "kind": "real_build",
+      "phase": "driver",
+      "json": true,
+      "platforms": [
+        "linux",
+        "darwin",
+        "win32"
+      ],
+      "arguments": [
+        "build",
+        "--json-diagnostics",
+        "--release",
+        "-o",
+        "@output",
+        "@input"
+      ],
+      "setup": "normal",
+      "backend": "real",
+      "stdin_hex": "",
+      "expected": {
+        "exit": 0,
+        "stdout_tail_hex": "",
+        "stderr": {
+          "kind": "exact",
+          "hex": ""
+        },
+        "temporary": "clean",
+        "program": {
+          "exit": 0,
+          "stdout_tail_hex": "7b226170706c69636174696f6e223a747275657d0a737464696e3d66697273740a7365636f6e640a",
+          "stderr": {
+            "kind": "exact",
+            "hex": "6368696c642d7374646572720a"
+          }
+        }
+      },
+      "output": "@output",
+      "program_arguments": [],
+      "program_stdin_hex": "66697273740a7365636f6e64",
+      "expected_document": {
+        "schema": "yavo-diagnostics/p0",
+        "frontend": "selfhost",
+        "diagnostic_mode": "first-error",
+        "file": "source space 项目/main.yv",
+        "source_sha256": "9b51f71c54fbe82e5983dc475432dc4a0bdc1fffd87258666fde953ac06ab2cd",
+        "sources": [
+          {
+            "path": "source space 项目/main.yv",
+            "bytes": 482,
+            "sha256": "9b51f71c54fbe82e5983dc475432dc4a0bdc1fffd87258666fde953ac06ab2cd"
+          },
+          {
+            "path": "source space 项目/utility.yv",
+            "bytes": 73,
+            "sha256": "4e142de0c344592841db285a2baa9ae93bd6df49484f8b29927ebe4aecd1c045"
+          }
+        ],
+        "error_count": 0,
+        "warning_count": 0,
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "build_json_default",
+      "source": "program",
+      "kind": "real_build",
+      "phase": "driver",
+      "json": true,
+      "platforms": [
+        "linux",
+        "darwin",
+        "win32"
+      ],
+      "arguments": [
+        "build",
+        "--json",
+        "@input"
+      ],
+      "setup": "normal",
+      "backend": "real",
+      "stdin_hex": "",
+      "expected": {
+        "exit": 0,
+        "stdout_tail_hex": "",
+        "stderr": {
+          "kind": "exact",
+          "hex": ""
+        },
+        "temporary": "clean",
+        "program": {
+          "exit": 0,
+          "stdout_tail_hex": "7b226170706c69636174696f6e223a747275657d0a737464696e3d66697273740a7365636f6e640a",
+          "stderr": {
+            "kind": "exact",
+            "hex": "6368696c642d7374646572720a"
+          }
+        }
+      },
+      "output": "@default",
+      "program_arguments": [],
+      "program_stdin_hex": "66697273740a7365636f6e64",
+      "expected_document": {
+        "schema": "yavo-diagnostics/p0",
+        "frontend": "selfhost",
+        "diagnostic_mode": "first-error",
+        "file": "source space 项目/main.yv",
+        "source_sha256": "9b51f71c54fbe82e5983dc475432dc4a0bdc1fffd87258666fde953ac06ab2cd",
+        "sources": [
+          {
+            "path": "source space 项目/main.yv",
+            "bytes": 482,
+            "sha256": "9b51f71c54fbe82e5983dc475432dc4a0bdc1fffd87258666fde953ac06ab2cd"
+          },
+          {
+            "path": "source space 项目/utility.yv",
+            "bytes": 73,
+            "sha256": "4e142de0c344592841db285a2baa9ae93bd6df49484f8b29927ebe4aecd1c045"
+          }
+        ],
+        "error_count": 0,
+        "warning_count": 0,
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "build_json_replace_output",
+      "source": "program",
+      "kind": "real_build",
+      "phase": "driver",
+      "json": true,
+      "platforms": [
+        "linux",
+        "darwin",
+        "win32"
+      ],
+      "arguments": [
+        "build",
+        "@input",
+        "-o",
+        "@output",
+        "--json-diagnostics"
+      ],
+      "setup": "existing_output",
+      "backend": "real",
+      "stdin_hex": "",
+      "expected": {
+        "exit": 0,
+        "stdout_tail_hex": "",
+        "stderr": {
+          "kind": "exact",
+          "hex": ""
+        },
+        "temporary": "clean",
+        "program": {
+          "exit": 0,
+          "stdout_tail_hex": "7b226170706c69636174696f6e223a747275657d0a737464696e3d66697273740a7365636f6e640a",
+          "stderr": {
+            "kind": "exact",
+            "hex": "6368696c642d7374646572720a"
+          }
+        }
+      },
+      "output": "@output",
+      "program_arguments": [],
+      "program_stdin_hex": "66697273740a7365636f6e64",
+      "expected_document": {
+        "schema": "yavo-diagnostics/p0",
+        "frontend": "selfhost",
+        "diagnostic_mode": "first-error",
+        "file": "source space 项目/main.yv",
+        "source_sha256": "9b51f71c54fbe82e5983dc475432dc4a0bdc1fffd87258666fde953ac06ab2cd",
+        "sources": [
+          {
+            "path": "source space 项目/main.yv",
+            "bytes": 482,
+            "sha256": "9b51f71c54fbe82e5983dc475432dc4a0bdc1fffd87258666fde953ac06ab2cd"
+          },
+          {
+            "path": "source space 项目/utility.yv",
+            "bytes": 73,
+            "sha256": "4e142de0c344592841db285a2baa9ae93bd6df49484f8b29927ebe4aecd1c045"
+          }
+        ],
+        "error_count": 0,
+        "warning_count": 0,
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "build_json_o_literal",
+      "source": "program",
+      "kind": "real_build",
+      "phase": "driver",
+      "json": true,
+      "platforms": [
+        "linux",
+        "darwin",
+        "win32"
+      ],
+      "arguments": [
+        "build",
+        "@input",
+        "--json-diagnostics",
+        "-o",
+        "--json"
+      ],
+      "setup": "normal",
+      "backend": "real",
+      "stdin_hex": "",
+      "expected": {
+        "exit": 0,
+        "stdout_tail_hex": "",
+        "stderr": {
+          "kind": "exact",
+          "hex": ""
+        },
+        "temporary": "clean",
+        "program": {
+          "exit": 0,
+          "stdout_tail_hex": "7b226170706c69636174696f6e223a747275657d0a737464696e3d66697273740a7365636f6e640a",
+          "stderr": {
+            "kind": "exact",
+            "hex": "6368696c642d7374646572720a"
+          }
+        }
+      },
+      "output": "--json",
+      "program_arguments": [],
+      "program_stdin_hex": "66697273740a7365636f6e64",
+      "expected_document": {
+        "schema": "yavo-diagnostics/p0",
+        "frontend": "selfhost",
+        "diagnostic_mode": "first-error",
+        "file": "source space 项目/main.yv",
+        "source_sha256": "9b51f71c54fbe82e5983dc475432dc4a0bdc1fffd87258666fde953ac06ab2cd",
+        "sources": [
+          {
+            "path": "source space 项目/main.yv",
+            "bytes": 482,
+            "sha256": "9b51f71c54fbe82e5983dc475432dc4a0bdc1fffd87258666fde953ac06ab2cd"
+          },
+          {
+            "path": "source space 项目/utility.yv",
+            "bytes": 73,
+            "sha256": "4e142de0c344592841db285a2baa9ae93bd6df49484f8b29927ebe4aecd1c045"
+          }
+        ],
+        "error_count": 0,
+        "warning_count": 0,
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "build_o_literal_text",
+      "source": "program",
+      "kind": "real_build",
+      "phase": "driver",
+      "json": false,
+      "platforms": [
+        "linux",
+        "darwin",
+        "win32"
+      ],
+      "arguments": [
+        "build",
+        "@input",
+        "-o",
+        "--json"
+      ],
+      "setup": "normal",
+      "backend": "real",
+      "stdin_hex": "",
+      "expected": {
+        "exit": 0,
+        "stdout_tail_hex": "",
+        "stderr": {
+          "kind": "exact",
+          "hex": ""
+        },
+        "temporary": "clean",
+        "program": {
+          "exit": 0,
+          "stdout_tail_hex": "7b226170706c69636174696f6e223a747275657d0a737464696e3d66697273740a7365636f6e640a",
+          "stderr": {
+            "kind": "exact",
+            "hex": "6368696c642d7374646572720a"
+          }
+        }
+      },
+      "output": "--json",
+      "program_arguments": [],
+      "program_stdin_hex": "66697273740a7365636f6e64",
+      "expected_document": null
+    },
+    {
+      "id": "run_json_debug_stdin",
+      "source": "program",
+      "kind": "real_run",
+      "phase": "driver",
+      "json": true,
+      "platforms": [
+        "linux",
+        "darwin",
+        "win32"
+      ],
+      "arguments": [
+        "run",
+        "@input",
+        "--json"
+      ],
+      "setup": "normal",
+      "backend": "real",
+      "stdin_hex": "66697273740a7365636f6e64",
+      "expected": {
+        "exit": 0,
+        "stdout_tail_hex": "7b226170706c69636174696f6e223a747275657d0a737464696e3d66697273740a7365636f6e640a",
+        "stderr": {
+          "kind": "exact",
+          "hex": "6368696c642d7374646572720a"
+        },
+        "temporary": "clean"
+      },
+      "output": "@output",
+      "expected_document": {
+        "schema": "yavo-diagnostics/p0",
+        "frontend": "selfhost",
+        "diagnostic_mode": "first-error",
+        "file": "source space 项目/main.yv",
+        "source_sha256": "9b51f71c54fbe82e5983dc475432dc4a0bdc1fffd87258666fde953ac06ab2cd",
+        "sources": [
+          {
+            "path": "source space 项目/main.yv",
+            "bytes": 482,
+            "sha256": "9b51f71c54fbe82e5983dc475432dc4a0bdc1fffd87258666fde953ac06ab2cd"
+          },
+          {
+            "path": "source space 项目/utility.yv",
+            "bytes": 73,
+            "sha256": "4e142de0c344592841db285a2baa9ae93bd6df49484f8b29927ebe4aecd1c045"
+          }
+        ],
+        "error_count": 0,
+        "warning_count": 0,
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "run_jsondiag_release_opaque",
+      "source": "program",
+      "kind": "real_run",
+      "phase": "driver",
+      "json": true,
+      "platforms": [
+        "linux",
+        "darwin",
+        "win32"
+      ],
+      "arguments": [
+        "run",
+        "--json-diagnostics",
+        "@input",
+        "--release",
+        "--",
+        "",
+        "two words",
+        "\"quoted\"",
+        "\\",
+        "trail\\",
+        "combo\\\"tail\\",
+        "a&b|c;$(x)>",
+        "汉字🙂",
+        "--json",
+        "--json-diagnostics",
+        "--release",
+        "-o",
+        "--"
+      ],
+      "setup": "normal",
+      "backend": "real",
+      "stdin_hex": "66697273740a7365636f6e64",
+      "expected": {
+        "exit": 0,
+        "stdout_tail_hex": "7b226170706c69636174696f6e223a747275657d0a303a0a393a74776f20776f7264730a383a2271756f746564220a313a5c0a363a747261696c5c0a31323a636f6d626f5c227461696c5c0a31313a6126627c633b242878293e0a31303ae6b189e5ad97f09f99820a363a2d2d6a736f6e0a31383a2d2d6a736f6e2d646961676e6f73746963730a393a2d2d72656c656173650a323a2d6f0a323a2d2d0a737464696e3d66697273740a7365636f6e640a",
+        "stderr": {
+          "kind": "exact",
+          "hex": "6368696c642d7374646572720a"
+        },
+        "temporary": "clean"
+      },
+      "output": "@output",
+      "expected_document": {
+        "schema": "yavo-diagnostics/p0",
+        "frontend": "selfhost",
+        "diagnostic_mode": "first-error",
+        "file": "source space 项目/main.yv",
+        "source_sha256": "9b51f71c54fbe82e5983dc475432dc4a0bdc1fffd87258666fde953ac06ab2cd",
+        "sources": [
+          {
+            "path": "source space 项目/main.yv",
+            "bytes": 482,
+            "sha256": "9b51f71c54fbe82e5983dc475432dc4a0bdc1fffd87258666fde953ac06ab2cd"
+          },
+          {
+            "path": "source space 项目/utility.yv",
+            "bytes": 73,
+            "sha256": "4e142de0c344592841db285a2baa9ae93bd6df49484f8b29927ebe4aecd1c045"
+          }
+        ],
+        "error_count": 0,
+        "warning_count": 0,
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "run_json_exit7",
+      "source": "program",
+      "kind": "real_run",
+      "phase": "driver",
+      "json": true,
+      "platforms": [
+        "linux",
+        "darwin",
+        "win32"
+      ],
+      "arguments": [
+        "run",
+        "@input",
+        "--json",
+        "--",
+        "exit7"
+      ],
+      "setup": "normal",
+      "backend": "real",
+      "stdin_hex": "66697273740a7365636f6e64",
+      "expected": {
+        "exit": 7,
+        "stdout_tail_hex": "7b226170706c69636174696f6e223a747275657d0a353a65786974370a737464696e3d66697273740a7365636f6e640a",
+        "stderr": {
+          "kind": "exact",
+          "hex": "6368696c642d7374646572720a"
+        },
+        "temporary": "clean"
+      },
+      "output": "@output",
+      "expected_document": {
+        "schema": "yavo-diagnostics/p0",
+        "frontend": "selfhost",
+        "diagnostic_mode": "first-error",
+        "file": "source space 项目/main.yv",
+        "source_sha256": "9b51f71c54fbe82e5983dc475432dc4a0bdc1fffd87258666fde953ac06ab2cd",
+        "sources": [
+          {
+            "path": "source space 项目/main.yv",
+            "bytes": 482,
+            "sha256": "9b51f71c54fbe82e5983dc475432dc4a0bdc1fffd87258666fde953ac06ab2cd"
+          },
+          {
+            "path": "source space 项目/utility.yv",
+            "bytes": 73,
+            "sha256": "4e142de0c344592841db285a2baa9ae93bd6df49484f8b29927ebe4aecd1c045"
+          }
+        ],
+        "error_count": 0,
+        "warning_count": 0,
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "run_json_empty_separator",
+      "source": "success_minimal",
+      "kind": "real_run",
+      "phase": "driver",
+      "json": true,
+      "platforms": [
+        "linux",
+        "darwin",
+        "win32"
+      ],
+      "arguments": [
+        "run",
+        "--json",
+        "@input",
+        "--"
+      ],
+      "setup": "normal",
+      "backend": "real",
+      "stdin_hex": "",
+      "expected": {
+        "exit": 0,
+        "stdout_tail_hex": "",
+        "stderr": {
+          "kind": "exact",
+          "hex": ""
+        },
+        "temporary": "clean"
+      },
+      "output": "@output",
+      "expected_document": {
+        "schema": "yavo-diagnostics/p0",
+        "frontend": "selfhost",
+        "diagnostic_mode": "first-error",
+        "file": "main.yv",
+        "source_sha256": "536e506bb90914c243a12b397b9a998f85ae2cbd9ba02dfd03a9e155ca5ca0f4",
+        "sources": [
+          {
+            "path": "main.yv",
+            "bytes": 13,
+            "sha256": "536e506bb90914c243a12b397b9a998f85ae2cbd9ba02dfd03a9e155ca5ca0f4"
+          }
+        ],
+        "error_count": 0,
+        "warning_count": 0,
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "run_text_stdio_control",
+      "source": "program",
+      "kind": "real_run",
+      "phase": "driver",
+      "json": false,
+      "platforms": [
+        "linux",
+        "darwin",
+        "win32"
+      ],
+      "arguments": [
+        "run",
+        "@input"
+      ],
+      "setup": "normal",
+      "backend": "real",
+      "stdin_hex": "66697273740a7365636f6e64",
+      "expected": {
+        "exit": 0,
+        "stdout_tail_hex": "7b226170706c69636174696f6e223a747275657d0a737464696e3d66697273740a7365636f6e640a",
+        "stderr": {
+          "kind": "exact",
+          "hex": "6368696c642d7374646572720a"
+        },
+        "temporary": "clean"
+      },
+      "output": "@output",
+      "expected_document": null
+    },
+    {
+      "id": "run_json_bfs_sources",
+      "source": "success_bfs_diamond",
+      "kind": "real_run",
+      "phase": "driver",
+      "json": true,
+      "platforms": [
+        "linux",
+        "darwin",
+        "win32"
+      ],
+      "arguments": [
+        "run",
+        "@input",
+        "--json-diagnostics"
+      ],
+      "setup": "normal",
+      "backend": "real",
+      "stdin_hex": "",
+      "expected": {
+        "exit": 0,
+        "stdout_tail_hex": "34320a",
+        "stderr": {
+          "kind": "exact",
+          "hex": ""
+        },
+        "temporary": "clean"
+      },
+      "output": "@output",
+      "expected_document": {
+        "schema": "yavo-diagnostics/p0",
+        "frontend": "selfhost",
+        "diagnostic_mode": "first-error",
+        "file": "main.yv",
+        "source_sha256": "22d2c78e206f410fb1503586f38d19a4b0c51f1b5982cd8ab2ad20d1476b950d",
+        "sources": [
+          {
+            "path": "main.yv",
+            "bytes": 73,
+            "sha256": "22d2c78e206f410fb1503586f38d19a4b0c51f1b5982cd8ab2ad20d1476b950d"
+          },
+          {
+            "path": "left.yv",
+            "bytes": 61,
+            "sha256": "a0c0caeabd771ea428742ae1c662c7ca4867f89e92e2e172d190b6a872a92b5d"
+          },
+          {
+            "path": "right.yv",
+            "bytes": 61,
+            "sha256": "a0c0caeabd771ea428742ae1c662c7ca4867f89e92e2e172d190b6a872a92b5d"
+          },
+          {
+            "path": "shared.yv",
+            "bytes": 37,
+            "sha256": "c98c6779437faa5234b09678c81d3fc3cafcb1c405d41e82c0ac0c2315bbbe27"
+          }
+        ],
+        "error_count": 0,
+        "warning_count": 0,
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "build_json_absolute_source",
+      "source": "success_absolute",
+      "kind": "real_build",
+      "phase": "driver",
+      "json": true,
+      "platforms": [
+        "linux",
+        "darwin",
+        "win32"
+      ],
+      "arguments": [
+        "build",
+        "@input",
+        "--json",
+        "-o",
+        "@output"
+      ],
+      "setup": "normal",
+      "backend": "real",
+      "stdin_hex": "",
+      "expected": {
+        "exit": 0,
+        "stdout_tail_hex": "",
+        "stderr": {
+          "kind": "exact",
+          "hex": ""
+        },
+        "temporary": "clean",
+        "program": {
+          "exit": 0,
+          "stdout_tail_hex": "",
+          "stderr": {
+            "kind": "exact",
+            "hex": ""
+          }
+        }
+      },
+      "output": "@output",
+      "program_arguments": [],
+      "program_stdin_hex": "",
+      "expected_document": {
+        "schema": "yavo-diagnostics/p0",
+        "frontend": "selfhost",
+        "diagnostic_mode": "first-error",
+        "file": "@ABS/main.yv",
+        "source_sha256": "536e506bb90914c243a12b397b9a998f85ae2cbd9ba02dfd03a9e155ca5ca0f4",
+        "sources": [
+          {
+            "path": "@ABS/main.yv",
+            "bytes": 13,
+            "sha256": "536e506bb90914c243a12b397b9a998f85ae2cbd9ba02dfd03a9e155ca5ca0f4"
+          }
+        ],
+        "error_count": 0,
+        "warning_count": 0,
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "promoted_driver49_build_json",
+      "source": "driver49",
+      "kind": "real_build",
+      "phase": "driver",
+      "json": true,
+      "platforms": [
+        "linux",
+        "darwin",
+        "win32"
+      ],
+      "arguments": [
+        "build",
+        "@input",
+        "--json"
+      ],
+      "setup": "normal",
+      "backend": "real",
+      "stdin_hex": "",
+      "expected": {
+        "exit": 0,
+        "stdout_tail_hex": "",
+        "stderr": {
+          "kind": "exact",
+          "hex": ""
+        },
+        "temporary": "clean",
+        "program": {
+          "exit": 0,
+          "stdout_tail_hex": "64726976657234390a737464696e3d66697273740a7365636f6e640a",
+          "stderr": {
+            "kind": "exact",
+            "hex": "6368696c642d7374646572720a"
+          }
+        }
+      },
+      "output": "@default",
+      "program_arguments": [],
+      "program_stdin_hex": "66697273740a7365636f6e64",
+      "expected_document": {
+        "schema": "yavo-diagnostics/p0",
+        "frontend": "selfhost",
+        "diagnostic_mode": "first-error",
+        "file": "main.yv",
+        "source_sha256": "2bd19ae6e9aa9acef3fc0ef97e4654c5af13c597cf5f7cee91e508db6e78fe41",
+        "sources": [
+          {
+            "path": "main.yv",
+            "bytes": 484,
+            "sha256": "2bd19ae6e9aa9acef3fc0ef97e4654c5af13c597cf5f7cee91e508db6e78fe41"
+          },
+          {
+            "path": "utility.yv",
+            "bytes": 59,
+            "sha256": "2858ce2c241f7d6be136cb19646ca2b567d2241cfbcad242e24d80f2cb10b823"
+          }
+        ],
+        "error_count": 0,
+        "warning_count": 0,
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "promoted_diagnostics50_build_json",
+      "source": "promoted_diagnostics50_build",
+      "kind": "real_build",
+      "phase": "driver",
+      "json": true,
+      "platforms": [
+        "linux",
+        "darwin",
+        "win32"
+      ],
+      "arguments": [
+        "build",
+        "@input",
+        "--json"
+      ],
+      "setup": "normal",
+      "backend": "real",
+      "stdin_hex": "",
+      "expected": {
+        "exit": 0,
+        "stdout_tail_hex": "",
+        "stderr": {
+          "kind": "exact",
+          "hex": ""
+        },
+        "temporary": "clean",
+        "program": {
+          "exit": 0,
+          "stdout_tail_hex": "",
+          "stderr": {
+            "kind": "exact",
+            "hex": ""
+          }
+        }
+      },
+      "output": "@default",
+      "program_arguments": [],
+      "program_stdin_hex": "",
+      "expected_document": {
+        "schema": "yavo-diagnostics/p0",
+        "frontend": "selfhost",
+        "diagnostic_mode": "first-error",
+        "file": "main.yv",
+        "source_sha256": "536e506bb90914c243a12b397b9a998f85ae2cbd9ba02dfd03a9e155ca5ca0f4",
+        "sources": [
+          {
+            "path": "main.yv",
+            "bytes": 13,
+            "sha256": "536e506bb90914c243a12b397b9a998f85ae2cbd9ba02dfd03a9e155ca5ca0f4"
+          }
+        ],
+        "error_count": 0,
+        "warning_count": 0,
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "promoted_diagnostics50_run_json",
+      "source": "promoted_diagnostics50_run",
+      "kind": "real_run",
+      "phase": "driver",
+      "json": true,
+      "platforms": [
+        "linux",
+        "darwin",
+        "win32"
+      ],
+      "arguments": [
+        "run",
+        "@input",
+        "--json"
+      ],
+      "setup": "normal",
+      "backend": "real",
+      "stdin_hex": "",
+      "expected": {
+        "exit": 0,
+        "stdout_tail_hex": "",
+        "stderr": {
+          "kind": "exact",
+          "hex": ""
+        },
+        "temporary": "clean"
+      },
+      "output": "@output",
+      "expected_document": {
+        "schema": "yavo-diagnostics/p0",
+        "frontend": "selfhost",
+        "diagnostic_mode": "first-error",
+        "file": "main.yv",
+        "source_sha256": "536e506bb90914c243a12b397b9a998f85ae2cbd9ba02dfd03a9e155ca5ca0f4",
+        "sources": [
+          {
+            "path": "main.yv",
+            "bytes": 13,
+            "sha256": "536e506bb90914c243a12b397b9a998f85ae2cbd9ba02dfd03a9e155ca5ca0f4"
+          }
+        ],
+        "error_count": 0,
+        "warning_count": 0,
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "usage_duplicate_json",
+      "source": "success_minimal",
+      "kind": "usage",
+      "phase": "usage",
+      "json": true,
+      "platforms": [
+        "linux",
+        "darwin",
+        "win32"
+      ],
+      "arguments": [
+        "build",
+        "@input",
+        "--json",
+        "--json"
+      ],
+      "setup": "existing_output",
+      "backend": "trap",
+      "stdin_hex": "",
+      "expected": {
+        "exit": 2,
+        "stdout_tail_hex": "",
+        "stderr": {
+          "kind": "usage"
+        },
+        "temporary": "clean"
+      },
+      "expected_document": null
+    },
+    {
+      "id": "usage_duplicate_jsondiag",
+      "source": "success_minimal",
+      "kind": "usage",
+      "phase": "usage",
+      "json": true,
+      "platforms": [
+        "linux",
+        "darwin",
+        "win32"
+      ],
+      "arguments": [
+        "run",
+        "--json-diagnostics",
+        "@input",
+        "--json-diagnostics"
+      ],
+      "setup": "existing_output",
+      "backend": "trap",
+      "stdin_hex": "",
+      "expected": {
+        "exit": 2,
+        "stdout_tail_hex": "",
+        "stderr": {
+          "kind": "usage"
+        },
+        "temporary": "clean"
+      },
+      "expected_document": null
+    },
+    {
+      "id": "usage_mixed_json_first",
+      "source": "success_minimal",
+      "kind": "usage",
+      "phase": "usage",
+      "json": true,
+      "platforms": [
+        "linux",
+        "darwin",
+        "win32"
+      ],
+      "arguments": [
+        "build",
+        "--json",
+        "@input",
+        "--json-diagnostics"
+      ],
+      "setup": "existing_output",
+      "backend": "trap",
+      "stdin_hex": "",
+      "expected": {
+        "exit": 2,
+        "stdout_tail_hex": "",
+        "stderr": {
+          "kind": "usage"
+        },
+        "temporary": "clean"
+      },
+      "expected_document": null
+    },
+    {
+      "id": "usage_mixed_jsondiag_first",
+      "source": "success_minimal",
+      "kind": "usage",
+      "phase": "usage",
+      "json": true,
+      "platforms": [
+        "linux",
+        "darwin",
+        "win32"
+      ],
+      "arguments": [
+        "run",
+        "--json-diagnostics",
+        "--json",
+        "@input"
+      ],
+      "setup": "existing_output",
+      "backend": "trap",
+      "stdin_hex": "",
+      "expected": {
+        "exit": 2,
+        "stdout_tail_hex": "",
+        "stderr": {
+          "kind": "usage"
+        },
+        "temporary": "clean"
+      },
+      "expected_document": null
+    },
+    {
+      "id": "usage_missing_input",
+      "source": "success_minimal",
+      "kind": "usage",
+      "phase": "usage",
+      "json": true,
+      "platforms": [
+        "linux",
+        "darwin",
+        "win32"
+      ],
+      "arguments": [
+        "build",
+        "--json"
+      ],
+      "setup": "existing_output",
+      "backend": "trap",
+      "stdin_hex": "",
+      "expected": {
+        "exit": 2,
+        "stdout_tail_hex": "",
+        "stderr": {
+          "kind": "usage"
+        },
+        "temporary": "clean"
+      },
+      "expected_document": null
+    },
+    {
+      "id": "usage_run_output",
+      "source": "success_minimal",
+      "kind": "usage",
+      "phase": "usage",
+      "json": true,
+      "platforms": [
+        "linux",
+        "darwin",
+        "win32"
+      ],
+      "arguments": [
+        "run",
+        "@input",
+        "--json",
+        "-o",
+        "@output"
+      ],
+      "setup": "existing_output",
+      "backend": "trap",
+      "stdin_hex": "",
+      "expected": {
+        "exit": 2,
+        "stdout_tail_hex": "",
+        "stderr": {
+          "kind": "usage"
+        },
+        "temporary": "clean"
+      },
+      "expected_document": null
+    },
+    {
+      "id": "usage_build_separator",
+      "source": "success_minimal",
+      "kind": "usage",
+      "phase": "usage",
+      "json": true,
+      "platforms": [
+        "linux",
+        "darwin",
+        "win32"
+      ],
+      "arguments": [
+        "build",
+        "@input",
+        "--json",
+        "--"
+      ],
+      "setup": "existing_output",
+      "backend": "trap",
+      "stdin_hex": "",
+      "expected": {
+        "exit": 2,
+        "stdout_tail_hex": "",
+        "stderr": {
+          "kind": "usage"
+        },
+        "temporary": "clean"
+      },
+      "expected_document": null
+    },
+    {
+      "id": "usage_missing_output",
+      "source": "success_minimal",
+      "kind": "usage",
+      "phase": "usage",
+      "json": true,
+      "platforms": [
+        "linux",
+        "darwin",
+        "win32"
+      ],
+      "arguments": [
+        "build",
+        "--json",
+        "@input",
+        "-o"
+      ],
+      "setup": "existing_output",
+      "backend": "trap",
+      "stdin_hex": "",
+      "expected": {
+        "exit": 2,
+        "stdout_tail_hex": "",
+        "stderr": {
+          "kind": "usage"
+        },
+        "temporary": "clean"
+      },
+      "expected_document": null
+    },
+    {
+      "id": "usage_unknown_before_read",
+      "source": "success_minimal",
+      "kind": "usage",
+      "phase": "usage",
+      "json": true,
+      "platforms": [
+        "linux",
+        "darwin",
+        "win32"
+      ],
+      "arguments": [
+        "build",
+        "absent.yv",
+        "--json",
+        "--unknown"
+      ],
+      "setup": "existing_output",
+      "backend": "trap",
+      "stdin_hex": "",
+      "expected": {
+        "exit": 2,
+        "stdout_tail_hex": "",
+        "stderr": {
+          "kind": "usage"
+        },
+        "temporary": "clean"
+      },
+      "expected_document": null
+    },
+    {
+      "id": "read_missing_root",
+      "source": "read_missing",
+      "kind": "read",
+      "phase": "read",
+      "json": true,
+      "platforms": [
+        "linux",
+        "darwin",
+        "win32"
+      ],
+      "arguments": [
+        "build",
+        "@input",
+        "--json"
+      ],
+      "setup": "existing_output",
+      "backend": "trap",
+      "stdin_hex": "",
+      "expected": {
+        "exit": 3,
+        "stdout_tail_hex": "",
+        "stderr": {
+          "kind": "exact",
+          "hex": "63616e6e6f74207265616420696e7075740a"
+        },
+        "temporary": "clean"
+      },
+      "expected_document": null
+    },
+    {
+      "id": "read_invalid_utf8_root",
+      "source": "read_invalid_utf8",
+      "kind": "read",
+      "phase": "read",
+      "json": true,
+      "platforms": [
+        "linux",
+        "darwin",
+        "win32"
+      ],
+      "arguments": [
+        "run",
+        "@input",
+        "--json-diagnostics"
+      ],
+      "setup": "existing_output",
+      "backend": "trap",
+      "stdin_hex": "",
+      "expected": {
+        "exit": 3,
+        "stdout_tail_hex": "",
+        "stderr": {
+          "kind": "exact",
+          "hex": "63616e6e6f74207265616420696e7075740a"
+        },
+        "temporary": "clean"
+      },
+      "expected_document": null
+    },
+    {
+      "id": "frontend_lexer_unicode",
+      "source": "lexer_unicode",
+      "kind": "frontend",
+      "phase": "frontend",
+      "json": true,
+      "platforms": [
+        "linux",
+        "darwin",
+        "win32"
+      ],
+      "arguments": [
+        "build",
+        "@input",
+        "--json"
+      ],
+      "setup": "existing_output",
+      "backend": "trap",
+      "stdin_hex": "",
+      "expected": {
+        "exit": 1,
+        "stdout_tail_hex": "",
+        "stderr": {
+          "kind": "exact",
+          "hex": ""
+        },
+        "temporary": "clean"
+      },
+      "expected_document": {
+        "schema": "yavo-diagnostics/p0",
+        "frontend": "selfhost",
+        "diagnostic_mode": "first-error",
+        "file": "main.yv",
+        "source_sha256": "fd23d17a63418a10d2777c0a5003192480a64c9b190c76d2c9002ce535cbc7e8",
+        "sources": [
+          {
+            "path": "main.yv",
+            "bytes": 39,
+            "sha256": "fd23d17a63418a10d2777c0a5003192480a64c9b190c76d2c9002ce535cbc7e8"
+          }
+        ],
+        "error_count": 1,
+        "warning_count": 0,
+        "diagnostics": [
+          {
+            "severity": "ERROR",
+            "code": "E0020",
+            "message": "unexpected character",
+            "file": "main.yv",
+            "line": 1,
+            "column": 26,
+            "end_line": 1,
+            "end_column": 27,
+            "primary": {
+              "file": "main.yv",
+              "start": 30,
+              "end": 33,
+              "line": 1,
+              "column": 26,
+              "end_line": 1,
+              "end_column": 27
+            },
+            "notes": [],
+            "fixes": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "frontend_parser_closing_paren",
+      "source": "parser_closing_paren",
+      "kind": "frontend",
+      "phase": "frontend",
+      "json": true,
+      "platforms": [
+        "linux",
+        "darwin",
+        "win32"
+      ],
+      "arguments": [
+        "run",
+        "@input",
+        "--json-diagnostics"
+      ],
+      "setup": "existing_output",
+      "backend": "trap",
+      "stdin_hex": "",
+      "expected": {
+        "exit": 1,
+        "stdout_tail_hex": "",
+        "stderr": {
+          "kind": "exact",
+          "hex": ""
+        },
+        "temporary": "clean"
+      },
+      "expected_document": {
+        "schema": "yavo-diagnostics/p0",
+        "frontend": "selfhost",
+        "diagnostic_mode": "first-error",
+        "file": "main.yv",
+        "source_sha256": "8b6fad5694fe8056877301ee32e29acc5408e77172047797d0c3fd986daa38f8",
+        "sources": [
+          {
+            "path": "main.yv",
+            "bytes": 12,
+            "sha256": "8b6fad5694fe8056877301ee32e29acc5408e77172047797d0c3fd986daa38f8"
+          }
+        ],
+        "error_count": 1,
+        "warning_count": 0,
+        "diagnostics": [
+          {
+            "severity": "ERROR",
+            "code": "E0020",
+            "message": "expected an identifier",
+            "file": "main.yv",
+            "line": 1,
+            "column": 10,
+            "end_line": 1,
+            "end_column": 11,
+            "primary": {
+              "file": "main.yv",
+              "start": 9,
+              "end": 10,
+              "line": 1,
+              "column": 10,
+              "end_line": 1,
+              "end_column": 11
+            },
+            "notes": [],
+            "fixes": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "frontend_type_annotation",
+      "source": "type_annotation",
+      "kind": "frontend",
+      "phase": "frontend",
+      "json": true,
+      "platforms": [
+        "linux",
+        "darwin",
+        "win32"
+      ],
+      "arguments": [
+        "build",
+        "@input",
+        "--json"
+      ],
+      "setup": "existing_output",
+      "backend": "trap",
+      "stdin_hex": "",
+      "expected": {
+        "exit": 1,
+        "stdout_tail_hex": "",
+        "stderr": {
+          "kind": "exact",
+          "hex": ""
+        },
+        "temporary": "clean"
+      },
+      "expected_document": {
+        "schema": "yavo-diagnostics/p0",
+        "frontend": "selfhost",
+        "diagnostic_mode": "first-error",
+        "file": "main.yv",
+        "source_sha256": "607df287d85497f757b4578db88b83a3a50aede4332169fda59e7ce8ce015306",
+        "sources": [
+          {
+            "path": "main.yv",
+            "bytes": 36,
+            "sha256": "607df287d85497f757b4578db88b83a3a50aede4332169fda59e7ce8ce015306"
+          }
+        ],
+        "error_count": 1,
+        "warning_count": 0,
+        "diagnostics": [
+          {
+            "severity": "ERROR",
+            "code": "E0001",
+            "message": "expected int, found bool",
+            "file": "main.yv",
+            "line": 1,
+            "column": 13,
+            "end_line": 1,
+            "end_column": 16,
+            "primary": {
+              "file": "main.yv",
+              "start": 12,
+              "end": 15,
+              "line": 1,
+              "column": 13,
+              "end_line": 1,
+              "end_column": 16
+            },
+            "notes": [],
+            "fixes": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "frontend_ownership_moved",
+      "source": "ownership_moved",
+      "kind": "frontend",
+      "phase": "frontend",
+      "json": true,
+      "platforms": [
+        "linux",
+        "darwin",
+        "win32"
+      ],
+      "arguments": [
+        "run",
+        "@input",
+        "--json-diagnostics"
+      ],
+      "setup": "existing_output",
+      "backend": "trap",
+      "stdin_hex": "",
+      "expected": {
+        "exit": 1,
+        "stdout_tail_hex": "",
+        "stderr": {
+          "kind": "exact",
+          "hex": ""
+        },
+        "temporary": "clean"
+      },
+      "expected_document": {
+        "schema": "yavo-diagnostics/p0",
+        "frontend": "selfhost",
+        "diagnostic_mode": "first-error",
+        "file": "main.yv",
+        "source_sha256": "559b170fc38cbb3530ac57bba77fad926bedfea7a0932ca8040093d413733417",
+        "sources": [
+          {
+            "path": "main.yv",
+            "bytes": 99,
+            "sha256": "559b170fc38cbb3530ac57bba77fad926bedfea7a0932ca8040093d413733417"
+          }
+        ],
+        "error_count": 1,
+        "warning_count": 0,
+        "diagnostics": [
+          {
+            "severity": "ERROR",
+            "code": "E0402",
+            "message": "use of a moved value",
+            "file": "main.yv",
+            "line": 4,
+            "column": 10,
+            "end_line": 4,
+            "end_column": 15,
+            "primary": {
+              "file": "main.yv",
+              "start": 73,
+              "end": 78,
+              "line": 4,
+              "column": 10,
+              "end_line": 4,
+              "end_column": 15
+            },
+            "notes": [],
+            "fixes": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "frontend_module_missing",
+      "source": "module_missing",
+      "kind": "frontend",
+      "phase": "frontend",
+      "json": true,
+      "platforms": [
+        "linux",
+        "darwin",
+        "win32"
+      ],
+      "arguments": [
+        "build",
+        "@input",
+        "--json"
+      ],
+      "setup": "existing_output",
+      "backend": "trap",
+      "stdin_hex": "",
+      "expected": {
+        "exit": 1,
+        "stdout_tail_hex": "",
+        "stderr": {
+          "kind": "exact",
+          "hex": ""
+        },
+        "temporary": "clean"
+      },
+      "expected_document": {
+        "schema": "yavo-diagnostics/p0",
+        "frontend": "selfhost",
+        "diagnostic_mode": "first-error",
+        "file": "main.yv",
+        "source_sha256": "7097ee380fff6f9dd1bf51b94bb75fcb7e9a5f6ae9fea865d2a9ba579bfced79",
+        "sources": [
+          {
+            "path": "main.yv",
+            "bytes": 24,
+            "sha256": "7097ee380fff6f9dd1bf51b94bb75fcb7e9a5f6ae9fea865d2a9ba579bfced79"
+          }
+        ],
+        "error_count": 1,
+        "warning_count": 0,
+        "diagnostics": [
+          {
+            "severity": "ERROR",
+            "code": "E0010",
+            "message": "cannot load module 'absent'",
+            "file": "main.yv",
+            "line": 1,
+            "column": 5,
+            "end_line": 1,
+            "end_column": 11,
+            "primary": {
+              "file": "main.yv",
+              "start": 4,
+              "end": 10,
+              "line": 1,
+              "column": 5,
+              "end_line": 1,
+              "end_column": 11
+            },
+            "notes": [],
+            "fixes": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "frontend_module_invalid_utf8",
+      "source": "module_invalid_utf8",
+      "kind": "frontend",
+      "phase": "frontend",
+      "json": true,
+      "platforms": [
+        "linux",
+        "darwin",
+        "win32"
+      ],
+      "arguments": [
+        "run",
+        "@input",
+        "--json-diagnostics"
+      ],
+      "setup": "existing_output",
+      "backend": "trap",
+      "stdin_hex": "",
+      "expected": {
+        "exit": 1,
+        "stdout_tail_hex": "",
+        "stderr": {
+          "kind": "exact",
+          "hex": ""
+        },
+        "temporary": "clean"
+      },
+      "expected_document": {
+        "schema": "yavo-diagnostics/p0",
+        "frontend": "selfhost",
+        "diagnostic_mode": "first-error",
+        "file": "main.yv",
+        "source_sha256": "1ae15b888f6ff3243a4b11a1b8307beb66f1dabf8e8e4d0f6d940ed87e8b6e3f",
+        "sources": [
+          {
+            "path": "main.yv",
+            "bytes": 25,
+            "sha256": "1ae15b888f6ff3243a4b11a1b8307beb66f1dabf8e8e4d0f6d940ed87e8b6e3f"
+          }
+        ],
+        "error_count": 1,
+        "warning_count": 0,
+        "diagnostics": [
+          {
+            "severity": "ERROR",
+            "code": "E0010",
+            "message": "cannot load module 'utility'",
+            "file": "main.yv",
+            "line": 1,
+            "column": 5,
+            "end_line": 1,
+            "end_column": 12,
+            "primary": {
+              "file": "main.yv",
+              "start": 4,
+              "end": 11,
+              "line": 1,
+              "column": 5,
+              "end_line": 1,
+              "end_column": 12
+            },
+            "notes": [],
+            "fixes": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "frontend_module_lexer",
+      "source": "module_lexer",
+      "kind": "frontend",
+      "phase": "frontend",
+      "json": true,
+      "platforms": [
+        "linux",
+        "darwin",
+        "win32"
+      ],
+      "arguments": [
+        "build",
+        "@input",
+        "--json"
+      ],
+      "setup": "existing_output",
+      "backend": "trap",
+      "stdin_hex": "",
+      "expected": {
+        "exit": 1,
+        "stdout_tail_hex": "",
+        "stderr": {
+          "kind": "exact",
+          "hex": ""
+        },
+        "temporary": "clean"
+      },
+      "expected_document": {
+        "schema": "yavo-diagnostics/p0",
+        "frontend": "selfhost",
+        "diagnostic_mode": "first-error",
+        "file": "main.yv",
+        "source_sha256": "1ae15b888f6ff3243a4b11a1b8307beb66f1dabf8e8e4d0f6d940ed87e8b6e3f",
+        "sources": [
+          {
+            "path": "main.yv",
+            "bytes": 25,
+            "sha256": "1ae15b888f6ff3243a4b11a1b8307beb66f1dabf8e8e4d0f6d940ed87e8b6e3f"
+          },
+          {
+            "path": "utility.yv",
+            "bytes": 22,
+            "sha256": "b54b1a0f8b2c458193bd183b9847fdefb37a19f39af5c032b02877a9ae94d2c2"
+          }
+        ],
+        "error_count": 1,
+        "warning_count": 0,
+        "diagnostics": [
+          {
+            "severity": "ERROR",
+            "code": "E0020",
+            "message": "unexpected character",
+            "file": "utility.yv",
+            "line": 1,
+            "column": 19,
+            "end_line": 1,
+            "end_column": 20,
+            "primary": {
+              "file": "utility.yv",
+              "start": 18,
+              "end": 19,
+              "line": 1,
+              "column": 19,
+              "end_line": 1,
+              "end_column": 20
+            },
+            "notes": [],
+            "fixes": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "frontend_module_parser",
+      "source": "module_parser",
+      "kind": "frontend",
+      "phase": "frontend",
+      "json": true,
+      "platforms": [
+        "linux",
+        "darwin",
+        "win32"
+      ],
+      "arguments": [
+        "run",
+        "@input",
+        "--json-diagnostics"
+      ],
+      "setup": "existing_output",
+      "backend": "trap",
+      "stdin_hex": "",
+      "expected": {
+        "exit": 1,
+        "stdout_tail_hex": "",
+        "stderr": {
+          "kind": "exact",
+          "hex": ""
+        },
+        "temporary": "clean"
+      },
+      "expected_document": {
+        "schema": "yavo-diagnostics/p0",
+        "frontend": "selfhost",
+        "diagnostic_mode": "first-error",
+        "file": "main.yv",
+        "source_sha256": "1ae15b888f6ff3243a4b11a1b8307beb66f1dabf8e8e4d0f6d940ed87e8b6e3f",
+        "sources": [
+          {
+            "path": "main.yv",
+            "bytes": 25,
+            "sha256": "1ae15b888f6ff3243a4b11a1b8307beb66f1dabf8e8e4d0f6d940ed87e8b6e3f"
+          },
+          {
+            "path": "utility.yv",
+            "bytes": 14,
+            "sha256": "57f16141eb92429d25f2d281dd94f23dab4c68fa378b50b16e19ef4358e13d7e"
+          }
+        ],
+        "error_count": 1,
+        "warning_count": 0,
+        "diagnostics": [
+          {
+            "severity": "ERROR",
+            "code": "E0020",
+            "message": "expected an identifier",
+            "file": "utility.yv",
+            "line": 1,
+            "column": 8,
+            "end_line": 1,
+            "end_column": 9,
+            "primary": {
+              "file": "utility.yv",
+              "start": 7,
+              "end": 8,
+              "line": 1,
+              "column": 8,
+              "end_line": 1,
+              "end_column": 9
+            },
+            "notes": [],
+            "fixes": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "frontend_module_type",
+      "source": "module_type",
+      "kind": "frontend",
+      "phase": "frontend",
+      "json": true,
+      "platforms": [
+        "linux",
+        "darwin",
+        "win32"
+      ],
+      "arguments": [
+        "build",
+        "@input",
+        "--json"
+      ],
+      "setup": "existing_output",
+      "backend": "trap",
+      "stdin_hex": "",
+      "expected": {
+        "exit": 1,
+        "stdout_tail_hex": "",
+        "stderr": {
+          "kind": "exact",
+          "hex": ""
+        },
+        "temporary": "clean"
+      },
+      "expected_document": {
+        "schema": "yavo-diagnostics/p0",
+        "frontend": "selfhost",
+        "diagnostic_mode": "first-error",
+        "file": "main.yv",
+        "source_sha256": "4d51321e2c63578e6f5b09b38cfdee97ffeadf781c28263547cdfe7597e4434b",
+        "sources": [
+          {
+            "path": "main.yv",
+            "bytes": 52,
+            "sha256": "4d51321e2c63578e6f5b09b38cfdee97ffeadf781c28263547cdfe7597e4434b"
+          },
+          {
+            "path": "utility.yv",
+            "bytes": 42,
+            "sha256": "47b1cf05850b78008f2e4259f2b7bc90f2ad4c712517b14d8639f700a4578750"
+          }
+        ],
+        "error_count": 1,
+        "warning_count": 0,
+        "diagnostics": [
+          {
+            "severity": "ERROR",
+            "code": "E0001",
+            "message": "expected int, found str",
+            "file": "utility.yv",
+            "line": 1,
+            "column": 26,
+            "end_line": 1,
+            "end_column": 32,
+            "primary": {
+              "file": "utility.yv",
+              "start": 25,
+              "end": 31,
+              "line": 1,
+              "column": 26,
+              "end_line": 1,
+              "end_column": 32
+            },
+            "notes": [],
+            "fixes": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "frontend_unicode_columns_crlf",
+      "source": "unicode_columns_crlf",
+      "kind": "frontend",
+      "phase": "frontend",
+      "json": true,
+      "platforms": [
+        "linux",
+        "darwin",
+        "win32"
+      ],
+      "arguments": [
+        "run",
+        "@input",
+        "--json-diagnostics"
+      ],
+      "setup": "existing_output",
+      "backend": "trap",
+      "stdin_hex": "",
+      "expected": {
+        "exit": 1,
+        "stdout_tail_hex": "",
+        "stderr": {
+          "kind": "exact",
+          "hex": ""
+        },
+        "temporary": "clean"
+      },
+      "expected_document": {
+        "schema": "yavo-diagnostics/p0",
+        "frontend": "selfhost",
+        "diagnostic_mode": "first-error",
+        "file": "main.yv",
+        "source_sha256": "d57f56c0819184240d982484d53145b85fd9fb9884810bb12c84f594b71297ab",
+        "sources": [
+          {
+            "path": "main.yv",
+            "bytes": 57,
+            "sha256": "d57f56c0819184240d982484d53145b85fd9fb9884810bb12c84f594b71297ab"
+          }
+        ],
+        "error_count": 1,
+        "warning_count": 0,
+        "diagnostics": [
+          {
+            "severity": "ERROR",
+            "code": "E0010",
+            "message": "unknown local 'missing_value'",
+            "file": "main.yv",
+            "line": 2,
+            "column": 18,
+            "end_line": 2,
+            "end_column": 31,
+            "primary": {
+              "file": "main.yv",
+              "start": 36,
+              "end": 49,
+              "line": 2,
+              "column": 18,
+              "end_line": 2,
+              "end_column": 31
+            },
+            "notes": [],
+            "fixes": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "frontend_bfs_prefix_stops",
+      "source": "bfs_prefix_stops",
+      "kind": "frontend",
+      "phase": "frontend",
+      "json": true,
+      "platforms": [
+        "linux",
+        "darwin",
+        "win32"
+      ],
+      "arguments": [
+        "build",
+        "@input",
+        "--json"
+      ],
+      "setup": "existing_output",
+      "backend": "trap",
+      "stdin_hex": "",
+      "expected": {
+        "exit": 1,
+        "stdout_tail_hex": "",
+        "stderr": {
+          "kind": "exact",
+          "hex": ""
+        },
+        "temporary": "clean"
+      },
+      "expected_document": {
+        "schema": "yavo-diagnostics/p0",
+        "frontend": "selfhost",
+        "diagnostic_mode": "first-error",
+        "file": "main.yv",
+        "source_sha256": "5f5c2aa3ce490c2f1cf71c745accea0a5765fdfb9e5b70d14227501a85ce8a60",
+        "sources": [
+          {
+            "path": "main.yv",
+            "bytes": 32,
+            "sha256": "5f5c2aa3ce490c2f1cf71c745accea0a5765fdfb9e5b70d14227501a85ce8a60"
+          },
+          {
+            "path": "left.yv",
+            "bytes": 22,
+            "sha256": "b54b1a0f8b2c458193bd183b9847fdefb37a19f39af5c032b02877a9ae94d2c2"
+          }
+        ],
+        "error_count": 1,
+        "warning_count": 0,
+        "diagnostics": [
+          {
+            "severity": "ERROR",
+            "code": "E0020",
+            "message": "unexpected character",
+            "file": "left.yv",
+            "line": 1,
+            "column": 19,
+            "end_line": 1,
+            "end_column": 20,
+            "primary": {
+              "file": "left.yv",
+              "start": 18,
+              "end": 19,
+              "line": 1,
+              "column": 19,
+              "end_line": 1,
+              "end_column": 20
+            },
+            "notes": [],
+            "fixes": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "frontend_snapshot_root_changed",
+      "source": "snapshot_root_changed",
+      "kind": "snapshot",
+      "phase": "frontend",
+      "json": true,
+      "platforms": [
+        "linux",
+        "darwin"
+      ],
+      "arguments": [
+        "run",
+        "@input",
+        "--json-diagnostics"
+      ],
+      "setup": "existing_output",
+      "backend": "trap",
+      "stdin_hex": "",
+      "expected": {
+        "exit": 1,
+        "stdout_tail_hex": "",
+        "stderr": {
+          "kind": "exact",
+          "hex": ""
+        },
+        "temporary": "clean"
+      },
+      "expected_document": {
+        "schema": "yavo-diagnostics/p0",
+        "frontend": "selfhost",
+        "diagnostic_mode": "first-error",
+        "file": "main.yv",
+        "source_sha256": "0e61668c421d8c08757b1e3f67d4c4870dc15760444c629f367824dc430899e9",
+        "sources": [
+          {
+            "path": "main.yv",
+            "bytes": 49,
+            "sha256": "0e61668c421d8c08757b1e3f67d4c4870dc15760444c629f367824dc430899e9"
+          },
+          {
+            "path": "barrier.yv",
+            "bytes": 18,
+            "sha256": "f03fa4025548dc1859b4d65e4fdd897698317bd38e3a9489e19c123a3b4223a5"
+          }
+        ],
+        "error_count": 1,
+        "warning_count": 0,
+        "diagnostics": [
+          {
+            "severity": "ERROR",
+            "code": "E0010",
+            "message": "unknown local 'missing_value'",
+            "file": "main.yv",
+            "line": 2,
+            "column": 21,
+            "end_line": 2,
+            "end_column": 34,
+            "primary": {
+              "file": "main.yv",
+              "start": 32,
+              "end": 45,
+              "line": 2,
+              "column": 21,
+              "end_line": 2,
+              "end_column": 34
+            },
+            "notes": [],
+            "fixes": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "frontend_snapshot_module_changed",
+      "source": "snapshot_module_changed",
+      "kind": "snapshot",
+      "phase": "frontend",
+      "json": true,
+      "platforms": [
+        "linux",
+        "darwin"
+      ],
+      "arguments": [
+        "build",
+        "@input",
+        "--json"
+      ],
+      "setup": "existing_output",
+      "backend": "trap",
+      "stdin_hex": "",
+      "expected": {
+        "exit": 1,
+        "stdout_tail_hex": "",
+        "stderr": {
+          "kind": "exact",
+          "hex": ""
+        },
+        "temporary": "clean"
+      },
+      "expected_document": {
+        "schema": "yavo-diagnostics/p0",
+        "frontend": "selfhost",
+        "diagnostic_mode": "first-error",
+        "file": "main.yv",
+        "source_sha256": "1d77c5aaf6016988978cd9a6b6d0fdb50445a23e3f94b4518284165e4d0acc89",
+        "sources": [
+          {
+            "path": "main.yv",
+            "bytes": 37,
+            "sha256": "1d77c5aaf6016988978cd9a6b6d0fdb50445a23e3f94b4518284165e4d0acc89"
+          },
+          {
+            "path": "utility.yv",
+            "bytes": 42,
+            "sha256": "47b1cf05850b78008f2e4259f2b7bc90f2ad4c712517b14d8639f700a4578750"
+          },
+          {
+            "path": "barrier.yv",
+            "bytes": 18,
+            "sha256": "f03fa4025548dc1859b4d65e4fdd897698317bd38e3a9489e19c123a3b4223a5"
+          }
+        ],
+        "error_count": 1,
+        "warning_count": 0,
+        "diagnostics": [
+          {
+            "severity": "ERROR",
+            "code": "E0001",
+            "message": "expected int, found str",
+            "file": "utility.yv",
+            "line": 1,
+            "column": 26,
+            "end_line": 1,
+            "end_column": 32,
+            "primary": {
+              "file": "utility.yv",
+              "start": 25,
+              "end": 31,
+              "line": 1,
+              "column": 26,
+              "end_line": 1,
+              "end_column": 32
+            },
+            "notes": [],
+            "fixes": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "frontend_lexer_run",
+      "source": "lexer_unicode",
+      "kind": "frontend",
+      "phase": "frontend",
+      "json": true,
+      "platforms": [
+        "linux",
+        "darwin",
+        "win32"
+      ],
+      "arguments": [
+        "run",
+        "--json-diagnostics",
+        "@input"
+      ],
+      "setup": "existing_output",
+      "backend": "trap",
+      "stdin_hex": "",
+      "expected": {
+        "exit": 1,
+        "stdout_tail_hex": "",
+        "stderr": {
+          "kind": "exact",
+          "hex": ""
+        },
+        "temporary": "clean"
+      },
+      "expected_document": {
+        "schema": "yavo-diagnostics/p0",
+        "frontend": "selfhost",
+        "diagnostic_mode": "first-error",
+        "file": "main.yv",
+        "source_sha256": "fd23d17a63418a10d2777c0a5003192480a64c9b190c76d2c9002ce535cbc7e8",
+        "sources": [
+          {
+            "path": "main.yv",
+            "bytes": 39,
+            "sha256": "fd23d17a63418a10d2777c0a5003192480a64c9b190c76d2c9002ce535cbc7e8"
+          }
+        ],
+        "error_count": 1,
+        "warning_count": 0,
+        "diagnostics": [
+          {
+            "severity": "ERROR",
+            "code": "E0020",
+            "message": "unexpected character",
+            "file": "main.yv",
+            "line": 1,
+            "column": 26,
+            "end_line": 1,
+            "end_column": 27,
+            "primary": {
+              "file": "main.yv",
+              "start": 30,
+              "end": 33,
+              "line": 1,
+              "column": 26,
+              "end_line": 1,
+              "end_column": 27
+            },
+            "notes": [],
+            "fixes": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "guard_entry_exact",
+      "source": "program",
+      "kind": "guard",
+      "phase": "driver",
+      "json": true,
+      "platforms": [
+        "linux",
+        "darwin",
+        "win32"
+      ],
+      "arguments": [
+        "build",
+        "--json",
+        "@input",
+        "-o",
+        "@input"
+      ],
+      "setup": "normal",
+      "backend": "trap",
+      "stdin_hex": "",
+      "expected": {
+        "exit": 2,
+        "stdout_tail_hex": "",
+        "stderr": {
+          "kind": "contains",
+          "hex": [
+            "736f75726365"
+          ]
+        },
+        "temporary": "clean"
+      },
+      "output": "@input",
+      "expected_document": {
+        "schema": "yavo-diagnostics/p0",
+        "frontend": "selfhost",
+        "diagnostic_mode": "first-error",
+        "file": "source space 项目/main.yv",
+        "source_sha256": "9b51f71c54fbe82e5983dc475432dc4a0bdc1fffd87258666fde953ac06ab2cd",
+        "sources": [
+          {
+            "path": "source space 项目/main.yv",
+            "bytes": 482,
+            "sha256": "9b51f71c54fbe82e5983dc475432dc4a0bdc1fffd87258666fde953ac06ab2cd"
+          },
+          {
+            "path": "source space 项目/utility.yv",
+            "bytes": 73,
+            "sha256": "4e142de0c344592841db285a2baa9ae93bd6df49484f8b29927ebe4aecd1c045"
+          }
+        ],
+        "error_count": 0,
+        "warning_count": 0,
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "guard_module_exact",
+      "source": "program",
+      "kind": "guard",
+      "phase": "driver",
+      "json": true,
+      "platforms": [
+        "linux",
+        "darwin",
+        "win32"
+      ],
+      "arguments": [
+        "build",
+        "--json",
+        "@input",
+        "-o",
+        "@module"
+      ],
+      "setup": "normal",
+      "backend": "trap",
+      "stdin_hex": "",
+      "expected": {
+        "exit": 2,
+        "stdout_tail_hex": "",
+        "stderr": {
+          "kind": "contains",
+          "hex": [
+            "736f75726365"
+          ]
+        },
+        "temporary": "clean"
+      },
+      "output": "@module",
+      "expected_document": {
+        "schema": "yavo-diagnostics/p0",
+        "frontend": "selfhost",
+        "diagnostic_mode": "first-error",
+        "file": "source space 项目/main.yv",
+        "source_sha256": "9b51f71c54fbe82e5983dc475432dc4a0bdc1fffd87258666fde953ac06ab2cd",
+        "sources": [
+          {
+            "path": "source space 项目/main.yv",
+            "bytes": 482,
+            "sha256": "9b51f71c54fbe82e5983dc475432dc4a0bdc1fffd87258666fde953ac06ab2cd"
+          },
+          {
+            "path": "source space 项目/utility.yv",
+            "bytes": 73,
+            "sha256": "4e142de0c344592841db285a2baa9ae93bd6df49484f8b29927ebe4aecd1c045"
+          }
+        ],
+        "error_count": 0,
+        "warning_count": 0,
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "guard_entry_dot",
+      "source": "program",
+      "kind": "guard",
+      "phase": "driver",
+      "json": true,
+      "platforms": [
+        "linux",
+        "darwin",
+        "win32"
+      ],
+      "arguments": [
+        "build",
+        "--json",
+        "@input",
+        "-o",
+        "@input_dot"
+      ],
+      "setup": "normal",
+      "backend": "trap",
+      "stdin_hex": "",
+      "expected": {
+        "exit": 2,
+        "stdout_tail_hex": "",
+        "stderr": {
+          "kind": "contains",
+          "hex": [
+            "736f75726365"
+          ]
+        },
+        "temporary": "clean"
+      },
+      "output": "@input_dot",
+      "expected_document": {
+        "schema": "yavo-diagnostics/p0",
+        "frontend": "selfhost",
+        "diagnostic_mode": "first-error",
+        "file": "source space 项目/main.yv",
+        "source_sha256": "9b51f71c54fbe82e5983dc475432dc4a0bdc1fffd87258666fde953ac06ab2cd",
+        "sources": [
+          {
+            "path": "source space 项目/main.yv",
+            "bytes": 482,
+            "sha256": "9b51f71c54fbe82e5983dc475432dc4a0bdc1fffd87258666fde953ac06ab2cd"
+          },
+          {
+            "path": "source space 项目/utility.yv",
+            "bytes": 73,
+            "sha256": "4e142de0c344592841db285a2baa9ae93bd6df49484f8b29927ebe4aecd1c045"
+          }
+        ],
+        "error_count": 0,
+        "warning_count": 0,
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "guard_entry_hardlink",
+      "source": "program",
+      "kind": "guard",
+      "phase": "driver",
+      "json": true,
+      "platforms": [
+        "linux",
+        "darwin",
+        "win32"
+      ],
+      "arguments": [
+        "build",
+        "--json",
+        "@input",
+        "-o",
+        "@output"
+      ],
+      "setup": "entry_hardlink",
+      "backend": "trap",
+      "stdin_hex": "",
+      "expected": {
+        "exit": 2,
+        "stdout_tail_hex": "",
+        "stderr": {
+          "kind": "contains",
+          "hex": [
+            "736f75726365"
+          ]
+        },
+        "temporary": "clean"
+      },
+      "output": "@output",
+      "expected_document": {
+        "schema": "yavo-diagnostics/p0",
+        "frontend": "selfhost",
+        "diagnostic_mode": "first-error",
+        "file": "source space 项目/main.yv",
+        "source_sha256": "9b51f71c54fbe82e5983dc475432dc4a0bdc1fffd87258666fde953ac06ab2cd",
+        "sources": [
+          {
+            "path": "source space 项目/main.yv",
+            "bytes": 482,
+            "sha256": "9b51f71c54fbe82e5983dc475432dc4a0bdc1fffd87258666fde953ac06ab2cd"
+          },
+          {
+            "path": "source space 项目/utility.yv",
+            "bytes": 73,
+            "sha256": "4e142de0c344592841db285a2baa9ae93bd6df49484f8b29927ebe4aecd1c045"
+          }
+        ],
+        "error_count": 0,
+        "warning_count": 0,
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "guard_module_hardlink",
+      "source": "program",
+      "kind": "guard",
+      "phase": "driver",
+      "json": true,
+      "platforms": [
+        "linux",
+        "darwin",
+        "win32"
+      ],
+      "arguments": [
+        "build",
+        "--json",
+        "@input",
+        "-o",
+        "@output"
+      ],
+      "setup": "module_hardlink",
+      "backend": "trap",
+      "stdin_hex": "",
+      "expected": {
+        "exit": 2,
+        "stdout_tail_hex": "",
+        "stderr": {
+          "kind": "contains",
+          "hex": [
+            "736f75726365"
+          ]
+        },
+        "temporary": "clean"
+      },
+      "output": "@output",
+      "expected_document": {
+        "schema": "yavo-diagnostics/p0",
+        "frontend": "selfhost",
+        "diagnostic_mode": "first-error",
+        "file": "source space 项目/main.yv",
+        "source_sha256": "9b51f71c54fbe82e5983dc475432dc4a0bdc1fffd87258666fde953ac06ab2cd",
+        "sources": [
+          {
+            "path": "source space 项目/main.yv",
+            "bytes": 482,
+            "sha256": "9b51f71c54fbe82e5983dc475432dc4a0bdc1fffd87258666fde953ac06ab2cd"
+          },
+          {
+            "path": "source space 项目/utility.yv",
+            "bytes": 73,
+            "sha256": "4e142de0c344592841db285a2baa9ae93bd6df49484f8b29927ebe4aecd1c045"
+          }
+        ],
+        "error_count": 0,
+        "warning_count": 0,
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "guard_entry_symlink",
+      "source": "program",
+      "kind": "guard",
+      "phase": "driver",
+      "json": true,
+      "platforms": [
+        "linux",
+        "darwin"
+      ],
+      "arguments": [
+        "build",
+        "--json",
+        "@input",
+        "-o",
+        "@output"
+      ],
+      "setup": "entry_symlink",
+      "backend": "trap",
+      "stdin_hex": "",
+      "expected": {
+        "exit": 2,
+        "stdout_tail_hex": "",
+        "stderr": {
+          "kind": "contains",
+          "hex": [
+            "736f75726365"
+          ]
+        },
+        "temporary": "clean"
+      },
+      "output": "@output",
+      "expected_document": {
+        "schema": "yavo-diagnostics/p0",
+        "frontend": "selfhost",
+        "diagnostic_mode": "first-error",
+        "file": "source space 项目/main.yv",
+        "source_sha256": "9b51f71c54fbe82e5983dc475432dc4a0bdc1fffd87258666fde953ac06ab2cd",
+        "sources": [
+          {
+            "path": "source space 项目/main.yv",
+            "bytes": 482,
+            "sha256": "9b51f71c54fbe82e5983dc475432dc4a0bdc1fffd87258666fde953ac06ab2cd"
+          },
+          {
+            "path": "source space 项目/utility.yv",
+            "bytes": 73,
+            "sha256": "4e142de0c344592841db285a2baa9ae93bd6df49484f8b29927ebe4aecd1c045"
+          }
+        ],
+        "error_count": 0,
+        "warning_count": 0,
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "missing_backend",
+      "source": "success_minimal",
+      "kind": "driver_failure",
+      "phase": "driver",
+      "json": true,
+      "platforms": [
+        "linux",
+        "darwin",
+        "win32"
+      ],
+      "arguments": [
+        "build",
+        "@input",
+        "--json"
+      ],
+      "setup": "missing_backend",
+      "backend": "missing",
+      "stdin_hex": "",
+      "expected": {
+        "exit": 3,
+        "stdout_tail_hex": "",
+        "stderr": {
+          "kind": "contains",
+          "hex": [
+            "63616e6e6f742073746172742070696e6e6564204320746f6f6c636861696e"
+          ]
+        },
+        "temporary": "clean"
+      },
+      "expected_document": {
+        "schema": "yavo-diagnostics/p0",
+        "frontend": "selfhost",
+        "diagnostic_mode": "first-error",
+        "file": "main.yv",
+        "source_sha256": "536e506bb90914c243a12b397b9a998f85ae2cbd9ba02dfd03a9e155ca5ca0f4",
+        "sources": [
+          {
+            "path": "main.yv",
+            "bytes": 13,
+            "sha256": "536e506bb90914c243a12b397b9a998f85ae2cbd9ba02dfd03a9e155ca5ca0f4"
+          }
+        ],
+        "error_count": 0,
+        "warning_count": 0,
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "unexecutable_backend",
+      "source": "success_minimal",
+      "kind": "driver_failure",
+      "phase": "driver",
+      "json": true,
+      "platforms": [
+        "linux",
+        "darwin",
+        "win32"
+      ],
+      "arguments": [
+        "run",
+        "@input",
+        "--json"
+      ],
+      "setup": "unexecutable_backend",
+      "backend": "missing",
+      "stdin_hex": "",
+      "expected": {
+        "exit": 3,
+        "stdout_tail_hex": "",
+        "stderr": {
+          "kind": "contains",
+          "hex": [
+            "63616e6e6f742073746172742070696e6e6564204320746f6f6c636861696e"
+          ]
+        },
+        "temporary": "clean"
+      },
+      "expected_document": {
+        "schema": "yavo-diagnostics/p0",
+        "frontend": "selfhost",
+        "diagnostic_mode": "first-error",
+        "file": "main.yv",
+        "source_sha256": "536e506bb90914c243a12b397b9a998f85ae2cbd9ba02dfd03a9e155ca5ca0f4",
+        "sources": [
+          {
+            "path": "main.yv",
+            "bytes": 13,
+            "sha256": "536e506bb90914c243a12b397b9a998f85ae2cbd9ba02dfd03a9e155ca5ca0f4"
+          }
+        ],
+        "error_count": 0,
+        "warning_count": 0,
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "missing_temporary_parent",
+      "source": "success_minimal",
+      "kind": "driver_failure",
+      "phase": "driver",
+      "json": true,
+      "platforms": [
+        "linux",
+        "darwin",
+        "win32"
+      ],
+      "arguments": [
+        "run",
+        "@input",
+        "--json"
+      ],
+      "setup": "missing_temp",
+      "backend": "trap",
+      "stdin_hex": "",
+      "expected": {
+        "exit": 3,
+        "stdout_tail_hex": "",
+        "stderr": {
+          "kind": "contains",
+          "hex": [
+            "63616e6e6f74206372656174652074656d706f72617279206469726563746f7279"
+          ]
+        },
+        "temporary": "clean"
+      },
+      "expected_document": {
+        "schema": "yavo-diagnostics/p0",
+        "frontend": "selfhost",
+        "diagnostic_mode": "first-error",
+        "file": "main.yv",
+        "source_sha256": "536e506bb90914c243a12b397b9a998f85ae2cbd9ba02dfd03a9e155ca5ca0f4",
+        "sources": [
+          {
+            "path": "main.yv",
+            "bytes": 13,
+            "sha256": "536e506bb90914c243a12b397b9a998f85ae2cbd9ba02dfd03a9e155ca5ca0f4"
+          }
+        ],
+        "error_count": 0,
+        "warning_count": 0,
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "reject_nonempty_cc",
+      "source": "success_minimal",
+      "kind": "driver_failure",
+      "phase": "driver",
+      "json": true,
+      "platforms": [
+        "linux",
+        "darwin",
+        "win32"
+      ],
+      "arguments": [
+        "build",
+        "@input",
+        "--json"
+      ],
+      "setup": "normal",
+      "backend": "trap",
+      "stdin_hex": "",
+      "expected": {
+        "exit": 3,
+        "stdout_tail_hex": "",
+        "stderr": {
+          "kind": "contains",
+          "hex": [
+            "5941564f5f4343206f766572726964657320617265206e6f7420737570706f72746564"
+          ]
+        },
+        "temporary": "clean"
+      },
+      "environment": {
+        "YAVO_CC": "driverjson81 forbidden backend override"
+      },
+      "expected_document": {
+        "schema": "yavo-diagnostics/p0",
+        "frontend": "selfhost",
+        "diagnostic_mode": "first-error",
+        "file": "main.yv",
+        "source_sha256": "536e506bb90914c243a12b397b9a998f85ae2cbd9ba02dfd03a9e155ca5ca0f4",
+        "sources": [
+          {
+            "path": "main.yv",
+            "bytes": 13,
+            "sha256": "536e506bb90914c243a12b397b9a998f85ae2cbd9ba02dfd03a9e155ca5ca0f4"
+          }
+        ],
+        "error_count": 0,
+        "warning_count": 0,
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "reject_empty_yavo_home",
+      "source": "success_minimal",
+      "kind": "driver_failure",
+      "phase": "driver",
+      "json": true,
+      "platforms": [
+        "linux",
+        "darwin",
+        "win32"
+      ],
+      "arguments": [
+        "run",
+        "@input",
+        "--json"
+      ],
+      "setup": "normal",
+      "backend": "trap",
+      "stdin_hex": "",
+      "expected": {
+        "exit": 3,
+        "stdout_tail_hex": "",
+        "stderr": {
+          "kind": "contains",
+          "hex": [
+            "63616e6e6f742064657465726d696e65205961766f20686f6d65"
+          ]
+        },
+        "temporary": "clean"
+      },
+      "environment": {
+        "YAVO_HOME": ""
+      },
+      "expected_document": {
+        "schema": "yavo-diagnostics/p0",
+        "frontend": "selfhost",
+        "diagnostic_mode": "first-error",
+        "file": "main.yv",
+        "source_sha256": "536e506bb90914c243a12b397b9a998f85ae2cbd9ba02dfd03a9e155ca5ca0f4",
+        "sources": [
+          {
+            "path": "main.yv",
+            "bytes": 13,
+            "sha256": "536e506bb90914c243a12b397b9a998f85ae2cbd9ba02dfd03a9e155ca5ca0f4"
+          }
+        ],
+        "error_count": 0,
+        "warning_count": 0,
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "backend_json_debug_failure",
+      "source": "success_minimal",
+      "kind": "probe",
+      "phase": "driver",
+      "json": true,
+      "platforms": [
+        "linux",
+        "darwin",
+        "win32"
+      ],
+      "arguments": [
+        "build",
+        "@input",
+        "--json",
+        "-o",
+        "@output"
+      ],
+      "setup": "normal",
+      "backend": "probe",
+      "stdin_hex": "",
+      "expected": {
+        "exit": 4,
+        "stdout_tail_hex": "",
+        "stderr": {
+          "kind": "contains",
+          "hex": [
+            "4241434b454e442d4f5554ff0a4241434b454e442d455252000a",
+            "4320746f6f6c636861696e206661696c6564"
+          ]
+        },
+        "temporary": "clean"
+      },
+      "probe_mode": "failure",
+      "output": "@output",
+      "backend_flags": [
+        "-O0",
+        "-g"
+      ],
+      "expected_document": {
+        "schema": "yavo-diagnostics/p0",
+        "frontend": "selfhost",
+        "diagnostic_mode": "first-error",
+        "file": "main.yv",
+        "source_sha256": "536e506bb90914c243a12b397b9a998f85ae2cbd9ba02dfd03a9e155ca5ca0f4",
+        "sources": [
+          {
+            "path": "main.yv",
+            "bytes": 13,
+            "sha256": "536e506bb90914c243a12b397b9a998f85ae2cbd9ba02dfd03a9e155ca5ca0f4"
+          }
+        ],
+        "error_count": 0,
+        "warning_count": 0,
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "backend_jsondiag_release_failure",
+      "source": "success_minimal",
+      "kind": "probe",
+      "phase": "driver",
+      "json": true,
+      "platforms": [
+        "linux",
+        "darwin",
+        "win32"
+      ],
+      "arguments": [
+        "run",
+        "@input",
+        "--json-diagnostics",
+        "--release",
+        "--",
+        "--json",
+        "--json-diagnostics",
+        "",
+        "汉字🙂"
+      ],
+      "setup": "normal",
+      "backend": "probe",
+      "stdin_hex": "",
+      "expected": {
+        "exit": 4,
+        "stdout_tail_hex": "",
+        "stderr": {
+          "kind": "contains",
+          "hex": [
+            "4241434b454e442d4f5554ff0a4241434b454e442d455252000a",
+            "4320746f6f6c636861696e206661696c6564"
+          ]
+        },
+        "temporary": "clean"
+      },
+      "probe_mode": "failure",
+      "output": "@output",
+      "backend_flags": [
+        "-O2",
+        "-s"
+      ],
+      "expected_document": {
+        "schema": "yavo-diagnostics/p0",
+        "frontend": "selfhost",
+        "diagnostic_mode": "first-error",
+        "file": "main.yv",
+        "source_sha256": "536e506bb90914c243a12b397b9a998f85ae2cbd9ba02dfd03a9e155ca5ca0f4",
+        "sources": [
+          {
+            "path": "main.yv",
+            "bytes": 13,
+            "sha256": "536e506bb90914c243a12b397b9a998f85ae2cbd9ba02dfd03a9e155ca5ca0f4"
+          }
+        ],
+        "error_count": 0,
+        "warning_count": 0,
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "backend_signal",
+      "source": "success_minimal",
+      "kind": "probe",
+      "phase": "driver",
+      "json": true,
+      "platforms": [
+        "linux",
+        "darwin"
+      ],
+      "arguments": [
+        "build",
+        "@input",
+        "--json",
+        "-o",
+        "@output"
+      ],
+      "setup": "normal",
+      "backend": "probe",
+      "stdin_hex": "",
+      "expected": {
+        "exit": 4,
+        "stdout_tail_hex": "",
+        "stderr": {
+          "kind": "contains",
+          "hex": [
+            "4241434b454e442d4f5554ff0a4241434b454e442d455252000a",
+            "4320746f6f6c636861696e206661696c6564"
+          ]
+        },
+        "temporary": "clean"
+      },
+      "probe_mode": "signal",
+      "output": "@output",
+      "backend_flags": [
+        "-O0",
+        "-g"
+      ],
+      "expected_document": {
+        "schema": "yavo-diagnostics/p0",
+        "frontend": "selfhost",
+        "diagnostic_mode": "first-error",
+        "file": "main.yv",
+        "source_sha256": "536e506bb90914c243a12b397b9a998f85ae2cbd9ba02dfd03a9e155ca5ca0f4",
+        "sources": [
+          {
+            "path": "main.yv",
+            "bytes": 13,
+            "sha256": "536e506bb90914c243a12b397b9a998f85ae2cbd9ba02dfd03a9e155ca5ca0f4"
+          }
+        ],
+        "error_count": 0,
+        "warning_count": 0,
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "run_start_failure",
+      "source": "success_minimal",
+      "kind": "probe",
+      "phase": "driver",
+      "json": true,
+      "platforms": [
+        "linux",
+        "darwin",
+        "win32"
+      ],
+      "arguments": [
+        "run",
+        "@input",
+        "--json-diagnostics",
+        "--",
+        "--json",
+        "--json-diagnostics",
+        "",
+        "汉字🙂"
+      ],
+      "setup": "normal",
+      "backend": "probe",
+      "stdin_hex": "",
+      "expected": {
+        "exit": 4,
+        "stdout_tail_hex": "",
+        "stderr": {
+          "kind": "contains",
+          "hex": [
+            "63616e6e6f7420737461727420636f6d70696c65642070726f6772616d"
+          ]
+        },
+        "temporary": "clean"
+      },
+      "probe_mode": "missing-output",
+      "output": "@output",
+      "backend_flags": [
+        "-O0",
+        "-g"
+      ],
+      "expected_document": {
+        "schema": "yavo-diagnostics/p0",
+        "frontend": "selfhost",
+        "diagnostic_mode": "first-error",
+        "file": "main.yv",
+        "source_sha256": "536e506bb90914c243a12b397b9a998f85ae2cbd9ba02dfd03a9e155ca5ca0f4",
+        "sources": [
+          {
+            "path": "main.yv",
+            "bytes": 13,
+            "sha256": "536e506bb90914c243a12b397b9a998f85ae2cbd9ba02dfd03a9e155ca5ca0f4"
+          }
+        ],
+        "error_count": 0,
+        "warning_count": 0,
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "run_signal",
+      "source": "success_minimal",
+      "kind": "probe",
+      "phase": "driver",
+      "json": true,
+      "platforms": [
+        "linux",
+        "darwin"
+      ],
+      "arguments": [
+        "run",
+        "@input",
+        "--json",
+        "--",
+        "--json",
+        "--json-diagnostics",
+        "",
+        "汉字🙂"
+      ],
+      "setup": "normal",
+      "backend": "probe",
+      "stdin_hex": "",
+      "expected": {
+        "exit": 143,
+        "stdout_tail_hex": "",
+        "stderr": {
+          "kind": "exact",
+          "hex": ""
+        },
+        "temporary": "clean"
+      },
+      "probe_mode": "run-signal",
+      "output": "@output",
+      "backend_flags": [
+        "-O0",
+        "-g"
+      ],
+      "expected_document": {
+        "schema": "yavo-diagnostics/p0",
+        "frontend": "selfhost",
+        "diagnostic_mode": "first-error",
+        "file": "main.yv",
+        "source_sha256": "536e506bb90914c243a12b397b9a998f85ae2cbd9ba02dfd03a9e155ca5ca0f4",
+        "sources": [
+          {
+            "path": "main.yv",
+            "bytes": 13,
+            "sha256": "536e506bb90914c243a12b397b9a998f85ae2cbd9ba02dfd03a9e155ca5ca0f4"
+          }
+        ],
+        "error_count": 0,
+        "warning_count": 0,
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "backend_cleanup_failure",
+      "source": "success_minimal",
+      "kind": "probe",
+      "phase": "driver",
+      "json": true,
+      "platforms": [
+        "linux",
+        "darwin",
+        "win32"
+      ],
+      "arguments": [
+        "build",
+        "@input",
+        "--json",
+        "-o",
+        "@output"
+      ],
+      "setup": "normal",
+      "backend": "probe",
+      "stdin_hex": "",
+      "expected": {
+        "exit": 4,
+        "stdout_tail_hex": "",
+        "stderr": {
+          "kind": "contains",
+          "hex": [
+            "4241434b454e442d4f5554ff0a4241434b454e442d455252000a",
+            "63616e6e6f742072656d6f76652074656d706f72617279206469726563746f7279"
+          ]
+        },
+        "temporary": "dirty"
+      },
+      "probe_mode": "dirty",
+      "output": "@output",
+      "backend_flags": [
+        "-O0",
+        "-g"
+      ],
+      "expected_document": {
+        "schema": "yavo-diagnostics/p0",
+        "frontend": "selfhost",
+        "diagnostic_mode": "first-error",
+        "file": "main.yv",
+        "source_sha256": "536e506bb90914c243a12b397b9a998f85ae2cbd9ba02dfd03a9e155ca5ca0f4",
+        "sources": [
+          {
+            "path": "main.yv",
+            "bytes": 13,
+            "sha256": "536e506bb90914c243a12b397b9a998f85ae2cbd9ba02dfd03a9e155ca5ca0f4"
+          }
+        ],
+        "error_count": 0,
+        "warning_count": 0,
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "child_exit_cleanup_failure",
+      "source": "success_minimal",
+      "kind": "probe",
+      "phase": "driver",
+      "json": true,
+      "platforms": [
+        "linux",
+        "darwin",
+        "win32"
+      ],
+      "arguments": [
+        "run",
+        "@input",
+        "--json-diagnostics",
+        "--",
+        "--json",
+        "--json-diagnostics",
+        "",
+        "汉字🙂"
+      ],
+      "setup": "normal",
+      "backend": "probe",
+      "stdin_hex": "",
+      "expected": {
+        "exit": 4,
+        "stdout_tail_hex": "6368696c642d6f75740a",
+        "stderr": {
+          "kind": "contains",
+          "hex": [
+            "6368696c642d6572720a",
+            "63616e6e6f742072656d6f76652074656d706f72617279206469726563746f7279"
+          ]
+        },
+        "temporary": "dirty"
+      },
+      "probe_mode": "run-exit-dirty",
+      "output": "@output",
+      "backend_flags": [
+        "-O0",
+        "-g"
+      ],
+      "expected_document": {
+        "schema": "yavo-diagnostics/p0",
+        "frontend": "selfhost",
+        "diagnostic_mode": "first-error",
+        "file": "main.yv",
+        "source_sha256": "536e506bb90914c243a12b397b9a998f85ae2cbd9ba02dfd03a9e155ca5ca0f4",
+        "sources": [
+          {
+            "path": "main.yv",
+            "bytes": 13,
+            "sha256": "536e506bb90914c243a12b397b9a998f85ae2cbd9ba02dfd03a9e155ca5ca0f4"
+          }
+        ],
+        "error_count": 0,
+        "warning_count": 0,
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "raw_child_bytes_exit7",
+      "source": "success_minimal",
+      "kind": "probe",
+      "phase": "driver",
+      "json": true,
+      "platforms": [
+        "linux",
+        "darwin",
+        "win32"
+      ],
+      "arguments": [
+        "run",
+        "@input",
+        "--json",
+        "--",
+        "--json",
+        "--json-diagnostics",
+        "",
+        "汉字🙂"
+      ],
+      "setup": "normal",
+      "backend": "probe",
+      "stdin_hex": "696e70757400ff0d0a656e64",
+      "expected": {
+        "exit": 7,
+        "stdout_tail_hex": "7b226368696c64223a747275657d0a524157ff000a",
+        "stderr": {
+          "kind": "exact",
+          "hex": "455252fe000a"
+        },
+        "temporary": "clean",
+        "recorded_stdin_hex": "696e70757400ff0d0a656e64"
+      },
+      "probe_mode": "run-raw",
+      "output": "@output",
+      "backend_flags": [
+        "-O0",
+        "-g"
+      ],
+      "expected_document": {
+        "schema": "yavo-diagnostics/p0",
+        "frontend": "selfhost",
+        "diagnostic_mode": "first-error",
+        "file": "main.yv",
+        "source_sha256": "536e506bb90914c243a12b397b9a998f85ae2cbd9ba02dfd03a9e155ca5ca0f4",
+        "sources": [
+          {
+            "path": "main.yv",
+            "bytes": 13,
+            "sha256": "536e506bb90914c243a12b397b9a998f85ae2cbd9ba02dfd03a9e155ca5ca0f4"
+          }
+        ],
+        "error_count": 0,
+        "warning_count": 0,
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "prefix_before_backend_child",
+      "source": "success_minimal",
+      "kind": "probe",
+      "phase": "driver",
+      "json": true,
+      "platforms": [
+        "linux",
+        "darwin",
+        "win32"
+      ],
+      "arguments": [
+        "run",
+        "@input",
+        "--json-diagnostics",
+        "--",
+        "--json",
+        "--json-diagnostics",
+        "",
+        "汉字🙂"
+      ],
+      "setup": "normal",
+      "backend": "probe",
+      "stdin_hex": "696e70757400ff0d0a656e64",
+      "expected": {
+        "exit": 7,
+        "stdout_tail_hex": "7b226368696c64223a747275657d0a524157ff000a",
+        "stderr": {
+          "kind": "exact",
+          "hex": "455252fe000a"
+        },
+        "temporary": "clean",
+        "recorded_stdin_hex": "696e70757400ff0d0a656e64"
+      },
+      "probe_mode": "prefix-barrier",
+      "output": "@output",
+      "backend_flags": [
+        "-O0",
+        "-g"
+      ],
+      "expected_document": {
+        "schema": "yavo-diagnostics/p0",
+        "frontend": "selfhost",
+        "diagnostic_mode": "first-error",
+        "file": "main.yv",
+        "source_sha256": "536e506bb90914c243a12b397b9a998f85ae2cbd9ba02dfd03a9e155ca5ca0f4",
+        "sources": [
+          {
+            "path": "main.yv",
+            "bytes": 13,
+            "sha256": "536e506bb90914c243a12b397b9a998f85ae2cbd9ba02dfd03a9e155ca5ca0f4"
+          }
+        ],
+        "error_count": 0,
+        "warning_count": 0,
+        "diagnostics": []
+      }
+    }
+  ],
+  "case_count": 61,
+  "applicable": {
+    "linux": 61,
+    "darwin": 61,
+    "win32": 56
+  },
+  "categories": {
+    "real_build": 9,
+    "real_run": 7,
+    "usage": 9,
+    "read": 2,
+    "frontend": 12,
+    "snapshot": 2,
+    "guard": 6,
+    "driver_failure": 5,
+    "probe": 9
+  },
+  "probe_control_arguments": [
+    "",
+    "two words",
+    "\"quoted\"",
+    "\\",
+    "trail\\",
+    "combo\\\"tail\\",
+    "a&b|c;$(x)>",
+    "汉字🙂",
+    "--json",
+    "--json-diagnostics",
+    "--release",
+    "-o",
+    "--"
+  ]
+}

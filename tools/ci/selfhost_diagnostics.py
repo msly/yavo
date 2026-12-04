@@ -263,12 +263,67 @@ def load_supplement(bound):
     return manifest, oracle
 
 
-def formal_drivers(bootstrap_output, bound):
-    drivers, bootstrap = producers.bootstrap_drivers(bootstrap_output, bound)
-    receipt = json.loads(Path(bootstrap["receipt"]).read_bytes())
+def qualify_bootstrap_inventory(receipt, bound, *, allow_core=False):
+    """Default to the complete inventory; explicitly qualified Core is separate."""
     manifest_path = ROOT / "selfhost/tests/cases.json"
-    manifest = json.loads(manifest_path.read_bytes())["cases"]
+    document = json.loads(manifest_path.read_bytes())
+    manifest = document["cases"]
     required = {case["id"] for case in manifest}
+    if document["schema"] != "yavo-selfhost-cases/1" or len(required) != len(manifest):
+        raise ValueError("current bootstrap manifest has invalid or duplicate case IDs")
+    if allow_core:
+        if receipt.get("validation_tier") != "core":
+            raise ValueError("--allow-core requires an explicitly Core bootstrap receipt")
+        selector_path = ROOT / "selfhost/core_cases.py"
+        policy_path = ROOT / "tools/ci/validation-policy.json"
+        for name, source in (("manifest_sha256", manifest_path),
+                             ("core_selector_sha256", selector_path),
+                             ("validation_policy_sha256", policy_path),
+                             ("harness_sha256", ROOT / "selfhost/bootstrap.py"),
+                             ("runtime_generator_sha256", ROOT / "selfhost/embed_runtime.py")):
+            if receipt["inputs"].get(name) != digest(source):
+                raise ValueError("Core bootstrap no longer binds current " + str(source))
+            bind(bound, source)
+        policy = json.loads(policy_path.read_bytes())
+        import validation_plan
+        bind(bound, ROOT / "tools/ci/validation_plan.py")
+        if validation_plan.resolve(policy, ref=os.environ.get("GITHUB_REF", ""))["tier"] != "core":
+            raise ValueError("current validation policy requires Full, not Core")
+        spec = importlib.util.spec_from_file_location("diagnostics_core_selector", selector_path)
+        selector = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(selector)
+        selected, selection = selector.select(manifest, policy["baseline_commit"])
+        required = {case["id"] for case in selected}
+        if producers.canonical_json(receipt.get("case_selection")) != producers.canonical_json(selection):
+            raise ValueError("Core bootstrap selection differs from current selector and policy")
+        rows = receipt["cases"]
+        if (len(rows) != len(required) or {case["id"] for case in rows} != required
+                or type(receipt["total"]) is not int or receipt["total"] != len(required)
+                or type(receipt["passed"]) is not int or receipt["passed"] != len(required)
+                or any(case.get("passed") is not True for case in rows)):
+            raise ValueError("Core bootstrap case inventory is incomplete, duplicated or failed")
+        selected_by_id = {case["id"]: case for case in selected}
+        if any(any(row.get(key) != selected_by_id[row["id"]][key] for key in ("file", "kind"))
+               for row in rows):
+            raise ValueError("Core bootstrap case identity differs from current manifest")
+        groups = {
+            "fixtures": {case["file"]: ROOT / "selfhost/tests" / case["file"] for case in selected},
+            "source_prefixes": {case["source_prefix"]: ROOT / "selfhost" / case["source_prefix"]
+                                for case in selected if "source_prefix" in case},
+            "examples": {case["example"]: ROOT / "selfhost/examples" / case["example"]
+                         for case in selected if "example" in case},
+            "fixture_modules": {str(path.relative_to(ROOT / "selfhost/tests")): path
+                                for path in sorted((ROOT / "selfhost/tests/modules").rglob("*.yv"))},
+        }
+        for name, sources in groups.items():
+            identities = {key: digest(source) for key, source in sources.items()}
+            if receipt["inputs"].get(name) != identities:
+                raise ValueError("Core bootstrap fixture identities changed: " + name)
+            for source in sources.values():
+                bind(bound, source)
+        return {"validation_tier": "core", "validated_cases": len(required),
+                "available_cases": len(manifest), "case_selection": selection,
+                "qualification": "explicit current Core inventory"}
     found = {case["id"] for case in receipt["cases"]}
     if (required != found or len(receipt["cases"]) != len(required)
             or receipt["total"] != len(required) or receipt["passed"] != len(required)
@@ -276,7 +331,17 @@ def formal_drivers(bootstrap_output, bound):
             or receipt["inputs"]["manifest_sha256"] != digest(manifest_path)):
         raise ValueError("bootstrap is not the current complete case inventory")
     bind(bound, manifest_path)
-    bootstrap["complete_cases"] = len(required)
+    return {"validation_tier": receipt.get("validation_tier", "full"),
+            "validated_cases": len(required), "complete_cases": len(required),
+            "qualification": "current complete case inventory"}
+
+
+def formal_drivers(bootstrap_output, bound, *, allow_core=False):
+    # Qualification never substitutes for the existing producer, fixed-point,
+    # source-snapshot, toolchain or executable identity checks.
+    drivers, bootstrap = producers.bootstrap_drivers(bootstrap_output, bound)
+    receipt = json.loads(Path(bootstrap["receipt"]).read_bytes())
+    bootstrap.update(qualify_bootstrap_inventory(receipt, bound, allow_core=allow_core))
     return drivers, bootstrap
 
 
@@ -396,12 +461,16 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--bootstrap-output", type=Path, default=ROOT / "compiler/target/ci/selfhost")
     parser.add_argument("--candidate", type=Path, help="preliminary only; no final-stage producer claim")
+    parser.add_argument("--allow-core", action="store_true",
+                        help="require current policy-selected Core bootstrap; run every CLI case")
     parser.add_argument("--case", action="append", default=[], help="candidate mode only")
     parser.add_argument("--output", type=Path, default=ROOT / "compiler/target/ci/selfhost-diagnostics")
     parser.add_argument("--timeout", type=int, default=30)
     args = parser.parse_args()
     if args.case and args.candidate is None:
         parser.error("--case requires --candidate")
+    if args.allow_core and args.candidate:
+        parser.error("--allow-core is a formal bootstrap qualification, not candidate mode")
     if args.timeout < 1 or sys.platform not in EXPECTED:
         parser.error("positive timeout and a declared native platform are required")
     output = args.output.resolve()
@@ -425,12 +494,15 @@ def main():
         environment.pop(name, None)
     try:
         manifest, oracle, promotions = load_effective(bound)
+        manifest, _, cli_promotions = producers.promote_driverjson(manifest, "diagnostics50", bound)
         cases = manifest["cases"]
         report["promotions"] = promotions
+        report["driver_json_promotions"] = cli_promotions
         report["frozen_cases"] = len(cases)
         report["freeze"] = bind(bound, FIXTURES / "freeze.json")
         check("frozen_oracle", True, applicable=EXPECTED[sys.platform], source_expectations=len(cases))
         check("explicit_diagnostic_promotions", True, ids=promotions["ids"], source_bytes_unchanged=True)
+        check("explicit_driver_json_promotions", True, **cli_promotions)
         controls = oracle_controls(oracle, cases)
         check("oracle_controls", True, positive=True, negative_controls=controls)
         supplement, legacy_oracle = load_supplement(bound)
@@ -446,9 +518,12 @@ def main():
             drivers = [("candidate", args.candidate.resolve())]
             bind(bound, drivers[0][1])
         else:
-            drivers, bootstrap = formal_drivers(args.bootstrap_output, bound)
+            drivers, bootstrap = formal_drivers(args.bootstrap_output, bound, allow_core=args.allow_core)
             report["bootstrap"] = bootstrap
-            check("actual_bootstrap_producers", True, complete_cases=bootstrap["complete_cases"])
+            qualification = {key: bootstrap[key] for key in
+                             ("validation_tier", "validated_cases", "complete_cases", "qualification")
+                             if key in bootstrap}
+            check("actual_bootstrap_producers", True, **qualification)
         selected = []
         for case in cases:
             if sys.platform not in case["platforms"]:
@@ -494,7 +569,16 @@ def main():
                         failures.append("command launch/timeout")
                     if mode == "json":
                         wanted = oracle.evaluate(case, directory)
-                        failures += oracle.check_output(wanted, stdout, stderr, record["exit_code"])
+                        if case.get("promotion"):
+                            # These two original cases deliberately keep their
+                            # nonempty YAVO_CC environment. Validate the success
+                            # document and the later backend rejection separately.
+                            failures += oracle.check_output(wanted, stdout, b"", 0)
+                            wanted = case["expected"]
+                            if record["exit_code"] != wanted["exit"] or stderr != wanted["stderr"].encode():
+                                failures.append("promoted backend boundary output/exit differs")
+                        else:
+                            failures += oracle.check_output(wanted, stdout, stderr, record["exit_code"])
                     else:
                         wanted = oracle.legacy(case, directory)
                         if (record["exit_code"] != wanted["exit"] or stdout != wanted["stdout"].encode()
@@ -505,6 +589,7 @@ def main():
                     if not unchanged_case(before, after, snapshot["mutations"]):
                         failures.append("unexpected source/output/cache/temporary mutation")
                     row = {"id": case["id"], "driver": label, "mode": mode, "kind": case["kind"],
+                           "promotion": case.get("promotion"),
                            "command": record, "expected": wanted, "snapshot": snapshot,
                            "files_before": before, "files_after": after, "passed": not failures, "failures": failures}
                     report["commands"].append({"id": command_id, **record})

@@ -38,14 +38,20 @@ and runs the three example applications with the new compiler.
 | --- | --- | --- |
 | `check <f.yv> [--json \| --json-diagnostics]` | yes | `--emit-c` option of `check` |
 | `emit-c <f.yv> -o <out.c>` | yes | |
-| `build <f.yv> [-o out] [--release]` | yes, native target only | `--target`, `--emit-c`, `--json` |
-| `run <f.yv> [--release] [-- args]` | yes | `--target` |
+| `build <f.yv> [-o out] [--release] [--json \| --json-diagnostics]` | yes, native target only | `--target`, `--emit-c` |
+| `run <f.yv> [--release] [--json \| --json-diagnostics] [-- args]` | yes | `--target` |
 | `fix`, `verify`, `allocations`, `toolchain install` | no | yes |
+
+Build/run JSON uses the same first-error frontend schema and source snapshots as
+check. A success object precedes native compilation; the final exit status still
+reports backend, program or cleanup failure. Run appends the program's raw stdout
+after the JSON object and its LF, while stdin, stderr and arguments remain raw.
+See the [CLI contract](../README.md#native-buildrun-json-and-process-streams).
 
 The Yavo compiler never delegates to the Rust compiler: its only backend is the pinned Zig, and a
 `YAVO_CC` override is refused. A construct it does not support is reported with `U0001`; some
-unsupported syntax is currently reported as an ordinary syntax error (for example `E0020` for a
-closure literal), so a syntax error on code that is valid per `docs/semantics.md` can mean
+unsupported syntax can still be reported as an ordinary syntax error, so a syntax error
+on code that is valid per `docs/semantics.md` can mean
 "not implemented yet". Remaining commands and options move into the Yavo compiler in phase B.
 
 ## Changing the compiler

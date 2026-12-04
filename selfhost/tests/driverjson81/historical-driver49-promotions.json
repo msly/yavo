@@ -1,0 +1,60 @@
+{
+  "schema": "yavo-driver49-historical-promotions/1",
+  "applied_in": 81,
+  "capability_batch": 62,
+  "source_bytes_unchanged": true,
+  "base_manifest": "selfhost/tests/driver49/cases.json",
+  "base_manifest_sha256": "56928ddae61ccee21fe5ee19e7ec20e63d36337d09ea16388683376ad2b9293c",
+  "base_freeze_sha256": "e50b846965ac8f655fe6ea4d54b224ec465e5894e96d896ca6c4eccad62ce8a9",
+  "reason": "The first full driver49 replay in driverjson81 exposed a previously unpromoted float62 boundary. The unchanged 45-byte fixture was already accepted by the prior dyncaps80 compiler. Preserve the frozen U0001 contract and source bytes, and explicitly replay this exact case as a real build followed by authored program acceptance.",
+  "historical_evidence": {
+    "prior_delivery_commit": "5a2ab1dab2a351935a93a8cf58d81cf06d8b54b7",
+    "prior_dyncaps80_stage2_sha256": "6ab92566c0dfc75f8811cf0b7662b0228104c5b0b9627fe5662f9b7e296f6613",
+    "prior_and_current_selfhost_generated_c_sha256": "87070261e84ffaa9eff7a912376518a6446f86463da32f5222fc61e7ba73e522",
+    "frozen_stage0_sha256": "f07a630f14ef9896a3c6c6195deb921a0b48293ac0ae1280b2ee7e106cab3c01",
+    "authored_runtime_calibration": {
+      "exit": 0,
+      "stdout": "1.5\n",
+      "stderr": ""
+    },
+    "expected_authored_from_source_before_reference_execution": true,
+    "new_compiler_output_used_to_author_expected": false
+  },
+  "promotions": [
+    {
+      "id": "unsupported_language_boundary",
+      "before_case_sha256": "c663cc20a30b10d53f453b96ad527ab9068ec6c59537cd363f416a1c9473b43f",
+      "before_expected": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "nonempty",
+        "temp": "clean",
+        "source_bytes": "unchanged",
+        "temporary_neighbor": "unchanged",
+        "program_cache": "empty"
+      },
+      "before_stderr_contains": [
+        "U0001"
+      ],
+      "source": {
+        "fixture": "selfhost/tests/driver49/unsupported.yv",
+        "bytes": 45,
+        "sha256": "49d5e31404ad978e95d6597150427d775bd30947f613238f0822ce59fd042bd9"
+      },
+      "after_expected": {
+        "exit": 0,
+        "stdout": "",
+        "stderr": "empty",
+        "temp": "clean",
+        "source_bytes": "unchanged",
+        "temporary_neighbor": "unchanged",
+        "program_cache": "empty",
+        "program": {
+          "exit": 0,
+          "stdout": "1.5\n",
+          "stderr": "empty"
+        }
+      }
+    }
+  ]
+}

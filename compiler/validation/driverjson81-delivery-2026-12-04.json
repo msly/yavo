@@ -1,0 +1,637 @@
+{
+  "schema": "yavo-stage-b-delivery/1",
+  "batch": "driverjson81",
+  "stage_b_batch": 22,
+  "date": "2026-12-04",
+  "date_timezone": "Asia/Shanghai",
+  "baseline_commit": "5a2ab1dab2a351935a93a8cf58d81cf06d8b54b7",
+  "implementation_commit": null,
+  "qualified_commit": null,
+  "local_status": "passed",
+  "ci": {
+    "status": "pending",
+    "conclusion": null
+  },
+  "evidence_policy": "Commit compact summaries and source identities. Raw local receipts, logs and streams remain in ignored target directories; native CI uploads tar evidence for each CLI gate.",
+  "implementation": {
+    "production_files": [
+      "selfhost/driver.yv",
+      "selfhost/main.yv"
+    ],
+    "single_frontend_compilation": true,
+    "existing_immutable_source_identities": true,
+    "success_json_precedes_driver_execute": true,
+    "runtime_process_flush_unchanged": true,
+    "run_stdout": "one frontend JSON object plus LF, then unchanged raw program stdout bytes",
+    "success_json_scope": "frontend only; output guards, backend, program and cleanup still determine final status",
+    "usage_text_unchanged": true
+  },
+  "sources": [
+    {
+      "path": "selfhost/digest.yv",
+      "bytes": 4291,
+      "sha256": "e7c6a6a496bbdcdee401f897032ee9447f1b7f9982e23c1bf9f7e124f4cb68d7"
+    },
+    {
+      "path": "selfhost/support.yv",
+      "bytes": 6399,
+      "sha256": "12a4b08856d7b8f1203e95f2d92639a6de7c3be56d35ad964cb0f526868197ce"
+    },
+    {
+      "path": "selfhost/lexer.yv",
+      "bytes": 30794,
+      "sha256": "c6d4e422bde381d1a187ce16eb70f9e7bd4d30dbd05740308d984c9bbf1cf1a1"
+    },
+    {
+      "path": "selfhost/model.yv",
+      "bytes": 9933,
+      "sha256": "cefd6872cca8c869b4e6a1c8a70123a7f5338d03e19aae23d0e19e0dee6ebb89"
+    },
+    {
+      "path": "selfhost/parser.yv",
+      "bytes": 68052,
+      "sha256": "fdae9126b20a49ecc9d2287a4be832142d29fdbda5317d280cd79d1a3b6d2491"
+    },
+    {
+      "path": "selfhost/types.yv",
+      "bytes": 87447,
+      "sha256": "562f866a8daa3e699abba7ad7090f63447e16f49f86c7cc5968d673f3344a1bb"
+    },
+    {
+      "path": "selfhost/codegen.yv",
+      "bytes": 420495,
+      "sha256": "75c090493729ba5ad572f894fde28655f2c11f7a48ea825720f0977e6661d480"
+    },
+    {
+      "path": "selfhost/driver.yv",
+      "bytes": 10780,
+      "sha256": "f2c9e7b7ff579c8d4d4991dfc70727005c94d24ee99909dda96a0dd1dc5a6727"
+    },
+    {
+      "path": "selfhost/runtime_source.yv",
+      "bytes": 93029,
+      "sha256": "21a5f8f7d558d7c6570b2525d4525ede1d75d64e58371b8c8589315d2a18e754"
+    },
+    {
+      "path": "selfhost/main.yv",
+      "bytes": 6780,
+      "sha256": "311966d432f2215dea938f6cf46eeafe9a77996325b46647535a6a77f0f4eb68"
+    }
+  ],
+  "source_freeze": {
+    "path": "compiler/target/driverjson81/final-inputs.json",
+    "bytes": 5874,
+    "sha256": "7b66b23bc00b58f67babed5bdbe2b36853c654f3aeff8dbb72e5c40f9a5822db"
+  },
+  "qualification_freeze": {
+    "path": "compiler/target/driverjson81/qualification-inputs.json",
+    "bytes": 7068,
+    "sha256": "aaa98e924e8622997f64676f67a498d6f423a3c1f82a9ded74dac0cba840feaf"
+  },
+  "stage0_sha256": "f07a630f14ef9896a3c6c6195deb921a0b48293ac0ae1280b2ee7e106cab3c01",
+  "final_stage2_sha256": "9e1fa1ce114594370ebd9770c8aa780f29fc5db5df1095b1921ebd29c0ee0590",
+  "rust_stage0_and_runtime_changed": false,
+  "contracts": {
+    "freeze": {
+      "path": "selfhost/tests/driverjson81/freeze.json",
+      "bytes": 6439,
+      "sha256": "5feb7e51f5c0ae772f2560a0552759146d09dc92d7bd367310d24eb9291aa2de"
+    },
+    "manifest": {
+      "path": "selfhost/tests/driverjson81/cases.json",
+      "bytes": 129956,
+      "sha256": "7a7421b46f7fef6c8e239af35f30e91dd5cd9ad0fb05f59b4f82c362a6f2b1fb"
+    },
+    "independent_expectations_frozen_before_candidate": true,
+    "per_producer": {
+      "linux": 61,
+      "darwin": 61,
+      "win32": 56
+    },
+    "categories_per_producer": {
+      "real_build": 9,
+      "real_run": 7,
+      "usage": 9,
+      "read": 2,
+      "frontend": 12,
+      "snapshot": 2,
+      "guard": 6,
+      "driver_failure": 5,
+      "probe": 9
+    },
+    "windows_exclusions": "two FIFO source mutations, one symlink output guard, two POSIX signal cases",
+    "json_promotions": {
+      "count": 3,
+      "record": {
+        "path": "selfhost/tests/driverjson81/promotions.json",
+        "bytes": 6162,
+        "sha256": "44819ad9a2a497f7b9455cb0d6a1e44e185e7e61e1fa8f4ddd8de40c1481b8eb"
+      },
+      "live_replay": true,
+      "old_case_ids_and_source_bytes_preserved": true
+    },
+    "preserved_legacy_files": {
+      "count": 143,
+      "directories": [
+        "selfhost/tests/driver49",
+        "selfhost/tests/diagnostics50"
+      ],
+      "unchanged_from_baseline": true
+    },
+    "historical_language_promotion": {
+      "count": 1,
+      "record": {
+        "path": "selfhost/tests/driverjson81/historical-driver49-promotions.json",
+        "bytes": 2407,
+        "sha256": "5f6156a27e77a47fb99238aed8829dc913ebb98f227b16c9c8929fd00c9a4750"
+      },
+      "case_id": "unsupported_language_boundary",
+      "capability_batch": 62,
+      "historical_evidence": {
+        "prior_delivery_commit": "5a2ab1dab2a351935a93a8cf58d81cf06d8b54b7",
+        "prior_dyncaps80_stage2_sha256": "6ab92566c0dfc75f8811cf0b7662b0228104c5b0b9627fe5662f9b7e296f6613",
+        "prior_and_current_selfhost_generated_c_sha256": "87070261e84ffaa9eff7a912376518a6446f86463da32f5222fc61e7ba73e522",
+        "frozen_stage0_sha256": "f07a630f14ef9896a3c6c6195deb921a0b48293ac0ae1280b2ee7e106cab3c01",
+        "authored_runtime_calibration": {
+          "exit": 0,
+          "stdout": "1.5\n",
+          "stderr": ""
+        },
+        "expected_authored_from_source_before_reference_execution": true,
+        "new_compiler_output_used_to_author_expected": false
+      },
+      "live_build_and_child_replay": true
+    },
+    "language_manifest": {
+      "identity": {
+        "path": "selfhost/tests/cases.json",
+        "bytes": 646335,
+        "sha256": "6099e1e5244ef967a4dc2ebdae10c9132182adc9fcafbefaab6221f2e0c1891f"
+      },
+      "cases": 2222,
+      "unchanged_from_baseline": true
+    },
+    "new_json_gate": {
+      "receipt": {
+        "path": "compiler/target/ci/driverjson81-native-json-current/receipt.json",
+        "bytes": 1073198,
+        "sha256": "012028cdb544cdee99ddf841a0b0f24d92d48460d7466e4a9fa1b5f532d49669"
+      },
+      "status": "passed",
+      "formal": true,
+      "platform": "linux",
+      "driver_count": 2,
+      "applicable_cases_per_driver": 61,
+      "case_count": 122,
+      "passed": 122,
+      "failed": 0,
+      "checks": {
+        "passed": 8,
+        "failed": 0,
+        "ids": [
+          "independent_oracle_controls",
+          "locked_zig",
+          "native_probe_build",
+          "native_probe_argv_control",
+          "native_probe_raw_control",
+          "selected_case_inventory",
+          "inputs_unchanged_during_run",
+          "complete_case_inventory"
+        ]
+      },
+      "producers": [
+        {
+          "id": "stage1",
+          "sha256": "0d44727ab719a6b2c9448f729fa39d0cb651517c2ea92a5ee924fd8c8bd15ac7"
+        },
+        {
+          "id": "stage2",
+          "sha256": "9e1fa1ce114594370ebd9770c8aa780f29fc5db5df1095b1921ebd29c0ee0590"
+        }
+      ],
+      "kind_counts": {
+        "real_build": 18,
+        "real_run": 14,
+        "usage": 18,
+        "read": 4,
+        "frontend": 24,
+        "snapshot": 4,
+        "guard": 12,
+        "driver_failure": 10,
+        "probe": 18
+      },
+      "oracle_controls": {
+        "total": 15,
+        "passed": 15
+      },
+      "archive": {
+        "path": "compiler/target/ci/driverjson81-native-json-current.tar.gz",
+        "bytes": 20703645,
+        "sha256": "94e60d5a907db2e70e809f5b3fee89aa365b4708b1135c55e14a0107f339e153"
+      }
+    },
+    "ordinary_driver_gate": {
+      "receipt": {
+        "path": "compiler/target/ci/driverjson81-driver-current/receipt.json",
+        "bytes": 1213032,
+        "sha256": "997b281388b1258dfe56c66cd7b54e36989370bfaec83c6c3efa5434e45ea1f7"
+      },
+      "status": "passed",
+      "formal": true,
+      "platform": "linux",
+      "driver_count": 2,
+      "applicable_cases_per_driver": 57,
+      "case_count": 114,
+      "passed": 114,
+      "failed": 0,
+      "checks": {
+        "passed": 11,
+        "failed": 0,
+        "ids": [
+          "explicit_historical_language_promotions",
+          "explicit_driver_json_promotions",
+          "locked_zig",
+          "embedded_runtime_freshness",
+          "native_probe_build",
+          "native_probe_independent_argv_control",
+          "ordinary_stage2_builds_compiler",
+          "ordinary_rebuilt_emits_fixed_point_c",
+          "ordinary_rebuilt_runs_program",
+          "inputs_unchanged_during_run",
+          "complete_case_inventory"
+        ]
+      },
+      "producers": [
+        {
+          "id": "stage1",
+          "sha256": "0d44727ab719a6b2c9448f729fa39d0cb651517c2ea92a5ee924fd8c8bd15ac7"
+        },
+        {
+          "id": "stage2",
+          "sha256": "9e1fa1ce114594370ebd9770c8aa780f29fc5db5df1095b1921ebd29c0ee0590"
+        }
+      ],
+      "archive": {
+        "path": "compiler/target/ci/driverjson81-driver-current.tar.gz",
+        "bytes": 16549444,
+        "sha256": "872ef7019bb027527e1ee1ec5d2ae40d6b5027f2422f9f84ae35b568f5fc8495"
+      }
+    },
+    "structured_diagnostics_gate": {
+      "receipt": {
+        "path": "compiler/target/ci/driverjson81-diagnostics-current/receipt.json",
+        "bytes": 2803621,
+        "sha256": "868664dc3041d2ede08c418965b363ac9f2bec18ff7376a5e6f3458bf17f5a52"
+      },
+      "status": "passed",
+      "formal": true,
+      "platform": "linux",
+      "driver_count": 2,
+      "applicable_cases_per_driver": 98,
+      "case_count": 196,
+      "passed": 196,
+      "failed": 0,
+      "checks": {
+        "passed": 12,
+        "failed": 0,
+        "ids": [
+          "frozen_oracle",
+          "explicit_diagnostic_promotions",
+          "explicit_driver_json_promotions",
+          "oracle_controls",
+          "frozen_legacy_cli_supplement",
+          "explicit_legacy_product_upgrade",
+          "actual_bootstrap_producers",
+          "complete_case_inventory",
+          "frozen_platform_inventory",
+          "legacy_cli_supplement",
+          "inputs_unchanged_during_run",
+          "json_and_text_contracts"
+        ]
+      },
+      "producers": [
+        {
+          "id": "stage1",
+          "sha256": "0d44727ab719a6b2c9448f729fa39d0cb651517c2ea92a5ee924fd8c8bd15ac7"
+        },
+        {
+          "id": "stage2",
+          "sha256": "9e1fa1ce114594370ebd9770c8aa780f29fc5db5df1095b1921ebd29c0ee0590"
+        }
+      ],
+      "text": {
+        "passed": 160,
+        "failed": 0
+      },
+      "supplemental": {
+        "passed": 16,
+        "failed": 0
+      },
+      "total_cli_scenarios": 372,
+      "bootstrap_qualification": {
+        "validation_tier": "core",
+        "validated_cases": 87,
+        "available_cases": 2222,
+        "qualification": "explicit current Core inventory"
+      },
+      "archive": {
+        "path": "compiler/target/ci/driverjson81-diagnostics-current.tar.gz",
+        "bytes": 1498516,
+        "sha256": "56b4086851825bd8c997d20f6a78b0b69866b76b1f1955e9fe3f9fd8f3c1a55b"
+      }
+    },
+    "formal_cli_scenarios_total_linux": 608,
+    "scenario_count_excludes": "setup controls, direct child execution after build, and ordinary compiler self-build checks",
+    "quick_ci_controls": [
+      {
+        "id": "plan",
+        "exit": 0,
+        "tests": 9,
+        "result": "OK",
+        "log": {
+          "path": "compiler/target/driverjson81/preflight-final-plan.log",
+          "bytes": 1389,
+          "sha256": "c3dd2c20ef79dcbe7d218657869b0b9ae4ba7fcef0f2ccf199b56e9cd7451f4f"
+        }
+      },
+      {
+        "id": "promotions",
+        "exit": 0,
+        "tests": 17,
+        "result": "OK",
+        "log": {
+          "path": "compiler/target/driverjson81/preflight-final-promotions.log",
+          "bytes": 116,
+          "sha256": "c538e12676b0545d7a766e53cfb7c485d1cbe6cf9c784d7f7ab5332a881c0e0a"
+        }
+      },
+      {
+        "id": "oracle",
+        "exit": 0,
+        "tests": 4,
+        "result": "OK",
+        "log": {
+          "path": "compiler/target/driverjson81/preflight-final-oracle.log",
+          "bytes": 102,
+          "sha256": "98255317dbdec068621cfd1c730ebd962e38b6f8c534b73c2b3cbfc806ea738c"
+        }
+      },
+      {
+        "id": "warning",
+        "exit": 0,
+        "tests": 4,
+        "result": "OK",
+        "log": {
+          "path": "compiler/target/driverjson81/preflight-final-warning.log",
+          "bytes": 102,
+          "sha256": "56e03afda220e7ba78bbcecf9a2e53a0149cfc3e311fa10bbd01b25e8e5ba671"
+        }
+      },
+      {
+        "id": "encoding",
+        "exit": 0,
+        "tests": 3,
+        "result": "OK",
+        "log": {
+          "path": "compiler/target/driverjson81/preflight-final-encoding.log",
+          "bytes": 584,
+          "sha256": "b8e7630000b7a2b0e97962ea8177fdae46dc4db9fa562de0db616eb79e3918c5"
+        }
+      },
+      {
+        "id": "p0-contract",
+        "exit": 0,
+        "tests": 3,
+        "result": "OK (skipped=1)",
+        "log": {
+          "path": "compiler/target/driverjson81/preflight-final-p0-contract.log",
+          "bytes": 707,
+          "sha256": "7a8e1dae7fe34e343de92f352b9387373314f9d6d8edc284469acc4ee0bd6163"
+        }
+      },
+      {
+        "id": "performance-controls",
+        "exit": 0,
+        "tests": 12,
+        "result": "OK (skipped=3)",
+        "log": {
+          "path": "compiler/target/driverjson81/preflight-final-performance-controls.log",
+          "bytes": 123,
+          "sha256": "883bb4be8c5d4c34bcecf7e821ae0b205a7400e506f997cd816fa473a7aebc57"
+        }
+      }
+    ]
+  },
+  "core": {
+    "receipt": {
+      "path": "compiler/target/ci/driverjson81/receipt.json",
+      "bytes": 1424651,
+      "sha256": "4bc1201701fa86a57069e481d961d75f05fbea23b46254d4a004cc412b48eb22"
+    },
+    "tier": "core",
+    "total": 87,
+    "passed": 87,
+    "failed": 0,
+    "checks_passed": 13,
+    "checks_failed": 0,
+    "selection": {
+      "available_cases": 2222,
+      "baseline_commit": "5a2ab1dab2a351935a93a8cf58d81cf06d8b54b7",
+      "selected_cases": 87,
+      "reasons_sha256": "50562fc2f3f43559fea0b374e01864bbee1b5c42ec79a71e4a1dd25758e5d423"
+    },
+    "c_fixed_point": true,
+    "binary_fixed_point": true,
+    "one_final_core_run": true
+  },
+  "calibration": {
+    "receipt": {
+      "path": "compiler/target/ci/driverjson81/profile-calibration.json",
+      "bytes": 1633232,
+      "sha256": "af27cd1bab77fd97422744075c57c5c37efd1c479aa695abaeca3b5b34aa636a"
+    },
+    "passed": 948,
+    "failed": 0,
+    "skipped": 3
+  },
+  "original_corpus": {
+    "differential": {
+      "path": "compiler/target/driverjson81/corpus-diff-final.json",
+      "bytes": 410103,
+      "sha256": "99030b60cdf65d6c294e06f22f13c30b99a11b10712469efaa1b902c404ddc31"
+    },
+    "sweep": {
+      "path": "compiler/target/ci/driverjson81/subset-sweep.json",
+      "bytes": 1103460,
+      "sha256": "722177afb58c15dee0d927a1ce32929c50bf3987a10270a292f13775cdccfbd4"
+    },
+    "programs": 622,
+    "accepted_before": 394,
+    "accepted_after": 394,
+    "distinct_source_module_graphs": 224,
+    "regressions": 0,
+    "changed_rejections": 0,
+    "previously_accepted_exit_diagnostics_and_c_bytes_unchanged": true,
+    "newly_accepted": 0,
+    "subset_violations_or_abnormal_exits": 0
+  },
+  "reference_backend_gaps": {
+    "receipt": {
+      "path": "compiler/target/ci/driverjson81/reference-backend-gaps.json",
+      "bytes": 33964,
+      "sha256": "a5771dfc8cec1c3da529502a51470c378fbe5d498052c4b60d24ca10d72eccf4"
+    },
+    "failed": 0,
+    "passed": 2,
+    "selfhost_runs": 4,
+    "total": 2
+  },
+  "seed": {
+    "receipt": {
+      "path": "compiler/target/driverjson81/seed-update-receipt.json",
+      "bytes": 6819,
+      "sha256": "122401b25d029e58ed30642c778a34951073f559991eeac0cd7cad227d0af69b"
+    },
+    "seed": {
+      "path": "selfhost/seed/yavo-selfhost.c",
+      "bytes": 2686710,
+      "sha256": "bd41075aa5ed96cdff76de9f3079ccdf0093df6438c4dd91da9cd054f66823c1"
+    },
+    "manifest": {
+      "path": "selfhost/seed/SEED.json",
+      "bytes": 2051,
+      "sha256": "aeb60ba5d1a8edf00dc8b7571a9416ad7efd584364405b6f24abbf5289ad0154"
+    },
+    "check": {
+      "path": "compiler/target/driverjson81/seed-check.log",
+      "bytes": 40,
+      "sha256": "1dbd237404397e381bbd7f46e5e765686374dca73e8cbb3f421573f8d8baec41"
+    },
+    "current": true,
+    "checks": {
+      "c1_equals_c2": true,
+      "s1_equals_s2": true,
+      "s1_run_hello": true,
+      "driver_built_compiler_reproduces_c1": true
+    },
+    "rust_hidden": {
+      "removed_path_entries": [
+        {
+          "entry": "/home/appops/.cargo/bin",
+          "provides": [
+            "cargo",
+            "rustc",
+            "rustup"
+          ]
+        }
+      ],
+      "reachable_after_scrub": {
+        "cargo": null,
+        "rustc": null,
+        "rustup": null
+      }
+    },
+    "s1_sha256": "7df1f76b5082c07d67327b8f1d6ba5b9368042be965304c7c1120752c37b0ee9",
+    "s2_sha256": "7df1f76b5082c07d67327b8f1d6ba5b9368042be965304c7c1120752c37b0ee9",
+    "pre_update_comparison": "The update receipt compares c1 with the preceding committed seed and records seed_current=false before writing; the separately recorded post-update check is current=true."
+  },
+  "size": {
+    "stage2_c_bytes": 2687777,
+    "stage2_binary_bytes": 1354480,
+    "seed_c_bytes": 2686710,
+    "path_spelling": "bootstrap C embeds the absolute copied main path; seed C uses main.yv in one source directory"
+  },
+  "local_history": {
+    "initial_driver_receipt": {
+      "path": "compiler/target/ci/driverjson81-driver/receipt.json",
+      "bytes": 1162177,
+      "sha256": "1a884dbbe043a9db03527c6f108682e1171dd5527b25a39552b0d7defdbf1064"
+    },
+    "initial_driver_passed": 112,
+    "initial_driver_failed": 2,
+    "failures": [
+      {
+        "id": "unsupported_language_boundary",
+        "driver": "stage1",
+        "failures": [
+          "exit/launch/timeout",
+          "stderr expected diagnostic",
+          "missing diagnostic fragment: U0001"
+        ]
+      },
+      {
+        "id": "unsupported_language_boundary",
+        "driver": "stage2",
+        "failures": [
+          "exit/launch/timeout",
+          "stderr expected diagnostic",
+          "missing diagnostic fragment: U0001"
+        ]
+      }
+    ],
+    "cause": "The full legacy driver gate had retained a U0001 expectation for the exact 45-byte float62 program. Prior dyncaps80 and current stage2 already accepted it with identical generated C.",
+    "correction": "One explicit source-bound historical promotion to real build plus authored stdout 1.5\\n; original frozen manifest and source retained. All three formal CLI gates rerun against unchanged Core producers after the shared helper identity changed.",
+    "compiler_changed_after_core": false,
+    "post_core_harness_changes": [
+      {
+        "path": "selfhost/tests/diagnostics52/test_promotions.py",
+        "before": "820a9851eb0353cf8be4fdfd6bada4dcec90aa5fed405e0873648794c9ac49ae",
+        "after": "2bef84dceff8c90ae7ba6ed011b24673f82f1be86c26b564f524afc0f9f1a5a1"
+      },
+      {
+        "path": "tools/ci/selfhost_driver.py",
+        "before": "4884b4401961a44ac31d62456c9598e37cdf611efbe6d9ba8368999977a1f9b9",
+        "after": "d4693024a1d1e4de6a4d0d524a2eccb63ae6cc46b3c5b5f88ea6a6c50fbef793"
+      }
+    ],
+    "initial_new_json_receipt": {
+      "path": "compiler/target/ci/driverjson81-native-json/receipt.json",
+      "bytes": 1045312,
+      "sha256": "9f1735381d20df94d9e8fba7b436fd54be7b3059891a8a8144ed797d5465425a"
+    },
+    "initial_diagnostics_receipt": {
+      "path": "compiler/target/ci/driverjson81-diagnostics/receipt.json",
+      "bytes": 2749797,
+      "sha256": "906b366cfde9ec3d0c9041af67d18242231d9bce3fe3a0d1785b1d1082d5ee4c"
+    }
+  },
+  "implementation_audits": [
+    {
+      "path": "compiler/target/driverjson81-impl/audit.json",
+      "bytes": 3539,
+      "sha256": "3c20a96fd18eeccc65781266386db9e077c0729460ac077295e7e6c990e86737"
+    },
+    {
+      "path": "compiler/target/driverjson81-legacy/review.json",
+      "bytes": 36121,
+      "sha256": "460623f0faf6dc5b1ffb37fe062ebb0e5ff3f2de142ad0a75892f55ae1ebd459"
+    }
+  ],
+  "post_core_validation_audits": [
+    {
+      "path": "compiler/target/driverjson81-legacy/review-current.json",
+      "bytes": 8589,
+      "sha256": "501b9ee84a07564ef4d2341da928cf36586c5bd37fedd9eb49b904095fc4b11c"
+    },
+    {
+      "path": "compiler/target/driverjson81-contracts/formal-current-audit.json",
+      "bytes": 1904,
+      "sha256": "03befb25b23b3885c42feb677bcccb9b3f71fa1ca09128850509b4aa7a768931"
+    }
+  ],
+  "verification_scope": {
+    "full_semantic_suite_run_locally": false,
+    "full_cli_suites_run_locally": true,
+    "legacy_batch_counter": 58,
+    "full_escalation_rules_unchanged": true,
+    "local_performance_benchmark_added": false,
+    "new_live_agent_subjects": false,
+    "historical_24_submission_scores_remeasured": false,
+    "rust_regressions": "existing required three-platform CI gates"
+  },
+  "next_batch_plan": {
+    "path": "docs/driverjson81-next-driver.md",
+    "bytes": 4680,
+    "sha256": "e1419d1ad4ccf88a2b95a04d6a7229be5d3a59cc64272a2cadcb8acdc53cf76f"
+  }
+}

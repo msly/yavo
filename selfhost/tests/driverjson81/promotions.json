@@ -1,0 +1,168 @@
+{
+  "schema": "yavo-driverjson81-promotions/1",
+  "batch": 81,
+  "source_bytes_unchanged": true,
+  "basis": "Explicit CLI capability promotion; frozen manifests, freezes, commands and source bytes remain unchanged. Each old runner executes its case under the new expectation; the replacement contract also replays the original source with the locked native backend.",
+  "baselines": {
+    "driver49": {
+      "manifest": "selfhost/tests/driver49/cases.json",
+      "manifest_sha256": "56928ddae61ccee21fe5ee19e7ec20e63d36337d09ea16388683376ad2b9293c",
+      "freeze_sha256": "e50b846965ac8f655fe6ea4d54b224ec465e5894e96d896ca6c4eccad62ce8a9"
+    },
+    "diagnostics50": {
+      "manifest": "selfhost/tests/diagnostics50/cases.json",
+      "manifest_sha256": "248609abc98feb03d81e114b7d2a82d5094b0b3f6b04e383ab28021b384e8edc",
+      "freeze_sha256": "ee3930a89003dd6c361df89b7b3803225d025925ec0d51282ad2e6110350fa9f"
+    }
+  },
+  "promotions": [
+    {
+      "suite": "driver49",
+      "id": "usage_json_boundary",
+      "before_case_sha256": "17c2acc4401ba2a17d4b2c9923cc78fddccfddb32ef88fabcbda06fc02fe37ad",
+      "before_expected": {
+        "exit": 2,
+        "stdout": "",
+        "stderr": "nonempty",
+        "temp": "clean",
+        "source_bytes": "unchanged",
+        "temporary_neighbor": "unchanged",
+        "program_cache": "empty"
+      },
+      "files": [
+        {
+          "path": "main.yv",
+          "fixture": "selfhost/tests/driver49/main.yv",
+          "bytes": 484,
+          "sha256": "2bd19ae6e9aa9acef3fc0ef97e4654c5af13c597cf5f7cee91e508db6e78fe41"
+        },
+        {
+          "path": "utility.yv",
+          "fixture": "selfhost/tests/driver49/utility.yv",
+          "bytes": 59,
+          "sha256": "2858ce2c241f7d6be136cb19646ca2b567d2241cfbcad242e24d80f2cb10b823"
+        }
+      ],
+      "replacement_case": "promoted_driver49_build_json",
+      "after_expected": {
+        "exit": 0,
+        "stdout": "",
+        "stderr": "empty",
+        "temp": "clean",
+        "source_bytes": "unchanged",
+        "temporary_neighbor": "unchanged",
+        "program_cache": "empty",
+        "program": {
+          "exit": 0,
+          "stdout": "driver49\nstdin=first\nsecond\n",
+          "stderr": "child-stderr\n"
+        },
+        "document": {
+          "schema": "yavo-diagnostics/p0",
+          "frontend": "selfhost",
+          "diagnostic_mode": "first-error",
+          "file": "source space 项目/main.yv",
+          "source_sha256": "2bd19ae6e9aa9acef3fc0ef97e4654c5af13c597cf5f7cee91e508db6e78fe41",
+          "sources": [
+            {
+              "path": "source space 项目/main.yv",
+              "bytes": 484,
+              "sha256": "2bd19ae6e9aa9acef3fc0ef97e4654c5af13c597cf5f7cee91e508db6e78fe41"
+            },
+            {
+              "path": "source space 项目/utility.yv",
+              "bytes": 59,
+              "sha256": "2858ce2c241f7d6be136cb19646ca2b567d2241cfbcad242e24d80f2cb10b823"
+            }
+          ],
+          "error_count": 0,
+          "warning_count": 0,
+          "diagnostics": []
+        }
+      },
+      "legacy_execution": "real locked native build followed by original program acceptance"
+    },
+    {
+      "suite": "diagnostics50",
+      "id": "usage_build_json",
+      "before_case_sha256": "d909f0cd0f62eee5ed40651dec429986cb956684e350943afee1682644e454a3",
+      "before_expected": {
+        "exit": 2,
+        "document": null,
+        "stderr": "usage"
+      },
+      "files": [
+        {
+          "path": "main.yv",
+          "fixture": "selfhost/tests/diagnostics50/fixtures/usage_build_json/main.yv",
+          "sha256": "536e506bb90914c243a12b397b9a998f85ae2cbd9ba02dfd03a9e155ca5ca0f4",
+          "bytes": 13
+        }
+      ],
+      "replacement_case": "promoted_diagnostics50_build_json",
+      "after_expected": {
+        "exit": 3,
+        "stderr": "YAVO_CC overrides are not supported by the locked selfhost driver\n",
+        "document": {
+          "schema": "yavo-diagnostics/p0",
+          "frontend": "selfhost",
+          "diagnostic_mode": "first-error",
+          "file": "main.yv",
+          "source_sha256": "536e506bb90914c243a12b397b9a998f85ae2cbd9ba02dfd03a9e155ca5ca0f4",
+          "sources": [
+            {
+              "path": "main.yv",
+              "bytes": 13,
+              "sha256": "536e506bb90914c243a12b397b9a998f85ae2cbd9ba02dfd03a9e155ca5ca0f4"
+            }
+          ],
+          "error_count": 0,
+          "warning_count": 0,
+          "diagnostics": []
+        }
+      },
+      "legacy_execution": "original isolated YAVO_CC environment: frontend success JSON precedes the original backend rejection; no filesystem mutation"
+    },
+    {
+      "suite": "diagnostics50",
+      "id": "usage_run_json",
+      "before_case_sha256": "4b8d473ad7fafbe053f014c46dd4e134dcdfc766ab01ad264e482950302a2de2",
+      "before_expected": {
+        "exit": 2,
+        "document": null,
+        "stderr": "usage"
+      },
+      "files": [
+        {
+          "path": "main.yv",
+          "fixture": "selfhost/tests/diagnostics50/fixtures/usage_run_json/main.yv",
+          "sha256": "536e506bb90914c243a12b397b9a998f85ae2cbd9ba02dfd03a9e155ca5ca0f4",
+          "bytes": 13
+        }
+      ],
+      "replacement_case": "promoted_diagnostics50_run_json",
+      "after_expected": {
+        "exit": 3,
+        "stderr": "YAVO_CC overrides are not supported by the locked selfhost driver\n",
+        "document": {
+          "schema": "yavo-diagnostics/p0",
+          "frontend": "selfhost",
+          "diagnostic_mode": "first-error",
+          "file": "main.yv",
+          "source_sha256": "536e506bb90914c243a12b397b9a998f85ae2cbd9ba02dfd03a9e155ca5ca0f4",
+          "sources": [
+            {
+              "path": "main.yv",
+              "bytes": 13,
+              "sha256": "536e506bb90914c243a12b397b9a998f85ae2cbd9ba02dfd03a9e155ca5ca0f4"
+            }
+          ],
+          "error_count": 0,
+          "warning_count": 0,
+          "diagnostics": []
+        }
+      },
+      "legacy_execution": "original isolated YAVO_CC environment: frontend success JSON precedes the original backend rejection; no filesystem mutation"
+    }
+  ]
+}

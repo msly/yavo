@@ -1,6 +1,7 @@
 """Focused promotion and frozen-history integrity controls; no C backend required."""
 from pathlib import Path
 import copy
+import importlib.util
 import json
 import sys
 import shutil
@@ -12,6 +13,7 @@ sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / 'tools/ci'))
 import selfhost_diagnostics as acceptance
+import selfhost_driver as driver
 
 
 class DiagnosticPromotions(unittest.TestCase):
@@ -190,6 +192,237 @@ class DiagnosticPromotions(unittest.TestCase):
                 changed.write_bytes(changed.read_bytes() + b' ')
                 with patch.object(acceptance, 'FIXTURES', copied), self.assertRaises(ValueError):
                     acceptance.load_effective({})
+
+
+class DriverJsonPromotions(unittest.TestCase):
+    def test_exact_cli_promotions_preserve_other_cases_and_original_sources(self):
+        manifests = [('driver49', driver.frozen_inputs({})),
+                     ('diagnostics50', acceptance.load_effective({})[0])]
+        for suite, frozen in manifests:
+            with self.subTest(suite=suite):
+                effective, oracle, record = driver.promote_driverjson(frozen, suite, {})
+                ids = {name for family, name in driver.DRIVERJSON_REPLACEMENTS if family == suite}
+                self.assertEqual(set(record['ids']), ids)
+                self.assertTrue(record['live_replay'])
+                self.assertEqual(len(frozen['cases']), len(effective['cases']))
+                for before, after in zip(frozen['cases'], effective['cases']):
+                    if before['id'] not in ids:
+                        self.assertEqual(before, after)
+                        continue
+                    for key in ('id', 'arguments', 'platforms', 'files', 'input'):
+                        self.assertEqual(before.get(key), after.get(key))
+                    self.assertEqual(before['expected']['exit'], 2)
+                    self.assertEqual(after['expected']['document']['error_count'], 0)
+                    self.assertEqual(after['expected']['document']['diagnostics'], [])
+                    self.assertEqual(after['promotion'], driver.DRIVERJSON_REPLACEMENTS[(suite, before['id'])])
+                    if suite == 'driver49':
+                        self.assertEqual(after['kind'], 'real_build')
+                        self.assertEqual(after['expected']['exit'], 0)
+                        self.assertIn('program', after['expected'])
+                    else:
+                        self.assertEqual(after['kind'], 'driver_json')
+                        self.assertEqual(after['expected']['exit'], 3)
+                        self.assertEqual(after['expected']['stderr'], driver.DRIVERJSON_BACKEND_ERROR)
+                        self.assertTrue(oracle.strict_equal(oracle.evaluate(after)['document'],
+                                                           after['expected']['document']))
+                if suite == 'diagnostics50':
+                    self.assertEqual(sum(case['kind'] == 'json' for case in effective['cases']), 80)
+
+    def test_cli_promotion_identity_expectation_and_replacement_tampering_rejected(self):
+        frozen = driver.frozen_inputs({})
+        original = json.loads(driver.DRIVERJSON_PROMOTIONS.read_bytes())
+        real_read = Path.read_bytes
+        changes = {
+            'missing_row': lambda r: r['promotions'].pop(),
+            'duplicate_row': lambda r: r['promotions'].__setitem__(1, copy.deepcopy(r['promotions'][0])),
+            'wrong_id': lambda r: r['promotions'][0].__setitem__('id', 'usage_release'),
+            'wrong_case_hash': lambda r: r['promotions'][0].__setitem__('before_case_sha256', '0' * 64),
+            'wrong_manifest_hash': lambda r: r['baselines']['driver49'].__setitem__('manifest_sha256', '0' * 64),
+            'wrong_freeze_hash': lambda r: r['baselines']['diagnostics50'].__setitem__('freeze_sha256', '0' * 64),
+            'changed_source': lambda r: r['promotions'][0]['files'][0].__setitem__('sha256', '0' * 64),
+            'changed_old_expectation': lambda r: r['promotions'][1]['before_expected'].__setitem__('exit', 0),
+            'wrong_backend_status': lambda r: r['promotions'][1]['after_expected'].__setitem__('exit', 0),
+            'wrong_frontend_hash': lambda r: r['promotions'][0]['after_expected']['document'].__setitem__('source_sha256', '0' * 64),
+            'wrong_count_type': lambda r: r['promotions'][0]['after_expected']['document'].__setitem__('error_count', False),
+            'wrong_replacement': lambda r: r['promotions'][0].__setitem__('replacement_case', 'missing_case'),
+        }
+        for name, change in changes.items():
+            with self.subTest(name=name):
+                changed = copy.deepcopy(original)
+                change(changed)
+                data = json.dumps(changed).encode()
+                def read(path):
+                    return data if path == driver.DRIVERJSON_PROMOTIONS else real_read(path)
+                with patch.object(Path, 'read_bytes', read), self.assertRaises(ValueError):
+                    driver.promote_driverjson(frozen, 'driver49', {})
+        replacement_path = ROOT / 'selfhost/tests/driverjson81/cases.json'
+        replacement = json.loads(replacement_path.read_bytes())
+        for mutation in ('missing_replay', 'changed_replay_source'):
+            with self.subTest(name=mutation):
+                changed = copy.deepcopy(replacement)
+                chosen = next(case for case in changed['cases'] if case['id'] == 'promoted_driver49_build_json')
+                if mutation == 'missing_replay':
+                    changed['cases'].remove(chosen)
+                else:
+                    changed['sources'][chosen['source']]['files'][0]['sha256'] = '0' * 64
+                data = json.dumps(changed).encode()
+                def read(path):
+                    return data if path == replacement_path else real_read(path)
+                with patch.object(Path, 'read_bytes', read), self.assertRaises(ValueError):
+                    driver.promote_driverjson(frozen, 'driver49', {})
+
+
+class HistoricalDriverPromotion(unittest.TestCase):
+    def test_exact_float_case_promoted_and_every_other_case_unchanged(self):
+        frozen = driver.frozen_inputs({})
+        before_source = (driver.FIXTURES / 'unsupported.yv').read_bytes()
+        effective, record = driver.promote_historical_driver(frozen, {})
+        self.assertEqual(record['ids'], ['unsupported_language_boundary'])
+        self.assertEqual(record['capability_batch'], 62)
+        self.assertEqual(len(effective['cases']), 55)
+        for before, after in zip(frozen['cases'], effective['cases']):
+            if before['id'] != 'unsupported_language_boundary':
+                self.assertEqual(before, after)
+                continue
+            for key in ('id', 'arguments', 'platforms'):
+                self.assertEqual(before[key], after[key])
+            self.assertEqual(before['expected']['exit'], 1)
+            self.assertEqual(before['stderr_contains'], ['U0001'])
+            self.assertEqual(after['kind'], 'real_build')
+            self.assertEqual(after['expected']['program'], {'exit': 0, 'stdout': '1.5\n', 'stderr': 'empty'})
+            self.assertNotIn('promotion', after)
+            self.assertNotIn('stderr_contains', after)
+        self.assertEqual(before_source, (driver.FIXTURES / 'unsupported.yv').read_bytes())
+        combined, _, cli = driver.promote_driverjson(effective, 'driver49', {})
+        self.assertEqual(cli['ids'], ['usage_json_boundary'])
+        self.assertEqual(next(c for c in combined['cases'] if c['id'] == 'unsupported_language_boundary'),
+                         next(c for c in effective['cases'] if c['id'] == 'unsupported_language_boundary'))
+
+    def test_historical_identity_and_authored_runtime_tampering_rejected(self):
+        frozen = driver.frozen_inputs({})
+        original = json.loads(driver.HISTORICAL_DRIVER_PROMOTIONS.read_bytes())
+        real_read = Path.read_bytes
+        changes = {
+            'missing_row': lambda r: r['promotions'].clear(),
+            'extra_row': lambda r: r['promotions'].append(copy.deepcopy(r['promotions'][0])),
+            'wrong_capability_batch': lambda r: r.__setitem__('capability_batch', 81),
+            'different_rejection': lambda r: r['promotions'][0].__setitem__('id', 'frontend_failure_preserves_output'),
+            'stale_manifest': lambda r: r.__setitem__('base_manifest_sha256', '0' * 64),
+            'stale_freeze': lambda r: r.__setitem__('base_freeze_sha256', '0' * 64),
+            'wrong_case_hash': lambda r: r['promotions'][0].__setitem__('before_case_sha256', '0' * 64),
+            'wrong_original_exit': lambda r: r['promotions'][0]['before_expected'].__setitem__('exit', 0),
+            'wrong_original_diagnostic': lambda r: r['promotions'][0].__setitem__('before_stderr_contains', []),
+            'wrong_source': lambda r: r['promotions'][0]['source'].__setitem__('sha256', '0' * 64),
+            'wrong_runtime_stdout': lambda r: r['promotions'][0]['after_expected']['program'].__setitem__('stdout', '1.500000\n'),
+            'missing_program_check': lambda r: r['promotions'][0]['after_expected'].pop('program'),
+        }
+        for name, change in changes.items():
+            with self.subTest(name=name):
+                changed = copy.deepcopy(original)
+                change(changed)
+                data = json.dumps(changed).encode()
+                def read(path):
+                    return data if path == driver.HISTORICAL_DRIVER_PROMOTIONS else real_read(path)
+                with patch.object(Path, 'read_bytes', read), self.assertRaises(ValueError):
+                    driver.promote_historical_driver(frozen, {})
+
+    def test_changed_original_source_and_arguments_rejected(self):
+        frozen = driver.frozen_inputs({})
+        source = driver.FIXTURES / 'unsupported.yv'
+        real_read = Path.read_bytes
+        def read(path):
+            return real_read(path) + b' ' if path == source else real_read(path)
+        with patch.object(Path, 'read_bytes', read), self.assertRaises(ValueError):
+            driver.promote_historical_driver(frozen, {})
+        changed = copy.deepcopy(frozen)
+        case = next(c for c in changed['cases'] if c['id'] == 'unsupported_language_boundary')
+        case['arguments'][1] = '@source'
+        with self.assertRaises(ValueError):
+            driver.promote_historical_driver(changed, {})
+
+
+class CoreBootstrapQualification(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        manifest_path = ROOT / 'selfhost/tests/cases.json'
+        cls.manifest = json.loads(manifest_path.read_bytes())['cases']
+        selector_path = ROOT / 'selfhost/core_cases.py'
+        spec = importlib.util.spec_from_file_location('qualification_control_selector', selector_path)
+        selector = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(selector)
+        selected, selection = selector.select(cls.manifest)
+        inputs = {name: driver.digest(source) for name, source in (
+            ('manifest_sha256', manifest_path), ('core_selector_sha256', selector_path),
+            ('validation_policy_sha256', ROOT / 'tools/ci/validation-policy.json'),
+            ('harness_sha256', ROOT / 'selfhost/bootstrap.py'),
+            ('runtime_generator_sha256', ROOT / 'selfhost/embed_runtime.py'))}
+        for name, sources in {
+            'fixtures': {c['file']: ROOT / 'selfhost/tests' / c['file'] for c in selected},
+            'source_prefixes': {c['source_prefix']: ROOT / 'selfhost' / c['source_prefix']
+                                for c in selected if 'source_prefix' in c},
+            'examples': {c['example']: ROOT / 'selfhost/examples' / c['example']
+                         for c in selected if 'example' in c},
+            'fixture_modules': {str(p.relative_to(ROOT / 'selfhost/tests')): p
+                                for p in sorted((ROOT / 'selfhost/tests/modules').rglob('*.yv'))},
+        }.items():
+            inputs[name] = {key: driver.digest(source) for key, source in sources.items()}
+        cls.receipt = {'validation_tier': 'core', 'inputs': inputs, 'case_selection': selection,
+                       'total': len(selected), 'passed': len(selected),
+                       'cases': [{key: case[key] for key in ('id', 'file', 'kind')} | {'passed': True}
+                                 for case in selected]}
+
+    def test_current_core_is_explicit_and_never_claims_complete_inventory(self):
+        # Cadence-policy tests live in validation_plan_test; isolate inventory
+        # controls so these controls also run on future Full cadence batches.
+        with patch('validation_plan.resolve', return_value={'tier': 'core'}):
+            result = acceptance.qualify_bootstrap_inventory(copy.deepcopy(self.receipt), {}, allow_core=True)
+        self.assertEqual(result['validation_tier'], 'core')
+        self.assertEqual(result['validated_cases'], len(self.receipt['cases']))
+        self.assertEqual(result['case_selection'], self.receipt['case_selection'])
+        self.assertNotIn('complete_cases', result)
+        with self.assertRaises(ValueError):
+            acceptance.qualify_bootstrap_inventory(copy.deepcopy(self.receipt), {})
+        full = copy.deepcopy(self.receipt)
+        full.update(validation_tier='full', total=len(self.manifest), passed=len(self.manifest),
+                    cases=[{'id': c['id'], 'passed': True} for c in self.manifest])
+        result = acceptance.qualify_bootstrap_inventory(full, {})
+        self.assertEqual(result['complete_cases'], len(self.manifest))
+        with patch('validation_plan.resolve', return_value={'tier': 'full'}), self.assertRaises(ValueError):
+            acceptance.qualify_bootstrap_inventory(copy.deepcopy(self.receipt), {}, allow_core=True)
+
+    def test_core_incomplete_stale_wrong_tier_and_arbitrary_subsets_rejected(self):
+        def arbitrary_subset(r):
+            r['cases'] = r['cases'][:1]
+            r['total'] = r['passed'] = 1
+            r['case_selection']['selected_cases'] = 1
+            r['case_selection']['reasons'] = {r['cases'][0]['id']: ['semantic spine']}
+        changes = {
+            'missing_case': lambda r: r['cases'].pop(),
+            'duplicate_case': lambda r: r['cases'].__setitem__(-1, copy.deepcopy(r['cases'][0])),
+            'failed_case': lambda r: r['cases'][0].__setitem__('passed', False),
+            'wrong_tier': lambda r: r.__setitem__('validation_tier', 'full'),
+            'wrong_total': lambda r: r.__setitem__('total', r['total'] - 1),
+            'wrong_case_identity': lambda r: r['cases'][0].__setitem__('file', 'other.yv'),
+            'stale_manifest': lambda r: r['inputs'].__setitem__('manifest_sha256', '0' * 64),
+            'stale_policy': lambda r: r['inputs'].__setitem__('validation_policy_sha256', '0' * 64),
+            'stale_selector': lambda r: r['inputs'].__setitem__('core_selector_sha256', '0' * 64),
+            'changed_fixture': lambda r: r['inputs']['fixtures'].__setitem__(r['cases'][0]['file'], '0' * 64),
+            'wrong_selection': lambda r: r['case_selection'].__setitem__('baseline_commit', '0' * 40),
+            'arbitrary_subset': arbitrary_subset,
+        }
+        with patch('validation_plan.resolve', return_value={'tier': 'core'}):
+            for name, change in changes.items():
+                with self.subTest(name=name):
+                    changed = copy.deepcopy(self.receipt)
+                    change(changed)
+                    with self.assertRaises(ValueError):
+                        acceptance.qualify_bootstrap_inventory(changed, {}, allow_core=True)
+
+    def test_core_qualification_keeps_producer_identity_gate(self):
+        with patch.object(driver, 'bootstrap_drivers', side_effect=ValueError('producer identity failure')) as gate:
+            with self.assertRaisesRegex(ValueError, 'producer identity failure'):
+                acceptance.formal_drivers(ROOT / 'receipt.json', {}, allow_core=True)
+            gate.assert_called_once()
 
 
 if __name__ == '__main__':

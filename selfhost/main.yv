@@ -126,11 +126,11 @@ fn command(args: []str) -> int {
             eprintln("cannot read input")
             return 3
         }
-        let compiled = compile(source, options.input, false) catch diagnostic {
-            support.report(options.input, diagnostic.line, diagnostic.column,
-                           diagnostic.code, diagnostic.message)
+        let compiled = compile(source, options.input, options.jsonMode) catch diagnostic {
+            rootDiagnostic(options.jsonMode, options.input, source, diagnostic)
             return 1
         }
+        if options.jsonMode { support.successJson(compiled.identities) }
         return driver.execute(options, compiled.generated, compiled.sources, args)
     }
     if args.len() < 3 {

@@ -9,6 +9,7 @@ pub struct BuildOptions {
     output: String
     runMode: bool
     releaseMode: bool
+    jsonMode: bool
     argumentStart: int
 }
 
@@ -53,6 +54,7 @@ pub fn parse(args: []str) -> BuildOptions ! DriverFailure {
     var hasInput = false
     var hasOutput = false
     var releaseMode = false
+    var jsonMode = false
     let runMode = args[1] == "run"
     var argumentStart = args.len()
     var i = 2
@@ -79,7 +81,8 @@ pub fn parse(args: []str) -> BuildOptions ! DriverFailure {
         } else if argument == "--emit-c" {
             return err(failure(2, "build/run does not support --emit-c; use the emit-c command"))
         } else if argument == "--json" || argument == "--json-diagnostics" {
-            return err(failure(2, "build/run does not support structured diagnostics yet"))
+            if jsonMode { return err(failure(2, "duplicate JSON diagnostic option")) }
+            jsonMode = true
         } else if argument.startsWith("-") {
             return err(failure(2, support.join2("unknown option: ", argument)))
         } else {
@@ -94,7 +97,7 @@ pub fn parse(args: []str) -> BuildOptions ! DriverFailure {
     if !runMode && !hasOutput { output = defaultOutput(input) }
     return ok(BuildOptions{
         input: input, output: output, runMode: runMode,
-        releaseMode: releaseMode, argumentStart: argumentStart
+        releaseMode: releaseMode, jsonMode: jsonMode, argumentStart: argumentStart
     })
 }
 

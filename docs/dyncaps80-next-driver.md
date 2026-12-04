@@ -1,4 +1,6 @@
-# 下一批：原生 build/run 的结构化前端诊断
+# driverjson81 前置计划：原生 build/run 的结构化前端诊断
+
+本计划已由阶段 B 第22批落实，最终结果见 [driverjson81 交付证据](../compiler/validation/driverjson81-delivery-2026-12-04.json)。下文保留实施前的入口状态、8项参考探针和原验收约定；当前 CLI 行为见 [selfhost README](../selfhost/README.md#native-buildrun-json-and-process-streams)。
 
 本批状态与最终验证以 [dyncaps80 交付报告（2026-12-04）](../compiler/validation/dyncaps80-delivery-2026-12-04.json)为准。第 22 批 `driverjson81` 按 [2026-12-02 路线调整](../HANDOFF.md#36-路线调整先切换再扩充2026-12-02)，补齐日常 Rust-free 代理使用的原生 `build/run --json`；原稿覆盖率只作副产品，不以覆盖数字代替 CLI 验收。
 

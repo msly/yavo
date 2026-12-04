@@ -9,10 +9,11 @@ compiles the same files to stage2 C; stage2 compiles them again to stage3 C.
 Stage2/stage3 C and binaries are byte-identical. No selfhost stage delegates an
 input back to Rust.
 
-**Current phase B delivery: dyncaps80 (2026-12-04).** Dynamic Send/Sync interface
-capabilities complete the frozen original acceptance set: 394/394 paths and
-224/224 distinct source/module graphs. Broader language and CLI boundaries
-remain separately documented below. [Delivery evidence](../compiler/validation/dyncaps80-delivery-2026-12-04.json).
+**Current phase B delivery: driverjson81 (2026-12-04).** Native `build` and `run`
+accept `--json` and `--json-diagnostics`, sharing check's first-error diagnostics
+and immutable source identities. The frozen original acceptance set remains
+394/394 paths and 224/224 distinct source/module graphs.
+[Delivery evidence](../compiler/validation/driverjson81-delivery-2026-12-04.json).
 
 **Batch 53:** user enums with multiple Copy/owned payloads, recursive enum/Optional/Result
 patterns and owned String/named Optionals share one matcher with standard errors.
@@ -42,8 +43,8 @@ file removal/identity and synchronous argv-based processes. Read-only
 inventory. The driver has no Yavo build cache and does not yet migrate cross
 targets or toolchain installation. Batch 50 adds independent first-error JSON
 checking with source snapshots, exact byte/scalar ranges and a pure Yavo SHA256
-module. Richer diagnostics remain separate work; native JSON build/run is the
-next [driverjson81 increment](../docs/dyncaps80-next-driver.md).
+module. Driverjson81 extends the same frontend protocol to native build/run;
+program output and the driver's final status retain their existing meanings.
 Batch 51 adds four nominal standard error enums and prelude Utf8Error, full
 Results from existing fallible calls, terminating named catches, error display
 and an initial standard-error payload matcher, unified with general patterns in batch 53. These values remain Copy while owned
@@ -632,6 +633,7 @@ compiler/target/release/yavo build selfhost/main.yv --release -o yavo-selfhost
 ./yavo-selfhost emit-c selfhost/examples/gcd.yv -o gcd.c
 ./yavo-selfhost build selfhost/examples/gcd.yv --release -o gcd
 ./yavo-selfhost run selfhost/examples/gcd.yv --release
+./yavo-selfhost run selfhost/examples/gcd.yv --json
 ```
 
 On Windows use `.exe` for the compiler and explicitly named native output.
@@ -641,8 +643,8 @@ The command forms are:
 | --- | --- |
 | Check | `check <input.yv> [--json \| --json-diagnostics]` (flag may precede input) |
 | Emit C | `emit-c <input.yv> -o <output.c>` |
-| Native build | `build <input.yv> [-o <output>] [--release]` |
-| Native run | `run <input.yv> [--release] [-- <program arguments>...]` |
+| Native build | `build <input.yv> [-o <output>] [--release] [--json \| --json-diagnostics]` |
+| Native run | `run <input.yv> [--release] [--json \| --json-diagnostics] [-- <program arguments>...]` |
 
 ### Structured check diagnostics
 
@@ -672,13 +674,49 @@ Rendering uses the captured source even if disk contents subsequently change.
 Full JSON field and lexical boundary rules are in the
 [frozen contract](tests/diagnostics50/CONTRACT.md).
 
+### Native build/run JSON and process streams
+
+Build/run use the same single frontend compilation and captured source identities
+as check. In JSON mode, a frontend rejection writes one diagnostic object plus LF
+to stdout, leaves stderr empty, and exits 1 before backend resolution, temporary
+creation or output changes. Usage and root read failures retain empty stdout,
+text stderr and exits 2 and 3 respectively.
+
+After frontend success, the driver writes one success JSON object plus LF before
+entering the existing native build/run path. This object records frontend success;
+output protection, backend launch/compilation, program execution and cleanup can
+still determine a nonzero final status. Backend streams go to stderr. Run appends
+the program's raw stdout after the JSON prefix and preserves raw stdin, stderr,
+arguments and exit status. Consumers must parse the first document and its LF,
+then handle the remaining bytes as program output; non-UTF-8 and NUL bytes are
+allowed there. The existing process launch flush is checked with a live prefix
+observer that releases a controlled backend only after validating the prefix.
+
+The [independent driverjson81 contract](tests/driverjson81/CONTRACT.md) has 61 cases
+on Linux/macOS and 56 on Windows; the five POSIX-only exclusions are two FIFO
+snapshot mutations, one symlink case and two signal cases. Expected documents
+come from frozen source bytes and the existing independent diagnostic oracle.
+Three old JSON rejection cases are explicitly promoted with their original
+case IDs and source bytes retained in [the promotion record](tests/driverjson81/promotions.json).
+The complete ordinary driver replay also exposed one older float62 acceptance
+still recorded as U0001. Its unchanged 45-byte source is separately
+[promoted to real build and execution](tests/driverjson81/historical-driver49-promotions.json),
+with the first failed replay and prior-compiler equivalence retained as evidence.
+Ordinary driver, structured diagnostic and new JSON driver gates run against
+both actual bootstrap stages on every native CI platform. The diagnostic gate
+keeps Full qualification by default; explicit `--allow-core` validates the exact
+current Core selection and producer identities, then runs the entire CLI suite.
+
 Build/run options may precede or follow the input. Duplicate options, additional
 inputs and unknown options are usage errors. Arguments following run's `--`
 are opaque, including empty strings and option-like values; `run` rejects `-o`.
+The two JSON spellings are mutually exclusive, and either spelling repeated is
+a usage error. Build's `-o` consumes its next argument literally, including
+`--json`; JSON-looking arguments after run's `--` are program arguments.
 Build's default output is the input basename with a trailing `.yv` removed
 (a basename exactly `.yv` is preserved), with `.exe` appended on Windows.
-`--target`, `--emit-c`, `--json` and `--json-diagnostics` are not supported by
-build/run; the separate `emit-c` command remains available.
+`--target` and `--emit-c` remain unsupported by build/run; the separate `emit-c`
+command remains available.
 
 `emit-c` retains exclusive creation through `fs.writeNewText`: an existing
 output, including a source link, is refused. Its frontend finishes before
@@ -695,7 +733,9 @@ The backend is the already-installed native
 `YAVO_HOME/toolchains/zig-HOST-VERSION/zig[.exe]`. If `YAVO_HOME` is absent,
 the root is `HOME/.yavo` on POSIX or `USERPROFILE/.yavo` on Windows; a defined
 empty root is an error. A nonempty `YAVO_CC` is rejected, while an empty value
-is ignored. Installation remains a stage0 task (`yavo toolchain install`).
+is ignored. The compiler CLI has no toolchain-install command yet; the Rust-free
+`python3 tools/seed/seed.py install-zig` installs the locked backend after checksum
+verification.
 The driver passes `cc -std=c17 -fno-strict-aliasing`, adds `-O0 -g` for Debug
 or `-O2 -s` for Release, and forwards the presence-based `YAVO_ALLOC_CHECK`
 instrumentation switch. Backend stdout and stderr both go directly to driver
@@ -723,7 +763,7 @@ Diagnostics currently report the first error as
 `path:line:column: CODE: message`; columns count Unicode scalars and stored spans
 use UTF-8 byte offsets. `E0020` is syntax, `U0001` is an unimplemented construct
 or explicit implementation limit, and other `E` codes indicate semantic errors.
-First-error check JSON is supported as described above. Suggestions, richer
+First-error check/build/run JSON is supported as described above. Suggestions, richer
 diagnostic data and multi-error recovery remain future work.
 
 ## Accepted input subset
@@ -1399,9 +1439,9 @@ retained in the delivery evidence.
 Rust stage0 and runtime are unchanged. Final source, compiler, original-program,
 fixed-point and platform evidence is recorded in the
 [delivery index](../compiler/validation/dyncaps80-delivery-2026-12-04.json).
-The next increment is
-[native build/run frontend JSON diagnostics](../docs/dyncaps80-next-driver.md)
-(`driverjson81`), following the Rust-free daily-use route.
+The planned [native build/run frontend JSON increment](../docs/dyncaps80-next-driver.md)
+is delivered by driverjson81; its current stream and status contract is documented
+in the CLI section above.
 
 ### Methods of generic structs (phase B batch 15, genericmethods74)
 
@@ -2438,7 +2478,7 @@ The frontend remains a subset of the Rust implementation.
 | `codegen.yv` | Places, borrowed/consuming values, Optional/Result wrapping and standard-call Results, user/error payload construction/display, recursive patterns and exhaustiveness matrices, lazy coalesce, propagation, inout/take/pop/sort, move-state joins, cleanup, loop replay and ordered C |
 | `driver.yv` | Native build/run options, pinned backend resolution, source-identity protection, explicit argv, stream/exit forwarding and temporary-file cleanup |
 | `runtime_source.yv` | Generated runtime-header bytes and pinned backend version for standalone native compilation |
-| `main.yv` | Source loading and identities, JSON/text check dispatch, emit-c and ordinary command lifetime |
+| `main.yv` | Source loading and identities, JSON/text check/build/run frontend dispatch, emit-c and command lifetime |
 | `embed_runtime.py` | Deterministic generation and read-only freshness check of runtime_source.yv from the production header and toolchain lock |
 | `lexer_test.yv` | Lexer boundary assertions, including owned error propagation and cleanup on normal test returns |
 | `tests/` and `bootstrap.py` | Independent behavior/rejection oracles, fixed point and reproducible execution |
@@ -2475,10 +2515,11 @@ Mutex/Guard operations and lexical lock cleanup. threads78 adds scope/spawn,
 inferred linear Join, structural Send/Sync and whole output statement locking.
 channels79 adds bounded Channel, inferred SendError and queue/result ownership.
 dyncaps80 adds complete dynamic Send/Sync identity, concrete capability proofs,
-one-way erasure and interface/thread/container combinations. The next increment,
-[driverjson81](../docs/dyncaps80-next-driver.md), adds frontend JSON diagnostics
-to native build/run while retaining opaque run arguments, source snapshots,
-output protection and the existing process/cleanup rules.
+one-way erasure and interface/thread/container combinations. Driverjson81 adds
+frontend JSON diagnostics to native build/run while retaining opaque run arguments,
+source snapshots, output protection and the existing process/cleanup rules.
+The next [driveremit82 increment](../docs/driverjson81-next-driver.md) joins check
+diagnostics and optional C export in one frontend invocation.
 Remaining work includes
 payload-less enum Drop and the separately documented container,
 Map/Set and reference boundaries. Method-owned

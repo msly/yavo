@@ -99,12 +99,19 @@ paths instead of fully extracting arbitrary evidence trees.
 
 ## Batch 50 structured diagnostics acceptance (historical batch; retained gate)
 
-`tools/ci/selfhost_diagnostics.py` requires a successful complete current
+`tools/ci/selfhost_diagnostics.py` defaults to a successful complete current
 bootstrap and checks the Rust-built stage1 and actual final stage2 on all three
 native platforms. Producer identities bind the ten compiler modules and their
 bootstrap copies, runtime, toolchain lock, executable and fixed-point C hashes.
 The gate also binds the current bootstrap manifest, harnesses and frozen inputs,
 then checks the bound files again before reporting a pass.
+
+Since driverjson81, native Core CI also runs this entire CLI suite with explicit
+`--allow-core`. This mode requires the current Core policy, selector, manifest,
+fixture/source hashes and exact recomputed case selection, in addition to the
+existing producer and fixed-point proofs. It records `validation_tier=core`,
+`validated_cases` and `available_cases`; it does not claim a complete semantic
+inventory. Without the flag, the complete bootstrap inventory remains required.
 
 | Required inventory | Linux / macOS | Windows |
 | --- | ---: | ---: |
@@ -124,6 +131,13 @@ filenames safe for Windows checkout. Eight legacy CLI regressions have their own
 supplemental contract, baseline preflight and freeze, established before the
 corrective patch. They preserve leading-dash input names and literal JSON-option
 output names, and reject additional JSON options on `emit-c`.
+
+Driverjson81 explicitly promotes `usage_build_json` and `usage_run_json` while
+preserving the frozen files and case IDs. Their original isolated backend
+environment still fails with status 3, after a validated frontend success JSON;
+new replacement cases also execute real successful native builds/runs. The
+[promotion identities](../../selfhost/tests/driverjson81/promotions.json) bind
+old expectations, source bytes and replacement IDs.
 
 Each run requires a valid oracle positive control and **10 negative controls**
 covering ranges, hashes, source order, types, extra fields/diagnostics, duplicate
@@ -145,6 +159,9 @@ FIFO payloads become regular files after execution for portable archives.
 ```sh
 python3 tools/ci/selfhost_diagnostics.py \
   --bootstrap-output compiler/target/ci/selfhost
+# For an explicitly qualified current Core receipt:
+python3 tools/ci/selfhost_diagnostics.py \
+  --bootstrap-output compiler/target/ci/selfhost --allow-core
 python3 tools/ci/package_test_summary.py \
   --input compiler/target/ci/selfhost-diagnostics \
   --output compiler/target/ci/selfhost-diagnostics.tar.gz \
@@ -183,7 +200,7 @@ LSan exclusions for fatal `os.exit` paths remain.
 
 ## Batch 49 ordinary selfhost build/run acceptance
 
-`tools/ci/selfhost_driver.py` runs after a successful complete bootstrap on all
+`tools/ci/selfhost_driver.py` runs after a successful current fixed-point bootstrap on all
 three native platforms. It binds the actual final stage2 and the Rust-built
 stage1 to unchanged compiler/runtime/toolchain inputs, then applies the same
 frozen driver cases to both. The independent primary inventory is 55 on POSIX
@@ -209,6 +226,49 @@ Rust CI also runs the `system` integration target in Debug and Release. Driver
 evidence is packed as `compiler/target/ci/selfhost-driver.tar.gz`; regenerable Zig
 caches are removed first. The [frozen driver contract and cases](../../selfhost/tests/driver49/README.md)
 describe the independent-preflight and supplemental-regression provenance.
+
+The old `usage_json_boundary` case is explicitly promoted by driverjson81: its
+original command now builds with JSON, then the original program is executed
+against its frozen output. No old case is skipped or removed.
+The first complete replay in driverjson81 also found `unsupported_language_boundary`
+still expecting U0001 for a float62 program. A separate
+[historical promotion](../../selfhost/tests/driverjson81/historical-driver49-promotions.json)
+retains its exact 45-byte source and case ID, requires real build plus stdout
+`1.5\n`, and records identical C from the preceding and current selfhost compilers.
+The initial failed replay remains in the delivery evidence.
+
+## Native build/run JSON acceptance (phase B batch 22, driverjson81)
+
+```sh
+python3 tools/ci/selfhost_driverjson.py \
+  --bootstrap-output compiler/target/ci/selfhost
+python3 tools/ci/package_test_summary.py \
+  --input compiler/target/ci/selfhost-driverjson \
+  --output compiler/target/ci/selfhost-driverjson.tar.gz \
+  --prefix selfhost-driverjson
+```
+
+The independent frozen inventory has **61 cases per producer on Linux/macOS,
+56 on Windows**, so formal stage1 plus actual final stage2 execute **122 or 112**.
+Both are bound to the current bootstrap sources, runtime, pinned Zig and fixed
+points. Candidate mode is preliminary only. The receipt schema is
+`yavo-selfhost-driverjson-acceptance/1`; the default directory above retains
+command streams, case results and source identities, and CI uploads its tar archive.
+
+Real locked-Zig builds/runs and controlled native backend probes have separate
+case categories. Coverage includes both flag spellings and positions, raw program
+stdin/stdout/stderr and argv, frontend rejection before backend effects, output
+aliases, cleanup and two source-mutation barriers. A live stdout observer validates
+the JSON document plus LF before releasing the controlled backend. The remaining
+program stdout is compared as bytes, including non-UTF-8 and NUL. Windows excludes
+only the two FIFO cases, one symlink case and two POSIX signal cases.
+
+The source-only diagnostic oracle and authored stream/status expectations are
+frozen before candidate execution. Fifteen oracle controls reject malformed
+documents and incorrect raw tails/statuses. FIFO paths are restored to regular
+source files after execution; symlink targets are recorded before the links are
+removed for portable packaging. Ordinary driver, structured diagnostics and this
+new gate run on all native CI platforms in both Core and Full workflows.
 
 `Yavo CI` runs on pushes to `main`, pull requests, and manual dispatches. Changes
 limited to ordinary Markdown or archived validation JSON normally do not rerun

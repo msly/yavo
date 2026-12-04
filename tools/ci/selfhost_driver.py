@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import argparse
 from collections import Counter
+import copy
 import hashlib
+import importlib.util
 import json
 import os
 from pathlib import Path
@@ -23,6 +25,14 @@ EXE = ".exe" if os.name == "nt" else ""
 EXPECTED_PLATFORM_COUNTS = {"linux": 55, "darwin": 55, "win32": 52}
 NEIGHBOR = b"pre-existing temporary-root neighbor\n"
 OLD_OUTPUT = b"pre-existing output, must survive a frontend failure\n"
+DRIVERJSON_PROMOTIONS = ROOT / "selfhost/tests/driverjson81/promotions.json"
+DRIVERJSON_REPLACEMENTS = {
+    ("driver49", "usage_json_boundary"): "promoted_driver49_build_json",
+    ("diagnostics50", "usage_build_json"): "promoted_diagnostics50_build_json",
+    ("diagnostics50", "usage_run_json"): "promoted_diagnostics50_run_json",
+}
+DRIVERJSON_BACKEND_ERROR = "YAVO_CC overrides are not supported by the locked selfhost driver\n"
+HISTORICAL_DRIVER_PROMOTIONS = ROOT / "selfhost/tests/driverjson81/historical-driver49-promotions.json"
 
 
 def digest(path):
@@ -163,6 +173,162 @@ def supplemental_inputs(bound):
     bind(bound, source)
     bind(bound, freeze_path)
     return cases
+
+
+def canonical_json(value):
+    return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
+
+
+def driverjson_success(files, paths):
+    """An authored empty diagnostic document, derived only from frozen inputs."""
+    return {"schema": "yavo-diagnostics/p0", "frontend": "selfhost",
+            "diagnostic_mode": "first-error", "file": paths[0],
+            "source_sha256": files[0]["sha256"],
+            "sources": [{"path": path, "bytes": item["bytes"], "sha256": item["sha256"]}
+                        for item, path in zip(files, paths)],
+            "error_count": 0, "warning_count": 0, "diagnostics": []}
+
+
+def promote_historical_driver(manifest, bound):
+    """Repair one frozen float62 boundary without changing any other rejection."""
+    record = json.loads(HISTORICAL_DRIVER_PROMOTIONS.read_bytes())
+    rows = record.get("promotions", [])
+    if (record.get("schema") != "yavo-driver49-historical-promotions/1"
+            or record.get("applied_in") != 81 or record.get("capability_batch") != 62
+            or record.get("source_bytes_unchanged") is not True
+            or record.get("base_manifest_sha256") != digest(FIXTURES / "cases.json")
+            or record.get("base_freeze_sha256") != digest(FIXTURES / "freeze.json")
+            or len(rows) != 1 or rows[0]["id"] != "unsupported_language_boundary"):
+        raise ValueError("historical driver promotion inventory or baseline differs")
+    effective = copy.deepcopy(manifest)
+    case = next(case for case in effective["cases"] if case["id"] == rows[0]["id"])
+    row = rows[0]
+    source = FIXTURES / "unsupported.yv"
+    identity = {"fixture": "selfhost/tests/driver49/unsupported.yv", "bytes": 45,
+                "sha256": "49d5e31404ad978e95d6597150427d775bd30947f613238f0822ce59fd042bd9"}
+    # This exact frozen program prints a single float literal. The authored
+    # runtime bytes were calibrated with frozen Rust stage0, not this batch's
+    # implementation. No other U0001 case is selected or relaxed.
+    expected = {"exit": 0, "stdout": "", "stderr": "empty", "temp": "clean",
+                "source_bytes": "unchanged", "temporary_neighbor": "unchanged", "program_cache": "empty",
+                "program": {"exit": 0, "stdout": "1.5\n", "stderr": "empty"}}
+    if (hashlib.sha256(canonical_json(case)).hexdigest() != row["before_case_sha256"]
+            or canonical_json(case["expected"]) != canonical_json(row["before_expected"])
+            or case.get("stderr_contains") != row["before_stderr_contains"]
+            or case.get("kind") != "frontend_only" or case.get("stderr_contains") != ["U0001"]
+            or canonical_json(row["source"]) != canonical_json(identity)
+            or source.stat().st_size != identity["bytes"] or digest(source) != identity["sha256"]
+            or canonical_json(row["after_expected"]) != canonical_json(expected)):
+        raise ValueError("historical float62 driver identity or authored expectation differs")
+    bind(bound, source)
+    case.pop("stderr_contains")
+    case["kind"], case["expected"] = "real_build", expected
+    case["historical_promotion"] = "float62"
+    return effective, {"record": bind(bound, HISTORICAL_DRIVER_PROMOTIONS),
+                       "applied_in": 81, "capability_batch": 62, "ids": [case["id"]],
+                       "source_bytes_unchanged": True, "live_replay": True}
+
+
+def promote_driverjson(manifest, suite, bound):
+    """Replay three exact former CLI rejections under the explicit batch81 contract."""
+    record = json.loads(DRIVERJSON_PROMOTIONS.read_bytes())
+    rows = record.get("promotions", [])
+    if (record.get("schema") != "yavo-driverjson81-promotions/1"
+            or record.get("batch") != 81 or record.get("source_bytes_unchanged") is not True
+            or len(rows) != len(DRIVERJSON_REPLACEMENTS)
+            or {(row["suite"], row["id"]) for row in rows} != set(DRIVERJSON_REPLACEMENTS)
+            or set(record.get("baselines", {})) != {"driver49", "diagnostics50"}
+            or suite not in record["baselines"]):
+        raise ValueError("driver JSON promotion inventory changed")
+    originals = {}
+    for name, identity in record["baselines"].items():
+        directory = ROOT / "selfhost/tests" / name
+        source = directory / "cases.json"
+        freeze = directory / "freeze.json"
+        if (identity != {"manifest": str(source.relative_to(ROOT)).replace("\\", "/"),
+                         "manifest_sha256": digest(source), "freeze_sha256": digest(freeze)}):
+            raise ValueError("driver JSON frozen baseline identity changed: " + name)
+        bind(bound, source)
+        bind(bound, freeze)
+        originals[name] = json.loads(source.read_bytes())
+    replacement_path = ROOT / "selfhost/tests/driverjson81/cases.json"
+    replacements = json.loads(replacement_path.read_bytes())
+    replacement_cases = {case["id"]: case for case in replacements["cases"]}
+    if (replacements.get("schema") != "yavo-driverjson81-cases/1"
+            or len(replacement_cases) != len(replacements["cases"])):
+        raise ValueError("driver JSON replacement inventory changed")
+    bind(bound, replacement_path)
+    effective = copy.deepcopy(manifest)
+    by_id = {case["id"]: case for case in effective["cases"]}
+    promoted = []
+    for row in rows:
+        name, case_id = row["suite"], row["id"]
+        original_manifest = originals[name]
+        original = next(case for case in original_manifest["cases"] if case["id"] == case_id)
+        directory = ROOT / "selfhost/tests" / name
+        if name == "driver49":
+            files = [{"path": filename, "fixture": "selfhost/tests/driver49/" + filename,
+                      "bytes": (directory / filename).stat().st_size,
+                      "sha256": digest(directory / filename)} for filename in ("main.yv", "utility.yv")]
+            paths = [original_manifest["source_directory"] + "/" + item["path"] for item in files]
+            expected = copy.deepcopy(next(case for case in original_manifest["cases"]
+                                          if case["id"] == "build_default_name")["expected"])
+        else:
+            files = [{**item, "fixture": "selfhost/tests/diagnostics50/" + item["fixture"]}
+                     for item in original["files"]]
+            paths = [original["input"]]
+            expected = {"exit": 3, "stderr": DRIVERJSON_BACKEND_ERROR}
+        expected["document"] = driverjson_success(files, paths)
+        replacement_id = DRIVERJSON_REPLACEMENTS[(name, case_id)]
+        if (hashlib.sha256(canonical_json(original)).hexdigest() != row["before_case_sha256"]
+                or canonical_json(original["expected"]) != canonical_json(row["before_expected"])
+                or canonical_json(files) != canonical_json(row["files"])
+                or canonical_json(expected) != canonical_json(row["after_expected"])
+                or row["replacement_case"] != replacement_id
+                or replacement_id not in replacement_cases):
+            raise ValueError("driver JSON promotion precondition or expectation differs: " + case_id)
+        replacement = replacement_cases[replacement_id]
+        replacement_source = replacements["sources"][replacement["source"]]
+        frozen_sources = {(ROOT / item["fixture"]).resolve(): (item["bytes"], item["sha256"])
+                          for item in files}
+        replacement_sources = {(ROOT / "selfhost/tests/diagnostics50" / item["fixture"]).resolve():
+                               (item["bytes"], item["sha256"]) for item in replacement_source["files"]}
+        if (len(replacement_source["files"]) != len(files) or replacement_sources != frozen_sources):
+            raise ValueError("driver JSON replacement source identity differs: " + replacement_id)
+        for source, (size, sha256) in frozen_sources.items():
+            if source.stat().st_size != size or digest(source) != sha256:
+                raise ValueError("driver JSON source bytes changed: " + str(source))
+            bind(bound, source)
+        if name != suite:
+            continue
+        case = by_id[case_id]
+        if canonical_json(case) != canonical_json(original):
+            raise ValueError("driver JSON promotion overlaps another change: " + case_id)
+        case["expected"] = copy.deepcopy(expected)
+        case["promotion"] = replacement_id
+        if name == "driver49":
+            case["kind"], case["default_output"] = "real_build", True
+            # The frozen manifest uses portable '/' spelling; the old runner's
+            # original @source argument uses the host's Path spelling.
+            native_paths = [str(Path(original_manifest["source_directory"]) / item["path"])
+                            for item in files]
+            case["expected"]["document"] = driverjson_success(files, native_paths)
+        else:
+            case["kind"], case["loaded"] = "driver_json", [case["input"]]
+        promoted.append(case_id)
+    oracle_path = ROOT / "selfhost/tests/diagnostics50/oracle.py"
+    freeze = json.loads((oracle_path.parent / "freeze.json").read_bytes())
+    if digest(oracle_path) != freeze["sha256"]["oracle.py"]:
+        raise ValueError("frozen diagnostic JSON comparator changed")
+    bind(bound, oracle_path)
+    spec = importlib.util.spec_from_file_location("driverjson81_frozen_comparator", oracle_path)
+    oracle = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(oracle)
+    return effective, oracle, {"batch": 81, "record": bind(bound, DRIVERJSON_PROMOTIONS),
+                               "ids": sorted(promoted), "source_bytes_unchanged": True,
+                               "live_replay": True,
+                               "replacement_cases": sorted(DRIVERJSON_REPLACEMENTS[(suite, name)]
+                                                           for name in promoted)}
 
 
 def read_probe_arguments(path):
@@ -398,6 +564,12 @@ def main():
             raise ValueError("required check failed: " + name)
     try:
         manifest = frozen_inputs(bound)
+        manifest, historical = promote_historical_driver(manifest, bound)
+        report["historical_language_promotions"] = historical
+        check("explicit_historical_language_promotions", True, **historical)
+        manifest, json_oracle, promotions = promote_driverjson(manifest, "driver49", bound)
+        report["driver_json_promotions"] = promotions
+        check("explicit_driver_json_promotions", True, **promotions)
         supplemental = supplemental_inputs(bound)
         supplemental_ids = {case["id"] for case in supplemental}
         report["primary_frozen_cases"] = len(manifest["cases"])
@@ -476,10 +648,19 @@ def main():
                 stdin = manifest["stdin"].encode() if case["kind"] == "real_run" else None
                 record, out, err = command(label + "-" + case["id"], [compiler, *arguments],
                                           directory, overrides, stdin=stdin)
-                failures = check_streams(record, out, err, case["expected"], case)
+                if case.get("promotion"):
+                    frontend = {"exit": 0, "document": case["expected"]["document"], "stderr": ""}
+                    failures = json_oracle.check_output(frontend, out, err, record["exit_code"])
+                    failures += check_streams(record, b"", err, case["expected"], case)
+                else:
+                    failures = check_streams(record, out, err, case["expected"], case)
                 row = {"id": case["id"], "driver": label, "kind": case["kind"],
                        "command": record, "sources": sources, "expected": case["expected"],
-                       "origin": "supplemental_regression" if case["id"] in supplemental_ids else "primary_frozen"}
+                       "promotion": case.get("promotion"),
+                       "historical_promotion": case.get("historical_promotion"),
+                       "origin": "explicit_driverjson81_promotion" if case.get("promotion") else
+                       "explicit_historical_language_promotion" if case.get("historical_promotion") else
+                       "supplemental_regression" if case["id"] in supplemental_ids else "primary_frozen"}
                 if case["kind"] == "real_build" and completed(record):
                     if not binary.is_file():
                         failures.append("build did not create executable")

@@ -16,11 +16,12 @@ pinned Zig: `python3 tools/seed/seed.py build`. The Rust stage0 is frozen as a b
 reference; new language features are implemented in Yavo ([HANDOFF.md](HANDOFF.md) section 36,
 [decisions 29–33](docs/decisions.md)). The older SH-3 plan below is kept as history.
 
-**Phase B batch 21, dyncaps80 (2026-12-04):** dynamic interface Send/Sync
-capabilities bring the fixed original acceptance set to **394/394 paths,
-224/224 distinct source/module graphs**, with no change to the previous 390
-accepted programs' diagnostics or generated C. [Delivery evidence](compiler/validation/dyncaps80-delivery-2026-12-04.json).
-The next increment adds [frontend JSON diagnostics to native build/run](docs/dyncaps80-next-driver.md).
+**Phase B batch 22, driverjson81 (2026-12-04):** native `build/run --json` and
+`--json-diagnostics` reuse first-error diagnostics and immutable source snapshots.
+Run preserves the program's raw streams after the frontend JSON prefix. The fixed
+original acceptance set remains **394/394 paths, 224/224 distinct source/module
+graphs**, reached by dyncaps80. [Delivery evidence](compiler/validation/driverjson81-delivery-2026-12-04.json).
+The next increment adds [C export to the same check invocation](docs/driverjson81-next-driver.md).
 
 **Previous goal: daily compiler replacement after practical CLI acceptance.**
 Rust stage0 remains the daily compiler and supports substantially more of the

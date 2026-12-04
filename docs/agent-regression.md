@@ -132,6 +132,16 @@ Channel构造与clone/send/recv/close、推断SendError、队列/错误/Optional
 
 本批没有新活受试者，未重跑完整固定24份提交，不改写历史首编、公开/隐藏评分或修复次数。下一批转向日常Rust-free代理入口的[driverjson81结构化build/run诊断](dyncaps80-next-driver.md)；其8项小探针已核实JSON前缀、程序原始流、失败副作用与参数透传，固定原稿覆盖不代替这些CLI合同。
 
+## 阶段 B 第二十二批：原生构建运行 JSON（driverjson81，2026-12-04）
+
+原生`build/run --json`和`--json-diagnostics`接通 check 的首错诊断与不可变源码身份，只执行一次前端编译。前端成功JSON先于后端与程序；run随后保留原始stdout，stdin/stderr/argv及最终退出码沿现有驱动。前端失败仍在输出、后端和临时目录副作用前返回。该能力让Rust-free调用者获得结构化前端失败位置；实际修复轮数收益尚无新受试者测量。
+
+新增独立61项/阶段（Windows56项）在候选执行前冻结。最终实际stage1/stage2的新JSON门122/122、普通驱动114/114、结构化诊断196/196、文本160/160、兼容补充16/16通过；原三个JSON拒绝case有精确晋升身份且实际重演。完整旧驱动门同时发现float62的45B原程序仍保留U0001预期；首次112/114的失败保留，旧/新selfhost生成C完全相同，冻结stage0校准`1.5\n`，再独立晋升为真实build+run。所有旧freeze和源码保持原字节，三个CLI门在最终共享helper身份下重新验收。
+
+Core87/87、辅助13/13、C与二进制固定点、校准948/0/3、独立参考后端缺口2/2及种子current通过。622原稿差分零变化，接受仍394/394、独立源码/模块图224/224；该增量不以原稿覆盖增加衡量。三平台 CI 待执行；[交付证据](../compiler/validation/driverjson81-delivery-2026-12-04.json)。
+
+本批没有新活受试者，也未重跑完整24份固定提交；历史首编率、公开/隐藏评分和修复次数不改写。下一批[driveremit82](driverjson81-next-driver.md)使check诊断与C导出来自同一次编译，先冻结单输出合同，再处理build的双输出边界。
+
 ## 诊断质量发现
 
 被拒时第一条诊断是否点名了具体构造，直接决定 agent 能否一轮修好：

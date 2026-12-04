@@ -60,6 +60,8 @@ jobs:
         run: python3 tools/ci/validation_plan_test.py
       - name: Check preserved diagnostic fixture promotions
         run: python3 selfhost/tests/diagnostics52/test_promotions.py
+      - name: Check native JSON diagnostic oracle controls
+        run: python3 selfhost/tests/driverjson81/test_oracle.py
       - name: Check accepted reference warning handling
         run: python3 tools/ci/selfhost_errors_test.py
       - name: Check UTF-8 protocols under an ANSI default encoding
@@ -223,7 +225,6 @@ jobs:
         if: needs.plan.outputs.tier == 'full'
         run: ${{ matrix.python }} tools/ci/dep_support_test.py
       - name: Validate ordinary selfhost build and run
-        if: needs.plan.outputs.tier == 'full'
         env:
           YAVO_HOME: ${{ runner.temp }}/yavo-home
           YAVO_CACHE_DIR: ${{ runner.temp }}/yavo-cache
@@ -235,11 +236,15 @@ jobs:
           YAVO_CACHE_DIR: ${{ runner.temp }}/yavo-cache
         run: ${{ matrix.python }} tools/ci/selfhost_digest.py --bootstrap-output compiler/target/ci/selfhost
       - name: Validate selfhost structured diagnostics
-        if: needs.plan.outputs.tier == 'full'
         env:
           YAVO_HOME: ${{ runner.temp }}/yavo-home
           YAVO_CACHE_DIR: ${{ runner.temp }}/yavo-cache
-        run: ${{ matrix.python }} tools/ci/selfhost_diagnostics.py --bootstrap-output compiler/target/ci/selfhost
+        run: ${{ matrix.python }} tools/ci/selfhost_diagnostics.py --bootstrap-output compiler/target/ci/selfhost ${{ needs.plan.outputs.tier == 'core' && '--allow-core' || '' }}
+      - name: Validate native build and run JSON diagnostics
+        env:
+          YAVO_HOME: ${{ runner.temp }}/yavo-home
+          YAVO_CACHE_DIR: ${{ runner.temp }}/yavo-cache
+        run: ${{ matrix.python }} tools/ci/selfhost_driverjson.py --bootstrap-output compiler/target/ci/selfhost
       - name: Validate selfhost standard error values
         if: needs.plan.outputs.tier == 'full'
         env:
@@ -280,14 +285,17 @@ jobs:
         if: needs.plan.outputs.tier == 'full' && (always())
         run: ${{ matrix.python }} tools/ci/package_test_summary.py --input compiler/target/ci/dep-index --output compiler/target/ci/dep-index.tar.gz --prefix dep-index
       - name: Package ordinary driver evidence
-        if: needs.plan.outputs.tier == 'full' && (always())
+        if: always()
         run: ${{ matrix.python }} tools/ci/package_test_summary.py --input compiler/target/ci/selfhost-driver --output compiler/target/ci/selfhost-driver.tar.gz --prefix selfhost-driver
       - name: Package selfhost source hashing evidence
         if: needs.plan.outputs.tier == 'full' && (always())
         run: ${{ matrix.python }} tools/ci/package_test_summary.py --input compiler/target/ci/selfhost-digest --output compiler/target/ci/selfhost-digest.tar.gz --prefix selfhost-digest
       - name: Package selfhost structured diagnostic evidence
-        if: needs.plan.outputs.tier == 'full' && (always())
+        if: always()
         run: ${{ matrix.python }} tools/ci/package_test_summary.py --input compiler/target/ci/selfhost-diagnostics --output compiler/target/ci/selfhost-diagnostics.tar.gz --prefix selfhost-diagnostics
+      - name: Package native JSON driver evidence
+        if: always()
+        run: ${{ matrix.python }} tools/ci/package_test_summary.py --input compiler/target/ci/selfhost-driverjson --output compiler/target/ci/selfhost-driverjson.tar.gz --prefix selfhost-driverjson
       - name: Package selfhost standard error evidence
         if: needs.plan.outputs.tier == 'full' && (always())
         run: ${{ matrix.python }} tools/ci/package_test_summary.py --input compiler/target/ci/selfhost-errors --output compiler/target/ci/selfhost-errors.tar.gz --prefix selfhost-errors
@@ -310,6 +318,7 @@ jobs:
             !compiler/target/ci/selfhost-driver/**
             !compiler/target/ci/selfhost-digest/**
             !compiler/target/ci/selfhost-diagnostics/**
+            !compiler/target/ci/selfhost-driverjson/**
             !compiler/target/ci/selfhost-errors/**
             !compiler/target/ci/system-sanitize/**
             !compiler/target/ci/selfhost-sanitizers/**
