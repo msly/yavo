@@ -14,6 +14,9 @@ pub struct Type {
     elementDecl: int = -1
     key: int = 0
     keyType: int = -1
+    // Dyn keeps its interface declaration as the C representation identity.
+    // Send=1 and Sync=2 are independent parts of the complete language type.
+    caps: int = 0
 }
 
 pub struct Field {
@@ -330,13 +333,39 @@ pub fn same(a: Type, b: Type) -> bool {
         return true
     }
     if a.kind != b.kind { return false }
-    if a.kind == .Named || a.kind == .Result || a.kind == .Tuple || a.kind == .StdError || a.kind == .Dyn { return a.decl == b.decl }
+    if a.kind == .Dyn { return a.decl == b.decl && a.caps == b.caps }
+    if a.kind == .Named || a.kind == .Result || a.kind == .Tuple || a.kind == .StdError { return a.decl == b.decl }
     if a.kind == .Map && (a.key != b.key || a.keyType != b.keyType) { return false }
     if a.kind == .Vec || a.kind == .Optional || a.kind == .Slice || a.kind == .Map || a.kind == .Set || a.kind == .Heap || a.kind == .Deque ||
         a.kind == .Ref || a.kind == .RefMut || a.kind == .Box || a.kind == .Arena || a.kind == .Id || a.kind == .Join || sharedKind(a.kind) {
         return a.decl == b.decl
     }
     return true
+}
+
+pub fn dynamic(iface: int, send: bool, sync: bool) -> Type {
+    var caps = 0
+    if send { caps += 1 }
+    if sync { caps += 2 }
+    return Type{kind: .Dyn, decl: iface, elementKind: .Unknown, caps: caps}
+}
+
+pub fn dynBase(ty: Type) -> int {
+    assert(ty.kind == .Dyn)
+    return ty.decl
+}
+
+pub fn dynSend(ty: Type) -> bool {
+    return ty.kind == .Dyn && ty.caps % 2 == 1
+}
+
+pub fn dynSync(ty: Type) -> bool {
+    return ty.kind == .Dyn && ty.caps >= 2
+}
+
+pub fn dynCanErase(source: Type, target: Type) -> bool {
+    return source.kind == .Dyn && target.kind == .Dyn && source.decl == target.decl &&
+        (dynSend(source) || !dynSend(target)) && (dynSync(source) || !dynSync(target))
 }
 
 // A mutable reference is linear but owns no storage. Movement and cleanup
@@ -552,8 +581,12 @@ struct CapabilityVisit {
 }
 
 fn capabilityInside(reg: Registry, ty: Type, sync: bool, seen: inout Vec[CapabilityVisit]) -> bool {
+    if ty.kind == .Dyn {
+        if sync { return dynSync(ty) }
+        return dynSend(ty)
+    }
     if ty.kind == .Rc || ty.kind == .Guard || ty.kind == .Join || ty.kind == .Scope ||
-        ty.kind == .Heap || ty.kind == .Dyn { return false }
+        ty.kind == .Heap { return false }
     if ty.kind == .Arc {
         let child = element(reg, ty)
         return capabilityInside(reg, child, false, &seen) && capabilityInside(reg, child, true, &seen)
@@ -791,7 +824,13 @@ pub fn describe(reg: Registry, ts: Vec[Token], t: Type) -> String {
     if t.kind == .Join { return support.join3("Join[", describe(reg, ts, element(reg, t)), "]") }
     if t.kind == .Scope { return "scope".toString() }
     if t.kind == .Box { return support.join3("Box[", describe(reg, ts, element(reg, t)), "]") }
-    if t.kind == .Dyn { return support.join3("Box[", ts[reg.entries[t.decl].name].text, "]") }
+    if t.kind == .Dyn {
+        var text = support.join2("Box[", ts[reg.entries[t.decl].name].text)
+        if dynSend(t) { text.push(" + Send") }
+        if dynSync(t) { text.push(" + Sync") }
+        text.push("]")
+        return text
+    }
     if t.kind == .Optional { return support.join2("?", describe(reg, ts, element(reg, t))) }
     if t.kind == .Ref { return support.join2("&", describe(reg, ts, element(reg, t))) }
     if t.kind == .RefMut { return support.join2("&inout ", describe(reg, ts, element(reg, t))) }
@@ -1508,6 +1547,7 @@ fn checkTypeParameters(reg: Registry, p: Program, ts: Vec[Token], start: int, co
 // The private resolver may encounter recursive placeholders. Public resolution
 // finishes all newly created nominal layouts before a caller inspects ownership.
 fn resolveInner(reg: inout Registry, p: Program, ts: Vec[Token], syn: TypeRef, env: int) -> Type {
+    if syn.capCount > 0 { lexer.fail(ts, syn.name, "E0010", "capabilities are value types only inside Box[Interface + Send/Sync]") }
     if syn.kind == .RefMut {
         lexer.fail(ts, syn.name, "U0001", "&inout types are supported only as top-level local and return annotations")
     }
@@ -1557,8 +1597,19 @@ fn resolveInner(reg: inout Registry, p: Program, ts: Vec[Token], syn: TypeRef, e
                 if child.applicationStart >= 0 {
                     lexer.fail(ts, child.name, "E0001", "an interface does not take type arguments")
                 }
-                return Type{kind: .Dyn, decl: iface, elementKind: .Unknown}
+                var send = false
+                var sync = false
+                for i in 0..child.capCount {
+                    let token = p.lists[child.capStart + i]
+                    if ts[token].text == "Send" { send = true
+                    } else if ts[token].text == "Sync" { sync = true
+                    } else { lexer.fail(ts, token, "E0001", "unknown capability; expected Send or Sync") }
+                }
+                return dynamic(iface, send, sync)
             }
+        }
+        if syn.kind == .Box && child.capCount > 0 {
+            lexer.fail(ts, child.name, "E0001", "capabilities can only follow an interface name")
         }
         var elem = primitive(.Unknown)
         if syn.kind == .Box && child.kind == .RefMut {
@@ -1593,6 +1644,7 @@ fn resolveInner(reg: inout Registry, p: Program, ts: Vec[Token], syn: TypeRef, e
 }
 
 fn resolveNamed(reg: inout Registry, p: Program, ts: Vec[Token], syn: TypeRef, env: int, valuePosition: bool) -> Type {
+    if syn.capCount > 0 { lexer.fail(ts, syn.name, "E0010", "capabilities are value types only inside Box[Interface + Send/Sync]") }
     let qualified = ts[syn.name + 1].kind == .Symbol && ts[syn.name + 1].text == "."
     if env >= 0 && !qualified {
         let binding = reg.environments[env]

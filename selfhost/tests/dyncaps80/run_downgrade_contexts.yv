@@ -1,0 +1,24 @@
+interface Read { fn value(self) -> int }
+struct Value: Read {
+    n: int
+    fn value(self) -> int { return self.n }
+}
+
+fn read(value: Box[Read]) -> int { return value.value() }
+fn readSend(value: Box[Read + Send]) -> int { return value.value() }
+fn lower(value: sink Box[Read + Send + Sync]) -> Box[Read + Send] { return value }
+fn erase(value: sink Box[Read + Sync]) -> Box[Read] { return value }
+fn main() {
+    let both: Box[Read + Send + Sync] = Box(Value{n: 7})
+    println(read(both))
+    let reference: &Box[Read + Send + Sync] = &both
+    println(readSend(reference))
+    println(both.value())
+    let send = lower(both)
+    println(send.value())
+    var plain: Box[Read] = Box(Value{n: 1})
+    plain = send
+    println(plain.value())
+    let sync: Box[Read + Sync] = Box(Value{n: 9})
+    println(erase(sync).value())
+}

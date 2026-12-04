@@ -1,0 +1,13 @@
+interface Label { fn label(self) -> str of self }
+struct Text: Label {
+    text: String
+    fn label(self) -> str of self { return self.text.trim() }
+}
+fn read(value: Box[Label]) -> str of value { return value.label() }
+fn reference(value: &Box[Label + Sync]) -> str of value { return value.label() }
+fn main() {
+    let value: Box[Label + Sync] = Box(Text{text: "  view  ".toString()})
+    println(read(value))
+    println(reference(&value))
+    println(value.label())
+}

@@ -1,0 +1,11 @@
+interface Read { fn value(self) -> int }
+struct Value: Read {
+    n: int
+    fn value(self) -> int { return self.n }
+}
+struct Holder { item: Box[Read + Send] }
+struct Outer { items: Vec[Holder] }
+fn worker(_value: Arc[Outer]) {}
+fn main() { let item: Box[Read + Send] = Box(Value{n: 1})
+    let value = Arc(Outer{items: [Holder{item: item}]})
+    scope { spawn worker(value) } }

@@ -2100,7 +2100,12 @@ fn checkedCall(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regist
             if target.root >= 0 && g.locals[target.root].element && !g.locals[target.root].mapKey {
                 lexer.fail(ts, argToken, "E0014", "an iterated element is read-only")
             }
-            require(reg, ts, argToken, target.ty, expected)
+            // An interface method mutates the erased concrete object, never the
+            // owning interface descriptor. Capability variants share this self
+            // slot; ordinary inout arguments still require their exact type.
+            if !(iface >= 0 && i == 0 && types.dynCanErase(target.ty, expected)) {
+                require(reg, ts, argToken, target.ty, expected)
+            }
             checkPlaceAccess(&g, ts, target, argToken)
             if iface >= 0 && i == 0 {
                 args.push(format("(${target.name}).data"))
@@ -2149,6 +2154,12 @@ fn checkedCall(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regist
             if receiver >= 0 && i == 0 { arg = memberValue(&g, reg, arg) }
             if expected.kind != .Ref && expected.kind != .RefMut {
                 arg = derefValue(g, reg, arg)
+            }
+            // Shared/reference receiver projection happens after contextual
+            // checking. Erase only the requested capabilities after projection;
+            // keep the original place, loans and consumption restrictions.
+            if arg.ty.kind == .Dyn && (types.dynSend(arg.ty) || types.dynSync(arg.ty)) {
+                arg = fitValue(&g, reg, ts, argToken, arg, expected)
             }
             if reserved {
                 var held = valueBorrow(arg)
@@ -4492,9 +4503,27 @@ fn readReference(g: inout Generator, reg: Registry, value: Value) -> Value {
 
 fn fitValue(g: inout Generator, reg: Registry, ts: Vec[Token], token: int,
     value: Value, expected: Type) -> Value {
+    if types.dynCanErase(value.ty, expected) {
+        // All capability variants use the same pointer/vtable representation.
+        // This view of the value keeps its owner; the surrounding boundary
+        // decides whether to borrow or move it exactly as before.
+        var converted = copyValue(value)
+        converted.ty = expected
+        return converted
+    }
     if expected.kind == .Dyn && value.ty.kind == .Box {
         let child = types.element(reg, value.ty)
         if types.implements(reg, child, expected.decl) {
+            let send = types.dynSend(expected)
+            let sync = types.dynSync(expected)
+            if (send || sync) && types.threadContainsHeap(reg, child) {
+                lexer.fail(ts, token, "U0001", "Heap values have no erased thread capability contract in this subset")
+            }
+            if send && !types.capOkay(reg, child, false) {
+                lexer.fail(ts, token, "E0701", format("${types.describe(reg, ts, child)} is not Send and cannot be boxed as ${types.describe(reg, ts, expected)}"))
+            } else if sync && !types.capOkay(reg, child, true) {
+                lexer.fail(ts, token, "E0702", format("${types.describe(reg, ts, child)} is not Sync and cannot be boxed as ${types.describe(reg, ts, expected)}"))
+            }
             let taken = takeValue(&g, reg, ts, token, value)
             let converted = typedValue(&g, reg, expected,
                 format("(${types.cType(expected)}){ .data = ${taken.name}, .vt = &sh_vtable_${expected.decl}_${child.decl} }"))
@@ -4502,7 +4531,8 @@ fn fitValue(g: inout Generator, reg: Registry, ts: Vec[Token], token: int,
             return converted
         }
     }
-    if expected.kind == .Optional && types.element(reg, expected).kind == .Dyn && value.ty.kind == .Box {
+    if expected.kind == .Optional && types.element(reg, expected).kind == .Dyn &&
+        (value.ty.kind == .Box || value.ty.kind == .Dyn) {
         let fitted = fitValue(&g, reg, ts, token, value, types.element(reg, expected))
         if types.same(fitted.ty, types.element(reg, expected)) { return wrapOptional(&g, reg, ts, token, expected, fitted) }
         return fitted

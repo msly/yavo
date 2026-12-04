@@ -254,6 +254,7 @@ fn setType(s: inout State, ts: Vec[Token], name: int) -> TypeRef {
 
 fn typeAtom(s: inout State, ts: Vec[Token]) -> TypeRef {
     enter(&s, ts)
+    let start = s.pos
     var result = TypeRef{elementKind: .Unknown, kind: .Unknown}
     if eat(&s, ts, "int") { result = TypeRef{elementKind: .Unknown, kind: .Int}
     } else if eat(&s, ts, "byte") { result = TypeRef{elementKind: .Unknown, kind: .Byte}
@@ -369,7 +370,23 @@ fn typeAtom(s: inout State, ts: Vec[Token]) -> TypeRef {
     if result.kind == .Named && at(s, ts, "[") {
         result = typeApplication(&s, ts, result)
     }
-    if at(s, ts, "[") || at(s, ts, ".") || at(s, ts, "->") || at(s, ts, "+") {
+    if at(s, ts, "+") {
+        if ts[start].kind != .Word || ts[start].text == "Self" {
+            syntax(s, ts, "E0020", "a capability suffix follows a named type")
+        }
+        if result.applicationStart >= 0 && result.applicationCount == 0 {
+            lexer.fail(ts, s.pos - 1, "E0020", "expected a type before ]")
+        }
+        var caps: Vec[int] = []
+        while eat(&s, ts, "+") { caps.push(identifier(&s, ts)) }
+        result.capStart = store(&s, caps)
+        result.capCount = caps.len()
+        if result.name < 0 { result.name = start }
+        if at(s, ts, "[") || at(s, ts, ".") {
+            syntax(s, ts, "E0020", "a capability is an unqualified name without type arguments")
+        }
+    }
+    if at(s, ts, "[") || at(s, ts, ".") || at(s, ts, "->") {
         syntax(s, ts, "U0001", format("type suffix is outside the selfhost subset (`${ts[s.pos].text}`)"))
     }
     s.nesting -= 1

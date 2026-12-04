@@ -1,0 +1,13 @@
+interface Read { fn value(self) -> int }
+struct Job: Read + Drop {
+    n: int
+    text: String
+    fn value(self) -> int { return self.n }
+    fn drop(inout self) { println("drop ${self.n}") }
+}
+
+fn main() {
+    var values: Vec[Box[Read + Send]] = []
+    values.push(Box(Job{n: 1, text: "one".toString()}))
+    let _copy = values.clone()
+}

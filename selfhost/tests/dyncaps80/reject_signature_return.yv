@@ -1,0 +1,8 @@
+interface Read { fn value(self) -> int }
+struct Value: Read {
+    n: int
+    fn value(self) -> int { return self.n }
+}
+interface Make { fn make(self) -> Box[Read + Sync] }
+struct Wrong: Make { fn make(self) -> Box[Read + Send] { return Box(Value{n: 1}) } }
+fn main() {}

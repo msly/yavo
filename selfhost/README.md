@@ -2,11 +2,17 @@
 
 This directory implements the [self-hosting roadmap](../docs/self-hosting.md).
 It contains a compiler written in Yavo: source is tokenized, parsed into an
-AST, checked, and lowered to C17. It compiles its own source: stage0 (the Rust
-compiler) builds stage1; stage1 compiles the same files to stage2 C; stage2
-compiles them again to stage3 C. Stage2/stage3 C and binaries are byte-identical.
-Rust remains a separate behavioral reference; no stage delegates an input back
-to Rust. Current validation is recorded below.
+AST, checked, and lowered to C17. The [Rust-free seed route](seed/README.md)
+builds it from committed C and pinned Zig. The bootstrap validator also keeps
+the frozen Rust stage0 as a separate reference: stage0 builds stage1; stage1
+compiles the same files to stage2 C; stage2 compiles them again to stage3 C.
+Stage2/stage3 C and binaries are byte-identical. No selfhost stage delegates an
+input back to Rust.
+
+**Current phase B delivery: dyncaps80 (2026-12-04).** Dynamic Send/Sync interface
+capabilities complete the frozen original acceptance set: 394/394 paths and
+224/224 distinct source/module graphs. Broader language and CLI boundaries
+remain separately documented below. [Delivery evidence](../compiler/validation/dyncaps80-delivery-2026-12-04.json).
 
 **Batch 53:** user enums with multiple Copy/owned payloads, recursive enum/Optional/Result
 patterns and owned String/named Optionals share one matcher with standard errors.
@@ -25,10 +31,9 @@ future acceptance. [SH-3 exit checklist](../docs/sh3-roadmap.md).
 **Status: SH-2 fixed point reached for the bootstrap subset (2026-11-23).**
 The compiler sources were rewritten into a *bootstrap dialect*: a strict
 subset of the stage0 language that the compiler itself implements (see
-[decision 20–24](../docs/decisions.md)). It is not yet the default compiler:
-stage0 accepts more of the language, including broader container/Optional
-compositions, remaining Map/Set forms and dynamic Send/Sync capability combinations.
-Bounded Channel operations are implemented by channels79 below.
+[decision 20–24](../docs/decisions.md)). Broader container/Optional compositions
+and remaining Map/Set forms retain the boundaries below. Bounded Channel operations and dynamic
+Send/Sync interface capabilities are implemented by channels79 and dyncaps80 below.
 Batch 49 adds a native ordinary `build`/`run` entrypoint in Yavo, using the
 already-installed locked backend and an embedded runtime header. Seven public
 system interfaces cover environment values, host identity, temporary directories,
@@ -37,8 +42,8 @@ file removal/identity and synchronous argv-based processes. Read-only
 inventory. The driver has no Yavo build cache and does not yet migrate cross
 targets or toolchain installation. Batch 50 adds independent first-error JSON
 checking with source snapshots, exact byte/scalar ranges and a pure Yavo SHA256
-module. Richer diagnostics and JSON build/run remain separate work. This closes one
-SH-3 entrypoint gap; it does not make selfhost the daily default.
+module. Richer diagnostics remain separate work; native JSON build/run is the
+next [driverjson81 increment](../docs/dyncaps80-next-driver.md).
 Batch 51 adds four nominal standard error enums and prelude Utf8Error, full
 Results from existing fallible calls, terminating named catches, error display
 and an initial standard-error payload matcher, unified with general patterns in batch 53. These values remain Copy while owned
@@ -742,7 +747,7 @@ diagnostic data and multi-error recovery remain future work.
 | Floats | `f64` and `f32`: decimal literals with `.digit` and/or an exponent (an integer literal takes the float type of its context or neighbour), `+ - * /`, unary minus, IEEE comparisons, `+= -= *= /=`, conversions `f64(x)`/`f32(x)`/`int(f)`/`i8(f)` (float to integer truncates and panics P-FLOAT-CONVERT when NaN or out of range), `min`/`max`/`abs`, `${x}` and `${x:.N}`, `std/math` (`sqrt floor ceil round pow`, `math.pi`, `math.e`), `s.parseFloat()` as `?f64`, floats in struct/enum fields, defaults, Vec, slices, parameters and returns; `%`, bit operations, mixed int/float operands and `f32` with `f64` are E0001, floats as Map keys, Set elements, `sort`/`contains` or `T: Ord` are E0501; same-precision `totalCmp` returns Ordering and supports float sorting through `sortBy` |
 | Closures | Closure literals `(a, b) => expr`, `(a: T) => { ... }` as the argument of `v.sortBy(...)`, `m.update(key, init, ...)` and `Heap.by`; typed or untyped parameters, expression or block bodies, read-only captures of outer locals (borrowed by sortBy/update, saved by Heap.by with Copy snapshots and owned moves); `sortBy` is a stable sort whose closure says whether `a` goes before `b`, including `a.totalCmp(b) == .Less`; `Map[K, int/bool/byte].update` for supported keys starts a missing key at `init` and then applies the closure; first-class stored/returned/passed-by-name closure values remain U0001; local and captured-name shadowing follow the separate rules below |
 | Comparison protocols | Explicit `Eq`/`Ord` on non-generic structs and enums, checked `eq`/`cmp` signatures, comparison operators, generic Eq/Ord function bounds and stable `Vec[T].sort()` for user Ord; `Self` in method parameter, result and local type annotations; builtin Ordering has `.Less`, `.Equal`, `.Greater`, equality, match and display; generic protocol declarations remain U0001 |
-| User interfaces | Nominal method sets on non-generic structs/enums, concrete Box erasure to `Box[I]`, readonly/inout/sink dynamic self, owned/inout arguments, borrowed/Box/Result returns, Vec/Optional/Map composition, container clone/drop, qualified public modules and ordinary generic `T: I` function bounds; dynamic Send/Sync capability combinations remain U0001 |
+| User interfaces | Nominal method sets on non-generic structs/enums, concrete Box erasure to `Box[I]` or capability-qualified dynamic Box, independent Send/Sync proofs and one-way capability erasure, readonly/inout/sink dynamic self, owned/inout arguments, borrowed/Box/Result returns, Vec/Optional/Map composition, container clone/drop, qualified public modules and ordinary generic `T: I` function bounds; complete capability identity and retained invariant boundaries are described under dyncaps80 |
 | Scoped threads | scope-owned thread records, named-function spawn, inferred linear Join, structural Send/Sync, scope-pinned borrowed arguments and whole output statement locking; the detailed retained thread boundaries are listed under threads78 |
 | Channels | Bounded `Channel[T]{cap: n}`, shared-handle clone, owned send/recv, idempotent close, inferred `SendError[T].Closed(value)` and FIFO queue cleanup; payloads must be Send and carry no borrows; detailed safety and Unit boundaries are listed under channels79 |
 | Results | User-function `T ! E` and complete Results from the ten supported fallible standard calls; contextual `ok(value)`/`err(error)`, implicit success wrapping, `try`, terminating `catch name { ... }`/`catch _ { ... }`; standard Error/Utf8Error and supported owned String/Vec/Map/Set/struct payloads, with cleanup on propagation |
@@ -1165,7 +1170,7 @@ historical copies are the complete-program targets. Contracts are in
 results are recorded in
 [the delivery index](../compiler/validation/shared77-delivery-2026-12-04.json).
 Rust stage0 and the runtime remain unchanged. Scoped threads are delivered in
-threads78 and Channel in channels79 below; dynamic Send/Sync capability combinations remain.
+threads78, Channel in channels79 and dynamic Send/Sync capabilities in dyncaps80 below.
 
 ### Scoped threads and structural capabilities (phase B batch 19, threads78)
 
@@ -1206,9 +1211,9 @@ remain U0001 when crossing a thread boundary, including nested Heap values.
 Mutable-reference arguments retain the frozen pre-capability U0001 check.
 Borrowed aggregate fields remain forbidden by their existing type rules;
 read-only references cannot be used to recover or move an exclusive reference.
-Generic Send/Sync bounds, Atomic, arbitrary method/closure/function-value spawn
-and dynamic interface capability suffixes remain outside this increment.
-Channel is delivered by channels79 below.
+Generic Send/Sync bounds, Atomic and arbitrary method/closure/function-value
+spawn remain outside this increment. Channel and dynamic interface capability
+suffixes, deferred by threads78, are delivered by channels79 and dyncaps80 below.
 
 Spawn loans are stored on the hidden scope owner and stay live until that
 scope ends, including after an explicit `join()`, across branches and through
@@ -1308,8 +1313,88 @@ claim to observe entry into a condition-variable wait. Final Core, source hashes
 the 11 original paths and 15 executions per compiler, allocation checks and
 platform results are recorded in
 [the delivery index](../compiler/validation/channels79-delivery-2026-12-04.json).
-Rust stage0 and the runtime remain unchanged. The next original-driven increment
-is [dynamic interface capabilities](../docs/channels79-next-dyncaps.md).
+Rust stage0 and the runtime remain unchanged. The planned
+[dynamic interface capabilities](../docs/channels79-next-dyncaps.md) follow-up
+is delivered by dyncaps80 below.
+
+### Dynamic interface capabilities (phase B batch 21, dyncaps80)
+
+`Box[I]`, `Box[I + Send]`, `Box[I + Sync]` and `Box[I + Send + Sync]` are four
+complete types. Suffix order and repeated flags normalize to the same identity;
+descriptions print Send before Sync. The interface remains nominal, including
+different public interfaces with the same name in different modules. Capability
+suffixes do not themselves require a `std/sync` import.
+
+The parser retains suffix tokens on the complete child TypeRef. Resolution first
+checks that the Box child is a non-applied interface, then accepts only Send and
+Sync. `Type.decl` remains the interface declaration index; `Type.caps` records
+independent Send=1 and Sync=2 bits. Type equality, generic instances, anonymous
+container slots, Id phantom types and inferred SendError payloads retain both
+parts. All four Dyn variants share the existing C descriptor and interface
+vtable; zero-capability source keeps its previous generated C. Distinct Optional,
+Result and generic instances still have their own wrapper identities and names.
+
+| Dynamic T | T:Send | T:Sync | Arc[T]:Send / Sync | Mutex[T], Channel[T]:Send / Sync |
+| --- | --- | --- | --- | --- |
+| `Box[I]` | no | no | no / no | no / no |
+| `Box[I + Send]` | yes | no | no / no | yes / yes |
+| `Box[I + Sync]` | no | yes | no / no | no / no |
+| `Box[I + Send + Sync]` | yes | yes | yes / yes | yes / yes |
+
+Concrete `Box[T]` erasure first requires T's explicit implementation of I. When
+capabilities are requested, a nested Heap retains U0001 for its erased comparator
+environment; otherwise Send is checked before Sync, producing E0701 or E0702
+when the corresponding proof is absent. The operand is evaluated once, and its
+owning pointer is transferred to the existing concrete vtable without changing
+runtime layout. Recursive capability visits distinguish the complete type and
+the requested capability. `Id[T]` retains full phantom identity while remaining
+a Send/Sync leaf independent of T.
+
+An existing dynamic value may erase capabilities only within the same interface:
+the requested set must be a subset of the source set. This changes its static
+type without allocating, retaining or duplicating ownership. Adding a capability,
+swapping Send for Sync or changing the interface remains E0001. Assignment,
+ordinary/sink arguments, returns and supported implicit Optional or successful
+Result wrapping use this fit; explicit `some(...)` retains exact payload typing.
+Container and reference types remain invariant: no Vec, Map, Optional, Ref or Arc
+conversion follows merely from an allowed conversion of their elements.
+
+Ordinary inout arguments also require exact complete types. An interface method's
+`inout self` accepts capability variants of that same interface because it mutates
+the erased object through the vtable, not the owning descriptor. Readonly and
+sink receiver projection preserve the original place, source loans and consumption
+restrictions. Existing borrowed-result lifetimes, moved-value diagnostics,
+dynamic indexed inout rejection and drop-aware container-clone limits remain.
+The same actual vtable releases the object exactly once after movement, implicit
+wrapping, channel transfer, early return or thread cleanup.
+
+The ordinary `tests/dyncaps80/` contract has 63 cases: 21 run, 39 reject and
+3 shared U0001 cases. The retained shared boundaries cover a direct borrow
+expression used for dynamic argument conversion, container clone when an
+interface implementation has user Drop, and nested Heap capability erasure.
+Generic Send/Sync bounds and the other separately documented thread and
+interface restrictions are not widened by these suffixes.
+
+Two additional hashed sources live in
+[tests/reference-backend-gaps.json](tests/reference-backend-gaps.json), outside
+those 63 ordinary dual-oracle contracts. Frozen stage0 accepts both sources but
+its C backend collides on Optional capability wrappers (`yv_opt_Dyn_Read`) and
+generic function specializations (`yv_fn_wrap__Dyn_Read`).
+[reference_backend_gaps.py](reference_backend_gaps.py) requires both frontends to
+accept the exact sources, verifies the reference C emission and declared C-name
+failure, and never executes a reference artifact. Selfhost's complete type slots
+avoid those collisions; its Debug and Release programs must match independently
+specified stdout and empty stderr with allocation checking. Native's
+[subset_core.py](../tools/ci/subset_core.py) invokes this separate gate after the
+ordinary corpus sweep and calibration. These backend gaps do not become artificial
+U0001 language restrictions or successful reference executions.
+
+Rust stage0 and runtime are unchanged. Final source, compiler, original-program,
+fixed-point and platform evidence is recorded in the
+[delivery index](../compiler/validation/dyncaps80-delivery-2026-12-04.json).
+The next increment is
+[native build/run frontend JSON diagnostics](../docs/dyncaps80-next-driver.md)
+(`driverjson81`), following the Rust-free daily-use route.
 
 ### Methods of generic structs (phase B batch 15, genericmethods74)
 
@@ -1526,8 +1611,9 @@ The stage0 receiver restrictions remain: dynamic inout calls through a Vec index
 are E0014, and mutation through a temporary `if let x = values.pop()` binding is
 U0001. A named writable Optional may instead provide a mutable pattern borrow.
 Ordinary methods of generic structs are provided by genericmethods74 above.
-Generic type protocol declarations, methods with their own type parameters,
-dynamic Send/Sync capability combinations such as `Box[I + Send]` remain U0001.
+Generic type protocol declarations and methods with their own type parameters
+remain U0001. At interface72 delivery, dynamic Send/Sync combinations such as
+`Box[I + Send]` also remained U0001; dyncaps80 above now implements those suffixes.
 
 The compact contract in `tests/interface72/` has eleven run cases, seventeen
 reject cases and one shared-unsupported clone case. It covers enum dispatch,
@@ -2324,7 +2410,7 @@ The principal remaining U0001 boundaries are:
 | Tuples and aggregate layout | Nested or borrowed/container/Optional tuple elements, owned named tuple elements, tuple fields/Result combinations and destructuring outside their admitted shapes; aggregate fields with Optional/Tuple/Result payloads retain their separate limits; Deque/Heap element and field ownership is supported |
 | Owning Optionals | Vec/Map/Set/borrowed-str/unit payloads and other compositions retain their separately documented boundaries; inferred named aliases of an existing owning payload and while-let over an existing owning Optional; Deque/Heap payload ownership follows collections73 |
 | Collections and callbacks | Deque/Heap APIs not provided by stage0, Heap clone/default and Deque default; first-class stored/returned/passed-by-name closure values, closures as arguments of anything but `sortBy`/`Map.update`/`Heap.by`, redeclaring an outer captured name inside a closure, and separately documented Map.update limits; saved Heap captures carrying borrows are E0307 |
-| Broader language | Other collection APIs, imports after other items, Result fields/nesting, direct standard Error/Utf8Error Vec/Optional/tuple storage, qualified standard-error payload construction, arrow catch, method-owned type parameters and static calls on generic owners, generic structs declaring protocols, payload-less enum Drop and dynamic Send/Sync capability combinations; scope/spawn/inferred Join and bounded Channel are supported with the boundaries above |
+| Broader language | Other collection APIs, imports after other items, Result fields/nesting, direct standard Error/Utf8Error Vec/Optional/tuple storage, qualified standard-error payload construction, arrow catch, method-owned type parameters and static calls on generic owners, generic structs declaring protocols and payload-less enum Drop; scope/spawn/inferred Join, bounded Channel and dynamic Send/Sync capabilities are supported with the boundaries above |
 | Text and numerics | Interpolation outside direct output/format arguments and format specifiers other than `:.N` on floats; integers, floats, radix literals, supported separators and Ordering/totalCmp are implemented; Ordering Ord retains the frozen-reference discrepancy described above |
 | Maps and Sets | Bool keys, Map values that carry borrows, `Map.update` on owned or float values, and inserting borrowed keys through stored exclusive-reference collection descriptors. String/str/integer/Id keys, generic key substitution, nonempty Map literals and mutable Map value iteration are supported; mutable Set iteration is E0103 |
 
@@ -2381,14 +2467,18 @@ generational Ids and complete Map/Set key identity. shared77 adds Rc/Arc ownersh
 Mutex/Guard operations and lexical lock cleanup. threads78 adds scope/spawn,
 inferred linear Join, structural Send/Sync and whole output statement locking.
 channels79 adds bounded Channel, inferred SendError and queue/result ownership.
+dyncaps80 adds complete dynamic Send/Sync identity, concrete capability proofs,
+one-way erasure and interface/thread/container combinations. The next increment,
+[driverjson81](../docs/dyncaps80-next-driver.md), adds frontend JSON diagnostics
+to native build/run while retaining opaque run arguments, source snapshots,
+output protection and the existing process/cleanup rules.
 Remaining work includes
 payload-less enum Drop and the separately documented container,
 Map/Set and reference boundaries. Method-owned
 type parameters, static calls on generic owners, generic type protocol
-declarations and dynamic Send/Sync capability combinations remain U0001.
-Select the next increment from the unchanged original programs and measure its
-actual acceptance gain, including any second blocker exposed after a first
-blocker is removed.
+declarations and generic Send/Sync bounds remain U0001. Prioritize subsequent
+increments by Rust-free agent usage and separately frozen contracts; unchanged
+original-program coverage remains a measurement alongside those requirements.
 
 String, owned named and container-valued Optionals are delivered. The unchanged
 r5/yavo-b/T02 CSV original using `?Vec[String]` is accepted; the final original

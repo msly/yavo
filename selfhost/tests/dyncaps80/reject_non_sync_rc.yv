@@ -1,0 +1,6 @@
+interface Read { fn value(self) -> int }
+struct Shared: Read {
+    item: Rc[int]
+    fn value(self) -> int { return 1 }
+}
+fn main() { let _value: Box[Read + Sync] = Box(Shared{item: Rc(1)}) }

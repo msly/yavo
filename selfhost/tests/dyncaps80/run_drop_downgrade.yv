@@ -1,0 +1,20 @@
+interface Read { fn value(self) -> int }
+struct Job: Read + Drop {
+    n: int
+    text: String
+    fn value(self) -> int { return self.n }
+    fn drop(inout self) { println("drop ${self.n}") }
+}
+
+fn erase(value: sink Box[Read + Send]) -> Box[Read] { return value }
+fn main() {
+    {
+        let both: Box[Read + Send + Sync] = Box(Job{n: 1, text: "one".toString()})
+        let send: Box[Read + Send] = both
+        let plain = erase(send)
+        println(plain.value())
+    }
+    var _optional: ?Box[Read + Sync] = Box(Job{n: 2, text: "two".toString()})
+    _optional = none
+    println("done")
+}

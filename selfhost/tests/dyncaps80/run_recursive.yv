@@ -1,0 +1,19 @@
+interface Read { fn value(self) -> int }
+struct Value: Read {
+    n: int
+    fn value(self) -> int { return self.n }
+}
+
+struct Node { value: Box[Read + Send + Sync], next: ?Box[Node] }
+fn worker(node: Arc[Node]) -> int {
+    var total = node.value.value()
+    if let next = node.next { total += next.value.value() }
+    return total
+}
+fn main() {
+    let head: Box[Read + Send + Sync] = Box(Value{n: 2})
+    let tail: Box[Read + Send + Sync] = Box(Value{n: 3})
+    let node = Arc(Node{value: head, next: Box(Node{value: tail})})
+    scope { let result = spawn worker(node)
+    println(result.join()) }
+}

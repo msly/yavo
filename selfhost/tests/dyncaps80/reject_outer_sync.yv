@@ -1,0 +1,11 @@
+interface Read { fn value(self) -> int }
+struct Value: Read {
+    n: int
+    fn value(self) -> int { return self.n }
+}
+struct Holder: Read {
+    item: Box[Read + Send]
+    fn value(self) -> int { return self.item.value() }
+}
+fn main() { let inner: Box[Read + Send] = Box(Value{n: 1})
+    let _value: Box[Read + Sync] = Box(Holder{item: inner}) }

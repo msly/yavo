@@ -32,9 +32,18 @@ def main():
     if result:
         return result
     analyzer = args.analyzer.resolve() if args.analyzer is not None else receipt["inputs"]["stage0"]["path"]
-    return subprocess.call([sys.executable, str(ROOT / "selfhost/calibrate_subset.py"),
-                            "--analyzer", str(analyzer), "--selfhost", str(compiler),
-                            "--json", str(args.bootstrap_output / "profile-calibration.json")], cwd=ROOT)
+    result = subprocess.call([sys.executable, str(ROOT / "selfhost/calibrate_subset.py"),
+                              "--analyzer", str(analyzer), "--selfhost", str(compiler),
+                              "--json", str(args.bootstrap_output / "profile-calibration.json")], cwd=ROOT)
+    if result:
+        return result
+    # Keep known reference C-backend defects separate from ordinary dual-compiler
+    # contracts. The gap gate requires the specific reference failure and runs
+    # the selfhost program against its independently frozen output in both modes.
+    return subprocess.call([sys.executable, str(ROOT / "selfhost/reference_backend_gaps.py"),
+                            "--stage0", receipt["inputs"]["stage0"]["path"],
+                            "--selfhost", str(compiler),
+                            "--json", str(args.bootstrap_output / "reference-backend-gaps.json")], cwd=ROOT)
 
 
 if __name__ == "__main__":

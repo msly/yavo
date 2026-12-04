@@ -1,0 +1,19 @@
+interface Read { fn value(self) -> int }
+struct Value: Read {
+    n: int
+    fn value(self) -> int { return self.n }
+}
+
+struct Holder { value: Box[Read + Send + Sync] }
+fn shared(value: Arc[Holder]) -> int { return value.value.value() }
+fn owned(value: sink Arc[Holder]) -> int { return value.value.value() }
+fn main() {
+    let value: Box[Read + Send + Sync] = Box(Value{n: 7})
+    let arc = Arc(Holder{value: value})
+    scope {
+        let a = spawn shared(arc)
+        let b = spawn owned(arc.clone())
+        println(a.join())
+        println(b.join())
+    }
+}

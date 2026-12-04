@@ -1,0 +1,24 @@
+use std/sync
+interface Read { fn value(self) -> int }
+struct Job: Read + Drop {
+    n: int
+    text: String
+    fn value(self) -> int { return self.n }
+    fn drop(inout self) { println("drop ${self.n}") }
+}
+
+fn main() {
+    {
+        let ch = Channel[Box[Read + Send]]{cap: 2}
+        ch.send(Box(Job{n: 1, text: "received".toString()})) catch _ { return }
+        ch.send(Box(Job{n: 2, text: "queued".toString()})) catch _ { return }
+        if let value = ch.recv() { println(value.value()) }
+        ch.close()
+        match ch.send(Box(Job{n: 3, text: "returned".toString()})) {
+            ok(_u) => println("unexpected")
+            err(.Closed(value)) => println(value.value())
+        }
+        println("queue")
+    }
+    println("done")
+}

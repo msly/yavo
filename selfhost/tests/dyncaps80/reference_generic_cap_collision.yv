@@ -1,0 +1,21 @@
+interface Read { fn value(self) -> int }
+struct Value: Read {
+    n: int
+    fn value(self) -> int { return self.n }
+}
+
+struct Holder[T] { item: T }
+fn keep[T](item: sink T) -> T { return item }
+fn wrap[T](item: sink T) -> Holder[T] { return Holder[T]{item: item} }
+fn main() {
+    let send: Box[Read + Send] = Box(Value{n: 2})
+    let sync: Box[Read + Sync] = Box(Value{n: 3})
+    let both: Box[Read + Sync + Send] = Box(Value{n: 4})
+    let kept_a = keep(send)
+    let a = wrap(kept_a)
+    let kept_b = keep(sync)
+    let b = wrap(kept_b)
+    let kept_c = keep(both)
+    let c = wrap(kept_c)
+    println("${a.item.value()} ${b.item.value()} ${c.item.value()}")
+}

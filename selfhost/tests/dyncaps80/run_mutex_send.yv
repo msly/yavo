@@ -1,0 +1,20 @@
+use std/sync
+interface Counter { fn value(self) -> int
+    fn bump(inout self) }
+struct Item: Counter {
+    n: int
+    fn value(self) -> int { return self.n }
+    fn bump(inout self) { self.n += 1 }
+}
+struct Holder { value: Box[Counter + Send] }
+fn worker(arc: sink Arc[Mutex[Holder]]) -> int {
+    with g = arc.lock() { g.value.bump()
+    return g.value.value() }
+}
+fn main() {
+    let value: Box[Counter + Send] = Box(Item{n: 2})
+    let arc = Arc(Mutex(Holder{value: value}))
+    scope { let result = spawn worker(arc.clone())
+    println(result.join()) }
+    with g = arc.lock() { println(g.value.value()) }
+}

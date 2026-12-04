@@ -1,0 +1,30 @@
+enum Failure { Missing }
+interface Counter {
+    fn value(self) -> int
+    fn add(inout self, text: sink String, out: inout int) -> int
+    fn part(self) -> Box[Counter + Send + Sync]
+    fn checked(self, good: bool) -> int ! Failure
+}
+struct Item: Counter {
+    n: int
+    fn value(self) -> int { return self.n }
+    fn add(inout self, text: sink String, out: inout int) -> int {
+        self.n += text.len()
+        out += self.n
+        return self.n
+    }
+    fn part(self) -> Box[Counter + Send + Sync] { return Box(Item{n: self.n + 1}) }
+    fn checked(self, good: bool) -> int ! Failure {
+        if good { return self.n }
+        return err(Failure.Missing)
+    }
+}
+fn main() {
+    var value: Box[Counter + Send + Sync] = Box(Item{n: 2})
+    var out = 10
+    println(value.add("abc".toString(), &out))
+    println(out)
+    let next: Box[Counter + Send] = value.part()
+    println(next.checked(true) catch _ => -1)
+    println(next.checked(false) catch _ => -1)
+}

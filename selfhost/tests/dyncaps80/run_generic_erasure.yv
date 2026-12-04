@@ -1,0 +1,9 @@
+interface Read { fn value(self) -> int }
+struct Value: Read {
+    n: int
+    fn value(self) -> int { return self.n }
+}
+
+fn erase[T: Read](value: sink T) -> Box[Read + Send] { return Box(value) }
+fn main() { let value = erase(Value{n: 6})
+    println(value.value()) }

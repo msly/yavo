@@ -1,0 +1,8 @@
+interface Read { fn value(self) -> int }
+struct Value: Read {
+    n: int
+    fn value(self) -> int { return self.n }
+}
+fn accept(_value: sink Map[String, Box[Read]]) {}
+fn main() { let value: Map[String, Box[Read + Send]] = [:]
+    accept(value) }

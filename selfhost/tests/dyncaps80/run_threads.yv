@@ -1,0 +1,29 @@
+interface Read { fn value(self) -> int }
+struct Value: Read {
+    n: int
+    fn value(self) -> int { return self.n }
+}
+struct SendOnly: Read {
+    item: Box[Read + Send]
+    fn value(self) -> int { return self.item.value() }
+}
+struct SyncOnly: Read {
+    item: Box[Read + Sync]
+    fn value(self) -> int { return self.item.value() }
+}
+
+fn owned(value: sink Box[Read + Send]) -> int { return value.value() }
+fn shared(value: Box[Read + Sync]) -> int { return value.value() }
+fn main() {
+    let sendInner: Box[Read + Send] = Box(Value{n: 4})
+    let syncInner: Box[Read + Sync] = Box(Value{n: 5})
+    let send: Box[Read + Send] = Box(SendOnly{item: sendInner})
+    let sync: Box[Read + Sync] = Box(SyncOnly{item: syncInner})
+    scope {
+        let a = spawn owned(send)
+        let b = spawn shared(sync)
+        println(a.join())
+        println(b.join())
+    }
+    println(sync.value())
+}

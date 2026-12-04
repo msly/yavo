@@ -1,0 +1,15 @@
+interface Read { fn value(self) -> int }
+struct Value: Read {
+    n: int
+    fn value(self) -> int { return self.n }
+}
+
+fn concrete() -> ?Box[Read + Send] { return Box(Value{n: 2}) }
+fn lower(value: sink Box[Read + Send + Sync]) -> ?Box[Read + Send] { return value }
+fn main() {
+    let a = concrete()
+    if let value = a { println(value.value()) }
+    let both: Box[Read + Send + Sync] = Box(Value{n: 3})
+    let b = lower(both)
+    if let value = b { println(value.value()) }
+}

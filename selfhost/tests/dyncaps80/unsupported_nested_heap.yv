@@ -1,0 +1,6 @@
+use std/collections
+interface Read { fn value(self) -> int }
+struct Saved: Read { items: Heap[int]
+    fn value(self) -> int { return 1 } }
+fn convert(items: sink Heap[int]) -> Box[Read + Send] { return Box(Saved{items: items}) }
+fn main() {}

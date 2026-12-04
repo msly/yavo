@@ -1,0 +1,5 @@
+pub interface Read { fn value(self) -> int }
+pub struct Item: Read {
+    fn value(self) -> int { return 2 }
+}
+pub fn make() -> Box[Read + Send + Sync] { return Box(Item{}) }

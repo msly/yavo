@@ -1,0 +1,9 @@
+interface Read { fn value(self) -> int }
+struct Value: Read {
+    n: int
+    fn value(self) -> int { return self.n }
+}
+struct Holder[T] { item: T }
+fn accept(_value: sink Holder[Box[Read]]) {}
+fn main() { let value: Box[Read + Send] = Box(Value{n: 1})
+    accept(Holder[Box[Read + Send]]{item: value}) }

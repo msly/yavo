@@ -59,6 +59,10 @@ pub struct TypeRef {
     key: int = 0
     // Non-scalar Map keys retain their complete child syntax.
     keyChild: int = -1
+    // Capability suffix names in Program.lists. Resolution checks the interface
+    // base before interpreting these names, preserving the frozen diagnostics.
+    capStart: int = 0
+    capCount: int = 0
 }
 
 // Tuple members index Program.tupleAtoms. Container and reference children index

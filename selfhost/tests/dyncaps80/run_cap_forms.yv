@@ -1,0 +1,16 @@
+interface Read { fn value(self) -> int }
+struct Value: Read {
+    n: int
+    fn value(self) -> int { return self.n }
+}
+
+fn main() {
+    let a: Box[Read] = Box(Value{n: 1})
+    let b: Box[Read + Send] = Box(Value{n: 2})
+    let c: Box[Read + Sync] = Box(Value{n: 3})
+    let d: Box[Read + Send + Sync] = Box(Value{n: 4})
+    let e: Box[Read + Sync + Send + Sync + Send] = Box(Value{n: 5})
+    println("${a.value()} ${b.value()} ${c.value()} ${d.value()} ${e.value()}")
+    let normalized: Box[Read + Send + Sync] = e
+    println(normalized.value())
+}

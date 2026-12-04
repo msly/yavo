@@ -1,10 +1,10 @@
-# Yavo 交接文档（2026-12-04，阶段 B 第二十批：有界 Channel 与拥有值传递）
+# Yavo 交接文档（2026-12-04，阶段 B 第二十一批：动态接口 Send/Sync 能力）
 
-**最新交付：** `channels79` 已接通有界 Channel、推断 SendError 与队列/结果析构；原稿接受390/394（独立源码/模块图222/224）。本机Core 151/151、辅助13/13、固定点及校准927/0/3通过，Rust-free种子current。实现提交 `1f5791e` 已推送，[CI 47260657056](https://github.com/msly/yavo/actions/runs/47260657056) 三平台 Seed 与 Native 全通过，共 7 项成功、4 项按策略跳过；详见第57节及[交付证据](compiler/validation/channels79-delivery-2026-12-04.json)。第56、55节保留前批记录。
+**最新交付：** `dyncaps80` 已接通动态接口 Send/Sync 完整身份、具体 Box 能力检查与单向擦除；固定原稿接受394/394（独立源码/模块图224/224）。本机Core150/150、辅助13/13、固定点、校准948/0/3及两项独立参考后端缺口门通过，Rust-free种子current。实现待提交推送，CI结果随后回填；详见第58节及[交付证据](compiler/validation/dyncaps80-delivery-2026-12-04.json)。第57、56节保留前批记录。
 
 **2026-12-02 路线调整（先读第36节）：** 目标是摆脱 Rust 依赖。不再等 selfhost 追平 stage0 全部语义才接替（原 SH-3），改为：C 种子 + 锁定 Zig 即可构建编译器（`python3 tools/seed/seed.py build`，见 selfhost/seed/README.md），Rust stage0 冻结为对照裁判，之后在 Yavo 里扩充语言。“比 Rust 便宜”不再是目标。下面第1、10节及 docs/sh3-roadmap.md 中的 SH-3 计划、批次编号和覆盖率目标仅作历史记录；决定见 docs/decisions.md 第十一节。
 
-给下一个会话：先读第57节（最新状态）、第36节（当前路线）和 selfhost/seed/README.md；第2节保留环境信息，第1、35节及历史交付按需查阅。
+给下一个会话：先读第58节（最新状态）、第36节（当前路线）和 selfhost/seed/README.md；第2节保留环境信息，第1、35节及历史交付按需查阅。
 
 ## 1. 一句话状态
 
@@ -1021,3 +1021,23 @@ YAVO_UPDATE_BASELINE=1 cargo test --locked --offline --test conformance   # 有�
 **提交与 CI。** 实现提交 `1f5791e18470c82a64c018da9522086f5cb6b099` 已推送。[CI 47260657056](https://github.com/msly/yavo/actions/runs/47260657056) 绑定该提交，最终 **success**：Validation tier、Linux/macOS/Windows 三个 Seed bootstrap 与三个 Native 共 **7 项成功**；独立 ASan/UBSan、配对性能、agent evaluation preparation、第五轮实验归档共 **4 项按策略跳过**。三平台新种子均已复现。
 
 **下一批。** 剩余 **4路径/2份不同源码**，首错均为动态接口 Send/Sync 后缀。接 dyncaps80：能力属于擦除后的完整类型，具体 Box 构造验证、能力单向擦除、虚调用与单次释放及 Arc/Mutex/Channel 组合。目标 run_safety_combinations 与三份 T-P2p；见[实施计划](docs/channels79-next-dyncaps.md)和[本批证据](compiler/validation/channels79-delivery-2026-12-04.json)。
+
+## 58. 阶段 B 第二十一批：动态接口 Send/Sync 能力（2026-12-04）
+
+批次标签 `dyncaps80`。接通 `Box[I + Send]`、`Box[I + Sync]`、`Box[I + Send + Sync]` 的解析、完整类型身份、具体 Box 转换、能力单向擦除与并发组合。后缀顺序和重复项规范化；Rust stage0 与 runtime 未修改。[交付证据](compiler/validation/dyncaps80-delivery-2026-12-04.json)。
+
+**类型与运行表示。** `Type.caps` 保存 Send/Sync 位，参与相等、描述、子类型注册、泛型实例和递归能力证明；`Type.decl` 保留基接口，动态值 C 表示、虚表和 drop/clone 槽继续共用。具体 Box 转换先检查实现关系，再独立检查 Send（E0701）和 Sync（E0702）；已有嵌套 Heap 保留 U0001。同一接口只允许减少能力，原有 root/owner/loan/origin 随值保留，擦除不增加分配或引用计数。
+
+**组合与边界。** 普通参数及 Arc/引用投影可按目标擦除能力；裸 Dyn 可以先擦除、再隐式包装 Optional。已有 Optional/Vec/Map/Ref 及普通 inout 保持完整类型不变性，显式 some 仍要求载荷身份已经正确。虚方法的 inout self 共用基接口槽，只修改具体对象。Arc 要求 Send+Sync，Mutex/Channel 的能力沿各自载荷 Send 规则；借用来源与单次释放复用既有机制。
+
+**普通合同与参考后端缺口。** 新增 **63：运行21、拒绝39、共同 U0001 3**；冻结 stage0 与候选最终校准均63/63。旧2159条预期及2476个fixture文件不变，主清单2222，无旧边界晋升。另有两项独立正例：不同能力的 Optional 同时出现，以及不同能力的泛型实例同时出现。冻结 stage0 check/emit 成功但 C 名称丢失能力身份，分别出现 `yv_opt_Dyn_Read` 重定义和 `yv_fn_wrap__Dyn_Read` 返回类型冲突；从未执行其失败产物。
+
+两项缺口使用单列 manifest 和 `reference_backend_gaps.py`：先锁定源 SHA、具体 C 诊断与退出4，再验证 selfhost Debug/Release 的独立 stdout、stderr、退出码及分配检查，共 **2/2、4次执行**；诊断错误与源 SHA 错误两个负控被拒绝。门已接入 `subset_core.py`，三平台 Native 均须执行。Sweep 步骤补齐与安装步骤一致的 YAVO_HOME/YAVO_CACHE_DIR，使新增真实构建找到锁定 Zig；编译器和本机 Core 的84项冻结输入未变。
+
+**最终本机验证。** Core **150/150**、辅助 **13/13**，C/二进制固定点通过；完整校准 **948/0/3**，种子更新、Rust-free固定点与 seed check current。stage2 C **2,687,587 B**、二进制 **1,354,656 B**。使用既有Core分层，legacy batch=58与Full升级规则不变；未追加本机性能采样，Rust回归由必需CI执行。
+
+**完整原稿。** 最终stage2对 **622** 份冻结原稿差分，此前接受的 **390** 份退出码、诊断和生成C字节不变，零回归、零子集越界、零异常退出。新增 **4路径/2份不同源码**：`compiler/tests/p0/run_safety_combinations.yv` 及三个历史位置的 `T-P2p.yv`。全部由冻结stage0和最终stage2分别Release构建运行，各4次执行，与冻结输出一致并通过分配检查。接受覆盖 **390→394/394**，独立源码/模块图 **222→224/224**，该冻结接受集合的剩余首错为0；5个拒绝原稿首诊断变化保留在差分记录。
+
+**提交与 CI。** 本机门禁已完成，实现提交与三平台 CI 结果在推送后回填。
+
+**下一批。** 第22批 `driverjson81` 接原生 `build/run --json` 与 `--json-diagnostics`，复用check的首错、不可变源码身份和现有输出保护/清理。冻结参考及旧selfhost的8个小探针已核实：JSON位于stdout前缀，run随后追加程序原始stdout，最终退出码仍反映后端/程序结果；保留现有 `--` 参数透传。见[实施计划](docs/dyncaps80-next-driver.md)。394/394是固定原稿接受集合的覆盖，CLI与保留语义边界继续按实际代理阻塞和独立合同排程；历史首编率、修复次数与实验评分不改写。

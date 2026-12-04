@@ -1,0 +1,15 @@
+interface Task { fn run(sink self, suffix: sink String) -> String }
+struct Job: Task + Drop {
+    n: int
+    text: String
+    fn run(sink self, suffix: sink String) -> String { return format("${self.text}:${suffix}") }
+    fn drop(inout self) { println("drop ${self.n}") }
+}
+fn consume(value: sink Box[Task + Send]) { println(value.run("arg".toString())) }
+fn main() {
+    let first: Box[Task + Send + Sync] = Box(Job{n: 1, text: "one".toString()})
+    println(first.run("done".toString()))
+    let second: Box[Task + Send + Sync] = Box(Job{n: 2, text: "two".toString()})
+    consume(second)
+    println("end")
+}

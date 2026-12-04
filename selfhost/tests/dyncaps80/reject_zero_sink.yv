@@ -1,0 +1,8 @@
+interface Read { fn value(self) -> int }
+struct Value: Read {
+    n: int
+    fn value(self) -> int { return self.n }
+}
+fn worker(_value: sink Box[Read]) {}
+fn main() { let value: Box[Read] = Box(Value{n: 1})
+    scope { spawn worker(value) } }

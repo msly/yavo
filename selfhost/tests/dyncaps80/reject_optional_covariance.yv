@@ -1,0 +1,8 @@
+interface Read { fn value(self) -> int }
+struct Value: Read {
+    n: int
+    fn value(self) -> int { return self.n }
+}
+fn accept(_value: sink ?Box[Read]) {}
+fn main() { let value: ?Box[Read + Send] = none
+    accept(value) }

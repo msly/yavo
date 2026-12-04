@@ -120,6 +120,16 @@ Channel构造与clone/send/recv/close、推断SendError、队列/错误/Optional
 
 两轮T10执行冻结公开输入、空输入和全非法输入；未重跑完整24份提交、未改写历史公开/隐藏判分，无新活受试者。剩余4路径/2份不同源码均为动态接口能力，下一批见[dyncaps80计划](channels79-next-dyncaps.md)。
 
+## 阶段 B 第二十一批：动态接口 Send/Sync 能力（dyncaps80，2026-12-04）
+
+动态接口的Send/Sync进入完整类型身份，具体Box转换分别检查两种能力，同一接口只允许减少能力；运行表示、虚表与drop槽仍复用基接口。Optional/容器/普通inout保持完整身份，借用与拥有权元数据不因擦除丢失。新增63项普通合同（21运行、39拒绝、3共同U0001），两端最终校准63/63；旧2159项预期及2476个fixture文件不变，主清单2222。Rust stage0/runtime未修改。
+
+两项合法能力组合暴露冻结stage0的Optional和泛型C命名冲突；check/emit可过，build在指定C符号处退出4，失败产物从未运行。独立门固定源SHA与窄诊断，再检查selfhost两种模式的输出和分配，共2/2、4次执行；源SHA与诊断负控均拒绝。该门随subset_core进入三平台Native，普通双端合同口径保持不变。
+
+最终Core150/150、辅助13/13、固定点、校准948/0/3和种子current通过。622原稿差分零回归，此前390份的退出码、诊断及C字节不变；run_safety_combinations及三个T-P2p路径均完成冻结stage0/最终stage2各4次Release运行与分配检查。固定接受集合覆盖390→394/394，独立源码/模块图222→224/224，剩余首错0。三平台CI将随实现提交运行；[交付证据](../compiler/validation/dyncaps80-delivery-2026-12-04.json)。
+
+本批没有新活受试者，未重跑完整固定24份提交，不改写历史首编、公开/隐藏评分或修复次数。下一批转向日常Rust-free代理入口的[driverjson81结构化build/run诊断](dyncaps80-next-driver.md)；其8项小探针已核实JSON前缀、程序原始流、失败副作用与参数透传，固定原稿覆盖不代替这些CLI合同。
+
 ## 诊断质量发现
 
 被拒时第一条诊断是否点名了具体构造，直接决定 agent 能否一轮修好：

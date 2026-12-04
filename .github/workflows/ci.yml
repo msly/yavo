@@ -193,6 +193,9 @@ jobs:
           YAVO_CACHE_DIR: ${{ runner.temp }}/yavo-cache
         run: ${{ matrix.python }} selfhost/bootstrap.py --tier ${{ needs.plan.outputs.tier }} --baseline ${{ needs.plan.outputs.baseline }}
       - name: Sweep the original corpus with the final selfhost compiler
+        env:
+          YAVO_HOME: ${{ runner.temp }}/yavo-home
+          YAVO_CACHE_DIR: ${{ runner.temp }}/yavo-cache
         run: ${{ matrix.python }} tools/ci/subset_core.py --bootstrap-output compiler/target/ci/selfhost
       - name: Record self-compilation timing, memory and generated sizes
         run: ${{ matrix.python }} tools/ci/selfhost_metrics.py --bootstrap-output compiler/target/ci/selfhost

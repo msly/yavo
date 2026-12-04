@@ -1,0 +1,11 @@
+interface Read { fn value(self) -> int }
+struct Value: Read {
+    n: int
+    fn value(self) -> int { return self.n }
+}
+struct Holder { item: Box[Read + Send] }
+enum Choice { One(value: Holder), Empty }
+fn worker(_value: Arc[Choice]) {}
+fn main() { let item: Box[Read + Send] = Box(Value{n: 1})
+    let value = Arc(Choice.One(Holder{item: item}))
+    scope { spawn worker(value) } }

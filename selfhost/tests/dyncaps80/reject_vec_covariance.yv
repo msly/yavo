@@ -1,0 +1,8 @@
+interface Read { fn value(self) -> int }
+struct Value: Read {
+    n: int
+    fn value(self) -> int { return self.n }
+}
+fn accept(_values: sink Vec[Box[Read]]) {}
+fn main() { let values: Vec[Box[Read + Send]] = []
+    accept(values) }

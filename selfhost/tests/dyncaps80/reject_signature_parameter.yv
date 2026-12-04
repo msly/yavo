@@ -1,0 +1,8 @@
+interface Read { fn value(self) -> int }
+struct Value: Read {
+    n: int
+    fn value(self) -> int { return self.n }
+}
+interface Use { fn apply(self, value: sink Box[Read + Send]) }
+struct Wrong: Use { fn apply(self, _value: sink Box[Read]) {} }
+fn main() {}

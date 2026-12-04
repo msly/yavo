@@ -1,0 +1,7 @@
+interface Read { fn value(self) -> int }
+struct Shared: Read {
+    item: Rc[int]
+    fn value(self) -> int { return 1 }
+}
+fn erase[T: Read](value: sink T) -> Box[Read + Send] { return Box(value) }
+fn main() { let _value = erase(Shared{item: Rc(1)}) }

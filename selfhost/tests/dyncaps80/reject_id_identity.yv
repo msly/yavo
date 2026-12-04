@@ -1,0 +1,11 @@
+interface Read { fn value(self) -> int }
+struct Value: Read {
+    n: int
+    fn value(self) -> int { return self.n }
+}
+fn accept(_id: Id[Box[Read + Send]]) {}
+fn main() {
+    var arena = Arena[Box[Read + Sync]]{}
+    let item: Box[Read + Sync] = Box(Value{n: 1})
+    accept(arena.add(item))
+}

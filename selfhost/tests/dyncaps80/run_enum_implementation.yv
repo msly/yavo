@@ -1,0 +1,16 @@
+interface Read { fn value(self) -> int }
+enum Choice: Read {
+    Low
+    High(n: int)
+    fn value(self) -> int {
+        var result = 0
+        match self { .Low => result = 1
+            .High(n) => result = n }
+        return result
+    }
+}
+fn main() {
+    let a: Box[Read + Send] = Box(Choice.Low)
+    let b: Box[Read + Sync] = Box(Choice.High(n: 5))
+    println("${a.value()} ${b.value()}")
+}

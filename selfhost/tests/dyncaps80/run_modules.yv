@@ -1,0 +1,7 @@
+use dyncaps80_left
+use dyncaps80_right
+fn main() {
+    let a: Box[dyncaps80_left.Read + Send] = dyncaps80_left.make()
+    let b: Box[dyncaps80_right.Read + Sync] = dyncaps80_right.make()
+    println("${a.value()} ${b.value()}")
+}

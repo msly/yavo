@@ -1,0 +1,10 @@
+use std/sync
+interface Read { fn value(self) -> int }
+struct Value: Read {
+    n: int
+    fn value(self) -> int { return self.n }
+}
+fn worker(_value: sink Mutex[Box[Read + Sync]]) {}
+fn main() { let item: Box[Read + Sync] = Box(Value{n: 1})
+    let value = Mutex(item)
+    scope { spawn worker(value) } }

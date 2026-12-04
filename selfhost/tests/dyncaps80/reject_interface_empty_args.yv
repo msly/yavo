@@ -1,0 +1,4 @@
+interface Read { fn value(self) -> int }
+struct Value: Read { n: int
+    fn value(self) -> int { return self.n } }
+fn main() { let _value: Box[Read[] + Send] = Box(Value{n: 1}) }

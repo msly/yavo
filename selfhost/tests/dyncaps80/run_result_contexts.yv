@@ -1,0 +1,23 @@
+interface Read { fn value(self) -> int }
+struct Value: Read {
+    n: int
+    fn value(self) -> int { return self.n }
+}
+
+enum Failure { Missing }
+fn implicit() -> Box[Read + Send] ! Failure { return Box(Value{n: 2}) }
+fn explicit() -> Box[Read + Send] ! Failure { return ok(Box(Value{n: 3})) }
+fn lower(value: sink Box[Read + Send + Sync]) -> Box[Read + Send] ! Failure { return ok(value) }
+fn failure() -> int ! Box[Read + Send] { return err(Box(Value{n: 8})) }
+fn checkFailure() {
+    let _n = failure() catch e { println(e.value())
+    return }
+}
+fn main() {
+    let a = implicit() catch _ { return }
+    let b = explicit() catch _ { return }
+    let both: Box[Read + Send + Sync] = Box(Value{n: 4})
+    let c = lower(both) catch _ { return }
+    println("${a.value()} ${b.value()} ${c.value()}")
+    checkFailure()
+}

@@ -1,0 +1,18 @@
+interface Read { fn value(self) -> int }
+struct Job: Read + Drop {
+    n: int
+    text: String
+    fn value(self) -> int { return self.n }
+    fn drop(inout self) { println("drop ${self.n}") }
+}
+
+fn make(n: int) -> Box[Read + Send] { return Box(Job{n: n, text: "worker".toString()}) }
+fn main() {
+    scope {
+        let a = spawn make(1)
+        let _b = spawn make(2)
+        let value: Box[Read] = a.join()
+        println(value.value())
+    }
+    println("done")
+}

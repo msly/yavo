@@ -1,0 +1,24 @@
+{
+  "schema": "yavo-reference-backend-gaps/1",
+  "description": "Safe selfhost executions with independently specified stdout; the frozen reference checker accepts each exact source but its C backend has a narrow verified name collision. These are separate from dual-oracle language contracts.",
+  "cases": [
+    {
+      "id": "dyncaps80_reference_optional_cap_collision",
+      "file": "dyncaps80/reference_optional_cap_collision.yv",
+      "stdout": "2\n3\n4\n",
+      "source_sha256": "97218ed7f22ebb7b631f14dc78937f66d8305219b28a6f41284c500019dd9ef2",
+      "reason": "Frozen compiler accepts both Optional capability identities but emits duplicate C type/drop/clone names. Selfhost uses distinct complete type registrations.",
+      "stderr": "",
+      "stage0_build_error": "redefinition of 'yv_opt_Dyn_Read'"
+    },
+    {
+      "id": "dyncaps80_reference_generic_cap_collision",
+      "file": "dyncaps80/reference_generic_cap_collision.yv",
+      "stdout": "2 3 4\n",
+      "source_sha256": "1025377e249af1aefaec0334a90543f969b6e28c027d3fc9ef071f25c334c427",
+      "reason": "Frozen generic function C names omit capability identity, causing conflicting wrap returns and duplicate keep/wrap definitions.",
+      "stderr": "",
+      "stage0_build_error": "conflicting types for 'yv_fn_wrap__Dyn_Read'"
+    }
+  ]
+}

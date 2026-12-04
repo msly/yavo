@@ -1,6 +1,6 @@
 # Yavo — Agent-first systems language
 
-Yavo is a systems-language prototype for coding agents: ownership and deterministic destruction without a tracing GC, a Rust frontend, a C17 backend, and a pinned `zig cc` toolchain. The main P0–P3 language paths are implemented; **full v1 acceptance and lower agent delivery cost than Rust remain unproven**.
+Yavo is a systems-language prototype for coding agents: ownership and deterministic destruction without a tracing GC, a Yavo-written compiler, a C17 backend, and a pinned `zig cc` toolchain. The main P0–P3 language paths are implemented; **full v1 acceptance and lower agent delivery cost than Rust remain unproven**.
 
 **Bootstrap-subset self-hosting is complete (2026-11-23).** The
 [Yavo-written compiler](selfhost/README.md) compiles its own complete source
@@ -15,6 +15,12 @@ compiler builds without Rust from a committed C [seed](selfhost/seed/README.md) 
 pinned Zig: `python3 tools/seed/seed.py build`. The Rust stage0 is frozen as a behavioral
 reference; new language features are implemented in Yavo ([HANDOFF.md](HANDOFF.md) section 36,
 [decisions 29–33](docs/decisions.md)). The older SH-3 plan below is kept as history.
+
+**Phase B batch 21, dyncaps80 (2026-12-04):** dynamic interface Send/Sync
+capabilities bring the fixed original acceptance set to **394/394 paths,
+224/224 distinct source/module graphs**, with no change to the previous 390
+accepted programs' diagnostics or generated C. [Delivery evidence](compiler/validation/dyncaps80-delivery-2026-12-04.json).
+The next increment adds [frontend JSON diagnostics to native build/run](docs/dyncaps80-next-driver.md).
 
 **Previous goal: daily compiler replacement after practical CLI acceptance.**
 Rust stage0 remains the daily compiler and supports substantially more of the
