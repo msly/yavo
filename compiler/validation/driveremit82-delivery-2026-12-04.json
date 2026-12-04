@@ -1,0 +1,1479 @@
+{
+  "local_evidence_storage": {
+    "manifest": {
+      "path": "compiler/target/driveremit82/historic-archives.json",
+      "bytes": 809,
+      "sha256": "e8eaf7578b4bd5a8d390df93b84f8367c12fac5633a2bd7f8da78b6fe46be202"
+    },
+    "archives": [
+      {
+        "completed_run": "compiler/target/ci/dyncaps80/run-yyhlqfeh",
+        "archive": "compiler/target/ci/dyncaps80/run-yyhlqfeh/programs.tar.zst",
+        "original_bytes": 730323285,
+        "archive_bytes": 213167965,
+        "files": 686,
+        "sha256": "f7fc0ef6e8f254fcc2aa410a67ba260324768fbefc71b82b894a4e8ea9e3a4a8",
+        "all_members_verified": true,
+        "restore": "tar --zstd -xf programs.tar.zst"
+      },
+      {
+        "completed_run": "compiler/target/ci/driverjson81/run-vdwa8mde",
+        "archive": "compiler/target/ci/driverjson81/run-vdwa8mde/programs.tar.zst",
+        "original_bytes": 557481792,
+        "archive_bytes": 162695340,
+        "files": 497,
+        "sha256": "b3e85bf8cdb9594137ba6c19875ccaf6765351b9389b8e43ecc625108d79275c",
+        "all_members_verified": true,
+        "restore": "tar --zstd -xf programs.tar.zst"
+      }
+    ]
+  },
+  "schema": "yavo-stage-b-delivery/1",
+  "batch": "driveremit82",
+  "stage_b_batch": 23,
+  "date": "2026-12-04",
+  "date_timezone": "Asia/Shanghai",
+  "baseline_commit": "7b04631fda722602c690e6bbb4f31721ed6baf3a",
+  "implementation_commit": "c8e91877c441b80e616eab936e4136980df1f384",
+  "qualified_commit": "c8e91877c441b80e616eab936e4136980df1f384",
+  "local_status": "passed",
+  "ci": {
+    "status": "completed",
+    "conclusion": "success",
+    "run_id": 47301226041,
+    "url": "https://github.com/msly/yavo/actions/runs/47301226041",
+    "head_sha": "c8e91877c441b80e616eab936e4136980df1f384",
+    "job_counts": {
+      "success": 7,
+      "skipped": 4
+    },
+    "created_at": "2026-12-04T08:51:41Z",
+    "updated_at": "2026-12-04T09:11:36Z",
+    "jobs": [
+      {
+        "id": 144932976647,
+        "name": "Validation tier",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/msly/yavo/actions/runs/47301226041/job/144932976647"
+      },
+      {
+        "id": 144932976913,
+        "name": "Seed bootstrap macOS arm64",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/msly/yavo/actions/runs/47301226041/job/144932976913"
+      },
+      {
+        "id": 144932976958,
+        "name": "Seed bootstrap Linux x86_64",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/msly/yavo/actions/runs/47301226041/job/144932976958"
+      },
+      {
+        "id": 144932977242,
+        "name": "Seed bootstrap Windows x86_64",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/msly/yavo/actions/runs/47301226041/job/144932977242"
+      },
+      {
+        "id": 144933143126,
+        "name": "Native macOS arm64",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/msly/yavo/actions/runs/47301226041/job/144933143126"
+      },
+      {
+        "id": 144933143133,
+        "name": "Native Linux x86_64",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/msly/yavo/actions/runs/47301226041/job/144933143133"
+      },
+      {
+        "id": 144933143138,
+        "name": "Native Windows x86_64",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/msly/yavo/actions/runs/47301226041/job/144933143138"
+      },
+      {
+        "id": 144933145795,
+        "name": "Independent Linux ASan and UBSan",
+        "status": "completed",
+        "conclusion": "skipped",
+        "html_url": "https://github.com/msly/yavo/actions/runs/47301226041/job/144933145795"
+      },
+      {
+        "id": 144933146403,
+        "name": "Round-five experiment evidence",
+        "status": "completed",
+        "conclusion": "skipped",
+        "html_url": "https://github.com/msly/yavo/actions/runs/47301226041/job/144933146403"
+      },
+      {
+        "id": 144933146649,
+        "name": "Isolated paired performance",
+        "status": "completed",
+        "conclusion": "skipped",
+        "html_url": "https://github.com/msly/yavo/actions/runs/47301226041/job/144933146649"
+      },
+      {
+        "id": 144933146803,
+        "name": "Agent evaluation preparation",
+        "status": "completed",
+        "conclusion": "skipped",
+        "html_url": "https://github.com/msly/yavo/actions/runs/47301226041/job/144933146803"
+      }
+    ],
+    "native_required_steps": [
+      {
+        "job": "Native Linux x86_64",
+        "job_id": 144933143133,
+        "required_steps_passed": [
+          "Build compiler and install the locked Zig toolchain",
+          "Check the complete blocker-analysis contract",
+          "Check current borrow and reference regressions",
+          "Build and validate the Yavo-written subset frontend",
+          "Sweep the original corpus with the final selfhost compiler",
+          "Validate ordinary selfhost build and run",
+          "Validate selfhost structured diagnostics",
+          "Validate native build and run JSON diagnostics",
+          "Validate check C export",
+          "Package ordinary driver evidence",
+          "Package selfhost structured diagnostic evidence",
+          "Package native JSON driver evidence",
+          "Package check C export evidence"
+        ],
+        "full_debug_release_step": "skipped",
+        "formal_cli_inventory_enforced_by_passing_steps": {
+          "driver": 114,
+          "diagnostics": 372,
+          "native-json": 122,
+          "check-export": 110
+        }
+      },
+      {
+        "job": "Native macOS arm64",
+        "job_id": 144933143126,
+        "required_steps_passed": [
+          "Build compiler and install the locked Zig toolchain",
+          "Check the complete blocker-analysis contract",
+          "Check current borrow and reference regressions",
+          "Build and validate the Yavo-written subset frontend",
+          "Sweep the original corpus with the final selfhost compiler",
+          "Validate ordinary selfhost build and run",
+          "Validate selfhost structured diagnostics",
+          "Validate native build and run JSON diagnostics",
+          "Validate check C export",
+          "Package ordinary driver evidence",
+          "Package selfhost structured diagnostic evidence",
+          "Package native JSON driver evidence",
+          "Package check C export evidence"
+        ],
+        "full_debug_release_step": "skipped",
+        "formal_cli_inventory_enforced_by_passing_steps": {
+          "driver": 114,
+          "diagnostics": 372,
+          "native-json": 122,
+          "check-export": 110
+        }
+      },
+      {
+        "job": "Native Windows x86_64",
+        "job_id": 144933143138,
+        "required_steps_passed": [
+          "Build compiler and install the locked Zig toolchain",
+          "Check the complete blocker-analysis contract",
+          "Check current borrow and reference regressions",
+          "Build and validate the Yavo-written subset frontend",
+          "Sweep the original corpus with the final selfhost compiler",
+          "Validate ordinary selfhost build and run",
+          "Validate selfhost structured diagnostics",
+          "Validate native build and run JSON diagnostics",
+          "Validate check C export",
+          "Package ordinary driver evidence",
+          "Package selfhost structured diagnostic evidence",
+          "Package native JSON driver evidence",
+          "Package check C export evidence"
+        ],
+        "full_debug_release_step": "skipped",
+        "formal_cli_inventory_enforced_by_passing_steps": {
+          "driver": 108,
+          "diagnostics": 356,
+          "native-json": 112,
+          "check-export": 98
+        }
+      }
+    ],
+    "seed_required_steps": [
+      {
+        "job": "Seed bootstrap Linux x86_64",
+        "job_id": 144932976958,
+        "required_steps_passed": [
+          "Check seed tooling and that the seed matches the sources",
+          "Rebuild the compiler from the seed and require the fixed point",
+          "Preserve the seed receipt"
+        ]
+      },
+      {
+        "job": "Seed bootstrap macOS arm64",
+        "job_id": 144932976913,
+        "required_steps_passed": [
+          "Check seed tooling and that the seed matches the sources",
+          "Rebuild the compiler from the seed and require the fixed point",
+          "Preserve the seed receipt"
+        ]
+      },
+      {
+        "job": "Seed bootstrap Windows x86_64",
+        "job_id": 144932977242,
+        "required_steps_passed": [
+          "Check seed tooling and that the seed matches the sources",
+          "Rebuild the compiler from the seed and require the fixed point",
+          "Preserve the seed receipt"
+        ]
+      }
+    ],
+    "plan": {
+      "job": "Validation tier",
+      "job_id": 144932976647,
+      "required_steps_passed": [
+        "Check C export contract controls"
+      ]
+    },
+    "cli_cases_enforced_by_native_jobs": 2110,
+    "run_receipt": {
+      "path": "compiler/target/driveremit82/ci-run.json",
+      "bytes": 12237,
+      "sha256": "d8cf9bbbe94b40cb881303ce2b91c23d01e60fe8b90354c9d5f7d4ae1b499653"
+    },
+    "jobs_receipt": {
+      "path": "compiler/target/driveremit82/ci-jobs.json",
+      "bytes": 61239,
+      "sha256": "13cedfd96a1e5f423afacc1adc085416ba9078d8e112730c63b5888adfe6a679"
+    },
+    "native_case_log_audit": {
+      "manifest": {
+        "path": "compiler/target/driveremit82/ci-cli-audit.json",
+        "bytes": 10324,
+        "sha256": "e19580bb2c595a4e963e6bd9e390bd38cdee71bcabf5fba19255d31973708ec9"
+      },
+      "schema": "yavo-driveremit82-native-cli-log-audit/1",
+      "head_sha": "c8e91877c441b80e616eab936e4136980df1f384",
+      "workflow": "Yavo CI",
+      "run_id": 47301226041,
+      "run_attempt": 1,
+      "native_jobs": {
+        "linux": {
+          "job_id": 144933143133,
+          "name": "Native Linux x86_64",
+          "platform": "linux",
+          "status": "completed",
+          "conclusion": "success",
+          "completed_at": "2026-12-04T08:58:22Z",
+          "source": "completed job log, one PASS row for each distinct expected stage/case label",
+          "log_bytes": 104948,
+          "log_sha256": "07590dd9580c0bc8ee29118e9fbb85beead4f11e061a63573ed2b5a1db41c9b6",
+          "suites": {
+            "driver49": {
+              "gate_step": 21,
+              "archive_step": 35,
+              "formal": true,
+              "stage1": {
+                "passed": 57,
+                "failed": 0,
+                "case_label_sha256": "31917ef1131959e1e7263c9905b7a3bae4cfba3ddb5fcbdd9af89997d8e734ad"
+              },
+              "stage2": {
+                "passed": 57,
+                "failed": 0,
+                "case_label_sha256": "ca506c5f6c32a46a0f5cf1a5c945a16e23a70cff9b2bd7c58ac3b68e4ef5fb54"
+              },
+              "passed": 114,
+              "failed": 0
+            },
+            "diagnostics50": {
+              "gate_step": 23,
+              "archive_step": 37,
+              "formal": true,
+              "stage1": {
+                "passed": 186,
+                "failed": 0,
+                "case_label_sha256": "8e5c76f72a30b12b4830f35da8be5060763ddc40fc607a2b7261bd8acdd9fd45"
+              },
+              "stage2": {
+                "passed": 186,
+                "failed": 0,
+                "case_label_sha256": "c2e4d7ff9f1312d50cc5b2c3bfaf34ae62eb58c9fc1d147b8ecf3df0ec96df6c"
+              },
+              "passed": 372,
+              "failed": 0,
+              "subtotals": {
+                "json_or_cli": 196,
+                "text": 160,
+                "supplemental": 16
+              }
+            },
+            "driverjson81": {
+              "gate_step": 24,
+              "archive_step": 38,
+              "formal": true,
+              "stage1": {
+                "passed": 61,
+                "failed": 0,
+                "case_label_sha256": "b8657230f3518692e9a35a1ff273f0aa5659f145a1772f07c22ea60cc803fc29"
+              },
+              "stage2": {
+                "passed": 61,
+                "failed": 0,
+                "case_label_sha256": "5ac0203bd63ce51f2987fcc0b6bfd67206526bb01b7e7b802d37f8ef4b751768"
+              },
+              "passed": 122,
+              "failed": 0
+            },
+            "driveremit82": {
+              "gate_step": 25,
+              "archive_step": 39,
+              "formal": true,
+              "stage1": {
+                "passed": 55,
+                "failed": 0,
+                "case_label_sha256": "f50d3c1f2e80b874b896392c5c77448dbd0e8e5f9a380660d3cb89c7ef0d6d7e"
+              },
+              "stage2": {
+                "passed": 55,
+                "failed": 0,
+                "case_label_sha256": "04c41aee5255b156fdc8352730bb1412abe018dd18aa8b53e77c13f4df5f41c1"
+              },
+              "passed": 110,
+              "failed": 0
+            }
+          },
+          "legacy_passed": 608,
+          "export_passed": 110,
+          "total_passed": 718,
+          "failed": 0
+        },
+        "darwin": {
+          "job_id": 144933143126,
+          "name": "Native macOS arm64",
+          "platform": "darwin",
+          "status": "completed",
+          "conclusion": "success",
+          "completed_at": "2026-12-04T08:58:53Z",
+          "source": "completed job log, one PASS row for each distinct expected stage/case label",
+          "log_bytes": 107244,
+          "log_sha256": "61b5ceddacd5fafb551db87a6487c185df320a18fbaae17b37ffbef4ba8ca75d",
+          "suites": {
+            "driver49": {
+              "gate_step": 21,
+              "archive_step": 35,
+              "formal": true,
+              "stage1": {
+                "passed": 57,
+                "failed": 0,
+                "case_label_sha256": "31917ef1131959e1e7263c9905b7a3bae4cfba3ddb5fcbdd9af89997d8e734ad"
+              },
+              "stage2": {
+                "passed": 57,
+                "failed": 0,
+                "case_label_sha256": "ca506c5f6c32a46a0f5cf1a5c945a16e23a70cff9b2bd7c58ac3b68e4ef5fb54"
+              },
+              "passed": 114,
+              "failed": 0
+            },
+            "diagnostics50": {
+              "gate_step": 23,
+              "archive_step": 37,
+              "formal": true,
+              "stage1": {
+                "passed": 186,
+                "failed": 0,
+                "case_label_sha256": "8e5c76f72a30b12b4830f35da8be5060763ddc40fc607a2b7261bd8acdd9fd45"
+              },
+              "stage2": {
+                "passed": 186,
+                "failed": 0,
+                "case_label_sha256": "c2e4d7ff9f1312d50cc5b2c3bfaf34ae62eb58c9fc1d147b8ecf3df0ec96df6c"
+              },
+              "passed": 372,
+              "failed": 0,
+              "subtotals": {
+                "json_or_cli": 196,
+                "text": 160,
+                "supplemental": 16
+              }
+            },
+            "driverjson81": {
+              "gate_step": 24,
+              "archive_step": 38,
+              "formal": true,
+              "stage1": {
+                "passed": 61,
+                "failed": 0,
+                "case_label_sha256": "b8657230f3518692e9a35a1ff273f0aa5659f145a1772f07c22ea60cc803fc29"
+              },
+              "stage2": {
+                "passed": 61,
+                "failed": 0,
+                "case_label_sha256": "5ac0203bd63ce51f2987fcc0b6bfd67206526bb01b7e7b802d37f8ef4b751768"
+              },
+              "passed": 122,
+              "failed": 0
+            },
+            "driveremit82": {
+              "gate_step": 25,
+              "archive_step": 39,
+              "formal": true,
+              "stage1": {
+                "passed": 55,
+                "failed": 0,
+                "case_label_sha256": "f50d3c1f2e80b874b896392c5c77448dbd0e8e5f9a380660d3cb89c7ef0d6d7e"
+              },
+              "stage2": {
+                "passed": 55,
+                "failed": 0,
+                "case_label_sha256": "04c41aee5255b156fdc8352730bb1412abe018dd18aa8b53e77c13f4df5f41c1"
+              },
+              "passed": 110,
+              "failed": 0
+            }
+          },
+          "legacy_passed": 608,
+          "export_passed": 110,
+          "total_passed": 718,
+          "failed": 0
+        },
+        "win32": {
+          "job_id": 144933143138,
+          "name": "Native Windows x86_64",
+          "platform": "win32",
+          "status": "completed",
+          "conclusion": "success",
+          "completed_at": "2026-12-04T09:11:35Z",
+          "source": "completed job log, one PASS row for each distinct expected stage/case label",
+          "log_bytes": 109530,
+          "log_sha256": "b98b38de9af62c7131fe1b37141187c0a99ca7222122d0b111485473ac1b5eb8",
+          "suites": {
+            "driver49": {
+              "gate_step": 21,
+              "archive_step": 35,
+              "formal": true,
+              "stage1": {
+                "passed": 54,
+                "failed": 0,
+                "case_label_sha256": "961b3664864002fc06c7101640024db0b0da219406a57300e39434b775caae56"
+              },
+              "stage2": {
+                "passed": 54,
+                "failed": 0,
+                "case_label_sha256": "3e2a86e47ae6d171287b3c3a350e6bf08b8167c1ae8c0e2553eda49ccf65d439"
+              },
+              "passed": 108,
+              "failed": 0
+            },
+            "diagnostics50": {
+              "gate_step": 23,
+              "archive_step": 37,
+              "formal": true,
+              "stage1": {
+                "passed": 178,
+                "failed": 0,
+                "case_label_sha256": "e29a6125aeb8b156378b6e4e423be66b2ff00ef86aa1c8d1a8092f9430ac4df7"
+              },
+              "stage2": {
+                "passed": 178,
+                "failed": 0,
+                "case_label_sha256": "4030b9f5490130f49778541f7b4fa68fdd7b6c3a30cf8f501fbc9688f56983a3"
+              },
+              "passed": 356,
+              "failed": 0,
+              "subtotals": {
+                "json_or_cli": 188,
+                "text": 152,
+                "supplemental": 16
+              }
+            },
+            "driverjson81": {
+              "gate_step": 24,
+              "archive_step": 38,
+              "formal": true,
+              "stage1": {
+                "passed": 56,
+                "failed": 0,
+                "case_label_sha256": "c1c88a0fac94a03b5275011feb6e44b33c0b736e54e26349a019cf1b7030e00d"
+              },
+              "stage2": {
+                "passed": 56,
+                "failed": 0,
+                "case_label_sha256": "9388d86d203ece1da8d158dc8cb5da0de0a3757740f6d79d35d5d4b83437e714"
+              },
+              "passed": 112,
+              "failed": 0
+            },
+            "driveremit82": {
+              "gate_step": 25,
+              "archive_step": 39,
+              "formal": true,
+              "stage1": {
+                "passed": 49,
+                "failed": 0,
+                "case_label_sha256": "d73b6761b74c2324343da8bedef619a93149f87b40fd5b06eb7235b0b0fe9a7c"
+              },
+              "stage2": {
+                "passed": 49,
+                "failed": 0,
+                "case_label_sha256": "14a9eb3a6ac5e5d35b93ebb7cf1114c1bb6040567c4ea6aeca9373351c056954"
+              },
+              "passed": 98,
+              "failed": 0
+            }
+          },
+          "legacy_passed": 576,
+          "export_passed": 98,
+          "total_passed": 674,
+          "failed": 0
+        }
+      },
+      "totals": {
+        "legacy_passed": 1792,
+        "export_passed": 318,
+        "total_passed": 2110,
+        "failed": 0
+      },
+      "counting": "Counts sum distinct stage/case PASS rows in each of four formal gate sections, compared by multiset against platform-filtered committed manifests. Auxiliary checks and oracle controls are excluded.",
+      "inventory_source_sha256": {
+        ".github/workflows/ci.yml": "1b0bd10832a1047fe28b40e268aa2a0e54ef1c16c30dc2f0d293fe5cba567705",
+        "selfhost/tests/diagnostics50/cases.json": "248609abc98feb03d81e114b7d2a82d5094b0b3f6b04e383ab28021b384e8edc",
+        "selfhost/tests/diagnostics50/supplemental/cases.json": "2ed36fdb2bffbaad9f2ef9fd55d71cff7911d4cf72af7c3538965a804f3c0d5b",
+        "selfhost/tests/driver49/cases.json": "56928ddae61ccee21fe5ee19e7ec20e63d36337d09ea16388683376ad2b9293c",
+        "selfhost/tests/driver49/supplemental-cases.json": "f610edc7af32914811606b84dadcabb10fe4df1ed21c5c09e344e4291ee24b85",
+        "selfhost/tests/driveremit82/cases.json": "05dffaf54f0951b175d12c835a4d50f51c301d09898ac3aabb2312a1379e7e71",
+        "selfhost/tests/driverjson81/cases.json": "7a7421b46f7fef6c8e239af35f30e91dd5cd9ad0fb05f59b4f82c362a6f2b1fb",
+        "tools/ci/selfhost_diagnostics.py": "fb6bb63b74f13aab70b4cbd5f6b0f40c7120a7f36d0916379c7cd674dba3e967",
+        "tools/ci/selfhost_driver.py": "d4693024a1d1e4de6a4d0d524a2eccb63ae6cc46b3c5b5f88ea6a6c50fbef793",
+        "tools/ci/selfhost_driveremit.py": "17d470322e57ffde904c844aa1369e4ca148243ad1bd766c27939c20be003057",
+        "tools/ci/selfhost_driverjson.py": "c3b24a498bd1b0696b8891977652cf26a301f7202a6cb78501a3442ef16c0708"
+      }
+    }
+  },
+  "implementation": {
+    "production_files": [
+      "selfhost/main.yv"
+    ],
+    "frontend_compilations_per_invocation": 1,
+    "output": "Exclusive create from the same generated C as standalone emit-c. After successful frontend JSON rendering, write failure reports stderr and exits 3.",
+    "legacy_three_argument_check": "Literal input, including empty or dash-prefixed paths. The two standalone JSON flags still require an input.",
+    "standalone_emit_c": "existing output semantics",
+    "runtime_flush": "unchanged"
+  },
+  "stage0_sha256": "f07a630f14ef9896a3c6c6195deb921a0b48293ac0ae1280b2ee7e106cab3c01",
+  "final_stage2_sha256": "2d937c1bc2ebd96fd7d0803a739bdc1e0ead9ce22eb4f6a753fd8fe80558ecc5",
+  "rust_stage0_and_runtime_changed": false,
+  "sources": [
+    {
+      "path": "selfhost/codegen.yv",
+      "bytes": 420495,
+      "sha256": "75c090493729ba5ad572f894fde28655f2c11f7a48ea825720f0977e6661d480"
+    },
+    {
+      "path": "selfhost/digest.yv",
+      "bytes": 4291,
+      "sha256": "e7c6a6a496bbdcdee401f897032ee9447f1b7f9982e23c1bf9f7e124f4cb68d7"
+    },
+    {
+      "path": "selfhost/driver.yv",
+      "bytes": 10780,
+      "sha256": "f2c9e7b7ff579c8d4d4991dfc70727005c94d24ee99909dda96a0dd1dc5a6727"
+    },
+    {
+      "path": "selfhost/lexer.yv",
+      "bytes": 30794,
+      "sha256": "c6d4e422bde381d1a187ce16eb70f9e7bd4d30dbd05740308d984c9bbf1cf1a1"
+    },
+    {
+      "path": "selfhost/lexer_test.yv",
+      "bytes": 21906,
+      "sha256": "1eb1a90a5b8c10fa60fd98c9ecee0bc7994a45108e68ec8acd5062ceb32bfd7b"
+    },
+    {
+      "path": "selfhost/main.yv",
+      "bytes": 7107,
+      "sha256": "8ad9274f204d0d8f433331c805c3d4349f4b22c4b38eb0e4ef651b111a50501f"
+    },
+    {
+      "path": "selfhost/model.yv",
+      "bytes": 9933,
+      "sha256": "cefd6872cca8c869b4e6a1c8a70123a7f5338d03e19aae23d0e19e0dee6ebb89"
+    },
+    {
+      "path": "selfhost/parser.yv",
+      "bytes": 68052,
+      "sha256": "fdae9126b20a49ecc9d2287a4be832142d29fdbda5317d280cd79d1a3b6d2491"
+    },
+    {
+      "path": "selfhost/runtime_source.yv",
+      "bytes": 93029,
+      "sha256": "21a5f8f7d558d7c6570b2525d4525ede1d75d64e58371b8c8589315d2a18e754"
+    },
+    {
+      "path": "selfhost/support.yv",
+      "bytes": 6399,
+      "sha256": "12a4b08856d7b8f1203e95f2d92639a6de7c3be56d35ad964cb0f526868197ce"
+    },
+    {
+      "path": "selfhost/types.yv",
+      "bytes": 87447,
+      "sha256": "562f866a8daa3e699abba7ad7090f63447e16f49f86c7cc5968d673f3344a1bb"
+    }
+  ],
+  "source_freeze": {
+    "record": {
+      "path": "selfhost/tests/driveremit82/freeze.json",
+      "bytes": 2886,
+      "sha256": "0d095a68c79119c592f6c86b79f2c3879773922e0e5221ed4b0e78dc6593104a"
+    },
+    "cases": {
+      "path": "selfhost/tests/driveremit82/cases.json",
+      "bytes": 17739,
+      "sha256": "05dffaf54f0951b175d12c835a4d50f51c301d09898ac3aabb2312a1379e7e71"
+    },
+    "independent_expectations": true,
+    "prior_stage2_sha256": "9e1fa1ce114594370ebd9770c8aa780f29fc5db5df1095b1921ebd29c0ee0590",
+    "frozen_input_count": 20
+  },
+  "qualification_freeze": {
+    "core_input_receipt": {
+      "path": "compiler/target/driveremit82/core-inputs.json",
+      "bytes": 2049,
+      "sha256": "711317730506869907d5f310f7e6e7a042e47374945e96ac0502d84545cfb0b6"
+    },
+    "inputs": [
+      {
+        "path": ".github/workflows/ci.yml",
+        "bytes": 22578,
+        "sha256": "1b0bd10832a1047fe28b40e268aa2a0e54ef1c16c30dc2f0d293fe5cba567705"
+      },
+      {
+        "path": "compiler/runtime/yavo_rt.h",
+        "bytes": 89063,
+        "sha256": "4b490ca18f810211b35acca525e9ec1b1284e1488dd38d9ce6e391c78ac79b0a"
+      },
+      {
+        "path": "compiler/toolchain.lock",
+        "bytes": 1096,
+        "sha256": "a9bbe83e644b0e1cee19c8dba8b5157eaed3e9ddc71b96d8aab2b2d2bb15f53c"
+      },
+      {
+        "path": "docs/driveremit82-next-driver.md",
+        "bytes": 5532,
+        "sha256": "0371db4df97a52a66b4eec2071984d079eb7fb70d17b9ac6d53e7bd6d29f3674"
+      },
+      {
+        "path": "selfhost/bootstrap.py",
+        "bytes": 43754,
+        "sha256": "af8f5d7ae5b49581e6487b9127f5ad3fd5dffc08c5dcbd27021b40beb3dd3845"
+      },
+      {
+        "path": "selfhost/codegen.yv",
+        "bytes": 420495,
+        "sha256": "75c090493729ba5ad572f894fde28655f2c11f7a48ea825720f0977e6661d480"
+      },
+      {
+        "path": "selfhost/core_cases.py",
+        "bytes": 3944,
+        "sha256": "cd938c97fc13c2258ff389f0a5b17d0f333a9f2a8c3900b494b5d61396283b33"
+      },
+      {
+        "path": "selfhost/digest.yv",
+        "bytes": 4291,
+        "sha256": "e7c6a6a496bbdcdee401f897032ee9447f1b7f9982e23c1bf9f7e124f4cb68d7"
+      },
+      {
+        "path": "selfhost/driver.yv",
+        "bytes": 10780,
+        "sha256": "f2c9e7b7ff579c8d4d4991dfc70727005c94d24ee99909dda96a0dd1dc5a6727"
+      },
+      {
+        "path": "selfhost/embed_runtime.py",
+        "bytes": 2594,
+        "sha256": "eb6c51bb9508cc8e7f499529f66a3368a0f9befc3944ea27bc0fc2f73ec67cd4"
+      },
+      {
+        "path": "selfhost/examples/gcd.yv",
+        "bytes": 206,
+        "sha256": "a58fbf6ed2b1e351c8fcb489d3e581928494b1827bccbbd9e59eaf7dcb76be11"
+      },
+      {
+        "path": "selfhost/lexer.yv",
+        "bytes": 30794,
+        "sha256": "c6d4e422bde381d1a187ce16eb70f9e7bd4d30dbd05740308d984c9bbf1cf1a1"
+      },
+      {
+        "path": "selfhost/lexer_test.yv",
+        "bytes": 21906,
+        "sha256": "1eb1a90a5b8c10fa60fd98c9ecee0bc7994a45108e68ec8acd5062ceb32bfd7b"
+      },
+      {
+        "path": "selfhost/main.yv",
+        "bytes": 7107,
+        "sha256": "8ad9274f204d0d8f433331c805c3d4349f4b22c4b38eb0e4ef651b111a50501f"
+      },
+      {
+        "path": "selfhost/model.yv",
+        "bytes": 9933,
+        "sha256": "cefd6872cca8c869b4e6a1c8a70123a7f5338d03e19aae23d0e19e0dee6ebb89"
+      },
+      {
+        "path": "selfhost/parser.yv",
+        "bytes": 68052,
+        "sha256": "fdae9126b20a49ecc9d2287a4be832142d29fdbda5317d280cd79d1a3b6d2491"
+      },
+      {
+        "path": "selfhost/runtime_source.yv",
+        "bytes": 93029,
+        "sha256": "21a5f8f7d558d7c6570b2525d4525ede1d75d64e58371b8c8589315d2a18e754"
+      },
+      {
+        "path": "selfhost/seed/SEED.json",
+        "bytes": 2051,
+        "sha256": "11402e2cb7f220eb77de4629b3d3a18a3487cbafae3dcd7a71c66b407f432534"
+      },
+      {
+        "path": "selfhost/seed/yavo-selfhost.c",
+        "bytes": 2687562,
+        "sha256": "05d79d2a91e89643aebaa1eb004c514fc3176b98c47921cceecabefbb073b453"
+      },
+      {
+        "path": "selfhost/support.yv",
+        "bytes": 6399,
+        "sha256": "12a4b08856d7b8f1203e95f2d92639a6de7c3be56d35ad964cb0f526868197ce"
+      },
+      {
+        "path": "selfhost/tests/cases.json",
+        "bytes": 646335,
+        "sha256": "6099e1e5244ef967a4dc2ebdae10c9132182adc9fcafbefaab6221f2e0c1891f"
+      },
+      {
+        "path": "selfhost/tests/diagnostics50/cases.json",
+        "bytes": 181078,
+        "sha256": "248609abc98feb03d81e114b7d2a82d5094b0b3f6b04e383ab28021b384e8edc"
+      },
+      {
+        "path": "selfhost/tests/diagnostics50/fixtures/lexer_unicode/main.yv",
+        "bytes": 39,
+        "sha256": "fd23d17a63418a10d2777c0a5003192480a64c9b190c76d2c9002ce535cbc7e8"
+      },
+      {
+        "path": "selfhost/tests/diagnostics50/fixtures/module_missing/main.yv",
+        "bytes": 24,
+        "sha256": "7097ee380fff6f9dd1bf51b94bb75fcb7e9a5f6ae9fea865d2a9ba579bfced79"
+      },
+      {
+        "path": "selfhost/tests/diagnostics50/fixtures/ownership_moved/main.yv",
+        "bytes": 99,
+        "sha256": "559b170fc38cbb3530ac57bba77fad926bedfea7a0932ca8040093d413733417"
+      },
+      {
+        "path": "selfhost/tests/diagnostics50/fixtures/read_invalid_utf8/main.yv",
+        "bytes": 14,
+        "sha256": "9716ef7bbf6b1c2c213fb01585923b944870ac8cad38a120f8e6f87e85704608"
+      },
+      {
+        "path": "selfhost/tests/diagnostics50/fixtures/snapshot_module_changed/barrier.yv",
+        "bytes": 18,
+        "sha256": "f03fa4025548dc1859b4d65e4fdd897698317bd38e3a9489e19c123a3b4223a5"
+      },
+      {
+        "path": "selfhost/tests/diagnostics50/fixtures/snapshot_module_changed/main.yv",
+        "bytes": 37,
+        "sha256": "1d77c5aaf6016988978cd9a6b6d0fdb50445a23e3f94b4518284165e4d0acc89"
+      },
+      {
+        "path": "selfhost/tests/diagnostics50/fixtures/snapshot_module_changed/utility.yv",
+        "bytes": 42,
+        "sha256": "47b1cf05850b78008f2e4259f2b7bc90f2ad4c712517b14d8639f700a4578750"
+      },
+      {
+        "path": "selfhost/tests/diagnostics50/fixtures/success_bfs_diamond/left.yv",
+        "bytes": 61,
+        "sha256": "a0c0caeabd771ea428742ae1c662c7ca4867f89e92e2e172d190b6a872a92b5d"
+      },
+      {
+        "path": "selfhost/tests/diagnostics50/fixtures/success_bfs_diamond/main.yv",
+        "bytes": 73,
+        "sha256": "22d2c78e206f410fb1503586f38d19a4b0c51f1b5982cd8ab2ad20d1476b950d"
+      },
+      {
+        "path": "selfhost/tests/diagnostics50/fixtures/success_bfs_diamond/right.yv",
+        "bytes": 61,
+        "sha256": "a0c0caeabd771ea428742ae1c662c7ca4867f89e92e2e172d190b6a872a92b5d"
+      },
+      {
+        "path": "selfhost/tests/diagnostics50/fixtures/success_bfs_diamond/shared.yv",
+        "bytes": 37,
+        "sha256": "c98c6779437faa5234b09678c81d3fc3cafcb1c405d41e82c0ac0c2315bbbe27"
+      },
+      {
+        "path": "selfhost/tests/diagnostics50/fixtures/success_minimal/main.yv",
+        "bytes": 13,
+        "sha256": "536e506bb90914c243a12b397b9a998f85ae2cbd9ba02dfd03a9e155ca5ca0f4"
+      },
+      {
+        "path": "selfhost/tests/diagnostics50/fixtures/type_annotation/main.yv",
+        "bytes": 36,
+        "sha256": "607df287d85497f757b4578db88b83a3a50aede4332169fda59e7ce8ce015306"
+      },
+      {
+        "path": "selfhost/tests/diagnostics50/fixtures/unicode_columns_crlf/main.yv",
+        "bytes": 57,
+        "sha256": "d57f56c0819184240d982484d53145b85fd9fb9884810bb12c84f594b71297ab"
+      },
+      {
+        "path": "selfhost/tests/diagnostics50/freeze.json",
+        "bytes": 14135,
+        "sha256": "ee3930a89003dd6c361df89b7b3803225d025925ec0d51282ad2e6110350fa9f"
+      },
+      {
+        "path": "selfhost/tests/diagnostics50/oracle.py",
+        "bytes": 6378,
+        "sha256": "11ec452f3142aaa744e47205ad9912a0c104608895327c5fca2ae18703632872"
+      },
+      {
+        "path": "selfhost/tests/diagnostics50/supplemental/cases.json",
+        "bytes": 3539,
+        "sha256": "2ed36fdb2bffbaad9f2ef9fd55d71cff7911d4cf72af7c3538965a804f3c0d5b"
+      },
+      {
+        "path": "selfhost/tests/driver49/cases.json",
+        "bytes": 32604,
+        "sha256": "56928ddae61ccee21fe5ee19e7ec20e63d36337d09ea16388683376ad2b9293c"
+      },
+      {
+        "path": "selfhost/tests/driver49/native_probe.c",
+        "bytes": 5757,
+        "sha256": "f4536a69c3c45a86a47e76634f0aeb4daaf75b854c8ec3a566e5e48c90869a2e"
+      },
+      {
+        "path": "selfhost/tests/driver49/supplemental-cases.json",
+        "bytes": 1463,
+        "sha256": "f610edc7af32914811606b84dadcabb10fe4df1ed21c5c09e344e4291ee24b85"
+      },
+      {
+        "path": "selfhost/tests/driveremit82/CONTRACT.md",
+        "bytes": 2930,
+        "sha256": "ecdec918843636bae9d65cc6c705e842d8c8987b48102ff371119565de1f7fed"
+      },
+      {
+        "path": "selfhost/tests/driveremit82/cases.json",
+        "bytes": 17739,
+        "sha256": "05dffaf54f0951b175d12c835a4d50f51c301d09898ac3aabb2312a1379e7e71"
+      },
+      {
+        "path": "selfhost/tests/driveremit82/freeze.json",
+        "bytes": 2886,
+        "sha256": "0d095a68c79119c592f6c86b79f2c3879773922e0e5221ed4b0e78dc6593104a"
+      },
+      {
+        "path": "selfhost/tests/driverjson81/cases.json",
+        "bytes": 129956,
+        "sha256": "7a7421b46f7fef6c8e239af35f30e91dd5cd9ad0fb05f59b4f82c362a6f2b1fb"
+      },
+      {
+        "path": "selfhost/tests/original-corpus.json",
+        "bytes": 116250,
+        "sha256": "a6fef66afce2c2e2d87c6a7df3cd5b98e5bb33f41516c4e945db88931d5669b0"
+      },
+      {
+        "path": "selfhost/types.yv",
+        "bytes": 87447,
+        "sha256": "562f866a8daa3e699abba7ad7090f63447e16f49f86c7cc5968d673f3344a1bb"
+      },
+      {
+        "path": "tools/ci/package_test_summary.py",
+        "bytes": 3701,
+        "sha256": "8134afa0d47f9719d0e9849456d3122b142cbbd19f3268d4b75eb7f931c0ed58"
+      },
+      {
+        "path": "tools/ci/selfhost_diagnostics.py",
+        "bytes": 40407,
+        "sha256": "fb6bb63b74f13aab70b4cbd5f6b0f40c7120a7f36d0916379c7cd674dba3e967"
+      },
+      {
+        "path": "tools/ci/selfhost_driver.py",
+        "bytes": 42410,
+        "sha256": "d4693024a1d1e4de6a4d0d524a2eccb63ae6cc46b3c5b5f88ea6a6c50fbef793"
+      },
+      {
+        "path": "tools/ci/selfhost_driveremit.py",
+        "bytes": 17342,
+        "sha256": "17d470322e57ffde904c844aa1369e4ca148243ad1bd766c27939c20be003057"
+      },
+      {
+        "path": "tools/ci/selfhost_driverjson.py",
+        "bytes": 25564,
+        "sha256": "c3b24a498bd1b0696b8891977652cf26a301f7202a6cb78501a3442ef16c0708"
+      },
+      {
+        "path": "tools/ci/validation-policy.json",
+        "bytes": 3520,
+        "sha256": "f86e5fb9b4de451cb5ec845141656680c58343f42f2782806c71afc8f55c9b32"
+      }
+    ]
+  },
+  "contracts": {
+    "independent_manifest": {
+      "path": "selfhost/tests/driveremit82/cases.json",
+      "bytes": 17739,
+      "sha256": "05dffaf54f0951b175d12c835a4d50f51c301d09898ac3aabb2312a1379e7e71"
+    },
+    "per_producer_by_platform": {
+      "linux": 55,
+      "darwin": 55,
+      "win32": 49
+    },
+    "per_producer_kinds_posix": {
+      "export": 11,
+      "legacy": 6,
+      "usage": 13,
+      "frontend": 9,
+      "output_guard": 13,
+      "snapshot": 3
+    },
+    "frozen_c_products": {
+      "snapshot": {
+        "bytes": 1105,
+        "sha256": "acf0651dc64c2b76cc982be2241fb043d9820ef59e65240e3c3916c10290986c"
+      },
+      "success_bfs_diamond": {
+        "bytes": 1329,
+        "sha256": "a0971176cef70209400db0f43b1bad0fd71e2154f894223a618fc459fb464235"
+      },
+      "success_minimal": {
+        "bytes": 503,
+        "sha256": "e407d6260ab078561eadd4b3b7cb5c4349910070c79ced48b69464cf2cc9e388"
+      },
+      "unicode": {
+        "bytes": 1280,
+        "sha256": "e49ec564f5abf6cb6b318af8f7a25a1b49d10d980e83dc9f4e1eff0ef0a93ecd"
+      }
+    },
+    "formal_cli": {
+      "driver": {
+        "receipt": {
+          "path": "compiler/target/ci/driveremit82-driver/receipt.json",
+          "bytes": 1179974,
+          "sha256": "d72a2917a0c3fda554bb9f4144a927593292f04c2c3128cf6bdd844c093cba0d"
+        },
+        "platform": "linux",
+        "producer_sha256": {
+          "stage1": "50a201d13e665bc93e7883577bc52a2b7968702a237f95ad4b54a552e7bbf952",
+          "stage2": "2d937c1bc2ebd96fd7d0803a739bdc1e0ead9ce22eb4f6a753fd8fe80558ecc5"
+        },
+        "counts": {
+          "primary": 114
+        },
+        "passed": 114,
+        "failed": 0,
+        "checks": [
+          "explicit_historical_language_promotions",
+          "explicit_driver_json_promotions",
+          "locked_zig",
+          "embedded_runtime_freshness",
+          "native_probe_build",
+          "native_probe_independent_argv_control",
+          "ordinary_stage2_builds_compiler",
+          "ordinary_rebuilt_emits_fixed_point_c",
+          "ordinary_rebuilt_runs_program",
+          "inputs_unchanged_during_run",
+          "complete_case_inventory"
+        ],
+        "controls": [],
+        "archive": {
+          "path": "compiler/target/ci/driveremit82-driver.tar.gz",
+          "bytes": 16532873,
+          "sha256": "362ef863c2ccb4c379ee42ee2a0aeb17e332c0625cb92bf5dd41d615540268f5"
+        },
+        "package_manifest": {
+          "path": "compiler/target/ci/driveremit82-driver.tar.gz.json",
+          "bytes": 444,
+          "sha256": "1f2285671f374f205daa1f086496e1e240d887d0b499d9afeb7385b61c612660"
+        },
+        "package_inventory": {
+          "files": 1313,
+          "directories": 784,
+          "payload_bytes": 58896112,
+          "member_prefix": "driveremit82-driver"
+        },
+        "invocation_audit": {
+          "path": "compiler/target/driveremit82-legacy/driveremit82-driver-audit.json",
+          "bytes": 2291,
+          "sha256": "d2a478ccde5cf87a67dd1cbd33a1c6810b8bf0110829adc418d4e28e7016b494"
+        },
+        "runner": {
+          "path": "tools/ci/selfhost_driver.py",
+          "bytes": 42410,
+          "sha256": "d4693024a1d1e4de6a4d0d524a2eccb63ae6cc46b3c5b5f88ea6a6c50fbef793"
+        }
+      },
+      "diagnostics": {
+        "receipt": {
+          "path": "compiler/target/ci/driveremit82-diagnostics/receipt.json",
+          "bytes": 2749853,
+          "sha256": "98aed002ad4c6ad739e5f5c92abbd967f36ccda9fbccf5ba888aa3a1159382b1"
+        },
+        "platform": "linux",
+        "producer_sha256": {
+          "stage1": "50a201d13e665bc93e7883577bc52a2b7968702a237f95ad4b54a552e7bbf952",
+          "stage2": "2d937c1bc2ebd96fd7d0803a739bdc1e0ead9ce22eb4f6a753fd8fe80558ecc5"
+        },
+        "counts": {
+          "primary": 196,
+          "text": 160,
+          "supplemental": 16
+        },
+        "passed": 372,
+        "failed": 0,
+        "checks": [
+          "frozen_oracle",
+          "explicit_diagnostic_promotions",
+          "explicit_driver_json_promotions",
+          "oracle_controls",
+          "frozen_legacy_cli_supplement",
+          "explicit_legacy_product_upgrade",
+          "actual_bootstrap_producers",
+          "complete_case_inventory",
+          "frozen_platform_inventory",
+          "legacy_cli_supplement",
+          "inputs_unchanged_during_run",
+          "json_and_text_contracts"
+        ],
+        "controls": [],
+        "archive": {
+          "path": "compiler/target/ci/driveremit82-diagnostics.tar.gz",
+          "bytes": 1478843,
+          "sha256": "125cfb9fa6ada064896ed90b8efc2ad581f95543da67c84346a25b743cb7723c"
+        },
+        "package_manifest": {
+          "path": "compiler/target/ci/driveremit82-diagnostics.tar.gz.json",
+          "bytes": 453,
+          "sha256": "ae7774a076af831ee2dec91cd02f33d3ce93952940aaf1c5c67ea7d1248fe0c4"
+        },
+        "package_inventory": {
+          "files": 2316,
+          "directories": 1705,
+          "payload_bytes": 9098588,
+          "member_prefix": "driveremit82-diagnostics"
+        },
+        "invocation_audit": {
+          "path": "compiler/target/driveremit82-legacy/driveremit82-diagnostics-audit.json",
+          "bytes": 2426,
+          "sha256": "4606971b313f0e9af0a48aa823a69be99546806e756c582a954ed658ca4960de"
+        },
+        "runner": {
+          "path": "tools/ci/selfhost_diagnostics.py",
+          "bytes": 40407,
+          "sha256": "fb6bb63b74f13aab70b4cbd5f6b0f40c7120a7f36d0916379c7cd674dba3e967"
+        }
+      },
+      "native-json": {
+        "receipt": {
+          "path": "compiler/target/ci/driveremit82-native-json/receipt.json",
+          "bytes": 1045317,
+          "sha256": "f73dfe08c43ef46279911f0d2040ef1bcd14be99d43b10092e154c60ec4ddf49"
+        },
+        "platform": "linux",
+        "producer_sha256": {
+          "stage1": "50a201d13e665bc93e7883577bc52a2b7968702a237f95ad4b54a552e7bbf952",
+          "stage2": "2d937c1bc2ebd96fd7d0803a739bdc1e0ead9ce22eb4f6a753fd8fe80558ecc5"
+        },
+        "counts": {
+          "primary": 122
+        },
+        "passed": 122,
+        "failed": 0,
+        "checks": [
+          "independent_oracle_controls",
+          "locked_zig",
+          "native_probe_build",
+          "native_probe_argv_control",
+          "native_probe_raw_control",
+          "selected_case_inventory",
+          "inputs_unchanged_during_run",
+          "complete_case_inventory"
+        ],
+        "controls": [
+          "valid_prefix_and_binary_tail",
+          "wrong_source_hash",
+          "wrong_loaded_hash",
+          "boolean_count",
+          "extra_document_field",
+          "extra_source",
+          "duplicate_json_key",
+          "invalid_utf8_prefix",
+          "missing_prefix_lf",
+          "crlf_prefix",
+          "extra_json_document",
+          "changed_binary_tail",
+          "changed_binary_stderr",
+          "changed_child_exit",
+          "changed_utf8_byte_range"
+        ],
+        "archive": {
+          "path": "compiler/target/ci/driveremit82-native-json.tar.gz",
+          "bytes": 20645938,
+          "sha256": "f38487eaf29716327a49f64d8b37b9b3767b69b8fbd4ba036b2a41b348d901bd"
+        },
+        "package_manifest": {
+          "path": "compiler/target/ci/driveremit82-native-json.tar.gz.json",
+          "bytes": 454,
+          "sha256": "fcbcf30f1073298086b3784a9d048d8d575d6bc413863bde9379826a5e07a668"
+        },
+        "package_inventory": {
+          "files": 1076,
+          "directories": 824,
+          "payload_bytes": 72506825,
+          "member_prefix": "driveremit82-native-json"
+        },
+        "invocation_audit": {
+          "path": "compiler/target/driveremit82-legacy/driveremit82-native-json-audit.json",
+          "bytes": 2379,
+          "sha256": "afa886b66b8387b6577a2a8367713f08ea843555520460473bf6fff8dd4b7ba1"
+        },
+        "runner": {
+          "path": "tools/ci/selfhost_driverjson.py",
+          "bytes": 25564,
+          "sha256": "c3b24a498bd1b0696b8891977652cf26a301f7202a6cb78501a3442ef16c0708"
+        }
+      },
+      "check-export": {
+        "receipt": {
+          "path": "compiler/target/ci/driveremit82-check-export/receipt.json",
+          "bytes": 418160,
+          "sha256": "da20cd2d4305acdf5cb0be070fd94d53e942793fce4e2c856a82c30da2803b28"
+        },
+        "platform": "linux",
+        "producer_sha256": {
+          "stage1": "50a201d13e665bc93e7883577bc52a2b7968702a237f95ad4b54a552e7bbf952",
+          "stage2": "2d937c1bc2ebd96fd7d0803a739bdc1e0ead9ce22eb4f6a753fd8fe80558ecc5"
+        },
+        "counts": {
+          "primary": 110
+        },
+        "passed": 110,
+        "failed": 0,
+        "checks": [],
+        "controls": [
+          "valid_json_io",
+          "lost_write_failure",
+          "missing_success_document",
+          "missing_write_diagnostic",
+          "wrong_snapshot",
+          "trailing_json",
+          "distinct_snapshot_products"
+        ],
+        "archive": {
+          "path": "compiler/target/ci/driveremit82-check-export.tar.gz",
+          "bytes": 1241760,
+          "sha256": "4b0e7596edb29e60aec7bff081a5199cfc456f2e3f9240c105d0561811edfa99"
+        },
+        "package_manifest": {
+          "path": "compiler/target/ci/driveremit82-check-export.tar.gz.json",
+          "bytes": 447,
+          "sha256": "257f355ef9ce4dbe5349fbf55fb149c8f0dd1be335d63257fb943fe0dd0b022e"
+        },
+        "package_inventory": {
+          "files": 832,
+          "directories": 600,
+          "payload_bytes": 5302219,
+          "member_prefix": "selfhost-driveremit"
+        }
+      }
+    },
+    "local_formal_case_results": 718,
+    "platform_inventories": {
+      "linux": {
+        "driver": 114,
+        "diagnostics": 372,
+        "native-json": 122,
+        "check-export": 110
+      },
+      "darwin": {
+        "driver": 114,
+        "diagnostics": 372,
+        "native-json": 122,
+        "check-export": 110
+      },
+      "win32": {
+        "driver": 108,
+        "diagnostics": 356,
+        "native-json": 112,
+        "check-export": 98
+      }
+    },
+    "new_promotions": 0,
+    "unchanged_frozen_manifests": [
+      {
+        "path": "selfhost/tests/diagnostics50/cases.json",
+        "sha256": "248609abc98feb03d81e114b7d2a82d5094b0b3f6b04e383ab28021b384e8edc",
+        "case_count": 98,
+        "check_export_cases": [],
+        "other_emit_c_rejections": []
+      },
+      {
+        "path": "selfhost/tests/diagnostics50/supplemental/cases.json",
+        "sha256": "2ed36fdb2bffbaad9f2ef9fd55d71cff7911d4cf72af7c3538965a804f3c0d5b",
+        "case_count": 8,
+        "check_export_cases": [],
+        "other_emit_c_rejections": []
+      },
+      {
+        "path": "selfhost/tests/driver49/cases.json",
+        "sha256": "56928ddae61ccee21fe5ee19e7ec20e63d36337d09ea16388683376ad2b9293c",
+        "case_count": 55,
+        "check_export_cases": [],
+        "other_emit_c_rejections": [
+          "usage_build_emit_c_boundary"
+        ]
+      },
+      {
+        "path": "selfhost/tests/driver49/supplemental-cases.json",
+        "sha256": "f610edc7af32914811606b84dadcabb10fe4df1ed21c5c09e344e4291ee24b85",
+        "case_count": 2,
+        "check_export_cases": [],
+        "other_emit_c_rejections": []
+      },
+      {
+        "path": "selfhost/tests/driverjson81/cases.json",
+        "sha256": "7a7421b46f7fef6c8e239af35f30e91dd5cd9ad0fb05f59b4f82c362a6f2b1fb",
+        "case_count": 61,
+        "check_export_cases": [],
+        "other_emit_c_rejections": []
+      }
+    ],
+    "historical_compatibility": {
+      "path": "compiler/target/driveremit82-legacy/compatibility-audit.json",
+      "bytes": 4885,
+      "sha256": "83569ca9943c785a1149866c0335f801aea439232fc76bdd70c5cc72e05a708c"
+    },
+    "legacy_usage_bytes": 253,
+    "previous_stage2_stream_equality": {
+      "receipt": {
+        "path": "compiler/target/driveremit82-legacy/retained-stream-replay.json",
+        "bytes": 6813,
+        "sha256": "2756924ab205bcd0760b8a1a49091f3a3ea147312e1f995de91556f1978c5976"
+      },
+      "passed": 24
+    },
+    "legacy_usage_sha256": "4844ff56f4490ed866ecedf12d40d19652d876f29ab3823638dcc0cb79692604"
+  },
+  "preliminary_candidate": {
+    "build": {
+      "path": "compiler/target/driveremit82-impl/candidate-build.json",
+      "bytes": 4863,
+      "sha256": "307fee7744f7b5909b1f320dffc4238b6ce13cffe955e072fee6a62324877e4d"
+    },
+    "compiler": {
+      "path": "compiler/target/driveremit82-impl/yavo-selfhost",
+      "bytes": 10333072,
+      "sha256": "1d4ad332cabf93ca1eb2658c75177fe42c1d53696cc4e7fc72563f7b906c50b1"
+    },
+    "c": {
+      "path": "compiler/target/driveremit82-impl/yavo-selfhost.c",
+      "bytes": 2688090,
+      "sha256": "cc0acd75059e525aaede11c10ed705a9027d6a7f3293b81921f6911c16c75241"
+    },
+    "receipt": {
+      "path": "compiler/target/driveremit82-contracts/candidate/receipt.json",
+      "bytes": 212789,
+      "sha256": "b25533f41b6ec7c49ee4223a020b9c9922c7afae575d7d2021f03ea80bad012f"
+    },
+    "passed": 55
+  },
+  "core": {
+    "receipt": {
+      "path": "compiler/target/ci/driveremit82/receipt.json",
+      "bytes": 1424647,
+      "sha256": "1dd15ed5a0d950dbb9aef2abcba0534dd0bff9be07efb21155428661b0501dff"
+    },
+    "validation_tier": "core",
+    "passed": 87,
+    "failed": 0,
+    "total": 87,
+    "checks_passed": 13,
+    "checks_failed": 0,
+    "case_counts": {
+      "panic": 10,
+      "reject": 17,
+      "run": 58,
+      "shared_unsupported": 2
+    },
+    "available_cases": 2222,
+    "stage2_binary": {
+      "path": "compiler/target/ci/driveremit82/run-g_3z90ph/stages/stage2/yavo-selfhost",
+      "bytes": 1354656,
+      "sha256": "2d937c1bc2ebd96fd7d0803a739bdc1e0ead9ce22eb4f6a753fd8fe80558ecc5"
+    },
+    "stage2_c": {
+      "path": "compiler/target/ci/driveremit82/run-g_3z90ph/stages/stage2/yavo-selfhost.c",
+      "bytes": 2688629,
+      "sha256": "decc207de84fa4f46f60d5019b3d13c5258dfdd29d0bc8a71e2fb1e88e10eb2e"
+    },
+    "c_fixed_point": true,
+    "binary_fixed_point": true
+  },
+  "calibration": {
+    "receipt": {
+      "path": "compiler/target/ci/driveremit82/profile-calibration.json",
+      "bytes": 1633168,
+      "sha256": "3f1ae9e50edf3c6b7825fb362335f93df4347fb67f38d9770c820acd59d3ec4e"
+    },
+    "passed": 948,
+    "failed": 0,
+    "skipped": 3
+  },
+  "original_corpus": {
+    "sweep_receipt": {
+      "path": "compiler/target/ci/driveremit82/subset-sweep.json",
+      "bytes": 1103135,
+      "sha256": "6baa07f1b1f1fd56eeb23e07c52e8e12fe4f9722e80cde405e599bd475708ddd"
+    },
+    "summary": {
+      "sources": 622,
+      "stage0_accepted": {
+        "paths": 394,
+        "unique_entry_bytes": 224,
+        "unique_module_graphs": 224
+      },
+      "selfhost_accepted": {
+        "paths": 394,
+        "unique_entry_bytes": 224,
+        "unique_module_graphs": 224
+      },
+      "stage0_rejected": 228,
+      "blocked": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "analysis_complete": 394,
+      "unresolved_semantics": 0,
+      "accepted_profile_false_positive_paths": 213
+    },
+    "differential_receipt": {
+      "path": "compiler/target/driveremit82/corpus-diff-final.json",
+      "bytes": 641462,
+      "sha256": "dd410f72a3e56760eb6aa768246656be80487ce29e71c77f5a4b3484f79c1089"
+    },
+    "differential": {
+      "old_sha256": "9e1fa1ce114594370ebd9770c8aa780f29fc5db5df1095b1921ebd29c0ee0590",
+      "new_sha256": "2d937c1bc2ebd96fd7d0803a739bdc1e0ead9ce22eb4f6a753fd8fe80558ecc5",
+      "programs": 622,
+      "accepted_by_old": 394,
+      "accepted_by_new": 394,
+      "regression_count": 0,
+      "changed_rejection_count": 0,
+      "newly_accepted_count": 0,
+      "subset_violations_or_abnormal_exits": []
+    }
+  },
+  "reference_backend_gaps": {
+    "receipt": {
+      "path": "compiler/target/ci/driveremit82/reference-backend-gaps.json",
+      "bytes": 33962,
+      "sha256": "0b8641f623a942cc87066d92b4d2ca287f01c08043392f4f726f561a95366e78"
+    },
+    "failed": 0,
+    "passed": 2,
+    "selfhost_runs": 4,
+    "total": 2
+  },
+  "seed": {
+    "manifest": {
+      "path": "selfhost/seed/SEED.json",
+      "bytes": 2051,
+      "sha256": "11402e2cb7f220eb77de4629b3d3a18a3487cbafae3dcd7a71c66b407f432534"
+    },
+    "seed_c": {
+      "path": "selfhost/seed/yavo-selfhost.c",
+      "bytes": 2687562,
+      "sha256": "05d79d2a91e89643aebaa1eb004c514fc3176b98c47921cceecabefbb073b453"
+    },
+    "receipt": {
+      "path": "compiler/target/driveremit82/seed-update-receipt.json",
+      "bytes": 6818,
+      "sha256": "515ce36a2d6033858e57fcee44ec74acf25c1e7ad7b4373cd341e9d9bd7dab34"
+    },
+    "freshness": {
+      "path": "compiler/target/driveremit82/seed-check.log",
+      "bytes": 40,
+      "sha256": "1dbd237404397e381bbd7f46e5e765686374dca73e8cbb3f421573f8d8baec41"
+    },
+    "current": true,
+    "c_fixed_point": {
+      "bytes": 2687562,
+      "sha256": "05d79d2a91e89643aebaa1eb004c514fc3176b98c47921cceecabefbb073b453"
+    },
+    "binary_fixed_point_sha256": "66774702622fdb57ad144cb98c9cd45c497828e77217efa949fd4962f05ffa23",
+    "checks": {
+      "c1_equals_c2": true,
+      "s1_equals_s2": true,
+      "s1_run_hello": true,
+      "driver_built_compiler_reproduces_c1": true
+    },
+    "reachable_after_scrub": {
+      "cargo": null,
+      "rustc": null,
+      "rustup": null
+    }
+  },
+  "consumer_smoke": {
+    "receipt": {
+      "path": "compiler/target/driveremit82/gcd-export-smoke.json",
+      "bytes": 1063,
+      "sha256": "c9f70336e9dc6fb73424c0179c4237c816f31fe7355de8431bfab592acfd598f"
+    },
+    "source": {
+      "path": "selfhost/examples/gcd.yv",
+      "bytes": 206,
+      "sha256": "a58fbf6ed2b1e351c8fcb489d3e581928494b1827bccbbd9e59eaf7dcb76be11"
+    },
+    "producer_sha256": "2d937c1bc2ebd96fd7d0803a739bdc1e0ead9ce22eb4f6a753fd8fe80558ecc5",
+    "exported_c": {
+      "bytes": 1242,
+      "sha256": "7377bf4358c192cc9634939864902f407ee06ca3e429baabc85189c1380d8d3a"
+    },
+    "retry": {
+      "exit": 3,
+      "same_json": true,
+      "stderr": "cannot write output\n",
+      "original_c_preserved": true
+    },
+    "independent_executable": {
+      "exit": 0,
+      "stdout": "6\n",
+      "stderr": "",
+      "binary_sha256": "23249305a47805c58428b4f48e661a6813bb231ae7e527a70af31534b1003541"
+    }
+  },
+  "size": {
+    "stage2_c_bytes": 2688629,
+    "stage2_binary_bytes": 1354656,
+    "seed_c_bytes": 2687562
+  },
+  "verification_scope": {
+    "local_language_tier": "core",
+    "local_full_language_suite": false,
+    "local_formal_cli_gates": 4,
+    "local_platform": "linux",
+    "rust_regressions": "existing required native CI gates"
+  },
+  "next_batch_plan": {
+    "path": "docs/driveremit82-next-driver.md",
+    "bytes": 5532,
+    "sha256": "0371db4df97a52a66b4eec2071984d079eb7fb70d17b9ac6d53e7bd6d29f3674"
+  }
+}

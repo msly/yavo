@@ -1,10 +1,10 @@
-# Yavo 交接文档（2026-12-04，阶段 B 第二十二批：原生 build/run JSON）
+# Yavo 交接文档（2026-12-04，阶段 B 第二十三批：检查时导出 C）
 
-**最新交付：** `driverjson81` 已接通原生 `build/run --json` 与 `--json-diagnostics`，复用一次前端编译及不可变源码身份，run 保留 JSON 前缀后的程序原始流。本机实际 stage1/stage2 的三套 CLI 门共608项通过，Core87/87、辅助13/13、固定点、校准948/0/3、622原稿零变化，Rust-free种子current。固定接受覆盖保持394/394、独立源码/模块图224/224。实现 `58639ec` 与CI修正 `11256a6` 已推送，[CI 47295562738](https://github.com/msly/yavo/actions/runs/47295562738) 三平台 Seed 与 Native 全通过，共7项成功、4项按策略跳过；详见第59节及[交付证据](compiler/validation/driverjson81-delivery-2026-12-04.json)。第58、57节保留前批记录。
+**最新交付。** `driveremit82` 接通 `check --emit-c OUTPUT`。诊断与 C 来自同一次读取，输出独占创建。三平台实际 stage1、stage2 的四套 CLI 合同共 **2110/2110**，含新增 **318/318**。原稿 622 份零变化，种子 current。下一批为 `buildemit83`（第60节）。[实现 c8e9187](https://github.com/msly/yavo/commit/c8e91877c441b80e616eab936e4136980df1f384)、[CI 47301226041](https://github.com/msly/yavo/actions/runs/47301226041)、[交付证据](compiler/validation/driveremit82-delivery-2026-12-04.json)。
 
 **2026-12-02 路线调整（先读第36节）：** 目标是摆脱 Rust 依赖。不再等 selfhost 追平 stage0 全部语义才接替（原 SH-3），改为：C 种子 + 锁定 Zig 即可构建编译器（`python3 tools/seed/seed.py build`，见 selfhost/seed/README.md），Rust stage0 冻结为对照裁判，之后在 Yavo 里扩充语言。“比 Rust 便宜”不再是目标。下面第1、10节及 docs/sh3-roadmap.md 中的 SH-3 计划、批次编号和覆盖率目标仅作历史记录；决定见 docs/decisions.md 第十一节。
 
-给下一个会话：先读第59节（最新状态）、第36节（当前路线）和 selfhost/seed/README.md；第2节保留环境信息，第1、35节及历史交付按需查阅。
+给下一个会话：先读第60节（最新状态）、第36节（当前路线）和 selfhost/seed/README.md；第2节保留环境信息，第1、35节及历史交付按需查阅。
 
 ## 1. 一句话状态
 
@@ -540,7 +540,7 @@ YAVO_UPDATE_BASELINE=1 cargo test --locked --offline --test conformance   # 有�
 | --- | --- | --- |
 | A1 C 种子 | `selfhost/seed/yavo-selfhost.c` + `SEED.json`；`tools/seed/seed.py build/check/update/install-zig`；CI 作业 `seed`（三平台，不需要 cargo，子进程 PATH 去掉 cargo/rustc/rustup） | 已完成并本机通过：约 70 秒从种子构建到固定点（c1==c2、S1==S2），含冒烟与三个示例应用；三平台 CI 已确认（提交 dee876d，运行 46814108440，11 个作业全绿，Linux 生成的种子在 macOS 与 Windows 上逐字节复现） |
 | A2 冻结 stage0 | `compiler/src` 不再加语言能力；语义以 docs/semantics.md 为准；stage0 只当对照裁判（selfhost 接受 ⊆ stage0 接受、运行输出对照） | 本节与决定 31 |
-| A3 默认入口 | 种子构建产出 `build/seed/yavo`（同一二进制也叫 `yavo-selfhost`）；它提供 check / emit-c / build / run，驱动不委托 Rust（非空 `YAVO_CC` 被拒绝）。第22批已接通 build/run JSON；`fix`、`verify`、`allocations`、编译器内 `toolchain`、`--target`、build/check 的 `--emit-c` 仍待迁移，命令对照表见 selfhost/seed/README.md。锁定 Zig 可由 Rust-free 的 `seed.py install-zig` 安装；当前语义边界见 selfhost/README.md | 已完成；剩余命令并入阶段 B |
+| A3 默认入口 | 种子构建产出 `build/seed/yavo`（同一二进制也叫 `yavo-selfhost`）；它提供 check / emit-c / build / run，驱动不委托 Rust（非空 `YAVO_CC` 被拒绝）。第22批接通 build/run JSON，第23批接通 `check --emit-c`。待迁移入口包括 `build --emit-c`、`--target`、`fix`、`verify`、`allocations` 和编译器内 `toolchain`，命令对照表见 selfhost/seed/README.md。锁定 Zig 可由 Rust-free 的 `seed.py install-zig` 安装；当前语义边界见 selfhost/README.md | 已完成；剩余命令并入阶段 B |
 | A4 内部整理 | ① `lastNameUse` 全表达式池扫描已改为 Program.nameTokens 有序索引 + 二分，语义不变：前端自编译 0.57s→0.12s，622 个原稿加 2 个编译器入口的新旧编译器退出码/输出/生成 C 逐字节一致（`tools/seed/diff_compilers.py`），完整 bootstrap 套件 123/123、13/13 检查通过，种子已更新。② 拆分 codegen.yv：**未做**。codegen.yv 是检查与发射融合的单遍实现（207 个函数、共享一个可变 Generator），check/borrow/emit 不是机械的文件切分，需要先设计独立检查遍；留到方法/接口可用之后 | ① 完成；② 推迟 |
 
 **阶段 B：在 Yavo 里扩充。** 顺序按“编译器自己想用的”与“agent 写普通程序最常用的”：方法/接口 → 数值与浮点 → 闭包与 sortBy → Map/Set → 切片 → 标准库模块 → Box → 并发。验收用 stage0 已有的正例与负例 fixture；覆盖率只作副产品。某能力完成并有独立 fixture 后，对照裁判里对应部分撤出；常用能力齐备后整体退役 stage0。
@@ -1074,3 +1074,28 @@ YAVO_UPDATE_BASELINE=1 cargo test --locked --offline --test conformance   # 有�
 **提交与 CI。** 实现提交 `58639ec0fe5473e8a04486c19b5ffa57329eba3d`，CI资格提交 `11256a6fd70c07cc2d50b7efac0a94db0fe8cbbc`，均已推送。[CI 47295562738](https://github.com/msly/yavo/actions/runs/47295562738) 绑定后者，最终 **success**：Validation tier、Linux/macOS/Windows三个Seed bootstrap与三个Native共 **7项成功**；独立ASan/UBSan、配对性能、agent evaluation preparation、第五轮实验归档共 **4项按策略跳过**。三个Seed均从本批C种子复现固定点并通过应用冒烟；三个Native均完成Core、原稿扫描/校准、普通驱动、结构化诊断、新JSON驱动及三份CLI证据打包。
 
 **下一批。** 第23批 `driveremit82` 接 `check --emit-c OUTPUT`，复用同一次编译的诊断、源身份和C，沿独立emit-c的独占创建与退出3。先冻结旧字面路径兼容、JSON成功后写失败、源码别名、C字节一致及无后端副作用；build的C/native双输出合同另行处理。[下一批计划](docs/driverjson81-next-driver.md)。未新增活受试者或重测历史24份交付，首编率、评分和修复次数保持原测量。
+
+## 60. 阶段 B 第二十三批：check 同次导出 C（2026-12-04）
+
+`driveremit82` 的生产改动集中在 `selfhost/main.yv`。运行 `yavo check main.yv --emit-c main.c --json` 时，一次前端编译给出首错诊断、已加载源码的 SHA-256 和生成 C。导出无需 Zig。相同输入路径拼写下，C 与独立 `emit-c` 逐字节一致。[CLI 用法](selfhost/README.md#export-c-during-check)。
+
+| 情况 | 可观察行为 |
+| --- | --- |
+| 前端拒绝或根文件读取失败 | 分别退出 1、3，保全输出；JSON 模式按原有诊断合同输出。 |
+| 前端通过，目标为新路径 | 独占创建 C，退出 0。 |
+| 前端通过，已有文件、目录或链接占用目标 | 退出 3。JSON 模式先输出成功对象，stderr 报 `cannot write output`。若首次创建后才出现系统写错误，可能留下部分新文件。 |
+| 标志与操作数 | 单独的 `check --emit-c` 仍将其作为输入文件名。扩展形式把 `--emit-c` 的下一项原样作为输出名，缺操作数退出 2。独立 `emit-c` 的同字符串源码保护继续退出 2。 |
+
+**独立验收。** 前一批最终 stage2 产生固定 C 身份，实际 stage1 和 stage2 分别用自己的独立 `emit-c` 再作字节比较。POSIX 两个 FIFO 成功用例在编译中分别改写已加载的根文件或模块，诊断源哈希和 C 均对应旧字节，重新编译修改后的文件得到不同 C。第三个 FIFO 用例检查拒绝时的快照与目标保全。硬链接保护在三个原生平台执行。Windows 清单排除三个 FIFO 和三个符号链接用例。[冻结合同](selfhost/tests/driveremit82/CONTRACT.md)。
+
+**本机。** 新门 110/110，原生驱动 114/114，结构化诊断及文本兼容 372/372，原生 JSON 122/122，共 718 项。五份旧清单 224 个条目，旧边界晋升 0。Core 87/87、辅助 13/13，C 和二进制固定点通过。子集校准 948 通过、0 失败、3 跳过，独立参考后端缺口 2/2，Rust-free 种子 current。622 份冻结原稿的退出、stdout、stderr 及可生成的 C 均与上批一致，其中接受 394 份，覆盖 224 个独立模块图。公开 gcd 示例的导出 C 为 1,242 字节，使用锁定 Zig 独立构建后输出 `6`。
+
+**三平台 CI。** 实现提交 `c8e91877c441b80e616eab936e4136980df1f384` 通过 Core 策略，7 项作业成功、4 项按策略跳过。Linux、macOS、Windows 的 Seed 和 Native 全部通过。按三个 Native 完成日志逐例清点，四套 CLI 的实际 stage1、stage2 结果如下。[CI 47301226041](https://github.com/msly/yavo/actions/runs/47301226041)、[含作业与日志哈希的交付证据](compiler/validation/driveremit82-delivery-2026-12-04.json)。
+
+| 平台 | 普通驱动 | 结构化诊断与兼容 | 原生 JSON | 检查导出 | 合计 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Linux x86_64 | 114 | 372 | 122 | 110 | 718 |
+| macOS arm64 | 114 | 372 | 122 | 110 | 718 |
+| Windows x86_64 | 108 | 356 | 112 | 98 | 674 |
+
+**下一批。** 第 24 批 `buildemit83` 接 `build --emit-c`。先固定 C 与程序输出的文件身份冲突、创建顺序，以及后端失败后保留 C 的行为。[双输出计划](docs/driveremit82-next-driver.md)。
