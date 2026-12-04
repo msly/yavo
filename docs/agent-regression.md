@@ -152,6 +152,12 @@ Core87/87、辅助13/13、C与二进制固定点、校准948/0/3、独立参考�
 
 此前接受的 394 份原稿和拒绝的 228 份均与上一批逐项一致。本批沿用历史实验的首编率、公开及隐藏评分和修复次数，未采集新的交互样本。
 
+## 阶段 B 第二十四批：原生构建同时导出 C（buildemit83，2026-12-04）
+
+`yavo build main.yv --emit-c main.c -o app --json` 可同时取得本次前端诊断、生成 C 和原生程序。锁定后端失败后，调用者仍能检查该次构建的 C。重复向已存在的 C 路径导出会在重新链接前退出 3。冻结的旧 driver49 用例 `usage_build_emit_c_boundary` 沿用原 case ID、模块图和参数，验收改为真实构建、C 字节比对与子程序执行。[精确晋升记录](../selfhost/tests/buildemit83/legacy-promotions.json)。
+
+三平台实际 stage1、stage2 的双输出用例合计 300/300，既有四套 CLI 2110/2110。完整原稿 622 份和前批接受集合一致。此次未招募新受试者，历史首编率和修复轮数沿用冻结数据。[CI 47328256442](https://github.com/msly/yavo/actions/runs/47328256442)、[交付证据](../compiler/validation/buildemit83-delivery-2026-12-04.json)。
+
 ## 诊断质量发现
 
 被拒时第一条诊断是否点名了具体构造，直接决定 agent 能否一轮修好：
