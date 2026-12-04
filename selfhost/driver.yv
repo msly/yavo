@@ -198,6 +198,72 @@ fn backend() -> String ! DriverFailure {
     return ok(joinPath(directory, executable))
 }
 
+// `help`, `--version` and `toolchain status` read no source and start no process.
+pub fn help() {
+    let host = os.host()
+    let zig = runtime_source.version()
+    var executable = "zig"
+    if host.endsWith("-windows") { executable = "zig.exe" }
+    println("yavo-selfhost - the self-hosted Yavo compiler")
+    println("")
+    println("USAGE:")
+    println("    yavo-selfhost check <input.yv> [--json | --json-diagnostics] [--emit-c <output.c>]")
+    println("    yavo-selfhost emit-c <input.yv> -o <output.c>")
+    println("    yavo-selfhost build <input.yv> [-o <output>] [--release] [--target <target>] [--emit-c <output.c>] [--json | --json-diagnostics]")
+    println("    yavo-selfhost run <input.yv> [--release] [--target <target>] [--json | --json-diagnostics] [-- <arguments>...]")
+    println("    yavo-selfhost toolchain [status]")
+    println("    yavo-selfhost help | -h | --help")
+    println("    yavo-selfhost --version | -V")
+    println("")
+    println("TARGETS:")
+    println("    x86_64-linux-musl, aarch64-linux-musl, x86_64-windows-gnu, aarch64-windows-gnu, x86_64-macos, aarch64-macos")
+    println("    `build --target` cross-compiles for any of them with this machine's pinned Zig.")
+    println("    `run --target` accepts only a target whose OS and CPU match this machine (${host});")
+    println("    build any other target and run the program on a matching machine.")
+    println("")
+    println("TOOLCHAIN:")
+    println("    build and run use the pinned zig ${zig} at <YAVO_HOME>/toolchains/zig-${host}-${zig}/${executable}.")
+    println("    YAVO_HOME defaults to ~/.yavo (%USERPROFILE%\\.yavo on Windows); YAVO_CC overrides are rejected.")
+    println("    `toolchain status` prints that path and checks that it exists; it does not run it.")
+    println("    Install the pinned zig without Rust: python3 tools/seed/seed.py install-zig")
+    println("")
+    println("EXIT CODES:")
+    println("    0 success, 1 compile/check failure, 2 usage error, 3 input, environment or toolchain unavailable,")
+    println("    4 C toolchain, program start or cleanup failure.")
+    println("    `run` exits with the program's own status (101 on panic; 128+N if signal N killed it).")
+    println("")
+    println("NOT YET SELF-HOSTED:")
+    println("    fix, verify, allocations and toolchain install exist only in the frozen reference compiler.")
+}
+
+pub fn versionLine() {
+    let zig = runtime_source.version()
+    let runtime = runtime_source.runtimeDigest()
+    let short = runtime[0..12]
+    println("yavo-selfhost (self-hosted compiler; zig ${zig}; runtime ${short})")
+}
+
+// Resolves exactly the executable build and run would start, under the same
+// environment rules, and reports whether it exists.
+pub fn toolchainStatus() -> int {
+    let path = backend() catch problem {
+        eprintln(problem.message)
+        return problem.status
+    }
+    let zig = runtime_source.version()
+    let present = fs.sameFile(path, path) catch _ {
+        eprintln("cannot inspect the pinned C toolchain: ${path}")
+        return 3
+    }
+    if !present {
+        eprintln("the pinned C toolchain (zig ${zig}) is not installed at ${path}")
+        eprintln("  install it with: python3 tools/seed/seed.py install-zig (uses the same YAVO_HOME)")
+        return 3
+    }
+    println("C toolchain: zig ${zig} (${path})")
+    return 0
+}
+
 fn temporaryParent() -> String ! DriverFailure {
     if os.host().endsWith("-windows") {
         let parent = try environment("TEMP", "\0")

@@ -237,6 +237,21 @@ retains its exact 45-byte source and case ID, requires real build plus stdout
 `1.5\n`, and records identical C from the preceding and current selfhost compilers.
 The initial failed replay remains in the delivery evidence.
 
+## Help, version and toolchain status (phase B batch 27, cliinfo86)
+
+```sh
+python3 tools/ci/selfhost_cliinfo.py --check-contract
+python3 tools/ci/selfhost_cliinfo.py --bootstrap-output compiler/target/ci/selfhost
+```
+
+Each Native job runs the 22 frozen rows on its actual stage1 and stage2 with a
+minimal environment: byte-exact help and version output, toolchain status
+against the installed pinned Zig, explicit, default, empty and missing homes,
+`YAVO_CC` handling, refused subcommands, and one row that confirms build starts
+the path status reported. Each row also checks for filesystem effects. The
+receipt is packaged as `selfhost-cliinfo.tar.gz`.
+[Contract](../../selfhost/tests/cliinfo86/CONTRACT.md).
+
 ## Explicit run targets (phase B batch 26, runtarget85)
 
 ```sh

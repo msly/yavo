@@ -40,6 +40,8 @@ and runs the three example applications with the new compiler.
 | `emit-c <f.yv> -o <out.c>` | yes | |
 | `build <f.yv> [--target name] [--emit-c out.c] [-o out] [--release] [--json \| --json-diagnostics]` | yes, six explicit targets | |
 | `run <f.yv> [--target name] [--release] [--json \| --json-diagnostics] [-- args]` | yes, matching OS and CPU | |
+| `toolchain [status]` | yes, reports the path build and run would start | |
+| `help`, `-h`, `--help`, `--version`, `-V` | yes | |
 | `fix`, `verify`, `allocations`, `toolchain install` | no | yes |
 
 For example, `build/seed/yavo check main.yv --emit-c main.c --json` checks the

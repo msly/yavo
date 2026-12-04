@@ -9,6 +9,10 @@ compiles the same files to stage2 C; stage2 compiles them again to stage3 C.
 Stage2/stage3 C and binaries are byte-identical. No selfhost stage delegates an
 input back to Rust.
 
+**Phase B batch 27, cliinfo86 (2026-12-04).** `help`, `--version` and
+`toolchain status` describe the compiler without a source file.
+[Contract](#help-version-and-toolchain-status).
+
 **Phase B batch 26, runtarget85 (2026-12-04).** Run accepts an explicit target
 when its OS and CPU match the compiler host. [Run contract](#explicit-run-targets).
 
@@ -651,6 +655,8 @@ The command forms are:
 | Emit C | `emit-c <input.yv> -o <output.c>` |
 | Build | `build <input.yv> [--target <name>] [--emit-c <output.c>] [-o <output>] [--release] [--json \| --json-diagnostics]` |
 | Native run | `run <input.yv> [--target <name>] [--release] [--json \| --json-diagnostics] [-- <program arguments>...]` |
+| Toolchain | `toolchain [status]` |
+| Help, version | `help`, `-h`, `--help`; `--version`, `-V` |
 
 ### Structured check diagnostics
 
@@ -760,6 +766,31 @@ In JSON mode the success document describes the frontend. Use the command's
 exit status to determine whether the executable was built. The two file
 outputs have no joint atomic commit.
 [Acceptance contract](tests/buildemit83/CONTRACT.md).
+
+### Help, version and toolchain status
+
+```sh
+build/seed/yavo help
+build/seed/yavo --version
+build/seed/yavo toolchain status
+```
+
+`help` (also `-h`, `--help`) prints the command reference on stdout: every
+command and option this compiler accepts, the six target names, the rule that
+`run --target` must match the host, where the pinned Zig lives, the exit codes
+and the commands still only in the frozen reference. `--version` (also `-V`)
+prints `yavo-selfhost (self-hosted compiler; zig 0.17.1; runtime 4b490ca18f81)`,
+where the last field is the start of the embedded runtime header's SHA-256. Both
+need no source, toolchain or PATH. Extra arguments are usage errors.
+
+`toolchain` and `toolchain status` print `C toolchain: zig VERSION (PATH)`,
+where PATH is exactly what build and run would start. The path comes from
+`YAVO_HOME`, or from `~/.yavo` (`%USERPROFILE%\.yavo` on Windows). Status checks
+that the file exists but does not run it. A missing Zig, an unusable home or a
+non-empty `YAVO_CC` exits 3 with the same message build and run would give. For a
+missing Zig, it also prints the install command
+`python3 tools/seed/seed.py install-zig`. `toolchain install` is not part of the
+compiler and exits 2. [Acceptance contract](tests/cliinfo86/CONTRACT.md).
 
 ### Explicit run targets
 
@@ -2625,8 +2656,9 @@ frontend JSON diagnostics to native build/run while retaining opaque run argumen
 source snapshots, output protection and the existing process/cleanup rules.
 Driveremit82 adds optional C export to check. Buildemit83 extends native build
 with two persistent outputs. Buildtarget84 supports six explicit build targets.
-Runtarget85 runs host-matching explicit targets. The next increment covers
-[command help, version and local toolchain status](../docs/runtarget85-next-cli.md).
+Runtarget85 runs host-matching explicit targets. Cliinfo86 adds help, version
+and toolchain status. The next increment proposes
+[`verify`](../docs/cliinfo86-next-verify.md).
 Remaining work includes
 payload-less enum Drop and the separately documented container,
 Map/Set and reference boundaries. Method-owned

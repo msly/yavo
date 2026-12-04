@@ -1,0 +1,398 @@
+{
+  "schema": "yavo-cliinfo86-cases/1",
+  "baseline": "2a2d8c31de431ec562acd61799bb8a351d19bb19",
+  "case_count": 22,
+  "help_lines": [
+    "yavo-selfhost - the self-hosted Yavo compiler",
+    "",
+    "USAGE:",
+    "    yavo-selfhost check <input.yv> [--json | --json-diagnostics] [--emit-c <output.c>]",
+    "    yavo-selfhost emit-c <input.yv> -o <output.c>",
+    "    yavo-selfhost build <input.yv> [-o <output>] [--release] [--target <target>] [--emit-c <output.c>] [--json | --json-diagnostics]",
+    "    yavo-selfhost run <input.yv> [--release] [--target <target>] [--json | --json-diagnostics] [-- <arguments>...]",
+    "    yavo-selfhost toolchain [status]",
+    "    yavo-selfhost help | -h | --help",
+    "    yavo-selfhost --version | -V",
+    "",
+    "TARGETS:",
+    "    x86_64-linux-musl, aarch64-linux-musl, x86_64-windows-gnu, aarch64-windows-gnu, x86_64-macos, aarch64-macos",
+    "    `build --target` cross-compiles for any of them with this machine's pinned Zig.",
+    "    `run --target` accepts only a target whose OS and CPU match this machine (@host);",
+    "    build any other target and run the program on a matching machine.",
+    "",
+    "TOOLCHAIN:",
+    "    build and run use the pinned zig @zig at <YAVO_HOME>/toolchains/zig-@host-@zig/@exe.",
+    "    YAVO_HOME defaults to ~/.yavo (%USERPROFILE%\\.yavo on Windows); YAVO_CC overrides are rejected.",
+    "    `toolchain status` prints that path and checks that it exists; it does not run it.",
+    "    Install the pinned zig without Rust: python3 tools/seed/seed.py install-zig",
+    "",
+    "EXIT CODES:",
+    "    0 success, 1 compile/check failure, 2 usage error, 3 input, environment or toolchain unavailable,",
+    "    4 C toolchain, program start or cleanup failure.",
+    "    `run` exits with the program's own status (101 on panic; 128+N if signal N killed it).",
+    "",
+    "NOT YET SELF-HOSTED:",
+    "    fix, verify, allocations and toolchain install exist only in the frozen reference compiler."
+  ],
+  "version_line": "yavo-selfhost (self-hosted compiler; zig @zig; runtime @runtime12)",
+  "hello_source": "fn main() {\n    println(\"hi\")\n}\n",
+  "cases": [
+    {
+      "id": "help_word",
+      "arguments": [
+        "help"
+      ],
+      "environment": {
+        "YAVO_CC": "cc",
+        "YAVO_HOME": ""
+      },
+      "setup": [],
+      "expected": {
+        "exit": 0,
+        "stdout": "@help",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "help_short",
+      "arguments": [
+        "-h"
+      ],
+      "environment": {
+        "YAVO_CC": "cc",
+        "YAVO_HOME": ""
+      },
+      "setup": [],
+      "expected": {
+        "exit": 0,
+        "stdout": "@help",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "help_long",
+      "arguments": [
+        "--help"
+      ],
+      "environment": {},
+      "setup": [],
+      "expected": {
+        "exit": 0,
+        "stdout": "@help",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "version_long",
+      "arguments": [
+        "--version"
+      ],
+      "environment": {
+        "YAVO_CC": "cc",
+        "YAVO_HOME": ""
+      },
+      "setup": [],
+      "expected": {
+        "exit": 0,
+        "stdout": "@version",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "version_short",
+      "arguments": [
+        "-V"
+      ],
+      "environment": {},
+      "setup": [],
+      "expected": {
+        "exit": 0,
+        "stdout": "@version",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "help_extra_argument",
+      "arguments": [
+        "help",
+        "build"
+      ],
+      "environment": {},
+      "setup": [],
+      "expected": {
+        "exit": 2,
+        "stdout": "",
+        "stderr_prefix": "help takes no arguments\nusage: "
+      }
+    },
+    {
+      "id": "help_long_extra_argument",
+      "arguments": [
+        "--help",
+        "--json"
+      ],
+      "environment": {},
+      "setup": [],
+      "expected": {
+        "exit": 2,
+        "stdout": "",
+        "stderr_prefix": "--help takes no arguments\nusage: "
+      }
+    },
+    {
+      "id": "version_extra_argument",
+      "arguments": [
+        "--version",
+        "x.yv"
+      ],
+      "environment": {},
+      "setup": [],
+      "expected": {
+        "exit": 2,
+        "stdout": "",
+        "stderr_prefix": "--version takes no arguments\nusage: "
+      }
+    },
+    {
+      "id": "toolchain_bare_installed",
+      "arguments": [
+        "toolchain"
+      ],
+      "environment": {
+        "YAVO_HOME": "@installed"
+      },
+      "setup": [],
+      "expected": {
+        "exit": 0,
+        "stdout": "C toolchain: zig @zig (@zig_path)\n",
+        "stderr": ""
+      },
+      "path_home": "@installed"
+    },
+    {
+      "id": "toolchain_status_installed",
+      "arguments": [
+        "toolchain",
+        "status"
+      ],
+      "environment": {
+        "YAVO_HOME": "@installed"
+      },
+      "setup": [],
+      "expected": {
+        "exit": 0,
+        "stdout": "C toolchain: zig @zig (@zig_path)\n",
+        "stderr": ""
+      },
+      "path_home": "@installed"
+    },
+    {
+      "id": "toolchain_empty_override_ignored",
+      "arguments": [
+        "toolchain",
+        "status"
+      ],
+      "environment": {
+        "YAVO_HOME": "@installed",
+        "YAVO_CC": ""
+      },
+      "setup": [],
+      "expected": {
+        "exit": 0,
+        "stdout": "C toolchain: zig @zig (@zig_path)\n",
+        "stderr": ""
+      },
+      "path_home": "@installed"
+    },
+    {
+      "id": "toolchain_override_rejected",
+      "arguments": [
+        "toolchain",
+        "status"
+      ],
+      "environment": {
+        "YAVO_HOME": "@installed",
+        "YAVO_CC": "cc"
+      },
+      "setup": [],
+      "expected": {
+        "exit": 3,
+        "stdout": "",
+        "stderr": "YAVO_CC overrides are not supported by the locked selfhost driver\n"
+      }
+    },
+    {
+      "id": "toolchain_explicit_home_missing",
+      "arguments": [
+        "toolchain",
+        "status"
+      ],
+      "environment": {
+        "YAVO_HOME": "@fresh"
+      },
+      "setup": [],
+      "expected": {
+        "exit": 3,
+        "stdout": "",
+        "stderr": "the pinned C toolchain (zig @zig) is not installed at @zig_path\n  install it with: python3 tools/seed/seed.py install-zig (uses the same YAVO_HOME)\n"
+      },
+      "path_home": "@fresh"
+    },
+    {
+      "id": "toolchain_explicit_home_separator",
+      "arguments": [
+        "toolchain"
+      ],
+      "environment": {
+        "YAVO_HOME": "@fresh/"
+      },
+      "setup": [],
+      "expected": {
+        "exit": 3,
+        "stdout": "",
+        "stderr": "the pinned C toolchain (zig @zig) is not installed at @zig_path\n  install it with: python3 tools/seed/seed.py install-zig (uses the same YAVO_HOME)\n"
+      },
+      "path_home": "@fresh/"
+    },
+    {
+      "id": "toolchain_default_home_present",
+      "arguments": [
+        "toolchain",
+        "status"
+      ],
+      "environment": {
+        "@homevar": "@fresh"
+      },
+      "setup": [
+        "dummy_default_zig"
+      ],
+      "expected": {
+        "exit": 0,
+        "stdout": "C toolchain: zig @zig (@zig_path)\n",
+        "stderr": ""
+      },
+      "path_home": "@fresh/.yavo"
+    },
+    {
+      "id": "toolchain_default_home_missing",
+      "arguments": [
+        "toolchain"
+      ],
+      "environment": {
+        "@homevar": "@fresh"
+      },
+      "setup": [],
+      "expected": {
+        "exit": 3,
+        "stdout": "",
+        "stderr": "the pinned C toolchain (zig @zig) is not installed at @zig_path\n  install it with: python3 tools/seed/seed.py install-zig (uses the same YAVO_HOME)\n"
+      },
+      "path_home": "@fresh/.yavo"
+    },
+    {
+      "id": "toolchain_no_home",
+      "arguments": [
+        "toolchain",
+        "status"
+      ],
+      "environment": {},
+      "setup": [],
+      "expected": {
+        "exit": 3,
+        "stdout": "",
+        "stderr": "cannot determine Yavo home; set YAVO_HOME\n"
+      }
+    },
+    {
+      "id": "toolchain_empty_yavo_home_no_fallback",
+      "arguments": [
+        "toolchain",
+        "status"
+      ],
+      "environment": {
+        "YAVO_HOME": "",
+        "@homevar": "@fresh"
+      },
+      "setup": [
+        "dummy_default_zig"
+      ],
+      "expected": {
+        "exit": 3,
+        "stdout": "",
+        "stderr": "cannot determine Yavo home; set YAVO_HOME\n"
+      }
+    },
+    {
+      "id": "toolchain_install_refused",
+      "arguments": [
+        "toolchain",
+        "install"
+      ],
+      "environment": {
+        "YAVO_HOME": "@fresh"
+      },
+      "setup": [],
+      "expected": {
+        "exit": 2,
+        "stdout": "",
+        "stderr_prefix": "toolchain install is not available in the self-hosted compiler; run: python3 tools/seed/seed.py install-zig\nusage: "
+      }
+    },
+    {
+      "id": "toolchain_unknown_subcommand",
+      "arguments": [
+        "toolchain",
+        "bogus"
+      ],
+      "environment": {
+        "YAVO_HOME": "@installed"
+      },
+      "setup": [],
+      "expected": {
+        "exit": 2,
+        "stdout": "",
+        "stderr_prefix": "unknown toolchain command: bogus\nusage: "
+      }
+    },
+    {
+      "id": "toolchain_extra_argument",
+      "arguments": [
+        "toolchain",
+        "status",
+        "now"
+      ],
+      "environment": {
+        "YAVO_HOME": "@installed"
+      },
+      "setup": [],
+      "expected": {
+        "exit": 2,
+        "stdout": "",
+        "stderr_prefix": "unexpected extra toolchain argument\nusage: "
+      }
+    },
+    {
+      "id": "build_starts_reported_path",
+      "arguments": [
+        "build",
+        "hello.yv",
+        "-o",
+        "@out"
+      ],
+      "environment": {
+        "@homevar": "@fresh"
+      },
+      "setup": [
+        "dummy_default_zig",
+        "hello_source"
+      ],
+      "expected": {
+        "exit": 3,
+        "stdout": "",
+        "stderr": "cannot start pinned C toolchain: @zig_path\n"
+      },
+      "path_home": "@fresh/.yavo",
+      "note": "The dummy file that status reports as present is the exact file build tries to start; it is not executable."
+    }
+  ]
+}

@@ -37,6 +37,9 @@ def render() -> bytes:
         "",
         "pub fn version() -> str of static { return " + literal(versions[0]) + " }",
         "",
+        "// The runtime identity reported by --version.",
+        "pub fn runtimeDigest() -> str of static { return " + literal(hashlib.sha256(raw).hexdigest()) + " }",
+        "",
         "pub fn header() -> String {",
         "    var output = String{}",
     ]

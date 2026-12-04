@@ -1174,3 +1174,19 @@ Linux x86-64 的 stage2 使用同一份输入生成六个真实程序，按 ELF�
 本机最终 Core 87/87、辅助检查 13/13，C 和二进制固定点通过。从已提交的 C 种子再独立重建，生成的 C 与种子逐字节一致，两代编译器二进制相同。用这个编译器显式运行 gcd 得到 `6`。子集校准 948 通过、0 失败、3 跳过。622 份原稿的退出码、两个输出流及生成 C 与上一批逐份一致，接受覆盖 394/394，独立源码／模块图 224/224。四模块 CSV 校验器用同一份文件与标准输入对照上批默认 run 和本批显式 run，五组的 stdout、stderr 和退出码全部相同。文件名 `--target` 原样到达应用，宽度错误、非法应用选项和空路径分别返回 1、2、3。
 
 **下一批** 拟接源码外的三个日常入口 `help`、`--version` 和 `toolchain status`。验收覆盖当前命令清单、版本来源及真实宿主上的锁定 Zig 路径。[第 27 批提案](docs/runtarget85-next-cli.md)。
+
+## 64. 阶段 B 第二十七批：帮助、版本和工具链状态（2026-12-04）
+
+自举编译器新增三个不读源码的入口。`help`、`-h`、`--help` 在 stdout 列出驱动实际接受的命令和选项、六个目标名、`run --target` 必须与宿主匹配的规则、锁定 Zig 的位置、退出码，以及仍只在冻结参考里的命令（`fix`、`verify`、`allocations`、`toolchain install`）。`--version`、`-V` 输出一行 `yavo-selfhost (self-hosted compiler; zig 0.17.1; runtime 4b490ca18f81)`，末段是内嵌运行时头 SHA-256 的前 12 位。这一位由 `embed_runtime.py` 从仓库元数据生成，新增 `runtimeDigest()`。这五个入口不需要工具链、源码或 PATH，多余参数按用法错误退出 2。[命令合同](selfhost/README.md#help-version-and-toolchain-status)。
+
+`toolchain`、`toolchain status` 直接调用 build/run 用的同一个 `backend()` 解析路径，所以规则完全一致：非空 `YAVO_CC` 退出 3，空值忽略；显式 `YAVO_HOME` 优先，空串退出 3、不回退到 `HOME`；成功时输出 `C toolchain: zig VERSION (PATH)`，PATH 就是 build/run 将要启动的字符串。状态只检查文件存在、不执行它；缺失时退出 3，给出路径和 Rust-free 安装命令 `python3 tools/seed/seed.py install-zig`。`toolchain install`、未知子命令和多余参数退出 2，不碰文件系统。原有 stderr 用法文本和全部旧命令形式不变，晋升 0。
+
+新套件 `tools/ci/selfhost_cliinfo.py` 有 22 个冻结行（[合同](selfhost/tests/cliinfo86/CONTRACT.md)），在最小环境和空工作目录里对两个实际自举产物逐字节比对 stdout、stderr 和状态，并检查工作目录、临时根和新建 home 没有副作用。其中一行在默认 home 的报告路径放一个空的不可执行文件，status 报告存在，build 失败在同一路径上，证明两者解析一致。上一批编译器在这个套件上只过 1/22（就是行为未变的 build 行），新编译器 22/22。
+
+本机：Core 87/87、辅助 13/13，C 与二进制固定点通过（stage2 C 2,740,043 B），种子更新、`seed.py check` current。cliinfo 正式 44/44（stage1 + stage2），子集校准 948/0/3。七套旧 CLI 在新产物上：driver 114、driverjson 122、driveremit 110、buildemit 100、buildtarget 83、runtarget 60，结构化诊断 196/196（Core 档 `--allow-core`）。622 份原稿新旧差分 0 回归、0 处拒绝变化，接受 394/394。
+
+**阶段 C 回放。** 自第十批后首次重跑（`agent_replay.py`）：首编 **24/24**，公开 48/48、隐藏 288/288，均含分配检查。T06（`scope { spawn ... }`）在第十九批 threads78 之后已能编译并全对，此前 22/24 的唯一失败消失。
+
+**磁盘。** 按用户决定清理了 `compiler/target` 里的历史批次证据（37G → 保留 `release/`、`debug/`、`ci/selfhost`），服务器空闲从 1.6G 回到 38G。各批交付证据 JSON 仍在 `compiler/validation/`。
+
+**下一批** 拟接 `verify`，之后 `fix`，`allocations` 与 codegen.yv 拆分（独立检查遍）一起评估。这三个补齐后 stage0 才能退出对照裁判。[第 28 批提案](docs/cliinfo86-next-verify.md)。
