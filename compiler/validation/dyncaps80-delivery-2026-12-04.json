@@ -900,6 +900,56 @@
       "path": "tools/seed/seed.py",
       "bytes": 21446,
       "sha256": "4ae9d5546ea576edcaf56960210959be9bafe24e132acf774f316b12dd43cda1"
+    },
+    {
+      "path": "compiler/target/dyncaps80/ci-first-run.json",
+      "bytes": 12272,
+      "sha256": "95e2de6ba59ccf6b9c01f05bf47657cfd3f2a5ca041a5ea06d48fa06f3ba8cc2"
+    },
+    {
+      "path": "compiler/target/dyncaps80/ci-first-jobs.json",
+      "bytes": 20247,
+      "sha256": "4f1fa5767ff7a0304cbcdd328ccec1c0ac0fefc14037c01c99d64238a3f715e0"
+    },
+    {
+      "path": "compiler/target/dyncaps80/encoding.log",
+      "bytes": 584,
+      "sha256": "52d7286f54043c53fd8a09e96c7d2b416ce9fddc0a168359f7789cf4c9731b6b"
+    },
+    {
+      "path": "compiler/target/dyncaps80/encoding.exit",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
     }
-  ]
+  ],
+  "initial_implementation_commit": "89cefd8f55aa29182e402f8b4bb2472f58e3aeed",
+  "ci_history": [
+    {
+      "run_id": 47277442154,
+      "url": "https://github.com/msly/yavo/actions/runs/47277442154",
+      "head_sha": "89cefd8f55aa29182e402f8b4bb2472f58e3aeed",
+      "status_at_snapshot": "in_progress",
+      "conclusion_at_snapshot": null,
+      "failed_job": {
+        "id": 144854524627,
+        "name": "Validation tier",
+        "url": "https://github.com/msly/yavo/actions/runs/47277442154/job/144854524627"
+      },
+      "failed_step": "Check UTF-8 protocols under an ANSI default encoding",
+      "local_reproduction": "AssertionError: 3 != 2",
+      "cause": "Existing subset Unicode control expected two subprocess calls; the mandatory reference-backend gap gate added a third call.",
+      "final_status_pending": true
+    }
+  ],
+  "ci_contract_correction": {
+    "file": "tools/ci/subset_encoding_test.py",
+    "sha256": "f75cdf9eda577dae2752cacbf76d970c3a2dab277664d9ed1ef6c0829e0fdec6",
+    "change": "Expect all three stages and assert Unicode stage0, final selfhost and JSON report argv for the new reference-gap gate.",
+    "ansi_negative_control_retained": true,
+    "local_tests_passed": 3,
+    "local_tests_failed": 0,
+    "production_compiler_runner_seed_changed": false,
+    "frozen_84_inputs_changed": false,
+    "additional_local_core_run": false
+  }
 }

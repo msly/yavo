@@ -77,13 +77,16 @@ class SubsetEncodingTests(unittest.TestCase):
                 with self.assertRaises(UnicodeDecodeError):
                     receipt.read_text()
                 self.assertEqual(core.main(), 0)
-            self.assertEqual(call.call_count, 2)
-            first, second = [item.args[0] for item in call.call_args_list]
+            self.assertEqual(call.call_count, 3)
+            first, second, third = [item.args[0] for item in call.call_args_list]
             suffix = ".exe" if sys.platform == "win32" else ""
             compiler = str(work / "stages/stage2" / ("yavo-selfhost" + suffix))
             self.assertEqual(first[first.index("--stage0") + 1], str(stage0))
             self.assertEqual(second[second.index("--analyzer") + 1], str(stage0))
-            for argv in (first, second):
+            self.assertEqual(third[1], str(ROOT / "selfhost/reference_backend_gaps.py"))
+            self.assertEqual(third[third.index("--stage0") + 1], str(stage0))
+            self.assertEqual(third[third.index("--json") + 1], str(output / "reference-backend-gaps.json"))
+            for argv in (first, second, third):
                 self.assertEqual(argv[argv.index("--selfhost") + 1], compiler)
 
     def test_actual_subprocess_utf8_diagnostics_and_json_survive_ansi_default(self):

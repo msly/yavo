@@ -126,7 +126,7 @@ Channel构造与clone/send/recv/close、推断SendError、队列/错误/Optional
 
 两项合法能力组合暴露冻结stage0的Optional和泛型C命名冲突；check/emit可过，build在指定C符号处退出4，失败产物从未运行。独立门固定源SHA与窄诊断，再检查selfhost两种模式的输出和分配，共2/2、4次执行；源SHA与诊断负控均拒绝。该门随subset_core进入三平台Native，普通双端合同口径保持不变。
 
-最终Core150/150、辅助13/13、固定点、校准948/0/3和种子current通过。622原稿差分零回归，此前390份的退出码、诊断及C字节不变；run_safety_combinations及三个T-P2p路径均完成冻结stage0/最终stage2各4次Release运行与分配检查。固定接受集合覆盖390→394/394，独立源码/模块图222→224/224，剩余首错0。三平台CI将随实现提交运行；[交付证据](../compiler/validation/dyncaps80-delivery-2026-12-04.json)。
+最终Core150/150、辅助13/13、固定点、校准948/0/3和种子current通过。622原稿差分零回归，此前390份的退出码、诊断及C字节不变；run_safety_combinations及三个T-P2p路径均完成冻结stage0/最终stage2各4次Release运行与分配检查。固定接受集合覆盖390→394/394，独立源码/模块图222→224/224，剩余首错0。首次CI的Unicode路径合同仍按2个子进程计数，已补新增第三门的路径断言并保留ANSI负控，本机3/3通过；编译器和种子未变。三平台CI将随实现提交运行；[交付证据](../compiler/validation/dyncaps80-delivery-2026-12-04.json)。
 
 本批没有新活受试者，未重跑完整固定24份提交，不改写历史首编、公开/隐藏评分或修复次数。下一批转向日常Rust-free代理入口的[driverjson81结构化build/run诊断](dyncaps80-next-driver.md)；其8项小探针已核实JSON前缀、程序原始流、失败副作用与参数透传，固定原稿覆盖不代替这些CLI合同。
 
