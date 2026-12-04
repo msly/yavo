@@ -343,14 +343,35 @@ class HistoricalDriverPromotion(unittest.TestCase):
 
 class CoreBootstrapQualification(unittest.TestCase):
     @classmethod
+    def history_git(cls, argv, **kwargs):
+        """Supply only the selector's two exact, explicitly authored Git inputs."""
+        if (argv == ['git', 'show', cls.baseline + ':selfhost/tests/cases.json']
+                and kwargs == {'cwd': ROOT}):
+            return json.dumps({'cases': cls.prior_cases}).encode()
+        if (argv == ['git', 'diff', '--name-only', cls.baseline, '--', 'selfhost']
+                and kwargs == {'cwd': ROOT, 'text': True, 'encoding': 'utf-8'}):
+            return 'selfhost/tests/run/owned_string_empty.yv\n'
+        raise AssertionError('unexpected selector Git request: ' + repr((argv, kwargs)))
+
+    @classmethod
     def setUpClass(cls):
         manifest_path = ROOT / 'selfhost/tests/cases.json'
         cls.manifest = json.loads(manifest_path.read_bytes())['cases']
+        cls.baseline = json.loads((ROOT / 'tools/ci/validation-policy.json').read_bytes())['baseline_commit']
+        # This unit history is independent of checkout depth: io_import_only is
+        # new relative to its authored prior manifest, while owned_string_empty
+        # has a changed fixture. The real selector still derives the receipt.
+        cls.prior_cases = [copy.deepcopy(case) for case in cls.manifest if case['id'] != 'io_import_only']
         selector_path = ROOT / 'selfhost/core_cases.py'
         spec = importlib.util.spec_from_file_location('qualification_control_selector', selector_path)
         selector = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(selector)
-        selected, selection = selector.select(cls.manifest)
+        with patch.object(selector.subprocess, 'check_output', side_effect=cls.history_git) as git:
+            selected, selection = selector.select(cls.manifest)
+            if git.call_count != 2:
+                raise AssertionError('selector did not request both controlled history inputs')
+        if {case['id'] for case in selected} != set(selector.CORE_IDS) | {'io_import_only', 'owned_string_empty'}:
+            raise AssertionError('controlled history did not select its authored cases')
         inputs = {name: driver.digest(source) for name, source in (
             ('manifest_sha256', manifest_path), ('core_selector_sha256', selector_path),
             ('validation_policy_sha256', ROOT / 'tools/ci/validation-policy.json'),
@@ -371,7 +392,25 @@ class CoreBootstrapQualification(unittest.TestCase):
                        'cases': [{key: case[key] for key in ('id', 'file', 'kind')} | {'passed': True}
                                  for case in selected]}
 
+    def setUp(self):
+        # qualify_bootstrap_inventory imports the real selector afresh. All
+        # positive and negative controls therefore share these same Git inputs.
+        control = patch('subprocess.check_output', side_effect=self.history_git)
+        control.start()
+        self.addCleanup(control.stop)
+
     def test_current_core_is_explicit_and_never_claims_complete_inventory(self):
+        self.assertEqual(self.receipt['case_selection']['reasons']['io_import_only'],
+                         ['new or changed expectation'])
+        self.assertEqual(self.receipt['case_selection']['reasons']['owned_string_empty'], ['changed fixture'])
+        for argv, options in [
+            (['git', 'show', '0' * 40 + ':selfhost/tests/cases.json'], {'cwd': ROOT}),
+            (['git', 'diff', '--name-only', self.baseline, '--', 'compiler'],
+             {'cwd': ROOT, 'text': True, 'encoding': 'utf-8'}),
+            (['git', 'show', self.baseline + ':selfhost/tests/cases.json'], {'cwd': ROOT.parent}),
+        ]:
+            with self.subTest(request=argv), self.assertRaisesRegex(AssertionError, 'unexpected selector Git request'):
+                self.history_git(argv, **options)
         # Cadence-policy tests live in validation_plan_test; isolate inventory
         # controls so these controls also run on future Full cadence batches.
         with patch('validation_plan.resolve', return_value={'tier': 'core'}):
