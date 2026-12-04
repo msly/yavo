@@ -2,8 +2,8 @@ use std/{fs, os, process}
 use support
 use runtime_source
 
-// The uncached driver always runs the host's pinned Zig. An explicit build
-// target controls its code generation, output name and debug side files.
+// The uncached driver always runs the host's pinned Zig. An explicit target selects
+// code generation. Run also requires the target OS and CPU to match the host.
 pub struct BuildOptions {
     input: String
     output: String
@@ -122,7 +122,6 @@ pub fn parse(args: []str) -> BuildOptions ! DriverFailure {
             output = args[i].toString()
             hasOutput = true
         } else if argument == "--target" {
-            if runMode { return err(failure(2, "run does not support --target; use build --target")) }
             if target.len() > 0 { return err(failure(2, "duplicate --target")) }
             i += 1
             if i >= args.len() { return err(failure(2, "--target needs a target name")) }
@@ -151,6 +150,15 @@ pub fn parse(args: []str) -> BuildOptions ! DriverFailure {
         i += 1
     }
     if !hasInput { return err(failure(2, "missing input file")) }
+    if runMode && target.len() > 0 {
+        // os.host() is ARCH-OS. The locked target may add a separate ABI suffix.
+        let host = os.host()
+        if target != host && !target.startsWith(support.join2(host, "-")) {
+            let message = support.join5("a `", target, "` binary cannot run on this machine; use `yavo build --target ",
+                                        target, "` and run it there")
+            return err(failure(2, message))
+        }
+    }
     if !runMode && !hasOutput { output = defaultOutput(input, target) }
     return ok(BuildOptions{
         input: input, output: output, cOutput: cOutput, target: target, runMode: runMode,

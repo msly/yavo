@@ -1,0 +1,33 @@
+{
+  "schema": "yavo-runtarget85-buildtarget84-promotion/1",
+  "baseline": "efe2e50aa62f4e0b8005108c94cf096b54111d08",
+  "base_cases_sha256": "0ab23fce2ee5018976bb079bcf77e9f6e3a5f18956cb545ced68f4c1313f30cc",
+  "base_freeze_sha256": "34bd95a2ddcbaac25eaa55217ec356c35740a1a325cea8346985ab1235e9ad11",
+  "frozen_case": {
+    "id": "usage_run",
+    "kind": "usage",
+    "args": [
+      "run",
+      "unreadable.yv",
+      "--target",
+      "x86_64-linux-musl"
+    ],
+    "diagnostic": "run does not support --target; use build --target"
+  },
+  "matching_host": "x86_64-linux",
+  "matching_expectation": {
+    "kind": "read"
+  },
+  "foreign_expectation": {
+    "kind": "usage",
+    "diagnostic": "a `x86_64-linux-musl` binary cannot run on this machine; use `yavo build --target x86_64-linux-musl` and run it there"
+  },
+  "reason": "The explicit Linux musl target now reaches the missing root read on x86_64 Linux (exit 3). Other hosts reject the architecture or OS before source I/O (exit 2). Both keep stdout empty and preserve the case directory.",
+  "prior_linux_stage2": {
+    "sha256": "d12459e443309771098ee4c79016fec49a0fdfda4b2efae4365616915b62b623",
+    "exit": 2,
+    "stdout_bytes": 0,
+    "stderr_bytes": 303,
+    "stderr_sha256": "aca78d266ccd2e31130dd965555d0b8719103b4028a9f713b3672685c66b73fe"
+  }
+}

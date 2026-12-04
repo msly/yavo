@@ -68,6 +68,8 @@ jobs:
         run: python3 tools/ci/selfhost_buildemit.py --check-contract
       - name: Check explicit build target contract controls
         run: python3 tools/ci/selfhost_buildtarget.py --check-contract
+      - name: Check explicit run target contract controls
+        run: python3 tools/ci/selfhost_runtarget.py --check-contract
       - name: Check preserved build C export promotion
         run: python3 selfhost/tests/buildemit83/test_driver49_promotion.py
       - name: Check accepted reference warning handling
@@ -265,6 +267,11 @@ jobs:
           YAVO_HOME: ${{ runner.temp }}/yavo-home
           YAVO_CACHE_DIR: ${{ runner.temp }}/yavo-cache
         run: ${{ matrix.python }} tools/ci/selfhost_buildtarget.py --bootstrap-output compiler/target/ci/selfhost
+      - name: Validate explicit run targets
+        env:
+          YAVO_HOME: ${{ runner.temp }}/yavo-home
+          YAVO_CACHE_DIR: ${{ runner.temp }}/yavo-cache
+        run: ${{ matrix.python }} tools/ci/selfhost_runtarget.py --bootstrap-output compiler/target/ci/selfhost
       - name: Validate selfhost standard error values
         if: needs.plan.outputs.tier == 'full'
         env:
@@ -325,6 +332,9 @@ jobs:
       - name: Package explicit build target evidence
         if: always()
         run: ${{ matrix.python }} tools/ci/package_test_summary.py --input compiler/target/ci/selfhost-buildtarget --output compiler/target/ci/selfhost-buildtarget.tar.gz --prefix selfhost-buildtarget
+      - name: Package explicit run target evidence
+        if: always()
+        run: ${{ matrix.python }} tools/ci/package_test_summary.py --input compiler/target/ci/selfhost-runtarget --output compiler/target/ci/selfhost-runtarget.tar.gz --prefix selfhost-runtarget
       - name: Package selfhost standard error evidence
         if: needs.plan.outputs.tier == 'full' && (always())
         run: ${{ matrix.python }} tools/ci/package_test_summary.py --input compiler/target/ci/selfhost-errors --output compiler/target/ci/selfhost-errors.tar.gz --prefix selfhost-errors
@@ -351,6 +361,7 @@ jobs:
             !compiler/target/ci/selfhost-driveremit/**
             !compiler/target/ci/selfhost-buildemit/**
             !compiler/target/ci/selfhost-buildtarget/**
+            !compiler/target/ci/selfhost-runtarget/**
             !compiler/target/ci/selfhost-errors/**
             !compiler/target/ci/system-sanitize/**
             !compiler/target/ci/selfhost-sanitizers/**

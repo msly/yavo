@@ -18,6 +18,7 @@ import selfhost_driveremit as previous
 
 ROOT = Path(__file__).resolve().parents[2]
 SUITE = ROOT / "selfhost/tests/buildtarget84"
+RUN_PROMOTION = ROOT / "selfhost/tests/runtarget85/legacy-promotion.json"
 PROBE = ROOT / "selfhost/tests/driver49/native_probe.c"
 HOSTS = {"linux", "darwin", "win32"}
 TARGETS = {
@@ -149,6 +150,15 @@ def target_matches(target, host):
     return "-".join(target.split("-")[:2]) == host
 
 
+def promote_run_boundary(cases, record, host):
+    original = record["frozen_case"]
+    matches = [case for case in cases if case["id"] == original["id"]]
+    require(matches == [original], "run target promotion requires the original buildtarget84 case")
+    expectation = record["matching_expectation"] if host == record["matching_host"] else record["foreign_expectation"]
+    promoted = {"id": original["id"], "args": original["args"], **expectation}
+    return [promoted if case["id"] == original["id"] else case for case in cases]
+
+
 def load_contract(bound):
     freeze = json.loads((SUITE / "freeze.json").read_bytes())
     driver.bind(bound, SUITE / "freeze.json")
@@ -164,13 +174,20 @@ def load_contract(bound):
     require(m["product"] == prior["products"][m["source"]] and set(m["targets"]) == TARGETS.keys(),
             "frozen source product and target vocabulary")
     require([c["target"] for c in cases if c["kind"] == "product"] == list(TARGETS), "target inventory")
+    identity = driver.bind(bound, RUN_PROMOTION)
+    require(identity["sha256"] == "1b2d7e0f9711e64995bcdfbc69934d76e6d7b88f814e8b6bc2158607e6b42f2d", "run target promotion record")
+    promotion = json.loads(RUN_PROMOTION.read_bytes())
+    require(promotion["base_cases_sha256"] == bound[str(SUITE / "cases.json")]
+            and promotion["base_freeze_sha256"] == bound[str(SUITE / "freeze.json")], "run target promotion inputs")
     counts = {}
     for platform, host, expected in (("linux", "x86_64-linux", [39, 44]),
                                      ("darwin", "aarch64-macos", [39, 39]),
                                      ("win32", "x86_64-windows", [37, 37])):
         counts[platform] = [len(selected(cases, stage, platform, host)) for stage in ("stage1", "stage2")]
         require(counts[platform] == expected, "per-producer case inventory: " + platform)
-    return m, oracle, sources, {"counts": counts, "executable_headers": header_controls()}
+    m["cases"] = promote_run_boundary(cases, promotion, driver.host_key())
+    return m, oracle, sources, {"counts": counts, "executable_headers": header_controls(),
+                                "run_target_promotion": promotion["frozen_case"]["id"]}
 
 
 def check_backend(argv, expected_zig, case, cwd, run_mode):

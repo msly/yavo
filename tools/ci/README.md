@@ -237,6 +237,20 @@ retains its exact 45-byte source and case ID, requires real build plus stdout
 `1.5\n`, and records identical C from the preceding and current selfhost compilers.
 The initial failed replay remains in the delivery evidence.
 
+## Explicit run targets (phase B batch 26, runtarget85)
+
+```sh
+python3 tools/ci/selfhost_runtarget.py --check-contract
+python3 tools/ci/selfhost_runtarget.py --bootstrap-output compiler/target/ci/selfhost
+```
+
+Each Native job exercises all six target names on its actual stage1 and stage2.
+The matching target runs on the real toolchain. Other targets fail before source
+I/O. The gate checks raw arguments, process streams and exit status, JSON output,
+compiler arguments and the temporary directory. Its receipt and command logs
+are packaged as `selfhost-runtarget.tar.gz`.
+[Contract and inventory](../../selfhost/tests/runtarget85/CONTRACT.md).
+
 ## Explicit build targets (phase B batch 25, buildtarget84)
 
 ```sh

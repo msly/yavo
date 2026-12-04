@@ -9,6 +9,9 @@ compiles the same files to stage2 C; stage2 compiles them again to stage3 C.
 Stage2/stage3 C and binaries are byte-identical. No selfhost stage delegates an
 input back to Rust.
 
+**Phase B batch 26, runtarget85 (2026-12-04).** Run accepts an explicit target
+when its OS and CPU match the compiler host. [Run contract](#explicit-run-targets).
+
 **Phase B batch 25, buildtarget84 (2026-12-04).** Build accepts six explicit
 [targets](#explicit-build-targets) on the same installed Zig. The target selects
 the binary format, architecture and default executable name.
@@ -647,7 +650,7 @@ The command forms are:
 | Check | `check <input.yv> [--emit-c <output.c>] [--json \| --json-diagnostics]` (options may precede the input) |
 | Emit C | `emit-c <input.yv> -o <output.c>` |
 | Build | `build <input.yv> [--target <name>] [--emit-c <output.c>] [-o <output>] [--release] [--json \| --json-diagnostics]` |
-| Native run | `run <input.yv> [--release] [--json \| --json-diagnostics] [-- <program arguments>...]` |
+| Native run | `run <input.yv> [--target <name>] [--release] [--json \| --json-diagnostics] [-- <program arguments>...]` |
 
 ### Structured check diagnostics
 
@@ -758,6 +761,25 @@ exit status to determine whether the executable was built. The two file
 outputs have no joint atomic commit.
 [Acceptance contract](tests/buildemit83/CONTRACT.md).
 
+### Explicit run targets
+
+```sh
+build/seed/yavo run examples/csv-check/main.yv --target x86_64-linux-musl -- data.csv
+```
+
+Use a [supported target name](#explicit-build-targets) that matches both the OS
+and CPU of the compiler process. Run passes the selected target to the installed
+Zig, launches the resulting temporary executable, and returns the child status
+after cleanup. The example runs on Linux x86-64. A known foreign target exits 2
+with a suggestion to use `build --target` for that target. The check precedes
+source reads, frontend JSON, toolchain resolution and temporary files.
+
+Put the target before or after the input. Unknown, empty, missing or duplicate
+targets are usage errors. Everything after the first `--` goes to the child,
+including an empty argument or a literal `--target`. Use `--release` for an
+optimized build and `--json` or `--json-diagnostics` for the frontend document.
+[Acceptance contract](tests/runtarget85/CONTRACT.md).
+
 ### Native build/run JSON and process streams
 
 Build/run use the same single frontend compilation and captured source identities
@@ -799,8 +821,7 @@ a usage error. Build's `-o` consumes its next argument literally, including
 `--json`; JSON-looking arguments after run's `--` are program arguments.
 With no explicit target, build's default output is the input basename with a trailing `.yv` removed
 (a basename exactly `.yv` is preserved), with `.exe` appended on Windows.
-Run accepts native builds only. It forwards arguments after
-`--` literally and rejects `--emit-c` among its own options.
+Run accepts an explicit host-matching target and rejects `--emit-c` among its own options.
 
 `emit-c` retains exclusive creation through `fs.writeNewText`: an existing
 output, including a source link, is refused. Its frontend finishes before
@@ -2604,7 +2625,8 @@ frontend JSON diagnostics to native build/run while retaining opaque run argumen
 source snapshots, output protection and the existing process/cleanup rules.
 Driveremit82 adds optional C export to check. Buildemit83 extends native build
 with two persistent outputs. Buildtarget84 supports six explicit build targets.
-The next increment covers [host-matching run targets](../docs/buildtarget84-next-run.md).
+Runtarget85 runs host-matching explicit targets. The next increment covers
+[command help, version and local toolchain status](../docs/runtarget85-next-cli.md).
 Remaining work includes
 payload-less enum Drop and the separately documented container,
 Map/Set and reference boundaries. Method-owned
@@ -2627,7 +2649,7 @@ measured on the unchanged originals. See the
 stage0 Match-result escaping/local-owner/wrong-parameter-source examples remain
 reference-side loan-propagation issues.
 
-Broader semantics, richer diagnostics, explicit run targets, cache/PCH, toolchain
+Broader semantics, richer diagnostics, cache/PCH, toolchain
 installation and remaining fix/verify/tool entrypoints must satisfy
 [their exit criteria](../docs/sh3-roadmap.md) before selfhost becomes the daily
 default. Routine batches use Core; Full escalation follows the

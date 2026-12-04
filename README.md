@@ -16,6 +16,12 @@ pinned Zig: `python3 tools/seed/seed.py build`. The Rust stage0 is frozen as a b
 reference; new language features are implemented in Yavo ([HANDOFF.md](HANDOFF.md) section 36,
 [decisions 29–33](docs/decisions.md)). The older SH-3 plan below is kept as history.
 
+**Phase B batch 26, runtarget85 (2026-12-04).** The Rust-free compiler now runs
+programs for an explicitly selected host target. On Linux x86-64, for example,
+`yavo run examples/csv-check/main.yv --target x86_64-linux-musl -- data.csv`
+builds and runs the validator, forwarding its exit status and output.
+[Run targets and arguments](selfhost/README.md#explicit-run-targets).
+
 **Phase B batch 25, buildtarget84 (2026-12-04).**
 The Rust-free compiler can build Linux musl, Windows GNU and macOS executables
 for x86-64 and arm64. For example, `yavo build main.yv --target aarch64-linux-musl --release`

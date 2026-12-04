@@ -39,7 +39,7 @@ and runs the three example applications with the new compiler.
 | `check <f.yv> [--emit-c out.c] [--json \| --json-diagnostics]` | yes | |
 | `emit-c <f.yv> -o <out.c>` | yes | |
 | `build <f.yv> [--target name] [--emit-c out.c] [-o out] [--release] [--json \| --json-diagnostics]` | yes, six explicit targets | |
-| `run <f.yv> [--release] [--json \| --json-diagnostics] [-- args]` | yes | `--target` |
+| `run <f.yv> [--target name] [--release] [--json \| --json-diagnostics] [-- args]` | yes, matching OS and CPU | |
 | `fix`, `verify`, `allocations`, `toolchain install` | no | yes |
 
 For example, `build/seed/yavo check main.yv --emit-c main.c --json` checks the
@@ -53,6 +53,10 @@ Windows Debug also checks the PDB path for collisions. Use
 `--target x86_64-windows-gnu` to produce a Windows executable from another host.
 [Supported target names](../README.md#explicit-build-targets).
 [Native build export](../README.md#export-c-during-native-build).
+
+For native execution, `build/seed/yavo run main.yv --target aarch64-macos -- arg`
+selects the arm64 macOS target and passes `arg` to the user program. A host
+mismatch exits 2 before reading the source. [Run targets](../README.md#explicit-run-targets).
 
 Build/run JSON uses the same first-error frontend schema and source snapshots as
 check. A success object precedes native compilation; the final exit status still

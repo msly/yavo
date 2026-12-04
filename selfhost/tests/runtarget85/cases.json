@@ -1,0 +1,396 @@
+{
+  "schema": "yavo-runtarget85-cases/1",
+  "baseline": "efe2e50aa62f4e0b8005108c94cf096b54111d08",
+  "targets": [
+    "x86_64-linux-musl",
+    "aarch64-linux-musl",
+    "x86_64-windows-gnu",
+    "aarch64-windows-gnu",
+    "x86_64-macos",
+    "aarch64-macos"
+  ],
+  "foreign_diagnostic": "a `@target` binary cannot run on this machine; use `yavo build --target @target` and run it there",
+  "cases": [
+    {
+      "id": "target_x86_64_linux_musl",
+      "base": "run_json_bfs_sources",
+      "arguments": [
+        "run",
+        "--target",
+        "x86_64-linux-musl",
+        "@input",
+        "--json-diagnostics"
+      ],
+      "matrix_target": "x86_64-linux-musl"
+    },
+    {
+      "id": "target_aarch64_linux_musl",
+      "base": "run_json_bfs_sources",
+      "arguments": [
+        "run",
+        "--target",
+        "aarch64-linux-musl",
+        "@input",
+        "--json-diagnostics"
+      ],
+      "matrix_target": "aarch64-linux-musl"
+    },
+    {
+      "id": "target_x86_64_windows_gnu",
+      "base": "run_json_bfs_sources",
+      "arguments": [
+        "run",
+        "--target",
+        "x86_64-windows-gnu",
+        "@input",
+        "--json-diagnostics"
+      ],
+      "matrix_target": "x86_64-windows-gnu"
+    },
+    {
+      "id": "target_aarch64_windows_gnu",
+      "base": "run_json_bfs_sources",
+      "arguments": [
+        "run",
+        "--target",
+        "aarch64-windows-gnu",
+        "@input",
+        "--json-diagnostics"
+      ],
+      "matrix_target": "aarch64-windows-gnu"
+    },
+    {
+      "id": "target_x86_64_macos",
+      "base": "run_json_bfs_sources",
+      "arguments": [
+        "run",
+        "--target",
+        "x86_64-macos",
+        "@input",
+        "--json-diagnostics"
+      ],
+      "matrix_target": "x86_64-macos"
+    },
+    {
+      "id": "target_aarch64_macos",
+      "base": "run_json_bfs_sources",
+      "arguments": [
+        "run",
+        "--target",
+        "aarch64-macos",
+        "@input",
+        "--json-diagnostics"
+      ],
+      "matrix_target": "aarch64-macos"
+    },
+    {
+      "id": "unknown_name",
+      "base": "usage_unknown_before_read",
+      "arguments": [
+        "run",
+        "absent.yv",
+        "--json",
+        "--target",
+        "x86_64-linux"
+      ],
+      "diagnostic": "unknown target: x86_64-linux"
+    },
+    {
+      "id": "empty_name",
+      "base": "usage_unknown_before_read",
+      "arguments": [
+        "run",
+        "absent.yv",
+        "--json",
+        "--target",
+        ""
+      ],
+      "diagnostic": "target name must not be empty"
+    },
+    {
+      "id": "missing_name",
+      "base": "usage_unknown_before_read",
+      "arguments": [
+        "run",
+        "absent.yv",
+        "--json",
+        "--target"
+      ],
+      "diagnostic": "--target needs a target name"
+    },
+    {
+      "id": "flag_as_name",
+      "base": "usage_unknown_before_read",
+      "arguments": [
+        "run",
+        "absent.yv",
+        "--target",
+        "--json"
+      ],
+      "diagnostic": "unknown target: --json"
+    },
+    {
+      "id": "duplicate_host",
+      "base": "usage_unknown_before_read",
+      "arguments": [
+        "run",
+        "--target",
+        "@host",
+        "absent.yv",
+        "--target",
+        "@host"
+      ],
+      "diagnostic": "duplicate --target"
+    },
+    {
+      "id": "foreign_then_duplicate",
+      "base": "usage_unknown_before_read",
+      "arguments": [
+        "run",
+        "--target",
+        "@other_arch",
+        "absent.yv",
+        "--target",
+        "@host"
+      ],
+      "diagnostic": "duplicate --target"
+    },
+    {
+      "id": "foreign_no_input",
+      "base": "usage_unknown_before_read",
+      "arguments": [
+        "run",
+        "--target",
+        "@other_arch"
+      ],
+      "diagnostic": "missing input file"
+    },
+    {
+      "id": "foreign_with_output",
+      "base": "usage_unknown_before_read",
+      "arguments": [
+        "run",
+        "--target",
+        "@other_arch",
+        "absent.yv",
+        "-o",
+        "out"
+      ],
+      "diagnostic": "run does not support -o"
+    },
+    {
+      "id": "host_with_emit",
+      "base": "usage_unknown_before_read",
+      "arguments": [
+        "run",
+        "--target",
+        "@host",
+        "absent.yv",
+        "--emit-c",
+        "out.c"
+      ],
+      "diagnostic": "run does not support --emit-c; use build --emit-c or the emit-c command"
+    },
+    {
+      "id": "foreign_missing_root_invalid_cc",
+      "base": "usage_unknown_before_read",
+      "arguments": [
+        "run",
+        "--json",
+        "absent.yv",
+        "--target",
+        "@other_os"
+      ],
+      "diagnostic": "@foreign",
+      "environment": {
+        "YAVO_CC": "disabled"
+      }
+    },
+    {
+      "id": "foreign_arch_missing_root",
+      "base": "usage_unknown_before_read",
+      "arguments": [
+        "run",
+        "--target",
+        "@other_arch",
+        "absent.yv",
+        "--json-diagnostics"
+      ],
+      "diagnostic": "@foreign"
+    },
+    {
+      "id": "matching_invalid_utf8",
+      "base": "read_invalid_utf8_root",
+      "arguments": [
+        "run",
+        "@input",
+        "--json",
+        "--target",
+        "@host"
+      ]
+    },
+    {
+      "id": "matching_frontend_rejection",
+      "base": "frontend_module_parser",
+      "arguments": [
+        "run",
+        "--target",
+        "@host",
+        "@input",
+        "--json-diagnostics"
+      ]
+    },
+    {
+      "id": "matching_missing_root",
+      "base": "read_missing_root",
+      "arguments": [
+        "run",
+        "--json",
+        "@input",
+        "--target",
+        "@host"
+      ]
+    },
+    {
+      "id": "matching_cc_override",
+      "base": "reject_nonempty_cc",
+      "arguments": [
+        "run",
+        "@input",
+        "--json",
+        "--target",
+        "@host"
+      ]
+    },
+    {
+      "id": "matching_temporary_failure",
+      "base": "missing_temporary_parent",
+      "arguments": [
+        "run",
+        "--target",
+        "@host",
+        "@input",
+        "--json"
+      ]
+    },
+    {
+      "id": "release_opaque_exit7",
+      "base": "run_json_exit7",
+      "arguments": [
+        "run",
+        "--release",
+        "--json",
+        "--target",
+        "@host",
+        "@input",
+        "--",
+        "exit7",
+        "",
+        "--target",
+        "x86_64-linux-musl",
+        "--json-diagnostics",
+        "汉字🙂",
+        "--"
+      ],
+      "real_tail": "{\"application\":true}\n5:exit7\n0:\n8:--target\n17:x86_64-linux-musl\n18:--json-diagnostics\n10:汉字🙂\n2:--\nstdin=first\nsecond\n"
+    },
+    {
+      "id": "debug_text_streams",
+      "base": "run_text_stdio_control",
+      "arguments": [
+        "run",
+        "@input",
+        "--target",
+        "@host"
+      ]
+    },
+    {
+      "id": "prefix_raw_release",
+      "base": "prefix_before_backend_child",
+      "arguments": [
+        "run",
+        "@input",
+        "--release",
+        "--target",
+        "@host",
+        "--json-diagnostics",
+        "--",
+        "--target",
+        "aarch64-macos",
+        "",
+        "汉字🙂"
+      ]
+    },
+    {
+      "id": "raw_debug",
+      "base": "raw_child_bytes_exit7",
+      "arguments": [
+        "run",
+        "--target",
+        "@host",
+        "--json",
+        "@input",
+        "--",
+        "--target",
+        "--release",
+        "--",
+        ""
+      ]
+    },
+    {
+      "id": "cleanup_overrides_child",
+      "base": "child_exit_cleanup_failure",
+      "arguments": [
+        "run",
+        "@input",
+        "--target",
+        "@host",
+        "--json-diagnostics",
+        "--",
+        "",
+        "--target"
+      ]
+    },
+    {
+      "id": "backend_exit",
+      "base": "backend_jsondiag_release_failure",
+      "arguments": [
+        "run",
+        "--target",
+        "@host",
+        "@input",
+        "--release",
+        "--json-diagnostics"
+      ]
+    },
+    {
+      "id": "missing_exec",
+      "base": "run_start_failure",
+      "arguments": [
+        "run",
+        "@input",
+        "--target",
+        "@host",
+        "--json-diagnostics"
+      ]
+    },
+    {
+      "id": "child_signal",
+      "base": "run_signal",
+      "arguments": [
+        "run",
+        "--json",
+        "@input",
+        "--target",
+        "@host",
+        "--",
+        "--target"
+      ],
+      "platforms": [
+        "linux",
+        "darwin"
+      ]
+    }
+  ],
+  "case_count": 30
+}
