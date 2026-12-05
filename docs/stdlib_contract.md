@@ -227,8 +227,10 @@ fn os.currentExe() -> String ! os.Error
 
 `currentExe` 返回当前运行映像的绝对 Unicode 路径，由操作系统提供，独立于调用者给的 argv[0]。Linux 读取 /proc/self/exe，macOS 使用 _NSGetExecutablePath 与 realpath，Windows 使用 GetModuleFileNameW。路径查询失败返回 Io，POSIX 路径的非法 UTF-8 返回 Utf8 及首个错误偏移。
 
-### Checked replacement of a regular text file
+## 12. 核对快照后替换源文件（第 30 批）
 
-`fs.fileStamp(path: str) -> String ! fs.Error` returns an opaque identity and metadata stamp for a regular file. A symbolic link, directory or special file fails. Keep the stamp and the original bytes together. Stamps are host-specific and only meaningful for comparisons on that filesystem.
+`fs.fileStamp(path: str) -> String ! fs.Error` 返回普通文件的身份和元数据标记。最后一级路径是符号链接、目录或特殊文件时返回错误。调用方保存该标记及当时读到的原始字节；标记只在产生它的文件系统上用于比较。
 
-`fs.replaceChecked(path: str, stamp: str, expected: str, replacement: str) -> () ! fs.Error` compares the stamp and the exact original bytes, refuses read-only and multiply linked files, writes and flushes an exclusive sibling, rechecks the directory entry and atomically replaces it. POSIX preserves the permission bits. Windows uses ReplaceFileW. A failed validation leaves the source untouched. The last identity check and rename are separate OS operations; callers sharing a directory with an uncoordinated renamer must serialize those directory-entry changes themselves.
+`fs.replaceChecked(path: str, stamp: str, expected: str, replacement: str) -> () ! fs.Error` 核对标记与原始字节，拒绝替换只读文件和有多个硬链接的文件。它在同一目录独占创建临时文件，写入并刷盘，再次核对目标身份后原子替换。POSIX 保留权限位，Windows 使用 `ReplaceFileW`。
+
+同一快照的并发提交最多一个成功。操作系统分别执行最后一次目录项身份检查和替换。如果其他程序可以在两者之间直接改名，调用方仍须协调对该目录项的修改。

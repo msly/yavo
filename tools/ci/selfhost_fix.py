@@ -278,6 +278,8 @@ def main():
         receipt["producers"] = {label: driver.bind(bound, binary) for label, binary in producers}
         if args.bootstrap_output:
             receipt["snapshot_fixture"] = driver.bind(bound, snapshot.FIXTURE)
+            if os.name == "posix":
+                receipt["threaded_snapshot_fixture"] = driver.bind(bound, snapshot.THREAD_FIXTURE)
         for label, binary in producers:
             if args.bootstrap_output:
                 with tempfile.TemporaryDirectory(prefix="yavo-fix-stamp-") as tmp:

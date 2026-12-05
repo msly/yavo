@@ -34,6 +34,7 @@
 #include <fcntl.h>
 #include <pthread.h>
 #include <signal.h>
+#include <sys/file.h>
 #include <sys/mman.h>
 #include <sys/resource.h>
 #include <sys/stat.h>
@@ -1949,10 +1950,9 @@ finished:
     if (fstat(src, &st) < 0) { *code = errno; goto finished; }
     if (yv_stamp_stat(&st, actual) || !yv_stamp_matches(actual, stamp) ||
         st.st_nlink != 1 || !(st.st_mode & 0222)) { *code = EACCES; goto finished; }
-    /* Serialize cooperating publishers of the same input inode. */
-    struct flock lock = {0};
-    lock.l_type = F_WRLCK; lock.l_whence = SEEK_SET;
-    if (fcntl(src, F_SETLK, &lock) < 0) { *code = errno; goto finished; }
+    /* Hold this open file description through rename. Separate opens contend
+     * across both processes and threads publishing the same source snapshot. */
+    if (flock(src, LOCK_EX | LOCK_NB) < 0) { *code = errno; goto finished; }
     for (;;) {
         ssize_t got = read(src, bytes, sizeof(bytes));
         if (got < 0 && errno == EINTR) continue;

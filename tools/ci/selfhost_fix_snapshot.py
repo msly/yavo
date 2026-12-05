@@ -8,8 +8,11 @@ import subprocess
 import sys
 import tempfile
 
+import selfhost_driver as driver
 
-FIXTURE = Path(__file__).resolve().parents[2] / "selfhost/tests/fix89/snapshot.yv"
+
+FIXTURE = driver.ROOT / "selfhost/tests/fix89/snapshot.yv"
+THREAD_FIXTURE = FIXTURE.with_name("concurrent_replace.c")
 
 
 def require(ok, message):
@@ -17,7 +20,24 @@ def require(ok, message):
         raise ValueError(message)
 
 
+def posix_threaded(root):
+    # The C fixture interposes only rename, leaving the runtime's checks and
+    # locking intact. This guarantees contention after the last source recheck.
+    helper = root / "threaded-replace"
+    zig = driver.installed_zig(driver.lock_version())
+    subprocess.run([zig, "cc", "-std=c17", "-O2", "-pthread", "-I", driver.ROOT / "compiler/runtime",
+                    THREAD_FIXTURE, "-o", helper], check=True, timeout=300)
+    source = root / "thread source"
+    for _ in range(16):
+        source.write_bytes(b"initial")
+        subprocess.run([helper, source], cwd=root, check=True, timeout=20)
+        require(source.read_bytes() == b"first", "competing thread replaced the winning publication")
+        require(not list(root.glob(".yavo-fix-*")), "concurrent replacement left temporary files")
+
+
 def suite(compiler, root):
+    if os.name == "posix":
+        posix_threaded(root)
     helper = root / ("snapshot" + compiler.suffix)
     subprocess.run([compiler, "build", FIXTURE, "-o", helper], cwd=root, check=True, timeout=300)
     target = root / "源码.yv"
