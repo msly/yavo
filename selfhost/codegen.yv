@@ -4133,6 +4133,8 @@ fn standardCallOp(module: int, name: str) -> int {
     if module == 2 && name == "rename" { return 16 }
     if module == 1 && name == "currentExe" { return 17 }
     if module == 2 && name == "writeBytes" { return 18 }
+    if module == 2 && name == "fileStamp" { return 19 }
+    if module == 2 && name == "replaceChecked" { return 20 }
     return 0
 }
 
@@ -4143,6 +4145,7 @@ fn standardCallValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout 
     if op == 4 || op == 11 || op == 17 { arity = 0 }
     if op == 9 { arity = 3 }
     if op == 13 { arity = 7 }
+    if op == 20 { arity = 4 }
     if call.argCount != arity { lexer.fail(ts, call.token, "E0012", "wrong number of function arguments") }
     let resultType = types.standardResult(reg, module, ts[call.token].text)
     if op == 3 {
@@ -4213,6 +4216,8 @@ fn standardCallValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout 
     if op == 16 { function = "yv_fs_rename" }
     if op == 17 { function = "yv_os_current_exe" }
     if op == 18 { function = "yv_fs_write_bytes" }
+    if op == 19 { function = "yv_fs_file_stamp" }
+    if op == 20 { function = "yv_fs_replace_checked" }
     // Register the Result only after argument expressions can no longer leave
     // via try/return; its zero initialization precedes every runtime branch.
     let result = typedValue(&g, reg, resultType, format("(${types.cType(resultType)}){0}"))

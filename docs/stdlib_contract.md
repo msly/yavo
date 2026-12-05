@@ -226,3 +226,9 @@ fn os.currentExe() -> String ! os.Error
 `createDir` 要求父目录已存在，目标名已存在时返回 Io；POSIX 权限为 0700（受 umask 约束），Windows 继承父目录 ACL。`rename` 通过单次原生重命名把源移动到目标，同一文件系统内可以替换已有普通文件（POSIX rename、Windows MoveFileExW + MOVEFILE_REPLACE_EXISTING）。不做跨卷拷贝，文件系统或权限拒绝时返回 Io。重命名提供目录项替换，不提供断电持久性。以上四个 fs 接口先检查路径内 NUL，遇到 NUL 返回 InvalidPath。
 
 `currentExe` 返回当前运行映像的绝对 Unicode 路径，由操作系统提供，独立于调用者给的 argv[0]。Linux 读取 /proc/self/exe，macOS 使用 _NSGetExecutablePath 与 realpath，Windows 使用 GetModuleFileNameW。路径查询失败返回 Io，POSIX 路径的非法 UTF-8 返回 Utf8 及首个错误偏移。
+
+### Checked replacement of a regular text file
+
+`fs.fileStamp(path: str) -> String ! fs.Error` returns an opaque identity and metadata stamp for a regular file. A symbolic link, directory or special file fails. Keep the stamp and the original bytes together. Stamps are host-specific and only meaningful for comparisons on that filesystem.
+
+`fs.replaceChecked(path: str, stamp: str, expected: str, replacement: str) -> () ! fs.Error` compares the stamp and the exact original bytes, refuses read-only and multiply linked files, writes and flushes an exclusive sibling, rechecks the directory entry and atomically replaces it. POSIX preserves the permission bits. Windows uses ReplaceFileW. A failed validation leaves the source untouched. The last identity check and rename are separate OS operations; callers sharing a directory with an uncoordinated renamer must serialize those directory-entry changes themselves.

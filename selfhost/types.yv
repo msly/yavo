@@ -1070,12 +1070,12 @@ pub fn builtinType(reg: Registry, ts: Vec[Token], token: int) -> Type {
 
 fn standardSuccess(module: int, name: str) -> Type {
     if (module == 1 && (name == "env" || name == "currentExe")) ||
-        (module == 2 && (name == "readText" || name == "tempDir")) ||
+        (module == 2 && (name == "readText" || name == "tempDir" || name == "fileStamp")) ||
         (module == 3 && name == "fromUtf8") || (module == 4 && name == "readAll") {
         return primitive(.String)
     }
     if module == 2 && (name == "writeNewText" || name == "writeText" || name == "removeFile" || name == "removeDir" ||
-        name == "createDir" || name == "rename" || name == "writeBytes") {
+        name == "createDir" || name == "rename" || name == "writeBytes" || name == "replaceChecked") {
         return primitive(.Unit)
     }
     if module == 2 && name == "sameFile" { return primitive(.Bool) }

@@ -1792,6 +1792,182 @@ static int yv_fs_rename(yv_str from, yv_str to, int64_t *code, uint32_t line, ui
     return *code ? 2 : 0;
 }
 
+/* Opaque regular-file identity used by checked replacement. The final path
+ * component is never followed when collecting the identity. */
+#ifdef _WIN32
+static int yv_stamp_handle(HANDLE h, char stamp[256], BY_HANDLE_FILE_INFORMATION *info) {
+    if (!GetFileInformationByHandle(h, info)) return (int)GetLastError();
+    if (GetFileType(h) != FILE_TYPE_DISK ||
+        (info->dwFileAttributes & (FILE_ATTRIBUTE_DIRECTORY | FILE_ATTRIBUTE_REPARSE_POINT)))
+        return ERROR_INVALID_DATA;
+    snprintf(stamp, 256, "%lx:%lx:%lx:%lx:%lx:%lx:%lx:%lx:%lx", (unsigned long)info->dwVolumeSerialNumber,
+        (unsigned long)info->nFileIndexHigh, (unsigned long)info->nFileIndexLow, (unsigned long)info->nFileSizeHigh,
+        (unsigned long)info->nFileSizeLow, (unsigned long)info->ftLastWriteTime.dwHighDateTime,
+        (unsigned long)info->ftLastWriteTime.dwLowDateTime, (unsigned long)info->dwFileAttributes,
+        (unsigned long)info->nNumberOfLinks);
+    return 0;
+}
+static HANDLE yv_open_stamp(const wchar_t *name, DWORD access, DWORD sharing) {
+    return CreateFileW(name, access, sharing, NULL, OPEN_EXISTING,
+        FILE_FLAG_OPEN_REPARSE_POINT | FILE_FLAG_BACKUP_SEMANTICS, NULL);
+}
+#else
+static int yv_stamp_stat(const struct stat *st, char stamp[256]) {
+    if (!S_ISREG(st->st_mode)) return EINVAL;
+#ifdef __APPLE__
+    struct timespec mt = st->st_mtimespec, ct = st->st_ctimespec;
+#else
+    struct timespec mt = st->st_mtim, ct = st->st_ctim;
+#endif
+    snprintf(stamp, 256, "%llu:%llu:%llu:%llu:%llu:%lld:%ld:%lld:%ld",
+        (unsigned long long)st->st_dev, (unsigned long long)st->st_ino, (unsigned long long)st->st_mode,
+        (unsigned long long)st->st_nlink, (unsigned long long)st->st_size,
+        (long long)mt.tv_sec, mt.tv_nsec, (long long)ct.tv_sec, ct.tv_nsec);
+    return 0;
+}
+#endif
+static int yv_fs_file_stamp(yv_str path, yv_string *out, int64_t *code, uint32_t line, uint32_t col) {
+    char *p = yv_path_copy(path, line, col), stamp[256];
+    if (!p) return 3;
+#ifdef _WIN32
+    wchar_t *w = yv_wide(p);
+    free(p);
+    if (!w) return 3;
+    HANDLE h = yv_open_stamp(w, FILE_READ_ATTRIBUTES, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE);
+    free(w);
+    BY_HANDLE_FILE_INFORMATION info;
+    *code = h == INVALID_HANDLE_VALUE ? (int)GetLastError() : yv_stamp_handle(h, stamp, &info);
+    if (h != INVALID_HANDLE_VALUE) CloseHandle(h);
+#else
+    struct stat st;
+    *code = lstat(p, &st) == 0 ? yv_stamp_stat(&st, stamp) : errno;
+    free(p);
+#endif
+    if (*code) return 2;
+    *out = yv_string_from((yv_str){stamp, strlen(stamp)}, line, col);
+    return 0;
+}
+static bool yv_stamp_matches(char actual[256], yv_str expected) {
+    return strlen(actual) == expected.len && memcmp(actual, expected.ptr, expected.len) == 0;
+}
+
+static int yv_fs_replace_checked(yv_str path, yv_str stamp, yv_str before, yv_str after,
+                                 int64_t *code, uint32_t line, uint32_t col) {
+    char *p = yv_path_copy(path, line, col), actual[256], bytes[8192];
+    if (!p) return 3;
+    size_t n = 0;
+    *code = 0;
+#ifdef _WIN32
+    wchar_t *w = yv_wide(p);
+    free(p);
+    if (!w) return 3;
+    wchar_t *tmp = (wchar_t *)calloc(wcslen(w) + 64, sizeof(wchar_t));
+    if (!tmp) yv_panic("P-OOM", "out of memory", line, col);
+    HANDLE src = yv_open_stamp(w, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_DELETE);
+    HANDLE dst = INVALID_HANDLE_VALUE;
+    bool created = false;
+    BY_HANDLE_FILE_INFORMATION info;
+    if (src == INVALID_HANDLE_VALUE) { *code = GetLastError(); goto finished; }
+    *code = yv_stamp_handle(src, actual, &info);
+    if (*code) goto finished;
+    if (!yv_stamp_matches(actual, stamp) || info.nNumberOfLinks != 1 ||
+        (info.dwFileAttributes & FILE_ATTRIBUTE_READONLY)) { *code = ERROR_ACCESS_DENIED; goto finished; }
+    for (;;) {
+        DWORD got = 0;
+        if (!ReadFile(src, bytes, sizeof(bytes), &got, NULL)) { *code = GetLastError(); goto finished; }
+        if (!got) break;
+        if (got > before.len - n || memcmp(bytes, before.ptr + n, got)) { *code = ERROR_INVALID_DATA; goto finished; }
+        n += got;
+    }
+    if (n != before.len) { *code = ERROR_INVALID_DATA; goto finished; }
+    const wchar_t *base = w;
+    for (const wchar_t *it = w; *it; ++it) if (*it == L'/' || *it == L'\\' || *it == L':') base = it + 1;
+    memcpy(tmp, w, (size_t)(base - w) * sizeof(wchar_t));
+    for (DWORD i = 0; ; ++i) {
+        swprintf(tmp + (base - w), 64, L".yavo-fix-%lu-%lu.tmp", (unsigned long)GetCurrentProcessId(), (unsigned long)i);
+        dst = CreateFileW(tmp, GENERIC_WRITE, 0, NULL, CREATE_NEW, FILE_ATTRIBUTE_NORMAL, NULL);
+        if (dst != INVALID_HANDLE_VALUE) { created = true; break; }
+        *code = GetLastError();
+        if (*code != ERROR_FILE_EXISTS && *code != ERROR_ALREADY_EXISTS) goto finished;
+        *code = 0;
+    }
+    n = 0;
+    while (n < after.len) {
+        DWORD put = 0, chunk = after.len - n > 1048576 ? 1048576 : (DWORD)(after.len - n);
+        if (!WriteFile(dst, after.ptr + n, chunk, &put, NULL)) { *code = GetLastError(); goto finished; }
+        if (!put) { *code = ERROR_WRITE_FAULT; goto finished; }
+        n += put;
+    }
+    if (!FlushFileBuffers(dst)) { *code = GetLastError(); goto finished; }
+    if (!CloseHandle(dst)) { *code = GetLastError(); goto finished; }
+    dst = INVALID_HANDLE_VALUE;
+    HANDLE current = yv_open_stamp(w, FILE_READ_ATTRIBUTES, FILE_SHARE_READ | FILE_SHARE_DELETE);
+    if (current == INVALID_HANDLE_VALUE) { *code = GetLastError(); goto finished; }
+    *code = yv_stamp_handle(current, actual, &info);
+    CloseHandle(current);
+    if (*code || !yv_stamp_matches(actual, stamp)) { *code = ERROR_INVALID_DATA; goto finished; }
+    CloseHandle(src); src = INVALID_HANDLE_VALUE;
+    if (!ReplaceFileW(w, tmp, NULL, 0, NULL, NULL)) { *code = GetLastError(); goto finished; }
+    created = false;
+finished:
+    if (dst != INVALID_HANDLE_VALUE) CloseHandle(dst);
+    if (src != INVALID_HANDLE_VALUE) CloseHandle(src);
+    if (created) DeleteFileW(tmp);
+    free(w); free(tmp);
+#else
+    struct stat st;
+    int src = open(p, O_RDWR | O_NOFOLLOW | O_NONBLOCK);
+    int dst = -1;
+    char *tmp = NULL;
+    bool created = false;
+    if (src < 0) { *code = errno; goto finished; }
+    if (fstat(src, &st) < 0) { *code = errno; goto finished; }
+    if (yv_stamp_stat(&st, actual) || !yv_stamp_matches(actual, stamp) ||
+        st.st_nlink != 1 || !(st.st_mode & 0222)) { *code = EACCES; goto finished; }
+    /* Serialize cooperating publishers of the same input inode. */
+    struct flock lock = {0};
+    lock.l_type = F_WRLCK; lock.l_whence = SEEK_SET;
+    if (fcntl(src, F_SETLK, &lock) < 0) { *code = errno; goto finished; }
+    for (;;) {
+        ssize_t got = read(src, bytes, sizeof(bytes));
+        if (got < 0 && errno == EINTR) continue;
+        if (got < 0) { *code = errno; goto finished; }
+        if (!got) break;
+        if ((size_t)got > before.len - n || memcmp(bytes, before.ptr + n, (size_t)got)) { *code = EINVAL; goto finished; }
+        n += (size_t)got;
+    }
+    if (n != before.len) { *code = EINVAL; goto finished; }
+    size_t prefix = strrchr(p, '/') ? (size_t)(strrchr(p, '/') + 1 - p) : 0;
+    tmp = (char *)malloc(prefix + sizeof(".yavo-fix-XXXXXX"));
+    if (!tmp) yv_panic("P-OOM", "out of memory", line, col);
+    memcpy(tmp, p, prefix);
+    strcpy(tmp + prefix, ".yavo-fix-XXXXXX");
+    dst = mkstemp(tmp);
+    if (dst < 0) { *code = errno; goto finished; }
+    created = true;
+    n = 0;
+    while (n < after.len) {
+        ssize_t put = write(dst, after.ptr + n, after.len - n > 1048576 ? 1048576 : after.len - n);
+        if (put < 0 && errno == EINTR) continue;
+        if (put <= 0) { *code = put < 0 ? errno : EIO; goto finished; }
+        n += (size_t)put;
+    }
+    if (fchmod(dst, st.st_mode & 07777) < 0 || fsync(dst) < 0) { *code = errno; goto finished; }
+    if (close(dst) != 0) { dst = -1; *code = errno; goto finished; }
+    dst = -1;
+    if (lstat(p, &st) < 0) { *code = errno; goto finished; }
+    if (yv_stamp_stat(&st, actual) || !yv_stamp_matches(actual, stamp)) { *code = EINVAL; goto finished; }
+    if (rename(tmp, p) < 0) { *code = errno; goto finished; }
+    created = false;
+finished:
+    if (dst >= 0) close(dst);
+    if (src >= 0) close(src);
+    if (created) unlink(tmp);
+    free(p); free(tmp);
+#endif
+    return *code ? 2 : 0;
+}
+
 static int yv_os_current_exe(yv_string *out, int64_t *code, uint32_t line, uint32_t col) {
 #ifdef _WIN32
     for (DWORD capacity = 256; capacity <= 65536; capacity *= 2) {
