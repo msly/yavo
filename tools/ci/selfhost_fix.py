@@ -2,6 +2,7 @@
 """Check fix reports, replay each published patch, and inspect actual source bytes."""
 import argparse
 from collections import Counter
+import errno
 import hashlib
 import json
 import os
@@ -9,6 +10,9 @@ from pathlib import Path
 import stat
 import subprocess
 import tempfile
+
+if os.name == "posix":
+    import resource
 
 import selfhost_driver as driver
 import selfhost_fix_snapshot as snapshot
@@ -59,30 +63,42 @@ def replay(source, proposals):
     return result
 
 
-def suite(binary, label, root, receipt, save, fixture):
+def suite(binary, label, root, receipt, save, fixture, active):
     app = root / "source file.yv"
     trial = root / "independent trial.yv"
     # fix/check must work offline, even if no external compiler is installed.
     env = {**os.environ, "PATH": str(root / "no-tools"), "YAVO_HOME": str(root / "no-home")}
 
-    def invoke(*args):
+    def start_case(name):
+        active.update(case=name, phase="setup")
+
+    def invoke(*args, preexec_fn=None):
+        if args[0] == "fix":
+            active["phase"] = "dry-run" if "--dry-run" in args else "apply"
+        else:
+            active["phase"] = args[0]
         return subprocess.run([binary, *args], cwd=root, env=env, stdin=subprocess.DEVNULL,
-                              capture_output=True, timeout=60)
+                              capture_output=True, timeout=60, preexec_fn=preexec_fn)
 
     def payload(proc, code):
         require(proc.returncode == code and not proc.stderr,
                 f"expected {code}, got {proc.returncode}: {proc.stderr[:500]!r}, {proc.stdout[:500]!r}")
         return json.loads(proc.stdout, object_pairs_hook=unique)
 
-    def log(name):
+    def log():
+        name = active["case"]
         receipt["cases"].append({"producer": label, "case": name})
         save()
         print(f"{label}/{name}: passed", flush=True)
 
-    def single(name, source, expected=None, autos=(), candidates=(), *, error=False, blocked=False, candidate_edits=None):
+    def single(name, source, expected=None, autos=(), candidates=(), *, error=False, blocked=False,
+               candidate_edits=None, check_trace=None):
+        start_case(name)
         source = source.encode()
         expected = source if expected is None else expected.encode()
         app.write_bytes(source)
+        if check_trace:
+            check_trace("trace-before-repair")
         dry_exit = int(error)
         apply_exit = 0 if expected != source else dry_exit
         dry = payload(invoke("fix", "--dry-run", app.name, "--json-diagnostics"), dry_exit)
@@ -128,13 +144,16 @@ def suite(binary, label, root, receipt, save, fixture):
             second = payload(invoke("fix", app.name, "--json"), 0)
             require(second["applied"] == [] and second["automatic"] == [] and second["changed"] is False
                     and app.read_bytes() == expected, name + " second run changed the result")
-        log(name)
+        if check_trace:
+            check_trace("trace-after-repair")
+        log()
 
+    start_case("option-errors")
     for args in ([], ["--json"], [app.name, "other.yv"], [app.name, "--bogus"], [app.name, "--release"],
                  [app.name, "--emit-c", "unexpected.c"], [app.name, "-o", "unexpected.bin"]):
         p = invoke("fix", *args)
         require(p.returncode == 2 and not p.stdout and p.stderr, "usage: " + repr(args))
-    log("option-errors")
+    log()
     single("clean", 'fn main() { println("ok") }\n')
     src = '// 中文\r\nfn main() {\r\n\tlet count = 2 // 未用\r\n\tlet _count = 3\r\n\tprintln(_count)\r\n}\r\n'
     single("utf8-crlf-name-collision", src, src.replace("let count", "let _count2"), ["rename-unused"])
@@ -147,16 +166,14 @@ def suite(binary, label, root, receipt, save, fixture):
            'fn main() {\n let unused = Resource{tag: "local".toString()}\n'
            ' let n = fail() catch failure => fallback()\n println(n)\n println("body")\n}\n')
     trace = b"fallback\ndrop error\n7\nbody\ndrop local\n"
-    def run_resource():
+    def run_resource(phase):
+        active["phase"] = phase
         outcome = subprocess.run([binary, "run", app.name], cwd=root, stdin=subprocess.DEVNULL,
                                  capture_output=True, timeout=180)
         require(outcome.returncode == 0 and outcome.stdout.splitlines() == trace.splitlines(),
                 "resource destruction trace: " + repr((outcome.stdout, outcome.stderr[:450])))
-    app.write_bytes(src.encode())
-    run_resource()
     single("catch-and-drop-lifetimes", src, src.replace("let unused", "let _unused").replace("catch failure", "catch _failure"),
-           ["rename-unused", "rename-unused"])
-    run_resource()
+           ["rename-unused", "rename-unused"], check_trace=run_resource)
     src = "fn keep(_n: int) { let _x = 1 }\nfn main() { let x = 2\n keep(1) }\n"
     single("function-local-fresh-name", src, src.replace("let x", "let _x"), ["rename-unused"])
     src = 'use std/{io, math, os} // grouped\nfn main() { println(math.sqrt(9.0)) }\n'
@@ -191,6 +208,7 @@ def suite(binary, label, root, receipt, save, fixture):
     single("candidate-recheck-other-error", src.replace("keep(b.name)", "keep(b.name)\n    missing()"), error=True)
     single("effectful-receiver", fixture("T-V3"), candidates=["hoist-argument"], error=True)
 
+    start_case("invalid-utf8")
     bad = b'fn main() {}\n\xff\x00'
     app.write_bytes(bad)
     for flags in (["--json"], ["--dry-run", "--json"]):
@@ -200,7 +218,8 @@ def suite(binary, label, root, receipt, save, fixture):
         require(report["error_count"] == 1 and report["diagnostics"][0]["code"] == "E0020" and
                 not report["changed"] and not report["would_change"] and not report["automatic"] and
                 not report["applied"] and not report["candidates"] and app.read_bytes() == bad, "invalid UTF-8 edits")
-    log("invalid-utf8")
+    log()
+    start_case("multi-file-existing-and-missing")
     src = b"use lib\nfn main() { let unused = 1\n println(lib.answer()) }\n"
     lib = root / "lib.yv"
     app.write_bytes(src)
@@ -214,7 +233,8 @@ def suite(binary, label, root, receipt, save, fixture):
             require(app.read_bytes() == src and lib.exists() is exists, "multi-file refusal wrote source")
             if exists:
                 require(lib.read_bytes() == b"pub fn answer() -> int { return 7 }\n", "imported file changed")
-    log("multi-file-existing-and-missing")
+    log()
+    start_case("human-output")
     src = b"fn main() { let unused = 7 }\n"
     app.write_bytes(src)
     p = invoke("fix", app.name, "--dry-run")
@@ -222,7 +242,8 @@ def suite(binary, label, root, receipt, save, fixture):
     p = invoke("fix", app.name)
     require(p.returncode == 0 and not p.stdout and b"fixed" in p.stderr and
             app.read_bytes() == src.replace(b"unused", b"_unused"), "text apply")
-    log("human-output")
+    log()
+    start_case("file-errors-and-read-only")
     app.write_bytes(src)
     for target in (root, root / "missing.yv"):
         p = invoke("fix", target, "--json")
@@ -234,8 +255,9 @@ def suite(binary, label, root, receipt, save, fixture):
         require(p.returncode == 4 and not p.stdout and p.stderr and app.read_bytes() == src, "read-only source replaced")
     finally:
         app.chmod(stat.S_IREAD | stat.S_IWRITE)
-    log("file-errors-and-read-only")
+    log()
     if os.name == "posix":
+        start_case("link-refusal-and-permissions")
         alias = root / "alias.yv"
         alias.symlink_to(app)
         p = invoke("fix", alias.name, "--json")
@@ -249,7 +271,22 @@ def suite(binary, label, root, receipt, save, fixture):
         p = invoke("fix", app.name, "--json")
         require(p.returncode == 0 and app.stat().st_mode & 0o777 == 0o640 and app.read_bytes() != src, "source mode changed")
         require(not list(root.glob(".yavo-fix-*.tmp")), "unreleased temporary file")
-        log("link-refusal-and-permissions")
+        log()
+
+        start_case("repair-checker-descriptor-limit")
+        app.write_bytes(src)
+        # Stdio and runWith's three redirected streams leave one descriptor for its two-ended pipe.
+        def limit_descriptors():
+            resource.setrlimit(resource.RLIMIT_NOFILE, (7, 7))
+
+        expected = f"cannot start repair checker: Io(code: {errno.EMFILE})\n".encode()
+        for flags in (["--dry-run"], []):
+            p = invoke("fix", app.name, "--json", *flags, preexec_fn=limit_descriptors)
+            unchanged = app.read_bytes() == src
+            require(p.returncode == 4 and p.stdout == b"" and p.stderr == expected and unchanged,
+                    f"descriptor limit: exit {p.returncode}, source unchanged {unchanged}, "
+                    f"stdout {p.stdout[:500]!r}, stderr {p.stderr[:500]!r}")
+        log()
 
 
 def main():
@@ -266,10 +303,12 @@ def main():
         driver.save(args.output / "receipt.json", receipt)
 
     def fixture(name):
+        active.update(case=name, phase="load-fixture")
         path = driver.ROOT / "yavo-tests/fix" / (name + ".yv")
         receipt["fixture_inputs"][name] = driver.bind(bound, path)
         return path.read_bytes().decode("utf-8")
 
+    active = {"phase": "bind-inputs"}
     try:
         if args.candidate:
             producers = [("candidate", args.candidate.resolve())]
@@ -281,16 +320,20 @@ def main():
             if os.name == "posix":
                 receipt["threaded_snapshot_fixture"] = driver.bind(bound, snapshot.THREAD_FIXTURE)
         for label, binary in producers:
+            active = {"producer": label, "case": "guarded-source-replacement", "phase": "snapshot"}
             if args.bootstrap_output:
                 with tempfile.TemporaryDirectory(prefix="yavo-fix-stamp-") as tmp:
                     snapshot.suite(binary, Path(tmp).resolve())
                 receipt.setdefault("checked_replacement", []).append(label)
             with tempfile.TemporaryDirectory(prefix="yavo-fix-") as temp:
-                suite(binary, label, Path(temp).resolve(), receipt, save, fixture)
+                suite(binary, label, Path(temp).resolve(), receipt, save, fixture, active)
+        active = {"phase": "recheck-inputs"}
         require(all(driver.digest(path) == value for path, value in bound.items()), "bound inputs changed during acceptance")
         receipt["status"] = "preliminary_passed" if args.candidate else "passed"
     except Exception as error:
-        receipt.update(status="failed", error=repr(error))
+        if os.name == "posix":
+            active["harness_nofile_limits"] = resource.getrlimit(resource.RLIMIT_NOFILE)
+        receipt.update(status="failed", error=repr(error), failure_context=active)
         raise
     finally:
         save()

@@ -40,8 +40,8 @@ fn probe(source: str, path: str, dir: str) -> FrontResult ! String {
     fs.writeText(file, source) catch _ { return err("cannot write repair trial".toString()) }
     let exe = os.currentExe() catch _ { return err("cannot locate repair checker".toString()) }
     let args = ["__fix-check".toString(), file.clone(), path.toString()]
-    let result = process.runWith(exe, args, verify_io.cleanEnv(), "", log, "", 120000) catch _ {
-        return err("cannot start repair checker".toString())
+    let result = process.runWith(exe, args, verify_io.cleanEnv(), "", log, "", 120000) catch problem {
+        return err(format("cannot start repair checker: ${problem}"))
     }
     if result.timedOut || result.signal != 0 || (result.code != 0 && result.code != 1) {
         return err("repair checker failed or timed out".toString())

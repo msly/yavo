@@ -3064,7 +3064,9 @@ Temporary disk and peak memory usage therefore depend on the full output size.
 
 `yavo fix main.yv [--dry-run] [--json | --json-diagnostics]` uses the current
 compiler executable for every trial. It needs a writable temporary directory.
-Checks use the original UTF-8 bytes and require no Zig installation.
+Checks use the original UTF-8 bytes and require no Zig installation. If the checker subprocess cannot start,
+`fix` exits 4 and includes the `process.Error` value in stderr. An I/O error
+includes the numeric error code returned by the operating system.
 
 | Repair | Publication rule |
 | --- | --- |
