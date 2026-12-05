@@ -1,0 +1,1102 @@
+{
+  "schema": "yavo-core91-delivery/1",
+  "date": "2026-12-05",
+  "baseline_commit": "5355280c9d740fd7f2fa209b1ab7377d6f14e668",
+  "producer_commit": "551e11a42624fc723c55227104932bb445c4cb75",
+  "scope": "Daily Core from the committed C seed and pinned Zig. Live Rust differential remains independent on each platform. The follow-up preserves the OS error when fix cannot launch its verification subprocess.",
+  "previous_attempt": {
+    "producer_commit": "0125846d55b0931fde660b88207aea4f795015b8",
+    "ci_run": "https://github.com/msly/yavo/actions/runs/47514286884",
+    "macos_failed_stage": {
+      "job": 145656289391,
+      "command": "fix --dry-run",
+      "producer": "stage2",
+      "case": "function-local-fresh-name",
+      "exit": 4,
+      "stderr": "cannot start repair checker\n",
+      "stage1_passed": 29,
+      "stage2_passed_before_failure": 6,
+      "os_error": "not recorded"
+    },
+    "local_controls": {
+      "old_compiler_before_correction": {
+        "limited_open_files": "exit 4, same generic error",
+        "limited_processes": "exit 4, same generic error"
+      },
+      "old_sha_fails_new_regression": true,
+      "old_local_c_seed_sha256": "fd26d1dba217c0f14dc98e128ed20191c8146afddd13a5af0958b41fbfef2567"
+    },
+    "run_id": 47514286884,
+    "conclusion": "cancelled",
+    "jobs": {
+      "success": 8,
+      "cancelled": 1,
+      "failure": 1,
+      "skipped": 4
+    },
+    "receipt_index_sha256": "9623faf125136ff773301e38a25cfb893c09f3b62d84f6cd6bdc1c9575a88e15",
+    "windows": "Superseded by the corrected main commit after a passing frozen bootstrap and corpus sweep."
+  },
+  "fixture_baseline": {
+    "old_rejects_assigned_first_code": 30,
+    "of_those_with_shared_line_and_column": 17,
+    "promoted_to_executable": {
+      "unsupported_for_map": "3\n",
+      "block_statement": "2\n1\n",
+      "intkeys67_unsupported_named_std_sync": "a\n"
+    },
+    "promotion_runs": {
+      "compilers": [
+        "frozen Rust reference",
+        "preceding selfhost compiler"
+      ],
+      "modes": [
+        "debug",
+        "release"
+      ],
+      "passed": 12,
+      "total": 12,
+      "receipt_sha256": "65094def854995907b3534a73a88e265d501f626c8fea0d69c2325970133808c",
+      "previous_release_binary_sha256": "a87f7f91da4e1a44cfdfc3b301f0b6afda78a81715ede3ef16ac6372870346ca",
+      "previous_bootstrap_receipt_sha256": "25689e5e4edf9a593a6f31894689a0c5af6ba84cea422cc5e2501dbeecc3cbb6"
+    },
+    "rust_check_only": {
+      "checks": 2222,
+      "failed": [],
+      "manifest_sha256": "f885d1f01439d6e15a56ac7c1f5021fe3d6debc6ed0d54854bc849b2fe0d14d8",
+      "receipt_sha256": "2438cfa8189ff7935674b18410227e0008f3112015adc01437f9828f5e96c909",
+      "reference_code_assertions": 467,
+      "scope": "Frozen Rust stage0 check --json only; manifest diagnostic when explicitly declared",
+      "source_commit": "0125846d55b0931fde660b88207aea4f795015b8",
+      "stage0_sha256": "87c80ce9323c68c4d3e2e5168b3f82e6f262dc5501c9711b534f5030074cd10c",
+      "anchored_primary_locations": 17
+    },
+    "previous_selfhost_check_only": {
+      "compiler_sha256": "9ef06c95dcc6ed0842bc8cc86273f59ce81ace84c84adc5c5e1cb7993fe70c41",
+      "manifest_sha256": "f885d1f01439d6e15a56ac7c1f5021fe3d6debc6ed0d54854bc849b2fe0d14d8",
+      "total": 2222,
+      "by_kind": {
+        "run": 881,
+        "panic": 73,
+        "reject": 1153,
+        "unsupported": 25,
+        "shared_unsupported": 90
+      },
+      "failed": []
+    }
+  },
+  "linux_seed": {
+    "bootstrapped_from": "committed seed",
+    "seed_current": true,
+    "c1": {
+      "bytes": 3636288,
+      "sha256": "9092aaa40f93f1d03535d694726048225602258894896c42e7839e9f564fa8c8"
+    },
+    "c2": {
+      "bytes": 3636288,
+      "sha256": "9092aaa40f93f1d03535d694726048225602258894896c42e7839e9f564fa8c8"
+    },
+    "s1_sha256": "31c9be15c22cfe0f4501ca1a2e93a2e79e62be0d0efac5bbbdd20bddacd5c191",
+    "s2_sha256": "31c9be15c22cfe0f4501ca1a2e93a2e79e62be0d0efac5bbbdd20bddacd5c191",
+    "checks": {
+      "c1_equals_c2": true,
+      "s1_equals_s2": true,
+      "s1_run_hello": true,
+      "driver_built_compiler_reproduces_c1": true,
+      "app_test_summary": true,
+      "app_csv_check": true,
+      "app_dep_index": true
+    },
+    "zig_version": "0.17.1",
+    "rust_lookup": {
+      "cargo": null,
+      "rustc": null,
+      "rustup": null
+    },
+    "receipt_sha256": "72630124fece7c10b1a66cd414e4720cb0a441b3314d5a53797312dc15e28ce1"
+  },
+  "linux_frozen_core": {
+    "reference_mode": "frozen-fixtures",
+    "receipt_sha256": "d9078396039355cab03b7326be19fb0e9d23b3f46376483d8ae18c33bda53c4c",
+    "case_ids_sha256": "88f5177e71ee0e08aeadea91aaf9dbeb68659dc8ecfe607b3a37802190ea02fa",
+    "cases_passed": 114,
+    "cases_total": 114,
+    "checks_passed": 14,
+    "selected_kind": {
+      "panic": 10,
+      "reject": 40,
+      "run": 61,
+      "shared_unsupported": 2,
+      "unsupported": 1
+    },
+    "checks_failed": 0,
+    "manifest_sha256": "f885d1f01439d6e15a56ac7c1f5021fe3d6debc6ed0d54854bc849b2fe0d14d8",
+    "stage2_c": {
+      "bytes": 3639159,
+      "sha256": "f3bb7b5f5c76f26ed91647fcef4e7e8e7d2565560f7a4432eea7ba22621fcec0"
+    },
+    "stage3_c": {
+      "bytes": 3639159,
+      "sha256": "f3bb7b5f5c76f26ed91647fcef4e7e8e7d2565560f7a4432eea7ba22621fcec0"
+    },
+    "stage2_binary_sha256": "e8e8acad76b534aa3729d1e054d6ee0ac708405788f27e108d3db701699383c5",
+    "stage3_binary_sha256": "e8e8acad76b534aa3729d1e054d6ee0ac708405788f27e108d3db701699383c5",
+    "per_mode_executions": {
+      "debug": 71,
+      "release": 71
+    },
+    "stage0_inputs_or_fixture_commands": 0
+  },
+  "linux_stage2_corpus": {
+    "summary": {
+      "originals": {
+        "passed": 622,
+        "total": 622
+      },
+      "positive_fixtures": {
+        "passed": 954,
+        "total": 954
+      }
+    },
+    "original_manifest_sha256": "a6fef66afce2c2e2d87c6a7df3cd5b98e5bb33f41516c4e945db88931d5669b0",
+    "positive_fixtures_with_source_prefix": 3,
+    "reference_backend_gap_programs": {
+      "failed": 0,
+      "passed": 2,
+      "selfhost_runs": 4,
+      "total": 2
+    },
+    "previous_vs_corrected_originals": {
+      "manifest_sha256": "a6fef66afce2c2e2d87c6a7df3cd5b98e5bb33f41516c4e945db88931d5669b0",
+      "previous_binary_sha256": "9ef06c95dcc6ed0842bc8cc86273f59ce81ace84c84adc5c5e1cb7993fe70c41",
+      "corrected_binary_sha256": "31c9be15c22cfe0f4501ca1a2e93a2e79e62be0d0efac5bbbdd20bddacd5c191",
+      "total": 622,
+      "identical_c": 394,
+      "identical_rejections": 228,
+      "failures": [],
+      "receipt_sha256": "4990a2ebfa24c917d91973800a03644cde37958c4a37e60a3b7fc6ae789602e5"
+    }
+  },
+  "linux_runtime_run": {
+    "cases_passed": 881,
+    "passed_by_mode": {
+      "debug": 881,
+      "release": 881
+    },
+    "total": 881,
+    "inputs_unchanged": true,
+    "passed": true,
+    "receipt_sha256": "b3f35d053b00a0f9c57301ed244715381804ad5432c83e94dff9e9a6e63b3813"
+  },
+  "linux_runtime_panic": {
+    "cases_passed": 73,
+    "passed_by_mode": {
+      "debug": 73,
+      "release": 73
+    },
+    "total": 73,
+    "inputs_unchanged": true,
+    "passed": true,
+    "receipt_sha256": "e37d5016667b7788fd1563bb17cfcb59d6b7a427d40f4acd623ab5289be4c92e"
+  },
+  "linux_downstream": {
+    "bootstrap_sha256": "d9078396039355cab03b7326be19fb0e9d23b3f46376483d8ae18c33bda53c4c",
+    "gates": {
+      "allocations": {
+        "case_records": 74,
+        "exit": 0,
+        "receipt_sha256": "1a15ee7c977818ea422776e49e3fd3859fbb46c0f4ac7f348f908694457a02fa",
+        "status": "passed"
+      },
+      "buildemit": {
+        "case_count": 100,
+        "case_records": 100,
+        "exit": 0,
+        "failed": 0,
+        "passed": 100,
+        "receipt_sha256": "8565e1e68200f1973e067e8114f08725a98b0db88290e410cb98832e85f14271",
+        "status": "passed"
+      },
+      "buildtarget": {
+        "case_count": 83,
+        "case_records": 83,
+        "exit": 0,
+        "failed": 0,
+        "passed": 83,
+        "receipt_sha256": "8dfd738234d5a5b2c35eedb5212f5a8df96854401ed3907f29c59577c4d5febf",
+        "status": "passed"
+      },
+      "cliinfo": {
+        "case_count": 44,
+        "case_records": 44,
+        "exit": 0,
+        "failed": 0,
+        "passed": 44,
+        "receipt_sha256": "10b168afcfb78f36f8e0214f581107131a173052fbf2dc6b7f575c71a5b73034",
+        "status": "passed"
+      },
+      "diagnostics": {
+        "case_count": 196,
+        "case_records": 196,
+        "exit": 0,
+        "failed": 0,
+        "passed": 196,
+        "receipt_sha256": "d1462169399b9c00ae10f6b9a347e1e2864693e5b28c3c015e6c4e00eee2cc73",
+        "status": "passed",
+        "supplemental_case_count": 16,
+        "text_case_count": 160
+      },
+      "driver": {
+        "case_count": 114,
+        "case_records": 114,
+        "exit": 0,
+        "failed": 0,
+        "passed": 114,
+        "receipt_sha256": "5bda257f98572c3daf07ec76fe0ac839e41c69a0e6488d319a2f06d5fea26eb1",
+        "status": "passed"
+      },
+      "driveremit": {
+        "case_count": 110,
+        "case_records": 110,
+        "exit": 0,
+        "failed": 0,
+        "passed": 110,
+        "receipt_sha256": "0318e9bd278442e428342150dddbcf7d71691a90f74f18670e850963b7a123bd",
+        "status": "passed"
+      },
+      "driverjson": {
+        "case_count": 122,
+        "case_records": 122,
+        "checks_passed": 8,
+        "exit": 0,
+        "failed": 0,
+        "passed": 122,
+        "receipt_sha256": "86fa932677c8878919dcb6f8f2531ecf52cc290d4254e88b01274050001896b2",
+        "status": "passed"
+      },
+      "fix": {
+        "case_records": 60,
+        "exit": 0,
+        "receipt_sha256": "1026c405c85a2338018420d1fde1759c3080afea093c31fdd59fecf6b3f195d6",
+        "status": "passed"
+      },
+      "metrics": {
+        "exit": 0,
+        "frontend_samples": 5,
+        "generated_c_bytes": 3639159,
+        "receipt_sha256": "eefd54d652ca08daf262692f224af51b94040ef9caf3aa99fadd6497fbc5c332",
+        "status": "passed"
+      },
+      "patterns": {
+        "exit": 0,
+        "passed": true,
+        "receipt_sha256": "db82279709e1eb016d6317125f3e2362a932cb0ab89cc89254bce64b9a4fc72a",
+        "summary": {
+          "cases": 1,
+          "failed": 0,
+          "passed": 1,
+          "products": 4
+        }
+      },
+      "process": {
+        "case_count": 82,
+        "case_records": 82,
+        "exit": 0,
+        "failed": 0,
+        "passed": 82,
+        "receipt_sha256": "be7709eb517eefbcb252547e0b116f995d754d60db2e11616ecedb20dae64edb",
+        "status": "passed"
+      },
+      "runtarget": {
+        "case_count": 60,
+        "case_records": 60,
+        "exit": 0,
+        "failed": 0,
+        "passed": 60,
+        "receipt_sha256": "84b14c6688636ced9f1a293b2bf3ac2fbcc64ccadd77b485a026a127536aba8c",
+        "status": "passed"
+      },
+      "verify": {
+        "case_records": 30,
+        "exit": 0,
+        "receipt_sha256": "1efba1275a4757048d21a26d225045086d00030aaa4c4a3f1254c822c6b7fe3c",
+        "status": "passed"
+      }
+    },
+    "stage1": "e8e8acad76b534aa3729d1e054d6ee0ac708405788f27e108d3db701699383c5",
+    "stage2": "e8e8acad76b534aa3729d1e054d6ee0ac708405788f27e108d3db701699383c5",
+    "primary_cases": {
+      "allocations": 74,
+      "buildemit": 100,
+      "buildtarget": 83,
+      "cliinfo": 44,
+      "diagnostics": 196,
+      "driver": 114,
+      "driveremit": 110,
+      "driverjson": 122,
+      "fix": 60,
+      "process": 82,
+      "runtarget": 60,
+      "verify": 30
+    },
+    "primary_cases_passed": 1075,
+    "index_sha256": "726317817ef3be04f5fbad83966102b995649a772f773cd4052ee9fe9e1d46d7"
+  },
+  "linux_all_rejected_fixtures": {
+    "stage2_sha256": "e8e8acad76b534aa3729d1e054d6ee0ac708405788f27e108d3db701699383c5",
+    "bootstrap_sha256": "d9078396039355cab03b7326be19fb0e9d23b3f46376483d8ae18c33bda53c4c",
+    "manifest_sha256": "f885d1f01439d6e15a56ac7c1f5021fe3d6debc6ed0d54854bc849b2fe0d14d8",
+    "kinds": {
+      "reject": 1153,
+      "unsupported": 25,
+      "shared_unsupported": 90
+    },
+    "passed": 1268,
+    "total": 1268,
+    "failures": [],
+    "operations_per_fixture": [
+      "check",
+      "emit-c to an absent destination",
+      "emit-c preserving an existing destination"
+    ],
+    "receipt_sha256": "5ef553c7a0a1bc0c80ab67ff9f1307c2b78dceb286d93a27a26d7f2f40ebc1db"
+  },
+  "native_ci": {
+    "repository": "msly/yavo",
+    "head_sha": "551e11a42624fc723c55227104932bb445c4cb75",
+    "run_id": 47515939853,
+    "run_url": "https://github.com/msly/yavo/actions/runs/47515939853",
+    "run_attempt": 1,
+    "status": "completed",
+    "conclusion": "success",
+    "job_counts": {
+      "success": 10,
+      "skipped": 4
+    },
+    "jobs": [
+      {
+        "id": 145661666230,
+        "name": "Validation tier",
+        "conclusion": "success"
+      },
+      {
+        "id": 145661666300,
+        "name": "Seed bootstrap Windows x86_64",
+        "conclusion": "success"
+      },
+      {
+        "id": 145661666352,
+        "name": "Seed bootstrap macOS arm64",
+        "conclusion": "success"
+      },
+      {
+        "id": 145661666394,
+        "name": "Seed bootstrap Linux x86_64",
+        "conclusion": "success"
+      },
+      {
+        "id": 145661763758,
+        "name": "Native Linux x86_64",
+        "conclusion": "success"
+      },
+      {
+        "id": 145661763775,
+        "name": "Native macOS arm64",
+        "conclusion": "success"
+      },
+      {
+        "id": 145661763793,
+        "name": "Rust reference Windows x86_64",
+        "conclusion": "success"
+      },
+      {
+        "id": 145661763818,
+        "name": "Native Windows x86_64",
+        "conclusion": "success"
+      },
+      {
+        "id": 145661763838,
+        "name": "Rust reference Linux x86_64",
+        "conclusion": "success"
+      },
+      {
+        "id": 145661763886,
+        "name": "Rust reference macOS arm64",
+        "conclusion": "success"
+      },
+      {
+        "id": 145661764747,
+        "name": "Agent evaluation preparation",
+        "conclusion": "skipped"
+      },
+      {
+        "id": 145661765170,
+        "name": "Round-five experiment evidence",
+        "conclusion": "skipped"
+      },
+      {
+        "id": 145661765410,
+        "name": "Independent Linux ASan and UBSan",
+        "conclusion": "skipped"
+      },
+      {
+        "id": 145661765650,
+        "name": "Isolated paired performance",
+        "conclusion": "skipped"
+      }
+    ],
+    "native": {
+      "Linux x86_64": {
+        "frozen_corpus": {
+          "originals": {
+            "total": 622,
+            "passed": 622
+          },
+          "positive_fixtures": {
+            "total": 954,
+            "passed": 954
+          }
+        },
+        "backend_gaps": {
+          "total": 2,
+          "passed": 2,
+          "failed": 0,
+          "selfhost_runs": 4
+        },
+        "runner": "ubuntu-24.04",
+        "job_id": 145661763758,
+        "job_url": "https://github.com/msly/yavo/actions/runs/47515939853/job/145661763758",
+        "probes": {
+          "before": {
+            "command_lookup": {
+              "cargo": null,
+              "rustc": null,
+              "rustup": null,
+              "yavo": null
+            },
+            "stage0_paths_checked": [
+              "compiler/target/debug/yavo",
+              "compiler/target/debug/yavo.exe",
+              "compiler/target/release/yavo",
+              "compiler/target/release/yavo.exe"
+            ],
+            "phase": "before",
+            "host": "x86_64",
+            "platform": "linux"
+          },
+          "after": {
+            "command_lookup": {
+              "cargo": null,
+              "rustc": null,
+              "rustup": null,
+              "yavo": null
+            },
+            "stage0_paths_checked": [
+              "compiler/target/debug/yavo",
+              "compiler/target/debug/yavo.exe",
+              "compiler/target/release/yavo",
+              "compiler/target/release/yavo.exe"
+            ],
+            "reference_mode": "frozen-fixtures",
+            "receipt_sha256": "22c0b1f099191b2448e8658f7c6461e5056b345f52743311cba57a0a8f89043d",
+            "case_ids_sha256": "88f5177e71ee0e08aeadea91aaf9dbeb68659dc8ecfe607b3a37802190ea02fa",
+            "cases_passed": 114,
+            "cases_total": 114,
+            "checks_passed": 14,
+            "phase": "after",
+            "host": "x86_64",
+            "platform": "linux"
+          }
+        },
+        "allocation_tests": {
+          "stage1": 37,
+          "stage2": 37
+        },
+        "conclusion": "success",
+        "suites": {
+          "verify": {
+            "stage1": {
+              "passed": 15
+            },
+            "stage2": {
+              "passed": 15
+            }
+          },
+          "fix": {
+            "stage1": {
+              "passed": 30,
+              "descriptor_limit_control_passed": true
+            },
+            "stage2": {
+              "passed": 30,
+              "descriptor_limit_control_passed": true
+            }
+          },
+          "allocations": {
+            "stage1": {
+              "passed": 37
+            },
+            "stage2": {
+              "passed": 37
+            }
+          }
+        },
+        "native_artifact": {
+          "artifact": {
+            "id": 15930759411,
+            "name": "native-ubuntu-24.04-551e11a42624fc723c55227104932bb445c4cb75",
+            "size_in_bytes": 161827128,
+            "digest": "sha256:7149a8a53895274d1a61dd173b35a3aae9a4160aa1d930b9b133e682167412a2"
+          },
+          "archive_sha256": "7149a8a53895274d1a61dd173b35a3aae9a4160aa1d930b9b133e682167412a2",
+          "bootstrap_receipt_sha256": "22c0b1f099191b2448e8658f7c6461e5056b345f52743311cba57a0a8f89043d",
+          "bootstrap_stage0_input_present": false,
+          "stage2_sha256": "0072af6af2892805b699fd5a4cd5d391a76f965c636da2abb6b010a6f8fa9dcf",
+          "fix": {
+            "receipt_sha256": "0c3d96c75e3fc3aa337f2072442d4d1afa492d013cb21665f969c15a57db3d01",
+            "status": "passed",
+            "bootstrap_receipt_sha256": "22c0b1f099191b2448e8658f7c6461e5056b345f52743311cba57a0a8f89043d",
+            "producers": {
+              "stage1": {
+                "groups_passed": 30,
+                "repair_checker_descriptor_limit": true,
+                "checked_source_replacement": true
+              },
+              "stage2": {
+                "groups_passed": 30,
+                "repair_checker_descriptor_limit": true,
+                "checked_source_replacement": true
+              }
+            }
+          },
+          "environment_before": {
+            "command_lookup": {
+              "cargo": null,
+              "rustc": null,
+              "rustup": null,
+              "yavo": null
+            },
+            "stage0_paths_checked": [
+              "compiler/target/debug/yavo",
+              "compiler/target/debug/yavo.exe",
+              "compiler/target/release/yavo",
+              "compiler/target/release/yavo.exe"
+            ],
+            "phase": "before",
+            "host": "x86_64",
+            "platform": "linux"
+          },
+          "environment_after": {
+            "command_lookup": {
+              "cargo": null,
+              "rustc": null,
+              "rustup": null,
+              "yavo": null
+            },
+            "stage0_paths_checked": [
+              "compiler/target/debug/yavo",
+              "compiler/target/debug/yavo.exe",
+              "compiler/target/release/yavo",
+              "compiler/target/release/yavo.exe"
+            ],
+            "reference_mode": "frozen-fixtures",
+            "receipt_sha256": "22c0b1f099191b2448e8658f7c6461e5056b345f52743311cba57a0a8f89043d",
+            "case_ids_sha256": "88f5177e71ee0e08aeadea91aaf9dbeb68659dc8ecfe607b3a37802190ea02fa",
+            "cases_passed": 114,
+            "cases_total": 114,
+            "checks_passed": 14,
+            "phase": "after",
+            "host": "x86_64",
+            "platform": "linux"
+          }
+        }
+      },
+      "macOS arm64": {
+        "frozen_corpus": {
+          "originals": {
+            "total": 622,
+            "passed": 622
+          },
+          "positive_fixtures": {
+            "total": 954,
+            "passed": 954
+          }
+        },
+        "backend_gaps": {
+          "total": 2,
+          "passed": 2,
+          "failed": 0,
+          "selfhost_runs": 4
+        },
+        "runner": "macos-15",
+        "job_id": 145661763775,
+        "job_url": "https://github.com/msly/yavo/actions/runs/47515939853/job/145661763775",
+        "probes": {
+          "before": {
+            "command_lookup": {
+              "cargo": null,
+              "rustc": null,
+              "rustup": null,
+              "yavo": null
+            },
+            "stage0_paths_checked": [
+              "compiler/target/debug/yavo",
+              "compiler/target/debug/yavo.exe",
+              "compiler/target/release/yavo",
+              "compiler/target/release/yavo.exe"
+            ],
+            "phase": "before",
+            "host": "arm64",
+            "platform": "darwin"
+          },
+          "after": {
+            "command_lookup": {
+              "cargo": null,
+              "rustc": null,
+              "rustup": null,
+              "yavo": null
+            },
+            "stage0_paths_checked": [
+              "compiler/target/debug/yavo",
+              "compiler/target/debug/yavo.exe",
+              "compiler/target/release/yavo",
+              "compiler/target/release/yavo.exe"
+            ],
+            "reference_mode": "frozen-fixtures",
+            "receipt_sha256": "fb63187a5dc4defd94598e028515642456d031c38a94eaf0b7433347dd2cd4fa",
+            "case_ids_sha256": "88f5177e71ee0e08aeadea91aaf9dbeb68659dc8ecfe607b3a37802190ea02fa",
+            "cases_passed": 114,
+            "cases_total": 114,
+            "checks_passed": 14,
+            "phase": "after",
+            "host": "arm64",
+            "platform": "darwin"
+          }
+        },
+        "allocation_tests": {
+          "stage1": 37,
+          "stage2": 37
+        },
+        "conclusion": "success",
+        "suites": {
+          "verify": {
+            "stage1": {
+              "passed": 15
+            },
+            "stage2": {
+              "passed": 15
+            }
+          },
+          "fix": {
+            "stage1": {
+              "passed": 30,
+              "descriptor_limit_control_passed": true
+            },
+            "stage2": {
+              "passed": 30,
+              "descriptor_limit_control_passed": true
+            }
+          },
+          "allocations": {
+            "stage1": {
+              "passed": 37
+            },
+            "stage2": {
+              "passed": 37
+            }
+          }
+        },
+        "native_artifact": {
+          "artifact": {
+            "id": 15931472960,
+            "name": "native-macos-15-551e11a42624fc723c55227104932bb445c4cb75",
+            "size_in_bytes": 53667447,
+            "digest": "sha256:2e944fed8830702807b08d8692dc0e8dd5808925f7701ebd4d05075ee82cbae9"
+          },
+          "archive_sha256": "2e944fed8830702807b08d8692dc0e8dd5808925f7701ebd4d05075ee82cbae9",
+          "bootstrap_receipt_sha256": "fb63187a5dc4defd94598e028515642456d031c38a94eaf0b7433347dd2cd4fa",
+          "bootstrap_stage0_input_present": false,
+          "stage2_sha256": "eb3a369fb7cc8892688f8af0b4387325876ccbca7ef1076c9dc1d03c61290a8c",
+          "fix": {
+            "receipt_sha256": "b2adb358119c0262dc0fd657ace2ba2415eea1037185679df40fbf30f88a8fa5",
+            "status": "passed",
+            "bootstrap_receipt_sha256": "fb63187a5dc4defd94598e028515642456d031c38a94eaf0b7433347dd2cd4fa",
+            "producers": {
+              "stage1": {
+                "groups_passed": 30,
+                "repair_checker_descriptor_limit": true,
+                "checked_source_replacement": true
+              },
+              "stage2": {
+                "groups_passed": 30,
+                "repair_checker_descriptor_limit": true,
+                "checked_source_replacement": true
+              }
+            }
+          },
+          "environment_before": {
+            "command_lookup": {
+              "cargo": null,
+              "rustc": null,
+              "rustup": null,
+              "yavo": null
+            },
+            "stage0_paths_checked": [
+              "compiler/target/debug/yavo",
+              "compiler/target/debug/yavo.exe",
+              "compiler/target/release/yavo",
+              "compiler/target/release/yavo.exe"
+            ],
+            "phase": "before",
+            "host": "arm64",
+            "platform": "darwin"
+          },
+          "environment_after": {
+            "command_lookup": {
+              "cargo": null,
+              "rustc": null,
+              "rustup": null,
+              "yavo": null
+            },
+            "stage0_paths_checked": [
+              "compiler/target/debug/yavo",
+              "compiler/target/debug/yavo.exe",
+              "compiler/target/release/yavo",
+              "compiler/target/release/yavo.exe"
+            ],
+            "reference_mode": "frozen-fixtures",
+            "receipt_sha256": "fb63187a5dc4defd94598e028515642456d031c38a94eaf0b7433347dd2cd4fa",
+            "case_ids_sha256": "88f5177e71ee0e08aeadea91aaf9dbeb68659dc8ecfe607b3a37802190ea02fa",
+            "cases_passed": 114,
+            "cases_total": 114,
+            "checks_passed": 14,
+            "phase": "after",
+            "host": "arm64",
+            "platform": "darwin"
+          }
+        }
+      },
+      "Windows x86_64": {
+        "frozen_corpus": {
+          "originals": {
+            "total": 622,
+            "passed": 622
+          },
+          "positive_fixtures": {
+            "total": 954,
+            "passed": 954
+          }
+        },
+        "backend_gaps": {
+          "total": 2,
+          "passed": 2,
+          "failed": 0,
+          "selfhost_runs": 4
+        },
+        "runner": "windows-2025",
+        "job_id": 145661763818,
+        "job_url": "https://github.com/msly/yavo/actions/runs/47515939853/job/145661763818",
+        "probes": {
+          "before": {
+            "command_lookup": {
+              "cargo": null,
+              "rustc": null,
+              "rustup": null,
+              "yavo": null
+            },
+            "stage0_paths_checked": [
+              "compiler\\target\\debug\\yavo",
+              "compiler\\target\\debug\\yavo.exe",
+              "compiler\\target\\release\\yavo",
+              "compiler\\target\\release\\yavo.exe"
+            ],
+            "phase": "before",
+            "host": "AMD64",
+            "platform": "win32"
+          },
+          "after": {
+            "command_lookup": {
+              "cargo": null,
+              "rustc": null,
+              "rustup": null,
+              "yavo": null
+            },
+            "stage0_paths_checked": [
+              "compiler\\target\\debug\\yavo",
+              "compiler\\target\\debug\\yavo.exe",
+              "compiler\\target\\release\\yavo",
+              "compiler\\target\\release\\yavo.exe"
+            ],
+            "reference_mode": "frozen-fixtures",
+            "receipt_sha256": "01de164b59711bd151ca1e893e5591f9fc446d1f956954cb16a83dffb06c74e6",
+            "case_ids_sha256": "88f5177e71ee0e08aeadea91aaf9dbeb68659dc8ecfe607b3a37802190ea02fa",
+            "cases_passed": 114,
+            "cases_total": 114,
+            "checks_passed": 14,
+            "phase": "after",
+            "host": "AMD64",
+            "platform": "win32"
+          }
+        },
+        "allocation_tests": {
+          "stage1": 37,
+          "stage2": 37
+        },
+        "conclusion": "success",
+        "suites": {
+          "verify": {
+            "stage1": {
+              "passed": 15
+            },
+            "stage2": {
+              "passed": 15
+            }
+          },
+          "fix": {
+            "stage1": {
+              "passed": 28,
+              "descriptor_limit_control_passed": false
+            },
+            "stage2": {
+              "passed": 28,
+              "descriptor_limit_control_passed": false
+            }
+          },
+          "allocations": {
+            "stage1": {
+              "passed": 37
+            },
+            "stage2": {
+              "passed": 37
+            }
+          }
+        },
+        "native_artifact": {
+          "artifact": {
+            "id": 15932435376,
+            "name": "native-windows-2025-551e11a42624fc723c55227104932bb445c4cb75",
+            "size_in_bytes": 154470800,
+            "digest": "sha256:298ef0f5427fb51842951df99bd4826e80f6013be2d99bbdf7aab7489dc57589"
+          },
+          "archive_sha256": "298ef0f5427fb51842951df99bd4826e80f6013be2d99bbdf7aab7489dc57589",
+          "bootstrap_receipt_sha256": "01de164b59711bd151ca1e893e5591f9fc446d1f956954cb16a83dffb06c74e6",
+          "bootstrap_stage0_input_present": false,
+          "stage2_sha256": "3feba2e3678fdaa80cea82f3919ca9f723d773ba0f8a8524d2a6d1dd1570fa41",
+          "fix": {
+            "receipt_sha256": "b89cc1ec51a31b4ce964c7e4ec519efbff45fbda10a9f03e70621c83570f4dcc",
+            "status": "passed",
+            "bootstrap_receipt_sha256": "01de164b59711bd151ca1e893e5591f9fc446d1f956954cb16a83dffb06c74e6",
+            "producers": {
+              "stage1": {
+                "groups_passed": 28,
+                "repair_checker_descriptor_limit": false,
+                "checked_source_replacement": true
+              },
+              "stage2": {
+                "groups_passed": 28,
+                "repair_checker_descriptor_limit": false,
+                "checked_source_replacement": true
+              }
+            }
+          },
+          "environment_before": {
+            "command_lookup": {
+              "cargo": null,
+              "rustc": null,
+              "rustup": null,
+              "yavo": null
+            },
+            "stage0_paths_checked": [
+              "compiler\\target\\debug\\yavo",
+              "compiler\\target\\debug\\yavo.exe",
+              "compiler\\target\\release\\yavo",
+              "compiler\\target\\release\\yavo.exe"
+            ],
+            "phase": "before",
+            "host": "AMD64",
+            "platform": "win32"
+          },
+          "environment_after": {
+            "command_lookup": {
+              "cargo": null,
+              "rustc": null,
+              "rustup": null,
+              "yavo": null
+            },
+            "stage0_paths_checked": [
+              "compiler\\target\\debug\\yavo",
+              "compiler\\target\\debug\\yavo.exe",
+              "compiler\\target\\release\\yavo",
+              "compiler\\target\\release\\yavo.exe"
+            ],
+            "reference_mode": "frozen-fixtures",
+            "receipt_sha256": "01de164b59711bd151ca1e893e5591f9fc446d1f956954cb16a83dffb06c74e6",
+            "case_ids_sha256": "88f5177e71ee0e08aeadea91aaf9dbeb68659dc8ecfe607b3a37802190ea02fa",
+            "cases_passed": 114,
+            "cases_total": 114,
+            "checks_passed": 14,
+            "phase": "after",
+            "host": "AMD64",
+            "platform": "win32"
+          }
+        }
+      }
+    },
+    "rust_reference": {
+      "Linux x86_64": {
+        "runner": "ubuntu-24.04",
+        "job_id": 145661763838,
+        "job_url": "https://github.com/msly/yavo/actions/runs/47515939853/job/145661763838",
+        "artifact": {
+          "id": 15931441177,
+          "name": "rust-reference-ubuntu-24.04-551e11a42624fc723c55227104932bb445c4cb75",
+          "size_in_bytes": 345036,
+          "digest": "sha256:1380b8d09c371a0a0186d3fd772fef4080657717944cdc2b2408604b60e3c314"
+        },
+        "archive_sha256": "1380b8d09c371a0a0186d3fd772fef4080657717944cdc2b2408604b60e3c314",
+        "stage0_sha256": "e962dfbf0394981bb4dd19859e45eff1c8b7a12442053fdf4e8f123de760eed7",
+        "reference_mode": "live-stage0",
+        "cases_total": 114,
+        "cases_passed": 114,
+        "checks_passed": 14,
+        "case_ids_sha256": "88f5177e71ee0e08aeadea91aaf9dbeb68659dc8ecfe607b3a37802190ea02fa",
+        "subset": {
+          "sources": 622,
+          "stage0_accepted": {
+            "paths": 394,
+            "unique_entry_bytes": 224,
+            "unique_module_graphs": 224
+          },
+          "selfhost_accepted": {
+            "paths": 394,
+            "unique_entry_bytes": 224,
+            "unique_module_graphs": 224
+          },
+          "stage0_rejected": 228,
+          "blocked": {
+            "paths": 0,
+            "unique_entry_bytes": 0,
+            "unique_module_graphs": 0
+          },
+          "analysis_complete": 394,
+          "unresolved_semantics": 0,
+          "accepted_profile_false_positive_paths": 213
+        },
+        "calibration": {
+          "passed": 951,
+          "failed": 0,
+          "skipped": 3
+        },
+        "gaps": {
+          "failed": 0,
+          "passed": 2,
+          "selfhost_runs": 4,
+          "total": 2
+        }
+      },
+      "macOS arm64": {
+        "runner": "macos-15",
+        "job_id": 145661763886,
+        "job_url": "https://github.com/msly/yavo/actions/runs/47515939853/job/145661763886",
+        "artifact": {
+          "id": 15930757925,
+          "name": "rust-reference-macos-15-551e11a42624fc723c55227104932bb445c4cb75",
+          "size_in_bytes": 347762,
+          "digest": "sha256:cc106083af484f7fbdc2ab464584fda62568e287507e927aef2f0c430a4f5e61"
+        },
+        "archive_sha256": "cc106083af484f7fbdc2ab464584fda62568e287507e927aef2f0c430a4f5e61",
+        "stage0_sha256": "099d17fd734054dd29e317a0b6864b1b2efd2aa13040a4a6c16249ddf0666658",
+        "reference_mode": "live-stage0",
+        "cases_total": 114,
+        "cases_passed": 114,
+        "checks_passed": 14,
+        "case_ids_sha256": "88f5177e71ee0e08aeadea91aaf9dbeb68659dc8ecfe607b3a37802190ea02fa",
+        "subset": {
+          "sources": 622,
+          "stage0_accepted": {
+            "paths": 394,
+            "unique_entry_bytes": 224,
+            "unique_module_graphs": 224
+          },
+          "selfhost_accepted": {
+            "paths": 394,
+            "unique_entry_bytes": 224,
+            "unique_module_graphs": 224
+          },
+          "stage0_rejected": 228,
+          "blocked": {
+            "paths": 0,
+            "unique_entry_bytes": 0,
+            "unique_module_graphs": 0
+          },
+          "analysis_complete": 394,
+          "unresolved_semantics": 0,
+          "accepted_profile_false_positive_paths": 213
+        },
+        "calibration": {
+          "passed": 951,
+          "failed": 0,
+          "skipped": 3
+        },
+        "gaps": {
+          "failed": 0,
+          "passed": 2,
+          "selfhost_runs": 4,
+          "total": 2
+        }
+      },
+      "Windows x86_64": {
+        "runner": "windows-2025",
+        "job_id": 145661763793,
+        "job_url": "https://github.com/msly/yavo/actions/runs/47515939853/job/145661763793",
+        "artifact": {
+          "id": 15931457264,
+          "name": "rust-reference-windows-2025-551e11a42624fc723c55227104932bb445c4cb75",
+          "size_in_bytes": 364400,
+          "digest": "sha256:9cbc2c1922e414dcbabbd65dbeb71673131cfe209f32d1157fd06a8c45eee2c4"
+        },
+        "archive_sha256": "9cbc2c1922e414dcbabbd65dbeb71673131cfe209f32d1157fd06a8c45eee2c4",
+        "stage0_sha256": "6f169a818a3570d45f4035dc3884c40de5076e114ac9676341fff58a34a68ce1",
+        "reference_mode": "live-stage0",
+        "cases_total": 114,
+        "cases_passed": 114,
+        "checks_passed": 14,
+        "case_ids_sha256": "88f5177e71ee0e08aeadea91aaf9dbeb68659dc8ecfe607b3a37802190ea02fa",
+        "subset": {
+          "sources": 622,
+          "stage0_accepted": {
+            "paths": 394,
+            "unique_entry_bytes": 224,
+            "unique_module_graphs": 224
+          },
+          "selfhost_accepted": {
+            "paths": 394,
+            "unique_entry_bytes": 224,
+            "unique_module_graphs": 224
+          },
+          "stage0_rejected": 228,
+          "blocked": {
+            "paths": 0,
+            "unique_entry_bytes": 0,
+            "unique_module_graphs": 0
+          },
+          "analysis_complete": 394,
+          "unresolved_semantics": 0,
+          "accepted_profile_false_positive_paths": 213
+        },
+        "calibration": {
+          "passed": 951,
+          "failed": 0,
+          "skipped": 3
+        },
+        "gaps": {
+          "failed": 0,
+          "passed": 2,
+          "selfhost_runs": 4,
+          "total": 2
+        }
+      }
+    }
+  },
+  "full_runtime_tier": "not_run"
+}
