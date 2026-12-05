@@ -1,0 +1,328 @@
+use std/{fs, os, process}
+use driver
+use support
+use digest
+
+pub struct VerifyEvidence {
+    status: String
+    reason: String
+    fields: String
+    completed: bool
+    nonzero: bool
+    started: bool
+    stderrText: String
+}
+
+pub struct VerifyAssertions {
+    stdinPath: String
+    stdinBytes: Vec[byte]
+    stdoutHash: String
+    stderrHash: String
+    stdoutBytes: Vec[byte]
+    stderrBytes: Vec[byte]
+}
+
+pub fn noAssertions() -> VerifyAssertions {
+    return VerifyAssertions{stdinPath: String{}, stdinBytes: [], stdoutHash: String{}, stderrHash: String{},
+                            stdoutBytes: [], stderrBytes: []}
+}
+
+pub fn evidence(status: str, reason: str) -> VerifyEvidence {
+    return VerifyEvidence{status: status.toString(), reason: reason.toString(), fields: String{},
+                          completed: false, nonzero: false, started: false, stderrText: String{}}
+}
+
+pub fn boolean(value: bool) -> str of static {
+    if value { return "true" }
+    return "false"
+}
+
+pub fn append(out: inout String, key: str, raw: str) {
+    out.push(",")
+    out.push(support.jsonString(key))
+    out.push(":")
+    out.push(raw)
+}
+
+pub fn stringField(out: inout String, key: str, value: str) {
+    append(&out, key, support.jsonString(value))
+}
+
+pub fn body(item: VerifyEvidence) -> String {
+    var out = "{\"status\":".toString()
+    out.push(support.jsonString(item.status))
+    stringField(&out, "reason", item.reason)
+    out.push(item.fields)
+    out.push("}")
+    return out
+}
+
+pub fn stringArray(items: []String) -> String {
+    var out = "[".toString()
+    for i in 0..items.len() {
+        if i > 0 { out.push(",") }
+        out.push(support.jsonString(items[i]))
+    }
+    out.push("]")
+    return out
+}
+
+pub fn hashBytes(bytes: []byte) -> String {
+    return support.join2("sha256:", digest.sha256Bytes(bytes))
+}
+
+pub fn fileHash(path: str) -> String {
+    let bytes = fs.readBytes(path) catch _ { return String{} }
+    return hashBytes(bytes)
+}
+
+// The pinned host toolchain produces GNU host tools on Linux and Windows.
+pub fn hostTarget() -> String {
+    let host = os.host()
+    if host.endsWith("-linux") || host.endsWith("-windows") { return support.join2(host, "-gnu") }
+    return host.toString()
+}
+
+pub fn cleanEnv() -> Vec[String] {
+    var env: Vec[String] = []
+    // Windows variable names are case-insensitive; adding both SystemRoot spellings
+    // would give CreateProcess duplicate environment entries.
+    let keys = ["PATH", "HOME", "USERPROFILE", "LOCALAPPDATA", "SYSTEMROOT", "WINDIR", "TEMP", "TMP", "TMPDIR"]
+    for key in keys {
+        let value = os.env(key, "\0") catch _ { continue }
+        if value != "\0" { env.push(support.join3(key, "=", value)) }
+    }
+    env.push("LC_ALL=C".toString())
+    env.push("LANG=C".toString())
+    env.push("TZ=UTC".toString())
+    env.push("SOURCE_DATE_EPOCH=0".toString())
+    return env
+}
+
+pub fn sanitizerEnv() -> Vec[String] {
+    var env = cleanEnv()
+    env.push("ASAN_OPTIONS=halt_on_error=1:detect_leaks=1".toString())
+    env.push("UBSAN_OPTIONS=halt_on_error=1:print_stacktrace=1".toString())
+    env.push("TSAN_OPTIONS=halt_on_error=1:exitcode=66".toString())
+    return env
+}
+
+// A stream is hashed in full. The JSON preview has the frozen 4 MiB limit;
+// only a fully captured stream is eligible for a passing output assertion.
+// A negative width consumes one ill-formed subsequence, matching
+// String::from_utf8_lossy on the retained preview alone.
+fn scalarSize(bytes: []byte, i: int, limit: int) -> int {
+    let c = int(bytes[i])
+    if c < 128 { return 1 }
+    if c < 194 || c > 244 { return -1 }
+    var size = 2
+    if c >= 224 { size = 3 }
+    if c >= 240 { size = 4 }
+    for j in 1..size {
+        if i + j == limit { return 0 - j }
+        let b = int(bytes[i + j])
+        if b < 128 || b > 191 { return 0 - j }
+        if j == 1 && (c == 224 && b < 160 || c == 237 && b >= 160 ||
+                      c == 240 && b < 144 || c == 244 && b >= 144) { return -1 }
+    }
+    return size
+}
+
+struct Stream {
+    hash: String
+    length: int
+    valid: bool
+    preview: String
+    truncated: bool
+    matches: bool
+}
+
+fn capture(path: str, expected: []byte) -> Stream ! fs.Error {
+    let bytes = try fs.readBytes(path)
+    var limit = bytes.len()
+    if limit > 4194304 { limit = 4194304 }
+    var preview: Vec[byte] = []
+    var valid = true
+    var i = 0
+    while i < limit {
+        let size = scalarSize(bytes, i, limit)
+        if size < 0 {
+            preview.push(239)
+            preview.push(191)
+            preview.push(189)
+            valid = false
+            i -= size
+        } else {
+            for k in 0..size { preview.push(bytes[i + k]) }
+            i += size
+        }
+    }
+    let text = String.fromUtf8(preview) catch _ { panic("invalid UTF-8 preview") }
+    var matches = bytes.len() == expected.len()
+    if matches {
+        for j in 0..bytes.len() {
+            if bytes[j] != expected[j] { matches = false
+                break }
+        }
+    }
+    return ok(Stream{hash: hashBytes(bytes), length: bytes.len(), valid: valid, preview: text,
+                     truncated: bytes.len() > limit, matches: matches})
+}
+
+fn streamFields(fields: inout String, name: str, stream: Stream) {
+    stringField(&fields, name, stream.preview)
+    stringField(&fields, support.join2(name, "_sha256"), stream.hash)
+    append(&fields, support.join2(name, "_valid_utf8"), boolean(stream.valid))
+    append(&fields, support.join2(name, "_truncated"), boolean(stream.truncated))
+    append(&fields, support.join2(name, "_bytes"), support.decimal(stream.length))
+}
+
+fn invoke(program: str, args: []String, env: []String, stdinPath: str, prefix: str,
+          timeout: int, assertions: VerifyAssertions) -> VerifyEvidence {
+    let outPath = support.join2(prefix, ".stdout")
+    let errPath = support.join2(prefix, ".stderr")
+    var command = support.join3("{\"program\":", support.jsonString(program), ",\"args\":")
+    command.push(stringArray(args))
+    command.push("}")
+    var result = evidence("failed", "cannot launch process or open redirected streams")
+    append(&result.fields, "command", command)
+    let ex = process.runWith(program, args, env, stdinPath, outPath, errPath, timeout) catch _ {
+        append(&result.fields, "ran_on", "null")
+        return result
+    }
+    result.started = true
+    stringField(&result.fields, "ran_on", hostTarget())
+    append(&result.fields, "timed_out", boolean(ex.timedOut))
+    append(&result.fields, "duration_ms", support.decimal(ex.elapsedMs))
+    if ex.code < 0 { append(&result.fields, "exit_code", "null") } else { append(&result.fields, "exit_code", support.decimal(ex.code)) }
+    if ex.signal == 0 { append(&result.fields, "signal", "null") } else { append(&result.fields, "signal", support.decimal(ex.signal)) }
+    let success = !ex.timedOut && ex.code == 0 && ex.signal == 0
+    append(&result.fields, "success", boolean(success))
+    result.nonzero = !ex.timedOut && !success
+    if ex.timedOut {
+        result.status = "timeout".toString()
+        result.reason = "process exceeded its deadline".toString()
+    } else { result.reason = "cannot read process output files".toString() }
+    let stdout = capture(outPath, assertions.stdoutBytes) catch _ { return result }
+    let stderr = capture(errPath, assertions.stderrBytes) catch _ { return result }
+    streamFields(&result.fields, "stdout", stdout)
+    streamFields(&result.fields, "stderr", stderr)
+    result.stderrText = stderr.preview.clone()
+    stringField(&result.fields, "text_encoding", "utf-8-lossy")
+    append(&result.fields, "capture_limit_bytes", "4194304")
+    var stdoutMatch = "null"
+    var stderrMatch = "null"
+    if !stdout.truncated && assertions.stdoutHash.len() > 0 { stdoutMatch = boolean(stdout.matches) }
+    if !stderr.truncated && assertions.stderrHash.len() > 0 { stderrMatch = boolean(stderr.matches) }
+    append(&result.fields, "stdout_matches", stdoutMatch)
+    append(&result.fields, "stderr_matches", stderrMatch)
+    if ex.timedOut { return result }
+    if stdout.truncated || stderr.truncated {
+        result.reason = "process output exceeded the capture limit".toString()
+        return result
+    }
+    result.completed = true
+    if !success { result.reason = "process exited unsuccessfully".toString()
+        return result }
+    if stdoutMatch == "false" || stderrMatch == "false" {
+        result.reason = "output differs from the supplied expectation".toString()
+        return result
+    }
+    result.status = "passed".toString()
+    result.reason = "process completed successfully".toString()
+    return result
+}
+
+pub fn launch(program: str, args: []String, env: []String, stdinPath: str, prefix: str, timeout: int) -> VerifyEvidence {
+    return invoke(program, args, env, stdinPath, prefix, timeout, noAssertions())
+}
+
+pub fn run(binary: str, assertions: VerifyAssertions, prefix: str, timeout: int, sanitizer: bool) -> VerifyEvidence {
+    let before = fileHash(binary)
+    if before.len() == 0 { return evidence("failed", "cannot hash the executable before running it") }
+    if assertions.stdinPath.len() > 0 {
+        fs.writeBytes(assertions.stdinPath, assertions.stdinBytes) catch _ {
+            return evidence("failed", "cannot restore the stdin snapshot")
+        }
+    }
+    var env = cleanEnv()
+    if sanitizer { env = sanitizerEnv() }
+    let args: Vec[String] = []
+    var result = invoke(binary, args, env, assertions.stdinPath, prefix, timeout, assertions)
+    if sanitizer {
+        append(&result.fields, "sanitizer_environment", "{\"ASAN_OPTIONS\":\"halt_on_error=1:detect_leaks=1\",\"UBSAN_OPTIONS\":\"halt_on_error=1:print_stacktrace=1\",\"TSAN_OPTIONS\":\"halt_on_error=1:exitcode=66\"}")
+    }
+    stringField(&result.fields, "artifact", before)
+    stringField(&result.fields, "artifact_path", binary)
+    var count = 1
+    if !result.started { count = 0 }
+    append(&result.fields, "tests_run", support.decimal(count))
+    append(&result.fields, "expected_exit_code", "0")
+    if assertions.stdoutHash.len() > 0 || assertions.stderrHash.len() > 0 {
+        stringField(&result.fields, "test_kind", "output_assertion")
+    } else { stringField(&result.fields, "test_kind", "exit_status") }
+    let unchanged = fileHash(binary) == before
+    append(&result.fields, "artifact_unchanged", boolean(unchanged))
+    if !unchanged {
+        result.completed = false
+        result.status = "failed".toString()
+        result.reason = "artifact changed or disappeared during execution".toString()
+    }
+    return result
+}
+
+pub fn build(zig: str, sourceC: str, include: str, output: str, target: str, profile: str,
+             cache: str, prefix: str, timeout: int) -> VerifyEvidence {
+    var args: Vec[String] = ["cc".toString(), "-std=c17".toString(), "-fno-strict-aliasing".toString(),
+                             "-target".toString(), target.toString()]
+    if profile == "" {
+        args.push("-O2".toString())
+        args.push("-s".toString())
+    } else {
+        args.push("-O1".toString())
+        args.push("-g".toString())
+        args.push("-fno-omit-frame-pointer".toString())
+        args.push("-fno-sanitize-recover=all".toString())
+        for tool in profile.split(",") { args.push(support.join2("-fsanitize=", tool)) }
+    }
+    args.push("-I".toString())
+    args.push(include.toString())
+    args.push(sourceC.toString())
+    args.push("-o".toString())
+    args.push(output.toString())
+    var env = cleanEnv()
+    var last = 0
+    for i in 0..zig.len() {
+        if zig[i] == '/' || zig[i] == '\\' { last = i + 1 }
+    }
+    env.push(support.join3("ZIG_LIB_DIR=", zig[0..last], "lib"))
+    var cacheJson = "{\"bypassed\":false,\"mode\":\"pinned_toolchain_default\"}".toString()
+    if cache.len() > 0 {
+        let local = driver.joinPath(cache, "local")
+        let globalCache = driver.joinPath(cache, "global")
+        fs.createDir(cache) catch _ { return evidence("failed", "cannot create fresh cache parent") }
+        fs.createDir(local) catch _ { return evidence("failed", "cannot create fresh local cache") }
+        fs.createDir(globalCache) catch _ { return evidence("failed", "cannot create fresh global cache") }
+        env.push(support.join2("ZIG_LOCAL_CACHE_DIR=", local))
+        env.push(support.join2("ZIG_GLOBAL_CACHE_DIR=", globalCache))
+        cacheJson = "{\"bypassed\":true".toString()
+        stringField(&cacheJson, "local", local)
+        stringField(&cacheJson, "global", globalCache)
+        cacheJson.push("}")
+    }
+    var result = launch(zig, args, env, "", prefix, timeout)
+    append(&result.fields, "cache", cacheJson)
+    append(&result.fields, "allocation_check", "false")
+    if result.status == "passed" {
+        let hash = fileHash(output)
+        if hash.len() == 0 {
+            result.status = "failed".toString()
+            result.reason = "compiler returned success without a readable executable".toString()
+        } else {
+            stringField(&result.fields, "artifact", hash)
+            stringField(&result.fields, "artifact_path", output)
+            result.reason = "pinned compiler produced the requested artifact".toString()
+        }
+    }
+    return result
+}

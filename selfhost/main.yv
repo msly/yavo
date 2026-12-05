@@ -5,6 +5,8 @@ use model
 use parser
 use codegen
 use driver
+use verify
+use verify_options
 
 // Command-line entry. The input is fully lexed, parsed, checked and lowered
 // before the output file is created; any diagnostic stops the process first.
@@ -147,6 +149,14 @@ fn command(args: []str) -> int {
             return 2
         }
         return driver.toolchainStatus()
+    }
+    if name == "verify" {
+        let options = verify_options.parse(args) catch problem {
+            eprintln(problem.message)
+            usage()
+            return problem.status
+        }
+        return verify.execute(options)
     }
     if args[1] == "build" || args[1] == "run" {
         let options = driver.parse(args) catch problem {

@@ -1,0 +1,386 @@
+use std/{fs, os}
+use driver
+use support
+use runtime_source
+use digest
+use verify_io
+use verify_options
+use verify_project
+use verify_repro
+use verify_sanitizers
+
+struct VerifyState {
+    checks: Vec[VerifyEvidence]
+    dependencies: String
+    toolchain: String
+    diagnostics: String
+    dependencyInput: String
+    toolchainInput: String
+    projectInput: String
+}
+
+fn nativeTarget() -> String {
+    let host = os.host()
+    if host.endsWith("-linux") { return support.join2(host, "-musl") }
+    if host.endsWith("-windows") { return support.join2(host, "-gnu") }
+    return host.toString()
+}
+
+fn optionalBytes(path: str) -> Vec[byte] ! fs.Error {
+    if path.len() == 0 {
+        let empty: Vec[byte] = []
+        return ok(empty)
+    }
+    return fs.readBytes(path)
+}
+fn mayHash(path: str, bytes: []byte) -> String {
+    if path.len() == 0 { return String{} }
+    return verify_io.hashBytes(bytes)
+}
+fn nullable(value: str) -> String {
+    if value.len() == 0 { return "null".toString() }
+    return support.jsonString(value)
+}
+fn saveAssertions(assertions: VerifyAssertions, dir: str) -> bool {
+    if assertions.stdinPath.len() > 0 {
+        fs.writeBytes(assertions.stdinPath, assertions.stdinBytes) catch _ { return false }
+    }
+    if assertions.stdoutHash.len() > 0 {
+        fs.writeBytes(driver.joinPath(dir, "expected-stdout.bin"), assertions.stdoutBytes) catch _ { return false }
+    }
+    if assertions.stderrHash.len() > 0 {
+        fs.writeBytes(driver.joinPath(dir, "expected-stderr.bin"), assertions.stderrBytes) catch _ { return false }
+    }
+    return true
+}
+
+fn toolchain(state: inout VerifyState, dir: str, timeout: int) -> String {
+    let override = os.env("YAVO_CC", "\0") catch _ { return String{} }
+    if override != "\0" {
+        state.checks[1] = verify_io.evidence("unsupported", "verify requires pinned Zig; unset YAVO_CC")
+        return String{}
+    }
+    let zig = driver.backend() catch problem {
+        state.checks[1] = verify_io.evidence("unsupported", problem.message)
+        return String{}
+    }
+    let exeHash = verify_io.fileHash(zig)
+    if exeHash.len() == 0 {
+        state.checks[1] = verify_io.evidence("unsupported", "cannot read the pinned Zig executable")
+        return String{}
+    }
+    let version = runtime_source.version()
+    var record = support.join2("{\"expected_version\":", support.jsonString(version))
+    verify_io.stringField(&record, "executable", zig)
+    verify_io.stringField(&record, "executable_sha256", exeHash)
+    verify_io.stringField(&record, "lock_sha256", state.toolchainInput)
+    verify_io.append(&record, "hash_scope", "[\"embedded_toolchain_lock\",\"zig_executable\"]")
+    verify_io.append(&record, "installed_archive_reverified", "false")
+    verify_io.append(&record, "compiler_libraries_hashed", "false")
+    verify_io.stringField(&record, "environment", "OS allowlist; compiler and loader overrides removed")
+    verify_io.stringField(&record, "library_dir", support.join2(zig[0..verify_project.basenameOffset(zig)], "lib"))
+    state.toolchainInput = verify_project.digestParts(runtime_source.lockText(), exeHash)
+    let prefix = driver.joinPath(dir, "zig-version")
+    let args = ["version".toString()]
+    var result = verify_io.launch(zig, args, verify_io.cleanEnv(), "", prefix, timeout)
+    verify_io.stringField(&result.fields, "artifact", exeHash)
+    verify_io.stringField(&result.fields, "artifact_path", zig)
+    let actual = fs.readText(support.join2(prefix, ".stdout")) catch _ {
+        if result.status == "passed" {
+            result.status = "failed".toString()
+            result.reason = "pinned Zig version is not valid UTF-8".toString()
+        }
+        state.checks[1] = result
+        record.push("}")
+        state.toolchain = record
+        return String{}
+    }
+    verify_io.stringField(&record, "actual_version", actual.trim())
+    record.push("}")
+    state.toolchain = record
+    if result.status == "passed" && actual.trim() != version {
+        result.status = "failed".toString()
+        result.reason = "installed compiler version does not match the embedded toolchain lock".toString()
+    }
+    let accepted = result.status == "passed"
+    state.checks[1] = result
+    if !accepted { return String{} }
+    return zig
+}
+
+fn writeBuildSources(cFile: str, dir: str, cCode: str) -> bool {
+    fs.writeText(cFile, cCode) catch _ { return false }
+    fs.writeText(driver.joinPath(dir, "yavo_rt.h"), runtime_source.header()) catch _ { return false }
+    return true
+}
+
+fn checks(state: inout VerifyState, opts: VerifyOptions, assertions: VerifyAssertions, dir: str,
+          exe: str, target: str, sourceHash: str) -> bool {
+    let cFile = driver.joinPath(dir, "main.c")
+    let prefix = driver.joinPath(dir, "front-end")
+    let args = ["check".toString(), opts.input.clone(), "--json".toString(), "--emit-c".toString(), cFile.clone()]
+    var front = verify_io.launch(exe, args, verify_io.cleanEnv(), "", prefix, opts.buildTimeoutMs)
+    let diags = fs.readText(support.join2(prefix, ".stdout")) catch _ {
+        state.checks[0] = front
+        return true
+    }
+    if diags.startsWith("{\"schema\":\"yavo-diagnostics/p0\"") && diags.trim().endsWith("}") {
+        state.diagnostics = diags.trim().toString()
+    }
+    if front.status != "passed" {
+        state.checks[0] = front
+        return true
+    }
+    let project = verify_project.load(state.diagnostics, opts.input, sourceHash[7..sourceHash.len()], dir)
+    if project.units.len() == 0 {
+        front.status = "failed".toString()
+        front.reason = "source snapshot differs from frontend source identities".toString()
+        state.checks[0] = front
+        return true
+    }
+    if !verify_project.restore(project, dir) { return false }
+    if project.units.len() > 1 {
+        verify_io.stringField(&front.fields, "artifact", verify_io.fileHash(driver.joinPath(dir, "project-manifest.json")))
+        verify_io.stringField(&front.fields, "artifact_path", driver.joinPath(dir, "project-manifest.json"))
+        state.projectInput = project.hash.clone()
+        verify_io.append(&state.dependencies, "source_files", project.manifest)
+    } else {
+        verify_io.stringField(&front.fields, "artifact", sourceHash)
+        verify_io.stringField(&front.fields, "artifact_path", driver.joinPath(dir, "source.yv"))
+    }
+    state.checks[0] = front
+    let generated = fs.readText(cFile) catch _ { return false }
+    let hdr = runtime_source.header()
+    state.dependencyInput = verify_project.digestParts(generated, hdr)
+    verify_io.stringField(&state.dependencies, "generated_c_sha256", support.join2("sha256:", digest.sha256(generated)))
+    if !writeBuildSources(cFile, dir, generated) { return false }
+    let zig = toolchain(&state, dir, opts.buildTimeoutMs)
+    if zig.len() == 0 {
+        state.checks[2] = verify_io.evidence("unsupported", "pinned Zig is unavailable or rejected; no build was attempted")
+        return true
+    }
+    var audit = verify_io.evidence("not_run", "source and dependency audit is not implemented")
+    audit.fields = ",\"scope\":{\"app\":\"not_audited\",\"dependencies\":\"not_audited\",\"stdlib\":\"not_audited\",\"c_runtime\":\"trusted_pinned\"}".toString()
+    verify_io.stringField(&audit.fields, "runtime_header_sha256", support.join2("sha256:", runtime_source.runtimeDigest()))
+    verify_io.stringField(&audit.fields, "trust_basis", "pinned toolchain path and version")
+    var binaryName = "program"
+    if target.endsWith("-windows-gnu") { binaryName = "program.exe" }
+    let binary = driver.joinPath(dir, binaryName)
+    state.checks[2] = verify_io.build(zig, cFile, dir, binary, target, "", "", driver.joinPath(dir, "build"), opts.buildTimeoutMs)
+    if state.checks[2].status == "passed" {
+        let hash = verify_io.fileHash(binary)
+        verify_io.stringField(&audit.fields, "artifact", hash)
+        verify_io.stringField(&audit.fields, "artifact_path", binary)
+        if opts.noRun || target != nativeTarget() {
+            var reason = "no runner for requested target on this host"
+            if opts.noRun { reason = "--no-run disables target execution" }
+            var skipped = verify_io.evidence("not_run", reason)
+            verify_io.stringField(&skipped.fields, "artifact", hash)
+            verify_io.stringField(&skipped.fields, "artifact_path", binary)
+            state.checks[3] = skipped
+        } else {
+            state.checks[3] = verify_io.run(binary, assertions, driver.joinPath(dir, "tests"), opts.timeoutMs, false)
+        }
+    }
+    state.checks[4] = audit
+    if opts.sanitize {
+        state.checks[5] = verify_sanitizers.check("address,undefined", opts, zig, generated, dir, assertions)
+        state.checks[6] = verify_sanitizers.check("thread", opts, zig, generated, dir, assertions)
+    }
+    if opts.reproducible {
+        state.checks[7] = verify_repro.check(project, dir, exe, zig, target, sourceHash, opts.buildTimeoutMs)
+    }
+    return verify_project.restore(project, dir) && writeBuildSources(cFile, dir, generated) && saveAssertions(assertions, dir)
+}
+
+fn makeState(runtimeHash: str, lock: str, opts: VerifyOptions) -> VerifyState {
+    var checks: Vec[VerifyEvidence] = []
+    let reasons = ["source checking has not completed", "front end has not completed",
+                   "pinned toolchain has not been validated", "requested target artifact has not been built",
+                   "source and dependency audit is not implemented", "not requested", "not requested", "not requested"]
+    for reason in reasons { checks.push(verify_io.evidence("not_run", reason)) }
+    if opts.sanitize {
+        checks[5].reason = "pinned toolchain has not been validated".toString()
+        checks[6].reason = "pinned toolchain has not been validated".toString()
+    }
+    if opts.reproducible { checks[7].reason = "pinned toolchain has not been validated".toString() }
+    var audit = verify_io.evidence("not_run", "source and dependency audit is not implemented")
+    audit.fields = ",\"scope\":{\"app\":\"not_audited\",\"dependencies\":\"not_audited\",\"stdlib\":\"not_audited\",\"c_runtime\":\"not_audited\"}".toString()
+    verify_io.stringField(&audit.fields, "runtime_header_sha256", runtimeHash)
+    checks[4] = audit
+    var deps = support.join2("{\"runtime_header_sha256\":", support.jsonString(runtimeHash))
+    verify_io.stringField(&deps, "scope", "generated translation unit and embedded Yavo runtime; C toolchain libraries are not content-audited")
+    return VerifyState{checks: checks, dependencies: deps, toolchain: "null".toString(),
+                       diagnostics: "null".toString(), dependencyInput: runtimeHash.toString(),
+                       toolchainInput: lock.toString(), projectInput: String{}}
+}
+
+// Only look for a top-level member. Nested build records contain their own
+// artifact and runner identities, which do not bind the enclosing check.
+fn hasKey(fields: str, key: str) -> bool {
+    let token = support.join3(",\"", key, "\":")
+    var depth = 0
+    var quoted = false
+    var i = 0
+    while i < fields.len() {
+        let c = fields[i]
+        if quoted {
+            if c == '\\' { i += 1 } else if c == '"' { quoted = false }
+        } else if c == '"' { quoted = true } else if c == '{' || c == '[' { depth += 1 } else if c == '}' || c == ']' { depth -= 1 } else if c == ',' && depth == 0 && i + token.len() <= fields.len() {
+            var matched = true
+            for j in 0..token.len() {
+                if fields[i + j] != token[j] { matched = false
+                    break }
+            }
+            if matched { return true }
+        }
+        i += 1
+    }
+    return false
+}
+
+fn finish(state: VerifyState, opts: VerifyOptions, assertions: VerifyAssertions, sourceHash: str, exeHash: str,
+          dir: str, target: str) -> int {
+    let ids = ["front_end", "toolchain", "build", "tests", "audit", "address-undefined", "thread", "reproducibility"]
+    let names = ["front_end", "toolchain", "build", "tests", "audit", "sanitizers", "sanitizers", "reproducible_build"]
+    var rendered = "[".toString()
+    var required: Vec[String] = []
+    var code = 0
+    let sanTarget = verify_sanitizers.sanTarget()
+    for i in 0..8 {
+        let item = state.checks[i]
+        let needed = i < 5 || ((i == 5 || i == 6) && opts.sanitize) || (i == 7 && opts.reproducible)
+        if needed {
+            required.push(ids[i].toString())
+            if item.status == "failed" || item.status == "timeout" { code = 1 }
+            if item.status != "passed" && code == 0 { code = 5 }
+        }
+        if i > 0 { rendered.push(",") }
+        rendered.push("{\"id\":")
+        rendered.push(support.jsonString(ids[i]))
+        verify_io.stringField(&rendered, "name", names[i])
+        verify_io.append(&rendered, "required", verify_io.boolean(needed))
+        var currentTarget = target.toString()
+        if i == 1 { currentTarget = sanTarget.clone() }
+        if i == 5 || i == 6 { currentTarget = sanTarget.clone() }
+        verify_io.stringField(&rendered, "target", currentTarget)
+        verify_io.stringField(&rendered, "status", item.status)
+        verify_io.stringField(&rendered, "reason", item.reason)
+        rendered.push(item.fields)
+        if !hasKey(item.fields, "artifact") { verify_io.append(&rendered, "artifact", "null") }
+        if !hasKey(item.fields, "artifact_path") { verify_io.append(&rendered, "artifact_path", "null") }
+        if !hasKey(item.fields, "ran_on") { verify_io.append(&rendered, "ran_on", "null") }
+        rendered.push("}")
+    }
+    rendered.push("]")
+    var overall = "verified"
+    if code == 1 { overall = "failed" }
+    if code == 5 { overall = "not_verified" }
+    let path = driver.joinPath(dir, "report.json")
+    var report = "{\"schema\":\"yavo-verify/1\"".toString()
+    verify_io.stringField(&report, "source_path", opts.input)
+    verify_io.stringField(&report, "artifact_dir", dir)
+    verify_io.stringField(&report, "report_path", path)
+    var inputs = support.join2("{\"source\":", support.jsonString(sourceHash))
+    verify_io.stringField(&inputs, "dependencies", state.dependencyInput)
+    verify_io.stringField(&inputs, "toolchain", state.toolchainInput)
+    verify_io.append(&inputs, "stdin", nullable(mayHash(opts.stdinPath, assertions.stdinBytes)))
+    verify_io.append(&inputs, "expected_stdout", nullable(assertions.stdoutHash))
+    verify_io.append(&inputs, "expected_stderr", nullable(assertions.stderrHash))
+    if state.projectInput.len() > 0 { verify_io.stringField(&inputs, "project", state.projectInput) }
+    inputs.push("}")
+    verify_io.append(&report, "inputs", inputs)
+    var compiler = "{\"version\":\"selfhost\"".toString()
+    verify_io.stringField(&compiler, "executable_sha256", exeHash)
+    compiler.push("}")
+    verify_io.append(&report, "compiler", compiler)
+    verify_io.append(&report, "dependencies", support.join2(state.dependencies, "}"))
+    verify_io.append(&report, "toolchain", state.toolchain)
+    verify_io.append(&report, "diagnostics", state.diagnostics)
+    var policy = support.join2("{\"required\":", verify_io.stringArray(required))
+    verify_io.append(&policy, "sanitize_requested", verify_io.boolean(opts.sanitize))
+    verify_io.append(&policy, "reproducible_requested", verify_io.boolean(opts.reproducible))
+    verify_io.append(&policy, "no_run", verify_io.boolean(opts.noRun))
+    verify_io.append(&policy, "timeout_ms", support.decimal(opts.timeoutMs))
+    verify_io.append(&policy, "build_timeout_ms", support.decimal(opts.buildTimeoutMs))
+    policy.push(",\"audit_implemented\":false,\"release\":true,\"allocation_check\":false,\"test_scope\":\"one program execution\"}")
+    verify_io.append(&report, "policy", policy)
+    verify_io.append(&report, "checks", rendered)
+    verify_io.stringField(&report, "overall", overall)
+    verify_io.append(&report, "exit_code", support.decimal(code))
+    report.push("}\n")
+    let partial = driver.joinPath(dir, "report.json.partial")
+    fs.writeNewText(partial, report) catch _ { eprintln("cannot write report.json.partial")
+        return 4 }
+    fs.rename(partial, path) catch _ { eprintln("cannot publish report.json")
+        return 4 }
+    if opts.jsonMode {
+        print(report)
+    } else {
+        println(support.join2("verification: ", overall))
+        for i in 0..8 {
+            let item = state.checks[i]
+            println(support.join5("  ", ids[i], ": ", item.status, support.join2(" -- ", item.reason)))
+        }
+        println(support.join2("report: ", path))
+    }
+    return code
+}
+
+pub fn execute(opts: VerifyOptions) -> int {
+    var target = opts.target.clone()
+    if target.len() == 0 { target = nativeTarget() }
+    if !driver.supportedTarget(target) { eprintln("unsupported verification target")
+        return 2 }
+    let source = fs.readBytes(opts.input) catch _ { eprintln("cannot read verification source")
+        return 2 }
+    let stdin = optionalBytes(opts.stdinPath) catch _ { eprintln("cannot read verification stdin")
+        return 2 }
+    let stdout = optionalBytes(opts.expectStdout) catch _ { eprintln("cannot read expected stdout")
+        return 2 }
+    let stderr = optionalBytes(opts.expectStderr) catch _ { eprintln("cannot read expected stderr")
+        return 2 }
+    if !verify_project.directory(opts.outputDir) { eprintln("cannot create verification output directory")
+        return 4 }
+    let dir = fs.tempDir(opts.outputDir, "run-") catch _ { eprintln("cannot create fresh verification directory")
+        return 4 }
+    let exe = os.currentExe() catch _ { eprintln("cannot identify running compiler")
+        return 4 }
+    let exeHash = verify_io.fileHash(exe)
+    if exeHash.len() == 0 { eprintln("cannot hash running compiler")
+        return 4 }
+    let sourceHash = verify_io.hashBytes(source)
+    let stdoutHash = mayHash(opts.expectStdout, stdout)
+    let stderrHash = mayHash(opts.expectStderr, stderr)
+    var stdinPath = String{}
+    if opts.stdinPath.len() > 0 { stdinPath = driver.joinPath(dir, "stdin.bin") }
+    let assertions = VerifyAssertions{stdinPath: stdinPath, stdinBytes: stdin, stdoutHash: stdoutHash, stderrHash: stderrHash,
+                                      stdoutBytes: stdout, stderrBytes: stderr}
+    fs.writeBytes(driver.joinPath(dir, "source.yv"), source) catch _ { eprintln("cannot snapshot source")
+        return 4 }
+    if !saveAssertions(assertions, dir) { eprintln("cannot snapshot test inputs")
+        return 4 }
+    let runtimeHash = support.join2("sha256:", runtime_source.runtimeDigest())
+    let lock = support.join2("sha256:", runtime_source.lockDigest())
+    var state = makeState(runtimeHash, lock, opts)
+    // Validate the source bytes read at entry, including malformed input the
+    // ordinary check command cannot represent in its UTF-8 diagnostic model.
+    let _ = String.fromUtf8(source) catch _ {
+        var front = verify_io.evidence("failed", "source is not valid UTF-8")
+        verify_io.stringField(&front.fields, "ran_on", verify_io.hostTarget())
+        verify_io.stringField(&front.fields, "artifact", sourceHash)
+        verify_io.stringField(&front.fields, "artifact_path", driver.joinPath(dir, "source.yv"))
+        state.checks[0] = front
+        var diag = "{\"schema\":\"yavo-diagnostics/p0\",\"frontend\":\"selfhost\"".toString()
+        verify_io.stringField(&diag, "file", opts.input)
+        verify_io.stringField(&diag, "source_sha256", sourceHash[7..sourceHash.len()])
+        diag.push(",\"error_count\":1,\"warning_count\":0,\"diagnostics\":[{\"severity\":\"ERROR\",\"code\":\"E0020\",\"message\":\"source file is not valid UTF-8\",\"line\":1,\"column\":1}]}")
+        state.diagnostics = diag
+        return finish(state, opts, assertions, sourceHash, exeHash, dir, target)
+    }
+    if !checks(&state, opts, assertions, dir, exe, target, sourceHash) {
+        eprintln("cannot create or restore verification evidence files")
+        return 4
+    }
+    return finish(state, opts, assertions, sourceHash, exeHash, dir, target)
+}

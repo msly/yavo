@@ -49,7 +49,8 @@ and runs the three example applications with the new compiler.
 | `run <f.yv> [--target name] [--release] [--json \| --json-diagnostics] [-- args]` | yes, matching OS and CPU | |
 | `toolchain [status]` | yes, reports the path build and run would start | |
 | `help`, `-h`, `--help`, `--version`, `-V` | yes | |
-| `fix`, `verify`, `allocations`, `toolchain install` | no | yes |
+| `verify <f.yv> [options]` | yes, [evidence and exit codes](../README.md#verify) | |
+| `fix`, `allocations`, `toolchain install` | no | yes |
 
 For example, `build/seed/yavo check main.yv --emit-c main.c --json` checks the
 project and creates a fresh C file from the same compilation. A frontend error
@@ -88,6 +89,8 @@ The seed compiler can only compile what it understands. So a change is made in t
    the fixed point and rewrites `yavo-selfhost.c` and `SEED.json`. Commit sources and seed together.
 2. In a later commit the compiler's own sources may use the new feature; run `update` again.
 
+A seed update records the hashes of the compiled snapshot and checks that the working
+compiler sources and runtime header still match before writing the seed manifest.
 A change to any compiler module, to `compiler/runtime/yavo_rt.h` or to the Zig version makes the
 seed stale, and `seed.py check` (and CI) fail until `update` has been run and committed.
 If the seed can no longer build the sources (a feature was used too early), go back one commit,

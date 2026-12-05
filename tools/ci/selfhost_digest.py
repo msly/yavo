@@ -18,10 +18,11 @@ import selfhost_driver as producer
 
 ROOT = Path(__file__).resolve().parents[2]
 VECTORS = ROOT / "selfhost/tests/digest50"
-COMPILER_PARTS = {
-    "digest.yv", "support.yv", "lexer.yv", "model.yv", "parser.yv",
-    "types.yv", "codegen.yv", "driver.yv", "runtime_source.yv", "main.yv",
-}
+# The seed and bootstrap use this same checked-in inventory.
+sys.path.insert(0, str(ROOT / "selfhost"))
+from bootstrap import COMPILER_PARTS as BOOTSTRAP_PARTS
+
+COMPILER_PARTS = set(BOOTSTRAP_PARTS)
 VECTOR_CASES = 46
 VECTOR_EXECUTIONS = 276
 
@@ -44,7 +45,7 @@ def complete_producer(path, bound):
     receipt = json.loads(path.read_bytes())
     parts = receipt.get("inputs", {}).get("compiler_bundle", {}).get("parts", [])
     require(len(parts) == len(COMPILER_PARTS) and {part["file"] for part in parts} == COMPILER_PARTS,
-            "digest acceptance requires the complete ten-module compiler bundle")
+            "digest acceptance requires the complete compiler bundle")
     drivers, source = producer.bootstrap_drivers(path, bound)
     manifest_path = ROOT / "selfhost/tests/cases.json"
     manifest = json.loads(manifest_path.read_bytes())

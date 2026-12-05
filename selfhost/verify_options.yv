@@ -1,0 +1,89 @@
+use driver
+use support
+
+pub struct VerifyOptions {
+    input: String
+    target: String
+    outputDir: String
+    stdinPath: String
+    expectStdout: String
+    expectStderr: String
+    sanitize: bool
+    reproducible: bool
+    jsonMode: bool
+    noRun: bool
+    timeoutMs: int
+    buildTimeoutMs: int
+}
+
+fn milliseconds(text: str) -> int {
+    if text.len() == 0 { return 0 }
+    for i in 0..text.len() {
+        if text[i] < '0' || text[i] > '9' { return 0 }
+    }
+    return support.parseDecimal(text)
+}
+
+pub fn parse(args: []str) -> VerifyOptions ! DriverFailure {
+    var opts = VerifyOptions{
+        input: String{}, target: String{}, outputDir: "target/yavo-verify".toString(),
+        stdinPath: String{}, expectStdout: String{}, expectStderr: String{},
+        sanitize: false, reproducible: false, jsonMode: false, noRun: false,
+        timeoutMs: 5000, buildTimeoutMs: 120000
+    }
+    var i = 2
+    while i < args.len() {
+        let arg = args[i]
+        i += 1
+        if arg == "--sanitize" {
+            opts.sanitize = true
+        } else if arg == "--reproducible" {
+            opts.reproducible = true
+        } else if arg == "--json" || arg == "--json-diagnostics" {
+            opts.jsonMode = true
+        } else if arg == "--no-run" {
+            opts.noRun = true
+        } else if arg == "--target" || arg == "--output-dir" || arg == "--stdin" ||
+                arg == "--expect-stdout" || arg == "--expect-stderr" ||
+                arg == "--timeout-ms" || arg == "--build-timeout-ms" {
+            if i >= args.len() {
+                return err(DriverFailure{status: 2, message: support.join2(arg, " needs a value")})
+            }
+            let value = args[i]
+            i += 1
+            if value.len() == 0 {
+                return err(DriverFailure{status: 2, message: support.join2(arg, " needs a nonempty value")})
+            }
+            if arg == "--target" {
+                if !driver.supportedTarget(value) {
+                    return err(DriverFailure{status: 2, message: support.join2("unknown target: ", value)})
+                }
+                opts.target = value.toString()
+            } else if arg == "--output-dir" {
+                opts.outputDir = value.toString()
+            } else if arg == "--stdin" {
+                opts.stdinPath = value.toString()
+            } else if arg == "--expect-stdout" {
+                opts.expectStdout = value.toString()
+            } else if arg == "--expect-stderr" {
+                opts.expectStderr = value.toString()
+            } else {
+                let n = milliseconds(value)
+                if n < 1 || n > 3600000 {
+                    return err(DriverFailure{status: 2, message: support.join2(arg, " must be between 1 and 3600000 milliseconds")})
+                }
+                if arg == "--timeout-ms" { opts.timeoutMs = n } else { opts.buildTimeoutMs = n }
+            }
+        } else if arg.startsWith("-") {
+            return err(DriverFailure{status: 2, message: support.join2("unknown option: ", arg)})
+        } else if opts.input.len() == 0 && arg.len() > 0 {
+            opts.input = arg.toString()
+        } else {
+            return err(DriverFailure{status: 2, message: support.join2("unexpected argument: ", arg)})
+        }
+    }
+    if opts.input.len() == 0 {
+        return err(DriverFailure{status: 2, message: "verify needs an input file".toString()})
+    }
+    return ok(opts)
+}

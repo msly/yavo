@@ -4,10 +4,14 @@ This directory implements the [self-hosting roadmap](../docs/self-hosting.md).
 It contains a compiler written in Yavo: source is tokenized, parsed into an
 AST, checked, and lowered to C17. The [Rust-free seed route](seed/README.md)
 builds it from committed C and pinned Zig. The bootstrap validator also keeps
-the frozen Rust stage0 as a separate reference: stage0 builds stage1; stage1
+the frozen Rust stage0 as a separate reference for fixtures. The C seed builds stage1; stage1
 compiles the same files to stage2 C; stage2 compiles them again to stage3 C.
 Stage2/stage3 C and binaries are byte-identical. No selfhost stage delegates an
 input back to Rust.
+
+**Phase B batch 29, verify88 (2026-12-05).** The first seed adds binary file I/O,
+single-directory creation, atomic rename and executable identity. The second
+seed uses those interfaces to implement [verification](#verify).
 
 **Phase B batch 28, process87 (2026-12-05).** `bootstrap.py` builds stage1 with
 the committed C seed instead of the Rust stage0, which now only judges fixtures.
@@ -3006,3 +3010,31 @@ retains its 138-case baseline and
 The earlier [SH-1 summary](../compiler/validation/selfhost-sh1-2026-11-22.json)
 retains the 72-case baseline. These counts are tested behaviors, not a
 self-hosting completion percentage.
+
+
+## Verify
+
+`yavo verify main.yv --stdin input.bin --expect-stdout expected.bin --json`
+checks the source, runs the pinned Zig version probe, builds the requested
+target and runs it on a matching host. Assertions compare raw stdout and
+stderr, including embedded NUL bytes. Each invocation creates a fresh directory
+under `target/yavo-verify` or `--output-dir DIR` and publishes `report.json`
+by rename. Relative report and artifact paths resolve from the invocation working directory.
+With `--json` or `--json-diagnostics`, stdout contains that report.
+The program's own output is recorded inside the report.
+
+| Option | Effect |
+| --- | --- |
+| `--target NAME` | Builds the named target. The ordinary tests require a matching host OS and CPU. |
+| `--stdin FILE`, `--expect-stdout FILE`, `--expect-stderr FILE` | Snapshot the supplied bytes before execution. |
+| `--no-run` | Builds the program and skips target execution and sanitizer probes. |
+| `--timeout-ms N`, `--build-timeout-ms N` | Bound individual executions and compiler invocations. Defaults are 5,000 and 120,000 ms respectively. Each accepts 1 through 3,600,000. |
+| `--sanitize` | Qualifies address/undefined and thread instrumentation on the host. Each profile must execute a clean binary and detect every injected defect before it can test the application. |
+| `--reproducible` | Starts two frontend processes on the source snapshot and rebuilds with independent, initially empty local and global Zig caches. Compares artifact bytes by SHA-256. |
+
+A failed or timed-out required check sets exit 1. Missing audit evidence, absent
+toolchains or unavailable runners yield exit 5 when the other required checks
+have no failures. Progress and the scope of each result are recorded per check.
+The streams are redirected to files. The JSON text preview retains up to 4 MiB
+per stream, while hashing currently reads each entire file into memory.
+Temporary disk and peak memory usage therefore depend on the full output size.

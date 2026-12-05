@@ -1,0 +1,163 @@
+use std/fs
+use driver
+use support
+use digest
+use verify_io
+
+pub struct VerifyUnit {
+    path: String
+    relative: String
+    text: String
+    hash: String
+}
+pub struct VerifyProject {
+    units: Vec[VerifyUnit]
+    entry: String
+    manifest: String
+    hash: String
+}
+
+pub fn basenameOffset(path: str) -> int {
+    var cut = 0
+    for i in 0..path.len() {
+        if path[i] == '/' || path[i] == '\\' { cut = i + 1 }
+    }
+    return cut
+}
+
+// Each create is one native mkdir. A concurrent creator wins if the directory
+// exists when rechecked; the subsequent child/file creation checks its type.
+pub fn directory(path: str) -> bool {
+    if path.len() == 0 { return true }
+    let exists = fs.sameFile(path, path) catch _ { return false }
+    if exists { return true }
+    var end = path.len()
+    while end > 0 && (path[end - 1] == '/' || path[end - 1] == '\\') { end -= 1 }
+    if end == 0 { return false }
+    let cut = basenameOffset(path[0..end])
+    if cut > 0 && !directory(path[0..cut]) { return false }
+    fs.createDir(path) catch _ {
+        let raced = fs.sameFile(path, path) catch _ { return false }
+        return raced
+    }
+    return true
+}
+
+pub fn part(bytes: inout Vec[byte], value: str) {
+    for i in 0..8 { bytes.push(byte((value.len() >> (8 * i)) & 255)) }
+    for i in 0..value.len() { bytes.push(value[i]) }
+}
+
+pub fn digestParts(first: str, second: str) -> String {
+    var bytes: Vec[byte] = []
+    part(&bytes, first)
+    part(&bytes, second)
+    return verify_io.hashBytes(bytes)
+}
+
+fn begins(text: str, offset: int, token: str) -> bool {
+    if offset < 0 || offset + token.len() > text.len() { return false }
+    for j in 0..token.len() { if text[offset + j] != token[j] { return false } }
+    return true
+}
+fn hex(c: byte) -> int {
+    if c >= '0' && c <= '9' { return int(c) - int('0') }
+    if c >= 'a' && c <= 'f' { return int(c) - int('a') + 10 }
+    return -1
+}
+
+// This reads the private successJson wire format from our own frontend only.
+// Paths use JSON escapes for quotes, backslashes and ASCII control bytes.
+fn field(text: str, pos: inout int) -> String {
+    if pos >= text.len() || text[pos] != '"' { return String{} }
+    pos += 1
+    var bytes: Vec[byte] = []
+    while pos < text.len() {
+        let c = text[pos]
+        pos += 1
+        if c == '"' {
+            let out = String.fromUtf8(bytes) catch _ { return String{} }
+            return out
+        }
+        if c != '\\' { bytes.push(c) } else {
+            if pos >= text.len() { return String{} }
+            let escaped = text[pos]
+            pos += 1
+            if escaped == '\\' || escaped == '"' { bytes.push(escaped) } else {
+                if escaped != 'u' || !begins(text, pos, "00") || pos + 4 > text.len() { return String{} }
+                let high = hex(text[pos + 2])
+                let low = hex(text[pos + 3])
+                if high < 0 || low < 0 { return String{} }
+                bytes.push(byte(high * 16 + low))
+                pos += 4
+            }
+        }
+    }
+    return String{}
+}
+
+pub fn load(diags: str, input: str, rootHash: str, dir: str) -> VerifyProject {
+    var units: Vec[VerifyUnit] = []
+    var manifest = "[".toString()
+    var joined: Vec[byte] = []
+    let marker = ",\"sources\":["
+    var pos = 0
+    while pos < diags.len() && !begins(diags, pos, marker) { pos += 1 }
+    pos += marker.len()
+    let cut = basenameOffset(input)
+    let folder = driver.joinPath(dir, "project")
+    let invalid = VerifyProject{units: [], entry: String{}, manifest: String{}, hash: String{}}
+    while begins(diags, pos, "{\"path\":") {
+        pos += 8
+        let path = field(diags, &pos)
+        if path.len() == 0 || !begins(diags, pos, ",\"bytes\":") { return invalid }
+        pos += 9
+        let first = pos
+        while pos < diags.len() && diags[pos] >= '0' && diags[pos] <= '9' { pos += 1 }
+        if pos == first || !begins(diags, pos, ",\"sha256\":") { return invalid }
+        let size = support.parseDecimal(diags[first..pos])
+        pos += 10
+        let hash = field(diags, &pos)
+        if hash.len() != 64 || !begins(diags, pos, "}") { return invalid }
+        pos += 1
+        if !path.startsWith(input[0..cut]) || path.len() <= cut { return invalid }
+        let relative = path[cut..path.len()].toString()
+        let text = fs.readText(path) catch _ { return invalid }
+        if units.len() == 0 && (path != input || hash != rootHash) { return invalid }
+        if text.len() != size || digest.sha256(text) != hash { return invalid }
+        if units.len() > 0 { manifest.push(",") }
+        manifest.push("{\"path\":")
+        manifest.push(support.jsonString(path))
+        verify_io.stringField(&manifest, "relative_path", relative)
+        verify_io.stringField(&manifest, "sha256", hash)
+        verify_io.append(&manifest, "bytes", support.decimal(size))
+        verify_io.stringField(&manifest, "snapshot_path", driver.joinPath(folder, relative))
+        manifest.push("}")
+        part(&joined, relative)
+        part(&joined, text)
+        units.push(VerifyUnit{path: path, relative: relative, text: text, hash: hash})
+        if begins(diags, pos, "]") { break }
+        if !begins(diags, pos, ",") { return invalid }
+        pos += 1
+    }
+    if units.len() == 0 || !begins(diags, pos, "]") { return invalid }
+    manifest.push("]")
+    var entry = driver.joinPath(dir, "source.yv")
+    if units.len() > 1 { entry = driver.joinPath(folder, units[0].relative) }
+    return VerifyProject{units: units, entry: entry, manifest: manifest, hash: verify_io.hashBytes(joined)}
+}
+
+pub fn restore(project: VerifyProject, dir: str) -> bool {
+    if project.units.len() == 0 { return false }
+    fs.writeText(driver.joinPath(dir, "source.yv"), project.units[0].text) catch _ { return false }
+    if project.units.len() == 1 { return true }
+    let folder = driver.joinPath(dir, "project")
+    for unit in project.units {
+        let path = driver.joinPath(folder, unit.relative)
+        let cut = basenameOffset(path)
+        if !directory(path[0..cut]) { return false }
+        fs.writeText(path, unit.text) catch _ { return false }
+    }
+    fs.writeText(driver.joinPath(dir, "project-manifest.json"), project.manifest) catch _ { return false }
+    return true
+}

@@ -229,8 +229,8 @@ class Runner:
 
 # ---- seed bookkeeping -----------------------------------------------------------------------
 
-def source_records(parts: list[str]) -> list[dict]:
-    return [{"file": part, "sha256": sha256_file(SELFHOST / part)} for part in parts]
+def source_records(parts: list[str], directory: Path = SELFHOST) -> list[dict]:
+    return [{"file": part, "sha256": sha256_file(directory / part)} for part in parts]
 
 
 def load_record() -> dict:
@@ -262,8 +262,7 @@ def verify_record(record: dict, parts: list[str]) -> dict:
     return {"current": not problems, "problems": problems}
 
 
-def write_record(c1: Path, parts: list[str], extra: dict) -> None:
-    version, _ = parse_lock(LOCK.read_text(encoding="utf-8"))
+def write_record(c1: Path, sources: list[dict], runtime_hash: str, version: str, extra: dict) -> None:
     data = c1.read_bytes()
     SEED_DIR.mkdir(parents=True, exist_ok=True)
     SEED_C.write_bytes(data)
@@ -273,8 +272,8 @@ def write_record(c1: Path, parts: list[str], extra: dict) -> None:
         "entry": ENTRY,
         "protocol": ("copy the module files unchanged into one directory; run the compiler with that "
                      "directory as the working directory: emit-c main.yv -o <output>"),
-        "sources": source_records(parts),
-        "runtime_header": {"path": "compiler/runtime/yavo_rt.h", "sha256": sha256_file(RUNTIME_HEADER)},
+        "sources": sources,
+        "runtime_header": {"path": "compiler/runtime/yavo_rt.h", "sha256": runtime_hash},
         "zig_version": version,
         "cc_flags": CC_FLAGS,
         "fixed_point": extra,
@@ -323,10 +322,18 @@ def build(args) -> int:
     work.mkdir(parents=True)
     source = work / "src"
     assemble(parts, source)
+    compiled_sources = source_records(parts, source)
+    include = work / "include"
+    include.mkdir()
+    header = include / RUNTIME_HEADER.name
+    shutil.copyfile(RUNTIME_HEADER, header)
+    runtime_hash = sha256_file(header)
+    if external is None and runtime_hash != record["runtime_header"]["sha256"]:
+        raise SeedError("runtime changed while preparing the seed build")
 
     def compile_c(label: str, c_file: Path, output: Path) -> None:
         output.parent.mkdir(parents=True, exist_ok=True)
-        runner.run(label, [zig, "cc", *CC_FLAGS, "-I", RUNTIME_HEADER.parent, c_file, "-o", output],
+        runner.run(label, [zig, "cc", *CC_FLAGS, "-I", include, c_file, "-o", output],
                    timeout=900)
 
     def emit(label: str, compiler: Path, output: Path) -> None:
@@ -386,6 +393,10 @@ def build(args) -> int:
     else:
         checks["smoke_skipped_zig_not_in_standard_layout"] = True
 
+    if args.command == "update":
+        checks["compiled_inputs_unchanged"] = (
+            source_records(compiler_parts()) == compiled_sources and sha256_file(RUNTIME_HEADER) == runtime_hash
+        )
     passed = fixed_c and fixed_binary and all(
         value for key, value in checks.items() if not key.startswith("smoke_skipped"))
     if args.require_current and external is None and not seed_equals:
@@ -419,9 +430,11 @@ def build(args) -> int:
         print("note: the sources no longer match the committed seed; run `update` and commit the new seed")
 
     if args.command == "update":
-        if not (fixed_c and fixed_binary):
-            raise SeedError("refusing to update the seed: no fixed point")
-        write_record(c1, parts, {"c_sha256": sha256_file(c1), "host": host_key()})
+        if not checks["compiled_inputs_unchanged"]:
+            raise SeedError("refusing to update the seed: compiler inputs changed during the build")
+        if not passed:
+            raise SeedError("refusing to update the seed: validation failed")
+        write_record(c1, compiled_sources, runtime_hash, expected_version, {"c_sha256": sha256_file(c1), "host": host_key()})
         print("seed updated: " + str(SEED_C))
     if not args.keep_work:
         shutil.rmtree(work_parent, ignore_errors=True)

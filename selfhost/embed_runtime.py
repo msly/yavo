@@ -36,6 +36,8 @@ def render() -> bytes:
         "// The driver can build from any working directory without a source checkout.",
         "",
         "pub fn version() -> str of static { return " + literal(versions[0]) + " }",
+        "pub fn lockDigest() -> str of static { return " + literal(hashlib.sha256(LOCK.read_bytes()).hexdigest()) + " }",
+        "pub fn lockText() -> str of static { return " + literal(LOCK.read_bytes().decode("utf-8")) + " }",
         "",
         "// The runtime identity reported by --version.",
         "pub fn runtimeDigest() -> str of static { return " + literal(hashlib.sha256(raw).hexdigest()) + " }",

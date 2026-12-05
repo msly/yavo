@@ -1,5 +1,5 @@
-// SHA-256 over the exact UTF-8 bytes of a borrowed string, including embedded
-// NUL. All 32-bit words live in nonnegative int values and are masked after
+// SHA-256 over borrowed UTF-8 text or arbitrary bytes. All 32-bit words
+// live in nonnegative int values and are masked after
 // addition; the signed 64-bit arithmetic therefore cannot overflow.
 fn rotateRight(value: int, distance: int) -> int {
     return ((value >> distance) | (value << (32 - distance))) & 4294967295
@@ -7,18 +7,31 @@ fn rotateRight(value: int, distance: int) -> int {
 
 // Read the padded message without copying the source. Encode its bit length
 // one byte at a time so even the length calculation needs no len * 8 product.
-fn messageByte(text: str, block: int, within: int, blocks: int) -> int {
+fn messageByte(text: str, bytes: []byte, length: int, block: int, within: int, blocks: int) -> int {
     if block == blocks - 1 && within >= 56 {
-        if within == 63 { return (text.len() & 31) << 3 }
-        return (text.len() >> ((63 - within) * 8 - 3)) & 255
+        if within == 63 { return (length & 31) << 3 }
+        return (length >> ((63 - within) * 8 - 3)) & 255
     }
     let position = block * 64 + within
-    if position < text.len() { return int(text[position]) }
-    if position == text.len() { return 128 }
+    if position < length {
+        if bytes.len() > 0 { return int(bytes[position]) }
+        return int(text[position])
+    }
+    if position == length { return 128 }
     return 0
 }
 
 pub fn sha256(text: str) -> String {
+    let empty: Vec[byte] = []
+    return hash(text, empty)
+}
+
+pub fn sha256Bytes(bytes: []byte) -> String {
+    return hash("", bytes)
+}
+
+fn hash(text: str, bytes: []byte) -> String {
+    let length = text.len() + bytes.len()
     var state: Vec[int] = [
         1779033703, 3144134277, 1013904242, 2773480762,
         1359893119, 2600822924, 528734635, 1541459225
@@ -43,13 +56,13 @@ pub fn sha256(text: str) -> String {
     ]
     var words: Vec[int] = []
     for _slot in 0..64 { words.push(0) }
-    var blocks = text.len() / 64 + 1
-    if text.len() % 64 >= 56 { blocks += 1 }
+    var blocks = length / 64 + 1
+    if length % 64 >= 56 { blocks += 1 }
     for block in 0..blocks {
         for word in 0..16 {
             var value = 0
             for part in 0..4 {
-                value = (value << 8) | messageByte(text, block, word * 4 + part, blocks)
+                value = (value << 8) | messageByte(text, bytes, length, block, word * 4 + part, blocks)
             }
             words[word] = value
         }

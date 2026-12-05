@@ -285,6 +285,10 @@ jobs:
           YAVO_HOME: ${{ runner.temp }}/yavo-home
           YAVO_CACHE_DIR: ${{ runner.temp }}/yavo-cache
         run: ${{ matrix.python }} tools/ci/selfhost_process.py --bootstrap-output compiler/target/ci/selfhost
+      - name: Validate selfhost verify on both bootstrap producers
+        env:
+          YAVO_HOME: ${{ runner.temp }}/yavo-home
+        run: ${{ matrix.python }} tools/ci/selfhost_verify.py --bootstrap-output compiler/target/ci/selfhost
       - name: Validate selfhost standard error values
         if: needs.plan.outputs.tier == 'full'
         env:

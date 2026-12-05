@@ -27,9 +27,10 @@ fn failure(status: int, message: str) -> DriverFailure {
 pub fn usage() {
     eprintln("       yavo-selfhost build <input.yv> [-o <output>] [--release]")
     eprintln("       yavo-selfhost run <input.yv> [--release] [-- <arguments>...]")
+    eprintln("       yavo-selfhost verify <input.yv> [options]")
 }
 
-fn joinPath(parent: str, name: str) -> String {
+pub fn joinPath(parent: str, name: str) -> String {
     var result = parent.toString()
     if result.len() > 0 && !result.endsWith("/") && !result.endsWith("\\") {
         result.push("/")
@@ -38,7 +39,7 @@ fn joinPath(parent: str, name: str) -> String {
     return result
 }
 
-fn supportedTarget(target: str) -> bool {
+pub fn supportedTarget(target: str) -> bool {
     return target == "x86_64-linux-musl" || target == "aarch64-linux-musl" ||
         target == "x86_64-windows-gnu" || target == "aarch64-windows-gnu" ||
         target == "x86_64-macos" || target == "aarch64-macos"
@@ -173,7 +174,7 @@ fn environment(name: str, fallback: str) -> String ! DriverFailure {
     return ok(value)
 }
 
-fn backend() -> String ! DriverFailure {
+pub fn backend() -> String ! DriverFailure {
     let override = try environment("YAVO_CC", "")
     if override.len() > 0 {
         return err(failure(3, "YAVO_CC overrides are not supported by the locked selfhost driver"))
@@ -212,6 +213,9 @@ pub fn help() {
     println("    yavo-selfhost build <input.yv> [-o <output>] [--release] [--target <target>] [--emit-c <output.c>] [--json | --json-diagnostics]")
     println("    yavo-selfhost run <input.yv> [--release] [--target <target>] [--json | --json-diagnostics] [-- <arguments>...]")
     println("    yavo-selfhost toolchain [status]")
+    println("    yavo-selfhost verify <input.yv> [--target <target>] [--output-dir <dir>] [--json | --json-diagnostics]")
+    println("        [--stdin <file>] [--expect-stdout <file>] [--expect-stderr <file>] [--no-run]")
+    println("        [--timeout-ms <ms>] [--build-timeout-ms <ms>] [--sanitize] [--reproducible]")
     println("    yavo-selfhost help | -h | --help")
     println("    yavo-selfhost --version | -V")
     println("")
@@ -230,10 +234,11 @@ pub fn help() {
     println("EXIT CODES:")
     println("    0 success, 1 compile/check failure, 2 usage error, 3 input, environment or toolchain unavailable,")
     println("    4 C toolchain, program start or cleanup failure.")
+    println("    verify returns 1 for failed or timed-out required checks and 5 for incomplete evidence.")
     println("    `run` exits with the program's own status (101 on panic; 128+N if signal N killed it).")
     println("")
     println("NOT YET SELF-HOSTED:")
-    println("    fix, verify, allocations and toolchain install exist only in the frozen reference compiler.")
+    println("    fix, allocations and toolchain install exist only in the frozen reference compiler.")
 }
 
 pub fn versionLine() {

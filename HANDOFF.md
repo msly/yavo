@@ -1,10 +1,10 @@
-# Yavo 交接文档（2026-12-04，阶段 B 第二十六批：指定宿主目标运行程序）
+# Yavo 交接文档（2026-12-05，阶段 B 第 29 批）
 
-**最新交付。** `runtarget85` 让自举编译器接受宿主匹配的 `run --target`。Linux x86-64、Windows x86-64、macOS arm64 的实际 stage1、stage2 各在本机编译并运行。三平台七套 CLI 共 **2823/2823**，其中显式运行目标 **178/178**。第 63 节记录进程协议和条件晋升。[实现 dd212ff](https://github.com/msly/yavo/commit/dd212ffbf529bb445736479f5a04731a951ee3a3) · [CI 47338508316](https://github.com/msly/yavo/actions/runs/47338508316) · [交付证据](compiler/validation/runtarget85-delivery-2026-12-04.json)。
+自举编译器已接入 `verify`。第 66 节记录两次更新种子、验收命令和报告边界。
 
 **2026-12-02 路线调整（先读第36节）：** 目标是摆脱 Rust 依赖。不再等 selfhost 追平 stage0 全部语义才接替（原 SH-3），改为：C 种子 + 锁定 Zig 即可构建编译器（`python3 tools/seed/seed.py build`，见 selfhost/seed/README.md），Rust stage0 冻结为对照裁判，之后在 Yavo 里扩充语言。“比 Rust 便宜”不再是目标。下面第1、10节及 docs/sh3-roadmap.md 中的 SH-3 计划、批次编号和覆盖率目标仅作历史记录；决定见 docs/decisions.md 第十一节。
 
-给下一个会话：先读第63节（最新状态）、第36节（当前路线）和 selfhost/seed/README.md；第2节保留环境信息，第1、35节及历史交付按需查阅。
+给下一个会话：先读第66节（最新状态）、第36节（当前路线）和 selfhost/seed/README.md；第2节保留环境信息，第1、35节及历史交付按需查阅。
 
 ## 1. 一句话状态
 
@@ -1208,3 +1208,14 @@ Linux x86-64 的 stage2 使用同一份输入生成六个真实程序，按 ELF�
 **CI。** [运行 47468458061](https://github.com/msly/yavo/actions/runs/47468458061)：Validation tier、三平台种子自举、三平台 Native 共 7 项成功，4 项按策略跳过；三个 Native 作业的 “Validate process.runWith” 均成功，这也是 Windows（job object、UTF-16 环境块、句柄继承列表）和 macOS 实现第一次实际运行。[实现 fbcb33d](https://github.com/msly/yavo/commit/fbcb33d)。
 
 **下一批** `verify`：本批的进程接口之外，再补读取文件字节、单层建目录、原子重命名、当前可执行文件路径四个小接口，然后在自举驱动里实现 front_end/toolchain/build/tests/audit 以及可选的 sanitizers 与 reproducibility。[第 29 批提案](docs/process87-next-verify.md)。
+
+
+## 66. 阶段 B 第 29 批：自举 verify（2026-12-05）
+
+第一步提交 `6d1bf91` 在既有种子能编译的 Yavo 源码中实现文件字节读写、单层建目录、原子重命名和当前可执行文件路径，再更新 C 种子。输入和期望输出允许任意字节，额外的 `fs.writeBytes` 用于原样保存和恢复这些快照。第二步才在编译器源码调用新接口，并再次更新种子。
+
+`verify` 实际运行锁定 Zig 的版本探针，记录前端、构建、执行、两组 sanitizer 与可复现性证据。每次验证独占报告目录，预期输出在运行程序前读入。必需检查失败或超时返回 1，尚缺审计证据时返回 5。[命令契约](selfhost/README.md#verify)
+
+本机回归入口为 `python3 selfhost/bootstrap.py --tier core` 与 `python3 tools/ci/selfhost_verify.py --bootstrap-output compiler/target/ci/selfhost`。流程验证 stage1 和 stage2 两个实际产物。Linux 的 `tools/ci/selfhost_verify_sanitizers.py` 另用受控后端区分“接受参数”与“探针确实检出缺陷”。阶段 B 后续按路线为诊断加入可应用的修改，再迁移 `fix`。
+
+更新种子时发现并复现了一项并发问题。早期脚本从已复制的源码构建，却在结束时重新读取工作树写源文件摘要。现在种子清单绑定实际编译快照；若构建途中源码或运行时发生变化，更新退出 1 并保留原种子。

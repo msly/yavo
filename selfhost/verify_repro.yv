@@ -1,0 +1,98 @@
+use std/fs
+use support
+use driver
+use verify_io
+use verify_project
+use runtime_source
+
+fn prepare(project: VerifyProject, dir: str, subdir: str) -> bool {
+    fs.createDir(subdir) catch _ { return false }
+    if !verify_project.restore(project, dir) { return false }
+    fs.writeText(driver.joinPath(subdir, "yavo_rt.h"), runtime_source.header()) catch _ { return false }
+    return true
+}
+
+pub fn check(project: VerifyProject, dir: str, exe: str, zig: str, target: str,
+             sourceHash: str, timeout: int) -> VerifyEvidence {
+    var result = verify_io.evidence("passed", "two fresh frontend processes and independent empty Zig caches produced identical artifact bytes")
+    var builds = "[".toString()
+    var hashes: Vec[String] = []
+    var generated: Vec[String] = []
+    var frontAttempts = 0
+    var backAttempts = 0
+    var freshCaches = 0
+    var lastPath = String{}
+    for number in 1..3 {
+        if number > 1 { builds.push(",") }
+        let subdir = driver.joinPath(dir, support.join2("repro-", support.decimal(number)))
+        let cFile = driver.joinPath(subdir, "main.c")
+        let cache = driver.joinPath(subdir, "cache")
+        var front = verify_io.evidence("failed", "cannot prepare independent build directory")
+        if prepare(project, dir, subdir) {
+            let args = ["check".toString(), project.entry.clone(), "--emit-c".toString(), cFile.clone()]
+            frontAttempts += 1
+            front = verify_io.launch(exe, args, verify_io.cleanEnv(), "", driver.joinPath(subdir, "frontend"), timeout)
+        }
+        if front.status == "passed" {
+            let cHash = verify_io.fileHash(cFile)
+            if cHash.len() == 0 {
+                front.status = "failed".toString()
+                front.reason = "frontend succeeded without generating C".toString()
+            } else {
+                verify_io.stringField(&front.fields, "artifact", cHash)
+                verify_io.stringField(&front.fields, "artifact_path", cFile)
+                generated.push(cHash)
+            }
+        }
+        var status = front.status.clone()
+        var backend = "null".toString()
+        if front.status == "passed" {
+            var binaryName = "program"
+            if target.endsWith("-windows-gnu") { binaryName = "program.exe" }
+            let binary = driver.joinPath(subdir, binaryName)
+            backAttempts += 1
+            let built = verify_io.build(zig, cFile, subdir, binary, target, "", cache,
+                                        driver.joinPath(subdir, "backend"), timeout)
+            if built.started { freshCaches += 1 }
+            status = built.status.clone()
+            backend = verify_io.body(built)
+            if built.status == "passed" {
+                hashes.push(verify_io.fileHash(binary))
+                lastPath = binary
+            }
+        }
+        builds.push("{\"status\":")
+        builds.push(support.jsonString(status))
+        verify_io.append(&builds, "frontend", verify_io.body(front))
+        verify_io.append(&builds, "backend", backend)
+        builds.push("}")
+        if status != "passed" && result.status != "timeout" { result.status = status }
+    }
+    builds.push("]")
+    if result.status != "passed" { result.reason = "an independent source-to-binary build failed or timed out".toString() }
+    if result.status == "passed" && (hashes.len() != 2 || hashes[0] != hashes[1]) {
+        result.status = "failed".toString()
+        result.reason = "independent source-to-binary builds produced different artifact hashes".toString()
+    }
+    if project.units.len() > 1 {
+        verify_io.stringField(&result.fields, "scope", "project_to_binary")
+        verify_io.stringField(&result.fields, "project_sha256", project.hash)
+        verify_io.append(&result.fields, "source_files", project.manifest)
+    } else { verify_io.stringField(&result.fields, "scope", "source_to_binary") }
+    verify_io.stringField(&result.fields, "source_path", project.entry)
+    verify_io.stringField(&result.fields, "source_sha256", sourceHash)
+    verify_io.stringField(&result.fields, "ran_on", verify_io.hostTarget())
+    verify_io.append(&result.fields, "builds", builds)
+    verify_io.append(&result.fields, "builds_attempted", "2")
+    verify_io.append(&result.fields, "frontend_processes_attempted", support.decimal(frontAttempts))
+    verify_io.append(&result.fields, "backend_builds_attempted", support.decimal(backAttempts))
+    verify_io.append(&result.fields, "cache_bypassed", verify_io.boolean(freshCaches == 2))
+    verify_io.append(&result.fields, "hashes", verify_io.stringArray(hashes))
+    verify_io.append(&result.fields, "generated_c_hashes", verify_io.stringArray(generated))
+    verify_io.append(&result.fields, "generated_c_identical", verify_io.boolean(generated.len() == 2 && generated[0] == generated[1]))
+    if lastPath.len() > 0 {
+        verify_io.stringField(&result.fields, "artifact", hashes[hashes.len() - 1])
+        verify_io.stringField(&result.fields, "artifact_path", lastPath)
+    }
+    return result
+}

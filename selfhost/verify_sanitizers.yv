@@ -1,0 +1,212 @@
+use std/{fs, os}
+use verify_options
+use verify_io
+use driver
+use support
+use digest
+use runtime_source
+
+pub fn sanTarget() -> String {
+    let host = os.host()
+    if host.endsWith("-linux") || host.endsWith("-windows") { return support.join2(host, "-gnu") }
+    return host.toString()
+}
+
+fn binaryPath(dir: str, stem: str) -> String {
+    var path = driver.joinPath(dir, stem)
+    if os.host().endsWith("-windows") { path.push(".exe") }
+    return path
+}
+
+// Check the same captured stream whose hash and length are in the report.
+fn matchesDefect(tool: str, stderr: str) -> bool {
+    if tool == "address" { return stderr.contains("AddressSanitizer") && stderr.contains("heap-use-after-free") }
+    if tool == "undefined" {
+        return stderr.contains("signed integer overflow") &&
+            (stderr.contains("runtime error:") || stderr.toLower().contains("ubsan"))
+    }
+    return stderr.contains("ThreadSanitizer") && stderr.contains("data race")
+}
+
+// Byte-for-byte copies of the negative inputs in compiler/src/verify.rs.
+fn probeSource(tool: str) -> String {
+    var out = String{}
+    if tool == "address" {
+        out.push("#include <stdlib.h>\n")
+        out.push("#include <stdio.h>\n")
+        out.push("__attribute__((noinline)) static int read_after_free(volatile int *p) { return *p; }\n")
+        out.push("int main(void) {\n")
+        out.push("    int *p = malloc(sizeof(*p));\n")
+        out.push("    if (!p) return 2;\n")
+        out.push("    *p = 73;\n")
+        out.push("    free(p);\n")
+        out.push("    printf(\"value=%d\\n\", read_after_free(p));\n")
+        out.push("    return 0;\n")
+        out.push("}\n")
+    } else if tool == "undefined" {
+        out.push("#include <limits.h>\n")
+        out.push("#include <stdio.h>\n")
+        out.push("int main(void) {\n")
+        out.push("    volatile int maximum = INT_MAX;\n")
+        out.push("    volatile int one = 1;\n")
+        out.push("    printf(\"overflow=%d\\n\", maximum + one);\n")
+        out.push("    return 0;\n")
+        out.push("}\n")
+    } else {
+        out.push("#include <pthread.h>\n")
+        out.push("#include <stdio.h>\n")
+        out.push("static volatile int shared;\n")
+        out.push("static void *race(void *unused) {\n")
+        out.push("    (void)unused;\n")
+        out.push("    for (int i = 0; i < 100000; i++) shared++;\n")
+        out.push("    return NULL;\n")
+        out.push("}\n")
+        out.push("int main(void) {\n")
+        out.push("    pthread_t first, second;\n")
+        out.push("    if (pthread_create(&first, NULL, race, NULL)) return 2;\n")
+        out.push("    if (pthread_create(&second, NULL, race, NULL)) return 3;\n")
+        out.push("    pthread_join(first, NULL);\n")
+        out.push("    pthread_join(second, NULL);\n")
+        out.push("    printf(\"shared=%d\\n\", shared);\n")
+        out.push("    return 0;\n")
+        out.push("}\n")
+    }
+    return out
+}
+
+fn issue(tool: str) -> String {
+    if tool == "address" { return "heap-use-after-free".toString() }
+    if tool == "undefined" { return "signed integer overflow".toString() }
+    return "data race".toString()
+}
+
+fn result(status: str, reason: str, fields: str) -> VerifyEvidence {
+    var item = verify_io.evidence(status, reason)
+    item.fields = fields.toString()
+    return item
+}
+
+// A missing runtime is unsupported. A missed deadline remains a required
+// timeout even when it occurred before the application was built.
+fn capabilityStatus(status: str) -> String {
+    if status == "timeout" { return "timeout".toString() }
+    return "unsupported".toString()
+}
+
+fn negative(tool: str, profile: str, zig: str, dir: str, options: VerifyOptions) -> VerifyEvidence {
+    let stem = support.join2("capability-", tool)
+    let path = driver.joinPath(dir, support.join2(stem, ".c"))
+    let binary = binaryPath(dir, stem)
+    let source = probeSource(tool)
+    var fields = String{}
+    verify_io.append(&fields, "tool", support.jsonString(tool))
+    verify_io.append(&fields, "issue", support.jsonString(issue(tool)))
+    verify_io.append(&fields, "source_path", support.jsonString(path))
+    verify_io.append(&fields, "source_sha256", support.jsonString(support.join2("sha256:", digest.sha256(source))))
+    verify_io.append(&fields, "expected", "\"nonzero termination and a diagnostic identifying the injected defect\"")
+    verify_io.stringField(&fields, "scope", "representative runtime instrumentation capability")
+    fs.writeNewText(path, source) catch _ { return result("failed", "cannot write negative probe input", fields) }
+    let built = verify_io.build(zig, path, dir, binary, sanTarget(), profile, "",
+                                support.join2(binary, "-build"), options.buildTimeoutMs)
+    verify_io.append(&fields, "build", verify_io.body(built))
+    if built.status != "passed" {
+        return result(capabilityStatus(built.status), "cannot build the negative instrumentation probe", fields)
+    }
+    let prefix = support.join2(binary, "-run")
+    let hash = verify_io.fileHash(binary)
+    let noArgs: Vec[String] = []
+    let run = verify_io.launch(binary, noArgs, verify_io.sanitizerEnv(), "", prefix, options.timeoutMs)
+    let unchanged = hash.len() > 0 && hash == verify_io.fileHash(binary)
+    let detected = unchanged && run.completed && run.nonzero && matchesDefect(tool, run.stderrText)
+    var record = "{\"expected_defect_detected\":".toString()
+    record.push(verify_io.boolean(detected))
+    verify_io.stringField(&record, "artifact", hash)
+    verify_io.stringField(&record, "artifact_path", binary)
+    verify_io.stringField(&record, "target", sanTarget())
+    verify_io.append(&record, "artifact_unchanged", verify_io.boolean(unchanged))
+    record.push(run.fields)
+    record.push("}")
+    verify_io.append(&fields, "run", record)
+    if run.status == "timeout" { return result("timeout", "negative probe exceeded its deadline", fields) }
+    if detected { return result("passed", "instrumentation detected the injected defect", fields) }
+    return result("unsupported", "instrumentation did not demonstrate detection of the injected defect", fields)
+}
+
+pub fn check(profile: str, options: VerifyOptions, zig: str, sourceC: str, dir: str,
+             assertions: VerifyAssertions) -> VerifyEvidence {
+    var tools: Vec[String] = []
+    var name = "thread".toString()
+    var fields = String{}
+    if profile == "thread" {
+        tools.push("thread".toString())
+        verify_io.append(&fields, "tools", "[\"thread\"]")
+    } else {
+        tools.push("address".toString())
+        tools.push("undefined".toString())
+        name = "address-undefined".toString()
+        verify_io.append(&fields, "tools", "[\"address\",\"undefined\"]")
+    }
+    if options.noRun {
+        return result("not_run", "--no-run disables sanitizer capability probes and artifact execution", fields)
+    }
+    let subdir = driver.joinPath(dir, name)
+    fs.createDir(subdir) catch _ { return result("failed", "cannot create fresh sanitizer directory", fields) }
+    let probeC = driver.joinPath(subdir, "probe.c")
+    let probe = binaryPath(subdir, "probe")
+    let clean = "int main(int argc, char **argv) { (void)argv; volatile int v[2] = {argc, 0}; return v[0] < 0; }\n"
+    fs.writeNewText(probeC, clean) catch _ { return result("failed", "cannot write clean probe input", fields) }
+    let built = verify_io.build(zig, probeC, subdir, probe, sanTarget(), profile, "",
+                                driver.joinPath(subdir, "probe-build"), options.buildTimeoutMs)
+    verify_io.append(&fields, "probe_build", verify_io.body(built))
+    if built.status != "passed" {
+        return result(capabilityStatus(built.status), "host compiler cannot build the clean sanitizer probe", fields)
+    }
+    let probeRun = verify_io.run(probe, verify_io.noAssertions(), driver.joinPath(subdir, "probe-run"),
+                                 options.timeoutMs, true)
+    verify_io.append(&fields, "probe_run", verify_io.body(probeRun))
+    if probeRun.status != "passed" {
+        return result(capabilityStatus(probeRun.status), "host sanitizer runtime cannot execute the clean probe", fields)
+    }
+
+    var probes = "[".toString()
+    var demonstrated = "[".toString()
+    var status = "passed".toString()
+    for i in 0..tools.len() {
+        let item = negative(tools[i], profile, zig, subdir, options)
+        if i > 0 { probes.push(",") }
+        probes.push(verify_io.body(item))
+        if item.status == "passed" {
+            if demonstrated.len() > 1 { demonstrated.push(",") }
+            demonstrated.push(support.jsonString(tools[i]))
+        } else if item.status == "timeout" || (status != "timeout" && item.status == "failed") || status == "passed" {
+            status = item.status.clone()
+        }
+    }
+    probes.push("]")
+    demonstrated.push("]")
+    verify_io.append(&fields, "capability_probes", probes)
+    verify_io.append(&fields, "demonstrated_tools", demonstrated)
+    if status != "passed" {
+        return result(status, "one or more tools did not demonstrate detection of the injected defect", fields)
+    }
+
+    // Use the in-memory frontend and runtime snapshots. An earlier execution
+    // may have modified the first build's inputs in the report directory.
+    let applicationC = driver.joinPath(subdir, "main.c")
+    fs.writeNewText(applicationC, sourceC) catch _ { return result("failed", "cannot restore application C input", fields) }
+    fs.writeNewText(driver.joinPath(subdir, "yavo_rt.h"), runtime_source.header()) catch _ {
+        return result("failed", "cannot restore runtime header", fields)
+    }
+    let program = binaryPath(subdir, "program")
+    let application = verify_io.build(zig, applicationC, subdir, program, sanTarget(), profile,
+                                     "", driver.joinPath(subdir, "application-build"), options.buildTimeoutMs)
+    verify_io.append(&fields, "build", verify_io.body(application))
+    if application.status != "passed" {
+        return result(application.status, "instrumentation is available but application compilation failed", fields)
+    }
+    var run = verify_io.run(program, assertions, driver.joinPath(subdir, "application-run"), options.timeoutMs, true)
+    fields.push(run.fields)
+    run.fields = fields
+    return run
+}
+

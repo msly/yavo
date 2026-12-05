@@ -11,6 +11,9 @@
     "    yavo-selfhost build <input.yv> [-o <output>] [--release] [--target <target>] [--emit-c <output.c>] [--json | --json-diagnostics]",
     "    yavo-selfhost run <input.yv> [--release] [--target <target>] [--json | --json-diagnostics] [-- <arguments>...]",
     "    yavo-selfhost toolchain [status]",
+    "    yavo-selfhost verify <input.yv> [--target <target>] [--output-dir <dir>] [--json | --json-diagnostics]",
+    "        [--stdin <file>] [--expect-stdout <file>] [--expect-stderr <file>] [--no-run]",
+    "        [--timeout-ms <ms>] [--build-timeout-ms <ms>] [--sanitize] [--reproducible]",
     "    yavo-selfhost help | -h | --help",
     "    yavo-selfhost --version | -V",
     "",
@@ -29,10 +32,11 @@
     "EXIT CODES:",
     "    0 success, 1 compile/check failure, 2 usage error, 3 input, environment or toolchain unavailable,",
     "    4 C toolchain, program start or cleanup failure.",
+    "    verify returns 1 for failed or timed-out required checks and 5 for incomplete evidence.",
     "    `run` exits with the program's own status (101 on panic; 128+N if signal N killed it).",
     "",
     "NOT YET SELF-HOSTED:",
-    "    fix, verify, allocations and toolchain install exist only in the frozen reference compiler."
+    "    fix, allocations and toolchain install exist only in the frozen reference compiler."
   ],
   "version_line": "yavo-selfhost (self-hosted compiler; zig @zig; runtime @runtime12)",
   "hello_source": "fn main() {\n    println(\"hi\")\n}\n",

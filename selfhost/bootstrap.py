@@ -40,7 +40,8 @@ LOCATION = re.compile(rb":[1-9][0-9]*:[1-9][0-9]*:")
 # loads through `use`. The lexer unit's entry is lexer_test.yv. Both are copied
 # byte for byte into one run directory and built from their entry files.
 COMPILER_PARTS = ["digest.yv", "support.yv", "lexer.yv", "model.yv", "parser.yv", "types.yv", "codegen.yv",
-                  "driver.yv", "runtime_source.yv", "main.yv"]
+                  "driver.yv", "runtime_source.yv", "verify_options.yv", "verify_io.yv", "verify_project.yv",
+                  "verify_repro.yv", "verify_sanitizers.yv", "verify.yv", "main.yv"]
 LEXER_UNIT_PARTS = ["digest.yv", "support.yv", "lexer.yv", "lexer_test.yv"]
 COMPILER_ENTRY = "main.yv"
 LEXER_UNIT_ENTRY = "lexer_test.yv"
