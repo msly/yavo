@@ -9,6 +9,10 @@ compiles the same files to stage2 C; stage2 compiles them again to stage3 C.
 Stage2/stage3 C and binaries are byte-identical. No selfhost stage delegates an
 input back to Rust.
 
+**Phase B batch 31, allocations90 (2026-12-05).** The checked expression types,
+resolved calls and implicit cleanup sites feed a per-function allocation query.
+[Allocation effects and source evidence](#allocations).
+
 **Phase B batch 30, fix89 (2026-12-05).** Single-file repairs, candidate patches and
 guarded source replacement run on the self-hosted frontend. [Fix contract](#fix).
 
@@ -3068,3 +3072,30 @@ the file identity, metadata and original bytes. It preserves POSIX permission
 bits, refuses read-only files, symlinks and multiple hard links, and commits by
 renaming a flushed sibling file. The platform limits of checked replacement
 are documented in the [filesystem contract](../docs/stdlib_contract.md).
+
+## Allocations
+
+`yavo allocations FUNCTION --file main.yv [--json | --json-diagnostics]`
+checks the project and reports the allocation effect of the selected function.
+Use a function name, a method such as `Item.drop`, or a module-qualified name
+such as `util/maths.double`. An instantiated generic can be queried by its
+specialization name from the call evidence. The query requires only the compiler
+and source files.
+
+| Status | Meaning |
+| --- | --- |
+| `no_alloc` | All checked operations and reachable callees have a known nonallocating effect under the standard-library contracts. |
+| `may_alloc` | At least one checked path may allocate. `has_unknown` indicates whether an opaque path is also reachable. |
+| `unknown` | At least one effect is opaque and no checked path has a known possible allocation. |
+
+The query joins both sides of branches and follows recursion to a fixed point.
+It includes argument evaluation, callbacks, spawned work and potential cleanup.
+Template queries and dynamically selected interface methods stay opaque.
+The result applies to the function, excluding process startup and allocator internals.
+
+A successful JSON report uses `yavo-allocations/1`. Each operation identifies its
+source location, separates argument effects from the callee's effects, and lists
+resolved target functions. Multi-file reports include the entry hash, each
+source file's hash and a project hash in depth-first import order. Locations
+refer to the same bytes the compiler checked. Successful queries exit 0, rejected
+sources exit 1, and usage errors, unreadable entry files and missing subjects exit 2.

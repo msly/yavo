@@ -4,24 +4,27 @@ use support
 use fix_edits
 use fix_bindings
 
-// Called after a successful syntax parse, on a single-file snapshot.
-pub fn duplicateToken(ts: Vec[Token]) -> int {
+// Parsed file imports can contain either standard modules or project modules.
+pub fn checkDuplicates(ts: Vec[Token], first: int) {
     var seen: Map[String,bool] = [:]
-    var i = 0
+    var i = first
     while i < ts.len() {
         if ts[i].kind == .Newline { i += 1
             continue }
         if ts[i].kind != .Word || ts[i].text != "use" { break }
-        i += 3
+        let standard = ts[i + 1].text == "std" && ts[i + 2].text == "/"
+        i += 1
+        if standard { i += 2 }
         while ts[i].kind != .Newline && ts[i].kind != .Eof {
-            if ts[i].kind == .Word {
-                if seen.has(ts[i].text) { return i }
+            if standard && ts[i].kind == .Word {
+                if seen.has(ts[i].text) {
+                    lexer.fail(ts, i, "E0011", support.join3("`std/", ts[i].text, "` is imported more than once"))
+                }
                 seen.set(ts[i].text.clone(),true)
             }
             i += 1
         }
     }
-    return -1
 }
 
 fn moduleName(name: str) -> bool {
@@ -29,7 +32,7 @@ fn moduleName(name: str) -> bool {
         name == "os" || name == "process" || name == "sync"
 }
 
-fn mentions(name: str, word: str) -> bool {
+pub fn mentions(name: str, word: str) -> bool {
     if name == word { return true }
     if name == "collections" {
         return word == "Heap" || word == "Deque"
@@ -44,7 +47,7 @@ fn mentions(name: str, word: str) -> bool {
 
 // An uninstantiated generic body can need an import later; keep the text even
 // where the reference checker currently reports a warning for that declaration.
-fn genericTokens(p: Program, ts: Vec[Token], checked: Map[int,bool]) -> Vec[bool] {
+pub fn genericTokens(p: Program, ts: Vec[Token], checked: Map[int,bool]) -> Vec[bool] {
     var inside: Vec[bool] = []
     for _ in 0..ts.len() { inside.push(false) }
     for index in 0..p.functions.len() {

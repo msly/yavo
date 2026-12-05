@@ -1,0 +1,131 @@
+use model
+use lexer
+use types
+use support
+use alloc_builtins
+
+fn qualified(p: Program, modules: Vec[String], file: int, name: str) -> String {
+    if p.imports.len() > 0 && file < modules.len() {
+        return format("__yvm_${modules[file]}_${name}")
+    }
+    return name.toString()
+}
+
+pub fn declaration(p: Program, ts: Vec[Token], decl: int, modules: Vec[String]) -> String {
+    let f = p.functions[decl]
+    if f.owner >= 0 {
+        let owner = qualified(p, modules, f.file, ts[p.types[f.owner].name].text)
+        return format("${owner}.${ts[f.name].text}")
+    }
+    if f.file == 0 && ts[f.name].text == "main" { return "main".toString() }
+    return qualified(p, modules, f.file, ts[f.name].text)
+}
+
+fn safeName(text: str) -> String {
+    var result = String{}
+    for i in 0..text.len() {
+        let c = text[i]
+        if c == ' ' { continue }
+        if (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_' {
+            result.push(text[i..i+1])
+        } else { result.push("_") }
+    }
+    return result
+}
+
+fn key(p: Program, ts: Vec[Token], reg: Registry, ty: Type, modules: Vec[String]) -> String {
+    if types.isInteger(ty.kind) { return types.integerSuffix(ty.kind).toString() }
+    if ty.kind == .Unit || ty.kind == .Unknown { return "void".toString() }
+    if ty.kind == .Result {
+        let success = key(p, ts, reg, types.resultOk(reg, ty), modules)
+        let failure = key(p, ts, reg, types.resultError(reg, ty), modules)
+        return format("Res_${success}__${failure}")
+    }
+    if ty.kind == .Tuple {
+        var label = "Tup".toString()
+        for i in 0..types.tupleCount(reg,ty) {
+            label.push("_")
+            label.push(key(p, ts, reg, types.tupleElement(reg, ty, i), modules))
+        }
+        label.push("_End")
+        return label
+    }
+    if ty.kind == .Named || ty.kind == .Dyn {
+        let info = reg.entries[ty.decl]
+        if ty.kind == .Dyn {
+            let label = qualified(p, modules, info.file, ts[info.name].text)
+            return format("Dyn_${label}")
+        }
+        let name = alloc_builtins.typeName(reg, ts, ty, modules)
+        if info.kind == .Enum { return format("E_${safeName(name)}") }
+        return format("S_${safeName(name)}")
+    }
+    if ty.kind == .Utf8Error || ty.kind == .ProcessExit {
+        return format("S_${safeName(types.describe(reg, ts, ty))}")
+    }
+    if ty.kind == .StdError || ty.kind == .Ordering {
+        return format("E_${safeName(types.describe(reg, ts, ty))}")
+    }
+    if ty.kind == .Map || ty.kind == .Set {
+        var value = "bool".toString()
+        if ty.kind == .Map { value = key(p, ts, reg, types.element(reg, ty), modules) }
+        let mapKey = key(p, ts, reg, types.keyType(reg, ty), modules)
+        return format("Map_${mapKey}_${value}")
+    }
+    if ty.kind == .Args { return "Vec_str".toString() }
+    if ty.kind == .Scope { return "Scope".toString() }
+    if ty.elementKind != .Unknown {
+        var prefix = String{}
+        if ty.kind == .Optional { prefix = "Opt".toString() } else if ty.kind == .Slice { prefix = "Slice".toString() } else if ty.kind == .Ref { prefix = "Ref".toString() } else if ty.kind == .RefMut { prefix = "RefMut".toString() } else {
+            let display = types.describe(reg, ts, ty)
+            var end = 0
+            while end < display.len() && display[end] != '[' { end += 1 }
+            prefix = display[0..end].toString()
+        }
+        return format("${prefix}_${key(p,ts,reg,types.element(reg,ty),modules)}")
+    }
+    return types.describe(reg, ts, ty)
+}
+
+pub fn function(p: Program, ts: Vec[Token], reg: Registry, index: int, modules: Vec[String]) -> String {
+    let instance = reg.fnInstances[index]
+    let f = p.functions[instance.decl]
+    if instance.argCount > 0 && f.owner >= 0 && p.types[f.owner].genericCount > 0 {
+        let owner = key(p, ts, reg, reg.environments[instance.env].selfType, modules)
+        return format("${owner}.${ts[f.name].text}")
+    }
+    var label = declaration(p, ts, instance.decl, modules)
+    for k in 0..instance.argCount {
+        if k == 0 { label.push(".") } else { label.push("_") }
+        label.push(key(p, ts, reg, reg.fnArgs[instance.argStart + k], modules))
+    }
+    return label
+}
+
+// Map the loader's file handles to the depth-first ordinals used in the
+// frozen compiler's qualified names. The report retains native file handles
+// for source locations and module queries.
+fn visit(p: Program, file: int, seen: inout Vec[bool], order: inout Vec[int]) {
+    if seen[file] { return }
+    seen[file] = true
+    order.push(file)
+    let f = p.files[file]
+    for i in 0..f.importCount {
+        visit(p, p.imports[f.importStart + i].file, &seen, &order)
+    }
+}
+
+pub fn fileOrder(p: Program) -> Vec[int] {
+    var seen: Vec[bool] = []
+    for _ in p.files { seen.push(false) }
+    var order: Vec[int] = []
+    visit(p, 0, &seen, &order)
+    return order
+}
+
+pub fn ordinals(p: Program, keys: Vec[String]) -> Vec[String] {
+    var result: Vec[String] = []
+    for _ in keys { result.push(String{}) }
+    for ordinal, file in fileOrder(p) { result[file] = support.decimal(ordinal) }
+    return result
+}

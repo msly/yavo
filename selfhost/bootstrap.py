@@ -42,7 +42,8 @@ LOCATION = re.compile(rb":[1-9][0-9]*:[1-9][0-9]*:")
 COMPILER_PARTS = ["digest.yv", "support.yv", "lexer.yv", "model.yv", "parser.yv", "types.yv", "codegen.yv",
                   "driver.yv", "runtime_source.yv", "verify_options.yv", "verify_io.yv", "verify_project.yv",
                   "verify_repro.yv", "verify_sanitizers.yv", "verify.yv", "fix_edits.yv", "fix_bindings.yv",
-                  "fix_imports.yv", "fix_candidates.yv", "fix_plan.yv", "fix.yv", "main.yv"]
+                  "fix_imports.yv", "fix_candidates.yv", "fix_plan.yv", "fix.yv", "alloc_model.yv", "alloc_names.yv",
+                  "alloc_builtins.yv", "alloc_cleanup.yv", "alloc_cli.yv", "allocations.yv", "main.yv"]
 LEXER_UNIT_PARTS = ["digest.yv", "support.yv", "lexer.yv", "lexer_test.yv"]
 COMPILER_ENTRY = "main.yv"
 LEXER_UNIT_ENTRY = "lexer_test.yv"

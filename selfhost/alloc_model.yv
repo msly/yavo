@@ -1,0 +1,45 @@
+pub struct AllocationFunction {
+    name: String
+    file: int
+}
+
+// Token indices refer to the immutable token pool of the checked compilation.
+// A node is either a top-level operation (parent = -1), an argument operation,
+// or part of its parent's callee (callbacks and implicit destructors).
+pub struct AllocationOperation {
+    owner: int
+    parent: int
+    inCallee: bool
+    kind: String
+    name: String
+    token: int
+    endToken: int
+    effect: int
+    reason: String
+    target: int
+}
+
+pub struct AllocationGraph {
+    functions: Vec[AllocationFunction] = []
+    declarationCount: int = 0
+    checked: Vec[int] = []
+    fileOrdinals: Vec[String] = []
+    operations: Vec[AllocationOperation] = []
+}
+
+pub fn function(graph: inout AllocationGraph, name: str, file: int) -> int {
+    let id = graph.functions.len()
+    graph.functions.push(AllocationFunction{name: name.toString(), file: file})
+    return id
+}
+
+// bit 0 records a possible allocation; bit 1 records an opaque effect.
+// A known allocation and an unknown path can coexist.
+pub fn op(graph: inout AllocationGraph, owner: int, parent: int, inCallee: bool,
+          kind: str, name: str, token: int, effect: int, reason: str, target: int) -> int {
+    let id = graph.operations.len()
+    graph.operations.push(AllocationOperation{owner: owner, parent: parent, inCallee: inCallee,
+        kind: kind.toString(), name: name.toString(), token: token, endToken: token, effect: effect,
+        reason: reason.toString(), target: target})
+    return id
+}

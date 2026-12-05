@@ -178,6 +178,7 @@ pub enum ExprKind {
 // left is -1, a block body whose statements are in args. extra is the closure's
 // last token (the closing brace of a block body).
 pub struct Expression {
+    endToken: int = -1
     kind: ExprKind
     token: int
     elementKind: BasicType
@@ -267,6 +268,7 @@ pub enum StmtKind {
 // With stores its guard initializer in expr, binding token in name and block in body.
 // Scope stores its thread region in body; codegen creates its hidden owner.
 pub struct Statement {
+    endToken: int = -1
     kind: StmtKind
     token: int
     name: int = -1

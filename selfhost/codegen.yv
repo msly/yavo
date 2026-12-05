@@ -2,6 +2,10 @@ use support
 use lexer
 use model
 use types
+use alloc_model
+use alloc_names
+use alloc_builtins
+use alloc_cleanup
 
 // Typed C lowering. Every value is materialized in source order.
 // Owned values have one owner; borrowed reads and statement temporaries are explicit.
@@ -167,7 +171,43 @@ struct ThreadArgument {
     byRef: bool
 }
 
+struct AllocationCleanupSite {
+    endToken: int
+    slot: int
+    ty: Type
+    owner: int
+    token: int
+    name: String
+    reason: String
+}
+
+struct AllocationPart {
+    endToken: int
+    id: int
+    token: int
+    ty: Type
+    fresh: bool
+    leaves: bool
+}
+
+struct AllocationTrace {
+    graph: AllocationGraph
+    declarations: Vec[int] = []
+    instances: Vec[int] = []
+    modules: Vec[String] = []
+    cleanups: Vec[AllocationCleanupSite] = []
+    lifted: int = 0
+}
+
 struct Generator {
+    trace: AllocationTrace
+    allocOwner: int = -1
+    allocParent: int = -1
+    allocDeclToken: int = -1
+    allocReceivers: Vec[Type] = []
+    allocParts: Vec[AllocationPart] = []
+    allocTransfers: int = 0
+    allocLocalCount: int = 0
     out: String = ""
     counter: int = 0
     locals: Vec[Local] = []
@@ -209,6 +249,212 @@ struct Generator {
     threadScopes: Vec[int] = []
     threadWorkers: String = ""
     threadedOutput: bool = false
+}
+
+// Concrete IDs come from the same registry used for checked calls and emitted
+// code. Reserve their graph nodes as soon as a body or a call discovers them.
+fn traceInstances(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry) {
+    while g.trace.instances.len() < reg.fnInstances.len() {
+        let index = g.trace.instances.len()
+        let concrete = reg.fnInstances[index]
+        let f = p.functions[concrete.decl]
+        var node = g.trace.declarations[concrete.decl]
+        if functionIsTemplate(p, f) {
+            let label = alloc_names.function(p, ts, reg, index, g.trace.modules)
+            node = alloc_model.function(&g.trace.graph, label, f.file)
+            if !contains(g.trace.graph.checked, concrete.decl) { g.trace.graph.checked.push(concrete.decl) }
+            g.trace.lifted += 1
+        }
+        g.trace.instances.push(node)
+    }
+}
+
+fn traceSet(g: inout Generator, kind: str, name: str, effect: int, reason: str, target: int) {
+    let node = g.allocParent
+    g.trace.graph.operations[node].kind = kind.toString()
+    g.trace.graph.operations[node].name = name.toString()
+    g.trace.graph.operations[node].effect = effect
+    g.trace.graph.operations[node].reason = reason.toString()
+    g.trace.graph.operations[node].target = target
+}
+
+// A pending cleanup keeps its position among arguments and statements. Its
+// destructor edges are resolved after all concrete Drop bodies are available.
+fn traceDrop(g: inout Generator, reg: Registry, ty: Type, parent: int, callee: bool,
+             token: int, endToken: int, name: str, reason: str, scopeExit: bool) {
+    if g.allocOwner < 0 || !types.needsDrop(reg, ty) { return }
+    var slot = -1
+    if !scopeExit {
+        let traceOwner = g.allocOwner
+        slot = alloc_model.op(&g.trace.graph, traceOwner, parent, callee, "", "", token, 0, "", -1)
+    }
+    g.trace.cleanups.push(AllocationCleanupSite{endToken: endToken, slot: slot, ty: ty, owner: g.allocOwner,
+        token: token, name: name.toString(), reason: reason.toString()})
+}
+
+fn traceBorrow(g: inout Generator, p: Program, reg: Registry, id: int, value: Value) {
+    if g.allocOwner < 0 || !value.temporary || value.indirect || value.field || value.local >= 0 { return }
+    let traceParent = g.allocParent
+    traceDrop(&g, reg, value.ty, traceParent, false, expressionStart(p,id), p.expressions[id].endToken, "",
+        "a borrowed owned temporary is dropped after its use", false)
+}
+
+fn allocationStart(p: Program, ts: Vec[Token], id: int) -> int {
+    let e = p.expressions[id]
+    if e.kind == .Variant && e.token > 0 && ts[e.token-1].text == "." { return e.token-1 }
+    if e.kind == .Construct && e.extra >= 0 && e.extra < e.token { return e.extra }
+    return expressionStart(p,id)
+}
+
+fn tracePartEffects(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry,
+                    id: int, first: int, receiver: Type, result: Type) {
+    let node = g.allocParent
+    let e = p.expressions[id]
+    let kind = g.trace.graph.operations[node].kind.clone()
+    let op = g.trace.graph.operations[node].name.clone()
+    var start = e.token
+    var end = e.token
+    if e.kind == .Method || e.kind == .Field || e.kind == .Call {
+        start = allocationStart(p,ts,id)
+        if e.kind == .Call && e.left >= 0 && p.expressions[e.left].kind == .Generic { end = p.expressions[e.left].endToken }
+        if op == "println" || op == "print" || op == "eprintln" { end = e.endToken }
+    }
+    if kind == "construction" || kind == "spawn" || kind == "control_transfer" ||
+        e.kind == .Vector || e.kind == .Map || e.kind == .EmptyMap || (e.kind == .Construct && result.kind != .Channel) {
+        start = allocationStart(p,ts,id)
+        end = e.endToken
+    }
+    g.trace.graph.operations[node].token = start
+    g.trace.graph.operations[node].endToken = end
+    if kind == "control_transfer" { g.allocTransfers += 1 }
+    if kind == "spawn" || op == "Vec.sortBy" || op == "Map.update" {
+        for k in node+1..g.trace.graph.operations.len() {
+            if g.trace.graph.operations[k].parent == node && g.trace.graph.operations[k].inCallee {
+                g.trace.graph.operations[k].token = start
+                g.trace.graph.operations[k].endToken = end
+            }
+        }
+    }
+    if kind == "construction" || e.kind == .Vector {
+        var k = g.allocParts.len()
+        var leaves = false
+        while k > first {
+            k -= 1
+            let part = g.allocParts[k]
+            if leaves && kind == "construction" {
+                traceDrop(&g, reg, part.ty, node, true, part.token, part.endToken, "",
+                    "a later field can leave the expression, dropping this already constructed field", false)
+            }
+            leaves = leaves || part.leaves
+        }
+        if leaves && e.kind == .Vector {
+            traceDrop(&g, reg, result, node, true, start, end, "",
+                "an element expression can leave before construction finishes, dropping inserted elements", false)
+        }
+    }
+    if e.kind == .Map || e.kind == .EmptyMap || ((e.kind == .Vector || e.kind == .Construct) && result.kind == .Set) {
+        if result.kind == .Map || result.kind == .Set {
+            let why = "duplicate literal keys may replace and drop earlier entries"
+            traceDrop(&g, reg, types.keyType(reg,result), node, true, start, end, "", why, false)
+            if result.kind == .Map { traceDrop(&g, reg, types.element(reg,result), node, true, start, end, "", why, false) }
+        }
+    }
+    if e.kind == .Method && kind == "builtin" && (op == "Map.set" || op == "Map.remove" || op == "Map.update") {
+        let ty = memberType(reg, receiver)
+        if ty.kind == .Map || ty.kind == .Set {
+            if op == "Map.update" {
+                let why = "map update may discard an unused initial value or replace an entry"
+                traceDrop(&g, reg, types.keyType(reg,ty), node, true, start, end, "", why, false)
+                if ty.kind == .Map { traceDrop(&g, reg, types.element(reg,ty), node, true, start, end, "", why, false) }
+            } else {
+                traceDrop(&g, reg, types.keyType(reg,ty), node, true, start, end, "", "entry removal or replacement can drop a stored or duplicate key", false)
+                if op == "Map.set" && ty.kind == .Map {
+                    traceDrop(&g, reg, types.element(reg,ty), node, true, start, end, "", "replacing a map entry drops its previous value", false)
+                }
+            }
+        }
+    }
+    // The checked method receiver may itself be a fresh owning temporary.
+    // Read-only projections and comparisons have the same cleanup boundary.
+    for k in first..g.allocParts.len() {
+        let part = g.allocParts[k]
+        if !part.fresh { continue }
+        var borrowed = e.kind == .Binary
+        if part.id == e.left {
+            borrowed = borrowed || e.kind == .Index || e.kind == .Slice || e.kind == .Field || e.kind == .Ref ||
+                (e.kind == .Method && kind == "builtin")
+        }
+        if e.kind == .Method && kind == "builtin" && op.startsWith("str.") { borrowed = true }
+        if borrowed {
+            traceDrop(&g, reg, part.ty, node, false, part.token, part.endToken, "", "a borrowed owned temporary is dropped after its use", false)
+        }
+    }
+}
+
+// Some syntax-directed paths lower a jump directly, without calling emitHint.
+fn jumpingValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, jump: Expression) -> Flow {
+    let parent = g.allocParent
+    if g.allocOwner >= 0 {
+        let owner = g.allocOwner
+        g.allocParent = alloc_model.op(&g.trace.graph, owner, parent, false, "control_transfer", ts[jump.token].text,
+            jump.token, 0, "control transfer itself does not allocate; live owned temporaries may require cleanup", -1)
+        g.trace.graph.operations[g.allocParent].endToken = jump.endToken
+        g.allocTransfers += 1
+    }
+    var flow = Flow{}
+    if ts[jump.token].text == "return" {
+        flow = returnStatement(&g, p, ts, &reg, jump.token, jump.left)
+    } else { flow = loopExit(&g, ts, reg, jump.token, ts[jump.token].text == "break") }
+    g.allocParent = parent
+    return flow
+}
+
+fn traceScopeLocal(g: inout Generator, reg: Registry, ts: Vec[Token], ty: Type, name: str) {
+    let label = format("drop ${name}: ${alloc_builtins.typeName(reg, ts, ty, g.trace.graph.fileOrdinals)}")
+    let token = g.allocDeclToken
+    traceDrop(&g, reg, ty, -1, false, token, token, label, "owned local or sink parameter may be dropped on a scope exit", true)
+}
+
+fn traceProtocol(g: inout Generator, concrete: int) {
+    if g.allocOwner < 0 { return }
+    let target = g.trace.instances[concrete]
+    let name = g.trace.graph.functions[target].name.clone()
+    traceSet(&g, "call", name, 0, "effect of the checked function body, including implicit cleanup", target)
+}
+
+fn finishTrace(g: inout Generator, reg: Registry, ts: Vec[Token]) {
+    let sites = take(&g.trace.cleanups)
+    let nodes = take(&g.trace.instances)
+    for site in sites {
+        let added = alloc_cleanup.add(&g.trace.graph, site.owner, -1, false, ts, reg, site.ty,
+            site.token, site.name, site.reason, nodes)
+        if added >= 0 {
+            for k in added..g.trace.graph.operations.len() { g.trace.graph.operations[k].endToken = site.endToken }
+        }
+        if site.slot >= 0 && added >= 0 {
+            let slot = site.slot
+            g.trace.graph.operations[slot].endToken = site.endToken
+            g.trace.graph.operations[slot].kind = "implicit_drop".toString()
+            let label = g.trace.graph.operations[added].name.clone()
+            g.trace.graph.operations[slot].name = label
+            g.trace.graph.operations[slot].reason = site.reason.clone()
+            g.trace.graph.operations[added].kind = String{}
+            for k in added+1..g.trace.graph.operations.len() {
+                if g.trace.graph.operations[k].parent == added { g.trace.graph.operations[k].parent = slot }
+            }
+        }
+    }
+    // Expressions without an allocation-relevant operation pass their argument
+    // operations directly to their nearest retained ancestor.
+    for i in 0..g.trace.graph.operations.len() {
+        let parent = g.trace.graph.operations[i].parent
+        if parent >= 0 && g.trace.graph.operations[parent].kind.len() == 0 {
+            let next = g.trace.graph.operations[parent].parent
+            let callee = g.trace.graph.operations[parent].inCallee
+            g.trace.graph.operations[i].parent = next
+            if callee { g.trace.graph.operations[i].inCallee = true }
+        }
+    }
 }
 
 fn require(reg: Registry, ts: Vec[Token], token: int, actual: Type, expected: Type) {
@@ -996,6 +1242,10 @@ fn declare(g: inout Generator, p: Program, ts: Vec[Token], reg: Registry, token:
     if ty.kind == .Unit || ty.kind == .Unknown {
         lexer.fail(ts, token, "U0001", "unit-valued bindings are outside the selfhost subset")
     }
+    if g.allocOwner >= 0 && !borrowed && types.needsDrop(reg, ty) {
+        traceScopeLocal(&g, reg, ts, ty, ts[token].text)
+    }
+    if g.allocOwner >= 0 { g.allocLocalCount += 1 }
     g.locals.push(Local{token: token, ty: ty, mutable: mutable, borrowed: borrowed, byRef: mode})
     let index = g.locals.len() - 1
     g.locals[index].pinLoops = g.loops
@@ -1202,6 +1452,7 @@ fn interpolationSpec(ts: Vec[Token], token: int, spec: int, ty: Type) -> int {
 fn outputValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, id: int, spec: int, output: int) -> String {
     let token = p.expressions[id].token
     let evaluatedArg = emitExpr(&g, p, ts, &reg, id)
+    if g.allocOwner >= 0 { traceBorrow(&g, p, reg, id, evaluatedArg) }
     let arg = derefValue(g, reg, evaluatedArg)
     let places = interpolationSpec(ts, token, spec, arg.ty)
     if stringLike(arg.ty) { for held in borrowRoots(g, arg) { g.locks.push(held) } }
@@ -2037,6 +2288,27 @@ fn checkedCall(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regist
     e: Expression, instance: FnInstance, concrete: int, iface: int, receiver: int, preparedReceiver: Value,
     threadScope: int) -> Value {
     let f = p.functions[instance.decl]
+    if g.allocOwner >= 0 {
+        let reason = "effect of the checked function body, including implicit cleanup"
+        if iface >= 0 {
+            let method = alloc_names.declaration(p, ts, instance.decl, g.trace.modules)
+            traceSet(&g, "dynamic_call", method, 2,
+                "interface dispatch is opaque; current implementations do not prove an allocation contract", -1)
+        } else {
+            traceInstances(&g, p, ts, reg)
+            let target = g.trace.instances[concrete]
+            let name = g.trace.graph.functions[target].name.clone()
+            if threadScope >= 0 {
+                let token = g.trace.graph.operations[g.allocParent].token
+                traceSet(&g, "spawn", "spawn", 1, "thread startup, argument storage, join records and scope bookkeeping may allocate", -1)
+                let traceOwner = g.allocOwner
+                let traceParent = g.allocParent
+                let _ = alloc_model.op(&g.trace.graph, traceOwner, traceParent, true, "spawned_call", name, token, 0, reason, target)
+                let end = g.trace.graph.operations[traceParent].endToken
+                traceDrop(&g, reg, instance.result, traceParent, true, token, end, "", "scope cleanup may drop an unclaimed thread result", false)
+            } else { traceSet(&g, "call", name, 0, reason, target) }
+        }
+    }
     var implicit = 0
     if receiver >= 0 { implicit = 1 }
     if f.paramCount != e.argCount + implicit { lexer.fail(ts, e.token, "E0012", "wrong number of function arguments") }
@@ -2151,6 +2423,7 @@ fn checkedCall(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regist
             if receiver >= 0 && i == 0 && preparedReceiver.ty.kind != .Unknown {
                 arg = copyValue(preparedReceiver)
             } else { arg = emitExpected(&g, p, ts, &reg, argId, expected) }
+            if g.allocOwner >= 0 && !param.consuming { traceBorrow(&g, p, reg, argId, arg) }
             if receiver >= 0 && i == 0 { arg = memberValue(&g, reg, arg) }
             if expected.kind != .Ref && expected.kind != .RefMut {
                 arg = derefValue(g, reg, arg)
@@ -2467,6 +2740,15 @@ fn sortValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry
     let elem = types.element(reg, target.ty)
     if elem.kind == .Named && reg.entries[elem.decl].cmpFn >= 0 {
         let method = reg.entries[elem.decl].cmpFn
+        if g.allocOwner >= 0 {
+            let owner = g.allocOwner
+            let parent = g.allocParent
+            let targetFn = g.trace.instances[method]
+            let label = g.trace.graph.functions[targetFn].name.clone()
+            traceSet(&g, "builtin", "Vec.sortBy", 1, "stable sorting may allocate a temporary merge buffer; comparator effects are separate", -1)
+            let _ = alloc_model.op(&g.trace.graph, owner, parent, true, "callback", label, e.token, 0,
+                "effect of the checked function body, including implicit cleanup", targetFn)
+        }
         let n = g.counter
         g.counter += 1
         let elemC = types.cType(elem)
@@ -2611,8 +2893,33 @@ fn liftClosure(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regist
     let functionIndex = g.counter
     g.counter += 1
     let functionName = format("sh_closure_${functionIndex}")
-    var nested = Generator{result: result, file: g.file, env: g.env, instance: g.instance,
+    var nested = Generator{trace: AllocationTrace{graph: AllocationGraph{}}, result: result, file: g.file, env: g.env, instance: g.instance,
         instanceDepth: g.instanceDepth, counter: g.counter, threadedOutput: g.threadedOutput}
+    if g.allocOwner >= 0 {
+        let label = format("closure.${g.trace.lifted}")
+        g.trace.lifted += 1
+        let file = g.file
+        let node = alloc_model.function(&g.trace.graph, label, file)
+        let owner = g.allocOwner
+        let parent = g.allocParent
+        let token = g.trace.graph.operations[parent].token
+        if what == "Heap.by" {
+            var effect = 0
+            if caps.len() > 0 { effect = 1 }
+            traceSet(&g, "builtin", "Heap.by", effect, "a saved comparator owns its captures; a nonempty environment allocates", -1)
+        } else {
+            let _ = alloc_model.op(&g.trace.graph, owner, parent, true, "callback", label, token, 0,
+                "effect of the checked function body, including implicit cleanup", node)
+        }
+        nested.trace = replace(&g.trace, AllocationTrace{graph: AllocationGraph{}})
+        nested.allocOwner = node
+        nested.allocDeclToken = e.token
+        if e.left >= 0 {
+            let at = expressionStart(p,e.left)
+            nested.allocParent = alloc_model.op(&nested.trace.graph, node, -1, false, "control_transfer", "return", at, 0,
+                "control transfer itself does not allocate; live owned temporaries may require cleanup", -1)
+        }
+    }
     if e.left < 0 { nested.blockEnd = lexicalBlockEnd(p, ts, e.argStart, e.argCount) }
     var parameters = String{}
     var unused = String{}
@@ -2669,6 +2976,7 @@ fn liftClosure(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regist
     g.comparators.push(text)
     g.threadWorkers.push(take(&nested.threadWorkers))
     g.counter = nested.counter
+    if g.allocOwner >= 0 { g.trace = replace(&nested.trace, AllocationTrace{graph: AllocationGraph{}}) }
     return Lifted{name: functionName, caps: caps}
 }
 
@@ -2752,7 +3060,7 @@ fn heapConstructor(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Re
     let ty = types.resolveIn(&reg, p, ts, receiver.annotation, g.env)
     let elem = types.element(reg, ty)
     let callback = p.expressions[unparenthesized(p, p.lists[e.argStart])]
-    if !heapLegacyCallback(g, p, ts, reg, elem, callback) {
+    if g.allocOwner >= 0 || !heapLegacyCallback(g, p, ts, reg, elem, callback) {
         return savedHeapConstructor(&g, p, ts, &reg, e, ty, callback)
     }
     if callback.kind != .Closure {
@@ -2775,7 +3083,7 @@ fn heapConstructor(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Re
     let index = g.counter
     g.counter += 1
     let callbackName = format("sh_heap_compare_${index}")
-    var nested = Generator{result: types.primitive(.Bool), file: g.file}
+    var nested = Generator{trace: AllocationTrace{graph: AllocationGraph{}}, result: types.primitive(.Bool), file: g.file}
     declare(&nested, p, ts, reg, first, elem, false, true, false)
     declare(&nested, p, ts, reg, second, elem, false, true, false)
     emit(&nested, format("static int ${callbackName}(void *context, const void *left, const void *right) {"))
@@ -3107,6 +3415,7 @@ fn methodValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regist
     if e.nameCount > 0 { lexer.fail(ts, e.token, "U0001", "named arguments outside enum construction are outside this subset") }
     if receiver.kind == .HeapType { return heapConstructor(&g, p, ts, &reg, e) }
     let receiverTyRaw = receiverType(g, p, ts, &reg, e.left, 0)
+    if g.allocOwner >= 0 { g.allocReceivers[g.allocReceivers.len()-1] = receiverTyRaw }
     let receiverHandle = derefType(reg, receiverTyRaw)
     if receiverHandle.kind == .Join { return joinValue(&g, p, ts, &reg, e) }
     if name == "clone" && e.argCount == 0 && (receiverHandle.kind == .Rc || receiverHandle.kind == .Arc || receiverHandle.kind == .Channel) {
@@ -3902,11 +4211,7 @@ fn coalesceValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regi
         let sourcesBefore = sourceState(g)
         let jumpTemps = g.temps.len()
         emit(&g, support.join3("if (!", present.name, ") {"))
-        if ts[jump.token].text == "return" {
-            let _left = returnStatement(&g, p, ts, &reg, jump.token, jump.left)
-        } else {
-            let _left = loopExit(&g, ts, reg, jump.token, ts[jump.token].text == "break")
-        }
+        let _left = jumpingValue(&g, p, ts, &reg, jump)
         emit(&g, "}")
         // Temporaries of the fallback are declared and cleaned inside its block,
         // which never falls through; the statement must not drop them again.
@@ -4027,6 +4332,10 @@ fn userCatchValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Reg
     let taken = takeValue(&g, reg, ts, p.expressions[e.left].token, value)
     let successType = types.resultOk(reg, value.ty)
     let errorType = types.resultError(reg, value.ty)
+    if g.allocOwner >= 0 {
+        let parent = g.allocParent
+        traceDrop(&g, reg, errorType, parent, false, e.token, e.endToken, "", "a handled error may be discarded after the catch arm", false)
+    }
     let count = g.locals.len()
     let before = movedState(g)
     let sourcesBefore = sourceState(g)
@@ -4063,11 +4372,7 @@ fn userCatchValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Reg
             if !jumpingAllowed {
                 lexer.fail(ts, handler.token, "U0001", "a catch jump is only supported as a whole initializer, assigned value or statement")
             }
-            if ts[handler.token].text == "return" {
-                flow = returnStatement(&g, p, ts, &reg, handler.token, handler.left)
-            } else {
-                flow = loopExit(&g, ts, reg, handler.token, ts[handler.token].text == "break")
-            }
+            flow = jumpingValue(&g, p, ts, &reg, handler)
         } else {
             let previousOutput = g.outputRoot
             let effect = successType.kind == .Unit && (handler.kind == .Call || handler.kind == .Method)
@@ -4389,6 +4694,7 @@ fn binaryValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regist
             // Both operands have already been evaluated and kept alive. A
             // protocol call borrows them, including owned temporary values.
             if info.cmpFn >= 0 {
+                if g.allocOwner >= 0 { traceProtocol(&g, info.cmpFn) }
                 let ordered = typedValue(&g, reg, types.primitive(.Ordering),
                     format("sh_fn_${info.cmpFn}(${lhs.name}, &(${rhs.name}))"))
                 var tag = 1
@@ -4399,6 +4705,7 @@ fn binaryValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regist
                 return scalar(&g, .Bool, format("(${ordered.name} ${test} ${tag})"))
             }
             if info.eqFn >= 0 && equality {
+                if g.allocOwner >= 0 { traceProtocol(&g, info.eqFn) }
                 let equal = scalar(&g, .Bool, format("sh_fn_${info.eqFn}(${lhs.name}, &(${rhs.name}))"))
                 if op == "!=" { return scalar(&g, .Bool, format("(!${equal.name})")) }
                 return equal
@@ -4439,9 +4746,40 @@ fn emitHint(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry,
     }
     let previousPin = g.pinStatement
     if g.pinStatement < 0 { g.pinStatement = g.statementToken }
+    let previousParent = g.allocParent
+    let firstPart = g.allocParts.len()
+    let transfers = g.allocTransfers
+    if g.allocOwner >= 0 {
+        let traceOwner = g.allocOwner
+        g.allocParent = alloc_model.op(&g.trace.graph, traceOwner, previousParent, false,
+            "", "", p.expressions[id].token, 0, "", -1)
+        g.trace.graph.operations[g.allocParent].endToken = p.expressions[id].endToken
+        g.allocReceivers.push(types.primitive(.Unknown))
+    }
     g.nesting += 1
     let result = hintedExpression(&g, p, ts, &reg, id, expected)
     g.nesting -= 1
+    if g.allocOwner >= 0 {
+        var recv = g.allocReceivers.pop() ?? types.primitive(.Unknown)
+        let e = p.expressions[id]
+        if (e.kind == .Method || e.kind == .Field) && recv.kind == .Unknown {
+            for k in firstPart..g.allocParts.len() {
+                if g.allocParts[k].id == e.left { recv = g.allocParts[k].ty }
+            }
+        }
+        if g.trace.graph.operations[g.allocParent].kind.len() == 0 {
+            let builtin = alloc_builtins.classify(p, ts, reg, id, recv, result.value.ty, g.trace.graph.fileOrdinals)
+            traceSet(&g, builtin.kind, builtin.name, builtin.effect, builtin.reason, -1)
+        }
+        tracePartEffects(&g, p, ts, reg, id, firstPart, recv, result.value.ty)
+        while g.allocParts.len() > firstPart { let _ = g.allocParts.pop() }
+        if g.allocReceivers.len() > 0 {
+            let v = copyValue(result.value)
+            g.allocParts.push(AllocationPart{id: id, token: allocationStart(p, ts, id), endToken: e.endToken, ty: v.ty,
+                fresh: v.temporary && v.local < 0 && !v.indirect && !v.field, leaves: g.allocTransfers != transfers})
+        }
+        g.allocParent = previousParent
+    }
     g.pinStatement = previousPin
     return result
 }
@@ -4792,6 +5130,10 @@ fn matchValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registr
     let rootToken = placeRoot(p, e.left)
     if rootToken >= 0 { root = localIndex(g, ts, rootToken) }
     let ownsScrutinee = root < 0 && !scrutinee.indexedBorrow && !scrutinee.field
+    if g.allocOwner >= 0 && ownsScrutinee {
+        let parent = g.allocParent
+        traceDrop(&g, reg, scrutinee.ty, parent, false, e.token, e.endToken, "", "owned match input may have unbound parts to drop", false)
+    }
     if root < 0 && types.needsDrop(reg, scrutinee.ty) && !scrutinee.temporary && !scrutinee.indirect {
         lexer.fail(ts, e.token, "U0001", "matching an owned projection of a temporary requires a tracked reference")
     }
@@ -4841,11 +5183,7 @@ fn matchValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registr
         } else {
             let valueExpr = p.expressions[arm.value]
             if valueExpr.kind == .Jump {
-                if ts[valueExpr.token].text == "return" {
-                    flow = returnStatement(&g, p, ts, &reg, valueExpr.token, valueExpr.left)
-                } else {
-                    flow = loopExit(&g, ts, reg, valueExpr.token, ts[valueExpr.token].text == "break")
-                }
+                flow = jumpingValue(&g, p, ts, &reg, valueExpr)
             } else {
                 var value = emitExpected(&g, p, ts, &reg, arm.value, resultType)
                 if value.ty.kind == .Unit { lexer.fail(ts, valueExpr.token, "E0001", "this match arm produces no value") }
@@ -5081,6 +5419,12 @@ fn constructValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Reg
                 g.env = previousEnv
                 g.file = previousFile
                 if f.ty.kind == .String && initial.ty.kind == .Str {
+                    if g.allocOwner >= 0 {
+                        let caller = g.allocOwner
+                        let parent = g.allocParent
+                        let _ = alloc_model.op(&g.trace.graph, caller, parent, false, "builtin", "str.toString", e.token, 1,
+                            "this construction or standard-library operation may allocate heap storage", -1)
+                    }
                     initial = typedValue(&g, reg, f.ty, support.join5("yv_string_from(", initial.name, ", ", lineColumn(ts, initialToken), ")"))
                 }
                 require(reg, ts, initialToken, initial.ty, f.ty)
@@ -6178,7 +6522,7 @@ fn recordExit(g: inout Generator, _ts: Vec[Token], _token: int, breaking: bool) 
 // also recreates its header binding; generated C and analysis state stay local.
 fn replayBody(parent: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, s: Statement,
     next: Vec[bool], nextSources: Vec[BorrowState]) -> Replay {
-    var probe = Generator{
+    var probe = Generator{trace: AllocationTrace{graph: AllocationGraph{}},
         counter: parent.counter,
         locals: parent.locals.clone(),
         temps: parent.temps.clone(),
@@ -6492,6 +6836,11 @@ fn forLoopStatement(g: inout Generator, p: Program, ts: Vec[Token], reg: inout R
             }
         }
         if value.root < 0 && value.temporary && types.needsDrop(reg, value.ty) && !value.field {
+            if g.allocOwner >= 0 {
+                let label = format("$iter${g.allocLocalCount}")
+                traceScopeLocal(&g, reg, ts, value.ty, label)
+                g.allocLocalCount += 1
+            }
             // The owner has no source-language binding, but its storage outlives
             // all loop-body locals. Cleanup remains with the registered C temp.
             let index = g.locals.len()
@@ -6590,6 +6939,13 @@ fn bindOptionalPayload(g: inout Generator, p: Program, ts: Vec[Token], reg: Regi
     if types.containsRefMut(reg, ty) && !scrutinee.temporary {
         lexer.fail(ts, s.token, "U0001", "matching a stored Optional with an exclusive reference is not implemented by stage0")
     }
+    if g.allocOwner >= 0 && scrutinee.temporary {
+        let parent = g.allocParent
+        var end = s.endToken
+        if s.kind == .WhileLet { end = s.token }
+        traceDrop(&g, reg, scrutinee.ty, parent, false, s.token, end, "", "owned pattern input may have unbound parts to drop", false)
+        if ts[s.name].text == "_" { traceScopeLocal(&g, reg, ts, ty, "_") }
+    }
     if ts[s.name].text != "_" {
         var root = -1
         let rootToken = placeRoot(p, s.expr)
@@ -6644,6 +7000,10 @@ fn tupleBinding(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regis
     let taken = takeValue(&g, reg, ts, s.token, source)
     for field in 0..s.nameCount {
         let token = p.lists[s.nameStart + field]
+        if g.allocOwner >= 0 && ts[token].text == "_" {
+            let parent = g.allocParent
+            traceDrop(&g, reg, types.tupleElement(reg, taken.ty, field), parent, false, s.token, s.endToken, "", "a discarded tuple binding is dropped immediately", false)
+        }
         if ts[token].text != "_" {
             let ty = types.tupleElement(reg, taken.ty, field)
             declare(&g, p, ts, reg, token, ty, s.mutable, false, false)
@@ -6684,6 +7044,13 @@ fn emitStatement(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regi
         }
         if ty.kind == .Unknown { ty = initial.ty }
         require(reg, ts, s.token, initial.ty, ty)
+        if g.allocOwner >= 0 && ts[s.name].text == "_" {
+            if initial.local >= 0 && !g.locals[initial.local].borrowed && !initial.indirect {
+                let parent = g.allocParent
+                traceDrop(&g, reg, ty, parent, false, allocationStart(p,ts,s.expr), p.expressions[s.expr].endToken, "",
+                    "a borrowed owned temporary is dropped after its use", false)
+            } else { traceBorrow(&g, p, reg, s.expr, initial) }
+        }
         if ts[s.name].text == "_" && !types.isCopy(reg, ty) &&
             (initial.indirect || (initial.local >= 0 && g.locals[initial.local].borrowed)) { return Flow{} }
         if initial.local >= 0 && !types.isCopy(reg, ty) && g.locals[initial.local].borrowed &&
@@ -6745,6 +7112,10 @@ fn emitStatement(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regi
                 checkPlaceAccess(&g, ts, target, s.token)
             }
             releaseLocks(&g, held)
+            if g.allocOwner >= 0 {
+                let traceParent = g.allocParent
+                traceDrop(&g, reg, target.ty, traceParent, false, statementStart(p,s), s.endToken, "", "assignment drops the previous value before replacement", false)
+            }
             dropValue(&g, reg, target.ty, target.name)
             emit(&g, format("${target.name} = ${taken.name};"))
             zeroValue(&g, reg, taken)
@@ -6773,13 +7144,28 @@ fn emitStatement(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regi
         g.outputRoot = s.expr
         let _ignored = emitExpr(&g, p, ts, &reg, s.expr)
         g.outputRoot = -1
+        if g.allocOwner >= 0 { traceBorrow(&g, p, reg, s.expr, _ignored) }
         if _ignored.ty.kind == .Result {
             lexer.fail(ts, s.token, "E0001", "the result of this call must be handled or explicitly discarded")
         }
         if exitsProcess(g, p, ts, s.expr) { return Flow{falls: false} }
         return Flow{}
     }
-    if s.kind == .Return { return returnStatement(&g, p, ts, &reg, s.token, s.expr) }
+    if s.kind == .Return {
+        let parent = g.allocParent
+        if g.allocOwner >= 0 {
+            let traceOwner = g.allocOwner
+            g.allocParent = alloc_model.op(&g.trace.graph, traceOwner, parent, false, "control_transfer",
+                "return", s.token, 0, "control transfer itself does not allocate; live owned temporaries may require cleanup", -1)
+        }
+        if g.allocOwner >= 0 {
+            g.trace.graph.operations[g.allocParent].endToken = s.endToken
+            g.allocTransfers += 1
+        }
+        let flow = returnStatement(&g, p, ts, &reg, s.token, s.expr)
+        g.allocParent = parent
+        return flow
+    }
     if s.kind == .Match {
         let previousPin = g.pinStatement
         if g.pinStatement < 0 { g.pinStatement = g.statementToken }
@@ -6839,6 +7225,13 @@ fn emitStatement(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regi
     }
     if s.kind == .While || s.kind == .WhileLet || s.kind == .Loop { return loopStatement(&g, p, ts, &reg, s) }
     if s.kind == .ForRange || s.kind == .ForEach { return forLoopStatement(&g, p, ts, &reg, s) }
+    if g.allocOwner >= 0 {
+        let traceOwner = g.allocOwner
+        let traceParent = g.allocParent
+        g.allocTransfers += 1
+        let _ = alloc_model.op(&g.trace.graph, traceOwner, traceParent, false, "control_transfer",
+            ts[s.token].text, s.token, 0, "control transfer itself does not allocate; live owned temporaries may require cleanup", -1)
+    }
     return loopExit(&g, ts, reg, s.token, s.kind == .Break)
 }
 
@@ -7394,6 +7787,19 @@ pub fn generate(p: Program, ts: Vec[Token], filename: str) -> String {
 // Each worker validates exactly the generic bodies instantiated by the real
 // checker. Report declaration indices only through its private stdout protocol.
 pub fn generateTracked(p: Program, ts: Vec[Token], filename: str, repairWorker: bool) -> String {
+    var graph = AllocationGraph{}
+    let modules: Vec[String] = []
+    return generateWithGraph(p, ts, filename, repairWorker, false, modules, &graph)
+}
+
+pub fn allocationGraph(p: Program, ts: Vec[Token], filename: str, moduleKeys: Vec[String]) -> AllocationGraph {
+    var graph = AllocationGraph{}
+    let _ = generateWithGraph(p, ts, filename, false, true, moduleKeys, &graph)
+    return graph
+}
+
+fn generateWithGraph(p: Program, ts: Vec[Token], filename: str, repairWorker: bool,
+                     track: bool, moduleKeys: Vec[String], graph: inout AllocationGraph) -> String {
     var reg = types.collect(p, ts)
     var entry = -1
     var i = 0
@@ -7421,7 +7827,24 @@ pub fn generateTracked(p: Program, ts: Vec[Token], filename: str, repairWorker: 
     if entry < 0 { lexer.fail(ts, 0, "E0016", "no fn main() entry point") }
     checkDrops(p, ts)
     checkProtocols(p, ts)
-    var g = Generator{result: types.primitive(.Unit)}
+    var g = Generator{trace: AllocationTrace{graph: AllocationGraph{}}, result: types.primitive(.Unit)}
+    if track {
+        g.trace.modules = alloc_names.ordinals(p, moduleKeys)
+        g.trace.graph.fileOrdinals = g.trace.modules.clone()
+        for index, f in p.functions {
+            var node = -1
+            if !f.signature {
+                let label = alloc_names.declaration(p, ts, index, g.trace.modules)
+                node = alloc_model.function(&g.trace.graph, label, f.file)
+                if functionIsTemplate(p, f) {
+                    let _ = alloc_model.op(&g.trace.graph, node, -1, false, "generic_template", label, f.name,
+                        2, "generic templates are not checked for all possible type arguments; query a checked specialization", -1)
+                }
+            }
+            g.trace.declarations.push(node)
+        }
+        g.trace.graph.declarationCount = g.trace.graph.functions.len()
+    }
     for expression in p.expressions { if expression.kind == .Spawn { g.threadedOutput = true } }
     // Register every ordinary function, even if main never calls it.
     let noArgs: Vec[Type] = []
@@ -7450,6 +7873,12 @@ pub fn generateTracked(p: Program, ts: Vec[Token], filename: str, repairWorker: 
     while i < reg.fnInstances.len() {
         let instance = reg.fnInstances[i]
         let f = p.functions[instance.decl]
+        if track {
+            traceInstances(&g, p, ts, reg)
+            g.allocOwner = g.trace.instances[i]
+            g.allocDeclToken = f.name
+            g.allocLocalCount = 0
+        }
         if repairWorker && functionIsTemplate(p, f) { println("generic ${instance.decl}") }
         reg.fnInstances[i].state = 2
         g.instance = i
@@ -7499,6 +7928,11 @@ pub fn generateTracked(p: Program, ts: Vec[Token], filename: str, repairWorker: 
         i += 1
     }
     types.finishConcreteTypes(&reg, p, ts)
+    if track {
+        finishTrace(&g, reg, ts)
+        graph = replace(&g.trace.graph, AllocationGraph{})
+        return String{}
+    }
     if p.files.len() > 1 {
         emit(&g, "static const yv_source_entry yv_source_files[] = {")
         var k = 0
@@ -8520,6 +8954,10 @@ fn mutexQuery(g: inout Generator, _p: Program, ts: Vec[Token], reg: inout Regist
 fn scopeStatement(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, s: Statement) -> Flow {
     let mark = g.locals.len()
     emit(&g, "{")
+    if g.allocOwner >= 0 {
+        traceScopeLocal(&g, reg, ts, types.primitive(.Scope), "_")
+        g.allocLocalCount += 1
+    }
     g.locals.push(Local{token: s.token, ty: types.primitive(.Scope), mutable: false})
     emit(&g, format("yv_scope v_${s.token} = {0};"))
     g.threadScopes.push(mark)

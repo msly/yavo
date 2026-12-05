@@ -1,0 +1,262 @@
+use model
+use types
+use lexer
+use support
+
+pub struct AllocationBuiltin {
+    kind: String = ""
+    name: String = ""
+    effect: int = 0
+    reason: String = ""
+}
+
+fn special(name: str, effect: int, reason: str) -> AllocationBuiltin {
+    return AllocationBuiltin{kind: "builtin".toString(), name: name.toString(), effect: effect, reason: reason.toString()}
+}
+
+fn builtin(name: str, effect: int) -> AllocationBuiltin {
+    if effect == 0 {
+        return special(name, 0, "checked intrinsic has no heap allocation; parameters and cleanup are separate")
+    }
+    return special(name, effect, "this construction or standard-library operation may allocate heap storage")
+}
+
+// The public allocation schema spells byte as u8, qualifies nominal types in
+// module projects and uses the complete type even inside nested containers.
+pub fn typeName(reg: Registry, ts: Vec[Token], ty: Type, ordinals: Vec[String]) -> String {
+    if ty.kind == .Byte { return "u8".toString() }
+    if ty.kind == .Named || ty.kind == .Dyn {
+        let info = reg.entries[ty.decl]
+        if info.sendError {
+            return support.join3("SendError[", typeName(reg, ts, types.fieldOf(reg, ty.decl, 0).ty, ordinals), "]")
+        }
+        var label = ts[info.name].text.clone()
+        if reg.imports.len() > 0 && info.file < ordinals.len() {
+            label = support.join4("__yvm_", ordinals[info.file], "_", label)
+        }
+        if ty.kind == .Dyn {
+            var dyn = support.join2("Box[", label)
+            if types.dynSend(ty) { dyn.push(" + Send") }
+            if types.dynSync(ty) { dyn.push(" + Sync") }
+            dyn.push("]")
+            return dyn
+        }
+        if info.argCount > 0 {
+            label.push("[")
+            for i in 0..info.argCount {
+                if i > 0 { label.push(", ") }
+                label.push(typeName(reg, ts, reg.namedArgs[info.argStart+i], ordinals))
+            }
+            label.push("]")
+        }
+        return label
+    }
+    if ty.kind == .Tuple {
+        var tuple = "(".toString()
+        for i in 0..types.tupleCount(reg, ty) {
+            if i > 0 { tuple.push(", ") }
+            tuple.push(typeName(reg, ts, types.tupleElement(reg, ty, i), ordinals))
+        }
+        tuple.push(")")
+        return tuple
+    }
+    if ty.kind == .Result {
+        return support.join3(typeName(reg, ts, types.resultOk(reg, ty), ordinals), " ! ",
+                             typeName(reg, ts, types.resultError(reg, ty), ordinals))
+    }
+    if ty.kind == .Map {
+        return support.join5("Map[", typeName(reg, ts, types.keyType(reg, ty), ordinals), ", ",
+                             typeName(reg, ts, types.element(reg, ty), ordinals), "]")
+    }
+    if ty.elementKind != .Unknown {
+        let child = typeName(reg, ts, types.element(reg, ty), ordinals)
+        if ty.kind == .Optional { return support.join2("?", child) }
+        if ty.kind == .Ref { return support.join2("&", child) }
+        if ty.kind == .RefMut { return support.join2("&inout ", child) }
+        if ty.kind == .Slice { return support.join2("[]", child) }
+        let source = types.describe(reg, ts, ty)
+        for i in 0..source.len() {
+            if source[i] == '[' { return support.join3(source[0..i+1], child, "]") }
+        }
+    }
+    return types.describe(reg, ts, ty)
+}
+
+fn construction(reg: Registry, ts: Vec[Token], result: Type, ordinals: Vec[String]) -> AllocationBuiltin {
+    return AllocationBuiltin{kind: "construction".toString(), name: support.join2("construct ", typeName(reg, ts, result, ordinals)),
+        reason: "aggregate storage does not allocate; partial-construction cleanup is analyzed separately".toString()}
+}
+
+fn transfer(name: str) -> AllocationBuiltin {
+    return AllocationBuiltin{kind: "control_transfer".toString(), name: name.toString(),
+        reason: "control transfer itself does not allocate; live owned temporaries may require cleanup".toString()}
+}
+
+fn unresolved(name: str) -> AllocationBuiltin {
+    return AllocationBuiltin{kind: "unresolved".toString(), name: name.toString(), effect: 2,
+        reason: "checked operation has no allocation contract".toString()}
+}
+
+fn freeCall(name: str) -> AllocationBuiltin {
+    if name == "Box" || name == "Mutex" || name == "Rc" || name == "Arc" || name == "format" { return builtin(name, 1) }
+    if name == "take" || name == "replace" || name == "swap" { return builtin(name, 0) }
+    if name == "assert" || name == "panic" {
+        return special(name, 0, "panic output uses the output runtime and terminates without unwinding")
+    }
+    if name == "print" || name == "println" || name == "eprintln" {
+        return special(name, 0, "output itself does not allocate; argument evaluation is separate (M3)")
+    }
+    if types.integerKind(name) != .Unknown || types.floatKind(name) != .Unknown ||
+        name == "some" || name == "ok" || name == "err" || name == "min" || name == "max" || name == "abs" {
+        return AllocationBuiltin{}
+    }
+    return unresolved(name)
+}
+
+fn standardCall(module: str, method: str) -> AllocationBuiltin {
+    if module == "String" && method == "fromUtf8" {
+        return special("String.fromUtf8", 1, "stdlib contract permits allocating owned UTF-8 storage even when this backend can reuse it")
+    }
+    if module == "math" {
+        return special(support.join2("math.", method), 2, "the external C math implementation has no verified allocation contract")
+    }
+    if module == "os" {
+        if method == "args" { return special("os.args", 0, "returns the startup-owned argument view; startup allocation is outside this function") }
+        if method == "host" { return special("os.host", 0, "returns a static compilation-target identifier") }
+        if method == "exit" { return builtin("os.exit", 0) }
+    }
+    if module == "os" || module == "process" || module == "fs" || module == "io" {
+        return special(support.join3(module, ".", method), 1, "I/O may allocate buffers or platform path conversions under the stdlib contract")
+    }
+    return AllocationBuiltin{}
+}
+
+fn methodCall(reg: Registry, ts: Vec[Token], receiver: Type, method: str, ordinals: Vec[String]) -> AllocationBuiltin {
+    var ty = receiver
+    while ty.kind == .Ref || ty.kind == .RefMut { ty = types.element(reg, ty) }
+    if method == "clone" && (ty.kind == .Rc || ty.kind == .Arc || ty.kind == .Channel) {
+        return special(support.join2(typeName(reg, ts, ty, ordinals), ".clone"), 0, "cloning this shared handle only updates its reference count")
+    }
+    while ty.kind == .Ref || ty.kind == .RefMut || ty.kind == .Box || ty.kind == .Rc || ty.kind == .Arc || ty.kind == .Guard {
+        ty = types.element(reg, ty)
+    }
+    let k = ty.kind
+    if k == .Str || k == .String {
+        if method == "len" && k == .String { return builtin("String.len", 0) }
+        if method == "clone" { return builtin("String.clone", 1) }
+        if method == "push" { return builtin("String.push", 1) }
+        let name = support.join2("str.", method)
+        if method == "parseFloat" { return special(name, 2, "the external C floating-point parser has no verified allocation contract") }
+        if method == "fields" || method == "lines" || method == "toString" || method == "split" || method == "toLower" || method == "toUpper" {
+            return builtin(name, 1)
+        }
+        if method == "trim" || method == "contains" || method == "startsWith" || method == "endsWith" || method == "find" ||
+            method == "parseInt" || method == "len" { return builtin(name, 0) }
+    }
+    if k == .Vec || k == .Slice || k == .Args || k == .Deque || k == .Arena {
+        if method == "len" { return builtin("Vec.len", 0) }
+    }
+    if k == .Vec || k == .Deque {
+        if method == "clone" { return builtin("Vec.clone", 1) }
+    }
+    if k == .Vec || k == .Slice || k == .Args {
+        if method == "contains" { return builtin("sequence.contains", 0) }
+        if method == "join" { return builtin("sequence.join", 1) }
+        if method == "toVec" { return builtin("slice.toVec", 1) }
+        if method == "pop" { return builtin("Vec.pop", 0) }
+        if method == "sort" { return special("Vec.sort", 1, "stable sorting may allocate a temporary merge buffer") }
+        if method == "sortBy" {
+            return special("Vec.sortBy", 1, "stable sorting may allocate a temporary merge buffer; comparator effects are separate")
+        }
+        if method == "push" || method == "reserve" { return builtin(support.join3(typeName(reg, ts, ty, ordinals), ".", method), 1) }
+    }
+    if k == .Map || k == .Set {
+        if method == "set" || method == "add" { return builtin("Map.set", 1) }
+        let name = support.join2("Map.", method)
+        if method == "clone" || method == "update" { return builtin(name, 1) }
+        if method == "len" || method == "get" || method == "getCopy" || method == "getMut" || method == "has" || method == "remove" {
+            return builtin(name, 0)
+        }
+    }
+    if k == .Arena {
+        let name = support.join2("Arena.", method)
+        if method == "add" { return builtin(name, 1) }
+        if method == "get" || method == "getCopy" || method == "getMut" || method == "has" || method == "remove" { return builtin(name, 0) }
+    }
+    if k == .Heap {
+        if method == "len" { return builtin("Heap.len", 0) }
+        if method == "push" {
+            return special("Heap.push", 3, "growing the heap may allocate; its stored comparator has an opaque allocation effect")
+        }
+        if method == "pop" {
+            return special("Heap.pop", 2, "removing a heap element invokes its stored comparator, whose effect is opaque")
+        }
+    }
+    if k == .Deque {
+        let name = support.join2("Deque.", method)
+        if method == "pushFront" || method == "pushBack" { return builtin(name, 1) }
+        if method == "popFront" || method == "popBack" { return builtin(name, 0) }
+    }
+    if k == .Channel {
+        if method == "send" { return special("Channel.send", 0, "the channel uses its preallocated queue; a rejected value is returned to the caller") }
+        if method == "close" || method == "recv" { return builtin(support.join2("Channel.", method), 0) }
+    }
+    if k == .Mutex && (method == "lock" || method == "tryLock") { return builtin(support.join2("Mutex.", method), 0) }
+    if k == .Join && method == "join" { return builtin("Join.join", 0) }
+    if k == .Optional && (method == "isSome" || method == "isNone") { return builtin(support.join2("Option.", method), 0) }
+    if (k == .F64 || k == .F32) && method == "totalCmp" { return builtin("float.totalCmp", 0) }
+    return AllocationBuiltin{}
+}
+
+// Classification runs after checking. Direct calls and dynamically selected
+// targets, closure captures, and cleanup edges come from the checker itself.
+pub fn classify(p: Program, ts: Vec[Token], reg: Registry, id: int, recv: Type, result: Type,
+                ordinals: Vec[String]) -> AllocationBuiltin {
+    let e = p.expressions[id]
+    if e.kind == .Vector && result.kind == .Set { return builtin("Map literal", 1) }
+    if e.kind == .Vector { return builtin("Vec literal", 1) }
+    if e.kind == .Map || e.kind == .EmptyMap { return builtin("Map literal", 1) }
+    if e.kind == .Construct {
+        if result.kind == .Set { return builtin("Map literal", 1) }
+        if result.kind == .Channel { return builtin("Channel", 1) }
+        if result.kind == .Named || result.kind == .Utf8Error { return construction(reg, ts, result, ordinals) }
+    }
+    if e.kind == .Variant || e.kind == .Tuple { return construction(reg, ts, result, ordinals) }
+    if e.kind == .Call {
+        if ts[e.token].text == "abs" && (result.kind == .F64 || result.kind == .F32) { return standardCall("math", "fabs") }
+        return freeCall(ts[e.token].text)
+    }
+    if e.kind == .Try { return transfer("try") }
+    if e.kind == .Jump { return transfer(ts[e.token].text) }
+    if e.kind == .Method || e.kind == .Field {
+        let base = p.expressions[e.left]
+        if e.kind == .Method {
+            if base.kind == .Name && recv.kind == .Unknown {
+                let module = standardCall(ts[base.token].text, ts[e.token].text)
+                if module.kind.len() > 0 { return module }
+            }
+            let method = methodCall(reg, ts, recv, ts[e.token].text, ordinals)
+            if method.kind.len() > 0 { return method }
+        }
+        // The base name of a qualified enum literal identifies its type. An
+        // ordinary field with an enum result has a checked value receiver.
+        if recv.kind == .Unknown && (base.kind == .Name || base.kind == .Field) {
+            if result.kind == .Ordering && ts[base.token].text == "Ordering" { return construction(reg, ts, result, ordinals) }
+            if result.kind == .StdError && ts[base.token].text == "Error" { return construction(reg, ts, result, ordinals) }
+            if result.kind == .Named {
+                let info = reg.entries[result.decl]
+                if info.kind == .Enum && ts[info.name].text == ts[base.token].text { return construction(reg, ts, result, ordinals) }
+            }
+        }
+        if e.kind == .Method {
+            // Comparison typing can infer a parenthesized literal directly from
+            // the method argument, leaving no independent receiver type.
+            if ts[e.token].text == "totalCmp" && result.kind == .Ordering { return builtin("float.totalCmp", 0) }
+            if base.kind == .Name && ts[e.token].text == "wrap" && types.integerKind(ts[base.token].text) != .Unknown {
+                return AllocationBuiltin{}
+            }
+            return unresolved(ts[e.token].text)
+        }
+    }
+    return AllocationBuiltin{}
+}

@@ -1,0 +1,19 @@
+struct Resource: Drop {
+    id: int
+    fn drop(inout self) { let _message = "drop".toString() }
+    fn cost(self) -> int { let v = [self.id]
+        return v.len()
+    }
+}
+struct Pair { left: Resource, right: int }
+enum Failure { Stop }
+fn fail() -> int ! Failure { return err(.Stop) }
+fn partial() -> Pair ! Failure {
+    return Pair{left: Resource{id: 1}, right: try fail()}
+}
+fn discarded() { let _r = Resource{id: 3} }
+fn method(r: Resource) -> int { return r.cost() }
+fn inspect(r: &Resource) -> int { return r.id }
+fn temporary() -> int { return inspect(&Resource{id: 1}) }
+fn nested(xs: sink Vec[Resource]) { let _ = xs }
+fn main() { let _p = partial() }

@@ -1,0 +1,70 @@
+use alloc_model
+use alloc_builtins
+use types
+use model
+use lexer
+use support
+
+// One visit per complete type and cleanup site. A recursive field may revisit
+// its owner through Box or a collection; its Drop body remains a graph edge.
+fn descend(graph: inout AllocationGraph, owner: int, root: int, ts: Vec[Token], reg: Registry,
+           ty: Type, token: int, instanceNodes: Vec[int], seen: inout Vec[Type]) {
+    for prior in seen { if types.same(prior, ty) { return } }
+    seen.push(ty)
+    if ty.kind == .Named {
+        let entry = reg.entries[ty.decl]
+        if entry.hasDrop {
+            var target = -1
+            if entry.dropFn >= 0 && entry.dropFn < instanceNodes.len() { target = instanceNodes[entry.dropFn] }
+            if target >= 0 {
+                let label = graph.functions[target].name.clone()
+                let _ = alloc_model.op(&graph, owner, root, true, "user_drop", label, token, 0,
+                    "effect of the checked function body, including implicit cleanup", target)
+            } else {
+                let label = support.join2(alloc_builtins.typeName(reg, ts, ty, graph.fileOrdinals), ".drop")
+                let _ = alloc_model.op(&graph, owner, root, true, "user_drop", label, token, 2,
+                    "a user destructor has no resolved checked body", -1)
+            }
+        }
+        for i in 0..entry.fieldCount {
+            descend(&graph, owner, root, ts, reg, reg.fields[entry.fieldStart + i].ty, token, instanceNodes, &seen)
+        }
+    } else if ty.kind == .Tuple {
+        for i in 0..types.tupleCount(reg, ty) {
+            descend(&graph, owner, root, ts, reg, types.tupleElement(reg, ty, i), token, instanceNodes, &seen)
+        }
+    } else if ty.kind == .Result {
+        descend(&graph, owner, root, ts, reg, types.resultOk(reg, ty), token, instanceNodes, &seen)
+        descend(&graph, owner, root, ts, reg, types.resultError(reg, ty), token, instanceNodes, &seen)
+    } else if ty.kind == .Map {
+        descend(&graph, owner, root, ts, reg, types.keyType(reg, ty), token, instanceNodes, &seen)
+        descend(&graph, owner, root, ts, reg, types.element(reg, ty), token, instanceNodes, &seen)
+    } else if ty.kind == .Vec || ty.kind == .Set || ty.kind == .Optional || ty.kind == .Box ||
+              ty.kind == .Deque || ty.kind == .Arena || ty.kind == .Heap || ty.kind == .Rc ||
+              ty.kind == .Arc || ty.kind == .Mutex || ty.kind == .Channel {
+        descend(&graph, owner, root, ts, reg, types.element(reg, ty), token, instanceNodes, &seen)
+        if ty.kind == .Heap {
+            let _ = alloc_model.op(&graph, owner, root, true, "dynamic_drop", "drop Heap comparator captures",
+                token, 2, "the saved comparator environment has an erased destructor", -1)
+        }
+    } else if ty.kind == .Dyn {
+        let label = support.join2("drop ", alloc_builtins.typeName(reg, ts, ty, graph.fileOrdinals))
+        let _ = alloc_model.op(&graph, owner, root, true, "dynamic_drop", label, token, 2,
+            "interface payload destructor is dynamically selected", -1)
+    } else if ty.kind == .Unknown {
+        let _ = alloc_model.op(&graph, owner, root, true, "cleanup", "unresolved cleanup type", token, 2,
+            "type checking did not establish the cleanup type", -1)
+    }
+}
+
+pub fn add(graph: inout AllocationGraph, owner: int, parent: int, inCallee: bool,
+           ts: Vec[Token], reg: Registry, ty: Type, token: int,
+           name: str, reason: str, instanceNodes: Vec[int]) -> int {
+    if ty.kind != .Unknown && !types.needsDrop(reg, ty) { return -1 }
+    var label = name.toString()
+    if label.len() == 0 { label = support.join2("drop ", alloc_builtins.typeName(reg, ts, ty, graph.fileOrdinals)) }
+    let node = alloc_model.op(&graph, owner, parent, inCallee, "implicit_drop", label, token, 0, reason, -1)
+    var seen: Vec[Type] = []
+    descend(&graph, owner, node, ts, reg, ty, token, instanceNodes, &seen)
+    return node
+}

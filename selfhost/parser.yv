@@ -456,7 +456,7 @@ fn typeParameters(s: inout State, ts: Vec[Token]) -> int {
 
 fn pushExpr(s: inout State, kind: ExprKind, token: int, left: int, right: int) -> int {
     let id = s.expressions.len()
-    s.expressions.push(Expression{kind: kind, token: token, elementKind: .Unknown,
+    s.expressions.push(Expression{endToken: s.pos - 1, kind: kind, token: token, elementKind: .Unknown,
         annotation: TypeRef{kind: .Unknown, elementKind: .Unknown}, left: left, right: right})
     return id
 }
@@ -464,7 +464,7 @@ fn pushExpr(s: inout State, kind: ExprKind, token: int, left: int, right: int) -
 fn pushList(s: inout State, kind: ExprKind, token: int, left: int, args: Vec[int]) -> int {
     let start = store(&s, args)
     let id = s.expressions.len()
-    s.expressions.push(Expression{kind: kind, token: token, elementKind: .Unknown, left: left,
+    s.expressions.push(Expression{endToken: s.pos - 1, kind: kind, token: token, elementKind: .Unknown, left: left,
         annotation: TypeRef{kind: .Unknown, elementKind: .Unknown},
         argStart: start, argCount: args.len()})
     return id
@@ -472,7 +472,7 @@ fn pushList(s: inout State, kind: ExprKind, token: int, left: int, args: Vec[int
 
 fn pushStmt(s: inout State, kind: StmtKind, token: int, expr: int) -> int {
     let id = s.statements.len()
-    s.statements.push(Statement{kind: kind, annotation: TypeRef{elementKind: .Unknown, kind: .Unknown},
+    s.statements.push(Statement{endToken: s.pos - 1, kind: kind, annotation: TypeRef{elementKind: .Unknown, kind: .Unknown},
         token: token, expr: expr})
     return id
 }
@@ -1286,7 +1286,7 @@ fn parseStatement(s: inout State, ts: Vec[Token]) -> int {
         expect(&s, ts, "=")
         let value = parseExpression(&s, ts)
         let id = s.statements.len()
-        s.statements.push(Statement{kind: .Bind, token: p, name: name,
+        s.statements.push(Statement{endToken: s.pos - 1, kind: .Bind, token: p, name: name,
             annotation: annotation, mutable: mutable, expr: value})
         return id
     }

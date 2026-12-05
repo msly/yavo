@@ -27,6 +27,7 @@ fn failure(status: int, message: str) -> DriverFailure {
 pub fn usage() {
     eprintln("       yavo-selfhost build <input.yv> [-o <output>] [--release]")
     eprintln("       yavo-selfhost run <input.yv> [--release] [-- <arguments>...]")
+    eprintln("       yavo-selfhost allocations <function> --file <input.yv> [--json | --json-diagnostics]")
     eprintln("       yavo-selfhost fix <input.yv> [--dry-run] [--json | --json-diagnostics]")
     eprintln("       yavo-selfhost verify <input.yv> [options]")
 }
@@ -214,6 +215,7 @@ pub fn help() {
     println("    yavo-selfhost build <input.yv> [-o <output>] [--release] [--target <target>] [--emit-c <output.c>] [--json | --json-diagnostics]")
     println("    yavo-selfhost run <input.yv> [--release] [--target <target>] [--json | --json-diagnostics] [-- <arguments>...]")
     println("    yavo-selfhost toolchain [status]")
+    println("    yavo-selfhost allocations <function> --file <input.yv> [--json | --json-diagnostics]")
     println("    yavo-selfhost fix <input.yv> [--dry-run] [--json | --json-diagnostics]")
     println("    yavo-selfhost verify <input.yv> [--target <target>] [--output-dir <dir>] [--json | --json-diagnostics]")
     println("        [--stdin <file>] [--expect-stdout <file>] [--expect-stderr <file>] [--no-run]")
@@ -240,7 +242,7 @@ pub fn help() {
     println("    `run` exits with the program's own status (101 on panic; 128+N if signal N killed it).")
     println("")
     println("NOT YET SELF-HOSTED:")
-    println("    allocations and toolchain install exist only in the frozen reference compiler.")
+    println("    toolchain install is available through the seed installer or the frozen reference compiler.")
 }
 
 pub fn versionLine() {

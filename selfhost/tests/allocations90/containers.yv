@@ -1,0 +1,27 @@
+use std/collections
+fn heapPop(h: inout Heap[int]) -> ?int { return h.pop() }
+fn heapPush(h: inout Heap[int], x: int) { h.push(x) }
+fn heapSize(h: Heap[int]) -> int { return h.len() }
+fn heapDrop(h: sink Heap[int]) { let _ = h }
+fn captured(s: sink String) -> Heap[int] {
+    return Heap[int].by((a, b) => a + s.len() < b)
+}
+enum Failure { Stop }
+fn fail() -> int ! Failure { return err(.Stop) }
+fn interrupted(s: sink String) -> (Heap[int], int) ! Failure {
+    return (Heap[int].by((a, b) => a + s.len() < b), try fail())
+}
+fn read(a: Arena[int], id: Id[int]) -> ?int { return a.getCopy(id) }
+fn add(a: inout Arena[int]) -> Id[int] { return a.add(1) }
+fn compare(a: int, b: int) -> bool { return a < b }
+fn sorted(xs: inout Vec[int]) { xs.sortBy((a, b) => compare(a, b)) }
+struct Key: Ord {
+    n: int
+    fn cmp(self, other: &Key) -> Ordering {
+        if self.n == other.n { return .Equal }
+        if self.n < other.n { return .Less }
+        return .Greater
+    }
+}
+fn ordered(xs: inout Vec[Key]) { xs.sort() }
+fn main() {}

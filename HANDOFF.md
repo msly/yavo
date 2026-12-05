@@ -1,10 +1,10 @@
-# Yavo 交接文档（2026-12-05，阶段 B 第 30 批）
+# Yavo 交接文档（2026-12-05，阶段 B 第 31 批）
 
-自举编译器已接入单文件 `fix`。第 67 节记录补丁复查、写回条件和本批验收。
+自举编译器已接入按函数查询分配效应的 `allocations`。第 68 节记录报告语义和验收范围。
 
 **2026-12-02 路线调整（先读第36节）：** 目标是摆脱 Rust 依赖。不再等 selfhost 追平 stage0 全部语义才接替（原 SH-3），改为：C 种子 + 锁定 Zig 即可构建编译器（`python3 tools/seed/seed.py build`，见 selfhost/seed/README.md），Rust stage0 冻结为对照裁判，之后在 Yavo 里扩充语言。“比 Rust 便宜”不再是目标。下面第1、10节及 docs/sh3-roadmap.md 中的 SH-3 计划、批次编号和覆盖率目标仅作历史记录；决定见 docs/decisions.md 第十一节。
 
-给下一个会话：先读第67节（最新状态）、第36节（当前路线）和 selfhost/seed/README.md；第2节保留环境信息，第1、35节及历史交付按需查阅。
+给下一个会话：先读第68节（最新状态）、第36节（当前路线）和 selfhost/seed/README.md；第2节保留环境信息，第1、35节及历史交付按需查阅。
 
 ## 1. 一句话状态
 
@@ -1232,3 +1232,9 @@ Linux 的冻结参考对照覆盖 622 份原稿，其中 394 份可编译、228 
 
 
 三平台原生 CI 共 7 个作业成功、4 个按策略跳过。Linux x86-64 和 macOS arm64 的两个编译器阶段各通过 29 组，Windows x86-64 各通过 28 组，合计 172/172。每个编译器阶段另验文件快照保护。首轮 CI 的诊断历史测试仍预期三层变更，补入本批 6 条冻结警告后，`9d77c68` 全部通过。[CI 47481628706](https://github.com/msly/yavo/actions/runs/47481628706) · [两批原生作业与本批 Linux 验收记录](compiler/validation/fix89-delivery-2026-12-05.json)
+
+## 68. 阶段 B 第 31 批：自举 allocations（2026-12-05）
+
+`yavo allocations 函数名 --file main.yv --json` 在类型检查期间记录调用、内建操作和可能执行的清理。每个函数分别累积“可能分配”和“存在未知效应”，沿调用边传播到不动点。报告列出实参求值、被调方、可达函数和源码位置。泛型模板保留未知，已实例化的函数按具体类型查询。多模块报告绑定检查时的文件字节、项目哈希和逐文件位置。[命令合同](selfhost/README.md#allocations)
+
+构建链继续采用已提交的 C 种子和锁定 Zig。验证脚本在 stage1、stage2 上分别查询递归、动态分派、部分构造的清理、保存的比较器、线程和模块图。冻结 stage0 仍用于共享用例的独立对照，`verify` 的审计项继续报告 `not_run`。[验收入口](tools/ci/selfhost_allocations.py)

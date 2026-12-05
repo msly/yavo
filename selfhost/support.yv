@@ -22,7 +22,7 @@ pub struct SourceIdentity {
     sha256: String
 }
 
-struct Position {
+pub struct Position {
     line: int
     column: int
 }
@@ -115,7 +115,7 @@ fn scalarBytes(c: byte) -> int {
 
 // Use the captured UTF-8 source. CR and TAB each advance one column.
 // Invalid internal ranges fail visibly instead of producing a plausible span.
-fn positionAt(source: str, offset: int) -> Position {
+pub fn positionAt(source: str, offset: int) -> Position {
     assert(offset >= 0 && offset <= source.len())
     var position = 0
     var line = 1

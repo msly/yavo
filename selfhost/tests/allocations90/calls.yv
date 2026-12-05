@@ -1,0 +1,22 @@
+interface Inspect { fn inspect(self) -> int }
+
+fn pure(x: int) -> int { return x + 1 }
+fn allowed(s: String) -> int { return s.len() }
+fn argEffect() -> int { return allowed(format("${1}")) }
+fn dispatch(x: Box[Inspect]) -> int { return x.inspect() }
+fn mixed(x: Box[Inspect]) -> String { return format("${dispatch(x)}") }
+fn left(n: int) -> int {
+    if n <= 0 { return "owned".toString().len() }
+    return right(n - 1)
+}
+fn right(n: int) -> int { return left(n) }
+fn pureCycle(n: int) -> int {
+    if n <= 0 { return 0 }
+    return pureCycle(n - 1)
+}
+fn coldBranch() -> int {
+    if false { return "cold".toString().len() }
+    return 0
+}
+fn ident[T](x: T) -> T { return x }
+fn main() { println(ident(pure(1))) }

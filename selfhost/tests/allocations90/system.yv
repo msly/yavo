@@ -1,0 +1,5 @@
+use std/{fs, os}
+fn exe() -> String ! os.Error { return os.currentExe() }
+fn source(path: str) -> Vec[byte] ! fs.Error { return fs.readBytes(path) }
+fn stamp(path: str) -> String ! fs.Error { return fs.fileStamp(path) }
+fn main() {}

@@ -9,6 +9,8 @@ use verify
 use verify_options
 use fix
 use fix_imports
+use alloc_cli
+use allocations
 
 // Command-line entry. The input is fully lexed, parsed, checked and lowered
 // before the output file is created; any diagnostic stops the process first.
@@ -24,6 +26,13 @@ struct Compilation {
     sources: Vec[String]
     identities: Vec[SourceIdentity]
     advice: String = ""
+}
+
+struct LoadedProgram {
+    program: Program
+    tokens: Vec[Token]
+    paths: Vec[String]
+    keys: Vec[String]
 }
 
 fn jsonFlag(value: str) -> bool {
@@ -54,9 +63,10 @@ fn moduleKey(ts: Vec[Token], item: ModuleImport) -> String {
 
 // Loads the entry file and every module it reaches, breadth first. File index
 // k is the k-th distinct module path; a cycle or self-import reuses its index.
-fn compile(source: str, path: str, jsonMode: bool) -> Compilation ! Diagnostic {
+fn loadProgram(source: str, path: str, jsonMode: bool, capture: bool) -> LoadedProgram ! Diagnostic {
     var tokens: Vec[Token] = []
-    let _ = try lexer.lexIntoMode(source, path, &tokens, jsonMode)
+    let root = try lexer.lexIntoMode(source, path, &tokens, jsonMode || capture)
+    tokens[root].jsonMode = jsonMode
     var cut = -1
     var i = 0
     while i < path.len() {
@@ -79,7 +89,7 @@ fn compile(source: str, path: str, jsonMode: bool) -> Compilation ! Diagnostic {
                 lexer.fail(tokens, sites[file], "E0010", support.join3("cannot load module '", keys[file], "'"))
                 os.exit(1)
             }
-            let _ = lexer.lexIntoMode(text, paths[file], &tokens, jsonMode) catch problem {
+            let end = lexer.lexIntoMode(text, paths[file], &tokens, jsonMode || capture) catch problem {
                 if jsonMode {
                     var identities = lexer.sourceIdentities(tokens)
                     identities.push(support.identify(paths[file], text))
@@ -89,8 +99,10 @@ fn compile(source: str, path: str, jsonMode: bool) -> Compilation ! Diagnostic {
                 support.report(paths[file], problem.line, problem.column, problem.code, problem.message)
                 os.exit(1)
             }
+            tokens[end].jsonMode = jsonMode
         }
         parser.parseFile(&state, tokens)
+        if capture { fix_imports.checkDuplicates(tokens, state.files[file].firstToken) }
         let start = state.files[file].importStart
         var j = 0
         while j < state.files[file].importCount {
@@ -111,13 +123,35 @@ fn compile(source: str, path: str, jsonMode: bool) -> Compilation ! Diagnostic {
         }
         file += 1
     }
-    let program = parser.finishParse(&state)
+    return ok(LoadedProgram{program: parser.finishParse(&state), tokens: tokens, paths: paths, keys: keys})
+}
+
+fn compile(source: str, path: str, jsonMode: bool) -> Compilation ! Diagnostic {
+    var loaded = try loadProgram(source, path, jsonMode, false)
     var advice = String{}
-    if jsonMode && program.imports.len() == 0 && os.args()[1] == "check" {
+    if jsonMode && loaded.program.imports.len() == 0 && os.args()[1] == "check" {
         advice = fix.advice(source, path)
     }
-    return ok(Compilation{generated: codegen.generate(program, tokens, path), sources: paths,
-                          identities: lexer.sourceIdentities(tokens), advice: advice})
+    return ok(Compilation{generated: codegen.generate(loaded.program, loaded.tokens, path),
+        sources: take(&loaded.paths), identities: lexer.sourceIdentities(loaded.tokens), advice: advice})
+}
+
+fn allocationCommand(args: []str) -> int {
+    let options = alloc_cli.parse(args) catch problem { eprintln(problem.message)
+        return 2 }
+    let source = fs.readText(options.path) catch _ {
+        eprintln("cannot read input: ${options.path}")
+        return 2
+    }
+    let path = alloc_cli.displayPath(options.path)
+    let loaded = loadProgram(source, options.path, options.jsonMode, true) catch problem {
+        rootDiagnostic(options.jsonMode, path, source, problem)
+        return 1
+    }
+    let graph = codegen.allocationGraph(loaded.program, loaded.tokens, path, loaded.keys)
+    let meta = alloc_cli.metadata(loaded.program, loaded.tokens, loaded.paths, loaded.keys, graph.checked, !options.jsonMode)
+    return allocations.report(graph, options.subject, path, meta.rootHash, meta.projectHash, meta.manifest,
+                              meta.diagnostics, options.jsonMode, loaded.tokens, meta.paths, loaded.keys, meta.humanWarnings)
 }
 
 // Internal read-only worker. The temporary file contains the captured bytes;
@@ -137,11 +171,7 @@ fn repairWorker(file: str, path: str) -> int {
     }
     let program = parser.finishParse(&state)
     println("parsed")
-    let duplicate = fix_imports.duplicateToken(tokens)
-    if duplicate >= 0 {
-        lexer.fail(tokens, duplicate, "E0011", support.join3("`std/", tokens[duplicate].text, "` is imported more than once"))
-        return 1
-    }
+    fix_imports.checkDuplicates(tokens, 0)
     let _ = codegen.generateTracked(program, tokens, path, true)
     println("ok")
     return 0
@@ -154,6 +184,7 @@ fn command(args: []str) -> int {
     }
     let name = args[1]
     if name == "__fix-check" && args.len() == 4 { return repairWorker(args[2], args[3]) }
+    if name == "allocations" { return allocationCommand(args) }
     if name == "fix" { return fix.run(args) }
     if name == "help" || name == "-h" || name == "--help" || name == "--version" || name == "-V" {
         if args.len() != 2 {
