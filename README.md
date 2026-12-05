@@ -16,6 +16,11 @@ pinned Zig: `python3 tools/seed/seed.py build`. The Rust stage0 is frozen as a b
 reference; new language features are implemented in Yavo ([HANDOFF.md](HANDOFF.md) section 36,
 [decisions 29–33](docs/decisions.md)). The older SH-3 plan below is kept as history.
 
+**Phase B batch 32, core91 (2026-12-05).** Daily Core validation builds the compiler
+and checks it against committed expectations using Python, Git and the pinned Zig.
+Separate native jobs compare the same selection against the frozen Rust reference.
+[Run Core locally](selfhost/README.md#build-and-validate)
+
 **Phase B batch 31, allocations90 (2026-12-05).** `yavo allocations main --file main.yv --json`
 reports which operations and reachable functions can allocate, including user destructors.
 A separate `has_unknown` field preserves opaque effects on paths that also have a known

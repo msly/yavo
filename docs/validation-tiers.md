@@ -1,10 +1,10 @@
 # 自举验收分层（第 52 批起）
 
-每批保留三平台真实固定点、核心语义和全原语料分类；重复产品矩阵与归档审计移至完整门。策略由[`validation-policy.json`](../tools/ci/validation-policy.json)驱动，当前批次54、基线`f0183c0`，间隔**N=5**。本批保持Core；强化后的P0外部sanitizer门与独立runner的52/53配对性能复测已在cec3862的各自作业完成，producer、报告身份和输入等价检查写入completed_qualifications。修复旧测试合同的后续提交只重跑三平台Core；实测输入改变时须重新专项验证。第55批周期Full和其中的P0 sanitizer照常执行。
+阶段 B 第 32 批起，三平台 Native Core 由已提交的 C 种子和锁定 Zig 构建编译器，以冻结夹具判定结果。每个平台另设 Rust reference 作业，保留实时差分、阻塞分析和借用回归。两个作业各用独立 runner。当前验收层级、Git 基线及 Full 触发条件见[验证策略](../tools/ci/validation-policy.json)。
 
 | 层级 | 触发 | 必跑项目 | 不计作本层通过的项目 |
 | --- | --- | --- | --- |
-| Core | 每批、本机及 Linux/Windows/macOS 原生 CI | stage0 构建；stage1→2→3；两代 C/二进制固定点；lexer；稳定核心用例＋本批新增/变更用例；原 622 份语料 check 分类与全部已识别阻塞；源码在运行中不变；自编译耗时/RSS/C 与二进制大小 | 六产物应用矩阵、独立 sanitizer、全量 Rust、归档成员审计 |
+| Core | 每批、本机及 Linux/Windows/macOS 原生 CI | C 种子构建 stage1→2→3，两代 C 与二进制固定点，lexer，核心及新增、变更用例，622 份原稿的冻结分类，输入完整性，自编译耗时、RSS 及产物大小 | 六产物应用矩阵、独立 sanitizer、全量 Rust、归档成员审计 |
 | Full | 第 55、60、65…批；版本 tag；手动 `tier=full`；策略中 `milestone=true` | Core 全部；所有语义用例/应用；三前端×两模式；独立 ASan/UBSan；原 SHA256 专项；完整诊断/驱动门；原生回归；归档与身份复核 | Windows/macOS 尚未移植的 Rust 套件及平台不适用场景仍单列 |
 
 手动 `core` 不能覆盖批次周期、tag 或 milestone 的 Full 要求。所有权模型、析构/借用、ABI、运行时或 C 后端的大改在合入前将 `milestone` 置为 true；普通语法扩展不自动升级。每批更新 batch 和 baseline_commit；Full 失败必须修复或明确阻塞，不能用下一次 Core 成功代替。
@@ -12,9 +12,13 @@
 `bootstrap.py` 默认 Core。`core_cases.py` 保留明确的语义骨架，并从 Git 基线比较 manifest、夹具和模块源码，把新增或改变预期的用例自动加入；未入选项目记为“不在本层”，不伪装通过。Full 使用全清单，保留既有重型入口。固定点的字节比较和最小来源标识成本很低，Core 仍保留；延后的是专门的 SHA256 场景矩阵与逐归档成员审计。
 
 ```sh
+python3 tools/seed/seed.py install-zig
 python3 selfhost/bootstrap.py --tier core
 python3 tools/ci/subset_core.py --bootstrap-output compiler/target/ci/selfhost
 python3 tools/ci/selfhost_metrics.py --bootstrap-output compiler/target/ci/selfhost
+# 有 Rust 参考编译器时可复核相同 Core 用例；Windows 在路径末加 .exe。
+python3 selfhost/bootstrap.py --tier core --stage0 compiler/target/release/yavo --output compiler/target/ci/live-core
+python3 tools/ci/subset_core.py --bootstrap-output compiler/target/ci/live-core
 python3 selfhost/bootstrap.py --tier full
 ```
 

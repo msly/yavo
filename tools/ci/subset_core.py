@@ -6,6 +6,8 @@ from pathlib import Path
 import subprocess
 import sys
 
+import selfhost_driver as producer
+
 ROOT = Path(__file__).resolve().parents[2]
 
 
@@ -20,6 +22,18 @@ def main():
         raise RuntimeError("core sweep requires a passing fixed point")
     suffix = ".exe" if sys.platform == "win32" else ""
     compiler = Path(receipt["work"]) / "stages/stage2" / ("yavo-selfhost" + suffix)
+    if producer.reference_mode(receipt) == "frozen-fixtures":
+        if args.analyzer is not None:
+            parser.error("--analyzer requires a live reference bootstrap")
+        if producer.digest(compiler) != receipt["stages"]["stage2_sha256"]:
+            raise ValueError("corpus sweep requires the bootstrap's actual stage2")
+        result = subprocess.call([sys.executable, str(ROOT / "selfhost/frozen_core.py"),
+                                  "--selfhost", str(compiler), "--output", str(args.bootstrap_output)], cwd=ROOT)
+        if result:
+            return result
+        return subprocess.call([sys.executable, str(ROOT / "selfhost/reference_backend_gaps.py"),
+                                "--selfhost-only", "--selfhost", str(compiler),
+                                "--json", str(args.bootstrap_output / "reference-backend-gaps.json")], cwd=ROOT)
     output = args.bootstrap_output / "subset-sweep.json"
     command = [sys.executable, str(ROOT / "selfhost/subset_sweep.py"),
                             "--selfhost", str(compiler),

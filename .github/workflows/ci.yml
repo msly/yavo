@@ -58,6 +58,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - name: Check tier and changed-case selection controls
         run: python3 tools/ci/validation_plan_test.py
+      - name: Check frozen Core expectations and negative controls
+        run: python3 selfhost/tests/core91/test_oracle.py
       - name: Check preserved diagnostic fixture promotions
         run: python3 selfhost/tests/diagnostics52/test_promotions.py
       - name: Check native JSON diagnostic oracle controls
@@ -178,7 +180,22 @@ jobs:
         with:
           path: ${{ runner.temp }}/yavo-home/toolchains
           key: yavo-zig-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('compiler/toolchain.lock') }}
+      - name: Test Core isolation controls on this host
+        if: needs.plan.outputs.tier == 'core'
+        run: ${{ matrix.python }} tools/ci/core_environment_test.py
+      - name: Remove Rust tools from the native Core environment
+        if: needs.plan.outputs.tier == 'core'
+        run: ${{ matrix.python }} tools/ci/core_environment.py prepare
+      - name: Check the actual Core environment for Rust and stage0
+        if: needs.plan.outputs.tier == 'core'
+        run: ${{ matrix.python }} tools/ci/core_environment.py before
+      - name: Install the locked Zig toolchain without Rust
+        if: needs.plan.outputs.tier == 'core'
+        env:
+          YAVO_HOME: ${{ runner.temp }}/yavo-home
+        run: ${{ matrix.python }} tools/seed/seed.py install-zig
       - name: Build compiler and install the locked Zig toolchain
+        if: needs.plan.outputs.tier == 'full'
         env:
           YAVO_HOME: ${{ runner.temp }}/yavo-home
           YAVO_CACHE_DIR: ${{ runner.temp }}/yavo-cache
@@ -190,13 +207,8 @@ jobs:
           YAVO_CACHE_DIR: ${{ runner.temp }}/yavo-cache
         run: ${{ matrix.python }} tools/ci/run.py native --suite ${{ matrix.suite }}
       - name: Check the complete blocker-analysis contract
+        if: needs.plan.outputs.tier == 'full'
         run: cargo test --manifest-path compiler/Cargo.toml --locked --offline --release --test subset_features
-      - name: Check current borrow and reference regressions
-        if: needs.plan.outputs.tier == 'core'
-        env:
-          YAVO_HOME: ${{ runner.temp }}/yavo-home
-          YAVO_CACHE_DIR: ${{ runner.temp }}/yavo-cache
-        run: cargo test --manifest-path compiler/Cargo.toml --locked --offline --release --test borrow_provenance --test mutref_returns --test index_assignment --test generic_instances
       - name: Compile starter-guide examples and ownership diagnostics
         if: needs.plan.outputs.tier == 'full' && matrix.suite == 'full'
         env:
@@ -326,6 +338,9 @@ jobs:
       - name: Check system interfaces with required ASan and UBSan
         if: needs.plan.outputs.tier == 'full' && (runner.os == 'Linux')
         run: python3 tools/ci/system_sanitize.py --bootstrap-output compiler/target/ci/selfhost
+      - name: Attest the completed Core run and its frozen reference inputs
+        if: needs.plan.outputs.tier == 'core'
+        run: ${{ matrix.python }} tools/ci/core_environment.py after
       - name: Package application evidence with adversarial filenames
         if: needs.plan.outputs.tier == 'full' && (always())
         run: ${{ matrix.python }} tools/ci/package_test_summary.py
@@ -400,6 +415,78 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+
+  # These VMs keep the historical live differential and Rust regressions. The
+  # independently provisioned Native Core job above has no dependency on them.
+  rust-reference:
+    needs: plan
+    if: needs.plan.outputs.tier == 'core'
+    name: Rust reference ${{ matrix.platform }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: Linux x86_64
+            runner: ubuntu-24.04
+            python: python3
+            machine: x86_64
+            stage0: yavo
+          - platform: Windows x86_64
+            runner: windows-2025
+            python: python
+            machine: AMD64
+            stage0: yavo.exe
+          - platform: macOS arm64
+            runner: macos-15
+            python: python3
+            machine: arm64
+            stage0: yavo
+    env:
+      YAVO_CI_MACHINE: ${{ matrix.machine }}
+    steps:
+      - name: Preserve frozen input bytes on checkout
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Restore the locked Zig toolchain
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: ${{ runner.temp }}/yavo-home/toolchains
+          key: yavo-zig-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('compiler/toolchain.lock') }}
+      - name: Build the frozen Rust reference and install Zig
+        env:
+          YAVO_HOME: ${{ runner.temp }}/yavo-home
+          YAVO_CACHE_DIR: ${{ runner.temp }}/yavo-cache
+        run: ${{ matrix.python }} tools/ci/run.py setup
+      - name: Check blocker analysis and borrow regressions
+        env:
+          YAVO_HOME: ${{ runner.temp }}/yavo-home
+          YAVO_CACHE_DIR: ${{ runner.temp }}/yavo-cache
+        run: cargo test --manifest-path compiler/Cargo.toml --locked --offline --release --test subset_features --test borrow_provenance --test mutref_returns --test index_assignment --test generic_instances
+      - name: Compare selected Core fixtures with the live Rust reference
+        env:
+          YAVO_HOME: ${{ runner.temp }}/yavo-home
+          YAVO_CACHE_DIR: ${{ runner.temp }}/yavo-cache
+        run: ${{ matrix.python }} selfhost/bootstrap.py --tier core --baseline ${{ needs.plan.outputs.baseline }} --stage0 compiler/target/release/${{ matrix.stage0 }}
+      - name: Sweep and calibrate the original corpus against the live Rust reference
+        env:
+          YAVO_HOME: ${{ runner.temp }}/yavo-home
+          YAVO_CACHE_DIR: ${{ runner.temp }}/yavo-cache
+        run: ${{ matrix.python }} tools/ci/subset_core.py --bootstrap-output compiler/target/ci/selfhost
+      - name: Preserve the live comparison and corpus receipts
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: rust-reference-${{ matrix.runner }}-${{ github.sha }}
+          path: |
+            compiler/target/ci/results.json
+            compiler/target/ci/selfhost/*.json
+          if-no-files-found: warn
+          retention-days: 14
 
   agent-eval-preparation:
     needs: plan

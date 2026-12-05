@@ -29,7 +29,7 @@ constructor_wrong_nominal recursive_struct_direct owned_use_after_move owned_fie
 owned_parameter_move owned_push_alias owned_branch_move_use owned_loop_move
 unsupported_generic unsupported_enum_payload unsupported_optional_match
 unsupported_result_vec_element unsupported_optional_field tuple43_pair_vec
-tuple43_pair_len sort45_unknown_name
+tuple43_pair_len sort45_unknown_name intkeys67_unsupported_bool_key_map
 """.split()
 
 

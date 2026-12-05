@@ -60,20 +60,7 @@ def validate_manifest(path):
     return cases
 
 
-def check_case(case, index, stage0, selfhost, work, environment, result):
-    source = (TESTS / case["file"]).resolve()
-    directory = work / ("case-%02d" % index)
-    directory.mkdir()
-    result.update(id=case["id"], file=case["file"], source=identity(source), reason=case["reason"],
-                  expected_stdout=case["stdout"], expected_stderr=case["stderr"],
-                  stage0_build_error=case["stage0_build_error"], commands={}, selfhost_runs={})
-    require(result["source"]["sha256"] == case["source_sha256"], case["id"] + ": source SHA changed")
-
-    def run(step, argv, timeout=30):
-        execution = bootstrap.run(argv, directory / step, environment, timeout=timeout)
-        result["commands"][step] = execution["record"]
-        return execution
-
+def check_reference(stage0, source, directory, case, run, result):
     checked = run("stage0-check", [stage0, "check", source])
     require(bootstrap.succeeded(checked), "reference frontend check failed")
     reference_c = directory / "stage0.c"
@@ -107,6 +94,23 @@ def check_case(case, index, stage0, selfhost, work, environment, result):
             (not reference_binary.exists() or output_bytes == 0),
             "reference build did not fail at the declared generated-C collision")
 
+
+def check_case(case, index, stage0, selfhost, work, environment, result):
+    source = (TESTS / case["file"]).resolve()
+    directory = work / ("case-%02d" % index)
+    directory.mkdir()
+    result.update(id=case["id"], file=case["file"], source=identity(source), reason=case["reason"],
+                  expected_stdout=case["stdout"], expected_stderr=case["stderr"],
+                  stage0_build_error=case["stage0_build_error"], commands={}, selfhost_runs={})
+    require(result["source"]["sha256"] == case["source_sha256"], case["id"] + ": source SHA changed")
+
+    def run(step, argv, timeout=30):
+        execution = bootstrap.run(argv, directory / step, environment, timeout=timeout)
+        result["commands"][step] = execution["record"]
+        return execution
+
+    if stage0 is not None:
+        check_reference(stage0, source, directory, case, run, result)
     checked = run("selfhost-check", [selfhost, "check", source])
     require(bootstrap.succeeded(checked), "selfhost frontend check failed")
     selfhost_c = directory / "selfhost.c"
@@ -132,19 +136,25 @@ def check_case(case, index, stage0, selfhost, work, environment, result):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--stage0", type=Path, required=True)
+    reference = parser.add_mutually_exclusive_group(required=True)
+    reference.add_argument("--stage0", type=Path, help="also reproduce the frozen reference backend failure")
+    reference.add_argument("--selfhost-only", action="store_true", help="check the independent program outputs")
     parser.add_argument("--selfhost", type=Path, required=True)
     parser.add_argument("--json", type=Path, required=True)
     parser.add_argument("--manifest", type=Path, default=TESTS / "reference-backend-gaps.json")
     args = parser.parse_args()
     report_path = args.json.resolve()
-    stage0, selfhost, manifest = args.stage0.resolve(), args.selfhost.resolve(), args.manifest.resolve()
-    inputs = {"stage0": stage0, "selfhost": selfhost, "manifest": manifest,
+    stage0 = args.stage0.resolve() if args.stage0 else None
+    selfhost, manifest = args.selfhost.resolve(), args.manifest.resolve()
+    inputs = {"selfhost": selfhost, "manifest": manifest,
               "runner": Path(__file__).resolve(), "bootstrap": bootstrap.SELFHOST / "bootstrap.py",
               "runtime": bootstrap.COMPILER / "runtime/yavo_rt.h", "toolchain": bootstrap.COMPILER / "toolchain.lock"}
+    if stage0 is not None:
+        inputs["stage0"] = stage0
     if report_path in inputs.values() or report_path.is_relative_to(TESTS.resolve()):
         parser.error("report path must not overwrite acceptance inputs or test sources")
     report = {"schema": "yavo-reference-backend-gap-results/1", "status": "running", "passed": False,
+              "reference_mode": "live-stage0" if stage0 else "frozen-fixtures",
               "inputs": {}, "cases": [], "failures": []}
     try:
         # Validate every source before launching any compiler, including when a

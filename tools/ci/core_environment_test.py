@@ -1,0 +1,61 @@
+#!/usr/bin/env python3
+"""Negative controls for the preinstalled-host-tools and accidental-stage0 checks."""
+import json
+import os
+from pathlib import Path
+import tempfile
+import unittest
+
+import core_environment as core
+
+
+class CoreEnvironmentTests(unittest.TestCase):
+    def test_real_tool_lookup_and_scrub(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            rust = root / "toolchain"
+            rust.mkdir()
+            for name in core.seed.RUST_TOOLS:
+                exe = rust / (name + (".exe" if os.name == "nt" else ""))
+                exe.write_bytes(b"")
+                exe.chmod(0o755)
+            base = {"PATH": os.pathsep.join([str(rust), str(root)]), "RUSTC": str(exe)}
+            with self.assertRaisesRegex(ValueError, "Core PATH"):
+                core.inspect(root, base)
+            clean, _ = core.seed.rust_free_environment(base)
+            self.assertTrue(all(p is None for p in core.inspect(root, clean)["command_lookup"].values()))
+
+    def test_relative_tool_directory_is_not_a_stable_environment(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for entry in ("", ".", "relative/bin"):
+                with self.assertRaisesRegex(ValueError, "relative"):
+                    core.inspect(root, {"PATH": os.pathsep.join([str(root), entry])})
+
+    def test_default_stage0_paths_even_off_path(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for name in ("debug/yavo", "release/yavo.exe", "host/release/yavo"):
+                path = root / "compiler/target" / name
+                path.parent.mkdir(parents=True)
+                path.touch()
+                with self.assertRaisesRegex(ValueError, "stage0 binary"):
+                    core.inspect(root, {"PATH": str(root)})
+                path.unlink()
+
+    def test_live_receipt_cannot_attest_frozen_core(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "receipt.json"
+            receipt = {"status": "passed", "validation_tier": "core",
+                       "reference_mode": "frozen-fixtures", "inputs": {},
+                       "passed": 2, "total": 2, "checks_passed": 1, "cases": [{"id": "a"}, {"id": "b"}]}
+            path.write_text(json.dumps(receipt), encoding="utf-8")
+            core.check_receipt(path)
+            for changes in ({"inputs": {"stage0": {}}}, {"reference_mode": "live-stage0"}, {"status": "failed"}):
+                path.write_text(json.dumps({**receipt, **changes}), encoding="utf-8")
+                with self.assertRaises(ValueError):
+                    core.check_receipt(path)
+
+
+if __name__ == "__main__":
+    unittest.main()

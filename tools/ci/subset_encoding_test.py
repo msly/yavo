@@ -89,6 +89,47 @@ class SubsetEncodingTests(unittest.TestCase):
             for argv in (first, second, third):
                 self.assertEqual(argv[argv.index("--selfhost") + 1], compiler)
 
+    def test_frozen_receipt_selects_only_fixture_checks(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory)
+            stage2 = output / "stages/stage2" / ("yavo-selfhost.exe" if sys.platform == "win32" else "yavo-selfhost")
+            stage2.parent.mkdir(parents=True)
+            stage2.write_bytes(b"stage2 identity")
+            receipt = {"status": "passed", "work": str(output), "validation_tier": "core",
+                       "reference_mode": "frozen-fixtures", "inputs": {},
+                       "stages": {"stage2_sha256": core.producer.digest(stage2)}}
+            utf8_json(output / "receipt.json", receipt)
+            with patch.object(sys, "argv", ["subset_core", "--bootstrap-output", str(output)]), \
+                    patch.object(core.subprocess, "call", return_value=0) as call:
+                self.assertEqual(core.main(), 0)
+                cmds = [c.args[0] for c in call.call_args_list]
+                self.assertEqual([Path(c[1]).name for c in cmds], ["frozen_core.py", "reference_backend_gaps.py"])
+                self.assertIn("--selfhost-only", cmds[-1])
+                self.assertTrue(all("--stage0" not in c and "--analyzer" not in c for c in cmds))
+                stage2.write_bytes(b"swapped")
+                with self.assertRaisesRegex(ValueError, "actual stage2"):
+                    core.main()
+            for bad in ({**receipt, "inputs": {"stage0": {}}}, {**receipt, "validation_tier": "full"},
+                        {**receipt, "reference_mode": "live-stage0"}, {**receipt, "reference_mode": "other"}):
+                with self.assertRaises(ValueError):
+                    core.producer.reference_mode(bad)
+
+    def test_frozen_corpus_detects_loss_of_acceptance_and_wrong_rejections(self):
+        with patch.object(sys, "path", [str(ROOT / "selfhost"), *sys.path]):
+            frozen = load("frozen_core_controls", "selfhost/frozen_core.py")
+        for code, diagnostic, expected, matches in (
+                (0, None, True, True), (1, "E0010", False, True),
+                (0, None, False, False), (1, "U0001", True, False),
+                (1, None, False, False), (2, "E0010", False, False),
+                (None, None, False, False), (-9, None, False, False)):
+            with self.subTest(exit=code, diagnostic=diagnostic, expected=expected):
+                self.assertEqual(frozen.matches({"exit": code, "code": diagnostic}, expected), matches)
+        with tempfile.TemporaryDirectory() as tmp:
+            changed = Path(tmp) / "originals.json"
+            changed.write_text('{"files":[]}', encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "inventory changed"):
+                frozen.check_originals(Path("no-compiler-needed"), changed)
+
     def test_actual_subprocess_utf8_diagnostics_and_json_survive_ansi_default(self):
         with tempfile.TemporaryDirectory() as directory:
             work = Path(directory) / "目录 with space"

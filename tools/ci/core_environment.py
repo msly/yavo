@@ -1,0 +1,94 @@
+#!/usr/bin/env python3
+"""Prepare a hosted Core job and attest its actual environment in subsequent steps."""
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import platform
+import shutil
+import sys
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "tools/seed"))
+import seed
+
+
+def inspect(root, environment):
+    path_key = next(key for key in environment if key.upper() == "PATH")
+    entries = environment[path_key].split(os.pathsep)
+    if any(not Path(entry).is_absolute() for entry in entries):
+        raise ValueError("relative entry in Core PATH can resolve differently in a child working directory")
+    found = {name: shutil.which(name, path=environment[path_key])
+             for name in (*seed.RUST_TOOLS, "yavo")}
+    if any(found.values()):
+        raise ValueError("Rust or an external yavo is on the Core PATH: " + str(found))
+    configured = [name for name in ("RUSTC", "RUSTUP_HOME", "CARGO_HOME", "RUSTUP_TOOLCHAIN", "CARGO_TARGET_DIR")
+                  if environment.get(name)]
+    if configured:
+        raise ValueError("Rust configuration still active: " + ", ".join(configured))
+    target = root / "compiler/target"
+    candidates = [target / profile / name for profile in ("debug", "release")
+                  for name in ("yavo", "yavo.exe")]
+    candidates.extend(p for profile in ("debug", "release") for name in ("yavo", "yavo.exe")
+                      for p in target.glob("*/" + profile + "/" + name))
+    for path in candidates:
+        if path.exists():
+            raise ValueError("a stage0 binary is present: " + str(path))
+    return {"command_lookup": found, "stage0_paths_checked": [str(p.relative_to(root)) for p in candidates]}
+
+
+def check_receipt(path):
+    raw = path.read_bytes()
+    receipt = json.loads(raw)
+    if (receipt["status"] != "passed" or receipt["validation_tier"] != "core" or
+            receipt.get("reference_mode") != "frozen-fixtures" or "stage0" in receipt["inputs"]):
+        raise ValueError("expected a successful frozen-fixture Core receipt without a stage0 input")
+    ids = sorted(case["id"] for case in receipt["cases"])
+    selection = hashlib.sha256("\n".join(ids).encode("utf-8")).hexdigest()
+    return {"reference_mode": receipt["reference_mode"], "receipt_sha256": hashlib.sha256(raw).hexdigest(),
+            "case_ids_sha256": selection, "cases_passed": receipt["passed"], "cases_total": receipt["total"],
+            "checks_passed": receipt["checks_passed"]}
+
+
+def prepare():
+    base = dict(os.environ)
+    path_key = next(key for key in base if key.upper() == "PATH")
+    entries = base[path_key].split(os.pathsep)
+    if os.name == "nt":
+        entries = [entry.strip('"') for entry in entries]
+    base[path_key] = os.pathsep.join(entry for entry in entries if Path(entry).is_absolute())
+    clean, removal = seed.rust_free_environment(base)
+    # GITHUB_ENV is applied by the runner to *later* steps. 'before' checks that
+    # those steps actually observe the scrubbed environment on this OS.
+    inspect(ROOT, clean)
+    with Path(base["GITHUB_ENV"]).open("a", encoding="utf-8", newline="\n") as out:
+        out.write("PATH=" + clean[path_key] + "\n")
+        for key in base.keys() - clean.keys():
+            out.write(key + "=\n")
+    print(json.dumps({"removed_path_entries": removal["removed_path_entries"]}))
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("phase", choices=("prepare", "before", "after"))
+    args = parser.parse_args()
+    if args.phase == "prepare":
+        prepare()
+        return
+    expected = os.environ.get("YAVO_CI_MACHINE")
+    if expected and platform.machine() != expected:
+        raise ValueError("runner architecture differs from the named Core matrix entry")
+    evidence = inspect(ROOT, os.environ)
+    ci = ROOT / "compiler/target/ci"
+    if args.phase == "after":
+        evidence.update(check_receipt(ci / "selfhost/receipt.json"))
+    evidence.update(phase=args.phase, host=platform.machine(), platform=sys.platform)
+    ci.mkdir(parents=True, exist_ok=True)
+    (ci / ("core-environment-" + args.phase + ".json")).write_text(
+        json.dumps(evidence, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps(evidence))
+
+
+if __name__ == "__main__":
+    main()

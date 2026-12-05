@@ -82,6 +82,17 @@ def installed_zig(version):
     return (home / "toolchains" / ("zig-" + host_key() + "-" + version) / ("zig" + EXE)).resolve()
 
 
+def reference_mode(receipt):
+    # Earlier receipts always bound a live reference executable.
+    mode = receipt.get("reference_mode", "live-stage0")
+    has_stage0 = "stage0" in receipt["inputs"]
+    if mode == "live-stage0" and has_stage0:
+        return mode
+    if mode == "frozen-fixtures" and not has_stage0 and receipt.get("validation_tier") == "core":
+        return mode
+    raise ValueError("inconsistent bootstrap reference mode and inputs")
+
+
 def bootstrap_drivers(path, bound):
     receipt_path = path.resolve()
     if receipt_path.is_dir():
@@ -112,7 +123,11 @@ def bootstrap_drivers(path, bound):
             if digest(source) != part["sha256"]:
                 raise ValueError("bootstrap compiler source changed: " + str(source))
             bind(bound, source)
-    for name in ("stage0", "zig", "subset_compiler"):
+    mode = reference_mode(receipt)
+    executables = ["zig", "subset_compiler"]
+    if mode == "live-stage0":
+        executables.append("stage0")
+    for name in executables:
         source = Path(inputs[name]["path"])
         if digest(source) != inputs[name]["sha256"]:
             raise ValueError("bootstrap executable identity changed: " + name)
@@ -131,7 +146,7 @@ def bootstrap_drivers(path, bound):
     bind(bound, fixed_c)
     return [("stage1", Path(inputs["subset_compiler"]["path"])), ("stage2", stage2)], {
         "receipt": str(receipt_path), "receipt_sha256": digest(receipt_path),
-        "bundle": bundle, "fixed_c": str(fixed_c), "zig": inputs["zig"],
+        "bundle": bundle, "fixed_c": str(fixed_c), "zig": inputs["zig"], "reference_mode": mode,
     }
 
 

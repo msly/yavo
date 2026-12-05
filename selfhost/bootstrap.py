@@ -6,8 +6,9 @@ files to stage1; no Rust runs in this chain. stage1 compiles the same files to
 stage2 C, stage2 compiles them again to stage3 C, and the two generated C files must
 be byte-identical. Python only copies the listed source files into the run
 directory and orchestrates commands; module loading, parsing, checking and C
-generation happen in the Yavo binaries. The frozen Rust stage0 is used separately,
-only as the behavioral reference for fixtures and applications.
+generation happen in the Yavo binaries. Core validates the resulting compilers
+against the committed fixture expectations. Full, or an explicit --stage0, also
+compares against the frozen Rust reference compiler.
 """
 from __future__ import annotations
 
@@ -33,9 +34,9 @@ SELFHOST = ROOT / "selfhost"
 COMPILER = ROOT / "compiler"
 SEED_C = SELFHOST / "seed" / "yavo-selfhost.c"
 EXE = ".exe" if os.name == "nt" else ""
-PANIC = re.compile(rb"yavo panic \[(P-[A-Z-]+)\]")
+PANIC = re.compile(rb"^yavo panic \[(P-[A-Z-]+)\]", re.MULTILINE)
 DIAGNOSTIC = re.compile(rb"\b([EU][0-9]{4})\b")
-LOCATION = re.compile(rb":[1-9][0-9]*:[1-9][0-9]*:")
+PRIMARY = re.compile(rb"[^\r\n]+?:([1-9][0-9]*):([1-9][0-9]*): ([EU][0-9]{4}): ([^\r\n]+)\r?\n?")
 # The compiler is a module program whose entry is main.yv; these are the files it
 # loads through `use`. The lexer unit's entry is lexer_test.yv. Both are copied
 # byte for byte into one run directory and built from their entry files.
@@ -80,6 +81,86 @@ def codes(result):
 
 def succeeded(result):
     return result["record"]["exit_code"] == 0 and not result["record"]["timed_out"]
+
+
+def validate_expectation(case):
+    kind = case["kind"]
+    if kind in ("run", "panic"):
+        if not isinstance(case.get("stdout"), str) or not isinstance(case.get("stderr", ""), str):
+            raise ValueError("executable fixtures must declare stdout and use string stderr")
+        if kind == "panic":
+            category = case.get("panic")
+            if not isinstance(category, str) or not re.fullmatch(r"P-[A-Z-]+", category):
+                raise ValueError("panic fixtures must name a panic category")
+        return
+    if kind not in ("reject", "unsupported", "shared_unsupported"):
+        raise ValueError("invalid fixture kind")
+    diagnostic = case.get("diagnostic")
+    if not isinstance(diagnostic, str) or not re.fullmatch(r"[EU][0-9]{4}", diagnostic):
+        raise ValueError("rejected fixtures must declare their diagnostic code")
+    if kind in ("unsupported", "shared_unsupported") and diagnostic != "U0001":
+        raise ValueError("unsupported fixtures must require U0001")
+    if "message" in case and not isinstance(case["message"], str):
+        raise ValueError("expected diagnostic message must be a string")
+    if "diagnostic_at" in case:
+        location = case["diagnostic_at"]
+        if (not isinstance(location, list) or len(location) != 2
+                or any(type(n) is not int or n < 1 for n in location)):
+            raise ValueError("diagnostic_at must contain a positive line and column")
+
+
+def fixture_check_matches(case, result):
+    if result["record"]["timed_out"] or result["stdout"]:
+        return False
+    if case["kind"] in ("run", "panic"):
+        return result["record"]["exit_code"] == 0 and not result["stderr"]
+    primary = PRIMARY.fullmatch(result["stderr"])
+    if result["record"]["exit_code"] != 1 or not primary:
+        return False
+    line, column, code, message = primary.groups()
+    return (code.decode("ascii") == case["diagnostic"]
+            and ("diagnostic_at" not in case or [int(line), int(column)] == case["diagnostic_at"])
+            and case.get("message", "").encode("utf-8") in message)
+
+
+def fixture_execution_matches(case, result):
+    if result["record"]["timed_out"] or result["stdout"] != case["stdout"].encode("utf-8"):
+        return False
+    if case["kind"] == "panic":
+        panic = PANIC.search(result["stderr"])
+        return (result["record"]["exit_code"] == 101 and panic is not None
+                and panic[1].decode("ascii") == case["panic"])
+    return (result["record"]["exit_code"] == 0
+            and result["stderr"] == case.get("stderr", "").encode("utf-8"))
+
+
+def run_fixture_mode(case, mode, source, c_file, directory, stage0, zig, command):
+    result = {"mode": mode, "passed": True}
+    products = ["candidate"] if stage0 is None else ["reference", "candidate"]
+    for producer in products:
+        label = f"{case['id']}-{mode}-{producer}"
+        executable = directory / (producer + "-" + mode + EXE)
+        if producer == "reference":
+            flags = ["--release"] if mode == "release" else []
+            argv = [stage0, "build", source, *flags, "-o", executable]
+        else:
+            argv = [zig, "cc", *CC_FLAGS[mode], "-I", COMPILER / "runtime", c_file, "-o", executable]
+        built = command(label + "-build", argv)
+        result[producer + "_build"] = built["record"]
+        if not succeeded(built) or not executable.is_file():
+            result["passed"] = False
+            continue
+        execution_cwd = None
+        if case.get("isolated_cwd", False):
+            execution_cwd = directory / (producer + "-" + mode + "-cwd")
+            execution_cwd.mkdir(exist_ok=False)
+        executed = command(label + "-run", [executable], timeout=10, cwd=execution_cwd,
+                           environment_delta=case.get("environment"))
+        result[producer + "_run"] = executed["record"]
+        result[producer + "_sha256"] = digest(executable)
+        if not fixture_execution_matches(case, executed):
+            result["passed"] = False
+    return result
 
 
 def fixture_environment(case, environment):
@@ -208,9 +289,10 @@ def prefix_path(case):
     return source
 
 
-def validate_cases():
-    path = SELFHOST / "tests/cases.json"
-    manifest = json.loads(path.read_text(encoding="utf-8"))
+def validate_cases(manifest_bytes=None):
+    if manifest_bytes is None:
+        manifest_bytes = (SELFHOST / "tests/cases.json").read_bytes()
+    manifest = json.loads(manifest_bytes)
     if manifest["schema"] != "yavo-selfhost-cases/1":
         raise ValueError("unknown selfhost fixture schema")
     ids = set()
@@ -218,8 +300,7 @@ def validate_cases():
         if not re.fullmatch(r"[a-z][a-z0-9_]*", case["id"]) or case["id"] in ids:
             raise ValueError("invalid or duplicate fixture ID")
         ids.add(case["id"])
-        if case["kind"] not in ("run", "panic", "reject", "unsupported", "shared_unsupported"):
-            raise ValueError("invalid fixture kind")
+        validate_expectation(case)
         if ("environment" in case or "isolated_cwd" in case) and case["kind"] not in ("run", "panic"):
             raise ValueError("fixture execution options are only valid for run or panic cases")
         fixture_environment(case, {})
@@ -229,8 +310,8 @@ def validate_cases():
             raise ValueError("fixture path escapes selfhost/tests")
         if not source.is_file():
             raise ValueError("missing fixture source: " + str(source))
-        if case["kind"] == "shared_unsupported" and case.get("diagnostic") != "U0001":
-            raise ValueError("shared unsupported fixtures must require U0001 on both compilers")
+        if "source_sha256" in case and digest(source) != case["source_sha256"]:
+            raise ValueError("fixture source differs from frozen SHA-256: " + case["file"])
         if "source_prefix" in case:
             if case["kind"] != "run" or "example" in case:
                 raise ValueError("source-prefix cases must be standalone run fixtures")
@@ -246,7 +327,8 @@ def validate_cases():
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--stage0", type=Path, default=COMPILER / ("target/release/yavo" + EXE))
+    parser.add_argument("--stage0", type=Path,
+                        help="also run live Rust differential checks; Full defaults to compiler/target/release/yavo")
     parser.add_argument("--zig", type=Path)
     parser.add_argument("--seed-compiler", type=Path,
                         help="start from this existing Yavo compiler instead of building the committed C seed "
@@ -259,7 +341,11 @@ def main():
     output = args.output.resolve()
     output.mkdir(parents=True, exist_ok=True)
     work = Path(tempfile.mkdtemp(prefix="run-", dir=output))
-    stage0 = args.stage0.resolve()
+    stage0 = args.stage0
+    if stage0 is None and args.tier == "full":
+        stage0 = COMPILER / ("target/release/yavo" + EXE)
+    if stage0 is not None:
+        stage0 = stage0.resolve()
     environment = dict(os.environ, YAVO_NO_CACHE="1", YAVO_ALLOC_CHECK="1")
     for key in ("YAVO_CC", "YAVO_CACHE_TRACE", "YAVO_UPDATE_BASELINE", "YAVO_BATCH49_ABSENT_75bcac8f"):
         environment.pop(key, None)
@@ -269,6 +355,7 @@ def main():
               "scope": "bootstrap-subset compiler written in Yavo; stage1 -> stage2 -> stage3 fixed point",
               "host": {"platform": platform.platform(), "machine": platform.machine()},
               "validation_tier": args.tier,
+              "reference_mode": "frozen-fixtures" if stage0 is None else "live-stage0",
               "work": str(work), "checks": [], "cases": []}
 
     def checkpoint():
@@ -293,20 +380,20 @@ def main():
 
     checkpoint()
     try:
-        cases = validate_cases()
+        manifest_bytes = (SELFHOST / "tests/cases.json").read_bytes()
+        cases = validate_cases(manifest_bytes)
         if args.tier == "core":
             from core_cases import select
             cases, report["case_selection"] = select(cases, args.baseline)
         zig, version = locked_zig(args.zig)
         report["inputs"] = {
-            "stage0": {"path": str(stage0), "sha256": digest(stage0)},
             "seed": {"path": str(SEED_C), "sha256": digest(SEED_C)},
             "zig": {"path": str(zig), "sha256": digest(zig), "expected_version": version},
             "runtime_sha256": digest(COMPILER / "runtime/yavo_rt.h"),
             "runtime_generator_sha256": digest(SELFHOST / "embed_runtime.py"),
             "toolchain_lock_sha256": digest(COMPILER / "toolchain.lock"),
             "harness_sha256": digest(Path(__file__)),
-            "manifest_sha256": digest(SELFHOST / "tests/cases.json"),
+            "manifest_sha256": hashlib.sha256(manifest_bytes).hexdigest(),
             "validation_policy_sha256": digest(ROOT / "tools/ci/validation-policy.json"),
             "core_selector_sha256": digest(SELFHOST / "core_cases.py"),
             "yavo_sources": {str(path.relative_to(ROOT)): digest(path)
@@ -328,6 +415,8 @@ def main():
             "csv_check_application": application_module("csv_application").inputs(),
             "dep_index_application": application_module("dep_application").inputs(),
         }
+        if stage0 is not None:
+            report["inputs"]["stage0"] = {"path": str(stage0), "sha256": digest(stage0)}
         embedded = command("embedded-runtime-freshness", [sys.executable, SELFHOST / "embed_runtime.py", "--check"])
         check("embedded_runtime_freshness", succeeded(embedded), command=embedded["record"])
         if not report["checks"][-1]["passed"]:
@@ -496,9 +585,21 @@ def main():
                     "file": case["file"], "source_sha256": digest(source)}
             if prefix_record is not None:
                 item["source_prefix"] = prefix_record
-            oracle = command(name + "-reference-check", [stage0, "check", source, "--json"])
+            reference_matches = True
+            if stage0 is not None:
+                oracle = command(name + "-reference-check", [stage0, "check", source, "--json"])
+                item["reference_check"] = oracle["record"]
+                if kind in ("reject", "shared_unsupported"):
+                    reference_matches = oracle["record"]["exit_code"] == 1 and not oracle["record"]["timed_out"]
+                    if kind == "shared_unsupported":
+                        reference_matches = reference_matches and codes(oracle) == ["U0001"]
+                else:
+                    reference_matches = succeeded(oracle)
+                if kind in ("reject", "unsupported", "shared_unsupported"):
+                    item["reference_diagnostics"] = codes(oracle)
             checked = command(name + "-subset-check", [binary, "check", source], frontend=True, timeout=15)
-            item.update(reference_check=oracle["record"], subset_check=checked["record"])
+            item["subset_check"] = checked["record"]
+            check_matches = fixture_check_matches(case, checked)
             # stage2 is the compiler that compiled itself; it must agree with stage1 exactly.
             stage2_agrees = False
             if stage2 is not None:
@@ -508,9 +609,6 @@ def main():
                 item["stage2_check"] = again["record"]
             if kind in ("reject", "unsupported", "shared_unsupported"):
                 diagnostic_codes = codes(checked)
-                expected_code = case.get("diagnostic")
-                wanted_code = expected_code in diagnostic_codes if expected_code else (
-                    any(code.startswith("E") for code in diagnostic_codes) and "U0001" not in diagnostic_codes)
                 target = directory / "rejected.c"
                 emitted = command(name + "-reject-new", [binary, "emit-c", source, "-o", target],
                                   frontend=True, timeout=15)
@@ -519,23 +617,11 @@ def main():
                 target.write_bytes(sentinel)
                 preserved = command(name + "-reject-existing", [binary, "emit-c", source, "-o", target],
                                     frontend=True, timeout=15)
-                rejected = lambda result: result["record"]["exit_code"] == 1 and not result["record"]["timed_out"]
-                oracle_matches = succeeded(oracle) if kind == "unsupported" else rejected(oracle)
-                if kind == "shared_unsupported":
-                    # Keep stage0's own unsupported boundaries distinct from legal inputs
-                    # that only the subset compiler has yet to implement.
-                    oracle_matches = rejected(oracle) and codes(oracle) == ["U0001"]
-                    wanted_code = diagnostic_codes == ["U0001"]
-                if case.get("message"):
-                    # Some rejections must also name the construct they refuse.
-                    wanted_code = wanted_code and case["message"].encode("utf-8") in checked["stderr"]
                 item.update(observed_diagnostics=diagnostic_codes,
-                            reference_diagnostics=codes(oracle),
                             emit_rejected_new=emitted["record"], emit_rejected_existing=preserved["record"],
                             no_output_created=no_new_file, existing_output_preserved=target.read_bytes() == sentinel)
-                item["passed"] = (stage2_agrees and oracle_matches and rejected(checked) and wanted_code
-                                  and bool(LOCATION.search(checked["stderr"]))
-                                  and checked["stdout"] == b"" and rejected(emitted) and rejected(preserved)
+                item["passed"] = (stage2_agrees and reference_matches and check_matches
+                                  and fixture_check_matches(case, emitted) and fixture_check_matches(case, preserved)
                                   and no_new_file and target.read_bytes() == sentinel)
             else:
                 c_file, repeated = directory / "program.c", directory / "repeat.c"
@@ -557,51 +643,11 @@ def main():
                             deterministic_c=deterministic, modes=[])
                 if c_file.exists():
                     item["generated_c_sha256"] = digest(c_file)
-                for mode in ("debug", "release"):
-                    if not (succeeded(oracle) and succeeded(checked) and deterministic):
-                        break
-                    reference = directory / ("reference-" + mode + EXE)
-                    candidate = directory / ("candidate-" + mode + EXE)
-                    flags = ["--release"] if mode == "release" else []
-                    reference_build = command(name + "-" + mode + "-reference-build",
-                                              [stage0, "build", source, *flags, "-o", reference])
-                    cc_flags = CC_FLAGS[mode]
-                    candidate_build = command(name + "-" + mode + "-candidate-build",
-                                              [zig, "cc", *cc_flags, "-I", COMPILER / "runtime",
-                                               c_file, "-o", candidate])
-                    result = {"mode": mode, "passed": False,
-                              "reference_build": reference_build["record"],
-                              "candidate_build": candidate_build["record"]}
-                    if succeeded(reference_build) and succeeded(candidate_build):
-                        executions = []
-                        for producer, executable in (("reference", reference), ("candidate", candidate)):
-                            execution_cwd = None
-                            if case.get("isolated_cwd", False):
-                                execution_cwd = directory / (producer + "-" + mode + "-cwd")
-                                execution_cwd.mkdir(exist_ok=False)
-                            executions.append(command(name + "-" + mode + "-" + producer + "-run",
-                                                      [executable], timeout=10, cwd=execution_cwd,
-                                                      environment_delta=case.get("environment")))
-                        reference_run, candidate_run = executions
-                        expected_out = case["stdout"].encode("utf-8")
-                        expected_exit = 101 if kind == "panic" else 0
-                        observed = []
-                        for executed in (reference_run, candidate_run):
-                            panic = PANIC.search(executed["stderr"])
-                            observation = {"exit_code": executed["record"]["exit_code"],
-                                           "stdout": bytes_record(executed["stdout"]),
-                                           "panic_category": panic[1].decode("ascii") if panic else None}
-                            wanted_stderr = (observation["panic_category"] == case["panic"] if kind == "panic"
-                                             else executed["stderr"] == case.get("stderr", "").encode("utf-8"))
-                            observed.append(executed["record"]["exit_code"] == expected_exit
-                                            and not executed["record"]["timed_out"]
-                                            and executed["stdout"] == expected_out and wanted_stderr)
-                        result.update(reference_run=reference_run["record"], candidate_run=candidate_run["record"],
-                                      passed=all(observed), reference_sha256=digest(reference),
-                                      candidate_sha256=digest(candidate))
-                    item["modes"].append(result)
-                item["passed"] = (succeeded(oracle) and succeeded(checked) and deterministic
-                                  and len(item["modes"]) == 2 and all(mode["passed"] for mode in item["modes"]))
+                if reference_matches and check_matches and deterministic:
+                    for mode in ("debug", "release"):
+                        item["modes"].append(run_fixture_mode(case, mode, source, c_file, directory,
+                                                              stage0, zig, command))
+                item["passed"] = (len(item["modes"]) == 2 and all(mode["passed"] for mode in item["modes"]))
             report["cases"].append(item)
             checkpoint()
             print(name + ": " + ("PASS" if item["passed"] else "FAIL"), flush=True)
@@ -708,7 +754,6 @@ def main():
 
         # A receipt must not attribute binaries to a source tree edited during the run.
         bound_paths = {
-            str(stage0): report["inputs"]["stage0"]["sha256"],
             str(SEED_C): report["inputs"]["seed"]["sha256"],
             str(zig): report["inputs"]["zig"]["sha256"],
             str(COMPILER / "runtime/yavo_rt.h"): report["inputs"]["runtime_sha256"],
@@ -735,6 +780,8 @@ def main():
             **report["inputs"]["csv_check_application"],
             **report["inputs"]["dep_index_application"],
         }
+        if stage0 is not None:
+            bound_paths[str(stage0)] = report["inputs"]["stage0"]["sha256"]
         changed = [name for name, expected in bound_paths.items()
                    if not Path(name).is_file() or digest(Path(name)) != expected]
         current_yavo_sources = {str(path.relative_to(ROOT)) for path in SELFHOST.glob("*.yv")}

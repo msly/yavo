@@ -2,9 +2,13 @@
 
 ## Current routing: Core / Full (batch 52)
 
-Every batch runs the three native fixed points, selected/changed semantic cases,
-original-corpus classification, the blocker-analysis contract and self-compilation
-measurements. Every fifth batch, a milestone, a release tag, or manual full adds
+Each Native Core job builds from the committed C seed with pinned Zig and
+checks the selected fixtures, the 622 original paths, the fixed point and the
+native CLI suites. On Linux, Windows and macOS the job verifies its PATH and
+the absence of a stage0 build before setup and after acceptance. The bootstrap
+receipt names the frozen-fixture oracle. Each platform also runs an independent
+Rust reference job with live fixture and corpus comparisons, analyzer calibration,
+and the existing borrow regressions. Every fifth batch, a milestone, a release tag, or manual full adds
 the retained full suites, product matrices, sanitizers and archive gates.
 validation_plan.py cannot downgrade required full validation. The policy is
 [validation-policy.json](validation-policy.json); details and commands are in
@@ -253,8 +257,8 @@ must emit identical C for the parent. The receipt is packaged as
 `selfhost-process.tar.gz`. [Contract](../../selfhost/tests/process87/CONTRACT.md).
 
 Since this batch, `selfhost/bootstrap.py` builds stage1 with the committed C seed.
-The frozen stage0 is still built in the Native jobs, but only as the reference for
-fixtures and applications.
+Phase B batch 32 moves the live Core comparisons to separate Rust reference
+jobs. Full Native jobs retain stage0 for fixture and application comparisons.
 
 ## Help, version and toolchain status (phase B batch 27, cliinfo86)
 

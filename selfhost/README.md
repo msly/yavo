@@ -4,10 +4,14 @@ This directory implements the [self-hosting roadmap](../docs/self-hosting.md).
 It contains a compiler written in Yavo: source is tokenized, parsed into an
 AST, checked, and lowered to C17. The [Rust-free seed route](seed/README.md)
 builds it from committed C and pinned Zig. The bootstrap validator also keeps
-the frozen Rust stage0 as a separate reference for fixtures. The C seed builds stage1; stage1
+the frozen Rust stage0 for opt-in differential and Full runs. The C seed builds stage1; stage1
 compiles the same files to stage2 C; stage2 compiles them again to stage3 C.
 Stage2/stage3 C and binaries are byte-identical. No selfhost stage delegates an
 input back to Rust.
+
+**Phase B batch 32, core91 (2026-12-05).** Core checks the selected fixtures
+and the original corpus using frozen expectations. Separate jobs retain the
+live Rust comparison on each host. [Local commands](#build-and-validate).
 
 **Phase B batch 31, allocations90 (2026-12-05).** The checked expression types,
 resolved calls and implicit cleanup sites feed a per-function allocation query.
@@ -138,25 +142,40 @@ user-function results remain part of the subset. SH-3 is still incomplete.
 
 ## Build and validate
 
-From the repository root, with Rust and the pinned Zig toolchain installed:
+From a Git checkout containing the baseline commit in `tools/ci/validation-policy.json`,
+run the daily Core gate with Python and the pinned Zig.
 
 ```sh
-cargo build --manifest-path compiler/Cargo.toml --locked --release
-python3 selfhost/embed_runtime.py --check
-python3 selfhost/bootstrap.py
+python3 tools/seed/seed.py install-zig
+python3 selfhost/bootstrap.py --tier core
+python3 tools/ci/subset_core.py --bootstrap-output compiler/target/ci/selfhost
 python3 tools/ci/selfhost_driver.py --bootstrap-output compiler/target/ci/selfhost
-python3 tools/ci/selfhost_digest.py --bootstrap-output compiler/target/ci/selfhost
-python3 tools/ci/selfhost_diagnostics.py --bootstrap-output compiler/target/ci/selfhost
-python3 tools/ci/selfhost_errors.py --bootstrap-output compiler/target/ci/selfhost
 ```
 
+Core reads expected diagnostics, stdout, stderr and panic categories from
+`tests/cases.json`. The stage2 sweep checks classifications for all entries in
+`tests/original-corpus.json` and frontend acceptance for each run and panic
+fixture. It also builds and executes both reference-backend gap programs against
+their independently specified outputs. The bootstrap receipt records
+`reference_mode: frozen-fixtures`.
+
+For the independent Rust comparison, build stage0 and pass its executable to
+the same Core runner. On Windows append `.exe` to the stage0 path.
+
+```sh
+cargo build --manifest-path compiler/Cargo.toml --release --locked --offline
+python3 selfhost/bootstrap.py --tier core --stage0 compiler/target/release/yavo --output compiler/target/ci/reference-core
+python3 tools/ci/subset_core.py --bootstrap-output compiler/target/ci/reference-core
+```
+
+Full continues to run the complete inventory and the live Rust comparisons.
+Its receipt also qualifies the extended digest and standard-error suites.
 The standard-error gate runs six products from actual stage0/stage1/stage2.
 Linux CI additionally passes `--sanitizers required`; other native platforms
 retain `--sanitizers off`. Candidate/reference-only runs are preliminary.
 
-The compiler has ten Yavo modules: entry `main.yv`, plus `digest.yv`, `support.yv`,
-`lexer.yv`, `model.yv`, `parser.yv`, `types.yv`, `codegen.yv`, `driver.yv` and
-`runtime_source.yv`. It loads these through `use` and calls across files as
+The compiler entry is `main.yv`. The module list is maintained in
+`bootstrap.py` as `COMPILER_PARTS`. It loads these through `use` and calls across files as
 `module.f(...)`. `bootstrap.py` copies the complete `COMPILER_PARTS` unchanged
 into the run directory and gives each compiler only the entry file; concatenating
 the files is not the module build procedure. The separate lexer unit entry is
@@ -173,26 +192,21 @@ building stage1 and includes the generated module in the source identity checks.
 The resulting executable can build from any working directory without locating
 a runtime header in a repository or installation directory.
 
-`bootstrap.py` accepts `--stage0`, `--zig` and `--output`. Defaults use the
-Release compiler, the toolchain installation described by `compiler/toolchain.lock`,
-and `compiler/target/ci/selfhost/`. Windows executable suffixes and the configured
-`YAVO_HOME` are handled automatically. It uses Python's standard library.
+`bootstrap.py` accepts `--stage0`, `--zig` and `--output`. The default
+output directory is `compiler/target/ci/selfhost/`. Windows executable suffixes
+and the configured `YAVO_HOME` are handled automatically.
 
-Each run creates a fresh directory and:
+Each run creates a fresh directory and performs the following checks.
 
-1. verifies the runtime/version embedding, assembles the compiler and builds
-   stage1 with stage0;
-2. has stage1 check and emit its own source as `stage2.c`, builds stage2 with
-   the locked Zig (`-O2`, `YV_ALLOC_CHECK`), has stage2 emit `stage3.c`, and
-   requires byte-identical C and identical stage2/stage3 binaries;
-3. runs every fixture: stage1 and stage2 must report identical exit codes,
-   stdout and stderr, and emit byte-identical C; successful and panic
-   programs are compiled through stage0 and stage1 in Debug and Release and
-   must match fixed expected output, exit status or panic category;
-   invalid inputs must fail before creating or changing output, and
-   constructs outside the subset must report `U0001` (`shared_unsupported`
-   inputs must report only `U0001` in both compilers);
-4. checks the output guards and that no input changed during the run.
+1. Verify the embedded runtime and use the committed C seed and locked Zig to build stage1.
+2. Have stage1 check and compile its own sources, then have stage2 repeat the
+   build. Require byte-identical stage2 and stage3 C and native binaries.
+3. Exercise the selected fixtures with stage1 and stage2, comparing frontend
+   results and emitted C. Build runnable and panic fixtures in Debug and Release
+   and compare their executions with the manifest. Require rejected inputs to
+   fail before producing output. In live reference mode, also check the selected
+   sources with stage0 and run its accepted positive fixtures.
+4. Check output guards and verify that the recorded inputs remained unchanged.
 
 The runner clears `PATH` when executing Yavo-built compilers, retains complete
 commands/stdout/stderr, records source/bundle/runtime/compiler/toolchain hashes,
@@ -201,7 +215,7 @@ and writes `receipt.json` with `achieved: "self-hosted-fixed-point"` and
 Linux, Windows and macOS; a configured job is not itself a passing result.
 
 The separate [ordinary-driver gate](tests/driver49/README.md) runs its frozen
-contract against the Rust-built stage1 and the actual final stage2 from a
+contract against the seed-built stage1 and the actual final stage2 from a
 successful complete bootstrap. It distinguishes real locked-Zig builds from
 controlled native probes of backend arguments, streams, errors and cleanup.
 It also requires final stage2's ordinary `build` of the unchanged compiler
