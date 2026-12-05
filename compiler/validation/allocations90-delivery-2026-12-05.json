@@ -1,0 +1,466 @@
+{
+  "schema": "yavo-allocations90-delivery/1",
+  "date": "2026-12-05",
+  "baseline_commit": "271c9bb506806b96a5b64e63ef5ad6230012e58a",
+  "producer_commit": "81d957e63d9e98ff2ab3d89ea2b84f40f39c2d1d",
+  "seed": {
+    "c_bytes": 3635717,
+    "c_sha256": "fd26d1dba217c0f14dc98e128ed20191c8146afddd13a5af0958b41fbfef2567",
+    "runtime_sha256": "b70c28adcbffb01bb8f706df7174ddbf930a82b8ade3f94c1f657cda192429ec",
+    "release_binary_sha256": "6b7126ead273bcb42ab461030214cb9e7850c8b98fcacd6afe77c7dfa273ee2a",
+    "cold_current": true,
+    "checks": {
+      "c1_equals_c2": true,
+      "s1_equals_s2": true,
+      "s1_run_hello": true,
+      "driver_built_compiler_reproduces_c1": true
+    },
+    "rust_reachable_in_build": {
+      "cargo": null,
+      "rustc": null,
+      "rustup": null
+    }
+  },
+  "linux_core": {
+    "cases": [
+      87,
+      87
+    ],
+    "auxiliary_passed": 14,
+    "auxiliary_failed": 0,
+    "stage2_stage3_c": {
+      "bytes": 3638559,
+      "sha256": "a707c02623b930d56fef1bb381a4dba72db4ed79dc304792758567ef226eaf6a"
+    },
+    "stage2_stage3_binary_sha256": "fe517da28638c708f5ff36cceda25b3f067ba5595ab179ebbe7ceba160d7c0b0"
+  },
+  "linux_allocations": {
+    "reference_groups": 36,
+    "native_groups": {
+      "stage1": 37,
+      "stage2": 37
+    },
+    "cases": [
+      "calls/pure",
+      "calls/dispatch",
+      "calls/mixed",
+      "calls/left",
+      "calls/right",
+      "calls/pureCycle",
+      "calls/coldBranch",
+      "calls/ident",
+      "calls/ident.i64",
+      "calls/main",
+      "callee-versus-arguments",
+      "cleanup/discarded",
+      "cleanup/nested",
+      "cleanup/method",
+      "cleanup/Resource.cost",
+      "cleanup/partial",
+      "containers/heapSize",
+      "containers/heapPop",
+      "containers/heapPush",
+      "containers/heapDrop",
+      "containers/read",
+      "containers/add",
+      "sort-callback",
+      "spawn-unclaimed-drop",
+      "stdlib-scalar-ffi-and-owned-buffers",
+      "module/main",
+      "module/here",
+      "module/a/foo.f",
+      "module/b/foo.f",
+      "changed-module",
+      "missing-and-ambiguous",
+      "text-and-json-aliases",
+      "utf8-columns-and-crlf",
+      "usage",
+      "nonfatal-diagnostic",
+      "invalid-source",
+      "selfhost-only-standard-library"
+    ],
+    "formal_receipt_sha256": "6911196d55ae7196d77ba1ceac0f13d7402dc0d97bee22006bcddef2b308e3f6",
+    "immutable_dependency_snapshot": {
+      "passed": true,
+      "project_sha256": "0ac074a38e818f8ab75783ae8c2a9cbb4ca20f6fbea0c9355a4e59c18d70e99d",
+      "binary_sha256": "6b7126ead273bcb42ab461030214cb9e7850c8b98fcacd6afe77c7dfa273ee2a"
+    }
+  },
+  "allocation_differential": {
+    "reference_binary_sha256": "ae3e76483ab7b879c8e890243e0306c5e4f9c89655f25384d78c276996943306",
+    "original_paths": 622,
+    "entry_histogram": [
+      {
+        "exit": 0,
+        "status": "may_alloc",
+        "has_unknown": false,
+        "count": 302
+      },
+      {
+        "exit": 0,
+        "status": "no_alloc",
+        "has_unknown": false,
+        "count": 79
+      },
+      {
+        "exit": 1,
+        "status": null,
+        "has_unknown": null,
+        "count": 228
+      },
+      {
+        "exit": 0,
+        "status": "may_alloc",
+        "has_unknown": true,
+        "count": 13
+      }
+    ],
+    "entry_exit_schema_status_unknown_hash_differences": 0,
+    "common_reachable_effect_differences": 0,
+    "named_original_queries": 551,
+    "distinct_accepted_originals_by_content": 224,
+    "named_original_effect_differences": 0,
+    "operation_kind_name_multisets": {
+      "queries": 551,
+      "matching": 506,
+      "different": 45,
+      "scope": "Counts and labels of synthetic control transfers, implicit adapters and cleanup temporaries may differ. Numeric function IDs are local to one report."
+    },
+    "fixture_top_level_queries": 2027,
+    "jointly_accepted": 1987,
+    "root_effect_differences": 0,
+    "named_reachable_target_set_differences": 0,
+    "named_target_effect_differences": 0,
+    "previous_frontend_U0001_queries": 40,
+    "previous_frontend_U0001_files": 25,
+    "nested_sort_callback_sites": {
+      "path": "selfhost/tests/closures63/run_sort_nested.yv",
+      "frozen": [
+        {
+          "target": "closure.1",
+          "line": 4,
+          "column": 5,
+          "status": "may_alloc",
+          "has_unknown": false
+        },
+        {
+          "target": "closure.0",
+          "line": 6,
+          "column": 9,
+          "status": "no_alloc",
+          "has_unknown": false
+        }
+      ],
+      "ship": [
+        {
+          "target": "closure.0",
+          "line": 4,
+          "column": 5,
+          "status": "may_alloc",
+          "has_unknown": false
+        },
+        {
+          "target": "closure.1",
+          "line": 6,
+          "column": 9,
+          "status": "no_alloc",
+          "has_unknown": false
+        }
+      ]
+    },
+    "selection": "Originals use tests/original-corpus.json, with top-level functions in accepted originals de-duplicated by entry bytes. The wider fixture check selects top-level functions from selfhost/tests/**/*.yv and compares queries accepted by frozen Rust. Lifted closures have compiler-specific ordinal names."
+  },
+  "unchanged_paths": {
+    "emit_c": {
+      "programs": 622,
+      "accepted_by_old": 394,
+      "regression_count": 0,
+      "changed_rejection_count": 0,
+      "newly_accepted_count": 0
+    },
+    "subset": {
+      "sources": 622,
+      "stage0_accepted": {
+        "paths": 394,
+        "unique_entry_bytes": 224,
+        "unique_module_graphs": 224
+      },
+      "selfhost_accepted": {
+        "paths": 394,
+        "unique_entry_bytes": 224,
+        "unique_module_graphs": 224
+      },
+      "stage0_rejected": 228,
+      "blocked": {
+        "paths": 0,
+        "unique_entry_bytes": 0,
+        "unique_module_graphs": 0
+      },
+      "analysis_complete": 0,
+      "unresolved_semantics": 0,
+      "accepted_profile_false_positive_paths": 0
+    },
+    "calibration": {
+      "passed": 948,
+      "failed": 0,
+      "skipped": 3
+    },
+    "phase_c": {
+      "deliveries": 24,
+      "first_build": 24,
+      "fully_correct": 24,
+      "public": [
+        48,
+        48
+      ],
+      "hidden": [
+        288,
+        288
+      ]
+    },
+    "hash_vectors": {
+      "runner": "selfhost/tests/digest50/verify.py",
+      "bootstrap_tier": "core",
+      "cases": 46,
+      "executions": 276,
+      "receipt_sha256": "594c1b146071935dc8d8bf6525299ceb0aac5a43150b06fac945265e54efe943"
+    },
+    "rust_release_tests": {
+      "arena": 6,
+      "collections": 1,
+      "modules": 17,
+      "verify": 15
+    },
+    "linux_legacy_suites": {
+      "buildemit": {
+        "exit_code": 0,
+        "failed": 0,
+        "passed": 100,
+        "receipt_sha256": "03ec8ad2d12c66758a41f7454208c260fa896a28530491a005f6f7aeeb271057",
+        "schema": "yavo-selfhost-buildemit-acceptance/1",
+        "status": "passed",
+        "case_count": 100,
+        "case_records": 100
+      },
+      "buildtarget": {
+        "exit_code": 0,
+        "failed": 0,
+        "passed": 83,
+        "receipt_sha256": "131909cfecb45ccd31526ba00158ceb5a009d37fd067c2345aecc6737517e2db",
+        "schema": "yavo-selfhost-buildtarget-acceptance/1",
+        "status": "passed",
+        "case_count": 83,
+        "case_records": 83
+      },
+      "cliinfo": {
+        "exit_code": 0,
+        "failed": 0,
+        "passed": 44,
+        "receipt_sha256": "fc303a478959f73f29220f661970f4b93af79ee4d8aa1ee8e451835f9d5b5ca3",
+        "schema": "yavo-cliinfo86-result/1",
+        "status": "passed",
+        "case_count": 44,
+        "case_records": 44
+      },
+      "diagnostics": {
+        "exit_code": 0,
+        "failed": 0,
+        "passed": 196,
+        "receipt_sha256": "b25697133ae5989594e49d1df49140b688617938308824319ac5845cceb0d53b",
+        "schema": "yavo-selfhost-diagnostics-acceptance/1",
+        "status": "passed",
+        "case_count": 196,
+        "text_case_count": 160,
+        "supplemental_case_count": 16,
+        "case_records": 196
+      },
+      "driver": {
+        "exit_code": 0,
+        "failed": 0,
+        "passed": 114,
+        "receipt_sha256": "2037565c07f12cba57fc354259aad6310e21f94b066d51df4c3a925dd0beace7",
+        "schema": "yavo-selfhost-driver-acceptance/1",
+        "status": "passed",
+        "case_count": 114,
+        "case_records": 114
+      },
+      "driveremit": {
+        "exit_code": 0,
+        "failed": 0,
+        "passed": 110,
+        "receipt_sha256": "295df9d26e6f28a04c3c447724cb28f36476f352b8bc53629e0a7a95f7e787ff",
+        "schema": "yavo-selfhost-driveremit-acceptance/1",
+        "status": "passed",
+        "case_count": 110,
+        "case_records": 110
+      },
+      "driverjson": {
+        "exit_code": 0,
+        "failed": 0,
+        "passed": 122,
+        "receipt_sha256": "348858377ff6d9c69bf0e5f255c4c161a0c008877acad09241a55097e0bce524",
+        "schema": "yavo-selfhost-driverjson-acceptance/1",
+        "status": "passed",
+        "case_count": 122,
+        "case_records": 122
+      },
+      "fix": {
+        "exit_code": 0,
+        "receipt_sha256": "9c86ec5fa0febd32c12f245b883f0091abd540bacc192d282ca46082286f0658",
+        "schema": "yavo-selfhost-fix/1",
+        "status": "passed",
+        "case_records": 58
+      },
+      "process": {
+        "exit_code": 0,
+        "failed": 0,
+        "passed": 82,
+        "receipt_sha256": "ca15a9afa82d11daf89a33b32c899b4ba54d916b853a57d2a62c49c7578d234f",
+        "schema": "yavo-process87-result/1",
+        "status": "passed",
+        "case_count": 82,
+        "case_records": 82
+      },
+      "runtarget": {
+        "exit_code": 0,
+        "failed": 0,
+        "passed": 60,
+        "receipt_sha256": "aac8ab46dd75e5f0b1b59b848c280c8ae7d110833a89aa120729f8a6ff0b4175",
+        "schema": "yavo-selfhost-runtarget-acceptance/1",
+        "status": "passed",
+        "case_count": 60,
+        "case_records": 60
+      },
+      "verify": {
+        "exit_code": 0,
+        "receipt_sha256": "da7a3875bf7af873f49048eb884485112817d4c72847854c1754e7a6a5738fc9",
+        "schema": "yavo-selfhost-verify/1",
+        "status": "passed",
+        "case_records": 30
+      }
+    }
+  },
+  "native_ci": {
+    "repository": "msly/yavo",
+    "head_sha": "81d957e63d9e98ff2ab3d89ea2b84f40f39c2d1d",
+    "run_id": 47486195046,
+    "run_url": "https://github.com/msly/yavo/actions/runs/47486195046",
+    "status": "completed",
+    "conclusion": "success",
+    "job_counts": {
+      "success": 7,
+      "skipped": 4
+    },
+    "jobs": [
+      {
+        "id": 145568294296,
+        "name": "Seed bootstrap Windows x86_64",
+        "conclusion": "success"
+      },
+      {
+        "id": 145568294420,
+        "name": "Seed bootstrap Linux x86_64",
+        "conclusion": "success"
+      },
+      {
+        "id": 145568294432,
+        "name": "Seed bootstrap macOS arm64",
+        "conclusion": "success"
+      },
+      {
+        "id": 145568294438,
+        "name": "Validation tier",
+        "conclusion": "success"
+      },
+      {
+        "id": 145568371112,
+        "name": "Native Windows x86_64",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Validate selfhost verify on both bootstrap producers",
+            "conclusion": "success"
+          },
+          {
+            "name": "Validate selfhost fix on both bootstrap producers",
+            "conclusion": "success"
+          },
+          {
+            "name": "Validate selfhost allocation queries on both bootstrap producers",
+            "conclusion": "success",
+            "passed_cases_by_producer": {
+              "stage1": 37,
+              "stage2": 37
+            }
+          }
+        ]
+      },
+      {
+        "id": 145568371118,
+        "name": "Native Linux x86_64",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Validate selfhost verify on both bootstrap producers",
+            "conclusion": "success"
+          },
+          {
+            "name": "Validate selfhost fix on both bootstrap producers",
+            "conclusion": "success"
+          },
+          {
+            "name": "Validate selfhost allocation queries on both bootstrap producers",
+            "conclusion": "success",
+            "passed_cases_by_producer": {
+              "stage1": 37,
+              "stage2": 37
+            }
+          }
+        ]
+      },
+      {
+        "id": 145568371137,
+        "name": "Native macOS arm64",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Validate selfhost verify on both bootstrap producers",
+            "conclusion": "success"
+          },
+          {
+            "name": "Validate selfhost fix on both bootstrap producers",
+            "conclusion": "success"
+          },
+          {
+            "name": "Validate selfhost allocation queries on both bootstrap producers",
+            "conclusion": "success",
+            "passed_cases_by_producer": {
+              "stage1": 37,
+              "stage2": 37
+            }
+          }
+        ]
+      },
+      {
+        "id": 145568372636,
+        "name": "Round-five experiment evidence",
+        "conclusion": "skipped"
+      },
+      {
+        "id": 145568372799,
+        "name": "Isolated paired performance",
+        "conclusion": "skipped"
+      },
+      {
+        "id": 145568372840,
+        "name": "Agent evaluation preparation",
+        "conclusion": "skipped"
+      },
+      {
+        "id": 145568372936,
+        "name": "Independent Linux ASan and UBSan",
+        "conclusion": "skipped"
+      }
+    ]
+  }
+}

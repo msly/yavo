@@ -3095,7 +3095,9 @@ The result applies to the function, excluding process startup and allocator inte
 
 A successful JSON report uses `yavo-allocations/1`. Each operation identifies its
 source location, separates argument effects from the callee's effects, and lists
-resolved target functions. Multi-file reports include the entry hash, each
+resolved target functions. Function IDs and generated closure names are local
+to each compiler report. Compare callbacks across compilers by their source
+locations. Multi-file reports include the entry hash, each
 source file's hash and a project hash in depth-first import order. Locations
 refer to the same bytes the compiler checked. Successful queries exit 0, rejected
 sources exit 1, and usage errors, unreadable entry files and missing subjects exit 2.
