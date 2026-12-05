@@ -1863,10 +1863,33 @@ static int yv_fs_replace_checked(yv_str path, yv_str stamp, yv_str before, yv_st
     if (!w) return 3;
     wchar_t *tmp = (wchar_t *)calloc(wcslen(w) + 64, sizeof(wchar_t));
     if (!tmp) yv_panic("P-OOM", "out of memory", line, col);
-    HANDLE src = yv_open_stamp(w, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_DELETE);
-    HANDLE dst = INVALID_HANDLE_VALUE;
-    bool created = false;
+    HANDLE src = INVALID_HANDLE_VALUE, dst = INVALID_HANDLE_VALUE;
+    HANDLE mutex = NULL;
+    bool created = false, locked = false;
     BY_HANDLE_FILE_INFORMATION info;
+    /* The file handle used for reading must close before ReplaceFileW. Keep
+     * an identity-scoped mutex until publication to serialize that last step.
+     * The probe shares all access and is closed before acquiring the mutex. */
+    HANDLE probe = yv_open_stamp(w, FILE_READ_ATTRIBUTES,
+        FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE);
+    if (probe == INVALID_HANDLE_VALUE) { *code = GetLastError(); goto finished; }
+    *code = yv_stamp_handle(probe, actual, &info);
+    CloseHandle(probe);
+    if (*code) goto finished;
+    if (!yv_stamp_matches(actual, stamp)) { *code = ERROR_INVALID_DATA; goto finished; }
+    wchar_t mutex_name[80];
+    swprintf(mutex_name, 80, L"Global\\YavoFix-%08lx-%08lx-%08lx",
+        (unsigned long)info.dwVolumeSerialNumber, (unsigned long)info.nFileIndexHigh,
+        (unsigned long)info.nFileIndexLow);
+    mutex = CreateMutexW(NULL, FALSE, mutex_name);
+    if (!mutex) { *code = GetLastError(); goto finished; }
+    DWORD wait = WaitForSingleObject(mutex, 0);
+    if (wait != WAIT_OBJECT_0 && wait != WAIT_ABANDONED) {
+        *code = wait == WAIT_FAILED ? GetLastError() : ERROR_LOCK_VIOLATION;
+        goto finished;
+    }
+    locked = true;
+    src = yv_open_stamp(w, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_DELETE);
     if (src == INVALID_HANDLE_VALUE) { *code = GetLastError(); goto finished; }
     *code = yv_stamp_handle(src, actual, &info);
     if (*code) goto finished;
@@ -1913,6 +1936,8 @@ finished:
     if (dst != INVALID_HANDLE_VALUE) CloseHandle(dst);
     if (src != INVALID_HANDLE_VALUE) CloseHandle(src);
     if (created) DeleteFileW(tmp);
+    if (locked) ReleaseMutex(mutex);
+    if (mutex) CloseHandle(mutex);
     free(w); free(tmp);
 #else
     struct stat st;
