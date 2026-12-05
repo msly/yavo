@@ -1205,4 +1205,6 @@ Linux x86-64 的 stage2 使用同一份输入生成六个真实程序，按 ELF�
 
 本机：Core 87/87、辅助 14/14（新增 `seed_compiler`），C 与二进制固定点（stage2 C 2,770,432 B）；种子更新、`seed.py check` current，`build --require-current` 不经 Rust 重建出与 `build/seed/yavo` 相同的二进制。process87 正式 82/82，cliinfo 44/44，子集校准 948/0/3，旧 CLI 套件 driver 114、driverjson 122、driveremit 110、buildemit 100、buildtarget 83、runtarget 60，结构化诊断 196/196（Core 档）。stage0 用新运行时头重编后，Rust `subset_features` 26 项与四组借用回归 9+6+6+6 通过。622 份原稿新旧差分 0 回归、0 处拒绝变化、生成 C 不变，接受 394/394。阶段 C 回放 首编 24/24，公开 48/48、隐藏 288/288。
 
+**CI。** [运行 47468458061](https://github.com/msly/yavo/actions/runs/47468458061)：Validation tier、三平台种子自举、三平台 Native 共 7 项成功，4 项按策略跳过；三个 Native 作业的 “Validate process.runWith” 均成功，这也是 Windows（job object、UTF-16 环境块、句柄继承列表）和 macOS 实现第一次实际运行。[实现 fbcb33d](https://github.com/msly/yavo/commit/fbcb33d)。
+
 **下一批** `verify`：本批的进程接口之外，再补读取文件字节、单层建目录、原子重命名、当前可执行文件路径四个小接口，然后在自举驱动里实现 front_end/toolchain/build/tests/audit 以及可选的 sanitizers 与 reproducibility。[第 29 批提案](docs/process87-next-verify.md)。
