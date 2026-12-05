@@ -44,15 +44,25 @@ class DiagnosticPromotions(unittest.TestCase):
         effective, _, record = acceptance.load_effective(bound)
         self.assertEqual(len(effective['cases']), 98)
         self.assertEqual(record['schema'], 'yavo-diagnostic-promotion-chain/1')
-        self.assertEqual([layer['batch'] for layer in record['layers']], [52, 53, 62])
+        self.assertEqual([layer['batch'] for layer in record['layers']], [52, 53, 62, 89])
         self.assertEqual(record['layers'][0], first_record)
-        self.assertEqual(set(record['ids']),
-                         acceptance.PROMOTED_IDS | acceptance.PROMOTED_IDS53 | acceptance.PROMOTED_IDS62)
-        for path in (acceptance.PROMOTIONS, acceptance.PROMOTIONS53, acceptance.PROMOTIONS62):
+        promoted = acceptance.PROMOTED_IDS | acceptance.PROMOTED_IDS53 | acceptance.PROMOTED_IDS62
+        self.assertEqual(set(record['ids']), promoted)
+        self.assertEqual(record['layers'][3]['ids'], sorted(promoted))
+        amendment = json.loads(acceptance.FIX89.read_bytes())
+        for path in (acceptance.PROMOTIONS, acceptance.PROMOTIONS53, acceptance.PROMOTIONS62, acceptance.FIX89):
             self.assertEqual(bound[str(path.resolve())], acceptance.digest(path))
         for before, after in zip(first['cases'], effective['cases']):
-            if before['id'] not in acceptance.PROMOTED_IDS53 | acceptance.PROMOTED_IDS62:
+            if before['id'] not in promoted:
                 self.assertEqual(before, after)
+                continue
+            # Layer 89 attaches one separately checked warning. The original
+            # success document and the legacy text oracle are still frozen.
+            self.assertEqual(after['repair_warning'], amendment['warning'])
+            self.assertEqual(after['expected']['document']['source_sha256'],
+                             amendment['case_source_sha256'][after['id']])
+            if before['id'] in acceptance.PROMOTED_IDS:
+                self.assertEqual(before, {key: v for key, v in after.items() if key != 'repair_warning'})
                 continue
             for key in ('files', 'loaded', 'arguments', 'platforms', 'input', 'kind'):
                 self.assertEqual(before[key], after[key])
