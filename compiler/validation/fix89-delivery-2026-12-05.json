@@ -1,0 +1,320 @@
+{
+  "schema": "yavo-fix89-delivery/1",
+  "local_date": "2026-12-05",
+  "producer_commit": "1ca5b3185facf5ac568fc5b10107b0c7b3959df1",
+  "tested_commit": "9d77c68c2f3d8576e5dd976a5bf8abed050f1683",
+  "baseline_commit": "52b179c2feb7788fff24b5c3f39db43569b3e97a",
+  "seed": {
+    "c_bytes": 3317373,
+    "sha256": "febafa646e6ccf8907dfed928e17a3230b605e69791e0debbc9932081c6156ce",
+    "release_binary_sha256": "e4dcef5499cd69ff5bfa2ee1e428a75001a723bab9be22c5a50d53ba4c559f91",
+    "cold_current": true,
+    "fixed_point": {
+      "c1_equals_c2": true,
+      "s1_equals_s2": true,
+      "s1_run_hello": true,
+      "driver_built_compiler_reproduces_c1": true
+    }
+  },
+  "linux_core": {
+    "case_passed": 87,
+    "case_total": 87,
+    "auxiliary_passed": 14,
+    "auxiliary_failed": 0,
+    "auxiliary_skipped": 0,
+    "stage2_and_stage3_c": {
+      "bytes": 3319581,
+      "sha256": "9a5e6030fd6a7385ec36c14d71d3d07d4d276cd2463e8bdb9b681c57f4d6a71a"
+    },
+    "stage2_and_stage3_binary_sha256": "c02be4f5bc91d0b379fc0b7fd977a7bf02768fe11fdb5572186a26452e740dc9"
+  },
+  "linux_fix": {
+    "stage1_groups": 29,
+    "stage2_groups": 29,
+    "checked_replacement": [
+      "stage1",
+      "stage2"
+    ],
+    "posix_forced_thread_interleavings_per_stage": 16,
+    "direct_receipt_sha256": "844c5005d4d30cc081503e153ea27e17f5ccbedf9a945603abc065192ccfd7dc"
+  },
+  "linux_regression": {
+    "suites": {
+      "driver": 114,
+      "driverjson": 122,
+      "driveremit": 110,
+      "buildemit": 100,
+      "buildtarget": 83,
+      "runtarget": 60,
+      "cliinfo": 44,
+      "process": 82,
+      "verify": 30,
+      "diagnostics": 196,
+      "diagnostic_text": 160,
+      "diagnostic_supplemental": 16
+    },
+    "calibration": {
+      "passed": 948,
+      "failed": 0,
+      "skipped": 3
+    },
+    "rust_reference_release_suites": {
+      "fix": 13,
+      "modules": 17,
+      "verify": 15
+    },
+    "digest_vectors": {
+      "inputs": 46,
+      "executions": 276
+    }
+  },
+  "frozen_corpus": {
+    "paths": 622,
+    "reference_accepts": 394,
+    "reference_rejects": 228,
+    "source_unchanged_all_paths": true,
+    "release_exit_schema_patch_ids_preview_sha256_equal": 622,
+    "stage2_matches_return_change_flags_hashes_and_serialized_patches": true,
+    "inputs_with_automatic_repair": 13,
+    "diagnostic_text_or_count_differing_rejected_inputs": 201,
+    "diagnostic_codes_and_start_offsets_matching_rejected_inputs": 126,
+    "blocked_automatic_differing_inputs": [
+      "compiler/tests/p0/errors_deref.yv",
+      "compiler/tests/p0/errors_enums.yv",
+      "compiler/tests/p0/errors_floats.yv",
+      "compiler/tests/p0/errors_generics.yv",
+      "compiler/tests/p0/errors_interfaces.yv",
+      "compiler/tests/p0/errors_maps.yv",
+      "compiler/tests/p0/errors_methods.yv",
+      "compiler/tests/p0/errors_threads.yv",
+      "compiler/tests/p0/errors_tuples.yv",
+      "history/v0.4/yavo-tests/concurrency/T-P5.yv",
+      "history/v0.5/yavo-tests/check/T-G11.yv",
+      "history/v0.5/yavo-tests/concurrency/T-P5.yv",
+      "yavo-tests/check/T-G11.yv",
+      "yavo-tests/concurrency/T-P5.yv"
+    ],
+    "changed_prior_emit_c_or_rejection": 0,
+    "release_dry_run_receipt_sha256": "e746a900b92700f43b51a372ae3e23e629a0c0aa2f51d9381829ab3af3537fe8",
+    "stage2_dry_run_receipt_sha256": "affb0b8f03117e2dfb7a1ff9adc3e5f177a14773a67b7a443481c93ff61e4d66"
+  },
+  "initial_ci": {
+    "run_id": 47481479513,
+    "head_sha": "1ca5b3185facf5ac568fc5b10107b0c7b3959df1",
+    "failed_gate": "Validation tier diagnostic promotion history",
+    "resolution": "Added the six fix89 warning expectations to the promotion-chain integrity test, preserving the frozen source hashes."
+  },
+  "native_ci": {
+    "repository": "msly/yavo",
+    "head_sha": "9d77c68c2f3d8576e5dd976a5bf8abed050f1683",
+    "run_id": 47481628706,
+    "run_url": "https://github.com/msly/yavo/actions/runs/47481628706",
+    "status": "completed",
+    "conclusion": "success",
+    "job_counts": {
+      "success": 7,
+      "skipped": 4
+    },
+    "jobs": [
+      {
+        "id": 145553772658,
+        "name": "Seed bootstrap Windows x86_64",
+        "conclusion": "success"
+      },
+      {
+        "id": 145553772925,
+        "name": "Validation tier",
+        "conclusion": "success"
+      },
+      {
+        "id": 145553772961,
+        "name": "Seed bootstrap macOS arm64",
+        "conclusion": "success"
+      },
+      {
+        "id": 145553773043,
+        "name": "Seed bootstrap Linux x86_64",
+        "conclusion": "success"
+      },
+      {
+        "id": 145553830800,
+        "name": "Native macOS arm64",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Validate selfhost verify on both bootstrap producers",
+            "conclusion": "success"
+          },
+          {
+            "name": "Validate selfhost fix on both bootstrap producers",
+            "conclusion": "success",
+            "passed_cases_by_producer": {
+              "stage1": 29,
+              "stage2": 29
+            },
+            "guarded_replacement_passes": 2
+          }
+        ]
+      },
+      {
+        "id": 145553830805,
+        "name": "Native Linux x86_64",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Validate selfhost verify on both bootstrap producers",
+            "conclusion": "success"
+          },
+          {
+            "name": "Validate selfhost fix on both bootstrap producers",
+            "conclusion": "success",
+            "passed_cases_by_producer": {
+              "stage1": 29,
+              "stage2": 29
+            },
+            "guarded_replacement_passes": 2
+          }
+        ]
+      },
+      {
+        "id": 145553830809,
+        "name": "Native Windows x86_64",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Validate selfhost verify on both bootstrap producers",
+            "conclusion": "success"
+          },
+          {
+            "name": "Validate selfhost fix on both bootstrap producers",
+            "conclusion": "success",
+            "passed_cases_by_producer": {
+              "stage1": 28,
+              "stage2": 28
+            },
+            "guarded_replacement_passes": 2
+          }
+        ]
+      },
+      {
+        "id": 145553831855,
+        "name": "Round-five experiment evidence",
+        "conclusion": "skipped"
+      },
+      {
+        "id": 145553832375,
+        "name": "Agent evaluation preparation",
+        "conclusion": "skipped"
+      },
+      {
+        "id": 145553832597,
+        "name": "Independent Linux ASan and UBSan",
+        "conclusion": "skipped"
+      },
+      {
+        "id": 145553832732,
+        "name": "Isolated paired performance",
+        "conclusion": "skipped"
+      }
+    ]
+  },
+  "previous_batch_ci": {
+    "repository": "msly/yavo",
+    "head_sha": "52b179c2feb7788fff24b5c3f39db43569b3e97a",
+    "run_id": 47479437780,
+    "run_url": "https://github.com/msly/yavo/actions/runs/47479437780",
+    "status": "completed",
+    "conclusion": "success",
+    "job_counts": {
+      "success": 7,
+      "skipped": 4
+    },
+    "jobs": [
+      {
+        "id": 145546614883,
+        "name": "Validation tier",
+        "conclusion": "success"
+      },
+      {
+        "id": 145546615098,
+        "name": "Seed bootstrap Linux x86_64",
+        "conclusion": "success"
+      },
+      {
+        "id": 145546615127,
+        "name": "Seed bootstrap Windows x86_64",
+        "conclusion": "success"
+      },
+      {
+        "id": 145546615197,
+        "name": "Seed bootstrap macOS arm64",
+        "conclusion": "success"
+      },
+      {
+        "id": 145546688012,
+        "name": "Native macOS arm64",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Validate selfhost verify on both bootstrap producers",
+            "conclusion": "success",
+            "passed_cases_by_producer": {
+              "stage1": 15,
+              "stage2": 15
+            }
+          }
+        ]
+      },
+      {
+        "id": 145546688040,
+        "name": "Native Windows x86_64",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Validate selfhost verify on both bootstrap producers",
+            "conclusion": "success",
+            "passed_cases_by_producer": {
+              "stage1": 15,
+              "stage2": 15
+            }
+          }
+        ]
+      },
+      {
+        "id": 145546688062,
+        "name": "Native Linux x86_64",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Validate selfhost verify on both bootstrap producers",
+            "conclusion": "success",
+            "passed_cases_by_producer": {
+              "stage1": 15,
+              "stage2": 15
+            }
+          }
+        ]
+      },
+      {
+        "id": 145546689366,
+        "name": "Independent Linux ASan and UBSan",
+        "conclusion": "skipped"
+      },
+      {
+        "id": 145546689445,
+        "name": "Agent evaluation preparation",
+        "conclusion": "skipped"
+      },
+      {
+        "id": 145546689773,
+        "name": "Isolated paired performance",
+        "conclusion": "skipped"
+      },
+      {
+        "id": 145546690121,
+        "name": "Round-five experiment evidence",
+        "conclusion": "skipped"
+      }
+    ]
+  }
+}
