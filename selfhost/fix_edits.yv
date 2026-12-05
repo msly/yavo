@@ -1,0 +1,183 @@
+use digest
+use support
+
+pub struct RepairEdit {
+    start: int
+    end: int
+    replacement: String
+}
+
+pub struct RepairProposal {
+    code: String
+    start: int
+    id: String
+    title: String
+    automatic: bool
+    impact: String
+    preconditions: Vec[String]
+    edits: Vec[RepairEdit]
+}
+
+pub struct RepairFinding {
+    code: String
+    message: String
+    note: String
+    start: int
+    end: int
+}
+
+pub struct RepairPlan {
+    warnings: Vec[RepairFinding] = []
+    proposals: Vec[RepairProposal] = []
+    multifile: bool = false
+}
+
+pub fn edit(start: int, end: int, replacement: str) -> RepairEdit {
+    return RepairEdit{start: start, end: end, replacement: replacement.toString()}
+}
+
+fn boundary(source: str, offset: int) -> bool {
+    if offset < 0 || offset > source.len() { return false }
+    return offset == source.len() || source[offset] < 128 || source[offset] >= 192
+}
+
+fn order(a: RepairEdit, b: RepairEdit) -> bool {
+    if a.start != b.start { return a.start < b.start }
+    if a.end != b.end { return a.end < b.end }
+    return a.replacement < b.replacement
+}
+
+fn sorted(edits: Vec[RepairEdit]) -> Vec[int] {
+    var indices: Vec[int] = []
+    for i in 0..edits.len() {
+        indices.push(i)
+        var j = i
+        while j > 0 && order(edits[i], edits[indices[j - 1]]) {
+            let previous = indices[j - 1]
+            indices[j] = previous
+            j -= 1
+        }
+        indices[j] = i
+    }
+    return indices
+}
+
+// Ranges refer to the same immutable UTF-8 input, including for candidate sets.
+pub fn apply(source: str, proposals: Vec[RepairProposal]) -> String ! String {
+    var edits: Vec[RepairEdit] = []
+    for proposal in proposals {
+        for e in proposal.edits {
+            if e.start > e.end || !boundary(source, e.start) || !boundary(source, e.end) {
+                return err("repair contains an invalid UTF-8 byte range".toString())
+            }
+            if source[e.start..e.end] != e.replacement {
+                edits.push(edit(e.start, e.end, e.replacement))
+            }
+        }
+    }
+    var out = String{}
+    var cursor = 0
+    var prev = -1
+    let indices = sorted(edits)
+    for i in indices {
+        let current: &RepairEdit = &edits[i]
+        if prev >= 0 {
+            let prior: &RepairEdit = &edits[prev]
+            if current.start == prior.start && current.end == prior.end && current.replacement == prior.replacement { continue }
+            if current.start < prior.end || current.start == prior.start {
+                return err("repair contains overlapping edits".toString())
+            }
+        }
+        out.push(source[cursor..current.start])
+        out.push(current.replacement)
+        cursor = current.end
+        prev = i
+    }
+    out.push(source[cursor..source.len()])
+    return ok(out)
+}
+
+// serde_json's compact encoding is part of the stable patch_id contract.
+fn patchString(value: str) -> String {
+    var out = "\"".toString()
+    var start = 0
+    for i in 0..value.len() {
+        let c = value[i]
+        if c >= 32 && c != '"' && c != '\\' { continue }
+        out.push(value[start..i])
+        if c == '"' { out.push("\\\"")
+        } else if c == '\\' { out.push("\\\\")
+        } else if c == 8 { out.push("\\b")
+        } else if c == 12 { out.push("\\f")
+        } else if c == 10 { out.push("\\n")
+        } else if c == 13 { out.push("\\r")
+        } else if c == 9 { out.push("\\t")
+        } else {
+            let digits = "0123456789abcdef"
+            let high = int(c) / 16
+            let low = int(c) % 16
+            out.push("\\u00")
+            out.push(digits[high..high + 1])
+            out.push(digits[low..low + 1])
+        }
+        start = i + 1
+    }
+    out.push(value[start..value.len()])
+    out.push("\"")
+    return out
+}
+
+pub fn renderProposal(proposal: RepairProposal) -> String {
+    var edits = "[".toString()
+    let indices = sorted(proposal.edits)
+    var first = true
+    var prev = -1
+    for i in indices {
+        let e: &RepairEdit = &proposal.edits[i]
+        if prev >= 0 {
+            let prior: &RepairEdit = &proposal.edits[prev]
+            if e.start == prior.start && e.end == prior.end && e.replacement == prior.replacement { continue }
+        }
+        if !first { edits.push(",") }
+        first = false
+        edits.push("{\"end\":")
+        edits.push(support.decimal(e.end))
+        edits.push(",\"replacement\":")
+        edits.push(patchString(e.replacement))
+        edits.push(",\"start\":")
+        edits.push(support.decimal(e.start))
+        edits.push("}")
+        prev = i
+    }
+    edits.push("]")
+    let address = support.join3(proposal.id, ":", digest.sha256(edits))
+    var out = "{\"id\":".toString()
+    out.push(support.jsonString(proposal.id))
+    out.push(",\"patch_id\":")
+    out.push(support.jsonString(address))
+    out.push(",\"title\":")
+    out.push(support.jsonString(proposal.title))
+    if proposal.automatic { out.push(",\"applicability\":\"automatic\",\"recheck_scope\":\"automatic-set\"")
+    } else { out.push(",\"applicability\":\"candidate\",\"recheck_scope\":\"single-candidate\"") }
+    out.push(",\"impact\":")
+    out.push(support.jsonString(proposal.impact))
+    out.push(",\"preconditions\":[")
+    for i in 0..proposal.preconditions.len() {
+        if i > 0 { out.push(",") }
+        out.push(support.jsonString(proposal.preconditions[i]))
+    }
+    out.push("],\"recheck\":\"passed\",\"edits\":")
+    out.push(edits)
+    out.push("}")
+    return out
+}
+
+pub fn copyProposal(proposal: RepairProposal) -> RepairProposal {
+    var checks: Vec[String] = []
+    for condition in proposal.preconditions { checks.push(condition.clone()) }
+    var edits: Vec[RepairEdit] = []
+    for e in proposal.edits { edits.push(edit(e.start,e.end,e.replacement)) }
+    return RepairProposal{code:proposal.code.clone(),start:proposal.start,id:proposal.id.clone(),
+        title:proposal.title.clone(),automatic:proposal.automatic,impact:proposal.impact.clone(),
+        preconditions:checks,edits:edits}
+}

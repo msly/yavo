@@ -11,6 +11,7 @@
     "    yavo-selfhost build <input.yv> [-o <output>] [--release] [--target <target>] [--emit-c <output.c>] [--json | --json-diagnostics]",
     "    yavo-selfhost run <input.yv> [--release] [--target <target>] [--json | --json-diagnostics] [-- <arguments>...]",
     "    yavo-selfhost toolchain [status]",
+    "    yavo-selfhost fix <input.yv> [--dry-run] [--json | --json-diagnostics]",
     "    yavo-selfhost verify <input.yv> [--target <target>] [--output-dir <dir>] [--json | --json-diagnostics]",
     "        [--stdin <file>] [--expect-stdout <file>] [--expect-stderr <file>] [--no-run]",
     "        [--timeout-ms <ms>] [--build-timeout-ms <ms>] [--sanitize] [--reproducible]",
@@ -36,7 +37,7 @@
     "    `run` exits with the program's own status (101 on panic; 128+N if signal N killed it).",
     "",
     "NOT YET SELF-HOSTED:",
-    "    fix, allocations and toolchain install exist only in the frozen reference compiler."
+    "    allocations and toolchain install exist only in the frozen reference compiler."
   ],
   "version_line": "yavo-selfhost (self-hosted compiler; zig @zig; runtime @runtime12)",
   "hello_source": "fn main() {\n    println(\"hi\")\n}\n",

@@ -1,10 +1,10 @@
-# Yavo 交接文档（2026-12-05，阶段 B 第 29 批）
+# Yavo 交接文档（2026-12-05，阶段 B 第 30 批）
 
-自举编译器已接入 `verify`。第 66 节记录两次更新种子、验收命令和报告边界。
+自举编译器已接入单文件 `fix`。第 67 节记录补丁复查、写回条件和本批验收。
 
 **2026-12-02 路线调整（先读第36节）：** 目标是摆脱 Rust 依赖。不再等 selfhost 追平 stage0 全部语义才接替（原 SH-3），改为：C 种子 + 锁定 Zig 即可构建编译器（`python3 tools/seed/seed.py build`，见 selfhost/seed/README.md），Rust stage0 冻结为对照裁判，之后在 Yavo 里扩充语言。“比 Rust 便宜”不再是目标。下面第1、10节及 docs/sh3-roadmap.md 中的 SH-3 计划、批次编号和覆盖率目标仅作历史记录；决定见 docs/decisions.md 第十一节。
 
-给下一个会话：先读第66节（最新状态）、第36节（当前路线）和 selfhost/seed/README.md；第2节保留环境信息，第1、35节及历史交付按需查阅。
+给下一个会话：先读第67节（最新状态）、第36节（当前路线）和 selfhost/seed/README.md；第2节保留环境信息，第1、35节及历史交付按需查阅。
 
 ## 1. 一句话状态
 
@@ -1219,3 +1219,11 @@ Linux x86-64 的 stage2 使用同一份输入生成六个真实程序，按 ELF�
 本机回归入口为 `python3 selfhost/bootstrap.py --tier core` 与 `python3 tools/ci/selfhost_verify.py --bootstrap-output compiler/target/ci/selfhost`。流程验证 stage1 和 stage2 两个实际产物。Linux 的 `tools/ci/selfhost_verify_sanitizers.py` 另用受控后端区分“接受参数”与“探针确实检出缺陷”。阶段 B 后续按路线为诊断加入可应用的修改，再迁移 `fix`。
 
 更新种子时发现并复现了一项并发问题。早期脚本从已复制的源码构建，却在结束时重新读取工作树写源文件摘要。现在种子清单绑定实际编译快照；若构建途中源码或运行时发生变化，更新退出 1 并保留原种子。
+
+## 67. 阶段 B 第 30 批：自举 fix（2026-12-05）
+
+`fix` 使用同一自举编译器的独立进程复查每份候选，自动修改须整组通过，正式写回前再检查一次最终字节。补丁坐标相对原始 UTF-8 字节；预览和实际结果各有独立哈希。多文件输入返回 U0001。实现先把文件身份快照与受保护替换加入种子，再从该种子构建命令。[命令合同](selfhost/README.md#fix)
+
+`python3 tools/ci/selfhost_fix.py --bootstrap-output compiler/target/ci/selfhost` 对 stage1 和 stage2 逐一复算补丁地址、独立重放候选、核对文件字节和析构顺序，并检查同一份快照的两个写入者只有一个提交成功。后续的 `allocations` 需要处理直接调用、动态分派和析构的分配效应。[迁移路线](docs/cliinfo86-next-verify.md)
+
+Linux 的冻结参考对照覆盖 622 份原稿，其中 394 份可编译、228 份原先就被拒绝。逐文件的退出码、报告 schema、自动和候选补丁地址及预览 SHA 全部相同；13 份有自动修改。201 份原先被拒绝的输入在诊断内容或数量上仍有差异，自举检查器保留首个硬错误。

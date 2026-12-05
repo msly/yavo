@@ -9,6 +9,9 @@ compiles the same files to stage2 C; stage2 compiles them again to stage3 C.
 Stage2/stage3 C and binaries are byte-identical. No selfhost stage delegates an
 input back to Rust.
 
+**Phase B batch 30, fix89 (2026-12-05).** Single-file repairs, candidate patches and
+guarded source replacement run on the self-hosted frontend. [Fix contract](#fix).
+
 **Phase B batch 29, verify88 (2026-12-05).** The first seed adds binary file I/O,
 single-directory creation, atomic rename and executable identity. The second
 seed uses those interfaces to implement [verification](#verify).
@@ -3038,3 +3041,30 @@ have no failures. Progress and the scope of each result are recorded per check.
 The streams are redirected to files. The JSON text preview retains up to 4 MiB
 per stream, while hashing currently reads each entire file into memory.
 Temporary disk and peak memory usage therefore depend on the full output size.
+
+## Fix
+
+`yavo fix main.yv [--dry-run] [--json | --json-diagnostics]` uses the current
+compiler executable for every trial. It needs a writable temporary directory.
+Checks use the original UTF-8 bytes and require no Zig installation.
+
+| Repair | Publication rule |
+| --- | --- |
+| Unused bindings, unused standard imports, missing explicitly named standard modules | Recheck the combined edits. If that leaves an error, hold back the entire group. |
+| Ownership of a field, the source of a returned borrow, a conflicting receiver argument | Recheck each candidate separately. The caller chooses among the surviving alternatives. |
+| User-module import | Emit `U0001` and leave all project files in place. |
+
+The `yavo-fix/1` report binds source, preview and actual result by SHA-256. Each
+patch has its own hash over its ordered UTF-8 byte edits. `check --json`
+exposes verified edits on their single-file diagnostics. The frontend retains
+its first-hard-error semantics. A second error elsewhere can withhold a candidate.
+Dry runs keep the original diagnostics and exit 1 if the input still has an
+error. Applying an automatic repair returns 0 when the edited file checks.
+Invalid UTF-8 returns 1 with hashes of the original bytes. File inspection
+errors return 2 and publication failures return 4.
+
+Before replacing the file, the driver rechecks the preview and verifies
+the file identity, metadata and original bytes. It preserves POSIX permission
+bits, refuses read-only files, symlinks and multiple hard links, and commits by
+renaming a flushed sibling file. The platform limits of checked replacement
+are documented in the [filesystem contract](../docs/stdlib_contract.md).

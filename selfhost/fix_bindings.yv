@@ -1,0 +1,198 @@
+use lexer
+use model
+use support
+use fix_edits
+
+// AST edges distinguish a local reference from a field, named argument or type.
+// Scope marks restore the exact outer bindings after each branch or closure.
+pub struct RepairBinding {
+    token: int
+    used: bool = false
+    inoutParam: bool = false
+    references: Vec[int] = []
+}
+
+pub struct FunctionBindings {
+    bindings: Vec[RepairBinding] = []
+    active: Vec[int] = []
+    reserved: Map[String, bool] = [:]
+}
+
+fn bind(ctx: inout FunctionBindings, ts: Vec[Token], token: int) {
+    if token < 0 || ts[token].text == "_" { return }
+    ctx.reserved.set(ts[token].text.clone(), true)
+    let id = ctx.bindings.len()
+    ctx.bindings.push(RepairBinding{token:token})
+    ctx.active.push(id)
+}
+
+fn reference(ctx: inout FunctionBindings, ts: Vec[Token], token: int, read: bool, write: bool) {
+    ctx.reserved.set(ts[token].text.clone(), true)
+    var i = ctx.active.len()
+    while i > 0 {
+        i -= 1
+        let id = ctx.active[i]
+        if ts[ctx.bindings[id].token].text == ts[token].text {
+            ctx.bindings[id].references.push(token)
+            if read || (write && ctx.bindings[id].inoutParam) { ctx.bindings[id].used = true }
+            return
+        }
+    }
+}
+
+fn leave(ctx: inout FunctionBindings, mark: int) {
+    while ctx.active.len() > mark { let _ = ctx.active.pop() }
+}
+
+fn pattern(ctx: inout FunctionBindings, p: Program, ts: Vec[Token], id: int) {
+    let node = p.patterns[id]
+    if node.kind == .Bind { bind(&ctx, ts, node.binding) }
+    for i in 0..node.payloadCount { pattern(&ctx, p, ts, p.lists[node.payloadStart + i]) }
+}
+
+fn expression(ctx: inout FunctionBindings, p: Program, ts: Vec[Token], id: int) {
+    if id < 0 { return }
+    let e = p.expressions[id]
+    if e.kind == .Closure {
+        let mark = ctx.active.len()
+        for i in 0..e.nameCount { bind(&ctx, ts, p.lists[e.nameStart + i]) }
+        expression(&ctx, p, ts, e.left)
+        block(&ctx, p, ts, e.argStart, e.argCount)
+        leave(&ctx, mark)
+        return
+    }
+    expression(&ctx, p, ts, e.left)
+    if e.kind == .Catch {
+        let mark = ctx.active.len()
+        bind(&ctx, ts, e.extra)
+        expression(&ctx, p, ts, e.right)
+        block(&ctx, p, ts, e.argStart, e.argCount)
+        leave(&ctx, mark)
+        return
+    }
+    expression(&ctx, p, ts, e.right)
+    if e.kind == .Name || e.kind == .Call { reference(&ctx, ts, e.token, true, false) }
+    if e.kind == .Construct { ctx.reserved.set(ts[e.token].text.clone(), true) }
+    if e.kind == .Slice { expression(&ctx, p, ts, e.extra) }
+    if e.kind == .Match {
+        for i in 0..e.argCount {
+            let arm = p.matchArms[e.argStart + i]
+            let mark = ctx.active.len()
+            pattern(&ctx, p, ts, arm.pattern)
+            expression(&ctx, p, ts, arm.value)
+            block(&ctx, p, ts, arm.bodyStart, arm.bodyCount)
+            leave(&ctx, mark)
+        }
+    } else if e.kind == .Interpolated {
+        for i in 0..e.argCount { expression(&ctx, p, ts, p.stringParts[e.argStart + i].expr) }
+    } else {
+        for i in 0..e.argCount { expression(&ctx, p, ts, p.lists[e.argStart + i]) }
+    }
+}
+
+fn block(ctx: inout FunctionBindings, p: Program, ts: Vec[Token], start: int, count: int) {
+    let outer = ctx.active.len()
+    for i in 0..count {
+        let s = p.statements[p.lists[start + i]]
+        expression(&ctx, p, ts, s.expr)
+        if s.kind == .Bind { bind(&ctx, ts, s.name)
+        } else if s.kind == .TupleBind {
+            for j in 0..s.nameCount { bind(&ctx, ts, p.lists[s.nameStart + j]) }
+        } else if s.kind == .Assign {
+            var lhs = p.expressions[s.target]
+            while lhs.kind == .Paren { lhs = p.expressions[lhs.left] }
+            if lhs.kind == .Name && ts[s.token].text == "=" {
+                reference(&ctx, ts, lhs.token, false, true)
+            } else { expression(&ctx, p, ts, s.target) }
+        } else {
+            let mark = ctx.active.len()
+            if s.kind == .ForRange { expression(&ctx, p, ts, s.target) }
+            if s.kind == .IfLet || s.kind == .WhileLet || s.kind == .ForRange || s.kind == .ForEach || s.kind == .With {
+                bind(&ctx, ts, s.name)
+                if s.kind == .ForEach { bind(&ctx, ts, s.target) }
+            }
+            block(&ctx, p, ts, s.bodyStart, s.bodyCount)
+            leave(&ctx, mark)
+            block(&ctx, p, ts, s.elseStart, s.elseCount)
+        }
+    }
+    leave(&ctx, outer)
+}
+
+fn proposals(ctx: inout FunctionBindings, ts: Vec[Token], plan: inout RepairPlan) {
+    // Bindings encountered in AST evaluation order can be out of source order.
+    // Allocate fresh names deterministically using declaration byte offsets.
+    var indices: Vec[int] = []
+    for i in 0..ctx.bindings.len() {
+        indices.push(i)
+        var j = i
+        while j > 0 && ctx.bindings[indices[j - 1]].token > ctx.bindings[i].token {
+            let prior = indices[j - 1]
+            indices[j] = prior
+            j -= 1
+        }
+        indices[j] = i
+    }
+    for i in indices {
+        let token = ctx.bindings[i].token
+        let name = ts[token].text.clone()
+        if ctx.bindings[i].used || name.startsWith("_") || name == "self" { continue }
+        let stem = support.join2("_", name)
+        var fresh = stem.clone()
+        var suffix = 2
+        while ctx.reserved.has(fresh) {
+            fresh = support.join2(stem, support.decimal(suffix))
+            suffix += 1
+        }
+        ctx.reserved.set(fresh.clone(), true)
+        let message = support.join3("unused variable `", name, "`")
+        let note = support.join3("rename it to `", stem, "` if this is intentional")
+        plan.warnings.push(RepairFinding{code:"W0001".toString(),message:message,note:note,
+            start:ts[token].start,end:ts[token].end})
+        var edits = [fix_edits.edit(ts[token].start,ts[token].end,fresh)]
+        for refToken in ctx.bindings[i].references {
+            edits.push(fix_edits.edit(ts[refToken].start,ts[refToken].end,fresh))
+        }
+        plan.proposals.push(RepairProposal{code:"W0001".toString(), start:ts[token].start,
+            id:"rename-unused".toString(),title:support.join4("Rename ",name," to ",fresh),automatic:true,
+            impact:"Keeps the same binding, writes and destruction time; only suppresses the unused-binding warning.".toString(),
+            preconditions:["All edited identifiers resolve to this binding.".toString(),
+                "The new name does not capture any existing name in the function.".toString()], edits:edits})
+    }
+}
+
+pub fn declaration(ctx: FunctionBindings, token: int) -> int {
+    for binding in ctx.bindings {
+        for observed in binding.references {
+            if observed == token { return binding.token }
+        }
+    }
+    return -1
+}
+
+pub fn analyze(p: Program, ts: Vec[Token], f: Function) -> FunctionBindings {
+    var ctx = FunctionBindings{}
+    for i in 0..f.paramCount {
+        let param = p.params[f.paramStart + i]
+        bind(&ctx, ts, param.name)
+        if param.byRef && ts[param.name].text != "_" {
+            ctx.bindings[ctx.bindings.len() - 1].inoutParam = true
+        }
+    }
+    for i in 0..f.sourceCount {
+        let token = p.lists[f.sourceStart + i]
+        if ts[token].text != "static" { reference(&ctx, ts, token, false, false) }
+    }
+    block(&ctx, p, ts, f.bodyStart, f.bodyCount)
+    return ctx
+}
+
+pub fn collect(p: Program, ts: Vec[Token], checked: Map[int,bool], plan: inout RepairPlan) {
+    for i in 0..p.functions.len() {
+        let f = p.functions[i]
+        if f.signature { continue }
+        if (f.genericCount > 0 || (f.owner >= 0 && p.types[f.owner].genericCount > 0)) && !checked.has(i) { continue }
+        var ctx = analyze(p,ts,f)
+        proposals(&ctx, ts, &plan)
+    }
+}

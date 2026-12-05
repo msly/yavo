@@ -1,0 +1,29 @@
+use lexer
+use model
+use parser
+use fix_edits
+use fix_bindings
+use fix_imports
+use fix_candidates
+
+// The caller supplies the first raw diagnostic for these exact bytes. Only
+// semantic errors reach this function; syntax failures have no checked AST.
+pub fn analyze(source: str, path: str, code: str, offset: int, message: str, templates: Vec[int]) -> RepairPlan {
+    var plan = RepairPlan{}
+    if code == "E0020" { return plan }
+    let ts = lexer.lex(source,path) catch _ { return plan }
+    let p = parser.parse(ts)
+    if p.imports.len() > 0 {
+        plan.multifile = true
+        return plan
+    }
+    var checked: Map[int,bool] = [:]
+    for id in templates { checked.set(id,true) }
+    fix_imports.collect(source,p,ts,code,offset,message,checked,&plan)
+    fix_bindings.collect(p,ts,checked,&plan)
+    fix_candidates.collect(source,p,ts,code,offset,&plan.proposals)
+    plan.proposals.sortBy((a,b) => a.start < b.start ||
+        (a.start == b.start && (a.code < b.code || (a.code == b.code && a.id < b.id))))
+    plan.warnings.sortBy((a,b) => a.start < b.start || (a.start == b.start && a.code < b.code))
+    return plan
+}

@@ -28,6 +28,7 @@ PROMOTIONS53 = ROOT / "selfhost/tests/diagnostics53/promotions.json"
 PROMOTED_IDS53 = {"unsupported_owned_optional"}
 PROMOTIONS62 = ROOT / "selfhost/tests/diagnostics62/promotions.json"
 PROMOTED_IDS62 = {"unsupported_float", "unsupported_exponent"}
+FIX89 = ROOT / "selfhost/tests/fix89/diagnostics-amendment.json"
 PRODUCT53 = ROOT / "selfhost/tests/diagnostics53/legacy-product.json"
 PRODUCT53_C = ROOT / "selfhost/tests/diagnostics53/expected.c"
 PRODUCT55 = ROOT / "selfhost/tests/diagnostics55/legacy-product.json"
@@ -127,8 +128,22 @@ def load_effective(bound):
                                         batch=53, promoted_ids=PROMOTED_IDS53)
     manifest, third = apply_promotions(manifest, oracle, bound, path=PROMOTIONS62,
                                        batch=62, promoted_ids=PROMOTED_IDS62)
+    # All six promoted literals declare the same unused local on the same
+    # line. The frozen Rust report supplies the complete warning and edit.
+    amendment = json.loads(FIX89.read_bytes())
+    promoted = PROMOTED_IDS | PROMOTED_IDS53 | PROMOTED_IDS62
+    hashes = amendment["case_source_sha256"]
+    if amendment["schema"] != "yavo-fix89-diagnostics-amendment/1" or set(hashes) != promoted:
+        raise ValueError("unexpected fix89 warning amendment scope")
+    for case in manifest["cases"]:
+        if case["id"] in hashes:
+            doc = case["expected"]["document"]
+            if doc["diagnostics"] or doc["source_sha256"] != hashes[case["id"]] or doc["file"] != "main.yv":
+                raise ValueError("fix89 amendment no longer matches the original fixture: " + case["id"])
+            case["repair_warning"] = amendment["warning"]
+    fourth = {"batch": 89, "record": bind(bound, FIX89), "ids": sorted(promoted), "source_bytes_unchanged": True}
     return manifest, oracle, {"schema": "yavo-diagnostic-promotion-chain/1",
-                             "layers": [first, second, third],
+                             "layers": [first, second, third, fourth],
                              "ids": sorted(PROMOTED_IDS | PROMOTED_IDS53 | PROMOTED_IDS62),
                              "base_manifest_sha256": first["base_manifest_sha256"],
                              "source_bytes_unchanged": True}
@@ -569,6 +584,9 @@ def main():
                         failures.append("command launch/timeout")
                     if mode == "json":
                         wanted = oracle.evaluate(case, directory)
+                        if "repair_warning" in case:
+                            wanted["document"]["diagnostics"] = [case["repair_warning"]]
+                            wanted["document"]["warning_count"] = 1
                         if case.get("promotion"):
                             # These two original cases deliberately keep their
                             # nonempty YAVO_CC environment. Validate the success

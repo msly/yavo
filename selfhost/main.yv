@@ -7,6 +7,8 @@ use codegen
 use driver
 use verify
 use verify_options
+use fix
+use fix_imports
 
 // Command-line entry. The input is fully lexed, parsed, checked and lowered
 // before the output file is created; any diagnostic stops the process first.
@@ -21,6 +23,7 @@ struct Compilation {
     generated: String
     sources: Vec[String]
     identities: Vec[SourceIdentity]
+    advice: String = ""
 }
 
 fn jsonFlag(value: str) -> bool {
@@ -109,8 +112,39 @@ fn compile(source: str, path: str, jsonMode: bool) -> Compilation ! Diagnostic {
         file += 1
     }
     let program = parser.finishParse(&state)
+    var advice = String{}
+    if jsonMode && program.imports.len() == 0 && os.args()[1] == "check" {
+        advice = fix.advice(source, path)
+    }
     return ok(Compilation{generated: codegen.generate(program, tokens, path), sources: paths,
-                          identities: lexer.sourceIdentities(tokens)})
+                          identities: lexer.sourceIdentities(tokens), advice: advice})
+}
+
+// Internal read-only worker. The temporary file contains the captured bytes;
+ // path is used solely for locations and never opened here.
+fn repairWorker(file: str, path: str) -> int {
+    let source = fs.readText(file) catch _ { return 4 }
+    var tokens: Vec[Token] = []
+    let _ = lexer.lexIntoMode(source, path, &tokens, true) catch problem {
+        rootDiagnostic(true, path, source, problem)
+        return 1
+    }
+    var state = parser.startParse()
+    parser.parseFile(&state, tokens)
+    if state.imports.len() > 0 {
+        lexer.fail(tokens, state.imports[0].alias, "U0001", "multi-file source repairs are not implemented yet")
+        return 1
+    }
+    let program = parser.finishParse(&state)
+    println("parsed")
+    let duplicate = fix_imports.duplicateToken(tokens)
+    if duplicate >= 0 {
+        lexer.fail(tokens, duplicate, "E0011", support.join3("`std/", tokens[duplicate].text, "` is imported more than once"))
+        return 1
+    }
+    let _ = codegen.generateTracked(program, tokens, path, true)
+    println("ok")
+    return 0
 }
 
 fn command(args: []str) -> int {
@@ -119,6 +153,8 @@ fn command(args: []str) -> int {
         return 2
     }
     let name = args[1]
+    if name == "__fix-check" && args.len() == 4 { return repairWorker(args[2], args[3]) }
+    if name == "fix" { return fix.run(args) }
     if name == "help" || name == "-h" || name == "--help" || name == "--version" || name == "-V" {
         if args.len() != 2 {
             eprintln(support.join2(name, " takes no arguments"))
@@ -235,7 +271,9 @@ fn command(args: []str) -> int {
         rootDiagnostic(jsonMode, args[input], source, diagnostic)
         return 1
     }
-    if jsonMode { support.successJson(compiled.identities) }
+    if jsonMode {
+        if compiled.advice.len() > 0 { println(compiled.advice) } else { support.successJson(compiled.identities) }
+    }
     if output >= 0 {
         fs.writeNewText(args[output], compiled.generated) catch _ {
             eprintln("cannot write output")

@@ -7388,6 +7388,12 @@ fn checkDrops(p: Program, ts: Vec[Token]) {
 }
 
 pub fn generate(p: Program, ts: Vec[Token], filename: str) -> String {
+    return generateTracked(p, ts, filename, false)
+}
+
+// Each worker validates exactly the generic bodies instantiated by the real
+// checker. Report declaration indices only through its private stdout protocol.
+pub fn generateTracked(p: Program, ts: Vec[Token], filename: str, repairWorker: bool) -> String {
     var reg = types.collect(p, ts)
     var entry = -1
     var i = 0
@@ -7444,6 +7450,7 @@ pub fn generate(p: Program, ts: Vec[Token], filename: str) -> String {
     while i < reg.fnInstances.len() {
         let instance = reg.fnInstances[i]
         let f = p.functions[instance.decl]
+        if repairWorker && functionIsTemplate(p, f) { println("generic ${instance.decl}") }
         reg.fnInstances[i].state = 2
         g.instance = i
         g.instanceDepth = instance.depth

@@ -1,0 +1,261 @@
+use lexer
+use model
+use support
+use fix_edits
+use fix_bindings
+
+fn symbol(ts: Vec[Token], i: int, value: str) -> bool {
+    return i >= 0 && i < ts.len() && ts[i].kind == .Symbol && ts[i].text == value
+}
+
+// Braces, commas and parentheses inside a string literal never delimit the
+// surrounding call. Interpolated strings can themselves contain strings.
+fn closing(ts: Vec[Token], start: int, open: str, close: str) -> int {
+    var depth = 0
+    var strings = 0
+    for i in start..ts.len() {
+        if ts[i].kind == .Eof { break }
+        if ts[i].kind == .StringStart { strings += 1 }
+        if strings == 0 {
+            if symbol(ts, i, open) { depth += 1 }
+            if symbol(ts, i, close) {
+                depth -= 1
+                if depth == 0 { return i }
+            }
+        }
+        if ts[i].kind == .StringEnd { strings -= 1 }
+    }
+    return -1
+}
+
+fn firstToken(p: Program, id: int) -> int {
+    var cur = id
+    var start = p.expressions[id].token
+    while cur >= 0 {
+        let expr = p.expressions[cur]
+        if expr.token < start { start = expr.token }
+        cur = expr.left
+    }
+    return start
+}
+
+fn before(ts: Vec[Token], i: int) -> int {
+    var at = i - 1
+    while at >= 0 && ts[at].kind == .Newline { at -= 1 }
+    return at
+}
+
+struct Span { start: int = -1, end: int = -1 }
+
+fn argSpan(p: Program, ts: Vec[Token], call: Expression, index: int) -> Span {
+    let start = firstToken(p, p.lists[call.argStart + index])
+    var stop = -1
+    if index + 1 < call.argCount {
+        let next = firstToken(p, p.lists[call.argStart + index + 1])
+        if call.nameCount > 0 && p.lists[call.nameStart + index + 1] >= 0 {
+            stop = before(ts, p.lists[call.nameStart + index + 1])
+        } else { stop = before(ts, next) }
+        if !symbol(ts, stop, ",") { return Span{} }
+    } else {
+        // The generic-call case has its own syntax and is excluded by callers.
+        if !symbol(ts, call.token + 1, "(") { return Span{} }
+        stop = closing(ts, call.token + 1, "(", ")")
+        if stop < 0 { return Span{} }
+    }
+    var last = before(ts, stop)
+    if symbol(ts, last, ",") { last = before(ts, last) }
+    if last < start { return Span{} }
+    return Span{start: ts[start].start, end: ts[last].end}
+}
+
+fn bodyOpen(ts: Vec[Token], f: Function) -> int {
+    var at = f.name + 1
+    while at < ts.len() && ts[at].kind != .Eof {
+        if symbol(ts, at, "{") { return at }
+        at += 1
+    }
+    return -1
+}
+
+fn ownerOf(p: Program, ts: Vec[Token], token: int) -> int {
+    var result = -1
+    for i in 0..p.functions.len() {
+        let f = p.functions[i]
+        if f.signature || f.name >= token { continue }
+        if result < 0 || f.name > p.functions[result].name { result = i }
+    }
+    if result < 0 { return -1 }
+    let open = bodyOpen(ts, p.functions[result])
+    if open < 0 || token <= open || token >= closing(ts, open, "{", "}") { return -1 }
+    return result
+}
+
+fn review(code: str, offset: int, id: str, title: str, impact: str, conditions: Vec[String], edits: sink Vec[RepairEdit]) -> RepairProposal {
+    return RepairProposal{code: code.toString(), start: offset, id: id.toString(), title: title.toString(),
+        automatic: false, impact: impact.toString(), preconditions: conditions.clone(), edits: edits}
+}
+
+fn hoist(source: str, p: Program, ts: Vec[Token], offset: int, out: inout Vec[RepairProposal]) {
+    for s in p.statements {
+        if s.kind != .Expr { continue }
+        let call = p.expressions[s.expr]
+        if call.kind != .Method { continue }
+        for i in 0..call.argCount {
+            if call.nameCount > 0 && p.lists[call.nameStart + i] >= 0 { continue }
+            let span = argSpan(p, ts, call, i)
+            // The selfhost checker also locates a conflicting inner operation
+            // at its method token (for example pop in push(v.pop() ?? 0)).
+            if span.start < 0 || offset < span.start || offset >= span.end { continue }
+            let owner = ownerOf(p, ts, call.token)
+            if owner < 0 { continue }
+            let ctx = fix_bindings.analyze(p, ts, p.functions[owner])
+            var name = "argument".toString()
+            var n = 2
+            while ctx.reserved.has(name) {
+                name = support.join2("argument", support.decimal(n))
+                n += 1
+            }
+            let pos = ts[firstToken(p, s.expr)].start
+            var line = pos
+            while line > 0 && source[line - 1] != '\n' { line -= 1 }
+            var indent = line
+            while indent < pos && (source[indent] == ' ' || source[indent] == '\t') { indent += 1 }
+            var inserted = support.join4("let ", name, " = ", source[span.start..span.end])
+            if source.contains("\r\n") { inserted.push("\r\n") } else { inserted.push("\n") }
+            inserted.push(source[line..indent])
+            var edits: Vec[RepairEdit] = []
+            edits.push(fix_edits.edit(pos, pos, inserted))
+            edits.push(fix_edits.edit(span.start, span.end, name))
+            out.push(review("E0403", offset, "hoist-argument", "Evaluate the argument before acquiring the mutable receiver",
+                "Moves this argument's evaluation before the receiver and any preceding arguments; their side effects, panic order and resource lifetimes can change.",
+                ["Choose only when evaluating this argument first matches the intended behavior.".toString(),
+                 "The call remains in its original statement block; the entire patched file must recheck.".toString()], edits))
+        }
+    }
+}
+
+fn addSource(offset: int, end: int, name: str, out: inout Vec[RepairProposal]) {
+    var edits: Vec[RepairEdit] = []
+    edits.push(fix_edits.edit(end, end, support.join2(" of ", name)))
+    out.push(review("E0302", offset, "add-of", support.join2("Declare returned borrow source: ", name),
+        "Makes the function's borrowing contract explicit; the caller must preserve every declared source for the returned view's lifetime.",
+        ["Choose the source contract that matches the intended API.".toString(),
+         "The proposed signature and all returns must independently recheck.".toString()], edits))
+}
+
+fn sources(p: Program, ts: Vec[Token], offset: int, out: inout Vec[RepairProposal]) {
+    for f in p.functions {
+        if f.sourced || f.signature { continue }
+        let open = bodyOpen(ts, f)
+        var arrow = f.name
+        while arrow < open && !symbol(ts, arrow, "->") { arrow += 1 }
+        if arrow >= open || ts[arrow + 1].start != offset { continue }
+        let end = ts[before(ts, open)].end
+        var group = "(".toString()
+        var count = 0
+        for i in 0..f.paramCount {
+            let param = p.params[f.paramStart + i]
+            if param.consuming || ts[param.name].text == "_" { continue }
+            let name = ts[param.name].text.clone()
+            addSource(offset, end, name, &out)
+            if count > 0 { group.push(", ") }
+            group.push(name)
+            count += 1
+        }
+        group.push(")")
+        if count > 1 { addSource(offset, end, group, &out) }
+        addSource(offset, end, "static", &out)
+    }
+}
+
+fn borrowCalls(source: str, p: Program, ts: Vec[Token], f: Function, index: int, offset: int, out: inout Vec[RepairProposal]) {
+    let parameter = p.params[f.paramStart + index]
+    let sinkAt = parameter.name + 2
+    if ts[sinkAt].text != "sink" { return }
+    let name = ts[f.name].text.clone()
+    var edits: Vec[RepairEdit] = []
+    edits.push(fix_edits.edit(ts[sinkAt].start, ts[sinkAt + 1].start, "&"))
+    for other in p.expressions {
+        if other.kind != .Call || ts[other.token].text != name || other.argCount <= index { continue }
+        let owner = ownerOf(p, ts, other.token)
+        if owner < 0 || other.left >= 0 { return }
+        let ctx = fix_bindings.analyze(p, ts, p.functions[owner])
+        if fix_bindings.declaration(ctx, other.token) >= 0 { continue }
+        let span = argSpan(p, ts, other, index)
+        if span.start < 0 { return }
+        edits.push(fix_edits.edit(span.start, span.end, support.join2("&", source[span.start..span.end])))
+    }
+    out.push(review("E0401", offset, "borrow", support.join3("Make ", name, " borrow this parameter and update its calls"),
+        "Changes the function contract from consuming an owned value to borrowing a read-only reference; callers keep ownership.",
+        ["Choose this only if the callee should not consume the value.".toString(),
+         "Every known call and the changed body must recheck; external callers may require the same change.".toString()], edits))
+}
+
+fn movedField(source: str, p: Program, ts: Vec[Token], offset: int, out: inout Vec[RepairProposal]) {
+    var builtinTake = true
+    for f in p.functions {
+        if ts[f.name].text == "take" { builtinTake = false }
+    }
+    for call in p.expressions {
+        if call.kind != .Call || call.left >= 0 { continue }
+        for index in 0..call.argCount {
+            let arg = p.expressions[p.lists[call.argStart + index]]
+            if arg.kind != .Field || p.expressions[arg.left].kind != .Name { continue }
+            let base = p.expressions[arg.left].token
+            if ts[arg.token].start != offset && ts[base].start != offset { continue }
+            var target = -1
+            for i in 0..p.functions.len() {
+                let fun = p.functions[i]
+                if fun.owner < 0 && !fun.signature && fun.genericCount == 0 && ts[fun.name].text == ts[call.token].text {
+                    target = i
+                    break
+                }
+            }
+            if target < 0 { continue }
+            let f = p.functions[target]
+            if index >= f.paramCount || !p.params[f.paramStart + index].consuming { continue }
+            let owner = ownerOf(p, ts, call.token)
+            if owner < 0 { continue }
+            let ctx = fix_bindings.analyze(p, ts, p.functions[owner])
+            if fix_bindings.declaration(ctx, call.token) >= 0 { continue }
+            let binding = fix_bindings.declaration(ctx, base)
+            var stmt = -1
+            for j in 0..p.statements.len() {
+                if p.statements[j].kind == .Bind && p.statements[j].name == binding {
+                    stmt = j
+                    break
+                }
+            }
+            if stmt < 0 { continue }
+            let statement = p.statements[stmt]
+            let start = ts[base].start
+            let end = ts[arg.token].end
+            let value = source[start..end]
+            if builtinTake && !ctx.reserved.has("take") {
+                var edits: Vec[RepairEdit] = []
+                edits.push(fix_edits.edit(start, end, support.join3("take(&", value, ")")))
+                if !statement.mutable {
+                    edits.push(fix_edits.edit(ts[statement.token].start, ts[statement.token].end, "var"))
+                }
+                out.push(review("E0401", offset, "take", "Move out by replacing the field with its default value",
+                    "Consumes the field value and leaves its default value behind; makes the owning binding writable if needed.",
+                    ["Choose this only if replacing the original field is intended.".toString(),
+                     "The field type must support take and the owner must have exclusive access.".toString(),
+                     "The prelude take operation must not be shadowed.".toString()], edits))
+            }
+            var edits: Vec[RepairEdit] = []
+            edits.push(fix_edits.edit(start, end, support.join2(value, ".clone()")))
+            out.push(review("E0401", offset, "clone", "Call the field's clone implementation",
+                "Calls the field's clone method; allocation, sharing and side effects follow that implementation.",
+                ["Choose this only if the clone implementation matches the intended ownership.".toString(),
+                 "The field must provide a valid clone operation.".toString()], edits))
+            borrowCalls(source, p, ts, f, index, offset, &out)
+        }
+    }
+}
+
+pub fn collect(source: str, p: Program, ts: Vec[Token], code: str, offset: int, out: inout Vec[RepairProposal]) {
+    if code == "E0403" { hoist(source, p, ts, offset, &out) }
+    if code == "E0401" { movedField(source, p, ts, offset, &out) }
+    if code == "E0302" { sources(p, ts, offset, &out) }
+}

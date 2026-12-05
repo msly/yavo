@@ -1,0 +1,309 @@
+use std/{fs, os, process}
+use digest
+use support
+use driver
+use verify_io
+use fix_edits
+use fix_plan
+
+struct FrontResult {
+    code: String = ""
+    start: int = 0
+    end: int = 0
+    message: String = ""
+    parsed: bool = false
+    templates: Vec[int] = []
+}
+
+struct CheckedRepairs {
+    initial: FrontResult
+    warnings: Vec[RepairFinding] = []
+    accepted: Vec[RepairProposal] = []
+    preview: String
+    blocked: bool = false
+}
+
+fn workerLine(text: str, pos: inout int) -> String {
+    let start = pos
+    while pos < text.len() && text[pos] != '\n' { pos += 1 }
+    var end = pos
+    if end > start && text[end - 1] == '\r' { end -= 1 }
+    if pos < text.len() { pos += 1 }
+    return text[start..end].toString()
+}
+
+// The compiler's existing parser and checker stop on the first hard error.
+// Each trial checks one immutable string in a fresh instance of this executable.
+fn probe(source: str, path: str, dir: str) -> FrontResult ! String {
+    let file = driver.joinPath(dir, "input.yv")
+    let log = driver.joinPath(dir, "result")
+    fs.writeText(file, source) catch _ { return err("cannot write repair trial".toString()) }
+    let exe = os.currentExe() catch _ { return err("cannot locate repair checker".toString()) }
+    let args = ["__fix-check".toString(), file.clone(), path.toString()]
+    let result = process.runWith(exe, args, verify_io.cleanEnv(), "", log, "", 120000) catch _ {
+        return err("cannot start repair checker".toString())
+    }
+    if result.timedOut || result.signal != 0 || (result.code != 0 && result.code != 1) {
+        return err("repair checker failed or timed out".toString())
+    }
+    let text = fs.readText(log) catch _ { return err("cannot read repair checker result".toString()) }
+    var pos = 0
+    var first = workerLine(text, &pos)
+    let parsed = first == "parsed"
+    if parsed { first = workerLine(text, &pos) }
+    var templates: Vec[int] = []
+    while parsed && first.startsWith("generic ") {
+        let id = support.parseDecimal(first[8..first.len()])
+        if id < 0 { return err("invalid repair checker template index".toString()) }
+        templates.push(id)
+        first = workerLine(text, &pos)
+    }
+    if result.code == 0 && parsed && first == "ok" { return ok(FrontResult{parsed: true, templates: templates}) }
+    if result.code != 1 || first.len() != 5 { return err("invalid repair checker result".toString()) }
+    let start = support.parseDecimal(workerLine(text, &pos))
+    let end = support.parseDecimal(workerLine(text, &pos))
+    let message = text[pos..text.len()].trim().toString()
+    if start < 0 || end < start || end > source.len() || message.len() == 0 {
+        return err("invalid repair diagnostic range".toString())
+    }
+    return ok(FrontResult{code: first, start: start, end: end, message: message, parsed: parsed, templates: templates})
+}
+
+fn combinedPreview(source: str, automatic: Vec[RepairProposal]) -> String {
+    let edited = fix_edits.apply(source, automatic) catch _ { return source.toString() }
+    return edited
+}
+
+fn prepare(source: str, path: str, dir: str) -> CheckedRepairs ! String {
+    let initial = try probe(source, path, dir)
+    var plan = RepairPlan{}
+    if initial.parsed {
+        plan = fix_plan.analyze(source, path, initial.code, initial.start, initial.message, initial.templates)
+    }
+    var accepted: Vec[RepairProposal] = []
+    var automatic: Vec[RepairProposal] = []
+    for item in plan.proposals {
+        if item.automatic { automatic.push(fix_edits.copyProposal(item)) }
+    }
+    var preview = source.toString()
+    var blocked = false
+    if automatic.len() > 0 {
+        let edited = combinedPreview(source, automatic)
+        if edited == source { blocked = true } else {
+            let trial = try probe(edited, path, dir)
+            if trial.code.len() > 0 { blocked = true } else { preview = edited }
+        }
+    }
+    for item in plan.proposals {
+        if item.automatic {
+            if !blocked { accepted.push(fix_edits.copyProposal(item)) }
+        } else {
+            let single = [fix_edits.copyProposal(item)]
+            let edited = try fix_edits.apply(source, single)
+            let trial = try probe(edited, path, dir)
+            if edited != source && trial.code.len() == 0 { accepted.push(fix_edits.copyProposal(item)) }
+        }
+    }
+    return ok(CheckedRepairs{initial: initial, warnings: take(&plan.warnings), accepted: accepted,
+                             preview: preview, blocked: blocked})
+}
+
+fn tempDir() -> String ! String {
+    let parent = driver.temporaryParent() catch problem { return err(problem.message.clone()) }
+    let dir = fs.tempDir(parent, "yavo-fix-") catch _ { return err("cannot create repair workspace".toString()) }
+    return ok(dir)
+}
+fn discard(dir: str) -> bool {
+    for filename in ["input.yv", "result"] {
+        fs.removeFile(driver.joinPath(dir, filename)) catch _ { continue }
+    }
+    fs.removeDir(dir) catch _ { return false }
+    return true
+}
+
+fn fixes(items: Vec[RepairProposal], mode: int, code: str, start: int) -> String {
+    var out = "[".toString()
+    for item in items {
+        if mode == 0 && (item.code != code || item.start != start) { continue }
+        if mode == 1 && !item.automatic || mode == 2 && item.automatic { continue }
+        if out.len() > 1 { out.push(",") }
+        out.push(fix_edits.renderProposal(item))
+    }
+    out.push("]")
+    return out
+}
+
+fn diagnostics(source: str, path: str, state: CheckedRepairs) -> String {
+    var out = "[".toString()
+    let failure: &FrontResult = &state.initial
+    var emitted = failure.code.len() == 0
+    for i in 0..state.warnings.len() + 1 {
+        if !emitted && (i == state.warnings.len() || failure.start <= state.warnings[i].start) {
+            if out.len() > 1 { out.push(",") }
+            var note = ""
+            if failure.message == "multi-file source repairs are not implemented yet" {
+                note = "check/build/run/allocations/verify load the full project; fix does not write any file"
+            }
+            out.push(support.diagnosticJson(source, path, failure.start, failure.end, failure.code,
+                failure.message, "ERROR", note, fixes(state.accepted, 0, failure.code, failure.start)))
+            emitted = true
+        }
+        if i < state.warnings.len() {
+            let w: &RepairFinding = &state.warnings[i]
+            if out.len() > 1 { out.push(",") }
+            out.push(support.diagnosticJson(source, path, w.start, w.end, w.code, w.message, "WARN",
+                                            w.note, fixes(state.accepted, 0, w.code, w.start)))
+        }
+    }
+    out.push("]")
+    return out
+}
+
+fn errorCount(state: CheckedRepairs) -> int {
+    if state.initial.code.len() > 0 { return 1 }
+    return 0
+}
+
+fn checkJson(source: str, path: str, state: CheckedRepairs) -> String {
+    var out = support.jsonHeader([support.identify(path, source)], errorCount(state), state.warnings.len())
+    let items = diagnostics(source, path, state)
+    out.push(items[1..items.len()])
+    out.push("}")
+    return out
+}
+
+// Called only for a successfully parsed, single-file check --json. Retain the
+// ordinary diagnostic path for sources with no independently verified edits.
+pub fn advice(source: str, path: str) -> String {
+    let dir = tempDir() catch _ { return String{} }
+    let state = prepare(source, path, dir) catch _ {
+        let _ = discard(dir)
+        return String{}
+    }
+    let cleaned = discard(dir)
+    if !cleaned || state.accepted.len() == 0 { return String{} }
+    let json = checkJson(source, path, state)
+    if errorCount(state) > 0 { println(json)
+        os.exit(1) }
+    return json
+}
+
+fn printDiagnostics(source: str, path: str, state: CheckedRepairs) {
+    if errorCount(state) == 1 {
+        eprintln("${path}: ${state.initial.code}: ${state.initial.message}")
+    }
+    for w in state.warnings { eprintln("${path}: ${w.code}: ${w.message}") }
+}
+
+fn runInside(source: str, hash: str, path: str, display: str, stamp: str, valid: bool, dry: bool,
+             jsonMode: bool, dir: str) -> int ! String {
+    var state = CheckedRepairs{initial: FrontResult{code: "E0020".toString(),
+        message: "source file is not valid UTF-8".toString()}, preview: String{}}
+    if valid { state = try prepare(source, display, dir) }
+    if state.initial.code == "U0001" && state.initial.message == "multi-file source repairs are not implemented yet" {
+        if jsonMode { println(checkJson(source, display, state)) } else { printDiagnostics(source, display, state) }
+        return ok(1)
+    }
+    let pending = state.preview != source
+    let changed = pending && !dry
+    var after = CheckedRepairs{initial: FrontResult{}, preview: String{}}
+    if changed {
+        after = try prepare(state.preview, display, dir)
+        if errorCount(after) > 0 { return err("edited source failed its final check".toString()) }
+        fs.replaceChecked(path, stamp, source, state.preview) catch _ {
+            return err("source changed, is read-only or linked, or could not be replaced".toString())
+        }
+    }
+    var automaticCount = 0
+    for item in state.accepted { if item.automatic { automaticCount += 1 } }
+    var errors = errorCount(state)
+    var warnings = state.warnings.len()
+    if changed { errors = errorCount(after)
+        warnings = after.warnings.len() }
+    if jsonMode {
+        let automatic = fixes(state.accepted, 1, "", 0)
+        let original = diagnostics(source, display, state)
+        var previewHash = hash.toString()
+        if pending { previewHash = digest.sha256(state.preview) }
+        var out = "{\"schema\":\"yavo-fix/1\",\"file\":".toString()
+        out.push(support.jsonString(display))
+        verify_io.stringField(&out, "source_sha256", hash)
+        verify_io.stringField(&out, "preview_sha256", previewHash)
+        if changed { verify_io.stringField(&out, "result_sha256", previewHash)
+        } else { verify_io.stringField(&out, "result_sha256", hash) }
+        verify_io.append(&out, "dry_run", verify_io.boolean(dry))
+        verify_io.append(&out, "changed", verify_io.boolean(changed))
+        verify_io.append(&out, "would_change", verify_io.boolean(pending))
+        verify_io.append(&out, "blocked_automatic", verify_io.boolean(state.blocked))
+        verify_io.append(&out, "automatic", automatic)
+        if changed { verify_io.append(&out, "applied", automatic) } else { verify_io.append(&out, "applied", "[]") }
+        verify_io.append(&out, "candidates", fixes(state.accepted, 2, "", 0))
+        verify_io.append(&out, "original_diagnostics", original)
+        if changed { verify_io.append(&out, "diagnostics", diagnostics(state.preview, display, after))
+        } else { verify_io.append(&out, "diagnostics", original) }
+        verify_io.append(&out, "error_count", support.decimal(errors))
+        verify_io.append(&out, "warning_count", support.decimal(warnings))
+        out.push("}")
+        println(out)
+    } else {
+        if changed { eprintln("fixed ${automaticCount} automatic repair(s) in ${display}")
+        } else if pending { eprintln("${automaticCount} automatic repair(s) available for ${display} (dry run)")
+        } else if state.blocked { eprintln("automatic repairs were held back: the full edit set did not pass") }
+        if changed { printDiagnostics(state.preview, display, after) } else { printDiagnostics(source, display, state) }
+        if state.accepted.len() > automaticCount { eprintln("candidate repairs require a choice; use --json for complete source edits") }
+    }
+    return ok(errors)
+}
+
+pub fn run(args: []str) -> int {
+    var path = String{}
+    var dry = false
+    var jsonMode = false
+    for i in 2..args.len() {
+        let arg = args[i]
+        if arg == "--dry-run" { dry = true
+        } else if arg == "--json" || arg == "--json-diagnostics" { jsonMode = true
+        } else if arg.startsWith("-") || arg.len() == 0 || path.len() > 0 {
+            eprintln("fix accepts one input file, --dry-run and --json or --json-diagnostics")
+            return 2
+        } else { path = arg.toString() }
+    }
+    if path.len() == 0 { eprintln("fix requires an input file")
+        return 2 }
+    let stamp = fs.fileStamp(path) catch _ { eprintln("fix requires a regular source file")
+        return 2 }
+    let bytes = fs.readBytes(path) catch _ { eprintln("cannot read source")
+        return 2 }
+    let current = fs.fileStamp(path) catch _ { eprintln("cannot recheck source identity")
+        return 2 }
+    if current != stamp { eprintln("source changed while being read")
+        return 2 }
+    let hash = digest.sha256Bytes(bytes)
+    let source = String.fromUtf8(bytes) catch _ { return invoke("", hash, path, stamp, false, dry, jsonMode) }
+    return invoke(source, hash, path, stamp, true, dry, jsonMode)
+}
+
+fn invoke(source: str, hash: str, path: str, stamp: str, valid: bool, dry: bool, jsonMode: bool) -> int {
+    var display = String{}
+    var start = 0
+    if os.host().endsWith("-windows") {
+        for i in 0..path.len() {
+            if path[i] == '\\' {
+                display.push(path[start..i])
+                display.push("/")
+                start = i + 1
+            }
+        }
+    }
+    display.push(path[start..path.len()])
+    let dir = tempDir() catch problem { eprintln(problem)
+        return 4 }
+    let status = runInside(source, hash, path, display, stamp, valid, dry, jsonMode, dir) catch problem {
+        eprintln(problem)
+        let _ = discard(dir)
+        return 4
+    }
+    if !discard(dir) { eprintln("cannot remove repair workspace")
+        return 4 }
+    return status
+}

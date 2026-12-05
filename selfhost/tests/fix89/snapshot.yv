@@ -1,0 +1,17 @@
+use std/{fs, os}
+
+fn main() {
+    let args = os.args()
+    if args.len() == 3 && args[1] == "stamp" {
+        let stamp = fs.fileStamp(args[2]) catch _ { os.exit(2) }
+        print(stamp)
+        return
+    }
+    if args.len() == 6 && args[1] == "replace" {
+        let before = fs.readText(args[4]) catch _ { os.exit(3) }
+        let after = fs.readText(args[5]) catch _ { os.exit(3) }
+        fs.replaceChecked(args[2], args[3], before, after) catch _ { os.exit(4) }
+        return
+    }
+    os.exit(9)
+}

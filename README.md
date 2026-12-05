@@ -16,6 +16,11 @@ pinned Zig: `python3 tools/seed/seed.py build`. The Rust stage0 is frozen as a b
 reference; new language features are implemented in Yavo ([HANDOFF.md](HANDOFF.md) section 36,
 [decisions 29–33](docs/decisions.md)). The older SH-3 plan below is kept as history.
 
+**Phase B batch 30, fix89 (2026-12-05).** `yavo fix main.yv --dry-run --json`
+reports byte-addressed repairs against the source snapshot. The compiler checks
+automatic edits together and each ownership or borrowing candidate individually.
+[Single-file repair contract](selfhost/README.md#fix)
+
 **Phase B batch 29, verify88 (2026-12-05).** The self-hosted compiler implements
 `verify` with the pinned Zig backend, binary output assertions, native sanitizer
 probes and independent reproducibility builds. Required audit evidence is still

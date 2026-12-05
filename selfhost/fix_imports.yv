@@ -1,0 +1,217 @@
+use lexer
+use model
+use support
+use fix_edits
+use fix_bindings
+
+// Called after a successful syntax parse, on a single-file snapshot.
+pub fn duplicateToken(ts: Vec[Token]) -> int {
+    var seen: Map[String,bool] = [:]
+    var i = 0
+    while i < ts.len() {
+        if ts[i].kind == .Newline { i += 1
+            continue }
+        if ts[i].kind != .Word || ts[i].text != "use" { break }
+        i += 3
+        while ts[i].kind != .Newline && ts[i].kind != .Eof {
+            if ts[i].kind == .Word {
+                if seen.has(ts[i].text) { return i }
+                seen.set(ts[i].text.clone(),true)
+            }
+            i += 1
+        }
+    }
+    return -1
+}
+
+fn moduleName(name: str) -> bool {
+    return name == "collections" || name == "fs" || name == "io" || name == "math" ||
+        name == "os" || name == "process" || name == "sync"
+}
+
+fn mentions(name: str, word: str) -> bool {
+    if name == word { return true }
+    if name == "collections" {
+        return word == "Heap" || word == "Deque"
+    }
+    if name == "sync" {
+        return word == "Rc" || word == "Arc" || word == "Mutex" || word == "Guard" ||
+            word == "Channel" || word == "SendError" || word == "Join" || word == "Scope" ||
+            word == "Send" || word == "Sync" || word == "scope" || word == "spawn" || word == "with"
+    }
+    return false
+}
+
+// An uninstantiated generic body can need an import later; keep the text even
+// where the reference checker currently reports a warning for that declaration.
+fn genericTokens(p: Program, ts: Vec[Token], checked: Map[int,bool]) -> Vec[bool] {
+    var inside: Vec[bool] = []
+    for _ in 0..ts.len() { inside.push(false) }
+    for index in 0..p.functions.len() {
+        let f = p.functions[index]
+        if f.signature || checked.has(index) { continue }
+        if f.genericCount == 0 && (f.owner < 0 || p.types[f.owner].genericCount == 0) { continue }
+        var i = f.name
+        var depth = 0
+        while i < ts.len() {
+            inside[i] = true
+            if ts[i].kind == .Symbol && ts[i].text == "{" { depth += 1 }
+            if ts[i].kind == .Symbol && ts[i].text == "}" {
+                depth -= 1
+                if depth == 0 { break }
+            }
+            i += 1
+        }
+    }
+    return inside
+}
+
+fn missingName(ts: Vec[Token], first: int, code: str, offset: int, message: str) -> String {
+    if code != "E0010" { return String{} }
+    for i in first..ts.len() {
+        if ts[i].start != offset || ts[i].kind != .Word { continue }
+        let name = ts[i].text.clone()
+        if moduleName(name) && i + 1 < ts.len() && ts[i + 1].text == "." &&
+            (message == support.join3("unknown local '", name, "'") ||
+             message == support.join3("module '", name, "' is not imported") ||
+             message == support.join3("module '", name, "' is not in scope")) {
+            return name
+        }
+        if mentions("sync", name) && message.contains("std/sync") { return "sync".toString() }
+        if mentions("collections", name) && message.contains("std/collections") { return "collections".toString() }
+    }
+    return String{}
+}
+
+fn addMissing(source: str, p: Program, ts: Vec[Token], first: int, required: str,
+    declarations: Map[String,int], offset: int, afterImports: int, checked: Map[int,bool], plan: inout RepairPlan) {
+    if required.len() == 0 { return }
+    // The raw checker stops at the first error. Collect the other unbound,
+    // explicitly qualified standard modules so the combined edit can recheck.
+    var resolved: Map[int,bool] = [:]
+    for f in p.functions {
+        if f.signature { continue }
+        let ctx = fix_bindings.analyze(p,ts,f)
+        for binding in ctx.bindings {
+            for token in binding.references { resolved.set(token,true) }
+        }
+    }
+    let generic = genericTokens(p,ts,checked)
+    var missing: Map[String,bool] = [:]
+    missing.set(required.toString(),true)
+    for i in first..ts.len() {
+        if ts[i].kind != .Word || i + 1 >= ts.len() || ts[i + 1].text != "." || generic[i] || resolved.has(i) { continue }
+        if i > 0 && ts[i - 1].text == "." { continue }
+        let name = ts[i].text.clone()
+        if moduleName(name) && !declarations.has(name) { missing.set(name,true) }
+    }
+    var newline = "\n"
+    if source.contains("\r\n") { newline = "\r\n" }
+    var inserted = String{}
+    let modules = ["collections","fs","io","math","os","process","sync"]
+    for name in modules {
+        if missing.has(name) {
+            inserted.push("use std/")
+            inserted.push(name)
+            inserted.push(newline)
+        }
+    }
+    plan.proposals.push(RepairProposal{code:"E0010".toString(),start:offset,id:"add-import".toString(),
+        title:"Import explicitly named standard-library modules".toString(),automatic:true,
+        impact:"Adds only the standard-library module already identified by the unresolved qualified reference.".toString(),
+        preconditions:["The diagnostic identifies an unimported built-in module; no name guessing is performed.".toString()],
+        edits:[fix_edits.edit(afterImports,afterImports,inserted)]})
+}
+
+fn removeGroup(ts: Vec[Token], from: int, last: int, modules: Vec[int], unused: Vec[bool], plan: inout RepairPlan) {
+    var count = 0
+    var first = -1
+    for i in 0..modules.len() {
+        if unused[i] {
+            count += 1
+            if first < 0 { first = ts[modules[i]].start }
+        }
+    }
+    if count == 0 { return }
+    var edits: Vec[RepairEdit] = []
+    if count == modules.len() {
+        edits.push(fix_edits.edit(ts[from].start,ts[last].end,""))
+    } else {
+        var i = 0
+        while i < modules.len() {
+            if !unused[i] { i += 1
+                continue }
+            let start = i
+            while i < modules.len() && unused[i] { i += 1 }
+            if i < modules.len() {
+                edits.push(fix_edits.edit(ts[modules[start]].start,ts[modules[i]].start,""))
+            } else {
+                edits.push(fix_edits.edit(ts[modules[start - 1]].end,ts[modules[i - 1]].end,""))
+            }
+        }
+    }
+    plan.proposals.push(RepairProposal{code:"W0003".toString(),start:first,
+        id:"remove-unused-import".toString(),title:"Remove unused standard-library imports".toString(),automatic:true,
+        impact:"Removes only imports reported unused; preserves the remaining grouped imports and trailing comments.".toString(),
+        preconditions:["The import has W0003 and no runtime initialization semantics.".toString(),
+            "No syntactic reference remains, including uninstantiated generic bodies and types.".toString()],edits:edits})
+}
+
+pub fn collect(source: str, p: Program, ts: Vec[Token], code: str, offset: int, message: str, checked: Map[int,bool], plan: inout RepairPlan) {
+    var afterImports = 0
+    var first = 0
+    var declarations: Map[String,int] = [:]
+    while first < ts.len() {
+        if ts[first].kind == .Newline { first += 1
+            continue }
+        if ts[first].kind != .Word || ts[first].text != "use" { break }
+        var i = first + 3
+        while i < ts.len() && ts[i].kind != .Newline && ts[i].kind != .Eof {
+            if ts[i].kind == .Word {
+                let count = declarations.getCopy(ts[i].text) ?? 0
+                declarations.set(ts[i].text.clone(),count + 1)
+            }
+            i += 1
+        }
+        afterImports = ts[i].end
+        first = i
+    }
+    let missing = missingName(ts,first,code,offset,message)
+    if !declarations.has(missing) { addMissing(source,p,ts,first,missing,declarations,offset,afterImports,checked,&plan) }
+    if afterImports == 0 { return }
+    let generic = genericTokens(p,ts,checked)
+    var pos = 0
+    var inspected: Map[String,bool] = [:]
+    while pos < first {
+        if ts[pos].kind != .Word || ts[pos].text != "use" { pos += 1
+            continue }
+        var modules: Vec[int] = []
+        var unused: Vec[bool] = []
+        var i = pos + 3
+        while i < first && ts[i].kind != .Newline {
+            if ts[i].kind == .Word {
+                let module = ts[i].text.clone()
+                var referenced = false
+                var used = false
+                for j in first..ts.len() {
+                    if ts[j].kind == .Word && mentions(module,ts[j].text) {
+                        referenced = true
+                        if !generic[j] { used = true
+                            break }
+                    }
+                }
+                if !used && !inspected.has(module) {
+                    plan.warnings.push(RepairFinding{code:"W0003".toString(),start:ts[i].start,end:ts[i].end,
+                        message:support.join3("unused import `std/",module,"`"),note:"remove it".toString()})
+                }
+                inspected.set(module.clone(),true)
+                modules.push(i)
+                let unique = (declarations.getCopy(module) ?? 0) == 1
+                unused.push(!referenced && unique)
+            }
+            i += 1
+        }
+        removeGroup(ts,pos,i - 1,modules,unused,&plan)
+        pos = i + 1
+    }
+}

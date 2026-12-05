@@ -1,0 +1,298 @@
+#!/usr/bin/env python3
+"""Check fix reports, replay each published patch, and inspect actual source bytes."""
+import argparse
+from collections import Counter
+import hashlib
+import json
+import os
+from pathlib import Path
+import stat
+import subprocess
+import tempfile
+
+import selfhost_driver as driver
+import selfhost_fix_snapshot as snapshot
+
+
+def require(ok, message):
+    if not ok:
+        raise ValueError(message)
+
+
+def sha(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def unique(pairs):
+    data = dict(pairs)
+    require(len(pairs) == len(data), "duplicate JSON key")
+    return data
+
+
+def replay(source, proposals):
+    edits = []
+    for proposal in proposals:
+        require(all(isinstance(proposal[key], str) and proposal[key] for key in ("id", "title", "impact")),
+                "missing repair description")
+        require(proposal["preconditions"] and all(isinstance(p, str) and p for p in proposal["preconditions"]),
+                "missing precondition")
+        category = proposal["applicability"]
+        scopes = {"candidate": "single-candidate", "automatic": "automatic-set"}
+        require(proposal["recheck"] == "passed" and scopes[category] == proposal["recheck_scope"], "unverified edit")
+        parts = proposal["edits"]
+        canonical = json.dumps(parts, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
+        require(parts and proposal["patch_id"] == proposal["id"] + ":" + sha(canonical), "wrong patch identity")
+        for item in parts:
+            a, b = item["start"], item["end"]
+            require(type(a) is int and type(b) is int and 0 <= a <= b <= len(source), "invalid byte range")
+            source[:a].decode("utf-8")
+            source[:b].decode("utf-8")
+            replacement = item["replacement"].encode("utf-8")
+            require(replacement != source[a:b], "advertised empty edit")
+            edits.append((a, b, replacement))
+    result = source
+    next_start = len(source) + 1
+    for a, b, replacement in sorted(set(edits), reverse=True):
+        require(b <= next_start and a < next_start, "overlapping edits")
+        result = result[:a] + replacement + result[b:]
+        next_start = a
+    return result
+
+
+def suite(binary, label, root, receipt, save, fixture):
+    app = root / "source file.yv"
+    trial = root / "independent trial.yv"
+    # fix/check must work offline, even if no external compiler is installed.
+    env = {**os.environ, "PATH": str(root / "no-tools"), "YAVO_HOME": str(root / "no-home")}
+
+    def invoke(*args):
+        return subprocess.run([binary, *args], cwd=root, env=env, stdin=subprocess.DEVNULL,
+                              capture_output=True, timeout=60)
+
+    def payload(proc, code):
+        require(proc.returncode == code and not proc.stderr,
+                f"expected {code}, got {proc.returncode}: {proc.stderr[:500]!r}, {proc.stdout[:500]!r}")
+        return json.loads(proc.stdout, object_pairs_hook=unique)
+
+    def log(name):
+        receipt["cases"].append({"producer": label, "case": name})
+        save()
+        print(f"{label}/{name}: passed", flush=True)
+
+    def single(name, source, expected=None, autos=(), candidates=(), *, error=False, blocked=False, candidate_edits=None):
+        source = source.encode()
+        expected = source if expected is None else expected.encode()
+        app.write_bytes(source)
+        dry_exit = int(error)
+        apply_exit = 0 if expected != source else dry_exit
+        dry = payload(invoke("fix", "--dry-run", app.name, "--json-diagnostics"), dry_exit)
+        require(app.read_bytes() == source, name + " dry-run wrote to file")
+        require(dry["schema"] == "yavo-fix/1" and dry["file"] == app.name, name + " schema/path")
+        require(dry["dry_run"] is True and dry["changed"] is False and dry["applied"] == [], name + " dry-run flags")
+        require(dry["would_change"] is (expected != source) and dry["blocked_automatic"] is blocked, name + " planning flags")
+        require(dry["source_sha256"] == dry["result_sha256"] == sha(source) and dry["preview_sha256"] == sha(expected),
+                name + " snapshot/preview hashes")
+        require(Counter(f["id"] for f in dry["automatic"]) == Counter(autos), name + " automatic IDs: " + str(dry["automatic"]))
+        require(Counter(f["id"] for f in dry["candidates"]) == Counter(candidates), name + " candidate IDs: " + str(dry["candidates"]))
+        require(all(f["applicability"] == "automatic" for f in dry["automatic"]), name + " automatic classification")
+        require(all(f["applicability"] == "candidate" for f in dry["candidates"]), name + " candidate classification")
+        published = dry["automatic"] + dry["candidates"]
+        attached = {f["patch_id"] for d in dry["original_diagnostics"] for f in d["fixes"]}
+        require(len(published) == len(attached) and {f["patch_id"] for f in published} == attached, name + " unattached repair")
+        require(dry["original_diagnostics"] == dry["diagnostics"] and
+                dry["error_count"] == sum(d["severity"] == "ERROR" for d in dry["diagnostics"]) and
+                dry["warning_count"] == sum(d["severity"] == "WARN" for d in dry["diagnostics"]), name + " diagnostic counts")
+        require(replay(source, dry["automatic"]) == expected, name + " automatic edit replay")
+        if published:
+            checked = payload(invoke("check", app.name, "--json"), dry_exit)
+            advertised = {f["patch_id"] for d in checked["diagnostics"] for f in d["fixes"]}
+            require(advertised == attached and app.read_bytes() == source, name + " check/fix proposals differ")
+        actual_edits = []
+        for f in dry["candidates"]:
+            trial.write_bytes(replay(source, [f]))
+            actual_edits.extend(part["replacement"] for part in f["edits"])
+            outcome = invoke("check", trial.name, "--json")
+            require(outcome.returncode == 0, name + " candidate does not compile: " + repr(outcome.stdout[:400]))
+        if candidate_edits is not None:
+            require(sorted(actual_edits) == sorted(candidate_edits), name + " candidate alternatives")
+        applied = payload(invoke("fix", "--json", app.name), apply_exit)
+        require(applied["automatic"] == dry["automatic"] and applied["candidates"] == dry["candidates"], name + " unstable plan")
+        require(applied["original_diagnostics"] == dry["original_diagnostics"] and applied["source_sha256"] == sha(source),
+                name + " lost original diagnostics")
+        require(applied["changed"] is (expected != source) and applied["would_change"] is (expected != source)
+                and applied["dry_run"] is False and applied["blocked_automatic"] is blocked, name + " apply flags")
+        require(applied["applied"] == dry["automatic"] and app.read_bytes() == expected and
+                applied["result_sha256"] == applied["preview_sha256"] == sha(expected), name + " publication")
+        if expected != source:
+            require(applied["error_count"] == 0 and invoke("check", app.name).returncode == 0, name + " edited file rejected")
+            second = payload(invoke("fix", app.name, "--json"), 0)
+            require(second["applied"] == [] and second["automatic"] == [] and second["changed"] is False
+                    and app.read_bytes() == expected, name + " second run changed the result")
+        log(name)
+
+    for args in ([], ["--json"], [app.name, "other.yv"], [app.name, "--bogus"], [app.name, "--release"],
+                 [app.name, "--emit-c", "unexpected.c"], [app.name, "-o", "unexpected.bin"]):
+        p = invoke("fix", *args)
+        require(p.returncode == 2 and not p.stdout and p.stderr, "usage: " + repr(args))
+    log("option-errors")
+    single("clean", 'fn main() { println("ok") }\n')
+    src = '// 中文\r\nfn main() {\r\n\tlet count = 2 // 未用\r\n\tlet _count = 3\r\n\tprintln(_count)\r\n}\r\n'
+    single("utf8-crlf-name-collision", src, src.replace("let count", "let _count2"), ["rename-unused"])
+    src = "fn main() {\n var count = 0\n count = 3\n println(0)\n}\n"
+    single("rename-write-only-binding", src, src.replace("count", "_count"), ["rename-unused"])
+    single("write-through-inout", "fn change(n: inout int) { n = 9 }\nfn main() { var n = 1\n change(&n)\n println(n) }\n")
+    src = ('struct Resource: Drop {\n tag: String\n fn drop(inout self) { println("drop ${self.tag}") }\n}\n'
+           'fn fail() -> int ! Resource { return err(Resource{tag: "error".toString()}) }\n'
+           'fn fallback() -> int { println("fallback")\n return 7 }\n'
+           'fn main() {\n let unused = Resource{tag: "local".toString()}\n'
+           ' let n = fail() catch failure => fallback()\n println(n)\n println("body")\n}\n')
+    trace = b"fallback\ndrop error\n7\nbody\ndrop local\n"
+    def run_resource():
+        outcome = subprocess.run([binary, "run", app.name], cwd=root, stdin=subprocess.DEVNULL,
+                                 capture_output=True, timeout=180)
+        require(outcome.returncode == 0 and outcome.stdout.splitlines() == trace.splitlines(),
+                "resource destruction trace: " + repr((outcome.stdout, outcome.stderr[:450])))
+    app.write_bytes(src.encode())
+    run_resource()
+    single("catch-and-drop-lifetimes", src, src.replace("let unused", "let _unused").replace("catch failure", "catch _failure"),
+           ["rename-unused", "rename-unused"])
+    run_resource()
+    src = "fn keep(_n: int) { let _x = 1 }\nfn main() { let x = 2\n keep(1) }\n"
+    single("function-local-fresh-name", src, src.replace("let x", "let _x"), ["rename-unused"])
+    src = 'use std/{io, math, os} // grouped\nfn main() { println(math.sqrt(9.0)) }\n'
+    single("remove-grouped-imports", src, src.replace("io, math, os", "math"), ["remove-unused-import"])
+    src = '// 中文\r\nfn main() {\r\n println(math.sqrt(9.0))\r\n}\r\n'
+    single("add-import-crlf", src, "use std/math\r\n" + src, ["add-import"], error=True)
+    src = 'fn main() { println(math.sqrt(9.0))\n println(os.args().len()) }\n'
+    single("multiple-missing-modules", src, "use std/math\nuse std/os\n" + src, ["add-import"], error=True)
+    src = "use std/math\nuse std/math\nfn main() { let count = 1 }\n"
+    single("duplicate-import-blocks-automatic-set", src, error=True, blocked=True)
+    src = 'use std/io // keep\nfn main() {\n let unused = 8\n println(math.sqrt(9.0)) }\n'
+    expected = src.replace("use std/io", "").replace("fn main", "use std/math\nfn main").replace("let unused", "let _unused")
+    single("group-wide-recheck", src, expected, ["rename-unused", "add-import", "remove-unused-import"], error=True)
+    src = 'use std/math\npub fn rooted[T](_x: T) -> int {\n println("sqrt=${math.sqrt(4.0)}")\n return 2\n}\nfn main() { println("ok") }\n'
+    single("import-in-uninstantiated-generic", src)
+    generic = "fn f[T](x: T, y: T) -> T { let unused = 1\n return x }\n"
+    single("unused-generic-body", generic + "fn main() {}\n")
+    src = generic + "fn main() { println(f(1, 3)) }\n"
+    single("instantiated-generic-warnings", src, src.replace(" y: T", " _y: T").replace("let unused", "let _unused"),
+           ["rename-unused", "rename-unused"])
+    single("two-phase-receiver", fixture("T-V1"))
+    single("blocked-unrelated-error", "fn main() {\n let unused = 1\n missing()\n}\n", error=True, blocked=True)
+    single("unknown-module-no-guessing", "fn main() { println(maths.sqrt(9.0)) }\n", error=True)
+    single("return-source", fixture("T-GF1"), candidates=["add-of"], error=True, candidate_edits=[" of text"])
+    src = 'fn literal(a: str, b: str) -> str {\n return "x"\n}\nfn main() { println(literal("a", "b")) }\n'
+    single("return-source-choices", src, candidates=["add-of"] * 4, error=True, blocked=True,
+           candidate_edits=[" of a", " of b", " of (a, b)", " of static"])
+    src = fixture("T-F2")
+    single("owned-field-choices", src, candidates=["borrow", "clone", "take"], error=True)
+    shadow = "fn take(s: &String) -> String { return s.clone() }\n"
+    single("shadowed-take", src.replace("fn main()", shadow + "fn main()"), candidates=["borrow", "clone"], error=True)
+    single("candidate-recheck-other-error", src.replace("keep(b.name)", "keep(b.name)\n    missing()"), error=True)
+    single("effectful-receiver", fixture("T-V3"), candidates=["hoist-argument"], error=True)
+
+    bad = b'fn main() {}\n\xff\x00'
+    app.write_bytes(bad)
+    for flags in (["--json"], ["--dry-run", "--json"]):
+        report = payload(invoke("fix", app.name, *flags), 1)
+        require(report["source_sha256"] == report["result_sha256"] == report["preview_sha256"] == sha(bad),
+                "invalid UTF-8 byte hash")
+        require(report["error_count"] == 1 and report["diagnostics"][0]["code"] == "E0020" and
+                not report["changed"] and not report["would_change"] and not report["automatic"] and
+                not report["applied"] and not report["candidates"] and app.read_bytes() == bad, "invalid UTF-8 edits")
+    log("invalid-utf8")
+    src = b"use lib\nfn main() { let unused = 1\n println(lib.answer()) }\n"
+    lib = root / "lib.yv"
+    app.write_bytes(src)
+    for exists in (False, True):
+        if exists:
+            lib.write_bytes(b"pub fn answer() -> int { return 7 }\n")
+        for flag in ([], ["--dry-run"]):
+            report = payload(invoke("fix", app.name, *flag, "--json"), 1)
+            require(report["schema"] == "yavo-diagnostics/p0" and report["diagnostics"][0]["code"] == "U0001",
+                    "multi-file refusal")
+            require(app.read_bytes() == src and lib.exists() is exists, "multi-file refusal wrote source")
+            if exists:
+                require(lib.read_bytes() == b"pub fn answer() -> int { return 7 }\n", "imported file changed")
+    log("multi-file-existing-and-missing")
+    src = b"fn main() { let unused = 7 }\n"
+    app.write_bytes(src)
+    p = invoke("fix", app.name, "--dry-run")
+    require(p.returncode == 0 and not p.stdout and b"dry run" in p.stderr and app.read_bytes() == src, "text preview")
+    p = invoke("fix", app.name)
+    require(p.returncode == 0 and not p.stdout and b"fixed" in p.stderr and
+            app.read_bytes() == src.replace(b"unused", b"_unused"), "text apply")
+    log("human-output")
+    app.write_bytes(src)
+    for target in (root, root / "missing.yv"):
+        p = invoke("fix", target, "--json")
+        require(p.returncode == 2 and p.stderr and not p.stdout, "non-file accepted: " + str(target))
+    app.chmod(stat.S_IREAD)
+    try:
+        require(invoke("fix", app.name, "--dry-run", "--json").returncode == 0, "read-only preview")
+        p = invoke("fix", app.name, "--json")
+        require(p.returncode == 4 and not p.stdout and p.stderr and app.read_bytes() == src, "read-only source replaced")
+    finally:
+        app.chmod(stat.S_IREAD | stat.S_IWRITE)
+    log("file-errors-and-read-only")
+    if os.name == "posix":
+        alias = root / "alias.yv"
+        alias.symlink_to(app)
+        p = invoke("fix", alias.name, "--json")
+        require(p.returncode == 2 and not p.stdout and alias.is_symlink() and app.read_bytes() == src, "followed symlink")
+        alias.unlink()
+        os.link(app, alias)
+        p = invoke("fix", app.name, "--json")
+        require(p.returncode == 4 and not p.stdout and alias.samefile(app) and app.read_bytes() == src, "replaced hard link")
+        alias.unlink()
+        app.chmod(0o640)
+        p = invoke("fix", app.name, "--json")
+        require(p.returncode == 0 and app.stat().st_mode & 0o777 == 0o640 and app.read_bytes() != src, "source mode changed")
+        require(not list(root.glob(".yavo-fix-*.tmp")), "unreleased temporary file")
+        log("link-refusal-and-permissions")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    group = parser.add_mutually_exclusive_group(required=True)
+    group.add_argument("--candidate", type=Path)
+    group.add_argument("--bootstrap-output", type=Path)
+    parser.add_argument("--output", type=Path, default=driver.ROOT / "compiler/target/ci/selfhost-fix")
+    args = parser.parse_args()
+    bound = {}
+    receipt = {"schema": "yavo-selfhost-fix/1", "status": "running", "cases": [], "fixture_inputs": {}}
+
+    def save():
+        driver.save(args.output / "receipt.json", receipt)
+
+    def fixture(name):
+        path = driver.ROOT / "yavo-tests/fix" / (name + ".yv")
+        receipt["fixture_inputs"][name] = driver.bind(bound, path)
+        return path.read_bytes().decode("utf-8")
+
+    try:
+        if args.candidate:
+            producers = [("candidate", args.candidate.resolve())]
+        else:
+            producers, receipt["bootstrap"] = driver.bootstrap_drivers(args.bootstrap_output, bound)
+        receipt["producers"] = {label: driver.bind(bound, binary) for label, binary in producers}
+        if args.bootstrap_output:
+            receipt["snapshot_fixture"] = driver.bind(bound, snapshot.FIXTURE)
+        for label, binary in producers:
+            if args.bootstrap_output:
+                with tempfile.TemporaryDirectory(prefix="yavo-fix-stamp-") as tmp:
+                    snapshot.suite(binary, Path(tmp).resolve())
+                receipt.setdefault("checked_replacement", []).append(label)
+            with tempfile.TemporaryDirectory(prefix="yavo-fix-") as temp:
+                suite(binary, label, Path(temp).resolve(), receipt, save, fixture)
+        require(all(driver.digest(path) == value for path, value in bound.items()), "bound inputs changed during acceptance")
+        receipt["status"] = "preliminary_passed" if args.candidate else "passed"
+    except Exception as error:
+        receipt.update(status="failed", error=repr(error))
+        raise
+    finally:
+        save()
+
+
+if __name__ == "__main__":
+    main()

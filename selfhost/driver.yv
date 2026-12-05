@@ -27,6 +27,7 @@ fn failure(status: int, message: str) -> DriverFailure {
 pub fn usage() {
     eprintln("       yavo-selfhost build <input.yv> [-o <output>] [--release]")
     eprintln("       yavo-selfhost run <input.yv> [--release] [-- <arguments>...]")
+    eprintln("       yavo-selfhost fix <input.yv> [--dry-run] [--json | --json-diagnostics]")
     eprintln("       yavo-selfhost verify <input.yv> [options]")
 }
 
@@ -213,6 +214,7 @@ pub fn help() {
     println("    yavo-selfhost build <input.yv> [-o <output>] [--release] [--target <target>] [--emit-c <output.c>] [--json | --json-diagnostics]")
     println("    yavo-selfhost run <input.yv> [--release] [--target <target>] [--json | --json-diagnostics] [-- <arguments>...]")
     println("    yavo-selfhost toolchain [status]")
+    println("    yavo-selfhost fix <input.yv> [--dry-run] [--json | --json-diagnostics]")
     println("    yavo-selfhost verify <input.yv> [--target <target>] [--output-dir <dir>] [--json | --json-diagnostics]")
     println("        [--stdin <file>] [--expect-stdout <file>] [--expect-stderr <file>] [--no-run]")
     println("        [--timeout-ms <ms>] [--build-timeout-ms <ms>] [--sanitize] [--reproducible]")
@@ -238,7 +240,7 @@ pub fn help() {
     println("    `run` exits with the program's own status (101 on panic; 128+N if signal N killed it).")
     println("")
     println("NOT YET SELF-HOSTED:")
-    println("    fix, allocations and toolchain install exist only in the frozen reference compiler.")
+    println("    allocations and toolchain install exist only in the frozen reference compiler.")
 }
 
 pub fn versionLine() {
@@ -269,7 +271,7 @@ pub fn toolchainStatus() -> int {
     return 0
 }
 
-fn temporaryParent() -> String ! DriverFailure {
+pub fn temporaryParent() -> String ! DriverFailure {
     if os.host().endsWith("-windows") {
         let parent = try environment("TEMP", "\0")
         if parent != "\0" { return ok(parent) }

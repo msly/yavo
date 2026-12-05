@@ -50,7 +50,8 @@ and runs the three example applications with the new compiler.
 | `toolchain [status]` | yes, reports the path build and run would start | |
 | `help`, `-h`, `--help`, `--version`, `-V` | yes | |
 | `verify <f.yv> [options]` | yes, [evidence and exit codes](../README.md#verify) | |
-| `fix`, `allocations`, `toolchain install` | no | yes |
+| `fix <f.yv> [--dry-run] [--json]` | yes, [verified single-file repairs](../README.md#fix) | |
+| `allocations`, `toolchain install` | no | yes |
 
 For example, `build/seed/yavo check main.yv --emit-c main.c --json` checks the
 project and creates a fresh C file from the same compilation. A frontend error

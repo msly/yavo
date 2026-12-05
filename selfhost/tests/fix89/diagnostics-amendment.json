@@ -1,0 +1,55 @@
+{
+  "schema": "yavo-fix89-diagnostics-amendment/1",
+  "case_source_sha256": {
+    "unsupported_hex": "e79dc9de6bcf25224437a6e456acb5f0d1f50685c3febba3ef44c7d6b119c866",
+    "unsupported_hex_e_sign": "3248ee4f2770f3a056afb891b24a540172de80524ee3b30716f667983babbcff",
+    "unsupported_separator": "739532534ec5db2ff68ba1496d84a9e851d5747802e0642f20131853f35862cd",
+    "unsupported_float": "3b35fea56efae4dadc2db57fb403a1638a17382f1f273a6f44477481edf806e8",
+    "unsupported_exponent": "d40eb51e63d87f5861f684f7370c9a6376afa2c68d1df01cc523bc7c1b941c55",
+    "unsupported_owned_optional": "c06ba729a68c22c6dca93483d85647de8bce33712d793bdbc7b3ac3311400c59"
+  },
+  "warning": {
+    "code": "W0001",
+    "column": 17,
+    "end_column": 22,
+    "end_line": 1,
+    "file": "main.yv",
+    "fixes": [
+      {
+        "applicability": "automatic",
+        "edits": [
+          {
+            "end": 21,
+            "replacement": "_value",
+            "start": 16
+          }
+        ],
+        "id": "rename-unused",
+        "impact": "Keeps the same binding, writes and destruction time; only suppresses the unused-binding warning.",
+        "patch_id": "rename-unused:9a55867b818b7b67ec152415d6e45438b08e50be15ef6d3ac23e2ac4eeb4d402",
+        "preconditions": [
+          "All edited identifiers resolve to this binding.",
+          "The new name does not capture any existing name in the function."
+        ],
+        "recheck": "passed",
+        "recheck_scope": "automatic-set",
+        "title": "Rename value to _value"
+      }
+    ],
+    "line": 1,
+    "message": "unused variable `value`",
+    "notes": [
+      "rename it to `_value` if this is intentional"
+    ],
+    "primary": {
+      "column": 17,
+      "end": 21,
+      "end_column": 22,
+      "end_line": 1,
+      "file": "main.yv",
+      "line": 1,
+      "start": 16
+    },
+    "severity": "WARN"
+  }
+}

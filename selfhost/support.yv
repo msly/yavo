@@ -159,7 +159,7 @@ pub fn jsonString(value: str) -> String {
     return out
 }
 
-fn jsonHeader(sources: Vec[SourceIdentity], errors: int) -> String {
+pub fn jsonHeader(sources: Vec[SourceIdentity], errors: int, warnings: int) -> String {
     assert(sources.len() > 0)
     var out = "{\"schema\":\"yavo-diagnostics/p0\",\"frontend\":\"selfhost\",\"diagnostic_mode\":\"first-error\",\"file\":".toString()
     out.push(jsonString(sources[0].path))
@@ -180,7 +180,9 @@ fn jsonHeader(sources: Vec[SourceIdentity], errors: int) -> String {
     }
     out.push("],\"error_count\":")
     out.push(decimal(errors))
-    out.push(",\"warning_count\":0,\"diagnostics\":[")
+    out.push(",\"warning_count\":")
+    out.push(decimal(warnings))
+    out.push(",\"diagnostics\":[")
     return out
 }
 
@@ -198,7 +200,7 @@ fn jsonLocation(out: inout String, path: str, first: Position, last: Position) {
 }
 
 pub fn successJson(sources: Vec[SourceIdentity]) {
-    var out = jsonHeader(sources, 0)
+    var out = jsonHeader(sources, 0, 0)
     out.push("]}")
     println(out)
 }
@@ -206,11 +208,29 @@ pub fn successJson(sources: Vec[SourceIdentity]) {
 // The single structured fatal-output boundary receives immutable captured data.
 pub fn reportJson(sources: Vec[SourceIdentity], source: str, path: str,
                   start: int, end: int, code: str, message: str) {
+    let args = os.args()
+    if args.len() == 4 && args[1] == "__fix-check" {
+        println(code)
+        println(start)
+        println(end)
+        println(message)
+        os.exit(1)
+    }
     assert(start <= end)
+    var out = jsonHeader(sources, 1, 0)
+    out.push(diagnosticJson(source, path, start, end, code, message, "ERROR", "", "[]"))
+    out.push("]}")
+    println(out)
+    os.exit(1)
+}
+
+pub fn diagnosticJson(source: str, path: str, start: int, end: int, code: str, message: str,
+                      severity: str, note: str, fixes: str) -> String {
     let first = positionAt(source, start)
     let last = positionAt(source, end)
-    var out = jsonHeader(sources, 1)
-    out.push("{\"severity\":\"ERROR\",\"code\":")
+    var out = "{\"severity\":".toString()
+    out.push(jsonString(severity))
+    out.push(",\"code\":")
     out.push(jsonString(code))
     out.push(",\"message\":")
     out.push(jsonString(message))
@@ -222,7 +242,10 @@ pub fn reportJson(sources: Vec[SourceIdentity], source: str, path: str,
     out.push(decimal(start))
     out.push(",\"end\":")
     out.push(decimal(end))
-    out.push("},\"notes\":[],\"fixes\":[]}]}")
-    println(out)
-    os.exit(1)
+    out.push("},\"notes\":[")
+    if note.len() > 0 { out.push(jsonString(note)) }
+    out.push("],\"fixes\":")
+    out.push(fixes)
+    out.push("}")
+    return out
 }
