@@ -1,0 +1,9 @@
+# process.runWith
+
+`process.runWith(program, args, env, stdinPath, stdoutPath, stderrPath, timeoutMs)` runs a program with a complete explicit environment, file-backed standard streams and an optional deadline, and returns a read-only `process.Exit` (`code`, `signal`, `timedOut`, `elapsedMs`) or a `process.Error`. The full semantics are in [the standard-library contract](../../../docs/stdlib_contract.md), section 10. Stage0 has no such interface, so these cases stay out of `tests/cases.json` and its reference checks.
+
+`parent.yv` is a Yavo program with one scenario per name. `child.c` is a small C probe, built for the host with the pinned Zig. It echoes arguments, writes both streams, copies stdin, reports environment variables, exits with a status, sleeps, terminates itself with SIGTERM, or leaves behind a grandchild that would create a marker file. Each of the 17 scenarios runs in a fresh directory with PATH, HOME and YAVO_HOME set in the parent. The expected stdout is byte-exact, stderr must be empty and exit status 0, and the set of files left in the directory is fixed. Two scenarios (an empty environment value, signal termination) apply only to POSIX hosts.
+
+The scenarios cover the arguments that reach the child unchanged, separate and shared output files, discarded streams, stdin from a file and from the null device, the replaced environment, exit status, the deadline, cleanup of the process group, signal termination, truncation, a missing program, a missing stdin file, a missing output directory, and seven invalid-argument forms. Seven compile-time rejections pin the first diagnostic: arity, argument types, read-only fields, unknown fields, the missing import, and comparison.
+
+Formal qualification uses the actual stage1 and stage2 of a successful bootstrap. Each producer builds the parent in Debug and Release with the allocation check enabled and runs every applicable scenario. Both producers must emit identical C for the parent.

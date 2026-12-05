@@ -72,6 +72,8 @@ jobs:
         run: python3 tools/ci/selfhost_runtarget.py --check-contract
       - name: Check help, version and toolchain status contract
         run: python3 tools/ci/selfhost_cliinfo.py --check-contract
+      - name: Check process.runWith contract
+        run: python3 tools/ci/selfhost_process.py --check-contract
       - name: Check preserved build C export promotion
         run: python3 selfhost/tests/buildemit83/test_driver49_promotion.py
       - name: Check accepted reference warning handling
@@ -278,6 +280,11 @@ jobs:
         env:
           YAVO_HOME: ${{ runner.temp }}/yavo-home
         run: ${{ matrix.python }} tools/ci/selfhost_cliinfo.py --bootstrap-output compiler/target/ci/selfhost
+      - name: Validate process.runWith
+        env:
+          YAVO_HOME: ${{ runner.temp }}/yavo-home
+          YAVO_CACHE_DIR: ${{ runner.temp }}/yavo-cache
+        run: ${{ matrix.python }} tools/ci/selfhost_process.py --bootstrap-output compiler/target/ci/selfhost
       - name: Validate selfhost standard error values
         if: needs.plan.outputs.tier == 'full'
         env:
@@ -344,6 +351,9 @@ jobs:
       - name: Package help, version and toolchain status evidence
         if: always()
         run: ${{ matrix.python }} tools/ci/package_test_summary.py --input compiler/target/ci/selfhost-cliinfo --output compiler/target/ci/selfhost-cliinfo.tar.gz --prefix selfhost-cliinfo
+      - name: Package process.runWith evidence
+        if: always()
+        run: ${{ matrix.python }} tools/ci/package_test_summary.py --input compiler/target/ci/selfhost-process --output compiler/target/ci/selfhost-process.tar.gz --prefix selfhost-process
       - name: Package selfhost standard error evidence
         if: needs.plan.outputs.tier == 'full' && (always())
         run: ${{ matrix.python }} tools/ci/package_test_summary.py --input compiler/target/ci/selfhost-errors --output compiler/target/ci/selfhost-errors.tar.gz --prefix selfhost-errors
@@ -372,6 +382,7 @@ jobs:
             !compiler/target/ci/selfhost-buildtarget/**
             !compiler/target/ci/selfhost-runtarget/**
             !compiler/target/ci/selfhost-cliinfo/**
+            !compiler/target/ci/selfhost-process/**
             !compiler/target/ci/selfhost-errors/**
             !compiler/target/ci/system-sanitize/**
             !compiler/target/ci/selfhost-sanitizers/**

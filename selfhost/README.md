@@ -9,6 +9,11 @@ compiles the same files to stage2 C; stage2 compiles them again to stage3 C.
 Stage2/stage3 C and binaries are byte-identical. No selfhost stage delegates an
 input back to Rust.
 
+**Phase B batch 28, process87 (2026-12-05).** `bootstrap.py` builds stage1 with
+the committed C seed instead of the Rust stage0, which now only judges fixtures.
+The library adds `process.runWith`, the first interface stage0 does not have.
+[Cases](tests/process87/CONTRACT.md).
+
 **Phase B batch 27, cliinfo86 (2026-12-04).** `help`, `--version` and
 `toolchain status` describe the compiler without a source file.
 [Contract](#help-version-and-toolchain-status).
@@ -2657,8 +2662,9 @@ source snapshots, output protection and the existing process/cleanup rules.
 Driveremit82 adds optional C export to check. Buildemit83 extends native build
 with two persistent outputs. Buildtarget84 supports six explicit build targets.
 Runtarget85 runs host-matching explicit targets. Cliinfo86 adds help, version
-and toolchain status. The next increment proposes
-[`verify`](../docs/cliinfo86-next-verify.md).
+and toolchain status. Process87 moves stage1 onto the C seed and adds
+`process.runWith`. The next increment proposes
+[`verify`](../docs/process87-next-verify.md).
 Remaining work includes
 payload-less enum Drop and the separately documented container,
 Map/Set and reference boundaries. Method-owned

@@ -186,3 +186,27 @@ process.run 同步启动一个本地可执行文件，并等待退出。program 
 成功返回值是原始正常退出码（POSIX 0–255，Windows 无符号 32 位值）；POSIX 被信号终止时成功返回 -signalNumber。创建或等待失败返回 Io，非零正常退出仍为成功 Result。参数借用持续到同步调用完成。所有路径转换、参数缓冲、进程/线程句柄和错误管道由运行时释放。
 
 平台行为依据：[CreateProcessW](https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-createprocessw)、[Windows 参数解析](https://learn.microsoft.com/en-us/cpp/c-language/parsing-c-command-line-arguments)、[显式继承句柄列表](https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-updateprocthreadattribute)、[GetEnvironmentVariableW](https://learn.microsoft.com/en-us/windows/win32/api/processenv/nf-processenv-getenvironmentvariablew)。
+
+## 10. 带环境、文件流与期限的子进程（2026-12-05，第 28 批）
+
+这是自举编译器第一个 stage0 没有的标准库接口，由 `use std/process` 导入，验收见 [process87](../selfhost/tests/process87/CONTRACT.md)。
+
+~~~text
+fn process.runWith(program: str, args: []String, env: []String, stdinPath: str, stdoutPath: str,
+                   stderrPath: str, timeoutMs: int) -> process.Exit ! process.Error
+// process.Exit 是只读的 Copy 值：
+//   code: int        正常退出状态；没有正常退出（信号、超时）时为 -1
+//   signal: int      POSIX 终止信号；否则为 0
+//   timedOut: bool   期限到达，子进程组已被终止
+//   elapsedMs: int   从启动到收回子进程的单调时钟毫秒数
+~~~
+
+program 与 args 的规则同 `process.run`：明确路径，不搜索 PATH，不经过 shell，args 不含 argv[0]，每个元素原样成为一个参数。env 是子进程的完整环境：每项形如 `NAME=VALUE`，名字非空，值可以为空；父进程的环境一项也不继承，包括 PATH。Windows 上的程序通常需要 `SYSTEMROOT`，调用者应自己放进 env。
+
+三个流都是文件路径。stdinPath 只读打开；stdoutPath、stderrPath 创建或截断。空串表示空设备（读到即 EOF，写入丢弃，不创建文件）。stdoutPath 与 stderrPath 是同一个非空字符串时共用一个打开的文件，两路输出按写入顺序交错。打开顺序是 stdin、stdout、stderr，任一失败返回 Io，不启动进程：stdin 失败不会创建任何输出文件；程序启动失败时，已打开的输出文件保留为空文件。
+
+timeoutMs 为 0 表示不设期限，必须非负。子进程是自己的进程组组长（POSIX）或独占一个 job（Windows）。期限到达时整个组/job 被终止，返回 timedOut=true、code=-1、signal=0；调用返回前，组/job 里仍在运行的进程（例如子进程留下的孙进程）也会被终止，所以调用不会留下后台进程。子进程以默认 SIGPIPE 处置和空信号屏蔽启动。
+
+InvalidArgument：program 为空或含 NUL；任何参数、环境项或路径含 NUL；环境项为空、没有 `=` 或名字为空；timeoutMs 为负；Windows 命令行超过 32,767 个 UTF-16 单元或参数无法转成 UTF-16。Io 携带原生错误码：打开流文件、建立进程/作业、启动或等待失败。非零退出、信号和超时都不是错误，而是成功返回的 Exit。
+
+process.Exit 不能构造、不能赋值字段、不能比较，也不能作 Map 值；`process.Exit` 作为类型名需要导入 std/process。

@@ -131,6 +131,7 @@ pub struct Registry {
     finishedRevision: int = -1
     builtinErrors: int = 0
     utf8Error: bool = false
+    processExit: bool = false
     userComparisons: bool = false
 }
 
@@ -622,7 +623,8 @@ fn capabilityInside(reg: Registry, ty: Type, sync: bool, seen: inout Vec[Capabil
     // Id is a leaf independently of its complete phantom child identity.
     return isInteger(ty.kind) || isFloat(ty.kind) || ty.kind == .Bool || ty.kind == .Unit ||
         ty.kind == .Str || ty.kind == .String || ty.kind == .Id || ty.kind == .Args ||
-        ty.kind == .StdError || ty.kind == .Utf8Error || ty.kind == .Ordering || ty.kind == .Unknown
+        ty.kind == .StdError || ty.kind == .Utf8Error || ty.kind == .ProcessExit || ty.kind == .Ordering ||
+        ty.kind == .Unknown
 }
 
 // false checks Send (moving a value); true checks Sync (sharing a value).
@@ -699,6 +701,7 @@ pub fn cType(t: Type) -> String {
     if t.kind == .String { return "yv_string".toString() }
     if t.kind == .StdError { return support.join2("sh_std_error_", support.decimal(t.decl)) }
     if t.kind == .Utf8Error { return "sh_utf8_error".toString() }
+    if t.kind == .ProcessExit { return "sh_process_exit".toString() }
     if t.kind == .Ordering { return "int64_t".toString() }
     if t.kind == .Vec || t.kind == .Args || t.kind == .Slice { return "yv_vec".toString() }
     if t.kind == .Map || t.kind == .Set { return "yv_map".toString() }
@@ -814,6 +817,7 @@ pub fn describe(reg: Registry, ts: Vec[Token], t: Type) -> String {
     if t.kind == .String { return "String".toString() }
     if t.kind == .StdError { return standardErrorName(t.decl).toString() }
     if t.kind == .Utf8Error { return "Utf8Error".toString() }
+    if t.kind == .ProcessExit { return "process.Exit".toString() }
     if t.kind == .Ordering { return "Ordering".toString() }
     if t.kind == .Vec { return support.join3("Vec[", describe(reg, ts, element(reg, t)), "]") }
     if t.kind == .Heap { return support.join3("Heap[", describe(reg, ts, element(reg, t)), "]") }
@@ -1027,6 +1031,13 @@ pub fn builtinType(reg: Registry, ts: Vec[Token], token: int) -> Type {
     if ts[token].text == "Utf8Error" && ts[token + 1].text != "." {
         return primitive(.Utf8Error)
     }
+    if ts[token].text == "process" && ts[token + 1].text == "." && ts[token + 2].text == "Exit" {
+        if let _module = importedFile(reg, ts, token) { return primitive(.Unknown) }
+        if !reg.files[fileOf(reg, token)].importsProcess {
+            lexer.fail(ts, token, "E0010", "module 'process' is not imported")
+        }
+        return primitive(.ProcessExit)
+    }
     if ts[token + 1].text != "." || ts[token + 2].text != "Error" {
         return primitive(.Unknown)
     }
@@ -1068,6 +1079,7 @@ fn standardSuccess(module: int, name: str) -> Type {
     }
     if module == 2 && name == "sameFile" { return primitive(.Bool) }
     if module == 5 && name == "run" { return primitive(.Int) }
+    if module == 5 && name == "runWith" { return primitive(.ProcessExit) }
     return primitive(.Unknown)
 }
 
@@ -1125,6 +1137,17 @@ fn collectStandardResults(p: Program, ts: Vec[Token], reg: inout Registry) {
         if file.importsProcess {
             reg.builtinErrors = reg.builtinErrors | (1 << 5)
             let _id = internResult(&reg, primitive(.Int), standardError(5))
+            // process.Exit and its Result layout exist only where the source names them.
+            var index = 0
+            while index + 2 < ts.len() {
+                if ts[index].text == "process" && ts[index + 1].text == "." &&
+                    (ts[index + 2].text == "runWith" || ts[index + 2].text == "Exit") {
+                    reg.processExit = true
+                    let _exit = internResult(&reg, primitive(.ProcessExit), standardError(5))
+                    break
+                }
+                index += 1
+            }
         }
     }
     for expr in p.expressions {

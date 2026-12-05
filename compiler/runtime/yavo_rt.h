@@ -28,6 +28,7 @@
 #ifdef _WIN32
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
+#include <wchar.h>
 #else
 #include <errno.h>
 #include <fcntl.h>
@@ -37,6 +38,7 @@
 #include <sys/resource.h>
 #include <sys/stat.h>
 #include <sys/wait.h>
+#include <time.h>
 #include <unistd.h>
 #endif
 
@@ -1839,6 +1841,12 @@ static void yv_process_quote(yv_string *command, yv_str arg, uint32_t line, uint
 }
 #endif
 
+#ifndef _WIN32
+/* Launches hold this only for creation/CLOEXEC/fork, so a concurrent launch can never
+ * inherit another launch's briefly non-CLOEXEC error pipe. Never held while waiting. */
+static pthread_mutex_t yv_spawn_lock = PTHREAD_MUTEX_INITIALIZER;
+#endif
+
 /* args excludes argv[0]. No shell, PATH search, environment mutation, or detached child.
  * Negative successful result means POSIX signal termination; errors describe failure
  * to launch/wait, never an ordinary nonzero child exit. */
@@ -1924,8 +1932,7 @@ static int yv_process_run(yv_str program, yv_vec args, bool stderr_only, int64_t
     int errors[2] = {-1, -1};
     /* Serialize only creation/CLOEXEC/fork, so a concurrent launch cannot inherit
      * the briefly non-CLOEXEC error pipe. Never hold this mutex while waiting. */
-    static pthread_mutex_t spawn_lock = PTHREAD_MUTEX_INITIALIZER;
-    int failure = pthread_mutex_lock(&spawn_lock);
+    int failure = pthread_mutex_lock(&yv_spawn_lock);
     bool locked = failure == 0;
     if (failure == 0 && pipe(errors) < 0) failure = errno;
     /* Closed standard streams must not let the launch-error pipe occupy fd 0/1/2:
@@ -1970,7 +1977,7 @@ static int yv_process_run(yv_str program, yv_vec args, bool stderr_only, int64_t
         }
     }
     if (locked) {
-        int unlocked = pthread_mutex_unlock(&spawn_lock);
+        int unlocked = pthread_mutex_unlock(&yv_spawn_lock);
         if (failure == 0 && unlocked != 0) failure = unlocked;
     }
     if (errors[1] >= 0) close(errors[1]);
@@ -1996,6 +2003,358 @@ static int yv_process_run(yv_str program, yv_vec args, bool stderr_only, int64_t
     if (failure != 0) { *code = failure; return 2; }
     if (WIFEXITED(status)) *out = WEXITSTATUS(status);
     else if (WIFSIGNALED(status)) *out = -(int64_t)WTERMSIG(status);
+    else { *code = EIO; return 2; }
+#endif
+    return 0;
+}
+
+/* ---- process.runWith: explicit environment, file-backed streams and a deadline. ----
+ * env is the child's complete environment ("NAME=VALUE" entries; nothing is inherited).
+ * An empty stream path means the null device; identical non-empty stdout/stderr paths
+ * share one open file. Outputs are created or truncated. The child leads its own
+ * process group (POSIX) or job (Windows); at the deadline, and again when the call
+ * returns, every process still in that group/job is terminated. Results: exit_code is
+ * the normal exit status or -1; signal_number is the POSIX terminating signal or 0;
+ * a deadline reports timed_out with exit_code -1 and signal_number 0. */
+static int64_t yv_monotonic_ms(void) {
+#ifdef _WIN32
+    LARGE_INTEGER frequency, counter;
+    QueryPerformanceFrequency(&frequency);
+    QueryPerformanceCounter(&counter);
+    return (int64_t)(counter.QuadPart / frequency.QuadPart) * 1000 +
+           (int64_t)(counter.QuadPart % frequency.QuadPart) * 1000 / (int64_t)frequency.QuadPart;
+#else
+    struct timespec now;
+    clock_gettime(CLOCK_MONOTONIC, &now);
+    return (int64_t)now.tv_sec * 1000 + (int64_t)(now.tv_nsec / 1000000);
+#endif
+}
+
+static bool yv_process_env_valid(yv_str entry) {
+    if (entry.len == 0 || memchr(entry.ptr, 0, entry.len) != NULL) return false;
+    const char *equals = (const char *)memchr(entry.ptr, '=', entry.len);
+    return equals != NULL && equals != entry.ptr;
+}
+
+static int yv_process_run_with(yv_str program, yv_vec args, yv_vec env, yv_str in_path, yv_str out_path,
+                               yv_str err_path, int64_t timeout_ms, int64_t *exit_code, int64_t *signal_number,
+                               bool *timed_out, int64_t *elapsed_ms, int64_t *code, uint32_t line, uint32_t col) {
+    *exit_code = -1;
+    *signal_number = 0;
+    *timed_out = false;
+    *elapsed_ms = 0;
+    if (program.len == 0 || memchr(program.ptr, 0, program.len) != NULL || timeout_ms < 0) return 3;
+    const yv_string *strings = (const yv_string *)args.ptr;
+    for (int64_t i = 0; i < args.len; i++) {
+        if (strings[i].len > 0 && memchr(strings[i].ptr, 0, (size_t)strings[i].len) != NULL) return 3;
+    }
+    const yv_string *entries = (const yv_string *)env.ptr;
+    for (int64_t i = 0; i < env.len; i++) {
+        if (!yv_process_env_valid(yv_string_view(&entries[i]))) return 3;
+    }
+    yv_str paths[3] = {in_path, out_path, err_path};
+    for (unsigned i = 0; i < 3; i++) {
+        if (paths[i].len > 0 && memchr(paths[i].ptr, 0, paths[i].len) != NULL) return 3;
+    }
+    bool shared = out_path.len > 0 && out_path.len == err_path.len && memcmp(out_path.ptr, err_path.ptr, out_path.len) == 0;
+#ifdef _WIN32
+    char *p = yv_path_copy(program, line, col);
+    wchar_t *application = yv_wide(p);
+    free(p);
+    if (application == NULL) return 3;
+    yv_string command = {0};
+    yv_process_quote(&command, program, line, col);
+    for (int64_t i = 0; i < args.len; i++) {
+        yv_string_push(&command, (yv_str){" ", 1}, line, col);
+        yv_process_quote(&command, yv_string_view(&strings[i]), line, col);
+    }
+    char *bytes = yv_path_copy(yv_string_view(&command), line, col);
+    yv_string_drop(&command);
+    int wide_length = MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, bytes, -1, NULL, 0);
+    wchar_t *command_line = wide_length > 0 && wide_length <= 32767 ? yv_wide(bytes) : NULL;
+    free(bytes);
+    if (command_line == NULL) { free(application); return 3; }
+    /* The environment block: entries sorted by name, case-insensitively, then a final NUL. */
+    wchar_t **wide_entries = (wchar_t **)calloc((size_t)env.len + 1, sizeof(wchar_t *));
+    if (wide_entries == NULL) yv_panic("P-OOM", "out of memory", line, col);
+    bool convertible = true;
+    size_t block_units = 1;
+    for (int64_t i = 0; i < env.len; i++) {
+        char *entry = yv_path_copy(yv_string_view(&entries[i]), line, col);
+        wide_entries[i] = yv_wide(entry);
+        free(entry);
+        if (wide_entries[i] == NULL) { convertible = false; break; }
+        block_units += wcslen(wide_entries[i]) + 1;
+    }
+    for (int64_t i = 1; convertible && i < env.len; i++) {
+        wchar_t *moving = wide_entries[i];
+        int moving_name = (int)(wcschr(moving + 1, L'=') - moving);
+        int64_t j = i;
+        while (j > 0) {
+            wchar_t *before = wide_entries[j - 1];
+            int before_name = (int)(wcschr(before + 1, L'=') - before);
+            if (CompareStringOrdinal(before, before_name, moving, moving_name, TRUE) != CSTR_GREATER_THAN) break;
+            wide_entries[j] = before;
+            j--;
+        }
+        wide_entries[j] = moving;
+    }
+    wchar_t *block = NULL;
+    if (convertible) {
+        if (env.len == 0) block_units = 2;
+        block = (wchar_t *)calloc(block_units, sizeof(wchar_t));
+        if (block == NULL) yv_panic("P-OOM", "out of memory", line, col);
+        size_t at = 0;
+        for (int64_t i = 0; i < env.len; i++) {
+            size_t n = wcslen(wide_entries[i]) + 1;
+            memcpy(block + at, wide_entries[i], n * sizeof(wchar_t));
+            at += n;
+        }
+    }
+    for (int64_t i = 0; i < env.len; i++) free(wide_entries[i]);
+    free(wide_entries);
+    if (block == NULL) { free(command_line); free(application); return 3; }
+    HANDLE handles[3] = {NULL, NULL, NULL};
+    DWORD error = 0;
+    SECURITY_ATTRIBUTES inherit = {sizeof inherit, NULL, TRUE};
+    for (unsigned i = 0; i < 3 && error == 0; i++) {
+        if (i == 2 && shared) {
+            if (!DuplicateHandle(GetCurrentProcess(), handles[1], GetCurrentProcess(), &handles[2], 0, TRUE,
+                                 DUPLICATE_SAME_ACCESS)) { error = GetLastError(); handles[2] = NULL; }
+            continue;
+        }
+        wchar_t *name = NULL;
+        if (paths[i].len > 0) {
+            char *path = yv_path_copy(paths[i], line, col);
+            name = yv_wide(path);
+            free(path);
+            if (name == NULL) { error = ERROR_NO_UNICODE_TRANSLATION; break; }
+        }
+        DWORD access = i == 0 ? GENERIC_READ : GENERIC_WRITE;
+        DWORD disposition = (i == 0 || name == NULL) ? OPEN_EXISTING : CREATE_ALWAYS;
+        HANDLE h = CreateFileW(name ? name : L"NUL", access, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
+                               &inherit, disposition, FILE_ATTRIBUTE_NORMAL, NULL);
+        if (h == INVALID_HANDLE_VALUE) error = GetLastError();
+        else handles[i] = h;
+        free(name);
+    }
+    STARTUPINFOEXW startup = {0};
+    startup.StartupInfo.cb = sizeof startup;
+    startup.StartupInfo.dwFlags = STARTF_USESTDHANDLES;
+    startup.StartupInfo.hStdInput = handles[0];
+    startup.StartupInfo.hStdOutput = handles[1];
+    startup.StartupInfo.hStdError = handles[2];
+    SIZE_T attribute_bytes = 0;
+    bool attributes_initialized = false;
+    if (error == 0) {
+        InitializeProcThreadAttributeList(NULL, 1, 0, &attribute_bytes);
+        startup.lpAttributeList = (LPPROC_THREAD_ATTRIBUTE_LIST)malloc(attribute_bytes);
+        if (startup.lpAttributeList == NULL) yv_panic("P-OOM", "out of memory", line, col);
+        if (!InitializeProcThreadAttributeList(startup.lpAttributeList, 1, 0, &attribute_bytes)) error = GetLastError();
+        else {
+            attributes_initialized = true;
+            if (!UpdateProcThreadAttribute(startup.lpAttributeList, 0, PROC_THREAD_ATTRIBUTE_HANDLE_LIST,
+                    handles, sizeof handles, NULL, NULL)) error = GetLastError();
+        }
+    }
+    HANDLE job = NULL;
+    if (error == 0) {
+        job = CreateJobObjectW(NULL, NULL);
+        JOBOBJECT_EXTENDED_LIMIT_INFORMATION limits = {0};
+        limits.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;
+        if (job == NULL) error = GetLastError();
+        else if (!SetInformationJobObject(job, JobObjectExtendedLimitInformation, &limits, sizeof limits)) error = GetLastError();
+    }
+    PROCESS_INFORMATION child = {0};
+    int64_t start = yv_monotonic_ms();
+    bool created = false;
+    if (error == 0) {
+        if (CreateProcessW(application, command_line, NULL, NULL, TRUE,
+                           EXTENDED_STARTUPINFO_PRESENT | CREATE_UNICODE_ENVIRONMENT | CREATE_SUSPENDED,
+                           block, NULL, &startup.StartupInfo, &child)) created = true;
+        else error = GetLastError();
+    }
+    if (created && !AssignProcessToJobObject(job, child.hProcess)) {
+        error = GetLastError();
+        TerminateProcess(child.hProcess, 1);
+        WaitForSingleObject(child.hProcess, INFINITE);
+    }
+    if (created && error == 0 && ResumeThread(child.hThread) == (DWORD)-1) {
+        error = GetLastError();
+        TerminateJobObject(job, 1);
+        WaitForSingleObject(child.hProcess, INFINITE);
+    }
+    if (attributes_initialized) DeleteProcThreadAttributeList(startup.lpAttributeList);
+    free(startup.lpAttributeList);
+    for (unsigned i = 0; i < 3; i++) if (handles[i] != NULL) CloseHandle(handles[i]);
+    free(block);
+    free(command_line);
+    free(application);
+    if (created) CloseHandle(child.hThread);
+    if (error == 0) {
+        DWORD wait = WaitForSingleObject(child.hProcess, timeout_ms > 0 ? (DWORD)(timeout_ms > 0x7FFFFFFF ? 0x7FFFFFFF : timeout_ms) : INFINITE);
+        if (wait == WAIT_TIMEOUT) {
+            *timed_out = true;
+            TerminateJobObject(job, 1);
+            if (WaitForSingleObject(child.hProcess, INFINITE) != WAIT_OBJECT_0) error = GetLastError();
+        } else if (wait != WAIT_OBJECT_0) error = GetLastError();
+        DWORD status = 0;
+        if (error == 0 && !*timed_out) {
+            if (GetExitCodeProcess(child.hProcess, &status)) *exit_code = (int64_t)status;
+            else error = GetLastError();
+        }
+        *elapsed_ms = yv_monotonic_ms() - start;
+    }
+    if (created) CloseHandle(child.hProcess);
+    if (job != NULL) { TerminateJobObject(job, 1); CloseHandle(job); }
+    if (error != 0) { *code = error; return 2; }
+#else
+    int fds[3] = {-1, -1, -1};
+    int failure = 0;
+    for (unsigned i = 0; i < 3 && failure == 0; i++) {
+        int fd;
+        if (i == 2 && shared) fd = fcntl(fds[1], F_DUPFD_CLOEXEC, STDERR_FILENO + 1);
+        else {
+            char *path = paths[i].len > 0 ? yv_path_copy(paths[i], line, col) : NULL;
+            int flags = (i == 0 ? O_RDONLY : (O_WRONLY | (path ? O_CREAT | O_TRUNC : 0))) | O_CLOEXEC;
+            do fd = open(path ? path : "/dev/null", flags, 0666); while (fd < 0 && errno == EINTR);
+            free(path);
+            /* Keep every stream descriptor above 2 so the child's dup2 order cannot clobber one. */
+            if (fd >= 0 && fd <= STDERR_FILENO) {
+                int moved = fcntl(fd, F_DUPFD_CLOEXEC, STDERR_FILENO + 1);
+                int saved = errno;
+                close(fd);
+                errno = saved;
+                fd = moved;
+            }
+        }
+        if (fd < 0) failure = errno;
+        else fds[i] = fd;
+    }
+    char **argv = NULL, **envp = NULL;
+    char *p = NULL;
+    pid_t pid = -1;
+    int errors[2] = {-1, -1};
+    int64_t start = yv_monotonic_ms();
+    if (failure == 0) {
+        if ((uint64_t)args.len > SIZE_MAX / sizeof(char *) - 2 ||
+            (uint64_t)env.len > SIZE_MAX / sizeof(char *) - 1) yv_capacity_overflow(line, col);
+        p = yv_path_copy(program, line, col);
+        argv = (char **)calloc((size_t)args.len + 2, sizeof(char *));
+        envp = (char **)calloc((size_t)env.len + 1, sizeof(char *));
+        if (argv == NULL || envp == NULL) yv_panic("P-OOM", "out of memory", line, col);
+        argv[0] = p;
+        for (int64_t i = 0; i < args.len; i++) argv[i + 1] = yv_path_copy(yv_string_view(&strings[i]), line, col);
+        for (int64_t i = 0; i < env.len; i++) envp[i] = yv_path_copy(yv_string_view(&entries[i]), line, col);
+        yv_flush();
+        int locked_status = pthread_mutex_lock(&yv_spawn_lock);
+        bool locked = locked_status == 0;
+        failure = locked_status;
+        if (failure == 0 && pipe(errors) < 0) failure = errno;
+        for (unsigned i = 0; failure == 0 && i < 2; i++) {
+            if (errors[i] <= STDERR_FILENO) {
+                int moved = fcntl(errors[i], F_DUPFD, STDERR_FILENO + 1);
+                if (moved < 0) failure = errno;
+                else { close(errors[i]); errors[i] = moved; }
+            }
+        }
+        if (failure == 0 && (fcntl(errors[0], F_SETFD, FD_CLOEXEC) < 0 ||
+                            fcntl(errors[1], F_SETFD, FD_CLOEXEC) < 0)) failure = errno;
+        start = yv_monotonic_ms();
+        if (failure == 0) {
+            pid = fork();
+            if (pid < 0) failure = errno;
+            else if (pid == 0) {
+                /* Only async-signal-safe calls between fork and exec, including failure reporting. */
+                close(errors[0]);
+                int error = 0;
+                if (setpgid(0, 0) < 0) error = errno;
+                for (int i = 0; error == 0 && i < 3; i++) {
+                    int rc;
+                    do rc = dup2(fds[i], i); while (rc < 0 && errno == EINTR);
+                    if (rc < 0) error = errno;
+                }
+                if (error == 0) {
+                    struct sigaction action;
+                    memset(&action, 0, sizeof action);
+                    action.sa_handler = SIG_DFL;
+                    sigemptyset(&action.sa_mask);
+                    (void)sigaction(SIGPIPE, &action, NULL);
+                    sigset_t none;
+                    sigemptyset(&none);
+                    (void)pthread_sigmask(SIG_SETMASK, &none, NULL);
+                    execve(p, argv, envp);
+                    error = errno;
+                }
+                const char *data = (const char *)&error;
+                size_t left = sizeof error;
+                while (left > 0) {
+                    ssize_t n = write(errors[1], data, left);
+                    if (n < 0 && errno == EINTR) continue;
+                    if (n <= 0) break;
+                    data += n;
+                    left -= (size_t)n;
+                }
+                _exit(127);
+            }
+        }
+        if (pid > 0) (void)setpgid(pid, pid);
+        if (locked) {
+            int unlocked = pthread_mutex_unlock(&yv_spawn_lock);
+            if (failure == 0 && unlocked != 0) failure = unlocked;
+        }
+    }
+    if (errors[1] >= 0) close(errors[1]);
+    for (unsigned i = 0; i < 3; i++) if (fds[i] >= 0) close(fds[i]);
+    int status = 0;
+    bool reaped = false;
+    if (pid > 0) {
+        int launch_error = 0;
+        size_t got = 0;
+        while (got < sizeof launch_error) {
+            ssize_t n = read(errors[0], (char *)&launch_error + got, sizeof launch_error - got);
+            if (n < 0 && errno == EINTR) continue;
+            if (n < 0) { failure = errno; break; }
+            if (n == 0) break;
+            got += (size_t)n;
+        }
+        if (got != 0 && got != sizeof launch_error && failure == 0) failure = EIO;
+        if (got == sizeof launch_error) failure = launch_error;
+        long pause_ns = 1000000;
+        for (;;) {
+            bool polling = failure == 0 && timeout_ms > 0;
+            pid_t waited = waitpid(pid, &status, polling ? WNOHANG : 0);
+            if (waited == pid) { reaped = true; break; }
+            if (waited < 0) {
+                if (errno == EINTR) continue;
+                if (failure == 0) failure = errno;
+                break;
+            }
+            if (yv_monotonic_ms() - start >= timeout_ms) {
+                *timed_out = true;
+                (void)kill(-pid, SIGKILL);
+                (void)kill(pid, SIGKILL);
+                timeout_ms = 0;
+                continue;
+            }
+            struct timespec pause = {0, pause_ns};
+            (void)nanosleep(&pause, NULL);
+            if (pause_ns < 10000000) pause_ns *= 2;
+        }
+        *elapsed_ms = yv_monotonic_ms() - start;
+        /* The group outlives its reaped leader only while members remain, so its id is not reused. */
+        (void)kill(-pid, SIGKILL);
+    }
+    if (errors[0] >= 0) close(errors[0]);
+    if (argv != NULL) for (int64_t i = 0; i <= args.len; i++) free(argv[i]);
+    if (envp != NULL) for (int64_t i = 0; i < env.len; i++) free(envp[i]);
+    free(argv);
+    free(envp);
+    if (failure != 0) { *code = failure; return 2; }
+    if (!reaped) { *code = EIO; return 2; }
+    if (*timed_out) return 0;
+    if (WIFEXITED(status)) *exit_code = WEXITSTATUS(status);
+    else if (WIFSIGNALED(status)) *signal_number = WTERMSIG(status);
     else { *code = EIO; return 2; }
 #endif
     return 0;

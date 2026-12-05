@@ -237,6 +237,25 @@ retains its exact 45-byte source and case ID, requires real build plus stdout
 `1.5\n`, and records identical C from the preceding and current selfhost compilers.
 The initial failed replay remains in the delivery evidence.
 
+## process.runWith (phase B batch 28, process87)
+
+```sh
+python3 tools/ci/selfhost_process.py --check-contract
+python3 tools/ci/selfhost_process.py --bootstrap-output compiler/target/ci/selfhost
+```
+
+Each Native job builds the C child probe with the locked Zig, then has its actual
+stage1 and stage2 build `selfhost/tests/process87/parent.yv` in Debug and
+Release with the allocation check. Every applicable scenario (17 on Linux and
+macOS, 15 on Windows) must give byte-exact stdout and leave the frozen set of
+files. Seven compile-time rejections check the first diagnostic. Both producers
+must emit identical C for the parent. The receipt is packaged as
+`selfhost-process.tar.gz`. [Contract](../../selfhost/tests/process87/CONTRACT.md).
+
+Since this batch, `selfhost/bootstrap.py` builds stage1 with the committed C seed.
+The frozen stage0 is still built in the Native jobs, but only as the reference for
+fixtures and applications.
+
 ## Help, version and toolchain status (phase B batch 27, cliinfo86)
 
 ```sh

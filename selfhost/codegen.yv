@@ -4127,6 +4127,7 @@ fn standardCallOp(module: int, name: str) -> int {
     if module == 2 && name == "sameFile" { return 10 }
     if module == 4 && name == "readLine" { return 11 }
     if module == 2 && name == "writeText" { return 12 }
+    if module == 5 && name == "runWith" { return 13 }
     return 0
 }
 
@@ -4136,6 +4137,7 @@ fn standardCallValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout 
     if op == 2 || op == 5 || op == 6 || op == 10 || op == 12 { arity = 2 }
     if op == 4 || op == 11 { arity = 0 }
     if op == 9 { arity = 3 }
+    if op == 13 { arity = 7 }
     if call.argCount != arity { lexer.fail(ts, call.token, "E0012", "wrong number of function arguments") }
     let resultType = types.standardResult(reg, module, ts[call.token].text)
     if op == 3 {
@@ -4172,6 +4174,8 @@ fn standardCallValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout 
         var expected = types.primitive(.Str)
         if op == 9 && i == 1 { expected = types.unary(&reg, .Slice, types.primitive(.String)) }
         if op == 9 && i == 2 { expected = types.primitive(.Bool) }
+        if op == 13 && (i == 1 || i == 2) { expected = types.unary(&reg, .Slice, types.primitive(.String)) }
+        if op == 13 && i == 6 { expected = types.primitive(.Int) }
         let arg = emitRead(&g, p, ts, &reg, argId, expected)
         if expected.kind == .Str {
             if !stringLike(arg.ty) { require(reg, ts, argToken, arg.ty, expected) }
@@ -4197,6 +4201,7 @@ fn standardCallValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout 
     if op == 9 { function = "yv_process_run" }
     if op == 10 { function = "yv_fs_same_file" }
     if op == 12 { function = "yv_fs_write_text" }
+    if op == 13 { function = "yv_process_run_with" }
     // Register the Result only after argument expressions can no longer leave
     // via try/return; its zero initialization precedes every runtime branch.
     let result = typedValue(&g, reg, resultType, format("(${types.cType(resultType)}){0}"))
@@ -4223,7 +4228,12 @@ fn standardCallValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout 
         emit(&g, "}")
         return result
     }
-    if successType.kind != .Unit { args.push(format("&${result.name}.val, ")) }
+    if op == 13 {
+        args.push(format("&${result.name}.val.code, &${result.name}.val.signal, "))
+        args.push(format("&${result.name}.val.timedOut, &${result.name}.val.elapsedMs, "))
+    } else if successType.kind != .Unit {
+        args.push(format("&${result.name}.val, "))
+    }
     let suffix = support.decimal(g.counter)
     g.counter += 1
     let status = support.join2("s_", suffix)
@@ -4386,7 +4396,8 @@ fn binaryValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regist
         }
         if lhs.ty.kind == .Vec || lhs.ty.kind == .Args || lhs.ty.kind == .Slice || lhs.ty.kind == .Result ||
             lhs.ty.kind == .Map || lhs.ty.kind == .Set || lhs.ty.kind == .Heap || lhs.ty.kind == .Deque || lhs.ty.kind == .Tuple || lhs.ty.kind == .Arena ||
-            lhs.ty.kind == .StdError || lhs.ty.kind == .Utf8Error || (lhs.ty.kind == .Ordering && !equality) ||
+            lhs.ty.kind == .StdError || lhs.ty.kind == .Utf8Error || lhs.ty.kind == .ProcessExit ||
+            (lhs.ty.kind == .Ordering && !equality) ||
             (lhs.ty.kind == .Named && (reg.entries[lhs.ty.decl].kind == .Struct || types.enumPayload(reg, lhs.ty) || !equality)) {
             lexer.fail(ts, e.token, "E0501", "this aggregate does not implement the required comparison")
         }
@@ -5141,6 +5152,14 @@ fn fieldValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registr
         if ts[e.token].text != "offset" { lexer.fail(ts, e.token, "E0010", "unknown struct field") }
         return scalar(&g, .Int, format("(${base.name}).offset"))
     }
+    if base.ty.kind == .ProcessExit {
+        let field = ts[e.token].text.clone()
+        if field == "timedOut" { return scalar(&g, .Bool, format("(${base.name}).timedOut")) }
+        if field != "code" && field != "signal" && field != "elapsedMs" {
+            lexer.fail(ts, e.token, "E0010", "unknown struct field")
+        }
+        return scalar(&g, .Int, format("(${base.name}).${field}"))
+    }
     if base.ty.kind == .Tuple {
         let index = support.parseDecimal(ts[e.token].text)
         if ts[e.token].kind != .Number || index < 0 || index >= types.tupleCount(reg, base.ty) {
@@ -5217,7 +5236,8 @@ fn mapLiteralType(reg: inout Registry, ts: Vec[Token], token: int, key: Type, it
         lexer.fail(ts, token, "E0501", "this type cannot be a Map key")
     }
     if item.kind == .Unit || item.kind == .Optional || item.kind == .Result ||
-        item.kind == .Ordering || item.kind == .StdError || item.kind == .Utf8Error || item.kind == .Dyn ||
+        item.kind == .Ordering || item.kind == .StdError || item.kind == .Utf8Error || item.kind == .ProcessExit ||
+        item.kind == .Dyn ||
         types.carriesBorrow(reg, item) {
         lexer.fail(ts, token, "U0001", "this Map value type is outside the selfhost subset")
     }
@@ -5735,6 +5755,8 @@ fn fieldPlace(reg: Registry, ts: Vec[Token], e: Expression, base: Place) -> Plac
         if ts[e.token].text != "offset" { lexer.fail(ts, e.token, "E0010", "unknown struct field") }
         ty = types.primitive(.Int)
         name = format("(${base.name}).offset")
+    } else if base.ty.kind == .ProcessExit {
+        lexer.fail(ts, e.token, "E0001", "process.Exit fields are read-only")
     } else {
         if base.ty.kind != .Named || reg.entries[base.ty.decl].kind != .Struct {
             lexer.fail(ts, e.token, "E0001", "field assignment requires a struct")
@@ -7172,6 +7194,9 @@ fn declarations(g: inout Generator, p: Program, reg: Registry) {
         }
     }
     if reg.utf8Error { emit(&g, "typedef struct sh_utf8_error { int64_t offset; } sh_utf8_error;") }
+    if reg.processExit {
+        emit(&g, "typedef struct sh_process_exit { int64_t code; int64_t signal; bool timedOut; int64_t elapsedMs; } sh_process_exit;")
+    }
     let layouts = types.layoutTypes(reg)
     var done: Vec[Type] = []
     for ty in layouts {

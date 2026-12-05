@@ -1192,3 +1192,17 @@ Linux x86-64 的 stage2 使用同一份输入生成六个真实程序，按 ELF�
 **磁盘。** 按用户决定清理了 `compiler/target` 里的历史批次证据（37G → 保留 `release/`、`debug/`、`ci/selfhost`），服务器空闲从 1.6G 回到 38G。各批交付证据 JSON 仍在 `compiler/validation/`。
 
 **下一批** 拟接 `verify`，之后 `fix`，`allocations` 与 codegen.yv 拆分（独立检查遍）一起评估。这三个补齐后 stage0 才能退出对照裁判。[第 28 批提案](docs/cliinfo86-next-verify.md)。
+
+## 65. 阶段 B 第二十八批：bootstrap 不再经过 Rust，`process.runWith`（2026-12-05）
+
+第 28 批原计划是 `verify`，但它要捕获子进程输出、设期限、重定向 stdin、清理环境，现有自举标准库都没有；而 bootstrap 仍用冻结 stage0 编译 stage1，编译器源码不能用 stage0 不认识的接口。用户选择先去掉 bootstrap 对 Rust 的依赖（决定 34），`verify` 顺延到第 29 批。
+
+**种子构建 stage1。** `selfhost/bootstrap.py` 先用锁定 Zig 编译已提交的 C 种子，由种子编译器 emit-c 当前源码得到 stage1，lexer 单元同样由种子编译器构建；回执新增 `inputs.seed`、`inputs.seed_compiler` 和检查项 `seed_compiler`，种子文件纳入运行期间不变的绑定。编译器产出链里不再运行 Rust；stage0 仍在 Native 作业里构建，只作 `tests/cases.json` 与示例应用的参考裁判。规则随之变成：编译器源码要用一项新能力，已提交的种子必须已经实现它。运行时头变化让旧种子编不过时，用 `bootstrap.py --seed-compiler PATH` 或 `seed.py --from-compiler PATH` 起步（本批更新种子时就是这样做的）。
+
+**`process.runWith`。** 自举标准库第一个 stage0 没有的接口（[合同](docs/stdlib_contract.md) 第 10 节）：`process.runWith(program, args, env, stdinPath, stdoutPath, stderrPath, timeoutMs) -> process.Exit ! process.Error`。env 是完整环境，不继承父进程；三个流都是文件路径，空串为空设备，stdout/stderr 同一路径共用一个文件；子进程是自己的进程组组长（POSIX）或独占 job（Windows），期限到达和调用返回时都会终止组内剩余进程。`process.Exit` 是只读 Copy 值（`code`、`signal`、`timedOut`、`elapsedMs`），只在源码出现 `process.runWith`/`process.Exit` 时才生成布局，其余程序的生成 C 逐字节不变。运行时 `yv_process_run_with` 在三平台实现（POSIX：fork/execve、进程组、错误管道、轮询期限；Windows：显式句柄继承列表、UTF-16 环境块、job object），`process.run` 与它共用文件作用域的 spawn 锁。
+
+**验收。** 新套件 `tools/ci/selfhost_process.py`（[合同](selfhost/tests/process87/CONTRACT.md)）：Yavo 父程序由两个自举产物分别在 Debug/Release、开分配检查下构建，C 子探针由锁定 Zig 构建；17 个场景（Windows 15 个）逐字节比对 stdout、要求 stderr 为空并固定遗留文件，7 个编译期拒绝固定首条诊断，两个产物对父程序生成相同 C。上一批编译器连 `process.Exit` 都解析不了，直接失败。进程组场景先确认不经 `runWith` 时孙进程会留下标记，经过时不会。
+
+本机：Core 87/87、辅助 14/14（新增 `seed_compiler`），C 与二进制固定点（stage2 C 2,770,432 B）；种子更新、`seed.py check` current，`build --require-current` 不经 Rust 重建出与 `build/seed/yavo` 相同的二进制。process87 正式 82/82，cliinfo 44/44，子集校准 948/0/3，旧 CLI 套件 driver 114、driverjson 122、driveremit 110、buildemit 100、buildtarget 83、runtarget 60，结构化诊断 196/196（Core 档）。stage0 用新运行时头重编后，Rust `subset_features` 26 项与四组借用回归 9+6+6+6 通过。622 份原稿新旧差分 0 回归、0 处拒绝变化、生成 C 不变，接受 394/394。阶段 C 回放 首编 24/24，公开 48/48、隐藏 288/288。
+
+**下一批** `verify`：本批的进程接口之外，再补读取文件字节、单层建目录、原子重命名、当前可执行文件路径四个小接口，然后在自举驱动里实现 front_end/toolchain/build/tests/audit 以及可选的 sanitizers 与 reproducibility。[第 29 批提案](docs/process87-next-verify.md)。

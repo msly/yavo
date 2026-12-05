@@ -27,6 +27,13 @@ therefore always made like this: copy the module files unchanged into one direct
 the working directory, run `emit-c main.yv -o <output>`. Any other invocation produces a
 different (equally valid) C file and will not match the seed.
 
+Since phase B batch 28, `selfhost/bootstrap.py` also starts from this seed: it builds the seed
+compiler with the pinned Zig and uses it to compile stage1, so no Rust runs in the chain that
+produces the compiler. The current sources may therefore use a feature only after a seed that
+implements it has been committed. When a runtime-header change stops the old seed from building,
+start from an existing compiler with `seed.py update --from-compiler PATH` (and
+`bootstrap.py --seed-compiler PATH`).
+
 ## Daily use
 
 `python3 tools/seed/seed.py build` leaves `build/seed/yavo` (the same binary is also named

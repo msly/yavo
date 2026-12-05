@@ -1,0 +1,142 @@
+// process.runWith scenarios (stage B batch 28, process87). Arguments: CHILD SCENARIO.
+// Each scenario prints what the call returned and what the child left in files.
+use std/{fs, os, process}
+
+fn show(exit: process.Exit) {
+    println("code=${exit.code} signal=${exit.signal} timedOut=${exit.timedOut}")
+}
+
+fn launch(child: str, args: []String, env: []String, inPath: str, outPath: str, errPath: str,
+          timeout: int) -> process.Exit ! process.Error {
+    let exit = try process.runWith(child, args, env, inPath, outPath, errPath, timeout)
+    return ok(exit)
+}
+
+// Prints the outcome; true when the call returned an Exit.
+fn attempt(child: str, args: []String, env: []String, inPath: str, outPath: str, errPath: str,
+           timeout: int) -> bool {
+    let exit = launch(child, args, env, inPath, outPath, errPath, timeout) catch problem {
+        match problem {
+            .Io(_code) => println("error=Io"),
+            .InvalidArgument => println("error=InvalidArgument"),
+            .Utf8(_offset) => println("error=Utf8"),
+        }
+        return false
+    }
+    show(exit)
+    return true
+}
+
+fn exists(path: str) -> bool {
+    let same = fs.sameFile(path, path) catch _ { return false }
+    return same
+}
+
+fn dump(path: str) {
+    let text = fs.readText(path) catch _ {
+        println("${path}: <absent>")
+        return
+    }
+    println("${path}:")
+    print(text)
+}
+
+// Windows programs commonly need SYSTEMROOT; nothing else is ever passed implicitly.
+fn baseEnv() -> Vec[String] {
+    var env: Vec[String] = []
+    if os.host().endsWith("-windows") {
+        let root = os.env("SYSTEMROOT", "C:\\Windows") catch _ { return env }
+        var entry = "SYSTEMROOT=".toString()
+        entry.push(root)
+        env.push(entry)
+    }
+    return env
+}
+
+fn main() {
+    let args = os.args()
+    if args.len() != 3 {
+        eprintln("usage: parent CHILD SCENARIO")
+        os.exit(2)
+    }
+    let child = args[1]
+    let scenario = args[2]
+    let env = baseEnv()
+    if scenario == "args" {
+        let list = ["echo".toString(), "plain".toString(), "two words".toString(), "".toString(),
+                    "quote\"d".toString(), "back\\slash\\".toString(), "ünïcödé".toString(), "-x".toString()]
+        let _ = attempt(child, list, env, "", "out.txt", "", 0)
+        dump("out.txt")
+    } else if scenario == "streams-separate" {
+        let _ = attempt(child, ["streams".toString()], env, "", "out.txt", "err.txt", 0)
+        dump("out.txt")
+        dump("err.txt")
+    } else if scenario == "streams-shared" {
+        let _ = attempt(child, ["streams".toString()], env, "", "both.txt", "both.txt", 0)
+        dump("both.txt")
+    } else if scenario == "streams-discarded" {
+        let _ = attempt(child, ["streams".toString()], env, "", "", "", 0)
+        println("files=${exists("out.txt") || exists("err.txt")}")
+    } else if scenario == "stdin-file" {
+        fs.writeText("in.txt", "line one\nline two\n") catch _ { os.exit(3) }
+        let _ = attempt(child, ["cat".toString()], env, "in.txt", "out.txt", "err.txt", 0)
+        dump("out.txt")
+        dump("err.txt")
+    } else if scenario == "stdin-null" {
+        let _ = attempt(child, ["cat".toString()], env, "", "out.txt", "err.txt", 0)
+        dump("out.txt")
+        dump("err.txt")
+    } else if scenario == "env-replaced" {
+        var custom = env.clone()
+        custom.push("FOO=bar baz=qux".toString())
+        let names = ["env".toString(), "FOO".toString(), "PATH".toString(), "HOME".toString(), "YAVO_HOME".toString()]
+        let _ = attempt(child, names, custom, "", "out.txt", "", 0)
+        dump("out.txt")
+    } else if scenario == "env-empty-value" {
+        var custom = env.clone()
+        custom.push("EMPTY=".toString())
+        let _ = attempt(child, ["env".toString(), "EMPTY".toString()], custom, "", "out.txt", "", 0)
+        dump("out.txt")
+    } else if scenario == "exit-status" {
+        let _ = attempt(child, ["exit".toString(), "7".toString()], env, "", "", "", 0)
+        let _ = attempt(child, ["exit".toString(), "0".toString()], env, "", "", "", 5000)
+    } else if scenario == "timeout" {
+        let exit = launch(child, ["sleep".toString()], env, "", "", "", 300) catch _ {
+            println("error")
+            return
+        }
+        show(exit)
+        println("waited=${exit.elapsedMs >= 300}")
+    } else if scenario == "group" {
+        let _ = attempt(child, ["orphan".toString(), "marker.txt".toString()], env, "", "", "", 0)
+        let _ = attempt(child, ["sleepms".toString(), "2500".toString()], env, "", "", "", 0)
+        println("marker=${exists("marker.txt")}")
+    } else if scenario == "signal" {
+        let _ = attempt(child, ["signal".toString()], env, "", "", "", 0)
+    } else if scenario == "truncate" {
+        fs.writeText("out.txt", "previous content that is longer\n") catch _ { os.exit(3) }
+        let _ = attempt(child, ["echo".toString(), "new".toString()], env, "", "out.txt", "", 0)
+        dump("out.txt")
+    } else if scenario == "missing-program" {
+        var missing = "./no-such-program".toString()
+        if os.host().endsWith("-windows") { missing.push(".exe") }
+        let _ = attempt(missing, ["echo".toString()], env, "", "out.txt", "", 0)
+    } else if scenario == "missing-stdin" {
+        let _ = attempt(child, ["cat".toString()], env, "absent.txt", "out.txt", "err.txt", 0)
+        println("files=${exists("out.txt") || exists("err.txt")}")
+    } else if scenario == "missing-output-directory" {
+        let _ = attempt(child, ["echo".toString(), "x".toString()], env, "", "absent/out.txt", "", 0)
+    } else if scenario == "invalid-arguments" {
+        let _ = attempt("", ["echo".toString()], env, "", "", "", 0)
+        let _ = attempt(child, ["echo".toString()], ["NOEQUALS".toString()], "", "", "", 0)
+        let _ = attempt(child, ["echo".toString()], ["=value".toString()], "", "", "", 0)
+        let _ = attempt(child, ["echo".toString()], ["".toString()], "", "", "", 0)
+        let _ = attempt(child, ["echo".toString(), "a\0b".toString()], env, "", "", "", 0)
+        let _ = attempt(child, ["echo".toString()], env, "", "out\0.txt", "", 0)
+        let _ = attempt(child, ["echo".toString()], env, "", "", "", -1)
+        println("files=${exists("out.txt")}")
+    } else {
+        eprintln("unknown scenario")
+        os.exit(2)
+    }
+}

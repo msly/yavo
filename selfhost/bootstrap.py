@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """Build and independently validate the Yavo-written compiler and its fixed point.
 
-stage0 (Rust) builds stage1 from the Yavo compiler's module files. stage1 compiles
-the same files to stage2 C, stage2 compiles them again to stage3 C, and the two
-generated C files must be byte-identical. Python only copies the listed source
-files into the run directory and orchestrates commands; module loading, parsing,
-checking and C generation happen in the Yavo binaries. Rust is used separately
-as a behavioral reference.
+The committed C seed, built with the pinned Zig, compiles the Yavo compiler's module
+files to stage1; no Rust runs in this chain. stage1 compiles the same files to
+stage2 C, stage2 compiles them again to stage3 C, and the two generated C files must
+be byte-identical. Python only copies the listed source files into the run
+directory and orchestrates commands; module loading, parsing, checking and C
+generation happen in the Yavo binaries. The frozen Rust stage0 is used separately,
+only as the behavioral reference for fixtures and applications.
 """
 from __future__ import annotations
 
@@ -30,6 +31,7 @@ sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parents[1]
 SELFHOST = ROOT / "selfhost"
 COMPILER = ROOT / "compiler"
+SEED_C = SELFHOST / "seed" / "yavo-selfhost.c"
 EXE = ".exe" if os.name == "nt" else ""
 PANIC = re.compile(rb"yavo panic \[(P-[A-Z-]+)\]")
 DIAGNOSTIC = re.compile(rb"\b([EU][0-9]{4})\b")
@@ -243,6 +245,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--stage0", type=Path, default=COMPILER / ("target/release/yavo" + EXE))
     parser.add_argument("--zig", type=Path)
+    parser.add_argument("--seed-compiler", type=Path,
+                        help="start from this existing Yavo compiler instead of building the committed C seed "
+                             "(recovery when the runtime header no longer compiles the seed)")
     parser.add_argument("--output", type=Path, default=COMPILER / "target/ci/selfhost")
     parser.add_argument("--tier", choices=("core", "full"), default="core",
                         help="core fixed point and selected/changed cases; full adds every case and application")
@@ -292,6 +297,7 @@ def main():
         zig, version = locked_zig(args.zig)
         report["inputs"] = {
             "stage0": {"path": str(stage0), "sha256": digest(stage0)},
+            "seed": {"path": str(SEED_C), "sha256": digest(SEED_C)},
             "zig": {"path": str(zig), "sha256": digest(zig), "expected_version": version},
             "runtime_sha256": digest(COMPILER / "runtime/yavo_rt.h"),
             "runtime_generator_sha256": digest(SELFHOST / "embed_runtime.py"),
@@ -336,14 +342,39 @@ def main():
         bundle = sources / COMPILER_ENTRY
         unit_source = sources / LEXER_UNIT_ENTRY
         binary = work / ("yavo-selfhost" + EXE)
-        build = command("build-selfhost", [stage0, "build", bundle,
-                                         "--release", "-o", binary], timeout=240)
-        check("build_yavo_frontend", succeeded(build) and binary.is_file(), command=build["record"])
+        # The seed compiler is the previous Yavo compiler, committed as C. It must
+        # compile the current sources, which therefore use a new language or
+        # library feature only after a seed update that already implements it.
+        if args.seed_compiler is not None:
+            seed_compiler = args.seed_compiler.resolve()
+            seed_record = {"external": True}
+        else:
+            seed_directory = work / "seed"
+            seed_directory.mkdir()
+            seed_compiler = seed_directory / ("yavo-selfhost" + EXE)
+            seed_build = command("build-seed-compiler", [zig, "cc", *CC_FLAGS["release"], "-I", COMPILER / "runtime",
+                                                         SEED_C, "-o", seed_compiler], timeout=600)
+            seed_record = {"external": False, "build": seed_build["record"]}
+        seed_ready = seed_compiler.is_file()
+        if seed_ready:
+            seed_record["compiler"] = {"path": str(seed_compiler), "sha256": digest(seed_compiler)}
+        report["inputs"]["seed_compiler"] = seed_record
+        check("seed_compiler", seed_ready, **seed_record)
+        if not seed_ready:
+            raise RuntimeError("the committed C seed could not be built with the pinned Zig")
+        stage1_c = work / "stage1.c"
+        emit1 = command("seed-emit-stage1", [seed_compiler, "emit-c", bundle, "-o", stage1_c],
+                        frontend=True, timeout=120)
+        build = (command("build-selfhost", [zig, "cc", *CC_FLAGS["release"], "-I", COMPILER / "runtime",
+                                            stage1_c, "-o", binary], timeout=600)
+                 if succeeded(emit1) else None)
+        check("build_yavo_frontend", build is not None and succeeded(build) and binary.is_file(),
+              emit=emit1["record"], command=build["record"] if build else None)
         if not report["checks"][-1]["passed"]:
-            raise RuntimeError("stage0 could not compile the assembled selfhost compiler")
+            raise RuntimeError("the seed compiler could not compile the assembled selfhost compiler")
         report["inputs"]["subset_compiler"] = {"path": str(binary), "sha256": digest(binary)}
 
-        # Self-compilation: stage1 (built by stage0) -> stage2 C -> stage2 -> stage3 C.
+        # Self-compilation: stage1 (built by the seed) -> stage2 C -> stage2 -> stage3 C.
         # Each generation is built under the same file name in its own directory:
         # Mach-O ad-hoc signatures embed the output name, so differing names would
         # make otherwise identical builds differ.
@@ -386,8 +417,11 @@ def main():
             stage2 = None
 
         unit = work / ("lexer-test" + EXE)
-        unit_build = command("build-lexer-unit", [stage0, "build", unit_source,
-                                                "-o", unit], timeout=240)
+        unit_c = work / "lexer-test-seed.c"
+        unit_emit = command("seed-emit-lexer-unit", [seed_compiler, "emit-c", unit_source, "-o", unit_c],
+                            frontend=True, timeout=60)
+        unit_build = command("build-lexer-unit", [zig, "cc", *CC_FLAGS["debug"], "-I", COMPILER / "runtime",
+                                                unit_c, "-o", unit], timeout=240) if succeeded(unit_emit) else unit_emit
         unit_run = command("run-lexer-unit", [unit], frontend=True, timeout=15) if succeeded(unit_build) else None
         def lexer_unit_passed(result):
             return (result is not None and succeeded(result)
@@ -672,6 +706,7 @@ def main():
         # A receipt must not attribute binaries to a source tree edited during the run.
         bound_paths = {
             str(stage0): report["inputs"]["stage0"]["sha256"],
+            str(SEED_C): report["inputs"]["seed"]["sha256"],
             str(zig): report["inputs"]["zig"]["sha256"],
             str(COMPILER / "runtime/yavo_rt.h"): report["inputs"]["runtime_sha256"],
             str(SELFHOST / "embed_runtime.py"): report["inputs"]["runtime_generator_sha256"],

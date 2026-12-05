@@ -1,0 +1,261 @@
+{
+  "schema": "yavo-process87-cases/1",
+  "baseline": "abb06f0",
+  "modes": [
+    "debug",
+    "release"
+  ],
+  "scenarios": [
+    {
+      "id": "args",
+      "scenario": "args",
+      "stdout": "code=0 signal=0 timedOut=false\nout.txt:\n[plain]\n[two words]\n[]\n[quote\"d]\n[back\\slash\\]\n[ünïcödé]\n[-x]\n",
+      "files": [
+        "out.txt"
+      ],
+      "platforms": [
+        "linux",
+        "darwin",
+        "win32"
+      ],
+      "note": "Empty, spaced, quoted, trailing-backslash, Unicode and option-like arguments reach the child unchanged."
+    },
+    {
+      "id": "streams_separate",
+      "scenario": "streams-separate",
+      "stdout": "code=0 signal=0 timedOut=false\nout.txt:\nout-1\nout-2\nerr.txt:\nerr-1\nerr-2\n",
+      "files": [
+        "err.txt",
+        "out.txt"
+      ],
+      "platforms": [
+        "linux",
+        "darwin",
+        "win32"
+      ]
+    },
+    {
+      "id": "streams_shared",
+      "scenario": "streams-shared",
+      "stdout": "code=0 signal=0 timedOut=false\nboth.txt:\nout-1\nerr-1\nout-2\nerr-2\n",
+      "files": [
+        "both.txt"
+      ],
+      "platforms": [
+        "linux",
+        "darwin",
+        "win32"
+      ],
+      "note": "Identical paths share one open file, so the interleaving is preserved."
+    },
+    {
+      "id": "streams_discarded",
+      "scenario": "streams-discarded",
+      "stdout": "code=0 signal=0 timedOut=false\nfiles=false\n",
+      "files": [],
+      "platforms": [
+        "linux",
+        "darwin",
+        "win32"
+      ]
+    },
+    {
+      "id": "stdin_file",
+      "scenario": "stdin-file",
+      "stdout": "code=0 signal=0 timedOut=false\nout.txt:\nline one\nline two\nerr.txt:\nbytes=18\n",
+      "files": [
+        "err.txt",
+        "in.txt",
+        "out.txt"
+      ],
+      "platforms": [
+        "linux",
+        "darwin",
+        "win32"
+      ]
+    },
+    {
+      "id": "stdin_null",
+      "scenario": "stdin-null",
+      "stdout": "code=0 signal=0 timedOut=false\nout.txt:\nerr.txt:\nbytes=0\n",
+      "files": [
+        "err.txt",
+        "out.txt"
+      ],
+      "platforms": [
+        "linux",
+        "darwin",
+        "win32"
+      ]
+    },
+    {
+      "id": "env_replaced",
+      "scenario": "env-replaced",
+      "stdout": "code=0 signal=0 timedOut=false\nout.txt:\nFOO=bar baz=qux\nPATH unset\nHOME unset\nYAVO_HOME unset\n",
+      "files": [
+        "out.txt"
+      ],
+      "platforms": [
+        "linux",
+        "darwin",
+        "win32"
+      ],
+      "note": "The parent runs with PATH, HOME and YAVO_HOME set; none reaches the child."
+    },
+    {
+      "id": "env_empty_value",
+      "scenario": "env-empty-value",
+      "stdout": "code=0 signal=0 timedOut=false\nout.txt:\nEMPTY=\n",
+      "files": [
+        "out.txt"
+      ],
+      "platforms": [
+        "linux",
+        "darwin"
+      ]
+    },
+    {
+      "id": "exit_status",
+      "scenario": "exit-status",
+      "stdout": "code=7 signal=0 timedOut=false\ncode=0 signal=0 timedOut=false\n",
+      "files": [],
+      "platforms": [
+        "linux",
+        "darwin",
+        "win32"
+      ]
+    },
+    {
+      "id": "timeout",
+      "scenario": "timeout",
+      "stdout": "code=-1 signal=0 timedOut=true\nwaited=true\n",
+      "files": [],
+      "platforms": [
+        "linux",
+        "darwin",
+        "win32"
+      ]
+    },
+    {
+      "id": "group",
+      "scenario": "group",
+      "stdout": "code=0 signal=0 timedOut=false\ncode=0 signal=0 timedOut=false\nmarker=false\n",
+      "files": [],
+      "platforms": [
+        "linux",
+        "darwin",
+        "win32"
+      ],
+      "note": "A grandchild that would create marker.txt after 1.5 s is terminated when the call returns."
+    },
+    {
+      "id": "signal",
+      "scenario": "signal",
+      "stdout": "code=-1 signal=15 timedOut=false\n",
+      "files": [],
+      "platforms": [
+        "linux",
+        "darwin"
+      ]
+    },
+    {
+      "id": "truncate",
+      "scenario": "truncate",
+      "stdout": "code=0 signal=0 timedOut=false\nout.txt:\n[new]\n",
+      "files": [
+        "out.txt"
+      ],
+      "platforms": [
+        "linux",
+        "darwin",
+        "win32"
+      ]
+    },
+    {
+      "id": "missing_program",
+      "scenario": "missing-program",
+      "stdout": "error=Io\n",
+      "files": [
+        "out.txt"
+      ],
+      "platforms": [
+        "linux",
+        "darwin",
+        "win32"
+      ],
+      "note": "Streams are opened before the launch, so the created output remains after a launch failure."
+    },
+    {
+      "id": "missing_stdin",
+      "scenario": "missing-stdin",
+      "stdout": "error=Io\nfiles=false\n",
+      "files": [],
+      "platforms": [
+        "linux",
+        "darwin",
+        "win32"
+      ],
+      "note": "stdin is opened first; its failure creates no output file."
+    },
+    {
+      "id": "missing_output_directory",
+      "scenario": "missing-output-directory",
+      "stdout": "error=Io\n",
+      "files": [],
+      "platforms": [
+        "linux",
+        "darwin",
+        "win32"
+      ]
+    },
+    {
+      "id": "invalid_arguments",
+      "scenario": "invalid-arguments",
+      "stdout": "error=InvalidArgument\nerror=InvalidArgument\nerror=InvalidArgument\nerror=InvalidArgument\nerror=InvalidArgument\nerror=InvalidArgument\nerror=InvalidArgument\nfiles=false\n",
+      "files": [],
+      "platforms": [
+        "linux",
+        "darwin",
+        "win32"
+      ],
+      "note": "Empty program, entry without '=', entry with an empty name, empty entry, NUL in an argument, NUL in a path, negative timeout."
+    }
+  ],
+  "rejects": [
+    {
+      "id": "reject_arity",
+      "file": "arity.yv",
+      "first_line": "arity.yv:5:21: E0012: wrong number of function arguments"
+    },
+    {
+      "id": "reject_timeout_type",
+      "file": "timeout_type.yv",
+      "first_line": "timeout_type.yv:5:60: E0001: expected int, found str"
+    },
+    {
+      "id": "reject_env_type",
+      "file": "env_type.yv",
+      "first_line": "env_type.yv:5:41: E0001: expected []String, found str"
+    },
+    {
+      "id": "reject_field_assign",
+      "file": "field_assign.yv",
+      "first_line": "field_assign.yv:6:10: E0001: process.Exit fields are read-only"
+    },
+    {
+      "id": "reject_unknown_field",
+      "file": "unknown_field.yv",
+      "first_line": "unknown_field.yv:6:18: E0010: unknown struct field"
+    },
+    {
+      "id": "reject_not_imported",
+      "file": "not_imported.yv",
+      "first_line": "not_imported.yv:1:15: E0010: module 'process' is not imported"
+    },
+    {
+      "id": "reject_compare",
+      "file": "compare.yv",
+      "first_line": "compare.yv:7:15: E0501: this aggregate does not implement the required comparison"
+    }
+  ]
+}

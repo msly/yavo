@@ -134,3 +134,11 @@ P0 继续完成真实工具链锁和三平台最小链路；P1 使用本版语�
 | 31 冻结 Rust stage0 | `compiler/src` 不再新增语言能力，只修会误导对照的缺陷与安全问题。语义以 docs/semantics.md 为准，不再以 stage0 行为为准。stage0 降级为对照裁判：既有的“selfhost 接受 ⊆ stage0 接受”扫描与运行输出对照保留，待相应能力在 Yavo 中完成并有独立 fixture 后逐项撤出，最终整体退役 | HANDOFF.md 第 36 节 |
 | 32 成本实验 | 不作为门槛。已有 12 题协议与记录保留；agent 体验改用不计费指标（首次编译通过率、修复轮数、诊断能否一次改对）定期回归 | docs/plan.md 的相关门槛不再约束实现 |
 | 33 每批验收 | 功能测试通过、固定点一致、三平台 CI 绿。回执留在 CI artifacts，不再逐批提交大 JSON；Full 验证只在里程碑做 | HANDOFF.md 第 36 节 |
+
+## 十二、2026-12-05 bootstrap 不再经过 Rust；自举标准库可以超出 stage0
+
+依据：第 28 批要给标准库加进程捕获接口，第 29 批的 `verify` 要在编译器源码里用它。只要 bootstrap 还用冻结的 stage0 编译 stage1，编译器源码就永远只能用 stage0 认识的能力。用户选择先去掉这层依赖（2026-12-05）。
+
+| 项 | 决定 | 定位 |
+| --- | --- | --- |
+| 34 种子构建 stage1；新能力可超出 stage0 | `selfhost/bootstrap.py` 先用锁定 Zig 编译已提交的 C 种子，由种子编译器 emit-c 当前源码得到 stage1，lexer 单元同样由种子编译器构建；编译器产出链里不再运行 Rust。stage0 只保留对照裁判角色：`tests/cases.json` 的参考检查、参考构建与示例应用对照照旧。编译器源码要用一项新能力，前提是已提交的种子已经实现它（先实现、更新种子，下一批再用）；运行时头变化让旧种子编不过时，用 `bootstrap.py --seed-compiler` 或 `seed.py --from-compiler` 从现有编译器起步。stage0 没有的标准库能力（从 `process.runWith` 开始）不进 `tests/cases.json`，由独立套件和冻结用例验收，语义以 docs/stdlib_contract.md 为准；“selfhost 接受 ⊆ stage0 接受”的扫描只对 622 份原稿和既有用例保留 | HANDOFF.md 第 65 节、selfhost/tests/process87 |

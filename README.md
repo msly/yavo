@@ -16,6 +16,14 @@ pinned Zig: `python3 tools/seed/seed.py build`. The Rust stage0 is frozen as a b
 reference; new language features are implemented in Yavo ([HANDOFF.md](HANDOFF.md) section 36,
 [decisions 29–33](docs/decisions.md)). The older SH-3 plan below is kept as history.
 
+**Phase B batch 28, process87 (2026-12-05).** The bootstrap no longer runs Rust:
+the committed C seed builds stage1, and the frozen stage0 remains only a reference
+for fixtures. The standard library gains its first interface beyond stage0,
+`process.runWith`: a child process with a complete explicit environment,
+file-backed stdin/stdout/stderr and a deadline that terminates the whole process
+group. [Contract](docs/stdlib_contract.md) ·
+[Cases](selfhost/tests/process87/CONTRACT.md).
+
 **Phase B batch 27, cliinfo86 (2026-12-04).** The Rust-free compiler describes
 itself: `yavo help` lists its commands, options and target names, `yavo --version`
 names the locked Zig and runtime, and `yavo toolchain status` prints the Zig path
