@@ -1069,12 +1069,13 @@ pub fn builtinType(reg: Registry, ts: Vec[Token], token: int) -> Type {
 }
 
 fn standardSuccess(module: int, name: str) -> Type {
-    if (module == 1 && name == "env") ||
+    if (module == 1 && (name == "env" || name == "currentExe")) ||
         (module == 2 && (name == "readText" || name == "tempDir")) ||
         (module == 3 && name == "fromUtf8") || (module == 4 && name == "readAll") {
         return primitive(.String)
     }
-    if module == 2 && (name == "writeNewText" || name == "writeText" || name == "removeFile" || name == "removeDir") {
+    if module == 2 && (name == "writeNewText" || name == "writeText" || name == "removeFile" || name == "removeDir" ||
+        name == "createDir" || name == "rename" || name == "writeBytes") {
         return primitive(.Unit)
     }
     if module == 2 && name == "sameFile" { return primitive(.Bool) }
@@ -1085,6 +1086,11 @@ fn standardSuccess(module: int, name: str) -> Type {
 
 pub fn standardResult(reg: Registry, module: int, name: str) -> Type {
     var ok = standardSuccess(module, name)
+    if module == 2 && name == "readBytes" {
+        for known in reg.unaries {
+            if known.kind == .Vec && known.elementKind == .Byte { ok = known }
+        }
+    }
     if module == 4 && name == "readLine" {
         // `io.readLine()` yields `Result[?String, io.Error]`; collectStandardResults interned it.
         for known in reg.unaries {
@@ -1151,6 +1157,12 @@ fn collectStandardResults(p: Program, ts: Vec[Token], reg: inout Registry) {
         }
     }
     for expr in p.expressions {
+        if expr.kind == .Method && ts[expr.token].text == "readBytes" &&
+            p.expressions[expr.left].kind == .Name && ts[p.expressions[expr.left].token].text == "fs" &&
+            p.files[fileOf(reg, expr.token)].importsFs {
+            let bytes = unary(&reg, .Vec, primitive(.Byte))
+            let _bytes = internResult(&reg, bytes, standardError(2))
+        }
         if expr.kind == .Method && ts[expr.token].text == "fromUtf8" &&
             p.expressions[expr.left].kind == .Name && ts[p.expressions[expr.left].token].text == "String" {
             reg.utf8Error = true

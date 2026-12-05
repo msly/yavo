@@ -4128,14 +4128,19 @@ fn standardCallOp(module: int, name: str) -> int {
     if module == 4 && name == "readLine" { return 11 }
     if module == 2 && name == "writeText" { return 12 }
     if module == 5 && name == "runWith" { return 13 }
+    if module == 2 && name == "readBytes" { return 14 }
+    if module == 2 && name == "createDir" { return 15 }
+    if module == 2 && name == "rename" { return 16 }
+    if module == 1 && name == "currentExe" { return 17 }
+    if module == 2 && name == "writeBytes" { return 18 }
     return 0
 }
 
 fn standardCallValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry,
     call: Expression, module: int, op: int) -> Value {
     var arity = 1
-    if op == 2 || op == 5 || op == 6 || op == 10 || op == 12 { arity = 2 }
-    if op == 4 || op == 11 { arity = 0 }
+    if op == 2 || op == 5 || op == 6 || op == 10 || op == 12 || op == 16 || op == 18 { arity = 2 }
+    if op == 4 || op == 11 || op == 17 { arity = 0 }
     if op == 9 { arity = 3 }
     if op == 13 { arity = 7 }
     if call.argCount != arity { lexer.fail(ts, call.token, "E0012", "wrong number of function arguments") }
@@ -4172,6 +4177,7 @@ fn standardCallValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout 
         let argId = p.lists[call.argStart + i]
         let argToken = p.expressions[argId].token
         var expected = types.primitive(.Str)
+        if op == 18 && i == 1 { expected = types.unary(&reg, .Slice, types.primitive(.Byte)) }
         if op == 9 && i == 1 { expected = types.unary(&reg, .Slice, types.primitive(.String)) }
         if op == 9 && i == 2 { expected = types.primitive(.Bool) }
         if op == 13 && (i == 1 || i == 2) { expected = types.unary(&reg, .Slice, types.primitive(.String)) }
@@ -4202,6 +4208,11 @@ fn standardCallValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout 
     if op == 10 { function = "yv_fs_same_file" }
     if op == 12 { function = "yv_fs_write_text" }
     if op == 13 { function = "yv_process_run_with" }
+    if op == 14 { function = "yv_fs_read_bytes" }
+    if op == 15 { function = "yv_fs_create_dir" }
+    if op == 16 { function = "yv_fs_rename" }
+    if op == 17 { function = "yv_os_current_exe" }
+    if op == 18 { function = "yv_fs_write_bytes" }
     // Register the Result only after argument expressions can no longer leave
     // via try/return; its zero initialization precedes every runtime branch.
     let result = typedValue(&g, reg, resultType, format("(${types.cType(resultType)}){0}"))

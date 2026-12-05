@@ -40,6 +40,9 @@
 #include <sys/wait.h>
 #include <time.h>
 #include <unistd.h>
+#ifdef __APPLE__
+#include <mach-o/dyld.h>
+#endif
 #endif
 
 #define YV_NORETURN _Noreturn
@@ -1469,8 +1472,8 @@ static wchar_t *yv_wide(const char *s) {
 }
 #endif
 
-/* `fs.readText(path)`. */
-static int yv_fs_read_text(yv_str path, yv_string *out, int64_t *code, uint32_t line, uint32_t col) {
+/* Binary file contents. Text and byte readers share the same I/O path. */
+static int yv_fs_read_buffer(yv_str path, yv_string *out, int64_t *code, uint32_t line, uint32_t col) {
     char *p = yv_path_copy(path, line, col);
     if (p == NULL) return 3;
     char buf[65536];
@@ -1519,7 +1522,23 @@ static int yv_fs_read_text(yv_str path, yv_string *out, int64_t *code, uint32_t 
     }
     close(fd);
 #endif
-    return yv_utf8_status(out, code);
+    return 0;
+}
+
+static int yv_fs_read_text(yv_str path, yv_string *out, int64_t *code, uint32_t line, uint32_t col) {
+    int status = yv_fs_read_buffer(path, out, code, line, col);
+    return status ? status : yv_utf8_status(out, code);
+}
+
+static int yv_fs_read_bytes(yv_str path, yv_vec *out, int64_t *code, uint32_t line, uint32_t col) {
+    yv_string buffer = {0};
+    int status = yv_fs_read_buffer(path, &buffer, code, line, col);
+    if (status) {
+        yv_string_drop(&buffer);
+        return status;
+    }
+    *out = (yv_vec){buffer.ptr, buffer.len, buffer.cap};
+    return 0;
 }
 
 /* Shared writer: exclusive creation is a single OS operation, never an existence check
@@ -1585,6 +1604,11 @@ static int yv_fs_write_text_mode(yv_str path, yv_str text, int64_t *code, bool e
 }
 
 /* `fs.writeText(path, text)`: creates or truncates the file. */
+static int yv_fs_write_bytes(yv_str path, yv_vec data, int64_t *code, uint32_t line, uint32_t col) {
+    yv_str bytes = {(const char *)data.ptr, (size_t)data.len};
+    return yv_fs_write_text_mode(path, bytes, code, false, line, col);
+}
+
 static int yv_fs_write_text(yv_str path, yv_str text, int64_t *code, uint32_t line, uint32_t col) {
     return yv_fs_write_text_mode(path, text, code, false, line, col);
 }
@@ -1727,6 +1751,94 @@ static int yv_fs_temp_dir(yv_str parent, yv_str prefix, yv_string *out, int64_t 
     free(p);
     *out = candidate;
     return 0;
+#endif
+}
+
+static int yv_fs_create_dir(yv_str path, int64_t *code, uint32_t line, uint32_t col) {
+    char *p = yv_path_copy(path, line, col);
+    if (!p) return 3;
+#ifdef _WIN32
+    wchar_t *w = yv_wide(p);
+    free(p);
+    if (!w) return 3;
+    *code = CreateDirectoryW(w, NULL) ? 0 : GetLastError();
+    free(w);
+#else
+    *code = mkdir(p, 0700) == 0 ? 0 : errno;
+    free(p);
+#endif
+    return *code ? 2 : 0;
+}
+
+/* Move only; never emulate replacement by removing the target or copying data. */
+static int yv_fs_rename(yv_str from, yv_str to, int64_t *code, uint32_t line, uint32_t col) {
+    char *src = yv_path_copy(from, line, col);
+    if (!src) return 3;
+    char *dst = yv_path_copy(to, line, col);
+    if (!dst) { free(src); return 3; }
+#ifdef _WIN32
+    wchar_t *wsrc = yv_wide(src), *wdst = yv_wide(dst);
+    free(src);
+    free(dst);
+    if (!wsrc || !wdst) { free(wsrc); free(wdst); return 3; }
+    *code = MoveFileExW(wsrc, wdst, MOVEFILE_REPLACE_EXISTING) ? 0 : GetLastError();
+    free(wsrc);
+    free(wdst);
+#else
+    *code = rename(src, dst) == 0 ? 0 : errno;
+    free(src);
+    free(dst);
+#endif
+    return *code ? 2 : 0;
+}
+
+static int yv_os_current_exe(yv_string *out, int64_t *code, uint32_t line, uint32_t col) {
+#ifdef _WIN32
+    for (DWORD capacity = 256; capacity <= 65536; capacity *= 2) {
+        wchar_t *path = (wchar_t *)malloc(capacity * sizeof *path);
+        if (!path) yv_panic("P-OOM", "out of memory", line, col);
+        DWORD n = GetModuleFileNameW(NULL, path, capacity);
+        if (!n) { *code = GetLastError(); free(path); return 2; }
+        if (n == capacity) { free(path); continue; }
+        int bytes = WideCharToMultiByte(CP_UTF8, WC_ERR_INVALID_CHARS, path, (int)n, NULL, 0, NULL, NULL);
+        if (bytes <= 0) { *code = GetLastError(); free(path); return 2; }
+        yv_grow((void **)&out->ptr, &out->cap, 1, bytes, line, col);
+        int written = WideCharToMultiByte(CP_UTF8, WC_ERR_INVALID_CHARS, path, (int)n, out->ptr, bytes, NULL, NULL);
+        if (written != bytes) { *code = GetLastError(); free(path); return 2; }
+        free(path);
+        out->len = bytes;
+        return 0;
+    }
+    *code = ERROR_FILENAME_EXCED_RANGE;
+    return 2;
+#elif defined(__APPLE__)
+    uint32_t size = 0;
+    (void)_NSGetExecutablePath(NULL, &size);
+    if (!size) { *code = EIO; return 2; }
+    char *path = (char *)malloc(size);
+    if (!path) yv_panic("P-OOM", "out of memory", line, col);
+    if (_NSGetExecutablePath(path, &size) != 0) { *code = ENAMETOOLONG; free(path); return 2; }
+    char *absolute = realpath(path, NULL);
+    if (!absolute) { *code = errno; free(path); return 2; }
+    free(path);
+    *out = yv_string_from((yv_str){absolute, strlen(absolute)}, line, col);
+    free(absolute);
+    return yv_utf8_status(out, code);
+#elif defined(__linux__)
+    for (int64_t capacity = 256; ; capacity *= 2) {
+        yv_grow((void **)&out->ptr, &out->cap, 1, capacity, line, col);
+        ssize_t n = readlink("/proc/self/exe", out->ptr, (size_t)capacity);
+        if (n < 0) { *code = errno; return 2; }
+        if (n < capacity) {
+            out->len = n;
+            return yv_utf8_status(out, code);
+        }
+        if (capacity > INT64_MAX / 2) { *code = ENAMETOOLONG; return 2; }
+    }
+#else
+    (void)out; (void)line; (void)col;
+    *code = ENOSYS;
+    return 2;
 #endif
 }
 

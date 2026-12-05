@@ -210,3 +210,19 @@ timeoutMs 为 0 表示不设期限，必须非负。子进程是自己的进程�
 InvalidArgument：program 为空或含 NUL；任何参数、环境项或路径含 NUL；环境项为空、没有 `=` 或名字为空；timeoutMs 为负；Windows 命令行超过 32,767 个 UTF-16 单元或参数无法转成 UTF-16。Io 携带原生错误码：打开流文件、建立进程/作业、启动或等待失败。非零退出、信号和超时都不是错误，而是成功返回的 Exit。
 
 process.Exit 不能构造、不能赋值字段、不能比较，也不能作 Map 值；`process.Exit` 作为类型名需要导入 std/process。
+
+## 11. 二进制文件、单层目录、替换与当前可执行文件（第 29 批）
+
+~~~text
+fn fs.readBytes(path: str) -> Vec[byte] ! fs.Error
+fn fs.writeBytes(path: str, data: []byte) -> () ! fs.Error
+fn fs.createDir(path: str) -> () ! fs.Error
+fn fs.rename(from: str, to: str) -> () ! fs.Error
+fn os.currentExe() -> String ! os.Error
+~~~
+
+`readBytes` 返回拥有的字节向量，保留 NUL、任意非 UTF-8 字节和行结束符，空文件对应空向量。`writeBytes` 借用字节切片并按原样写入，打开、覆盖及写入失败语义与 `writeText` 相同。两个接口都支持空文件。
+
+`createDir` 要求父目录已存在，目标名已存在时返回 Io；POSIX 权限为 0700（受 umask 约束），Windows 继承父目录 ACL。`rename` 通过单次原生重命名把源移动到目标，同一文件系统内可以替换已有普通文件（POSIX rename、Windows MoveFileExW + MOVEFILE_REPLACE_EXISTING）。不做跨卷拷贝，文件系统或权限拒绝时返回 Io。重命名提供目录项替换，不提供断电持久性。以上四个 fs 接口先检查路径内 NUL，遇到 NUL 返回 InvalidPath。
+
+`currentExe` 返回当前运行映像的绝对 Unicode 路径，由操作系统提供，独立于调用者给的 argv[0]。Linux 读取 /proc/self/exe，macOS 使用 _NSGetExecutablePath 与 realpath，Windows 使用 GetModuleFileNameW。路径查询失败返回 Io，POSIX 路径的非法 UTF-8 返回 Utf8 及首个错误偏移。

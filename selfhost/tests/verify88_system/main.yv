@@ -1,0 +1,65 @@
+// Round-trip binary files, replace existing files, and identify this process.
+use std/{fs, os}
+
+fn expectedIo(e: fs.Error) -> bool {
+    match e {
+        .Io(code) => return code != 0,
+        _ => return false,
+    }
+}
+
+fn invalid(e: fs.Error) -> bool {
+    match e {
+        .InvalidPath => return true,
+        _ => return false,
+    }
+}
+
+fn main() {
+    let args = os.args()
+    let exe = os.currentExe() catch _ { os.exit(1) }
+    let identity = fs.sameFile(exe, args[1]) catch _ { os.exit(2) }
+    if !identity { os.exit(3) }
+
+    fs.createDir("目录") catch _ { os.exit(4) }
+    match fs.createDir("目录") {
+        err(e) => { if !expectedIo(e) { os.exit(5) } },
+        ok(_) => os.exit(6),
+    }
+    match fs.createDir("absent/child") {
+        err(e) => { if !expectedIo(e) { os.exit(7) } },
+        ok(_) => os.exit(8),
+    }
+    let bytes = fs.readBytes("input.bin") catch _ { os.exit(9) }
+    fs.writeBytes("目录/tmp", bytes) catch _ { os.exit(10) }
+    fs.writeText("目录/report", "previous") catch _ { os.exit(11) }
+    fs.rename("目录/tmp", "目录/report") catch _ { os.exit(12) }
+    let rest = fs.sameFile("目录/tmp", "目录/tmp") catch _ { os.exit(13) }
+    if rest { os.exit(14) }
+    match fs.rename("missing", "目录/report") {
+        err(e) => { if !expectedIo(e) { os.exit(15) } },
+        ok(_) => os.exit(16),
+    }
+    match fs.readBytes("input.bin\0suffix") {
+        err(e) => { if !invalid(e) { os.exit(17) } },
+        ok(_) => os.exit(18),
+    }
+    match fs.rename("目录/report", "目录/other\0suffix") {
+        err(e) => { if !invalid(e) { os.exit(19) } },
+        ok(_) => os.exit(20),
+    }
+    let noBytes: Vec[byte] = []
+    match fs.writeBytes("目录/report\0suffix", noBytes) {
+        err(e) => { if !invalid(e) { os.exit(21) } },
+        ok(_) => os.exit(22),
+    }
+    fs.writeBytes("empty.bin", noBytes) catch _ { os.exit(23) }
+    let empty = fs.readBytes("empty.bin") catch _ { os.exit(24) }
+    if empty.len() != 0 { os.exit(25) }
+    let contents = fs.readBytes("目录/report") catch _ { os.exit(26) }
+    if contents.len() != bytes.len() { os.exit(27) }
+    match fs.readBytes("absent") {
+        err(e) => { if !expectedIo(e) { os.exit(28) } },
+        ok(_) => os.exit(29),
+    }
+}
