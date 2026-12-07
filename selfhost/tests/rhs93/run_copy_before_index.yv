@@ -1,0 +1,11 @@
+fn bump(value: inout int) -> int {
+    value += 1
+    return 0
+}
+fn main() {
+    var n = 7
+    let p: &inout int = &n
+    var copied = [0]
+    copied[bump(&p)] = p
+    println("${copied[0]} ${*p}")
+}

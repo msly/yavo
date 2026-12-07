@@ -1,0 +1,11 @@
+fn index(views: inout Vec[str]) -> int {
+    views.push("another")
+    return 0
+}
+fn main() {
+    var text = "hello".toString()
+    var views: Vec[str] = [text.trim()]
+    var result: Vec[str] = [""]
+    result[index(&views)] = views[0]
+    println(result[0])
+}

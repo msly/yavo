@@ -220,6 +220,7 @@ struct Generator {
     exclusiveLoops: Vec[int] = []
     reservations: Vec[int] = []
     indexedReservations: Vec[int] = []
+    assignmentBorrow: BorrowState
     inoutLocks: Vec[int] = []
     loopStates: Vec[LoopState] = []
     exits: Vec[bool] = []
@@ -1046,6 +1047,24 @@ fn accessLoans(g: Generator, ts: Vec[Token], root: int, token: int, writing: boo
     }
 }
 
+// The indexed store has already evaluated its RHS when it evaluates its target.
+// The materialized value borrows its sources, independently of receiver reservations.
+fn checkAssignmentWrite(g: Generator, ts: Vec[Token], root: int, token: int) {
+    let pending = g.assignmentBorrow
+    if root < 0 || (pending.sources == 0 && pending.origins == 0) { return }
+    let local = g.locals[root]
+    // Moving a descriptor of borrowed values does not mutate their owners.
+    let alias = local.ty.kind == .Ref || local.ty.kind == .RefMut || local.ty.kind == .Guard || local.exclusive
+    if borrowsRoot(g, pending, root) || (alias && borrowOverlap(g, pending, localBorrow(local))) {
+        var location = token
+        if ts[token].text == "&" {
+            location += 1
+            while ts[location].kind == .Newline { location += 1 }
+        }
+        lexer.fail(ts, location, "E0102", "the pending assignment value still borrows this source")
+    }
+}
+
 fn readable(g: Generator, ts: Vec[Token], root: int, token: int) {
     if root >= 0 && g.locals[root].moved { lexer.fail(ts, token, "E0402", "use of a moved value") }
     if root >= 0 && contains(g.exclusiveLoops, root) {
@@ -1062,6 +1081,7 @@ fn readable(g: Generator, ts: Vec[Token], root: int, token: int) {
 
 fn writable(g: Generator, ts: Vec[Token], root: int, token: int) {
     if root >= 0 && g.locals[root].mapKey { lexer.fail(ts, token, "E0103", "a Map key cannot be modified") }
+    checkAssignmentWrite(g, ts, root, token)
     if contains(g.reservations, root) { lexer.fail(ts, token, "E0403", "mutation conflicts with a reserved receiver") }
     if contains(g.locks, root) { lexer.fail(ts, token, "E0102", "an earlier expression still borrows this value") }
     if contains(g.iterationLocks, root) { lexer.fail(ts, token, "E0102", "cannot modify a collection while iterating over it") }
@@ -1111,6 +1131,7 @@ fn checkPlaceAccess(g: inout Generator, ts: Vec[Token], place: Place, token: int
         writable(g, ts, place.root, token)
         return
     }
+    checkAssignmentWrite(g, ts, place.root, token)
     readable(g, ts, place.root, token)
     var permit = placeBorrow(&g, place)
     if place.root >= 0 {
@@ -1120,6 +1141,7 @@ fn checkPlaceAccess(g: inout Generator, ts: Vec[Token], place: Place, token: int
     }
     let value = Value{ty: place.ty, name: String{}, sources: permit.sources, origins: permit.origins}
     for root in borrowRoots(g, value) {
+        checkAssignmentWrite(g, ts, root, token)
         if contains(g.reservations, root) || contains(g.indexedReservations, root) {
             lexer.fail(ts, token, "E0403", "a modifying receiver reserves this reference source")
         }
@@ -2893,7 +2915,8 @@ fn liftClosure(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regist
     let functionIndex = g.counter
     g.counter += 1
     let functionName = format("sh_closure_${functionIndex}")
-    var nested = Generator{trace: AllocationTrace{graph: AllocationGraph{}}, result: result, file: g.file, env: g.env, instance: g.instance,
+    var nested = Generator{trace: AllocationTrace{graph: AllocationGraph{}},
+        assignmentBorrow: BorrowState{}, result: result, file: g.file, env: g.env, instance: g.instance,
         instanceDepth: g.instanceDepth, counter: g.counter, threadedOutput: g.threadedOutput}
     if g.allocOwner >= 0 {
         let label = format("closure.${g.trace.lifted}")
@@ -3083,7 +3106,8 @@ fn heapConstructor(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Re
     let index = g.counter
     g.counter += 1
     let callbackName = format("sh_heap_compare_${index}")
-    var nested = Generator{trace: AllocationTrace{graph: AllocationGraph{}}, result: types.primitive(.Bool), file: g.file}
+    var nested = Generator{trace: AllocationTrace{graph: AllocationGraph{}},
+        assignmentBorrow: BorrowState{}, result: types.primitive(.Bool), file: g.file}
     declare(&nested, p, ts, reg, first, elem, false, true, false)
     declare(&nested, p, ts, reg, second, elem, false, true, false)
     emit(&nested, format("static int ${callbackName}(void *context, const void *left, const void *right) {"))
@@ -4928,6 +4952,15 @@ fn fitValue(g: inout Generator, reg: Registry, ts: Vec[Token], token: int,
     return copyValue(value)
 }
 
+fn fitSliceView(g: inout Generator, reg: Registry, value: inout Value, expected: Type) {
+    if expected.kind != .Slice || value.ty.kind != .Vec ||
+        !types.same(types.element(reg, expected), types.element(reg, value.ty)) { return }
+    let descriptor = typedValue(&g, reg, expected, value.name)
+    let state = storageBorrow(&g, value)
+    let derived = derivedBorrow(&g, reg, value.ty, expected, state)
+    value = applyBorrow(reg, descriptor, derived)
+}
+
 fn emitExpected(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, id: int, expected: Type) -> Value {
     let result = emitContext(&g, p, ts, &reg, id, expected)
     return fitValue(&g, reg, ts, p.expressions[id].token, result, expected)
@@ -6534,6 +6567,7 @@ fn replayBody(parent: inout Generator, p: Program, ts: Vec[Token], reg: inout Re
         exclusiveLoops: parent.exclusiveLoops.clone(),
         reservations: parent.reservations.clone(),
         indexedReservations: parent.indexedReservations.clone(),
+        assignmentBorrow: parent.assignmentBorrow,
         inoutLocks: parent.inoutLocks.clone(),
         loopStates: parent.loopStates.clone(),
         exits: parent.exits.clone(),
@@ -7035,13 +7069,7 @@ fn emitStatement(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regi
         let raw = emitExpected(&g, p, ts, &reg, s.expr, ty)
         var initial = normalizeBorrow(&g, raw)
         g.jumpExpr = -1
-        if ty.kind == .Slice && initial.ty.kind == .Vec && types.same(types.element(reg, ty), types.element(reg, initial.ty)) {
-            // An annotated slice binding views the vector's elements; the owner stays borrowed.
-            let viewValue = typedValue(&g, reg, ty, initial.name)
-            let viewState = storageBorrow(&g, initial)
-            let viewDerived = derivedBorrow(&g, reg, initial.ty, ty, viewState)
-            initial = applyBorrow(reg, viewValue, viewDerived)
-        }
+        if ty.kind == .Slice { fitSliceView(&g, reg, &initial, ty) }
         if ty.kind == .Unknown { ty = initial.ty }
         require(reg, ts, s.token, initial.ty, ty)
         if g.allocOwner >= 0 && ts[s.name].text == "_" {
@@ -7090,7 +7118,10 @@ fn emitStatement(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regi
         }
         if ts[s.token].text == "=" { g.jumpExpr = s.expr }
         let emitted = emitExpected(&g, p, ts, &reg, s.expr, target.ty)
-        let rhs = normalizeBorrow(&g, emitted)
+        var rhs = normalizeBorrow(&g, emitted)
+        if target.indexed && ts[s.token].text == "=" && target.ty.kind == .Slice {
+            fitSliceView(&g, reg, &rhs, target.ty)
+        }
         g.jumpExpr = -1
         require(reg, ts, s.token, rhs.ty, target.ty)
         if target.indirect && types.carriesBorrow(reg, target.ty) &&
@@ -7098,20 +7129,23 @@ fn emitStatement(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regi
             lexer.fail(ts, s.token, "U0001", "storing a borrowed value through a writable reference requires caller lifetime effects")
         }
         if ts[s.token].text == "=" {
-            if types.carriesBorrow(reg, target.ty) && !target.indirect {
-                storeBorrow(&g, reg, ts, p.expressions[s.expr].token, target.root,
-                    valueBorrow(rhs), target.whole, false)
+            let storesBorrow = types.carriesBorrow(reg, target.ty) && !target.indirect
+            if storesBorrow && !target.indexed {
+                storeBorrow(&g, reg, ts, p.expressions[s.expr].token, target.root, valueBorrow(rhs), target.whole, false)
             }
             let taken = takeValue(&g, reg, ts, s.token, rhs)
-            let held = g.locks.len()
-            if types.carriesBorrow(reg, rhs.ty) {
-                for root in borrowRoots(g, rhs) { g.locks.push(root) }
-            }
             if target.indexed {
+                let pending = g.assignmentBorrow
+                if types.carriesBorrow(reg, rhs.ty) {
+                    g.assignmentBorrow = mergeBorrow(&g, pending, valueBorrow(rhs))
+                }
                 target = placeOf(&g, p, ts, &reg, s.target, 0)
                 checkPlaceAccess(&g, ts, target, s.token)
+                g.assignmentBorrow = pending
+                if storesBorrow {
+                    storeBorrow(&g, reg, ts, p.expressions[s.expr].token, target.root, valueBorrow(rhs), false, false)
+                }
             }
-            releaseLocks(&g, held)
             if g.allocOwner >= 0 {
                 let traceParent = g.allocParent
                 traceDrop(&g, reg, target.ty, traceParent, false, statementStart(p,s), s.endToken, "", "assignment drops the previous value before replacement", false)
@@ -7827,7 +7861,8 @@ fn generateWithGraph(p: Program, ts: Vec[Token], filename: str, repairWorker: bo
     if entry < 0 { lexer.fail(ts, 0, "E0016", "no fn main() entry point") }
     checkDrops(p, ts)
     checkProtocols(p, ts)
-    var g = Generator{trace: AllocationTrace{graph: AllocationGraph{}}, result: types.primitive(.Unit)}
+    var g = Generator{trace: AllocationTrace{graph: AllocationGraph{}},
+        assignmentBorrow: BorrowState{}, result: types.primitive(.Unit)}
     if track {
         g.trace.modules = alloc_names.ordinals(p, moduleKeys)
         g.trace.graph.fileOrdinals = g.trace.modules.clone()

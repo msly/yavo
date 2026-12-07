@@ -1,0 +1,17 @@
+fn index(text: inout String) -> int {
+    text = "changed".toString()
+    return 0
+}
+fn readIndex(text: str) -> int {
+    println(text)
+    return 1
+}
+fn main() {
+    var text = " hello ".toString()
+    var other = "before".toString()
+    var views: Vec[str] = ["", ""]
+    views[index(&other)] = text.trim()
+    views[readIndex(text.trim())] = text.trim()
+    println(views.join("|"))
+    println(other)
+}

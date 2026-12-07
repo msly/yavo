@@ -25,6 +25,15 @@ class CoreEnvironmentTests(unittest.TestCase):
             clean, _ = core.seed.rust_free_environment(base)
             self.assertTrue(all(p is None for p in core.inspect(root, clean)["command_lookup"].values()))
 
+    def test_native_matrix_excludes_reference_source_tree(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            env = {"PATH": str(root)}
+            self.assertFalse(core.inspect(root, env, require_source_free=True)["stage0_source_tree_present"])
+            (root / "compiler/src").mkdir(parents=True)
+            with self.assertRaisesRegex(ValueError, "source tree"):
+                core.inspect(root, env, require_source_free=True)
+
     def test_relative_tool_directory_is_not_a_stable_environment(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

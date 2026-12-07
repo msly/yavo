@@ -1,0 +1,9 @@
+fn index(text: inout String) -> int { text = "changed".toString()
+    return 0 }
+fn main() {
+    var text = "hello".toString()
+    let alias: &inout String = &text
+    var views: Vec[str] = [""]
+    views[index(&alias)] = alias.trim()
+    println(views[0])
+}

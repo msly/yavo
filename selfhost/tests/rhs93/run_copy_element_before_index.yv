@@ -1,0 +1,10 @@
+fn index(values: inout Vec[int]) -> int {
+    values[0] = 20
+    return 0
+}
+fn main() {
+    var values = [8]
+    var result = [0]
+    result[index(&values)] = values[0]
+    println("${result[0]} ${values[0]}")
+}

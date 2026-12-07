@@ -14,7 +14,7 @@ sys.path.insert(0, str(ROOT / "tools/seed"))
 import seed
 
 
-def inspect(root, environment):
+def inspect(root, environment, *, require_source_free=False):
     path_key = next(key for key in environment if key.upper() == "PATH")
     entries = environment[path_key].split(os.pathsep)
     if any(not Path(entry).is_absolute() for entry in entries):
@@ -35,7 +35,10 @@ def inspect(root, environment):
     for path in candidates:
         if path.exists():
             raise ValueError("a stage0 binary is present: " + str(path))
-    return {"command_lookup": found, "stage0_paths_checked": [str(p.relative_to(root)) for p in candidates]}
+    source_present = os.path.lexists(root / "compiler/src")
+    if require_source_free and source_present:
+        raise ValueError("Rust stage0 source tree is present: compiler/src")
+    return {"stage0_source_tree_present": source_present, "command_lookup": found, "stage0_paths_checked": [str(p.relative_to(root)) for p in candidates]}
 
 
 def check_receipt(path):
@@ -72,6 +75,7 @@ def prepare():
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("phase", choices=("prepare", "before", "after"))
+    parser.add_argument("--require-no-stage0-source", action="store_true")
     args = parser.parse_args()
     if args.phase == "prepare":
         prepare()
@@ -79,7 +83,7 @@ def main():
     expected = os.environ.get("YAVO_CI_MACHINE")
     if expected and platform.machine() != expected:
         raise ValueError("runner architecture differs from the named Core matrix entry")
-    evidence = inspect(ROOT, os.environ)
+    evidence = inspect(ROOT, os.environ, require_source_free=args.require_no_stage0_source)
     ci = ROOT / "compiler/target/ci"
     if args.phase == "after":
         evidence.update(check_receipt(ci / "selfhost/receipt.json"))

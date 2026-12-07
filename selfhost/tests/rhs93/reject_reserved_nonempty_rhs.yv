@@ -1,0 +1,9 @@
+fn index(views: inout Vec[str]) -> int {
+    views.push("new")
+    return 0
+}
+fn main() {
+    let text = "hello".toString()
+    var views: Vec[str] = [""]
+    views[index(&views)] = text.trim()
+}

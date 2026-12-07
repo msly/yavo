@@ -14,6 +14,7 @@ sys.dont_write_bytecode = True
 import csv_support as execution
 import selfhost_diagnostics as diagnostics
 import selfhost_driver as driver
+import target_reference_inputs
 import selfhost_driveremit as previous
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -160,12 +161,8 @@ def promote_run_boundary(cases, record, host):
 
 
 def load_contract(bound):
-    freeze = json.loads((SUITE / "freeze.json").read_bytes())
-    driver.bind(bound, SUITE / "freeze.json")
+    freeze = target_reference_inputs.load_freeze(SUITE, bound)
     require(freeze["schema"] == "yavo-buildtarget84-freeze/1" and freeze["independent_expectations"], "freeze")
-    for name, sha in freeze["sha256"].items():
-        path = (ROOT / name).resolve()
-        require(path.is_relative_to(ROOT) and driver.bind(bound, path)["sha256"] == sha, "frozen input: " + name)
     prior, oracle, sources = previous.load_contract(bound)
     m = json.loads((SUITE / "cases.json").read_bytes())
     cases = m["cases"]

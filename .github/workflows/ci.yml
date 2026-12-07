@@ -180,6 +180,9 @@ jobs:
         with:
           path: ${{ runner.temp }}/yavo-home/toolchains
           key: yavo-zig-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('compiler/toolchain.lock') }}
+      - name: Omit the Rust implementation from the native Core checkout
+        if: needs.plan.outputs.tier == 'core'
+        run: git sparse-checkout set --no-cone '/*' '!/compiler/src/'
       - name: Test Core isolation controls on this host
         if: needs.plan.outputs.tier == 'core'
         run: ${{ matrix.python }} tools/ci/core_environment_test.py
@@ -188,7 +191,7 @@ jobs:
         run: ${{ matrix.python }} tools/ci/core_environment.py prepare
       - name: Check the actual Core environment for Rust and stage0
         if: needs.plan.outputs.tier == 'core'
-        run: ${{ matrix.python }} tools/ci/core_environment.py before
+        run: ${{ matrix.python }} tools/ci/core_environment.py before --require-no-stage0-source
       - name: Install the locked Zig toolchain without Rust
         if: needs.plan.outputs.tier == 'core'
         env:
@@ -200,6 +203,9 @@ jobs:
           YAVO_HOME: ${{ runner.temp }}/yavo-home
           YAVO_CACHE_DIR: ${{ runner.temp }}/yavo-cache
         run: ${{ matrix.python }} tools/ci/run.py setup
+      - name: Verify target-contract sources at their historical commits
+        if: needs.plan.outputs.tier == 'full'
+        run: ${{ matrix.python }} tools/ci/target_reference_inputs.py
       - name: Run Debug and Release sequentially
         if: needs.plan.outputs.tier == 'full'
         env:
@@ -209,7 +215,7 @@ jobs:
       - name: Check the complete blocker-analysis contract
         if: needs.plan.outputs.tier == 'full'
         run: cargo test --manifest-path compiler/Cargo.toml --locked --offline --release --test subset_features
-      - name: Compile starter-guide examples and ownership diagnostics
+      - name: Compare starter-guide examples with the frozen Rust reference
         if: needs.plan.outputs.tier == 'full' && matrix.suite == 'full'
         env:
           YAVO_HOME: ${{ runner.temp }}/yavo-home
@@ -220,6 +226,11 @@ jobs:
           YAVO_HOME: ${{ runner.temp }}/yavo-home
           YAVO_CACHE_DIR: ${{ runner.temp }}/yavo-cache
         run: ${{ matrix.python }} selfhost/bootstrap.py --tier ${{ needs.plan.outputs.tier }} --baseline ${{ needs.plan.outputs.baseline }}
+      - name: Validate starter-guide examples and ownership diagnostics on stage1 and stage2
+        env:
+          YAVO_HOME: ${{ runner.temp }}/yavo-home
+          YAVO_CACHE_DIR: ${{ runner.temp }}/yavo-cache
+        run: ${{ matrix.python }} tools/ci/agent_docs.py --bootstrap-output compiler/target/ci/selfhost
       - name: Sweep the original corpus with the final selfhost compiler
         env:
           YAVO_HOME: ${{ runner.temp }}/yavo-home
@@ -340,7 +351,7 @@ jobs:
         run: python3 tools/ci/system_sanitize.py --bootstrap-output compiler/target/ci/selfhost
       - name: Attest the completed Core run and its frozen reference inputs
         if: needs.plan.outputs.tier == 'core'
-        run: ${{ matrix.python }} tools/ci/core_environment.py after
+        run: ${{ matrix.python }} tools/ci/core_environment.py after --require-no-stage0-source
       - name: Package application evidence with adversarial filenames
         if: needs.plan.outputs.tier == 'full' && (always())
         run: ${{ matrix.python }} tools/ci/package_test_summary.py
@@ -462,6 +473,8 @@ jobs:
           YAVO_HOME: ${{ runner.temp }}/yavo-home
           YAVO_CACHE_DIR: ${{ runner.temp }}/yavo-cache
         run: ${{ matrix.python }} tools/ci/run.py setup
+      - name: Verify target-contract sources at their historical commits
+        run: ${{ matrix.python }} tools/ci/target_reference_inputs.py
       - name: Check blocker analysis and borrow regressions
         env:
           YAVO_HOME: ${{ runner.temp }}/yavo-home
@@ -484,6 +497,7 @@ jobs:
           name: rust-reference-${{ matrix.runner }}-${{ github.sha }}
           path: |
             compiler/target/ci/results.json
+            compiler/target/ci/target-reference-inputs.json
             compiler/target/ci/selfhost/*.json
           if-no-files-found: warn
           retention-days: 14

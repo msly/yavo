@@ -1,0 +1,9 @@
+fn main() {
+    var original = [5]
+    var views: Vec[[]int] = [original[0..1]]
+    {
+        var inner = [1, 2]
+        views[0] = inner
+    }
+    println(views[0][0])
+}

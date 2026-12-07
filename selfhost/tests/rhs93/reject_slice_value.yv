@@ -1,0 +1,11 @@
+fn main() {
+    var values = [11, 12, 13]
+    var slots: Vec[[]int] = []
+    slots.push(values[0..1])
+    {
+        var inner = [31, 32]
+        let view: []int = inner[0..2]
+        slots[0] = view
+    }
+    println(slots[0][1])
+}

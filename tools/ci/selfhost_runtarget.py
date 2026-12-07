@@ -14,6 +14,7 @@ sys.dont_write_bytecode = True
 import csv_support as execution
 import selfhost_diagnostics as diagnostics
 import selfhost_driver as driver
+import target_reference_inputs
 import selfhost_driverjson as streams
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -62,12 +63,8 @@ def cases_for(manifest, prior, host, platform):
 
 
 def load_contract(bound):
-    freeze = json.loads((SUITE / "freeze.json").read_bytes())
-    driver.bind(bound, SUITE / "freeze.json")
+    freeze = target_reference_inputs.load_freeze(SUITE, bound)
     require(freeze["schema"] == "yavo-runtarget85-freeze/1" and freeze["independent_expectations"], "freeze")
-    for name, sha in freeze["sha256"].items():
-        path = (ROOT / name).resolve()
-        require(path.is_relative_to(ROOT) and driver.bind(bound, path)["sha256"] == sha, "frozen input " + name)
     manifest = json.loads((SUITE / "cases.json").read_bytes())
     prior, oracle = streams.load_contract(bound)
     require(manifest["baseline"] == freeze["baseline"] and manifest["schema"] == "yavo-runtarget85-cases/1", "manifest")

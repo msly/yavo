@@ -1,0 +1,7 @@
+fn make() -> Vec[int] { return [1, 2] }
+fn main() {
+    var original = [5]
+    var views: Vec[[]int] = [original[0..1]]
+    views[0] = make()
+    println(views[0][0])
+}
