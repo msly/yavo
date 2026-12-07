@@ -2581,6 +2581,7 @@ static int yv_process_run_with(yv_str program, yv_vec args, yv_vec env, yv_str i
                 /* Only async-signal-safe calls between fork and exec, including failure reporting. */
                 close(errors[0]);
                 int error = 0;
+                /* The parent waits on the exec error pipe before it signals the group. */
                 if (setpgid(0, 0) < 0) error = errno;
                 for (int i = 0; error == 0 && i < 3; i++) {
                     int rc;
@@ -2611,7 +2612,6 @@ static int yv_process_run_with(yv_str program, yv_vec args, yv_vec env, yv_str i
                 _exit(127);
             }
         }
-        if (pid > 0) (void)setpgid(pid, pid);
         if (locked) {
             int unlocked = pthread_mutex_unlock(&yv_spawn_lock);
             if (failure == 0 && unlocked != 0) failure = unlocked;

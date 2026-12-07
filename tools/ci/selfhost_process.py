@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import errno
 import json
 import os
 from pathlib import Path
@@ -55,6 +56,37 @@ def build_child(zig, work, cache, timeout):
         "ZIG_GLOBAL_CACHE_DIR": str(cache / "global"), "ZIG_LOCAL_CACHE_DIR": str(cache / "local")}, timeout)
     require(driver.completed(record) and child.is_file(), "child build: " + repr(err[:300]))
     return child, record
+
+
+def check_posix_group_setup(zig, work, out, timeout, evidence):
+    probe = work / "group-setup"
+    build, _, err = execution.execute(
+        [zig, "cc", "-std=c17", "-O2", "-pthread", "-I", ROOT / "compiler/runtime",
+         SUITE / "posix_group_setup.c", "-o", probe], out / "build", work, os.environ, {}, timeout)
+    evidence["build"] = build
+    require(driver.completed(build), f"group probe build: {err[:300]!r}")
+    for mode in ("normal", "deny"):
+        cwd = work / ("group-setup-" + mode)
+        cwd.mkdir()
+        command, stdout, trace = execution.execute([probe, mode], out / mode, cwd, os.environ, {}, timeout)
+        row = evidence[mode] = {"command": command}
+        require(driver.completed(command), f"group setup {mode}: exit={command['exit_code']} stderr={trace[:300]!r}")
+        outcome = json.loads(stdout)
+        target_stdout = (cwd / "target.stdout").read_bytes()
+        target = json.loads(target_stdout) if target_stdout else None
+        row.update(run_with=outcome, parent_setpgid_calls=trace.splitlines().count(b"parent"),
+                   child_setpgid_calls=trace.splitlines().count(b"child"), target_executed=target is not None,
+                   target_identity=target)
+        require(trace == b"child\n", f"group setup {mode}: unexpected setpgid callers {trace!r}")
+        if mode == "normal":
+            require(outcome == {"result": 0, "errno": 0, "exit": 0, "signal": 0, "timed_out": False}
+                    and target and target["pid"] > 0 and target["pgid"] == target["pid"],
+                    f"target did not run as group leader: {outcome}, {target}")
+        else:
+            require(outcome["result"] == 2 and outcome["errno"] == errno.EPERM and target is None,
+                    f"setpgid refusal did not prevent execution: {outcome}, {target}")
+        row["passed"] = True
+    evidence["passed"] = True
 
 
 def run_scenario(case, parent, child, cwd, log, timeout, row):
@@ -113,6 +145,10 @@ def main():
             work = Path(temp)
             cache = work / "zig-cache"
             child, report["child_build"] = build_child(zig, work, cache, args.timeout)
+            if os.name == "posix":
+                driver.bind(bound, SUITE / "posix_group_setup.c")
+                report["posix_group_setup"] = {}
+                check_posix_group_setup(zig, work, out / "logs" / "group-setup", args.timeout, report["posix_group_setup"])
             generated = {}
             for label, binary in drivers:
                 source_dir = work / label / "source"
