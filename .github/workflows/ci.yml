@@ -142,9 +142,9 @@ jobs:
     needs: plan
     name: Native ${{ matrix.platform }}
     runs-on: ${{ matrix.runner }}
-    # Batch53 Windows finished every Full gate and upload in 90m19s.
-    # Leave headroom for Full validation and archiving; retain the Core budget.
-    timeout-minutes: ${{ needs.plan.outputs.tier == 'full' && 120 || 90 }}
+    # Full grew from 1,245 fixtures to 2,222 and now runs the native CLI suites.
+    # The longer limit also covers packaging and uploading the Full evidence.
+    timeout-minutes: ${{ needs.plan.outputs.tier == 'full' && 240 || 90 }}
     strategy:
       fail-fast: false
       matrix:
