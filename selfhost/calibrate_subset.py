@@ -19,6 +19,42 @@ spec.loader.exec_module(sweep)
 POST_FREEZE_BATCHES = frozenset({"integers60", "methods61", "floats62", "closures63", "mapset64", "slices65", "stdlib66", "intkeys67", "mutiter68", "drop69", "protocol70", "box71", "interface72", "collections73", "genericmethods74", "mapviews75", "arenaid76", "shared77", "threads78", "channels79", "dyncaps80"})
 
 
+# The frozen batch58 planner reports these particular range slices and Join call
+# even though the compiler accepts them. Keep each occurrence and its input pinned.
+RHS93_BATCH58 = {
+    "rhs93/run_coerced_slice.yv": (
+        "52b0a18b7e0b0b7f179b9d3d05dc82822ee5b2afe7ba86c4761d03edc90d3076",
+        "sequence_slices", "Vec[int]", [(3, 31, 68, 80)]),
+    "rhs93/run_distinct_source.yv": (
+        "3fbbb4e065514e0132dab93a46e80efa0e3df25eb1a270727686106a90913af5",
+        "extra_methods", "Join", [(15, 13, 369, 384)]),
+    "rhs93/run_slice_value.yv": (
+        "ab9913cf2cd92815c63c78089c61ed7dd978e5da6cd8097cecd35a043bf56211",
+        "sequence_slices", "Vec[int]", [(3, 23, 64, 76), (4, 30, 106, 118)]),
+}
+
+
+def calibration_matches(case, path, profile, actual, model):
+    if actual["exit"] != 0:
+        return False
+    frozen = RHS93_BATCH58.get(case["file"])
+    if frozen is not None and case.get("batch") != "rhs93":
+        return False
+    if case.get("batch") in POST_FREEZE_BATCHES:
+        return True
+    if not model.get("ast_complete"):
+        return False
+    if profile != "batch58" or frozen is None:
+        return not model.get("blockers", {})
+    digest, feature, detail, spans = frozen
+    expected = {feature: [
+        {"file": path.name, "detail": detail, "line": line, "column": column, "start": start, "end": end}
+        for line, column, start, end in spans
+    ]}
+    return (case["id"] == f"rhs93_{path.stem}" and case.get("source_sha256") == digest
+            and sweep.sha256(path) == digest and model.get("blockers") == expected)
+
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--analyzer",type=Path,required=True)
@@ -42,14 +78,14 @@ def main():
             row.update({"selfhost":actual,"raw_model_blockers":model.get("blockers",{}),
                         "unknown":model.get("unknown",[]),
                         "ast_complete":model.get("ast_complete",False)})
-            if case.get("batch") in POST_FREEZE_BATCHES:
+            if case["file"] in RHS93_BATCH58:
+                row["analyzer_required"]=True
+            elif case.get("batch") in POST_FREEZE_BATCHES:
                 row["analyzer_required"]=False
-                row["status"]="passed" if actual["exit"]==0 else "failed"
-            else:
-                row["status"]="passed" if (actual["exit"]==0 and row["ast_complete"] and not row["raw_model_blockers"]) else "failed"
+            row["status"]="passed" if calibration_matches(case, path, args.profile, actual, model) else "failed"
         rows.append(row)
     report={"schema":"yavo-subset-profile-calibration/1",
-            "scope":"Read-only check and raw AST/HIR flags for current run/panic fixtures; source_prefix cases explicitly skipped; fixtures of post-freeze batches require only selfhost acceptance; no program execution or C compilation.",
+            "scope":"Read-only check and raw AST/HIR flags for current run/panic fixtures; source_prefix cases explicitly skipped; listed post-freeze batches require only selfhost acceptance; three rhs93 batch58 planner results require pinned source bytes and exact blocker occurrences; no program execution or C compilation.",
             "analyzer_sha256":sweep.sha256(analyzer),"selfhost_sha256":sweep.sha256(selfhost),
             "summary":{k:sum(r["status"]==k for r in rows) for k in ("passed","failed","skipped")},
             "rows":rows}

@@ -158,6 +158,43 @@ class SubsetEncodingTests(unittest.TestCase):
             self.assertEqual(checked["first"], diagnostic.rstrip("\n"))
             self.assertEqual(analyzed, model)
 
+    def test_batch58_rhs_calibration_accepts_only_the_frozen_occurrences(self):
+        manifest = json.loads((ROOT / "selfhost/tests/cases.json").read_bytes())
+        case = next(c for c in manifest["cases"] if c["id"] == "rhs93_run_slice_value")
+        source = ROOT / "selfhost/tests" / case["file"]
+        first = {"file": source.name, "detail": "Vec[int]", "line": 3, "column": 23, "start": 64, "end": 76}
+        second = {**first, "line": 4, "column": 30, "start": 106, "end": 118}
+        expected = {"sequence_slices": [first, second]}
+        model = {"ast_complete": True, "blockers": expected}
+
+        def matches(case=case, path=source, profile="batch58", actual=0, model=model):
+            return calibrate.calibration_matches(case, path, profile, {"exit": actual}, model)
+
+        self.assertTrue(matches())
+        self.assertFalse(matches(case={**case, "batch": "generics58"}))
+        self.assertFalse(matches(case={**case, "batch": "slices65"}))
+        self.assertFalse(matches(case={**case, "id": "different"}))
+        self.assertFalse(matches(case={**case, "source_sha256": "0" * 64}))
+        self.assertFalse(matches(profile="batch57"))
+        for exit_code in (1, None):
+            self.assertFalse(matches(actual=exit_code))
+        self.assertFalse(matches(model={"ast_complete": False, "blockers": expected}))
+        self.assertFalse(matches(model={"unknown": ["analyzer_timeout"]}))
+        wrong_blockers = [{}, {**expected, "extra_methods": []}, {"sequence_slices": [first]},
+                          {"sequence_slices": [first, second, second]}]
+        for key, value in (("file", "other.yv"), ("detail", "Vec[str]"), ("line", 5),
+                           ("column", 29), ("start", 105), ("end", 119)):
+            wrong_blockers.append({"sequence_slices": [first, {**second, key: value}]})
+        for wrong in wrong_blockers:
+            with self.subTest(blockers=wrong):
+                self.assertFalse(matches(model={**model, "blockers": wrong}))
+        with tempfile.TemporaryDirectory() as tmp:
+            changed = Path(tmp) / source.name
+            changed.write_bytes(source.read_bytes() + b"\n")
+            self.assertFalse(matches(path=changed))
+        ordinary = next(c for c in manifest["cases"] if c["id"] == "rhs93_run_copy_before_index")
+        self.assertFalse(matches(case=ordinary, path=ROOT / "selfhost/tests" / ordinary["file"]))
+
     def test_calibration_reads_and_saves_unicode_under_ansi_default(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory) / "校准 with space"
