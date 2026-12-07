@@ -1,10 +1,10 @@
 # 自举验收分层（第 52 批起）
 
-阶段 B 第 32 批起，三平台 Native Core 由已提交的 C 种子和锁定 Zig 构建编译器，以冻结夹具判定结果。普通 Core 为每个平台另设 Rust reference 作业，保留实时差分、阻塞分析和借用回归。里程碑 Full 仍在原生作业中运行冻结参考。当前验收层级、Git 基线及 Full 触发条件见[验证策略](../tools/ci/validation-policy.json)。
+阶段 B 第 32 批起，三平台 Native Core 由已提交的 C 种子和锁定 Zig 构建编译器，以冻结夹具判定结果。第 34 批起，原生 Core 检出时省去 `compiler/src`，在验收前后检查 Rust 工具、stage0 二进制和源码目录均缺席。各平台独立的 Rust reference 作业运行实时差分、阻塞分析和借用回归，并从两次历史提交核验目标平台合同的源码哈希。里程碑 Full 仍在原生作业中运行冻结参考。当前验收层级、Git 基线及 Full 触发条件见[验证策略](../tools/ci/validation-policy.json)。
 
 | 层级 | 触发 | 必跑项目 | 不计作本层通过的项目 |
 | --- | --- | --- | --- |
-| Core | 每批、本机及 Linux/Windows/macOS 原生 CI | C 种子构建 stage1→2→3，两代 C 与二进制固定点，lexer，核心及新增、变更用例，622 份原稿的冻结分类，输入完整性，自编译耗时、RSS 及产物大小 | 六产物应用矩阵、独立 sanitizer、全量 Rust、归档成员审计 |
+| Core | 每批、本机及 Linux/Windows/macOS 原生 CI | C 种子构建 stage1→2→3，两代 C 与二进制固定点，lexer，核心及新增、变更用例，stage1 和 stage2 各跑入门指南 12 项，622 份原稿的冻结分类，输入完整性，自编译耗时、RSS 及产物大小 | 六产物应用矩阵、独立 sanitizer、全量 Rust、归档成员审计 |
 | Full | 第 55、60、65…批；版本 tag；手动 `tier=full`；策略中 `milestone=true` | Core 全部；所有语义用例/应用；三前端×两模式；独立 ASan/UBSan；原 SHA256 专项；完整诊断/驱动门；原生回归；归档与身份复核 | Windows/macOS 尚未移植的 Rust 套件及平台不适用场景仍单列 |
 
 手动 `core` 不能覆盖批次周期、tag 或 milestone 的 Full 要求。所有权模型、析构/借用、ABI、运行时或 C 后端的大改在合入前将 `milestone` 置为 true。普通语法扩展不自动升级。阶段 B 使用已验收的提交推进 `baseline_commit`，批号记录在策略说明和交接文档。`batch` 保留旧阶段的周期计数 58。Full 失败时修复后重跑，或记录尚未解决的阻塞。
@@ -14,6 +14,7 @@
 ```sh
 python3 tools/seed/seed.py install-zig
 python3 selfhost/bootstrap.py --tier core
+python3 tools/ci/agent_docs.py --bootstrap-output compiler/target/ci/selfhost
 python3 tools/ci/subset_core.py --bootstrap-output compiler/target/ci/selfhost
 python3 tools/ci/selfhost_metrics.py --bootstrap-output compiler/target/ci/selfhost
 # 有 Rust 参考编译器时可复核相同 Core 用例；Windows 在路径末加 .exe。

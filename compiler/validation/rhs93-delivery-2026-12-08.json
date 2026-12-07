@@ -1,0 +1,1717 @@
+{
+  "schema": "yavo-rhs93-delivery/1",
+  "batch": 34,
+  "date": "2026-12-08",
+  "timezone": "Asia/Shanghai",
+  "baseline": "d6e1892dc17161a3c3885db1eeb440c52df4aa27",
+  "compiler_commit": "b4b37c324eb30d1927cf395de2beba51aaf1e1ef",
+  "calibration_commit": "0a8ad7a645b27a2e1bff8966e8153d0a454b9df6",
+  "qualified_commit": "bc1be7ffedf58f21c3b5d0995b9c139a21852ec3",
+  "qualification": "ordinary Core; both stage1 and stage2 run the frozen starter guide; native Core omits compiler/src.",
+  "source_inputs": {
+    "seed_sha256": "9accaec17fcf37feb1cf52b5b9b0da746af1a3e60b8292832543c92adec37198",
+    "seed_bytes": 3642207,
+    "runtime_header_sha256": "e729e673fc31ffa99f3cc5152e4ecbe47cdc64e08c6f8a47ca051d59dfd87efa",
+    "fixture_manifest_sha256": "43eb3d68d858d253c5cc8dfa68f2c5157f4537f8787e785c8020d88805eb0992",
+    "starter_guide_sha256": "ad9d097d56d624539122bc694907a3cdb8485fd87581806a5aecb6407308577a",
+    "guide_cases_sha256": "4a0ea1b74883ca4d89c0ff63d98c2b0b017f755430ede53c3657ccc0e78c7f21"
+  },
+  "local": {
+    "host": "x86_64-linux",
+    "zig": {
+      "version": "0.17.1",
+      "sha256": "58959f01285c05a74276f09327b551d42ed6006bf325a78dc661a024e314987b"
+    },
+    "seed": {
+      "started_from": "committed seed",
+      "passed": true,
+      "matches_committed_seed": true,
+      "binary_sha256": "46e68910b2697d9e272037985e05ed7478dc49d9cc5b007c59e58ff0f611f24c",
+      "checks": {
+        "c1_equals_c2": true,
+        "s1_equals_s2": true,
+        "s1_run_hello": true,
+        "driver_built_compiler_reproduces_c1": true
+      },
+      "receipt_sha256": "0f38b6c6cafda71eac7a1cf4d1aa984dd7ab332bfe76958abd4a30d2b38036e6"
+    },
+    "guide": {
+      "old": {
+        "passed": 11,
+        "total": 12,
+        "expected": "E0102",
+        "observed": "E0403",
+        "primary": {
+          "line": 8,
+          "column": 17,
+          "end_line": 8,
+          "end_column": 18,
+          "start": 182,
+          "end": 183
+        }
+      },
+      "new": {
+        "passed": 12,
+        "total": 12,
+        "expected": "E0102",
+        "observed": "E0102",
+        "primary": {
+          "line": 8,
+          "column": 18,
+          "end_line": 8,
+          "end_column": 22,
+          "start": 183,
+          "end": 187
+        }
+      },
+      "rhs_borrow_source_sha256": "26f202d99ae25fbc8a46a5c8606dfeefdd407059c1e57101f2c26222c8ed7752"
+    },
+    "focused": {
+      "scope": "same 19 fixtures on the previous seed, the current seed and a separately built frozen Rust reference",
+      "old_matching": 9,
+      "new_matching": 19,
+      "negative_controls_old_missed": [
+        "rhs93_reject_inout_text",
+        "rhs93_reject_sink_text",
+        "rhs93_reject_some_view",
+        "rhs93_reject_coerced_slice",
+        "rhs93_reject_mutate_via_alias",
+        "rhs93_reject_shared_existing_and_rhs",
+        "rhs93_reject_slice_live_after",
+        "rhs93_reject_slice_inner_owner",
+        "rhs93_reject_slice_temporary",
+        "rhs93_run_coerced_slice"
+      ],
+      "positive_programs": 6,
+      "debug_release_runs_passed": 12,
+      "reject_inputs": 13,
+      "absent_or_existing_output_guards_passed": 26,
+      "agreed_pending_loan_spans": {
+        "rhs93_reject_inout_text": [
+          7,
+          18
+        ],
+        "rhs93_reject_sink_text": [
+          7,
+          17
+        ],
+        "rhs93_reject_some_view": [
+          7,
+          18
+        ],
+        "rhs93_reject_coerced_slice": [
+          8,
+          18
+        ],
+        "rhs93_reject_mutate_via_alias": [
+          7,
+          18
+        ],
+        "rhs93_reject_shared_existing_and_rhs": [
+          7,
+          18
+        ]
+      },
+      "nonpending_control_first_code_matches_but_span_starts_differ": [
+        {
+          "id": "rhs93_reject_existing_only",
+          "code": "E0403",
+          "selfhost": [
+            7,
+            17
+          ],
+          "rust": [
+            7,
+            18
+          ]
+        },
+        {
+          "id": "rhs93_reject_reserved_nonempty_rhs",
+          "code": "E0403",
+          "selfhost": [
+            8,
+            17
+          ],
+          "rust": [
+            8,
+            18
+          ]
+        },
+        {
+          "id": "rhs93_reject_slice_live_after",
+          "code": "E0102",
+          "selfhost": [
+            6,
+            11
+          ],
+          "rust": [
+            6,
+            5
+          ]
+        },
+        {
+          "id": "rhs93_reject_slice_value_live",
+          "code": "E0102",
+          "selfhost": [
+            9,
+            12
+          ],
+          "rust": [
+            9,
+            5
+          ]
+        }
+      ],
+      "local_report_sha256": "f494b5242c09bb023730d211436809b3c705e1bdea31d5999a50c263d5647bb1",
+      "rust_report_sha256": "098fc2f4f3ab42948959f6cab5d1f26ce10e9b9177ee7a07340039ffaa416763",
+      "old_compiler_sha256": "b9e0138fefec5666a378471655d315f39ceb3b4071c77f621c1a315f9753158f",
+      "new_compiler_sha256": "46e68910b2697d9e272037985e05ed7478dc49d9cc5b007c59e58ff0f611f24c",
+      "rust_compiler_sha256": "87c80ce9323c68c4d3e2e5168b3f82e6f262dc5501c9711b534f5030074cd10c"
+    },
+    "originals": {
+      "check_json_exit_stdout_stderr": "byte-level comparison using the identical source path for both compilers",
+      "summary": {
+        "accepted_frozen": 394,
+        "accepted_unique_entry_sha256": 224,
+        "check_bytes_equal": 622,
+        "differences": [],
+        "identical_c": 394,
+        "inputs_intact": true,
+        "passed": 622,
+        "rejected_frozen": 228,
+        "total": 622
+      },
+      "receipt_sha256": "1bc1a03fbac573b8cd44ffbc7fe59a61705f0645ba2b805ce81f948ece0e6c0a"
+    },
+    "previous_fixtures": {
+      "count": 2222,
+      "identical_C": 954,
+      "identical_rejections": 1268,
+      "comparison": "emit-c on the same path for both old and new compilers; for every case compared exit, both output streams and generated file or absence",
+      "receipt_sha256": "d378a8a691cdc5db4bfa48d71eba2c5c8159df0d000cbc400429e0cc53d17d61"
+    },
+    "all_fixture_classifications": {
+      "case_count": 2241,
+      "passed": 2241,
+      "failed": 0,
+      "kind_counts": {
+        "run": 887,
+        "panic": 73,
+        "reject": 1166,
+        "unsupported": 25,
+        "shared_unsupported": 90
+      },
+      "prefix_cases": 3,
+      "changed_inputs": [],
+      "entry": "selfhost/tests/batch48_check_classifications.py",
+      "receipt_sha256": "0f4778adf480e275c4e041711105a11a32ab7d3dfdfeb3f5c9d28a955c71682a"
+    },
+    "source_free_negative_controls": {
+      "baseline": "d6e1892dc17161a3c3885db1eeb440c52df4aa27",
+      "stage0_source_present": false,
+      "old": {
+        "buildtarget": {
+          "exit": 1,
+          "missing": "toolchain.rs"
+        },
+        "runtarget": {
+          "exit": 1,
+          "missing": "main.rs"
+        }
+      },
+      "new": {
+        "buildtarget": 0,
+        "runtarget": 0
+      },
+      "references": {
+        "inputs": [
+          {
+            "bytes": 10908,
+            "commit": "865ce8a71675b62484df686e4ff870ffd2bff67b",
+            "freeze_sha256": "34bd95a2ddcbaac25eaa55217ec356c35740a1a325cea8346985ab1235e9ad11",
+            "path": "compiler/src/toolchain.rs",
+            "sha256": "c76e499e77ae812a46b0841c332312a4fb28c91e80b998ad1421c2ba81d79a81",
+            "suite": "buildtarget84"
+          },
+          {
+            "bytes": 20851,
+            "commit": "efe2e50aa62f4e0b8005108c94cf096b54111d08",
+            "freeze_sha256": "66f86f137e2e9812cda745dd6aad5cd0406f6dcb97021fe0b9f3f583ad814409",
+            "path": "compiler/src/main.rs",
+            "sha256": "4f0312c48ee7b505d941808a65105ba2488590690d856f3eeb3e90b27d2f50e7",
+            "suite": "runtarget85"
+          },
+          {
+            "bytes": 10908,
+            "commit": "efe2e50aa62f4e0b8005108c94cf096b54111d08",
+            "freeze_sha256": "66f86f137e2e9812cda745dd6aad5cd0406f6dcb97021fe0b9f3f583ad814409",
+            "path": "compiler/src/toolchain.rs",
+            "sha256": "c76e499e77ae812a46b0841c332312a4fb28c91e80b998ad1421c2ba81d79a81",
+            "suite": "runtarget85"
+          }
+        ],
+        "schema": "yavo-target-reference-inputs/1",
+        "status": "passed"
+      },
+      "tamper_exit": {
+        "buildtarget84/cases.json": 1,
+        "buildtarget84/freeze.json": 1,
+        "runtarget85/cases.json": 1,
+        "runtarget85/freeze.json": 1
+      }
+    },
+    "source_free_bootstrap": {
+      "passed": 107,
+      "total": 107,
+      "checks_passed": 14,
+      "checks_failed": 0,
+      "reference_mode": "frozen-fixtures",
+      "receipt_sha256": "04664d9b1cecc11a973473cf286220b6f9146108e938661927d30a11cb1dee11",
+      "commit": "b4b37c324eb30d1927cf395de2beba51aaf1e1ef",
+      "preflight": {
+        "stage0_source_tree_present": false,
+        "command_lookup": {
+          "cargo": null,
+          "rustc": null,
+          "rustup": null,
+          "yavo": null
+        },
+        "stage0_paths_checked": [
+          "compiler/target/debug/yavo",
+          "compiler/target/debug/yavo.exe",
+          "compiler/target/release/yavo",
+          "compiler/target/release/yavo.exe"
+        ],
+        "phase": "before",
+        "host": "x86_64",
+        "platform": "linux"
+      },
+      "completion": {
+        "stage0_source_tree_present": false,
+        "command_lookup": {
+          "cargo": null,
+          "rustc": null,
+          "rustup": null,
+          "yavo": null
+        },
+        "stage0_paths_checked": [
+          "compiler/target/debug/yavo",
+          "compiler/target/debug/yavo.exe",
+          "compiler/target/release/yavo",
+          "compiler/target/release/yavo.exe"
+        ],
+        "reference_mode": "frozen-fixtures",
+        "receipt_sha256": "04664d9b1cecc11a973473cf286220b6f9146108e938661927d30a11cb1dee11",
+        "case_ids_sha256": "44017040f33ed918027348200574bcc7d061001ab211524d979a8603b1526c91",
+        "cases_passed": 107,
+        "cases_total": 107,
+        "checks_passed": 14,
+        "phase": "after",
+        "host": "x86_64",
+        "platform": "linux"
+      },
+      "corpus": {
+        "originals": {
+          "passed": 622,
+          "total": 622
+        },
+        "positive_fixtures": {
+          "passed": 960,
+          "total": 960
+        }
+      },
+      "suites": {
+        "selfhost-buildtarget": {
+          "passed": 83,
+          "total": 83,
+          "receipt_sha256": "0f203c76ccd32cb1a7a2039ab0f3b83fa37f3d545c7520d68f2f49520da77c11"
+        },
+        "selfhost-runtarget": {
+          "passed": 60,
+          "total": 60,
+          "receipt_sha256": "428b7623d0e8401d6d16c21d07200cb84787519a74602bf03670f702a27a2b81"
+        },
+        "selfhost-agent-docs": {
+          "passed": 24,
+          "total": 24,
+          "receipt_sha256": "4dc5bbe138f53e5871de06c600c4432705cc1ea4de8c592e7cee45603afdd83b"
+        }
+      }
+    },
+    "rust_guide": {
+      "repo_head": "b4b37c324eb30d1927cf395de2beba51aaf1e1ef",
+      "receipt_sha256": "1b1b38af9b4f9e6f1483a511fe8cacee12694185f733f70164f37e971e017227",
+      "validator_sha256": "16854bd333a8c89af1facd102ad2e14bfe234044c2945c02e509cc55d267fe94",
+      "compiler_sha256": "87c80ce9323c68c4d3e2e5168b3f82e6f262dc5501c9711b534f5030074cd10c",
+      "guide_sha256": "ad9d097d56d624539122bc694907a3cdb8485fd87581806a5aecb6407308577a",
+      "cases_sha256": "4a0ea1b74883ca4d89c0ff63d98c2b0b017f755430ede53c3657ccc0e78c7f21",
+      "status": "passed",
+      "passed": 12,
+      "total": 12,
+      "rhs_borrow": {
+        "expected": "E0102",
+        "observed_errors": [
+          "E0102"
+        ],
+        "primary": {
+          "column": 18,
+          "end": 187,
+          "end_column": 22,
+          "end_line": 8,
+          "file": "/tmp/yavo-rhs93-rust-guide-mwsz8iva/sources/rhs_borrow/main.yv",
+          "line": 8,
+          "start": 183
+        },
+        "check_exit": 1,
+        "source_sha256": "26f202d99ae25fbc8a46a5c8606dfeefdd407059c1e57101f2c26222c8ed7752"
+      }
+    },
+    "calibration_control": {
+      "profile": "batch58",
+      "test_tree": "c524ad1ba790b4bad8ffa6b146ab7dcb4165998d",
+      "identities": {
+        "runtime_sha256": "e729e673fc31ffa99f3cc5152e4ecbe47cdc64e08c6f8a47ca051d59dfd87efa",
+        "seed_c_sha256": "9accaec17fcf37feb1cf52b5b9b0da746af1a3e60b8292832543c92adec37198",
+        "zig_sha256": "58959f01285c05a74276f09327b551d42ed6006bf325a78dc661a024e314987b",
+        "lock_sha256": "a9bbe83e644b0e1cee19c8dba8b5157eaed3e9ddc71b96d8aab2b2d2bb15f53c",
+        "case_manifest_sha256": "43eb3d68d858d253c5cc8dfa68f2c5157f4537f8787e785c8020d88805eb0992",
+        "compiler_sha256": "d2412bc2bb91fe1fe8c45687d36c64ae514f7c542f062a3e19c9cd0cfbd74ff0",
+        "analyzer_sha256": "87c80ce9323c68c4d3e2e5168b3f82e6f262dc5501c9711b534f5030074cd10c"
+      },
+      "old": {
+        "script_sha256": "1d0ee17d65b73cae1866660396a686d6dde8b9e969de0ada833281a498263764",
+        "receipt_sha256": "e4f7f9275d64d7ff0e08ff398a5f4b0ceb62df72adf6ff19c49f58eb94315866",
+        "summary": {
+          "passed": 954,
+          "failed": 3,
+          "skipped": 3
+        }
+      },
+      "new": {
+        "script_sha256": "6a9e4b41fa4e3fbc60f1585885d9f73f1212bb4401d671c60aeb9924144da0f4",
+        "receipt_sha256": "982144d71c2b56345e33d019e7eb81e82d80e7982d07147efb6da048712b16bc",
+        "summary": {
+          "passed": 957,
+          "failed": 0,
+          "skipped": 3
+        }
+      },
+      "comparison": {
+        "total": 960,
+        "status_changes": [
+          {
+            "id": "rhs93_run_coerced_slice",
+            "file": "rhs93/run_coerced_slice.yv",
+            "old": "failed",
+            "new": "passed",
+            "source_sha256": "52b0a18b7e0b0b7f179b9d3d05dc82822ee5b2afe7ba86c4761d03edc90d3076",
+            "selfhost_exit": 0,
+            "ast_complete": true,
+            "blockers": {
+              "sequence_slices": [
+                {
+                  "column": 31,
+                  "detail": "Vec[int]",
+                  "end": 80,
+                  "file": "run_coerced_slice.yv",
+                  "line": 3,
+                  "start": 68
+                }
+              ]
+            },
+            "new_analyzer_required": true
+          },
+          {
+            "id": "rhs93_run_distinct_source",
+            "file": "rhs93/run_distinct_source.yv",
+            "old": "failed",
+            "new": "passed",
+            "source_sha256": "3fbbb4e065514e0132dab93a46e80efa0e3df25eb1a270727686106a90913af5",
+            "selfhost_exit": 0,
+            "ast_complete": true,
+            "blockers": {
+              "extra_methods": [
+                {
+                  "column": 13,
+                  "detail": "Join",
+                  "end": 384,
+                  "file": "run_distinct_source.yv",
+                  "line": 15,
+                  "start": 369
+                }
+              ]
+            },
+            "new_analyzer_required": true
+          },
+          {
+            "id": "rhs93_run_slice_value",
+            "file": "rhs93/run_slice_value.yv",
+            "old": "failed",
+            "new": "passed",
+            "source_sha256": "ab9913cf2cd92815c63c78089c61ed7dd978e5da6cd8097cecd35a043bf56211",
+            "selfhost_exit": 0,
+            "ast_complete": true,
+            "blockers": {
+              "sequence_slices": [
+                {
+                  "column": 23,
+                  "detail": "Vec[int]",
+                  "end": 76,
+                  "file": "run_slice_value.yv",
+                  "line": 3,
+                  "start": 64
+                },
+                {
+                  "column": 30,
+                  "detail": "Vec[int]",
+                  "end": 118,
+                  "file": "run_slice_value.yv",
+                  "line": 4,
+                  "start": 106
+                }
+              ]
+            },
+            "new_analyzer_required": true
+          }
+        ],
+        "unchanged_rows_except_seconds": 957,
+        "canonical_unchanged_rows_sha256": "9f467693e3eeff159df8f86662ed10e52436af4cd73995ebb440ff3fbe2fafb8",
+        "all_raw_acceptance_and_analyzer_fields_unchanged": true,
+        "changed_fields": [
+          "status",
+          "analyzer_required"
+        ]
+      }
+    },
+    "final_source_free_core": {
+      "commit": "bc1be7ffedf58f21c3b5d0995b9c139a21852ec3",
+      "checks": [
+        "isolation-tests",
+        "prepare",
+        "before",
+        "install-zig",
+        "bootstrap",
+        "guide",
+        "subset",
+        "metrics",
+        "optional-cleanup",
+        "driver",
+        "diagnostics",
+        "driverjson",
+        "driveremit",
+        "buildemit",
+        "buildtarget",
+        "runtarget",
+        "cliinfo",
+        "process",
+        "verify",
+        "fix",
+        "allocations",
+        "after"
+      ],
+      "all_passed": true,
+      "summary_sha256": "39e6cc3b9423a013cdc364d8df324f37949cac075f9ad18ce4b1471d20467748"
+    }
+  },
+  "remaining": [
+    "native Full currently uses live stage0",
+    "scheduled Rust differential jobs are still active",
+    "compiler/src remains on the main branch",
+    "verify source and dependency audits still report not_run"
+  ],
+  "first_run": {
+    "run_id": 47861067607,
+    "sha": "b4b37c324eb30d1927cf395de2beba51aaf1e1ef",
+    "job": 146775222063,
+    "artifact": 16078621926,
+    "artifact_sha256": "61acf9706e1a7be9ca941c7c3f18fd5e4a57bf10f32270f7ac66d0b42bbfc0a0",
+    "calibration_receipt_sha256": "be50c4b1c389642a42f869096210bc6d43f3a8108dbcdd1107037fc8a39f166f",
+    "summary": {
+      "passed": 954,
+      "failed": 3,
+      "skipped": 3
+    },
+    "analyzer_sha256": "99afac2f7290e0c3489290970595422832e2c10e51b15dd8ba1fabee6e387dfd",
+    "selfhost_sha256": "5e774dbad5435075992d897ab343935616713f15be35817ce7c43be19a37e181",
+    "failures": [
+      {
+        "id": "rhs93_run_coerced_slice",
+        "file": "rhs93/run_coerced_slice.yv",
+        "kind": "run",
+        "selfhost": {
+          "exit": 0,
+          "first": "",
+          "code": null,
+          "seconds": 0.0005878400000369766
+        },
+        "raw_model_blockers": {
+          "sequence_slices": [
+            {
+              "column": 31,
+              "detail": "Vec[int]",
+              "end": 80,
+              "file": "run_coerced_slice.yv",
+              "line": 3,
+              "start": 68
+            }
+          ]
+        },
+        "unknown": [
+          "flow_sensitive_selfhost_restrictions",
+          "unmodeled_structural_capabilities",
+          "implementation_limits"
+        ],
+        "ast_complete": true,
+        "status": "failed"
+      },
+      {
+        "id": "rhs93_run_distinct_source",
+        "file": "rhs93/run_distinct_source.yv",
+        "kind": "run",
+        "selfhost": {
+          "exit": 0,
+          "first": "",
+          "code": null,
+          "seconds": 0.0006370699999820317
+        },
+        "raw_model_blockers": {
+          "extra_methods": [
+            {
+              "column": 13,
+              "detail": "Join",
+              "end": 384,
+              "file": "run_distinct_source.yv",
+              "line": 15,
+              "start": 369
+            }
+          ]
+        },
+        "unknown": [
+          "flow_sensitive_selfhost_restrictions",
+          "unmodeled_structural_capabilities",
+          "implementation_limits"
+        ],
+        "ast_complete": true,
+        "status": "failed"
+      },
+      {
+        "id": "rhs93_run_slice_value",
+        "file": "rhs93/run_slice_value.yv",
+        "kind": "run",
+        "selfhost": {
+          "exit": 0,
+          "first": "",
+          "code": null,
+          "seconds": 0.0006896530000517487
+        },
+        "raw_model_blockers": {
+          "sequence_slices": [
+            {
+              "column": 23,
+              "detail": "Vec[int]",
+              "end": 76,
+              "file": "run_slice_value.yv",
+              "line": 3,
+              "start": 64
+            },
+            {
+              "column": 30,
+              "detail": "Vec[int]",
+              "end": 118,
+              "file": "run_slice_value.yv",
+              "line": 4,
+              "start": 106
+            }
+          ]
+        },
+        "unknown": [
+          "flow_sensitive_selfhost_restrictions",
+          "unmodeled_structural_capabilities",
+          "implementation_limits"
+        ],
+        "ast_complete": true,
+        "status": "failed"
+      }
+    ],
+    "url": "https://github.com/msly/yavo/actions/runs/47861067607",
+    "final_status": "cancelled",
+    "job_counts": {
+      "success": 3,
+      "cancelled": 6,
+      "failure": 1,
+      "skipped": 4
+    },
+    "jobs": {
+      "Validation tier": {
+        "id": 146774988317,
+        "conclusion": "success",
+        "guide": null,
+        "failed_steps": []
+      },
+      "Seed bootstrap macOS arm64": {
+        "id": 146774988728,
+        "conclusion": "cancelled",
+        "guide": null,
+        "failed_steps": []
+      },
+      "Seed bootstrap Windows x86_64": {
+        "id": 146774988772,
+        "conclusion": "success",
+        "guide": null,
+        "failed_steps": []
+      },
+      "Seed bootstrap Linux x86_64": {
+        "id": 146774988979,
+        "conclusion": "success",
+        "guide": null,
+        "failed_steps": []
+      },
+      "Native Linux x86_64": {
+        "id": 146775221940,
+        "conclusion": "cancelled",
+        "guide": "success",
+        "failed_steps": []
+      },
+      "Native Windows x86_64": {
+        "id": 146775221991,
+        "conclusion": "cancelled",
+        "guide": "skipped",
+        "failed_steps": []
+      },
+      "Native macOS arm64": {
+        "id": 146775222049,
+        "conclusion": "cancelled",
+        "guide": null,
+        "failed_steps": []
+      },
+      "Rust reference Linux x86_64": {
+        "id": 146775222063,
+        "conclusion": "failure",
+        "guide": null,
+        "failed_steps": [
+          "Sweep and calibrate the original corpus against the live Rust reference"
+        ]
+      },
+      "Rust reference Windows x86_64": {
+        "id": 146775222145,
+        "conclusion": "cancelled",
+        "guide": null,
+        "failed_steps": []
+      },
+      "Rust reference macOS arm64": {
+        "id": 146775222210,
+        "conclusion": "cancelled",
+        "guide": null,
+        "failed_steps": []
+      },
+      "Isolated paired performance": {
+        "id": 146775224664,
+        "conclusion": "skipped",
+        "guide": null,
+        "failed_steps": []
+      },
+      "Round-five experiment evidence": {
+        "id": 146775225133,
+        "conclusion": "skipped",
+        "guide": null,
+        "failed_steps": []
+      },
+      "Agent evaluation preparation": {
+        "id": 146775225706,
+        "conclusion": "skipped",
+        "guide": null,
+        "failed_steps": []
+      },
+      "Independent Linux ASan and UBSan": {
+        "id": 146775226096,
+        "conclusion": "skipped",
+        "guide": null,
+        "failed_steps": []
+      }
+    }
+  },
+  "final_ci": {
+    "aggregate_sha256": "184f0572855991b27f1c0745e7d17cef81a58da6611b460b1a2db07c239f0f7e",
+    "all_completed_audits_pass": true,
+    "archives": {
+      "native-macos-15": {
+        "archive_checks_passed": true,
+        "archive_issues": [],
+        "id": 16085211025,
+        "semantic_checks_passed": true,
+        "semantic_issues": [],
+        "zip_bytes": 59431382,
+        "zip_sha256": "1f9a7b1811ebd760c29e82e9647d8620dab05cece4411206630fd0345ed41fb2"
+      },
+      "native-ubuntu-24.04": {
+        "archive_checks_passed": true,
+        "archive_issues": [],
+        "id": 16084861019,
+        "semantic_checks_passed": true,
+        "semantic_issues": [],
+        "zip_bytes": 186199156,
+        "zip_sha256": "9649d3c7aa3ac8b20701936d3b0255a3c0db3a1c655cf06888f04f251e782b57"
+      },
+      "native-windows-2025": {
+        "archive_checks_passed": true,
+        "archive_issues": [],
+        "id": 16084044117,
+        "semantic_checks_passed": true,
+        "semantic_issues": [],
+        "zip_bytes": 174197293,
+        "zip_sha256": "92888280f2f84f3a8b495c32e0eb1142cdf81d8e67194170b110c1f2071bb049"
+      },
+      "rust-reference-macos-15": {
+        "archive_checks_passed": true,
+        "archive_issues": [],
+        "id": 16083189677,
+        "semantic_checks_passed": true,
+        "semantic_issues": [],
+        "zip_bytes": 343386,
+        "zip_sha256": "238ab3853103b4689f5a759093e93c744ac740b95a670cc1390c510add420474"
+      },
+      "rust-reference-ubuntu-24.04": {
+        "archive_checks_passed": true,
+        "archive_issues": [],
+        "id": 16084060361,
+        "semantic_checks_passed": true,
+        "semantic_issues": [],
+        "zip_bytes": 341270,
+        "zip_sha256": "bd7f25773d133f4b2e22ac84abd35f81e255dfd80299762d09aea9dfb69fa525"
+      },
+      "rust-reference-windows-2025": {
+        "archive_checks_passed": true,
+        "archive_issues": [],
+        "id": 16083323441,
+        "semantic_checks_passed": true,
+        "semantic_issues": [],
+        "zip_bytes": 362689,
+        "zip_sha256": "192f31f15acc52ae32607606fb11cb2a114c6231613d6fe435a9d5b8f3790cce"
+      },
+      "seed-macos-15": {
+        "archive_checks_passed": true,
+        "archive_issues": [],
+        "id": 16083615144,
+        "seed": {
+          "c1": "9accaec17fcf37feb1cf52b5b9b0da746af1a3e60b8292832543c92adec37198",
+          "c2": "9accaec17fcf37feb1cf52b5b9b0da746af1a3e60b8292832543c92adec37198",
+          "checks": {
+            "app_csv_check": true,
+            "app_dep_index": true,
+            "app_test_summary": true,
+            "c1_equals_c2": true,
+            "driver_built_compiler_reproduces_c1": true,
+            "s1_equals_s2": true,
+            "s1_run_hello": true
+          },
+          "passed": true,
+          "receipt_sha256": "783f0c97bfaf0f2187b7bd80b3c6dbe74544926dcbf5311055d72c1bfa80743f",
+          "s1": "b0d0df67c477378c26686e66e06f55a90568456d3c23875ce411edc8be83f768",
+          "s2": "b0d0df67c477378c26686e66e06f55a90568456d3c23875ce411edc8be83f768",
+          "seed_current": true,
+          "sha256": "9accaec17fcf37feb1cf52b5b9b0da746af1a3e60b8292832543c92adec37198"
+        },
+        "semantic_checks_passed": true,
+        "semantic_issues": [],
+        "zip_bytes": 1801,
+        "zip_sha256": "85904986a9dc50eac8e7e55dc7db768f3f1e93e09bb2365cf823a4a6cbcb7367"
+      },
+      "seed-ubuntu-24.04": {
+        "archive_checks_passed": true,
+        "archive_issues": [],
+        "id": 16082464252,
+        "seed": {
+          "c1": "9accaec17fcf37feb1cf52b5b9b0da746af1a3e60b8292832543c92adec37198",
+          "c2": "9accaec17fcf37feb1cf52b5b9b0da746af1a3e60b8292832543c92adec37198",
+          "checks": {
+            "app_csv_check": true,
+            "app_dep_index": true,
+            "app_test_summary": true,
+            "c1_equals_c2": true,
+            "driver_built_compiler_reproduces_c1": true,
+            "s1_equals_s2": true,
+            "s1_run_hello": true
+          },
+          "passed": true,
+          "receipt_sha256": "b5e5bfbb206cc286e7c37f05942f3e9c8c381eb6325e3180d903982b6bd75f99",
+          "s1": "5c019caefeeaa694ea22cd3190803e9b4c7821d04a92677d37fad39dfd1bf812",
+          "s2": "5c019caefeeaa694ea22cd3190803e9b4c7821d04a92677d37fad39dfd1bf812",
+          "seed_current": true,
+          "sha256": "9accaec17fcf37feb1cf52b5b9b0da746af1a3e60b8292832543c92adec37198"
+        },
+        "semantic_checks_passed": true,
+        "semantic_issues": [],
+        "zip_bytes": 1712,
+        "zip_sha256": "422f90ebbcd6089d1cca6d8859a6e2c372029547ca7f884c8a000e6a70e56f1e"
+      },
+      "seed-windows-2025": {
+        "archive_checks_passed": true,
+        "archive_issues": [],
+        "id": 16080974409,
+        "seed": {
+          "c1": "9accaec17fcf37feb1cf52b5b9b0da746af1a3e60b8292832543c92adec37198",
+          "c2": "9accaec17fcf37feb1cf52b5b9b0da746af1a3e60b8292832543c92adec37198",
+          "checks": {
+            "app_csv_check": true,
+            "app_dep_index": true,
+            "app_test_summary": true,
+            "c1_equals_c2": true,
+            "driver_built_compiler_reproduces_c1": true,
+            "s1_equals_s2": true,
+            "s1_run_hello": true
+          },
+          "passed": true,
+          "receipt_sha256": "0f252d4e19a7608f2e74640456ee63ac0dee9c8c148c5a13d19c02ffeb64da05",
+          "s1": "3b849f060c84360e10fc596943f3a6061381e678bd20e789520b90a207c9ab2a",
+          "s2": "3b849f060c84360e10fc596943f3a6061381e678bd20e789520b90a207c9ab2a",
+          "seed_current": true,
+          "sha256": "9accaec17fcf37feb1cf52b5b9b0da746af1a3e60b8292832543c92adec37198"
+        },
+        "semantic_checks_passed": true,
+        "semantic_issues": [],
+        "zip_bytes": 1816,
+        "zip_sha256": "1f253d1cd03e056f74421ab5c13d1bf68a70de25c800e9c86dbb8664c85dc058"
+      }
+    },
+    "conclusion": "success",
+    "head_sha": "bc1be7ffedf58f21c3b5d0995b9c139a21852ec3",
+    "inspected_artifact_count": 9,
+    "job_counts": {
+      "skipped": 4,
+      "success": 10
+    },
+    "jobs": {
+      "Agent evaluation preparation": {
+        "conclusion": "skipped",
+        "id": 146809113309,
+        "not_passed": {},
+        "status": "completed"
+      },
+      "Independent Linux ASan and UBSan": {
+        "conclusion": "skipped",
+        "id": 146809112937,
+        "not_passed": {},
+        "status": "completed"
+      },
+      "Isolated paired performance": {
+        "conclusion": "skipped",
+        "id": 146809112973,
+        "not_passed": {},
+        "status": "completed"
+      },
+      "Native Linux x86_64": {
+        "conclusion": "success",
+        "id": 146809108720,
+        "not_passed": {},
+        "status": "completed"
+      },
+      "Native Windows x86_64": {
+        "conclusion": "success",
+        "id": 146809108733,
+        "not_passed": {},
+        "status": "completed"
+      },
+      "Native macOS arm64": {
+        "conclusion": "success",
+        "id": 146809108654,
+        "not_passed": {},
+        "status": "completed"
+      },
+      "Round-five experiment evidence": {
+        "conclusion": "skipped",
+        "id": 146809112566,
+        "not_passed": {},
+        "status": "completed"
+      },
+      "Rust reference Linux x86_64": {
+        "conclusion": "success",
+        "id": 146809108668,
+        "not_passed": {},
+        "status": "completed"
+      },
+      "Rust reference Windows x86_64": {
+        "conclusion": "success",
+        "id": 146809108649,
+        "not_passed": {},
+        "status": "completed"
+      },
+      "Rust reference macOS arm64": {
+        "conclusion": "success",
+        "id": 146809108464,
+        "not_passed": {},
+        "status": "completed"
+      },
+      "Seed bootstrap Linux x86_64": {
+        "conclusion": "success",
+        "id": 146808831896,
+        "not_passed": {},
+        "status": "completed"
+      },
+      "Seed bootstrap Windows x86_64": {
+        "conclusion": "success",
+        "id": 146808832252,
+        "not_passed": {},
+        "status": "completed"
+      },
+      "Seed bootstrap macOS arm64": {
+        "conclusion": "success",
+        "id": 146808832010,
+        "not_passed": {},
+        "status": "completed"
+      },
+      "Validation tier": {
+        "conclusion": "success",
+        "id": 146808831360,
+        "not_passed": {},
+        "status": "completed"
+      }
+    },
+    "native": {
+      "macos-15": {
+        "by_kind": {
+          "panic": 10,
+          "reject": 30,
+          "run": 64,
+          "shared_unsupported": 2,
+          "unsupported": 1
+        },
+        "case_ids_sha256": "44017040f33ed918027348200574bcc7d061001ab211524d979a8603b1526c91",
+        "cases": 107,
+        "checks": {
+          "passed": 14
+        },
+        "command_lookup": {
+          "after": {
+            "cargo": null,
+            "rustc": null,
+            "rustup": null,
+            "yavo": null
+          },
+          "before": {
+            "cargo": null,
+            "rustc": null,
+            "rustup": null,
+            "yavo": null
+          }
+        },
+        "failed_ids": [],
+        "fixed_c_bytes": 3644614,
+        "fixed_c_sha256": "2e5d861a14433ec1c5f2140eb246ea52ccd8aa2eaf406a06fe90f8d5253d6f1f",
+        "guide": {
+          "bootstrap_receipt_matches": true,
+          "failed": 0,
+          "passed": 24,
+          "producer_sha256_matches": {
+            "stage1": true,
+            "stage2": true
+          },
+          "rhs_borrow": {
+            "stage1": {
+              "code": "E0102",
+              "column": 18,
+              "line": 8,
+              "receipt_sha256": "591f8b4481c6b106e7d6b386c398e9328c2f5d7a3df04284b9b53412c3ce7320"
+            },
+            "stage2": {
+              "code": "E0102",
+              "column": 18,
+              "line": 8,
+              "receipt_sha256": "0c7e669cfc2a6675f06fdde24b37ce08f183ed1443120e90fc21041a54ca45b5"
+            }
+          },
+          "status": "passed",
+          "total": 24
+        },
+        "manifest_sha256": "43eb3d68d858d253c5cc8dfa68f2c5157f4537f8787e785c8020d88805eb0992",
+        "mode": "frozen-fixtures",
+        "original_corpus": {
+          "accepted": 394,
+          "frozen_acceptance_checks": 622,
+          "positive_fixture_checks": 960,
+          "reference_manifest_sha256": "a6fef66afce2c2e2d87c6a7df3cd5b98e5bb33f41516c4e945db88931d5669b0",
+          "rejected": 228,
+          "summary": {
+            "originals": {
+              "passed": 622,
+              "total": 622
+            },
+            "positive_fixtures": {
+              "passed": 960,
+              "total": 960
+            }
+          }
+        },
+        "passed": 107,
+        "receipt_sha256": {
+          "core-environment-after.json": "23adf862e04c4ad4265f96be60723c4ec27ea6c1d19b85e0fc7f628589cb662c",
+          "core-environment-before.json": "ebac05565c98c6b9f3cb037fc3b32a3515f2c0b23c685165082c2dfbdc9cdf7a",
+          "selfhost-agent-docs/receipt.json": "b0317eb0ffd858ced813051911c1ec78b00ce99e16e6e465acb13dddb0036cc0",
+          "selfhost-agent-docs/stage1/receipt.json": "591f8b4481c6b106e7d6b386c398e9328c2f5d7a3df04284b9b53412c3ce7320",
+          "selfhost-agent-docs/stage2/receipt.json": "0c7e669cfc2a6675f06fdde24b37ce08f183ed1443120e90fc21041a54ca45b5",
+          "selfhost/frozen-corpus.json": "e8e0433554d2a89bae68f61a54d0e42c3b1eb7ffcc1749da5f2a97a4d57b391c",
+          "selfhost/receipt.json": "84256ed64143d0c32034d24619ca0d8963c7a423b75ac72ae43154a52c7bab89"
+        },
+        "source_verdicts_sha256": "ecb6dc3093cc35dddd4f4931771e79e6e174d928a8acdab0b5798f2b8b829e17",
+        "stage0_sha256": null,
+        "stage0_source_tree_present": [
+          false,
+          false
+        ],
+        "stage2_binary": "7993bdd60aac83a499076c501ac6ea31fa6b555b6666d766ff10c118901a8daf",
+        "stage3_binary": "7993bdd60aac83a499076c501ac6ea31fa6b555b6666d766ff10c118901a8daf",
+        "stage3_c_sha256": "2e5d861a14433ec1c5f2140eb246ea52ccd8aa2eaf406a06fe90f8d5253d6f1f",
+        "tier": "core"
+      },
+      "ubuntu-24.04": {
+        "by_kind": {
+          "panic": 10,
+          "reject": 30,
+          "run": 64,
+          "shared_unsupported": 2,
+          "unsupported": 1
+        },
+        "case_ids_sha256": "44017040f33ed918027348200574bcc7d061001ab211524d979a8603b1526c91",
+        "cases": 107,
+        "checks": {
+          "passed": 14
+        },
+        "command_lookup": {
+          "after": {
+            "cargo": null,
+            "rustc": null,
+            "rustup": null,
+            "yavo": null
+          },
+          "before": {
+            "cargo": null,
+            "rustc": null,
+            "rustup": null,
+            "yavo": null
+          }
+        },
+        "failed_ids": [],
+        "fixed_c_bytes": 3644585,
+        "fixed_c_sha256": "00e39c7c0147a7b909b7a8416582e5c20c583f19f653cfbc52ed6121b6cc9778",
+        "guide": {
+          "bootstrap_receipt_matches": true,
+          "failed": 0,
+          "passed": 24,
+          "producer_sha256_matches": {
+            "stage1": true,
+            "stage2": true
+          },
+          "rhs_borrow": {
+            "stage1": {
+              "code": "E0102",
+              "column": 18,
+              "line": 8,
+              "receipt_sha256": "cecdf977a0109f62276f916dc41b8aad4bee7024b7f3586bb01b0a3a1476b5cf"
+            },
+            "stage2": {
+              "code": "E0102",
+              "column": 18,
+              "line": 8,
+              "receipt_sha256": "7017b10c9132d62fa057693e258125cbe3d146d374193047fd08e48bd919e3fa"
+            }
+          },
+          "status": "passed",
+          "total": 24
+        },
+        "manifest_sha256": "43eb3d68d858d253c5cc8dfa68f2c5157f4537f8787e785c8020d88805eb0992",
+        "mode": "frozen-fixtures",
+        "original_corpus": {
+          "accepted": 394,
+          "frozen_acceptance_checks": 622,
+          "positive_fixture_checks": 960,
+          "reference_manifest_sha256": "a6fef66afce2c2e2d87c6a7df3cd5b98e5bb33f41516c4e945db88931d5669b0",
+          "rejected": 228,
+          "summary": {
+            "originals": {
+              "passed": 622,
+              "total": 622
+            },
+            "positive_fixtures": {
+              "passed": 960,
+              "total": 960
+            }
+          }
+        },
+        "passed": 107,
+        "receipt_sha256": {
+          "core-environment-after.json": "b024cfcb27336e6ae4bd3bb7d51de2943e818aa64bff2c65b4f4bb1d3382a58d",
+          "core-environment-before.json": "0d06fe652ad41fe4102ac2eec66dbf5530d66ec47102126596de868655bde79e",
+          "selfhost-agent-docs/receipt.json": "265ab0a621d16e936837b2c8110ccf16bf6440f909b6103f2ae4be9cf7495518",
+          "selfhost-agent-docs/stage1/receipt.json": "cecdf977a0109f62276f916dc41b8aad4bee7024b7f3586bb01b0a3a1476b5cf",
+          "selfhost-agent-docs/stage2/receipt.json": "7017b10c9132d62fa057693e258125cbe3d146d374193047fd08e48bd919e3fa",
+          "selfhost/frozen-corpus.json": "ae0b1fff34cc89a52339873863cbb9365f865a05b34bad036e03d89a0ea28dbf",
+          "selfhost/receipt.json": "12363c6bc7a6b15b521b8407edb94858f5d737fb8a694bbe83f3197779c5bb9d"
+        },
+        "source_verdicts_sha256": "ecb6dc3093cc35dddd4f4931771e79e6e174d928a8acdab0b5798f2b8b829e17",
+        "stage0_sha256": null,
+        "stage0_source_tree_present": [
+          false,
+          false
+        ],
+        "stage2_binary": "a4fe9fdc359f22f5d5cb9fc955d5607805984e5021243dbae458f71f65314cc2",
+        "stage3_binary": "a4fe9fdc359f22f5d5cb9fc955d5607805984e5021243dbae458f71f65314cc2",
+        "stage3_c_sha256": "00e39c7c0147a7b909b7a8416582e5c20c583f19f653cfbc52ed6121b6cc9778",
+        "tier": "core"
+      },
+      "windows-2025": {
+        "by_kind": {
+          "panic": 10,
+          "reject": 30,
+          "run": 64,
+          "shared_unsupported": 2,
+          "unsupported": 1
+        },
+        "case_ids_sha256": "44017040f33ed918027348200574bcc7d061001ab211524d979a8603b1526c91",
+        "cases": 107,
+        "checks": {
+          "passed": 14
+        },
+        "command_lookup": {
+          "after": {
+            "cargo": null,
+            "rustc": null,
+            "rustup": null,
+            "yavo": null
+          },
+          "before": {
+            "cargo": null,
+            "rustc": null,
+            "rustup": null,
+            "yavo": null
+          }
+        },
+        "failed_ids": [],
+        "fixed_c_bytes": 3644498,
+        "fixed_c_sha256": "156890102568dcba7104ffb231310bed2c144e73356c63a323bc6908c0365dfc",
+        "guide": {
+          "bootstrap_receipt_matches": true,
+          "failed": 0,
+          "passed": 24,
+          "producer_sha256_matches": {
+            "stage1": true,
+            "stage2": true
+          },
+          "rhs_borrow": {
+            "stage1": {
+              "code": "E0102",
+              "column": 18,
+              "line": 8,
+              "receipt_sha256": "4b013bf50f799617f7e5a74b32630e54ec2d600e008e5350fb1dcfd2569c6069"
+            },
+            "stage2": {
+              "code": "E0102",
+              "column": 18,
+              "line": 8,
+              "receipt_sha256": "cf788dfebd90890828117b477c8b863c93c4cb2133986be37e91471aef4a5e0e"
+            }
+          },
+          "status": "passed",
+          "total": 24
+        },
+        "manifest_sha256": "43eb3d68d858d253c5cc8dfa68f2c5157f4537f8787e785c8020d88805eb0992",
+        "mode": "frozen-fixtures",
+        "original_corpus": {
+          "accepted": 394,
+          "frozen_acceptance_checks": 622,
+          "positive_fixture_checks": 960,
+          "reference_manifest_sha256": "a6fef66afce2c2e2d87c6a7df3cd5b98e5bb33f41516c4e945db88931d5669b0",
+          "rejected": 228,
+          "summary": {
+            "originals": {
+              "passed": 622,
+              "total": 622
+            },
+            "positive_fixtures": {
+              "passed": 960,
+              "total": 960
+            }
+          }
+        },
+        "passed": 107,
+        "receipt_sha256": {
+          "core-environment-after.json": "f16355902dd74c6c8f71ae381ba3b7679163b31d8bea3cf5c9beda98d7bb2721",
+          "core-environment-before.json": "db3b8b84415fa5071ccff501f4f88399802a668160a15c55ba7b7ea75628098b",
+          "selfhost-agent-docs/receipt.json": "7c2a2c495e8cba6c4264d4c8f359d4998a63b517b90ff94e58723f543309229b",
+          "selfhost-agent-docs/stage1/receipt.json": "4b013bf50f799617f7e5a74b32630e54ec2d600e008e5350fb1dcfd2569c6069",
+          "selfhost-agent-docs/stage2/receipt.json": "cf788dfebd90890828117b477c8b863c93c4cb2133986be37e91471aef4a5e0e",
+          "selfhost/frozen-corpus.json": "abbeb182754d5ae38f9102135460d2d976104c2c71dabf5077cfb67aeef06337",
+          "selfhost/receipt.json": "2d773f0af8a3548049b0a9e3f217720ffc0e774cd8d1b9a4c805a9d4e699e4bf"
+        },
+        "source_verdicts_sha256": "ecb6dc3093cc35dddd4f4931771e79e6e174d928a8acdab0b5798f2b8b829e17",
+        "stage0_sha256": null,
+        "stage0_source_tree_present": [
+          false,
+          false
+        ],
+        "stage2_binary": "872a061538f4a0ba6e44f9ecd0946b07539fb72a9035953aa47a99da1ace2cfe",
+        "stage3_binary": "872a061538f4a0ba6e44f9ecd0946b07539fb72a9035953aa47a99da1ace2cfe",
+        "stage3_c_sha256": "156890102568dcba7104ffb231310bed2c144e73356c63a323bc6908c0365dfc",
+        "tier": "core"
+      }
+    },
+    "native_and_reference_match": {
+      "macos-15": true,
+      "ubuntu-24.04": true,
+      "windows-2025": true
+    },
+    "reference": {
+      "macos-15": {
+        "by_kind": {
+          "panic": 10,
+          "reject": 30,
+          "run": 64,
+          "shared_unsupported": 2,
+          "unsupported": 1
+        },
+        "calibration": {
+          "failed": 0,
+          "passed": 957,
+          "skipped": 3
+        },
+        "case_ids_sha256": "44017040f33ed918027348200574bcc7d061001ab211524d979a8603b1526c91",
+        "cases": 107,
+        "checks": {
+          "passed": 14
+        },
+        "failed_ids": [],
+        "fixed_c_bytes": 3644614,
+        "fixed_c_sha256": "1daad9c3349e3200005e69774433b3689fb66ff5397a42cccd7d4b09ca31e18e",
+        "historical_sources": [
+          {
+            "bytes": 10908,
+            "commit": "865ce8a71675b62484df686e4ff870ffd2bff67b",
+            "freeze_sha256": "34bd95a2ddcbaac25eaa55217ec356c35740a1a325cea8346985ab1235e9ad11",
+            "path": "compiler/src/toolchain.rs",
+            "sha256": "c76e499e77ae812a46b0841c332312a4fb28c91e80b998ad1421c2ba81d79a81",
+            "suite": "buildtarget84"
+          },
+          {
+            "bytes": 20851,
+            "commit": "efe2e50aa62f4e0b8005108c94cf096b54111d08",
+            "freeze_sha256": "66f86f137e2e9812cda745dd6aad5cd0406f6dcb97021fe0b9f3f583ad814409",
+            "path": "compiler/src/main.rs",
+            "sha256": "4f0312c48ee7b505d941808a65105ba2488590690d856f3eeb3e90b27d2f50e7",
+            "suite": "runtarget85"
+          },
+          {
+            "bytes": 10908,
+            "commit": "efe2e50aa62f4e0b8005108c94cf096b54111d08",
+            "freeze_sha256": "66f86f137e2e9812cda745dd6aad5cd0406f6dcb97021fe0b9f3f583ad814409",
+            "path": "compiler/src/toolchain.rs",
+            "sha256": "c76e499e77ae812a46b0841c332312a4fb28c91e80b998ad1421c2ba81d79a81",
+            "suite": "runtarget85"
+          }
+        ],
+        "manifest_sha256": "43eb3d68d858d253c5cc8dfa68f2c5157f4537f8787e785c8020d88805eb0992",
+        "mode": "live-stage0",
+        "original_corpus": {
+          "hash_and_both_acceptance_checks": 622,
+          "reference_manifest_sha256": "a6fef66afce2c2e2d87c6a7df3cd5b98e5bb33f41516c4e945db88931d5669b0",
+          "summary": {
+            "accepted_profile_false_positive_paths": 213,
+            "analysis_complete": 394,
+            "blocked": {
+              "paths": 0,
+              "unique_entry_bytes": 0,
+              "unique_module_graphs": 0
+            },
+            "selfhost_accepted": {
+              "paths": 394,
+              "unique_entry_bytes": 224,
+              "unique_module_graphs": 224
+            },
+            "sources": 622,
+            "stage0_accepted": {
+              "paths": 394,
+              "unique_entry_bytes": 224,
+              "unique_module_graphs": 224
+            },
+            "stage0_rejected": 228,
+            "unresolved_semantics": 0
+          }
+        },
+        "passed": 107,
+        "receipt_sha256": {
+          "selfhost/receipt.json": "c715c46061b409097df39b4b28fc21dfc855552d8e94d7f937af7632195440eb",
+          "selfhost/subset-sweep.json": "a9c13e51517781624769b938477bf1bb1f53cd0fbebf0af468355481a871866b",
+          "target-reference-inputs.json": "61df2429e187785e734c2b96306f377f80398906db3032d325aa74c004be7c3a"
+        },
+        "source_verdicts_sha256": "ecb6dc3093cc35dddd4f4931771e79e6e174d928a8acdab0b5798f2b8b829e17",
+        "stage0_sha256": "5a259f8faccd1b9001ca0ef2d23a9eb950d3495e656929bd03a3575e1f6469bb",
+        "stage2_binary": "1dfbfc7c1733ead102ba84e3f80d2c259b07a76cb9ceb64fe8293b0ab0518063",
+        "stage3_binary": "1dfbfc7c1733ead102ba84e3f80d2c259b07a76cb9ceb64fe8293b0ab0518063",
+        "stage3_c_sha256": "1daad9c3349e3200005e69774433b3689fb66ff5397a42cccd7d4b09ca31e18e",
+        "tier": "core"
+      },
+      "ubuntu-24.04": {
+        "by_kind": {
+          "panic": 10,
+          "reject": 30,
+          "run": 64,
+          "shared_unsupported": 2,
+          "unsupported": 1
+        },
+        "calibration": {
+          "failed": 0,
+          "passed": 957,
+          "skipped": 3
+        },
+        "case_ids_sha256": "44017040f33ed918027348200574bcc7d061001ab211524d979a8603b1526c91",
+        "cases": 107,
+        "checks": {
+          "passed": 14
+        },
+        "failed_ids": [],
+        "fixed_c_bytes": 3644585,
+        "fixed_c_sha256": "1b18f6b366e6442444539be9195691a931e3129a3594a82d4d5e9e3ee9e04858",
+        "historical_sources": [
+          {
+            "bytes": 10908,
+            "commit": "865ce8a71675b62484df686e4ff870ffd2bff67b",
+            "freeze_sha256": "34bd95a2ddcbaac25eaa55217ec356c35740a1a325cea8346985ab1235e9ad11",
+            "path": "compiler/src/toolchain.rs",
+            "sha256": "c76e499e77ae812a46b0841c332312a4fb28c91e80b998ad1421c2ba81d79a81",
+            "suite": "buildtarget84"
+          },
+          {
+            "bytes": 20851,
+            "commit": "efe2e50aa62f4e0b8005108c94cf096b54111d08",
+            "freeze_sha256": "66f86f137e2e9812cda745dd6aad5cd0406f6dcb97021fe0b9f3f583ad814409",
+            "path": "compiler/src/main.rs",
+            "sha256": "4f0312c48ee7b505d941808a65105ba2488590690d856f3eeb3e90b27d2f50e7",
+            "suite": "runtarget85"
+          },
+          {
+            "bytes": 10908,
+            "commit": "efe2e50aa62f4e0b8005108c94cf096b54111d08",
+            "freeze_sha256": "66f86f137e2e9812cda745dd6aad5cd0406f6dcb97021fe0b9f3f583ad814409",
+            "path": "compiler/src/toolchain.rs",
+            "sha256": "c76e499e77ae812a46b0841c332312a4fb28c91e80b998ad1421c2ba81d79a81",
+            "suite": "runtarget85"
+          }
+        ],
+        "manifest_sha256": "43eb3d68d858d253c5cc8dfa68f2c5157f4537f8787e785c8020d88805eb0992",
+        "mode": "live-stage0",
+        "original_corpus": {
+          "hash_and_both_acceptance_checks": 622,
+          "reference_manifest_sha256": "a6fef66afce2c2e2d87c6a7df3cd5b98e5bb33f41516c4e945db88931d5669b0",
+          "summary": {
+            "accepted_profile_false_positive_paths": 213,
+            "analysis_complete": 394,
+            "blocked": {
+              "paths": 0,
+              "unique_entry_bytes": 0,
+              "unique_module_graphs": 0
+            },
+            "selfhost_accepted": {
+              "paths": 394,
+              "unique_entry_bytes": 224,
+              "unique_module_graphs": 224
+            },
+            "sources": 622,
+            "stage0_accepted": {
+              "paths": 394,
+              "unique_entry_bytes": 224,
+              "unique_module_graphs": 224
+            },
+            "stage0_rejected": 228,
+            "unresolved_semantics": 0
+          }
+        },
+        "passed": 107,
+        "receipt_sha256": {
+          "selfhost/receipt.json": "27c9c2b9c7ce071fe368f0f133b9fecd12ff8f819a9ed36aa1b1da9c44d14687",
+          "selfhost/subset-sweep.json": "2cc11c9536a9a83d03f6cb87be6807b1bb6e16b7ed12b93485e2b6288f8605e1",
+          "target-reference-inputs.json": "61df2429e187785e734c2b96306f377f80398906db3032d325aa74c004be7c3a"
+        },
+        "source_verdicts_sha256": "ecb6dc3093cc35dddd4f4931771e79e6e174d928a8acdab0b5798f2b8b829e17",
+        "stage0_sha256": "99afac2f7290e0c3489290970595422832e2c10e51b15dd8ba1fabee6e387dfd",
+        "stage2_binary": "334dc4f6c920d79f887ced108afdf6d49e0cd63d9671d2debf58f3b160c727b6",
+        "stage3_binary": "334dc4f6c920d79f887ced108afdf6d49e0cd63d9671d2debf58f3b160c727b6",
+        "stage3_c_sha256": "1b18f6b366e6442444539be9195691a931e3129a3594a82d4d5e9e3ee9e04858",
+        "tier": "core"
+      },
+      "windows-2025": {
+        "by_kind": {
+          "panic": 10,
+          "reject": 30,
+          "run": 64,
+          "shared_unsupported": 2,
+          "unsupported": 1
+        },
+        "calibration": {
+          "failed": 0,
+          "passed": 957,
+          "skipped": 3
+        },
+        "case_ids_sha256": "44017040f33ed918027348200574bcc7d061001ab211524d979a8603b1526c91",
+        "cases": 107,
+        "checks": {
+          "passed": 14
+        },
+        "failed_ids": [],
+        "fixed_c_bytes": 3644498,
+        "fixed_c_sha256": "b8676650f533c975c2d9d982c8acd289d39f2a31c0e5d207a48145c549dc5ed2",
+        "historical_sources": [
+          {
+            "bytes": 10908,
+            "commit": "865ce8a71675b62484df686e4ff870ffd2bff67b",
+            "freeze_sha256": "34bd95a2ddcbaac25eaa55217ec356c35740a1a325cea8346985ab1235e9ad11",
+            "path": "compiler/src/toolchain.rs",
+            "sha256": "c76e499e77ae812a46b0841c332312a4fb28c91e80b998ad1421c2ba81d79a81",
+            "suite": "buildtarget84"
+          },
+          {
+            "bytes": 20851,
+            "commit": "efe2e50aa62f4e0b8005108c94cf096b54111d08",
+            "freeze_sha256": "66f86f137e2e9812cda745dd6aad5cd0406f6dcb97021fe0b9f3f583ad814409",
+            "path": "compiler/src/main.rs",
+            "sha256": "4f0312c48ee7b505d941808a65105ba2488590690d856f3eeb3e90b27d2f50e7",
+            "suite": "runtarget85"
+          },
+          {
+            "bytes": 10908,
+            "commit": "efe2e50aa62f4e0b8005108c94cf096b54111d08",
+            "freeze_sha256": "66f86f137e2e9812cda745dd6aad5cd0406f6dcb97021fe0b9f3f583ad814409",
+            "path": "compiler/src/toolchain.rs",
+            "sha256": "c76e499e77ae812a46b0841c332312a4fb28c91e80b998ad1421c2ba81d79a81",
+            "suite": "runtarget85"
+          }
+        ],
+        "manifest_sha256": "43eb3d68d858d253c5cc8dfa68f2c5157f4537f8787e785c8020d88805eb0992",
+        "mode": "live-stage0",
+        "original_corpus": {
+          "hash_and_both_acceptance_checks": 622,
+          "reference_manifest_sha256": "a6fef66afce2c2e2d87c6a7df3cd5b98e5bb33f41516c4e945db88931d5669b0",
+          "summary": {
+            "accepted_profile_false_positive_paths": 213,
+            "analysis_complete": 394,
+            "blocked": {
+              "paths": 0,
+              "unique_entry_bytes": 0,
+              "unique_module_graphs": 0
+            },
+            "selfhost_accepted": {
+              "paths": 394,
+              "unique_entry_bytes": 224,
+              "unique_module_graphs": 224
+            },
+            "sources": 622,
+            "stage0_accepted": {
+              "paths": 394,
+              "unique_entry_bytes": 224,
+              "unique_module_graphs": 224
+            },
+            "stage0_rejected": 228,
+            "unresolved_semantics": 0
+          }
+        },
+        "passed": 107,
+        "receipt_sha256": {
+          "selfhost/receipt.json": "951a6ec2a9b280ff1e12f7f7175b368456bfb06a4357b9289878f080a9d56db5",
+          "selfhost/subset-sweep.json": "cf439d0aeb61cf72dccdc3bb8845e82ad12ce0e0879cf0da4fb01fbeffcd6576",
+          "target-reference-inputs.json": "9b9ac7b8b4ea57bd92c63804979f1ad5ffec397bb528db3891ed045de49953ec"
+        },
+        "source_verdicts_sha256": "ecb6dc3093cc35dddd4f4931771e79e6e174d928a8acdab0b5798f2b8b829e17",
+        "stage0_sha256": "9fbab6cf820a2c15747618c7a7a8b765ff45b3ec3a28f228990986e9d1b6c46b",
+        "stage2_binary": "2f86076a5db32006c7cdf7458f3f9a539dda68521dd33cf4712a827fb2eceda8",
+        "stage3_binary": "2f86076a5db32006c7cdf7458f3f9a539dda68521dd33cf4712a827fb2eceda8",
+        "stage3_c_sha256": "b8676650f533c975c2d9d982c8acd289d39f2a31c0e5d207a48145c549dc5ed2",
+        "tier": "core"
+      }
+    },
+    "run_attempt": 1,
+    "run_id": 47870641925,
+    "run_status": "completed",
+    "terminal_green_with_all_archives": true,
+    "total_advertised_artifacts": 9,
+    "url": "https://github.com/msly/yavo/actions/runs/47870641925"
+  },
+  "new_contract_controls": {
+    "jobs": {
+      "Native Linux x86_64": {
+        "completed_at": "2026-12-07T16:47:23Z",
+        "gate_name": "Test Core isolation controls on this host",
+        "gate_status": "success",
+        "job_id": 146809108720,
+        "job_log_sha256": "cfaba7f0074beae6e43ebf61cde031b9f875eb24454e7e60f8b40d5e6bb0773b",
+        "observed_test_count": 6,
+        "started_at": "2026-12-07T16:47:23Z"
+      },
+      "Native Windows x86_64": {
+        "completed_at": "2026-12-07T16:47:49Z",
+        "gate_name": "Test Core isolation controls on this host",
+        "gate_status": "success",
+        "job_id": 146809108733,
+        "job_log_sha256": "b5e603cf2551205f3033348135f0d2eb9c05557975187cf15c65e7b7a83b8f57",
+        "observed_test_count": 6,
+        "started_at": "2026-12-07T16:47:44Z"
+      },
+      "Native macOS arm64": {
+        "completed_at": "2026-12-07T16:52:32Z",
+        "gate_name": "Test Core isolation controls on this host",
+        "gate_status": "success",
+        "job_id": 146809108654,
+        "job_log_sha256": "d3e47055787483fdd2b10292cfcbf359b99aee719bba69d8166d4ef9ad637e8b",
+        "observed_test_count": 6,
+        "started_at": "2026-12-07T16:52:31Z"
+      }
+    },
+    "method": "test_source_free_target_contracts_detect_changed_inputs_and_manifests",
+    "run": 47870641925,
+    "sha": "bc1be7ffedf58f21c3b5d0995b9c139a21852ec3",
+    "suite_method_count": 6,
+    "test_source_sha256": "608fba8b61190f2c962ec4e064477e5039a7f0c4f4ac10bb41f51ae17e564f24"
+  },
+  "unassigned_seed_run": {
+    "head_sha": "0a8ad7a645b27a2e1bff8966e8153d0a454b9df6",
+    "run_id": 47862680569,
+    "url": "https://github.com/msly/yavo/actions/runs/47862680569",
+    "conclusion": "failure",
+    "inspected_artifact_count": 8,
+    "job_counts": {
+      "cancelled": 1,
+      "skipped": 4,
+      "success": 9
+    },
+    "artifact_checks": {
+      "native-macos-15": {
+        "id": 16080705942,
+        "zip_sha256": "ea37a5b7d7f00f9d8b3bd334b2c506196e478ad38133ca4da57e6caafca030c9",
+        "archive_checks_passed": true,
+        "semantic_checks_passed": true
+      },
+      "native-ubuntu-24.04": {
+        "id": 16079842385,
+        "zip_sha256": "8ad58535462d976926f04dfa8a5d38c57c0e1016f71c8b2d6cf16576509253b3",
+        "archive_checks_passed": true,
+        "semantic_checks_passed": true
+      },
+      "native-windows-2025": {
+        "id": 16083420144,
+        "zip_sha256": "e21349db24453feb2442985b3ba6804e449231cbb2a9265a81a8838ae6220e8e",
+        "archive_checks_passed": true,
+        "semantic_checks_passed": true
+      },
+      "rust-reference-macos-15": {
+        "id": 16079493409,
+        "zip_sha256": "4399ba133643f4107b2e6660d2c27f3196ba59368cabbab0ab478f5fe598c2fb",
+        "archive_checks_passed": true,
+        "semantic_checks_passed": true
+      },
+      "rust-reference-ubuntu-24.04": {
+        "id": 16078408792,
+        "zip_sha256": "68ad126fe8cae85d41aecaba07794508edc36ebd2a520e6f38c79c752d197d0d",
+        "archive_checks_passed": true,
+        "semantic_checks_passed": true
+      },
+      "rust-reference-windows-2025": {
+        "id": 16081090375,
+        "zip_sha256": "60e4f43ede9979b14f4e29ae7a9a6132e57dddeab9334c58bf047f038a555042",
+        "archive_checks_passed": true,
+        "semantic_checks_passed": true
+      },
+      "seed-ubuntu-24.04": {
+        "id": 16079745775,
+        "zip_sha256": "314449b0800a3d161f1b55461667c3f84cc7e705f3bad91158968f9b3b8cae29",
+        "archive_checks_passed": true,
+        "semantic_checks_passed": true
+      },
+      "seed-windows-2025": {
+        "id": 16080075247,
+        "zip_sha256": "491ed0802f91fab92602b3a28981be3030a79001bdfd7b781c953cb57b46bcb5",
+        "archive_checks_passed": true,
+        "semantic_checks_passed": true
+      }
+    },
+    "unallocated_job_annotations": [
+      {
+        "annotation_level": "failure",
+        "message": "The job was not acquired by Runner of type hosted even after multiple attempts"
+      },
+      {
+        "annotation_level": "notice",
+        "message": "Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times."
+      }
+    ],
+    "rejected_job_rerun": {
+      "id": 146781408887,
+      "permission_header": "x-accepted-github-permissions: actions=write",
+      "raw_response_sha256": "60c0510aee78ce67a7da9931885b0e4625ebd8122ddfa206d35587a6b6ffd326",
+      "response": {
+        "documentation_url": "https://docs.github.com/rest/actions/workflow-runs#re-run-a-job-from-a-workflow-run",
+        "message": "Resource not accessible by personal access token",
+        "status": "403"
+      }
+    },
+    "job_attempts_sha256": "6046f9cbba1019415507af465a9e61fcb15db5a0707f42b4aaa589109e9fe62a"
+  },
+  "ci_calibration_comparison": {
+    "prior_run": 47779505987,
+    "run": 47870641925,
+    "replay_sha256": "cbe9847e24f36809ee4519e0c02d42cf91b774424a2808bbcf41c83afa313f74",
+    "platforms": {
+      "macos-15": {
+        "all_passed": true,
+        "current_report_sha256": "2e9282556098c8b330f8044424435102dc278bd992bf9428efc02d14d507510a",
+        "new_passed": 6,
+        "previous_count": 954,
+        "previous_passed_all_unchanged": 951,
+        "skipped_source_prefix_ids": [
+          "diagnostic_original_source",
+          "model_original_source",
+          "model_original_traversal"
+        ],
+        "snapshot_archive_id": 16040689320,
+        "snapshot_report_sha256": "a931b2f6bbc7ecd5fd9e6a63460a80f2a11f394db7e25ceaefcd514cee394567",
+        "status": {
+          "failed": 0,
+          "passed": 957,
+          "skipped": 3
+        }
+      },
+      "ubuntu-24.04": {
+        "all_passed": true,
+        "current_report_sha256": "b09c461c2d0af4858abb21c6d83aa301c2b99940001f21bbf60611264ca7a8d3",
+        "new_passed": 6,
+        "previous_count": 954,
+        "previous_passed_all_unchanged": 951,
+        "skipped_source_prefix_ids": [
+          "diagnostic_original_source",
+          "model_original_source",
+          "model_original_traversal"
+        ],
+        "snapshot_archive_id": 16041902276,
+        "snapshot_report_sha256": "6433862fefb03b2753358e17cbab944c45e4cb47d9ac5b6ceaa1bd2033573f8d",
+        "status": {
+          "failed": 0,
+          "passed": 957,
+          "skipped": 3
+        }
+      },
+      "windows-2025": {
+        "all_passed": true,
+        "current_report_sha256": "8583b8ed6f687a0086f7362420bdb183479e981c2d271f08480f38b287010adc",
+        "new_passed": 6,
+        "previous_count": 954,
+        "previous_passed_all_unchanged": 951,
+        "skipped_source_prefix_ids": [
+          "diagnostic_original_source",
+          "model_original_source",
+          "model_original_traversal"
+        ],
+        "snapshot_archive_id": 16042366663,
+        "snapshot_report_sha256": "1bf5c9922345a61d9fdfa67b625c7d3f4bb9548bb6d8c7ce2269a7acc1e12c46",
+        "status": {
+          "failed": 0,
+          "passed": 957,
+          "skipped": 3
+        }
+      }
+    }
+  }
+}
