@@ -63,10 +63,11 @@ def application_module(name="application"):
     return module
 
 
-def save(path, value):
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(value, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
-                    encoding="utf-8")
+def save(path, value, *copies):
+    document = json.dumps(value, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
+    for target in (path, *copies):
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(document, encoding="utf-8")
 
 
 def bytes_record(data):
@@ -359,8 +360,7 @@ def main():
               "work": str(work), "checks": [], "cases": []}
 
     def checkpoint():
-        save(work / "receipt.json", report)
-        save(output / "receipt.json", report)
+        save(work / "receipt.json", report, output / "receipt.json")
 
     def command(label, argv, frontend=False, timeout=120, cwd=None, environment_delta=None):
         return run(argv, work / "commands" / label,
@@ -562,7 +562,7 @@ def main():
         check("lexer_units_selfhost", lexer_equal and len(lexer_record["modes"]) == 2
               and all(row["passed"] for row in lexer_record["modes"]))
 
-        for case in cases:
+        for case_number, case in enumerate(cases, 1):
             name, kind = case["id"], case["kind"]
             fixture = SELFHOST / "tests" / case["file"]
             source = fixture
@@ -649,7 +649,10 @@ def main():
                                                               stage0, zig, command))
                 item["passed"] = (len(item["modes"]) == 2 and all(mode["passed"] for mode in item["modes"]))
             report["cases"].append(item)
-            checkpoint()
+            # Each command has already persisted its own logs. Limit full receipt
+            # rewrites on successful Full runs while publishing failures immediately.
+            if args.tier == "core" or not item["passed"] or case_number % 25 == 0 or case_number == len(cases):
+                checkpoint()
             print(name + ": " + ("PASS" if item["passed"] else "FAIL"), flush=True)
 
         guard_source = work / "guard-source.yv"

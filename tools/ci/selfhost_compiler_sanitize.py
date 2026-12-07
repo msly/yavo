@@ -403,14 +403,7 @@ def validate(bootstrap, receipt, cc, runtime, sanitizer, directory, bound):
                 raise ValueError("case check was not performed by the recorded stage2: " + name)
             checked = command(name + "-check", [compiler, "check", fixture])
             executable = kind in ("run", "panic")
-            code = 0 if executable else 1
-            expected_diagnostic = case.get("diagnostic", "U0001" if kind in ("unsupported", "shared_unsupported") else None)
-            codes = bootstrap.codes(checked)
-            independent = (checked["record"]["exit_code"] == code and checked["stdout"] == b""
-                           and (checked["stderr"] == b"" if executable else
-                                bool(bootstrap.LOCATION.search(checked["stderr"]))
-                                and (expected_diagnostic in codes if expected_diagnostic else
-                                     any(value.startswith("E") for value in codes) and "U0001" not in codes)))
+            independent = bootstrap.fixture_check_matches(case, checked)
             good = independent and same_result(checked, reference_check)
             result = {"id": name, "kind": kind, "source_sha256": bootstrap.digest(fixture),
                       "check": checked["record"], "independent_expectation_matches": independent,
@@ -449,13 +442,9 @@ def validate(bootstrap, receipt, cc, runtime, sanitizer, directory, bound):
                   and checked["stderr"] == emitted["stderr"]
                   and not generated.exists())
             if diagnostic:
-                ok = (ok and bootstrap.codes(checked) == [diagnostic]
-                      and bool(bootstrap.LOCATION.search(checked["stderr"])))
+                ok = ok and bootstrap.fixture_check_matches({"kind": "reject", "diagnostic": diagnostic}, checked)
             else:
                 ok = ok and checked["stderr"] == b"cannot read input\n"
-            # Exact one-line frontend rejection excludes additional sanitizer output.
-            if diagnostic:
-                ok = ok and len(checked["stderr"].splitlines()) == 1
             report["stress"].append({"id": name, "input_sha256": bootstrap.digest(source),
                                      "input_bytes": len(data), "expected_exit": exit_code,
                                      "expected_diagnostic": diagnostic, "check": checked["record"],

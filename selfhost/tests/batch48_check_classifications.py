@@ -84,15 +84,8 @@ def main():
             code, out, err, timed_out = 127, b"", str(error).encode(), False
         codes = sorted({value.decode("ascii") for value in bootstrap.DIAGNOSTIC.findall(out + err)})
         kind, expected = case["kind"], case.get("diagnostic")
-        if kind in ("run", "panic"):
-            passed = code == 0 and not timed_out
-        else:
-            wanted = expected in codes if expected else (any(value.startswith("E") for value in codes)
-                                                        and "U0001" not in codes)
-            if kind == "shared_unsupported":
-                wanted = codes == ["U0001"]
-            passed = (code == 1 and wanted and not timed_out and not out
-                      and bool(bootstrap.LOCATION.search(err)))
+        observed = {"record": {"exit_code": code, "timed_out": timed_out}, "stdout": out, "stderr": err}
+        passed = bootstrap.fixture_check_matches(case, observed)
         row = {"id": case["id"], "file": case["file"], "kind": kind,
                "expected_diagnostic": expected, "exit": code, "codes": codes,
                "passed": passed, "source_sha256": digest(source)}

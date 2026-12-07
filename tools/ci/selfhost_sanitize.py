@@ -293,8 +293,11 @@ def main():
         BOOTSTRAP.save(bundle_path, bundle)
         report["bundle"] = {"path": str(bundle_path), "sha256": BOOTSTRAP.digest(bundle_path)}
         run_dir = work / "sanitizer"
+        # The previous Full inventory had 455 executable fixtures in a 900-second batch.
+        # Preserve that two-worker budget as the inventory grows. Individual limits belong to the runner.
+        batch_timeout = max(900, 2 * len(programs))
         execution = command("sanitize", [sys.executable, RUNNER, bundle_path,
-                                        "--cc", cc, "--jobs", "2", "--out", run_dir], timeout=900)
+                                        "--cc", cc, "--jobs", "2", "--out", run_dir], timeout=batch_timeout)
         report["execution"] = execution["record"]
         detail_path = run_dir / "report.json"
         if not detail_path.is_file():
