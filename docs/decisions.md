@@ -142,3 +142,9 @@ P0 继续完成真实工具链锁和三平台最小链路；P1 使用本版语�
 | 项 | 决定 | 定位 |
 | --- | --- | --- |
 | 34 种子构建 stage1；新能力可超出 stage0 | `selfhost/bootstrap.py` 先用锁定 Zig 编译已提交的 C 种子，由种子编译器 emit-c 当前源码得到 stage1，lexer 单元同样由种子编译器构建；编译器产出链里不再运行 Rust。stage0 只保留对照裁判角色：`tests/cases.json` 的参考检查、参考构建与示例应用对照照旧。编译器源码要用一项新能力，前提是已提交的种子已经实现它（先实现、更新种子，下一批再用）；运行时头变化让旧种子编不过时，用 `bootstrap.py --seed-compiler` 或 `seed.py --from-compiler` 从现有编译器起步。stage0 没有的标准库能力（从 `process.runWith` 开始）不进 `tests/cases.json`，由独立套件和冻结用例验收，语义以 docs/stdlib_contract.md 为准；“selfhost 接受 ⊆ stage0 接受”的扫描只对 622 份原稿和既有用例保留 | HANDOFF.md 第 65 节、selfhost/tests/process87 |
+
+## 十三、2026-12-07 先迁移 Full，再退役冻结 Rust 参考
+
+| 项 | 决定 | 验收 |
+| --- | --- | --- |
+| 35 stage0 退役顺序 | 用三平台 Full 的实时 Rust 对照结果建立退役基线。先把原生 Full 的语义、应用、诊断和 sanitizer 检查迁到冻结预期，再将实时 Rust 差分改为手动触发，最后把历史 Rust 源码移出主线。 | 同一提交在三平台从 C 种子和锁定 Zig 构建编译器，原生 Core 和 Full 均在无 Rust 环境中通过。手动差分可从固定提交重建参考，原稿、诊断及独立负对照可复核。详见 [Full 迁移清单](full92-stage0-retirement.md)。 |

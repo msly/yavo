@@ -1,13 +1,13 @@
 # 自举验收分层（第 52 批起）
 
-阶段 B 第 32 批起，三平台 Native Core 由已提交的 C 种子和锁定 Zig 构建编译器，以冻结夹具判定结果。每个平台另设 Rust reference 作业，保留实时差分、阻塞分析和借用回归。两个作业各用独立 runner。当前验收层级、Git 基线及 Full 触发条件见[验证策略](../tools/ci/validation-policy.json)。
+阶段 B 第 32 批起，三平台 Native Core 由已提交的 C 种子和锁定 Zig 构建编译器，以冻结夹具判定结果。普通 Core 为每个平台另设 Rust reference 作业，保留实时差分、阻塞分析和借用回归。里程碑 Full 仍在原生作业中运行冻结参考。当前验收层级、Git 基线及 Full 触发条件见[验证策略](../tools/ci/validation-policy.json)。
 
 | 层级 | 触发 | 必跑项目 | 不计作本层通过的项目 |
 | --- | --- | --- | --- |
 | Core | 每批、本机及 Linux/Windows/macOS 原生 CI | C 种子构建 stage1→2→3，两代 C 与二进制固定点，lexer，核心及新增、变更用例，622 份原稿的冻结分类，输入完整性，自编译耗时、RSS 及产物大小 | 六产物应用矩阵、独立 sanitizer、全量 Rust、归档成员审计 |
 | Full | 第 55、60、65…批；版本 tag；手动 `tier=full`；策略中 `milestone=true` | Core 全部；所有语义用例/应用；三前端×两模式；独立 ASan/UBSan；原 SHA256 专项；完整诊断/驱动门；原生回归；归档与身份复核 | Windows/macOS 尚未移植的 Rust 套件及平台不适用场景仍单列 |
 
-手动 `core` 不能覆盖批次周期、tag 或 milestone 的 Full 要求。所有权模型、析构/借用、ABI、运行时或 C 后端的大改在合入前将 `milestone` 置为 true；普通语法扩展不自动升级。每批更新 batch 和 baseline_commit；Full 失败必须修复或明确阻塞，不能用下一次 Core 成功代替。
+手动 `core` 不能覆盖批次周期、tag 或 milestone 的 Full 要求。所有权模型、析构/借用、ABI、运行时或 C 后端的大改在合入前将 `milestone` 置为 true。普通语法扩展不自动升级。阶段 B 使用已验收的提交推进 `baseline_commit`，批号记录在策略说明和交接文档。`batch` 保留旧阶段的周期计数 58。Full 失败时修复后重跑，或记录尚未解决的阻塞。
 
 `bootstrap.py` 默认 Core。`core_cases.py` 保留明确的语义骨架，并从 Git 基线比较 manifest、夹具和模块源码，把新增或改变预期的用例自动加入；未入选项目记为“不在本层”，不伪装通过。Full 使用全清单，保留既有重型入口。固定点的字节比较和最小来源标识成本很低，Core 仍保留；延后的是专门的 SHA256 场景矩阵与逐归档成员审计。
 
@@ -22,7 +22,9 @@ python3 tools/ci/subset_core.py --bootstrap-output compiler/target/ci/live-core
 python3 selfhost/bootstrap.py --tier full
 ```
 
-完整门的六产物、sanitizer和打包由CI条件执行。每批报告给交付、覆盖变化、失败/修正和下一批，另附“SH-3已完成工作包/剩余工作包＋覆盖率趋势”一行，口径见[固定台账](../compiler/validation/sh3-progress.json)。命令、样本、平台差异及详细数字写入`compiler/validation/`索引。旧批次的freeze、失败日志、ZIP审计与原源码保持为历史证据。
+Full 作业执行完整应用矩阵、独立 sanitizer 和打包。阶段 B 按决定 33 记录交付、覆盖变化、失败及修正。原始回执由 CI 归档，`compiler/validation/` 中的交付索引绑定运行编号、平台结果和归档哈希。旧阶段的 [SH-3 台账](../compiler/validation/sh3-progress.json) 可用于历史复核。
+
+Full 模式默认使用 `compiler/target/release/yavo`（Windows 为 `yavo.exe`）作为冻结 Rust 参考，也可用 `--stage0 PATH` 指定现成的参考编译器。阶段 B 第 33 批把三平台原生 Full 作业的预算调至 240 分钟，Core 仍为 90 分钟。Full 每处理 25 条夹具保存一次中间回执，失败和阶段边界立即保存。最终回执保留逐命令结果。[stage0 退役顺序与已验证的依赖](full92-stage0-retirement.md)
 
 ## 资源口径
 
@@ -49,3 +51,13 @@ python3 selfhost/bootstrap.py --tier full
 第53批第三次CI的Windows全部执行、打包和上传步骤成功，总90分19秒导致90分钟job超时取消；完整上传归档已独立审计。自dca2d52起，Full原生job预算为120分钟，Core仍90分钟；触发规则和必跑范围保持本表定义。取消记录与修正后CI分别保留在本批索引。
 
 该轮Windows前五项为bootstrap 37分58秒、csv-check 9分25秒、dep-index 9分22秒、Rust Debug/Release 6分29秒、test-summary 5分24秒，合计68分38秒，占90分19秒的76%。bootstrap与原生应用门确有同源stage0参考构建，但后者使用隔离源码快照、相对入口、空缓存并禁用PCH，当前不满足直接共享条件。后续先分析三项应用的参考构建契约能否统一；保留双前端、双模式、独立Release重建、exit-shim及缓存状态的区别。逐step时间尚未拆分构建与用例执行，不据此估计可节省分钟数。
+
+## 阶段 B 第 33 批的原生作业用时
+
+| 平台 | 修订后 Full（含 Rust 参考） | 恢复后的日常 Core（冻结预期） |
+| --- | ---: | ---: |
+| Linux x86-64 | 35 分 52 秒 | 17 分 08 秒 |
+| macOS arm64 | 42 分 34 秒 | 11 分 56 秒 |
+| Windows x86-64 | 153 分 55 秒 | 46 分 15 秒 |
+
+用时取各原生作业的开始和结束时间，含工具链准备、测试、打包与上传。普通 Core 的独立 Rust 差分在其他 runner 上并行执行。[Full](https://github.com/msly/yavo/actions/runs/47757786664) · [Core](https://github.com/msly/yavo/actions/runs/47779505987)

@@ -1,0 +1,19 @@
+# 冻结 Rust 参考的退役顺序
+
+阶段 B 第 33 批沿用实时 stage0 对照为 Full 建立基线。以下是决定 35 的迁移顺序。
+
+| 顺序 | 实现变更 | 通过条件 |
+| --- | --- | --- |
+| 1. 原生 Full 使用冻结预期 | 将完整夹具、七个自举应用、独立应用、入门指南、标准错误及 SHA-256 向量接到自举编译器。让下游回执读取器接受经过完整校验的 frozen Full。独立 P0 检查改用自举前端导出 C，Linux 继续用外部 GCC 在生成的程序和编译器上实跑 ASan/UBSan。 | 三平台在没有 Rust 工具与预编译 stage0 的环境中，通过全部 2,222 项夹具并复现 C 与二进制固定点。应用保留自举阶段、两种构建模式、独立重建和原始输入输出。插桩保留释放后访问与有符号整数溢出负对照。 |
+| 2. 实时差分改为手动触发 | 把共享夹具和原稿的双编译器比较、Rust 的阻塞分析器、两个已知 C 后端差异、Cargo 集成测试转入独立工作流。 | 同一提交的原生 Core 与 Full 均在三平台完成。独立差分能按请求从固定提交构建 Rust 参考，并报告源码、工具和结果身份。 |
+| 3. 历史实现移出主线 | 归档 `compiler/src` 和 Rust 专用工程、测试。逐项迁移对 Yavo 行为仍有独占覆盖的用例，保留主线仍在读取的共享数据。 | 在没有 `compiler/src` 的完整检出执行 Core 和 Full。从历史提交独立重建并运行参考。共享的运行时头、工具链锁和冻结原稿保留稳定路径。 |
+
+881 项运行和 73 项 panic 用例逐件比对 stage1 两次导出以及 stage2 导出的 C，在夹具规定的目录和环境运行 Debug、Release 共 1,908 次。普通运行比对退出码及两路输出，panic 比对退出码、标准输出和错误类别。其余 1,268 项核对诊断及拒绝输出时的两种文件状态，即不创建新文件、保全已有文件。两代自举编译器的前端检查须一致。
+
+标准错误和 SHA-256 专项各使用 stage0、stage1、stage2 三个前端，每个前端各生成 Debug 和 Release 产物。七个自举应用使用另一组对照。`test-summary` 用 stage1 对比 stage0，其余六个用 stage2 对比 stage0。其中 `csv-check` 和 `dep-index` 还单列带退出清理检查的 Release 产物。迁移后须保留这些应用的退出清理正负对照和独立 Release 重建。[自举应用入口](../selfhost/bootstrap.py) · [标准错误专项](../tools/ci/selfhost_errors.py) · [SHA-256 专项](../tools/ci/selfhost_digest.py)
+
+## 已复现的迁移阻塞
+
+- 入门指南在冻结 stage0 上通过 12/12，自举 stage2 通过 11/12。`rhs_borrow` 的赋值右侧借用了 `text`，随后下标计算又请求可变借用。指南要求 `E0102`，Rust 在 8:18 报该码，自举 stage1、stage2 在 8:17 报 `E0403`。Rust 的四个相关回归交给自举编译器，首码依次为 `E0403`、`E0403`、`E0403`、`E0001`。迁移时须区分赋值右侧临时借用和已经保留的接收者，第四例还涉及切片赋值。[指南用例](../tools/ci/agent-doc-cases.json) · [参考回归](../compiler/tests/index_assignment.rs)
+- 当前 Core 仍会校验历史 Rust 源文件的哈希。对同一提交仅省去 `compiler/src`，`selfhost_buildtarget.py --check-contract` 因缺少 `toolchain.rs` 退出 1，`selfhost_runtarget.py --check-contract` 因缺少 `main.rs` 退出 1。完整检出上两项均退出 0。移走源码前须将这两处历史字节绑定迁入固定参考快照。[构建目标合同](../selfhost/tests/buildtarget84/freeze.json) · [运行目标合同](../selfhost/tests/runtarget85/freeze.json)
+- `compiler/tests` 中的 120 份 `.yv` 文件有 119 份属于冻结的 622 份原稿，另一份 `p0/errors_expression_loans.yv` 是 P0 借用诊断用例。`compiler/runtime/yavo_rt.h` 与 `compiler/toolchain.lock` 仍参与种子构建。归档按实际消费者逐项拆分。[冻结原稿与额外对照的记录](../compiler/validation/full92-delivery-2026-12-07.json)

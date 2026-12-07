@@ -1,10 +1,10 @@
-# Yavo 交接文档（2026-12-05，阶段 B 第 32 批）
+# Yavo 交接文档（2026-12-07，阶段 B 第 33 批）
 
-Core 已切换为用冻结预期验证自举编译器。第 69 节记录无 Rust 入口与独立差分作业。
+第 33 批里程碑 Full 已通过。Linux、Windows、macOS 各通过 2,222/2,222 条用例和 21/21 项辅助检查，9/9 份归档已核验。日常原生 Core 使用冻结预期，当前 Full 仍运行冻结 Rust 参考。[逐平台验收记录](compiler/validation/full92-delivery-2026-12-07.json)
 
 **2026-12-02 路线调整（先读第36节）：** 目标是摆脱 Rust 依赖。不再等 selfhost 追平 stage0 全部语义才接替（原 SH-3），改为：C 种子 + 锁定 Zig 即可构建编译器（`python3 tools/seed/seed.py build`，见 selfhost/seed/README.md），Rust stage0 冻结为对照裁判，之后在 Yavo 里扩充语言。“比 Rust 便宜”不再是目标。下面第1、10节及 docs/sh3-roadmap.md 中的 SH-3 计划、批次编号和覆盖率目标仅作历史记录；决定见 docs/decisions.md 第十一节。
 
-给下一个会话：先读第69节（最新状态）、第36节（当前路线）和 selfhost/seed/README.md；第2节保留环境信息，第1、35节及历史交付按需查阅。
+给下一个会话：先读第70节（里程碑基线与下一批）、第69节（无 Rust 的日常验收）、第36节（当前路线）和 selfhost/seed/README.md；第2节保留环境信息，第1、35节及历史交付按需查阅。
 
 ## 1. 一句话状态
 
@@ -1260,3 +1260,24 @@ Linux 用锁定 Zig 从 C 种子冷启动成功。默认 Core 通过 114/114 条
 修订后的 Linux stage2 对 2,222 条夹具逐一验收。881 个普通程序和 73 个 panic 程序的 Debug、Release 均独立编译执行，共 1,908/1,908。1,268 个拒绝或暂不支持的输入逐一通过诊断检查，向缺失目标和已有目标分别请求 `emit-c` 时，均保持对应文件状态。12 套下游验收共 1,075/1,075。修正前后对 622 份原稿的 C 导出逐份比对，394 份获接受的原稿生成完全相同的 C，另 228 份的退出码和诊断字节也一致。
 
 提交 `551e11a` 的三平台 CI 完成，10 个作业成功、4 个按策略跳过。Linux x86-64、Windows x86-64 和 macOS arm64 的无 Rust Native Core 与独立 Rust 差分作业各通过 114/114 条用例、14/14 项辅助检查，六份用例选择摘要一致。三平台分别验证 622 份原稿和 954 条正例。修正版 `fix` 在 Linux、macOS 各通过 60/60，在 Windows 通过 56/56；六个编译器阶段的源文件替换保护均通过。[最终 CI](https://github.com/msly/yavo/actions/runs/47515939853) · [逐平台验收与首轮记录](compiler/validation/core91-delivery-2026-12-05.json)
+
+## 70. 阶段 B 第 33 批里程碑 Full（2026-12-07）
+
+本批为切换 C 种子、原生 CLI 和日常 Core 后的第一次实时 Rust 对照 Full。此前最近一次是 11 月 30 日的第 55 批，各平台 1,245/1,245 条。[上次 Full](https://github.com/msly/yavo/actions/runs/46408092382)
+
+| 提交 | 验收 | 实际结果 |
+| --- | --- | --- |
+| `a2949da` | [Full](https://github.com/msly/yavo/actions/runs/47738371414) | 后续提交替代了首次运行。本机复现两个历史检查器仍引用已删除的诊断位置匹配器，现统一使用 bootstrap 的首个诊断判定。 |
+| `c04ce8c` | [Full](https://github.com/msly/yavo/actions/runs/47739094713) | Linux 的两份 `io.readLine` 原稿仍登记为不支持。原稿和标准输入输出经 Rust、第 32 批和本批编译器的 Debug/Release 共 12 次运行验证，改为可执行用例。同时将既有 ASan/UBSan 设置链接到测试编译器，使干净环境下的修复子检查器也能生成六条冻结的 `W0001` 与补丁。 |
+| `b71332c` | [Full](https://github.com/msly/yavo/actions/runs/47742323499) | 三平台通过，10 作业成功、2 项按策略跳过，9/9 份归档核验通过。 |
+| `74b2a51` | [恢复 Core](https://github.com/msly/yavo/actions/runs/47755750716/job/146418730729) | macOS 的 stage1 通过全部 30 项 `fix`，同一二进制作为 stage2 在第 21 项 `owned-field-choices` 的 apply 遇到 `EPERM`，预期退出 1、实际退出 4。三台独立 Rust 作业及 Linux 原生作业通过，Windows 原生作业被后续提交替代。 |
+| `528c9fd` | [修订后 Full](https://github.com/msly/yavo/actions/runs/47757786664) | 三平台再次通过，10 作业成功、2 项按策略跳过。9/9 份归档均复核到成员，含 225,300 个 ZIP 成员和 96,583 个内层 TAR 成员。 |
+| `a6c550d` | [恢复普通 Core](https://github.com/msly/yavo/actions/runs/47779505987) | Linux、Windows、macOS 的无 Rust 原生验收各通过 88/88 条用例、14/14 项辅助检查。三台独立 Rust 差分逐平台与原生结果一致，10 作业成功、4 项按策略跳过。 |
+
+macOS 的失败回执记录了系统错误码。对同一原稿模拟父子并发设组，旧版逐字复现错误。仅由子进程设组后，报告三个预期的修复候选，源文件字节保持完整。POSIX 父进程会先读启动管道，子进程在 exec 前完成设组，启动失败会将 errno 传回。本批删除父进程重复的 `setpgid`，保留真正设组失败与超时清理。该次 macOS 日志没有记录具体系统调用。用修订后的 C 种子和锁定 Zig 冷启动，在 622 份原稿上逐字节比较，新旧编译器的退出码和两路输出全部相同，394 份被接受原稿的生成 C 也全部相同。[源码修订](https://github.com/msly/yavo/commit/528c9fdcb952f89816d4efed42df5f5dbb82681c) · [Darwin 并发设组的独立复现](https://www.mail-archive.com/bug-bash%40gnu.org/msg36424.html)
+
+修订后 Full 的 Linux x86-64、Windows x86-64、macOS arm64 各通过 2,222/2,222 条用例和 21/21 项辅助检查，stage2、stage3 的 C 和二进制逐字节一致。每个平台实跑 954 个用例的 Rust 参考与自举产物，各分 Debug 和 Release，共 3,816 次。另有 1,268 项拒绝或暂不支持的输入逐项核对诊断和输出文件保护。622 份原稿均为 394 接受、228 拒绝，子集校准为 951 通过、0 失败、3 跳过。
+
+Linux 的独立 GCC ASan/UBSan 通过 955/955 个程序（含 lexer），插桩编译器通过 2,222 项检查、954 项 C 导出、8 项压力用例和自编译固定点。Linux 与 macOS 的原生进程组探针均观察到父端 0 次、子端 1 次设组，正常目标 PID 等于 PGID。内核拒绝时为 EPERM，目标未执行。
+
+决定 35 将退役顺序确定为原生 Full 改用冻结预期、实时 Rust 差分改为手动、归档历史 Rust 实现。下一批优先解决入门指南 `rhs_borrow` 的诊断差异。两份 Core 目标合同仍读 Rust 源文件哈希，须在归档前迁到历史快照。`verify` 的源码和依赖审计仍报告 `not_run`。[迁移清单](docs/full92-stage0-retirement.md) · [逐平台回执与修订历史](compiler/validation/full92-delivery-2026-12-07.json)
