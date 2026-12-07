@@ -1,12 +1,16 @@
 #!/usr/bin/env python3
-"""Negative controls for the preinstalled-host-tools and accidental-stage0 checks."""
+"""Negative controls for Core isolation and its source-free target contracts."""
+import hashlib
 import json
 import os
 from pathlib import Path
+import shutil
 import tempfile
 import unittest
+from unittest.mock import patch
 
 import core_environment as core
+import target_reference_inputs as targets
 
 
 class CoreEnvironmentTests(unittest.TestCase):
@@ -33,6 +37,34 @@ class CoreEnvironmentTests(unittest.TestCase):
             (root / "compiler/src").mkdir(parents=True)
             with self.assertRaisesRegex(ValueError, "source tree"):
                 core.inspect(root, env, require_source_free=True)
+
+    def test_source_free_target_contracts_detect_changed_inputs_and_manifests(self):
+        for name in ("buildtarget84", "runtarget85"):
+            with self.subTest(suite=name), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp).resolve()
+                relative = Path("selfhost/tests") / name
+                freeze_path = relative / "freeze.json"
+                freeze = json.loads((core.ROOT / freeze_path).read_bytes())
+                for item in [freeze_path.as_posix(), *freeze["sha256"]]:
+                    if item.startswith("compiler/src/"):
+                        continue
+                    (root / item).parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copyfile(core.ROOT / item, root / item)
+
+                with patch.object(targets, "ROOT", root):
+                    suite = root / relative
+                    self.assertEqual(targets.load_freeze(suite, {}), freeze)
+                    fixture = suite / "cases.json"
+                    modified = fixture.read_bytes() + b"\n"
+                    fixture.write_bytes(modified)
+                    with self.assertRaisesRegex(ValueError, "frozen input"):
+                        targets.load_freeze(suite, {})
+
+                    key = fixture.relative_to(root).as_posix()
+                    freeze["sha256"][key] = hashlib.sha256(modified).hexdigest()
+                    (root / freeze_path).write_bytes(json.dumps(freeze).encode("utf-8"))
+                    with self.assertRaisesRegex(ValueError, "changed historical freeze"):
+                        targets.load_freeze(suite, {})
 
     def test_relative_tool_directory_is_not_a_stable_environment(self):
         with tempfile.TemporaryDirectory() as tmp:
