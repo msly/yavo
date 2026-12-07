@@ -1,6 +1,6 @@
 {
   "schema": "yavo-tuples55-originals/1",
-  "description": "Seven actually unlocked original module graphs covering 17 paths, plus two modeled candidates retained as explicit io.readLine boundaries. Sources unchanged; stdin/stdout expectations authored independently and cross-checked with stage0.",
+  "description": "Batch 55 qualified seven original module graphs covering 17 paths. The evaluator and inventory programs also run with io.readLine from stdlib66. All nine use their original sources and independent, stage0-checked I/O expectations.",
   "cases": [],
   "originals": [
     {
@@ -12,29 +12,19 @@
     },
     {
       "id": "original_eval",
-      "kind": "unsupported",
+      "kind": "run",
       "repository_file": "experiments/coldstart-2026-11-19/programs/T04.yv",
       "source_sha256": "5735450261dcdc913ecf65ee2846e50b7864102d169427a670c2630ff96ea9e5",
       "stdout": "7\nerror: division by zero\nerror: bad token 'x'\nerror: stack underflow\nerror: leftover values\n",
-      "stdin_file": "selfhost/tests/tuples55/eval.in",
-      "diagnostic": "U0001",
-      "remaining_blockers": [
-        "io_read_line"
-      ],
-      "reason": "Original modeled tuple/composition candidate remains blocked by the independent standard io.readLine capability. Preserve its source and stage0 I/O expectation; do not count it as an unlocked entry."
+      "stdin_file": "selfhost/tests/tuples55/eval.in"
     },
     {
       "id": "original_inventory",
-      "kind": "unsupported",
+      "kind": "run",
       "repository_file": "experiments/coldstart-2026-11-19/programs/T06.yv",
       "source_sha256": "af14ba5b21a120d22a8b33ba6cc32780d91668bb948e60c200b5af9db0fdcd56",
       "stdout": "error: not enough pear\napple 3\npear 2\napple 2\nerror: unknown command 'noop'\n",
-      "stdin_file": "selfhost/tests/tuples55/inventory.in",
-      "diagnostic": "U0001",
-      "remaining_blockers": [
-        "io_read_line"
-      ],
-      "reason": "Original modeled tuple/composition candidate remains blocked by the independent standard io.readLine capability. Preserve its source and stage0 I/O expectation; do not count it as an unlocked entry."
+      "stdin_file": "selfhost/tests/tuples55/inventory.in"
     },
     {
       "id": "original_regions_a",

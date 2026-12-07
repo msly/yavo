@@ -359,9 +359,20 @@ def validate(bootstrap, receipt, cc, runtime, sanitizer, directory, bound):
                            "copy_path": str(copied), "copy_sha256": wanted,
                            "bytes": copied.stat().st_size})
         report["isolated_build_inputs"] = copies
+        # The fix checker starts another copy of this binary with a clean environment.
+        # Give that process the same sanitizer settings as the capability probes.
+        defaults = build_directory / "sanitizer-defaults.c"
+        defaults.write_text(
+            f'const char *__asan_default_options(void) {{ return {json.dumps(environment["ASAN_OPTIONS"])}; }}\n'
+            f'const char *__ubsan_default_options(void) {{ return {json.dumps(environment["UBSAN_OPTIONS"])}; }}\n',
+            encoding="ascii")
+        defaults_hash = bootstrap.digest(defaults)
+        bound[str(defaults)] = defaults_hash
+        report["sanitizer_defaults"] = {"path": str(defaults), "sha256": defaults_hash,
+                                        "bytes": defaults.stat().st_size}
         compiler = build_directory / "yavo-stage2-sanitized"
         built = command("build-stage2", [cc, *flags, "-I", build_directory,
-                                        copied_c, "-lm", "-o", compiler],
+                                        copied_c, defaults, "-lm", "-o", compiler],
                         frontend=False, timeout=600)
         report["build"] = built["record"]
         if not bootstrap.succeeded(built) or not compiler.is_file():
