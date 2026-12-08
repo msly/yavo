@@ -135,6 +135,25 @@ def input_identities(include_app=True):
     return {str(path.resolve()): digest(path) for path in files}
 
 
+def cache_environment(directory, enabled):
+    cache = directory / "caches"
+    paths = {name: cache / name for name in ("yavo", "zig-global", "zig-local", "temporary")}
+    for path in paths.values():
+        path.mkdir(parents=True)
+        if any(path.iterdir()):
+            raise ValueError("build cache is not initially empty")
+    overrides = {"YAVO_ALLOC_CHECK": "1", "YAVO_CACHE_DIR": str(paths["yavo"]),
+                 "ZIG_GLOBAL_CACHE_DIR": str(paths["zig-global"]),
+                 "ZIG_LOCAL_CACHE_DIR": str(paths["zig-local"]),
+                 "TMPDIR": str(paths["temporary"]), "TMP": str(paths["temporary"]),
+                 "TEMP": str(paths["temporary"])}
+    if enabled:
+        overrides["YAVO_CACHE_TRACE"] = "1"
+    else:
+        overrides.update(YAVO_NO_CACHE="1", YAVO_NO_PCH="1")
+    return overrides
+
+
 def locked_zig():
     values = {}
     for line in (ROOT / "compiler/toolchain.lock").read_text(encoding="utf-8").splitlines():

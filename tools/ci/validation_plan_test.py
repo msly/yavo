@@ -96,6 +96,17 @@ class TierTests(unittest.TestCase):
                 result = plan.resolve(self.policy(milestone=milestone), request, fixture_changes=changed)
                 self.assertEqual((result["tier"], result["full_fixtures"]), (tier, complete))
 
+    def test_frozen_applications_require_full_fixtures(self):
+        for requested, touched, milestone, expected in (
+                ("auto", False, False, (False, False)),
+                ("auto", True, False, (True, True)),
+                ("full-fixtures", False, False, (True, False)),
+                ("full-applications", False, False, (True, True)),
+                ("core", False, True, (True, True))):
+            with self.subTest(requested=requested, touched=touched, milestone=milestone):
+                result = plan.resolve(self.policy(milestone=milestone), requested, application_changes=touched)
+                self.assertEqual((result["full_fixtures"], result["full_applications"]), expected)
+
     def test_cadence_milestone_and_release_cannot_be_downgraded(self):
         scenarios = [(self.policy(batch=55), "", "batch cadence"),
                      (self.policy(milestone=True), "", "declared milestone"),

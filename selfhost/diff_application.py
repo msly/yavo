@@ -120,6 +120,11 @@ def load_scenarios():
     return cases
 
 
+def _frozen_case(case):
+    args, files, (code, out, err) = load_case(case)
+    return args, files, None, code, out, err
+
+
 def _matches(result, stdout, stderr, wanted):
     return not result["timed_out"] and (result["exit_code"], stdout, stderr) == wanted
 
@@ -138,6 +143,9 @@ def check(selfhost, stage0, zig, directory, environment, frontend_environment, c
         "enabled": True, "normal_return_cases": sum(case["expected"]["exit_code"] == 0 for case in cases),
         "os_exit_cases": sum(case["expected"]["exit_code"] != 0 for case in cases),
         "scope": "Only normal main return checks allocations; original os.exit(1/2) skips destructors."}
+    if stage0 is None:
+        return runner.frozen_runner().check("text-diff", record, cases, APP, selfhost, zig, directory,
+                                            environment, frontend_environment, cc_flags, exe, _frozen_case)
     record["compiler"] = {"path": str(selfhost), "sha256": _digest(Path(selfhost))}
     build_environment = dict(environment, YAVO_ALLOC_CHECK="1", YAVO_NO_CACHE="1")
     directory.mkdir(parents=True)

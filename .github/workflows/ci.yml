@@ -12,6 +12,9 @@ on:
       # Frozen experiment inputs must run their preparation gate, even as Markdown.
       - 'docs/agent-api-index.md'
       - 'docs/agent-start.md'
+      - 'examples/test-summary/SPEC.md'
+      - 'examples/csv-check/SPEC.md'
+      - 'examples/dep-index/SPEC.md'
       - 'experiments/docs-ab-2026-11-22-r6/**'
       - 'tools/agent_eval/README.md'
   pull_request:
@@ -22,6 +25,9 @@ on:
       - '!benchmarks/**/results/*.json'
       - 'docs/agent-api-index.md'
       - 'docs/agent-start.md'
+      - 'examples/test-summary/SPEC.md'
+      - 'examples/csv-check/SPEC.md'
+      - 'examples/dep-index/SPEC.md'
       - 'experiments/docs-ab-2026-11-22-r6/**'
       - 'tools/agent_eval/README.md'
   workflow_dispatch:
@@ -30,7 +36,7 @@ on:
         description: Validation tier (cadence and milestones cannot be downgraded)
         type: choice
         default: auto
-        options: [auto, core, full-fixtures, full]
+        options: [auto, core, full-fixtures, full-applications, full]
 
 permissions:
   contents: read
@@ -53,6 +59,7 @@ jobs:
       tier: ${{ steps.plan.outputs.tier }}
       baseline: ${{ steps.plan.outputs.baseline }}
       full_fixtures: ${{ steps.plan.outputs.full_fixtures }}
+      full_applications: ${{ steps.plan.outputs.full_applications }}
       p0_sanitizer_qualification: ${{ steps.plan.outputs.p0_sanitizer_qualification }}
       paired_performance: ${{ steps.plan.outputs.paired_performance }}
     steps:
@@ -65,6 +72,8 @@ jobs:
         run: python3 selfhost/tests/core91/test_oracle.py
       - name: Check complete frozen semantic receipt controls
         run: python3 selfhost/tests/fullfixtures94/test_receipt.py
+      - name: Check frozen application receipt controls
+        run: python3 -m unittest discover -s selfhost/tests/fullapps95 -p 'test_*.py'
       - name: Check preserved diagnostic fixture promotions
         run: python3 selfhost/tests/diagnostics52/test_promotions.py
       - name: Check native JSON diagnostic oracle controls
@@ -166,9 +175,17 @@ jobs:
         env:
           YAVO_HOME: ${{ runner.temp }}/yavo-home
         run: ${{ matrix.python }} tools/ci/agent_docs.py --bootstrap-output compiler/target/ci/selfhost
+      - name: Run seven bootstrap applications against frozen oracles
+        if: needs.plan.outputs.full_applications == 'true'
+        env:
+          YAVO_HOME: ${{ runner.temp }}/yavo-home
+        run: ${{ matrix.python }} tools/ci/full_applications.py --bootstrap-output compiler/target/ci/selfhost
+      - name: Verify the application commands, outputs and clean Release rebuilds
+        if: needs.plan.outputs.full_applications == 'true'
+        run: ${{ matrix.python }} tools/ci/full_application_receipt.py --bootstrap-output compiler/target/ci/selfhost --application-output compiler/target/ci/full-applications
       - name: Attest the completed source-free full semantic fixtures
         if: needs.plan.outputs.full_fixtures == 'true'
-        run: ${{ matrix.python }} tools/ci/core_environment.py after --tier full-fixtures --require-no-stage0-source
+        run: ${{ matrix.python }} tools/ci/core_environment.py after --tier full-fixtures --require-no-stage0-source ${{ needs.plan.outputs.full_applications == 'true' && '--application-output compiler/target/ci/full-applications' || '' }}
       - name: Preserve full semantic fixture evidence
         if: always() && needs.plan.outputs.full_fixtures == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
@@ -179,6 +196,17 @@ jobs:
             compiler/target/ci/selfhost/**
             !compiler/target/ci/selfhost/run-*/receipt.json
             compiler/target/ci/selfhost-agent-docs/**
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Preserve frozen application evidence
+        if: always() && needs.plan.outputs.full_applications == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: full-applications-${{ matrix.runner }}-${{ github.sha }}
+          path: |
+            compiler/target/ci/core-environment-*.json
+            compiler/target/ci/full-applications/**
           if-no-files-found: error
           retention-days: 14
 

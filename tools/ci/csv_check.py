@@ -27,6 +27,7 @@ SCOPE = "second independent SH-4 application acceptance; not complete SH-4"
 DEFAULT_OUTPUT = ROOT / "compiler/target/ci/csv-check"
 EDIT_PREFIX = b"// CSV acceptance: comment-only edit measurement.\n"
 completed, bind = sanitizer.completed, sanitizer.bind
+cache_environment = support.cache_environment
 
 
 def source_snapshot(directory, contents, bound=None):
@@ -38,25 +39,6 @@ def source_snapshot(directory, contents, bound=None):
         path.write_bytes(data)
         result[name] = support.identity(path) if bound is None else bind(bound, path)
     return result
-
-
-def cache_environment(directory, enabled):
-    cache = directory / "caches"
-    paths = {name: cache / name for name in ("yavo", "zig-global", "zig-local", "temporary")}
-    for path in paths.values():
-        path.mkdir(parents=True)
-        if any(path.iterdir()):
-            raise ValueError("build cache is not initially empty")
-    overrides = {"YAVO_ALLOC_CHECK": "1", "YAVO_CACHE_DIR": str(paths["yavo"]),
-                 "ZIG_GLOBAL_CACHE_DIR": str(paths["zig-global"]),
-                 "ZIG_LOCAL_CACHE_DIR": str(paths["zig-local"]),
-                 "TMPDIR": str(paths["temporary"]), "TMP": str(paths["temporary"]),
-                 "TEMP": str(paths["temporary"])}
-    if enabled:
-        overrides["YAVO_CACHE_TRACE"] = "1"
-    else:
-        overrides.update(YAVO_NO_CACHE="1", YAVO_NO_PCH="1")
-    return overrides
 
 
 def build_argv(compiler, mode):

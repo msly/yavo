@@ -7,6 +7,7 @@ and each other with allocation checking enabled.
 from __future__ import annotations
 
 import hashlib
+import importlib.util
 import json
 from contextlib import ExitStack
 import os
@@ -26,6 +27,14 @@ SOURCE_SHA256 = {
     "main.yv": "beb85b017433598ead7e1a1651d7bc76d43a965e26ce0645e5363a4d33283e1b",
     "conversion.yv": "162fea991ec55945b120288141e6b453968aa221aa83752d8c17eadc7741eb89",
 }
+
+
+def frozen_runner():
+    path = ROOT / "selfhost/frozen_application.py"
+    spec = importlib.util.spec_from_file_location("frozen_application", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
 
 def _digest(path):
@@ -156,6 +165,9 @@ def check(selfhost, stage0, zig, directory, environment, frontend_environment, c
         return record
     record["oracle"] = {"scenarios": len(cases), "input_records": sum(case["stdin"].count("\n") for case in cases),
                         "manifest_sha256": _digest(MANIFEST), "source_sha256": dict(SOURCE_SHA256)}
+    if stage0 is None:
+        return frozen_runner().check("unit-conversion", record, cases, APP / "main.yv", selfhost, zig,
+                                     directory, environment, frontend_environment, cc_flags, exe)
     record["compiler"] = {"path": str(selfhost), "sha256": _digest(Path(selfhost))}
     build_environment = dict(environment, YAVO_ALLOC_CHECK="1", YAVO_NO_CACHE="1")
     directory.mkdir(parents=True)

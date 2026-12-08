@@ -1,4 +1,4 @@
-"""Dependency-index gate: two frontends, Debug/Release and exit cleanup."""
+"""Dependency-index bootstrap acceptance with frozen or live reference checks."""
 import importlib.util
 from pathlib import Path
 
@@ -14,9 +14,13 @@ def _configuration():
 
 
 def inputs():
-    return _configuration().create_support().input_identities()
+    return _configuration().create_bootstrap().inputs()
 
 
 def check(selfhost, stage0, zig, directory, environment, frontend_environment, cc_flags, exe):
     return _configuration().create_bootstrap().check(
         selfhost, stage0, zig, directory, environment, frontend_environment, cc_flags, exe)
+
+
+def verify_frozen(record, compiler, zig, directory, cc_flags, exe):
+    return _configuration().create_bootstrap().verify_frozen(record, compiler, zig, directory, cc_flags, exe)

@@ -1,0 +1,409 @@
+{
+  "schema": "yavo-data-application-stderr-freeze/1",
+  "source_commit": "528c9fdcb952f89816d4efed42df5f5dbb82681c",
+  "run_id": 47757786664,
+  "observations": "Exact stderr across six stage0/stage2 Debug/Release/checked-exit products for each applicable case; shared cases match on all covered platforms.",
+  "archives": {
+    "linux": {
+      "artifact_id": 16034962154,
+      "archive_sha256": "21d0087164596302ff3b0f199b7b72d73ae93f92412cfa06d8519a5a42ace4a4",
+      "bootstrap_receipt_sha256": "f92411dec79583b950b9b570f31db6acf22877ea2e7f4529e7d8372ef6ab625a"
+    },
+    "darwin": {
+      "artifact_id": 16034877849,
+      "archive_sha256": "45cfb6539c8d0a064c89711b259d68796d243aae36c1bb18278eec449aceaaaf",
+      "bootstrap_receipt_sha256": "6b9394e694816fbf04b67c5a8c521d88140f59c901cd185ffc542b487fc48d57"
+    },
+    "win32": {
+      "artifact_id": 16041348262,
+      "archive_sha256": "8607ee22051a2a18c7682cb20f6d8d6e4d7bc812fcde8eeb46db23d4b6013b8c",
+      "bootstrap_receipt_sha256": "bacb4b8970840b65ed5b3f2290cfe34b74624e0bfc61de7c51635424818efbd1"
+    }
+  },
+  "scenarios_by_stderr_sha256": {
+    "csv-check": {
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855": [
+        "header_only",
+        "header_lf",
+        "header_crlf",
+        "ordinary_table",
+        "no_final_newline",
+        "final_empty_field",
+        "empty_data_fields",
+        "one_blank_data_record",
+        "two_blank_data_records",
+        "quoted_comma",
+        "doubled_quote",
+        "literal_quote_field",
+        "quoted_empty_data",
+        "multiline_lf",
+        "multiline_crlf",
+        "preserved_header_newlines",
+        "mixed_line_endings",
+        "spaces_tabs_are_data",
+        "escaped_quote_header",
+        "case_normalization_distinct",
+        "unicode_whitespace_headers",
+        "bom_in_data",
+        "bom_inside_quoted_header",
+        "quoted_delimiters_header",
+        "opaque_large_numbers",
+        "explicit_stdin",
+        "separator_only_stdin",
+        "stdin_after_separator",
+        "help",
+        "file_input",
+        "unicode_space_path",
+        "dot_path",
+        "leading_dash_file",
+        "literal_dash_file",
+        "help_filename",
+        "absolute_path",
+        "control_filename",
+        "windows_separator",
+        "multiple_files",
+        "repeated_file",
+        "mixed_stdin_files"
+      ],
+      "1b61ff5dc9f3a1692b0314f1c0809610004638d89a942567df5ab49952cfe7af": [
+        "unknown_option",
+        "short_option",
+        "help_with_file",
+        "file_with_help",
+        "help_with_separator",
+        "duplicate_stdin",
+        "duplicate_stdin_after_separator",
+        "usage_before_missing_read",
+        "usage_before_csv"
+      ],
+      "681c073a0df990650b8a923e44ed505e13ab3ad8971089f066db5506e38184e2": [
+        "empty_input"
+      ],
+      "2d4711d77033be1809ff423d35ec63632bcae4e5a509658fb648139527c880c4": [
+        "blank_header",
+        "blank_crlf_header",
+        "quoted_empty_header",
+        "empty_first_header",
+        "empty_last_header"
+      ],
+      "75a270c05f270e4793c27a84bf29656e4fdedb96f6dafa171c96e91aeb42a845": [
+        "duplicate_header",
+        "decoded_duplicate_header",
+        "escaped_duplicate_header",
+        "multiline_duplicate_header",
+        "header_before_later_lexical"
+      ],
+      "dea4f5965211725612cf9deb872272d2766354497b3486961e2474e998bd1639": [
+        "too_few_fields",
+        "too_many_fields",
+        "blank_width",
+        "multiline_data_width",
+        "width_before_later_lexical"
+      ],
+      "2130b74b76339e5a4bcd1fab9bb7754a76f55de057a44d2e1521781f38f09a55": [
+        "multiline_header_width"
+      ],
+      "ba283bfaf5ade0171e3b404e93f9c876257b2911fd0c55361470d7b76498b42c": [
+        "quote_in_unquoted",
+        "utf8_byte_column"
+      ],
+      "18e97720c95681fbc7a0b8737ac4ec1dff4c6fb738c4f92f12280fed1433c44c": [
+        "quote_after_space"
+      ],
+      "9501a7b8e0aced4e4e0c9e809954bd1b368240c6723ba745c4c49f0179660970": [
+        "text_after_quote",
+        "space_after_quote",
+        "tab_after_quote",
+        "lexical_before_width"
+      ],
+      "392a5295cb19a38856482771fea3f2b21da4b3ca22fc3150482b31c095008469": [
+        "unterminated_quote"
+      ],
+      "bead5120489aa864586d25b9fdcd7ef9bc919dcc4d9e3954cb644bc4482ebc1c": [
+        "unterminated_escaped_quote"
+      ],
+      "e34baa50d44c52e9669a9ac61c1e9cc78a51fb14b509e55b9385c1ab021ae595": [
+        "unterminated_after_lf",
+        "unterminated_after_crlf"
+      ],
+      "7dfbbeba8e6aa6277a112f1bba3fd5ad515cfdcb5db9f3ca9e0efc88aa09a506": [
+        "bare_cr_header"
+      ],
+      "1a8b918de46b0cdfc664a94ed6f59242ad0b16da5dd54bed281216cd5659857f": [
+        "bare_cr_data"
+      ],
+      "99dc1eaad6b318632b2da4143f44d90e7f5178b276ac0c0157eb6fc496c1c3f4": [
+        "bare_cr_quoted"
+      ],
+      "ee212cb4681aeec226792b32e79de16c421e6cc71341d11d569868748c1d731b": [
+        "bare_cr_after_quote"
+      ],
+      "d8399c7bcd918b6f8d70cb5792a024ac7f5ffdf532d5b46f829da7e194c438b5": [
+        "initial_bom"
+      ],
+      "eeb0e200082a57ff58326a7dedd15a02bdb8ab2ea0c2fc6bea3f0128c1be602c": [
+        "utf8_after_closing_quote"
+      ],
+      "73eb76fd9f80bb879d6db5e199c5b0927907773c2d5d1145d1c81a6ae8d61251": [
+        "utf8_unclosed_eof"
+      ],
+      "338869fc03ac9e8c3adbcf379a8da8f93ac7ea2eada57cd650294f4a2d04dc76": [
+        "lexical_before_empty_header"
+      ],
+      "df342ba7e6b466393b9544bb8ed3a2016ccd3899b6b67d1c102534df0b9ff9a4": [
+        "lexical_before_duplicate_header"
+      ],
+      "a20e95f4bc7ed2a0146646e51fe9a0d5c14218a7e9a8ec054c584d82054ec345": [
+        "unquoted_control_00",
+        "unquoted_control_01",
+        "unquoted_control_02",
+        "unquoted_control_03",
+        "unquoted_control_04",
+        "unquoted_control_05",
+        "unquoted_control_06",
+        "unquoted_control_07",
+        "unquoted_control_08",
+        "unquoted_control_0b",
+        "unquoted_control_0c",
+        "unquoted_control_0e",
+        "unquoted_control_0f",
+        "unquoted_control_10",
+        "unquoted_control_11",
+        "unquoted_control_12",
+        "unquoted_control_13",
+        "unquoted_control_14",
+        "unquoted_control_15",
+        "unquoted_control_16",
+        "unquoted_control_17",
+        "unquoted_control_18",
+        "unquoted_control_19",
+        "unquoted_control_1a",
+        "unquoted_control_1b",
+        "unquoted_control_1c",
+        "unquoted_control_1d",
+        "unquoted_control_1e",
+        "unquoted_control_1f",
+        "unquoted_control_7f"
+      ],
+      "cb558d191e0dec970d141975fb7057cea6188642e3ad7b584975be071d3954b2": [
+        "quoted_control_00",
+        "quoted_control_0b",
+        "quoted_control_7f"
+      ],
+      "85f0e44cfe4fd2aa15809242e5ef9067445aaf1cc510cdf526e44833c69c7da9": [
+        "utf8_lead_ff",
+        "utf8_continuation",
+        "utf8_overlong",
+        "utf8_surrogate",
+        "utf8_too_large",
+        "utf8_truncated",
+        "utf8_before_header",
+        "utf8_before_format",
+        "stdin_read_error",
+        "all_or_nothing_stdin"
+      ],
+      "7c890f2715a0bac2ae3735c7f4ccfaa0585d6eca3e851ff93d776c5e7dee0263": [
+        "invalid_utf8_file"
+      ],
+      "a37e8789a3927488c718c37f4bb900f3eef6abe437fc76bad0d3af0a981a0a23": [
+        "missing_file",
+        "all_or_nothing_io",
+        "first_file_io_before_later_csv"
+      ],
+      "add4d97ed350646a7f0e642f0b303f0a397c339393c9a12c9faecad811e4e8bb": [
+        "directory_read"
+      ],
+      "b1c48aa2036343b6ac2cae561ea98f2be8c4cfe7dabcb05d111336b8d14c70e5": [
+        "empty_path"
+      ],
+      "4cc92e3ab27e9a01860b6f52b01c6161f3351ac7c8ede83e9b958e427003e766": [
+        "escaped_missing_path"
+      ],
+      "064076a53c414ac3a9f673077bb1cf618adfd2c5e29291409a839cee4c2fd893": [
+        "all_or_nothing_csv",
+        "first_file_csv_before_later_utf8"
+      ]
+    },
+    "dep-index": {
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855": [
+        "single_no_terminator",
+        "single_lf",
+        "single_crlf",
+        "mixed_line_endings",
+        "ascii_whitespace",
+        "tab_separator",
+        "blank_comment_prefix",
+        "unicode_comments",
+        "unicode_not_physical_newlines_in_comment",
+        "identifier_segments",
+        "bom_inside_later_comment",
+        "independent_ascii_order",
+        "reverse_operand_chain",
+        "diamond",
+        "new_ready_preempts_old_ready",
+        "use_order_not_build_order",
+        "adjacent_repeated_use",
+        "separated_repeated_use",
+        "direct_not_transitive_count",
+        "case_sensitive_modules",
+        "prefix_name_order",
+        "disconnected_global_ready_order",
+        "help_alone",
+        "separator_filename",
+        "help_filename",
+        "dash_filename_ignores_stdin",
+        "dot_relative_spelling",
+        "nested_space_unicode_path",
+        "absolute_operand_spelling",
+        "posix_tab_filename",
+        "posix_lf_filename",
+        "posix_cr_filename",
+        "posix_backslash_filename",
+        "windows_backslash_separator"
+      ],
+      "fd829e051719de00a394693d96e41692b84584d28ef0f306efe17b3e48891305": [
+        "empty_file",
+        "only_comments",
+        "only_ascii_whitespace",
+        "earlier_missing_module_before_later_syntax"
+      ],
+      "87853bcd25a5920188717a95ff952e99bbe8d4f1b185931e0a95ec49d6dd3129": [
+        "use_before_module"
+      ],
+      "f1805c202bad14390cc30b2c4f0d914c70da7a29c0e7231bc82dbd057e04c503": [
+        "second_module_same_name"
+      ],
+      "38ac0e2a5cc6fa89800174761ff27a2fe65bab50b2b1655c58ac6c2ca64bdf62": [
+        "second_module_different_name"
+      ],
+      "f323a3512ff3ab2d9418d9e7c1967361162829a07e04690338e5fbe746ae3c65": [
+        "unknown_word",
+        "uppercase_directive",
+        "nbsp_not_trimmed"
+      ],
+      "369353f1b45f94d3bd6402a09057d1be78b54e9d5b21c2b0e896a3960ce878f3": [
+        "missing_separator",
+        "missing_module_name",
+        "module_inline_comment",
+        "extra_token",
+        "name_digit_start",
+        "name_leading_dot",
+        "name_trailing_dot",
+        "name_empty_segment",
+        "name_segment_digit_start",
+        "name_hyphen",
+        "name_slash",
+        "name_unicode_letter",
+        "name_unicode_digit",
+        "nbsp_not_separator",
+        "earlier_syntax_before_later_read",
+        "earlier_syntax_before_later_control"
+      ],
+      "a1e8193657331c0e4773bb4ee877eb595512fe395c81ca7fbb260ff9e2b782cc": [
+        "missing_use_name",
+        "use_inline_comment",
+        "use_name_invalid"
+      ],
+      "2466114616b322424cdb576380d6b4c15a5da494939030a8ba80527a5320162f": [
+        "unknown_after_comment_crlf_line"
+      ],
+      "534ad21037a600f8a947de2633e7e64521cf797e12f24208139493d1bb2c074f": [
+        "initial_bom"
+      ],
+      "a48eb4dcce89673cc16fa8e12662dc366e52b9b903da124cbb4b257f5953c08a": [
+        "bare_cr_middle",
+        "double_cr_before_lf",
+        "vertical_tab_in_comment",
+        "formfeed_in_directive"
+      ],
+      "12893b8a4ba94665a6fa2285534be69360f6bb5aab774e6f1432e22ea6039458": [
+        "bare_cr_at_eof",
+        "nul_in_comment",
+        "escape_in_comment",
+        "del_in_comment"
+      ],
+      "281ed2a10a6c182cdc5513afd8618aed7fe87af1ceeb12b57479bc415001a350": [
+        "utf8_invalid_lead",
+        "utf8_overlong",
+        "utf8_surrogate",
+        "utf8_truncated",
+        "utf8_above_unicode_max",
+        "utf8_error_over_earlier_syntax"
+      ],
+      "007cf27b65bbf73b67c2d5e4373edf44df1683f7fb99df17e8611e1fe7691be1": [
+        "duplicate_later_declaration_line"
+      ],
+      "b50cab66d63a4209daec67c6b7c5698fe302adb62e9a1799441a07ba7f347fd0": [
+        "repeated_operand"
+      ],
+      "72877b1c42b83b457aa4b6b5a37e4b99fb71a40df8ece5db2f93d6668f8ddac0": [
+        "missing_operand_order",
+        "missing_before_cycle"
+      ],
+      "4f5babe3d94bc10c92266bf38b864fb54e89cbc69fc7d83ffac8df3c84317bd0": [
+        "missing_first_use_order",
+        "unlisted_file_does_not_resolve",
+        "module_identity_not_path"
+      ],
+      "9677d274b2ab64a7de7bb608a1d6ff76e3628e3a959638032dc5219caa97bdeb": [
+        "missing_repeated_use_first_line"
+      ],
+      "29e4cebb0afa53341566fda462dc2d4f2ac20562bcaa9773e6b78140aca9c0e7": [
+        "self_cycle",
+        "cycle_smallest_name_not_operand_order",
+        "cycle_downstream_smallest_selected"
+      ],
+      "1b85ee3deb2d78e34cc52d0d3b8eae2f4bc267b0721a9a0e3a041dc10b63bd90": [
+        "pair_cycle"
+      ],
+      "cbeb8377d8d3c676ce151a8399f630c62041680e6f49582f3356e7e527278780": [
+        "cycle_after_ready_emissions_no_stdout"
+      ],
+      "857a4c719790817def98b354249b9105fb1556e100f404f1d26f4e85449c5c89": [
+        "duplicate_before_missing",
+        "duplicate_before_cycle"
+      ],
+      "817a517f27a8522ca348adf042c08cf427c2dcd7f947c0988a6901099b9b86f2": [
+        "later_syntax_before_duplicate"
+      ],
+      "ec70b08c7dfe943531dc22f728d3c2993dcb7c783689b2747b493b1cd242a52d": [
+        "later_read_before_duplicate",
+        "earlier_read_before_later_syntax",
+        "later_read_before_missing",
+        "missing_file",
+        "read_error_suppresses_valid_prefix"
+      ],
+      "be7671ba7a921aeeaa2ad3626c9c4f69543b7b1cb60d80da823afd9547ca88e4": [
+        "later_syntax_before_missing"
+      ],
+      "9e82030a51f1b3fb24cd1357fbacfdbc32961ae99353c8d24fd0b5fa9e73b7d6": [
+        "no_operands",
+        "separator_without_operand"
+      ],
+      "b99b94605021608deaff70db941d0d4f84798f30293073b6e31631994b73fdbb": [
+        "help_with_operand",
+        "unknown_before_operand",
+        "unknown_after_unreadable_operand",
+        "bare_dash_is_option"
+      ],
+      "05bd3f60b0ba9a008a6a2d2b65ca797e2e0973e73d73ddf50b88a5a5b0c62e8a": [
+        "empty_operand"
+      ],
+      "482c372c732b7562f7429f8e03c80e1efc05ac861552f4fb38216131c15f46fc": [
+        "directory_operand"
+      ],
+      "c84dae0df797d21b482956b6c0c2aa9b59f8e247294fd34678c16436fada2b65": [
+        "first_of_multiple_missing"
+      ],
+      "4457406d3211b33325c51ef06269015f5504e84ef9e784ecda911f6b748dda40": [
+        "posix_escaped_read_diagnostic"
+      ],
+      "d393da68478935b78a7400d4635914b34ca8523e29eb7e64b1efa4e74b3ecf44": [
+        "posix_escaped_source_diagnostic"
+      ],
+      "91a76d0ecee34b7aaf0d986585525b88ae076c0e1d2f26683bcd338922b0809c": [
+        "alias_spelling_duplicate"
+      ]
+    }
+  }
+}

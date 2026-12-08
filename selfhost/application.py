@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import hashlib
 import importlib.util
+import json
 import os
 from pathlib import Path
 import shutil
@@ -19,6 +20,8 @@ import subprocess
 ROOT = Path(__file__).resolve().parents[1]
 APP = ROOT / "examples/test-summary"
 DRIVER = ROOT / "tools/ci/test_summary.py"
+STDERR_FREEZE = ROOT / "selfhost/tests/applications/test-summary-stderr.json"
+STDERR_FREEZE_SHA256 = "0be9c6cf44df0b569b587268018b241ecfae14800351e87737158f746f0a81df"
 
 
 def _digest(path):
@@ -29,11 +32,14 @@ def inputs():
     """Files whose bytes the check depends on, for the bootstrap's change guard."""
     files = [Path(__file__).resolve(), DRIVER, *sorted(APP.glob("*.yv")), APP / "SPEC.md",
              APP / "tests/cases.json", APP / "tests/oracle.py", APP / "tests/oracle-freeze.json"]
+    freeze = json.loads((APP / "tests/oracle-freeze.json").read_bytes())
+    files.extend(ROOT / name for name in freeze["real_logs"])
+    files.append(STDERR_FREEZE)
     return {str(path): _digest(path) for path in files}
 
 
-def _driver():
-    spec = importlib.util.spec_from_file_location("test_summary_driver", DRIVER)
+def _driver(path=DRIVER):
+    spec = importlib.util.spec_from_file_location(path.stem, path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
@@ -62,6 +68,24 @@ def check(selfhost, stage0, zig, directory, environment, frontend_environment, c
         record["error"] = "frozen oracle: " + str(error)
         return record
     record["oracle"] = {"status": oracle["status"], "scenarios": oracle["scenarios"]}
+    if stage0 is None:
+        if _digest(STDERR_FREEZE) != STDERR_FREEZE_SHA256:
+            raise ValueError("historical test-summary stderr freeze changed")
+        historical = json.loads(STDERR_FREEZE.read_bytes())["stderr_sha256"]
+        if historical.keys() != {case["id"] for case in cases}:
+            raise ValueError("historical stderr inventory differs from the frozen scenarios")
+
+        def scenario(case):
+            args, contents, wanted = driver.load_case(case)
+            local_files = {name: data for name, data in contents.items() if not Path(name).is_absolute()}
+            return args, local_files, None, wanted["exit"], driver.expected_stdout(wanted), wanted
+
+        def matches(case, err, wanted):
+            return driver.stderr_matches(err, wanted) and hashlib.sha256(err).hexdigest() == historical[case["id"]]
+
+        runner = _driver(ROOT / "selfhost/frozen_application.py")
+        return runner.check("test-summary", record, cases, APP / "main.yv", selfhost, zig, directory,
+                            environment, frontend_environment, cc_flags, exe, scenario, matches)
     directory.mkdir(parents=True)
     generated = directory / "test-summary.c"
     emitted, out, err = _run([selfhost, "emit-c", APP / "main.yv", "-o", generated], ROOT,

@@ -66,6 +66,21 @@ def check_receipt(path, tier="core"):
     return summary
 
 
+def check_applications(output, bootstrap_sha):
+    producer_bytes = (output / "receipt.json").read_bytes()
+    evidence = (output / "full-applications-verification.json").read_bytes()
+    producer, verified = json.loads(producer_bytes), json.loads(evidence)
+    producer_sha = hashlib.sha256(producer_bytes).hexdigest()
+    if (producer.get("schema") != "yavo-frozen-applications/1" or producer.get("status") != "passed"
+            or producer.get("reference_mode") != "frozen-fixtures" or producer.get("bootstrap_receipt_sha256") != bootstrap_sha
+            or verified.get("schema") != "yavo-frozen-applications-verification/1" or verified.get("status") != "passed"
+            or verified.get("bootstrap_receipt_sha256") != bootstrap_sha
+            or verified.get("application_receipt_sha256") != producer_sha):
+        raise ValueError("application verification does not match the completed frozen bootstrap and application receipts")
+    return {"application_receipt_sha256": producer_sha,
+            "application_verification_sha256": hashlib.sha256(evidence).hexdigest()}
+
+
 def prepare():
     base = dict(os.environ)
     path_key = next(key for key in base if key.upper() == "PATH")
@@ -90,7 +105,10 @@ def main():
     parser.add_argument("--require-no-stage0-source", action="store_true")
     parser.add_argument("--tier", choices=("core", "full-fixtures"), default="core",
                         help="expected bootstrap tier for the after check")
+    parser.add_argument("--application-output", type=Path, help="attest the verified frozen applications")
     args = parser.parse_args()
+    if args.application_output and (args.phase != "after" or args.tier != "full-fixtures"):
+        parser.error("--application-output requires after --tier full-fixtures")
     if args.phase == "prepare":
         prepare()
         return
@@ -101,6 +119,8 @@ def main():
     ci = ROOT / "compiler/target/ci"
     if args.phase == "after":
         evidence.update(check_receipt(ci / "selfhost/receipt.json", args.tier))
+        if args.application_output:
+            evidence.update(check_applications(args.application_output, evidence["receipt_sha256"]))
     evidence.update(phase=args.phase, host=platform.machine(), platform=sys.platform)
     ci.mkdir(parents=True, exist_ok=True)
     (ci / ("core-environment-" + args.phase + ".json")).write_text(

@@ -84,6 +84,27 @@ class CoreEnvironmentTests(unittest.TestCase):
                     core.inspect(root, {"PATH": str(root)})
                 path.unlink()
 
+    def test_application_proof_binds_both_receipts(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            output = Path(tmp)
+            app = {"schema": "yavo-frozen-applications/1", "status": "passed",
+                   "reference_mode": "frozen-fixtures", "bootstrap_receipt_sha256": "bootstrap"}
+            path = output / "receipt.json"
+            path.write_text(json.dumps(app), encoding="utf-8")
+            with self.assertRaises(FileNotFoundError):
+                core.check_applications(output, "bootstrap")
+            digest = hashlib.sha256(path.read_bytes()).hexdigest()
+            proof = {"schema": "yavo-frozen-applications-verification/1", "status": "passed",
+                     "bootstrap_receipt_sha256": "bootstrap", "application_receipt_sha256": digest}
+            witness = output / "full-applications-verification.json"
+            witness.write_text(json.dumps(proof), encoding="utf-8")
+            self.assertEqual(core.check_applications(output, "bootstrap")["application_receipt_sha256"], digest)
+            for changes in ({"status": "running"}, {"application_receipt_sha256": "other"},
+                            {"bootstrap_receipt_sha256": "other"}):
+                witness.write_text(json.dumps({**proof, **changes}), encoding="utf-8")
+                with self.assertRaisesRegex(ValueError, "does not match"):
+                    core.check_applications(output, "bootstrap")
+
     def test_live_receipt_cannot_attest_frozen_core(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "receipt.json"

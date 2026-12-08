@@ -139,6 +139,9 @@ def check(selfhost, stage0, zig, directory, environment, frontend_environment, c
                         "windows": sum(max(0, len(values) - size + 1) for _, size, values in parsed),
                         "manifest_sha256": _digest(MANIFEST), "source_sha256": SOURCE_SHA256}
     record["allocation_check"] = {"enabled": True, "scope": "Every scenario returns normally from main."}
+    if stage0 is None:
+        return runner.frozen_runner().check("sliding-median", record, cases, APP, selfhost, zig, directory,
+                                            environment, frontend_environment, cc_flags, exe)
     record["compiler"] = {"path": str(selfhost), "sha256": _digest(Path(selfhost))}
     build_environment = dict(environment, YAVO_ALLOC_CHECK="1", YAVO_NO_CACHE="1")
     directory.mkdir(parents=True)
