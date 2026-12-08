@@ -24,8 +24,16 @@
 
 960 个可执行用例分别验证三份生成 C 的字节和两种构建模式的运行结果。1,281 个拒绝或暂不支持用例逐阶段复核诊断，并对新输出、已有输出分别执行一次导出，共 5,124 次。通用读取器复验命令日志、产物和完整清单后，才能向入门指南等下游交付 stage1、stage2。Linux、Windows 和 macOS 均通过 2,241/2,241 条及 14/14 项辅助检查。[三平台交付回执](../compiler/validation/fullfixtures94-delivery-2026-12-08.json) · [分层与复跑命令](validation-tiers.md)
 
+## 第 36 批已迁移的七个自举应用
+
+七个应用现在共用完整冻结语义验收过的编译器。stage1 构建 `test-summary`，stage2 构建其余六个应用。每个平台按清单复验适用场景的输入、退出码、两路输出、编译阶段和真实产物。三个命令行应用的 324 个场景额外绑定第 33 批实时 Full 的 stderr 哈希，每个哈希均由该平台的参考和候选产物共同验证。[应用验收命令](validation-tiers.md) · [历史 Full](../compiler/validation/full92-delivery-2026-12-07.json)
+
+`csv-check`、`dep-index` 各保留两个独立 Release 构建以及使用退出清理检查的第三个场景产物。清理探针分别实测正常清理后的退出码 2 和故意遗漏清理后的退出码 102。常规 Debug、Release 和带清理检查的 Release 分别执行每个适用场景。[清理对照与重建复验](../selfhost/csv_frozen_application.py)
+
 ## 剩余迁移
 
-下一批优先迁移七个自举应用，用冻结的输入、退出码和两路输出替代应用所用的实时 Rust 参考，并保留各自适用的 Debug、Release、独立重建与退出清理检查。第 35 批已在无 Rust 的 Linux 检出中实跑候选程序和实际 stage2 的 GCC ASan/UBSan。独立应用、双前端应用插桩、P0、标准错误和 SHA-256 专项还使用 stage0。上述检查取得同等覆盖后，再切换原生 Full 的默认入口、将实时差分改为手动。
+下一批先迁移 `test-summary` 的独立交付门，保留正式 CLI 构建、Release A/B、退出清理和打包。另有 46 个 SHA-256 向量已有冻结答案及 Python hashlib 复核，其入口还要求 stage0、stage1、stage2 各产 Debug 和 Release。[独立应用入口](../tools/ci/test_summary.py) · [SHA-256 专项](../tools/ci/selfhost_digest.py)
+
+CSV 和依赖索引的独立交付门还观测同一目录下冷建、原样重建、注释修改三次的缓存结果，依次要求 miss、hit、miss。本批用当前 stage2 对真实 CSV 应用复测，冷建退出 0，未输出缓存轨迹。后两次均因保护已有输出而退出 3，原导出 C 的字节未变。迁移这两个门还需要处理缓存与已有输出保护的合同。标准错误、P0、双前端应用插桩及系统运行时插桩仍各自使用 stage0。[缓存验收入口](../tools/ci/csv_check.py) · [预检记录](../compiler/validation/fullapps95-delivery-2026-12-08.json)
 
 `compiler/tests` 中的 120 份 `.yv` 文件有 119 份属于冻结的 622 份原稿，另一份 `p0/errors_expression_loans.yv` 是 P0 借用诊断用例。`compiler/runtime/yavo_rt.h` 与 `compiler/toolchain.lock` 仍参与种子构建。归档按实际消费者逐项拆分。[原稿与额外对照](../compiler/validation/full92-delivery-2026-12-07.json)

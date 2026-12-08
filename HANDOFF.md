@@ -1,10 +1,10 @@
-# Yavo 交接文档（2026-12-08，阶段 B 第 35 批）
+# Yavo 交接文档（2026-12-08，阶段 B 第 36 批）
 
-第 35 批在 Linux、Windows、macOS 上用 C 种子和锁定 Zig 验收了全部 2,241 项语义夹具，各平台均未检出 Rust 源码。里程碑 Full 仍使用 stage0 验收应用及专项。下一批迁移七个自举应用。[本批回执](compiler/validation/fullfixtures94-delivery-2026-12-08.json) · [stage0 退役顺序](docs/full92-stage0-retirement.md)
+七个自举应用已在三平台用冻结预期验收。Linux 与 macOS 各运行 1,122 次，Windows 运行 1,104 次。完整语义夹具和这七个应用都能从 C 种子、锁定 Zig 起步。里程碑 Full 的独立应用及专项仍使用 stage0。[本批回执](compiler/validation/fullapps95-delivery-2026-12-08.json) · [stage0 退役顺序](docs/full92-stage0-retirement.md)
 
 **2026-12-02 路线调整（先读第36节）：** 目标是摆脱 Rust 依赖。不再等 selfhost 追平 stage0 全部语义才接替（原 SH-3），改为：C 种子 + 锁定 Zig 即可构建编译器（`python3 tools/seed/seed.py build`，见 selfhost/seed/README.md），Rust stage0 冻结为对照裁判，之后在 Yavo 里扩充语言。“比 Rust 便宜”不再是目标。下面第1、10节及 docs/sh3-roadmap.md 中的 SH-3 计划、批次编号和覆盖率目标仅作历史记录；决定见 docs/decisions.md 第十一节。
 
-最近的交付记录在第 72 节。里程碑 Full 的实时基线见第 70 节，无 Rust 的 Core 见第 69 节，路线决定见第 36 节。种子的构建与更新方法见 [seed/README.md](selfhost/seed/README.md)。
+最近的交付记录在第 73 节。完整冻结语义清单见第 72 节。里程碑 Full 的实时基线见第 70 节，无 Rust 的 Core 见第 69 节，路线决定见第 36 节。种子的构建与更新方法见 [seed/README.md](selfhost/seed/README.md)。
 
 ## 1. 一句话状态
 
@@ -1317,3 +1317,27 @@ Linux 的独立 GCC ASan/UBSan 通过 955/955 个程序（含 lexer），插桩�
 提交 `c12ee9c` 的 CI 有 10 项成功、4 项按策略跳过。12 份归档共核对 179,958 个外层 ZIP 成员和 40,764 个内层 TAR 成员。三份完整语义归档保留了原始命令、两路输出、生成的 C、可执行文件和检验输出保全的哨兵文件。[三平台 CI](https://github.com/msly/yavo/actions/runs/47977131953) · [按平台的回执与归档 SHA-256](compiler/validation/fullfixtures94-delivery-2026-12-08.json)
 
 按决定 35，下一批将七个自举应用接到冻结输入输出，保留各自的编译阶段、构建模式、独立重建和退出清理检查。独立应用、P0、标准错误和 SHA-256 的实时参考依赖列在[退役清单](docs/full92-stage0-retirement.md)。
+
+## 73. 阶段 B 第 36 批的七个冻结自举应用（2026-12-08）
+
+应用入口先复验全部 2,241 条语义用例和两代编译器，再复用原有应用规范与平台清单。上批七个应用在缺少 stage0 时全部失败。本批在 Linux、Windows、macOS 三个无 Rust 的检出中都能独立运行。[命令与归档说明](docs/validation-tiers.md)
+
+| 应用 | 编译阶段 | Linux、macOS 各自适用 / 场景数 | Windows 适用 / 场景数 | 实跑次数（每个 POSIX 平台 / Windows） |
+| --- | --- | ---: | ---: | ---: |
+| `test-summary` | stage1 | 71 / 72 | 71 / 72 | 142 / 142 |
+| `unit-conversion` | stage2 | 20 / 20 | 20 / 20 | 40 / 40 |
+| `text-diff` | stage2 | 35 / 35 | 35 / 35 | 70 / 70 |
+| `sliding-median` | stage2 | 28 / 28 | 28 / 28 | 56 / 56 |
+| `atomic-ledger` | stage2 | 32 / 32 | 32 / 32 | 64 / 64 |
+| `csv-check` | stage2 | 138 / 139 | 137 / 139 | 414 / 411 |
+| `dep-index` | stage2 | 112 / 113 | 107 / 113 | 336 / 321 |
+
+每个适用场景运行 Debug 和 Release。`csv-check`、`dep-index` 各多跑一份带退出清理检查的 Release，并从两个独立目录和空缓存重建 Release，核对两份生成 C 及二进制。清理正负对照另外运行。对于规格只约束错误码、路径等字段的三个应用，验收再逐例检查整段 stderr 的 SHA-256，取自上次实时 Full 的三平台实测。只提供普通 Core 回执、漏跑 Release、替换产物或修改文件后维持相同退出码的反例均被拒收。[独立回执复验](tools/ci/full_application_receipt.py)
+
+首轮的 macOS 常规 Core 在等待托管机器 15 分钟后被取消，执行步骤为 0。同时复核 CI 选例规则，发现 76 份已绑定文件中有 13 份单独改动时不会触发应用验收，其中包括 6 份 Markdown 规格。修订 `da08664` 补全触发规则，并逐项验证所有绑定文件。[首轮未获分配的作业](https://github.com/msly/yavo/actions/runs/48031299892/job/147356944828)
+
+第二轮在 Linux 和 Windows 通过，三个 macOS 作业均因机器容量取消，实际执行步骤为零。提交 `eeafcc0` 将同一轮的三个 macOS 15 arm64 作业排队。最终三个作业分别获分配独立机器并依次完成。[第二轮 CI](https://github.com/msly/yavo/actions/runs/48037298911)
+
+验收提交 `eeafcc0` 在三平台通过 2,241/2,241 条完整语义、14/14 项辅助检查及上述七项应用。原生 Core 和独立 Rust 作业各为 88/88。独立 Linux 检出另对应用实现提交 `83fcb5d` 运行旧版实时比较路径，436 个适用场景共 2,244 次应用执行全部通过。CI 共 10 项成功、4 项按策略跳过。15 份归档共复核 193,911 个外层 ZIP 成员、40,764 个内层 TAR 成员。[三平台 CI](https://github.com/msly/yavo/actions/runs/48045750244) · [交付记录及原始归档 SHA-256](compiler/validation/fullapps95-delivery-2026-12-08.json)
+
+下一批先迁移独立 `test-summary` 交付门。独立 CSV 和依赖索引门要求在同一目录观测三次缓存结果，本批用实际 stage2 对 CSV 的预检记录了现有输出保护的影响。[剩余工作与预检](docs/full92-stage0-retirement.md)
