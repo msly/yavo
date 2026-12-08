@@ -21,6 +21,8 @@ import sys
 import tempfile
 
 sys.dont_write_bytecode = True
+import selfhost_driver as driver
+
 ROOT = Path(__file__).resolve().parents[2]
 SELFHOST = ROOT / "selfhost"
 COMPILER = ROOT / "compiler"
@@ -50,6 +52,12 @@ def load_inputs(receipt_path):
             or receipt.get("status") != "passed" or receipt.get("failed") != 0
             or receipt.get("checks_failed") != 0):
         raise ValueError("a successful complete selfhost bootstrap receipt is required")
+    mode = driver.reference_mode(receipt)
+    bound = {}
+    if mode == "frozen-fixtures":
+        if receipt.get("validation_tier") != "full-fixtures":
+            raise ValueError("selfhost sanitizers require the complete semantic inventory")
+        driver.bootstrap_drivers(receipt_path, bound)
     checks = {row["id"]: row for row in receipt["checks"]}
     if checks.get("inputs_unchanged_during_run", {}).get("passed") is not True:
         raise ValueError("bootstrap did not verify stable inputs")
@@ -61,7 +69,6 @@ def load_inputs(receipt_path):
         raise ValueError("bootstrap case identities or complete results do not match the manifest")
     inputs = receipt["inputs"]
     work = contained(Path(receipt["work"]), COMPILER / "target")
-    bound = {}
 
     def bind(path, wanted, label):
         path = path.resolve()
@@ -79,7 +86,10 @@ def load_inputs(receipt_path):
     bind(SELFHOST / "tests/cases.json", inputs["manifest_sha256"], "fixture manifest")
     runtime = bind(COMPILER / "runtime/yavo_rt.h", inputs["runtime_sha256"], "runtime")
     bind(COMPILER / "toolchain.lock", inputs["toolchain_lock_sha256"], "toolchain lock")
-    for key in ("stage0", "zig", "subset_compiler"):
+    executables = ["zig", "subset_compiler"]
+    if mode == "live-stage0":
+        executables.append("stage0")
+    for key in executables:
         item = inputs[key]
         path = Path(item["path"])
         if key == "subset_compiler":
@@ -149,11 +159,11 @@ def load_inputs(receipt_path):
         for key in ("environment", "isolated_cwd"):
             if key in case:
                 program[key] = case[key]
-        # The manifest's execution requirements must have been applied to
-        # both compilers in both modes before this independent run is accepted.
+        # Verify the environment and working directory for every qualified producer.
         if "environment" in case or case.get("isolated_cwd", False):
+            products = ("reference", "candidate") if "stage0" in inputs else ("candidate",)
             for mode in row["modes"]:
-                for producer in ("reference", "candidate"):
+                for producer in products:
                     executed = mode[producer + "_run"]
                     if "environment" in case and executed.get("fixture_environment") != case["environment"]:
                         raise ValueError("bootstrap fixture environment mismatch: " + case["id"])
@@ -268,8 +278,10 @@ def main():
             "path": str(args.bootstrap_receipt.resolve()),
             "sha256": BOOTSTRAP.digest(args.bootstrap_receipt)},
             "bound_files": bound, "frontend": bootstrap["inputs"]["subset_compiler"],
-            "stage0": bootstrap["inputs"]["stage0"], "runtime_sha256": BOOTSTRAP.digest(runtime)},
+            "reference_mode": driver.reference_mode(bootstrap), "runtime_sha256": BOOTSTRAP.digest(runtime)},
             input_identity_verified=True)
+        if "stage0" in bootstrap["inputs"]:
+            report["inputs"]["stage0"] = bootstrap["inputs"]["stage0"]
         save()
         cc = shutil.which("gcc")
         if cc is None:

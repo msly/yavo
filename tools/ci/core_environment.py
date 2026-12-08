@@ -41,17 +41,29 @@ def inspect(root, environment, *, require_source_free=False):
     return {"stage0_source_tree_present": source_present, "command_lookup": found, "stage0_paths_checked": [str(p.relative_to(root)) for p in candidates]}
 
 
-def check_receipt(path):
+def check_receipt(path, tier="core"):
     raw = path.read_bytes()
     receipt = json.loads(raw)
-    if (receipt["status"] != "passed" or receipt["validation_tier"] != "core" or
+    if (receipt["status"] != "passed" or receipt["validation_tier"] != tier or
             receipt.get("reference_mode") != "frozen-fixtures" or "stage0" in receipt["inputs"]):
-        raise ValueError("expected a successful frozen-fixture Core receipt without a stage0 input")
+        raise ValueError(f"expected a successful {tier} receipt using frozen fixtures without a stage0 input")
     ids = sorted(case["id"] for case in receipt["cases"])
     selection = hashlib.sha256("\n".join(ids).encode("utf-8")).hexdigest()
-    return {"reference_mode": receipt["reference_mode"], "receipt_sha256": hashlib.sha256(raw).hexdigest(),
-            "case_ids_sha256": selection, "cases_passed": receipt["passed"], "cases_total": receipt["total"],
-            "checks_passed": receipt["checks_passed"]}
+    summary = {"validation_tier": tier, "reference_mode": receipt["reference_mode"],
+               "receipt_sha256": hashlib.sha256(raw).hexdigest(), "case_ids_sha256": selection,
+               "cases_passed": receipt["passed"], "cases_total": receipt["total"],
+               "checks_passed": receipt["checks_passed"]}
+    if tier == "full-fixtures":
+        evidence = (path.parent / "full-fixtures-verification.json").read_bytes()
+        verified = json.loads(evidence)
+        if (verified.get("schema") != "yavo-full-fixtures-verification/1"
+                or verified.get("status") != "passed"
+                or verified.get("bootstrap_receipt_sha256") != summary["receipt_sha256"]
+                or verified.get("manifest_sha256") != receipt["inputs"]["manifest_sha256"]
+                or verified.get("cases") != receipt["total"]):
+            raise ValueError("complete semantic verification does not match this bootstrap")
+        summary["full_fixtures_verification_sha256"] = hashlib.sha256(evidence).hexdigest()
+    return summary
 
 
 def prepare():
@@ -76,6 +88,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("phase", choices=("prepare", "before", "after"))
     parser.add_argument("--require-no-stage0-source", action="store_true")
+    parser.add_argument("--tier", choices=("core", "full-fixtures"), default="core",
+                        help="expected bootstrap tier for the after check")
     args = parser.parse_args()
     if args.phase == "prepare":
         prepare()
@@ -86,7 +100,7 @@ def main():
     evidence = inspect(ROOT, os.environ, require_source_free=args.require_no_stage0_source)
     ci = ROOT / "compiler/target/ci"
     if args.phase == "after":
-        evidence.update(check_receipt(ci / "selfhost/receipt.json"))
+        evidence.update(check_receipt(ci / "selfhost/receipt.json", args.tier))
     evidence.update(phase=args.phase, host=platform.machine(), platform=sys.platform)
     ci.mkdir(parents=True, exist_ok=True)
     (ci / ("core-environment-" + args.phase + ".json")).write_text(

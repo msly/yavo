@@ -25,6 +25,8 @@ def main():
     if producer.reference_mode(receipt) == "frozen-fixtures":
         if args.analyzer is not None:
             parser.error("--analyzer requires a live reference bootstrap")
+        if receipt.get("validation_tier") == "full-fixtures":
+            producer.bootstrap_drivers(args.bootstrap_output, {})
         if producer.digest(compiler) != receipt["stages"]["stage2_sha256"]:
             raise ValueError("corpus sweep requires the bootstrap's actual stage2")
         result = subprocess.call([sys.executable, str(ROOT / "selfhost/frozen_core.py"),

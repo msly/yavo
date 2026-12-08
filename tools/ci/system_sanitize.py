@@ -12,6 +12,7 @@ import tempfile
 sys.dont_write_bytecode = True
 import csv_sanitize as sanitizer
 import csv_support as support
+import selfhost_driver as driver
 
 SYSTEM_CASES = {
     "system49_env", "system49_temp", "system49_process_failure",
@@ -120,7 +121,7 @@ def main():
         if bootstrap_path.is_dir():
             bootstrap_path /= "receipt.json"
         bootstrap = json.loads(bootstrap_path.read_bytes())
-        stage0 = Path(bootstrap["inputs"]["stage0"]["path"]).resolve()
+        stage0 = Path(driver.live_reference(bootstrap, "system runtime differential sanitizers")["path"]).resolve()
         report["stage0"] = bind(stage0)
         stage2, report["stage2"] = sanitizer.stage2_from_bootstrap(bootstrap_path, bound, stage0)
         probe = support.ROOT / "tools/ci/system_runtime_probe.c"

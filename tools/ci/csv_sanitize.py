@@ -8,6 +8,7 @@ import shutil
 import sys
 
 import csv_support as support
+import selfhost_driver as driver
 
 APP_LABEL = "CSV"
 BASENAME = "yavo-csv-check"
@@ -89,7 +90,7 @@ def stage2_from_bootstrap(output, bound, stage0):
         if checks.get(name, {}).get("passed") is not True:
             raise ValueError("bootstrap lacks required check: " + name)
     inputs = receipt["inputs"]
-    if inputs["stage0"]["sha256"] != support.digest(stage0):
+    if driver.live_reference(receipt, "two-producer application sanitizers")["sha256"] != support.digest(stage0):
         raise ValueError("bootstrap and native application stage0 identities differ")
     for key, path in (
             ("runtime_sha256", support.ROOT / "compiler/runtime/yavo_rt.h"),

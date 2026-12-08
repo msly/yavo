@@ -86,18 +86,28 @@ def reference_mode(receipt):
     # Earlier receipts always bound a live reference executable.
     mode = receipt.get("reference_mode", "live-stage0")
     has_stage0 = "stage0" in receipt["inputs"]
-    if mode == "live-stage0" and has_stage0:
+    tier = receipt.get("validation_tier")
+    if mode == "live-stage0" and has_stage0 and tier in (None, "core", "full"):
         return mode
-    if mode == "frozen-fixtures" and not has_stage0 and receipt.get("validation_tier") == "core":
+    if mode == "frozen-fixtures" and not has_stage0 and tier in ("core", "full-fixtures"):
         return mode
     raise ValueError("inconsistent bootstrap reference mode and inputs")
+
+
+def live_reference(receipt, purpose):
+    if reference_mode(receipt) != "live-stage0":
+        raise ValueError(purpose + " requires a live Rust stage0")
+    return receipt["inputs"]["stage0"]
 
 
 def bootstrap_drivers(path, bound):
     receipt_path = path.resolve()
     if receipt_path.is_dir():
         receipt_path /= "receipt.json"
-    receipt = json.loads(receipt_path.read_bytes())
+    receipt_bytes = receipt_path.read_bytes()
+    receipt_sha256 = hashlib.sha256(receipt_bytes).hexdigest()
+    receipt = json.loads(receipt_bytes)
+    del receipt_bytes
     if (receipt.get("schema") != "yavo-selfhost-bootstrap/1" or receipt.get("status") != "passed"
             or receipt.get("failed") != 0 or receipt.get("checks_failed") != 0
             or receipt.get("self_hosted") is not True
@@ -141,13 +151,19 @@ def bootstrap_drivers(path, bound):
         raise ValueError("actual final stage2 differs from bootstrap")
     if digest(fixed_c) != receipt["stages"]["stage2_c"]["sha256"]:
         raise ValueError("fixed-point C differs from bootstrap")
-    bind(bound, receipt_path)
+    if bind(bound, receipt_path)["sha256"] != receipt_sha256:
+        raise ValueError("bootstrap receipt changed while reading its producers")
     bind(bound, stage2)
     bind(bound, fixed_c)
-    return [("stage1", Path(inputs["subset_compiler"]["path"])), ("stage2", stage2)], {
-        "receipt": str(receipt_path), "receipt_sha256": digest(receipt_path),
+    drivers = [("stage1", Path(inputs["subset_compiler"]["path"])), ("stage2", stage2)]
+    qualification = {
+        "receipt": str(receipt_path), "receipt_sha256": receipt_sha256,
         "bundle": bundle, "fixed_c": str(fixed_c), "zig": inputs["zig"], "reference_mode": mode,
     }
+    if receipt.get("validation_tier") == "full-fixtures":
+        import full_fixture_receipt
+        qualification["full_fixtures"] = full_fixture_receipt.verify(receipt, work, [p for _, p in drivers])
+    return drivers, qualification
 
 
 def frozen_inputs(bound):

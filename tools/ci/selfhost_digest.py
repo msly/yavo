@@ -43,6 +43,7 @@ def complete_producer(path, bound):
     if path.is_dir():
         path /= "receipt.json"
     receipt = json.loads(path.read_bytes())
+    reference = producer.live_reference(receipt, "SHA-256 reference vectors")
     parts = receipt.get("inputs", {}).get("compiler_bundle", {}).get("parts", [])
     require(len(parts) == len(COMPILER_PARTS) and {part["file"] for part in parts} == COMPILER_PARTS,
             "digest acceptance requires the complete compiler bundle")
@@ -62,7 +63,7 @@ def complete_producer(path, bound):
             "bootstrap did not pass the complete current case inventory")
     producer.bind(bound, manifest_path)
     producer.bind(bound, ROOT / "selfhost/bootstrap.py")
-    stage0 = Path(receipt["inputs"]["stage0"]["path"]).resolve()
+    stage0 = Path(reference["path"]).resolve()
     zig = Path(receipt["inputs"]["zig"]["path"]).resolve()
     compilers = [("stage0", stage0)] + [(name, binary.resolve()) for name, binary in drivers]
     require([name for name, _ in compilers] == ["stage0", "stage1", "stage2"],

@@ -92,6 +92,23 @@ class CoreEnvironmentTests(unittest.TestCase):
                        "passed": 2, "total": 2, "checks_passed": 1, "cases": [{"id": "a"}, {"id": "b"}]}
             path.write_text(json.dumps(receipt), encoding="utf-8")
             core.check_receipt(path)
+            with self.assertRaises(ValueError):
+                core.check_receipt(path, "full-fixtures")
+            frozen = {**receipt, "validation_tier": "full-fixtures", "inputs": {"manifest_sha256": "fixture hash"}}
+            path.write_text(json.dumps(frozen), encoding="utf-8")
+            with self.assertRaises(FileNotFoundError):
+                core.check_receipt(path, "full-fixtures")
+            proof = {"schema": "yavo-full-fixtures-verification/1", "status": "passed", "cases": 2,
+                     "manifest_sha256": "fixture hash", "bootstrap_receipt_sha256": "other receipt"}
+            verification = path.parent / "full-fixtures-verification.json"
+            verification.write_text(json.dumps(proof), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "does not match"):
+                core.check_receipt(path, "full-fixtures")
+            proof["bootstrap_receipt_sha256"] = hashlib.sha256(path.read_bytes()).hexdigest()
+            verification.write_text(json.dumps(proof), encoding="utf-8")
+            self.assertEqual(core.check_receipt(path, "full-fixtures")["validation_tier"], "full-fixtures")
+            with self.assertRaises(ValueError):
+                core.check_receipt(path)
             for changes in ({"inputs": {"stage0": {}}}, {"reference_mode": "live-stage0"}, {"status": "failed"}):
                 path.write_text(json.dumps({**receipt, **changes}), encoding="utf-8")
                 with self.assertRaises(ValueError):

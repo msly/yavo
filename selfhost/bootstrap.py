@@ -6,9 +6,10 @@ files to stage1; no Rust runs in this chain. stage1 compiles the same files to
 stage2 C, stage2 compiles them again to stage3 C, and the two generated C files must
 be byte-identical. Python only copies the listed source files into the run
 directory and orchestrates commands; module loading, parsing, checking and C
-generation happen in the Yavo binaries. Core validates the resulting compilers
-against the committed fixture expectations. Full, or an explicit --stage0, also
-compares against the frozen Rust reference compiler.
+generation happen in the Yavo binaries. Core checks selected fixtures. The
+full-fixtures tier checks the entire semantic manifest against its committed
+expectations using the seed and Zig. Full also runs the applications and live
+Rust comparisons; an explicit --stage0 enables those comparisons in Core.
 """
 from __future__ import annotations
 
@@ -48,6 +49,13 @@ COMPILER_PARTS = ["digest.yv", "support.yv", "lexer.yv", "model.yv", "parser.yv"
 LEXER_UNIT_PARTS = ["digest.yv", "support.yv", "lexer.yv", "lexer_test.yv"]
 COMPILER_ENTRY = "main.yv"
 LEXER_UNIT_ENTRY = "lexer_test.yv"
+APPLICATION_INPUTS = {"application": "application",
+                      "unit_conversion_application": "conversion_application",
+                      "text_diff_application": "diff_application",
+                      "sliding_median_application": "median_application",
+                      "atomic_ledger_application": "ledger_application",
+                      "csv_check_application": "csv_application",
+                      "dep_index_application": "dep_application"}
 CC_FLAGS = {"debug": ["-std=c17", "-fno-strict-aliasing", "-DYV_ALLOC_CHECK", "-O0", "-g"],
             "release": ["-std=c17", "-fno-strict-aliasing", "-DYV_ALLOC_CHECK", "-O2", "-s"]}
 
@@ -133,6 +141,23 @@ def fixture_execution_matches(case, result):
                 and panic[1].decode("ascii") == case["panic"])
     return (result["record"]["exit_code"] == 0
             and result["stderr"] == case.get("stderr", "").encode("utf-8"))
+
+
+def rejected_output_guards(case, compiler, source, new_target, existing_target, label, command):
+    def attempt(which, target):
+        return command(label + "-reject-" + which, [compiler, "emit-c", source, "-o", target],
+                       frontend=True, timeout=15)
+
+    emitted = attempt("new", new_target)
+    no_new_file = not os.path.lexists(new_target)
+    sentinel = b"existing output must survive a rejected input\n"
+    existing_target.write_bytes(sentinel)
+    preserved = attempt("existing", existing_target)
+    intact = existing_target.is_file() and not existing_target.is_symlink() and existing_target.read_bytes() == sentinel
+    evidence = {"emit_rejected_new": emitted["record"], "emit_rejected_existing": preserved["record"],
+                "no_output_created": no_new_file, "existing_output_preserved": intact}
+    passed = no_new_file and intact and fixture_check_matches(case, emitted) and fixture_check_matches(case, preserved)
+    return evidence, passed
 
 
 def run_fixture_mode(case, mode, source, c_file, directory, stage0, zig, command):
@@ -290,6 +315,16 @@ def prefix_path(case):
     return source
 
 
+def fixture_modules(cases, tier):
+    tests = SELFHOST / "tests"
+    if tier != "full-fixtures":
+        return set((tests / "modules").rglob("*.yv"))
+    # Imports resolve relative to each entry, including outside tests/modules.
+    # Bind potential helper files independently of the compiler's import parser.
+    entries = {tests / case["file"] for case in cases}
+    return set(tests.rglob("*.yv")) - entries
+
+
 def validate_cases(manifest_bytes=None):
     if manifest_bytes is None:
         manifest_bytes = (SELFHOST / "tests/cases.json").read_bytes()
@@ -335,10 +370,13 @@ def main():
                         help="start from this existing Yavo compiler instead of building the committed C seed "
                              "(recovery when the runtime header no longer compiles the seed)")
     parser.add_argument("--output", type=Path, default=COMPILER / "target/ci/selfhost")
-    parser.add_argument("--tier", choices=("core", "full"), default="core",
-                        help="core fixed point and selected/changed cases; full adds every case and application")
+    parser.add_argument("--tier", choices=("core", "full-fixtures", "full"), default="core",
+                        help="core selects changed and essential cases; full-fixtures checks every semantic case "
+                             "using only the seed and Zig; full adds live Rust comparisons and the applications")
     parser.add_argument("--baseline", help="core case-selection Git baseline; defaults to validation-policy.json")
     args = parser.parse_args()
+    if args.tier == "full-fixtures" and (args.stage0 is not None or args.seed_compiler is not None):
+        parser.error("full-fixtures builds the committed seed and cannot take --stage0 or --seed-compiler")
     output = args.output.resolve()
     output.mkdir(parents=True, exist_ok=True)
     work = Path(tempfile.mkdtemp(prefix="run-", dir=output))
@@ -399,22 +437,17 @@ def main():
             "yavo_sources": {str(path.relative_to(ROOT)): digest(path)
                              for path in sorted(SELFHOST.glob("*.yv"))},
             "fixtures": {case["file"]: digest(SELFHOST / "tests" / case["file"]) for case in cases},
-            # Module fixtures load sibling files that are not entries of their own.
             "fixture_modules": {str(path.relative_to(SELFHOST / "tests")): digest(path)
-                                for path in sorted((SELFHOST / "tests" / "modules").rglob("*.yv"))},
+                                for path in sorted(fixture_modules(cases, args.tier))},
             "examples": {case["example"]: digest(SELFHOST / "examples" / case["example"])
                          for case in cases if "example" in case},
             "source_prefixes": {case["source_prefix"]: digest(prefix_path(case))
                                 for case in cases if "source_prefix" in case},
             "assembled_sources": {},
-            "application": application_module().inputs(),
-            "unit_conversion_application": application_module("conversion_application").inputs(),
-            "text_diff_application": application_module("diff_application").inputs(),
-            "sliding_median_application": application_module("median_application").inputs(),
-            "atomic_ledger_application": application_module("ledger_application").inputs(),
-            "csv_check_application": application_module("csv_application").inputs(),
-            "dep_index_application": application_module("dep_application").inputs(),
         }
+        if args.tier != "full-fixtures":
+            for key, module in APPLICATION_INPUTS.items():
+                report["inputs"][key] = application_module(module).inputs()
         if stage0 is not None:
             report["inputs"]["stage0"] = {"path": str(stage0), "sha256": digest(stage0)}
         embedded = command("embedded-runtime-freshness", [sys.executable, SELFHOST / "embed_runtime.py", "--check"])
@@ -608,21 +641,18 @@ def main():
                                  and again["stdout"] == checked["stdout"] and again["stderr"] == checked["stderr"])
                 item["stage2_check"] = again["record"]
             if kind in ("reject", "unsupported", "shared_unsupported"):
-                diagnostic_codes = codes(checked)
-                target = directory / "rejected.c"
-                emitted = command(name + "-reject-new", [binary, "emit-c", source, "-o", target],
-                                  frontend=True, timeout=15)
-                no_new_file = not target.exists()
-                sentinel = b"existing output must survive a rejected input\n"
-                target.write_bytes(sentinel)
-                preserved = command(name + "-reject-existing", [binary, "emit-c", source, "-o", target],
-                                    frontend=True, timeout=15)
-                item.update(observed_diagnostics=diagnostic_codes,
-                            emit_rejected_new=emitted["record"], emit_rejected_existing=preserved["record"],
-                            no_output_created=no_new_file, existing_output_preserved=target.read_bytes() == sentinel)
-                item["passed"] = (stage2_agrees and reference_matches and check_matches
-                                  and fixture_check_matches(case, emitted) and fixture_check_matches(case, preserved)
-                                  and no_new_file and target.read_bytes() == sentinel)
+                item["observed_diagnostics"] = codes(checked)
+                existing = directory / "rejected.c"
+                new = directory / "rejected-new.c" if args.tier == "full-fixtures" else existing
+                guards, protected = rejected_output_guards(case, binary, source, new, existing, name, command)
+                item.update(guards)
+                if args.tier == "full-fixtures" and stage2 is not None:
+                    stage2_guards, stage2_protected = rejected_output_guards(
+                        case, stage2, source, directory / "stage2-rejected-new.c", directory / "stage2-rejected.c",
+                        name + "-stage2", command)
+                    item["stage2_rejection"] = stage2_guards
+                    protected = protected and stage2_protected
+                item["passed"] = stage2_agrees and reference_matches and check_matches and protected
             else:
                 c_file, repeated = directory / "program.c", directory / "repeat.c"
                 emit = command(name + "-emit", [binary, "emit-c", source, "-o", c_file],
@@ -643,6 +673,9 @@ def main():
                             deterministic_c=deterministic, modes=[])
                 if c_file.exists():
                     item["generated_c_sha256"] = digest(c_file)
+                if args.tier == "full-fixtures" and deterministic:
+                    item["repeat_c_sha256"] = digest(repeated)
+                    item["stage2_c_sha256"] = digest(stage2_file)
                 if reference_matches and check_matches and deterministic:
                     for mode in ("debug", "release"):
                         item["modes"].append(run_fixture_mode(case, mode, source, c_file, directory,
@@ -775,20 +808,18 @@ def main():
             **{str(SELFHOST / "examples" / name): value for name, value in report["inputs"]["examples"].items()},
             **{str(SELFHOST / name): value for name, value in report["inputs"]["source_prefixes"].items()},
             **report["inputs"]["assembled_sources"],
-            **report["inputs"]["application"],
-            **report["inputs"]["unit_conversion_application"],
-            **report["inputs"]["text_diff_application"],
-            **report["inputs"]["sliding_median_application"],
-            **report["inputs"]["atomic_ledger_application"],
-            **report["inputs"]["csv_check_application"],
-            **report["inputs"]["dep_index_application"],
         }
+        for key in APPLICATION_INPUTS:
+            bound_paths.update(report["inputs"].get(key, {}))
         if stage0 is not None:
             bound_paths[str(stage0)] = report["inputs"]["stage0"]["sha256"]
         changed = [name for name, expected in bound_paths.items()
                    if not Path(name).is_file() or digest(Path(name)) != expected]
         current_yavo_sources = {str(path.relative_to(ROOT)) for path in SELFHOST.glob("*.yv")}
         changed.extend(sorted(current_yavo_sources.symmetric_difference(report["inputs"]["yavo_sources"])))
+        if args.tier == "full-fixtures":
+            current_modules = {str(path.relative_to(SELFHOST / "tests")) for path in fixture_modules(cases, args.tier)}
+            changed.extend(sorted(current_modules.symmetric_difference(report["inputs"]["fixture_modules"])))
         check("inputs_unchanged_during_run", not changed, changed=changed)
         report["case_counts"] = dict(Counter(case["kind"] for case in report["cases"]))
         report["passed"] = sum(case["passed"] for case in report["cases"])

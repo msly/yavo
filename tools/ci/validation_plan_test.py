@@ -85,6 +85,17 @@ class TierTests(unittest.TestCase):
         return {"schema": "yavo-validation-policy/1", "batch": 52, "full_every_batches": 5,
                 "milestone": False, "baseline_commit": "test-baseline", **changes}
 
+    def test_complete_semantics_only_on_request_gate_changes_or_full(self):
+        for request, changed, milestone, tier, complete in (
+                ("auto", False, False, "core", False),
+                ("core", True, False, "core", True),
+                ("full-fixtures", False, False, "core", True),
+                ("full-fixtures", False, True, "full", True),
+                ("full", False, False, "full", True)):
+            with self.subTest(request=request, change=changed, milestone=milestone):
+                result = plan.resolve(self.policy(milestone=milestone), request, fixture_changes=changed)
+                self.assertEqual((result["tier"], result["full_fixtures"]), (tier, complete))
+
     def test_cadence_milestone_and_release_cannot_be_downgraded(self):
         scenarios = [(self.policy(batch=55), "", "batch cadence"),
                      (self.policy(milestone=True), "", "declared milestone"),
