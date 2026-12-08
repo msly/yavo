@@ -5,6 +5,7 @@
 | 层级 | 触发 | 必跑项目 | 不计作本层通过的项目 |
 | --- | --- | --- | --- |
 | Core | 每批、本机及 Linux/Windows/macOS 原生 CI | C 种子构建 stage1→2→3，两代 C 与二进制固定点，lexer，核心及新增、变更用例，stage1 和 stage2 各跑入门指南 12 项，622 份原稿的冻结分类，输入完整性，自编译耗时、RSS 及产物大小 | 六产物应用矩阵、独立 sanitizer、全量 Rust、归档成员审计 |
+| full-fixtures | 三平台 Seed 作业在里程碑 Full、手动选择或完整语义验收代码变更时加跑 | 无 Rust 的完整语义清单、两代拒绝导出保护、原始命令与产物复验、两代入门指南 | 应用矩阵、独立插桩、实时 Rust 差分 |
 | Full | 第 55、60、65…批；版本 tag；手动 `tier=full`；策略中 `milestone=true` | Core 全部；所有语义用例/应用；三前端×两模式；独立 ASan/UBSan；原 SHA256 专项；完整诊断/驱动门；原生回归；归档与身份复核 | Windows/macOS 尚未移植的 Rust 套件及平台不适用场景仍单列 |
 
 手动 `core` 不能覆盖批次周期、tag 或 milestone 的 Full 要求。所有权模型、析构/借用、ABI、运行时或 C 后端的大改在合入前将 `milestone` 置为 true。普通语法扩展不自动升级。阶段 B 使用已验收的提交推进 `baseline_commit`，批号记录在策略说明和交接文档。`batch` 保留旧阶段的周期计数 58。Full 失败时修复后重跑，或记录尚未解决的阻塞。
@@ -26,6 +27,22 @@ python3 selfhost/bootstrap.py --tier full
 Full 作业执行完整应用矩阵、独立 sanitizer 和打包。阶段 B 按决定 33 记录交付、覆盖变化、失败及修正。原始回执由 CI 归档，`compiler/validation/` 中的交付索引绑定运行编号、平台结果和归档哈希。旧阶段的 [SH-3 台账](../compiler/validation/sh3-progress.json) 可用于历史复核。
 
 Full 模式默认使用 `compiler/target/release/yavo`（Windows 为 `yavo.exe`）作为冻结 Rust 参考，也可用 `--stage0 PATH` 指定现成的参考编译器。阶段 B 第 33 批把三平台原生 Full 作业的预算调至 240 分钟，Core 仍为 90 分钟。Full 每处理 25 条夹具保存一次中间回执，失败和阶段边界立即保存。最终回执保留逐命令结果。[stage0 退役顺序与已验证的依赖](full92-stage0-retirement.md)
+
+## 阶段 B 第 35 批的完整语义夹具
+
+`full-fixtures` 用已提交的 C 种子和锁定 Zig 跑 `selfhost/tests/cases.json` 的整个清单。在锁定 Zig 已安装的检出中执行：
+
+```sh
+python3 selfhost/bootstrap.py --tier full-fixtures --output compiler/target/ci/full-fixtures
+python3 tools/ci/full_fixture_receipt.py --bootstrap-output compiler/target/ci/full-fixtures
+python3 tools/ci/agent_docs.py --bootstrap-output compiler/target/ci/full-fixtures
+```
+
+第 35 批的 887 项正常运行、73 项 panic 共生成 2,880 份 C。每项比较 stage1 的两次导出和 stage2 的导出，用逐字节一致的 C 构建 Debug、Release 各运行一次。1,281 个拒绝或暂不支持用例在两代编译器上分别检查首个诊断、禁止新建输出和保全已有文件。回执读取器核对清单身份和完整性，并从原始命令、两路输出、生成文件、可执行文件及剩余哨兵重新判定结果。完整验收才写出 `full-fixtures-verification.json` 的通过状态。[回执读取器](../tools/ci/full_fixture_receipt.py)
+
+CI 在三台 Seed runner 上省去 `compiler/src`，并在测试前后检查 Rust 工具与 stage0 二进制。里程碑 Full、手动选择 `full-fixtures`，或 PR / push 修改完整语义测试入口、回执读取器及相关 CI 配置时运行本档。普通功能批沿用 Core 的选例规则。手动 `full-fixtures` 同时运行日常 Native Core 及独立 Rust 作业。周期、tag 或里程碑要求的实时 Full 仍会执行。[CI 条件](../tools/ci/validation_plan.py)
+
+Linux 可向 `python3 tools/ci/selfhost_sanitize.py --bootstrap-output compiler/target/ci/full-fixtures` 提供同一回执，用外部 GCC 对候选程序和实际 stage2 编译器运行 ASan/UBSan。七个自举应用、双前端应用插桩、P0、标准错误和 SHA-256 专项仍保留各自的参考前端要求。[自举插桩入口](../tools/ci/selfhost_sanitize.py) · [待迁移项目](full92-stage0-retirement.md)
 
 ## 资源口径
 

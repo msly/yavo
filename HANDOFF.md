@@ -1,10 +1,10 @@
-# Yavo 交接文档（2026-12-08，阶段 B 第 34 批）
+# Yavo 交接文档（2026-12-08，阶段 B 第 35 批）
 
-第 34 批下标赋值借用修正和入门指南迁移已通过三平台 Core。每台原生作业在不检出 `compiler/src` 的条件下通过 107/107 条用例，stage1、stage2 各通过 12/12 项指南验收。Full 仍使用实时 Rust 参考。[本批回执](compiler/validation/rhs93-delivery-2026-12-08.json) · [最近的 Full](compiler/validation/full92-delivery-2026-12-07.json)
+第 35 批在 Linux、Windows、macOS 上用 C 种子和锁定 Zig 验收了全部 2,241 项语义夹具，各平台均未检出 Rust 源码。里程碑 Full 仍使用 stage0 验收应用及专项。下一批迁移七个自举应用。[本批回执](compiler/validation/fullfixtures94-delivery-2026-12-08.json) · [stage0 退役顺序](docs/full92-stage0-retirement.md)
 
 **2026-12-02 路线调整（先读第36节）：** 目标是摆脱 Rust 依赖。不再等 selfhost 追平 stage0 全部语义才接替（原 SH-3），改为：C 种子 + 锁定 Zig 即可构建编译器（`python3 tools/seed/seed.py build`，见 selfhost/seed/README.md），Rust stage0 冻结为对照裁判，之后在 Yavo 里扩充语言。“比 Rust 便宜”不再是目标。下面第1、10节及 docs/sh3-roadmap.md 中的 SH-3 计划、批次编号和覆盖率目标仅作历史记录；决定见 docs/decisions.md 第十一节。
 
-给下一个会话：先读第71节（本批验收与冻结 Full 的下一步）、第70节（里程碑基线）、第69节（无 Rust 的日常验收）、第36节（当前路线）和 selfhost/seed/README.md；第2节保留环境信息，第1、35节及历史交付按需查阅。
+最近的交付记录在第 72 节。里程碑 Full 的实时基线见第 70 节，无 Rust 的 Core 见第 69 节，路线决定见第 36 节。种子的构建与更新方法见 [seed/README.md](selfhost/seed/README.md)。
 
 ## 1. 一句话状态
 
@@ -1302,3 +1302,18 @@ Linux 的独立 GCC ASan/UBSan 通过 955/955 个程序（含 lexer），插桩�
 最终 Linux x86-64、Windows x86-64、macOS arm64 原生 Core 和独立 Rust 作业各通过 107/107、辅助 14/14。三台原生作业的前后快照均确认缺少 Rust 工具、stage0 二进制和源码目录；两代编译器分别通过指南 12/12。三台独立 Rust 作业各通过能力校准 957 项、失败 0 项、沿用 3 项跳过。9/9 份归档与 SHA-256 已核对，10 个作业成功，4 项按策略跳过。[三平台 CI](https://github.com/msly/yavo/actions/runs/47870641925) · [按平台的验收记录](compiler/validation/rhs93-delivery-2026-12-08.json)
 
 按决定 35，下一批将原生 Full 的完整语义夹具接到冻结预期，覆盖 960 个可执行用例和 1,281 个拒绝或暂不支持用例。实时 Full、独立 Rust 差分和主线 `compiler/src` 仍保留。[迁移顺序](docs/full92-stage0-retirement.md)
+
+## 72. 阶段 B 第 35 批的完整冻结语义验收（2026-12-08）
+
+`bootstrap.py --tier full-fixtures` 从已提交的 C 种子构建编译器，用清单中的冻结预期逐条判定。Yavo 编译器源码、运行时、种子和语义清单沿用第 34 批。上批入口在同样缺少 stage0 的检出中无法运行完整清单。新回执复核 2,241 项的身份、顺序、输入、两代编译器、原始命令和产物。187 份非入口 Yavo 源文件以及三个组合输入参与身份校验。下游拒收了只跑完 925 条的中间回执。从完整回执派生的九个反例也全部被拒，包括遗漏 Release、对调编译阶段、破坏已有输出或改写导入模块。[回执读取器](tools/ci/full_fixture_receipt.py) · [复跑命令](docs/validation-tiers.md)
+
+| 验收范围 | 实际结果 |
+| --- | --- |
+| 三平台完整语义 | 各 2,241/2,241。887 个正常和 73 个 panic 程序各对比三份生成 C，Debug 和 Release 实跑共 1,920 次。1,281 个编译期拒绝或暂不支持用例各在两代编译器实测两种输出文件状态，共 5,124 次。 |
+| 自举与指南 | 三平台 stage2 与 stage3 的 C 和二进制各自逐字节一致。验收前后均找不到 Rust 工具、stage0 二进制及源码目录。各平台使用这份完整语义回执运行指南，两代编译器各通过 12/12。 |
+| 本机 Linux 的 GCC ASan/UBSan | 960 个候选程序和 lexer 单测共 961/961。插桩后的 stage2 检查 2,241 条输入，导出 960 份 C，通过 8 项压力用例及自编译固定点。 |
+| 三平台常规 Core 与 Rust 差分 | 各平台两路均 88/88，622 份原稿分类一致。三个独立 Rust 作业的能力校准各为 957 通过、0 失败、3 跳过。 |
+
+提交 `c12ee9c` 的 CI 有 10 项成功、4 项按策略跳过。12 份归档共核对 179,958 个外层 ZIP 成员和 40,764 个内层 TAR 成员。三份完整语义归档保留了原始命令、两路输出、生成的 C、可执行文件和检验输出保全的哨兵文件。[三平台 CI](https://github.com/msly/yavo/actions/runs/47977131953) · [按平台的回执与归档 SHA-256](compiler/validation/fullfixtures94-delivery-2026-12-08.json)
+
+按决定 35，下一批将七个自举应用接到冻结输入输出，保留各自的编译阶段、构建模式、独立重建和退出清理检查。独立应用、P0、标准错误和 SHA-256 的实时参考依赖列在[退役清单](docs/full92-stage0-retirement.md)。

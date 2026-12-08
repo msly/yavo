@@ -18,8 +18,14 @@
 
 三台原生 Core 在检出时省去 `compiler/src`，在验收前后检查该目录、Rust 工具及 stage0 二进制。构建目标、运行目标两份合同在原生作业继续逐项校验冻结清单和行为夹具。独立 Rust 参考作业和实时 Full 从清单指定的两次 Git 提交读取历史源码，校验三条 SHA-256 记录。第 33 批的两个合同在同样省去源码时均因文件缺失退出 1。[历史字节校验](../tools/ci/target_reference_inputs.py) · [构建目标合同](../selfhost/tests/buildtarget84/freeze.json) · [运行目标合同](../selfhost/tests/runtarget85/freeze.json)
 
+## 第 35 批已迁移的完整语义夹具
+
+`bootstrap.py --tier full-fixtures` 从 C 种子重建编译器，以仓库中的冻结预期判定全部 2,241 个用例。两代编译器核对同一输入；三个带源码前缀的用例另行验证拼接字节。验收同时绑定测试目录的 187 份非入口 Yavo 源文件，包括与用例同目录的被导入模块。
+
+960 个可执行用例分别验证三份生成 C 的字节和两种构建模式的运行结果。1,281 个拒绝或暂不支持用例逐阶段复核诊断，并对新输出、已有输出分别执行一次导出，共 5,124 次。通用读取器复验命令日志、产物和完整清单后，才能向入门指南等下游交付 stage1、stage2。Linux、Windows 和 macOS 均通过 2,241/2,241 条及 14/14 项辅助检查。[三平台交付回执](../compiler/validation/fullfixtures94-delivery-2026-12-08.json) · [分层与复跑命令](validation-tiers.md)
+
 ## 剩余迁移
 
-第 34 批语义清单共 2,241 项，其中 960 项可执行、1,281 项拒绝或暂不支持。原生 Full 的下一步是用冻结夹具逐条核验两代编译器的诊断、导出 C、运行结果和拒绝时的输出文件保护，并让下游读取器区分完整 frozen Full 与 Core。独立应用、标准错误、SHA-256 和插桩的对照仍按上表迁移。完整 Full 达到同等覆盖后，再将实时 Rust 差分改为手动。
+下一批优先迁移七个自举应用，用冻结的输入、退出码和两路输出替代应用所用的实时 Rust 参考，并保留各自适用的 Debug、Release、独立重建与退出清理检查。第 35 批已在无 Rust 的 Linux 检出中实跑候选程序和实际 stage2 的 GCC ASan/UBSan。独立应用、双前端应用插桩、P0、标准错误和 SHA-256 专项还使用 stage0。上述检查取得同等覆盖后，再切换原生 Full 的默认入口、将实时差分改为手动。
 
 `compiler/tests` 中的 120 份 `.yv` 文件有 119 份属于冻结的 622 份原稿，另一份 `p0/errors_expression_loans.yv` 是 P0 借用诊断用例。`compiler/runtime/yavo_rt.h` 与 `compiler/toolchain.lock` 仍参与种子构建。归档按实际消费者逐项拆分。[原稿与额外对照](../compiler/validation/full92-delivery-2026-12-07.json)
