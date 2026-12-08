@@ -124,6 +124,9 @@ jobs:
     needs: plan
     name: Seed bootstrap ${{ matrix.platform }}
     runs-on: ${{ matrix.runner }}
+    concurrency:
+      group: yavo-${{ github.run_id }}-${{ matrix.runner }}-${{ matrix.runner == 'macos-15' && 'shared' || 'seed' }}
+      queue: max
     timeout-minutes: ${{ needs.plan.outputs.full_fixtures == 'true' && 180 || 45 }}
     strategy:
       fail-fast: false
@@ -226,6 +229,9 @@ jobs:
     needs: plan
     name: Native ${{ matrix.platform }}
     runs-on: ${{ matrix.runner }}
+    concurrency:
+      group: yavo-${{ github.run_id }}-${{ matrix.runner }}-${{ matrix.runner == 'macos-15' && 'shared' || 'native' }}
+      queue: max
     # Full grew from 1,245 fixtures to 2,222 and now runs the native CLI suites.
     # The longer limit also covers packaging and uploading the Full evidence.
     timeout-minutes: ${{ needs.plan.outputs.tier == 'full' && 240 || 90 }}
@@ -518,6 +524,9 @@ jobs:
     if: needs.plan.outputs.tier == 'core'
     name: Rust reference ${{ matrix.platform }}
     runs-on: ${{ matrix.runner }}
+    concurrency:
+      group: yavo-${{ github.run_id }}-${{ matrix.runner }}-${{ matrix.runner == 'macos-15' && 'shared' || 'rust-reference' }}
+      queue: max
     timeout-minutes: 90
     strategy:
       fail-fast: false
