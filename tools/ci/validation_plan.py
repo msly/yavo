@@ -16,12 +16,17 @@ APPLICATION_GATE = (*FIXTURE_GATE, "selfhost/*application*.py", "selfhost/tests/
                     "selfhost/tests/fullapps95", "tools/ci/*application*.py", "tools/ci/test_summary.py",
                     "tools/ci/csv*.py", "tools/ci/dep*.py", "tools/ci/windows_support.py",
                     "examples/test-summary", "examples/csv-check", "examples/dep-index",
+                    "compiler/runtime/yavo_rt.h", "compiler/toolchain.lock", "docs/stdlib_contract.md",
+                    "experiments/coldstart-2026-11-21-r4/TASKS.md",
+                    "experiments/coldstart-2026-11-21-r4/tasks/T11*",
                     "experiments/coldstart-2026-11-21-r4/yavo/T11.yv",
                     "experiments/coldstart-2026-11-21-r4/evidence",
                     "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T01/final",
                     "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T04/final",
                     "experiments/coldstart-2026-11-22-r5/runs/yavo-b/tasks/T11/final",
-                    "experiments/coldstart-2026-11-22-r5/judge/cases.json")
+                    "experiments/coldstart-2026-11-22-r5/judge/cases.json",
+                    "experiments/coldstart-2026-11-22-r5/TASKS.md",
+                    "experiments/coldstart-2026-11-22-r5/public")
 
 
 def gate_changed(base, paths):
