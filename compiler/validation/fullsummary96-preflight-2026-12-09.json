@@ -1,0 +1,442 @@
+{
+  "schema": "yavo-fullsummary96-preflight/1",
+  "status": "implementation-pushed-qualification-pending",
+  "phase_b_batch": 37,
+  "implementation_commit": "e1f1a67e6fd79122f4163e7addf67f339af7e626",
+  "checked_at": "2026-12-09T03:10:18.977879+00:00",
+  "linux_stage1_preflight": {
+    "receipt": {
+      "path": "build/fullsummary96-sourcefree/build/local96/stage1-preflight/receipt.json",
+      "bytes": 795059,
+      "sha256": "a9064c14b4d93dfc14234cf95aef305baef097945129cf11b99d01449cbffdbd"
+    },
+    "reference_mode": "explicit-reference",
+    "applicable_scenarios": 71,
+    "executions": 213,
+    "passed": 213,
+    "compiler": {
+      "bytes": 1846864,
+      "path": "/data1/workspace/github/workspace/yavo/build/fullsummary96-sourcefree/compiler/target/ci/selfhost/run-mnj_zvqe/yavo-selfhost",
+      "sha256": "44fa76b0468f3364893a50ce8d876525c60dcf89353234093b3cc2aef683693a"
+    },
+    "builds": [
+      {
+        "binary": {
+          "bytes": 4230120,
+          "path": "/data1/workspace/github/workspace/yavo/build/fullsummary96-sourcefree/build/local96/stage1-preflight/attempt-6e8bjyna/debug/yavo-test-summary",
+          "sha256": "89d3a0b6f61c926145bbd27583e65f18a3257be08b6b230a74193180e41521ab"
+        },
+        "generated_c": {
+          "bytes": 54956,
+          "path": "/data1/workspace/github/workspace/yavo/build/fullsummary96-sourcefree/build/local96/stage1-preflight/attempt-6e8bjyna/debug/program.c",
+          "sha256": "821b7c189f718e0e93cf7179691c52fc07368f219d073017cf16bad99940ce72"
+        },
+        "id": "debug",
+        "mode": "debug",
+        "passed": true,
+        "temporary_root_empty_after_build": true
+      },
+      {
+        "binary": {
+          "bytes": 34920,
+          "path": "/data1/workspace/github/workspace/yavo/build/fullsummary96-sourcefree/build/local96/stage1-preflight/attempt-6e8bjyna/release-a/yavo-test-summary",
+          "sha256": "2e686eef1195981bc1ac6c737c4a0324bf5ea2317cf43c6cca6dd74e4429d326"
+        },
+        "generated_c": {
+          "bytes": 54956,
+          "path": "/data1/workspace/github/workspace/yavo/build/fullsummary96-sourcefree/build/local96/stage1-preflight/attempt-6e8bjyna/release-a/program.c",
+          "sha256": "821b7c189f718e0e93cf7179691c52fc07368f219d073017cf16bad99940ce72"
+        },
+        "id": "release-a",
+        "mode": "release",
+        "passed": true,
+        "temporary_root_empty_after_build": true
+      },
+      {
+        "binary": {
+          "bytes": 34920,
+          "path": "/data1/workspace/github/workspace/yavo/build/fullsummary96-sourcefree/build/local96/stage1-preflight/attempt-6e8bjyna/release-b/yavo-test-summary",
+          "sha256": "2e686eef1195981bc1ac6c737c4a0324bf5ea2317cf43c6cca6dd74e4429d326"
+        },
+        "generated_c": {
+          "bytes": 54956,
+          "path": "/data1/workspace/github/workspace/yavo/build/fullsummary96-sourcefree/build/local96/stage1-preflight/attempt-6e8bjyna/release-b/program.c",
+          "sha256": "821b7c189f718e0e93cf7179691c52fc07368f219d073017cf16bad99940ce72"
+        },
+        "id": "release-b",
+        "mode": "release",
+        "passed": true,
+        "temporary_root_empty_after_build": true
+      }
+    ],
+    "checks": [
+      {
+        "id": "independent_release_generated_c",
+        "left_sha256": "821b7c189f718e0e93cf7179691c52fc07368f219d073017cf16bad99940ce72",
+        "passed": true,
+        "right_sha256": "821b7c189f718e0e93cf7179691c52fc07368f219d073017cf16bad99940ce72"
+      },
+      {
+        "id": "independent_release_binary",
+        "left_sha256": "2e686eef1195981bc1ac6c737c4a0324bf5ea2317cf43c6cca6dd74e4429d326",
+        "passed": true,
+        "right_sha256": "2e686eef1195981bc1ac6c737c4a0324bf5ea2317cf43c6cca6dd74e4429d326"
+      },
+      {
+        "changed": [],
+        "id": "inputs_unchanged",
+        "passed": true
+      },
+      {
+        "id": "complete_application_inventory",
+        "observed_native_builds": 3,
+        "observed_scenarios_per_artifact": {
+          "cleanup-checked": 71,
+          "debug": 71,
+          "release-a": 71
+        },
+        "passed": true,
+        "required_cleanup_capabilities": 2,
+        "required_native_builds": 3,
+        "required_scenarios_per_artifact": 71
+      }
+    ],
+    "cleanup_probes": [
+      {
+        "id": "clean",
+        "exit_code": 2,
+        "passed": true
+      },
+      {
+        "id": "leak",
+        "exit_code": 102,
+        "passed": true
+      }
+    ],
+    "archive": {
+      "path": "build/fullsummary96-sourcefree/build/local96/stage1-preflight.tar.gz",
+      "bytes": 1497582,
+      "sha256": "0f4956408bb54fce3b194bbb0eb7903c987ef968051d73b363f9ec68feb0216c"
+    },
+    "archive_metadata": {
+      "schema": "yavo-test-summary-evidence-package/1",
+      "archive": "stage1-preflight.tar.gz",
+      "member_prefix": "test-summary",
+      "bytes": 1497582,
+      "sha256": "0f4956408bb54fce3b194bbb0eb7903c987ef968051d73b363f9ec68feb0216c",
+      "files": 1324,
+      "directories": 453,
+      "payload_bytes": 6884858,
+      "excluded": [
+        "empty-caches"
+      ],
+      "preserved": "Original file contents and relative names, including POSIX control characters"
+    },
+    "source_free_environment": {
+      "stage0_source_tree_present": false,
+      "command_lookup": {
+        "cargo": null,
+        "rustc": null,
+        "rustup": null,
+        "yavo": null
+      },
+      "stage0_paths_checked": [
+        "compiler/target/debug/yavo",
+        "compiler/target/debug/yavo.exe",
+        "compiler/target/release/yavo",
+        "compiler/target/release/yavo.exe"
+      ],
+      "phase": "before",
+      "host": "x86_64",
+      "platform": "linux"
+    },
+    "exact_historical_stderr_matches": 213
+  },
+  "explicit_stage0_reference": {
+    "receipt": {
+      "path": "build/fullsummary96-reference/evidence/receipt.json",
+      "bytes": 738732,
+      "sha256": "85a9cfdf73b2fc1d9a5666407c82d2ce95e910b65c927707fd1386fa72ed1fe1"
+    },
+    "reference_mode": "explicit-reference",
+    "applicable_scenarios": 71,
+    "executions": 213,
+    "passed": 213,
+    "compiler": {
+      "bytes": 3025016,
+      "path": "/data1/workspace/github/workspace/yavo/compiler/target/release/yavo",
+      "sha256": "87c80ce9323c68c4d3e2e5168b3f82e6f262dc5501c9711b534f5030074cd10c"
+    },
+    "builds": [
+      {
+        "binary": {
+          "bytes": 4191208,
+          "path": "/data1/workspace/github/workspace/yavo/build/fullsummary96-reference/evidence/attempt-6f83uy2h/debug/yavo-test-summary",
+          "sha256": "23fcc52d0e4a4bf915e82930c92ad60819be396fe8eb15a13590fc263c173fdc"
+        },
+        "generated_c": {
+          "bytes": 63820,
+          "path": "/data1/workspace/github/workspace/yavo/build/fullsummary96-reference/evidence/attempt-6f83uy2h/debug/program.c",
+          "sha256": "5c126a5fa326a029507d8dfed832ce260f7615d491c8b04c2a04eda2592f3690"
+        },
+        "id": "debug",
+        "mode": "debug",
+        "passed": true,
+        "temporary_root_empty_after_build": true
+      },
+      {
+        "binary": {
+          "bytes": 33656,
+          "path": "/data1/workspace/github/workspace/yavo/build/fullsummary96-reference/evidence/attempt-6f83uy2h/release-a/yavo-test-summary",
+          "sha256": "94dfd2b008d00627a3da3a75bda60de9d93af31b2b6cf93c4219e65ac7092614"
+        },
+        "generated_c": {
+          "bytes": 63820,
+          "path": "/data1/workspace/github/workspace/yavo/build/fullsummary96-reference/evidence/attempt-6f83uy2h/release-a/program.c",
+          "sha256": "5c126a5fa326a029507d8dfed832ce260f7615d491c8b04c2a04eda2592f3690"
+        },
+        "id": "release-a",
+        "mode": "release",
+        "passed": true,
+        "temporary_root_empty_after_build": true
+      },
+      {
+        "binary": {
+          "bytes": 33656,
+          "path": "/data1/workspace/github/workspace/yavo/build/fullsummary96-reference/evidence/attempt-6f83uy2h/release-b/yavo-test-summary",
+          "sha256": "94dfd2b008d00627a3da3a75bda60de9d93af31b2b6cf93c4219e65ac7092614"
+        },
+        "generated_c": {
+          "bytes": 63820,
+          "path": "/data1/workspace/github/workspace/yavo/build/fullsummary96-reference/evidence/attempt-6f83uy2h/release-b/program.c",
+          "sha256": "5c126a5fa326a029507d8dfed832ce260f7615d491c8b04c2a04eda2592f3690"
+        },
+        "id": "release-b",
+        "mode": "release",
+        "passed": true,
+        "temporary_root_empty_after_build": true
+      }
+    ],
+    "checks": [
+      {
+        "id": "independent_release_generated_c",
+        "left_sha256": "5c126a5fa326a029507d8dfed832ce260f7615d491c8b04c2a04eda2592f3690",
+        "passed": true,
+        "right_sha256": "5c126a5fa326a029507d8dfed832ce260f7615d491c8b04c2a04eda2592f3690"
+      },
+      {
+        "id": "independent_release_binary",
+        "left_sha256": "94dfd2b008d00627a3da3a75bda60de9d93af31b2b6cf93c4219e65ac7092614",
+        "passed": true,
+        "right_sha256": "94dfd2b008d00627a3da3a75bda60de9d93af31b2b6cf93c4219e65ac7092614"
+      },
+      {
+        "changed": [],
+        "id": "inputs_unchanged",
+        "passed": true
+      },
+      {
+        "id": "complete_application_inventory",
+        "observed_native_builds": 3,
+        "observed_scenarios_per_artifact": {
+          "cleanup-checked": 71,
+          "debug": 71,
+          "release-a": 71
+        },
+        "passed": true,
+        "required_cleanup_capabilities": 2,
+        "required_native_builds": 3,
+        "required_scenarios_per_artifact": 71
+      }
+    ],
+    "cleanup_probes": [
+      {
+        "id": "clean",
+        "exit_code": 2,
+        "passed": true
+      },
+      {
+        "id": "leak",
+        "exit_code": 102,
+        "passed": true
+      }
+    ],
+    "archive": {
+      "path": "build/fullsummary96-reference/test-summary.tar.gz",
+      "bytes": 1470337,
+      "sha256": "6eeb0ba56472d7e3ae8185b9f3f5df6c9b52d35693509e47b836c7845fbd12e1"
+    },
+    "archive_metadata": {
+      "schema": "yavo-test-summary-evidence-package/1",
+      "archive": "test-summary.tar.gz",
+      "member_prefix": "test-summary",
+      "bytes": 1470337,
+      "sha256": "6eeb0ba56472d7e3ae8185b9f3f5df6c9b52d35693509e47b836c7845fbd12e1",
+      "files": 1324,
+      "directories": 453,
+      "payload_bytes": 6713011,
+      "excluded": [
+        "empty-caches"
+      ],
+      "preserved": "Original file contents and relative names, including POSIX control characters"
+    }
+  },
+  "local_full_bootstrap": {
+    "status": "interrupted-before-complete-receipt",
+    "receipt": {
+      "path": "build/fullsummary96-sourcefree/compiler/target/ci/selfhost/receipt.json",
+      "bytes": 291229,
+      "sha256": "efb3a9f48d09470c4674cefe6ca0362a46932bf415043bd5b4e56830799a4f76"
+    },
+    "recorded_checks": [
+      {
+        "id": "embedded_runtime_freshness",
+        "passed": true
+      },
+      {
+        "id": "locked_zig",
+        "passed": true
+      },
+      {
+        "id": "seed_compiler",
+        "passed": true
+      },
+      {
+        "id": "build_yavo_frontend",
+        "passed": true
+      }
+    ],
+    "observed_stage2_stage3": {
+      "binary_sha256": "44fa76b0468f3364893a50ce8d876525c60dcf89353234093b3cc2aef683693a",
+      "c_sha256": "8bd35f87f576de1b5533f9237dfdce7892054766ddaf3f1dea459bcff5661b32"
+    },
+    "formal_qualification": false
+  },
+  "integration_test_only": {
+    "scope": "actual stage1 builds and raw application/package verification; upstream handoff mocked; NOT acceptance evidence",
+    "bootstrap_receipt_sha256": "TEST-ONLY-NOT-A-QUALIFICATION",
+    "application_receipt_sha256": "5d938ccae48ac6b61514f69315687004d3b47fbfc1901566136c0a68a69a9548",
+    "producer": "stage1",
+    "compiler_sha256": "44fa76b0468f3364893a50ce8d876525c60dcf89353234093b3cc2aef683693a",
+    "scenarios": 71,
+    "executions": 213,
+    "builds": 3,
+    "cleanup_controls": 2,
+    "package": {
+      "sha256": "37f60cb6115736cbad6474c225daa91aea2917b5ba7f9125112e1d707d3ccda4",
+      "files": 1324,
+      "directories": 453,
+      "payload_bytes": 6967585,
+      "metadata_sha256": "22250d9baf572b728eccfb28663ec493887233577c6619c2537dba2a30a5a5c4"
+    }
+  },
+  "negative_controls": [
+    {
+      "receipt": {
+        "path": "build/fullsummary96-reference/reject-stage0/receipt.json",
+        "bytes": 12460,
+        "sha256": "2f2aba4251cb5607d50418167649bfe4d760562d2c791f33a4c6310069e33820"
+      },
+      "error": "ValueError: a stage0 binary is present: /data1/workspace/github/workspace/yavo/compiler/target/debug/yavo",
+      "build_attempts": 0,
+      "executions": 0
+    },
+    {
+      "receipt": {
+        "path": "build/fullsummary96-sourcefree/build/local96/reject-incomplete/receipt.json",
+        "bytes": 13164,
+        "sha256": "7552b8dbc4ce1c3787509f030e934a5e93f65f991ccf94c1ddd3c6c914a7e067"
+      },
+      "error": "ValueError: formal driver acceptance requires a successful complete bootstrap",
+      "build_attempts": 0,
+      "executions": 0
+    }
+  ],
+  "regression_tests": {
+    "fullsummary96": 7,
+    "fullapps95": 10,
+    "core_environment": 7,
+    "validation_plan": 11,
+    "total": 35
+  },
+  "ci": {
+    "run_id": 48218273069,
+    "url": "https://github.com/msly/yavo/actions/runs/48218273069",
+    "head_sha": "e1f1a67e6fd79122f4163e7addf67f339af7e626",
+    "status": "pending",
+    "conclusion": null,
+    "jobs": [
+      {
+        "name": "Validation tier",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Rust reference Linux x86_64",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Rust reference macOS arm64",
+        "status": "in_progress",
+        "conclusion": null
+      },
+      {
+        "name": "Seed bootstrap Linux x86_64",
+        "status": "in_progress",
+        "conclusion": null
+      },
+      {
+        "name": "Seed bootstrap Windows x86_64",
+        "status": "in_progress",
+        "conclusion": null
+      },
+      {
+        "name": "Rust reference Windows x86_64",
+        "status": "in_progress",
+        "conclusion": null
+      },
+      {
+        "name": "Native Windows x86_64",
+        "status": "in_progress",
+        "conclusion": null
+      },
+      {
+        "name": "Native Linux x86_64",
+        "status": "in_progress",
+        "conclusion": null
+      },
+      {
+        "name": "Agent evaluation preparation",
+        "status": "completed",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "Seed bootstrap macOS arm64",
+        "status": "pending",
+        "conclusion": null
+      },
+      {
+        "name": "Native macOS arm64",
+        "status": "pending",
+        "conclusion": null
+      },
+      {
+        "name": "Independent Linux ASan and UBSan",
+        "status": "completed",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "Isolated paired performance",
+        "status": "completed",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "Round-five experiment evidence",
+        "status": "completed",
+        "conclusion": "skipped"
+      }
+    ]
+  },
+  "next": "Inspect all three formal CLI qualification artifacts and environment proofs from the same implementation commit; do not declare full qualification until CI succeeds."
+}

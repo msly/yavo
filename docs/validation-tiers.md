@@ -6,7 +6,7 @@
 | --- | --- | --- | --- |
 | Core | 每批、本机及 Linux/Windows/macOS 原生 CI | C 种子构建 stage1→2→3，两代 C 与二进制固定点，lexer，核心及新增、变更用例，stage1 和 stage2 各跑入门指南 12 项，622 份原稿的冻结分类，输入完整性，自编译耗时、RSS 及产物大小 | 六产物应用矩阵、独立 sanitizer、全量 Rust、归档成员审计 |
 | full-fixtures | 三平台 Seed 作业在里程碑 Full、手动选择或完整语义验收代码变更时加跑 | 无 Rust 的完整语义清单、两代拒绝导出保护、原始命令与产物复验、两代入门指南 | 应用矩阵、独立插桩、实时 Rust 差分 |
-| full-applications | 三平台 Seed 作业在里程碑 Full、手动选择或自举应用验收输入和代码变更时加跑 | 完整冻结语义清单，七个应用的冻结场景和逐项回执，CSV 和依赖索引的隔离 Release 重建、退出清理 | 独立应用交付门、P0、实时差分 |
+| full-applications | 三平台 Seed 作业在里程碑 Full、手动选择或自举应用验收输入和代码变更时加跑 | 完整冻结语义清单，七个应用的冻结场景和逐项回执，CSV 和依赖索引的隔离 Release 重建、退出清理；独立 test-summary 正式 CLI 构建、重建和归档（第 37 批资格待核对） | CSV 和依赖索引独立交付门、P0、实时差分 |
 | Full | 第 55、60、65…批；版本 tag；手动 `tier=full`；策略中 `milestone=true` | Core 全部；所有语义用例/应用；三前端×两模式；独立 ASan/UBSan；原 SHA256 专项；完整诊断/驱动门；原生回归；归档与身份复核 | Windows/macOS 尚未移植的 Rust 套件及平台不适用场景仍单列 |
 
 手动 `core` 不能覆盖批次周期、tag 或 milestone 的 Full 要求。所有权模型、析构/借用、ABI、运行时或 C 后端的大改在合入前将 `milestone` 置为 true。普通语法扩展不自动升级。阶段 B 使用已验收的提交推进 `baseline_commit`，批号记录在策略说明和交接文档。`batch` 保留旧阶段的周期计数 58。Full 失败时修复后重跑，或记录尚未解决的阻塞。
@@ -43,7 +43,7 @@ python3 tools/ci/agent_docs.py --bootstrap-output compiler/target/ci/full-fixtur
 
 CI 在三台 Seed runner 上省去 `compiler/src`，并在测试前后检查 Rust 工具与 stage0 二进制。里程碑 Full、手动选择 `full-fixtures`，或 PR / push 修改完整语义测试入口、回执读取器及相关 CI 配置时运行本档。普通功能批沿用 Core 的选例规则。手动 `full-fixtures` 同时运行日常 Native Core 及独立 Rust 作业。周期、tag 或里程碑要求的实时 Full 仍会执行。[CI 条件](../tools/ci/validation_plan.py)
 
-Linux 可向 `python3 tools/ci/selfhost_sanitize.py --bootstrap-output compiler/target/ci/full-fixtures` 提供同一回执，用外部 GCC 对候选程序和实际 stage2 编译器运行 ASan/UBSan。独立应用交付门、双前端应用插桩、P0、标准错误和 SHA-256 专项仍使用实时参考。[自举插桩入口](../tools/ci/selfhost_sanitize.py) · [待迁移项目](full92-stage0-retirement.md)
+Linux 可向 `python3 tools/ci/selfhost_sanitize.py --bootstrap-output compiler/target/ci/full-fixtures` 提供同一回执，用外部 GCC 对候选程序和实际 stage2 编译器运行 ASan/UBSan。CSV 和依赖索引独立交付门、双前端应用插桩、P0、标准错误和 SHA-256 专项仍使用实时参考。[自举插桩入口](../tools/ci/selfhost_sanitize.py) · [待迁移项目](full92-stage0-retirement.md)
 
 ## 阶段 B 第 36 批的七个自举应用
 
@@ -55,6 +55,16 @@ python3 tools/ci/full_application_receipt.py --bootstrap-output compiler/target/
 ```
 
 `test-summary` 由 stage1 生成，单位转换、文本差异、滑动中位数、原子账本、CSV 校验和依赖索引由 stage2 生成。各应用按冻结场景在 Debug 和 Release 下比较输入、退出码、两路输出与文件状态。CSV 和依赖索引各自从两份源文件副本、两个空缓存重建 Release，比较 C 和可执行文件的字节，并以额外的退出清理产物实跑所有适用场景。三个命令行应用还逐例核对上次实时 Full 留下的完整 stderr 哈希。[应用入口](../tools/ci/full_applications.py) · [独立复核](../tools/ci/full_application_receipt.py)
+
+第 37 批将独立 test-summary 正式 CLI 验收接入同一 Seed 作业：
+
+```sh
+python3 tools/ci/test_summary.py --bootstrap-output compiler/target/ci/full-fixtures
+python3 tools/ci/package_test_summary.py
+python3 tools/ci/test_summary_receipt.py --bootstrap-output compiler/target/ci/full-fixtures
+```
+
+需在无 Rust 工具和 `compiler/src` 的检出执行。默认读取 `compiler/target/ci/selfhost`；上述命令示例沿用本节的独立输出路径。三个正式 CLI 构建分别建立源码副本和四个空目录；两次 Release 逐字节一致，Debug、Release A 及独立退出清理产物执行全部适用场景。归档校验逐成员比对原始字节，包括 POSIX 的控制字符文件名。环境回执绑定上游 bootstrap、CLI 回执、归档和复核证明。显式 `--compiler` 保留旧参考路径。此变更的三平台资格尚待闭合，不将本机预验收替代正式 CI。[实现](../tools/ci/test_summary.py) · [独立复核](../tools/ci/test_summary_receipt.py)
 
 CI 的 `full-applications` 选项同时运行所需的完整语义验收。变更选择器覆盖应用验收绑定的源码、运行时、工具链锁、原题规格和评分样例。推送或 PR 只改动已绑定的 Markdown 规格时也会触发。七个应用的证据单独归档，验收后的环境记录绑定语义回执、应用回执及双方复核结果的 SHA-256。里程碑 Full 继续运行实时对照。[CI 条件](../tools/ci/validation_plan.py)
 

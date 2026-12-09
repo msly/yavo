@@ -554,7 +554,13 @@ also passed the complete stage2 ASan/UBSan adapter. All three native archives
 were downloaded and inspected; the [final index](../../compiler/validation/batch28-native-2026-11-23.json)
 binds the source, jobs, archive digests and inspected receipt identities.
 
-Every native job now runs `python3 tools/ci/test_summary.py`. It compiles the
+Historically each native Full job ran the stage0 independent test-summary gate.
+As of Phase B batch 37, the source-free Seed job runs
+`python3 tools/ci/test_summary.py --bootstrap-output compiler/target/ci/selfhost`
+using stage1 from the complete frozen semantic qualification. The explicit
+`--compiler compiler/target/release/yavo` path preserves the historical reference
+gate but cannot qualify the source-free path. The implementation has been
+locally preflighted; the three-platform CI qualification is pending. It compiles the
 first non-compiler application from four modules in three independent empty-cache
 builds, compares Release C and binary identities, and executes the frozen log
 contract in Debug and Release. A separately compiled exit-check helper validates
@@ -569,8 +575,10 @@ The gate creates real CR/LF filenames on POSIX. `package_test_summary.py` keeps
 all application evidence with its original bytes and names in
 `compiler/target/ci/test-summary.tar.gz`, omitting only reproducible
 `empty-caches` directories. The upload excludes the original application tree
-and includes this portable container; readers inspect its tar members without
-renaming the tested paths. The first batch-28 run failed at macOS artifact upload
+and includes this portable container; `test_summary_receipt.py` rechecks the
+actual command logs and tar names and byte contents without renaming the tested
+paths. The source-free environment attestation binds the CLI receipt, archive
+and verification proof. The first batch-28 run failed at macOS artifact upload
 after its application gate passed, as preserved in the
 [initial-run note](../../compiler/validation/batch28-ci-initial-2026-11-23.json).
 
