@@ -31,7 +31,7 @@ the portable tar inventory, then the environment attestation binds the proof.
 Explicit `--live-reference` retains the historical three-frontend gate;
 `--selfhost-preflight` takes two distinct binaries but cannot qualify the
 formal bootstrap. Batch 39 local native preflight passed 192/192; formal
-three-platform qualification is pending in CI 48250360898.
+three-platform qualification passed in CI 48250360898.
 
 ## Batch 51 standard-error acceptance (historical live-reference contract)
 

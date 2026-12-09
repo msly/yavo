@@ -1,7 +1,6 @@
-# Yavo 交接文档（2026-12-09，阶段 B 第 39 批实施中）
+# Yavo 交接文档（2026-12-09，阶段 B 第 39 批）
 
-第 39 批 `fullerrors98` 实现已推送（`bbcbcda`）。标准错误专项正式入口默认绑定完整冻结语义的 stage1/stage2；原 48 项真实 I/O、Windows 4 项补充及 Linux 双前端 GCC ASan/UBSan 保留。Linux 无 Rust 本机预验收四产物 192/192，清理控制 4/4、oracle 控制 6/6、脚本回归 51/51、真实回执篡改负对照 7/7，978 文件及 825 目录的归档复核通过。本机没有独立 GCC，插桩未执行；三平台 [CI 48250360898](https://github.com/msly/yavo/actions/runs/48250360898) 正式资格和归档待闭合。[阶段性回执](compiler/validation/fullerrors98-preflight-2026-12-09.json)。
-
+第 39 批 `fullerrors98` 正式三平台资格闭合：实现 `bbcbcda`，[CI 48250360898](https://github.com/msly/yavo/actions/runs/48250360898) 10 成功/4 策略跳过。Linux/macOS/Windows 原生 I/O 分别 192/192、192/192、200/200；Linux ASan/UBSan 96/96；Windows 五项原生控制通过。三个专项归档及环境证明复核通过。[交付回执](compiler/validation/fullerrors98-delivery-2026-12-09.json)。本机无 GCC 预验收的范围不变。
 
 第 38 批 `fulldigest97` 三平台正式资格闭合：实现 `e95456b`，[CI 48241280010](https://github.com/msly/yavo/actions/runs/48241280010) 10 成功/4 策略跳过，各 2,241 条冻结语义、46 个向量在两个自举前端的 Debug/Release 四产物上共 184 次执行通过。三个专项归档和环境证明均已复核。[交付回执](compiler/validation/fulldigest97-delivery-2026-12-09.json)。历史实时三前端模式保留；Linux 直接预验收 276/276。
 
