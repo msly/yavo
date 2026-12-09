@@ -38,10 +38,14 @@
 
 `tools/ci/selfhost_digest.py` 默认要求完整 `full-fixtures` 回执、源树和 PATH 均无 Rust、实际 stage1/stage2 身份一致，拒绝普通 Core 或缺项的回执。46 个冻结向量及输入配方不变，独立 hashlib 重算并重建输入 fixture。两代编译器各生成 Debug/Release 产物，启用 YV_ALLOC_CHECK，共 184 次。复核 11 条实际命令的编译器、参数、环境、源码和两路输出、实际 C/二进制的身份以及私有缓存清理。环境证明绑定底层向量回执和正式回执，Seed 归档独立保留。历史 `--live-reference` 仍运行 stage0 加两个自举前端，共 276 次；标准错误门的共享实时生产者接口不变。Linux 直接向量和回执复核通过；随后三平台正式 CI 各 184/184，三个专项归档和环境证明复核通过。[正式交付](../compiler/validation/fulldigest97-delivery-2026-12-09.json)。[实现](../tools/ci/selfhost_digest.py) · [阶段性回执](../compiler/validation/fulldigest97-preflight-2026-12-09.json) · [CI](https://github.com/msly/yavo/actions/runs/48241280010)
 
+## 第 39 批标准错误专项（实施完成，三平台资格待核对）
+
+`tools/ci/selfhost_errors.py` 默认使用完整冻结语义验收的 stage1、stage2，拒绝不完整的 bootstrap 和无独立 GCC 插桩的 Linux 正式资格。48 个原始 I/O 场景冻结不变；Linux/macOS 原生四产物各 192 次，Windows 原 46 项和 4 项原生 UTF-16/管道补充共 200 次。Linux 独立 GCC 对两代生成的 C 各跑 48 项 ASan/UBSan（96 次），保留清洁、use-after-free 和有符号溢出控制、分配退出探针；不声称 LSan、TSan 或非 Linux 插桩。回执复核实际命令、stdin/stdout/stderr、输入和最终目录、编译器/产物/控制身份及 tar 文件名和字节，环境证明绑定复核结果。历史 `--live-reference` 保留旧三前端模式，显式 `--selfhost-preflight` 不具正式资格。Linux 本机 192/192 原生预验收和归档复核通过，独立 GCC 不可用，Linux 插桩及 Windows/macOS 等待正式 CI。[实现](../tools/ci/selfhost_errors.py) · [阶段性回执](../compiler/validation/fullerrors98-preflight-2026-12-09.json) · [CI](https://github.com/msly/yavo/actions/runs/48250360898)
+
 ## 剩余迁移
 
-第 39 批迁移标准错误专项：沿用独立冻结预期、字节/错误码、分平台探针和 Linux 插桩，迁移 stage0 依赖。
+第 39 批先闭合正式三平台验收及专项归档；下一批优先迁移 P0 独立插桩的 stage0 依赖，保留运行/崩溃分类和阳性/阴性控制。
 
-CSV 和依赖索引的独立交付门还观测同一目录下冷建、原样重建、注释修改三次的缓存结果，依次要求 miss、hit、miss。本批用当前 stage2 对真实 CSV 应用复测，冷建退出 0，未输出缓存轨迹。后两次均因保护已有输出而退出 3，原导出 C 的字节未变。迁移这两个门还需要处理缓存与已有输出保护的合同。标准错误、P0、双前端应用插桩及系统运行时插桩仍各自使用 stage0。[缓存验收入口](../tools/ci/csv_check.py) · [预检记录](../compiler/validation/fullapps95-delivery-2026-12-08.json)
+CSV 和依赖索引的独立交付门还观测同一目录下冷建、原样重建、注释修改三次的缓存结果，依次要求 miss、hit、miss。本批用当前 stage2 对真实 CSV 应用复测，冷建退出 0，未输出缓存轨迹。后两次均因保护已有输出而退出 3，原导出 C 的字节未变。迁移这两个门还需要处理缓存与已有输出保护的合同。P0、双前端应用插桩及系统运行时插桩仍各自使用 stage0。标准错误新入口已实现，待正式验收闭合。[缓存验收入口](../tools/ci/csv_check.py) · [预检记录](../compiler/validation/fullapps95-delivery-2026-12-08.json)
 
 `compiler/tests` 中的 120 份 `.yv` 文件有 119 份属于冻结的 622 份原稿，另一份 `p0/errors_expression_loans.yv` 是 P0 借用诊断用例。`compiler/runtime/yavo_rt.h` 与 `compiler/toolchain.lock` 仍参与种子构建。归档按实际消费者逐项拆分。[原稿与额外对照](../compiler/validation/full92-delivery-2026-12-07.json)

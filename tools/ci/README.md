@@ -18,7 +18,22 @@ The batch 51 section below records that historical run. Since batch 52 the
 original hexadecimal fixture must be accepted; the decimal amendment remains
 historical evidence rather than a permanent manifest restriction.
 
-## Batch 51 standard-error acceptance (historical evidence; Full gate retained)
+## Phase B batch 39: source-free standard-error gate
+
+The default standard-error gate now requires the complete frozen-fixtures
+bootstrap and actual stage1/stage2; two frontends in Debug/Release exercise
+192 native I/O cases on Linux/macOS and 200 on Windows (including 16 native
+UTF-16/pipe counterpart executions). Formal Linux qualification requires
+independent GCC ASan/UBSan on both generated C producers (96 executions).
+MacOS and Windows do not claim sanitizer coverage. The receipt verifier
+replays raw command records, byte expectations, file trees, controls and
+the portable tar inventory, then the environment attestation binds the proof.
+Explicit `--live-reference` retains the historical three-frontend gate;
+`--selfhost-preflight` takes two distinct binaries but cannot qualify the
+formal bootstrap. Batch 39 local native preflight passed 192/192; formal
+three-platform qualification is pending in CI 48250360898.
+
+## Batch 51 standard-error acceptance (historical live-reference contract)
 
 `tools/ci/selfhost_errors.py` requires the complete current bootstrap and uses
 its actual stage0, stage1 and final stage2. The three frontends emit independent
@@ -53,6 +68,7 @@ all **101** bound frozen inputs; every other original input remains unchanged.
 
 ```sh
 python3 tools/ci/selfhost_errors.py \
+  --live-reference \
   --bootstrap-output compiler/target/ci/selfhost \
   --sanitizers required
 python3 tools/ci/package_test_summary.py \
