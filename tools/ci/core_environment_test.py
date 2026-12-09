@@ -105,6 +105,51 @@ class CoreEnvironmentTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "does not match"):
                     core.check_applications(output, "bootstrap")
 
+    def test_data_cli_proof_binds_formal_receipt_and_archive(self):
+        import sys
+        with tempfile.TemporaryDirectory() as tmp:
+            output = Path(tmp)
+            archive = output / "csv-check.tar.gz"
+            archive.write_bytes(b"archive identity")
+            h = lambda raw: hashlib.sha256(raw).hexdigest()
+            metadata = archive.with_suffix(archive.suffix + ".json")
+            witness = archive.with_suffix(archive.suffix + ".verification.json")
+            receipt = output / "receipt.json"
+            count = 137 if os.name == "nt" else 138
+            sanitized = 2 * count if sys.platform == "linux" else 0
+            env = {"stage0_source_tree_present": False, "command_lookup": {"cargo": None}}
+            row = {"schema": "yavo-csv-check-acceptance/1", "status": "passed", "formal": True,
+                   "reference_mode": "frozen-fixtures", "producer": "stage2", "bootstrap_receipt_sha256": "bootstrap",
+                   "producers": {"stage1": {}, "stage2": {}}, "applicable_scenarios": count,
+                   "application_executions": 3 * count, "passed": 3 * count, "failed": 0,
+                   "timing_build_attempts": 6, "sanitizer_application_executions": sanitized,
+                   "sanitizers": {"status": "passed" if sanitized else "not_applicable"},
+                   "source_free_before": env, "source_free_after": env}
+            metadata.write_text(json.dumps({"member_prefix": "csv-check", "sha256": h(archive.read_bytes())}), encoding="utf-8")
+            def publish(report, changes=None):
+                receipt.write_text(json.dumps(report), encoding="utf-8")
+                proof = {"schema": "yavo-independent-data-cli-verification/1", "status": "passed",
+                         "application": "csv-check", "producer": "stage2", "bootstrap_receipt_sha256": "bootstrap",
+                         "application_receipt_sha256": h(receipt.read_bytes()), "native_executions": 3 * count,
+                         "sanitizer_executions": sanitized, "cache_builds": 6,
+                         "package": {"metadata_sha256": h(metadata.read_bytes()), "sha256": h(archive.read_bytes())}}
+                witness.write_text(json.dumps({**proof, **(changes or {})}), encoding="utf-8")
+            publish(row)
+            self.assertEqual(core.check_data_cli("csv-check", output, archive, "bootstrap")["native_executions"], 3 * count)
+            for changes in ({"formal": False}, {"status": "preliminary_passed"}, {"application_executions": 0},
+                            {"source_free_after": {**env, "stage0_source_tree_present": True}}):
+                publish({**row, **changes})
+                with self.assertRaises(ValueError):
+                    core.check_data_cli("csv-check", output, archive, "bootstrap")
+            for changes in ({"application": "dep-index"}, {"bootstrap_receipt_sha256": "old"}):
+                publish(row, changes)
+                with self.assertRaises(ValueError):
+                    core.check_data_cli("csv-check", output, archive, "bootstrap")
+            publish(row)
+            archive.write_bytes(b"changed archive")
+            with self.assertRaises(ValueError):
+                core.check_data_cli("csv-check", output, archive, "bootstrap")
+
     def test_live_receipt_cannot_attest_frozen_core(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "receipt.json"

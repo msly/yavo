@@ -56,6 +56,8 @@ P0 原生预跑暴露 index/slice 的 panic 源位置差异，三项类别和退
 
 这个 memo 不等价于旧 Rust 的可迁移二进制存储和 PCH；仅为单机、私有缓存及稳定后端/SDK、单输出写入者。外部依赖改变应更新 `YAVO_CACHE_CONTEXT` 或禁用缓存。下一批迁移 CSV/依赖索引剩余独立 CLI、双前端插桩和归档合同，不将本批缓存资格替代整体交付。
 
-CSV 和依赖索引的独立交付门还观测同一目录下冷建、原样重建、注释修改三次的缓存结果，依次要求 miss、hit、miss。第 36 批用当时的 stage2 对真实 CSV 应用预检，冷建退出 0，未输出缓存轨迹，后两次均因保护已有输出而退出 3。第 41 批已在本机验证同输出 memo 和独占 C 路径组合，三平台资格待核对；完整独立交付门仍待迁移。双前端应用插桩及系统运行时插桩仍各自使用 stage0。P0 独立 GCC 专项已正式通过，旧普通驱动哈希回归由第 41 批重新验收。标准错误已正式迁移。[缓存验收入口](../tools/ci/csv_check.py) · [预检记录](../compiler/validation/fullapps95-delivery-2026-12-08.json)
+### 第 42 批 data101：独立数据 CLI（本机预验收）
+
+CSV 与依赖索引的完整独立 CLI、缓存合同、双前端 GCC 插桩和归档复核已迁入无 Rust 的 Seed full-applications。正式入口要求完整冻结语义回执，使用 stage2 构建 Debug 和两份独立 Release；原始 139/113 个冻结场景和历史 stderr 字节哈希不改动。Linux GCC 分别编译 stage1/stage2 生成的 C，比较同一场景的所有产物输出。保留旧显式 stage0 入口作为历史参考，不提供正式资格。本机两个独立应用完成 414/336 次原生执行、各 6 次缓存构建及逐字节归档复核；GCC 未安装，插桩及三平台正式资格待 CI。第 41 批 CI 尚未完成，先推独立分支以免取消前批验收。系统运行时插桩、Full 切换、Rust 手动差分和源码退役仍待完成。[预验收记录](../compiler/validation/data101-preflight-2026-12-09.json) · [独立复核器](../tools/ci/csv_receipt.py)
 
 `compiler/tests` 中的 120 份 `.yv` 文件有 119 份属于冻结的 622 份原稿，另一份 `p0/errors_expression_loans.yv` 是 P0 借用诊断用例。`compiler/runtime/yavo_rt.h` 与 `compiler/toolchain.lock` 仍参与种子构建。归档按实际消费者逐项拆分。[原稿与额外对照](../compiler/validation/full92-delivery-2026-12-07.json)

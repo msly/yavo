@@ -123,10 +123,12 @@ def stage2_from_bootstrap(output, bound, stage0):
 
 
 def validate(mode, stage0_c, stage0, bootstrap_output, cases, directory,
-             environment, bound, absolute_root, build_timeout=600, case_timeout=15):
+             environment, bound, absolute_root, build_timeout=600, case_timeout=15, *,
+             stages=None, historical=None):
     report = {"status": "not_run", "passed": None, "mode": mode, "controls": [],
               "builds": [], "runs": [], "application_executions": 0,
-              "scope": "Linux GCC ASan/UBSan on stage0 and actual final-stage2 generated C",
+              "scope": ("Linux GCC ASan/UBSan on actual stage1 and stage2 generated C" if stages is not None
+                        else "Linux GCC ASan/UBSan on stage0 and actual final-stage2 generated C"),
               "limits": ["LeakSanitizer is disabled; separate exit-cleanup gates check tracked leaks.",
                          "No TSan or non-Linux sanitizer claim."]}
     if mode == "off":
@@ -196,21 +198,37 @@ def validate(mode, stage0_c, stage0, bootstrap_output, cases, directory,
         if not all(row["passed"] for row in report["controls"]):
             raise ValueError("independent sanitizer positive/negative controls failed")
 
-        candidate, report["stage2"] = stage2_from_bootstrap(bootstrap_output, bound, Path(stage0))
-        generated = directory / "selfhost.c"
+        producer_sources = []
+        if stages is None:
+            candidate, report["stage2"] = stage2_from_bootstrap(bootstrap_output, bound, Path(stage0))
+            emitters = [("selfhost", candidate, "stage2")]
+            producer_sources.append(("stage0", Path(stage0_c)))
+        else:
+            if list(stages) != ["stage1", "stage2"]:
+                raise ValueError("expected both qualified compiler stages")
+            emitters = [(name, compiler, name) for name, compiler in stages.items()]
+            report["producers"] = {name: bind(bound, compiler) for name, compiler in stages.items()}
+        report["frontend_exports"] = []
         frontend_env = dict(env, PATH="")
-        emitted, _out, err = support.execute(
-            [candidate, "emit-c", support.APP / "main.yv", "-o", generated],
-            directory / "commands/stage2-emit", support.ROOT, frontend_env,
-            {**overrides, "PATH": ""}, 60)
-        report["stage2_emit"] = emitted
-        if not completed(emitted) or not generated.is_file():
-            raise ValueError("actual final stage2 could not emit " + APP_LABEL + " application: "
-                             + err.decode("utf-8", "replace")[:1000])
-        bind(bound, generated)
+        for producer, candidate, role in emitters:
+            generated = directory / ("selfhost.c" if producer == "selfhost" else producer + ".c")
+            emitted, _out, err = support.execute(
+                [candidate, "emit-c", support.APP / "main.yv", "-o", generated],
+                directory / "commands" / (role + "-emit"), support.ROOT, frontend_env,
+                {**overrides, "PATH": ""}, 60)
+            if not completed(emitted) or not generated.is_file():
+                raise ValueError("actual " + role + " could not emit " + APP_LABEL + ": "
+                                 + err.decode("utf-8", "replace")[:1000])
+            report["frontend_exports"].append({"producer": producer, "compiler": bind(bound, candidate),
+                                                "command": emitted, "generated_c": bind(bound, generated)})
+            if stages is None:
+                report["stage2_emit"] = emitted
+            producer_sources.append((producer, generated))
+        if stages is not None and support.digest(producer_sources[0][1]) != support.digest(producer_sources[1][1]):
+            raise ValueError("stage1/stage2 application C differs")
         report["runtime"] = bind(bound, support.ROOT / "compiler/runtime/yavo_rt.h")
         signatures = {}
-        for producer, original in (("stage0", Path(stage0_c)), ("selfhost", generated)):
+        for producer, original in producer_sources:
             local = directory / producer
             local.mkdir()
             source = local / "program.c"
@@ -233,11 +251,14 @@ def validate(mode, stage0_c, stage0, bootstrap_output, cases, directory,
                     timeout=case_timeout, absolute_root=absolute_root / case["id"])
                 row["producer"] = producer
                 signature = (row["command"]["exit_code"], support.sha(out), support.sha(err))
-                if producer == "stage0":
+                if producer == producer_sources[0][0]:
                     signatures[case["id"]] = signature
                 else:
-                    row["checks"]["stage0_selfhost_equal"] = signatures[case["id"]] == signature
-                    row["passed"] = all(row["checks"].values())
+                    key = "stage1_stage2_equal" if stages is not None else "stage0_selfhost_equal"
+                    row["checks"][key] = signatures[case["id"]] == signature
+                if historical is not None:
+                    row["checks"]["historical_stderr"] = support.sha(err) == historical[case["id"]]
+                row["passed"] = all(row["checks"].values())
                 report["runs"].append(row)
                 for item in row.get("input_files", []):
                     if "sha256" in item:
@@ -248,7 +269,7 @@ def validate(mode, stage0_c, stage0, bootstrap_output, cases, directory,
         expected = {case["id"] for case in cases}
         inventory = all({row["id"] for row in report["runs"] if row["producer"] == label} == expected
                         and sum(row["producer"] == label for row in report["runs"]) == len(cases)
-                        for label in ("stage0", "selfhost"))
+                        for label, _ in producer_sources)
         report["complete_inventory"] = inventory
         report["passed"] = inventory and all(row["passed"] for row in report["runs"])
         report["status"] = "passed" if report["passed"] else "failed"

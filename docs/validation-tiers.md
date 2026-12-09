@@ -133,3 +133,8 @@ CI 的 `full-applications` 选项同时运行所需的完整语义验收。变�
 | Windows x86-64 | 153 分 55 秒 | 46 分 15 秒 |
 
 用时取各原生作业的开始和结束时间，含工具链准备、测试、打包与上传。普通 Core 的独立 Rust 差分在其他 runner 上并行执行。[Full](https://github.com/msly/yavo/actions/runs/47757786664) · [Core](https://github.com/msly/yavo/actions/runs/47779505987)
+
+
+## 阶段 B 第 42 批独立数据 CLI
+
+正式执行以通过完整冻结语义验收的 bootstrap 输出目录为输入。Linux 使用 `--sanitizers required`；Windows/macOS 使用 `--sanitizers off`。分别运行 `tools/ci/csv_check.py`、`tools/ci/dep_check.py`，均传入 `--bootstrap-output`。随后以 `tools/ci/package_test_summary.py --input <output> --output <archive> --prefix csv-check|dep-index` 打包，执行 `tools/ci/csv_receipt.py --application <slug> --bootstrap-output <bootstrap> --output <output> --archive <archive>` 独立复核，最后将两份 `--data-cli <slug> <output> <archive>` 传入环境证明。各平台正式原生执行预期为 Linux/macOS 各 750、Windows 732；Linux 双前端 GCC 插桩预期 500 次。显式 `--selfhost-preflight STAGE1 STAGE2` 不构成正式资格。旧 `--compiler` 仅作为历史参考。

@@ -221,6 +221,48 @@ def check_cache(output, bootstrap_sha):
             "cache_builds": 24, "cache_controls": 32}
 
 
+def check_data_cli(slug, output, archive, bootstrap_sha):
+    scenarios = {"csv-check": (138, 137), "dep-index": (112, 107)}
+    if slug not in scenarios:
+        raise ValueError("unknown independent data CLI: " + slug)
+    count = scenarios[slug][int(os.name == "nt")]
+    native, sanitized = 3 * count, 2 * count if sys.platform == "linux" else 0
+    raw = (output / "receipt.json").read_bytes()
+    report = json.loads(raw)
+    witness = archive.with_suffix(archive.suffix + ".verification.json").read_bytes()
+    proof = json.loads(witness)
+    metadata = archive.with_suffix(archive.suffix + ".json").read_bytes()
+    package = json.loads(metadata)
+    h = lambda data: hashlib.sha256(data).hexdigest()
+    with archive.open("rb") as source:
+        archive_sha = hashlib.file_digest(source, "sha256").hexdigest()
+    if (report.get("schema") != "yavo-" + slug + "-acceptance/1"
+            or report.get("status") != "passed" or report.get("formal") is not True
+            or report.get("reference_mode") != "frozen-fixtures" or report.get("producer") != "stage2"
+            or report.get("bootstrap_receipt_sha256") != bootstrap_sha
+            or set(report.get("producers", {})) != {"stage1", "stage2"}
+            or report.get("applicable_scenarios") != count
+            or report.get("application_executions") != native or report.get("passed") != native
+            or report.get("failed") != 0 or report.get("timing_build_attempts") != 6
+            or report.get("sanitizer_application_executions") != sanitized
+            or report.get("sanitizers", {}).get("status") != ("passed" if sanitized else "not_applicable")
+            or proof.get("schema") != "yavo-independent-data-cli-verification/1" or proof.get("status") != "passed"
+            or proof.get("application") != slug or proof.get("producer") != "stage2"
+            or proof.get("bootstrap_receipt_sha256") != bootstrap_sha
+            or proof.get("application_receipt_sha256") != h(raw)
+            or proof.get("native_executions") != native or proof.get("sanitizer_executions") != sanitized
+            or proof.get("cache_builds") != 6
+            or package.get("member_prefix") != slug or package.get("sha256") != archive_sha
+            or proof.get("package", {}).get("metadata_sha256") != h(metadata)
+            or proof.get("package", {}).get("sha256") != archive_sha):
+        raise ValueError("independent data CLI qualification does not match bootstrap, inventory and archive: " + slug)
+    for env in (report["source_free_before"], report["source_free_after"]):
+        if env["stage0_source_tree_present"] or any(env["command_lookup"].values()):
+            raise ValueError("independent data CLI qualification was not source-free")
+    return {"receipt_sha256": h(raw), "verification_sha256": h(witness), "archive_sha256": archive_sha,
+            "native_executions": native, "sanitizer_executions": sanitized, "cache_builds": 6}
+
+
 def prepare():
     base = dict(os.environ)
     path_key = next(key for key in base if key.upper() == "PATH")
@@ -252,15 +294,19 @@ def main():
     parser.add_argument("--errors-output", type=Path, help="attest verified standard-error receipt")
     parser.add_argument("--errors-archive", type=Path, help="attest verified standard-error archive")
     parser.add_argument("--cache-output", type=Path, help="attest the same-output cache receipt")
+    parser.add_argument("--data-cli", nargs=3, action="append", default=[], metavar=("APP", "OUTPUT", "ARCHIVE"),
+                        help="attest a verified independent data CLI receipt and package")
     args = parser.parse_args()
     if (args.cache_output or args.application_output or args.test_summary_output or args.test_summary_archive or args.digest_output
-            or args.errors_output or args.errors_archive) and (
+            or args.errors_output or args.errors_archive or args.data_cli) and (
             args.phase != "after" or args.tier != "full-fixtures"):
         parser.error("application evidence requires after --tier full-fixtures")
     if bool(args.test_summary_output) != bool(args.test_summary_archive):
         parser.error("test-summary receipt and archive must be supplied together")
     if bool(args.errors_output) != bool(args.errors_archive):
         parser.error("standard-error receipt and archive must be supplied together")
+    if args.data_cli and sorted(row[0] for row in args.data_cli) != ["csv-check", "dep-index"]:
+        parser.error("independent data CLI qualification requires exactly one CSV and one dependency-index archive")
     if args.phase == "prepare":
         prepare()
         return
@@ -282,6 +328,9 @@ def main():
         if args.test_summary_output:
             evidence.update(check_test_summary(args.test_summary_output, args.test_summary_archive,
                                                evidence["receipt_sha256"]))
+        if args.data_cli:
+            evidence["independent_data_cli"] = {slug: check_data_cli(slug, Path(output), Path(archive), evidence["receipt_sha256"])
+                                                for slug, output, archive in args.data_cli}
     evidence.update(phase=args.phase, host=platform.machine(), platform=sys.platform)
     ci.mkdir(parents=True, exist_ok=True)
     (ci / ("core-environment-" + args.phase + ".json")).write_text(

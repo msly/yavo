@@ -17,6 +17,10 @@ sys.dont_write_bytecode = True
 import csv_support as support
 import csv_sanitize as sanitizer
 
+# Historical byte oracles are also used by the seven bootstrap applications.
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "selfhost"))
+import csv_frozen_application as frozen
+
 ROOT, APP = support.ROOT, support.APP
 MODULES = ("main.yv", "parser.yv", "validator.yv", "report.yv")
 EXE = ".exe" if os.name == "nt" else ""
@@ -159,6 +163,8 @@ def build_timings(compiler, directory, mode, contents, environment, bound, timeo
         row["cache_key"] = trace[0][1].decode() if len(trace) == 1 else None
         if same_output_memo:
             row["checks"]["one_exact_trace"] = len(trace) == 1
+            row["output_identity_before"] = before
+            row["output_identity_after"] = output_identity(binary) if binary.is_file() else None
             if phase == "unchanged":
                 row["checks"]["same_key"] = row["cache_key"] == rows[0]["cache_key"]
                 row["checks"]["output_not_replaced"] = before is not None and output_identity(binary) == before
@@ -177,6 +183,18 @@ def build_timings(compiler, directory, mode, contents, environment, bound, timeo
                 row["cache_markers"] = [support.identity(p) for p in records]
                 row["checks"]["validated_output_record"] = any(
                     p.is_file() and not p.is_symlink() and p.read_bytes() == digest.encode("ascii") for p in records)
+                marker_dir = directory / phase / "memo-records"
+                marker_dir.mkdir()
+                row["memo_snapshots"] = []
+                for marker in records:
+                    if marker.is_file() and not marker.is_symlink():
+                        copied = marker_dir / marker.name
+                        shutil.copyfile(marker, copied)
+                        row["memo_snapshots"].append(bind(bound, copied))
+                if os.name == "nt" and mode == "debug" and symbols.is_file():
+                    copy = marker_dir / symbols.name
+                    shutil.copyfile(symbols, copy)
+                    row["debug_symbols"] = bind(bound, copy)
         if binary.is_file() and generated.is_file():
             snapshot = directory / phase / "artifacts"
             snapshot.mkdir()
@@ -320,10 +338,22 @@ def record_memory(report):
 
 
 
+def qualified_producers(bootstrap_output, bound):
+    import core_environment
+    import selfhost_driver as driver
+    before = core_environment.inspect(ROOT, os.environ, require_source_free=True)
+    stages, upstream = driver.bootstrap_drivers(bootstrap_output, bound)
+    if upstream["reference_mode"] != "frozen-fixtures" or "full_fixtures" not in upstream:
+        raise ValueError("independent application requires complete source-free frozen semantic bootstrap")
+    return dict(stages), upstream, before
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--compiler", type=Path,
-                        default=ROOT / "compiler/target/release" / ("yavo" + EXE))
+    producers = parser.add_mutually_exclusive_group()
+    producers.add_argument("--compiler", type=Path, help="historical explicit stage0 reference only")
+    producers.add_argument("--selfhost-preflight", type=Path, nargs=2, metavar=("STAGE1", "STAGE2"),
+                           help="unqualified local native smoke; cannot satisfy formal delivery")
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
     parser.add_argument("--oracle-only", action="store_true")
     parser.add_argument("--sanitizers", choices=("auto", "required", "off"), default="auto")
@@ -331,7 +361,15 @@ def main():
     parser.add_argument("--build-timeout", type=int, default=600)
     parser.add_argument("--case-timeout", type=int, default=15)
     args = parser.parse_args()
+    if args.selfhost_preflight and args.bootstrap_output:
+        parser.error("preflight cannot claim a bootstrap receipt")
+    formal = args.compiler is None and args.selfhost_preflight is None and not args.oracle_only
+    bootstrap_output = (args.bootstrap_output or ROOT / "compiler/target/ci/selfhost").resolve()
+    if formal and sys.platform == "linux" and args.sanitizers != "required":
+        parser.error("formal Linux application qualification requires --sanitizers required")
     output = args.output.resolve()
+    if formal and (bootstrap_output == output or bootstrap_output == output / "receipt.json"):
+        parser.error("bootstrap and application receipts must be distinct")
     output.mkdir(parents=True, exist_ok=True)
     work = Path(tempfile.mkdtemp(prefix="attempt-", dir=output))
     report = {"schema": SCHEMA, "status": "running",
@@ -349,6 +387,7 @@ def main():
     bound = {}
     environment = dict(os.environ)
     for key in ("YAVO_NO_CACHE", "YAVO_NO_PCH", "YAVO_CACHE_TRACE", "YAVO_CACHE_DIR",
+                "YAVO_CACHE_CONTEXT", "YAVO_DRIVER_PROBE_MODE",
                 "ZIG_GLOBAL_CACHE_DIR", "ZIG_LOCAL_CACHE_DIR", "ZIG_LIB_DIR"):
         environment.pop(key, None)
 
@@ -362,9 +401,12 @@ def main():
 
     flush()
     try:
-        cases, frozen, review = support.frozen_oracle()
-        bound.update(frozen)
+        cases, frozen_inputs, review = support.frozen_oracle()
+        bound.update(frozen_inputs)
         report["oracle_review"] = review
+        historical = frozen.stderr_digests(APP_SLUG, cases) if args.compiler is None else None
+        if historical is not None:
+            bind(bound, frozen.STDERR_FREEZE)
         gate_inputs = support.input_identities(include_app=True)
         for name, wanted in gate_inputs.items():
             if support.digest(Path(name)) != wanted:
@@ -389,9 +431,24 @@ def main():
             return 0 if report["status"] == "passed" else 1
         if "YAVO_CC" in os.environ:
             raise ValueError("YAVO_CC override is forbidden for native acceptance")
-        compiler = args.compiler.resolve()
+        stages = None
+        if formal:
+            stages, upstream, before = qualified_producers(bootstrap_output, bound)
+            compiler = stages["stage2"]
+            report.update(reference_mode="frozen-fixtures", producer="stage2", formal=True,
+                          bootstrap_receipt_sha256=upstream["receipt_sha256"],
+                          source_free_before=before,
+                          producers={name: bind(bound, path) for name, path in stages.items()})
+        elif args.selfhost_preflight:
+            stages = dict(zip(("stage1", "stage2"), (p.resolve() for p in args.selfhost_preflight)))
+            compiler = stages["stage2"]
+            report.update(reference_mode="selfhost-preflight", formal=False,
+                          producers={name: bind(bound, path) for name, path in stages.items()})
+        else:
+            compiler = args.compiler.resolve()
+            report.update(reference_mode="live-stage0", formal=False)
         if not compiler.is_file():
-            raise ValueError("the requested prebuilt stage0 compiler does not exist")
+            raise ValueError("the requested prebuilt application compiler does not exist")
         if {path.name for path in APP.glob("*.yv")} != set(MODULES):
             raise ValueError("frozen application source module inventory changed")
         contents = {name: (APP / name).read_bytes() for name in MODULES}
@@ -400,10 +457,18 @@ def main():
                 raise ValueError("application source changed before snapshot")
         report["compiler"] = bind(bound, compiler)
         report["runtime"] = bind(bound, ROOT / "compiler/runtime/yavo_rt.h")
-        for path in [ROOT / "compiler/Cargo.lock", ROOT / "compiler/Cargo.toml",
-                     *sorted((ROOT / "compiler/src").glob("*.rs"))]:
-            bind(bound, path)
+        if stages is None:
+            for path in [ROOT / "compiler/Cargo.lock", ROOT / "compiler/Cargo.toml",
+                         *sorted((ROOT / "compiler/src").glob("*.rs"))]:
+                bind(bound, path)
+        else:
+            for path in (ROOT / "tools/ci/core_environment.py", ROOT / "tools/ci/selfhost_driver.py",
+                         ROOT / "tools/ci/full_fixture_receipt.py", ROOT / "selfhost/csv_frozen_application.py",
+                         ROOT / "tools/ci/csv_receipt.py"):
+                bind(bound, path)
         zig, version, locked_archive = support.locked_zig()
+        if formal and (str(zig) != upstream["zig"]["path"] or support.digest(zig) != upstream["zig"]["sha256"]):
+            raise ValueError("application Zig differs from qualified bootstrap")
         report["toolchain"] = {"executable": bind(bound, zig), "version": version,
                                "lock": bind(bound, ROOT / "compiler/toolchain.lock"),
                                "locked_archive": locked_archive,
@@ -460,6 +525,9 @@ def main():
                     key = "debug_release_equal" if label == "release-a" else "original_cleanup_equal"
                     row["checks"][key] = signatures[case["id"]] == signature
                     row["passed"] = all(row["checks"].values())
+                if historical is not None:
+                    row["checks"]["historical_stderr"] = support.sha(err) == historical[case["id"]]
+                    row["passed"] = all(row["checks"].values())
                 bind_case_files(bound, row)
                 report["runs"].append(row)
             print(APP_SLUG + ": " + label + " "
@@ -482,7 +550,7 @@ def main():
             print(APP_SLUG + ": measuring " + mode + " cache conditions", flush=True)
             report["timings"].append(build_timings(
                 compiler, work / ("timing-" + mode + " space-目录"), mode, contents,
-                environment, bound, args.build_timeout))
+                environment, bound, args.build_timeout, same_output_memo=stages is not None))
             flush()
         check("timing_inventory", len(report["timings"]) == 2
               and all(len(row["measurements"]) == 3 and row["status"] == "passed"
@@ -490,7 +558,8 @@ def main():
         report["sanitizers"] = sanitizer.validate(
             args.sanitizers, artifacts["release-a"][1], compiler, args.bootstrap_output,
             cases, work / "sanitizers", environment, bound, absolute_root,
-            build_timeout=args.build_timeout, case_timeout=args.case_timeout)
+            build_timeout=args.build_timeout, case_timeout=args.case_timeout,
+            stages=stages, historical=historical)
         required = args.sanitizers == "required" or report["sanitizers"]["status"] in ("passed", "failed")
         report["checks"].append({"id": "independent_sanitizers",
                                  "required": required,
@@ -515,8 +584,13 @@ def main():
         report["sanitizer_application_executions"] = report["sanitizers"]["application_executions"]
         report["build_attempts"] = len(report["builds"])
         report["timing_build_attempts"] = sum(len(row["measurements"]) for row in report["timings"])
-        report["status"] = ("passed" if all(row["passed"] is True for row in report["checks"]
-                                             if row.get("required", True)) else "failed")
+        if formal:
+            import core_environment
+            report["source_free_after"] = core_environment.inspect(ROOT, os.environ, require_source_free=True)
+            check("source_free_environment_unchanged", report["source_free_before"] == report["source_free_after"])
+        report["status"] = (("preliminary_passed" if args.selfhost_preflight else "passed")
+                            if all(row["passed"] is True for row in report["checks"]
+                                   if row.get("required", True)) else "failed")
     except (OSError, ValueError, KeyError, TypeError) as error:
         report.update(status="failed", error=type(error).__name__ + ": " + str(error),
                       application_executions=len(report["runs"]), build_attempts=len(report["builds"]))
@@ -535,7 +609,7 @@ def main():
                       ("status", "applicable_scenarios", "application_executions",
                        "build_attempts", "passed", "failed", "sanitizer_application_executions")}),
           flush=True)
-    return 0 if report["status"] == "passed" else 1
+    return 0 if report["status"] in ("passed", "preliminary_passed") else 1
 
 
 if __name__ == "__main__":

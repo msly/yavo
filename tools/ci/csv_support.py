@@ -126,7 +126,8 @@ def input_identities(include_app=True):
              ROOT / "compiler/runtime/yavo_rt.h", ROOT / "compiler/toolchain.lock",
              ROOT / "tools/ci/test_summary.py",
              *[CONTROLS / name for name in ("exit_check.h", "cleanup_clean.c", "cleanup_leak.c")]]
-    for name in ("tools/ci/csv_check.py", "tools/ci/csv_sanitize.py", "selfhost/csv_application.py"):
+    for name in ("tools/ci/csv_check.py", "tools/ci/csv_sanitize.py", "selfhost/csv_application.py", "selfhost/csv_frozen_application.py",
+                 "selfhost/tests/applications/data-stderr.json", "tools/ci/csv_receipt.py"):
         path = ROOT / name
         if path.is_file():
             files.append(path)

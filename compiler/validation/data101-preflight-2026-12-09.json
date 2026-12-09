@@ -1,0 +1,81 @@
+{
+  "batch": "phase-b42-data101",
+  "status": "preliminary_passed",
+  "formal": false,
+  "base": "78d4f49",
+  "previous_ci": 48300084453,
+  "producer_sha256": "065d483142d38d393934c9df2363a624ea629aabed644fe22d8b98261f77a5c9",
+  "applications": {
+    "csv-check": {
+      "status": "preliminary_passed",
+      "formal": false,
+      "receipt_sha256": "5f525a8e732da54ffebb4e5885d025adc23d6bbe82a6d67f6a15e6e45cb08928",
+      "native_execution_count": 414,
+      "passed": 414,
+      "failed": 0,
+      "independent_builds": 3,
+      "cache_builds": 6,
+      "sanitizer_executions": 0,
+      "independent_replay": {
+        "native_execution_count": 414,
+        "cache_builds": 6,
+        "fixture_files": 100,
+        "fixture_directories": 423,
+        "fixture_archive_sha256": "67980c0ae298fab132e749cfbe62db1b120f0617e9903bb3fc04a58a97ac567c",
+        "outer_package": {
+          "schema": "yavo-application-evidence-package/1",
+          "archive": "csv-check.tar.gz",
+          "member_prefix": "csv-check",
+          "bytes": 6585709,
+          "sha256": "3fc8b0ba6a6654489a5c7ca0aa6dd93c2d5c79837aa90a3aa52d67e323c03a6d",
+          "files": 1788,
+          "directories": 890,
+          "payload_bytes": 26002589,
+          "excluded": [
+            "empty-caches"
+          ],
+          "preserved": "Original file contents and relative names, including POSIX control characters"
+        }
+      }
+    },
+    "dep-index": {
+      "status": "preliminary_passed",
+      "formal": false,
+      "receipt_sha256": "8683c0817fc622a9b316511e92162cee80740250ae03fe0c3e43248b2c3ecc9b",
+      "native_execution_count": 336,
+      "passed": 336,
+      "failed": 0,
+      "independent_builds": 3,
+      "cache_builds": 6,
+      "sanitizer_executions": 0,
+      "independent_replay": {
+        "native_execution_count": 336,
+        "cache_builds": 6,
+        "fixture_files": 442,
+        "fixture_directories": 345,
+        "fixture_archive_sha256": "9834671d4cced3490a5533766bf7a4b5c05cba13d6d77bb8157d90f3dfb3c6cd",
+        "outer_package": {
+          "schema": "yavo-application-evidence-package/1",
+          "archive": "dep-index.tar.gz",
+          "member_prefix": "dep-index",
+          "bytes": 6719099,
+          "sha256": "dd0ffd7968ee0fab83b9617eb7f3182b5d4936067a3b26f8965f5b2fe77bdb84",
+          "files": 1484,
+          "directories": 731,
+          "payload_bytes": 26163467,
+          "excluded": [
+            "empty-caches"
+          ],
+          "preserved": "Original file contents and relative names, including POSIX control characters"
+        }
+      }
+    }
+  },
+  "limits": [
+    "Local preflight uses explicit selfhost producers; does not attest a full source-free bootstrap.",
+    "No local GCC; dual frontend sanitizer executions and Windows PDB checks pending formal CI.",
+    "CSV receipt predates final environment-attestation implementation; native execution and archive replay valid, not a final source-bound qualification.",
+    "First combined local run timed out during dependency-index timing builds; independent rerun completed.",
+    "Push isolated branch while previous main CI remains active to preserve that run."
+  ]
+}

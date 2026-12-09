@@ -92,6 +92,8 @@ jobs:
         run: python3 -m unittest discover -s selfhost/tests/fullapps95 -p 'test_*.py'
       - name: Check independent test-summary receipt and archive controls
         run: python3 -m unittest discover -s selfhost/tests/fullsummary96 -p 'test_*.py'
+      - name: Check independent data CLI receipt controls
+        run: python3 tools/ci/csv_receipt_test.py
       - name: Check source-free SHA-256 vector controls
         run: python3 -m unittest discover -s selfhost/tests/fulldigest97 -p 'test_*.py'
       - name: Check source-free standard-error controls
@@ -246,9 +248,32 @@ jobs:
         env:
           YAVO_HOME: ${{ runner.temp }}/yavo-home
         run: ${{ matrix.python }} tools/ci/test_summary_receipt.py --bootstrap-output compiler/target/ci/selfhost
+      - name: Validate the independent CSV CLI with stage2 and both Linux sanitizer producers
+        if: needs.plan.outputs.full_applications == 'true'
+        env:
+          YAVO_HOME: ${{ runner.temp }}/yavo-home
+        run: ${{ matrix.python }} tools/ci/csv_check.py --bootstrap-output compiler/target/ci/selfhost --sanitizers ${{ runner.os == 'Linux' && 'required' || 'off' }}
+      - name: Validate the independent dependency-index CLI with stage2 and both Linux sanitizer producers
+        if: needs.plan.outputs.full_applications == 'true'
+        env:
+          YAVO_HOME: ${{ runner.temp }}/yavo-home
+        run: ${{ matrix.python }} tools/ci/dep_check.py --bootstrap-output compiler/target/ci/selfhost --sanitizers ${{ runner.os == 'Linux' && 'required' || 'off' }}
+      - name: Package independent CSV evidence
+        if: always() && needs.plan.outputs.full_applications == 'true'
+        run: ${{ matrix.python }} tools/ci/package_test_summary.py --input compiler/target/ci/csv-check --output compiler/target/ci/csv-check.tar.gz --prefix csv-check
+      - name: Package independent dependency-index evidence
+        if: always() && needs.plan.outputs.full_applications == 'true'
+        run: ${{ matrix.python }} tools/ci/package_test_summary.py --input compiler/target/ci/dep-index --output compiler/target/ci/dep-index.tar.gz --prefix dep-index
+      - name: Verify independent data CLI commands, frozen outputs, sanitizers and archives
+        if: needs.plan.outputs.full_applications == 'true'
+        env:
+          YAVO_HOME: ${{ runner.temp }}/yavo-home
+        run: |
+          ${{ matrix.python }} tools/ci/csv_receipt.py --application csv-check --bootstrap-output compiler/target/ci/selfhost
+          ${{ matrix.python }} tools/ci/csv_receipt.py --application dep-index --bootstrap-output compiler/target/ci/selfhost
       - name: Attest the completed source-free full semantic fixtures
         if: needs.plan.outputs.full_fixtures == 'true'
-        run: ${{ matrix.python }} tools/ci/core_environment.py after --tier full-fixtures --require-no-stage0-source --digest-output compiler/target/ci/selfhost-digest --errors-output compiler/target/ci/selfhost-errors --errors-archive compiler/target/ci/selfhost-errors.tar.gz ${{ needs.plan.outputs.full_applications == 'true' && '--application-output compiler/target/ci/full-applications --cache-output compiler/target/ci/cache100 --test-summary-output compiler/target/ci/test-summary --test-summary-archive compiler/target/ci/test-summary.tar.gz' || '' }}
+        run: ${{ matrix.python }} tools/ci/core_environment.py after --tier full-fixtures --require-no-stage0-source --digest-output compiler/target/ci/selfhost-digest --errors-output compiler/target/ci/selfhost-errors --errors-archive compiler/target/ci/selfhost-errors.tar.gz ${{ needs.plan.outputs.full_applications == 'true' && '--application-output compiler/target/ci/full-applications --cache-output compiler/target/ci/cache100 --test-summary-output compiler/target/ci/test-summary --test-summary-archive compiler/target/ci/test-summary.tar.gz --data-cli csv-check compiler/target/ci/csv-check compiler/target/ci/csv-check.tar.gz --data-cli dep-index compiler/target/ci/dep-index compiler/target/ci/dep-index.tar.gz' || '' }}
       - name: Preserve full semantic fixture evidence
         if: always() && needs.plan.outputs.full_fixtures == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
@@ -314,6 +339,21 @@ jobs:
             compiler/target/ci/test-summary.tar.gz
             compiler/target/ci/test-summary.tar.gz.json
             compiler/target/ci/test-summary.tar.gz.verification.json
+          if-no-files-found: error
+          retention-days: 14
+      - name: Preserve independent data CLI evidence
+        if: always() && needs.plan.outputs.full_applications == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: independent-data-cli-${{ matrix.runner }}-${{ github.sha }}
+          path: |
+            compiler/target/ci/core-environment-*.json
+            compiler/target/ci/csv-check.tar.gz
+            compiler/target/ci/csv-check.tar.gz.json
+            compiler/target/ci/csv-check.tar.gz.verification.json
+            compiler/target/ci/dep-index.tar.gz
+            compiler/target/ci/dep-index.tar.gz.json
+            compiler/target/ci/dep-index.tar.gz.verification.json
           if-no-files-found: error
           retention-days: 14
 
@@ -495,18 +535,6 @@ jobs:
         run: ${{ matrix.python }} tools/ci/selfhost_fix.py --bootstrap-output compiler/target/ci/selfhost
       - name: Validate selfhost allocation queries on both bootstrap producers
         run: ${{ matrix.python }} tools/ci/selfhost_allocations.py --bootstrap-output compiler/target/ci/selfhost
-      - name: Validate the csv-check CLI application
-        if: needs.plan.outputs.tier == 'full'
-        env:
-          YAVO_HOME: ${{ runner.temp }}/yavo-home
-          YAVO_CACHE_DIR: ${{ runner.temp }}/yavo-cache
-        run: ${{ matrix.python }} tools/ci/csv_check.py --bootstrap-output compiler/target/ci/selfhost --sanitizers ${{ runner.os == 'Linux' && 'required' || 'off' }}
-      - name: Validate the dep-index CLI application
-        if: needs.plan.outputs.tier == 'full'
-        env:
-          YAVO_HOME: ${{ runner.temp }}/yavo-home
-          YAVO_CACHE_DIR: ${{ runner.temp }}/yavo-cache
-        run: ${{ matrix.python }} tools/ci/dep_check.py --bootstrap-output compiler/target/ci/selfhost --sanitizers ${{ runner.os == 'Linux' && 'required' || 'off' }}
       - name: Check Yavo-frontend C with independent ASan and UBSan
         if: needs.plan.outputs.tier == 'full' && (runner.os == 'Linux')
         run: python3 tools/ci/selfhost_sanitize.py
@@ -516,12 +544,6 @@ jobs:
       - name: Attest the completed Core run and its frozen reference inputs
         if: needs.plan.outputs.tier == 'core'
         run: ${{ matrix.python }} tools/ci/core_environment.py after --require-no-stage0-source
-      - name: Package CSV application evidence
-        if: needs.plan.outputs.tier == 'full' && (always())
-        run: ${{ matrix.python }} tools/ci/package_test_summary.py --input compiler/target/ci/csv-check --output compiler/target/ci/csv-check.tar.gz --prefix csv-check
-      - name: Package dependency-index application evidence
-        if: needs.plan.outputs.tier == 'full' && (always())
-        run: ${{ matrix.python }} tools/ci/package_test_summary.py --input compiler/target/ci/dep-index --output compiler/target/ci/dep-index.tar.gz --prefix dep-index
       - name: Package ordinary driver evidence
         if: always()
         run: ${{ matrix.python }} tools/ci/package_test_summary.py --input compiler/target/ci/selfhost-driver --output compiler/target/ci/selfhost-driver.tar.gz --prefix selfhost-driver

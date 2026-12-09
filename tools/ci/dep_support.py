@@ -71,6 +71,8 @@ def create_support():
                  ROOT / "compiler/runtime/yavo_rt.h", ROOT / "compiler/toolchain.lock",
                  CI / "test_summary.py", CI / "csv_support.py", CI / "windows_support.py", CI / "csv_check.py",
                  CI / "csv_sanitize.py", ROOT / "selfhost/csv_application.py",
+                 CI / "csv_receipt.py", ROOT / "selfhost/csv_frozen_application.py",
+                 ROOT / "selfhost/tests/applications/data-stderr.json",
                  CI / "dep_check.py", CI / "dep_support_test.py",
                  ROOT / "selfhost/dep_application.py",
                  *[support.CONTROLS / name for name in
