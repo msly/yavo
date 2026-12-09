@@ -559,8 +559,7 @@ As of Phase B batch 37, the source-free Seed job runs
 `python3 tools/ci/test_summary.py --bootstrap-output compiler/target/ci/selfhost`
 using stage1 from the complete frozen semantic qualification. The explicit
 `--compiler compiler/target/release/yavo` path preserves the historical reference
-gate but cannot qualify the source-free path. The implementation has been
-locally preflighted; the three-platform CI qualification is pending. It compiles the
+gate but cannot qualify the source-free path. The three-platform qualification passed in run 48218273069 (213 executions per host). It compiles the
 first non-compiler application from four modules in three independent empty-cache
 builds, compares Release C and binary identities, and executes the frozen log
 contract in Debug and Release. A separately compiled exit-check helper validates
