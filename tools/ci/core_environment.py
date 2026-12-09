@@ -263,6 +263,62 @@ def check_data_cli(slug, output, archive, bootstrap_sha):
             "native_executions": native, "sanitizer_executions": sanitized, "cache_builds": 6}
 
 
+def check_sanitizer_evidence(slug, output, archive, bootstrap_sha):
+    if sys.platform != "linux":
+        raise ValueError("independent sanitizer evidence is Linux-only")
+    raw = (output / "receipt.json").read_bytes()
+    report = json.loads(raw)
+    witness = archive.with_suffix(archive.suffix + ".verification.json").read_bytes()
+    proof = json.loads(witness)
+    metadata = archive.with_suffix(archive.suffix + ".json").read_bytes()
+    package = json.loads(metadata)
+    h = lambda data: hashlib.sha256(data).hexdigest()
+    with archive.open("rb") as source:
+        archive_sha = hashlib.file_digest(source, "sha256").hexdigest()
+    if slug == "system-sanitize":
+        valid = (report.get("schema") == "yavo-system-sanitizers/1"
+                 and report.get("reference_mode") == "frozen-fixtures"
+                 and report.get("bootstrap_receipt_sha256") == bootstrap_sha
+                 and set(report.get("producers", {})) == {"stage1", "stage2"}
+                 and report.get("interface_executions") == proof.get("interface_executions") == 14
+                 and report.get("execution_count") == 15 and proof.get("runtime_executions") == 1
+                 and proof.get("schema") == "yavo-system-sanitizers-verification/1")
+        counts = {"interface_executions": 14, "runtime_executions": 1}
+    elif slug == "selfhost-sanitizers":
+        cases = json.loads((ROOT / "selfhost/tests/cases.json").read_bytes())["cases"]
+        executable = sum(c["kind"] in ("run", "panic") for c in cases)
+        inputs = report.get("inputs", {})
+        compiler = report.get("compiler_sanitizers", {})
+        valid = (report.get("schema") == "yavo-selfhost-sanitizer-validation/1"
+                 and inputs.get("reference_mode") == "frozen-fixtures" and "stage0" not in inputs
+                 and inputs.get("bootstrap_receipt", {}).get("sha256") == bootstrap_sha
+                 and report.get("passed") == report.get("total") == proof.get("programs") == executable + 1
+                 and report.get("failed") == report.get("not_run") == 0
+                 and report.get("self_hosted") is True and compiler.get("status") == "passed"
+                 and compiler.get("case_passed") == proof.get("compiler_checks") == len(cases)
+                 and compiler.get("emission_passed") == proof.get("compiler_emissions") == executable
+                 and compiler.get("stress_passed") == proof.get("stress") == 8
+                 and compiler.get("json_diagnostics_passed") is True and proof.get("diagnostic_executions") == 186
+                 and compiler.get("self_compilation_passed") is True and proof.get("fixed_point") is True
+                 and proof.get("schema") == "yavo-selfhost-sanitizers-verification/1")
+        counts = {"programs": executable + 1, "compiler_checks": len(cases),
+                  "compiler_emissions": executable, "stress": 8, "diagnostic_executions": 186}
+    else:
+        raise ValueError("unknown sanitizer evidence: " + slug)
+    if (not valid or report.get("formal") is not True or report.get("status") != "passed"
+            or proof.get("status") != "passed" or proof.get("reference_mode") != "frozen-fixtures"
+            or proof.get("bootstrap_receipt_sha256") != bootstrap_sha or proof.get("receipt_sha256") != h(raw)
+            or proof.get("capability_controls") != 3 or package.get("member_prefix") != slug
+            or package.get("sha256") != archive_sha or proof.get("package", {}).get("sha256") != archive_sha
+            or proof.get("package", {}).get("metadata_sha256") != h(metadata)):
+        raise ValueError("sanitizer qualification does not match bootstrap, inventory and archive: " + slug)
+    for env in (report["source_free_before"], report["source_free_after"]):
+        if env["stage0_source_tree_present"] or any(env["command_lookup"].values()):
+            raise ValueError("sanitizer qualification was not source-free")
+    return {"receipt_sha256": h(raw), "verification_sha256": h(witness), "archive_sha256": archive_sha,
+            "capability_controls": 3, **counts}
+
+
 def prepare():
     base = dict(os.environ)
     path_key = next(key for key in base if key.upper() == "PATH")
@@ -296,9 +352,11 @@ def main():
     parser.add_argument("--cache-output", type=Path, help="attest the same-output cache receipt")
     parser.add_argument("--data-cli", nargs=3, action="append", default=[], metavar=("APP", "OUTPUT", "ARCHIVE"),
                         help="attest a verified independent data CLI receipt and package")
+    parser.add_argument("--sanitizer-evidence", nargs=3, action="append", default=[], metavar=("GATE", "OUTPUT", "ARCHIVE"),
+                        help="attest verified independent Linux sanitizer receipts and archives")
     args = parser.parse_args()
     if (args.cache_output or args.application_output or args.test_summary_output or args.test_summary_archive or args.digest_output
-            or args.errors_output or args.errors_archive or args.data_cli) and (
+            or args.errors_output or args.errors_archive or args.data_cli or args.sanitizer_evidence) and (
             args.phase != "after" or args.tier != "full-fixtures"):
         parser.error("application evidence requires after --tier full-fixtures")
     if bool(args.test_summary_output) != bool(args.test_summary_archive):
@@ -307,6 +365,9 @@ def main():
         parser.error("standard-error receipt and archive must be supplied together")
     if args.data_cli and sorted(row[0] for row in args.data_cli) != ["csv-check", "dep-index"]:
         parser.error("independent data CLI qualification requires exactly one CSV and one dependency-index archive")
+    if args.sanitizer_evidence and (sys.platform != "linux" or
+            sorted(row[0] for row in args.sanitizer_evidence) != ["selfhost-sanitizers", "system-sanitize"]):
+        parser.error("Linux sanitizer qualification requires exactly one system and one selfhost archive")
     if args.phase == "prepare":
         prepare()
         return
@@ -331,6 +392,9 @@ def main():
         if args.data_cli:
             evidence["independent_data_cli"] = {slug: check_data_cli(slug, Path(output), Path(archive), evidence["receipt_sha256"])
                                                 for slug, output, archive in args.data_cli}
+        if args.sanitizer_evidence:
+            evidence["independent_sanitizers"] = {slug: check_sanitizer_evidence(slug, Path(output), Path(archive), evidence["receipt_sha256"])
+                                                  for slug, output, archive in args.sanitizer_evidence}
     evidence.update(phase=args.phase, host=platform.machine(), platform=sys.platform)
     ci.mkdir(parents=True, exist_ok=True)
     (ci / ("core-environment-" + args.phase + ".json")).write_text(

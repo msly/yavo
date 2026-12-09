@@ -2,7 +2,7 @@ name: Yavo CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, phase-b43-system102]
     tags: ["v*"]
     paths:
       - '**'
@@ -76,6 +76,7 @@ jobs:
       baseline: ${{ steps.plan.outputs.baseline }}
       full_fixtures: ${{ steps.plan.outputs.full_fixtures }}
       full_applications: ${{ steps.plan.outputs.full_applications }}
+      full_sanitizers: ${{ steps.plan.outputs.full_sanitizers }}
       p0_sanitizer_qualification: ${{ steps.plan.outputs.p0_sanitizer_qualification }}
       paired_performance: ${{ steps.plan.outputs.paired_performance }}
     steps:
@@ -94,6 +95,8 @@ jobs:
         run: python3 -m unittest discover -s selfhost/tests/fullsummary96 -p 'test_*.py'
       - name: Check independent data CLI receipt controls
         run: python3 tools/ci/csv_receipt_test.py
+      - name: Check source-free system and full sanitizer receipt controls
+        run: python3 tools/ci/sanitizer_migration_test.py
       - name: Check source-free SHA-256 vector controls
         run: python3 -m unittest discover -s selfhost/tests/fulldigest97 -p 'test_*.py'
       - name: Check source-free standard-error controls
@@ -271,9 +274,26 @@ jobs:
         run: |
           ${{ matrix.python }} tools/ci/csv_receipt.py --application csv-check --bootstrap-output compiler/target/ci/selfhost
           ${{ matrix.python }} tools/ci/csv_receipt.py --application dep-index --bootstrap-output compiler/target/ci/selfhost
+      - name: Validate system runtime and both selfhost frontends under independent GCC ASan and UBSan
+        if: needs.plan.outputs.full_sanitizers == 'true' && runner.os == 'Linux'
+        run: python3 tools/ci/system_sanitize.py --bootstrap-output compiler/target/ci/selfhost
+      - name: Validate all generated programs and the actual stage2 compiler under independent GCC ASan and UBSan
+        if: needs.plan.outputs.full_sanitizers == 'true' && runner.os == 'Linux'
+        run: python3 tools/ci/selfhost_sanitize.py --bootstrap-output compiler/target/ci/selfhost
+      - name: Package source-free system sanitizer evidence
+        if: always() && needs.plan.outputs.full_sanitizers == 'true' && runner.os == 'Linux'
+        run: python3 tools/ci/package_test_summary.py --input compiler/target/ci/system-sanitize --output compiler/target/ci/system-sanitize.tar.gz --prefix system-sanitize
+      - name: Package source-free full sanitizer evidence
+        if: always() && needs.plan.outputs.full_sanitizers == 'true' && runner.os == 'Linux'
+        run: python3 tools/ci/package_test_summary.py --input compiler/target/ci/selfhost-sanitizers --output compiler/target/ci/selfhost-sanitizers.tar.gz --prefix selfhost-sanitizers
+      - name: Verify source-free system and full sanitizer commands, outputs and packages
+        if: needs.plan.outputs.full_sanitizers == 'true' && runner.os == 'Linux'
+        run: |
+          python3 tools/ci/system_sanitize_receipt.py --bootstrap-output compiler/target/ci/selfhost
+          python3 tools/ci/selfhost_sanitize_receipt.py --bootstrap-output compiler/target/ci/selfhost
       - name: Attest the completed source-free full semantic fixtures
         if: needs.plan.outputs.full_fixtures == 'true'
-        run: ${{ matrix.python }} tools/ci/core_environment.py after --tier full-fixtures --require-no-stage0-source --digest-output compiler/target/ci/selfhost-digest --errors-output compiler/target/ci/selfhost-errors --errors-archive compiler/target/ci/selfhost-errors.tar.gz ${{ needs.plan.outputs.full_applications == 'true' && '--application-output compiler/target/ci/full-applications --cache-output compiler/target/ci/cache100 --test-summary-output compiler/target/ci/test-summary --test-summary-archive compiler/target/ci/test-summary.tar.gz --data-cli csv-check compiler/target/ci/csv-check compiler/target/ci/csv-check.tar.gz --data-cli dep-index compiler/target/ci/dep-index compiler/target/ci/dep-index.tar.gz' || '' }}
+        run: ${{ matrix.python }} tools/ci/core_environment.py after --tier full-fixtures --require-no-stage0-source --digest-output compiler/target/ci/selfhost-digest --errors-output compiler/target/ci/selfhost-errors --errors-archive compiler/target/ci/selfhost-errors.tar.gz ${{ needs.plan.outputs.full_applications == 'true' && '--application-output compiler/target/ci/full-applications --cache-output compiler/target/ci/cache100 --test-summary-output compiler/target/ci/test-summary --test-summary-archive compiler/target/ci/test-summary.tar.gz --data-cli csv-check compiler/target/ci/csv-check compiler/target/ci/csv-check.tar.gz --data-cli dep-index compiler/target/ci/dep-index compiler/target/ci/dep-index.tar.gz' || '' }} ${{ needs.plan.outputs.full_sanitizers == 'true' && runner.os == 'Linux' && '--sanitizer-evidence system-sanitize compiler/target/ci/system-sanitize compiler/target/ci/system-sanitize.tar.gz --sanitizer-evidence selfhost-sanitizers compiler/target/ci/selfhost-sanitizers compiler/target/ci/selfhost-sanitizers.tar.gz' || '' }}
       - name: Preserve full semantic fixture evidence
         if: always() && needs.plan.outputs.full_fixtures == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
@@ -354,6 +374,21 @@ jobs:
             compiler/target/ci/dep-index.tar.gz
             compiler/target/ci/dep-index.tar.gz.json
             compiler/target/ci/dep-index.tar.gz.verification.json
+          if-no-files-found: error
+          retention-days: 14
+      - name: Preserve source-free Linux system and full sanitizer evidence
+        if: always() && needs.plan.outputs.full_sanitizers == 'true' && runner.os == 'Linux'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: full-source-free-sanitizers-${{ github.sha }}
+          path: |
+            compiler/target/ci/core-environment-*.json
+            compiler/target/ci/system-sanitize.tar.gz
+            compiler/target/ci/system-sanitize.tar.gz.json
+            compiler/target/ci/system-sanitize.tar.gz.verification.json
+            compiler/target/ci/selfhost-sanitizers.tar.gz
+            compiler/target/ci/selfhost-sanitizers.tar.gz.json
+            compiler/target/ci/selfhost-sanitizers.tar.gz.verification.json
           if-no-files-found: error
           retention-days: 14
 
@@ -535,12 +570,6 @@ jobs:
         run: ${{ matrix.python }} tools/ci/selfhost_fix.py --bootstrap-output compiler/target/ci/selfhost
       - name: Validate selfhost allocation queries on both bootstrap producers
         run: ${{ matrix.python }} tools/ci/selfhost_allocations.py --bootstrap-output compiler/target/ci/selfhost
-      - name: Check Yavo-frontend C with independent ASan and UBSan
-        if: needs.plan.outputs.tier == 'full' && (runner.os == 'Linux')
-        run: python3 tools/ci/selfhost_sanitize.py
-      - name: Check system interfaces with required ASan and UBSan
-        if: needs.plan.outputs.tier == 'full' && (runner.os == 'Linux')
-        run: python3 tools/ci/system_sanitize.py --bootstrap-output compiler/target/ci/selfhost
       - name: Attest the completed Core run and its frozen reference inputs
         if: needs.plan.outputs.tier == 'core'
         run: ${{ matrix.python }} tools/ci/core_environment.py after --require-no-stage0-source
@@ -571,12 +600,6 @@ jobs:
       - name: Package process.runWith evidence
         if: always()
         run: ${{ matrix.python }} tools/ci/package_test_summary.py --input compiler/target/ci/selfhost-process --output compiler/target/ci/selfhost-process.tar.gz --prefix selfhost-process
-      - name: Package system interface sanitizer evidence
-        if: needs.plan.outputs.tier == 'full' && (always() && runner.os == 'Linux')
-        run: python3 tools/ci/package_test_summary.py --input compiler/target/ci/system-sanitize --output compiler/target/ci/system-sanitize.tar.gz --prefix system-sanitize
-      - name: Package selfhost sanitizer evidence
-        if: needs.plan.outputs.tier == 'full' && (always() && runner.os == 'Linux')
-        run: python3 tools/ci/package_test_summary.py --input compiler/target/ci/selfhost-sanitizers --output compiler/target/ci/selfhost-sanitizers.tar.gz --prefix selfhost-sanitizers
       - name: Preserve logs and per-platform receipts
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

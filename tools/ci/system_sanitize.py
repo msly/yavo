@@ -13,6 +13,7 @@ sys.dont_write_bytecode = True
 import csv_sanitize as sanitizer
 import csv_support as support
 import selfhost_driver as driver
+import core_environment
 
 SYSTEM_CASES = {
     "system49_env", "system49_temp", "system49_process_failure",
@@ -21,19 +22,59 @@ SYSTEM_CASES = {
 }
 
 
+def qualified_producers(bootstrap_path, bound, live_reference=False):
+    bootstrap_path = bootstrap_path.resolve()
+    if bootstrap_path.is_dir():
+        bootstrap_path /= "receipt.json"
+    bootstrap = json.loads(bootstrap_path.read_bytes())
+    before = None
+    if not live_reference:
+        before = core_environment.inspect(support.ROOT, os.environ, require_source_free=True)
+        if (driver.reference_mode(bootstrap) != "frozen-fixtures"
+                or bootstrap.get("validation_tier") != "full-fixtures"):
+            raise ValueError("system sanitizers require a complete source-free frozen semantic bootstrap")
+    else:
+        driver.live_reference(bootstrap, "historical system sanitizer comparison")
+    stages, upstream = driver.bootstrap_drivers(bootstrap_path, bound)
+    if not live_reference and "full_fixtures" not in upstream:
+        raise ValueError("complete frozen fixture replay required")
+    if live_reference:
+        reference = Path(bootstrap["inputs"]["stage0"]["path"]).resolve()
+        stages = [("stage0", reference), ("stage2", dict(stages)["stage2"])]
+    if len(stages) != 2 or stages[0][1] == stages[1][1]:
+        raise ValueError("system sanitizer producers must be two distinct compiler paths")
+    return bootstrap, dict(stages), upstream, before
+
+
+def select_cases(bootstrap):
+    manifest_path = support.ROOT / "selfhost/tests/cases.json"
+    if bootstrap["inputs"]["manifest_sha256"] != support.digest(manifest_path):
+        raise ValueError("system fixture manifest differs from validated bootstrap")
+    selected = [case for case in json.loads(manifest_path.read_bytes())["cases"] if case["id"] in SYSTEM_CASES]
+    if (len(selected) != len(SYSTEM_CASES) or {case["id"] for case in selected} != SYSTEM_CASES
+            or any(case["kind"] != "run" or "environment" in case or "source_prefix" in case for case in selected)):
+        raise ValueError("system API regression inventory changed")
+    return selected
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--bootstrap-output", type=Path, required=True)
+    parser.add_argument("--live-reference", action="store_true", help="historical stage0/stage2 only; not source-free qualification")
     parser.add_argument("--output", type=Path,
                         default=support.ROOT / "compiler/target/ci/system-sanitize")
     args = parser.parse_args()
     output = args.output.resolve()
+    if (args.bootstrap_output.resolve() in (output, output / "receipt.json")):
+        parser.error("bootstrap and system receipts must be distinct")
     output.mkdir(parents=True, exist_ok=True)
     directory = Path(tempfile.mkdtemp(prefix="attempt-", dir=output))
     report = {
         "schema": "yavo-system-sanitizers/1", "status": "running", "required": True,
         "work": str(directory), "controls": [], "builds": [], "runs": [],
-        "scope": "Linux system runtime and actual stage0/final-stage2 system API lowering",
+        "scope": "Linux system runtime and both independently identified frontend exports",
+        "formal": not args.live_reference,
+        "reference_mode": "live-stage0" if args.live_reference else "frozen-fixtures",
         "limits": ["ASan+UBSan only; no TSan or Windows/macOS sanitizer claim.",
                    "LeakSanitizer disabled; generated programs and direct probe also use YV_ALLOC_CHECK.",
                    "Native malloc buffers are covered for invalid access, not by YV_ALLOC_CHECK leak counting."],
@@ -52,9 +93,10 @@ def main():
     def bind(path):
         return sanitizer.bind(bound, path)
 
-    def command(label, argv, timeout=120, cwd=directory):
+    def command(label, argv, timeout=120, cwd=directory, frontend=False):
+        actual = dict(overrides, PATH="") if frontend else overrides
         return support.execute(argv, directory / "commands" / label, cwd,
-                               env, overrides, timeout)
+                               env, actual, timeout)
 
     def build(label, argv, binary):
         record, out, err = command(label, argv)
@@ -76,6 +118,10 @@ def main():
     try:
         if sys.platform != "linux":
             raise ValueError("required system sanitizer gate needs Linux")
+        bootstrap, stages, upstream, before = qualified_producers(args.bootstrap_output, bound, args.live_reference)
+        report.update(bootstrap_receipt_sha256=upstream["receipt_sha256"],
+                      producers={name: bind(path) for name, path in stages.items()},
+                      source_free_before=before)
         cc_name = shutil.which("gcc")
         if cc_name is None:
             raise ValueError("required system sanitizer gate cannot find system GCC")
@@ -98,7 +144,9 @@ def main():
         report["compiler"]["libraries"] = libraries
         for path in (Path(__file__), Path(sanitizer.__file__), Path(support.__file__),
                      support.ROOT / "compiler/runtime/yavo_rt.h",
-                     support.ROOT / "compiler/toolchain.lock"):
+                     support.ROOT / "compiler/toolchain.lock", Path(driver.__file__),
+                     Path(core_environment.__file__), support.ROOT / "tools/ci/full_fixture_receipt.py",
+                     support.ROOT / "tools/ci/system_sanitize_receipt.py"):
             bind(path)
         control = directory / "capability.c"
         control.write_text(sanitizer.CONTROL, encoding="utf-8", newline="\n")
@@ -117,13 +165,6 @@ def main():
         if not all(row["passed"] for row in report["controls"]):
             raise ValueError("sanitizer positive/negative capability controls failed")
 
-        bootstrap_path = args.bootstrap_output.resolve()
-        if bootstrap_path.is_dir():
-            bootstrap_path /= "receipt.json"
-        bootstrap = json.loads(bootstrap_path.read_bytes())
-        stage0 = Path(driver.live_reference(bootstrap, "system runtime differential sanitizers")["path"]).resolve()
-        report["stage0"] = bind(stage0)
-        stage2, report["stage2"] = sanitizer.stage2_from_bootstrap(bootstrap_path, bound, stage0)
         probe = support.ROOT / "tools/ci/system_runtime_probe.c"
         report["probe"] = bind(probe)
         helper = directory / "native child 汉"
@@ -139,17 +180,10 @@ def main():
             "invalid_arguments": 1,
             "note": "Includes 32 each of exit 37/127 and launch failure; stdout/stderr routing, argv and closed stdout."}
 
-        manifest_path = support.ROOT / "selfhost/tests/cases.json"
-        bind(manifest_path)
-        if bootstrap["inputs"]["manifest_sha256"] != support.digest(manifest_path):
-            raise ValueError("system fixture manifest differs from validated bootstrap")
-        manifest = json.loads(manifest_path.read_bytes())["cases"]
-        selected = [case for case in manifest if case["id"] in SYSTEM_CASES]
-        if {case["id"] for case in selected} != SYSTEM_CASES or len(selected) != len(SYSTEM_CASES):
-            raise ValueError("system API regression inventory changed")
-        if any(case["kind"] != "run" for case in selected):
-            raise ValueError("system API fixture is no longer an executable pass")
-        for producer, frontend in (("stage0", stage0), ("stage2", stage2)):
+        bind(support.ROOT / "selfhost/tests/cases.json")
+        selected = select_cases(bootstrap)
+        generated_by_case = {}
+        for producer, frontend in stages.items():
             for case in selected:
                 local = directory / producer / case["id"]
                 local.mkdir(parents=True)
@@ -161,16 +195,26 @@ def main():
                 argv = ([frontend, "check", source, "--emit-c", generated] if producer == "stage0"
                         else [frontend, "emit-c", source, "-o", generated])
                 label = producer + "-" + case["id"]
-                record, out, err = command(label + "-emit", argv, 60, cwd=support.ROOT)
+                record, out, err = command(label + "-emit", argv, 60, cwd=support.ROOT, frontend=not args.live_reference)
                 if not sanitizer.completed(record) or out or err or not generated.is_file():
                     raise ValueError(label + " emission failed")
-                bind(generated)
+                identity = bind(generated)
+                if not args.live_reference:
+                    baseline = directory / "stage1" / case["id"] / "program.c"
+                    if producer == "stage2" and generated.read_bytes() != baseline.read_bytes():
+                        raise ValueError("stage1/stage2 system C differs: " + case["id"])
+                    generated_by_case.setdefault(case["id"], []).append(identity["sha256"])
+                    # Both paths must also agree with the qualified full-fixtures C bytes.
+                    frozen_c = Path(bootstrap["work"]) / "programs" / case["id"] / "stage2.c"
+                    if generated.read_bytes() != frozen_c.read_bytes():
+                        raise ValueError("system emission differs from frozen semantic run: " + case["id"])
                 program = local / "program"
                 build(label + "-build", [cc, *sanitizer.FLAGS, "-I", support.ROOT / "compiler/runtime",
                                         generated, "-lm", "-o", program], program)
                 run(label, [program], case["stdout"].encode("utf-8"), cwd=local)
                 report["runs"][-1].update(producer=producer, source=support.identity(source),
                                          generated=support.identity(generated), emit=record)
+        report["generated_c_by_case"] = generated_by_case
         report["interface_executions"] = 2 * len(selected)
         report["complete_inventory"] = len(report["runs"]) == 1 + 2 * len(selected)
         if not report["complete_inventory"]:
@@ -179,6 +223,10 @@ def main():
         report["inputs_unchanged"] = not changed
         if changed:
             raise ValueError("bound inputs changed: " + ", ".join(changed))
+        if not args.live_reference:
+            report["source_free_after"] = core_environment.inspect(support.ROOT, os.environ, require_source_free=True)
+            if report["source_free_after"] != before:
+                raise ValueError("system sanitizer source-free environment changed")
         report["status"] = "passed"
     except (OSError, ValueError, KeyError, TypeError) as error:
         report.update(status="failed", error=type(error).__name__ + ": " + str(error))

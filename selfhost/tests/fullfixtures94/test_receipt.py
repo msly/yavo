@@ -160,7 +160,8 @@ class FixtureReceiptTests(unittest.TestCase):
             sanitizer.load_inputs(path)
         receipt["validation_tier"] = "full-fixtures"
         path.write_text(json.dumps(receipt), encoding="utf-8")
-        with patch.object(driver, "bootstrap_drivers", side_effect=ValueError("incomplete frozen replay")) as replay:
+        with patch.object(sanitizer.core_environment, "inspect", return_value={}), \
+                patch.object(driver, "bootstrap_drivers", side_effect=ValueError("incomplete frozen replay")) as replay:
             with self.assertRaisesRegex(ValueError, "incomplete frozen replay"):
                 sanitizer.load_inputs(path)
             replay.assert_called_once_with(path, {})

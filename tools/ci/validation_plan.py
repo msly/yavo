@@ -44,6 +44,15 @@ P0_GATE = ("tools/sanitizers", "compiler/tests/p0.rs", "compiler/tests/p0",
            "compiler/runtime", "compiler/toolchain.lock", "tools/seed/seed.py")
 
 
+# Independent full sanitizer evidence is mandatory at Full and when its own
+# execution/replay contracts or runtime change; ordinary unrelated Core stays light.
+SANITIZER_GATE = ("tools/ci/system_sanitize.py", "tools/ci/system_sanitize_receipt.py",
+                  "tools/ci/system_runtime_probe.c", "tools/ci/selfhost_sanitize.py",
+                  "tools/ci/selfhost_sanitize_receipt.py", "tools/ci/selfhost_compiler_sanitize.py",
+                  "tools/ci/sanitizer_migration_test.py", "tools/sanitizers/run.py",
+                  "compiler/runtime", "compiler/toolchain.lock")
+
+
 def gate_changed(base, paths):
     if not base:
         return False
@@ -53,7 +62,7 @@ def gate_changed(base, paths):
     return bool(changed)
 
 
-def resolve(policy, requested="auto", ref="", fixture_changes=False, application_changes=False, p0_changes=False):
+def resolve(policy, requested="auto", ref="", fixture_changes=False, application_changes=False, p0_changes=False, sanitizer_changes=False):
     if policy.get("schema") != "yavo-validation-policy/1":
         raise ValueError("unknown validation policy")
     batch, every = policy["batch"], policy["full_every_batches"]
@@ -73,11 +82,12 @@ def resolve(policy, requested="auto", ref="", fixture_changes=False, application
     if requested == "full":
         reasons.append("manual full request")
     full_apps = bool(reasons) or requested == "full-applications" or application_changes
+    full_sanitizers = bool(reasons) or sanitizer_changes
     result = {"tier": "full" if reasons else "core", "batch": batch,
               "baseline_commit": policy["baseline_commit"],
               "reasons": reasons or ["ordinary batch"],
-              "full_fixtures": full_apps or requested == "full-fixtures" or fixture_changes,
-              "full_applications": full_apps}
+              "full_fixtures": full_apps or requested == "full-fixtures" or fixture_changes or full_sanitizers,
+              "full_applications": full_apps, "full_sanitizers": full_sanitizers}
     for field, output in (("p0_sanitizer_qualification_batch", "p0_sanitizer_qualification"),
                           ("performance_qualification_batch", "paired_performance")):
         qualification = policy.get(field)
@@ -96,13 +106,13 @@ def main():
     base = os.environ.get("CI_DIFF_BASE")
     result = resolve(policy, args.requested, os.environ.get("GITHUB_REF", ""),
                      gate_changed(base, FIXTURE_GATE), gate_changed(base, APPLICATION_GATE),
-                     gate_changed(base, P0_GATE))
+                     gate_changed(base, P0_GATE), gate_changed(base, SANITIZER_GATE))
     print(json.dumps(result, ensure_ascii=False))
     if os.environ.get("GITHUB_OUTPUT"):
         with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
             out.write("tier=" + result["tier"] + "\n")
             out.write("baseline=" + result["baseline_commit"] + "\n")
-            for name in ("full_fixtures", "full_applications", "p0_sanitizer_qualification", "paired_performance"):
+            for name in ("full_fixtures", "full_applications", "full_sanitizers", "p0_sanitizer_qualification", "paired_performance"):
                 out.write(name + "=" + str(result[name]).lower() + "\n")
 
 

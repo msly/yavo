@@ -61,3 +61,10 @@ P0 原生预跑暴露 index/slice 的 panic 源位置差异，三项类别和退
 CSV 与依赖索引的完整独立 CLI、缓存合同、双前端 GCC 插桩和归档复核已迁入无 Rust 的 Seed full-applications。正式入口要求完整冻结语义回执，使用 stage2 构建 Debug 和两份独立 Release；原始 139/113 个冻结场景和历史 stderr 字节哈希不改动。Linux GCC 分别编译 stage1/stage2 生成的 C，比较同一场景的所有产物输出。保留旧显式 stage0 入口作为历史参考，不提供正式资格。本机两个独立应用完成 414/336 次原生执行、各 6 次缓存构建及逐字节归档复核；GCC 未安装，插桩及三平台正式资格待 CI。第 41 批 CI 尚未完成，先推独立分支以免取消前批验收。系统运行时插桩、Full 切换、Rust 手动差分和源码退役仍待完成。[预验收记录](../compiler/validation/data101-preflight-2026-12-09.json) · [独立复核器](../tools/ci/csv_receipt.py)
 
 `compiler/tests` 中的 120 份 `.yv` 文件有 119 份属于冻结的 622 份原稿，另一份 `p0/errors_expression_loans.yv` 是 P0 借用诊断用例。`compiler/runtime/yavo_rt.h` 与 `compiler/toolchain.lock` 仍参与种子构建。归档按实际消费者逐项拆分。[原稿与额外对照](../compiler/validation/full92-delivery-2026-12-07.json)
+
+
+### 第 43 批 system102：系统运行时及完整编译器插桩（实现与本机预验收）
+
+系统专项默认使用完整冻结语义的 stage1、stage2，分别导出原有七个系统用例的 C，要求与完整语义回执内的 stage2 C 逐字节一致。保留直接 C 运行时探针、原有 102 项进程调用计数、三个 ASan/UBSan 能力对照及 14 项系统接口执行，不再读取 stage0。完整候选程序插桩和实际 stage2 编译器插桩同样改为默认拒绝实时 Rust 和普通 Core 回执。保留全部 960 个可执行夹具、lexer 单测、2,241 项编译器检查、960 项导出、8 项压力测试、186 项结构化诊断执行及自编译固定点。两项新增独立复核器与环境证明绑定命令、产物、输入输出、完整库存及归档 SHA-256。
+
+本机使用锁定 Zig 执行直接运行时探针及两代编译器 14 项系统用例，15/15，七对 C 字节一致。GCC 不在本机 PATH，未执行外部 ASan/UBSan；本机证据标记 preliminary。第 43 批保留既有 batch 60 五批周期 Full 及 Rust 差分，不提前切换 Full 或移除 Rust 源码。累计第 42/43 批使用专用分支 CI，避免取消第 41 批最后一个 Windows 作业。系统/编译器插桩仅在 Full 或其专用合同发生变化时升级到完整冻结语义验收，普通无关 Core 不追加重门。[预验收记录](../compiler/validation/system102-preflight-2026-12-09.json)

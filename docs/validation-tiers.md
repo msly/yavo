@@ -46,7 +46,7 @@ python3 tools/ci/agent_docs.py --bootstrap-output compiler/target/ci/full-fixtur
 
 CI 在三台 Seed runner 上省去 `compiler/src`，并在测试前后检查 Rust 工具与 stage0 二进制。里程碑 Full、手动选择 `full-fixtures`，或 PR / push 修改完整语义测试入口、回执读取器及相关 CI 配置时运行本档。普通功能批沿用 Core 的选例规则。手动 `full-fixtures` 同时运行日常 Native Core 及独立 Rust 作业。周期、tag 或里程碑要求的实时 Full 仍会执行。[CI 条件](../tools/ci/validation_plan.py)
 
-Linux 可向 `python3 tools/ci/selfhost_sanitize.py --bootstrap-output compiler/target/ci/full-fixtures` 提供同一回执，用外部 GCC 对候选程序和实际 stage2 编译器运行 ASan/UBSan。CSV 和依赖索引独立交付门、双前端应用插桩、第40批 P0 独立插桩已通过无 Rust 的 Linux 专项资格；第39批标准错误已完成冻结资格。[自举插桩入口](../tools/ci/selfhost_sanitize.py) · [待迁移项目](full92-stage0-retirement.md)
+Linux 可向 `python3 tools/ci/selfhost_sanitize.py --bootstrap-output compiler/target/ci/full-fixtures` 提供同一回执，用外部 GCC 对候选程序和实际 stage2 编译器运行 ASan/UBSan。第40批 P0 独立插桩已通过无 Rust 的 Linux 专项资格；第39批标准错误已完成冻结资格。第42批 CSV 与依赖索引独立交付已本机预验收，双前端 GCC 插桩仍待正式 CI。[自举插桩入口](../tools/ci/selfhost_sanitize.py) · [待迁移项目](full92-stage0-retirement.md)
 
 
 第 38 批将 SHA-256 专项放入同一三平台 Seed 作业。可在源树隔离检出中执行：
@@ -138,3 +138,7 @@ CI 的 `full-applications` 选项同时运行所需的完整语义验收。变�
 ## 阶段 B 第 42 批独立数据 CLI
 
 正式执行以通过完整冻结语义验收的 bootstrap 输出目录为输入。Linux 使用 `--sanitizers required`；Windows/macOS 使用 `--sanitizers off`。分别运行 `tools/ci/csv_check.py`、`tools/ci/dep_check.py`，均传入 `--bootstrap-output`。随后以 `tools/ci/package_test_summary.py --input <output> --output <archive> --prefix csv-check|dep-index` 打包，执行 `tools/ci/csv_receipt.py --application <slug> --bootstrap-output <bootstrap> --output <output> --archive <archive>` 独立复核，最后将两份 `--data-cli <slug> <output> <archive>` 传入环境证明。各平台正式原生执行预期为 Linux/macOS 各 750、Windows 732；Linux 双前端 GCC 插桩预期 500 次。显式 `--selfhost-preflight STAGE1 STAGE2` 不构成正式资格。旧 `--compiler` 仅作为历史参考。
+
+## 阶段 B 第 43 批独立系统与完整编译器插桩
+
+Linux 在 source-free Seed full-fixtures 作业中执行 `tools/ci/system_sanitize.py --bootstrap-output compiler/target/ci/selfhost` 和 `tools/ci/selfhost_sanitize.py --bootstrap-output compiler/target/ci/selfhost`。分别打包 system-sanitize、selfhost-sanitizers 后运行对应 `*_receipt.py`，环境证明须接收两份 `--sanitizer-evidence GATE OUTPUT ARCHIVE`。默认拒绝实时 stage0；显式 `--live-reference` 保留历史调用，不具无 Rust 资格。Full 周期及系统/全量插桩输入改动触发重门，普通无关 Core 不触发。Linux GCC 实跑资格、完整语义及归档仍待 CI；本机锁定 Zig 15/15 原生系统预验收不计作插桩。

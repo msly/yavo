@@ -22,6 +22,7 @@ import tempfile
 
 sys.dont_write_bytecode = True
 import selfhost_driver as driver
+import core_environment
 
 ROOT = Path(__file__).resolve().parents[2]
 SELFHOST = ROOT / "selfhost"
@@ -43,7 +44,7 @@ def contained(path, directory):
     return result
 
 
-def load_inputs(receipt_path):
+def load_inputs(receipt_path, *, live_reference=False):
     """Validate provenance and construct only the successful candidate programs."""
     receipt_path = receipt_path.resolve()
     raw = receipt_path.read_bytes()
@@ -53,11 +54,16 @@ def load_inputs(receipt_path):
             or receipt.get("checks_failed") != 0):
         raise ValueError("a successful complete selfhost bootstrap receipt is required")
     mode = driver.reference_mode(receipt)
+    if mode != ("live-stage0" if live_reference else "frozen-fixtures"):
+        raise ValueError("sanitizer reference mode requires an explicit historical opt-in")
     bound = {}
     if mode == "frozen-fixtures":
         if receipt.get("validation_tier") != "full-fixtures":
             raise ValueError("selfhost sanitizers require the complete semantic inventory")
-        driver.bootstrap_drivers(receipt_path, bound)
+        core_environment.inspect(ROOT, os.environ, require_source_free=True)
+        _, upstream = driver.bootstrap_drivers(receipt_path, bound)
+        if "full_fixtures" not in upstream:
+            raise ValueError("sanitizers require complete frozen semantic replay")
     checks = {row["id"]: row for row in receipt["checks"]}
     if checks.get("inputs_unchanged_during_run", {}).get("passed") is not True:
         raise ValueError("bootstrap did not verify stable inputs")
@@ -82,6 +88,13 @@ def load_inputs(receipt_path):
     bind(Path(__file__), BOOTSTRAP.digest(Path(__file__)), "adapter")
     bind(COMPILER_VALIDATOR, BOOTSTRAP.digest(COMPILER_VALIDATOR), "stage2 compiler validator")
     bind(RUNNER, BOOTSTRAP.digest(RUNNER), "sanitizer runner")
+    for dependency in (ROOT / "tools/ci/selfhost_sanitize_receipt.py",
+                       ROOT / "tools/ci/core_environment.py",
+                       ROOT / "tools/ci/full_fixture_receipt.py",
+                       ROOT / "tools/ci/csv_receipt.py",
+                       ROOT / "tools/ci/csv_sanitize.py",
+                       ROOT / "tools/sanitizers/selfhost_p0.py"):
+        bind(dependency, BOOTSTRAP.digest(dependency), "sanitizer evidence dependency")
     bind(SELFHOST / "bootstrap.py", inputs["harness_sha256"], "bootstrap harness")
     bind(SELFHOST / "tests/cases.json", inputs["manifest_sha256"], "fixture manifest")
     runtime = bind(COMPILER / "runtime/yavo_rt.h", inputs["runtime_sha256"], "runtime")
@@ -244,18 +257,21 @@ def main():
     bootstrap_input.add_argument("--bootstrap-receipt", type=Path)
     bootstrap_input.add_argument("--bootstrap-output", type=Path,
                                  help="bootstrap output directory containing receipt.json")
+    parser.add_argument("--live-reference", action="store_true", help="historical live-stage0 bootstrap only")
     parser.add_argument("--output", type=Path,
                         default=COMPILER / "target/ci/selfhost-sanitizers")
     args = parser.parse_args()
     args.bootstrap_receipt = (args.bootstrap_output / "receipt.json" if args.bootstrap_output else
                               args.bootstrap_receipt or COMPILER / "target/ci/selfhost/receipt.json")
     output = args.output.resolve()
+    if args.bootstrap_receipt.resolve() == output / "receipt.json":
+        parser.error("bootstrap and sanitizer receipts must be distinct")
     output.mkdir(parents=True, exist_ok=True)
     work = Path(tempfile.mkdtemp(prefix="run-", dir=output))
     report = {"schema": "yavo-selfhost-sanitizer-validation/1", "status": "running",
               "scope": "independent GCC ASan/UBSan on generated programs and the actual stage2 compiler",
               "host": {"platform": platform.platform(), "machine": platform.machine()},
-              "work": str(work), "self_hosted": False, "passed": 0, "failed": 0, "not_run": 0,
+              "work": str(work), "formal": not args.live_reference, "self_hosted": False, "passed": 0, "failed": 0, "not_run": 0,
               "compiler_sanitizers": {"status": "not_run"},
               "limits": ["Linux only; no TSan.",
                          "LeakSanitizer is disabled by the reusable runner; normal exits use YV_ALLOC_CHECK."]}
@@ -273,7 +289,9 @@ def main():
     try:
         if sys.platform != "linux":
             raise RuntimeError("this independent sanitizer gate requires Linux")
-        bootstrap, programs, bound, runtime = load_inputs(args.bootstrap_receipt)
+        if not args.live_reference:
+            report["source_free_before"] = core_environment.inspect(ROOT, os.environ, require_source_free=True)
+        bootstrap, programs, bound, runtime = load_inputs(args.bootstrap_receipt, live_reference=args.live_reference)
         report.update(total=len(programs), not_run=len(programs), inputs={"bootstrap_receipt": {
             "path": str(args.bootstrap_receipt.resolve()),
             "sha256": BOOTSTRAP.digest(args.bootstrap_receipt)},
@@ -348,6 +366,9 @@ def main():
                 and all(row.get("passed") is True for row in capabilities.values())
                 and report["compiler_sanitizers"].get("status") == "passed"
                 and not changed)
+        if not args.live_reference:
+            report["source_free_after"] = core_environment.inspect(ROOT, os.environ, require_source_free=True)
+            good = good and report["source_free_before"] == report["source_free_after"]
         report["status"] = "passed" if good else "failed"
     except Exception as error:
         report["status"] = "failed"
