@@ -760,11 +760,13 @@ python3 tools/ci/run.py native --suite native # Windows/macOS selection
 python3 selfhost/bootstrap.py               # All native platforms
 python3 tools/ci/csv_check.py --bootstrap-output compiler/target/ci/selfhost --sanitizers auto
 python3 tools/ci/selfhost_sanitize.py        # Linux with GCC; consumes bootstrap output
-python3 tools/ci/run.py sanitize             # Separate Rust/P0 gate: Linux with Perl and GCC
+python3 tools/ci/run.py sanitize             # Historical Rust/P0 reference: Linux with Perl and GCC
 python3 tools/ci/experiment_evidence.py       # Archived round-five evidence
 python3 tools/ci/agent_docs.py                # Current starter examples and diagnostics
 python3 tools/ci/agent_eval.py                # Offline R6 preparation and launch refusal
 ```
+
+For the current source-free P0 job, use `python3 tools/sanitizers/selfhost_p0.py` in a fresh Linux source-free checkout with locked Zig and independent GCC.
 
 Use `python` on Windows. A setup/download failure is a failing job, never a skip.
 Reports and working outputs are under the ignored Cargo target directory; the

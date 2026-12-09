@@ -6,7 +6,28 @@ UndefinedBehaviorSanitizer runtimes. It does not replace the pinned production
 toolchain, change `toolchain.lock`, or turn pinned-toolchain `unsupported` results
 into passes.
 
-## Export on the compiler host
+## Current source-free P0 qualification (Phase B batch 40)
+
+In a fresh Linux checkout with `compiler/src` omitted, Rust tools and stage0
+absent, locked Zig and independent GCC available:
+
+```sh
+python3 tools/sanitizers/selfhost_p0.py
+```
+
+This cold-builds the committed current C seed, checks the actual C and binary
+fixed point and uses the final S2 executable for all 65 original P0 entries.
+It retains the existing independent `run.py` sanitizer protocol, the three
+capability controls, and exact panic positions, then rechecks the original
+commands, generated C, binaries, streams and complete coverage. The old
+`p0.rs` file is frozen execution-protocol data, not a Rust build dependency.
+Use `--export-only` only for a preliminary cold export when GCC is unavailable.
+It cannot yield formal sanitizer qualification. Batch 40 local cold export
+and Zig-native preflight passed 65/65; hosted qualification is pending.
+Full, explicit P0 qualification, or changes to P0 gate inputs select the
+separate Linux job without escalating the normal batch cadence.
+
+## Historical Rust reference export on the compiler host
 
 From the repository root, with Cargo and the project linker configured:
 

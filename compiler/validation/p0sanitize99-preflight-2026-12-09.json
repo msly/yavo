@@ -1,0 +1,342 @@
+{
+  "schema": "yavo-p0sanitize99-preflight/1",
+  "status": "implementation-pushed-qualification-pending",
+  "phase_b_batch": 40,
+  "implementation_commit": "fd9ff097d45dae7a358ef27e033829a8acf583d0",
+  "checked_at": "2026-12-09T11:44:43.777872+00:00",
+  "original_p0": {
+    "run": 50,
+    "panic": 15,
+    "cases": 65,
+    "expectations_unchanged": true,
+    "original_oracle": "compiler/tests/p0.rs",
+    "previous_native": {
+      "receipt": {
+        "path": "build/fullsummary96-sourcefree/build/p099/native/results.json",
+        "bytes": 28179,
+        "sha256": "59a1e22955692b0b9b5195c63fcb16503609be78cd93a0194252331f11597ea2"
+      },
+      "passed": 62,
+      "failed": 3
+    },
+    "corrected_native": {
+      "receipt": {
+        "path": "build/p099-sourcefree/build/p099/native/results.json",
+        "bytes": 28041,
+        "sha256": "f4b99415f90235b7b12c6cdc6458aa2eaf9922bb5c6bae19214740447ddd1911"
+      },
+      "passed": 65,
+      "failed": 0,
+      "scope": "Zig native -O1, YV_ALLOC_CHECK=1; not ASan/UBSan"
+    },
+    "corrected_panic_locations": [
+      {
+        "id": "compiler_tests_p0_panic_index_write.yv",
+        "before": {
+          "id": "compiler_tests_p0_panic_index_write.yv",
+          "passed": false,
+          "exit_code": 101,
+          "stdout": "",
+          "stderr": "yavo panic [P-INDEX] at /data1/workspace/github/workspace/yavo/build/fullsummary96-sourcefree/compiler/tests/p0/panic_index_write.yv:4:6: index out of bounds\n",
+          "expected": {
+            "stdout": "",
+            "stderr": "",
+            "exit_code": 101,
+            "panic": {
+              "category": "P-INDEX",
+              "line": 4,
+              "column": 5
+            }
+          }
+        },
+        "after": {
+          "id": "compiler_tests_p0_panic_index_write.yv",
+          "passed": true,
+          "exit_code": 101,
+          "stdout": "",
+          "stderr": "yavo panic [P-INDEX] at /data1/workspace/github/workspace/yavo/build/p099-sourcefree/compiler/tests/p0/panic_index_write.yv:4:5: index out of bounds\n",
+          "expected": {
+            "stdout": "",
+            "stderr": "",
+            "exit_code": 101,
+            "panic": {
+              "category": "P-INDEX",
+              "line": 4,
+              "column": 5
+            }
+          }
+        }
+      },
+      {
+        "id": "compiler_tests_p0_panic_slice_bounds.yv",
+        "before": {
+          "id": "compiler_tests_p0_panic_slice_bounds.yv",
+          "passed": false,
+          "exit_code": 101,
+          "stdout": "",
+          "stderr": "yavo panic [P-INDEX] at /data1/workspace/github/workspace/yavo/build/fullsummary96-sourcefree/compiler/tests/p0/panic_slice_bounds.yv:5:14: slice bounds out of range\n",
+          "expected": {
+            "stdout": "",
+            "stderr": "",
+            "exit_code": 101,
+            "panic": {
+              "category": "P-INDEX",
+              "line": 5,
+              "column": 13
+            }
+          }
+        },
+        "after": {
+          "id": "compiler_tests_p0_panic_slice_bounds.yv",
+          "passed": true,
+          "exit_code": 101,
+          "stdout": "",
+          "stderr": "yavo panic [P-INDEX] at /data1/workspace/github/workspace/yavo/build/p099-sourcefree/compiler/tests/p0/panic_slice_bounds.yv:5:13: slice bounds out of range\n",
+          "expected": {
+            "stdout": "",
+            "stderr": "",
+            "exit_code": 101,
+            "panic": {
+              "category": "P-INDEX",
+              "line": 5,
+              "column": 13
+            }
+          }
+        }
+      },
+      {
+        "id": "compiler_tests_p0_panic_str_boundary.yv",
+        "before": {
+          "id": "compiler_tests_p0_panic_str_boundary.yv",
+          "passed": false,
+          "exit_code": 101,
+          "stdout": "",
+          "stderr": "yavo panic [P-STR-BOUNDARY] at /data1/workspace/github/workspace/yavo/build/fullsummary96-sourcefree/compiler/tests/p0/panic_str_boundary.yv:4:14: a text slice must start and end on character boundaries\n",
+          "expected": {
+            "stdout": "",
+            "stderr": "",
+            "exit_code": 101,
+            "panic": {
+              "category": "P-STR-BOUNDARY",
+              "line": 4,
+              "column": 13
+            }
+          }
+        },
+        "after": {
+          "id": "compiler_tests_p0_panic_str_boundary.yv",
+          "passed": true,
+          "exit_code": 101,
+          "stdout": "",
+          "stderr": "yavo panic [P-STR-BOUNDARY] at /data1/workspace/github/workspace/yavo/build/p099-sourcefree/compiler/tests/p0/panic_str_boundary.yv:4:13: a text slice must start and end on character boundaries\n",
+          "expected": {
+            "stdout": "",
+            "stderr": "",
+            "exit_code": 101,
+            "panic": {
+              "category": "P-STR-BOUNDARY",
+              "line": 4,
+              "column": 13
+            }
+          }
+        }
+      }
+    ]
+  },
+  "corpus_diff": {
+    "receipt": {
+      "path": "build/p099-seed/corpus-diff.json",
+      "bytes": 84395,
+      "sha256": "f306c51190e1c5ac170a3ef2961c1577f32cf0e60019e82f2a13a4e5a2e4f07e"
+    },
+    "cases": 622,
+    "accepted": 394,
+    "rejected": 228,
+    "unchanged_generated_c": 203,
+    "runtime_location_only_c": 191,
+    "unexpected": 0,
+    "scope": "Exact exit, stdout and stderr comparison, and linewise C comparison allowing only numeric runtime position arguments on four index/slice helpers."
+  },
+  "cold_seed_export": {
+    "receipt": {
+      "path": "build/p099-sourcefree/build/p099/export/independent-preflight.json",
+      "bytes": 1947,
+      "sha256": "a8f243fe875780879c02579ea5afea7b59f58295fb87f681c83a6f8265de42b4"
+    },
+    "evidence": {
+      "status": "preliminary_exported",
+      "formal": false,
+      "producer": {
+        "receipt": {
+          "path": "/data1/workspace/github/workspace/yavo/build/p099-sourcefree/build/p099/export/seed/receipt.json",
+          "bytes": 8910,
+          "sha256": "bc76b8af8d3c3ca769ec94ca9683ebe0d6f84ad9cdf305425dfe5607fa38852b"
+        },
+        "compiler": {
+          "path": "/data1/workspace/github/workspace/yavo/build/p099-sourcefree/build/p099/export/seed-work/run/s2/yavo-selfhost",
+          "bytes": 1844304,
+          "sha256": "3ff3fe6b3c7a57f3e5de9600e1e1bfdffcf547eca7204e9872281c12945af38a"
+        },
+        "seed_sha256": "c595768f10c29abc975eb53ce4e411716bca154537571834ff4a857204f2ed09",
+        "fixed_c_sha256": "c595768f10c29abc975eb53ce4e411716bca154537571834ff4a857204f2ed09",
+        "s1_sha256": "3ff3fe6b3c7a57f3e5de9600e1e1bfdffcf547eca7204e9872281c12945af38a",
+        "s2_sha256": "3ff3fe6b3c7a57f3e5de9600e1e1bfdffcf547eca7204e9872281c12945af38a",
+        "zig": {
+          "path": "/home/appops/.yavo/toolchains/zig-x86_64-linux-0.17.1/zig",
+          "bytes": 185530576,
+          "sha256": "58959f01285c05a74276f09327b551d42ed6006bf325a78dc661a024e314987b"
+        }
+      },
+      "exported_cases": 65,
+      "bundle": {
+        "path": "/data1/workspace/github/workspace/yavo/build/p099-sourcefree/build/p099/export/bundle.json",
+        "bytes": 1602197,
+        "sha256": "75bf7edd1526d2cd0d046886f2e9585cd0e2b83a5a1edf6735b7cd98ac604276"
+      },
+      "environment": {
+        "stage0_source_tree_present": false,
+        "command_lookup": {
+          "cargo": null,
+          "rustc": null,
+          "rustup": null,
+          "yavo": null
+        },
+        "stage0_paths_checked": [
+          "compiler/target/debug/yavo",
+          "compiler/target/debug/yavo.exe",
+          "compiler/target/release/yavo",
+          "compiler/target/release/yavo.exe"
+        ]
+      },
+      "inputs_unchanged": true,
+      "scope": "Cold seed build completed; outer command session interrupted before its own receipt. Replayed real seed proof and exported all entries in a new process."
+    },
+    "seed_receipt": {
+      "path": "build/p099-sourcefree/build/p099/export/seed/receipt.json",
+      "bytes": 8910,
+      "sha256": "bc76b8af8d3c3ca769ec94ca9683ebe0d6f84ad9cdf305425dfe5607fa38852b"
+    },
+    "seed_checks": {
+      "c1_equals_c2": true,
+      "s1_equals_s2": true,
+      "s1_run_hello": true,
+      "driver_built_compiler_reproduces_c1": true
+    },
+    "repository_inputs": 3105,
+    "bundle": {
+      "path": "build/p099-sourcefree/build/p099/export/bundle.json",
+      "bytes": 1602197,
+      "sha256": "75bf7edd1526d2cd0d046886f2e9585cd0e2b83a5a1edf6735b7cd98ac604276"
+    },
+    "scope": "Actual source-free cold seed reached C/binary fixed point. The remote command session ended before writing its outer receipt; a fresh process rechecked the real seed receipt, all 65 C exports and unchanged inputs. Not a formal sanitizer pass."
+  },
+  "seed_update": {
+    "first_attempt_log": {
+      "path": "build/p099-seed/update.log",
+      "bytes": 2104,
+      "sha256": "5ba77bb03dbbb553a944ce40a8f1ccecedbf5674bd3032d21dc128266b64af14"
+    },
+    "fixed_update_receipt": {
+      "path": "build/p099-seed/fixed-output/receipt.json",
+      "bytes": 7514,
+      "sha256": "d401614f10226c4a58cf72ec923db9d8c89700f154fdf1e5ec7355b6f0d4e2da"
+    },
+    "scope": "The first old-compiler generation did not reproduce its own emitted locations; updating from its newly generated compiler reached fixed point. No old seed acceptance was claimed."
+  },
+  "regression_tests": {
+    "source_free_p0": {
+      "passed": 3,
+      "skipped": 1
+    },
+    "p0_contract": {
+      "passed": 2,
+      "skipped": 1
+    },
+    "validation_plan": {
+      "passed": 12,
+      "skipped": 0
+    },
+    "total_passed": 17,
+    "total_skipped": 2,
+    "skip_reason": "Independent GCC is unavailable on the repository host; actual GCC controls are required in the Linux hosted job."
+  },
+  "ci": {
+    "run_id": 48294163355,
+    "url": "https://github.com/msly/yavo/actions/runs/48294163355",
+    "status": "pending",
+    "conclusion": null,
+    "jobs": [
+      {
+        "name": "Validation tier",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Independent Linux ASan and UBSan",
+        "status": "in_progress",
+        "conclusion": null
+      },
+      {
+        "name": "Rust reference Linux x86_64",
+        "status": "in_progress",
+        "conclusion": null
+      },
+      {
+        "name": "Rust reference Windows x86_64",
+        "status": "in_progress",
+        "conclusion": null
+      },
+      {
+        "name": "Rust reference macOS arm64",
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "name": "Native Windows x86_64",
+        "status": "in_progress",
+        "conclusion": null
+      },
+      {
+        "name": "Native Linux x86_64",
+        "status": "in_progress",
+        "conclusion": null
+      },
+      {
+        "name": "Seed bootstrap Linux x86_64",
+        "status": "in_progress",
+        "conclusion": null
+      },
+      {
+        "name": "Seed bootstrap Windows x86_64",
+        "status": "in_progress",
+        "conclusion": null
+      },
+      {
+        "name": "Isolated paired performance",
+        "status": "completed",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "Native macOS arm64",
+        "status": "pending",
+        "conclusion": null
+      },
+      {
+        "name": "Round-five experiment evidence",
+        "status": "completed",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "Seed bootstrap macOS arm64",
+        "status": "pending",
+        "conclusion": null
+      },
+      {
+        "name": "Agent evaluation preparation",
+        "status": "completed",
+        "conclusion": "skipped"
+      }
+    ]
+  },
+  "remaining": "Verify independent hosted Linux 65/65 ASan/UBSan and controls, plus all three platforms and the evidence archive for this implementation. Then migrate CSV/dep-index independent delivery and their cache contract, system runtime sanitizer and remaining application sanitizer dependencies before stage0 retirement."
+}

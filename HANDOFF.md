@@ -1,4 +1,7 @@
-# Yavo 交接文档（2026-12-09，阶段 B 第 39 批）
+# Yavo 交接文档（2026-12-09，阶段 B 第 40 批实施中）
+
+第 40 批 `p0sanitize99` 已推送实现 `fd9ff09`。P0 独立 Linux 作业改用当前 C 种子冷启动、固定点 S2 导出 50 个 run/15 个 panic，保留独立 GCC ASan/UBSan、原始位置/字节/退出合同和三项能力控制。本机预检发现三处 panic 使用括号位置而非接收者表达式起点，修正运行时生成位置并重新制种，原 65 个 P0 夹具和预期均未改动；Zig 原生 65/65，622 原稿前端结果不变，394 接受项中 203 份 C 字节一致、191 份只改下标/切片位置。无 Rust 冷种子固定点及全部 65 份导出、3,105 个仓库输入复核通过（外层远程命令中断，另行复核真实产物）。本机无独立 GCC，正式 [CI 48294163355](https://github.com/msly/yavo/actions/runs/48294163355) 和归档待验收闭合。[阶段性回执](compiler/validation/p0sanitize99-preflight-2026-12-09.json)。
+
 
 第 39 批 `fullerrors98` 正式三平台资格闭合：实现 `bbcbcda`，[CI 48250360898](https://github.com/msly/yavo/actions/runs/48250360898) 10 成功/4 策略跳过。Linux/macOS/Windows 原生 I/O 分别 192/192、192/192、200/200；Linux ASan/UBSan 96/96；Windows 五项原生控制通过。三个专项归档及环境证明复核通过。[交付回执](compiler/validation/fullerrors98-delivery-2026-12-09.json)。本机无 GCC 预验收的范围不变。
 
