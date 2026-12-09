@@ -104,6 +104,38 @@ def check_test_summary(output, archive, bootstrap_sha):
             "test_summary_archive_sha256": archive_sha}
 
 
+def check_digest(output, bootstrap_sha):
+    raw = (output / "receipt.json").read_bytes()
+    report = json.loads(raw)
+    runs = report.get("runs", [])
+    roles = [(row.get("frontend"), row.get("mode")) for row in runs]
+    checks = report.get("checks", [])
+    if (report.get("schema") != "yavo-selfhost-digest/1" or report.get("status") != "passed"
+            or report.get("formal") is not True or report.get("reference_mode") != "frozen-fixtures"
+            or report.get("bootstrap", {}).get("receipt_sha256") != bootstrap_sha
+            or [row.get("role") for row in report.get("compilers", [])] != ["stage1", "stage2"]
+            or report.get("cases") != 46 or report.get("executions") != 184
+            or report.get("passed") != 184 or report.get("failed") != 0
+            or roles != [(stage, mode) for stage in ("stage1", "stage2") for mode in ("debug", "release")]
+            or not all(row.get("passed") == 46 and row.get("alloc_check") is True for row in runs)
+            or [row.get("id") for row in checks] != ["complete_bootstrap_producer", "frozen_vector_inventory",
+                     "two_frontend_four_product_vectors", "inputs_unchanged_during_run"]
+            or not all(row.get("passed") is True for row in checks)
+            or report.get("changed_inputs") != []):
+        raise ValueError("digest verification does not match the qualified source-free bootstrap")
+    underlying = Path(report["underlying"]["receipt"]["path"])
+    if not underlying.resolve().is_relative_to(output.resolve()) or not underlying.is_file():
+        raise ValueError("digest vector receipt is absent or outside the qualification directory")
+    if hashlib.sha256(underlying.read_bytes()).hexdigest() != report["underlying"]["receipt"]["sha256"]:
+        raise ValueError("digest vector receipt changed")
+    for env in (report["source_free_before"], report["source_free_after"]):
+        if env["stage0_source_tree_present"] or any(env["command_lookup"].values()):
+            raise ValueError("digest qualification was not source-free")
+    return {"digest_receipt_sha256": hashlib.sha256(raw).hexdigest(),
+            "digest_vector_receipt_sha256": report["underlying"]["receipt"]["sha256"],
+            "digest_vector_executions": 184}
+
+
 def prepare():
     base = dict(os.environ)
     path_key = next(key for key in base if key.upper() == "PATH")
@@ -131,8 +163,9 @@ def main():
     parser.add_argument("--application-output", type=Path, help="attest the verified frozen applications")
     parser.add_argument("--test-summary-output", type=Path, help="attest the independent test-summary CLI receipt")
     parser.add_argument("--test-summary-archive", type=Path, help="attest the verified portable evidence archive")
+    parser.add_argument("--digest-output", type=Path, help="attest the verified source hashing receipt")
     args = parser.parse_args()
-    if (args.application_output or args.test_summary_output or args.test_summary_archive) and (
+    if (args.application_output or args.test_summary_output or args.test_summary_archive or args.digest_output) and (
             args.phase != "after" or args.tier != "full-fixtures"):
         parser.error("application evidence requires after --tier full-fixtures")
     if bool(args.test_summary_output) != bool(args.test_summary_archive):
@@ -147,6 +180,8 @@ def main():
     ci = ROOT / "compiler/target/ci"
     if args.phase == "after":
         evidence.update(check_receipt(ci / "selfhost/receipt.json", args.tier))
+        if args.digest_output:
+            evidence.update(check_digest(args.digest_output, evidence["receipt_sha256"]))
         if args.application_output:
             evidence.update(check_applications(args.application_output, evidence["receipt_sha256"]))
         if args.test_summary_output:

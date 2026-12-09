@@ -88,6 +88,8 @@ jobs:
         run: python3 -m unittest discover -s selfhost/tests/fullapps95 -p 'test_*.py'
       - name: Check independent test-summary receipt and archive controls
         run: python3 -m unittest discover -s selfhost/tests/fullsummary96 -p 'test_*.py'
+      - name: Check source-free SHA-256 vector controls
+        run: python3 -m unittest discover -s selfhost/tests/fulldigest97 -p 'test_*.py'
       - name: Check preserved diagnostic fixture promotions
         run: python3 selfhost/tests/diagnostics52/test_promotions.py
       - name: Check native JSON diagnostic oracle controls
@@ -192,6 +194,11 @@ jobs:
         env:
           YAVO_HOME: ${{ runner.temp }}/yavo-home
         run: ${{ matrix.python }} tools/ci/agent_docs.py --bootstrap-output compiler/target/ci/selfhost
+      - name: Validate source hashing on both qualified bootstrap compilers
+        if: needs.plan.outputs.full_fixtures == 'true'
+        env:
+          YAVO_HOME: ${{ runner.temp }}/yavo-home
+        run: ${{ matrix.python }} tools/ci/selfhost_digest.py --bootstrap-output compiler/target/ci/selfhost
       - name: Run seven bootstrap applications against frozen oracles
         if: needs.plan.outputs.full_applications == 'true'
         env:
@@ -215,7 +222,7 @@ jobs:
         run: ${{ matrix.python }} tools/ci/test_summary_receipt.py --bootstrap-output compiler/target/ci/selfhost
       - name: Attest the completed source-free full semantic fixtures
         if: needs.plan.outputs.full_fixtures == 'true'
-        run: ${{ matrix.python }} tools/ci/core_environment.py after --tier full-fixtures --require-no-stage0-source ${{ needs.plan.outputs.full_applications == 'true' && '--application-output compiler/target/ci/full-applications --test-summary-output compiler/target/ci/test-summary --test-summary-archive compiler/target/ci/test-summary.tar.gz' || '' }}
+        run: ${{ matrix.python }} tools/ci/core_environment.py after --tier full-fixtures --require-no-stage0-source --digest-output compiler/target/ci/selfhost-digest ${{ needs.plan.outputs.full_applications == 'true' && '--application-output compiler/target/ci/full-applications --test-summary-output compiler/target/ci/test-summary --test-summary-archive compiler/target/ci/test-summary.tar.gz' || '' }}
       - name: Preserve full semantic fixture evidence
         if: always() && needs.plan.outputs.full_fixtures == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
@@ -229,6 +236,16 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+      - name: Preserve source hashing evidence
+        if: always() && needs.plan.outputs.full_fixtures == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: full-digest-${{ matrix.runner }}-${{ github.sha }}
+          path: |
+            compiler/target/ci/core-environment-*.json
+            compiler/target/ci/selfhost-digest/**
+          if-no-files-found: error
+          retention-days: 14
       - name: Preserve frozen application evidence
         if: always() && needs.plan.outputs.full_applications == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
@@ -383,12 +400,6 @@ jobs:
           YAVO_HOME: ${{ runner.temp }}/yavo-home
           YAVO_CACHE_DIR: ${{ runner.temp }}/yavo-cache
         run: ${{ matrix.python }} tools/ci/selfhost_driver.py --bootstrap-output compiler/target/ci/selfhost
-      - name: Validate selfhost source hashing
-        if: needs.plan.outputs.tier == 'full'
-        env:
-          YAVO_HOME: ${{ runner.temp }}/yavo-home
-          YAVO_CACHE_DIR: ${{ runner.temp }}/yavo-cache
-        run: ${{ matrix.python }} tools/ci/selfhost_digest.py --bootstrap-output compiler/target/ci/selfhost
       - name: Validate selfhost structured diagnostics
         env:
           YAVO_HOME: ${{ runner.temp }}/yavo-home
@@ -472,9 +483,6 @@ jobs:
       - name: Package ordinary driver evidence
         if: always()
         run: ${{ matrix.python }} tools/ci/package_test_summary.py --input compiler/target/ci/selfhost-driver --output compiler/target/ci/selfhost-driver.tar.gz --prefix selfhost-driver
-      - name: Package selfhost source hashing evidence
-        if: needs.plan.outputs.tier == 'full' && (always())
-        run: ${{ matrix.python }} tools/ci/package_test_summary.py --input compiler/target/ci/selfhost-digest --output compiler/target/ci/selfhost-digest.tar.gz --prefix selfhost-digest
       - name: Package selfhost structured diagnostic evidence
         if: always()
         run: ${{ matrix.python }} tools/ci/package_test_summary.py --input compiler/target/ci/selfhost-diagnostics --output compiler/target/ci/selfhost-diagnostics.tar.gz --prefix selfhost-diagnostics
