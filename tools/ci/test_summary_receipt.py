@@ -36,10 +36,12 @@ def inventory(rows, keys, expected, label):
     require(len(actual) == len(expected) and set(actual) == set(expected), label + " inventory")
 
 
-def verify_package(output, archive):
+def verify_package(output, archive, prefix="test-summary"):
     metadata = json.loads(archive.with_suffix(archive.suffix + ".json").read_bytes())
-    require(metadata["schema"] == "yavo-test-summary-evidence-package/1"
-            and metadata["member_prefix"] == "test-summary"
+    schema = ("yavo-test-summary-evidence-package/1" if prefix == "test-summary"
+              else "yavo-application-evidence-package/1")
+    require(metadata["schema"] == schema
+            and metadata["member_prefix"] == prefix
             and metadata["excluded"] == ["empty-caches"]
             and metadata["archive"] == archive.name and metadata["bytes"] == archive.stat().st_size
             and metadata["sha256"] == app.digest(archive), "package metadata")
@@ -49,7 +51,7 @@ def verify_package(output, archive):
         if "empty-caches" in rel.parts:
             continue
         require(not path.is_symlink() and (path.is_file() or path.is_dir()), "unexpected evidence path")
-        expected["test-summary/" + rel.as_posix()] = path
+        expected[prefix + "/" + rel.as_posix()] = path
     seen = set()
     files = dirs = total = 0
     with tarfile.open(archive, "r:gz") as container:

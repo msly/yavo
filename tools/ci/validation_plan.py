@@ -15,7 +15,11 @@ FIXTURE_GATE = (".github/workflows/ci.yml", "selfhost/bootstrap.py", "selfhost/t
                 "tools/ci/selfhost_digest.py", "selfhost/digest.yv", "selfhost/tests/digest50_test.yv",
                 "selfhost/tests/digest50", "selfhost/tests/fulldigest97",
                 "compiler/runtime/yavo_rt.h", "compiler/toolchain.lock", "tools/ci/csv_support.py",
-                "tools/ci/windows_support.py")
+                "tools/ci/windows_support.py", "tools/ci/windows_support_test.py", "tools/ci/csv_sanitize.py",
+                "tools/ci/selfhost_errors.py", "tools/ci/selfhost_errors_receipt.py",
+                "tools/ci/selfhost_errors_test.py", "selfhost/tests/errors51", "selfhost/tests/errors55",
+                "selfhost/tests/fullerrors98", "examples/test-summary/tests",
+                "tools/ci/test_summary_receipt.py", "tools/ci/package_test_summary.py")
 APPLICATION_GATE = (*FIXTURE_GATE, "selfhost/*application*.py", "selfhost/tests/applications",
                     "selfhost/tests/fullapps95", "selfhost/tests/fullsummary96", "tools/ci/*application*.py",
                     "tools/ci/test_summary.py", "tools/ci/test_summary_receipt.py", "tools/ci/package_test_summary.py",

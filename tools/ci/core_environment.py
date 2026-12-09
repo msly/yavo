@@ -136,6 +136,51 @@ def check_digest(output, bootstrap_sha):
             "digest_vector_executions": 184}
 
 
+def check_errors(output, archive, bootstrap_sha):
+    raw = (output / "receipt.json").read_bytes()
+    report = json.loads(raw)
+    witness = archive.with_suffix(archive.suffix + ".verification.json").read_bytes()
+    proof = json.loads(witness)
+    metadata = archive.with_suffix(archive.suffix + ".json").read_bytes()
+    package = json.loads(metadata)
+    h = lambda data: hashlib.sha256(data).hexdigest()
+    with archive.open("rb") as source:
+        archive_sha = hashlib.file_digest(source, "sha256").hexdigest()
+    native = 200 if sys.platform == "win32" else 192
+    windows = 16 if sys.platform == "win32" else 0
+    sanitized = 96 if sys.platform == "linux" else 0
+    expected_checks = ["frozen_contracts_and_independent_expectations", "oracle_positive_and_negative_controls",
+                       "producer_identity", "original_hexadecimal_source_supported", "allocation_exit_controls",
+                       "native_products_and_frozen_scenarios", "windows_native_counterparts", "independent_sanitizers",
+                       "isolated_build_cache_cleanup", "inputs_unchanged_during_run"]
+    if (report.get("schema") != "yavo-selfhost-errors/1" or report.get("status") != "passed"
+            or report.get("reference_mode") != "frozen-fixtures" or report.get("formal") is not True
+            or report.get("bootstrap", {}).get("receipt_sha256") != bootstrap_sha
+            or [row.get("role") for row in report.get("compilers", [])] != ["stage1", "stage2"]
+            or report.get("total_native_executions") != native
+            or report.get("windows_counterparts", {}).get("executions") != windows
+            or report.get("sanitizers", {}).get("executions") != sanitized
+            or report.get("sanitizers", {}).get("status") != ("passed" if sanitized else "not_applicable")
+            or [row.get("id") for row in report.get("checks", [])] != expected_checks
+            or not all(row.get("passed") is True for row in report["checks"])
+            or report.get("changed_inputs") != []
+            or proof.get("schema") != "yavo-selfhost-errors-verification/1" or proof.get("status") != "passed"
+            or proof.get("reference_mode") != "frozen-fixtures" or proof.get("bootstrap_receipt_sha256") != bootstrap_sha
+            or proof.get("application_receipt_sha256") != h(raw)
+            or proof.get("native_executions") != native or proof.get("windows_counterpart_executions") != windows
+            or proof.get("sanitizer_executions") != sanitized
+            or proof.get("cleanup_controls") != 4 or proof.get("oracle_controls") != 6
+            or proof.get("package", {}).get("metadata_sha256") != h(metadata)
+            or proof.get("package", {}).get("sha256") != archive_sha or package.get("sha256") != archive_sha):
+        raise ValueError("standard-error qualification does not match bootstrap, scenarios and archive")
+    for env in (report["source_free_before"], report["source_free_after"]):
+        if env["stage0_source_tree_present"] or any(env["command_lookup"].values()):
+            raise ValueError("standard-error qualification was not source-free")
+    return {"errors_receipt_sha256": h(raw), "errors_verification_sha256": h(witness),
+            "errors_archive_sha256": archive_sha, "errors_native_executions": native,
+            "errors_sanitizer_executions": sanitized}
+
+
 def prepare():
     base = dict(os.environ)
     path_key = next(key for key in base if key.upper() == "PATH")
@@ -164,12 +209,17 @@ def main():
     parser.add_argument("--test-summary-output", type=Path, help="attest the independent test-summary CLI receipt")
     parser.add_argument("--test-summary-archive", type=Path, help="attest the verified portable evidence archive")
     parser.add_argument("--digest-output", type=Path, help="attest the verified source hashing receipt")
+    parser.add_argument("--errors-output", type=Path, help="attest verified standard-error receipt")
+    parser.add_argument("--errors-archive", type=Path, help="attest verified standard-error archive")
     args = parser.parse_args()
-    if (args.application_output or args.test_summary_output or args.test_summary_archive or args.digest_output) and (
+    if (args.application_output or args.test_summary_output or args.test_summary_archive or args.digest_output
+            or args.errors_output or args.errors_archive) and (
             args.phase != "after" or args.tier != "full-fixtures"):
         parser.error("application evidence requires after --tier full-fixtures")
     if bool(args.test_summary_output) != bool(args.test_summary_archive):
         parser.error("test-summary receipt and archive must be supplied together")
+    if bool(args.errors_output) != bool(args.errors_archive):
+        parser.error("standard-error receipt and archive must be supplied together")
     if args.phase == "prepare":
         prepare()
         return
@@ -182,6 +232,8 @@ def main():
         evidence.update(check_receipt(ci / "selfhost/receipt.json", args.tier))
         if args.digest_output:
             evidence.update(check_digest(args.digest_output, evidence["receipt_sha256"]))
+        if args.errors_output:
+            evidence.update(check_errors(args.errors_output, args.errors_archive, evidence["receipt_sha256"]))
         if args.application_output:
             evidence.update(check_applications(args.application_output, evidence["receipt_sha256"]))
         if args.test_summary_output:

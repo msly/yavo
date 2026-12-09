@@ -16,6 +16,8 @@ on:
       - 'examples/csv-check/SPEC.md'
       - 'examples/dep-index/SPEC.md'
       - 'docs/stdlib_contract.md'
+      - 'selfhost/tests/errors51/CONTRACT.md'
+      - 'selfhost/tests/errors55/CONTRACT.md'
       - 'experiments/coldstart-2026-11-21-r4/TASKS.md'
       - 'experiments/coldstart-2026-11-22-r5/TASKS.md'
       - 'experiments/coldstart-2026-11-22-r5/public/T01.md'
@@ -35,6 +37,8 @@ on:
       - 'examples/csv-check/SPEC.md'
       - 'examples/dep-index/SPEC.md'
       - 'docs/stdlib_contract.md'
+      - 'selfhost/tests/errors51/CONTRACT.md'
+      - 'selfhost/tests/errors55/CONTRACT.md'
       - 'experiments/coldstart-2026-11-21-r4/TASKS.md'
       - 'experiments/coldstart-2026-11-22-r5/TASKS.md'
       - 'experiments/coldstart-2026-11-22-r5/public/T01.md'
@@ -90,6 +94,8 @@ jobs:
         run: python3 -m unittest discover -s selfhost/tests/fullsummary96 -p 'test_*.py'
       - name: Check source-free SHA-256 vector controls
         run: python3 -m unittest discover -s selfhost/tests/fulldigest97 -p 'test_*.py'
+      - name: Check source-free standard-error controls
+        run: python3 -m unittest discover -s selfhost/tests/fullerrors98 -p 'test_*.py'
       - name: Check preserved diagnostic fixture promotions
         run: python3 selfhost/tests/diagnostics52/test_promotions.py
       - name: Check native JSON diagnostic oracle controls
@@ -199,6 +205,19 @@ jobs:
         env:
           YAVO_HOME: ${{ runner.temp }}/yavo-home
         run: ${{ matrix.python }} tools/ci/selfhost_digest.py --bootstrap-output compiler/target/ci/selfhost
+      - name: Validate standard error values on both qualified bootstrap compilers
+        if: needs.plan.outputs.full_fixtures == 'true'
+        env:
+          YAVO_HOME: ${{ runner.temp }}/yavo-home
+        run: ${{ matrix.python }} tools/ci/selfhost_errors.py --bootstrap-output compiler/target/ci/selfhost --sanitizers ${{ runner.os == 'Linux' && 'required' || 'off' }}
+      - name: Package standard error evidence
+        if: always() && needs.plan.outputs.full_fixtures == 'true'
+        run: ${{ matrix.python }} tools/ci/package_test_summary.py --input compiler/target/ci/selfhost-errors --output compiler/target/ci/selfhost-errors.tar.gz --prefix selfhost-errors
+      - name: Verify standard error commands, I/O, sanitizer controls and package
+        if: needs.plan.outputs.full_fixtures == 'true'
+        env:
+          YAVO_HOME: ${{ runner.temp }}/yavo-home
+        run: ${{ matrix.python }} tools/ci/selfhost_errors_receipt.py --bootstrap-output compiler/target/ci/selfhost
       - name: Run seven bootstrap applications against frozen oracles
         if: needs.plan.outputs.full_applications == 'true'
         env:
@@ -222,7 +241,7 @@ jobs:
         run: ${{ matrix.python }} tools/ci/test_summary_receipt.py --bootstrap-output compiler/target/ci/selfhost
       - name: Attest the completed source-free full semantic fixtures
         if: needs.plan.outputs.full_fixtures == 'true'
-        run: ${{ matrix.python }} tools/ci/core_environment.py after --tier full-fixtures --require-no-stage0-source --digest-output compiler/target/ci/selfhost-digest ${{ needs.plan.outputs.full_applications == 'true' && '--application-output compiler/target/ci/full-applications --test-summary-output compiler/target/ci/test-summary --test-summary-archive compiler/target/ci/test-summary.tar.gz' || '' }}
+        run: ${{ matrix.python }} tools/ci/core_environment.py after --tier full-fixtures --require-no-stage0-source --digest-output compiler/target/ci/selfhost-digest --errors-output compiler/target/ci/selfhost-errors --errors-archive compiler/target/ci/selfhost-errors.tar.gz ${{ needs.plan.outputs.full_applications == 'true' && '--application-output compiler/target/ci/full-applications --test-summary-output compiler/target/ci/test-summary --test-summary-archive compiler/target/ci/test-summary.tar.gz' || '' }}
       - name: Preserve full semantic fixture evidence
         if: always() && needs.plan.outputs.full_fixtures == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
@@ -244,6 +263,18 @@ jobs:
           path: |
             compiler/target/ci/core-environment-*.json
             compiler/target/ci/selfhost-digest/**
+          if-no-files-found: error
+          retention-days: 14
+      - name: Preserve standard error evidence
+        if: always() && needs.plan.outputs.full_fixtures == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: full-errors-${{ matrix.runner }}-${{ github.sha }}
+          path: |
+            compiler/target/ci/core-environment-*.json
+            compiler/target/ci/selfhost-errors.tar.gz
+            compiler/target/ci/selfhost-errors.tar.gz.json
+            compiler/target/ci/selfhost-errors.tar.gz.verification.json
           if-no-files-found: error
           retention-days: 14
       - name: Preserve frozen application evidence
@@ -447,12 +478,6 @@ jobs:
         run: ${{ matrix.python }} tools/ci/selfhost_fix.py --bootstrap-output compiler/target/ci/selfhost
       - name: Validate selfhost allocation queries on both bootstrap producers
         run: ${{ matrix.python }} tools/ci/selfhost_allocations.py --bootstrap-output compiler/target/ci/selfhost
-      - name: Validate selfhost standard error values
-        if: needs.plan.outputs.tier == 'full'
-        env:
-          YAVO_HOME: ${{ runner.temp }}/yavo-home
-          YAVO_CACHE_DIR: ${{ runner.temp }}/yavo-cache
-        run: ${{ matrix.python }} tools/ci/selfhost_errors.py --bootstrap-output compiler/target/ci/selfhost --sanitizers ${{ runner.os == 'Linux' && 'required' || 'off' }}
       - name: Validate the csv-check CLI application
         if: needs.plan.outputs.tier == 'full'
         env:
@@ -507,9 +532,6 @@ jobs:
       - name: Package process.runWith evidence
         if: always()
         run: ${{ matrix.python }} tools/ci/package_test_summary.py --input compiler/target/ci/selfhost-process --output compiler/target/ci/selfhost-process.tar.gz --prefix selfhost-process
-      - name: Package selfhost standard error evidence
-        if: needs.plan.outputs.tier == 'full' && (always())
-        run: ${{ matrix.python }} tools/ci/package_test_summary.py --input compiler/target/ci/selfhost-errors --output compiler/target/ci/selfhost-errors.tar.gz --prefix selfhost-errors
       - name: Package system interface sanitizer evidence
         if: needs.plan.outputs.tier == 'full' && (always() && runner.os == 'Linux')
         run: python3 tools/ci/package_test_summary.py --input compiler/target/ci/system-sanitize --output compiler/target/ci/system-sanitize.tar.gz --prefix system-sanitize

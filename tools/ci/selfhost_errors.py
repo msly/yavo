@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Frozen standard-error I/O through actual bootstrap compilers and six products."""
+"""Frozen standard-error I/O through qualified bootstrap compilers."""
 from __future__ import annotations
 
 import argparse
@@ -26,6 +26,16 @@ FIXTURES = ROOT / "selfhost/tests/errors51"
 WINDOWS_FIXTURES = ROOT / "selfhost/tests/errors55"
 CONTROLS = ROOT / "examples/test-summary/tests"
 EXE = ".exe" if os.name == "nt" else ""
+# Preserve the original historical freezes themselves as well as their members.
+FROZEN_CONTRACTS = {
+    "semantic-freeze.json": "0aac5221778b6152a87fad23e7095fc9f82b3834921f5d269963bbea4b78c510",
+    "io-freeze.json": "28d4febb88fa39ede761d348ea848398356f1a6808e11b5b6a62cb7d585d344a",
+    "semantic-amendment.json": "1b8456a118840afc5e3aa62af47ecc9a8ee2d8878d1e67101512748cccaa1d85",
+    "amendment-reference.json": "76be7811f9325870f0f56d7731a4fcac89e825b723d4cb5164c59478bb393089",
+    "cases.json": "bb44ee1f2ef2d92ae2aab0ea59751b0748c5b5c4de968fa4a26b718cb99c7748",
+    "promotions.json": "a8ebdf814ac5b71300787bfbd5334631449ef9899d07d7ac92a88e85020c9bbb",
+}
+WINDOWS_MANIFEST_SHA256 = "f48cb85bb3dca3ffe0c4481eaef2ea0a7511f7e749fc0a222ffc102114ca3920"
 FLAGS = {
     "debug": ["-std=c17", "-fno-strict-aliasing", "-DYV_ALLOC_CHECK", "-O0", "-g"],
     "release": ["-std=c17", "-fno-strict-aliasing", "-DYV_ALLOC_CHECK", "-O2", "-s"],
@@ -43,6 +53,9 @@ def bind(bound, path):
 
 def load_frozen(bound):
     records = {}
+    for name, expected in FROZEN_CONTRACTS.items():
+        require(bind(bound, FIXTURES / name)["sha256"] == expected,
+                "historical error freeze changed: " + name)
     amendment_path = FIXTURES / "semantic-amendment.json"
     amendment = json.loads(amendment_path.read_bytes())
     require(amendment["schema"] == "yavo-errors51-semantic-amendment/1"
@@ -181,6 +194,8 @@ def load_frozen(bound):
 
 def load_windows_counterparts(bound):
     manifest_path = WINDOWS_FIXTURES / "windows-cases.json"
+    require(execution.digest(manifest_path) == WINDOWS_MANIFEST_SHA256,
+            "historical Windows error inventory changed")
     manifest = json.loads(manifest_path.read_bytes())
     require(manifest["schema"] == "yavo-windows-errors55-cases/1" and manifest["case_count"] == 4
             and manifest["original_frozen_case_count"] == 48 and manifest["original_windows_applicable"] == 46,
@@ -403,9 +418,17 @@ def cleanup_controls(zig, work, environment, bound, timeout):
     return rows
 
 
+def sanitizer_roles(reference_mode):
+    if reference_mode in ("frozen-fixtures", "selfhost-preflight"):
+        return ("stage1", "stage2")
+    require(reference_mode == "live-stage0", "sanitizers require both qualified compiler generations")
+    return ("stage0", "stage2")
+
+
 def sanitizer_gate(mode, formal, emissions, cases, oracle, work, environment, bound, timeout, parent_report):
+    reference_mode = parent_report["reference_mode"]
     result = {"status": "not_applicable", "mode": mode, "controls": [], "builds": [], "runs": [],
-              "executions": 0, "scope": "Independent Linux GCC ASan/UBSan on original stage0 and actual final-stage2 C",
+              "executions": 0, "scope": "Independent Linux GCC ASan/UBSan on two C producers",
               "limits": ["LeakSanitizer disabled; allocation counters and the checked-exit header check tracked leaks.",
                          "No TSan or non-Linux sanitizer claim."]}
     parent_report["sanitizers"] = result
@@ -413,7 +436,10 @@ def sanitizer_gate(mode, formal, emissions, cases, oracle, work, environment, bo
         result["reason"] = "disabled for this native acceptance run"
         return result
     result["status"] = "running"
-    require(formal and sys.platform == "linux", "required sanitizer gate needs a Linux complete-bootstrap producer")
+    require((formal or reference_mode == "selfhost-preflight") and sys.platform == "linux",
+            "required sanitizer gate needs two Linux compiler producers")
+    roles = sanitizer_roles(reference_mode)
+    result["producers"] = list(roles)
     compiler_name = shutil.which("gcc")
     require(compiler_name is not None, "required independent GCC is unavailable")
     compiler = Path(compiler_name).resolve()
@@ -455,7 +481,7 @@ def sanitizer_gate(mode, formal, emissions, cases, oracle, work, environment, bo
             and command["exit_code"] > 0 and marker in err)
         result["controls"].append({"id": name, "passed": passed, "command": command})
     require(all(row["passed"] for row in result["controls"]), "GCC sanitizer capability controls failed")
-    for role in ("stage0", "stage2"):
+    for role in roles:
         original = next(row for row in emissions if row["producer"] == role)["source"]
         source = Path(original["path"])
         require(bind(bound, source) == original, "native C changed before sanitizer compile")
@@ -473,7 +499,8 @@ def sanitizer_gate(mode, formal, emissions, cases, oracle, work, environment, bo
             result["runs"].append(row)
     result.update(executions=len(result["runs"]), passed=sum(row["passed"] for row in result["runs"]),
                   failed=sum(not row["passed"] for row in result["runs"]))
-    require(result["executions"] == 96 and result["failed"] == 0, "sanitized standard-error scenarios failed")
+    require(result["executions"] == len(roles) * len(cases) == 96
+            and result["failed"] == 0, "sanitized standard-error scenarios failed")
     result["status"] = "passed"
     return result
 
@@ -482,26 +509,48 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--bootstrap-output", type=Path, default=ROOT / "compiler/target/ci/selfhost")
     parser.add_argument("--output", type=Path, default=ROOT / "compiler/target/ci/selfhost-errors")
-    parser.add_argument("--sanitizers", choices=("off", "required"), default="off")
+    parser.add_argument("--sanitizers", choices=("off", "required"),
+                        help="defaults to required for formal source-free Linux acceptance; off otherwise")
     choice = parser.add_mutually_exclusive_group()
     choice.add_argument("--candidate", type=Path)
     choice.add_argument("--reference-only", action="store_true")
+    choice.add_argument("--live-reference", action="store_true",
+                        help="historical complete live Rust bootstrap comparison")
+    choice.add_argument("--selfhost-preflight", type=Path, action="append",
+                        help="two explicit stage binaries; preliminary only, repeat in stage1/stage2 order")
     parser.add_argument("--stage0", type=Path)
     parser.add_argument("--zig", type=Path)
     parser.add_argument("--build-timeout", type=int, default=600)
     args = parser.parse_args()
-    formal = args.candidate is None and not args.reference_only
+    formal = args.candidate is None and not args.reference_only and args.selfhost_preflight is None
+    frozen = formal and not args.live_reference
+    reference_mode = ("frozen-fixtures" if frozen else "live-stage0" if args.live_reference
+                      else "selfhost-preflight" if args.selfhost_preflight is not None else "explicit-reference")
+    sanitizer_mode = args.sanitizers or ("required" if frozen and sys.platform == "linux" else "off")
+    if frozen and sys.platform == "linux" and sanitizer_mode != "required":
+        parser.error("formal source-free Linux acceptance requires independent GCC sanitizers")
+    if sanitizer_mode == "required" and sys.platform != "linux":
+        parser.error("independent GCC sanitizers are a Linux-only gate")
+    if formal and (args.stage0 is not None or args.zig is not None):
+        parser.error("formal producer/toolchain overrides are forbidden")
+    if args.selfhost_preflight is not None and (len(args.selfhost_preflight) != 2 or args.stage0 is not None
+            or len({p.resolve() for p in args.selfhost_preflight}) != 2):
+        parser.error("selfhost preflight needs two distinct selfhost binaries and no stage0")
     output = args.output.resolve()
+    if formal and args.bootstrap_output.resolve() in (output, output / "receipt.json"):
+        parser.error("bootstrap and standard-error receipts need distinct output paths")
     output.mkdir(parents=True, exist_ok=True)
     work = Path(tempfile.mkdtemp(prefix="attempt-", dir=output))
     bound = {}
     report = {"schema": "yavo-selfhost-errors/1", "status": "running", "formal": formal,
-              "required": formal, "work": str(work), "checks": [], "emissions": [], "builds": [], "runs": [],
+              "required": formal, "reference_mode": reference_mode, "work": str(work),
+              "checks": [], "emissions": [], "builds": [], "runs": [],
               "host": {"platform": sys.platform, "machine": platform.machine()},
               "scope": "Frozen standard-error semantic inputs and independent real-I/O oracle; actual complete-bootstrap producers are required for formal status",
               "started_at_utc": datetime.datetime.now(datetime.timezone.utc).isoformat()}
     caches = [work / "zig-local", work / "zig-global"]
     environment = dict(os.environ, ZIG_LOCAL_CACHE_DIR=str(caches[0]), ZIG_GLOBAL_CACHE_DIR=str(caches[1]), YAVO_NO_CACHE="1")
+    producers.save(output / "receipt.json", report)
     try:
         for path in (Path(__file__), Path(execution.__file__), Path(producers.__file__), Path(selfhost_digest.__file__),
                      Path(csv_sanitize.__file__), Path(sys.executable), ROOT / "compiler/runtime/yavo_rt.h",
@@ -511,9 +560,19 @@ def main():
         report["checks"].append({"id": "frozen_contracts_and_independent_expectations", "passed": True})
         report["oracle_controls"] = oracle_controls(oracle, cases)
         report["checks"].append({"id": "oracle_positive_and_negative_controls", "passed": True})
+        if frozen or args.selfhost_preflight is not None:
+            import core_environment
+            bind(bound, Path(core_environment.__file__))
+            report["source_free_before"] = core_environment.inspect(ROOT, os.environ, require_source_free=True)
         if formal:
-            compilers, zig, report["bootstrap"] = selfhost_digest.complete_producer(args.bootstrap_output, bound)
-            require(args.stage0 is None and args.zig is None, "formal producer/toolchain overrides are forbidden")
+            compilers, zig, report["bootstrap"] = selfhost_digest.complete_producer(
+                args.bootstrap_output, bound, frozen=frozen)
+        elif args.selfhost_preflight is not None:
+            compilers = [(role, binary.resolve()) for role, binary in zip(("stage1", "stage2"), args.selfhost_preflight)]
+            zig = args.zig.resolve() if args.zig else execution.locked_zig()[0]
+            report["bootstrap"] = {"status": "not_used", "scope": "explicit selfhost preflight; not formal producer qualification"}
+            for name in selfhost_digest.COMPILER_PARTS:
+                bind(bound, ROOT / "selfhost" / name)
         else:
             require(args.stage0 is not None, "preliminary runs require --stage0")
             stage0 = args.stage0.resolve()
@@ -575,9 +634,11 @@ def main():
         report["native_applicable_cases"] = len(cases) + report["windows_counterparts"]["applicable_cases"]
         report["checks"].append({"id": "windows_native_counterparts", "passed":
                                   report["windows_counterparts"]["status"] in ("passed", "not_applicable")})
-        report["sanitizers"] = sanitizer_gate(args.sanitizers, formal, report["emissions"], cases, oracle,
+        report["sanitizers"] = sanitizer_gate(sanitizer_mode, formal, report["emissions"], cases, oracle,
                                              work, environment, bound, args.build_timeout, report)
         report["checks"].append({"id": "independent_sanitizers", "passed": report["sanitizers"]["status"] in ("passed", "not_applicable")})
+        if frozen or args.selfhost_preflight is not None:
+            report["source_free_after"] = core_environment.inspect(ROOT, os.environ, require_source_free=True)
     except Exception as error:
         report.update(status="failed", error=str(error))
         if report.get("sanitizers", {}).get("status") == "running":
