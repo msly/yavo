@@ -181,6 +181,46 @@ def check_errors(output, archive, bootstrap_sha):
             "errors_sanitizer_executions": sanitized}
 
 
+def check_cache(output, bootstrap_sha):
+    raw = (output / "receipt.json").read_bytes()
+    r = json.loads(raw)
+    roles = ("stage1", "stage2")
+    apps = ("csv-check", "dep-index")
+    expected = [(stage, app, mode) for stage in roles for app in apps for mode in ("debug", "release")]
+    if (r.get("schema") != "yavo-selfhost-cache/1" or r.get("status") != "passed"
+            or r.get("formal") is not True or r.get("bootstrap", {}).get("receipt_sha256") != bootstrap_sha
+            or [x.get("role") for x in r.get("compilers", [])] != list(roles)
+            or [(x.get("stage"), x.get("application"), x.get("mode")) for x in r.get("applications", [])] != expected
+            or r.get("builds") != 24 or r.get("control_count") != 32):
+        raise ValueError("cache qualification has wrong producers or incomplete matrix")
+    for row in r["applications"]:
+        measurements = row["measurements"]
+        if ([x["phase"] for x in measurements] != ["cold", "unchanged", "edited"]
+                or [x["cache_classification"] for x in measurements] != ["miss", "hit", "miss"]
+                or not all(x["passed"] is True and all(x["checks"].values()) for x in measurements)
+                or measurements[0]["cache_key"] != measurements[1]["cache_key"]
+                or measurements[0]["cache_key"] == measurements[2]["cache_key"]
+                or measurements[1]["checks"].get("output_not_replaced") is not True
+                or not all(x["checks"].get("actual_program_output") is True for x in measurements)):
+            raise ValueError("cache phase evidence differs")
+    names = ["cold", "hit", "existing_export", "source_alias", "corrupt_output", "recovered_hit",
+             "corrupt_record", "record_recovered", "missing_output", "context_change", "source_edit",
+             "edited_hit", "disabled", "disabled_did_not_publish", "new_output", "backend_replaced"]
+    if [x.get("stage") for x in r.get("controls", [])] != list(roles):
+        raise ValueError("cache witness stages differ")
+    for stage in r["controls"]:
+        if ([x["id"] for x in stage["cases"]] != names
+                or not all(x["passed"] is True and x["backend_invoked"] ==
+                           (x["id"] not in ("hit", "existing_export", "source_alias", "recovered_hit",
+                                            "record_recovered", "edited_hit")) for x in stage["cases"])):
+            raise ValueError("cache witness inventory differs")
+    for env in (r["source_free_before"], r["source_free_after"]):
+        if env["stage0_source_tree_present"] or any(env["command_lookup"].values()):
+            raise ValueError("cache qualification was not source-free")
+    return {"cache_receipt_sha256": hashlib.sha256(raw).hexdigest(),
+            "cache_builds": 24, "cache_controls": 32}
+
+
 def prepare():
     base = dict(os.environ)
     path_key = next(key for key in base if key.upper() == "PATH")
@@ -211,8 +251,9 @@ def main():
     parser.add_argument("--digest-output", type=Path, help="attest the verified source hashing receipt")
     parser.add_argument("--errors-output", type=Path, help="attest verified standard-error receipt")
     parser.add_argument("--errors-archive", type=Path, help="attest verified standard-error archive")
+    parser.add_argument("--cache-output", type=Path, help="attest the same-output cache receipt")
     args = parser.parse_args()
-    if (args.application_output or args.test_summary_output or args.test_summary_archive or args.digest_output
+    if (args.cache_output or args.application_output or args.test_summary_output or args.test_summary_archive or args.digest_output
             or args.errors_output or args.errors_archive) and (
             args.phase != "after" or args.tier != "full-fixtures"):
         parser.error("application evidence requires after --tier full-fixtures")
@@ -234,6 +275,8 @@ def main():
             evidence.update(check_digest(args.digest_output, evidence["receipt_sha256"]))
         if args.errors_output:
             evidence.update(check_errors(args.errors_output, args.errors_archive, evidence["receipt_sha256"]))
+        if args.cache_output:
+            evidence.update(check_cache(args.cache_output, evidence["receipt_sha256"]))
         if args.application_output:
             evidence.update(check_applications(args.application_output, evidence["receipt_sha256"]))
         if args.test_summary_output:

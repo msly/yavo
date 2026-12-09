@@ -913,7 +913,30 @@ the current directory on Windows. Defined empty roots fail. The driver creates
 a unique directory after frontend success, deletes its known C/header/program
 files on every handled return path, then requires the directory to be empty
 and removable. Unexpected files are preserved and reported as cleanup failure.
-There is no Yavo binary/PCH cache; the backend's own cache may still operate.
+Native `build --emit-c` can opt into a local **same-output memo** by setting
+`YAVO_CACHE_DIR` to an existing private directory. It is disabled by default;
+nonempty `YAVO_NO_CACHE` other than `0` disables it. Set
+`YAVO_CACHE_TRACE=1` for `yavo: build cache hit|miss <key>` on stderr.
+Use a fresh C export path for each invocation: existing C exports are never
+replaced, even on a hit.
+
+The memo key binds the generated C hash, embedded runtime and toolchain lock,
+compiler/backend file identities, native host, input/output spelling,
+optimization and the recorded build environment. A record also binds the
+regular output's identity and SHA-256 (and the native Windows Debug PDB).
+A valid hit preserves the existing executable and skips the C compiler.
+Missing, replaced or damaged output/records cause a real build. Records
+contain only hashes; no cached executable is copied or launched by the memo.
+
+This is a private, single-host/single-writer output memo for a stable pinned
+toolchain/SDK, not a transferable binary cache. Use distinct cache directories
+for independent workspaces; change `YAVO_CACHE_CONTEXT` or disable the memo
+when external toolchain libraries, SDK inputs or unrecorded inherited build
+settings change. It does not hash the whole installed SDK or all possible
+environment variables. It does not provide concurrent writers to the same
+output, cache eviction, PCH reuse, cross-target reuse or a cache for `run`.
+The caller may remove memo files when no build is using the directory. Zig's
+own cache can still operate independently.
 
 | Exit | Meaning |
 | --- | --- |

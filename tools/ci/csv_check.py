@@ -7,6 +7,7 @@ import json
 import os
 from pathlib import Path
 import platform
+import re
 import shutil
 import sys
 import tarfile
@@ -41,8 +42,8 @@ def source_snapshot(directory, contents, bound=None):
     return result
 
 
-def build_argv(compiler, mode):
-    return [compiler, "build", "src/main.yv", "-o", BASENAME, "--emit-c", "program.c",
+def build_argv(compiler, mode, c_output="program.c"):
+    return [compiler, "build", "src/main.yv", "-o", BASENAME, "--emit-c", c_output,
             *(["--release"] if mode == "release" else []), "--json"]
 
 
@@ -114,7 +115,12 @@ def cleanup_artifact(zig, generated, directory, environment, overrides, bound, t
     return binary, report
 
 
-def build_timings(compiler, directory, mode, contents, environment, bound, timeout):
+def output_identity(path):
+    stat = path.stat()
+    return [stat.st_dev, stat.st_ino, stat.st_mode, stat.st_size, stat.st_mtime_ns, stat.st_ctime_ns]
+
+
+def build_timings(compiler, directory, mode, contents, environment, bound, timeout, *, same_output_memo=False):
     directory.mkdir()
     source_snapshot(directory, contents)
     overrides = cache_environment(directory, True)
@@ -124,10 +130,15 @@ def build_timings(compiler, directory, mode, contents, environment, bound, timeo
             (directory / "src/main.yv").write_bytes(
                 EDIT_PREFIX + contents["main.yv"])
         source_before = {name: support.digest(directory / "src" / name) for name in MODULES}
+        # The selfhost C export is create-new, including on a cache hit.
+        # Keep one native output but independent persistent C files per build.
+        c_name = "program.c" if phase == "cold" else "program-" + phase + ".c"
+        binary, generated = directory / BASENAME, directory / c_name
+        prior_exports = {p.name: support.digest(p) for p in directory.glob("program*.c")}
+        before = output_identity(binary) if binary.is_file() else None
         record, _out, err = support.execute(
-            build_argv(compiler, mode), directory / phase / "command",
+            build_argv(compiler, mode, c_name), directory / phase / "command",
             directory, environment, overrides, timeout)
-        binary, generated = directory / BASENAME, directory / "program.c"
         row = {"phase": phase, "mode": mode, "command": record, "source_sha256": source_before,
                "sample_count": 1, "p50_ms": None, "p95_ms": None,
                "peak_process_memory_bytes": record.get("peak_process_memory_bytes"),
@@ -142,6 +153,30 @@ def build_timings(compiler, directory, mode, contents, environment, bound, timeo
         miss = b"yavo: build cache miss " in err
         row["checks"]["cache_trace"] = (hit and not miss) if phase == "unchanged" else (miss and not hit)
         row["cache_classification"] = "hit" if hit else "miss" if miss else "unobserved"
+        row["checks"]["earlier_c_exports_preserved"] = all(
+            support.digest(directory / name) == sha for name, sha in prior_exports.items())
+        trace = re.findall(rb"^yavo: build cache (hit|miss) ([0-9a-f]{64})$", err, re.MULTILINE)
+        row["cache_key"] = trace[0][1].decode() if len(trace) == 1 else None
+        if same_output_memo:
+            row["checks"]["one_exact_trace"] = len(trace) == 1
+            if phase == "unchanged":
+                row["checks"]["same_key"] = row["cache_key"] == rows[0]["cache_key"]
+                row["checks"]["output_not_replaced"] = before is not None and output_identity(binary) == before
+            elif phase == "edited":
+                row["checks"]["different_key"] = row["cache_key"] != rows[0]["cache_key"]
+            if binary.is_file() and row["cache_key"]:
+                digest = support.digest(binary)
+                if os.name == "nt" and mode == "debug":
+                    symbols = binary.with_suffix(".pdb")
+                    if symbols.is_file():
+                        digest += "\n" + support.digest(symbols)
+                    else:
+                        row["checks"]["debug_symbols_present"] = False
+                records = list((directory / "caches/yavo").glob(
+                    "selfhost-output-v1-" + row["cache_key"] + "-*.memo"))
+                row["cache_markers"] = [support.identity(p) for p in records]
+                row["checks"]["validated_output_record"] = any(
+                    p.is_file() and not p.is_symlink() and p.read_bytes() == digest.encode("ascii") for p in records)
         if binary.is_file() and generated.is_file():
             snapshot = directory / phase / "artifacts"
             snapshot.mkdir()
@@ -155,6 +190,13 @@ def build_timings(compiler, directory, mode, contents, environment, bound, timeo
             if phase == "edited":
                 row["checks"]["edit_changed_generated_c"] = (
                     row["generated_c"]["sha256"] != rows[0]["generated_c"]["sha256"])
+        if same_output_memo and completed(record) and binary.is_file():
+            ran, stdout, stderr = support.execute(
+                [binary, "--help"], directory / phase / "smoke", directory,
+                environment, overrides, 15)
+            row["smoke"] = ran
+            row["checks"]["actual_program_output"] = (
+                completed(ran) and stdout == support.USAGE.encode("utf-8") and stderr == b"")
         row["passed"] = all(row["checks"].values())
         rows.append(row)
         support.save(directory / "receipt.json",
@@ -165,10 +207,13 @@ def build_timings(compiler, directory, mode, contents, environment, bound, timeo
     for name in MODULES:
         bind(bound, directory / "src" / name)
     bind(bound, directory / BASENAME)
-    bind(bound, directory / "program.c")
+    for path in sorted(directory.glob("program*.c")):
+        bind(bound, path)
     return {"mode": mode, "status": "passed", "measurements": rows,
             "scope": "isolated cache cold/unchanged/comment-edited builds, one sample per condition",
-            "original_source_unmodified": True, "runtime_pch": "enabled; actual hit/miss trace recorded",
+            "original_source_unmodified": True,
+            "runtime_pch": ("not implemented by selfhost; same-output memo only" if same_output_memo else
+                            "enabled; actual hit/miss trace recorded"),
             "p50_ms": None, "p95_ms": None}
 
 

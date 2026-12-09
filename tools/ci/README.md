@@ -33,6 +33,20 @@ Explicit `--live-reference` retains the historical three-frontend gate;
 formal bootstrap. Batch 39 local native preflight passed 192/192; formal
 three-platform qualification passed in CI 48250360898.
 
+
+## Phase B batch 41: local output-cache gate
+
+Run `python3 tools/ci/selfhost_cache.py --bootstrap-output compiler/target/ci/selfhost`
+in the source-free Full-applications job. For each actual stage it exercises
+both real independent applications, Debug/Release, with new persistent C
+exports and the same native output: cold miss, unchanged hit, comment-edited
+miss. It checks output bytes, preserved file identity on a hit, marker hashes
+and actual application help output. A native test-only backend records real
+invocations, proving bypass on valid hits and rebuilding on corrupted or
+removed products, changed context/inputs and changed backend identity.
+`--candidate PATH` is preliminary only. The opt-in same-output memo is
+not a shared binary cache or PCH implementation; see the driver contract.
+
 ## Batch 51 standard-error acceptance (historical live-reference contract)
 
 `tools/ci/selfhost_errors.py` requires the complete current bootstrap and uses

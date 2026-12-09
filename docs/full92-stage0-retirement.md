@@ -42,16 +42,20 @@
 
 `tools/ci/selfhost_errors.py` 默认使用完整冻结语义验收的 stage1、stage2，拒绝不完整的 bootstrap 和无独立 GCC 插桩的 Linux 正式资格。48 个原始 I/O 场景冻结不变；Linux/macOS 原生四产物各 192 次，Windows 原 46 项和 4 项原生 UTF-16/管道补充共 200 次。Linux 独立 GCC 对两代生成的 C 各跑 48 项 ASan/UBSan（96 次），保留清洁、use-after-free 和有符号溢出控制、分配退出探针；不声称 LSan、TSan 或非 Linux 插桩。回执复核实际命令、stdin/stdout/stderr、输入和最终目录、编译器/产物/控制身份及 tar 文件名和字节，环境证明绑定复核结果。历史 `--live-reference` 保留旧三前端模式，显式 `--selfhost-preflight` 不具正式资格。Linux 本机 192/192 原生预验收通过；随后正式三平台原生合计 584/584，Linux 独立 GCC 插桩 96/96，三个归档及环境证明复核通过。[正式交付](../compiler/validation/fullerrors98-delivery-2026-12-09.json)。[实现](../tools/ci/selfhost_errors.py) · [阶段性回执](../compiler/validation/fullerrors98-preflight-2026-12-09.json) · [CI](https://github.com/msly/yavo/actions/runs/48250360898)
 
-## 第 40 批 P0 独立插桩（实现完成，正式资格待闭合）
+## 第 40 批 P0 独立插桩（专项通过，普通驱动回归待修复）
 
 `tools/sanitizers/selfhost_p0.py` 在独立 Linux runner 上省去 Rust 源树，检查 Rust/stage0 缺席，从当前 C 种子和锁定 Zig 冷建 S0/S1/S2，重查实际 C/二进制固定点、模块副本、种子命令和工具链身份，再用 S2 导出 P0 全量 50 run/15 panic。旧 `export.pl` 和 `run.py sanitize` 仅保留历史 Rust 对照用途。独立 GCC runner 及其原有判据不变，复核 65 个输入、C、命令、输出、实际产物、能力探针和 P0 覆盖；原 p0.rs 作为历史冻结的执行协议数据，不编译 Rust。
 
-P0 原生预跑暴露 index/slice 的 panic 源位置差异，三项类别和退出正确而列号偏右一列。仅将运行时位置指向接收者表达式起点，诊断 token 不变；原稿和冻结预期未修改。修正版 Zig 原生 65/65；新种子冷建、65 份导出和 3,105 个输入复核通过。622 份原稿分类不变；394 份接受项中 203 份 C 字节不变、191 份只有运行时位置参数变化。独立 GCC 本机未执行，正式 Linux 插桩和三平台回归尚待 CI。[实施](../tools/sanitizers/selfhost_p0.py) · [阶段性回执](../compiler/validation/p0sanitize99-preflight-2026-12-09.json) · [CI](https://github.com/msly/yavo/actions/runs/48294163355)
+P0 原生预跑暴露 index/slice 的 panic 源位置差异，三项类别和退出正确而列号偏右一列。仅将运行时位置指向接收者表达式起点，诊断 token 不变；原稿和冻结预期未修改。修正版 Zig 原生 65/65；新种子冷建、65 份导出和 3,105 个输入复核通过。622 份原稿分类不变；394 份接受项中 203 份 C 字节不变、191 份只有运行时位置参数变化。正式 Linux 独立 GCC 插桩已通过 65/65，原生 CI 在旧驱动 C 哈希合同处失败；第 41 批补齐精确的位置迁移并重新验收。[实施](../tools/sanitizers/selfhost_p0.py) · [阶段性回执](../compiler/validation/p0sanitize99-preflight-2026-12-09.json) · [CI](https://github.com/msly/yavo/actions/runs/48294163355)
 
 ## 剩余迁移
 
-第 40 批先闭合独立 Linux P0 插桩、三平台 CI 和归档。随后迁移 CSV/依赖索引的独立交付和缓存合同，不把无缓存构建标记为命中。
+第 41 批修复历史 driver49 C 合同：保留原 POSIX/Windows C 字节及 SHA-256，只从原源码独立推导 3 处运行时位置参数变化。原 C 导出及真实程序输出要求保留。
 
-CSV 和依赖索引的独立交付门还观测同一目录下冷建、原样重建、注释修改三次的缓存结果，依次要求 miss、hit、miss。本批用当前 stage2 对真实 CSV 应用复测，冷建退出 0，未输出缓存轨迹。后两次均因保护已有输出而退出 3，原导出 C 的字节未变。迁移这两个门还需要处理缓存与已有输出保护的合同。双前端应用插桩及系统运行时插桩仍各自使用 stage0。P0 新入口已实现，正式资格待闭合。标准错误已正式迁移。[缓存验收入口](../tools/ci/csv_check.py) · [预检记录](../compiler/validation/fullapps95-delivery-2026-12-08.json)
+第 41 批实现两份应用所需的显式本地同输出 memo。`YAVO_CACHE_DIR` 必须是调用方的私有现有目录；原样重建必须校验原二进制及 Windows Debug PDB，真实命中才跳过后端。持久 C 导出继续独占创建，三个阶段使用三个不同 C 路径。默认无缓存、显式目标和 run 的合同不变。保留实际 miss/hit/miss 轨迹、未替换二进制的文件身份、每阶段程序 help 输出及独立后端调用见证。[实现与边界](../selfhost/README.md) · [正式验收入口](../tools/ci/selfhost_cache.py)。
+
+这个 memo 不等价于旧 Rust 的可迁移二进制存储和 PCH；仅为单机、私有缓存及稳定后端/SDK、单输出写入者。外部依赖改变应更新 `YAVO_CACHE_CONTEXT` 或禁用缓存。下一批迁移 CSV/依赖索引剩余独立 CLI、双前端插桩和归档合同，不将本批缓存资格替代整体交付。
+
+CSV 和依赖索引的独立交付门还观测同一目录下冷建、原样重建、注释修改三次的缓存结果，依次要求 miss、hit、miss。第 36 批用当时的 stage2 对真实 CSV 应用预检，冷建退出 0，未输出缓存轨迹，后两次均因保护已有输出而退出 3。第 41 批已在本机验证同输出 memo 和独占 C 路径组合，三平台资格待核对；完整独立交付门仍待迁移。双前端应用插桩及系统运行时插桩仍各自使用 stage0。P0 独立 GCC 专项已正式通过，旧普通驱动哈希回归由第 41 批重新验收。标准错误已正式迁移。[缓存验收入口](../tools/ci/csv_check.py) · [预检记录](../compiler/validation/fullapps95-delivery-2026-12-08.json)
 
 `compiler/tests` 中的 120 份 `.yv` 文件有 119 份属于冻结的 622 份原稿，另一份 `p0/errors_expression_loans.yv` 是 P0 借用诊断用例。`compiler/runtime/yavo_rt.h` 与 `compiler/toolchain.lock` 仍参与种子构建。归档按实际消费者逐项拆分。[原稿与额外对照](../compiler/validation/full92-delivery-2026-12-07.json)

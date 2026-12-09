@@ -23,7 +23,10 @@ commands, generated C, binaries, streams and complete coverage. The old
 `p0.rs` file is frozen execution-protocol data, not a Rust build dependency.
 Use `--export-only` only for a preliminary cold export when GCC is unavailable.
 It cannot yield formal sanitizer qualification. Batch 40 local cold export
-and Zig-native preflight passed 65/65; hosted qualification is pending.
+and Zig-native preflight passed 65/65. Hosted independent GCC qualification
+passed all 65 entries and three controls in CI 48294163355; the downloaded
+artifact was verified. The ordinary native driver jobs in that run failed
+on the historical generated-C location golden, separately corrected in batch 41.
 Full, explicit P0 qualification, or changes to P0 gate inputs select the
 separate Linux job without escalating the normal batch cadence.
 

@@ -30,7 +30,7 @@ Full 作业执行完整应用矩阵、独立 sanitizer 和打包。阶段 B 按�
 Full 模式默认使用 `compiler/target/release/yavo`（Windows 为 `yavo.exe`）作为冻结 Rust 参考，也可用 `--stage0 PATH` 指定现成的参考编译器。阶段 B 第 33 批把三平台原生 Full 作业的预算调至 240 分钟，Core 仍为 90 分钟。Full 每处理 25 条夹具保存一次中间回执，失败和阶段边界立即保存。最终回执保留逐命令结果。[stage0 退役顺序与已验证的依赖](full92-stage0-retirement.md)
 
 
-第 40 批保留独立 Linux P0 ASan/UBSan 作业，改用当前 C 种子、锁定 Zig 的 S2 导出器；Full、显式 P0 资格或 P0 门/夹具相关变更触发该作业，普通批次策略不变。源树隔离检出中执行 `python3 tools/sanitizers/selfhost_p0.py`，无 GCC 时 `--export-only` 只产生预验收。原 50 run/15 panic、stdin DEVNULL、compiler 目录 cwd、独立 GCC 三项能力控制及精确 panic 位置保留。原始 P0 合同和插桩 runner 不变。正式 CI 待核对。
+第 40 批保留独立 Linux P0 ASan/UBSan 作业，改用当前 C 种子、锁定 Zig 的 S2 导出器；Full、显式 P0 资格或 P0 门/夹具相关变更触发该作业，普通批次策略不变。源树隔离检出中执行 `python3 tools/sanitizers/selfhost_p0.py`，无 GCC 时 `--export-only` 只产生预验收。原 50 run/15 panic、stdin DEVNULL、compiler 目录 cwd、独立 GCC 三项能力控制及精确 panic 位置保留。原始 P0 合同和插桩 runner 不变。CI 48294163355 独立 Linux 专项 65/65，归档已复核；同轮普通原生驱动失败，不构成整体绿灯。
 
 ## 阶段 B 第 35 批的完整语义夹具
 
@@ -46,7 +46,7 @@ python3 tools/ci/agent_docs.py --bootstrap-output compiler/target/ci/full-fixtur
 
 CI 在三台 Seed runner 上省去 `compiler/src`，并在测试前后检查 Rust 工具与 stage0 二进制。里程碑 Full、手动选择 `full-fixtures`，或 PR / push 修改完整语义测试入口、回执读取器及相关 CI 配置时运行本档。普通功能批沿用 Core 的选例规则。手动 `full-fixtures` 同时运行日常 Native Core 及独立 Rust 作业。周期、tag 或里程碑要求的实时 Full 仍会执行。[CI 条件](../tools/ci/validation_plan.py)
 
-Linux 可向 `python3 tools/ci/selfhost_sanitize.py --bootstrap-output compiler/target/ci/full-fixtures` 提供同一回执，用外部 GCC 对候选程序和实际 stage2 编译器运行 ASan/UBSan。CSV 和依赖索引独立交付门、双前端应用插桩、第40批 P0 独立插桩已改为冷 C 种子导出，正式资格待闭合；第39批标准错误已完成冻结资格。[自举插桩入口](../tools/ci/selfhost_sanitize.py) · [待迁移项目](full92-stage0-retirement.md)
+Linux 可向 `python3 tools/ci/selfhost_sanitize.py --bootstrap-output compiler/target/ci/full-fixtures` 提供同一回执，用外部 GCC 对候选程序和实际 stage2 编译器运行 ASan/UBSan。CSV 和依赖索引独立交付门、双前端应用插桩、第40批 P0 独立插桩已通过无 Rust 的 Linux 专项资格；第39批标准错误已完成冻结资格。[自举插桩入口](../tools/ci/selfhost_sanitize.py) · [待迁移项目](full92-stage0-retirement.md)
 
 
 第 38 批将 SHA-256 专项放入同一三平台 Seed 作业。可在源树隔离检出中执行：
@@ -67,6 +67,13 @@ python3 tools/ci/selfhost_errors_receipt.py --bootstrap-output compiler/target/c
 ```
 
 Linux 正式验收强制独立 GCC 插桩；macOS/Windows 使用 `--sanitizers off`。两代编译器 Debug/Release 原生矩阵分别为 Linux/macOS 192 次、Windows 200 次（含16次 Windows 补充），Linux 再执行96次 ASan/UBSan。复核原始命令、输入输出、产物和归档，绑定到无 Rust 环境证明。保留显式 `--live-reference`，三平台正式原生 584/584、Linux 插桩 96/96，三个专项归档和环境证明已复核。[正式交付](../compiler/validation/fullerrors98-delivery-2026-12-09.json)。
+
+
+阶段 B 第 41 批把本地同输出缓存合同接入三平台 source-free full-applications：
+`python3 tools/ci/selfhost_cache.py --bootstrap-output compiler/target/ci/full-fixtures`。
+两代编译器分别对 csv-check、dep-index 的 Debug/Release 运行冷建、原样重建和注释编辑，共 24 次调用；另各执行 16 项独立后端见证及文件保护控制。
+持久 C 路径分别独占创建，原样重建要求二进制字节和文件身份保持，真实程序输出必须符合原冻结 help 合同。
+本档的 memo 不含 PCH 或跨路径二进制恢复，原 CSV/dep-index 完整独立交付仍待迁移。
 
 ## 阶段 B 第 36 批的七个自举应用
 

@@ -1,9 +1,10 @@
 use std/{fs, os, process}
 use support
 use runtime_source
+use digest
 
-// The uncached driver always runs the host's pinned Zig. An explicit target selects
-// code generation. Run also requires the target OS and CPU to match the host.
+// Native builds can opt into verified same-output reuse. Explicit targets and
+// run retain the uncached driver and the locked host Zig.
 pub struct BuildOptions {
     input: String
     output: String
@@ -470,6 +471,116 @@ fn prepareOutputs(options: BuildOptions, generated: str, sources: []String) -> (
     return protectCOutput(options.cOutput, options.output, pdb)
 }
 
+// A local opt-in memo, not a shared binary store. We never copy a cached
+// executable to another output, overwrite a persistent C export, or trust a
+// marker without validating the existing executable and its debug sidecar.
+// The caller owns a private cache directory and a stable pinned installation.
+fn memoField(out: inout String, value: str) {
+    out.push(support.decimal(value.len()))
+    out.push(":")
+    out.push(value)
+}
+
+fn memoRoot(options: BuildOptions) -> String {
+    if options.runMode || options.target.len() > 0 || options.cOutput.len() == 0 { return String{} }
+    let disabled = os.env("YAVO_NO_CACHE", "") catch _ { return String{} }
+    if disabled.len() > 0 && disabled != "0" { return String{} }
+    let root = os.env("YAVO_CACHE_DIR", "") catch _ { return String{} }
+    return root
+}
+
+fn memoKey(options: BuildOptions, generated: str, backendPath: str) -> String {
+    let backendStamp = fs.fileStamp(backendPath) catch _ { return String{} }
+    let compiler = os.currentExe() catch _ { return String{} }
+    let compilerStamp = fs.fileStamp(compiler) catch _ { return String{} }
+    var data = String{}
+    memoField(&data, "yavo-selfhost-local-output/1")
+    memoField(&data, digest.sha256(generated))
+    memoField(&data, runtime_source.runtimeDigest())
+    memoField(&data, runtime_source.lockDigest())
+    memoField(&data, backendPath)
+    memoField(&data, backendStamp)
+    memoField(&data, compiler)
+    memoField(&data, compilerStamp)
+    memoField(&data, os.host())
+    memoField(&data, options.output)
+    memoField(&data, options.input)
+    if options.releaseMode { memoField(&data, "release") } else { memoField(&data, "debug") }
+    // Bind the inherited compilation context. A private directory belongs to
+    // one machine and immutable toolchain/SDK installation; callers can also
+    // change YAVO_CACHE_CONTEXT when external build dependencies change.
+    let keys = ["YAVO_ALLOC_CHECK", "YAVO_CACHE_CONTEXT", "PATH", "HOME", "USERPROFILE",
+        "LOCALAPPDATA", "SYSTEMROOT", "WINDIR", "TEMP", "TMP", "TMPDIR",
+        "ZIG_LIB_DIR", "ZIG_GLOBAL_CACHE_DIR", "ZIG_LOCAL_CACHE_DIR", "ZIG_SYSTEM_LINKER_HACK",
+        "SDKROOT", "MACOSX_DEPLOYMENT_TARGET", "CPATH", "C_INCLUDE_PATH", "CPLUS_INCLUDE_PATH",
+        "LIBRARY_PATH", "LD_LIBRARY_PATH", "LD_PRELOAD", "DYLD_LIBRARY_PATH", "DYLD_INSERT_LIBRARIES",
+        "SOURCE_DATE_EPOCH", "CC", "CFLAGS", "CPPFLAGS", "LDFLAGS", "HOSTNAME", "COMPUTERNAME"]
+    for name in keys {
+        let value = os.env(name, "\0") catch _ { return String{} }
+        memoField(&data, name)
+        memoField(&data, value)
+    }
+    return digest.sha256(data)
+}
+
+fn memoStamps(options: BuildOptions) -> String {
+    let stamp = fs.fileStamp(options.output) catch _ { return String{} }
+    var data = String{}
+    memoField(&data, stamp)
+    if !options.releaseMode && windowsOutput(options.target) {
+        let symbols = fs.fileStamp(windowsPdb(options.output)) catch _ { return String{} }
+        memoField(&data, symbols)
+    }
+    return data
+}
+
+fn memoHashes(options: BuildOptions) -> String {
+    let bytes = fs.readBytes(options.output) catch _ { return String{} }
+    if bytes.len() == 0 { return String{} }
+    var data = digest.sha256Bytes(bytes)
+    if !options.releaseMode && windowsOutput(options.target) {
+        let symbols = fs.readBytes(windowsPdb(options.output)) catch _ { return String{} }
+        if symbols.len() == 0 { return String{} }
+        data.push("\n")
+        data.push(digest.sha256Bytes(symbols))
+    }
+    return data
+}
+
+fn memoPath(root: str, key: str, stamps: str) -> String {
+    return joinPath(root, support.join5("selfhost-output-v1-", key, "-", digest.sha256(stamps), ".memo"))
+}
+
+fn memoHit(options: BuildOptions, root: str, key: str) -> bool {
+    let before = memoStamps(options)
+    if before.len() == 0 { return false }
+    let marker = memoPath(root, key, before)
+    // Refuse link/nonregular markers. A missing, truncated or inconsistent
+    // record only causes a real build; a marker is never executable.
+    let markerStamp = fs.fileStamp(marker) catch _ { return false }
+    let expected = fs.readText(marker) catch _ { return false }
+    let afterMarker = fs.fileStamp(marker) catch _ { return false }
+    if markerStamp != afterMarker { return false }
+    if expected.len() != 64 && expected.len() != 129 { return false }
+    let actual = memoHashes(options)
+    return actual.len() > 0 && actual == expected && memoStamps(options) == before
+}
+
+fn memoTrace() -> bool {
+    let value = os.env("YAVO_CACHE_TRACE", "\0") catch _ { return false }
+    return value != "\0"
+}
+
+fn memoRecord(options: BuildOptions, root: str, key: str) {
+    let before = memoStamps(options)
+    if before.len() == 0 { return }
+    let actual = memoHashes(options)
+    if actual.len() == 0 || memoStamps(options) != before { return }
+    // Keyed by the actual output file identity, so a later replacement never
+    // overwrites an older record. Failed publication is an ordinary cache miss.
+    fs.writeNewText(memoPath(root, key, before), actual) catch _ { return }
+}
+
 pub fn execute(options: BuildOptions, generated: str, sources: []String, args: []str) -> int {
     if !options.runMode {
         prepareOutputs(options, generated, sources) catch problem {
@@ -501,7 +612,20 @@ pub fn execute(options: BuildOptions, generated: str, sources: []String, args: [
         if os.host().endsWith("-windows") { name = "program.exe" }
         executable = joinPath(directory, name)
     }
+    let root = memoRoot(options)
+    var key = String{}
+    if root.len() > 0 { key = memoKey(options, generated, backendPath) }
+    let trace = memoTrace()
+    if key.len() > 0 && memoHit(options, root, key) {
+        if trace { eprintln("yavo: build cache hit ${key}") }
+        if !cleanup(directory) { return 4 }
+        return 0
+    }
+    if key.len() > 0 && trace { eprintln("yavo: build cache miss ${key}") }
     let status = buildInside(options, generated, source, directory, executable, backendPath, args)
     if !cleanup(directory) { return 4 }
+    if status == 0 && key.len() > 0 && memoKey(options, generated, backendPath) == key {
+        memoRecord(options, root, key)
+    }
     return status
 }

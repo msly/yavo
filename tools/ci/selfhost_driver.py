@@ -364,6 +364,45 @@ def promote_driverjson(manifest, suite, bound):
                                                            for name in promoted)}
 
 
+def reviewed_buildemit_location(record, bound):
+    """Derive the amended golden from historical C and original source columns."""
+    directory = ROOT / "selfhost/tests/p0sanitize99"
+    path = directory / "driver49-location.json"
+    amendment = json.loads(path.read_bytes())
+    identity = bind(bound, path)
+    if (amendment.get("schema") != "yavo-driver49-panic-location-amendment/1"
+            or amendment.get("base_promotion_sha256") != BUILDEMIT_PROMOTION_SHA
+            or amendment.get("source_sha256") != record["fixtures"]["main.yv"]
+            or amendment.get("source_bytes_unchanged") is not True
+            or set(amendment["products"]) != {"posix", "windows"}):
+        raise ValueError("panic-location amendment identity")
+    source = (FIXTURES / "main.yv").read_text(encoding="utf-8").splitlines()
+    expected = []
+    for line, text in enumerate(source, 1):
+        import re
+        for match in re.finditer(r"arguments\[", text):
+            expected.append({"line": line, "old_column": match.end(), "new_column": match.start()+1})
+    if amendment["changes"] != expected or len(expected) != 3:
+        raise ValueError("panic-location amendment differs from source spans")
+    for platform, row in amendment["products"].items():
+        old = directory / (platform + "-before.c")
+        bound_old = bind(bound, old)
+        historical = record["prior_standalone_c"][platform]
+        if row["before"] != historical or any(bound_old[k] != v for k,v in historical.items()):
+            raise ValueError("panic-location historical C identity")
+        data = old.read_bytes()
+        for change in expected:
+            before = f", {change['line']}, {change['old_column']});".encode()
+            after = f", {change['line']}, {change['new_column']});".encode()
+            lines = [x for x in data.splitlines(keepends=True) if b"yv_vec_at(" in x and before in x]
+            if len(lines) != 1:
+                raise ValueError("panic-location historical call identity")
+            data = data.replace(lines[0], lines[0].replace(before, after), 1)
+        if row["after"] != {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()}:
+            raise ValueError("panic-location amended C identity")
+    return amendment, identity
+
+
 def promote_buildemit(manifest, bound):
     """Keep the exact driver49 operands and run the default executable plus C export."""
     identity = bind(bound, BUILDEMIT_PROMOTION)
@@ -383,9 +422,14 @@ def promote_buildemit(manifest, bound):
     original = json.loads((FIXTURES / "cases.json").read_bytes())
     default = next(c for c in original["cases"] if c["id"] == record["after_expected_from"])
     case.update(kind="real_build", default_output=True, expected=default["expected"])
-    case["export_c"] = record["prior_standalone_c"]["windows" if os.name == "nt" else "posix"]
+    platform_key = "windows" if os.name == "nt" else "posix"
+    amendment, amendment_identity = reviewed_buildemit_location(record, bound)
+    case["export_c"] = amendment["products"][platform_key]["after"]
     return effective, {"record": identity, "ids": [case["id"]], "live_replay": True,
-                       "source_bytes_unchanged": True, "prior_standalone_c": case["export_c"]}
+                       "source_bytes_unchanged": True,
+                       "prior_standalone_c": record["prior_standalone_c"][platform_key],
+                       "expected_standalone_c": case["export_c"],
+                       "panic_location_amendment": amendment_identity}
 
 
 def read_probe_arguments(path):

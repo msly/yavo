@@ -28,7 +28,8 @@ class BuildExportPromotion(unittest.TestCase):
             self.assertEqual(new["expected"], expected)
             self.assertEqual(new["kind"], "real_build")
             self.assertTrue(new["default_output"])
-            self.assertEqual(new["export_c"], detail["prior_standalone_c"])
+            self.assertEqual(new["export_c"], detail["expected_standalone_c"])
+            self.assertNotEqual(new["export_c"], detail["prior_standalone_c"])
 
     def test_changed_old_argv_or_frozen_c_record_is_rejected(self):
         frozen = driver.frozen_inputs({})
