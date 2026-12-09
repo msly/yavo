@@ -769,7 +769,7 @@ checks actual compiler and linker invocations, raw outputs, product identities
 and private cache cleanup. Original frozen vectors and fixture bytes are
 unchanged. Explicit `--live-reference` retains the historical three-frontend
 six-product (276 executions) mode. Batch 38 Linux direct vector preflight
-passed both modes; three-platform formal qualification is pending.
+passed both modes; three-platform formal qualification passed in CI 48241280010.
 
 ```sh
 python3 tools/ci/selfhost_digest.py \

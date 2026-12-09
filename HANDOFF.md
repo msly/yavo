@@ -1,7 +1,6 @@
-# Yavo 交接文档（2026-12-09，阶段 B 第 38 批实施中）
+# Yavo 交接文档（2026-12-09，阶段 B 第 38 批）
 
-第 38 批 `fulldigest97` 实现已推送（`e95456b`）。SHA-256 正式验收默认绑定无 Rust 的完整冻结语义 bootstrap，stage1/stage2 各产 Debug/Release，46 个冻结向量由独立 Python hashlib 复算；四产物 184 次。原实时 stage0 六产物对照以 `--live-reference` 保留，本机 276/276。Linux 直接向量预验收 184/184，11 条实际命令复核、45 项脚本回归、7 项真实回执篡改负对照通过；完整 bootstrap 回执不足时正式门正确拒绝。三平台 [CI 48241280010](https://github.com/msly/yavo/actions/runs/48241280010) 及正式归档待闭合。[阶段性回执](compiler/validation/fulldigest97-preflight-2026-12-09.json)
-
+第 38 批 `fulldigest97` 三平台正式资格闭合：实现 `e95456b`，[CI 48241280010](https://github.com/msly/yavo/actions/runs/48241280010) 10 成功/4 策略跳过，各 2,241 条冻结语义、46 个向量在两个自举前端的 Debug/Release 四产物上共 184 次执行通过。三个专项归档和环境证明均已复核。[交付回执](compiler/validation/fulldigest97-delivery-2026-12-09.json)。历史实时三前端模式保留；Linux 直接预验收 276/276。
 
 第 37 批 `fullsummary96` 三平台正式资格闭合：实现 `e1f1a67`，[CI 48218273069](https://github.com/msly/yavo/actions/runs/48218273069) 10 成功/4 策略跳过，各 2,241 条冻结语义、213 次独立应用执行、3 次正式 CLI 构建、2 项退出清理控制通过；三个独立应用归档及其环境证明已复核。[交付回执](compiler/validation/fullsummary96-delivery-2026-12-09.json)。本机预验收和被中断的完整 bootstrap 仍按原记录保留，不计作正式资格。
 

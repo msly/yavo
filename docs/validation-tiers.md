@@ -5,7 +5,7 @@
 | 层级 | 触发 | 必跑项目 | 不计作本层通过的项目 |
 | --- | --- | --- | --- |
 | Core | 每批、本机及 Linux/Windows/macOS 原生 CI | C 种子构建 stage1→2→3，两代 C 与二进制固定点，lexer，核心及新增、变更用例，stage1 和 stage2 各跑入门指南 12 项，622 份原稿的冻结分类，输入完整性，自编译耗时、RSS 及产物大小 | 六产物应用矩阵、独立 sanitizer、全量 Rust、归档成员审计 |
-| full-fixtures | 三平台 Seed 作业在里程碑 Full、手动选择或完整语义验收代码变更时加跑 | 无 Rust 的完整语义清单、两代拒绝导出保护、原始命令与产物复验、两代入门指南、SHA-256 四产物（第38批三平台资格待闭合） | 应用矩阵、独立插桩、实时 Rust 差分 |
+| full-fixtures | 三平台 Seed 作业在里程碑 Full、手动选择或完整语义验收代码变更时加跑 | 无 Rust 的完整语义清单、两代拒绝导出保护、原始命令与产物复验、两代入门指南、SHA-256 四产物 | 应用矩阵、独立插桩、实时 Rust 差分 |
 | full-applications | 三平台 Seed 作业在里程碑 Full、手动选择或自举应用验收输入和代码变更时加跑 | 完整冻结语义清单，七个应用的冻结场景和逐项回执，CSV 和依赖索引的隔离 Release 重建、退出清理；独立 test-summary 正式 CLI 构建、重建和归档 | CSV 和依赖索引独立交付门、P0、实时差分 |
 | Full | 第 55、60、65…批；版本 tag；手动 `tier=full`；策略中 `milestone=true` | Core 全部；所有语义用例/应用；三前端×两模式；独立 ASan/UBSan；原 SHA256 专项；完整诊断/驱动门；原生回归；归档与身份复核 | Windows/macOS 尚未移植的 Rust 套件及平台不适用场景仍单列 |
 
@@ -52,7 +52,7 @@ Linux 可向 `python3 tools/ci/selfhost_sanitize.py --bootstrap-output compiler/
 python3 tools/ci/selfhost_digest.py --bootstrap-output compiler/target/ci/full-fixtures
 ```
 
-默认仅接受完整冻结语义回执，保留 stage1/stage2、Debug/Release、YV_ALLOC_CHECK 及 46 个独立 hashlib 向量（184 次）。实际命令、输出和产物均复核，环境回执绑定两层 SHA-256 资格回执。显式 `--live-reference` 保留原三前端 276 次对照。无 Rust 的本机向量预验收已通过，正式三平台 CI 待闭合。
+默认仅接受完整冻结语义回执，保留 stage1/stage2、Debug/Release、YV_ALLOC_CHECK 及 46 个独立 hashlib 向量（184 次）。实际命令、输出和产物均复核，环境回执绑定两层 SHA-256 资格回执。显式 `--live-reference` 保留原三前端 276 次对照。三平台正式 CI 各 184/184，三个专项归档和环境证明已复核。[正式交付](../compiler/validation/fulldigest97-delivery-2026-12-09.json)。
 
 ## 阶段 B 第 36 批的七个自举应用
 
