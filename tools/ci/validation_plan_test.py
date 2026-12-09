@@ -134,6 +134,13 @@ class TierTests(unittest.TestCase):
         self.assertFalse(ordinary["p0_sanitizer_qualification"])
         self.assertFalse(ordinary["paired_performance"])
 
+    def test_p0_gate_change_qualifies_independent_job_without_full_escalation(self):
+        result = plan.resolve(self.policy(), p0_changes=True)
+        self.assertEqual(result["tier"], "core")
+        self.assertTrue(result["p0_sanitizer_qualification"])
+        self.assertFalse(result["full_fixtures"])
+        self.assertFalse(plan.resolve(self.policy())["p0_sanitizer_qualification"])
+
     def test_invalid_cadence_and_boolean_policy_are_rejected(self):
         for changes in ({"batch": True}, {"full_every_batches": 0}, {"milestone": "false"},
                         {"p0_sanitizer_qualification_batch": True}, {"performance_qualification_batch": 0}):

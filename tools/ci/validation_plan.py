@@ -38,6 +38,12 @@ APPLICATION_GATE = (*FIXTURE_GATE, "selfhost/*application*.py", "selfhost/tests/
                     "experiments/coldstart-2026-11-22-r5/public")
 
 
+# P0 remains a separate Linux job, enabled on Full or an explicit qualification,
+# and on changes to its contract/exporter/runner rather than every language batch.
+P0_GATE = ("tools/sanitizers", "compiler/tests/p0.rs", "compiler/tests/p0",
+           "compiler/runtime", "compiler/toolchain.lock", "tools/seed/seed.py")
+
+
 def gate_changed(base, paths):
     if not base:
         return False
@@ -47,7 +53,7 @@ def gate_changed(base, paths):
     return bool(changed)
 
 
-def resolve(policy, requested="auto", ref="", fixture_changes=False, application_changes=False):
+def resolve(policy, requested="auto", ref="", fixture_changes=False, application_changes=False, p0_changes=False):
     if policy.get("schema") != "yavo-validation-policy/1":
         raise ValueError("unknown validation policy")
     batch, every = policy["batch"], policy["full_every_batches"]
@@ -78,6 +84,7 @@ def resolve(policy, requested="auto", ref="", fixture_changes=False, application
         if qualification is not None and (type(qualification) is not int or qualification < 1):
             raise ValueError("qualification batch must be a positive integer")
         result[output] = qualification == batch
+    result["p0_sanitizer_qualification"] |= bool(p0_changes)
     return result
 
 
@@ -88,7 +95,8 @@ def main():
     policy = json.loads((ROOT / "tools/ci/validation-policy.json").read_bytes())
     base = os.environ.get("CI_DIFF_BASE")
     result = resolve(policy, args.requested, os.environ.get("GITHUB_REF", ""),
-                     gate_changed(base, FIXTURE_GATE), gate_changed(base, APPLICATION_GATE))
+                     gate_changed(base, FIXTURE_GATE), gate_changed(base, APPLICATION_GATE),
+                     gate_changed(base, P0_GATE))
     print(json.dumps(result, ensure_ascii=False))
     if os.environ.get("GITHUB_OUTPUT"):
         with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:

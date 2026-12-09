@@ -5822,12 +5822,14 @@ fn indexValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registr
     let index = emitExpected(&g, p, ts, &reg, e.right, types.primitive(.Int))
     requireInteger(ts, e.token, index.ty)
     while g.accessLocks.len() > mark { let _ = g.accessLocks.pop() }
-    let at = support.join5(", ", index.name, ", ", lineColumn(ts, e.token), ")")
+    // The runtime panic belongs to the entire indexed expression, not its
+    // bracket token (which remains the borrow/type diagnostic anchor).
+    let at = support.join5(", ", index.name, ", ", lineColumn(ts, expressionStart(p, e.left)), ")")
     if stringLike(base.ty) {
         // A text read is a checked UTF-8 byte read, immediately copied away
         // from its receiver. Temporary strings live through this statement.
         return scalar(&g, .Byte, support.join5("yv_str_at(", view(base), ", (int64_t)", index.name,
-            support.join3(", ", lineColumn(ts, e.token), ")")))
+            support.join3(", ", lineColumn(ts, expressionStart(p, e.left)), ")")))
     }
     if base.ty.kind == .Args {
         // Command-line arguments are static str values.
@@ -5870,7 +5872,7 @@ fn sliceValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registr
         // A vector range is a read-only Copy descriptor over the elements; the
         // owner stays borrowed for as long as the descriptor lives.
         let sliceType = types.unary(&reg, .Slice, elem)
-        let window = typedValue(&g, reg, sliceType, format("yv_vec_slice(${base.name}, ${start.name}, ${end.name}, (int64_t)sizeof(${types.cType(elem)}), ${lineColumn(ts, e.token)})"))
+        let window = typedValue(&g, reg, sliceType, format("yv_vec_slice(${base.name}, ${start.name}, ${end.name}, (int64_t)sizeof(${types.cType(elem)}), ${lineColumn(ts, expressionStart(p, e.left))})"))
         var windowState = valueBorrow(base)
         if base.ty.kind == .Vec { windowState = storageBorrow(&g, base) }
         let windowDerived = derivedBorrow(&g, reg, base.ty, sliceType, windowState)
@@ -5879,7 +5881,7 @@ fn sliceValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registr
     var code = support.join5("yv_str_slice(", view(base), ", ", start.name, ", ")
     code.push(end.name)
     code.push(", ")
-    code.push(lineColumn(ts, e.token))
+    code.push(lineColumn(ts, expressionStart(p, e.left)))
     code.push(")")
     var result = scalar(&g, .Str, code)
     var state = valueBorrow(base)
@@ -6232,7 +6234,7 @@ fn placeOf(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, 
         let n = g.counter
         g.counter += 1
         let et = types.cType(shape.ty)
-        emit(&g, format("${et} *slot_${n} = (${et} *)yv_vec_at(&(${base.name}), (int64_t)sizeof(${et}), ${index.name}, ${lineColumn(ts, e.token)});"))
+        emit(&g, format("${et} *slot_${n} = (${et} *)yv_vec_at(&(${base.name}), (int64_t)sizeof(${et}), ${index.name}, ${lineColumn(ts, expressionStart(p, e.left))});"))
         return Place{ty: shape.ty, name: format("(*slot_${n})"), mutable: shape.mutable,
             root: shape.root, whole: false, indexed: true, path: shape.path.clone(),
             indirect: shape.indirect, boxed: shape.boxed, heap: shape.heap, sources: shape.sources, origins: shape.origins, ephemeral: shape.ephemeral}
