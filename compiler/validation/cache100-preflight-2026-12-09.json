@@ -1,0 +1,2591 @@
+{
+  "schema": "yavo-cache100-preflight/1",
+  "batch": 41,
+  "implementation_commit": "aa4bf68f13d7ed5c090946557384957c9e4a2ded",
+  "status": "preliminary_passed",
+  "formal": false,
+  "run": {
+    "id": 48300084453,
+    "head_sha": "aa4bf68f13d7ed5c090946557384957c9e4a2ded",
+    "status": "pending",
+    "conclusion": null,
+    "html_url": "https://github.com/msly/yavo/actions/runs/48300084453",
+    "updated_at": "2026-12-09T12:17:42Z"
+  },
+  "jobs_observed": [],
+  "last_green_baseline": "a7ec8ac",
+  "prior_p0_specialty": "compiler/validation/p0sanitize99-specialty-2026-12-09.json",
+  "cache_contract": "Opt-in same-output memo, trusted private existing directory, single-host single-output writer, stable external toolchain/SDK; context change requires YAVO_CACHE_CONTEXT or disabling. No PCH, portable artifact storage, deleted output restoration or run/explicit-target caching.",
+  "seed_update": {
+    "receipt_sha256": "af951a76eb4906a305530b91b02c8053d55f4e4b63effb6fab2f323569337fb7",
+    "bootstrapped_from": "external compiler",
+    "rust_hidden": {
+      "removed_path_entries": [],
+      "reachable_after_scrub": {
+        "cargo": null,
+        "rustc": null,
+        "rustup": null
+      }
+    },
+    "c1": {
+      "bytes": 3674309,
+      "sha256": "9baca607b289b9772fe5482175a8df2bc92b356d46793cc3cf5f3cf84305965c"
+    },
+    "c2": {
+      "bytes": 3674309,
+      "sha256": "9baca607b289b9772fe5482175a8df2bc92b356d46793cc3cf5f3cf84305965c"
+    },
+    "s1_sha256": "065d483142d38d393934c9df2363a624ea629aabed644fe22d8b98261f77a5c9",
+    "s2_sha256": "065d483142d38d393934c9df2363a624ea629aabed644fe22d8b98261f77a5c9",
+    "checks": {
+      "c1_equals_c2": true,
+      "s1_equals_s2": true,
+      "s1_run_hello": true,
+      "driver_built_compiler_reproduces_c1": true,
+      "compiled_inputs_unchanged": true
+    },
+    "committed_seed_sha256": "9baca607b289b9772fe5482175a8df2bc92b356d46793cc3cf5f3cf84305965c",
+    "seed_check_current": true,
+    "cold_committed_seed_rebuild": "pending CI"
+  },
+  "cache_preflight": {
+    "receipt_sha256": "8c6d398ec2ef6abe50be94b611adefe890a986d09f59fd19186e657de71ad702",
+    "status": "preliminary_passed",
+    "formal": false,
+    "compilers": [
+      {
+        "bytes": 1857824,
+        "path": "/data1/workspace/github/workspace/yavo/build/cache100-seed/output/yavo",
+        "role": "candidate",
+        "sha256": "065d483142d38d393934c9df2363a624ea629aabed644fe22d8b98261f77a5c9"
+      }
+    ],
+    "zig": {
+      "bytes": 185530576,
+      "path": "/home/appops/.yavo/toolchains/zig-x86_64-linux-0.17.1/zig",
+      "sha256": "58959f01285c05a74276f09327b551d42ed6006bf325a78dc661a024e314987b"
+    },
+    "builds": 12,
+    "control_count": 16,
+    "applications": [
+      {
+        "application": "csv-check",
+        "measurements": [
+          {
+            "binary": {
+              "bytes": 4195192,
+              "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-d/cold/artifacts/yavo-csv-check",
+              "sha256": "9a60b84d2054f7a41f89d6a94a2f0eeccf5046e5e9a4f263e6ea278cbfc76fe7"
+            },
+            "cache_classification": "miss",
+            "cache_events": [
+              "yavo: build cache miss e97e869972e3242b09fdbadd9bbfbdae7ed0e0e20fb47d7d8baefd7c88b3f845"
+            ],
+            "cache_key": "e97e869972e3242b09fdbadd9bbfbdae7ed0e0e20fb47d7d8baefd7c88b3f845",
+            "cache_markers": [
+              {
+                "bytes": 64,
+                "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-d/caches/yavo/selfhost-output-v1-e97e869972e3242b09fdbadd9bbfbdae7ed0e0e20fb47d7d8baefd7c88b3f845-26ef4d04668562c1369da834339d878a35d831baaf336a5de900c2ae68374ec8.memo",
+                "sha256": "0da129c58ebaedcc3a778c9a2e12df00e7d2b92cee4f6f0abf9b162f3bd62e53"
+              }
+            ],
+            "checks": {
+              "actual_program_output": true,
+              "artifacts": true,
+              "cache_trace": true,
+              "completed": true,
+              "earlier_c_exports_preserved": true,
+              "one_exact_trace": true,
+              "source_unchanged_during_command": true,
+              "validated_output_record": true
+            },
+            "command": {
+              "argv": [
+                "/data1/workspace/github/workspace/yavo/build/cache100-seed/output/yavo",
+                "build",
+                "src/main.yv",
+                "-o",
+                "yavo-csv-check",
+                "--emit-c",
+                "program.c",
+                "--json"
+              ],
+              "cwd": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-d",
+              "elapsed_seconds": 19.888401666656137,
+              "environment": {
+                "TEMP": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-d/caches/temporary",
+                "TMP": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-d/caches/temporary",
+                "TMPDIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-d/caches/temporary",
+                "YAVO_ALLOC_CHECK": "1",
+                "YAVO_CACHE_DIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-d/caches/yavo",
+                "YAVO_CACHE_TRACE": "1",
+                "ZIG_GLOBAL_CACHE_DIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-d/caches/zig-global",
+                "ZIG_LOCAL_CACHE_DIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-d/caches/zig-local"
+              },
+              "exit_code": 0,
+              "launch_error": null,
+              "memory_measurement": "wait4 ru_maxrss (KiB converted to bytes); OS-reported RSS for the waited child; not a simultaneous process-tree RSS sum",
+              "peak_process_memory_bytes": 411414528,
+              "stderr": {
+                "bytes": 88,
+                "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-d/cold/command/stderr.bin",
+                "sha256": "54f4db2926d654d84a0bbb63cf2e33a424507f44a5fb24952fba8703e0e1bac8"
+              },
+              "stdin": {
+                "kind": "devnull"
+              },
+              "stdout": {
+                "bytes": 711,
+                "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-d/cold/command/stdout.bin",
+                "sha256": "d3ba578c13bf1a2c3db55f1f8789591b443586993dc6520abb5fc9d33a5afc43"
+              },
+              "timed_out": false
+            },
+            "generated_c": {
+              "bytes": 41668,
+              "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-d/cold/artifacts/program.c",
+              "sha256": "858ba3dfc0ab7b1227428a0335735e9ebd41df2dd50072fdfb802df789ff4ec0"
+            },
+            "mode": "debug",
+            "p50_ms": null,
+            "p95_ms": null,
+            "passed": true,
+            "peak_process_memory_bytes": 411414528,
+            "phase": "cold",
+            "sample_count": 1,
+            "smoke": {
+              "argv": [
+                "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-d/yavo-csv-check",
+                "--help"
+              ],
+              "cwd": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-d",
+              "elapsed_seconds": 0.0025650635361671448,
+              "environment": {
+                "TEMP": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-d/caches/temporary",
+                "TMP": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-d/caches/temporary",
+                "TMPDIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-d/caches/temporary",
+                "YAVO_ALLOC_CHECK": "1",
+                "YAVO_CACHE_DIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-d/caches/yavo",
+                "YAVO_CACHE_TRACE": "1",
+                "ZIG_GLOBAL_CACHE_DIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-d/caches/zig-global",
+                "ZIG_LOCAL_CACHE_DIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-d/caches/zig-local"
+              },
+              "exit_code": 0,
+              "launch_error": null,
+              "memory_measurement": "wait4 ru_maxrss (KiB converted to bytes); OS-reported RSS for the waited child; not a simultaneous process-tree RSS sum",
+              "peak_process_memory_bytes": 212209664,
+              "stderr": {
+                "bytes": 0,
+                "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-d/cold/smoke/stderr.bin",
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              },
+              "stdin": {
+                "kind": "devnull"
+              },
+              "stdout": {
+                "bytes": 37,
+                "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-d/cold/smoke/stdout.bin",
+                "sha256": "bf5ea562010926f682b8a51798791240988355bb7b0a635a6a77ace9505c94bd"
+              },
+              "timed_out": false
+            },
+            "source_sha256": {
+              "main.yv": "878624551562be406ccab79818450359ec5557eebd04edc9526343135f2b2584",
+              "parser.yv": "10fb26268e3baac19205349a5d8c4bb72f5c1e54fa34f83adbd5c80a36d6220a",
+              "report.yv": "89a1bc7d4818b7eb39e9add9d4ac5ed2338529fa100d1ca7156e3d1ff09013a0",
+              "validator.yv": "5a4dc8c5c3f6e041fec6331cbb232c555875059be035ffae8a708829ba005b64"
+            }
+          },
+          {
+            "binary": {
+              "bytes": 4195192,
+              "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-d/unchanged/artifacts/yavo-csv-check",
+              "sha256": "9a60b84d2054f7a41f89d6a94a2f0eeccf5046e5e9a4f263e6ea278cbfc76fe7"
+            },
+            "cache_classification": "hit",
+            "cache_events": [
+              "yavo: build cache hit e97e869972e3242b09fdbadd9bbfbdae7ed0e0e20fb47d7d8baefd7c88b3f845"
+            ],
+            "cache_key": "e97e869972e3242b09fdbadd9bbfbdae7ed0e0e20fb47d7d8baefd7c88b3f845",
+            "cache_markers": [
+              {
+                "bytes": 64,
+                "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-d/caches/yavo/selfhost-output-v1-e97e869972e3242b09fdbadd9bbfbdae7ed0e0e20fb47d7d8baefd7c88b3f845-26ef4d04668562c1369da834339d878a35d831baaf336a5de900c2ae68374ec8.memo",
+                "sha256": "0da129c58ebaedcc3a778c9a2e12df00e7d2b92cee4f6f0abf9b162f3bd62e53"
+              }
+            ],
+            "checks": {
+              "actual_program_output": true,
+              "artifacts": true,
+              "cache_trace": true,
+              "cold_artifacts_equal": true,
+              "completed": true,
+              "earlier_c_exports_preserved": true,
+              "one_exact_trace": true,
+              "output_not_replaced": true,
+              "same_key": true,
+              "source_unchanged_during_command": true,
+              "validated_output_record": true
+            },
+            "command": {
+              "argv": [
+                "/data1/workspace/github/workspace/yavo/build/cache100-seed/output/yavo",
+                "build",
+                "src/main.yv",
+                "-o",
+                "yavo-csv-check",
+                "--emit-c",
+                "program-unchanged.c",
+                "--json"
+              ],
+              "cwd": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-d",
+              "elapsed_seconds": 0.04764774814248085,
+              "environment": {
+                "TEMP": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-d/caches/temporary",
+                "TMP": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-d/caches/temporary",
+                "TMPDIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-d/caches/temporary",
+                "YAVO_ALLOC_CHECK": "1",
+                "YAVO_CACHE_DIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-d/caches/yavo",
+                "YAVO_CACHE_TRACE": "1",
+                "ZIG_GLOBAL_CACHE_DIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-d/caches/zig-global",
+                "ZIG_LOCAL_CACHE_DIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-d/caches/zig-local"
+              },
+              "exit_code": 0,
+              "launch_error": null,
+              "memory_measurement": "wait4 ru_maxrss (KiB converted to bytes); OS-reported RSS for the waited child; not a simultaneous process-tree RSS sum",
+              "peak_process_memory_bytes": 212209664,
+              "stderr": {
+                "bytes": 87,
+                "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-d/unchanged/command/stderr.bin",
+                "sha256": "3b79a6744fc4702c79e34228b5b35d168abb416300d4f665e5d69f50b0da2340"
+              },
+              "stdin": {
+                "kind": "devnull"
+              },
+              "stdout": {
+                "bytes": 711,
+                "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-d/unchanged/command/stdout.bin",
+                "sha256": "d3ba578c13bf1a2c3db55f1f8789591b443586993dc6520abb5fc9d33a5afc43"
+              },
+              "timed_out": false
+            },
+            "generated_c": {
+              "bytes": 41668,
+              "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-d/unchanged/artifacts/program-unchanged.c",
+              "sha256": "858ba3dfc0ab7b1227428a0335735e9ebd41df2dd50072fdfb802df789ff4ec0"
+            },
+            "mode": "debug",
+            "p50_ms": null,
+            "p95_ms": null,
+            "passed": true,
+            "peak_process_memory_bytes": 212209664,
+            "phase": "unchanged",
+            "sample_count": 1,
+            "smoke": {
+              "argv": [
+                "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-d/yavo-csv-check",
+                "--help"
+              ],
+              "cwd": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-d",
+              "elapsed_seconds": 0.002334166318178177,
+              "environment": {
+                "TEMP": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-d/caches/temporary",
+                "TMP": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-d/caches/temporary",
+                "TMPDIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-d/caches/temporary",
+                "YAVO_ALLOC_CHECK": "1",
+                "YAVO_CACHE_DIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-d/caches/yavo",
+                "YAVO_CACHE_TRACE": "1",
+                "ZIG_GLOBAL_CACHE_DIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-d/caches/zig-global",
+                "ZIG_LOCAL_CACHE_DIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-d/caches/zig-local"
+              },
+              "exit_code": 0,
+              "launch_error": null,
+              "memory_measurement": "wait4 ru_maxrss (KiB converted to bytes); OS-reported RSS for the waited child; not a simultaneous process-tree RSS sum",
+              "peak_process_memory_bytes": 212209664,
+              "stderr": {
+                "bytes": 0,
+                "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-d/unchanged/smoke/stderr.bin",
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              },
+              "stdin": {
+                "kind": "devnull"
+              },
+              "stdout": {
+                "bytes": 37,
+                "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-d/unchanged/smoke/stdout.bin",
+                "sha256": "bf5ea562010926f682b8a51798791240988355bb7b0a635a6a77ace9505c94bd"
+              },
+              "timed_out": false
+            },
+            "source_sha256": {
+              "main.yv": "878624551562be406ccab79818450359ec5557eebd04edc9526343135f2b2584",
+              "parser.yv": "10fb26268e3baac19205349a5d8c4bb72f5c1e54fa34f83adbd5c80a36d6220a",
+              "report.yv": "89a1bc7d4818b7eb39e9add9d4ac5ed2338529fa100d1ca7156e3d1ff09013a0",
+              "validator.yv": "5a4dc8c5c3f6e041fec6331cbb232c555875059be035ffae8a708829ba005b64"
+            }
+          },
+          {
+            "binary": {
+              "bytes": 4195176,
+              "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-d/edited/artifacts/yavo-csv-check",
+              "sha256": "2ea4d3ee282a3757f9147fefb1560376ec0921b535e8a00349c1ad115bf961f2"
+            },
+            "cache_classification": "miss",
+            "cache_events": [
+              "yavo: build cache miss 2b7897eb3f9660d3afd5ff54493d654871162f6db5a69c40484071ecb07e44d0"
+            ],
+            "cache_key": "2b7897eb3f9660d3afd5ff54493d654871162f6db5a69c40484071ecb07e44d0",
+            "cache_markers": [
+              {
+                "bytes": 64,
+                "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-d/caches/yavo/selfhost-output-v1-2b7897eb3f9660d3afd5ff54493d654871162f6db5a69c40484071ecb07e44d0-7cdfe13c506a8c3c7b60b9b12ce7f4786e4e29a1d959f0f87665007cc91367ff.memo",
+                "sha256": "99a6fa4f19c987a4559561303ede120b4f2226f7fc7cbcfd22e3b69f608c7735"
+              }
+            ],
+            "checks": {
+              "actual_program_output": true,
+              "artifacts": true,
+              "cache_trace": true,
+              "completed": true,
+              "different_key": true,
+              "earlier_c_exports_preserved": true,
+              "edit_changed_generated_c": true,
+              "one_exact_trace": true,
+              "source_unchanged_during_command": true,
+              "validated_output_record": true
+            },
+            "command": {
+              "argv": [
+                "/data1/workspace/github/workspace/yavo/build/cache100-seed/output/yavo",
+                "build",
+                "src/main.yv",
+                "-o",
+                "yavo-csv-check",
+                "--emit-c",
+                "program-edited.c",
+                "--json"
+              ],
+              "cwd": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-d",
+              "elapsed_seconds": 0.31138581968843937,
+              "environment": {
+                "TEMP": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-d/caches/temporary",
+                "TMP": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-d/caches/temporary",
+                "TMPDIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-d/caches/temporary",
+                "YAVO_ALLOC_CHECK": "1",
+                "YAVO_CACHE_DIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-d/caches/yavo",
+                "YAVO_CACHE_TRACE": "1",
+                "ZIG_GLOBAL_CACHE_DIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-d/caches/zig-global",
+                "ZIG_LOCAL_CACHE_DIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-d/caches/zig-local"
+              },
+              "exit_code": 0,
+              "launch_error": null,
+              "memory_measurement": "wait4 ru_maxrss (KiB converted to bytes); OS-reported RSS for the waited child; not a simultaneous process-tree RSS sum",
+              "peak_process_memory_bytes": 212209664,
+              "stderr": {
+                "bytes": 88,
+                "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-d/edited/command/stderr.bin",
+                "sha256": "e19431c3579767c3e4c78b12fb7e702757eba388bc7604b260faef708670989a"
+              },
+              "stdin": {
+                "kind": "devnull"
+              },
+              "stdout": {
+                "bytes": 711,
+                "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-d/edited/command/stdout.bin",
+                "sha256": "981bfff41f6fd6ad53b9a769187a1dae54308e02d05531d39d9796d7b47eea1d"
+              },
+              "timed_out": false
+            },
+            "generated_c": {
+              "bytes": 41669,
+              "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-d/edited/artifacts/program-edited.c",
+              "sha256": "f822b04131775cf9abfd45b3a3be15984b2d3ba3d173db59713d41e9957437e5"
+            },
+            "mode": "debug",
+            "p50_ms": null,
+            "p95_ms": null,
+            "passed": true,
+            "peak_process_memory_bytes": 212209664,
+            "phase": "edited",
+            "sample_count": 1,
+            "smoke": {
+              "argv": [
+                "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-d/yavo-csv-check",
+                "--help"
+              ],
+              "cwd": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-d",
+              "elapsed_seconds": 0.002180950716137886,
+              "environment": {
+                "TEMP": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-d/caches/temporary",
+                "TMP": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-d/caches/temporary",
+                "TMPDIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-d/caches/temporary",
+                "YAVO_ALLOC_CHECK": "1",
+                "YAVO_CACHE_DIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-d/caches/yavo",
+                "YAVO_CACHE_TRACE": "1",
+                "ZIG_GLOBAL_CACHE_DIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-d/caches/zig-global",
+                "ZIG_LOCAL_CACHE_DIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-d/caches/zig-local"
+              },
+              "exit_code": 0,
+              "launch_error": null,
+              "memory_measurement": "wait4 ru_maxrss (KiB converted to bytes); OS-reported RSS for the waited child; not a simultaneous process-tree RSS sum",
+              "peak_process_memory_bytes": 212209664,
+              "stderr": {
+                "bytes": 0,
+                "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-d/edited/smoke/stderr.bin",
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              },
+              "stdin": {
+                "kind": "devnull"
+              },
+              "stdout": {
+                "bytes": 37,
+                "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-d/edited/smoke/stdout.bin",
+                "sha256": "bf5ea562010926f682b8a51798791240988355bb7b0a635a6a77ace9505c94bd"
+              },
+              "timed_out": false
+            },
+            "source_sha256": {
+              "main.yv": "1b73d0af4b7249a490825dfb70db81c3ffb1cd3ccc8f418ec6a2e77a93db28aa",
+              "parser.yv": "10fb26268e3baac19205349a5d8c4bb72f5c1e54fa34f83adbd5c80a36d6220a",
+              "report.yv": "89a1bc7d4818b7eb39e9add9d4ac5ed2338529fa100d1ca7156e3d1ff09013a0",
+              "validator.yv": "5a4dc8c5c3f6e041fec6331cbb232c555875059be035ffae8a708829ba005b64"
+            }
+          }
+        ],
+        "mode": "debug",
+        "original_source_unmodified": true,
+        "p50_ms": null,
+        "p95_ms": null,
+        "runtime_pch": "not implemented by selfhost; same-output memo only",
+        "scope": "isolated cache cold/unchanged/comment-edited builds, one sample per condition",
+        "stage": "candidate",
+        "status": "passed"
+      },
+      {
+        "application": "csv-check",
+        "measurements": [
+          {
+            "binary": {
+              "bytes": 31800,
+              "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-r/cold/artifacts/yavo-csv-check",
+              "sha256": "e3cbd8294aaaa44d823deec3457597f972de7051f61a4f4102ce1cd9f38838b8"
+            },
+            "cache_classification": "miss",
+            "cache_events": [
+              "yavo: build cache miss 15b5f41c8e68691f37c42beb44f9f5fae9ad65c982b3821116ecbe5445c620a2"
+            ],
+            "cache_key": "15b5f41c8e68691f37c42beb44f9f5fae9ad65c982b3821116ecbe5445c620a2",
+            "cache_markers": [
+              {
+                "bytes": 64,
+                "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-r/caches/yavo/selfhost-output-v1-15b5f41c8e68691f37c42beb44f9f5fae9ad65c982b3821116ecbe5445c620a2-dcaa759bf0a8261b41d23f53dfd23a08719047f0e880e837268716ac381a39b5.memo",
+                "sha256": "a482d3b22171268f5274e02ee141a4375619895ea2256a7e3f254a39f570a835"
+              }
+            ],
+            "checks": {
+              "actual_program_output": true,
+              "artifacts": true,
+              "cache_trace": true,
+              "completed": true,
+              "earlier_c_exports_preserved": true,
+              "one_exact_trace": true,
+              "source_unchanged_during_command": true,
+              "validated_output_record": true
+            },
+            "command": {
+              "argv": [
+                "/data1/workspace/github/workspace/yavo/build/cache100-seed/output/yavo",
+                "build",
+                "src/main.yv",
+                "-o",
+                "yavo-csv-check",
+                "--emit-c",
+                "program.c",
+                "--release",
+                "--json"
+              ],
+              "cwd": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-r",
+              "elapsed_seconds": 4.700500940904021,
+              "environment": {
+                "TEMP": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-r/caches/temporary",
+                "TMP": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-r/caches/temporary",
+                "TMPDIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-r/caches/temporary",
+                "YAVO_ALLOC_CHECK": "1",
+                "YAVO_CACHE_DIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-r/caches/yavo",
+                "YAVO_CACHE_TRACE": "1",
+                "ZIG_GLOBAL_CACHE_DIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-r/caches/zig-global",
+                "ZIG_LOCAL_CACHE_DIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-r/caches/zig-local"
+              },
+              "exit_code": 0,
+              "launch_error": null,
+              "memory_measurement": "wait4 ru_maxrss (KiB converted to bytes); OS-reported RSS for the waited child; not a simultaneous process-tree RSS sum",
+              "peak_process_memory_bytes": 217063424,
+              "stderr": {
+                "bytes": 88,
+                "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-r/cold/command/stderr.bin",
+                "sha256": "72f83b1f337eec72fd572f5d28387b29ad3e5f336b6aaf4ecf22b24332f66550"
+              },
+              "stdin": {
+                "kind": "devnull"
+              },
+              "stdout": {
+                "bytes": 711,
+                "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-r/cold/command/stdout.bin",
+                "sha256": "d3ba578c13bf1a2c3db55f1f8789591b443586993dc6520abb5fc9d33a5afc43"
+              },
+              "timed_out": false
+            },
+            "generated_c": {
+              "bytes": 41668,
+              "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-r/cold/artifacts/program.c",
+              "sha256": "858ba3dfc0ab7b1227428a0335735e9ebd41df2dd50072fdfb802df789ff4ec0"
+            },
+            "mode": "release",
+            "p50_ms": null,
+            "p95_ms": null,
+            "passed": true,
+            "peak_process_memory_bytes": 217063424,
+            "phase": "cold",
+            "sample_count": 1,
+            "smoke": {
+              "argv": [
+                "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-r/yavo-csv-check",
+                "--help"
+              ],
+              "cwd": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-r",
+              "elapsed_seconds": 0.0023400690406560898,
+              "environment": {
+                "TEMP": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-r/caches/temporary",
+                "TMP": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-r/caches/temporary",
+                "TMPDIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-r/caches/temporary",
+                "YAVO_ALLOC_CHECK": "1",
+                "YAVO_CACHE_DIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-r/caches/yavo",
+                "YAVO_CACHE_TRACE": "1",
+                "ZIG_GLOBAL_CACHE_DIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-r/caches/zig-global",
+                "ZIG_LOCAL_CACHE_DIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-r/caches/zig-local"
+              },
+              "exit_code": 0,
+              "launch_error": null,
+              "memory_measurement": "wait4 ru_maxrss (KiB converted to bytes); OS-reported RSS for the waited child; not a simultaneous process-tree RSS sum",
+              "peak_process_memory_bytes": 212209664,
+              "stderr": {
+                "bytes": 0,
+                "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-r/cold/smoke/stderr.bin",
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              },
+              "stdin": {
+                "kind": "devnull"
+              },
+              "stdout": {
+                "bytes": 37,
+                "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-r/cold/smoke/stdout.bin",
+                "sha256": "bf5ea562010926f682b8a51798791240988355bb7b0a635a6a77ace9505c94bd"
+              },
+              "timed_out": false
+            },
+            "source_sha256": {
+              "main.yv": "878624551562be406ccab79818450359ec5557eebd04edc9526343135f2b2584",
+              "parser.yv": "10fb26268e3baac19205349a5d8c4bb72f5c1e54fa34f83adbd5c80a36d6220a",
+              "report.yv": "89a1bc7d4818b7eb39e9add9d4ac5ed2338529fa100d1ca7156e3d1ff09013a0",
+              "validator.yv": "5a4dc8c5c3f6e041fec6331cbb232c555875059be035ffae8a708829ba005b64"
+            }
+          },
+          {
+            "binary": {
+              "bytes": 31800,
+              "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-r/unchanged/artifacts/yavo-csv-check",
+              "sha256": "e3cbd8294aaaa44d823deec3457597f972de7051f61a4f4102ce1cd9f38838b8"
+            },
+            "cache_classification": "hit",
+            "cache_events": [
+              "yavo: build cache hit 15b5f41c8e68691f37c42beb44f9f5fae9ad65c982b3821116ecbe5445c620a2"
+            ],
+            "cache_key": "15b5f41c8e68691f37c42beb44f9f5fae9ad65c982b3821116ecbe5445c620a2",
+            "cache_markers": [
+              {
+                "bytes": 64,
+                "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-r/caches/yavo/selfhost-output-v1-15b5f41c8e68691f37c42beb44f9f5fae9ad65c982b3821116ecbe5445c620a2-dcaa759bf0a8261b41d23f53dfd23a08719047f0e880e837268716ac381a39b5.memo",
+                "sha256": "a482d3b22171268f5274e02ee141a4375619895ea2256a7e3f254a39f570a835"
+              }
+            ],
+            "checks": {
+              "actual_program_output": true,
+              "artifacts": true,
+              "cache_trace": true,
+              "cold_artifacts_equal": true,
+              "completed": true,
+              "earlier_c_exports_preserved": true,
+              "one_exact_trace": true,
+              "output_not_replaced": true,
+              "same_key": true,
+              "source_unchanged_during_command": true,
+              "validated_output_record": true
+            },
+            "command": {
+              "argv": [
+                "/data1/workspace/github/workspace/yavo/build/cache100-seed/output/yavo",
+                "build",
+                "src/main.yv",
+                "-o",
+                "yavo-csv-check",
+                "--emit-c",
+                "program-unchanged.c",
+                "--release",
+                "--json"
+              ],
+              "cwd": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-r",
+              "elapsed_seconds": 0.008589344099164009,
+              "environment": {
+                "TEMP": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-r/caches/temporary",
+                "TMP": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-r/caches/temporary",
+                "TMPDIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-r/caches/temporary",
+                "YAVO_ALLOC_CHECK": "1",
+                "YAVO_CACHE_DIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-r/caches/yavo",
+                "YAVO_CACHE_TRACE": "1",
+                "ZIG_GLOBAL_CACHE_DIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-r/caches/zig-global",
+                "ZIG_LOCAL_CACHE_DIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-r/caches/zig-local"
+              },
+              "exit_code": 0,
+              "launch_error": null,
+              "memory_measurement": "wait4 ru_maxrss (KiB converted to bytes); OS-reported RSS for the waited child; not a simultaneous process-tree RSS sum",
+              "peak_process_memory_bytes": 212209664,
+              "stderr": {
+                "bytes": 87,
+                "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-r/unchanged/command/stderr.bin",
+                "sha256": "1bbd4543281cac5cdbdd96463c744b15f6b27f8821550b162e03035e7445e80a"
+              },
+              "stdin": {
+                "kind": "devnull"
+              },
+              "stdout": {
+                "bytes": 711,
+                "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-r/unchanged/command/stdout.bin",
+                "sha256": "d3ba578c13bf1a2c3db55f1f8789591b443586993dc6520abb5fc9d33a5afc43"
+              },
+              "timed_out": false
+            },
+            "generated_c": {
+              "bytes": 41668,
+              "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-r/unchanged/artifacts/program-unchanged.c",
+              "sha256": "858ba3dfc0ab7b1227428a0335735e9ebd41df2dd50072fdfb802df789ff4ec0"
+            },
+            "mode": "release",
+            "p50_ms": null,
+            "p95_ms": null,
+            "passed": true,
+            "peak_process_memory_bytes": 212209664,
+            "phase": "unchanged",
+            "sample_count": 1,
+            "smoke": {
+              "argv": [
+                "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-r/yavo-csv-check",
+                "--help"
+              ],
+              "cwd": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-r",
+              "elapsed_seconds": 0.002525435760617256,
+              "environment": {
+                "TEMP": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-r/caches/temporary",
+                "TMP": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-r/caches/temporary",
+                "TMPDIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-r/caches/temporary",
+                "YAVO_ALLOC_CHECK": "1",
+                "YAVO_CACHE_DIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-r/caches/yavo",
+                "YAVO_CACHE_TRACE": "1",
+                "ZIG_GLOBAL_CACHE_DIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-r/caches/zig-global",
+                "ZIG_LOCAL_CACHE_DIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-r/caches/zig-local"
+              },
+              "exit_code": 0,
+              "launch_error": null,
+              "memory_measurement": "wait4 ru_maxrss (KiB converted to bytes); OS-reported RSS for the waited child; not a simultaneous process-tree RSS sum",
+              "peak_process_memory_bytes": 212209664,
+              "stderr": {
+                "bytes": 0,
+                "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-r/unchanged/smoke/stderr.bin",
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              },
+              "stdin": {
+                "kind": "devnull"
+              },
+              "stdout": {
+                "bytes": 37,
+                "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-r/unchanged/smoke/stdout.bin",
+                "sha256": "bf5ea562010926f682b8a51798791240988355bb7b0a635a6a77ace9505c94bd"
+              },
+              "timed_out": false
+            },
+            "source_sha256": {
+              "main.yv": "878624551562be406ccab79818450359ec5557eebd04edc9526343135f2b2584",
+              "parser.yv": "10fb26268e3baac19205349a5d8c4bb72f5c1e54fa34f83adbd5c80a36d6220a",
+              "report.yv": "89a1bc7d4818b7eb39e9add9d4ac5ed2338529fa100d1ca7156e3d1ff09013a0",
+              "validator.yv": "5a4dc8c5c3f6e041fec6331cbb232c555875059be035ffae8a708829ba005b64"
+            }
+          },
+          {
+            "binary": {
+              "bytes": 31800,
+              "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-r/edited/artifacts/yavo-csv-check",
+              "sha256": "76087ea3dbe8bebd097eb92e12e306c2d3fb6c66494917a7c7e1c93250d0c47c"
+            },
+            "cache_classification": "miss",
+            "cache_events": [
+              "yavo: build cache miss 584a40c59370eff6c4243773fd75e94a03d6f43d1d4c41f8f80178c8fab385ba"
+            ],
+            "cache_key": "584a40c59370eff6c4243773fd75e94a03d6f43d1d4c41f8f80178c8fab385ba",
+            "cache_markers": [
+              {
+                "bytes": 64,
+                "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-r/caches/yavo/selfhost-output-v1-584a40c59370eff6c4243773fd75e94a03d6f43d1d4c41f8f80178c8fab385ba-190b8e470597ed05a954ebae959f14c8bbcbfd3ff1fddbce4ee89c8904189111.memo",
+                "sha256": "4d45bf73d8a53860295d6b8b7d6db899e88e756a0a9f4d28758a4849deb3bb25"
+              }
+            ],
+            "checks": {
+              "actual_program_output": true,
+              "artifacts": true,
+              "cache_trace": true,
+              "completed": true,
+              "different_key": true,
+              "earlier_c_exports_preserved": true,
+              "edit_changed_generated_c": true,
+              "one_exact_trace": true,
+              "source_unchanged_during_command": true,
+              "validated_output_record": true
+            },
+            "command": {
+              "argv": [
+                "/data1/workspace/github/workspace/yavo/build/cache100-seed/output/yavo",
+                "build",
+                "src/main.yv",
+                "-o",
+                "yavo-csv-check",
+                "--emit-c",
+                "program-edited.c",
+                "--release",
+                "--json"
+              ],
+              "cwd": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-r",
+              "elapsed_seconds": 0.8105872645974159,
+              "environment": {
+                "TEMP": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-r/caches/temporary",
+                "TMP": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-r/caches/temporary",
+                "TMPDIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-r/caches/temporary",
+                "YAVO_ALLOC_CHECK": "1",
+                "YAVO_CACHE_DIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-r/caches/yavo",
+                "YAVO_CACHE_TRACE": "1",
+                "ZIG_GLOBAL_CACHE_DIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-r/caches/zig-global",
+                "ZIG_LOCAL_CACHE_DIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-r/caches/zig-local"
+              },
+              "exit_code": 0,
+              "launch_error": null,
+              "memory_measurement": "wait4 ru_maxrss (KiB converted to bytes); OS-reported RSS for the waited child; not a simultaneous process-tree RSS sum",
+              "peak_process_memory_bytes": 212209664,
+              "stderr": {
+                "bytes": 88,
+                "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-r/edited/command/stderr.bin",
+                "sha256": "1b471ba1c10874a9865e5307165aca4661756cf73397a69963525be003c1ef49"
+              },
+              "stdin": {
+                "kind": "devnull"
+              },
+              "stdout": {
+                "bytes": 711,
+                "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-r/edited/command/stdout.bin",
+                "sha256": "981bfff41f6fd6ad53b9a769187a1dae54308e02d05531d39d9796d7b47eea1d"
+              },
+              "timed_out": false
+            },
+            "generated_c": {
+              "bytes": 41669,
+              "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-r/edited/artifacts/program-edited.c",
+              "sha256": "f822b04131775cf9abfd45b3a3be15984b2d3ba3d173db59713d41e9957437e5"
+            },
+            "mode": "release",
+            "p50_ms": null,
+            "p95_ms": null,
+            "passed": true,
+            "peak_process_memory_bytes": 212209664,
+            "phase": "edited",
+            "sample_count": 1,
+            "smoke": {
+              "argv": [
+                "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-r/yavo-csv-check",
+                "--help"
+              ],
+              "cwd": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-r",
+              "elapsed_seconds": 0.002492165192961693,
+              "environment": {
+                "TEMP": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-r/caches/temporary",
+                "TMP": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-r/caches/temporary",
+                "TMPDIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-r/caches/temporary",
+                "YAVO_ALLOC_CHECK": "1",
+                "YAVO_CACHE_DIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-r/caches/yavo",
+                "YAVO_CACHE_TRACE": "1",
+                "ZIG_GLOBAL_CACHE_DIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-r/caches/zig-global",
+                "ZIG_LOCAL_CACHE_DIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-r/caches/zig-local"
+              },
+              "exit_code": 0,
+              "launch_error": null,
+              "memory_measurement": "wait4 ru_maxrss (KiB converted to bytes); OS-reported RSS for the waited child; not a simultaneous process-tree RSS sum",
+              "peak_process_memory_bytes": 212209664,
+              "stderr": {
+                "bytes": 0,
+                "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-r/edited/smoke/stderr.bin",
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              },
+              "stdin": {
+                "kind": "devnull"
+              },
+              "stdout": {
+                "bytes": 37,
+                "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/csv-r/edited/smoke/stdout.bin",
+                "sha256": "bf5ea562010926f682b8a51798791240988355bb7b0a635a6a77ace9505c94bd"
+              },
+              "timed_out": false
+            },
+            "source_sha256": {
+              "main.yv": "1b73d0af4b7249a490825dfb70db81c3ffb1cd3ccc8f418ec6a2e77a93db28aa",
+              "parser.yv": "10fb26268e3baac19205349a5d8c4bb72f5c1e54fa34f83adbd5c80a36d6220a",
+              "report.yv": "89a1bc7d4818b7eb39e9add9d4ac5ed2338529fa100d1ca7156e3d1ff09013a0",
+              "validator.yv": "5a4dc8c5c3f6e041fec6331cbb232c555875059be035ffae8a708829ba005b64"
+            }
+          }
+        ],
+        "mode": "release",
+        "original_source_unmodified": true,
+        "p50_ms": null,
+        "p95_ms": null,
+        "runtime_pch": "not implemented by selfhost; same-output memo only",
+        "scope": "isolated cache cold/unchanged/comment-edited builds, one sample per condition",
+        "stage": "candidate",
+        "status": "passed"
+      },
+      {
+        "application": "dep-index",
+        "measurements": [
+          {
+            "binary": {
+              "bytes": 4236408,
+              "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-d/cold/artifacts/yavo-dep-index",
+              "sha256": "af37a3a551f3f96a0d0d2cb8f6ebb6e053a08700d514ad4cf50c5b5dd40342e7"
+            },
+            "cache_classification": "miss",
+            "cache_events": [
+              "yavo: build cache miss 2ce292170ced285289f342360d09b5627c2e8e32874f9c4a0f63dd3307e304b6"
+            ],
+            "cache_key": "2ce292170ced285289f342360d09b5627c2e8e32874f9c4a0f63dd3307e304b6",
+            "cache_markers": [
+              {
+                "bytes": 64,
+                "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-d/caches/yavo/selfhost-output-v1-2ce292170ced285289f342360d09b5627c2e8e32874f9c4a0f63dd3307e304b6-ae7aef0b5e1d411811c1b091a144b40fdb73bec0ac703ab557b81746f7587cc4.memo",
+                "sha256": "0738c03c779094bd7fe1ea8844650a216063bc38ad2f13cbdc5f20dc48b83d8e"
+              }
+            ],
+            "checks": {
+              "actual_program_output": true,
+              "artifacts": true,
+              "cache_trace": true,
+              "completed": true,
+              "earlier_c_exports_preserved": true,
+              "one_exact_trace": true,
+              "source_unchanged_during_command": true,
+              "validated_output_record": true
+            },
+            "command": {
+              "argv": [
+                "/data1/workspace/github/workspace/yavo/build/cache100-seed/output/yavo",
+                "build",
+                "src/main.yv",
+                "-o",
+                "yavo-dep-index",
+                "--emit-c",
+                "program.c",
+                "--json"
+              ],
+              "cwd": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-d",
+              "elapsed_seconds": 20.264302318915725,
+              "environment": {
+                "TEMP": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-d/caches/temporary",
+                "TMP": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-d/caches/temporary",
+                "TMPDIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-d/caches/temporary",
+                "YAVO_ALLOC_CHECK": "1",
+                "YAVO_CACHE_DIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-d/caches/yavo",
+                "YAVO_CACHE_TRACE": "1",
+                "ZIG_GLOBAL_CACHE_DIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-d/caches/zig-global",
+                "ZIG_LOCAL_CACHE_DIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-d/caches/zig-local"
+              },
+              "exit_code": 0,
+              "launch_error": null,
+              "memory_measurement": "wait4 ru_maxrss (KiB converted to bytes); OS-reported RSS for the waited child; not a simultaneous process-tree RSS sum",
+              "peak_process_memory_bytes": 411701248,
+              "stderr": {
+                "bytes": 88,
+                "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-d/cold/command/stderr.bin",
+                "sha256": "8f6d835481dd82af77f0c3c8bb7756e897a1d730aabbba115554d0281b376871"
+              },
+              "stdin": {
+                "kind": "devnull"
+              },
+              "stdout": {
+                "bytes": 820,
+                "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-d/cold/command/stdout.bin",
+                "sha256": "96b69c92cca9921df6fb21f3721107037c19350952c93f62906319cd5855cfc2"
+              },
+              "timed_out": false
+            },
+            "generated_c": {
+              "bytes": 53861,
+              "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-d/cold/artifacts/program.c",
+              "sha256": "56039f03f63096f980ea0386ff722f35ab66613ae7e21d21cf0de5e0781efab9"
+            },
+            "mode": "debug",
+            "p50_ms": null,
+            "p95_ms": null,
+            "passed": true,
+            "peak_process_memory_bytes": 411701248,
+            "phase": "cold",
+            "sample_count": 1,
+            "smoke": {
+              "argv": [
+                "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-d/yavo-dep-index",
+                "--help"
+              ],
+              "cwd": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-d",
+              "elapsed_seconds": 0.00235845148563385,
+              "environment": {
+                "TEMP": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-d/caches/temporary",
+                "TMP": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-d/caches/temporary",
+                "TMPDIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-d/caches/temporary",
+                "YAVO_ALLOC_CHECK": "1",
+                "YAVO_CACHE_DIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-d/caches/yavo",
+                "YAVO_CACHE_TRACE": "1",
+                "ZIG_GLOBAL_CACHE_DIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-d/caches/zig-global",
+                "ZIG_LOCAL_CACHE_DIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-d/caches/zig-local"
+              },
+              "exit_code": 0,
+              "launch_error": null,
+              "memory_measurement": "wait4 ru_maxrss (KiB converted to bytes); OS-reported RSS for the waited child; not a simultaneous process-tree RSS sum",
+              "peak_process_memory_bytes": 212209664,
+              "stderr": {
+                "bytes": 0,
+                "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-d/cold/smoke/stderr.bin",
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              },
+              "stdin": {
+                "kind": "devnull"
+              },
+              "stdout": {
+                "bytes": 35,
+                "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-d/cold/smoke/stdout.bin",
+                "sha256": "18799e3d2bdfe47d15e617d5f243ce592007101b940d26dc1c1c4cd25622321c"
+              },
+              "timed_out": false
+            },
+            "source_sha256": {
+              "graph.yv": "97201407b1e5a51e794719de1345ec27c9bf303dea4e2b5eb9bf9e559bc11c25",
+              "main.yv": "b7b0be2648b326d20fe8d1fe9285649992df59a5cf155e9418d2812b706e683f",
+              "model.yv": "487760f52140c8d60ecbfc98fcf941f00ecbf53d43766a88ae0371fc34488330",
+              "parser.yv": "1517dc1190107d3a603fbaafb487b071eeae922110354d1911649915854526fe",
+              "report.yv": "a77af0ced5d7cfd7cf0b5cd4ac09f668bbf3e2edb6ed63c0e2d106cd7fcfbaa2"
+            }
+          },
+          {
+            "binary": {
+              "bytes": 4236408,
+              "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-d/unchanged/artifacts/yavo-dep-index",
+              "sha256": "af37a3a551f3f96a0d0d2cb8f6ebb6e053a08700d514ad4cf50c5b5dd40342e7"
+            },
+            "cache_classification": "hit",
+            "cache_events": [
+              "yavo: build cache hit 2ce292170ced285289f342360d09b5627c2e8e32874f9c4a0f63dd3307e304b6"
+            ],
+            "cache_key": "2ce292170ced285289f342360d09b5627c2e8e32874f9c4a0f63dd3307e304b6",
+            "cache_markers": [
+              {
+                "bytes": 64,
+                "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-d/caches/yavo/selfhost-output-v1-2ce292170ced285289f342360d09b5627c2e8e32874f9c4a0f63dd3307e304b6-ae7aef0b5e1d411811c1b091a144b40fdb73bec0ac703ab557b81746f7587cc4.memo",
+                "sha256": "0738c03c779094bd7fe1ea8844650a216063bc38ad2f13cbdc5f20dc48b83d8e"
+              }
+            ],
+            "checks": {
+              "actual_program_output": true,
+              "artifacts": true,
+              "cache_trace": true,
+              "cold_artifacts_equal": true,
+              "completed": true,
+              "earlier_c_exports_preserved": true,
+              "one_exact_trace": true,
+              "output_not_replaced": true,
+              "same_key": true,
+              "source_unchanged_during_command": true,
+              "validated_output_record": true
+            },
+            "command": {
+              "argv": [
+                "/data1/workspace/github/workspace/yavo/build/cache100-seed/output/yavo",
+                "build",
+                "src/main.yv",
+                "-o",
+                "yavo-dep-index",
+                "--emit-c",
+                "program-unchanged.c",
+                "--json"
+              ],
+              "cwd": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-d",
+              "elapsed_seconds": 0.04709715209901333,
+              "environment": {
+                "TEMP": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-d/caches/temporary",
+                "TMP": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-d/caches/temporary",
+                "TMPDIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-d/caches/temporary",
+                "YAVO_ALLOC_CHECK": "1",
+                "YAVO_CACHE_DIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-d/caches/yavo",
+                "YAVO_CACHE_TRACE": "1",
+                "ZIG_GLOBAL_CACHE_DIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-d/caches/zig-global",
+                "ZIG_LOCAL_CACHE_DIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-d/caches/zig-local"
+              },
+              "exit_code": 0,
+              "launch_error": null,
+              "memory_measurement": "wait4 ru_maxrss (KiB converted to bytes); OS-reported RSS for the waited child; not a simultaneous process-tree RSS sum",
+              "peak_process_memory_bytes": 212209664,
+              "stderr": {
+                "bytes": 87,
+                "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-d/unchanged/command/stderr.bin",
+                "sha256": "ca4bab6e204d6b5d653c78ca8de6f03e286a8295e3f313e3aa3013254d89e420"
+              },
+              "stdin": {
+                "kind": "devnull"
+              },
+              "stdout": {
+                "bytes": 820,
+                "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-d/unchanged/command/stdout.bin",
+                "sha256": "96b69c92cca9921df6fb21f3721107037c19350952c93f62906319cd5855cfc2"
+              },
+              "timed_out": false
+            },
+            "generated_c": {
+              "bytes": 53861,
+              "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-d/unchanged/artifacts/program-unchanged.c",
+              "sha256": "56039f03f63096f980ea0386ff722f35ab66613ae7e21d21cf0de5e0781efab9"
+            },
+            "mode": "debug",
+            "p50_ms": null,
+            "p95_ms": null,
+            "passed": true,
+            "peak_process_memory_bytes": 212209664,
+            "phase": "unchanged",
+            "sample_count": 1,
+            "smoke": {
+              "argv": [
+                "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-d/yavo-dep-index",
+                "--help"
+              ],
+              "cwd": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-d",
+              "elapsed_seconds": 0.0027993805706501007,
+              "environment": {
+                "TEMP": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-d/caches/temporary",
+                "TMP": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-d/caches/temporary",
+                "TMPDIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-d/caches/temporary",
+                "YAVO_ALLOC_CHECK": "1",
+                "YAVO_CACHE_DIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-d/caches/yavo",
+                "YAVO_CACHE_TRACE": "1",
+                "ZIG_GLOBAL_CACHE_DIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-d/caches/zig-global",
+                "ZIG_LOCAL_CACHE_DIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-d/caches/zig-local"
+              },
+              "exit_code": 0,
+              "launch_error": null,
+              "memory_measurement": "wait4 ru_maxrss (KiB converted to bytes); OS-reported RSS for the waited child; not a simultaneous process-tree RSS sum",
+              "peak_process_memory_bytes": 212209664,
+              "stderr": {
+                "bytes": 0,
+                "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-d/unchanged/smoke/stderr.bin",
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              },
+              "stdin": {
+                "kind": "devnull"
+              },
+              "stdout": {
+                "bytes": 35,
+                "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-d/unchanged/smoke/stdout.bin",
+                "sha256": "18799e3d2bdfe47d15e617d5f243ce592007101b940d26dc1c1c4cd25622321c"
+              },
+              "timed_out": false
+            },
+            "source_sha256": {
+              "graph.yv": "97201407b1e5a51e794719de1345ec27c9bf303dea4e2b5eb9bf9e559bc11c25",
+              "main.yv": "b7b0be2648b326d20fe8d1fe9285649992df59a5cf155e9418d2812b706e683f",
+              "model.yv": "487760f52140c8d60ecbfc98fcf941f00ecbf53d43766a88ae0371fc34488330",
+              "parser.yv": "1517dc1190107d3a603fbaafb487b071eeae922110354d1911649915854526fe",
+              "report.yv": "a77af0ced5d7cfd7cf0b5cd4ac09f668bbf3e2edb6ed63c0e2d106cd7fcfbaa2"
+            }
+          },
+          {
+            "binary": {
+              "bytes": 4236408,
+              "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-d/edited/artifacts/yavo-dep-index",
+              "sha256": "baf50bfd39033f619b7859188c41c2fa87a658bbe66c41226a1c1e5b4a367b55"
+            },
+            "cache_classification": "miss",
+            "cache_events": [
+              "yavo: build cache miss 8dbf824a3bb32ce7562850747c2cba166543cc6de58a7a9a7ad88a4a2a30d5e1"
+            ],
+            "cache_key": "8dbf824a3bb32ce7562850747c2cba166543cc6de58a7a9a7ad88a4a2a30d5e1",
+            "cache_markers": [
+              {
+                "bytes": 64,
+                "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-d/caches/yavo/selfhost-output-v1-8dbf824a3bb32ce7562850747c2cba166543cc6de58a7a9a7ad88a4a2a30d5e1-4969a88d5cc74262b0ba4256207df4cb0b867ce9097009c2b131df2668f81174.memo",
+                "sha256": "2771a2ab4b9b41854733e66eca894541b92f5ebb2a24f6f2b1e23a713a33b85d"
+              }
+            ],
+            "checks": {
+              "actual_program_output": true,
+              "artifacts": true,
+              "cache_trace": true,
+              "completed": true,
+              "different_key": true,
+              "earlier_c_exports_preserved": true,
+              "edit_changed_generated_c": true,
+              "one_exact_trace": true,
+              "source_unchanged_during_command": true,
+              "validated_output_record": true
+            },
+            "command": {
+              "argv": [
+                "/data1/workspace/github/workspace/yavo/build/cache100-seed/output/yavo",
+                "build",
+                "src/main.yv",
+                "-o",
+                "yavo-dep-index",
+                "--emit-c",
+                "program-edited.c",
+                "--json"
+              ],
+              "cwd": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-d",
+              "elapsed_seconds": 0.37345109693706036,
+              "environment": {
+                "TEMP": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-d/caches/temporary",
+                "TMP": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-d/caches/temporary",
+                "TMPDIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-d/caches/temporary",
+                "YAVO_ALLOC_CHECK": "1",
+                "YAVO_CACHE_DIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-d/caches/yavo",
+                "YAVO_CACHE_TRACE": "1",
+                "ZIG_GLOBAL_CACHE_DIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-d/caches/zig-global",
+                "ZIG_LOCAL_CACHE_DIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-d/caches/zig-local"
+              },
+              "exit_code": 0,
+              "launch_error": null,
+              "memory_measurement": "wait4 ru_maxrss (KiB converted to bytes); OS-reported RSS for the waited child; not a simultaneous process-tree RSS sum",
+              "peak_process_memory_bytes": 212209664,
+              "stderr": {
+                "bytes": 88,
+                "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-d/edited/command/stderr.bin",
+                "sha256": "a6291201809c61cbef2c173bdeb8d85cfb8f1b392c3863cc81e460125d8d063f"
+              },
+              "stdin": {
+                "kind": "devnull"
+              },
+              "stdout": {
+                "bytes": 820,
+                "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-d/edited/command/stdout.bin",
+                "sha256": "8904b907bc7224825fb9e2ea7b8827149d0f093cd785001b9988c6e685cf0303"
+              },
+              "timed_out": false
+            },
+            "generated_c": {
+              "bytes": 53861,
+              "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-d/edited/artifacts/program-edited.c",
+              "sha256": "14ba8bdf3871ba748605c9a7a4348c67bbd1fbf8384b2652e815b1766f0c01cf"
+            },
+            "mode": "debug",
+            "p50_ms": null,
+            "p95_ms": null,
+            "passed": true,
+            "peak_process_memory_bytes": 212209664,
+            "phase": "edited",
+            "sample_count": 1,
+            "smoke": {
+              "argv": [
+                "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-d/yavo-dep-index",
+                "--help"
+              ],
+              "cwd": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-d",
+              "elapsed_seconds": 0.00255623459815979,
+              "environment": {
+                "TEMP": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-d/caches/temporary",
+                "TMP": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-d/caches/temporary",
+                "TMPDIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-d/caches/temporary",
+                "YAVO_ALLOC_CHECK": "1",
+                "YAVO_CACHE_DIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-d/caches/yavo",
+                "YAVO_CACHE_TRACE": "1",
+                "ZIG_GLOBAL_CACHE_DIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-d/caches/zig-global",
+                "ZIG_LOCAL_CACHE_DIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-d/caches/zig-local"
+              },
+              "exit_code": 0,
+              "launch_error": null,
+              "memory_measurement": "wait4 ru_maxrss (KiB converted to bytes); OS-reported RSS for the waited child; not a simultaneous process-tree RSS sum",
+              "peak_process_memory_bytes": 212209664,
+              "stderr": {
+                "bytes": 0,
+                "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-d/edited/smoke/stderr.bin",
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              },
+              "stdin": {
+                "kind": "devnull"
+              },
+              "stdout": {
+                "bytes": 35,
+                "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-d/edited/smoke/stdout.bin",
+                "sha256": "18799e3d2bdfe47d15e617d5f243ce592007101b940d26dc1c1c4cd25622321c"
+              },
+              "timed_out": false
+            },
+            "source_sha256": {
+              "graph.yv": "97201407b1e5a51e794719de1345ec27c9bf303dea4e2b5eb9bf9e559bc11c25",
+              "main.yv": "236fff38e5204c76d3d159ff791046103fc2ac02224de4f3dd8f1f0d4545db2d",
+              "model.yv": "487760f52140c8d60ecbfc98fcf941f00ecbf53d43766a88ae0371fc34488330",
+              "parser.yv": "1517dc1190107d3a603fbaafb487b071eeae922110354d1911649915854526fe",
+              "report.yv": "a77af0ced5d7cfd7cf0b5cd4ac09f668bbf3e2edb6ed63c0e2d106cd7fcfbaa2"
+            }
+          }
+        ],
+        "mode": "debug",
+        "original_source_unmodified": true,
+        "p50_ms": null,
+        "p95_ms": null,
+        "runtime_pch": "not implemented by selfhost; same-output memo only",
+        "scope": "isolated cache cold/unchanged/comment-edited builds, one sample per condition",
+        "stage": "candidate",
+        "status": "passed"
+      },
+      {
+        "application": "dep-index",
+        "measurements": [
+          {
+            "binary": {
+              "bytes": 42448,
+              "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-r/cold/artifacts/yavo-dep-index",
+              "sha256": "41613112e03524c766d206fffe6dac7f04e87476372b6416689756653847e92e"
+            },
+            "cache_classification": "miss",
+            "cache_events": [
+              "yavo: build cache miss 57c00595cbffbf1cc483ebf1eae8bb82e6c9d17089df163103d450b2bea9a5d1"
+            ],
+            "cache_key": "57c00595cbffbf1cc483ebf1eae8bb82e6c9d17089df163103d450b2bea9a5d1",
+            "cache_markers": [
+              {
+                "bytes": 64,
+                "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-r/caches/yavo/selfhost-output-v1-57c00595cbffbf1cc483ebf1eae8bb82e6c9d17089df163103d450b2bea9a5d1-4744bf7531df85a5aa9018a8dd8ee3ecc9b57e1ce19cb293ddf4ee9dd011634c.memo",
+                "sha256": "46d2aa4d8bfbe5604a751797b6137a23b4d6b10142cd6c1931ae90dc39477484"
+              }
+            ],
+            "checks": {
+              "actual_program_output": true,
+              "artifacts": true,
+              "cache_trace": true,
+              "completed": true,
+              "earlier_c_exports_preserved": true,
+              "one_exact_trace": true,
+              "source_unchanged_during_command": true,
+              "validated_output_record": true
+            },
+            "command": {
+              "argv": [
+                "/data1/workspace/github/workspace/yavo/build/cache100-seed/output/yavo",
+                "build",
+                "src/main.yv",
+                "-o",
+                "yavo-dep-index",
+                "--emit-c",
+                "program.c",
+                "--release",
+                "--json"
+              ],
+              "cwd": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-r",
+              "elapsed_seconds": 4.483938751742244,
+              "environment": {
+                "TEMP": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-r/caches/temporary",
+                "TMP": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-r/caches/temporary",
+                "TMPDIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-r/caches/temporary",
+                "YAVO_ALLOC_CHECK": "1",
+                "YAVO_CACHE_DIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-r/caches/yavo",
+                "YAVO_CACHE_TRACE": "1",
+                "ZIG_GLOBAL_CACHE_DIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-r/caches/zig-global",
+                "ZIG_LOCAL_CACHE_DIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-r/caches/zig-local"
+              },
+              "exit_code": 0,
+              "launch_error": null,
+              "memory_measurement": "wait4 ru_maxrss (KiB converted to bytes); OS-reported RSS for the waited child; not a simultaneous process-tree RSS sum",
+              "peak_process_memory_bytes": 217915392,
+              "stderr": {
+                "bytes": 88,
+                "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-r/cold/command/stderr.bin",
+                "sha256": "c1fc33f21ec7ec9503119e7c876378abd7309f1a2437ea670449a26e6ebd5378"
+              },
+              "stdin": {
+                "kind": "devnull"
+              },
+              "stdout": {
+                "bytes": 820,
+                "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-r/cold/command/stdout.bin",
+                "sha256": "96b69c92cca9921df6fb21f3721107037c19350952c93f62906319cd5855cfc2"
+              },
+              "timed_out": false
+            },
+            "generated_c": {
+              "bytes": 53861,
+              "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-r/cold/artifacts/program.c",
+              "sha256": "56039f03f63096f980ea0386ff722f35ab66613ae7e21d21cf0de5e0781efab9"
+            },
+            "mode": "release",
+            "p50_ms": null,
+            "p95_ms": null,
+            "passed": true,
+            "peak_process_memory_bytes": 217915392,
+            "phase": "cold",
+            "sample_count": 1,
+            "smoke": {
+              "argv": [
+                "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-r/yavo-dep-index",
+                "--help"
+              ],
+              "cwd": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-r",
+              "elapsed_seconds": 0.0015887562185525894,
+              "environment": {
+                "TEMP": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-r/caches/temporary",
+                "TMP": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-r/caches/temporary",
+                "TMPDIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-r/caches/temporary",
+                "YAVO_ALLOC_CHECK": "1",
+                "YAVO_CACHE_DIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-r/caches/yavo",
+                "YAVO_CACHE_TRACE": "1",
+                "ZIG_GLOBAL_CACHE_DIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-r/caches/zig-global",
+                "ZIG_LOCAL_CACHE_DIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-r/caches/zig-local"
+              },
+              "exit_code": 0,
+              "launch_error": null,
+              "memory_measurement": "wait4 ru_maxrss (KiB converted to bytes); OS-reported RSS for the waited child; not a simultaneous process-tree RSS sum",
+              "peak_process_memory_bytes": 212209664,
+              "stderr": {
+                "bytes": 0,
+                "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-r/cold/smoke/stderr.bin",
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              },
+              "stdin": {
+                "kind": "devnull"
+              },
+              "stdout": {
+                "bytes": 35,
+                "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-r/cold/smoke/stdout.bin",
+                "sha256": "18799e3d2bdfe47d15e617d5f243ce592007101b940d26dc1c1c4cd25622321c"
+              },
+              "timed_out": false
+            },
+            "source_sha256": {
+              "graph.yv": "97201407b1e5a51e794719de1345ec27c9bf303dea4e2b5eb9bf9e559bc11c25",
+              "main.yv": "b7b0be2648b326d20fe8d1fe9285649992df59a5cf155e9418d2812b706e683f",
+              "model.yv": "487760f52140c8d60ecbfc98fcf941f00ecbf53d43766a88ae0371fc34488330",
+              "parser.yv": "1517dc1190107d3a603fbaafb487b071eeae922110354d1911649915854526fe",
+              "report.yv": "a77af0ced5d7cfd7cf0b5cd4ac09f668bbf3e2edb6ed63c0e2d106cd7fcfbaa2"
+            }
+          },
+          {
+            "binary": {
+              "bytes": 42448,
+              "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-r/unchanged/artifacts/yavo-dep-index",
+              "sha256": "41613112e03524c766d206fffe6dac7f04e87476372b6416689756653847e92e"
+            },
+            "cache_classification": "hit",
+            "cache_events": [
+              "yavo: build cache hit 57c00595cbffbf1cc483ebf1eae8bb82e6c9d17089df163103d450b2bea9a5d1"
+            ],
+            "cache_key": "57c00595cbffbf1cc483ebf1eae8bb82e6c9d17089df163103d450b2bea9a5d1",
+            "cache_markers": [
+              {
+                "bytes": 64,
+                "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-r/caches/yavo/selfhost-output-v1-57c00595cbffbf1cc483ebf1eae8bb82e6c9d17089df163103d450b2bea9a5d1-4744bf7531df85a5aa9018a8dd8ee3ecc9b57e1ce19cb293ddf4ee9dd011634c.memo",
+                "sha256": "46d2aa4d8bfbe5604a751797b6137a23b4d6b10142cd6c1931ae90dc39477484"
+              }
+            ],
+            "checks": {
+              "actual_program_output": true,
+              "artifacts": true,
+              "cache_trace": true,
+              "cold_artifacts_equal": true,
+              "completed": true,
+              "earlier_c_exports_preserved": true,
+              "one_exact_trace": true,
+              "output_not_replaced": true,
+              "same_key": true,
+              "source_unchanged_during_command": true,
+              "validated_output_record": true
+            },
+            "command": {
+              "argv": [
+                "/data1/workspace/github/workspace/yavo/build/cache100-seed/output/yavo",
+                "build",
+                "src/main.yv",
+                "-o",
+                "yavo-dep-index",
+                "--emit-c",
+                "program-unchanged.c",
+                "--release",
+                "--json"
+              ],
+              "cwd": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-r",
+              "elapsed_seconds": 0.008581433445215225,
+              "environment": {
+                "TEMP": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-r/caches/temporary",
+                "TMP": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-r/caches/temporary",
+                "TMPDIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-r/caches/temporary",
+                "YAVO_ALLOC_CHECK": "1",
+                "YAVO_CACHE_DIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-r/caches/yavo",
+                "YAVO_CACHE_TRACE": "1",
+                "ZIG_GLOBAL_CACHE_DIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-r/caches/zig-global",
+                "ZIG_LOCAL_CACHE_DIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-r/caches/zig-local"
+              },
+              "exit_code": 0,
+              "launch_error": null,
+              "memory_measurement": "wait4 ru_maxrss (KiB converted to bytes); OS-reported RSS for the waited child; not a simultaneous process-tree RSS sum",
+              "peak_process_memory_bytes": 212209664,
+              "stderr": {
+                "bytes": 87,
+                "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-r/unchanged/command/stderr.bin",
+                "sha256": "1ffb9d46d53505d181ce736ccc8eefbc25f462af314edab3201cb7a52fbd6859"
+              },
+              "stdin": {
+                "kind": "devnull"
+              },
+              "stdout": {
+                "bytes": 820,
+                "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-r/unchanged/command/stdout.bin",
+                "sha256": "96b69c92cca9921df6fb21f3721107037c19350952c93f62906319cd5855cfc2"
+              },
+              "timed_out": false
+            },
+            "generated_c": {
+              "bytes": 53861,
+              "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-r/unchanged/artifacts/program-unchanged.c",
+              "sha256": "56039f03f63096f980ea0386ff722f35ab66613ae7e21d21cf0de5e0781efab9"
+            },
+            "mode": "release",
+            "p50_ms": null,
+            "p95_ms": null,
+            "passed": true,
+            "peak_process_memory_bytes": 212209664,
+            "phase": "unchanged",
+            "sample_count": 1,
+            "smoke": {
+              "argv": [
+                "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-r/yavo-dep-index",
+                "--help"
+              ],
+              "cwd": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-r",
+              "elapsed_seconds": 0.0011283028870821,
+              "environment": {
+                "TEMP": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-r/caches/temporary",
+                "TMP": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-r/caches/temporary",
+                "TMPDIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-r/caches/temporary",
+                "YAVO_ALLOC_CHECK": "1",
+                "YAVO_CACHE_DIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-r/caches/yavo",
+                "YAVO_CACHE_TRACE": "1",
+                "ZIG_GLOBAL_CACHE_DIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-r/caches/zig-global",
+                "ZIG_LOCAL_CACHE_DIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-r/caches/zig-local"
+              },
+              "exit_code": 0,
+              "launch_error": null,
+              "memory_measurement": "wait4 ru_maxrss (KiB converted to bytes); OS-reported RSS for the waited child; not a simultaneous process-tree RSS sum",
+              "peak_process_memory_bytes": 212209664,
+              "stderr": {
+                "bytes": 0,
+                "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-r/unchanged/smoke/stderr.bin",
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              },
+              "stdin": {
+                "kind": "devnull"
+              },
+              "stdout": {
+                "bytes": 35,
+                "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-r/unchanged/smoke/stdout.bin",
+                "sha256": "18799e3d2bdfe47d15e617d5f243ce592007101b940d26dc1c1c4cd25622321c"
+              },
+              "timed_out": false
+            },
+            "source_sha256": {
+              "graph.yv": "97201407b1e5a51e794719de1345ec27c9bf303dea4e2b5eb9bf9e559bc11c25",
+              "main.yv": "b7b0be2648b326d20fe8d1fe9285649992df59a5cf155e9418d2812b706e683f",
+              "model.yv": "487760f52140c8d60ecbfc98fcf941f00ecbf53d43766a88ae0371fc34488330",
+              "parser.yv": "1517dc1190107d3a603fbaafb487b071eeae922110354d1911649915854526fe",
+              "report.yv": "a77af0ced5d7cfd7cf0b5cd4ac09f668bbf3e2edb6ed63c0e2d106cd7fcfbaa2"
+            }
+          },
+          {
+            "binary": {
+              "bytes": 42448,
+              "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-r/edited/artifacts/yavo-dep-index",
+              "sha256": "aeb79fe56f77d7d1a82a026991f9431c3b04045a535e15ca61bdfdd85e7dcf48"
+            },
+            "cache_classification": "miss",
+            "cache_events": [
+              "yavo: build cache miss af56cd1309afee5192f3e342e4f1f39ffe12ad8eac67d858cb4f6945a2cfc865"
+            ],
+            "cache_key": "af56cd1309afee5192f3e342e4f1f39ffe12ad8eac67d858cb4f6945a2cfc865",
+            "cache_markers": [
+              {
+                "bytes": 64,
+                "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-r/caches/yavo/selfhost-output-v1-af56cd1309afee5192f3e342e4f1f39ffe12ad8eac67d858cb4f6945a2cfc865-ea68ccd211b81ef7118014e84834ff55e2ce2f6af1bf1400a8c2193703434d71.memo",
+                "sha256": "2484d09b198715d6dd7f6398f54b7346bab3b1a87b6adba8ef59603ff79056a5"
+              }
+            ],
+            "checks": {
+              "actual_program_output": true,
+              "artifacts": true,
+              "cache_trace": true,
+              "completed": true,
+              "different_key": true,
+              "earlier_c_exports_preserved": true,
+              "edit_changed_generated_c": true,
+              "one_exact_trace": true,
+              "source_unchanged_during_command": true,
+              "validated_output_record": true
+            },
+            "command": {
+              "argv": [
+                "/data1/workspace/github/workspace/yavo/build/cache100-seed/output/yavo",
+                "build",
+                "src/main.yv",
+                "-o",
+                "yavo-dep-index",
+                "--emit-c",
+                "program-edited.c",
+                "--release",
+                "--json"
+              ],
+              "cwd": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-r",
+              "elapsed_seconds": 1.0063371155411005,
+              "environment": {
+                "TEMP": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-r/caches/temporary",
+                "TMP": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-r/caches/temporary",
+                "TMPDIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-r/caches/temporary",
+                "YAVO_ALLOC_CHECK": "1",
+                "YAVO_CACHE_DIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-r/caches/yavo",
+                "YAVO_CACHE_TRACE": "1",
+                "ZIG_GLOBAL_CACHE_DIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-r/caches/zig-global",
+                "ZIG_LOCAL_CACHE_DIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-r/caches/zig-local"
+              },
+              "exit_code": 0,
+              "launch_error": null,
+              "memory_measurement": "wait4 ru_maxrss (KiB converted to bytes); OS-reported RSS for the waited child; not a simultaneous process-tree RSS sum",
+              "peak_process_memory_bytes": 212209664,
+              "stderr": {
+                "bytes": 88,
+                "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-r/edited/command/stderr.bin",
+                "sha256": "66643c97ec2f4929c302874aea2bfa4722424906b43df699d10fcdb60ebfa29c"
+              },
+              "stdin": {
+                "kind": "devnull"
+              },
+              "stdout": {
+                "bytes": 820,
+                "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-r/edited/command/stdout.bin",
+                "sha256": "8904b907bc7224825fb9e2ea7b8827149d0f093cd785001b9988c6e685cf0303"
+              },
+              "timed_out": false
+            },
+            "generated_c": {
+              "bytes": 53861,
+              "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-r/edited/artifacts/program-edited.c",
+              "sha256": "14ba8bdf3871ba748605c9a7a4348c67bbd1fbf8384b2652e815b1766f0c01cf"
+            },
+            "mode": "release",
+            "p50_ms": null,
+            "p95_ms": null,
+            "passed": true,
+            "peak_process_memory_bytes": 212209664,
+            "phase": "edited",
+            "sample_count": 1,
+            "smoke": {
+              "argv": [
+                "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-r/yavo-dep-index",
+                "--help"
+              ],
+              "cwd": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-r",
+              "elapsed_seconds": 0.0025625452399253845,
+              "environment": {
+                "TEMP": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-r/caches/temporary",
+                "TMP": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-r/caches/temporary",
+                "TMPDIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-r/caches/temporary",
+                "YAVO_ALLOC_CHECK": "1",
+                "YAVO_CACHE_DIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-r/caches/yavo",
+                "YAVO_CACHE_TRACE": "1",
+                "ZIG_GLOBAL_CACHE_DIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-r/caches/zig-global",
+                "ZIG_LOCAL_CACHE_DIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-r/caches/zig-local"
+              },
+              "exit_code": 0,
+              "launch_error": null,
+              "memory_measurement": "wait4 ru_maxrss (KiB converted to bytes); OS-reported RSS for the waited child; not a simultaneous process-tree RSS sum",
+              "peak_process_memory_bytes": 212209664,
+              "stderr": {
+                "bytes": 0,
+                "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-r/edited/smoke/stderr.bin",
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              },
+              "stdin": {
+                "kind": "devnull"
+              },
+              "stdout": {
+                "bytes": 35,
+                "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/dep-r/edited/smoke/stdout.bin",
+                "sha256": "18799e3d2bdfe47d15e617d5f243ce592007101b940d26dc1c1c4cd25622321c"
+              },
+              "timed_out": false
+            },
+            "source_sha256": {
+              "graph.yv": "97201407b1e5a51e794719de1345ec27c9bf303dea4e2b5eb9bf9e559bc11c25",
+              "main.yv": "236fff38e5204c76d3d159ff791046103fc2ac02224de4f3dd8f1f0d4545db2d",
+              "model.yv": "487760f52140c8d60ecbfc98fcf941f00ecbf53d43766a88ae0371fc34488330",
+              "parser.yv": "1517dc1190107d3a603fbaafb487b071eeae922110354d1911649915854526fe",
+              "report.yv": "a77af0ced5d7cfd7cf0b5cd4ac09f668bbf3e2edb6ed63c0e2d106cd7fcfbaa2"
+            }
+          }
+        ],
+        "mode": "release",
+        "original_source_unmodified": true,
+        "p50_ms": null,
+        "p95_ms": null,
+        "runtime_pch": "not implemented by selfhost; same-output memo only",
+        "scope": "isolated cache cold/unchanged/comment-edited builds, one sample per condition",
+        "stage": "candidate",
+        "status": "passed"
+      }
+    ],
+    "controls": [
+      {
+        "cases": [
+          {
+            "backend_arguments": {
+              "bytes": 479,
+              "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/cold/backend-argv.bin",
+              "sha256": "452f7fee0ce9f1e19d193a5f5c65af1fa0eb6912bafeaafbf6dc30ca07e7d9af"
+            },
+            "backend_invoked": true,
+            "cache": "miss",
+            "command": {
+              "argv": [
+                "/data1/workspace/github/workspace/yavo/build/cache100-seed/output/yavo",
+                "build",
+                "main.yv",
+                "-o",
+                "app",
+                "--release",
+                "--emit-c",
+                "cold.c"
+              ],
+              "cwd": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe",
+              "elapsed_seconds": 0.0044018663465976715,
+              "environment": {
+                "TEMP": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/caches/temporary",
+                "TMP": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/caches/temporary",
+                "TMPDIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/caches/temporary",
+                "YAVO_ALLOC_CHECK": "1",
+                "YAVO_CACHE_DIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/caches/yavo",
+                "YAVO_CACHE_TRACE": "1",
+                "YAVO_DRIVER_PROBE_MODE": "run-signal",
+                "YAVO_HOME": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/probe-home",
+                "ZIG_GLOBAL_CACHE_DIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/caches/zig-global",
+                "ZIG_LOCAL_CACHE_DIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/caches/zig-local"
+              },
+              "exit_code": 0,
+              "launch_error": null,
+              "memory_measurement": "wait4 ru_maxrss (KiB converted to bytes); OS-reported RSS for the waited child; not a simultaneous process-tree RSS sum",
+              "peak_process_memory_bytes": 212209664,
+              "stderr": {
+                "bytes": 88,
+                "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/cold/command/stderr.bin",
+                "sha256": "3994b2aaa41d4f8ad3a2b0bb456d176465dd4b91f8bf27a2fb4bddcda4d10025"
+              },
+              "stdin": {
+                "kind": "devnull"
+              },
+              "stdout": {
+                "bytes": 0,
+                "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/cold/command/stdout.bin",
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              },
+              "timed_out": false
+            },
+            "id": "cold",
+            "key": "62943e4afd23ecdc9c2be595e7d1496cd0ed7ff2ae828582aa7fcfb43556bc9d",
+            "passed": true
+          },
+          {
+            "backend_invoked": false,
+            "cache": "hit",
+            "command": {
+              "argv": [
+                "/data1/workspace/github/workspace/yavo/build/cache100-seed/output/yavo",
+                "build",
+                "main.yv",
+                "-o",
+                "app",
+                "--release",
+                "--emit-c",
+                "hit.c"
+              ],
+              "cwd": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe",
+              "elapsed_seconds": 0.0023033805191516876,
+              "environment": {
+                "TEMP": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/caches/temporary",
+                "TMP": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/caches/temporary",
+                "TMPDIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/caches/temporary",
+                "YAVO_ALLOC_CHECK": "1",
+                "YAVO_CACHE_DIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/caches/yavo",
+                "YAVO_CACHE_TRACE": "1",
+                "YAVO_DRIVER_PROBE_MODE": "run-signal",
+                "YAVO_HOME": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/probe-home",
+                "ZIG_GLOBAL_CACHE_DIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/caches/zig-global",
+                "ZIG_LOCAL_CACHE_DIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/caches/zig-local"
+              },
+              "exit_code": 0,
+              "launch_error": null,
+              "memory_measurement": "wait4 ru_maxrss (KiB converted to bytes); OS-reported RSS for the waited child; not a simultaneous process-tree RSS sum",
+              "peak_process_memory_bytes": 212209664,
+              "stderr": {
+                "bytes": 87,
+                "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/hit/command/stderr.bin",
+                "sha256": "74f1177242b4fad9655d837df3473fdd5261a69ded9f5d748b10aab86b3cfd2f"
+              },
+              "stdin": {
+                "kind": "devnull"
+              },
+              "stdout": {
+                "bytes": 0,
+                "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/hit/command/stdout.bin",
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              },
+              "timed_out": false
+            },
+            "id": "hit",
+            "key": "62943e4afd23ecdc9c2be595e7d1496cd0ed7ff2ae828582aa7fcfb43556bc9d",
+            "passed": true
+          },
+          {
+            "backend_invoked": false,
+            "cache": null,
+            "command": {
+              "argv": [
+                "/data1/workspace/github/workspace/yavo/build/cache100-seed/output/yavo",
+                "build",
+                "main.yv",
+                "-o",
+                "app",
+                "--release",
+                "--emit-c",
+                "cold.c"
+              ],
+              "cwd": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe",
+              "elapsed_seconds": 0.0010262690484523773,
+              "environment": {
+                "TEMP": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/caches/temporary",
+                "TMP": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/caches/temporary",
+                "TMPDIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/caches/temporary",
+                "YAVO_ALLOC_CHECK": "1",
+                "YAVO_CACHE_DIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/caches/yavo",
+                "YAVO_CACHE_TRACE": "1",
+                "YAVO_DRIVER_PROBE_MODE": "run-signal",
+                "YAVO_HOME": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/probe-home",
+                "ZIG_GLOBAL_CACHE_DIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/caches/zig-global",
+                "ZIG_LOCAL_CACHE_DIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/caches/zig-local"
+              },
+              "exit_code": 3,
+              "launch_error": null,
+              "memory_measurement": "wait4 ru_maxrss (KiB converted to bytes); OS-reported RSS for the waited child; not a simultaneous process-tree RSS sum",
+              "peak_process_memory_bytes": 212209664,
+              "stderr": {
+                "bytes": 20,
+                "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/existing_export/command/stderr.bin",
+                "sha256": "6a3236cfe11e4a637cd02abb994b3a8a2e8f094e1165ce0da23c9a7fa94ee356"
+              },
+              "stdin": {
+                "kind": "devnull"
+              },
+              "stdout": {
+                "bytes": 0,
+                "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/existing_export/command/stdout.bin",
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              },
+              "timed_out": false
+            },
+            "id": "existing_export",
+            "key": null,
+            "passed": true
+          },
+          {
+            "backend_invoked": false,
+            "cache": null,
+            "command": {
+              "argv": [
+                "/data1/workspace/github/workspace/yavo/build/cache100-seed/output/yavo",
+                "build",
+                "main.yv",
+                "-o",
+                "main.yv",
+                "--release",
+                "--emit-c",
+                "source_alias.c"
+              ],
+              "cwd": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe",
+              "elapsed_seconds": 0.0021301135420799255,
+              "environment": {
+                "TEMP": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/caches/temporary",
+                "TMP": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/caches/temporary",
+                "TMPDIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/caches/temporary",
+                "YAVO_ALLOC_CHECK": "1",
+                "YAVO_CACHE_DIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/caches/yavo",
+                "YAVO_CACHE_TRACE": "1",
+                "YAVO_DRIVER_PROBE_MODE": "run-signal",
+                "YAVO_HOME": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/probe-home",
+                "ZIG_GLOBAL_CACHE_DIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/caches/zig-global",
+                "ZIG_LOCAL_CACHE_DIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/caches/zig-local"
+              },
+              "exit_code": 2,
+              "launch_error": null,
+              "memory_measurement": "wait4 ru_maxrss (KiB converted to bytes); OS-reported RSS for the waited child; not a simultaneous process-tree RSS sum",
+              "peak_process_memory_bytes": 212209664,
+              "stderr": {
+                "bytes": 36,
+                "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/source_alias/command/stderr.bin",
+                "sha256": "cc13015098255f1883e3d34764288b4012edcf1cd224fdc50f3f139bff728c24"
+              },
+              "stdin": {
+                "kind": "devnull"
+              },
+              "stdout": {
+                "bytes": 0,
+                "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/source_alias/command/stdout.bin",
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              },
+              "timed_out": false
+            },
+            "id": "source_alias",
+            "key": null,
+            "passed": true
+          },
+          {
+            "backend_arguments": {
+              "bytes": 479,
+              "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/corrupt_output/backend-argv.bin",
+              "sha256": "748fdfd21dd50fa85d0f85cba66dd6c339a88225d6c24c1522ea2007f7e02768"
+            },
+            "backend_invoked": true,
+            "cache": "miss",
+            "command": {
+              "argv": [
+                "/data1/workspace/github/workspace/yavo/build/cache100-seed/output/yavo",
+                "build",
+                "main.yv",
+                "-o",
+                "app",
+                "--release",
+                "--emit-c",
+                "corrupt_output.c"
+              ],
+              "cwd": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe",
+              "elapsed_seconds": 0.0046389903873205185,
+              "environment": {
+                "TEMP": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/caches/temporary",
+                "TMP": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/caches/temporary",
+                "TMPDIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/caches/temporary",
+                "YAVO_ALLOC_CHECK": "1",
+                "YAVO_CACHE_DIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/caches/yavo",
+                "YAVO_CACHE_TRACE": "1",
+                "YAVO_DRIVER_PROBE_MODE": "run-signal",
+                "YAVO_HOME": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/probe-home",
+                "ZIG_GLOBAL_CACHE_DIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/caches/zig-global",
+                "ZIG_LOCAL_CACHE_DIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/caches/zig-local"
+              },
+              "exit_code": 0,
+              "launch_error": null,
+              "memory_measurement": "wait4 ru_maxrss (KiB converted to bytes); OS-reported RSS for the waited child; not a simultaneous process-tree RSS sum",
+              "peak_process_memory_bytes": 212209664,
+              "stderr": {
+                "bytes": 88,
+                "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/corrupt_output/command/stderr.bin",
+                "sha256": "3994b2aaa41d4f8ad3a2b0bb456d176465dd4b91f8bf27a2fb4bddcda4d10025"
+              },
+              "stdin": {
+                "kind": "devnull"
+              },
+              "stdout": {
+                "bytes": 0,
+                "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/corrupt_output/command/stdout.bin",
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              },
+              "timed_out": false
+            },
+            "id": "corrupt_output",
+            "key": "62943e4afd23ecdc9c2be595e7d1496cd0ed7ff2ae828582aa7fcfb43556bc9d",
+            "passed": true
+          },
+          {
+            "backend_invoked": false,
+            "cache": "hit",
+            "command": {
+              "argv": [
+                "/data1/workspace/github/workspace/yavo/build/cache100-seed/output/yavo",
+                "build",
+                "main.yv",
+                "-o",
+                "app",
+                "--release",
+                "--emit-c",
+                "recovered_hit.c"
+              ],
+              "cwd": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe",
+              "elapsed_seconds": 0.0023711081594228745,
+              "environment": {
+                "TEMP": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/caches/temporary",
+                "TMP": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/caches/temporary",
+                "TMPDIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/caches/temporary",
+                "YAVO_ALLOC_CHECK": "1",
+                "YAVO_CACHE_DIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/caches/yavo",
+                "YAVO_CACHE_TRACE": "1",
+                "YAVO_DRIVER_PROBE_MODE": "run-signal",
+                "YAVO_HOME": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/probe-home",
+                "ZIG_GLOBAL_CACHE_DIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/caches/zig-global",
+                "ZIG_LOCAL_CACHE_DIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/caches/zig-local"
+              },
+              "exit_code": 0,
+              "launch_error": null,
+              "memory_measurement": "wait4 ru_maxrss (KiB converted to bytes); OS-reported RSS for the waited child; not a simultaneous process-tree RSS sum",
+              "peak_process_memory_bytes": 212209664,
+              "stderr": {
+                "bytes": 87,
+                "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/recovered_hit/command/stderr.bin",
+                "sha256": "74f1177242b4fad9655d837df3473fdd5261a69ded9f5d748b10aab86b3cfd2f"
+              },
+              "stdin": {
+                "kind": "devnull"
+              },
+              "stdout": {
+                "bytes": 0,
+                "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/recovered_hit/command/stdout.bin",
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              },
+              "timed_out": false
+            },
+            "id": "recovered_hit",
+            "key": "62943e4afd23ecdc9c2be595e7d1496cd0ed7ff2ae828582aa7fcfb43556bc9d",
+            "passed": true
+          },
+          {
+            "backend_arguments": {
+              "bytes": 479,
+              "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/corrupt_record/backend-argv.bin",
+              "sha256": "f24b380a7c5bf18f6ca98c19f0ffafa0e4d5b1f87b8b7bcff4e3e51976d65844"
+            },
+            "backend_invoked": true,
+            "cache": "miss",
+            "command": {
+              "argv": [
+                "/data1/workspace/github/workspace/yavo/build/cache100-seed/output/yavo",
+                "build",
+                "main.yv",
+                "-o",
+                "app",
+                "--release",
+                "--emit-c",
+                "corrupt_record.c"
+              ],
+              "cwd": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe",
+              "elapsed_seconds": 0.004557779058814049,
+              "environment": {
+                "TEMP": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/caches/temporary",
+                "TMP": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/caches/temporary",
+                "TMPDIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/caches/temporary",
+                "YAVO_ALLOC_CHECK": "1",
+                "YAVO_CACHE_DIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/caches/yavo",
+                "YAVO_CACHE_TRACE": "1",
+                "YAVO_DRIVER_PROBE_MODE": "run-signal",
+                "YAVO_HOME": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/probe-home",
+                "ZIG_GLOBAL_CACHE_DIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/caches/zig-global",
+                "ZIG_LOCAL_CACHE_DIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/caches/zig-local"
+              },
+              "exit_code": 0,
+              "launch_error": null,
+              "memory_measurement": "wait4 ru_maxrss (KiB converted to bytes); OS-reported RSS for the waited child; not a simultaneous process-tree RSS sum",
+              "peak_process_memory_bytes": 212209664,
+              "stderr": {
+                "bytes": 88,
+                "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/corrupt_record/command/stderr.bin",
+                "sha256": "3994b2aaa41d4f8ad3a2b0bb456d176465dd4b91f8bf27a2fb4bddcda4d10025"
+              },
+              "stdin": {
+                "kind": "devnull"
+              },
+              "stdout": {
+                "bytes": 0,
+                "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/corrupt_record/command/stdout.bin",
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              },
+              "timed_out": false
+            },
+            "id": "corrupt_record",
+            "key": "62943e4afd23ecdc9c2be595e7d1496cd0ed7ff2ae828582aa7fcfb43556bc9d",
+            "passed": true
+          },
+          {
+            "backend_invoked": false,
+            "cache": "hit",
+            "command": {
+              "argv": [
+                "/data1/workspace/github/workspace/yavo/build/cache100-seed/output/yavo",
+                "build",
+                "main.yv",
+                "-o",
+                "app",
+                "--release",
+                "--emit-c",
+                "record_recovered.c"
+              ],
+              "cwd": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe",
+              "elapsed_seconds": 0.0023086685687303543,
+              "environment": {
+                "TEMP": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/caches/temporary",
+                "TMP": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/caches/temporary",
+                "TMPDIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/caches/temporary",
+                "YAVO_ALLOC_CHECK": "1",
+                "YAVO_CACHE_DIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/caches/yavo",
+                "YAVO_CACHE_TRACE": "1",
+                "YAVO_DRIVER_PROBE_MODE": "run-signal",
+                "YAVO_HOME": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/probe-home",
+                "ZIG_GLOBAL_CACHE_DIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/caches/zig-global",
+                "ZIG_LOCAL_CACHE_DIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/caches/zig-local"
+              },
+              "exit_code": 0,
+              "launch_error": null,
+              "memory_measurement": "wait4 ru_maxrss (KiB converted to bytes); OS-reported RSS for the waited child; not a simultaneous process-tree RSS sum",
+              "peak_process_memory_bytes": 212209664,
+              "stderr": {
+                "bytes": 87,
+                "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/record_recovered/command/stderr.bin",
+                "sha256": "74f1177242b4fad9655d837df3473fdd5261a69ded9f5d748b10aab86b3cfd2f"
+              },
+              "stdin": {
+                "kind": "devnull"
+              },
+              "stdout": {
+                "bytes": 0,
+                "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/record_recovered/command/stdout.bin",
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              },
+              "timed_out": false
+            },
+            "id": "record_recovered",
+            "key": "62943e4afd23ecdc9c2be595e7d1496cd0ed7ff2ae828582aa7fcfb43556bc9d",
+            "passed": true
+          },
+          {
+            "backend_arguments": {
+              "bytes": 479,
+              "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/missing_output/backend-argv.bin",
+              "sha256": "dfd1ddfe018e7770300a036846f5a0b68da9dd15b827f127cbb18b51c393da21"
+            },
+            "backend_invoked": true,
+            "cache": "miss",
+            "command": {
+              "argv": [
+                "/data1/workspace/github/workspace/yavo/build/cache100-seed/output/yavo",
+                "build",
+                "main.yv",
+                "-o",
+                "app",
+                "--release",
+                "--emit-c",
+                "missing_output.c"
+              ],
+              "cwd": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe",
+              "elapsed_seconds": 0.004426518455147743,
+              "environment": {
+                "TEMP": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/caches/temporary",
+                "TMP": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/caches/temporary",
+                "TMPDIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/caches/temporary",
+                "YAVO_ALLOC_CHECK": "1",
+                "YAVO_CACHE_DIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/caches/yavo",
+                "YAVO_CACHE_TRACE": "1",
+                "YAVO_DRIVER_PROBE_MODE": "run-signal",
+                "YAVO_HOME": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/probe-home",
+                "ZIG_GLOBAL_CACHE_DIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/caches/zig-global",
+                "ZIG_LOCAL_CACHE_DIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/caches/zig-local"
+              },
+              "exit_code": 0,
+              "launch_error": null,
+              "memory_measurement": "wait4 ru_maxrss (KiB converted to bytes); OS-reported RSS for the waited child; not a simultaneous process-tree RSS sum",
+              "peak_process_memory_bytes": 212209664,
+              "stderr": {
+                "bytes": 88,
+                "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/missing_output/command/stderr.bin",
+                "sha256": "3994b2aaa41d4f8ad3a2b0bb456d176465dd4b91f8bf27a2fb4bddcda4d10025"
+              },
+              "stdin": {
+                "kind": "devnull"
+              },
+              "stdout": {
+                "bytes": 0,
+                "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/missing_output/command/stdout.bin",
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              },
+              "timed_out": false
+            },
+            "id": "missing_output",
+            "key": "62943e4afd23ecdc9c2be595e7d1496cd0ed7ff2ae828582aa7fcfb43556bc9d",
+            "passed": true
+          },
+          {
+            "backend_arguments": {
+              "bytes": 479,
+              "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/context_change/backend-argv.bin",
+              "sha256": "9c5b74baa3d29c0a864fbd5f31cbaceef0856f6bd90f9a56c2d7b3a47bea9bbf"
+            },
+            "backend_invoked": true,
+            "cache": "miss",
+            "command": {
+              "argv": [
+                "/data1/workspace/github/workspace/yavo/build/cache100-seed/output/yavo",
+                "build",
+                "main.yv",
+                "-o",
+                "app",
+                "--release",
+                "--emit-c",
+                "context_change.c"
+              ],
+              "cwd": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe",
+              "elapsed_seconds": 0.004486391320824623,
+              "environment": {
+                "TEMP": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/caches/temporary",
+                "TMP": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/caches/temporary",
+                "TMPDIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/caches/temporary",
+                "YAVO_ALLOC_CHECK": "1",
+                "YAVO_CACHE_CONTEXT": "changed",
+                "YAVO_CACHE_DIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/caches/yavo",
+                "YAVO_CACHE_TRACE": "1",
+                "YAVO_DRIVER_PROBE_MODE": "run-signal",
+                "YAVO_HOME": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/probe-home",
+                "ZIG_GLOBAL_CACHE_DIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/caches/zig-global",
+                "ZIG_LOCAL_CACHE_DIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/caches/zig-local"
+              },
+              "exit_code": 0,
+              "launch_error": null,
+              "memory_measurement": "wait4 ru_maxrss (KiB converted to bytes); OS-reported RSS for the waited child; not a simultaneous process-tree RSS sum",
+              "peak_process_memory_bytes": 212209664,
+              "stderr": {
+                "bytes": 88,
+                "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/context_change/command/stderr.bin",
+                "sha256": "f15cbcc03cd3546764bc7d2530bad09574cd3c9c82a5792f2eb9f5d5645c31ab"
+              },
+              "stdin": {
+                "kind": "devnull"
+              },
+              "stdout": {
+                "bytes": 0,
+                "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/context_change/command/stdout.bin",
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              },
+              "timed_out": false
+            },
+            "id": "context_change",
+            "key": "43ac3f61ac4e2e221514bd65339dbcdf9d620e7de9a93b8afdce5852d6cd4ca4",
+            "passed": true
+          },
+          {
+            "backend_arguments": {
+              "bytes": 479,
+              "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/source_edit/backend-argv.bin",
+              "sha256": "07e1f4680549b7ffb78ee8b182e46549c7608a0454356e5e4b322c2a2488a612"
+            },
+            "backend_invoked": true,
+            "cache": "miss",
+            "command": {
+              "argv": [
+                "/data1/workspace/github/workspace/yavo/build/cache100-seed/output/yavo",
+                "build",
+                "main.yv",
+                "-o",
+                "app",
+                "--release",
+                "--emit-c",
+                "source_edit.c"
+              ],
+              "cwd": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe",
+              "elapsed_seconds": 0.004486987367272377,
+              "environment": {
+                "TEMP": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/caches/temporary",
+                "TMP": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/caches/temporary",
+                "TMPDIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/caches/temporary",
+                "YAVO_ALLOC_CHECK": "1",
+                "YAVO_CACHE_DIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/caches/yavo",
+                "YAVO_CACHE_TRACE": "1",
+                "YAVO_DRIVER_PROBE_MODE": "run-signal",
+                "YAVO_HOME": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/probe-home",
+                "ZIG_GLOBAL_CACHE_DIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/caches/zig-global",
+                "ZIG_LOCAL_CACHE_DIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/caches/zig-local"
+              },
+              "exit_code": 0,
+              "launch_error": null,
+              "memory_measurement": "wait4 ru_maxrss (KiB converted to bytes); OS-reported RSS for the waited child; not a simultaneous process-tree RSS sum",
+              "peak_process_memory_bytes": 212209664,
+              "stderr": {
+                "bytes": 88,
+                "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/source_edit/command/stderr.bin",
+                "sha256": "c35dc6d0ad5db0c7a049b85430587f58cb387d370182c769686ffa56eda0d953"
+              },
+              "stdin": {
+                "kind": "devnull"
+              },
+              "stdout": {
+                "bytes": 0,
+                "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/source_edit/command/stdout.bin",
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              },
+              "timed_out": false
+            },
+            "id": "source_edit",
+            "key": "47e317f406e793f7e50c1acb9b2a70dd7f613bb638af1f7c214f751dc0571e44",
+            "passed": true
+          },
+          {
+            "backend_invoked": false,
+            "cache": "hit",
+            "command": {
+              "argv": [
+                "/data1/workspace/github/workspace/yavo/build/cache100-seed/output/yavo",
+                "build",
+                "main.yv",
+                "-o",
+                "app",
+                "--release",
+                "--emit-c",
+                "edited_hit.c"
+              ],
+              "cwd": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe",
+              "elapsed_seconds": 0.002170238643884659,
+              "environment": {
+                "TEMP": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/caches/temporary",
+                "TMP": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/caches/temporary",
+                "TMPDIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/caches/temporary",
+                "YAVO_ALLOC_CHECK": "1",
+                "YAVO_CACHE_DIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/caches/yavo",
+                "YAVO_CACHE_TRACE": "1",
+                "YAVO_DRIVER_PROBE_MODE": "run-signal",
+                "YAVO_HOME": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/probe-home",
+                "ZIG_GLOBAL_CACHE_DIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/caches/zig-global",
+                "ZIG_LOCAL_CACHE_DIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/caches/zig-local"
+              },
+              "exit_code": 0,
+              "launch_error": null,
+              "memory_measurement": "wait4 ru_maxrss (KiB converted to bytes); OS-reported RSS for the waited child; not a simultaneous process-tree RSS sum",
+              "peak_process_memory_bytes": 212209664,
+              "stderr": {
+                "bytes": 87,
+                "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/edited_hit/command/stderr.bin",
+                "sha256": "6cefc0dea021ffac763a21e428a6bfb4d732574aa3d9c953bdf9a5af9a59d019"
+              },
+              "stdin": {
+                "kind": "devnull"
+              },
+              "stdout": {
+                "bytes": 0,
+                "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/edited_hit/command/stdout.bin",
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              },
+              "timed_out": false
+            },
+            "id": "edited_hit",
+            "key": "47e317f406e793f7e50c1acb9b2a70dd7f613bb638af1f7c214f751dc0571e44",
+            "passed": true
+          },
+          {
+            "backend_arguments": {
+              "bytes": 479,
+              "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/disabled/backend-argv.bin",
+              "sha256": "8602719c6873b04d4c9edf033dda340ad2db5e9aa750a09b13216a89a487b09d"
+            },
+            "backend_invoked": true,
+            "cache": null,
+            "command": {
+              "argv": [
+                "/data1/workspace/github/workspace/yavo/build/cache100-seed/output/yavo",
+                "build",
+                "main.yv",
+                "-o",
+                "app",
+                "--release",
+                "--emit-c",
+                "disabled.c"
+              ],
+              "cwd": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe",
+              "elapsed_seconds": 0.004215184599161148,
+              "environment": {
+                "TEMP": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/caches/temporary",
+                "TMP": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/caches/temporary",
+                "TMPDIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/caches/temporary",
+                "YAVO_ALLOC_CHECK": "1",
+                "YAVO_CACHE_DIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/caches/yavo",
+                "YAVO_CACHE_TRACE": "1",
+                "YAVO_DRIVER_PROBE_MODE": "run-signal",
+                "YAVO_HOME": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/probe-home",
+                "YAVO_NO_CACHE": "1",
+                "ZIG_GLOBAL_CACHE_DIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/caches/zig-global",
+                "ZIG_LOCAL_CACHE_DIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/caches/zig-local"
+              },
+              "exit_code": 0,
+              "launch_error": null,
+              "memory_measurement": "wait4 ru_maxrss (KiB converted to bytes); OS-reported RSS for the waited child; not a simultaneous process-tree RSS sum",
+              "peak_process_memory_bytes": 212209664,
+              "stderr": {
+                "bytes": 0,
+                "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/disabled/command/stderr.bin",
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              },
+              "stdin": {
+                "kind": "devnull"
+              },
+              "stdout": {
+                "bytes": 0,
+                "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/disabled/command/stdout.bin",
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              },
+              "timed_out": false
+            },
+            "id": "disabled",
+            "key": null,
+            "passed": true
+          },
+          {
+            "backend_arguments": {
+              "bytes": 479,
+              "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/disabled_did_not_publish/backend-argv.bin",
+              "sha256": "b0c426e99f185be50a65baae8beb1769e3a0c8d6c02034d29aecc17d048624cc"
+            },
+            "backend_invoked": true,
+            "cache": "miss",
+            "command": {
+              "argv": [
+                "/data1/workspace/github/workspace/yavo/build/cache100-seed/output/yavo",
+                "build",
+                "main.yv",
+                "-o",
+                "app",
+                "--release",
+                "--emit-c",
+                "disabled_did_not_publish.c"
+              ],
+              "cwd": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe",
+              "elapsed_seconds": 0.004413938149809837,
+              "environment": {
+                "TEMP": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/caches/temporary",
+                "TMP": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/caches/temporary",
+                "TMPDIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/caches/temporary",
+                "YAVO_ALLOC_CHECK": "1",
+                "YAVO_CACHE_DIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/caches/yavo",
+                "YAVO_CACHE_TRACE": "1",
+                "YAVO_DRIVER_PROBE_MODE": "run-signal",
+                "YAVO_HOME": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/probe-home",
+                "ZIG_GLOBAL_CACHE_DIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/caches/zig-global",
+                "ZIG_LOCAL_CACHE_DIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/caches/zig-local"
+              },
+              "exit_code": 0,
+              "launch_error": null,
+              "memory_measurement": "wait4 ru_maxrss (KiB converted to bytes); OS-reported RSS for the waited child; not a simultaneous process-tree RSS sum",
+              "peak_process_memory_bytes": 212209664,
+              "stderr": {
+                "bytes": 88,
+                "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/disabled_did_not_publish/command/stderr.bin",
+                "sha256": "c35dc6d0ad5db0c7a049b85430587f58cb387d370182c769686ffa56eda0d953"
+              },
+              "stdin": {
+                "kind": "devnull"
+              },
+              "stdout": {
+                "bytes": 0,
+                "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/disabled_did_not_publish/command/stdout.bin",
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              },
+              "timed_out": false
+            },
+            "id": "disabled_did_not_publish",
+            "key": "47e317f406e793f7e50c1acb9b2a70dd7f613bb638af1f7c214f751dc0571e44",
+            "passed": true
+          },
+          {
+            "backend_arguments": {
+              "bytes": 481,
+              "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/new_output/backend-argv.bin",
+              "sha256": "3f9136785cb7ad7feed40ea90ecbd0d9823199802560825d70ef185323494e85"
+            },
+            "backend_invoked": true,
+            "cache": "miss",
+            "command": {
+              "argv": [
+                "/data1/workspace/github/workspace/yavo/build/cache100-seed/output/yavo",
+                "build",
+                "main.yv",
+                "-o",
+                "other",
+                "--release",
+                "--emit-c",
+                "new_output.c"
+              ],
+              "cwd": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe",
+              "elapsed_seconds": 0.004395073279738426,
+              "environment": {
+                "TEMP": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/caches/temporary",
+                "TMP": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/caches/temporary",
+                "TMPDIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/caches/temporary",
+                "YAVO_ALLOC_CHECK": "1",
+                "YAVO_CACHE_DIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/caches/yavo",
+                "YAVO_CACHE_TRACE": "1",
+                "YAVO_DRIVER_PROBE_MODE": "run-signal",
+                "YAVO_HOME": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/probe-home",
+                "ZIG_GLOBAL_CACHE_DIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/caches/zig-global",
+                "ZIG_LOCAL_CACHE_DIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/caches/zig-local"
+              },
+              "exit_code": 0,
+              "launch_error": null,
+              "memory_measurement": "wait4 ru_maxrss (KiB converted to bytes); OS-reported RSS for the waited child; not a simultaneous process-tree RSS sum",
+              "peak_process_memory_bytes": 212209664,
+              "stderr": {
+                "bytes": 88,
+                "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/new_output/command/stderr.bin",
+                "sha256": "4f2b2f2a7df67534d9e1f41c078c811d45aa9d90c1423428b524baf79976ec76"
+              },
+              "stdin": {
+                "kind": "devnull"
+              },
+              "stdout": {
+                "bytes": 0,
+                "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/new_output/command/stdout.bin",
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              },
+              "timed_out": false
+            },
+            "id": "new_output",
+            "key": "04877cc1d320e9b7f30aebab64303b9cbf7d664ea7bffa3c9f84a9d844f5acc5",
+            "passed": true
+          },
+          {
+            "backend_arguments": {
+              "bytes": 479,
+              "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/backend_replaced/backend-argv.bin",
+              "sha256": "547b4780887e78e48d53264b7ea9ba00f8d11af7eb9517d87104db7cf24eb5fe"
+            },
+            "backend_invoked": true,
+            "cache": "miss",
+            "command": {
+              "argv": [
+                "/data1/workspace/github/workspace/yavo/build/cache100-seed/output/yavo",
+                "build",
+                "main.yv",
+                "-o",
+                "app",
+                "--release",
+                "--emit-c",
+                "backend_replaced.c"
+              ],
+              "cwd": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe",
+              "elapsed_seconds": 0.004231734201312065,
+              "environment": {
+                "TEMP": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/caches/temporary",
+                "TMP": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/caches/temporary",
+                "TMPDIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/caches/temporary",
+                "YAVO_ALLOC_CHECK": "1",
+                "YAVO_CACHE_DIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/caches/yavo",
+                "YAVO_CACHE_TRACE": "1",
+                "YAVO_DRIVER_PROBE_MODE": "run-signal",
+                "YAVO_HOME": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/probe-home",
+                "ZIG_GLOBAL_CACHE_DIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/caches/zig-global",
+                "ZIG_LOCAL_CACHE_DIR": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/caches/zig-local"
+              },
+              "exit_code": 0,
+              "launch_error": null,
+              "memory_measurement": "wait4 ru_maxrss (KiB converted to bytes); OS-reported RSS for the waited child; not a simultaneous process-tree RSS sum",
+              "peak_process_memory_bytes": 212209664,
+              "stderr": {
+                "bytes": 88,
+                "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/backend_replaced/command/stderr.bin",
+                "sha256": "4ea317fedc686500906a04afcee10bdd6c947afa710befbdf0890ee41714fc36"
+              },
+              "stdin": {
+                "kind": "devnull"
+              },
+              "stdout": {
+                "bytes": 0,
+                "path": "/data1/workspace/github/workspace/yavo/build/cache100-gate/fixed/candidate/probe/backend_replaced/command/stdout.bin",
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              },
+              "timed_out": false
+            },
+            "id": "backend_replaced",
+            "key": "0a1cd0d004463a682d32eaba3aaafd7a80bb3b7c8458d33d058f05a2d8e6b4e1",
+            "passed": true
+          }
+        ],
+        "stage": "candidate"
+      }
+    ]
+  },
+  "corpus": {
+    "programs": 622,
+    "accepted_by_old": 394,
+    "regressions": [],
+    "regression_count": 0,
+    "changed_rejections": [],
+    "changed_rejection_count": 0,
+    "newly_accepted": [],
+    "newly_accepted_count": 0,
+    "seconds": {
+      "old": 0.9,
+      "new": 0.91
+    }
+  },
+  "prior_driver_preflights": {
+    "selfhost_driver": {
+      "receipt_sha256": "360c700d87de7d012fd5aec5c267b0a241c11f84adc40d921ccf8829db18dbd3",
+      "status": "preliminary_passed",
+      "passed": 57,
+      "failed": 0,
+      "scope": "Prior P0-corrected candidate, before memo implementation"
+    },
+    "selfhost_driveremit": {
+      "receipt_sha256": "5546f34e17a619a1de00aa7ca20e6d23dfae4b09a9809ba01a63ad350a114ec4",
+      "status": "preliminary_passed",
+      "passed": 55,
+      "failed": 0,
+      "scope": "Prior P0-corrected candidate, before memo implementation"
+    },
+    "selfhost_buildemit": {
+      "receipt_sha256": "d9a5f91cbbfb9390c91612652f6bf2470966b5276b59887d4a67694fedbbdc81",
+      "status": "preliminary_passed",
+      "passed": 50,
+      "failed": 0,
+      "scope": "Prior P0-corrected candidate, before memo implementation"
+    },
+    "selfhost_buildtarget": {
+      "receipt_sha256": "af674b0d67967cf501a97d8b2ab801f9ef7d93d3a003aaaab4dc4ed045e0a15a",
+      "status": "preliminary_passed",
+      "passed": 39,
+      "failed": 0,
+      "scope": "Prior P0-corrected candidate, before memo implementation"
+    }
+  },
+  "local_script_tests": {
+    "validation_plan": 12,
+    "core_environment": 7,
+    "historical_golden_promotion": 2,
+    "preliminary_receipt_rejected_by_formal_gate": true
+  },
+  "formal_required_per_platform": {
+    "application_builds": 24,
+    "backend_controls": 32,
+    "actual_stages": [
+      "stage1",
+      "stage2"
+    ]
+  },
+  "remaining": "Same-commit three-platform qualification and receipt audit; independent CSV/dep-index full CLI, sanitizers, archive migration; other runtime/compiler sanitizer migration and optional Rust workflow separation."
+}

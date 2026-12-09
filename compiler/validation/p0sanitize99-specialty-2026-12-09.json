@@ -1,0 +1,715 @@
+{
+  "schema": "yavo-p0-specialty-supplement/1",
+  "batch": 40,
+  "scope": "Independent Linux P0 qualification only; ordinary native driver jobs failed; no overall green qualification.",
+  "run": {
+    "id": 48294163355,
+    "head_sha": "fd9ff097d45dae7a358ef27e033829a8acf583d0",
+    "status": "in_progress",
+    "conclusion": null,
+    "html_url": "https://github.com/msly/yavo/actions/runs/48294163355",
+    "updated_at": "2026-12-09T12:06:09Z"
+  },
+  "jobs_observed": [
+    {
+      "id": 148269058509,
+      "name": "Validation tier",
+      "status": "completed",
+      "conclusion": "success",
+      "failed_steps": []
+    },
+    {
+      "id": 148269237948,
+      "name": "Independent Linux ASan and UBSan",
+      "status": "completed",
+      "conclusion": "success",
+      "failed_steps": []
+    },
+    {
+      "id": 148269238457,
+      "name": "Rust reference Linux x86_64",
+      "status": "completed",
+      "conclusion": "success",
+      "failed_steps": []
+    },
+    {
+      "id": 148269238512,
+      "name": "Rust reference Windows x86_64",
+      "status": "completed",
+      "conclusion": "success",
+      "failed_steps": []
+    },
+    {
+      "id": 148269238623,
+      "name": "Rust reference macOS arm64",
+      "status": "completed",
+      "conclusion": "success",
+      "failed_steps": []
+    },
+    {
+      "id": 148269238774,
+      "name": "Native Windows x86_64",
+      "status": "completed",
+      "conclusion": "failure",
+      "failed_steps": [
+        "Validate ordinary selfhost build and run"
+      ]
+    },
+    {
+      "id": 148269238851,
+      "name": "Native Linux x86_64",
+      "status": "completed",
+      "conclusion": "failure",
+      "failed_steps": [
+        "Validate ordinary selfhost build and run"
+      ]
+    },
+    {
+      "id": 148269239020,
+      "name": "Seed bootstrap Linux x86_64",
+      "status": "completed",
+      "conclusion": "success",
+      "failed_steps": []
+    },
+    {
+      "id": 148269239067,
+      "name": "Seed bootstrap Windows x86_64",
+      "status": "in_progress",
+      "conclusion": null,
+      "failed_steps": []
+    },
+    {
+      "id": 148269240406,
+      "name": "Isolated paired performance",
+      "status": "completed",
+      "conclusion": "skipped",
+      "failed_steps": []
+    },
+    {
+      "id": 148269240686,
+      "name": "Native macOS arm64",
+      "status": "completed",
+      "conclusion": "failure",
+      "failed_steps": [
+        "Validate ordinary selfhost build and run"
+      ]
+    },
+    {
+      "id": 148269240727,
+      "name": "Round-five experiment evidence",
+      "status": "completed",
+      "conclusion": "skipped",
+      "failed_steps": []
+    },
+    {
+      "id": 148269240741,
+      "name": "Seed bootstrap macOS arm64",
+      "status": "in_progress",
+      "conclusion": null,
+      "failed_steps": []
+    },
+    {
+      "id": 148269241692,
+      "name": "Agent evaluation preparation",
+      "status": "completed",
+      "conclusion": "skipped",
+      "failed_steps": []
+    }
+  ],
+  "artifact": {
+    "artifact": {
+      "id": 16279956925,
+      "name": "sanitizers-linux-fd9ff097d45dae7a358ef27e033829a8acf583d0",
+      "digest": "sha256:3ac701d68e8e5c5e64b682b43d953d6964c56b1d46f96eea09f5d8cc8720d997",
+      "size_in_bytes": 11918582
+    },
+    "head_sha": "fd9ff097d45dae7a358ef27e033829a8acf583d0",
+    "outer_sha256": "3ac701d68e8e5c5e64b682b43d953d6964c56b1d46f96eea09f5d8cc8720d997",
+    "members": {
+      "outer_zip_crc_checked": 789,
+      "outer_payload_bytes": 38112419,
+      "nested_tar_members_indexed": 0,
+      "nested_file_payload_bytes": 0,
+      "stream_index_sha256": "1923b4f653032fb1babcd72a6a79785b55c2130774306030ba282f65a8334652"
+    },
+    "verified": true,
+    "problems": []
+  },
+  "receipt_sha256": "6219fb335af707a203366c7a404cdc4e073278dae88ee54d0a636b375afd6c1f",
+  "qualification": {
+    "status": "passed",
+    "formal": true,
+    "source_revision": "fd9ff097d45dae7a358ef27e033829a8acf583d0",
+    "checks": [
+      {
+        "id": "cold_seed_fixed_point",
+        "passed": true
+      },
+      {
+        "id": "complete_frozen_p0_export",
+        "passed": true
+      },
+      {
+        "id": "independent_sanitizer_results",
+        "passed": true
+      },
+      {
+        "id": "inputs_and_environment_unchanged",
+        "passed": true
+      }
+    ],
+    "environment_before": {
+      "stage0_source_tree_present": false,
+      "command_lookup": {
+        "cargo": null,
+        "rustc": null,
+        "rustup": null,
+        "yavo": null
+      },
+      "stage0_paths_checked": [
+        "compiler/target/debug/yavo",
+        "compiler/target/debug/yavo.exe",
+        "compiler/target/release/yavo",
+        "compiler/target/release/yavo.exe"
+      ]
+    },
+    "environment_after": {
+      "stage0_source_tree_present": false,
+      "command_lookup": {
+        "cargo": null,
+        "rustc": null,
+        "rustup": null,
+        "yavo": null
+      },
+      "stage0_paths_checked": [
+        "compiler/target/debug/yavo",
+        "compiler/target/debug/yavo.exe",
+        "compiler/target/release/yavo",
+        "compiler/target/release/yavo.exe"
+      ]
+    },
+    "producer": {
+      "receipt": {
+        "path": "/home/runner/work/yavo/yavo/compiler/target/ci/p0-selfhost/seed/receipt.json",
+        "bytes": 8467,
+        "sha256": "c7929d723735ecf396887934b3241d25815d15b3a94e3a63425ed57f38df7bda"
+      },
+      "compiler": {
+        "path": "/home/runner/work/yavo/yavo/compiler/target/ci/p0-selfhost/seed-work/run/s2/yavo-selfhost",
+        "bytes": 1874272,
+        "sha256": "b5f0580772086cc87afcc13fe66505ce845b55d6c889818cf48d6cb675bef890"
+      },
+      "seed_sha256": "c595768f10c29abc975eb53ce4e411716bca154537571834ff4a857204f2ed09",
+      "fixed_c_sha256": "c595768f10c29abc975eb53ce4e411716bca154537571834ff4a857204f2ed09",
+      "s1_sha256": "b5f0580772086cc87afcc13fe66505ce845b55d6c889818cf48d6cb675bef890",
+      "s2_sha256": "b5f0580772086cc87afcc13fe66505ce845b55d6c889818cf48d6cb675bef890",
+      "zig": {
+        "path": "/home/runner/work/_temp/yavo-home/toolchains/zig-x86_64-linux-0.17.1/zig",
+        "bytes": 185530576,
+        "sha256": "58959f01285c05a74276f09327b551d42ed6006bf325a78dc661a024e314987b"
+      }
+    },
+    "exported_cases": 65,
+    "sanitizers": {
+      "receipt": {
+        "path": "/home/runner/work/yavo/yavo/compiler/target/ci/p0-selfhost/sanitizers-run/report.json",
+        "bytes": 917774,
+        "sha256": "8a56f4472905b5865c4283a90daa7338b0e9f48091ee6d0acf65b9868effff1b"
+      },
+      "cases": 65,
+      "coverage": {
+        "status": "passed",
+        "counts": {
+          "run": {
+            "required": 50,
+            "executed": 50,
+            "passed": 50,
+            "failed": 0
+          },
+          "panic": {
+            "required": 15,
+            "executed": 15,
+            "passed": 15,
+            "failed": 0
+          }
+        },
+        "not_applicable": [],
+        "entries": [
+          {
+            "entry": "compiler/tests/p0/run_arena.yv",
+            "id": "compiler_tests_p0_run_arena.yv",
+            "status": "passed",
+            "executed": true,
+            "source_sha256": "766af13c580c9b3eb64e627a7fd32ac5a2357b3289f97041215b6f4f084088c5"
+          },
+          {
+            "entry": "compiler/tests/p0/run_arena_drops.yv",
+            "id": "compiler_tests_p0_run_arena_drops.yv",
+            "status": "passed",
+            "executed": true,
+            "source_sha256": "01fe755212744a0ede0c5f295dad97d7b6b41b12b44aa50ea168577c6c46cce0"
+          },
+          {
+            "entry": "compiler/tests/p0/run_arena_resources.yv",
+            "id": "compiler_tests_p0_run_arena_resources.yv",
+            "status": "passed",
+            "executed": true,
+            "source_sha256": "167142e5ef3fb708bf7675039f37398d725a96a34ac230a2355bc23b80091591"
+          },
+          {
+            "entry": "compiler/tests/p0/run_arena_sync.yv",
+            "id": "compiler_tests_p0_run_arena_sync.yv",
+            "status": "passed",
+            "executed": true,
+            "source_sha256": "a9e6194c8877ed280c15a6ff7eaf892f17e6282dcc4398446d110d8e01733756"
+          },
+          {
+            "entry": "compiler/tests/p0/run_arith.yv",
+            "id": "compiler_tests_p0_run_arith.yv",
+            "status": "passed",
+            "executed": true,
+            "source_sha256": "3b96b6b58dba6a26331b7dd4b7e309d05ca101664acbd013c7c930f02be008e8"
+          },
+          {
+            "entry": "compiler/tests/p0/run_box.yv",
+            "id": "compiler_tests_p0_run_box.yv",
+            "status": "passed",
+            "executed": true,
+            "source_sha256": "b0a65737208a7f756f7e6a5665e51aa91bd0d514cffcb32d7e5c71b0a1449d83"
+          },
+          {
+            "entry": "compiler/tests/p0/run_channels.yv",
+            "id": "compiler_tests_p0_run_channels.yv",
+            "status": "passed",
+            "executed": true,
+            "source_sha256": "d4cdd466cc62a099c67ec2103e4e57add68b139b362c2ce1d0d842e4a9fae71a"
+          },
+          {
+            "entry": "compiler/tests/p0/run_closures.yv",
+            "id": "compiler_tests_p0_run_closures.yv",
+            "status": "passed",
+            "executed": true,
+            "source_sha256": "dd23746d3432fdd07333d78f8df39a22964c99f0f9e09614ddb44ee39e61e1c6"
+          },
+          {
+            "entry": "compiler/tests/p0/run_collection_drops.yv",
+            "id": "compiler_tests_p0_run_collection_drops.yv",
+            "status": "passed",
+            "executed": true,
+            "source_sha256": "8a31a3c84efc673fa73a2bb9ff18f11f30a83249145d8785f512e56b3a05ca7b"
+          },
+          {
+            "entry": "compiler/tests/p0/run_collection_returns.yv",
+            "id": "compiler_tests_p0_run_collection_returns.yv",
+            "status": "passed",
+            "executed": true,
+            "source_sha256": "a6cfd5e5d91405e3c29ee28c3416c4f32d0a6bf43d659ab5008c55ce01a1a384"
+          },
+          {
+            "entry": "compiler/tests/p0/run_collections.yv",
+            "id": "compiler_tests_p0_run_collections.yv",
+            "status": "passed",
+            "executed": true,
+            "source_sha256": "24ee4bf3915de8634fea47bdeb96fc780c912bf14ba1739bf1f65e4f7ed37f0e"
+          },
+          {
+            "entry": "compiler/tests/p0/run_control.yv",
+            "id": "compiler_tests_p0_run_control.yv",
+            "status": "passed",
+            "executed": true,
+            "source_sha256": "97e40abb427d08f49568c1eb5626eea42246601540cfdffb3b8e739611af9ca2"
+          },
+          {
+            "entry": "compiler/tests/p0/run_convert.yv",
+            "id": "compiler_tests_p0_run_convert.yv",
+            "status": "passed",
+            "executed": true,
+            "source_sha256": "e8d14ef73199b8d8aa5b26dfde8ba0218eb479b8a58622775aca9bb9a46c2c5e"
+          },
+          {
+            "entry": "compiler/tests/p0/run_deref.yv",
+            "id": "compiler_tests_p0_run_deref.yv",
+            "status": "passed",
+            "executed": true,
+            "source_sha256": "d774c600ae27adf2fc5a12208c9d473f9d34b8b95878adb629b143c723fa297d"
+          },
+          {
+            "entry": "compiler/tests/p0/run_discard.yv",
+            "id": "compiler_tests_p0_run_discard.yv",
+            "status": "passed",
+            "executed": true,
+            "source_sha256": "e8eea82fc13f4b84f47bf1ec11d4f2c8cba2aeac739a59b12b820f8999ed38c2"
+          },
+          {
+            "entry": "compiler/tests/p0/run_drop.yv",
+            "id": "compiler_tests_p0_run_drop.yv",
+            "status": "passed",
+            "executed": true,
+            "source_sha256": "381c11bc832b74fce39c4f19c84a0b2d2a4f016d3776dca81eeec1f11ac1a18c"
+          },
+          {
+            "entry": "compiler/tests/p0/run_enums.yv",
+            "id": "compiler_tests_p0_run_enums.yv",
+            "status": "passed",
+            "executed": true,
+            "source_sha256": "1045c9b5ea77d5059ac648c494893713ad33eb1ddfe24396ae49687b9cfcda5a"
+          },
+          {
+            "entry": "compiler/tests/p0/run_fields.yv",
+            "id": "compiler_tests_p0_run_fields.yv",
+            "status": "passed",
+            "executed": true,
+            "source_sha256": "318aeaf57652efd8ee24e98bb651545f84fb1cea5ccd0bdc2f18616a7b1f25c6"
+          },
+          {
+            "entry": "compiler/tests/p0/run_floats.yv",
+            "id": "compiler_tests_p0_run_floats.yv",
+            "status": "passed",
+            "executed": true,
+            "source_sha256": "57b3be8d341a0cc981408e630797c9ff2023d8f8144a2515bc7881cd8a49946f"
+          },
+          {
+            "entry": "compiler/tests/p0/run_for_range_capture.yv",
+            "id": "compiler_tests_p0_run_for_range_capture.yv",
+            "status": "passed",
+            "executed": true,
+            "source_sha256": "2abbbc94df68727cb33b4492357b94aba43500f876a079650158b6de9b53c52e"
+          },
+          {
+            "entry": "compiler/tests/p0/run_format_fixed.yv",
+            "id": "compiler_tests_p0_run_format_fixed.yv",
+            "status": "passed",
+            "executed": true,
+            "source_sha256": "b09eaf205b096117bad41649d24bbcc0530e744b22dd44b51c8329bee7e5778e"
+          },
+          {
+            "entry": "compiler/tests/p0/run_from_utf8.yv",
+            "id": "compiler_tests_p0_run_from_utf8.yv",
+            "status": "passed",
+            "executed": true,
+            "source_sha256": "5de110b6bacc41d337d591bcc541cacc80feffebafde34264066e55ccf3437e5"
+          },
+          {
+            "entry": "compiler/tests/p0/run_generics.yv",
+            "id": "compiler_tests_p0_run_generics.yv",
+            "status": "passed",
+            "executed": true,
+            "source_sha256": "56f5b15368fbcbf89aaf7e4c8ffc8703275322de4a4d99b6e2cba10ede826d72"
+          },
+          {
+            "entry": "compiler/tests/p0/run_imports.yv",
+            "id": "compiler_tests_p0_run_imports.yv",
+            "status": "passed",
+            "executed": true,
+            "source_sha256": "235533ffc18d01ffea3ec99bb6f294ff35673f85cf6d6fcbd38a0146a436b0c8"
+          },
+          {
+            "entry": "compiler/tests/p0/run_index_methods.yv",
+            "id": "compiler_tests_p0_run_index_methods.yv",
+            "status": "passed",
+            "executed": true,
+            "source_sha256": "2afb8211afdf689ca46ce63df0caf0c03f7544b99b54446dc818300178abf9ee"
+          },
+          {
+            "entry": "compiler/tests/p0/run_index_two_phase_defaults.yv",
+            "id": "compiler_tests_p0_run_index_two_phase_defaults.yv",
+            "status": "passed",
+            "executed": true,
+            "source_sha256": "0edb2ae7326385e67a77d6190967e5c402e04a8f5c14dd8e2f4bba87cca0181e"
+          },
+          {
+            "entry": "compiler/tests/p0/run_interfaces.yv",
+            "id": "compiler_tests_p0_run_interfaces.yv",
+            "status": "passed",
+            "executed": true,
+            "source_sha256": "12dbaf6e0a69be8f81e15133885458c020887475d3229866c66d46aa9d2a8f71"
+          },
+          {
+            "entry": "compiler/tests/p0/run_interpolation_order.yv",
+            "id": "compiler_tests_p0_run_interpolation_order.yv",
+            "status": "passed",
+            "executed": true,
+            "source_sha256": "8dffc566a50e145bc83003998622a5b46f04f56fe507ce62f406d8517a6bf9fb"
+          },
+          {
+            "entry": "compiler/tests/p0/run_loan_paths.yv",
+            "id": "compiler_tests_p0_run_loan_paths.yv",
+            "status": "passed",
+            "executed": true,
+            "source_sha256": "37d19993bf8a6771936fbfdefd4bf8e9319fea1d5a1a20814944431d6ca86bb2"
+          },
+          {
+            "entry": "compiler/tests/p0/run_maps.yv",
+            "id": "compiler_tests_p0_run_maps.yv",
+            "status": "passed",
+            "executed": true,
+            "source_sha256": "0aa3759624738027e64f3f1e8e6a80201a411b2ecd012889439fccf522612c98"
+          },
+          {
+            "entry": "compiler/tests/p0/run_methods.yv",
+            "id": "compiler_tests_p0_run_methods.yv",
+            "status": "passed",
+            "executed": true,
+            "source_sha256": "550476df01178decf17499b272f94863a940eb30b8248ce0c21ea1dc1a9a6f87"
+          },
+          {
+            "entry": "compiler/tests/p0/run_min_max_snapshot.yv",
+            "id": "compiler_tests_p0_run_min_max_snapshot.yv",
+            "status": "passed",
+            "executed": true,
+            "source_sha256": "e0c938028a1a2ae89f485431bf326234cbbed9f94446916ff8ce4042a2f0e46d"
+          },
+          {
+            "entry": "compiler/tests/p0/run_optionals.yv",
+            "id": "compiler_tests_p0_run_optionals.yv",
+            "status": "passed",
+            "executed": true,
+            "source_sha256": "4213141fc1f56e91bfbd7353daf0f567f9b2ec6db7adbec3e915b4fd5845829d"
+          },
+          {
+            "entry": "compiler/tests/p0/run_order.yv",
+            "id": "compiler_tests_p0_run_order.yv",
+            "status": "passed",
+            "executed": true,
+            "source_sha256": "a921d70ca7dd6916ee6d88d9a02400dc16c2d61b656aab73a6e4fa1fc019bda1"
+          },
+          {
+            "entry": "compiler/tests/p0/run_output_part_borrows.yv",
+            "id": "compiler_tests_p0_run_output_part_borrows.yv",
+            "status": "passed",
+            "executed": true,
+            "source_sha256": "248c544877e83d2df6d39368911748b40341f0c901a5a23a8520299c165d4a71"
+          },
+          {
+            "entry": "compiler/tests/p0/run_ownership.yv",
+            "id": "compiler_tests_p0_run_ownership.yv",
+            "status": "passed",
+            "executed": true,
+            "source_sha256": "0eb23c2cd5dfb46dc0d7ab9b024520f46fc198a6de6ac89af5d5de568e9453d8"
+          },
+          {
+            "entry": "compiler/tests/p0/run_protocols.yv",
+            "id": "compiler_tests_p0_run_protocols.yv",
+            "status": "passed",
+            "executed": true,
+            "source_sha256": "584847a17d17e21d042a9630bb654beb7972ff10a89e351eb76bcfc9af579bb5"
+          },
+          {
+            "entry": "compiler/tests/p0/run_refs.yv",
+            "id": "compiler_tests_p0_run_refs.yv",
+            "status": "passed",
+            "executed": true,
+            "source_sha256": "878fda70dc8d2eac5ac6c1045b83d3f403bb7623fcee10b71de007eda8d84b94"
+          },
+          {
+            "entry": "compiler/tests/p0/run_results.yv",
+            "id": "compiler_tests_p0_run_results.yv",
+            "status": "passed",
+            "executed": true,
+            "source_sha256": "1c6ca56564c72d064debe47a29b1918381dcb1619ed6d16da6ddaf173127a1c6"
+          },
+          {
+            "entry": "compiler/tests/p0/run_safety_combinations.yv",
+            "id": "compiler_tests_p0_run_safety_combinations.yv",
+            "status": "passed",
+            "executed": true,
+            "source_sha256": "67d7bcc2804e3d60b795a0b914536f89e652c7bf5bedd5b622a51ecb87a96240"
+          },
+          {
+            "entry": "compiler/tests/p0/run_sets.yv",
+            "id": "compiler_tests_p0_run_sets.yv",
+            "status": "passed",
+            "executed": true,
+            "source_sha256": "27bbd7c96e36545d32876751cb1a92315835540c2c7ae9b693ea77b41a0cf26c"
+          },
+          {
+            "entry": "compiler/tests/p0/run_slices.yv",
+            "id": "compiler_tests_p0_run_slices.yv",
+            "status": "passed",
+            "executed": true,
+            "source_sha256": "f38f7dff2ddc49bd9d979e9bf7220288a02f09517b529691aa1d72f2211d0ef8"
+          },
+          {
+            "entry": "compiler/tests/p0/run_stdlib.yv",
+            "id": "compiler_tests_p0_run_stdlib.yv",
+            "status": "passed",
+            "executed": true,
+            "source_sha256": "9e98efeca24a42fd409b26605576321d6e7c1648bcd0057c63c00f001d62d482"
+          },
+          {
+            "entry": "compiler/tests/p0/run_strings.yv",
+            "id": "compiler_tests_p0_run_strings.yv",
+            "status": "passed",
+            "executed": true,
+            "source_sha256": "d7013b9683f6a2e6642fad3825d4d156c2479647e21f64a788f443ac2d0de587"
+          },
+          {
+            "entry": "compiler/tests/p0/run_structs.yv",
+            "id": "compiler_tests_p0_run_structs.yv",
+            "status": "passed",
+            "executed": true,
+            "source_sha256": "f5f168ef5550dabb6fdbbcea9b20e8141a80569edfdb54e12c113fda13f362bf"
+          },
+          {
+            "entry": "compiler/tests/p0/run_sync_local.yv",
+            "id": "compiler_tests_p0_run_sync_local.yv",
+            "status": "passed",
+            "executed": true,
+            "source_sha256": "1cd5c069b423f102e3f453680ee4cff3c578500cae5fd5524b49fa3d1b3c2512"
+          },
+          {
+            "entry": "compiler/tests/p0/run_text_vector_views.yv",
+            "id": "compiler_tests_p0_run_text_vector_views.yv",
+            "status": "passed",
+            "executed": true,
+            "source_sha256": "251e672ae4dc65fb065717628abb0cd744542b776381649932af437738a7d031"
+          },
+          {
+            "entry": "compiler/tests/p0/run_threads.yv",
+            "id": "compiler_tests_p0_run_threads.yv",
+            "status": "passed",
+            "executed": true,
+            "source_sha256": "8d5325f69d16b9ac878bd3ad68fdb4a45c7c814f3869504c50a1b05f3b5d0b32"
+          },
+          {
+            "entry": "compiler/tests/p0/run_tuples.yv",
+            "id": "compiler_tests_p0_run_tuples.yv",
+            "status": "passed",
+            "executed": true,
+            "source_sha256": "25be9f2424ed3db49bd4fd4a99357226059adb2386f64930b4d636b9601914ed"
+          },
+          {
+            "entry": "compiler/tests/p0/run_views.yv",
+            "id": "compiler_tests_p0_run_views.yv",
+            "status": "passed",
+            "executed": true,
+            "source_sha256": "579515dbc4bbc7f9fbd324f4e4e67b2a4b4c1ea80a47a758b71adaf72d77755d"
+          },
+          {
+            "entry": "compiler/tests/p0/panic_assert.yv",
+            "id": "compiler_tests_p0_panic_assert.yv",
+            "status": "passed",
+            "executed": true,
+            "source_sha256": "3f6ba6a4f70cef276d7b0f650bc6ac6b8b8f24840f79490cadc783ac2c076a81"
+          },
+          {
+            "entry": "compiler/tests/p0/panic_channel_cap.yv",
+            "id": "compiler_tests_p0_panic_channel_cap.yv",
+            "status": "passed",
+            "executed": true,
+            "source_sha256": "8315efbc1316a5bfe376724e6fb112aaaca4f6ebd5b65ef4a28990d9cfb5cc82"
+          },
+          {
+            "entry": "compiler/tests/p0/panic_convert.yv",
+            "id": "compiler_tests_p0_panic_convert.yv",
+            "status": "passed",
+            "executed": true,
+            "source_sha256": "08ed0326d7ffc9a3874e7456a81c704962c04f722eb10964977a15fe81a797a7"
+          },
+          {
+            "entry": "compiler/tests/p0/panic_div_overflow.yv",
+            "id": "compiler_tests_p0_panic_div_overflow.yv",
+            "status": "passed",
+            "executed": true,
+            "source_sha256": "a7049ee8fd6765bc37b5bbee2c92694f7b90a7d5166a09b5bb9e6d881e165cd5"
+          },
+          {
+            "entry": "compiler/tests/p0/panic_div_zero.yv",
+            "id": "compiler_tests_p0_panic_div_zero.yv",
+            "status": "passed",
+            "executed": true,
+            "source_sha256": "8971629b573cf347c2dcb7ff4e625895f3ee51120a67121ff87476733fe00214"
+          },
+          {
+            "entry": "compiler/tests/p0/panic_float_convert.yv",
+            "id": "compiler_tests_p0_panic_float_convert.yv",
+            "status": "passed",
+            "executed": true,
+            "source_sha256": "835d03bd0c5cd1e3b5b6eb4007102fe2aa2fe8f03b0da0d3f5e0c4ce29757c1c"
+          },
+          {
+            "entry": "compiler/tests/p0/panic_index_write.yv",
+            "id": "compiler_tests_p0_panic_index_write.yv",
+            "status": "passed",
+            "executed": true,
+            "source_sha256": "2a62a6c8b6437819acd8611f8fa96ed616ecc172329475216072b8ba1ca52916"
+          },
+          {
+            "entry": "compiler/tests/p0/panic_interpolation_no_prefix.yv",
+            "id": "compiler_tests_p0_panic_interpolation_no_prefix.yv",
+            "status": "passed",
+            "executed": true,
+            "source_sha256": "c0312d28099e1a54a8cbda777571f6eda67583017802f7c33e009caff178fef3"
+          },
+          {
+            "entry": "compiler/tests/p0/panic_neg.yv",
+            "id": "compiler_tests_p0_panic_neg.yv",
+            "status": "passed",
+            "executed": true,
+            "source_sha256": "d820e7e0cb668bfeefeff34656a5b7e063a7114987a5c0e85dd3f791d37dd0dc"
+          },
+          {
+            "entry": "compiler/tests/p0/panic_overflow.yv",
+            "id": "compiler_tests_p0_panic_overflow.yv",
+            "status": "passed",
+            "executed": true,
+            "source_sha256": "4e607a7f6dc800f49d6b9f9b8302937e4ee7b3ec3b0da5936b4e3c1e804d1539"
+          },
+          {
+            "entry": "compiler/tests/p0/panic_shift.yv",
+            "id": "compiler_tests_p0_panic_shift.yv",
+            "status": "passed",
+            "executed": true,
+            "source_sha256": "70c25d1b650bf83cd47982dcfa21a7536ee05f3a949e7b9b23f048bef0029f91"
+          },
+          {
+            "entry": "compiler/tests/p0/panic_slice_bounds.yv",
+            "id": "compiler_tests_p0_panic_slice_bounds.yv",
+            "status": "passed",
+            "executed": true,
+            "source_sha256": "6820a18419dea80876fad70f754c3723c794a38745b9eac98e48bad0aa04b09b"
+          },
+          {
+            "entry": "compiler/tests/p0/panic_stack.yv",
+            "id": "compiler_tests_p0_panic_stack.yv",
+            "status": "passed",
+            "executed": true,
+            "source_sha256": "bd8f846de9fe537e9c6ed6968c0ba4b852accc9785b57f59b6466dad2219c0f9"
+          },
+          {
+            "entry": "compiler/tests/p0/panic_str_boundary.yv",
+            "id": "compiler_tests_p0_panic_str_boundary.yv",
+            "status": "passed",
+            "executed": true,
+            "source_sha256": "a1d980ebc6150c50cf8c1ce5e1d8df2d9a877120bc746dd2616a212837278362"
+          },
+          {
+            "entry": "compiler/tests/p0/panic_user.yv",
+            "id": "compiler_tests_p0_panic_user.yv",
+            "status": "passed",
+            "executed": true,
+            "source_sha256": "961d2121c8605f09fab0b5181107b6e4ed9bba9b58bc2790c6b3ba3998f37e99"
+          }
+        ]
+      },
+      "capability_controls": 3,
+      "independent_gcc": {
+        "path": "/usr/bin/x86_64-linux-gnu-gcc-13",
+        "bytes": 1023032,
+        "sha256": "1b99826121ae6682a634e5efe09bd3e3df58ce58e0b28f849114ab5b89139c26"
+      }
+    }
+  },
+  "native_failure": {
+    "linux_artifact_id": 16278938424,
+    "receipt_sha256": "99967fa9eda807a191b49db87a6570e9385335820a62ef717741d9f681a5bba5",
+    "case": "usage_build_emit_c_boundary",
+    "stages": [
+      "stage1",
+      "stage2"
+    ],
+    "reason": "build C export differs from standalone or frozen C",
+    "correction_commit": "aa4bf68f13d7ed5c090946557384957c9e4a2ded",
+    "location_review": "selfhost/tests/p0sanitize99/driver49-location.json"
+  }
+}

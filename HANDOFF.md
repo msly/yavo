@@ -1,6 +1,10 @@
-# Yavo 交接文档（2026-12-09，阶段 B 第 40 批实施中）
+# Yavo 交接文档（2026-12-09，阶段 B 第 41 批预验收通过）
 
-第 40 批 `p0sanitize99` 已推送实现 `fd9ff09`。P0 独立 Linux 作业改用当前 C 种子冷启动、固定点 S2 导出 50 个 run/15 个 panic，保留独立 GCC ASan/UBSan、原始位置/字节/退出合同和三项能力控制。本机预检发现三处 panic 使用括号位置而非接收者表达式起点，修正运行时生成位置并重新制种，原 65 个 P0 夹具和预期均未改动；Zig 原生 65/65，622 原稿前端结果不变，394 接受项中 203 份 C 字节一致、191 份只改下标/切片位置。无 Rust 冷种子固定点及全部 65 份导出、3,105 个仓库输入复核通过（外层远程命令中断，另行复核真实产物）。本机无独立 GCC，正式 [CI 48294163355](https://github.com/msly/yavo/actions/runs/48294163355) 和归档待验收闭合。[阶段性回执](compiler/validation/p0sanitize99-preflight-2026-12-09.json)。
+第 41 批 `cache100` 实现 `aa4bf68` 已推送：[CI 48300084453](https://github.com/msly/yavo/actions/runs/48300084453) 待完成。本机最终固定点编译器：CSV 与 dep-index 的 Debug/Release 各冷建 miss、同输出重建 hit、注释修改 miss，共 12/12 次真实构建，逐次 help 输出通过；16/16 后端调用见证控制通过，真实命中跳过后端，损坏和删除输出、修改输入/记录/后端、禁用等重建，原 C 输出和源别名保护保留。缓存默认关闭，显式私有目录启用，限本机稳定后端/SDK和单输出写入者，不等价于可迁移二进制存储或 PCH。第 40 批普通驱动历史 C 哈希遗漏亦修复：从原始源位置和历史 C 字节独立推导三处参数变化，原哈希保留，本机旧修正版普通驱动 57/57；其余旧修正版 driveremit 55/55、buildemit 50/50、buildtarget 39/39。最终新编译器 622 原稿差分零变化。新种子 C 与二进制固定点通过，冷 C 种子正式资格及三平台 24 构建/32 控制各平台尚待 CI；最后全绿基线保持 `a7ec8ac`。[预验收回执](compiler/validation/cache100-preflight-2026-12-09.json)。下一批先核对 CI，再迁移两份独立应用完整 CLI、双前端插桩及归档，不以本批缓存门替代整个交付。
+
+第 40 批补充：[独立 Linux P0 专项](compiler/validation/p0sanitize99-specialty-2026-12-09.json) 正式 50 run/15 panic、三项能力控制及下载归档审计通过；普通 Native 三平台在旧 C 哈希处失败，原运行不计全绿。
+
+第 40 批 `p0sanitize99` 已推送实现 `fd9ff09`。P0 独立 Linux 作业改用当前 C 种子冷启动、固定点 S2 导出 50 个 run/15 个 panic，保留独立 GCC ASan/UBSan、原始位置/字节/退出合同和三项能力控制。本机预检发现三处 panic 使用括号位置而非接收者表达式起点，修正运行时生成位置并重新制种，原 65 个 P0 夹具和预期均未改动；Zig 原生 65/65，622 原稿前端结果不变，394 接受项中 203 份 C 字节一致、191 份只改下标/切片位置。无 Rust 冷种子固定点及全部 65 份导出、3,105 个仓库输入复核通过（外层远程命令中断，另行复核真实产物）。本机无独立 GCC；正式 [CI 48294163355](https://github.com/msly/yavo/actions/runs/48294163355) 独立 Linux 专项已通过，普通原生作业失败，见上方补充。[阶段性回执](compiler/validation/p0sanitize99-preflight-2026-12-09.json)。
 
 
 第 39 批 `fullerrors98` 正式三平台资格闭合：实现 `bbcbcda`，[CI 48250360898](https://github.com/msly/yavo/actions/runs/48250360898) 10 成功/4 策略跳过。Linux/macOS/Windows 原生 I/O 分别 192/192、192/192、200/200；Linux ASan/UBSan 96/96；Windows 五项原生控制通过。三个专项归档及环境证明复核通过。[交付回执](compiler/validation/fullerrors98-delivery-2026-12-09.json)。本机无 GCC 预验收的范围不变。
