@@ -17,7 +17,7 @@ bound by `freeze.json`. No expected value is read from the implementation.
 
 The independent runner checks every frozen recipe with `hashlib`, verifies that
 the Yavo fixture exactly represents those recipes, and compiles the unchanged
-module and fixture with stage0 and each supplied selfhost executable. Each
+module and fixture with each supplied selfhost executable (and optionally stage0). Each
 frontend's generated C is compiled in Debug and Release with `YV_ALLOC_CHECK`.
 Every run must have exact expected stdout, empty stderr and exit zero. Receipts
 bind source, fixture, oracle, harness, runtime, toolchain lock, compilers,
@@ -26,13 +26,13 @@ The private Zig caches are removed even when a validation step fails.
 
 ```sh
 python3 selfhost/tests/digest50/verify.py \
-  --stage0 compiler/target/release/yavo \
   --selfhost /absolute/path/to/stage1/yavo-selfhost \
   --selfhost /absolute/path/to/stage2/yavo-selfhost \
   --zig /absolute/path/to/locked/zig \
   --output compiler/target/ci/digest50
 ```
 
+Add `--stage0 compiler/target/release/yavo` for the historical comparison.
 The runner records the supplied compiler identities. A caller that claims final
 stage2 acceptance must bind that executable to a completed bootstrap receipt;
 an arbitrary candidate run does not establish that producer relationship.

@@ -5,7 +5,7 @@
 | 层级 | 触发 | 必跑项目 | 不计作本层通过的项目 |
 | --- | --- | --- | --- |
 | Core | 每批、本机及 Linux/Windows/macOS 原生 CI | C 种子构建 stage1→2→3，两代 C 与二进制固定点，lexer，核心及新增、变更用例，stage1 和 stage2 各跑入门指南 12 项，622 份原稿的冻结分类，输入完整性，自编译耗时、RSS 及产物大小 | 六产物应用矩阵、独立 sanitizer、全量 Rust、归档成员审计 |
-| full-fixtures | 三平台 Seed 作业在里程碑 Full、手动选择或完整语义验收代码变更时加跑 | 无 Rust 的完整语义清单、两代拒绝导出保护、原始命令与产物复验、两代入门指南 | 应用矩阵、独立插桩、实时 Rust 差分 |
+| full-fixtures | 三平台 Seed 作业在里程碑 Full、手动选择或完整语义验收代码变更时加跑 | 无 Rust 的完整语义清单、两代拒绝导出保护、原始命令与产物复验、两代入门指南、SHA-256 四产物（第38批三平台资格待闭合） | 应用矩阵、独立插桩、实时 Rust 差分 |
 | full-applications | 三平台 Seed 作业在里程碑 Full、手动选择或自举应用验收输入和代码变更时加跑 | 完整冻结语义清单，七个应用的冻结场景和逐项回执，CSV 和依赖索引的隔离 Release 重建、退出清理；独立 test-summary 正式 CLI 构建、重建和归档 | CSV 和依赖索引独立交付门、P0、实时差分 |
 | Full | 第 55、60、65…批；版本 tag；手动 `tier=full`；策略中 `milestone=true` | Core 全部；所有语义用例/应用；三前端×两模式；独立 ASan/UBSan；原 SHA256 专项；完整诊断/驱动门；原生回归；归档与身份复核 | Windows/macOS 尚未移植的 Rust 套件及平台不适用场景仍单列 |
 
@@ -43,7 +43,16 @@ python3 tools/ci/agent_docs.py --bootstrap-output compiler/target/ci/full-fixtur
 
 CI 在三台 Seed runner 上省去 `compiler/src`，并在测试前后检查 Rust 工具与 stage0 二进制。里程碑 Full、手动选择 `full-fixtures`，或 PR / push 修改完整语义测试入口、回执读取器及相关 CI 配置时运行本档。普通功能批沿用 Core 的选例规则。手动 `full-fixtures` 同时运行日常 Native Core 及独立 Rust 作业。周期、tag 或里程碑要求的实时 Full 仍会执行。[CI 条件](../tools/ci/validation_plan.py)
 
-Linux 可向 `python3 tools/ci/selfhost_sanitize.py --bootstrap-output compiler/target/ci/full-fixtures` 提供同一回执，用外部 GCC 对候选程序和实际 stage2 编译器运行 ASan/UBSan。CSV 和依赖索引独立交付门、双前端应用插桩、P0、标准错误和 SHA-256 专项仍使用实时参考。[自举插桩入口](../tools/ci/selfhost_sanitize.py) · [待迁移项目](full92-stage0-retirement.md)
+Linux 可向 `python3 tools/ci/selfhost_sanitize.py --bootstrap-output compiler/target/ci/full-fixtures` 提供同一回执，用外部 GCC 对候选程序和实际 stage2 编译器运行 ASan/UBSan。CSV 和依赖索引独立交付门、双前端应用插桩、P0、标准错误专项仍使用实时参考。[自举插桩入口](../tools/ci/selfhost_sanitize.py) · [待迁移项目](full92-stage0-retirement.md)
+
+
+第 38 批将 SHA-256 专项放入同一三平台 Seed 作业。可在源树隔离检出中执行：
+
+```sh
+python3 tools/ci/selfhost_digest.py --bootstrap-output compiler/target/ci/full-fixtures
+```
+
+默认仅接受完整冻结语义回执，保留 stage1/stage2、Debug/Release、YV_ALLOC_CHECK 及 46 个独立 hashlib 向量（184 次）。实际命令、输出和产物均复核，环境回执绑定两层 SHA-256 资格回执。显式 `--live-reference` 保留原三前端 276 次对照。无 Rust 的本机向量预验收已通过，正式三平台 CI 待闭合。
 
 ## 阶段 B 第 36 批的七个自举应用
 

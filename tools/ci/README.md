@@ -757,19 +757,19 @@ personal access token.
 
 ## Pure Yavo source-digest acceptance
 
-`selfhost_digest.py` runs the frozen SHA-256 vectors only after a successful
-complete bootstrap. It binds the current ten compiler modules, bootstrap
-harness, complete fixture inventory, runtime and toolchain lock to the producer
-receipt, then uses that receipt's stage0, Rust-built stage1, actual final stage2
-and locked Zig executable. There is no candidate fallback in this formal gate.
+`selfhost_digest.py` defaults to the complete source-free frozen-fixtures
+bootstrap, binds the current compiler module inventory, harness, fixture
+inventory, runtime, locked Zig and the real stage1/stage2 identities. Core,
+live-stage0 and incomplete receipts cannot qualify this default path.
 
-The unchanged `selfhost/tests/digest50/verify.py` checks **46 vectors across
-three frontends and Debug/Release**, totaling **276 vector executions** with
-`YV_ALLOC_CHECK`. The wrapper verifies the six generated-product records,
-command outcomes, exact output bytes, compiler/source/artifact hashes and
-private-cache cleanup, then checks all bound files again before reporting a
-pass. The original vectors, input recipes, unit source and frozen expectations
-remain under `selfhost/tests/digest50/` and `selfhost/tests/digest50_test.yv`.
+The runner recomputes all **46 frozen vectors** with Python hashlib, checks
+their fixture recipes and builds both compiler outputs in Debug/Release with
+YV_ALLOC_CHECK, totaling **184 vector executions**. The wrapper independently
+checks actual compiler and linker invocations, raw outputs, product identities
+and private cache cleanup. Original frozen vectors and fixture bytes are
+unchanged. Explicit `--live-reference` retains the historical three-frontend
+six-product (276 executions) mode. Batch 38 Linux direct vector preflight
+passed both modes; three-platform formal qualification is pending.
 
 ```sh
 python3 tools/ci/selfhost_digest.py \

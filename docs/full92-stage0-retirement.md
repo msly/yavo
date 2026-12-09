@@ -34,9 +34,13 @@
 
 `tools/ci/test_summary.py --bootstrap-output` 仅接受完整冻结语义验收过的 stage1，并要求省去 Rust 源树和 stage0 二进制。三个独立 CLI 构建使用隔离的源码副本和四种空缓存/临时目录；Release A/B 的生成 C 和二进制逐字节相同。Debug、Release A 和额外退出清理产物逐例比较冻结 stdout、stderr 字节哈希、退出码及输入不变性。保留 exit 2/102 两项控制，额外复核每次真实命令和 tar 的成员清单、原名及内容字节。原显式 `--compiler` 路径保留作历史参考，不能替代正式的无 Rust 资格。三平台 Seed 作业执行此门，里程碑 Full 不再在 Native 作业重复运行旧独立门。三平台 [CI 48218273069](https://github.com/msly/yavo/actions/runs/48218273069) 全绿，各 213/213 次执行及独立构建和清理通过，三个 CLI 归档及绑定环境证明复核通过。[正式交付](../compiler/validation/fullsummary96-delivery-2026-12-09.json)。[阶段性回执](../compiler/validation/fullsummary96-preflight-2026-12-09.json)
 
+## 第 38 批 SHA-256 专项（实施完成，三平台资格待核对）
+
+`tools/ci/selfhost_digest.py` 默认要求完整 `full-fixtures` 回执、源树和 PATH 均无 Rust、实际 stage1/stage2 身份一致，拒绝普通 Core 或缺项的回执。46 个冻结向量及输入配方不变，独立 hashlib 重算并重建输入 fixture。两代编译器各生成 Debug/Release 产物，启用 YV_ALLOC_CHECK，共 184 次。复核 11 条实际命令的编译器、参数、环境、源码和两路输出、实际 C/二进制的身份以及私有缓存清理。环境证明绑定底层向量回执和正式回执，Seed 归档独立保留。历史 `--live-reference` 仍运行 stage0 加两个自举前端，共 276 次；标准错误门的共享实时生产者接口不变。Linux 直接向量和回执复核均通过，但不替代完整 bootstrap 资格。[实现](../tools/ci/selfhost_digest.py) · [阶段性回执](../compiler/validation/fulldigest97-preflight-2026-12-09.json) · [CI](https://github.com/msly/yavo/actions/runs/48241280010)
+
 ## 剩余迁移
 
-第 38 批迁移 SHA-256 专项：46 个向量已有冻结答案及 Python hashlib 复核，其入口还要求 stage0、stage1、stage2 各产 Debug 和 Release。[独立应用入口](../tools/ci/test_summary.py) · [SHA-256 专项](../tools/ci/selfhost_digest.py)
+第 38 批先闭合三平台正式验收和归档复核。第 39 批候选为标准错误专项：沿用独立冻结预期、字节/错误码、分平台探针和 Linux 插桩，迁移 stage0 依赖。
 
 CSV 和依赖索引的独立交付门还观测同一目录下冷建、原样重建、注释修改三次的缓存结果，依次要求 miss、hit、miss。本批用当前 stage2 对真实 CSV 应用复测，冷建退出 0，未输出缓存轨迹。后两次均因保护已有输出而退出 3，原导出 C 的字节未变。迁移这两个门还需要处理缓存与已有输出保护的合同。标准错误、P0、双前端应用插桩及系统运行时插桩仍各自使用 stage0。[缓存验收入口](../tools/ci/csv_check.py) · [预检记录](../compiler/validation/fullapps95-delivery-2026-12-08.json)
 
