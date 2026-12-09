@@ -81,6 +81,29 @@ def check_applications(output, bootstrap_sha):
             "application_verification_sha256": hashlib.sha256(evidence).hexdigest()}
 
 
+def check_test_summary(output, archive, bootstrap_sha):
+    raw = (output / "receipt.json").read_bytes()
+    report = json.loads(raw)
+    witness = archive.with_suffix(archive.suffix + ".verification.json").read_bytes()
+    proof = json.loads(witness)
+    metadata = archive.with_suffix(archive.suffix + ".json").read_bytes()
+    package = json.loads(metadata)
+    h = lambda data: hashlib.sha256(data).hexdigest()
+    with archive.open("rb") as source:
+        archive_sha = hashlib.file_digest(source, "sha256").hexdigest()
+    if (report.get("schema") != "yavo-test-summary-acceptance/1"
+            or report.get("status") != "passed" or report.get("reference_mode") != "frozen-fixtures"
+            or report.get("producer") != "stage1" or report.get("bootstrap_receipt_sha256") != bootstrap_sha
+            or proof.get("schema") != "yavo-test-summary-verification/1" or proof.get("status") != "passed"
+            or proof.get("producer") != "stage1" or proof.get("bootstrap_receipt_sha256") != bootstrap_sha
+            or proof.get("application_receipt_sha256") != h(raw)
+            or proof.get("package", {}).get("metadata_sha256") != h(metadata)
+            or proof.get("package", {}).get("sha256") != archive_sha or package.get("sha256") != archive_sha):
+        raise ValueError("test-summary verification does not match the bootstrap, CLI receipt and package")
+    return {"test_summary_receipt_sha256": h(raw), "test_summary_verification_sha256": h(witness),
+            "test_summary_archive_sha256": archive_sha}
+
+
 def prepare():
     base = dict(os.environ)
     path_key = next(key for key in base if key.upper() == "PATH")
@@ -106,9 +129,14 @@ def main():
     parser.add_argument("--tier", choices=("core", "full-fixtures"), default="core",
                         help="expected bootstrap tier for the after check")
     parser.add_argument("--application-output", type=Path, help="attest the verified frozen applications")
+    parser.add_argument("--test-summary-output", type=Path, help="attest the independent test-summary CLI receipt")
+    parser.add_argument("--test-summary-archive", type=Path, help="attest the verified portable evidence archive")
     args = parser.parse_args()
-    if args.application_output and (args.phase != "after" or args.tier != "full-fixtures"):
-        parser.error("--application-output requires after --tier full-fixtures")
+    if (args.application_output or args.test_summary_output or args.test_summary_archive) and (
+            args.phase != "after" or args.tier != "full-fixtures"):
+        parser.error("application evidence requires after --tier full-fixtures")
+    if bool(args.test_summary_output) != bool(args.test_summary_archive):
+        parser.error("test-summary receipt and archive must be supplied together")
     if args.phase == "prepare":
         prepare()
         return
@@ -121,6 +149,9 @@ def main():
         evidence.update(check_receipt(ci / "selfhost/receipt.json", args.tier))
         if args.application_output:
             evidence.update(check_applications(args.application_output, evidence["receipt_sha256"]))
+        if args.test_summary_output:
+            evidence.update(check_test_summary(args.test_summary_output, args.test_summary_archive,
+                                               evidence["receipt_sha256"]))
     evidence.update(phase=args.phase, host=platform.machine(), platform=sys.platform)
     ci.mkdir(parents=True, exist_ok=True)
     (ci / ("core-environment-" + args.phase + ".json")).write_text(

@@ -28,6 +28,10 @@ TESTS = APP / "tests"
 HEADER = "file\tpassed\tfailed\tskipped\trequirement_passed\trequirement_failed\tstatus\n"
 USAGE = "Usage: yavo-test-summary [--] LOG...\n"
 MODULES = ("main.yv", "parser.yv", "stats.yv", "report.yv")
+BUILD_MODES = (("debug", False), ("release-a", True), ("release-b", True))
+RUN_MODES = ("debug", "release-a", "cleanup-checked")
+STDERR_FREEZE = ROOT / "selfhost/tests/applications/test-summary-stderr.json"
+STDERR_FREEZE_SHA256 = "0be9c6cf44df0b569b587268018b241ecfae14800351e87737158f746f0a81df"
 
 
 def sha(data):
@@ -223,6 +227,77 @@ def materialize(case, directory, contents):
     return written
 
 
+def historical_stderr(cases):
+    if digest(STDERR_FREEZE) != STDERR_FREEZE_SHA256:
+        raise ValueError("historical test-summary stderr freeze changed")
+    freeze = json.loads(STDERR_FREEZE.read_bytes())
+    values = freeze["stderr_sha256"]
+    if (freeze["schema"] != "yavo-test-summary-stderr-freeze/1"
+            or set(values) != {case["id"] for case in cases}):
+        raise ValueError("historical stderr inventory differs from the frozen scenarios")
+    return values
+
+
+def frozen_producer(bootstrap_output, bound):
+    # Import only in this mode: the historical oracle is also loaded by bootstrap.py.
+    import core_environment
+    import selfhost_driver as driver
+    environment = core_environment.inspect(ROOT, os.environ, require_source_free=True)
+    stages, upstream = driver.bootstrap_drivers(bootstrap_output, bound)
+    if upstream["reference_mode"] != "frozen-fixtures" or "full_fixtures" not in upstream:
+        raise ValueError("test-summary requires a complete source-free frozen semantic bootstrap")
+    return dict(stages)["stage1"], upstream, environment
+
+
+def gate_inputs():
+    paths = [Path(__file__).resolve(), Path(__file__).with_name("test_summary_receipt.py"),
+             Path(__file__).with_name("package_test_summary.py"),
+             Path(__file__).with_name("core_environment.py"),
+             Path(__file__).with_name("selfhost_driver.py"),
+             Path(__file__).with_name("full_fixture_receipt.py"),
+             STDERR_FREEZE, ROOT / "compiler/runtime/yavo_rt.h", ROOT / "compiler/toolchain.lock",
+             *[APP / name for name in MODULES],
+             *[TESTS / name for name in ("exit_check.h", "cleanup_clean.c", "cleanup_leak.c")]]
+    _, frozen, _ = frozen_oracle()
+    return {**frozen, **{str(path.resolve()): digest(path) for path in paths}}
+
+
+def build_overrides(directory):
+    cache = directory / "empty-caches"
+    return {"YAVO_ALLOC_CHECK": "1", "YAVO_NO_CACHE": "1", "YAVO_NO_PCH": "1",
+            "YAVO_CACHE_DIR": str(cache / "yavo"),
+            "ZIG_GLOBAL_CACHE_DIR": str(cache / "zig-global"),
+            "ZIG_LOCAL_CACHE_DIR": str(cache / "zig-local"),
+            "TMPDIR": str(cache / "temporary"), "TMP": str(cache / "temporary"),
+            "TEMP": str(cache / "temporary")}
+
+
+def cleanup_flags(zig, inputs):
+    return [zig, "cc", "-std=c17", "-fno-strict-aliasing", "-DYV_ALLOC_CHECK", "-O2", "-s",
+            "-I", inputs, "-include", inputs / "exit_check.h"]
+
+
+def input_snapshot(case, directory, contents):
+    # Independently reconstruct the expected fixture identities and bytes after a run.
+    result = []
+    for source in case["files"]:
+        if "repository" in source:
+            path = repo_path(source["repository"])
+        else:
+            path = (directory / source["path"]).resolve()
+            if not path.is_relative_to(directory.resolve()):
+                raise ValueError("fixture path escapes its isolated directory")
+        if source.get("directory"):
+            if not path.is_dir():
+                raise ValueError("fixture directory is missing: " + str(path))
+            result.append({"path": str(path), "kind": "directory"})
+        else:
+            if path.read_bytes() != contents[spelling(source["path"])]:
+                raise ValueError("fixture bytes changed: " + str(path))
+            result.append(identity(path))
+    return result
+
+
 def locked_zig():
     lock = ROOT / "compiler/toolchain.lock"
     values = {}
@@ -273,8 +348,7 @@ def cleanup_artifact(zig, generated_c, work, environment, overrides, report, bou
                   "runtime": identity(inputs / "yavo_rt.h"), "copied_inputs": copied, "probes": [],
                   "not_covered": ["use-after-free", "untracked native allocations", "panic unwinding"]}
     report["cleanup_validation"] = validation
-    flags = [zig, "cc", "-std=c17", "-fno-strict-aliasing", "-DYV_ALLOC_CHECK", "-O2", "-s",
-             "-I", inputs, "-include", shim]
+    flags = cleanup_flags(zig, inputs)
     for label, wanted_exit in (("clean", 2), ("leak", 102)):
         source = inputs / ("cleanup_" + label + ".c")
         binary = directory / (label + (".exe" if os.name == "nt" else ""))
@@ -307,18 +381,29 @@ def cleanup_artifact(zig, generated_c, work, environment, overrides, report, bou
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--compiler", type=Path,
-                        default=ROOT / "compiler/target/release" / ("yavo.exe" if os.name == "nt" else "yavo"))
+    producer = parser.add_mutually_exclusive_group()
+    producer.add_argument("--bootstrap-output", type=Path,
+                          help="complete frozen semantic bootstrap receipt/directory (default: compiler/target/ci/selfhost)")
+    producer.add_argument("--compiler", type=Path,
+                          help="explicit historical reference compiler; not a source-free qualification")
     parser.add_argument("--output", type=Path, default=ROOT / "compiler/target/ci/test-summary")
     parser.add_argument("--oracle-only", action="store_true")
     parser.add_argument("--build-timeout", type=int, default=300)
     parser.add_argument("--case-timeout", type=int, default=10)
     args = parser.parse_args()
     output = args.output.resolve()
+    frozen = args.compiler is None
+    bootstrap_output = (args.bootstrap_output or ROOT / "compiler/target/ci/selfhost").resolve()
+    if frozen and not args.oracle_only and (
+            bootstrap_output == output or bootstrap_output == output / "receipt.json"):
+        parser.error("bootstrap and independent application receipts need distinct output paths")
     output.mkdir(parents=True, exist_ok=True)
     work = Path(tempfile.mkdtemp(prefix="attempt-", dir=output))
     report = {"schema": "yavo-test-summary-acceptance/1", "status": "running",
-              "scope": "one stage0-compiled external CLI; not complete SH-4 or full self-hosted language acceptance",
+              "scope": ("one stage1-compiled external CLI using a qualified C-seed bootstrap"
+                        if frozen else "one explicitly supplied reference-compiled external CLI")
+                       + "; not complete SH-4 or full self-hosted language acceptance",
+              "reference_mode": "frozen-fixtures" if frozen else "explicit-reference",
               "host": {"platform": platform.platform(), "machine": platform.machine()},
               "work": str(work), "builds": [], "runs": [], "checks": [],
               "model_usage": None, "monetary_cost": None,
@@ -334,6 +419,7 @@ def main():
         report["git_status"] = subprocess.check_output(["git", "status", "--short"], cwd=ROOT, text=True)
         cases, bound, report["oracle_review"] = frozen_oracle()
         bound[str(Path(__file__).resolve())] = digest(Path(__file__))
+        historical = historical_stderr(cases) if frozen and not args.oracle_only else None
         report["not_applicable"] = [{"id": case["id"], "platforms": case["platforms"]}
                                     for case in cases if os.name not in case.get("platforms", [os.name])]
         cases = [case for case in cases if os.name in case.get("platforms", [os.name])]
@@ -347,22 +433,31 @@ def main():
             print(json.dumps({"status": "passed", "oracle_scenarios": report["oracle_review"]["scenarios"],
                               "application_executions": 0, "receipt": str(output / "receipt.json")}))
             return 0
-        compiler = args.compiler.resolve()
         if os.environ.get("YAVO_CC"):
             raise ValueError("YAVO_CC override is forbidden in application acceptance")
+        if frozen:
+            bound.update(gate_inputs())
+            compiler, upstream, before = frozen_producer(bootstrap_output, bound)
+            report.update(producer="stage1", bootstrap_receipt_sha256=upstream["receipt_sha256"],
+                          source_free_before=before)
+        else:
+            compiler = args.compiler.resolve()
         if not compiler.is_file():
-            raise ValueError("build the current stage0 Release compiler before this acceptance run")
+            raise ValueError("the selected application compiler does not exist")
         present = {p.name for p in APP.glob("*.yv")}
         if present != set(MODULES):
             raise ValueError("application must supply exactly the four contracted modules")
         source_bytes = {name: (APP / name).read_bytes() for name in MODULES}
         bound.update({str(APP / name): sha(data) for name, data in source_bytes.items()})
-        for path in [compiler, ROOT / "compiler/runtime/yavo_rt.h", ROOT / "compiler/toolchain.lock",
-                     ROOT / "compiler/Cargo.lock", ROOT / "compiler/Cargo.toml"]:
+        for path in [compiler, ROOT / "compiler/runtime/yavo_rt.h", ROOT / "compiler/toolchain.lock"]:
             bound[str(path)] = digest(path)
-        for path in sorted((ROOT / "compiler/src").glob("*.rs")):
-            bound[str(path)] = digest(path)
+        if not frozen:
+            for path in [ROOT / "compiler/Cargo.lock", ROOT / "compiler/Cargo.toml",
+                         *sorted((ROOT / "compiler/src").glob("*.rs"))]:
+                bound[str(path)] = digest(path)
         zig, version, locked_archive = locked_zig()
+        if frozen and (str(zig) != upstream["zig"]["path"] or digest(zig) != upstream["zig"]["sha256"]):
+            raise ValueError("application Zig differs from the qualified bootstrap Zig")
         bound[str(zig)] = digest(zig)
         report["compiler"] = identity(compiler)
         report["runtime"] = identity(ROOT / "compiler/runtime/yavo_rt.h")
@@ -381,7 +476,7 @@ def main():
                 or stdout.decode().strip() != version):
             raise ValueError("installed Zig does not match the locked version")
         builds = {}
-        for label, release in (("debug", False), ("release-a", True), ("release-b", True)):
+        for label, release in BUILD_MODES:
             directory = work / label
             directory.mkdir()
             sources = directory / "src"
@@ -395,12 +490,7 @@ def main():
             cache = directory / "empty-caches"
             for name in ("yavo", "zig-global", "zig-local", "temporary"):
                 (cache / name).mkdir(parents=True)
-            overrides = {"YAVO_ALLOC_CHECK": "1", "YAVO_NO_CACHE": "1", "YAVO_NO_PCH": "1",
-                         "YAVO_CACHE_DIR": str(cache / "yavo"),
-                         "ZIG_GLOBAL_CACHE_DIR": str(cache / "zig-global"),
-                         "ZIG_LOCAL_CACHE_DIR": str(cache / "zig-local"),
-                         "TMPDIR": str(cache / "temporary"), "TMP": str(cache / "temporary"),
-                         "TEMP": str(cache / "temporary")}
+            overrides = build_overrides(directory)
             build_env = dict(environment, **overrides)
             basename = "yavo-test-summary.exe" if os.name == "nt" else "yavo-test-summary"
             binary, emitted = directory / basename, directory / "program.c"
@@ -409,11 +499,14 @@ def main():
                 argv.append("--release")
             command, _, _ = execute(argv, directory / "build-command", directory,
                                      build_env, overrides, args.build_timeout)
+            temporary_empty = not any((cache / "temporary").iterdir())
             item = {"id": label, "mode": "release" if release else "debug", "command": command,
                     "source_snapshot": {name: identity(sources / name) for name in MODULES},
                     "initial_cache_state": "all four directories newly created and empty",
+                    "temporary_root_empty_after_build": temporary_empty,
                     "passed": command["exit_code"] == 0 and not command["timed_out"]
-                              and command["launch_error"] is None and binary.is_file() and emitted.is_file()}
+                              and command["launch_error"] is None and binary.is_file() and emitted.is_file()
+                              and (temporary_empty or not frozen)}
             if binary.is_file():
                 item["binary"] = identity(binary)
                 bound[str(binary)] = item["binary"]["sha256"]
@@ -435,7 +528,7 @@ def main():
             zig, Path(left["generated_c"]["path"]), work, release_env, release_overrides,
             report, bound, args.build_timeout)
         signatures = {}
-        for label in ("debug", "release-a", "cleanup-checked"):
+        for label in RUN_MODES:
             binary, run_env, overrides = builds[label]
             for case in cases:
                 argv, contents, wanted = load_case(case)
@@ -448,7 +541,10 @@ def main():
                 save(directory / "expected.json", wanted)
                 checks = {"exit_code": command["exit_code"] == wanted["exit"],
                           "stdout": stdout == wanted_stdout, "stderr": stderr_matches(stderr, wanted),
-                          "completed": not command["timed_out"] and command["launch_error"] is None}
+                          "completed": not command["timed_out"] and command["launch_error"] is None,
+                          "inputs_unchanged": input_snapshot(case, directory, contents) == inputs}
+                if historical is not None:
+                    checks["historical_stderr"] = sha(stderr) == historical[case["id"]]
                 signature = (command["exit_code"], sha(stdout), sha(stderr))
                 if label == "debug":
                     signatures[case["id"]] = signature
@@ -463,6 +559,9 @@ def main():
                 report["runs"].append(item)
                 print(label + "/" + case["id"] + ": " + ("PASS" if item["passed"] else "FAIL"), flush=True)
             flush()
+        if frozen:
+            import core_environment
+            report["source_free_after"] = core_environment.inspect(ROOT, os.environ, require_source_free=True)
         report["input_identities"] = bound
         changed = [name for name, wanted in bound.items() if not Path(name).is_file() or digest(Path(name)) != wanted]
         report["checks"].append({"id": "inputs_unchanged", "passed": not changed, "changed": changed})
