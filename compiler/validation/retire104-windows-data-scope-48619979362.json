@@ -1,0 +1,489 @@
+{
+  "schema": "yavo-retire104-data-cli-windows-frozen-dispositions/1",
+  "status": "source-derived-expectations-awaiting-new-run-archive",
+  "run_id": 48619979362,
+  "head_sha": "789a9d260ff3c4200aa45a87a88ef0b05e7d028f",
+  "at_utc": "2026-12-10T19:04:08.788606+00:00",
+  "producer_source": {
+    "path": "/data1/workspace/github/workspace/yavo/build/retire104/data-cli-ci-audit-48619979362/pinned-source/tools/ci/csv_check.py",
+    "bytes": 34418,
+    "sha256": "49c4e93d769c802c150a80a34aba437f21f1dc4728ff2b6064f09fe8377b65b1"
+  },
+  "reader_source": {
+    "path": "/data1/workspace/github/workspace/yavo/build/retire104/data-cli-ci-audit-48619979362/pinned-source/tools/ci/csv_receipt.py",
+    "bytes": 23575,
+    "sha256": "d6c4cbfff06f20b90bce04c548cc375700fdfbef911a1e8b6afebf33187a3983"
+  },
+  "audit_helper_source": {
+    "path": "/data1/workspace/github/workspace/yavo/build/retire104/data-cli-ci-audit-48619979362/legacy_data101_audit.py",
+    "bytes": 23978,
+    "sha256": "8b8a2a759491868138b774a03ac1a46ddeb6b5f1fbb19e87e7dbe8c1b5bccd10"
+  },
+  "applications": [
+    {
+      "application": "csv-check",
+      "case_manifest": {
+        "path": "/data1/workspace/github/workspace/yavo/build/retire104/data-cli-ci-audit-48619979362/pinned-source/examples/csv-check/tests/cases.json",
+        "bytes": 60749,
+        "sha256": "a0abf46feaf6185864573641cfc4df6f64776f7b734907dec2f2d4862929f257"
+      },
+      "oracle_freeze": {
+        "path": "/data1/workspace/github/workspace/yavo/build/retire104/data-cli-ci-audit-48619979362/pinned-source/examples/csv-check/tests/oracle-freeze.json",
+        "bytes": 650,
+        "sha256": "41b2504dc0051cf4c5084ce69a13cd4fb9a24a84963006b0400198882038ac83"
+      },
+      "shared_scenarios": 136,
+      "posix_only_scenarios": [
+        {
+          "id": "stdin_read_error",
+          "group": "io",
+          "args": [],
+          "files": [],
+          "stdin": {
+            "text": ""
+          },
+          "expected": {
+            "exit": 3,
+            "rows": null,
+            "diagnostics": [
+              {
+                "path": "-",
+                "code": "EIO_READ"
+              }
+            ],
+            "help": false
+          },
+          "platforms": [
+            "posix"
+          ],
+          "stdin_error": true
+        },
+        {
+          "id": "control_filename",
+          "group": "paths",
+          "args": [
+            "tab\tline\nreturn\r.csv"
+          ],
+          "files": [
+            {
+              "path": "tab\tline\nreturn\r.csv",
+              "text": "h\n"
+            }
+          ],
+          "stdin": {
+            "text": ""
+          },
+          "expected": {
+            "exit": 0,
+            "rows": [
+              [
+                "tab\tline\nreturn\r.csv",
+                1,
+                0,
+                2
+              ]
+            ],
+            "diagnostics": [],
+            "help": false
+          },
+          "platforms": [
+            "posix"
+          ]
+        }
+      ],
+      "windows_only_scenarios": [
+        {
+          "id": "windows_separator",
+          "group": "paths",
+          "args": [
+            "folder\\table.csv"
+          ],
+          "files": [
+            {
+              "path": "folder\\table.csv",
+              "text": "h\n"
+            }
+          ],
+          "stdin": {
+            "text": ""
+          },
+          "expected": {
+            "exit": 0,
+            "rows": [
+              [
+                "folder\\table.csv",
+                1,
+                0,
+                2
+              ]
+            ],
+            "diagnostics": [],
+            "help": false
+          },
+          "platforms": [
+            "nt"
+          ]
+        }
+      ],
+      "posix_scenario_count": 138,
+      "windows_scenario_count": 137,
+      "posix_native_executions_expected": 414,
+      "windows_native_executions_expected": 411,
+      "posix_normal_debug_release_expected": 276,
+      "windows_normal_debug_release_expected": 274,
+      "posix_cleanup_expected": 138,
+      "windows_cleanup_expected": 137,
+      "scenario_delta_windows_minus_posix": -1,
+      "execution_delta_windows_minus_posix": -3,
+      "windows_receipt_not_applicable_expected": [
+        {
+          "id": "stdin_read_error",
+          "platforms": [
+            "posix"
+          ],
+          "status": "not_applicable",
+          "passed": null
+        },
+        {
+          "id": "control_filename",
+          "platforms": [
+            "posix"
+          ],
+          "status": "not_applicable",
+          "passed": null
+        }
+      ],
+      "posix_receipt_not_applicable_expected": [
+        {
+          "id": "windows_separator",
+          "platforms": [
+            "nt"
+          ],
+          "status": "not_applicable",
+          "passed": null
+        }
+      ]
+    },
+    {
+      "application": "dep-index",
+      "case_manifest": {
+        "path": "/data1/workspace/github/workspace/yavo/build/retire104/data-cli-ci-audit-48619979362/pinned-source/examples/dep-index/tests/cases.json",
+        "bytes": 65178,
+        "sha256": "69770d86d706dd7846cf2085f25637175c67ac658498b0ffc34d09222d971c23"
+      },
+      "oracle_freeze": {
+        "path": "/data1/workspace/github/workspace/yavo/build/retire104/data-cli-ci-audit-48619979362/pinned-source/examples/dep-index/tests/oracle-freeze.json",
+        "bytes": 1561,
+        "sha256": "04a10ef1f60e2a7ceb0bd296add6c43a168575298445af78bd482908fbd4d99d"
+      },
+      "shared_scenarios": 106,
+      "posix_only_scenarios": [
+        {
+          "id": "posix_tab_filename",
+          "group": "filesystem",
+          "args": [
+            "tab\tname.dep"
+          ],
+          "files": [
+            {
+              "path": "tab\tname.dep",
+              "text": "module A\n"
+            }
+          ],
+          "stdin": {
+            "text": ""
+          },
+          "expected": {
+            "exit": 0,
+            "rows": [
+              [
+                "A",
+                "tab\tname.dep",
+                0
+              ]
+            ],
+            "diagnostics": [],
+            "help": false
+          },
+          "platforms": [
+            "posix"
+          ]
+        },
+        {
+          "id": "posix_lf_filename",
+          "group": "filesystem",
+          "args": [
+            "line\nname.dep"
+          ],
+          "files": [
+            {
+              "path": "line\nname.dep",
+              "text": "module A\n"
+            }
+          ],
+          "stdin": {
+            "text": ""
+          },
+          "expected": {
+            "exit": 0,
+            "rows": [
+              [
+                "A",
+                "line\nname.dep",
+                0
+              ]
+            ],
+            "diagnostics": [],
+            "help": false
+          },
+          "platforms": [
+            "posix"
+          ]
+        },
+        {
+          "id": "posix_cr_filename",
+          "group": "filesystem",
+          "args": [
+            "carriage\rname.dep"
+          ],
+          "files": [
+            {
+              "path": "carriage\rname.dep",
+              "text": "module A\n"
+            }
+          ],
+          "stdin": {
+            "text": ""
+          },
+          "expected": {
+            "exit": 0,
+            "rows": [
+              [
+                "A",
+                "carriage\rname.dep",
+                0
+              ]
+            ],
+            "diagnostics": [],
+            "help": false
+          },
+          "platforms": [
+            "posix"
+          ]
+        },
+        {
+          "id": "posix_backslash_filename",
+          "group": "filesystem",
+          "args": [
+            "back\\slash.dep"
+          ],
+          "files": [
+            {
+              "path": "back\\slash.dep",
+              "text": "module A\n"
+            }
+          ],
+          "stdin": {
+            "text": ""
+          },
+          "expected": {
+            "exit": 0,
+            "rows": [
+              [
+                "A",
+                "back\\slash.dep",
+                0
+              ]
+            ],
+            "diagnostics": [],
+            "help": false
+          },
+          "platforms": [
+            "posix"
+          ]
+        },
+        {
+          "id": "posix_escaped_read_diagnostic",
+          "group": "filesystem",
+          "args": [
+            "x\\\t\n\r.dep"
+          ],
+          "files": [],
+          "stdin": {
+            "text": ""
+          },
+          "expected": {
+            "exit": 3,
+            "rows": null,
+            "diagnostics": [
+              {
+                "code": "EIO_READ",
+                "path": "x\\\t\n\r.dep"
+              }
+            ],
+            "help": false
+          },
+          "platforms": [
+            "posix"
+          ]
+        },
+        {
+          "id": "posix_escaped_source_diagnostic",
+          "group": "filesystem",
+          "args": [
+            "x\\\t\n\r.dep"
+          ],
+          "files": [
+            {
+              "path": "x\\\t\n\r.dep",
+              "text": "\nwrong\n"
+            }
+          ],
+          "stdin": {
+            "text": ""
+          },
+          "expected": {
+            "exit": 1,
+            "rows": null,
+            "diagnostics": [
+              {
+                "code": "EDEP_FORMAT",
+                "path": "x\\\t\n\r.dep",
+                "line": 2,
+                "column": 1
+              }
+            ],
+            "help": false
+          },
+          "platforms": [
+            "posix"
+          ]
+        }
+      ],
+      "windows_only_scenarios": [
+        {
+          "id": "windows_backslash_separator",
+          "group": "filesystem",
+          "args": [
+            "folder\\leaf.dep"
+          ],
+          "files": [
+            {
+              "path": "folder\\leaf.dep",
+              "text": "module A\n"
+            }
+          ],
+          "stdin": {
+            "text": ""
+          },
+          "expected": {
+            "exit": 0,
+            "rows": [
+              [
+                "A",
+                "folder\\leaf.dep",
+                0
+              ]
+            ],
+            "diagnostics": [],
+            "help": false
+          },
+          "platforms": [
+            "nt"
+          ]
+        }
+      ],
+      "posix_scenario_count": 112,
+      "windows_scenario_count": 107,
+      "posix_native_executions_expected": 336,
+      "windows_native_executions_expected": 321,
+      "posix_normal_debug_release_expected": 224,
+      "windows_normal_debug_release_expected": 214,
+      "posix_cleanup_expected": 112,
+      "windows_cleanup_expected": 107,
+      "scenario_delta_windows_minus_posix": -5,
+      "execution_delta_windows_minus_posix": -15,
+      "windows_receipt_not_applicable_expected": [
+        {
+          "id": "posix_tab_filename",
+          "platforms": [
+            "posix"
+          ],
+          "status": "not_applicable",
+          "passed": null
+        },
+        {
+          "id": "posix_lf_filename",
+          "platforms": [
+            "posix"
+          ],
+          "status": "not_applicable",
+          "passed": null
+        },
+        {
+          "id": "posix_cr_filename",
+          "platforms": [
+            "posix"
+          ],
+          "status": "not_applicable",
+          "passed": null
+        },
+        {
+          "id": "posix_backslash_filename",
+          "platforms": [
+            "posix"
+          ],
+          "status": "not_applicable",
+          "passed": null
+        },
+        {
+          "id": "posix_escaped_read_diagnostic",
+          "platforms": [
+            "posix"
+          ],
+          "status": "not_applicable",
+          "passed": null
+        },
+        {
+          "id": "posix_escaped_source_diagnostic",
+          "platforms": [
+            "posix"
+          ],
+          "status": "not_applicable",
+          "passed": null
+        }
+      ],
+      "posix_receipt_not_applicable_expected": [
+        {
+          "id": "windows_backslash_separator",
+          "platforms": [
+            "nt"
+          ],
+          "status": "not_applicable",
+          "passed": null
+        }
+      ]
+    }
+  ],
+  "count_rule": {
+    "ordinary_modes": 2,
+    "cleanup_variants": 1,
+    "total_multiplier": 3,
+    "source_fields": [
+      "normal_application_executions=2*len(cases)",
+      "cleanup_application_executions=len(cases)"
+    ],
+    "cache_smoke_and_capability_controls_not_added_to_this_application_execution_total": true
+  },
+  "windows_debug_pdb_pending_predicates": [
+    "Each app has Debug cold/unchanged/edited phases with preserved debug_symbols path/bytes/sha256 artifacts.",
+    "Read and SHA-256 every PDB snapshot and match each memo to binary_sha256 + LF + pdb_sha256.",
+    "Cold and unchanged PDB SHA must agree; no assumption that edited PDB SHA changes.",
+    "Cold/unchanged cache key equality and unchanged binary output_identity_before == output_identity_after; comment edit changes cache key.",
+    "All earlier C exports remain byte-identical.",
+    "Only Debug sets cache[].windows_debug_PDB_verified=true; Release/non-Windows false is not an error."
+  ],
+  "actual_windows_pdb_result": "pending-new-run-archive",
+  "product_compilations_executed": 0,
+  "qualification_claimed": false
+}
