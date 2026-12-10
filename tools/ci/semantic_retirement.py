@@ -21,9 +21,41 @@ ROOT = support.ROOT
 FIXTURES = ROOT / "tools/ci/semantic104"
 MANIFEST_SHA256 = "f3ed38a07d21bc6d58f4ee82fe0f7c192548f12cb1ca6e02fa1fbc4bcbaa229a"
 SUPPLEMENT_SHA256 = "17faff96ec443d63b0af14abdf6560ff3a9040d8576c520b6d2fddb637d6b778"
+SOURCE_UNIT_SHA256 = "74d965f0de0478aa5f08190e00e3d5accddaeab386996a9f28c3e24ff312d97f"
 SCHEMA = "yavo-semantic-retirement/1"
 ENV = shared.BASE_ENV
 require = shared.require
+
+
+def source_unit_inputs():
+    path = FIXTURES / "fix-unit104.json"
+    require(support.digest(path) == SOURCE_UNIT_SHA256, "original fix unit vector manifest")
+    spec = importlib.util.spec_from_file_location("semantic_original_fix_units", FIXTURES / "fix_units.py")
+    extractor = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(extractor)
+    manifest = json.loads(path.read_bytes())
+    original = ROOT / extractor.EXCERPT
+    raw = original.read_bytes()
+    require(support.sha(raw) == extractor.EXCERPT_SHA256 and len(raw) == extractor.EXCERPT_END - extractor.EXCERPT_START,
+            "original fix test excerpt bytes")
+    require(manifest["schema"] == "yavo-original-fix-unit-vectors/1" and manifest["candidate_output_used"] is False
+            and manifest["source_commit"] == shared.REVISION and manifest["original_test"] == extractor.ORIGINAL_TEST
+            and manifest["original_file"] == {"path": extractor.ORIGINAL_PATH, "bytes": extractor.EXCERPT_END,
+                "sha256": extractor.ORIGINAL_SHA256}
+            and manifest["excerpt"] == {"path": extractor.EXCERPT, "bytes": len(raw), "sha256": extractor.EXCERPT_SHA256,
+                "start": extractor.EXCERPT_START, "end": extractor.EXCERPT_END}, "original fix unit provenance")
+    vectors = extractor.vectors(raw.decode("utf-8"))
+    require(manifest["vectors"] == vectors and manifest["implementation_modules"] == list(extractor.MODULES),
+            "all eight original edit vectors and actual module closure")
+    require(len(manifest["cases"]) == 1, "single original edit helper program")
+    case = manifest["cases"][0]
+    source = extractor.harness(vectors)
+    require(case == {"id": "fix-unit-edits", "suite": "fix_source_unit", "test": extractor.ORIGINAL_TEST,
+        "kind": "run", "file": "source_units/fix-edits.yv", "bytes": len(source), "sha256": support.sha(source),
+        "expected": {"exit": 0, "stdout": extractor.expected_stdout(vectors), "stderr": "", "build_stderr_empty": True,
+                     "modes": list(shared.NATIVE_MODES), "alloc_check": True}}, "derived direct helper invocation")
+    require((FIXTURES / case["file"]).read_bytes() == source, "frozen harness is derived from original vectors")
+    return manifest
 
 
 def frozen_inputs(bound):
@@ -74,12 +106,17 @@ def frozen_inputs(bound):
         require(source.parent == FIXTURES / "supplemental" and source.stat().st_size == case["bytes"]
                 and support.digest(source) == case["sha256"], "frozen independent place input")
     manifest["supplemental"] = supplement
+    manifest["source_units"] = source_unit_inputs()
     paths = [FIXTURES / "manifest.json", FIXTURES / "extract.py", supplement_path,
              *[FIXTURES / r["file"] for r in supplement["cases"]],
              *[FIXTURES / r["file"] for r in manifest["originals"].values()],
              *[FIXTURES / r["file"] for r in manifest["external"].values()],
              *[FIXTURES / r["file"] for r in manifest["cases"]], p0_native.BACKEND, p0_native.CONTROL,
              ROOT / "compiler/runtime/yavo_rt.h", ROOT / "compiler/toolchain.lock"]
+    paths += [FIXTURES / "fix-unit104.json", FIXTURES / "fix_units.py",
+              ROOT / manifest["source_units"]["excerpt"]["path"],
+              *[FIXTURES / row["file"] for row in manifest["source_units"]["cases"]],
+              *[ROOT / name for name in manifest["source_units"]["implementation_modules"]]]
     paths += [ROOT / "tools/ci" / name for name in (
         "semantic_retirement.py", "semantic_retirement_receipt.py", "p0_native.py", "p0_native_diagnostics.py",
         "runtime_retirement.py", "runtime_retirement_receipt.py", "csv_support.py", "windows_support.py",
@@ -154,29 +191,43 @@ def run_output(case, record, out, err):
 
 
 def copies(manifest):
-    names = ["manifest.json", "extract.py", "place_deref.json",
+    names = ["manifest.json", "extract.py", "place_deref.json", "fix-unit104.json", "fix_units.py",
+             *[r["file"] for r in manifest["source_units"]["cases"]],
              *[r["file"] for r in manifest["supplemental"]["cases"]], *[r["file"] for r in manifest["originals"].values()],
              *[r["file"] for r in manifest["external"].values()],
              *[r["file"] for r in manifest["cases"]]]
     result = {name: FIXTURES / name for name in names}
+    result["source_units/fix.tests.txt"] = ROOT / manifest["source_units"]["excerpt"]["path"]
+    result.update({"source_units/" + Path(name).name: ROOT / name
+                   for name in manifest["source_units"]["implementation_modules"]})
     result.update({p.name: p for p in (p0_native.BACKEND, p0_native.CONTROL, ROOT / "compiler/runtime/yavo_rt.h")})
     return result
 
 
 def all_cases(manifest):
-    return [*manifest["cases"], *manifest["supplemental"]["cases"]]
+    return [*manifest["cases"], *manifest["supplemental"]["cases"], *manifest["source_units"]["cases"]]
+
+
+def case_source(case, inputs):
+    return inputs / case["file"] if case["id"].startswith("fix-unit-") else FIXTURES / case["file"]
 
 
 def counts(report):
-    def subset(name, supplemental=False):
-        return [row for row in report[name] if row["id"].startswith("place-deref-") is supplemental]
+    def subset(name, group="original"):
+        def belongs(row):
+            return "source_units" if row["id"].startswith("fix-unit-") else "supplemental" if row["id"].startswith("place-deref-") else "original"
+        return [row for row in report[name] if belongs(row) == group]
     return {"original_tests": 36, "inputs": 167, "checks": len(subset("checks")), "run_programs": 13,
             "diagnostic_contract_dispositions": sum("disposition" in row for row in report["checks"]),
             "native": sum("execution" in row for row in subset("runs")), "controls": len(report["controls"]),
             "emissions": len(subset("emissions")), "builds": len(subset("runs")),
-            "supplemental": {"inputs": 4, "checks": len(subset("checks", True)), "run_programs": 2,
-                "native": sum("execution" in row for row in subset("runs", True)),
-                "emissions": len(subset("emissions", True)), "builds": len(subset("runs", True))}}
+            "supplemental": {"inputs": 4, "checks": len(subset("checks", "supplemental")), "run_programs": 2,
+                "native": sum("execution" in row for row in subset("runs", "supplemental")),
+                "emissions": len(subset("emissions", "supplemental")), "builds": len(subset("runs", "supplemental"))},
+            "source_units": {"original_tests": 1, "inputs": 1, "assertions": 8, "checks": 0, "run_programs": 1,
+                "native": sum("execution" in row for row in subset("runs", "source_units")),
+                "emissions": len(subset("emissions", "source_units")), "builds": len(subset("runs", "source_units")),
+                "assertion_evaluations": 8 * sum("execution" in row for row in subset("runs", "source_units"))}}
 
 
 def produce(args):
@@ -188,6 +239,7 @@ def produce(args):
               "reference_mode": "frozen-fixtures" if args.selfhost_preflight is None else "development-preflight",
               "work": str(work), "platform": sys.platform, "manifest_sha256": MANIFEST_SHA256,
               "supplemental_manifest_sha256": SUPPLEMENT_SHA256,
+              "source_unit_manifest_sha256": SOURCE_UNIT_SHA256,
               "checks": [], "emissions": [], "runs": [], "controls": [], "control_builds": [],
               "failures": [], "changed_inputs": []}
     def persist():
@@ -220,7 +272,7 @@ def produce(args):
         run_cases = [c for c in all_cases(manifest) if c["kind"] == "run"]
         for role, compiler in producers:
             for case in check_cases:
-                record, out, err = shared.execute([compiler, "check", FIXTURES / case["file"], "--json"],
+                record, out, err = shared.execute([compiler, "check", case_source(case, inputs), "--json"],
                     work / "checks" / role / case["id"], cwd, environment, {**ENV, "PATH": ""}, 30)
                 row = {"frontend": role, "id": case["id"], "command": record, "passed": False}
                 if "disposition" in case:
@@ -260,7 +312,7 @@ def produce(args):
             for case in run_cases:
                 target = work / "emitted" / role / (case["id"] + ".c")
                 target.parent.mkdir(parents=True, exist_ok=True)
-                record, out, err = shared.execute([compiler, "emit-c", FIXTURES / case["file"], "-o", target],
+                record, out, err = shared.execute([compiler, "emit-c", case_source(case, inputs), "-o", target],
                     work / "emissions" / role / case["id"], cwd, environment, {**ENV, "PATH": ""}, 120)
                 row = {"frontend": role, "id": case["id"], "command": record, "passed": False}
                 report["emissions"].append(row)
@@ -280,7 +332,7 @@ def produce(args):
                     (place / "temporary").mkdir()
                     (place / "witness").mkdir()
                     binary, exported = place / ("probe" + driver.EXE), place / "build.c"
-                    argv = [compiler, "build", FIXTURES / case["file"], "-o", binary, "--emit-c", exported]
+                    argv = [compiler, "build", case_source(case, inputs), "-o", binary, "--emit-c", exported]
                     if mode == "release":
                         argv.append("--release")
                     record, out, err = shared.execute(argv, place / "build", cwd, environment,

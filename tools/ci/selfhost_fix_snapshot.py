@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Drive guarded replacement across real, deterministically changed source snapshots."""
 from concurrent.futures import ThreadPoolExecutor
+import argparse
+import json
 import os
 from pathlib import Path
 import stat
@@ -9,6 +11,7 @@ import sys
 import tempfile
 
 import selfhost_driver as driver
+from selfhost_fix_snapshot_evidence import EXCERPT, original_suite, replay_snapshot_evidence
 
 
 FIXTURE = driver.ROOT / "selfhost/tests/fix89/snapshot.yv"
@@ -103,7 +106,31 @@ def suite(compiler, root):
 
 
 def main():
-    for name in sys.argv[1:]:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("compiler", nargs="*")
+    parser.add_argument("--verify-output", type=Path)
+    parser.add_argument("--original-candidate", type=Path)
+    parser.add_argument("--output", type=Path)
+    args = parser.parse_args()
+    if args.verify_output:
+        receipt = json.loads((args.verify_output / "receipt.json").read_bytes())
+        result = replay_snapshot_evidence(receipt)
+        driver.save(args.verify_output / "snapshot-verification.json", result)
+        print(json.dumps(result))
+        return
+    if args.original_candidate:
+        require(args.output is not None, "original candidate needs --output")
+        args.output.mkdir(parents=True, exist_ok=True)
+        binary = args.original_candidate.resolve()
+        work = Path(tempfile.mkdtemp(prefix="attempt-", dir=args.output)).resolve()
+        import csv_support
+        receipt = {"schema": "yavo-selfhost-fix/1", "status": "preliminary_passed", "formal": False,
+                   "producers": {"candidate": csv_support.identity(binary)},
+                   "snapshot_evidence": {"candidate": original_suite(binary, work, "candidate")}}
+        driver.save(args.output / "receipt.json", receipt)
+        print(json.dumps(replay_snapshot_evidence(receipt)))
+        return
+    for name in args.compiler:
         with tempfile.TemporaryDirectory(prefix="yavo-fix-stamp-") as tmp:
             suite(Path(name).resolve(), Path(tmp).resolve())
 

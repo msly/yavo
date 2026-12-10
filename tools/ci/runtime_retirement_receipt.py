@@ -150,8 +150,9 @@ def verify(output, bootstrap_output=None, archive=None, allow_preflight=False):
         generated = work / "emitted" / program["id"] / (role + ".c")
         artifact(row["c"], generated)
         require(generated.stat().st_size > 0, "empty generated C")
+        require(row["source_argument"] == gate.source_argument(source), "frozen source argument spelling")
         out, err = command(row["command"], work / "emissions" / program["id"] / role,
-                           [compiler, "emit-c", source, "-o", generated], work, {**gate.BASE_ENV, "PATH": ""},
+                           gate.emission_arguments(compiler, source, generated), work, {**gate.BASE_ENV, "PATH": ""},
                            0, sys.platform, observed)
         require(out == err == b"", "C emission streams")
         emitted[(program["id"], role)] = generated

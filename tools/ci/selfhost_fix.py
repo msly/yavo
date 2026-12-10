@@ -520,7 +520,9 @@ def main():
 
     active = {"phase": "bind-inputs"}
     try:
-        for path in (Path(__file__), Path(support.__file__), driver.ROOT / "tools/ci/windows_support.py"):
+        for path in (Path(__file__), Path(support.__file__), Path(snapshot.__file__),
+                     driver.ROOT / "tools/ci/selfhost_fix_snapshot_evidence.py",
+                     snapshot.EXCERPT, driver.ROOT / "tools/ci/windows_support.py"):
             driver.bind(bound, path)
         if args.candidate:
             producers = [("candidate", args.candidate.resolve())]
@@ -536,12 +538,19 @@ def main():
             if args.bootstrap_output:
                 with tempfile.TemporaryDirectory(prefix="yavo-fix-stamp-") as tmp:
                     snapshot.suite(binary, Path(tmp).resolve())
+                evidence_root = args.output.resolve() / "snapshot-evidence" / label
+                evidence_root.mkdir(parents=True, exist_ok=True)
+                work = Path(tempfile.mkdtemp(prefix="attempt-", dir=evidence_root))
+                receipt.setdefault("snapshot_evidence", {})[label] = snapshot.original_suite(binary, work, label)
                 receipt.setdefault("checked_replacement", []).append(label)
+                save()
             with tempfile.TemporaryDirectory(prefix="yavo-fix-") as temp:
                 suite(binary, label, Path(temp).resolve(), receipt, save, fixture, active,
                       args.output.resolve() / "resource-evidence" / label)
         active = {"phase": "recheck-inputs"}
         require(all(driver.digest(path) == value for path, value in bound.items()), "bound inputs changed during acceptance")
+        if args.bootstrap_output:
+            receipt["snapshot_verification"] = snapshot.replay_snapshot_evidence(receipt)
         receipt["status"] = "preliminary_passed" if args.candidate else "passed"
     except Exception as error:
         if os.name == "posix":

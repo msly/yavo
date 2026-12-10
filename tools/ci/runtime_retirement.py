@@ -111,6 +111,19 @@ def expected_redirections(scenario):
     return {name: scenario[name + "_error"] for name in ("stdout", "stderr") if scenario[name + "_error"]}
 
 
+def source_argument(source):
+    """Pass the original Rust oracle's forward-slash source spelling to emit-c.
+
+    The compiler preserves this argument in a single-file panic location. A
+    string replacement also handles saved Windows paths in a Linux reader.
+    """
+    return str(source).replace("\\", "/")
+
+
+def emission_arguments(compiler, source, generated):
+    return [compiler, "emit-c", source_argument(source), "-o", generated]
+
+
 def output_matches(scenario, source, record, stdout, stderr):
     wanted = scenario["oracle"]
     require(type(record.get("exit_code")) is int and record["exit_code"] == wanted["exit"]
@@ -124,7 +137,7 @@ def output_matches(scenario, source, record, stdout, stderr):
     else:
         require(stdout == wanted["stdout"].encode("utf-8"), scenario["id"] + " stdout")
         if wanted["kind"] == "exact":
-            expected = wanted["stderr"].replace("{source}", str(source).replace("\\", "/")).encode("utf-8")
+            expected = wanted["stderr"].replace("{source}", source_argument(source)).encode("utf-8")
             require(stderr == expected, scenario["id"] + " stderr")
         else:
             require(wanted["kind"] == "contains" and
@@ -276,9 +289,9 @@ def produce(args):
             for role, compiler in producers:
                 generated = work / "emitted" / program["id"] / (role + ".c")
                 generated.parent.mkdir(parents=True, exist_ok=True)
-                command, out, err = execute([compiler, "emit-c", source, "-o", generated],
+                command, out, err = execute(emission_arguments(compiler, source, generated),
                     work / "emissions" / program["id"] / role, work, environment, {**BASE_ENV, "PATH": ""}, 120)
-                row = {"program": program["id"], "frontend": role, "command": command}
+                row = {"program": program["id"], "frontend": role, "source_argument": source_argument(source), "command": command}
                 report["emissions"].append(row)
                 require(csv_sanitize.completed(command) and not out and not err and generated.is_file(),
                         "Yavo C emission " + program["id"] + "/" + role)

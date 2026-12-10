@@ -53,7 +53,29 @@ python tools/ci/runtime_retirement_receipt.py --bootstrap-output FULL --output R
 
 Use `--sanitizers off` on macOS and Windows.
 
-## Original P0 Debug/Release allocation checking
+### Windows source path spelling
+
+The original `compiler/tests/arena.rs:282` normalizes its expected source path
+with `path.to_string_lossy().replace('\\', "/")`. The source-free runtime gate
+must therefore pass the same absolute source file to `emit-c` with forward
+slashes. The compiler embeds the received argument in single-file panic
+locations. `source_argument` performs only this spelling conversion; the
+producer records the actual argument and the reader requires the exact value,
+including when a Linux reader replays saved Windows paths.
+
+Run [48574033651](https://github.com/msly/yavo/actions/runs/48574033651), head
+`90219f96863bf7380c7b038098112eb8ae2cab6a`, failed
+`foreign-get/stage1/debug/foreign` because its input argument used backslashes.
+The actual 153-byte stderr had SHA-256
+`0e4999c2c7e07860e2bfd9902071fc322bbe1078e6dba213f6c17c53a429fc91`;
+the failed receipt had SHA-256
+`e7a127e3752b71337a80287511a5077fdabeb52f65cecc104dfa3d8489f9c480`.
+[The frozen regression record](../tools/ci/runtime104_windows_path.json)
+retains those bytes as a negative control. No source, `5:13` location, message,
+or original forward-slash stderr expectation changed. This failed run has no
+completed Windows Full environment proof and is not a three-platform pass.
+
+## Original P0 Debug/Release and allocation checking
 
 `tools/sanitizers/oracle/alloc-check-test-source.txt` retains the exact original
 `alloc_check.rs` bytes (SHA-256
@@ -62,12 +84,18 @@ Use `--sanitizers off` on macOS and Windows.
 stdout/stderr expectations, null stdin and original `compiler` working directory.
 All original `.yv` paths are preserved when invoking the ordinary driver.
 
-The matrix contains **50 sources × 2 frontends × 2 modes = 200 ordinary `build`
-commands and 200 executions**, plus 100 standalone C emissions. No P0 panic case
-is counted in this matrix. Original build assertions require a successful exit;
+The normal-run allocation submatrix contains **50 sources × 2 frontends × 2 modes
+= 200 ordinary `build` commands and 200 executions**, plus 100 standalone C
+emissions. Original build assertions require a successful exit;
 compiler warning streams are retained and permitted, including `run_box`'s
 existing return-type warning. Run assertions retain the original zero exit and
 absence of `alloc-check` diagnostics and additionally compare frozen P0 output.
+
+The complete gate also includes 15 panic sources in both frontends and modes:
+60 further builds/executions and 30 C emissions. Its totals are 130 C emissions,
+260 builds and 260 executions, plus 226 diagnostic checks over 113 original
+sources. The frozen complete diagnostic vectors and explicit per-source
+dispositions are documented in [P0_NATIVE_104.md](P0_NATIVE_104.md).
 
 A native transparent wrapper occupies a private locked-toolchain location and
 delegates to the separately identified real Zig. Each call exclusively creates

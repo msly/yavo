@@ -253,6 +253,14 @@ def audit(workflow, manual=None):
             else:
                 require(not matching(seed, script("windows_support_test")), "Windows-only control is scheduled on " + host)
             cli_gates(seed, after)
+            internal_reader = one(seed, script("internal_unit_receipt"))
+            require(after < internal_reader, "internal predicate replay must bind the completed environment")
+            native_uploads = [i for i, step in enumerate(seed) if "actions/upload-artifact@" in step.get("uses", "")
+                              and "compiler/target/ci/" in step.get("artifact_paths", "").splitlines()]
+            require(len(native_uploads) == 1 and internal_reader < native_uploads[0],
+                    "internal predicate replay must precede the complete native archive")
+            require(artifact_contains(jobs["seed"], "compiler/target/ci/internal-units-verification.json", context),
+                    "internal predicate proof is not archived")
             full = ("full_fixture_receipt", "agent_docs", "subset_core", "selfhost_metrics",
                     "selfhost_digest", "selfhost_errors", "selfhost_errors_receipt",
                     "full_applications", "full_application_receipt", "selfhost_cache",
@@ -407,6 +415,21 @@ class FullRoutingTests(unittest.TestCase):
         self.broken("seed", script("core_environment") + " after",
                     lambda step, _: step.update(run=step["run"].replace("--retirement-evidence p0-native", "--wrong-evidence p0-native")),
                     "retirement proof not bound")
+
+    def test_internal_predicate_reader_cannot_be_skipped_early_or_unarchived(self):
+        self.broken("seed", script("internal_unit_receipt"),
+                    lambda step, _: step.update({"if": "false"}), "expected exactly one")
+        def move_before_after(step, steps):
+            steps.remove(step)
+            at = next(i for i, row in enumerate(steps) if script("core_environment") + " after" in row.get("run", ""))
+            steps.insert(at, step)
+        self.broken("seed", script("internal_unit_receipt"), move_before_after, "bind the completed environment")
+        changed = copy.deepcopy(self.workflow)
+        for step in changed["jobs"]["seed"]["steps"]:
+            if "actions/upload-artifact@" in step.get("uses", ""):
+                step["artifact_paths"] += "\n!compiler/target/ci/internal-units-verification.json\n"
+        with self.assertRaisesRegex(ValueError, "proof is not archived"):
+            audit(changed)
 
     def test_expression_reader_fails_closed(self):
         with self.assertRaises(ValueError):

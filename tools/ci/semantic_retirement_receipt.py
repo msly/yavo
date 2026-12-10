@@ -19,7 +19,9 @@ require = evidence.require
 artifact = evidence.artifact
 COUNTS = {"original_tests": 36, "inputs": 167, "checks": 308, "run_programs": 13,
           "diagnostic_contract_dispositions": 4, "native": 52, "controls": 6, "emissions": 26, "builds": 52,
-          "supplemental": {"inputs": 4, "checks": 4, "run_programs": 2, "native": 8, "emissions": 4, "builds": 8}}
+          "supplemental": {"inputs": 4, "checks": 4, "run_programs": 2, "native": 8, "emissions": 4, "builds": 8},
+          "source_units": {"original_tests": 1, "inputs": 1, "assertions": 8, "checks": 0, "run_programs": 1,
+                           "native": 4, "emissions": 2, "builds": 4, "assertion_evaluations": 32}}
 
 
 def verify(output, bootstrap_output=None, archive=None, allow_preflight=False):
@@ -28,7 +30,8 @@ def verify(output, bootstrap_output=None, archive=None, allow_preflight=False):
     report = json.loads(raw)
     require(report["schema"] == gate.SCHEMA and report["status"] == "passed"
             and report["manifest_sha256"] == gate.MANIFEST_SHA256
-            and report["supplemental_manifest_sha256"] == gate.SUPPLEMENT_SHA256 and report["platform"] == sys.platform
+            and report["supplemental_manifest_sha256"] == gate.SUPPLEMENT_SHA256
+            and report["source_unit_manifest_sha256"] == gate.SOURCE_UNIT_SHA256 and report["platform"] == sys.platform
             and report["failures"] == report["changed_inputs"] == [], "semantic successful original contract")
     formal = report.get("formal") is True
     require(formal or allow_preflight, "development preflight cannot qualify semantic retirement")
@@ -71,7 +74,7 @@ def verify(output, bootstrap_output=None, archive=None, allow_preflight=False):
             [(role, case["id"]) for role, _, case in expected_checks], "complete 308 original and four supplemental checks")
     for row, (role, compiler, case) in zip(report["checks"], expected_checks):
         out, err = command(row["command"], work / "checks" / role / case["id"],
-                           [compiler, "check", gate.FIXTURES / case["file"], "--json"],
+                           [compiler, "check", gate.case_source(case, inputs), "--json"],
                            {**gate.ENV, "PATH": ""}, gate.check_contract(case)["exit"])
         require(row["passed"] is True, "semantic check summary")
         require(row.get("disposition") == case.get("disposition"), "explicit diagnostic-contract disposition")
@@ -107,7 +110,7 @@ def verify(output, bootstrap_output=None, archive=None, allow_preflight=False):
         target = work / "emitted" / role / (case["id"] + ".c")
         artifact(row["c"], target)
         out, err = command(row["command"], work / "emissions" / role / case["id"],
-                           [compiler, "emit-c", gate.FIXTURES / case["file"], "-o", target],
+                           [compiler, "emit-c", gate.case_source(case, inputs), "-o", target],
                            {**gate.ENV, "PATH": ""}, timeout=120)
         require(row["passed"] is True and out == err == b"" and target.stat().st_size > 0, "semantic C emission")
         emitted[(role, case["id"])] = target
@@ -122,7 +125,7 @@ def verify(output, bootstrap_output=None, archive=None, allow_preflight=False):
         artifact(row["binary"], binary)
         artifact(row["c"], exported)
         require(exported.read_bytes() == emitted[(role, case["id"])].read_bytes(), "ordinary semantic C output")
-        argv = [compiler, "build", gate.FIXTURES / case["file"], "-o", binary, "--emit-c", exported]
+        argv = [compiler, "build", gate.case_source(case, inputs), "-o", binary, "--emit-c", exported]
         if mode == "release":
             argv.append("--release")
         out, err = command(row["build"], place / "build", argv, p0_native.build_environment(work, place, zig), timeout=180)
@@ -147,6 +150,7 @@ def verify(output, bootstrap_output=None, archive=None, allow_preflight=False):
             "reference_mode": report["reference_mode"],
             "receipt_sha256": support.sha(raw), "bootstrap_receipt_sha256": upstream["receipt_sha256"] if upstream else None,
             "manifest_sha256": gate.MANIFEST_SHA256, "supplemental_manifest_sha256": gate.SUPPLEMENT_SHA256,
+            "source_unit_manifest_sha256": gate.SOURCE_UNIT_SHA256,
             "counts": COUNTS, "raw_commands": len(observed), "package": package}
 
 

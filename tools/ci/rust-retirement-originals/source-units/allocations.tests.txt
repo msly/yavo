@@ -1,0 +1,13 @@
+#[cfg(test)]
+mod tests {
+    use super::Effect;
+
+    #[test]
+    fn known_allocation_keeps_unknown_evidence() {
+        let combined = Effect::MAY.join(Effect::UNKNOWN);
+        assert_eq!(combined.status(), "may_alloc");
+        assert!(combined.unknown);
+        assert_eq!(Effect::NONE.join(Effect::UNKNOWN).status(), "unknown");
+        assert_eq!(Effect::NONE.join(Effect::NONE).status(), "no_alloc");
+    }
+}

@@ -24,6 +24,8 @@ FIXTURES = ROOT / "selfhost/tests/execution104"
 FREEZE_SHA256 = "bacee563791678d91557845444ad59ba5daa71e30fab25cc21375f53efc46d45"
 CACHE_FIXTURE = ROOT / "tools/ci/execution104_cache.json"
 CACHE_FIXTURE_SHA256 = "409b5e77cd37d5b963b396e8f7cae275d3221bdd66315bc68b678706d020f940"
+PROCESS_TESTS = ROOT / "tools/ci/rust-retirement-originals/source-units/process.tests.txt"
+PROCESS_TESTS_SHA256 = "a159443d2a9bb10b804b848c53089ce0417b9766e62c66e907c436adffc0e420"
 EXE = ".exe" if os.name == "nt" else ""
 SCHEMA = "yavo-execution-retirement/1"
 DEFAULT = ROOT / "compiler/target/ci/execution-retirement"
@@ -33,6 +35,50 @@ REMOVE_ENV = ("YAVO_CC", "YAVO_ALLOC_CHECK", "YAVO_CACHE_DIR", "YAVO_CACHE_TRACE
               "LD_PRELOAD", "LD_LIBRARY_PATH", "CFLAGS", "CPPFLAGS", "LDFLAGS",
               "CPATH", "C_INCLUDE_PATH", "CPLUS_INCLUDE_PATH")
 
+# Observable payloads/deadlines from 82ed325 compiler/src/process.rs. The Rust
+# libtest stdout prefix is absent; the production executor captures files.
+PROCESS_FIXTURE = b'''from pathlib import Path
+import os
+import subprocess
+import sys
+import threading
+import time
+
+def emit(fd, payload):
+    while payload:
+        count = os.write(fd, payload)
+        if count <= 0:
+            raise OSError("write made no progress")
+        payload = payload[count:]
+
+mode = sys.argv[1]
+if mode == "dual":
+    errors = []
+    def stdout():
+        try:
+            emit(1, b"X" * 1048576)
+        except BaseException as error:
+            errors.append(error)
+    writer = threading.Thread(target=stdout)
+    writer.start()
+    emit(2, b"Y" * 1048576)
+    writer.join()
+    if errors:
+        raise errors[0]
+elif mode == "parent":
+    marker = Path(sys.argv[2])
+    subprocess.Popen([sys.executable, __file__, "child", str(marker)])
+    while not marker.is_file():
+        time.sleep(0.001)
+elif mode == "child":
+    emit(1, b"child ready\\n")
+    # Publish readiness only after the complete stdout write succeeded.
+    Path(sys.argv[2]).write_text(str(os.getpid()) + "\\n", encoding="ascii")
+    time.sleep(30)
+else:
+    raise ValueError("unknown fixture")
+'''
+
 
 def require(condition, detail):
     if not condition:
@@ -40,6 +86,9 @@ def require(condition, detail):
 
 
 def frozen_inputs(bound):
+    require(support.digest(PROCESS_TESTS) == PROCESS_TESTS_SHA256
+            and PROCESS_TESTS.stat().st_size == 4588, "original process unit-test module changed")
+    driver.bind(bound, PROCESS_TESTS)
     freeze_path = FIXTURES / "freeze.json"
     require(support.digest(freeze_path) == FREEZE_SHA256, "frozen input inventory changed")
     freeze = json.loads(freeze_path.read_bytes())
@@ -320,11 +369,15 @@ def exercise(ops, stages, zig, python, version, freeze, original):
     for name in ("execution_retirement.py", "execution_retirement_receipt.py", "csv_support.py", "windows_support.py"):
         ops.file("inputs/runner/" + name, (ROOT / "tools/ci" / name).read_bytes())
     probe = fixed / "harness_probe.py"
+    process_probe = ops.file("inputs/process-unit-fixture.py", PROCESS_FIXTURE)
+    ops.file("inputs/process-original-tests.txt", PROCESS_TESTS.read_bytes())
     expectations = original["expectations"]
     h = expectations["harness"]
     ops.command("harness-large", [python, probe, "large"], {
         "exit": 0, "stdout_repeat": [h["stdout_byte"], h["each_stream_bytes"]],
         "stderr_repeat": [h["stderr_byte"], h["each_stream_bytes"]]}, timeout=5)
+    ops.command("harness-original-dual", [python, process_probe, "dual"], {
+        "exit": 0, "stdout_repeat": ["X", 1048576], "stderr_repeat": ["Y", 1048576]}, timeout=10)
     ops.command("harness-deadline", [python, probe, "sleep"], {
         "exit": "nonzero", "timed_out": True, "stdout": "", "stderr": "",
         "maximum_elapsed_seconds": h["maximum_elapsed_seconds"]}, timeout=h["deadline_seconds"])
@@ -378,6 +431,17 @@ def exercise(ops, stages, zig, python, version, freeze, original):
         ops.command("harness-original-parent-exit", ["/bin/sh", "-c", "sleep 5 & printf '%s\\n' \"$!\"; exit 0"], {
             "exit": 0, "timed_out": True, "orphan": True, "descendants": 1,
             "stderr": "", "maximum_elapsed_seconds": 3}, timeout=h["posix_parent_exit_deadline_seconds"])
+        ready = work / "original-pipe-holder.pid"
+        record, _, _ = ops.command("harness-original-pipe-holder", [python, process_probe, "parent", ready], {
+            "exit": 0, "timed_out": True, "orphan": True, "descendants": 1,
+            "stdout": "child ready\n", "stderr": "", "maximum_elapsed_seconds": 3}, timeout=0.5)
+        child = int(ready.read_text(encoding="ascii").strip())
+        require(child > 0 and child != record["process_tree"]["group_id"]
+                and child in [x["pid"] for x in record["process_tree"]["before_cleanup"]],
+                "original child-ready identity was not observed before cleanup")
+        ops.artifact("original-pipe-holder.pid", ready)
+        ops.stable("harness-original-pipe-holder", [work / "commands/harness-original-pipe-holder" / (s + ".bin")
+                                                    for s in ("stdout", "stderr")])
 
     def build(label, source, mode="debug", extra=()):
         binary = work / "programs" / (label + EXE)

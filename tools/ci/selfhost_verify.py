@@ -22,6 +22,281 @@ def digest(data):
     return "sha256:" + hashlib.sha256(data).hexdigest()
 
 
+CAPTURE_LIMIT = 4 * 1024 * 1024
+CAPTURE_PAYLOAD = CAPTURE_LIMIT + 65536
+PROCESS_TESTS_SHA256 = "a159443d2a9bb10b804b848c53089ce0417b9766e62c66e907c436adffc0e420"
+CAPTURE_HELPER = rb'''#include <stdio.h>
+#include <string.h>
+#ifdef _WIN32
+#include <windows.h>
+#include <io.h>
+#include <fcntl.h>
+#else
+#include <pthread.h>
+#endif
+static int emit(FILE *stream, int byte) {
+    unsigned char block[65536];
+    memset(block, byte, sizeof block);
+    for (int i = 0; i < 65; ++i)
+        if (fwrite(block, 1, sizeof block, stream) != sizeof block) return 71;
+    return fflush(stream) == 0 ? 0 : 72;
+}
+static int stdout_result;
+#ifdef _WIN32
+static DWORD WINAPI stdout_writer(LPVOID ignored) {
+#else
+static void *stdout_writer(void *ignored) {
+#endif
+    (void)ignored;
+    stdout_result = emit(stdout, 'X');
+    return 0;
+}
+int main(int argc, char **argv) {
+#ifdef _WIN32
+    if (_setmode(_fileno(stdout), _O_BINARY) == -1 ||
+        _setmode(_fileno(stderr), _O_BINARY) == -1) return 73;
+#endif
+    if (argc != 2) return 74;
+    if (!strcmp(argv[1], "stderr-only")) return emit(stderr, 'Y');
+    if (strcmp(argv[1], "both")) return 75;
+#ifdef _WIN32
+    HANDLE writer = CreateThread(NULL, 0, stdout_writer, NULL, 0, NULL);
+    if (!writer) return 76;
+    int result = emit(stderr, 'Y');
+    DWORD waited = WaitForSingleObject(writer, INFINITE);
+    CloseHandle(writer);
+    if (waited != WAIT_OBJECT_0) return 77;
+#else
+    pthread_t writer;
+    if (pthread_create(&writer, NULL, stdout_writer, NULL)) return 76;
+    int result = emit(stderr, 'Y');
+    if (pthread_join(writer, NULL)) return 77;
+#endif
+    return result ? result : stdout_result;
+}
+'''
+
+
+def capture_limit_evidence(checks, report, streams, wanted):
+    """Pure recorded-result judge, also usable by the archive reader."""
+    require(set(streams) == set(wanted) == {"stdout", "stderr"}, "capture stream inventory")
+    require(report["schema"] == "yavo-verify/1" and report["overall"] == "failed"
+            and type(report["exit_code"]) is int and report["exit_code"] == 1,
+            "overflow must fail the product verification")
+    require(type(report["policy"]["timeout_ms"]) is int
+            and report["policy"]["timeout_ms"] == 10000, "original independent ten-second runtime deadline")
+    require(all(checks[key]["status"] == "passed" for key in ("front_end", "toolchain", "build")),
+            "overflow fixture must be built by real product verification")
+    test = checks["tests"]
+    require(test["status"] == "failed" and type(test["exit_code"]) is int and test["exit_code"] == 0
+            and test["timed_out"] is False and test["signal"] is None and test["success"] is True,
+            "successful application overflow, not a panic, signal, or timeout")
+    require(test["artifact"] == checks["build"]["artifact"] and test["artifact_unchanged"] is True,
+            "overflow ran the actual unchanged product artifact")
+    require(type(test["capture_limit_bytes"]) is int and test["capture_limit_bytes"] == CAPTURE_LIMIT,
+            "original four-MiB retained preview limit")
+    for name, payload in wanted.items():
+        truncated = len(payload) > CAPTURE_LIMIT
+        require(streams[name] == payload, "complete original raw " + name + " payload")
+        require(test[name] == payload[:CAPTURE_LIMIT].decode("ascii"),
+                "exact retained " + name + " preview")
+        require(test[name + "_truncated"] is truncated and test[name + "_valid_utf8"] is True,
+                "exact " + name + " truncation/encoding classification")
+        require(type(test[name + "_bytes"]) is int and test[name + "_bytes"] == len(payload)
+                and test[name + "_sha256"] == digest(payload), "full-stream " + name + " count and SHA")
+        require(test[name + "_matches"] is (None if truncated else True),
+                "truncated " + name + " prefix cannot satisfy an expectation")
+
+
+def capture_limit_source(helper, mode):
+    require(mode in ("stderr-only", "both"), "capture fixture mode")
+    return ("use std/{process, os}\nfn main() {\n"
+            "    let args: Vec[String] = [" + json.dumps(mode) + ".toString()]\n"
+            "    let status = process.run(" + json.dumps(str(helper), ensure_ascii=False) +
+            ", args, false) catch _ { os.exit(1) }\n    os.exit(status)\n}\n").encode("utf-8")
+
+
+def replay_capture_limit_controls(receipt, read_bytes=None):
+    """Re-read product evidence without executing native or archived code.
+
+    Archive readers supply a path-to-original-bytes callback. All expected
+    payloads, helper source, arguments and report assertions remain local code.
+    """
+    read_bytes = read_bytes or (lambda path: Path(path).read_bytes())
+    normal = lambda path: str(path).replace("\\", "/")
+
+    def read(item):
+        data = read_bytes(item["path"])
+        require(type(item["bytes"]) is int and item["bytes"] == len(data)
+                and item["sha256"] == hashlib.sha256(data).hexdigest(), "capture artifact identity")
+        return data
+
+    def command(record, code, argv, cwd, seconds):
+        raw_path = normal(record["stdout"]["path"]).rsplit("/", 1)[0] + "/command.json"
+        require(json.loads(read_bytes(raw_path)) == record, "capture raw command mirror")
+        require(record["argv"] == [str(x) for x in argv] and normal(record["cwd"]) == normal(cwd)
+                and record["timeout_seconds"] == seconds and type(record["exit_code"]) is int
+                and record["exit_code"] == code and record["timed_out"] is False
+                and record["launch_error"] is None and record["stdin"] == {"kind": "devnull"},
+                "capture raw invocation and completion")
+        tree = record["process_tree"]
+        require(tree["complete"] is True, "capture command group completion")
+        if tree["kind"] == "posix-session-process-group":
+            require(tree["leader_pid_reserved_until_cleanup"] is True
+                    and all(x["state"][:1] in ("Z", "X") for x in tree["after_cleanup"]),
+                    "capture command retained POSIX group")
+        else:
+            require(tree["kind"] == "win32-job" and tree["created_suspended"] is True
+                    and tree["attached_before_resume"] is True and tree["breakaway_allowed"] is False
+                    and tree["kill_on_job_close"] is True and tree["after_cleanup"]["active_processes"] == 0,
+                    "capture command retained Windows Job")
+        return read(record["stdout"]), read(record["stderr"])
+
+    controls = receipt["capture_limit_controls"]
+    require(set(controls) == set(receipt["producers"]), "capture frontend inventory")
+    outcomes = []
+    for role, item in controls.items():
+        require(item["historical_revision"] == "82ed3252026e240abb584697727308b5bb95c954"
+                and item["historical_source"] == "compiler/src/process.rs"
+                and item["payload_bytes"] == CAPTURE_PAYLOAD and item["preview_limit_bytes"] == CAPTURE_LIMIT
+                and item["stdout_prefix"] == "", "capture original contract")
+        require(hashlib.sha256(read(item["historical_tests"])).hexdigest() == PROCESS_TESTS_SHA256,
+                "capture original test excerpt")
+        require(read(item["source"]) == CAPTURE_HELPER, "capture native helper source")
+        helper = read(item["binary"])
+        windows = helper.startswith(b"MZ")
+        flags = [] if windows else ["-pthread"]
+        directory = normal(item["source"]["path"]).rsplit("/", 1)[0]
+        zig = receipt.get("bootstrap", {}).get("zig", {}).get("path", item["build"]["argv"][0])
+        out, err = command(item["build"], 0, [zig, "cc", "-std=c17", "-O2", *flags,
+                            item["source"]["path"], "-o", item["binary"]["path"]], directory, 300)
+        require(out == err == b"", "capture native helper build streams")
+        require([(r["mode"], r["case"]) for r in item["runs"]] ==
+                [("stderr-only", "truncated-stderr"), ("both", "truncated-both")], "capture scenario inventory")
+        producer = receipt["producers"][role]
+        for run in item["runs"]:
+            mode = run["mode"]
+            wanted = {"stdout": b"X" * CAPTURE_PAYLOAD if mode == "both" else b"",
+                      "stderr": b"Y" * CAPTURE_PAYLOAD}
+            require(run["passed"] is True and run["helper_args"] == [mode]
+                    and read(run["source"]) == capture_limit_source(item["binary"]["path"], mode),
+                    "actual product wrapper source and helper arguments")
+            project = normal(run["source"]["path"]).rsplit("/", 1)[0]
+            for name in wanted:
+                require(read(run["expected_files"][name]) == wanted[name][:CAPTURE_LIMIT],
+                        "capture expected prefix file")
+            args = [producer["path"], "verify", run["source"]["path"], "--output-dir", project + "/reports",
+                    "--expect-stdout", run["expected_files"]["stdout"]["path"],
+                    "--expect-stderr", run["expected_files"]["stderr"]["path"], "--timeout-ms", "10000", "--json"]
+            # Native Windows serialization may use backslashes in output-dir.
+            require([normal(x) for x in run["command"]["argv"]] == [normal(x) for x in args],
+                    "actual product verify argument sequence")
+            out, err = command(run["command"], 1, run["command"]["argv"], project, 900)
+            require(err == b"" and out == read(run["report"]), "capture actual persisted JSON")
+            report = json.loads(out)
+            require(report["compiler"]["executable_sha256"] == "sha256:" + producer["sha256"]
+                    and report["inputs"]["source"] == "sha256:" + run["source"]["sha256"],
+                    "capture actual producer and source binding")
+            checks = {check["id"]: check for check in report["checks"]}
+            require(len(checks) == len(report["checks"]) == 8, "capture check inventory")
+            streams = {name: read(run["streams"][name]) for name in wanted}
+            capture_limit_evidence(checks, report, streams, wanted)
+            product = normal(report["artifact_dir"])
+            required = {"source.yv", "main.c", "yavo_rt.h", "report.json", "tests.stdout", "tests.stderr",
+                        "program.exe" if windows else "program"}
+            require(required <= set(run["products"]), "capture product file inventory")
+            for relative, artifact in run["products"].items():
+                require(relative and not relative.startswith("/") and ".." not in relative.split("/")
+                        and normal(artifact["path"]) == product + "/" + relative, "capture product path")
+                read(artifact)
+            require(read(run["products"]["source.yv"]) == read(run["source"])
+                    and "sha256:" + run["products"]["main.c"]["sha256"] ==
+                    report["dependencies"]["generated_c_sha256"]
+                    and "sha256:" + run["products"]["program.exe" if windows else "program"]["sha256"] ==
+                    checks["tests"]["artifact"], "actual generated C and runtime binary identities")
+            rows = [r for r in receipt["raw_commands"] if r["producer"] == role and r["case"] == run["case"]]
+            require(len(rows) == 1 and rows[0]["command"] == run["command"], "capture raw command inventory")
+            outcomes.append({"producer": role, "case": run["case"], "passed": True})
+    return {"schema": "yavo-process-capture-verification/1", "status": "passed", "cases": outcomes}
+
+
+def capture_limit_controls(binary, label, zig, evidence_dir, receipt, save, environment):
+    """Retain both original oversized streams through the real verify CLI."""
+    directory = Path(tempfile.mkdtemp(prefix="process-capture-", dir=evidence_dir))
+    original = (driver.ROOT / "tools/ci/rust-retirement-originals/source-units/process.tests.txt").read_bytes()
+    require(hashlib.sha256(original).hexdigest() == PROCESS_TESTS_SHA256 and len(original) == 4588,
+            "original process unit-test module identity")
+    original_path = directory / "process-original-tests.txt"
+    original_path.write_bytes(original)
+    source, helper = directory / "streams.c", directory / ("streams" + driver.EXE)
+    source.write_bytes(CAPTURE_HELPER)
+    env = {"YAVO_HOME": environment["YAVO_HOME"], "LC_ALL": "C",
+           "ZIG_GLOBAL_CACHE_DIR": str(directory / "empty-caches/global"),
+           "ZIG_LOCAL_CACHE_DIR": str(directory / "empty-caches/local")}
+    flags = ["-pthread"] if os.name == "posix" else []
+    built, out, err = support.execute([zig, "cc", "-std=c17", "-O2", *flags, source, "-o", helper],
+                                      directory / "fixture-build", directory, environment, env, 300)
+    item = {"historical_revision": "82ed3252026e240abb584697727308b5bb95c954",
+            "historical_source": "compiler/src/process.rs", "payload_bytes": CAPTURE_PAYLOAD,
+            "preview_limit_bytes": CAPTURE_LIMIT, "stdout_prefix": "",
+            "transport": "product process.runWith regular files; bounded pipe-reader memory is historical",
+            "source": support.identity(source), "build": built, "runs": []}
+    item["historical_tests"] = support.identity(original_path)
+    receipt.setdefault("capture_limit_controls", {})[label] = item
+    save()
+    require(type(built["exit_code"]) is int and built["exit_code"] == 0
+            and built["timed_out"] is False and built["launch_error"] is None
+            and out == err == b"", "actual concurrent native capture fixture build")
+    item["binary"] = support.identity(helper)
+    for mode, case in (("stderr-only", "truncated-stderr"), ("both", "truncated-both")):
+        project = directory / case
+        project.mkdir()
+        entry = project / "main.yv"
+        entry.write_bytes(capture_limit_source(helper, mode))
+        wanted = {"stdout": b"X" * CAPTURE_PAYLOAD if mode == "both" else b"",
+                  "stderr": b"Y" * CAPTURE_PAYLOAD}
+        expected = {}
+        for stream, payload in wanted.items():
+            path = project / ("expected-" + stream + ".bin")
+            path.write_bytes(payload[:CAPTURE_LIMIT])
+            expected[stream] = support.identity(path)
+        args = [binary, "verify", entry, "--output-dir", project / "reports",
+                "--expect-stdout", expected["stdout"]["path"], "--expect-stderr", expected["stderr"]["path"],
+                "--timeout-ms", "10000", "--json"]
+        command, out, err = support.execute(args, project / "command", project, environment, env, 900)
+        receipt.setdefault("raw_commands", []).append({"producer": label, "case": case, "command": command,
+                                                      "environment_removed_before_overrides": ["YAVO_CC"]})
+        run = {"case": case, "mode": mode, "source": support.identity(entry), "helper_args": [mode],
+               "expected_files": expected, "command": command, "passed": False}
+        item["runs"].append(run)
+        save()
+        require(type(command["exit_code"]) is int and command["exit_code"] == 1
+                and command["timed_out"] is False and command["launch_error"] is None and err == b"",
+                "actual product capture verification completion")
+        report = json.loads(out)
+        report_file = Path(report["report_path"])
+        product = Path(report["artifact_dir"])
+        require(report_file.resolve().is_relative_to(project / "reports") and report_file.read_bytes() == out
+                and product.resolve().is_relative_to(project / "reports"), "persisted product capture report")
+        require(report["inputs"]["source"] == digest(entry.read_bytes())
+                and report["inputs"]["expected_stdout"] == "sha256:" + expected["stdout"]["sha256"]
+                and report["inputs"]["expected_stderr"] == "sha256:" + expected["stderr"]["sha256"],
+                "product capture source and assertion input identities")
+        checks = {check["id"]: check for check in report["checks"]}
+        require(len(checks) == len(report["checks"]) == 8, "product capture check inventory")
+        artifact(checks["build"])
+        streams = {name: (product / ("tests." + name)).read_bytes() for name in wanted}
+        capture_limit_evidence(checks, report, streams, wanted)
+        run.update(report=support.identity(report_file),
+                   streams={name: support.identity(product / ("tests." + name)) for name in wanted},
+                   products={p.relative_to(product).as_posix(): support.identity(p)
+                             for p in sorted(product.rglob("*")) if p.is_file()},
+                   passed=True)
+        receipt["cases"].append({"producer": label, "case": case, "passed": True})
+        save()
+        print(f"{label}/{case}: passed", flush=True)
+
+
 def artifact(check):
     raw = Path(check["artifact_path"]).read_bytes()
     require(digest(raw) == check["artifact"], "artifact hash differs for " + check["artifact_path"])
@@ -437,6 +712,7 @@ def suite(binary, label, root, zig, receipt, save, evidence_dir=None):
     require(test["stdout_truncated"] and test["stdout_matches"] is None, "truncated prefix accepted")
     require(test["stdout_bytes"] == 4097 * 1024 and test["stdout_sha256"] == digest(b"x" * (4097 * 1024)), "full stream hash")
     record("truncated-output")
+    capture_limit_controls(binary, label, zig, evidence_dir, receipt, save, clean)
 
 
 def main():
@@ -470,6 +746,7 @@ def main():
             with tempfile.TemporaryDirectory(prefix="yv-v88-") as temp:
                 suite(binary, label, Path(temp).resolve(), zig, receipt, save, args.output / label)
         require(all(driver.digest(path) == sha for path, sha in bound.items()), "bootstrap inputs changed")
+        receipt["capture_limit_replay"] = replay_capture_limit_controls(receipt)
         receipt["status"] = "preliminary_passed" if args.candidate else "passed"
     except Exception as error:
         receipt.update(status="failed", error=repr(error))

@@ -1,0 +1,35 @@
+use std/os
+use fix_edits
+
+fn proposal(edits: Vec[fix_edits.RepairEdit]) -> fix_edits.RepairProposal {
+    var copied: Vec[fix_edits.RepairEdit] = []
+    for e in edits { copied.push(fix_edits.edit(e.start, e.end, e.replacement)) }
+    return fix_edits.RepairProposal{code: "unit".toString(), start: 0, id: "unit".toString(),
+        title: "original unit".toString(), automatic: false, impact: "original unit".toString(),
+        preconditions: ["original byte vector".toString()], edits: copied}
+}
+
+fn accepted(source: str, edits: Vec[fix_edits.RepairEdit], expected: str, index: int) {
+    let result = fix_edits.apply(source, [proposal(edits)]) catch _ { os.exit(11) }
+    if result != expected { os.exit(12) }
+    println("ok:${index}")
+}
+
+fn rejected(source: str, edits: Vec[fix_edits.RepairEdit], index: int) {
+    let _result = fix_edits.apply(source, [proposal(edits)]) catch _ {
+        println("err:${index}")
+        return
+    }
+    os.exit(13)
+}
+
+fn main() {
+    accepted("甲abc", [fix_edits.edit(3, 4, "A"), fix_edits.edit(6, 6, "!")], "甲Abc!", 0)
+    accepted("abc", [fix_edits.edit(0, 1, "A"), fix_edits.edit(0, 1, "A")], "Abc", 1)
+    rejected("甲abc", [fix_edits.edit(1, 3, "x")], 2)
+    rejected("abc", [fix_edits.edit(2, 1, "x")], 3)
+    rejected("abc", [fix_edits.edit(0, 4, "x")], 4)
+    rejected("abc", [fix_edits.edit(0, 2, "x"), fix_edits.edit(1, 3, "y")], 5)
+    rejected("abc", [fix_edits.edit(0, 0, "x"), fix_edits.edit(0, 0, "y")], 6)
+    rejected("abc", [fix_edits.edit(0, 0, "x"), fix_edits.edit(0, 1, "y")], 7)
+}

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import copy
 import json
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 import tempfile
 import unittest
 from unittest import mock
@@ -97,6 +97,42 @@ class RuntimeRetirementTests(unittest.TestCase):
             for altered in (expected.replace(b":5:13:", b":5:14:"), expected.replace(b"/frozen/", b"/other/")):
                 with self.assertRaises(ValueError):
                     gate.output_matches(scenario, source, self.record(101), b"", altered)
+
+    def test_windows_source_argument_retains_original_forward_slash_oracle(self):
+        for method in ("get", "getCopy", "getMut", "remove", "has"):
+            source = PureWindowsPath("D:/a/yavo/inputs/foreign_" + method + ".yv")
+            spelling = "D:/a/yavo/inputs/foreign_" + method + ".yv"
+            self.assertEqual(gate.source_argument(source), spelling)
+            args = gate.emission_arguments("compiler.exe", source, "out.c")
+            self.assertEqual(args, ["compiler.exe", "emit-c", spelling, "-o", "out.c"])
+            scenario = self.by_id["foreign-" + method]["scenarios"][0]
+            expected = scenario["oracle"]["stderr"].replace("{source}", spelling).encode()
+            self.assertTrue(gate.output_matches(scenario, source, self.record(101), b"", expected))
+            for altered in (expected.replace(b":5:13:", b":5:14:"),
+                            expected.replace(b"D:/a/yavo/", b"D:/other/"),
+                            expected.replace(spelling.encode(), str(source).encode())):
+                with self.assertRaises(ValueError):
+                    gate.output_matches(scenario, source, self.record(101), b"", altered)
+
+    def test_archived_windows_failure_is_not_reinterpreted_as_a_pass(self):
+        path = Path(__file__).with_name("runtime104_windows_path.json")
+        self.assertEqual(support.digest(path), "3bbcc6508d11174a3d63be342106933c65abf1474de26ee4e9adb42e15c23263")
+        archived = json.loads(path.read_bytes())
+        stderr = bytes.fromhex(archived["stderr_hex"])
+        self.assertEqual(len(stderr), archived["stderr_bytes"])
+        self.assertEqual(support.sha(stderr), archived["stderr_sha256"])
+        self.assertEqual(len(stderr), 153)
+        self.assertEqual(archived["exit_code"], 101)
+        scenario = self.by_id["foreign-get"]["scenarios"][0]
+        with self.assertRaisesRegex(ValueError, "foreign stderr"):
+            gate.output_matches(scenario, archived["original_source_argument"], self.record(101), b"", stderr)
+
+    def test_windows_spelling_is_portable_to_a_posix_archive_reader(self):
+        source = "D:\\a\\yavo\\inputs\\foreign_get.yv"
+        expected = "D:/a/yavo/inputs/foreign_get.yv"
+        for saved in (source, Path(source), PureWindowsPath(source)):
+            self.assertEqual(gate.source_argument(saved), expected)
+            self.assertEqual(gate.emission_arguments("compiler", saved, "out.c")[2], expected)
 
     def test_direct_write_failure_keeps_original_all_predicates(self):
         scenario = self.by_id["direct-stdout"]["scenarios"][0]

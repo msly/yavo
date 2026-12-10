@@ -2,6 +2,7 @@
 """Execution regressions and receipt-tampering controls; no Rust or toolchain needed."""
 import copy
 import errno
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -15,6 +16,7 @@ from unittest import mock
 sys.dont_write_bytecode = True
 import csv_support as support
 import execution_retirement as gate
+import selfhost_verify
 from execution_retirement_receipt import Replay
 
 
@@ -35,6 +37,81 @@ class ExecutionContract(unittest.TestCase):
         record, out, err = self.execute("large", "import os; os.write(1,b'O'*2097152); os.write(2,b'E'*2097152)")
         self.assertEqual((record["exit_code"], out, err), (0, b"O" * 2097152, b"E" * 2097152))
         gate.check_tree(record)
+
+    def test_original_concurrent_streams_preserve_complete_hashes(self):
+        report = {"commands": [], "artifacts": {}, "stability": {}, "environment_overrides": {}}
+        live = gate.Live(self.root, report, {}, os.environ)
+        probe = live.file("original-process.py", gate.PROCESS_FIXTURE)
+        wanted = {"exit": 0, "stdout_repeat": ["X", 1048576], "stderr_repeat": ["Y", 1048576]}
+        argv = [self.python, probe, "dual"]
+        record, out, err = live.command("dual", argv, wanted, timeout=10)
+        self.assertEqual(record["stdout"]["bytes"], 1048576)
+        self.assertEqual(record["stderr"]["bytes"], 1048576)
+        self.assertEqual(record["stdout"]["sha256"], hashlib.sha256(b"X" * 1048576).hexdigest())
+        self.assertEqual(record["stderr"]["sha256"], hashlib.sha256(b"Y" * 1048576).hexdigest())
+        Replay(self.root, report).command("dual", argv, wanted, timeout=10)
+        # A wrong full-stream hash is rejected even if the preserved bytes are right.
+        record["stderr"]["sha256"] = hashlib.sha256(err[:-1]).hexdigest()
+        support.save(self.root / "commands/dual/command.json", record)
+        with self.assertRaises(ValueError):
+            Replay(self.root, report).command("dual", argv, wanted, timeout=10)
+
+    @unittest.skipUnless(os.name == "posix", "original process.rs orphan contract is Unix-only")
+    def test_original_parent_exit_child_ready_deadline_is_one_complete_case(self):
+        report = {"commands": [], "artifacts": {}, "stability": {}, "environment_overrides": {}}
+        live = gate.Live(self.root, report, {}, os.environ)
+        probe = live.file("original-process.py", gate.PROCESS_FIXTURE)
+        marker = self.root / "child.pid"
+        wanted = {"exit": 0, "timed_out": True, "orphan": True, "descendants": 1,
+                  "stdout": "child ready\n", "stderr": "", "maximum_elapsed_seconds": 3}
+        argv = [self.python, probe, "parent", marker]
+        record, out, err = live.command("parent", argv, wanted, timeout=.5)
+        child = int(marker.read_text(encoding="ascii"))
+        self.assertIn(child, [x["pid"] for x in record["process_tree"]["before_cleanup"]])
+        paths = [self.root / "commands/parent" / (name + ".bin") for name in ("stdout", "stderr")]
+        live.stable("parent", paths)
+        replay = Replay(self.root, report)
+        replay.command("parent", argv, wanted, timeout=.5)
+        replay.stable("parent", paths)
+        changed = copy.deepcopy(record)
+        changed["elapsed_seconds"] = 3
+        with self.assertRaises(ValueError):
+            gate.judge(changed, out, err, wanted)
+
+    def test_product_stderr_and_dual_capture_limits_reject_partial_evidence(self):
+        verify = selfhost_verify
+        for stdout in (b"", b"X" * verify.CAPTURE_PAYLOAD):
+            wanted = {"stdout": stdout, "stderr": b"Y" * verify.CAPTURE_PAYLOAD}
+            report = {"schema": "yavo-verify/1", "overall": "failed", "exit_code": 1,
+                      "policy": {"timeout_ms": 10000}}
+            test = {"status": "failed", "exit_code": 0, "timed_out": False, "signal": None,
+                    "success": True, "artifact": "sha256:" + "1" * 64, "artifact_unchanged": True,
+                    "capture_limit_bytes": verify.CAPTURE_LIMIT}
+            for name, payload in wanted.items():
+                truncated = len(payload) > verify.CAPTURE_LIMIT
+                test.update({name: payload[:verify.CAPTURE_LIMIT].decode("ascii"),
+                             name + "_truncated": truncated, name + "_valid_utf8": True,
+                             name + "_bytes": len(payload), name + "_sha256": verify.digest(payload),
+                             name + "_matches": None if truncated else True})
+            checks = {key: {"status": "passed"} for key in ("front_end", "toolchain", "build")}
+            checks["build"]["artifact"] = test["artifact"]
+            checks["tests"] = test
+            verify.capture_limit_evidence(checks, report, wanted, wanted)
+            mutations = [("exit_code", False), ("exit_code", 101), ("timed_out", True),
+                         ("signal", 9), ("capture_limit_bytes", verify.CAPTURE_LIMIT + 1)]
+            for name, payload in wanted.items():
+                mutations.extend([(name + "_bytes", len(payload) + 1), (name + "_sha256", "sha256:" + "0" * 64),
+                                  (name + "_truncated", not test[name + "_truncated"]),
+                                  (name + "_matches", True if payload else None)])
+            for key, value in mutations:
+                broken = copy.deepcopy(checks)
+                broken["tests"][key] = value
+                with self.subTest(mode="both" if stdout else "stderr-only", mutation=key):
+                    with self.assertRaises(ValueError):
+                        verify.capture_limit_evidence(broken, report, wanted, wanted)
+            partial = dict(wanted, stderr=wanted["stderr"][:verify.CAPTURE_LIMIT])
+            with self.assertRaises(ValueError):
+                verify.capture_limit_evidence(checks, report, partial, wanted)
 
     def test_deadline_keeps_unsuccessful_exit_and_waited_memory(self):
         record, _, _ = self.execute("timeout", "import time; time.sleep(5)", timeout=.1)

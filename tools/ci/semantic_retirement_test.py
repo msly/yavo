@@ -53,8 +53,47 @@ class SemanticRetirementTests(unittest.TestCase):
         self.assertIs(False, extra["candidate_output_used"])
         self.assertEqual(["place-deref-order", "place-deref-read", "place-deref-readonly", "place-deref-borrowed"],
                          [case["id"] for case in extra["cases"]])
-        self.assertEqual(171, len(gate.all_cases(self.manifest)))
+        self.assertEqual(172, len(gate.all_cases(self.manifest)))
         self.assertEqual({"inputs": 4, "checks": 4, "run_programs": 2, "native": 8, "emissions": 4, "builds": 8}, receipt.COUNTS["supplemental"])
+
+    def test_original_fix_unit_vectors_are_separate_and_include_successful_deduplication(self):
+        units = self.manifest["source_units"]
+        self.assertEqual(8, len(units["vectors"]))
+        duplicate = units["vectors"][1]
+        self.assertEqual(duplicate["edits"][0], duplicate["edits"][1])
+        self.assertEqual({"kind": "ok", "text": "Abc"}, duplicate["expected"])
+        self.assertEqual(["ok", "ok", "error", "error", "error", "error", "error", "error"],
+                         [row["expected"]["kind"] for row in units["vectors"]])
+        self.assertEqual(32, receipt.COUNTS["source_units"]["assertion_evaluations"])
+        self.assertEqual(167, len(self.manifest["cases"]))
+
+    def test_direct_fix_helper_closure_is_the_current_product_source(self):
+        copied = gate.copies(self.manifest)
+        self.assertEqual(gate.ROOT / "selfhost/fix_edits.yv", copied["source_units/fix_edits.yv"])
+        self.assertEqual(gate.ROOT / "selfhost/digest.yv", copied["source_units/digest.yv"])
+        self.assertEqual(gate.ROOT / "selfhost/support.yv", copied["source_units/support.yv"])
+        case = self.manifest["source_units"]["cases"][0]
+        self.assertEqual(Path("captured/source_units/fix-edits.yv"), gate.case_source(case, Path("captured")))
+        self.assertEqual(gate.FIXTURES / self.manifest["cases"][0]["file"],
+                         gate.case_source(self.manifest["cases"][0], Path("captured")))
+
+    def test_fix_unit_partial_or_reordered_results_cannot_pass(self):
+        case = self.manifest["source_units"]["cases"][0]
+        expected = case["expected"]["stdout"].encode()
+        gate.run_output(case, self.record(0), expected, b"")
+        for output in (expected.replace(b"ok:1", b"err:1"), expected.replace(b"err:7\n", b""),
+                       expected.replace(b"err:2\nerr:3", b"err:3\nerr:2")):
+            with self.assertRaises(ValueError):
+                gate.run_output(case, self.record(0), output, b"")
+
+    def test_generated_direct_helper_harness_cannot_be_replaced_with_constant_output(self):
+        with tempfile.TemporaryDirectory() as directory:
+            copied = Path(directory) / "semantic104"
+            shutil.copytree(gate.FIXTURES, copied)
+            source = copied / "source_units/fix-edits.yv"
+            source.write_text('fn main() { println("ok:0") }\n', encoding="utf-8")
+            with mock.patch.object(gate, "FIXTURES", copied), self.assertRaises(ValueError):
+                gate.frozen_inputs({})
 
     def test_supplemental_order_counts_each_effect_once(self):
         case = self.manifest["supplemental"]["cases"][0]

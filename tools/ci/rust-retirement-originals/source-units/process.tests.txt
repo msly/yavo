@@ -1,0 +1,98 @@
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::io::Write;
+
+    fn fixture(mode: &str) -> Command {
+        let mut command = Command::new(std::env::current_exe().unwrap());
+        command.args(["--exact", "process::tests::subprocess_fixture", "--nocapture"])
+            .env("YAVO_PROCESS_FIXTURE", mode).stdin(Stdio::null());
+        command
+    }
+
+    #[test]
+    fn subprocess_fixture() {
+        let Ok(mode) = std::env::var("YAVO_PROCESS_FIXTURE") else { return };
+        match mode.as_str() {
+            "dual" | "large" => {
+                let count = if mode == "large" { CAPTURE_LIMIT + 65536 } else { 1024 * 1024 };
+                let writer = thread::spawn(move || {
+                    std::io::stdout().write_all(&vec![b'X'; count]).unwrap();
+                    std::io::stdout().flush().unwrap();
+                });
+                std::io::stderr().write_all(&vec![b'Y'; count]).unwrap();
+                std::io::stderr().flush().unwrap();
+                writer.join().unwrap();
+            }
+            "timeout" => {
+                println!("ready");
+                std::io::stdout().flush().unwrap();
+                thread::sleep(Duration::from_secs(30));
+            }
+            "orphan" => {
+                fixture("hold-pipes").stdout(Stdio::inherit()).stderr(Stdio::inherit()).spawn().unwrap();
+            }
+            "hold-pipes" => {
+                println!("child ready");
+                std::io::stdout().flush().unwrap();
+                thread::sleep(Duration::from_secs(30));
+            }
+            _ => panic!("unknown subprocess fixture"),
+        }
+        std::process::exit(0);
+    }
+
+    #[test]
+    fn drains_both_pipes_and_hashes_the_complete_streams() {
+        let capture = capture(&mut fixture("dual"), Duration::from_secs(10)).unwrap();
+        assert!(!capture.timed_out);
+        assert!(capture.output.status.success());
+        assert_eq!(capture.output.stdout.iter().filter(|b| **b == b'X').count(), 1024 * 1024);
+        assert_eq!(capture.output.stderr, vec![b'Y'; 1024 * 1024]);
+        assert_eq!(capture.stdout_bytes, capture.output.stdout.len() as u64);
+        assert_eq!(capture.stderr_bytes, capture.output.stderr.len() as u64);
+        assert!(!capture.stdout_truncated && !capture.stderr_truncated);
+        assert_eq!(capture.stdout_sha256, Some(format!("{:x}", Sha256::digest(&capture.output.stdout))));
+        assert_eq!(capture.stderr_sha256, Some(format!("{:x}", Sha256::digest(&capture.output.stderr))));
+    }
+
+    #[test]
+    fn caps_retained_output_without_stopping_reads_or_hashing() {
+        let capture = capture(&mut fixture("large"), Duration::from_secs(10)).unwrap();
+        assert!(!capture.timed_out);
+        assert!(capture.output.status.success());
+        assert!(capture.stdout_truncated && capture.stderr_truncated);
+        assert_eq!(capture.output.stdout.len(), CAPTURE_LIMIT);
+        assert_eq!(capture.output.stderr.len(), CAPTURE_LIMIT);
+        let payload = CAPTURE_LIMIT + 65536;
+        let prefix = capture.output.stdout.iter().position(|b| *b == b'X').unwrap();
+        assert_eq!(capture.stdout_bytes, (prefix + payload) as u64);
+        assert_eq!(capture.stderr_bytes, payload as u64);
+        let mut expected = Sha256::new();
+        expected.update(&capture.output.stdout[..prefix]);
+        expected.update(vec![b'X'; payload]);
+        assert_eq!(capture.stdout_sha256, Some(format!("{:x}", expected.finalize())));
+        assert_eq!(capture.stderr_sha256, Some(format!("{:x}", Sha256::digest(vec![b'Y'; payload]))));
+    }
+
+    #[test]
+    fn timeout_kills_a_running_process_and_returns_within_the_cleanup_bound() {
+        let start = Instant::now();
+        let capture = capture(&mut fixture("timeout"), Duration::from_millis(300)).unwrap();
+        assert!(capture.timed_out);
+        assert!(!capture.output.status.success());
+        assert!(start.elapsed() < Duration::from_secs(3));
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn timeout_kills_pipe_holding_descendants_after_the_parent_exits() {
+        let start = Instant::now();
+        let capture = capture(&mut fixture("orphan"), Duration::from_millis(500)).unwrap();
+        assert!(capture.timed_out);
+        assert!(capture.output.status.success(), "the original parent must already have exited");
+        assert!(String::from_utf8_lossy(&capture.output.stdout).contains("child ready"));
+        assert!(capture.stdout_sha256.is_some() && capture.stderr_sha256.is_some(), "tree kill must close the inherited pipes");
+        assert!(start.elapsed() < Duration::from_secs(3));
+    }
+}

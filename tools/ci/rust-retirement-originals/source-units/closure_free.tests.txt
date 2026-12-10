@@ -1,0 +1,74 @@
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{diag::Diags, lexer, parser};
+
+    fn captures(body: &str) -> Vec<String> {
+        let source = format!("fn main() {{\nlet f = (a, b) => {body}\n}}\n");
+        let mut diags = Diags::default();
+        let tokens = lexer::lex_file(&source, &mut diags);
+        let program = parser::parse(tokens, &source, &mut diags);
+        assert!(!diags.has_errors(), "{:?}", diags.items);
+        let StmtKind::Let { init, .. } = &program.fns[0].body.stmts[0].kind else {
+            panic!("expected closure binding");
+        };
+        let ExprKind::Closure { params, body } = &init.kind else {
+            panic!("expected closure expression");
+        };
+        let free = free_variables(params, body);
+        for (name, span) in &free {
+            assert_eq!(&source[span.start..span.end], name);
+        }
+        free.into_iter().map(|(name, _)| name).collect()
+    }
+
+    #[test]
+    fn local_shadow_does_not_capture_outer_resource() {
+        assert!(captures("{\nlet resource = 1\nreturn a + resource < b\n}").is_empty());
+        assert_eq!(captures("a + offset + offset < b + bias"), ["offset", "bias"]);
+    }
+
+    #[test]
+    fn initializer_reads_outer_binding_before_local_exists() {
+        assert_eq!(captures("{\nlet x = x + 1\nlet (y, z) = (seed, x)\nreturn a + y + z < b\n}"), ["x", "seed"]);
+        assert_eq!(captures("{\n{ let hidden = 1 }\nreturn a + hidden < b\n}"), ["hidden"]);
+    }
+
+    #[test]
+    fn nested_closures_propagate_only_lexically_free_names() {
+        assert_eq!(captures("{\nlet local = 2\nlet inner = (token) => token + local + a + outer\nreturn inner(b) < a\n}"), ["outer"]);
+    }
+
+    #[test]
+    fn branch_loop_pattern_and_handler_bindings_have_limited_scope() {
+        assert_eq!(captures(r#"{
+if let token = source {
+    let value = token
+} else {
+    let value = token
+}
+for key, value in items { let pair = (key, value) }
+for i in lower..upper { let value = i }
+match choice {
+    .Some(token) => { let value = token }
+    _ => { let value = fallback }
+}
+let result = fallible catch error => error + a
+with guard = lock { let value = guard }
+return a < b
+}"#), ["source", "token", "items", "lower", "upper", "choice", "fallback", "fallible", "lock"]);
+    }
+
+    #[test]
+    fn only_value_references_are_captures() {
+        assert_eq!(captures(r#"{
+let value = Container[int]{field: payload}
+let text = "${value.field} ${external}"
+let result = match choice {
+    some(inner) => inner
+    none => fallback
+}
+return a + result < b + generic[int](argument)
+}"#), ["payload", "external", "choice", "fallback", "argument"]);
+    }
+}

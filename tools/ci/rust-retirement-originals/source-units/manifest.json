@@ -1,0 +1,618 @@
+{
+  "schema": "yavo-rust-source-unit-originals/1",
+  "source_commit": "82ed3252026e240abb584697727308b5bb95c954",
+  "scope": "Every original compiler/src/*.rs module is counted by its immutable Git identity. Mainline retains only the original #[cfg(test)] mod tests byte excerpts (including test helpers), as historical assertion data; no Rust compiler production implementation is restored.",
+  "source_module_count": 18,
+  "modules_with_tests": 4,
+  "modules_without_tests": 14,
+  "test_declaration_count": 15,
+  "assertion_test_count": 14,
+  "registered_fixture_test_count": 1,
+  "conditional_unix_tests": [
+    "fix::replacement_preserves_permissions_and_refuses_links_and_read_only_sources",
+    "process::timeout_kills_pipe_holding_descendants_after_the_parent_exits"
+  ],
+  "test_ids": [
+    "allocations::known_allocation_keeps_unknown_evidence",
+    "closure_free::branch_loop_pattern_and_handler_bindings_have_limited_scope",
+    "closure_free::initializer_reads_outer_binding_before_local_exists",
+    "closure_free::local_shadow_does_not_capture_outer_resource",
+    "closure_free::nested_closures_propagate_only_lexically_free_names",
+    "closure_free::only_value_references_are_captures",
+    "fix::candidate_checks_do_not_pollute_original_compilation_type_tables",
+    "fix::edits_use_original_utf8_offsets_and_reject_ambiguous_ranges",
+    "fix::replacement_preserves_permissions_and_refuses_links_and_read_only_sources",
+    "fix::replacement_rejects_a_stale_snapshot_and_cleans_its_temporary_file",
+    "process::caps_retained_output_without_stopping_reads_or_hashing",
+    "process::drains_both_pipes_and_hashes_the_complete_streams",
+    "process::subprocess_fixture",
+    "process::timeout_kills_a_running_process_and_returns_within_the_cleanup_bound",
+    "process::timeout_kills_pipe_holding_descendants_after_the_parent_exits"
+  ],
+  "test_ids_sha256": "4034f08f5221d99dc2a89895e6003ecd4347982507b4b12f7fa83ffab0404ca6",
+  "test_ids_hash_algorithm": "sorted IDs joined by LF, without trailing LF",
+  "declaration_hash_algorithm": "SHA-256 over original UTF-8 bytes [declaration_start,declaration_end); begins at indentation of the first contiguous function attribute line, ends just after the matching closing brace, excludes trailing newline. body_start/body_end include opening and closing braces. All offsets are zero-based UTF-8 byte offsets; line is one-based fn line.",
+  "declaration_scanner": "Skip Rust line/nested block comments, normal/raw strings and character literals; find every remaining #[test] fn declaration; require all remaining #[test] attributes accounted for. Preserve direct attributes and inherited #[cfg(test)] module attribute.",
+  "execution": "historical-reference-data-only",
+  "source_scan": [
+    {
+      "path": "compiler/src/allocations.rs",
+      "git_blob": "ba486b612dfa94c9a355b590895ccc147bd1f557",
+      "bytes": 47380,
+      "sha256": "0909ab1da1e2715343309334ab5475089ead36fae28e991599e989b03a060c9f",
+      "tests": [
+        "allocations::known_allocation_keeps_unknown_evidence"
+      ]
+    },
+    {
+      "path": "compiler/src/ast.rs",
+      "git_blob": "e42cf60e5d5a44285dc515be8d71e153464921c3",
+      "bytes": 10250,
+      "sha256": "e2205244e7dfd902c6860c044c1ff4ca8dae79db123d7d80c0799bc23ed1b343",
+      "tests": []
+    },
+    {
+      "path": "compiler/src/cache.rs",
+      "git_blob": "6f8fc5f5d3d30c65b997188a1ec39f05da2764cd",
+      "bytes": 15106,
+      "sha256": "4e2d7502c235bcafbd85582be0bf1f67b71d7b69d37239f7d263e3c4b2cb1481",
+      "tests": []
+    },
+    {
+      "path": "compiler/src/check.rs",
+      "git_blob": "0733701f7afa2d7b4c420b07ec577ff5d059007b",
+      "bytes": 459657,
+      "sha256": "54833d9d2e4308a8ea376195c7e32c43ae67fafa869ffc4e878016391d988dbd",
+      "tests": []
+    },
+    {
+      "path": "compiler/src/closure_free.rs",
+      "git_blob": "191acc30e521d12beb46f6c05e6f2828e9d40d52",
+      "bytes": 11250,
+      "sha256": "2bc028fe53ebd14d6af6fc68d704bc8d132c091a6d9527292cc125dd4abd92f5",
+      "tests": [
+        "closure_free::local_shadow_does_not_capture_outer_resource",
+        "closure_free::initializer_reads_outer_binding_before_local_exists",
+        "closure_free::nested_closures_propagate_only_lexically_free_names",
+        "closure_free::branch_loop_pattern_and_handler_bindings_have_limited_scope",
+        "closure_free::only_value_references_are_captures"
+      ]
+    },
+    {
+      "path": "compiler/src/codegen.rs",
+      "git_blob": "ca1f0453e0597d9e38b012e2db8d86ac2ffee4ee",
+      "bytes": 139875,
+      "sha256": "566ad895ac05aa5339069d48a7c5f09f56bc7e25ca0ed521532da2b2e16a3a0b",
+      "tests": []
+    },
+    {
+      "path": "compiler/src/diag.rs",
+      "git_blob": "9116900c9d00106a2b93252a6af8b3a021bc8df8",
+      "bytes": 7508,
+      "sha256": "738f097f5f537ce20acf9ae4ad4eb3338b7811275428d231e69d453b3e5e85e6",
+      "tests": []
+    },
+    {
+      "path": "compiler/src/fix.rs",
+      "git_blob": "f078e0a140e993bf21ed0bb7fc7d6c78f16a7e8a",
+      "bytes": 16646,
+      "sha256": "1170ca66e4cbea997eb5ac3faa966fab0c07ebcf048998a796904afdef5dae78",
+      "tests": [
+        "fix::edits_use_original_utf8_offsets_and_reject_ambiguous_ranges",
+        "fix::candidate_checks_do_not_pollute_original_compilation_type_tables",
+        "fix::replacement_rejects_a_stale_snapshot_and_cleans_its_temporary_file",
+        "fix::replacement_preserves_permissions_and_refuses_links_and_read_only_sources"
+      ]
+    },
+    {
+      "path": "compiler/src/fix_plan.rs",
+      "git_blob": "3ae2c95e8047c6a74bbf1270abd50cce8232e94c",
+      "bytes": 30988,
+      "sha256": "e2a611ab76f61c401d4d9f9bd020eb48f60ab3135272fee77ab0a26485c688d0",
+      "tests": []
+    },
+    {
+      "path": "compiler/src/lexer.rs",
+      "git_blob": "93ac41015c88940d903bbec279ce9068ef623a99",
+      "bytes": 21863,
+      "sha256": "705f24fcd337ecd1ce1118709f4e36c0e4e3e6bb03134367cd9ee27fd9557fc1",
+      "tests": []
+    },
+    {
+      "path": "compiler/src/main.rs",
+      "git_blob": "11c97e66259bbaf2a1793f6812909e16444b7fab",
+      "bytes": 20851,
+      "sha256": "4f0312c48ee7b505d941808a65105ba2488590690d856f3eeb3e90b27d2f50e7",
+      "tests": []
+    },
+    {
+      "path": "compiler/src/parser.rs",
+      "git_blob": "eccd8346b48d05fa07a457ccae0142cf84838afe",
+      "bytes": 66941,
+      "sha256": "9d25ae708d1f9ab06b65923d63e380c405e9c1083e14e3ce0af901bb88396c90",
+      "tests": []
+    },
+    {
+      "path": "compiler/src/process.rs",
+      "git_blob": "a2b2051e0aa292f7ae0ce7be67f60ed4902cf033",
+      "bytes": 12494,
+      "sha256": "b03f4c08f1fa763faeeb20379fbb21bfb06416f6baa6782aba673e727c729164",
+      "tests": [
+        "process::subprocess_fixture",
+        "process::drains_both_pipes_and_hashes_the_complete_streams",
+        "process::caps_retained_output_without_stopping_reads_or_hashing",
+        "process::timeout_kills_a_running_process_and_returns_within_the_cleanup_bound",
+        "process::timeout_kills_pipe_holding_descendants_after_the_parent_exits"
+      ]
+    },
+    {
+      "path": "compiler/src/project.rs",
+      "git_blob": "1fb3c24bb4a74810390a02550d161ba33abc7dc9",
+      "bytes": 28662,
+      "sha256": "3f24b0c0eb161cd843a2be8e1a84ad5c0b6642974afca4198af9eba48170af62",
+      "tests": []
+    },
+    {
+      "path": "compiler/src/subset.rs",
+      "git_blob": "140dd528e4b20a0418853916f4d3cc9b60561a6b",
+      "bytes": 33351,
+      "sha256": "e866a13fc2f506daacc956cf46821a1624e5969217e2016888bbf3b1c375c77f",
+      "tests": []
+    },
+    {
+      "path": "compiler/src/toolchain.rs",
+      "git_blob": "1d30f030ccb3fdbea9ed75997d9afa357a76959e",
+      "bytes": 10908,
+      "sha256": "c76e499e77ae812a46b0841c332312a4fb28c91e80b998ad1421c2ba81d79a81",
+      "tests": []
+    },
+    {
+      "path": "compiler/src/types.rs",
+      "git_blob": "818987286797d79c8780bfab3722de86c91af300",
+      "bytes": 34882,
+      "sha256": "6affdbd9bd5dd15c7a8ff251cba4821e1a2a15ad18cfd7c61480527909696d15",
+      "tests": []
+    },
+    {
+      "path": "compiler/src/verify.rs",
+      "git_blob": "495c4cc9e4005edb58ab767d3c74f6a9e2e70fb3",
+      "bytes": 42068,
+      "sha256": "a2fc0b21a9ecd0727dfda6150b21a0a104bc844213279b857a9beebaf1b440bf",
+      "tests": []
+    }
+  ],
+  "files": [
+    {
+      "path": "compiler/src/allocations.rs",
+      "git_blob": "ba486b612dfa94c9a355b590895ccc147bd1f557",
+      "bytes": 47380,
+      "sha256": "0909ab1da1e2715343309334ab5475089ead36fae28e991599e989b03a060c9f",
+      "original_git_mode": "100644",
+      "declarations": [
+        {
+          "id": "allocations::known_allocation_keeps_unknown_evidence",
+          "function": "known_allocation_keeps_unknown_evidence",
+          "rust_test_id": "allocations::tests::known_allocation_keeps_unknown_evidence",
+          "line": 1002,
+          "attributes": [
+            "#[test]"
+          ],
+          "module_attributes": [
+            "#[cfg(test)]"
+          ],
+          "body_start": 47075,
+          "body_end": 47377,
+          "declaration_start": 47014,
+          "declaration_end": 47377,
+          "declaration_sha256": "8005a9592aeb10fb1431fb01f42432128792638e01d406cddeb1dbae68601202",
+          "body_sha256": "454f7df18d3a7d2af1782a6838fccc9e10c532773bb4d34852ce161ff2f11fce",
+          "role": "assertion-test",
+          "assertion_macros": 4
+        }
+      ],
+      "helpers": [],
+      "test_excerpt": {
+        "copy_path": "tools/ci/rust-retirement-originals/source-units/allocations.tests.txt",
+        "start": 46965,
+        "end": 47380,
+        "bytes": 415,
+        "sha256": "0ac55aff644aebdcfc03f519375c26100f42e9817169e0eb9443193a8199280e",
+        "file_mode": "0444"
+      }
+    },
+    {
+      "path": "compiler/src/closure_free.rs",
+      "git_blob": "191acc30e521d12beb46f6c05e6f2828e9d40d52",
+      "bytes": 11250,
+      "sha256": "2bc028fe53ebd14d6af6fc68d704bc8d132c091a6d9527292cc125dd4abd92f5",
+      "original_git_mode": "100644",
+      "declarations": [
+        {
+          "id": "closure_free::local_shadow_does_not_capture_outer_resource",
+          "function": "local_shadow_does_not_capture_outer_resource",
+          "rust_test_id": "closure_free::tests::local_shadow_does_not_capture_outer_resource",
+          "line": 271,
+          "attributes": [
+            "#[test]"
+          ],
+          "module_attributes": [
+            "#[cfg(test)]"
+          ],
+          "body_start": 9607,
+          "body_end": 9787,
+          "declaration_start": 9541,
+          "declaration_end": 9787,
+          "declaration_sha256": "c69a09cb834192336169497a3210cff6c991165365d6efee1a0ca3fb4fd50a0b",
+          "body_sha256": "b935bd70da1f6ef99d2dcf6ad032eeaeb336a59d22ffa8d43a5afe11a1f1014b",
+          "role": "assertion-test",
+          "assertion_macros": 2
+        },
+        {
+          "id": "closure_free::initializer_reads_outer_binding_before_local_exists",
+          "function": "initializer_reads_outer_binding_before_local_exists",
+          "rust_test_id": "closure_free::tests::initializer_reads_outer_binding_before_local_exists",
+          "line": 277,
+          "attributes": [
+            "#[test]"
+          ],
+          "module_attributes": [
+            "#[cfg(test)]"
+          ],
+          "body_start": 9862,
+          "body_end": 10076,
+          "declaration_start": 9789,
+          "declaration_end": 10076,
+          "declaration_sha256": "062e4836f58315609cd00855e6f6a6578debe4d67dfe7ec0fbcc674a56f50bd1",
+          "body_sha256": "63d078ce304e2258e8b1250b05b40e339e7322a6ef61f662b2812dd190b383fa",
+          "role": "assertion-test",
+          "assertion_macros": 2
+        },
+        {
+          "id": "closure_free::nested_closures_propagate_only_lexically_free_names",
+          "function": "nested_closures_propagate_only_lexically_free_names",
+          "rust_test_id": "closure_free::tests::nested_closures_propagate_only_lexically_free_names",
+          "line": 283,
+          "attributes": [
+            "#[test]"
+          ],
+          "module_attributes": [
+            "#[cfg(test)]"
+          ],
+          "body_start": 10151,
+          "body_end": 10293,
+          "declaration_start": 10078,
+          "declaration_end": 10293,
+          "declaration_sha256": "5aef1439ec01db9232fa55019fbfa8b4b4ae0ff21857bdcdef413ab364c6f63c",
+          "body_sha256": "f01eb5a89365d8bb0eda8918f69e1bea0805959632bb5e3fa7a09798ea1a90c7",
+          "role": "assertion-test",
+          "assertion_macros": 1
+        },
+        {
+          "id": "closure_free::branch_loop_pattern_and_handler_bindings_have_limited_scope",
+          "function": "branch_loop_pattern_and_handler_bindings_have_limited_scope",
+          "rust_test_id": "closure_free::tests::branch_loop_pattern_and_handler_bindings_have_limited_scope",
+          "line": 288,
+          "attributes": [
+            "#[test]"
+          ],
+          "module_attributes": [
+            "#[cfg(test)]"
+          ],
+          "body_start": 10376,
+          "body_end": 10877,
+          "declaration_start": 10295,
+          "declaration_end": 10877,
+          "declaration_sha256": "a9217f4be2a0f74e49f7edb59d4898b6988fbdb37cffcd5f51e037583a6b33a5",
+          "body_sha256": "3f2d7ab28e69c36248b12fdbc3e8e1268e0f12f752f8191a70e46e205bbd1458",
+          "role": "assertion-test",
+          "assertion_macros": 1
+        },
+        {
+          "id": "closure_free::only_value_references_are_captures",
+          "function": "only_value_references_are_captures",
+          "rust_test_id": "closure_free::tests::only_value_references_are_captures",
+          "line": 308,
+          "attributes": [
+            "#[test]"
+          ],
+          "module_attributes": [
+            "#[cfg(test)]"
+          ],
+          "body_start": 10935,
+          "body_end": 11247,
+          "declaration_start": 10879,
+          "declaration_end": 11247,
+          "declaration_sha256": "d99b585e3a1e76a3bb7b1c46c002c86db202568fbf9cb70a2823e3b25ed1ed14",
+          "body_sha256": "c07525b5dd7a146f23211755a8e839aff09f4d7fc85fccc27b2b464ea3328721",
+          "role": "assertion-test",
+          "assertion_macros": 1
+        }
+      ],
+      "helpers": [
+        {
+          "function": "captures",
+          "classification": "unregistered parser/AST/free-name/span assertion helper",
+          "line": 251,
+          "start": 8701,
+          "end": 9539,
+          "sha256": "5fc36f1ab9b2cb1beeb3523b93660fba3b94d66e516ed20d5fdb512351ae8ab1",
+          "registered_test": false
+        }
+      ],
+      "test_excerpt": {
+        "copy_path": "tools/ci/rust-retirement-originals/source-units/closure_free.tests.txt",
+        "start": 8612,
+        "end": 11250,
+        "bytes": 2638,
+        "sha256": "bcdffa1aebc2ae2bc2665b699114b60104e2f612342b686e66763def7d9b9392",
+        "file_mode": "0444"
+      }
+    },
+    {
+      "path": "compiler/src/fix.rs",
+      "git_blob": "f078e0a140e993bf21ed0bb7fc7d6c78f16a7e8a",
+      "bytes": 16646,
+      "sha256": "1170ca66e4cbea997eb5ac3faa966fab0c07ebcf048998a796904afdef5dae78",
+      "original_git_mode": "100644",
+      "declarations": [
+        {
+          "id": "fix::edits_use_original_utf8_offsets_and_reject_ambiguous_ranges",
+          "function": "edits_use_original_utf8_offsets_and_reject_ambiguous_ranges",
+          "rust_test_id": "fix::tests::edits_use_original_utf8_offsets_and_reject_ambiguous_ranges",
+          "line": 294,
+          "attributes": [
+            "#[test]"
+          ],
+          "module_attributes": [
+            "#[cfg(test)]"
+          ],
+          "body_start": 13081,
+          "body_end": 13731,
+          "declaration_start": 13000,
+          "declaration_end": 13731,
+          "declaration_sha256": "3f38ff3b75d41d9356a0e7e1809588be2676beb283a49367f5b874f02aea3454",
+          "body_sha256": "0a1797681f93cff3f9008ce5f9e01c1a3808392263341c45bbc96f4422e91621",
+          "role": "assertion-test",
+          "assertion_macros": 8
+        },
+        {
+          "id": "fix::candidate_checks_do_not_pollute_original_compilation_type_tables",
+          "function": "candidate_checks_do_not_pollute_original_compilation_type_tables",
+          "rust_test_id": "fix::tests::candidate_checks_do_not_pollute_original_compilation_type_tables",
+          "line": 317,
+          "attributes": [
+            "#[test]"
+          ],
+          "module_attributes": [
+            "#[cfg(test)]"
+          ],
+          "body_start": 14235,
+          "body_end": 14871,
+          "declaration_start": 14149,
+          "declaration_end": 14871,
+          "declaration_sha256": "4d9595d810a586c4848da658d84f9e5b1a17b6fde167509fc3280fde2e6f6f19",
+          "body_sha256": "780decb4777bb9bd1acea6491104987c5e378978bfe7797bc0bf7f85c8547e83",
+          "role": "assertion-test",
+          "assertion_macros": 2
+        },
+        {
+          "id": "fix::replacement_rejects_a_stale_snapshot_and_cleans_its_temporary_file",
+          "function": "replacement_rejects_a_stale_snapshot_and_cleans_its_temporary_file",
+          "rust_test_id": "fix::tests::replacement_rejects_a_stale_snapshot_and_cleans_its_temporary_file",
+          "line": 330,
+          "attributes": [
+            "#[test]"
+          ],
+          "module_attributes": [
+            "#[cfg(test)]"
+          ],
+          "body_start": 14961,
+          "body_end": 15412,
+          "declaration_start": 14873,
+          "declaration_end": 15412,
+          "declaration_sha256": "b0a9ef366241042ff3371876c2cad2b38c901135ccad9f32158646516c074ca1",
+          "body_sha256": "28a5597fea66bc0300d874076be1a4be01161c0c9ff8963dd796558f4bde6709",
+          "role": "assertion-test",
+          "assertion_macros": 3
+        },
+        {
+          "id": "fix::replacement_preserves_permissions_and_refuses_links_and_read_only_sources",
+          "function": "replacement_preserves_permissions_and_refuses_links_and_read_only_sources",
+          "rust_test_id": "fix::tests::replacement_preserves_permissions_and_refuses_links_and_read_only_sources",
+          "line": 343,
+          "attributes": [
+            "#[cfg(unix)]",
+            "#[test]"
+          ],
+          "module_attributes": [
+            "#[cfg(test)]"
+          ],
+          "body_start": 15526,
+          "body_end": 16643,
+          "declaration_start": 15414,
+          "declaration_end": 16643,
+          "declaration_sha256": "5c33beab31a929e7423047d798771b51ea88945ca9896ba7777225c7d03d723e",
+          "body_sha256": "6e7ebdaac105151e7b8f2e41449e7a50f3fe716f66f0838dc198abeaa3c0521f",
+          "role": "assertion-test",
+          "assertion_macros": 6
+        }
+      ],
+      "helpers": [
+        {
+          "function": "edit",
+          "classification": "unregistered Edit fixture constructor",
+          "line": 289,
+          "start": 12865,
+          "end": 12998,
+          "sha256": "86b0fae3fe987d12e13f9f180edc02d58a1acb1140a1487be8f28a7a0253861f",
+          "registered_test": false
+        },
+        {
+          "name": "Directory",
+          "classification": "unregistered temporary-directory owner with Drop cleanup",
+          "source_lines": [
+            305,
+            314
+          ],
+          "registered_test": false
+        }
+      ],
+      "test_excerpt": {
+        "copy_path": "tools/ci/rust-retirement-originals/source-units/fix.tests.txt",
+        "start": 12821,
+        "end": 16646,
+        "bytes": 3825,
+        "sha256": "cffc45e57ada59e8c4a1fe3a41f68127099634efa3ef73ddd2395bf34b40b4b8",
+        "file_mode": "0444"
+      }
+    },
+    {
+      "path": "compiler/src/process.rs",
+      "git_blob": "a2b2051e0aa292f7ae0ce7be67f60ed4902cf033",
+      "bytes": 12494,
+      "sha256": "b03f4c08f1fa763faeeb20379fbb21bfb06416f6baa6782aba673e727c729164",
+      "original_git_mode": "100644",
+      "declarations": [
+        {
+          "id": "process::subprocess_fixture",
+          "function": "subprocess_fixture",
+          "rust_test_id": "process::tests::subprocess_fixture",
+          "line": 230,
+          "attributes": [
+            "#[test]"
+          ],
+          "module_attributes": [
+            "#[cfg(test)]"
+          ],
+          "body_start": 8307,
+          "body_end": 9557,
+          "declaration_start": 8267,
+          "declaration_end": 9557,
+          "declaration_sha256": "fbbdda5a600269dbcaa4efe7864ff3f783c5136f49a1d1d96d7ce3183ca77836",
+          "body_sha256": "149b04ac5bdc98c7f0cc3c2ffc36e1f095e4b394e58235db5e23af75e6c8f23b",
+          "role": "registered-subprocess-fixture",
+          "assertion_macros": 0
+        },
+        {
+          "id": "process::drains_both_pipes_and_hashes_the_complete_streams",
+          "function": "drains_both_pipes_and_hashes_the_complete_streams",
+          "rust_test_id": "process::tests::drains_both_pipes_and_hashes_the_complete_streams",
+          "line": 262,
+          "attributes": [
+            "#[test]"
+          ],
+          "module_attributes": [
+            "#[cfg(test)]"
+          ],
+          "body_start": 9630,
+          "body_end": 10415,
+          "declaration_start": 9559,
+          "declaration_end": 10415,
+          "declaration_sha256": "c23c0e17172db4fa2ad64bb0bd0fc13b8777f422e4ca10f20634154eb1491ccb",
+          "body_sha256": "df2e0288b83ae1d2c7c96c8111fe023f4a8200577d8387e71f0b94405ff0f04e",
+          "role": "assertion-test",
+          "assertion_macros": 9
+        },
+        {
+          "id": "process::caps_retained_output_without_stopping_reads_or_hashing",
+          "function": "caps_retained_output_without_stopping_reads_or_hashing",
+          "rust_test_id": "process::tests::caps_retained_output_without_stopping_reads_or_hashing",
+          "line": 276,
+          "attributes": [
+            "#[test]"
+          ],
+          "module_attributes": [
+            "#[cfg(test)]"
+          ],
+          "body_start": 10493,
+          "body_end": 11468,
+          "declaration_start": 10417,
+          "declaration_end": 11468,
+          "declaration_sha256": "60548fa28ff181e35d3c293b16ca9b21edb2b85d350ac9c07af4e55046bdfeb0",
+          "body_sha256": "c31070f81a081e9b19959ce47821e3aac1f5c46c1507452dcb8f8f296040738c",
+          "role": "assertion-test",
+          "assertion_macros": 9
+        },
+        {
+          "id": "process::timeout_kills_a_running_process_and_returns_within_the_cleanup_bound",
+          "function": "timeout_kills_a_running_process_and_returns_within_the_cleanup_bound",
+          "rust_test_id": "process::tests::timeout_kills_a_running_process_and_returns_within_the_cleanup_bound",
+          "line": 295,
+          "attributes": [
+            "#[test]"
+          ],
+          "module_attributes": [
+            "#[cfg(test)]"
+          ],
+          "body_start": 11560,
+          "body_end": 11842,
+          "declaration_start": 11470,
+          "declaration_end": 11842,
+          "declaration_sha256": "1ff791f39f4e2bca5a8ecd524c15760a05115439f7dc512a67d9c942e9dbde7d",
+          "body_sha256": "881ce08ffa64a8c5e99b8f1e0818ff45de7dee5d7b74ac19795419a453d9a374",
+          "role": "assertion-test",
+          "assertion_macros": 3
+        },
+        {
+          "id": "process::timeout_kills_pipe_holding_descendants_after_the_parent_exits",
+          "function": "timeout_kills_pipe_holding_descendants_after_the_parent_exits",
+          "rust_test_id": "process::tests::timeout_kills_pipe_holding_descendants_after_the_parent_exits",
+          "line": 305,
+          "attributes": [
+            "#[cfg(unix)]",
+            "#[test]"
+          ],
+          "module_attributes": [
+            "#[cfg(test)]"
+          ],
+          "body_start": 11944,
+          "body_end": 12491,
+          "declaration_start": 11844,
+          "declaration_end": 12491,
+          "declaration_sha256": "7304678868bda20ed8e5750fa4d9c62cd9866b2e51933e20af616d24241b3964",
+          "body_sha256": "2d6d9751805a634fa08a1eae2a7f186f33ec24824ce82c20d5756535e210c409",
+          "role": "assertion-test",
+          "assertion_macros": 5
+        }
+      ],
+      "helpers": [
+        {
+          "function": "fixture",
+          "classification": "unregistered child-test Command constructor",
+          "line": 222,
+          "start": 7974,
+          "end": 8265,
+          "sha256": "1492e194afff1305d04cc96785a5c1c42f99ed2e917ec24d8c6652d91bcb9289",
+          "registered_test": false
+        },
+        {
+          "id": "process::subprocess_fixture",
+          "classification": "registered child-test fixture; ordinary no-environment invocation returns without exercising parent contracts",
+          "registered_test": true,
+          "fixture_modes": [
+            "dual",
+            "large",
+            "timeout",
+            "orphan",
+            "hold-pipes"
+          ]
+        }
+      ],
+      "test_excerpt": {
+        "copy_path": "tools/ci/rust-retirement-originals/source-units/process.tests.txt",
+        "start": 7906,
+        "end": 12494,
+        "bytes": 4588,
+        "sha256": "a159443d2a9bb10b804b848c53089ce0417b9766e62c66e907c436adffc0e420",
+        "file_mode": "0444"
+      }
+    }
+  ],
+  "original_production_sources": {
+    "mainline_copies": false,
+    "restore_from_commit": "82ed3252026e240abb584697727308b5bb95c954",
+    "restore_from_existing_historical_archive": true,
+    "local_review_only_directory": "build/retire104/source-unit-original-full/"
+  },
+  "excerpt_algorithm": "For each of the four test-bearing source files, preserve the original UTF-8 byte range beginning at #[cfg(test)] immediately before mod tests { through the original final newline. These test modules are at EOF. Original declaration offsets remain absolute in the original full file; subtract test_excerpt.start to slice the excerpt."
+}

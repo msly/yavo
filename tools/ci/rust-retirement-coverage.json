@@ -1,21 +1,27 @@
 {
   "schema": "yavo-rust-retirement-coverage/1",
   "source_commit": "82ed3252026e240abb584697727308b5bb95c954",
-  "counting_policy": "Enumerate every #[test] declaration including attributes between #[test] and fn; conformance() is Linux-x86_64 conditional, p0::conformance_report is always ignored.",
+  "counting_policy": "Enumerate all #[test] declarations in compiler/tests and compiler/src, including attributes before #[test] and between it and fn. Preserve 180 integration IDs plus 15 internal IDs; the registered subprocess fixture is not an independent assertion. conformance() has conditional platform attributes and p0::conformance_report is always ignored.",
   "summary": {
-    "declarations": 180,
-    "active_on_linux_x86_64": 179,
+    "declarations": 195,
+    "active_on_linux_x86_64": 194,
     "always_ignored": 1,
-    "test_source_files": 22,
+    "test_source_files": 26,
     "helper_source_files": 1,
     "status_counts": {
-      "explicit-contract-disposition": 14,
-      "historical-manual": 39,
+      "explicit-contract-disposition": 15,
+      "historical-manual": 45,
       "original-contract-implemented": 96,
-      "predicate-preserving-reimplementation": 10,
-      "predicates-implemented": 21
+      "predicate-preserving-reimplementation": 14,
+      "predicates-implemented": 24,
+      "supporting-fixture": 1
     },
-    "formal_qualification": "Formal execution qualification is recorded separately in docs/rust-retirement104.md and its versioned delivery record; this ledger records mapping status, not CI acceptance."
+    "formal_qualification": "Formal execution qualification is recorded separately in docs/rust-retirement104.md and its versioned delivery record; this ledger records mapping status, not CI acceptance.",
+    "integration_declarations": 180,
+    "internal_declarations": 15,
+    "internal_source_files": 4,
+    "scanned_internal_source_files": 18,
+    "registered_helpers_without_independent_assertions": 1
   },
   "status_definitions": {
     "original-contract-implemented": "Original source/program and identified original predicates have a concrete independent gate; execution qualification is separate.",
@@ -23,7 +29,8 @@
     "predicate-preserving-reimplementation": "Historical harness implementation is replaced; the original behavioral predicate is explicit.",
     "explicit-contract-disposition": "Original assertion is retained and an accepted current contract difference is stated.",
     "historical-manual": "Retired Rust implementation/experimental mechanism remains available only in immutable historical manual suite.",
-    "assertion-gap": "Missing concrete original assertion/input consumer or implementation still in progress; never counted as covered."
+    "assertion-gap": "Missing concrete original assertion/input consumer or implementation still in progress; never counted as covered.",
+    "supporting-fixture": "Registered test declaration with no independent assertion; supplies subprocess payloads to asserting tests and is not counted as a separate behavioral pass."
   },
   "source_files": [
     {
@@ -163,6 +170,30 @@
       "bytes": 22762,
       "sha256": "665e60b41c138265dbe386d967f97991bac6b138d689620bc21f308e2368542e",
       "git_blob": "9f9dc399cfeaccd8cc76c467947145f62d40c6f3"
+    },
+    {
+      "path": "compiler/src/allocations.rs",
+      "bytes": 47380,
+      "sha256": "0909ab1da1e2715343309334ab5475089ead36fae28e991599e989b03a060c9f",
+      "git_blob": "ba486b612dfa94c9a355b590895ccc147bd1f557"
+    },
+    {
+      "path": "compiler/src/closure_free.rs",
+      "bytes": 11250,
+      "sha256": "2bc028fe53ebd14d6af6fc68d704bc8d132c091a6d9527292cc125dd4abd92f5",
+      "git_blob": "191acc30e521d12beb46f6c05e6f2828e9d40d52"
+    },
+    {
+      "path": "compiler/src/fix.rs",
+      "bytes": 16646,
+      "sha256": "1170ca66e4cbea997eb5ac3faa966fab0c07ebcf048998a796904afdef5dae78",
+      "git_blob": "f078e0a140e993bf21ed0bb7fc7d6c78f16a7e8a"
+    },
+    {
+      "path": "compiler/src/process.rs",
+      "bytes": 12494,
+      "sha256": "b03f4c08f1fa763faeeb20379fbb21bfb06416f6baa6782aba673e727c729164",
+      "git_blob": "a2b2051e0aa292f7ae0ce7be67f60ed4902cf033"
     }
   ],
   "entries": [
@@ -8185,12 +8216,777 @@
         "formal_full_qualified": false,
         "state": "implementation-audited-awaiting-new-native-run"
       }
+    },
+    {
+      "mapping_status": "predicates-implemented",
+      "gates": [
+        "tools/ci/selfhost_allocations.py",
+        "docs/retire104-internal-contracts.md"
+      ],
+      "assertions": [
+        "MAY.join(UNKNOWN) retains status may_alloc and has_unknown=true.",
+        "UNKNOWN alone remains unknown and NONE alone remains no_alloc.",
+        "The calls/mixed, calls/dispatch and calls/pure product checks preserve these predicates; their ordinary temporary query streams are not retained.",
+        "Persistent allocation-01/demo, allocation-03/demo, allocation-04/demo and allocation-10/push records provide eight original JSON streams across the two Full producers. Their source/command identities and independent report_graph argument/callee OR reduction preserve all four observable predicates."
+      ],
+      "disposition": "Current operation-graph evaluation uses a different construction order from the private Rust Effects unit; the may/unknown flags are independently joined as booleans. No claim of executing the retired Rust struct constructor is made.",
+      "id": "allocations::known_allocation_keeps_unknown_evidence",
+      "original": {
+        "commit": "82ed3252026e240abb584697727308b5bb95c954",
+        "path": "compiler/src/allocations.rs",
+        "function": "known_allocation_keeps_unknown_evidence",
+        "file_sha256": "0909ab1da1e2715343309334ab5475089ead36fae28e991599e989b03a060c9f",
+        "git_blob": "ba486b612dfa94c9a355b590895ccc147bd1f557",
+        "line": 1002,
+        "declaration_sha256": "8005a9592aeb10fb1431fb01f42432128792638e01d406cddeb1dbae68601202",
+        "declaration_byte_range": [
+          47014,
+          47377
+        ],
+        "declaration_hash_definition": "SHA-256 over original UTF-8 bytes [declaration_start,declaration_end); begins at indentation of the first contiguous function attribute line, ends just after the matching closing brace, excludes trailing newline. body_start/body_end include opening and closing braces. All offsets are zero-based UTF-8 byte offsets; line is one-based fn line.",
+        "immutable_url": "https://github.com/msly/yavo/blob/82ed3252026e240abb584697727308b5bb95c954/compiler/src/allocations.rs",
+        "attributes": [
+          "#[test]"
+        ],
+        "always_ignored": false,
+        "platform_attributes": [],
+        "role": "assertion-test",
+        "test_excerpt": {
+          "copy_path": "tools/ci/rust-retirement-originals/source-units/allocations.tests.txt",
+          "start": 46965,
+          "end": 47380,
+          "bytes": 415,
+          "sha256": "0ac55aff644aebdcfc03f519375c26100f42e9817169e0eb9443193a8199280e",
+          "file_mode": "0444"
+        }
+      },
+      "gaps": [],
+      "validation": {
+        "formal_full_qualified": false,
+        "state": "execution-qualification-external",
+        "evidence": "docs/rust-retirement104.md",
+        "scope": "This ledger attests mapping integrity only. Current native execution is qualified by the implementation-bound Full and archive receipts in the delivery document. Historical private APIs and registered helper declarations do not receive current assertion-test qualification."
+      }
+    },
+    {
+      "mapping_status": "historical-manual",
+      "gates": [
+        ".github/workflows/rust-reference.yml",
+        "docs/retire104-internal-contracts.md"
+      ],
+      "assertions": [
+        "if-let, else, for-in, range, match, catch and with lexical scopes produce the exact ordered vector [source,token,items,lower,upper,choice,fallback,fallible,lock].",
+        "For every returned free name, the original source[span.start..span.end] equals that name; the old test does not freeze numeric offsets."
+      ],
+      "disposition": "The private Rust AST free_variables vector/span API is retired. Current callback capture support intentionally retains the existing selfhost subset and conservative boundary; related frozen user-visible callback cases are enumerated in the internal-contract document but are not presented as replay of these seven bodies or twenty name/span predicates. The immutable historical workflow retains the original five tests.",
+      "id": "closure_free::branch_loop_pattern_and_handler_bindings_have_limited_scope",
+      "original": {
+        "commit": "82ed3252026e240abb584697727308b5bb95c954",
+        "path": "compiler/src/closure_free.rs",
+        "function": "branch_loop_pattern_and_handler_bindings_have_limited_scope",
+        "file_sha256": "2bc028fe53ebd14d6af6fc68d704bc8d132c091a6d9527292cc125dd4abd92f5",
+        "git_blob": "191acc30e521d12beb46f6c05e6f2828e9d40d52",
+        "line": 288,
+        "declaration_sha256": "a9217f4be2a0f74e49f7edb59d4898b6988fbdb37cffcd5f51e037583a6b33a5",
+        "declaration_byte_range": [
+          10295,
+          10877
+        ],
+        "declaration_hash_definition": "SHA-256 over original UTF-8 bytes [declaration_start,declaration_end); begins at indentation of the first contiguous function attribute line, ends just after the matching closing brace, excludes trailing newline. body_start/body_end include opening and closing braces. All offsets are zero-based UTF-8 byte offsets; line is one-based fn line.",
+        "immutable_url": "https://github.com/msly/yavo/blob/82ed3252026e240abb584697727308b5bb95c954/compiler/src/closure_free.rs",
+        "attributes": [
+          "#[test]"
+        ],
+        "always_ignored": false,
+        "platform_attributes": [],
+        "role": "assertion-test",
+        "test_excerpt": {
+          "copy_path": "tools/ci/rust-retirement-originals/source-units/closure_free.tests.txt",
+          "start": 8612,
+          "end": 11250,
+          "bytes": 2638,
+          "sha256": "bcdffa1aebc2ae2bc2665b699114b60104e2f612342b686e66763def7d9b9392",
+          "file_mode": "0444"
+        }
+      },
+      "gaps": [],
+      "validation": {
+        "formal_full_qualified": false,
+        "state": "manual-reference-only",
+        "evidence": "docs/rust-retirement104.md",
+        "scope": "This ledger attests mapping integrity only. Current native execution is qualified by the implementation-bound Full and archive receipts in the delivery document. Historical private APIs and registered helper declarations do not receive current assertion-test qualification."
+      }
+    },
+    {
+      "mapping_status": "historical-manual",
+      "gates": [
+        ".github/workflows/rust-reference.yml",
+        "docs/retire104-internal-contracts.md"
+      ],
+      "assertions": [
+        "Initializer reads outer x before its local binding; tuple initializer preserves [x,seed].",
+        "An inner-block local is no longer bound outside its block: [hidden].",
+        "For every returned free name, the original source[span.start..span.end] equals that name; the old test does not freeze numeric offsets."
+      ],
+      "disposition": "The private Rust AST free_variables vector/span API is retired. Current callback capture support intentionally retains the existing selfhost subset and conservative boundary; related frozen user-visible callback cases are enumerated in the internal-contract document but are not presented as replay of these seven bodies or twenty name/span predicates. The immutable historical workflow retains the original five tests.",
+      "id": "closure_free::initializer_reads_outer_binding_before_local_exists",
+      "original": {
+        "commit": "82ed3252026e240abb584697727308b5bb95c954",
+        "path": "compiler/src/closure_free.rs",
+        "function": "initializer_reads_outer_binding_before_local_exists",
+        "file_sha256": "2bc028fe53ebd14d6af6fc68d704bc8d132c091a6d9527292cc125dd4abd92f5",
+        "git_blob": "191acc30e521d12beb46f6c05e6f2828e9d40d52",
+        "line": 277,
+        "declaration_sha256": "062e4836f58315609cd00855e6f6a6578debe4d67dfe7ec0fbcc674a56f50bd1",
+        "declaration_byte_range": [
+          9789,
+          10076
+        ],
+        "declaration_hash_definition": "SHA-256 over original UTF-8 bytes [declaration_start,declaration_end); begins at indentation of the first contiguous function attribute line, ends just after the matching closing brace, excludes trailing newline. body_start/body_end include opening and closing braces. All offsets are zero-based UTF-8 byte offsets; line is one-based fn line.",
+        "immutable_url": "https://github.com/msly/yavo/blob/82ed3252026e240abb584697727308b5bb95c954/compiler/src/closure_free.rs",
+        "attributes": [
+          "#[test]"
+        ],
+        "always_ignored": false,
+        "platform_attributes": [],
+        "role": "assertion-test",
+        "test_excerpt": {
+          "copy_path": "tools/ci/rust-retirement-originals/source-units/closure_free.tests.txt",
+          "start": 8612,
+          "end": 11250,
+          "bytes": 2638,
+          "sha256": "bcdffa1aebc2ae2bc2665b699114b60104e2f612342b686e66763def7d9b9392",
+          "file_mode": "0444"
+        }
+      },
+      "gaps": [],
+      "validation": {
+        "formal_full_qualified": false,
+        "state": "manual-reference-only",
+        "evidence": "docs/rust-retirement104.md",
+        "scope": "This ledger attests mapping integrity only. Current native execution is qualified by the implementation-bound Full and archive receipts in the delivery document. Historical private APIs and registered helper declarations do not receive current assertion-test qualification."
+      }
+    },
+    {
+      "mapping_status": "historical-manual",
+      "gates": [
+        ".github/workflows/rust-reference.yml",
+        "docs/retire104-internal-contracts.md"
+      ],
+      "assertions": [
+        "Local binding resource yields no capture.",
+        "Repeated outer offset is deduplicated and ordered before bias: [offset,bias].",
+        "For every returned free name, the original source[span.start..span.end] equals that name; the old test does not freeze numeric offsets."
+      ],
+      "disposition": "The private Rust AST free_variables vector/span API is retired. Current callback capture support intentionally retains the existing selfhost subset and conservative boundary; related frozen user-visible callback cases are enumerated in the internal-contract document but are not presented as replay of these seven bodies or twenty name/span predicates. The immutable historical workflow retains the original five tests.",
+      "id": "closure_free::local_shadow_does_not_capture_outer_resource",
+      "original": {
+        "commit": "82ed3252026e240abb584697727308b5bb95c954",
+        "path": "compiler/src/closure_free.rs",
+        "function": "local_shadow_does_not_capture_outer_resource",
+        "file_sha256": "2bc028fe53ebd14d6af6fc68d704bc8d132c091a6d9527292cc125dd4abd92f5",
+        "git_blob": "191acc30e521d12beb46f6c05e6f2828e9d40d52",
+        "line": 271,
+        "declaration_sha256": "c69a09cb834192336169497a3210cff6c991165365d6efee1a0ca3fb4fd50a0b",
+        "declaration_byte_range": [
+          9541,
+          9787
+        ],
+        "declaration_hash_definition": "SHA-256 over original UTF-8 bytes [declaration_start,declaration_end); begins at indentation of the first contiguous function attribute line, ends just after the matching closing brace, excludes trailing newline. body_start/body_end include opening and closing braces. All offsets are zero-based UTF-8 byte offsets; line is one-based fn line.",
+        "immutable_url": "https://github.com/msly/yavo/blob/82ed3252026e240abb584697727308b5bb95c954/compiler/src/closure_free.rs",
+        "attributes": [
+          "#[test]"
+        ],
+        "always_ignored": false,
+        "platform_attributes": [],
+        "role": "assertion-test",
+        "test_excerpt": {
+          "copy_path": "tools/ci/rust-retirement-originals/source-units/closure_free.tests.txt",
+          "start": 8612,
+          "end": 11250,
+          "bytes": 2638,
+          "sha256": "bcdffa1aebc2ae2bc2665b699114b60104e2f612342b686e66763def7d9b9392",
+          "file_mode": "0444"
+        }
+      },
+      "gaps": [],
+      "validation": {
+        "formal_full_qualified": false,
+        "state": "manual-reference-only",
+        "evidence": "docs/rust-retirement104.md",
+        "scope": "This ledger attests mapping integrity only. Current native execution is qualified by the implementation-bound Full and archive receipts in the delivery document. Historical private APIs and registered helper declarations do not receive current assertion-test qualification."
+      }
+    },
+    {
+      "mapping_status": "historical-manual",
+      "gates": [
+        ".github/workflows/rust-reference.yml",
+        "docs/retire104-internal-contracts.md"
+      ],
+      "assertions": [
+        "Inner-only use propagates outer to the enclosing closure; local and enclosing parameter a remain bound: [outer].",
+        "For every returned free name, the original source[span.start..span.end] equals that name; the old test does not freeze numeric offsets."
+      ],
+      "disposition": "The private Rust AST free_variables vector/span API is retired. Current callback capture support intentionally retains the existing selfhost subset and conservative boundary; related frozen user-visible callback cases are enumerated in the internal-contract document but are not presented as replay of these seven bodies or twenty name/span predicates. The immutable historical workflow retains the original five tests.",
+      "id": "closure_free::nested_closures_propagate_only_lexically_free_names",
+      "original": {
+        "commit": "82ed3252026e240abb584697727308b5bb95c954",
+        "path": "compiler/src/closure_free.rs",
+        "function": "nested_closures_propagate_only_lexically_free_names",
+        "file_sha256": "2bc028fe53ebd14d6af6fc68d704bc8d132c091a6d9527292cc125dd4abd92f5",
+        "git_blob": "191acc30e521d12beb46f6c05e6f2828e9d40d52",
+        "line": 283,
+        "declaration_sha256": "5aef1439ec01db9232fa55019fbfa8b4b4ae0ff21857bdcdef413ab364c6f63c",
+        "declaration_byte_range": [
+          10078,
+          10293
+        ],
+        "declaration_hash_definition": "SHA-256 over original UTF-8 bytes [declaration_start,declaration_end); begins at indentation of the first contiguous function attribute line, ends just after the matching closing brace, excludes trailing newline. body_start/body_end include opening and closing braces. All offsets are zero-based UTF-8 byte offsets; line is one-based fn line.",
+        "immutable_url": "https://github.com/msly/yavo/blob/82ed3252026e240abb584697727308b5bb95c954/compiler/src/closure_free.rs",
+        "attributes": [
+          "#[test]"
+        ],
+        "always_ignored": false,
+        "platform_attributes": [],
+        "role": "assertion-test",
+        "test_excerpt": {
+          "copy_path": "tools/ci/rust-retirement-originals/source-units/closure_free.tests.txt",
+          "start": 8612,
+          "end": 11250,
+          "bytes": 2638,
+          "sha256": "bcdffa1aebc2ae2bc2665b699114b60104e2f612342b686e66763def7d9b9392",
+          "file_mode": "0444"
+        }
+      },
+      "gaps": [],
+      "validation": {
+        "formal_full_qualified": false,
+        "state": "manual-reference-only",
+        "evidence": "docs/rust-retirement104.md",
+        "scope": "This ledger attests mapping integrity only. Current native execution is qualified by the implementation-bound Full and archive receipts in the delivery document. Historical private APIs and registered helper declarations do not receive current assertion-test qualification."
+      }
+    },
+    {
+      "mapping_status": "historical-manual",
+      "gates": [
+        ".github/workflows/rust-reference.yml",
+        "docs/retire104-internal-contracts.md"
+      ],
+      "assertions": [
+        "Type names, type arguments, field labels and named function callees are not captures; exact value-only vector [payload,external,choice,fallback,argument].",
+        "For every returned free name, the original source[span.start..span.end] equals that name; the old test does not freeze numeric offsets."
+      ],
+      "disposition": "The private Rust AST free_variables vector/span API is retired. Current callback capture support intentionally retains the existing selfhost subset and conservative boundary; related frozen user-visible callback cases are enumerated in the internal-contract document but are not presented as replay of these seven bodies or twenty name/span predicates. The immutable historical workflow retains the original five tests.",
+      "id": "closure_free::only_value_references_are_captures",
+      "original": {
+        "commit": "82ed3252026e240abb584697727308b5bb95c954",
+        "path": "compiler/src/closure_free.rs",
+        "function": "only_value_references_are_captures",
+        "file_sha256": "2bc028fe53ebd14d6af6fc68d704bc8d132c091a6d9527292cc125dd4abd92f5",
+        "git_blob": "191acc30e521d12beb46f6c05e6f2828e9d40d52",
+        "line": 308,
+        "declaration_sha256": "d99b585e3a1e76a3bb7b1c46c002c86db202568fbf9cb70a2823e3b25ed1ed14",
+        "declaration_byte_range": [
+          10879,
+          11247
+        ],
+        "declaration_hash_definition": "SHA-256 over original UTF-8 bytes [declaration_start,declaration_end); begins at indentation of the first contiguous function attribute line, ends just after the matching closing brace, excludes trailing newline. body_start/body_end include opening and closing braces. All offsets are zero-based UTF-8 byte offsets; line is one-based fn line.",
+        "immutable_url": "https://github.com/msly/yavo/blob/82ed3252026e240abb584697727308b5bb95c954/compiler/src/closure_free.rs",
+        "attributes": [
+          "#[test]"
+        ],
+        "always_ignored": false,
+        "platform_attributes": [],
+        "role": "assertion-test",
+        "test_excerpt": {
+          "copy_path": "tools/ci/rust-retirement-originals/source-units/closure_free.tests.txt",
+          "start": 8612,
+          "end": 11250,
+          "bytes": 2638,
+          "sha256": "bcdffa1aebc2ae2bc2665b699114b60104e2f612342b686e66763def7d9b9392",
+          "file_mode": "0444"
+        }
+      },
+      "gaps": [],
+      "validation": {
+        "formal_full_qualified": false,
+        "state": "manual-reference-only",
+        "evidence": "docs/rust-retirement104.md",
+        "scope": "This ledger attests mapping integrity only. Current native execution is qualified by the implementation-bound Full and archive receipts in the delivery document. Historical private APIs and registered helper declarations do not receive current assertion-test qualification."
+      }
+    },
+    {
+      "mapping_status": "historical-manual",
+      "gates": [
+        ".github/workflows/rust-reference.yml",
+        "docs/retire104-internal-contracts.md",
+        "selfhost/fix.yv",
+        "tools/ci/selfhost_fix.py"
+      ],
+      "assertions": [
+        "The original isolated_check accepts the struct B candidate.",
+        "Regenerating C from the same retained original TypedProgram yields exactly its pre-check C bytes."
+      ],
+      "disposition": "The shared Rust TypedProgram/TLS API no longer exists. Current candidate checks execute in an independent __fix-check process; its current CLI recheck/isolation controls are retained but cannot execute or impersonate a Rust object-identity assertion. Both original internal assertions remain in the immutable manual historical suite.",
+      "id": "fix::candidate_checks_do_not_pollute_original_compilation_type_tables",
+      "original": {
+        "commit": "82ed3252026e240abb584697727308b5bb95c954",
+        "path": "compiler/src/fix.rs",
+        "function": "candidate_checks_do_not_pollute_original_compilation_type_tables",
+        "file_sha256": "1170ca66e4cbea997eb5ac3faa966fab0c07ebcf048998a796904afdef5dae78",
+        "git_blob": "f078e0a140e993bf21ed0bb7fc7d6c78f16a7e8a",
+        "line": 317,
+        "declaration_sha256": "4d9595d810a586c4848da658d84f9e5b1a17b6fde167509fc3280fde2e6f6f19",
+        "declaration_byte_range": [
+          14149,
+          14871
+        ],
+        "declaration_hash_definition": "SHA-256 over original UTF-8 bytes [declaration_start,declaration_end); begins at indentation of the first contiguous function attribute line, ends just after the matching closing brace, excludes trailing newline. body_start/body_end include opening and closing braces. All offsets are zero-based UTF-8 byte offsets; line is one-based fn line.",
+        "immutable_url": "https://github.com/msly/yavo/blob/82ed3252026e240abb584697727308b5bb95c954/compiler/src/fix.rs",
+        "attributes": [
+          "#[test]"
+        ],
+        "always_ignored": false,
+        "platform_attributes": [],
+        "role": "assertion-test",
+        "test_excerpt": {
+          "copy_path": "tools/ci/rust-retirement-originals/source-units/fix.tests.txt",
+          "start": 12821,
+          "end": 16646,
+          "bytes": 3825,
+          "sha256": "cffc45e57ada59e8c4a1fe3a41f68127099634efa3ef73ddd2395bf34b40b4b8",
+          "file_mode": "0444"
+        }
+      },
+      "gaps": [],
+      "validation": {
+        "formal_full_qualified": false,
+        "state": "manual-reference-only",
+        "evidence": "docs/rust-retirement104.md",
+        "scope": "This ledger attests mapping integrity only. Current native execution is qualified by the implementation-bound Full and archive receipts in the delivery document. Historical private APIs and registered helper declarations do not receive current assertion-test qualification."
+      }
+    },
+    {
+      "mapping_status": "predicates-implemented",
+      "gates": [
+        "tools/ci/semantic_retirement.py",
+        "tools/ci/semantic104/fix_units.py",
+        "tools/ci/semantic104/fix-unit104.json",
+        "tools/ci/semantic_retirement_receipt.py"
+      ],
+      "assertions": [
+        "The actual public selfhost fix_edits.apply implementation receives the original eight vectors through a Yavo harness, using copies of its actual module dependencies.",
+        "Original UTF-8 byte offsets produce 甲Abc!; identical duplicate edits deduplicate to Abc.",
+        "Interior UTF-8 offsets, reversed or out-of-range intervals, overlapping replacements, different insertions at one offset and insertion/replacement at one start are rejected.",
+        "Both Full-qualified frontends build and execute Debug and Release with allocation checking, preserving exact raw output and source/module identities."
+      ],
+      "id": "fix::edits_use_original_utf8_offsets_and_reject_ambiguous_ranges",
+      "original": {
+        "commit": "82ed3252026e240abb584697727308b5bb95c954",
+        "path": "compiler/src/fix.rs",
+        "function": "edits_use_original_utf8_offsets_and_reject_ambiguous_ranges",
+        "file_sha256": "1170ca66e4cbea997eb5ac3faa966fab0c07ebcf048998a796904afdef5dae78",
+        "git_blob": "f078e0a140e993bf21ed0bb7fc7d6c78f16a7e8a",
+        "line": 294,
+        "declaration_sha256": "3f38ff3b75d41d9356a0e7e1809588be2676beb283a49367f5b874f02aea3454",
+        "declaration_byte_range": [
+          13000,
+          13731
+        ],
+        "declaration_hash_definition": "SHA-256 over original UTF-8 bytes [declaration_start,declaration_end); begins at indentation of the first contiguous function attribute line, ends just after the matching closing brace, excludes trailing newline. body_start/body_end include opening and closing braces. All offsets are zero-based UTF-8 byte offsets; line is one-based fn line.",
+        "immutable_url": "https://github.com/msly/yavo/blob/82ed3252026e240abb584697727308b5bb95c954/compiler/src/fix.rs",
+        "attributes": [
+          "#[test]"
+        ],
+        "always_ignored": false,
+        "platform_attributes": [],
+        "role": "assertion-test",
+        "test_excerpt": {
+          "copy_path": "tools/ci/rust-retirement-originals/source-units/fix.tests.txt",
+          "start": 12821,
+          "end": 16646,
+          "bytes": 3825,
+          "sha256": "cffc45e57ada59e8c4a1fe3a41f68127099634efa3ef73ddd2395bf34b40b4b8",
+          "file_mode": "0444"
+        }
+      },
+      "gaps": [],
+      "validation": {
+        "formal_full_qualified": false,
+        "state": "execution-qualification-external",
+        "evidence": "docs/rust-retirement104.md",
+        "scope": "This ledger attests mapping integrity only. Current native execution is qualified by the implementation-bound Full and archive receipts in the delivery document. Historical private APIs and registered helper declarations do not receive current assertion-test qualification."
+      }
+    },
+    {
+      "mapping_status": "predicates-implemented",
+      "gates": [
+        "tools/ci/selfhost_fix.py",
+        "tools/ci/selfhost_fix_snapshot.py",
+        "tools/ci/selfhost_fix_snapshot_evidence.py",
+        "docs/retire104-internal-contracts.md"
+      ],
+      "assertions": [
+        "On POSIX, successful checked replacement preserves 0640 mode and the complete source-directory entry set.",
+        "Snapshot creation rejects a symlink; checked replacement rejects a multiply-linked source.",
+        "Original 0444 read-only replacement is rejected and source bytes remain new; additional current 0400 controls remain separately identified.",
+        "Original Unix-only applicability is preserved; raw product helper commands and filesystem state are retained for both Full producers."
+      ],
+      "id": "fix::replacement_preserves_permissions_and_refuses_links_and_read_only_sources",
+      "original": {
+        "commit": "82ed3252026e240abb584697727308b5bb95c954",
+        "path": "compiler/src/fix.rs",
+        "function": "replacement_preserves_permissions_and_refuses_links_and_read_only_sources",
+        "file_sha256": "1170ca66e4cbea997eb5ac3faa966fab0c07ebcf048998a796904afdef5dae78",
+        "git_blob": "f078e0a140e993bf21ed0bb7fc7d6c78f16a7e8a",
+        "line": 343,
+        "declaration_sha256": "5c33beab31a929e7423047d798771b51ea88945ca9896ba7777225c7d03d723e",
+        "declaration_byte_range": [
+          15414,
+          16643
+        ],
+        "declaration_hash_definition": "SHA-256 over original UTF-8 bytes [declaration_start,declaration_end); begins at indentation of the first contiguous function attribute line, ends just after the matching closing brace, excludes trailing newline. body_start/body_end include opening and closing braces. All offsets are zero-based UTF-8 byte offsets; line is one-based fn line.",
+        "immutable_url": "https://github.com/msly/yavo/blob/82ed3252026e240abb584697727308b5bb95c954/compiler/src/fix.rs",
+        "attributes": [
+          "#[cfg(unix)]",
+          "#[test]"
+        ],
+        "always_ignored": false,
+        "platform_attributes": [
+          "#[cfg(unix)]"
+        ],
+        "role": "assertion-test",
+        "test_excerpt": {
+          "copy_path": "tools/ci/rust-retirement-originals/source-units/fix.tests.txt",
+          "start": 12821,
+          "end": 16646,
+          "bytes": 3825,
+          "sha256": "cffc45e57ada59e8c4a1fe3a41f68127099634efa3ef73ddd2395bf34b40b4b8",
+          "file_mode": "0444"
+        }
+      },
+      "gaps": [],
+      "validation": {
+        "formal_full_qualified": false,
+        "state": "execution-qualification-external",
+        "evidence": "docs/rust-retirement104.md",
+        "scope": "This ledger attests mapping integrity only. Current native execution is qualified by the implementation-bound Full and archive receipts in the delivery document. Historical private APIs and registered helper declarations do not receive current assertion-test qualification."
+      }
+    },
+    {
+      "mapping_status": "explicit-contract-disposition",
+      "gates": [
+        "tools/ci/selfhost_fix.py",
+        "tools/ci/selfhost_fix_snapshot.py",
+        "tools/ci/selfhost_fix_snapshot_evidence.py",
+        "docs/retire104-internal-contracts.md"
+      ],
+      "assertions": [
+        "After reading old and replacing the source with new, checked replacement rejects the stale snapshot.",
+        "The source remains exactly new and the complete directory entry set remains unchanged; actual command streams and filesystem observations are retained."
+      ],
+      "disposition": "The former private Rust helper returned an error string containing source changed. The current filesystem replacement API returns the Io error variant; this internal error representation is an explicit disposition, not a fabricated matching string. Runtime stale refusal, original bytes and complete cleanup are checked on both actual Full producers.",
+      "id": "fix::replacement_rejects_a_stale_snapshot_and_cleans_its_temporary_file",
+      "original": {
+        "commit": "82ed3252026e240abb584697727308b5bb95c954",
+        "path": "compiler/src/fix.rs",
+        "function": "replacement_rejects_a_stale_snapshot_and_cleans_its_temporary_file",
+        "file_sha256": "1170ca66e4cbea997eb5ac3faa966fab0c07ebcf048998a796904afdef5dae78",
+        "git_blob": "f078e0a140e993bf21ed0bb7fc7d6c78f16a7e8a",
+        "line": 330,
+        "declaration_sha256": "b0a9ef366241042ff3371876c2cad2b38c901135ccad9f32158646516c074ca1",
+        "declaration_byte_range": [
+          14873,
+          15412
+        ],
+        "declaration_hash_definition": "SHA-256 over original UTF-8 bytes [declaration_start,declaration_end); begins at indentation of the first contiguous function attribute line, ends just after the matching closing brace, excludes trailing newline. body_start/body_end include opening and closing braces. All offsets are zero-based UTF-8 byte offsets; line is one-based fn line.",
+        "immutable_url": "https://github.com/msly/yavo/blob/82ed3252026e240abb584697727308b5bb95c954/compiler/src/fix.rs",
+        "attributes": [
+          "#[test]"
+        ],
+        "always_ignored": false,
+        "platform_attributes": [],
+        "role": "assertion-test",
+        "test_excerpt": {
+          "copy_path": "tools/ci/rust-retirement-originals/source-units/fix.tests.txt",
+          "start": 12821,
+          "end": 16646,
+          "bytes": 3825,
+          "sha256": "cffc45e57ada59e8c4a1fe3a41f68127099634efa3ef73ddd2395bf34b40b4b8",
+          "file_mode": "0444"
+        }
+      },
+      "gaps": [],
+      "validation": {
+        "formal_full_qualified": false,
+        "state": "execution-qualification-external",
+        "evidence": "docs/rust-retirement104.md",
+        "scope": "This ledger attests mapping integrity only. Current native execution is qualified by the implementation-bound Full and archive receipts in the delivery document. Historical private APIs and registered helper declarations do not receive current assertion-test qualification."
+      }
+    },
+    {
+      "mapping_status": "predicate-preserving-reimplementation",
+      "gates": [
+        "tools/ci/selfhost_verify.py",
+        "docs/execution104-reference-disposition.md"
+      ],
+      "assertions": [
+        "The real verify product runs a concurrent helper producing 4 MiB + 65,536 bytes on each stream.",
+        "Both previews stop at 4 MiB, both truncated flags are true, original full byte counts and SHA-256 cover every byte, exit is zero and timeout is false.",
+        "A separate stderr-only product control checks the same overflow contract and exact empty stdout; original stdout-only coverage remains."
+      ],
+      "disposition": "The product retains bounded previews after capturing files; it does not retain the former bounded-memory pipe-buffer implementation. Original libtest framing is not a product stream. Actual C helper, product C/binary, reports and raw evidence remain archived.",
+      "id": "process::caps_retained_output_without_stopping_reads_or_hashing",
+      "original": {
+        "commit": "82ed3252026e240abb584697727308b5bb95c954",
+        "path": "compiler/src/process.rs",
+        "function": "caps_retained_output_without_stopping_reads_or_hashing",
+        "file_sha256": "b03f4c08f1fa763faeeb20379fbb21bfb06416f6baa6782aba673e727c729164",
+        "git_blob": "a2b2051e0aa292f7ae0ce7be67f60ed4902cf033",
+        "line": 276,
+        "declaration_sha256": "60548fa28ff181e35d3c293b16ca9b21edb2b85d350ac9c07af4e55046bdfeb0",
+        "declaration_byte_range": [
+          10417,
+          11468
+        ],
+        "declaration_hash_definition": "SHA-256 over original UTF-8 bytes [declaration_start,declaration_end); begins at indentation of the first contiguous function attribute line, ends just after the matching closing brace, excludes trailing newline. body_start/body_end include opening and closing braces. All offsets are zero-based UTF-8 byte offsets; line is one-based fn line.",
+        "immutable_url": "https://github.com/msly/yavo/blob/82ed3252026e240abb584697727308b5bb95c954/compiler/src/process.rs",
+        "attributes": [
+          "#[test]"
+        ],
+        "always_ignored": false,
+        "platform_attributes": [],
+        "role": "assertion-test",
+        "test_excerpt": {
+          "copy_path": "tools/ci/rust-retirement-originals/source-units/process.tests.txt",
+          "start": 7906,
+          "end": 12494,
+          "bytes": 4588,
+          "sha256": "a159443d2a9bb10b804b848c53089ce0417b9766e62c66e907c436adffc0e420",
+          "file_mode": "0444"
+        }
+      },
+      "gaps": [],
+      "validation": {
+        "formal_full_qualified": false,
+        "state": "execution-qualification-external",
+        "evidence": "docs/rust-retirement104.md",
+        "scope": "This ledger attests mapping integrity only. Current native execution is qualified by the implementation-bound Full and archive receipts in the delivery document. Historical private APIs and registered helper declarations do not receive current assertion-test qualification."
+      }
+    },
+    {
+      "mapping_status": "predicate-preserving-reimplementation",
+      "gates": [
+        "tools/ci/execution_retirement.py",
+        "tools/ci/execution_retirement_receipt.py",
+        "docs/execution104-reference-disposition.md"
+      ],
+      "assertions": [
+        "Original concurrent payloads: a stdout writer thread emits 1 MiB X while the main writer emits 1 MiB Y on stderr.",
+        "One capture must succeed without timeout, preserve exact bytes/totals and complete SHA-256 for both streams; the independently retained evidence is replayed by the reader."
+      ],
+      "disposition": "Current execution capture uses ordinary files instead of Rust pipes; the old libtest stdout prefix is absent. This preserves the observable whole-stream contract without claiming the former concurrent pipe-drainer implementation or its memory bound.",
+      "id": "process::drains_both_pipes_and_hashes_the_complete_streams",
+      "original": {
+        "commit": "82ed3252026e240abb584697727308b5bb95c954",
+        "path": "compiler/src/process.rs",
+        "function": "drains_both_pipes_and_hashes_the_complete_streams",
+        "file_sha256": "b03f4c08f1fa763faeeb20379fbb21bfb06416f6baa6782aba673e727c729164",
+        "git_blob": "a2b2051e0aa292f7ae0ce7be67f60ed4902cf033",
+        "line": 262,
+        "declaration_sha256": "c23c0e17172db4fa2ad64bb0bd0fc13b8777f422e4ca10f20634154eb1491ccb",
+        "declaration_byte_range": [
+          9559,
+          10415
+        ],
+        "declaration_hash_definition": "SHA-256 over original UTF-8 bytes [declaration_start,declaration_end); begins at indentation of the first contiguous function attribute line, ends just after the matching closing brace, excludes trailing newline. body_start/body_end include opening and closing braces. All offsets are zero-based UTF-8 byte offsets; line is one-based fn line.",
+        "immutable_url": "https://github.com/msly/yavo/blob/82ed3252026e240abb584697727308b5bb95c954/compiler/src/process.rs",
+        "attributes": [
+          "#[test]"
+        ],
+        "always_ignored": false,
+        "platform_attributes": [],
+        "role": "assertion-test",
+        "test_excerpt": {
+          "copy_path": "tools/ci/rust-retirement-originals/source-units/process.tests.txt",
+          "start": 7906,
+          "end": 12494,
+          "bytes": 4588,
+          "sha256": "a159443d2a9bb10b804b848c53089ce0417b9766e62c66e907c436adffc0e420",
+          "file_mode": "0444"
+        }
+      },
+      "gaps": [],
+      "validation": {
+        "formal_full_qualified": false,
+        "state": "execution-qualification-external",
+        "evidence": "docs/rust-retirement104.md",
+        "scope": "This ledger attests mapping integrity only. Current native execution is qualified by the implementation-bound Full and archive receipts in the delivery document. Historical private APIs and registered helper declarations do not receive current assertion-test qualification."
+      }
+    },
+    {
+      "mapping_status": "supporting-fixture",
+      "gates": [
+        ".github/workflows/rust-reference.yml",
+        "tools/ci/execution_retirement.py",
+        "tools/ci/selfhost_verify.py",
+        "docs/execution104-reference-disposition.md"
+      ],
+      "assertions": [
+        "This registered #[test] returns immediately without YAVO_PROCESS_FIXTURE; it has no independent assertion.",
+        "Its dual, large, timeout, orphan and hold-pipes modes supply inputs to the four asserting process tests; modern product controls preserve identified payloads and lifecycle observations."
+      ],
+      "disposition": "Counted once as an original declaration, never as a separate successful behavioral test. The historical libtest framing and Rust helper implementation are available only in the immutable manual suite.",
+      "id": "process::subprocess_fixture",
+      "original": {
+        "commit": "82ed3252026e240abb584697727308b5bb95c954",
+        "path": "compiler/src/process.rs",
+        "function": "subprocess_fixture",
+        "file_sha256": "b03f4c08f1fa763faeeb20379fbb21bfb06416f6baa6782aba673e727c729164",
+        "git_blob": "a2b2051e0aa292f7ae0ce7be67f60ed4902cf033",
+        "line": 230,
+        "declaration_sha256": "fbbdda5a600269dbcaa4efe7864ff3f783c5136f49a1d1d96d7ce3183ca77836",
+        "declaration_byte_range": [
+          8267,
+          9557
+        ],
+        "declaration_hash_definition": "SHA-256 over original UTF-8 bytes [declaration_start,declaration_end); begins at indentation of the first contiguous function attribute line, ends just after the matching closing brace, excludes trailing newline. body_start/body_end include opening and closing braces. All offsets are zero-based UTF-8 byte offsets; line is one-based fn line.",
+        "immutable_url": "https://github.com/msly/yavo/blob/82ed3252026e240abb584697727308b5bb95c954/compiler/src/process.rs",
+        "attributes": [
+          "#[test]"
+        ],
+        "always_ignored": false,
+        "platform_attributes": [],
+        "role": "registered-subprocess-fixture",
+        "test_excerpt": {
+          "copy_path": "tools/ci/rust-retirement-originals/source-units/process.tests.txt",
+          "start": 7906,
+          "end": 12494,
+          "bytes": 4588,
+          "sha256": "a159443d2a9bb10b804b848c53089ce0417b9766e62c66e907c436adffc0e420",
+          "file_mode": "0444"
+        }
+      },
+      "gaps": [],
+      "validation": {
+        "formal_full_qualified": false,
+        "state": "fixture-not-an-independent-assertion",
+        "evidence": "docs/rust-retirement104.md",
+        "scope": "This ledger attests mapping integrity only. Current native execution is qualified by the implementation-bound Full and archive receipts in the delivery document. Historical private APIs and registered helper declarations do not receive current assertion-test qualification."
+      }
+    },
+    {
+      "mapping_status": "predicate-preserving-reimplementation",
+      "gates": [
+        "tools/ci/execution_retirement.py",
+        "tools/ci/execution_retirement_receipt.py",
+        "tools/ci/execution_retirement_test.py"
+      ],
+      "assertions": [
+        "The captured running process times out, has unsuccessful exit, and the complete operation returns in less than three seconds.",
+        "Retained raw command evidence and lifetime controls distinguish timeout termination from ordinary child exit."
+      ],
+      "disposition": "The former Rust capture helper is replaced by the current owned process-tree executor; the historical sleep/deadline setup is preserved as reference data, while current tighter deadline fixtures retain the original observable bound.",
+      "id": "process::timeout_kills_a_running_process_and_returns_within_the_cleanup_bound",
+      "original": {
+        "commit": "82ed3252026e240abb584697727308b5bb95c954",
+        "path": "compiler/src/process.rs",
+        "function": "timeout_kills_a_running_process_and_returns_within_the_cleanup_bound",
+        "file_sha256": "b03f4c08f1fa763faeeb20379fbb21bfb06416f6baa6782aba673e727c729164",
+        "git_blob": "a2b2051e0aa292f7ae0ce7be67f60ed4902cf033",
+        "line": 295,
+        "declaration_sha256": "1ff791f39f4e2bca5a8ecd524c15760a05115439f7dc512a67d9c942e9dbde7d",
+        "declaration_byte_range": [
+          11470,
+          11842
+        ],
+        "declaration_hash_definition": "SHA-256 over original UTF-8 bytes [declaration_start,declaration_end); begins at indentation of the first contiguous function attribute line, ends just after the matching closing brace, excludes trailing newline. body_start/body_end include opening and closing braces. All offsets are zero-based UTF-8 byte offsets; line is one-based fn line.",
+        "immutable_url": "https://github.com/msly/yavo/blob/82ed3252026e240abb584697727308b5bb95c954/compiler/src/process.rs",
+        "attributes": [
+          "#[test]"
+        ],
+        "always_ignored": false,
+        "platform_attributes": [],
+        "role": "assertion-test",
+        "test_excerpt": {
+          "copy_path": "tools/ci/rust-retirement-originals/source-units/process.tests.txt",
+          "start": 7906,
+          "end": 12494,
+          "bytes": 4588,
+          "sha256": "a159443d2a9bb10b804b848c53089ce0417b9766e62c66e907c436adffc0e420",
+          "file_mode": "0444"
+        }
+      },
+      "gaps": [],
+      "validation": {
+        "formal_full_qualified": false,
+        "state": "execution-qualification-external",
+        "evidence": "docs/rust-retirement104.md",
+        "scope": "This ledger attests mapping integrity only. Current native execution is qualified by the implementation-bound Full and archive receipts in the delivery document. Historical private APIs and registered helper declarations do not receive current assertion-test qualification."
+      }
+    },
+    {
+      "mapping_status": "predicate-preserving-reimplementation",
+      "gates": [
+        "tools/ci/execution_retirement.py",
+        "tools/ci/execution_retirement_receipt.py",
+        "tools/ci/execution_retirement_test.py",
+        "docs/execution104-reference-disposition.md"
+      ],
+      "assertions": [
+        "One Unix case simultaneously proves original parent exit zero, a live child after parent exit, timed_out=true, child ready in stdout, complete stream hashes and total capture latency less than three seconds.",
+        "The parent waits for the child-ready publication marker before exiting; timeout kills the descendant and the retained streams remain stable after cleanup."
+      ],
+      "disposition": "Ordinary capture files replace inherited Rust pipes and Option hashes; actual process ownership, complete hashes and quiescence are checked. The original Unix-only test condition remains explicit.",
+      "id": "process::timeout_kills_pipe_holding_descendants_after_the_parent_exits",
+      "original": {
+        "commit": "82ed3252026e240abb584697727308b5bb95c954",
+        "path": "compiler/src/process.rs",
+        "function": "timeout_kills_pipe_holding_descendants_after_the_parent_exits",
+        "file_sha256": "b03f4c08f1fa763faeeb20379fbb21bfb06416f6baa6782aba673e727c729164",
+        "git_blob": "a2b2051e0aa292f7ae0ce7be67f60ed4902cf033",
+        "line": 305,
+        "declaration_sha256": "7304678868bda20ed8e5750fa4d9c62cd9866b2e51933e20af616d24241b3964",
+        "declaration_byte_range": [
+          11844,
+          12491
+        ],
+        "declaration_hash_definition": "SHA-256 over original UTF-8 bytes [declaration_start,declaration_end); begins at indentation of the first contiguous function attribute line, ends just after the matching closing brace, excludes trailing newline. body_start/body_end include opening and closing braces. All offsets are zero-based UTF-8 byte offsets; line is one-based fn line.",
+        "immutable_url": "https://github.com/msly/yavo/blob/82ed3252026e240abb584697727308b5bb95c954/compiler/src/process.rs",
+        "attributes": [
+          "#[cfg(unix)]",
+          "#[test]"
+        ],
+        "always_ignored": false,
+        "platform_attributes": [
+          "#[cfg(unix)]"
+        ],
+        "role": "assertion-test",
+        "test_excerpt": {
+          "copy_path": "tools/ci/rust-retirement-originals/source-units/process.tests.txt",
+          "start": 7906,
+          "end": 12494,
+          "bytes": 4588,
+          "sha256": "a159443d2a9bb10b804b848c53089ce0417b9766e62c66e907c436adffc0e420",
+          "file_mode": "0444"
+        }
+      },
+      "gaps": [],
+      "validation": {
+        "formal_full_qualified": false,
+        "state": "execution-qualification-external",
+        "evidence": "docs/rust-retirement104.md",
+        "scope": "This ledger attests mapping integrity only. Current native execution is qualified by the implementation-bound Full and archive receipts in the delivery document. Historical private APIs and registered helper declarations do not receive current assertion-test qualification."
+      }
     }
   ],
   "audit_notes": [
     "2241 Full fixtures are not the frozen129-case yavo-tests MANIFEST consumer.",
     "P0 retains all113 original multisets; source-specific accepted first-error/historical differences are explicit dispositions, not claims of full Rust diagnostic equivalence.",
     "Coverage is function-declaration based; commands, fixtures, modes and platform counts are separate dimensions.",
-    "Manual historical entries are deliberate scope retirements, not successful current product tests."
+    "Manual historical entries are deliberate scope retirements, not successful current product tests.",
+    "The earlier 180-entry inventory covered integration tests only; the complete inventory adds 15 declarations from four of all 18 scanned compiler source modules, retaining the fourteen zero-test modules in the original source scan.",
+    "Only the four original #[cfg(test)] modules remain as frozen assertion data. Full Rust production source bytes remain in immutable Git history and the original deterministic archive.",
+    "194 active Linux declarations include one registered subprocess fixture without an independent assertion; this inventory is not a count of successful tests."
   ]
 }

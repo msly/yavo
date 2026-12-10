@@ -2,11 +2,13 @@
 
 ## 交付状态
 
-2026-12-10，阶段 B 第 45 批。当前分支 `phase-b45-retire104`，实施提交 `90219f96863bf7380c7b038098112eb8ae2cab6a`。本机完整无 Rust 验收已闭合；[三平台 CI 48574033651](https://github.com/msly/yavo/actions/runs/48574033651) 正在执行，尚未把本批计作三平台正式通过。上一份已完成的三平台交付是 [full103](../compiler/validation/full103-delivery-2026-12-10.json)，实现 `415faae`、交付记录 `82ed325`。[旧 run 48527428018](https://github.com/msly/yavo/actions/runs/48527428018) 为已复核基线。旧第 40 批普通驱动及第 42/43 批失败记录保留。
+2026-12-11，阶段 B 第 45 批。当前分支 `phase-b45-retire104`。实施提交 `90219f96863bf7380c7b038098112eb8ae2cab6a` 的本机完整无 Rust 验收已闭合；[三平台 CI 48574033651](https://github.com/msly/yavo/actions/runs/48574033651) 的 Windows runtime 门失败，整轮未通过。补充发现的 15 个内部声明已完成本机消费者验收；Windows 路径适配修复及其三平台资格另行记录。上一份已完成的三平台交付是 [full103](../compiler/validation/full103-delivery-2026-12-10.json)，实现 `415faae`、交付记录 `82ed325`。[旧 run 48527428018](https://github.com/msly/yavo/actions/runs/48527428018) 为已复核基线。旧第 40 批普通驱动及第 42/43 批失败记录保留。
 
 上一批 `main` 的补验收 [48545024610](https://github.com/msly/yavo/actions/runs/48545024610) 已完成：13 项成功、隔离性能作业按策略跳过。此结果属于 `82ed325`，不替代本批资格。
 
 本批失败和被替代的尝试继续保留：[48567432234](https://github.com/msly/yavo/actions/runs/48567432234) 在 Linux 错误调用 Windows 专用控制处失败；[48568099069](https://github.com/msly/yavo/actions/runs/48568099069) 的 Windows 通用执行器控制失败，当时未上传该 unittest 原始 stderr。随后修复两处 Python 文本换行，并把完整控制输出纳入始终上传的归档。[48569977950](https://github.com/msly/yavo/actions/runs/48569977950) 的独立 P0 专项 65/65 和三控制通过，实际 ZIP 已复核；整轮未完成时另在代码复核中发现模块 C 探针的 Windows CRT 换行问题，由本次修订取代，不计整轮通过。探针改为 Windows 二进制 stdout，原 LF oracle 不变，旧助手和 manifest 的 SHA 均保留。
+
+`48574033651` 的 Linux/macOS Full、三平台 Core 和独立 P0 通过；实际下载 Windows ZIP 后确认 `foreign-get/stage1/debug/foreign` 产生原 `5:13` / `P-ARENA-ID`，但文件名使用反斜杠。原 `arena.rs:282` 明确将文件名转为正斜杠；新 runtime producer 同样以正斜杠拼写传入原绝对源路径，reader 检查完整实际 argv。原源、panic 位置和 stderr oracle 均不变，旧 153 字节失败 stderr 固定为负控。Windows 后五门和最终环境证明未执行，已完成的 2241 夹具及数据 CLI 只能分别登记为组件证据。[路径合同及原失败身份](RUNTIME_RETIREMENT_104.md#windows-source-path-spelling)。
 
 本批原始内联测试发现 Map 借用值、返回可变引用后的下标目标、Tuple 参数槽引用和诊断分类缺口；最终代码复核另发现显式解引用 `(*borrow(&xs))[0]` 漏求值返回引用调用。最小修复已通过全部 2,241 份冻结检查及原失败程序，未改变原夹具预期；重新制种后再运行完整冻结语义、原稿、应用和独立产品门。中间候选、失败回执与停止的 Full 尝试均保留，不升级为正式资格。
 
@@ -17,6 +19,10 @@
 八包独立读审共 445,941,587 字节、14,841 文件；模块包保留两次先前尝试的 348 条命令，未计入当前 3,027 条。Windows 模块助手的交叉链接和 PE 头检查通过，Windows 实际运行由 CI 验收。本机共享负载下没有补做性能结论。
 
 [完整本机回执](../compiler/validation/retire104-local-full-2026-12-10.json) · [逐门合同计数](../compiler/validation/retire104-local-contracts-2026-12-10.json) · [八包独立审计](../compiler/validation/retire104-local-archives-2026-12-10.json) · [最终环境证明](../compiler/validation/retire104-local-environment-2026-12-10.json)。
+
+### 内部声明补充验收
+
+完整清点补入15个源内声明，旧180个集成记录及原身份保留。真实编辑助手8断言经双前端/双模式执行32次；语义门扩至481条命令，执行器门扩至160条命令，verify 42/42、fix 84/84通过。新增双流超限与快照原始证据已由独立读取器重放，并绑定同一 Full 与新的最终环境证明。Windows 路径适配涉及输入身份的 runtime、semantic、P0 三门已重新执行、打包和复核，当前八门共3039条命令；最终组合三步全部 exit 0。[逐声明范围及本机身份](retire104-internal-contracts.md)。新增代码的三平台资格仍待补充提交 CI；不计入902版本已执行的范围。
 
 ## 默认链路
 
@@ -48,9 +54,9 @@ python3 selfhost/bootstrap.py --tier full
 
 既有完整语义 2,241 项、七应用、test-summary/CSV/dep-index 独立 CLI、缓存、SHA-256、标准错误、普通驱动/诊断/fix/verify/allocations、系统/自举插桩和独立 P0 ASan/UBSan 均继续运行。129 规格项目、2,241 自举夹具和原 Rust 测试函数是不同计数单位，不合并为一个“测试数”。
 
-[逐原函数覆盖台账](retire104-coverage.md)区分原断言迁移、现行合同替代和手动历史工具。原 Rust 声明共180个测试函数：179个活动测试、1个无条件忽略的探索报告器；非 Linux 平台条件另列。当前映射为96项原合同实现、21项具体判据实现、10项保持判据的重实现、14项显式合同处置和39项手动历史检查，未映射项为0。这是覆盖关系清点，正式执行资格另记。
+[逐原函数覆盖台账](retire104-coverage.md)区分原断言迁移、现行合同替代和手动历史工具。完整原清点为195个声明：180个集成声明、15个内部声明。Linux 默认登记194个，另1个无条件忽略；194个内有1个无独立断言的子进程夹具。当前映射为96项原合同实现、24项具体判据实现、14项保持判据的重实现、15项显式合同处置、45项手动历史检查和1项辅助夹具，未映射项为0。这是覆盖关系清点，正式执行资格另记。
 
-`retirement_contract.py` 从归档清单核对 23 份原测试/辅助源身份，并以从原 Git 字节独立导出的 180 项标识哈希检查遗漏。任何未完成断言、缺失消费者、丢失合同处置或统计与逐项记录不符都会阻断 CI。该门验证覆盖关系；正式执行仍由对应原生门和归档读取器证明。
+`retirement_contract.py` 核对27份原文件身份（22个集成文件、4个源内测试模块、1个辅助文件），保留全部18个生产模块的原始扫描结果，并以从原 Git 字节独立导出的195项标识哈希检查遗漏。4份主线数据只含原测试模块片段；完整生产源码没有随补清点回流。任何未完成断言、缺失消费者、丢失合同处置或统计与逐项记录不符都会阻断 CI。该门验证覆盖关系；正式执行仍由对应原生门和归档读取器证明。
 
 ## 已接受的合同差异
 

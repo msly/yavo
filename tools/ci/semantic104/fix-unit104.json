@@ -1,0 +1,195 @@
+{
+  "schema": "yavo-original-fix-unit-vectors/1",
+  "candidate_output_used": false,
+  "source_commit": "82ed3252026e240abb584697727308b5bb95c954",
+  "original_file": {
+    "path": "compiler/src/fix.rs",
+    "bytes": 16646,
+    "sha256": "1170ca66e4cbea997eb5ac3faa966fab0c07ebcf048998a796904afdef5dae78"
+  },
+  "excerpt": {
+    "path": "tools/ci/rust-retirement-originals/source-units/fix.tests.txt",
+    "bytes": 3825,
+    "sha256": "cffc45e57ada59e8c4a1fe3a41f68127099634efa3ef73ddd2395bf34b40b4b8",
+    "start": 12821,
+    "end": 16646
+  },
+  "original_test": "edits_use_original_utf8_offsets_and_reject_ambiguous_ranges",
+  "vectors": [
+    {
+      "id": 0,
+      "source": "甲abc",
+      "edits": [
+        {
+          "start": 3,
+          "end": 4,
+          "replacement": "A"
+        },
+        {
+          "start": 6,
+          "end": 6,
+          "replacement": "!"
+        }
+      ],
+      "expected": {
+        "kind": "ok",
+        "text": "甲Abc!"
+      },
+      "original_assertion": "assert_eq!(apply_edits(\"甲abc\", &[edit(3, 4, \"A\"), edit(6, 6, \"!\")]).unwrap(), \"甲Abc!\");"
+    },
+    {
+      "id": 1,
+      "source": "abc",
+      "edits": [
+        {
+          "start": 0,
+          "end": 1,
+          "replacement": "A"
+        },
+        {
+          "start": 0,
+          "end": 1,
+          "replacement": "A"
+        }
+      ],
+      "expected": {
+        "kind": "ok",
+        "text": "Abc"
+      },
+      "original_assertion": "assert_eq!(apply_edits(\"abc\", &[edit(0, 1, \"A\"), edit(0, 1, \"A\")]).unwrap(), \"Abc\");"
+    },
+    {
+      "id": 2,
+      "source": "甲abc",
+      "edits": [
+        {
+          "start": 1,
+          "end": 3,
+          "replacement": "x"
+        }
+      ],
+      "expected": {
+        "kind": "error"
+      },
+      "original_assertion": "assert!(apply_edits(\"甲abc\", &[edit(1, 3, \"x\")]).is_err());"
+    },
+    {
+      "id": 3,
+      "source": "abc",
+      "edits": [
+        {
+          "start": 2,
+          "end": 1,
+          "replacement": "x"
+        }
+      ],
+      "expected": {
+        "kind": "error"
+      },
+      "original_assertion": "assert!(apply_edits(\"abc\", &[edit(2, 1, \"x\")]).is_err());"
+    },
+    {
+      "id": 4,
+      "source": "abc",
+      "edits": [
+        {
+          "start": 0,
+          "end": 4,
+          "replacement": "x"
+        }
+      ],
+      "expected": {
+        "kind": "error"
+      },
+      "original_assertion": "assert!(apply_edits(\"abc\", &[edit(0, 4, \"x\")]).is_err());"
+    },
+    {
+      "id": 5,
+      "source": "abc",
+      "edits": [
+        {
+          "start": 0,
+          "end": 2,
+          "replacement": "x"
+        },
+        {
+          "start": 1,
+          "end": 3,
+          "replacement": "y"
+        }
+      ],
+      "expected": {
+        "kind": "error"
+      },
+      "original_assertion": "assert!(apply_edits(\"abc\", &[edit(0, 2, \"x\"), edit(1, 3, \"y\")]).is_err());"
+    },
+    {
+      "id": 6,
+      "source": "abc",
+      "edits": [
+        {
+          "start": 0,
+          "end": 0,
+          "replacement": "x"
+        },
+        {
+          "start": 0,
+          "end": 0,
+          "replacement": "y"
+        }
+      ],
+      "expected": {
+        "kind": "error"
+      },
+      "original_assertion": "assert!(apply_edits(\"abc\", &[edit(0, 0, \"x\"), edit(0, 0, \"y\")]).is_err());"
+    },
+    {
+      "id": 7,
+      "source": "abc",
+      "edits": [
+        {
+          "start": 0,
+          "end": 0,
+          "replacement": "x"
+        },
+        {
+          "start": 0,
+          "end": 1,
+          "replacement": "y"
+        }
+      ],
+      "expected": {
+        "kind": "error"
+      },
+      "original_assertion": "assert!(apply_edits(\"abc\", &[edit(0, 0, \"x\"), edit(0, 1, \"y\")]).is_err());"
+    }
+  ],
+  "implementation_modules": [
+    "selfhost/fix_edits.yv",
+    "selfhost/digest.yv",
+    "selfhost/support.yv"
+  ],
+  "cases": [
+    {
+      "id": "fix-unit-edits",
+      "suite": "fix_source_unit",
+      "test": "edits_use_original_utf8_offsets_and_reject_ambiguous_ranges",
+      "kind": "run",
+      "file": "source_units/fix-edits.yv",
+      "bytes": 1549,
+      "sha256": "dab923711ef89caee558f8017cc5ec73cce8020b616fcbabf68f5b6676e6161d",
+      "expected": {
+        "exit": 0,
+        "stdout": "ok:0\nok:1\nerr:2\nerr:3\nerr:4\nerr:5\nerr:6\nerr:7\n",
+        "stderr": "",
+        "build_stderr_empty": true,
+        "modes": [
+          "debug",
+          "release"
+        ],
+        "alloc_check": true
+      }
+    }
+  ],
+  "scope": "Call current qualified selfhost/fix_edits.yv public apply; original 8 vectors, not the Python publication-reader overlap policy."
+}

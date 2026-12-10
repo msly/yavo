@@ -9,12 +9,12 @@
 | 项目 | Linux / macOS | Windows |
 | --- | --- | --- |
 | 原始 Yavo 程序 | 9 份 × 两个前端生成 C，逐源比较 | 相同 9 份生成 C；原生字节 argv / SIGXCPU 不执行 |
-| 通用执行、标准库及故障命令 | 110 | 88 |
+| 通用执行、标准库及故障命令 | 112 | 89 |
 | 补充缓存通用合同 | 24 × 两个前端 | 24 × 两个前端 |
-| 总原始命令记录 | 158 | 136 |
-| 双流捕获 | 每流精确 2 MiB | 相同 |
+| 总原始命令记录 | 160 | 137 |
+| 双流捕获 | 原每流 2 MiB O/E；另加并发每流 1 MiB X/Y | 相同 |
 | 进程隔离 | 独立 session 的原进程组 | 恢复主线程前已加入禁止 breakaway 的 Job |
-| 父退出后子孙仍活 | 原 200 ms shell 场景，另加两层持续写流子孙 | 两层持续写流子孙 |
+| 父退出后子孙仍活 | 原 200 ms shell、原 500 ms child-ready 场景，另加两层持续写流子孙 | 两层持续写流子孙 |
 | 平行独立进程 | 原组被终止后独立组继续成功完成 | 原 Job 被终止后独立 Job 继续成功完成 |
 
 命令计数包括编译、导出、控制及程序运行，不能当成独立语言语义用例数。Windows 跳过 POSIX 原始字节 argv、SIGXCPU 和 shell 原进程组场景；保留真实 Windows Job 子孙清理、正常退出、超时、文件重定向及标准库输入输出。
@@ -61,6 +61,22 @@
 POSIX 在清理完成前不 reap leader，因此其 PID 无法被分配给无关进程组。Linux 用 `waitid(WNOWAIT)` 观察退出；缺少该 Python API 的 macOS 用系统 `ps` 观察仍保留的 zombie，最后仍用 `wait4` 取 RSS。只终止原 session 的原进程组；主动建立其他 session/进程组的守护进程不在该合同内。
 
 Windows 创建挂起子进程，加入设置 `KILL_ON_JOB_CLOSE`、未允许 breakaway 的 Job 后才恢复主线程。父退出不丢失 Job 的子孙所有权；终止后必须观察 `ActiveProcesses == 0` 才关闭捕获文件。分配 Job 前和恢复后发生异常都进入终止并等待路径。原生 Windows 中断测试分别注入这两个时点，不能由 Linux 模拟结果代替。
+
+## `compiler/src/process.rs`：五个单元测试声明
+
+本节单列编译器内部单测，不计入 `compiler/tests` 集成函数台账。原完整文件在 `82ed325` 的 SHA-256 为 `b03f4c08f1fa763faeeb20379fbb21bfb06416f6baa6782aba673e727c729164`；主线仅保存测试模块片段及原文件身份，完整生产实现仍由 Git 历史恢复。新增 Python/C 控制独立转写原测试的载荷、计数和截止，不把候选输出生成预期。
+
+| 原声明 | 当前入口与固定断言 | 架构处置 |
+| --- | --- | --- |
+| `subprocess_fixture` | 原声明带 `#[test]`，没有 `#[ignore]`；缺少 `YAVO_PROCESS_FIXTURE` 时立即返回，供另外四项以 `--exact` 调用。当前子模式由归档内 `inputs/process-unit-fixture.py` 和产品输出 C helper 承担。 | 辅助声明，无独立验收断言；不重复计为第五个产品行为。 |
+| `drains_both_pipes_and_hashes_the_complete_streams` | `harness-original-dual`：stdout 独立线程写入 `X × 1,048,576`，主线程写 stderr `Y × 1,048,576`，10 秒截止，退出 0、无超时、完整字节计数和全流 SHA；reader 从两份原文件重算。 | Rust libtest 前缀退役，当前前缀为空。仍测试并发写入与完整双流结果；捕获介质改为普通文件，不宣称复演旧 pipe drain。 |
+| `caps_retained_output_without_stopping_reads_or_hashing` | 真正产品 `selfhost_verify.py` 的 `truncated-stderr`、`truncated-both`，两个自举前端分别执行。真实原生 C helper 每个活跃流写入 `4,194,304 + 65,536` 字节；双流模式以 pthread / Windows thread 并发写入。核对原始落盘流、4 MiB 预览、精确 `truncated`、总量、全流 SHA、程序退出 0、无超时、10 秒产品运行截止；截断前缀的 matches 必须为 null。原 stdout `4 MiB + 1,024` 用例仍保留。 | 产品 4 MiB 报告预览合同保留。旧流式读取器最多保留 4 MiB 内存的设计为历史架构；当前 `verify_io.capture` 读取完整文件后生成预览，不声明相同内存上限。 |
+| `timeout_kills_a_running_process_and_returns_within_the_cleanup_bound` | `harness-deadline` 保留超时、非成功退出、完整调用耗时小于 3 秒三条断言。该既有场景使用 5 秒 sleep / 100 ms deadline，而原 unit fixture 为 30 秒 / 300 ms。 | 原 `ready` 文本没有被这项原测试断言；不额外计为已迁移输出断言。 |
+| `timeout_kills_pipe_holding_descendants_after_the_parent_exits` | POSIX `harness-original-pipe-holder`：子进程完整写出 `child ready\n` 后才发布 PID marker，父观察 marker 后退出 0，子进程继续 sleep 30 秒；整个捕获调用从启动起有 500 ms 截止。同一次命令必须超时、父退出 0、stdout 原字节正确、有活子进程证据、组清理完成、全流 SHA 完整、调用耗时小于 3 秒；返回后再观察 150 ms，双流身份不变。 | 原测试仅限 Unix。当前普通文件的完整性以无活跃组成员和返回后稳定性证明；不把旧 pipe EOF / optional SHA 的内部类型当成现行接口。Windows Job 子孙场景继续独立验收。 |
+
+产品超限控制的 helper C 原稿、实际编译 argv/退出/双流、helper 二进制身份、Yavo wrapper 原稿与 helper 参数、两个预期文件、真正 `verify` 命令及其落盘报告、生成 C、运行二进制和 `tests.stdout` / `tests.stderr` 全部保留。`capture_limit_evidence` 是可由归档 reader 重用的纯断言函数；它从原始流判定，不接受只有汇总成功标记的证据。
+
+execution focused tests 对原 1 MiB 并发控制的错误全流 SHA、同 case 清理耗时达到 3 秒，以及产品报告伪造退出、超时、截断标志、总量、SHA、前缀匹配和不完整 raw stream 做反向控制。
 
 ## `build_cache.rs`：当前合同与退役机制分开登记
 
