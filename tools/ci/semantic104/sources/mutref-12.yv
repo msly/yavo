@@ -1,0 +1,10 @@
+fn id(v: inout Vec[int]) -> &inout Vec[int] of v { return &v }
+fn change(v: inout Vec[int]) -> int {
+    v.push(9)
+    return 0
+}
+fn read(v: Vec[int], n: int) -> int { return v.len() + n }
+fn main() {
+    var v: Vec[int] = [1]
+    println(read(id(&v), change(&v)))
+}

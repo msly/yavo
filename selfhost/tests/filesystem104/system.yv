@@ -1,0 +1,88 @@
+use std/{os, fs, process}
+fn work() {
+    let a = os.args()
+    if a[1] == "env" {
+        match os.env(a[2], "fallback\0tail") {
+            ok(value) => println("value:${value}")
+            err(.Utf8(offset)) => println("utf8:${offset}")
+            err(.Io(_)) => println("io")
+            err(.InvalidArgument) => println("invalid")
+        }
+        println(os.host())
+        return
+    }
+    if a[1] == "env-nul" {
+        match os.env("bad\0name", "fallback") {
+            err(.InvalidArgument) => println("invalid")
+            _ => panic("expected invalid environment name")
+        }
+        return
+    }
+    if a[1] == "temp" {
+        match fs.tempDir(a[2], a[3]) {
+            ok(value) => println(value)
+            err(.InvalidPath) => println("invalid")
+            err(.Io(_)) => println("io")
+            err(.Utf8(_)) => println("utf8")
+        }
+        return
+    }
+    if a[1] == "file" {
+        match fs.removeFile(a[2]) {
+            ok(_) => println("ok")
+            err(.InvalidPath) => println("invalid")
+            err(.Io(_)) => println("io")
+            err(.Utf8(_)) => println("utf8")
+        }
+        return
+    }
+    if a[1] == "dir" {
+        match fs.removeDir(a[2]) {
+            ok(_) => println("ok")
+            err(.InvalidPath) => println("invalid")
+            err(.Io(_)) => println("io")
+            err(.Utf8(_)) => println("utf8")
+        }
+        return
+    }
+    if a[1] == "same" {
+        match fs.sameFile(a[2], a[3]) {
+            ok(value) => println(value)
+            err(.InvalidPath) => println("invalid")
+            err(.Io(_)) => println("io")
+            err(.Utf8(_)) => println("utf8")
+        }
+        return
+    }
+    if a[1] == "nul-paths" {
+        let bad = "bad\0path"
+        match fs.tempDir(bad, "yavo-") { err(.InvalidPath) => {}, _ => panic("temp") }
+        match fs.removeFile(bad) { err(.InvalidPath) => {}, _ => panic("file") }
+        match fs.removeDir(bad) { err(.InvalidPath) => {}, _ => panic("dir") }
+        match fs.sameFile("missing", bad) { err(.InvalidPath) => {}, _ => panic("same") }
+        println("invalid")
+        return
+    }
+    if a[1] == "empty-paths" {
+        let empty = String{}
+        let same = fs.sameFile(empty, empty) catch _ => true
+        println(same)
+        return
+    }
+    var values: Vec[String] = []
+    for i in 3..a.len() { values.push(a[i].toString()) }
+    if a[1] == "nul-arg" { values.push("nul\0arg".toString()) }
+    var program = a[2].toString()
+    if a[1] == "nul-program" { program.push("\0suffix") }
+    var repeats = 1
+    if a[1] == "repeat" { repeats = 64 }
+    for _i in 0..repeats {
+        match process.run(program, values, a[1] == "diagnostics") {
+            ok(value) => println("status:${value}")
+            err(.InvalidArgument) => println("invalid")
+            err(.Io(_)) => println("io")
+            err(.Utf8(_)) => println("utf8")
+        }
+    }
+}
+fn main() { work() }

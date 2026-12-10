@@ -1,0 +1,7 @@
+struct Outer[T] { children: Vec[Inner[T]] }
+struct Inner[T] { parent: Outer[T] }
+struct Root { value: Outer[int] }
+fn prime(_x: Outer[int]) {}
+fn needsCopy[T: Copy](_x: T) {}
+fn bad(x: Inner[int]) { needsCopy(x) }
+fn main() {}

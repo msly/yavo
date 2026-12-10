@@ -1,0 +1,10 @@
+
+fn panic() {}
+fn main() {
+    let value: ?int = some(1)
+    let n = match value {
+        some(_x) => { panic() }
+        none => 3
+    }
+    println(n)
+}

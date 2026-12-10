@@ -1,0 +1,66 @@
+{
+  "schema": "yavo-retire104-corpus-final-review/1",
+  "status": "passed-with-explained-generation-changes",
+  "raw_classification_matches": 622,
+  "accepted": 394,
+  "raw_C_equal": 361,
+  "explained_C_changes": 33,
+  "raw_check_streams_equal": 618,
+  "source_annotated_diagnostic_refinements": 4,
+  "compiler_inputs": {
+    "schema": "yavo-retire104-raw-corpus-differential/1",
+    "manifest": {
+      "path": "/data1/workspace/github/workspace/yavo/selfhost/tests/original-corpus.json",
+      "bytes": 116250,
+      "sha256": "a6fef66afce2c2e2d87c6a7df3cd5b98e5bb33f41516c4e945db88931d5669b0"
+    },
+    "compilers": {
+      "old": {
+        "path": "/data1/workspace/github/workspace/yavo/build/full103-sourcefree/compiler/target/ci/selfhost/run-937cii39/stages/stage2/yavo-selfhost",
+        "bytes": 1860528,
+        "sha256": "7decd0c4020c6e483101f535f1ed3c6fc57c73f867c8896aa1350f09365751a2"
+      },
+      "new": {
+        "path": "/data1/workspace/github/workspace/yavo/build/retire104/qualified-seed-fix5-work/run/s2/yavo-selfhost",
+        "bytes": 1874656,
+        "sha256": "7a66634c211ff981d28e0026b5815ae54b76a1c12853253880a2c4a0d14639c7"
+      }
+    },
+    "expectation_source": "frozen original corpus classifications; old C and original Yavo positions, never candidate-derived expected bytes",
+    "formal_bootstrap_claim": false
+  },
+  "raw_comparison": {
+    "path": "/data1/workspace/github/workspace/yavo/build/retire104/corpus-diff-qualified-fix5/report.json",
+    "bytes": 15264,
+    "sha256": "c49f5f21f9cbb0d1f0b5783f05e840a5f24112f88147b3698fcbea31bd11fd00"
+  },
+  "arena_only_comparator": {
+    "path": "/data1/workspace/github/workspace/yavo/build/retire104/corpus-diff-qualified-fix5/position-derivation.json",
+    "bytes": 424967,
+    "sha256": "3a8880b510e782dc658f5a1bd82f03de16e8eb7070b93d3d960fe6f8bc5f2e1c"
+  },
+  "strict_preservation": {
+    "path": "/data1/workspace/github/workspace/yavo/build/retire104/corpus-diff-qualified-fix5/preservation-report.json",
+    "bytes": 233156,
+    "sha256": "c35457f7758412374ed8a3e69fde7e91c0a50e3b0025a91821ae1f1d81123be4"
+  },
+  "scripts": {
+    "compare.py": {
+      "path": "/data1/workspace/github/workspace/yavo/build/retire104/corpus-diff-qualified-fix5/compare.py",
+      "bytes": 4517,
+      "sha256": "3bed3fc5959887425c16833e81ef76cd22d697af99c76f7c5b9989d648ad78eb"
+    },
+    "derive_positions.py": {
+      "path": "/data1/workspace/github/workspace/yavo/build/retire104/corpus-diff-qualified-fix5/derive_positions.py",
+      "bytes": 4429,
+      "sha256": "8d64bc9ccb741540528f316ea62e15e827bd267510855b3db44939b37efdc7cc"
+    },
+    "verify_preservation.py": {
+      "path": "/data1/workspace/github/workspace/yavo/build/retire104/corpus-diff-qualified-fix5/verify_preservation.py",
+      "bytes": 8702,
+      "sha256": "5d33e0644ec2a99da367553aacab5cfa1bede34567fe63483500d619ee9bbc6f"
+    }
+  },
+  "golden_files_changed": false,
+  "claim": "The 394 C outputs are not all byte-identical. Exact original files and candidate C bytes remain unchanged; 33 generation changes satisfy the independently bounded proof. The preliminary Arena-only comparator remains failed for the 29 declarations and 4 diagnosis changes, as recorded."
+}

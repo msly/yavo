@@ -8,6 +8,154 @@ import json
 import os
 import sys
 
+
+class ProcessJob:
+    """Contain a suspended Popen child before any of its user code can execute.
+
+    The job permits no breakaway and owns a retained kernel handle, so termination
+    does not depend on a parent PID still being alive. Nested jobs need Windows 8+
+    (all supported Windows runners). Attachment/resume errors fail closed.
+    """
+    CREATE_SUSPENDED = 0x00000004
+
+    def __init__(self):
+        self.kernel = kernel32()
+        self.handle = None
+        self.attached = False
+        self.resumed = False
+        self.terminated = False
+        self.close = self.kernel.CloseHandle
+        self.close.argtypes = [wintypes.HANDLE]
+        self.close.restype = wintypes.BOOL
+        create = self.kernel.CreateJobObjectW
+        create.argtypes = [wintypes.LPVOID, wintypes.LPCWSTR]
+        create.restype = wintypes.HANDLE
+        self.handle = create(None, None)
+        if not self.handle:
+            raise ctypes.WinError(ctypes.get_last_error())
+
+        class BasicLimits(ctypes.Structure):
+            _fields_ = [("PerProcessUserTimeLimit", ctypes.c_int64),
+                        ("PerJobUserTimeLimit", ctypes.c_int64),
+                        ("LimitFlags", wintypes.DWORD),
+                        ("MinimumWorkingSetSize", ctypes.c_size_t),
+                        ("MaximumWorkingSetSize", ctypes.c_size_t),
+                        ("ActiveProcessLimit", wintypes.DWORD),
+                        ("Affinity", ctypes.c_size_t),
+                        ("PriorityClass", wintypes.DWORD),
+                        ("SchedulingClass", wintypes.DWORD)]
+
+        class IoCounters(ctypes.Structure):
+            _fields_ = [(name, ctypes.c_uint64) for name in (
+                "ReadOperationCount", "WriteOperationCount", "OtherOperationCount",
+                "ReadTransferCount", "WriteTransferCount", "OtherTransferCount")]
+
+        class ExtendedLimits(ctypes.Structure):
+            _fields_ = [("BasicLimitInformation", BasicLimits), ("IoInfo", IoCounters)] + [
+                (name, ctypes.c_size_t) for name in (
+                    "ProcessMemoryLimit", "JobMemoryLimit", "PeakProcessMemoryUsed", "PeakJobMemoryUsed")]
+
+        limits = ExtendedLimits()
+        limits.BasicLimitInformation.LimitFlags = 0x00002000  # KILL_ON_JOB_CLOSE; no BREAKAWAY flags.
+        set_info = self.kernel.SetInformationJobObject
+        set_info.argtypes = [wintypes.HANDLE, ctypes.c_int, wintypes.LPVOID, wintypes.DWORD]
+        set_info.restype = wintypes.BOOL
+        if not set_info(self.handle, 9, ctypes.byref(limits), ctypes.sizeof(limits)):
+            error = ctypes.WinError(ctypes.get_last_error())
+            self.__exit__(None, None, None)
+            raise error
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_):
+        if self.handle is not None:
+            self.close(self.handle)  # Kill-on-close also covers exceptions after successful attachment.
+            self.handle = None
+
+    def attach_and_resume(self, process):
+        assign = self.kernel.AssignProcessToJobObject
+        assign.argtypes = [wintypes.HANDLE, wintypes.HANDLE]
+        assign.restype = wintypes.BOOL
+        if not assign(self.handle, wintypes.HANDLE(int(process._handle))):
+            raise ctypes.WinError(ctypes.get_last_error())
+        self.attached = True
+        # CPython closes CreateProcess's primary-thread handle. The process was
+        # created suspended, so its sole thread cannot run or create descendants
+        # while we recover a documented THREAD_SUSPEND_RESUME handle.
+        class ThreadEntry(ctypes.Structure):
+            _fields_ = [("dwSize", wintypes.DWORD), ("cntUsage", wintypes.DWORD),
+                        ("th32ThreadID", wintypes.DWORD), ("th32OwnerProcessID", wintypes.DWORD),
+                        ("tpBasePri", wintypes.LONG), ("tpDeltaPri", wintypes.LONG),
+                        ("dwFlags", wintypes.DWORD)]
+        snapshot = self.kernel.CreateToolhelp32Snapshot
+        snapshot.argtypes = [wintypes.DWORD, wintypes.DWORD]
+        snapshot.restype = wintypes.HANDLE
+        handle = snapshot(0x00000004, 0)  # TH32CS_SNAPTHREAD
+        if handle == ctypes.c_void_p(-1).value:
+            raise ctypes.WinError(ctypes.get_last_error())
+        try:
+            first, following = self.kernel.Thread32First, self.kernel.Thread32Next
+            for operation in (first, following):
+                operation.argtypes = [wintypes.HANDLE, ctypes.POINTER(ThreadEntry)]
+                operation.restype = wintypes.BOOL
+            item = ThreadEntry()
+            item.dwSize = ctypes.sizeof(item)
+            found = []
+            success = first(handle, ctypes.byref(item))
+            while success:
+                if item.th32OwnerProcessID == process.pid:
+                    found.append(item.th32ThreadID)
+                item.dwSize = ctypes.sizeof(item)
+                success = following(handle, ctypes.byref(item))
+            if ctypes.get_last_error() != 18:  # ERROR_NO_MORE_FILES
+                raise ctypes.WinError(ctypes.get_last_error())
+            if len(found) != 1:
+                raise RuntimeError("suspended child did not have exactly one primary thread: " + repr(found))
+            open_thread = self.kernel.OpenThread
+            open_thread.argtypes = [wintypes.DWORD, wintypes.BOOL, wintypes.DWORD]
+            open_thread.restype = wintypes.HANDLE
+            thread = open_thread(0x0002, False, found[0])
+            if not thread:
+                raise ctypes.WinError(ctypes.get_last_error())
+            try:
+                resume = self.kernel.ResumeThread
+                resume.argtypes = [wintypes.HANDLE]
+                resume.restype = wintypes.DWORD
+                previous = resume(thread)
+                if previous == 0xFFFFFFFF:
+                    raise ctypes.WinError(ctypes.get_last_error())
+                if previous != 1:
+                    raise RuntimeError("unexpected primary-thread suspend count: " + str(previous))
+                self.resumed = True
+            finally:
+                self.close(thread)
+        finally:
+            self.close(handle)
+
+    def accounting(self):
+        class BasicAccounting(ctypes.Structure):
+            _fields_ = [(name, ctypes.c_int64) for name in (
+                "TotalUserTime", "TotalKernelTime", "ThisPeriodTotalUserTime", "ThisPeriodTotalKernelTime")] + [
+                (name, wintypes.DWORD) for name in (
+                    "TotalPageFaultCount", "TotalProcesses", "ActiveProcesses", "TotalTerminatedProcesses")]
+        query = self.kernel.QueryInformationJobObject
+        query.argtypes = [wintypes.HANDLE, ctypes.c_int, wintypes.LPVOID, wintypes.DWORD, wintypes.LPVOID]
+        query.restype = wintypes.BOOL
+        info = BasicAccounting()
+        if not query(self.handle, 1, ctypes.byref(info), ctypes.sizeof(info), None):
+            raise ctypes.WinError(ctypes.get_last_error())
+        return {"total_processes": info.TotalProcesses, "active_processes": info.ActiveProcesses,
+                "terminated_processes": info.TotalTerminatedProcesses}
+
+    def terminate(self):
+        terminate = self.kernel.TerminateJobObject
+        terminate.argtypes = [wintypes.HANDLE, wintypes.UINT]
+        terminate.restype = wintypes.BOOL
+        if not terminate(self.handle, 124):
+            raise ctypes.WinError(ctypes.get_last_error())
+        self.terminated = True
+
 ERROR_ACCESS_DENIED = 5
 ERROR_NO_UNICODE_TRANSLATION = 1113
 

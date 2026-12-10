@@ -1,0 +1,11 @@
+use std/sync
+fn mutate(g: Guard[Arena[int]]) { let _id = g.add(2) }
+fn main() {
+    let mutex = Mutex(Arena[int]{})
+    with g = mutex.lock() {
+        let id = g.add(1)
+        let p = g.get(id)
+        mutate(g)
+        println(p.isSome())
+    }
+}

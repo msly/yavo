@@ -1,0 +1,603 @@
+{
+  "schema": "yavo-runtime104-scenarios/1",
+  "derived_from_revision": "82ed3252026e240abb584697727308b5bb95c954",
+  "candidate_output_used": false,
+  "programs": [
+    {
+      "id": "io-lock",
+      "file": "runtime_io_concurrency.c",
+      "language": "c",
+      "platforms": [
+        "linux",
+        "darwin",
+        "win32"
+      ],
+      "scenarios": [
+        {
+          "id": "panic",
+          "args": [
+            "panic"
+          ],
+          "stdin": "input-line",
+          "stdout_error": false,
+          "stderr_error": false,
+          "oracle": {
+            "kind": "exact",
+            "exit": 101,
+            "stdout": "beforeafter",
+            "stderr": "yavo panic [P-PANIC] at io-lock.yv:41:9: other thread\n"
+          }
+        },
+        {
+          "id": "exit",
+          "args": [
+            "exit"
+          ],
+          "stdin": "input-line",
+          "stdout_error": false,
+          "stderr_error": false,
+          "oracle": {
+            "kind": "exact",
+            "exit": 23,
+            "stdout": "beforeafter",
+            "stderr": ""
+          }
+        },
+        {
+          "id": "input",
+          "args": [
+            "input"
+          ],
+          "stdin": "input-line",
+          "stdout_error": false,
+          "stderr_error": false,
+          "oracle": {
+            "kind": "exact",
+            "exit": 0,
+            "stdout": "beforeafter",
+            "stderr": ""
+          }
+        },
+        {
+          "id": "nested-panic",
+          "args": [
+            "nested-panic"
+          ],
+          "stdin": "input-line",
+          "stdout_error": false,
+          "stderr_error": false,
+          "oracle": {
+            "kind": "exact",
+            "exit": 101,
+            "stdout": "nested",
+            "stderr": "yavo panic [P-PANIC] at io-lock.yv:31:7: nested panic\n"
+          }
+        },
+        {
+          "id": "nested-exit",
+          "args": [
+            "nested-exit"
+          ],
+          "stdin": "input-line",
+          "stdout_error": false,
+          "stderr_error": false,
+          "oracle": {
+            "kind": "exact",
+            "exit": 23,
+            "stdout": "nested",
+            "stderr": ""
+          }
+        },
+        {
+          "id": "nested-oom",
+          "args": [
+            "nested-oom"
+          ],
+          "stdin": "input-line",
+          "stdout_error": false,
+          "stderr_error": false,
+          "oracle": {
+            "kind": "exact",
+            "exit": 101,
+            "stdout": "nested",
+            "stderr": "yavo panic [P-OOM] at io-lock.yv:32:8: out of memory\n"
+          }
+        },
+        {
+          "id": "input-oom",
+          "args": [
+            "input-oom"
+          ],
+          "stdin": "input-line",
+          "stdout_error": false,
+          "stderr_error": false,
+          "oracle": {
+            "kind": "exact",
+            "exit": 101,
+            "stdout": "",
+            "stderr": "yavo panic [P-OOM] at io-lock.yv:33:9: out of memory\n"
+          }
+        },
+        {
+          "id": "location",
+          "args": [
+            "location"
+          ],
+          "stdin": "input-line",
+          "stdout_error": false,
+          "stderr_error": false,
+          "oracle": {
+            "kind": "exact",
+            "exit": 101,
+            "stdout": "",
+            "stderr": "yavo panic [P-SYSTEM] at io-lock.yv:11:4: output write failed\n"
+          }
+        }
+      ]
+    },
+    {
+      "id": "arena-runtime",
+      "file": "arena_runtime.c",
+      "language": "c",
+      "platforms": [
+        "linux",
+        "darwin",
+        "win32"
+      ],
+      "scenarios": [
+        {
+          "id": "concurrent",
+          "args": [
+            "concurrent"
+          ],
+          "stdin": "devnull",
+          "stdout_error": false,
+          "stderr_error": false,
+          "oracle": {
+            "kind": "exact",
+            "exit": 0,
+            "stdout": "",
+            "stderr": ""
+          }
+        },
+        {
+          "id": "bounds",
+          "args": [
+            "bounds"
+          ],
+          "stdin": "devnull",
+          "stdout_error": false,
+          "stderr_error": false,
+          "oracle": {
+            "kind": "exact",
+            "exit": 0,
+            "stdout": "",
+            "stderr": ""
+          }
+        },
+        {
+          "id": "identity",
+          "args": [
+            "identity"
+          ],
+          "stdin": "devnull",
+          "stdout_error": false,
+          "stderr_error": false,
+          "oracle": {
+            "kind": "exact",
+            "exit": 101,
+            "stdout": "",
+            "stderr": "yavo panic [P-CAPACITY] at arena-runtime.yv:31:5: capacity overflow\n"
+          }
+        },
+        {
+          "id": "capacity",
+          "args": [
+            "capacity"
+          ],
+          "stdin": "devnull",
+          "stdout_error": false,
+          "stderr_error": false,
+          "oracle": {
+            "kind": "exact",
+            "exit": 101,
+            "stdout": "",
+            "stderr": "yavo panic [P-CAPACITY] at arena-runtime.yv:31:5: capacity overflow\n"
+          }
+        },
+        {
+          "id": "generation",
+          "args": [
+            "generation"
+          ],
+          "stdin": "devnull",
+          "stdout_error": false,
+          "stderr_error": false,
+          "oracle": {
+            "kind": "exact",
+            "exit": 101,
+            "stdout": "",
+            "stderr": "yavo panic [P-CAPACITY] at arena-runtime.yv:31:5: capacity overflow\n"
+          }
+        }
+      ]
+    },
+    {
+      "id": "controlled-write",
+      "file": "controlled_write.c",
+      "language": "c",
+      "platforms": [
+        "linux",
+        "darwin"
+      ],
+      "scenarios": [
+        {
+          "id": "retry",
+          "args": [
+            "1"
+          ],
+          "stdin": "devnull",
+          "stdout_error": false,
+          "stderr_error": false,
+          "oracle": {
+            "kind": "exact",
+            "exit": 0,
+            "stdout": "ok\n",
+            "stderr": ""
+          }
+        },
+        {
+          "id": "zero",
+          "args": [
+            "2"
+          ],
+          "stdin": "devnull",
+          "stdout_error": false,
+          "stderr_error": false,
+          "oracle": {
+            "kind": "contains",
+            "exit": 101,
+            "stdout": "",
+            "stderr": "",
+            "stderr_contains": [
+              "[P-SYSTEM]"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "concurrent-lines",
+      "file": "concurrent_lines.yv",
+      "language": "yavo",
+      "platforms": [
+        "linux",
+        "darwin",
+        "win32"
+      ],
+      "scenarios": [
+        {
+          "id": "records",
+          "args": [],
+          "stdin": "records",
+          "stdout_error": false,
+          "stderr_error": false,
+          "oracle": {
+            "kind": "records",
+            "exit": 0,
+            "stdout": "",
+            "stderr": ""
+          }
+        }
+      ]
+    },
+    {
+      "id": "concurrent-read-all",
+      "file": "concurrent_read_all.yv",
+      "language": "yavo",
+      "platforms": [
+        "linux",
+        "darwin",
+        "win32"
+      ],
+      "scenarios": [
+        {
+          "id": "records",
+          "args": [],
+          "stdin": "records",
+          "stdout_error": false,
+          "stderr_error": false,
+          "oracle": {
+            "kind": "records",
+            "exit": 0,
+            "stdout": "",
+            "stderr": ""
+          }
+        }
+      ]
+    },
+    {
+      "id": "foreign-get",
+      "file": "foreign_get.yv",
+      "language": "yavo",
+      "platforms": [
+        "linux",
+        "darwin",
+        "win32"
+      ],
+      "scenarios": [
+        {
+          "id": "foreign",
+          "args": [],
+          "stdin": "devnull",
+          "stdout_error": false,
+          "stderr_error": false,
+          "oracle": {
+            "kind": "exact",
+            "exit": 101,
+            "stdout": "",
+            "stderr": "yavo panic [P-ARENA-ID] at {source}:5:13: Id belongs to another Arena\n"
+          }
+        }
+      ]
+    },
+    {
+      "id": "foreign-getCopy",
+      "file": "foreign_getCopy.yv",
+      "language": "yavo",
+      "platforms": [
+        "linux",
+        "darwin",
+        "win32"
+      ],
+      "scenarios": [
+        {
+          "id": "foreign",
+          "args": [],
+          "stdin": "devnull",
+          "stdout_error": false,
+          "stderr_error": false,
+          "oracle": {
+            "kind": "exact",
+            "exit": 101,
+            "stdout": "",
+            "stderr": "yavo panic [P-ARENA-ID] at {source}:5:13: Id belongs to another Arena\n"
+          }
+        }
+      ]
+    },
+    {
+      "id": "foreign-getMut",
+      "file": "foreign_getMut.yv",
+      "language": "yavo",
+      "platforms": [
+        "linux",
+        "darwin",
+        "win32"
+      ],
+      "scenarios": [
+        {
+          "id": "foreign",
+          "args": [],
+          "stdin": "devnull",
+          "stdout_error": false,
+          "stderr_error": false,
+          "oracle": {
+            "kind": "exact",
+            "exit": 101,
+            "stdout": "",
+            "stderr": "yavo panic [P-ARENA-ID] at {source}:5:13: Id belongs to another Arena\n"
+          }
+        }
+      ]
+    },
+    {
+      "id": "foreign-remove",
+      "file": "foreign_remove.yv",
+      "language": "yavo",
+      "platforms": [
+        "linux",
+        "darwin",
+        "win32"
+      ],
+      "scenarios": [
+        {
+          "id": "foreign",
+          "args": [],
+          "stdin": "devnull",
+          "stdout_error": false,
+          "stderr_error": false,
+          "oracle": {
+            "kind": "exact",
+            "exit": 101,
+            "stdout": "",
+            "stderr": "yavo panic [P-ARENA-ID] at {source}:5:13: Id belongs to another Arena\n"
+          }
+        }
+      ]
+    },
+    {
+      "id": "foreign-has",
+      "file": "foreign_has.yv",
+      "language": "yavo",
+      "platforms": [
+        "linux",
+        "darwin",
+        "win32"
+      ],
+      "scenarios": [
+        {
+          "id": "foreign",
+          "args": [],
+          "stdin": "devnull",
+          "stdout_error": false,
+          "stderr_error": false,
+          "oracle": {
+            "kind": "exact",
+            "exit": 101,
+            "stdout": "",
+            "stderr": "yavo panic [P-ARENA-ID] at {source}:5:13: Id belongs to another Arena\n"
+          }
+        }
+      ]
+    },
+    {
+      "id": "buffered-stdout",
+      "file": "buffered_stdout.yv",
+      "language": "yavo",
+      "platforms": [
+        "linux",
+        "darwin",
+        "win32"
+      ],
+      "scenarios": [
+        {
+          "id": "read-only-stdout",
+          "args": [],
+          "stdin": "devnull",
+          "stdout_error": "read-only",
+          "stderr_error": false,
+          "oracle": {
+            "kind": "contains",
+            "exit": 101,
+            "stdout": "",
+            "stderr": "",
+            "stderr_contains": [
+              "yavo panic [P-SYSTEM] at ",
+              ".yv:2:5: ",
+              "output write failed"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "direct-stdout",
+      "file": "direct_stdout.yv",
+      "language": "yavo",
+      "platforms": [
+        "linux",
+        "darwin",
+        "win32"
+      ],
+      "scenarios": [
+        {
+          "id": "read-only-stdout",
+          "args": [],
+          "stdin": "devnull",
+          "stdout_error": "read-only",
+          "stderr_error": false,
+          "oracle": {
+            "kind": "contains",
+            "exit": 101,
+            "stdout": "",
+            "stderr": "",
+            "stderr_contains": [
+              "yavo panic [P-SYSTEM] at ",
+              ".yv:2:5: ",
+              "output write failed"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "flush-before-stderr",
+      "file": "flush_before_stderr.yv",
+      "language": "yavo",
+      "platforms": [
+        "linux",
+        "darwin",
+        "win32"
+      ],
+      "scenarios": [
+        {
+          "id": "read-only-stdout",
+          "args": [],
+          "stdin": "devnull",
+          "stdout_error": "read-only",
+          "stderr_error": false,
+          "oracle": {
+            "kind": "contains",
+            "exit": 101,
+            "stdout": "",
+            "stderr": "",
+            "stderr_contains": [
+              "yavo panic [P-SYSTEM] at ",
+              ".yv:2:5: ",
+              "output write failed"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "stderr-failure",
+      "file": "stderr_failure.yv",
+      "language": "yavo",
+      "platforms": [
+        "linux",
+        "darwin",
+        "win32"
+      ],
+      "scenarios": [
+        {
+          "id": "read-only-stderr",
+          "args": [],
+          "stdin": "devnull",
+          "stdout_error": false,
+          "stderr_error": "read-only",
+          "oracle": {
+            "kind": "exact",
+            "exit": 101,
+            "stdout": "before",
+            "stderr": ""
+          }
+        },
+        {
+          "id": "both-read-only",
+          "args": [],
+          "stdin": "devnull",
+          "stdout_error": "read-only",
+          "stderr_error": "read-only",
+          "oracle": {
+            "kind": "exact",
+            "exit": 101,
+            "stdout": "",
+            "stderr": ""
+          }
+        }
+      ]
+    },
+    {
+      "id": "full-device",
+      "file": "full_device.yv",
+      "language": "yavo",
+      "platforms": [
+        "linux"
+      ],
+      "scenarios": [
+        {
+          "id": "dev-full",
+          "args": [],
+          "stdin": "devnull",
+          "stdout_error": "dev-full",
+          "stderr_error": false,
+          "oracle": {
+            "kind": "contains",
+            "exit": 101,
+            "stdout": "",
+            "stderr": "",
+            "stderr_contains": [
+              "[P-SYSTEM]"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "source_notes": {
+    "contains": "Preserves original Rust substring assertions; rejects any sanitizer diagnostics in addition. Exact source-dependent foreign-Id text replaces {source} with the frozen copied source path using forward slashes.",
+    "records": "Rust str::lines semantics; exact sorted multiset including empty and long records, not just line count."
+  }
+}

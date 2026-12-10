@@ -1,0 +1,4258 @@
+{
+  "schema": "yavo-p0-diagnostic-reference/1",
+  "source_commit": "82ed3252026e240abb584697727308b5bb95c954",
+  "candidate_output_used": false,
+  "reference_compiler": {
+    "path": "/repo/build/full103-sourcefree/compiler/target/ci/selfhost/run-937cii39/stages/stage2/yavo-selfhost",
+    "bytes": 1860528,
+    "sha256": "7decd0c4020c6e483101f535f1ed3c6fc57c73f867c8896aa1350f09365751a2"
+  },
+  "qualification": {
+    "receipt_sha256": "30d94245eab19aa4ca6324e5943405277311c7e62a41022f65056e71d27a385a",
+    "schema": "yavo-selfhost-bootstrap/1",
+    "status": "passed",
+    "validation_tier": "full-fixtures",
+    "reference_mode": "frozen-fixtures",
+    "self_hosted": true,
+    "total": 2241,
+    "passed": 2241,
+    "failed": 0,
+    "case_counts": {
+      "panic": 73,
+      "reject": 1166,
+      "run": 887,
+      "shared_unsupported": 90,
+      "unsupported": 25
+    },
+    "checks_passed": 14,
+    "checks_failed": 0,
+    "checks_skipped": 0,
+    "stage2_sha256": "7decd0c4020c6e483101f535f1ed3c6fc57c73f867c8896aa1350f09365751a2",
+    "stage3_sha256": "7decd0c4020c6e483101f535f1ed3c6fc57c73f867c8896aa1350f09365751a2",
+    "stage2_c": {
+      "bytes": 3676049,
+      "sha256": "4fbc97912b569420530e8c9f2b9c6674df294851d0c06e5a60668aa584dd53d6"
+    },
+    "stage3_c": {
+      "bytes": 3676049,
+      "sha256": "4fbc97912b569420530e8c9f2b9c6674df294851d0c06e5a60668aa584dd53d6"
+    }
+  },
+  "historical_authorities": [
+    {
+      "source_commit": "82ed3252026e240abb584697727308b5bb95c954",
+      "path": "docs/self-hosting.md",
+      "file_sha256": "3d18b5ac3410f5d0d56b3e5e4ecb19f8814c5d1bb305c3042e2bd620f7d57561",
+      "excerpts": [
+        {
+          "line": 100,
+          "text": "`check INPUT --json` / `check --json INPUT`（别名 `--json-diagnostics`）交付首错结构化诊断：显式 frontend/mode、UTF-8 字节半开范围、Unicode scalar 行列、根源码 SHA256 与成功读入的 BFS 文件前缀。普通文本输出保持原样。词法失败范围按独立合同冻结；后续阶段指向原主 token。文件读取后改变磁盘内容仍使用捕获快照，哈希由纯 Yavo 位运算模块计算。"
+        }
+      ]
+    },
+    {
+      "source_commit": "82ed3252026e240abb584697727308b5bb95c954",
+      "path": "docs/self-hosting.md",
+      "file_sha256": "3d18b5ac3410f5d0d56b3e5e4ecb19f8814c5d1bb305c3042e2bd620f7d57561",
+      "excerpts": [
+        {
+          "line": 311,
+          "text": "真实编译器已迁移为 `lex → compile → main`：`lex` 返回 `Vec[Token] ! Diagnostic`，`compile` 用 `try` 返回 `String ! Diagnostic`，`main` 捕获拥有型 `Diagnostic`，按原格式打印后退出。Diagnostic 拥有 code/message 字符串和 byte/line/column 位置；解析、类型检查、C 生成仍在首个错误直接退出，多错误恢复未进入本批。"
+        }
+      ]
+    },
+    {
+      "source_commit": "82ed3252026e240abb584697727308b5bb95c954",
+      "path": "docs/dyncaps80-next-driver.md",
+      "file_sha256": "c92c29c2b6a25695c468d9f0227e76bd2f3eee5578bd72350d7b8501bad250a5",
+      "excerpts": [
+        {
+          "line": 13,
+          "text": "| [support.yv](../selfhost/support.yv) | `successJson/reportJson` 输出 `yavo-diagnostics/p0`，标注 `frontend=selfhost`、`diagnostic_mode=first-error`，使用已捕获源快照 |"
+        }
+      ]
+    }
+  ],
+  "initial_header_projection": {
+    "file": "initial_header_projection.json",
+    "bytes": 85378,
+    "sha256": "d8b34e20e4f81b7177dbeae634715f9a53f535ad615fab61c46aadd91cc3bdd5"
+  },
+  "comparison_evidence": {
+    "sha256": "69e8a332449861bc7da0ae280d44b06bcc0ee2c91c7458665b993acef1643d29",
+    "counts": {
+      "required": 113,
+      "exact_raw_match": 112
+    },
+    "differences": [
+      "compiler/tests/p0/errors_box.yv"
+    ],
+    "description": "Comparison provenance only. Current candidate output never defines the accepted vector. errors_box restores the original Rust E0102 at 22:23; all other accepted vectors derive from the separately run qualified Full103 frontend."
+  },
+  "cases": [
+    {
+      "id": "compiler_tests_p0_errors_box.yv",
+      "entry": "compiler/tests/p0/errors_box.yv",
+      "exit_code": 1,
+      "argv": [
+        "/repo/build/full103-sourcefree/compiler/target/ci/selfhost/run-937cii39/stages/stage2/yavo-selfhost",
+        "check",
+        "/repo/compiler/tests/p0/errors_box.yv",
+        "--json-diagnostics"
+      ],
+      "cwd": "/repo/compiler",
+      "environment": {
+        "PATH": "",
+        "YAVO_NO_CACHE": "1",
+        "YAVO_ALLOC_CHECK": "1"
+      },
+      "stdin": {
+        "kind": "devnull"
+      },
+      "timeout_seconds": 30,
+      "stdout": {
+        "file": "raw/compiler_tests_p0_errors_box.yv/stdout.bin",
+        "bytes": 771,
+        "sha256": "d9cbf7b79016c767bd3302b2ef71a1109504398065b9bcd10e100231aa6e50f6"
+      },
+      "stderr": {
+        "file": "raw/compiler_tests_p0_errors_box.yv/stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "observed": {
+        "exit": 1,
+        "errors": [
+          "U0001 22:23"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "compiler_tests_p0_errors_catch_break_return.yv",
+      "entry": "compiler/tests/p0/errors_catch_break_return.yv",
+      "exit_code": 1,
+      "argv": [
+        "/repo/build/full103-sourcefree/compiler/target/ci/selfhost/run-937cii39/stages/stage2/yavo-selfhost",
+        "check",
+        "/repo/compiler/tests/p0/errors_catch_break_return.yv",
+        "--json-diagnostics"
+      ],
+      "cwd": "/repo/compiler",
+      "environment": {
+        "PATH": "",
+        "YAVO_NO_CACHE": "1",
+        "YAVO_ALLOC_CHECK": "1"
+      },
+      "stdin": {
+        "kind": "devnull"
+      },
+      "timeout_seconds": 30,
+      "stdout": {
+        "file": "raw/compiler_tests_p0_errors_catch_break_return.yv/stdout.bin",
+        "bytes": 808,
+        "sha256": "edf4b2edc2724f520837172a30ae8d4585c8611547def52aa357f396b6b7c1c5"
+      },
+      "stderr": {
+        "file": "raw/compiler_tests_p0_errors_catch_break_return.yv/stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "observed": {
+        "exit": 1,
+        "errors": [
+          "E0013 28:4"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "compiler_tests_p0_errors_channels.yv",
+      "entry": "compiler/tests/p0/errors_channels.yv",
+      "exit_code": 1,
+      "argv": [
+        "/repo/build/full103-sourcefree/compiler/target/ci/selfhost/run-937cii39/stages/stage2/yavo-selfhost",
+        "check",
+        "/repo/compiler/tests/p0/errors_channels.yv",
+        "--json-diagnostics"
+      ],
+      "cwd": "/repo/compiler",
+      "environment": {
+        "PATH": "",
+        "YAVO_NO_CACHE": "1",
+        "YAVO_ALLOC_CHECK": "1"
+      },
+      "stdin": {
+        "kind": "devnull"
+      },
+      "timeout_seconds": 30,
+      "stdout": {
+        "file": "raw/compiler_tests_p0_errors_channels.yv/stdout.bin",
+        "bytes": 765,
+        "sha256": "01ca1e65f2d7e2c5c61ca4b652e24dd9eff147104fea449bc88a2cc345123662"
+      },
+      "stderr": {
+        "file": "raw/compiler_tests_p0_errors_channels.yv/stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "observed": {
+        "exit": 1,
+        "errors": [
+          "E0701 9:15"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "compiler_tests_p0_errors_check.yv",
+      "entry": "compiler/tests/p0/errors_check.yv",
+      "exit_code": 1,
+      "argv": [
+        "/repo/build/full103-sourcefree/compiler/target/ci/selfhost/run-937cii39/stages/stage2/yavo-selfhost",
+        "check",
+        "/repo/compiler/tests/p0/errors_check.yv",
+        "--json-diagnostics"
+      ],
+      "cwd": "/repo/compiler",
+      "environment": {
+        "PATH": "",
+        "YAVO_NO_CACHE": "1",
+        "YAVO_ALLOC_CHECK": "1"
+      },
+      "stdin": {
+        "kind": "devnull"
+      },
+      "timeout_seconds": 30,
+      "stdout": {
+        "file": "raw/compiler_tests_p0_errors_check.yv/stdout.bin",
+        "bytes": 751,
+        "sha256": "5105f5c1ca53c7b15429c758ff369d06038bc9d91013a6337d57243b36ba2b44"
+      },
+      "stderr": {
+        "file": "raw/compiler_tests_p0_errors_check.yv/stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "observed": {
+        "exit": 1,
+        "errors": [
+          "E0001 10:16"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "compiler_tests_p0_errors_clone_interface_resources.yv",
+      "entry": "compiler/tests/p0/errors_clone_interface_resources.yv",
+      "exit_code": 1,
+      "argv": [
+        "/repo/build/full103-sourcefree/compiler/target/ci/selfhost/run-937cii39/stages/stage2/yavo-selfhost",
+        "check",
+        "/repo/compiler/tests/p0/errors_clone_interface_resources.yv",
+        "--json-diagnostics"
+      ],
+      "cwd": "/repo/compiler",
+      "environment": {
+        "PATH": "",
+        "YAVO_NO_CACHE": "1",
+        "YAVO_ALLOC_CHECK": "1"
+      },
+      "stdin": {
+        "kind": "devnull"
+      },
+      "timeout_seconds": 30,
+      "stdout": {
+        "file": "raw/compiler_tests_p0_errors_clone_interface_resources.yv/stdout.bin",
+        "bytes": 859,
+        "sha256": "885e69bf27d0338ac7ba2dcdd91e5bffa2c9370a8f0dded36c3c1e69ccd3e386"
+      },
+      "stderr": {
+        "file": "raw/compiler_tests_p0_errors_clone_interface_resources.yv/stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "observed": {
+        "exit": 1,
+        "errors": [
+          "E0001 14:24"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "compiler_tests_p0_errors_clone_resources.yv",
+      "entry": "compiler/tests/p0/errors_clone_resources.yv",
+      "exit_code": 1,
+      "argv": [
+        "/repo/build/full103-sourcefree/compiler/target/ci/selfhost/run-937cii39/stages/stage2/yavo-selfhost",
+        "check",
+        "/repo/compiler/tests/p0/errors_clone_resources.yv",
+        "--json-diagnostics"
+      ],
+      "cwd": "/repo/compiler",
+      "environment": {
+        "PATH": "",
+        "YAVO_NO_CACHE": "1",
+        "YAVO_ALLOC_CHECK": "1"
+      },
+      "stdin": {
+        "kind": "devnull"
+      },
+      "timeout_seconds": 30,
+      "stdout": {
+        "file": "raw/compiler_tests_p0_errors_clone_resources.yv/stdout.bin",
+        "bytes": 820,
+        "sha256": "431effff4f637cd22be671a009bd641aa130307f51b2887670c47b4c531203d5"
+      },
+      "stderr": {
+        "file": "raw/compiler_tests_p0_errors_clone_resources.yv/stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "observed": {
+        "exit": 1,
+        "errors": [
+          "E0001 22:24"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "compiler_tests_p0_errors_closures.yv",
+      "entry": "compiler/tests/p0/errors_closures.yv",
+      "exit_code": 1,
+      "argv": [
+        "/repo/build/full103-sourcefree/compiler/target/ci/selfhost/run-937cii39/stages/stage2/yavo-selfhost",
+        "check",
+        "/repo/compiler/tests/p0/errors_closures.yv",
+        "--json-diagnostics"
+      ],
+      "cwd": "/repo/compiler",
+      "environment": {
+        "PATH": "",
+        "YAVO_NO_CACHE": "1",
+        "YAVO_ALLOC_CHECK": "1"
+      },
+      "stdin": {
+        "kind": "devnull"
+      },
+      "timeout_seconds": 30,
+      "stdout": {
+        "file": "raw/compiler_tests_p0_errors_closures.yv/stdout.bin",
+        "bytes": 812,
+        "sha256": "ab553ac4971c7bd30e590e22ccf90023dfcc00b2498d4ca7b137f1434f84395c"
+      },
+      "stderr": {
+        "file": "raw/compiler_tests_p0_errors_closures.yv/stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "observed": {
+        "exit": 1,
+        "errors": [
+          "U0001 16:13"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "compiler_tests_p0_errors_deref.yv",
+      "entry": "compiler/tests/p0/errors_deref.yv",
+      "exit_code": 1,
+      "argv": [
+        "/repo/build/full103-sourcefree/compiler/target/ci/selfhost/run-937cii39/stages/stage2/yavo-selfhost",
+        "check",
+        "/repo/compiler/tests/p0/errors_deref.yv",
+        "--json-diagnostics"
+      ],
+      "cwd": "/repo/compiler",
+      "environment": {
+        "PATH": "",
+        "YAVO_NO_CACHE": "1",
+        "YAVO_ALLOC_CHECK": "1"
+      },
+      "stdin": {
+        "kind": "devnull"
+      },
+      "timeout_seconds": 30,
+      "stdout": {
+        "file": "raw/compiler_tests_p0_errors_deref.yv/stdout.bin",
+        "bytes": 807,
+        "sha256": "e05bfa423cfacec1dab1e93699603a27b9dec168d92cba6ee21effb21f1b1d66"
+      },
+      "stderr": {
+        "file": "raw/compiler_tests_p0_errors_deref.yv/stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "observed": {
+        "exit": 1,
+        "errors": [
+          "U0001 110:16"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "compiler_tests_p0_errors_discard_loop.yv",
+      "entry": "compiler/tests/p0/errors_discard_loop.yv",
+      "exit_code": 1,
+      "argv": [
+        "/repo/build/full103-sourcefree/compiler/target/ci/selfhost/run-937cii39/stages/stage2/yavo-selfhost",
+        "check",
+        "/repo/compiler/tests/p0/errors_discard_loop.yv",
+        "--json-diagnostics"
+      ],
+      "cwd": "/repo/compiler",
+      "environment": {
+        "PATH": "",
+        "YAVO_NO_CACHE": "1",
+        "YAVO_ALLOC_CHECK": "1"
+      },
+      "stdin": {
+        "kind": "devnull"
+      },
+      "timeout_seconds": 30,
+      "stdout": {
+        "file": "raw/compiler_tests_p0_errors_discard_loop.yv/stdout.bin",
+        "bytes": 765,
+        "sha256": "8f2a44cb38dbf7a4bc09f53c0f810aa10253a6f38a04d65fd9f9681247b9f9e3"
+      },
+      "stderr": {
+        "file": "raw/compiler_tests_p0_errors_discard_loop.yv/stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "observed": {
+        "exit": 1,
+        "errors": [
+          "E0010 4:17"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "compiler_tests_p0_errors_discard_parameter.yv",
+      "entry": "compiler/tests/p0/errors_discard_parameter.yv",
+      "exit_code": 1,
+      "argv": [
+        "/repo/build/full103-sourcefree/compiler/target/ci/selfhost/run-937cii39/stages/stage2/yavo-selfhost",
+        "check",
+        "/repo/compiler/tests/p0/errors_discard_parameter.yv",
+        "--json-diagnostics"
+      ],
+      "cwd": "/repo/compiler",
+      "environment": {
+        "PATH": "",
+        "YAVO_NO_CACHE": "1",
+        "YAVO_ALLOC_CHECK": "1"
+      },
+      "stdin": {
+        "kind": "devnull"
+      },
+      "timeout_seconds": 30,
+      "stdout": {
+        "file": "raw/compiler_tests_p0_errors_discard_parameter.yv/stdout.bin",
+        "bytes": 786,
+        "sha256": "cec54a497e7db701811afd1bfdb7ba00241b817612551f08613df4ae2650e148"
+      },
+      "stderr": {
+        "file": "raw/compiler_tests_p0_errors_discard_parameter.yv/stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "observed": {
+        "exit": 1,
+        "errors": [
+          "E0010 3:12"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "compiler_tests_p0_errors_discard_read.yv",
+      "entry": "compiler/tests/p0/errors_discard_read.yv",
+      "exit_code": 1,
+      "argv": [
+        "/repo/build/full103-sourcefree/compiler/target/ci/selfhost/run-937cii39/stages/stage2/yavo-selfhost",
+        "check",
+        "/repo/compiler/tests/p0/errors_discard_read.yv",
+        "--json-diagnostics"
+      ],
+      "cwd": "/repo/compiler",
+      "environment": {
+        "PATH": "",
+        "YAVO_NO_CACHE": "1",
+        "YAVO_ALLOC_CHECK": "1"
+      },
+      "stdin": {
+        "kind": "devnull"
+      },
+      "timeout_seconds": 30,
+      "stdout": {
+        "file": "raw/compiler_tests_p0_errors_discard_read.yv/stdout.bin",
+        "bytes": 765,
+        "sha256": "c20d4a75cfa2c2d67075051ac6064266c1000c52724ed7a1e94007f311f77683"
+      },
+      "stderr": {
+        "file": "raw/compiler_tests_p0_errors_discard_read.yv/stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "observed": {
+        "exit": 1,
+        "errors": [
+          "E0010 4:13"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "compiler_tests_p0_errors_drop.yv",
+      "entry": "compiler/tests/p0/errors_drop.yv",
+      "exit_code": 1,
+      "argv": [
+        "/repo/build/full103-sourcefree/compiler/target/ci/selfhost/run-937cii39/stages/stage2/yavo-selfhost",
+        "check",
+        "/repo/compiler/tests/p0/errors_drop.yv",
+        "--json-diagnostics"
+      ],
+      "cwd": "/repo/compiler",
+      "environment": {
+        "PATH": "",
+        "YAVO_NO_CACHE": "1",
+        "YAVO_ALLOC_CHECK": "1"
+      },
+      "stdin": {
+        "kind": "devnull"
+      },
+      "timeout_seconds": 30,
+      "stdout": {
+        "file": "raw/compiler_tests_p0_errors_drop.yv/stdout.bin",
+        "bytes": 773,
+        "sha256": "ec17251743f2b0a55e3877853f0dce6a841fa484da11c639a6db90668e2f20b9"
+      },
+      "stderr": {
+        "file": "raw/compiler_tests_p0_errors_drop.yv/stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "observed": {
+        "exit": 1,
+        "errors": [
+          "E0802 18:18"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "compiler_tests_p0_errors_enums.yv",
+      "entry": "compiler/tests/p0/errors_enums.yv",
+      "exit_code": 1,
+      "argv": [
+        "/repo/build/full103-sourcefree/compiler/target/ci/selfhost/run-937cii39/stages/stage2/yavo-selfhost",
+        "check",
+        "/repo/compiler/tests/p0/errors_enums.yv",
+        "--json-diagnostics"
+      ],
+      "cwd": "/repo/compiler",
+      "environment": {
+        "PATH": "",
+        "YAVO_NO_CACHE": "1",
+        "YAVO_ALLOC_CHECK": "1"
+      },
+      "stdin": {
+        "kind": "devnull"
+      },
+      "timeout_seconds": 30,
+      "stdout": {
+        "file": "raw/compiler_tests_p0_errors_enums.yv/stdout.bin",
+        "bytes": 791,
+        "sha256": "76da843a759568f4154e5e7de60b843cc7688ed2d3dd4264185d7ec832c536c2"
+      },
+      "stderr": {
+        "file": "raw/compiler_tests_p0_errors_enums.yv/stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "observed": {
+        "exit": 1,
+        "errors": [
+          "E0301 35:5"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "compiler_tests_p0_errors_expression_loans.yv",
+      "entry": "compiler/tests/p0/errors_expression_loans.yv",
+      "exit_code": 1,
+      "argv": [
+        "/repo/build/full103-sourcefree/compiler/target/ci/selfhost/run-937cii39/stages/stage2/yavo-selfhost",
+        "check",
+        "/repo/compiler/tests/p0/errors_expression_loans.yv",
+        "--json-diagnostics"
+      ],
+      "cwd": "/repo/compiler",
+      "environment": {
+        "PATH": "",
+        "YAVO_NO_CACHE": "1",
+        "YAVO_ALLOC_CHECK": "1"
+      },
+      "stdin": {
+        "kind": "devnull"
+      },
+      "timeout_seconds": 30,
+      "stdout": {
+        "file": "raw/compiler_tests_p0_errors_expression_loans.yv/stdout.bin",
+        "bytes": 823,
+        "sha256": "c0c1823795d9505dcfaefcc842b6065fc07a5fd378840315a5ff567d906f0375"
+      },
+      "stderr": {
+        "file": "raw/compiler_tests_p0_errors_expression_loans.yv/stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "observed": {
+        "exit": 1,
+        "errors": [
+          "E0303 18:12"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "compiler_tests_p0_errors_floats.yv",
+      "entry": "compiler/tests/p0/errors_floats.yv",
+      "exit_code": 1,
+      "argv": [
+        "/repo/build/full103-sourcefree/compiler/target/ci/selfhost/run-937cii39/stages/stage2/yavo-selfhost",
+        "check",
+        "/repo/compiler/tests/p0/errors_floats.yv",
+        "--json-diagnostics"
+      ],
+      "cwd": "/repo/compiler",
+      "environment": {
+        "PATH": "",
+        "YAVO_NO_CACHE": "1",
+        "YAVO_ALLOC_CHECK": "1"
+      },
+      "stdin": {
+        "kind": "devnull"
+      },
+      "timeout_seconds": 30,
+      "stdout": {
+        "file": "raw/compiler_tests_p0_errors_floats.yv/stdout.bin",
+        "bytes": 770,
+        "sha256": "fcd182effc8552e57fcca8f5b50d44938cea67597c42cbdde856d139a81cd06b"
+      },
+      "stderr": {
+        "file": "raw/compiler_tests_p0_errors_floats.yv/stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "observed": {
+        "exit": 1,
+        "errors": [
+          "E0501 21:16"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "compiler_tests_p0_errors_from_utf8.yv",
+      "entry": "compiler/tests/p0/errors_from_utf8.yv",
+      "exit_code": 1,
+      "argv": [
+        "/repo/build/full103-sourcefree/compiler/target/ci/selfhost/run-937cii39/stages/stage2/yavo-selfhost",
+        "check",
+        "/repo/compiler/tests/p0/errors_from_utf8.yv",
+        "--json-diagnostics"
+      ],
+      "cwd": "/repo/compiler",
+      "environment": {
+        "PATH": "",
+        "YAVO_NO_CACHE": "1",
+        "YAVO_ALLOC_CHECK": "1"
+      },
+      "stdin": {
+        "kind": "devnull"
+      },
+      "timeout_seconds": 30,
+      "stdout": {
+        "file": "raw/compiler_tests_p0_errors_from_utf8.yv/stdout.bin",
+        "bytes": 791,
+        "sha256": "da4b29a1ef3f9bc14f49259c96a3dc139de3f2c7db5494cb3a2d14536730bb8d"
+      },
+      "stderr": {
+        "file": "raw/compiler_tests_p0_errors_from_utf8.yv/stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "observed": {
+        "exit": 1,
+        "errors": [
+          "E0011 5:8"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "compiler_tests_p0_errors_generics.yv",
+      "entry": "compiler/tests/p0/errors_generics.yv",
+      "exit_code": 1,
+      "argv": [
+        "/repo/build/full103-sourcefree/compiler/target/ci/selfhost/run-937cii39/stages/stage2/yavo-selfhost",
+        "check",
+        "/repo/compiler/tests/p0/errors_generics.yv",
+        "--json-diagnostics"
+      ],
+      "cwd": "/repo/compiler",
+      "environment": {
+        "PATH": "",
+        "YAVO_NO_CACHE": "1",
+        "YAVO_ALLOC_CHECK": "1"
+      },
+      "stdin": {
+        "kind": "devnull"
+      },
+      "timeout_seconds": 30,
+      "stdout": {
+        "file": "raw/compiler_tests_p0_errors_generics.yv/stdout.bin",
+        "bytes": 774,
+        "sha256": "13eb933e015c919e392d1431fdc5bf12837511cfb6115f61b73c5476371fda9b"
+      },
+      "stderr": {
+        "file": "raw/compiler_tests_p0_errors_generics.yv/stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "observed": {
+        "exit": 1,
+        "errors": [
+          "E0010 29:11"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "compiler_tests_p0_errors_index_methods.yv",
+      "entry": "compiler/tests/p0/errors_index_methods.yv",
+      "exit_code": 1,
+      "argv": [
+        "/repo/build/full103-sourcefree/compiler/target/ci/selfhost/run-937cii39/stages/stage2/yavo-selfhost",
+        "check",
+        "/repo/compiler/tests/p0/errors_index_methods.yv",
+        "--json-diagnostics"
+      ],
+      "cwd": "/repo/compiler",
+      "environment": {
+        "PATH": "",
+        "YAVO_NO_CACHE": "1",
+        "YAVO_ALLOC_CHECK": "1"
+      },
+      "stdin": {
+        "kind": "devnull"
+      },
+      "timeout_seconds": 30,
+      "stdout": {
+        "file": "raw/compiler_tests_p0_errors_index_methods.yv/stdout.bin",
+        "bytes": 844,
+        "sha256": "95a11ab5732274becaedbe1a5e1c7261c023d45d008f58c1cba116d24f23f741"
+      },
+      "stderr": {
+        "file": "raw/compiler_tests_p0_errors_index_methods.yv/stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "observed": {
+        "exit": 1,
+        "errors": [
+          "E0403 15:20"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "compiler_tests_p0_errors_interfaces.yv",
+      "entry": "compiler/tests/p0/errors_interfaces.yv",
+      "exit_code": 1,
+      "argv": [
+        "/repo/build/full103-sourcefree/compiler/target/ci/selfhost/run-937cii39/stages/stage2/yavo-selfhost",
+        "check",
+        "/repo/compiler/tests/p0/errors_interfaces.yv",
+        "--json-diagnostics"
+      ],
+      "cwd": "/repo/compiler",
+      "environment": {
+        "PATH": "",
+        "YAVO_NO_CACHE": "1",
+        "YAVO_ALLOC_CHECK": "1"
+      },
+      "stdin": {
+        "kind": "devnull"
+      },
+      "timeout_seconds": 30,
+      "stdout": {
+        "file": "raw/compiler_tests_p0_errors_interfaces.yv/stdout.bin",
+        "bytes": 788,
+        "sha256": "733be7020280eb0b79ce09772c811d5dfdc82988bfaad5dd15494b0f9f81bb69"
+      },
+      "stderr": {
+        "file": "raw/compiler_tests_p0_errors_interfaces.yv/stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "observed": {
+        "exit": 1,
+        "errors": [
+          "E0011 14:8"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "compiler_tests_p0_errors_interp.yv",
+      "entry": "compiler/tests/p0/errors_interp.yv",
+      "exit_code": 1,
+      "argv": [
+        "/repo/build/full103-sourcefree/compiler/target/ci/selfhost/run-937cii39/stages/stage2/yavo-selfhost",
+        "check",
+        "/repo/compiler/tests/p0/errors_interp.yv",
+        "--json-diagnostics"
+      ],
+      "cwd": "/repo/compiler",
+      "environment": {
+        "PATH": "",
+        "YAVO_NO_CACHE": "1",
+        "YAVO_ALLOC_CHECK": "1"
+      },
+      "stdin": {
+        "kind": "devnull"
+      },
+      "timeout_seconds": 30,
+      "stdout": {
+        "file": "raw/compiler_tests_p0_errors_interp.yv/stdout.bin",
+        "bytes": 757,
+        "sha256": "2432108400c6ff9db77da2a26309e3775f40c8d8a604531bfee5e966b3867e59"
+      },
+      "stderr": {
+        "file": "raw/compiler_tests_p0_errors_interp.yv/stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "observed": {
+        "exit": 1,
+        "errors": [
+          "E0020 6:22"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "compiler_tests_p0_errors_loan_paths.yv",
+      "entry": "compiler/tests/p0/errors_loan_paths.yv",
+      "exit_code": 1,
+      "argv": [
+        "/repo/build/full103-sourcefree/compiler/target/ci/selfhost/run-937cii39/stages/stage2/yavo-selfhost",
+        "check",
+        "/repo/compiler/tests/p0/errors_loan_paths.yv",
+        "--json-diagnostics"
+      ],
+      "cwd": "/repo/compiler",
+      "environment": {
+        "PATH": "",
+        "YAVO_NO_CACHE": "1",
+        "YAVO_ALLOC_CHECK": "1"
+      },
+      "stdin": {
+        "kind": "devnull"
+      },
+      "timeout_seconds": 30,
+      "stdout": {
+        "file": "raw/compiler_tests_p0_errors_loan_paths.yv/stdout.bin",
+        "bytes": 812,
+        "sha256": "b1e15251f88fc97dfd4470723b8969c1a55893d80710314a2d5adcc129851ac6"
+      },
+      "stderr": {
+        "file": "raw/compiler_tests_p0_errors_loan_paths.yv/stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "observed": {
+        "exit": 1,
+        "errors": [
+          "E0303 21:12"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "compiler_tests_p0_errors_maps.yv",
+      "entry": "compiler/tests/p0/errors_maps.yv",
+      "exit_code": 1,
+      "argv": [
+        "/repo/build/full103-sourcefree/compiler/target/ci/selfhost/run-937cii39/stages/stage2/yavo-selfhost",
+        "check",
+        "/repo/compiler/tests/p0/errors_maps.yv",
+        "--json-diagnostics"
+      ],
+      "cwd": "/repo/compiler",
+      "environment": {
+        "PATH": "",
+        "YAVO_NO_CACHE": "1",
+        "YAVO_ALLOC_CHECK": "1"
+      },
+      "stdin": {
+        "kind": "devnull"
+      },
+      "timeout_seconds": 30,
+      "stdout": {
+        "file": "raw/compiler_tests_p0_errors_maps.yv/stdout.bin",
+        "bytes": 789,
+        "sha256": "6ebe68c02173db4eed85ab753acc1353778cbaf5061c0c961a8fce11c0caa557"
+      },
+      "stderr": {
+        "file": "raw/compiler_tests_p0_errors_maps.yv/stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "observed": {
+        "exit": 1,
+        "errors": [
+          "U0001 28:9"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "compiler_tests_p0_errors_methods.yv",
+      "entry": "compiler/tests/p0/errors_methods.yv",
+      "exit_code": 1,
+      "argv": [
+        "/repo/build/full103-sourcefree/compiler/target/ci/selfhost/run-937cii39/stages/stage2/yavo-selfhost",
+        "check",
+        "/repo/compiler/tests/p0/errors_methods.yv",
+        "--json-diagnostics"
+      ],
+      "cwd": "/repo/compiler",
+      "environment": {
+        "PATH": "",
+        "YAVO_NO_CACHE": "1",
+        "YAVO_ALLOC_CHECK": "1"
+      },
+      "stdin": {
+        "kind": "devnull"
+      },
+      "timeout_seconds": 30,
+      "stdout": {
+        "file": "raw/compiler_tests_p0_errors_methods.yv/stdout.bin",
+        "bytes": 811,
+        "sha256": "4337852d99f4e2379156852bce4746f81a4d8fb99660699950ddb40c2de3c24a"
+      },
+      "stderr": {
+        "file": "raw/compiler_tests_p0_errors_methods.yv/stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "observed": {
+        "exit": 1,
+        "errors": [
+          "E0302 28:22"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "compiler_tests_p0_errors_optionals.yv",
+      "entry": "compiler/tests/p0/errors_optionals.yv",
+      "exit_code": 1,
+      "argv": [
+        "/repo/build/full103-sourcefree/compiler/target/ci/selfhost/run-937cii39/stages/stage2/yavo-selfhost",
+        "check",
+        "/repo/compiler/tests/p0/errors_optionals.yv",
+        "--json-diagnostics"
+      ],
+      "cwd": "/repo/compiler",
+      "environment": {
+        "PATH": "",
+        "YAVO_NO_CACHE": "1",
+        "YAVO_ALLOC_CHECK": "1"
+      },
+      "stdin": {
+        "kind": "devnull"
+      },
+      "timeout_seconds": 30,
+      "stdout": {
+        "file": "raw/compiler_tests_p0_errors_optionals.yv/stdout.bin",
+        "bytes": 794,
+        "sha256": "92c7d640840ce58015914c96943a1346e31c403be5074355fe1728d1a23f169f"
+      },
+      "stderr": {
+        "file": "raw/compiler_tests_p0_errors_optionals.yv/stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "observed": {
+        "exit": 1,
+        "errors": [
+          "E0401 29:17"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "compiler_tests_p0_errors_output_part_borrows.yv",
+      "entry": "compiler/tests/p0/errors_output_part_borrows.yv",
+      "exit_code": 1,
+      "argv": [
+        "/repo/build/full103-sourcefree/compiler/target/ci/selfhost/run-937cii39/stages/stage2/yavo-selfhost",
+        "check",
+        "/repo/compiler/tests/p0/errors_output_part_borrows.yv",
+        "--json-diagnostics"
+      ],
+      "cwd": "/repo/compiler",
+      "environment": {
+        "PATH": "",
+        "YAVO_NO_CACHE": "1",
+        "YAVO_ALLOC_CHECK": "1"
+      },
+      "stdin": {
+        "kind": "devnull"
+      },
+      "timeout_seconds": 30,
+      "stdout": {
+        "file": "raw/compiler_tests_p0_errors_output_part_borrows.yv/stdout.bin",
+        "bytes": 830,
+        "sha256": "5df19fa12b2fb255d792e78f1df95405b8d795180e692d8b7400e42151acb3ad"
+      },
+      "stderr": {
+        "file": "raw/compiler_tests_p0_errors_output_part_borrows.yv/stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "observed": {
+        "exit": 1,
+        "errors": [
+          "E0102 47:38"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "compiler_tests_p0_errors_owned_view_args.yv",
+      "entry": "compiler/tests/p0/errors_owned_view_args.yv",
+      "exit_code": 1,
+      "argv": [
+        "/repo/build/full103-sourcefree/compiler/target/ci/selfhost/run-937cii39/stages/stage2/yavo-selfhost",
+        "check",
+        "/repo/compiler/tests/p0/errors_owned_view_args.yv",
+        "--json-diagnostics"
+      ],
+      "cwd": "/repo/compiler",
+      "environment": {
+        "PATH": "",
+        "YAVO_NO_CACHE": "1",
+        "YAVO_ALLOC_CHECK": "1"
+      },
+      "stdin": {
+        "kind": "devnull"
+      },
+      "timeout_seconds": 30,
+      "stdout": {
+        "file": "raw/compiler_tests_p0_errors_owned_view_args.yv/stdout.bin",
+        "bytes": 822,
+        "sha256": "9800a135a7c5deada36f96a75235243295b77bec331af2db19a19e9e5e26b7fe"
+      },
+      "stderr": {
+        "file": "raw/compiler_tests_p0_errors_owned_view_args.yv/stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "observed": {
+        "exit": 1,
+        "errors": [
+          "E0102 25:11"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "compiler_tests_p0_errors_ownership.yv",
+      "entry": "compiler/tests/p0/errors_ownership.yv",
+      "exit_code": 1,
+      "argv": [
+        "/repo/build/full103-sourcefree/compiler/target/ci/selfhost/run-937cii39/stages/stage2/yavo-selfhost",
+        "check",
+        "/repo/compiler/tests/p0/errors_ownership.yv",
+        "--json-diagnostics"
+      ],
+      "cwd": "/repo/compiler",
+      "environment": {
+        "PATH": "",
+        "YAVO_NO_CACHE": "1",
+        "YAVO_ALLOC_CHECK": "1"
+      },
+      "stdin": {
+        "kind": "devnull"
+      },
+      "timeout_seconds": 30,
+      "stdout": {
+        "file": "raw/compiler_tests_p0_errors_ownership.yv/stdout.bin",
+        "bytes": 764,
+        "sha256": "a4eabb11d211657f9a9080202254b7efa0c1c06bbcea7c5e9f205436e0bc4eb2"
+      },
+      "stderr": {
+        "file": "raw/compiler_tests_p0_errors_ownership.yv/stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "observed": {
+        "exit": 1,
+        "errors": [
+          "E0402 22:13"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "compiler_tests_p0_errors_parse.yv",
+      "entry": "compiler/tests/p0/errors_parse.yv",
+      "exit_code": 1,
+      "argv": [
+        "/repo/build/full103-sourcefree/compiler/target/ci/selfhost/run-937cii39/stages/stage2/yavo-selfhost",
+        "check",
+        "/repo/compiler/tests/p0/errors_parse.yv",
+        "--json-diagnostics"
+      ],
+      "cwd": "/repo/compiler",
+      "environment": {
+        "PATH": "",
+        "YAVO_NO_CACHE": "1",
+        "YAVO_ALLOC_CHECK": "1"
+      },
+      "stdin": {
+        "kind": "devnull"
+      },
+      "timeout_seconds": 30,
+      "stdout": {
+        "file": "raw/compiler_tests_p0_errors_parse.yv/stdout.bin",
+        "bytes": 758,
+        "sha256": "f4d14b087e14bce37fe68713fba615b5e552008608cac0a225b12cd159d1eafa"
+      },
+      "stderr": {
+        "file": "raw/compiler_tests_p0_errors_parse.yv/stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "observed": {
+        "exit": 1,
+        "errors": [
+          "E0020 3:14"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "compiler_tests_p0_errors_protocols.yv",
+      "entry": "compiler/tests/p0/errors_protocols.yv",
+      "exit_code": 1,
+      "argv": [
+        "/repo/build/full103-sourcefree/compiler/target/ci/selfhost/run-937cii39/stages/stage2/yavo-selfhost",
+        "check",
+        "/repo/compiler/tests/p0/errors_protocols.yv",
+        "--json-diagnostics"
+      ],
+      "cwd": "/repo/compiler",
+      "environment": {
+        "PATH": "",
+        "YAVO_NO_CACHE": "1",
+        "YAVO_ALLOC_CHECK": "1"
+      },
+      "stdin": {
+        "kind": "devnull"
+      },
+      "timeout_seconds": 30,
+      "stdout": {
+        "file": "raw/compiler_tests_p0_errors_protocols.yv/stdout.bin",
+        "bytes": 814,
+        "sha256": "d3f853f30ef566885dbbc7c173e916154bac9c28592797b9c680e629f64e7bd8"
+      },
+      "stderr": {
+        "file": "raw/compiler_tests_p0_errors_protocols.yv/stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "observed": {
+        "exit": 1,
+        "errors": [
+          "E0502 10:15"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "compiler_tests_p0_errors_refs.yv",
+      "entry": "compiler/tests/p0/errors_refs.yv",
+      "exit_code": 1,
+      "argv": [
+        "/repo/build/full103-sourcefree/compiler/target/ci/selfhost/run-937cii39/stages/stage2/yavo-selfhost",
+        "check",
+        "/repo/compiler/tests/p0/errors_refs.yv",
+        "--json-diagnostics"
+      ],
+      "cwd": "/repo/compiler",
+      "environment": {
+        "PATH": "",
+        "YAVO_NO_CACHE": "1",
+        "YAVO_ALLOC_CHECK": "1"
+      },
+      "stdin": {
+        "kind": "devnull"
+      },
+      "timeout_seconds": 30,
+      "stdout": {
+        "file": "raw/compiler_tests_p0_errors_refs.yv/stdout.bin",
+        "bytes": 774,
+        "sha256": "558bb0276e5c42931c7f22578b2bd6d855e3b7cfbe337699a3ad158f60790bb5"
+      },
+      "stderr": {
+        "file": "raw/compiler_tests_p0_errors_refs.yv/stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "observed": {
+        "exit": 1,
+        "errors": [
+          "E0102 21:11"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "compiler_tests_p0_errors_return.yv",
+      "entry": "compiler/tests/p0/errors_return.yv",
+      "exit_code": 1,
+      "argv": [
+        "/repo/build/full103-sourcefree/compiler/target/ci/selfhost/run-937cii39/stages/stage2/yavo-selfhost",
+        "check",
+        "/repo/compiler/tests/p0/errors_return.yv",
+        "--json-diagnostics"
+      ],
+      "cwd": "/repo/compiler",
+      "environment": {
+        "PATH": "",
+        "YAVO_NO_CACHE": "1",
+        "YAVO_ALLOC_CHECK": "1"
+      },
+      "stdin": {
+        "kind": "devnull"
+      },
+      "timeout_seconds": 30,
+      "stdout": {
+        "file": "raw/compiler_tests_p0_errors_return.yv/stdout.bin",
+        "bytes": 751,
+        "sha256": "daad174bfedc673b7f416ad4b53cd93140dae0ef4f082b3ba3b05d01b72c7109"
+      },
+      "stderr": {
+        "file": "raw/compiler_tests_p0_errors_return.yv/stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "observed": {
+        "exit": 1,
+        "errors": [
+          "E0013 2:4"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "compiler_tests_p0_errors_saved_collections.yv",
+      "entry": "compiler/tests/p0/errors_saved_collections.yv",
+      "exit_code": 1,
+      "argv": [
+        "/repo/build/full103-sourcefree/compiler/target/ci/selfhost/run-937cii39/stages/stage2/yavo-selfhost",
+        "check",
+        "/repo/compiler/tests/p0/errors_saved_collections.yv",
+        "--json-diagnostics"
+      ],
+      "cwd": "/repo/compiler",
+      "environment": {
+        "PATH": "",
+        "YAVO_NO_CACHE": "1",
+        "YAVO_ALLOC_CHECK": "1"
+      },
+      "stdin": {
+        "kind": "devnull"
+      },
+      "timeout_seconds": 30,
+      "stdout": {
+        "file": "raw/compiler_tests_p0_errors_saved_collections.yv/stdout.bin",
+        "bytes": 850,
+        "sha256": "1b6c1924db087ee6f8e76fff33c609de832f61a6646ad0151638543b93b918cc"
+      },
+      "stderr": {
+        "file": "raw/compiler_tests_p0_errors_saved_collections.yv/stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "observed": {
+        "exit": 1,
+        "errors": [
+          "E0307 26:27"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "compiler_tests_p0_errors_sets_format.yv",
+      "entry": "compiler/tests/p0/errors_sets_format.yv",
+      "exit_code": 1,
+      "argv": [
+        "/repo/build/full103-sourcefree/compiler/target/ci/selfhost/run-937cii39/stages/stage2/yavo-selfhost",
+        "check",
+        "/repo/compiler/tests/p0/errors_sets_format.yv",
+        "--json-diagnostics"
+      ],
+      "cwd": "/repo/compiler",
+      "environment": {
+        "PATH": "",
+        "YAVO_NO_CACHE": "1",
+        "YAVO_ALLOC_CHECK": "1"
+      },
+      "stdin": {
+        "kind": "devnull"
+      },
+      "timeout_seconds": 30,
+      "stdout": {
+        "file": "raw/compiler_tests_p0_errors_sets_format.yv/stdout.bin",
+        "bytes": 794,
+        "sha256": "9123eed150bcfb55ab1d8ebca41ad76a5f33c3c16a9c0e5d8e2856845c9bfc28"
+      },
+      "stderr": {
+        "file": "raw/compiler_tests_p0_errors_sets_format.yv/stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "observed": {
+        "exit": 1,
+        "errors": [
+          "E0501 10:16"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "compiler_tests_p0_errors_shadow.yv",
+      "entry": "compiler/tests/p0/errors_shadow.yv",
+      "exit_code": 1,
+      "argv": [
+        "/repo/build/full103-sourcefree/compiler/target/ci/selfhost/run-937cii39/stages/stage2/yavo-selfhost",
+        "check",
+        "/repo/compiler/tests/p0/errors_shadow.yv",
+        "--json-diagnostics"
+      ],
+      "cwd": "/repo/compiler",
+      "environment": {
+        "PATH": "",
+        "YAVO_NO_CACHE": "1",
+        "YAVO_ALLOC_CHECK": "1"
+      },
+      "stdin": {
+        "kind": "devnull"
+      },
+      "timeout_seconds": 30,
+      "stdout": {
+        "file": "raw/compiler_tests_p0_errors_shadow.yv/stdout.bin",
+        "bytes": 772,
+        "sha256": "1389642c4247777b3b72d744501e5b9619eef6359e607fbfd81e71214448e48e"
+      },
+      "stderr": {
+        "file": "raw/compiler_tests_p0_errors_shadow.yv/stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "observed": {
+        "exit": 1,
+        "errors": [
+          "E0011 6:13"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "compiler_tests_p0_errors_slices.yv",
+      "entry": "compiler/tests/p0/errors_slices.yv",
+      "exit_code": 1,
+      "argv": [
+        "/repo/build/full103-sourcefree/compiler/target/ci/selfhost/run-937cii39/stages/stage2/yavo-selfhost",
+        "check",
+        "/repo/compiler/tests/p0/errors_slices.yv",
+        "--json-diagnostics"
+      ],
+      "cwd": "/repo/compiler",
+      "environment": {
+        "PATH": "",
+        "YAVO_NO_CACHE": "1",
+        "YAVO_ALLOC_CHECK": "1"
+      },
+      "stdin": {
+        "kind": "devnull"
+      },
+      "timeout_seconds": 30,
+      "stdout": {
+        "file": "raw/compiler_tests_p0_errors_slices.yv/stdout.bin",
+        "bytes": 754,
+        "sha256": "b6d93cfcfdb30ac1b5178b869053016c5f09eea7503e3b687739173c3ed989a2"
+      },
+      "stderr": {
+        "file": "raw/compiler_tests_p0_errors_slices.yv/stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "observed": {
+        "exit": 1,
+        "errors": [
+          "E0001 8:14"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "compiler_tests_p0_errors_spawn_views.yv",
+      "entry": "compiler/tests/p0/errors_spawn_views.yv",
+      "exit_code": 1,
+      "argv": [
+        "/repo/build/full103-sourcefree/compiler/target/ci/selfhost/run-937cii39/stages/stage2/yavo-selfhost",
+        "check",
+        "/repo/compiler/tests/p0/errors_spawn_views.yv",
+        "--json-diagnostics"
+      ],
+      "cwd": "/repo/compiler",
+      "environment": {
+        "PATH": "",
+        "YAVO_NO_CACHE": "1",
+        "YAVO_ALLOC_CHECK": "1"
+      },
+      "stdin": {
+        "kind": "devnull"
+      },
+      "timeout_seconds": 30,
+      "stdout": {
+        "file": "raw/compiler_tests_p0_errors_spawn_views.yv/stdout.bin",
+        "bytes": 808,
+        "sha256": "df785f0bd541857c384b2d94d48c47235235b8bde05f5e24b6ada2c942aaa71b"
+      },
+      "stderr": {
+        "file": "raw/compiler_tests_p0_errors_spawn_views.yv/stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "observed": {
+        "exit": 1,
+        "errors": [
+          "E0705 21:28"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "compiler_tests_p0_errors_stdlib.yv",
+      "entry": "compiler/tests/p0/errors_stdlib.yv",
+      "exit_code": 1,
+      "argv": [
+        "/repo/build/full103-sourcefree/compiler/target/ci/selfhost/run-937cii39/stages/stage2/yavo-selfhost",
+        "check",
+        "/repo/compiler/tests/p0/errors_stdlib.yv",
+        "--json-diagnostics"
+      ],
+      "cwd": "/repo/compiler",
+      "environment": {
+        "PATH": "",
+        "YAVO_NO_CACHE": "1",
+        "YAVO_ALLOC_CHECK": "1"
+      },
+      "stdin": {
+        "kind": "devnull"
+      },
+      "timeout_seconds": 30,
+      "stdout": {
+        "file": "raw/compiler_tests_p0_errors_stdlib.yv/stdout.bin",
+        "bytes": 807,
+        "sha256": "97a0f854744b5bb894c2c5a6cd5f58ec9c039062e3c2f773b6f9d9ab3cf2c345"
+      },
+      "stderr": {
+        "file": "raw/compiler_tests_p0_errors_stdlib.yv/stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "observed": {
+        "exit": 1,
+        "errors": [
+          "E0302 20:27"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "compiler_tests_p0_errors_structs.yv",
+      "entry": "compiler/tests/p0/errors_structs.yv",
+      "exit_code": 1,
+      "argv": [
+        "/repo/build/full103-sourcefree/compiler/target/ci/selfhost/run-937cii39/stages/stage2/yavo-selfhost",
+        "check",
+        "/repo/compiler/tests/p0/errors_structs.yv",
+        "--json-diagnostics"
+      ],
+      "cwd": "/repo/compiler",
+      "environment": {
+        "PATH": "",
+        "YAVO_NO_CACHE": "1",
+        "YAVO_ALLOC_CHECK": "1"
+      },
+      "stdin": {
+        "kind": "devnull"
+      },
+      "timeout_seconds": 30,
+      "stdout": {
+        "file": "raw/compiler_tests_p0_errors_structs.yv/stdout.bin",
+        "bytes": 798,
+        "sha256": "7cc48575734e493c639154665897ceb8b5ef2eb05bfa07ce41d881ec7728f579"
+      },
+      "stderr": {
+        "file": "raw/compiler_tests_p0_errors_structs.yv/stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "observed": {
+        "exit": 1,
+        "errors": [
+          "E0301 13:5"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "compiler_tests_p0_errors_sync_local.yv",
+      "entry": "compiler/tests/p0/errors_sync_local.yv",
+      "exit_code": 1,
+      "argv": [
+        "/repo/build/full103-sourcefree/compiler/target/ci/selfhost/run-937cii39/stages/stage2/yavo-selfhost",
+        "check",
+        "/repo/compiler/tests/p0/errors_sync_local.yv",
+        "--json-diagnostics"
+      ],
+      "cwd": "/repo/compiler",
+      "environment": {
+        "PATH": "",
+        "YAVO_NO_CACHE": "1",
+        "YAVO_ALLOC_CHECK": "1"
+      },
+      "stdin": {
+        "kind": "devnull"
+      },
+      "timeout_seconds": 30,
+      "stdout": {
+        "file": "raw/compiler_tests_p0_errors_sync_local.yv/stdout.bin",
+        "bytes": 787,
+        "sha256": "9b20951f28af006766f8f185821557a9be82dcc4f5e044cd9fc2a180a0a04e7b"
+      },
+      "stderr": {
+        "file": "raw/compiler_tests_p0_errors_sync_local.yv/stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "observed": {
+        "exit": 1,
+        "errors": [
+          "E0101 16:9"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "compiler_tests_p0_errors_text_method_receiver.yv",
+      "entry": "compiler/tests/p0/errors_text_method_receiver.yv",
+      "exit_code": 1,
+      "argv": [
+        "/repo/build/full103-sourcefree/compiler/target/ci/selfhost/run-937cii39/stages/stage2/yavo-selfhost",
+        "check",
+        "/repo/compiler/tests/p0/errors_text_method_receiver.yv",
+        "--json-diagnostics"
+      ],
+      "cwd": "/repo/compiler",
+      "environment": {
+        "PATH": "",
+        "YAVO_NO_CACHE": "1",
+        "YAVO_ALLOC_CHECK": "1"
+      },
+      "stdin": {
+        "kind": "devnull"
+      },
+      "timeout_seconds": 30,
+      "stdout": {
+        "file": "raw/compiler_tests_p0_errors_text_method_receiver.yv/stdout.bin",
+        "bytes": 833,
+        "sha256": "93e702af2c8271f56772eab866e45efe08d4fa9d3aa0042d0c7dfd6eeb988fdc"
+      },
+      "stderr": {
+        "file": "raw/compiler_tests_p0_errors_text_method_receiver.yv/stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "observed": {
+        "exit": 1,
+        "errors": [
+          "E0102 15:34"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "compiler_tests_p0_errors_thread_caps_nested.yv",
+      "entry": "compiler/tests/p0/errors_thread_caps_nested.yv",
+      "exit_code": 1,
+      "argv": [
+        "/repo/build/full103-sourcefree/compiler/target/ci/selfhost/run-937cii39/stages/stage2/yavo-selfhost",
+        "check",
+        "/repo/compiler/tests/p0/errors_thread_caps_nested.yv",
+        "--json-diagnostics"
+      ],
+      "cwd": "/repo/compiler",
+      "environment": {
+        "PATH": "",
+        "YAVO_NO_CACHE": "1",
+        "YAVO_ALLOC_CHECK": "1"
+      },
+      "stdin": {
+        "kind": "devnull"
+      },
+      "timeout_seconds": 30,
+      "stdout": {
+        "file": "raw/compiler_tests_p0_errors_thread_caps_nested.yv/stdout.bin",
+        "bytes": 843,
+        "sha256": "06f811331bd96360f08039a3a8e2db4da8d1352683baab301b7e2a5648ae7cc6"
+      },
+      "stderr": {
+        "file": "raw/compiler_tests_p0_errors_thread_caps_nested.yv/stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "observed": {
+        "exit": 1,
+        "errors": [
+          "E0702 32:28"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "compiler_tests_p0_errors_thread_mutable_borrow.yv",
+      "entry": "compiler/tests/p0/errors_thread_mutable_borrow.yv",
+      "exit_code": 1,
+      "argv": [
+        "/repo/build/full103-sourcefree/compiler/target/ci/selfhost/run-937cii39/stages/stage2/yavo-selfhost",
+        "check",
+        "/repo/compiler/tests/p0/errors_thread_mutable_borrow.yv",
+        "--json-diagnostics"
+      ],
+      "cwd": "/repo/compiler",
+      "environment": {
+        "PATH": "",
+        "YAVO_NO_CACHE": "1",
+        "YAVO_ALLOC_CHECK": "1"
+      },
+      "stdin": {
+        "kind": "devnull"
+      },
+      "timeout_seconds": 30,
+      "stdout": {
+        "file": "raw/compiler_tests_p0_errors_thread_mutable_borrow.yv/stdout.bin",
+        "bytes": 844,
+        "sha256": "4b8fb4fd7987705b9df1312bf96928396833316c759d64c31f10a55b285efc7c"
+      },
+      "stderr": {
+        "file": "raw/compiler_tests_p0_errors_thread_mutable_borrow.yv/stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "observed": {
+        "exit": 1,
+        "errors": [
+          "U0001 19:33"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "compiler_tests_p0_errors_threads.yv",
+      "entry": "compiler/tests/p0/errors_threads.yv",
+      "exit_code": 1,
+      "argv": [
+        "/repo/build/full103-sourcefree/compiler/target/ci/selfhost/run-937cii39/stages/stage2/yavo-selfhost",
+        "check",
+        "/repo/compiler/tests/p0/errors_threads.yv",
+        "--json-diagnostics"
+      ],
+      "cwd": "/repo/compiler",
+      "environment": {
+        "PATH": "",
+        "YAVO_NO_CACHE": "1",
+        "YAVO_ALLOC_CHECK": "1"
+      },
+      "stdin": {
+        "kind": "devnull"
+      },
+      "timeout_seconds": 30,
+      "stdout": {
+        "file": "raw/compiler_tests_p0_errors_threads.yv/stdout.bin",
+        "bytes": 778,
+        "sha256": "1144c221628167b37f76840aac6ee1ec7ce537f0b9082ef9d65869878c3fbb38"
+      },
+      "stderr": {
+        "file": "raw/compiler_tests_p0_errors_threads.yv/stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "observed": {
+        "exit": 1,
+        "errors": [
+          "E0001 32:13"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "compiler_tests_p0_errors_tuple_print.yv",
+      "entry": "compiler/tests/p0/errors_tuple_print.yv",
+      "exit_code": 1,
+      "argv": [
+        "/repo/build/full103-sourcefree/compiler/target/ci/selfhost/run-937cii39/stages/stage2/yavo-selfhost",
+        "check",
+        "/repo/compiler/tests/p0/errors_tuple_print.yv",
+        "--json-diagnostics"
+      ],
+      "cwd": "/repo/compiler",
+      "environment": {
+        "PATH": "",
+        "YAVO_NO_CACHE": "1",
+        "YAVO_ALLOC_CHECK": "1"
+      },
+      "stdin": {
+        "kind": "devnull"
+      },
+      "timeout_seconds": 30,
+      "stdout": {
+        "file": "raw/compiler_tests_p0_errors_tuple_print.yv/stdout.bin",
+        "bytes": 778,
+        "sha256": "a4d0537bf328e8ad0d66f31f11aee6c0a2193631ef0945346f58aa65ead10071"
+      },
+      "stderr": {
+        "file": "raw/compiler_tests_p0_errors_tuple_print.yv/stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "observed": {
+        "exit": 1,
+        "errors": [
+          "E0001 11:11"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "compiler_tests_p0_errors_tuples.yv",
+      "entry": "compiler/tests/p0/errors_tuples.yv",
+      "exit_code": 1,
+      "argv": [
+        "/repo/build/full103-sourcefree/compiler/target/ci/selfhost/run-937cii39/stages/stage2/yavo-selfhost",
+        "check",
+        "/repo/compiler/tests/p0/errors_tuples.yv",
+        "--json-diagnostics"
+      ],
+      "cwd": "/repo/compiler",
+      "environment": {
+        "PATH": "",
+        "YAVO_NO_CACHE": "1",
+        "YAVO_ALLOC_CHECK": "1"
+      },
+      "stdin": {
+        "kind": "devnull"
+      },
+      "timeout_seconds": 30,
+      "stdout": {
+        "file": "raw/compiler_tests_p0_errors_tuples.yv/stdout.bin",
+        "bytes": 778,
+        "sha256": "271317e9a39cc097df65fa6888f88493caecbc6ab356fe86f9804fcfdd1a91a0"
+      },
+      "stderr": {
+        "file": "raw/compiler_tests_p0_errors_tuples.yv/stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "observed": {
+        "exit": 1,
+        "errors": [
+          "E0401 15:5"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "compiler_tests_p0_errors_two_phase_defaults.yv",
+      "entry": "compiler/tests/p0/errors_two_phase_defaults.yv",
+      "exit_code": 1,
+      "argv": [
+        "/repo/build/full103-sourcefree/compiler/target/ci/selfhost/run-937cii39/stages/stage2/yavo-selfhost",
+        "check",
+        "/repo/compiler/tests/p0/errors_two_phase_defaults.yv",
+        "--json-diagnostics"
+      ],
+      "cwd": "/repo/compiler",
+      "environment": {
+        "PATH": "",
+        "YAVO_NO_CACHE": "1",
+        "YAVO_ALLOC_CHECK": "1"
+      },
+      "stdin": {
+        "kind": "devnull"
+      },
+      "timeout_seconds": 30,
+      "stdout": {
+        "file": "raw/compiler_tests_p0_errors_two_phase_defaults.yv/stdout.bin",
+        "bytes": 825,
+        "sha256": "3cfbb9fcf5fea25b6102ff3d50b9d1d5f52777da6b08520b3536d36813199d24"
+      },
+      "stderr": {
+        "file": "raw/compiler_tests_p0_errors_two_phase_defaults.yv/stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "observed": {
+        "exit": 1,
+        "errors": [
+          "E0001 21:14"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "compiler_tests_p0_errors_unsupported.yv",
+      "entry": "compiler/tests/p0/errors_unsupported.yv",
+      "exit_code": 1,
+      "argv": [
+        "/repo/build/full103-sourcefree/compiler/target/ci/selfhost/run-937cii39/stages/stage2/yavo-selfhost",
+        "check",
+        "/repo/compiler/tests/p0/errors_unsupported.yv",
+        "--json-diagnostics"
+      ],
+      "cwd": "/repo/compiler",
+      "environment": {
+        "PATH": "",
+        "YAVO_NO_CACHE": "1",
+        "YAVO_ALLOC_CHECK": "1"
+      },
+      "stdin": {
+        "kind": "devnull"
+      },
+      "timeout_seconds": 30,
+      "stdout": {
+        "file": "raw/compiler_tests_p0_errors_unsupported.yv/stdout.bin",
+        "bytes": 793,
+        "sha256": "8129690ad443e36dbee7155dbafa0127f1f5ef4fc437df58e922081e73e215cf"
+      },
+      "stderr": {
+        "file": "raw/compiler_tests_p0_errors_unsupported.yv/stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "observed": {
+        "exit": 1,
+        "errors": [
+          "U0001 15:14"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "compiler_tests_p0_errors_views.yv",
+      "entry": "compiler/tests/p0/errors_views.yv",
+      "exit_code": 1,
+      "argv": [
+        "/repo/build/full103-sourcefree/compiler/target/ci/selfhost/run-937cii39/stages/stage2/yavo-selfhost",
+        "check",
+        "/repo/compiler/tests/p0/errors_views.yv",
+        "--json-diagnostics"
+      ],
+      "cwd": "/repo/compiler",
+      "environment": {
+        "PATH": "",
+        "YAVO_NO_CACHE": "1",
+        "YAVO_ALLOC_CHECK": "1"
+      },
+      "stdin": {
+        "kind": "devnull"
+      },
+      "timeout_seconds": 30,
+      "stdout": {
+        "file": "raw/compiler_tests_p0_errors_views.yv/stdout.bin",
+        "bytes": 803,
+        "sha256": "6052e4df23589a70f029a1af72972effbd8184d2100ec8592af102ca651e1148"
+      },
+      "stderr": {
+        "file": "raw/compiler_tests_p0_errors_views.yv/stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "observed": {
+        "exit": 1,
+        "errors": [
+          "E0302 12:21"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "compiler_tests_p0_panic_assert.yv",
+      "entry": "compiler/tests/p0/panic_assert.yv",
+      "exit_code": 0,
+      "argv": [
+        "/repo/build/full103-sourcefree/compiler/target/ci/selfhost/run-937cii39/stages/stage2/yavo-selfhost",
+        "check",
+        "/repo/compiler/tests/p0/panic_assert.yv",
+        "--json-diagnostics"
+      ],
+      "cwd": "/repo/compiler",
+      "environment": {
+        "PATH": "",
+        "YAVO_NO_CACHE": "1",
+        "YAVO_ALLOC_CHECK": "1"
+      },
+      "stdin": {
+        "kind": "devnull"
+      },
+      "timeout_seconds": 30,
+      "stdout": {
+        "file": "raw/compiler_tests_p0_panic_assert.yv/stdout.bin",
+        "bytes": 421,
+        "sha256": "6ba0e155d84d0110d89f6ede4dd2a83ef17d30b1becbf2288a5f04df5e02a813"
+      },
+      "stderr": {
+        "file": "raw/compiler_tests_p0_panic_assert.yv/stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "observed": {
+        "exit": 0,
+        "errors": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "compiler_tests_p0_panic_channel_cap.yv",
+      "entry": "compiler/tests/p0/panic_channel_cap.yv",
+      "exit_code": 0,
+      "argv": [
+        "/repo/build/full103-sourcefree/compiler/target/ci/selfhost/run-937cii39/stages/stage2/yavo-selfhost",
+        "check",
+        "/repo/compiler/tests/p0/panic_channel_cap.yv",
+        "--json-diagnostics"
+      ],
+      "cwd": "/repo/compiler",
+      "environment": {
+        "PATH": "",
+        "YAVO_NO_CACHE": "1",
+        "YAVO_ALLOC_CHECK": "1"
+      },
+      "stdin": {
+        "kind": "devnull"
+      },
+      "timeout_seconds": 30,
+      "stdout": {
+        "file": "raw/compiler_tests_p0_panic_channel_cap.yv/stdout.bin",
+        "bytes": 431,
+        "sha256": "6e28c5e32dcc73b4a302dc24cf01f41ceb872378646bef7394be64da4db61c7e"
+      },
+      "stderr": {
+        "file": "raw/compiler_tests_p0_panic_channel_cap.yv/stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "observed": {
+        "exit": 0,
+        "errors": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "compiler_tests_p0_panic_convert.yv",
+      "entry": "compiler/tests/p0/panic_convert.yv",
+      "exit_code": 0,
+      "argv": [
+        "/repo/build/full103-sourcefree/compiler/target/ci/selfhost/run-937cii39/stages/stage2/yavo-selfhost",
+        "check",
+        "/repo/compiler/tests/p0/panic_convert.yv",
+        "--json-diagnostics"
+      ],
+      "cwd": "/repo/compiler",
+      "environment": {
+        "PATH": "",
+        "YAVO_NO_CACHE": "1",
+        "YAVO_ALLOC_CHECK": "1"
+      },
+      "stdin": {
+        "kind": "devnull"
+      },
+      "timeout_seconds": 30,
+      "stdout": {
+        "file": "raw/compiler_tests_p0_panic_convert.yv/stdout.bin",
+        "bytes": 422,
+        "sha256": "d327fed6254459f7c880453d34f2458c56031230c9632de4f614eae1a0f66a14"
+      },
+      "stderr": {
+        "file": "raw/compiler_tests_p0_panic_convert.yv/stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "observed": {
+        "exit": 0,
+        "errors": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "compiler_tests_p0_panic_div_overflow.yv",
+      "entry": "compiler/tests/p0/panic_div_overflow.yv",
+      "exit_code": 0,
+      "argv": [
+        "/repo/build/full103-sourcefree/compiler/target/ci/selfhost/run-937cii39/stages/stage2/yavo-selfhost",
+        "check",
+        "/repo/compiler/tests/p0/panic_div_overflow.yv",
+        "--json-diagnostics"
+      ],
+      "cwd": "/repo/compiler",
+      "environment": {
+        "PATH": "",
+        "YAVO_NO_CACHE": "1",
+        "YAVO_ALLOC_CHECK": "1"
+      },
+      "stdin": {
+        "kind": "devnull"
+      },
+      "timeout_seconds": 30,
+      "stdout": {
+        "file": "raw/compiler_tests_p0_panic_div_overflow.yv/stdout.bin",
+        "bytes": 433,
+        "sha256": "504092d49b1bc49bfc51278b9b8dbebf6b0aa4f255dfa3647c540e3066351bde"
+      },
+      "stderr": {
+        "file": "raw/compiler_tests_p0_panic_div_overflow.yv/stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "observed": {
+        "exit": 0,
+        "errors": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "compiler_tests_p0_panic_div_zero.yv",
+      "entry": "compiler/tests/p0/panic_div_zero.yv",
+      "exit_code": 0,
+      "argv": [
+        "/repo/build/full103-sourcefree/compiler/target/ci/selfhost/run-937cii39/stages/stage2/yavo-selfhost",
+        "check",
+        "/repo/compiler/tests/p0/panic_div_zero.yv",
+        "--json-diagnostics"
+      ],
+      "cwd": "/repo/compiler",
+      "environment": {
+        "PATH": "",
+        "YAVO_NO_CACHE": "1",
+        "YAVO_ALLOC_CHECK": "1"
+      },
+      "stdin": {
+        "kind": "devnull"
+      },
+      "timeout_seconds": 30,
+      "stdout": {
+        "file": "raw/compiler_tests_p0_panic_div_zero.yv/stdout.bin",
+        "bytes": 424,
+        "sha256": "9f43310f166818832b8cb9b99dc2f82abc0b5195b1ea8c2e0527bc2238ba70e9"
+      },
+      "stderr": {
+        "file": "raw/compiler_tests_p0_panic_div_zero.yv/stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "observed": {
+        "exit": 0,
+        "errors": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "compiler_tests_p0_panic_float_convert.yv",
+      "entry": "compiler/tests/p0/panic_float_convert.yv",
+      "exit_code": 0,
+      "argv": [
+        "/repo/build/full103-sourcefree/compiler/target/ci/selfhost/run-937cii39/stages/stage2/yavo-selfhost",
+        "check",
+        "/repo/compiler/tests/p0/panic_float_convert.yv",
+        "--json-diagnostics"
+      ],
+      "cwd": "/repo/compiler",
+      "environment": {
+        "PATH": "",
+        "YAVO_NO_CACHE": "1",
+        "YAVO_ALLOC_CHECK": "1"
+      },
+      "stdin": {
+        "kind": "devnull"
+      },
+      "timeout_seconds": 30,
+      "stdout": {
+        "file": "raw/compiler_tests_p0_panic_float_convert.yv/stdout.bin",
+        "bytes": 434,
+        "sha256": "d32c24f779758b791e2e1ab12f18197a67932a50e2f2a01cc8be9421e99a9d3a"
+      },
+      "stderr": {
+        "file": "raw/compiler_tests_p0_panic_float_convert.yv/stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "observed": {
+        "exit": 0,
+        "errors": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "compiler_tests_p0_panic_index_write.yv",
+      "entry": "compiler/tests/p0/panic_index_write.yv",
+      "exit_code": 0,
+      "argv": [
+        "/repo/build/full103-sourcefree/compiler/target/ci/selfhost/run-937cii39/stages/stage2/yavo-selfhost",
+        "check",
+        "/repo/compiler/tests/p0/panic_index_write.yv",
+        "--json-diagnostics"
+      ],
+      "cwd": "/repo/compiler",
+      "environment": {
+        "PATH": "",
+        "YAVO_NO_CACHE": "1",
+        "YAVO_ALLOC_CHECK": "1"
+      },
+      "stdin": {
+        "kind": "devnull"
+      },
+      "timeout_seconds": 30,
+      "stdout": {
+        "file": "raw/compiler_tests_p0_panic_index_write.yv/stdout.bin",
+        "bytes": 431,
+        "sha256": "735194b90719120b0b4e73fc7e5dc2db0367aa8b451111d26994c6e21c733610"
+      },
+      "stderr": {
+        "file": "raw/compiler_tests_p0_panic_index_write.yv/stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "observed": {
+        "exit": 0,
+        "errors": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "compiler_tests_p0_panic_interpolation_no_prefix.yv",
+      "entry": "compiler/tests/p0/panic_interpolation_no_prefix.yv",
+      "exit_code": 0,
+      "argv": [
+        "/repo/build/full103-sourcefree/compiler/target/ci/selfhost/run-937cii39/stages/stage2/yavo-selfhost",
+        "check",
+        "/repo/compiler/tests/p0/panic_interpolation_no_prefix.yv",
+        "--json-diagnostics"
+      ],
+      "cwd": "/repo/compiler",
+      "environment": {
+        "PATH": "",
+        "YAVO_NO_CACHE": "1",
+        "YAVO_ALLOC_CHECK": "1"
+      },
+      "stdin": {
+        "kind": "devnull"
+      },
+      "timeout_seconds": 30,
+      "stdout": {
+        "file": "raw/compiler_tests_p0_panic_interpolation_no_prefix.yv/stdout.bin",
+        "bytes": 455,
+        "sha256": "d001024fdcd7a048d64b611491dfc3c037959d7906620016b5b854fdb2138481"
+      },
+      "stderr": {
+        "file": "raw/compiler_tests_p0_panic_interpolation_no_prefix.yv/stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "observed": {
+        "exit": 0,
+        "errors": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "compiler_tests_p0_panic_neg.yv",
+      "entry": "compiler/tests/p0/panic_neg.yv",
+      "exit_code": 0,
+      "argv": [
+        "/repo/build/full103-sourcefree/compiler/target/ci/selfhost/run-937cii39/stages/stage2/yavo-selfhost",
+        "check",
+        "/repo/compiler/tests/p0/panic_neg.yv",
+        "--json-diagnostics"
+      ],
+      "cwd": "/repo/compiler",
+      "environment": {
+        "PATH": "",
+        "YAVO_NO_CACHE": "1",
+        "YAVO_ALLOC_CHECK": "1"
+      },
+      "stdin": {
+        "kind": "devnull"
+      },
+      "timeout_seconds": 30,
+      "stdout": {
+        "file": "raw/compiler_tests_p0_panic_neg.yv/stdout.bin",
+        "bytes": 414,
+        "sha256": "f14b72ca0493b65489da987d72bfbb1f2c4470b775b0d6b47c4d0e50819e2cac"
+      },
+      "stderr": {
+        "file": "raw/compiler_tests_p0_panic_neg.yv/stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "observed": {
+        "exit": 0,
+        "errors": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "compiler_tests_p0_panic_overflow.yv",
+      "entry": "compiler/tests/p0/panic_overflow.yv",
+      "exit_code": 0,
+      "argv": [
+        "/repo/build/full103-sourcefree/compiler/target/ci/selfhost/run-937cii39/stages/stage2/yavo-selfhost",
+        "check",
+        "/repo/compiler/tests/p0/panic_overflow.yv",
+        "--json-diagnostics"
+      ],
+      "cwd": "/repo/compiler",
+      "environment": {
+        "PATH": "",
+        "YAVO_NO_CACHE": "1",
+        "YAVO_ALLOC_CHECK": "1"
+      },
+      "stdin": {
+        "kind": "devnull"
+      },
+      "timeout_seconds": 30,
+      "stdout": {
+        "file": "raw/compiler_tests_p0_panic_overflow.yv/stdout.bin",
+        "bytes": 425,
+        "sha256": "42fa312f8f03e77a4ca3d1e7cd8ea98a4686bbf490b1f9b436cab27f48c2140e"
+      },
+      "stderr": {
+        "file": "raw/compiler_tests_p0_panic_overflow.yv/stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "observed": {
+        "exit": 0,
+        "errors": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "compiler_tests_p0_panic_shift.yv",
+      "entry": "compiler/tests/p0/panic_shift.yv",
+      "exit_code": 0,
+      "argv": [
+        "/repo/build/full103-sourcefree/compiler/target/ci/selfhost/run-937cii39/stages/stage2/yavo-selfhost",
+        "check",
+        "/repo/compiler/tests/p0/panic_shift.yv",
+        "--json-diagnostics"
+      ],
+      "cwd": "/repo/compiler",
+      "environment": {
+        "PATH": "",
+        "YAVO_NO_CACHE": "1",
+        "YAVO_ALLOC_CHECK": "1"
+      },
+      "stdin": {
+        "kind": "devnull"
+      },
+      "timeout_seconds": 30,
+      "stdout": {
+        "file": "raw/compiler_tests_p0_panic_shift.yv/stdout.bin",
+        "bytes": 419,
+        "sha256": "079b4351df4db0725ebd0cf3f939401d5e7e2fbb604f0672de9bffd153f86dbd"
+      },
+      "stderr": {
+        "file": "raw/compiler_tests_p0_panic_shift.yv/stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "observed": {
+        "exit": 0,
+        "errors": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "compiler_tests_p0_panic_slice_bounds.yv",
+      "entry": "compiler/tests/p0/panic_slice_bounds.yv",
+      "exit_code": 0,
+      "argv": [
+        "/repo/build/full103-sourcefree/compiler/target/ci/selfhost/run-937cii39/stages/stage2/yavo-selfhost",
+        "check",
+        "/repo/compiler/tests/p0/panic_slice_bounds.yv",
+        "--json-diagnostics"
+      ],
+      "cwd": "/repo/compiler",
+      "environment": {
+        "PATH": "",
+        "YAVO_NO_CACHE": "1",
+        "YAVO_ALLOC_CHECK": "1"
+      },
+      "stdin": {
+        "kind": "devnull"
+      },
+      "timeout_seconds": 30,
+      "stdout": {
+        "file": "raw/compiler_tests_p0_panic_slice_bounds.yv/stdout.bin",
+        "bytes": 433,
+        "sha256": "eba66a3239685f6d29b54831321127e5dd7942c0aaf9c388684b2fff3250f190"
+      },
+      "stderr": {
+        "file": "raw/compiler_tests_p0_panic_slice_bounds.yv/stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "observed": {
+        "exit": 0,
+        "errors": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "compiler_tests_p0_panic_stack.yv",
+      "entry": "compiler/tests/p0/panic_stack.yv",
+      "exit_code": 0,
+      "argv": [
+        "/repo/build/full103-sourcefree/compiler/target/ci/selfhost/run-937cii39/stages/stage2/yavo-selfhost",
+        "check",
+        "/repo/compiler/tests/p0/panic_stack.yv",
+        "--json-diagnostics"
+      ],
+      "cwd": "/repo/compiler",
+      "environment": {
+        "PATH": "",
+        "YAVO_NO_CACHE": "1",
+        "YAVO_ALLOC_CHECK": "1"
+      },
+      "stdin": {
+        "kind": "devnull"
+      },
+      "timeout_seconds": 30,
+      "stdout": {
+        "file": "raw/compiler_tests_p0_panic_stack.yv/stdout.bin",
+        "bytes": 419,
+        "sha256": "eff4a56942ae38cd76609cbad7b5dea7724f5430aa02064703a74b7474c653a8"
+      },
+      "stderr": {
+        "file": "raw/compiler_tests_p0_panic_stack.yv/stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "observed": {
+        "exit": 0,
+        "errors": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "compiler_tests_p0_panic_str_boundary.yv",
+      "entry": "compiler/tests/p0/panic_str_boundary.yv",
+      "exit_code": 0,
+      "argv": [
+        "/repo/build/full103-sourcefree/compiler/target/ci/selfhost/run-937cii39/stages/stage2/yavo-selfhost",
+        "check",
+        "/repo/compiler/tests/p0/panic_str_boundary.yv",
+        "--json-diagnostics"
+      ],
+      "cwd": "/repo/compiler",
+      "environment": {
+        "PATH": "",
+        "YAVO_NO_CACHE": "1",
+        "YAVO_ALLOC_CHECK": "1"
+      },
+      "stdin": {
+        "kind": "devnull"
+      },
+      "timeout_seconds": 30,
+      "stdout": {
+        "file": "raw/compiler_tests_p0_panic_str_boundary.yv/stdout.bin",
+        "bytes": 433,
+        "sha256": "3a7b6c15b49da6f804679243489dda19eca72895573eee08ee4325b59486cbdd"
+      },
+      "stderr": {
+        "file": "raw/compiler_tests_p0_panic_str_boundary.yv/stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "observed": {
+        "exit": 0,
+        "errors": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "compiler_tests_p0_panic_user.yv",
+      "entry": "compiler/tests/p0/panic_user.yv",
+      "exit_code": 0,
+      "argv": [
+        "/repo/build/full103-sourcefree/compiler/target/ci/selfhost/run-937cii39/stages/stage2/yavo-selfhost",
+        "check",
+        "/repo/compiler/tests/p0/panic_user.yv",
+        "--json-diagnostics"
+      ],
+      "cwd": "/repo/compiler",
+      "environment": {
+        "PATH": "",
+        "YAVO_NO_CACHE": "1",
+        "YAVO_ALLOC_CHECK": "1"
+      },
+      "stdin": {
+        "kind": "devnull"
+      },
+      "timeout_seconds": 30,
+      "stdout": {
+        "file": "raw/compiler_tests_p0_panic_user.yv/stdout.bin",
+        "bytes": 417,
+        "sha256": "ac61204eb8d0e67a13e481eae3f7b80574e415de5a04bab808f1de691bf37c12"
+      },
+      "stderr": {
+        "file": "raw/compiler_tests_p0_panic_user.yv/stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "observed": {
+        "exit": 0,
+        "errors": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "compiler_tests_p0_run_arena.yv",
+      "entry": "compiler/tests/p0/run_arena.yv",
+      "exit_code": 0,
+      "argv": [
+        "/repo/build/full103-sourcefree/compiler/target/ci/selfhost/run-937cii39/stages/stage2/yavo-selfhost",
+        "check",
+        "/repo/compiler/tests/p0/run_arena.yv",
+        "--json-diagnostics"
+      ],
+      "cwd": "/repo/compiler",
+      "environment": {
+        "PATH": "",
+        "YAVO_NO_CACHE": "1",
+        "YAVO_ALLOC_CHECK": "1"
+      },
+      "stdin": {
+        "kind": "devnull"
+      },
+      "timeout_seconds": 30,
+      "stdout": {
+        "file": "raw/compiler_tests_p0_run_arena.yv/stdout.bin",
+        "bytes": 416,
+        "sha256": "3c2a5749c392eff8f6c454dea47576f8dbf6bc34ea3542e5bf8b1add30f65d83"
+      },
+      "stderr": {
+        "file": "raw/compiler_tests_p0_run_arena.yv/stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "observed": {
+        "exit": 0,
+        "errors": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "compiler_tests_p0_run_arena_drops.yv",
+      "entry": "compiler/tests/p0/run_arena_drops.yv",
+      "exit_code": 0,
+      "argv": [
+        "/repo/build/full103-sourcefree/compiler/target/ci/selfhost/run-937cii39/stages/stage2/yavo-selfhost",
+        "check",
+        "/repo/compiler/tests/p0/run_arena_drops.yv",
+        "--json-diagnostics"
+      ],
+      "cwd": "/repo/compiler",
+      "environment": {
+        "PATH": "",
+        "YAVO_NO_CACHE": "1",
+        "YAVO_ALLOC_CHECK": "1"
+      },
+      "stdin": {
+        "kind": "devnull"
+      },
+      "timeout_seconds": 30,
+      "stdout": {
+        "file": "raw/compiler_tests_p0_run_arena_drops.yv/stdout.bin",
+        "bytes": 427,
+        "sha256": "67aa347e8255eb48cac98d87f9589a322c8e0763cfc943d9dc69b29401ff0b0e"
+      },
+      "stderr": {
+        "file": "raw/compiler_tests_p0_run_arena_drops.yv/stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "observed": {
+        "exit": 0,
+        "errors": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "compiler_tests_p0_run_arena_resources.yv",
+      "entry": "compiler/tests/p0/run_arena_resources.yv",
+      "exit_code": 0,
+      "argv": [
+        "/repo/build/full103-sourcefree/compiler/target/ci/selfhost/run-937cii39/stages/stage2/yavo-selfhost",
+        "check",
+        "/repo/compiler/tests/p0/run_arena_resources.yv",
+        "--json-diagnostics"
+      ],
+      "cwd": "/repo/compiler",
+      "environment": {
+        "PATH": "",
+        "YAVO_NO_CACHE": "1",
+        "YAVO_ALLOC_CHECK": "1"
+      },
+      "stdin": {
+        "kind": "devnull"
+      },
+      "timeout_seconds": 30,
+      "stdout": {
+        "file": "raw/compiler_tests_p0_run_arena_resources.yv/stdout.bin",
+        "bytes": 435,
+        "sha256": "c2a2358daa30a07a18dd29d9a864377a8655755586ecf944205773edcb0a5eae"
+      },
+      "stderr": {
+        "file": "raw/compiler_tests_p0_run_arena_resources.yv/stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "observed": {
+        "exit": 0,
+        "errors": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "compiler_tests_p0_run_arena_sync.yv",
+      "entry": "compiler/tests/p0/run_arena_sync.yv",
+      "exit_code": 0,
+      "argv": [
+        "/repo/build/full103-sourcefree/compiler/target/ci/selfhost/run-937cii39/stages/stage2/yavo-selfhost",
+        "check",
+        "/repo/compiler/tests/p0/run_arena_sync.yv",
+        "--json-diagnostics"
+      ],
+      "cwd": "/repo/compiler",
+      "environment": {
+        "PATH": "",
+        "YAVO_NO_CACHE": "1",
+        "YAVO_ALLOC_CHECK": "1"
+      },
+      "stdin": {
+        "kind": "devnull"
+      },
+      "timeout_seconds": 30,
+      "stdout": {
+        "file": "raw/compiler_tests_p0_run_arena_sync.yv/stdout.bin",
+        "bytes": 426,
+        "sha256": "711c3b10fbfcb25b499db611ef1118df66c7bdfd6bdd94cfc6c2240276a0a3b0"
+      },
+      "stderr": {
+        "file": "raw/compiler_tests_p0_run_arena_sync.yv/stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "observed": {
+        "exit": 0,
+        "errors": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "compiler_tests_p0_run_arith.yv",
+      "entry": "compiler/tests/p0/run_arith.yv",
+      "exit_code": 0,
+      "argv": [
+        "/repo/build/full103-sourcefree/compiler/target/ci/selfhost/run-937cii39/stages/stage2/yavo-selfhost",
+        "check",
+        "/repo/compiler/tests/p0/run_arith.yv",
+        "--json-diagnostics"
+      ],
+      "cwd": "/repo/compiler",
+      "environment": {
+        "PATH": "",
+        "YAVO_NO_CACHE": "1",
+        "YAVO_ALLOC_CHECK": "1"
+      },
+      "stdin": {
+        "kind": "devnull"
+      },
+      "timeout_seconds": 30,
+      "stdout": {
+        "file": "raw/compiler_tests_p0_run_arith.yv/stdout.bin",
+        "bytes": 415,
+        "sha256": "548e46b1599c2a39cca0063d3dc92b09523f72fcfaaa4610996422d5e1d4d9cc"
+      },
+      "stderr": {
+        "file": "raw/compiler_tests_p0_run_arith.yv/stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "observed": {
+        "exit": 0,
+        "errors": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "compiler_tests_p0_run_box.yv",
+      "entry": "compiler/tests/p0/run_box.yv",
+      "exit_code": 0,
+      "argv": [
+        "/repo/build/full103-sourcefree/compiler/target/ci/selfhost/run-937cii39/stages/stage2/yavo-selfhost",
+        "check",
+        "/repo/compiler/tests/p0/run_box.yv",
+        "--json-diagnostics"
+      ],
+      "cwd": "/repo/compiler",
+      "environment": {
+        "PATH": "",
+        "YAVO_NO_CACHE": "1",
+        "YAVO_ALLOC_CHECK": "1"
+      },
+      "stdin": {
+        "kind": "devnull"
+      },
+      "timeout_seconds": 30,
+      "stdout": {
+        "file": "raw/compiler_tests_p0_run_box.yv/stdout.bin",
+        "bytes": 412,
+        "sha256": "8a8ca33a1f7908e4826b57f6e7e81be4429abb1fe8e81258eb5cf9c15fdb3417"
+      },
+      "stderr": {
+        "file": "raw/compiler_tests_p0_run_box.yv/stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "observed": {
+        "exit": 0,
+        "errors": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "compiler_tests_p0_run_channels.yv",
+      "entry": "compiler/tests/p0/run_channels.yv",
+      "exit_code": 0,
+      "argv": [
+        "/repo/build/full103-sourcefree/compiler/target/ci/selfhost/run-937cii39/stages/stage2/yavo-selfhost",
+        "check",
+        "/repo/compiler/tests/p0/run_channels.yv",
+        "--json-diagnostics"
+      ],
+      "cwd": "/repo/compiler",
+      "environment": {
+        "PATH": "",
+        "YAVO_NO_CACHE": "1",
+        "YAVO_ALLOC_CHECK": "1"
+      },
+      "stdin": {
+        "kind": "devnull"
+      },
+      "timeout_seconds": 30,
+      "stdout": {
+        "file": "raw/compiler_tests_p0_run_channels.yv/stdout.bin",
+        "bytes": 421,
+        "sha256": "6b0f046738569bfd0ead60aa821e2f4637ff4ee7949b3820d67581cc0ead6162"
+      },
+      "stderr": {
+        "file": "raw/compiler_tests_p0_run_channels.yv/stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "observed": {
+        "exit": 0,
+        "errors": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "compiler_tests_p0_run_closures.yv",
+      "entry": "compiler/tests/p0/run_closures.yv",
+      "exit_code": 0,
+      "argv": [
+        "/repo/build/full103-sourcefree/compiler/target/ci/selfhost/run-937cii39/stages/stage2/yavo-selfhost",
+        "check",
+        "/repo/compiler/tests/p0/run_closures.yv",
+        "--json-diagnostics"
+      ],
+      "cwd": "/repo/compiler",
+      "environment": {
+        "PATH": "",
+        "YAVO_NO_CACHE": "1",
+        "YAVO_ALLOC_CHECK": "1"
+      },
+      "stdin": {
+        "kind": "devnull"
+      },
+      "timeout_seconds": 30,
+      "stdout": {
+        "file": "raw/compiler_tests_p0_run_closures.yv/stdout.bin",
+        "bytes": 422,
+        "sha256": "1e3cdb5820b8ee44b086e9e03a8059760fe310b0aa269d8c3ad679caa6962132"
+      },
+      "stderr": {
+        "file": "raw/compiler_tests_p0_run_closures.yv/stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "observed": {
+        "exit": 0,
+        "errors": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "compiler_tests_p0_run_collection_drops.yv",
+      "entry": "compiler/tests/p0/run_collection_drops.yv",
+      "exit_code": 0,
+      "argv": [
+        "/repo/build/full103-sourcefree/compiler/target/ci/selfhost/run-937cii39/stages/stage2/yavo-selfhost",
+        "check",
+        "/repo/compiler/tests/p0/run_collection_drops.yv",
+        "--json-diagnostics"
+      ],
+      "cwd": "/repo/compiler",
+      "environment": {
+        "PATH": "",
+        "YAVO_NO_CACHE": "1",
+        "YAVO_ALLOC_CHECK": "1"
+      },
+      "stdin": {
+        "kind": "devnull"
+      },
+      "timeout_seconds": 30,
+      "stdout": {
+        "file": "raw/compiler_tests_p0_run_collection_drops.yv/stdout.bin",
+        "bytes": 438,
+        "sha256": "f0d323f158f08acf28ea89ee7ae35124c95e6301d9fa50d43ac16f9927419e85"
+      },
+      "stderr": {
+        "file": "raw/compiler_tests_p0_run_collection_drops.yv/stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "observed": {
+        "exit": 0,
+        "errors": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "compiler_tests_p0_run_collection_returns.yv",
+      "entry": "compiler/tests/p0/run_collection_returns.yv",
+      "exit_code": 0,
+      "argv": [
+        "/repo/build/full103-sourcefree/compiler/target/ci/selfhost/run-937cii39/stages/stage2/yavo-selfhost",
+        "check",
+        "/repo/compiler/tests/p0/run_collection_returns.yv",
+        "--json-diagnostics"
+      ],
+      "cwd": "/repo/compiler",
+      "environment": {
+        "PATH": "",
+        "YAVO_NO_CACHE": "1",
+        "YAVO_ALLOC_CHECK": "1"
+      },
+      "stdin": {
+        "kind": "devnull"
+      },
+      "timeout_seconds": 30,
+      "stdout": {
+        "file": "raw/compiler_tests_p0_run_collection_returns.yv/stdout.bin",
+        "bytes": 442,
+        "sha256": "09457522cdcca4af7f26c7ae5adf0f246ee9e2d458cbfa0eaf5938fee9be743f"
+      },
+      "stderr": {
+        "file": "raw/compiler_tests_p0_run_collection_returns.yv/stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "observed": {
+        "exit": 0,
+        "errors": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "compiler_tests_p0_run_collections.yv",
+      "entry": "compiler/tests/p0/run_collections.yv",
+      "exit_code": 0,
+      "argv": [
+        "/repo/build/full103-sourcefree/compiler/target/ci/selfhost/run-937cii39/stages/stage2/yavo-selfhost",
+        "check",
+        "/repo/compiler/tests/p0/run_collections.yv",
+        "--json-diagnostics"
+      ],
+      "cwd": "/repo/compiler",
+      "environment": {
+        "PATH": "",
+        "YAVO_NO_CACHE": "1",
+        "YAVO_ALLOC_CHECK": "1"
+      },
+      "stdin": {
+        "kind": "devnull"
+      },
+      "timeout_seconds": 30,
+      "stdout": {
+        "file": "raw/compiler_tests_p0_run_collections.yv/stdout.bin",
+        "bytes": 428,
+        "sha256": "4ae6198e2d411de52b2221dbfdcae20027716b173f61352d69d09fba92e2b480"
+      },
+      "stderr": {
+        "file": "raw/compiler_tests_p0_run_collections.yv/stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "observed": {
+        "exit": 0,
+        "errors": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "compiler_tests_p0_run_control.yv",
+      "entry": "compiler/tests/p0/run_control.yv",
+      "exit_code": 0,
+      "argv": [
+        "/repo/build/full103-sourcefree/compiler/target/ci/selfhost/run-937cii39/stages/stage2/yavo-selfhost",
+        "check",
+        "/repo/compiler/tests/p0/run_control.yv",
+        "--json-diagnostics"
+      ],
+      "cwd": "/repo/compiler",
+      "environment": {
+        "PATH": "",
+        "YAVO_NO_CACHE": "1",
+        "YAVO_ALLOC_CHECK": "1"
+      },
+      "stdin": {
+        "kind": "devnull"
+      },
+      "timeout_seconds": 30,
+      "stdout": {
+        "file": "raw/compiler_tests_p0_run_control.yv/stdout.bin",
+        "bytes": 420,
+        "sha256": "da1efddfe5ac8ab0e7f9901f2b776ef41c9d2d2bd8074c0f05e6821ff9c98487"
+      },
+      "stderr": {
+        "file": "raw/compiler_tests_p0_run_control.yv/stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "observed": {
+        "exit": 0,
+        "errors": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "compiler_tests_p0_run_convert.yv",
+      "entry": "compiler/tests/p0/run_convert.yv",
+      "exit_code": 0,
+      "argv": [
+        "/repo/build/full103-sourcefree/compiler/target/ci/selfhost/run-937cii39/stages/stage2/yavo-selfhost",
+        "check",
+        "/repo/compiler/tests/p0/run_convert.yv",
+        "--json-diagnostics"
+      ],
+      "cwd": "/repo/compiler",
+      "environment": {
+        "PATH": "",
+        "YAVO_NO_CACHE": "1",
+        "YAVO_ALLOC_CHECK": "1"
+      },
+      "stdin": {
+        "kind": "devnull"
+      },
+      "timeout_seconds": 30,
+      "stdout": {
+        "file": "raw/compiler_tests_p0_run_convert.yv/stdout.bin",
+        "bytes": 419,
+        "sha256": "74b8db7dbc370f59229d7cc2ce35c8d158d2a4209cbdcb1b808874cfa3741d72"
+      },
+      "stderr": {
+        "file": "raw/compiler_tests_p0_run_convert.yv/stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "observed": {
+        "exit": 0,
+        "errors": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "compiler_tests_p0_run_deref.yv",
+      "entry": "compiler/tests/p0/run_deref.yv",
+      "exit_code": 0,
+      "argv": [
+        "/repo/build/full103-sourcefree/compiler/target/ci/selfhost/run-937cii39/stages/stage2/yavo-selfhost",
+        "check",
+        "/repo/compiler/tests/p0/run_deref.yv",
+        "--json-diagnostics"
+      ],
+      "cwd": "/repo/compiler",
+      "environment": {
+        "PATH": "",
+        "YAVO_NO_CACHE": "1",
+        "YAVO_ALLOC_CHECK": "1"
+      },
+      "stdin": {
+        "kind": "devnull"
+      },
+      "timeout_seconds": 30,
+      "stdout": {
+        "file": "raw/compiler_tests_p0_run_deref.yv/stdout.bin",
+        "bytes": 416,
+        "sha256": "68ea84060e246122ad609e68f5a473148a7b2834ccaee772479a6aae357cb3a6"
+      },
+      "stderr": {
+        "file": "raw/compiler_tests_p0_run_deref.yv/stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "observed": {
+        "exit": 0,
+        "errors": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "compiler_tests_p0_run_discard.yv",
+      "entry": "compiler/tests/p0/run_discard.yv",
+      "exit_code": 0,
+      "argv": [
+        "/repo/build/full103-sourcefree/compiler/target/ci/selfhost/run-937cii39/stages/stage2/yavo-selfhost",
+        "check",
+        "/repo/compiler/tests/p0/run_discard.yv",
+        "--json-diagnostics"
+      ],
+      "cwd": "/repo/compiler",
+      "environment": {
+        "PATH": "",
+        "YAVO_NO_CACHE": "1",
+        "YAVO_ALLOC_CHECK": "1"
+      },
+      "stdin": {
+        "kind": "devnull"
+      },
+      "timeout_seconds": 30,
+      "stdout": {
+        "file": "raw/compiler_tests_p0_run_discard.yv/stdout.bin",
+        "bytes": 419,
+        "sha256": "d7203bb1f8251b9336537930967df422d889d721a810bec58a74996f9e7b6198"
+      },
+      "stderr": {
+        "file": "raw/compiler_tests_p0_run_discard.yv/stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "observed": {
+        "exit": 0,
+        "errors": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "compiler_tests_p0_run_drop.yv",
+      "entry": "compiler/tests/p0/run_drop.yv",
+      "exit_code": 0,
+      "argv": [
+        "/repo/build/full103-sourcefree/compiler/target/ci/selfhost/run-937cii39/stages/stage2/yavo-selfhost",
+        "check",
+        "/repo/compiler/tests/p0/run_drop.yv",
+        "--json-diagnostics"
+      ],
+      "cwd": "/repo/compiler",
+      "environment": {
+        "PATH": "",
+        "YAVO_NO_CACHE": "1",
+        "YAVO_ALLOC_CHECK": "1"
+      },
+      "stdin": {
+        "kind": "devnull"
+      },
+      "timeout_seconds": 30,
+      "stdout": {
+        "file": "raw/compiler_tests_p0_run_drop.yv/stdout.bin",
+        "bytes": 414,
+        "sha256": "31f02349a0ed9d0b48b9e351fceb87ab3540a16ca7b5391909027cb454c6a63e"
+      },
+      "stderr": {
+        "file": "raw/compiler_tests_p0_run_drop.yv/stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "observed": {
+        "exit": 0,
+        "errors": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "compiler_tests_p0_run_enums.yv",
+      "entry": "compiler/tests/p0/run_enums.yv",
+      "exit_code": 0,
+      "argv": [
+        "/repo/build/full103-sourcefree/compiler/target/ci/selfhost/run-937cii39/stages/stage2/yavo-selfhost",
+        "check",
+        "/repo/compiler/tests/p0/run_enums.yv",
+        "--json-diagnostics"
+      ],
+      "cwd": "/repo/compiler",
+      "environment": {
+        "PATH": "",
+        "YAVO_NO_CACHE": "1",
+        "YAVO_ALLOC_CHECK": "1"
+      },
+      "stdin": {
+        "kind": "devnull"
+      },
+      "timeout_seconds": 30,
+      "stdout": {
+        "file": "raw/compiler_tests_p0_run_enums.yv/stdout.bin",
+        "bytes": 416,
+        "sha256": "73198bbaae77c128627148d4f95182f6910dfd2d3ca7965acf725abc6961c0c2"
+      },
+      "stderr": {
+        "file": "raw/compiler_tests_p0_run_enums.yv/stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "observed": {
+        "exit": 0,
+        "errors": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "compiler_tests_p0_run_fields.yv",
+      "entry": "compiler/tests/p0/run_fields.yv",
+      "exit_code": 0,
+      "argv": [
+        "/repo/build/full103-sourcefree/compiler/target/ci/selfhost/run-937cii39/stages/stage2/yavo-selfhost",
+        "check",
+        "/repo/compiler/tests/p0/run_fields.yv",
+        "--json-diagnostics"
+      ],
+      "cwd": "/repo/compiler",
+      "environment": {
+        "PATH": "",
+        "YAVO_NO_CACHE": "1",
+        "YAVO_ALLOC_CHECK": "1"
+      },
+      "stdin": {
+        "kind": "devnull"
+      },
+      "timeout_seconds": 30,
+      "stdout": {
+        "file": "raw/compiler_tests_p0_run_fields.yv/stdout.bin",
+        "bytes": 418,
+        "sha256": "79fe092e66f868005a04bc4aaad5b3d8c9e4d57030190b3fbe9c27aa72e0a785"
+      },
+      "stderr": {
+        "file": "raw/compiler_tests_p0_run_fields.yv/stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "observed": {
+        "exit": 0,
+        "errors": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "compiler_tests_p0_run_floats.yv",
+      "entry": "compiler/tests/p0/run_floats.yv",
+      "exit_code": 0,
+      "argv": [
+        "/repo/build/full103-sourcefree/compiler/target/ci/selfhost/run-937cii39/stages/stage2/yavo-selfhost",
+        "check",
+        "/repo/compiler/tests/p0/run_floats.yv",
+        "--json-diagnostics"
+      ],
+      "cwd": "/repo/compiler",
+      "environment": {
+        "PATH": "",
+        "YAVO_NO_CACHE": "1",
+        "YAVO_ALLOC_CHECK": "1"
+      },
+      "stdin": {
+        "kind": "devnull"
+      },
+      "timeout_seconds": 30,
+      "stdout": {
+        "file": "raw/compiler_tests_p0_run_floats.yv/stdout.bin",
+        "bytes": 418,
+        "sha256": "ee6153ffd5d74709d90f2ffbb9d24b8808940b9c22b9f5183412aae619f67fe2"
+      },
+      "stderr": {
+        "file": "raw/compiler_tests_p0_run_floats.yv/stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "observed": {
+        "exit": 0,
+        "errors": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "compiler_tests_p0_run_for_range_capture.yv",
+      "entry": "compiler/tests/p0/run_for_range_capture.yv",
+      "exit_code": 0,
+      "argv": [
+        "/repo/build/full103-sourcefree/compiler/target/ci/selfhost/run-937cii39/stages/stage2/yavo-selfhost",
+        "check",
+        "/repo/compiler/tests/p0/run_for_range_capture.yv",
+        "--json-diagnostics"
+      ],
+      "cwd": "/repo/compiler",
+      "environment": {
+        "PATH": "",
+        "YAVO_NO_CACHE": "1",
+        "YAVO_ALLOC_CHECK": "1"
+      },
+      "stdin": {
+        "kind": "devnull"
+      },
+      "timeout_seconds": 30,
+      "stdout": {
+        "file": "raw/compiler_tests_p0_run_for_range_capture.yv/stdout.bin",
+        "bytes": 440,
+        "sha256": "30e04304734b6b529abd262cd0bf8b27f93d998943da98d7de2ba8d014573411"
+      },
+      "stderr": {
+        "file": "raw/compiler_tests_p0_run_for_range_capture.yv/stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "observed": {
+        "exit": 0,
+        "errors": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "compiler_tests_p0_run_format_fixed.yv",
+      "entry": "compiler/tests/p0/run_format_fixed.yv",
+      "exit_code": 0,
+      "argv": [
+        "/repo/build/full103-sourcefree/compiler/target/ci/selfhost/run-937cii39/stages/stage2/yavo-selfhost",
+        "check",
+        "/repo/compiler/tests/p0/run_format_fixed.yv",
+        "--json-diagnostics"
+      ],
+      "cwd": "/repo/compiler",
+      "environment": {
+        "PATH": "",
+        "YAVO_NO_CACHE": "1",
+        "YAVO_ALLOC_CHECK": "1"
+      },
+      "stdin": {
+        "kind": "devnull"
+      },
+      "timeout_seconds": 30,
+      "stdout": {
+        "file": "raw/compiler_tests_p0_run_format_fixed.yv/stdout.bin",
+        "bytes": 429,
+        "sha256": "6114fa975424733a9e3a81692a483e839cf5d6d0e539f58fce3e4bdf560f2087"
+      },
+      "stderr": {
+        "file": "raw/compiler_tests_p0_run_format_fixed.yv/stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "observed": {
+        "exit": 0,
+        "errors": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "compiler_tests_p0_run_from_utf8.yv",
+      "entry": "compiler/tests/p0/run_from_utf8.yv",
+      "exit_code": 0,
+      "argv": [
+        "/repo/build/full103-sourcefree/compiler/target/ci/selfhost/run-937cii39/stages/stage2/yavo-selfhost",
+        "check",
+        "/repo/compiler/tests/p0/run_from_utf8.yv",
+        "--json-diagnostics"
+      ],
+      "cwd": "/repo/compiler",
+      "environment": {
+        "PATH": "",
+        "YAVO_NO_CACHE": "1",
+        "YAVO_ALLOC_CHECK": "1"
+      },
+      "stdin": {
+        "kind": "devnull"
+      },
+      "timeout_seconds": 30,
+      "stdout": {
+        "file": "raw/compiler_tests_p0_run_from_utf8.yv/stdout.bin",
+        "bytes": 424,
+        "sha256": "ef50f41425e60f8e81185dc2d382657ec84a505d0493c46871795d113c1a9662"
+      },
+      "stderr": {
+        "file": "raw/compiler_tests_p0_run_from_utf8.yv/stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "observed": {
+        "exit": 0,
+        "errors": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "compiler_tests_p0_run_generics.yv",
+      "entry": "compiler/tests/p0/run_generics.yv",
+      "exit_code": 0,
+      "argv": [
+        "/repo/build/full103-sourcefree/compiler/target/ci/selfhost/run-937cii39/stages/stage2/yavo-selfhost",
+        "check",
+        "/repo/compiler/tests/p0/run_generics.yv",
+        "--json-diagnostics"
+      ],
+      "cwd": "/repo/compiler",
+      "environment": {
+        "PATH": "",
+        "YAVO_NO_CACHE": "1",
+        "YAVO_ALLOC_CHECK": "1"
+      },
+      "stdin": {
+        "kind": "devnull"
+      },
+      "timeout_seconds": 30,
+      "stdout": {
+        "file": "raw/compiler_tests_p0_run_generics.yv/stdout.bin",
+        "bytes": 422,
+        "sha256": "cf937688f102d2657a4f24a13e26071d7b46c82bc7f2df2e4981eb32d5a4f85a"
+      },
+      "stderr": {
+        "file": "raw/compiler_tests_p0_run_generics.yv/stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "observed": {
+        "exit": 0,
+        "errors": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "compiler_tests_p0_run_imports.yv",
+      "entry": "compiler/tests/p0/run_imports.yv",
+      "exit_code": 0,
+      "argv": [
+        "/repo/build/full103-sourcefree/compiler/target/ci/selfhost/run-937cii39/stages/stage2/yavo-selfhost",
+        "check",
+        "/repo/compiler/tests/p0/run_imports.yv",
+        "--json-diagnostics"
+      ],
+      "cwd": "/repo/compiler",
+      "environment": {
+        "PATH": "",
+        "YAVO_NO_CACHE": "1",
+        "YAVO_ALLOC_CHECK": "1"
+      },
+      "stdin": {
+        "kind": "devnull"
+      },
+      "timeout_seconds": 30,
+      "stdout": {
+        "file": "raw/compiler_tests_p0_run_imports.yv/stdout.bin",
+        "bytes": 419,
+        "sha256": "cc17f4d99e9c6989c4246fcadf94f8b3714193cd2c6fcd4e1d8bd532f45a0e42"
+      },
+      "stderr": {
+        "file": "raw/compiler_tests_p0_run_imports.yv/stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "observed": {
+        "exit": 0,
+        "errors": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "compiler_tests_p0_run_index_methods.yv",
+      "entry": "compiler/tests/p0/run_index_methods.yv",
+      "exit_code": 0,
+      "argv": [
+        "/repo/build/full103-sourcefree/compiler/target/ci/selfhost/run-937cii39/stages/stage2/yavo-selfhost",
+        "check",
+        "/repo/compiler/tests/p0/run_index_methods.yv",
+        "--json-diagnostics"
+      ],
+      "cwd": "/repo/compiler",
+      "environment": {
+        "PATH": "",
+        "YAVO_NO_CACHE": "1",
+        "YAVO_ALLOC_CHECK": "1"
+      },
+      "stdin": {
+        "kind": "devnull"
+      },
+      "timeout_seconds": 30,
+      "stdout": {
+        "file": "raw/compiler_tests_p0_run_index_methods.yv/stdout.bin",
+        "bytes": 432,
+        "sha256": "59485faab155868a2d11347f418a92e8848bd649042144755ebf8dab598458ea"
+      },
+      "stderr": {
+        "file": "raw/compiler_tests_p0_run_index_methods.yv/stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "observed": {
+        "exit": 0,
+        "errors": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "compiler_tests_p0_run_index_two_phase_defaults.yv",
+      "entry": "compiler/tests/p0/run_index_two_phase_defaults.yv",
+      "exit_code": 0,
+      "argv": [
+        "/repo/build/full103-sourcefree/compiler/target/ci/selfhost/run-937cii39/stages/stage2/yavo-selfhost",
+        "check",
+        "/repo/compiler/tests/p0/run_index_two_phase_defaults.yv",
+        "--json-diagnostics"
+      ],
+      "cwd": "/repo/compiler",
+      "environment": {
+        "PATH": "",
+        "YAVO_NO_CACHE": "1",
+        "YAVO_ALLOC_CHECK": "1"
+      },
+      "stdin": {
+        "kind": "devnull"
+      },
+      "timeout_seconds": 30,
+      "stdout": {
+        "file": "raw/compiler_tests_p0_run_index_two_phase_defaults.yv/stdout.bin",
+        "bytes": 454,
+        "sha256": "43a4c38f2cccf2409e34c35bfa38477fe5134f3150fb78ef94e5492ec99805d3"
+      },
+      "stderr": {
+        "file": "raw/compiler_tests_p0_run_index_two_phase_defaults.yv/stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "observed": {
+        "exit": 0,
+        "errors": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "compiler_tests_p0_run_interfaces.yv",
+      "entry": "compiler/tests/p0/run_interfaces.yv",
+      "exit_code": 0,
+      "argv": [
+        "/repo/build/full103-sourcefree/compiler/target/ci/selfhost/run-937cii39/stages/stage2/yavo-selfhost",
+        "check",
+        "/repo/compiler/tests/p0/run_interfaces.yv",
+        "--json-diagnostics"
+      ],
+      "cwd": "/repo/compiler",
+      "environment": {
+        "PATH": "",
+        "YAVO_NO_CACHE": "1",
+        "YAVO_ALLOC_CHECK": "1"
+      },
+      "stdin": {
+        "kind": "devnull"
+      },
+      "timeout_seconds": 30,
+      "stdout": {
+        "file": "raw/compiler_tests_p0_run_interfaces.yv/stdout.bin",
+        "bytes": 426,
+        "sha256": "530b990d46ae92e5b6782e1740900dcff4588d2fbb8ef91befa13b9e602e1588"
+      },
+      "stderr": {
+        "file": "raw/compiler_tests_p0_run_interfaces.yv/stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "observed": {
+        "exit": 0,
+        "errors": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "compiler_tests_p0_run_interpolation_order.yv",
+      "entry": "compiler/tests/p0/run_interpolation_order.yv",
+      "exit_code": 0,
+      "argv": [
+        "/repo/build/full103-sourcefree/compiler/target/ci/selfhost/run-937cii39/stages/stage2/yavo-selfhost",
+        "check",
+        "/repo/compiler/tests/p0/run_interpolation_order.yv",
+        "--json-diagnostics"
+      ],
+      "cwd": "/repo/compiler",
+      "environment": {
+        "PATH": "",
+        "YAVO_NO_CACHE": "1",
+        "YAVO_ALLOC_CHECK": "1"
+      },
+      "stdin": {
+        "kind": "devnull"
+      },
+      "timeout_seconds": 30,
+      "stdout": {
+        "file": "raw/compiler_tests_p0_run_interpolation_order.yv/stdout.bin",
+        "bytes": 443,
+        "sha256": "7a50bdb35fd5623a45829cfd909fa6bec2ffa60a2a97df4cecaa0277bf52e296"
+      },
+      "stderr": {
+        "file": "raw/compiler_tests_p0_run_interpolation_order.yv/stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "observed": {
+        "exit": 0,
+        "errors": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "compiler_tests_p0_run_loan_paths.yv",
+      "entry": "compiler/tests/p0/run_loan_paths.yv",
+      "exit_code": 0,
+      "argv": [
+        "/repo/build/full103-sourcefree/compiler/target/ci/selfhost/run-937cii39/stages/stage2/yavo-selfhost",
+        "check",
+        "/repo/compiler/tests/p0/run_loan_paths.yv",
+        "--json-diagnostics"
+      ],
+      "cwd": "/repo/compiler",
+      "environment": {
+        "PATH": "",
+        "YAVO_NO_CACHE": "1",
+        "YAVO_ALLOC_CHECK": "1"
+      },
+      "stdin": {
+        "kind": "devnull"
+      },
+      "timeout_seconds": 30,
+      "stdout": {
+        "file": "raw/compiler_tests_p0_run_loan_paths.yv/stdout.bin",
+        "bytes": 426,
+        "sha256": "1d78022d0aa4ecb76a5eaa75e45d0b760154989bd9e3b26b575ad4f0b7f70a1f"
+      },
+      "stderr": {
+        "file": "raw/compiler_tests_p0_run_loan_paths.yv/stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "observed": {
+        "exit": 0,
+        "errors": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "compiler_tests_p0_run_maps.yv",
+      "entry": "compiler/tests/p0/run_maps.yv",
+      "exit_code": 0,
+      "argv": [
+        "/repo/build/full103-sourcefree/compiler/target/ci/selfhost/run-937cii39/stages/stage2/yavo-selfhost",
+        "check",
+        "/repo/compiler/tests/p0/run_maps.yv",
+        "--json-diagnostics"
+      ],
+      "cwd": "/repo/compiler",
+      "environment": {
+        "PATH": "",
+        "YAVO_NO_CACHE": "1",
+        "YAVO_ALLOC_CHECK": "1"
+      },
+      "stdin": {
+        "kind": "devnull"
+      },
+      "timeout_seconds": 30,
+      "stdout": {
+        "file": "raw/compiler_tests_p0_run_maps.yv/stdout.bin",
+        "bytes": 414,
+        "sha256": "697e3eadd1feb9efdd7468fd51dce9586982491a7c49844ea378d803448bade0"
+      },
+      "stderr": {
+        "file": "raw/compiler_tests_p0_run_maps.yv/stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "observed": {
+        "exit": 0,
+        "errors": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "compiler_tests_p0_run_methods.yv",
+      "entry": "compiler/tests/p0/run_methods.yv",
+      "exit_code": 0,
+      "argv": [
+        "/repo/build/full103-sourcefree/compiler/target/ci/selfhost/run-937cii39/stages/stage2/yavo-selfhost",
+        "check",
+        "/repo/compiler/tests/p0/run_methods.yv",
+        "--json-diagnostics"
+      ],
+      "cwd": "/repo/compiler",
+      "environment": {
+        "PATH": "",
+        "YAVO_NO_CACHE": "1",
+        "YAVO_ALLOC_CHECK": "1"
+      },
+      "stdin": {
+        "kind": "devnull"
+      },
+      "timeout_seconds": 30,
+      "stdout": {
+        "file": "raw/compiler_tests_p0_run_methods.yv/stdout.bin",
+        "bytes": 420,
+        "sha256": "b70603409a1bc7611335e31c807d8574bfaad833ea970e295a1d686e826d5f3d"
+      },
+      "stderr": {
+        "file": "raw/compiler_tests_p0_run_methods.yv/stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "observed": {
+        "exit": 0,
+        "errors": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "compiler_tests_p0_run_min_max_snapshot.yv",
+      "entry": "compiler/tests/p0/run_min_max_snapshot.yv",
+      "exit_code": 0,
+      "argv": [
+        "/repo/build/full103-sourcefree/compiler/target/ci/selfhost/run-937cii39/stages/stage2/yavo-selfhost",
+        "check",
+        "/repo/compiler/tests/p0/run_min_max_snapshot.yv",
+        "--json-diagnostics"
+      ],
+      "cwd": "/repo/compiler",
+      "environment": {
+        "PATH": "",
+        "YAVO_NO_CACHE": "1",
+        "YAVO_ALLOC_CHECK": "1"
+      },
+      "stdin": {
+        "kind": "devnull"
+      },
+      "timeout_seconds": 30,
+      "stdout": {
+        "file": "raw/compiler_tests_p0_run_min_max_snapshot.yv/stdout.bin",
+        "bytes": 438,
+        "sha256": "80a1dec39c02b2c33e1411ce1f3736e1e24ca1336ce01376193b119b9938f3db"
+      },
+      "stderr": {
+        "file": "raw/compiler_tests_p0_run_min_max_snapshot.yv/stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "observed": {
+        "exit": 0,
+        "errors": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "compiler_tests_p0_run_optionals.yv",
+      "entry": "compiler/tests/p0/run_optionals.yv",
+      "exit_code": 0,
+      "argv": [
+        "/repo/build/full103-sourcefree/compiler/target/ci/selfhost/run-937cii39/stages/stage2/yavo-selfhost",
+        "check",
+        "/repo/compiler/tests/p0/run_optionals.yv",
+        "--json-diagnostics"
+      ],
+      "cwd": "/repo/compiler",
+      "environment": {
+        "PATH": "",
+        "YAVO_NO_CACHE": "1",
+        "YAVO_ALLOC_CHECK": "1"
+      },
+      "stdin": {
+        "kind": "devnull"
+      },
+      "timeout_seconds": 30,
+      "stdout": {
+        "file": "raw/compiler_tests_p0_run_optionals.yv/stdout.bin",
+        "bytes": 424,
+        "sha256": "b2b559099dfac64e82d5ee42170144024d280a353faf943b4b88637a5585cd07"
+      },
+      "stderr": {
+        "file": "raw/compiler_tests_p0_run_optionals.yv/stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "observed": {
+        "exit": 0,
+        "errors": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "compiler_tests_p0_run_order.yv",
+      "entry": "compiler/tests/p0/run_order.yv",
+      "exit_code": 0,
+      "argv": [
+        "/repo/build/full103-sourcefree/compiler/target/ci/selfhost/run-937cii39/stages/stage2/yavo-selfhost",
+        "check",
+        "/repo/compiler/tests/p0/run_order.yv",
+        "--json-diagnostics"
+      ],
+      "cwd": "/repo/compiler",
+      "environment": {
+        "PATH": "",
+        "YAVO_NO_CACHE": "1",
+        "YAVO_ALLOC_CHECK": "1"
+      },
+      "stdin": {
+        "kind": "devnull"
+      },
+      "timeout_seconds": 30,
+      "stdout": {
+        "file": "raw/compiler_tests_p0_run_order.yv/stdout.bin",
+        "bytes": 415,
+        "sha256": "d719a2141a4b468b85d79ca918f539869e0375bd7a12d518601066eaae9de064"
+      },
+      "stderr": {
+        "file": "raw/compiler_tests_p0_run_order.yv/stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "observed": {
+        "exit": 0,
+        "errors": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "compiler_tests_p0_run_output_part_borrows.yv",
+      "entry": "compiler/tests/p0/run_output_part_borrows.yv",
+      "exit_code": 0,
+      "argv": [
+        "/repo/build/full103-sourcefree/compiler/target/ci/selfhost/run-937cii39/stages/stage2/yavo-selfhost",
+        "check",
+        "/repo/compiler/tests/p0/run_output_part_borrows.yv",
+        "--json-diagnostics"
+      ],
+      "cwd": "/repo/compiler",
+      "environment": {
+        "PATH": "",
+        "YAVO_NO_CACHE": "1",
+        "YAVO_ALLOC_CHECK": "1"
+      },
+      "stdin": {
+        "kind": "devnull"
+      },
+      "timeout_seconds": 30,
+      "stdout": {
+        "file": "raw/compiler_tests_p0_run_output_part_borrows.yv/stdout.bin",
+        "bytes": 444,
+        "sha256": "4b582b5bee2589cb0ce2a0e8b56fd3afc131da908e4b11e65a1fc7837f445e24"
+      },
+      "stderr": {
+        "file": "raw/compiler_tests_p0_run_output_part_borrows.yv/stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "observed": {
+        "exit": 0,
+        "errors": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "compiler_tests_p0_run_ownership.yv",
+      "entry": "compiler/tests/p0/run_ownership.yv",
+      "exit_code": 0,
+      "argv": [
+        "/repo/build/full103-sourcefree/compiler/target/ci/selfhost/run-937cii39/stages/stage2/yavo-selfhost",
+        "check",
+        "/repo/compiler/tests/p0/run_ownership.yv",
+        "--json-diagnostics"
+      ],
+      "cwd": "/repo/compiler",
+      "environment": {
+        "PATH": "",
+        "YAVO_NO_CACHE": "1",
+        "YAVO_ALLOC_CHECK": "1"
+      },
+      "stdin": {
+        "kind": "devnull"
+      },
+      "timeout_seconds": 30,
+      "stdout": {
+        "file": "raw/compiler_tests_p0_run_ownership.yv/stdout.bin",
+        "bytes": 424,
+        "sha256": "85d786ed47b46733345c0439de82da8dc20d82bd83bae818814958e90b9bb978"
+      },
+      "stderr": {
+        "file": "raw/compiler_tests_p0_run_ownership.yv/stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "observed": {
+        "exit": 0,
+        "errors": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "compiler_tests_p0_run_protocols.yv",
+      "entry": "compiler/tests/p0/run_protocols.yv",
+      "exit_code": 0,
+      "argv": [
+        "/repo/build/full103-sourcefree/compiler/target/ci/selfhost/run-937cii39/stages/stage2/yavo-selfhost",
+        "check",
+        "/repo/compiler/tests/p0/run_protocols.yv",
+        "--json-diagnostics"
+      ],
+      "cwd": "/repo/compiler",
+      "environment": {
+        "PATH": "",
+        "YAVO_NO_CACHE": "1",
+        "YAVO_ALLOC_CHECK": "1"
+      },
+      "stdin": {
+        "kind": "devnull"
+      },
+      "timeout_seconds": 30,
+      "stdout": {
+        "file": "raw/compiler_tests_p0_run_protocols.yv/stdout.bin",
+        "bytes": 424,
+        "sha256": "62ed491897e56fe700acfad792a97e23066ecddbb6b90e2a282f8f141e9df7ea"
+      },
+      "stderr": {
+        "file": "raw/compiler_tests_p0_run_protocols.yv/stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "observed": {
+        "exit": 0,
+        "errors": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "compiler_tests_p0_run_refs.yv",
+      "entry": "compiler/tests/p0/run_refs.yv",
+      "exit_code": 0,
+      "argv": [
+        "/repo/build/full103-sourcefree/compiler/target/ci/selfhost/run-937cii39/stages/stage2/yavo-selfhost",
+        "check",
+        "/repo/compiler/tests/p0/run_refs.yv",
+        "--json-diagnostics"
+      ],
+      "cwd": "/repo/compiler",
+      "environment": {
+        "PATH": "",
+        "YAVO_NO_CACHE": "1",
+        "YAVO_ALLOC_CHECK": "1"
+      },
+      "stdin": {
+        "kind": "devnull"
+      },
+      "timeout_seconds": 30,
+      "stdout": {
+        "file": "raw/compiler_tests_p0_run_refs.yv/stdout.bin",
+        "bytes": 414,
+        "sha256": "a04cee91f9d4213a5212dddc0a43bf5d3328e730c1a04bde656d5d7edac9e135"
+      },
+      "stderr": {
+        "file": "raw/compiler_tests_p0_run_refs.yv/stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "observed": {
+        "exit": 0,
+        "errors": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "compiler_tests_p0_run_results.yv",
+      "entry": "compiler/tests/p0/run_results.yv",
+      "exit_code": 0,
+      "argv": [
+        "/repo/build/full103-sourcefree/compiler/target/ci/selfhost/run-937cii39/stages/stage2/yavo-selfhost",
+        "check",
+        "/repo/compiler/tests/p0/run_results.yv",
+        "--json-diagnostics"
+      ],
+      "cwd": "/repo/compiler",
+      "environment": {
+        "PATH": "",
+        "YAVO_NO_CACHE": "1",
+        "YAVO_ALLOC_CHECK": "1"
+      },
+      "stdin": {
+        "kind": "devnull"
+      },
+      "timeout_seconds": 30,
+      "stdout": {
+        "file": "raw/compiler_tests_p0_run_results.yv/stdout.bin",
+        "bytes": 420,
+        "sha256": "140701b57f7300e56254183fbc14c7049393fd07dba2865833f7dda68eb5cf74"
+      },
+      "stderr": {
+        "file": "raw/compiler_tests_p0_run_results.yv/stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "observed": {
+        "exit": 0,
+        "errors": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "compiler_tests_p0_run_safety_combinations.yv",
+      "entry": "compiler/tests/p0/run_safety_combinations.yv",
+      "exit_code": 0,
+      "argv": [
+        "/repo/build/full103-sourcefree/compiler/target/ci/selfhost/run-937cii39/stages/stage2/yavo-selfhost",
+        "check",
+        "/repo/compiler/tests/p0/run_safety_combinations.yv",
+        "--json-diagnostics"
+      ],
+      "cwd": "/repo/compiler",
+      "environment": {
+        "PATH": "",
+        "YAVO_NO_CACHE": "1",
+        "YAVO_ALLOC_CHECK": "1"
+      },
+      "stdin": {
+        "kind": "devnull"
+      },
+      "timeout_seconds": 30,
+      "stdout": {
+        "file": "raw/compiler_tests_p0_run_safety_combinations.yv/stdout.bin",
+        "bytes": 444,
+        "sha256": "43b61602ddaf680cb96e9ce9ec93bcc78748a0e9d12effe21858401f19b4c8c6"
+      },
+      "stderr": {
+        "file": "raw/compiler_tests_p0_run_safety_combinations.yv/stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "observed": {
+        "exit": 0,
+        "errors": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "compiler_tests_p0_run_sets.yv",
+      "entry": "compiler/tests/p0/run_sets.yv",
+      "exit_code": 0,
+      "argv": [
+        "/repo/build/full103-sourcefree/compiler/target/ci/selfhost/run-937cii39/stages/stage2/yavo-selfhost",
+        "check",
+        "/repo/compiler/tests/p0/run_sets.yv",
+        "--json-diagnostics"
+      ],
+      "cwd": "/repo/compiler",
+      "environment": {
+        "PATH": "",
+        "YAVO_NO_CACHE": "1",
+        "YAVO_ALLOC_CHECK": "1"
+      },
+      "stdin": {
+        "kind": "devnull"
+      },
+      "timeout_seconds": 30,
+      "stdout": {
+        "file": "raw/compiler_tests_p0_run_sets.yv/stdout.bin",
+        "bytes": 413,
+        "sha256": "ae046fe144de19c3cc7f650720c4494f6c35d48166bef41e0022a0119d00d074"
+      },
+      "stderr": {
+        "file": "raw/compiler_tests_p0_run_sets.yv/stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "observed": {
+        "exit": 0,
+        "errors": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "compiler_tests_p0_run_slices.yv",
+      "entry": "compiler/tests/p0/run_slices.yv",
+      "exit_code": 0,
+      "argv": [
+        "/repo/build/full103-sourcefree/compiler/target/ci/selfhost/run-937cii39/stages/stage2/yavo-selfhost",
+        "check",
+        "/repo/compiler/tests/p0/run_slices.yv",
+        "--json-diagnostics"
+      ],
+      "cwd": "/repo/compiler",
+      "environment": {
+        "PATH": "",
+        "YAVO_NO_CACHE": "1",
+        "YAVO_ALLOC_CHECK": "1"
+      },
+      "stdin": {
+        "kind": "devnull"
+      },
+      "timeout_seconds": 30,
+      "stdout": {
+        "file": "raw/compiler_tests_p0_run_slices.yv/stdout.bin",
+        "bytes": 418,
+        "sha256": "daf082c6c19cbeec94ebee563ce21446a7b4933de632a9f6e5dbb991fd417623"
+      },
+      "stderr": {
+        "file": "raw/compiler_tests_p0_run_slices.yv/stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "observed": {
+        "exit": 0,
+        "errors": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "compiler_tests_p0_run_stdlib.yv",
+      "entry": "compiler/tests/p0/run_stdlib.yv",
+      "exit_code": 0,
+      "argv": [
+        "/repo/build/full103-sourcefree/compiler/target/ci/selfhost/run-937cii39/stages/stage2/yavo-selfhost",
+        "check",
+        "/repo/compiler/tests/p0/run_stdlib.yv",
+        "--json-diagnostics"
+      ],
+      "cwd": "/repo/compiler",
+      "environment": {
+        "PATH": "",
+        "YAVO_NO_CACHE": "1",
+        "YAVO_ALLOC_CHECK": "1"
+      },
+      "stdin": {
+        "kind": "devnull"
+      },
+      "timeout_seconds": 30,
+      "stdout": {
+        "file": "raw/compiler_tests_p0_run_stdlib.yv/stdout.bin",
+        "bytes": 418,
+        "sha256": "6480e547fbbec54680903c8071a6ab0e8308169d902fe316dac59ac913cb7cf7"
+      },
+      "stderr": {
+        "file": "raw/compiler_tests_p0_run_stdlib.yv/stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "observed": {
+        "exit": 0,
+        "errors": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "compiler_tests_p0_run_strings.yv",
+      "entry": "compiler/tests/p0/run_strings.yv",
+      "exit_code": 0,
+      "argv": [
+        "/repo/build/full103-sourcefree/compiler/target/ci/selfhost/run-937cii39/stages/stage2/yavo-selfhost",
+        "check",
+        "/repo/compiler/tests/p0/run_strings.yv",
+        "--json-diagnostics"
+      ],
+      "cwd": "/repo/compiler",
+      "environment": {
+        "PATH": "",
+        "YAVO_NO_CACHE": "1",
+        "YAVO_ALLOC_CHECK": "1"
+      },
+      "stdin": {
+        "kind": "devnull"
+      },
+      "timeout_seconds": 30,
+      "stdout": {
+        "file": "raw/compiler_tests_p0_run_strings.yv/stdout.bin",
+        "bytes": 419,
+        "sha256": "58f8d68a3e5f8e1d58451e35e3a7a5a44a7060326d6ae0d00156f725e4e82f87"
+      },
+      "stderr": {
+        "file": "raw/compiler_tests_p0_run_strings.yv/stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "observed": {
+        "exit": 0,
+        "errors": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "compiler_tests_p0_run_structs.yv",
+      "entry": "compiler/tests/p0/run_structs.yv",
+      "exit_code": 0,
+      "argv": [
+        "/repo/build/full103-sourcefree/compiler/target/ci/selfhost/run-937cii39/stages/stage2/yavo-selfhost",
+        "check",
+        "/repo/compiler/tests/p0/run_structs.yv",
+        "--json-diagnostics"
+      ],
+      "cwd": "/repo/compiler",
+      "environment": {
+        "PATH": "",
+        "YAVO_NO_CACHE": "1",
+        "YAVO_ALLOC_CHECK": "1"
+      },
+      "stdin": {
+        "kind": "devnull"
+      },
+      "timeout_seconds": 30,
+      "stdout": {
+        "file": "raw/compiler_tests_p0_run_structs.yv/stdout.bin",
+        "bytes": 419,
+        "sha256": "9beff972439689fa373cb61fb464b1e220f678b82313133917cd06846b36ee44"
+      },
+      "stderr": {
+        "file": "raw/compiler_tests_p0_run_structs.yv/stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "observed": {
+        "exit": 0,
+        "errors": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "compiler_tests_p0_run_sync_local.yv",
+      "entry": "compiler/tests/p0/run_sync_local.yv",
+      "exit_code": 0,
+      "argv": [
+        "/repo/build/full103-sourcefree/compiler/target/ci/selfhost/run-937cii39/stages/stage2/yavo-selfhost",
+        "check",
+        "/repo/compiler/tests/p0/run_sync_local.yv",
+        "--json-diagnostics"
+      ],
+      "cwd": "/repo/compiler",
+      "environment": {
+        "PATH": "",
+        "YAVO_NO_CACHE": "1",
+        "YAVO_ALLOC_CHECK": "1"
+      },
+      "stdin": {
+        "kind": "devnull"
+      },
+      "timeout_seconds": 30,
+      "stdout": {
+        "file": "raw/compiler_tests_p0_run_sync_local.yv/stdout.bin",
+        "bytes": 425,
+        "sha256": "322d241df111f623e1ced8c659936cc695c71370b979d639fac563b80c0851e4"
+      },
+      "stderr": {
+        "file": "raw/compiler_tests_p0_run_sync_local.yv/stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "observed": {
+        "exit": 0,
+        "errors": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "compiler_tests_p0_run_text_vector_views.yv",
+      "entry": "compiler/tests/p0/run_text_vector_views.yv",
+      "exit_code": 0,
+      "argv": [
+        "/repo/build/full103-sourcefree/compiler/target/ci/selfhost/run-937cii39/stages/stage2/yavo-selfhost",
+        "check",
+        "/repo/compiler/tests/p0/run_text_vector_views.yv",
+        "--json-diagnostics"
+      ],
+      "cwd": "/repo/compiler",
+      "environment": {
+        "PATH": "",
+        "YAVO_NO_CACHE": "1",
+        "YAVO_ALLOC_CHECK": "1"
+      },
+      "stdin": {
+        "kind": "devnull"
+      },
+      "timeout_seconds": 30,
+      "stdout": {
+        "file": "raw/compiler_tests_p0_run_text_vector_views.yv/stdout.bin",
+        "bytes": 439,
+        "sha256": "8468f081f674a0b6df7c8a6bb909713b913dd15ef30f5fae0aba923bf2ec1632"
+      },
+      "stderr": {
+        "file": "raw/compiler_tests_p0_run_text_vector_views.yv/stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "observed": {
+        "exit": 0,
+        "errors": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "compiler_tests_p0_run_threads.yv",
+      "entry": "compiler/tests/p0/run_threads.yv",
+      "exit_code": 0,
+      "argv": [
+        "/repo/build/full103-sourcefree/compiler/target/ci/selfhost/run-937cii39/stages/stage2/yavo-selfhost",
+        "check",
+        "/repo/compiler/tests/p0/run_threads.yv",
+        "--json-diagnostics"
+      ],
+      "cwd": "/repo/compiler",
+      "environment": {
+        "PATH": "",
+        "YAVO_NO_CACHE": "1",
+        "YAVO_ALLOC_CHECK": "1"
+      },
+      "stdin": {
+        "kind": "devnull"
+      },
+      "timeout_seconds": 30,
+      "stdout": {
+        "file": "raw/compiler_tests_p0_run_threads.yv/stdout.bin",
+        "bytes": 420,
+        "sha256": "543ae4b70d6228112c589787f54dfde39073e3cbf44162987fb2e304b48aeea6"
+      },
+      "stderr": {
+        "file": "raw/compiler_tests_p0_run_threads.yv/stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "observed": {
+        "exit": 0,
+        "errors": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "compiler_tests_p0_run_tuples.yv",
+      "entry": "compiler/tests/p0/run_tuples.yv",
+      "exit_code": 0,
+      "argv": [
+        "/repo/build/full103-sourcefree/compiler/target/ci/selfhost/run-937cii39/stages/stage2/yavo-selfhost",
+        "check",
+        "/repo/compiler/tests/p0/run_tuples.yv",
+        "--json-diagnostics"
+      ],
+      "cwd": "/repo/compiler",
+      "environment": {
+        "PATH": "",
+        "YAVO_NO_CACHE": "1",
+        "YAVO_ALLOC_CHECK": "1"
+      },
+      "stdin": {
+        "kind": "devnull"
+      },
+      "timeout_seconds": 30,
+      "stdout": {
+        "file": "raw/compiler_tests_p0_run_tuples.yv/stdout.bin",
+        "bytes": 418,
+        "sha256": "cb2a91b7f9bb632963be9cb5eb44576447dc398e3404586cc3680e6559634a7d"
+      },
+      "stderr": {
+        "file": "raw/compiler_tests_p0_run_tuples.yv/stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "observed": {
+        "exit": 0,
+        "errors": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "compiler_tests_p0_run_views.yv",
+      "entry": "compiler/tests/p0/run_views.yv",
+      "exit_code": 0,
+      "argv": [
+        "/repo/build/full103-sourcefree/compiler/target/ci/selfhost/run-937cii39/stages/stage2/yavo-selfhost",
+        "check",
+        "/repo/compiler/tests/p0/run_views.yv",
+        "--json-diagnostics"
+      ],
+      "cwd": "/repo/compiler",
+      "environment": {
+        "PATH": "",
+        "YAVO_NO_CACHE": "1",
+        "YAVO_ALLOC_CHECK": "1"
+      },
+      "stdin": {
+        "kind": "devnull"
+      },
+      "timeout_seconds": 30,
+      "stdout": {
+        "file": "raw/compiler_tests_p0_run_views.yv/stdout.bin",
+        "bytes": 415,
+        "sha256": "aee0f131c0b9aad829ae5bea2999fe8bc53b09575df7a1fee9648f5f9984d790"
+      },
+      "stderr": {
+        "file": "raw/compiler_tests_p0_run_views.yv/stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "observed": {
+        "exit": 0,
+        "errors": [],
+        "warnings": []
+      }
+    }
+  ]
+}

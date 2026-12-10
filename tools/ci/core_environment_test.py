@@ -150,6 +150,55 @@ class CoreEnvironmentTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 core.check_data_cli("csv-check", output, archive, "bootstrap")
 
+    def test_retirement_proof_binds_schema_formality_bootstrap_and_archive(self):
+        for slug, (schema, receipt_field) in core.RETIREMENT_EVIDENCE.items():
+            with self.subTest(gate=slug), tempfile.TemporaryDirectory() as tmp:
+                output = Path(tmp)
+                archive = output / (slug + ".tar.gz")
+                archive.write_bytes(b"fixed archive identity; member verification belongs to the gate reader")
+                metadata = archive.with_suffix(archive.suffix + ".json")
+                witness = archive.with_suffix(archive.suffix + ".verification.json")
+                receipt = output / "receipt.json"
+                h = lambda raw: hashlib.sha256(raw).hexdigest()
+                env = {"stage0_source_tree_present": False, "command_lookup": {"cargo": None, "rustc": None, "yavo": None}}
+                formal_field = "formal_acceptance" if slug in ("target-retirement", "selfhost-modulelinks") else "formal"
+                producer = {"schema": core.RETIREMENT_PRODUCERS[slug], "status": "passed", formal_field: True,
+                            "reference_mode": "frozen-fixtures", "bootstrap": {"receipt_sha256": "current-full"},
+                            "source_free_before": env, "source_free_after": env}
+                metadata.write_text(json.dumps({"member_prefix": slug, "sha256": h(archive.read_bytes())}), encoding="utf-8")
+
+                def publish(report=None, proof_changes=None):
+                    receipt.write_text(json.dumps(report or producer), encoding="utf-8")
+                    proof = {"schema": schema, "status": "passed", "formal": True,
+                             "reference_mode": "frozen-fixtures", "bootstrap_receipt_sha256": "current-full",
+                             receipt_field: h(receipt.read_bytes()),
+                             "package": {"metadata_sha256": h(metadata.read_bytes()), "sha256": h(archive.read_bytes())}}
+                    witness.write_text(json.dumps({**proof, **(proof_changes or {})}), encoding="utf-8")
+
+                publish()
+                self.assertEqual(core.check_retirement_evidence(slug, output, archive, "current-full")["verification_schema"], schema)
+                missing_formal = dict(producer)
+                missing_formal.pop(formal_field)
+                publish(missing_formal)
+                with self.assertRaises(ValueError):
+                    core.check_retirement_evidence(slug, output, archive, "current-full")
+                for changes in ({"schema": "unrelated-producer/1"}, {"formal": False}, {"formal_acceptance": False},
+                                {"reference_mode": "live-stage0"}, {"bootstrap": {"receipt_sha256": "old-full"}},
+                                {"source_free_after": {**env, "stage0_source_tree_present": True}}):
+                    publish({**producer, **changes})
+                    with self.assertRaises(ValueError):
+                        core.check_retirement_evidence(slug, output, archive, "current-full")
+                for changes in ({"schema": "unrelated-verification/1"}, {"formal": False}, {"formal": 1},
+                                {"reference_mode": "live-stage0"}, {"bootstrap_receipt_sha256": "old-full"},
+                                {receipt_field: "another-producer"}):
+                    publish(proof_changes=changes)
+                    with self.assertRaises(ValueError):
+                        core.check_retirement_evidence(slug, output, archive, "current-full")
+                publish()
+                archive.write_bytes(b"replaced archive")
+                with self.assertRaises(ValueError):
+                    core.check_retirement_evidence(slug, output, archive, "current-full")
+
     def test_live_receipt_cannot_attest_frozen_core(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "receipt.json"

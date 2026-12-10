@@ -1,0 +1,18 @@
+use std/{fs, os}
+
+fn inspect(path: str) {
+    let result = fs.isSymlink(path) catch e {
+        println(e)
+        os.exit(7)
+    }
+    println(result)
+}
+
+fn main() {
+    let args = os.args()
+    if args[1] == "--invalid-path" {
+        inspect("bad\0path")
+    } else {
+        inspect(args[1])
+    }
+}

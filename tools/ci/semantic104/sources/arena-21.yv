@@ -1,0 +1,10 @@
+use std/sync
+fn mutate(g: Guard[Vec[int]]) { for i in 0..100 { g.push(i) } }
+fn main() {
+    let mutex = Mutex([1])
+    with g = mutex.lock() {
+        let p: &int = &g[0]
+        mutate(g)
+        println(*p)
+    }
+}

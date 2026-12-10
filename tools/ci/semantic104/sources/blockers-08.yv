@@ -1,0 +1,12 @@
+
+fn consume(_s: sink String) {}
+fn panic() {}
+fn probe(flag: bool, value: ?int) {
+    let s = "still owned".toString()
+    if flag {
+ consume(s)
+ panic()
+}
+    println(s)
+}
+fn main() {}

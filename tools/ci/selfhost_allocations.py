@@ -11,6 +11,7 @@ import subprocess
 import tempfile
 
 import selfhost_driver as driver
+import csv_support as support
 
 
 FIXTURES = driver.ROOT / "selfhost/tests/allocations90"
@@ -18,6 +19,9 @@ SPAWN = driver.ROOT / "selfhost/tests/threads78/run_unclaimed_results.yv"
 MAY = "may_alloc"
 UNKNOWN = "unknown"
 NONE = "no_alloc"
+ORIGINALS = driver.ROOT / "tools/ci/allocations104.json"
+ORIGINALS_SHA = "1476a9af10be10016f1c2976a18f1bf9028df379604ae6f10399209115f0c4ab"
+ORIGINAL_REVISION = "82ed3252026e240abb584697727308b5bb95c954"
 
 
 def require(ok, message):
@@ -126,6 +130,142 @@ def project_hash(manifest, root):
     return parts.hexdigest()
 
 
+def original_manifest(path=ORIGINALS):
+    data = path.read_bytes()
+    require(sha(data) == ORIGINALS_SHA, "original allocation manifest changed")
+    manifest = json.loads(data, object_pairs_hook=unique)
+    require(manifest["schema"] == "yavo-original-allocation-queries/1" and
+            manifest["source_commit"] == ORIGINAL_REVISION and manifest["candidate_output_used"] is False,
+            "original allocation provenance")
+    require(len(manifest["cases"]) == 10 and sum(len(c["queries"]) for c in manifest["cases"]) == 17,
+            "original allocation query coverage")
+    for case in manifest["cases"]:
+        source = case["source"].encode("utf-8")
+        require(len(source) == case["bytes"] and sha(source) == case["sha256"], "original source identity")
+    return manifest
+
+
+def original_objects(value):
+    """The historical helper recursively visited every JSON object in operations."""
+    if isinstance(value, dict):
+        yield value
+        for child in value.values():
+            yield from original_objects(child)
+    elif isinstance(value, list):
+        for child in value:
+            yield from original_objects(child)
+
+
+def original_query_contract(case, query, report):
+    require(report["schema"] == "yavo-allocations/1" and report["subject"] == query["subject"] and
+            report["source_sha256"] == case["sha256"] and isinstance(report["operations"], list),
+            "original allocation helper contract")
+    require(report["status"] == query["status"], case["id"] + "/" + query["subject"] + " status")
+    if "has_unknown" in query:
+        require(report["has_unknown"] is query["has_unknown"], "original has_unknown flag")
+    entries = list(original_objects(report["operations"]))
+    if "operations_any_status" in query:
+        require(any(row.get("status") == query["operations_any_status"] for row in entries),
+                "known allocation erased the original unknown operation")
+    if "operations_any_callee_status" in query:
+        require(any(isinstance(row.get("callee"), dict) and
+                    row["callee"].get("status") == query["operations_any_callee_status"] for row in entries),
+                "original allocating callee disappeared")
+    if "first_operation_with_callee" in query:
+        wanted = query["first_operation_with_callee"]
+        call = next((row for row in entries if isinstance(row.get("callee"), dict) and
+                     row["callee"].get("name") == wanted["name"]), None)
+        require(call is not None and call["parameters"]["status"] == wanted["parameters_status"] and
+                call["callee"]["status"] == wanted["callee_status"], "original argument/callee separation")
+
+
+def verify_original_evidence(directory):
+    """Read only saved source/commands/raw JSON; relocation does not need a compiler."""
+    directory = Path(directory).resolve()
+    manifest = original_manifest(directory / "allocations104.json")
+    trace = json.loads((directory / "evidence.json").read_bytes(), object_pairs_hook=unique)
+    require(trace["schema"] == "yavo-original-allocation-evidence/1" and trace["status"] == "passed" and
+            trace["manifest_sha256"] == ORIGINALS_SHA and trace["source_commit"] == ORIGINAL_REVISION,
+            "original allocation evidence identity")
+    normalize = lambda value: str(value).replace("\\", "/")
+    recorded = normalize(trace["directory"]).rstrip("/")
+
+    def saved(identity):
+        spelling = normalize(identity["path"])
+        require(spelling.startswith(recorded + "/"), "allocation evidence path escapes saved root")
+        relative = spelling[len(recorded) + 1:]
+        path = (directory / relative).resolve()
+        require(path.is_relative_to(directory), "allocation evidence relocation escapes root")
+        data = path.read_bytes()
+        require(len(data) == identity["bytes"] and sha(data) == identity["sha256"], "allocation raw evidence identity")
+        return data
+
+    expected = [(case, query) for case in manifest["cases"] for query in case["queries"]]
+    require(len(trace["queries"]) == len(expected), "original query records missing or duplicated")
+    for item, (case, query) in zip(trace["queries"], expected):
+        require(item["id"] == case["id"] and item["subject"] == query["subject"], "original query order/subject")
+        source = saved(item["source_before"])
+        require(item["source_before"] == item["source_after"] and source == case["source"].encode("utf-8"),
+                "original source changed")
+        cwd = recorded + "/sources/" + case["id"]
+        require(normalize(item["source_before"]["path"]) == cwd + "/original.yv", "original source path")
+        command = item["command"]
+        command_file = directory / "commands" / (case["id"] + "-" + query["subject"]) / "command.json"
+        require(json.loads(command_file.read_bytes(), object_pairs_hook=unique) == command, "raw command record differs")
+        require(command["argv"] == [trace["compiler"]["path"], "allocations", query["subject"],
+                                     "--file", "original.yv", "--json"] and normalize(command["cwd"]) == cwd and
+                command["stdin"] == {"kind": "devnull"} and driver.completed(command), "original allocation command")
+        require(set(command["environment"]) == {"PATH", "YAVO_HOME"} and
+                normalize(command["environment"]["PATH"]) == recorded + "/no-tools" and
+                normalize(command["environment"]["YAVO_HOME"]) == recorded + "/no-toolchain",
+                "original allocation offline environment")
+        out, err = saved(command["stdout"]), saved(command["stderr"])
+        require(not err, "original allocation query stderr")
+        original_query_contract(case, query, json.loads(out, object_pairs_hook=unique))
+    return {"status": "passed", "sources": len(manifest["cases"]), "queries": len(expected),
+            "original_tests": len({(c["origin_file"], c["origin_test"]) for c in manifest["cases"]}),
+            "manifest_sha256": ORIGINALS_SHA, "evidence_sha256": sha((directory / "evidence.json").read_bytes())}
+
+
+def original_evidence(binary, label, evidence_dir):
+    """Execute exact historical literals; stronger mechanism fixtures remain separate."""
+    manifest = original_manifest()
+    evidence_dir.mkdir(parents=True, exist_ok=True)
+    directory = Path(tempfile.mkdtemp(prefix="originals-", dir=evidence_dir)).resolve()
+    (directory / "allocations104.json").write_bytes(ORIGINALS.read_bytes())
+    trace = {"schema": "yavo-original-allocation-evidence/1", "status": "running", "producer": label,
+             "directory": str(directory), "compiler": support.identity(binary), "manifest_sha256": ORIGINALS_SHA,
+             "source_commit": ORIGINAL_REVISION, "queries": []}
+    try:
+        for case in manifest["cases"]:
+            cwd = directory / "sources" / case["id"]
+            cwd.mkdir(parents=True)
+            source = cwd / "original.yv"
+            source.write_bytes(case["source"].encode("utf-8"))
+            for query in case["queries"]:
+                before = support.identity(source)
+                command, out, err = support.execute(
+                    [binary, "allocations", query["subject"], "--file", source.name, "--json"],
+                    directory / "commands" / (case["id"] + "-" + query["subject"]), cwd, os.environ,
+                    {"PATH": str(directory / "no-tools"), "YAVO_HOME": str(directory / "no-toolchain")}, 60)
+                row = {"id": case["id"], "subject": query["subject"], "source_before": before,
+                       "source_after": support.identity(source), "command": command}
+                trace["queries"].append(row)
+                require(driver.completed(command) and not err, "original allocation query did not succeed")
+                require(before == row["source_after"], "original allocation query modified source")
+                report = json.loads(out, object_pairs_hook=unique)
+                original_query_contract(case, query, report)
+                report_graph(report, cwd)
+        trace["status"] = "passed"
+    except Exception as error:
+        trace.update(status="failed", error=repr(error))
+        raise
+    finally:
+        support.save(directory / "evidence.json", trace)
+    return {"directory": str(directory), "producer": label, "evidence": support.identity(directory / "evidence.json"),
+            "reader": verify_original_evidence(directory)}
+
+
 def suite(binary, label, root, record, system):
     inputs = {p.relative_to(root): p.read_bytes() for p in root.rglob("*") if p.is_file()}
     env = {**os.environ, "PATH": str(root / "empty-path"), "YAVO_HOME": str(root / "no-toolchain")}
@@ -188,7 +328,8 @@ def suite(binary, label, root, record, system):
         if subject == "discarded":
             query("cleanup.yv", "temporary", MAY, reaches=["inspect", "Resource.drop"])
         passed("cleanup/" + subject)
-    for subject, status, unknown in [("heapSize", NONE, False), ("heapPop", UNKNOWN, True),
+    for subject, status, unknown in [("empty", NONE, False), ("queuePop", NONE, False),
+                                     ("heapSize", NONE, False), ("heapPop", UNKNOWN, True),
                                      ("heapPush", MAY, True), ("heapDrop", UNKNOWN, True),
                                      ("read", NONE, False), ("add", MAY, False)]:
         query("containers.yv", subject, status, unknown)
@@ -196,6 +337,24 @@ def suite(binary, label, root, record, system):
             query("containers.yv", "captured", MAY)
             query("containers.yv", "interrupted", MAY, True)
         passed("containers/" + subject)
+    # Original arena.rs product query, including removal/discard cleanup; the
+    # semantic Arena programs alone cannot assert these published effects.
+    historical_arena = root / "historical-arena-effects.yv"
+    historical_arena.write_bytes(b'\nstruct Resource: Drop {\n    fn drop(inout self) { let _ = format("drop") }\n}\n'
+        b'fn empty() -> Arena[int] { return Arena[int]{} }\n'
+        b'fn add(a: inout Arena[int]) -> Id[int] { return a.add(1) }\n'
+        b'fn read(a: Arena[int], id: Id[int]) -> ?int { return a.getCopy(id) }\n'
+        b'fn remove(a: inout Arena[int], id: Id[int]) -> ?int { return a.remove(id) }\n'
+        b'fn destroy(a: sink Arena[Resource]) { let _ = a }\n'
+        b'fn discarded(a: inout Arena[Resource], id: Id[Resource]) { let _ = a.remove(id) }\n'
+        b'fn main() {}\n')
+    try:
+        for subject, status in (("empty", NONE), ("add", MAY), ("read", NONE), ("remove", NONE),
+                                ("destroy", MAY), ("discarded", MAY)):
+            query(historical_arena.name, subject, status, False)
+            passed("historical-arena/" + subject)
+    finally:
+        historical_arena.unlink()
     report = query("containers.yv", "sorted", MAY)
     require("compare" in [f["name"] for f in report["functions"]] and
             any(op["callee"]["targets"] for op in find_operation(report["operations"], kind="callback")),
@@ -312,9 +471,13 @@ def main():
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument("--bootstrap-output", type=Path)
     group.add_argument("--candidate", type=Path)
+    group.add_argument("--verify-originals", type=Path, help="read saved original allocation evidence without executing tools")
     parser.add_argument("--frozen-reference", action="store_true", help="test only the frozen compiler's standard library")
     parser.add_argument("--output", type=Path, default=driver.ROOT / "compiler/target/ci/selfhost-allocations")
     args = parser.parse_args()
+    if args.verify_originals:
+        print(json.dumps(verify_original_evidence(args.verify_originals), sort_keys=True))
+        return
     if args.frozen_reference and not args.candidate:
         parser.error("--frozen-reference requires --candidate")
     bound = {}
@@ -326,13 +489,20 @@ def main():
             producers, result["bootstrap"] = driver.bootstrap_drivers(args.bootstrap_output, bound)
         result["producers"] = {label: driver.bind(bound, p) for label, p in producers}
         result["fixtures"] = {p.relative_to(driver.ROOT).as_posix(): driver.bind(bound, p)
-                              for p in [*sorted(FIXTURES.rglob("*.yv")), SPAWN, Path(__file__).resolve()]}
+                              for p in [*sorted(FIXTURES.rglob("*.yv")), SPAWN, ORIGINALS, Path(__file__).resolve(),
+                                        Path(support.__file__).resolve(), driver.ROOT / "tools/ci/windows_support.py"]}
         for label, binary in producers:
             with tempfile.TemporaryDirectory(prefix="yavo-alloc-") as tmp:
                 root = Path(tmp)
                 shutil.copytree(FIXTURES, root, dirs_exist_ok=True)
                 shutil.copyfile(SPAWN, root / "spawn.yv")
                 suite(binary, label, root, result, not args.frozen_reference)
+            original = original_evidence(binary, label, args.output.resolve() / "original-evidence" / label)
+            result.setdefault("original_allocation_evidence", []).append(original)
+            for case in original_manifest()["cases"]:
+                for query in case["queries"]:
+                    result["cases"].append({"producer": label, "case": "historical/" + case["id"] + "/" + query["subject"]})
+            print(f"{label}/original-allocation-queries: 10 sources / 17 queries passed", flush=True)
         require(all(driver.digest(p) == h for p, h in bound.items()), "bound inputs changed")
         result["status"] = "preliminary_passed" if args.candidate else "passed"
     except Exception as exc:

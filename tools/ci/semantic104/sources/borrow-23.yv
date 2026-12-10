@@ -1,0 +1,5 @@
+enum E { Text(value: String) }
+fn main() {
+    let view = match E.Text("x".toString()) { .Text(value) => value[0..value.len()] }
+    println(view)
+}

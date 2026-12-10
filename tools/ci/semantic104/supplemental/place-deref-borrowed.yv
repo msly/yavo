@@ -1,0 +1,7 @@
+fn borrow(values: inout Vec[int]) -> &inout Vec[int] of values { return &values }
+fn main() {
+    var values: Vec[int] = [9]
+    let held: &int = &values[0]
+    (*borrow(&values))[0] = 2
+    println(*held)
+}

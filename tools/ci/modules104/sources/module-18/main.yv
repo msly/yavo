@@ -1,0 +1,9 @@
+use helpers
+struct Holder { value: int }
+fn main() {
+    let before = helpers.answer()
+    let helpers = Holder{value: 4}
+    var numbers: Vec[int] = [3, 1, 2]
+    numbers.sortBy((helpers, b) => helpers < b)
+    println("${before} ${helpers.value} ${numbers[0]}")
+}

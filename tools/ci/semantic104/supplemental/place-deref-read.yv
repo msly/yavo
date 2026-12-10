@@ -1,0 +1,5 @@
+fn borrowed(values: &Vec[int]) -> &Vec[int] of values { return values }
+fn main() {
+    var values: Vec[int] = [9]
+    println((*borrowed(&values))[0])
+}

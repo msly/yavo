@@ -1,0 +1,33 @@
+{
+  "schema": "yavo-module-link-contract/1",
+  "origin_revision": "82ed3252026e240abb584697727308b5bb95c954",
+  "historical_test": {
+    "path": "compiler/tests/modules.rs",
+    "sha256": "60f3effd8513bf220d6484fd0d61ce597771087517df3486823f96caf2954d07",
+    "test": "symlink_module_aliases_are_rejected_before_snapshotting",
+    "exit": 1,
+    "diagnostic": "U0001",
+    "platforms": [
+      "posix"
+    ]
+  },
+  "files": {
+    "main.yv": {
+      "bytes": 48,
+      "sha256": "0efefd9f4a18afbdc1225701ffa5d3a7a966f5369e0f270c464da548a213cf7d"
+    },
+    "primitive.c": {
+      "bytes": 480,
+      "sha256": "26e52fdfaeb1b4aae54a3852aeaa5da7e3752d32ebd52b0d35b22508d407b341"
+    },
+    "primitive.yv": {
+      "bytes": 304,
+      "sha256": "aa7e4601807a8b418acdf01f9ca8ab48d8f982c795b1a33e530aadf1d31acec9"
+    },
+    "real.yv": {
+      "bytes": 36,
+      "sha256": "0407626d4ddab6036139a331f80cfada8a53c2e35f859e172925c6021c6d8fd7"
+    }
+  },
+  "boundary": "isSymlink inspects the final entry only; Windows only IO_REPARSE_TAG_SYMLINK, excluding junctions; missing paths keep Io; embedded NUL keeps InvalidPath; directory/FIFO are not symlinks"
+}

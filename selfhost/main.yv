@@ -85,6 +85,13 @@ fn loadProgram(source: str, path: str, jsonMode: bool, capture: bool) -> LoadedP
     var file = 0
     while file < keys.len() {
         if file > 0 {
+            // Inspect only the module entry itself. Missing paths retain the
+            // read error below; directories/FIFOs and parent paths keep their
+            // existing behavior rather than being mistaken for symlinks.
+            let symbolic = fs.isSymlink(paths[file]) catch _ => false
+            if symbolic {
+                lexer.fail(tokens, sites[file], "U0001", "symbolic-link module aliases are not supported")
+            }
             let text = fs.readText(paths[file]) catch _ {
                 lexer.fail(tokens, sites[file], "E0010", support.join3("cannot load module '", keys[file], "'"))
                 os.exit(1)

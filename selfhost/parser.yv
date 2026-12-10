@@ -107,12 +107,12 @@ fn wrapType(s: inout State, kind: BasicType, name: int, token: int, inner: TypeR
         child: child, tupleStart: inner.tupleStart, tupleCount: inner.tupleCount}
 }
 
-// Map values may be scalars, String, Vec, Set, Map, tuples or named types.
+// Map values may be scalars, str, String, Vec, Set, Map, tuples or named types.
 // The syntax node stores the same complete child reference as every container.
 fn mapValueAllowed(kind: BasicType) -> bool {
     return kind == .Int || kind == .Bool || kind == .Byte || kind == .I8 || kind == .I16 ||
         kind == .I32 || kind == .U16 || kind == .U32 || kind == .U64 || kind == .F64 ||
-        kind == .F32 || kind == .String || kind == .Vec || kind == .Set || kind == .Map ||
+        kind == .F32 || kind == .Str || kind == .String || kind == .Vec || kind == .Set || kind == .Map ||
         kind == .Tuple || kind == .Named || kind == .Box || kind == .Deque || kind == .Heap ||
         kind == .Arena || kind == .Id
 }

@@ -170,15 +170,14 @@ def isolation(steps, bootstrap_tier):
                 "Rust runner leaked into a production job")
         require("--stage0" not in command and "target_reference_inputs.py" not in command,
                 "live reference leaked into a production job")
-        require(not re.search(r"bootstrap\.py[^\n]*--tier\s+full(?:\s|$)", command),
-                "implicit live Full leaked into a production job")
+        require("--live-reference" not in command, "historical reference leaked into a production job")
     bootstrap = one(steps, "selfhost/bootstrap.py", "--tier " + bootstrap_tier)
     prepare = one(steps, script("core_environment"), " prepare")
     before = one(steps, script("core_environment"), " before", "--require-no-stage0-source")
     after = one(steps, script("core_environment"), " after", "--require-no-stage0-source")
     require(prepare < before < bootstrap < after, "production isolation/attestation order changed")
-    require(any("sparse-checkout" in s["run"] and "!/compiler/src/" in s["run"] for s in steps[:before]),
-            "production checkout no longer omits Rust sources")
+    require(one(steps, script("retirement_contract"), "--check-source-tree") < before,
+            "production job does not check physical Rust source retirement")
     return after
 
 
@@ -188,9 +187,45 @@ def cli_gates(steps, after):
                 "CLI evidence is produced after environment attestation: " + name)
 
 
-def audit(workflow):
+def audit_manual(workflow):
+    global_text = workflow["global"]
+    require("  workflow_dispatch:" in global_text and not re.search(r"^  (?:push|pull_request|schedule|workflow_call|workflow_run):", global_text, re.M),
+            "Rust reference is not manual-only")
+    require("rust-reference" in workflow["jobs"], "manual historical Rust reference missing")
+    job = workflow["jobs"]["rust-reference"]
+    require("ref: 82ed3252026e240abb584697727308b5bb95c954" in job["raw"] and "path: historical" in job["raw"],
+            "manual reference source is not immutable and separate")
+    for host in ("Linux", "Windows", "macOS"):
+        context = scenario("full", host)
+        steps = enabled(job, context)
+        setup = one(steps, script("run"), " setup")
+        native = one(steps, script("run"), " native", "--suite " + context["matrix.suite"])
+        require(setup < native and steps[setup].get("working-directory") == "historical"
+                and steps[native].get("working-directory") == "historical", "historical Cargo source directory")
+        one(steps, script("rust_archive"), "--historical-root historical")
+        one(steps, script("target_reference_inputs"))
+        one(steps, "cargo test", "--test subset_features")
+        one(steps, "selfhost/bootstrap.py", "--tier full", "--live-reference", "--stage0 historical/")
+        one(steps, script("subset_core"), "--bootstrap-output compiler/target/ci/rust-differential")
+        require(int(job["fields"]["timeout-minutes"]) >= 240, "manual Full budget below 240 minutes")
+        for path in ("historical/compiler/target/ci/results.json", "compiler/target/ci/rust-reference-provenance.json",
+                     "compiler/target/ci/rust-differential/run-evidence/programs/example/stage2.c"):
+            require(artifact_contains(job, path, context), "manual reference raw evidence missing: " + path)
+    return True
+
+
+def audit(workflow, manual=None):
     jobs = workflow["jobs"]
-    require({"seed", "native", "rust-reference", "sanitizers"} <= jobs.keys(), "required CI jobs missing")
+    require({"seed", "native", "sanitizers"} <= jobs.keys(), "required CI jobs missing")
+    require("rust-reference" not in jobs and "paired-performance" not in jobs,
+            "historical Rust job returned to automatic CI")
+    for job in jobs.values():
+        require(not re.search(r"(?:^|[\s;&|])(?:cargo|rustc|rustup)(?:\s|$)", job["raw"]),
+                "automatic job invokes Rust")
+    if manual is None:
+        manual = parse_workflow((ROOT / ".github/workflows/rust-reference.yml").read_text(encoding="utf-8"))
+    audit_manual(manual)
+
     require(not re.search(r"^\s*(?:RUSTUP_TOOLCHAIN|RUST_BACKTRACE|CARGO_TERM_COLOR):", workflow["global"], re.M),
             "Rust configuration remains workflow-global")
     for tier in ("core", "full"):
@@ -207,30 +242,11 @@ def audit(workflow):
                     "supplemental Core qualification escaped its Full-only scope")
             seed = enabled(jobs["seed"], context)
             one(seed, "tools/seed/seed.py build", "--require-current", "--with-apps")
-            reference = enabled(jobs["rust-reference"], context)
-            require(reference, "Rust reference coverage was dropped")
-            one(reference, script("run"), " setup")
-            one(reference, script("target_reference_inputs"))
-            one(reference, script("subset_core"), "--bootstrap-output")
-            bootstrap = one(reference, "selfhost/bootstrap.py", "--tier " + tier, "--stage0")
-            require(bootstrap > one(reference, script("run"), " setup"), "reference builds after use")
             if tier == "core":
-                for suite in ("subset_features", "borrow_provenance", "mutref_returns",
-                              "index_assignment", "generic_instances"):
-                    one(reference, "cargo test", "--test " + suite)
                 continue
-            one(reference, script("run"), " native", "--suite " + context["matrix.suite"])
-            one(reference, "cargo test", "--test subset_features")
-            if host == "Linux":
-                require(any(script("agent_docs") in s["run"] and "--bootstrap-output" not in s["run"]
-                            for s in reference), "Full lost the live starter-guide comparison")
-            timeout = render(jobs["rust-reference"]["fields"].get("timeout-minutes", ""), context)
-            require(timeout.isdigit() and int(timeout) >= 240, "reference Full budget is below 240 minutes")
-            for name in ("results.json", "target-reference-inputs.json",
-                         "selfhost/run-evidence/commands/example.json", "selfhost/run-evidence/programs/case/stage2.c"):
-                require(artifact_contains(jobs["rust-reference"], "compiler/target/ci/" + name, context),
-                        "reference Full raw evidence is not archived: " + name)
             after = isolation(seed, "full-fixtures")
+            one(seed, script("execution_retirement_test"))
+            one(seed, script("windows_support_test"))
             cli_gates(seed, after)
             full = ("full_fixture_receipt", "agent_docs", "subset_core", "selfhost_metrics",
                     "selfhost_digest", "selfhost_errors", "selfhost_errors_receipt",
@@ -264,6 +280,27 @@ def audit(workflow):
             for name in ("verify", "fix", "allocations"):
                 require(artifact_contains(jobs["seed"], "compiler/target/ci/selfhost-" + name + "/run-example/commands/check.json", context),
                         "Full raw CLI evidence not archived: " + name)
+            for slug in ("spec-retirement", "semantic-retirement", "runtime-retirement", "target-retirement", "execution-retirement", "filesystem-retirement", "p0-native"):
+                module = slug.replace("-", "_")
+                producer = one(seed, script(module), "--bootstrap-output compiler/target/ci/selfhost")
+                package = one(seed, script("package_test_summary"), "--prefix " + slug)
+                reader = one(seed, script(module + "_receipt"), "--archive compiler/target/ci/" + slug + ".tar.gz")
+                require(producer < package < reader < after, "retirement producer/package/replay order: " + slug)
+                require("always()" in seed[package].get("if", ""), "failed retirement raw evidence is not packaged: " + slug)
+                require(artifact_contains(jobs["seed"], "compiler/target/ci/" + slug + ".tar.gz", context),
+                        "retirement raw archive missing: " + slug)
+                require("--retirement-evidence " + slug in seed[after]["run"], "retirement proof not bound: " + slug)
+            module_steps = matching(seed, script("selfhost_modulelinks"), "--bootstrap-output")
+            require(len(module_steps) == 2, "module-link producer and reader missing")
+            producers = [i for i, step in module_steps if "--verify" not in step["run"]]
+            readers = [i for i, step in module_steps if "--verify" in step["run"]]
+            require(len(producers) == len(readers) == 1 and producers[0] < one(seed, script("package_test_summary"), "--prefix selfhost-modulelinks") < readers[0] < after,
+                    "module-link source/package/replay order")
+            require("always()" in seed[one(seed, script("package_test_summary"), "--prefix selfhost-modulelinks")].get("if", ""),
+                    "failed module-link raw evidence is not packaged")
+            require("--retirement-evidence selfhost-modulelinks" in seed[after]["run"]
+                    and artifact_contains(jobs["seed"], "compiler/target/ci/selfhost-modulelinks.tar.gz", context),
+                    "module-link archive or attestation missing")
             attestation = seed[after]["run"]
             for flag in ("--tier full-fixtures", "--application-output", "--cache-output",
                          "--test-summary-output", "--test-summary-archive", "--digest-output",
@@ -329,21 +366,33 @@ class FullRoutingTests(unittest.TestCase):
             steps.append(step)
         self.broken("seed", script("selfhost_fix"), move, "after environment attestation")
 
-    def test_reference_full_keeps_full_cargo_and_raw_evidence(self):
-        self.broken("rust-reference", script("run") + " native",
-                    lambda step, _: step.update({"if": "false"}), "expected exactly one")
-        candidate = copy.deepcopy(self.workflow)
+    def test_manual_reference_keeps_full_cargo_and_raw_evidence(self):
+        original = parse_workflow((ROOT / ".github/workflows/rust-reference.yml").read_text())
+        candidate = copy.deepcopy(original)
+        for step in candidate["jobs"]["rust-reference"]["steps"]:
+            if script("run") + " native" in step.get("run", ""):
+                step["if"] = "false"
+        with self.assertRaisesRegex(ValueError, "expected exactly one"):
+            audit(self.workflow, candidate)
+        candidate = copy.deepcopy(original)
         for step in candidate["jobs"]["rust-reference"]["steps"]:
             if "artifact_paths" in step:
-                step["artifact_paths"] = "compiler/target/ci/selfhost/*.json"
+                step["artifact_paths"] = "compiler/target/ci/*.json"
         with self.assertRaisesRegex(ValueError, "raw evidence"):
-            audit(candidate)
-        for step in candidate["jobs"]["rust-reference"]["steps"]:
-            if "actions/upload-artifact@" in step.get("uses", ""):
-                step.update({"if": "needs.plan.outputs.tier == 'core'",
-                             "artifact_paths": "compiler/target/ci/"})
-        with self.assertRaisesRegex(ValueError, "raw evidence"):
-            audit(candidate)
+            audit(self.workflow, candidate)
+        candidate = copy.deepcopy(original)
+        candidate["global"] += "\n  push:\n"
+        with self.assertRaisesRegex(ValueError, "manual-only"):
+            audit(self.workflow, candidate)
+
+    def test_retirement_gates_cannot_be_skipped_or_unbound(self):
+        for slug in ("spec-retirement", "semantic-retirement", "runtime-retirement", "target-retirement", "execution-retirement", "filesystem-retirement", "p0-native"):
+            with self.subTest(gate=slug):
+                self.broken("seed", script(slug.replace("-", "_") + "_receipt"),
+                            lambda step, _: step.update({"if": "false"}), "expected exactly one")
+        self.broken("seed", script("core_environment") + " after",
+                    lambda step, _: step.update(run=step["run"].replace("--retirement-evidence p0-native", "--wrong-evidence p0-native")),
+                    "retirement proof not bound")
 
     def test_expression_reader_fails_closed(self):
         with self.assertRaises(ValueError):

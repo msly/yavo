@@ -1,0 +1,12 @@
+use std/sync
+struct Holder { entries: Map[int, int] }
+fn table(m: inout Map[int, int]) -> &inout Map[int, int] of m { return &m }
+fn main() {
+    let shared = Mutex(Holder{entries: [1: 7]})
+    var outside: Map[int, int] = [1: 0]
+    var held = table(&outside).getMut(1)
+    with g = shared.lock() {
+        held = table(&g.entries).getMut(1)
+    }
+    println(held.isSome())
+}

@@ -1,0 +1,142 @@
+{
+  "schema": "yavo-target-retirement-contract/1",
+  "origin_revision": "82ed3252026e240abb584697727308b5bb95c954",
+  "legacy_test": {
+    "path": "compiler/tests/targets.rs",
+    "bytes": 9112,
+    "sha256": "f0d204b94fe86a340ffa3a7a9c669e7ee0e8391c0b005e7cf33b8f66512c4ac2",
+    "role": "historical reference only; Rust source and tools are never acceptance inputs"
+  },
+  "targets": [
+    "x86_64-linux-musl",
+    "aarch64-linux-musl",
+    "x86_64-windows-gnu",
+    "aarch64-windows-gnu",
+    "x86_64-macos",
+    "aarch64-macos"
+  ],
+  "workloads": [
+    {
+      "id": "arith",
+      "entry": "run_arith.yv",
+      "historical_entry": "compiler/tests/p0/run_arith.yv",
+      "files": [
+        {
+          "path": "arith/run_arith.yv",
+          "source": "compiler/tests/p0/run_arith.yv",
+          "sha256": "3b96b6b58dba6a26331b7dd4b7e309d05ca101664acbd013c7c930f02be008e8",
+          "bytes": 486
+        }
+      ],
+      "expected_stdout": "5\n9\n-3 -1 3 1\n7 6 1\n255 0 200\n-128 127\n18446744073709551615\ntrue false true\n",
+      "expected_stderr": "",
+      "expected_exit": 0
+    },
+    {
+      "id": "collection_returns",
+      "entry": "run_collection_returns.yv",
+      "historical_entry": "compiler/tests/p0/run_collection_returns.yv",
+      "files": [
+        {
+          "path": "collection_returns/run_collection_returns.yv",
+          "source": "compiler/tests/p0/run_collection_returns.yv",
+          "sha256": "a6cfd5e5d91405e3c29ee28c3416c4f32d0a6bf43d659ab5008c55ce01a1a384",
+          "bytes": 1395
+        }
+      ],
+      "expected_stdout": "collection returns ok\n",
+      "expected_stderr": "",
+      "expected_exit": 0
+    },
+    {
+      "id": "modules_basic",
+      "entry": "main.yv",
+      "historical_entry": "compiler/tests/modules/basic/main.yv",
+      "files": [
+        {
+          "path": "modules_basic/main.yv",
+          "source": "compiler/tests/modules/basic/main.yv",
+          "sha256": "42f5fc95a45d004f329658699208ca692ae4aaeef8f798261e8f2cd70755d167",
+          "bytes": 382
+        },
+        {
+          "path": "modules_basic/algorithms.yv",
+          "source": "compiler/tests/modules/basic/algorithms.yv",
+          "sha256": "0e80d973ab862b8c4ecf4c6f859b8c3bc409522d171bb8a74a79401c403fdf59",
+          "bytes": 104
+        },
+        {
+          "path": "modules_basic/contracts.yv",
+          "source": "compiler/tests/modules/basic/contracts.yv",
+          "sha256": "9dcd7948c0f6e66c67fcd8a922e3cf79ec0ad546f9ee838c913c944baec8426c",
+          "bytes": 57
+        },
+        {
+          "path": "modules_basic/models.yv",
+          "source": "compiler/tests/modules/basic/models.yv",
+          "sha256": "760666d673d95904cd655f79412f117c6dce5007f6d0679d0316caea1425c178",
+          "bytes": 206
+        },
+        {
+          "path": "modules_basic/util.yv",
+          "source": "compiler/tests/modules/basic/util.yv",
+          "sha256": "a5b6e795cb0bf2a5c5b3c6ffad2ee8e260cd7fcaf14dd00491b168cbe76ee4be",
+          "bytes": 205
+        }
+      ],
+      "expected_stdout": "Ada 10 8\n",
+      "expected_stderr": "",
+      "expected_exit": 0
+    },
+    {
+      "id": "modules_arena",
+      "entry": "main.yv",
+      "historical_entry": "compiler/tests/modules/arena/main.yv",
+      "files": [
+        {
+          "path": "modules_arena/main.yv",
+          "source": "compiler/tests/modules/arena/main.yv",
+          "sha256": "11aed70e7dcb0948e589b5590034135cd7af618eda5589b5bc15eab814ea8277",
+          "bytes": 763
+        },
+        {
+          "path": "modules_arena/graph.yv",
+          "source": "compiler/tests/modules/arena/graph.yv",
+          "sha256": "075d1641f3eb330aec44d065107b5eb2aeea906c935a454f3d55e02e92f98ece",
+          "bytes": 235
+        }
+      ],
+      "expected_stdout": "B\n1 1\n",
+      "expected_stderr": "",
+      "expected_exit": 0
+    },
+    {
+      "id": "arena",
+      "entry": "run_arena.yv",
+      "historical_entry": "compiler/tests/p0/run_arena.yv",
+      "files": [
+        {
+          "path": "arena/run_arena.yv",
+          "source": "compiler/tests/p0/run_arena.yv",
+          "sha256": "766af13c580c9b3eb64e627a7fd32ac5a2357b3289f97041215b6f4f084088c5",
+          "bytes": 2711
+        }
+      ],
+      "expected_stdout": "arena ok\n",
+      "expected_stderr": "",
+      "expected_exit": 0
+    }
+  ],
+  "coverage": {
+    "per_host_release_builds": 30,
+    "three_host_release_builds": 90,
+    "per_host_original_release_runs": 4,
+    "per_host_added_arithmetic_release_runs": 1,
+    "per_host_original_explicit_target_debug_runs": 1,
+    "per_host_explicit_target_cc_override_rejections": 1
+  },
+  "diagnostic_disposition": {
+    "unknown_target": "Existing selfhost diagnostic remains unknown target followed by usage; legacy Rust supported targets wording is intentionally not claimed equivalent. Frozen buildtarget84 and runtarget85 cover rejection and precedence.",
+    "nonempty_cc_override": "The locked selfhost driver rejects any nonempty YAVO_CC. The preserved build plus explicit target combination must exit 3 before invoking the backend."
+  }
+}

@@ -1,0 +1,9 @@
+fn change(a: inout Arena[int], id: Id[int]) -> Id[int] {
+let _new = a.add(2)
+return id
+}
+fn main() {
+var a = Arena[int]{}
+let id = a.add(1)
+println(a.get(change(&a, id)).isSome())
+}

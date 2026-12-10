@@ -16,6 +16,7 @@ if os.name == "posix":
 
 import selfhost_driver as driver
 import selfhost_fix_snapshot as snapshot
+import csv_support as support
 
 
 def require(ok, message):
@@ -63,7 +64,148 @@ def replay(source, proposals):
     return result
 
 
-def suite(binary, label, root, receipt, save, fixture, active):
+COMPLEX_RECEIVER_SOURCE = b'''
+fn pick(v: inout Vec[Vec[int]]) -> &inout Vec[int] of v {
+    println("receiver")
+    return &v[0]
+}
+fn argument(v: Vec[Vec[int]]) -> int {
+    println("argument")
+    return v.len()
+}
+fn main() {
+    var v: Vec[Vec[int]] = [[1]]
+    pick(&v).push(argument(v))
+    println(v[0].len())
+}
+'''
+
+
+def complex_receiver_evidence(binary, label, evidence_dir):
+    """Replay the original published candidate and execute its explicit order change."""
+    evidence_dir.mkdir(parents=True, exist_ok=True)
+    directory = Path(tempfile.mkdtemp(prefix="complex-receiver-", dir=evidence_dir)).resolve()
+    source = directory / "original.yv"
+    source.write_bytes(COMPLEX_RECEIVER_SOURCE)
+    commands = []
+
+    def execute(name, args, env, code, stdout=None):
+        record, out, err = support.execute(args, directory / name, directory, os.environ, env, 300)
+        commands.append({"id": name, "command": record})
+        require(record["exit_code"] == code and not record["timed_out"] and record["launch_error"] is None
+                and err == b"" and (stdout is None or out == stdout), "complex receiver " + name)
+        return out
+
+    offline = {"PATH": str(directory / "no-tools"), "YAVO_HOME": str(directory / "no-home")}
+    check = json.loads(execute("check-original", [binary, "check", source, "--json"], offline, 1), object_pairs_hook=unique)
+    require(check["error_count"] == 1 and check["diagnostics"][0]["code"] == "E0403"
+            and any(f["id"] == "hoist-argument" for f in check["diagnostics"][0]["fixes"]),
+            "complex receiver must report exactly one borrow conflict with the candidate")
+    report = json.loads(execute("fix-original", [binary, "fix", source, "--json"], offline, 1), object_pairs_hook=unique)
+    require(report["changed"] is False and report["would_change"] is False and report["automatic"] == []
+            and report["applied"] == [] and source.read_bytes() == COMPLEX_RECEIVER_SOURCE,
+            "candidate-only fix changed the original")
+    candidates = [c for c in report["candidates"] if c["id"] == "hoist-argument"]
+    require(len(candidates) == 1 and candidates[0]["applicability"] == "candidate"
+            and candidates[0]["recheck"] == "passed", "missing checked hoist candidate")
+    edited = replay(COMPLEX_RECEIVER_SOURCE, candidates)
+    trial = directory / "independent-candidate.yv"
+    trial.write_bytes(edited)
+    check = json.loads(execute("check-candidate", [binary, "check", trial, "--json"], offline, 0), object_pairs_hook=unique)
+    require(check["error_count"] == 0 and trial.read_bytes() == edited, "published candidate does not recheck")
+    builds = []
+    for mode in ("debug", "release"):
+        target = directory / mode
+        target.mkdir()
+        executable = target / ("program" + driver.EXE)
+        emitted = target / "program.c"
+        env = {"YAVO_ALLOC_CHECK": "1", "YAVO_NO_CACHE": "1", "YAVO_NO_PCH": "1", "YAVO_CC": "",
+               "ZIG_GLOBAL_CACHE_DIR": str(directory / "empty-caches/global"),
+               "ZIG_LOCAL_CACHE_DIR": str(directory / "empty-caches/local")}
+        args = [binary, "build", trial, "--emit-c", emitted, "-o", executable]
+        if mode == "release":
+            args.append("--release")
+        execute("build-" + mode, args, env, 0, b"")
+        execute("run-" + mode, [executable], {"YAVO_ALLOC_CHECK": "1"}, 0, b"argument\nreceiver\n2\n")
+        builds.append({"mode": mode, "c": support.identity(emitted), "executable": support.identity(executable)})
+    require(source.read_bytes() == COMPLEX_RECEIVER_SOURCE and trial.read_bytes() == edited, "execution changed source bytes")
+    return {"producer": label, "origin_revision": "82ed3252026e240abb584697727308b5bb95c954",
+            "origin_file": "compiler/tests/mutref_returns.rs",
+            "origin_file_sha256": "d2435939078b9cc79efcfc2f4b29b6a9fbf45d14d36d2609f52d822658cf7618",
+            "origin_test": "complex_receiver_fix_remains_candidate_only_and_changes_order_explicitly",
+            "source": support.identity(source), "candidate": support.identity(trial), "commands": commands,
+            "builds": builds, "stdout_hex": b"argument\nreceiver\n2\n".hex(), "alloc_check": True}
+
+
+def original_fix_edges(binary, label, evidence_dir, effectful_source):
+    """Retain the three original fix.rs controls whose assertions include execution or spans."""
+    original = {
+        "control-flow": b'fn main() {\n    var v: Vec[int] = [1]\n    if false {\n        v.push(v.len())\n    }\n    while v.len() < 4 {\n        v.push(v.len())\n    }\n    println(v.len())\n}\n',
+        "side-effecting-argument": b'fn read(v: Vec[int]) -> int {\n    println("read")\n    return v.len()\n}\nfn main() {\n    var v: Vec[int] = [1, 2]\n    v.push(read(v))\n}\n',
+        "conditional-argument": b'fn main() {\n    var v: Vec[int] = [1, 2]\n    let n: ?int = 1\n    v.push(n ?? v.len())\n}\n',
+        "unsupported-receiver": effectful_source.encode(),
+        "diagnostic-span": b'fn main() {\n    var v: Vec[int] = [1]\n    v.push(v.pop() ?? 0)\n}\n',
+    }
+    evidence_dir.mkdir(parents=True, exist_ok=True)
+    directory = Path(tempfile.mkdtemp(prefix="original-fix-edges-", dir=evidence_dir)).resolve()
+    commands, sources, artifacts = [], {}, []
+    offline = {"PATH": str(directory / "no-tools"), "YAVO_HOME": str(directory / "no-home")}
+
+    def execute(name, args, env, codes, stdout=None):
+        row, out, err = support.execute(args, directory / "commands" / name, directory, os.environ, env, 300)
+        commands.append({"id": name, "command": row})
+        require(row["exit_code"] in codes and row["timed_out"] is False and row["launch_error"] is None
+                and err == b"" and (stdout is None or out == stdout), "original fix edge " + name)
+        return out
+
+    for name, data in original.items():
+        source = directory / (name + ".yv")
+        source.write_bytes(data)
+        sources[name] = support.identity(source)
+        operation = "check" if name == "diagnostic-span" else "fix"
+        report = json.loads(execute(name, [binary, operation, source, "--json"], offline,
+                                   [1] if name == "diagnostic-span" else [0, 1]), object_pairs_hook=unique)
+        require(source.read_bytes() == data, name + " changed original bytes")
+        if operation == "fix":
+            require(report["automatic"] == [] and report["applied"] == [] and report["changed"] is False,
+                    name + " unexpectedly hoisted an expression")
+            if name == "control-flow":
+                require(commands[-1]["command"]["exit_code"] == 0, "valid receiver reads rejected")
+        else:
+            require(report["schema"] == "yavo-diagnostics/p0", "original diagnostic schema")
+            errors = [d for d in report["diagnostics"] if d["code"] == "E0403"]
+            require(len(errors) == 1 and errors[0]["line"] == 3 and isinstance(errors[0]["primary"], dict),
+                    "original actionable diagnostic location")
+            fixes = errors[0]["fixes"]
+            require(len(fixes) == 1 and fixes[0]["id"] == "hoist-argument"
+                    and fixes[0]["applicability"] == "candidate" and fixes[0]["recheck"] == "passed",
+                    "original diagnostic must expose exactly one checked candidate")
+            replay(data, fixes)
+    for mode in ("debug", "release"):
+        target = directory / mode
+        target.mkdir()
+        executable, emitted = target / ("program" + driver.EXE), target / "program.c"
+        env = {"YAVO_ALLOC_CHECK": "1", "YAVO_NO_CACHE": "1", "YAVO_NO_PCH": "1", "YAVO_CC": "",
+               "ZIG_GLOBAL_CACHE_DIR": str(directory / "empty-caches/global"),
+               "ZIG_LOCAL_CACHE_DIR": str(directory / "empty-caches/local")}
+        args = [binary, "build", directory / "control-flow.yv", "--emit-c", emitted, "-o", executable]
+        if mode == "release":
+            args.append("--release")
+        execute("build-" + mode, args, env, [0], b"")
+        execute("run-" + mode, [executable], {"YAVO_ALLOC_CHECK": "1"}, [0], b"4\n")
+        artifacts.append({"mode": mode, "c": support.identity(emitted), "executable": support.identity(executable)})
+    require(all((directory / (name + ".yv")).read_bytes() == data for name, data in original.items()),
+            "original fix sources changed during execution")
+    return {"producer": label, "origin_revision": "82ed3252026e240abb584697727308b5bb95c954",
+            "origin_file": "compiler/tests/fix.rs", "origin_file_sha256": "241ff004287b81f6a5480dad3512e510e09ad648b77e25819f1dbf5315fae335",
+            "origin_tests": ["receiver_reads_in_arguments_compile_without_splitting",
+                "side_effecting_conditional_and_unsupported_receivers_are_never_automatically_hoisted",
+                "check_json_exposes_actionable_fixes_without_writing_the_source"],
+            "sources": sources, "commands": commands, "artifacts": artifacts,
+            "additional_control": "Release and ALLOC_CHECK strengthen the original Debug stdout assertion"}
+
+
+def suite(binary, label, root, receipt, save, fixture, active, evidence_dir):
     app = root / "source file.yv"
     trial = root / "independent trial.yv"
     # fix/check must work offline, even if no external compiler is installed.
@@ -92,7 +234,7 @@ def suite(binary, label, root, receipt, save, fixture, active):
         print(f"{label}/{name}: passed", flush=True)
 
     def single(name, source, expected=None, autos=(), candidates=(), *, error=False, blocked=False,
-               candidate_edits=None, check_trace=None):
+               candidate_edits=None, check_trace=None, exact_error_codes=None):
         start_case(name)
         source = source.encode()
         expected = source if expected is None else expected.encode()
@@ -118,6 +260,9 @@ def suite(binary, label, root, receipt, save, fixture, active):
         require(dry["original_diagnostics"] == dry["diagnostics"] and
                 dry["error_count"] == sum(d["severity"] == "ERROR" for d in dry["diagnostics"]) and
                 dry["warning_count"] == sum(d["severity"] == "WARN" for d in dry["diagnostics"]), name + " diagnostic counts")
+        if exact_error_codes is not None:
+            require([d["code"] for d in dry["diagnostics"] if d["severity"] == "ERROR"] == exact_error_codes,
+                    name + " exact original error multiplicity")
         require(replay(source, dry["automatic"]) == expected, name + " automatic edit replay")
         if published:
             checked = payload(invoke("check", app.name, "--json"), dry_exit)
@@ -168,16 +313,47 @@ def suite(binary, label, root, receipt, save, fixture, active):
     trace = b"fallback\ndrop error\n7\nbody\ndrop local\n"
     def run_resource(phase):
         active["phase"] = phase
-        outcome = subprocess.run([binary, "run", app.name], cwd=root, stdin=subprocess.DEVNULL,
-                                 capture_output=True, timeout=180)
-        require(outcome.returncode == 0 and outcome.stdout.splitlines() == trace.splitlines(),
-                "resource destruction trace: " + repr((outcome.stdout, outcome.stderr[:450])))
+        evidence_dir.mkdir(parents=True, exist_ok=True)
+        for release in (False, True):
+            mode = "release" if release else "debug"
+            directory = Path(tempfile.mkdtemp(prefix=phase + "-" + mode + "-", dir=evidence_dir))
+            source, emitted = directory / "original.yv", directory / "program.c"
+            source.write_bytes(app.read_bytes())
+            executable = directory / ("program" + driver.EXE)
+            env = {"YAVO_ALLOC_CHECK": "1", "YAVO_NO_CACHE": "1", "YAVO_NO_PCH": "1", "YAVO_CC": ""}
+            env.update(ZIG_GLOBAL_CACHE_DIR=str(directory / "empty-caches/global"),
+                       ZIG_LOCAL_CACHE_DIR=str(directory / "empty-caches/local"))
+            argv = [binary, "build", source, "-o", executable, "--emit-c", emitted]
+            if release:
+                argv.append("--release")
+            built, out, err = support.execute(argv, directory / "build", directory, os.environ, env, 300)
+            require(built["exit_code"] == 0 and not built["timed_out"] and built["launch_error"] is None,
+                    "resource " + phase + "/" + mode + " build: " + repr((out, err[:450])))
+            ran, out, err = support.execute([executable], directory / "run", directory, os.environ, env, 30)
+            require(ran["exit_code"] == 0 and not ran["timed_out"] and ran["launch_error"] is None
+                    and out == trace and err == b"", "resource " + phase + "/" + mode + " exact destruction trace")
+            require(source.read_bytes() == app.read_bytes(), "resource trace modified source")
+            receipt.setdefault("resource_trace", []).append({
+                "producer": label, "phase": phase, "mode": mode, "source": support.identity(source),
+                "generated_c": support.identity(emitted), "binary": support.identity(executable),
+                "build": built, "run": ran, "expected_stdout": trace.decode(), "expected_stderr": "",
+                "allocation_check": True})
+            save()
     single("catch-and-drop-lifetimes", src, src.replace("let unused", "let _unused").replace("catch failure", "catch _failure"),
            ["rename-unused", "rename-unused"], check_trace=run_resource)
     src = "fn keep(_n: int) { let _x = 1 }\nfn main() { let x = 2\n keep(1) }\n"
     single("function-local-fresh-name", src, src.replace("let x", "let _x"), ["rename-unused"])
+    src = "fn _count() -> int { return 7 }\nfn main() {\n    let count = 1\n    println(_count())\n}\n"
+    single("fresh-name-does-not-shadow-call", src, src.replace("let count", "let _count2"), ["rename-unused"])
+    src = 'fn literal(static: str) -> str of static {\n    return "x"\n}\nfn main() {\n    println(literal("arg"))\n}\n'
+    single("static-parameter-preserves-return-contract", src,
+           src.replace("literal(static:", "literal(_static:"), ["rename-unused"])
+    single("compound-write-and-interpolation-reads", 'fn main() {\n    var count = 0\n    count = 3\n    count += 4\n'
+           '    let message = "ok"\n    println("${message}")\n}\n')
     src = 'use std/{io, math, os} // grouped\nfn main() { println(math.sqrt(9.0)) }\n'
     single("remove-grouped-imports", src, src.replace("io, math, os", "math"), ["remove-unused-import"])
+    src = 'use std/math // keep the comment\nfn main() {\n    println("math.sqrt(9.0) // text")\n}\n'
+    single("import-removal-preserves-comment-and-string", src, src.replace("use std/math", ""), ["remove-unused-import"])
     src = '// 中文\r\nfn main() {\r\n println(math.sqrt(9.0))\r\n}\r\n'
     single("add-import-crlf", src, "use std/math\r\n" + src, ["add-import"], error=True)
     src = 'fn main() { println(math.sqrt(9.0))\n println(os.args().len()) }\n'
@@ -189,6 +365,33 @@ def suite(binary, label, root, receipt, save, fixture, active):
     single("group-wide-recheck", src, expected, ["rename-unused", "add-import", "remove-unused-import"], error=True)
     src = 'use std/math\npub fn rooted[T](_x: T) -> int {\n println("sqrt=${math.sqrt(4.0)}")\n return 2\n}\nfn main() { println("ok") }\n'
     single("import-in-uninstantiated-generic", src)
+    generics = [
+        ("math", "direct", "pub fn rooted[T](_value: T) -> f64 {\n    return math.sqrt(4.0)\n}\n"),
+        ("sync", "type", 'pub fn rooted[T](_value: T) -> int {\n    let shared: Arc[String] = Arc("x".toString())\n    return shared.len()\n}\n'),
+        ("math", "interpolation", 'pub fn rooted[T](_value: T) -> int {\n    println("sqrt=${math.sqrt(4.0)}")\n    return 2\n}\n'),
+    ]
+    for module, kind, body in generics:
+        src = "use std/" + module + "\n" + body + 'fn main() {\n    println("ok")\n}\n'
+        name = "generic-import-later-instantiation-" + kind
+        app.write_bytes(src.encode())
+        checked = payload(invoke("check", app.name, "--json"), 0)
+        # The Rust test's W0003 setup premise is historical. The accepted fix89
+        # rule protects every syntactic use, including an uninstantiated body;
+        # retain that repair contract and the later-instantiation assertion.
+        receipt.setdefault("historical_diagnostic_dispositions", []).append({
+            "producer": label, "case": name, "source_sha256": sha(src.encode()),
+            "origin_revision": "82ed3252026e240abb584697727308b5bb95c954",
+            "historical_test": "compiler/tests/fix.rs::imports_used_only_by_uninstantiated_generics_survive_fix_and_later_instantiation",
+            "historical_warning_premise": "W0003", "current_diagnostic_codes": [d["code"] for d in checked["diagnostics"]],
+            "accepted_rule": "fix89 import-in-uninstantiated-generic; fix_imports.removeGroup requires no syntactic reference",
+            "retained_assertions": ["fix preserves source and import", "no automatic/applied edits", "later instantiation checks successfully"]})
+        single(name, src)
+        start_case(name + "-instantiated")
+        instantiated = src.replace('println("ok")', "println(rooted(1))").encode()
+        app.write_bytes(instantiated)
+        payload(invoke("check", app.name, "--json"), 0)
+        require(app.read_bytes() == instantiated, name + " instantiated check modified source")
+        log()
     generic = "fn f[T](x: T, y: T) -> T { let unused = 1\n return x }\n"
     single("unused-generic-body", generic + "fn main() {}\n")
     src = generic + "fn main() { println(f(1, 3)) }\n"
@@ -206,7 +409,14 @@ def suite(binary, label, root, receipt, save, fixture, active):
     shadow = "fn take(s: &String) -> String { return s.clone() }\n"
     single("shadowed-take", src.replace("fn main()", shadow + "fn main()"), candidates=["borrow", "clone"], error=True)
     single("candidate-recheck-other-error", src.replace("keep(b.name)", "keep(b.name)\n    missing()"), error=True)
-    single("effectful-receiver", fixture("T-V3"), candidates=["hoist-argument"], error=True)
+    single("effectful-receiver", fixture("T-V3"), candidates=["hoist-argument"], error=True,
+           exact_error_codes=["E0403"])
+    start_case("original-complex-candidate-execution-order")
+    receipt.setdefault("complex_receiver_trace", []).append(complex_receiver_evidence(binary, label, evidence_dir))
+    log()
+    start_case("original-fix-control-flow-arguments-and-span")
+    receipt.setdefault("original_fix_edges", []).append(original_fix_edges(binary, label, evidence_dir, fixture("T-V3")))
+    log()
 
     start_case("invalid-utf8")
     bad = b'fn main() {}\n\xff\x00'
@@ -310,6 +520,8 @@ def main():
 
     active = {"phase": "bind-inputs"}
     try:
+        for path in (Path(__file__), Path(support.__file__), driver.ROOT / "tools/ci/windows_support.py"):
+            driver.bind(bound, path)
         if args.candidate:
             producers = [("candidate", args.candidate.resolve())]
         else:
@@ -326,7 +538,8 @@ def main():
                     snapshot.suite(binary, Path(tmp).resolve())
                 receipt.setdefault("checked_replacement", []).append(label)
             with tempfile.TemporaryDirectory(prefix="yavo-fix-") as temp:
-                suite(binary, label, Path(temp).resolve(), receipt, save, fixture, active)
+                suite(binary, label, Path(temp).resolve(), receipt, save, fixture, active,
+                      args.output.resolve() / "resource-evidence" / label)
         active = {"phase": "recheck-inputs"}
         require(all(driver.digest(path) == value for path, value in bound.items()), "bound inputs changed during acceptance")
         receipt["status"] = "preliminary_passed" if args.candidate else "passed"

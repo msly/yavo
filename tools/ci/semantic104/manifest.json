@@ -1,0 +1,3300 @@
+{
+  "schema": "yavo-semantic-retirement-inputs/1",
+  "source_commit": "82ed3252026e240abb584697727308b5bb95c954",
+  "candidate_output_used": false,
+  "originals": {
+    "selfhost_blockers": {
+      "origin": "compiler/tests/selfhost_blockers.rs",
+      "file": "originals/selfhost_blockers.txt",
+      "bytes": 5373,
+      "sha256": "4d0ed2dbf658f56c0664e4d65754078371321029dc8cfb3125274fa605cb76c3",
+      "tests": [
+        "user_panic_function_does_not_supply_a_missing_return",
+        "local_and_parameter_shadowing_do_not_create_exits",
+        "shadowed_panic_cannot_end_a_catch_or_match_value_block",
+        "a_returning_panic_keeps_moved_values_in_branch_merges",
+        "builtin_panic_and_os_exit_still_terminate_all_supported_contexts",
+        "later_local_declarations_do_not_change_an_earlier_builtin_call",
+        "typed_empty_vectors_follow_the_builtin_constructor_contract"
+      ],
+      "selected_tests": [
+        "user_panic_function_does_not_supply_a_missing_return",
+        "local_and_parameter_shadowing_do_not_create_exits",
+        "shadowed_panic_cannot_end_a_catch_or_match_value_block",
+        "a_returning_panic_keeps_moved_values_in_branch_merges",
+        "builtin_panic_and_os_exit_still_terminate_all_supported_contexts",
+        "later_local_declarations_do_not_change_an_earlier_builtin_call",
+        "typed_empty_vectors_follow_the_builtin_constructor_contract"
+      ]
+    },
+    "borrow_provenance": {
+      "origin": "compiler/tests/borrow_provenance.rs",
+      "file": "originals/borrow_provenance.txt",
+      "bytes": 21069,
+      "sha256": "6045a7a31cb524496aeb3ceeab2fb8a0f985ed66620d92002789fbd8725c39a9",
+      "tests": [
+        "local_or_temporary_views_cannot_escape_any_supported_control_flow_form",
+        "nested_borrow_carrying_values_and_wrong_parameters_retain_all_sources",
+        "supported_parameter_aliases_and_owned_results_execute_without_false_rejections",
+        "unreachable_or_diverging_arms_do_not_invent_result_origins",
+        "branch_cleanup_rejects_expired_views_even_for_immediate_consumers",
+        "mutating_builtins_keep_previous_value_sources",
+        "syntax_and_storage_boundaries_are_not_counted_as_borrow_escape_checks",
+        "by_value_parameter_slots_cannot_escape_through_names_carriers_or_calls",
+        "caller_places_heap_contents_and_statement_local_addresses_remain_valid"
+      ],
+      "selected_tests": [
+        "local_or_temporary_views_cannot_escape_any_supported_control_flow_form",
+        "nested_borrow_carrying_values_and_wrong_parameters_retain_all_sources",
+        "supported_parameter_aliases_and_owned_results_execute_without_false_rejections",
+        "unreachable_or_diverging_arms_do_not_invent_result_origins",
+        "branch_cleanup_rejects_expired_views_even_for_immediate_consumers",
+        "mutating_builtins_keep_previous_value_sources",
+        "syntax_and_storage_boundaries_are_not_counted_as_borrow_escape_checks",
+        "by_value_parameter_slots_cannot_escape_through_names_carriers_or_calls",
+        "caller_places_heap_contents_and_statement_local_addresses_remain_valid"
+      ]
+    },
+    "generic_instances": {
+      "origin": "compiler/tests/generic_instances.rs",
+      "file": "originals/generic_instances.txt",
+      "bytes": 8376,
+      "sha256": "04a045eac8eb6fff0142e892a0152f6ece05fd3b8fc051d0221bca1b33a3a7e5",
+      "tests": [
+        "late_inline_cycles_are_rejected_in_signatures_and_bodies",
+        "early_layout_and_same_key_function_recursion_keep_their_contracts",
+        "finite_nested_owned_instances_and_pointer_recursion_execute",
+        "late_recursive_owned_instances_match_early_move_and_copy_rules",
+        "recursive_argument_bounds_wait_for_completed_properties_and_report_once",
+        "recursive_owned_late_layouts_preserve_synthetic_enums_and_cleanup"
+      ],
+      "selected_tests": [
+        "late_inline_cycles_are_rejected_in_signatures_and_bodies",
+        "early_layout_and_same_key_function_recursion_keep_their_contracts",
+        "finite_nested_owned_instances_and_pointer_recursion_execute",
+        "late_recursive_owned_instances_match_early_move_and_copy_rules",
+        "recursive_argument_bounds_wait_for_completed_properties_and_report_once",
+        "recursive_owned_late_layouts_preserve_synthetic_enums_and_cleanup"
+      ]
+    },
+    "index_assignment": {
+      "origin": "compiler/tests/index_assignment.rs",
+      "file": "originals/index_assignment.txt",
+      "bytes": 6081,
+      "sha256": "3ba9384ab845b876a22782d410d3a9d4085ff7deacdc781c4b39dbddfd851d70",
+      "tests": [
+        "moving_the_assignment_value_precedes_all_target_uses",
+        "assignment_views_survive_target_evaluation",
+        "coercions_and_borrowed_descriptors_are_kept_without_extra_moves",
+        "target_signatures_and_indices_run_once_after_the_value",
+        "generic_target_preparation_preserves_definition_diagnostics",
+        "match_bound_reference_targets_keep_their_contextual_type"
+      ],
+      "selected_tests": [
+        "moving_the_assignment_value_precedes_all_target_uses",
+        "assignment_views_survive_target_evaluation",
+        "coercions_and_borrowed_descriptors_are_kept_without_extra_moves",
+        "target_signatures_and_indices_run_once_after_the_value",
+        "generic_target_preparation_preserves_definition_diagnostics",
+        "match_bound_reference_targets_keep_their_contextual_type"
+      ]
+    },
+    "mutref_returns": {
+      "origin": "compiler/tests/mutref_returns.rs",
+      "file": "originals/mutref_returns.txt",
+      "bytes": 9030,
+      "sha256": "d2435939078b9cc79efcfc2f4b29b6a9fbf45d14d36d2609f52d822658cf7618",
+      "tests": [
+        "returned_references_support_index_fields_forwarding_moves_and_rebinding",
+        "complex_receiver_runs_once_before_argument_and_owned_results_drop",
+        "returned_map_receiver_borrows_the_map_instead_of_the_hidden_descriptor",
+        "return_and_alias_violations_are_rejected_semantically",
+        "complex_receiver_fix_remains_candidate_only_and_changes_order_explicitly",
+        "frozen_complex_receiver_case_reports_one_conflict"
+      ],
+      "selected_tests": [
+        "returned_references_support_index_fields_forwarding_moves_and_rebinding",
+        "complex_receiver_runs_once_before_argument_and_owned_results_drop",
+        "returned_map_receiver_borrows_the_map_instead_of_the_hidden_descriptor",
+        "return_and_alias_violations_are_rejected_semantically",
+        "frozen_complex_receiver_case_reports_one_conflict"
+      ]
+    },
+    "arena": {
+      "origin": "compiler/tests/arena.rs",
+      "file": "originals/arena.txt",
+      "bytes": 12910,
+      "sha256": "25b9ea9e7750622d3df0592e6649fba7e83ecdacdc95c80e8795969676094956",
+      "tests": [
+        "arena_views_keep_external_sources_and_mutable_receivers_keep_real_owners",
+        "arena_rejects_alias_escape_bad_payload_and_resource_operations",
+        "guard_default_parameters_cannot_gain_exclusive_arena_or_vec_access",
+        "foreign_ids_panic_for_all_queries_in_both_modes",
+        "arena_runtime_identity_generation_bounds_and_thread_uniqueness",
+        "arena_allocation_effects_include_element_destructors"
+      ],
+      "selected_tests": [
+        "arena_views_keep_external_sources_and_mutable_receivers_keep_real_owners",
+        "arena_rejects_alias_escape_bad_payload_and_resource_operations",
+        "guard_default_parameters_cannot_gain_exclusive_arena_or_vec_access"
+      ]
+    }
+  },
+  "external": {
+    "frozen_complex_receiver": {
+      "origin": "yavo-tests/fix/T-V3.yv",
+      "file": "external/frozen_complex_receiver.yv",
+      "bytes": 393,
+      "sha256": "04ae26125ef5696ec67e944cf9f3bb4cde74a44369a35659264af1b53245cb53"
+    },
+    "arena_sync": {
+      "origin": "compiler/tests/p0/run_arena_sync.yv",
+      "file": "external/arena_sync.yv",
+      "bytes": 1923,
+      "sha256": "a9e6194c8877ed280c15a6ff7eaf892f17e6282dcc4398446d110d8e01733756"
+    }
+  },
+  "cases": [
+    {
+      "id": "blockers-01",
+      "suite": "selfhost_blockers",
+      "test": "user_panic_function_does_not_supply_a_missing_return",
+      "derivation": "literal",
+      "file": "sources/blockers-01.yv",
+      "kind": "check",
+      "bytes": 97,
+      "sha256": "b6e8815af66a4b8bd4a6ea06b3e5c29a4229ea9f1a7e06d1e9724841339cce71",
+      "expected": {
+        "exit": 1,
+        "errors_contains": [
+          "E0013"
+        ]
+      }
+    },
+    {
+      "id": "blockers-02",
+      "suite": "selfhost_blockers",
+      "test": "user_panic_function_does_not_supply_a_missing_return",
+      "derivation": "literal",
+      "file": "sources/blockers-02.yv",
+      "kind": "check",
+      "bytes": 96,
+      "sha256": "0e8ea449b2cbaa5c7d25de47f164421e6e3acd038abc8668612f6b7798c692ff",
+      "expected": {
+        "exit": 1,
+        "errors_contains": [
+          "E0013"
+        ]
+      }
+    },
+    {
+      "id": "blockers-03",
+      "suite": "selfhost_blockers",
+      "test": "local_and_parameter_shadowing_do_not_create_exits",
+      "derivation": "literal",
+      "file": "sources/blockers-03.yv",
+      "kind": "check",
+      "bytes": 68,
+      "sha256": "230e23b9a0fc67d3d9e6dcd11c3e493616735b1f3b8ba5028e548963debc3208",
+      "expected": {
+        "exit": 1,
+        "errors_contains": [
+          "E0001",
+          "E0013"
+        ]
+      },
+      "disposition": {
+        "kind": "first-error-diagnostic-contract",
+        "scope": "Only the original local/parameter panic-shadowing programs; preserve both original error assertions above.",
+        "expected": {
+          "exit": 1,
+          "error_count": 1,
+          "errors_exact": [
+            "E0001"
+          ],
+          "first_diagnostic_code": "E0001"
+        }
+      }
+    },
+    {
+      "id": "blockers-04",
+      "suite": "selfhost_blockers",
+      "test": "local_and_parameter_shadowing_do_not_create_exits",
+      "derivation": "literal",
+      "file": "sources/blockers-04.yv",
+      "kind": "check",
+      "bytes": 56,
+      "sha256": "5dbe6858bbd9b687c0f715637a770fbb9ee8319ad187d88b139fbfcc2a9ad273",
+      "expected": {
+        "exit": 1,
+        "errors_contains": [
+          "E0001",
+          "E0013"
+        ]
+      },
+      "disposition": {
+        "kind": "first-error-diagnostic-contract",
+        "scope": "Only the original local/parameter panic-shadowing programs; preserve both original error assertions above.",
+        "expected": {
+          "exit": 1,
+          "error_count": 1,
+          "errors_exact": [
+            "E0001"
+          ],
+          "first_diagnostic_code": "E0001"
+        }
+      }
+    },
+    {
+      "id": "blockers-05",
+      "suite": "selfhost_blockers",
+      "test": "local_and_parameter_shadowing_do_not_create_exits",
+      "derivation": "literal",
+      "file": "sources/blockers-05.yv",
+      "kind": "check",
+      "bytes": 124,
+      "sha256": "682bf38be256f8dd26bfe114cb8d39734e650f4051c67089dab0962339343668",
+      "expected": {
+        "exit": 1,
+        "errors_contains": [
+          "E0013"
+        ]
+      }
+    },
+    {
+      "id": "blockers-06",
+      "suite": "selfhost_blockers",
+      "test": "shadowed_panic_cannot_end_a_catch_or_match_value_block",
+      "derivation": "literal",
+      "file": "sources/blockers-06.yv",
+      "kind": "check",
+      "bytes": 132,
+      "sha256": "6dc28842a654830df2d5d347dd714a7d845091b17069c76b1be10ca2c87da81f",
+      "expected": {
+        "exit": 1,
+        "errors_contains": [
+          "E0601"
+        ]
+      }
+    },
+    {
+      "id": "blockers-07",
+      "suite": "selfhost_blockers",
+      "test": "shadowed_panic_cannot_end_a_catch_or_match_value_block",
+      "derivation": "literal",
+      "file": "sources/blockers-07.yv",
+      "kind": "check",
+      "bytes": 156,
+      "sha256": "6370c0ebc8b93c9ef8430c93614fba6b5e52878caabc68012447c4a2c5f11ebf",
+      "expected": {
+        "exit": 1,
+        "errors_contains": [
+          "E0001"
+        ]
+      }
+    },
+    {
+      "id": "blockers-08",
+      "suite": "selfhost_blockers",
+      "test": "a_returning_panic_keeps_moved_values_in_branch_merges",
+      "derivation": "original branch loop: if flag {\n consume(s)\n panic()\n}",
+      "file": "sources/blockers-08.yv",
+      "kind": "check",
+      "bytes": 186,
+      "sha256": "d6b1db5400dd30bffb5f673b82f1d9802194aed01ad11139aa43d3ef4ace2e94",
+      "expected": {
+        "exit": 1,
+        "errors_contains": [
+          "E0402"
+        ]
+      }
+    },
+    {
+      "id": "blockers-09",
+      "suite": "selfhost_blockers",
+      "test": "a_returning_panic_keeps_moved_values_in_branch_merges",
+      "derivation": "original branch loop: if let _n = value {\n consume(s)\n panic()\n}",
+      "file": "sources/blockers-09.yv",
+      "kind": "check",
+      "bytes": 196,
+      "sha256": "e52a1b65a0155634c81fd062330d1bc7b2d8ec72f295b1fc98e55d9a1976edaf",
+      "expected": {
+        "exit": 1,
+        "errors_contains": [
+          "E0402"
+        ]
+      }
+    },
+    {
+      "id": "blockers-10",
+      "suite": "selfhost_blockers",
+      "test": "a_returning_panic_keeps_moved_values_in_branch_merges",
+      "derivation": "original branch loop: match value {\n some(_n) => {\n consume(s)\n panic()\n}\n none => {}\n}",
+      "file": "sources/blockers-10.yv",
+      "kind": "check",
+      "bytes": 219,
+      "sha256": "8648c18269facd5a3bc71b4f1e4ecf4fbf7e1051df361738c5ddaf74d76bf08d",
+      "expected": {
+        "exit": 1,
+        "errors_contains": [
+          "E0402"
+        ]
+      }
+    },
+    {
+      "id": "blockers-11",
+      "suite": "selfhost_blockers",
+      "test": "builtin_panic_and_os_exit_still_terminate_all_supported_contexts",
+      "derivation": "literal",
+      "file": "sources/blockers-11.yv",
+      "kind": "check",
+      "bytes": 982,
+      "sha256": "976229c529311c2079c05b73017d126e2f65cfdf8b16ae06785d6466c0cb60fc",
+      "expected": {
+        "exit": 0,
+        "errors_exact": []
+      }
+    },
+    {
+      "id": "blockers-12",
+      "suite": "selfhost_blockers",
+      "test": "later_local_declarations_do_not_change_an_earlier_builtin_call",
+      "derivation": "literal",
+      "file": "sources/blockers-12.yv",
+      "kind": "check",
+      "bytes": 90,
+      "sha256": "97fd17507e62221561a7879bd7186a7c9f1134de75f985d6733e52f0d2b3ff19",
+      "expected": {
+        "exit": 0,
+        "errors_exact": []
+      }
+    },
+    {
+      "id": "blockers-13",
+      "suite": "selfhost_blockers",
+      "test": "typed_empty_vectors_follow_the_builtin_constructor_contract",
+      "derivation": "literal",
+      "file": "sources/blockers-13.yv",
+      "kind": "check",
+      "bytes": 589,
+      "sha256": "3d279bd216016a44ab40d2812c5b88d66fd4c883f0d325cb7099bcbc88e446d9",
+      "expected": {
+        "exit": 0,
+        "errors_exact": []
+      }
+    },
+    {
+      "id": "blockers-14",
+      "suite": "selfhost_blockers",
+      "test": "typed_empty_vectors_follow_the_builtin_constructor_contract",
+      "derivation": "literal",
+      "file": "sources/blockers-14.yv",
+      "kind": "check",
+      "bytes": 40,
+      "sha256": "3455ffb287295d5dd72bf0cf35476e4d7edd6674a60012532cecc49b19f3b1e4",
+      "expected": {
+        "exit": 1,
+        "errors_contains": [
+          "E0001"
+        ]
+      }
+    },
+    {
+      "id": "blockers-15",
+      "suite": "selfhost_blockers",
+      "test": "typed_empty_vectors_follow_the_builtin_constructor_contract",
+      "derivation": "literal",
+      "file": "sources/blockers-15.yv",
+      "kind": "check",
+      "bytes": 38,
+      "sha256": "0325980265af479547c4a67aed3f9da3dd39f40dbbcefd4b2ed947d5e59c88ed",
+      "expected": {
+        "exit": 1,
+        "errors_contains": [
+          "E0001"
+        ]
+      }
+    },
+    {
+      "id": "blockers-16",
+      "suite": "selfhost_blockers",
+      "test": "typed_empty_vectors_follow_the_builtin_constructor_contract",
+      "derivation": "literal",
+      "file": "sources/blockers-16.yv",
+      "kind": "check",
+      "bytes": 27,
+      "sha256": "004da360d4fce16792ca66f1565e70f11257f0cf4144c3f2095ffa0ca7737f44",
+      "expected": {
+        "exit": 1,
+        "errors_contains": [
+          "E0001"
+        ]
+      }
+    },
+    {
+      "id": "blockers-17",
+      "suite": "selfhost_blockers",
+      "test": "typed_empty_vectors_follow_the_builtin_constructor_contract",
+      "derivation": "literal",
+      "file": "sources/blockers-17.yv",
+      "kind": "check",
+      "bytes": 36,
+      "sha256": "ca425beafa4ee6aedc452b31002de58ff973ca2f491ea134ee00b14c60e11e9f",
+      "expected": {
+        "exit": 1,
+        "errors_contains": [
+          "E0010"
+        ]
+      }
+    },
+    {
+      "id": "blockers-18",
+      "suite": "selfhost_blockers",
+      "test": "typed_empty_vectors_follow_the_builtin_constructor_contract",
+      "derivation": "literal",
+      "file": "sources/blockers-18.yv",
+      "kind": "check",
+      "bytes": 57,
+      "sha256": "8ffde3b8a6fba0b6259fa556955a8160dc3b36f164b7db3be48c1002b076a0d1",
+      "expected": {
+        "exit": 1,
+        "errors_contains": [
+          "E0001"
+        ]
+      }
+    },
+    {
+      "id": "index-01",
+      "suite": "index_assignment",
+      "test": "moving_the_assignment_value_precedes_all_target_uses",
+      "derivation": "literal",
+      "file": "sources/index-01.yv",
+      "kind": "check",
+      "bytes": 118,
+      "sha256": "fc4a4c44937657f09470e560a64396190219fe8d358a07a77cb18839c8347a72",
+      "expected": {
+        "exit": 1,
+        "diagnostics_contains": [
+          "E0402"
+        ],
+        "diagnostics_forbid": [
+          "E0020",
+          "U0001"
+        ]
+      }
+    },
+    {
+      "id": "index-02",
+      "suite": "index_assignment",
+      "test": "moving_the_assignment_value_precedes_all_target_uses",
+      "derivation": "literal",
+      "file": "sources/index-02.yv",
+      "kind": "check",
+      "bytes": 198,
+      "sha256": "a3ebaa36fbe6a0cf66b3e2e1913f5379e5c76dfad8f9efd264239b1d9a3ab071",
+      "expected": {
+        "exit": 1,
+        "diagnostics_contains": [
+          "E0402"
+        ],
+        "diagnostics_forbid": [
+          "E0020",
+          "U0001"
+        ]
+      }
+    },
+    {
+      "id": "index-03",
+      "suite": "index_assignment",
+      "test": "moving_the_assignment_value_precedes_all_target_uses",
+      "derivation": "literal",
+      "file": "sources/index-03.yv",
+      "kind": "check",
+      "bytes": 203,
+      "sha256": "aed30f91576025b07a033a349781a38f2e9f97c1c0b5cc784993c3d390cef242",
+      "expected": {
+        "exit": 1,
+        "diagnostics_contains": [
+          "E0402"
+        ],
+        "diagnostics_forbid": [
+          "E0020",
+          "U0001"
+        ]
+      }
+    },
+    {
+      "id": "index-04",
+      "suite": "index_assignment",
+      "test": "assignment_views_survive_target_evaluation",
+      "derivation": "literal",
+      "file": "sources/index-04.yv",
+      "kind": "check",
+      "bytes": 225,
+      "sha256": "745080541207f4cdce47d00c342d85a53c1b6210559f5e198767379ad2ef7c5b",
+      "expected": {
+        "exit": 1,
+        "diagnostics_contains": [
+          "E0102"
+        ],
+        "diagnostics_forbid": [
+          "E0020",
+          "U0001"
+        ]
+      }
+    },
+    {
+      "id": "index-05",
+      "suite": "index_assignment",
+      "test": "assignment_views_survive_target_evaluation",
+      "derivation": "literal",
+      "file": "sources/index-05.yv",
+      "kind": "check",
+      "bytes": 205,
+      "sha256": "7353455def4613c40c93442e2aa5de8780dfe6b3018df21d84c6c6e1b8475c0b",
+      "expected": {
+        "exit": 1,
+        "diagnostics_contains": [
+          "E0102"
+        ],
+        "diagnostics_forbid": [
+          "E0020",
+          "U0001"
+        ]
+      }
+    },
+    {
+      "id": "index-06",
+      "suite": "index_assignment",
+      "test": "assignment_views_survive_target_evaluation",
+      "derivation": "literal",
+      "file": "sources/index-06.yv",
+      "kind": "check",
+      "bytes": 231,
+      "sha256": "d8adc6858b7c3cf2d2f139b11a4947513b72bd619c1a2a886bf9383fad3df505",
+      "expected": {
+        "exit": 1,
+        "diagnostics_contains": [
+          "E0102"
+        ],
+        "diagnostics_forbid": [
+          "E0020",
+          "U0001"
+        ]
+      }
+    },
+    {
+      "id": "index-07",
+      "suite": "index_assignment",
+      "test": "assignment_views_survive_target_evaluation",
+      "derivation": "literal",
+      "file": "sources/index-07.yv",
+      "kind": "check",
+      "bytes": 231,
+      "sha256": "fb65eb102d6d0da4b5dd17209bc3190f6366b8684f5002c7bc2f7dd68c7945b5",
+      "expected": {
+        "exit": 1,
+        "diagnostics_contains": [
+          "E0102"
+        ],
+        "diagnostics_forbid": [
+          "E0020",
+          "U0001"
+        ]
+      }
+    },
+    {
+      "id": "index-08",
+      "suite": "index_assignment",
+      "test": "coercions_and_borrowed_descriptors_are_kept_without_extra_moves",
+      "derivation": "literal",
+      "file": "sources/index-08.yv",
+      "kind": "run",
+      "bytes": 780,
+      "sha256": "d140de21c59ffd67b7b5692cd056d84e9c426419cade4cbb69327729e1cbd8c6",
+      "expected": {
+        "exit": 0,
+        "stdout": "7 8\n12 2\nworld hello\nhello world\nowned\n",
+        "stderr": "",
+        "modes": [
+          "debug",
+          "release"
+        ],
+        "alloc_check": true,
+        "build_stderr_empty": false
+      }
+    },
+    {
+      "id": "index-09",
+      "suite": "index_assignment",
+      "test": "target_signatures_and_indices_run_once_after_the_value",
+      "derivation": "literal",
+      "file": "sources/index-09.yv",
+      "kind": "run",
+      "bytes": 723,
+      "sha256": "60fb4a8c0220ccdfda38f59be8d48b5eb295413d6a1b1a1fcf14b96f4690cdf5",
+      "expected": {
+        "exit": 0,
+        "stdout": "value\ntarget\nindex\nvalue\ntarget\nindex\nvalue\nmethod\nindex\n15 7 4\n",
+        "stderr": "",
+        "modes": [
+          "debug",
+          "release"
+        ],
+        "alloc_check": true,
+        "build_stderr_empty": false
+      }
+    },
+    {
+      "id": "index-10",
+      "suite": "index_assignment",
+      "test": "generic_target_preparation_preserves_definition_diagnostics",
+      "derivation": "literal",
+      "file": "sources/index-10.yv",
+      "kind": "check",
+      "bytes": 178,
+      "sha256": "e277eaf0eefcc00cfbef2eab0d9da276be02734ad7356b6471f7db7e56201ce6",
+      "expected": {
+        "exit": 1,
+        "diagnostics_contains": [
+          "E0302"
+        ],
+        "diagnostics_forbid": [
+          "E0020",
+          "U0001"
+        ]
+      }
+    },
+    {
+      "id": "index-11",
+      "suite": "index_assignment",
+      "test": "match_bound_reference_targets_keep_their_contextual_type",
+      "derivation": "literal",
+      "file": "sources/index-11.yv",
+      "kind": "run",
+      "bytes": 292,
+      "sha256": "96667c1f332bd01cd8896fc30a4182f781a32b87d800c256634a7b062d2e48e0",
+      "expected": {
+        "exit": 0,
+        "stdout": "2\n",
+        "stderr": "",
+        "modes": [
+          "debug",
+          "release"
+        ],
+        "alloc_check": true,
+        "build_stderr_empty": false
+      }
+    },
+    {
+      "id": "generic-01",
+      "suite": "generic_instances",
+      "test": "late_inline_cycles_are_rejected_in_signatures_and_bodies",
+      "derivation": "original cycle loop: parameter",
+      "file": "sources/generic-01.yv",
+      "kind": "check",
+      "bytes": 131,
+      "sha256": "f2efcafc6940d9bbeea29cd289a240a432f0ff062da9b5733d5a7ded0fa79752",
+      "expected": {
+        "exit": 1,
+        "errors_exact": [
+          "E0017"
+        ]
+      }
+    },
+    {
+      "id": "generic-02",
+      "suite": "generic_instances",
+      "test": "late_inline_cycles_are_rejected_in_signatures_and_bodies",
+      "derivation": "original cycle loop: optional",
+      "file": "sources/generic-02.yv",
+      "kind": "check",
+      "bytes": 132,
+      "sha256": "65fbd50e3ffdbc87f76122de45ec4227019899bb52fec6834ae218333dc45dae",
+      "expected": {
+        "exit": 1,
+        "errors_exact": [
+          "E0017"
+        ]
+      }
+    },
+    {
+      "id": "generic-03",
+      "suite": "generic_instances",
+      "test": "late_inline_cycles_are_rejected_in_signatures_and_bodies",
+      "derivation": "original cycle loop: tuple",
+      "file": "sources/generic-03.yv",
+      "kind": "check",
+      "bytes": 138,
+      "sha256": "6dd538613b11b432f4debbb633c46d0214f14bd5fd2f84b637a5820d1c56eadf",
+      "expected": {
+        "exit": 1,
+        "errors_exact": [
+          "E0017"
+        ]
+      }
+    },
+    {
+      "id": "generic-04",
+      "suite": "generic_instances",
+      "test": "late_inline_cycles_are_rejected_in_signatures_and_bodies",
+      "derivation": "original cycle loop: mutual",
+      "file": "sources/generic-04.yv",
+      "kind": "check",
+      "bytes": 167,
+      "sha256": "549911fad1f51bed5c695cde0c43f500352e175f695c5e5cf311f72e9b0e483c",
+      "expected": {
+        "exit": 1,
+        "errors_exact": [
+          "E0017"
+        ]
+      }
+    },
+    {
+      "id": "generic-05",
+      "suite": "generic_instances",
+      "test": "late_inline_cycles_are_rejected_in_signatures_and_bodies",
+      "derivation": "original cycle loop: body",
+      "file": "sources/generic-05.yv",
+      "kind": "check",
+      "bytes": 130,
+      "sha256": "9ce01b796892fafbe204c288cd0c34b429d3344c071b1137b61eaf8068ced74a",
+      "expected": {
+        "exit": 1,
+        "errors_exact": [
+          "E0017"
+        ]
+      }
+    },
+    {
+      "id": "generic-06",
+      "suite": "generic_instances",
+      "test": "early_layout_and_same_key_function_recursion_keep_their_contracts",
+      "derivation": "literal",
+      "file": "sources/generic-06.yv",
+      "kind": "check",
+      "bytes": 79,
+      "sha256": "363e799a78419c9eea06a847d8499131a5a6fc9d79ffa5ed09f7842056cf8a81",
+      "expected": {
+        "exit": 1,
+        "diagnostic_counts": {
+          "E0017": 1
+        }
+      }
+    },
+    {
+      "id": "generic-07",
+      "suite": "generic_instances",
+      "test": "early_layout_and_same_key_function_recursion_keep_their_contracts",
+      "derivation": "literal",
+      "file": "sources/generic-07.yv",
+      "kind": "check",
+      "bytes": 82,
+      "sha256": "76503e50b60c54d3734a4a64dcbbfae54cff7d4a6a5dc32f0260b06d6feec5c6",
+      "expected": {
+        "exit": 0,
+        "error_count": 0
+      }
+    },
+    {
+      "id": "generic-08",
+      "suite": "generic_instances",
+      "test": "finite_nested_owned_instances_and_pointer_recursion_execute",
+      "derivation": "literal",
+      "file": "sources/generic-08.yv",
+      "kind": "run",
+      "bytes": 810,
+      "sha256": "9711c2e50668831e14b23fb84ebe8e93128bc50424fc71319e0451ee42e13d52",
+      "expected": {
+        "exit": 0,
+        "stdout": "7\nbeta\nhead\ntail\n1\n9\n",
+        "stderr": "",
+        "modes": [
+          "debug",
+          "release"
+        ],
+        "alloc_check": true,
+        "build_stderr_empty": false
+      }
+    },
+    {
+      "id": "generic-09",
+      "suite": "generic_instances",
+      "test": "late_recursive_owned_instances_match_early_move_and_copy_rules",
+      "derivation": "original early=False / default parameter move",
+      "file": "sources/generic-09.yv",
+      "kind": "check",
+      "bytes": 171,
+      "sha256": "9d5176b14073e8a9cd6e17db2b9101abfde45d26754e96f508827bfbaf384fd7",
+      "expected": {
+        "exit": 1,
+        "errors_exact": [
+          "E0401"
+        ]
+      }
+    },
+    {
+      "id": "generic-10",
+      "suite": "generic_instances",
+      "test": "late_recursive_owned_instances_match_early_move_and_copy_rules",
+      "derivation": "original early=False / Copy bound",
+      "file": "sources/generic-10.yv",
+      "kind": "check",
+      "bytes": 193,
+      "sha256": "4eea06fedeaef67735c26fefeba327c3b5f82e3c63284df44ab8555d857e8809",
+      "expected": {
+        "exit": 1,
+        "errors_exact": [
+          "E0001"
+        ]
+      }
+    },
+    {
+      "id": "generic-11",
+      "suite": "generic_instances",
+      "test": "late_recursive_owned_instances_match_early_move_and_copy_rules",
+      "derivation": "original early=True / default parameter move",
+      "file": "sources/generic-11.yv",
+      "kind": "check",
+      "bytes": 205,
+      "sha256": "3ede6f043c5b4666e527e07df8d6895ed416cb72efb9cc0c80d32c9d2ae06db4",
+      "expected": {
+        "exit": 1,
+        "errors_exact": [
+          "E0401"
+        ]
+      }
+    },
+    {
+      "id": "generic-12",
+      "suite": "generic_instances",
+      "test": "late_recursive_owned_instances_match_early_move_and_copy_rules",
+      "derivation": "original early=True / Copy bound",
+      "file": "sources/generic-12.yv",
+      "kind": "check",
+      "bytes": 227,
+      "sha256": "28a59f3614b3a6d0fe10f76065ea5de9ff1936153b6f52ddd35f3d2d2b3fc205",
+      "expected": {
+        "exit": 1,
+        "errors_exact": [
+          "E0001"
+        ]
+      }
+    },
+    {
+      "id": "generic-13",
+      "suite": "generic_instances",
+      "test": "recursive_argument_bounds_wait_for_completed_properties_and_report_once",
+      "derivation": "original early=False",
+      "file": "sources/generic-13.yv",
+      "kind": "check",
+      "bytes": 184,
+      "sha256": "ee3b8543e50d6c1e3520761344ab9f00b4ca8c06578db020b8f434cfb28de710",
+      "expected": {
+        "exit": 1,
+        "errors_exact": [
+          "E0001"
+        ]
+      }
+    },
+    {
+      "id": "generic-14",
+      "suite": "generic_instances",
+      "test": "recursive_argument_bounds_wait_for_completed_properties_and_report_once",
+      "derivation": "original early=True",
+      "file": "sources/generic-14.yv",
+      "kind": "check",
+      "bytes": 218,
+      "sha256": "02ef335c343600986f10ce0d67fdcad73a6e10071e47338f1d3ebb2b62c94937",
+      "expected": {
+        "exit": 1,
+        "errors_exact": [
+          "E0001"
+        ]
+      }
+    },
+    {
+      "id": "generic-15",
+      "suite": "generic_instances",
+      "test": "recursive_owned_late_layouts_preserve_synthetic_enums_and_cleanup",
+      "derivation": "literal",
+      "file": "sources/generic-15.yv",
+      "kind": "run",
+      "bytes": 756,
+      "sha256": "cfba4d2a1c01ad8e0fd3a6da5becb101366f6fb3f8352c5f89fd6b281667bfed",
+      "expected": {
+        "exit": 0,
+        "stdout": "leaf\nqueued\n",
+        "stderr": "",
+        "modes": [
+          "debug",
+          "release"
+        ],
+        "alloc_check": true,
+        "build_stderr_empty": false
+      }
+    },
+    {
+      "id": "borrow-01",
+      "suite": "borrow_provenance",
+      "test": "local_or_temporary_views_cannot_escape_any_supported_control_flow_form",
+      "derivation": "literal",
+      "file": "sources/borrow-01.yv",
+      "kind": "check",
+      "bytes": 119,
+      "sha256": "fc574b4f748ff15e6baeed65e773d9ad1242099893d234f614bb9366ffbca87f",
+      "expected": {
+        "exit": 1,
+        "diagnostics_contains": [
+          "E0303"
+        ],
+        "diagnostics_forbid": [
+          "U0001"
+        ]
+      }
+    },
+    {
+      "id": "borrow-02",
+      "suite": "borrow_provenance",
+      "test": "local_or_temporary_views_cannot_escape_any_supported_control_flow_form",
+      "derivation": "literal",
+      "file": "sources/borrow-02.yv",
+      "kind": "check",
+      "bytes": 155,
+      "sha256": "62c6bcec958d872763f8d8d60c50ed67b80b69758b09469bf4c58ba70dc7887e",
+      "expected": {
+        "exit": 1,
+        "diagnostics_contains": [
+          "E0305"
+        ],
+        "diagnostics_forbid": [
+          "U0001"
+        ]
+      }
+    },
+    {
+      "id": "borrow-03",
+      "suite": "borrow_provenance",
+      "test": "local_or_temporary_views_cannot_escape_any_supported_control_flow_form",
+      "derivation": "literal",
+      "file": "sources/borrow-03.yv",
+      "kind": "check",
+      "bytes": 140,
+      "sha256": "601c1658b35fb031d4252c5b479dfcbbebcdda8722082cd2320bbead8a2dcdfc",
+      "expected": {
+        "exit": 1,
+        "diagnostics_contains": [
+          "E0303"
+        ],
+        "diagnostics_forbid": [
+          "U0001"
+        ]
+      }
+    },
+    {
+      "id": "borrow-04",
+      "suite": "borrow_provenance",
+      "test": "local_or_temporary_views_cannot_escape_any_supported_control_flow_form",
+      "derivation": "literal",
+      "file": "sources/borrow-04.yv",
+      "kind": "check",
+      "bytes": 108,
+      "sha256": "66dfdf332581d6f8b91cdd50756825edf53b58cdab572071aae86e35c32d1a5d",
+      "expected": {
+        "exit": 1,
+        "diagnostics_contains": [
+          "E0303"
+        ],
+        "diagnostics_forbid": [
+          "U0001"
+        ]
+      }
+    },
+    {
+      "id": "borrow-05",
+      "suite": "borrow_provenance",
+      "test": "local_or_temporary_views_cannot_escape_any_supported_control_flow_form",
+      "derivation": "literal",
+      "file": "sources/borrow-05.yv",
+      "kind": "check",
+      "bytes": 128,
+      "sha256": "8b64a7f2d94b90a8e236e0bc921bc75638c3dfe494911e234e53575feabf2cbe",
+      "expected": {
+        "exit": 1,
+        "diagnostics_contains": [
+          "E0303"
+        ],
+        "diagnostics_forbid": [
+          "U0001"
+        ]
+      }
+    },
+    {
+      "id": "borrow-06",
+      "suite": "borrow_provenance",
+      "test": "local_or_temporary_views_cannot_escape_any_supported_control_flow_form",
+      "derivation": "literal",
+      "file": "sources/borrow-06.yv",
+      "kind": "check",
+      "bytes": 151,
+      "sha256": "f2cac7d21afe532a53d5c3d7dd0ab20bf569c908c6795a0f34adda59548eec4e",
+      "expected": {
+        "exit": 1,
+        "diagnostics_contains": [
+          "E0303"
+        ],
+        "diagnostics_forbid": [
+          "U0001"
+        ]
+      }
+    },
+    {
+      "id": "borrow-07",
+      "suite": "borrow_provenance",
+      "test": "local_or_temporary_views_cannot_escape_any_supported_control_flow_form",
+      "derivation": "literal",
+      "file": "sources/borrow-07.yv",
+      "kind": "check",
+      "bytes": 166,
+      "sha256": "51d97c237ed8df6b3c731259ba9538d7f2ed17a58b9ec55d32f97536c5351b91",
+      "expected": {
+        "exit": 1,
+        "diagnostics_contains": [
+          "E0305"
+        ],
+        "diagnostics_forbid": [
+          "U0001"
+        ]
+      }
+    },
+    {
+      "id": "borrow-08",
+      "suite": "borrow_provenance",
+      "test": "local_or_temporary_views_cannot_escape_any_supported_control_flow_form",
+      "derivation": "literal",
+      "file": "sources/borrow-08.yv",
+      "kind": "check",
+      "bytes": 187,
+      "sha256": "67e550ada8e24d4025b62949a8d33ec7c1398b5c523f36235c19a999fc1587ce",
+      "expected": {
+        "exit": 1,
+        "diagnostics_contains": [
+          "E0305"
+        ],
+        "diagnostics_forbid": [
+          "U0001"
+        ]
+      }
+    },
+    {
+      "id": "borrow-09",
+      "suite": "borrow_provenance",
+      "test": "local_or_temporary_views_cannot_escape_any_supported_control_flow_form",
+      "derivation": "literal",
+      "file": "sources/borrow-09.yv",
+      "kind": "check",
+      "bytes": 106,
+      "sha256": "512c3fe5ed2b68685c4934413dda59cf09d461a83e61158c0546cdd8964d4295",
+      "expected": {
+        "exit": 1,
+        "diagnostics_contains": [
+          "E0303"
+        ],
+        "diagnostics_forbid": [
+          "U0001"
+        ]
+      }
+    },
+    {
+      "id": "borrow-10",
+      "suite": "borrow_provenance",
+      "test": "local_or_temporary_views_cannot_escape_any_supported_control_flow_form",
+      "derivation": "literal",
+      "file": "sources/borrow-10.yv",
+      "kind": "check",
+      "bytes": 147,
+      "sha256": "a573309c15f7c7fa8cbab6d16d94b7d28c4c44ab40fc8ba0488d09cb37fb0fdc",
+      "expected": {
+        "exit": 1,
+        "diagnostics_contains": [
+          "E0303"
+        ],
+        "diagnostics_forbid": [
+          "U0001"
+        ]
+      }
+    },
+    {
+      "id": "borrow-11",
+      "suite": "borrow_provenance",
+      "test": "local_or_temporary_views_cannot_escape_any_supported_control_flow_form",
+      "derivation": "literal",
+      "file": "sources/borrow-11.yv",
+      "kind": "check",
+      "bytes": 80,
+      "sha256": "0c9f6d2779a7e307b05904c2af4f8fad011d83e3c00e95cfbd27bfdb94c94163",
+      "expected": {
+        "exit": 1,
+        "diagnostics_contains": [
+          "E0303"
+        ],
+        "diagnostics_forbid": [
+          "U0001"
+        ]
+      }
+    },
+    {
+      "id": "borrow-12",
+      "suite": "borrow_provenance",
+      "test": "local_or_temporary_views_cannot_escape_any_supported_control_flow_form",
+      "derivation": "literal",
+      "file": "sources/borrow-12.yv",
+      "kind": "check",
+      "bytes": 161,
+      "sha256": "6eaaf7ea4c8092b779f4ae4e9eebe5d1b163c68108dd33220124b0252e40e2a8",
+      "expected": {
+        "exit": 1,
+        "diagnostics_contains": [
+          "E0303"
+        ],
+        "diagnostics_forbid": [
+          "U0001"
+        ]
+      }
+    },
+    {
+      "id": "borrow-13",
+      "suite": "borrow_provenance",
+      "test": "local_or_temporary_views_cannot_escape_any_supported_control_flow_form",
+      "derivation": "literal",
+      "file": "sources/borrow-13.yv",
+      "kind": "check",
+      "bytes": 114,
+      "sha256": "9c37897615eb14eafebccd9d1f9614b72fdb7ff253405e6b9b97f25d9f4f6968",
+      "expected": {
+        "exit": 1,
+        "diagnostics_contains": [
+          "E0303"
+        ],
+        "diagnostics_forbid": [
+          "U0001"
+        ]
+      }
+    },
+    {
+      "id": "borrow-14",
+      "suite": "borrow_provenance",
+      "test": "local_or_temporary_views_cannot_escape_any_supported_control_flow_form",
+      "derivation": "literal",
+      "file": "sources/borrow-14.yv",
+      "kind": "check",
+      "bytes": 102,
+      "sha256": "7850275a637e6da9f2c3027171cc8ca4acedae80b02ecca4c40d25deb79439ad",
+      "expected": {
+        "exit": 1,
+        "diagnostics_contains": [
+          "E0303"
+        ],
+        "diagnostics_forbid": [
+          "U0001"
+        ]
+      }
+    },
+    {
+      "id": "borrow-15",
+      "suite": "borrow_provenance",
+      "test": "nested_borrow_carrying_values_and_wrong_parameters_retain_all_sources",
+      "derivation": "literal",
+      "file": "sources/borrow-15.yv",
+      "kind": "check",
+      "bytes": 125,
+      "sha256": "c953a18227c3fefe4f61014fb6b0060f1feedd06fcede5246252144b3e187962",
+      "expected": {
+        "exit": 1,
+        "diagnostics_contains": [
+          "E0303"
+        ],
+        "diagnostics_forbid": [
+          "U0001"
+        ]
+      }
+    },
+    {
+      "id": "borrow-16",
+      "suite": "borrow_provenance",
+      "test": "nested_borrow_carrying_values_and_wrong_parameters_retain_all_sources",
+      "derivation": "literal",
+      "file": "sources/borrow-16.yv",
+      "kind": "check",
+      "bytes": 120,
+      "sha256": "210abafeb99a5aa4477a2a6b1f60667006af595bc96f5d97ed9df429608fe873",
+      "expected": {
+        "exit": 1,
+        "diagnostics_contains": [
+          "E0303"
+        ],
+        "diagnostics_forbid": [
+          "U0001"
+        ]
+      }
+    },
+    {
+      "id": "borrow-17",
+      "suite": "borrow_provenance",
+      "test": "nested_borrow_carrying_values_and_wrong_parameters_retain_all_sources",
+      "derivation": "literal",
+      "file": "sources/borrow-17.yv",
+      "kind": "check",
+      "bytes": 132,
+      "sha256": "99cbdae1775a40095d674ed3391b212693c6dfac0f4ed007a47bd3d94226616b",
+      "expected": {
+        "exit": 1,
+        "diagnostics_contains": [
+          "E0303"
+        ],
+        "diagnostics_forbid": [
+          "U0001"
+        ]
+      }
+    },
+    {
+      "id": "borrow-18",
+      "suite": "borrow_provenance",
+      "test": "nested_borrow_carrying_values_and_wrong_parameters_retain_all_sources",
+      "derivation": "literal",
+      "file": "sources/borrow-18.yv",
+      "kind": "check",
+      "bytes": 120,
+      "sha256": "f22f459474362f240ebb265fad77007cc8b98457dc6568aae7da51cbc64553e0",
+      "expected": {
+        "exit": 1,
+        "diagnostics_contains": [
+          "E0303"
+        ],
+        "diagnostics_forbid": [
+          "U0001"
+        ]
+      }
+    },
+    {
+      "id": "borrow-19",
+      "suite": "borrow_provenance",
+      "test": "nested_borrow_carrying_values_and_wrong_parameters_retain_all_sources",
+      "derivation": "literal",
+      "file": "sources/borrow-19.yv",
+      "kind": "check",
+      "bytes": 128,
+      "sha256": "14fc77e6df20048b88215e4a4a163349ac32ab30a16b747638fbc9b1d8defea8",
+      "expected": {
+        "exit": 1,
+        "diagnostics_contains": [
+          "E0303"
+        ],
+        "diagnostics_forbid": [
+          "U0001"
+        ]
+      }
+    },
+    {
+      "id": "borrow-20",
+      "suite": "borrow_provenance",
+      "test": "nested_borrow_carrying_values_and_wrong_parameters_retain_all_sources",
+      "derivation": "literal",
+      "file": "sources/borrow-20.yv",
+      "kind": "check",
+      "bytes": 123,
+      "sha256": "7ecfae8742fd6746ac3a605dfa697fea9111ed722fa7bdb6df0821fe357b5932",
+      "expected": {
+        "exit": 1,
+        "diagnostics_contains": [
+          "E0303"
+        ],
+        "diagnostics_forbid": [
+          "U0001"
+        ]
+      }
+    },
+    {
+      "id": "borrow-21",
+      "suite": "borrow_provenance",
+      "test": "nested_borrow_carrying_values_and_wrong_parameters_retain_all_sources",
+      "derivation": "literal",
+      "file": "sources/borrow-21.yv",
+      "kind": "check",
+      "bytes": 111,
+      "sha256": "8e6c454147a91b13521faf42790e1d5c376373f628ffd268519a2fb5261e8815",
+      "expected": {
+        "exit": 1,
+        "diagnostics_contains": [
+          "E0303"
+        ],
+        "diagnostics_forbid": [
+          "U0001"
+        ]
+      }
+    },
+    {
+      "id": "borrow-22",
+      "suite": "borrow_provenance",
+      "test": "nested_borrow_carrying_values_and_wrong_parameters_retain_all_sources",
+      "derivation": "literal",
+      "file": "sources/borrow-22.yv",
+      "kind": "check",
+      "bytes": 125,
+      "sha256": "5046ee4e3984d128ea81346b4310ebc86366b72671f19cb84fdcd1a5fb8d74e1",
+      "expected": {
+        "exit": 1,
+        "diagnostics_contains": [
+          "E0303"
+        ],
+        "diagnostics_forbid": [
+          "U0001"
+        ]
+      }
+    },
+    {
+      "id": "borrow-23",
+      "suite": "borrow_provenance",
+      "test": "nested_borrow_carrying_values_and_wrong_parameters_retain_all_sources",
+      "derivation": "literal",
+      "file": "sources/borrow-23.yv",
+      "kind": "check",
+      "bytes": 148,
+      "sha256": "190a50c2651aca258d9f9c82abd3441e26e40ce3827290e5a824f05574e9735b",
+      "expected": {
+        "exit": 1,
+        "diagnostics_contains": [
+          "E0305"
+        ],
+        "diagnostics_forbid": [
+          "U0001"
+        ]
+      }
+    },
+    {
+      "id": "borrow-24",
+      "suite": "borrow_provenance",
+      "test": "supported_parameter_aliases_and_owned_results_execute_without_false_rejections",
+      "derivation": "literal",
+      "file": "sources/borrow-24.yv",
+      "kind": "run",
+      "bytes": 3300,
+      "sha256": "03c9e2e0d525c6c359a7a2f17cfc8f16b4de6177bd4b4cc84aea72ca849e010f",
+      "expected": {
+        "exit": 0,
+        "stdout": " text \n text \n text \ntext\ntext\ntext\ntext\ntext\ntext\ntext\ntext\ntext\ntext\n3\n4\nowned\ntext\ntemp\nlhs\ninput\ntext\n5\ninout\n",
+        "stderr": "",
+        "modes": [
+          "debug",
+          "release"
+        ],
+        "alloc_check": true,
+        "build_stderr_empty": true
+      }
+    },
+    {
+      "id": "borrow-25",
+      "suite": "borrow_provenance",
+      "test": "unreachable_or_diverging_arms_do_not_invent_result_origins",
+      "derivation": "literal",
+      "file": "sources/borrow-25.yv",
+      "kind": "check",
+      "bytes": 86,
+      "sha256": "4c2724ed123704da6dcf3bf5f6df1f61288a186b8ae0a42135cccf23921ecd13",
+      "expected": {
+        "exit": 0
+      }
+    },
+    {
+      "id": "borrow-26",
+      "suite": "borrow_provenance",
+      "test": "unreachable_or_diverging_arms_do_not_invent_result_origins",
+      "derivation": "literal",
+      "file": "sources/borrow-26.yv",
+      "kind": "check",
+      "bytes": 160,
+      "sha256": "05df71ccacda782cff02f0d1322a5b67146405b6091bf18d02a2a0c53a5d759d",
+      "expected": {
+        "exit": 0
+      }
+    },
+    {
+      "id": "borrow-27",
+      "suite": "borrow_provenance",
+      "test": "unreachable_or_diverging_arms_do_not_invent_result_origins",
+      "derivation": "literal",
+      "file": "sources/borrow-27.yv",
+      "kind": "check",
+      "bytes": 81,
+      "sha256": "30ddaf8c297ba73a5037ba419b2a45782946b866af17077f507caebed0ff9b31",
+      "expected": {
+        "exit": 0
+      }
+    },
+    {
+      "id": "borrow-28",
+      "suite": "borrow_provenance",
+      "test": "unreachable_or_diverging_arms_do_not_invent_result_origins",
+      "derivation": "literal",
+      "file": "sources/borrow-28.yv",
+      "kind": "check",
+      "bytes": 123,
+      "sha256": "a5cf17e5c44d57a8a0ed3173b4fcee43e860de4f32721ed6e9323c1f06ee5035",
+      "expected": {
+        "exit": 1,
+        "diagnostics_contains": [
+          "E0102"
+        ],
+        "diagnostics_forbid": [
+          "U0001"
+        ]
+      }
+    },
+    {
+      "id": "borrow-29",
+      "suite": "borrow_provenance",
+      "test": "branch_cleanup_rejects_expired_views_even_for_immediate_consumers",
+      "derivation": "literal",
+      "file": "sources/borrow-29.yv",
+      "kind": "check",
+      "bytes": 115,
+      "sha256": "940f9ba7345f7ec3db20d92c02ce6a329a5724e8a24756ec1af7e66255f5f009",
+      "expected": {
+        "exit": 1,
+        "diagnostics_contains": [
+          "E0305"
+        ],
+        "diagnostics_forbid": [
+          "U0001"
+        ]
+      }
+    },
+    {
+      "id": "borrow-30",
+      "suite": "borrow_provenance",
+      "test": "branch_cleanup_rejects_expired_views_even_for_immediate_consumers",
+      "derivation": "literal",
+      "file": "sources/borrow-30.yv",
+      "kind": "check",
+      "bytes": 130,
+      "sha256": "a88f051f1b4949b48aed71cbd5d94185f051e79879095e48231c58634dc11b6e",
+      "expected": {
+        "exit": 1,
+        "diagnostics_contains": [
+          "E0305"
+        ],
+        "diagnostics_forbid": [
+          "U0001"
+        ]
+      }
+    },
+    {
+      "id": "borrow-31",
+      "suite": "borrow_provenance",
+      "test": "branch_cleanup_rejects_expired_views_even_for_immediate_consumers",
+      "derivation": "literal",
+      "file": "sources/borrow-31.yv",
+      "kind": "check",
+      "bytes": 86,
+      "sha256": "90cdeaf9bad25cd79a1a04b9b08cff1f3c1b24eac583fc85aab82fa1f65fcb98",
+      "expected": {
+        "exit": 1,
+        "diagnostics_contains": [
+          "E0305"
+        ],
+        "diagnostics_forbid": [
+          "U0001"
+        ]
+      }
+    },
+    {
+      "id": "borrow-32",
+      "suite": "borrow_provenance",
+      "test": "branch_cleanup_rejects_expired_views_even_for_immediate_consumers",
+      "derivation": "literal",
+      "file": "sources/borrow-32.yv",
+      "kind": "check",
+      "bytes": 61,
+      "sha256": "384ba82baabf2fa503db85fe7f4f57c2ca59358c715adf43a7a0d67b7943e695",
+      "expected": {
+        "exit": 1,
+        "diagnostics_contains": [
+          "E0305"
+        ],
+        "diagnostics_forbid": [
+          "U0001"
+        ]
+      }
+    },
+    {
+      "id": "borrow-33",
+      "suite": "borrow_provenance",
+      "test": "branch_cleanup_rejects_expired_views_even_for_immediate_consumers",
+      "derivation": "literal",
+      "file": "sources/borrow-33.yv",
+      "kind": "check",
+      "bytes": 119,
+      "sha256": "465d51aa81456cbc457407bf24cabff9cc8663aaa715f0fbf4674b9abe486111",
+      "expected": {
+        "exit": 1,
+        "diagnostics_contains": [
+          "E0305"
+        ],
+        "diagnostics_forbid": [
+          "U0001"
+        ]
+      }
+    },
+    {
+      "id": "borrow-34",
+      "suite": "borrow_provenance",
+      "test": "branch_cleanup_rejects_expired_views_even_for_immediate_consumers",
+      "derivation": "literal",
+      "file": "sources/borrow-34.yv",
+      "kind": "check",
+      "bytes": 125,
+      "sha256": "2d79de51f9e47204ecea5936b55f1827202b41f4d56ac21e97459161f7024e69",
+      "expected": {
+        "exit": 1,
+        "diagnostics_contains": [
+          "E0305"
+        ],
+        "diagnostics_forbid": [
+          "U0001"
+        ]
+      }
+    },
+    {
+      "id": "borrow-35",
+      "suite": "borrow_provenance",
+      "test": "branch_cleanup_rejects_expired_views_even_for_immediate_consumers",
+      "derivation": "literal",
+      "file": "sources/borrow-35.yv",
+      "kind": "check",
+      "bytes": 211,
+      "sha256": "b84808ea7c798d94df3c268a1510039776daf100fb89b16f5701f18e4f618da1",
+      "expected": {
+        "exit": 1,
+        "diagnostics_contains": [
+          "E0303"
+        ],
+        "diagnostics_forbid": [
+          "U0001"
+        ]
+      }
+    },
+    {
+      "id": "borrow-36",
+      "suite": "borrow_provenance",
+      "test": "mutating_builtins_keep_previous_value_sources",
+      "derivation": "literal",
+      "file": "sources/borrow-36.yv",
+      "kind": "check",
+      "bytes": 135,
+      "sha256": "9e8e04e79c4ee9d9114369a41edd6c3a66dd05b19dbf9a62db58eea9284fc328",
+      "expected": {
+        "exit": 1,
+        "diagnostics_contains": [
+          "E0303"
+        ],
+        "diagnostics_forbid": [
+          "U0001"
+        ]
+      }
+    },
+    {
+      "id": "borrow-37",
+      "suite": "borrow_provenance",
+      "test": "mutating_builtins_keep_previous_value_sources",
+      "derivation": "literal",
+      "file": "sources/borrow-37.yv",
+      "kind": "check",
+      "bytes": 110,
+      "sha256": "992bcd877c8402c0172f56cfc93f60e9fbc5b3804ae7853f77a0ae29b7786b9c",
+      "expected": {
+        "exit": 0
+      }
+    },
+    {
+      "id": "borrow-38",
+      "suite": "borrow_provenance",
+      "test": "mutating_builtins_keep_previous_value_sources",
+      "derivation": "literal",
+      "file": "sources/borrow-38.yv",
+      "kind": "check",
+      "bytes": 138,
+      "sha256": "661b3e214978c429920e7809fbd8243109dd9925698273d8339e5d0162385307",
+      "expected": {
+        "exit": 1,
+        "diagnostics_contains": [
+          "E0303"
+        ],
+        "diagnostics_forbid": [
+          "U0001"
+        ]
+      }
+    },
+    {
+      "id": "borrow-39",
+      "suite": "borrow_provenance",
+      "test": "mutating_builtins_keep_previous_value_sources",
+      "derivation": "literal",
+      "file": "sources/borrow-39.yv",
+      "kind": "check",
+      "bytes": 113,
+      "sha256": "019378c0629faee55ec1c3510324bcce2197d94196148bf6c75270d8199d23de",
+      "expected": {
+        "exit": 0
+      }
+    },
+    {
+      "id": "borrow-40",
+      "suite": "borrow_provenance",
+      "test": "mutating_builtins_keep_previous_value_sources",
+      "derivation": "literal",
+      "file": "sources/borrow-40.yv",
+      "kind": "check",
+      "bytes": 140,
+      "sha256": "fc8cb0a42d28bd99aea4dcfa8b164262fbb6440874098c179729add64cf93357",
+      "expected": {
+        "exit": 1,
+        "diagnostics_contains": [
+          "E0303"
+        ],
+        "diagnostics_forbid": [
+          "U0001"
+        ]
+      }
+    },
+    {
+      "id": "borrow-41",
+      "suite": "borrow_provenance",
+      "test": "mutating_builtins_keep_previous_value_sources",
+      "derivation": "literal",
+      "file": "sources/borrow-41.yv",
+      "kind": "check",
+      "bytes": 115,
+      "sha256": "5f656035dad1e475adbf80fe40b3ef74a2aa758248e440679b4c1179a59d94c5",
+      "expected": {
+        "exit": 0
+      }
+    },
+    {
+      "id": "borrow-42",
+      "suite": "borrow_provenance",
+      "test": "mutating_builtins_keep_previous_value_sources",
+      "derivation": "literal",
+      "file": "sources/borrow-42.yv",
+      "kind": "check",
+      "bytes": 152,
+      "sha256": "60e48c76c08b340db94ca5ad314b9f2ec2d6b6d2e3b2f9d96bf4dcb1a5d7d7b6",
+      "expected": {
+        "exit": 1,
+        "diagnostics_contains": [
+          "E0303"
+        ],
+        "diagnostics_forbid": [
+          "U0001"
+        ]
+      }
+    },
+    {
+      "id": "borrow-43",
+      "suite": "borrow_provenance",
+      "test": "mutating_builtins_keep_previous_value_sources",
+      "derivation": "literal",
+      "file": "sources/borrow-43.yv",
+      "kind": "check",
+      "bytes": 127,
+      "sha256": "851062c9c85873742e6bdd1b1cd640fe59cfe54d63f65b7cabe2248c887af7a6",
+      "expected": {
+        "exit": 0
+      }
+    },
+    {
+      "id": "borrow-44",
+      "suite": "borrow_provenance",
+      "test": "mutating_builtins_keep_previous_value_sources",
+      "derivation": "literal",
+      "file": "sources/borrow-44.yv",
+      "kind": "check",
+      "bytes": 173,
+      "sha256": "656d550898e5f4a0de16a0b3bb690ca52621dcf671d3ec3ebfc98038d86d038d",
+      "expected": {
+        "exit": 1,
+        "diagnostics_contains": [
+          "E0303"
+        ],
+        "diagnostics_forbid": [
+          "U0001"
+        ]
+      }
+    },
+    {
+      "id": "borrow-45",
+      "suite": "borrow_provenance",
+      "test": "mutating_builtins_keep_previous_value_sources",
+      "derivation": "literal",
+      "file": "sources/borrow-45.yv",
+      "kind": "check",
+      "bytes": 148,
+      "sha256": "188b72db09445e3b4673700d3130e5041da21fac3f319d3eee4a3b855f73b7c6",
+      "expected": {
+        "exit": 0
+      }
+    },
+    {
+      "id": "borrow-46",
+      "suite": "borrow_provenance",
+      "test": "mutating_builtins_keep_previous_value_sources",
+      "derivation": "literal",
+      "file": "sources/borrow-46.yv",
+      "kind": "check",
+      "bytes": 187,
+      "sha256": "7f0aab116bf18b1db89ebac1c4aacef414680b7a2495b203475c719cb6a01091",
+      "expected": {
+        "exit": 1,
+        "diagnostics_contains": [
+          "E0303"
+        ],
+        "diagnostics_forbid": [
+          "U0001"
+        ]
+      }
+    },
+    {
+      "id": "borrow-47",
+      "suite": "borrow_provenance",
+      "test": "mutating_builtins_keep_previous_value_sources",
+      "derivation": "literal",
+      "file": "sources/borrow-47.yv",
+      "kind": "check",
+      "bytes": 162,
+      "sha256": "9369ca68854a9b9bab2017b59805763e49782e74c8d503c6d8a8d0adb09b2704",
+      "expected": {
+        "exit": 0
+      }
+    },
+    {
+      "id": "borrow-48",
+      "suite": "borrow_provenance",
+      "test": "mutating_builtins_keep_previous_value_sources",
+      "derivation": "literal",
+      "file": "sources/borrow-48.yv",
+      "kind": "check",
+      "bytes": 131,
+      "sha256": "0d9ed22cddb29f11f627998383ecb9ac3fe5d1c3e54180bc86b35fdb5fc837db",
+      "expected": {
+        "exit": 1,
+        "diagnostics_contains": [
+          "E0303"
+        ],
+        "diagnostics_forbid": [
+          "U0001"
+        ]
+      }
+    },
+    {
+      "id": "borrow-49",
+      "suite": "borrow_provenance",
+      "test": "mutating_builtins_keep_previous_value_sources",
+      "derivation": "literal",
+      "file": "sources/borrow-49.yv",
+      "kind": "check",
+      "bytes": 137,
+      "sha256": "7ff6410ce2b6b9010bbaf206d8314b5f38c9f22e7990eaf83b97f86ca1b7cc93",
+      "expected": {
+        "exit": 0
+      }
+    },
+    {
+      "id": "borrow-50",
+      "suite": "borrow_provenance",
+      "test": "syntax_and_storage_boundaries_are_not_counted_as_borrow_escape_checks",
+      "derivation": "literal",
+      "file": "sources/borrow-50.yv",
+      "kind": "check",
+      "bytes": 92,
+      "sha256": "f90b9cbb4ddf3b9807ac4c6ec4d44e6f3f7c51f5ee75dcad558594c6f786f8df",
+      "expected": {
+        "exit": 1,
+        "diagnostics_contains": [
+          "E0020"
+        ],
+        "diagnostics_forbid": [
+          "U0001"
+        ]
+      }
+    },
+    {
+      "id": "borrow-51",
+      "suite": "borrow_provenance",
+      "test": "syntax_and_storage_boundaries_are_not_counted_as_borrow_escape_checks",
+      "derivation": "literal",
+      "file": "sources/borrow-51.yv",
+      "kind": "check",
+      "bytes": 57,
+      "sha256": "216b4dea51dcc15e2f444509dd48fe266f193a6277683b8f15f7e3eeb5129aac",
+      "expected": {
+        "exit": 1,
+        "diagnostics_contains": [
+          "E0020"
+        ],
+        "diagnostics_forbid": [
+          "U0001"
+        ]
+      }
+    },
+    {
+      "id": "borrow-52",
+      "suite": "borrow_provenance",
+      "test": "syntax_and_storage_boundaries_are_not_counted_as_borrow_escape_checks",
+      "derivation": "literal",
+      "file": "sources/borrow-52.yv",
+      "kind": "check",
+      "bytes": 39,
+      "sha256": "e6df4fc114ea57aeb998ff61ebde76bfdb2e20674caf78cc81abb28843639769",
+      "expected": {
+        "exit": 1,
+        "diagnostics_contains": [
+          "E0301"
+        ],
+        "diagnostics_forbid": [
+          "U0001"
+        ]
+      }
+    },
+    {
+      "id": "borrow-53",
+      "suite": "borrow_provenance",
+      "test": "syntax_and_storage_boundaries_are_not_counted_as_borrow_escape_checks",
+      "derivation": "literal",
+      "file": "sources/borrow-53.yv",
+      "kind": "check",
+      "bytes": 50,
+      "sha256": "3be656ff2b4d9de1ba3c3ef317be080c43c7bdd4f38d0da504190b0d9d513f46",
+      "expected": {
+        "exit": 1,
+        "diagnostics_contains": [
+          "E0301"
+        ],
+        "diagnostics_forbid": [
+          "U0001"
+        ]
+      }
+    },
+    {
+      "id": "borrow-54",
+      "suite": "borrow_provenance",
+      "test": "syntax_and_storage_boundaries_are_not_counted_as_borrow_escape_checks",
+      "derivation": "literal",
+      "file": "sources/borrow-54.yv",
+      "kind": "check",
+      "bytes": 74,
+      "sha256": "c92d0a993a7249e03d47b9f6e9850afb81d853065113f5b26cf8ab40c85cbe58",
+      "expected": {
+        "exit": 1,
+        "diagnostics_contains": [
+          "E0301"
+        ],
+        "diagnostics_forbid": [
+          "U0001"
+        ]
+      }
+    },
+    {
+      "id": "borrow-55",
+      "suite": "borrow_provenance",
+      "test": "by_value_parameter_slots_cannot_escape_through_names_carriers_or_calls",
+      "derivation": "literal",
+      "file": "sources/borrow-55.yv",
+      "kind": "check",
+      "bytes": 54,
+      "sha256": "5f294da5c56ca3b25c4f42e8fdf89963128f332559648da035308a1fe37d6d77",
+      "expected": {
+        "exit": 1,
+        "diagnostics_contains": [
+          "E0303"
+        ],
+        "diagnostics_forbid": [
+          "U0001"
+        ]
+      }
+    },
+    {
+      "id": "borrow-56",
+      "suite": "borrow_provenance",
+      "test": "by_value_parameter_slots_cannot_escape_through_names_carriers_or_calls",
+      "derivation": "literal",
+      "file": "sources/borrow-56.yv",
+      "kind": "check",
+      "bytes": 60,
+      "sha256": "f19146af963fb6e68f2106feab9bc1b3613afee4b25fceb9068eac45b8696bc9",
+      "expected": {
+        "exit": 1,
+        "diagnostics_contains": [
+          "E0303"
+        ],
+        "diagnostics_forbid": [
+          "U0001"
+        ]
+      }
+    },
+    {
+      "id": "borrow-57",
+      "suite": "borrow_provenance",
+      "test": "by_value_parameter_slots_cannot_escape_through_names_carriers_or_calls",
+      "derivation": "literal",
+      "file": "sources/borrow-57.yv",
+      "kind": "check",
+      "bytes": 90,
+      "sha256": "b99d7f66c08aa164bc5c14ebe1219f92c4d638fbc7f4815959590096c79bb5f0",
+      "expected": {
+        "exit": 1,
+        "diagnostics_contains": [
+          "E0303"
+        ],
+        "diagnostics_forbid": [
+          "U0001"
+        ]
+      }
+    },
+    {
+      "id": "borrow-58",
+      "suite": "borrow_provenance",
+      "test": "by_value_parameter_slots_cannot_escape_through_names_carriers_or_calls",
+      "derivation": "literal",
+      "file": "sources/borrow-58.yv",
+      "kind": "check",
+      "bytes": 94,
+      "sha256": "039b3b6e25bed9c9d9b40d28df6c5cf72a400ea67a1357c567a66835efc00944",
+      "expected": {
+        "exit": 1,
+        "diagnostics_contains": [
+          "E0303"
+        ],
+        "diagnostics_forbid": [
+          "U0001"
+        ]
+      }
+    },
+    {
+      "id": "borrow-59",
+      "suite": "borrow_provenance",
+      "test": "by_value_parameter_slots_cannot_escape_through_names_carriers_or_calls",
+      "derivation": "literal",
+      "file": "sources/borrow-59.yv",
+      "kind": "check",
+      "bytes": 63,
+      "sha256": "7a3b46d6caa1ca4f295bfbc326a1cf00613813f338ccda9e6dd33b780d3c347d",
+      "expected": {
+        "exit": 1,
+        "diagnostics_contains": [
+          "E0303"
+        ],
+        "diagnostics_forbid": [
+          "U0001"
+        ]
+      }
+    },
+    {
+      "id": "borrow-60",
+      "suite": "borrow_provenance",
+      "test": "by_value_parameter_slots_cannot_escape_through_names_carriers_or_calls",
+      "derivation": "literal",
+      "file": "sources/borrow-60.yv",
+      "kind": "check",
+      "bytes": 70,
+      "sha256": "9064aa5afe13d84c2052d6a5db0a031db1eca722ded849d54af7fc7ff4e7685c",
+      "expected": {
+        "exit": 1,
+        "diagnostics_contains": [
+          "E0303"
+        ],
+        "diagnostics_forbid": [
+          "U0001"
+        ]
+      }
+    },
+    {
+      "id": "borrow-61",
+      "suite": "borrow_provenance",
+      "test": "by_value_parameter_slots_cannot_escape_through_names_carriers_or_calls",
+      "derivation": "literal",
+      "file": "sources/borrow-61.yv",
+      "kind": "check",
+      "bytes": 71,
+      "sha256": "2a5a2fa41ed1a39319f3b89dffae3ff604f65446f616ac77746596603cc31067",
+      "expected": {
+        "exit": 1,
+        "diagnostics_contains": [
+          "E0303"
+        ],
+        "diagnostics_forbid": [
+          "U0001"
+        ]
+      }
+    },
+    {
+      "id": "borrow-62",
+      "suite": "borrow_provenance",
+      "test": "by_value_parameter_slots_cannot_escape_through_names_carriers_or_calls",
+      "derivation": "literal",
+      "file": "sources/borrow-62.yv",
+      "kind": "check",
+      "bytes": 61,
+      "sha256": "b801690448035b5ab70c74d2f8d7f8b9c66fd83c1dda41284e9941b30df19366",
+      "expected": {
+        "exit": 1,
+        "diagnostics_contains": [
+          "E0303"
+        ],
+        "diagnostics_forbid": [
+          "U0001"
+        ]
+      }
+    },
+    {
+      "id": "borrow-63",
+      "suite": "borrow_provenance",
+      "test": "by_value_parameter_slots_cannot_escape_through_names_carriers_or_calls",
+      "derivation": "literal",
+      "file": "sources/borrow-63.yv",
+      "kind": "check",
+      "bytes": 89,
+      "sha256": "e23109e58d93006369fc8e87ba7fe0045192b02710de6558983ef2c365df2e05",
+      "expected": {
+        "exit": 1,
+        "diagnostics_contains": [
+          "E0303"
+        ],
+        "diagnostics_forbid": [
+          "U0001"
+        ]
+      }
+    },
+    {
+      "id": "borrow-64",
+      "suite": "borrow_provenance",
+      "test": "by_value_parameter_slots_cannot_escape_through_names_carriers_or_calls",
+      "derivation": "literal",
+      "file": "sources/borrow-64.yv",
+      "kind": "check",
+      "bytes": 64,
+      "sha256": "10078d250c17a135240e9255dc0ea5396e0e7a9f2c4d27491b36fc2cac573407",
+      "expected": {
+        "exit": 1,
+        "diagnostics_contains": [
+          "E0303"
+        ],
+        "diagnostics_forbid": [
+          "U0001"
+        ]
+      }
+    },
+    {
+      "id": "borrow-65",
+      "suite": "borrow_provenance",
+      "test": "by_value_parameter_slots_cannot_escape_through_names_carriers_or_calls",
+      "derivation": "literal",
+      "file": "sources/borrow-65.yv",
+      "kind": "check",
+      "bytes": 103,
+      "sha256": "d7fab3f126100c00c5b194de3ff88ea00b5ccde929f956a2a9e058a9a66e7a73",
+      "expected": {
+        "exit": 1,
+        "diagnostics_contains": [
+          "E0303"
+        ],
+        "diagnostics_forbid": [
+          "U0001"
+        ]
+      }
+    },
+    {
+      "id": "borrow-66",
+      "suite": "borrow_provenance",
+      "test": "by_value_parameter_slots_cannot_escape_through_names_carriers_or_calls",
+      "derivation": "literal",
+      "file": "sources/borrow-66.yv",
+      "kind": "check",
+      "bytes": 111,
+      "sha256": "7ee4b85997585e596b82a2449d5d97c6945580b0b324cf6c64a82716aba4067e",
+      "expected": {
+        "exit": 1,
+        "diagnostics_contains": [
+          "E0303"
+        ],
+        "diagnostics_forbid": [
+          "U0001"
+        ]
+      }
+    },
+    {
+      "id": "borrow-67",
+      "suite": "borrow_provenance",
+      "test": "by_value_parameter_slots_cannot_escape_through_names_carriers_or_calls",
+      "derivation": "literal",
+      "file": "sources/borrow-67.yv",
+      "kind": "check",
+      "bytes": 115,
+      "sha256": "60927f33932628474706f0b3775d823c093b1c711eaf1bd8fc1efa7597a99897",
+      "expected": {
+        "exit": 1,
+        "diagnostics_contains": [
+          "E0303"
+        ],
+        "diagnostics_forbid": [
+          "U0001"
+        ]
+      }
+    },
+    {
+      "id": "borrow-68",
+      "suite": "borrow_provenance",
+      "test": "by_value_parameter_slots_cannot_escape_through_names_carriers_or_calls",
+      "derivation": "literal",
+      "file": "sources/borrow-68.yv",
+      "kind": "check",
+      "bytes": 164,
+      "sha256": "14df75953b5e02aca0d9d94c32077dd5ca24528f41314ef4c76d21bd7f6e3146",
+      "expected": {
+        "exit": 1,
+        "diagnostics_contains": [
+          "E0303"
+        ],
+        "diagnostics_forbid": [
+          "U0001"
+        ]
+      }
+    },
+    {
+      "id": "borrow-69",
+      "suite": "borrow_provenance",
+      "test": "by_value_parameter_slots_cannot_escape_through_names_carriers_or_calls",
+      "derivation": "literal",
+      "file": "sources/borrow-69.yv",
+      "kind": "check",
+      "bytes": 79,
+      "sha256": "8102d6c156dbb03a5e6cd2ec89561df854c1e79dbedf3244de6b36603e792f76",
+      "expected": {
+        "exit": 1,
+        "diagnostics_contains": [
+          "E0305"
+        ],
+        "diagnostics_forbid": [
+          "U0001"
+        ]
+      }
+    },
+    {
+      "id": "borrow-70",
+      "suite": "borrow_provenance",
+      "test": "by_value_parameter_slots_cannot_escape_through_names_carriers_or_calls",
+      "derivation": "literal",
+      "file": "sources/borrow-70.yv",
+      "kind": "check",
+      "bytes": 63,
+      "sha256": "e137d27c9334f32b6535083869d22a87a25737adaa552fabf951ab081eeecc55",
+      "expected": {
+        "exit": 1,
+        "error_count": 1,
+        "errors_exact": [
+          "E0303"
+        ]
+      }
+    },
+    {
+      "id": "borrow-71",
+      "suite": "borrow_provenance",
+      "test": "by_value_parameter_slots_cannot_escape_through_names_carriers_or_calls",
+      "derivation": "literal",
+      "file": "sources/borrow-71.yv",
+      "kind": "check",
+      "bytes": 68,
+      "sha256": "29546dbcc595f6fa46e309251fb7bdaeb6bdd0a717cefd83528cf8004568e423",
+      "expected": {
+        "exit": 1,
+        "error_count": 1,
+        "errors_exact": [
+          "E0305"
+        ]
+      }
+    },
+    {
+      "id": "borrow-72",
+      "suite": "borrow_provenance",
+      "test": "caller_places_heap_contents_and_statement_local_addresses_remain_valid",
+      "derivation": "literal",
+      "file": "sources/borrow-72.yv",
+      "kind": "run",
+      "bytes": 2887,
+      "sha256": "a1e433c38528599b0f41db47986dbf6f7c0f1c9606551036abf5751c1b539bbd",
+      "expected": {
+        "exit": 0,
+        "stdout": "3\n4\ntext\n5\n5\n7\nfield\n9\n8\n10\n11\n12\n13\nbase\nindex\n5\n1\n14\n15\ntrue\n",
+        "stderr": "",
+        "modes": [
+          "debug",
+          "release"
+        ],
+        "alloc_check": true,
+        "build_stderr_empty": true
+      }
+    },
+    {
+      "id": "mutref-01",
+      "suite": "mutref_returns",
+      "test": "returned_references_support_index_fields_forwarding_moves_and_rebinding",
+      "derivation": "literal",
+      "file": "sources/mutref-01.yv",
+      "kind": "run",
+      "bytes": 931,
+      "sha256": "bad32de91c16e68da4530b52b7b45843842f46756708f028c07f06636a661c0c",
+      "expected": {
+        "exit": 0,
+        "stdout": "12 7 3 10 2 8\n",
+        "stderr": "",
+        "modes": [
+          "debug",
+          "release"
+        ],
+        "alloc_check": true,
+        "build_stderr_empty": true
+      }
+    },
+    {
+      "id": "mutref-02",
+      "suite": "mutref_returns",
+      "test": "complex_receiver_runs_once_before_argument_and_owned_results_drop",
+      "derivation": "literal",
+      "file": "sources/mutref-02.yv",
+      "kind": "run",
+      "bytes": 529,
+      "sha256": "a02fad628164bcbdf2c80c9ae2dabe80904be1fc9bd1ad1836ee86ef8c054d3f",
+      "expected": {
+        "exit": 0,
+        "stdout": "receiver\nargument\ntrue\na\n2\n",
+        "stderr": "",
+        "modes": [
+          "debug",
+          "release"
+        ],
+        "alloc_check": true,
+        "build_stderr_empty": true
+      }
+    },
+    {
+      "id": "mutref-03",
+      "suite": "mutref_returns",
+      "test": "returned_map_receiver_borrows_the_map_instead_of_the_hidden_descriptor",
+      "derivation": "literal",
+      "file": "sources/mutref-03.yv",
+      "kind": "run",
+      "bytes": 265,
+      "sha256": "3bea0d731cd108cb0e8a0c620a98905687d15090d58e5729a2b2cc22df978200",
+      "expected": {
+        "exit": 0,
+        "stdout": "true\n8\n",
+        "stderr": "",
+        "modes": [
+          "debug",
+          "release"
+        ],
+        "alloc_check": true,
+        "build_stderr_empty": true
+      }
+    },
+    {
+      "id": "mutref-04",
+      "suite": "mutref_returns",
+      "test": "return_and_alias_violations_are_rejected_semantically",
+      "derivation": "original rejection case: local",
+      "file": "sources/mutref-04.yv",
+      "kind": "check",
+      "bytes": 77,
+      "sha256": "cdf089ed9627d334055e9a914648ccc539d576adfe06a38bf44e40b42d46a2bd",
+      "expected": {
+        "exit": 1,
+        "errors_contains": [
+          "E0303"
+        ],
+        "errors_forbid": [
+          "U0001",
+          "E0020"
+        ]
+      }
+    },
+    {
+      "id": "mutref-05",
+      "suite": "mutref_returns",
+      "test": "return_and_alias_violations_are_rejected_semantically",
+      "derivation": "original rejection case: readonly",
+      "file": "sources/mutref-05.yv",
+      "kind": "check",
+      "bytes": 60,
+      "sha256": "bb86624b24c30f71e64a701bda51668870bcf572c4c27ebf5f985babd92a45c2",
+      "expected": {
+        "exit": 1,
+        "errors_contains": [
+          "E0014"
+        ],
+        "errors_forbid": [
+          "U0001",
+          "E0020"
+        ]
+      }
+    },
+    {
+      "id": "mutref-06",
+      "suite": "mutref_returns",
+      "test": "return_and_alias_violations_are_rejected_semantically",
+      "derivation": "original rejection case: temporary",
+      "file": "sources/mutref-06.yv",
+      "kind": "check",
+      "bytes": 106,
+      "sha256": "83ae39fd5cb0b6288fcccfaaefb052802890347a11597db34c252433bc4b282c",
+      "expected": {
+        "exit": 1,
+        "errors_contains": [
+          "E0014"
+        ],
+        "errors_forbid": [
+          "U0001",
+          "E0020"
+        ]
+      }
+    },
+    {
+      "id": "mutref-07",
+      "suite": "mutref_returns",
+      "test": "return_and_alias_violations_are_rejected_semantically",
+      "derivation": "original rejection case: wrong-source",
+      "file": "sources/mutref-07.yv",
+      "kind": "check",
+      "bytes": 99,
+      "sha256": "0cc58b21653bc9eb637a14c155e7ac7e9adc9a85c6862b44c635864a6d262df3",
+      "expected": {
+        "exit": 1,
+        "errors_contains": [
+          "E0303"
+        ],
+        "errors_forbid": [
+          "U0001",
+          "E0020"
+        ]
+      }
+    },
+    {
+      "id": "mutref-08",
+      "suite": "mutref_returns",
+      "test": "return_and_alias_violations_are_rejected_semantically",
+      "derivation": "original rejection case: missing-source",
+      "file": "sources/mutref-08.yv",
+      "kind": "check",
+      "bytes": 60,
+      "sha256": "3641f2d2d873968a4ce6d60b041ef77747d4367b662772626b9db34e0b96a41c",
+      "expected": {
+        "exit": 1,
+        "errors_contains": [
+          "E0302"
+        ],
+        "errors_forbid": [
+          "U0001",
+          "E0020"
+        ]
+      }
+    },
+    {
+      "id": "mutref-09",
+      "suite": "mutref_returns",
+      "test": "return_and_alias_violations_are_rejected_semantically",
+      "derivation": "original rejection case: transitive",
+      "file": "sources/mutref-09.yv",
+      "kind": "check",
+      "bytes": 168,
+      "sha256": "ab9bdc834b49dfb13b2feb86249e05efdb550f018009248c9133130117e3488e",
+      "expected": {
+        "exit": 1,
+        "errors_contains": [
+          "E0102"
+        ],
+        "errors_forbid": [
+          "U0001",
+          "E0020"
+        ]
+      }
+    },
+    {
+      "id": "mutref-10",
+      "suite": "mutref_returns",
+      "test": "return_and_alias_violations_are_rejected_semantically",
+      "derivation": "original rejection case: moved",
+      "file": "sources/mutref-10.yv",
+      "kind": "check",
+      "bytes": 140,
+      "sha256": "77255c4d528d4dba1bda99c9ed0a70a929d74b457526dfc28960a0213e172cf6",
+      "expected": {
+        "exit": 1,
+        "errors_contains": [
+          "E0402"
+        ],
+        "errors_forbid": [
+          "U0001",
+          "E0020"
+        ]
+      }
+    },
+    {
+      "id": "mutref-11",
+      "suite": "mutref_returns",
+      "test": "return_and_alias_violations_are_rejected_semantically",
+      "derivation": "original rejection case: source-upper-bound",
+      "file": "sources/mutref-11.yv",
+      "kind": "check",
+      "bytes": 266,
+      "sha256": "41c87bd51d4ef4cf64f799aed05c2077db57ed86384d2b881fb90efaffecf238",
+      "expected": {
+        "exit": 1,
+        "errors_contains": [
+          "E0102"
+        ],
+        "errors_forbid": [
+          "U0001",
+          "E0020"
+        ]
+      }
+    },
+    {
+      "id": "mutref-12",
+      "suite": "mutref_returns",
+      "test": "return_and_alias_violations_are_rejected_semantically",
+      "derivation": "original rejection case: call-result-held",
+      "file": "sources/mutref-12.yv",
+      "kind": "check",
+      "bytes": 266,
+      "sha256": "59cb12a09bd419855e9c906cb6f9266f3c069aa5a34185f865a29566aebccc92",
+      "expected": {
+        "exit": 1,
+        "errors_contains": [
+          "E0102"
+        ],
+        "errors_forbid": [
+          "U0001",
+          "E0020"
+        ]
+      }
+    },
+    {
+      "id": "mutref-13",
+      "suite": "mutref_returns",
+      "test": "return_and_alias_violations_are_rejected_semantically",
+      "derivation": "original rejection case: rc-field",
+      "file": "sources/mutref-13.yv",
+      "kind": "check",
+      "bytes": 137,
+      "sha256": "1ba6cb99966277bcb9046be53b9bb39b9b77912619ae0503187c770c4b324102",
+      "expected": {
+        "exit": 1,
+        "errors_contains": [
+          "E0101"
+        ],
+        "errors_forbid": [
+          "U0001",
+          "E0020"
+        ]
+      }
+    },
+    {
+      "id": "mutref-14",
+      "suite": "mutref_returns",
+      "test": "return_and_alias_violations_are_rejected_semantically",
+      "derivation": "original rejection case: returned-map-owner",
+      "file": "sources/mutref-14.yv",
+      "kind": "check",
+      "bytes": 201,
+      "sha256": "bb5d8a30329f854bebf387d5c15fb2396da1435005bf749de110dcb99c8e41a4",
+      "expected": {
+        "exit": 1,
+        "errors_contains": [
+          "E0102"
+        ],
+        "errors_forbid": [
+          "U0001",
+          "E0020"
+        ]
+      }
+    },
+    {
+      "id": "mutref-15",
+      "suite": "mutref_returns",
+      "test": "return_and_alias_violations_are_rejected_semantically",
+      "derivation": "original rejection case: returned-map-guard",
+      "file": "sources/mutref-15.yv",
+      "kind": "check",
+      "bytes": 377,
+      "sha256": "1162f0dbd5ce80b0406db14406c7bc8016f00bbe92ef252839c990022a8912e6",
+      "expected": {
+        "exit": 1,
+        "errors_contains": [
+          "E0703"
+        ],
+        "errors_forbid": [
+          "U0001",
+          "E0020"
+        ]
+      }
+    },
+    {
+      "id": "mutref-16",
+      "suite": "mutref_returns",
+      "test": "frozen_complex_receiver_case_reports_one_conflict",
+      "derivation": "original external input: yavo-tests/fix/T-V3.yv",
+      "file": "sources/mutref-16.yv",
+      "kind": "check",
+      "bytes": 393,
+      "sha256": "04ae26125ef5696ec67e944cf9f3bb4cde74a44369a35659264af1b53245cb53",
+      "expected": {
+        "exit": 1,
+        "error_count": 1,
+        "first_diagnostic_code": "E0403",
+        "first_diagnostic_fix": "hoist-argument"
+      }
+    },
+    {
+      "id": "arena-01",
+      "suite": "arena",
+      "test": "arena_views_keep_external_sources_and_mutable_receivers_keep_real_owners",
+      "derivation": "literal",
+      "file": "sources/arena-01.yv",
+      "kind": "run",
+      "bytes": 690,
+      "sha256": "1338c444b823afac2ef852c2310b63a104bf31c9e096c976536dff85b12bb05d",
+      "expected": {
+        "exit": 0,
+        "stdout": "hello hello\ntrue\n8\n",
+        "stderr": "",
+        "modes": [
+          "debug",
+          "release"
+        ],
+        "alloc_check": true,
+        "build_stderr_empty": true
+      }
+    },
+    {
+      "id": "arena-02",
+      "suite": "arena",
+      "test": "arena_rejects_alias_escape_bad_payload_and_resource_operations",
+      "derivation": "literal",
+      "file": "sources/arena-02.yv",
+      "kind": "run",
+      "bytes": 263,
+      "sha256": "0519675037697cc58acde3c30108d0457509ea35fcdac1f62b62903dfa950965",
+      "expected": {
+        "exit": 0,
+        "stdout": "",
+        "stderr": "",
+        "modes": [
+          "debug",
+          "release"
+        ],
+        "alloc_check": true,
+        "build_stderr_empty": true
+      }
+    },
+    {
+      "id": "arena-03",
+      "suite": "arena",
+      "test": "arena_rejects_alias_escape_bad_payload_and_resource_operations",
+      "derivation": "original rejection case: get-live",
+      "file": "sources/arena-03.yv",
+      "kind": "check",
+      "bytes": 142,
+      "sha256": "94b61d8c364e644ac3cb442f943766e877f7247b1b77f75ea969f140fa3c2e79",
+      "expected": {
+        "exit": 1,
+        "diagnostics_contains": [
+          "E0102"
+        ],
+        "diagnostics_forbid": [
+          "E0020",
+          "U0001"
+        ]
+      }
+    },
+    {
+      "id": "arena-04",
+      "suite": "arena",
+      "test": "arena_rejects_alias_escape_bad_payload_and_resource_operations",
+      "derivation": "original rejection case: mut-live",
+      "file": "sources/arena-04.yv",
+      "kind": "check",
+      "bytes": 114,
+      "sha256": "577d387c5c1241c8d2d7ce4b4c893956a6a6fdb14e37ae10957bf4da80b74fd3",
+      "expected": {
+        "exit": 1,
+        "diagnostics_contains": [
+          "E0102"
+        ],
+        "diagnostics_forbid": [
+          "E0020",
+          "U0001"
+        ]
+      }
+    },
+    {
+      "id": "arena-05",
+      "suite": "arena",
+      "test": "arena_rejects_alias_escape_bad_payload_and_resource_operations",
+      "derivation": "original rejection case: mut-return-live",
+      "file": "sources/arena-05.yv",
+      "kind": "check",
+      "bytes": 189,
+      "sha256": "0286637416c90a833aa86de91579b7283562834f22e07a57a6b624e9d199b91b",
+      "expected": {
+        "exit": 1,
+        "diagnostics_contains": [
+          "E0102"
+        ],
+        "diagnostics_forbid": [
+          "E0020",
+          "U0001"
+        ]
+      }
+    },
+    {
+      "id": "arena-06",
+      "suite": "arena",
+      "test": "arena_rejects_alias_escape_bad_payload_and_resource_operations",
+      "derivation": "original rejection case: moved",
+      "file": "sources/arena-06.yv",
+      "kind": "check",
+      "bytes": 98,
+      "sha256": "866bf12c58cad4d96e760f7e7ad49c4f87c0cf3c4c13f39b12d543098cbf951f",
+      "expected": {
+        "exit": 1,
+        "diagnostics_contains": [
+          "E0402"
+        ],
+        "diagnostics_forbid": [
+          "E0020",
+          "U0001"
+        ]
+      }
+    },
+    {
+      "id": "arena-07",
+      "suite": "arena",
+      "test": "arena_rejects_alias_escape_bad_payload_and_resource_operations",
+      "derivation": "original rejection case: readonly",
+      "file": "sources/arena-07.yv",
+      "kind": "check",
+      "bytes": 57,
+      "sha256": "389ce8a8b707ced7a1bcd309ed49786f06213710fc49b82b8b7e5c2cb6df2601",
+      "expected": {
+        "exit": 1,
+        "diagnostics_contains": [
+          "E0014"
+        ],
+        "diagnostics_forbid": [
+          "E0020",
+          "U0001"
+        ]
+      }
+    },
+    {
+      "id": "arena-08",
+      "suite": "arena",
+      "test": "arena_rejects_alias_escape_bad_payload_and_resource_operations",
+      "derivation": "original rejection case: wrong-id-type",
+      "file": "sources/arena-08.yv",
+      "kind": "check",
+      "bytes": 104,
+      "sha256": "0c37592625596ccf59ad83731f082dbf4cbf27eb1475c3edd3c04b09a3933be3",
+      "expected": {
+        "exit": 1,
+        "diagnostics_contains": [
+          "E0001"
+        ],
+        "diagnostics_forbid": [
+          "E0020",
+          "U0001"
+        ]
+      }
+    },
+    {
+      "id": "arena-09",
+      "suite": "arena",
+      "test": "arena_rejects_alias_escape_bad_payload_and_resource_operations",
+      "derivation": "original rejection case: noncopy",
+      "file": "sources/arena-09.yv",
+      "kind": "check",
+      "bytes": 90,
+      "sha256": "a806aaad408f2e3c61ac4dbca9854f8b6b054d48dd3dafc2262cc733c72ffbe8",
+      "expected": {
+        "exit": 1,
+        "diagnostics_contains": [
+          "E0404"
+        ],
+        "diagnostics_forbid": [
+          "E0020",
+          "U0001"
+        ]
+      }
+    },
+    {
+      "id": "arena-10",
+      "suite": "arena",
+      "test": "arena_rejects_alias_escape_bad_payload_and_resource_operations",
+      "derivation": "original rejection case: take",
+      "file": "sources/arena-10.yv",
+      "kind": "check",
+      "bytes": 51,
+      "sha256": "7e1d200abe69d9e6546e94de213fa426b917215f85d0d1767beb11b81aa63554",
+      "expected": {
+        "exit": 1,
+        "diagnostics_contains": [
+          "E0405"
+        ],
+        "diagnostics_forbid": [
+          "E0020",
+          "U0001"
+        ]
+      }
+    },
+    {
+      "id": "arena-11",
+      "suite": "arena",
+      "test": "arena_rejects_alias_escape_bad_payload_and_resource_operations",
+      "derivation": "original rejection case: clone",
+      "file": "sources/arena-11.yv",
+      "kind": "check",
+      "bytes": 52,
+      "sha256": "c7d769499ba0dba98f9914e6b0888ec9d937499920957733fe20cb4736ef2e2c",
+      "expected": {
+        "exit": 1,
+        "diagnostics_contains": [
+          "E0001"
+        ],
+        "diagnostics_forbid": [
+          "E0020",
+          "U0001"
+        ]
+      }
+    },
+    {
+      "id": "arena-12",
+      "suite": "arena",
+      "test": "arena_rejects_alias_escape_bad_payload_and_resource_operations",
+      "derivation": "original rejection case: nested-clone",
+      "file": "sources/arena-12.yv",
+      "kind": "check",
+      "bytes": 71,
+      "sha256": "d0737ca39c62bae27d19e6d5d025c0caf5aeffbe2fe8a32da1cfdb734abf54f9",
+      "expected": {
+        "exit": 1,
+        "diagnostics_contains": [
+          "E0001"
+        ],
+        "diagnostics_forbid": [
+          "E0020",
+          "U0001"
+        ]
+      }
+    },
+    {
+      "id": "arena-13",
+      "suite": "arena",
+      "test": "arena_rejects_alias_escape_bad_payload_and_resource_operations",
+      "derivation": "original rejection case: forge",
+      "file": "sources/arena-13.yv",
+      "kind": "check",
+      "bytes": 33,
+      "sha256": "eb7a650d1498a918ed712ccdb682606049d08b60f92b1ea58ab91d54e60c3d17",
+      "expected": {
+        "exit": 1,
+        "diagnostics_contains": [
+          "E0001"
+        ],
+        "diagnostics_forbid": [
+          "E0020",
+          "U0001"
+        ]
+      }
+    },
+    {
+      "id": "arena-14",
+      "suite": "arena",
+      "test": "arena_rejects_alias_escape_bad_payload_and_resource_operations",
+      "derivation": "original rejection case: field-view",
+      "file": "sources/arena-14.yv",
+      "kind": "check",
+      "bytes": 41,
+      "sha256": "26fe50edbfa04b72b9a7352a0882c8c43d5675af0c0be90df6c81b58fb9abb8e",
+      "expected": {
+        "exit": 1,
+        "diagnostics_contains": [
+          "E0301"
+        ],
+        "diagnostics_forbid": [
+          "E0020",
+          "U0001"
+        ]
+      }
+    },
+    {
+      "id": "arena-15",
+      "suite": "arena",
+      "test": "arena_rejects_alias_escape_bad_payload_and_resource_operations",
+      "derivation": "original rejection case: local-return",
+      "file": "sources/arena-15.yv",
+      "kind": "check",
+      "bytes": 100,
+      "sha256": "beaf43c91a63b53f7d3881ec256d16b944bb62e5f7847b2366c5fa9630965f40",
+      "expected": {
+        "exit": 1,
+        "diagnostics_contains": [
+          "E0303"
+        ],
+        "diagnostics_forbid": [
+          "E0020",
+          "U0001"
+        ]
+      }
+    },
+    {
+      "id": "arena-16",
+      "suite": "arena",
+      "test": "arena_rejects_alias_escape_bad_payload_and_resource_operations",
+      "derivation": "original rejection case: view-source",
+      "file": "sources/arena-16.yv",
+      "kind": "check",
+      "bytes": 132,
+      "sha256": "0c472ac017e7fbb5b4e52089b6f6da9c02ab1d71529081ddde66008ba76f4a4b",
+      "expected": {
+        "exit": 1,
+        "diagnostics_contains": [
+          "E0102"
+        ],
+        "diagnostics_forbid": [
+          "E0020",
+          "U0001"
+        ]
+      }
+    },
+    {
+      "id": "arena-17",
+      "suite": "arena",
+      "test": "arena_rejects_alias_escape_bad_payload_and_resource_operations",
+      "derivation": "original rejection case: removed-source",
+      "file": "sources/arena-17.yv",
+      "kind": "check",
+      "bytes": 141,
+      "sha256": "372b2866054110d838b2fd46264326126d7b8def886bd70675c5ac44ee06984b",
+      "expected": {
+        "exit": 1,
+        "diagnostics_contains": [
+          "E0102"
+        ],
+        "diagnostics_forbid": [
+          "E0020",
+          "U0001"
+        ]
+      }
+    },
+    {
+      "id": "arena-18",
+      "suite": "arena",
+      "test": "arena_rejects_alias_escape_bad_payload_and_resource_operations",
+      "derivation": "original rejection case: write-parameter",
+      "file": "sources/arena-18.yv",
+      "kind": "check",
+      "bytes": 77,
+      "sha256": "5bb450bbc93b71a3cb6cf98031be6f9e5a080ff2e3f45e23f009dc461237b5d0",
+      "expected": {
+        "exit": 1,
+        "diagnostics_contains": [
+          "E0306"
+        ],
+        "diagnostics_forbid": [
+          "E0020",
+          "U0001"
+        ]
+      }
+    },
+    {
+      "id": "arena-19",
+      "suite": "arena",
+      "test": "arena_rejects_alias_escape_bad_payload_and_resource_operations",
+      "derivation": "original rejection case: arena-not-send",
+      "file": "sources/arena-19.yv",
+      "kind": "check",
+      "bytes": 153,
+      "sha256": "4283ba791af85967f2f60566b3a9b3749cf4a45c7a1b78e42c7af79d732ccddd",
+      "expected": {
+        "exit": 1,
+        "diagnostics_contains": [
+          "E0701"
+        ],
+        "diagnostics_forbid": [
+          "E0020",
+          "U0001"
+        ]
+      }
+    },
+    {
+      "id": "arena-20",
+      "suite": "arena",
+      "test": "arena_rejects_alias_escape_bad_payload_and_resource_operations",
+      "derivation": "original rejection case: receiver-argument-alias",
+      "file": "sources/arena-20.yv",
+      "kind": "check",
+      "bytes": 181,
+      "sha256": "7083e9dc49ac99be594267c011ba5ee7246ceda4299110796895e6760210589c",
+      "expected": {
+        "exit": 1,
+        "diagnostics_contains": [
+          "E0102"
+        ],
+        "diagnostics_forbid": [
+          "E0020",
+          "U0001"
+        ]
+      }
+    },
+    {
+      "id": "arena-21",
+      "suite": "arena",
+      "test": "guard_default_parameters_cannot_gain_exclusive_arena_or_vec_access",
+      "derivation": "original rejection case: vec-live-view",
+      "file": "sources/arena-21.yv",
+      "kind": "check",
+      "bytes": 217,
+      "sha256": "9e4f43070ec9484c902a8d722f5ff3cb20f337e4df3e5ecd8c7dbb017292b05b",
+      "expected": {
+        "exit": 1,
+        "diagnostics_contains": [
+          "E0101"
+        ],
+        "diagnostics_forbid": [
+          "E0020",
+          "U0001"
+        ]
+      }
+    },
+    {
+      "id": "arena-22",
+      "suite": "arena",
+      "test": "guard_default_parameters_cannot_gain_exclusive_arena_or_vec_access",
+      "derivation": "original rejection case: arena-live-view",
+      "file": "sources/arena-22.yv",
+      "kind": "check",
+      "bytes": 249,
+      "sha256": "8214ab1ca03edd5aa75b89c8b25e2e7768e03d4f8dfffc098b731bebf8345741",
+      "expected": {
+        "exit": 1,
+        "diagnostics_contains": [
+          "E0101"
+        ],
+        "diagnostics_forbid": [
+          "E0020",
+          "U0001"
+        ]
+      }
+    },
+    {
+      "id": "arena-23",
+      "suite": "arena",
+      "test": "guard_default_parameters_cannot_gain_exclusive_arena_or_vec_access",
+      "derivation": "original rejection case: generic-guard",
+      "file": "sources/arena-23.yv",
+      "kind": "check",
+      "bytes": 118,
+      "sha256": "490d9ca3ec3ebc29d7ab2ab6a29dccc11b52ddc860667e329f7c19dd785d0960",
+      "expected": {
+        "exit": 1,
+        "diagnostics_contains": [
+          "E0101"
+        ],
+        "diagnostics_forbid": [
+          "E0020",
+          "U0001"
+        ]
+      }
+    },
+    {
+      "id": "arena-24",
+      "suite": "arena",
+      "test": "guard_default_parameters_cannot_gain_exclusive_arena_or_vec_access",
+      "derivation": "original rejection case: guard-field-method",
+      "file": "sources/arena-24.yv",
+      "kind": "check",
+      "bytes": 145,
+      "sha256": "c052fdcc619f483d7972ef77e6039966ea12519836b23ecebc8b7a977ef3e246",
+      "expected": {
+        "exit": 1,
+        "diagnostics_contains": [
+          "E0101"
+        ],
+        "diagnostics_forbid": [
+          "E0020",
+          "U0001"
+        ]
+      }
+    },
+    {
+      "id": "arena-25",
+      "suite": "arena",
+      "test": "guard_default_parameters_cannot_gain_exclusive_arena_or_vec_access",
+      "derivation": "original rejection case: guard-field-write",
+      "file": "sources/arena-25.yv",
+      "kind": "check",
+      "bytes": 101,
+      "sha256": "130039d9f91c0da0e4ff04ff8a85663c6bf56a556716a8a3817a055e5e9e921f",
+      "expected": {
+        "exit": 1,
+        "diagnostics_contains": [
+          "E0101"
+        ],
+        "diagnostics_forbid": [
+          "E0020",
+          "U0001"
+        ]
+      }
+    },
+    {
+      "id": "arena-26",
+      "suite": "arena",
+      "test": "guard_default_parameters_cannot_gain_exclusive_arena_or_vec_access",
+      "derivation": "original rejection case: guard-field-take",
+      "file": "sources/arena-26.yv",
+      "kind": "check",
+      "bytes": 121,
+      "sha256": "c8b4e38e6bf670fd081f815213cd712870a16cfb8497bf9239622a2ecdfe5aec",
+      "expected": {
+        "exit": 1,
+        "diagnostics_contains": [
+          "E0101"
+        ],
+        "diagnostics_forbid": [
+          "E0020",
+          "U0001"
+        ]
+      }
+    },
+    {
+      "id": "arena-27",
+      "suite": "arena",
+      "test": "guard_default_parameters_cannot_gain_exclusive_arena_or_vec_access",
+      "derivation": "original rejection case: guard-field-inout",
+      "file": "sources/arena-27.yv",
+      "kind": "check",
+      "bytes": 149,
+      "sha256": "5f06f4cbb26ca18e2a391853cf68421bdca6c850a93ee5703d8476b647ab4aba",
+      "expected": {
+        "exit": 1,
+        "diagnostics_contains": [
+          "E0101"
+        ],
+        "diagnostics_forbid": [
+          "E0020",
+          "U0001"
+        ]
+      }
+    },
+    {
+      "id": "arena-28",
+      "suite": "arena",
+      "test": "guard_default_parameters_cannot_gain_exclusive_arena_or_vec_access",
+      "derivation": "original rejection case: guard-index-write",
+      "file": "sources/arena-28.yv",
+      "kind": "check",
+      "bytes": 92,
+      "sha256": "77e82ce04e93439715abf7dbec221410005b792649b5cade578c6aa35fa003d0",
+      "expected": {
+        "exit": 1,
+        "diagnostics_contains": [
+          "E0101"
+        ],
+        "diagnostics_forbid": [
+          "E0020",
+          "U0001"
+        ]
+      }
+    },
+    {
+      "id": "arena-29",
+      "suite": "arena",
+      "test": "guard_default_parameters_cannot_gain_exclusive_arena_or_vec_access",
+      "derivation": "original rejection case: guard-index-borrow",
+      "file": "sources/arena-29.yv",
+      "kind": "check",
+      "bytes": 92,
+      "sha256": "d578b2fb58967ccdb42e7270a219164bdb70b7ff96002819fbd30908323121c7",
+      "expected": {
+        "exit": 1,
+        "diagnostics_contains": [
+          "E0101"
+        ],
+        "diagnostics_forbid": [
+          "E0020",
+          "U0001"
+        ]
+      }
+    },
+    {
+      "id": "arena-30",
+      "suite": "arena",
+      "test": "guard_default_parameters_cannot_gain_exclusive_arena_or_vec_access",
+      "derivation": "original rejection case: guard-readonly-pattern",
+      "file": "sources/arena-30.yv",
+      "kind": "check",
+      "bytes": 93,
+      "sha256": "05a57c165025ef9e78a5402aa6c837256ea3031fae79567f85aab76d55391264",
+      "expected": {
+        "exit": 1,
+        "diagnostics_contains": [
+          "E0101"
+        ],
+        "diagnostics_forbid": [
+          "E0020",
+          "U0001"
+        ]
+      }
+    },
+    {
+      "id": "arena-31",
+      "suite": "arena",
+      "test": "guard_default_parameters_cannot_gain_exclusive_arena_or_vec_access",
+      "derivation": "original rejection case: guard-readonly-tuple",
+      "file": "sources/arena-31.yv",
+      "kind": "check",
+      "bytes": 78,
+      "sha256": "2940cd359b83622d5f95b93b01e5c02bfdbf3da13b6dd0bf861bd6ea70cc9c05",
+      "expected": {
+        "exit": 1,
+        "diagnostics_contains": [
+          "E0014"
+        ],
+        "diagnostics_forbid": [
+          "E0020",
+          "U0001"
+        ]
+      }
+    },
+    {
+      "id": "arena-32",
+      "suite": "arena",
+      "test": "guard_default_parameters_cannot_gain_exclusive_arena_or_vec_access",
+      "derivation": "original rejection case: rc-arena",
+      "file": "sources/arena-32.yv",
+      "kind": "check",
+      "bytes": 57,
+      "sha256": "ec67b0effdeb06903801c7441244417ef1a55c26b7054f3be970a50aab971c24",
+      "expected": {
+        "exit": 1,
+        "diagnostics_contains": [
+          "E0101"
+        ],
+        "diagnostics_forbid": [
+          "E0020",
+          "U0001"
+        ]
+      }
+    },
+    {
+      "id": "arena-33",
+      "suite": "arena",
+      "test": "guard_default_parameters_cannot_gain_exclusive_arena_or_vec_access",
+      "derivation": "original rejection case: arc-arena",
+      "file": "sources/arena-33.yv",
+      "kind": "check",
+      "bytes": 58,
+      "sha256": "9c03f0c94aa87e7f3363dc8e50db4887170248df4849ca85e33704004aaea46a",
+      "expected": {
+        "exit": 1,
+        "diagnostics_contains": [
+          "E0101"
+        ],
+        "diagnostics_forbid": [
+          "E0020",
+          "U0001"
+        ]
+      }
+    },
+    {
+      "id": "arena-34",
+      "suite": "arena",
+      "test": "guard_default_parameters_cannot_gain_exclusive_arena_or_vec_access",
+      "derivation": "original rejection case: guard-view-escape",
+      "file": "sources/arena-34.yv",
+      "kind": "check",
+      "bytes": 156,
+      "sha256": "613f1a4e34f69b226342a987459899e61989dbf6fbe91a00f244c65782773db4",
+      "expected": {
+        "exit": 1,
+        "diagnostics_contains": [
+          "E0703"
+        ],
+        "diagnostics_forbid": [
+          "E0020",
+          "U0001"
+        ]
+      }
+    },
+    {
+      "id": "arena-35",
+      "suite": "arena",
+      "test": "guard_default_parameters_cannot_gain_exclusive_arena_or_vec_access",
+      "derivation": "literal",
+      "file": "sources/arena-35.yv",
+      "kind": "run",
+      "bytes": 1923,
+      "sha256": "a9e6194c8877ed280c15a6ff7eaf892f17e6282dcc4398446d110d8e01733756",
+      "expected": {
+        "exit": 0,
+        "stdout": "arena sync ok\n",
+        "stderr": "",
+        "modes": [
+          "debug",
+          "release"
+        ],
+        "alloc_check": true,
+        "build_stderr_empty": true
+      }
+    }
+  ],
+  "inventory": {
+    "selfhost_blockers": {
+      "tests": 7,
+      "checks": 18,
+      "run_programs": 0
+    },
+    "borrow_provenance": {
+      "tests": 9,
+      "checks": 70,
+      "run_programs": 2
+    },
+    "generic_instances": {
+      "tests": 6,
+      "checks": 13,
+      "run_programs": 2
+    },
+    "index_assignment": {
+      "tests": 6,
+      "checks": 8,
+      "run_programs": 3
+    },
+    "mutref_returns": {
+      "tests": 5,
+      "checks": 13,
+      "run_programs": 3
+    },
+    "arena": {
+      "tests": 3,
+      "checks": 32,
+      "run_programs": 3
+    }
+  }
+}

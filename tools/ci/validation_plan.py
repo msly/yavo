@@ -9,7 +9,16 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 
 
-FIXTURE_GATE = (".github/workflows/ci.yml", "tools/ci/full_routing_test.py", "selfhost/bootstrap.py", "selfhost/tests/fullfixtures94",
+RETIREMENT_GATE = ("tools/ci/*retirement*.py", "tools/ci/p0_native*", "tools/ci/rust-archive.json",
+                   "selfhost/tests/runtime104", "selfhost/tests/targets104", "selfhost/tests/execution104",
+                   "selfhost/tests/filesystem104", "selfhost/tests/modulelinks104", "tools/ci/selfhost_modulelinks.py",
+                   "tools/ci/modules104", "tools/ci/module_originals.py", "tools/ci/module_originals_test.py",
+                   "tools/ci/spec104", "selfhost/full_bootstrap.py", "tools/ci/full_bootstrap_test.py", "tools/ci/semantic104",
+                   "tools/ci/allocations104.json", "tools/ci/selfhost_allocations.py", "tools/ci/selfhost_fix.py",
+                   "tools/ci/selfhost_verify.py", "tools/ci/execution104_cache.json", "tools/ci/p0_alloc_control.c",
+                   "tools/ci/p0_native_backend.c", "tools/sanitizers/oracle", "tools/ci/rust-retirement-coverage.json")
+
+FIXTURE_GATE = (*RETIREMENT_GATE, ".github/workflows/ci.yml", "tools/ci/full_routing_test.py", "selfhost/bootstrap.py", "selfhost/tests/fullfixtures94",
                 "tools/ci/full_fixture_receipt.py", "tools/ci/selfhost_driver.py",
                 "tools/ci/core_environment.py", "tools/ci/validation_plan.py",
                 "tools/ci/selfhost_digest.py", "selfhost/digest.yv", "selfhost/tests/digest50_test.yv",
@@ -40,13 +49,13 @@ APPLICATION_GATE = (*FIXTURE_GATE, "selfhost/*application*.py", "selfhost/tests/
 
 # P0 remains a separate Linux job, enabled on Full or an explicit qualification,
 # and on changes to its contract/exporter/runner rather than every language batch.
-P0_GATE = ("tools/sanitizers", "compiler/tests/p0.rs", "compiler/tests/p0",
+P0_GATE = ("tools/sanitizers", "compiler/tests/p0",
            "compiler/runtime", "compiler/toolchain.lock", "tools/seed/seed.py")
 
 
 # Independent full sanitizer evidence is mandatory at Full and when its own
 # execution/replay contracts or runtime change; ordinary unrelated Core stays light.
-SANITIZER_GATE = ("tools/ci/full_routing_test.py", "tools/ci/system_sanitize.py", "tools/ci/system_sanitize_receipt.py",
+SANITIZER_GATE = (*RETIREMENT_GATE, "tools/ci/full_routing_test.py", "tools/ci/system_sanitize.py", "tools/ci/system_sanitize_receipt.py",
                   "tools/ci/system_runtime_probe.c", "tools/ci/selfhost_sanitize.py",
                   "tools/ci/selfhost_sanitize_receipt.py", "tools/ci/selfhost_compiler_sanitize.py",
                   "tools/ci/sanitizer_migration_test.py", "tools/sanitizers/run.py",

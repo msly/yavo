@@ -1,0 +1,21 @@
+use std/{os, fs, process}
+fn invoke(executable: str, values: []String) -> int {
+    return process.run(executable, values, false) catch _ => -999
+}
+fn main() {
+    let a = os.args()
+    let slow = ["slow".toString(), a[2].toString()]
+    let fast = ["fast".toString()]
+    scope {
+        let task = spawn invoke(a[1], slow)
+        loop {
+            let _ = fs.readText(a[2]) catch _ { continue }
+            break
+        }
+        let fastCode = invoke(a[1], fast)
+        assert(fastCode == 0)
+        let slowCode = task.join()
+        assert(slowCode == 0)
+    }
+    println("joined")
+}

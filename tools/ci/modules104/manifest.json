@@ -1,0 +1,477 @@
+{
+  "schema": "yavo-modules-original-inputs/1",
+  "source_commit": "82ed3252026e240abb584697727308b5bb95c954",
+  "source_path": "compiler/tests/modules.rs",
+  "original_sha256": "60f3effd8513bf220d6484fd0d61ce597771087517df3486823f96caf2954d07",
+  "candidate_output_used": false,
+  "tests": [
+    "public_types_generics_interfaces_and_borrowed_returns_work_across_files",
+    "arena_graphs_and_thread_transfers_preserve_identity_across_modules",
+    "private_missing_and_transitively_unimported_symbols_are_not_visible",
+    "imported_modules_cannot_implicitly_reach_entry_functions_or_types",
+    "standard_imports_are_local_to_each_file_and_duplicates_across_files_are_valid",
+    "cycles_preserve_file_local_helpers_and_duplicate_declarations_are_rejected",
+    "qualified_types_disambiguate_equal_exported_names",
+    "module_aliases_can_be_shadowed_by_locals_and_closure_parameters",
+    "files_cannot_complete_each_others_comments_or_strings",
+    "reserved_builtin_declarations_are_rejected_before_module_name_mangling",
+    "diagnostics_keep_utf8_byte_offsets_and_local_file_coordinates",
+    "runtime_panics_report_the_imported_file_and_its_local_line",
+    "allocation_reports_bind_dependencies_and_use_local_byte_ranges",
+    "verify_records_and_replays_the_complete_immutable_project_snapshot",
+    "multifile_fix_reports_unsupported_and_does_not_write_any_source",
+    "allocation_queries_require_full_paths_when_module_leaf_names_are_ambiguous",
+    "symlink_module_aliases_are_rejected_before_snapshotting"
+  ],
+  "separate_existing_contracts": {
+    "runtime_panics_report_the_imported_file_and_its_local_line": "selfhost_modulelinks.py imported-panic",
+    "verify_records_and_replays_the_complete_immutable_project_snapshot": "selfhost_verify.py snapshot replay",
+    "symlink_module_aliases_are_rejected_before_snapshotting": "selfhost_modulelinks.py module-refusal"
+  },
+  "inputs": {
+    "sources/module-01/algorithms.yv": {
+      "bytes": 104,
+      "sha256": "0e80d973ab862b8c4ecf4c6f859b8c3bc409522d171bb8a74a79401c403fdf59"
+    },
+    "sources/module-01/contracts.yv": {
+      "bytes": 57,
+      "sha256": "9dcd7948c0f6e66c67fcd8a922e3cf79ec0ad546f9ee838c913c944baec8426c"
+    },
+    "sources/module-01/main.yv": {
+      "bytes": 382,
+      "sha256": "42f5fc95a45d004f329658699208ca692ae4aaeef8f798261e8f2cd70755d167"
+    },
+    "sources/module-01/models.yv": {
+      "bytes": 206,
+      "sha256": "760666d673d95904cd655f79412f117c6dce5007f6d0679d0316caea1425c178"
+    },
+    "sources/module-01/util.yv": {
+      "bytes": 205,
+      "sha256": "a5b6e795cb0bf2a5c5b3c6ffad2ee8e260cd7fcaf14dd00491b168cbe76ee4be"
+    },
+    "sources/module-02/graph.yv": {
+      "bytes": 235,
+      "sha256": "075d1641f3eb330aec44d065107b5eb2aeea906c935a454f3d55e02e92f98ece"
+    },
+    "sources/module-02/main.yv": {
+      "bytes": 763,
+      "sha256": "11aed70e7dcb0948e589b5590034135cd7af618eda5589b5bc15eab814ea8277"
+    },
+    "sources/module-03/main.yv": {
+      "bytes": 44,
+      "sha256": "4cbb864ee365136d62311a3068fb8e645f53dc6cb95c1fd096ac90d57e1bf0b1"
+    },
+    "sources/module-03/lib.yv": {
+      "bytes": 32,
+      "sha256": "931ed5e0da9a22692ac007d771fdac45cbaa5f26ef9512c6aab454314437a0de"
+    },
+    "sources/module-04/main.yv": {
+      "bytes": 68,
+      "sha256": "73145fcc9f6ebd9300823d4a93bdb7a31263edc68281d1f8085303bd2b778556"
+    },
+    "sources/module-04/lib.yv": {
+      "bytes": 29,
+      "sha256": "b6292c0c6379b294aa41c731bebe280bb48eb0432fbb26cede86d61a9431696e"
+    },
+    "sources/module-05/main.yv": {
+      "bytes": 25,
+      "sha256": "2a46d92e2f52f4985499b41f9a2072489f032c5788167272057b8b1bceacc64f"
+    },
+    "sources/module-06/main.yv": {
+      "bytes": 68,
+      "sha256": "39d4a933856f2992e92f5d1680470919a660b504e755e60e3922b751117a273d"
+    },
+    "sources/module-06/bridge.yv": {
+      "bytes": 61,
+      "sha256": "a124988119aef56abc812874a10eba0f8cc68b7ad6209c0b47098c2721edc08b"
+    },
+    "sources/module-06/hidden.yv": {
+      "bytes": 36,
+      "sha256": "0407626d4ddab6036139a331f80cfada8a53c2e35f859e172925c6021c6d8fd7"
+    },
+    "sources/module-07/main.yv": {
+      "bytes": 76,
+      "sha256": "f05afc3d6e243dd7965ef39944a50443ba708342f6302ce007f6e1b61e12d3c5"
+    },
+    "sources/module-07/lib.yv": {
+      "bytes": 43,
+      "sha256": "3640ec834d488726d377adb64f78ebb700c94a751b017e1f31074c70c4eb40a9"
+    },
+    "sources/module-08/main.yv": {
+      "bytes": 73,
+      "sha256": "8e45286178ff557423494acdccd00de3e4be6012284fbc6fa66832a2df88336c"
+    },
+    "sources/module-08/lib.yv": {
+      "bytes": 67,
+      "sha256": "386db592eb261e12f3424b1bd065069b18e1882c8bb0ffd1f776c41b76a35dcf"
+    },
+    "sources/module-09/main.yv": {
+      "bytes": 38,
+      "sha256": "d8c51b2ac8d6a66f8a8bc0b3b3efa8cd77b371b1f8d908ddabc36ba68d4415c1"
+    },
+    "sources/module-09/lib.yv": {
+      "bytes": 30,
+      "sha256": "b06860ab7e3adeec768d9cbf51c999eae17e949210e4fc5749ec61d0307d95fc"
+    },
+    "sources/module-10/main.yv": {
+      "bytes": 54,
+      "sha256": "c1fdeb8d3d032445e63a39e4384a4bf574a831411e1a00b084d5f398a4d3a19b"
+    },
+    "sources/module-10/lib.yv": {
+      "bytes": 62,
+      "sha256": "d42d9fc1345a8c9d3989bdfd06db8beb2a31716b51109a7853fc59e151c19bcb"
+    },
+    "sources/module-11/main.yv": {
+      "bytes": 67,
+      "sha256": "9096472c37aecb9184dc35fcc3d515a1cf013cba07a016cd811980f64892a65e"
+    },
+    "sources/module-11/lib.yv": {
+      "bytes": 49,
+      "sha256": "377539fb9763123902a81caf768f78f1b95a3a1fe82e05815a1680f6ce35bcdd"
+    },
+    "sources/module-12/main.yv": {
+      "bytes": 67,
+      "sha256": "9096472c37aecb9184dc35fcc3d515a1cf013cba07a016cd811980f64892a65e"
+    },
+    "sources/module-12/lib.yv": {
+      "bytes": 62,
+      "sha256": "d42d9fc1345a8c9d3989bdfd06db8beb2a31716b51109a7853fc59e151c19bcb"
+    },
+    "sources/module-13/main.yv": {
+      "bytes": 48,
+      "sha256": "93dfa51441d5ca9760ab9d25968039d8108f21959ffcfcdc3811698d6ac8c2f3"
+    },
+    "sources/module-13/alpha.yv": {
+      "bytes": 100,
+      "sha256": "66b7358f23d4d631b1988ec0fcf9a0e18384dd116102046bc543a3da5115c4ed"
+    },
+    "sources/module-13/beta.yv": {
+      "bytes": 133,
+      "sha256": "c829173dc7a83989f01b96214ae6127a5f5af8bf915abdc00df485652a7bcde8"
+    },
+    "sources/module-14/main.yv": {
+      "bytes": 61,
+      "sha256": "abb3a747e6c15bc7dfbc44557456eef56368bbd74415f540331f3056d1f6a4a6"
+    },
+    "sources/module-14/lib.yv": {
+      "bytes": 15,
+      "sha256": "abfe07726dc591cfb9be06983a2208e4c9dc42091220989f40f4ee321de7e985"
+    },
+    "sources/module-15/main.yv": {
+      "bytes": 42,
+      "sha256": "dbfa0b9cd7c961f48490efdd5435f4a5b9a32ee5428697d3f5695e46837414fb"
+    },
+    "sources/module-15/left.yv": {
+      "bytes": 15,
+      "sha256": "abfe07726dc591cfb9be06983a2208e4c9dc42091220989f40f4ee321de7e985"
+    },
+    "sources/module-16/main.yv": {
+      "bytes": 165,
+      "sha256": "d34b25ce253e0a447271b85eae7c931a0f5636f1d6bf9d725923eec3bf0c41f1"
+    },
+    "sources/module-16/left.yv": {
+      "bytes": 31,
+      "sha256": "70d7303a9e36f923a2557efb6d5e02964767d57739c6b132cb0c14d3d3b2d90d"
+    },
+    "sources/module-16/right.yv": {
+      "bytes": 31,
+      "sha256": "70d7303a9e36f923a2557efb6d5e02964767d57739c6b132cb0c14d3d3b2d90d"
+    },
+    "sources/module-17/main.yv": {
+      "bytes": 73,
+      "sha256": "89043a2021f59e2347e1e25e5509b2dc5f9ea74ad7c3c6157e3e2501a5ff79f1"
+    },
+    "sources/module-17/left.yv": {
+      "bytes": 31,
+      "sha256": "70d7303a9e36f923a2557efb6d5e02964767d57739c6b132cb0c14d3d3b2d90d"
+    },
+    "sources/module-17/right.yv": {
+      "bytes": 31,
+      "sha256": "70d7303a9e36f923a2557efb6d5e02964767d57739c6b132cb0c14d3d3b2d90d"
+    },
+    "sources/module-18/main.yv": {
+      "bytes": 266,
+      "sha256": "48e30e9394fbc8add597eba1942621aa5d658971813fcd39584af42648dd6682"
+    },
+    "sources/module-18/helpers.yv": {
+      "bytes": 36,
+      "sha256": "0407626d4ddab6036139a331f80cfada8a53c2e35f859e172925c6021c6d8fd7"
+    },
+    "sources/module-19/main.yv": {
+      "bytes": 24,
+      "sha256": "6055e608b2a12c2d9ea5b15de52fd11d15fa75a05a79ee4b5413598cc1896c3e"
+    },
+    "sources/module-19/lib.yv": {
+      "bytes": 18,
+      "sha256": "41963843bd5df7dd44178c339bfe97344456f8b735c0199fc53066c9f9dc674d"
+    },
+    "sources/module-20/main.yv": {
+      "bytes": 42,
+      "sha256": "8553e0785e2dd66dc7649f9cf88242b9c703a86e2ba197436b28ebf949c930d3"
+    },
+    "sources/module-20/lib.yv": {
+      "bytes": 56,
+      "sha256": "eb34aece34f90d0be178ee56da5ed8a95287966efb91ae390dcfb30489fd96c9"
+    },
+    "sources/module-21/main.yv": {
+      "bytes": 31,
+      "sha256": "23db2bbaafc1002901b58d02004deb2771deacc43ca4b87c0fa01e04cf0f7c62"
+    },
+    "sources/module-21/lib.yv": {
+      "bytes": 44,
+      "sha256": "4dd0a90fceacbb54f820e758eb49cd93d37a461fb74a9de63dc2a7165f386c64"
+    },
+    "sources/module-22/main.yv": {
+      "bytes": 31,
+      "sha256": "23db2bbaafc1002901b58d02004deb2771deacc43ca4b87c0fa01e04cf0f7c62"
+    },
+    "sources/module-22/lib.yv": {
+      "bytes": 54,
+      "sha256": "490e07bcdd0506b882f10209f4c76f50e1571e15c901655e7077b277fa1617bf"
+    },
+    "sources/module-23/main.yv": {
+      "bytes": 31,
+      "sha256": "23db2bbaafc1002901b58d02004deb2771deacc43ca4b87c0fa01e04cf0f7c62"
+    },
+    "sources/module-23/lib.yv": {
+      "bytes": 55,
+      "sha256": "fd906aa7fb62fcd97fc506bfedbcb6d45fde4c3f50f4b26704ab1e765a60b963"
+    },
+    "sources/module-24/main.yv": {
+      "bytes": 44,
+      "sha256": "801b35114e83cf2f9f3cf8de8c0c7f9ed854854cd2ab4a9f889b5522eae19b44"
+    },
+    "sources/module-24/lib.yv": {
+      "bytes": 59,
+      "sha256": "7ff22ed3c569a8be97acf558a88c02d17296010f81d81db4934f6c8a4422e5c8"
+    },
+    "sources/module-25/main.yv": {
+      "bytes": 42,
+      "sha256": "771e05cf9e3bc59f956ddf14e72dbb1d2bfcdd898eb9fa9914629bcb3d1e90c7"
+    },
+    "sources/module-25/lib.yv": {
+      "bytes": 70,
+      "sha256": "ac290b75f0dd7e32526eca8185ae0cba275f07e6025c8fe04512dc8c15081ec0"
+    },
+    "sources/module-26/main.yv": {
+      "bytes": 59,
+      "sha256": "df19a535b6575db20dde811a8380168566e6ce7a46593053345ed655e320074a"
+    },
+    "sources/module-26/lib.yv": {
+      "bytes": 36,
+      "sha256": "0407626d4ddab6036139a331f80cfada8a53c2e35f859e172925c6021c6d8fd7"
+    },
+    "sources/module-27/main.yv": {
+      "bytes": 73,
+      "sha256": "22d2c78e206f410fb1503586f38d19a4b0c51f1b5982cd8ab2ad20d1476b950d"
+    },
+    "sources/module-27/left.yv": {
+      "bytes": 52,
+      "sha256": "44d37bff003bb19c032ab458707e95058e9115196c271a2d1bf127b92c1eaeb9"
+    },
+    "sources/module-27/right.yv": {
+      "bytes": 58,
+      "sha256": "786d8c0b6edf02872440a25db67548a331f7c13ebee44b5cd725ccc0ca5724ee"
+    },
+    "sources/module-27/a/foo.yv": {
+      "bytes": 31,
+      "sha256": "1ce6c4d1b65012869f4e8f1ea7e0c2d472230d93beff224e44d722590a5c1afb"
+    },
+    "sources/module-27/b/foo.yv": {
+      "bytes": 50,
+      "sha256": "94dfd0836d2c2d62c725c2bad4dd5f0ea33a1535e67978b3e9246aa407cab533"
+    }
+  },
+  "cases": [
+    {
+      "test": "public_types_generics_interfaces_and_borrowed_returns_work_across_files",
+      "kind": "run",
+      "stdout": "Ada 10 8\n",
+      "diagnostics": {
+        "error_count": 0,
+        "warning_count": 0,
+        "sources": 5
+      },
+      "id": "module-01",
+      "directory": "sources/module-01"
+    },
+    {
+      "test": "arena_graphs_and_thread_transfers_preserve_identity_across_modules",
+      "kind": "run",
+      "stdout": "B\n1 1\n",
+      "id": "module-02",
+      "directory": "sources/module-02"
+    },
+    {
+      "test": "private_missing_and_transitively_unimported_symbols_are_not_visible",
+      "kind": "reject",
+      "code": "E0010",
+      "id": "module-03",
+      "directory": "sources/module-03"
+    },
+    {
+      "test": "private_missing_and_transitively_unimported_symbols_are_not_visible",
+      "kind": "reject",
+      "code": "E0010",
+      "id": "module-04",
+      "directory": "sources/module-04"
+    },
+    {
+      "test": "private_missing_and_transitively_unimported_symbols_are_not_visible",
+      "kind": "reject",
+      "code": "E0010",
+      "id": "module-05",
+      "directory": "sources/module-05"
+    },
+    {
+      "test": "private_missing_and_transitively_unimported_symbols_are_not_visible",
+      "kind": "reject",
+      "code": "E0010",
+      "id": "module-06",
+      "directory": "sources/module-06"
+    },
+    {
+      "test": "imported_modules_cannot_implicitly_reach_entry_functions_or_types",
+      "kind": "reject",
+      "code": "E0010",
+      "id": "module-07",
+      "directory": "sources/module-07"
+    },
+    {
+      "test": "imported_modules_cannot_implicitly_reach_entry_functions_or_types",
+      "kind": "reject",
+      "code": "E0010",
+      "id": "module-08",
+      "directory": "sources/module-08"
+    },
+    {
+      "test": "imported_modules_cannot_implicitly_reach_entry_functions_or_types",
+      "kind": "reject",
+      "code": "E0010",
+      "id": "module-09",
+      "directory": "sources/module-09"
+    },
+    {
+      "test": "standard_imports_are_local_to_each_file_and_duplicates_across_files_are_valid",
+      "kind": "reject",
+      "code": "E0010",
+      "id": "module-10",
+      "directory": "sources/module-10"
+    },
+    {
+      "test": "standard_imports_are_local_to_each_file_and_duplicates_across_files_are_valid",
+      "kind": "reject",
+      "code": "E0010",
+      "id": "module-11",
+      "directory": "sources/module-11"
+    },
+    {
+      "test": "standard_imports_are_local_to_each_file_and_duplicates_across_files_are_valid",
+      "kind": "run",
+      "stdout": "2.0\n",
+      "id": "module-12",
+      "directory": "sources/module-12"
+    },
+    {
+      "test": "cycles_preserve_file_local_helpers_and_duplicate_declarations_are_rejected",
+      "kind": "run",
+      "stdout": "5\n",
+      "id": "module-13",
+      "directory": "sources/module-13"
+    },
+    {
+      "test": "cycles_preserve_file_local_helpers_and_duplicate_declarations_are_rejected",
+      "kind": "reject",
+      "code": "E0011",
+      "id": "module-14",
+      "directory": "sources/module-14"
+    },
+    {
+      "test": "cycles_preserve_file_local_helpers_and_duplicate_declarations_are_rejected",
+      "kind": "reject",
+      "code": "E0011",
+      "id": "module-15",
+      "directory": "sources/module-15"
+    },
+    {
+      "test": "qualified_types_disambiguate_equal_exported_names",
+      "kind": "run",
+      "stdout": "7\n",
+      "id": "module-16",
+      "directory": "sources/module-16"
+    },
+    {
+      "test": "qualified_types_disambiguate_equal_exported_names",
+      "kind": "reject",
+      "code": "E0010",
+      "id": "module-17",
+      "directory": "sources/module-17"
+    },
+    {
+      "test": "module_aliases_can_be_shadowed_by_locals_and_closure_parameters",
+      "kind": "run",
+      "stdout": "7 4 1\n",
+      "id": "module-18",
+      "directory": "sources/module-18"
+    },
+    {
+      "test": "files_cannot_complete_each_others_comments_or_strings",
+      "kind": "reject",
+      "code": "E0020",
+      "id": "module-19",
+      "directory": "sources/module-19"
+    },
+    {
+      "test": "files_cannot_complete_each_others_comments_or_strings",
+      "kind": "reject",
+      "code": "E0020",
+      "id": "module-20",
+      "directory": "sources/module-20"
+    },
+    {
+      "test": "reserved_builtin_declarations_are_rejected_before_module_name_mangling",
+      "kind": "reject",
+      "code": "E0011",
+      "id": "module-21",
+      "directory": "sources/module-21"
+    },
+    {
+      "test": "reserved_builtin_declarations_are_rejected_before_module_name_mangling",
+      "kind": "reject",
+      "code": "E0011",
+      "id": "module-22",
+      "directory": "sources/module-22"
+    },
+    {
+      "test": "reserved_builtin_declarations_are_rejected_before_module_name_mangling",
+      "kind": "reject",
+      "code": "E0011",
+      "id": "module-23",
+      "directory": "sources/module-23"
+    },
+    {
+      "test": "diagnostics_keep_utf8_byte_offsets_and_local_file_coordinates",
+      "kind": "diagnostic",
+      "id": "module-24",
+      "directory": "sources/module-24"
+    },
+    {
+      "test": "allocation_reports_bind_dependencies_and_use_local_byte_ranges",
+      "kind": "allocations-change",
+      "id": "module-25",
+      "directory": "sources/module-25"
+    },
+    {
+      "test": "multifile_fix_reports_unsupported_and_does_not_write_any_source",
+      "kind": "fix-unsupported",
+      "id": "module-26",
+      "directory": "sources/module-26"
+    },
+    {
+      "test": "allocation_queries_require_full_paths_when_module_leaf_names_are_ambiguous",
+      "kind": "allocations-ambiguous",
+      "id": "module-27",
+      "directory": "sources/module-27"
+    }
+  ]
+}

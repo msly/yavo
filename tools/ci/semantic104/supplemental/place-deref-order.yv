@@ -1,0 +1,17 @@
+fn rhs() -> int {
+    println("rhs")
+    return 7
+}
+fn borrow(values: inout Vec[int]) -> &inout Vec[int] of values {
+    println("borrow")
+    return &values
+}
+fn index() -> int {
+    println("index")
+    return 0
+}
+fn main() {
+    var values: Vec[int] = [1]
+    (*borrow(&values))[index()] = rhs()
+    println(values[0])
+}

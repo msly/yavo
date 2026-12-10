@@ -1,0 +1,28 @@
+
+fn pick[T](values: inout Vec[T]) -> &inout Vec[T] of values {
+    println("target")
+    return &values
+}
+fn value() -> int { println("value")
+    return 7 }
+fn index() -> int { println("index")
+    return 0 }
+struct Store[T] {
+    values: Vec[T]
+    fn data(inout self) -> &inout Vec[T] of self {
+        println("method")
+        return &self.values
+    }
+}
+fn main() {
+    var numbers = [1]
+    pick(&numbers)[index()] = value()
+    pick[int](&numbers)[index()] += value()
+    var store = Store[int]{values: [0]}
+    store.data()[index()] = value()
+    var boxed = Box([3])
+    boxed[0] = 4
+    let writable: &inout Vec[int] = &numbers
+    writable[0] += 1
+    println("${writable[0]} ${store.values[0]} ${boxed[0]}")
+}

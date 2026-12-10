@@ -1,4 +1,10 @@
-# Yavo 交接文档（2026-12-09，阶段 B 第 41 批预验收通过）
+# Yavo 交接文档（2026-12-10，阶段 B 第 45 批 retire104）
+
+当前实现已将生产 Full、运行时/执行器/文件系统/目标及普通 P0 分配检查移到自举编译器，默认 Full 不再选用 Rust；Rust 差分改为单独手动工作流。45 份退役文件先按原始字节归档，再从主线源码树删除。归档标签 `archive/rust-stage0-final` 指向 `82ed3252026e240abb584697727308b5bb95c954`。新种子固定点已通过；本批正式资格状态见 [retire104](docs/rust-retirement104.md)，在新三平台 CI 与归档复核完成前，最后已完成的 Full 基线仍为 [full103](compiler/validation/full103-delivery-2026-12-10.json)。
+
+日常构建：`python3 tools/seed/seed.py build --require-current --with-apps --output build/seed`。完整语义和七应用：`python3 selfhost/bootstrap.py --tier full`。主线不再运行 Cargo；下文早期章节的 Cargo、旧缓存默认值、stage0 主入口及旧待办均为对应批次的历史记录。
+
+## 历史状态记录（原始批次证据）
 
 第 41 批 `cache100` 实现 `aa4bf68` 已推送：[CI 48300084453](https://github.com/msly/yavo/actions/runs/48300084453) 待完成。本机最终固定点编译器：CSV 与 dep-index 的 Debug/Release 各冷建 miss、同输出重建 hit、注释修改 miss，共 12/12 次真实构建，逐次 help 输出通过；16/16 后端调用见证控制通过，真实命中跳过后端，损坏和删除输出、修改输入/记录/后端、禁用等重建，原 C 输出和源别名保护保留。缓存默认关闭，显式私有目录启用，限本机稳定后端/SDK和单输出写入者，不等价于可迁移二进制存储或 PCH。第 40 批普通驱动历史 C 哈希遗漏亦修复：从原始源位置和历史 C 字节独立推导三处参数变化，原哈希保留，本机旧修正版普通驱动 57/57；其余旧修正版 driveremit 55/55、buildemit 50/50、buildtarget 39/39。最终新编译器 622 原稿差分零变化。新种子 C 与二进制固定点通过，冷 C 种子正式资格及三平台 24 构建/32 控制各平台尚待 CI；最后全绿基线保持 `a7ec8ac`。[预验收回执](compiler/validation/cache100-preflight-2026-12-09.json)。下一批先核对 CI，再迁移两份独立应用完整 CLI、双前端插桩及归档，不以本批缓存门替代整个交付。
 

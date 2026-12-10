@@ -1,0 +1,153 @@
+name: Manual historical Rust reference
+on:
+  workflow_dispatch:
+    inputs:
+      historical_performance:
+        description: Also rerun the archived batch52/53 performance experiment
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: yavo-manual-reference-${{ github.ref }}
+  cancel-in-progress: false
+env:
+  PYTHONUTF8: 1
+jobs:
+  rust-reference:
+    name: Archived Rust reference ${{ matrix.platform }}
+    runs-on: ${{ matrix.runner }}
+    concurrency:
+      group: yavo-${{ github.run_id }}-${{ matrix.runner }}-${{ matrix.runner == 'macos-15' && 'shared' || 'rust-reference' }}
+      queue: max
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: Linux x86_64
+            runner: ubuntu-24.04
+            python: python3
+            machine: x86_64
+            suite: full
+            stage0: yavo
+          - platform: Windows x86_64
+            runner: windows-2025
+            python: python
+            machine: AMD64
+            suite: native
+            stage0: yavo.exe
+          - platform: macOS arm64
+            runner: macos-15
+            python: python3
+            machine: arm64
+            suite: native
+            stage0: yavo
+    env:
+      RUSTUP_TOOLCHAIN: 1.99.1
+      CARGO_TERM_COLOR: never
+      RUST_BACKTRACE: 1
+      YAVO_CI_MACHINE: ${{ matrix.machine }}
+    steps:
+      - name: Preserve frozen input bytes on checkout
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Check out the immutable archived Rust source separately
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+          ref: 82ed3252026e240abb584697727308b5bb95c954
+          path: historical
+      - name: Restore the locked Zig toolchain
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: ${{ runner.temp }}/yavo-home/toolchains
+          key: yavo-zig-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('compiler/toolchain.lock') }}
+      - name: Build the frozen Rust reference and install Zig
+        working-directory: historical
+        env:
+          YAVO_HOME: ${{ runner.temp }}/yavo-home
+          YAVO_CACHE_DIR: ${{ runner.temp }}/yavo-cache
+        run: ${{ matrix.python }} tools/ci/run.py setup
+      - name: Verify exact historical source and rebuilt reference identity
+        run: ${{ matrix.python }} tools/ci/rust_archive.py --historical-root historical --output compiler/target/ci/rust-reference-provenance.json --archive compiler/target/ci/rust-stage0-final.tar.gz
+      - name: Verify target-contract sources at their historical commits
+        working-directory: historical
+        run: ${{ matrix.python }} tools/ci/target_reference_inputs.py
+      - name: Run Debug and Release sequentially
+        working-directory: historical
+        env:
+          YAVO_HOME: ${{ runner.temp }}/yavo-home
+          YAVO_CACHE_DIR: ${{ runner.temp }}/yavo-cache
+        run: ${{ matrix.python }} tools/ci/run.py native --suite ${{ matrix.suite }}
+      - name: Check the complete blocker-analysis contract
+        working-directory: historical
+        run: cargo test --manifest-path compiler/Cargo.toml --locked --offline --release --test subset_features
+      - name: Compare starter-guide examples with the frozen Rust reference
+        working-directory: historical
+        if: matrix.suite == 'full'
+        env:
+          YAVO_HOME: ${{ runner.temp }}/yavo-home
+          YAVO_CACHE_DIR: ${{ runner.temp }}/yavo-cache
+        run: python3 tools/ci/agent_docs.py
+      - name: Compare the complete current candidate with the explicitly selected Rust reference
+        env:
+          YAVO_HOME: ${{ runner.temp }}/yavo-home
+          YAVO_CACHE_DIR: ${{ runner.temp }}/yavo-cache
+        run: ${{ matrix.python }} selfhost/bootstrap.py --tier full --live-reference --stage0 historical/compiler/target/release/${{ matrix.stage0 }} --output compiler/target/ci/rust-differential
+      - name: Sweep and calibrate the original corpus against the live Rust reference
+        env:
+          YAVO_HOME: ${{ runner.temp }}/yavo-home
+          YAVO_CACHE_DIR: ${{ runner.temp }}/yavo-cache
+        run: ${{ matrix.python }} tools/ci/subset_core.py --bootstrap-output compiler/target/ci/rust-differential
+      - name: Preserve the live comparison and corpus receipts
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: manual-rust-reference-${{ matrix.runner }}-${{ github.sha }}
+          path: |
+            compiler/target/ci/
+            historical/compiler/target/ci/
+          if-no-files-found: warn
+          retention-days: 14
+
+  paired-performance:
+    if: inputs.historical_performance
+    name: Archived isolated paired performance
+    env:
+      RUSTUP_TOOLCHAIN: 1.99.1
+      CARGO_TERM_COLOR: never
+      RUST_BACKTRACE: 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Preserve benchmark source bytes on checkout
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+          ref: 82ed3252026e240abb584697727308b5bb95c954
+      - name: Restore only the locked toolchain download
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/yavo-home/toolchains
+          key: yavo-zig-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('compiler/toolchain.lock') }}
+      # This job has its own hosted VM. The script prepares and measures revisions
+      # sequentially, rejects competing build processes, and owns fresh build caches.
+      - name: Measure batch52 and batch53 pairs and the current frontend
+        env:
+          YAVO_HOME: ${{ runner.temp }}/yavo-home
+        run: python3 tools/ci/paired_performance.py --output compiler/target/ci/perf54 --backend-samples 7 --frontend-samples 9 --compile-samples 7 --observe-current
+      - name: Preserve paired measurements and contamination checks
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: paired-performance-${{ github.sha }}
+          path: compiler/target/ci/perf54/**
+          if-no-files-found: error
+          retention-days: 14

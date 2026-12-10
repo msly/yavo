@@ -1848,6 +1848,34 @@ static int yv_fs_file_stamp(yv_str path, yv_string *out, int64_t *code, uint32_t
     *out = yv_string_from((yv_str){stamp, strlen(stamp)}, line, col);
     return 0;
 }
+/* Inspect only the final directory entry; do not follow a symbolic link.
+ * Windows junctions and other reparse tags are distinct from symbolic links. */
+static int yv_fs_is_symlink(yv_str path, bool *out, int64_t *code, uint32_t line, uint32_t col) {
+    char *p = yv_path_copy(path, line, col);
+    if (!p) return 3;
+    *out = false;
+    *code = 0;
+#ifdef _WIN32
+    wchar_t *w = yv_wide(p);
+    free(p);
+    if (!w) return 3;
+    HANDLE h = yv_open_stamp(w, FILE_READ_ATTRIBUTES, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE);
+    free(w);
+    if (h == INVALID_HANDLE_VALUE) { *code = GetLastError(); return 2; }
+    FILE_ATTRIBUTE_TAG_INFO info;
+    if (!GetFileInformationByHandleEx(h, FileAttributeTagInfo, &info, sizeof info)) *code = GetLastError();
+    CloseHandle(h);
+    if (*code) return 2;
+    *out = (info.FileAttributes & FILE_ATTRIBUTE_REPARSE_POINT) && info.ReparseTag == IO_REPARSE_TAG_SYMLINK;
+#else
+    struct stat st;
+    if (lstat(p, &st) < 0) *code = errno;
+    free(p);
+    if (*code) return 2;
+    *out = S_ISLNK(st.st_mode);
+#endif
+    return 0;
+}
 static bool yv_stamp_matches(char actual[256], yv_str expected) {
     return strlen(actual) == expected.len && memcmp(actual, expected.ptr, expected.len) == 0;
 }

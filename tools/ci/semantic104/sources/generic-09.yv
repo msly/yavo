@@ -1,0 +1,5 @@
+struct Outer[T] { children: Vec[Inner[T]] }
+struct Inner[T] { parent: Outer[T] }
+fn prime(_x: Outer[int]) {}
+fn bad(x: Inner[int]) -> Inner[int] { return x }
+fn main() {}

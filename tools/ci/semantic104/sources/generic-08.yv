@@ -1,0 +1,25 @@
+struct Cell[T] { value: T }
+struct Pair[A, B] { first: A
+    second: B }
+struct Chain[T] { value: T
+    next: ?Box[Chain[T]] }
+fn showPair(x: Pair[Cell[int], Cell[String]]) {
+    println(x.first.value)
+    println(x.second.value)
+}
+fn showChain(x: Chain[String]) { println(x.value) }
+fn recurse[T: Copy](x: T, n: int) -> T {
+    if n == 0 { return x }
+    return recurse[T](x, n - 1)
+}
+fn main() {
+    let pair = Pair[Cell[int], Cell[String]]{first: Cell[int]{value: 7}, second: Cell[String]{value: "beta".toString()}}
+    showPair(pair)
+    let chain = Chain[String]{value: "head".toString(), next: none}
+    showChain(chain)
+    var cells: Vec[Cell[String]] = []
+    cells.push(Cell[String]{value: "tail".toString()})
+    println(cells[0].value)
+    println(cells.clone().len())
+    println(recurse(9, 3))
+}

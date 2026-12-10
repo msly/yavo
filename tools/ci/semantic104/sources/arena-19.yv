@@ -1,0 +1,6 @@
+fn consume(a: sink Arena[Rc[int]]) { println(a.len()) }
+fn main() {
+var a = Arena[Rc[int]]{}
+let _id = a.add(Rc(1))
+scope { let _h = spawn consume(a) }
+}

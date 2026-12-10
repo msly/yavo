@@ -1,0 +1,23 @@
+use std/{io, os}
+
+fn main() {
+    let text = io.readAll() catch e {
+        eprintln("read error: ${e}")
+        os.exit(1)
+    }
+    var keys: Vec[String] = []
+    var counts: Map[String, int] = [:]
+    for w in text.fields() {
+        let key = w.toLower()
+        let n = counts.getCopy(key) ?? 0
+        if n == 0 {
+            keys.push(key.clone())
+        }
+        counts.set(key, n + 1)
+    }
+    keys.sort()
+    for k in keys {
+        let n = counts.getCopy(k) ?? 0
+        println("${k} ${n}")
+    }
+}

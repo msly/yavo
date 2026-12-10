@@ -1,0 +1,28 @@
+use std/{fs, os}
+
+fn attempt(path: str, mode: str) {
+    var ownedPath = path.toString()
+    if mode == "nul-path" { ownedPath.push("\0ignored") }
+    var text = String{}
+    if mode != "empty" {
+        text.push("汉🙂\0tail\n")
+        text.push(mode)
+    }
+    match fs.writeNewText(ownedPath, text) {
+        ok(_) => println("ok")
+        err(.Io(code)) => {
+            assert(code != 0)
+            println("io")
+        }
+        err(.InvalidPath) => println("invalid-path")
+        err(_) => panic("unexpected file error")
+    }
+}
+
+fn main() {
+    let args = os.args()
+    assert(args.len() == 3)
+    var times = 1
+    if args[2] == "repeat-error" { times = 64 }
+    for _i in 0..times { attempt(args[1], args[2]) }
+}

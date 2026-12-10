@@ -1,0 +1,7 @@
+fn table(m: inout Map[int, int]) -> &inout Map[int, int] of m { return &m }
+fn main() {
+    var m: Map[int, int] = [1: 7]
+    let held = table(&m).getMut(1)
+    m.set(2, 8)
+    println(held.isSome())
+}

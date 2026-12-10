@@ -1,0 +1,15 @@
+use std/io
+
+fn main() {
+    var n = 0
+    loop {
+        let line = io.readLine() catch e {
+            println("bad input: ${e}")
+            return
+        }
+        let text = line ?? break
+        n += 1
+        println("${n}: [${text}]")
+    }
+    println("lines ${n}")
+}

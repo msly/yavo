@@ -1,0 +1,44 @@
+
+use std/os
+fn consume(_s: sink String) {}
+fn fail() -> int { panic("stop") }
+fn quit() -> int { os.exit(9) }
+fn branch(flag: bool) -> int {
+    if flag { return 1 } else { panic("stop") }
+}
+fn fallible() -> int ! int { return 1 }
+fn owned(flag: bool, value: ?int) {
+    let a = "if".toString()
+    if flag {
+        consume(a)
+        panic("stop")
+    }
+    println(a)
+    let b = "optional".toString()
+    if let _n = value {
+        consume(b)
+        os.exit(9)
+    }
+    println(b)
+    let c = "match".toString()
+    match value {
+        some(_n) => {
+            consume(c)
+            panic("stop")
+        }
+        none => {}
+    }
+    println(c)
+}
+fn main() {
+    let n = fallible() catch _ { panic("stop") }
+    let m = fallible() catch _ { os.exit(9) }
+    let value: ?int = some(1)
+    let k = match value {
+        some(x) => x
+        none => { panic("stop") }
+    }
+    var xs: Vec[int] = [2, 1]
+    xs.sortBy((a, b) => { panic("stop") })
+    println(n + m + k)
+}

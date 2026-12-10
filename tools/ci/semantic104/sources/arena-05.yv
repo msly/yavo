@@ -1,0 +1,7 @@
+fn pool(a: inout Arena[int]) -> &inout Arena[int] of a { return &a }
+fn main() { var a = Arena[int]{}
+let id = a.add(1)
+let p = pool(&a).getMut(id)
+let _new = a.add(2)
+println(p.isSome())
+}

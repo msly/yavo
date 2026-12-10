@@ -1,0 +1,7 @@
+# Historical repair assertions
+
+The retained `fix89` acceptance case `import-in-uninstantiated-generic` and `fix_imports.yv::removeGroup` protect an import whenever its name or imported type still occurs in the source, including an uninstantiated generic body. Removal requires the absence of those syntactic references. This rule predates Rust retirement.
+
+At `82ed3252026e240abb584697727308b5bb95c954`, `compiler/tests/fix.rs::imports_used_only_by_uninstantiated_generics_survive_fix_and_later_instantiation` first required `W0003`, then required an unchanged repair and a successful later instantiation. The selfhost frontend does not produce the same warning for all three original programs. The old warning premise is explicitly historical; no warning is added to reproduce it. The gate records the observed warning codes and original source hash, then requires unchanged source/import bytes, no automatic or applied edits, and a successful check after instantiation for direct `math` calls, a `sync` type and interpolation.
+
+`selfhost_fix.py` also retains the historical static-parameter return contract, fresh-name avoidance of called functions, compound-write/interpolation reads, comment/string preservation during import removal, and exact resource destruction output before/after repair in both Debug and Release with allocation checking. Resource evidence includes persistent source/C/binary files and raw build/run commands. These assertions do not derive expected output from the candidate compiler.

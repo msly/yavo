@@ -1,0 +1,7 @@
+struct Owner { text: String }
+fn view(text: inout String) -> str of text { return text.trim() }
+fn bad() -> str of static {
+    var owner = Owner{text: "x".toString()}
+    return view(&owner.text)
+}
+fn main() {}

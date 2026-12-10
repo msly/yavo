@@ -1,0 +1,6 @@
+struct Owner { shared: Rc[Vec[int]] }
+fn main() {
+    var o = Owner{shared: Rc([1, 2])}
+    let p: &inout int = &o.shared[0]
+    *p = 2
+}

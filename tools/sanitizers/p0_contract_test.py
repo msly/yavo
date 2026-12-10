@@ -22,8 +22,9 @@ class P0ContractTests(unittest.TestCase):
     def fixtures(self, root):
         directory = root / "compiler/tests/p0"
         directory.mkdir(parents=True)
+        (root / contract.ORACLE).parent.mkdir(parents=True, exist_ok=True)
         (root / contract.ORACLE).write_bytes((ROOT / contract.ORACLE).read_bytes())
-        (root / "tools/sanitizers").mkdir(parents=True)
+        (root / "tools/sanitizers").mkdir(parents=True, exist_ok=True)
         (root / "tools/sanitizers/expectations.json").write_bytes(b"{}\n")
         (root / "compiler/runtime").mkdir()
         header = b"/* protocol control: generated C does not require the Yavo runtime */\n"

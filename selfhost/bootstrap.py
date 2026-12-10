@@ -8,8 +8,9 @@ be byte-identical. Python only copies the listed source files into the run
 directory and orchestrates commands; module loading, parsing, checking and C
 generation happen in the Yavo binaries. Core checks selected fixtures. The
 full-fixtures tier checks the entire semantic manifest against its committed
-expectations using the seed and Zig. Full also runs the applications and live
-Rust comparisons; an explicit --stage0 enables those comparisons in Core.
+expectations using the seed and Zig. Product Full adds the seven frozen
+applications and their independent receipt replay. Historical comparisons are
+manual-only and require both --live-reference and an explicit --stage0 path.
 """
 from __future__ import annotations
 
@@ -364,7 +365,9 @@ def validate_cases(manifest_bytes=None):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--stage0", type=Path,
-                        help="also run live Rust differential checks; Full defaults to compiler/target/release/yavo")
+                        help="explicit historical compiler for --live-reference only")
+    parser.add_argument("--live-reference", action="store_true",
+                        help="manual historical comparison; requires --stage0 and never qualifies product Full")
     parser.add_argument("--zig", type=Path)
     parser.add_argument("--seed-compiler", type=Path,
                         help="start from this existing Yavo compiler instead of building the committed C seed "
@@ -372,17 +375,22 @@ def main():
     parser.add_argument("--output", type=Path, default=COMPILER / "target/ci/selfhost")
     parser.add_argument("--tier", choices=("core", "full-fixtures", "full"), default="core",
                         help="core selects changed and essential cases; full-fixtures checks every semantic case "
-                             "using only the seed and Zig; full adds live Rust comparisons and the applications")
+                             "using only the seed and Zig; full adds the seven frozen applications")
     parser.add_argument("--baseline", help="core case-selection Git baseline; defaults to validation-policy.json")
     args = parser.parse_args()
+    if args.live_reference != (args.stage0 is not None):
+        parser.error("historical comparison requires both --live-reference and an explicit --stage0")
+    if args.tier == "full" and not args.live_reference:
+        if args.seed_compiler is not None:
+            parser.error("product Full builds the committed seed and cannot take --seed-compiler")
+        from full_bootstrap import run_product_full
+        return run_product_full(args)
     if args.tier == "full-fixtures" and (args.stage0 is not None or args.seed_compiler is not None):
         parser.error("full-fixtures builds the committed seed and cannot take --stage0 or --seed-compiler")
     output = args.output.resolve()
     output.mkdir(parents=True, exist_ok=True)
     work = Path(tempfile.mkdtemp(prefix="run-", dir=output))
     stage0 = args.stage0
-    if stage0 is None and args.tier == "full":
-        stage0 = COMPILER / ("target/release/yavo" + EXE)
     if stage0 is not None:
         stage0 = stage0.resolve()
     environment = dict(os.environ, YAVO_NO_CACHE="1", YAVO_ALLOC_CHECK="1")

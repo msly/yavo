@@ -1,0 +1,35 @@
+
+struct Store {
+    data: Vec[int]
+    fn numbers(inout self) -> &inout Vec[int] of self {
+        return &self.data
+    }
+}
+fn identity(v: inout Vec[int]) -> &inout Vec[int] of v {
+    let p: &inout Vec[int] = &v
+    return p
+}
+fn first[T](v: inout Vec[T]) -> &inout T of v { return &v[0] }
+fn number(v: inout Vec[int], i: int) -> &inout int of v { return &v[i] }
+fn main() {
+    var a: Vec[int] = [1, 2]
+    var b: Vec[int] = [9]
+    let p = identity(&a)
+    let q = identity(&p)
+    q.push(3)
+    let r = number(&a, 1)
+    let moved = r
+    *moved += 5
+    var rebound = number(&a, 0)
+    *rebound += 1
+    rebound = number(&b, 0)
+    *rebound += 1
+    let f = first(&a)
+    *f += 10
+    var store = Store{data: [4]}
+    store.numbers().push(5)
+    var grid: Vec[Vec[int]] = [[1], [2, 3]]
+    let cell: &inout int = &grid[1][0]
+    *cell = 8
+    println("${a[0]} ${a[1]} ${a.len()} ${b[0]} ${store.data.len()} ${grid[1][0]}")
+}

@@ -1,0 +1,85 @@
+{
+  "schema": "yavo-semantic-place-regressions/1",
+  "candidate_output_used": false,
+  "original_suite": false,
+  "basis": {
+    "order": "Original compiler/tests/index_assignment.rs target_signatures_and_indices_run_once_after_the_value: evaluate RHS before target, target before index, each once. Explicit dereference must preserve this existing place contract.",
+    "read": "A function returning &Vec[int] of its parameter permits reads of the same vector.",
+    "readonly": "Original readonly Ref assignment contract rejects E0101.",
+    "borrowed": "Original live element borrow versus mutable root access rejects E0102."
+  },
+  "cases": [
+    {
+      "id": "place-deref-order",
+      "suite": "place_deref_supplemental",
+      "test": "place-deref-order",
+      "kind": "run",
+      "file": "supplemental/place-deref-order.yv",
+      "bytes": 324,
+      "sha256": "5faa85ee0bb07f4b265dc223f711fef4f19c6abd02050fcf80ea8d64872f12ef",
+      "expected": {
+        "exit": 0,
+        "stdout": "rhs\nborrow\nindex\n7\n",
+        "stderr": "",
+        "build_stderr_empty": true,
+        "modes": [
+          "debug",
+          "release"
+        ],
+        "alloc_check": true
+      }
+    },
+    {
+      "id": "place-deref-read",
+      "suite": "place_deref_supplemental",
+      "test": "place-deref-read",
+      "kind": "run",
+      "file": "supplemental/place-deref-read.yv",
+      "bytes": 154,
+      "sha256": "69843c06e26d635faae7275836ee97ae1e03db67f1e0e6ea36267193bfde7e49",
+      "expected": {
+        "exit": 0,
+        "stdout": "9\n",
+        "stderr": "",
+        "build_stderr_empty": true,
+        "modes": [
+          "debug",
+          "release"
+        ],
+        "alloc_check": true
+      }
+    },
+    {
+      "id": "place-deref-readonly",
+      "suite": "place_deref_supplemental",
+      "test": "place-deref-readonly",
+      "kind": "check",
+      "file": "supplemental/place-deref-readonly.yv",
+      "bytes": 149,
+      "sha256": "c2772edcc6bfcb773307d0898a7440166fabad964f194907ccb0f6ef6aa3ac4a",
+      "expected": {
+        "exit": 1,
+        "error_count": 1,
+        "errors_exact": [
+          "E0101"
+        ]
+      }
+    },
+    {
+      "id": "place-deref-borrowed",
+      "suite": "place_deref_supplemental",
+      "test": "place-deref-borrowed",
+      "kind": "check",
+      "file": "supplemental/place-deref-borrowed.yv",
+      "bytes": 208,
+      "sha256": "748dbbd528b5bc7d66eb2e79b4750baba1cb43a0fae72203af6d86ac73b81944",
+      "expected": {
+        "exit": 1,
+        "error_count": 1,
+        "errors_exact": [
+          "E0102"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+
+fn panic() {}
+fn fallible() -> int ! int { return err(2) }
+fn main() {
+    let n = fallible() catch _ { panic() }
+    println(n)
+}

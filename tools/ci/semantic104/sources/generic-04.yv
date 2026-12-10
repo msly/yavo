@@ -1,0 +1,6 @@
+struct Left[T] { right: Right[T] }
+struct Right[T] { left: Left[T] }
+fn unused(_x: Left[int]) {}
+fn main() {}
+struct Later[T] { value: T }
+fn later(_x: Later[int]) {}

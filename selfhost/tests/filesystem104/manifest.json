@@ -1,0 +1,131 @@
+{
+  "schema": "yavo-filesystem-retirement-inputs/1",
+  "source_commit": "82ed3252026e240abb584697727308b5bb95c954",
+  "inputs": [
+    {
+      "file": "exclusive.yv",
+      "bytes": 730,
+      "sha256": "31795ff72d4f3b06794c7b623307a61eab367554ca21a68e229494cd137887ea",
+      "origin": {
+        "commit": "82ed3252026e240abb584697727308b5bb95c954",
+        "path": "compiler/tests/fs_create_new.rs",
+        "file_sha256": "10ec1d6e353d8a329f9d668121b7e62970d9e0353db08dc4f8f09f712ecf389d",
+        "raw_string": "PROGRAM"
+      },
+      "transformation": "Exact UTF-8 bytes between Rust raw-string delimiters; no rewriting."
+    },
+    {
+      "file": "system.yv",
+      "bytes": 2932,
+      "sha256": "34bce4f8bda9833b26e77e8fa2d5c7918d597e68a800582968fc36decf9e2b38",
+      "origin": {
+        "commit": "82ed3252026e240abb584697727308b5bb95c954",
+        "path": "compiler/tests/system.rs",
+        "file_sha256": "44b17b5c77aefebf0450592ccb2f3e26ad46f16f386f08a1b5a81ba75781e7f8",
+        "raw_string": "PROGRAM"
+      },
+      "transformation": "Exact UTF-8 bytes between Rust raw-string delimiters; no rewriting."
+    },
+    {
+      "file": "helper.c",
+      "bytes": 2824,
+      "sha256": "909b294cdc49a9718eac10bde8cb586cb1738b4a2a180056894a8a70c1dec82d",
+      "origin": {
+        "commit": "82ed3252026e240abb584697727308b5bb95c954",
+        "path": "compiler/tests/system.rs",
+        "file_sha256": "44b17b5c77aefebf0450592ccb2f3e26ad46f16f386f08a1b5a81ba75781e7f8",
+        "raw_string": "HELPER"
+      },
+      "transformation": "Exact UTF-8 bytes between Rust raw-string delimiters; no rewriting."
+    },
+    {
+      "file": "concurrent.yv",
+      "bytes": 594,
+      "sha256": "c08c287c6dbcf2e791ec8a6268e5d14c7d88b13bea1271fc2ae3688a19cbbd85",
+      "origin": {
+        "commit": "82ed3252026e240abb584697727308b5bb95c954",
+        "path": "compiler/tests/system.rs",
+        "file_sha256": "44b17b5c77aefebf0450592ccb2f3e26ad46f16f386f08a1b5a81ba75781e7f8",
+        "raw_string": "SOURCE"
+      },
+      "transformation": "Exact UTF-8 bytes between Rust raw-string delimiters; no rewriting."
+    },
+    {
+      "file": "reject-missing-module.yv",
+      "bytes": 49,
+      "sha256": "7c51c180b89f1e6a4ee7f7f29a92c2046a041bb11fd7cd747fcd3ef9f819a592",
+      "expected_diagnostic": "E0010",
+      "origin": {
+        "commit": "82ed3252026e240abb584697727308b5bb95c954",
+        "path": "compiler/tests/system.rs",
+        "file_sha256": "44b17b5c77aefebf0450592ccb2f3e26ad46f16f386f08a1b5a81ba75781e7f8",
+        "test": "system_signatures_keep_borrows_until_all_arguments_are_evaluated"
+      },
+      "transformation": "Decoded exact Rust string literal; no source rewriting."
+    },
+    {
+      "file": "reject-wrong-arity.yv",
+      "bytes": 54,
+      "sha256": "f85c507be9018ab662cf11763de087d9cc77da0cabef8b38f2d07b79da18c438",
+      "expected_diagnostic": "E0012",
+      "origin": {
+        "commit": "82ed3252026e240abb584697727308b5bb95c954",
+        "path": "compiler/tests/system.rs",
+        "file_sha256": "44b17b5c77aefebf0450592ccb2f3e26ad46f16f386f08a1b5a81ba75781e7f8",
+        "test": "system_signatures_keep_borrows_until_all_arguments_are_evaluated"
+      },
+      "transformation": "Decoded exact Rust string literal; no source rewriting."
+    },
+    {
+      "file": "reject-wrong-arg-type.yv",
+      "bytes": 85,
+      "sha256": "141cbdaeda5df9bd52561bb391b95291d1c2869744b89747b599ab0945613381",
+      "expected_diagnostic": "E0001",
+      "origin": {
+        "commit": "82ed3252026e240abb584697727308b5bb95c954",
+        "path": "compiler/tests/system.rs",
+        "file_sha256": "44b17b5c77aefebf0450592ccb2f3e26ad46f16f386f08a1b5a81ba75781e7f8",
+        "test": "system_signatures_keep_borrows_until_all_arguments_are_evaluated"
+      },
+      "transformation": "Decoded exact Rust string literal; no source rewriting."
+    },
+    {
+      "file": "reject-borrowed-mutation.yv",
+      "bytes": 171,
+      "sha256": "0c902cb297d699c8872b0dc0f804236f022625330a324f1711ea78c32ef211ac",
+      "expected_diagnostic": "E0102",
+      "origin": {
+        "commit": "82ed3252026e240abb584697727308b5bb95c954",
+        "path": "compiler/tests/system.rs",
+        "file_sha256": "44b17b5c77aefebf0450592ccb2f3e26ad46f16f386f08a1b5a81ba75781e7f8",
+        "test": "system_signatures_keep_borrows_until_all_arguments_are_evaluated"
+      },
+      "transformation": "Decoded exact Rust string literal; no source rewriting."
+    },
+    {
+      "file": "reject-env-name-mutation.yv",
+      "bytes": 156,
+      "sha256": "f2350683315a54df9515a32630a6258c2b6d9df8bc241f0a413fdfded67c167c",
+      "expected_diagnostic": "E0102",
+      "origin": {
+        "commit": "82ed3252026e240abb584697727308b5bb95c954",
+        "path": "compiler/tests/system.rs",
+        "file_sha256": "44b17b5c77aefebf0450592ccb2f3e26ad46f16f386f08a1b5a81ba75781e7f8",
+        "test": "system_signatures_keep_borrows_until_all_arguments_are_evaluated"
+      },
+      "transformation": "Decoded exact Rust string literal; no source rewriting."
+    }
+  ],
+  "contracts": [
+    "fs_create_new: all three original tests, including eight-process exclusive create race",
+    "system: all six original tests; semantic signature rejects remain frozen full semantic cases"
+  ],
+  "modes": [
+    "debug",
+    "release"
+  ],
+  "frontends": [
+    "stage1",
+    "stage2"
+  ]
+}

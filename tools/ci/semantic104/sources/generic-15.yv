@@ -1,0 +1,21 @@
+use std/sync
+struct Outer[T] {
+    value: T
+    children: Vec[Inner[T]]
+}
+struct Inner[T] { parent: Outer[T] }
+fn finish[T](_value: sink T) {}
+fn main() {
+    let channel = Channel[String]{cap: 1}
+    channel.send("queued".toString()) catch _e { return }
+    let leaf = Outer[String]{value: "leaf".toString(), children: []}
+    let child = Inner[String]{parent: leaf}
+    let outer = Outer[String]{value: "root".toString(), children: [child]}
+    let inner = Inner[String]{parent: outer}
+    let items = [inner]
+    let copied = items.clone()
+    println(copied[0].parent.children[0].parent.value)
+    println(channel.recv() ?? "".toString())
+    let moved = Inner[String]{parent: Outer[String]{value: "move".toString(), children: []}}
+    finish(moved)
+}

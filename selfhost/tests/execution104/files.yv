@@ -1,0 +1,23 @@
+use std/fs
+
+fn main() {
+    var out = String{}
+    out.push("line one\n")
+    out.push(format("${2 + 1} things\n"))
+    fs.writeText("out.txt", out) catch e {
+        println("write failed: ${e}")
+        return
+    }
+    let back = fs.readText("out.txt") catch _ => "missing".toString()
+    print(back)
+    match fs.readText("no-such-file") {
+        ok(_) => println("unexpected")
+        err(.Io(_)) => println("missing file is an Io error")
+        err(e) => println("other: ${e}")
+    }
+    match fs.readText("bad.txt") {
+        ok(_) => println("unexpected")
+        err(fs.Error.Utf8(offset)) => println("bad byte at ${offset}")
+        err(e) => println("other: ${e}")
+    }
+}

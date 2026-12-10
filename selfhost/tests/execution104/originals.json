@@ -1,0 +1,279 @@
+{
+  "schema": "yavo-execution104-originals/1",
+  "commit": "82ed3252026e240abb584697727308b5bb95c954",
+  "original_files": {
+    "compiler/tests/conformance.rs": {
+      "bytes": 60150,
+      "sha256": "9bb0f914e64a913b2c6513f65111892823e33ecaca063cc21ee7a870b1d2aff4"
+    },
+    "compiler/tests/build_cache.rs": {
+      "bytes": 22886,
+      "sha256": "855bedc1cbcba0db597e8376d195984bfcdff6729eab1623e2930e678f5fc71e"
+    },
+    "compiler/tests/harness.rs": {
+      "bytes": 10471,
+      "sha256": "48ffa2d5f44d416b9a06d04a36e8dc303213d597f82f5e56de59c148a8a66bbf"
+    },
+    "compiler/tests/common/fault_alloc.h": {
+      "bytes": 1708,
+      "sha256": "06a028359c4d71dbdfcbe19fe452e4694e3758ab70f72c84e489fa6338a47230"
+    },
+    "compiler/tests/stdlib_io.rs": {
+      "bytes": 5785,
+      "sha256": "9e6757d964ccfff5e1e73de3b5205782829fafc314a66d78ce83a2754fad17de"
+    }
+  },
+  "fixtures": [
+    {
+      "file": "stack.yv",
+      "bytes": 151,
+      "sha256": "63c903d510aef03697b73538a716ff58b4cb177a37a7ff7601ca9af2950a653b",
+      "original": "compiler/tests/build_cache.rs",
+      "test": "stack_overflow_is_a_panic_and_keeps_buffered_output",
+      "extraction": "exact decoded Rust string literal; no source edits"
+    },
+    {
+      "file": "spin.yv",
+      "bytes": 70,
+      "sha256": "fe469020bd71e43a707770f1fe9dd63fb8727af24274b293116575b57243c9c9",
+      "original": "compiler/tests/build_cache.rs",
+      "test": "run_reports_a_program_killed_by_a_signal",
+      "extraction": "exact decoded Rust string literal; no source edits"
+    },
+    {
+      "file": "allocation.yv",
+      "bytes": 154,
+      "sha256": "8d4309a6770a24a697f83051ad5e38a2a10272dda231150db2ec23d09200f8ad",
+      "original": "compiler/tests/conformance.rs",
+      "test": "fault_injection_starts_after_startup_and_can_select_a_later_allocation",
+      "extraction": "exact decoded Rust string literal; no source edits"
+    },
+    {
+      "file": "deadline.yv",
+      "bytes": 32,
+      "sha256": "29d0e96d20d63588706685a63c59100697a434755e2feb0b62afb5c4fd017542",
+      "original": "compiler/tests/conformance.rs",
+      "test": "runtime_deadline_is_enforced_separately_from_the_build",
+      "extraction": "exact decoded Rust string literal; no source edits"
+    },
+    {
+      "file": "native_argv.yv",
+      "bytes": 34,
+      "sha256": "6b144c3e2bdb81cf6143d53cfd1b0dfb53fd741525b72567aa176218bed669aa",
+      "original": "compiler/tests/conformance.rs",
+      "test": "invalid_native_argument_stops_before_user_main",
+      "extraction": "exact decoded Rust string literal; no source edits"
+    },
+    {
+      "file": "fault_alloc.h",
+      "bytes": 1708,
+      "sha256": "06a028359c4d71dbdfcbe19fe452e4694e3758ab70f72c84e489fa6338a47230",
+      "original": "compiler/tests/common/fault_alloc.h",
+      "extraction": "exact original bytes"
+    },
+    {
+      "file": "read_all.yv",
+      "bytes": 514,
+      "sha256": "ef97ddc4a7b331bb8b3e7753f22dc46765c807b056664b5e0a8b7a89898f36e7",
+      "original": "compiler/tests/stdlib_io.rs",
+      "test": "read_all_and_utf8_errors",
+      "extraction": "exact raw Rust string literal; no source edits"
+    },
+    {
+      "file": "read_line.yv",
+      "bytes": 277,
+      "sha256": "a147d1978d68af22aff2fb836bfdc2ab5c90158098f68619e73463fb00646091",
+      "original": "compiler/tests/stdlib_io.rs",
+      "test": "read_line_strips_newlines_and_reports_bad_lines",
+      "extraction": "exact raw Rust string literal; no source edits"
+    },
+    {
+      "file": "files.yv",
+      "bytes": 686,
+      "sha256": "d8a85f6996138296b9fa631dca85c328b31869217c39693ffd2d3c78fa761923",
+      "original": "compiler/tests/stdlib_io.rs",
+      "test": "files_round_trip_and_errors",
+      "extraction": "exact raw Rust string literal; no source edits"
+    },
+    {
+      "file": "args.yv",
+      "bytes": 235,
+      "sha256": "60391f69ddd4392a60e8d76ae3dcda66a71f944237abe8f4fc61a9bc143df8b8",
+      "original": "compiler/tests/stdlib_io.rs",
+      "test": "args_are_utf8_or_the_program_does_not_start",
+      "extraction": "exact raw Rust string literal; no source edits"
+    }
+  ],
+  "expectations": {
+    "stack": {
+      "exit": 101,
+      "stdout": "before\n",
+      "stderr_contains": [
+        "yavo panic [P-STACK] at ",
+        ":0:0: stack overflow"
+      ]
+    },
+    "allocation": {
+      "modes": [
+        "debug",
+        "release"
+      ],
+      "cases": [
+        {
+          "fail_at": 0,
+          "args_hex": [],
+          "exit": 0,
+          "stdout": "entered\nfirst\nsecond\n",
+          "stderr": ""
+        },
+        {
+          "fail_at": 1,
+          "args_hex": [
+            "e4b8ade69687"
+          ],
+          "exit": 101,
+          "stdout": "entered\n",
+          "panic": "P-OOM"
+        },
+        {
+          "fail_at": 2,
+          "args_hex": [
+            "e4b8ade69687"
+          ],
+          "exit": 101,
+          "stdout": "entered\nfirst\n",
+          "panic": "P-OOM"
+        },
+        {
+          "fail_at": 3,
+          "args_hex": [],
+          "exit": 0,
+          "stdout": "entered\nfirst\nsecond\n",
+          "stderr": ""
+        }
+      ]
+    },
+    "invalid_argv": {
+      "modes": [
+        "debug",
+        "release"
+      ],
+      "args_hex": [
+        "66ff"
+      ],
+      "exit": "nonzero",
+      "stdout": "",
+      "stderr_code": "YAVO-STARTUP-UTF8"
+    },
+    "deadline": {
+      "seconds": 0.1,
+      "stdout": "",
+      "stderr": "",
+      "build_timeout_separate": true
+    },
+    "signal": {
+      "signal": "SIGXCPU",
+      "driver_exit": 152,
+      "driver_stderr": "",
+      "old_diagnostic": "terminated by signal 24 (SIGXCPU)",
+      "disposition": "current driverjson81 freezes 128+N and empty stderr; old message and shared build-to-run cache are historical only"
+    },
+    "harness": {
+      "each_stream_bytes": 2097152,
+      "stdout_byte": "O",
+      "stderr_byte": "E",
+      "deadline_seconds": 0.1,
+      "maximum_elapsed_seconds": 3,
+      "nonzero_exit": 17,
+      "stdin": "file-input",
+      "stdout": "received:file-input\n",
+      "stderr": "input-received\n",
+      "posix_parent_exit_deadline_seconds": 0.2
+    },
+    "stdlib_io": {
+      "mode": "debug",
+      "allocation_check": true,
+      "cases": [
+        {
+          "id": "read-all-valid",
+          "source": "read_all.yv",
+          "stdin_hex": "54686520636174207361772074686520646f670a74686520454e440a",
+          "args_hex": [],
+          "exit": 0,
+          "stdout": "cat 1\ndog 1\nend 1\nsaw 1\nthe 3\n",
+          "stderr": ""
+        },
+        {
+          "id": "read-all-invalid",
+          "source": "read_all.yv",
+          "stdin_hex": "6f6b0aff0a",
+          "args_hex": [],
+          "exit": 1,
+          "stdout": "",
+          "stderr": "read error: Utf8(offset: 3)\n"
+        },
+        {
+          "id": "read-line-valid",
+          "source": "read_line.yv",
+          "stdin_hex": "31300d0a203230200a0a6c617374",
+          "args_hex": [],
+          "exit": 0,
+          "stdout": "1: [10]\n2: [ 20 ]\n3: []\n4: [last]\nlines 4\n",
+          "stderr": ""
+        },
+        {
+          "id": "read-line-invalid",
+          "source": "read_line.yv",
+          "stdin_hex": "610ac3280a6e6f7420726561636865640a",
+          "args_hex": [],
+          "exit": 0,
+          "stdout": "1: [a]\nbad input: Utf8(offset: 0)\n",
+          "stderr": ""
+        },
+        {
+          "id": "files",
+          "source": "files.yv",
+          "stdin_hex": "",
+          "args_hex": [],
+          "exit": 0,
+          "stdout": "line one\n3 things\nmissing file is an Io error\nbad byte at 3\n",
+          "stderr": "",
+          "files": {
+            "bad.txt": "616263e282"
+          },
+          "produced_files": {
+            "out.txt": "6c696e65206f6e650a33207468696e67730a"
+          }
+        },
+        {
+          "id": "args-valid",
+          "source": "args.yv",
+          "stdin_hex": "",
+          "args_hex": [
+            "6f6e65",
+            "74776f20776f726473",
+            "c3a9"
+          ],
+          "exit": 0,
+          "stdout": "count 4\n1: one\n2: two words\n3: é\n",
+          "stderr": ""
+        },
+        {
+          "id": "args-invalid",
+          "source": "args.yv",
+          "stdin_hex": "",
+          "args_hex": [
+            "6f6b",
+            "fe"
+          ],
+          "exit": 2,
+          "stdout": "",
+          "stderr_code": "YAVO-STARTUP-UTF8",
+          "platforms": [
+            "posix"
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -9,7 +9,8 @@ import json
 from pathlib import Path
 import re
 
-ORACLE = "compiler/tests/p0.rs"
+ORACLE = "tools/sanitizers/oracle/p0-test-source.txt"
+ORIGIN = "82ed3252026e240abb584697727308b5bb95c954:compiler/tests/p0.rs"
 ORACLE_SHA256 = "8b10a54fc6d371b295363164c7a02b852e66649451d7ae1e53fbf08012b1af3a"
 
 

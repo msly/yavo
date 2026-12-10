@@ -1,0 +1,5 @@
+use std/process
+fn alter(a: inout Vec[String]) -> bool { a.push("x".toString())
+return false }
+fn main() { var a: Vec[String] = []
+let _ = process.run("x", a, alter(&a)) }

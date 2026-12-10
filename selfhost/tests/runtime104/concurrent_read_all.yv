@@ -1,0 +1,34 @@
+
+use std/io
+
+fn read_lines() {
+    while let line = io.readLine() catch e { panic("${e}") } {
+        println(line)
+    }
+}
+
+fn read_rest() {
+    let text = io.readAll() catch e { panic("${e}") }
+    print(text)
+}
+
+fn write_records(id: int) {
+    for i in 0..200 {
+        let record = format("write:${id}:${i}")
+        println(record)
+    }
+}
+
+fn main() {
+    scope {
+        let _r0 = spawn read_lines()
+        let _r1 = spawn read_lines()
+        let _r2 = spawn read_lines()
+        let _r3 = spawn read_lines()
+        let _rest = spawn read_rest()
+        let _w0 = spawn write_records(0)
+        let _w1 = spawn write_records(1)
+        let _w2 = spawn write_records(2)
+        let _w3 = spawn write_records(3)
+    }
+}

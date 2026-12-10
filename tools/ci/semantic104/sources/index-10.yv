@@ -1,0 +1,9 @@
+
+fn missingSource[T](values: inout Vec[T]) -> &inout Vec[T] {
+    return &values
+}
+fn main() {
+    var numbers = [1]
+    missingSource(&numbers)[0] = 2
+    println(numbers[0])
+}

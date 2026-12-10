@@ -1078,7 +1078,7 @@ fn standardSuccess(module: int, name: str) -> Type {
         name == "createDir" || name == "rename" || name == "writeBytes" || name == "replaceChecked") {
         return primitive(.Unit)
     }
-    if module == 2 && name == "sameFile" { return primitive(.Bool) }
+    if module == 2 && (name == "sameFile" || name == "isSymlink") { return primitive(.Bool) }
     if module == 5 && name == "run" { return primitive(.Int) }
     if module == 5 && name == "runWith" { return primitive(.ProcessExit) }
     return primitive(.Unknown)
@@ -1662,7 +1662,7 @@ fn resolveInner(reg: inout Registry, p: Program, ts: Vec[Token], syn: TypeRef, e
         if syn.kind == .Slice && elem.kind == .Unit {
             lexer.fail(ts, syn.elementName, "U0001", "slices of unit are outside the selfhost subset")
         }
-        if syn.kind == .Map && carriesBorrow(reg, elem) {
+        if syn.kind == .Map && carriesBorrow(reg, elem) && elem.kind != .Str {
             lexer.fail(ts, syn.elementName, "U0001", "Map values that carry borrows are outside the selfhost subset")
         }
         if syn.kind == .Map {

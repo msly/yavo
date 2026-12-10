@@ -1,0 +1,239 @@
+{
+  "schema": "yavo-original-allocation-queries/1",
+  "source_commit": "82ed3252026e240abb584697727308b5bb95c954",
+  "candidate_output_used": false,
+  "originals": {
+    "verify": {
+      "path": "compiler/tests/verify.rs",
+      "bytes": 22762,
+      "sha256": "665e60b41c138265dbe386d967f97991bac6b138d689620bc21f308e2368542e",
+      "test_assertions": {
+        "allocation_queries_distinguish_scalars_known_allocation_and_dynamic_unknown": "\n    let cases = [\n        (\"fn demo(x: int) -> int { return x + 1 }\\nfn main() { println(demo(1)) }\\n\", \"no_alloc\"),\n        (\"fn demo() -> String { return format(\\\"${1}\\\") }\\nfn main() { println(demo()) }\\n\", \"may_alloc\"),\n        (\"interface Inspect { fn inspect(self) -> int }\\nfn demo(x: Box[Inspect]) -> int { return x.inspect() }\\nfn main() {}\\n\", \"unknown\"),\n    ];\n    for (source, expected) in cases {\n        let (_scratch, path) = input(\"allocation-status\", source);\n        let report = allocations(&path, \"demo\");\n        assert_eq!(report[\"status\"], expected, \"{report:#}\");\n    }\n",
+        "known_allocation_dominates_unknown_without_erasing_the_unknown_operation": "\n    let source = \"interface Inspect { fn inspect(self) -> int }\\nfn demo(x: Box[Inspect]) -> String {\\n    return format(\\\"${x.inspect()}\\\")\\n}\\nfn main() {}\\n\";\n    let (_scratch, path) = input(\"allocation-mixed\", source);\n    let report = allocations(&path, \"demo\");\n    assert_eq!(report[\"status\"], \"may_alloc\", \"{report:#}\");\n    let mut entries = Vec::new();\n    objects(&report[\"operations\"], &mut entries);\n    assert!(entries.iter().any(|entry| entry[\"status\"] == \"unknown\"), \"{report:#}\");\n    assert!(entries.iter().any(|entry| entry[\"callee\"][\"status\"] == \"may_alloc\"), \"{report:#}\");\n",
+        "argument_allocations_are_separate_from_the_called_functions_effect": "\n    let source = \"fn pure(text: String) -> int { return text.len() }\\nfn demo() -> int { return pure(format(\\\"${1}\\\")) }\\nfn main() { println(demo()) }\\n\";\n    let (_scratch, path) = input(\"allocation-arguments\", source);\n    let report = allocations(&path, \"demo\");\n    assert_eq!(report[\"status\"], \"may_alloc\", \"{report:#}\");\n    let mut entries = Vec::new();\n    objects(&report[\"operations\"], &mut entries);\n    let call = entries.iter().find(|entry| entry[\"callee\"][\"name\"] == \"pure\")\n        .unwrap_or_else(|| panic!(\"missing pure call: {report:#}\"));\n    assert_eq!(call[\"parameters\"][\"status\"], \"may_alloc\", \"{report:#}\");\n    assert_eq!(call[\"callee\"][\"status\"], \"no_alloc\", \"{report:#}\");\n    assert_eq!(allocations(&path, \"pure\")[\"status\"], \"no_alloc\");\n",
+        "allocation_analysis_follows_user_methods_and_implicit_destructors": "\n    let method = \"struct S {\\n    value: int\\n    fn len(self) -> int {\\n        let values: Vec[int] = [1]\\n        return values.len()\\n    }\\n}\\nfn demo() -> int {\\n    let s = S{value: 1}\\n    return s.len()\\n}\\nfn main() { println(demo()) }\\n\";\n    let destructor = \"struct Resource: Drop {\\n    value: int\\n    fn drop(inout self) { let _text = \\\"drop\\\".toString() }\\n}\\nfn demo() { let _resource = Resource{value: 1} }\\nfn main() { demo() }\\n\";\n    for source in [method, destructor] {\n        let (_scratch, path) = input(\"allocation-effects\", source);\n        let report = allocations(&path, \"demo\");\n        assert_eq!(report[\"status\"], \"may_alloc\", \"{report:#}\");\n    }\n",
+        "allocation_analysis_includes_cleanup_of_a_partially_constructed_aggregate": "\n    let source = \"enum E { Fail }\\nstruct Resource: Drop {\\n    value: int\\n    fn drop(inout self) { let _text = \\\"drop\\\".toString() }\\n}\\nstruct Pair {\\n    left: Resource\\n    right: int\\n}\\nfn fail() -> int ! E { return err(.Fail) }\\nfn demo() -> Pair ! E {\\n    return Pair{left: Resource{value: 1}, right: try fail()}\\n}\\nfn main() { let _p = demo() }\\n\";\n    let (_scratch, path) = input(\"allocation-partial-cleanup\", source);\n    let report = allocations(&path, \"demo\");\n    assert_eq!(report[\"status\"], \"may_alloc\", \"{report:#}\");\n",
+        "uninstantiated_generic_body_is_unknown_instead_of_empty_no_alloc": "\n    let source = \"fn generic[T](value: T) -> T { return value }\\nfn main() {}\\n\";\n    let (_scratch, path) = input(\"allocation-generic\", source);\n    let report = allocations(&path, \"generic\");\n    assert_eq!(report[\"status\"], \"unknown\", \"{report:#}\");\n"
+      }
+    },
+    "collections": {
+      "path": "compiler/tests/collections.rs",
+      "bytes": 1704,
+      "sha256": "9d5111f880f450b5032414582a87dcda3246cfa3524ddd00bf831741c6331469",
+      "test_assertions": {
+        "stored_comparator_and_capture_cleanup_remain_unknown": "\n    let scratch = common::Scratch::new(\"collection-effects\").unwrap();\n    let path = scratch.0.join(\"effects.yv\");\n    fs::write(&path, r#\"\nuse std/collections\nfn empty() -> Deque[int] { return Deque[int]{} }\nfn size(h: Heap[int]) -> int { return h.len() }\nfn pop(h: inout Heap[int]) -> ?int { return h.pop() }\nfn push(h: inout Heap[int], n: int) { h.push(n) }\nfn destroy(h: sink Heap[int]) { let _ = h }\nfn create(s: sink String) -> Heap[int] {\n    return Heap[int].by((a, b) => a + s.len() < b)\n}\nfn queuePop(q: inout Deque[int]) -> ?int { return q.popFront() }\nfn main() {}\n\"#).unwrap();\n    let cases = [\n        (\"empty\", \"no_alloc\", false),\n        (\"size\", \"no_alloc\", false),\n        (\"pop\", \"unknown\", true),\n        (\"push\", \"may_alloc\", true),\n        (\"destroy\", \"unknown\", true),\n        (\"create\", \"may_alloc\", false),\n        (\"queuePop\", \"no_alloc\", false),\n    ];\n    for (subject, expected, unknown) in cases {\n        let out = common::output(Command::new(env!(\"CARGO_BIN_EXE_yavo\"))\n            .args([\"allocations\", subject, \"--file\"]).arg(&path).arg(\"--json\")\n            .stdin(Stdio::null()), common::RUN_TIMEOUT).unwrap();\n        assert!(out.status.success(), \"{subject}: {}\", String::from_utf8_lossy(&out.stderr));\n        let report: Value = serde_json::from_slice(&out.stdout).unwrap();\n        assert_eq!(report[\"status\"], expected, \"{subject}: {report:#}\");\n        assert_eq!(report[\"has_unknown\"], unknown, \"{subject}: {report:#}\");\n    }\n"
+      }
+    }
+  },
+  "helper_contracts": {
+    "verify": {
+      "exit": 0,
+      "schema": "yavo-allocations/1",
+      "subject": "requested subject",
+      "source_sha256": "sha256 of unchanged original bytes",
+      "operations": "array",
+      "stdin": "DEVNULL",
+      "source_unchanged": true
+    },
+    "collections": {
+      "exit": 0,
+      "stdin": "DEVNULL",
+      "status": "each original cases entry",
+      "has_unknown": "each original cases entry"
+    }
+  },
+  "cases": [
+    {
+      "id": "allocation-01",
+      "origin_file": "compiler/tests/verify.rs",
+      "origin_test": "allocation_queries_distinguish_scalars_known_allocation_and_dynamic_unknown",
+      "derivation": "original cases array 0",
+      "source": "fn demo(x: int) -> int { return x + 1 }\nfn main() { println(demo(1)) }\n",
+      "bytes": 71,
+      "sha256": "dfdc14d5b1c081253d1c13702d3f8b532ad70e1a2130c432dd3ad641e0425546",
+      "queries": [
+        {
+          "subject": "demo",
+          "status": "no_alloc"
+        }
+      ]
+    },
+    {
+      "id": "allocation-02",
+      "origin_file": "compiler/tests/verify.rs",
+      "origin_test": "allocation_queries_distinguish_scalars_known_allocation_and_dynamic_unknown",
+      "derivation": "original cases array 1",
+      "source": "fn demo() -> String { return format(\"${1}\") }\nfn main() { println(demo()) }\n",
+      "bytes": 76,
+      "sha256": "5c90dad800bc7a4f2181d5b4b291bc99848a87657abd61b907a79179daf525d6",
+      "queries": [
+        {
+          "subject": "demo",
+          "status": "may_alloc"
+        }
+      ]
+    },
+    {
+      "id": "allocation-03",
+      "origin_file": "compiler/tests/verify.rs",
+      "origin_test": "allocation_queries_distinguish_scalars_known_allocation_and_dynamic_unknown",
+      "derivation": "original cases array 2",
+      "source": "interface Inspect { fn inspect(self) -> int }\nfn demo(x: Box[Inspect]) -> int { return x.inspect() }\nfn main() {}\n",
+      "bytes": 114,
+      "sha256": "48e20bad913da288158338d249cb759d195817006b8f978a814567b5279849af",
+      "queries": [
+        {
+          "subject": "demo",
+          "status": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "allocation-04",
+      "origin_file": "compiler/tests/verify.rs",
+      "origin_test": "known_allocation_dominates_unknown_without_erasing_the_unknown_operation",
+      "derivation": "original source literal",
+      "source": "interface Inspect { fn inspect(self) -> int }\nfn demo(x: Box[Inspect]) -> String {\n    return format(\"${x.inspect()}\")\n}\nfn main() {}\n",
+      "bytes": 134,
+      "sha256": "adca334866a5c8ede1839eb9afe950516d13b0ca9566906fdf03d225a8444b49",
+      "queries": [
+        {
+          "subject": "demo",
+          "status": "may_alloc",
+          "operations_any_status": "unknown",
+          "operations_any_callee_status": "may_alloc"
+        }
+      ]
+    },
+    {
+      "id": "allocation-05",
+      "origin_file": "compiler/tests/verify.rs",
+      "origin_test": "argument_allocations_are_separate_from_the_called_functions_effect",
+      "derivation": "original source literal",
+      "source": "fn pure(text: String) -> int { return text.len() }\nfn demo() -> int { return pure(format(\"${1}\")) }\nfn main() { println(demo()) }\n",
+      "bytes": 130,
+      "sha256": "8dd7c41888de1798fac8bdefc7616ca5b64e9fe1e857bba05e16715d63976c01",
+      "queries": [
+        {
+          "subject": "demo",
+          "status": "may_alloc",
+          "first_operation_with_callee": {
+            "name": "pure",
+            "parameters_status": "may_alloc",
+            "callee_status": "no_alloc"
+          }
+        },
+        {
+          "subject": "pure",
+          "status": "no_alloc"
+        }
+      ]
+    },
+    {
+      "id": "allocation-06",
+      "origin_file": "compiler/tests/verify.rs",
+      "origin_test": "allocation_analysis_follows_user_methods_and_implicit_destructors",
+      "derivation": "original method literal",
+      "source": "struct S {\n    value: int\n    fn len(self) -> int {\n        let values: Vec[int] = [1]\n        return values.len()\n    }\n}\nfn demo() -> int {\n    let s = S{value: 1}\n    return s.len()\n}\nfn main() { println(demo()) }\n",
+      "bytes": 217,
+      "sha256": "6c5fc2474dcd0e3580ba4dee0a7bd7a772e71c0f93907a213c0c8f10776e63a1",
+      "queries": [
+        {
+          "subject": "demo",
+          "status": "may_alloc"
+        }
+      ]
+    },
+    {
+      "id": "allocation-07",
+      "origin_file": "compiler/tests/verify.rs",
+      "origin_test": "allocation_analysis_follows_user_methods_and_implicit_destructors",
+      "derivation": "original destructor literal",
+      "source": "struct Resource: Drop {\n    value: int\n    fn drop(inout self) { let _text = \"drop\".toString() }\n}\nfn demo() { let _resource = Resource{value: 1} }\nfn main() { demo() }\n",
+      "bytes": 169,
+      "sha256": "0f0872a67fe0ef6084fa3fec5303dfd299b275b540fbc19c2ed63e221fe34d6f",
+      "queries": [
+        {
+          "subject": "demo",
+          "status": "may_alloc"
+        }
+      ]
+    },
+    {
+      "id": "allocation-08",
+      "origin_file": "compiler/tests/verify.rs",
+      "origin_test": "allocation_analysis_includes_cleanup_of_a_partially_constructed_aggregate",
+      "derivation": "original source literal",
+      "source": "enum E { Fail }\nstruct Resource: Drop {\n    value: int\n    fn drop(inout self) { let _text = \"drop\".toString() }\n}\nstruct Pair {\n    left: Resource\n    right: int\n}\nfn fail() -> int ! E { return err(.Fail) }\nfn demo() -> Pair ! E {\n    return Pair{left: Resource{value: 1}, right: try fail()}\n}\nfn main() { let _p = demo() }\n",
+      "bytes": 325,
+      "sha256": "54fe3beab64a6bed85a9e3cff7c3244b8298ff91d58f3b6531b4ed1cf83313d3",
+      "queries": [
+        {
+          "subject": "demo",
+          "status": "may_alloc"
+        }
+      ]
+    },
+    {
+      "id": "allocation-09",
+      "origin_file": "compiler/tests/verify.rs",
+      "origin_test": "uninstantiated_generic_body_is_unknown_instead_of_empty_no_alloc",
+      "derivation": "original source literal",
+      "source": "fn generic[T](value: T) -> T { return value }\nfn main() {}\n",
+      "bytes": 59,
+      "sha256": "d6858bf1ad146e88b1beb4e4d43ddc31ae472b3ce056255d2dde195ebe2cbb5c",
+      "queries": [
+        {
+          "subject": "generic",
+          "status": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "allocation-10",
+      "origin_file": "compiler/tests/collections.rs",
+      "origin_test": "stored_comparator_and_capture_cleanup_remain_unknown",
+      "derivation": "original raw source and seven cases",
+      "source": "\nuse std/collections\nfn empty() -> Deque[int] { return Deque[int]{} }\nfn size(h: Heap[int]) -> int { return h.len() }\nfn pop(h: inout Heap[int]) -> ?int { return h.pop() }\nfn push(h: inout Heap[int], n: int) { h.push(n) }\nfn destroy(h: sink Heap[int]) { let _ = h }\nfn create(s: sink String) -> Heap[int] {\n    return Heap[int].by((a, b) => a + s.len() < b)\n}\nfn queuePop(q: inout Deque[int]) -> ?int { return q.popFront() }\nfn main() {}\n",
+      "bytes": 438,
+      "sha256": "217df8f33966b839969a48d312a49a58a0bebbaf5ef77323df5bf36f0b71bbd6",
+      "queries": [
+        {
+          "subject": "empty",
+          "status": "no_alloc",
+          "has_unknown": false
+        },
+        {
+          "subject": "size",
+          "status": "no_alloc",
+          "has_unknown": false
+        },
+        {
+          "subject": "pop",
+          "status": "unknown",
+          "has_unknown": true
+        },
+        {
+          "subject": "push",
+          "status": "may_alloc",
+          "has_unknown": true
+        },
+        {
+          "subject": "destroy",
+          "status": "unknown",
+          "has_unknown": true
+        },
+        {
+          "subject": "create",
+          "status": "may_alloc",
+          "has_unknown": false
+        },
+        {
+          "subject": "queuePop",
+          "status": "no_alloc",
+          "has_unknown": false
+        }
+      ]
+    }
+  ]
+}

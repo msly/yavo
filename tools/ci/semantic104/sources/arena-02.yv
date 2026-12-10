@@ -1,0 +1,11 @@
+
+fn before[T: Ord](a: T, b: T) -> bool { return a < b }
+fn main() {
+    var a = Arena[int]{}
+    let first = a.add(1)
+    let second = a.add(2)
+    assert(before(first, second))
+    assert(first <= second)
+    assert(second > first)
+    assert(second >= first)
+}

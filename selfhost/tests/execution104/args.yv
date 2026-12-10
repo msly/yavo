@@ -1,0 +1,15 @@
+use std/os
+
+fn count(args: []str) -> int {
+    return args.len()
+}
+
+fn main() {
+    let args = os.args()
+    println("count ${count(args)}")
+    for i, a in args {
+        if i > 0 {
+            println("${i}: ${a}")
+        }
+    }
+}

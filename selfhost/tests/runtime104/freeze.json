@@ -1,0 +1,178 @@
+{
+  "schema": "yavo-runtime104-input-freeze/1",
+  "reference_revision": "82ed3252026e240abb584697727308b5bb95c954",
+  "candidate_output_used": false,
+  "originals": {
+    "compiler/tests/runtime_io_concurrency.rs": {
+      "bytes": 6867,
+      "sha256": "6bbb15b7155310758c28f6e7f37e0ecb558de7d2ffc12abb67966881b8056722"
+    },
+    "compiler/tests/runtime_io_concurrency.c": {
+      "bytes": 3770,
+      "sha256": "414f4d2a3b9f5c4c45cb8f58c0811bd86c0561a7d2c3a29bebda91ac89b32129"
+    },
+    "compiler/tests/p0_regressions.rs": {
+      "bytes": 9845,
+      "sha256": "7991f1264825cbef1a0d5c9529ff0392cf66da5a02c65dbf16c44025a2326dbe"
+    },
+    "compiler/tests/arena.rs": {
+      "bytes": 12910,
+      "sha256": "25b9ea9e7750622d3df0592e6649fba7e83ecdacdc95c80e8795969676094956"
+    },
+    "compiler/tests/arena_runtime.c": {
+      "bytes": 2872,
+      "sha256": "f9320597fd470a16cc753093028591035981ab44ba803193dd289c953c958d78"
+    }
+  },
+  "files": {
+    "runtime_io_concurrency.c": {
+      "bytes": 3770,
+      "sha256": "414f4d2a3b9f5c4c45cb8f58c0811bd86c0561a7d2c3a29bebda91ac89b32129",
+      "origin": "compiler/tests/runtime_io_concurrency.c",
+      "derivation": "Exact original bytes"
+    },
+    "arena_runtime.c": {
+      "bytes": 2872,
+      "sha256": "f9320597fd470a16cc753093028591035981ab44ba803193dd289c953c958d78",
+      "origin": "compiler/tests/arena_runtime.c",
+      "derivation": "Exact original bytes"
+    },
+    "concurrent_lines.yv": {
+      "bytes": 699,
+      "sha256": "f4f99d7e8486f5cda052936f6412a16e177ec02f5137b23f588ce87b22b0f018",
+      "origin": "compiler/tests/runtime_io_concurrency.rs",
+      "derivation": "concurrent_io_source: exact raw string; replace // READ_REST with ''"
+    },
+    "concurrent_read_all.yv": {
+      "bytes": 728,
+      "sha256": "6f592aa9f4aba093fef2c5bd2a582fc07e6a0dbb819961ad7de50c628a6a245d",
+      "origin": "compiler/tests/runtime_io_concurrency.rs",
+      "derivation": "concurrent_io_source: exact raw string; replace // READ_REST with 'let _rest = spawn read_rest()'"
+    },
+    "controlled_write.c": {
+      "bytes": 717,
+      "sha256": "11c4ceb55d8c0ef025408a5d4b1d3c023c87efc3cb5cb63d0c6f1da65101632d",
+      "origin": "compiler/tests/p0_regressions.rs",
+      "derivation": "runtime_retries_eintr_and_partial_writes_but_rejects_zero_writes: exact raw string"
+    },
+    "buffered_stdout.yv": {
+      "bytes": 38,
+      "sha256": "974dfd2d2b877e48f3b277bd1b539125045ce361a6beb5a283aee2b5997aeeff",
+      "origin": "compiler/tests/p0_regressions.rs",
+      "derivation": "Exact decoded Rust string; direct_stdout retains original 9000 x characters"
+    },
+    "direct_stdout.yv": {
+      "bytes": 9028,
+      "sha256": "e969ac15a87cfff6bd354763e36e37f2dd460e303f4ef87e2d3a95f14b152798",
+      "origin": "compiler/tests/p0_regressions.rs",
+      "derivation": "Exact decoded Rust string; direct_stdout retains original 9000 x characters"
+    },
+    "flush_before_stderr.yv": {
+      "bytes": 58,
+      "sha256": "c44af4d6b27408d259de2e19f2e6930fbe4600acbc2fc2b98c89fa07a48cbcd8",
+      "origin": "compiler/tests/p0_regressions.rs",
+      "derivation": "Exact decoded Rust string; direct_stdout retains original 9000 x characters"
+    },
+    "stderr_failure.yv": {
+      "bytes": 56,
+      "sha256": "a386ccc6c0c66d5a549c8fcd234b7f0cc4ecf8742c40d084b0c60794b2992f99",
+      "origin": "compiler/tests/p0_regressions.rs",
+      "derivation": "Exact decoded Rust string; direct_stdout retains original 9000 x characters"
+    },
+    "full_device.yv": {
+      "bytes": 45,
+      "sha256": "3c7131153ff4f21767f1445cb0998068b2b16440c84370280de68d8c5b9280d7",
+      "origin": "compiler/tests/p0_regressions.rs",
+      "derivation": "Exact decoded Rust string; direct_stdout retains original 9000 x characters"
+    },
+    "foreign_get.yv": {
+      "bytes": 108,
+      "sha256": "f780504bc28b86d8f948b9d49da64bc928954bbacfd42cd3807a0b8aecc9d97c",
+      "origin": "compiler/tests/arena.rs",
+      "derivation": "foreign_ids_panic_for_all_queries_in_both_modes: exact Rust format string for get"
+    },
+    "foreign_getCopy.yv": {
+      "bytes": 112,
+      "sha256": "721cafbacc6f1bb50463bacf29e5c98137fdec98ef76cab9fed19f3cefcf97be",
+      "origin": "compiler/tests/arena.rs",
+      "derivation": "foreign_ids_panic_for_all_queries_in_both_modes: exact Rust format string for getCopy"
+    },
+    "foreign_getMut.yv": {
+      "bytes": 111,
+      "sha256": "70308caf4e3eb8a142df62571b3dabc53ddf6e286b0930fe8f6509673a75c37e",
+      "origin": "compiler/tests/arena.rs",
+      "derivation": "foreign_ids_panic_for_all_queries_in_both_modes: exact Rust format string for getMut"
+    },
+    "foreign_remove.yv": {
+      "bytes": 111,
+      "sha256": "3ef44356676b71128e924843dcebaac0114d14d20e918ced5c6f496ecb8ac385",
+      "origin": "compiler/tests/arena.rs",
+      "derivation": "foreign_ids_panic_for_all_queries_in_both_modes: exact Rust format string for remove"
+    },
+    "foreign_has.yv": {
+      "bytes": 108,
+      "sha256": "58bf30fc7a75fd96c9cb092d9ba35bd79a072e341d8452c3594985a3fcf046a8",
+      "origin": "compiler/tests/arena.rs",
+      "derivation": "foreign_ids_panic_for_all_queries_in_both_modes: exact Rust format string for has"
+    },
+    "cases.json": {
+      "bytes": 14364,
+      "sha256": "a3e5c85badf938f3c9b6b49742937c28050d664b2c2496721187eabc37d161ee",
+      "origin": "compiler/tests/runtime_io_concurrency.rs; compiler/tests/p0_regressions.rs; compiler/tests/arena.rs",
+      "derivation": "Original assertion table and predicates, reviewed independently of any candidate output"
+    }
+  },
+  "contract": {
+    "runtime_io_modes": [
+      "panic",
+      "exit",
+      "input",
+      "nested-panic",
+      "nested-exit",
+      "nested-oom",
+      "input-oom",
+      "location"
+    ],
+    "arena_modes": [
+      "concurrent",
+      "bounds",
+      "identity",
+      "capacity",
+      "generation"
+    ],
+    "foreign_methods": [
+      "get",
+      "getCopy",
+      "getMut",
+      "remove",
+      "has"
+    ],
+    "write_modes": [
+      "1",
+      "2"
+    ],
+    "records": {
+      "input_records": 2048,
+      "writers": 4,
+      "records_per_writer": 200,
+      "long_x_bytes": 70000,
+      "empty_records": 1
+    },
+    "native_modes": [
+      "debug",
+      "release"
+    ],
+    "frontends": [
+      "stage1",
+      "stage2"
+    ],
+    "sanitizer_modes": [
+      "asan-ubsan"
+    ],
+    "platforms": [
+      "linux",
+      "darwin",
+      "win32"
+    ]
+  }
+}

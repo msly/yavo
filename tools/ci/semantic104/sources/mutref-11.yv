@@ -1,0 +1,10 @@
+fn choose(a: inout Vec[int], b: inout Vec[int], first: bool) -> &inout Vec[int] of (a, b) {
+    if first { return &a } else { return &b }
+}
+fn main() {
+    var a: Vec[int] = [1]
+    var b: Vec[int] = [2]
+    let p = choose(&a, &b, true)
+    b.push(3)
+    p.push(4)
+}

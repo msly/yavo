@@ -1,0 +1,7 @@
+fn bad() -> ?str of static {
+    let owner = "x".toString()
+    var values = Arena[str]{}
+    let key = values.add(owner.trim())
+    return values.remove(key)
+}
+fn main() {}

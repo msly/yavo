@@ -4,15 +4,20 @@ This directory implements the [self-hosting roadmap](../docs/self-hosting.md).
 It contains a compiler written in Yavo: source is tokenized, parsed into an
 AST, checked, and lowered to C17. The [Rust-free seed route](seed/README.md)
 builds it from committed C and pinned Zig. The bootstrap validator also keeps
-the frozen Rust stage0 for historical live differential runs. Formal source-free
-Full uses `full-fixtures` followed by the independent application and CLI gates. The C seed builds stage1; stage1
+an explicit historical Rust stage0 only for manually requested live differential runs.
+`--tier full` now runs complete frozen semantics and seven applications from the C
+seed; formal Source-free Full CI adds the independent native, CLI and sanitizer gates. The C seed builds stage1; stage1
 compiles the same files to stage2 C; stage2 compiles them again to stage3 C.
 Stage2/stage3 C and binaries are byte-identical. No selfhost stage delegates an
 input back to Rust.
 
-**Phase B batch 32, core91 (2026-12-05).** Core checks the selected fixtures
-and the original corpus using frozen expectations. Separate jobs retain the
-live Rust comparison on each host. [Local commands](#build-and-validate).
+**Phase B batch 45, retire104 (2026-12-10).** The production source tree no longer
+contains the Rust compiler or Cargo harness. Core and Full use the committed C seed;
+live Rust comparisons are manual-only and use the archived immutable checkout.
+[Qualification and retirement map](../docs/rust-retirement104.md).
+
+**Historical batch 32, core91 (2026-12-05).** Core introduced selected fixtures
+and the original corpus using frozen expectations. [Local commands](#build-and-validate).
 
 **Phase B batch 31, allocations90 (2026-12-05).** The checked expression types,
 resolved calls and implicit cleanup sites feed a per-function allocation query.
@@ -55,8 +60,9 @@ See [batch 53 scope and evidence](../docs/batch53-patterns.md).
 
 bootstrap.py defaults to --tier core; --tier full-fixtures checks every semantic
 case without Rust. The CI Source-free Full job adds the application, CLI and
-sanitizer gates. The historical --tier full entry retains live Rust comparisons
-on a separate reference VM. Full CI runs every fifth batch and on declared
+sanitizer gates. Public --tier full runs the complete semantic and seven-application
+bootstrap. Live Rust comparisons require --live-reference plus --stage0 PATH on a
+separate reference VM and are never scheduled by push or pull_request. Full CI runs every fifth batch and on declared
 ownership milestones/releases. [Validation tiers](../docs/validation-tiers.md).
 subset-features/subset_sweep.py inspect complete module ASTs and typed IR,
 retain unresolved restrictions, and rank feature-set candidates without claiming
@@ -166,16 +172,25 @@ For the independent Rust comparison, build stage0 and pass its executable to
 the same Core runner. On Windows append `.exe` to the stage0 path.
 
 ```sh
-cargo build --manifest-path compiler/Cargo.toml --release --locked --offline
-python3 selfhost/bootstrap.py --tier core --stage0 compiler/target/release/yavo --output compiler/target/ci/reference-core
+git worktree add --detach historical 82ed3252026e240abb584697727308b5bb95c954
+cargo build --manifest-path historical/compiler/Cargo.toml --release --locked --offline
+python3 selfhost/bootstrap.py --tier core --live-reference --stage0 historical/compiler/target/release/yavo --output compiler/target/ci/reference-core
 python3 tools/ci/subset_core.py --bootstrap-output compiler/target/ci/reference-core
 ```
 
-Full continues to run the complete inventory and the live Rust comparisons.
-Its receipt also qualifies the extended digest and standard-error suites.
-The standard-error gate runs six products from actual stage0/stage1/stage2.
-Linux CI additionally passes `--sanitizers required`; other native platforms
-retain `--sanitizers off`. Candidate/reference-only runs are preliminary.
+Product Full runs complete frozen semantics and seven applications without Rust:
+
+```sh
+python3 selfhost/bootstrap.py --tier full
+```
+
+Source-free Full CI adds the extended digest, standard-error, specification,
+original integration-contract, native CLI and independent sanitizer suites.
+Their producers require both qualified stage1/stage2 compilers. Linux supplies
+external GCC ASan/UBSan; other hosts retain native Debug/Release checks. Public
+Full and CI Full have explicitly recorded scopes; a development compiler path
+never qualifies a product receipt. The manual historical workflow separately
+runs live Rust comparisons from the immutable archived checkout.
 
 The compiler entry is `main.yv`. The module list is maintained in
 `bootstrap.py` as `COMPILER_PARTS`. It loads these through `use` and calls across files as
@@ -671,7 +686,8 @@ first-error `os.exit` paths do not run its heap summary.
 ## CLI
 
 ```sh
-compiler/target/release/yavo build selfhost/main.yv --release -o yavo-selfhost
+python3 tools/seed/seed.py build --require-current --output build/seed
+build/seed/yavo build selfhost/main.yv --release -o yavo-selfhost
 ./yavo-selfhost check selfhost/examples/gcd.yv
 ./yavo-selfhost emit-c selfhost/examples/gcd.yv -o gcd.c
 ./yavo-selfhost build selfhost/examples/gcd.yv --release -o gcd

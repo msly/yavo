@@ -1,0 +1,3 @@
+fn failure() -> str ! String of static { return err("x".toString()) }
+fn bad() -> str of static { return failure() catch error => error[0..error.len()] }
+fn main() {}

@@ -1,0 +1,10 @@
+use std/sync
+fn main() {
+let mutex = Mutex(Arena[int]{})
+var p: ?&int = none
+with g = mutex.lock() {
+let id = g.add(1)
+p = g.get(id)
+}
+println(p.isSome())
+}

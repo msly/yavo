@@ -1,0 +1,19 @@
+
+fn pick(v: inout Vec[Vec[int]]) -> &inout Vec[int] of v {
+    println("receiver")
+    return &v[0]
+}
+fn argument() -> int {
+    println("argument")
+    return 2
+}
+fn words(v: inout Vec[String]) -> &inout Vec[String] of v { return &v }
+fn main() {
+    var lists: Vec[Vec[int]] = [[1]]
+    pick(&lists).push(argument())
+    var strings: Vec[String] = ["a".toString(), "b".toString()]
+    println(words(&strings).pop().isSome())
+    let text = words(&strings).pop() ?? "".toString()
+    println(text)
+    println(lists[0].len())
+}

@@ -1,0 +1,24 @@
+
+fn views(text: str) -> Arena[str] of text {
+    var a = Arena[str]{}
+    let _id = a.add(text)
+    return a
+}
+fn pool(a: inout Arena[int]) -> &inout Arena[int] of a { return &a }
+fn main() {
+    var owner = "hello".toString()
+    var a = views(owner)
+    let id = a.add(owner.trim())
+    let descriptor = a.getCopy(id) ?? ""
+    let removed = a.remove(id) ?? ""
+    let _ = a
+    println("${descriptor} ${removed}")
+    owner.push("!")
+    var b = Arena[int]{}
+    let token = pool(&b).add(7)
+    let held = pool(&b).getMut(token)
+    println(held.isSome())
+    if let n = pool(&b).getMut(token) { *n += 1 }
+    let borrowed = pool(&b).get(token)
+    if let n = borrowed { println(*n) }
+}

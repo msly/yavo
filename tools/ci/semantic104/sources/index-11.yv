@@ -1,0 +1,10 @@
+
+fn identity[T](values: inout Vec[T]) -> &inout Vec[T] of values { return &values }
+fn main() {
+    var rows: Map[int, Vec[int]] = [1: [0]]
+    (match rows.getMut(1) {
+        some(row) => identity(&row)
+        none => return
+    })[0] = 2
+    if let row = rows.get(1) { println(row[0]) }
+}

@@ -1,0 +1,6 @@
+fn bad() -> str of static {
+    let owner = "x".toString()
+    let absent: ?str = none
+    return absent ?? match 0 { _ => owner[0..1] }
+}
+fn main() {}

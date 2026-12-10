@@ -1,0 +1,80 @@
+
+enum E { Text(value: String), End }
+enum Pick { A, B }
+struct Owner { text: String }
+fn matchAlias(a: str) -> str of a {
+    let alias = a
+    return match alias { view => view }
+}
+fn ifReturn(a: str, flag: bool) -> str of a {
+    if flag { let alias = a
+        return alias
+    }
+    return a
+}
+fn blockReturn(a: str) -> str of a { { let alias = a
+    return alias
+} }
+fn optionalAlias(a: ?str) -> str of a {
+    let alias = a
+    if let view = alias { return view }
+    return ""
+}
+fn coalesced(a: ?str, b: str) -> str of (a, b) { return a ?? b }
+fn outcome(a: str) -> str ! int of a { return ok(a) }
+fn caught(a: str, b: str) -> str of (a, b) { return outcome(a) catch _ => b }
+fn tried(a: str) -> str ! int of a { return ok(try outcome(a)) }
+fn chained(a: str) -> str of a { return (match a { view => view }).trim().trim() }
+fn tuple(a: str) -> (?str, int) of a { return match 0 { _ => (some(a), 1) } }
+fn vector(a: str) -> Vec[str] of a { return match 0 { _ => [a] } }
+fn map(a: str) -> Map[int, str] of a { return match 0 { _ => [1: a] } }
+fn enumView(e: E) -> str of e { return match e { .Text(value) => value[0..value.len()], .End => "" } }
+fn fieldView(owner: Owner) -> str of owner { return match 0 { _ => owner.text[0..owner.text.len()] } }
+fn sliceView(data: Vec[int]) -> []int of data { return match 0 { _ => data[0..data.len()] } }
+fn mutableView(data: inout Vec[int]) -> &inout int of data { return match 0 { _ => &data[0] } }
+fn firstRef(data: inout Vec[int]) -> &inout int of data { return &data[0] }
+fn reborrow(data: inout Vec[int]) -> &inout int of data { return match firstRef(&data) { view => &view } }
+fn mutableText(text: inout String) -> str of text { return text.trim() }
+fn mutableField(owner: inout Owner) -> str of owner { return mutableText(&owner.text) }
+fn failure() -> str ! int of static { return err(1) }
+fn owned() -> String { return match E.Text("owned".toString()) { .Text(value) => value, .End => "".toString() } }
+fn oldValue(a: str, b: str) -> str of a {
+    var slot = a
+    return match 0 { _ => replace(&slot, b) }
+}
+fn main() {
+    let owner = " text ".toString()
+    println(matchAlias(owner))
+    println(ifReturn(owner, true))
+    println(blockReturn(owner))
+    println(optionalAlias(some("text")))
+    println(coalesced(none, "text"))
+    println(caught("text", "fallback"))
+    println(tried("text") catch _ => "fallback")
+    println(chained(owner))
+    println(tuple("text").0 ?? "fallback")
+    let words = vector("text")
+    println(words[0])
+    let entries = map("text")
+    println(entries.getCopy(1) ?? "fallback")
+    let e = E.Text("text".toString())
+    println(enumView(e))
+    let field = Owner{text: "text".toString()}
+    println(fieldView(field))
+    var numbers: Vec[int] = [3]
+    println(sliceView(numbers)[0])
+    let p = mutableView(&numbers)
+    *p = 4
+    println(numbers[0])
+    println(owned())
+    println(oldValue("text", "different"))
+    println(" temp ".toString().trim())
+    println(some(" lhs ".toString().trim()) ?? "fallback")
+    println(outcome(" input ".toString().trim()) catch _ => "fallback")
+    println(failure() catch _ => owner.trim())
+    let q = reborrow(&numbers)
+    *q = 5
+    println(numbers[0])
+    var mutableOwner = Owner{text: " inout ".toString()}
+    println(mutableField(&mutableOwner))
+}

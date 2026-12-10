@@ -1,0 +1,5 @@
+use std/os
+fn alter(a: inout String) -> str of static { a.push("x")
+return "fallback" }
+fn main() { var a = "NAME".toString()
+let _ = os.env(a, alter(&a)) }

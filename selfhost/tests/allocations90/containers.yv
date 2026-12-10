@@ -1,4 +1,6 @@
 use std/collections
+fn empty() -> Deque[int] { return Deque[int]{} }
+fn queuePop(q: inout Deque[int]) -> ?int { return q.popFront() }
 fn heapPop(h: inout Heap[int]) -> ?int { return h.pop() }
 fn heapPush(h: inout Heap[int], x: int) { h.push(x) }
 fn heapSize(h: Heap[int]) -> int { return h.len() }

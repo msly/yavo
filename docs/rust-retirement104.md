@@ -1,0 +1,86 @@
+# retire104：剩余 Rust 依赖退役
+
+## 交付状态
+
+2026-12-10，阶段 B 第 45 批。当前分支 `phase-b45-retire104`。生产实现与验收迁移正在完成本批完整验证；尚未把本批计作三平台正式通过。上一份已完成的交付是 [full103](../compiler/validation/full103-delivery-2026-12-10.json)，实现 `415faae`、交付记录 `82ed325`。[旧 run 48527428018](https://github.com/msly/yavo/actions/runs/48527428018) 为已复核基线。旧第 40 批普通驱动及第 42/43 批失败记录保留。
+
+上一批 `main` 的补验收 [48545024610](https://github.com/msly/yavo/actions/runs/48545024610) 已完成：13 项成功、隔离性能作业按策略跳过。此结果属于 `82ed325`，不替代本批资格。
+
+本批原始内联测试发现 Map 借用值、返回可变引用后的下标目标、Tuple 参数槽引用和诊断分类缺口；最终代码复核另发现显式解引用 `(*borrow(&xs))[0]` 漏求值返回引用调用。最小修复已通过全部 2,241 份冻结检查及原失败程序，未改变原夹具预期；重新制种后再运行完整冻结语义、原稿、应用和独立产品门。中间候选、失败回执与停止的 Full 尝试均保留，不升级为正式资格。
+
+## 默认链路
+
+```sh
+python3 tools/seed/seed.py install-zig
+python3 tools/seed/seed.py build --require-current --with-apps --output build/seed
+python3 selfhost/bootstrap.py --tier core
+python3 selfhost/bootstrap.py --tier full
+```
+
+`--tier full` 从已提交 C 种子构建完整冻结语义，再执行七个自举应用和两个纯回执读取器。每次重试使用独立目录，保留前次命令流。CI Source-free Full 继续串接普通 CLI、所有独立产品合同、平台检查、Linux GCC 插桩和打包/重放；环境最终证明绑定每一份完成的资格回执和归档。`--seed-compiler` 不能用于正式 Full。
+
+新 `fs.isSymlink` 返回末级目录项是否为符号链接；Windows 只把 `IO_REPARSE_TAG_SYMLINK` 判为链接，junction 和其它 reparse tag 不混同。模块加载在读取目标前拒绝符号链接别名；目录、FIFO、父级路径含链接及缺失路径保留各自的原行为。[精确接口与平台边界](modulelinks104.md)。
+
+## 独立合同门
+
+| 入口 / 归档前缀 | 冻结原合同与判定 |
+| --- | --- |
+| `semantic_retirement.py` / `semantic-retirement` | 36 个历史测试、167 份原输入；borrow provenance、泛型实例、下标赋值、mutref 和 Arena 语义；双前端检查、普通 Debug/Release 构建、分配检测及真实输出 |
+| `spec_retirement.py` / `spec-retirement` | 原 `yavo-tests/MANIFEST.json` 的完整 129 项；错误码/行号、运行/故障注入、修复候选与报告；124 原通过基线、2 superseded 及能力限制分别记录 |
+| `runtime_retirement.py` / `runtime-retirement` | 并发 I/O、输出故障、EINTR/partial write/zero write、五种外来 Arena Id panic 精确位置和独立 Arena C 运行时；Linux 82/macOS 78/Windows 74 原生执行，Linux 41 个 ASan/UBSan 执行及三项控制 |
+| `p0_native.py` / `p0-native` | 原113源的226次诊断检查；50正常+15panic × 两代前端 × Debug/Release = 260普通驱动构建/运行，130份独立C、实际后端调用见证、6项分配检测能力控制 |
+| `execution_retirement.py` / `execution-retirement` | 原 stdin/argv、栈边界、启动分配故障、信号、双流、父进程先退出的进程树、私有缓存合同及独立后端见证 |
+| `filesystem_retirement.py` / `filesystem-retirement` | 原独占创建、文件别名、环境变量、临时目录竞争、原始 argv 和并发进程顺序；实际文件观察复制为可纯重放的证据 |
+| `target_retirement.py` / `target-retirement` | 五个原程序、六种平台目标的真实 Release 构建、宿主实际运行、编译器正向调用与目标拒绝控制 |
+| `selfhost_modulelinks.py` / `selfhost-modulelinks` | 文件链接原语与模块别名拒绝；导入文件 P-ASSERT 的精确 `2:5`；另14个原模块测试/27组工程/63份源文件，普通双前端/双模式运行、可见性、UTF-8 span、分配来源 |
+
+这些门均要求同一次完整 `full-fixtures` 的 stage1/stage2；显式开发选项只产生 `formal:false` 或 `formal_acceptance:false` 回执。实际命令、退出、原始双流、stdin、C、二进制、工具和源码身份均保存。纯读取器检查完整清单、输入未变化、逐文件 SHA-256 和压缩包完整成员；最终环境证明验证 producer、reader、归档相互绑定。
+
+既有完整语义 2,241 项、七应用、test-summary/CSV/dep-index 独立 CLI、缓存、SHA-256、标准错误、普通驱动/诊断/fix/verify/allocations、系统/自举插桩和独立 P0 ASan/UBSan 均继续运行。129 规格项目、2,241 自举夹具和原 Rust 测试函数是不同计数单位，不合并为一个“测试数”。
+
+[逐原函数覆盖台账](retire104-coverage.md)区分原断言迁移、现行合同替代和手动历史工具。原 Rust 声明共180个测试函数：179个活动测试、1个无条件忽略的探索报告器；非 Linux 平台条件另列。当前映射为96项原合同实现、21项具体判据实现、10项保持判据的重实现、14项显式合同处置和39项手动历史检查，未映射项为0。这是覆盖关系清点，正式执行资格另记。
+
+`retirement_contract.py` 从归档清单核对 23 份原测试/辅助源身份，并以从原 Git 字节独立导出的 180 项标识哈希检查遗漏。任何未完成断言、缺失消费者、丢失合同处置或统计与逐项记录不符都会阻断 CI。该门验证覆盖关系；正式执行仍由对应原生门和归档读取器证明。
+
+## 已接受的合同差异
+
+### 原稿差分与生成 C
+
+最终种子对 622 份原稿的接受/拒绝分类全部不变。394 份接受稿全部生成 C：361 份原始字节相同，4 份只调整 27 个 Arena panic 位置参数，29 份只增加 43 个未被引用的 RefMut 类型别名。位置预期仅由旧 C 与原源位置推导；类型别名必须在完整新 C 中只出现一次，其右侧类型来自旧 C 声明、固定 C 基础类型或新旧运行时中相同的声明。移除这些无引用的新声明后，394 份均逐字节等于旧 C 加独立位置修正。原 C、新 C、原源与各自哈希全部保留，没有用候选输出更新冻结期望；3 项保持性篡改控制均被拒绝。
+
+4 份拒绝稿的诊断从 `U0001` 恢复为原注释要求的 `E0102`，位置不变：`errors_box.yv` 与 `T-A3f` 的三个原副本。普通驱动 `driver49` 的实际旧/新 C 导出仍逐字节相同。[差分审查回执与独立推导脚本](../compiler/validation/retire104-corpus/final-review.json) SHA-256 为 `86a4c4415d8767f0782da0e4654bb52ee4aecf5a5232c07d2af66cdabb576da6`。
+
+### 历史实现与现行合同
+
+| 历史行为 | 现行合同与原证据保留 |
+| --- | --- |
+| Rust 共享运行缓存、PCH、LRU、并发发布及删除产物恢复 | `cache100` 明确选择默认关闭、显式私有本机缓存；保留命中文件身份和跳过后端的实际控制，旧机制保留在历史工作流 |
+| 后端失败时总是保留旧程序 | `buildemit83` 既定合同：启动失败删除旧程序；启动后的链接器可能留下部分产物；已完成的 C 导出和私有目录清理继续验证 |
+| 子进程信号附带旧 Rust 文本 | `driverjson81` 使用现行 `128+signal` 退出合同；原始 OS 信号和当前驱动退出分别验收 |
+| 两个 blockers 原稿同时列 E0001 与 E0013 | 已接受的首错诊断合同只报告首个 E0001；仅这两份原稿有明确的逐项处置，旧双诊断断言仍存于冻结原文 |
+| P0 113源的 Rust 全量错误/警告、旧位置与当前首错诊断 | 原 Rust 向量完整保留。112份当前诊断原始字节与上批合格 Full103 相同，唯一 `errors_box` 从 U0001 恢复为原 E0102@22:23。22份既有逐源差异由独立旧 Full103 原始流冻结，另保留 box 的警告处置；40份多错误源的首错投影单列，三个维度有重叠，不相加 |
+| 未实例化泛型中的标准库引用被旧 Rust 误判未使用 | `fix89` 按源语法引用保留 import；继续验证没有误删和后续真实实例化，旧 W0003 前置条件单列 |
+| T-V1 / T-GF2 自动拆分 | 原两阶段 receiver 决定已经 supersede；原文件、固定预期和理由保留 |
+
+[缓存与执行器历史处置](execution104-reference-disposition.md) · [fix 差异](fix104-dispositions.md) · [语义原断言](SEMANTIC_RETIREMENT_104.md) · [运行时与普通 P0](RUNTIME_RETIREMENT_104.md)。
+
+## 归档与手动参照
+
+| 记录 | 身份 |
+| --- | --- |
+| 原始提交 | `82ed3252026e240abb584697727308b5bb95c954` |
+| 已推送注释标签 | `archive/rust-stage0-final` |
+| 退休路径清单 | [rust-archive.json](../tools/ci/rust-archive.json)，45 文件：18 编译器模块、23 集成测试文件、Cargo 两文件及两份旧驱动 |
+| 确定性源码包 | `rust-stage0-final.tar.gz`，302,981 字节，SHA-256 `c934f0a18933c6212f2b4a19250bb03aad9bab4391d3631ce70bc5d5dff1bcab` |
+| 原清单 SHA-256 | `aded0f3030198ca51406a40ab5a486cfb42ce2d141470edd9d82bcc5bbe77bb1` |
+
+`rust_archive.py` 从 Git 原对象或独立历史检出逐字节核对这些文件，再重建确定性归档。所有原 `.yv`、C 运行时、工具链锁和历史验证记录继续留在主线。冻结 Rust 测试的原文可以作为只读协议数据保存；不会由生产路径编译或执行。实验和基准中的 Rust 参照程序继续保留，属于历史比较资料。
+
+```sh
+# 重新生成并核对原归档；当前代码不会生成或调用 Rust 编译器。
+python3 tools/ci/rust_archive.py --output build/rust-archive-verification.json --archive build/rust-stage0-final.tar.gz
+# 如确实需要实时历史参照，在单独检出中使用其原工具链。
+git worktree add --detach historical 82ed3252026e240abb584697727308b5bb95c954
+```
+
+[手动工作流](../.github/workflows/rust-reference.yml)只有 `workflow_dispatch`，固定检出上述提交并重建原编译器，在历史目录运行原完整/原生 Cargo 套件、subset 和原实验协议，再显式调用当前自举脚本的 `--live-reference --stage0 historical/...`。push、pull request、定期 Core/Full 和版本 tag 均不会启用它。首次实际手动工作流资格与当前生产 CI 资格分别记录。

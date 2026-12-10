@@ -1,0 +1,27 @@
+{
+  "original_commit": "82ed3252026e240abb584697727308b5bb95c954",
+  "original_path": "compiler/src/verify.rs",
+  "original_sha256": "a2fc0b21a9ecd0727dfda6150b21a0a104bc844213279b857a9beebaf1b440bf",
+  "probes": {
+    "address": {
+      "issue": "heap-use-after-free",
+      "sha256": "a39c2822f55b6ddbdaf47b5bf4c99a2cad8e991f1b2023d919e15d1991656bac",
+      "source": "#include <stdlib.h>\n#include <stdio.h>\n__attribute__((noinline)) static int read_after_free(volatile int *p) { return *p; }\nint main(void) {\n    int *p = malloc(sizeof(*p));\n    if (!p) return 2;\n    *p = 73;\n    free(p);\n    printf(\"value=%d\\n\", read_after_free(p));\n    return 0;\n}\n"
+    },
+    "clean": {
+      "sha256": "c19787c6a4f59f817bd7ea76e15389991ae83214ae1aee7592d910ebe1ad0651",
+      "source": "int main(int argc, char **argv) { (void)argv; volatile int v[2] = {argc, 0}; return v[0] < 0; }\n"
+    },
+    "thread": {
+      "issue": "data race",
+      "sha256": "faa205b8dceee331a227088f48ffc7b06153da502f5c7431ffee39446c4a01bc",
+      "source": "#include <pthread.h>\n#include <stdio.h>\nstatic volatile int shared;\nstatic void *race(void *unused) {\n    (void)unused;\n    for (int i = 0; i < 100000; i++) shared++;\n    return NULL;\n}\nint main(void) {\n    pthread_t first, second;\n    if (pthread_create(&first, NULL, race, NULL)) return 2;\n    if (pthread_create(&second, NULL, race, NULL)) return 3;\n    pthread_join(first, NULL);\n    pthread_join(second, NULL);\n    printf(\"shared=%d\\n\", shared);\n    return 0;\n}\n"
+    },
+    "undefined": {
+      "issue": "signed integer overflow",
+      "sha256": "37269ff24a6c129e00c33970c62172a16ffaa018e0f6dd0ed9d738e56f5bf150",
+      "source": "#include <limits.h>\n#include <stdio.h>\nint main(void) {\n    volatile int maximum = INT_MAX;\n    volatile int one = 1;\n    printf(\"overflow=%d\\n\", maximum + one);\n    return 0;\n}\n"
+    }
+  },
+  "schema": "yavo-spec104-sanitizer-probes/1"
+}

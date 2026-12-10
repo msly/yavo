@@ -1,0 +1,6 @@
+struct Outer[T] { children: Vec[Bound[Outer[T]]] }
+struct Bound[T: Copy] { value: T }
+fn prime(_x: Outer[int]) {}
+struct Later[T] { value: T }
+fn later(_x: Later[int]) {}
+fn main() {}

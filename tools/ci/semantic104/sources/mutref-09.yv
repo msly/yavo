@@ -1,0 +1,8 @@
+fn id(v: inout Vec[int]) -> &inout Vec[int] of v { return &v }
+fn main() {
+    var v: Vec[int] = [1]
+    let p = id(&v)
+    let q = id(&p)
+    v.push(2)
+    q.push(3)
+}

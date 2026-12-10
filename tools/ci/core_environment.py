@@ -38,6 +38,11 @@ def inspect(root, environment, *, require_source_free=False):
     source_present = os.path.lexists(root / "compiler/src")
     if require_source_free and source_present:
         raise ValueError("Rust stage0 source tree is present: compiler/src")
+    if require_source_free and (root / "tools/ci/rust-archive.json").is_file():
+        archived = json.loads((root / "tools/ci/rust-archive.json").read_bytes())
+        returned = [r["path"] for r in archived["files"] if (root / r["path"]).exists()]
+        if returned:
+            raise ValueError("retired Rust compiler or harness files are present: " + repr(returned))
     return {"stage0_source_tree_present": source_present, "command_lookup": found, "stage0_paths_checked": [str(p.relative_to(root)) for p in candidates]}
 
 
@@ -337,6 +342,61 @@ def prepare():
     print(json.dumps({"removed_path_entries": removal["removed_path_entries"]}))
 
 
+RETIREMENT_EVIDENCE = {
+    "spec-retirement": ("yavo-spec-retirement-verification/1", "receipt_sha256"),
+    "semantic-retirement": ("yavo-semantic-retirement-verification/1", "receipt_sha256"),
+    "selfhost-modulelinks": ("yavo-module-links-verification/1", "receipt_sha256"),
+    "runtime-retirement": ("yavo-runtime-retirement-verification/1", "runtime_receipt_sha256"),
+    "target-retirement": ("yavo-target-retirement-verification/1", "receipt_sha256"),
+    "execution-retirement": ("yavo-execution-retirement-verification/1", "receipt_sha256"),
+    "filesystem-retirement": ("yavo-filesystem-retirement-verification/1", "receipt_sha256"),
+    "p0-native": ("yavo-p0-native-allocation-verification/1", "p0_native_receipt_sha256"),
+}
+
+RETIREMENT_PRODUCERS = {
+    "spec-retirement": "yavo-spec-retirement/1",
+    "semantic-retirement": "yavo-semantic-retirement/1",
+    "selfhost-modulelinks": "yavo-module-links-acceptance/1",
+    "runtime-retirement": "yavo-runtime-retirement/1",
+    "target-retirement": "yavo-target-retirement-acceptance/1",
+    "execution-retirement": "yavo-execution-retirement/1",
+    "filesystem-retirement": "yavo-filesystem-retirement/1",
+    "p0-native": "yavo-p0-native-allocation/1",
+}
+
+
+def check_retirement_evidence(slug, output, archive, bootstrap_sha):
+    schema, receipt_field = RETIREMENT_EVIDENCE[slug]
+    formal_field = "formal_acceptance" if slug in ("target-retirement", "selfhost-modulelinks") else "formal"
+    raw = (output / "receipt.json").read_bytes()
+    producer = json.loads(raw)
+    witness_raw = archive.with_suffix(archive.suffix + ".verification.json").read_bytes()
+    proof = json.loads(witness_raw)
+    metadata_raw = archive.with_suffix(archive.suffix + ".json").read_bytes()
+    metadata = json.loads(metadata_raw)
+    h = lambda data: hashlib.sha256(data).hexdigest()
+    with archive.open("rb") as file:
+        archive_hash = hashlib.file_digest(file, "sha256").hexdigest()
+    if (producer.get("schema") != RETIREMENT_PRODUCERS[slug]
+            or producer.get("status") != "passed" or producer.get(formal_field) is not True
+            or any(producer[field] is not True for field in ("formal", "formal_acceptance") if field in producer)
+            or producer.get("reference_mode") != "frozen-fixtures"
+            or producer.get("bootstrap", {}).get("receipt_sha256") != bootstrap_sha
+            or proof.get("schema") != schema or proof.get("status") != "passed"
+            or proof.get("formal") is not True or proof.get("reference_mode") != "frozen-fixtures"
+            or proof.get("bootstrap_receipt_sha256") != bootstrap_sha
+            or proof.get(receipt_field) != h(raw)
+            or proof.get("package", {}).get("sha256") != archive_hash
+            or proof.get("package", {}).get("metadata_sha256") != h(metadata_raw)
+            or metadata.get("sha256") != archive_hash or metadata.get("member_prefix") != slug):
+        raise ValueError("retired product contract is not bound to the completed Full bootstrap: " + slug)
+    for state in (producer["source_free_before"], producer["source_free_after"]):
+        if state["stage0_source_tree_present"] or any(state["command_lookup"].values()):
+            raise ValueError("retired product contract was not source-free: " + slug)
+    return {"receipt_sha256": h(raw), "verification_sha256": h(witness_raw), "archive_sha256": archive_hash,
+            "bootstrap_receipt_sha256": bootstrap_sha, "verification_schema": schema}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("phase", choices=("prepare", "before", "after"))
@@ -354,9 +414,11 @@ def main():
                         help="attest a verified independent data CLI receipt and package")
     parser.add_argument("--sanitizer-evidence", nargs=3, action="append", default=[], metavar=("GATE", "OUTPUT", "ARCHIVE"),
                         help="attest verified independent Linux sanitizer receipts and archives")
+    parser.add_argument("--retirement-evidence", nargs=3, action="append", default=[], metavar=("GATE", "OUTPUT", "ARCHIVE"),
+                        help="bind all eight migrated semantic, runtime, process, filesystem, target and native P0 contracts")
     args = parser.parse_args()
     if (args.cache_output or args.application_output or args.test_summary_output or args.test_summary_archive or args.digest_output
-            or args.errors_output or args.errors_archive or args.data_cli or args.sanitizer_evidence) and (
+            or args.errors_output or args.errors_archive or args.data_cli or args.sanitizer_evidence or args.retirement_evidence) and (
             args.phase != "after" or args.tier != "full-fixtures"):
         parser.error("application evidence requires after --tier full-fixtures")
     if bool(args.test_summary_output) != bool(args.test_summary_archive):
@@ -368,6 +430,8 @@ def main():
     if args.sanitizer_evidence and (sys.platform != "linux" or
             sorted(row[0] for row in args.sanitizer_evidence) != ["selfhost-sanitizers", "system-sanitize"]):
         parser.error("Linux sanitizer qualification requires exactly one system and one selfhost archive")
+    if args.retirement_evidence and sorted(row[0] for row in args.retirement_evidence) != sorted(RETIREMENT_EVIDENCE):
+        parser.error("retirement qualification requires exactly one of each of the eight migrated gates")
     if args.phase == "prepare":
         prepare()
         return
@@ -395,6 +459,9 @@ def main():
         if args.sanitizer_evidence:
             evidence["independent_sanitizers"] = {slug: check_sanitizer_evidence(slug, Path(output), Path(archive), evidence["receipt_sha256"])
                                                   for slug, output, archive in args.sanitizer_evidence}
+        if args.retirement_evidence:
+            evidence["retired_product_contracts"] = {slug: check_retirement_evidence(slug, Path(output), Path(archive), evidence["receipt_sha256"])
+                                                     for slug, output, archive in args.retirement_evidence}
     evidence.update(phase=args.phase, host=platform.machine(), platform=sys.platform)
     ci.mkdir(parents=True, exist_ok=True)
     (ci / ("core-environment-" + args.phase + ".json")).write_text(

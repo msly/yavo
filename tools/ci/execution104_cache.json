@@ -1,0 +1,82 @@
+{
+  "schema": "yavo-execution104-cache-originals/1",
+  "original_commit": "82ed3252026e240abb584697727308b5bb95c954",
+  "original_file": "compiler/tests/build_cache.rs",
+  "original_sha256": "855bedc1cbcba0db597e8376d195984bfcdff6729eab1623e2930e678f5fc71e",
+  "sources": {
+    "program": {
+      "text": "fn main() {\n    println(\"one\")\n}\n",
+      "sha256": "c70a20a821649560e67f87146033edaab80b28c073d31188d7e412619ee802b1"
+    },
+    "code_changed": {
+      "text": "fn main() {\n    println(\"two\")\n}\n",
+      "sha256": "5481f6a35fca199094dd4f2ffe15697ee48e49b8c7b9c87ef58f02ac8b950128"
+    },
+    "panic": {
+      "text": "fn main() {\n    panic(\"boom\")\n}\n",
+      "sha256": "1656e89922c84e17805ed46022006dc6037e85888728ee6ae95d9fe0342ff539"
+    },
+    "panic_moved": {
+      "text": "// moved\nfn main() {\n    panic(\"boom\")\n}\n",
+      "sha256": "0418d95acf522038e7cf62dbf3423014f967ddd76746605001239f35c9476569"
+    },
+    "module_main": {
+      "text": "use maths\nfn main() {\n    println(\"${maths.value()}\")\n}\n",
+      "sha256": "57b5217da0da19ba476b58b4a2c983d5dcb6e81e5be12bc1d2b9292b87342954"
+    },
+    "module_one": {
+      "text": "pub fn value() -> int { return 1 }\n",
+      "sha256": "964d1d1184d43e2e610e35b238ddbe8731a5d4019b77af7f86da70d27e0e2238"
+    },
+    "module_two": {
+      "text": "pub fn value() -> int { return 2 }\n",
+      "sha256": "8fb74c6acbb10605ad5c010b88a21db1b1dea001607c6f2cf16b201b45649849"
+    }
+  },
+  "contracts": {
+    "scope": "current explicit same-output local cache100; retired PCH, cross-output restoration, concurrent publication and LRU are not asserted",
+    "key_fields": [
+      "release",
+      "debug",
+      "release+allocation-check",
+      "source edit"
+    ],
+    "cross_target": "aarch64-linux-musl is a cache bypass in current cache100; artifact is retained but never executed",
+    "module": [
+      "miss",
+      "hit",
+      "miss"
+    ],
+    "panic_locations": [
+      "main.yv:2:",
+      "main.yv:3:"
+    ],
+    "disabled": "successful build/run, no cache trace or cache directory",
+    "unusable_cache": "successful uncached build/run; old building-without-it message is historical only",
+    "legacy_failed_backend": "nonzero, old output byte-exact, no writer temporary residue",
+    "failed_backend": "Current buildemit83: C export persists, private temporary writer directory is cleaned; after backend start a partial program is allowed. Legacy retention of the previous binary is a conflicting historical-only contract."
+  },
+  "current_contract_origins": {
+    "selfhost/tests/buildemit83/cases.json": {
+      "sha256": "0aa1470d21bf4eaf85127ea68a249dcad75a0a4b85e8a25060b1a10acd95ecf9",
+      "bytes": 19084
+    },
+    "selfhost/tests/buildemit83/CONTRACT.md": {
+      "sha256": "aa93d008122f8d5abe53cf7f5ec2761cdb88a06b5f082c4fe092039fee262b34",
+      "bytes": 3137
+    }
+  },
+  "current_start_failure_case": {
+    "id": "start_failure_removes_old_program",
+    "kind": "backend",
+    "expected": "launch",
+    "setup": [
+      [
+        "file",
+        "@program"
+      ]
+    ],
+    "effect": "exported",
+    "program_effect": "removed"
+  }
+}

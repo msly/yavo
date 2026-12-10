@@ -1,0 +1,5 @@
+use std/sync
+struct Store { data: Vec[int] }
+fn grow(data: inout Vec[int]) { data.push(9) }
+fn mutate(g: Guard[Store]) { grow(&g.data) }
+fn main() {}

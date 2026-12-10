@@ -1,0 +1,10 @@
+
+fn index(values: inout Vec[int]) -> int { values.push(3)
+    return 0 }
+fn main() {
+    var values = [1, 2]
+    var views: Vec[[]int] = []
+    views.push(values[0..1])
+    views[index(&values)] = values
+    println(views.len())
+}
