@@ -70,3 +70,11 @@ CSV 与依赖索引的完整独立 CLI、缓存合同、双前端 GCC 插桩和�
 本机使用锁定 Zig 执行直接运行时探针及两代编译器 14 项系统用例，15/15，七对 C 字节一致。GCC 不在本机 PATH，未执行外部 ASan/UBSan；本机证据标记 preliminary。第 43 批保留既有 batch 60 五批周期 Full 及 Rust 差分，不提前切换 Full 或移除 Rust 源码。累计第 42/43 批使用专用分支 CI，避免取消第 41 批最后一个 Windows 作业。系统/编译器插桩仅在 Full 或其专用合同发生变化时升级到完整冻结语义验收，普通无关 Core 不追加重门。[预验收记录](../compiler/validation/system102-preflight-2026-12-09.json)
 
 第 41 批最终 CI 48300084453 已完成（11 成功、3 策略跳过）。三平台同输出缓存、环境证明与归档上传步骤均成功；本次仅核对 Actions 作业、步骤及归档元数据，未重新下载复核归档字节。[CI 收尾记录](../compiler/validation/cache100-ci-2026-12-09.json)。第 42/43 批累计正式验收由 [CI 48311435399](https://github.com/msly/yavo/actions/runs/48311435399) 执行，生产提交 e8bb559。
+
+### 第 44 批 full103：正式 Full 编排切换（实现）
+
+正式 Full 复用现有 source-free 完整语义作业，接入原 Native 的五组原稿、两个析构时点观察器、十二个普通 CLI 门、原稿扫描及指标记录。Core 在同一提交独立执行并保持选例资格；显式附加 Core 参数不会满足 Full。完整 Cargo Debug/Release、阻塞分析、stage0 文档对照和实时 Full 迁入独立 Rust reference，原测试范围、平台边界和原始证据仍保留。第 61 周期批显式声明 milestone，不能手动降级。
+
+累计第 42/43 批 CI 48311435399 的三平台 Native、macOS/Windows Seed、独立 P0 通过，Linux Seed 在插桩重放步骤失败，Agent 准备门也失败，整轮不能记为通过。插桩诊断会复制编译器到带空格和 Unicode 的隔离路径；reader 修正为校验副本的真实身份和执行路径，并逐项重放 186 条诊断命令与冻结输出。Agent 准备门改为从原 94 项 SHA 重建隔离实验包，旧 `agent_docs.py` 从历史提交 073003d 的原始字节归档恢复；不刷新原清单、不启动受试者。
+
+Rust 源码仍在主线。运行时并发 I/O、EINTR/部分写、arena 线程标识、跨目标产物与故障注入等 Cargo 独占行为仍需逐项清点迁移，不能因文件扩展名为 `.rs` 直接移除。

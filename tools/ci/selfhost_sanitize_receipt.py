@@ -173,20 +173,10 @@ def verify_compiler(work, report, bootstrap, cc, runtime):
                 and (B.fixture_check_matches({"kind": "reject", "diagnostic": diagnostic}, checked) if diagnostic
                      else checked["stderr"] == b"cannot read input\n"), "instrumented stress " + name)
     detail = report["json_diagnostics"]
-    candidate_path = work / "json-diagnostics/receipt.json"
-    artifact(support, detail["receipt"], candidate_path)
-    candidate = json.loads(candidate_path.read_bytes())
-    require(detail["status"] == "passed" and detail["total_commands"] == 186
-            and candidate["status"] == "preliminary_passed" and candidate["passed"] == 98
-            and candidate["text_passed"] == 80 and candidate["supplemental_passed"] == 8
-            and len(candidate["commands"]) == 186
-            and candidate["drivers"][0]["sha256"] == support.digest(compiler),
-            "instrumented structured diagnostics")
-    for row in candidate["commands"]:
-        require(row["argv"][0] == str(compiler) and not row["timed_out"] and not row["launch_error"],
-                "instrumented diagnostics command")
-        for stream in ("stdout", "stderr"):
-            artifact(support, row[stream], Path(row[stream]["path"]))
+    replayed = C.verify_json_diagnostics(B, compiler, stages, work, {}, ENV)
+    require(detail["status"] == "passed" and replayed["total_commands"] == 186
+            and all(key in replayed and value == replayed[key] for key, value in detail.items()),
+            "instrumented structured diagnostic replay")
     require(report["case_total"] == report["case_passed"] == len(cases)
             and report["emission_total"] == report["emission_passed"] == count
             and report["stress_total"] == report["stress_passed"] == len(stress)
@@ -258,6 +248,9 @@ def main():
         result = {"status": "failed", "error": str(error)}
     support.save(witness, result)
     print(json.dumps(result))
+    if result["status"] == "failed" and os.environ.get("GITHUB_ACTIONS") == "true":
+        detail = str(result["error"]).replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+        print("::error::" + detail)
     return int(result["status"] != "passed")
 
 

@@ -1,15 +1,15 @@
 # 自举验收分层（第 52 批起）
 
-阶段 B 第 32 批起，三平台 Native Core 由已提交的 C 种子和锁定 Zig 构建编译器，以冻结夹具判定结果。第 34 批起，原生 Core 检出时省去 `compiler/src`，在验收前后检查 Rust 工具、stage0 二进制和源码目录均缺席。各平台独立的 Rust reference 作业运行实时差分、阻塞分析和借用回归，并从两次历史提交核验目标平台合同的源码哈希。里程碑 Full 仍在原生作业中运行冻结参考。当前验收层级、Git 基线及 Full 触发条件见[验证策略](../tools/ci/validation-policy.json)。
+阶段 B 第 32 批起，三平台 Native Core 由已提交的 C 种子和锁定 Zig 构建编译器，以冻结夹具判定结果。第 34 批起，原生 Core 检出时省去 `compiler/src`，在验收前后检查 Rust 工具、stage0 二进制和源码目录均缺席。各平台独立的 Rust reference 作业运行实时差分、阻塞分析和借用回归，并从两次历史提交核验目标平台合同的源码哈希。第 44 批把正式 Full 的完整语义、应用、普通 CLI、原稿及析构时点检查统一到无 Rust 的 Source-free Full 作业；完整 Cargo 与实时 Full 迁到独立 Rust reference 作业继续自动运行。同一提交另跑 Native Core，二者分别保留回执。当前验收层级、Git 基线及 Full 触发条件见[验证策略](../tools/ci/validation-policy.json)。
 
 | 层级 | 触发 | 必跑项目 | 不计作本层通过的项目 |
 | --- | --- | --- | --- |
 | Core | 每批、本机及 Linux/Windows/macOS 原生 CI | C 种子构建 stage1→2→3，两代 C 与二进制固定点，lexer，核心及新增、变更用例，stage1 和 stage2 各跑入门指南 12 项，622 份原稿的冻结分类，输入完整性，自编译耗时、RSS 及产物大小 | 六产物应用矩阵、独立 sanitizer、全量 Rust、归档成员审计 |
 | full-fixtures | 三平台 Seed 作业在里程碑 Full、手动选择或完整语义验收代码变更时加跑 | 无 Rust 的完整语义清单、两代拒绝导出保护、原始命令与产物复验、两代入门指南、SHA-256 四产物、标准错误四产物及 Linux 专项插桩 | 应用矩阵、其他独立插桩、实时 Rust 差分 |
-| full-applications | 三平台 Seed 作业在里程碑 Full、手动选择或自举应用验收输入和代码变更时加跑 | 完整冻结语义清单，七个应用的冻结场景和逐项回执，CSV 和依赖索引的隔离 Release 重建、退出清理；独立 test-summary 正式 CLI 构建、重建和归档 | CSV 和依赖索引独立交付门、P0、实时差分 |
-| Full | 第 55、60、65…批；版本 tag；手动 `tier=full`；策略中 `milestone=true` | Core 全部；所有语义用例/应用；三前端×两模式；独立 ASan/UBSan；原 SHA256 专项；完整诊断/驱动门；原生回归；归档与身份复核 | Windows/macOS 尚未移植的 Rust 套件及平台不适用场景仍单列 |
+| full-applications | 三平台 Seed 作业在里程碑 Full、手动选择或自举应用验收输入和代码变更时加跑 | 完整冻结语义清单、七个应用；test-summary / CSV / 依赖索引完整独立 CLI、隔离重建、退出清理、缓存与归档；Linux 数据 CLI 双前端 GCC 插桩 | P0、系统/全编译器插桩、实时差分 |
+| Full | 第 55、60、65…批；版本 tag；手动 `tier=full`；策略中 `milestone=true` | 无 Rust 的完整语义与固定点、七个应用和三个独立 CLI、两代自举前端/构建模式、SHA-256/标准错误、原稿与析构观察器、完整诊断/驱动门、独立 GCC 插桩与归档；同提交 Core 单独运行 | Linux 之外不声称 ASan/UBSan；自动 Rust reference 保留全 Cargo 与实时 Full，计为独立参考资格 |
 
-手动 `core` 不能覆盖批次周期、tag 或 milestone 的 Full 要求。所有权模型、析构/借用、ABI、运行时或 C 后端的大改在合入前将 `milestone` 置为 true。普通语法扩展不自动升级。阶段 B 使用已验收的提交推进 `baseline_commit`，批号记录在策略说明和交接文档。`batch` 保留旧阶段的周期计数 58。Full 失败时修复后重跑，或记录尚未解决的阻塞。
+手动 `core` 不能覆盖批次周期、tag 或 milestone 的 Full 要求。所有权模型、析构/借用、ABI、运行时或 C 后端的大改在合入前将 `milestone` 置为 true。普通语法扩展不自动升级。阶段 B 使用已验收的提交推进 `baseline_commit`，批号记录在策略说明和交接文档。`batch` 保留旧阶段的周期计数；第 44 批为 61，显式 `milestone=true` 验证 Full 整体切换。Full 失败时修复后重跑，或记录尚未解决的阻塞。
 
 `bootstrap.py` 默认 Core。`core_cases.py` 保留明确的语义骨架，并从 Git 基线比较 manifest、夹具和模块源码，把新增或改变预期的用例自动加入；未入选项目记为“不在本层”，不伪装通过。Full 使用全清单，保留既有重型入口。固定点的字节比较和最小来源标识成本很低，Core 仍保留；延后的是专门的 SHA256 场景矩阵与逐归档成员审计。
 
@@ -22,12 +22,16 @@ python3 tools/ci/selfhost_metrics.py --bootstrap-output compiler/target/ci/selfh
 # 有 Rust 参考编译器时可复核相同 Core 用例；Windows 在路径末加 .exe。
 python3 selfhost/bootstrap.py --tier core --stage0 compiler/target/release/yavo --output compiler/target/ci/live-core
 python3 tools/ci/subset_core.py --bootstrap-output compiler/target/ci/live-core
-python3 selfhost/bootstrap.py --tier full
+# 完整无 Rust 语义入口；后续专项沿用下文的同一 bootstrap 回执。
+python3 selfhost/bootstrap.py --tier full-fixtures
+python3 tools/ci/full_fixture_receipt.py --bootstrap-output compiler/target/ci/selfhost
+# 历史实时 Full 只在独立参考环境执行，明确指定 Rust 产物。
+python3 selfhost/bootstrap.py --tier full --stage0 compiler/target/release/yavo --output compiler/target/ci/live-full
 ```
 
 Full 作业执行完整应用矩阵、独立 sanitizer 和打包。阶段 B 按决定 33 记录交付、覆盖变化、失败及修正。原始回执由 CI 归档，`compiler/validation/` 中的交付索引绑定运行编号、平台结果和归档哈希。旧阶段的 [SH-3 台账](../compiler/validation/sh3-progress.json) 可用于历史复核。
 
-Full 模式默认使用 `compiler/target/release/yavo`（Windows 为 `yavo.exe`）作为冻结 Rust 参考，也可用 `--stage0 PATH` 指定现成的参考编译器。阶段 B 第 33 批把三平台原生 Full 作业的预算调至 240 分钟，Core 仍为 90 分钟。Full 每处理 25 条夹具保存一次中间回执，失败和阶段边界立即保存。最终回执保留逐命令结果。[stage0 退役顺序与已验证的依赖](full92-stage0-retirement.md)
+历史 `bootstrap.py --tier full` 仍使用 `compiler/target/release/yavo`（Windows 为 `yavo.exe`）或显式 `--stage0 PATH`，不是正式无 Rust Full 的单命令入口。CI 的 Source-free Full 使用 `full-fixtures` 并串接本页各专项；完整命令与归档路径见 `.github/workflows/ci.yml`。Source-free Full 与历史参考 Full 预算均为 240 分钟，Core 为 90 分钟。Full 每处理 25 条夹具保存一次中间回执，失败和阶段边界立即保存。最终回执保留逐命令结果。[stage0 退役顺序与已验证的依赖](full92-stage0-retirement.md)
 
 
 第 40 批保留独立 Linux P0 ASan/UBSan 作业，改用当前 C 种子、锁定 Zig 的 S2 导出器；Full、显式 P0 资格或 P0 门/夹具相关变更触发该作业，普通批次策略不变。源树隔离检出中执行 `python3 tools/sanitizers/selfhost_p0.py`，无 GCC 时 `--export-only` 只产生预验收。原 50 run/15 panic、stdin DEVNULL、compiler 目录 cwd、独立 GCC 三项能力控制及精确 panic 位置保留。原始 P0 合同和插桩 runner 不变。CI 48294163355 独立 Linux 专项 65/65，归档已复核；同轮普通原生驱动失败，不构成整体绿灯。
@@ -73,7 +77,7 @@ Linux 正式验收强制独立 GCC 插桩；macOS/Windows 使用 `--sanitizers o
 `python3 tools/ci/selfhost_cache.py --bootstrap-output compiler/target/ci/full-fixtures`。
 两代编译器分别对 csv-check、dep-index 的 Debug/Release 运行冷建、原样重建和注释编辑，共 24 次调用；另各执行 16 项独立后端见证及文件保护控制。
 持久 C 路径分别独占创建，原样重建要求二进制字节和文件身份保持，真实程序输出必须符合原冻结 help 合同。
-本档的 memo 不含 PCH 或跨路径二进制恢复，原 CSV/dep-index 完整独立交付仍待迁移。
+本档的 memo 不含 PCH 或跨路径二进制恢复。第 42 批已迁移 CSV/dep-index 完整独立交付；第 43 批累计 CI 中三平台数据 CLI 执行与归档复核步骤通过，整个作业的正式结论仍须与 Full 结果分开。
 
 ## 阶段 B 第 36 批的七个自举应用
 
@@ -142,3 +146,11 @@ CI 的 `full-applications` 选项同时运行所需的完整语义验收。变�
 ## 阶段 B 第 43 批独立系统与完整编译器插桩
 
 Linux 在 source-free Seed full-fixtures 作业中执行 `tools/ci/system_sanitize.py --bootstrap-output compiler/target/ci/selfhost` 和 `tools/ci/selfhost_sanitize.py --bootstrap-output compiler/target/ci/selfhost`。分别打包 system-sanitize、selfhost-sanitizers 后运行对应 `*_receipt.py`，环境证明须接收两份 `--sanitizer-evidence GATE OUTPUT ARCHIVE`。默认拒绝实时 stage0；显式 `--live-reference` 保留历史调用，不具无 Rust 资格。Full 周期及系统/全量插桩输入改动触发重门，普通无关 Core 不触发。Linux GCC 实跑资格、完整语义及归档仍待 CI；本机锁定 Zig 15/15 原生系统预验收不计作插桩。
+
+## 阶段 B 第 44 批：完整产品验收与历史参考分离
+
+`seed` 作业在 Full 时显示为 Source-free Full，保留一份完整冻结 bootstrap，再执行原 Native 的 22 个补充步骤。五组历史原稿、两项 `live_blocks_at_output` 析构时点观察及全部十二个普通 CLI 门均保留；没有新增第三次完整语义自举。Native Core 独立运行，诊断入口只在显式 `--allow-core --core-alongside-full` 下接受 Full 策略下的附加 Core 回执，其资格始终是 Core，默认防降级检查保留。正式 Full 从不使用这两个开关。
+
+Rust reference 在 Full 时保留旧 Native 的 Debug/Release Cargo、阻塞分析器、stage0 入门指南、显式 stage0 的完整自举及原稿校准，并上传原始命令/产物。Rust 环境变量限定在参考和历史性能作业。主线仍保留 Rust 源码；独立参考尚未改为手动触发。
+
+第 42/43 批累计 CI 48311435399 为失败：Linux Seed 的插桩证据重放与 Agent 实验准备未通过。第 44 批修复编译器副本路径绑定及冻结实验包的历史检查器来源，新增独立诊断重放和编排负对照。实现和本机结果不替代本批三平台正式 CI。

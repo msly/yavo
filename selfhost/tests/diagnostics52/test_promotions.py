@@ -7,6 +7,8 @@ import sys
 import shutil
 import tempfile
 import unittest
+import contextlib
+import io
 from unittest.mock import patch
 
 sys.dont_write_bytecode = True
@@ -472,6 +474,68 @@ class CoreBootstrapQualification(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'producer identity failure'):
                 acceptance.formal_drivers(ROOT / 'receipt.json', {}, allow_core=True)
             gate.assert_called_once()
+
+    def test_additional_core_under_full_policy_is_explicit_and_cannot_claim_full(self):
+        with patch('validation_plan.resolve', return_value={'tier': 'full'}):
+            with self.assertRaisesRegex(ValueError, 'requires Full, not Core'):
+                acceptance.qualify_bootstrap_inventory(copy.deepcopy(self.receipt), {}, allow_core=True)
+            result = acceptance.qualify_bootstrap_inventory(copy.deepcopy(self.receipt), {},
+                                                            allow_core=True, core_alongside_full=True)
+        self.assertEqual(result['validation_tier'], 'core')
+        self.assertEqual(result['qualification_scope'], 'core-only')
+        self.assertEqual(result['qualification_context'], 'alongside-required-full')
+        self.assertEqual(result['required_validation_tier'], 'full')
+        self.assertEqual(result['validated_cases'], len(self.receipt['cases']))
+        self.assertNotIn('complete_cases', result)
+
+    def test_alongside_flag_is_noop_for_policy_selected_core(self):
+        with patch('validation_plan.resolve', return_value={'tier': 'core'}):
+            ordinary = acceptance.qualify_bootstrap_inventory(copy.deepcopy(self.receipt), {}, allow_core=True)
+            alongside = acceptance.qualify_bootstrap_inventory(copy.deepcopy(self.receipt), {},
+                                                               allow_core=True, core_alongside_full=True)
+        self.assertEqual(ordinary, alongside)
+        self.assertEqual(alongside['qualification_context'], 'policy-selected-core')
+        self.assertEqual(alongside['required_validation_tier'], 'core')
+
+    def test_alongside_requires_explicit_core_and_forbids_candidate(self):
+        with self.assertRaisesRegex(ValueError, 'requires --allow-core'):
+            acceptance.qualify_bootstrap_inventory(copy.deepcopy(self.receipt), {}, core_alongside_full=True)
+        for argv in (['--core-alongside-full'],
+                     ['--core-alongside-full', '--allow-core', '--candidate', 'candidate']):
+            with self.subTest(argv=argv), patch.object(sys, 'argv', ['selfhost_diagnostics.py', *argv]), \
+                    contextlib.redirect_stderr(io.StringIO()) as errors, self.assertRaises(SystemExit) as stopped:
+                acceptance.main()
+            self.assertEqual(stopped.exception.code, 2)
+            self.assertIn('requires --allow-core and forbids --candidate', errors.getvalue())
+
+    def test_alongside_keeps_inventory_and_input_identity_checks(self):
+        for mutation in ('failed_case', 'stale_policy', 'wrong_tier', 'missing_case'):
+            changed = copy.deepcopy(self.receipt)
+            if mutation == 'failed_case':
+                changed['cases'][0]['passed'] = False
+            elif mutation == 'stale_policy':
+                changed['inputs']['validation_policy_sha256'] = '0' * 64
+            elif mutation == 'wrong_tier':
+                changed['validation_tier'] = 'full'
+            else:
+                changed['cases'].pop()
+            with self.subTest(mutation=mutation), patch('validation_plan.resolve', return_value={'tier': 'full'}), self.assertRaises(ValueError):
+                acceptance.qualify_bootstrap_inventory(changed, {}, allow_core=True, core_alongside_full=True)
+
+    def test_formal_drivers_preserves_producer_gate_and_forwards_explicit_alongside(self):
+        with patch.object(driver, 'bootstrap_drivers', side_effect=ValueError('producer identity failure')):
+            with self.assertRaisesRegex(ValueError, 'producer identity failure'):
+                acceptance.formal_drivers(ROOT / 'receipt.json', {}, allow_core=True, core_alongside_full=True)
+        with tempfile.TemporaryDirectory() as temporary:
+            receipt_path = Path(temporary) / 'receipt.json'
+            receipt_path.write_text(json.dumps(self.receipt), encoding='utf-8')
+            bound = {}
+            with patch.object(driver, 'bootstrap_drivers', return_value=([], {'receipt': str(receipt_path)})), \
+                    patch('validation_plan.resolve', return_value={'tier': 'full'}):
+                _, bootstrap = acceptance.formal_drivers(receipt_path, bound, allow_core=True, core_alongside_full=True)
+            self.assertEqual(bootstrap['validation_tier'], 'core')
+            self.assertEqual(bootstrap['qualification_context'], 'alongside-required-full')
+            self.assertNotIn('complete_cases', bootstrap)
 
 
 if __name__ == '__main__':

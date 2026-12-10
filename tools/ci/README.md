@@ -1,6 +1,6 @@
 # GitHub CI
 
-## Current routing: Core / Full (batch 52)
+## Current routing: source-free Core / Full (Phase B batch 44)
 
 Each Native Core job builds from the committed C seed with pinned Zig and
 checks the selected fixtures, the 622 original paths, the fixed point and the
@@ -13,6 +13,16 @@ the retained full suites, product matrices, sanitizers and archive gates.
 validation_plan.py cannot downgrade required full validation. The policy is
 [validation-policy.json](validation-policy.json); details and commands are in
 [validation-tiers.md](../../docs/validation-tiers.md).
+
+At a Full milestone, the existing Seed job becomes Source-free Full. Its single
+complete frozen bootstrap supplies the applications, independent CLIs, digest/error
+gates, original-program and destruction-time observers, all twelve ordinary CLI
+gates and Linux GCC sanitizers. Native Core also qualifies that same commit in its
+own source-free VM. The Core-only diagnostics switch is explicit and cannot serve
+as Full qualification. The independent Rust reference job retains the previous
+Full Cargo Debug/Release, blocker analysis, live complete bootstrap and corpus
+calibration, including their raw evidence. Rust source retirement and manual
+reference dispatch remain separate work.
 
 The batch 51 section below records that historical run. Since batch 52 the
 original hexadecimal fixture must be accepted; the decimal amendment remains

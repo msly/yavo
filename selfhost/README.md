@@ -4,7 +4,8 @@ This directory implements the [self-hosting roadmap](../docs/self-hosting.md).
 It contains a compiler written in Yavo: source is tokenized, parsed into an
 AST, checked, and lowered to C17. The [Rust-free seed route](seed/README.md)
 builds it from committed C and pinned Zig. The bootstrap validator also keeps
-the frozen Rust stage0 for opt-in differential and Full runs. The C seed builds stage1; stage1
+the frozen Rust stage0 for historical live differential runs. Formal source-free
+Full uses `full-fixtures` followed by the independent application and CLI gates. The C seed builds stage1; stage1
 compiles the same files to stage2 C; stage2 compiles them again to stage3 C.
 Stage2/stage3 C and binaries are byte-identical. No selfhost stage delegates an
 input back to Rust.
@@ -52,9 +53,11 @@ execution. Returned views retain immutable-parameter sources. C string literals 
 keep safe ASCII readable, reducing the embedded-runtime representation.
 See [batch 53 scope and evidence](../docs/batch53-patterns.md).
 
-bootstrap.py defaults to --tier core; --tier full runs every semantic/application
-gate. Full CI runs every fifth batch and on ownership milestones/releases; batch53
-is an ownership milestone. [Validation tiers](../docs/validation-tiers.md).
+bootstrap.py defaults to --tier core; --tier full-fixtures checks every semantic
+case without Rust. The CI Source-free Full job adds the application, CLI and
+sanitizer gates. The historical --tier full entry retains live Rust comparisons
+on a separate reference VM. Full CI runs every fifth batch and on declared
+ownership milestones/releases. [Validation tiers](../docs/validation-tiers.md).
 subset-features/subset_sweep.py inspect complete module ASTs and typed IR,
 retain unresolved restrictions, and rank feature-set candidates without claiming
 future acceptance. [SH-3 exit checklist](../docs/sh3-roadmap.md).

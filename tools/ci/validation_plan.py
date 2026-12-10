@@ -9,7 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 
 
-FIXTURE_GATE = (".github/workflows/ci.yml", "selfhost/bootstrap.py", "selfhost/tests/fullfixtures94",
+FIXTURE_GATE = (".github/workflows/ci.yml", "tools/ci/full_routing_test.py", "selfhost/bootstrap.py", "selfhost/tests/fullfixtures94",
                 "tools/ci/full_fixture_receipt.py", "tools/ci/selfhost_driver.py",
                 "tools/ci/core_environment.py", "tools/ci/validation_plan.py",
                 "tools/ci/selfhost_digest.py", "selfhost/digest.yv", "selfhost/tests/digest50_test.yv",
@@ -46,7 +46,7 @@ P0_GATE = ("tools/sanitizers", "compiler/tests/p0.rs", "compiler/tests/p0",
 
 # Independent full sanitizer evidence is mandatory at Full and when its own
 # execution/replay contracts or runtime change; ordinary unrelated Core stays light.
-SANITIZER_GATE = ("tools/ci/system_sanitize.py", "tools/ci/system_sanitize_receipt.py",
+SANITIZER_GATE = ("tools/ci/full_routing_test.py", "tools/ci/system_sanitize.py", "tools/ci/system_sanitize_receipt.py",
                   "tools/ci/system_runtime_probe.c", "tools/ci/selfhost_sanitize.py",
                   "tools/ci/selfhost_sanitize_receipt.py", "tools/ci/selfhost_compiler_sanitize.py",
                   "tools/ci/sanitizer_migration_test.py", "tools/sanitizers/run.py",

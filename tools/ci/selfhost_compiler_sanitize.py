@@ -9,6 +9,7 @@ remain identity-bound. This is Linux ASan/UBSan, not TSan or LeakSanitizer.
 from __future__ import annotations
 
 import base64
+import copy
 import hashlib
 import json
 import os
@@ -121,8 +122,136 @@ def stress_inputs():
     ]
 
 
-def validate_json_diagnostics(bootstrap, compiler, stages, directory, command, bound, sanitizer_environment, detail):
-    """Reuse the frozen oracle with an instrumented candidate bound to stage2 C."""
+def verify_diagnostic_driver(candidate, compiler, output):
+    """Bind the isolated executable copy actually used by the diagnostic harness."""
+    work = Path(candidate["work"])
+    if (work != work.resolve() or work.parent != output.resolve()
+            or not work.name.startswith("attempt-") or work.is_symlink()):
+        raise ValueError("instrumented diagnostic attempt identity differs")
+    copied = work / "compiler copies 编译器/candidate" / ("yavo selfhost" + diagnostic_acceptance.EXE)
+    if (not copied.is_file() or copied.is_symlink()
+            or copied.read_bytes() != compiler.read_bytes()
+            or candidate["drivers"] != [{"id": "candidate", **diagnostic_acceptance.execution.identity(copied)}]):
+        raise ValueError("JSON cases did not use the recorded instrumented compiler copy")
+    return work, copied
+
+
+def verify_diagnostic_commands(commands, expected):
+    if (len(commands) != len(expected) or len({row["id"] for row in commands}) != len(commands)
+            or {row["id"]: row for row in commands} != expected):
+        raise ValueError("instrumented JSON/text/supplemental command inventory is incomplete")
+
+
+def verify_diagnostic_files(case, row, mode, directory, oracle, legacy_oracle):
+    """Reconstruct the fixture and mutation inventory from frozen source bytes."""
+    before = {}
+
+    def add(name, value):
+        relative = (directory / name).resolve().relative_to(directory)
+        before[relative.as_posix()] = value
+        for parent in relative.parents:
+            if parent != Path("."):
+                before[parent.as_posix()] = {"kind": "directory"}
+
+    def file(data):
+        return {"kind": "file", "bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()}
+
+    if mode == "legacy_cli":
+        add(case["input"], file((diagnostic_acceptance.SUPPLEMENT / "main.yv").read_bytes()))
+    else:
+        for item in case["files"]:
+            add(item["path"], file(oracle.payload(case, item["path"])))
+        if "directory" in case.get("setup", {}):
+            add(case["setup"]["directory"], {"kind": "directory"})
+    for name in ("temporary", "program-cache"):
+        add(name, {"kind": "directory"})
+        add(name + "/neighbor.txt", file(diagnostic_acceptance.SENTINEL))
+    setup = case.get("setup", {})
+    if "fifo" in setup:
+        before[Path(setup["fifo"]).as_posix()] = {"kind": "special"}
+    after = copy.deepcopy(before)
+    mutations = []
+    if "fifo" in setup:
+        for item in setup["replacements"]:
+            original, changed = oracle.payload(case, item["path"]), item["text"].encode()
+            after[Path(item["path"]).as_posix()] = file(changed)
+            mutations.append({"path": item["path"], "bytes_before": len(original),
+                              "sha256_before": hashlib.sha256(original).hexdigest(),
+                              "bytes_after": len(changed), "sha256_after": hashlib.sha256(changed).hexdigest(),
+                              "fifo_reader_connected_before_mutation": True})
+    if mode != "legacy_cli":
+        snapshot = {"applicable": "fifo" in setup, "reader_connected": "fifo" in setup,
+                    "mutations": mutations, "errors": []}
+        if row["snapshot"] != snapshot:
+            raise ValueError("instrumented diagnostic snapshot barrier differs")
+    elif case["expected"].get("output") == "frozen_c":
+        after[case["output"]] = file((legacy_oracle.ROOT / "expected.c").read_bytes())
+    current = copy.deepcopy(after)
+    if "fifo" in setup:
+        current[Path(setup["fifo"]).as_posix()] = file(oracle.payload(case, setup["fifo"]))
+    if (row["files_before"] != before or row["files_after"] != after
+            or diagnostic_acceptance.inventory(directory) != current):
+        raise ValueError("instrumented diagnostic source or mutation inventory differs")
+
+
+def verify_diagnostic_case(case, row, mode, work, copied, oracle, legacy_oracle):
+    command_id = ("candidate-legacy-" + case["id"] if mode == "legacy_cli"
+                  else "candidate-" + case["id"] + "-" + mode)
+    directory = (work / "supplemental/candidate" / case["id"] if mode == "legacy_cli"
+                 else work / "cases/candidate" / case["id"] / mode)
+    arguments = (case["arguments"] if mode == "legacy_cli" else
+                 oracle.arguments(case, directory) if mode == "json" else
+                 ["check", oracle.spelling(case, directory)])
+    overrides = {"YAVO_HOME": str(directory / "missing-toolchain"), "YAVO_CC": "no-backend-for-check",
+                 "YAVO_CACHE_DIR": str(directory / "program-cache"), "YAVO_NO_CACHE": "1",
+                 "TMPDIR": str(directory / "temporary"), "TEMP": str(directory / "temporary"),
+                 "TMP": str(directory / "temporary")}
+    logs = work / "commands" / command_id
+    record = row["command"]
+    if (row["id"] != case["id"] or row.get("passed") is not True or row["failures"] != []
+            or row["driver"] != "candidate" or row["mode"] != mode
+            or (mode != "legacy_cli" and (row["kind"] != case["kind"] or row["promotion"] != case.get("promotion")))
+            or record != json.loads((logs / "command.json").read_bytes())
+            or record["argv"] != list(map(str, [copied, *arguments]))
+            or record["cwd"] != str(directory) or record["environment"] != overrides
+            or record["stdin"] != {"kind": "devnull"} or record["timed_out"] is not False
+            or record["launch_error"] is not None or type(record["exit_code"]) is not int):
+        raise ValueError("instrumented diagnostic raw command differs: " + command_id)
+    streams = []
+    for name in ("stdout", "stderr"):
+        path = logs / (name + ".bin")
+        if path.is_symlink() or record[name] != diagnostic_acceptance.execution.identity(path):
+            raise ValueError("instrumented diagnostic raw stream differs: " + command_id)
+        streams.append(path.read_bytes())
+    stdout, stderr = streams
+    if mode == "legacy_cli":
+        wanted = case["expected"]
+        failures = legacy_oracle.check(case, record["exit_code"], stdout, stderr, directory)
+    elif mode == "text":
+        wanted = oracle.legacy(case, directory)
+        failures = (record["exit_code"] != wanted["exit"] or stdout != wanted["stdout"].encode()
+                    or stderr != wanted["stderr"].encode())
+    else:
+        wanted = oracle.evaluate(case, directory)
+        if "repair_warning" in case:
+            wanted["document"]["diagnostics"] = [case["repair_warning"]]
+            wanted["document"]["warning_count"] = 1
+        if case.get("promotion"):
+            failures = oracle.check_output(wanted, stdout, b"", 0)
+            wanted = case["expected"]
+            failures += (["promoted backend boundary output/exit differs"] if
+                         record["exit_code"] != wanted["exit"] or stderr != wanted["stderr"].encode() else [])
+        else:
+            failures = oracle.check_output(wanted, stdout, stderr, record["exit_code"])
+    if failures or not oracle.strict_equal(row["expected"], wanted):
+        raise ValueError("instrumented diagnostic frozen output differs: " + command_id)
+    verify_diagnostic_files(case, row, mode, directory, oracle, legacy_oracle)
+    return command_id
+
+
+def verify_json_diagnostics(bootstrap, compiler, stages, directory, bound, sanitizer_environment):
+    """Read the complete candidate receipt and independently replay its frozen contracts."""
+    detail = {}
     detail.update(status="running", mode="instrumented_candidate", formal_frontend_acceptance=False,
                   source_stage2_c={"path": str(stages["stage2_c"]),
                                    "sha256": bootstrap.digest(stages["stage2_c"])},
@@ -151,9 +280,12 @@ def validate_json_diagnostics(bootstrap, compiler, stages, directory, command, b
             if not path.is_relative_to(fixtures.resolve()):
                 raise ValueError("frozen JSON fixture escapes its root")
             bind(path, expected)
-        effective, _oracle, promotions = diagnostic_acceptance.load_effective(bound)
+        effective, oracle, promotions = diagnostic_acceptance.load_effective(bound)
+        effective, _, cli_promotions = diagnostic_acceptance.producers.promote_driverjson(
+            effective, "diagnostics50", bound)
         cases = effective["cases"]
         detail["promotions"] = promotions
+        detail["driver_json_promotions"] = cli_promotions
         expected_ids = {case["id"] for case in cases if "linux" in case["platforms"]}
         expected_text_ids = {case["id"] for case in cases if "linux" in case["platforms"] and case["kind"] == "json"}
         if len(cases) != 98 or len(expected_ids) != 98 or len(expected_text_ids) != 80:
@@ -181,9 +313,19 @@ def validate_json_diagnostics(bootstrap, compiler, stages, directory, command, b
                      bootstrap.ROOT / "tools/ci/selfhost_driver.py", Path(sys.executable)):
             bind(path)
         output = directory / "json-diagnostics"
-        checked = command("json-diagnostics", [sys.executable, harness, "--candidate", compiler,
-                                               "--output", output], timeout=600)
-        detail["command"] = checked["record"]
+        logs = directory / "commands/json-diagnostics"
+        record = json.loads((logs / "command.json").read_bytes())
+        stdout, stderr = (logs / "stdout").read_bytes(), (logs / "stderr").read_bytes()
+        if (record["argv"] != list(map(str, [sys.executable, harness, "--candidate", compiler,
+                                             "--output", output]))
+                or record["cwd"] != str(bootstrap.ROOT) or record["timed_out"] is not False
+                or type(record["exit_code"]) is not int
+                or record["environment"] != {"PATH": "", "YAVO_ALLOC_CHECK": "1", "YAVO_NO_CACHE": "1"}
+                or record["stdout"] != bootstrap.bytes_record(stdout)
+                or record["stderr"] != bootstrap.bytes_record(stderr)):
+            raise ValueError("instrumented JSON harness command differs from its raw evidence")
+        checked = {"record": record, "stdout": stdout, "stderr": stderr}
+        detail["command"] = record
         receipt_path = output / "receipt.json"
         if not receipt_path.is_file():
             raise ValueError("instrumented JSON harness did not produce its receipt")
@@ -208,6 +350,7 @@ def validate_json_diagnostics(bootstrap, compiler, stages, directory, command, b
                 or candidate.get("supplemental_failed") != 0
                 or candidate.get("freeze") != detail["freeze"]
                 or candidate.get("promotions") != detail["promotions"]
+                or candidate.get("driver_json_promotions") != cli_promotions
                 or candidate.get("supplemental_freeze") != detail["supplemental_freeze"]
                 or candidate.get("supplemental_product") != detail["supplemental_product"]
                 or candidate.get("excluded") != [] or candidate.get("special_files_removed_after_error") != []):
@@ -217,7 +360,7 @@ def validate_json_diagnostics(bootstrap, compiler, stages, directory, command, b
         required_checks = {"frozen_oracle", "oracle_controls", "complete_case_inventory",
                            "frozen_platform_inventory", "inputs_unchanged_during_run", "json_and_text_contracts",
                            "frozen_legacy_cli_supplement", "legacy_cli_supplement", "explicit_diagnostic_promotions",
-                           "explicit_legacy_product_upgrade"}
+                           "explicit_legacy_product_upgrade", "explicit_driver_json_promotions"}
         if (len(check_names) != len(checks) or not required_checks.issubset(check_names)
                 or not all(row.get("passed") is True for row in checks)):
             raise ValueError("instrumented JSON candidate omitted or failed a required check")
@@ -225,13 +368,14 @@ def validate_json_diagnostics(bootstrap, compiler, stages, directory, command, b
         if (controls.get("positive") is not True or len(controls.get("negative_controls", [])) != 10
                 or not all(row.get("rejected") is True for row in controls["negative_controls"])):
             raise ValueError("instrumented JSON oracle capability controls failed")
-        drivers = candidate["drivers"]
-        if (len(drivers) != 1 or drivers[0].get("id") != "candidate"
-                or drivers[0]["sha256"] != detail["instrumented_compiler"]["sha256"]):
-            raise ValueError("JSON cases did not use the instrumented compiler")
-        detail["executed_compiler"] = bind(drivers[0]["path"], drivers[0]["sha256"])
+        work, copied = verify_diagnostic_driver(candidate, compiler, output)
+        detail["executed_compiler"] = bind(copied)
+        if (work / "receipt.json").read_bytes() != receipt_path.read_bytes():
+            raise ValueError("instrumented diagnostic attempt receipt differs")
         snapshots = []
         expected_commands = {}
+        by_case = {case["id"]: case for case in cases}
+        by_supplement = {case["id"]: case for case in supplemental_cases}
         for name, expected, mode in (("cases", expected_ids, "json"),
                                      ("text_cases", expected_text_ids, "text"),
                                      ("supplemental_cases", expected_supplemental_ids, "legacy_cli")):
@@ -240,14 +384,8 @@ def validate_json_diagnostics(bootstrap, compiler, stages, directory, command, b
                 raise ValueError("instrumented JSON/text/supplemental case identities differ")
             for row in rows:
                 record = row["command"]
-                if (row.get("passed") is not True or row["driver"] != "candidate" or row["mode"] != mode
-                        or record["argv"][0] != drivers[0]["path"] or record.get("timed_out")
-                        or record.get("launch_error")
-                        or any(key in record["environment"] and record["environment"][key] != value
-                               for key, value in sanitizer_environment.items())):
-                    raise ValueError("instrumented JSON/text/supplemental execution identity or environment differs")
-                command_id = ("candidate-legacy-" + row["id"] if mode == "legacy_cli"
-                              else "candidate-" + row["id"] + "-" + mode)
+                case = (by_supplement if mode == "legacy_cli" else by_case)[row["id"]]
+                command_id = verify_diagnostic_case(case, row, mode, work, copied, oracle, legacy_oracle)
                 expected_commands[command_id] = {"id": command_id, **record}
                 for stream in ("stdout", "stderr"):
                     bind(record[stream]["path"], record[stream]["sha256"])
@@ -255,9 +393,9 @@ def validate_json_diagnostics(bootstrap, compiler, stages, directory, command, b
                     if not row["snapshot"]["reader_connected"] or row["snapshot"]["errors"]:
                         raise ValueError("instrumented source snapshot barrier did not complete")
                     snapshots.append({"id": row["id"], "mode": row["mode"], **row["snapshot"]})
-        if (len(candidate["commands"]) != 186 or len(expected_commands) != 186
-                or {row["id"]: row for row in candidate["commands"]} != expected_commands):
-            raise ValueError("instrumented JSON/text/supplemental command inventory is incomplete")
+        verify_diagnostic_commands(candidate["commands"], expected_commands)
+        if len(expected_commands) != 186:
+            raise ValueError("instrumented diagnostic frozen inventory changed")
         fifo_ids = {case["id"] for case in cases if "fifo" in case.get("setup", {})}
         if ({(row["id"], row["mode"]) for row in snapshots}
                 != {(name, mode) for name in fifo_ids for mode in ("json", "text")}):
@@ -278,6 +416,20 @@ def validate_json_diagnostics(bootstrap, compiler, stages, directory, command, b
             raise ValueError("instrumented JSON receipt lacks source or fixture bindings")
         detail.update(status="passed", checks=checks, snapshot_barriers=snapshots,
                       bound_inputs=len(candidate["input_identities"]), total_commands=len(candidate["commands"]))
+        return detail
+    except Exception as error:
+        detail.update(status="failed", error=str(error))
+        raise
+
+
+def validate_json_diagnostics(bootstrap, compiler, stages, directory, command, bound, sanitizer_environment, detail):
+    """Execute once, then use the same read-only replay as archived acceptance."""
+    detail.update(status="running", mode="instrumented_candidate", formal_frontend_acceptance=False)
+    try:
+        harness = bootstrap.ROOT / "tools/ci/selfhost_diagnostics.py"
+        command("json-diagnostics", [sys.executable, harness, "--candidate", compiler,
+                                      "--output", directory / "json-diagnostics"], timeout=600)
+        detail.update(verify_json_diagnostics(bootstrap, compiler, stages, directory, bound, sanitizer_environment))
     except Exception as error:
         detail.update(status="failed", error=str(error))
         raise

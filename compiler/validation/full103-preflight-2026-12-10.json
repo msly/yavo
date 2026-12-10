@@ -1,0 +1,73 @@
+{
+  "schema": "yavo-full103-preflight/1",
+  "phase_b_batch": 44,
+  "date": "2026-12-10",
+  "status": "implementation_preflight_passed",
+  "formal_three_platform_qualification": "pending",
+  "previous_ci": {
+    "id": 48311435399,
+    "conclusion": "failure",
+    "record": "compiler/validation/full103-prior-ci-2026-12-10.json"
+  },
+  "unit_controls": {
+    "full_routing": 9,
+    "sanitizer_migration": 11,
+    "validation_plan": 12,
+    "prepared_packet": 6,
+    "diagnostic_promotions_and_core_scope": 22,
+    "full_fixture_receipts": 5,
+    "core_environment": 8
+  },
+  "native_diagnostics": {
+    "executions": 186,
+    "formal": false,
+    "sanitized": false,
+    "read_only_replay": "passed"
+  },
+  "prepared_experiment": {
+    "input_files": 94,
+    "executor_tests": 33,
+    "lab_tests": 25,
+    "offline_commands": 10,
+    "participant_sessions": 0,
+    "provider_requests": 0,
+    "original_manifest_sha256": "df25d59b110e1ba1b60d83d125fe868968d33498f2788bc63c0b1d69fd6ce25d",
+    "archived_checker_commit": "073003dff72de36dfb9fd7b33afb774dea24eebc",
+    "archived_checker_sha256": "52487f76ceebecb7daea47102ad5ff064555eaa844bf001d78a66c71023d2bc4"
+  },
+  "local_evidence": [
+    {
+      "path": "build/system103-diagnostics-preflight/receipt.json",
+      "sha256": "0bd33b83da563ee2a80140e31f091bfc6e46950e2f35fa454176657a83db4e7d",
+      "bytes": 25514
+    },
+    {
+      "path": "build/agent-eval-system103-replay/prepared-replay.json",
+      "sha256": "c1be27981e14f1f5bf8a4f06a8a136ee576ecee166f4e5906c7ca4c542056759",
+      "bytes": 24364
+    },
+    {
+      "path": "build/agent-eval-system103-replay/checks/receipt.json",
+      "sha256": "c89bacd3fe3c74eb02374d27bb0d06a1b319a699cea45207618c473ac2604a1d",
+      "bytes": 6438
+    }
+  ],
+  "full_container_revalidation": {
+    "status": "in_progress",
+    "path": "build/full103-sourcefree",
+    "image": "python:3.11-bookworm@sha256:44a0a52367a650db49c0a09d2ecf3abf3940061538a3ec6ae456ba251bd3b149",
+    "network": "none",
+    "gcc": "Debian GCC 12.2.0-14+deb12u1"
+  },
+  "actionlint": {
+    "image_digest": "sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667",
+    "result": "only three pre-existing queue:max concurrency keys rejected by this older schema; no newly introduced diagnostics; keys retained because the actual CI accepts them"
+  },
+  "coverage_boundaries": [
+    "All existing Full native product gates retained in source-free Full; one full frozen bootstrap reused.",
+    "Native Core independently runs on the same commit, never substitutes for Full.",
+    "Complete historical Cargo Debug/Release and live Full remain automatic in separate Rust reference jobs.",
+    "Rust source remains on main; exclusive runtime/target/concurrency coverage must be migrated before source retirement.",
+    "No language/runtime/seed/frozen semantic source changed in this batch."
+  ]
+}

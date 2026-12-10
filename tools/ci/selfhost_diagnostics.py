@@ -278,8 +278,10 @@ def load_supplement(bound):
     return manifest, oracle
 
 
-def qualify_bootstrap_inventory(receipt, bound, *, allow_core=False):
+def qualify_bootstrap_inventory(receipt, bound, *, allow_core=False, core_alongside_full=False):
     """Default to the complete inventory; explicitly qualified Core is separate."""
+    if core_alongside_full and not allow_core:
+        raise ValueError("--core-alongside-full requires --allow-core")
     manifest_path = ROOT / "selfhost/tests/cases.json"
     document = json.loads(manifest_path.read_bytes())
     manifest = document["cases"]
@@ -302,7 +304,8 @@ def qualify_bootstrap_inventory(receipt, bound, *, allow_core=False):
         policy = json.loads(policy_path.read_bytes())
         import validation_plan
         bind(bound, ROOT / "tools/ci/validation_plan.py")
-        if validation_plan.resolve(policy, ref=os.environ.get("GITHUB_REF", ""))["tier"] != "core":
+        required_tier = validation_plan.resolve(policy, ref=os.environ.get("GITHUB_REF", ""))["tier"]
+        if required_tier != "core" and not core_alongside_full:
             raise ValueError("current validation policy requires Full, not Core")
         spec = importlib.util.spec_from_file_location("diagnostics_core_selector", selector_path)
         selector = importlib.util.module_from_spec(spec)
@@ -338,7 +341,10 @@ def qualify_bootstrap_inventory(receipt, bound, *, allow_core=False):
                 bind(bound, source)
         return {"validation_tier": "core", "validated_cases": len(required),
                 "available_cases": len(manifest), "case_selection": selection,
-                "qualification": "explicit current Core inventory"}
+                "qualification": "explicit current Core inventory",
+                "qualification_scope": "core-only", "required_validation_tier": required_tier,
+                "qualification_context": ("alongside-required-full" if required_tier == "full"
+                                          else "policy-selected-core")}
     found = {case["id"] for case in receipt["cases"]}
     if (required != found or len(receipt["cases"]) != len(required)
             or receipt["total"] != len(required) or receipt["passed"] != len(required)
@@ -351,12 +357,13 @@ def qualify_bootstrap_inventory(receipt, bound, *, allow_core=False):
             "qualification": "current complete case inventory"}
 
 
-def formal_drivers(bootstrap_output, bound, *, allow_core=False):
+def formal_drivers(bootstrap_output, bound, *, allow_core=False, core_alongside_full=False):
     # Qualification never substitutes for the existing producer, fixed-point,
     # source-snapshot, toolchain or executable identity checks.
     drivers, bootstrap = producers.bootstrap_drivers(bootstrap_output, bound)
     receipt = json.loads(Path(bootstrap["receipt"]).read_bytes())
-    bootstrap.update(qualify_bootstrap_inventory(receipt, bound, allow_core=allow_core))
+    bootstrap.update(qualify_bootstrap_inventory(receipt, bound, allow_core=allow_core,
+                                                core_alongside_full=core_alongside_full))
     return drivers, bootstrap
 
 
@@ -478,12 +485,16 @@ def main():
     parser.add_argument("--candidate", type=Path, help="preliminary only; no final-stage producer claim")
     parser.add_argument("--allow-core", action="store_true",
                         help="require current policy-selected Core bootstrap; run every CLI case")
+    parser.add_argument("--core-alongside-full", action="store_true",
+                        help="qualify an additional Core receipt while Full remains required; requires --allow-core; no-op under Core policy")
     parser.add_argument("--case", action="append", default=[], help="candidate mode only")
     parser.add_argument("--output", type=Path, default=ROOT / "compiler/target/ci/selfhost-diagnostics")
     parser.add_argument("--timeout", type=int, default=30)
     args = parser.parse_args()
     if args.case and args.candidate is None:
         parser.error("--case requires --candidate")
+    if args.core_alongside_full and (not args.allow_core or args.candidate):
+        parser.error("--core-alongside-full requires --allow-core and forbids --candidate")
     if args.allow_core and args.candidate:
         parser.error("--allow-core is a formal bootstrap qualification, not candidate mode")
     if args.timeout < 1 or sys.platform not in EXPECTED:
@@ -533,10 +544,12 @@ def main():
             drivers = [("candidate", args.candidate.resolve())]
             bind(bound, drivers[0][1])
         else:
-            drivers, bootstrap = formal_drivers(args.bootstrap_output, bound, allow_core=args.allow_core)
+            drivers, bootstrap = formal_drivers(args.bootstrap_output, bound, allow_core=args.allow_core,
+                                                core_alongside_full=args.core_alongside_full)
             report["bootstrap"] = bootstrap
             qualification = {key: bootstrap[key] for key in
-                             ("validation_tier", "validated_cases", "complete_cases", "qualification")
+                             ("validation_tier", "validated_cases", "complete_cases", "qualification",
+                              "qualification_scope", "qualification_context", "required_validation_tier")
                              if key in bootstrap}
             check("actual_bootstrap_producers", True, **qualification)
         selected = []

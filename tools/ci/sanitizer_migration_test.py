@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Source-free producer boundary, raw evidence and scheduling negative controls."""
 import hashlib
+import copy
 import json
 from pathlib import Path
 import sys
@@ -115,6 +116,123 @@ class MigrationTests(unittest.TestCase):
             archive.write_bytes(b"changed")
             with self.assertRaises(ValueError):
                 core.check_sanitizer_evidence("system-sanitize", self.root, archive, "bootstrap")
+
+
+class DiagnosticReplayTests(unittest.TestCase):
+    """Archived records must describe the copied driver and each frozen command."""
+
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.root = Path(temporary.name).resolve()
+        self.output = self.root / "json-diagnostics"
+        self.work = self.output / "attempt-fixture"
+        self.compiler = self.root / "build/yavo-stage2-sanitized"
+        self.compiler.parent.mkdir(parents=True)
+        self.compiler.write_bytes(b"identical executable bytes\n")
+        self.copied = (self.work / "compiler copies 编译器/candidate" /
+                       ("yavo selfhost" + reader.C.diagnostic_acceptance.EXE))
+        self.copied.parent.mkdir(parents=True)
+        self.copied.write_bytes(self.compiler.read_bytes())
+        self.acceptance = reader.C.diagnostic_acceptance
+        self.identity = self.acceptance.execution.identity
+        manifest, self.oracle, _ = self.acceptance.load_effective({})
+        self.cases = {case["id"]: case for case in manifest["cases"]}
+        _, self.legacy = self.acceptance.load_supplement({})
+
+    def case(self, mode="json"):
+        case = self.cases["module_type"]
+        directory = self.work / "cases/candidate" / case["id"] / mode
+        self.acceptance.materialize(case, directory, self.oracle)
+        command_id = "candidate-" + case["id"] + "-" + mode
+        logs = self.work / "commands" / command_id
+        logs.mkdir(parents=True)
+        wanted = (self.oracle.evaluate(case, directory) if mode == "json" else
+                  self.oracle.legacy(case, directory))
+        stdout = (json.dumps(wanted["document"], ensure_ascii=False, separators=(",", ":")).encode() + b"\n"
+                  if mode == "json" else wanted["stdout"].encode())
+        (logs / "stdout.bin").write_bytes(stdout)
+        (logs / "stderr.bin").write_bytes(wanted["stderr"].encode())
+        arguments = (self.oracle.arguments(case, directory) if mode == "json" else
+                     ["check", self.oracle.spelling(case, directory)])
+        record = {"argv": list(map(str, [self.copied, *arguments])), "cwd": str(directory),
+                  "environment": {"YAVO_HOME": str(directory / "missing-toolchain"),
+                                  "YAVO_CC": "no-backend-for-check", "YAVO_NO_CACHE": "1",
+                                  "YAVO_CACHE_DIR": str(directory / "program-cache"),
+                                  **{key: str(directory / "temporary") for key in ("TMPDIR", "TEMP", "TMP")}},
+                  "stdin": {"kind": "devnull"}, "timed_out": False, "launch_error": None,
+                  "exit_code": wanted["exit"], "stdout": self.identity(logs / "stdout.bin"),
+                  "stderr": self.identity(logs / "stderr.bin")}
+        row = {"id": case["id"], "driver": "candidate", "mode": mode, "kind": case["kind"],
+               "promotion": case.get("promotion"), "command": record, "expected": wanted,
+               "passed": True, "failures": [], "files_before": self.acceptance.inventory(directory),
+               "files_after": self.acceptance.inventory(directory),
+               "snapshot": {"applicable": False, "reader_connected": False, "mutations": [], "errors": []}}
+        self.save(row, logs)
+        return case, row, logs
+
+    def save(self, row, logs):
+        (logs / "command.json").write_text(json.dumps(row["command"]))
+
+    def verify(self, case, row):
+        return reader.C.verify_diagnostic_case(case, row, row["mode"], self.work, self.copied,
+                                               self.oracle, self.legacy)
+
+    def test_real_copy_path_is_required_and_hash_bound(self):
+        candidate = {"work": str(self.work), "drivers": [{"id": "candidate", **self.identity(self.copied)}]}
+        self.assertNotEqual(self.compiler, self.copied)
+        self.assertEqual(reader.C.verify_diagnostic_driver(candidate, self.compiler, self.output),
+                         (self.work, self.copied))
+        wrong = copy.deepcopy(candidate)
+        wrong["drivers"][0] = {"id": "candidate", **self.identity(self.compiler)}
+        with self.assertRaises(ValueError):
+            reader.C.verify_diagnostic_driver(wrong, self.compiler, self.output)
+        self.copied.write_bytes(b"another executable\n")
+        candidate["drivers"][0] = {"id": "candidate", **self.identity(self.copied)}
+        with self.assertRaises(ValueError):
+            reader.C.verify_diagnostic_driver(candidate, self.compiler, self.output)
+
+    def test_command_copy_path_and_exit_are_replayed(self):
+        case, row, logs = self.case()
+        self.assertEqual(self.verify(case, row), "candidate-module_type-json")
+        for changes in ({"argv": [str(self.compiler), *row["command"]["argv"][1:]]},
+                        {"exit_code": 0}, {"cwd": str(self.root)}):
+            forged = copy.deepcopy(row)
+            forged["command"].update(changes)
+            self.save(forged, logs)
+            with self.assertRaises(ValueError):
+                self.verify(case, forged)
+        self.save(row, logs)
+        self.assertEqual(self.verify(case, row), "candidate-module_type-json")
+
+    def test_duplicate_and_missing_diagnostic_commands_are_rejected(self):
+        expected = {}
+        for mode in ("json", "text"):
+            case, row, _ = self.case(mode)
+            command_id = self.verify(case, row)
+            expected[command_id] = {"id": command_id, **row["command"]}
+        commands = list(expected.values())
+        reader.C.verify_diagnostic_commands(commands, expected)
+        for invalid in ([commands[0], commands[0]], commands[:1]):
+            with self.assertRaises(ValueError):
+                reader.C.verify_diagnostic_commands(invalid, expected)
+
+    def test_changed_output_is_rejected_after_updating_its_hash(self):
+        case, row, logs = self.case()
+        document = json.loads((logs / "stdout.bin").read_bytes())
+        document["diagnostics"][0]["primary"]["end"] += 1
+        (logs / "stdout.bin").write_bytes(json.dumps(document, separators=(",", ":")).encode() + b"\n")
+        row["command"]["stdout"] = self.identity(logs / "stdout.bin")
+        self.save(row, logs)
+        with self.assertRaisesRegex(ValueError, "frozen output"):
+            self.verify(case, row)
+
+    def test_changed_source_is_rejected_after_successful_output(self):
+        case, row, _ = self.case()
+        directory = Path(row["command"]["cwd"])
+        (directory / case["input"]).write_bytes(b"fn main() {}\n")
+        with self.assertRaisesRegex(ValueError, "source or mutation"):
+            self.verify(case, row)
 
 
 if __name__ == "__main__":
