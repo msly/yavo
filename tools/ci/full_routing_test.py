@@ -246,7 +246,10 @@ def audit(workflow, manual=None):
                 continue
             after = isolation(seed, "full-fixtures")
             one(seed, script("execution_retirement_test"))
-            one(seed, script("windows_support_test"))
+            if host == "Windows":
+                one(seed, script("windows_support_test"))
+            else:
+                require(not matching(seed, script("windows_support_test")), "Windows-only control is scheduled on " + host)
             cli_gates(seed, after)
             full = ("full_fixture_receipt", "agent_docs", "subset_core", "selfhost_metrics",
                     "selfhost_digest", "selfhost_errors", "selfhost_errors_receipt",
@@ -319,6 +322,15 @@ class FullRoutingTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.workflow = parse_workflow((ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8"))
+
+    def test_windows_only_controls_cannot_run_on_posix_or_disappear(self):
+        for condition in ("needs.plan.outputs.full_fixtures == 'true'", "false"):
+            changed = copy.deepcopy(self.workflow)
+            step = next(row for row in changed["jobs"]["seed"]["steps"]
+                        if script("windows_support_test") in row.get("run", ""))
+            step["if"] = condition
+            with self.assertRaises(ValueError):
+                audit(changed)
 
     def test_production_and_reference_keep_complete_separate_coverage(self):
         self.assertTrue(audit(self.workflow))
