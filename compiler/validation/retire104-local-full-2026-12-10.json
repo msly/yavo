@@ -1,0 +1,2355 @@
+{
+  "schema": "yavo-retire104-local-full-delivery/1",
+  "date": "2026-12-10",
+  "status": "passed-local-linux",
+  "qualification_scope": "local-source-free-linux-full-native-and-eight-retired-product-contracts",
+  "host": "x86_64-linux",
+  "ci_qualification": false,
+  "implementation_commit": "90219f96863bf7380c7b038098112eb8ae2cab6a",
+  "commit_binding": "Repository HEAD at delivery preparation; executable qualification is bound to the recorded seed, source hashes and Full receipt below.",
+  "ci": {
+    "run_id": 48574033651,
+    "url": "https://github.com/msly/yavo/actions/runs/48574033651",
+    "status": "awaiting-three-platform-qualification",
+    "three_platform_accepted": false,
+    "source": "Parent-captured GitHub jobs response, read locally; delivery preparation did not poll CI.",
+    "snapshot_time_reported_by_parent": "2026-12-10T15:07Z",
+    "snapshot": {
+      "path": "build/retire104/ci-jobs-48574033651-20261210T1507Z.json",
+      "bytes": 107489,
+      "sha256": "2848401bfe8ba5e08ff38337141a7091f296c6017ecd040c6f71c5d6149764da"
+    },
+    "jobs": [
+      {
+        "id": 149252035958,
+        "name": "Validation tier",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 149252418514,
+        "name": "Independent Linux ASan and UBSan",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 149252418521,
+        "name": "Agent evaluation preparation",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 149252418631,
+        "name": "Round-five experiment evidence",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 149252419071,
+        "name": "Native Core Linux x86_64",
+        "status": "in_progress",
+        "conclusion": null
+      },
+      {
+        "id": 149252419077,
+        "name": "Native Core Windows x86_64",
+        "status": "in_progress",
+        "conclusion": null
+      },
+      {
+        "id": 149252419093,
+        "name": "Native Core macOS arm64",
+        "status": "in_progress",
+        "conclusion": null
+      },
+      {
+        "id": 149252419152,
+        "name": "Source-free Full Linux x86_64",
+        "status": "in_progress",
+        "conclusion": null
+      },
+      {
+        "id": 149252419202,
+        "name": "Source-free Full Windows x86_64",
+        "status": "in_progress",
+        "conclusion": null
+      },
+      {
+        "id": 149252421481,
+        "name": "Source-free Full macOS arm64",
+        "status": "pending",
+        "conclusion": null
+      }
+    ],
+    "historical_contracts_snapshot": "The byte-preserved contracts record retains an earlier parent-handoff CI state. This jobs snapshot supersedes that state; contract evidence is unchanged.",
+    "merge_to_main": "owned by root; not performed by this preparation"
+  },
+  "preparation": {
+    "method": "Read existing receipts and raw command/stream files, verify hashes and cross-bindings, and copy the contract/archive/environment records unchanged. No compiler, product, test or acceptance reader was rerun.",
+    "raw_command_records_verified": 57,
+    "archive_payloads_reread": false,
+    "original_receipts_modified": false,
+    "code_or_expected_contracts_modified": false
+  },
+  "evidence_locations": {
+    "recorded_root": "/repo",
+    "local_snapshot": "build/retire104-final-sourcefree",
+    "repository_absolute_root": "/data1/workspace/github/workspace/yavo",
+    "mapping": "A recorded /repo/... path maps to build/retire104-final-sourcefree/... in this workspace."
+  },
+  "delivery_records": {
+    "contracts": {
+      "path": "compiler/validation/retire104-local-contracts-2026-12-10.json",
+      "bytes": 56151,
+      "sha256": "78f70b63c0d38aac7932edbe428e9bf0b373a477cc71d3fb7db7541f8c322c3f"
+    },
+    "archives": {
+      "path": "compiler/validation/retire104-local-archives-2026-12-10.json",
+      "bytes": 14684,
+      "sha256": "f3a032c34d0368a3ac42f48d8d0613976fd535cd19671e4187870a282b69d8fa"
+    },
+    "final_environment": {
+      "path": "compiler/validation/retire104-local-environment-2026-12-10.json",
+      "bytes": 7760,
+      "sha256": "8535051a346d61ae1cc4d40effba07a3848740558bd28b2971d194532a2a589b"
+    },
+    "contract_archive_comparison": {
+      "record": {
+        "path": "build/retire104/local-delivery-summary-comparison.json",
+        "bytes": 4383,
+        "sha256": "863b1c81ede2eec130bacde6d58d544b63ab58735c479325308f7c815ae90397"
+      },
+      "status": "passed",
+      "matched_gates": 8,
+      "archive_payloads_reread": false
+    }
+  },
+  "environment": {
+    "platform": "linux",
+    "host": "x86_64",
+    "stage0_source_tree_present": false,
+    "command_lookup": {
+      "cargo": null,
+      "rustc": null,
+      "rustup": null,
+      "yavo": null
+    },
+    "stage0_paths_checked": [
+      "compiler/target/debug/yavo",
+      "compiler/target/debug/yavo.exe",
+      "compiler/target/release/yavo",
+      "compiler/target/release/yavo.exe"
+    ],
+    "reference_mode": "frozen-fixtures",
+    "validation_tier": "full-fixtures",
+    "python_recorded_by_qualified_execution_gate": {
+      "path": "/usr/local/bin/python3.11",
+      "bytes": 18208,
+      "sha256": "fd0e37ccce12b5e71ea6e90b0197f6c0e260d985a1c5b3d5e8e15f499ea17aae"
+    },
+    "locked_zig": {
+      "expected_version": "0.17.1",
+      "path": "/opt/yavo/toolchains/zig-x86_64-linux-0.17.1/zig",
+      "sha256": "58959f01285c05a74276f09327b551d42ed6006bf325a78dc661a024e314987b"
+    },
+    "toolchain_lock": {
+      "path": "compiler/toolchain.lock",
+      "bytes": 1096,
+      "sha256": "a9bbe83e644b0e1cee19c8dba8b5157eaed3e9ddc71b96d8aab2b2d2bb15f53c"
+    },
+    "gcc": {
+      "path": "/usr/bin/x86_64-linux-gnu-gcc-12",
+      "bytes": 1301496,
+      "sha256": "75e997ec62297a6484f491bae28ab0ccb489daba23e398fd10fe68e9e6f0def8",
+      "version": "x86_64-linux-gnu-gcc-12 (Debian 12.2.0-14+deb12u1) 12.2.0",
+      "runtime_libraries": {
+        "libasan.so": {
+          "bytes": 8198800,
+          "path": "/usr/lib/x86_64-linux-gnu/libasan.so.8.0.0",
+          "sha256": "6ac3f36b3d44aa27a85c73ef1ebc648ed52a9530cc6fbc96cc924b50cc8a3e32"
+        },
+        "libc.so.6": {
+          "bytes": 1926232,
+          "path": "/usr/lib/x86_64-linux-gnu/libc.so.6",
+          "sha256": "6b4a45352fd0c540a9c7c718f35ce8c8e46a4e482f9d3885a910c32d1a0e1421"
+        },
+        "libgcc_s.so.1": {
+          "bytes": 125312,
+          "path": "/usr/lib/x86_64-linux-gnu/libgcc_s.so.1",
+          "sha256": "2bd1552c47799ef67e701e81d4383061fd76059868e446e63560f0dd0d5ec14e"
+        },
+        "libubsan.so": {
+          "bytes": 2698376,
+          "path": "/usr/lib/x86_64-linux-gnu/libubsan.so.1.0.0",
+          "sha256": "f9f47dc4672d943f44d1882142c854a1abaf36490cd118f2b29d1815a3395282"
+        }
+      }
+    },
+    "bootstrap_build_environment": {
+      "PATH": "/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+      "YAVO_ALLOC_CHECK": "1",
+      "YAVO_NO_CACHE": "1"
+    },
+    "final_proof": {
+      "path": "build/retire104-final-sourcefree/compiler/target/ci/core-environment-after.json",
+      "bytes": 7760,
+      "sha256": "8535051a346d61ae1cc4d40effba07a3848740558bd28b2971d194532a2a589b"
+    }
+  },
+  "source_and_seed": {
+    "manifest": {
+      "path": "selfhost/seed/SEED.json",
+      "bytes": 4355,
+      "sha256": "d6357f803df7e84b304431fec0d867ff48bd6626495a0a21075eaf404e0c5571"
+    },
+    "committed_C": {
+      "path": "selfhost/seed/yavo-selfhost.c",
+      "bytes": 3713372,
+      "sha256": "af3452f3e27c839597bb82cbd5e3cab01f9ecef114d7a61d0136327ed7a9739e"
+    },
+    "seed_fixed_point": {
+      "c_sha256": "af3452f3e27c839597bb82cbd5e3cab01f9ecef114d7a61d0136327ed7a9739e",
+      "host": "x86_64-linux"
+    },
+    "cc_flags": [
+      "-std=c17",
+      "-fno-strict-aliasing",
+      "-DYV_ALLOC_CHECK",
+      "-O2",
+      "-s"
+    ],
+    "zig_version": "0.17.1",
+    "runtime_header": {
+      "path": "compiler/runtime/yavo_rt.h",
+      "bytes": 120887,
+      "sha256": "8aed2f9709d945851b15ed334498857461beaf4647bb10d41b37dd872b2c0956"
+    },
+    "source_files": [
+      {
+        "path": "selfhost/alloc_builtins.yv",
+        "bytes": 13673,
+        "sha256": "5c263fcb6d0617e5469c3d10d8f3371d1d4c3b12f766333a5dd87c3a78c07547"
+      },
+      {
+        "path": "selfhost/alloc_cleanup.yv",
+        "bytes": 3959,
+        "sha256": "e61f1515245a628c0bea4a8c879a79d56c3d82f4ce384b6a2f2d8abe59888316"
+      },
+      {
+        "path": "selfhost/alloc_cli.yv",
+        "bytes": 9192,
+        "sha256": "8b3c079d30c65ac8852de48ad94fa5f6862c36c43dfd7a9891ef63d7d5afca24"
+      },
+      {
+        "path": "selfhost/alloc_model.yv",
+        "bytes": 1525,
+        "sha256": "d5dc04ffdfe66bb0af2fe1c360ba76ca2eabe4910427ddec234e50803afe3fd9"
+      },
+      {
+        "path": "selfhost/alloc_names.yv",
+        "bytes": 5168,
+        "sha256": "62d4d682927b1e57af3fe0482b8eb39ab2f57db7872696212aaffa99a1b6fd76"
+      },
+      {
+        "path": "selfhost/allocations.yv",
+        "bytes": 12218,
+        "sha256": "0f54058cc9dfb941ec4bd0130a55ecb1a12e4b385a333e87be2b1e865906a623"
+      },
+      {
+        "path": "selfhost/codegen.yv",
+        "bytes": 454868,
+        "sha256": "307801ac876469bb6072636e5ee0a1cfda5fb664ab394fe12c8bdf1fda73eaa9"
+      },
+      {
+        "path": "selfhost/digest.yv",
+        "bytes": 4579,
+        "sha256": "e87d3ec3367a5c0a1191e24ad6c3ee50535529bc43a6a16347cf5508ad1ecc3d"
+      },
+      {
+        "path": "selfhost/driver.yv",
+        "bytes": 27320,
+        "sha256": "1e67da0d5425d445d36e18bb19b9799d77f3e2382a0407957eb53b5dde75cd3d"
+      },
+      {
+        "path": "selfhost/fix.yv",
+        "bytes": 13611,
+        "sha256": "b542564c90435ae4719001bd684c7d726cdbf6a0118547728715e0058edc7492"
+      },
+      {
+        "path": "selfhost/fix_bindings.yv",
+        "bytes": 8381,
+        "sha256": "48f8ccf8493a20486da7efacd844fde82d0fdd1c68913fea5041588a1a456c41"
+      },
+      {
+        "path": "selfhost/fix_candidates.yv",
+        "bytes": 12342,
+        "sha256": "6c170ac23fc0aa97eb08146909a2f42f933ca88b5131f805fe93ab795b8fd975"
+      },
+      {
+        "path": "selfhost/fix_edits.yv",
+        "bytes": 6004,
+        "sha256": "3278f4110dda88518dec0ca6cfab528fab52866fb4dd0def97eefe077dc29c4b"
+      },
+      {
+        "path": "selfhost/fix_imports.yv",
+        "bytes": 9322,
+        "sha256": "7dc13beb8b268a335287197af36effa95757bf1c25cc2bbb0dae406c42d281a1"
+      },
+      {
+        "path": "selfhost/fix_plan.yv",
+        "bytes": 1134,
+        "sha256": "d322760116759dd692f41e02fd41c688ff81d302127b6e8b4d2217b4bf7c64f4"
+      },
+      {
+        "path": "selfhost/lexer.yv",
+        "bytes": 30794,
+        "sha256": "c6d4e422bde381d1a187ce16eb70f9e7bd4d30dbd05740308d984c9bbf1cf1a1"
+      },
+      {
+        "path": "selfhost/lexer_test.yv",
+        "bytes": 21906,
+        "sha256": "1eb1a90a5b8c10fa60fd98c9ecee0bc7994a45108e68ec8acd5062ceb32bfd7b"
+      },
+      {
+        "path": "selfhost/main.yv",
+        "bytes": 11799,
+        "sha256": "1d0b7dd83e0fb267595dd8d79e18e7c329ace9d6c9ccda178be20f55831d8068"
+      },
+      {
+        "path": "selfhost/model.yv",
+        "bytes": 9995,
+        "sha256": "045791f1335c82da3b145da3dbc5087aada545f0e22c48423abe25e29e08a55b"
+      },
+      {
+        "path": "selfhost/parser.yv",
+        "bytes": 68157,
+        "sha256": "ced7ae470f6f1af87ba0dd274bdba34d5bc872ee8c45ccfde74577b05baf91e6"
+      },
+      {
+        "path": "selfhost/runtime_source.yv",
+        "bytes": 127368,
+        "sha256": "6fa0dd66012d70086e540b85ba06ade31982de2ffaf2149908b53451605aa5df"
+      },
+      {
+        "path": "selfhost/support.yv",
+        "bytes": 7126,
+        "sha256": "df0dab0671d4c929092478b989441751fadd275932ba7199245dfebdd44aa67e"
+      },
+      {
+        "path": "selfhost/types.yv",
+        "bytes": 89392,
+        "sha256": "b681e297e225bcd50f5f718e080b5359d36be7fd08dfad35ab2198989a2b4e9e"
+      },
+      {
+        "path": "selfhost/verify.yv",
+        "bytes": 19984,
+        "sha256": "87e0c917a643c07e84e080a3340bfbb6ae91f2076b1cace9a2be98c24267085b"
+      },
+      {
+        "path": "selfhost/verify_io.yv",
+        "bytes": 13162,
+        "sha256": "e8cae1d06187d7543db1caed99155d503bd82e4af786038363e6631c1054932a"
+      },
+      {
+        "path": "selfhost/verify_options.yv",
+        "bytes": 3420,
+        "sha256": "8d7f7f37ac24a3c3f29c5ec3493f59a087b86cb4ab648b019a91db8d266f13b1"
+      },
+      {
+        "path": "selfhost/verify_project.yv",
+        "bytes": 6243,
+        "sha256": "ece49cfed79df0039b8c61914c8f14423854245e5fc92f57026aa10b91cc4d53"
+      },
+      {
+        "path": "selfhost/verify_repro.yv",
+        "bytes": 5034,
+        "sha256": "7ab391d589ea169eb1d4cfbcbfafd18466f4782e2afc7bc5a40a50bb42bbc065"
+      },
+      {
+        "path": "selfhost/verify_sanitizers.yv",
+        "bytes": 10270,
+        "sha256": "171096bf830ef5add78acc62cac1a859d05937ed21551a48de640f22108af486"
+      }
+    ],
+    "current_and_isolated_source_hashes_match": true,
+    "external_seed_compiler": false,
+    "seed_compiler_build": {
+      "argv": [
+        "/opt/yavo/toolchains/zig-x86_64-linux-0.17.1/zig",
+        "cc",
+        "-std=c17",
+        "-fno-strict-aliasing",
+        "-DYV_ALLOC_CHECK",
+        "-O2",
+        "-s",
+        "-I",
+        "/repo/compiler/runtime",
+        "/repo/selfhost/seed/yavo-selfhost.c",
+        "-o",
+        "/repo/compiler/target/ci/selfhost/run-94dfh8xx/seed/yavo-selfhost"
+      ],
+      "cwd": "/repo",
+      "exit_code": 0,
+      "timed_out": false
+    },
+    "compiler_binaries": {
+      "cold_c_seed": {
+        "path": "/repo/compiler/target/ci/selfhost/run-94dfh8xx/seed/yavo-selfhost",
+        "bytes": 1875680,
+        "sha256": "069b2aed63803c905c5dc414f5004a41233a159a99f605c893208df06be8e9a7",
+        "evidence_path": "build/retire104-final-sourcefree/compiler/target/ci/selfhost/run-94dfh8xx/seed/yavo-selfhost"
+      },
+      "stage1": {
+        "path": "/repo/compiler/target/ci/selfhost/run-94dfh8xx/yavo-selfhost",
+        "bytes": 1877360,
+        "sha256": "ddb7607dd76a1a89907b3d650ceb6a0098217ee496855fdb031ea3e021a9f52a",
+        "evidence_path": "build/retire104-final-sourcefree/compiler/target/ci/selfhost/run-94dfh8xx/yavo-selfhost"
+      },
+      "stage2": {
+        "path": "/repo/compiler/target/ci/selfhost/run-94dfh8xx/stages/stage2/yavo-selfhost",
+        "bytes": 1877360,
+        "sha256": "ddb7607dd76a1a89907b3d650ceb6a0098217ee496855fdb031ea3e021a9f52a",
+        "evidence_path": "build/retire104-final-sourcefree/compiler/target/ci/selfhost/run-94dfh8xx/stages/stage2/yavo-selfhost"
+      },
+      "stage3": {
+        "path": "/repo/compiler/target/ci/selfhost/run-94dfh8xx/stages/stage3/yavo-selfhost",
+        "bytes": 1877360,
+        "sha256": "ddb7607dd76a1a89907b3d650ceb6a0098217ee496855fdb031ea3e021a9f52a",
+        "evidence_path": "build/retire104-final-sourcefree/compiler/target/ci/selfhost/run-94dfh8xx/stages/stage3/yavo-selfhost"
+      }
+    },
+    "full_generated_C": {
+      "stage2": {
+        "path": "/repo/compiler/target/ci/selfhost/run-94dfh8xx/stages/stage2/yavo-selfhost.c",
+        "bytes": 3715112,
+        "sha256": "b6021eca04d1b455ed1617029d32536d27ef44d4ac7158f929041ba5e5c412a0",
+        "evidence_path": "build/retire104-final-sourcefree/compiler/target/ci/selfhost/run-94dfh8xx/stages/stage2/yavo-selfhost.c"
+      },
+      "stage3": {
+        "path": "/repo/compiler/target/ci/selfhost/run-94dfh8xx/stages/stage3/yavo-selfhost.c",
+        "bytes": 3715112,
+        "sha256": "b6021eca04d1b455ed1617029d32536d27ef44d4ac7158f929041ba5e5c412a0",
+        "evidence_path": "build/retire104-final-sourcefree/compiler/target/ci/selfhost/run-94dfh8xx/stages/stage3/yavo-selfhost.c"
+      }
+    },
+    "full_stage2_stage3_C_equal": true,
+    "full_stage2_stage3_binary_equal": true
+  },
+  "full": {
+    "public_receipt": {
+      "path": "build/retire104-final-sourcefree/compiler/target/ci/selfhost/full-receipt.json",
+      "bytes": 10426,
+      "sha256": "f21d67024f053a8de0ce281f27067252cd9490123d528b28a59341352132c0df"
+    },
+    "bootstrap_receipt": {
+      "path": "build/retire104-final-sourcefree/compiler/target/ci/selfhost/receipt.json",
+      "bytes": 18705152,
+      "sha256": "54088acecde88846f52442ff6ee6d628dce2fdf03bd0251ad85ab8e2ef4d88f5"
+    },
+    "bootstrap_receipt_sha256": "54088acecde88846f52442ff6ee6d628dce2fdf03bd0251ad85ab8e2ef4d88f5",
+    "fixture_reader": {
+      "path": "build/retire104-final-sourcefree/compiler/target/ci/selfhost/full-fixtures-verification.json",
+      "bytes": 563,
+      "sha256": "d0c03d282fa05ddd8cbb3fa24a7430f391a103fcab1430674669ad22767213fd"
+    },
+    "status": "passed",
+    "achieved": "self-hosted-fixed-point",
+    "cases_passed": 2241,
+    "cases_total": 2241,
+    "auxiliary_checks_passed": 14,
+    "fixture_reader_counts": {
+      "cases": 2241,
+      "executable": 960,
+      "debug_release_runs": 1920,
+      "rejected": 1281,
+      "reject_output_checks": 5124
+    },
+    "steps": [
+      {
+        "index": 1,
+        "name": "semantics",
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_seconds": 779.241755541414,
+        "raw_command": {
+          "path": "/repo/compiler/target/ci/selfhost/full-attempt-2ut0x6io/commands/semantics/command.json",
+          "bytes": 1653,
+          "sha256": "8562a107a9b9849e2f15a9525931ea607aa907b5a0717ac35f61e67dea139421",
+          "evidence_path": "build/retire104-final-sourcefree/compiler/target/ci/selfhost/full-attempt-2ut0x6io/commands/semantics/command.json"
+        },
+        "stdout": {
+          "path": "/repo/compiler/target/ci/selfhost/full-attempt-2ut0x6io/commands/semantics/stdout.bin",
+          "bytes": 75630,
+          "sha256": "a704260e6cff8edf332db8c5ea36ee2ccabbd42d4ac5553e2b5c0c8c114fe983",
+          "evidence_path": "build/retire104-final-sourcefree/compiler/target/ci/selfhost/full-attempt-2ut0x6io/commands/semantics/stdout.bin"
+        },
+        "stderr": {
+          "path": "/repo/compiler/target/ci/selfhost/full-attempt-2ut0x6io/commands/semantics/stderr.bin",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "evidence_path": "build/retire104-final-sourcefree/compiler/target/ci/selfhost/full-attempt-2ut0x6io/commands/semantics/stderr.bin"
+        }
+      },
+      {
+        "index": 2,
+        "name": "semantic-replay",
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_seconds": 15.784019090235233,
+        "raw_command": {
+          "path": "/repo/compiler/target/ci/selfhost/full-attempt-2ut0x6io/commands/semantic-replay/command.json",
+          "bytes": 1671,
+          "sha256": "f3c0fef65cf36f40e97594483499e3fecbb6e305ea1d29c92c7ee69c2fa5f647",
+          "evidence_path": "build/retire104-final-sourcefree/compiler/target/ci/selfhost/full-attempt-2ut0x6io/commands/semantic-replay/command.json"
+        },
+        "stdout": {
+          "path": "/repo/compiler/target/ci/selfhost/full-attempt-2ut0x6io/commands/semantic-replay/stdout.bin",
+          "bytes": 529,
+          "sha256": "39c18a39ac483ece20c2a26846aa46328fcbf95a313d94c2e54369e36cff076e",
+          "evidence_path": "build/retire104-final-sourcefree/compiler/target/ci/selfhost/full-attempt-2ut0x6io/commands/semantic-replay/stdout.bin"
+        },
+        "stderr": {
+          "path": "/repo/compiler/target/ci/selfhost/full-attempt-2ut0x6io/commands/semantic-replay/stderr.bin",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "evidence_path": "build/retire104-final-sourcefree/compiler/target/ci/selfhost/full-attempt-2ut0x6io/commands/semantic-replay/stderr.bin"
+        }
+      },
+      {
+        "index": 3,
+        "name": "applications",
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_seconds": 94.47049918211997,
+        "raw_command": {
+          "path": "/repo/compiler/target/ci/selfhost/full-attempt-2ut0x6io/commands/applications/command.json",
+          "bytes": 1731,
+          "sha256": "3b47a9735f2dc7383dc70154c0d93e12a3ac4f8dddc8c51dca316273e7ddb7af",
+          "evidence_path": "build/retire104-final-sourcefree/compiler/target/ci/selfhost/full-attempt-2ut0x6io/commands/applications/command.json"
+        },
+        "stdout": {
+          "path": "/repo/compiler/target/ci/selfhost/full-attempt-2ut0x6io/commands/applications/stdout.bin",
+          "bytes": 228,
+          "sha256": "9275ffa071eda00351a8c3220dc0cd87c14926a2cff33c4620854fee49f4a6b4",
+          "evidence_path": "build/retire104-final-sourcefree/compiler/target/ci/selfhost/full-attempt-2ut0x6io/commands/applications/stdout.bin"
+        },
+        "stderr": {
+          "path": "/repo/compiler/target/ci/selfhost/full-attempt-2ut0x6io/commands/applications/stderr.bin",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "evidence_path": "build/retire104-final-sourcefree/compiler/target/ci/selfhost/full-attempt-2ut0x6io/commands/applications/stderr.bin"
+        }
+      },
+      {
+        "index": 4,
+        "name": "application-replay",
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_seconds": 12.49698494374752,
+        "raw_command": {
+          "path": "/repo/compiler/target/ci/selfhost/full-attempt-2ut0x6io/commands/application-replay/command.json",
+          "bytes": 1763,
+          "sha256": "672498795302f8dc42506e21e385d00cf69875d6ef1677f2bb8d640f7e9b6624",
+          "evidence_path": "build/retire104-final-sourcefree/compiler/target/ci/selfhost/full-attempt-2ut0x6io/commands/application-replay/command.json"
+        },
+        "stdout": {
+          "path": "/repo/compiler/target/ci/selfhost/full-attempt-2ut0x6io/commands/application-replay/stdout.bin",
+          "bytes": 2249,
+          "sha256": "e0ea8fbe5e45921c5ea2b2bf16cfcc5a52a7aec12d01416aca3314181cbd521e",
+          "evidence_path": "build/retire104-final-sourcefree/compiler/target/ci/selfhost/full-attempt-2ut0x6io/commands/application-replay/stdout.bin"
+        },
+        "stderr": {
+          "path": "/repo/compiler/target/ci/selfhost/full-attempt-2ut0x6io/commands/application-replay/stderr.bin",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "evidence_path": "build/retire104-final-sourcefree/compiler/target/ci/selfhost/full-attempt-2ut0x6io/commands/application-replay/stderr.bin"
+        }
+      }
+    ],
+    "applications": {
+      "receipt": {
+        "path": "build/retire104-final-sourcefree/compiler/target/ci/selfhost/applications/receipt.json",
+        "bytes": 11107,
+        "sha256": "c5049750c2bd3e179f794a0128a30cd026b3f16d2ef92ef95c14edf21371a9f7"
+      },
+      "pure_reader": {
+        "path": "build/retire104-final-sourcefree/compiler/target/ci/selfhost/applications/full-applications-verification.json",
+        "bytes": 2715,
+        "sha256": "7d684575215c5ec3bb285e20cb19f5d11544c9c9518fce247a81ed60b8f50d0f"
+      },
+      "applications": 7,
+      "executions": 1122,
+      "by_application": {
+        "atomic-ledger": {
+          "applicable": 32,
+          "cleanup_controls": 0,
+          "cleanup_executions": 0,
+          "executions": 64,
+          "ordinary_executions": 64,
+          "producer": "stage2",
+          "release_rebuilds": 0,
+          "result_sha256": "582009139415f6df7b25bdfd89d36efab8a78635d9df3931df6f09d481078ed2",
+          "scenarios": 32
+        },
+        "csv-check": {
+          "applicable": 138,
+          "cleanup_controls": 2,
+          "cleanup_executions": 138,
+          "executions": 414,
+          "ordinary_executions": 276,
+          "producer": "stage2",
+          "release_rebuilds": 2,
+          "result_sha256": "ca9ac42a5d381f4021c0a82d860726d2eafecbca8885c47575b8adaa009b4cc8",
+          "scenarios": 139
+        },
+        "dep-index": {
+          "applicable": 112,
+          "cleanup_controls": 2,
+          "cleanup_executions": 112,
+          "executions": 336,
+          "ordinary_executions": 224,
+          "producer": "stage2",
+          "release_rebuilds": 2,
+          "result_sha256": "bca9514c6791cb7a5ddf32cc6a3c5c40aa856893a59ede6aa9720f3e03ddf651",
+          "scenarios": 113
+        },
+        "sliding-median": {
+          "applicable": 28,
+          "cleanup_controls": 0,
+          "cleanup_executions": 0,
+          "executions": 56,
+          "ordinary_executions": 56,
+          "producer": "stage2",
+          "release_rebuilds": 0,
+          "result_sha256": "e3883a2a9ff01c66d9b2c476fcaa3e1aaf23d75bfb66c18e4b104c207d2d6113",
+          "scenarios": 28
+        },
+        "test-summary": {
+          "applicable": 71,
+          "cleanup_controls": 0,
+          "cleanup_executions": 0,
+          "executions": 142,
+          "ordinary_executions": 142,
+          "producer": "stage1",
+          "release_rebuilds": 0,
+          "result_sha256": "4cdd05e1fb72df7f1637944bb055963c925f4853a53e5481dd663a02dad8fbcc",
+          "scenarios": 72
+        },
+        "text-diff": {
+          "applicable": 35,
+          "cleanup_controls": 0,
+          "cleanup_executions": 0,
+          "executions": 70,
+          "ordinary_executions": 70,
+          "producer": "stage2",
+          "release_rebuilds": 0,
+          "result_sha256": "e5924a9cc9e48046ececa195f657c109e6fa8de64fefed0842e1e843d559c26e",
+          "scenarios": 35
+        },
+        "unit-conversion": {
+          "applicable": 20,
+          "cleanup_controls": 0,
+          "cleanup_executions": 0,
+          "executions": 40,
+          "ordinary_executions": 40,
+          "producer": "stage2",
+          "release_rebuilds": 0,
+          "result_sha256": "c9056d0825520e7afb3c264eba37b3f6cce6a987665cb440b24b86ade5089ab2",
+          "scenarios": 20
+        }
+      }
+    }
+  },
+  "additional_native_pipeline": {
+    "receipt": {
+      "path": "build/retire104-final-sourcefree/build/full-native-final/receipt.json",
+      "bytes": 110366,
+      "sha256": "374616d068be9cc7f5974ca30799f2357756b6f1c7e8e16f2456e7b894796e2a"
+    },
+    "status": "passed",
+    "commands": 52,
+    "all_exit_zero": true,
+    "steps": [
+      {
+        "index": 1,
+        "name": "source-free before additional native gates",
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_seconds": 0.4384257663041353,
+        "raw_command": {
+          "path": "/repo/build/full-native-final/command-0/command.json",
+          "bytes": 1587,
+          "sha256": "b13df9d9ea9d6dacb1ee575493e5b09de574bd5fdfdcb18f38989986b1d91bf7",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-0/command.json"
+        },
+        "stdout": {
+          "path": "/repo/build/full-native-final/command-0/stdout.bin",
+          "bytes": 334,
+          "sha256": "5217e5af6b7bbceaa458b261342175b36e6792ad5ae1e4fd4b76f09393f257e1",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-0/stdout.bin"
+        },
+        "stderr": {
+          "path": "/repo/build/full-native-final/command-0/stderr.bin",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-0/stderr.bin"
+        }
+      },
+      {
+        "index": 2,
+        "name": "Run the starter guide using the qualified fixture compilers",
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_seconds": 15.347059156745672,
+        "raw_command": {
+          "path": "/repo/build/full-native-final/command-1/command.json",
+          "bytes": 1580,
+          "sha256": "1519b22a96ae290496cfcd65f38b964b5add277952ca5b67ff57462fc3fb41dc",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-1/command.json"
+        },
+        "stdout": {
+          "path": "/repo/build/full-native-final/command-1/stdout.bin",
+          "bytes": 546,
+          "sha256": "9f75a310838848de58c126bdaaf42963201c2d295f41caab89aa03054b2e0d1b",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-1/stdout.bin"
+        },
+        "stderr": {
+          "path": "/repo/build/full-native-final/command-1/stderr.bin",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-1/stderr.bin"
+        }
+      },
+      {
+        "index": 3,
+        "name": "Validate source hashing on both qualified bootstrap compilers",
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_seconds": 39.366221103817225,
+        "raw_command": {
+          "path": "/repo/build/full-native-final/command-2/command.json",
+          "bytes": 1595,
+          "sha256": "b9a82de937a02684b3fafa78bee5722710164aee0f21676966a9e69fe5b45561",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-2/command.json"
+        },
+        "stdout": {
+          "path": "/repo/build/full-native-final/command-2/stdout.bin",
+          "bytes": 123,
+          "sha256": "57510754567865f322ec600dafd84c5579bd59c11052fe5c54836df58941a6a9",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-2/stdout.bin"
+        },
+        "stderr": {
+          "path": "/repo/build/full-native-final/command-2/stderr.bin",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-2/stderr.bin"
+        }
+      },
+      {
+        "index": 4,
+        "name": "Validate standard error values on both qualified bootstrap compilers",
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_seconds": 45.83336625620723,
+        "raw_command": {
+          "path": "/repo/build/full-native-final/command-3/command.json",
+          "bytes": 1630,
+          "sha256": "bda67b62cc19009d11d26df0efa0c27e7162f18adecfbac180b65e9c1ba08659",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-3/command.json"
+        },
+        "stdout": {
+          "path": "/repo/build/full-native-final/command-3/stdout.bin",
+          "bytes": 139,
+          "sha256": "c6d98d893444e3a92b582f7faf0c3bd4e511c92d9a67bf28cc6fcaf6171019f1",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-3/stdout.bin"
+        },
+        "stderr": {
+          "path": "/repo/build/full-native-final/command-3/stderr.bin",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-3/stderr.bin"
+        }
+      },
+      {
+        "index": 5,
+        "name": "Package standard error evidence",
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_seconds": 4.256202412769198,
+        "raw_command": {
+          "path": "/repo/build/full-native-final/command-4/command.json",
+          "bytes": 1698,
+          "sha256": "5b0e0e15ee0f615aa06a9b814fa35ef7543aa07c8bf0ebccfeda252030670e8b",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-4/command.json"
+        },
+        "stdout": {
+          "path": "/repo/build/full-native-final/command-4/stdout.bin",
+          "bytes": 406,
+          "sha256": "2b73069af004351312274ff5c468d02522e75c8ab395913746406a0f03d02bf7",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-4/stdout.bin"
+        },
+        "stderr": {
+          "path": "/repo/build/full-native-final/command-4/stderr.bin",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-4/stderr.bin"
+        }
+      },
+      {
+        "index": 6,
+        "name": "Verify standard error commands, I/O, sanitizer controls and package",
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_seconds": 13.881127027794719,
+        "raw_command": {
+          "path": "/repo/build/full-native-final/command-5/command.json",
+          "bytes": 1603,
+          "sha256": "a26fea51a96ae9f26746804e4cc424cb6fbd97c49d61798a54ffab027ea1d11d",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-5/command.json"
+        },
+        "stdout": {
+          "path": "/repo/build/full-native-final/command-5/stdout.bin",
+          "bytes": 678,
+          "sha256": "573b88d3022ea266d13e1e7752d35c2df68e9f81756ad72bb9bd8dc42c349d0f",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-5/stdout.bin"
+        },
+        "stderr": {
+          "path": "/repo/build/full-native-final/command-5/stderr.bin",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-5/stderr.bin"
+        }
+      },
+      {
+        "index": 7,
+        "name": "Verify same-output build cache with both compiler stages",
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_seconds": 176.73460202664137,
+        "raw_command": {
+          "path": "/repo/build/full-native-final/command-6/command.json",
+          "bytes": 1593,
+          "sha256": "a63aaf43b1e9256c0fc35fe33cda70e7b40c385e241ea6ae56f07710c10e11c6",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-6/command.json"
+        },
+        "stdout": {
+          "path": "/repo/build/full-native-final/command-6/stdout.bin",
+          "bytes": 71,
+          "sha256": "b9ead623a022059a92b69820651aa61650da57c92103f564ec01846c4770d6ee",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-6/stdout.bin"
+        },
+        "stderr": {
+          "path": "/repo/build/full-native-final/command-6/stderr.bin",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-6/stderr.bin"
+        }
+      },
+      {
+        "index": 8,
+        "name": "Validate the independent test-summary CLI with stage1",
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_seconds": 46.574616273865104,
+        "raw_command": {
+          "path": "/repo/build/full-native-final/command-7/command.json",
+          "bytes": 1598,
+          "sha256": "66d43c995dda0441b24d82bc33b740cf55be29c5ad65b8412c4ce75666784954",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-7/command.json"
+        },
+        "stdout": {
+          "path": "/repo/build/full-native-final/command-7/stdout.bin",
+          "bytes": 8083,
+          "sha256": "5a9f3bbf1693fecee1938a6d1b6880b9d16c86d0dac1ab473d7b8389a3aa2b29",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-7/stdout.bin"
+        },
+        "stderr": {
+          "path": "/repo/build/full-native-final/command-7/stderr.bin",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-7/stderr.bin"
+        }
+      },
+      {
+        "index": 9,
+        "name": "Package independent test-summary evidence with adversarial filenames",
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_seconds": 1.4983043130487204,
+        "raw_command": {
+          "path": "/repo/build/full-native-final/command-8/command.json",
+          "bytes": 1543,
+          "sha256": "8c4f1a74d4e5c53c7d7a75114fefc2fb249702bc16df1d128259db5cece73ea4",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-8/command.json"
+        },
+        "stdout": {
+          "path": "/repo/build/full-native-final/command-8/stdout.bin",
+          "bytes": 399,
+          "sha256": "4c472017de1a15eed73a712c53a342fdd3e61644d9daa7abc0e3bbf334b43fdb",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-8/stdout.bin"
+        },
+        "stderr": {
+          "path": "/repo/build/full-native-final/command-8/stderr.bin",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-8/stderr.bin"
+        }
+      },
+      {
+        "index": 10,
+        "name": "Verify independent test-summary commands and package",
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_seconds": 8.47903754748404,
+        "raw_command": {
+          "path": "/repo/build/full-native-final/command-9/command.json",
+          "bytes": 1603,
+          "sha256": "aa140ee310aa466b6d71e19be2cf3d1b3049757e6becb8f41513921a29db9394",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-9/command.json"
+        },
+        "stdout": {
+          "path": "/repo/build/full-native-final/command-9/stdout.bin",
+          "bytes": 681,
+          "sha256": "a8af4914a275b7981de434c4de6831ef8c0b0e67fb71f62cc03a1fb870b35b98",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-9/stdout.bin"
+        },
+        "stderr": {
+          "path": "/repo/build/full-native-final/command-9/stderr.bin",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-9/stderr.bin"
+        }
+      },
+      {
+        "index": 11,
+        "name": "Validate the independent CSV CLI with stage2 and both Linux sanitizer producers",
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_seconds": 91.76726977527142,
+        "raw_command": {
+          "path": "/repo/build/full-native-final/command-10/command.json",
+          "bytes": 1631,
+          "sha256": "d5486173d2ba312ab00d5cef93929b98e99dcb7e9b3bbccf045d88e40fdd3570",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-10/command.json"
+        },
+        "stdout": {
+          "path": "/repo/build/full-native-final/command-10/stdout.bin",
+          "bytes": 436,
+          "sha256": "4029460a91a0e1bf18f6aff98270f14bbff02341d2981a09f6b709b279e301a6",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-10/stdout.bin"
+        },
+        "stderr": {
+          "path": "/repo/build/full-native-final/command-10/stderr.bin",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-10/stderr.bin"
+        }
+      },
+      {
+        "index": 12,
+        "name": "Validate the independent dependency-index CLI with stage2 and both Linux sanitizer producers",
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_seconds": 95.31642156653106,
+        "raw_command": {
+          "path": "/repo/build/full-native-final/command-11/command.json",
+          "bytes": 1631,
+          "sha256": "31b20526d9abd3563819f5c8186444df4ba213c45fc4e189d34578b9981f9f16",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-11/command.json"
+        },
+        "stdout": {
+          "path": "/repo/build/full-native-final/command-11/stdout.bin",
+          "bytes": 436,
+          "sha256": "bf58e8441c60bb887f5546f13e9a1dd5344ea29691687a37b9c833da3a9f0a0a",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-11/stdout.bin"
+        },
+        "stderr": {
+          "path": "/repo/build/full-native-final/command-11/stderr.bin",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-11/stderr.bin"
+        }
+      },
+      {
+        "index": 13,
+        "name": "Package independent CSV evidence",
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_seconds": 6.455953750759363,
+        "raw_command": {
+          "path": "/repo/build/full-native-final/command-12/command.json",
+          "bytes": 1687,
+          "sha256": "050d64251e4c7a53027be34816d6793974ff53acb5effb7a9d7a4ea5c9decd1b",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-12/command.json"
+        },
+        "stdout": {
+          "path": "/repo/build/full-native-final/command-12/stdout.bin",
+          "bytes": 394,
+          "sha256": "da35d0af18d73fd18390de616a100a1a91d0ae99fcfb3b3e53243ba695b2bbba",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-12/stdout.bin"
+        },
+        "stderr": {
+          "path": "/repo/build/full-native-final/command-12/stderr.bin",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-12/stderr.bin"
+        }
+      },
+      {
+        "index": 14,
+        "name": "Package independent dependency-index evidence",
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_seconds": 5.706007797271013,
+        "raw_command": {
+          "path": "/repo/build/full-native-final/command-13/command.json",
+          "bytes": 1687,
+          "sha256": "3f0da42a6d56ba7e873d75e0e9816226e94c8e83b4351a0ac4f384a345aacbe5",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-13/command.json"
+        },
+        "stdout": {
+          "path": "/repo/build/full-native-final/command-13/stdout.bin",
+          "bytes": 394,
+          "sha256": "a4641acf4fc846da3c7836c10976acc382bbfe32ec243219e6cb4154c8e6cc8d",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-13/stdout.bin"
+        },
+        "stderr": {
+          "path": "/repo/build/full-native-final/command-13/stderr.bin",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-13/stderr.bin"
+        }
+      },
+      {
+        "index": 15,
+        "name": "Verify independent data CLI commands, frozen outputs, sanitizers and archives",
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_seconds": 12.137910449877381,
+        "raw_command": {
+          "path": "/repo/build/full-native-final/command-14/command.json",
+          "bytes": 1636,
+          "sha256": "c928e195212679a4548291cdfac98119514c8d3ae737734141420a587e0405d8",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-14/command.json"
+        },
+        "stdout": {
+          "path": "/repo/build/full-native-final/command-14/stdout.bin",
+          "bytes": 634,
+          "sha256": "76526cdb8a4c5fdbb022456c81abd7fc55f258376bcead932868a120e406b68c",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-14/stdout.bin"
+        },
+        "stderr": {
+          "path": "/repo/build/full-native-final/command-14/stderr.bin",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-14/stderr.bin"
+        }
+      },
+      {
+        "index": 16,
+        "name": "Verify independent data CLI commands, frozen outputs, sanitizers and archives",
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_seconds": 9.891289101913571,
+        "raw_command": {
+          "path": "/repo/build/full-native-final/command-15/command.json",
+          "bytes": 1635,
+          "sha256": "e77399c5dbc4bedb9dec4abd6d57a985c9ecad747857573c49194da37683ada0",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-15/command.json"
+        },
+        "stdout": {
+          "path": "/repo/build/full-native-final/command-15/stdout.bin",
+          "bytes": 634,
+          "sha256": "aa47a767495083dd83bc5c41e114c8d6d57364714b7353192e35a61118b06c60",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-15/stdout.bin"
+        },
+        "stderr": {
+          "path": "/repo/build/full-native-final/command-15/stderr.bin",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-15/stderr.bin"
+        }
+      },
+      {
+        "index": 17,
+        "name": "Validate system runtime and both selfhost frontends under independent GCC ASan and UBSan",
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_seconds": 15.959258047863841,
+        "raw_command": {
+          "path": "/repo/build/full-native-final/command-16/command.json",
+          "bytes": 1602,
+          "sha256": "7da68c683481b5de2401f59bc20b98106e579b7d23554c3ee439048807833ec1",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-16/command.json"
+        },
+        "stdout": {
+          "path": "/repo/build/full-native-final/command-16/stdout.bin",
+          "bytes": 122,
+          "sha256": "a19fcb784b8643af1c64b926ffd780d07e5a3937a5a23e0b38173ccddc19cf21",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-16/stdout.bin"
+        },
+        "stderr": {
+          "path": "/repo/build/full-native-final/command-16/stderr.bin",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-16/stderr.bin"
+        }
+      },
+      {
+        "index": 18,
+        "name": "Validate all generated programs and the actual stage2 compiler under independent GCC ASan and UBSan",
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_seconds": 421.8044426944107,
+        "raw_command": {
+          "path": "/repo/build/full-native-final/command-17/command.json",
+          "bytes": 1603,
+          "sha256": "0123d310548c21e27d2d93343d8f89db2f63f824cd1d555986150c7b5e909eb6",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-17/command.json"
+        },
+        "stdout": {
+          "path": "/repo/build/full-native-final/command-17/stdout.bin",
+          "bytes": 209,
+          "sha256": "d35b98f56ac84e9831594c4d82c895452793f215b08d9d23d93d6c428a482566",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-17/stdout.bin"
+        },
+        "stderr": {
+          "path": "/repo/build/full-native-final/command-17/stderr.bin",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-17/stderr.bin"
+        }
+      },
+      {
+        "index": 19,
+        "name": "Package source-free system sanitizer evidence",
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_seconds": 0.807273730635643,
+        "raw_command": {
+          "path": "/repo/build/full-native-final/command-18/command.json",
+          "bytes": 1710,
+          "sha256": "1a41616c3efa0203eff4a0c5519481f38c2a60c9522d6e2cb4ed4765d72a28d1",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-18/command.json"
+        },
+        "stdout": {
+          "path": "/repo/build/full-native-final/command-18/stdout.bin",
+          "bytes": 401,
+          "sha256": "214d4fb483f6adae045d45ff9c0a0c1d4f3d24ec126e33cad1c7f7efc777dc80",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-18/stdout.bin"
+        },
+        "stderr": {
+          "path": "/repo/build/full-native-final/command-18/stderr.bin",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-18/stderr.bin"
+        }
+      },
+      {
+        "index": 20,
+        "name": "Package source-free full sanitizer evidence",
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_seconds": 40.908418379724026,
+        "raw_command": {
+          "path": "/repo/build/full-native-final/command-19/command.json",
+          "bytes": 1723,
+          "sha256": "d731b16304dbb57a8fc2d7975610eac7bd466dca63516adc83e8696b3ba8728d",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-19/command.json"
+        },
+        "stdout": {
+          "path": "/repo/build/full-native-final/command-19/stdout.bin",
+          "bytes": 417,
+          "sha256": "fb97085bff98817b7bf105d70285bc9705bb4cd0b4f98d86d054f32d6b461848",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-19/stdout.bin"
+        },
+        "stderr": {
+          "path": "/repo/build/full-native-final/command-19/stderr.bin",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-19/stderr.bin"
+        }
+      },
+      {
+        "index": 21,
+        "name": "Verify source-free system and full sanitizer commands, outputs and packages",
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_seconds": 10.774089135229588,
+        "raw_command": {
+          "path": "/repo/build/full-native-final/command-20/command.json",
+          "bytes": 1615,
+          "sha256": "67eb0c3bed47518d75791be06fca893bc0720754c11ae750ac81f1e5a70c1658",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-20/command.json"
+        },
+        "stdout": {
+          "path": "/repo/build/full-native-final/command-20/stdout.bin",
+          "bytes": 607,
+          "sha256": "d2d0f3ef8492a5fcf58c28be29d910b072689e651e76a2fa061696af513b20cc",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-20/stdout.bin"
+        },
+        "stderr": {
+          "path": "/repo/build/full-native-final/command-20/stderr.bin",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-20/stderr.bin"
+        }
+      },
+      {
+        "index": 22,
+        "name": "Verify source-free system and full sanitizer commands, outputs and packages",
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_seconds": 18.370981400832534,
+        "raw_command": {
+          "path": "/repo/build/full-native-final/command-21/command.json",
+          "bytes": 1617,
+          "sha256": "ceaea910eaf1ee45aaee7b24ab0db59318f78c864ea79ff7419e388e271e4dbb",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-21/command.json"
+        },
+        "stdout": {
+          "path": "/repo/build/full-native-final/command-21/stdout.bin",
+          "bytes": 695,
+          "sha256": "b7729cc70b9b09b861eac260eb6dc42d5687186c70339e1f78bfef559beb0ec3",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-21/stdout.bin"
+        },
+        "stderr": {
+          "path": "/repo/build/full-native-final/command-21/stderr.bin",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-21/stderr.bin"
+        }
+      },
+      {
+        "index": 23,
+        "name": "Sweep the original corpus with the final selfhost compiler",
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_seconds": 13.784278804436326,
+        "raw_command": {
+          "path": "/repo/build/full-native-final/command-22/command.json",
+          "bytes": 1603,
+          "sha256": "d7e2549a4da93217aad295d262e4342940f198d43f4d6450d5fef49afab5bb30",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-22/command.json"
+        },
+        "stdout": {
+          "path": "/repo/build/full-native-final/command-22/stdout.bin",
+          "bytes": 323,
+          "sha256": "7d82b5bbefb320b722d8b9ca49997675e48ae077f227959b8a670f4b34ddda91",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-22/stdout.bin"
+        },
+        "stderr": {
+          "path": "/repo/build/full-native-final/command-22/stderr.bin",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-22/stderr.bin"
+        }
+      },
+      {
+        "index": 24,
+        "name": "Validate original enum and result programs",
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_seconds": 5.352023145183921,
+        "raw_command": {
+          "path": "/repo/build/full-native-final/command-23/command.json",
+          "bytes": 1627,
+          "sha256": "b4de6686fea89c524b48b890f5a8735e03e48cc27fae189d04deb191dd3501aa",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-23/command.json"
+        },
+        "stdout": {
+          "path": "/repo/build/full-native-final/command-23/stdout.bin",
+          "bytes": 251,
+          "sha256": "7f54b2721dcd4444fefdeebd0efbaa589a799c12c394d40cff95ecc8819294af",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-23/stdout.bin"
+        },
+        "stderr": {
+          "path": "/repo/build/full-native-final/command-23/stderr.bin",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-23/stderr.bin"
+        }
+      },
+      {
+        "index": 25,
+        "name": "Validate original tuple and composition programs",
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_seconds": 7.6654339618980885,
+        "raw_command": {
+          "path": "/repo/build/full-native-final/command-24/command.json",
+          "bytes": 1762,
+          "sha256": "38616ecb5e1ba906e004f6973a6a910100777855f8a1229103f5e0cec161d36b",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-24/command.json"
+        },
+        "stdout": {
+          "path": "/repo/build/full-native-final/command-24/stdout.bin",
+          "bytes": 265,
+          "sha256": "140434abba6b564883136b7f9e270796a821c159747507557185c01bf0729057",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-24/stdout.bin"
+        },
+        "stderr": {
+          "path": "/repo/build/full-native-final/command-24/stderr.bin",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-24/stderr.bin"
+        }
+      },
+      {
+        "index": 26,
+        "name": "Validate original Optional and Result control-flow programs",
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_seconds": 5.34039656072855,
+        "raw_command": {
+          "path": "/repo/build/full-native-final/command-25/command.json",
+          "bytes": 1762,
+          "sha256": "9a5aecbd3a91600bf12d31f902f99091a6b31971dae3923077b6878797cc2127",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-25/command.json"
+        },
+        "stdout": {
+          "path": "/repo/build/full-native-final/command-25/stdout.bin",
+          "bytes": 294,
+          "sha256": "d360b5f5adfb3cd0f95b589964ffce361857173d077ca0317c724c825823842c",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-25/stdout.bin"
+        },
+        "stderr": {
+          "path": "/repo/build/full-native-final/command-25/stderr.bin",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-25/stderr.bin"
+        }
+      },
+      {
+        "index": 27,
+        "name": "Validate original reference and Map slot programs",
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_seconds": 3.319214168936014,
+        "raw_command": {
+          "path": "/repo/build/full-native-final/command-26/command.json",
+          "bytes": 1769,
+          "sha256": "d58a6a480e403e2c442d6c8bca0e56d68bb736d1b8b5193fa9b4a22760fcce29",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-26/command.json"
+        },
+        "stdout": {
+          "path": "/repo/build/full-native-final/command-26/stdout.bin",
+          "bytes": 189,
+          "sha256": "f69f6771b61cc0b0cb95d03b2823a416789023843dd51515e05330b50eea1cfb",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-26/stdout.bin"
+        },
+        "stderr": {
+          "path": "/repo/build/full-native-final/command-26/stderr.bin",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-26/stderr.bin"
+        }
+      },
+      {
+        "index": 28,
+        "name": "Validate original multiple-owner view programs",
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_seconds": 2.156536787748337,
+        "raw_command": {
+          "path": "/repo/build/full-native-final/command-27/command.json",
+          "bytes": 1783,
+          "sha256": "e44a9b74d018dac701c781223ec7ec95718ac4c39c18fb8e39b360fe8d9875dc",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-27/command.json"
+        },
+        "stdout": {
+          "path": "/repo/build/full-native-final/command-27/stdout.bin",
+          "bytes": 120,
+          "sha256": "28f80f59f3eef56b2c2f0423fe15116097a68dfe52efc3a1d593ffac33536806",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-27/stdout.bin"
+        },
+        "stderr": {
+          "path": "/repo/build/full-native-final/command-27/stderr.bin",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-27/stderr.bin"
+        }
+      },
+      {
+        "index": 29,
+        "name": "Check owned Optional loop cleanup",
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_seconds": 2.0825801733881235,
+        "raw_command": {
+          "path": "/repo/build/full-native-final/command-28/command.json",
+          "bytes": 1808,
+          "sha256": "d99b642cfe7e543a38d9f3092b6a47f9cf989cfa313f596e4e8b503f7e889850",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-28/command.json"
+        },
+        "stdout": {
+          "path": "/repo/build/full-native-final/command-28/stdout.bin",
+          "bytes": 104,
+          "sha256": "73c712d89d87c62995a78aa65e7cc6c81cf5931de968316451bb83f1e9ca5868",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-28/stdout.bin"
+        },
+        "stderr": {
+          "path": "/repo/build/full-native-final/command-28/stderr.bin",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-28/stderr.bin"
+        }
+      },
+      {
+        "index": 30,
+        "name": "Check pattern payload destruction before arm execution",
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_seconds": 1.798492081463337,
+        "raw_command": {
+          "path": "/repo/build/full-native-final/command-29/command.json",
+          "bytes": 1656,
+          "sha256": "8f0e1254a38c689a4d4aa4076ff406237b1fc4c90c2ab6dfd0ed8519eb231cad",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-29/command.json"
+        },
+        "stdout": {
+          "path": "/repo/build/full-native-final/command-29/stdout.bin",
+          "bytes": 88,
+          "sha256": "af6663d6947046d72a43c25051c030d729581e77cade1849674cf5719618b656",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-29/stdout.bin"
+        },
+        "stderr": {
+          "path": "/repo/build/full-native-final/command-29/stderr.bin",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-29/stderr.bin"
+        }
+      },
+      {
+        "index": 31,
+        "name": "Check isolated application runner configurations",
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_seconds": 0.6481060869991779,
+        "raw_command": {
+          "path": "/repo/build/full-native-final/command-30/command.json",
+          "bytes": 1545,
+          "sha256": "723be01316be249fc54fbdac65bfd98c6f533058372ff373bd5a2f0364cbb1ce",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-30/command.json"
+        },
+        "stdout": {
+          "path": "/repo/build/full-native-final/command-30/stdout.bin",
+          "bytes": 38,
+          "sha256": "f1275f07a3ac72226253e43eb4a71bf866ef8294081abe2a2a43fc477bed97c9",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-30/stdout.bin"
+        },
+        "stderr": {
+          "path": "/repo/build/full-native-final/command-30/stderr.bin",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-30/stderr.bin"
+        }
+      },
+      {
+        "index": 32,
+        "name": "Validate ordinary selfhost build and run",
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_seconds": 93.59567466937006,
+        "raw_command": {
+          "path": "/repo/build/full-native-final/command-31/command.json",
+          "bytes": 1607,
+          "sha256": "3dca0c3b60535302632601e00c2529658862c0013defe2691c9aaedc29e60ebb",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-31/command.json"
+        },
+        "stdout": {
+          "path": "/repo/build/full-native-final/command-31/stdout.bin",
+          "bytes": 4303,
+          "sha256": "65e68116940156bc00a0c6b14efdabc2f33817910b2d2e9a4d960577ff8a4926",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-31/stdout.bin"
+        },
+        "stderr": {
+          "path": "/repo/build/full-native-final/command-31/stderr.bin",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-31/stderr.bin"
+        }
+      },
+      {
+        "index": 33,
+        "name": "Validate selfhost structured diagnostics",
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_seconds": 58.40546205639839,
+        "raw_command": {
+          "path": "/repo/build/full-native-final/command-32/command.json",
+          "bytes": 1613,
+          "sha256": "6b051d8f21d9a9e91a3bda88d87ed81e492f2853eb694ae3563550b9d545ec83",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-32/command.json"
+        },
+        "stdout": {
+          "path": "/repo/build/full-native-final/command-32/stdout.bin",
+          "bytes": 14703,
+          "sha256": "7b64d54d217e5a1e3ac0893c12dc74aebd132c329e2a8fb405fa0245b15cccb5",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-32/stdout.bin"
+        },
+        "stderr": {
+          "path": "/repo/build/full-native-final/command-32/stderr.bin",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-32/stderr.bin"
+        }
+      },
+      {
+        "index": 34,
+        "name": "Validate native build and run JSON diagnostics",
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_seconds": 55.361523270606995,
+        "raw_command": {
+          "path": "/repo/build/full-native-final/command-33/command.json",
+          "bytes": 1612,
+          "sha256": "b5b23e13f61a817bacd6b174dfce1f17ce86899e9909f89060376641765fb49c",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-33/command.json"
+        },
+        "stdout": {
+          "path": "/repo/build/full-native-final/command-33/stdout.bin",
+          "bytes": 4452,
+          "sha256": "ea32be852c271782ae8aef03e0f93d1febcbda5f2a45fdb24c9859e18f84ef5f",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-33/stdout.bin"
+        },
+        "stderr": {
+          "path": "/repo/build/full-native-final/command-33/stderr.bin",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-33/stderr.bin"
+        }
+      },
+      {
+        "index": 35,
+        "name": "Validate check C export",
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_seconds": 30.795543855056167,
+        "raw_command": {
+          "path": "/repo/build/full-native-final/command-34/command.json",
+          "bytes": 1612,
+          "sha256": "265d195e9a053448266cecec8a37eeb7ff1268e12870eca14384e3c82d8db790",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-34/command.json"
+        },
+        "stdout": {
+          "path": "/repo/build/full-native-final/command-34/stdout.bin",
+          "bytes": 3152,
+          "sha256": "331079d79b0ddb279e2471c91a7d72371adbeb6bfc8353e5b21416289bf727e9",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-34/stdout.bin"
+        },
+        "stderr": {
+          "path": "/repo/build/full-native-final/command-34/stderr.bin",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-34/stderr.bin"
+        }
+      },
+      {
+        "index": 36,
+        "name": "Validate build C export",
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_seconds": 35.75076727196574,
+        "raw_command": {
+          "path": "/repo/build/full-native-final/command-35/command.json",
+          "bytes": 1610,
+          "sha256": "c1397758688ff10b91187e412e6845ded7232390eb652a122f858010a5b20c33",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-35/command.json"
+        },
+        "stdout": {
+          "path": "/repo/build/full-native-final/command-35/stdout.bin",
+          "bytes": 3038,
+          "sha256": "a4403a94f7c0d67428e92a6eba8ce0a352a330840f22c22c750bd2e88eea4a80",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-35/stdout.bin"
+        },
+        "stderr": {
+          "path": "/repo/build/full-native-final/command-35/stderr.bin",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-35/stderr.bin"
+        }
+      },
+      {
+        "index": 37,
+        "name": "Validate explicit build targets",
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_seconds": 276.9726109113544,
+        "raw_command": {
+          "path": "/repo/build/full-native-final/command-36/command.json",
+          "bytes": 1612,
+          "sha256": "f8d214575516d9b6f88862bac7a2ca0619281acdcee97b238207c90aba835005",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-36/command.json"
+        },
+        "stdout": {
+          "path": "/repo/build/full-native-final/command-36/stdout.bin",
+          "bytes": 2826,
+          "sha256": "50a00d4481d95e45dde2e098e9a5a75df11c12af3de054f051c45567419201f2",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-36/stdout.bin"
+        },
+        "stderr": {
+          "path": "/repo/build/full-native-final/command-36/stderr.bin",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-36/stderr.bin"
+        }
+      },
+      {
+        "index": 38,
+        "name": "Validate explicit run targets",
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_seconds": 111.01310184597969,
+        "raw_command": {
+          "path": "/repo/build/full-native-final/command-37/command.json",
+          "bytes": 1611,
+          "sha256": "f94c4335b186a8af3eb8ef7a3522d3f05ace9e9de6aa12d7affb946dee32de6d",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-37/command.json"
+        },
+        "stdout": {
+          "path": "/repo/build/full-native-final/command-37/stdout.bin",
+          "bytes": 1970,
+          "sha256": "fe40c7aa5dd2cba27e9ee52debcb6535c2ac291c2debfab863be2209f402e304",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-37/stdout.bin"
+        },
+        "stderr": {
+          "path": "/repo/build/full-native-final/command-37/stderr.bin",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-37/stderr.bin"
+        }
+      },
+      {
+        "index": 39,
+        "name": "Validate help, version and toolchain status",
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_seconds": 11.673794072121382,
+        "raw_command": {
+          "path": "/repo/build/full-native-final/command-38/command.json",
+          "bytes": 1609,
+          "sha256": "106557c2d49f13cc7c8d34c96d3b14a3563cb1d05dc2053a1ff9bbab2a00e0b5",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-38/command.json"
+        },
+        "stdout": {
+          "path": "/repo/build/full-native-final/command-38/stdout.bin",
+          "bytes": 1656,
+          "sha256": "c4cf405a2cdbe8ce2db3ddc5d1860152230ebfdae58b66e60f4232610734c9c0",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-38/stdout.bin"
+        },
+        "stderr": {
+          "path": "/repo/build/full-native-final/command-38/stderr.bin",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-38/stderr.bin"
+        }
+      },
+      {
+        "index": 40,
+        "name": "Validate process.runWith",
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_seconds": 27.611739175394177,
+        "raw_command": {
+          "path": "/repo/build/full-native-final/command-39/command.json",
+          "bytes": 1609,
+          "sha256": "f6cb4c6cf4bb2dc731433f5b7879329f63e3410ad7875726d38c99490ec649ea",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-39/command.json"
+        },
+        "stdout": {
+          "path": "/repo/build/full-native-final/command-39/stdout.bin",
+          "bytes": 2784,
+          "sha256": "76455c70dd2c44f7f8f63bbab9add128939a0f2447b4af36635d60fdf2ab7eb4",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-39/stdout.bin"
+        },
+        "stderr": {
+          "path": "/repo/build/full-native-final/command-39/stderr.bin",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-39/stderr.bin"
+        }
+      },
+      {
+        "index": 41,
+        "name": "Validate selfhost verify on both bootstrap producers",
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_seconds": 268.1591244917363,
+        "raw_command": {
+          "path": "/repo/build/full-native-final/command-40/command.json",
+          "bytes": 1607,
+          "sha256": "8a32261427749bb7bc92fd34190e20ce75e5bdd1c4bfe3b92101cca4e052d3a9",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-40/command.json"
+        },
+        "stdout": {
+          "path": "/repo/build/full-native-final/command-40/stdout.bin",
+          "bytes": 2360,
+          "sha256": "75e0885f6febaefd96e4968ee772a27c1c50ee6d09a29fae69f7aa471c59b596",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-40/stdout.bin"
+        },
+        "stderr": {
+          "path": "/repo/build/full-native-final/command-40/stderr.bin",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-40/stderr.bin"
+        }
+      },
+      {
+        "index": 42,
+        "name": "Validate selfhost fix on both bootstrap producers",
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_seconds": 203.54572588019073,
+        "raw_command": {
+          "path": "/repo/build/full-native-final/command-41/command.json",
+          "bytes": 1605,
+          "sha256": "22713c7838d8bb635cd1ac32fea1fcf0d221a69ab589f8a425b786d4b86d677f",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-41/command.json"
+        },
+        "stdout": {
+          "path": "/repo/build/full-native-final/command-41/stdout.bin",
+          "bytes": 3840,
+          "sha256": "5b800ea16ace2eeb9bf4eebb380d45cb827eeb088931e5080f6eae6301483148",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-41/stdout.bin"
+        },
+        "stderr": {
+          "path": "/repo/build/full-native-final/command-41/stderr.bin",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-41/stderr.bin"
+        }
+      },
+      {
+        "index": 43,
+        "name": "Validate selfhost allocation queries on both bootstrap producers",
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_seconds": 13.520649516955018,
+        "raw_command": {
+          "path": "/repo/build/full-native-final/command-42/command.json",
+          "bytes": 1613,
+          "sha256": "13f1677a2b489f4934d0f5dd916ca4b41f950731359253427794c91072389a9c",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-42/command.json"
+        },
+        "stdout": {
+          "path": "/repo/build/full-native-final/command-42/stdout.bin",
+          "bytes": 3104,
+          "sha256": "077597ba5590f9196584ac13bf8c9fe73849276e778765dad53258dd879d43b3",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-42/stdout.bin"
+        },
+        "stderr": {
+          "path": "/repo/build/full-native-final/command-42/stderr.bin",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-42/stderr.bin"
+        }
+      },
+      {
+        "index": 44,
+        "name": "Package ordinary driver evidence",
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_seconds": 13.437265142798424,
+        "raw_command": {
+          "path": "/repo/build/full-native-final/command-43/command.json",
+          "bytes": 1711,
+          "sha256": "fbd850fea3b530942b1b705c931a1a8b3c895d8c4e291005fb89a12b56a9a19e",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-43/command.json"
+        },
+        "stdout": {
+          "path": "/repo/build/full-native-final/command-43/stdout.bin",
+          "bytes": 406,
+          "sha256": "b224af8162ebbe4a64052900f69d263f8c715836f1ba02ea35f62ee3a9ce627a",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-43/stdout.bin"
+        },
+        "stderr": {
+          "path": "/repo/build/full-native-final/command-43/stderr.bin",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-43/stderr.bin"
+        }
+      },
+      {
+        "index": 45,
+        "name": "Package selfhost structured diagnostic evidence",
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_seconds": 2.485270394012332,
+        "raw_command": {
+          "path": "/repo/build/full-native-final/command-44/command.json",
+          "bytes": 1725,
+          "sha256": "8c19ec12d09bdfc2c5222fcf3719f8036d06b34b0bf056c09c6abaf82cbd1ea1",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-44/command.json"
+        },
+        "stdout": {
+          "path": "/repo/build/full-native-final/command-44/stdout.bin",
+          "bytes": 416,
+          "sha256": "0141f1e6ff5c43616740d66c8a0705db4899f6ca8b1eff6579c36859c9d73ba9",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-44/stdout.bin"
+        },
+        "stderr": {
+          "path": "/repo/build/full-native-final/command-44/stderr.bin",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-44/stderr.bin"
+        }
+      },
+      {
+        "index": 46,
+        "name": "Package native JSON driver evidence",
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_seconds": 14.706094956025481,
+        "raw_command": {
+          "path": "/repo/build/full-native-final/command-45/command.json",
+          "bytes": 1723,
+          "sha256": "e7db81417dd5154a71768b8a43b8d2cb2b21a1743dfb3b58d0e71de2a0c527bf",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-45/command.json"
+        },
+        "stdout": {
+          "path": "/repo/build/full-native-final/command-45/stdout.bin",
+          "bytes": 414,
+          "sha256": "b76316e1c5ee41869e925f513ec1cbe622624df47e8020dfdf0c61947b5f6a7b",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-45/stdout.bin"
+        },
+        "stderr": {
+          "path": "/repo/build/full-native-final/command-45/stderr.bin",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-45/stderr.bin"
+        }
+      },
+      {
+        "index": 47,
+        "name": "Package check C export evidence",
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_seconds": 1.636081725358963,
+        "raw_command": {
+          "path": "/repo/build/full-native-final/command-46/command.json",
+          "bytes": 1722,
+          "sha256": "eba1a8b66169935387f92ef991c01ef90748e82a8de40fe655ec89877cda3685",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-46/command.json"
+        },
+        "stdout": {
+          "path": "/repo/build/full-native-final/command-46/stdout.bin",
+          "bytes": 411,
+          "sha256": "2ed73ca62d3fbef034866bf376d262e3cff290d9fa0e22a1d180e2a1283a55a5",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-46/stdout.bin"
+        },
+        "stderr": {
+          "path": "/repo/build/full-native-final/command-46/stderr.bin",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-46/stderr.bin"
+        }
+      },
+      {
+        "index": 48,
+        "name": "Package build C export evidence",
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_seconds": 4.771202940493822,
+        "raw_command": {
+          "path": "/repo/build/full-native-final/command-47/command.json",
+          "bytes": 1719,
+          "sha256": "5d124d15a2a687326b01566cccfd312e18dab85e63e34915b14f44bfdf445336",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-47/command.json"
+        },
+        "stdout": {
+          "path": "/repo/build/full-native-final/command-47/stdout.bin",
+          "bytes": 411,
+          "sha256": "511c36289d07969f488039bc811dd115ce1aa53e334e030f20c16e06b958a70b",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-47/stdout.bin"
+        },
+        "stderr": {
+          "path": "/repo/build/full-native-final/command-47/stderr.bin",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-47/stderr.bin"
+        }
+      },
+      {
+        "index": 49,
+        "name": "Package explicit build target evidence",
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_seconds": 1.2946020383387804,
+        "raw_command": {
+          "path": "/repo/build/full-native-final/command-48/command.json",
+          "bytes": 1726,
+          "sha256": "bdecb52c6510e49ecfd997db6c78d47f8d1c4f8cab0c1a9c2ccb56d999f787f9",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-48/command.json"
+        },
+        "stdout": {
+          "path": "/repo/build/full-native-final/command-48/stdout.bin",
+          "bytes": 413,
+          "sha256": "8de281d06102a20f07112b83f9571b27bf82347878f6cb0ce279dd22927dec10",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-48/stdout.bin"
+        },
+        "stderr": {
+          "path": "/repo/build/full-native-final/command-48/stderr.bin",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-48/stderr.bin"
+        }
+      },
+      {
+        "index": 50,
+        "name": "Package explicit run target evidence",
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_seconds": 0.6436183620244265,
+        "raw_command": {
+          "path": "/repo/build/full-native-final/command-49/command.json",
+          "bytes": 1720,
+          "sha256": "5c210226cc251328dae64a641a23d4ec3e3b77a777f5cd11004e5799ffb98fc0",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-49/command.json"
+        },
+        "stdout": {
+          "path": "/repo/build/full-native-final/command-49/stdout.bin",
+          "bytes": 407,
+          "sha256": "11ce32b82e2e32d2454979e8e8c49a73ba0f27b742ebac02f219487dc1836da1",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-49/stdout.bin"
+        },
+        "stderr": {
+          "path": "/repo/build/full-native-final/command-49/stderr.bin",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-49/stderr.bin"
+        }
+      },
+      {
+        "index": 51,
+        "name": "Package help, version and toolchain status evidence",
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_seconds": 0.286636084318161,
+        "raw_command": {
+          "path": "/repo/build/full-native-final/command-50/command.json",
+          "bytes": 1713,
+          "sha256": "59e4360725bea45ac1bfa04342f255ab8cfc8a6a8792b05abfdd6e547cba0833",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-50/command.json"
+        },
+        "stdout": {
+          "path": "/repo/build/full-native-final/command-50/stdout.bin",
+          "bytes": 401,
+          "sha256": "ad7be2a7bd10bb1c2bff75b4b1a06115baa1e8e93a8130d93fa81ad1fb029086",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-50/stdout.bin"
+        },
+        "stderr": {
+          "path": "/repo/build/full-native-final/command-50/stderr.bin",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-50/stderr.bin"
+        }
+      },
+      {
+        "index": 52,
+        "name": "Package process.runWith evidence",
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_seconds": 0.36822424083948135,
+        "raw_command": {
+          "path": "/repo/build/full-native-final/command-51/command.json",
+          "bytes": 1715,
+          "sha256": "2b04bf39392be2e73ea78675f3cd38f678e336836653f253df759aebf92ef7bb",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-51/command.json"
+        },
+        "stdout": {
+          "path": "/repo/build/full-native-final/command-51/stdout.bin",
+          "bytes": 402,
+          "sha256": "44c1aab4317dda44bddeaa94417f5281fb6025e597c751dec7def0830c87e078",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-51/stdout.bin"
+        },
+        "stderr": {
+          "path": "/repo/build/full-native-final/command-51/stderr.bin",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/command-51/stderr.bin"
+        }
+      }
+    ],
+    "not_repeated_or_not_qualified": [
+      {
+        "name": "Run seven bootstrap applications against frozen oracles",
+        "reason": "The public Full receipt above already ran and independently replayed the identical seven-application gate under selfhost/applications."
+      },
+      {
+        "name": "Verify the application commands, outputs and clean Release rebuilds",
+        "reason": "The public Full receipt above already ran and independently replayed the identical seven-application gate under selfhost/applications."
+      },
+      {
+        "name": "Record self-compilation timing, memory and generated sizes",
+        "reason": "Concurrent validation load is unsuitable for performance qualification; hosted CI owns the measurement."
+      }
+    ]
+  },
+  "finalization": {
+    "receipt": {
+      "path": "build/retire104-final-sourcefree/build/full-native-final/finalization.json",
+      "bytes": 4619,
+      "sha256": "e7294a43badd0d5ffd554d4ba264313086a36446be5afea63514af504c72ad22"
+    },
+    "status": "passed",
+    "bootstrap_receipt_sha256": "54088acecde88846f52442ff6ee6d628dce2fdf03bd0251ad85ab8e2ef4d88f5",
+    "gate_names": [
+      "spec-retirement",
+      "semantic-retirement",
+      "runtime-retirement",
+      "target-retirement",
+      "execution-retirement",
+      "filesystem-retirement",
+      "p0-native",
+      "selfhost-modulelinks"
+    ],
+    "command": {
+      "name": "Final complete environment and evidence binding",
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_seconds": 1.8659494891762733,
+      "raw_command": {
+        "path": "/repo/build/full-native-final/finalizer-command/command.json",
+        "bytes": 3779,
+        "sha256": "c5d27ce01ad037ba0e48d0e49064a4e28f1ed07b329b95d3104120a638f35ae7",
+        "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/finalizer-command/command.json"
+      },
+      "stdout": {
+        "path": "/repo/build/full-native-final/finalizer-command/stdout.bin",
+        "bytes": 7118,
+        "sha256": "7d4a866973e5b48a713d6e88725c916d3cfe4f1ba7b736a5f0593c3bc61e8d08",
+        "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/finalizer-command/stdout.bin"
+      },
+      "stderr": {
+        "path": "/repo/build/full-native-final/finalizer-command/stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "evidence_path": "build/retire104-final-sourcefree/build/full-native-final/finalizer-command/stderr.bin"
+      }
+    },
+    "environment_proof": {
+      "path": "compiler/validation/retire104-local-environment-2026-12-10.json",
+      "bytes": 7760,
+      "sha256": "8535051a346d61ae1cc4d40effba07a3848740558bd28b2971d194532a2a589b"
+    }
+  },
+  "existing_independent_products": {
+    "csv-check": {
+      "receipt": {
+        "path": "build/retire104-final-sourcefree/compiler/target/ci/csv-check/receipt.json",
+        "bytes": 2606125,
+        "sha256": "807b146ee4550986957e49239f92d24b167bb243905c42982aebf8b40d379cf0"
+      },
+      "pure_reader": {
+        "path": "build/retire104-final-sourcefree/compiler/target/ci/csv-check.tar.gz.verification.json",
+        "bytes": 680,
+        "sha256": "729d5563303cc1258366e31d3969ec4aa3a0586f3d5b45f617b723798f7854e1"
+      },
+      "archive": {
+        "path": "build/retire104-final-sourcefree/compiler/target/ci/csv-check.tar.gz",
+        "bytes": 7097647,
+        "sha256": "26a308e00fb8024a5a196bd52477aa23b07e7c8fd03749564256d1ff1af50a54",
+        "metadata": {
+          "path": "build/retire104-final-sourcefree/compiler/target/ci/csv-check.tar.gz.json",
+          "bytes": 424,
+          "sha256": "937b0256c23e80ce79345cdaab1e73719d87ad17df4dfccd6a5ba402acc75bae"
+        }
+      },
+      "counts": {
+        "native_executions": 414,
+        "sanitizer_executions": 276,
+        "cache_builds": 6
+      }
+    },
+    "dep-index": {
+      "receipt": {
+        "path": "build/retire104-final-sourcefree/compiler/target/ci/dep-index/receipt.json",
+        "bytes": 2345853,
+        "sha256": "1f9c71c84972d00e52727e504df445fe3a7bf9e555f2d4fb8bd4e6641dd25e6d"
+      },
+      "pure_reader": {
+        "path": "build/retire104-final-sourcefree/compiler/target/ci/dep-index.tar.gz.verification.json",
+        "bytes": 680,
+        "sha256": "3d52e1af83eef9ed5b7a3a2a5da2ca3375369c7afa8e50c360617c90d698be19"
+      },
+      "archive": {
+        "path": "build/retire104-final-sourcefree/compiler/target/ci/dep-index.tar.gz",
+        "bytes": 7274521,
+        "sha256": "7c07010b1de3ccc82fdb34657954b37891e90762b91d93be2929eae5744a34a8",
+        "metadata": {
+          "path": "build/retire104-final-sourcefree/compiler/target/ci/dep-index.tar.gz.json",
+          "bytes": 424,
+          "sha256": "4079d49bd8be985c020e0cfbefa9ea5d2bae6a844aabda35e8a2da98e020f35f"
+        }
+      },
+      "counts": {
+        "native_executions": 336,
+        "sanitizer_executions": 224,
+        "cache_builds": 6
+      }
+    },
+    "system-sanitize": {
+      "receipt": {
+        "path": "build/retire104-final-sourcefree/compiler/target/ci/system-sanitize/receipt.json",
+        "bytes": 158578,
+        "sha256": "9c2ae90df179867d04aea8f323b03ff177a0dee3e617cc2a8e7da76a9185f2cf"
+      },
+      "pure_reader": {
+        "path": "build/retire104-final-sourcefree/compiler/target/ci/system-sanitize.tar.gz.verification.json",
+        "bytes": 651,
+        "sha256": "2e647c5775332edb50fe50caa7bdbe19aa105c39715da1debaf10d6bc402304d"
+      },
+      "archive": {
+        "path": "build/retire104-final-sourcefree/compiler/target/ci/system-sanitize.tar.gz",
+        "bytes": 673110,
+        "sha256": "08ef4cc37cf085b4f01ae5ef2c40852aa8f62b85d407ead22f0d8c274f89a5d6",
+        "metadata": {
+          "path": "build/retire104-final-sourcefree/compiler/target/ci/system-sanitize.tar.gz.json",
+          "bytes": 431,
+          "sha256": "1dd5896780d97637bce841531ba7dc3768fd548d353cdfc98fecc06dd4959bfe"
+        }
+      },
+      "counts": {
+        "interface_executions": 14,
+        "runtime_executions": 1,
+        "capability_controls": 3
+      }
+    },
+    "selfhost-sanitizers": {
+      "receipt": {
+        "path": "build/retire104-final-sourcefree/compiler/target/ci/selfhost-sanitizers/receipt.json",
+        "bytes": 9206015,
+        "sha256": "909c0ffc418fb3d146afb024444a6a34a56375db32599edf189387ca51609d70"
+      },
+      "pure_reader": {
+        "path": "build/retire104-final-sourcefree/compiler/target/ci/selfhost-sanitizers.tar.gz.verification.json",
+        "bytes": 747,
+        "sha256": "a993d59953aa59a64d1005bf43ad7f10e8debafe734d9d066efb6704eec8f545"
+      },
+      "archive": {
+        "path": "build/retire104-final-sourcefree/compiler/target/ci/selfhost-sanitizers.tar.gz",
+        "bytes": 53403968,
+        "sha256": "fceb944d8e2cff64f51139ce25244463228772ba7e6b02b13d2a35ec59c01a4c",
+        "metadata": {
+          "path": "build/retire104-final-sourcefree/compiler/target/ci/selfhost-sanitizers.tar.gz.json",
+          "bytes": 447,
+          "sha256": "c8543d3fe99f144fd5404aafdbde4eed6167f80ec428c443a5c497c197faa8cb"
+        }
+      },
+      "counts": {
+        "programs": 961,
+        "capability_controls": 3,
+        "compiler_checks": 2241,
+        "compiler_emissions": 960,
+        "stress": 8,
+        "diagnostic_executions": 186,
+        "fixed_point": true
+      }
+    },
+    "test-summary": {
+      "receipt": {
+        "path": "build/retire104-final-sourcefree/compiler/target/ci/test-summary/receipt.json",
+        "bytes": 670233,
+        "sha256": "f757e2910caf20731d0b7aedead220827b48a023389f5e7acf8289b4709c614c"
+      },
+      "pure_reader": {
+        "path": "build/retire104-final-sourcefree/compiler/target/ci/test-summary.tar.gz.verification.json",
+        "bytes": 729,
+        "sha256": "bad5b13ff88f3db284fbcc0528fd1eeb1b82ed2c01b357a8623b8690990e0062"
+      },
+      "archive": {
+        "path": "build/retire104-final-sourcefree/compiler/target/ci/test-summary.tar.gz",
+        "bytes": 1505715,
+        "sha256": "222f56e37597dc0b9a81dec9d5d991b56ea63f479bf119a379f44241a87392f6",
+        "metadata": {
+          "path": "build/retire104-final-sourcefree/compiler/target/ci/test-summary.tar.gz.json",
+          "bytes": 429,
+          "sha256": "e8b3671d6354d6bef4949bae5a9b6c7d84da6f63a8a282b9f7e0de5f9662d4e7"
+        }
+      },
+      "counts": {
+        "builds": 3,
+        "cleanup_controls": 2,
+        "executions": 213,
+        "scenarios": 71
+      }
+    },
+    "selfhost-errors": {
+      "receipt": {
+        "path": "build/retire104-final-sourcefree/compiler/target/ci/selfhost-errors/receipt.json",
+        "bytes": 992175,
+        "sha256": "d5a9fc215206e3120e5349144a965ae4d7957e3865240d5024da3f02d007efbe"
+      },
+      "pure_reader": {
+        "path": "build/retire104-final-sourcefree/compiler/target/ci/selfhost-errors.tar.gz.verification.json",
+        "bytes": 726,
+        "sha256": "658ecf3e65a4f63a0fa6c41b64d919684fe671c0fe986ffbb8e98a9516faff78"
+      },
+      "archive": {
+        "path": "build/retire104-final-sourcefree/compiler/target/ci/selfhost-errors.tar.gz",
+        "bytes": 5097185,
+        "sha256": "b2163bd88b14f1d79698349aed2206cf083b0fa4f8f872fe11256462c1c8280c",
+        "metadata": {
+          "path": "build/retire104-final-sourcefree/compiler/target/ci/selfhost-errors.tar.gz.json",
+          "bytes": 436,
+          "sha256": "1cf21c4c8914f296024c873851b84d04ff50ab9e659ed19865f60d67b5df746a"
+        }
+      },
+      "counts": {
+        "native_executions": 192,
+        "windows_counterpart_executions": 0,
+        "sanitizer_executions": 96,
+        "cleanup_controls": 4,
+        "oracle_controls": 6
+      }
+    }
+  },
+  "digest": {
+    "receipt": {
+      "path": "build/retire104-final-sourcefree/compiler/target/ci/selfhost-digest/receipt.json",
+      "bytes": 29884,
+      "sha256": "defc992abccf5dccd1f6e2588fddf3f9c62961009dfb804003ef77ad528c9105"
+    },
+    "status": "passed",
+    "executions": 184,
+    "vector_receipt_sha256": "e49b3cdef24f7b92cdd0d2c2aca06c5f74b6abc81f2c5399f21d3774cfef8d7d"
+  },
+  "cache": {
+    "receipt": {
+      "path": "build/retire104-final-sourcefree/compiler/target/ci/cache100/receipt.json",
+      "bytes": 337047,
+      "sha256": "3779841a49d31ac7890415c8814c9a3d52ea71cc34ee4091153f14d27128c327"
+    },
+    "status": "passed",
+    "builds": 24,
+    "controls": 32,
+    "control_stage_records": 2
+  },
+  "sanitizer_details": {
+    "system_runtime_process_calls": {
+      "normal_exit": 67,
+      "signal_exit": 1,
+      "launch_failure": 33,
+      "invalid_arguments": 1,
+      "note": "Includes 32 each of exit 37/127 and launch failure; stdout/stderr routing, argv and closed stdout."
+    },
+    "system_limits": [
+      "ASan+UBSan only; no TSan or Windows/macOS sanitizer claim.",
+      "LeakSanitizer disabled; generated programs and direct probe also use YV_ALLOC_CHECK.",
+      "Native malloc buffers are covered for invalid access, not by YV_ALLOC_CHECK leak counting."
+    ],
+    "all_programs_passed": 961,
+    "all_programs_total": 961,
+    "instrumented_compiler_receipt": {
+      "path": "/repo/compiler/target/ci/selfhost-sanitizers/run-goosadmv/stage2-compiler/receipt.json",
+      "bytes": 3788642,
+      "sha256": "3edc126f9ce693f1977e587f8d3927aa94d3d032d19d740d8459b52214cf7862",
+      "evidence_path": "build/retire104-final-sourcefree/compiler/target/ci/selfhost-sanitizers/run-goosadmv/stage2-compiler/receipt.json"
+    },
+    "instrumented_compiler_artifact": {
+      "path": "/repo/compiler/target/ci/selfhost-sanitizers/run-goosadmv/stage2-compiler/build/yavo-stage2-sanitized",
+      "bytes": 14942280,
+      "sha256": "c3494f3a57878d3174cd6ced8187e15a3b7c8740304f994d530495ed6d9034f8",
+      "evidence_path": "build/retire104-final-sourcefree/compiler/target/ci/selfhost-sanitizers/run-goosadmv/stage2-compiler/build/yavo-stage2-sanitized"
+    },
+    "instrumented_compiler_checks": {
+      "passed": 2241,
+      "total": 2241,
+      "not_run": 0
+    },
+    "instrumented_compiler_emissions": {
+      "passed": 960,
+      "total": 960,
+      "not_run": 0
+    },
+    "instrumented_compiler_stress": {
+      "passed": 8,
+      "total": 8,
+      "not_run": 0
+    },
+    "instrumented_compiler_diagnostic_executions": 186,
+    "instrumented_compiler_fixed_point": true,
+    "all_program_limits": [
+      "Linux only; no TSan.",
+      "LeakSanitizer is disabled by the reusable runner; normal exits use YV_ALLOC_CHECK."
+    ]
+  },
+  "eight_contract_bindings": {
+    "spec-retirement": {
+      "receipt_sha256": "069a3ca42ea243309cdc24e181efa9407a39e7b8ce1bbcf986582e0d5466402e",
+      "verification_sha256": "d517d4994c2a8859599e20755a1c332f1571e9d7f5b62da79549659c643adc70",
+      "archive_sha256": "ca3670d3b9dd72202e61e5b262863b0eef0f6e215b72cae284260b87e4c31fcd",
+      "bootstrap_receipt_sha256": "54088acecde88846f52442ff6ee6d628dce2fdf03bd0251ad85ab8e2ef4d88f5",
+      "verification_schema": "yavo-spec-retirement-verification/1"
+    },
+    "semantic-retirement": {
+      "receipt_sha256": "1e4c4b4a849d408bee41a18f6198302cbe2207139cbfe254eab44fd35992f6b4",
+      "verification_sha256": "3a402ae9f19e7f35ed7e73976202715a6950a293f22cc06d40e763e9d7bb6764",
+      "archive_sha256": "092c9f42b686876a2f9225b3fe3595f5d8ac6ab892403efa63dff53b63ec540f",
+      "bootstrap_receipt_sha256": "54088acecde88846f52442ff6ee6d628dce2fdf03bd0251ad85ab8e2ef4d88f5",
+      "verification_schema": "yavo-semantic-retirement-verification/1"
+    },
+    "runtime-retirement": {
+      "receipt_sha256": "ed566a1b95c91f452db21443c70cf2dbba694879602350458d7f7155fdd8d533",
+      "verification_sha256": "91ea0d81f03cb60aaf07b4b14906f90101a4c8661220eb68479a6add7cdce1b5",
+      "archive_sha256": "c8821ff3caa799ad7952d634d1836fb5a29e900f3be154a929009cdd5910696f",
+      "bootstrap_receipt_sha256": "54088acecde88846f52442ff6ee6d628dce2fdf03bd0251ad85ab8e2ef4d88f5",
+      "verification_schema": "yavo-runtime-retirement-verification/1"
+    },
+    "target-retirement": {
+      "receipt_sha256": "53e2be59a5057b0f40ea59ce41f1e948b14fee59379cd122a8e35b21e65028c0",
+      "verification_sha256": "46191537a498e0168e4a9f82b4df69fdb026f6ead1dec4eefc2c432f4fc4b685",
+      "archive_sha256": "2fe0931dd8c8047248229b8db7a8a70324c9a0c982937ef91be3dbb1c1b0d5cd",
+      "bootstrap_receipt_sha256": "54088acecde88846f52442ff6ee6d628dce2fdf03bd0251ad85ab8e2ef4d88f5",
+      "verification_schema": "yavo-target-retirement-verification/1"
+    },
+    "execution-retirement": {
+      "receipt_sha256": "bfa49edd8fb5116e40823d5701549e6b674611e4a734e258a88d8b2b3a26659a",
+      "verification_sha256": "c7107c6176c282d882c99c2a34ea2f04919c8282bee3b6a9bcba6b142fb335c3",
+      "archive_sha256": "023f72513ee3bf7281897efc0909f90b77442524a690e6092ca24e79f569e76b",
+      "bootstrap_receipt_sha256": "54088acecde88846f52442ff6ee6d628dce2fdf03bd0251ad85ab8e2ef4d88f5",
+      "verification_schema": "yavo-execution-retirement-verification/1"
+    },
+    "filesystem-retirement": {
+      "receipt_sha256": "8360dee1002e5623c1b4ed3ece50785b46bd1263b48542eb5a0451ee43c70117",
+      "verification_sha256": "4de7352ecaf1a84d59ca35740173a39ec03ddbc0a5c7a2a317d9fca999e69f2e",
+      "archive_sha256": "0219d1b76e9441ec1b0b98d4200839f11c7941bb68f49c4bdf4b11de8f71f4c7",
+      "bootstrap_receipt_sha256": "54088acecde88846f52442ff6ee6d628dce2fdf03bd0251ad85ab8e2ef4d88f5",
+      "verification_schema": "yavo-filesystem-retirement-verification/1"
+    },
+    "p0-native": {
+      "receipt_sha256": "f7e49360e85634224e6310494856b8535b6047781199673858b464ceeb211f3d",
+      "verification_sha256": "7e38aff5b1e604a0cdf33b19156b4f0329d0f17b02488144238a784d6ef6af8a",
+      "archive_sha256": "de7162a65e163a32385b550f33d453c50aaf273b2498b1925c5ef4ec5651481d",
+      "bootstrap_receipt_sha256": "54088acecde88846f52442ff6ee6d628dce2fdf03bd0251ad85ab8e2ef4d88f5",
+      "verification_schema": "yavo-p0-native-allocation-verification/1"
+    },
+    "selfhost-modulelinks": {
+      "receipt_sha256": "ba851f73ad2f0f8e162358c80e921ebec72b51ef80c8e68d30412e8d3748fedd",
+      "verification_sha256": "fadf2113ffffbe337543c6914ad76456c645bd161c576fab0be3730e2dec69d2",
+      "archive_sha256": "3b2cafb5d5918d59f8bfe0fd25c23f3761e4f449aade3165f1fe73d921400611",
+      "bootstrap_receipt_sha256": "54088acecde88846f52442ff6ee6d628dce2fdf03bd0251ad85ab8e2ef4d88f5",
+      "verification_schema": "yavo-module-links-verification/1"
+    }
+  },
+  "eight_archive_audit_totals": {
+    "archive_bytes": 445941587,
+    "files": 14841,
+    "directories": 5674,
+    "payload_bytes": 1605863955,
+    "command_json_files": 3375,
+    "current_attempt_command_json_files": 3027,
+    "retained_attempt_command_json_files": 348,
+    "rust_oracle_txt_files": 10,
+    "archives": 8
+  },
+  "counting_policy": "52 outer native-pipeline commands, four public-Full steps, eight contract gates, source cases, builds, runtime executions, sanitizer controls and historical-function mappings are separate units. No aggregate test total is asserted. Exact 129-spec, P0 71/42, 180-function and C 361/4/29 partitions remain in the byte-preserved contracts record.",
+  "limits": [
+    "Local x86_64 Linux qualification; Windows and macOS build-host/native acceptance await CI 48574033651.",
+    "The Windows helper was cross-linked and PE-validated locally; it was not executed on Windows by this local chain.",
+    "Sanitizer scopes and capability classifications retain each receipt's explicit limits; the three specification sanitizer limitations are not promoted by the independent GCC results.",
+    "Two duplicate seven-application steps were not repeated because public Full already completed them; performance measurement was excluded under concurrent local load.",
+    "The separate hosted P0-only ASan/UBSan job and first manual historical Rust-reference workflow are not newly qualified by this local delivery."
+  ]
+}

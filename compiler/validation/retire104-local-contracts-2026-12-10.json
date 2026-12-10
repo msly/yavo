@@ -1,0 +1,1405 @@
+{
+  "schema": "yavo-retire104-local-delivery-summary/1",
+  "client_date": "2026-12-10",
+  "status": "local-linux-formal-evidence-complete-ci-pending",
+  "scope": "Read-only aggregation and identity checks of existing formal local receipts. The separately authorized module helper fix, module-only producer/package/reader rerun, and Windows cross-link check are recorded below; other seven gates were not rerun. Original Yavo/Rust input bytes and expected output contracts are unchanged.",
+  "source_document_snapshots": [
+    {
+      "path": "docs/rust-retirement104.md",
+      "bytes": 11383,
+      "sha256": "ed140b3e4767b6cd8ad467e97606d34e07dc093b8d7f096fe406b377a6bd0569"
+    },
+    {
+      "path": "HANDOFF.md",
+      "bytes": 288382,
+      "sha256": "1377fcdb4c579ecbb57a5193e871a66535f279bd4b1c1b9667abc903a7b84026"
+    },
+    {
+      "path": "docs/P0_NATIVE_104.md",
+      "bytes": 5466,
+      "sha256": "d9259662723ee536c97d4d24cfb709137365c3dd0c4e58b4179c86d7b7c89a48"
+    },
+    {
+      "path": "docs/retire104-coverage.md",
+      "bytes": 63054,
+      "sha256": "02b206eb57be2254b9920c7f2af45145beeab728401e1dde6aa98d1ea1f645e4"
+    }
+  ],
+  "ci": {
+    "run_id": 48574033651,
+    "url": "https://github.com/msly/yavo/actions/runs/48574033651",
+    "implementation_commit_reported_by_parent": "90219f9",
+    "status_at_parent_handoff": "pending_scheduling",
+    "source": "parent-provided follow-up push/run; this local summary did not poll GitHub",
+    "three_platform_acceptance": false,
+    "last_completed_delivery": "full103 / 82ed325; current retire104 CI qualification remains separate"
+  },
+  "full": {
+    "bootstrap": {
+      "path": "build/retire104-final-sourcefree/compiler/target/ci/selfhost/receipt.json",
+      "bytes": 18705152,
+      "sha256": "54088acecde88846f52442ff6ee6d628dce2fdf03bd0251ad85ab8e2ef4d88f5"
+    },
+    "status": "passed",
+    "validation_tier": "full-fixtures",
+    "reference_mode": "frozen-fixtures",
+    "cases_passed": 2241,
+    "cases_total": 2241,
+    "auxiliary_checks_passed": 14,
+    "fixture_reader": {
+      "path": "build/retire104-final-sourcefree/compiler/target/ci/selfhost/full-fixtures-verification.json",
+      "bytes": 563,
+      "sha256": "d0c03d282fa05ddd8cbb3fa24a7430f391a103fcab1430674669ad22767213fd"
+    },
+    "fixture_reader_counts": {
+      "cases": 2241,
+      "executable": 960,
+      "debug_release_runs": 1920,
+      "rejected": 1281,
+      "reject_output_checks": 5124
+    },
+    "public_full": {
+      "path": "build/retire104-final-sourcefree/compiler/target/ci/selfhost/full-receipt.json",
+      "bytes": 10426,
+      "sha256": "f21d67024f053a8de0ce281f27067252cd9490123d528b28a59341352132c0df"
+    },
+    "public_full_status": "passed",
+    "public_full_steps": [
+      {
+        "id": "semantics",
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_seconds": 779.241755541414
+      },
+      {
+        "id": "semantic-replay",
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_seconds": 15.784019090235233
+      },
+      {
+        "id": "applications",
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_seconds": 94.47049918211997
+      },
+      {
+        "id": "application-replay",
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_seconds": 12.49698494374752
+      }
+    ],
+    "applications": {
+      "receipt": {
+        "path": "build/retire104-final-sourcefree/compiler/target/ci/selfhost/applications/receipt.json",
+        "bytes": 11107,
+        "sha256": "c5049750c2bd3e179f794a0128a30cd026b3f16d2ef92ef95c14edf21371a9f7"
+      },
+      "pure_reader": {
+        "path": "build/retire104-final-sourcefree/compiler/target/ci/selfhost/applications/full-applications-verification.json",
+        "bytes": 2715,
+        "sha256": "7d684575215c5ec3bb285e20cb19f5d11544c9c9518fce247a81ed60b8f50d0f"
+      },
+      "count": 7,
+      "executions": 1122,
+      "by_application": {
+        "atomic-ledger": {
+          "applicable": 32,
+          "cleanup_controls": 0,
+          "cleanup_executions": 0,
+          "executions": 64,
+          "ordinary_executions": 64,
+          "producer": "stage2",
+          "release_rebuilds": 0,
+          "result_sha256": "582009139415f6df7b25bdfd89d36efab8a78635d9df3931df6f09d481078ed2",
+          "scenarios": 32
+        },
+        "csv-check": {
+          "applicable": 138,
+          "cleanup_controls": 2,
+          "cleanup_executions": 138,
+          "executions": 414,
+          "ordinary_executions": 276,
+          "producer": "stage2",
+          "release_rebuilds": 2,
+          "result_sha256": "ca9ac42a5d381f4021c0a82d860726d2eafecbca8885c47575b8adaa009b4cc8",
+          "scenarios": 139
+        },
+        "dep-index": {
+          "applicable": 112,
+          "cleanup_controls": 2,
+          "cleanup_executions": 112,
+          "executions": 336,
+          "ordinary_executions": 224,
+          "producer": "stage2",
+          "release_rebuilds": 2,
+          "result_sha256": "bca9514c6791cb7a5ddf32cc6a3c5c40aa856893a59ede6aa9720f3e03ddf651",
+          "scenarios": 113
+        },
+        "sliding-median": {
+          "applicable": 28,
+          "cleanup_controls": 0,
+          "cleanup_executions": 0,
+          "executions": 56,
+          "ordinary_executions": 56,
+          "producer": "stage2",
+          "release_rebuilds": 0,
+          "result_sha256": "e3883a2a9ff01c66d9b2c476fcaa3e1aaf23d75bfb66c18e4b104c207d2d6113",
+          "scenarios": 28
+        },
+        "test-summary": {
+          "applicable": 71,
+          "cleanup_controls": 0,
+          "cleanup_executions": 0,
+          "executions": 142,
+          "ordinary_executions": 142,
+          "producer": "stage1",
+          "release_rebuilds": 0,
+          "result_sha256": "4cdd05e1fb72df7f1637944bb055963c925f4853a53e5481dd663a02dad8fbcc",
+          "scenarios": 72
+        },
+        "text-diff": {
+          "applicable": 35,
+          "cleanup_controls": 0,
+          "cleanup_executions": 0,
+          "executions": 70,
+          "ordinary_executions": 70,
+          "producer": "stage2",
+          "release_rebuilds": 0,
+          "result_sha256": "e5924a9cc9e48046ececa195f657c109e6fa8de64fefed0842e1e843d559c26e",
+          "scenarios": 35
+        },
+        "unit-conversion": {
+          "applicable": 20,
+          "cleanup_controls": 0,
+          "cleanup_executions": 0,
+          "executions": 40,
+          "ordinary_executions": 40,
+          "producer": "stage2",
+          "release_rebuilds": 0,
+          "result_sha256": "c9056d0825520e7afb3c264eba37b3f6cce6a987665cb440b24b86ade5089ab2",
+          "scenarios": 20
+        }
+      }
+    }
+  },
+  "gates": [
+    {
+      "id": "spec-retirement",
+      "producer": {
+        "path": "build/retire104-final-sourcefree/compiler/target/ci/spec-retirement/receipt.json",
+        "bytes": 1842670,
+        "sha256": "069a3ca42ea243309cdc24e181efa9407a39e7b8ce1bbcf986582e0d5466402e",
+        "schema": "yavo-spec-retirement/1",
+        "status": "passed",
+        "formal": true,
+        "work": "/repo/compiler/target/ci/spec-retirement/attempt-1_vx_qde"
+      },
+      "package": {
+        "path": "build/retire104-final-sourcefree/compiler/target/ci/spec-retirement.tar.gz",
+        "bytes": 106028703,
+        "sha256": "ca3670d3b9dd72202e61e5b262863b0eef0f6e215b72cae284260b87e4c31fcd",
+        "metadata": {
+          "path": "build/retire104-final-sourcefree/compiler/target/ci/spec-retirement.tar.gz.json",
+          "bytes": 438,
+          "sha256": "3d324e60406dc7bf48e701b84d03afa908372226c5535f1e1d1ccfe5cde29213"
+        },
+        "member_prefix": "spec-retirement",
+        "files": 2393,
+        "directories": 823,
+        "payload_bytes": 385224931,
+        "status": "verified-by-existing-pure-reader",
+        "archive_sha256_recomputed_for_this_summary": true
+      },
+      "pure_reader": {
+        "path": "build/retire104-final-sourcefree/compiler/target/ci/spec-retirement.tar.gz.verification.json",
+        "bytes": 4540,
+        "sha256": "d517d4994c2a8859599e20755a1c332f1571e9d7f5b62da79549659c643adc70",
+        "schema": "yavo-spec-retirement-verification/1",
+        "status": "passed",
+        "formal": true,
+        "reference_mode": "frozen-fixtures",
+        "bound_producer_sha256": "069a3ca42ea243309cdc24e181efa9407a39e7b8ce1bbcf986582e0d5466402e"
+      },
+      "bootstrap_receipt_sha256": "54088acecde88846f52442ff6ee6d628dce2fdf03bd0251ad85ab8e2ef4d88f5",
+      "source_free_before": {
+        "stage0_source_tree_present": false,
+        "command_lookup": {
+          "cargo": null,
+          "rustc": null,
+          "rustup": null,
+          "yavo": null
+        },
+        "stage0_paths_checked": [
+          "compiler/target/debug/yavo",
+          "compiler/target/debug/yavo.exe",
+          "compiler/target/release/yavo",
+          "compiler/target/release/yavo.exe"
+        ]
+      },
+      "source_free_after": {
+        "stage0_source_tree_present": false,
+        "command_lookup": {
+          "cargo": null,
+          "rustc": null,
+          "rustup": null,
+          "yavo": null
+        },
+        "stage0_paths_checked": [
+          "compiler/target/debug/yavo",
+          "compiler/target/debug/yavo.exe",
+          "compiler/target/release/yavo",
+          "compiler/target/release/yavo.exe"
+        ]
+      },
+      "counts": {
+        "original_cases": 129,
+        "frontend_case_evaluations": 258,
+        "classification_counts": {
+          "stage1": {
+            "pass": 124,
+            "superseded": 2,
+            "unsupported": 3
+          },
+          "stage2": {
+            "pass": 124,
+            "superseded": 2,
+            "unsupported": 3
+          }
+        },
+        "baseline": {
+          "stage1": {
+            "original_baseline": 124,
+            "applicable": 124,
+            "passing": 124,
+            "regressions": [],
+            "platform_deferred": []
+          },
+          "stage2": {
+            "original_baseline": 124,
+            "applicable": 124,
+            "passing": 124,
+            "regressions": [],
+            "platform_deferred": []
+          }
+        },
+        "native_runs": 128,
+        "commands": 567,
+        "artifacts": 687,
+        "external_gcc_sanitizer_products": 6,
+        "external_gcc_capability_controls": 3
+      },
+      "counting_unit_note": "Counts retain each gate receipt semantics; commands, cases, builds, runs and controls are not summed into a universal test total.",
+      "local_scope_limitations": [
+        "Original pinned-toolchain classifications retain three address/undefined sanitizer capability limitations; six independent GCC products and three GCC controls are recorded separately.",
+        "T-V1 and T-GF2 remain explicitly superseded, not passed.",
+        "T-P3 and T-R2 pinned ThreadSanitizer profiles passed locally; this does not remove their missing pinned address/undefined profile."
+      ]
+    },
+    {
+      "id": "semantic-retirement",
+      "producer": {
+        "path": "build/retire104-final-sourcefree/compiler/target/ci/semantic-retirement/receipt.json",
+        "bytes": 1345595,
+        "sha256": "1e4c4b4a849d408bee41a18f6198302cbe2207139cbfe254eab44fd35992f6b4",
+        "schema": "yavo-semantic-retirement/1",
+        "status": "passed",
+        "formal": true,
+        "work": "/repo/compiler/target/ci/semantic-retirement/attempt-rem7n_qs"
+      },
+      "package": {
+        "path": "build/retire104-final-sourcefree/compiler/target/ci/semantic-retirement.tar.gz",
+        "bytes": 38982136,
+        "sha256": "092c9f42b686876a2f9225b3fe3595f5d8ac6ab892403efa63dff53b63ec540f",
+        "metadata": {
+          "path": "build/retire104-final-sourcefree/compiler/target/ci/semantic-retirement.tar.gz.json",
+          "bytes": 445,
+          "sha256": "23b8d8ab5b8d9897d75cfeb4b475720a1ab32a1d5b3ae2826be66274a21b30f1"
+        },
+        "member_prefix": "semantic-retirement",
+        "files": 1993,
+        "directories": 679,
+        "payload_bytes": 140319893,
+        "status": "verified-by-existing-pure-reader",
+        "archive_sha256_recomputed_for_this_summary": true
+      },
+      "pure_reader": {
+        "path": "build/retire104-final-sourcefree/compiler/target/ci/semantic-retirement.tar.gz.verification.json",
+        "bytes": 1180,
+        "sha256": "3a402ae9f19e7f35ed7e73976202715a6950a293f22cc06d40e763e9d7bb6764",
+        "schema": "yavo-semantic-retirement-verification/1",
+        "status": "passed",
+        "formal": true,
+        "reference_mode": "frozen-fixtures",
+        "bound_producer_sha256": "1e4c4b4a849d408bee41a18f6198302cbe2207139cbfe254eab44fd35992f6b4"
+      },
+      "bootstrap_receipt_sha256": "54088acecde88846f52442ff6ee6d628dce2fdf03bd0251ad85ab8e2ef4d88f5",
+      "source_free_before": {
+        "stage0_source_tree_present": false,
+        "command_lookup": {
+          "cargo": null,
+          "rustc": null,
+          "rustup": null,
+          "yavo": null
+        },
+        "stage0_paths_checked": [
+          "compiler/target/debug/yavo",
+          "compiler/target/debug/yavo.exe",
+          "compiler/target/release/yavo",
+          "compiler/target/release/yavo.exe"
+        ]
+      },
+      "source_free_after": {
+        "stage0_source_tree_present": false,
+        "command_lookup": {
+          "cargo": null,
+          "rustc": null,
+          "rustup": null,
+          "yavo": null
+        },
+        "stage0_paths_checked": [
+          "compiler/target/debug/yavo",
+          "compiler/target/debug/yavo.exe",
+          "compiler/target/release/yavo",
+          "compiler/target/release/yavo.exe"
+        ]
+      },
+      "counts": {
+        "original_tests": 36,
+        "inputs": 167,
+        "checks": 308,
+        "run_programs": 13,
+        "diagnostic_contract_dispositions": 4,
+        "native": 52,
+        "controls": 6,
+        "emissions": 26,
+        "builds": 52,
+        "supplemental": {
+          "inputs": 4,
+          "checks": 4,
+          "run_programs": 2,
+          "native": 8,
+          "emissions": 4,
+          "builds": 8
+        }
+      },
+      "counting_unit_note": "Counts retain each gate receipt semantics; commands, cases, builds, runs and controls are not summed into a universal test total.",
+      "raw_command_records": 471,
+      "local_scope_limitations": [
+        "167 original inputs / 36 historical functions are distinct from four new dereference regression inputs; supplemental counts remain separate.",
+        "Two historical blockers retain the existing first-error disposition rather than the old two-diagnostic vector."
+      ]
+    },
+    {
+      "id": "runtime-retirement",
+      "producer": {
+        "path": "build/retire104-final-sourcefree/compiler/target/ci/runtime-retirement/receipt.json",
+        "bytes": 701109,
+        "sha256": "ed566a1b95c91f452db21443c70cf2dbba694879602350458d7f7155fdd8d533",
+        "schema": "yavo-runtime-retirement/1",
+        "status": "passed",
+        "formal": true,
+        "work": "/repo/compiler/target/ci/runtime-retirement/attempt-bqg75wuj"
+      },
+      "package": {
+        "path": "build/retire104-final-sourcefree/compiler/target/ci/runtime-retirement.tar.gz",
+        "bytes": 32784686,
+        "sha256": "c8821ff3caa799ad7952d634d1836fb5a29e900f3be154a929009cdd5910696f",
+        "metadata": {
+          "path": "build/retire104-final-sourcefree/compiler/target/ci/runtime-retirement.tar.gz.json",
+          "bytes": 442,
+          "sha256": "b978827e5b3db1f9500dfc3f77437eaf9a087a6065d0be5c439a2269cc4f4e0f"
+        },
+        "member_prefix": "runtime-retirement",
+        "files": 915,
+        "directories": 559,
+        "payload_bytes": 119708793,
+        "status": "verified-by-existing-pure-reader",
+        "archive_sha256_recomputed_for_this_summary": true
+      },
+      "pure_reader": {
+        "path": "build/retire104-final-sourcefree/compiler/target/ci/runtime-retirement.tar.gz.verification.json",
+        "bytes": 821,
+        "sha256": "91ea0d81f03cb60aaf07b4b14906f90101a4c8661220eb68479a6add7cdce1b5",
+        "schema": "yavo-runtime-retirement-verification/1",
+        "status": "passed",
+        "formal": true,
+        "reference_mode": "frozen-fixtures",
+        "bound_producer_sha256": "ed566a1b95c91f452db21443c70cf2dbba694879602350458d7f7155fdd8d533"
+      },
+      "bootstrap_receipt_sha256": "54088acecde88846f52442ff6ee6d628dce2fdf03bd0251ad85ab8e2ef4d88f5",
+      "source_free_before": {
+        "stage0_source_tree_present": false,
+        "command_lookup": {
+          "cargo": null,
+          "rustc": null,
+          "rustup": null,
+          "yavo": null
+        },
+        "stage0_paths_checked": [
+          "compiler/target/debug/yavo",
+          "compiler/target/debug/yavo.exe",
+          "compiler/target/release/yavo",
+          "compiler/target/release/yavo.exe"
+        ]
+      },
+      "source_free_after": {
+        "stage0_source_tree_present": false,
+        "command_lookup": {
+          "cargo": null,
+          "rustc": null,
+          "rustup": null,
+          "yavo": null
+        },
+        "stage0_paths_checked": [
+          "compiler/target/debug/yavo",
+          "compiler/target/debug/yavo.exe",
+          "compiler/target/release/yavo",
+          "compiler/target/release/yavo.exe"
+        ]
+      },
+      "counts": {
+        "native": 82,
+        "sanitizer": 41,
+        "controls": 3,
+        "emissions": 24,
+        "builds": 81
+      },
+      "counting_unit_note": "Counts retain each gate receipt semantics; commands, cases, builds, runs and controls are not summed into a universal test total.",
+      "raw_command_records": 238,
+      "local_scope_limitations": [
+        "ThreadSanitizer",
+        "LeakSanitizer",
+        "sanitizers outside Linux",
+        "retired YAVO_CC override diagnostics (covered by the ordinary-driver contract)"
+      ]
+    },
+    {
+      "id": "p0-native",
+      "producer": {
+        "path": "build/retire104-final-sourcefree/compiler/target/ci/p0-native/receipt.json",
+        "bytes": 3239590,
+        "sha256": "f7e49360e85634224e6310494856b8535b6047781199673858b464ceeb211f3d",
+        "schema": "yavo-p0-native-allocation/1",
+        "status": "passed",
+        "formal": true,
+        "work": "/repo/compiler/target/ci/p0-native/attempt-jgagql1s"
+      },
+      "package": {
+        "path": "build/retire104-final-sourcefree/compiler/target/ci/p0-native.tar.gz",
+        "bytes": 164862919,
+        "sha256": "de7162a65e163a32385b550f33d453c50aaf273b2498b1925c5ef4ec5651481d",
+        "metadata": {
+          "path": "build/retire104-final-sourcefree/compiler/target/ci/p0-native.tar.gz.json",
+          "bytes": 427,
+          "sha256": "c550038cd7ebf7bc5c626793317ce4cecc894ef1f3d9503c3ca43166c7a2e17a"
+        },
+        "member_prefix": "p0-native",
+        "files": 4698,
+        "directories": 1809,
+        "payload_bytes": 587666308,
+        "status": "verified-by-existing-pure-reader",
+        "archive_sha256_recomputed_for_this_summary": true
+      },
+      "pure_reader": {
+        "path": "build/retire104-final-sourcefree/compiler/target/ci/p0-native.tar.gz.verification.json",
+        "bytes": 1368,
+        "sha256": "7e38aff5b1e604a0cdf33b19156b4f0329d0f17b02488144238a784d6ef6af8a",
+        "schema": "yavo-p0-native-allocation-verification/1",
+        "status": "passed",
+        "formal": true,
+        "reference_mode": "frozen-fixtures",
+        "bound_producer_sha256": "f7e49360e85634224e6310494856b8535b6047781199673858b464ceeb211f3d"
+      },
+      "bootstrap_receipt_sha256": "54088acecde88846f52442ff6ee6d628dce2fdf03bd0251ad85ab8e2ef4d88f5",
+      "source_free_before": {
+        "stage0_source_tree_present": false,
+        "command_lookup": {
+          "cargo": null,
+          "rustc": null,
+          "rustup": null,
+          "yavo": null
+        },
+        "stage0_paths_checked": [
+          "compiler/target/debug/yavo",
+          "compiler/target/debug/yavo.exe",
+          "compiler/target/release/yavo",
+          "compiler/target/release/yavo.exe"
+        ]
+      },
+      "source_free_after": {
+        "stage0_source_tree_present": false,
+        "command_lookup": {
+          "cargo": null,
+          "rustc": null,
+          "rustup": null,
+          "yavo": null
+        },
+        "stage0_paths_checked": [
+          "compiler/target/debug/yavo",
+          "compiler/target/debug/yavo.exe",
+          "compiler/target/release/yavo",
+          "compiler/target/release/yavo.exe"
+        ]
+      },
+      "counts": {
+        "cases": 65,
+        "emissions": 130,
+        "builds": 260,
+        "runs": 260,
+        "controls": 6,
+        "diagnostics": {
+          "sources": 113,
+          "checks": 226,
+          "passed": 226
+        },
+        "diagnostic_source_dispositions": {
+          "first_error_projection_sources": 40,
+          "accepted_full103_diagnostic_sources": 22,
+          "restored_box_warning_sources": 1
+        },
+        "normal": {
+          "cases": 50,
+          "builds": 200,
+          "runs": 200
+        },
+        "panic": {
+          "cases": 15,
+          "builds": 60,
+          "runs": 60
+        }
+      },
+      "counting_unit_note": "Counts retain each gate receipt semantics; commands, cases, builds, runs and controls are not summed into a universal test total.",
+      "raw_command_records": 885,
+      "local_scope_limitations": [
+        "226 checks match explicitly accepted per-source contracts; only 71 of 113 source contracts equal the original complete Rust ERROR/WARNING vectors.",
+        "The ordinary 260-run allocation matrix is separate from the existing independent 65-case P0 ASan/UBSan job.",
+        "Windows Debug PDB and non-Linux execution have not been demonstrated by these local Linux receipts."
+      ]
+    },
+    {
+      "id": "execution-retirement",
+      "producer": {
+        "path": "build/retire104-final-sourcefree/compiler/target/ci/execution-retirement/receipt.json",
+        "bytes": 637418,
+        "sha256": "bfa49edd8fb5116e40823d5701549e6b674611e4a734e258a88d8b2b3a26659a",
+        "schema": "yavo-execution-retirement/1",
+        "status": "passed",
+        "formal": true,
+        "work": "/repo/compiler/target/ci/execution-retirement/attempt-ski3h1t2"
+      },
+      "package": {
+        "path": "build/retire104-final-sourcefree/compiler/target/ci/execution-retirement.tar.gz",
+        "bytes": 34134409,
+        "sha256": "023f72513ee3bf7281897efc0909f90b77442524a690e6092ca24e79f569e76b",
+        "metadata": {
+          "path": "build/retire104-final-sourcefree/compiler/target/ci/execution-retirement.tar.gz.json",
+          "bytes": 446,
+          "sha256": "f66322a68f6c86b84602f55a7c2021beac720faa7566f39011215d778d98463f"
+        },
+        "member_prefix": "execution-retirement",
+        "files": 750,
+        "directories": 280,
+        "payload_bytes": 126018789,
+        "status": "verified-by-existing-pure-reader",
+        "archive_sha256_recomputed_for_this_summary": true
+      },
+      "pure_reader": {
+        "path": "build/retire104-final-sourcefree/compiler/target/ci/execution-retirement.tar.gz.verification.json",
+        "bytes": 739,
+        "sha256": "c7107c6176c282d882c99c2a34ea2f04919c8282bee3b6a9bcba6b142fb335c3",
+        "schema": "yavo-execution-retirement-verification/1",
+        "status": "passed",
+        "formal": true,
+        "reference_mode": "frozen-fixtures",
+        "bound_producer_sha256": "bfa49edd8fb5116e40823d5701549e6b674611e4a734e258a88d8b2b3a26659a"
+      },
+      "bootstrap_receipt_sha256": "54088acecde88846f52442ff6ee6d628dce2fdf03bd0251ad85ab8e2ef4d88f5",
+      "source_free_before": {
+        "stage0_source_tree_present": false,
+        "command_lookup": {
+          "cargo": null,
+          "rustc": null,
+          "rustup": null,
+          "yavo": null
+        },
+        "stage0_paths_checked": [
+          "compiler/target/debug/yavo",
+          "compiler/target/debug/yavo.exe",
+          "compiler/target/release/yavo",
+          "compiler/target/release/yavo.exe"
+        ]
+      },
+      "source_free_after": {
+        "stage0_source_tree_present": false,
+        "command_lookup": {
+          "cargo": null,
+          "rustc": null,
+          "rustup": null,
+          "yavo": null
+        },
+        "stage0_paths_checked": [
+          "compiler/target/debug/yavo",
+          "compiler/target/debug/yavo.exe",
+          "compiler/target/release/yavo",
+          "compiler/target/release/yavo.exe"
+        ]
+      },
+      "counts": {
+        "raw_command_records": 158,
+        "original_yavo_sources": 9,
+        "harness_records": 9,
+        "c_exports": 18,
+        "build_command_records": 61
+      },
+      "counting_unit_note": "Counts retain each gate receipt semantics; commands, cases, builds, runs and controls are not summed into a universal test total.",
+      "local_scope_limitations": [
+        "POSIX containment covers the original session process group; explicitly detached sessions/groups are outside this contract.",
+        "Windows uses a non-breakaway Job attached before the suspended child is resumed; active-process count must become zero.",
+        "Current driver signal output follows driverjson81: 128+N and empty stderr. The old message and shared run-cache setup are historical.",
+        "Historical PCH/shared cache/LRU/concurrent publication/deleted-artifact restoration are explicit retirements; the current private local cache contract is preserved."
+      ]
+    },
+    {
+      "id": "filesystem-retirement",
+      "producer": {
+        "path": "build/retire104-final-sourcefree/compiler/target/ci/filesystem-retirement/receipt.json",
+        "bytes": 98678,
+        "sha256": "8360dee1002e5623c1b4ed3ece50785b46bd1263b48542eb5a0451ee43c70117",
+        "schema": "yavo-filesystem-retirement/1",
+        "status": "passed",
+        "formal": true,
+        "work": "/repo/compiler/target/ci/filesystem-retirement/attempt-770h3r4h"
+      },
+      "package": {
+        "path": "build/retire104-final-sourcefree/compiler/target/ci/filesystem-retirement.tar.gz",
+        "bytes": 8418051,
+        "sha256": "0219d1b76e9441ec1b0b98d4200839f11c7941bb68f49c4bdf4b11de8f71f4c7",
+        "metadata": {
+          "path": "build/retire104-final-sourcefree/compiler/target/ci/filesystem-retirement.tar.gz.json",
+          "bytes": 447,
+          "sha256": "336d5774e61128a5797f1aea2c4a70289cf3f4b1d1d84a04cb618316f3c69e68"
+        },
+        "member_prefix": "filesystem-retirement",
+        "files": 1652,
+        "directories": 648,
+        "payload_bytes": 31367218,
+        "status": "verified-by-existing-pure-reader",
+        "archive_sha256_recomputed_for_this_summary": true
+      },
+      "pure_reader": {
+        "path": "build/retire104-final-sourcefree/compiler/target/ci/filesystem-retirement.tar.gz.verification.json",
+        "bytes": 1315,
+        "sha256": "4de7352ecaf1a84d59ca35740173a39ec03ddbc0a5c7a2a317d9fca999e69f2e",
+        "schema": "yavo-filesystem-retirement-verification/1",
+        "status": "passed",
+        "formal": true,
+        "reference_mode": "frozen-fixtures",
+        "bound_producer_sha256": "8360dee1002e5623c1b4ed3ece50785b46bd1263b48542eb5a0451ee43c70117"
+      },
+      "bootstrap_receipt_sha256": "54088acecde88846f52442ff6ee6d628dce2fdf03bd0251ad85ab8e2ef4d88f5",
+      "source_free_before": {
+        "stage0_source_tree_present": false,
+        "command_lookup": {
+          "cargo": null,
+          "rustc": null,
+          "rustup": null,
+          "yavo": null
+        },
+        "stage0_paths_checked": [
+          "compiler/target/debug/yavo",
+          "compiler/target/debug/yavo.exe",
+          "compiler/target/release/yavo",
+          "compiler/target/release/yavo.exe"
+        ]
+      },
+      "source_free_after": {
+        "stage0_source_tree_present": false,
+        "command_lookup": {
+          "cargo": null,
+          "rustc": null,
+          "rustup": null,
+          "yavo": null
+        },
+        "stage0_paths_checked": [
+          "compiler/target/debug/yavo",
+          "compiler/target/debug/yavo.exe",
+          "compiler/target/release/yavo",
+          "compiler/target/release/yavo.exe"
+        ]
+      },
+      "counts": {
+        "runs": [
+          {
+            "commands": 115,
+            "operations": 172,
+            "exclusive_writers": 8,
+            "temporary_creators": 8
+          },
+          {
+            "commands": 115,
+            "operations": 172,
+            "exclusive_writers": 8,
+            "temporary_creators": 8
+          },
+          {
+            "commands": 115,
+            "operations": 172,
+            "exclusive_writers": 8,
+            "temporary_creators": 8
+          },
+          {
+            "commands": 115,
+            "operations": 172,
+            "exclusive_writers": 8,
+            "temporary_creators": 8
+          }
+        ],
+        "native_commands": 460,
+        "builds": 19,
+        "signature_rejections": 10,
+        "frontend_mode_groups": 4,
+        "recorded_file_operations": 688
+      },
+      "counting_unit_note": "Counts retain each gate receipt semantics; commands, cases, builds, runs and controls are not summed into a universal test total.",
+      "local_scope_limitations": [
+        "Four frontend/mode groups executed on Linux; Windows/macOS path, environment and process behavior await their CI results."
+      ]
+    },
+    {
+      "id": "target-retirement",
+      "producer": {
+        "path": "build/retire104-final-sourcefree/compiler/target/ci/target-retirement/receipt.json",
+        "bytes": 222279,
+        "sha256": "53e2be59a5057b0f40ea59ce41f1e948b14fee59379cd122a8e35b21e65028c0",
+        "schema": "yavo-target-retirement-acceptance/1",
+        "status": "passed",
+        "formal": true,
+        "work": "/repo/compiler/target/ci/target-retirement/attempt-wjgm95xh"
+      },
+      "package": {
+        "path": "build/retire104-final-sourcefree/compiler/target/ci/target-retirement.tar.gz",
+        "bytes": 653698,
+        "sha256": "2fe0931dd8c8047248229b8db7a8a70324c9a0c982937ef91be3dbb1c1b0d5cd",
+        "metadata": {
+          "path": "build/retire104-final-sourcefree/compiler/target/ci/target-retirement.tar.gz.json",
+          "bytes": 436,
+          "sha256": "03cf2ea8db63d7e3b178314342c4aa62a75d6631ca1908b983b2137dccac51ca"
+        },
+        "member_prefix": "target-retirement",
+        "files": 314,
+        "directories": 169,
+        "payload_bytes": 2320501,
+        "status": "verified-by-existing-pure-reader",
+        "archive_sha256_recomputed_for_this_summary": true
+      },
+      "pure_reader": {
+        "path": "build/retire104-final-sourcefree/compiler/target/ci/target-retirement.tar.gz.verification.json",
+        "bytes": 1101,
+        "sha256": "46191537a498e0168e4a9f82b4df69fdb026f6ead1dec4eefc2c432f4fc4b685",
+        "schema": "yavo-target-retirement-verification/1",
+        "status": "passed",
+        "formal": true,
+        "reference_mode": "frozen-fixtures",
+        "bound_producer_sha256": "53e2be59a5057b0f40ea59ce41f1e948b14fee59379cd122a8e35b21e65028c0"
+      },
+      "bootstrap_receipt_sha256": "54088acecde88846f52442ff6ee6d628dce2fdf03bd0251ad85ab8e2ef4d88f5",
+      "source_free_before": {
+        "stage0_source_tree_present": false,
+        "command_lookup": {
+          "cargo": null,
+          "rustc": null,
+          "rustup": null,
+          "yavo": null
+        },
+        "stage0_paths_checked": [
+          "compiler/target/debug/yavo",
+          "compiler/target/debug/yavo.exe",
+          "compiler/target/release/yavo",
+          "compiler/target/release/yavo.exe"
+        ]
+      },
+      "source_free_after": {
+        "stage0_source_tree_present": false,
+        "command_lookup": {
+          "cargo": null,
+          "rustc": null,
+          "rustup": null,
+          "yavo": null
+        },
+        "stage0_paths_checked": [
+          "compiler/target/debug/yavo",
+          "compiler/target/debug/yavo.exe",
+          "compiler/target/release/yavo",
+          "compiler/target/release/yavo.exe"
+        ]
+      },
+      "counts": {
+        "release_builds": 30,
+        "original_host_release_runs": 4,
+        "added_arithmetic_host_release_runs": 1,
+        "explicit_target_debug_runs": 1,
+        "explicit_target_cc_override_rejections": 1,
+        "independent_c_exports": 5,
+        "command_records": 45
+      },
+      "counting_unit_note": "Counts retain each gate receipt semantics; commands, cases, builds, runs and controls are not summed into a universal test total.",
+      "local_scope_limitations": [
+        "30 Release builds were executed on the Linux build host across all six target formats; this is not the three-host 90-build matrix.",
+        "The preserved original target matrix is executed with qualified stage2; existing separate dual-frontend/Debug target gates remain outside this 30-build count."
+      ]
+    },
+    {
+      "id": "selfhost-modulelinks",
+      "producer": {
+        "path": "build/retire104-final-sourcefree/compiler/target/ci/selfhost-modulelinks/receipt.json",
+        "bytes": 532958,
+        "sha256": "ba851f73ad2f0f8e162358c80e921ebec72b51ef80c8e68d30412e8d3748fedd",
+        "schema": "yavo-module-links-acceptance/1",
+        "status": "passed",
+        "formal": true,
+        "work": "/repo/compiler/target/ci/selfhost-modulelinks/attempt-tx8qqj5o"
+      },
+      "package": {
+        "path": "build/retire104-final-sourcefree/compiler/target/ci/selfhost-modulelinks.tar.gz",
+        "bytes": 60076985,
+        "sha256": "3b2cafb5d5918d59f8bfe0fd25c23f3761e4f449aade3165f1fe73d921400611",
+        "metadata": {
+          "path": "build/retire104-final-sourcefree/compiler/target/ci/selfhost-modulelinks.tar.gz.json",
+          "bytes": 447,
+          "sha256": "fa4151d5e8daf70733ba36f24a9086117300ce88321d53a6393bbec99fc9f508"
+        },
+        "member_prefix": "selfhost-modulelinks",
+        "files": 2126,
+        "directories": 707,
+        "payload_bytes": 213237522,
+        "status": "verified-by-existing-pure-reader",
+        "archive_sha256_recomputed_for_this_summary": true
+      },
+      "pure_reader": {
+        "path": "build/retire104-final-sourcefree/compiler/target/ci/selfhost-modulelinks.tar.gz.verification.json",
+        "bytes": 1425,
+        "sha256": "fadf2113ffffbe337543c6914ad76456c645bd161c576fab0be3730e2dec69d2",
+        "schema": "yavo-module-links-verification/1",
+        "status": "passed",
+        "formal": true,
+        "reference_mode": "frozen-fixtures",
+        "bound_producer_sha256": "ba851f73ad2f0f8e162358c80e921ebec72b51ef80c8e68d30412e8d3748fedd"
+      },
+      "bootstrap_receipt_sha256": "54088acecde88846f52442ff6ee6d628dce2fdf03bd0251ad85ab8e2ef4d88f5",
+      "source_free_before": {
+        "stage0_source_tree_present": false,
+        "command_lookup": {
+          "cargo": null,
+          "rustc": null,
+          "rustup": null,
+          "yavo": null
+        },
+        "stage0_paths_checked": [
+          "compiler/target/debug/yavo",
+          "compiler/target/debug/yavo.exe",
+          "compiler/target/release/yavo",
+          "compiler/target/release/yavo.exe"
+        ]
+      },
+      "source_free_after": {
+        "stage0_source_tree_present": false,
+        "command_lookup": {
+          "cargo": null,
+          "rustc": null,
+          "rustup": null,
+          "yavo": null
+        },
+        "stage0_paths_checked": [
+          "compiler/target/debug/yavo",
+          "compiler/target/debug/yavo.exe",
+          "compiler/target/release/yavo",
+          "compiler/target/release/yavo.exe"
+        ]
+      },
+      "counts": {
+        "original_modules": {
+          "original_tests": 14,
+          "original_program_groups": 27,
+          "frontends": 2,
+          "native_runs": 24,
+          "separately_covered_tests": {
+            "runtime_panics_report_the_imported_file_and_its_local_line": "selfhost_modulelinks.py imported-panic",
+            "verify_records_and_replays_the_complete_immutable_project_snapshot": "selfhost_verify.py snapshot replay",
+            "symlink_module_aliases_are_rejected_before_snapshotting": "selfhost_modulelinks.py module-refusal"
+          }
+        },
+        "primitive_cases_per_binary": 10,
+        "native_c_builds": 2,
+        "selfhost_builds": 4,
+        "primitive_runs": 60,
+        "module_refusals": 2,
+        "imported_panic_builds": 4,
+        "imported_panic_runs": 4,
+        "raw_commands": 174,
+        "windows_symlink_unavailable": null
+      },
+      "counting_unit_note": "Counts retain each gate receipt semantics; commands, cases, builds, runs and controls are not summed into a universal test total.",
+      "local_scope_limitations": [
+        "This local receipt executes POSIX symlink controls; Windows exact SYMLINK reparse-tag behavior awaits Windows CI.",
+        "Only the final source directory entry is rejected when it is a symlink; ancestor path components are not recursively confined.",
+        "The current archive intentionally preserves all three attempts; archive file counts are not extra current executions."
+      ],
+      "raw_command_records": 174,
+      "previous_formal_package_before_windows_helper_fix": {
+        "producer": {
+          "path": "build/retire104-final-sourcefree/compiler/target/ci/selfhost-modulelinks/receipt.json",
+          "bytes": 532215,
+          "sha256": "aafc2bbffb6d89a3792db546afd24610a108a48752a226527698534fd437fe37",
+          "schema": "yavo-module-links-acceptance/1",
+          "status": "passed",
+          "formal": true,
+          "work": "/repo/compiler/target/ci/selfhost-modulelinks/attempt-fp5ve7nw"
+        },
+        "package": {
+          "path": "build/retire104-final-sourcefree/compiler/target/ci/selfhost-modulelinks.tar.gz",
+          "bytes": 40058979,
+          "sha256": "bceb4638b334c790115cef38175e925fd38b6810f4f99ab9bd938b8ef8a2814f",
+          "metadata": {
+            "path": "build/retire104-final-sourcefree/compiler/target/ci/selfhost-modulelinks.tar.gz.json",
+            "bytes": 447,
+            "sha256": "9126f934844997a21f24fb23b8f30d02b33c2d1628ab17d02dd90de2f725a37d"
+          },
+          "member_prefix": "selfhost-modulelinks",
+          "files": 1396,
+          "directories": 461,
+          "payload_bytes": 142316469,
+          "status": "verified-by-existing-pure-reader",
+          "archive_sha256_recomputed_for_this_summary": true
+        },
+        "pure_reader": {
+          "path": "build/retire104-final-sourcefree/compiler/target/ci/selfhost-modulelinks.tar.gz.verification.json",
+          "bytes": 1425,
+          "sha256": "0d9c54573ebf0d1a0d88fd180fef4f0e713ca693333813bfa0e276ecfaf6db14",
+          "schema": "yavo-module-links-verification/1",
+          "status": "passed",
+          "formal": true,
+          "reference_mode": "frozen-fixtures",
+          "bound_producer_sha256": "aafc2bbffb6d89a3792db546afd24610a108a48752a226527698534fd437fe37"
+        }
+      }
+    }
+  ],
+  "all_eight_producers_passed": true,
+  "all_eight_existing_pure_readers_passed": true,
+  "all_eight_archives_hash_verified": true,
+  "all_eight_bound_to_same_full_sha256": "54088acecde88846f52442ff6ee6d628dce2fdf03bd0251ad85ab8e2ef4d88f5",
+  "counting_boundaries": {
+    "specification": {
+      "original_cases": 129,
+      "by_kind_family": {
+        "check": 86,
+        "fix": 7,
+        "run": 32,
+        "report": 4
+      },
+      "frontends": 2,
+      "frontend_evaluations": 258,
+      "per_frontend_classification": {
+        "stage1": {
+          "pass": 124,
+          "superseded": 2,
+          "unsupported": 3
+        },
+        "stage2": {
+          "pass": 124,
+          "superseded": 2,
+          "unsupported": 3
+        }
+      },
+      "original_baseline": {
+        "stage1": {
+          "original_baseline": 124,
+          "applicable": 124,
+          "passing": 124,
+          "regressions": [],
+          "platform_deferred": []
+        },
+        "stage2": {
+          "original_baseline": 124,
+          "applicable": 124,
+          "passing": 124,
+          "regressions": [],
+          "platform_deferred": []
+        }
+      },
+      "special_cases": [
+        {
+          "id": "T-GF2",
+          "kind": "fix-auto",
+          "status": "superseded",
+          "reason": "V2 2026-11-21: same program shape as T-V1; the V13 naming rule has no diagnostic to apply to",
+          "details": {
+            "original_judgment": {
+              "status": "wrong",
+              "reason": "initial fix diagnostics differ from original code/severity/line set"
+            }
+          }
+        },
+        {
+          "id": "T-V1",
+          "kind": "fix-auto",
+          "status": "superseded",
+          "reason": "V2 2026-11-21: two-phase receivers make `v.push(v.len())` valid, so there is no E0403 to fix",
+          "details": {
+            "original_judgment": {
+              "status": "wrong",
+              "reason": "initial fix diagnostics differ from original code/severity/line set"
+            }
+          }
+        },
+        {
+          "id": "T-GR9",
+          "kind": "run-allowed",
+          "status": "unsupported",
+          "reason": "address-undefined: host compiler cannot build the clean sanitizer probe",
+          "details": {
+            "sanitizer_profiles": [
+              {
+                "id": "address-undefined",
+                "status": "unsupported",
+                "reason": "host compiler cannot build the clean sanitizer probe",
+                "demonstrated_tools": []
+              }
+            ]
+          }
+        },
+        {
+          "id": "T-P3",
+          "kind": "run-pass",
+          "status": "unsupported",
+          "reason": "address-undefined: host compiler cannot build the clean sanitizer probe",
+          "details": {
+            "sanitizer_profiles": [
+              {
+                "id": "address-undefined",
+                "status": "unsupported",
+                "reason": "host compiler cannot build the clean sanitizer probe",
+                "demonstrated_tools": []
+              },
+              {
+                "id": "thread",
+                "status": "passed",
+                "artifact": "sha256:cede99a328a1673cefd35d0a9fc7ac6da0031813239098b7289cbc00aafba0bd",
+                "demonstrated_tools": [
+                  "thread"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "T-GA1",
+          "kind": "report",
+          "status": "pass",
+          "reason": "",
+          "details": {
+            "allocation_status": "may_alloc"
+          }
+        },
+        {
+          "id": "T-GA2",
+          "kind": "report",
+          "status": "pass",
+          "reason": "",
+          "details": {
+            "allocation_status": "unknown"
+          }
+        },
+        {
+          "id": "T-R1",
+          "kind": "report",
+          "status": "pass",
+          "reason": "",
+          "details": {
+            "foreign_artifact": "sha256:d473be57fecf5d8ed9ea7ffc4393c9e6683dd3ecf7a4660cd48bac94e12f2f91",
+            "foreign_execution": "not_run"
+          }
+        },
+        {
+          "id": "T-R2",
+          "kind": "report",
+          "status": "unsupported",
+          "reason": "address-undefined: host compiler cannot build the clean sanitizer probe",
+          "details": {
+            "foreign_artifact": "sha256:d473be57fecf5d8ed9ea7ffc4393c9e6683dd3ecf7a4660cd48bac94e12f2f91",
+            "foreign_execution": "not_run",
+            "sanitizer_profiles": [
+              {
+                "id": "address-undefined",
+                "status": "unsupported",
+                "reason": "host compiler cannot build the clean sanitizer probe",
+                "demonstrated_tools": []
+              },
+              {
+                "id": "thread",
+                "status": "passed",
+                "artifact": "sha256:cc04602b409e6644e8d81e32d40990449f2caf3540259944a887a4a94e99ed6a",
+                "demonstrated_tools": [
+                  "thread"
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "external_gcc": {
+        "products": 6,
+        "controls": 3,
+        "case_ids": [
+          "T-GR9",
+          "T-P3",
+          "T-R2"
+        ],
+        "T-R2_runtime_fixture": "T-N2",
+        "does_not_change_original_profile_classification": true
+      }
+    },
+    "p0": {
+      "contract": {
+        "path": "tools/ci/p0_native_contract.json",
+        "bytes": 102181,
+        "sha256": "d869e5f982e2e2ac492656c05155a2fc3d322b76d534e5e54f5c26d178c4da90"
+      },
+      "original_sources": 113,
+      "complete_original_error_warning_vectors_identical": 71,
+      "explicitly_disposed_source_contracts": 42,
+      "disjoint_disposition_partition": {
+        "restored-original-box-with-historical-warning-disposition": 1,
+        "accepted-full103-diagnostic-disposition": 22,
+        "source-first-error-projection": 19
+      },
+      "multi_error_sources": 40,
+      "multi_error_overlap_by_disposition": {
+        "restored-original-box-with-historical-warning-disposition": 1,
+        "accepted-full103-diagnostic-disposition": 20,
+        "source-first-error-projection": 19
+      },
+      "comparison_to_full103_raw_streams": {
+        "identical": 112,
+        "changed": 1,
+        "changed_source": "compiler/tests/p0/errors_box.yv",
+        "change": "U0001 to original E0102 at 22:23; original W0001 at 38:9 remains in the preserved historical vector with explicit warning disposition"
+      },
+      "current_accepted_checks": 226,
+      "normal_programs": 50,
+      "panic_programs": 15,
+      "native_builds_and_runs_each": 260,
+      "independent_C_exports": 130,
+      "allocation_controls": 6,
+      "note": "71+42 partitions sources. The 40 multi-error sources overlap the disposition partition and must not be added to it."
+    },
+    "historical_rust_functions": {
+      "ledger": {
+        "path": "tools/ci/rust-retirement-coverage.json",
+        "bytes": 331682,
+        "sha256": "fc138a8cd286aca45f7dda7dfe910ec48bd0a6d6157397643eb5e02508765d01"
+      },
+      "declarations": 180,
+      "active_linux_x86_64": 179,
+      "always_ignored": 1,
+      "test_files": 22,
+      "helper_files": 1,
+      "status_counts": {
+        "original-contract-implemented": 96,
+        "historical-manual": 39,
+        "explicit-contract-disposition": 14,
+        "predicate-preserving-reimplementation": 10,
+        "predicates-implemented": 21
+      },
+      "unmapped_or_unfinished_consumer_gaps": 0,
+      "qualification_note": "Per-function mapping is not a claim that 180 unchanged original Rust tests passed under the new implementation; 39 remain historical/manual and 14 have explicit accepted contract dispositions."
+    },
+    "corpus_C": {
+      "review": {
+        "path": "compiler/validation/retire104-corpus/final-review.json",
+        "bytes": 3222,
+        "sha256": "86a4c4415d8767f0782da0e4654bb52ee4aecf5a5232c07d2af66cdabb576da6"
+      },
+      "independent_preservation": {
+        "path": "compiler/validation/retire104-corpus/preservation-report.json",
+        "bytes": 233156,
+        "sha256": "c35457f7758412374ed8a3e69fde7e91c0a50e3b0025a91821ae1f1d81123be4"
+      },
+      "source_classifications_unchanged": 622,
+      "accepted_sources": 394,
+      "rejected_sources": 228,
+      "raw_C_identical": 361,
+      "Arena_position_only_sources": 4,
+      "Arena_position_parameter_edits": 27,
+      "unreferenced_typedef_only_sources": 29,
+      "new_unreferenced_typedefs": 43,
+      "accepted_C_preserved_under_independently_bounded_changes": 394,
+      "raw_check_streams_identical": 618,
+      "source_annotated_diagnostic_refinements": [
+        {
+          "path": "compiler/tests/p0/errors_box.yv",
+          "original_source_sha256": "7458fb9c3a9c63b92417edd0aa8c9c882bcdd0d7fdaab5c8ac0b64e617e225e2",
+          "original_source_annotation": "// expect-error: E0102 22:23",
+          "expected_code": "E0102",
+          "expected_line": 22,
+          "expected_column": 23,
+          "old_code": "U0001",
+          "current_code": "E0102",
+          "mechanism": "First argument reserves n.left; second inout n conflicts with that earlier exclusive argument."
+        },
+        {
+          "path": "history/v0.4/yavo-tests/check/T-A3f.yv",
+          "original_source_sha256": "482f1f6e2389faecce28ca56db996f28c967b74ae3c951fc27f56e985210ad81",
+          "original_source_annotation": "        link(&n.left, &n)           //~ ERROR E0102",
+          "expected_code": "E0102",
+          "expected_line": 21,
+          "expected_column": 23,
+          "old_code": "U0001",
+          "current_code": "E0102",
+          "mechanism": "First argument reserves n.left; second inout n conflicts with that earlier exclusive argument."
+        },
+        {
+          "path": "history/v0.5/yavo-tests/check/T-A3f.yv",
+          "original_source_sha256": "482f1f6e2389faecce28ca56db996f28c967b74ae3c951fc27f56e985210ad81",
+          "original_source_annotation": "        link(&n.left, &n)           //~ ERROR E0102",
+          "expected_code": "E0102",
+          "expected_line": 21,
+          "expected_column": 23,
+          "old_code": "U0001",
+          "current_code": "E0102",
+          "mechanism": "First argument reserves n.left; second inout n conflicts with that earlier exclusive argument."
+        },
+        {
+          "path": "yavo-tests/check/T-A3f.yv",
+          "original_source_sha256": "482f1f6e2389faecce28ca56db996f28c967b74ae3c951fc27f56e985210ad81",
+          "original_source_annotation": "        link(&n.left, &n)           //~ ERROR E0102",
+          "expected_code": "E0102",
+          "expected_line": 21,
+          "expected_column": 23,
+          "old_code": "U0001",
+          "current_code": "E0102",
+          "mechanism": "First argument reserves n.left; second inout n conflicts with that earlier exclusive argument."
+        }
+      ],
+      "negative_preservation_controls_rejected": 3,
+      "golden_files_changed": false,
+      "candidate_C_used_as_expected_bytes": false,
+      "qualification_note": "This existing corpus audit uses the qualified fix5 seed candidate against the old qualified Full103 stage2; it is not the fresh Full receipt and does not claim 394 raw-byte-identical C outputs."
+    },
+    "module_input_mirror": {
+      "current_attempt": "/repo/compiler/target/ci/selfhost-modulelinks/attempt-tx8qqj5o",
+      "input_files": 65,
+      "original_sources": 63,
+      "extra_files": [
+        "manifest.json",
+        "original.txt"
+      ],
+      "recorded_input_artifacts": 65,
+      "before": {
+        "path": "build/retire104-final-sourcefree/compiler/target/ci/selfhost-modulelinks/attempt-tx8qqj5o/inputs/sources/module-25/lib.yv",
+        "bytes": 70,
+        "sha256": "ac290b75f0dd7e32526eca8185ae0cba275f07e6025c8fe04512dc8c15081ec0"
+      },
+      "after": [
+        {
+          "path": "build/retire104-final-sourcefree/compiler/target/ci/selfhost-modulelinks/attempt-tx8qqj5o/original-modules/stage1/module-25/lib.yv",
+          "bytes": 70,
+          "sha256": "af106e3fde6b4f98f2ca59748c1ae6be4cee58a23019147a50825d88fddb05ef"
+        },
+        {
+          "path": "build/retire104-final-sourcefree/compiler/target/ci/selfhost-modulelinks/attempt-tx8qqj5o/original-modules/stage2/module-25/lib.yv",
+          "bytes": 70,
+          "sha256": "af106e3fde6b4f98f2ca59748c1ae6be4cee58a23019147a50825d88fddb05ef"
+        }
+      ],
+      "prior_archive_preserved": {
+        "path": "build/retire104/modulelinks-before-input-mirror/selfhost-modulelinks.tar.gz",
+        "bytes": 20037480,
+        "sha256": "4ee65f97a08e3678465af0324e3b067724bda47c04b9d2c7d5ab31f2de9d5bc6"
+      },
+      "previous_archive_before_windows_mode": {
+        "path": "build/retire104/modulelinks-before-windows-mode/selfhost-modulelinks.tar.gz",
+        "bytes": 40058979,
+        "sha256": "bceb4638b334c790115cef38175e925fd38b6810f4f99ab9bd938b8ef8a2814f"
+      }
+    }
+  },
+  "delivery_record_suggestions": [
+    "Record the completed local Linux Full (2241/2241; seven applications 1122 executions) and eight formal producer/package/pure-reader chains, with their individual hashes. Keep CI run 48574033651 pending until actual three-platform completion and artifact audit.",
+    "Write the specification result as 124 pass + 2 superseded + 3 unsupported per frontend, with the six external GCC products separately; do not write 129/129 pass.",
+    "Write P0 as 226/226 accepted-contract checks plus 260/260 ordinary builds/runs, explicitly retaining the 71 unchanged / 42 disposed original diagnostic source contracts and the overlapping 40 first-error projections.",
+    "Keep 180 historical function mappings, 129 specification entries, 2241 Full cases and gate command/run counts in separate columns; do not add them into an aggregate test count.",
+    "Write C preservation as 361 raw equal + 4 Arena-position-only + 29 unused-typedef-only, with 27 parameters / 43 declarations and the preserved independent oracle; do not claim 394 raw identical.",
+    "Include the replacement module archive identity 3b2cafb5... and its 65 input snapshots; preserve the prior archive/attempt as historical evidence. Clarify the 30-build target gate uses stage2 on Linux, with Windows/macOS build hosts still pending."
+  ],
+  "not_claimed": [
+    "Three-platform CI completion",
+    "Successful first manual Rust-reference workflow run",
+    "Original retired PCH/shared-cache behavior",
+    "129 specification cases all passing",
+    "113 P0 sources retaining all original Rust multi-diagnostic/warning output",
+    "394 generated C files raw-byte-identical",
+    "Unrelated existing CLI/sanitizer gate completion beyond the eight gates and public Full explicitly summarized here"
+  ],
+  "module_windows_helper_fix": {
+    "static_record": {
+      "path": "build/retire104/module-helper-windows-byte-mode.json",
+      "bytes": 747,
+      "sha256": "3dad98a63ab61167fe1eb6036392fed754cd4416dc46ff830e4db83ea845e0c7"
+    },
+    "formal_chain": {
+      "path": "build/retire104-final-sourcefree/compiler/target/ci/modulelinks-windows-byte-mode-formal.json",
+      "bytes": 1458,
+      "sha256": "b2b6dd605930a0963cc6963c421b8e304b949e11c365e5347325a2424196e01d"
+    },
+    "prior_summary": {
+      "path": "build/retire104/delivery-local-summary-before-windows-mode.json",
+      "bytes": 51562,
+      "sha256": "0447db694a4a49c8f91f0ff750bad9b73ca61dbc35b9ab800e00c27ef8c761b7"
+    },
+    "reason": "Windows CRT printf text mode translated the required LF byte oracle; the helper stdout is now binary. Existing expected output and original 63 Yavo sources remain unchanged.",
+    "review_confirmed_findings": 1,
+    "additional_cross_platform_blockers_confirmed": 0,
+    "windows_x86_64_cross_link": {
+      "status": "passed",
+      "receipt": {
+        "path": "build/retire104/module-helper-windows-x86_64-retry/receipt.json",
+        "bytes": 3800,
+        "sha256": "95750df29530981ad97a8236cf5eb604241943ef17c247012a69d188e398bc08"
+      },
+      "target": "x86_64-windows-gnu",
+      "header": {
+        "format": "PE32+",
+        "machine": 34404,
+        "bits": 64,
+        "arch": "x86_64"
+      },
+      "binary": {
+        "path": "/data1/workspace/github/workspace/yavo/build/retire104/module-helper-windows-x86_64-retry/primitive.exe",
+        "bytes": 838144,
+        "sha256": "3e2ae5b806c8ee977424409610ea7c04e96b6fe633cb223b33897b0aec750f4f"
+      },
+      "exit_code": 0,
+      "elapsed_seconds": 26.192442197352648,
+      "native_execution": false
+    },
+    "windows_native_execution": false,
+    "first_cross_link_attempt": {
+      "path": "build/retire104/module-helper-windows-x86_64/receipt.json",
+      "bytes": 1065,
+      "sha256": "7b933042ffe6628da91c3f0632468717f7b3bd8ff016b86482644846d7bfef77"
+    }
+  },
+  "ci_status_history": [
+    {
+      "run_id": 48569977950,
+      "url": "https://github.com/msly/yavo/actions/runs/48569977950",
+      "status_at_parent_assignment": "in_progress",
+      "source": "parent-provided status; this local-summary task did not poll GitHub",
+      "three_platform_acceptance": false,
+      "last_completed_delivery": "full103 / 82ed325; current retire104 CI qualification remains separate"
+    }
+  ]
+}

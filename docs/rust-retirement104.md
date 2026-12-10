@@ -2,13 +2,21 @@
 
 ## 交付状态
 
-2026-12-10，阶段 B 第 45 批。当前分支 `phase-b45-retire104`。生产实现与验收迁移正在完成本批完整验证；尚未把本批计作三平台正式通过。上一份已完成的交付是 [full103](../compiler/validation/full103-delivery-2026-12-10.json)，实现 `415faae`、交付记录 `82ed325`。[旧 run 48527428018](https://github.com/msly/yavo/actions/runs/48527428018) 为已复核基线。旧第 40 批普通驱动及第 42/43 批失败记录保留。
+2026-12-10，阶段 B 第 45 批。当前分支 `phase-b45-retire104`，实施提交 `90219f96863bf7380c7b038098112eb8ae2cab6a`。本机完整无 Rust 验收已闭合；[三平台 CI 48574033651](https://github.com/msly/yavo/actions/runs/48574033651) 正在执行，尚未把本批计作三平台正式通过。上一份已完成的三平台交付是 [full103](../compiler/validation/full103-delivery-2026-12-10.json)，实现 `415faae`、交付记录 `82ed325`。[旧 run 48527428018](https://github.com/msly/yavo/actions/runs/48527428018) 为已复核基线。旧第 40 批普通驱动及第 42/43 批失败记录保留。
 
 上一批 `main` 的补验收 [48545024610](https://github.com/msly/yavo/actions/runs/48545024610) 已完成：13 项成功、隔离性能作业按策略跳过。此结果属于 `82ed325`，不替代本批资格。
 
 本批失败和被替代的尝试继续保留：[48567432234](https://github.com/msly/yavo/actions/runs/48567432234) 在 Linux 错误调用 Windows 专用控制处失败；[48568099069](https://github.com/msly/yavo/actions/runs/48568099069) 的 Windows 通用执行器控制失败，当时未上传该 unittest 原始 stderr。随后修复两处 Python 文本换行，并把完整控制输出纳入始终上传的归档。[48569977950](https://github.com/msly/yavo/actions/runs/48569977950) 的独立 P0 专项 65/65 和三控制通过，实际 ZIP 已复核；整轮未完成时另在代码复核中发现模块 C 探针的 Windows CRT 换行问题，由本次修订取代，不计整轮通过。探针改为 Windows 二进制 stdout，原 LF oracle 不变，旧助手和 manifest 的 SHA 均保留。
 
 本批原始内联测试发现 Map 借用值、返回可变引用后的下标目标、Tuple 参数槽引用和诊断分类缺口；最终代码复核另发现显式解引用 `(*borrow(&xs))[0]` 漏求值返回引用调用。最小修复已通过全部 2,241 份冻结检查及原失败程序，未改变原夹具预期；重新制种后再运行完整冻结语义、原稿、应用和独立产品门。中间候选、失败回执与停止的 Full 尝试均保留，不升级为正式资格。
+
+### 本机完整执行
+
+隔离 Linux 环境中的公共 Full 入口通过 2,241/2,241 冻结语义、14 项自举检查及七应用 1,122 次执行。随后 52 步既有 CLI、独立产品和 Linux 插桩流程全部 exit 0；八个新增合同门的 producer、package 和纯 reader 全部通过，共 3,027 条当前正式命令。最终环境证明绑定同一 Full 回执 `54088ace…`、全部独立产品、插桩和八门归档；Rust 工具与 stage0 查找结果为空，Rust 编译器源码树不存在。
+
+八包独立读审共 445,941,587 字节、14,841 文件；模块包保留两次先前尝试的 348 条命令，未计入当前 3,027 条。Windows 模块助手的交叉链接和 PE 头检查通过，Windows 实际运行由 CI 验收。本机共享负载下没有补做性能结论。
+
+[完整本机回执](../compiler/validation/retire104-local-full-2026-12-10.json) · [逐门合同计数](../compiler/validation/retire104-local-contracts-2026-12-10.json) · [八包独立审计](../compiler/validation/retire104-local-archives-2026-12-10.json) · [最终环境证明](../compiler/validation/retire104-local-environment-2026-12-10.json)。
 
 ## 默认链路
 
