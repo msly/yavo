@@ -1,6 +1,14 @@
 #include "yavo_rt.h"
+#ifdef _WIN32
+#include <io.h>
+#include <fcntl.h>
+#endif
 
 int main(int argc, char **argv) {
+#ifdef _WIN32
+    /* Preserve the LF bytes required by the native helper contract. */
+    if (_setmode(_fileno(stdout), _O_BINARY) == -1) return 97;
+#endif
     if (argc != 2) return 90;
     const char invalid[] = {'b', 'a', 'd', '\0', 'p', 'a', 't', 'h'};
     yv_str path = {argv[1], strlen(argv[1])};

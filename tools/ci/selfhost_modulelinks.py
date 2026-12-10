@@ -22,7 +22,7 @@ import test_summary_receipt as packaging
 
 ROOT = Path(__file__).resolve().parents[2]
 FIXTURES = ROOT / "selfhost/tests/modulelinks104"
-MANIFEST_SHA256 = "b45cf4567df0e8031dcc0b17f69ecfd51ac9f506e9ca4e3b70a18aeda6beb353"
+MANIFEST_SHA256 = "06b8547ed7dc72dc6cd1042fda8f13b9d408388685bf019e3d65dbfb42d48d85"
 SCHEMA = "yavo-module-links-acceptance/1"
 PANIC_SOURCES = {"main.yv": b"use lib\nfn main() { lib.fail() }\n",
                  "lib.yv": b'pub fn fail() {\n    assert(false, "from module")\n}\n'}

@@ -17,8 +17,8 @@
       "sha256": "0efefd9f4a18afbdc1225701ffa5d3a7a966f5369e0f270c464da548a213cf7d"
     },
     "primitive.c": {
-      "bytes": 480,
-      "sha256": "26e52fdfaeb1b4aae54a3852aeaa5da7e3752d32ebd52b0d35b22508d407b341"
+      "bytes": 692,
+      "sha256": "a1b150a59ec8e08cdd225c6931e2939827bbe1369c7c7a0ad94d8482e245eb2f"
     },
     "primitive.yv": {
       "bytes": 304,
@@ -29,5 +29,21 @@
       "sha256": "0407626d4ddab6036139a331f80cfada8a53c2e35f859e172925c6021c6d8fd7"
     }
   },
-  "boundary": "isSymlink inspects the final entry only; Windows only IO_REPARSE_TAG_SYMLINK, excluding junctions; missing paths keep Io; embedded NUL keeps InvalidPath; directory/FIFO are not symlinks"
+  "boundary": "isSymlink inspects the final entry only; Windows only IO_REPARSE_TAG_SYMLINK, excluding junctions; missing paths keep Io; embedded NUL keeps InvalidPath; directory/FIFO are not symlinks",
+  "helper_revisions": [
+    {
+      "file": "primitive.c",
+      "previous_manifest_sha256": "b45cf4567df0e8031dcc0b17f69ecfd51ac9f506e9ca4e3b70a18aeda6beb353",
+      "previous": {
+        "bytes": 480,
+        "sha256": "26e52fdfaeb1b4aae54a3852aeaa5da7e3752d32ebd52b0d35b22508d407b341"
+      },
+      "current": {
+        "bytes": 692,
+        "sha256": "a1b150a59ec8e08cdd225c6931e2939827bbe1369c7c7a0ad94d8482e245eb2f"
+      },
+      "reason": "Windows CRT stdout defaults to text mode. Set only this new native helper stdout to binary so its printf preserves the existing LF byte oracle; no Yavo/Rust original source or expected output changes.",
+      "expected_output_changed": false
+    }
+  ]
 }

@@ -6,6 +6,8 @@
 
 上一批 `main` 的补验收 [48545024610](https://github.com/msly/yavo/actions/runs/48545024610) 已完成：13 项成功、隔离性能作业按策略跳过。此结果属于 `82ed325`，不替代本批资格。
 
+本批失败和被替代的尝试继续保留：[48567432234](https://github.com/msly/yavo/actions/runs/48567432234) 在 Linux 错误调用 Windows 专用控制处失败；[48568099069](https://github.com/msly/yavo/actions/runs/48568099069) 的 Windows 通用执行器控制失败，当时未上传该 unittest 原始 stderr。随后修复两处 Python 文本换行，并把完整控制输出纳入始终上传的归档。[48569977950](https://github.com/msly/yavo/actions/runs/48569977950) 的独立 P0 专项 65/65 和三控制通过，实际 ZIP 已复核；整轮未完成时另在代码复核中发现模块 C 探针的 Windows CRT 换行问题，由本次修订取代，不计整轮通过。探针改为 Windows 二进制 stdout，原 LF oracle 不变，旧助手和 manifest 的 SHA 均保留。
+
 本批原始内联测试发现 Map 借用值、返回可变引用后的下标目标、Tuple 参数槽引用和诊断分类缺口；最终代码复核另发现显式解引用 `(*borrow(&xs))[0]` 漏求值返回引用调用。最小修复已通过全部 2,241 份冻结检查及原失败程序，未改变原夹具预期；重新制种后再运行完整冻结语义、原稿、应用和独立产品门。中间候选、失败回执与停止的 Full 尝试均保留，不升级为正式资格。
 
 ## 默认链路
@@ -58,7 +60,7 @@ python3 selfhost/bootstrap.py --tier full
 | 后端失败时总是保留旧程序 | `buildemit83` 既定合同：启动失败删除旧程序；启动后的链接器可能留下部分产物；已完成的 C 导出和私有目录清理继续验证 |
 | 子进程信号附带旧 Rust 文本 | `driverjson81` 使用现行 `128+signal` 退出合同；原始 OS 信号和当前驱动退出分别验收 |
 | 两个 blockers 原稿同时列 E0001 与 E0013 | 已接受的首错诊断合同只报告首个 E0001；仅这两份原稿有明确的逐项处置，旧双诊断断言仍存于冻结原文 |
-| P0 113源的 Rust 全量错误/警告、旧位置与当前首错诊断 | 原 Rust 向量完整保留。112份当前诊断原始字节与上批合格 Full103 相同，唯一 `errors_box` 从 U0001 恢复为原 E0102@22:23。22份既有逐源差异由独立旧 Full103 原始流冻结，另保留 box 的警告处置；40份多错误源的首错投影单列，三个维度有重叠，不相加 |
+| P0 113源的 Rust 全量错误/警告、旧位置与当前首错诊断 | 原 Rust 向量完整保留。71份现行完整向量与原 Rust 向量相同，42份有逐源处置：19份仅首错投影、22份既有 Full103 诊断差异、1份 `errors_box`。112份当前诊断原始字节与上批合格 Full103 相同，唯一 `errors_box` 从 U0001 恢复为原 E0102@22:23；其原警告仍保留在原向量中。40份多错误源是交叉维度，不与上述三类相加。[逐源合同](P0_NATIVE_104.md) |
 | 未实例化泛型中的标准库引用被旧 Rust 误判未使用 | `fix89` 按源语法引用保留 import；继续验证没有误删和后续真实实例化，旧 W0003 前置条件单列 |
 | T-V1 / T-GF2 自动拆分 | 原两阶段 receiver 决定已经 supersede；原文件、固定预期和理由保留 |
 
@@ -80,7 +82,7 @@ python3 selfhost/bootstrap.py --tier full
 # 重新生成并核对原归档；当前代码不会生成或调用 Rust 编译器。
 python3 tools/ci/rust_archive.py --output build/rust-archive-verification.json --archive build/rust-stage0-final.tar.gz
 # 如确实需要实时历史参照，在单独检出中使用其原工具链。
-git worktree add --detach historical 82ed3252026e240abb584697727308b5bb95c954
+git worktree add --detach ../yavo-rust-reference 82ed3252026e240abb584697727308b5bb95c954
 ```
 
 [手动工作流](../.github/workflows/rust-reference.yml)只有 `workflow_dispatch`，固定检出上述提交并重建原编译器，在历史目录运行原完整/原生 Cargo 套件、subset 和原实验协议，再显式调用当前自举脚本的 `--live-reference --stage0 historical/...`。push、pull request、定期 Core/Full 和版本 tag 均不会启用它。首次实际手动工作流资格与当前生产 CI 资格分别记录。
