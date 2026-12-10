@@ -1354,3 +1354,15 @@ Linux 的独立 GCC ASan/UBSan 通过 955/955 个程序（含 lexer），插桩�
 验收提交 `eeafcc0` 在三平台通过 2,241/2,241 条完整语义、14/14 项辅助检查及上述七项应用。原生 Core 和独立 Rust 作业各为 88/88。独立 Linux 检出另对应用实现提交 `83fcb5d` 运行旧版实时比较路径，436 个适用场景共 2,244 次应用执行全部通过。CI 共 10 项成功、4 项按策略跳过。15 份归档共复核 193,911 个外层 ZIP 成员、40,764 个内层 TAR 成员。[三平台 CI](https://github.com/msly/yavo/actions/runs/48045750244) · [交付记录及原始归档 SHA-256](compiler/validation/fullapps95-delivery-2026-12-08.json)
 
 下一批先迁移独立 `test-summary` 交付门。独立 CSV 和依赖索引门要求在同一目录观测三次缓存结果，本批用实际 stage2 对 CSV 的预检记录了现有输出保护的影响。[剩余工作与预检](docs/full92-stage0-retirement.md)
+
+## 74. 阶段 B 第 44 批 full103：无 Rust Full 候选（2026-12-10）
+
+实现提交 `415faae8a563affb0be0e222987b5d691c2e36bd`，候选分支 `phase-b44-full103`。正式 [CI 48527428018](https://github.com/msly/yavo/actions/runs/48527428018) 正在执行；main 在本轮完整资格完成前保持 `78d4f49`。本批不改变语言、运行时、种子和冻结语义原稿。
+
+Source-free Full 复用一份完整冻结语义 bootstrap，执行原 Full 的应用、独立CLI、原稿、析构时点和普通CLI门；Native Core 独立验证同一提交。旧完整 Cargo 与实时 Full 移到独立 Rust reference，仍自动执行，原始日志及产物保留。第61周期批显式 milestone，默认防降级保持；附加Core资格仍标记core-only。
+
+第42/43批累计CI48311435399最终失败，不能改写为全绿。完整数据CLI专项已从原始归档复核：三平台2232原生、Linux500插桩、36次缓存构建通过；第43批插桩实际生产完成961程序、2241编译检查、960导出、8压力与186诊断，独立reader误绑原编译器路径失败。第44批修复副本身份和完整诊断重放。原冻结Agent实验包从94项原SHA重建，历史检查器归档，不刷新旧哈希、不启动受试者。第41批缓存ZIP追加实下载核验，并明确历史stat/PDB快照缺档的证据边界。
+
+[本机预验收](compiler/validation/full103-preflight-2026-12-10.json) · [上一轮CI原始状态](compiler/validation/full103-prior-ci-2026-12-10.json) · [缓存归档审计](compiler/validation/cache100-archive-audit-2026-12-10.json) · [独立数据归档审计](compiler/validation/data101-archive-audit-2026-12-10.json) · [插桩归档诊断](compiler/validation/system102-archive-audit-2026-12-10.json)
+
+下一步先收齐本批正式结果，再迁移/映射Rust测试中仍有产品独占覆盖的运行时并发I/O、故障注入、arena标识和跨目标行为。实时差分手动化与Rust源码退出要以这份[覆盖清单](docs/full103-reference-coverage.md)逐项闭环；不预定固定批数。

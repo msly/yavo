@@ -78,3 +78,5 @@ CSV 与依赖索引的完整独立 CLI、缓存合同、双前端 GCC 插桩和�
 累计第 42/43 批 CI 48311435399 的三平台 Native、macOS/Windows Seed、独立 P0 通过，Linux Seed 在插桩重放步骤失败，Agent 准备门也失败，整轮不能记为通过。插桩诊断会复制编译器到带空格和 Unicode 的隔离路径；reader 修正为校验副本的真实身份和执行路径，并逐项重放 186 条诊断命令与冻结输出。Agent 准备门改为从原 94 项 SHA 重建隔离实验包，旧 `agent_docs.py` 从历史提交 073003d 的原始字节归档恢复；不刷新原清单、不启动受试者。
 
 Rust 源码仍在主线。运行时并发 I/O、EINTR/部分写、arena 线程标识、跨目标产物与故障注入等 Cargo 独占行为仍需逐项清点迁移，不能因文件扩展名为 `.rs` 直接移除。
+
+第 44 批另已实下载复核上一轮归档。第 41 批三个缓存 ZIP 与官方摘要匹配，重核 72 构建、72 smoke、96 后端控制及 246 份原始命令；历史 stat 数值和冷/命中 PDB 原字节未单独保存，范围如实限定。[缓存归档审计](../compiler/validation/cache100-archive-audit-2026-12-10.json)。第 42 批六个独立数据 CLI 包共重核 11,851 文件、2,896 原始命令、2,232 原生和 500 次 Linux 插桩，Windows PDB 与实际 stat 快照已核验；Linux 后续门失败不改变该数据专项的已执行结果，也不使整轮变绿。[数据 CLI 审计](../compiler/validation/data101-archive-audit-2026-12-10.json)。第 43 批两个插桩包重核 18,754 文件，186 条诊断按冻结 oracle 重新判定；实际错误确认为错误绑定原编译器路径，旧 reader 的失败回执保留。[插桩归档审计](../compiler/validation/system102-archive-audit-2026-12-10.json)。上述专项包未另含完整 bootstrap 原始载荷，审计仅核对其跨回执 SHA 绑定。
