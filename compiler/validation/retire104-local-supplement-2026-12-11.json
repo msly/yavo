@@ -1,0 +1,1622 @@
+{
+  "schema": "yavo-retire104-local-supplement-delivery/1",
+  "date_asia_shanghai": "2026-12-11",
+  "recorded_at_utc": "2026-12-10T17:08:19.560398+00:00",
+  "implementation_commit": "5783b564df7ed846a180a3bc009373abb53aa9c6",
+  "status": "qualified-local-linux-only",
+  "ci_qualification": {
+    "run": 48600838002,
+    "url": "https://github.com/msly/yavo/actions/runs/48600838002",
+    "head": "5783b564df7ed846a180a3bc009373abb53aa9c6",
+    "state": "pending-at-record-time",
+    "all_three_platforms_qualified": false
+  },
+  "scope": "Source-unit predicate supplementation and Windows runtime source-argument adaptation. This record qualifies the new local Linux evidence only; actual native Windows qualification and whole three-platform CI are recorded separately.",
+  "source_files": [
+    {
+      "path": ".github/workflows/ci.yml",
+      "bytes": 62328,
+      "sha256": "79ce9e97f58050c100e9089c4f083d0a517b51bc855972649d5adf61da30622d"
+    },
+    {
+      "path": "docs/RUNTIME_RETIREMENT_104.md",
+      "bytes": 8185,
+      "sha256": "cdb2ea1fa648b8ff4330db27e2ed565d4a33daa5791205496adc8caa23e1d623"
+    },
+    {
+      "path": "docs/execution104-reference-disposition.md",
+      "bytes": 17385,
+      "sha256": "0d27f0b2d0538173375a35446c29b1d822d3aa0cbe5b51939597628269eea300"
+    },
+    {
+      "path": "docs/retire104-coverage.md",
+      "bytes": 74669,
+      "sha256": "23487ce5b9e09a48a43b0935c9de41cefda1c53a00ac9a7f872c243f4c950757"
+    },
+    {
+      "path": "docs/retire104-internal-contracts.md",
+      "bytes": 16736,
+      "sha256": "74b73564fa92985b0374dea2814fb07a059ac720f6617c0610bbaee4d1072df1"
+    },
+    {
+      "path": "docs/rust-retirement104.md",
+      "bytes": 14459,
+      "sha256": "070c0725d6cb96f12ee5ba67e79254c960ba20826e61fb7b69ab83e3507f86b0"
+    },
+    {
+      "path": "tools/ci/execution_retirement.py",
+      "bytes": 34100,
+      "sha256": "c8b942a7c4b807f138b74c03d24db6361abf2f67f1cbf0ab21923ebd55c14261"
+    },
+    {
+      "path": "tools/ci/execution_retirement_test.py",
+      "bytes": 15870,
+      "sha256": "889d299f8c6bf89a7dec3a09e6e2d851466853dd036443d7b7f3d4f46c6fa94d"
+    },
+    {
+      "path": "tools/ci/full_routing_test.py",
+      "bytes": 24915,
+      "sha256": "f2cbe71f905ddbf05d67bf67dbc5a75ee5bad05622c2bc491529ceb43d08d59e"
+    },
+    {
+      "path": "tools/ci/internal_unit_receipt.py",
+      "bytes": 10219,
+      "sha256": "bc9cf376766e5a1c875135bb97274dff3ac7452b3c7e3ea9b96edcfe1321a194"
+    },
+    {
+      "path": "tools/ci/internal_unit_receipt_test.py",
+      "bytes": 6704,
+      "sha256": "1e1f8875496a34e94d6398b070e36cbeb6772f61d93dbc9cb51c56731aeb0923"
+    },
+    {
+      "path": "tools/ci/retirement_contract.py",
+      "bytes": 14449,
+      "sha256": "10785bf844ac8d7a65b46225e76240d5ef960022d75e14981c53ee38abbf96ce"
+    },
+    {
+      "path": "tools/ci/retirement_contract_test.py",
+      "bytes": 6867,
+      "sha256": "736bc5872b541f352922728f099a1297d590a3c6a693e7550701579d7d0322f4"
+    },
+    {
+      "path": "tools/ci/runtime104_windows_path.json",
+      "bytes": 1412,
+      "sha256": "3bbcc6508d11174a3d63be342106933c65abf1474de26ee4e9adb42e15c23263"
+    },
+    {
+      "path": "tools/ci/runtime_retirement.py",
+      "bytes": 19349,
+      "sha256": "93196dd6e12f3cc34e784e5a971562bb2390eabe7b7c0e3bb93c281634909bcb"
+    },
+    {
+      "path": "tools/ci/runtime_retirement_receipt.py",
+      "bytes": 13939,
+      "sha256": "ed0032bd8bacd7c04d47188093bb5e963fe5d8211d4c5f8d44bec20cd40550d8"
+    },
+    {
+      "path": "tools/ci/runtime_retirement_test.py",
+      "bytes": 9935,
+      "sha256": "e48f2361c3c8bf70e673181bf35cec1bbf339f429f58813024d92910dbe87b53"
+    },
+    {
+      "path": "tools/ci/rust-retirement-coverage.json",
+      "bytes": 379363,
+      "sha256": "2a44ee397ebf78714003d09e13b5c5090593d6398e582cea29443270b08d8de1"
+    },
+    {
+      "path": "tools/ci/rust-retirement-originals/source-units/allocations.tests.txt",
+      "bytes": 415,
+      "sha256": "0ac55aff644aebdcfc03f519375c26100f42e9817169e0eb9443193a8199280e"
+    },
+    {
+      "path": "tools/ci/rust-retirement-originals/source-units/closure_free.tests.txt",
+      "bytes": 2638,
+      "sha256": "bcdffa1aebc2ae2bc2665b699114b60104e2f612342b686e66763def7d9b9392"
+    },
+    {
+      "path": "tools/ci/rust-retirement-originals/source-units/fix.tests.txt",
+      "bytes": 3825,
+      "sha256": "cffc45e57ada59e8c4a1fe3a41f68127099634efa3ef73ddd2395bf34b40b4b8"
+    },
+    {
+      "path": "tools/ci/rust-retirement-originals/source-units/manifest.json",
+      "bytes": 25536,
+      "sha256": "aab44c40d89df8f7b7f3d33ce5c86a603c1e07dd50e6ac8b3ef01ff63cecdd13"
+    },
+    {
+      "path": "tools/ci/rust-retirement-originals/source-units/process.tests.txt",
+      "bytes": 4588,
+      "sha256": "a159443d2a9bb10b804b848c53089ce0417b9766e62c66e907c436adffc0e420"
+    },
+    {
+      "path": "tools/ci/selfhost_fix.py",
+      "bytes": 34984,
+      "sha256": "7a77477e3f92b2f9d6a1b37632c56114662d48613940b5949634bbf2756c7170"
+    },
+    {
+      "path": "tools/ci/selfhost_fix_snapshot.py",
+      "bytes": 5897,
+      "sha256": "2ff47a25bc6cd56183b61f329a5355a2d1c956073d37493ec27856507b893334"
+    },
+    {
+      "path": "tools/ci/selfhost_fix_snapshot_evidence.py",
+      "bytes": 22513,
+      "sha256": "f20b5875ed6bb7cab5e7a4ad5f9ba0f130147a333b51e913078ba7ac0c10bd44"
+    },
+    {
+      "path": "tools/ci/selfhost_fix_snapshot_test.py",
+      "bytes": 12250,
+      "sha256": "308d2929526d18df4525fd24b9d7d10fe289842d3daf22a4ec69bf9a685c5111"
+    },
+    {
+      "path": "tools/ci/selfhost_verify.py",
+      "bytes": 46068,
+      "sha256": "ef83d350fd63b1038e4d0da35ff128af8f1143a84f0af458830e1578363f8130"
+    },
+    {
+      "path": "tools/ci/semantic104/fix-unit104.json",
+      "bytes": 4666,
+      "sha256": "74d965f0de0478aa5f08190e00e3d5accddaeab386996a9f28c3e24ff312d97f"
+    },
+    {
+      "path": "tools/ci/semantic104/fix_units.py",
+      "bytes": 3880,
+      "sha256": "bd81ee98ad766687e5747b954cff2bfe877b26ac000ae52bb652bfa0bde40ceb"
+    },
+    {
+      "path": "tools/ci/semantic104/source_units/fix-edits.yv",
+      "bytes": 1549,
+      "sha256": "dab923711ef89caee558f8017cc5ec73cce8020b616fcbabf68f5b6676e6161d"
+    },
+    {
+      "path": "tools/ci/semantic_retirement.py",
+      "bytes": 24819,
+      "sha256": "703e8ab8726f05416bc955c1692901b54ea80cded116916c43ada07d351c7a36"
+    },
+    {
+      "path": "tools/ci/semantic_retirement_receipt.py",
+      "bytes": 11876,
+      "sha256": "5e6fe071a2b3c80386f224ff21af1bf7c1ded4e0ffaf2c7b8778787f2ded6318"
+    },
+    {
+      "path": "tools/ci/semantic_retirement_test.py",
+      "bytes": 14306,
+      "sha256": "29913a27f77694690fd7e1c71ccfcd80d9968af3dd66d93ceccc9a3b46cd9475"
+    },
+    {
+      "path": "tools/ci/validation_plan.py",
+      "bytes": 8339,
+      "sha256": "b5e6cbc8dab2f54843330ec8116c363d547f6b1d165d947d9e162521622f7307"
+    }
+  ],
+  "compiler_and_seed_changed_by_this_supplement": false,
+  "frozen_2241_manifest_changed": false,
+  "original_180_entries_preserved": true,
+  "complete_original_test_inventory": {
+    "declarations": 195,
+    "active_on_linux_x86_64": 194,
+    "always_ignored": 1,
+    "test_source_files": 26,
+    "helper_source_files": 1,
+    "status_counts": {
+      "explicit-contract-disposition": 15,
+      "historical-manual": 45,
+      "original-contract-implemented": 96,
+      "predicate-preserving-reimplementation": 14,
+      "predicates-implemented": 24,
+      "supporting-fixture": 1
+    },
+    "formal_qualification": "Formal execution qualification is recorded separately in docs/rust-retirement104.md and its versioned delivery record; this ledger records mapping status, not CI acceptance.",
+    "integration_declarations": 180,
+    "internal_declarations": 15,
+    "internal_source_files": 4,
+    "scanned_internal_source_files": 18,
+    "registered_helpers_without_independent_assertions": 1
+  },
+  "full": {
+    "path": "build/retire104-final-sourcefree/compiler/target/ci/selfhost/receipt.json",
+    "bytes": 18705152,
+    "sha256": "54088acecde88846f52442ff6ee6d628dce2fdf03bd0251ad85ab8e2ef4d88f5"
+  },
+  "inherited_complete_full_record": {
+    "path": "compiler/validation/retire104-local-full-2026-12-10.json",
+    "bytes": 105704,
+    "sha256": "64520576d4cd44df811d88684fd9d04cad576e25be89d069f0af1f44b0f605c1"
+  },
+  "finalization": {
+    "path": "build/retire104-final-sourcefree/build/full-native-path104-supplement/receipt.json",
+    "bytes": 11100,
+    "sha256": "8c7a28a40ad54776580f33a1d7353b58a87d2debf35d936c28c80b103b1e8b3f"
+  },
+  "finalization_commands": [
+    {
+      "id": "coverage",
+      "command": {
+        "argv": [
+          "/usr/local/bin/python3",
+          "tools/ci/retirement_contract.py",
+          "--check-source-tree"
+        ],
+        "cwd": "/repo",
+        "environment": {},
+        "exit_code": 0,
+        "timed_out": false,
+        "launch_error": null,
+        "timeout_seconds": 600,
+        "elapsed_seconds": 0.19654755666851997,
+        "peak_process_memory_bytes": 41926656,
+        "memory_measurement": "wait4 ru_maxrss (KiB converted to bytes); OS-reported RSS for the waited child; not a simultaneous process-tree RSS sum",
+        "stdout": {
+          "path": "/repo/build/full-native-path104-supplement/coverage/stdout.bin",
+          "bytes": 982,
+          "sha256": "0c4941cd4c40959276c4c4e160bb3f452128b32f176575e6e5ff7f3af900be96"
+        },
+        "stderr": {
+          "path": "/repo/build/full-native-path104-supplement/coverage/stderr.bin",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdin": {
+          "kind": "devnull"
+        },
+        "process_tree": {
+          "kind": "posix-session-process-group",
+          "group_id": 7,
+          "scope": "original process group; new sessions/groups are outside this contract",
+          "leader_pid_reserved_until_cleanup": true,
+          "leader_exited_before_cleanup": true,
+          "descendants_observed": [],
+          "before_cleanup": [
+            {
+              "pid": 7,
+              "state": "Z",
+              "start_ticks": 962180966,
+              "session_id": 7
+            }
+          ],
+          "after_cleanup": [
+            {
+              "pid": 7,
+              "state": "Z",
+              "start_ticks": 962180966,
+              "session_id": 7
+            }
+          ],
+          "termination_requested": false,
+          "complete": true
+        }
+      }
+    },
+    {
+      "id": "environment",
+      "command": {
+        "argv": [
+          "python3",
+          "tools/ci/core_environment.py",
+          "after",
+          "--tier",
+          "full-fixtures",
+          "--require-no-stage0-source",
+          "--digest-output",
+          "compiler/target/ci/selfhost-digest",
+          "--errors-output",
+          "compiler/target/ci/selfhost-errors",
+          "--errors-archive",
+          "compiler/target/ci/selfhost-errors.tar.gz",
+          "--application-output",
+          "compiler/target/ci/selfhost/applications",
+          "--cache-output",
+          "compiler/target/ci/cache100",
+          "--test-summary-output",
+          "compiler/target/ci/test-summary",
+          "--test-summary-archive",
+          "compiler/target/ci/test-summary.tar.gz",
+          "--data-cli",
+          "csv-check",
+          "compiler/target/ci/csv-check",
+          "compiler/target/ci/csv-check.tar.gz",
+          "--data-cli",
+          "dep-index",
+          "compiler/target/ci/dep-index",
+          "compiler/target/ci/dep-index.tar.gz",
+          "--sanitizer-evidence",
+          "system-sanitize",
+          "compiler/target/ci/system-sanitize",
+          "compiler/target/ci/system-sanitize.tar.gz",
+          "--sanitizer-evidence",
+          "selfhost-sanitizers",
+          "compiler/target/ci/selfhost-sanitizers",
+          "compiler/target/ci/selfhost-sanitizers.tar.gz",
+          "--retirement-evidence",
+          "spec-retirement",
+          "compiler/target/ci/spec-retirement",
+          "compiler/target/ci/spec-retirement.tar.gz",
+          "--retirement-evidence",
+          "semantic-retirement",
+          "/repo/compiler/target/ci/semantic-retirement-path104",
+          "/repo/compiler/target/ci/semantic-retirement-path104.tar.gz",
+          "--retirement-evidence",
+          "runtime-retirement",
+          "/repo/compiler/target/ci/runtime-retirement-path104",
+          "/repo/compiler/target/ci/runtime-retirement-path104.tar.gz",
+          "--retirement-evidence",
+          "target-retirement",
+          "compiler/target/ci/target-retirement",
+          "compiler/target/ci/target-retirement.tar.gz",
+          "--retirement-evidence",
+          "execution-retirement",
+          "/repo/compiler/target/ci/execution-retirement-process104",
+          "/repo/compiler/target/ci/execution-retirement-process104.tar.gz",
+          "--retirement-evidence",
+          "filesystem-retirement",
+          "compiler/target/ci/filesystem-retirement",
+          "compiler/target/ci/filesystem-retirement.tar.gz",
+          "--retirement-evidence",
+          "p0-native",
+          "/repo/compiler/target/ci/p0-native-path104",
+          "/repo/compiler/target/ci/p0-native-path104.tar.gz",
+          "--retirement-evidence",
+          "selfhost-modulelinks",
+          "compiler/target/ci/selfhost-modulelinks",
+          "compiler/target/ci/selfhost-modulelinks.tar.gz"
+        ],
+        "cwd": "/repo",
+        "environment": {},
+        "exit_code": 0,
+        "timed_out": false,
+        "launch_error": null,
+        "timeout_seconds": 600,
+        "elapsed_seconds": 1.8656732067465782,
+        "peak_process_memory_bytes": 157954048,
+        "memory_measurement": "wait4 ru_maxrss (KiB converted to bytes); OS-reported RSS for the waited child; not a simultaneous process-tree RSS sum",
+        "stdout": {
+          "path": "/repo/build/full-native-path104-supplement/environment/stdout.bin",
+          "bytes": 7118,
+          "sha256": "625292218882e1c19f360a4e7797509358bf95ec23ecba7b79a07477842a0887"
+        },
+        "stderr": {
+          "path": "/repo/build/full-native-path104-supplement/environment/stderr.bin",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdin": {
+          "kind": "devnull"
+        },
+        "process_tree": {
+          "kind": "posix-session-process-group",
+          "group_id": 8,
+          "scope": "original process group; new sessions/groups are outside this contract",
+          "leader_pid_reserved_until_cleanup": true,
+          "leader_exited_before_cleanup": true,
+          "descendants_observed": [],
+          "before_cleanup": [
+            {
+              "pid": 8,
+              "state": "Z",
+              "start_ticks": 962180986,
+              "session_id": 8
+            }
+          ],
+          "after_cleanup": [
+            {
+              "pid": 8,
+              "state": "Z",
+              "start_ticks": 962180986,
+              "session_id": 8
+            }
+          ],
+          "termination_requested": false,
+          "complete": true
+        }
+      }
+    },
+    {
+      "id": "internal-reader",
+      "command": {
+        "argv": [
+          "/usr/local/bin/python3",
+          "tools/ci/internal_unit_receipt.py",
+          "--verify-output",
+          "/repo/compiler/target/ci/selfhost-verify-process104",
+          "--fix-output",
+          "/repo/compiler/target/ci/selfhost-fix-source104"
+        ],
+        "cwd": "/repo",
+        "environment": {},
+        "exit_code": 0,
+        "timed_out": false,
+        "launch_error": null,
+        "timeout_seconds": 600,
+        "elapsed_seconds": 1.1612876877188683,
+        "peak_process_memory_bytes": 151859200,
+        "memory_measurement": "wait4 ru_maxrss (KiB converted to bytes); OS-reported RSS for the waited child; not a simultaneous process-tree RSS sum",
+        "stdout": {
+          "path": "/repo/build/full-native-path104-supplement/internal-reader/stdout.bin",
+          "bytes": 3396,
+          "sha256": "aa2fe286583722447127d3f4cc8bb46cee1248160015b962b902c034b33cddd6"
+        },
+        "stderr": {
+          "path": "/repo/build/full-native-path104-supplement/internal-reader/stderr.bin",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdin": {
+          "kind": "devnull"
+        },
+        "process_tree": {
+          "kind": "posix-session-process-group",
+          "group_id": 9,
+          "scope": "original process group; new sessions/groups are outside this contract",
+          "leader_pid_reserved_until_cleanup": true,
+          "leader_exited_before_cleanup": true,
+          "descendants_observed": [],
+          "before_cleanup": [
+            {
+              "pid": 9,
+              "state": "Z",
+              "start_ticks": 962181173,
+              "session_id": 9
+            }
+          ],
+          "after_cleanup": [
+            {
+              "pid": 9,
+              "state": "Z",
+              "start_ticks": 962181173,
+              "session_id": 9
+            }
+          ],
+          "termination_requested": false,
+          "complete": true
+        }
+      }
+    }
+  ],
+  "retained_prior_environment": {
+    "path": "build/retire104-final-sourcefree/build/full-native-path104-supplement/prior-environment-after.json",
+    "bytes": 7760,
+    "sha256": "972443461b22638ae8efa779649edaa9e9065603926ceb92aa3c7c4d5632f5c2"
+  },
+  "retained_prior_internal_verification": {
+    "path": "build/retire104-final-sourcefree/build/full-native-path104-supplement/prior-internal-units-verification.json",
+    "bytes": 3956,
+    "sha256": "c102bd888497241c9232b75ff69dbe63dd4ad0346cff548dccc82d881df051e6"
+  },
+  "delivery_records": {
+    "environment": {
+      "path": "compiler/validation/retire104-local-supplement-environment-2026-12-11.json",
+      "bytes": 7760,
+      "sha256": "ea264f143a17c70bed04e756fbd84d973d08af96daf20e3b9e63d8104d281c13"
+    },
+    "internal_verification": {
+      "path": "compiler/validation/retire104-local-internal-verification-2026-12-11.json",
+      "bytes": 3956,
+      "sha256": "f6f908e20f498494babb47f55af93e709d4b25609d3f43451be5b1886e5b7ce7"
+    }
+  },
+  "eight_gates": {
+    "spec-retirement": {
+      "receipt": {
+        "path": "build/retire104-final-sourcefree/compiler/target/ci/spec-retirement/receipt.json",
+        "bytes": 1842670,
+        "sha256": "069a3ca42ea243309cdc24e181efa9407a39e7b8ce1bbcf986582e0d5466402e"
+      },
+      "verification": {
+        "path": "build/retire104-final-sourcefree/compiler/target/ci/spec-retirement.tar.gz.verification.json",
+        "bytes": 4540,
+        "sha256": "d517d4994c2a8859599e20755a1c332f1571e9d7f5b62da79549659c643adc70"
+      },
+      "archive": {
+        "path": "build/retire104-final-sourcefree/compiler/target/ci/spec-retirement.tar.gz",
+        "bytes": 106028703,
+        "sha256": "ca3670d3b9dd72202e61e5b262863b0eef0f6e215b72cae284260b87e4c31fcd"
+      },
+      "formal": true,
+      "counts": {},
+      "verified_counts": {},
+      "bootstrap_receipt_sha256": "54088acecde88846f52442ff6ee6d628dce2fdf03bd0251ad85ab8e2ef4d88f5"
+    },
+    "semantic-retirement": {
+      "receipt": {
+        "path": "build/retire104-final-sourcefree/compiler/target/ci/semantic-retirement-path104/receipt.json",
+        "bytes": 1403300,
+        "sha256": "a3ce9a405f4a956e5490a6c1f79b6b632a3fac75b6f0e9e96aaa2f3a3c44fd90"
+      },
+      "verification": {
+        "path": "build/retire104-final-sourcefree/compiler/target/ci/semantic-retirement-path104.tar.gz.verification.json",
+        "bytes": 1517,
+        "sha256": "4f2eb73b86c7b81711f09923292a7db652807d1ef23813e119977367cc8c90ab"
+      },
+      "archive": {
+        "path": "build/retire104-final-sourcefree/compiler/target/ci/semantic-retirement-path104.tar.gz",
+        "bytes": 41705686,
+        "sha256": "716cfb412c1a00a08fd15a27fb8269c4e743706d1c021521ef9f21e1e9ce3470"
+      },
+      "formal": true,
+      "counts": {
+        "original_tests": 36,
+        "inputs": 167,
+        "checks": 308,
+        "run_programs": 13,
+        "diagnostic_contract_dispositions": 4,
+        "native": 52,
+        "controls": 6,
+        "emissions": 26,
+        "builds": 52,
+        "supplemental": {
+          "inputs": 4,
+          "checks": 4,
+          "run_programs": 2,
+          "native": 8,
+          "emissions": 4,
+          "builds": 8
+        },
+        "source_units": {
+          "original_tests": 1,
+          "inputs": 1,
+          "assertions": 8,
+          "checks": 0,
+          "run_programs": 1,
+          "native": 4,
+          "emissions": 2,
+          "builds": 4,
+          "assertion_evaluations": 32
+        }
+      },
+      "verified_counts": {
+        "original_tests": 36,
+        "inputs": 167,
+        "checks": 308,
+        "run_programs": 13,
+        "diagnostic_contract_dispositions": 4,
+        "native": 52,
+        "controls": 6,
+        "emissions": 26,
+        "builds": 52,
+        "supplemental": {
+          "inputs": 4,
+          "checks": 4,
+          "run_programs": 2,
+          "native": 8,
+          "emissions": 4,
+          "builds": 8
+        },
+        "source_units": {
+          "original_tests": 1,
+          "inputs": 1,
+          "assertions": 8,
+          "checks": 0,
+          "run_programs": 1,
+          "native": 4,
+          "emissions": 2,
+          "builds": 4,
+          "assertion_evaluations": 32
+        }
+      },
+      "bootstrap_receipt_sha256": "54088acecde88846f52442ff6ee6d628dce2fdf03bd0251ad85ab8e2ef4d88f5"
+    },
+    "runtime-retirement": {
+      "receipt": {
+        "path": "build/retire104-final-sourcefree/compiler/target/ci/runtime-retirement-path104/receipt.json",
+        "bytes": 715307,
+        "sha256": "dbdc025697759b43c4f894072711d980acfa11136a1d8229f3a6794a0592bd51"
+      },
+      "verification": {
+        "path": "build/retire104-final-sourcefree/compiler/target/ci/runtime-retirement-path104.tar.gz.verification.json",
+        "bytes": 821,
+        "sha256": "4c7bb7d127e311fe4d1a02c3c71b1f6b018d0be2f0058249790a98a8c12bbf0b"
+      },
+      "archive": {
+        "path": "build/retire104-final-sourcefree/compiler/target/ci/runtime-retirement-path104.tar.gz",
+        "bytes": 32785622,
+        "sha256": "99d785b1a3b12836cdac419d5b0c62968c00b7677a9adb3aba4894d809f597ca"
+      },
+      "formal": true,
+      "counts": {
+        "native": 82,
+        "sanitizer": 41,
+        "controls": 3,
+        "emissions": 24,
+        "builds": 81
+      },
+      "verified_counts": {
+        "native": 82,
+        "sanitizer": 41,
+        "controls": 3,
+        "emissions": 24,
+        "builds": 81
+      },
+      "bootstrap_receipt_sha256": "54088acecde88846f52442ff6ee6d628dce2fdf03bd0251ad85ab8e2ef4d88f5"
+    },
+    "target-retirement": {
+      "receipt": {
+        "path": "build/retire104-final-sourcefree/compiler/target/ci/target-retirement/receipt.json",
+        "bytes": 222279,
+        "sha256": "53e2be59a5057b0f40ea59ce41f1e948b14fee59379cd122a8e35b21e65028c0"
+      },
+      "verification": {
+        "path": "build/retire104-final-sourcefree/compiler/target/ci/target-retirement.tar.gz.verification.json",
+        "bytes": 1101,
+        "sha256": "46191537a498e0168e4a9f82b4df69fdb026f6ead1dec4eefc2c432f4fc4b685"
+      },
+      "archive": {
+        "path": "build/retire104-final-sourcefree/compiler/target/ci/target-retirement.tar.gz",
+        "bytes": 653698,
+        "sha256": "2fe0931dd8c8047248229b8db7a8a70324c9a0c982937ef91be3dbb1c1b0d5cd"
+      },
+      "formal": true,
+      "counts": {
+        "release_builds": 30,
+        "original_host_release_runs": 4,
+        "added_arithmetic_host_release_runs": 1,
+        "explicit_target_debug_runs": 1,
+        "explicit_target_cc_override_rejections": 1,
+        "independent_c_exports": 5,
+        "command_records": 45
+      },
+      "verified_counts": {
+        "release_builds": 30,
+        "original_host_release_runs": 4,
+        "added_arithmetic_host_release_runs": 1,
+        "explicit_target_debug_runs": 1,
+        "explicit_target_cc_override_rejections": 1,
+        "independent_c_exports": 5,
+        "command_records": 45
+      },
+      "bootstrap_receipt_sha256": "54088acecde88846f52442ff6ee6d628dce2fdf03bd0251ad85ab8e2ef4d88f5"
+    },
+    "execution-retirement": {
+      "receipt": {
+        "path": "build/retire104-final-sourcefree/compiler/target/ci/execution-retirement-process104/receipt.json",
+        "bytes": 670455,
+        "sha256": "25133f774256b1a8dc9d39e3f4c7d32107ab821fa960339e619a6553d061a463"
+      },
+      "verification": {
+        "path": "build/retire104-final-sourcefree/compiler/target/ci/execution-retirement-process104.tar.gz.verification.json",
+        "bytes": 739,
+        "sha256": "05f04d4cd10f85be0fdc90e82938c31f809ce71d00e4ee40c4765ef065deef37"
+      },
+      "archive": {
+        "path": "build/retire104-final-sourcefree/compiler/target/ci/execution-retirement-process104.tar.gz",
+        "bytes": 34140974,
+        "sha256": "8a8650b60c6ac2cde89844447efa2f950ad98bb8650739acd95ee00a69202ec6"
+      },
+      "formal": true,
+      "counts": {},
+      "verified_counts": {},
+      "bootstrap_receipt_sha256": "54088acecde88846f52442ff6ee6d628dce2fdf03bd0251ad85ab8e2ef4d88f5"
+    },
+    "filesystem-retirement": {
+      "receipt": {
+        "path": "build/retire104-final-sourcefree/compiler/target/ci/filesystem-retirement/receipt.json",
+        "bytes": 98678,
+        "sha256": "8360dee1002e5623c1b4ed3ece50785b46bd1263b48542eb5a0451ee43c70117"
+      },
+      "verification": {
+        "path": "build/retire104-final-sourcefree/compiler/target/ci/filesystem-retirement.tar.gz.verification.json",
+        "bytes": 1315,
+        "sha256": "4de7352ecaf1a84d59ca35740173a39ec03ddbc0a5c7a2a317d9fca999e69f2e"
+      },
+      "archive": {
+        "path": "build/retire104-final-sourcefree/compiler/target/ci/filesystem-retirement.tar.gz",
+        "bytes": 8418051,
+        "sha256": "0219d1b76e9441ec1b0b98d4200839f11c7941bb68f49c4bdf4b11de8f71f4c7"
+      },
+      "formal": true,
+      "counts": {},
+      "verified_counts": {},
+      "bootstrap_receipt_sha256": "54088acecde88846f52442ff6ee6d628dce2fdf03bd0251ad85ab8e2ef4d88f5"
+    },
+    "p0-native": {
+      "receipt": {
+        "path": "build/retire104-final-sourcefree/compiler/target/ci/p0-native-path104/receipt.json",
+        "bytes": 3294107,
+        "sha256": "54ad223f4c6de783814ac409e8dc7bb18ec48db68a13cfa6dbc19701feb6f5db"
+      },
+      "verification": {
+        "path": "build/retire104-final-sourcefree/compiler/target/ci/p0-native-path104.tar.gz.verification.json",
+        "bytes": 1368,
+        "sha256": "201f29779f23579870fefcbb4ef6e58b1f5a2cdbb121bd2f9d83254c22b7a0ce"
+      },
+      "archive": {
+        "path": "build/retire104-final-sourcefree/compiler/target/ci/p0-native-path104.tar.gz",
+        "bytes": 164869581,
+        "sha256": "c18538e4ee3117dda70cc70ffcfc5c7b6d41cc08c78a50a7a40276cbcc9f819c"
+      },
+      "formal": true,
+      "counts": {
+        "cases": 65,
+        "emissions": 130,
+        "builds": 260,
+        "runs": 260,
+        "controls": 6,
+        "diagnostics": {
+          "sources": 113,
+          "checks": 226,
+          "passed": 226
+        },
+        "diagnostic_source_dispositions": {
+          "first_error_projection_sources": 40,
+          "accepted_full103_diagnostic_sources": 22,
+          "restored_box_warning_sources": 1
+        },
+        "normal": {
+          "cases": 50,
+          "builds": 200,
+          "runs": 200
+        },
+        "panic": {
+          "cases": 15,
+          "builds": 60,
+          "runs": 60
+        }
+      },
+      "verified_counts": {
+        "cases": 65,
+        "emissions": 130,
+        "builds": 260,
+        "runs": 260,
+        "controls": 6,
+        "diagnostics": {
+          "sources": 113,
+          "checks": 226,
+          "passed": 226
+        },
+        "diagnostic_source_dispositions": {
+          "first_error_projection_sources": 40,
+          "accepted_full103_diagnostic_sources": 22,
+          "restored_box_warning_sources": 1
+        },
+        "normal": {
+          "cases": 50,
+          "builds": 200,
+          "runs": 200
+        },
+        "panic": {
+          "cases": 15,
+          "builds": 60,
+          "runs": 60
+        }
+      },
+      "bootstrap_receipt_sha256": "54088acecde88846f52442ff6ee6d628dce2fdf03bd0251ad85ab8e2ef4d88f5"
+    },
+    "selfhost-modulelinks": {
+      "receipt": {
+        "path": "build/retire104-final-sourcefree/compiler/target/ci/selfhost-modulelinks/receipt.json",
+        "bytes": 532958,
+        "sha256": "ba851f73ad2f0f8e162358c80e921ebec72b51ef80c8e68d30412e8d3748fedd"
+      },
+      "verification": {
+        "path": "build/retire104-final-sourcefree/compiler/target/ci/selfhost-modulelinks.tar.gz.verification.json",
+        "bytes": 1425,
+        "sha256": "fadf2113ffffbe337543c6914ad76456c645bd161c576fab0be3730e2dec69d2"
+      },
+      "archive": {
+        "path": "build/retire104-final-sourcefree/compiler/target/ci/selfhost-modulelinks.tar.gz",
+        "bytes": 60076985,
+        "sha256": "3b2cafb5d5918d59f8bfe0fd25c23f3761e4f449aade3165f1fe73d921400611"
+      },
+      "formal": true,
+      "counts": {
+        "original_modules": {
+          "original_tests": 14,
+          "original_program_groups": 27,
+          "frontends": 2,
+          "native_runs": 24,
+          "separately_covered_tests": {
+            "runtime_panics_report_the_imported_file_and_its_local_line": "selfhost_modulelinks.py imported-panic",
+            "verify_records_and_replays_the_complete_immutable_project_snapshot": "selfhost_verify.py snapshot replay",
+            "symlink_module_aliases_are_rejected_before_snapshotting": "selfhost_modulelinks.py module-refusal"
+          }
+        },
+        "primitive_cases_per_binary": 10,
+        "native_c_builds": 2,
+        "selfhost_builds": 4,
+        "primitive_runs": 60,
+        "module_refusals": 2,
+        "imported_panic_builds": 4,
+        "imported_panic_runs": 4,
+        "raw_commands": 174,
+        "windows_symlink_unavailable": null
+      },
+      "verified_counts": {
+        "original_modules": {
+          "original_tests": 14,
+          "original_program_groups": 27,
+          "frontends": 2,
+          "native_runs": 24,
+          "separately_covered_tests": {
+            "runtime_panics_report_the_imported_file_and_its_local_line": "selfhost_modulelinks.py imported-panic",
+            "verify_records_and_replays_the_complete_immutable_project_snapshot": "selfhost_verify.py snapshot replay",
+            "symlink_module_aliases_are_rejected_before_snapshotting": "selfhost_modulelinks.py module-refusal"
+          }
+        },
+        "primitive_cases_per_binary": 10,
+        "native_c_builds": 2,
+        "selfhost_builds": 4,
+        "primitive_runs": 60,
+        "module_refusals": 2,
+        "imported_panic_builds": 4,
+        "imported_panic_runs": 4,
+        "raw_commands": 174,
+        "windows_symlink_unavailable": null
+      },
+      "bootstrap_receipt_sha256": "54088acecde88846f52442ff6ee6d628dce2fdf03bd0251ad85ab8e2ef4d88f5"
+    }
+  },
+  "eight_current_raw_commands": 3039,
+  "eight_archive_bytes": 448679300,
+  "verify": {
+    "receipt": {
+      "path": "build/retire104-final-sourcefree/compiler/target/ci/selfhost-verify-process104/receipt.json",
+      "bytes": 195049,
+      "sha256": "b18df5772e2a44761591323936b3b037e0591f04ed5d87452002541d129e656c"
+    },
+    "casegroups": 42,
+    "raw_capture_replay": {
+      "schema": "yavo-process-capture-verification/1",
+      "status": "passed",
+      "cases": [
+        {
+          "producer": "stage1",
+          "case": "truncated-stderr",
+          "passed": true
+        },
+        {
+          "producer": "stage1",
+          "case": "truncated-both",
+          "passed": true
+        },
+        {
+          "producer": "stage2",
+          "case": "truncated-stderr",
+          "passed": true
+        },
+        {
+          "producer": "stage2",
+          "case": "truncated-both",
+          "passed": true
+        }
+      ]
+    }
+  },
+  "fix": {
+    "receipt": {
+      "path": "build/retire104-final-sourcefree/compiler/target/ci/selfhost-fix-source104/receipt.json",
+      "bytes": 303601,
+      "sha256": "25af953168364fd5fb0515a583a3d1587877877f8c035d4e805d2b37e2045bc1"
+    },
+    "casegroups": 84,
+    "snapshot_replay": {
+      "schema": "yavo-fix-snapshot-verification/1",
+      "status": "passed",
+      "producers": {
+        "stage1": {
+          "platform": "Linux",
+          "commands": 12,
+          "observations": 14,
+          "files": 80,
+          "original_runtime_tests": 2,
+          "fully_replayed_original_assertions": 8,
+          "original_assertions_with_text_disposition": 1,
+          "native_binary_sha256": "54fed1dcfcad2d7ab7928256be8f457b093bff5e4f6a87ca53d36fe719dac102",
+          "compiler_sha256": "ddb7607dd76a1a89907b3d650ceb6a0098217ee496855fdb031ea3e021a9f52a"
+        },
+        "stage2": {
+          "platform": "Linux",
+          "commands": 12,
+          "observations": 14,
+          "files": 80,
+          "original_runtime_tests": 2,
+          "fully_replayed_original_assertions": 8,
+          "original_assertions_with_text_disposition": 1,
+          "native_binary_sha256": "8c04f52db4afda0e75d22131de497755a0db39cac2b354fc7caa60dbf2ba10fd",
+          "compiler_sha256": "ddb7607dd76a1a89907b3d650ceb6a0098217ee496855fdb031ea3e021a9f52a"
+        }
+      },
+      "counts": {
+        "producers": 2,
+        "commands": 24,
+        "observations": 28,
+        "fully_replayed_original_assertion_evaluations": 16,
+        "original_assertions_with_text_disposition": 2
+      },
+      "predicates": [
+        "exact old/new/fix stale-publication sequence",
+        "complete directory membership and raw file contents",
+        "platform-conditional original 0640/0444 modes and symlink/hard-link rejection",
+        "separate actual CLI publication error bytes",
+        "raw command, stream, input, generated C and binary identities"
+      ]
+    }
+  },
+  "source_reports": {
+    "path_revision": {
+      "identity": {
+        "path": "build/retire104/path104-delivery.json",
+        "bytes": 7158,
+        "sha256": "2ee6de861211aa9127e288db53b1b55edc8d1c6911030afcd31e13d418303348"
+      },
+      "record": {
+        "schema": "yavo-retire104-path-spelling-delivery/1",
+        "status": "local-formal-three-gates-passed",
+        "bootstrap_receipt_sha256": "54088acecde88846f52442ff6ee6d628dce2fdf03bd0251ad85ab8e2ef4d88f5",
+        "completed_utc": "2026-12-10T17:04:24.566758+00:00",
+        "inputs": [
+          {
+            "path": "tools/ci/runtime_retirement.py",
+            "bytes": 19349,
+            "sha256": "93196dd6e12f3cc34e784e5a971562bb2390eabe7b7c0e3bb93c281634909bcb"
+          },
+          {
+            "path": "tools/ci/runtime_retirement_receipt.py",
+            "bytes": 13939,
+            "sha256": "ed0032bd8bacd7c04d47188093bb5e963fe5d8211d4c5f8d44bec20cd40550d8"
+          },
+          {
+            "path": "tools/ci/runtime_retirement_test.py",
+            "bytes": 9935,
+            "sha256": "e48f2361c3c8bf70e673181bf35cec1bbf339f429f58813024d92910dbe87b53"
+          },
+          {
+            "path": "tools/ci/runtime104_windows_path.json",
+            "bytes": 1412,
+            "sha256": "3bbcc6508d11174a3d63be342106933c65abf1474de26ee4e9adb42e15c23263"
+          }
+        ],
+        "results": {
+          "runtime-retirement": {
+            "output": "/repo/compiler/target/ci/runtime-retirement-path104",
+            "receipt": {
+              "path": "build/retire104-final-sourcefree/compiler/target/ci/runtime-retirement-path104/receipt.json",
+              "bytes": 715307,
+              "sha256": "dbdc025697759b43c4f894072711d980acfa11136a1d8229f3a6794a0592bd51"
+            },
+            "archive": {
+              "path": "build/retire104-final-sourcefree/compiler/target/ci/runtime-retirement-path104.tar.gz",
+              "bytes": 32785622,
+              "sha256": "99d785b1a3b12836cdac419d5b0c62968c00b7677a9adb3aba4894d809f597ca"
+            },
+            "metadata": {
+              "path": "build/retire104-final-sourcefree/compiler/target/ci/runtime-retirement-path104.tar.gz.json",
+              "bytes": 450,
+              "sha256": "c10abcc5e3308b8a9e953dfb356223f361aa55d99e72b4121650cba9f98af089"
+            },
+            "proof": {
+              "path": "build/retire104-final-sourcefree/compiler/target/ci/runtime-retirement-path104.tar.gz.verification.json",
+              "bytes": 821,
+              "sha256": "4c7bb7d127e311fe4d1a02c3c71b1f6b018d0be2f0058249790a98a8c12bbf0b"
+            },
+            "counts": {
+              "native": 82,
+              "sanitizer": 41,
+              "controls": 3,
+              "emissions": 24,
+              "builds": 81
+            },
+            "raw_commands": 238
+          },
+          "semantic-retirement": {
+            "output": "/repo/compiler/target/ci/semantic-retirement-path104",
+            "receipt": {
+              "path": "build/retire104-final-sourcefree/compiler/target/ci/semantic-retirement-path104/receipt.json",
+              "bytes": 1403300,
+              "sha256": "a3ce9a405f4a956e5490a6c1f79b6b632a3fac75b6f0e9e96aaa2f3a3c44fd90"
+            },
+            "archive": {
+              "path": "build/retire104-final-sourcefree/compiler/target/ci/semantic-retirement-path104.tar.gz",
+              "bytes": 41705686,
+              "sha256": "716cfb412c1a00a08fd15a27fb8269c4e743706d1c021521ef9f21e1e9ce3470"
+            },
+            "metadata": {
+              "path": "build/retire104-final-sourcefree/compiler/target/ci/semantic-retirement-path104.tar.gz.json",
+              "bytes": 453,
+              "sha256": "aac789fc8bd858a2e9ce4ea6d8ffffa4c539d9a919e139a498a544c3faf3f7c4"
+            },
+            "proof": {
+              "path": "build/retire104-final-sourcefree/compiler/target/ci/semantic-retirement-path104.tar.gz.verification.json",
+              "bytes": 1517,
+              "sha256": "4f2eb73b86c7b81711f09923292a7db652807d1ef23813e119977367cc8c90ab"
+            },
+            "counts": {
+              "original_tests": 36,
+              "inputs": 167,
+              "checks": 308,
+              "run_programs": 13,
+              "diagnostic_contract_dispositions": 4,
+              "native": 52,
+              "controls": 6,
+              "emissions": 26,
+              "builds": 52,
+              "supplemental": {
+                "inputs": 4,
+                "checks": 4,
+                "run_programs": 2,
+                "native": 8,
+                "emissions": 4,
+                "builds": 8
+              },
+              "source_units": {
+                "original_tests": 1,
+                "inputs": 1,
+                "assertions": 8,
+                "checks": 0,
+                "run_programs": 1,
+                "native": 4,
+                "emissions": 2,
+                "builds": 4,
+                "assertion_evaluations": 32
+              }
+            },
+            "raw_commands": 481
+          },
+          "p0-native": {
+            "output": "/repo/compiler/target/ci/p0-native-path104",
+            "receipt": {
+              "path": "build/retire104-final-sourcefree/compiler/target/ci/p0-native-path104/receipt.json",
+              "bytes": 3294107,
+              "sha256": "54ad223f4c6de783814ac409e8dc7bb18ec48db68a13cfa6dbc19701feb6f5db"
+            },
+            "archive": {
+              "path": "build/retire104-final-sourcefree/compiler/target/ci/p0-native-path104.tar.gz",
+              "bytes": 164869581,
+              "sha256": "c18538e4ee3117dda70cc70ffcfc5c7b6d41cc08c78a50a7a40276cbcc9f819c"
+            },
+            "metadata": {
+              "path": "build/retire104-final-sourcefree/compiler/target/ci/p0-native-path104.tar.gz.json",
+              "bytes": 435,
+              "sha256": "a5a8e18b0a5bfc27acd72aeb45d1d1bf81b1ec8b03834dc94ebb741ae7907e65"
+            },
+            "proof": {
+              "path": "build/retire104-final-sourcefree/compiler/target/ci/p0-native-path104.tar.gz.verification.json",
+              "bytes": 1368,
+              "sha256": "201f29779f23579870fefcbb4ef6e58b1f5a2cdbb121bd2f9d83254c22b7a0ce"
+            },
+            "counts": {
+              "cases": 65,
+              "emissions": 130,
+              "builds": 260,
+              "runs": 260,
+              "controls": 6,
+              "diagnostics": {
+                "sources": 113,
+                "checks": 226,
+                "passed": 226
+              },
+              "diagnostic_source_dispositions": {
+                "first_error_projection_sources": 40,
+                "accepted_full103_diagnostic_sources": 22,
+                "restored_box_warning_sources": 1
+              },
+              "normal": {
+                "cases": 50,
+                "builds": 200,
+                "runs": 200
+              },
+              "panic": {
+                "cases": 15,
+                "builds": 60,
+                "runs": 60
+              }
+            },
+            "raw_commands": 885
+          }
+        },
+        "container_completion": {
+          "path": "build/retire104/path104-outer/completion.json",
+          "bytes": 3871,
+          "sha256": "9c8f985cf561050ae6f1d178faef0f475a61fddacb9caec295152e8a90cbab00"
+        },
+        "original_oracles_changed": false,
+        "compiler_or_seed_changed": false,
+        "focused_runtime_tests": 18,
+        "independent_review": {
+          "path": "build/retire104/runtime-windows-path-review/audit.json",
+          "bytes": 3888,
+          "sha256": "f76b72925789b5a6dbea9394387f701df449af01d668ee8aff42494ad643acae"
+        },
+        "failed_ci": {
+          "run": 48574033651,
+          "head": "90219f96863bf7380c7b038098112eb8ae2cab6a",
+          "windows_full": "failed",
+          "runtime_case": "foreign-get/stage1/debug/foreign",
+          "native_source_argument": "backslashes were passed to emit-c while the original Rust oracle required forward slashes",
+          "retained_stderr_sha256": "0e4999c2c7e07860e2bfd9902071fc322bbe1078e6dba213f6c17c53a429fc91"
+        },
+        "remaining_validation": "Actual Windows CI with the corrected emit-c source argument; no Windows pass is inferred from Linux native runs or pure path controls.",
+        "supersedes_current_input_qualification": [
+          "runtime-retirement",
+          "p0-native",
+          "semantic-retirement",
+          "semantic-retirement-fix104"
+        ],
+        "unchanged_fix_source_unit_output": "/repo/compiler/target/ci/selfhost-fix-source104"
+      }
+    },
+    "process_predicates": {
+      "identity": {
+        "path": "build/retire104/process-unit-completion.json",
+        "bytes": 3479,
+        "sha256": "e0d47706918bb9563a0ab46a071c835a7fe432afa1fded50330f297239bd3242"
+      },
+      "record": {
+        "schema": "yavo-process-unit-migration-completion/1",
+        "status": "local-formal-passed",
+        "bootstrap_receipt_sha256": "54088acecde88846f52442ff6ee6d628dce2fdf03bd0251ad85ab8e2ef4d88f5",
+        "source_files": {
+          "tools/ci/execution_retirement.py": {
+            "bytes": 34100,
+            "sha256": "c8b942a7c4b807f138b74c03d24db6361abf2f67f1cbf0ab21923ebd55c14261"
+          },
+          "tools/ci/execution_retirement_test.py": {
+            "bytes": 15870,
+            "sha256": "889d299f8c6bf89a7dec3a09e6e2d851466853dd036443d7b7f3d4f46c6fa94d"
+          },
+          "tools/ci/selfhost_verify.py": {
+            "bytes": 46068,
+            "sha256": "ef83d350fd63b1038e4d0da35ff128af8f1143a84f0af458830e1578363f8130"
+          },
+          "docs/execution104-reference-disposition.md": {
+            "bytes": 17385,
+            "sha256": "0d27f0b2d0538173375a35446c29b1d822d3aa0cbe5b51939597628269eea300"
+          }
+        },
+        "registered_declarations": 5,
+        "independent_assertion_tests": 4,
+        "helper_declarations": 1,
+        "compiler_seed_changed": false,
+        "freeze_changed": false,
+        "execution": {
+          "output": "/data1/workspace/github/workspace/yavo/build/retire104-final-sourcefree/compiler/target/ci/execution-retirement-process104",
+          "commands": 160,
+          "receipt_sha256": "25133f774256b1a8dc9d39e3f4c7d32107ab821fa960339e619a6553d061a463",
+          "proof": {
+            "schema": "yavo-execution-retirement-verification/1",
+            "status": "passed",
+            "formal": true,
+            "reference_mode": "frozen-fixtures",
+            "bootstrap_receipt_sha256": "54088acecde88846f52442ff6ee6d628dce2fdf03bd0251ad85ab8e2ef4d88f5",
+            "execution_count": 160,
+            "frozen_input_sha256": "bacee563791678d91557845444ad59ba5daa71e30fab25cc21375f53efc46d45",
+            "receipt_sha256": "25133f774256b1a8dc9d39e3f4c7d32107ab821fa960339e619a6553d061a463",
+            "original_yavo_sources": 9,
+            "package": {
+              "sha256": "8a8650b60c6ac2cde89844447efa2f950ad98bb8650739acd95ee00a69202ec6",
+              "files": 756,
+              "directories": 282,
+              "payload_bytes": 128217229,
+              "metadata_sha256": "21b2be0b870183ad8825484d25d206ab1efd6905ac2d8e9263539fd2b20f9e6c"
+            }
+          }
+        },
+        "verify": {
+          "output": "/data1/workspace/github/workspace/yavo/build/retire104-final-sourcefree/compiler/target/ci/selfhost-verify-process104",
+          "cases": 42,
+          "receipt_sha256": "b18df5772e2a44761591323936b3b037e0591f04ed5d87452002541d129e656c",
+          "capture_replay": {
+            "schema": "yavo-process-capture-verification/1",
+            "status": "passed",
+            "cases": [
+              {
+                "producer": "stage1",
+                "case": "truncated-stderr",
+                "passed": true
+              },
+              {
+                "producer": "stage1",
+                "case": "truncated-both",
+                "passed": true
+              },
+              {
+                "producer": "stage2",
+                "case": "truncated-stderr",
+                "passed": true
+              },
+              {
+                "producer": "stage2",
+                "case": "truncated-both",
+                "passed": true
+              }
+            ]
+          }
+        },
+        "focused_tests": {
+          "ran": 17,
+          "passed": 16,
+          "skipped_native_windows": 1,
+          "raw_directory": "/data1/workspace/github/workspace/yavo/build/retire104-final-sourcefree/compiler/target/ci/process104-final-unit-tests"
+        },
+        "native_platform_validated": "Linux",
+        "historical_architecture": "Bounded-memory pipe drain and Rust libtest prefix; current capture uses regular files and product 4MiB report previews",
+        "formal_shared_internal_reader": "parent-owned final Full environment and fix snapshot replay pending"
+      }
+    },
+    "fix_predicates": {
+      "identity": {
+        "path": "build/retire104/source-unit-fix-consumer-delivery.json",
+        "bytes": 10822,
+        "sha256": "9b3cf7fc74eae805b9f3a179f429a8677fab7833cc67d00e86739ce4f6e0e1ce"
+      },
+      "record": {
+        "schema": "yavo-retire104-fix-source-unit-delivery/1",
+        "status": "local-formal-producers-and-pure-readers-passed",
+        "original_revision": "82ed3252026e240abb584697727308b5bb95c954",
+        "bootstrap_receipt_sha256": "54088acecde88846f52442ff6ee6d628dce2fdf03bd0251ad85ab8e2ef4d88f5",
+        "semantic": {
+          "output": "/repo/compiler/target/ci/semantic-retirement-fix104",
+          "receipt_sha256": "e0db30e4c92b54236a3afcf41568ac268f281d893a105462c464df41de03cca5",
+          "archive": {
+            "schema": "yavo-application-evidence-package/1",
+            "archive": "semantic-retirement-fix104.tar.gz",
+            "member_prefix": "semantic-retirement",
+            "bytes": 41706996,
+            "sha256": "ca974483ae101e00f96ef9571ac84b3f288690cc0faa56bb251d7b1849ae405e",
+            "files": 2056,
+            "directories": 702,
+            "payload_bytes": 150239530,
+            "excluded": [
+              "empty-caches"
+            ],
+            "preserved": "Original file contents and relative names, including POSIX control characters"
+          },
+          "proof": {
+            "schema": "yavo-semantic-retirement-verification/1",
+            "status": "passed",
+            "formal": true,
+            "reference_mode": "frozen-fixtures",
+            "receipt_sha256": "e0db30e4c92b54236a3afcf41568ac268f281d893a105462c464df41de03cca5",
+            "bootstrap_receipt_sha256": "54088acecde88846f52442ff6ee6d628dce2fdf03bd0251ad85ab8e2ef4d88f5",
+            "manifest_sha256": "f3ed38a07d21bc6d58f4ee82fe0f7c192548f12cb1ca6e02fa1fbc4bcbaa229a",
+            "supplemental_manifest_sha256": "17faff96ec443d63b0af14abdf6560ff3a9040d8576c520b6d2fddb637d6b778",
+            "source_unit_manifest_sha256": "74d965f0de0478aa5f08190e00e3d5accddaeab386996a9f28c3e24ff312d97f",
+            "counts": {
+              "original_tests": 36,
+              "inputs": 167,
+              "checks": 308,
+              "run_programs": 13,
+              "diagnostic_contract_dispositions": 4,
+              "native": 52,
+              "controls": 6,
+              "emissions": 26,
+              "builds": 52,
+              "supplemental": {
+                "inputs": 4,
+                "checks": 4,
+                "run_programs": 2,
+                "native": 8,
+                "emissions": 4,
+                "builds": 8
+              },
+              "source_units": {
+                "original_tests": 1,
+                "inputs": 1,
+                "assertions": 8,
+                "checks": 0,
+                "run_programs": 1,
+                "native": 4,
+                "emissions": 2,
+                "builds": 4,
+                "assertion_evaluations": 32
+              }
+            },
+            "raw_commands": 481,
+            "package": {
+              "sha256": "ca974483ae101e00f96ef9571ac84b3f288690cc0faa56bb251d7b1849ae405e",
+              "files": 2056,
+              "directories": 702,
+              "payload_bytes": 150239530,
+              "metadata_sha256": "8aab5aef31f9e36767572b3663d4e27b9ffd36e8ca3d51cd2b858172e6c86ec0"
+            }
+          }
+        },
+        "snapshot": {
+          "formal_output": "/repo/compiler/target/ci/selfhost-fix-source104",
+          "focused_reader_tests": 15,
+          "candidate_output": "build/retire104/fix-snapshot-original-probe",
+          "candidate_is_formal": false,
+          "source_unit_test_assertions": {
+            "edits": 8,
+            "stale": {
+              "fully_replayed": 2,
+              "rejection_replayed_with_private_text_disposition": 1
+            },
+            "permissions_unix": 6,
+            "same_typed_program_isolation": {
+              "historical_manual": 2,
+              "architecture": "__fix-check separate process"
+            }
+          },
+          "receipt": {
+            "path": "build/retire104-final-sourcefree/compiler/target/ci/selfhost-fix-source104/receipt.json",
+            "bytes": 303601,
+            "sha256": "25af953168364fd5fb0515a583a3d1587877877f8c035d4e805d2b37e2045bc1",
+            "result": {
+              "schema": "yavo-selfhost-fix/1",
+              "status": "passed",
+              "cases": 84,
+              "bootstrap_receipt_sha256": "54088acecde88846f52442ff6ee6d628dce2fdf03bd0251ad85ab8e2ef4d88f5",
+              "counts": {
+                "commands": 24,
+                "fully_replayed_original_assertion_evaluations": 16,
+                "observations": 28,
+                "original_assertions_with_text_disposition": 2,
+                "producers": 2
+              }
+            }
+          },
+          "pure_reader": {
+            "path": "build/retire104-final-sourcefree/compiler/target/ci/selfhost-fix-source104/snapshot-verification.json",
+            "bytes": 1509,
+            "sha256": "a07810d5e39488299777964edf83daa0c264fd22a29ade86151663eb29013291",
+            "result": {
+              "counts": {
+                "commands": 24,
+                "fully_replayed_original_assertion_evaluations": 16,
+                "observations": 28,
+                "original_assertions_with_text_disposition": 2,
+                "producers": 2
+              },
+              "predicates": [
+                "exact old/new/fix stale-publication sequence",
+                "complete directory membership and raw file contents",
+                "platform-conditional original 0640/0444 modes and symlink/hard-link rejection",
+                "separate actual CLI publication error bytes",
+                "raw command, stream, input, generated C and binary identities"
+              ],
+              "producers": {
+                "stage1": {
+                  "commands": 12,
+                  "compiler_sha256": "ddb7607dd76a1a89907b3d650ceb6a0098217ee496855fdb031ea3e021a9f52a",
+                  "files": 80,
+                  "fully_replayed_original_assertions": 8,
+                  "native_binary_sha256": "54fed1dcfcad2d7ab7928256be8f457b093bff5e4f6a87ca53d36fe719dac102",
+                  "observations": 14,
+                  "original_assertions_with_text_disposition": 1,
+                  "original_runtime_tests": 2,
+                  "platform": "Linux"
+                },
+                "stage2": {
+                  "commands": 12,
+                  "compiler_sha256": "ddb7607dd76a1a89907b3d650ceb6a0098217ee496855fdb031ea3e021a9f52a",
+                  "files": 80,
+                  "fully_replayed_original_assertions": 8,
+                  "native_binary_sha256": "8c04f52db4afda0e75d22131de497755a0db39cac2b354fc7caa60dbf2ba10fd",
+                  "observations": 14,
+                  "original_assertions_with_text_disposition": 1,
+                  "original_runtime_tests": 2,
+                  "platform": "Linux"
+                }
+              },
+              "schema": "yavo-fix-snapshot-verification/1",
+              "status": "passed"
+            }
+          },
+          "package_metadata": {
+            "path": "build/retire104-final-sourcefree/compiler/target/ci/selfhost-fix-source104.tar.gz.json",
+            "bytes": 439,
+            "sha256": "2794d72dccb4be5434ef48e7630fdaf3e30b2893c03cd622547df0a166954ef8",
+            "result": {
+              "schema": "yavo-application-evidence-package/1",
+              "archive": "selfhost-fix-source104.tar.gz",
+              "member_prefix": "selfhost-fix",
+              "bytes": 11781608,
+              "sha256": "9b213f54169bc10998a5033880faa39d2ebbb4e9a58e6989c588559946e1fb50",
+              "files": 362,
+              "directories": 146,
+              "payload_bytes": 41674854,
+              "excluded": [
+                "empty-caches"
+              ],
+              "preserved": "Original file contents and relative names, including POSIX control characters"
+            }
+          },
+          "archive_audit": {
+            "path": "build/retire104/fix-source104-archive-audit.json",
+            "bytes": 2569,
+            "sha256": "762ad3f828bdfc309fe2959955f3cf53df63475fa4c5ced139ad72a98ddb51cf",
+            "result": {
+              "schema": "yavo-retire104-fix-snapshot-archive-audit/1",
+              "status": "passed",
+              "archive": {
+                "path": "/data1/workspace/github/workspace/yavo/build/retire104-final-sourcefree/compiler/target/ci/selfhost-fix-source104.tar.gz",
+                "bytes": 11781608,
+                "sha256": "9b213f54169bc10998a5033880faa39d2ebbb4e9a58e6989c588559946e1fb50",
+                "files": 362,
+                "directories": 146,
+                "payload_bytes": 41674854,
+                "gzip_eof_crc_verified": true
+              },
+              "producer_receipt_sha256": "25af953168364fd5fb0515a583a3d1587877877f8c035d4e805d2b37e2045bc1",
+              "bootstrap_receipt_sha256": "54088acecde88846f52442ff6ee6d628dce2fdf03bd0251ad85ab8e2ef4d88f5",
+              "pure_snapshot_replay": {
+                "schema": "yavo-fix-snapshot-verification/1",
+                "status": "passed",
+                "producers": {
+                  "stage1": {
+                    "platform": "Linux",
+                    "commands": 12,
+                    "observations": 14,
+                    "files": 80,
+                    "original_runtime_tests": 2,
+                    "fully_replayed_original_assertions": 8,
+                    "original_assertions_with_text_disposition": 1,
+                    "native_binary_sha256": "54fed1dcfcad2d7ab7928256be8f457b093bff5e4f6a87ca53d36fe719dac102",
+                    "compiler_sha256": "ddb7607dd76a1a89907b3d650ceb6a0098217ee496855fdb031ea3e021a9f52a"
+                  },
+                  "stage2": {
+                    "platform": "Linux",
+                    "commands": 12,
+                    "observations": 14,
+                    "files": 80,
+                    "original_runtime_tests": 2,
+                    "fully_replayed_original_assertions": 8,
+                    "original_assertions_with_text_disposition": 1,
+                    "native_binary_sha256": "8c04f52db4afda0e75d22131de497755a0db39cac2b354fc7caa60dbf2ba10fd",
+                    "compiler_sha256": "ddb7607dd76a1a89907b3d650ceb6a0098217ee496855fdb031ea3e021a9f52a"
+                  }
+                },
+                "counts": {
+                  "producers": 2,
+                  "commands": 24,
+                  "observations": 28,
+                  "fully_replayed_original_assertion_evaluations": 16,
+                  "original_assertions_with_text_disposition": 2
+                },
+                "predicates": [
+                  "exact old/new/fix stale-publication sequence",
+                  "complete directory membership and raw file contents",
+                  "platform-conditional original 0640/0444 modes and symlink/hard-link rejection",
+                  "separate actual CLI publication error bytes",
+                  "raw command, stream, input, generated C and binary identities"
+                ]
+              },
+              "all_command_json_files": 72,
+              "scope": "Full fix case summaries are retained; the independent callback replays exactly the 24 new snapshot commands and their complete saved filesystem observations, not the other summary-only cases. Trusted current reader code runs; archive code is never executed."
+            }
+          },
+          "outer_completion": {
+            "path": "build/retire104/fix-source104-outer/completion.json",
+            "sha256": "8f822591746a4c434f60c41bfa5cfafc582e0c88ff774952ed6d7f9eec8a2149",
+            "result": {
+              "schema": "yavo-retire104-container-completion/1",
+              "container": "8ab1e69df94c4834e51eb200e772a602296d2953174feb3c4edeac1584f6cf0f",
+              "wait_exit_code": 0,
+              "stdout": "0\n",
+              "stderr": "",
+              "completed_utc": "2026-12-10T16:43:30.567966+00:00",
+              "initial_transport": "MCP command 7026 reported timeout while container and sourcefree producer continued; no test restarted"
+            }
+          }
+        },
+        "reader_test_suites": {
+          "semantic_retirement_test": 26,
+          "selfhost_fix_snapshot_test": 15
+        },
+        "unchanged_compiler_and_bootstrap": true,
+        "ci_boundary": "These new source-unit consumers are local formal evidence after revision 90219f9; CI run48574033651 does not include them."
+      }
+    },
+    "runtime_independent_review": {
+      "identity": {
+        "path": "build/retire104/runtime-windows-path-review/audit.json",
+        "bytes": 3888,
+        "sha256": "f76b72925789b5a6dbea9394387f701df449af01d668ee8aff42494ad643acae"
+      },
+      "record": {
+        "schema": "yavo-runtime-windows-path-independent-review/1",
+        "status": "passed",
+        "source_revision": "82ed3252026e240abb584697727308b5bb95c954",
+        "reviewed_sources": {
+          "tools/ci/runtime_retirement.py": "93196dd6e12f3cc34e784e5a971562bb2390eabe7b7c0e3bb93c281634909bcb",
+          "tools/ci/runtime_retirement_receipt.py": "ed0032bd8bacd7c04d47188093bb5e963fe5d8211d4c5f8d44bec20cd40550d8",
+          "tools/ci/runtime_retirement_test.py": "e48f2361c3c8bf70e673181bf35cec1bbf339f429f58813024d92910dbe87b53",
+          "tools/ci/runtime104_windows_path.json": "3bbcc6508d11174a3d63be342106933c65abf1474de26ee4e9adb42e15c23263"
+        },
+        "original_arena_method_contracts": [
+          {
+            "method": "get",
+            "original_source_exact": true,
+            "original_assertion_exact": true
+          },
+          {
+            "method": "getCopy",
+            "original_source_exact": true,
+            "original_assertion_exact": true
+          },
+          {
+            "method": "getMut",
+            "original_source_exact": true,
+            "original_assertion_exact": true
+          },
+          {
+            "method": "remove",
+            "original_source_exact": true,
+            "original_assertion_exact": true
+          },
+          {
+            "method": "has",
+            "original_source_exact": true,
+            "original_assertion_exact": true
+          }
+        ],
+        "raw_command_mutations": [
+          {
+            "case": "native-backslashes",
+            "raw_also_changed": false,
+            "rejected": true,
+            "reason": "independent data CLI evidence: raw command "
+          },
+          {
+            "case": "native-backslashes",
+            "raw_also_changed": true,
+            "rejected": true,
+            "reason": "independent data CLI evidence: command invocation "
+          },
+          {
+            "case": "wrong-drive",
+            "raw_also_changed": false,
+            "rejected": true,
+            "reason": "independent data CLI evidence: raw command "
+          },
+          {
+            "case": "wrong-drive",
+            "raw_also_changed": true,
+            "rejected": true,
+            "reason": "independent data CLI evidence: command invocation "
+          },
+          {
+            "case": "wrong-file",
+            "raw_also_changed": false,
+            "rejected": true,
+            "reason": "independent data CLI evidence: raw command "
+          },
+          {
+            "case": "wrong-file",
+            "raw_also_changed": true,
+            "rejected": true,
+            "reason": "independent data CLI evidence: command invocation "
+          }
+        ],
+        "unit_tests": {
+          "executed": 18,
+          "passed": 18,
+          "log": "tests.stderr.bin"
+        },
+        "failure_provenance": {
+          "checks": {
+            "stderr_original_equal": true,
+            "stderr_hash_equal": true,
+            "receipt_hash_equal": true,
+            "source_bytes_equal": true,
+            "original_expression_equal": true,
+            "original_source_sha_equal": true,
+            "actual_failure_exit_code": 101
+          },
+          "actual_source_argument": "D:\\a\\yavo\\yavo\\compiler\\target\\ci\\runtime-retirement\\attempt-du10nw6g\\inputs\\foreign_get.yv",
+          "fixture_source_argument": "D:\\a\\yavo\\yavo\\compiler\\target\\ci\\runtime-retirement\\attempt-du10nw6g\\inputs\\foreign_get.yv",
+          "original_expression": "let display = path.to_string_lossy().replace('\\\\', \"/\");",
+          "fixture_expression": "let display = path.to_string_lossy().replace('\\\\', \"/\");"
+        },
+        "reader_bindings": {
+          "source_argument_derived_from_inputs": true,
+          "emission_argv_exact": true,
+          "generated_c_identity_checked": true,
+          "both_frontends_c_equal": true,
+          "build_argv_uses_same_generated_c": true,
+          "run_binary_identity_and_argv_checked": true,
+          "actual_panic_bytes_compared_to_original_oracle": true,
+          "bound_input_hashes_include_producer_reader": true
+        },
+        "cross_platform_scope": "source_argument and expected argv reconstruct Windows drive paths from raw strings, PosixPath representations and PureWindowsPath without resolving them on the host; full runtime.verify remains native-platform-only by explicit platform equality",
+        "native_windows_execution_performed": false,
+        "production_files_modified_by_review": false
+      }
+    }
+  },
+  "historical_boundaries": [
+    "Six internal private API tests remain manual historical references; the registered process fixture is not an independent assertion test.",
+    "Original diagnostics and explicit Full103 dispositions remain unchanged by this supplement.",
+    "90219f9 run 48574033651 failed Windows runtime; its completed components and archived failure cannot be promoted into whole CI qualification.",
+    "Historical local attempt paths and prior proofs remain available; the current selection uses four alternate retirement outputs without rewriting old attempts."
+  ]
+}

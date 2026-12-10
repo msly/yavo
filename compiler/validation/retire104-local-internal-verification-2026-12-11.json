@@ -1,0 +1,99 @@
+{
+  "schema": "yavo-internal-cli-contracts-verification/1",
+  "status": "passed",
+  "formal": true,
+  "reference_mode": "frozen-fixtures",
+  "bootstrap_receipt_sha256": "54088acecde88846f52442ff6ee6d628dce2fdf03bd0251ad85ab8e2ef4d88f5",
+  "full_fixture_verification_sha256": "d0c03d282fa05ddd8cbb3fa24a7430f391a103fcab1430674669ad22767213fd",
+  "environment_after_sha256": "ea264f143a17c70bed04e756fbd84d973d08af96daf20e3b9e63d8104d281c13",
+  "full_fixture_cases": 2241,
+  "verify_receipt_sha256": "b18df5772e2a44761591323936b3b037e0591f04ed5d87452002541d129e656c",
+  "fix_receipt_sha256": "25af953168364fd5fb0515a583a3d1587877877f8c035d4e805d2b37e2045bc1",
+  "producers": {
+    "stage1": {
+      "path": "/repo/compiler/target/ci/selfhost/run-94dfh8xx/yavo-selfhost",
+      "sha256": "ddb7607dd76a1a89907b3d650ceb6a0098217ee496855fdb031ea3e021a9f52a",
+      "bytes": 1877360
+    },
+    "stage2": {
+      "path": "/repo/compiler/target/ci/selfhost/run-94dfh8xx/stages/stage2/yavo-selfhost",
+      "sha256": "ddb7607dd76a1a89907b3d650ceb6a0098217ee496855fdb031ea3e021a9f52a",
+      "bytes": 1877360
+    }
+  },
+  "process_capture": {
+    "schema": "yavo-process-capture-verification/1",
+    "status": "passed",
+    "cases": [
+      {
+        "producer": "stage1",
+        "case": "truncated-stderr",
+        "passed": true
+      },
+      {
+        "producer": "stage1",
+        "case": "truncated-both",
+        "passed": true
+      },
+      {
+        "producer": "stage2",
+        "case": "truncated-stderr",
+        "passed": true
+      },
+      {
+        "producer": "stage2",
+        "case": "truncated-both",
+        "passed": true
+      }
+    ]
+  },
+  "fix_snapshot": {
+    "schema": "yavo-fix-snapshot-verification/1",
+    "status": "passed",
+    "producers": {
+      "stage1": {
+        "platform": "Linux",
+        "commands": 12,
+        "observations": 14,
+        "files": 80,
+        "original_runtime_tests": 2,
+        "fully_replayed_original_assertions": 8,
+        "original_assertions_with_text_disposition": 1,
+        "native_binary_sha256": "54fed1dcfcad2d7ab7928256be8f457b093bff5e4f6a87ca53d36fe719dac102",
+        "compiler_sha256": "ddb7607dd76a1a89907b3d650ceb6a0098217ee496855fdb031ea3e021a9f52a"
+      },
+      "stage2": {
+        "platform": "Linux",
+        "commands": 12,
+        "observations": 14,
+        "files": 80,
+        "original_runtime_tests": 2,
+        "fully_replayed_original_assertions": 8,
+        "original_assertions_with_text_disposition": 1,
+        "native_binary_sha256": "8c04f52db4afda0e75d22131de497755a0db39cac2b354fc7caa60dbf2ba10fd",
+        "compiler_sha256": "ddb7607dd76a1a89907b3d650ceb6a0098217ee496855fdb031ea3e021a9f52a"
+      }
+    },
+    "counts": {
+      "producers": 2,
+      "commands": 24,
+      "observations": 28,
+      "fully_replayed_original_assertion_evaluations": 16,
+      "original_assertions_with_text_disposition": 2
+    },
+    "predicates": [
+      "exact old/new/fix stale-publication sequence",
+      "complete directory membership and raw file contents",
+      "platform-conditional original 0640/0444 modes and symlink/hard-link rejection",
+      "separate actual CLI publication error bytes",
+      "raw command, stream, input, generated C and binary identities"
+    ]
+  },
+  "scope": "Retained fix snapshot and process capture predicates only; fix edit vectors are qualified by semantic-retirement. Historical private APIs and registered helper declarations are not counted as executed assertions.",
+  "reader_inputs": {
+    "tools/ci/internal_unit_receipt.py": "bc9cf376766e5a1c875135bb97274dff3ac7452b3c7e3ea9b96edcfe1321a194",
+    "tools/ci/selfhost_fix_snapshot.py": "2ff47a25bc6cd56183b61f329a5355a2d1c956073d37493ec27856507b893334",
+    "tools/ci/selfhost_fix_snapshot_evidence.py": "f20b5875ed6bb7cab5e7a4ad5f9ba0f130147a333b51e913078ba7ac0c10bd44",
+    "tools/ci/selfhost_verify.py": "ef83d350fd63b1038e4d0da35ff128af8f1143a84f0af458830e1578363f8130"
+  }
+}
