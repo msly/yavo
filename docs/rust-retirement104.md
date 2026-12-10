@@ -2,13 +2,15 @@
 
 ## 交付状态
 
-2026-12-11，阶段 B 第 45 批。当前分支 `phase-b45-retire104`。实施提交 `90219f96863bf7380c7b038098112eb8ae2cab6a` 的本机完整无 Rust 验收已闭合；[三平台 CI 48574033651](https://github.com/msly/yavo/actions/runs/48574033651) 的 Windows runtime 门失败，整轮未通过。补充发现的 15 个内部声明已完成本机消费者验收；Windows 路径适配修复及其三平台资格另行记录。上一份已完成的三平台交付是 [full103](../compiler/validation/full103-delivery-2026-12-10.json)，实现 `415faae`、交付记录 `82ed325`。[旧 run 48527428018](https://github.com/msly/yavo/actions/runs/48527428018) 为已复核基线。旧第 40 批普通驱动及第 42/43 批失败记录保留。
+2026-12-11，阶段 B 第 45 批。当前分支 `phase-b45-retire104`，整轮三平台资格尚未完成。`5783b564` 的 [CI 48600838002](https://github.com/msly/yavo/actions/runs/48600838002) 已完成 [Linux Full 及实际归档](../compiler/validation/retire104-ci-linux-delivery-2026-12-11.json)和 [macOS Full 及实际归档](../compiler/validation/retire104-ci-macos-delivery-2026-12-11.json)，Windows Core 的 fix 快照读取器失败，不能判全绿；严格 PDB 清单修正另行提交并重新验收。上一份已完成的三平台交付是 [full103](../compiler/validation/full103-delivery-2026-12-10.json)，实现 `415faae`、交付记录 `82ed325`。[旧 run 48527428018](https://github.com/msly/yavo/actions/runs/48527428018) 为已复核基线。旧第 40 批普通驱动及第 42/43 批失败记录保留。
 
 上一批 `main` 的补验收 [48545024610](https://github.com/msly/yavo/actions/runs/48545024610) 已完成：13 项成功、隔离性能作业按策略跳过。此结果属于 `82ed325`，不替代本批资格。
 
 本批失败和被替代的尝试继续保留：[48567432234](https://github.com/msly/yavo/actions/runs/48567432234) 在 Linux 错误调用 Windows 专用控制处失败；[48568099069](https://github.com/msly/yavo/actions/runs/48568099069) 的 Windows 通用执行器控制失败，当时未上传该 unittest 原始 stderr。随后修复两处 Python 文本换行，并把完整控制输出纳入始终上传的归档。[48569977950](https://github.com/msly/yavo/actions/runs/48569977950) 的独立 P0 专项 65/65 和三控制通过，实际 ZIP 已复核；整轮未完成时另在代码复核中发现模块 C 探针的 Windows CRT 换行问题，由本次修订取代，不计整轮通过。探针改为 Windows 二进制 stdout，原 LF oracle 不变，旧助手和 manifest 的 SHA 均保留。
 
 `48574033651` 的 Linux/macOS Full、三平台 Core 和独立 P0 通过；实际下载 Windows ZIP 后确认 `foreign-get/stage1/debug/foreign` 产生原 `5:13` / `P-ARENA-ID`，但文件名使用反斜杠。原 `arena.rs:282` 明确将文件名转为正斜杠；新 runtime producer 同样以正斜杠拼写传入原绝对源路径，reader 检查完整实际 argv。原源、panic 位置和 stderr oracle 均不变，旧 153 字节失败 stderr 固定为负控。Windows 后五门和最终环境证明未执行，已完成的 2241 夹具及数据 CLI 只能分别登记为组件证据。[路径合同及原失败身份](RUNTIME_RETIREMENT_104.md#windows-source-path-spelling)。
+
+`48600838002` 的失败 Core ZIP 已完整下载并核对官方 SHA-256、760,961,485 字节及 42,097 个文件 CRC。实际错误为 `snapshot exact saved file inventory`：两个 Debug helper 旁各有 2,928,640 字节的 `snapshot.pdb`，producer 已保存，reader 漏列。修正只增加准确路径对应的 PDB，校验完整字节/哈希和既有 MSF7 头，继续要求完整集合精确相等。原载荷经新 reader 重放通过，72 份实际文件、双前端 8 条命令和 10 次文件观察未变；16 项实际载荷篡改控制全部拒绝。22 项快照控制和 10 项 Full 绑定控制通过。编译器、运行时、种子及原 oracle 不变，原 CI 仍失败，新三平台原生资格待完成。[完整原证据与派生复验](../compiler/validation/retire104-snapshot-pdb-reader-fix-2026-12-11.json)。
 
 本批原始内联测试发现 Map 借用值、返回可变引用后的下标目标、Tuple 参数槽引用和诊断分类缺口；最终代码复核另发现显式解引用 `(*borrow(&xs))[0]` 漏求值返回引用调用。最小修复已通过全部 2,241 份冻结检查及原失败程序，未改变原夹具预期；重新制种后再运行完整冻结语义、原稿、应用和独立产品门。中间候选、失败回执与停止的 Full 尝试均保留，不升级为正式资格。
 
@@ -22,7 +24,7 @@
 
 ### 内部声明补充验收
 
-完整清点补入15个源内声明，旧180个集成记录及原身份保留。真实编辑助手8断言经双前端/双模式执行32次；语义门扩至481条命令，执行器门扩至160条命令，verify 42/42、fix 84/84通过。新增双流超限与快照原始证据已由独立读取器重放，并绑定同一 Full 与新的最终环境证明。Windows 路径适配涉及输入身份的 runtime、semantic、P0 三门已重新执行、打包和复核，当前八门共3039条命令；最终组合三步全部 exit 0。[逐声明范围及本机身份](retire104-internal-contracts.md)。新增代码的三平台资格仍待补充提交 CI；不计入902版本已执行的范围。
+完整清点补入15个源内声明，旧180个集成记录及原身份保留。真实编辑助手8断言经双前端/双模式执行32次；语义门扩至481条命令，执行器门扩至160条命令，本机 verify 42/42、fix 84/84通过。新增双流超限与快照原始证据已由独立读取器重放，并绑定同一 Full 与新的最终环境证明。Windows 路径适配涉及输入身份的 runtime、semantic、P0 三门已重新执行、打包和复核，本机当前八门共3039条命令；最终组合三步全部 exit 0。[逐声明范围及本机身份](retire104-internal-contracts.md)。5783 的 Linux/macOS CI 八门分别复核3039/2927条命令；Windows PDB reader 修正后的三平台资格另行验收，不计入902版本已执行的范围。
 
 ## 默认链路
 

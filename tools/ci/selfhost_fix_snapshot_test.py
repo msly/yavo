@@ -15,7 +15,10 @@ class Fixture:
         self.posix = system != "Windows"
         magic = b"\x7fELF" if system == "Linux" else b"MZ" if system == "Windows" else b"\xcf\xfa\xed\xfe"
         compiler = self.put("/compiler", magic + b"reader fixture, never executable")
-        helper = self.put(self.work + "/binaries/snapshot", magic + b"helper fixture, never executable")
+        helper = self.put(self.work + "/binaries/snapshot" + ("" if self.posix else ".exe"),
+                          magic + b"helper fixture, never executable")
+        if not self.posix:
+            self.put(self.work + "/binaries/snapshot.pdb", gate.PDB_MAGIC + b"reader fixture, not native debug symbols")
         emitted = self.put(self.work + "/binaries/snapshot.c", b"/* reader-only fixture */\n")
         self.evidence = {"schema": "yavo-fix-snapshot-evidence/1", "producer": "candidate", "compiler": compiler,
             "work": self.work, "platform": {"system": system, "os_name": "posix" if self.posix else "nt"},
@@ -146,6 +149,59 @@ class SnapshotEvidenceTests(unittest.TestCase):
         result = Fixture("Windows").replay()
         self.assertEqual(result["producers"]["candidate"]["platform"], "Windows")
         self.assertEqual(result["producers"]["candidate"]["commands"], 4)
+
+    def test_windows_debug_requires_the_pdb_inventory_entry(self):
+        fixture = Fixture("Windows")
+        path = fixture.work + "/binaries/snapshot.pdb"
+        fixture.evidence["files"] = [item for item in fixture.evidence["files"] if item["path"] != path]
+        fixture.refresh()
+        with self.assertRaisesRegex(ValueError, "exact saved file inventory"):
+            fixture.replay()
+
+    def test_windows_debug_rehashes_actual_pdb_bytes(self):
+        fixture = Fixture("Windows")
+        fixture.payload[fixture.work + "/binaries/snapshot.pdb"] += b"corruption"
+        with self.assertRaisesRegex(ValueError, "artifact identity"):
+            fixture.replay()
+
+    def test_windows_debug_rejects_resigned_invalid_pdb_header(self):
+        fixture = Fixture("Windows")
+        fixture.payload[fixture.work + "/binaries/snapshot.pdb"] = b"not a PDB"
+        fixture.refresh()
+        with self.assertRaisesRegex(ValueError, "Windows Debug PDB header"):
+            fixture.replay()
+
+    def test_windows_debug_rejects_wrong_pdb_basename(self):
+        fixture = Fixture("Windows")
+        old = fixture.work + "/binaries/snapshot.pdb"
+        new = fixture.work + "/binaries/snapshot.exe.pdb"
+        fixture.payload[new] = fixture.payload.pop(old)
+        next(item for item in fixture.evidence["files"] if item["path"] == old)["path"] = new
+        fixture.refresh()
+        with self.assertRaisesRegex(ValueError, "exact saved file inventory"):
+            fixture.replay()
+
+    def test_windows_debug_rejects_an_additional_pdb(self):
+        fixture = Fixture("Windows")
+        fixture.evidence["files"].append(fixture.put(fixture.work + "/binaries/other.pdb", gate.PDB_MAGIC))
+        fixture.refresh()
+        with self.assertRaisesRegex(ValueError, "exact saved file inventory"):
+            fixture.replay()
+
+    def test_posix_does_not_accept_windows_debug_sidecars(self):
+        fixture = Fixture()
+        fixture.evidence["files"].append(fixture.put(fixture.work + "/binaries/snapshot.pdb", gate.PDB_MAGIC))
+        fixture.refresh()
+        with self.assertRaisesRegex(ValueError, "exact saved file inventory"):
+            fixture.replay()
+
+    def test_snapshot_helper_paths_remain_fixed(self):
+        fixture = Fixture("Windows")
+        fixture.evidence["helper"]["path"] = fixture.work + "/binaries/renamed.exe"
+        fixture.payload[fixture.evidence["helper"]["path"]] = fixture.payload[fixture.work + "/binaries/snapshot.exe"]
+        fixture.refresh()
+        with self.assertRaisesRegex(ValueError, "exact helper product paths"):
+            fixture.replay()
 
     def test_darwin_format(self):
         self.assertEqual(Fixture("Darwin").replay()["status"], "passed")

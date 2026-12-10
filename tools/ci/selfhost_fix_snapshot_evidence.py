@@ -5,7 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 import platform
 import stat
 
@@ -16,6 +16,7 @@ EXCERPT = driver.ROOT / "tools/ci/rust-retirement-originals/source-units/fix.tes
 EXCERPT_SHA256 = "cffc45e57ada59e8c4a1fe3a41f68127099634efa3ef73ddd2395bf34b40b4b8"
 FIXTURE = driver.ROOT / "selfhost/tests/fix89/snapshot.yv"
 FIXTURE_SHA256 = "45e9b03be815f33d88a4ec4160bc3ca01935aed6d28c6d0e1be8634aa15486bd"
+PDB_MAGIC = b"Microsoft C/C++ MSF 7.00\r\n\x1aDS\0\0\0"
 REVISION = "82ed3252026e240abb584697727308b5bb95c954"
 PUBLICATION_ERROR = b"source changed, is read-only or linked, or could not be replaced\n"
 CLI_SOURCE = b"fn main() { let unused = 7 }\n"
@@ -212,9 +213,16 @@ def replay_snapshot_evidence(receipt, read_bytes=None):
                 "snapshot immutable test and helper bytes")
         for name, data in (("old", b"old"), ("new", b"new"), ("fix", b"fix"), ("bad", b"bad"), ("cli-original.yv", CLI_SOURCE)):
             require(read(inputs[name]) == data, "snapshot original byte vector")
+        helper_path = work + "/binaries/snapshot" + (".exe" if system == "Windows" else "")
+        require(normal(evidence["helper"]["path"]) == helper_path
+                and normal(evidence["generated_c"]["path"]) == work + "/binaries/snapshot.c",
+                "snapshot exact helper product paths")
         read(evidence["generated_c"])
         required_files = {normal(item["path"]) for item in inputs.values()}
         required_files.update(normal(evidence[key]["path"]) for key in ("helper", "generated_c"))
+        debug_symbols = str(PurePosixPath(helper_path).with_suffix(".pdb")) if not posix else None
+        if debug_symbols is not None:
+            required_files.add(debug_symbols)
         records = {row["id"]: row["command"] for row in evidence["commands"]}
         require(len(records) == len(evidence["commands"]), "snapshot duplicate command")
         used, observed = set(), set()
@@ -339,6 +347,8 @@ def replay_snapshot_evidence(receipt, read_bytes=None):
             final_files[work + "/cases/permissions/source.yv"] = b"new"
         required_files.update(final_files)
         require(set(files) == required_files, "snapshot exact saved file inventory")
+        if debug_symbols is not None:
+            require(read(files[debug_symbols]).startswith(PDB_MAGIC), "snapshot Windows Debug PDB header")
         for name, data in final_files.items():
             require(read(files[name]) == data, "snapshot final source remains unchanged")
         for item in files.values():
