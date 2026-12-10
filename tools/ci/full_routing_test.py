@@ -245,7 +245,9 @@ def audit(workflow, manual=None):
             if tier == "core":
                 continue
             after = isolation(seed, "full-fixtures")
-            one(seed, script("execution_retirement_test"))
+            one(seed, script("execution_controls"))
+            require(artifact_contains(jobs["seed"], "compiler/target/ci/execution-controls/attempt-failed/stderr.bin", context),
+                    "native executor failure output is not archived")
             if host == "Windows":
                 one(seed, script("windows_support_test"))
             else:

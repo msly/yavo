@@ -171,7 +171,7 @@ class ExecutionContract(unittest.TestCase):
     def test_replay_rejects_rehashed_wrong_output_and_missing_commands(self):
         report = {"commands": [], "artifacts": {}, "stability": {}, "environment_overrides": {}}
         live = gate.Live(self.root, report, {}, os.environ)
-        argv = [self.python, "-c", "print('ok')"]
+        argv = [self.python, "-c", "import os; os.write(1,b'ok\\n')"]
         wanted = {"exit": 0, "stdout": "ok\n", "stderr": "", "semantic": True}
         live.command("case", argv, wanted)
         Replay(self.root, report).command("case", argv, wanted)
@@ -187,7 +187,7 @@ class ExecutionContract(unittest.TestCase):
             Replay(self.root, report).command("case", argv, wanted)
 
     def test_raw_judgement_rejects_wrong_exit_and_sanitizer_disguised_as_panic(self):
-        record, out, err = self.execute("clean", "print('ok')")
+        record, out, err = self.execute("clean", "import os; os.write(1,b'ok\\n')")
         wanted = {"exit": 0, "stdout": "ok\n", "stderr": "", "semantic": True}
         gate.judge(record, out, err, wanted)
         changed = copy.deepcopy(record)

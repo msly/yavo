@@ -202,7 +202,7 @@ jobs:
         run: ${{ matrix.python }} tools/ci/core_environment.py before --require-no-stage0-source
       - name: Verify native executor ownership and cancellation controls
         if: needs.plan.outputs.full_fixtures == 'true'
-        run: ${{ matrix.python }} tools/ci/execution_retirement_test.py
+        run: ${{ matrix.python }} tools/ci/execution_controls.py
       - name: Verify native Windows Job ownership and cancellation controls
         if: needs.plan.outputs.full_fixtures == 'true' && runner.os == 'Windows'
         run: ${{ matrix.python }} tools/ci/windows_support_test.py

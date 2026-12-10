@@ -84,6 +84,19 @@ def allocation_locations(document, dependency, path):
 
 def exercise(work, report, stages, zig, runner, suffix):
     manifest = contract()
+    # Keep the complete pre-mutation corpus inside the portable evidence. The
+    # allocations-change project below must retain its path while being edited.
+    names = ["manifest.json", "original.txt", *sorted(manifest["inputs"])]
+    require(len(names) == 65, "63 original sources plus manifest and test text")
+    for name in names:
+        data = (FIXTURES / name).read_bytes()
+        destination = work / "inputs" / name
+        if not runner.replay:
+            require(not destination.exists(), "fresh archived input " + name)
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            destination.write_bytes(data)
+        require(runner.artifact("original-input/" + name, destination) == data,
+                "archived original input bytes " + name)
     source_root = work / "original-modules"
     env = {"YAVO_HOME": str(zig.parents[2]), "YAVO_CC": "", "YAVO_ALLOC_CHECK": "1", "YAVO_NO_CACHE": "1"}
     check_env = {"PATH": "", "YAVO_CC": ""}
