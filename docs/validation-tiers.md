@@ -50,7 +50,7 @@ python3 tools/ci/agent_docs.py --bootstrap-output compiler/target/ci/full-fixtur
 
 CI 在三台 Seed runner 上省去 `compiler/src`，并在测试前后检查 Rust 工具与 stage0 二进制。里程碑 Full、手动选择 `full-fixtures`，或 PR / push 修改完整语义测试入口、回执读取器及相关 CI 配置时运行本档。普通功能批沿用 Core 的选例规则。手动 `full-fixtures` 同时运行日常 Native Core 及独立 Rust 作业。周期、tag 或里程碑要求的实时 Full 仍会执行。[CI 条件](../tools/ci/validation_plan.py)
 
-Linux 可向 `python3 tools/ci/selfhost_sanitize.py --bootstrap-output compiler/target/ci/full-fixtures` 提供同一回执，用外部 GCC 对候选程序和实际 stage2 编译器运行 ASan/UBSan。第40批 P0 独立插桩已通过无 Rust 的 Linux 专项资格；第39批标准错误已完成冻结资格。第42批 CSV 与依赖索引独立交付已本机预验收，双前端 GCC 插桩仍待正式 CI。[自举插桩入口](../tools/ci/selfhost_sanitize.py) · [待迁移项目](full92-stage0-retirement.md)
+Linux 可向 `python3 tools/ci/selfhost_sanitize.py --bootstrap-output compiler/target/ci/full-fixtures` 提供同一回执，用外部 GCC 对候选程序和实际 stage2 编译器运行 ASan/UBSan。第40批 P0 独立插桩、第39批标准错误均已完成专项资格。第42批 CSV 与依赖索引独立交付及双前端 GCC 插桩，在第44批同提交三平台 Source-free Full 中正式通过。[自举插桩入口](../tools/ci/selfhost_sanitize.py) · [完整交付](../compiler/validation/full103-delivery-2026-12-10.json)
 
 
 第 38 批将 SHA-256 专项放入同一三平台 Seed 作业。可在源树隔离检出中执行：
@@ -77,7 +77,7 @@ Linux 正式验收强制独立 GCC 插桩；macOS/Windows 使用 `--sanitizers o
 `python3 tools/ci/selfhost_cache.py --bootstrap-output compiler/target/ci/full-fixtures`。
 两代编译器分别对 csv-check、dep-index 的 Debug/Release 运行冷建、原样重建和注释编辑，共 24 次调用；另各执行 16 项独立后端见证及文件保护控制。
 持久 C 路径分别独占创建，原样重建要求二进制字节和文件身份保持，真实程序输出必须符合原冻结 help 合同。
-本档的 memo 不含 PCH 或跨路径二进制恢复。第 42 批已迁移 CSV/dep-index 完整独立交付；第 43 批累计 CI 中三平台数据 CLI 执行与归档复核步骤通过，整个作业的正式结论仍须与 Full 结果分开。
+本档的 memo 不含 PCH 或跨路径二进制恢复。第41批三平台缓存与 Windows Debug PDB 正式资格已通过；第44批追加实下载[历史缓存归档核验](../compiler/validation/cache100-archive-audit-2026-12-10.json)。CSV/dep-index 完整独立交付在第44批三平台 Source-free Full 正式通过；第42/43批旧累计 CI 的失败记录另行保留。
 
 ## 阶段 B 第 36 批的七个自举应用
 
@@ -145,7 +145,7 @@ CI 的 `full-applications` 选项同时运行所需的完整语义验收。变�
 
 ## 阶段 B 第 43 批独立系统与完整编译器插桩
 
-Linux 在 source-free Seed full-fixtures 作业中执行 `tools/ci/system_sanitize.py --bootstrap-output compiler/target/ci/selfhost` 和 `tools/ci/selfhost_sanitize.py --bootstrap-output compiler/target/ci/selfhost`。分别打包 system-sanitize、selfhost-sanitizers 后运行对应 `*_receipt.py`，环境证明须接收两份 `--sanitizer-evidence GATE OUTPUT ARCHIVE`。默认拒绝实时 stage0；显式 `--live-reference` 保留历史调用，不具无 Rust 资格。Full 周期及系统/全量插桩输入改动触发重门，普通无关 Core 不触发。Linux GCC 实跑资格、完整语义及归档仍待 CI；本机锁定 Zig 15/15 原生系统预验收不计作插桩。
+Linux 在 source-free Seed full-fixtures 作业中执行 `tools/ci/system_sanitize.py --bootstrap-output compiler/target/ci/selfhost` 和 `tools/ci/selfhost_sanitize.py --bootstrap-output compiler/target/ci/selfhost`。分别打包 system-sanitize、selfhost-sanitizers 后运行对应 `*_receipt.py`，环境证明须接收两份 `--sanitizer-evidence GATE OUTPUT ARCHIVE`。默认拒绝实时 stage0；显式 `--live-reference` 保留历史调用，不具无 Rust 资格。Full 周期及系统/全量插桩输入改动触发重门，普通无关 Core 不触发。第44批 Linux 正式 GCC 资格通过：系统15项及三控制，生成程序961项及三控制，实际编译器2241检查、960导出、8压力、186诊断及C固定点；生产回执、两个归档的独立重放和最终环境证明全部成功。[正式归档核验](../compiler/validation/full103-linux-sanitizer-archive-2026-12-10.json)。
 
 ## 阶段 B 第 44 批：完整产品验收与历史参考分离
 
@@ -153,4 +153,4 @@ Linux 在 source-free Seed full-fixtures 作业中执行 `tools/ci/system_saniti
 
 Rust reference 在 Full 时保留旧 Native 的 Debug/Release Cargo、阻塞分析器、stage0 入门指南、显式 stage0 的完整自举及原稿校准，并上传原始命令/产物。Rust 环境变量限定在参考和历史性能作业。主线仍保留 Rust 源码；独立参考尚未改为手动触发。
 
-第 42/43 批累计 CI 48311435399 为失败：Linux Seed 的插桩证据重放与 Agent 实验准备未通过。第 44 批修复编译器副本路径绑定及冻结实验包的历史检查器来源，新增独立诊断重放和编排负对照。实现和本机结果不替代本批三平台正式 CI。
+第42/43批累计 CI 48311435399 保留失败结论：Linux Seed 的插桩证据重放与 Agent 实验准备未通过。第44批修复编译器副本路径绑定及冻结实验包的历史检查器来源，新增独立诊断重放和编排负对照。实施提交 `415faae` 的 [CI 48527428018](https://github.com/msly/yavo/actions/runs/48527428018) 已完成：13项成功，唯一跳过为策略未要求的隔离性能资格；三平台 Core、Source-free Full、Rust reference 各3/3通过。[正式交付与证据边界](../compiler/validation/full103-delivery-2026-12-10.json)。

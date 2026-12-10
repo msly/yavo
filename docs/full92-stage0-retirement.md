@@ -54,24 +54,24 @@ P0 原生预跑暴露 index/slice 的 panic 源位置差异，三项类别和退
 
 第 41 批实现两份应用所需的显式本地同输出 memo。`YAVO_CACHE_DIR` 必须是调用方的私有现有目录；原样重建必须校验原二进制及 Windows Debug PDB，真实命中才跳过后端。持久 C 导出继续独占创建，三个阶段使用三个不同 C 路径。默认无缓存、显式目标和 run 的合同不变。保留实际 miss/hit/miss 轨迹、未替换二进制的文件身份、每阶段程序 help 输出及独立后端调用见证。[实现与边界](../selfhost/README.md) · [正式验收入口](../tools/ci/selfhost_cache.py)。
 
-这个 memo 不等价于旧 Rust 的可迁移二进制存储和 PCH；仅为单机、私有缓存及稳定后端/SDK、单输出写入者。外部依赖改变应更新 `YAVO_CACHE_CONTEXT` 或禁用缓存。下一批迁移 CSV/依赖索引剩余独立 CLI、双前端插桩和归档合同，不将本批缓存资格替代整体交付。
+这个 memo 仅覆盖单机、私有缓存及稳定后端/SDK、单输出写入者，不包含旧 Rust 的可迁移二进制存储和 PCH。外部依赖改变应更新 `YAVO_CACHE_CONTEXT` 或禁用缓存。后续第42批迁移 CSV/依赖索引完整独立 CLI、双前端插桩和归档合同，正式整轮资格在第44批收齐。
 
-### 第 42 批 data101：独立数据 CLI（本机预验收）
+### 第 42 批 data101：独立数据 CLI（正式整轮资格见第44批）
 
-CSV 与依赖索引的完整独立 CLI、缓存合同、双前端 GCC 插桩和归档复核已迁入无 Rust 的 Seed full-applications。正式入口要求完整冻结语义回执，使用 stage2 构建 Debug 和两份独立 Release；原始 139/113 个冻结场景和历史 stderr 字节哈希不改动。Linux GCC 分别编译 stage1/stage2 生成的 C，比较同一场景的所有产物输出。保留旧显式 stage0 入口作为历史参考，不提供正式资格。本机两个独立应用完成 414/336 次原生执行、各 6 次缓存构建及逐字节归档复核；GCC 未安装，插桩及三平台正式资格待 CI。第 41 批 CI 尚未完成，先推独立分支以免取消前批验收。系统运行时插桩、Full 切换、Rust 手动差分和源码退役仍待完成。[预验收记录](../compiler/validation/data101-preflight-2026-12-09.json) · [独立复核器](../tools/ci/csv_receipt.py)
+CSV 与依赖索引的完整独立 CLI、缓存合同、双前端 GCC 插桩和归档复核已迁入无 Rust 的 Seed full-applications。正式入口要求完整冻结语义回执，使用 stage2 构建 Debug 和两份独立 Release；原始139/113个冻结场景和历史 stderr 字节哈希不改动。Linux GCC 分别编译 stage1/stage2 生成的 C，比较同一场景的所有产物输出。保留旧显式 stage0 入口作为历史参考。本机预验收完成414/336次原生执行、各6次缓存构建及归档复核，当时未执行 GCC。为保留尚未结束的第41批 CI，本批先推独立分支；该历史预验收范围不改写。三平台独立数据 CLI 和 Linux 500次插桩随后在第44批 Source-free Full 整轮通过。[预验收记录](../compiler/validation/data101-preflight-2026-12-09.json) · [独立复核器](../tools/ci/csv_receipt.py) · [正式交付](../compiler/validation/full103-delivery-2026-12-10.json)
 
 `compiler/tests` 中的 120 份 `.yv` 文件有 119 份属于冻结的 622 份原稿，另一份 `p0/errors_expression_loans.yv` 是 P0 借用诊断用例。`compiler/runtime/yavo_rt.h` 与 `compiler/toolchain.lock` 仍参与种子构建。归档按实际消费者逐项拆分。[原稿与额外对照](../compiler/validation/full92-delivery-2026-12-07.json)
 
 
-### 第 43 批 system102：系统运行时及完整编译器插桩（实现与本机预验收）
+### 第 43 批 system102：系统运行时及完整编译器插桩（修复后的正式资格见第44批）
 
 系统专项默认使用完整冻结语义的 stage1、stage2，分别导出原有七个系统用例的 C，要求与完整语义回执内的 stage2 C 逐字节一致。保留直接 C 运行时探针、原有 102 项进程调用计数、三个 ASan/UBSan 能力对照及 14 项系统接口执行，不再读取 stage0。完整候选程序插桩和实际 stage2 编译器插桩同样改为默认拒绝实时 Rust 和普通 Core 回执。保留全部 960 个可执行夹具、lexer 单测、2,241 项编译器检查、960 项导出、8 项压力测试、186 项结构化诊断执行及自编译固定点。两项新增独立复核器与环境证明绑定命令、产物、输入输出、完整库存及归档 SHA-256。
 
 本机使用锁定 Zig 执行直接运行时探针及两代编译器 14 项系统用例，15/15，七对 C 字节一致。GCC 不在本机 PATH，未执行外部 ASan/UBSan；本机证据标记 preliminary。第 43 批保留既有 batch 60 五批周期 Full 及 Rust 差分，不提前切换 Full 或移除 Rust 源码。累计第 42/43 批使用专用分支 CI，避免取消第 41 批最后一个 Windows 作业。系统/编译器插桩仅在 Full 或其专用合同发生变化时升级到完整冻结语义验收，普通无关 Core 不追加重门。[预验收记录](../compiler/validation/system102-preflight-2026-12-09.json)
 
-第 41 批最终 CI 48300084453 已完成（11 成功、3 策略跳过）。三平台同输出缓存、环境证明与归档上传步骤均成功；本次仅核对 Actions 作业、步骤及归档元数据，未重新下载复核归档字节。[CI 收尾记录](../compiler/validation/cache100-ci-2026-12-09.json)。第 42/43 批累计正式验收由 [CI 48311435399](https://github.com/msly/yavo/actions/runs/48311435399) 执行，生产提交 e8bb559。
+第41批最终 CI 48300084453 已完成（11成功、3策略跳过），三平台同输出缓存、环境证明与归档上传均成功。第43批收尾时仅核对 Actions 作业、步骤及归档元数据；第44批另完成下述实下载复核。[当时的收尾记录](../compiler/validation/cache100-ci-2026-12-09.json)。第42/43批累计 [CI 48311435399](https://github.com/msly/yavo/actions/runs/48311435399) 的生产提交为 e8bb559，其失败及修正见下节。
 
-### 第 44 批 full103：正式 Full 编排切换（实现）
+### 第 44 批 full103：正式 Full 编排切换（三平台通过）
 
 正式 Full 复用现有 source-free 完整语义作业，接入原 Native 的五组原稿、两个析构时点观察器、十二个普通 CLI 门、原稿扫描及指标记录。Core 在同一提交独立执行并保持选例资格；显式附加 Core 参数不会满足 Full。完整 Cargo Debug/Release、阻塞分析、stage0 文档对照和实时 Full 迁入独立 Rust reference，原测试范围、平台边界和原始证据仍保留。第 61 周期批显式声明 milestone，不能手动降级。
 
@@ -81,4 +81,8 @@ Rust 源码仍在主线。运行时并发 I/O、EINTR/部分写、arena 线程�
 
 第 44 批另已实下载复核上一轮归档。第 41 批三个缓存 ZIP 与官方摘要匹配，重核 72 构建、72 smoke、96 后端控制及 246 份原始命令；历史 stat 数值和冷/命中 PDB 原字节未单独保存，范围如实限定。[缓存归档审计](../compiler/validation/cache100-archive-audit-2026-12-10.json)。第 42 批六个独立数据 CLI 包共重核 11,851 文件、2,896 原始命令、2,232 原生和 500 次 Linux 插桩，Windows PDB 与实际 stat 快照已核验；Linux 后续门失败不改变该数据专项的已执行结果，也不使整轮变绿。[数据 CLI 审计](../compiler/validation/data101-archive-audit-2026-12-10.json)。第 43 批两个插桩包重核 18,754 文件，186 条诊断按冻结 oracle 重新判定；实际错误确认为错误绑定原编译器路径，旧 reader 的失败回执保留。[插桩归档审计](../compiler/validation/system102-archive-audit-2026-12-10.json)。上述专项包未另含完整 bootstrap 原始载荷，审计仅核对其跨回执 SHA 绑定。
 
-本机隔离容器已完成第44批修复后的外部GCC验收：2241/2241完整语义、14/14辅助检查；系统15/15及三控制、全生成程序961/961及三控制；实际编译器2241检查、960导出、8压力、186诊断和C固定点全部通过。两个tar独立重放及最终无Rust环境证明通过。记录绑定bootstrap基线与三个修复工具的精确SHA，不作为尚未完成的三平台整轮结果。[完整本机证据](../compiler/validation/full103-local-sourcefree-2026-12-10.json)。
+本机隔离容器已完成第44批修复后的外部GCC验收：2241/2241完整语义、14/14辅助检查；系统15/15及三控制、全生成程序961/961及三控制；实际编译器2241检查、960导出、8压力、186诊断和C固定点全部通过。两个tar独立重放及最终无Rust环境证明通过。该记录分别绑定bootstrap基线与三个修复工具的精确SHA，与正式CI身份分列。[完整本机证据](../compiler/validation/full103-local-sourcefree-2026-12-10.json)。
+
+实施提交 `415faae` 的 [CI 48527428018](https://github.com/msly/yavo/actions/runs/48527428018) 已正式完成：13项成功，唯一跳过是未触发的隔离性能资格。三平台 Native Core、Source-free Full、Rust reference 各3/3通过；产品 Full 的完整语义、应用、12普通CLI、原稿、析构观察器及Linux插桩均不调用Rust参考。每个平台完整语义2241/2241、辅助14/14，前后环境检查均通过。官方37份归档元数据与实际下载的载荷审计范围在[交付索引](../compiler/validation/full103-delivery-2026-12-10.json)分别登记。
+
+下一批按[具体覆盖清单](full103-reference-coverage.md)迁移运行时并发I/O、故障注入和Arena专门判据，随后补齐[原始目标工作负载矩阵](full103-target-coverage.md)及执行器协议。独立Rust参考保持自动运行，待必要覆盖逐项闭环后再手动化、归档Rust工程与源码。

@@ -1,0 +1,56 @@
+{
+  "schema": "yavo-full103-audit-reader-provenance/1",
+  "source_revision": "415faae8a563affb0be0e222987b5d691c2e36bd",
+  "run_id": 48527428018,
+  "versions": [
+    {
+      "platform": "linux",
+      "source": "reader-versions/linux-audit.py.txt",
+      "bytes": 54237,
+      "sha256": "689b543640c081328bbf24145b481f4cdb4849d58058658289d1f9e2a8f78fa5",
+      "lines": 828
+    },
+    {
+      "platform": "windows",
+      "source": "reader-versions/windows-audit.py.txt",
+      "bytes": 56180,
+      "sha256": "5477bc9c4c011a1079ccac2a5f233aefb94fcc6866081b737a90b159e8f75f66",
+      "lines": 857
+    },
+    {
+      "platform": "macos",
+      "source": "reader-versions/macos-audit.py.txt",
+      "bytes": 57864,
+      "sha256": "bd977225f5ba61dcfe2c2d7dfd91b689adfa80101b72704ada98e76ee01efab0",
+      "lines": 886
+    },
+    {
+      "platform": "linux",
+      "source": "reader-versions/linux-finalizer.py.txt",
+      "bytes": 3152,
+      "sha256": "13764fe6faa17aa2230609cfc99b040c8d558119704c61ac46a3ed03ef0a7307"
+    }
+  ],
+  "lineage": "Platform reader snapshots reconstructed from the preserved final source by reversing the recorded intervening patches; reversing the Linux snapshot change also reproduces the independently retained preparation SHA. The Mac snapshot is a direct copy of the currently running source. No audit report bytes were changed.",
+  "preparation_sha256_verified": "949de1a69e04aaf2c07e2e7f9bc9c2912087e1724a14e8c48af581adba9ecab9",
+  "original_linux_report_sha256": "3ab9bbee193d27df794712ddd9706d8d86f01483489a1ca433c102b1a784f3c4",
+  "original_windows_report_sha256": "cecd990786af5237f9f77e9695bc5a1e5815b0259e43004211380e2754444e7c",
+  "original_macos_report_sha256": "9dbfa74eb843d93430eb9927864d2eb23ec3e4899542c7cf520640c91a9bd838",
+  "portable_entries": [
+    {
+      "source": "audit.py",
+      "bytes": 57864,
+      "sha256": "bd977225f5ba61dcfe2c2d7dfd91b689adfa80101b72704ada98e76ee01efab0"
+    },
+    {
+      "source": "frozen_archive.py",
+      "bytes": 17234,
+      "sha256": "bd202eb404f8df92f20dea000d51ad9b26bb92352332d4914b818dabeee47585"
+    },
+    {
+      "source": "finalize_linux.py",
+      "bytes": 3466,
+      "sha256": "b4d731cbc2e8c19db012420d4f51bb8cf71629fb54f4456ff8494a58b69a5949"
+    }
+  ]
+}
