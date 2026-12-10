@@ -80,3 +80,5 @@ CSV 与依赖索引的完整独立 CLI、缓存合同、双前端 GCC 插桩和�
 Rust 源码仍在主线。运行时并发 I/O、EINTR/部分写、arena 线程标识、跨目标产物与故障注入等 Cargo 独占行为仍需逐项清点迁移，不能因文件扩展名为 `.rs` 直接移除。
 
 第 44 批另已实下载复核上一轮归档。第 41 批三个缓存 ZIP 与官方摘要匹配，重核 72 构建、72 smoke、96 后端控制及 246 份原始命令；历史 stat 数值和冷/命中 PDB 原字节未单独保存，范围如实限定。[缓存归档审计](../compiler/validation/cache100-archive-audit-2026-12-10.json)。第 42 批六个独立数据 CLI 包共重核 11,851 文件、2,896 原始命令、2,232 原生和 500 次 Linux 插桩，Windows PDB 与实际 stat 快照已核验；Linux 后续门失败不改变该数据专项的已执行结果，也不使整轮变绿。[数据 CLI 审计](../compiler/validation/data101-archive-audit-2026-12-10.json)。第 43 批两个插桩包重核 18,754 文件，186 条诊断按冻结 oracle 重新判定；实际错误确认为错误绑定原编译器路径，旧 reader 的失败回执保留。[插桩归档审计](../compiler/validation/system102-archive-audit-2026-12-10.json)。上述专项包未另含完整 bootstrap 原始载荷，审计仅核对其跨回执 SHA 绑定。
+
+本机隔离容器已完成第44批修复后的外部GCC验收：2241/2241完整语义、14/14辅助检查；系统15/15及三控制、全生成程序961/961及三控制；实际编译器2241检查、960导出、8压力、186诊断和C固定点全部通过。两个tar独立重放及最终无Rust环境证明通过。记录绑定bootstrap基线与三个修复工具的精确SHA，不作为尚未完成的三平台整轮结果。[完整本机证据](../compiler/validation/full103-local-sourcefree-2026-12-10.json)。

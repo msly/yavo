@@ -1366,3 +1366,5 @@ Source-free Full 复用一份完整冻结语义 bootstrap，执行原 Full 的�
 [本机预验收](compiler/validation/full103-preflight-2026-12-10.json) · [上一轮CI原始状态](compiler/validation/full103-prior-ci-2026-12-10.json) · [缓存归档审计](compiler/validation/cache100-archive-audit-2026-12-10.json) · [独立数据归档审计](compiler/validation/data101-archive-audit-2026-12-10.json) · [插桩归档诊断](compiler/validation/system102-archive-audit-2026-12-10.json)
 
 下一步先收齐本批正式结果，再迁移/映射Rust测试中仍有产品独占覆盖的运行时并发I/O、故障注入、arena标识和跨目标行为。实时差分手动化与Rust源码退出要以这份[覆盖清单](docs/full103-reference-coverage.md)逐项闭环；不预定固定批数。
+
+本机追加完成全量外部GCC和归档独立重放，详见[完整源树隔离证据](compiler/validation/full103-local-sourcefree-2026-12-10.json)。正式CI的Linux/macOS Core已通过，Windows Core和三平台Full仍在运行；本记录仍为候选状态。

@@ -1,0 +1,265 @@
+{
+  "schema": "yavo-full103-local-sourcefree-qualification/1",
+  "date": "2026-12-10",
+  "status": "passed",
+  "scope": "Local source-free full semantic bootstrap plus both independent GCC sanitizer gates and archive replay; three-platform product Full remains a separate CI qualification.",
+  "bootstrap_checkout_revision": "9d89bba5897dd5d6cb0c0cdd3c1e107099665368",
+  "sanitizer_revision": "415faae8a563affb0be0e222987b5d691c2e36bd",
+  "overlaid_current_inputs": {
+    "tools/ci/selfhost_compiler_sanitize.py": "eda0ecadeb027a7d1c3471c6e67b8b02fd0ec239e2b6fb01eb0195d2dfc588e3",
+    "tools/ci/selfhost_sanitize_receipt.py": "225daa75e116bb1b5ad06e80b3dcad98db1eca10198293f17284790edef13f8f",
+    "tools/ci/selfhost_diagnostics.py": "f31561c9421e60ccec3d7476185e15c7d8a1b8c669a808945beff079014652d6"
+  },
+  "compiler_runtime_seed_and_fixture_sources_changed": false,
+  "container": {
+    "image": "python:3.11-bookworm",
+    "image_digest": "sha256:44a0a52367a650db49c0a09d2ecf3abf3940061538a3ec6ae456ba251bd3b149",
+    "network": "none",
+    "cpu_limit": 3,
+    "sanitizer_memory_limit_bytes": 6442450944,
+    "performance_qualification": false
+  },
+  "bootstrap": {
+    "schema": "yavo-selfhost-bootstrap/1",
+    "status": "passed",
+    "reference_mode": "frozen-fixtures",
+    "validation_tier": "full-fixtures",
+    "total": 2241,
+    "passed": 2241,
+    "failed": 0,
+    "checks_passed": 14,
+    "checks_failed": 0
+  },
+  "complete_semantic_replay": {
+    "bootstrap_receipt_sha256": "30d94245eab19aa4ca6324e5943405277311c7e62a41022f65056e71d27a385a",
+    "cases": 2241,
+    "debug_release_runs": 1920,
+    "executable": 960,
+    "manifest_sha256": "43eb3d68d858d253c5cc8dfa68f2c5157f4537f8787e785c8020d88805eb0992",
+    "reject_output_checks": 5124,
+    "rejected": 1281,
+    "schema": "yavo-full-fixtures-verification/1",
+    "stages": {
+      "stage1": "7decd0c4020c6e483101f535f1ed3c6fc57c73f867c8896aa1350f09365751a2",
+      "stage2": "7decd0c4020c6e483101f535f1ed3c6fc57c73f867c8896aa1350f09365751a2"
+    },
+    "status": "passed"
+  },
+  "gcc": {
+    "path": "/usr/bin/x86_64-linux-gnu-gcc-12",
+    "sha256": "75e997ec62297a6484f491bae28ab0ccb489daba23e398fd10fe68e9e6f0def8",
+    "bytes": 1301496,
+    "version": "x86_64-linux-gnu-gcc-12 (Debian 12.2.0-14+deb12u1) 12.2.0",
+    "version_receipt": {
+      "argv": [
+        "/usr/bin/x86_64-linux-gnu-gcc-12",
+        "--version"
+      ],
+      "cwd": "/repo/compiler/target/ci/selfhost-sanitizers/run-zmt3c2jj/sanitizer",
+      "stdin": {
+        "kind": "devnull"
+      },
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 10,
+      "elapsed_seconds": 0.0016799792647361755,
+      "stdout": {
+        "path": "/repo/compiler/target/ci/selfhost-sanitizers/run-zmt3c2jj/sanitizer/compiler-version.stdout",
+        "sha256": "ba4aa3688542d944b584afa84a6332469bed71c19d3c72e5bbdb069972d6db1d",
+        "bytes": 260
+      },
+      "stderr": {
+        "path": "/repo/compiler/target/ci/selfhost-sanitizers/run-zmt3c2jj/sanitizer/compiler-version.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      }
+    },
+    "runtime_libraries": {
+      "libasan.so": {
+        "path": "/usr/lib/x86_64-linux-gnu/libasan.so.8.0.0",
+        "sha256": "6ac3f36b3d44aa27a85c73ef1ebc648ed52a9530cc6fbc96cc924b50cc8a3e32",
+        "bytes": 8198800
+      },
+      "libubsan.so": {
+        "path": "/usr/lib/x86_64-linux-gnu/libubsan.so.1.0.0",
+        "sha256": "f9f47dc4672d943f44d1882142c854a1abaf36490cd118f2b29d1815a3395282",
+        "bytes": 2698376
+      },
+      "libc.so.6": {
+        "path": "/usr/lib/x86_64-linux-gnu/libc.so.6",
+        "sha256": "6b4a45352fd0c540a9c7c718f35ce8c8e46a4e482f9d3885a910c32d1a0e1421",
+        "bytes": 1926232
+      },
+      "libgcc_s.so.1": {
+        "path": "/usr/lib/x86_64-linux-gnu/libgcc_s.so.1",
+        "sha256": "2bd1552c47799ef67e701e81d4383061fd76059868e446e63560f0dd0d5ec14e",
+        "bytes": 125312
+      }
+    }
+  },
+  "system_replay": {
+    "schema": "yavo-system-sanitizers-verification/1",
+    "status": "passed",
+    "reference_mode": "frozen-fixtures",
+    "bootstrap_receipt_sha256": "30d94245eab19aa4ca6324e5943405277311c7e62a41022f65056e71d27a385a",
+    "receipt_sha256": "8b7f53ced1569d323b3ebffad2c4c34c493173af571a0d536643e6378525429a",
+    "interface_executions": 14,
+    "runtime_executions": 1,
+    "capability_controls": 3,
+    "package": {
+      "sha256": "9871fb1d4bb2c22432eedbd3ac06f9c7701d922f23edd92aeb5760aa1a58523b",
+      "files": 196,
+      "directories": 72,
+      "payload_bytes": 2102033,
+      "metadata_sha256": "1616ea1e97f2c6ef9375d7c45646e67adc5734184bc1d4c61c8a4143d10cc3ef"
+    }
+  },
+  "compiler_and_program_replay": {
+    "schema": "yavo-selfhost-sanitizers-verification/1",
+    "status": "passed",
+    "reference_mode": "frozen-fixtures",
+    "bootstrap_receipt_sha256": "30d94245eab19aa4ca6324e5943405277311c7e62a41022f65056e71d27a385a",
+    "receipt_sha256": "9aae3ec0e7ed22795e1527e44c489ca49869911339b9b97e074308ca87b34137",
+    "programs": 961,
+    "capability_controls": 3,
+    "compiler_checks": 2241,
+    "compiler_emissions": 960,
+    "stress": 8,
+    "diagnostic_executions": 186,
+    "fixed_point": true,
+    "package": {
+      "sha256": "0e4bf133e0f86485f9d925f3b5b97101ad3719ecefffaff5fc1e95583501db64",
+      "files": 18558,
+      "directories": 5053,
+      "payload_bytes": 189719398,
+      "metadata_sha256": "c2bfa305a04174ac33bf87fc3bb15a0812c6f9297204b90a287aee320a542cca"
+    }
+  },
+  "environment_before": {
+    "stage0_source_tree_present": false,
+    "command_lookup": {
+      "cargo": null,
+      "rustc": null,
+      "rustup": null,
+      "yavo": null
+    },
+    "stage0_paths_checked": [
+      "compiler/target/debug/yavo",
+      "compiler/target/debug/yavo.exe",
+      "compiler/target/release/yavo",
+      "compiler/target/release/yavo.exe"
+    ],
+    "phase": "before",
+    "host": "x86_64",
+    "platform": "linux"
+  },
+  "environment_after": {
+    "stage0_source_tree_present": false,
+    "command_lookup": {
+      "cargo": null,
+      "rustc": null,
+      "rustup": null,
+      "yavo": null
+    },
+    "stage0_paths_checked": [
+      "compiler/target/debug/yavo",
+      "compiler/target/debug/yavo.exe",
+      "compiler/target/release/yavo",
+      "compiler/target/release/yavo.exe"
+    ],
+    "validation_tier": "full-fixtures",
+    "reference_mode": "frozen-fixtures",
+    "receipt_sha256": "30d94245eab19aa4ca6324e5943405277311c7e62a41022f65056e71d27a385a",
+    "case_ids_sha256": "bccb6dbde1f75c095a51e4ea8ed08d0ea466ae0b1fc791fade601009eb754aa3",
+    "cases_passed": 2241,
+    "cases_total": 2241,
+    "checks_passed": 14,
+    "full_fixtures_verification_sha256": "1be2e163770457cea39c4fc775ead703167ab807525bcd72057fb3922b9efea6",
+    "independent_sanitizers": {
+      "system-sanitize": {
+        "receipt_sha256": "8b7f53ced1569d323b3ebffad2c4c34c493173af571a0d536643e6378525429a",
+        "verification_sha256": "af658cfc0c0e0a34052a134be5d872bd8739ebf596725ef981cd77b6c42e2eed",
+        "archive_sha256": "9871fb1d4bb2c22432eedbd3ac06f9c7701d922f23edd92aeb5760aa1a58523b",
+        "capability_controls": 3,
+        "interface_executions": 14,
+        "runtime_executions": 1
+      },
+      "selfhost-sanitizers": {
+        "receipt_sha256": "9aae3ec0e7ed22795e1527e44c489ca49869911339b9b97e074308ca87b34137",
+        "verification_sha256": "74bd87515a5ff88d075da933fe6a19e4c13e6d0cf4a8c175909070a432de2946",
+        "archive_sha256": "0e4bf133e0f86485f9d925f3b5b97101ad3719ecefffaff5fc1e95583501db64",
+        "capability_controls": 3,
+        "programs": 961,
+        "compiler_checks": 2241,
+        "compiler_emissions": 960,
+        "stress": 8,
+        "diagnostic_executions": 186
+      }
+    },
+    "phase": "after",
+    "host": "x86_64",
+    "platform": "linux"
+  },
+  "files": [
+    {
+      "path": "build/full103-sourcefree/compiler/target/ci/selfhost/receipt.json",
+      "bytes": 18700231,
+      "sha256": "30d94245eab19aa4ca6324e5943405277311c7e62a41022f65056e71d27a385a"
+    },
+    {
+      "path": "build/full103-sourcefree/compiler/target/ci/selfhost/full-fixtures-verification.json",
+      "bytes": 563,
+      "sha256": "1be2e163770457cea39c4fc775ead703167ab807525bcd72057fb3922b9efea6"
+    },
+    {
+      "path": "build/full103-sourcefree/compiler/target/ci/system-sanitize/receipt.json",
+      "bytes": 116524,
+      "sha256": "8b7f53ced1569d323b3ebffad2c4c34c493173af571a0d536643e6378525429a"
+    },
+    {
+      "path": "build/full103-sourcefree/compiler/target/ci/system-sanitize.tar.gz",
+      "bytes": 665490,
+      "sha256": "9871fb1d4bb2c22432eedbd3ac06f9c7701d922f23edd92aeb5760aa1a58523b"
+    },
+    {
+      "path": "build/full103-sourcefree/compiler/target/ci/system-sanitize.tar.gz.json",
+      "bytes": 431,
+      "sha256": "1616ea1e97f2c6ef9375d7c45646e67adc5734184bc1d4c61c8a4143d10cc3ef"
+    },
+    {
+      "path": "build/full103-sourcefree/compiler/target/ci/system-sanitize.tar.gz.verification.json",
+      "bytes": 651,
+      "sha256": "af658cfc0c0e0a34052a134be5d872bd8739ebf596725ef981cd77b6c42e2eed"
+    },
+    {
+      "path": "build/full103-sourcefree/compiler/target/ci/selfhost-sanitizers/receipt.json",
+      "bytes": 9182034,
+      "sha256": "9aae3ec0e7ed22795e1527e44c489ca49869911339b9b97e074308ca87b34137"
+    },
+    {
+      "path": "build/full103-sourcefree/compiler/target/ci/selfhost-sanitizers.tar.gz",
+      "bytes": 53244813,
+      "sha256": "0e4bf133e0f86485f9d925f3b5b97101ad3719ecefffaff5fc1e95583501db64"
+    },
+    {
+      "path": "build/full103-sourcefree/compiler/target/ci/selfhost-sanitizers.tar.gz.json",
+      "bytes": 447,
+      "sha256": "c2bfa305a04174ac33bf87fc3bb15a0812c6f9297204b90a287aee320a542cca"
+    },
+    {
+      "path": "build/full103-sourcefree/compiler/target/ci/selfhost-sanitizers.tar.gz.verification.json",
+      "bytes": 747,
+      "sha256": "74bd87515a5ff88d075da933fe6a19e4c13e6d0cf4a8c175909070a432de2946"
+    },
+    {
+      "path": "build/full103-sourcefree/compiler/target/ci/core-environment-before.json",
+      "bytes": 388,
+      "sha256": "0d06fe652ad41fe4102ac2eec66dbf5530d66ec47102126596de868655bde79e"
+    },
+    {
+      "path": "build/full103-sourcefree/compiler/target/ci/core-environment-after.json",
+      "bytes": 1751,
+      "sha256": "3090755b868f895858e14a5007ef8a099b623d399f0b200f2f5c73387786b23b"
+    }
+  ]
+}
