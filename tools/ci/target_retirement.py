@@ -207,8 +207,10 @@ def produce(report, compiler, contract, zig, version, work, timeout):
     probe_source = work / "native_probe.c"
     shutil.copyfile(PROBE, probe_source)
     env = {"ZIG_GLOBAL_CACHE_DIR": str(caches / "global"), "ZIG_LOCAL_CACHE_DIR": str(caches / "local")}
-    record, out, err = execute(work, "backend-probe-build", [zig, "cc", "-std=c17", "-O2", probe_source, "-o", probe],
-                               work, env, timeout)
+    probe_args = [zig, "cc", "-std=c17", "-O2", probe_source, "-o", probe]
+    if host.endswith("-windows"):
+        probe_args += ["-municode", "-s"]
+    record, out, err = execute(work, "backend-probe-build", probe_args, work, env, timeout)
     require(completed(record, out, err), "native backend witness build")
     report["override_control"] = {"probe_build": record, "probe": support.identity(probe),
                                   "source": support.identity(PROBE), "compiled_source": support.identity(probe_source)}

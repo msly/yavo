@@ -2,7 +2,9 @@
 
 ## 交付状态
 
-阶段 B 第 45 批 `retire104` 的生产迁移实现已推送，整轮三平台资格尚未完成。[CI 48822245011](https://github.com/msly/yavo/actions/runs/48822245011) 绑定 `8abef8d`，最终 **8 成功、1 失败、1 取消**。三平台 Native Core 通过，[Linux Full 及六份实际归档](../compiler/validation/retire104-ci-48822245011-linux-delivery-2026-12-12.json)已复核；Windows Full 的规格和语义门通过，运行时证据文件被 Windows 文本写入转换为 CRLF，严格读取器拒绝；macOS Full 因 hosted arm64 容量不足，排队15分钟后在执行任何步骤前取消。本次只将该生成证据改为显式 UTF-8 字节写入，新原生资格待 CI。[真实失败与修正控制](../compiler/validation/retire104-windows-runtime-crlf-48822245011.json)。远端 `main` 最后完整交付仍为 [full103](../compiler/validation/full103-delivery-2026-12-10.json)，`82ed325`。
+阶段 B 第 45 批 `retire104` 的三平台资格尚未闭合。候选 `b9e1c47` 的 [CI 48858056844](https://github.com/msly/yavo/actions/runs/48858056844) 尚未完成；macOS Full 作业 `150241450235` 于 2026-12-11 19:41:13 UTC 取消，官方确认 hosted arm64 容量不足，排队约15分钟未分配 runner，实际步骤为空。[官方原响应与取消记录](../compiler/validation/retire104-macos-capacity-48858056844.json)。本机预审另用实际交叉链接确认目标门 Windows 原生见证缺参及额外PDB问题，已作下述最小修正，需由新候选完成正式CI。退役分支尚未合入 `main`，主线最后完整交付仍为 [full103](../compiler/validation/full103-delivery-2026-12-10.json)，`82ed325`。
+
+上一候选 [CI 48822245011](https://github.com/msly/yavo/actions/runs/48822245011) 绑定 `8abef8d`，最终 **8 成功、1 失败、1 取消**。三平台 Native Core 通过，[Linux Full 及六份实际归档](../compiler/validation/retire104-ci-48822245011-linux-delivery-2026-12-12.json)已复核；Windows Full 的规格和语义门通过，运行时证据文件被 Windows 文本写入转换为 CRLF，严格读取器拒绝；macOS Full 同样在分配 runner 前因容量不足取消。当前候选只将该生成证据改为显式 UTF-8 字节写入，原读取器保持。[真实失败与修正控制](../compiler/validation/retire104-windows-runtime-crlf-48822245011.json)。
 
 上一批 `main` 的补验收 [48545024610](https://github.com/msly/yavo/actions/runs/48545024610) 已完成：13 项成功、隔离性能作业按策略跳过。此结果属于 `82ed325`，不替代本批资格。
 
@@ -48,7 +50,21 @@ Windows两应用实际归档已复核CSV411、依赖索引321次原生执行、7
 
 修正只将该生产器写入改为 `write_bytes(...encode("utf-8"))`，读取器、冻结输入、oracle、编译器、运行时和种子均保持。21/21定向控制通过：原生产器在模拟CRLF主机上确实失败，修后LF/CRLF主机均保持原预期字节；真实旧CRLF原件即使重算文件身份仍被原读取器拒绝。八个退役门及其直接生成助手的限定同类扫描没有发现第二处受影响的独立字节证据。诊断中的错误文本来自对真实归档成员的确定性断言，未声称已下载GitHub原始stderr。[完整原件、差异与控制日志](../compiler/validation/retire104-windows-runtime-crlf-48822245011.json)。
 
+另用原读取器的纯判据核对同一失败 Windows 包中的145条原始命令（22次导出、48次构建、74次执行和1次Zig版本查询）：实际参数、stdin、输出字节、后端预算和进程树完成性均符合原合同。这是绕过初始复制输入检查之后的限定诊断，未改原包、未重新运行 Windows 程序、未出具完整读取器或 Full 资格；原CRLF文件仍被初始严格检查拒绝。[原字节后续判据诊断](../compiler/validation/retire104-windows-runtime-suffix-48822245011.json)。
+
 本轮Linux资格包含2,241份冻结语义、14项自举检查、八门3,039条实际命令、verify/fix/allocations分别42/84/124项、两应用原生414/336次与双前端插桩276/224次；两应用12次缓存构建通过。独立P0仍为50正常+15 panic及3项能力控制。Windows两应用的411/321次原生执行、12次缓存构建及Debug PDB另按组件范围复核；因Full未完成，缺最终环境证明，不能升级成Windows Full或整轮资格。macOS Full没有当前运行产物，未沿用旧head资格。
+
+### Windows 目标门原生见证修正
+
+`target_retirement.py` 的 `backend-probe-build` 使用原 `driver49/native_probe.c`；该源的Windows分支定义 `wmain`，producer与reader同时遗漏 `-municode`。本机Linux使用锁定Zig 0.17.1、同一原C字节及专用缓存执行三次Windows x86-64交叉链接：
+
+| 命令差异 | 实际结果 |
+| --- | --- |
+| 原参数 | exit 1，`undefined symbol: WinMain`，无PE产物 |
+| 仅补 `-municode` | exit 0，PE 222,720 B，额外PDB 1,175,552 B；该额外文件不在原严格证据集合中 |
+| 补 `-municode -s` | exit 0，仅生成75,776 B的PE32+ x86-64程序，双流为空 |
+
+最终采用既有 `selfhost_buildtarget.py` 对同一原生见证的Unicode入口及strip方式，只在Windows host增加这两个参数，并同步reader的精确argv。30个Release目标构建、原C、10份冻结源、输出oracle、45条命令清单及完整文件集合检查保持；真实应用的Debug PDB检查不受影响。既有目标门控制16通过，6项需要实际完整矩阵回执的控制未在该局部检查中执行。交叉链接没有运行Windows程序，正式原生验收由后续CI及原包复核完成。[原命令、完整双流、三份产物与修正记录](../compiler/validation/retire104-windows-target-witness-2026-12-12.json)。
 
 ## 默认链路
 

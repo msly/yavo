@@ -124,8 +124,10 @@ def verify_work(report, work, compiler, contract, zig, version):
     require(control["source"] == gate.support.identity(gate.PROBE), "backend witness original source")
     probe_source = work / "native_probe.c"
     require(evidence.artifact(control["compiled_source"], probe_source) == gate.PROBE.read_bytes(), "backend witness source bytes")
-    evidence.command("backend-probe-build", control["probe_build"],
-                     [zig, "cc", "-std=c17", "-O2", probe_source, "-o", probe], work, env)
+    probe_args = [zig, "cc", "-std=c17", "-O2", probe_source, "-o", probe]
+    if host.endswith("-windows"):
+        probe_args += ["-municode", "-s"]
+    evidence.command("backend-probe-build", control["probe_build"], probe_args, work, env)
     evidence.artifact(control["probe"], probe)
     directory = work / "probe-control"
     evidence.command("backend-probe-positive", control["positive_command"], [probe, "cc", "positive-control"],
