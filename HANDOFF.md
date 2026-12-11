@@ -2,7 +2,7 @@
 
 退役分支 `phase-b45-retire104` 已将生产 Full、运行时/执行器/文件系统/目标及普通 P0 分配检查移到自举编译器，Rust 差分改为单独手动工作流。45 份退役文件先按原始字节归档，再从该分支的生产源码树移出。归档标签 `archive/rust-stage0-final` 指向 `82ed3252026e240abb584697727308b5bb95c954`。新种子固定点已通过；本批正式资格状态见 [retire104](docs/rust-retirement104.md)。退役分支尚未合入 `main`；主线最后已完成的 Full 基线为 [full103](compiler/validation/full103-delivery-2026-12-10.json)，其独立 Rust 参照作业仍自动运行。
 
-候选 `b9e1c47` 的 [CI 48858056844](https://github.com/msly/yavo/actions/runs/48858056844) 尚未完成；macOS Full 因官方确认的 hosted arm64 容量不足，在未分配 runner、未执行步骤时取消。本机后续门预审另发现 Windows 原生见证漏 `-municode`，锁定 Zig 已重现链接失败；仅补该参数还会生成未列入证据集合的PDB。本次为目标门 producer/reader 同时补入既有见证程序使用的 `-municode`、`-s`，修后交叉链接仅生成正确PE，原源及严格文件集合保持，正式Windows执行待新CI。上一候选 `8abef8d` 的 [CI 48822245011](https://github.com/msly/yavo/actions/runs/48822245011) 为8成功/1失败/1取消，三平台 Native Core与Linux Full及原包复核通过；其运行时证据 LF→CRLF 修正和21/21定向控制仍保留。详见[最新状态、原失败与修正证据](docs/rust-retirement104.md)。
+当前候选 `c974ef1` 已推送，[CI 48864977455](https://github.com/msly/yavo/actions/runs/48864977455) 正在执行；[独立P0原包](compiler/validation/retire104-ci-48864977455-p0-2026-12-12.json)已复核65/65及3项插桩控制，三平台Full资格尚未完成。本次只为目标门 Windows 原生见证同步补入 `-municode`、`-s`：原缺参命令实际链接失败，单补Unicode入口生成额外PDB，最终参数仅生成正确PE；六种host参数与reader一致，现有控制16通过、6项需完整回执的控制未在局部检查执行。原C、冻结输入及严格文件集合保持。上一候选 `b9e1c47` 因本次必要修正被取代，官方终态为[6成功/4取消](compiler/validation/retire104-ci-superseded-48858056844.json)，其P0专项及原macOS容量取消证据保留，不算整轮通过。详见[最新状态、原失败与修正证据](docs/rust-retirement104.md)。
 
 日常构建：`python3 tools/seed/seed.py build --require-current --with-apps --output build/seed`。完整语义和七应用：`python3 selfhost/bootstrap.py --tier full`。这些生产入口已不需要 Cargo；下文早期章节的 Cargo、旧缓存默认值、stage0 主入口及旧待办均为对应批次的历史记录。
 

@@ -2,7 +2,9 @@
 
 ## 交付状态
 
-阶段 B 第 45 批 `retire104` 的三平台资格尚未闭合。候选 `b9e1c47` 的 [CI 48858056844](https://github.com/msly/yavo/actions/runs/48858056844) 尚未完成；macOS Full 作业 `150241450235` 于 2026-12-11 19:41:13 UTC 取消，官方确认 hosted arm64 容量不足，排队约15分钟未分配 runner，实际步骤为空。[官方原响应与取消记录](../compiler/validation/retire104-macos-capacity-48858056844.json)。本机预审另用实际交叉链接确认目标门 Windows 原生见证缺参及额外PDB问题，已作下述最小修正，需由新候选完成正式CI。退役分支尚未合入 `main`，主线最后完整交付仍为 [full103](../compiler/validation/full103-delivery-2026-12-10.json)，`82ed325`。
+阶段 B 第 45 批 `retire104` 的当前候选 `c974ef14ff24a54943549c8c2d363f2088f12ece` 已推送，[CI 48864977455](https://github.com/msly/yavo/actions/runs/48864977455) 正在执行，三平台资格尚未闭合。该候选只修正下述Windows目标门原生见证参数；其[独立Linux P0实际归档](../compiler/validation/retire104-ci-48864977455-p0-2026-12-12.json)已完成65/65、3项能力控制、官方大小/SHA-256和全部CRC复核。退役分支尚未合入 `main`，主线最后完整交付仍为 [full103](../compiler/validation/full103-delivery-2026-12-10.json)，`82ed325`。
+
+上一候选 `b9e1c47` 的 [CI 48858056844](https://github.com/msly/yavo/actions/runs/48858056844) 因本次实际源码修正而被现有push并发策略取代，官方终态为 **6成功、4取消**。Windows Full的运行时和目标门四个Validate/Replay步骤均skipped，两个always Package步骤success；打包成功不构成执行或验收通过。[完整官方终态](../compiler/validation/retire104-ci-superseded-48858056844.json)及[原读取器对两个部分归档的拒绝](../compiler/validation/retire104-local-observers-terminal-48858056844.json)均保留。其[独立Linux P0专项](../compiler/validation/retire104-ci-48858056844-p0-2026-12-12.json)的65/65、3项能力控制和实际ZIP复核已完成。macOS Full于2026-12-11 19:41:13 UTC因官方确认的hosted arm64容量不足取消，未分配runner、未执行步骤。[官方原响应与取消记录](../compiler/validation/retire104-macos-capacity-48858056844.json)。
 
 上一候选 [CI 48822245011](https://github.com/msly/yavo/actions/runs/48822245011) 绑定 `8abef8d`，最终 **8 成功、1 失败、1 取消**。三平台 Native Core 通过，[Linux Full 及六份实际归档](../compiler/validation/retire104-ci-48822245011-linux-delivery-2026-12-12.json)已复核；Windows Full 的规格和语义门通过，运行时证据文件被 Windows 文本写入转换为 CRLF，严格读取器拒绝；macOS Full 同样在分配 runner 前因容量不足取消。当前候选只将该生成证据改为显式 UTF-8 字节写入，原读取器保持。[真实失败与修正控制](../compiler/validation/retire104-windows-runtime-crlf-48822245011.json)。
 
