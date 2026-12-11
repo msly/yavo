@@ -2,7 +2,7 @@
 
 ## 交付状态
 
-阶段 B 第 45 批 `retire104` 的生产迁移实现已推送，整轮三平台资格尚未完成。[CI 48619979362](https://github.com/msly/yavo/actions/runs/48619979362) 绑定 `789a9d2`，最终 **7 成功、1 失败、2 取消**；[Linux Full 及实际归档](../compiler/validation/retire104-ci-48619979362-linux-delivery-2026-12-11.json)和 [macOS Full 及实际归档](../compiler/validation/retire104-ci-48619979362-macos-delivery-2026-12-11.json)已完成。Windows Full 的快照 PDB 修正实际通过，随后首个规格程序冷后端构建超过120秒；Windows Core触及90分钟上限，macOS Core因hosted arm64容量不足未取得runner。[官方终态与原失败](../compiler/validation/retire104-ci-failed-attempt-48619979362.json)。本轮补充修正执行预算后重新验收；远端 `main` 的最后完整交付仍为 [full103](../compiler/validation/full103-delivery-2026-12-10.json)，`82ed325`。
+阶段 B 第 45 批 `retire104` 的生产迁移实现已推送，整轮三平台资格尚未完成。[CI 48822245011](https://github.com/msly/yavo/actions/runs/48822245011) 绑定 `8abef8d`，最终 **8 成功、1 失败、1 取消**。三平台 Native Core 通过，[Linux Full 及六份实际归档](../compiler/validation/retire104-ci-48822245011-linux-delivery-2026-12-12.json)已复核；Windows Full 的规格和语义门通过，运行时证据文件被 Windows 文本写入转换为 CRLF，严格读取器拒绝；macOS Full 因 hosted arm64 容量不足，排队15分钟后在执行任何步骤前取消。本次只将该生成证据改为显式 UTF-8 字节写入，新原生资格待 CI。[真实失败与修正控制](../compiler/validation/retire104-windows-runtime-crlf-48822245011.json)。远端 `main` 最后完整交付仍为 [full103](../compiler/validation/full103-delivery-2026-12-10.json)，`82ed325`。
 
 上一批 `main` 的补验收 [48545024610](https://github.com/msly/yavo/actions/runs/48545024610) 已完成：13 项成功、隔离性能作业按策略跳过。此结果属于 `82ed325`，不替代本批资格。
 
@@ -41,6 +41,14 @@
 117项合同控制为116通过、1项真Win32 Job因Linux主机跳过；读取器改为显式使用回执平台后，直接相关62项全部通过。实际旧超时的原始command.json固定为负控；派生预算300、伪造退出0或隐藏超时仍被完成性/进程树检查拒绝。CI原有路由控制24/24通过，18种平台/层级组合确认启用步骤不变。[作业预算及官方取消注释](../compiler/validation/retire104-ci-budgets-2026-12-11.json)。
 
 Windows两应用实际归档已复核CSV411、依赖索引321次原生执行、778条命令和12次缓存构建；Debug PDB及Miss→Hit→Miss通过。但该失败Full缺最终环境证明，完整读取器仍拒绝，单独记录为 [组件证据](../compiler/validation/retire104-windows-data-component-48619979362.json)，`formal:false`，不赋予Windows Full资格。编译器、运行时、C种子、冻结语料与oracle未改动；种子一致性检查通过。
+
+### Windows 运行时生成证据换行修正
+
+`8abef8d` 的 Windows 运行时生产器完成74次原生执行、48次构建和22次C导出；后续归档重放失败。实际 `records-expected.json` 为178,773字节，原读取器独立推导的UTF-8输入为178,772字节；2,850条JSON值相同，仅末尾LF被 `Path.write_text` 转为CRLF。原件SHA为 `577f33bad3da91fd56797a8846d8faa65a4ebce73faaa31fa0079d932861994d`，原预期SHA为 `409d26f2ef86c1b07ccb44dd75ce61d3282007a1d374409e2a64fa9707828fa3`；两者完整字节与原128,220,082字节官方ZIP均保留。
+
+修正只将该生产器写入改为 `write_bytes(...encode("utf-8"))`，读取器、冻结输入、oracle、编译器、运行时和种子均保持。21/21定向控制通过：原生产器在模拟CRLF主机上确实失败，修后LF/CRLF主机均保持原预期字节；真实旧CRLF原件即使重算文件身份仍被原读取器拒绝。八个退役门及其直接生成助手的限定同类扫描没有发现第二处受影响的独立字节证据。诊断中的错误文本来自对真实归档成员的确定性断言，未声称已下载GitHub原始stderr。[完整原件、差异与控制日志](../compiler/validation/retire104-windows-runtime-crlf-48822245011.json)。
+
+本轮Linux资格包含2,241份冻结语义、14项自举检查、八门3,039条实际命令、verify/fix/allocations分别42/84/124项、两应用原生414/336次与双前端插桩276/224次；两应用12次缓存构建通过。独立P0仍为50正常+15 panic及3项能力控制。Windows两应用的411/321次原生执行、12次缓存构建及Debug PDB另按组件范围复核；因Full未完成，缺最终环境证明，不能升级成Windows Full或整轮资格。macOS Full没有当前运行产物，未沿用旧head资格。
 
 ## 默认链路
 

@@ -2,12 +2,17 @@
 """Focused negative controls for the migrated runtime acceptance predicates."""
 from __future__ import annotations
 
+import base64
 import copy
+from contextlib import redirect_stdout
+import gzip
+import io
 import json
 import os
 from pathlib import Path, PureWindowsPath
 import sys
 import tempfile
+from types import SimpleNamespace
 import unittest
 from unittest import mock
 
@@ -59,6 +64,67 @@ class RuntimeRetirementTests(unittest.TestCase):
         self.assertIn(("long:" + "x" * 70000 + ":終\n\n").encode(), data)
         self.assertIn("input:2047:中文:abcdefghijklmnopqrstuvwxyz", records)
         self.assertEqual(800, sum(line.startswith("write:") for line in records))
+
+    def prepare_copied_inputs(self, output, text_newline):
+        """Stop the real producer at its first backend command, after input preparation."""
+        original = Path.write_text
+
+        def host_text(path, data, *args, **kwargs):
+            kwargs.setdefault("newline", text_newline)
+            return original(path, data, *args, **kwargs)
+
+        args = SimpleNamespace(output=output, selfhost_preflight=[], bootstrap_output=None, sanitizers="off")
+        with mock.patch.object(Path, "write_text", host_text), \
+                mock.patch.object(gate, "qualified_producers", return_value=([], None, None)), \
+                mock.patch.object(support, "locked_zig", return_value=(Path(sys.executable), "fixture", "0" * 64)), \
+                mock.patch.object(gate, "execute", side_effect=RuntimeError("stop before backend execution")) as execute, \
+                redirect_stdout(io.StringIO()):
+            self.assertEqual(gate.produce(args), 1)
+        execute.assert_called_once()
+        report = json.loads((output / "receipt.json").read_bytes())
+        self.assertEqual(report["error"], "stop before backend execution")
+        return report, Path(report["work"])
+
+    def test_copied_records_use_canonical_bytes_on_both_text_hosts(self):
+        for newline in ("\n", "\r\n"):
+            with self.subTest(text_newline=repr(newline)), tempfile.TemporaryDirectory() as directory:
+                _, work = self.prepare_copied_inputs(Path(directory).resolve(), newline)
+                actual = (work / "inputs/records-expected.json").read_bytes()
+                self.assertEqual(len(actual), 178772)
+                self.assertEqual(support.sha(actual), "409d26f2ef86c1b07ccb44dd75ce61d3282007a1d374409e2a64fa9707828fa3")
+                self.assertEqual((work / "inputs/records.bin").read_bytes(), gate.records_fixture()[0])
+
+    def test_original_crlf_input_still_fails_the_existing_reader(self):
+        fixture = Path(__file__).with_name("runtime104_windows_records_crlf.json")
+        self.assertEqual(support.digest(fixture), "abc2af622399201c76c407293efd7a478588e279d5302e5c8b1ee151af12c7bb")
+        archived = json.loads(fixture.read_bytes())
+        compressed = base64.b64decode(archived["payload"], validate=True)
+        self.assertEqual(len(compressed), archived["compressed_bytes"])
+        self.assertEqual(support.sha(compressed), archived["compressed_sha256"])
+        original = gzip.decompress(compressed)
+        self.assertEqual(len(original), 178773)
+        self.assertEqual(support.sha(original), "577f33bad3da91fd56797a8846d8faa65a4ebce73faaa31fa0079d932861994d")
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory).resolve()
+            report, work = self.prepare_copied_inputs(output, "\r\n")
+            path = work / "inputs/records-expected.json"
+            canonical = path.read_bytes()
+            self.assertEqual(json.loads(original), json.loads(canonical))
+            report.update(status="passed", source_free_after=None)
+            for data, rejected in ((canonical, False), (original, True)):
+                with self.subTest(original_crlf=rejected):
+                    path.write_bytes(data)
+                    report["copied_inputs"] = [support.identity(p) for p in sorted(path.parent.iterdir())]
+                    support.save(work / "receipt.json", report)
+                    support.save(output / "receipt.json", report)
+                    with mock.patch.object(gate, "qualified_producers", return_value=([], None, None)), \
+                            mock.patch.object(support, "locked_zig", side_effect=RuntimeError("passed copied-input checks")):
+                        if rejected:
+                            with self.assertRaisesRegex(ValueError, "frozen copied bytes records-expected.json"):
+                                reader.verify(output, allow_preflight=True)
+                        else:
+                            with self.assertRaisesRegex(RuntimeError, "passed copied-input checks"):
+                                reader.verify(output, allow_preflight=True)
 
     def test_lines_match_original_rust_semantics(self):
         self.assertEqual(["a", "", "b\r"], gate.rust_lines(b"a\r\n\nb\r"))

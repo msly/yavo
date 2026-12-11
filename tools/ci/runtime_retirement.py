@@ -246,7 +246,7 @@ def produce(args):
             shutil.copyfile(FIXTURES / name, inputs / name)
         shutil.copyfile(ROOT / "compiler/runtime/yavo_rt.h", inputs / "yavo_rt.h")
         (inputs / "records.bin").write_bytes(records_fixture()[0])
-        (inputs / "records-expected.json").write_text(json.dumps(records_fixture()[1], ensure_ascii=False) + "\n", encoding="utf-8")
+        (inputs / "records-expected.json").write_bytes((json.dumps(records_fixture()[1], ensure_ascii=False) + "\n").encode("utf-8"))
         report["copied_inputs"] = [support.identity(path) for path in sorted(inputs.iterdir())]
         environment = {key: value for key, value in os.environ.items() if key not in REMOVED_ENV}
         version_run, out, err = execute([zig, "version"], work / "tools/zig-version", work, environment, BASE_ENV, 30)
