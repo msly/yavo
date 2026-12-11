@@ -78,7 +78,8 @@ def verify(output, bootstrap_output=None, archive=None, allow_preflight=False):
     argv = [zig, "cc", "-std=c17", "-O2", inputs / gate.BACKEND.name, "-o", wrapper]
     if sys.platform == "win32":
         argv.append("-municode")
-    out, err = command(report["witness_build"]["command"], work / "witness-build", argv, gate.ENV, timeout=180)
+    out, err = command(report["witness_build"]["command"], work / "witness-build", argv, gate.ENV,
+                       timeout=support.backend_build_timeout(report["platform"], 180))
     require(out == err == b"", "native transparent backend witness build")
     artifact(report["witness_build"]["binary"], wrapper)
     require([row["mode"] for row in report["control_builds"]] == list(shared.NATIVE_MODES), "allocation capability build modes")
@@ -89,7 +90,8 @@ def verify(output, bootstrap_output=None, archive=None, allow_preflight=False):
         binary = work / ("allocation-control-" + mode + (".exe" if sys.platform == "win32" else ""))
         artifact(build["binary"], binary)
         out, err = command(build["command"], work / "controls" / mode / "build",
-                           [zig, *gate.backend_flags(mode), "-I", inputs, inputs / gate.CONTROL.name, "-o", binary], gate.ENV, timeout=180)
+                           [zig, *gate.backend_flags(mode), "-I", inputs, inputs / gate.CONTROL.name, "-o", binary], gate.ENV,
+                           timeout=support.backend_build_timeout(report["platform"], 180))
         require(out == err == b"", "allocation control compiler streams")
         for row in [r for r in report["controls"] if r["mode"] == mode]:
             out, err = command(row["command"], work / "controls" / mode / row["id"], [binary, row["id"]],
@@ -124,7 +126,8 @@ def verify(output, bootstrap_output=None, archive=None, allow_preflight=False):
         argv = [compiler, "build", source, "-o", binary, "--emit-c", exported]
         if mode == "release":
             argv.append("--release")
-        out, err = command(row["build"], place / "build", argv, gate.build_environment(work, place, zig), timeout=180)
+        out, err = command(row["build"], place / "build", argv, gate.build_environment(work, place, zig),
+                           timeout=support.backend_build_timeout(report["platform"], 180))
         require(row["backend"] == gate.witness(place, zig, binary, exported, mode),
                 "actual backend invocation, allocation flag, compiled C/header, cwd and cleanup")
         if sys.platform == "win32" and mode == "debug":

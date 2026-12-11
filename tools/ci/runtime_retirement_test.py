@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import copy
 import json
+import os
 from pathlib import Path, PureWindowsPath
+import sys
 import tempfile
 import unittest
 from unittest import mock
@@ -172,6 +174,20 @@ class RuntimeRetirementTests(unittest.TestCase):
                   "after_cleanup": [{"pid": 2, "state": "S"}]}}
         with self.assertRaises(ValueError):
             reader.tree_completed(record, "linux")
+
+    def test_native_build_deadline_must_match_the_raw_command(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            logs = root / "actual"
+            argv = [sys.executable, "-c", "pass"]
+            deadline = support.backend_build_timeout(sys.platform, 180)
+            row, _, _ = support.execute(argv, logs, root, dict(os.environ), {}, deadline)
+            reader.command(row, logs, argv, root, {}, 0, sys.platform, set(), timeout=deadline)
+            for changed in (120, 600, True):
+                altered = copy.deepcopy(row); altered["timeout_seconds"] = changed
+                support.save(logs / "command.json", altered)
+                with self.subTest(deadline=changed), self.assertRaisesRegex(ValueError, "native backend build deadline"):
+                    reader.command(altered, logs, argv, root, {}, 0, sys.platform, set(), timeout=deadline)
 
 
 if __name__ == "__main__":

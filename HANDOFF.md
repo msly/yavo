@@ -2,6 +2,8 @@
 
 当前实现已将生产 Full、运行时/执行器/文件系统/目标及普通 P0 分配检查移到自举编译器，默认 Full 不再选用 Rust；Rust 差分改为单独手动工作流。45 份退役文件先按原始字节归档，再从主线源码树删除。归档标签 `archive/rust-stage0-final` 指向 `82ed3252026e240abb584697727308b5bb95c954`。新种子固定点已通过；本批正式资格状态见 [retire104](docs/rust-retirement104.md)，在新三平台 CI 与归档复核完成前，最后已完成的 Full 基线仍为 [full103](compiler/validation/full103-delivery-2026-12-10.json)。
 
+当前资格补充：`789a9d2` 的 [CI 48619979362](https://github.com/msly/yavo/actions/runs/48619979362) 为7成功/1失败/2取消。Linux/macOS Full及本轮实际归档已复核；Windows PDB修正通过后，规格首个冷后端构建触及120秒，Windows Core触及90分钟，macOS Core未取得hosted runner。本轮只补Windows原生构建及作业预算，原失败和全部已通过组件分别保留；新原生CI待完成，`main`尚未合入退役分支。详见[最新状态与预算证据](docs/rust-retirement104.md)。
+
 日常构建：`python3 tools/seed/seed.py build --require-current --with-apps --output build/seed`。完整语义和七应用：`python3 selfhost/bootstrap.py --tier full`。主线不再运行 Cargo；下文早期章节的 Cargo、旧缓存默认值、stage0 主入口及旧待办均为对应批次的历史记录。
 
 ## 历史状态记录（原始批次证据）

@@ -169,7 +169,8 @@ jobs:
     concurrency:
       group: yavo-${{ github.run_id }}-${{ matrix.runner }}-${{ matrix.runner == 'macos-15' && 'shared' || 'seed' }}
       queue: max
-    timeout-minutes: ${{ needs.plan.outputs.tier == 'full' && 240 || needs.plan.outputs.full_fixtures == 'true' && 180 || 45 }}
+    # Windows needs headroom for cold Zig builds, all retirement gates and evidence uploads.
+    timeout-minutes: ${{ needs.plan.outputs.tier == 'full' && (matrix.runner == 'windows-2025' && 360 || 240) || needs.plan.outputs.full_fixtures == 'true' && 180 || 45 }}
     strategy:
       fail-fast: false
       matrix:
@@ -736,7 +737,8 @@ jobs:
       group: yavo-${{ github.run_id }}-${{ matrix.runner }}-${{ matrix.runner == 'macos-15' && 'shared' || 'native' }}
       queue: max
     # Core and Full qualify the same commit with separate receipts.
-    timeout-minutes: 90
+    # Windows Core reached the former 90-minute limit during the fix gate.
+    timeout-minutes: ${{ matrix.runner == 'windows-2025' && 180 || 90 }}
     strategy:
       fail-fast: false
       matrix:

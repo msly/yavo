@@ -42,9 +42,12 @@ def tree_completed(record, platform):
                 "owned process group completion")
 
 
-def command(row, logs, argv, cwd, env, code, platform, observed, scenario=None):
+def command(row, logs, argv, cwd, env, code, platform, observed, scenario=None, *, timeout=None):
     observed.add(logs / "command.json")
     out, err = csv_receipt.command(support, row, logs, argv, cwd, env, code)
+    if timeout is not None:
+        require(type(row.get("timeout_seconds")) in (int, float) and row["timeout_seconds"] == timeout,
+                "native backend build deadline")
     tree_completed(row, platform)
     stdin = gate.input_bytes(scenario) if scenario is not None else None
     if stdin is None:
@@ -174,7 +177,8 @@ def verify(output, bootstrap_output=None, archive=None, allow_preflight=False):
         env = gate.SAN_ENV if mode == "asan-ubsan" else gate.BASE_ENV
         compiler = gcc if mode == "asan-ubsan" else zig
         command(build["command"], work / "builds" / key,
-                gate.compile_arguments(compiler, c_file, binary, inputs, mode), work, env, 0, sys.platform, observed)
+                gate.compile_arguments(compiler, c_file, binary, inputs, mode), work, env, 0, sys.platform, observed,
+                timeout=support.backend_build_timeout(report["platform"], 180))
         for scenario in program["scenarios"]:
             row = report["runs"][cursor]
             cursor += 1

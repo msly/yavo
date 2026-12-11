@@ -361,7 +361,8 @@ def run_native(session, compiler, zig, role, entry):
                     "-DYV_ALLOC_CHECK=1", "-I", ROOT / "compiler/runtime", "-I", ROOT / "compiler/tests/common", wrapper, "-o", binary]
         else:
             argv = [compiler, "build", source, "-o", binary, "--emit-c", cfile, *(["--release"] if mode == "release" else [])]
-        record, out, err = session.command(label + "-build", argv, timeout=120)
+        record, out, err = session.command(label + "-build", argv,
+                                           timeout=support.backend_build_timeout(session.platform, 120))
         insist(record["exit_code"] == 0 and out == err == b"", "native build failed")
         cbytes = session.read(cfile)
         session.read(binary)
@@ -593,7 +594,7 @@ def profile(session, item, zig, parent, *, entry=None):
     return {"id": item["id"], "status": item["status"], "artifact": item["artifact"], "demonstrated_tools": demonstrated}
 
 
-def verification(session, compiler, zig, program, label, *, sanitize=False, target=None, runtime_timeout=None, timeout=120):
+def verification(session, compiler, zig, program, label, *, sanitize=False, target=None, runtime_timeout=None, timeout=None):
     directory = session.directory(session.work / "cases" / label / "verify")
     argv = [compiler, "verify", program]
     if target is not None:
@@ -603,7 +604,10 @@ def verification(session, compiler, zig, program, label, *, sanitize=False, targ
         argv += ["--sanitize"]
     if runtime_timeout is not None:
         argv += ["--timeout-ms", str(int(runtime_timeout * 1000))]
-    record, out, err = session.command(label + "-verify", argv, timeout=timeout)
+    # This outer budget covers the aggregate CLI. Its original per-build and
+    # per-program deadlines remain independently checked in the report below.
+    outer_timeout = support.backend_build_timeout(session.platform, 120) if timeout is None else timeout
+    record, out, err = session.command(label + "-verify", argv, timeout=outer_timeout)
     insist(record["exit_code"] in (0, 1, 5) and err == b"", "verify did not produce original report evidence")
     report = read_json(out)
     source = program.read_bytes()

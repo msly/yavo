@@ -289,14 +289,16 @@ def produce(args):
         argv = [zig, "cc", "-std=c17", "-O2", inputs / p0_native.BACKEND.name, "-o", wrapper]
         if sys.platform == "win32":
             argv.append("-municode")
-        record, out, err = shared.execute(argv, work / "witness-build", cwd, environment, ENV, 180)
+        record, out, err = shared.execute(argv, work / "witness-build", cwd, environment, ENV,
+                                          support.backend_build_timeout(sys.platform, 180))
         report["witness_build"] = {"command": record}
         require(driver.completed(record) and not out and not err and wrapper.is_file(), "semantic backend witness build")
         report["witness_build"]["binary"] = support.identity(wrapper)
         for mode in shared.NATIVE_MODES:
             binary = work / ("allocation-control-" + mode + driver.EXE)
             record, out, err = shared.execute([zig, *p0_native.backend_flags(mode), "-I", inputs,
-                inputs / p0_native.CONTROL.name, "-o", binary], work / "controls" / mode / "build", cwd, environment, ENV, 180)
+                inputs / p0_native.CONTROL.name, "-o", binary], work / "controls" / mode / "build", cwd, environment, ENV,
+                support.backend_build_timeout(sys.platform, 180))
             row = {"mode": mode, "command": record}
             report["control_builds"].append(row)
             require(driver.completed(record) and not out and not err and binary.is_file(), "semantic allocation capability build")
@@ -336,7 +338,8 @@ def produce(args):
                     if mode == "release":
                         argv.append("--release")
                     record, out, err = shared.execute(argv, place / "build", cwd, environment,
-                                                      p0_native.build_environment(work, place, zig), 180)
+                                                      p0_native.build_environment(work, place, zig),
+                                                      support.backend_build_timeout(sys.platform, 180))
                     row = {"frontend": role, "mode": mode, "id": case["id"], "build": record, "passed": False}
                     report["runs"].append(row)
                     try:

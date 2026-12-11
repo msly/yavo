@@ -33,6 +33,63 @@ class OriginalContractTests(unittest.TestCase):
             with self.subTest(value=value), self.assertRaises(gate.Outcome):
                 gate.runtime_limit({"timeout_ms": value})
 
+    def test_native_backend_budget_is_host_specific_and_preserves_larger_limits(self):
+        for platform in ("linux", "darwin", "win32"):
+            for seconds in (120, 180, 300, 600):
+                with self.subTest(platform=platform, seconds=seconds):
+                    expected = max(300, seconds) if platform == "win32" else seconds
+                    self.assertEqual(gate.support.backend_build_timeout(platform, seconds), expected)
+        for platform, seconds in (("unknown", 120), ("win32", 0), ("win32", -1),
+                                  ("win32", True), ("win32", 120.0), ("win32", "120")):
+            with self.subTest(platform=platform, seconds=seconds), self.assertRaises(ValueError):
+                gate.support.backend_build_timeout(platform, seconds)
+
+    def test_windows_build_and_program_deadlines_are_scheduled_independently(self):
+        class StopBeforeExecution(Exception):
+            pass
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            for fault in (False, True):
+                session = gate.Session(root, {}, platform="win32")
+                entry = {"id": "budget", "file": "unused.yv", "kind": "run", "timeout_ms": 3000}
+                if fault:
+                    entry.update(fault_scope="after-main-entry", fault_alloc_at=1)
+                calls = []
+                def schedule(label, argv, **options):
+                    calls.append((label, options["timeout"]))
+                    if label.endswith("-run"):
+                        raise StopBeforeExecution
+                    # Scheduling fixtures only; never produce native acceptance evidence.
+                    if label.endswith("-emit"):
+                        Path(argv[-1]).write_bytes(b"scheduling fixture C")
+                    else:
+                        Path(argv[argv.index("-o") + 1]).write_bytes(b"scheduling fixture binary")
+                        if "--emit-c" in argv:
+                            Path(argv[argv.index("--emit-c") + 1]).write_bytes(b"scheduling fixture C")
+                    return {"exit_code": 0}, b"", b""
+                with mock.patch.object(session, "command", side_effect=schedule), self.assertRaises(StopBeforeExecution):
+                    gate.run_native(session, Path("compiler"), Path("zig"), "stage1", entry)
+                expected = [("stage1-budget-debug-build", 300), ("stage1-budget-debug-run", 3)]
+                if fault:
+                    expected.insert(0, ("stage1-budget-debug-emit", 120))
+                self.assertEqual(calls, expected)
+
+    def test_verify_outer_budget_leaves_original_cli_deadlines_unspecified(self):
+        class StopBeforeExecution(Exception):
+            pass
+        with tempfile.TemporaryDirectory() as tmp:
+            for platform, override, expected in (("win32", None, 300), ("linux", None, 120),
+                                                 ("darwin", None, 120), ("linux", 600, 600)):
+                session = gate.Session(Path(tmp).resolve(), {}, platform=platform)
+                options = {} if override is None else {"timeout": override}
+                with mock.patch.object(session, "command", side_effect=StopBeforeExecution) as command:
+                    with self.assertRaises(StopBeforeExecution):
+                        gate.verification(session, Path("compiler"), Path("zig"), Path("original.yv"), "budget", **options)
+                    self.assertEqual(command.call_args.kwargs["timeout"], expected)
+                    argv = command.call_args.args[1]
+                    self.assertNotIn("--timeout-ms", argv)
+                    self.assertNotIn("--build-timeout-ms", argv)
+
     def test_original_modes_raw_arguments_and_fault_metadata(self):
         self.assertEqual(gate.build_modes({}), ["debug"])
         self.assertEqual(gate.build_modes({"modes": ["debug", "release"]}), ["debug", "release"])
@@ -144,6 +201,38 @@ class EvidenceTests(unittest.TestCase):
             row = copy.deepcopy(original); row[key] = value
             with self.subTest(key=key), self.assertRaises(ValueError):
                 gate.inner_streams(row)
+
+    def test_actual_windows_timeout_stays_failed_under_larger_build_budget(self):
+        # Unmodified command.json from run 48619979362, artifact 16462467539:
+        # https://nightly.link/msly/yavo/actions/artifacts/16462467539.zip
+        # ZIP SHA256 526a88edbc9b96961695336d15de1b76e93be07a53a60521d6b2b63185e2ca2c.
+        fixture = Path(__file__).with_name("spec-retirement-windows-timeout104.json")
+        raw = fixture.read_bytes()
+        self.assertEqual(gate.support.sha(raw), "e14cbc7eea09768664b5465dea85a12159919d14360928af54ab75872408ff65")
+        original = json.loads(raw)
+        self.assertEqual(original["exit_code"], 124)
+        self.assertIs(original["timed_out"], True)
+        self.assertEqual(original["timeout_seconds"], 120)
+        self.assertEqual(original["process_tree"]["after_cleanup"]["active_processes"], 0)
+        budget = gate.support.backend_build_timeout("win32", 120)
+        variants = [(original, 120, "strict command completion"),
+                    (original, budget, "raw command identity")]
+        derived = copy.deepcopy(original); derived["timeout_seconds"] = budget
+        variants.append((derived, budget, "strict command completion"))
+        forged = copy.deepcopy(derived); forged["exit_code"] = 0
+        variants.append((forged, budget, "strict command completion"))
+        hidden_timeout = copy.deepcopy(forged); hidden_timeout["timed_out"] = False
+        variants.append((hidden_timeout, budget, "complete process tree"))
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            for row, timeout, reason in variants:
+                gate.support.save(root / "command.json", row)
+                (root / "stdout.bin").write_bytes(b"")
+                (root / "stderr.bin").write_bytes(b"")
+                with self.subTest(timeout=timeout, reason=reason), self.assertRaisesRegex(ValueError, reason):
+                    gate.evidence.command_evidence(row, root, root, row["argv"], row["cwd"], row["environment"],
+                                                   row["exit_code"], "win32", timeout=timeout, root=root)
+        self.assertEqual(fixture.read_bytes(), raw)
 
     def test_archive_retains_every_original_input_and_rejects_missing_changed_extra_members(self):
         with tempfile.TemporaryDirectory() as tmp:

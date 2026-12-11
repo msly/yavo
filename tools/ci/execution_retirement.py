@@ -283,7 +283,7 @@ def exercise_cache(ops, role, compiler, original):
         if target:
             argv.extend(["--target", target])
         record, _, err = ops.command(label + "-build", argv, {"exit": "nonzero" if failure else 0, "stdout": ""},
-                                     timeout=180, overrides=overrides)
+                                     timeout=support.backend_build_timeout(ops.report["platform"], 180), overrides=overrides)
         matches = trace.findall(err)
         require([x[0].decode() for x in matches] == ([] if wanted_cache is None else [wanted_cache]),
                 label + " cache classification differs")
@@ -448,7 +448,8 @@ def exercise(ops, stages, zig, python, version, freeze, original):
         if ops.live:
             binary.parent.mkdir(exist_ok=True)
         flags = ["-std=c17", "-fno-strict-aliasing", "-O0" if mode == "debug" else "-O2", *extra]
-        ops.command(label + "-build", [zig, "cc", *flags, "-I", runtime, "-I", fixed, source, "-o", binary], {"exit": 0}, timeout=120)
+        ops.command(label + "-build", [zig, "cc", *flags, "-I", runtime, "-I", fixed, source, "-o", binary], {"exit": 0},
+                    timeout=support.backend_build_timeout(ops.report["platform"], 120))
         ops.artifact("programs/" + label + EXE, binary)
         return binary
 

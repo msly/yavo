@@ -1,0 +1,267 @@
+{
+  "schema": "yavo-retire104-ci-budget-repair/1",
+  "status": "implemented-controls-passed-native-ci-pending",
+  "recorded_at_utc": "2026-12-11T15:59:37.779373+00:00",
+  "source_run_id": 48619979362,
+  "source_head_sha": "789a9d260ff3c4200aa45a87a88ef0b05e7d028f",
+  "scope": "Increase only Windows job ceilings after actual timeout evidence. No test, command timeout, frozen expectation, gate, matrix, concurrency policy, tier rule or artifact route is changed by this workflow patch. Native qualification still requires a fresh successful run.",
+  "official_sources": {
+    "final_jobs": {
+      "path": "build/retire104/public-ci-48619979362/jobs-api.json",
+      "bytes": 95215,
+      "sha256": "3059dbda944638061a5e4e8496447d48e0a7270750cbbeef9cb95a7e47b853df"
+    },
+    "former_successful_windows_core_jobs": {
+      "path": "build/retire104/ci-jobs-48574033651-20261210T170058Z.json",
+      "bytes": 101738,
+      "sha256": "c2853d7cd52da03c3bcb806b31c3aa24d549731c9f7a33ee7604e64f037789bf"
+    }
+  },
+  "official_cancellation_annotations": [
+    {
+      "path": "build/retire104/resume-20261211-official/windows-core-check-annotations.json",
+      "bytes": 592,
+      "sha256": "4c388934f132ac087e46e5ac760f03ffadadd0fa863eb877e0b7eeee055faec1",
+      "content_utf8": "[{\"path\":\".github\",\"blob_href\":\"https://github.com/msly/yavo/blob/789a9d260ff3c4200aa45a87a88ef0b05e7d028f/.github\",\"start_line\":1,\"start_column\":null,\"end_line\":1,\"end_column\":null,\"annotation_level\":\"failure\",\"title\":\"\",\"message\":\"The job has exceeded the maximum execution time of 1h30m0s\",\"raw_details\":\"\"},{\"path\":\".github\",\"blob_href\":\"https://github.com/msly/yavo/blob/789a9d260ff3c4200aa45a87a88ef0b05e7d028f/.github\",\"start_line\":88,\"start_column\":null,\"end_line\":88,\"end_column\":null,\"annotation_level\":\"failure\",\"title\":\"\",\"message\":\"The operation was canceled.\",\"raw_details\":\"\"}]"
+    },
+    {
+      "path": "build/retire104/resume-20261211-official/windows-core-check-annotations.source.json",
+      "bytes": 574,
+      "sha256": "df923f96c9f2381ca32139e1bfc0ce5453467c6896b54ca3ccbe9f1699a5d0f8",
+      "content_utf8": "{\n  \"public_url\": \"https://api.github.com/repos/msly/yavo/check-runs/149418915441/annotations?per_page=100\",\n  \"at_utc\": \"2026-12-11T15:56:02.078579+00:00\",\n  \"http_status\": 200,\n  \"bytes\": 592,\n  \"sha256\": \"4c388934f132ac087e46e5ac760f03ffadadd0fa863eb877e0b7eeee055faec1\",\n  \"response_headers\": {\n    \"Date\": \"Fri, 11 Dec 2026 15:56:02 GMT\",\n    \"ETag\": \"W/\\\"e510d20d88a63f7815678d647fda29785d6cbe5e234d8dca37607a658686d762\\\"\",\n    \"X-RateLimit-Remaining\": \"51\",\n    \"X-RateLimit-Reset\": \"1797007521\",\n    \"X-GitHub-Request-Id\": \"A476:2815EB:59A82C:FD9A50:6B1C1D11\"\n  }\n}\n"
+    },
+    {
+      "path": "build/retire104/resume-20261211-official/macos-core-check-annotations.json",
+      "bytes": 680,
+      "sha256": "c4a6be7c2d7176f286779b92cd9ad97c2705d0909dad6e651249e842570d5412",
+      "content_utf8": "[{\"path\":\".github\",\"blob_href\":\"https://github.com/msly/yavo/blob/789a9d260ff3c4200aa45a87a88ef0b05e7d028f/.github\",\"start_line\":1,\"start_column\":null,\"end_line\":1,\"end_column\":null,\"annotation_level\":\"failure\",\"title\":\"\",\"message\":\"The job was not acquired by Runner of type hosted even after multiple attempts\",\"raw_details\":\"\"},{\"path\":\".github\",\"blob_href\":\"https://github.com/msly/yavo/blob/789a9d260ff3c4200aa45a87a88ef0b05e7d028f/.github\",\"start_line\":1,\"start_column\":null,\"end_line\":1,\"end_column\":null,\"annotation_level\":\"notice\",\"title\":\"\",\"message\":\"Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times.\",\"raw_details\":\"\"}]"
+    },
+    {
+      "path": "build/retire104/resume-20261211-official/macos-core-check-annotations.source.json",
+      "bytes": 574,
+      "sha256": "a4dd2dc36a592a81a364b6d9565ddaa992f30f70713180268412c4ac8f7e804c",
+      "content_utf8": "{\n  \"public_url\": \"https://api.github.com/repos/msly/yavo/check-runs/149418918451/annotations?per_page=100\",\n  \"at_utc\": \"2026-12-11T15:55:49.275353+00:00\",\n  \"http_status\": 200,\n  \"bytes\": 680,\n  \"sha256\": \"c4a6be7c2d7176f286779b92cd9ad97c2705d0909dad6e651249e842570d5412\",\n  \"response_headers\": {\n    \"Date\": \"Fri, 11 Dec 2026 15:55:49 GMT\",\n    \"ETag\": \"W/\\\"313609b39df7d83864b1367ad403d58f7da7a6c7049f87da1c547a3e0e2b5fb5\\\"\",\n    \"X-RateLimit-Remaining\": \"52\",\n    \"X-RateLimit-Reset\": \"1797007521\",\n    \"X-GitHub-Request-Id\": \"82D6:2D2E0F:5A7A90:FEE54E:6B1C1D05\"\n  }\n}\n"
+    }
+  ],
+  "windows_core": {
+    "job": {
+      "id": 149418915441,
+      "name": "Native Core Windows x86_64",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "head_sha": "789a9d260ff3c4200aa45a87a88ef0b05e7d028f",
+      "started_at": "2026-12-10T18:50:39Z",
+      "completed_at": "2026-12-10T20:23:45Z",
+      "html_url": "https://github.com/msly/yavo/actions/runs/48619979362/job/149418915441"
+    },
+    "cancelled_fix_step": {
+      "name": "Validate selfhost fix on both bootstrap producers",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "number": 25,
+      "started_at": "2026-12-10T19:49:39Z",
+      "completed_at": "2026-12-10T20:20:47Z"
+    },
+    "same_head_full_successful_fix_step": {
+      "name": "Validate selfhost fix on both bootstrap producers",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 55,
+      "started_at": "2026-12-10T21:31:26Z",
+      "completed_at": "2026-12-10T22:06:26Z"
+    },
+    "configured_old_minutes": 90,
+    "elapsed_to_cancelled_fix_end_seconds": 5408.0,
+    "after_90_minute_limit_seconds": 8.0,
+    "official_cause": "maximum execution time 1h30m0s",
+    "already_elapsed_before_fix_seconds": 3540.0,
+    "same_head_complete_full_fix_seconds": 2100.0,
+    "former_successful_core_post_fix_seconds": 163.0,
+    "former_successful_core_job": {
+      "id": 149252419077,
+      "name": "Native Core Windows x86_64",
+      "status": "completed",
+      "conclusion": "success",
+      "head_sha": "90219f96863bf7380c7b038098112eb8ae2cab6a",
+      "started_at": "2026-12-10T15:00:45Z",
+      "completed_at": "2026-12-10T16:18:12Z",
+      "html_url": "https://github.com/msly/yavo/actions/runs/48574033651/job/149252419077"
+    },
+    "planning_complete_core_seconds": 5803.0,
+    "planning_complete_core_minutes": 96.717,
+    "new_minutes": 180
+  },
+  "windows_full": {
+    "job": {
+      "id": 149418915305,
+      "name": "Source-free Full Windows x86_64",
+      "status": "completed",
+      "conclusion": "failure",
+      "head_sha": "789a9d260ff3c4200aa45a87a88ef0b05e7d028f",
+      "started_at": "2026-12-10T18:50:39Z",
+      "completed_at": "2026-12-10T22:16:32Z",
+      "html_url": "https://github.com/msly/yavo/actions/runs/48619979362/job/149418915305"
+    },
+    "first_failed_step": {
+      "name": "Validate spec-retirement with qualified bootstrap producers",
+      "status": "completed",
+      "conclusion": "failure",
+      "number": 66,
+      "started_at": "2026-12-10T22:07:21Z",
+      "completed_at": "2026-12-10T22:09:39Z"
+    },
+    "elapsed_to_spec_start_seconds": 11802.0,
+    "common_cli_step_numbers": [
+      45,
+      46,
+      47,
+      48,
+      49,
+      50,
+      51,
+      52,
+      53,
+      54,
+      55
+    ],
+    "common_cli_windows_seconds": 5381.0,
+    "common_cli_macos_seconds": 752.0,
+    "observed_common_cli_ratio_windows_over_macos": 7.155585106382978,
+    "complete_macos_eight_gate_and_attestation_step_numbers": [
+      66,
+      67,
+      68,
+      69,
+      70,
+      71,
+      72,
+      73,
+      74,
+      75,
+      76,
+      77,
+      78,
+      79,
+      80,
+      81,
+      82,
+      83,
+      84,
+      85,
+      86,
+      87,
+      88,
+      89,
+      90,
+      91
+    ],
+    "complete_macos_eight_gate_and_attestation_seconds": 924.0,
+    "projected_remaining_gate_seconds": 6611.760638297872,
+    "remaining_gate_headroom_factor": 1.25,
+    "projected_gate_seconds_with_headroom": 8264.70079787234,
+    "evidence_upload_allowance_seconds": 600,
+    "projected_total_seconds": 20666.70079787234,
+    "projected_total_minutes": 344.445,
+    "old_minutes": 240,
+    "new_minutes": 360,
+    "planning_limit": "This is a conservative job-budget projection from observed same-commit job durations, not an observed Windows complete run, benchmark or completion-time guarantee."
+  },
+  "macos_core": {
+    "job": {
+      "id": 149418918451,
+      "name": "Native Core macOS arm64",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "head_sha": "789a9d260ff3c4200aa45a87a88ef0b05e7d028f",
+      "started_at": "2026-12-10T18:50:37Z",
+      "completed_at": "2026-12-10T20:08:45Z",
+      "html_url": "https://github.com/msly/yavo/actions/runs/48619979362/job/149418918451"
+    },
+    "executed_step_count": 0,
+    "runner_id": 0,
+    "official_cause": "Hosted runner was not acquired after multiple attempts; macOS arm64 capacity constraints",
+    "matrix_fail_fast_was_already_false": true,
+    "cancelled_before_windows_core_fix_cancellation": true,
+    "concurrency_group_and_queue_preserved": true,
+    "no_code_failure_inferred": true
+  },
+  "workflow": {
+    "path": ".github/workflows/ci.yml",
+    "old_revision": "789a9d260ff3c4200aa45a87a88ef0b05e7d028f",
+    "old_bytes": 62328,
+    "old_sha256": "79ce9e97f58050c100e9089c4f083d0a517b51bc855972649d5adf61da30622d",
+    "new_bytes": 62589,
+    "new_sha256": "0f0046f4d6ec29d5ca49b56513fa378cb08f4c489ba4125b46d99230cbf5d1ef",
+    "exact_patch": "diff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml\nindex a072897..009f245 100644\n--- a/.github/workflows/ci.yml\n+++ b/.github/workflows/ci.yml\n@@ -169,7 +169,8 @@ jobs:\n     concurrency:\n       group: yavo-${{ github.run_id }}-${{ matrix.runner }}-${{ matrix.runner == 'macos-15' && 'shared' || 'seed' }}\n       queue: max\n-    timeout-minutes: ${{ needs.plan.outputs.tier == 'full' && 240 || needs.plan.outputs.full_fixtures == 'true' && 180 || 45 }}\n+    # Windows needs headroom for cold Zig builds, all retirement gates and evidence uploads.\n+    timeout-minutes: ${{ needs.plan.outputs.tier == 'full' && (matrix.runner == 'windows-2025' && 360 || 240) || needs.plan.outputs.full_fixtures == 'true' && 180 || 45 }}\n     strategy:\n       fail-fast: false\n       matrix:\n@@ -736,7 +737,8 @@ jobs:\n       group: yavo-${{ github.run_id }}-${{ matrix.runner }}-${{ matrix.runner == 'macos-15' && 'shared' || 'native' }}\n       queue: max\n     # Core and Full qualify the same commit with separate receipts.\n-    timeout-minutes: 90\n+    # Windows Core reached the former 90-minute limit during the fix gate.\n+    timeout-minutes: ${{ matrix.runner == 'windows-2025' && 180 || 90 }}\n     strategy:\n       fail-fast: false\n       matrix:\n",
+    "changed_fields": [
+      "seed.timeout-minutes only for Windows full tier",
+      "native.timeout-minutes only for Windows"
+    ],
+    "step_sequences_exactly_equal": true,
+    "global_workflow_exactly_equal": true
+  },
+  "verification": {
+    "existing_full_routing_controls": {
+      "passed": 12,
+      "total": 12
+    },
+    "existing_validation_plan_controls": {
+      "passed": 12,
+      "total": 12
+    },
+    "evaluated_host_tier_job_combinations": 18,
+    "all_enabled_steps_preserved": true,
+    "raw_records": [
+      {
+        "path": "build/retire104/ci-budget-repair-20261211/existing-controls.json",
+        "bytes": 1833,
+        "sha256": "890890ababfe6c658cfee7abf71afcaef62cba44f7efc59e1190d417be2b3bb5",
+        "content_utf8": "{\n  \"schema\": \"yavo-ci-budget-existing-controls/1\",\n  \"tests\": [\n    {\n      \"argv\": [\n        \"../../.uv-python/cpython-3.11.18-linux-x86_64-gnu/bin/python3\",\n        \"tools/ci/full_routing_test.py\"\n      ],\n      \"cwd\": \"/data1/workspace/github/workspace/yavo\",\n      \"started_at_utc\": \"2026-12-11T15:56:04.543738+00:00\",\n      \"completed_at_utc\": \"2026-12-11T15:56:05.196446+00:00\",\n      \"exit_code\": 0,\n      \"test_sha256\": \"f2cbe71f905ddbf05d67bf67dbc5a75ee5bad05622c2bc491529ceb43d08d59e\",\n      \"stdout\": {\n        \"path\": \"build/retire104/ci-budget-repair-20261211/full_routing_test.stdout\",\n        \"bytes\": 0,\n        \"sha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"\n      },\n      \"stderr\": {\n        \"path\": \"build/retire104/ci-budget-repair-20261211/full_routing_test.stderr\",\n        \"bytes\": 1815,\n        \"sha256\": \"74f1d78864a500efb6eb8fb0bdb3eafee55ef0dd3dd65be9fde8a8ae41cabee5\"\n      }\n    },\n    {\n      \"argv\": [\n        \"../../.uv-python/cpython-3.11.18-linux-x86_64-gnu/bin/python3\",\n        \"tools/ci/validation_plan_test.py\"\n      ],\n      \"cwd\": \"/data1/workspace/github/workspace/yavo\",\n      \"started_at_utc\": \"2026-12-11T15:56:05.196662+00:00\",\n      \"completed_at_utc\": \"2026-12-11T15:56:05.312547+00:00\",\n      \"exit_code\": 0,\n      \"test_sha256\": \"d84fa80a22fdd41225eef2fea545e04131e68adf4064d656cc980fa0463686b2\",\n      \"stdout\": {\n        \"path\": \"build/retire104/ci-budget-repair-20261211/validation_plan_test.stdout\",\n        \"bytes\": 0,\n        \"sha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"\n      },\n      \"stderr\": {\n        \"path\": \"build/retire104/ci-budget-repair-20261211/validation_plan_test.stderr\",\n        \"bytes\": 1830,\n        \"sha256\": \"13637914c81a512e32db137932190b3c810c1fcbff959cb1c3299f68ed4a0ff7\"\n      }\n    }\n  ]\n}\n"
+      },
+      {
+        "path": "build/retire104/ci-budget-repair-20261211/routing-comparison.json",
+        "bytes": 4616,
+        "sha256": "e683e21c386f5f89e0bc25886985e9a1eeeec0bfe3f1a74364902ae1a9c3fe81",
+        "content_utf8": "{\n  \"schema\": \"yavo-ci-budget-routing-comparison/1\",\n  \"source_revision\": \"789a9d260ff3c4200aa45a87a88ef0b05e7d028f\",\n  \"before_sha256\": \"79ce9e97f58050c100e9089c4f083d0a517b51bc855972649d5adf61da30622d\",\n  \"after_sha256\": \"0f0046f4d6ec29d5ca49b56513fa378cb08f4c489ba4125b46d99230cbf5d1ef\",\n  \"all_job_steps_exactly_equal\": true,\n  \"all_other_job_fields_exactly_equal\": true,\n  \"global_workflow_exactly_equal\": true,\n  \"matrix_fail_fast_false_preserved\": true,\n  \"evaluation_uses_existing_routing_expression_interpreter\": {\n    \"path\": \"tools/ci/full_routing_test.py\",\n    \"sha256\": \"f2cbe71f905ddbf05d67bf67dbc5a75ee5bad05622c2bc491529ceb43d08d59e\"\n  },\n  \"scenarios\": [\n    {\n      \"host\": \"Linux\",\n      \"tier\": \"core\",\n      \"full_fixtures\": false,\n      \"job\": \"seed\",\n      \"old_timeout_minutes\": 45,\n      \"new_timeout_minutes\": 45,\n      \"enabled_steps_exactly_equal\": true\n    },\n    {\n      \"host\": \"Linux\",\n      \"tier\": \"core\",\n      \"full_fixtures\": false,\n      \"job\": \"native\",\n      \"old_timeout_minutes\": 90,\n      \"new_timeout_minutes\": 90,\n      \"enabled_steps_exactly_equal\": true\n    },\n    {\n      \"host\": \"Linux\",\n      \"tier\": \"core\",\n      \"full_fixtures\": true,\n      \"job\": \"seed\",\n      \"old_timeout_minutes\": 180,\n      \"new_timeout_minutes\": 180,\n      \"enabled_steps_exactly_equal\": true\n    },\n    {\n      \"host\": \"Linux\",\n      \"tier\": \"core\",\n      \"full_fixtures\": true,\n      \"job\": \"native\",\n      \"old_timeout_minutes\": 90,\n      \"new_timeout_minutes\": 90,\n      \"enabled_steps_exactly_equal\": true\n    },\n    {\n      \"host\": \"Linux\",\n      \"tier\": \"full\",\n      \"full_fixtures\": true,\n      \"job\": \"seed\",\n      \"old_timeout_minutes\": 240,\n      \"new_timeout_minutes\": 240,\n      \"enabled_steps_exactly_equal\": true\n    },\n    {\n      \"host\": \"Linux\",\n      \"tier\": \"full\",\n      \"full_fixtures\": true,\n      \"job\": \"native\",\n      \"old_timeout_minutes\": 90,\n      \"new_timeout_minutes\": 90,\n      \"enabled_steps_exactly_equal\": true\n    },\n    {\n      \"host\": \"macOS\",\n      \"tier\": \"core\",\n      \"full_fixtures\": false,\n      \"job\": \"seed\",\n      \"old_timeout_minutes\": 45,\n      \"new_timeout_minutes\": 45,\n      \"enabled_steps_exactly_equal\": true\n    },\n    {\n      \"host\": \"macOS\",\n      \"tier\": \"core\",\n      \"full_fixtures\": false,\n      \"job\": \"native\",\n      \"old_timeout_minutes\": 90,\n      \"new_timeout_minutes\": 90,\n      \"enabled_steps_exactly_equal\": true\n    },\n    {\n      \"host\": \"macOS\",\n      \"tier\": \"core\",\n      \"full_fixtures\": true,\n      \"job\": \"seed\",\n      \"old_timeout_minutes\": 180,\n      \"new_timeout_minutes\": 180,\n      \"enabled_steps_exactly_equal\": true\n    },\n    {\n      \"host\": \"macOS\",\n      \"tier\": \"core\",\n      \"full_fixtures\": true,\n      \"job\": \"native\",\n      \"old_timeout_minutes\": 90,\n      \"new_timeout_minutes\": 90,\n      \"enabled_steps_exactly_equal\": true\n    },\n    {\n      \"host\": \"macOS\",\n      \"tier\": \"full\",\n      \"full_fixtures\": true,\n      \"job\": \"seed\",\n      \"old_timeout_minutes\": 240,\n      \"new_timeout_minutes\": 240,\n      \"enabled_steps_exactly_equal\": true\n    },\n    {\n      \"host\": \"macOS\",\n      \"tier\": \"full\",\n      \"full_fixtures\": true,\n      \"job\": \"native\",\n      \"old_timeout_minutes\": 90,\n      \"new_timeout_minutes\": 90,\n      \"enabled_steps_exactly_equal\": true\n    },\n    {\n      \"host\": \"Windows\",\n      \"tier\": \"core\",\n      \"full_fixtures\": false,\n      \"job\": \"seed\",\n      \"old_timeout_minutes\": 45,\n      \"new_timeout_minutes\": 45,\n      \"enabled_steps_exactly_equal\": true\n    },\n    {\n      \"host\": \"Windows\",\n      \"tier\": \"core\",\n      \"full_fixtures\": false,\n      \"job\": \"native\",\n      \"old_timeout_minutes\": 90,\n      \"new_timeout_minutes\": 180,\n      \"enabled_steps_exactly_equal\": true\n    },\n    {\n      \"host\": \"Windows\",\n      \"tier\": \"core\",\n      \"full_fixtures\": true,\n      \"job\": \"seed\",\n      \"old_timeout_minutes\": 180,\n      \"new_timeout_minutes\": 180,\n      \"enabled_steps_exactly_equal\": true\n    },\n    {\n      \"host\": \"Windows\",\n      \"tier\": \"core\",\n      \"full_fixtures\": true,\n      \"job\": \"native\",\n      \"old_timeout_minutes\": 90,\n      \"new_timeout_minutes\": 180,\n      \"enabled_steps_exactly_equal\": true\n    },\n    {\n      \"host\": \"Windows\",\n      \"tier\": \"full\",\n      \"full_fixtures\": true,\n      \"job\": \"seed\",\n      \"old_timeout_minutes\": 240,\n      \"new_timeout_minutes\": 360,\n      \"enabled_steps_exactly_equal\": true\n    },\n    {\n      \"host\": \"Windows\",\n      \"tier\": \"full\",\n      \"full_fixtures\": true,\n      \"job\": \"native\",\n      \"old_timeout_minutes\": 90,\n      \"new_timeout_minutes\": 180,\n      \"enabled_steps_exactly_equal\": true\n    }\n  ]\n}\n"
+      },
+      {
+        "path": "build/retire104/ci-budget-repair-20261211/workflow.diff",
+        "bytes": 1249,
+        "sha256": "5c47f63ba4a9925f4457dd0efac203963d7f73ebdd7fad5ec4bc3830d4bd43f1",
+        "content_utf8": "diff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml\nindex a072897..009f245 100644\n--- a/.github/workflows/ci.yml\n+++ b/.github/workflows/ci.yml\n@@ -169,7 +169,8 @@ jobs:\n     concurrency:\n       group: yavo-${{ github.run_id }}-${{ matrix.runner }}-${{ matrix.runner == 'macos-15' && 'shared' || 'seed' }}\n       queue: max\n-    timeout-minutes: ${{ needs.plan.outputs.tier == 'full' && 240 || needs.plan.outputs.full_fixtures == 'true' && 180 || 45 }}\n+    # Windows needs headroom for cold Zig builds, all retirement gates and evidence uploads.\n+    timeout-minutes: ${{ needs.plan.outputs.tier == 'full' && (matrix.runner == 'windows-2025' && 360 || 240) || needs.plan.outputs.full_fixtures == 'true' && 180 || 45 }}\n     strategy:\n       fail-fast: false\n       matrix:\n@@ -736,7 +737,8 @@ jobs:\n       group: yavo-${{ github.run_id }}-${{ matrix.runner }}-${{ matrix.runner == 'macos-15' && 'shared' || 'native' }}\n       queue: max\n     # Core and Full qualify the same commit with separate receipts.\n-    timeout-minutes: 90\n+    # Windows Core reached the former 90-minute limit during the fix gate.\n+    timeout-minutes: ${{ matrix.runner == 'windows-2025' && 180 || 90 }}\n     strategy:\n       fail-fast: false\n       matrix:\n"
+      },
+      {
+        "path": "build/retire104/ci-budget-repair-20261211/full_routing_test.stdout",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "content_utf8": ""
+      },
+      {
+        "path": "build/retire104/ci-budget-repair-20261211/full_routing_test.stderr",
+        "bytes": 1815,
+        "sha256": "74f1d78864a500efb6eb8fb0bdb3eafee55ef0dd3dd65be9fde8a8ae41cabee5",
+        "content_utf8": "test_attestation_must_follow_every_cli_gate (__main__.FullRoutingTests.test_attestation_must_follow_every_cli_gate) ... ok\ntest_expression_reader_fails_closed (__main__.FullRoutingTests.test_expression_reader_fails_closed) ... ok\ntest_full_cli_and_sanitizer_cannot_be_silently_skipped (__main__.FullRoutingTests.test_full_cli_and_sanitizer_cannot_be_silently_skipped) ... ok\ntest_internal_predicate_reader_cannot_be_skipped_early_or_unarchived (__main__.FullRoutingTests.test_internal_predicate_reader_cannot_be_skipped_early_or_unarchived) ... ok\ntest_manual_reference_keeps_full_cargo_and_raw_evidence (__main__.FullRoutingTests.test_manual_reference_keeps_full_cargo_and_raw_evidence) ... ok\ntest_originals_and_destructor_observers_cannot_be_dropped (__main__.FullRoutingTests.test_originals_and_destructor_observers_cannot_be_dropped) ... ok\ntest_production_and_reference_keep_complete_separate_coverage (__main__.FullRoutingTests.test_production_and_reference_keep_complete_separate_coverage) ... ok\ntest_production_rejects_a_rust_setup_step (__main__.FullRoutingTests.test_production_rejects_a_rust_setup_step) ... ok\ntest_retirement_gates_cannot_be_skipped_or_unbound (__main__.FullRoutingTests.test_retirement_gates_cannot_be_skipped_or_unbound) ... ok\ntest_same_commit_core_cannot_be_disabled_at_full (__main__.FullRoutingTests.test_same_commit_core_cannot_be_disabled_at_full) ... ok\ntest_supplemental_core_flag_cannot_replace_ordinary_core_contract (__main__.FullRoutingTests.test_supplemental_core_flag_cannot_replace_ordinary_core_contract) ... ok\ntest_windows_only_controls_cannot_run_on_posix_or_disappear (__main__.FullRoutingTests.test_windows_only_controls_cannot_run_on_posix_or_disappear) ... ok\n\n----------------------------------------------------------------------\nRan 12 tests in 0.592s\n\nOK\n"
+      },
+      {
+        "path": "build/retire104/ci-budget-repair-20261211/validation_plan_test.stdout",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "content_utf8": ""
+      },
+      {
+        "path": "build/retire104/ci-budget-repair-20261211/validation_plan_test.stderr",
+        "bytes": 1830,
+        "sha256": "13637914c81a512e32db137932190b3c810c1fcbff959cb1c3299f68ed4a0ff7",
+        "content_utf8": "test_changed_prefix_or_example_selects_dependent_case (__main__.CoreSelectionTests.test_changed_prefix_or_example_selects_dependent_case) ... ok\ntest_missing_semantic_spine_case_fails_closed (__main__.CoreSelectionTests.test_missing_semantic_spine_case_fails_closed) ... ok\ntest_module_helper_uses_git_posix_paths_on_windows (__main__.CoreSelectionTests.test_module_helper_uses_git_posix_paths_on_windows) ... ok\ntest_new_or_changed_manifest_entries_are_always_selected (__main__.CoreSelectionTests.test_new_or_changed_manifest_entries_are_always_selected) ... ok\ntest_one_run_change_does_not_select_its_whole_directory (__main__.CoreSelectionTests.test_one_run_change_does_not_select_its_whole_directory) ... ok\ntest_cadence_milestone_and_release_cannot_be_downgraded (__main__.TierTests.test_cadence_milestone_and_release_cannot_be_downgraded) ... ok\ntest_complete_semantics_only_on_request_gate_changes_or_full (__main__.TierTests.test_complete_semantics_only_on_request_gate_changes_or_full) ... ok\ntest_frozen_applications_require_full_fixtures (__main__.TierTests.test_frozen_applications_require_full_fixtures) ... ok\ntest_invalid_cadence_and_boolean_policy_are_rejected (__main__.TierTests.test_invalid_cadence_and_boolean_policy_are_rejected) ... ok\ntest_ordinary_batch_is_core_and_manual_full_escalates (__main__.TierTests.test_ordinary_batch_is_core_and_manual_full_escalates) ... ok\ntest_p0_gate_change_qualifies_independent_job_without_full_escalation (__main__.TierTests.test_p0_gate_change_qualifies_independent_job_without_full_escalation) ... ok\ntest_qualifications_are_explicit_single_batch_without_full_escalation (__main__.TierTests.test_qualifications_are_explicit_single_batch_without_full_escalation) ... ok\n\n----------------------------------------------------------------------\nRan 12 tests in 0.013s\n\nOK\n"
+      }
+    ]
+  },
+  "hosted_runner_limit": {
+    "minutes": 360,
+    "source_url": "https://docs.github.com/en/actions/reference/limits",
+    "checked_on": "2026-12-11",
+    "statement": "GitHub-hosted jobs have a six-hour execution limit."
+  },
+  "product_compilations_performed_by_budget_repair": 0,
+  "new_native_ci_qualification_claimed": false
+}

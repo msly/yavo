@@ -62,6 +62,13 @@ def save(path, value):
     path.write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
+def backend_build_timeout(host_platform, normal_seconds):
+    """Give cold Windows native builds time without changing program deadlines."""
+    if host_platform not in ("linux", "darwin", "win32") or type(normal_seconds) is not int or normal_seconds <= 0:
+        raise ValueError("invalid native backend build deadline")
+    return max(normal_seconds, 300) if host_platform == "win32" else normal_seconds
+
+
 def _payload(value):
     if "text" in value:
         return value["text"].encode("utf-8")

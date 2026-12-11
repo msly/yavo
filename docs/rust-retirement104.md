@@ -2,7 +2,7 @@
 
 ## 交付状态
 
-2026-12-11，阶段 B 第 45 批。当前分支 `phase-b45-retire104`，整轮三平台资格尚未完成。`5783b564` 的 [CI 48600838002](https://github.com/msly/yavo/actions/runs/48600838002) 已完成 [Linux Full 及实际归档](../compiler/validation/retire104-ci-linux-delivery-2026-12-11.json)和 [macOS Full 及实际归档](../compiler/validation/retire104-ci-macos-delivery-2026-12-11.json)，Windows Core 的 fix 快照读取器失败，不能判全绿；严格 PDB 清单修正另行提交并重新验收。上一份已完成的三平台交付是 [full103](../compiler/validation/full103-delivery-2026-12-10.json)，实现 `415faae`、交付记录 `82ed325`。[旧 run 48527428018](https://github.com/msly/yavo/actions/runs/48527428018) 为已复核基线。旧第 40 批普通驱动及第 42/43 批失败记录保留。
+阶段 B 第 45 批 `retire104` 的生产迁移实现已推送，整轮三平台资格尚未完成。[CI 48619979362](https://github.com/msly/yavo/actions/runs/48619979362) 绑定 `789a9d2`，最终 **7 成功、1 失败、2 取消**；[Linux Full 及实际归档](../compiler/validation/retire104-ci-48619979362-linux-delivery-2026-12-11.json)和 [macOS Full 及实际归档](../compiler/validation/retire104-ci-48619979362-macos-delivery-2026-12-11.json)已完成。Windows Full 的快照 PDB 修正实际通过，随后首个规格程序冷后端构建超过120秒；Windows Core触及90分钟上限，macOS Core因hosted arm64容量不足未取得runner。[官方终态与原失败](../compiler/validation/retire104-ci-failed-attempt-48619979362.json)。本轮补充修正执行预算后重新验收；远端 `main` 的最后完整交付仍为 [full103](../compiler/validation/full103-delivery-2026-12-10.json)，`82ed325`。
 
 上一批 `main` 的补验收 [48545024610](https://github.com/msly/yavo/actions/runs/48545024610) 已完成：13 项成功、隔离性能作业按策略跳过。此结果属于 `82ed325`，不替代本批资格。
 
@@ -25,6 +25,22 @@
 ### 内部声明补充验收
 
 完整清点补入15个源内声明，旧180个集成记录及原身份保留。真实编辑助手8断言经双前端/双模式执行32次；语义门扩至481条命令，执行器门扩至160条命令，本机 verify 42/42、fix 84/84通过。新增双流超限与快照原始证据已由独立读取器重放，并绑定同一 Full 与新的最终环境证明。Windows 路径适配涉及输入身份的 runtime、semantic、P0 三门已重新执行、打包和复核，本机当前八门共3039条命令；最终组合三步全部 exit 0。[逐声明范围及本机身份](retire104-internal-contracts.md)。5783 的 Linux/macOS CI 八门分别复核3039/2927条命令；Windows PDB reader 修正后的三平台资格另行验收，不计入902版本已执行的范围。
+
+### Windows 冷后端与作业预算补充
+
+实际失败发生在 `stage1-T-D1-debug-build`：前端检查及7,217字节C导出成功，原生二进制尚未生成，程序运行尚未开始。独立空Zig缓存下该后端调用在120.016秒超时，退出124；两路输出为空，Win32 Job清理后活动子进程为0。原T-D1、manifest、baseline及Rust run-pass判据保持原字节。[原始诊断与定向控制](../compiler/validation/retire104-windows-build-budget-48619979362.json)。
+
+| 修正范围 | 当前预算与保持的判据 |
+| --- | --- |
+| Windows 原生后端构建 | 规格、执行器、运行时、普通P0、语义五门统一最低300秒；目标、文件系统、模块门既有300秒保持 |
+| 规格 `verify` 的父命令 | Windows外层聚合预算300秒；产品内部 `build_timeout_ms=120000` 及运行期限原样校验 |
+| Windows Core 作业 | 90→180分钟；官方注释确认旧作业超时，原取消结果保留 |
+| Windows Full 作业 | 240→360分钟，覆盖全部原门禁及归档；属于执行预算，实际资格仍待新CI |
+| macOS Core | 官方报告hosted arm64容量不足；保留现有平台、分层与并发策略 |
+
+117项合同控制为116通过、1项真Win32 Job因Linux主机跳过；读取器改为显式使用回执平台后，直接相关62项全部通过。实际旧超时的原始command.json固定为负控；派生预算300、伪造退出0或隐藏超时仍被完成性/进程树检查拒绝。CI原有路由控制24/24通过，18种平台/层级组合确认启用步骤不变。[作业预算及官方取消注释](../compiler/validation/retire104-ci-budgets-2026-12-11.json)。
+
+Windows两应用实际归档已复核CSV411、依赖索引321次原生执行、778条命令和12次缓存构建；Debug PDB及Miss→Hit→Miss通过。但该失败Full缺最终环境证明，完整读取器仍拒绝，单独记录为 [组件证据](../compiler/validation/retire104-windows-data-component-48619979362.json)，`formal:false`，不赋予Windows Full资格。编译器、运行时、C种子、冻结语料与oracle未改动；种子一致性检查通过。
 
 ## 默认链路
 

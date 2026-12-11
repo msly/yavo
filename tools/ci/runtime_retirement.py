@@ -309,7 +309,7 @@ def produce(args):
             env = SAN_ENV if mode == "asan-ubsan" else BASE_ENV
             compiler = gcc if mode == "asan-ubsan" else zig
             command, _, _ = execute(compile_arguments(compiler, c_file, binary, inputs, mode),
-                                    work / "builds" / key, work, environment, env, 180)
+                                    work / "builds" / key, work, environment, env, support.backend_build_timeout(sys.platform, 180))
             build = {"id": key, "program": program["id"], "frontend": frontend, "mode": mode, "command": command}
             report["builds"].append(build)
             require(csv_sanitize.completed(command) and binary.is_file(), "build " + key)
