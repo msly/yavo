@@ -1,8 +1,20 @@
 # Small Yavo / C performance suite v1
 
 This is a four-case implementation pilot, not the frozen formal v1 performance gate.
-The manifest, algorithms, input sizes, two warmups and seven measured samples are
-fixed before timing. The Yavo compiler's safety checks remain enabled.
+The runtime comparison fixes the algorithms, input sizes, two warmups and seven
+measured samples before timing. The Yavo compiler's safety checks remain enabled.
+
+## Source-free compiler baseline (2026-12-13)
+
+After one Zig warmup per case and mode, with the Yavo output cache disabled, all 56 edited
+builds finished within 200 ms on the Linux x86-64 test runner. With fresh
+Zig roots all eight case/mode medians exceeded 200 ms. The dedicated PCH
+experiment compares backend invocations only. The production driver uses
+the ordinary header.
+
+See [the measurements and offline replay](../../docs/perf106-linux.md)
+and [the raw evidence index](../../compiler/validation/perf106-linux-2026-12-13.json).
+The earlier PCH driver and stage0 commands below describe historical runs.
 
 ## Edited-source build latency: runtime PCH pilot (2026-11-22)
 

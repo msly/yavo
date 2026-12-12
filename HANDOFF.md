@@ -1,4 +1,10 @@
-# Yavo 交接文档（2026-12-12，阶段 B 第 47 批）
+# Yavo 交接文档（2026-12-13，阶段 B 第 48 批）
+
+**去 Rust 后的 Linux 编译基线已复核。** 固定主线 `44c4334`，四个小程序预热 Zig 后编辑再编译，Debug P50 93.50–98.87 ms，Release 149.05–161.34 ms，56 次均低于 200 ms。空 Zig 缓存时 8 组 P50 均超标。单独的空 C 预热实验证实，首次构建的大部分开销能跨项目复用。优先验证开发机与 CI 上 Zig 全局缓存的持久复用。生产驱动及常规 CI 保持原样。
+
+[第 48 批测量与复算方法](docs/perf106-linux.md) · [原始记录汇总](compiler/validation/perf106-linux-2026-12-13.json) · [离线复算包](compiler/validation/perf106-replay-2026-12-13.json)
+
+## 第 47 批 · 三平台去 Rust 验收（2026-12-12）
 
 **生产构建和自动验收已完成去 Rust 迁移。** [实现 `f396270` 的 CI](https://github.com/msly/yavo/actions/runs/48954863314) 首次运行 10/10 成功，Linux x86-64、macOS arm64、Windows x86-64 各通过 Native Core 和 Source-free Full。每个平台的 2,241 项冻结用例、14 项自举与身份检查、8 个退役合同门全部通过。Windows 304 个 UTF-16 单位的缓存路径通过真实命中、损坏恢复、模块修改和 Debug PDB 校验。
 
