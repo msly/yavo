@@ -20,6 +20,25 @@ PATH from which any directory containing `cargo`, `rustc` or `rustup` was remove
 
 `python3 tools/seed/seed.py check` is the fast gate (hashes only, no build).
 
+## Optional host runtime warmup
+
+Zig normally reuses its global cache across builds. To pay the first-use cost
+while preparing a fresh workstation, run these commands from the repository root.
+
+```sh
+python3 tools/seed/seed.py install-zig
+python3 tools/seed/warm_zig.py
+```
+
+Use `--mode debug` or `--mode release` to prepare a single mode. On Windows,
+use `python` if that is the installed interpreter. The command compiles and
+runs a temporary empty C program with the pinned Zig. It keeps the default
+global directory or the caller's `ZIG_GLOBAL_CACHE_DIR` and discards the local
+cache and executable. Keep the same global directory for later builds.
+Normal builds require no warmup command. Running it before every build adds
+work. The [Native Core snapshot policy](../../docs/zig107-runtime.md) is
+separate from Yavo's opt-in same-output cache.
+
 ## Emission protocol
 
 The generated C embeds source paths exactly as passed on the command line. The seed is
@@ -29,7 +48,7 @@ different (equally valid) C file and will not match the seed.
 
 Since phase B batch 28, `selfhost/bootstrap.py` also starts from this seed: it builds the seed
 compiler with the pinned Zig and uses it to compile stage1. Since batch 32, daily Core
-validation also runs without Rust. Full and the explicit reference jobs retain stage0. The current sources may therefore use a feature only after a seed that
+validation also runs without Rust. Production Full also runs from the C seed. Only the manual historical comparison uses stage0. The current sources may therefore use a feature only after a seed that
 implements it has been committed. When a runtime-header change stops the old seed from building,
 start from an existing compiler with `seed.py update --from-compiler PATH` (and
 `bootstrap.py --seed-compiler PATH`).

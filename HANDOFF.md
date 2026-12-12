@@ -1,4 +1,10 @@
-# Yavo 交接文档（2026-12-13，阶段 B 第 48 批）
+# Yavo 交接文档（2026-12-13，阶段 B 第 49 批）
+
+**仅 Linux 和 macOS 的 Native Core 启用 Zig 跨机器缓存。** 五台执行机共 30 对构建、260 项输出、5 次损坏恢复通过。计入恢复步骤后，顺序编译一个小程序的 Release 和 Debug，Linux 估计净省 11.0–17.6 秒、macOS 13.6 秒。两台原生目标相同的 Windows 机器表现相反，其中一台 Release 三轮均变慢，P50 增加 40.65 秒。Windows 保留作业内冷启动。新目标仍需首次制备。常规 CI 仅在 Native Core 的四个步骤使用该目录，只有推送到 `main` 时能发布新快照。合入前核对[候选 CI](https://github.com/msly/yavo/actions/runs/49011334288)，合入后另核查生产命中及完整作业耗时。
+
+[试验、使用和复算说明](docs/zig107-runtime.md) · [结果与计时](compiler/validation/zig107-runtime-2026-12-13.json) · [离线复算包](compiler/validation/zig107-replay-2026-12-13.json)
+
+## 第 48 批 · Linux 编译基线（2026-12-13）
 
 **去 Rust 后的 Linux 编译基线已复核。** 固定主线 `44c4334`，四个小程序预热 Zig 后编辑再编译，Debug P50 93.50–98.87 ms，Release 149.05–161.34 ms，56 次均低于 200 ms。空 Zig 缓存时 8 组 P50 均超标。单独的空 C 预热实验证实，首次构建的大部分开销能跨项目复用。优先验证开发机与 CI 上 Zig 全局缓存的持久复用。生产驱动及常规 CI 保持原样。
 
