@@ -1,7 +1,7 @@
-name: Yavo isolated compile baseline 106
+name: Yavo global Zig cache control 106
 on:
   push:
-    branches: [phase-b48-perf106]
+    branches: [phase-b48-warm106]
     paths:
       - '.github/workflows/perf106.yml'
       - 'benchmarks/small-c-v1/perf106/**'
@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        lane: [compiler, programs]
+        lane: [warm]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -36,7 +36,7 @@ jobs:
       - name: Measure ${{ matrix.lane }} sequentially
         env:
           YAVO_HOME: ${{ runner.temp }}/yavo-home
-        run: python3 -uB benchmarks/small-c-v1/perf106/measure.py "${{ matrix.lane }}"
+        run: python3 -uB benchmarks/small-c-v1/perf106/warm.py
       - name: Archive timings and controls
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
