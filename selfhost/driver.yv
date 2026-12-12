@@ -547,8 +547,64 @@ fn memoHashes(options: BuildOptions) -> String {
     return data
 }
 
+// CreateFileW without a long-path-aware manifest can reject a normal absolute
+// path at MAX_PATH, even when the cache directory and each component are valid.
+// Use the extended Win32 spelling only for memo I/O. The record name, key,
+// output stamp and content hashes are unchanged. Do not reinterpret relative,
+// device, or ambiguous DOS paths as verbatim names.
+pub fn memoAccessPath(path: str, windowsHost: bool) -> String {
+    if !windowsHost { return path.toString() }
+    var normalized = String{}
+    var start = 0
+    for i in 0..path.len() {
+        if path[i] == '/' {
+            normalized.push(path[start..i])
+            normalized.push("\\")
+            start = i + 1
+        }
+    }
+    normalized.push(path[start..path.len()])
+    // An explicitly extended path is already in the verbatim namespace; our
+    // joinPath separator is the only normalization needed for that spelling.
+    if normalized.startsWith("\\\\?\\") { return normalized }
+    // UTF-8 byte length is a conservative bound on UTF-16 code units.
+    if normalized.len() < 260 { return path.toString() }
+    var componentStart = 0
+    var drive = false
+    if normalized.len() >= 3 && normalized[1] == ':' && normalized[2] == '\\' {
+        let first = normalized[0]
+        drive = (first >= 'A' && first <= 'Z') || (first >= 'a' && first <= 'z')
+        if drive { componentStart = 3 }
+    }
+    if !drive {
+        if !normalized.startsWith("\\\\") || normalized.startsWith("\\\\.\\") {
+            return path.toString()
+        }
+        componentStart = 2
+    }
+    var components = 0
+    var i = componentStart
+    while i <= normalized.len() {
+        if i == normalized.len() || normalized[i] == '\\' {
+            if i == componentStart { return path.toString() }
+            let component = normalized[componentStart..i]
+            if component.endsWith(".") || component.endsWith(" ") { return path.toString() }
+            components += 1
+            componentStart = i + 1
+        } else if normalized[i] == ':' || normalized[i] == '?' || normalized[i] == '*' {
+            return path.toString()
+        }
+        i += 1
+    }
+    if drive { return support.join2("\\\\?\\", normalized) }
+    // UNC must contain both server and share, followed by a file name.
+    if components < 3 { return path.toString() }
+    return support.join2("\\\\?\\UNC\\", normalized[2..normalized.len()])
+}
+
 fn memoPath(root: str, key: str, stamps: str) -> String {
-    return joinPath(root, support.join5("selfhost-output-v1-", key, "-", digest.sha256(stamps), ".memo"))
+    let path = joinPath(root, support.join5("selfhost-output-v1-", key, "-", digest.sha256(stamps), ".memo"))
+    return memoAccessPath(path, windowsOutput(""))
 }
 
 fn memoHit(options: BuildOptions, root: str, key: str) -> bool {

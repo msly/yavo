@@ -946,6 +946,13 @@ regular output's identity and SHA-256 (and the native Windows Debug PDB).
 A valid hit preserves the existing executable and skips the C compiler.
 Missing, replaced or damaged output/records cause a real build. Records
 contain only hashes; no cached executable is copied or launched by the memo.
+On Windows, use an absolute private cache directory. For a memo path at or
+above the legacy MAX_PATH threshold the driver uses extended-length Win32
+path spelling for an unambiguous absolute drive or UNC path. The v1 record
+name, key, output stamp and validation hashes are unchanged. Relative paths
+and ambiguous DOS spellings (dot components or trailing dots/spaces) are not
+silently reinterpreted; cache publication remains best-effort. This change is
+specific to the memo record, not general long-path support for all build I/O.
 
 This is a private, single-host/single-writer output memo for a stable pinned
 toolchain/SDK, not a transferable binary cache. Use distinct cache directories

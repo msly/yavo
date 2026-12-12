@@ -226,6 +226,23 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
+      # Run the real long-path memo regression before the expensive fixture/app chain.
+      - name: Validate long cache paths with the rebuilt seed compiler
+        if: needs.plan.outputs.full_fixtures == 'true'
+        env:
+          YAVO_HOME: ${{ runner.temp }}/yavo-home
+        run: ${{ matrix.python }} tools/ci/cache_longpath.py --compiler build/seed/yavo${{ runner.os == 'Windows' && '.exe' || '' }} --output build/cache-longpath
+      - name: Preserve long cache path regression evidence
+        if: always() && needs.plan.outputs.full_fixtures == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: cache-longpath-${{ matrix.runner }}-${{ github.sha }}
+          path: |
+            build/cache-longpath/receipt.json
+            build/cache-longpath/evidence
+          if-no-files-found: warn
+          retention-days: 14
+
       - name: Run all semantic fixtures against frozen expectations
         if: needs.plan.outputs.full_fixtures == 'true'
         env:

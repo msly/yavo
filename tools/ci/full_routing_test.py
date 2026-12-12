@@ -246,6 +246,13 @@ def audit(workflow, manual=None):
                 continue
             after = isolation(seed, "full-fixtures")
             one(seed, script("execution_controls"))
+            longpath = one(seed, script("cache_longpath"), "--compiler build/seed/yavo", "--output build/cache-longpath")
+            require(one(seed, "tools/seed/seed.py build") < longpath <
+                    one(seed, "selfhost/bootstrap.py --tier full-fixtures"),
+                    "long-path memo regression must precede expensive Full")
+            require(artifact_contains(jobs["seed"], "build/cache-longpath/receipt.json", context)
+                    and artifact_contains(jobs["seed"], "build/cache-longpath/evidence/commands/path-vectors-run/stdout.bin", context),
+                    "long-path memo evidence not archived")
             require(artifact_contains(jobs["seed"], "compiler/target/ci/execution-controls/attempt-failed/stderr.bin", context),
                     "native executor failure output is not archived")
             if host == "Windows":
@@ -406,6 +413,15 @@ class FullRoutingTests(unittest.TestCase):
         candidate["global"] += "\n  push:\n"
         with self.assertRaisesRegex(ValueError, "manual-only"):
             audit(self.workflow, candidate)
+
+    def test_long_path_gate_cannot_be_skipped_or_run_after_full(self):
+        self.broken("seed", script("cache_longpath"),
+                    lambda step, _: step.update({"if": "false"}), "expected exactly one")
+        def move(step, steps):
+            steps.remove(step)
+            at = next(i for i, row in enumerate(steps) if "selfhost/bootstrap.py --tier full-fixtures" in row.get("run", ""))
+            steps.insert(at + 1, step)
+        self.broken("seed", script("cache_longpath"), move, "long-path memo regression must precede")
 
     def test_retirement_gates_cannot_be_skipped_or_unbound(self):
         for slug in ("spec-retirement", "semantic-retirement", "runtime-retirement", "target-retirement", "execution-retirement", "filesystem-retirement", "p0-native"):

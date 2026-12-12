@@ -19,7 +19,7 @@ RETIREMENT_GATE = ("tools/ci/*retirement*.py", "tools/ci/p0_native*", "tools/ci/
                    "tools/ci/p0_native_backend.c", "tools/sanitizers/oracle", "tools/ci/rust-retirement-coverage.json",
                    "tools/ci/execution_controls.py", "tools/ci/internal_unit_receipt*.py",
                    "tools/ci/selfhost_fix_snapshot*.py", "tools/ci/rust-retirement-originals",
-                   "tools/ci/runtime104_windows_path.json")
+                   "tools/ci/runtime104_windows_path.json", "tools/ci/cache_longpath.py")
 
 FIXTURE_GATE = (*RETIREMENT_GATE, ".github/workflows/ci.yml", "tools/ci/full_routing_test.py", "selfhost/bootstrap.py", "selfhost/tests/fullfixtures94",
                 "tools/ci/full_fixture_receipt.py", "tools/ci/selfhost_driver.py",
