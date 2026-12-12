@@ -55,10 +55,20 @@ def warm(zig, modes, environment):
             subprocess.run([output], env=env, cwd=work, check=True, timeout=30)
 
 
+def native_digest(zig):
+    # The locked Zig prints its detected triple, CPU model and enabled features
+    # in the native section of "targets". Hash bytes, independent of the text format.
+    targets = subprocess.check_output([zig, "targets"], timeout=30)
+    if not targets.strip():
+        raise seed.SeedError("Zig reported no targets")
+    return hashlib.sha256(targets).hexdigest()
+
+
 def identity(zig):
     return {
         "schema": SCHEMA,
         "host": seed.host_key(),
+        "native": native_digest(zig),
         "zig": seed.sha256_file(zig),
         "lock": seed.sha256_file(seed.LOCK),
         "recipe": seed.sha256_file(Path(__file__)),
@@ -185,7 +195,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--mode", choices=["both", *FLAGS], default="both")
     parser.add_argument("--ci", action="store_true", help=argparse.SUPPRESS)
+    parser.add_argument("--ci-key", action="store_true", help=argparse.SUPPRESS)
     args = parser.parse_args()
+    if args.ci_key:
+        digest = native_digest(toolchain())
+        with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
+            print(f"native={digest}", file=out)
+        return
     if args.ci:
         ci()
         return

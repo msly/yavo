@@ -25,13 +25,23 @@ outputs:
 runs:
   using: composite
   steps:
+    - name: Identify the native Zig target and CPU features
+      id: profile
+      if: env.ZIG_GLOBAL_CACHE_DIR == ''
+      shell: bash
+      run: |
+        if [[ "$RUNNER_OS" == Windows ]]; then
+          python -B tools/seed/warm_zig.py --ci-key
+        else
+          python3 -B tools/seed/warm_zig.py --ci-key
+        fi
     - name: Restore only the host toolchain runtime
       id: restore
       if: env.ZIG_GLOBAL_CACHE_DIR == ''
       uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
       with:
         path: ${{ runner.temp }}/yavo-zig-runtime-v1
-        key: yavo-zig-runtime-v1-${{ inputs.namespace }}-${{ inputs.platform }}-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('compiler/toolchain.lock', 'tools/seed/warm_zig.py') }}
+        key: yavo-zig-runtime-v1-${{ inputs.namespace }}-${{ inputs.platform }}-${{ runner.os }}-${{ runner.arch }}-${{ steps.profile.outputs.native }}-${{ hashFiles('compiler/toolchain.lock', 'tools/seed/warm_zig.py') }}
     - name: Validate the restored files or prepare an isolated runtime
       id: select
       shell: bash
