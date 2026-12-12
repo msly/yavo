@@ -7,8 +7,8 @@ permissions:
 env:
   PYTHONUTF8: '1'
 jobs:
-  linux_follow1:
-    runs-on: ubuntu-24.04
+  windows_follow1:
+    runs-on: windows-2025
     timeout-minutes: 28
     steps:
       - run: git config --global core.autocrlf false
@@ -24,16 +24,16 @@ jobs:
         env:
           YAVO_HOME: ${{ runner.temp }}/yavo-home
         run: |
-          python3 -B tools/ci/retirement_contract.py --check-source-tree
-          python3 -B tools/seed/seed.py check
-          python3 -B tools/seed/seed.py install-zig
+          python -B tools/ci/retirement_contract.py --check-source-tree
+          python -B tools/seed/seed.py check
+          python -B tools/seed/seed.py install-zig
       - name: consume runtime snapshot
         id: runtime
         uses: ./.github/actions/zig-runtime
         env:
           YAVO_HOME: ${{ runner.temp }}/yavo-home
         with:
-          platform: ubuntu-24.04
+          platform: windows-2025
           publish: 'true'
           namespace: host107
       - name: Validate transfer on a dedicated runner
@@ -43,17 +43,17 @@ jobs:
           TRIAL_DIR: ${{ steps.runtime.outputs.directory }}
           TRIAL_DIGEST: ${{ steps.runtime.outputs.digest }}
           TRIAL_PRODUCER: 'false'
-        run: python3 -uB tools/ci/zig107_trial.py
+        run: python -uB tools/ci/zig107_trial.py
       - name: Archive transfer evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: zig107-linux-follow1-${{ github.sha }}
+          name: zig107-windows-follow1-${{ github.sha }}
           path: build/zig107/report.json
           retention-days: 14
           if-no-files-found: warn
-  linux_follow2:
-    runs-on: ubuntu-24.04
+  windows_follow2:
+    runs-on: windows-2025
     timeout-minutes: 28
     steps:
       - run: git config --global core.autocrlf false
@@ -69,16 +69,16 @@ jobs:
         env:
           YAVO_HOME: ${{ runner.temp }}/yavo-home
         run: |
-          python3 -B tools/ci/retirement_contract.py --check-source-tree
-          python3 -B tools/seed/seed.py check
-          python3 -B tools/seed/seed.py install-zig
+          python -B tools/ci/retirement_contract.py --check-source-tree
+          python -B tools/seed/seed.py check
+          python -B tools/seed/seed.py install-zig
       - name: consume runtime snapshot
         id: runtime
         uses: ./.github/actions/zig-runtime
         env:
           YAVO_HOME: ${{ runner.temp }}/yavo-home
         with:
-          platform: ubuntu-24.04
+          platform: windows-2025
           publish: 'true'
           namespace: host107
       - name: Validate transfer on a dedicated runner
@@ -88,12 +88,12 @@ jobs:
           TRIAL_DIR: ${{ steps.runtime.outputs.directory }}
           TRIAL_DIGEST: ${{ steps.runtime.outputs.digest }}
           TRIAL_PRODUCER: 'false'
-        run: python3 -uB tools/ci/zig107_trial.py
+        run: python -uB tools/ci/zig107_trial.py
       - name: Archive transfer evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: zig107-linux-follow2-${{ github.sha }}
+          name: zig107-windows-follow2-${{ github.sha }}
           path: build/zig107/report.json
           retention-days: 14
           if-no-files-found: warn
