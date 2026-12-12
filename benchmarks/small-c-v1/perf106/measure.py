@@ -132,7 +132,7 @@ def build_matrix():
             for i in range(8):
                 r = record(
                     f"{name}-{mode}-memo-{i}",
-                    native(source, target, mode),
+                    native(source, target, mode, emit=d / f"memo-{mode}-{i}.c"),
                     environment=env2,
                     trace="hit" if i else "miss",
                     spec=dict(
@@ -144,6 +144,7 @@ def build_matrix():
                         generated=emit,
                     ),
                 )
+                assert identity(d / f"memo-{mode}-{i}.c") == emit
                 st = target.stat()
                 state = [
                     st.st_dev,
