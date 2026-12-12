@@ -1,0 +1,52 @@
+name: Zig host runtime cache
+description: Restore an empty-C Zig global cache before building any project input
+inputs:
+  platform:
+    description: Pinned runner image, for example ubuntu-24.04
+    required: true
+  publish:
+    description: Allow creation of a missing snapshot on a trusted push
+    required: false
+    default: 'false'
+  namespace:
+    description: Distinguish qualification trials from production
+    required: false
+    default: native
+outputs:
+  state:
+    description: restored, primed, explicit, cold or fallback
+    value: ${{ steps.select.outputs.state }}
+  directory:
+    description: Global cache directory for explicitly selected steps
+    value: ${{ steps.select.outputs.directory }}
+  digest:
+    description: SHA-256 of the verified snapshot inventory
+    value: ${{ steps.select.outputs.digest }}
+runs:
+  using: composite
+  steps:
+    - name: Restore only the host toolchain runtime
+      id: restore
+      if: env.ZIG_GLOBAL_CACHE_DIR == ''
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+      with:
+        path: ${{ runner.temp }}/yavo-zig-runtime-v1
+        key: yavo-zig-runtime-v1-${{ inputs.namespace }}-${{ inputs.platform }}-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('compiler/toolchain.lock', 'tools/seed/warm_zig.py') }}
+    - name: Validate the restored files or prepare an isolated runtime
+      id: select
+      shell: bash
+      env:
+        YAVO_ZIG_HIT: ${{ steps.restore.outputs.cache-hit }}
+        YAVO_ZIG_PUBLISH: ${{ inputs.publish == 'true' && github.event_name == 'push' }}
+      run: |
+        if [[ "$RUNNER_OS" == Windows ]]; then
+          python -B tools/seed/warm_zig.py --ci
+        else
+          python3 -B tools/seed/warm_zig.py --ci
+        fi
+    - name: Save immediately before project compilation
+      if: steps.select.outputs.state == 'primed' && inputs.publish == 'true' && github.event_name == 'push'
+      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+      with:
+        path: ${{ runner.temp }}/yavo-zig-runtime-v1
+        key: ${{ steps.restore.outputs.cache-primary-key }}
