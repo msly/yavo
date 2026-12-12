@@ -116,6 +116,8 @@ def main():
         out / "done.json",
         dict(
             status="passed",
+            job="warm",
+            records=len(list((out / "samples").glob("*.json"))),
             commit=os.environ["GITHUB_SHA"],
             run_id=os.environ["GITHUB_RUN_ID"],
             source=rev,

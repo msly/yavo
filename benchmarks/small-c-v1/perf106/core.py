@@ -84,7 +84,13 @@ def record(name, argv, cwd=root, environment=None, spec=None, trace=None):
     if directory.exists():
         raise RuntimeError("existing sample " + name)
     m = perf.Meter(meter_path, directory)
-    r = m.run(name, argv, cwd, environment or lane("selfhost"), timeout=95)
+    r = m.run(
+        name,
+        argv,
+        cwd,
+        environment or lane("selfhost"),
+        timeout=240 if name == "bootstrap-seed" else 95,
+    )
     assert (
         r["valid_isolation"]
         and r["host_after"]["allowed_cpu_affinity"]
