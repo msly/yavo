@@ -2,7 +2,7 @@ name: Yavo CI
 
 on:
   push:
-    branches: [main, phase-b43-system102, phase-b44-full103, phase-b45-retire104]
+    branches: [main, phase-b43-system102, phase-b44-full103, phase-b45-retire104, phase-b49-zig107]
     tags: ["v*"]
     paths:
       - '**'
@@ -152,6 +152,8 @@ jobs:
         run: python3 tools/sanitizers/p0_contract_test.py
       - name: Check source-free P0 export and evidence controls
         run: python3 tools/sanitizers/selfhost_p0_test.py
+      - name: Check native Zig cache isolation and recovery
+        run: python3 -B tools/seed/warm_zig_test.py
       - name: Check isolated performance measurement controls
         run: python3 tools/ci/paired_performance_test.py
       - id: plan
@@ -800,13 +802,24 @@ jobs:
         env:
           YAVO_HOME: ${{ runner.temp }}/yavo-home
         run: ${{ matrix.python }} tools/seed/seed.py install-zig
+      # Save only the empty-C runtime before any project build. Keep cold gates isolated.
+      - name: Restore verified native Zig runtime
+        id: zig_runtime
+        uses: ./.github/actions/zig-runtime
+        env:
+          YAVO_HOME: ${{ runner.temp }}/yavo-home
+        with:
+          platform: ${{ matrix.runner }}
+          publish: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
       - name: Build and validate the Yavo-written subset frontend
         env:
+          ZIG_GLOBAL_CACHE_DIR: ${{ steps.zig_runtime.outputs.directory }}
           YAVO_HOME: ${{ runner.temp }}/yavo-home
           YAVO_CACHE_DIR: ${{ runner.temp }}/yavo-cache
         run: ${{ matrix.python }} selfhost/bootstrap.py --tier core --baseline ${{ needs.plan.outputs.baseline }}
       - name: Validate starter-guide examples and ownership diagnostics on stage1 and stage2
         env:
+          ZIG_GLOBAL_CACHE_DIR: ${{ steps.zig_runtime.outputs.directory }}
           YAVO_HOME: ${{ runner.temp }}/yavo-home
           YAVO_CACHE_DIR: ${{ runner.temp }}/yavo-cache
         run: ${{ matrix.python }} tools/ci/agent_docs.py --bootstrap-output compiler/target/ci/selfhost
@@ -816,8 +829,12 @@ jobs:
           YAVO_CACHE_DIR: ${{ runner.temp }}/yavo-cache
         run: ${{ matrix.python }} tools/ci/subset_core.py --bootstrap-output compiler/target/ci/selfhost
       - name: Record self-compilation timing, memory and generated sizes
+        env:
+          ZIG_GLOBAL_CACHE_DIR: ${{ steps.zig_runtime.outputs.directory }}
         run: ${{ matrix.python }} tools/ci/selfhost_metrics.py --bootstrap-output compiler/target/ci/selfhost
       - name: Check owned Optional loop cleanup
+        env:
+          ZIG_GLOBAL_CACHE_DIR: ${{ steps.zig_runtime.outputs.directory }}
         run: ${{ matrix.python }} tools/ci/selfhost_patterns.py --bootstrap-output compiler/target/ci/selfhost --manifest selfhost/tests/options56/cases.json --case options56_while_let_owned_sources_and_exits --output compiler/target/ci/selfhost/options56-drop-timing
       - name: Validate ordinary selfhost build and run
         env:

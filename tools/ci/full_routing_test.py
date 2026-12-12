@@ -54,7 +54,8 @@ def parse_workflow(text):
             last = positions[k + 1] if k + 1 < len(positions) else len(block)
             raw = block[first:last]
             step = fields(["        " + raw[0][8:], *raw[1:]], 8)
-            step["artifact_paths"] = fields(raw[1:], 10).get("path", "")
+            step["options"] = fields(raw[1:], 10)
+            step["artifact_paths"] = step["options"].get("path", "")
             steps.append(step)
         jobs[name] = {"fields": fields(block[:positions[0]] if positions else block, 4),
                       "steps": steps, "raw": "\n".join(block)}
@@ -214,6 +215,36 @@ def audit_manual(workflow):
     return True
 
 
+def audit_zig_runtime(workflow):
+    """Keep the optional native runtime away from the clean-cache qualification lanes."""
+    action = "./.github/actions/zig-runtime"
+    keys = ("ZIG_GLOBAL_CACHE_DIR", "ZIG_LOCAL_CACHE_DIR")
+    for name, job in workflow["jobs"].items():
+        if name != "native":
+            require(action not in job["raw"] and not any(k in job["raw"] for k in keys),
+                    "native Zig cache escaped to " + name)
+    require(not any(k in workflow["global"] for k in keys), "global Zig override")
+    job = workflow["jobs"]["native"]
+    require(job["raw"].count(keys[0]) == 4 and keys[1] not in job["raw"], "unexpected Zig cache scope")
+    for host in ("Linux", "Windows", "macOS"):
+        steps = enabled(job, scenario("core", host))
+        uses = [i for i, step in enumerate(steps) if step.get("uses") == action]
+        require(len(uses) == 1, "missing verified runtime action")
+        pos = uses[0]
+        step = steps[pos]
+        require(step.get("id") == "zig_runtime" and step["options"].get("platform") == "${{ matrix.runner }}"
+                and step["options"].get("publish") == "${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}",
+                "runtime publication must be main-push only")
+        consumers = {one(steps, "selfhost/bootstrap.py", "--tier core"),
+                     one(steps, script("agent_docs")), one(steps, script("selfhost_metrics")),
+                     one(steps, script("selfhost_patterns"))}
+        require(one(steps, "tools/seed/seed.py install-zig") < pos < min(consumers),
+                "native Zig runtime must be selected after installation and before project builds")
+        observed = {i for i, item in enumerate(steps)
+                    if item["options"].get(keys[0]) == "${{ steps.zig_runtime.outputs.directory }}"}
+        require(observed == consumers, "unexpected Zig cache consumers")
+
+
 def audit(workflow, manual=None):
     jobs = workflow["jobs"]
     require({"seed", "native", "sanitizers"} <= jobs.keys(), "required CI jobs missing")
@@ -332,6 +363,7 @@ def audit(workflow, manual=None):
                 for slug in ("system-sanitize", "selfhost-sanitizers"):
                     require("--sanitizer-evidence " + slug in attestation, "Linux sanitizer evidence is not bound")
                 one(enabled(jobs["sanitizers"], context), "tools/sanitizers/selfhost_p0.py")
+    audit_zig_runtime(workflow)
     return True
 
 
@@ -339,6 +371,29 @@ class FullRoutingTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.workflow = parse_workflow((ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8"))
+
+    def test_zig_runtime_stays_out_of_full_and_only_publishes_on_main(self):
+        changed = copy.deepcopy(self.workflow)
+        changed["jobs"]["seed"]["raw"] += "\n          ZIG_GLOBAL_CACHE_DIR: /tmp/shared"
+        with self.assertRaisesRegex(ValueError, "escaped"):
+            audit_zig_runtime(changed)
+        changed = copy.deepcopy(self.workflow)
+        step = next(item for item in changed["jobs"]["native"]["steps"] if item.get("id") == "zig_runtime")
+        step["options"]["publish"] = "true"
+        with self.assertRaisesRegex(ValueError, "main-push"):
+            audit_zig_runtime(changed)
+
+    def test_zig_runtime_rejects_late_save_and_widened_scope(self):
+        changed = copy.deepcopy(self.workflow)
+        steps = changed["jobs"]["native"]["steps"]
+        step = next(item for item in steps if item.get("id") == "zig_runtime")
+        steps.remove(step)
+        steps.append(step)
+        with self.assertRaisesRegex(ValueError, "before project"):
+            audit_zig_runtime(changed)
+        self.broken("native", "tools/ci/selfhost_driver.py",
+                    lambda step, _: step["options"].update(ZIG_GLOBAL_CACHE_DIR="${{ steps.zig_runtime.outputs.directory }}"),
+                    "unexpected Zig cache consumers")
 
     def test_windows_only_controls_cannot_run_on_posix_or_disappear(self):
         for condition in ("needs.plan.outputs.full_fixtures == 'true'", "false"):
