@@ -225,24 +225,32 @@ def audit_zig_runtime(workflow):
                     "native Zig cache escaped to " + name)
     require(not any(k in workflow["global"] for k in keys), "global Zig override")
     job = workflow["jobs"]["native"]
-    require(job["raw"].count(keys[0]) == 4 and keys[1] not in job["raw"], "unexpected Zig cache scope")
+    require(job["raw"].count(keys[0] + ":") == 4 and keys[1] not in job["raw"], "unexpected Zig cache scope")
+    directory = ("${{ steps.zig_runtime.outputs.directory || env.ZIG_GLOBAL_CACHE_DIR || "
+                 "format('{0}/yavo-zig-cold', runner.temp) }}")
     for host in ("Linux", "Windows", "macOS"):
         steps = enabled(job, scenario("core", host))
+        for tier in ("full-fixtures", "full-applications", "full"):
+            active = enabled(job, scenario(tier, host))
+            require([item for item in active if item.get("uses") == action] ==
+                    [item for item in steps if item.get("uses") == action], "tier-specific Zig runtime override")
         uses = [i for i, step in enumerate(steps) if step.get("uses") == action]
+        consumers = {one(steps, "selfhost/bootstrap.py", "--tier core"),
+                     one(steps, script("agent_docs")), one(steps, script("selfhost_metrics")),
+                     one(steps, script("selfhost_patterns"))}
+        observed = {i: item["options"][keys[0]] for i, item in enumerate(steps) if keys[0] in item["options"]}
+        require(observed == {i: directory for i in consumers}, "unexpected Zig cache consumers")
+        if host == "Windows":
+            require(not uses, "Windows must not restore or publish cross-run Zig caches")
+            continue
         require(len(uses) == 1, "missing verified runtime action")
         pos = uses[0]
         step = steps[pos]
         require(step.get("id") == "zig_runtime" and step["options"].get("platform") == "${{ matrix.runner }}"
                 and step["options"].get("publish") == "${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}",
                 "runtime publication must be main-push only")
-        consumers = {one(steps, "selfhost/bootstrap.py", "--tier core"),
-                     one(steps, script("agent_docs")), one(steps, script("selfhost_metrics")),
-                     one(steps, script("selfhost_patterns"))}
         require(one(steps, "tools/seed/seed.py install-zig") < pos < min(consumers),
                 "native Zig runtime must be selected after installation and before project builds")
-        observed = {i for i, item in enumerate(steps)
-                    if item["options"].get(keys[0]) == "${{ steps.zig_runtime.outputs.directory }}"}
-        require(observed == consumers, "unexpected Zig cache consumers")
 
 
 def audit(workflow, manual=None):
@@ -382,6 +390,16 @@ class FullRoutingTests(unittest.TestCase):
         step["options"]["publish"] = "true"
         with self.assertRaisesRegex(ValueError, "main-push"):
             audit_zig_runtime(changed)
+
+    def test_windows_must_keep_cold_zig_directory(self):
+        changed = copy.deepcopy(self.workflow)
+        step = next(item for item in changed["jobs"]["native"]["steps"] if item.get("id") == "zig_runtime")
+        step.pop("if")
+        with self.assertRaisesRegex(ValueError, "Windows must not restore"):
+            audit_zig_runtime(changed)
+        self.broken("native", "selfhost/bootstrap.py",
+                    lambda step, _: step["options"].update(ZIG_GLOBAL_CACHE_DIR="${{ steps.zig_runtime.outputs.directory }}"),
+                    "unexpected Zig cache consumers")
 
     def test_zig_runtime_rejects_late_save_and_widened_scope(self):
         changed = copy.deepcopy(self.workflow)

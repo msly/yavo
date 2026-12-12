@@ -802,9 +802,11 @@ jobs:
         env:
           YAVO_HOME: ${{ runner.temp }}/yavo-home
         run: ${{ matrix.python }} tools/seed/seed.py install-zig
-      # Save only the empty-C runtime before any project build. Keep cold gates isolated.
+      # Cross-run reuse regressed Release builds on a matching Windows host.
+      # Keep a job-local cold directory there unless the caller supplied one.
       - name: Restore verified native Zig runtime
         id: zig_runtime
+        if: runner.os == 'Linux' || runner.os == 'macOS'
         uses: ./.github/actions/zig-runtime
         env:
           YAVO_HOME: ${{ runner.temp }}/yavo-home
@@ -813,13 +815,13 @@ jobs:
           publish: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
       - name: Build and validate the Yavo-written subset frontend
         env:
-          ZIG_GLOBAL_CACHE_DIR: ${{ steps.zig_runtime.outputs.directory }}
+          ZIG_GLOBAL_CACHE_DIR: ${{ steps.zig_runtime.outputs.directory || env.ZIG_GLOBAL_CACHE_DIR || format('{0}/yavo-zig-cold', runner.temp) }}
           YAVO_HOME: ${{ runner.temp }}/yavo-home
           YAVO_CACHE_DIR: ${{ runner.temp }}/yavo-cache
         run: ${{ matrix.python }} selfhost/bootstrap.py --tier core --baseline ${{ needs.plan.outputs.baseline }}
       - name: Validate starter-guide examples and ownership diagnostics on stage1 and stage2
         env:
-          ZIG_GLOBAL_CACHE_DIR: ${{ steps.zig_runtime.outputs.directory }}
+          ZIG_GLOBAL_CACHE_DIR: ${{ steps.zig_runtime.outputs.directory || env.ZIG_GLOBAL_CACHE_DIR || format('{0}/yavo-zig-cold', runner.temp) }}
           YAVO_HOME: ${{ runner.temp }}/yavo-home
           YAVO_CACHE_DIR: ${{ runner.temp }}/yavo-cache
         run: ${{ matrix.python }} tools/ci/agent_docs.py --bootstrap-output compiler/target/ci/selfhost
@@ -830,11 +832,11 @@ jobs:
         run: ${{ matrix.python }} tools/ci/subset_core.py --bootstrap-output compiler/target/ci/selfhost
       - name: Record self-compilation timing, memory and generated sizes
         env:
-          ZIG_GLOBAL_CACHE_DIR: ${{ steps.zig_runtime.outputs.directory }}
+          ZIG_GLOBAL_CACHE_DIR: ${{ steps.zig_runtime.outputs.directory || env.ZIG_GLOBAL_CACHE_DIR || format('{0}/yavo-zig-cold', runner.temp) }}
         run: ${{ matrix.python }} tools/ci/selfhost_metrics.py --bootstrap-output compiler/target/ci/selfhost
       - name: Check owned Optional loop cleanup
         env:
-          ZIG_GLOBAL_CACHE_DIR: ${{ steps.zig_runtime.outputs.directory }}
+          ZIG_GLOBAL_CACHE_DIR: ${{ steps.zig_runtime.outputs.directory || env.ZIG_GLOBAL_CACHE_DIR || format('{0}/yavo-zig-cold', runner.temp) }}
         run: ${{ matrix.python }} tools/ci/selfhost_patterns.py --bootstrap-output compiler/target/ci/selfhost --manifest selfhost/tests/options56/cases.json --case options56_while_let_owned_sources_and_exits --output compiler/target/ci/selfhost/options56-drop-timing
       - name: Validate ordinary selfhost build and run
         env:
