@@ -1,6 +1,6 @@
 # Yavo 自举路线与实用验收
 
-2026-12-10 · 阶段 B 第 45 批 `retire104`：生产编译器、Core、完整语义、七应用和独立产品合同均已有无 Rust 实现。当前原稿分类 622/622 保持一致；394 份历史接受稿全部由自举编译器接受。最新 CI 与归档资格见 [退役交付记录](rust-retirement104.md)，历史批次中的 1/8、181/394 和“Rust 仍是主入口”保留为当时的状态。
+2026-12-12 · 阶段 B 第 47 批完成生产链去 Rust 验收。`f396270` 的[三平台 CI](https://github.com/msly/yavo/actions/runs/48954863314) 10 项作业全部通过，包含 Core、Full、七个应用、独立 CLI 与 Linux 插桩。[交付索引](../compiler/validation/retire104-delivery-2026-12-12.json)记录 40 份归档的复核范围。[原始语料](../compiler/validation/cache105-longpath-preflight-2026-12-12.json)的 622 份接受与拒绝分类保持一致，394 份历史接受稿均由自举编译器接受。
 
 ## 当前构建链
 

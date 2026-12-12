@@ -32,7 +32,7 @@ The public Full command builds from the committed C seed. The [Source-free Full 
 
 Live Rust differential testing is available only through [the manual historical workflow](.github/workflows/rust-reference.yml). It checks out the immutable historical compiler into a separate directory and verifies its archived file hashes. A local live comparison requires **both** `--live-reference` and `--stage0 PATH`; production Full accepts neither an implicit Rust compiler nor an unqualified seed compiler.
 
-[Current retirement status and contract coverage](docs/rust-retirement104.md) distinguish implementation, local qualification, native CI and archive review. The previous completed Full baseline is [full103](compiler/validation/full103-delivery-2026-12-10.json). Historical experiment programs and Rust benchmark comparators remain as data/reference workloads; they do not enter production compiler builds.
+Linux x86-64, macOS arm64 and Windows x86-64 passed [Native Core and Source-free Full](https://github.com/msly/yavo/actions/runs/48954863314) on `f396270`. The [delivery index](compiler/validation/retire104-delivery-2026-12-12.json) records all 10 jobs and the review of 40 CI archives. [Contract coverage and earlier failures](docs/rust-retirement104.md) document which historical checks were migrated and which require the manual workflow. Rust benchmark comparators and historical experiment programs remain available as reference material.
 
 ## Implemented surface
 

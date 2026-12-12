@@ -1,0 +1,816 @@
+{
+  "schema": "yavo-retire104-public-archive-audit/1",
+  "status": "passed",
+  "head_sha": "f3962708583a66804d3e05dc5028990016021472",
+  "run_id": 48954863314,
+  "platform": "windows-2025",
+  "bootstrap_receipt_sha256": "700e9e4fdf6d17734092edaa282a93724f8a672514db33fb757fa202de89a9e6",
+  "audited_at_utc": "2026-12-12T15:47:42.499633+00:00",
+  "audit_code": {
+    "build/retire104/public-artifact-audit.py": "d85281f60ecc57a6bcfa60ac2ac6f62d864e3f679ff3c08e70eea4a49dda2998",
+    "build/full103-current-full-audit/audit.py": "bd977225f5ba61dcfe2c2d7dfd91b689adfa80101b72704ada98e76ee01efab0",
+    "build/full103-current-full-audit/frozen_archive.py": "bd202eb404f8df92f20dea000d51ad9b26bb92352332d4914b818dabeee47585"
+  },
+  "official_zip_audits": [
+    {
+      "id": 16617348970,
+      "name": "full-fixtures-windows-2025-f3962708583a66804d3e05dc5028990016021472",
+      "digest": "sha256:89a3af171a735ede5bacfafe062e08bfab9ee18c2a581c8adb4f1cd3ab5003b0",
+      "size_in_bytes": 1117688650,
+      "files": 58461,
+      "payload_bytes": 4033274690,
+      "member_index_sha256": "8970f5851379f3d44fb3e2c5a170f230dee37b84f5d3012eb9b1852b6fa1bf6d",
+      "zip_crc_checked": true
+    },
+    {
+      "id": 16617269309,
+      "name": "rust-retirement-windows-2025-f3962708583a66804d3e05dc5028990016021472",
+      "digest": "sha256:3c1f39e3c7f2d6fbec63235904be1863d18bc1616a7b2fb4acbf642117b494d8",
+      "size_in_bytes": 329159444,
+      "files": 26,
+      "payload_bytes": 330547467,
+      "member_index_sha256": "fffd0dc6d2a8935b4f7b9b4e1984c855b5091d6324485c0e079304e43a8032e1",
+      "zip_crc_checked": true
+    }
+  ],
+  "official_metadata": {
+    "run": {
+      "path": "/data1/workspace/github/workspace/yavo/build/retire104/public-ci-48954863314/windows-2025/official-run-7e7532dd0bcc510e17f08f744077eea80d6cfdcb87ce24c9e391cf1b296399a4.json",
+      "sha256": "7e7532dd0bcc510e17f08f744077eea80d6cfdcb87ce24c9e391cf1b296399a4",
+      "bytes": 10962,
+      "public_url": "https://api.github.com/repos/msly/yavo/actions/runs/48954863314"
+    },
+    "artifacts": {
+      "path": "/data1/workspace/github/workspace/yavo/build/retire104/public-ci-48954863314/windows-2025/official-artifacts-bc8e8841355018cb505fa49d2495ab6dbfdc513882ce3a4208de648211308286.json",
+      "sha256": "bc8e8841355018cb505fa49d2495ab6dbfdc513882ce3a4208de648211308286",
+      "bytes": 29148,
+      "public_url": "https://api.github.com/repos/msly/yavo/actions/runs/48954863314/artifacts?per_page=100"
+    }
+  },
+  "full_fixtures": {
+    "verified": true,
+    "problems": [],
+    "issue_count": 0,
+    "full_fixtures": {
+      "platform": "windows-2025",
+      "bootstrap_sha256": "700e9e4fdf6d17734092edaa282a93724f8a672514db33fb757fa202de89a9e6",
+      "mode": "frozen-fixtures",
+      "tier": "full-fixtures",
+      "cases": 2241,
+      "by_kind": {
+        "run": 887,
+        "panic": 73,
+        "reject": 1166,
+        "unsupported": 25,
+        "shared_unsupported": 90
+      },
+      "checks": {
+        "embedded_runtime_freshness": "passed",
+        "locked_zig": "passed",
+        "seed_compiler": "passed",
+        "build_yavo_frontend": "passed",
+        "self_compilation_fixed_point": "passed",
+        "stage3_binary_reproduces_stage2": "passed",
+        "lexer_units": "passed",
+        "lexer_units_selfhost": "passed",
+        "input_output_guard": "passed",
+        "existing_output_guard": "passed",
+        "dot_alias_output_guard": "passed",
+        "hardlink_output_guard": "passed",
+        "symlink_output_guard": "passed",
+        "inputs_unchanged_during_run": "passed"
+      },
+      "stage1_binary": "f70e4d8715a0863802503bc732fdad309b8aa5bd5609654bc811250af9fd79ff",
+      "stage2_binary": "f70e4d8715a0863802503bc732fdad309b8aa5bd5609654bc811250af9fd79ff",
+      "stage3_binary": "f70e4d8715a0863802503bc732fdad309b8aa5bd5609654bc811250af9fd79ff",
+      "stage2_c": {
+        "bytes": 3724603,
+        "sha256": "cb48ffb56046db169efb7ee540ac55bcd297baf55746a9cd363589d50026115e"
+      },
+      "stage3_c": {
+        "bytes": 3724603,
+        "sha256": "cb48ffb56046db169efb7ee540ac55bcd297baf55746a9cd363589d50026115e"
+      },
+      "committed_seed_sha256": "ccd5f05b3b5aa76afc4c170c7971492aa1b504907471b035bbc1a9de669fddd5",
+      "manifest_sha256": "43eb3d68d858d253c5cc8dfa68f2c5157f4537f8787e785c8020d88805eb0992",
+      "source_index_sha256": "10f6ba3734297ca02277bc02d4c0f0159bf04a70617489f21611714ce047d54e",
+      "generated_c_index_sha256": "54a41fa95809f0b8116e490363ce711e0521ba9747b82bfec85d221b63f289df",
+      "binary_index_sha256": "cca5e27402b5a4c865c03893861a43add883701d01535fbf6e4c707e4c4c7f4c",
+      "diagnostic_bytes_index_sha256": "efe2abc0259d702b575228acefa58f72b33704807ab57d719a72b6d936a9aa1a",
+      "counts": {
+        "frontend_checks": 4482,
+        "rejected_exports": 5124,
+        "accepted_exports": 2880,
+        "native_executions": 1920
+      },
+      "before": {
+        "stage0_source_tree_present": false,
+        "command_lookup": {
+          "cargo": null,
+          "rustc": null,
+          "rustup": null,
+          "yavo": null
+        },
+        "stage0_paths_checked": [
+          "compiler\\target\\debug\\yavo",
+          "compiler\\target\\debug\\yavo.exe",
+          "compiler\\target\\release\\yavo",
+          "compiler\\target\\release\\yavo.exe"
+        ],
+        "phase": "before",
+        "host": "AMD64",
+        "platform": "win32"
+      },
+      "after": {
+        "stage0_source_tree_present": false,
+        "command_lookup": {
+          "cargo": null,
+          "rustc": null,
+          "rustup": null,
+          "yavo": null
+        },
+        "stage0_paths_checked": [
+          "compiler\\target\\debug\\yavo",
+          "compiler\\target\\debug\\yavo.exe",
+          "compiler\\target\\release\\yavo",
+          "compiler\\target\\release\\yavo.exe"
+        ],
+        "validation_tier": "full-fixtures",
+        "reference_mode": "frozen-fixtures",
+        "receipt_sha256": "700e9e4fdf6d17734092edaa282a93724f8a672514db33fb757fa202de89a9e6",
+        "case_ids_sha256": "bccb6dbde1f75c095a51e4ea8ed08d0ea466ae0b1fc791fade601009eb754aa3",
+        "cases_passed": 2241,
+        "cases_total": 2241,
+        "checks_passed": 14,
+        "full_fixtures_verification_sha256": "4563015aa34f0fca497e2a82cbb215ef7f73acd484c53d5babbc7b4eebe92fa8",
+        "digest_receipt_sha256": "1eea5e16369602580c588d4504db0d6dea94194b12167452495c6664b6d64a07",
+        "digest_vector_receipt_sha256": "6613c07d96b79d02068816f22e338d3364fff42d634cf53a0e714ba845c841b7",
+        "digest_vector_executions": 184,
+        "errors_receipt_sha256": "cd9563cef3ab4675c34ecc6b21350ec19947e71fc854dd3cf39a802435915ae8",
+        "errors_verification_sha256": "789bd9b6d2a65e618503cf6135a21179b08319d1d7e35aac88f388412f6167a1",
+        "errors_archive_sha256": "a1559ce6f0e6bb4799ec8635c62aa5dd8300227a88deec5a10cc915962b6384e",
+        "errors_native_executions": 200,
+        "errors_sanitizer_executions": 0,
+        "cache_receipt_sha256": "8ac18d3efffa4e029d77a9e594a147675bf0cf15f2d075467ee52ddafaf31399",
+        "cache_builds": 24,
+        "cache_controls": 32,
+        "application_receipt_sha256": "3bd1dfad71291cf14e7829ddb0578fb080ed7a3942190147052655465b03b567",
+        "application_verification_sha256": "0ebe6d3abcfc8e47ae0946045e648daad678e61a7993b15e20c8ce02670e4213",
+        "test_summary_receipt_sha256": "9a17c292481c72d64f624ede7cae1f1f271f3c3240ef70f9ccac68c83a86f451",
+        "test_summary_verification_sha256": "1ff18a64bd4c888a6d5561fe16ed342863c9ae210aa896065356ff7ed05bbeca",
+        "test_summary_archive_sha256": "b30ef37232e58a1a312d36a6edfb8ff58d20d25bc125d3327907e2020cdf9356",
+        "independent_data_cli": {
+          "csv-check": {
+            "receipt_sha256": "1bd075d90d4e58e47add855df1d6811b5613a5c99c179e2b668f410d9e58f904",
+            "verification_sha256": "bd4b6fe46f096622371d1cdc0824fb3cdf6e65b1acc46bdd8b4bd6f35e2075ba",
+            "archive_sha256": "e2abeaf467bc12c4715ba5fe37962ae15837541c9b36dabe34cc77525d7d9f7b",
+            "native_executions": 411,
+            "sanitizer_executions": 0,
+            "cache_builds": 6
+          },
+          "dep-index": {
+            "receipt_sha256": "e430748d95eba96fef9bcfa333c391a69b23ae9678f9ed5bcd2c805cf7ba70db",
+            "verification_sha256": "9198b6168c9152a9578696a77a2f3b8794dd8b891647e62820f7fea3524a2a87",
+            "archive_sha256": "88fb3f3c7131f1e8e0baf845db24777a47c832769fcfab2e275ed2d8a07b3ce4",
+            "native_executions": 321,
+            "sanitizer_executions": 0,
+            "cache_builds": 6
+          }
+        },
+        "retired_product_contracts": {
+          "spec-retirement": {
+            "receipt_sha256": "6eaa15da83065575fed8c64f532442492d0606c68fd6c01a589ded53d75a993e",
+            "verification_sha256": "2a16b6c00daca4b5390a34fed17276cb75e55d130263c0f6e3ca018567aa3630",
+            "archive_sha256": "bbe1fa3ce2af1413ab537e2636426ddffe37203510857a04a3799ec4ead28240",
+            "bootstrap_receipt_sha256": "700e9e4fdf6d17734092edaa282a93724f8a672514db33fb757fa202de89a9e6",
+            "verification_schema": "yavo-spec-retirement-verification/1"
+          },
+          "semantic-retirement": {
+            "receipt_sha256": "50f90ca3340befdd4d3b3a8b3f2ca8ca6f1fe72dacbe4bc36552fe340353aa57",
+            "verification_sha256": "77fb4c71e790da8025673127858b0dd6de8914e645b8598cff8f77bf356b3f66",
+            "archive_sha256": "b9e22116f5be53264137f0da4ee7af72aadbeeed785f5859705f99b061bdc5fd",
+            "bootstrap_receipt_sha256": "700e9e4fdf6d17734092edaa282a93724f8a672514db33fb757fa202de89a9e6",
+            "verification_schema": "yavo-semantic-retirement-verification/1"
+          },
+          "runtime-retirement": {
+            "receipt_sha256": "f2635bf20374f366ed079f7001419d69b21232b9d06b3f3dea6c03866f2759be",
+            "verification_sha256": "fe576ee3db7addbef48dc66bbe56a843e901214b2b1848911169d2f50b57497d",
+            "archive_sha256": "259f39795c8cf3b34e9357825596500666406c0f6b5c06c50fb08cdb7517c7bc",
+            "bootstrap_receipt_sha256": "700e9e4fdf6d17734092edaa282a93724f8a672514db33fb757fa202de89a9e6",
+            "verification_schema": "yavo-runtime-retirement-verification/1"
+          },
+          "target-retirement": {
+            "receipt_sha256": "55a338adcc5f0480bb52c0f2568bec90013dd4a1e41a5fcd4cbb30a96b765081",
+            "verification_sha256": "b58788720993e4195d10138001d29973c529bf8cc1f16a273bbd3544bab5d734",
+            "archive_sha256": "25ac810ffd47ba2bf5aea5d41b414f595ccf47e584f8081aadfa92e27d8c7805",
+            "bootstrap_receipt_sha256": "700e9e4fdf6d17734092edaa282a93724f8a672514db33fb757fa202de89a9e6",
+            "verification_schema": "yavo-target-retirement-verification/1"
+          },
+          "execution-retirement": {
+            "receipt_sha256": "d43601e42c936a095d4b9b5220c80f9a72a46bec80a40b6436d5002e0fb011ab",
+            "verification_sha256": "94dfe3fe8611f2eba1f8cfb0ee37bf1f2ccb905a308009e430afc2fffcbb93de",
+            "archive_sha256": "cbd30b8dc3622420a1a6ddf64466911aef7fad42782e8299e2c9d65b073b1f91",
+            "bootstrap_receipt_sha256": "700e9e4fdf6d17734092edaa282a93724f8a672514db33fb757fa202de89a9e6",
+            "verification_schema": "yavo-execution-retirement-verification/1"
+          },
+          "filesystem-retirement": {
+            "receipt_sha256": "3b206f8c760f60f95fcaada0419abaa06792c429a69733828c68c707d9265211",
+            "verification_sha256": "e473cb6733c6a543ecfe782c98cf7f1a026ff7a071f95b98385befbf5f667ebd",
+            "archive_sha256": "ecf3798c71b546c565ffd6a47d79f0b179bce417d0e36b2ab95f6ab4aceacd30",
+            "bootstrap_receipt_sha256": "700e9e4fdf6d17734092edaa282a93724f8a672514db33fb757fa202de89a9e6",
+            "verification_schema": "yavo-filesystem-retirement-verification/1"
+          },
+          "p0-native": {
+            "receipt_sha256": "32284c16e271e0569ab33de01db58f2404f6f59264390efe5aa7f67a42a245cc",
+            "verification_sha256": "144316e71117f4c29340dca3550a36cc567187dd39c87117cbd6ce09069d3f4d",
+            "archive_sha256": "5ef3c92d7a8e613c12f9187c5e3cef399a5c296c4ed033211dbcd5c09254367a",
+            "bootstrap_receipt_sha256": "700e9e4fdf6d17734092edaa282a93724f8a672514db33fb757fa202de89a9e6",
+            "verification_schema": "yavo-p0-native-allocation-verification/1"
+          },
+          "selfhost-modulelinks": {
+            "receipt_sha256": "7512ca035ed1cfef081b0fbc6e17047f53ca6ae98574889834879d17977da7a6",
+            "verification_sha256": "960ba763d57574cc460e8b4047832ec00f547cb0f03fc918133de3a546d07ada",
+            "archive_sha256": "633dba982136c19273355805693f92f4af49672739e67fbeed88d90fe161ad03",
+            "bootstrap_receipt_sha256": "700e9e4fdf6d17734092edaa282a93724f8a672514db33fb757fa202de89a9e6",
+            "verification_schema": "yavo-module-links-verification/1"
+          }
+        },
+        "phase": "after",
+        "host": "AMD64",
+        "platform": "win32"
+      },
+      "verifier": {
+        "bootstrap_receipt_sha256": "700e9e4fdf6d17734092edaa282a93724f8a672514db33fb757fa202de89a9e6",
+        "cases": 2241,
+        "debug_release_runs": 1920,
+        "executable": 960,
+        "manifest_sha256": "43eb3d68d858d253c5cc8dfa68f2c5157f4537f8787e785c8020d88805eb0992",
+        "reject_output_checks": 5124,
+        "rejected": 1281,
+        "schema": "yavo-full-fixtures-verification/1",
+        "stages": {
+          "stage1": "f70e4d8715a0863802503bc732fdad309b8aa5bd5609654bc811250af9fd79ff",
+          "stage2": "f70e4d8715a0863802503bc732fdad309b8aa5bd5609654bc811250af9fd79ff"
+        },
+        "status": "passed"
+      },
+      "guide": {
+        "stage1": {
+          "passed": 12,
+          "total": 12,
+          "rhs_borrow": {
+            "code": "E0102",
+            "line": 8,
+            "column": 18
+          },
+          "receipt_sha256": "e50341c68cdf1ad6fba93f758606f3f1d066a8b5de01ff2cc1576082e26db89b"
+        },
+        "stage2": {
+          "passed": 12,
+          "total": 12,
+          "rhs_borrow": {
+            "code": "E0102",
+            "line": 8,
+            "column": 18
+          },
+          "receipt_sha256": "defe2d24fe8ce1f933f82214ebd215087efb4164a6b66f2888bc9a562f2a65fc"
+        }
+      },
+      "verifier_sha256": "4563015aa34f0fca497e2a82cbb215ef7f73acd484c53d5babbc7b4eebe92fa8"
+    }
+  },
+  "packages": {
+    "spec-retirement": {
+      "status": "passed",
+      "receipt_sha256": "6eaa15da83065575fed8c64f532442492d0606c68fd6c01a589ded53d75a993e",
+      "formal": true,
+      "reference_mode": "frozen-fixtures",
+      "bootstrap_receipt_sha256": "700e9e4fdf6d17734092edaa282a93724f8a672514db33fb757fa202de89a9e6",
+      "package": {
+        "sha256": "bbe1fa3ce2af1413ab537e2636426ddffe37203510857a04a3799ec4ead28240",
+        "files": 2111,
+        "directories": 751,
+        "payload_bytes": 247549627,
+        "metadata_sha256": "d92295bc1d41fbbcde1dcd3683216674b715a7a4e757e81979ee45f0d56c02a5",
+        "bytes": 65481370,
+        "verification_sha256": "2a16b6c00daca4b5390a34fed17276cb75e55d130263c0f6e3ca018567aa3630",
+        "member_index_sha256": "a32ed639d82363e76fda80057abf865c2c9a1dfa96e348edcd3532769a3cc0a1"
+      },
+      "raw_commands": {
+        "files": 534,
+        "other_preserved_attempt_commands": 0,
+        "deliberate_deadlines": 0,
+        "nonzero_exits": 156,
+        "native_byte_argv_records": 0
+      },
+      "counts": {
+        "original_cases": 129,
+        "frontend_case_evaluations": 258,
+        "classification_counts": {
+          "stage1": {
+            "not_run": 5,
+            "pass": 122,
+            "superseded": 2
+          },
+          "stage2": {
+            "not_run": 5,
+            "pass": 122,
+            "superseded": 2
+          }
+        },
+        "baseline": {
+          "stage1": {
+            "original_baseline": 124,
+            "applicable": 122,
+            "passing": 122,
+            "regressions": [],
+            "platform_deferred": [
+              "T-R1",
+              "T-S3"
+            ]
+          },
+          "stage2": {
+            "original_baseline": 124,
+            "applicable": 122,
+            "passing": 122,
+            "regressions": [],
+            "platform_deferred": [
+              "T-R1",
+              "T-S3"
+            ]
+          }
+        },
+        "native_runs": 124,
+        "commands": 534,
+        "artifacts": 443
+      },
+      "bound_input_claims": 221,
+      "qualified_frontends": {
+        "stage1": {
+          "path": "D:\\a\\yavo\\yavo\\compiler\\target\\ci\\selfhost\\run-7orkz56w\\yavo-selfhost.exe",
+          "sha256": "f70e4d8715a0863802503bc732fdad309b8aa5bd5609654bc811250af9fd79ff",
+          "bytes": 2010112
+        },
+        "stage2": {
+          "path": "D:\\a\\yavo\\yavo\\compiler\\target\\ci\\selfhost\\run-7orkz56w\\stages\\stage2\\yavo-selfhost.exe",
+          "sha256": "f70e4d8715a0863802503bc732fdad309b8aa5bd5609654bc811250af9fd79ff",
+          "bytes": 2010112
+        }
+      },
+      "platform_dispositions": {},
+      "external_sanitizers": {
+        "status": "not_requested",
+        "scope": "Optional independent Linux GCC profile; original verify probes are still required by their manifest entries."
+      },
+      "external_sanitizer_products": 0
+    },
+    "semantic-retirement": {
+      "status": "passed",
+      "receipt_sha256": "50f90ca3340befdd4d3b3a8b3f2ca8ca6f1fe72dacbe4bc36552fe340353aa57",
+      "formal": true,
+      "reference_mode": "frozen-fixtures",
+      "bootstrap_receipt_sha256": "700e9e4fdf6d17734092edaa282a93724f8a672514db33fb757fa202de89a9e6",
+      "package": {
+        "sha256": "b9e22116f5be53264137f0da4ee7af72aadbeeed785f5859705f99b061bdc5fd",
+        "files": 2090,
+        "directories": 702,
+        "payload_bytes": 143965837,
+        "metadata_sha256": "b6ddbeb78a1a0d0f9fb96e4dd126dab5060f0a631dc097d740ecb1d8cc2e7445",
+        "bytes": 37763875,
+        "verification_sha256": "77fb4c71e790da8025673127858b0dd6de8914e645b8598cff8f77bf356b3f66",
+        "member_index_sha256": "919062f01748326cc69d0ce656a99e6e3f114b3ce0f797abd25e365326a82265"
+      },
+      "raw_commands": {
+        "files": 481,
+        "other_preserved_attempt_commands": 0,
+        "deliberate_deadlines": 0,
+        "nonzero_exits": 288,
+        "native_byte_argv_records": 0
+      },
+      "counts": {
+        "original_tests": 36,
+        "inputs": 167,
+        "checks": 308,
+        "run_programs": 13,
+        "diagnostic_contract_dispositions": 4,
+        "native": 52,
+        "controls": 6,
+        "emissions": 26,
+        "builds": 52,
+        "supplemental": {
+          "inputs": 4,
+          "checks": 4,
+          "run_programs": 2,
+          "native": 8,
+          "emissions": 4,
+          "builds": 8
+        },
+        "source_units": {
+          "original_tests": 1,
+          "inputs": 1,
+          "assertions": 8,
+          "checks": 0,
+          "run_programs": 1,
+          "native": 4,
+          "emissions": 2,
+          "builds": 4,
+          "assertion_evaluations": 32
+        }
+      },
+      "bound_input_claims": 266,
+      "qualified_frontends": {
+        "stage1": {
+          "path": "D:\\a\\yavo\\yavo\\compiler\\target\\ci\\selfhost\\run-7orkz56w\\yavo-selfhost.exe",
+          "sha256": "f70e4d8715a0863802503bc732fdad309b8aa5bd5609654bc811250af9fd79ff",
+          "bytes": 2010112
+        },
+        "stage2": {
+          "path": "D:\\a\\yavo\\yavo\\compiler\\target\\ci\\selfhost\\run-7orkz56w\\stages\\stage2\\yavo-selfhost.exe",
+          "sha256": "f70e4d8715a0863802503bc732fdad309b8aa5bd5609654bc811250af9fd79ff",
+          "bytes": 2010112
+        }
+      },
+      "platform_dispositions": {}
+    },
+    "selfhost-modulelinks": {
+      "status": "passed",
+      "receipt_sha256": "7512ca035ed1cfef081b0fbc6e17047f53ca6ae98574889834879d17977da7a6",
+      "formal": true,
+      "reference_mode": "frozen-fixtures",
+      "bootstrap_receipt_sha256": "700e9e4fdf6d17734092edaa282a93724f8a672514db33fb757fa202de89a9e6",
+      "package": {
+        "sha256": "633dba982136c19273355805693f92f4af49672739e67fbeed88d90fe161ad03",
+        "files": 770,
+        "directories": 253,
+        "payload_bytes": 68990916,
+        "metadata_sha256": "93cd3223340ad05472ea03056bf62b1c316b39f27b42026df5244e16eef2d8d1",
+        "bytes": 18154015,
+        "verification_sha256": "960ba763d57574cc460e8b4047832ec00f547cb0f03fc918133de3a546d07ada",
+        "member_index_sha256": "b0a15f3e4b4dc008fd4d83575341f9cb45e4b89faa99b24fb40322ba86d265a6"
+      },
+      "raw_commands": {
+        "files": 181,
+        "other_preserved_attempt_commands": 0,
+        "deliberate_deadlines": 0,
+        "nonzero_exits": 54,
+        "native_byte_argv_records": 0
+      },
+      "counts": {
+        "original_modules": {
+          "original_tests": 14,
+          "original_program_groups": 27,
+          "frontends": 2,
+          "native_runs": 24,
+          "separately_covered_tests": {
+            "runtime_panics_report_the_imported_file_and_its_local_line": "selfhost_modulelinks.py imported-panic",
+            "verify_records_and_replays_the_complete_immutable_project_snapshot": "selfhost_verify.py snapshot replay",
+            "symlink_module_aliases_are_rejected_before_snapshotting": "selfhost_modulelinks.py module-refusal"
+          }
+        },
+        "primitive_cases_per_binary": 11,
+        "native_c_builds": 2,
+        "selfhost_builds": 4,
+        "primitive_runs": 66,
+        "module_refusals": 2,
+        "imported_panic_builds": 4,
+        "imported_panic_runs": 4,
+        "raw_commands": 181,
+        "windows_symlink_unavailable": null
+      },
+      "bound_input_claims": 149,
+      "qualified_frontends": {
+        "stage1": {
+          "path": "D:\\a\\yavo\\yavo\\compiler\\target\\ci\\selfhost\\run-7orkz56w\\yavo-selfhost.exe",
+          "sha256": "f70e4d8715a0863802503bc732fdad309b8aa5bd5609654bc811250af9fd79ff",
+          "bytes": 2010112
+        },
+        "stage2": {
+          "path": "D:\\a\\yavo\\yavo\\compiler\\target\\ci\\selfhost\\run-7orkz56w\\stages\\stage2\\yavo-selfhost.exe",
+          "sha256": "f70e4d8715a0863802503bc732fdad309b8aa5bd5609654bc811250af9fd79ff",
+          "bytes": 2010112
+        }
+      },
+      "platform_dispositions": {}
+    },
+    "runtime-retirement": {
+      "status": "passed",
+      "receipt_sha256": "f2635bf20374f366ed079f7001419d69b21232b9d06b3f3dea6c03866f2759be",
+      "formal": true,
+      "reference_mode": "frozen-fixtures",
+      "bootstrap_receipt_sha256": "700e9e4fdf6d17734092edaa282a93724f8a672514db33fb757fa202de89a9e6",
+      "package": {
+        "sha256": "259f39795c8cf3b34e9357825596500666406c0f6b5c06c50fb08cdb7517c7bc",
+        "files": 599,
+        "directories": 382,
+        "payload_bytes": 97170773,
+        "metadata_sha256": "e483cb83c1a59a9ff680574f9071bbc252eaa4287d675c37693192eedd00e449",
+        "bytes": 25196483,
+        "verification_sha256": "fe576ee3db7addbef48dc66bbe56a843e901214b2b1848911169d2f50b57497d",
+        "member_index_sha256": "e5b3e84ba8bed77981e914704ab406af6cc072142b1773721e35f61c29331b64"
+      },
+      "raw_commands": {
+        "files": 145,
+        "other_preserved_attempt_commands": 0,
+        "deliberate_deadlines": 0,
+        "nonzero_exits": 60,
+        "native_byte_argv_records": 0
+      },
+      "counts": {
+        "native": 74,
+        "sanitizer": 0,
+        "controls": 0,
+        "emissions": 22,
+        "builds": 48
+      },
+      "bound_input_claims": 91,
+      "qualified_frontends": {
+        "stage1": {
+          "path": "D:\\a\\yavo\\yavo\\compiler\\target\\ci\\selfhost\\run-7orkz56w\\yavo-selfhost.exe",
+          "sha256": "f70e4d8715a0863802503bc732fdad309b8aa5bd5609654bc811250af9fd79ff",
+          "bytes": 2010112
+        },
+        "stage2": {
+          "path": "D:\\a\\yavo\\yavo\\compiler\\target\\ci\\selfhost\\run-7orkz56w\\stages\\stage2\\yavo-selfhost.exe",
+          "sha256": "f70e4d8715a0863802503bc732fdad309b8aa5bd5609654bc811250af9fd79ff",
+          "bytes": 2010112
+        }
+      },
+      "platform_dispositions": {
+        "not_applicable": [
+          {
+            "id": "controlled-write",
+            "platforms": [
+              "linux",
+              "darwin"
+            ]
+          },
+          {
+            "id": "full-device",
+            "platforms": [
+              "linux"
+            ]
+          }
+        ],
+        "boundaries": {
+          "native": "locked Zig Debug and Release, both qualified Yavo frontends",
+          "sanitizers": "Linux external GCC ASan/UBSan; all applicable runtime scenarios and three capability controls",
+          "excluded": [
+            "ThreadSanitizer",
+            "LeakSanitizer",
+            "sanitizers outside Linux",
+            "retired YAVO_CC override diagnostics (covered by the ordinary-driver contract)"
+          ]
+        }
+      }
+    },
+    "target-retirement": {
+      "status": "passed",
+      "receipt_sha256": "55a338adcc5f0480bb52c0f2568bec90013dd4a1e41a5fcd4cbb30a96b765081",
+      "formal": true,
+      "reference_mode": "frozen-fixtures",
+      "bootstrap_receipt_sha256": "700e9e4fdf6d17734092edaa282a93724f8a672514db33fb757fa202de89a9e6",
+      "package": {
+        "sha256": "25ac810ffd47ba2bf5aea5d41b414f595ccf47e584f8081aadfa92e27d8c7805",
+        "files": 314,
+        "directories": 169,
+        "payload_bytes": 2411505,
+        "metadata_sha256": "8db0bfc4884d2c49a8dddc50ccd30ad7f950d20a9be60fc5b58dd6996fb2a9ed",
+        "bytes": 681693,
+        "verification_sha256": "b58788720993e4195d10138001d29973c529bf8cc1f16a273bbd3544bab5d734",
+        "member_index_sha256": "7f390a9f26beffb090f58509d611bd92c54c7ff52c8b5821814a8a898f0f3f8c"
+      },
+      "raw_commands": {
+        "files": 45,
+        "other_preserved_attempt_commands": 0,
+        "deliberate_deadlines": 0,
+        "nonzero_exits": 1,
+        "native_byte_argv_records": 0
+      },
+      "counts": {
+        "release_builds": 30,
+        "original_host_release_runs": 4,
+        "added_arithmetic_host_release_runs": 1,
+        "explicit_target_debug_runs": 1,
+        "explicit_target_cc_override_rejections": 1,
+        "independent_c_exports": 5,
+        "command_records": 45
+      },
+      "bound_input_claims": 97,
+      "qualified_frontends": {
+        "stage2": {
+          "path": "D:\\a\\yavo\\yavo\\compiler\\target\\ci\\selfhost\\run-7orkz56w\\stages\\stage2\\yavo-selfhost.exe",
+          "sha256": "f70e4d8715a0863802503bc732fdad309b8aa5bd5609654bc811250af9fd79ff",
+          "bytes": 2010112
+        }
+      },
+      "platform_dispositions": {
+        "diagnostic_disposition": {
+          "unknown_target": "Existing selfhost diagnostic remains unknown target followed by usage; legacy Rust supported targets wording is intentionally not claimed equivalent. Frozen buildtarget84 and runtarget85 cover rejection and precedence.",
+          "nonempty_cc_override": "The locked selfhost driver rejects any nonempty YAVO_CC. The preserved build plus explicit target combination must exit 3 before invoking the backend."
+        }
+      }
+    },
+    "execution-retirement": {
+      "status": "passed",
+      "receipt_sha256": "d43601e42c936a095d4b9b5220c80f9a72a46bec80a40b6436d5002e0fb011ab",
+      "formal": true,
+      "reference_mode": "frozen-fixtures",
+      "bootstrap_receipt_sha256": "700e9e4fdf6d17734092edaa282a93724f8a672514db33fb757fa202de89a9e6",
+      "package": {
+        "sha256": "cbd30b8dc3622420a1a6ddf64466911aef7fad42782e8299e2c9d65b073b1f91",
+        "files": 702,
+        "directories": 251,
+        "payload_bytes": 111080754,
+        "metadata_sha256": "d691a684b849e4eedd1710aacd1a8ec4422e1083e661fc2a1aed710cb93057be",
+        "bytes": 27535667,
+        "verification_sha256": "94dfe3fe8611f2eba1f8cfb0ee37bf1f2ccb905a308009e430afc2fffcbb93de",
+        "member_index_sha256": "b91f5b8c0181df95e9683552b72cc11308029a0c6fe4b94a6c1306361905719a"
+      },
+      "raw_commands": {
+        "files": 137,
+        "other_preserved_attempt_commands": 0,
+        "deliberate_deadlines": 4,
+        "nonzero_exits": 24,
+        "native_byte_argv_records": 0
+      },
+      "counts": {
+        "commands": 137,
+        "original_yavo_sources": 9
+      },
+      "bound_input_claims": 304,
+      "qualified_frontends": {
+        "stage1": {
+          "path": "D:\\a\\yavo\\yavo\\compiler\\target\\ci\\selfhost\\run-7orkz56w\\yavo-selfhost.exe",
+          "sha256": "f70e4d8715a0863802503bc732fdad309b8aa5bd5609654bc811250af9fd79ff",
+          "bytes": 2010112
+        },
+        "stage2": {
+          "path": "D:\\a\\yavo\\yavo\\compiler\\target\\ci\\selfhost\\run-7orkz56w\\stages\\stage2\\yavo-selfhost.exe",
+          "sha256": "f70e4d8715a0863802503bc732fdad309b8aa5bd5609654bc811250af9fd79ff",
+          "bytes": 2010112
+        }
+      },
+      "platform_dispositions": {}
+    },
+    "filesystem-retirement": {
+      "status": "passed",
+      "receipt_sha256": "3b206f8c760f60f95fcaada0419abaa06792c429a69733828c68c707d9265211",
+      "formal": true,
+      "reference_mode": "frozen-fixtures",
+      "bootstrap_receipt_sha256": "700e9e4fdf6d17734092edaa282a93724f8a672514db33fb757fa202de89a9e6",
+      "package": {
+        "sha256": "ecf3798c71b546c565ffd6a47d79f0b179bce417d0e36b2ab95f6ab4aceacd30",
+        "files": 1567,
+        "directories": 620,
+        "payload_bytes": 29733777,
+        "metadata_sha256": "8207d08a5cc7a06afdde41c39644d57467bfaf5e5cbd0ccbe2b4be671f60cb5d",
+        "bytes": 7472280,
+        "verification_sha256": "e473cb6733c6a543ecfe782c98cf7f1a026ff7a071f95b98385befbf5f667ebd",
+        "member_index_sha256": "338ff389221815967350b53ac4d2e1648abf9ee6667a9727cc89565e07b5a897"
+      },
+      "raw_commands": {
+        "files": 461,
+        "other_preserved_attempt_commands": 0,
+        "deliberate_deadlines": 0,
+        "nonzero_exits": 10,
+        "native_byte_argv_records": 0
+      },
+      "counts": {
+        "native_commands": 432,
+        "builds": 19,
+        "signature_rejections": 10,
+        "runs": [
+          {
+            "commands": 108,
+            "operations": 143,
+            "exclusive_writers": 8,
+            "temporary_creators": 8
+          },
+          {
+            "commands": 108,
+            "operations": 143,
+            "exclusive_writers": 8,
+            "temporary_creators": 8
+          },
+          {
+            "commands": 108,
+            "operations": 143,
+            "exclusive_writers": 8,
+            "temporary_creators": 8
+          },
+          {
+            "commands": 108,
+            "operations": 143,
+            "exclusive_writers": 8,
+            "temporary_creators": 8
+          }
+        ]
+      },
+      "bound_input_claims": 86,
+      "qualified_frontends": {
+        "stage1": {
+          "path": "D:\\a\\yavo\\yavo\\compiler\\target\\ci\\selfhost\\run-7orkz56w\\yavo-selfhost.exe",
+          "sha256": "f70e4d8715a0863802503bc732fdad309b8aa5bd5609654bc811250af9fd79ff",
+          "bytes": 2010112
+        },
+        "stage2": {
+          "path": "D:\\a\\yavo\\yavo\\compiler\\target\\ci\\selfhost\\run-7orkz56w\\stages\\stage2\\yavo-selfhost.exe",
+          "sha256": "f70e4d8715a0863802503bc732fdad309b8aa5bd5609654bc811250af9fd79ff",
+          "bytes": 2010112
+        }
+      },
+      "platform_dispositions": {}
+    },
+    "p0-native": {
+      "status": "passed",
+      "receipt_sha256": "32284c16e271e0569ab33de01db58f2404f6f59264390efe5aa7f67a42a245cc",
+      "formal": true,
+      "reference_mode": "frozen-fixtures",
+      "bootstrap_receipt_sha256": "700e9e4fdf6d17734092edaa282a93724f8a672514db33fb757fa202de89a9e6",
+      "package": {
+        "sha256": "5ef3c92d7a8e613c12f9187c5e3cef399a5c296c4ed033211dbcd5c09254367a",
+        "files": 4830,
+        "directories": 1809,
+        "payload_bytes": 558905577,
+        "metadata_sha256": "b478739949bd552612f3658c02d1c128bd05c9e90fec971735eda7b7e4917aa7",
+        "bytes": 148240817,
+        "verification_sha256": "144316e71117f4c29340dca3550a36cc567187dd39c87117cbd6ce09069d3f4d",
+        "member_index_sha256": "2ef47618642dd72b481f5759b51cf16369178c9e90b46ec78dc24a5e371c4350"
+      },
+      "raw_commands": {
+        "files": 885,
+        "other_preserved_attempt_commands": 0,
+        "deliberate_deadlines": 0,
+        "nonzero_exits": 160,
+        "native_byte_argv_records": 0
+      },
+      "counts": {
+        "cases": 65,
+        "emissions": 130,
+        "builds": 260,
+        "runs": 260,
+        "controls": 6,
+        "diagnostics": {
+          "sources": 113,
+          "checks": 226,
+          "passed": 226
+        },
+        "diagnostic_source_dispositions": {
+          "first_error_projection_sources": 40,
+          "accepted_full103_diagnostic_sources": 22,
+          "restored_box_warning_sources": 1
+        },
+        "normal": {
+          "cases": 50,
+          "builds": 200,
+          "runs": 200
+        },
+        "panic": {
+          "cases": 15,
+          "builds": 60,
+          "runs": 60
+        }
+      },
+      "bound_input_claims": 425,
+      "qualified_frontends": {
+        "stage1": {
+          "path": "D:\\a\\yavo\\yavo\\compiler\\target\\ci\\selfhost\\run-7orkz56w\\yavo-selfhost.exe",
+          "sha256": "f70e4d8715a0863802503bc732fdad309b8aa5bd5609654bc811250af9fd79ff",
+          "bytes": 2010112
+        },
+        "stage2": {
+          "path": "D:\\a\\yavo\\yavo\\compiler\\target\\ci\\selfhost\\run-7orkz56w\\stages\\stage2\\yavo-selfhost.exe",
+          "sha256": "f70e4d8715a0863802503bc732fdad309b8aa5bd5609654bc811250af9fd79ff",
+          "bytes": 2010112
+        }
+      },
+      "platform_dispositions": {}
+    }
+  },
+  "archived_rust_source_members": [],
+  "external_dependencies_not_downloaded": {
+    "D:/a/_temp/yavo-home/toolchains/zig-x86_64-windows-0.17.1/zig.exe": {
+      "expected": {
+        "path": "D:\\a\\_temp\\yavo-home\\toolchains\\zig-x86_64-windows-0.17.1\\zig.exe",
+        "bytes": 190087680,
+        "sha256": "8d6f248cdb0fc2ecd5e17c5282ef3f8a4b614beac12e6d27d12462cde59fe56b"
+      },
+      "context": "p0-native:zig/artifact"
+    },
+    "C:/hostedtoolcache/windows/Python/3.12.10/x64/python.exe": {
+      "expected": "4d6f5f81a4bca11191c4c7c6b43632694d0a4ce74e068619d8fdc161d469859a",
+      "context": "execution-retirement:bound_inputs"
+    }
+  },
+  "unavailable_historical_or_external_product_bytes": {},
+  "recorded_run": {
+    "id": 48954863314,
+    "head_sha": "f3962708583a66804d3e05dc5028990016021472",
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/msly/yavo/actions/runs/48954863314"
+  },
+  "archived_code_executed": false,
+  "credentials_used": false,
+  "scope": "Complete ZIP SHA/size/CRC; exact tar inventories; eight producer/proof/environment chains; raw command and stream byte bindings; original Full2241 independent recorded-result rejudgment. Native programs and platform readers are not rerun. System tools outside downloaded archives remain explicit unverified dependencies."
+}

@@ -2,15 +2,37 @@
 
 ## 交付状态
 
-### 第 46 批补充 cache105（退役收尾）
+### 第 47 批 · 2026-12-12
+
+[CI 48954863314](https://github.com/msly/yavo/actions/runs/48954863314) 在实现 [`f396270`](https://github.com/msly/yavo/commit/f3962708583a66804d3e05dc5028990016021472) 上首次运行 **10/10 成功**。三平台 Native Core、Source-free Full 和 Linux 独立插桩均已通过。每个平台的 Full 环境证明均确认构建前后无 Rust 编译工具、stage0 二进制和生产编译器 Rust 源码。[正式交付索引](../compiler/validation/retire104-delivery-2026-12-12.json)
+
+| 验收项 | Linux x86-64 | macOS arm64 | Windows x86-64 |
+| --- | ---: | ---: | ---: |
+| 冻结用例 | 2241/2241 | 2241/2241 | 2241/2241 |
+| 自举与身份检查 | 14/14 | 14/14 | 14/14 |
+| 八个退役合同门的原始命令 | 3,039 | 2,927 | 2,869 |
+| verify / fix / allocations 用例组 | 42 / 84 / 124 | 40 / 84 / 124 | 40 / 80 / 124 |
+| csv-check / dep-index 原生执行 | 414 / 336 | 414 / 336 | 411 / 321 |
+| 缓存构建 / 控制 | 24 / 32 | 24 / 32 | 24 / 32 |
+| 平台交付记录 | [linux](../compiler/validation/retire104-ci-48954863314-linux-delivery-2026-12-12.json) | [macos](../compiler/validation/retire104-ci-48954863314-macos-delivery-2026-12-12.json) | [windows](../compiler/validation/retire104-ci-48954863314-windows-delivery-2026-12-12.json) |
+
+[种子与长路径专项](../compiler/validation/cache105-ci-48954863314-longpath.json)逐平台核对了 C 和二进制固定点、实际编译器 SHA-256、19 个路径向量、12 次构建及 12 次运行。Windows 上缓存文件路径长 304 个 UTF-16 单位。Debug、Release 均依次出现冷建未命中、原样命中、损坏后未命中、恢复命中、修改依赖后未命中、再次命中。6 次命中均未派生后端进程，3 次 Debug 命中均保留了原 PDB 字节。原执行器验收也通过了独立重放。
+
+[Linux 独立 P0](../compiler/validation/retire104-ci-48954863314-p0-2026-12-12.json)通过 50 个正常运行用例、15 个 panic 用例和 3 项插桩控制。[系统与自举编译器插桩](../compiler/validation/retire104-ci-48954863314-linux-sanitizers-2026-12-12.json)分别复核 54 和 3,410 条原始命令。
+
+[全部归档](../compiler/validation/retire104-ci-48954863314-verification.json)共 40 份、7,343,802,127 字节，大小、官方 SHA-256、逐成员 CRC 均匹配。14 份 Full 与插桩主归档按各自合同独立复核，6 份种子和长路径归档逐项核对，15 份专项包与对应 Full 的环境及产物摘要交叉核对。另 5 份仅做 ZIP 完整性检查。原始回执中的摘要记录及外部工具取证范围保持不变。[审计源码](../compiler/validation/retire104-auditor-sources-48954863314-final.json)
+
+从历史 Git 对象重建的 45 文件归档与原包逐字节一致。195 项历史声明均有[处置记录](retire104-coverage.md)，其中 45 项留在手动历史套件。生产链验收未触发该套件。
+
+### 第 46 批 · cache105 修复与历史证据
 
 [CI 48864977455](https://github.com/msly/yavo/actions/runs/48864977455) 已终止：8 成功、Windows Full 失败、macOS Full 因 runner 容量取消。三平台 Core 均通过，Linux Full 已复核；Windows 原生规格、语义、运行时、目标门通过后，执行器门在 stage1 模块缓存第二次构建失败。同 key 两次 Miss、两次 exit 0；实际归档中四个 259 UTF-16 单位的 memo 文件存在，261 单位的 module/cache 为空。原写入吞掉 OS 错误，不能声称已直接观测 Win32 错误码。[原始失败 ZIP 及命令证据、本机预验收](../compiler/validation/cache105-longpath-preflight-2026-12-12.json)。
 
-仅调整 memo 文件的 Win32 访问路径：正常绝对 drive/UNC 路径达到传统 MAX_PATH 阈值时使用扩展长度路径，保留 v1 文件名、完整 SHA-256 key/stamp/内容、独占创建及链接拒绝。相对或有歧义的 DOS 路径保持原行为，不宣称整个构建链具备任意长路径支持。新增早期原生回归，置于重建 seed 之后、完整夹具之前；原执行器门和现有全部 Full 门禁保持。双前端本机各 19 项路径向量、12 次 304 单位长路径的 Debug/Release 缓存构建和对应运行通过，覆盖损坏记录重建、输出身份、依赖编辑与重新命中。C 种子及二进制固定点、普通 driver 自编译通过；622 份原稿差分为零，2241 项冻结前端检查与960份可执行C完全一致。本机为 Linux，不是 Windows 实际原生资格。Windows 再次验证和 macOS 调度结果仍需新 CI，main 保持旧合格基线。
+仅调整 memo 文件的 Win32 访问路径：正常绝对 drive/UNC 路径达到传统 MAX_PATH 阈值时使用扩展长度路径，保留 v1 文件名、完整 SHA-256 key/stamp/内容、独占创建及链接拒绝。相对或有歧义的 DOS 路径保持原行为，不宣称整个构建链具备任意长路径支持。新增早期原生回归，置于重建 seed 之后、完整夹具之前；原执行器门和现有全部 Full 门禁保持。双前端本机各 19 项路径向量、12 次 304 单位长路径的 Debug/Release 缓存构建和对应运行通过，覆盖损坏记录重建、输出身份、依赖编辑与重新命中。C 种子及二进制固定点、普通 driver 自编译通过；622 份原稿差分为零，2241 项冻结前端检查与960份可执行C完全一致。以上为 Linux 本机预验收，原生结果见第 47 批。
 
-阶段 B 第 45 批 `retire104` 的当前候选 `c974ef14ff24a54943549c8c2d363f2088f12ece` 已推送，[CI 48864977455](https://github.com/msly/yavo/actions/runs/48864977455) 的 [Linux Full](../compiler/validation/retire104-ci-48864977455-linux-delivery-2026-12-12.json)已完成正式复核，Windows Full 后续在执行器门失败，三平台资格尚未闭合。macOS Full job `150269160497` 于2026-12-12 04:41:49（北京时间）因GitHub hosted arm64容量不足取消，runner_id为0、steps为空；[完整官方原响应、HTTP来源及生成器](../compiler/validation/retire104-macos-capacity-48864977455.json)已保存，资格为false。该候选只修正下述Windows目标门原生见证参数；其[独立Linux P0实际归档](../compiler/validation/retire104-ci-48864977455-p0-2026-12-12.json)已完成65/65、3项能力控制、官方大小/SHA-256和全部CRC复核。退役分支尚未合入 `main`，主线最后完整交付仍为 [full103](../compiler/validation/full103-delivery-2026-12-10.json)，`82ed325`。
+第 45 批 `retire104` 的历史候选 `c974ef14ff24a54943549c8c2d363f2088f12ece` 已推送，[CI 48864977455](https://github.com/msly/yavo/actions/runs/48864977455) 的 [Linux Full](../compiler/validation/retire104-ci-48864977455-linux-delivery-2026-12-12.json)已完成正式复核，Windows Full 后续在执行器门失败，三平台资格尚未闭合。macOS Full job `150269160497` 于2026-12-12 04:41:49（北京时间）因GitHub hosted arm64容量不足取消，runner_id为0、steps为空；[完整官方原响应、HTTP来源及生成器](../compiler/validation/retire104-macos-capacity-48864977455.json)已保存，资格为false。该候选只修正下述Windows目标门原生见证参数；其[独立Linux P0实际归档](../compiler/validation/retire104-ci-48864977455-p0-2026-12-12.json)已完成65/65、3项能力控制、官方大小/SHA-256和全部CRC复核。该轮运行时，主线最后完整交付为 [full103](../compiler/validation/full103-delivery-2026-12-10.json)，`82ed325`。
 
-当前 Linux 资格绑定同一 `c974ef1` 和 bootstrap `67842e3f4a5cc62d092e06fca8ba5227fee38144223c28090b02e86079328355`：2,241/2,241 冻结夹具、14 项固定点和保护检查、8 个退役门及 3,039 份原始命令通过；原生 CLI 的 verify 42、fix 84、allocations 124 项均通过。CSV 414 次普通/276 次插桩、依赖索引 336 次普通/224 次插桩，以及 12 次应用缓存构建均与完整 Full 归档绑定。六份实际 ZIP 共 2,337,496,683 字节，官方大小、SHA-256 和全部 CRC 已复核；[原 Arena 20 项](../compiler/validation/retire104-ci-48864977455-linux-original-arena20-2026-12-12.json)、[系统54/自举3,410份插桩原始命令](../compiler/validation/retire104-ci-48864977455-linux-sanitizers-2026-12-12.json)及独立 P0 均保留各自完整报告。[审计来源包](../compiler/validation/retire104-auditor-sources-48864977455-final.json)包含27份源码、27份清单及本次实际完成的插桩读取器；补入前初版原字节保留。该结论限 Linux 平台，当前整轮资格仍未完成。
+该轮 Linux 资格绑定同一 `c974ef1` 和 bootstrap `67842e3f4a5cc62d092e06fca8ba5227fee38144223c28090b02e86079328355`：2,241/2,241 冻结夹具、14 项固定点和保护检查、8 个退役门及 3,039 份原始命令通过；原生 CLI 的 verify 42、fix 84、allocations 124 项均通过。CSV 414 次普通/276 次插桩、依赖索引 336 次普通/224 次插桩，以及 12 次应用缓存构建均与完整 Full 归档绑定。六份实际 ZIP 共 2,337,496,683 字节，官方大小、SHA-256 和全部 CRC 已复核；[原 Arena 20 项](../compiler/validation/retire104-ci-48864977455-linux-original-arena20-2026-12-12.json)、[系统54/自举3,410份插桩原始命令](../compiler/validation/retire104-ci-48864977455-linux-sanitizers-2026-12-12.json)及独立 P0 均保留各自完整报告。[审计来源包](../compiler/validation/retire104-auditor-sources-48864977455-final.json)包含27份源码、27份清单及本次实际完成的插桩读取器；补入前初版原字节保留。该结论限 Linux 平台，该轮未取得三平台资格。
 
 上一候选 `b9e1c47` 的 [CI 48858056844](https://github.com/msly/yavo/actions/runs/48858056844) 因本次实际源码修正而被现有push并发策略取代，官方终态为 **6成功、4取消**。Windows Full的运行时和目标门四个Validate/Replay步骤均skipped，两个always Package步骤success；打包成功不构成执行或验收通过。[完整官方终态](../compiler/validation/retire104-ci-superseded-48858056844.json)及[原读取器对两个部分归档的拒绝](../compiler/validation/retire104-local-observers-terminal-48858056844.json)均保留。其[独立Linux P0专项](../compiler/validation/retire104-ci-48858056844-p0-2026-12-12.json)的65/65、3项能力控制和实际ZIP复核已完成。macOS Full于2026-12-11 19:41:13 UTC因官方确认的hosted arm64容量不足取消，未分配runner、未执行步骤。[官方原响应与取消记录](../compiler/validation/retire104-macos-capacity-48858056844.json)。
 
@@ -36,7 +58,7 @@
 
 ### 内部声明补充验收
 
-完整清点补入15个源内声明，旧180个集成记录及原身份保留。真实编辑助手8断言经双前端/双模式执行32次；语义门扩至481条命令，执行器门扩至160条命令，本机 verify 42/42、fix 84/84通过。新增双流超限与快照原始证据已由独立读取器重放，并绑定同一 Full 与新的最终环境证明。Windows 路径适配涉及输入身份的 runtime、semantic、P0 三门已重新执行、打包和复核，本机当前八门共3039条命令；最终组合三步全部 exit 0。[逐声明范围及本机身份](retire104-internal-contracts.md)。5783 的 Linux/macOS CI 八门分别复核3039/2927条命令；Windows PDB reader 修正后的三平台资格另行验收，不计入902版本已执行的范围。
+完整清点补入15个源内声明，旧180个集成记录及原身份保留。真实编辑助手8断言经双前端/双模式执行32次；语义门扩至481条命令，执行器门扩至160条命令，本机 verify 42/42、fix 84/84通过。新增双流超限与快照原始证据已由独立读取器重放，并绑定同一 Full 与新的最终环境证明。Windows 路径适配涉及输入身份的 runtime、semantic、P0 三门已重新执行、打包和复核，本机当前八门共3039条命令；最终组合三步全部 exit 0。[逐声明范围及本机身份](retire104-internal-contracts.md)。5783 的 Linux/macOS CI 八门分别复核3039/2927条命令；Windows PDB reader 修正后的三平台验收见第 47 批，原 902 版本的记录保持不变。
 
 ### Windows 冷后端与作业预算补充
 
@@ -47,7 +69,7 @@
 | Windows 原生后端构建 | 规格、执行器、运行时、普通P0、语义五门统一最低300秒；目标、文件系统、模块门既有300秒保持 |
 | 规格 `verify` 的父命令 | Windows外层聚合预算300秒；产品内部 `build_timeout_ms=120000` 及运行期限原样校验 |
 | Windows Core 作业 | 90→180分钟；官方注释确认旧作业超时，原取消结果保留 |
-| Windows Full 作业 | 240→360分钟，覆盖全部原门禁及归档；属于执行预算，实际资格仍待新CI |
+| Windows Full 作业 | 240→360分钟，覆盖全部原门禁及归档；第 47 批在此预算内通过 |
 | macOS Core | 官方报告hosted arm64容量不足；保留现有平台、分层与并发策略 |
 
 117项合同控制为116通过、1项真Win32 Job因Linux主机跳过；读取器改为显式使用回执平台后，直接相关62项全部通过。实际旧超时的原始command.json固定为负控；派生预算300、伪造退出0或隐藏超时仍被完成性/进程树检查拒绝。CI原有路由控制24/24通过，18种平台/层级组合确认启用步骤不变。[作业预算及官方取消注释](../compiler/validation/retire104-ci-budgets-2026-12-11.json)。
@@ -62,7 +84,7 @@ Windows两应用实际归档已复核CSV411、依赖索引321次原生执行、7
 
 另用原读取器的纯判据核对同一失败 Windows 包中的145条原始命令（22次导出、48次构建、74次执行和1次Zig版本查询）：实际参数、stdin、输出字节、后端预算和进程树完成性均符合原合同。这是绕过初始复制输入检查之后的限定诊断，未改原包、未重新运行 Windows 程序、未出具完整读取器或 Full 资格；原CRLF文件仍被初始严格检查拒绝。[原字节后续判据诊断](../compiler/validation/retire104-windows-runtime-suffix-48822245011.json)。
 
-本轮Linux资格包含2,241份冻结语义、14项自举检查、八门3,039条实际命令、verify/fix/allocations分别42/84/124项、两应用原生414/336次与双前端插桩276/224次；两应用12次缓存构建通过。独立P0仍为50正常+15 panic及3项能力控制。Windows两应用的411/321次原生执行、12次缓存构建及Debug PDB另按组件范围复核；因Full未完成，缺最终环境证明，不能升级成Windows Full或整轮资格。macOS Full没有当前运行产物，未沿用旧head资格。
+该轮 `8abef8d` 的 Linux 资格包含2,241份冻结语义、14项自举检查、八门3,039条实际命令、verify/fix/allocations分别42/84/124项、两应用原生414/336次与双前端插桩276/224次；两应用12次缓存构建通过。独立P0仍为50正常+15 panic及3项能力控制。Windows两应用的411/321次原生执行、12次缓存构建及Debug PDB另按组件范围复核；因Full未完成，缺最终环境证明，不能升级成Windows Full或整轮资格。macOS Full没有当前运行产物，未沿用旧head资格。
 
 ### Windows 目标门原生见证修正
 
