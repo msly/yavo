@@ -1,0 +1,41 @@
+{
+  "schema": "yavo-native-preflight/1",
+  "implementation": "03af1988af2c04cc9cf0f13a861f0aa1da674413",
+  "base": "be37ae9240bda108d031f5b07062d6df4dff6665",
+  "package": {
+    "name": "yavo-trial-1595daf32e66-linux-x64.tar.gz",
+    "host": "x86_64-linux",
+    "bytes": 803959,
+    "sha256": "2c145c7fce94be4ab61363c5e1999373452e4799db37b6a71f509815dda25972",
+    "installer_sha256": "67c2e459027371f59ba5a67a757f204343ab47ddeb681907116cf22ffe132963",
+    "compiler_sha256": "1595daf32e66207b1182fd98a5a628ae197999e97e8050b503a868ac45c1b585",
+    "compiler_origin": "existing cache105 fixed-point binary, not rebuilt at this commit",
+    "compiler_source_revision": "unverified",
+    "zig_version": "0.17.1",
+    "zig_archive_sha256": "3581863e3cbcfd0fce0efc682ce7e9e93da96668a977791d356a26d2a7e9b17a"
+  },
+  "actual_linux": {
+    "command": "yavo run hello.yv",
+    "stdout": "Hello, Yavo!\n",
+    "passed": [
+      "Offline isolated container without the checkout mounted; PATH excludes Git, Python and Rust; read-only preinstalled Zig and private empty caches",
+      "Fresh temporary HOME with an independently downloaded official archive supplied through YAVO_ZIG_ARCHIVE",
+      "Fresh custom YAVO_HOME with spaces, installer downloaded pinned Zig itself; real HOME and profile untouched"
+    ],
+    "negative_controls_rejected": [
+      "Modified compiler payload", "Rechecksummed host mismatch",
+      "Wrong Zig archive", "Existing compiler; original bytes preserved"
+    ]
+  },
+  "other_local_controls": {
+    "synthetic_release_tests": 8,
+    "failed": 0,
+    "workflow_static_analysis": "actionlint passed",
+    "shell_syntax": "sh -n passed for installer and smoke script"
+  },
+  "not_exercised": [
+    "New native compiler build for this revision", "Windows and macOS native installs",
+    "GitHub Actions job execution", "Remote release publication"
+  ],
+  "qualified_release": false
+}
