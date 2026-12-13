@@ -1,0 +1,39 @@
+{
+  "schema": "yavo-gap110-timeout-preflight/1",
+  "implementation": "662d01ce89a8127601a0019ab7b79c416d6090c8",
+  "diagnostics": "3b16c0b86e47fb7cb354f2fa8a49ccae63cffb52",
+  "observed": {
+    "run": 49121538838,
+    "job": 151103895133,
+    "commit": "be37ae9240bda108d031f5b07062d6df4dff6665",
+    "source": "Windows Native Core receipt supplied separately; summarized only",
+    "originals_passed": 622,
+    "positive_fixtures_passed": 960,
+    "case_id": "dyncaps80_reference_optional_cap_collision",
+    "stage": "selfhost-debug-build",
+    "exit_code": 124,
+    "timed_out": true,
+    "elapsed_seconds_rounded": 120.110,
+    "stderr_summary": "Process-tree termination only; no Zig compiler diagnostic.",
+    "other_case": "dyncaps80_reference_generic_cap_collision",
+    "other_debug_build_seconds_rounded": 40.844,
+    "other_release_build_seconds_rounded": 84.672,
+    "job_outcome": "failed"
+  },
+  "change": {
+    "scope": "Native selfhost builds of the two backend-gap programs, Debug and Release",
+    "deadline_seconds": {"win32": 300, "linux": 120, "darwin": 120},
+    "historical_stage0_build_seconds": 120,
+    "check_emit_and_run_seconds": 30,
+    "retries": 0,
+    "frozen_expectations_changed": false
+  },
+  "local_controls": {
+    "command": "python3 -B tools/ci/subset_encoding_test.py",
+    "passed": 16,
+    "failed": 0,
+    "method": "Linux Python 3.11, simulated platform and child outcomes, no native compilation",
+    "coverage": "120/300s boundary, both build modes, historical stage0, timeout flag versus exit code, nonzero exit, no executable, output mismatch, input identity and bounded public annotations"
+  },
+  "qualification": "Local controls only. Windows native rerun required; elapsed time without the former cutoff and the source of the delay remain unknown."
+}
