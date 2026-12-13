@@ -8,6 +8,7 @@ The selfhost program must build and run with allocation checks in both modes.
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import json
 import os
 from pathlib import Path
@@ -20,6 +21,17 @@ import bootstrap
 
 TESTS = bootstrap.SELFHOST / "tests"
 COLLISION = re.compile(r"(?:redefinition of|conflicting types for) '[A-Za-z_][A-Za-z0-9_]*'")
+
+# Load the same bounded policy as the other native gates without relying on
+# the caller's working directory or modifying the selfhost script's sys.path.
+SUPPORT = bootstrap.ROOT / "tools/ci/csv_support.py"
+
+
+def selfhost_build_timeout():
+    spec = importlib.util.spec_from_file_location("gap_command_support", SUPPORT)
+    support = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(support)
+    return support.backend_build_timeout(sys.platform, 120)
 
 
 def require(condition, message):
@@ -153,12 +165,13 @@ def check_case(case, index, stage0, selfhost, work, environment, result):
     require(bootstrap.succeeded(emitted) and selfhost_c.is_file() and selfhost_c.stat().st_size > 0,
             "selfhost C emission failed")
     result["selfhost_c"] = identity(selfhost_c)
+    result["selfhost_build_timeout_seconds"] = selfhost_build_timeout()
     for mode in ("debug", "release"):
         binary = directory / ("selfhost-" + mode + bootstrap.EXE)
         argv = [selfhost, "build", source, "-o", binary]
         if mode == "release":
             argv.append("--release")
-        built = run("selfhost-" + mode + "-build", argv, timeout=120)
+        built = run("selfhost-" + mode + "-build", argv, timeout=result["selfhost_build_timeout_seconds"])
         failure = build_failure(built, index, mode, source, binary)
         if failure:
             result["build_failure"] = failure
@@ -184,7 +197,7 @@ def main():
     report_path = args.json.resolve()
     stage0 = args.stage0.resolve() if args.stage0 else None
     selfhost, manifest = args.selfhost.resolve(), args.manifest.resolve()
-    inputs = {"selfhost": selfhost, "manifest": manifest,
+    inputs = {"selfhost": selfhost, "manifest": manifest, "build_timeout_policy": SUPPORT,
               "runner": Path(__file__).resolve(), "bootstrap": bootstrap.SELFHOST / "bootstrap.py",
               "runtime": bootstrap.COMPILER / "runtime/yavo_rt.h", "toolchain": bootstrap.COMPILER / "toolchain.lock"}
     if stage0 is not None:

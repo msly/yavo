@@ -65,6 +65,83 @@ class BackendGapDiagnostics(unittest.TestCase):
         with patch.object(sys, "path", [str(ROOT / "selfhost"), *sys.path]):
             cls.gaps = load("reference_gap_control", "selfhost/reference_backend_gaps.py")
 
+    def simulate(self, platform, build_seconds, *, stop=None, exit_code=0, forced_timeout=False, bad_stdout=False):
+        case = self.gaps.validate_manifest(self.gaps.TESTS / "reference-backend-gaps.json")[0]
+        calls, result = [], {}
+        budget = 300 if platform == "win32" else 120
+
+        def fake(argv, directory, environment, timeout):
+            name = directory.name
+            calls.append((name, timeout))
+            if name == "selfhost-emit":
+                argv[-1].write_bytes(b"C placeholder")
+            build = name.endswith("-build")
+            self.assertEqual(timeout, budget if build else 30)
+            elapsed = build_seconds if build else 0.01
+            timed_out = build and (forced_timeout or elapsed > timeout)
+            code = (124 if elapsed > timeout else exit_code) if build else 0
+            if build:
+                # Even an existing artifact must not mask failure or timeout.
+                argv[argv.index("-o") + 1].write_bytes(b"exe placeholder")
+            out = b""
+            if name.endswith("-run"):
+                out = b"unexpected" if bad_stdout else case["stdout"].encode()
+            return {"record": {"exit_code": code, "timed_out": timed_out, "elapsed_seconds": elapsed},
+                    "stderr": b"", "stdout": out}
+
+        with tempfile.TemporaryDirectory() as folder, patch.object(sys, "platform", platform), \
+                patch.object(self.gaps.bootstrap, "run", side_effect=fake), \
+                patch.dict(core.os.environ, {"GITHUB_ACTIONS": "false"}):
+            outcome = self.assertRaisesRegex(ValueError, stop) if stop else contextlib.nullcontext()
+            with outcome:
+                self.gaps.check_case(case, 1, None, Path("stage2"), Path(folder), {"YAVO_ALLOC_CHECK": "1"}, result)
+        self.assertEqual(result["selfhost_build_timeout_seconds"], budget)
+        self.assertEqual([step for step, _ in calls].count("selfhost-debug-build"), 1)
+        if not stop:
+            self.assertEqual([step for step, _ in calls],
+                             ["selfhost-check", "selfhost-emit", "selfhost-debug-build", "selfhost-debug-run",
+                              "selfhost-release-build", "selfhost-release-run"])
+            self.assertTrue(all(result["selfhost_runs"][mode]["passed"] for mode in ("debug", "release")))
+        else:
+            self.assertNotIn("selfhost-release-build", result["commands"])
+        return result
+
+    def test_windows_only_build_deadline_and_boundaries(self):
+        for platform in ("linux", "darwin", "win32"):
+            with self.subTest(platform=platform):
+                self.simulate(platform, 119.999)
+                limit = 300 if platform == "win32" else 120
+                rejected = self.simulate(platform, limit + 0.001, stop="debug build failed")
+                self.assertEqual(rejected["build_failure"]["reason"], "timed-out")
+        for elapsed in (120.110, 299.999):
+            self.simulate("win32", elapsed)
+
+    def test_longer_budget_does_not_convert_failures_to_success(self):
+        for code, timed_out, reason in ((4, False, "nonzero-exit"), (124, False, "nonzero-exit"),
+                                        (124, True, "timed-out"), (0, True, "timed-out")):
+            with self.subTest(code=code, timed_out=timed_out):
+                result = self.simulate("win32", 120.110, exit_code=code, forced_timeout=timed_out,
+                                       stop="debug build failed")
+                self.assertEqual(result["build_failure"]["reason"], reason)
+        self.simulate("win32", 150, bad_stdout=True, stop="debug execution did not match")
+
+    def test_historical_reference_deadline_remains_120_even_on_windows(self):
+        case = self.gaps.validate_manifest(self.gaps.TESTS / "reference-backend-gaps.json")[0]
+        seen = []
+
+        def execute(name, argv, timeout=30):
+            seen.append((name, timeout))
+            if name == "stage0-emit":
+                argv[-1].write_bytes(b"C placeholder")
+            if name == "stage0-build":
+                raise RuntimeError("stop before historical build")
+            return {"record": {"exit_code": 0, "timed_out": False}}
+
+        with tempfile.TemporaryDirectory() as folder, patch.object(sys, "platform", "win32"), \
+                self.assertRaisesRegex(RuntimeError, "stop before historical build"):
+            self.gaps.check_reference(Path("stage0"), Path("source"), Path(folder), case, execute, {})
+        self.assertEqual(seen, [("stage0-check", 30), ("stage0-emit", 30), ("stage0-build", 120)])
+
     def test_timeout_flag_not_exit_124_controls_classification(self):
         with tempfile.TemporaryDirectory() as folder:
             binary = Path(folder) / "stale.exe"
@@ -109,7 +186,7 @@ class BackendGapDiagnostics(unittest.TestCase):
             if name == "selfhost-emit":
                 argv[-1].write_bytes(b"C placeholder")
             if name.endswith("-build"):
-                self.assertEqual(timeout, 120)
+                self.assertEqual(timeout, 300 if sys.platform == "win32" else 120)
                 if directory.parent.name != "case-01":
                     argv[argv.index("-o") + 1].write_bytes(b"exe placeholder")
             out = b"2 3 4\n" if name.endswith("-run") else b""
@@ -124,6 +201,9 @@ class BackendGapDiagnostics(unittest.TestCase):
                     contextlib.redirect_stdout(io.StringIO()) as log:
                 self.assertEqual(self.gaps.main(), 1)
             report = json.loads(output.read_bytes())
+            self.assertEqual(report["inputs"]["build_timeout_policy"],
+                             self.gaps.identity(ROOT / "tools/ci/csv_support.py"))
+            self.assertTrue(report["inputs_unchanged"])
             self.assertEqual(report["summary"], {"total": 2, "passed": 1, "failed": 1, "selfhost_runs": 2})
             self.assertEqual(report["failures"], ["dyncaps80_reference_optional_cap_collision: selfhost debug build failed"])
             first, second = report["cases"]
