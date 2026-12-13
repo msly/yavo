@@ -1,0 +1,201 @@
+{
+  "schema": "yavo-dev111-parallel-preflight/1",
+  "implementation": "27ceaa08ddd33c3e3603abe8e6de8dea3ad8137a",
+  "local_controls": {
+    "command": "python3 -B tools/ci/dev_test.py -v",
+    "passed": 13,
+    "failed": 0,
+    "new_tests": [
+      "two overlapping workers preserve the serial command set and report order",
+      "two failing controls retain the earlier error and successful prefix",
+      "a timeout remains fatal"
+    ]
+  },
+  "environment": {
+    "image": "python:3.11-bookworm",
+    "image_id": "sha256:44a0a52367a650db49c0a09d2ecf3abf3940061538a3ec6ae456ba251bd3b149",
+    "network": "none",
+    "os": "Linux",
+    "python_probe": {
+      "affinity": [0, 1, 2, 3],
+      "cpu_count": 4,
+      "platform": "linux",
+      "python": "3.11.18",
+      "quotas": {
+        "/sys/fs/cgroup/cpu.max": "max 100000"
+      }
+    }
+  },
+  "equivalence": "All eight decoded JSON reports were equal after removing only seconds. Clean HEAD and worktree verified before and after each run.",
+  "invocation": "YAVO_DEV_COMPILER=<trusted-cache105-linux-binary> sh tools/ci/dev-docker.sh --json [--jobs 1]",
+  "method": "Four alternating pairs on one clean commit, same 6 controls, same compiler and unchanged 88 selected frontend checks. No warmups discarded. Serial uses --jobs 1. Auto uses Linux default with at most three concurrent controls; same code and tests. Wall includes Docker startup. Load averages: 1/5/15 minutes.",
+  "reference": "The existing binary identifies these checks only; it was not rebuilt or matched to the source tree.",
+  "report": {
+    "base": "fc5f7d8969e73afe30ac8f9aa0f35c3bf6855695",
+    "changed": [
+      "compiler/validation/gap110-windows-timeout-2026-12-13.json",
+      "docs/validation-tiers.md",
+      "selfhost/core_cases.py",
+      "selfhost/reference_backend_gaps.py",
+      "tools/ci/dev-docker.sh",
+      "tools/ci/dev.py",
+      "tools/ci/dev_test.py",
+      "tools/ci/subset_core.py",
+      "tools/ci/subset_encoding_test.py",
+      "tools/ci/validation-policy.json"
+    ],
+    "checks": [
+      "tools/seed/seed.py",
+      "tools/ci/validation_plan_test.py",
+      "tools/ci/full_routing_test.py",
+      "tools/ci/core_environment_test.py",
+      "tools/ci/subset_encoding_test.py",
+      "tools/ci/dev_test.py"
+    ],
+    "ci_qualified": false,
+    "frontend": {
+      "compiler_sha256": "1595daf32e66207b1182fd98a5a628ae197999e97e8050b503a868ac45c1b585",
+      "matches_worktree": "not verified",
+      "passed": 88,
+      "status": "passed"
+    },
+    "head": "27ceaa08ddd33c3e3603abe8e6de8dea3ad8137a",
+    "plan": {
+      "baseline_commit": "fc5f7d8969e73afe30ac8f9aa0f35c3bf6855695",
+      "batch": 63,
+      "full_applications": false,
+      "full_fixtures": false,
+      "full_sanitizers": false,
+      "p0_sanitizer_qualification": false,
+      "paired_performance": false,
+      "reasons": [
+        "ordinary batch"
+      ],
+      "tier": "core"
+    },
+    "required_evidence": [
+      "Native Core x3 (including verify/fix)",
+      "Seed x3"
+    ],
+    "scope": "development-only",
+    "selection": {
+      "additional": [],
+      "available_cases": 2241,
+      "selected_cases": 88
+    },
+    "status": "preflight_passed"
+  },
+  "results": {
+    "seconds": {
+      "auto_median": 3.6815,
+      "median_paired_savings_s": 3.126,
+      "median_reduction_pct": 46.13,
+      "paired_savings_s": [2.996, 3.258, 2.625, 3.256],
+      "pairs_improved": 4,
+      "serial_median": 6.8335
+    },
+    "wall_including_docker_s": {
+      "auto_median": 4.4205,
+      "median_paired_savings_s": 3.102,
+      "median_reduction_pct": 41.99,
+      "paired_savings_s": [2.905, 3.299, 2.642, 3.301],
+      "pairs_improved": 4,
+      "serial_median": 7.6205
+    }
+  },
+  "samples": [
+    {
+      "load_after": [1.47, 1.67, 1.62],
+      "load_before": [1.42, 1.67, 1.62],
+      "mode": "serial",
+      "order": 1,
+      "pair": 1,
+      "seconds": 6.807,
+      "utc": "2026-12-13T15:31:16Z",
+      "wall_including_docker_s": 7.625
+    },
+    {
+      "load_after": [1.43, 1.66, 1.62],
+      "load_before": [1.47, 1.67, 1.62],
+      "mode": "auto",
+      "order": 2,
+      "pair": 1,
+      "seconds": 3.811,
+      "utc": "2026-12-13T15:31:23Z",
+      "wall_including_docker_s": 4.72
+    },
+    {
+      "load_after": [1.4, 1.65, 1.62],
+      "load_before": [1.43, 1.66, 1.62],
+      "mode": "auto",
+      "order": 3,
+      "pair": 2,
+      "seconds": 3.671,
+      "utc": "2026-12-13T15:31:28Z",
+      "wall_including_docker_s": 4.377
+    },
+    {
+      "load_after": [1.58, 1.68, 1.63],
+      "load_before": [1.4, 1.65, 1.62],
+      "mode": "serial",
+      "order": 4,
+      "pair": 2,
+      "seconds": 6.929,
+      "utc": "2026-12-13T15:31:33Z",
+      "wall_including_docker_s": 7.676
+    },
+    {
+      "load_after": [1.53, 1.67, 1.62],
+      "load_before": [1.58, 1.68, 1.63],
+      "mode": "serial",
+      "order": 5,
+      "pair": 3,
+      "seconds": 6.317,
+      "utc": "2026-12-13T15:31:41Z",
+      "wall_including_docker_s": 7.106
+    },
+    {
+      "load_after": [1.65, 1.69, 1.63],
+      "load_before": [1.53, 1.67, 1.62],
+      "mode": "auto",
+      "order": 6,
+      "pair": 3,
+      "seconds": 3.692,
+      "utc": "2026-12-13T15:31:48Z",
+      "wall_including_docker_s": 4.464
+    },
+    {
+      "load_after": [1.76, 1.71, 1.64],
+      "load_before": [1.65, 1.69, 1.63],
+      "mode": "auto",
+      "order": 7,
+      "pair": 4,
+      "seconds": 3.604,
+      "utc": "2026-12-13T15:31:53Z",
+      "wall_including_docker_s": 4.315
+    },
+    {
+      "load_after": [1.7, 1.7, 1.63],
+      "load_before": [1.76, 1.71, 1.64],
+      "mode": "serial",
+      "order": 8,
+      "pair": 4,
+      "seconds": 6.86,
+      "utc": "2026-12-13T15:31:57Z",
+      "wall_including_docker_s": 7.616
+    }
+  ],
+  "scope": "Offline Linux development preflight only. No claim about compiler speed, hosted CI, Windows or macOS.",
+  "diagnostic": {
+    "scope": "One further instrumented default run; excluded from paired results. Child times overlap; nested times do not sum.",
+    "jobs": 3,
+    "seconds": 3.867,
+    "control_group_seconds": 2.735,
+    "control_child_seconds_in_declaration_order": [0.472, 0.568, 1.525, 0.891, 0.933, 1.37],
+    "git_total_seconds": 0.401,
+    "git_commands": 25,
+    "validate_cases_seconds": 0.483,
+    "select_seconds": 0.04,
+    "frontend_seconds": 0.202
+  }
+}
