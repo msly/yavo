@@ -12,6 +12,8 @@ python3 tools/ci/dev.py --compiler build/seed/yavo --json
 python3 tools/ci/dev.py --base origin/main
 ```
 
+Linux 宿主没有 Python，但已安装 Docker、Git 且有本地镜像 `python:3.11-bookworm` 时，可用 `sh tools/ci/dev-docker.sh`。它禁用网络、不拉镜像，以当前 UID 只读挂载工作树和 Git 公共目录。可用 `YAVO_DEV_COMPILER=build/seed/yavo sh tools/ci/dev-docker.sh --json` 指定已有的、可信任的 Linux 编译器；路径相对仓库根目录。只在受信任的项目和镜像下使用。
+
 快检默认从策略基线比较提交、索引、工作树和未忽略的新文件，保留改名两端。用 Git 原有路径规则估算额外专项；用例选择保留策略基线和语义骨架，纳入新增模块。无法解析基线、检查命令失败或种子不再匹配都会非零退出。改编译器后遇到种子过期，按种子更新流程另行重建，快检不会写入种子。
 
 默认检查差异、变更 Python 语法、种子哈希、夹具清单、选例、路由与环境控制。加 `--compiler` 仅用指定二进制执行 `check`，按现有诊断规则比对；SHA-256 只标识本次用到的文件，**不证明二进制来自当前工作树**。不构建、不运行样例，也不证明固定点或跨平台通过。`ci_qualified` 恒为 false；`required_evidence` 表示快检未提供的正式验收项，不查询远端状态，不能据此跳过原有 CI。普通文档过滤、事件基线与发布标签以实际工作流为准。
