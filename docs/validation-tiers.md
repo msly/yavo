@@ -1,5 +1,21 @@
 # 自举验收分层（第 52 批起）
 
+## 日常开发：先走离线快检
+
+在仓库根目录执行，需 Git 历史和 Python 3.11+ 标准库；不安装工具链，不触发、取消或等待 CI。
+
+```sh
+python3 tools/ci/dev.py
+# 可选：用已信任的本机二进制检查所选用例，输出机器可读结果。
+python3 tools/ci/dev.py --compiler build/seed/yavo --json
+# 比对本次拟推送的基线；也可用 --requested full 预览完整门，不启动它。
+python3 tools/ci/dev.py --base origin/main
+```
+
+快检默认从策略基线比较提交、索引、工作树和未忽略的新文件，保留改名两端。用 Git 原有路径规则估算额外专项；用例选择保留策略基线和语义骨架，纳入新增模块。无法解析基线、检查命令失败或种子不再匹配都会非零退出。改编译器后遇到种子过期，按种子更新流程另行重建，快检不会写入种子。
+
+默认检查差异、变更 Python 语法、种子哈希、夹具清单、选例、路由与环境控制。加 `--compiler` 仅用指定二进制执行 `check`，按现有诊断规则比对；SHA-256 只标识本次用到的文件，**不证明二进制来自当前工作树**。不构建、不运行样例，也不证明固定点或跨平台通过。`ci_qualified` 恒为 false；`required_evidence` 表示快检未提供的正式验收项，不查询远端状态，不能据此跳过原有 CI。普通文档过滤、事件基线与发布标签以实际工作流为准。
+
 阶段 B 第 45 批起，三平台 Native Core 与 Source-free Full 都从已提交的 C 种子和锁定 Zig 构建；Rust 编译器源码、Cargo 文件和旧 Rust 驱动已从生产检出移除。默认 `--tier full` 执行完整冻结语义和七个应用；CI 另接独立 CLI、129 规格包、原始集成合同、运行时/执行器/文件系统/目标/分配与插桩归档。Rust 全 Cargo 与实时差分只在独立 `rust-reference.yml` 的 `workflow_dispatch` 中执行，使用固定历史提交。每个正式门绑定同次 Full 的两代编译器、实际输入、命令、流和产物；开发预验收单独标记。[本批资格状态](rust-retirement104.md) · [验证策略](../tools/ci/validation-policy.json)。
 
 | 层级 | 触发 | 必跑项目 | 不计作本层通过的项目 |
