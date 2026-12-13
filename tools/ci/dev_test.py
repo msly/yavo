@@ -8,6 +8,7 @@ from pathlib import Path
 import subprocess
 import sys
 import tempfile
+import threading
 import unittest
 from unittest.mock import patch
 
@@ -87,6 +88,42 @@ class Changes(unittest.TestCase):
             tier = dev.route(policy(batch=batch, milestone=mark), self.base, "core", ref)
             self.assertIn("Source-free Full x3", dev.pending(tier))
             self.assertIn("P0 sanitizers", dev.pending(tier))
+
+
+class Controls(unittest.TestCase):
+    def test_parallel_overlaps_but_keeps_serial_commands_and_order(self):
+        with patch.object(dev.subprocess, "run") as serial:
+            expected = list(dev.controls(1))
+        self.assertEqual(expected, ["tools/seed/seed.py", "tools/ci/validation_plan_test.py",
+                                    "tools/ci/full_routing_test.py", "tools/ci/core_environment_test.py",
+                                    "tools/ci/subset_encoding_test.py", "tools/ci/dev_test.py"])
+        barrier = threading.Barrier(2, timeout=5)
+        with patch.object(dev.subprocess, "run", side_effect=lambda *a, **kw: barrier.wait()) as parallel:
+            self.assertEqual(list(dev.controls(2)), expected)
+        self.assertCountEqual(parallel.call_args_list, serial.call_args_list)
+
+    def test_later_failure_cannot_hide_earlier_failure(self):
+        later = threading.Event()
+
+        def run(command, **kwargs):
+            if command[2] == "tools/ci/validation_plan_test.py":
+                self.assertTrue(later.wait(5))
+                raise subprocess.CalledProcessError(7, command, stderr=b"first failure")
+            if command[2] == "tools/ci/full_routing_test.py":
+                later.set()
+                raise subprocess.TimeoutExpired(command, 45)
+
+        passed = []
+        with patch.object(dev.subprocess, "run", side_effect=run), \
+                self.assertRaises(subprocess.CalledProcessError) as error:
+            passed.extend(dev.controls(2))
+        self.assertEqual(passed, ["tools/seed/seed.py"])
+        self.assertEqual(error.exception.stderr, b"first failure")
+
+    def test_timeout_still_aborts(self):
+        with patch.object(dev.subprocess, "run", side_effect=subprocess.TimeoutExpired("seed", 45)), \
+                self.assertRaises(subprocess.TimeoutExpired):
+            list(dev.controls(3))
 
 
 class Feedback(unittest.TestCase):

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Offline development feedback only. Never starts, waits for, or qualifies CI."""
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import json
 import os
 from pathlib import Path
@@ -16,6 +17,25 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "selfhost"))
 import bootstrap
 import core_cases
+
+CONTROLS = (("tools/seed/seed.py", "check"), ("tools/ci/validation_plan_test.py",),
+            ("tools/ci/full_routing_test.py",), ("tools/ci/core_environment_test.py",),
+            ("tools/ci/subset_encoding_test.py",), ("tools/ci/dev_test.py",))
+
+
+def controls(jobs):
+    # Independent read-only scripts with isolated scratch directories. Consume
+    # results in declaration order so failures retain the same successful prefix.
+    def check(command):
+        subprocess.run([sys.executable, "-B", *command], cwd=ROOT, capture_output=True,
+                       timeout=45, check=True)
+        return command[0]
+
+    if jobs == 1:
+        yield from map(check, CONTROLS)
+    else:
+        with ThreadPoolExecutor(max_workers=jobs) as pool:
+            yield from pool.map(check, CONTROLS)
 
 
 def git(*args):
@@ -100,12 +120,8 @@ def run(args, report):
     cases, selected = core_cases.select(bootstrap.validate_cases(), baseline, changed_paths=fixtures)
     report["selection"] = {key: selected[key] for key in ("selected_cases", "available_cases")}
     report["selection"]["additional"] = [c["id"] for c in cases if c["id"] not in core_cases.CORE_IDS]
-    for command in (["tools/seed/seed.py", "check"], ["tools/ci/validation_plan_test.py"],
-                    ["tools/ci/full_routing_test.py"], ["tools/ci/core_environment_test.py"],
-                    ["tools/ci/subset_encoding_test.py"], ["tools/ci/dev_test.py"]):
-        subprocess.run([sys.executable, "-B", *command], cwd=ROOT, capture_output=True,
-                       timeout=45, check=True)
-        report["checks"].append(command[0])
+    for name in controls(args.jobs):
+        report["checks"].append(name)
     if args.compiler:
         frontend(args.compiler.resolve(), cases, report["frontend"])
 
@@ -114,6 +130,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--base", help="Git commit to compare against (default: policy baseline)")
     parser.add_argument("--compiler", type=Path, help="also check selected fixtures with this trusted binary")
+    parser.add_argument("--jobs", type=int, choices=(1, 2, 3),
+                        default=min(3, os.cpu_count() or 1) if sys.platform == "linux" else 1,
+                        help="parallel control scripts (Linux: up to 3, elsewhere: 1; 1 runs serially)")
     parser.add_argument("--requested", default="auto",
                         choices=("auto", "core", "full-fixtures", "full-applications", "full"))
     parser.add_argument("--json", action="store_true")
@@ -123,7 +142,7 @@ def main():
               "frontend": {"status": "not run"}, "required_evidence": ["undetermined; do not skip CI"]}
     try:
         run(args, report)
-    except (OSError, ValueError, KeyError, TypeError, SyntaxError, subprocess.SubprocessError) as error:
+    except (OSError, ValueError, KeyError, TypeError, SyntaxError, RuntimeError, subprocess.SubprocessError) as error:
         report["error"] = str(error)
         if isinstance(error, subprocess.CalledProcessError):
             report["detail"] = ((error.stdout or b"") + (error.stderr or b""))[-1500:].decode("utf-8", "replace")
