@@ -59,6 +59,83 @@ def utf8_json(path, value):
     path.write_bytes((json.dumps(value, ensure_ascii=False) + "\n").encode("utf-8"))
 
 
+class BackendGapDiagnostics(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        with patch.object(sys, "path", [str(ROOT / "selfhost"), *sys.path]):
+            cls.gaps = load("reference_gap_control", "selfhost/reference_backend_gaps.py")
+
+    def test_timeout_flag_not_exit_124_controls_classification(self):
+        with tempfile.TemporaryDirectory() as folder:
+            binary = Path(folder) / "stale.exe"
+            binary.write_bytes(b"does not qualify a failed command")
+            for timed_out, expected in ((False, "nonzero-exit"), (True, "timed-out")):
+                built = {"record": {"exit_code": 124, "timed_out": timed_out, "elapsed_seconds": 120.2},
+                         "stderr": b""}
+                with patch.dict(core.os.environ, {"GITHUB_ACTIONS": "false"}), \
+                        contextlib.redirect_stdout(io.StringIO()) as log:
+                    info = self.gaps.build_failure(built, 1, "debug", Path("a\U0001f680"), binary)
+                self.assertEqual(log.getvalue(), "")
+                self.assertEqual(info["reason"], expected)
+                self.assertTrue(info["output_file"])
+                self.assertEqual(info["source_utf16"], 3)
+
+    def test_launch_error_retains_127_but_never_prints_private_stderr(self):
+        with tempfile.TemporaryDirectory() as folder, patch.dict(core.os.environ, {"GITHUB_ACTIONS": "true"}), \
+                patch.object(subprocess, "Popen", side_effect=OSError("private\n::error::forged")), \
+                contextlib.redirect_stdout(io.StringIO()) as log:
+            binary = Path(folder) / "private-output.exe"
+            built = self.gaps.bootstrap.run(["fake"], Path(folder) / "command", {})
+            info = self.gaps.build_failure(built, 1, "debug", Path("private-source"), binary)
+            self.assertEqual((info["exit_code"], info["reason"], info["timed_out"]), (127, "nonzero-exit", False))
+            self.assertEqual(info["stderr_bytes"], len(built["stderr"]))
+            self.assertIn(b"private", built["stderr"])
+            self.assertEqual(len(log.getvalue().splitlines()), 1)
+            self.assertNotIn("private", log.getvalue())
+            self.assertNotIn("forged", log.getvalue())
+
+    def test_driver_markers_are_labels_not_raw_diagnostics(self):
+        built = {"record": {"exit_code": 4, "timed_out": False, "elapsed_seconds": 2.5},
+                 "stderr": b"C toolchain failed (status 1)\ncannot remove temporary directory: private"}
+        with contextlib.redirect_stdout(io.StringIO()) as log:
+            info = self.gaps.build_failure(built, 2, "release", Path("a"), Path("b"))
+        self.assertEqual(info["driver_markers"], "backend-status,cleanup")
+        self.assertNotIn("private", log.getvalue())
+
+    def test_zero_exit_without_file_fails_only_first_debug_and_preserves_report(self):
+        # Exercise the actual report and both frozen inputs, without building or running a program.
+        def fake(argv, directory, env, timeout):
+            name = directory.name
+            if name == "selfhost-emit":
+                argv[-1].write_bytes(b"C placeholder")
+            if name.endswith("-build"):
+                self.assertEqual(timeout, 120)
+                if directory.parent.name != "case-01":
+                    argv[argv.index("-o") + 1].write_bytes(b"exe placeholder")
+            out = b"2 3 4\n" if name.endswith("-run") else b""
+            return {"record": {"exit_code": 0, "timed_out": False, "elapsed_seconds": 0.25},
+                    "stderr": b"", "stdout": out}
+
+        with tempfile.TemporaryDirectory() as folder:
+            output = Path(folder) / "reference-backend-gaps.json"
+            args = ["gaps", "--selfhost-only", "--selfhost", __file__, "--json", str(output)]
+            with patch.object(sys, "argv", args), patch.object(self.gaps.bootstrap, "run", side_effect=fake), \
+                    patch.dict(core.os.environ, {"GITHUB_ACTIONS": "true"}), \
+                    contextlib.redirect_stdout(io.StringIO()) as log:
+                self.assertEqual(self.gaps.main(), 1)
+            report = json.loads(output.read_bytes())
+            self.assertEqual(report["summary"], {"total": 2, "passed": 1, "failed": 1, "selfhost_runs": 2})
+            self.assertEqual(report["failures"], ["dyncaps80_reference_optional_cap_collision: selfhost debug build failed"])
+            first, second = report["cases"]
+            self.assertEqual(first["build_failure"]["reason"], "output-not-file")
+            self.assertFalse(first["build_failure"]["output_file"])
+            self.assertNotIn("selfhost-release-build", first["commands"])
+            self.assertNotIn("build_failure", second)
+            self.assertEqual(set(second["selfhost_runs"]), {"debug", "release"})
+            self.assertEqual(log.getvalue().count("::error title=Yavo backend gap::"), 1)
+            self.assertIn("stage=selfhost-debug-build reason=output-not-file", log.getvalue())
+
+
 class SubsetEncodingTests(unittest.TestCase):
     def test_frozen_sweep_annotation_preserves_exit_and_stops_after_failure(self):
         for codes, expected in (([17], "frozen-corpus"), ([0, 23], "backend-gaps"), ([0, 0], None)):

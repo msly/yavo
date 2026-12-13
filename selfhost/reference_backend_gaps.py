@@ -95,6 +95,41 @@ def check_reference(stage0, source, directory, case, run, result):
             "reference build did not fail at the declared generated-C collision")
 
 
+def build_failure(built, index, mode, source, binary):
+    """Only bounded metadata goes to public annotations; raw streams stay in the receipt."""
+    record = built["record"]
+    try:
+        output_file = binary.is_file()
+    except OSError:
+        output_file = None
+    if bootstrap.succeeded(built) and output_file:
+        return None
+    if record["timed_out"]:
+        reason = "timed-out"
+    elif record["exit_code"] != 0:
+        reason = "nonzero-exit"
+    else:
+        reason = "output-not-file"
+    # Mark only known driver diagnostics. An exit code alone (e.g. 124)
+    # does not establish either a timeout or a specific backend error.
+    signals = []
+    for marker, tag in ((b"C toolchain failed (status ", "backend-status"),
+                        (b"cannot start pinned C toolchain:", "backend-launch"),
+                        (b"C toolchain failed: cannot ", "output-preparation"),
+                        (b"cannot remove temporary directory:", "cleanup")):
+        if marker in built["stderr"]:
+            signals.append(tag)
+    info = {"case_index": index, "stage": "selfhost-" + mode + "-build", "reason": reason,
+            "exit_code": record["exit_code"], "timed_out": record["timed_out"],
+            "elapsed_ms": round(record["elapsed_seconds"] * 1000), "output_file": output_file,
+            "stderr_bytes": len(built["stderr"]), "driver_markers": ",".join(signals) or "none"}
+    for name, path in (("source", source), ("output", binary)):
+        info[name + "_utf16"] = len(str(path).encode("utf-16-le", "surrogatepass")) // 2
+    if os.environ.get("GITHUB_ACTIONS") == "true":
+        print("::error title=Yavo backend gap::" + " ".join(f"{k}={v}" for k, v in info.items()), flush=True)
+    return info
+
+
 def check_case(case, index, stage0, selfhost, work, environment, result):
     source = (TESTS / case["file"]).resolve()
     directory = work / ("case-%02d" % index)
@@ -124,7 +159,10 @@ def check_case(case, index, stage0, selfhost, work, environment, result):
         if mode == "release":
             argv.append("--release")
         built = run("selfhost-" + mode + "-build", argv, timeout=120)
-        require(bootstrap.succeeded(built) and binary.is_file(), "selfhost " + mode + " build failed")
+        failure = build_failure(built, index, mode, source, binary)
+        if failure:
+            result["build_failure"] = failure
+            raise ValueError("selfhost " + mode + " build failed")
         executed = run("selfhost-" + mode + "-run", [binary])
         passed = (bootstrap.succeeded(executed) and executed["stdout"] == case["stdout"].encode("utf-8") and
                   executed["stderr"] == case["stderr"].encode("utf-8"))
