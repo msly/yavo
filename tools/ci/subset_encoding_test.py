@@ -60,6 +60,38 @@ def utf8_json(path, value):
 
 
 class SubsetEncodingTests(unittest.TestCase):
+    def test_frozen_sweep_annotation_preserves_exit_and_stops_after_failure(self):
+        for codes, expected in (([17], "frozen-corpus"), ([0, 23], "backend-gaps"), ([0, 0], None)):
+            with self.subTest(codes=codes), patch.dict(core.os.environ, {"GITHUB_ACTIONS": "true"}), \
+                    patch.object(sys, "argv", ["subset_core", "--bootstrap-output", "private-input"]), \
+                    patch.object(core, "prepare", return_value=({}, Path("private-compiler"), True)), \
+                    patch.object(core.subprocess, "call", side_effect=codes) as call, \
+                    contextlib.redirect_stdout(io.StringIO()) as log:
+                self.assertEqual(core.main(), codes[-1])
+                self.assertEqual(call.call_count, len(codes))
+                message = f"::error title=Yavo Core sweep::stage={expected} exit={codes[-1]}\n" if expected else ""
+                self.assertEqual(log.getvalue(), message)
+
+    def test_precondition_annotation_is_bounded_and_never_calls_children(self):
+        for github in ("true", "false"):
+            with self.subTest(github=github), patch.dict(core.os.environ, {"GITHUB_ACTIONS": github}), \
+                    patch.object(sys, "argv", ["subset_core", "--bootstrap-output", "private-input"]), \
+                    patch.object(core, "prepare", side_effect=ValueError("private-path\n::error::forged")), \
+                    patch.object(core.subprocess, "call") as call, contextlib.redirect_stdout(io.StringIO()) as log:
+                with self.assertRaises(ValueError):
+                    core.main()
+                call.assert_not_called()
+                expected = "::error title=Yavo Core sweep::stage=precondition exit=1\n" if github == "true" else ""
+                self.assertEqual(log.getvalue(), expected)
+
+    def test_child_launch_failure_is_not_a_success(self):
+        with patch.dict(core.os.environ, {"GITHUB_ACTIONS": "true"}), \
+                patch.object(core.subprocess, "call", side_effect=OSError("private child path")), \
+                contextlib.redirect_stdout(io.StringIO()) as log:
+            with self.assertRaises(OSError):
+                core.sweep("backend-gaps", ["private"])
+            self.assertEqual(log.getvalue(), "::error title=Yavo Core sweep::stage=backend-gaps exit=1\n")
+
     def test_core_reads_utf8_receipt_and_preserves_unicode_argv(self):
         with tempfile.TemporaryDirectory() as directory:
             output = Path(directory) / "回执 with space"
