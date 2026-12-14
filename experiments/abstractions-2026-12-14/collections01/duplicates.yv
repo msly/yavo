@@ -1,0 +1,37 @@
+use collections
+use iter
+use adjacent
+
+fn noDuplicate(items: []int) {
+    if let _bad = collections.firstAdjacentDuplicate(items) { panic("unexpected pair") }
+}
+
+fn main() {
+    let empty: Vec[int] = []
+    noDuplicate(empty)
+    noDuplicate([3])
+    noDuplicate([3, 0, 3])
+    var owner = [99, 4, 7, 7, 8, 8, 99]
+    let middle = owner[1..6]
+    let first = collections.firstAdjacentDuplicate(middle) ?? return
+    let another = collections.firstAdjacentDuplicate(owner[4..6]) ?? return
+    println("${first.len()} ${first[0]} ${first[1]} ${another[0]} ${another[1]}")
+    println(iter.firstWhere(first, (n) => n > 6) ?? -1)
+    owner.push(15)
+    println(owner.len())
+    // Interleave two instances of the existing cursor on independent inputs.
+    let left = [10, 20, 30]
+    let right = [90, 80, 70]
+    var lp = Cursor{}
+    var rp = Cursor{}
+    let a = iter.nextAdjacent(left, &lp) ?? return
+    let b = iter.nextAdjacent(right, &rp) ?? return
+    let c = iter.nextAdjacent(left, &lp) ?? return
+    let d = iter.nextAdjacent(right, &rp) ?? return
+    println("${a[0]} ${a[1]} ${b[0]} ${b[1]} ${c[0]} ${c[1]} ${d[0]} ${d[1]}")
+    if let _bad = iter.nextAdjacent(left, &lp) { panic("left not exhausted") }
+    if let _bad = iter.nextAdjacent(right, &rp) { panic("right not exhausted") }
+    if let _bad = iter.nextAdjacent(left, &lp) { panic("left EOF changed") }
+    if let _bad = iter.nextAdjacent(right, &rp) { panic("right EOF changed") }
+    println("eof ${lp.offset} ${rp.offset}")
+}
