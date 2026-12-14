@@ -827,7 +827,9 @@ jobs:
         run: ${{ matrix.python }} tools/ci/agent_docs.py --bootstrap-output compiler/target/ci/selfhost
       - name: Validate A1 named callback parameters on both bootstrap producers
         env:
+          ZIG_GLOBAL_CACHE_DIR: ${{ steps.zig_runtime.outputs.directory || env.ZIG_GLOBAL_CACHE_DIR || format('{0}/yavo-zig-cold', runner.temp) }}
           YAVO_HOME: ${{ runner.temp }}/yavo-home
+          YAVO_CACHE_DIR: ${{ runner.temp }}/yavo-cache
         run: ${{ matrix.python }} experiments/abstractions-2026-12-14/a1/check.py --bootstrap-output compiler/target/ci/selfhost ${{ runner.os == 'Linux' && '--sanitize-cc gcc' || '' }}
       - name: Sweep the original corpus with the final selfhost compiler
         env:

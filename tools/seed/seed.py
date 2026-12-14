@@ -93,6 +93,11 @@ def host_key() -> str:
     return arch + "-" + system
 
 
+def host_cc_flags() -> list[str]:
+    # Do not let a redistributable Linux x64 seed inherit optional host ISA features.
+    return [*CC_FLAGS, "-mcpu=baseline"] if host_key() == "x86_64-linux" else list(CC_FLAGS)
+
+
 def parse_lock(text: str) -> tuple[str, dict[str, tuple[str, str]]]:
     version = ""
     entries: dict[str, tuple[str, str]] = {}
@@ -331,9 +336,7 @@ def build(args) -> int:
     if external is None and runtime_hash != record["runtime_header"]["sha256"]:
         raise SeedError("runtime changed while preparing the seed build")
 
-    # Zig cc normally tunes for the build host, even for a redistributable seed.
-    # A Linux x64 build must not inherit the CI runner's optional ISA extensions.
-    cc_flags = [*CC_FLAGS, "-mcpu=baseline"] if host_key() == "x86_64-linux" else CC_FLAGS
+    cc_flags = host_cc_flags()
 
     def compile_c(label: str, c_file: Path, output: Path) -> None:
         output.parent.mkdir(parents=True, exist_ok=True)

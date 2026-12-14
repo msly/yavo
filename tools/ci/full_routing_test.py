@@ -225,7 +225,7 @@ def audit_zig_runtime(workflow):
                     "native Zig cache escaped to " + name)
     require(not any(k in workflow["global"] for k in keys), "global Zig override")
     job = workflow["jobs"]["native"]
-    require(job["raw"].count(keys[0] + ":") == 4 and keys[1] not in job["raw"], "unexpected Zig cache scope")
+    require(job["raw"].count(keys[0] + ":") == 5 and keys[1] not in job["raw"], "unexpected Zig cache scope")
     directory = ("${{ steps.zig_runtime.outputs.directory || env.ZIG_GLOBAL_CACHE_DIR || "
                  "format('{0}/yavo-zig-cold', runner.temp) }}")
     for host in ("Linux", "Windows", "macOS"):
@@ -236,7 +236,9 @@ def audit_zig_runtime(workflow):
                     [item for item in steps if item.get("uses") == action], "tier-specific Zig runtime override")
         uses = [i for i, step in enumerate(steps) if step.get("uses") == action]
         consumers = {one(steps, "selfhost/bootstrap.py", "--tier core"),
-                     one(steps, script("agent_docs")), one(steps, script("selfhost_metrics")),
+                     one(steps, script("agent_docs")),
+                     one(steps, "experiments/abstractions-2026-12-14/a1/check.py"),
+                     one(steps, script("selfhost_metrics")),
                      one(steps, script("selfhost_patterns"))}
         observed = {i: item["options"][keys[0]] for i, item in enumerate(steps) if keys[0] in item["options"]}
         require(observed == {i: directory for i in consumers}, "unexpected Zig cache consumers")

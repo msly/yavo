@@ -103,15 +103,16 @@ def verify_seed(output):
             and report["zig"]["version"] == version and sha(zig) == report["zig"]["sha256"],
             "locked Zig identity")
     include = work / "include"
+    cc_flags = seed.host_cc_flags()
     steps = [
         ("zig-version", [zig, "version"], None),
-        ("build-s0-from-seed", [zig, "cc", *seed.CC_FLAGS, "-I", include, seed.SEED_C,
+        ("build-s0-from-seed", [zig, "cc", *cc_flags, "-I", include, seed.SEED_C,
                                 "-o", work / "s0/yavo-selfhost"], None),
         ("s0-emit-c1", [work / "s0/yavo-selfhost", "emit-c", "main.yv", "-o", work / "c1/yavo-selfhost.c"], work / "src"),
-        ("build-s1", [zig, "cc", *seed.CC_FLAGS, "-I", include, work / "c1/yavo-selfhost.c",
+        ("build-s1", [zig, "cc", *cc_flags, "-I", include, work / "c1/yavo-selfhost.c",
                       "-o", work / "s1/yavo-selfhost"], None),
         ("s1-emit-c2", [work / "s1/yavo-selfhost", "emit-c", "main.yv", "-o", work / "c2/yavo-selfhost.c"], work / "src"),
-        ("build-s2", [zig, "cc", *seed.CC_FLAGS, "-I", include, work / "c2/yavo-selfhost.c",
+        ("build-s2", [zig, "cc", *cc_flags, "-I", include, work / "c2/yavo-selfhost.c",
                       "-o", compiler], None),
         ("s1-check-hello", [work / "s1/yavo-selfhost", "check", "hello.yv"], work / "hello"),
         ("s1-run-hello", [work / "s1/yavo-selfhost", "run", "hello.yv", "--release"], work / "hello"),

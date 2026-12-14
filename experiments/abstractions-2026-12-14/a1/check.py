@@ -50,12 +50,14 @@ def check(compiler, sanitize):
     with tempfile.TemporaryDirectory(prefix="yavo-a1-") as temp:
         folder = Path(temp)
 
-        def run(*cli):
+        def run(*cli, timeout=30):
             return subprocess.run([exe, *map(str, cli)], capture_output=True,
-                                  timeout=120, cwd=folder, env=env)
+                                  timeout=timeout, cwd=folder, env=env)
 
         for mode in ((), ("--release",)):
-            p = run("run", SOURCE, *mode)
+            print("A1 build/run: " + ("Release" if mode else "Debug"), flush=True)
+            # A cold native Zig runtime can take longer than the frontend checks.
+            p = run("run", SOURCE, *mode, timeout=300)
             assert (p.returncode, p.stdout, p.stderr) == (0, EXPECTED, b""), p
         for name, (code, source) in CASES.items():
             path = folder / (name + ".yv")
