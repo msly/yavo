@@ -2,7 +2,7 @@ name: Yavo CI
 
 on:
   push:
-    branches: [main, phase-b43-system102, phase-b44-full103, phase-b45-retire104, phase-b49-zig107]
+    branches: [main, phase-b43-system102, phase-b44-full103, phase-b45-retire104, phase-b49-zig107, experiment/yavo-named-callback-a1]
     tags: ["v*"]
     paths:
       - '**'
@@ -825,6 +825,10 @@ jobs:
           YAVO_HOME: ${{ runner.temp }}/yavo-home
           YAVO_CACHE_DIR: ${{ runner.temp }}/yavo-cache
         run: ${{ matrix.python }} tools/ci/agent_docs.py --bootstrap-output compiler/target/ci/selfhost
+      - name: Validate A1 named callback parameters on both bootstrap producers
+        env:
+          YAVO_HOME: ${{ runner.temp }}/yavo-home
+        run: ${{ matrix.python }} experiments/abstractions-2026-12-14/a1/check.py --bootstrap-output compiler/target/ci/selfhost ${{ runner.os == 'Linux' && '--sanitize-cc gcc' || '' }}
       - name: Sweep the original corpus with the final selfhost compiler
         env:
           YAVO_HOME: ${{ runner.temp }}/yavo-home
