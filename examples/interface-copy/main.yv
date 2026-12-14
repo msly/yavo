@@ -1,0 +1,83 @@
+use transfer
+
+// The source only stores a cursor. Neither reader needs a heap buffer.
+struct Message: transfer.Reader {
+    offset: int = 0
+    failAt: int = -1
+
+    fn read(inout self, out: inout byte) -> bool ! transfer.Failure {
+        let text = "Yavo"
+        if self.offset == self.failAt { return err(.Read) }
+        if self.offset == text.len() { return false }
+        out = text[self.offset]
+        self.offset += 1
+        return true
+    }
+}
+
+struct Repeat: transfer.Reader {
+    left: int
+    value: byte
+
+    fn read(inout self, out: inout byte) -> bool ! transfer.Failure {
+        if self.left == 0 { return false }
+        out = self.value
+        self.left -= 1
+        return true
+    }
+}
+
+struct Checksum: transfer.Writer {
+    sum: int = 0
+    count: int = 0
+    limit: int = 4
+    stalled: bool = false
+
+    fn write(inout self, value: byte) -> bool ! transfer.Failure {
+        if self.stalled { return false }
+        if self.count == self.limit { return err(.Write) }
+        self.sum += int(value)
+        self.count += 1
+        return true
+    }
+}
+
+fn failureCode(problem: transfer.Failure) -> int {
+    return match problem {
+        .Read => -1
+        .Write => -2
+        .NoProgress => -3
+    }
+}
+
+fn main() {
+    var message = Message{}
+    var first = Checksum{}
+    let n = transfer.copy(&message, &first) catch e => failureCode(e)
+    println("message ${n} ${message.offset} ${first.count} ${first.sum}")
+
+    var repeat = Repeat{value: 'X', left: 3}
+    var second = Checksum{}
+    let m = transfer.copy(&repeat, &second) catch e => failureCode(e)
+    println("repeat ${m} ${repeat.left} ${second.count} ${second.sum}")
+
+    // An exhausted source must not consult the writer at all.
+    var blocked = Checksum{stalled: true}
+    let empty = transfer.copy(&repeat, &blocked) catch e => failureCode(e)
+    println("eof ${empty} ${repeat.left} ${blocked.count}")
+
+    var broken = Message{failAt: 2}
+    var partial = Checksum{}
+    let read = transfer.copy(&broken, &partial) catch e => failureCode(e)
+    println("read ${read} ${broken.offset} ${partial.count} ${partial.sum}")
+
+    // No rollback: a byte read before a write error stays consumed.
+    var input = Message{}
+    var full = Checksum{limit: 1}
+    let write = transfer.copy(&input, &full) catch e => failureCode(e)
+    println("write ${write} ${input.offset} ${full.count} ${full.sum}")
+
+    var one = Repeat{value: '\0', left: 2}
+    let stalled = transfer.copy(&one, &blocked) catch e => failureCode(e)
+    println("stall ${stalled} ${one.left} ${blocked.count}")
+}

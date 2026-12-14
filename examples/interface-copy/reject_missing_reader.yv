@@ -1,0 +1,16 @@
+use transfer
+
+// Same method signature, but no explicit Reader implementation.
+struct Lookalike {
+    fn read(inout self, out: inout byte) -> bool ! transfer.Failure { return false }
+}
+
+struct Sink: transfer.Writer {
+    fn write(inout self, value: byte) -> bool ! transfer.Failure { return true }
+}
+
+fn main() {
+    var input = Lookalike{}
+    var output = Sink{}
+    let _ = transfer.copy(&input, &output) catch _ => -1
+}

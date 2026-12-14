@@ -1,0 +1,23 @@
+// A read fills one byte and returns true, or returns false at EOF.
+// False from a writer means that it made no progress.
+pub enum Failure { Read, Write, NoProgress }
+
+pub interface Reader {
+    fn read(inout self, out: inout byte) -> bool ! Failure
+}
+
+pub interface Writer {
+    fn write(inout self, value: byte) -> bool ! Failure
+}
+
+pub fn copy[R: Reader, W: Writer](src: inout R, dst: inout W) -> int ! Failure {
+    var n = 0
+    var value = '\0'
+    loop {
+        let ready = try src.read(&value)
+        if !ready { return n }
+        let written = try dst.write(value)
+        if !written { return err(.NoProgress) }
+        n += 1
+    }
+}
