@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parent
 CASES = (
     ("builtin_borrow_capture", None, "1\n"),
     ("explicit_iteration", None, "1\n0\n"),
+    ("predicate_policy", None, "5\n2\n-1\n"),
     ("proposed_function_parameter", "E0020", None),
     ("untyped_lambda_value", "U0001", None),
     ("custom_for", "E0001", None),
@@ -43,6 +44,14 @@ def main():
                                      cwd=directory, text=True, timeout=120)
                 row["stdout"] = ran.stdout
                 ok = ran.returncode == 0 and not ran.stderr and ran.stdout == expected
+            if label == "predicate_policy" and ok:
+                report = subprocess.run([str(compiler), "allocations", "concreteChecks", "--file",
+                                         str(source), "--json"], cwd=directory, capture_output=True, timeout=30)
+                summary = json.loads(report.stdout)
+                row["allocator"] = {"subject": summary["subject"], "status": summary["status"],
+                                    "has_unknown": summary["has_unknown"]}
+                ok = (report.returncode == 0 and not report.stderr and summary["status"] == "no_alloc"
+                      and summary["has_unknown"] is False and summary["source_sha256"] == row["source_sha256"])
             row["passed"] = ok
             result["cases"].append(row)
     print(json.dumps(result, indent=2, ensure_ascii=False))

@@ -1,0 +1,32 @@
+// Working comparator for the proposed function-parameter slice.
+// No anonymous callback or type erasure. The main function may allocate its input Vec.
+interface Predicate {
+    fn accepts(self, value: int) -> bool
+}
+
+struct GreaterThan: Predicate {
+    threshold: int
+    fn accepts(self, value: int) -> bool { return value > self.threshold }
+}
+
+struct Even: Predicate {
+    fn accepts(self, value: int) -> bool { return value % 2 == 0 }
+}
+
+fn first[P: Predicate](items: []int, policy: P) -> ?int {
+    for item in items {
+        if policy.accepts(item) { return some(item) }
+    }
+    return none
+}
+
+fn concreteChecks(nums: []int) {
+    println(first(nums, GreaterThan{threshold: 3}) ?? -1)
+    println(first(nums, Even{}) ?? -1)
+    println(first(nums, GreaterThan{threshold: 10}) ?? -1)
+}
+
+fn main() {
+    let nums = [1, 2, 5, 8]
+    concreteChecks(nums)
+}
