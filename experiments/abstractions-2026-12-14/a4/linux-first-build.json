@@ -1,0 +1,500 @@
+{
+  "schema": "yavo-a4-first-build/1",
+  "finished_utc": "2026-12-14T16:53:59.699502+00:00",
+  "script_sha256": "0165eb448d1234fbba8ff3f715050f9fa4aec5ca58a2741142fce2cfc9070222",
+  "compiler_sha256": "ef31395f1bcf6773e627cd88e014a0fb6a90be4d08f299dc712ead906bac9bd5",
+  "zig_version": "0.17.1",
+  "zig_sha256": "58959f01285c05a74276f09327b551d42ed6006bf325a78dc661a024e314987b",
+  "strip": "GNU strip (GNU Binutils for Debian) 2.40",
+  "host": {
+    "arch": "x86_64",
+    "kernel": "6.1.0-50-cloud-amd64",
+    "cpu": "AMD EPYC Processor",
+    "scratch_fs": "tmpfs",
+    "affinity_cpus": 4,
+    "cgroup_cpu_max": "max 100000"
+  },
+  "order_per_cli": "ABBABAAB",
+  "variant": {
+    "A": "explicit",
+    "B": "shared"
+  },
+  "command": [
+    "yavo",
+    "build",
+    "main.yv",
+    "--release",
+    "-o",
+    "app"
+  ],
+  "runtime_input": {
+    "items": 500000,
+    "bytes": 1000000,
+    "sha256": "a1b00f8ddd9832e7b2308dbf4da5f3493bec90551ce94030dba99eecbd7fd7df"
+  },
+  "method": [
+    "First build in each fresh project; YAVO_NO_CACHE=1, empty local caches and one restored warm Zig runtime.",
+    "CLOCK_MONOTONIC fork-to-wait4; Linux ru_maxrss in KiB for the waited child, not a simultaneous tree sum.",
+    "Strip --strip-all after the release build. Run the stripped CLI with 500,000 sevens, including parsing and I/O.",
+    "Runtime elapsed includes parent stdin delivery. Load averages are host 1/5/15 minute observations.",
+    "Single-host descriptive observations only; no general performance claims."
+  ],
+  "summary": {
+    "order_check/explicit": {
+      "samples": 4,
+      "source_sha256": {
+        "main.yv": "b9237cb761e4729a5e95aa9f6538ba119709ff74c43a516dfe0d92fbf2e470a0",
+        "numbers.yv": "c32c208682f946bccf46342ef767cdb6d1d576cd34d4d280509bf3a7e5547b5f"
+      },
+      "median_build_ms": 369.546838,
+      "median_build_maxrss_kib": 82990.0,
+      "median_run_maxrss_kib": 14282.0,
+      "stripped_sizes": [
+        15136
+      ]
+    },
+    "order_check/shared": {
+      "samples": 4,
+      "source_sha256": {
+        "main.yv": "61d5f5f5f0e43c1753efaa8b477b54772af308f1b56afebde9678e744d7b9ea1",
+        "numbers.yv": "c32c208682f946bccf46342ef767cdb6d1d576cd34d4d280509bf3a7e5547b5f",
+        "adjacent.yv": "0b42999fc10ec3b85e5eab8a6af287fdfff570f3c8793fe5b0d93aee9e52c99a"
+      },
+      "median_build_ms": 376.304962,
+      "median_build_maxrss_kib": 83100.0,
+      "median_run_maxrss_kib": 14350.0,
+      "stripped_sizes": [
+        15280
+      ]
+    },
+    "rle/explicit": {
+      "samples": 4,
+      "source_sha256": {
+        "main.yv": "e03b26a5d3ec8eff0e23203f985c04e9d1aa9023314d04ffa926a6d9eea982af",
+        "numbers.yv": "c32c208682f946bccf46342ef767cdb6d1d576cd34d4d280509bf3a7e5547b5f"
+      },
+      "median_build_ms": 388.1525195,
+      "median_build_maxrss_kib": 83574.0,
+      "median_run_maxrss_kib": 14308.0,
+      "stripped_sizes": [
+        15440
+      ]
+    },
+    "rle/shared": {
+      "samples": 4,
+      "source_sha256": {
+        "main.yv": "560fd7770db6302c27c197014c8d584e5c3fc381f0d8d0602d18bc8ecec60f2f",
+        "numbers.yv": "c32c208682f946bccf46342ef767cdb6d1d576cd34d4d280509bf3a7e5547b5f",
+        "adjacent.yv": "0b42999fc10ec3b85e5eab8a6af287fdfff570f3c8793fe5b0d93aee9e52c99a"
+      },
+      "median_build_ms": 398.550652,
+      "median_build_maxrss_kib": 83662.0,
+      "median_run_maxrss_kib": 14298.0,
+      "stripped_sizes": [
+        15472
+      ]
+    }
+  },
+  "observations": [
+    {
+      "app": "order_check",
+      "variant": "explicit",
+      "index": 0,
+      "load_before": [
+        0.39990234375,
+        0.62744140625,
+        0.63232421875
+      ],
+      "build": {
+        "elapsed_ms": 363.494842,
+        "maxrss_kib": 83976
+      },
+      "runtime": {
+        "elapsed_ms": 11.618302,
+        "maxrss_kib": 14280
+      },
+      "release_bytes": 15144,
+      "stripped_bytes": 15136,
+      "load_after": [
+        0.39990234375,
+        0.62744140625,
+        0.63232421875
+      ]
+    },
+    {
+      "app": "order_check",
+      "variant": "shared",
+      "index": 1,
+      "load_before": [
+        0.39990234375,
+        0.62744140625,
+        0.63232421875
+      ],
+      "build": {
+        "elapsed_ms": 355.499851,
+        "maxrss_kib": 82900
+      },
+      "runtime": {
+        "elapsed_ms": 14.087583,
+        "maxrss_kib": 14560
+      },
+      "release_bytes": 15288,
+      "stripped_bytes": 15280,
+      "load_after": [
+        0.39990234375,
+        0.62744140625,
+        0.63232421875
+      ]
+    },
+    {
+      "app": "order_check",
+      "variant": "shared",
+      "index": 2,
+      "load_before": [
+        0.39990234375,
+        0.62744140625,
+        0.63232421875
+      ],
+      "build": {
+        "elapsed_ms": 380.333707,
+        "maxrss_kib": 83432
+      },
+      "runtime": {
+        "elapsed_ms": 10.167924,
+        "maxrss_kib": 14348
+      },
+      "release_bytes": 15288,
+      "stripped_bytes": 15280,
+      "load_after": [
+        0.39990234375,
+        0.62744140625,
+        0.63232421875
+      ]
+    },
+    {
+      "app": "order_check",
+      "variant": "explicit",
+      "index": 3,
+      "load_before": [
+        0.4482421875,
+        0.6337890625,
+        0.634765625
+      ],
+      "build": {
+        "elapsed_ms": 361.789886,
+        "maxrss_kib": 82680
+      },
+      "runtime": {
+        "elapsed_ms": 9.827424,
+        "maxrss_kib": 14284
+      },
+      "release_bytes": 15144,
+      "stripped_bytes": 15136,
+      "load_after": [
+        0.4482421875,
+        0.6337890625,
+        0.634765625
+      ]
+    },
+    {
+      "app": "order_check",
+      "variant": "shared",
+      "index": 4,
+      "load_before": [
+        0.4482421875,
+        0.6337890625,
+        0.634765625
+      ],
+      "build": {
+        "elapsed_ms": 373.210515,
+        "maxrss_kib": 82980
+      },
+      "runtime": {
+        "elapsed_ms": 10.235652,
+        "maxrss_kib": 14352
+      },
+      "release_bytes": 15288,
+      "stripped_bytes": 15280,
+      "load_after": [
+        0.4482421875,
+        0.6337890625,
+        0.634765625
+      ]
+    },
+    {
+      "app": "order_check",
+      "variant": "explicit",
+      "index": 5,
+      "load_before": [
+        0.4482421875,
+        0.6337890625,
+        0.634765625
+      ],
+      "build": {
+        "elapsed_ms": 475.595187,
+        "maxrss_kib": 82472
+      },
+      "runtime": {
+        "elapsed_ms": 14.705073,
+        "maxrss_kib": 14504
+      },
+      "release_bytes": 15144,
+      "stripped_bytes": 15136,
+      "load_after": [
+        0.4482421875,
+        0.6337890625,
+        0.634765625
+      ]
+    },
+    {
+      "app": "order_check",
+      "variant": "explicit",
+      "index": 6,
+      "load_before": [
+        0.4482421875,
+        0.6337890625,
+        0.634765625
+      ],
+      "build": {
+        "elapsed_ms": 375.598834,
+        "maxrss_kib": 83300
+      },
+      "runtime": {
+        "elapsed_ms": 12.619132,
+        "maxrss_kib": 14268
+      },
+      "release_bytes": 15144,
+      "stripped_bytes": 15136,
+      "load_after": [
+        0.4482421875,
+        0.6337890625,
+        0.634765625
+      ]
+    },
+    {
+      "app": "order_check",
+      "variant": "shared",
+      "index": 7,
+      "load_before": [
+        0.4482421875,
+        0.6337890625,
+        0.634765625
+      ],
+      "build": {
+        "elapsed_ms": 379.399409,
+        "maxrss_kib": 83220
+      },
+      "runtime": {
+        "elapsed_ms": 9.938704,
+        "maxrss_kib": 14256
+      },
+      "release_bytes": 15288,
+      "stripped_bytes": 15280,
+      "load_after": [
+        0.4482421875,
+        0.6337890625,
+        0.634765625
+      ]
+    },
+    {
+      "app": "rle",
+      "variant": "explicit",
+      "index": 0,
+      "load_before": [
+        0.4482421875,
+        0.6337890625,
+        0.634765625
+      ],
+      "build": {
+        "elapsed_ms": 419.586287,
+        "maxrss_kib": 83328
+      },
+      "runtime": {
+        "elapsed_ms": 9.482586,
+        "maxrss_kib": 14380
+      },
+      "release_bytes": 15448,
+      "stripped_bytes": 15440,
+      "load_after": [
+        0.4482421875,
+        0.6337890625,
+        0.634765625
+      ]
+    },
+    {
+      "app": "rle",
+      "variant": "shared",
+      "index": 1,
+      "load_before": [
+        0.4482421875,
+        0.6337890625,
+        0.634765625
+      ],
+      "build": {
+        "elapsed_ms": 365.411855,
+        "maxrss_kib": 83660
+      },
+      "runtime": {
+        "elapsed_ms": 13.338103,
+        "maxrss_kib": 14272
+      },
+      "release_bytes": 15480,
+      "stripped_bytes": 15472,
+      "load_after": [
+        0.4482421875,
+        0.6337890625,
+        0.634765625
+      ]
+    },
+    {
+      "app": "rle",
+      "variant": "shared",
+      "index": 2,
+      "load_before": [
+        0.4482421875,
+        0.6337890625,
+        0.634765625
+      ],
+      "build": {
+        "elapsed_ms": 405.682979,
+        "maxrss_kib": 83600
+      },
+      "runtime": {
+        "elapsed_ms": 11.119374,
+        "maxrss_kib": 14272
+      },
+      "release_bytes": 15480,
+      "stripped_bytes": 15472,
+      "load_after": [
+        0.4482421875,
+        0.6337890625,
+        0.634765625
+      ]
+    },
+    {
+      "app": "rle",
+      "variant": "explicit",
+      "index": 3,
+      "load_before": [
+        0.4482421875,
+        0.6337890625,
+        0.634765625
+      ],
+      "build": {
+        "elapsed_ms": 385.333014,
+        "maxrss_kib": 83820
+      },
+      "runtime": {
+        "elapsed_ms": 10.502824,
+        "maxrss_kib": 14252
+      },
+      "release_bytes": 15448,
+      "stripped_bytes": 15440,
+      "load_after": [
+        0.4482421875,
+        0.6337890625,
+        0.634765625
+      ]
+    },
+    {
+      "app": "rle",
+      "variant": "shared",
+      "index": 4,
+      "load_before": [
+        0.4482421875,
+        0.6337890625,
+        0.634765625
+      ],
+      "build": {
+        "elapsed_ms": 428.45596,
+        "maxrss_kib": 83664
+      },
+      "runtime": {
+        "elapsed_ms": 12.158256,
+        "maxrss_kib": 14324
+      },
+      "release_bytes": 15480,
+      "stripped_bytes": 15472,
+      "load_after": [
+        0.4482421875,
+        0.6337890625,
+        0.634765625
+      ]
+    },
+    {
+      "app": "rle",
+      "variant": "explicit",
+      "index": 5,
+      "load_before": [
+        0.57275390625,
+        0.65673828125,
+        0.642578125
+      ],
+      "build": {
+        "elapsed_ms": 380.280877,
+        "maxrss_kib": 83144
+      },
+      "runtime": {
+        "elapsed_ms": 11.243726,
+        "maxrss_kib": 14356
+      },
+      "release_bytes": 15448,
+      "stripped_bytes": 15440,
+      "load_after": [
+        0.57275390625,
+        0.65673828125,
+        0.642578125
+      ]
+    },
+    {
+      "app": "rle",
+      "variant": "explicit",
+      "index": 6,
+      "load_before": [
+        0.57275390625,
+        0.65673828125,
+        0.642578125
+      ],
+      "build": {
+        "elapsed_ms": 390.972025,
+        "maxrss_kib": 83820
+      },
+      "runtime": {
+        "elapsed_ms": 12.487686,
+        "maxrss_kib": 14260
+      },
+      "release_bytes": 15448,
+      "stripped_bytes": 15440,
+      "load_after": [
+        0.57275390625,
+        0.65673828125,
+        0.642578125
+      ]
+    },
+    {
+      "app": "rle",
+      "variant": "shared",
+      "index": 7,
+      "load_before": [
+        0.57275390625,
+        0.65673828125,
+        0.642578125
+      ],
+      "build": {
+        "elapsed_ms": 391.418325,
+        "maxrss_kib": 84496
+      },
+      "runtime": {
+        "elapsed_ms": 9.665589,
+        "maxrss_kib": 14372
+      },
+      "release_bytes": 15480,
+      "stripped_bytes": 15472,
+      "load_after": [
+        0.57275390625,
+        0.65673828125,
+        0.642578125
+      ]
+    }
+  ]
+}
