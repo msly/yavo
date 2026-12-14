@@ -198,8 +198,18 @@ class DraftGate(BundleFixture):
                     pipeline.main()
                 remote.assert_not_called()
                 path.write_bytes(prior)
-            pipeline.main()
+            with patch("builtins.print"):
+                pipeline.main()
             remote.assert_called_once_with(self.source.parent / "build/assets", TAG, SHA, REPO, DRAFT_ID)
+
+    def test_event_sha_cannot_differ_from_checkout(self):
+        with patch.dict(os.environ, {"GITHUB_EVENT_NAME": "workflow_dispatch", "GITHUB_REF": "refs/tags/" + TAG,
+                                    "GITHUB_SHA": SHA, "YAVO_RELEASE_TAG": TAG, "YAVO_DRAFT_ID": DRAFT_ID}), \
+                patch.object(pkg, "source_revision", return_value="c" * 40), \
+                patch.object(pipeline.sys, "argv", ["pipeline", "stage"]), \
+                patch.object(draft, "stage") as remote, self.assertRaisesRegex(ValueError, "checkout differs"):
+            pipeline.main()
+        remote.assert_not_called()
 
     def test_no_upload_to_published_mismatched_or_dirty_draft(self):
         pipeline.collect(self.source, self.output, TAG, SHA)
