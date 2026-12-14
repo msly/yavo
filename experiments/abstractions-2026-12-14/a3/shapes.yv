@@ -1,0 +1,67 @@
+// check.py stages the real library modules beside this entry.
+use adjacent
+use rows
+
+fn emptyOrSingle(items: []int) {
+    var pos = Cursor{}
+    if let _pair = adjacent.next(items, &pos) { panic("unexpected window") }
+    if let _pair = adjacent.next(items, &pos) { panic("unexpected second window") }
+    println(pos.offset)
+}
+
+fn external() {
+    var owner = [0, 2, 5, 9, 99]
+    let input = owner[1..5]
+    var pos = Cursor{}
+    let a = adjacent.next(input, &pos) ?? return
+    let b = adjacent.next(input, &pos) ?? return
+    println("${a[0]} ${a[1]} ${b[0]} ${b[1]} ${pos.offset}")
+    let c = adjacent.next(input, &pos) ?? return
+    println("${c[0]} ${c[1]} ${pos.offset}")
+    if let _pair = adjacent.next(input, &pos) { panic("advanced past EOF") }
+    if let _pair = adjacent.next(input, &pos) { panic("unstable EOF") }
+    owner.push(12)
+    println("${owner.len()} ${pos.offset}")
+}
+
+fn owned() {
+    var pending: Vec[Vec[int]] = [[99], [], [2, 5]]
+    let a = rows.next(&pending) ?? return
+    let b = rows.next(&pending) ?? return
+    // An empty row is still a successful step. Neither result borrows pending.
+    println("${a[0]} ${a[1]} ${b.len()} ${pending.len()}")
+    let tail = rows.next(&pending) ?? return
+    if let _row = rows.next(&pending) { panic("advanced past EOF") }
+    if let _row = rows.next(&pending) { panic("unstable EOF") }
+    println("${tail[0]} ${pending.len()} ${a[1]}")
+}
+
+// Unlike the external source above, this view holds the cursor itself.
+struct Buffer {
+    items: Vec[int]
+    pos: Cursor
+}
+
+fn embedded(buf: inout Buffer) -> ?[]int of buf {
+    let start = buf.pos.offset
+    if buf.items.len() - start < 2 { return none }
+    buf.pos.offset += 1
+    return buf.items[start..start + 2]
+}
+
+fn sequential() {
+    var buf = Buffer{items: [2, 5, 9], pos: Cursor{}}
+    let a = embedded(&buf) ?? return
+    println(a[0])
+    let b = embedded(&buf) ?? return
+    println(b[1])
+}
+
+fn main() {
+    let empty: Vec[int] = []
+    emptyOrSingle(empty)
+    emptyOrSingle([2])
+    external()
+    owned()
+    sequential()
+}

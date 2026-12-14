@@ -1,0 +1,12 @@
+// One cursor per traversal. Keep passing the same external input.
+pub struct Cursor {
+    offset: int = 0
+}
+
+// Width two, stride one. Only a successful call consumes a start position.
+pub fn next(items: []int, pos: inout Cursor) -> ?[]int of items {
+    let start = pos.offset
+    if start < 0 || items.len() - start < 2 { return none }
+    pos.offset += 1
+    return items[start..start + 2]
+}

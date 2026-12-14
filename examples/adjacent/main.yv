@@ -1,0 +1,26 @@
+use adjacent
+use rows
+
+// Stop as soon as the right member reaches the threshold. A later call can
+// resume from the next window without re-scanning or collecting pairs.
+fn firstAtLeast(items: []int, pos: inout Cursor, threshold: int) -> ?int {
+    loop {
+        let pair = adjacent.next(items, &pos) ?? return none
+        if pair[1] >= threshold { return pair[1] }
+    }
+}
+
+fn main() {
+    let items = [2, 5, 9, 99]
+    var pos = Cursor{}
+    let hit = firstAtLeast(items, &pos, 9) ?? return
+    println("match=${hit} consumed=${pos.offset}")
+    let tail = adjacent.next(items, &pos) ?? return
+    println("resume=${tail[0]},${tail[1]} consumed=${pos.offset}")
+
+    // This source is a stack, so the last row is consumed first.
+    var pending: Vec[Vec[int]] = [[99], [9], [2, 5]]
+    let a = rows.next(&pending) ?? return
+    let b = rows.next(&pending) ?? return
+    println("rows=${a[0]},${a[1]};${b[0]} remaining=${pending.len()}")
+}

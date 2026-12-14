@@ -1,0 +1,4 @@
+// Consume from the back. A returned row is owned, never borrowed from pending.
+pub fn next(pending: inout Vec[Vec[int]]) -> ?Vec[int] {
+    return pending.pop()
+}
