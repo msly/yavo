@@ -1,0 +1,16 @@
+use adjacent
+
+// Return the first matching value, not its index. Invoke the predicate
+// synchronously in input order, never after a match and never on empty input.
+pub fn firstWhere(items: []int, predicate: fn(int) -> bool) -> ?int {
+    for x in items {
+        if predicate(x) { return some(x) }
+    }
+    return none
+}
+
+// Import adjacent to construct Cursor{}. Reuse its width-two, stride-one
+// traversal: the window borrows items, so advancing pos does not invalidate it.
+pub fn nextAdjacent(items: []int, pos: inout Cursor) -> ?[]int of items {
+    return adjacent.next(items, &pos)
+}
