@@ -3,8 +3,10 @@
 import argparse
 import hashlib
 import json
+import os
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 
 ROOT = Path(__file__).resolve().parent
@@ -22,6 +24,7 @@ CASES = (
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("compiler", type=Path)
+    parser.add_argument("--examples", action="store_true", help="also run both independent example suites")
     options = parser.parse_args()
     compiler = options.compiler.resolve(strict=True)
     version = subprocess.check_output([str(compiler), "--version"], text=True, timeout=15).strip()
@@ -54,8 +57,18 @@ def main():
                       and summary["has_unknown"] is False and summary["source_sha256"] == row["source_sha256"])
             row["passed"] = ok
             result["cases"].append(row)
+    result["example_suites"] = []
+    if options.examples:
+        repository = ROOT.parents[1]
+        env = dict(os.environ, YAVO=str(compiler), YAVO_ALLOC_CHECK="1")
+        for name, args in (("lazy-lines", ["examples/lazy-lines/test.py", "-v"]),
+                           ("interface-copy", ["examples/interface-copy/check.py", "--compiler", str(compiler)])):
+            test = subprocess.run([sys.executable, "-B", *args], cwd=repository, env=env,
+                                  capture_output=True, text=True, timeout=180)
+            result["example_suites"].append({"name": name, "passed": test.returncode == 0,
+                                              "stdout": test.stdout, "stderr": test.stderr})
     print(json.dumps(result, indent=2, ensure_ascii=False))
-    return 0 if all(row["passed"] for row in result["cases"]) else 1
+    return 0 if all(row["passed"] for row in result["cases"] + result["example_suites"]) else 1
 
 
 if __name__ == "__main__":

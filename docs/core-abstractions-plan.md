@@ -30,4 +30,4 @@ A1 的固定应用题先用 `first`（按阈值查找、找偶数、无匹配）
 - 每次新增语言行为：新正/反例 + Linux 固定点/Core + 已有语料零回退；所有权或 ABI 改动加独立 ASan/UBSan 和生成 C 检查。Windows/macOS 用现有 CI 验收，按既有节奏跑 Full，不阻塞本地设计验证。
 - 如果要说 Agent 更好用，复用冻结的修复实验协议。用相同任务、模型、工具权限与时间预算比较基线/候选首次通过率、修复轮数和最终正确率；这些样板与性能数据本身不是该结论。
 
-基线重放：`python3 experiments/abstractions-2026-12-14/verify.py /path/to/yavo`（需要锁定 Zig 用于运行正例）。已有规范见 [语义](semantics.md) 和 [selfhost 实现参考](../selfhost/README.md#user-interfaces-and-dynamic-box-dispatch-phase-b-batch-13-interface72)。
+基线与两个样板一键复验：`python3 experiments/abstractions-2026-12-14/verify.py /path/to/yavo --examples`（需要锁定 Zig；不加 `--examples` 只跑六项语言探针）。样板：[惰性逐行筛选](../examples/lazy-lines/README.md)、[静态 Reader/Writer](../examples/interface-copy/README.md)；下一批：[A1 试验规格](../experiments/abstractions-2026-12-14/callback-a1.md)。已有规范见 [语义](semantics.md) 和 [selfhost 实现参考](../selfhost/README.md#user-interfaces-and-dynamic-box-dispatch-phase-b-batch-13-interface72)。
