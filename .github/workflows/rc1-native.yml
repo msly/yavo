@@ -1,0 +1,98 @@
+name: Yavo RC1 exact tagged packages (no release writes)
+on:
+  push:
+    branches: [release/rc1-native-582d01d]
+
+permissions:
+  contents: read
+
+env:
+  GIT_CONFIG_COUNT: "1"
+  GIT_CONFIG_KEY_0: core.autocrlf
+  GIT_CONFIG_VALUE_0: "false"
+  PYTHONUTF8: "1"
+  CANDIDATE: "582d01de19b240d69ee878012bbae0cbb7e10ce4"
+  RC_TAG: "v0.6.0-rc.1"
+
+jobs:
+  native:
+    if: github.repository == 'msly/yavo' && github.repository_id == '1467240913' && github.actor == 'msly' && github.actor_id == '3837731' && github.triggering_actor == 'msly' && github.event.created && !github.event.deleted && !github.event.forced
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - host: x86_64-linux
+            runner: ubuntu-24.04
+            python: python3
+          - host: aarch64-macos
+            runner: macos-15
+            python: python3
+          - host: x86_64-windows
+            runner: windows-2025
+            python: python
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 70
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: refs/tags/v0.6.0-rc.1
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify the checked-out public tag equals the preflighted main source
+        run: |
+          ${{ matrix.python }} -B -c "import os, sys; sys.path.insert(0, 'tools/release'); import package; package.require(package.source_revision(os.environ['RC_TAG']) == os.environ['CANDIDATE'], 'unexpected source')"
+      - name: Check publication boundaries and negative controls
+        run: ${{ matrix.python }} -B tools/release/test_release.py
+      - name: Build from committed seed, install and run on this host
+        env:
+          NATIVE_HOST: ${{ matrix.host }}
+          YAVO_HOME: ${{ runner.temp }}/yavo-release-seed
+        run: ${{ matrix.python }} -B -c "import os, sys; sys.path.insert(0, 'tools/release'); import pipeline; tag = os.environ['RC_TAG']; pipeline.native(os.environ['NATIVE_HOST'], tag, tag, os.environ['CANDIDATE'])"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: native-${{ env.CANDIDATE }}-${{ matrix.host }}
+          path: build/release/
+          if-no-files-found: error
+          retention-days: 21
+
+  verify-only:
+    needs: native
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: refs/tags/v0.6.0-rc.1
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Download the three receipts from this exact run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --pattern "native-$CANDIDATE-*" --dir "$RUNNER_TEMP/incoming"
+      - name: Require all three installs, archive contents and hashes without staging
+        run: |
+          python3 -B - <<'PYTHON'
+          import os, sys
+          from pathlib import Path
+          sys.path.insert(0, 'tools/release')
+          import pipeline
+          sha = os.environ['CANDIDATE']
+          tag = os.environ['RC_TAG']
+          pipeline.require(pipeline.pkg.source_revision(tag) == sha, 'unexpected checkout')
+          output = Path('build/assets')
+          pipeline.collect(Path(os.environ['RUNNER_TEMP']) / 'incoming', output, tag, sha)
+          pipeline.require(len(list(output.iterdir())) == 7, 'unexpected inventory')
+          PYTHON
+          cd build/assets
+          sha256sum -c SHA256SUMS
+          echo "Native packages: $RC_TAG at $CANDIDATE. Release publication is a separate gated step." >> "$GITHUB_STEP_SUMMARY"
+          cat SHA256SUMS >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: ready-rc1-${{ env.CANDIDATE }}
+          path: build/assets/
+          if-no-files-found: error
+          retention-days: 21
