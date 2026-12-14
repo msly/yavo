@@ -1,0 +1,53 @@
+#!/usr/bin/env python3
+"""Reproduce the language-boundary baseline; not a stable-language CI contract."""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import subprocess
+import tempfile
+
+ROOT = Path(__file__).resolve().parent
+# Future proposals are deliberately rejection observations, not permanent requirements.
+CASES = (
+    ("builtin_borrow_capture", None, "1\n"),
+    ("explicit_iteration", None, "1\n0\n"),
+    ("proposed_function_parameter", "E0020", None),
+    ("untyped_lambda_value", "U0001", None),
+    ("custom_for", "E0001", None),
+)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("compiler", type=Path)
+    options = parser.parse_args()
+    compiler = options.compiler.resolve(strict=True)
+    version = subprocess.check_output([str(compiler), "--version"], text=True, timeout=15).strip()
+    result = {"compiler_sha256": hashlib.sha256(compiler.read_bytes()).hexdigest(),
+              "version": version, "cases": []}
+    with tempfile.TemporaryDirectory(prefix="yavo-abstract-baseline-") as directory:
+        for label, reject, expected in CASES:
+            source = ROOT / "probes" / (label + ".yv")
+            checked = subprocess.run([str(compiler), "check", str(source), "--json"],
+                                     capture_output=True, cwd=directory, timeout=30)
+            diagnostics = json.loads(checked.stdout)
+            observed = [item["code"] for item in diagnostics["diagnostics"] if item["severity"] == "ERROR"]
+            ok = (checked.returncode == (1 if reject else 0) and not checked.stderr
+                  and observed == ([reject] if reject else [])
+                  and diagnostics["source_sha256"] == hashlib.sha256(source.read_bytes()).hexdigest())
+            row = {"name": label, "expected_diagnostic": reject, "diagnostics": observed,
+                   "source_sha256": diagnostics["source_sha256"], "stdout": None}
+            if expected is not None and ok:
+                ran = subprocess.run([str(compiler), "run", str(source)], capture_output=True,
+                                     cwd=directory, text=True, timeout=120)
+                row["stdout"] = ran.stdout
+                ok = ran.returncode == 0 and not ran.stderr and ran.stdout == expected
+            row["passed"] = ok
+            result["cases"].append(row)
+    print(json.dumps(result, indent=2, ensure_ascii=False))
+    return 0 if all(row["passed"] for row in result["cases"]) else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

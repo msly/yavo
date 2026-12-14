@@ -1,0 +1,12 @@
+struct Counter {
+    n: int
+    fn next(inout self) -> ?int {
+        if self.n == 0 { return none }
+        self.n -= 1
+        return some(self.n)
+    }
+}
+fn main() {
+    var n = Counter{n: 2}
+    for x in n { println(x) }
+}
