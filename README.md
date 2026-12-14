@@ -2,6 +2,10 @@
 
 Yavo is a systems-language prototype for coding agents: ownership and deterministic destruction without a tracing GC, a compiler written in Yavo, a C17 backend, and a pinned Zig toolchain. The practical application scope is native command-line tools. Full v1 acceptance and lower agent delivery cost than Rust remain separate, unproven goals.
 
+## Native packages
+
+When a release includes native assets, download the matching **Yavo** archive, not GitHub's source archive. [Installation, checksums, upgrades and rollback](docs/native-release.md). Older tags are not retroactively repackaged. The bundled binary can run `check` directly. The installer prepares the pinned Zig for `build` and `run`; it needs no Python, Git or Rust.
+
 ## Build and use
 
 Python 3.11+, Git and the locked Zig are sufficient. Rust is not a build or production-validation dependency.
