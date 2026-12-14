@@ -1,6 +1,6 @@
 # iter01: small ordinary Yavo library draft
 
-**Status: prepared, not accepted.** Run the gate below only after the Linux,
+**Status: Linux acceptance passed on the A2-qualified compiler.** Run the gate below only after the Linux,
 Windows and macOS A2 Seed and Native Core jobs and all three A1/A2 feature
 steps pass. This is a project-local module, not a released `std` import.
 
@@ -53,3 +53,19 @@ The second command is Linux-only. Check the returned exit status, exact expected
 outputs/diagnostics, allocation effects and generated-C sanitizer results. These
 are acceptance criteria, not results for this draft. The A4 sources and paired
 measurement receipt are unchanged.
+
+## Linux acceptance receipt
+
+A2 prerequisite: [five original legs](https://github.com/msly/yavo/actions/runs/49339395814)
+on `b24c088713238332d4d49b32a197676ef8443d1a`, plus [macOS Native rerun](https://github.com/msly/yavo/actions/runs/49369440213)
+on its workflow-only child `b82bc7d5460deb411fe919957e38650adcdedf22`.
+All three Native jobs passed the A1/A2 callback step. The initial macOS Native
+job was cancelled before any step because it received no runner.
+
+On 2026-12-14 UTC, the command with `--sanitize-cc gcc` exited 0 with
+`iter01 passed`: two external consumers passed Debug, Release and
+generated-C GCC 12 ASan/UBSan, all 12 exact diagnostic cases and all five
+effect assertions passed. Compiler SHA-256:
+`ef31395f1bcf6773e627cd88e014a0fb6a90be4d08f299dc712ead906bac9bd5`.
+The locked Zig is 0.17.1. This receipt covers the module on Linux, not a
+macOS/Windows test of the module itself. No compiler or prior A4 file changed.
