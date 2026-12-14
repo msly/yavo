@@ -1365,6 +1365,13 @@ fn parseStatement(s: inout State, ts: Vec[Token]) -> int {
 
 // A method (owner >= 0) may start with the receiver `self`, `inout self` or `sink self`; ownerName
 // is the owning type's name token, which spells the receiver's type.
+fn callbackScalar(s: inout State, ts: Vec[Token]) -> int {
+    if eat(&s, ts, "int") || eat(&s, ts, "i64") { return 1 }
+    if eat(&s, ts, "bool") { return 2 }
+    syntax(s, ts, "U0001", "a named callback currently takes and returns int or bool")
+    return 0
+}
+
 fn parseFunction(s: inout State, ts: Vec[Token], owner: int, ownerName: int, signatureOnly: bool) -> Function {
     expect(&s, ts, "fn")
     let name = identifier(&s, ts)
@@ -1378,6 +1385,7 @@ fn parseFunction(s: inout State, ts: Vec[Token], owner: int, ownerName: int, sig
     expect(&s, ts, "(")
     var params: Vec[Parameter] = []
     var hasSelf = false
+    var hasCallback = false
     if owner >= 0 && (at(s, ts, "self") ||
         ((at(s, ts, "inout") || at(s, ts, "sink")) && ts[s.pos + 1].text == "self")) {
         let inoutSelf = eat(&s, ts, "inout")
@@ -1395,8 +1403,22 @@ fn parseFunction(s: inout State, ts: Vec[Token], owner: int, ownerName: int, sig
         let mode = eat(&s, ts, "inout")
         var consuming = false
         if !mode { consuming = eat(&s, ts, "sink") }
-        let ty = typeName(&s, ts)
-        params.push(Parameter{name: param, ty: ty, byRef: mode, consuming: consuming})
+        if eat(&s, ts, "fn") {
+            if mode || consuming || owner >= 0 || genericCount > 0 || ts[param].text == "_" {
+                lexer.fail(ts, param, "U0001", "named callbacks require an ordinary read-only parameter of a nongeneric top-level function")
+            }
+            expect(&s, ts, "(")
+            let input = callbackScalar(&s, ts)
+            expect(&s, ts, ")")
+            expect(&s, ts, "->")
+            let output = callbackScalar(&s, ts)
+            hasCallback = true
+            params.push(Parameter{name: param, ty: TypeRef{kind: .Unknown, elementKind: .Unknown},
+                callbackInput: input, callbackOutput: output})
+        } else {
+            let ty = typeName(&s, ts)
+            params.push(Parameter{name: param, ty: ty, byRef: mode, consuming: consuming})
+        }
         if !eat(&s, ts, ",") { break }
     }
     expect(&s, ts, ")")
@@ -1422,7 +1444,15 @@ fn parseFunction(s: inout State, ts: Vec[Token], owner: int, ownerName: int, sig
     var body: Vec[int] = []
     if !signatureOnly {
         s.inMethod = owner >= 0
+        let firstExpr = s.expressions.len()
         body = parseBlock(&s, ts)
+        if hasCallback {
+            for i in firstExpr..s.expressions.len() {
+                if s.expressions[i].kind == .Closure || s.expressions[i].kind == .Spawn {
+                    lexer.fail(ts, s.expressions[i].token, "U0001", "a function receiving a named callback cannot contain a closure or spawn yet")
+                }
+            }
+        }
         s.inMethod = false
     }
     s.selfType = previousSelf

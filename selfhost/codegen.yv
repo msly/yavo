@@ -16,6 +16,8 @@ struct Local {
     token: int
     ty: Type
     mutable: bool
+    callbackInput: int = 0
+    callbackOutput: int = 0
     borrowed: bool = false
     moved: bool = false
     byRef: bool = false
@@ -1066,6 +1068,9 @@ fn checkAssignmentWrite(g: Generator, ts: Vec[Token], root: int, token: int) {
 }
 
 fn readable(g: Generator, ts: Vec[Token], root: int, token: int) {
+    if root >= 0 && g.locals[root].callbackInput != 0 {
+        lexer.fail(ts, token, "U0001", "a callback parameter can only be called directly")
+    }
     if root >= 0 && g.locals[root].moved { lexer.fail(ts, token, "E0402", "use of a moved value") }
     if root >= 0 && contains(g.exclusiveLoops, root) {
         lexer.fail(ts, token, "E0102", "cannot use a collection inside `for ... in &`: the loop has exclusive access to it")
@@ -1757,7 +1762,22 @@ fn boxValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry,
 fn callValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, e: Expression, id: int,
     expected: Type) -> Value {
     let name = ts[e.token].text.clone()
-    if localIndex(g, ts, e.token) >= 0 {
+    let local = localIndex(g, ts, e.token)
+    if local >= 0 {
+        let input = g.locals[local].callbackInput
+        if input != 0 {
+            if e.argCount != 1 { lexer.fail(ts, e.token, "E0012", "a named callback takes one argument") }
+            if g.allocOwner >= 0 {
+                traceSet(&g, "callback_call", name, 2, "the caller supplies this callback; its allocation effect is unknown", -1)
+            }
+            let argId = p.lists[e.argStart]
+            let wanted = types.primitive(callbackKind(input))
+            let arg = emitRead(&g, p, ts, &reg, argId, wanted)
+            require(reg, ts, p.expressions[argId].token, arg.ty, wanted)
+            let binding = localName(g.locals[local])
+            let output = callbackKind(g.locals[local].callbackOutput)
+            return scalar(&g, output, format("${binding}(${arg.name})"))
+        }
         lexer.fail(ts, e.token, "E0001", "a local value cannot be called as a function")
     }
     let index = functionIndex(g, p, ts, e.token)
@@ -2039,6 +2059,10 @@ fn registerFunctionInstance(p: Program, ts: Vec[Token], reg: inout Registry,
     let paramStart = reg.fnParams.len()
     for i in 0..f.paramCount {
         let param = p.params[f.paramStart + i]
+        if param.callbackInput != 0 {
+            reg.fnParams.push(types.primitive(.Unknown))
+            continue
+        }
         let ty = types.resolveIn(&reg, p, ts, param.ty, env)
         if ty.kind == .Unit { lexer.fail(ts, param.name, "U0001", "unit parameters are outside the selfhost subset") }
         reg.fnParams.push(ty)
@@ -2123,6 +2147,12 @@ fn peekType(g: Generator, p: Program, ts: Vec[Token], reg: inout Registry,
             if declared >= 0 && !reg.entries[declared].template {
                 return Type{kind: .Named, decl: declared, elementKind: .Unknown}
             }
+        }
+    }
+    if e.kind == .Call && e.left < 0 {
+        let local = localIndex(g, ts, e.token)
+        if local >= 0 && g.locals[local].callbackInput != 0 {
+            return types.primitive(callbackKind(g.locals[local].callbackOutput))
         }
     }
     if e.kind == .Call && e.left < 0 && localIndex(g, ts, e.token) < 0 {
@@ -2314,6 +2344,36 @@ fn dynamicCall(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regist
     return checkedCall(&g, p, ts, &reg, e, instance, -1, owner, e.left, pending, -1)
 }
 
+// Corresponds to the restricted scalar signature parsed by callbackScalar.
+fn callbackKind(code: int) -> BasicType {
+    if code == 1 { return .Int }
+    return .Bool
+}
+
+fn namedCallback(g: Generator, p: Program, ts: Vec[Token], reg: Registry, id: int, parameter: Parameter) -> int {
+    let arg = p.expressions[id]
+    if arg.kind != .Name || localIndex(g, ts, arg.token) >= 0 {
+        lexer.fail(ts, arg.token, "U0001", "pass a named top-level function directly; callbacks cannot be forwarded")
+    }
+    let decl = functionIndex(g, p, ts, arg.token)
+    if decl < 0 { lexer.fail(ts, arg.token, "E0010", "unknown named callback in this module") }
+    let target = p.functions[decl]
+    if target.genericCount != 0 || target.sourced || target.paramCount != 1 {
+        lexer.fail(ts, arg.token, "E0001", "named callback signature does not match its parameter")
+    }
+    let targetParam = p.params[target.paramStart]
+    let noTypeArgs: Vec[Type] = []
+    let index = findFunctionInstance(reg, decl, noTypeArgs)
+    if index < 0 { lexer.fail(ts, arg.token, "E0001", "named callback has no concrete signature") }
+    let instance = reg.fnInstances[index]
+    if targetParam.byRef || targetParam.consuming || targetParam.callbackInput != 0 ||
+        reg.fnParams[instance.paramStart].kind != callbackKind(parameter.callbackInput) ||
+        instance.result.kind != callbackKind(parameter.callbackOutput) {
+        lexer.fail(ts, arg.token, "E0001", "named callback signature does not match its parameter")
+    }
+    return index
+}
+
 fn checkedCall(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry,
     e: Expression, instance: FnInstance, concrete: int, iface: int, receiver: int, preparedReceiver: Value,
     threadScope: int) -> Value {
@@ -2365,6 +2425,12 @@ fn checkedCall(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regist
         let expected = reg.fnParams[instance.paramStart + i]
         let named = borrowedResult && sourceListed(p, ts, f, param.name)
         if i > 0 { args.push(", ") }
+        if param.callbackInput != 0 {
+            if threadScope >= 0 { lexer.fail(ts, argToken, "U0001", "a named callback cannot cross a spawn boundary") }
+            let callback = namedCallback(g, p, ts, reg, argId, param)
+            args.push(format("sh_fn_${callback}"))
+            continue
+        }
         if param.byRef {
             var operandId = argId
             if receiver < 0 || i > 0 {
@@ -2574,6 +2640,9 @@ fn allowedSources(p: Program, ts: Vec[Token], reg: Registry, index: int, result:
             }
             if found < 0 {
                 lexer.fail(ts, token, "E0010", format("of ${ts[token].text}: there is no parameter with this name"))
+            }
+            if p.params[f.paramStart + found].callbackInput != 0 {
+                lexer.fail(ts, token, "U0001", "a returned borrow cannot name a callback parameter")
             }
             if p.params[f.paramStart + found].consuming {
                 lexer.fail(ts, token, "E0304", "a returned borrow cannot name a sink parameter that is dropped here")
@@ -6262,6 +6331,9 @@ fn placeType(g: Generator, p: Program, ts: Vec[Token], reg: inout Registry, id: 
         let index = localIndex(g, ts, e.token)
         if index < 0 { lexer.fail(ts, e.token, "E0010", "unknown place") }
         let local = g.locals[index]
+        if local.callbackInput != 0 {
+            lexer.fail(ts, e.token, "U0001", "a callback parameter is not an addressable value")
+        }
         return Place{ty: local.ty, name: localName(local), mutable: local.mutable, root: index,
             sources: local.sources, origins: local.origins, ephemeral: local.ephemeral}
     }
@@ -7493,6 +7565,12 @@ fn signature(p: Program, reg: Registry, index: int) -> String {
         let param = p.params[f.paramStart + i]
         let ty = reg.fnParams[instance.paramStart + i]
         if i > 0 { params.push(", ") }
+        if param.callbackInput != 0 {
+            let output = types.cType(types.primitive(callbackKind(param.callbackOutput)))
+            let input = types.cType(types.primitive(callbackKind(param.callbackInput)))
+            params.push(format("${output} (*v_${param.name})(${input})"))
+            continue
+        }
         params.push(types.cType(ty))
         if param.byRef { params.push(" *v_") } else { params.push(" v_") }
         params.push(support.decimal(param.name))
@@ -8071,6 +8149,13 @@ fn generateWithGraph(p: Program, ts: Vec[Token], filename: str, repairWorker: bo
         while k < f.paramCount {
             let param = p.params[f.paramStart + k]
             let ty = reg.fnParams[instance.paramStart + k]
+            if param.callbackInput != 0 {
+                if localIndex(g, ts, param.name) >= 0 { lexer.fail(ts, param.name, "E0011", "Yavo does not allow shadowing an active local") }
+                g.locals.push(Local{token: param.name, ty: ty, mutable: false, borrowed: true, parameter: true,
+                    callbackInput: param.callbackInput, callbackOutput: param.callbackOutput})
+                k += 1
+                continue
+            }
             declare(&g, p, ts, reg, param.name, ty, param.byRef,
                 param.byRef || (!types.isCopy(reg, ty) && !param.consuming), param.byRef)
             g.locals[k].parameter = true

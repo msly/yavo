@@ -1,0 +1,47 @@
+// A1 equivalence to the A0 Predicate for even/odd, plus edge and order checks.
+fn even(x: int) -> bool { return x % 2 == 0 }
+fn odd(x: int) -> bool { return x % 2 != 0 }
+fn aboveThree(x: int) -> bool { return x > 3 }
+fn aboveTen(x: int) -> bool { return x > 10 }
+fn plusOne(x: int) -> int { return x + 1 }
+fn bit(x: bool) -> int {
+    if x { return 1 }
+    return 0
+}
+
+fn first(items: []int, predicate: fn(int) -> bool) -> ?int {
+    for x in items {
+        if predicate(x) { return some(x) }
+    }
+    return none
+}
+
+fn twice(x: int, callback: fn(int) -> int) -> int {
+    return callback(callback(x))
+}
+
+fn fromBool(x: bool, callback: fn(bool) -> int) -> int {
+    return callback(x)
+}
+
+fn firstAndStop(x: int) -> bool {
+    if x == 99 { panic("a later item was incorrectly visited") }
+    return x == 2
+}
+
+fn main() {
+    let parityInput = [1, 2, 5, 8]
+    println(first(parityInput, aboveThree) ?? -1)
+    println(first(parityInput, even) ?? -1)
+    println(first(parityInput, aboveTen) ?? -1)
+    let nums = [1, 2, 99]
+    let empty: Vec[int] = []
+    let onlyOdd = [1, 3]
+    println(first(nums, even) ?? -1)
+    println(first(nums, odd) ?? -1)
+    println(first(nums, firstAndStop) ?? -1)
+    println(first(empty, even) ?? -1)
+    println(first(onlyOdd, even) ?? -1)
+    println(twice(10, plusOne))
+    println(fromBool(true, bit))
+}
