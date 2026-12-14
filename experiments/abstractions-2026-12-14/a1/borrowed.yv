@@ -1,0 +1,46 @@
+// A2b: this is a slice borrowed from an owner, not a scalar snapshot.
+fn first(items: []int, predicate: fn(int) -> bool) -> ?int {
+    for n in items {
+        if predicate(n) { return some(n) }
+    }
+    return none
+}
+fn probe(items: []int, limits: []int, allocate: bool) -> int {
+    if allocate {
+        return first(items, (n) => {
+            let s = format("${n}")
+            return s.len() > 0 && n > limits[0]
+        }) ?? -1
+    }
+    return first(items, (n) => n > limits[0]) ?? -1
+}
+
+// Both descriptors must remain live during this invocation.
+fn pair(left: fn(int) -> int, right: fn(int) -> int) -> int {
+    return left(1) * 10 + right(1)
+}
+fn main() {
+    let items = [2, 5, 9]
+    var owner = [4, 8]
+    let low = owner[0..1]
+    let high = owner[1..2]
+    println(probe(items, low, false))
+    println(probe(items, high, false))
+    println(probe(items, low, false))
+    println(probe(items, high, true))
+    println(pair((n) => n + low[0], (n) => n + high[0]))
+    // Both indexes would panic at 9. A correct first() stops at 5.
+    println(first(items, (n) => {
+        if n == 9 { return owner[n] > 0 }
+        return n > owner[0]
+    }) ?? -1)
+    println(first(items, (n) => {
+        if n == 9 { return low[n] > 0 }
+        return n > low[0]
+    }) ?? -1)
+    let enabled = true
+    let offset = 0
+    println(first(items, (n) => enabled && n > offset + owner[0]) ?? -1)
+    owner.push(3)
+    println(owner.len())
+}

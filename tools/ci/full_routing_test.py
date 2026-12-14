@@ -15,6 +15,7 @@ ROOT = Path(__file__).resolve().parents[2]
 CLI = ("driver", "diagnostics", "driverjson", "driveremit", "buildemit",
        "buildtarget", "runtarget", "cliinfo", "process", "verify", "fix", "allocations")
 PACKAGED = CLI[:9]
+CALLBACK_GATE = "experiments/abstractions-2026-12-14/a1/check.py"
 OBSERVERS = ("options56_while_let_owned_sources_and_exits", "patterns53_drop_before_body")
 
 
@@ -237,7 +238,7 @@ def audit_zig_runtime(workflow):
         uses = [i for i, step in enumerate(steps) if step.get("uses") == action]
         consumers = {one(steps, "selfhost/bootstrap.py", "--tier core"),
                      one(steps, script("agent_docs")),
-                     one(steps, "experiments/abstractions-2026-12-14/a1/check.py"),
+                     one(steps, CALLBACK_GATE),
                      one(steps, script("selfhost_metrics")),
                      one(steps, script("selfhost_patterns"))}
         observed = {i: item["options"][keys[0]] for i, item in enumerate(steps) if keys[0] in item["options"]}
@@ -276,6 +277,11 @@ def audit(workflow, manual=None):
             require(native, "same-commit Native Core is not scheduled")
             after = isolation(native, "core")
             cli_gates(native, after)
+            callback = one(native, CALLBACK_GATE, "--bootstrap-output compiler/target/ci/selfhost")
+            require(one(native, "selfhost/bootstrap.py", "--tier core") < callback < after,
+                    "callback gate must qualify both Core producers before attestation")
+            require(("--sanitize-cc gcc" in native[callback]["run"]) == (host == "Linux"),
+                    "callback GCC sanitizer must run on Linux only")
             one(native, script("subset_core"), "--bootstrap-output")
             diagnostics = native[one(native, script("selfhost_diagnostics"))]["run"]
             require("--allow-core" in diagnostics, "Native Core diagnostics lost explicit Core qualification")
@@ -423,6 +429,13 @@ class FullRoutingTests(unittest.TestCase):
             step["if"] = condition
             with self.assertRaises(ValueError):
                 audit(changed)
+
+    def test_callback_gate_cannot_be_skipped_or_lose_its_linux_sanitizer(self):
+        self.broken("native", CALLBACK_GATE, lambda step, _: step.update({"if": "false"}),
+                    "expected exactly one active gate")
+        self.broken("native", CALLBACK_GATE,
+                    lambda step, _: step.update(run=step["run"].split("${{ runner.os")[0]),
+                    "callback GCC sanitizer must run on Linux only")
 
     def test_production_and_reference_keep_complete_separate_coverage(self):
         self.assertTrue(audit(self.workflow))

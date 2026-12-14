@@ -1,0 +1,53 @@
+use std/collections
+
+// Existing named-function callbacks inside built-ins remain valid.
+fn inc(n: int) -> int { return n + 1 }
+fn apply(x: int, f: fn(int) -> int) -> int { return f(x) }
+fn twice(x: int, f: fn(int) -> int) -> int { return f(f(x)) }
+fn invert(value: bool, f: fn(bool) -> bool) -> bool { return f(value) }
+fn first(items: []int, predicate: fn(int) -> bool) -> ?int {
+    for x in items {
+        if predicate(x) { return some(x) }
+    }
+    return none
+}
+
+// The Linux allocation probe calls this function with an already built input.
+// The two branches differ in the callback's own work, not its argument ABI.
+fn probe(items: []int, allocate: bool) -> int {
+    if allocate {
+        return first(items, (n) => {
+            let s = format("${n}")
+            return s.len() > 0 && n > 4
+        }) ?? -1
+    }
+    return first(items, (n) => n > 4) ?? -1
+}
+
+fn main() {
+    var v = [3, 1, 2]
+    v.sortBy((a, b) => apply(a, inc) < apply(b, inc))
+    println(v[0])
+    var m: Map[int, int] = [:]
+    m.update(0, 6, (n) => apply(n, inc))
+    println(m.remove(0) ?? -1)
+    var h = Heap[int].by((a, b) => apply(a, inc) < apply(b, inc))
+    h.push(3)
+    h.push(2)
+    println(h.pop() ?? -1)
+
+    // Direct literals, no captures.
+    println(apply(1, (n) => n + 1))
+    println(twice(10, (n: int) => { return n + 1 }))
+    println(invert(true, (v: bool) => !v))
+    let items = [2, 5, 9]
+    println(probe(items, false))
+    println(probe(items, true))
+    println(first(items, (n) => {
+        if n == 9 { panic("visited a later item") }
+        return n == 5
+    }) ?? -1)
+    let empty: Vec[int] = []
+    println(first(empty, (n) => n < 10) ?? -1)
+    println(first(items, (n) => n > 9) ?? -1)
+}
