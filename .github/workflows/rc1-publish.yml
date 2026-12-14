@@ -1,0 +1,46 @@
+name: Yavo v0.6.0-rc.1 explicit prerelease
+on:
+  push:
+    branches: [release/rc1-publish-582d01d]
+concurrency:
+  group: yavo-v0.6.0-rc.1-582d01d
+  cancel-in-progress: false
+permissions: {}
+jobs:
+  verify:
+    if: github.repository == 'msly/yavo' && github.repository_id == '1467240913' && github.actor == 'msly' && github.actor_id == '3837731' && github.triggering_actor == 'msly' && github.event.created && !github.event.deleted && !github.event.forced
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Run offline delivery controls
+        run: make -f .github/rc1/Makefile test
+      - name: Require the actual tag Full and all four pinned native artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -B .github/rc1/deliver.py verify
+  publish:
+    needs: verify
+    if: needs.verify.result == 'success' && github.repository == 'msly/yavo' && github.repository_id == '1467240913' && github.actor == 'msly' && github.actor_id == '3837731' && github.triggering_actor == 'msly' && github.event.created && !github.event.deleted && !github.event.forced
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Recheck gates and assets, create and verify draft, publish RC1 only
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -B .github/rc1/deliver.py publish-rc1
