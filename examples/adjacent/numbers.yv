@@ -1,0 +1,19 @@
+use std/io
+
+// Validate the whole input before either tool can emit a result.
+pub fn read(items: inout Vec[int]) -> int {
+    let text = io.readAll() catch _ {
+        eprintln("could not read UTF-8 input")
+        return 3
+    }
+    for i, word in text.fields() {
+        if let value = word.parseInt() {
+            items.push(value)
+        } else {
+            let field = i + 1
+            eprintln("invalid integer at field ${field}")
+            return 2
+        }
+    }
+    return 0
+}

@@ -69,3 +69,60 @@ The input already exists in memory. This avoids building an intermediate
 vector of windows; it does not make input acquisition streaming or free. The
 [text example](../lazy-lines/README.md) likewise still uses `io.readAll()`.
 Neither test measures peak memory, throughput or compiler performance.
+
+## A4: two stdin tools sharing the window module
+
+Build them independently from the repository root. The commands below use
+POSIX shell notation.
+
+```sh
+yavo build examples/adjacent/order_check.yv --release -o order-check
+yavo build examples/adjacent/rle.yv --release -o rle
+
+printf '2 2 5 5 5 1 9\n' | ./order-check  # stderr: pair 5: 5 > 1 (exit 1)
+printf '2 2 5 5 5 1 9\n' | ./rle
+```
+
+`rle` prints a value and the length of each consecutive run, not a histogram:
+
+```text
+2 2
+5 3
+1 1
+9 1
+```
+
+- [order-check](order_check.yv) accepts equal neighbors. On nondecreasing
+  input, including zero or one value, it prints `ok` and exits 0. Otherwise
+  it reports the first descending pair on stderr, exits 1 and prints nothing
+  on stdout. Pair 1 compares fields 1 and 2.
+- [rle](rle.yv) writes each completed run immediately and flushes the last
+  run at EOF. Empty input prints nothing; a single value has count 1.
+- Both use [numbers.read](numbers.yv). Input is UTF-8 with ASCII whitespace
+  separating decimal signed 64-bit integers. A leading `+` or `-` and
+  leading zeros are allowed. The first malformed or out-of-range field
+  reports e.g. `invalid integer at field 3` (one-based, exit 2). A read
+  failure or invalid UTF-8 reports `could not read UTF-8 input` (exit 3).
+  Input errors go to stderr, with no partial stdout.
+
+Validation happens **before** traversal. Even `5 1 bad` exits 2, not 1.
+`io.readAll()`, `fields()` and the input integer vector can all allocate.
+Early stopping refers to asking for adjacent windows, not reading fewer
+bytes. Neither tool collects windows or output runs into another vector.
+
+```sh
+python3 experiments/abstractions-2026-12-14/a4/check.py /path/to/yavo
+# Also check the generated C on Linux:
+python3 experiments/abstractions-2026-12-14/a4/check.py /path/to/yavo --sanitize-cc gcc
+```
+
+The [CLI gate](../../experiments/abstractions-2026-12-14/a4/check.py)
+checks exit codes and both output streams in Debug and Release. It stages
+the [explicit-index controls](../../experiments/abstractions-2026-12-14/a4/explicit/)
+beside the same input module. These controls are fixtures only. A separate
+copy traces each call to the real `adjacent.next`: the sample above needs
+five calls for order checking and seven for RLE (six windows and EOF).
+Neither tool asks for a window on malformed input. Static effects must be
+`no_alloc` for `checkOrder`, `encode` and `adjacent.next`, and `may_alloc` for
+`numbers.read` and `execute`. This is not a claim about allocator calls in
+the runtime or OS, or a measurement of total process memory.

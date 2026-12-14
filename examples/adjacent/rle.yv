@@ -1,0 +1,32 @@
+use std/os
+use numbers
+use adjacent
+
+fn encode(items: []int) {
+    if items.len() == 0 { return }
+    var count = 1
+    var pos = Cursor{}
+    while let pair = adjacent.next(items, &pos) {
+        if pair[0] == pair[1] {
+            count += 1
+        } else {
+            println("${pair[0]} ${count}")
+            count = 1
+        }
+    }
+    let last = items[items.len() - 1]
+    println("${last} ${count}")
+}
+
+fn execute() -> int {
+    var items: Vec[int] = []
+    let status = numbers.read(&items)
+    if status != 0 { return status }
+    encode(items)
+    return 0
+}
+
+fn main() {
+    let status = execute()
+    if status != 0 { os.exit(status) }
+}
