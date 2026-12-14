@@ -331,9 +331,13 @@ def build(args) -> int:
     if external is None and runtime_hash != record["runtime_header"]["sha256"]:
         raise SeedError("runtime changed while preparing the seed build")
 
+    # Zig cc normally tunes for the build host, even for a redistributable seed.
+    # A Linux x64 build must not inherit the CI runner's optional ISA extensions.
+    cc_flags = [*CC_FLAGS, "-mcpu=baseline"] if host_key() == "x86_64-linux" else CC_FLAGS
+
     def compile_c(label: str, c_file: Path, output: Path) -> None:
         output.parent.mkdir(parents=True, exist_ok=True)
-        runner.run(label, [zig, "cc", *CC_FLAGS, "-I", include, c_file, "-o", output],
+        runner.run(label, [zig, "cc", *cc_flags, "-I", include, c_file, "-o", output],
                    timeout=900)
 
     def emit(label: str, compiler: Path, output: Path) -> None:

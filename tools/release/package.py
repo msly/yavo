@@ -42,6 +42,16 @@ def source_revision(tag):
     return sha
 
 
+def require_linux_x64_baseline(steps):
+    required = {"build-s0-from-seed", "build-s1", "build-s2"}
+    builds = [step for step in steps if step["label"] in required]
+    require(len(builds) == len(required) and {step["label"] for step in builds} == required
+            and all(step["exit_code"] == 0 and not step["timed_out"]
+                    and [arg for arg in step["argv"] if arg.startswith(("-mcpu", "-march"))]
+                    == ["-mcpu=baseline"] for step in builds),
+            "Linux x64 release requires all seed stages to use -mcpu=baseline")
+
+
 def payload(folder, trial, host, version, revision):
     binary = folder / ("yavo" + seed.EXE)
     receipt = json.loads((folder / "receipt.json").read_bytes())
@@ -56,6 +66,8 @@ def payload(folder, trial, host, version, revision):
     if not trial:
         require(receipt["bootstrapped_from"] == "committed seed" and receipt["seed_current"] is True
                 and receipt["seed_check"]["current"] is True, "fresh seed required")
+        if host == "x86_64-linux":
+            require_linux_x64_baseline(receipt.get("steps", []))
     zig_version, locks = seed.parse_lock(seed.LOCK.read_text(encoding="utf-8"))
     url, archive_hash = locks[host]
     archive = "zig-" + host + "-" + zig_version + (".zip" if seed.EXE else ".tar.xz")

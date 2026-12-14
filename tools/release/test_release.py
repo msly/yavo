@@ -116,6 +116,17 @@ class NativeRelease(BundleFixture):
         with patch.object(pkg.seed, "EXE", ""), self.assertRaisesRegex(ValueError, "fresh seed"):
             pkg.payload(self.root, False, "x86_64-linux", TAG, SHA)
 
+    def test_linux_release_requires_all_baseline_compiler_stages(self):
+        stages = [dict(label=label, exit_code=0, timed_out=False,
+                       argv=["zig", "cc", "-mcpu=baseline"])
+                  for label in ("build-s0-from-seed", "build-s1", "build-s2")]
+        pkg.require_linux_x64_baseline(stages)
+        for bad in (stages[:-1], stages + stages[:1],
+                    [dict(stages[0], argv=["zig", "cc"]), *stages[1:]],
+                    [dict(stages[0], argv=["zig", "cc", "-mcpu=baseline", "-march=native"]), *stages[1:]]):
+            with self.assertRaisesRegex(ValueError, "requires all seed stages"):
+                pkg.require_linux_x64_baseline(bad)
+
     def test_all_three_and_unmodified_smoke_required(self):
         linux = self.bundle("x86_64-linux")
         self.bundle("aarch64-macos")
