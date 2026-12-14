@@ -1,0 +1,58 @@
+name: Yavo RC1 permission preflight (no release writes)
+on:
+  push:
+    branches: [release/rc1-preflight-582d01d]
+permissions: {}
+jobs:
+  preflight:
+    if: github.repository == 'msly/yavo' && github.repository_id == '1467240913' && github.actor == 'msly' && github.actor_id == '3837731' && github.triggering_actor == 'msly' && github.event.created && !github.event.deleted && !github.event.forced
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - name: Validate target and generate temporary notes without saving
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 -B - <<'PREFLIGHT'
+          import json, os, subprocess
+          def require(condition, message):
+              if not condition:
+                  raise ValueError(message)
+
+          def check(query):
+              repo = 'msly/yavo'
+              sha = '582d01de19b240d69ee878012bbae0cbb7e10ce4'
+              tag = 'v0.6.0-rc.1'
+              require(query('git/ref/heads/main')['object']['sha'] == sha, 'main moved')
+              require(not query('git/matching-refs/tags/' + tag), 'existing version ref')
+              require(not query('git/matching-refs/heads/' + tag), 'ambiguous version ref')
+              for run, expected in [(49201413880, sha), (49201562481, '471708e34093c6f9926ea8faa5bcc6f55063e409')]:
+                  info = query(f'actions/runs/{run}')
+                  require(info['repository']['full_name'] == repo and info['id'] == run and
+                          info['head_sha'] == expected and info['conclusion'] == 'success' and
+                          info['status'] == 'completed', 'qualification missing')
+              pages = query('releases?per_page=100', pages=True)
+              require(isinstance(pages, list) and all(isinstance(page, list) for page in pages)
+                      and not any(r['tag_name'] == tag for page in pages for r in page), 'existing release or draft')
+              # GitHub requires Contents:write here. Nothing is saved by this endpoint.
+              result = query('releases/generate-notes', payload={'tag_name': tag, 'target_commitish': sha})
+              require(isinstance(result['body'], str) and isinstance(result['name'], str), 'notes permission probe failed')
+
+          def query(path, pages=False, payload=None):
+              args = ['gh', 'api', 'repos/msly/yavo/' + path]
+              if pages:
+                  args += ['--paginate', '--slurp']
+              body = None
+              if payload:
+                  require(path == 'releases/generate-notes', 'only the notes probe may POST')
+                  body = json.dumps(payload).encode()
+                  args += ['--method', 'POST', '--input', '-']
+              return json.loads(subprocess.check_output(args, input=body))
+
+          if __name__ == '__main__':
+              check(query)
+              print('RC1 generate-notes verified; no release or tag created.')
+          PREFLIGHT
