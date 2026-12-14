@@ -1,8 +1,9 @@
-"""Native CI gate. A manual build is always a snapshot; only release.published can assemble assets."""
+"""Build native snapshots or a three-host, exact-tag candidate. No publish operation."""
 from __future__ import annotations
 
 import json
 import os
+import re
 from pathlib import Path
 import subprocess
 import sys
@@ -10,19 +11,22 @@ import tarfile
 import tempfile
 import zipfile
 
+import draft
 import package as pkg
 
 ROOT, RELEASE = pkg.ROOT, Path(__file__).resolve().parent
 require, digest = pkg.require, pkg.seed.sha256_file
 
 
-def identity(event, ref, sha, tag):
-    if event == "workflow_dispatch":
-        require(not tag, "manual builds never publish")
-        return "snapshot-" + sha[:12]
-    require(event == "release" and pkg.VERSION.fullmatch(tag) and ref == "refs/tags/" + tag,
-            "expected a published semantic version")
-    return tag
+def identity(event, ref, sha, tag, draft_id=""):
+    require(re.fullmatch("[0-9a-f]{40}", sha), "expected full source SHA")
+    if event == "workflow_dispatch" and (tag or draft_id):
+        require(pkg.VERSION.fullmatch(tag) and ref == "refs/tags/" + tag
+                and re.fullmatch("[1-9][0-9]*", draft_id), "expected matching tag and draft ID")
+        return tag
+    require(not tag and not draft_id and (event == "workflow_dispatch" or
+            (event == "push" and ref == "refs/heads/release/native-bundles")), "not a snapshot trigger")
+    return "snapshot-" + sha[:12]
 
 
 def asset_name(host, version):
@@ -79,9 +83,12 @@ def native(host, version, tag, sha):
     print("Installed and ran Hello, Yavo!", record)
 
 
-def collect(source, output, version, sha):
+def collect(source, output, version, sha, *, snapshot=False):
     import shutil
-    require(pkg.VERSION.fullmatch(version), "snapshots and trials cannot be published")
+    if snapshot:
+        require(version == "snapshot-" + sha[:12], "invalid snapshot")
+    else:
+        require(pkg.VERSION.fullmatch(version), "snapshots and trials cannot be staged")
     require({folder.name for folder in source.iterdir()} == {f"native-{sha}-{h}" for h in pkg.HOSTS},
             "requires three native artifacts from this commit")
     assets = []
@@ -91,7 +98,6 @@ def collect(source, output, version, sha):
         smoke = json.loads((folder / "smoke.json").read_bytes())
         require(smoke.get("hello") is True and smoke == dict(record, hello=True), "native smoke receipt mismatch")
         assets.extend([folder / record["asset"], folder / (record["asset"] + ".sha256")])
-    assets.extend([ROOT / "install.sh", ROOT / "install.ps1"])
     output.mkdir(parents=True)
     for path in assets:
         shutil.copyfile(path, output / path.name)
@@ -101,16 +107,18 @@ def collect(source, output, version, sha):
 def main():
     event, ref, sha = (os.environ["GITHUB_" + name] for name in ("EVENT_NAME", "REF", "SHA"))
     tag = os.environ.get("YAVO_RELEASE_TAG", "")
-    version = identity(event, ref, sha, tag)
-    if event == "release":
-        require(json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_bytes())["action"] == "published",
-                "only published releases are eligible")
+    draft_id = os.environ.get("YAVO_DRAFT_ID", "")
+    version = identity(event, ref, sha, tag, draft_id)
     require(pkg.source_revision(tag) == sha, "checkout differs from event SHA")
-    if sys.argv[1:] == ["collect"]:
-        require(event == "release", "manual builds never publish")
-        collect(Path(os.environ["RUNNER_TEMP"]) / "incoming", ROOT / "build" / "assets", version, sha)
-    else:
+    if sys.argv[1:] == ["native"]:
         native(os.environ["NATIVE_HOST"], version, tag, sha)
+        return
+    require(sys.argv[1:] == (["stage"] if tag else ["snapshot"]), "wrong assembly mode")
+    output = ROOT / "build" / "assets"
+    collect(Path(os.environ["RUNNER_TEMP"]) / "incoming", output, version, sha, snapshot=not tag)
+    if tag:
+        draft.stage(output, tag, sha, os.environ["GITHUB_REPOSITORY"], draft_id)
+        print(f"Verified 7 assets on draft {draft_id}; publication is manual.")
 
 
 if __name__ == "__main__":

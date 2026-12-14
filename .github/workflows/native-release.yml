@@ -1,9 +1,19 @@
 name: Yavo native bundles
 
 on:
+  # This branch can exercise the native matrix, never the write-enabled job.
+  push:
+    branches: [release/native-bundles]
   workflow_dispatch:
-  release:
-    types: [published]
+    inputs:
+      release_tag:
+        description: "Blank for a snapshot. For draft staging dispatch on this exact vX.Y.Z tag."
+        type: string
+        required: false
+      draft_id:
+        description: "Existing unpublished draft ID. Leave blank for snapshots."
+        type: string
+        required: false
 
 permissions:
   contents: read
@@ -13,7 +23,8 @@ env:
   GIT_CONFIG_KEY_0: core.autocrlf
   GIT_CONFIG_VALUE_0: "false"
   PYTHONUTF8: "1"
-  YAVO_RELEASE_TAG: ${{ github.event_name == 'release' && github.event.release.tag_name || '' }}
+  YAVO_RELEASE_TAG: ${{ inputs.release_tag || '' }}
+  YAVO_DRAFT_ID: ${{ inputs.draft_id || '' }}
 
 jobs:
   native:
@@ -51,8 +62,33 @@ jobs:
           path: build/release/
           if-no-files-found: error
 
-  publish:
-    if: github.event_name == 'release' && github.event.action == 'published'
+  snapshot:
+    if: inputs.release_tag == '' && inputs.draft_id == ''
+    needs: native
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Verify all three matching smoke receipts and assemble checksums
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --pattern "native-$GITHUB_SHA-*" --dir "$RUNNER_TEMP/incoming"
+          python3 -B tools/release/pipeline.py snapshot
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: snapshot-${{ github.sha }}
+          path: build/assets/
+          if-no-files-found: error
+
+  stage-draft:
+    if: github.event_name == 'workflow_dispatch' && github.ref_type == 'tag' && github.ref_name == inputs.release_tag && inputs.draft_id != ''
     needs: native
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -65,17 +101,9 @@ jobs:
           ref: ${{ github.sha }}
           fetch-depth: 0
           persist-credentials: false
-      - name: Collect the three matching native smoke receipts
+      - name: Verify all three receipts and add only missing files to the specified draft
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --pattern "native-$GITHUB_SHA-*" --dir "$RUNNER_TEMP/incoming"
-          python3 -B tools/release/pipeline.py collect
-      - name: Attach without replacing assets or creating tags
-        env:
-          GH_TOKEN: ${{ github.token }}
-          RELEASE_ID: ${{ github.event.release.id }}
-        run: |
-          test "$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$YAVO_RELEASE_TAG" --jq .id)" = "$RELEASE_ID"
-          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/$YAVO_RELEASE_TAG" --jq .sha)" = "$GITHUB_SHA"
-          gh release upload "$YAVO_RELEASE_TAG" build/assets/* --repo "$GITHUB_REPOSITORY"
+          python3 -B tools/release/pipeline.py stage

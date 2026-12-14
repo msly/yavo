@@ -2,7 +2,7 @@
 
 **Do not download GitHub's automatic “Source code” archive for this path.** Look for an asset named `yavo-<version>-linux-x64.tar.gz`, `yavo-<version>-macos-arm64.tar.gz` or `yavo-<version>-windows-x64.zip`. Availability depends on the release. Historical specification tags are not binary releases. This packaging workflow does not assert that any particular tag has been published.
 
-The archive contains the native compiler, installer, `hello.yv`, `VERSION`, `toolchain.lock`, `LICENSE` and internal `SHA256SUMS`. A detached `.sha256` covers the compressed archive. Verify the archive **before** running anything. These are integrity checks, not signatures. Only use trusted release assets. The separately downloadable installer is the same file as in the bundle and must run **with** the other extracted files.
+The archive contains the native compiler, installer, `hello.yv`, `VERSION`, `toolchain.lock`, `LICENSE` and internal `SHA256SUMS`. A detached `.sha256` covers the compressed archive. Verify the archive **before** running anything. These are integrity checks, not signatures. Only use trusted release assets. Use **the installer inside your own extracted archive**, with all its files present. There is no standalone bootstrap script. The installer never rewrites your profile or replaces an existing compiler. The default examples below assume `YAVO_HOME` is unset.
 
 ## Linux x64 / macOS arm64
 
@@ -46,7 +46,9 @@ Set-Location $name
 .\yavo.exe check hello.yv
 .\install.ps1
 $env:Path = "$env:USERPROFILE\.yavo\bin;$env:Path"
+(Get-Command yavo).Source  # expect %USERPROFILE%\.yavo\bin\yavo.exe
 yavo run hello.yv
+# Hello, Yavo!
 ```
 
 To persist, add the Path line to your own PowerShell profile. For a separate version set `$env:YAVO_HOME = "$env:USERPROFILE\.yavo-vX.Y.Z"` before installation and use `$env:Path = "$env:YAVO_HOME\bin;$env:Path"` instead. Persist both lines only after testing. Revert them to switch back. For offline setup, set `$env:YAVO_ZIG_ARCHIVE` to the full path of the original pinned ZIP.
@@ -55,6 +57,8 @@ To persist, add the Path line to your own PowerShell profile. For a separate ver
 
 - `python3 -B tools/release/test_release.py` tests the packaging contract with synthetic files. No matrix or toolchain build is involved.
 - `python3 -B tools/release/package.py` builds a new **snapshot** from the committed C seed in a clean Git checkout. `--tag vX.Y.Z` requires the ref to resolve to HEAD. `--trial <existing-seed-directory>` is deliberately separate: it rechecks the binary, C fixed point and Zig against the existing receipt but sets `commit=unverified` and names the result `trial-<binary-digest-prefix>`. Never treat that as evidence for a current revision.
-- The [native workflow](../.github/workflows/native-release.yml) runs only on manual dispatch or a newly published version release. Manual dispatch only creates Actions artifacts, even when invoked on a tag. No pull request, normal push or tag push starts this workflow.
-- Each native host builds with `seed.py build --require-current`, verifies the bundle, installs in a private home and runs `hello.yv` outside the checkout. An install-only result cannot qualify. These checks are separate from the language validation workflow.
-- Publication requires three matching host receipts from this run with the same release tag, commit and archive hashes. The job rechecks the published release ID and current tag SHA, then uploads archives, checksums and installers **without** replacing files or creating a release or tag. Publication requires a release permitting asset uploads; GitHub asset uploads are not atomic. On upload failure inspect existing assets first, never replace a consumed release silently.
+- The [native workflow](../.github/workflows/native-release.yml) has two modes. Pushes **only** to `release/native-bundles`, or manual runs with both inputs blank (including on tags), produce read-only snapshots, never a release. The combined `snapshot-<full SHA>` Actions artifact contains three archives, three detached checksums and `SHA256SUMS`. The filenames include the short SHA. Unzip the Actions artifact first, then use the matching archive and checksum above.
+- Each host builds with `seed.py build --require-current` from this exact checkout. It verifies the bundle, installs in an isolated default home containing spaces, checks that PATH resolves to the installed compiler, refuses overwrite and runs `hello.yv` outside the checkout. The Windows test uses `Expand-Archive`, a temporary `USERPROFILE` and `Get-Command yavo`. An install-only result does not count. This is not a substitute for language validation.
+- Draft staging is a separate, explicit manual run. Once the workflow is on the default branch and a reviewed **existing** version tag and an unpublished draft for that tag are available, select the tag as the workflow ref and enter both its exact name and numeric draft ID. For example: `gh workflow run native-release.yml --ref vX.Y.Z -f release_tag=vX.Y.Z -f draft_id=123456`. Do not publish the draft while staging is in progress. A branch dispatch with a version input, a moved tag, or a missing or incorrect draft ID will fail. Tag pushes and publication events do not invoke this workflow.
+- All three hosts must pass on that SHA and tag in the same run. Before any upload, assembly verifies the archives, detached and internal checksums, host, version, commit, installer, lock, example and each matching Hello receipt. The job checks the live tag and draft ID, skips only byte-identical assets, refuses unexpected or changed files, and rechecks the seven remote SHA-256 digests. Uploads are **not atomic**. Leave a partial draft unpublished; inspect errors and never silently replace assets. Rebuilds may differ byte-for-byte, in which case use a clean draft after review.
+- No code here creates a tag or release, edits a published version, or publishes the draft. After a green staging run, independently review the seven assets and tag before any manual publication. GitHub does not prevent a maintainer from publishing an incomplete draft outside this workflow.

@@ -66,6 +66,7 @@ try {
     [IO.File]::Move($compiler, $out)
     Write-Output "Installed Yavo $($meta.version) (x86_64-windows) at $out"
     Write-Output "Add $bin to PATH."
+    if ($env:YAVO_HOME) { Write-Output "In new shells, also set YAVO_HOME to $prefix before updating PATH." }
 } finally {
     Remove-Item -LiteralPath $stage -Recurse -Force
 }

@@ -67,3 +67,6 @@ fi
 "$stage/yavo" toolchain status
 ln "$stage/yavo" "$out"
 printf 'Installed Yavo %s (%s) at %s\nAdd %s/bin to PATH.\n' "$version" "$host" "$out" "$prefix"
+if [ "$prefix" != "${HOME:-}/.yavo" ]; then
+    printf 'In new shells, also set YAVO_HOME to %s before updating PATH.\n' "$prefix"
+fi

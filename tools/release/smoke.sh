@@ -41,6 +41,7 @@ unset YAVO_HOME YAVO_ZIG_ARCHIVE
 ./yavo check hello.yv
 sh install.sh
 export PATH="$HOME/.yavo/bin:$PATH"
+[ "$(command -v yavo)" = "$HOME/.yavo/bin/yavo" ] || exit 1
 [ "$(sha "$HOME/.yavo/bin/yavo")" = "$(sha yavo)" ] || exit 1
 expect_failure 'refusing to overwrite yavo'
 [ "$(sha "$HOME/.yavo/bin/yavo")" = "$(sha yavo)" ] || exit 1
