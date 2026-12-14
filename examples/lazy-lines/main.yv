@@ -1,0 +1,51 @@
+use std/{io, os}
+use cursor
+
+fn lazy(text: str, limit: int, needle: str) -> int {
+    var pos = Cursor{}
+    var count = 0
+    while count < limit {
+        let line = cursor.next(text, &pos) ?? break
+        if line.contains(needle) {
+            println(line)
+            count += 1
+        }
+    }
+    return pos.offset
+}
+
+fn eager(text: str, limit: int, needle: str) -> int {
+    if limit == 0 { return 0 }
+    var count = 0
+    for line in text.lines() {
+        if line.contains(needle) {
+            println(line)
+            count += 1
+            if count == limit { break }
+        }
+    }
+    return text.len()
+}
+
+fn execute() -> int {
+    let args = os.args()
+    if args.len() != 4 || (args[1] != "lazy" && args[1] != "eager") { return 2 }
+    let limit = args[2].parseInt() ?? return 2
+    if limit < 0 { return 2 }
+    let text = io.readAll() catch _ { return 3 }
+    var consumed = 0
+    if args[1] == "lazy" {
+        consumed = lazy(text, limit, args[3])
+    } else {
+        consumed = eager(text, limit, args[3])
+    }
+    eprintln("split_bytes=${consumed} input_bytes=${text.len()}")
+    return 0
+}
+
+fn main() {
+    let rc = execute()
+    if rc == 2 { eprintln("usage: lazy-lines lazy|eager LIMIT NEEDLE") }
+    if rc == 3 { eprintln("could not read UTF-8 input") }
+    if rc != 0 { os.exit(rc) }
+}

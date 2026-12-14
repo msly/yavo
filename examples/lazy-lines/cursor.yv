@@ -1,0 +1,20 @@
+// Reuse one cursor with the same input throughout a traversal.
+// The caller keeps the text alive; the cursor stores no borrowed field.
+pub struct Cursor {
+    offset: int = 0
+}
+
+pub fn next(text: str, cursor: inout Cursor) -> ?str of text {
+    let start = cursor.offset
+    if start == text.len() { return none }
+    let rest = text[start..text.len()]
+    if let lf = rest.find("\n") {
+        cursor.offset = start + lf + 1
+        if lf > 0 && rest[lf - 1] == '\r' {
+            return rest[0..lf - 1]
+        }
+        return rest[0..lf]
+    }
+    cursor.offset = text.len()
+    return rest
+}
