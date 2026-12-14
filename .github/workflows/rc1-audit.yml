@@ -1,0 +1,141 @@
+name: Yavo RC1 pinned artifact audit (GET only)
+on:
+  push:
+    branches: [release/rc1-audit-582d01d]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    if: github.repository == 'msly/yavo' && github.repository_id == '1467240913' && github.actor == 'msly' && github.actor_id == '3837731' && github.triggering_actor == 'msly' && github.event.created && !github.event.deleted && !github.event.forced
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: refs/tags/v0.6.0-rc.1
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify four pinned artifact ZIP digests and seven assets, without any writes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 -B - <<'PYTHON'
+          import hashlib, io, json, subprocess, sys, tempfile, zipfile
+          from pathlib import Path
+          sys.path.insert(0, 'tools/release')
+          import pipeline
+          require = pipeline.require
+          REPO = "msly/yavo"
+          BASE = "repos/" + REPO
+          SHA = "582d01de19b240d69ee878012bbae0cbb7e10ce4"
+          TAG = "v0.6.0-rc.1"
+          BRANCH = "release/rc1-publish-582d01d"
+          NATIVE = 49208201199
+          FULL = 49208197713
+          BUILDER = "d8814ecb2c81792af561da3c665335e100429a2d"
+          TARGETS = ("Linux x86_64", "macOS arm64", "Windows x86_64")
+          FULL_JOBS = {"Validation tier", "Agent evaluation preparation", "Round-five experiment evidence",
+                       "Independent Linux ASan and UBSan"} | {
+                           f"{kind} {target}" for kind in ("Source-free Full", "Native Core") for target in TARGETS}
+          NATIVE_JOBS = {"native (aarch64-macos, macos-15, python3)", "native (x86_64-linux, ubuntu-24.04, python3)",
+                         "native (x86_64-windows, windows-2025, python)", "verify-only"}
+          CHECKS = {
+              FULL: ("ci.yml", TAG, SHA, FULL_JOBS),
+              NATIVE: ("rc1-native.yml", "release/rc1-native-582d01d", BUILDER, NATIVE_JOBS),
+          }
+          TITLE = f"Yavo {TAG} · Native compiler preview"
+          NAMES = {pipeline.asset_name(host, TAG) for host in pipeline.pkg.HOSTS}
+          ASSETS = NAMES | {name + ".sha256" for name in NAMES} | {"SHA256SUMS"}
+          READY = "ready-rc1-" + SHA
+
+
+
+          def gh(path, *, raw=False):
+              args = ["gh","api",BASE+"/"+path,"--method","GET"]
+              out = subprocess.check_output(args, stderr=subprocess.PIPE if raw else None, timeout=90)
+              return out if raw else json.loads(out)
+
+          def pins():
+              return {'native-582d01de19b240d69ee878012bbae0cbb7e10ce4-aarch64-macos': [16715796100, 741768, 'sha256:6bee951835c51d4c7462f0a1658df941a001f4c9e6507dd5f4fbaef14863ef1c'], 'native-582d01de19b240d69ee878012bbae0cbb7e10ce4-x86_64-linux': [16714769076, 808221, 'sha256:f50dbca4fbb28ad9e5caf47ac2b67f0fb58f95b22c1645058bcdf02b0811e18e'], 'native-582d01de19b240d69ee878012bbae0cbb7e10ce4-x86_64-windows': [16716315084, 858302, 'sha256:6e7b6a560475ba652efd6a52d5f74b6323028f9388965b23f52b0f2f498f9b9c'], 'ready-rc1-582d01de19b240d69ee878012bbae0cbb7e10ce4': [16714989082, 2407807, 'sha256:e6298d614c859aba42c234bd8de03aee972f4554a205caa13416d9bdedf1de25']}
+
+          def check_tag(api):
+              for ref in ("tags/" + TAG, "heads/main"):
+                  item = api("git/ref/" + ref)
+                  require(item["ref"] == "refs/" + ref and item["object"]["type"] == "commit"
+                          and item["object"]["sha"] == SHA, "main or RC tag moved")
+
+
+          def qualify(api):
+              check_tag(api)
+              for run, (workflow, branch, sha, expected) in CHECKS.items():
+                  path = f"actions/runs/{run}"
+                  info = api(path)
+                  require(info["repository"]["id"] == 1467240913 and info["repository"]["full_name"] == REPO
+                          and info["id"] == run and info["event"] == "push" and info["head_branch"] == branch
+                          and info["head_sha"] == sha and info["path"] == ".github/workflows/" + workflow
+                          and info["actor"]["id"] == 3837731 and info["run_attempt"] == 1,
+                          f"unrecognized qualification run {run}")
+                  require(info["status"] == "completed" and info["conclusion"] == "success",
+                          f"run {run}: {info['status']} / {info['conclusion']}; release is blocked")
+                  jobs = api(path + "/jobs?per_page=100")
+                  require(jobs["total_count"] == len(jobs["jobs"]) == len(expected)
+                          and {j["name"] for j in jobs["jobs"]} == expected
+                          and all(j["status"] == "completed" and j["conclusion"] == "success"
+                                  and j["run_id"] == run and j["head_sha"] == sha for j in jobs["jobs"]),
+                          f"run {run}: not all required jobs passed")
+                  print(f"Qualified {run}: {len(expected)} jobs")
+
+
+          def artifact_identity(api):
+              records = api(f"actions/runs/{NATIVE}/artifacts?per_page=100")
+              expected = pins()
+              require(records["total_count"] == len(records["artifacts"]) == len(expected) == 4
+                      and set(expected) == {READY, *(f"native-{SHA}-{h}" for h in pipeline.pkg.HOSTS)},
+                      "native artifact set incomplete")
+              observed = {}
+              for a in records["artifacts"]:
+                  require(not a["expired"] and a["workflow_run"]["id"] == NATIVE
+                          and a["workflow_run"]["head_sha"] == BUILDER, "expired or foreign artifact")
+                  observed[a["name"]] = [a["id"], a["size_in_bytes"], a["digest"]]
+              require(observed == expected, "artifact identity changed")
+              return expected
+
+
+          def unpack(raw, identity, folder, filenames):
+              _, size, checksum = identity
+              require(len(raw) == size and checksum == "sha256:" + hashlib.sha256(raw).hexdigest(), "artifact ZIP digest mismatch")
+              with zipfile.ZipFile(io.BytesIO(raw)) as z:
+                  require(len(z.namelist()) == len(filenames) and set(z.namelist()) == filenames
+                          and sum(i.file_size for i in z.infolist()) < 32 * 1024 * 1024, "unsafe artifact inventory")
+                  folder.mkdir(parents=True)
+                  for name in filenames:
+                      (folder / name).write_bytes(z.read(name))
+
+
+          def materialize(api, tmp):
+              expected = artifact_identity(api)
+              for name, identity in expected.items():
+                  data = api(f"actions/artifacts/{identity[0]}/zip", raw=True)
+                  if name == READY:
+                      unpack(data, identity, tmp / "ready", ASSETS)
+                  else:
+                      filename = pipeline.asset_name(name.removeprefix(f"native-{SHA}-"), TAG)
+                      unpack(data, identity, tmp / "incoming" / name, {filename, filename + ".sha256", "smoke.json"})
+              output = tmp / "checked"
+              pipeline.collect(tmp / "incoming", output, TAG, SHA)
+              require({p.name for p in output.iterdir()} == ASSETS and all((tmp / "ready" / name).read_bytes()
+                      == (output / name).read_bytes() for name in ASSETS), "assembly differs from three host receipts")
+              return output
+
+
+
+          require(pipeline.pkg.source_revision(TAG)==SHA, "wrong checkout")
+          # Independent integrity test of native bytes only. Full remains mandatory for publication.
+          CHECKS = {NATIVE: CHECKS[NATIVE]}
+          qualify(gh)
+          with tempfile.TemporaryDirectory() as tmp:
+              output=materialize(gh, Path(tmp))
+              print("Verified four ZIP digests, native smokes, seven exact bytes")
+              print((output/"SHA256SUMS").read_text(encoding="ascii"))
+          PYTHON
