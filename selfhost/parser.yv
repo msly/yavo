@@ -1368,7 +1368,7 @@ fn parseStatement(s: inout State, ts: Vec[Token]) -> int {
 fn callbackScalar(s: inout State, ts: Vec[Token]) -> int {
     if eat(&s, ts, "int") || eat(&s, ts, "i64") { return 1 }
     if eat(&s, ts, "bool") { return 2 }
-    syntax(s, ts, "U0001", "a named callback currently takes and returns int or bool")
+    syntax(s, ts, "U0001", "a callback currently takes and returns int or bool")
     return 0
 }
 
@@ -1405,7 +1405,7 @@ fn parseFunction(s: inout State, ts: Vec[Token], owner: int, ownerName: int, sig
         if !mode { consuming = eat(&s, ts, "sink") }
         if eat(&s, ts, "fn") {
             if mode || consuming || owner >= 0 || genericCount > 0 || ts[param].text == "_" {
-                lexer.fail(ts, param, "U0001", "named callbacks require an ordinary read-only parameter of a nongeneric top-level function")
+                lexer.fail(ts, param, "U0001", "callbacks require an ordinary read-only parameter of a nongeneric top-level function")
             }
             expect(&s, ts, "(")
             let input = callbackScalar(&s, ts)
@@ -1449,7 +1449,7 @@ fn parseFunction(s: inout State, ts: Vec[Token], owner: int, ownerName: int, sig
         if hasCallback {
             for i in firstExpr..s.expressions.len() {
                 if s.expressions[i].kind == .Closure || s.expressions[i].kind == .Spawn {
-                    lexer.fail(ts, s.expressions[i].token, "U0001", "a function receiving a named callback cannot contain a closure or spawn yet")
+                    lexer.fail(ts, s.expressions[i].token, "U0001", "a function receiving a callback cannot contain a closure or spawn yet")
                 }
             }
         }

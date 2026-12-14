@@ -246,6 +246,9 @@ struct Generator {
     instanceDepth: int = 0
     // The body being checked is a `Drop` type's `fn drop(inout self)`.
     inDrop: bool = false
+    // A direct, nonescaping user callback is not a general function value.
+    inCallback: bool = false
+    inBuiltinClosure: bool = false
     // Scalar Map/Set helper families reached by the resolved type graph.
     maps: Vec[Type] = []
     comparators: String = ""
@@ -1766,7 +1769,7 @@ fn callValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry
     if local >= 0 {
         let input = g.locals[local].callbackInput
         if input != 0 {
-            if e.argCount != 1 { lexer.fail(ts, e.token, "E0012", "a named callback takes one argument") }
+            if e.argCount != 1 { lexer.fail(ts, e.token, "E0012", "a callback takes one argument") }
             if g.allocOwner >= 0 {
                 traceSet(&g, "callback_call", name, 2, "the caller supplies this callback; its allocation effect is unknown", -1)
             }
@@ -1776,7 +1779,8 @@ fn callValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry
             require(reg, ts, p.expressions[argId].token, arg.ty, wanted)
             let binding = localName(g.locals[local])
             let output = callbackKind(g.locals[local].callbackOutput)
-            return scalar(&g, output, format("${binding}(${arg.name})"))
+            let env = format("sh_env_${g.locals[local].token}")
+            return scalar(&g, output, format("${binding}(${env}, ${arg.name})"))
         }
         lexer.fail(ts, e.token, "E0001", "a local value cannot be called as a function")
     }
@@ -2353,7 +2357,7 @@ fn callbackKind(code: int) -> BasicType {
 fn namedCallback(g: Generator, p: Program, ts: Vec[Token], reg: Registry, id: int, parameter: Parameter) -> int {
     let arg = p.expressions[id]
     if arg.kind != .Name || localIndex(g, ts, arg.token) >= 0 {
-        lexer.fail(ts, arg.token, "U0001", "pass a named top-level function directly; callbacks cannot be forwarded")
+        lexer.fail(ts, arg.token, "U0001", "pass a top-level function or a closure literal directly; callbacks cannot be forwarded")
     }
     let decl = functionIndex(g, p, ts, arg.token)
     if decl < 0 { lexer.fail(ts, arg.token, "E0010", "unknown named callback in this module") }
@@ -2372,6 +2376,69 @@ fn namedCallback(g: Generator, p: Program, ts: Vec[Token], reg: Registry, id: in
         lexer.fail(ts, arg.token, "E0001", "named callback signature does not match its parameter")
     }
     return index
+}
+
+// A2 captures borrow stack slots for exactly this call. A slice's descriptor
+// is not its storage: reserve its live owners as well, in either argument order.
+// checkedCall restores the lock mark after evaluating all the arguments.
+fn reserveCapture(g: inout Generator, ts: Vec[Token], reg: Registry, index: int, token: int) {
+    let local = g.locals[index]
+    let ty = local.ty
+    let ints = (ty.kind == .Slice || ty.kind == .Vec) && types.element(reg, ty).kind == .Int
+    if local.byRef || local.iterRef || local.exclusive || local.ephemeral ||
+        (!ints && ty.kind != .Int && ty.kind != .Bool) {
+        lexer.fail(ts, token, "U0001", "a callback may only read int, bool, []int or Vec[int] captures without exclusive access")
+    }
+    let access = Value{ty: ty, name: String{}, root: index, sources: local.sources, origins: local.origins}
+    for held in borrowRoots(g, access) {
+        readable(g, ts, held, token)
+        if contains(g.reservations, held) {
+            lexer.fail(ts, token, "E0403", "a callback borrows a modifying receiver")
+        }
+        g.locks.push(held)
+    }
+}
+
+// One C calling convention for named targets and literals. The context is
+// NULL or a per-call array of addresses of borrowed, read-only locals. Only
+// object pointers are erased; function pointers always have the exact type.
+fn callbackArgument(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry,
+    id: int, param: Parameter) -> String {
+    let arg = p.expressions[id]
+    let input = types.primitive(callbackKind(param.callbackInput))
+    let output = types.primitive(callbackKind(param.callbackOutput))
+    var target = String{}
+    var reads = String{}
+    var addresses = String{}
+    if arg.kind == .Closure {
+        if g.inBuiltinClosure {
+            lexer.fail(ts, arg.token, "U0001", "a built-in closure cannot contain a direct callback literal")
+        }
+        let params: Vec[Type] = [input]
+        let lifted = liftClosure(&g, p, ts, &reg, arg, params, output, "callback")
+        target = lifted.name.clone()
+        for j, index in lifted.caps {
+            let local = g.locals[index]
+            reads.push(format("*(const ${types.cType(local.ty)} *)c[${j}], "))
+            if j > 0 { addresses.push(", ") }
+            addresses.push(format("(void *)&${localName(local)}"))
+        }
+    } else {
+        let callback = namedCallback(g, p, ts, reg, id, param)
+        target = format("sh_fn_${callback}")
+    }
+    let n = g.counter
+    g.counter += 1
+    var context = "NULL".toString()
+    if addresses.len() != 0 {
+        emit(&g, format("void *sh_ctx_${n}[] = {${addresses}};"))
+        context = format("sh_ctx_${n}")
+    }
+    var adapter = format("static ${types.cType(output)} sh_callback_${n}(void *ctx, ${types.cType(input)} arg) {\n")
+    adapter.push("void *const *c = (void *const *)ctx;\n(void)c;\n")
+    adapter.push(format("return ${target}(${reads}arg);\n}\n"))
+    g.comparators.push(adapter)
+    return format("sh_callback_${n}, ${context}")
 }
 
 fn checkedCall(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry,
@@ -2426,9 +2493,14 @@ fn checkedCall(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regist
         let named = borrowedResult && sourceListed(p, ts, f, param.name)
         if i > 0 { args.push(", ") }
         if param.callbackInput != 0 {
-            if threadScope >= 0 { lexer.fail(ts, argToken, "U0001", "a named callback cannot cross a spawn boundary") }
-            let callback = namedCallback(g, p, ts, reg, argId, param)
-            args.push(format("sh_fn_${callback}"))
+            if threadScope >= 0 { lexer.fail(ts, argToken, "U0001", "a callback cannot cross a spawn boundary") }
+            if g.inCallback { lexer.fail(ts, argToken, "U0001", "a callback cannot invoke another callback receiver") }
+            for local in g.locals {
+                if local.callbackInput != 0 {
+                    lexer.fail(ts, argToken, "U0001", "a callback receiver cannot invoke another callback receiver")
+                }
+            }
+            args.push(callbackArgument(&g, p, ts, &reg, argId, param))
             continue
         }
         if param.byRef {
@@ -2966,6 +3038,7 @@ fn liftClosure(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regist
         if paramTypes.len() == 1 { expected = "1 parameter".toString() }
         lexer.fail(ts, e.token, "E0012", format("the closure for `${what}` takes ${expected} but this one has ${e.nameCount}"))
     }
+    if g.inCallback { lexer.fail(ts, e.token, "U0001", "nested closures are not supported in a callback") }
     let caps = closureCaptures(g, p, ts, e, what == "Heap.by")
     if caps.len() + e.nameCount > 32 {
         lexer.fail(ts, e.token, "U0001", "closures with more than 32 captured values and parameters are outside this subset")
@@ -2985,6 +3058,7 @@ fn liftClosure(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regist
             lexer.fail(ts, e.token, "U0001", "a closure that rebinds a name it also captures is outside the selfhost subset")
         }
         readable(g, ts, index, e.token)
+        if what == "callback" { reserveCapture(&g, ts, reg, index, e.token) }
         if types.containsRefMut(reg, outer.ty) {
             lexer.fail(ts, e.token, "U0001", format("a closure cannot use the `&inout` value `${outerName}` yet"))
         }
@@ -2995,6 +3069,8 @@ fn liftClosure(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regist
     var nested = Generator{trace: AllocationTrace{graph: AllocationGraph{}},
         assignmentBorrow: BorrowState{}, result: result, file: g.file, env: g.env, instance: g.instance,
         instanceDepth: g.instanceDepth, counter: g.counter, threadedOutput: g.threadedOutput}
+    nested.inCallback = what == "callback"
+    nested.inBuiltinClosure = what != "callback"
     if g.allocOwner >= 0 {
         let label = format("closure.${g.trace.lifted}")
         g.trace.lifted += 1
@@ -3154,6 +3230,7 @@ fn comparatorExpression(g: Generator, p: Program, ts: Vec[Token], id: int,
 }
 
 fn heapConstructor(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, e: Expression) -> Value {
+    if g.inCallback { lexer.fail(ts, e.token, "U0001", "nested closures are not supported in a callback") }
     if ts[e.token].text != "by" { lexer.fail(ts, e.token, "U0001", "Heap construction requires by in this subset") }
     if e.argCount != 1 { lexer.fail(ts, e.token, "E0012", "Heap.by requires one comparator") }
     let receiver = p.expressions[e.left]
@@ -6042,7 +6119,10 @@ fn sliceValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registr
 
 fn expressionValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, id: int, expected: Type) -> Value {
     let e = p.expressions[id]
-    if e.kind == .Spawn { return spawnValue(&g, p, ts, &reg, e) }
+    if e.kind == .Spawn {
+        if g.inCallback { lexer.fail(ts, e.token, "U0001", "a direct callback cannot spawn work") }
+        return spawnValue(&g, p, ts, &reg, e)
+    }
     if e.kind == .Closure || e.kind == .HeapType {
         lexer.fail(ts, e.token, "U0001", "a closure is only supported as the argument of sortBy, update or Heap.by")
     }
@@ -6799,6 +6879,8 @@ fn replayBody(parent: inout Generator, p: Program, ts: Vec[Token], reg: inout Re
         env: parent.env,
         instance: parent.instance,
         instanceDepth: parent.instanceDepth,
+        inCallback: parent.inCallback,
+        inBuiltinClosure: parent.inBuiltinClosure,
         threadScopes: parent.threadScopes.clone(),
         threadedOutput: parent.threadedOutput
     }
@@ -7568,7 +7650,7 @@ fn signature(p: Program, reg: Registry, index: int) -> String {
         if param.callbackInput != 0 {
             let output = types.cType(types.primitive(callbackKind(param.callbackOutput)))
             let input = types.cType(types.primitive(callbackKind(param.callbackInput)))
-            params.push(format("${output} (*v_${param.name})(${input})"))
+            params.push(format("${output} (*v_${param.name})(void *, ${input}), void *sh_env_${param.name}"))
             continue
         }
         params.push(types.cType(ty))
