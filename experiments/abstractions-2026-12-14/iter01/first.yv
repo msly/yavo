@@ -1,0 +1,38 @@
+use iter
+
+fn traced(n: int) -> bool {
+    println("visit ${n}")
+    if n == 9 { panic("continued after match") }
+    return n == 5
+}
+
+// One call site, different borrowed slices, then the original slice again.
+fn above(items: []int, limit: []int) -> int {
+    return iter.firstWhere(items, (n) => n > limit[0]) ?? -1
+}
+
+// The predicate itself may allocate even though the adapter need not.
+fn formatted(items: []int) -> int {
+    return iter.firstWhere(items, (n) => {
+        let text = format("${n}")
+        return text.len() == 1 && n == 9
+    }) ?? -1
+}
+
+fn main() {
+    let items = [2, 5, 9]
+    let empty: Vec[int] = []
+    if let _bad = iter.firstWhere(empty, traced) { panic("empty matched") }
+    println(iter.firstWhere(items, traced) ?? -1)
+    println(iter.firstWhere(items, (n) => n % 2 == 0) ?? -1)
+    if let _bad = iter.firstWhere(items, (n) => n > 9) { panic("unexpected match") }
+    var owner = [4, 8]
+    let low = owner[0..1]
+    let high = owner[1..2]
+    println(above(items, low))
+    println(above(items, high))
+    println(above(items, low))
+    owner.push(10)
+    println(owner.len())
+    println(formatted(items))
+}

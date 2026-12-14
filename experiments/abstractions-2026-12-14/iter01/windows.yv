@@ -1,0 +1,29 @@
+use iter
+use adjacent
+
+fn exhausted(items: []int, pos: inout Cursor) {
+    if let _bad = iter.nextAdjacent(items, &pos) { panic("extra window") }
+    if let _bad = iter.nextAdjacent(items, &pos) { panic("unstable EOF") }
+    println("eof ${pos.offset}")
+}
+
+fn main() {
+    let empty: Vec[int] = []
+    var blank = Cursor{}
+    exhausted(empty, &blank)
+    exhausted([2], &blank)
+
+    var owner = [0, 2, 5, 9, 12, 99]
+    let input = owner[1..5]
+    var pos = Cursor{}
+    let a = iter.nextAdjacent(input, &pos) ?? return
+    println("stop ${pos.offset}")
+    // Resume on the same cursor. Both results must still be readable.
+    let b = iter.nextAdjacent(input, &pos) ?? return
+    println("${a.len()} ${a[0]} ${a[1]} ${b.len()} ${b[0]} ${b[1]} at ${pos.offset}")
+    let c = iter.nextAdjacent(input, &pos) ?? return
+    exhausted(input, &pos)
+    println("${c.len()} ${c[0]} ${c[1]}")
+    owner.push(15)
+    println(owner.len())
+}
