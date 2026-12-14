@@ -307,8 +307,8 @@ python3 tools/ci/selfhost_cliinfo.py --check-contract
 python3 tools/ci/selfhost_cliinfo.py --bootstrap-output compiler/target/ci/selfhost
 ```
 
-Each Native job runs the 22 frozen rows on its actual stage1 and stage2 with a
-minimal environment: byte-exact help and version output, toolchain status
+Each Native job runs the 23 contract rows on its actual stage1 and stage2 with a
+minimal environment: byte-exact help, no-argument usage, and version output, toolchain status
 against the installed pinned Zig, explicit, default, empty and missing homes,
 `YAVO_CC` handling, refused subcommands, and one row that confirms build starts
 the path status reported. Each row also checks for filesystem effects. The

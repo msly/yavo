@@ -18,7 +18,7 @@ import selfhost_driver as driver
 
 ROOT = Path(__file__).resolve().parents[2]
 SUITE = ROOT / "selfhost/tests/cliinfo86"
-CASE_COUNT = 22
+CASE_COUNT = 23
 TARGETS_FROM = ROOT / "selfhost/tests/buildtarget84/cases.json"
 HOME_VARIABLE = "USERPROFILE" if os.name == "nt" else "HOME"
 TEMP_VARIABLE = "TEMP" if os.name == "nt" else "TMPDIR"

@@ -26,11 +26,11 @@ fn failure(status: int, message: str) -> DriverFailure {
 }
 
 pub fn usage() {
-    eprintln("       yavo-selfhost build <input.yv> [-o <output>] [--release]")
-    eprintln("       yavo-selfhost run <input.yv> [--release] [-- <arguments>...]")
-    eprintln("       yavo-selfhost allocations <function> --file <input.yv> [--json | --json-diagnostics]")
-    eprintln("       yavo-selfhost fix <input.yv> [--dry-run] [--json | --json-diagnostics]")
-    eprintln("       yavo-selfhost verify <input.yv> [options]")
+    eprintln("       yavo build <input.yv> [-o <output>] [--release]")
+    eprintln("       yavo run <input.yv> [--release] [-- <arguments>...]")
+    eprintln("       yavo allocations <function> --file <input.yv> [--json | --json-diagnostics]")
+    eprintln("       yavo fix <input.yv> [--dry-run] [--json | --json-diagnostics]")
+    eprintln("       yavo verify <input.yv> [options]")
 }
 
 pub fn joinPath(parent: str, name: str) -> String {
@@ -208,21 +208,21 @@ pub fn help() {
     let zig = runtime_source.version()
     var executable = "zig"
     if host.endsWith("-windows") { executable = "zig.exe" }
-    println("yavo-selfhost - the self-hosted Yavo compiler")
+    println("yavo - the self-hosted Yavo compiler")
     println("")
     println("USAGE:")
-    println("    yavo-selfhost check <input.yv> [--json | --json-diagnostics] [--emit-c <output.c>]")
-    println("    yavo-selfhost emit-c <input.yv> -o <output.c>")
-    println("    yavo-selfhost build <input.yv> [-o <output>] [--release] [--target <target>] [--emit-c <output.c>] [--json | --json-diagnostics]")
-    println("    yavo-selfhost run <input.yv> [--release] [--target <target>] [--json | --json-diagnostics] [-- <arguments>...]")
-    println("    yavo-selfhost toolchain [status]")
-    println("    yavo-selfhost allocations <function> --file <input.yv> [--json | --json-diagnostics]")
-    println("    yavo-selfhost fix <input.yv> [--dry-run] [--json | --json-diagnostics]")
-    println("    yavo-selfhost verify <input.yv> [--target <target>] [--output-dir <dir>] [--json | --json-diagnostics]")
+    println("    yavo check <input.yv> [--json | --json-diagnostics] [--emit-c <output.c>]")
+    println("    yavo emit-c <input.yv> -o <output.c>")
+    println("    yavo build <input.yv> [-o <output>] [--release] [--target <target>] [--emit-c <output.c>] [--json | --json-diagnostics]")
+    println("    yavo run <input.yv> [--release] [--target <target>] [--json | --json-diagnostics] [-- <arguments>...]")
+    println("    yavo toolchain [status]")
+    println("    yavo allocations <function> --file <input.yv> [--json | --json-diagnostics]")
+    println("    yavo fix <input.yv> [--dry-run] [--json | --json-diagnostics]")
+    println("    yavo verify <input.yv> [--target <target>] [--output-dir <dir>] [--json | --json-diagnostics]")
     println("        [--stdin <file>] [--expect-stdout <file>] [--expect-stderr <file>] [--no-run]")
     println("        [--timeout-ms <ms>] [--build-timeout-ms <ms>] [--sanitize] [--reproducible]")
-    println("    yavo-selfhost help | -h | --help")
-    println("    yavo-selfhost --version | -V")
+    println("    yavo help | -h | --help")
+    println("    yavo --version | -V")
     println("")
     println("TARGETS:")
     println("    x86_64-linux-musl, aarch64-linux-musl, x86_64-windows-gnu, aarch64-windows-gnu, x86_64-macos, aarch64-macos")

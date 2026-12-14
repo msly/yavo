@@ -1,23 +1,23 @@
 {
   "schema": "yavo-cliinfo86-cases/1",
   "baseline": "2a2d8c31de431ec562acd61799bb8a351d19bb19",
-  "case_count": 22,
+  "case_count": 23,
   "help_lines": [
-    "yavo-selfhost - the self-hosted Yavo compiler",
+    "yavo - the self-hosted Yavo compiler",
     "",
     "USAGE:",
-    "    yavo-selfhost check <input.yv> [--json | --json-diagnostics] [--emit-c <output.c>]",
-    "    yavo-selfhost emit-c <input.yv> -o <output.c>",
-    "    yavo-selfhost build <input.yv> [-o <output>] [--release] [--target <target>] [--emit-c <output.c>] [--json | --json-diagnostics]",
-    "    yavo-selfhost run <input.yv> [--release] [--target <target>] [--json | --json-diagnostics] [-- <arguments>...]",
-    "    yavo-selfhost toolchain [status]",
-    "    yavo-selfhost allocations <function> --file <input.yv> [--json | --json-diagnostics]",
-    "    yavo-selfhost fix <input.yv> [--dry-run] [--json | --json-diagnostics]",
-    "    yavo-selfhost verify <input.yv> [--target <target>] [--output-dir <dir>] [--json | --json-diagnostics]",
+    "    yavo check <input.yv> [--json | --json-diagnostics] [--emit-c <output.c>]",
+    "    yavo emit-c <input.yv> -o <output.c>",
+    "    yavo build <input.yv> [-o <output>] [--release] [--target <target>] [--emit-c <output.c>] [--json | --json-diagnostics]",
+    "    yavo run <input.yv> [--release] [--target <target>] [--json | --json-diagnostics] [-- <arguments>...]",
+    "    yavo toolchain [status]",
+    "    yavo allocations <function> --file <input.yv> [--json | --json-diagnostics]",
+    "    yavo fix <input.yv> [--dry-run] [--json | --json-diagnostics]",
+    "    yavo verify <input.yv> [--target <target>] [--output-dir <dir>] [--json | --json-diagnostics]",
     "        [--stdin <file>] [--expect-stdout <file>] [--expect-stderr <file>] [--no-run]",
     "        [--timeout-ms <ms>] [--build-timeout-ms <ms>] [--sanitize] [--reproducible]",
-    "    yavo-selfhost help | -h | --help",
-    "    yavo-selfhost --version | -V",
+    "    yavo help | -h | --help",
+    "    yavo --version | -V",
     "",
     "TARGETS:",
     "    x86_64-linux-musl, aarch64-linux-musl, x86_64-windows-gnu, aarch64-windows-gnu, x86_64-macos, aarch64-macos",
@@ -43,6 +43,17 @@
   "version_line": "yavo-selfhost (self-hosted compiler; zig @zig; runtime @runtime12)",
   "hello_source": "fn main() {\n    println(\"hi\")\n}\n",
   "cases": [
+    {
+      "id": "bare_usage",
+      "arguments": [],
+      "environment": {},
+      "setup": [],
+      "expected": {
+        "exit": 2,
+        "stdout": "",
+        "stderr": "usage: yavo check <input.yv> [--json | --json-diagnostics]\n       yavo emit-c <input.yv> -o <output.c>\n       yavo build <input.yv> [-o <output>] [--release]\n       yavo run <input.yv> [--release] [-- <arguments>...]\n       yavo allocations <function> --file <input.yv> [--json | --json-diagnostics]\n       yavo fix <input.yv> [--dry-run] [--json | --json-diagnostics]\n       yavo verify <input.yv> [options]\n"
+      }
+    },
     {
       "id": "help_word",
       "arguments": [
@@ -128,7 +139,7 @@
       "expected": {
         "exit": 2,
         "stdout": "",
-        "stderr_prefix": "help takes no arguments\nusage: "
+        "stderr_prefix": "help takes no arguments\nusage: yavo check "
       }
     },
     {
@@ -142,7 +153,7 @@
       "expected": {
         "exit": 2,
         "stdout": "",
-        "stderr_prefix": "--help takes no arguments\nusage: "
+        "stderr_prefix": "--help takes no arguments\nusage: yavo check "
       }
     },
     {
@@ -156,7 +167,7 @@
       "expected": {
         "exit": 2,
         "stdout": "",
-        "stderr_prefix": "--version takes no arguments\nusage: "
+        "stderr_prefix": "--version takes no arguments\nusage: yavo check "
       }
     },
     {
@@ -341,7 +352,7 @@
       "expected": {
         "exit": 2,
         "stdout": "",
-        "stderr_prefix": "toolchain install is not available in the self-hosted compiler; run: python3 tools/seed/seed.py install-zig\nusage: "
+        "stderr_prefix": "toolchain install is not available in the self-hosted compiler; run: python3 tools/seed/seed.py install-zig\nusage: yavo check "
       }
     },
     {
@@ -357,7 +368,7 @@
       "expected": {
         "exit": 2,
         "stdout": "",
-        "stderr_prefix": "unknown toolchain command: bogus\nusage: "
+        "stderr_prefix": "unknown toolchain command: bogus\nusage: yavo check "
       }
     },
     {
@@ -374,7 +385,7 @@
       "expected": {
         "exit": 2,
         "stdout": "",
-        "stderr_prefix": "unexpected extra toolchain argument\nusage: "
+        "stderr_prefix": "unexpected extra toolchain argument\nusage: yavo check "
       }
     },
     {

@@ -76,6 +76,12 @@ def check_bundled_guide(archive, host, work):
         compiler = work / exe
         compiler.write_bytes(read(f"{stem}/{exe}"))
     compiler.chmod(0o700)
+    help_run = subprocess.run([compiler, "--help"], cwd=work, capture_output=True, check=True, timeout=15)
+    usage = subprocess.run([compiler], cwd=work, capture_output=True, timeout=15)
+    require(help_run.stdout.startswith(b"yavo - ") and not help_run.stderr
+            and usage.returncode == 2 and not usage.stdout
+            and usage.stderr.startswith(b"usage: yavo check ")
+            and b"yavo-selfhost" not in help_run.stdout + usage.stderr, "wrong public help command name")
     library = ROOT / "tools/ci"
     sys.path.insert(0, str(library))
     try:
