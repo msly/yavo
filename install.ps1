@@ -8,7 +8,7 @@ if ($env:OS -ne 'Windows_NT' -or $env:PROCESSOR_ARCHITECTURE -ne 'AMD64' -or
 }
 function Digest([string]$path) { (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLowerInvariant() }
 $sums = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'SHA256SUMS') -Encoding UTF8
-foreach ($file in @('yavo.exe', 'install.ps1', 'hello.yv', 'VERSION', 'toolchain.lock', 'LICENSE')) {
+foreach ($file in @('yavo.exe', 'install.ps1', 'hello.yv', 'VERSION', 'toolchain.lock', 'LICENSE', 'AGENTS.md')) {
     $path = Join-Path $PSScriptRoot $file
     $want = @($sums | Where-Object { $_ -cmatch ('^[0-9a-f]{64}  ' + [regex]::Escape($file) + '$') })
     if ($want.Count -ne 1 -or (Digest $path) -cne $want[0].Substring(0,64)) { throw "Checksum mismatch: $file" }

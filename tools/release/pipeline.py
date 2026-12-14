@@ -42,7 +42,7 @@ def verify_bundle(folder, host, version, sha):
     stem = name.removesuffix(".zip" if windows else ".tar.gz")
     script = "install.ps1" if windows else "install.sh"
     files = {stem + "/" + f for f in ("VERSION", "LICENSE", "toolchain.lock", "SHA256SUMS", "hello.yv",
-                                      script, "yavo.exe" if windows else "yavo")}
+                                      script, "AGENTS.md", "yavo.exe" if windows else "yavo")}
     if windows:
         with zipfile.ZipFile(archive) as bundle:
             require(len(bundle.namelist()) == len(files) and set(bundle.namelist()) == files, "unexpected ZIP")
@@ -60,8 +60,31 @@ def verify_bundle(folder, host, version, sha):
     require(len(rows) == len(meta) and meta["format"] == "yavo-native-1" and meta["version"] == version
             and meta["host"] == host and meta["commit"] == sha, "tag, host or source SHA mismatch")
     require(data[script] == (ROOT / script).read_bytes() and data["toolchain.lock"] == pkg.seed.LOCK.read_bytes()
-            and data["hello.yv"] == (RELEASE / "hello.yv").read_bytes(), "installer, Zig lock or example differs")
+            and data["hello.yv"] == (RELEASE / "hello.yv").read_bytes()
+            and data["AGENTS.md"] == pkg.GUIDE.read_bytes(), "installer, Zig lock, example or agent guide differs")
     return {"version": version, "host": host, "commit": sha, "asset": name, "sha256": digest(archive)}
+
+
+def check_bundled_guide(archive, host, work):
+    # verify_bundle already checked the exact member set and exact guide bytes.
+    windows = host == "x86_64-windows"
+    exe = "yavo.exe" if windows else "yavo"
+    stem = archive.name.removesuffix(".zip" if windows else ".tar.gz")
+    with (zipfile.ZipFile(archive) if windows else tarfile.open(archive, "r:gz")) as bundle:
+        read = bundle.read if windows else lambda name: bundle.extractfile(name).read()
+        guide = read(f"{stem}/AGENTS.md")
+        compiler = work / exe
+        compiler.write_bytes(read(f"{stem}/{exe}"))
+    compiler.chmod(0o700)
+    library = ROOT / "tools/ci"
+    sys.path.insert(0, str(library))
+    try:
+        import agent_docs
+        report = agent_docs.check_guide(compiler, work / "guide", guide,
+                                       (library / "agent-doc-cases.json").read_bytes())
+    finally:
+        sys.path.pop(0)
+    require(report["status"] == "passed", "bundled language reference examples failed")
 
 
 def native(host, version, tag, sha):
@@ -78,6 +101,8 @@ def native(host, version, tag, sha):
         result = subprocess.run([*script, output / record["asset"]], env=env, cwd=cwd,
                                 stdout=subprocess.PIPE, check=True, timeout=1200)
     require(result.stdout.splitlines()[-1:] == [b"Hello, Yavo!"], "native run evidence missing")
+    with tempfile.TemporaryDirectory() as cwd:
+        check_bundled_guide(output / record["asset"], host, Path(cwd))
     require(record == verify_bundle(output, host, version, sha), "bundle changed during smoke test")
     (output / "smoke.json").write_text(json.dumps(dict(record, hello=True)), encoding="utf-8")
     print("Installed and ran Hello, Yavo!", record)

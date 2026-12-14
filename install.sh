@@ -13,7 +13,7 @@ esac
 if command -v sha256sum >/dev/null; then sha() { sha256sum <"$1" | awk '{print $1}'; }
 elif command -v shasum >/dev/null; then sha() { shasum -a 256 <"$1" | awk '{print $1}'; }
 else fail 'need sha256sum or shasum'; fi
-for file in yavo install.sh VERSION hello.yv toolchain.lock LICENSE; do
+for file in yavo install.sh VERSION hello.yv toolchain.lock LICENSE AGENTS.md; do
     [ -f "$file" ] && [ ! -L "$file" ] || fail "missing bundle file: $file"
     want=$(awk -v name="$file" '$2 == name {print $1}' SHA256SUMS)
     [ "${#want}" = 64 ] && [ "$(sha "$file")" = "$want" ] || fail "checksum mismatch: $file"

@@ -20,6 +20,7 @@ import seed
 
 HOSTS = {"x86_64-linux": "linux-x64", "aarch64-macos": "macos-arm64", "x86_64-windows": "windows-x64"}
 VERSION = re.compile(r"v(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)(?:-[0-9A-Za-z]+(?:[.-][0-9A-Za-z]+)*)?")
+GUIDE = Path(__file__).with_name("AGENTS.md")
 
 
 def require(ok, message):
@@ -84,6 +85,7 @@ def payload(folder, trial, host, version, revision):
                 f"zig_version={zig_version}\nzig_binary_sha256={receipt['zig']['sha256']}\n")
     files = {binary.name: binary.read_bytes(), script: (ROOT / script).read_bytes(),
              "hello.yv": Path(__file__).with_name("hello.yv").read_bytes(), "VERSION": metadata.encode(),
+             "AGENTS.md": GUIDE.read_bytes(),
              "toolchain.lock": seed.LOCK.read_bytes(), "LICENSE": (ROOT / "LICENSE").read_bytes()}
     files["SHA256SUMS"] = "".join(f"{seed.sha256_bytes(data)}  {name}\n"
                                   for name, data in sorted(files.items())).encode()

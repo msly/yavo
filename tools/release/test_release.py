@@ -25,12 +25,13 @@ class BundleFixture(unittest.TestCase):
         self.incoming = self.root / "incoming"
         self.dist = self.root / "dist"
 
-    def bundle(self, host, version=TAG, sha=SHA, wrong=None):
+    def bundle(self, host, version=TAG, sha=SHA, wrong=None, guide=None):
         windows = host == "x86_64-windows"
         script = "install.ps1" if windows else "install.sh"
         files = {script: (pkg.ROOT / script).read_bytes(),
                  "toolchain.lock": pkg.seed.LOCK.read_bytes(), "LICENSE": b"example",
                  "hello.yv": (pipeline.RELEASE / "hello.yv").read_bytes(),
+                 "AGENTS.md": pkg.GUIDE.read_bytes() if guide is None else guide,
                  "yavo.exe" if windows else "yavo": b"synthetic test only",
                  "VERSION": f"format=yavo-native-1\nversion={version}\nhost={wrong or host}\ncommit={sha}\n".encode()}
         files["SHA256SUMS"] = "".join(f"{pkg.seed.sha256_bytes(data)}  {name}\n"
@@ -145,6 +146,13 @@ class NativeRelease(BundleFixture):
         pipeline.collect(self.incoming, self.dist, TAG, SHA)
         self.assertEqual(len(list(self.dist.iterdir())), 7)
         self.assertFalse((self.dist / "smoke.json").exists())
+
+    def test_guide_must_match_source_even_with_valid_checksums(self):
+        for host in pkg.HOSTS:
+            with self.subTest(host=host):
+                bundle = self.bundle(host, guide=b"stale guide")
+                with self.assertRaisesRegex(ValueError, "agent guide differs"):
+                    pipeline.verify_bundle(bundle.parent, host, TAG, SHA)
 
     def test_different_commit_in_archive_rejected(self):
         bundle = self.bundle("x86_64-linux", sha="b" * 40)

@@ -1,8 +1,10 @@
 # Native compiler packages
 
+Each native archive includes an offline `AGENTS.md` language reference at its root. Give it to your coding agent or read it alongside `hello.yv`; it covers the syntax, ownership, common library calls, and the supported CLI. The release pipeline compiles and checks the guide against the packaged compiler.
+
 **Do not download GitHub's automatic “Source code” archive for this path.** Look for an asset named `yavo-<version>-linux-x64.tar.gz`, `yavo-<version>-macos-arm64.tar.gz` or `yavo-<version>-windows-x64.zip`. Availability depends on the release. Historical specification tags are not binary releases. This packaging workflow does not assert that any particular tag has been published.
 
-The archive contains the native compiler, installer, `hello.yv`, `VERSION`, `toolchain.lock`, `LICENSE` and internal `SHA256SUMS`. A detached `.sha256` covers the compressed archive. Verify the archive **before** running anything. These are integrity checks, not signatures. Only use trusted release assets. Use **the installer inside your own extracted archive**, with all its files present. There is no standalone bootstrap script. The installer never rewrites your profile or replaces an existing compiler. The default examples below assume `YAVO_HOME` is unset.
+The archive contains the native compiler, installer, `AGENTS.md`, `hello.yv`, `VERSION`, `toolchain.lock`, `LICENSE` and internal `SHA256SUMS`. A detached `.sha256` covers the compressed archive. Verify the archive **before** running anything. These are integrity checks, not signatures. Only use trusted release assets. Use **the installer inside your own extracted archive**, with all its files present. There is no standalone bootstrap script. The installer never rewrites your profile or replaces an existing compiler. The default examples below assume `YAVO_HOME` is unset.
 
 ## Linux x64 / macOS arm64
 
@@ -18,6 +20,8 @@ sh install.sh
 export PATH="$HOME/.yavo/bin:$PATH"
 yavo run hello.yv
 # Hello, Yavo!
+
+Each native archive includes an offline `AGENTS.md` language reference at its root. Give it to your coding agent or read it alongside `hello.yv`; it covers the syntax, ownership, common library calls, and the supported CLI. The release pipeline compiles and checks the guide against the packaged compiler.
 ```
 
 `check` and `--version` need no backend. The installer reuses an existing matching Zig under `$YAVO_HOME/toolchains` or fetches the exact archive from ziglang.org. The bundled lock pins the official archive hash; the package also checks the extracted executable digest and version. To install offline, set `YAVO_ZIG_ARCHIVE` to the **absolute path** of the original, unmodified host archive before installing. An existing toolchain's lib directory must be present and trusted; reusing it does not re-hash every library file.
@@ -49,6 +53,8 @@ $env:Path = "$env:USERPROFILE\.yavo\bin;$env:Path"
 (Get-Command yavo).Source  # expect %USERPROFILE%\.yavo\bin\yavo.exe
 yavo run hello.yv
 # Hello, Yavo!
+
+Each native archive includes an offline `AGENTS.md` language reference at its root. Give it to your coding agent or read it alongside `hello.yv`; it covers the syntax, ownership, common library calls, and the supported CLI. The release pipeline compiles and checks the guide against the packaged compiler.
 ```
 
 To persist, add the Path line to your own PowerShell profile. For a separate version set `$env:YAVO_HOME = "$env:USERPROFILE\.yavo-vX.Y.Z"` before installation and use `$env:Path = "$env:YAVO_HOME\bin;$env:Path"` instead. Persist both lines only after testing. Revert them to switch back. For offline setup, set `$env:YAVO_ZIG_ARCHIVE` to the full path of the original pinned ZIP.
