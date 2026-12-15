@@ -1,0 +1,92 @@
+use std/{fs, os}
+use std/iter
+use std/collections
+
+// Accept decimal digits only. Version 0 is reserved for an empty database.
+fn version(s: str) -> ?int {
+    if s.len() == 0 { return none }
+    for i in 0..s.len() {
+        if s[i] < '0' || s[i] > '9' { return none }
+    }
+    return s.parseInt()
+}
+
+fn validName(name: str) -> bool {
+    if name.trim().len() == 0 { return false }
+    for i in 0..name.len() {
+        if name[i] < 32 || name[i] == 127 { return false }
+    }
+    return true
+}
+
+fn record(line: str) -> ?int {
+    let tab = line.find("\t") ?? return none
+    let id = version(line[0..tab]) ?? return none
+    if id == 0 || !validName(line[tab + 1..line.len()]) { return none }
+    return id
+}
+
+fn inspect(ids: []int, applied: int) -> int {
+    var pos = Cursor{}
+    while let pair = iter.nextAdjacent(ids, &pos) {
+        if pair[0] > pair[1] {
+            let line = pos.offset + 1
+            eprintln("line ${line}: migration ${pair[1]} follows ${pair[0]} out of order")
+            return 1
+        }
+    }
+    // Only after monotonicity is known does adjacency suffice for uniqueness.
+    if let duplicate = collections.firstAdjacentDuplicate(ids) {
+        eprintln("duplicate migration ${duplicate[0]}")
+        return 1
+    }
+    if let pending = iter.firstWhere(ids, (id) => id > applied) {
+        println("migrations=${ids.len()} next=${pending}")
+    } else {
+        println("migrations=${ids.len()} next=none")
+    }
+    return 0
+}
+
+fn manifest(text: str, applied: int) -> int {
+    // The full file has already been read; this limits subsequent parsing only.
+    if text.len() > 1048576 {
+        eprintln("manifest exceeds 1048576 bytes")
+        return 2
+    }
+    var ids: Vec[int] = []
+    for i, row in text.lines() {
+        if let id = record(row) {
+            ids.push(id)
+        } else {
+            let line = i + 1
+            eprintln("line ${line}: expected positive ID, tab and migration name")
+            return 2
+        }
+    }
+    return inspect(ids, applied)
+}
+
+fn execute() -> int {
+    let args = os.args()
+    if args.len() != 3 {
+        eprintln("usage: migration-check MANIFEST APPLIED_ID")
+        return 2
+    }
+    let applied = version(args[2]) ?? -1
+    if applied < 0 {
+        eprintln("invalid applied migration ID")
+        return 2
+    }
+    match fs.readText(args[1]) {
+        ok(text) => { return manifest(text, applied) }
+        err(.Utf8(offset)) => eprintln("invalid UTF-8 at byte ${offset}")
+        err(_) => eprintln("cannot read migration manifest")
+    }
+    return 3
+}
+
+fn main() {
+    let status = execute()
+    if status != 0 { os.exit(status) }
+}
