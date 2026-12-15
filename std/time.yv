@@ -1,0 +1,9 @@
+// Unix milliseconds -> (whole seconds rounded down, milliseconds 0..999).
+// Yavo integer division truncates toward zero. Correct negative remainders
+// without negating the timestamp or multiplying the floored quotient.
+pub fn splitUnixMillis(timestampMs: int) -> (int, int) {
+    let seconds = timestampMs / 1000
+    let millis = timestampMs % 1000
+    if millis < 0 { return (seconds - 1, millis + 1000) }
+    return (seconds, millis)
+}
