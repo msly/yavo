@@ -1,0 +1,1012 @@
+name: Yavo v0.6.0 candidate Full
+
+on:
+  push:
+    branches: [experiment/yavo-v060-qualification-985e28dc]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: yavo-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PYTHONUTF8: '1'
+
+jobs:
+  plan:
+    name: Validation tier
+    runs-on: ubuntu-24.04
+    outputs:
+      tier: ${{ steps.plan.outputs.tier }}
+      baseline: ${{ steps.plan.outputs.baseline }}
+      full_fixtures: ${{ steps.plan.outputs.full_fixtures }}
+      full_applications: ${{ steps.plan.outputs.full_applications }}
+      full_sanitizers: ${{ steps.plan.outputs.full_sanitizers }}
+      p0_sanitizer_qualification: ${{ steps.plan.outputs.p0_sanitizer_qualification }}
+      paired_performance: ${{ steps.plan.outputs.paired_performance }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 985e28dcf6b1dc53277de95e7d7e3cdd9abdba2d
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check source-free Full routing and retained reference coverage
+        run: python3 tools/ci/full_routing_test.py
+      - name: Check public Full entry controls
+        run: python3 tools/ci/full_bootstrap_test.py
+      - name: Check original module evidence controls
+        run: python3 tools/ci/module_originals_test.py
+      - name: Check frozen specification retirement controls
+        run: python3 tools/ci/spec_retirement_test.py
+      - name: Check semantic retirement test
+        run: python3 tools/ci/semantic_retirement_test.py
+      - name: Check retirement contract
+        run: python3 tools/ci/retirement_contract.py
+      - name: Check complete original test coverage controls
+        run: python3 tools/ci/retirement_contract_test.py
+      - name: Check internal predicate receipt role and product-file bindings
+        run: python3 tools/ci/internal_unit_receipt_test.py
+      - name: Check source-free environment and completed evidence binding controls
+        run: python3 tools/ci/core_environment_test.py
+      - name: Check runtime retirement test
+        run: python3 tools/ci/runtime_retirement_test.py
+      - name: Check target retirement test
+        run: python3 tools/ci/target_retirement_test.py
+      - name: Check execution retirement test
+        run: python3 tools/ci/execution_retirement_test.py
+      - name: Check filesystem retirement test
+        run: python3 tools/ci/filesystem_retirement_test.py
+      - name: Check p0 native test
+        run: python3 tools/ci/p0_native_test.py
+      - name: Check tier and changed-case selection controls
+        run: python3 tools/ci/validation_plan_test.py
+      - name: Check frozen Core expectations and negative controls
+        run: python3 selfhost/tests/core91/test_oracle.py
+      - name: Check complete frozen semantic receipt controls
+        run: python3 selfhost/tests/fullfixtures94/test_receipt.py
+      - name: Check frozen application receipt controls
+        run: python3 -m unittest discover -s selfhost/tests/fullapps95 -p 'test_*.py'
+      - name: Check independent test-summary receipt and archive controls
+        run: python3 -m unittest discover -s selfhost/tests/fullsummary96 -p 'test_*.py'
+      - name: Check independent data CLI receipt controls
+        run: python3 tools/ci/csv_receipt_test.py
+      - name: Check source-free system and full sanitizer receipt controls
+        run: python3 tools/ci/sanitizer_migration_test.py
+      - name: Check source-free SHA-256 vector controls
+        run: python3 -m unittest discover -s selfhost/tests/fulldigest97 -p 'test_*.py'
+      - name: Check source-free standard-error controls
+        run: python3 -m unittest discover -s selfhost/tests/fullerrors98 -p 'test_*.py'
+      - name: Check preserved diagnostic fixture promotions
+        run: python3 selfhost/tests/diagnostics52/test_promotions.py
+      - name: Check native JSON diagnostic oracle controls
+        run: python3 selfhost/tests/driverjson81/test_oracle.py
+      - name: Check C export contract controls
+        run: python3 tools/ci/selfhost_driveremit.py --check-contract
+      - name: Check build C export contract controls
+        run: python3 tools/ci/selfhost_buildemit.py --check-contract
+      - name: Check explicit build target contract controls
+        run: python3 tools/ci/selfhost_buildtarget.py --check-contract
+      - name: Check explicit run target contract controls
+        run: python3 tools/ci/selfhost_runtarget.py --check-contract
+      - name: Check help, version and toolchain status contract
+        run: python3 tools/ci/selfhost_cliinfo.py --check-contract
+      - name: Check process.runWith contract
+        run: python3 tools/ci/selfhost_process.py --check-contract
+      - name: Check preserved build C export promotion
+        run: python3 selfhost/tests/buildemit83/test_driver49_promotion.py
+      - name: Check accepted reference warning handling
+        run: python3 tools/ci/selfhost_errors_test.py
+      - name: Check UTF-8 protocols under an ANSI default encoding
+        run: python3 tools/ci/subset_encoding_test.py
+      - name: Check complete P0 sanitizer inventory and execution protocol
+        run: python3 tools/sanitizers/p0_contract_test.py
+      - name: Check source-free P0 export and evidence controls
+        run: python3 tools/sanitizers/selfhost_p0_test.py
+      - name: Check native Zig cache isolation and recovery
+        run: python3 -B tools/seed/warm_zig_test.py
+      - name: Check isolated performance measurement controls
+        run: python3 tools/ci/paired_performance_test.py
+      - id: plan
+        env:
+          CI_DIFF_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          REQUESTED_TIER: "full"
+        run: python3 tools/ci/validation_plan.py --requested "$REQUESTED_TIER"
+
+  # Rust-free path: the committed C seed plus the locked Zig rebuild the compiler and reach
+  # the stage1/stage2 fixed point. seed.py removes cargo/rustc/rustup from every child PATH.
+  seed:
+    needs: plan
+    name: ${{ needs.plan.outputs.tier == 'full' && 'Source-free Full' || 'Seed bootstrap' }} ${{ matrix.platform }}
+    runs-on: ${{ matrix.runner }}
+    concurrency:
+      group: yavo-${{ github.run_id }}-${{ matrix.runner }}-${{ matrix.runner == 'macos-15' && 'shared' || 'seed' }}
+      queue: max
+    # Windows needs headroom for cold Zig builds, all retirement gates and evidence uploads.
+    timeout-minutes: ${{ needs.plan.outputs.tier == 'full' && (matrix.runner == 'windows-2025' && 360 || 240) || needs.plan.outputs.full_fixtures == 'true' && 180 || 45 }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: Linux x86_64
+            runner: ubuntu-24.04
+            python: python3
+          - platform: Windows x86_64
+            runner: windows-2025
+            python: python
+          - platform: macOS arm64
+            runner: macos-15
+            python: python3
+    steps:
+      - name: Preserve frozen input bytes on checkout
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: 985e28dcf6b1dc53277de95e7d7e3cdd9abdba2d
+          persist-credentials: false
+      - name: Restore the locked Zig toolchain
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/yavo-home/toolchains
+          key: yavo-seed-zig-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('compiler/toolchain.lock') }}
+      - name: Prepare source-free checkout for the full semantic fixtures
+        if: needs.plan.outputs.full_fixtures == 'true'
+        run: |
+          ${{ matrix.python }} tools/ci/retirement_contract.py --check-source-tree
+          ${{ matrix.python }} tools/ci/core_environment.py prepare
+      - name: Verify the full fixture environment before building
+        if: needs.plan.outputs.full_fixtures == 'true'
+        run: ${{ matrix.python }} tools/ci/core_environment.py before --require-no-stage0-source
+      - name: Verify native executor ownership and cancellation controls
+        if: needs.plan.outputs.full_fixtures == 'true'
+        run: ${{ matrix.python }} tools/ci/execution_controls.py
+      - name: Verify native Windows Job ownership and cancellation controls
+        if: needs.plan.outputs.full_fixtures == 'true' && runner.os == 'Windows'
+        run: ${{ matrix.python }} tools/ci/windows_support_test.py
+      - name: Check seed tooling and that the seed matches the sources
+        run: |
+          ${{ matrix.python }} tools/seed/seed_test.py
+          ${{ matrix.python }} tools/seed/seed.py check
+      - name: Rebuild the compiler from the seed and require the fixed point
+        env:
+          YAVO_HOME: ${{ runner.temp }}/yavo-home
+        run: ${{ matrix.python }} tools/seed/seed.py build --require-current --with-apps --output build/seed
+      - name: Preserve the seed receipt
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: seed-${{ matrix.runner }}-985e28dcf6b1dc53277de95e7d7e3cdd9abdba2d
+          path: build/seed/receipt.json
+          if-no-files-found: warn
+          retention-days: 14
+
+      # Run the real long-path memo regression before the expensive fixture/app chain.
+      - name: Validate long cache paths with the rebuilt seed compiler
+        if: needs.plan.outputs.full_fixtures == 'true'
+        env:
+          YAVO_HOME: ${{ runner.temp }}/yavo-home
+        run: ${{ matrix.python }} tools/ci/cache_longpath.py --compiler build/seed/yavo${{ runner.os == 'Windows' && '.exe' || '' }} --output build/cache-longpath
+      - name: Preserve long cache path regression evidence
+        if: always() && needs.plan.outputs.full_fixtures == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: cache-longpath-${{ matrix.runner }}-985e28dcf6b1dc53277de95e7d7e3cdd9abdba2d
+          path: |
+            build/cache-longpath/receipt.json
+            build/cache-longpath/evidence
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Run all semantic fixtures against frozen expectations
+        if: needs.plan.outputs.full_fixtures == 'true'
+        env:
+          YAVO_HOME: ${{ runner.temp }}/yavo-home
+        run: ${{ matrix.python }} selfhost/bootstrap.py --tier full-fixtures
+      - name: Verify complete fixture evidence and fixed-point identities
+        if: needs.plan.outputs.full_fixtures == 'true'
+        run: ${{ matrix.python }} tools/ci/full_fixture_receipt.py --bootstrap-output compiler/target/ci/selfhost
+      - name: Run the starter guide using the qualified fixture compilers
+        if: needs.plan.outputs.full_fixtures == 'true'
+        env:
+          YAVO_HOME: ${{ runner.temp }}/yavo-home
+        run: ${{ matrix.python }} tools/ci/agent_docs.py --bootstrap-output compiler/target/ci/selfhost
+      - name: Validate source hashing on both qualified bootstrap compilers
+        if: needs.plan.outputs.full_fixtures == 'true'
+        env:
+          YAVO_HOME: ${{ runner.temp }}/yavo-home
+        run: ${{ matrix.python }} tools/ci/selfhost_digest.py --bootstrap-output compiler/target/ci/selfhost
+      - name: Validate standard error values on both qualified bootstrap compilers
+        if: needs.plan.outputs.full_fixtures == 'true'
+        env:
+          YAVO_HOME: ${{ runner.temp }}/yavo-home
+        run: ${{ matrix.python }} tools/ci/selfhost_errors.py --bootstrap-output compiler/target/ci/selfhost --sanitizers ${{ runner.os == 'Linux' && 'required' || 'off' }}
+      - name: Package standard error evidence
+        if: always() && needs.plan.outputs.full_fixtures == 'true'
+        run: ${{ matrix.python }} tools/ci/package_test_summary.py --input compiler/target/ci/selfhost-errors --output compiler/target/ci/selfhost-errors.tar.gz --prefix selfhost-errors
+      - name: Verify standard error commands, I/O, sanitizer controls and package
+        if: needs.plan.outputs.full_fixtures == 'true'
+        env:
+          YAVO_HOME: ${{ runner.temp }}/yavo-home
+        run: ${{ matrix.python }} tools/ci/selfhost_errors_receipt.py --bootstrap-output compiler/target/ci/selfhost
+      - name: Run seven bootstrap applications against frozen oracles
+        if: needs.plan.outputs.full_applications == 'true'
+        env:
+          YAVO_HOME: ${{ runner.temp }}/yavo-home
+        run: ${{ matrix.python }} tools/ci/full_applications.py --bootstrap-output compiler/target/ci/selfhost
+      - name: Verify the application commands, outputs and clean Release rebuilds
+        if: needs.plan.outputs.full_applications == 'true'
+        run: ${{ matrix.python }} tools/ci/full_application_receipt.py --bootstrap-output compiler/target/ci/selfhost --application-output compiler/target/ci/full-applications
+      - name: Verify same-output build cache with both compiler stages
+        if: needs.plan.outputs.full_applications == 'true'
+        env:
+          YAVO_HOME: ${{ runner.temp }}/yavo-home
+        run: ${{ matrix.python }} tools/ci/selfhost_cache.py --bootstrap-output compiler/target/ci/selfhost
+      - name: Validate the independent test-summary CLI with stage1
+        if: needs.plan.outputs.full_applications == 'true'
+        env:
+          YAVO_HOME: ${{ runner.temp }}/yavo-home
+        run: ${{ matrix.python }} tools/ci/test_summary.py --bootstrap-output compiler/target/ci/selfhost
+      - name: Package independent test-summary evidence with adversarial filenames
+        if: always() && needs.plan.outputs.full_applications == 'true'
+        run: ${{ matrix.python }} tools/ci/package_test_summary.py
+      - name: Verify independent test-summary commands and package
+        if: needs.plan.outputs.full_applications == 'true'
+        env:
+          YAVO_HOME: ${{ runner.temp }}/yavo-home
+        run: ${{ matrix.python }} tools/ci/test_summary_receipt.py --bootstrap-output compiler/target/ci/selfhost
+      - name: Validate the independent CSV CLI with stage2 and both Linux sanitizer producers
+        if: needs.plan.outputs.full_applications == 'true'
+        env:
+          YAVO_HOME: ${{ runner.temp }}/yavo-home
+        run: ${{ matrix.python }} tools/ci/csv_check.py --bootstrap-output compiler/target/ci/selfhost --sanitizers ${{ runner.os == 'Linux' && 'required' || 'off' }}
+      - name: Validate the independent dependency-index CLI with stage2 and both Linux sanitizer producers
+        if: needs.plan.outputs.full_applications == 'true'
+        env:
+          YAVO_HOME: ${{ runner.temp }}/yavo-home
+        run: ${{ matrix.python }} tools/ci/dep_check.py --bootstrap-output compiler/target/ci/selfhost --sanitizers ${{ runner.os == 'Linux' && 'required' || 'off' }}
+      - name: Package independent CSV evidence
+        if: always() && needs.plan.outputs.full_applications == 'true'
+        run: ${{ matrix.python }} tools/ci/package_test_summary.py --input compiler/target/ci/csv-check --output compiler/target/ci/csv-check.tar.gz --prefix csv-check
+      - name: Package independent dependency-index evidence
+        if: always() && needs.plan.outputs.full_applications == 'true'
+        run: ${{ matrix.python }} tools/ci/package_test_summary.py --input compiler/target/ci/dep-index --output compiler/target/ci/dep-index.tar.gz --prefix dep-index
+      - name: Verify independent data CLI commands, frozen outputs, sanitizers and archives
+        if: needs.plan.outputs.full_applications == 'true'
+        env:
+          YAVO_HOME: ${{ runner.temp }}/yavo-home
+        run: |
+          ${{ matrix.python }} tools/ci/csv_receipt.py --application csv-check --bootstrap-output compiler/target/ci/selfhost
+          ${{ matrix.python }} tools/ci/csv_receipt.py --application dep-index --bootstrap-output compiler/target/ci/selfhost
+      - name: Validate system runtime and both selfhost frontends under independent GCC ASan and UBSan
+        if: needs.plan.outputs.full_sanitizers == 'true' && runner.os == 'Linux'
+        run: python3 tools/ci/system_sanitize.py --bootstrap-output compiler/target/ci/selfhost
+      - name: Validate all generated programs and the actual stage2 compiler under independent GCC ASan and UBSan
+        if: needs.plan.outputs.full_sanitizers == 'true' && runner.os == 'Linux'
+        run: python3 tools/ci/selfhost_sanitize.py --bootstrap-output compiler/target/ci/selfhost
+      - name: Package source-free system sanitizer evidence
+        if: always() && needs.plan.outputs.full_sanitizers == 'true' && runner.os == 'Linux'
+        run: python3 tools/ci/package_test_summary.py --input compiler/target/ci/system-sanitize --output compiler/target/ci/system-sanitize.tar.gz --prefix system-sanitize
+      - name: Package source-free full sanitizer evidence
+        if: always() && needs.plan.outputs.full_sanitizers == 'true' && runner.os == 'Linux'
+        run: python3 tools/ci/package_test_summary.py --input compiler/target/ci/selfhost-sanitizers --output compiler/target/ci/selfhost-sanitizers.tar.gz --prefix selfhost-sanitizers
+      - name: Verify source-free system and full sanitizer commands, outputs and packages
+        if: needs.plan.outputs.full_sanitizers == 'true' && runner.os == 'Linux'
+        run: |
+          python3 tools/ci/system_sanitize_receipt.py --bootstrap-output compiler/target/ci/selfhost
+          python3 tools/ci/selfhost_sanitize_receipt.py --bootstrap-output compiler/target/ci/selfhost
+      - name: Sweep the original corpus with the final selfhost compiler
+        if: needs.plan.outputs.tier == 'full'
+        env:
+          YAVO_HOME: ${{ runner.temp }}/yavo-home
+          YAVO_CACHE_DIR: ${{ runner.temp }}/yavo-cache
+        run: ${{ matrix.python }} tools/ci/subset_core.py --bootstrap-output compiler/target/ci/selfhost
+      - name: Record self-compilation timing, memory and generated sizes
+        if: needs.plan.outputs.tier == 'full'
+        run: ${{ matrix.python }} tools/ci/selfhost_metrics.py --bootstrap-output compiler/target/ci/selfhost
+      - name: Validate original enum and result programs
+        if: needs.plan.outputs.tier == 'full'
+        run: ${{ matrix.python }} tools/ci/selfhost_patterns.py --bootstrap-output compiler/target/ci/selfhost --originals
+      - name: Validate original tuple and composition programs
+        if: needs.plan.outputs.tier == 'full'
+        run: ${{ matrix.python }} tools/ci/selfhost_patterns.py --bootstrap-output compiler/target/ci/selfhost --manifest selfhost/tests/tuples55/originals.json --originals --output compiler/target/ci/selfhost/tuples55-originals
+      - name: Validate original Optional and Result control-flow programs
+        if: needs.plan.outputs.tier == 'full'
+        run: ${{ matrix.python }} tools/ci/selfhost_patterns.py --bootstrap-output compiler/target/ci/selfhost --manifest selfhost/tests/options56/originals.json --originals --output compiler/target/ci/selfhost/options56-originals
+      - name: Validate original reference and Map slot programs
+        if: needs.plan.outputs.tier == 'full'
+        run: ${{ matrix.python }} tools/ci/selfhost_patterns.py --bootstrap-output compiler/target/ci/selfhost --manifest selfhost/tests/references57/originals.json --originals --output compiler/target/ci/selfhost/references57-originals
+      - name: Validate original multiple-owner view programs
+        if: needs.plan.outputs.tier == 'full'
+        run: ${{ matrix.python }} tools/ci/selfhost_patterns.py --bootstrap-output compiler/target/ci/selfhost --manifest selfhost/tests/references57/borrow-originals.json --originals --output compiler/target/ci/selfhost/references57-borrow-originals
+      - name: Check owned Optional loop cleanup
+        if: needs.plan.outputs.tier == 'full'
+        run: ${{ matrix.python }} tools/ci/selfhost_patterns.py --bootstrap-output compiler/target/ci/selfhost --manifest selfhost/tests/options56/cases.json --case options56_while_let_owned_sources_and_exits --output compiler/target/ci/selfhost/options56-drop-timing
+      - name: Check pattern payload destruction before arm execution
+        if: needs.plan.outputs.tier == 'full'
+        run: ${{ matrix.python }} tools/ci/selfhost_patterns.py --bootstrap-output compiler/target/ci/selfhost --case patterns53_drop_before_body
+      - name: Check isolated application runner configurations
+        if: needs.plan.outputs.tier == 'full'
+        run: ${{ matrix.python }} tools/ci/dep_support_test.py
+      - name: Validate ordinary selfhost build and run
+        if: needs.plan.outputs.tier == 'full'
+        env:
+          YAVO_HOME: ${{ runner.temp }}/yavo-home
+          YAVO_CACHE_DIR: ${{ runner.temp }}/yavo-cache
+        run: ${{ matrix.python }} tools/ci/selfhost_driver.py --bootstrap-output compiler/target/ci/selfhost
+      - name: Validate selfhost structured diagnostics
+        if: needs.plan.outputs.tier == 'full'
+        env:
+          YAVO_HOME: ${{ runner.temp }}/yavo-home
+          YAVO_CACHE_DIR: ${{ runner.temp }}/yavo-cache
+        run: ${{ matrix.python }} tools/ci/selfhost_diagnostics.py --bootstrap-output compiler/target/ci/selfhost
+      - name: Validate native build and run JSON diagnostics
+        if: needs.plan.outputs.tier == 'full'
+        env:
+          YAVO_HOME: ${{ runner.temp }}/yavo-home
+          YAVO_CACHE_DIR: ${{ runner.temp }}/yavo-cache
+        run: ${{ matrix.python }} tools/ci/selfhost_driverjson.py --bootstrap-output compiler/target/ci/selfhost
+      - name: Validate check C export
+        if: needs.plan.outputs.tier == 'full'
+        run: ${{ matrix.python }} tools/ci/selfhost_driveremit.py --bootstrap-output compiler/target/ci/selfhost
+      - name: Validate build C export
+        if: needs.plan.outputs.tier == 'full'
+        env:
+          YAVO_HOME: ${{ runner.temp }}/yavo-home
+          YAVO_CACHE_DIR: ${{ runner.temp }}/yavo-cache
+        run: ${{ matrix.python }} tools/ci/selfhost_buildemit.py --bootstrap-output compiler/target/ci/selfhost
+      - name: Validate explicit build targets
+        if: needs.plan.outputs.tier == 'full'
+        env:
+          YAVO_HOME: ${{ runner.temp }}/yavo-home
+          YAVO_CACHE_DIR: ${{ runner.temp }}/yavo-cache
+        run: ${{ matrix.python }} tools/ci/selfhost_buildtarget.py --bootstrap-output compiler/target/ci/selfhost
+      - name: Validate explicit run targets
+        if: needs.plan.outputs.tier == 'full'
+        env:
+          YAVO_HOME: ${{ runner.temp }}/yavo-home
+          YAVO_CACHE_DIR: ${{ runner.temp }}/yavo-cache
+        run: ${{ matrix.python }} tools/ci/selfhost_runtarget.py --bootstrap-output compiler/target/ci/selfhost
+      - name: Validate help, version and toolchain status
+        if: needs.plan.outputs.tier == 'full'
+        env:
+          YAVO_HOME: ${{ runner.temp }}/yavo-home
+        run: ${{ matrix.python }} tools/ci/selfhost_cliinfo.py --bootstrap-output compiler/target/ci/selfhost
+      - name: Validate process.runWith
+        if: needs.plan.outputs.tier == 'full'
+        env:
+          YAVO_HOME: ${{ runner.temp }}/yavo-home
+          YAVO_CACHE_DIR: ${{ runner.temp }}/yavo-cache
+        run: ${{ matrix.python }} tools/ci/selfhost_process.py --bootstrap-output compiler/target/ci/selfhost
+      - name: Validate selfhost verify on both bootstrap producers
+        if: needs.plan.outputs.tier == 'full'
+        env:
+          YAVO_HOME: ${{ runner.temp }}/yavo-home
+        run: ${{ matrix.python }} tools/ci/selfhost_verify.py --bootstrap-output compiler/target/ci/selfhost
+      - name: Validate selfhost fix on both bootstrap producers
+        if: needs.plan.outputs.tier == 'full'
+        env:
+          YAVO_HOME: ${{ runner.temp }}/yavo-home
+          YAVO_CACHE_DIR: ${{ runner.temp }}/yavo-cache
+        run: ${{ matrix.python }} tools/ci/selfhost_fix.py --bootstrap-output compiler/target/ci/selfhost
+      - name: Validate selfhost allocation queries on both bootstrap producers
+        if: needs.plan.outputs.tier == 'full'
+        run: ${{ matrix.python }} tools/ci/selfhost_allocations.py --bootstrap-output compiler/target/ci/selfhost
+      - name: Package ordinary driver evidence
+        if: always() && needs.plan.outputs.tier == 'full'
+        run: ${{ matrix.python }} tools/ci/package_test_summary.py --input compiler/target/ci/selfhost-driver --output compiler/target/ci/selfhost-driver.tar.gz --prefix selfhost-driver
+      - name: Package selfhost structured diagnostic evidence
+        if: always() && needs.plan.outputs.tier == 'full'
+        run: ${{ matrix.python }} tools/ci/package_test_summary.py --input compiler/target/ci/selfhost-diagnostics --output compiler/target/ci/selfhost-diagnostics.tar.gz --prefix selfhost-diagnostics
+      - name: Package native JSON driver evidence
+        if: always() && needs.plan.outputs.tier == 'full'
+        run: ${{ matrix.python }} tools/ci/package_test_summary.py --input compiler/target/ci/selfhost-driverjson --output compiler/target/ci/selfhost-driverjson.tar.gz --prefix selfhost-driverjson
+      - name: Package check C export evidence
+        if: always() && needs.plan.outputs.tier == 'full'
+        run: ${{ matrix.python }} tools/ci/package_test_summary.py --input compiler/target/ci/selfhost-driveremit --output compiler/target/ci/selfhost-driveremit.tar.gz --prefix selfhost-driveremit
+      - name: Package build C export evidence
+        if: always() && needs.plan.outputs.tier == 'full'
+        run: ${{ matrix.python }} tools/ci/package_test_summary.py --input compiler/target/ci/selfhost-buildemit --output compiler/target/ci/selfhost-buildemit.tar.gz --prefix selfhost-buildemit
+      - name: Package explicit build target evidence
+        if: always() && needs.plan.outputs.tier == 'full'
+        run: ${{ matrix.python }} tools/ci/package_test_summary.py --input compiler/target/ci/selfhost-buildtarget --output compiler/target/ci/selfhost-buildtarget.tar.gz --prefix selfhost-buildtarget
+      - name: Package explicit run target evidence
+        if: always() && needs.plan.outputs.tier == 'full'
+        run: ${{ matrix.python }} tools/ci/package_test_summary.py --input compiler/target/ci/selfhost-runtarget --output compiler/target/ci/selfhost-runtarget.tar.gz --prefix selfhost-runtarget
+      - name: Package help, version and toolchain status evidence
+        if: always() && needs.plan.outputs.tier == 'full'
+        run: ${{ matrix.python }} tools/ci/package_test_summary.py --input compiler/target/ci/selfhost-cliinfo --output compiler/target/ci/selfhost-cliinfo.tar.gz --prefix selfhost-cliinfo
+      - name: Package process.runWith evidence
+        if: always() && needs.plan.outputs.tier == 'full'
+        run: ${{ matrix.python }} tools/ci/package_test_summary.py --input compiler/target/ci/selfhost-process --output compiler/target/ci/selfhost-process.tar.gz --prefix selfhost-process
+      - name: Validate spec-retirement with qualified bootstrap producers
+        if: needs.plan.outputs.full_fixtures == 'true'
+        env:
+          YAVO_HOME: ${{ runner.temp }}/yavo-home
+        run: ${{ matrix.python }} tools/ci/spec_retirement.py --bootstrap-output compiler/target/ci/selfhost --output compiler/target/ci/spec-retirement ${{ runner.os == 'Linux' && '--sanitizers' || '' }}
+      - name: Package spec-retirement raw evidence
+        if: always() && needs.plan.outputs.full_fixtures == 'true'
+        run: ${{ matrix.python }} tools/ci/package_test_summary.py --input compiler/target/ci/spec-retirement --output compiler/target/ci/spec-retirement.tar.gz --prefix spec-retirement
+      - name: Replay spec-retirement bytes and archive
+        if: needs.plan.outputs.full_fixtures == 'true'
+        env:
+          YAVO_HOME: ${{ runner.temp }}/yavo-home
+        run: ${{ matrix.python }} tools/ci/spec_retirement_receipt.py --bootstrap-output compiler/target/ci/selfhost --output compiler/target/ci/spec-retirement --archive compiler/target/ci/spec-retirement.tar.gz
+      - name: Validate semantic-retirement with qualified bootstrap producers
+        if: needs.plan.outputs.full_fixtures == 'true'
+        env:
+          YAVO_HOME: ${{ runner.temp }}/yavo-home
+        run: ${{ matrix.python }} tools/ci/semantic_retirement.py --bootstrap-output compiler/target/ci/selfhost --output compiler/target/ci/semantic-retirement
+      - name: Package semantic-retirement raw evidence
+        if: always() && needs.plan.outputs.full_fixtures == 'true'
+        run: ${{ matrix.python }} tools/ci/package_test_summary.py --input compiler/target/ci/semantic-retirement --output compiler/target/ci/semantic-retirement.tar.gz --prefix semantic-retirement
+      - name: Replay semantic-retirement bytes and archive
+        if: needs.plan.outputs.full_fixtures == 'true'
+        env:
+          YAVO_HOME: ${{ runner.temp }}/yavo-home
+        run: ${{ matrix.python }} tools/ci/semantic_retirement_receipt.py --bootstrap-output compiler/target/ci/selfhost --output compiler/target/ci/semantic-retirement --archive compiler/target/ci/semantic-retirement.tar.gz
+      - name: Validate runtime-retirement with qualified bootstrap producers
+        if: needs.plan.outputs.full_fixtures == 'true'
+        env:
+          YAVO_HOME: ${{ runner.temp }}/yavo-home
+          YAVO_CACHE_DIR: ${{ runner.temp }}/yavo-cache
+        run: ${{ matrix.python }} tools/ci/runtime_retirement.py --bootstrap-output compiler/target/ci/selfhost --output compiler/target/ci/runtime-retirement --sanitizers ${{ runner.os == 'Linux' && 'required' || 'off' }}
+      - name: Package runtime-retirement raw evidence
+        if: always() && needs.plan.outputs.full_fixtures == 'true'
+        run: ${{ matrix.python }} tools/ci/package_test_summary.py --input compiler/target/ci/runtime-retirement --output compiler/target/ci/runtime-retirement.tar.gz --prefix runtime-retirement
+      - name: Replay runtime-retirement bytes and archive
+        if: needs.plan.outputs.full_fixtures == 'true'
+        env:
+          YAVO_HOME: ${{ runner.temp }}/yavo-home
+        run: ${{ matrix.python }} tools/ci/runtime_retirement_receipt.py --bootstrap-output compiler/target/ci/selfhost --output compiler/target/ci/runtime-retirement --archive compiler/target/ci/runtime-retirement.tar.gz
+      - name: Validate target-retirement with qualified bootstrap producers
+        if: needs.plan.outputs.full_fixtures == 'true'
+        env:
+          YAVO_HOME: ${{ runner.temp }}/yavo-home
+          YAVO_CACHE_DIR: ${{ runner.temp }}/yavo-cache
+        run: ${{ matrix.python }} tools/ci/target_retirement.py --bootstrap-output compiler/target/ci/selfhost --output compiler/target/ci/target-retirement
+      - name: Package target-retirement raw evidence
+        if: always() && needs.plan.outputs.full_fixtures == 'true'
+        run: ${{ matrix.python }} tools/ci/package_test_summary.py --input compiler/target/ci/target-retirement --output compiler/target/ci/target-retirement.tar.gz --prefix target-retirement
+      - name: Replay target-retirement bytes and archive
+        if: needs.plan.outputs.full_fixtures == 'true'
+        env:
+          YAVO_HOME: ${{ runner.temp }}/yavo-home
+        run: ${{ matrix.python }} tools/ci/target_retirement_receipt.py --bootstrap-output compiler/target/ci/selfhost --output compiler/target/ci/target-retirement --archive compiler/target/ci/target-retirement.tar.gz
+      - name: Validate execution-retirement with qualified bootstrap producers
+        if: needs.plan.outputs.full_fixtures == 'true'
+        env:
+          YAVO_HOME: ${{ runner.temp }}/yavo-home
+          YAVO_CACHE_DIR: ${{ runner.temp }}/yavo-cache
+        run: ${{ matrix.python }} tools/ci/execution_retirement.py --bootstrap-output compiler/target/ci/selfhost --output compiler/target/ci/execution-retirement
+      - name: Package execution-retirement raw evidence
+        if: always() && needs.plan.outputs.full_fixtures == 'true'
+        run: ${{ matrix.python }} tools/ci/package_test_summary.py --input compiler/target/ci/execution-retirement --output compiler/target/ci/execution-retirement.tar.gz --prefix execution-retirement
+      - name: Replay execution-retirement bytes and archive
+        if: needs.plan.outputs.full_fixtures == 'true'
+        env:
+          YAVO_HOME: ${{ runner.temp }}/yavo-home
+        run: ${{ matrix.python }} tools/ci/execution_retirement_receipt.py --bootstrap-output compiler/target/ci/selfhost --output compiler/target/ci/execution-retirement --archive compiler/target/ci/execution-retirement.tar.gz
+      - name: Validate filesystem-retirement with qualified bootstrap producers
+        if: needs.plan.outputs.full_fixtures == 'true'
+        env:
+          YAVO_HOME: ${{ runner.temp }}/yavo-home
+          YAVO_CACHE_DIR: ${{ runner.temp }}/yavo-cache
+        run: ${{ matrix.python }} tools/ci/filesystem_retirement.py --bootstrap-output compiler/target/ci/selfhost --output compiler/target/ci/filesystem-retirement
+      - name: Package filesystem-retirement raw evidence
+        if: always() && needs.plan.outputs.full_fixtures == 'true'
+        run: ${{ matrix.python }} tools/ci/package_test_summary.py --input compiler/target/ci/filesystem-retirement --output compiler/target/ci/filesystem-retirement.tar.gz --prefix filesystem-retirement
+      - name: Replay filesystem-retirement bytes and archive
+        if: needs.plan.outputs.full_fixtures == 'true'
+        env:
+          YAVO_HOME: ${{ runner.temp }}/yavo-home
+        run: ${{ matrix.python }} tools/ci/filesystem_retirement_receipt.py --bootstrap-output compiler/target/ci/selfhost --output compiler/target/ci/filesystem-retirement --archive compiler/target/ci/filesystem-retirement.tar.gz
+      - name: Validate p0-native with qualified bootstrap producers
+        if: needs.plan.outputs.full_fixtures == 'true'
+        env:
+          YAVO_HOME: ${{ runner.temp }}/yavo-home
+          YAVO_CACHE_DIR: ${{ runner.temp }}/yavo-cache
+        run: ${{ matrix.python }} tools/ci/p0_native.py --bootstrap-output compiler/target/ci/selfhost --output compiler/target/ci/p0-native
+      - name: Package p0-native raw evidence
+        if: always() && needs.plan.outputs.full_fixtures == 'true'
+        run: ${{ matrix.python }} tools/ci/package_test_summary.py --input compiler/target/ci/p0-native --output compiler/target/ci/p0-native.tar.gz --prefix p0-native
+      - name: Replay p0-native bytes and archive
+        if: needs.plan.outputs.full_fixtures == 'true'
+        env:
+          YAVO_HOME: ${{ runner.temp }}/yavo-home
+        run: ${{ matrix.python }} tools/ci/p0_native_receipt.py --bootstrap-output compiler/target/ci/selfhost --output compiler/target/ci/p0-native --archive compiler/target/ci/p0-native.tar.gz
+      - name: Validate original module-link rejection and exact filesystem primitive
+        if: needs.plan.outputs.full_fixtures == 'true'
+        env:
+          YAVO_HOME: ${{ runner.temp }}/yavo-home
+        run: ${{ matrix.python }} tools/ci/selfhost_modulelinks.py --bootstrap-output compiler/target/ci/selfhost --output compiler/target/ci/selfhost-modulelinks
+      - name: Package module-link node and command evidence
+        if: always() && needs.plan.outputs.full_fixtures == 'true'
+        run: ${{ matrix.python }} tools/ci/package_test_summary.py --input compiler/target/ci/selfhost-modulelinks --output compiler/target/ci/selfhost-modulelinks.tar.gz --prefix selfhost-modulelinks
+      - name: Replay module-link assertions and portable archive
+        if: needs.plan.outputs.full_fixtures == 'true'
+        env:
+          YAVO_HOME: ${{ runner.temp }}/yavo-home
+        run: ${{ matrix.python }} tools/ci/selfhost_modulelinks.py --verify --bootstrap-output compiler/target/ci/selfhost --output compiler/target/ci/selfhost-modulelinks --archive compiler/target/ci/selfhost-modulelinks.tar.gz
+      - name: Attest the completed source-free full semantic fixtures
+        if: needs.plan.outputs.full_fixtures == 'true'
+        run: ${{ matrix.python }} tools/ci/core_environment.py after --tier full-fixtures --require-no-stage0-source --digest-output compiler/target/ci/selfhost-digest --errors-output compiler/target/ci/selfhost-errors --errors-archive compiler/target/ci/selfhost-errors.tar.gz ${{ needs.plan.outputs.full_applications == 'true' && '--application-output compiler/target/ci/full-applications --cache-output compiler/target/ci/cache100 --test-summary-output compiler/target/ci/test-summary --test-summary-archive compiler/target/ci/test-summary.tar.gz --data-cli csv-check compiler/target/ci/csv-check compiler/target/ci/csv-check.tar.gz --data-cli dep-index compiler/target/ci/dep-index compiler/target/ci/dep-index.tar.gz' || '' }} ${{ needs.plan.outputs.full_sanitizers == 'true' && runner.os == 'Linux' && '--sanitizer-evidence system-sanitize compiler/target/ci/system-sanitize compiler/target/ci/system-sanitize.tar.gz --sanitizer-evidence selfhost-sanitizers compiler/target/ci/selfhost-sanitizers compiler/target/ci/selfhost-sanitizers.tar.gz' || '' }} --retirement-evidence spec-retirement compiler/target/ci/spec-retirement compiler/target/ci/spec-retirement.tar.gz --retirement-evidence semantic-retirement compiler/target/ci/semantic-retirement compiler/target/ci/semantic-retirement.tar.gz --retirement-evidence runtime-retirement compiler/target/ci/runtime-retirement compiler/target/ci/runtime-retirement.tar.gz --retirement-evidence target-retirement compiler/target/ci/target-retirement compiler/target/ci/target-retirement.tar.gz --retirement-evidence execution-retirement compiler/target/ci/execution-retirement compiler/target/ci/execution-retirement.tar.gz --retirement-evidence filesystem-retirement compiler/target/ci/filesystem-retirement compiler/target/ci/filesystem-retirement.tar.gz --retirement-evidence p0-native compiler/target/ci/p0-native compiler/target/ci/p0-native.tar.gz --retirement-evidence selfhost-modulelinks compiler/target/ci/selfhost-modulelinks compiler/target/ci/selfhost-modulelinks.tar.gz
+      - name: Replay internal fix and process predicates against the completed Full evidence
+        if: needs.plan.outputs.tier == 'full'
+        run: ${{ matrix.python }} tools/ci/internal_unit_receipt.py
+      - name: Preserve full semantic fixture evidence
+        if: always() && needs.plan.outputs.full_fixtures == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: full-fixtures-${{ matrix.runner }}-985e28dcf6b1dc53277de95e7d7e3cdd9abdba2d
+          path: |
+            compiler/target/ci/core-environment-*.json
+            compiler/target/ci/selfhost/**
+            !compiler/target/ci/selfhost/run-*/receipt.json
+            compiler/target/ci/selfhost-agent-docs/**
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Preserve source hashing evidence
+        if: always() && needs.plan.outputs.full_fixtures == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: full-digest-${{ matrix.runner }}-985e28dcf6b1dc53277de95e7d7e3cdd9abdba2d
+          path: |
+            compiler/target/ci/core-environment-*.json
+            compiler/target/ci/selfhost-digest/**
+          if-no-files-found: error
+          retention-days: 14
+      - name: Preserve standard error evidence
+        if: always() && needs.plan.outputs.full_fixtures == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: full-errors-${{ matrix.runner }}-985e28dcf6b1dc53277de95e7d7e3cdd9abdba2d
+          path: |
+            compiler/target/ci/core-environment-*.json
+            compiler/target/ci/selfhost-errors.tar.gz
+            compiler/target/ci/selfhost-errors.tar.gz.json
+            compiler/target/ci/selfhost-errors.tar.gz.verification.json
+          if-no-files-found: error
+          retention-days: 14
+      - name: Preserve frozen application evidence
+        if: always() && needs.plan.outputs.full_applications == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: full-applications-${{ matrix.runner }}-985e28dcf6b1dc53277de95e7d7e3cdd9abdba2d
+          path: |
+            compiler/target/ci/core-environment-*.json
+            compiler/target/ci/full-applications/**
+          if-no-files-found: error
+          retention-days: 14
+      - name: Preserve same-output cache evidence
+        if: always() && needs.plan.outputs.full_applications == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: full-cache-${{ matrix.runner }}-985e28dcf6b1dc53277de95e7d7e3cdd9abdba2d
+          path: |
+            compiler/target/ci/core-environment-*.json
+            compiler/target/ci/cache100/**
+          if-no-files-found: error
+          retention-days: 14
+      - name: Preserve independent test-summary evidence
+        if: always() && needs.plan.outputs.full_applications == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: test-summary-${{ matrix.runner }}-985e28dcf6b1dc53277de95e7d7e3cdd9abdba2d
+          path: |
+            compiler/target/ci/core-environment-*.json
+            compiler/target/ci/test-summary.tar.gz
+            compiler/target/ci/test-summary.tar.gz.json
+            compiler/target/ci/test-summary.tar.gz.verification.json
+          if-no-files-found: error
+          retention-days: 14
+      - name: Preserve independent data CLI evidence
+        if: always() && needs.plan.outputs.full_applications == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: independent-data-cli-${{ matrix.runner }}-985e28dcf6b1dc53277de95e7d7e3cdd9abdba2d
+          path: |
+            compiler/target/ci/core-environment-*.json
+            compiler/target/ci/csv-check.tar.gz
+            compiler/target/ci/csv-check.tar.gz.json
+            compiler/target/ci/csv-check.tar.gz.verification.json
+            compiler/target/ci/dep-index.tar.gz
+            compiler/target/ci/dep-index.tar.gz.json
+            compiler/target/ci/dep-index.tar.gz.verification.json
+          if-no-files-found: error
+          retention-days: 14
+      - name: Preserve source-free Linux system and full sanitizer evidence
+        if: always() && needs.plan.outputs.full_sanitizers == 'true' && runner.os == 'Linux'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: full-source-free-sanitizers-985e28dcf6b1dc53277de95e7d7e3cdd9abdba2d
+          path: |
+            compiler/target/ci/core-environment-*.json
+            compiler/target/ci/system-sanitize.tar.gz
+            compiler/target/ci/system-sanitize.tar.gz.json
+            compiler/target/ci/system-sanitize.tar.gz.verification.json
+            compiler/target/ci/selfhost-sanitizers.tar.gz
+            compiler/target/ci/selfhost-sanitizers.tar.gz.json
+            compiler/target/ci/selfhost-sanitizers.tar.gz.verification.json
+          if-no-files-found: error
+          retention-days: 14
+      - name: Preserve migrated product contracts and raw archives
+        if: always() && needs.plan.outputs.full_fixtures == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: rust-retirement-${{ matrix.runner }}-985e28dcf6b1dc53277de95e7d7e3cdd9abdba2d
+          path: |
+            compiler/target/ci/core-environment-*.json
+            compiler/target/ci/spec-retirement.tar.gz*
+            compiler/target/ci/semantic-retirement.tar.gz*
+            compiler/target/ci/runtime-retirement.tar.gz*
+            compiler/target/ci/target-retirement.tar.gz*
+            compiler/target/ci/execution-retirement.tar.gz*
+            compiler/target/ci/filesystem-retirement.tar.gz*
+            compiler/target/ci/p0-native.tar.gz*
+            compiler/target/ci/selfhost-modulelinks.tar.gz*
+          if-no-files-found: error
+          retention-days: 14
+      - name: Preserve complete source-free Full native evidence
+        if: always() && needs.plan.outputs.tier == 'full'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: full-native-${{ matrix.runner }}-985e28dcf6b1dc53277de95e7d7e3cdd9abdba2d
+          path: |
+            compiler/target/ci/
+            !compiler/target/ci/selfhost/**
+            !compiler/target/ci/full-applications/**
+            !compiler/target/ci/cache100/**
+            !compiler/target/ci/test-summary/**
+            !compiler/target/ci/csv-check/**
+            !compiler/target/ci/dep-index/**
+            !compiler/target/ci/selfhost-driver/**
+            !compiler/target/ci/selfhost-digest/**
+            !compiler/target/ci/selfhost-diagnostics/**
+            !compiler/target/ci/selfhost-driverjson/**
+            !compiler/target/ci/selfhost-driveremit/**
+            !compiler/target/ci/selfhost-buildemit/**
+            !compiler/target/ci/selfhost-buildtarget/**
+            !compiler/target/ci/selfhost-runtarget/**
+            !compiler/target/ci/selfhost-cliinfo/**
+            !compiler/target/ci/selfhost-process/**
+            !compiler/target/ci/selfhost-errors/**
+            !compiler/target/ci/system-sanitize/**
+            !compiler/target/ci/spec-retirement/**
+            !compiler/target/ci/spec-retirement.tar.gz*
+            !compiler/target/ci/semantic-retirement/**
+            !compiler/target/ci/semantic-retirement.tar.gz*
+            !compiler/target/ci/runtime-retirement/**
+            !compiler/target/ci/runtime-retirement.tar.gz*
+            !compiler/target/ci/target-retirement/**
+            !compiler/target/ci/target-retirement.tar.gz*
+            !compiler/target/ci/execution-retirement/**
+            !compiler/target/ci/execution-retirement.tar.gz*
+            !compiler/target/ci/filesystem-retirement/**
+            !compiler/target/ci/filesystem-retirement.tar.gz*
+            !compiler/target/ci/p0-native/**
+            !compiler/target/ci/selfhost-modulelinks/**
+            !compiler/target/ci/selfhost-modulelinks.tar.gz*
+            !compiler/target/ci/p0-native.tar.gz*
+            !compiler/target/ci/selfhost-sanitizers/**
+            !compiler/target/ci/test-summary.tar.gz*
+            !compiler/target/ci/csv-check.tar.gz*
+            !compiler/target/ci/dep-index.tar.gz*
+            !compiler/target/ci/selfhost-errors.tar.gz*
+            !compiler/target/ci/system-sanitize.tar.gz*
+            !compiler/target/ci/selfhost-sanitizers.tar.gz*
+          if-no-files-found: error
+          retention-days: 14
+
+
+  # A selected Core receipt also qualifies the same commit at each Full milestone.
+  native:
+    needs: plan
+    name: Native Core ${{ matrix.platform }}
+    runs-on: ${{ matrix.runner }}
+    concurrency:
+      group: yavo-${{ github.run_id }}-${{ matrix.runner }}-${{ matrix.runner == 'macos-15' && 'shared' || 'native' }}
+      queue: max
+    # Core and Full qualify the same commit with separate receipts.
+    # Windows Core reached the former 90-minute limit during the fix gate.
+    timeout-minutes: ${{ matrix.runner == 'windows-2025' && 180 || 90 }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: Linux x86_64
+            runner: ubuntu-24.04
+            python: python3
+            machine: x86_64
+          - platform: Windows x86_64
+            runner: windows-2025
+            python: python
+            machine: AMD64
+          - platform: macOS arm64
+            runner: macos-15
+            python: python3
+            machine: arm64
+    env:
+      YAVO_CI_MACHINE: ${{ matrix.machine }}
+    steps:
+      - name: Preserve frozen input bytes on checkout
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: 985e28dcf6b1dc53277de95e7d7e3cdd9abdba2d
+          persist-credentials: false
+          fetch-depth: 0
+      # Windows runners have downloaded the Zig archive at about 60 KB/s; reuse the
+      # installed toolchain, keyed by the lock file that pins its URL and hash.
+      - name: Restore the locked Zig toolchain
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/yavo-home/toolchains
+          key: yavo-zig-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('compiler/toolchain.lock') }}
+      - name: Omit the Rust implementation from the native Core checkout
+        run: ${{ matrix.python }} tools/ci/retirement_contract.py --check-source-tree
+      - name: Test Core isolation controls on this host
+        run: ${{ matrix.python }} tools/ci/core_environment_test.py
+      - name: Remove Rust tools from the native Core environment
+        run: ${{ matrix.python }} tools/ci/core_environment.py prepare
+      - name: Check the actual Core environment for Rust and stage0
+        run: ${{ matrix.python }} tools/ci/core_environment.py before --require-no-stage0-source
+      - name: Install the locked Zig toolchain without Rust
+        env:
+          YAVO_HOME: ${{ runner.temp }}/yavo-home
+        run: ${{ matrix.python }} tools/seed/seed.py install-zig
+      # Cross-run reuse regressed Release builds on a matching Windows host.
+      # Keep a job-local cold directory there unless the caller supplied one.
+      - name: Restore verified native Zig runtime
+        id: zig_runtime
+        if: runner.os == 'Linux' || runner.os == 'macOS'
+        uses: ./.github/actions/zig-runtime
+        env:
+          YAVO_HOME: ${{ runner.temp }}/yavo-home
+        with:
+          platform: ${{ matrix.runner }}
+          publish: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+      - name: Build and validate the Yavo-written subset frontend
+        env:
+          ZIG_GLOBAL_CACHE_DIR: ${{ steps.zig_runtime.outputs.directory || env.ZIG_GLOBAL_CACHE_DIR || format('{0}/yavo-zig-cold', runner.temp) }}
+          YAVO_HOME: ${{ runner.temp }}/yavo-home
+          YAVO_CACHE_DIR: ${{ runner.temp }}/yavo-cache
+        run: ${{ matrix.python }} selfhost/bootstrap.py --tier core --baseline ${{ needs.plan.outputs.baseline }}
+      - name: Validate starter-guide examples and ownership diagnostics on stage1 and stage2
+        env:
+          ZIG_GLOBAL_CACHE_DIR: ${{ steps.zig_runtime.outputs.directory || env.ZIG_GLOBAL_CACHE_DIR || format('{0}/yavo-zig-cold', runner.temp) }}
+          YAVO_HOME: ${{ runner.temp }}/yavo-home
+          YAVO_CACHE_DIR: ${{ runner.temp }}/yavo-cache
+        run: ${{ matrix.python }} tools/ci/agent_docs.py --bootstrap-output compiler/target/ci/selfhost
+      - name: Validate A1 and A2 callbacks on both bootstrap producers
+        env:
+          ZIG_GLOBAL_CACHE_DIR: ${{ steps.zig_runtime.outputs.directory || env.ZIG_GLOBAL_CACHE_DIR || format('{0}/yavo-zig-cold', runner.temp) }}
+          YAVO_HOME: ${{ runner.temp }}/yavo-home
+          YAVO_CACHE_DIR: ${{ runner.temp }}/yavo-cache
+        run: ${{ matrix.python }} experiments/abstractions-2026-12-14/a1/check.py --bootstrap-output compiler/target/ci/selfhost ${{ runner.os == 'Linux' && '--sanitize-cc gcc' || '' }}
+      - name: Sweep the original corpus with the final selfhost compiler
+        env:
+          YAVO_HOME: ${{ runner.temp }}/yavo-home
+          YAVO_CACHE_DIR: ${{ runner.temp }}/yavo-cache
+        run: ${{ matrix.python }} tools/ci/subset_core.py --bootstrap-output compiler/target/ci/selfhost
+      - name: Record self-compilation timing, memory and generated sizes
+        env:
+          ZIG_GLOBAL_CACHE_DIR: ${{ steps.zig_runtime.outputs.directory || env.ZIG_GLOBAL_CACHE_DIR || format('{0}/yavo-zig-cold', runner.temp) }}
+        run: ${{ matrix.python }} tools/ci/selfhost_metrics.py --bootstrap-output compiler/target/ci/selfhost
+      - name: Check owned Optional loop cleanup
+        env:
+          ZIG_GLOBAL_CACHE_DIR: ${{ steps.zig_runtime.outputs.directory || env.ZIG_GLOBAL_CACHE_DIR || format('{0}/yavo-zig-cold', runner.temp) }}
+        run: ${{ matrix.python }} tools/ci/selfhost_patterns.py --bootstrap-output compiler/target/ci/selfhost --manifest selfhost/tests/options56/cases.json --case options56_while_let_owned_sources_and_exits --output compiler/target/ci/selfhost/options56-drop-timing
+      - name: Validate ordinary selfhost build and run
+        env:
+          YAVO_HOME: ${{ runner.temp }}/yavo-home
+          YAVO_CACHE_DIR: ${{ runner.temp }}/yavo-cache
+        run: ${{ matrix.python }} tools/ci/selfhost_driver.py --bootstrap-output compiler/target/ci/selfhost
+      - name: Validate selfhost structured diagnostics
+        env:
+          YAVO_HOME: ${{ runner.temp }}/yavo-home
+          YAVO_CACHE_DIR: ${{ runner.temp }}/yavo-cache
+        run: ${{ matrix.python }} tools/ci/selfhost_diagnostics.py --bootstrap-output compiler/target/ci/selfhost --allow-core ${{ needs.plan.outputs.tier == 'full' && '--core-alongside-full' || '' }}
+      - name: Validate native build and run JSON diagnostics
+        env:
+          YAVO_HOME: ${{ runner.temp }}/yavo-home
+          YAVO_CACHE_DIR: ${{ runner.temp }}/yavo-cache
+        run: ${{ matrix.python }} tools/ci/selfhost_driverjson.py --bootstrap-output compiler/target/ci/selfhost
+      - name: Validate check C export
+        run: ${{ matrix.python }} tools/ci/selfhost_driveremit.py --bootstrap-output compiler/target/ci/selfhost
+      - name: Validate build C export
+        env:
+          YAVO_HOME: ${{ runner.temp }}/yavo-home
+          YAVO_CACHE_DIR: ${{ runner.temp }}/yavo-cache
+        run: ${{ matrix.python }} tools/ci/selfhost_buildemit.py --bootstrap-output compiler/target/ci/selfhost
+      - name: Validate explicit build targets
+        env:
+          YAVO_HOME: ${{ runner.temp }}/yavo-home
+          YAVO_CACHE_DIR: ${{ runner.temp }}/yavo-cache
+        run: ${{ matrix.python }} tools/ci/selfhost_buildtarget.py --bootstrap-output compiler/target/ci/selfhost
+      - name: Validate explicit run targets
+        env:
+          YAVO_HOME: ${{ runner.temp }}/yavo-home
+          YAVO_CACHE_DIR: ${{ runner.temp }}/yavo-cache
+        run: ${{ matrix.python }} tools/ci/selfhost_runtarget.py --bootstrap-output compiler/target/ci/selfhost
+      - name: Validate help, version and toolchain status
+        env:
+          YAVO_HOME: ${{ runner.temp }}/yavo-home
+        run: ${{ matrix.python }} tools/ci/selfhost_cliinfo.py --bootstrap-output compiler/target/ci/selfhost
+      - name: Validate process.runWith
+        env:
+          YAVO_HOME: ${{ runner.temp }}/yavo-home
+          YAVO_CACHE_DIR: ${{ runner.temp }}/yavo-cache
+        run: ${{ matrix.python }} tools/ci/selfhost_process.py --bootstrap-output compiler/target/ci/selfhost
+      - name: Validate selfhost verify on both bootstrap producers
+        env:
+          YAVO_HOME: ${{ runner.temp }}/yavo-home
+        run: ${{ matrix.python }} tools/ci/selfhost_verify.py --bootstrap-output compiler/target/ci/selfhost
+      - name: Validate selfhost fix on both bootstrap producers
+        env:
+          YAVO_HOME: ${{ runner.temp }}/yavo-home
+          YAVO_CACHE_DIR: ${{ runner.temp }}/yavo-cache
+        run: ${{ matrix.python }} tools/ci/selfhost_fix.py --bootstrap-output compiler/target/ci/selfhost
+      - name: Validate selfhost allocation queries on both bootstrap producers
+        run: ${{ matrix.python }} tools/ci/selfhost_allocations.py --bootstrap-output compiler/target/ci/selfhost
+      - name: Attest the completed Core run and its frozen reference inputs
+        run: ${{ matrix.python }} tools/ci/core_environment.py after --require-no-stage0-source
+      - name: Package ordinary driver evidence
+        if: always()
+        run: ${{ matrix.python }} tools/ci/package_test_summary.py --input compiler/target/ci/selfhost-driver --output compiler/target/ci/selfhost-driver.tar.gz --prefix selfhost-driver
+      - name: Package selfhost structured diagnostic evidence
+        if: always()
+        run: ${{ matrix.python }} tools/ci/package_test_summary.py --input compiler/target/ci/selfhost-diagnostics --output compiler/target/ci/selfhost-diagnostics.tar.gz --prefix selfhost-diagnostics
+      - name: Package native JSON driver evidence
+        if: always()
+        run: ${{ matrix.python }} tools/ci/package_test_summary.py --input compiler/target/ci/selfhost-driverjson --output compiler/target/ci/selfhost-driverjson.tar.gz --prefix selfhost-driverjson
+      - name: Package check C export evidence
+        if: always()
+        run: ${{ matrix.python }} tools/ci/package_test_summary.py --input compiler/target/ci/selfhost-driveremit --output compiler/target/ci/selfhost-driveremit.tar.gz --prefix selfhost-driveremit
+      - name: Package build C export evidence
+        if: always()
+        run: ${{ matrix.python }} tools/ci/package_test_summary.py --input compiler/target/ci/selfhost-buildemit --output compiler/target/ci/selfhost-buildemit.tar.gz --prefix selfhost-buildemit
+      - name: Package explicit build target evidence
+        if: always()
+        run: ${{ matrix.python }} tools/ci/package_test_summary.py --input compiler/target/ci/selfhost-buildtarget --output compiler/target/ci/selfhost-buildtarget.tar.gz --prefix selfhost-buildtarget
+      - name: Package explicit run target evidence
+        if: always()
+        run: ${{ matrix.python }} tools/ci/package_test_summary.py --input compiler/target/ci/selfhost-runtarget --output compiler/target/ci/selfhost-runtarget.tar.gz --prefix selfhost-runtarget
+      - name: Package help, version and toolchain status evidence
+        if: always()
+        run: ${{ matrix.python }} tools/ci/package_test_summary.py --input compiler/target/ci/selfhost-cliinfo --output compiler/target/ci/selfhost-cliinfo.tar.gz --prefix selfhost-cliinfo
+      - name: Package process.runWith evidence
+        if: always()
+        run: ${{ matrix.python }} tools/ci/package_test_summary.py --input compiler/target/ci/selfhost-process --output compiler/target/ci/selfhost-process.tar.gz --prefix selfhost-process
+      - name: Preserve logs and per-platform receipts
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: native-${{ matrix.runner }}-985e28dcf6b1dc53277de95e7d7e3cdd9abdba2d
+          path: |
+            compiler/target/ci/
+            !compiler/target/ci/test-summary/**
+            !compiler/target/ci/csv-check/**
+            !compiler/target/ci/dep-index/**
+            !compiler/target/ci/selfhost-driver/**
+            !compiler/target/ci/selfhost-digest/**
+            !compiler/target/ci/selfhost-diagnostics/**
+            !compiler/target/ci/selfhost-driverjson/**
+            !compiler/target/ci/selfhost-driveremit/**
+            !compiler/target/ci/selfhost-buildemit/**
+            !compiler/target/ci/selfhost-buildtarget/**
+            !compiler/target/ci/selfhost-runtarget/**
+            !compiler/target/ci/selfhost-cliinfo/**
+            !compiler/target/ci/selfhost-process/**
+            !compiler/target/ci/selfhost-errors/**
+            !compiler/target/ci/system-sanitize/**
+            !compiler/target/ci/spec-retirement/**
+            !compiler/target/ci/spec-retirement.tar.gz*
+            !compiler/target/ci/semantic-retirement/**
+            !compiler/target/ci/semantic-retirement.tar.gz*
+            !compiler/target/ci/runtime-retirement/**
+            !compiler/target/ci/runtime-retirement.tar.gz*
+            !compiler/target/ci/target-retirement/**
+            !compiler/target/ci/target-retirement.tar.gz*
+            !compiler/target/ci/execution-retirement/**
+            !compiler/target/ci/execution-retirement.tar.gz*
+            !compiler/target/ci/filesystem-retirement/**
+            !compiler/target/ci/filesystem-retirement.tar.gz*
+            !compiler/target/ci/p0-native/**
+            !compiler/target/ci/selfhost-modulelinks/**
+            !compiler/target/ci/selfhost-modulelinks.tar.gz*
+            !compiler/target/ci/p0-native.tar.gz*
+            !compiler/target/ci/selfhost-sanitizers/**
+          if-no-files-found: error
+          retention-days: 14
+
+
+  # Offline experiment preparation checks consume frozen evidence without Rust.
+  # Historical live Rust comparisons are isolated in rust-reference.yml.
+  agent-eval-preparation:
+    needs: plan
+    if: needs.plan.outputs.tier == 'full'
+    name: Agent evaluation preparation
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Preserve prepared experiment bytes on checkout
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: 985e28dcf6b1dc53277de95e7d7e3cdd9abdba2d
+          persist-credentials: false
+      - name: Verify offline contracts, new packet and unqualified launch refusal
+        run: |
+          python3 tools/ci/agent_eval_prepared_test.py
+          python3 tools/ci/agent_eval_prepared.py
+      - name: Preserve preparation checks without claiming participant results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: agent-eval-preparation-985e28dcf6b1dc53277de95e7d7e3cdd9abdba2d
+          path: compiler/target/ci/
+          if-no-files-found: error
+          retention-days: 14
+
+  sanitizers:
+    needs: plan
+    if: needs.plan.outputs.tier == 'full' || needs.plan.outputs.p0_sanitizer_qualification == 'true'
+    name: Independent Linux ASan and UBSan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Preserve frozen input bytes on checkout
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: 985e28dcf6b1dc53277de95e7d7e3cdd9abdba2d
+          persist-credentials: false
+      - name: Restore the locked Zig toolchain
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/yavo-home/toolchains
+          key: yavo-seed-zig-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('compiler/toolchain.lock') }}
+      - name: Prepare source-free P0 checkout
+        run: |
+          python3 tools/ci/retirement_contract.py --check-source-tree
+          python3 tools/ci/core_environment.py prepare
+      - name: Cold rebuild, export complete P0 and verify independent ASan/UBSan
+        env:
+          YAVO_HOME: ${{ runner.temp }}/yavo-home
+        run: python3 tools/sanitizers/selfhost_p0.py
+      - name: Preserve sanitizer probes, programs, and receipts
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sanitizers-linux-985e28dcf6b1dc53277de95e7d7e3cdd9abdba2d
+          path: compiler/target/ci/
+          if-no-files-found: error
+          retention-days: 14
+
+  experiment-evidence:
+    needs: plan
+    if: needs.plan.outputs.tier == 'full'
+    name: Round-five experiment evidence
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Preserve frozen experiment bytes on checkout
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: 985e28dcf6b1dc53277de95e7d7e3cdd9abdba2d
+          persist-credentials: false
+      - name: Validate the evidence gate
+        run: python3 tools/ci/experiment_evidence.py --self-test
+      - name: Verify frozen inputs, archived runs and experiment totals
+        run: python3 tools/ci/experiment_evidence.py
+      - name: Preserve experiment integrity receipt and verification logs
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: experiment-evidence-985e28dcf6b1dc53277de95e7d7e3cdd9abdba2d
+          path: compiler/target/ci/
+          if-no-files-found: error
+          retention-days: 14
