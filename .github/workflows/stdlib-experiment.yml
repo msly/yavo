@@ -1,7 +1,7 @@
 name: Yavo experimental standard library
 on:
   push:
-    branches: [experiment/yavo-stdlib, experiment/yavo-bounded-read, experiment/yavo-std-path, experiment/yavo-std-strings, experiment/yavo-std-fmt]
+    branches: [experiment/yavo-stdlib, experiment/yavo-bounded-read, experiment/yavo-std-path, experiment/yavo-std-strings, experiment/yavo-std-fmt, experiment/yavo-std-random]
     paths:
       - .github/workflows/stdlib-experiment.yml
       - compiler/**
@@ -14,6 +14,7 @@ on:
       - experiments/abstractions-2026-12-14/path01/**
       - experiments/abstractions-2026-12-14/strings01/**
       - experiments/abstractions-2026-12-14/fmt01/**
+      - experiments/abstractions-2026-12-14/random01/**
 permissions:
   contents: read
 concurrency:
@@ -69,42 +70,48 @@ jobs:
           YAVO_CACHE_DIR: ${{ runner.temp }}/yavo-stdlib-cache
         run: ${{ matrix.python }} -B examples/migration-check/check.py build/seed/yavo${{ runner.os == 'Windows' && '.exe' || '' }} ${{ runner.os == 'Linux' && '--sanitize-cc gcc' || '' }}
       - name: Validate bounded reads, rejects and legacy behavior
-        if: (github.ref == 'refs/heads/experiment/yavo-bounded-read' || github.ref == 'refs/heads/experiment/yavo-std-path' || github.ref == 'refs/heads/experiment/yavo-std-strings' || github.ref == 'refs/heads/experiment/yavo-std-fmt')
+        if: (github.ref == 'refs/heads/experiment/yavo-bounded-read' || github.ref == 'refs/heads/experiment/yavo-std-path' || github.ref == 'refs/heads/experiment/yavo-std-strings' || github.ref == 'refs/heads/experiment/yavo-std-fmt' || github.ref == 'refs/heads/experiment/yavo-std-random')
         env:
           YAVO_HOME: ${{ runner.temp }}/yavo-home
           YAVO_CACHE_DIR: ${{ runner.temp }}/yavo-stdlib-cache
         run: ${{ matrix.python }} -B experiments/abstractions-2026-12-14/bounded-read01/check.py build/seed/yavo${{ runner.os == 'Windows' && '.exe' || '' }} ${{ runner.os == 'Linux' && '--sanitize-cc gcc' || '' }}
       - name: Check Linux pipe progress and bounded resources
-        if: (github.ref == 'refs/heads/experiment/yavo-bounded-read' || github.ref == 'refs/heads/experiment/yavo-std-path' || github.ref == 'refs/heads/experiment/yavo-std-strings' || github.ref == 'refs/heads/experiment/yavo-std-fmt') && runner.os == 'Linux'
+        if: (github.ref == 'refs/heads/experiment/yavo-bounded-read' || github.ref == 'refs/heads/experiment/yavo-std-path' || github.ref == 'refs/heads/experiment/yavo-std-strings' || github.ref == 'refs/heads/experiment/yavo-std-fmt' || github.ref == 'refs/heads/experiment/yavo-std-random') && runner.os == 'Linux'
         env:
           YAVO_HOME: ${{ runner.temp }}/yavo-home
           YAVO_CACHE_DIR: ${{ runner.temp }}/yavo-stdlib-cache
         run: ${{ matrix.python }} -B experiments/abstractions-2026-12-14/bounded-read01/resource_check.py build/seed/yavo
       - name: Exercise Linux runtime buffer and descriptor invariants under sanitizers
-        if: (github.ref == 'refs/heads/experiment/yavo-bounded-read' || github.ref == 'refs/heads/experiment/yavo-std-path' || github.ref == 'refs/heads/experiment/yavo-std-strings' || github.ref == 'refs/heads/experiment/yavo-std-fmt') && runner.os == 'Linux'
+        if: (github.ref == 'refs/heads/experiment/yavo-bounded-read' || github.ref == 'refs/heads/experiment/yavo-std-path' || github.ref == 'refs/heads/experiment/yavo-std-strings' || github.ref == 'refs/heads/experiment/yavo-std-fmt' || github.ref == 'refs/heads/experiment/yavo-std-random') && runner.os == 'Linux'
         shell: bash
         run: |
           d=$(mktemp -d)
           gcc -std=c17 -DYV_ALLOC_CHECK -Icompiler/runtime -pthread -O1 -g -fno-omit-frame-pointer -fno-pie -no-pie -fsanitize=address,undefined experiments/abstractions-2026-12-14/bounded-read01/runtime_probe.c -lm -o "$d/probe"
           ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1 timeout 20 "$d/probe"
       - name: Qualify lexical path operations and rejects
-        if: github.ref == 'refs/heads/experiment/yavo-std-path' || github.ref == 'refs/heads/experiment/yavo-std-strings' || github.ref == 'refs/heads/experiment/yavo-std-fmt'
+        if: github.ref == 'refs/heads/experiment/yavo-std-path' || github.ref == 'refs/heads/experiment/yavo-std-strings' || github.ref == 'refs/heads/experiment/yavo-std-fmt' || github.ref == 'refs/heads/experiment/yavo-std-random'
         env:
           YAVO_HOME: ${{ runner.temp }}/yavo-home
           YAVO_CACHE_DIR: ${{ runner.temp }}/yavo-stdlib-cache
         run: ${{ matrix.python }} -B experiments/abstractions-2026-12-14/path01/check.py build/seed/yavo${{ runner.os == 'Windows' && '.exe' || '' }} ${{ runner.os == 'Linux' && '--sanitize-cc gcc' || '' }}
       - name: Qualify borrowed string affix operations and rejects
-        if: github.ref == 'refs/heads/experiment/yavo-std-strings' || github.ref == 'refs/heads/experiment/yavo-std-fmt'
+        if: github.ref == 'refs/heads/experiment/yavo-std-strings' || github.ref == 'refs/heads/experiment/yavo-std-fmt' || github.ref == 'refs/heads/experiment/yavo-std-random'
         env:
           YAVO_HOME: ${{ runner.temp }}/yavo-home
           YAVO_CACHE_DIR: ${{ runner.temp }}/yavo-stdlib-cache
         run: ${{ matrix.python }} -B experiments/abstractions-2026-12-14/strings01/check.py build/seed/yavo${{ runner.os == 'Windows' && '.exe' || '' }} ${{ runner.os == 'Linux' && '--sanitize-cc gcc' || '' }}
       - name: Qualify canonical signed hexadecimal formatting and rejects
-        if: github.ref == 'refs/heads/experiment/yavo-std-fmt'
+        if: github.ref == 'refs/heads/experiment/yavo-std-fmt' || github.ref == 'refs/heads/experiment/yavo-std-random'
         env:
           YAVO_HOME: ${{ runner.temp }}/yavo-home
           YAVO_CACHE_DIR: ${{ runner.temp }}/yavo-stdlib-cache
         run: ${{ matrix.python }} -B experiments/abstractions-2026-12-14/fmt01/check.py build/seed/yavo${{ runner.os == 'Windows' && '.exe' || '' }} ${{ runner.os == 'Linux' && '--sanitize-cc gcc' || '' }}
+      - name: Qualify random positive and negative cases
+        if: github.ref == 'refs/heads/experiment/yavo-std-random'
+        env:
+          YAVO_HOME: ${{ runner.temp }}/yavo-home
+          YAVO_CACHE_DIR: ${{ runner.temp }}/yavo-stdlib-cache
+        run: ${{ matrix.python }} -B experiments/abstractions-2026-12-14/random01/check.py build/seed/yavo${{ runner.os == 'Windows' && '.exe' || '' }} ${{ runner.os == 'Linux' && '--sanitize-cc gcc' || '' }}
       - name: Check frozen source corpus
         env:
           YAVO_HOME: ${{ runner.temp }}/yavo-home
