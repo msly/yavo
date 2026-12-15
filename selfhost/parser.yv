@@ -1614,6 +1614,17 @@ fn qualifiedUse(ts: Vec[Token], start: int, alias: int) -> bool {
     return false
 }
 
+// An unrelated local named sync must not change past module graphs.
+fn qualifiedSyncUse(ts: Vec[Token], start: int, alias: int) -> bool {
+    var i = start
+    while i + 2 < ts.len() && ts[i].kind != .Eof {
+        if ts[i].kind == .Word && ts[i].text == ts[alias].text &&
+            ts[i + 1].text == "." && std_source.syncFunction(ts[i + 2].text) { return true }
+        i += 1
+    }
+    return false
+}
+
 // Source-only modules share the import table; adding one needs no parser flag.
 fn importedStandard(s: State, ts: Vec[Token], name: str) -> bool {
     for i in s.files[s.file].importStart..s.imports.len() {
@@ -1659,11 +1670,15 @@ fn importItem(s: inout State, ts: Vec[Token]) {
             s.importsCollections = true
         } else if ts[names[i]].text == "math" {
             if s.mathAlias < 0 { s.mathAlias = names[i] }
+        } else if ts[names[i]].text == "sync" {
+            if !s.importsSync && qualifiedSyncUse(ts, s.pos, names[i]) {
+                s.imports.push(ModuleImport{alias: names[i], standard: true})
+            }
+            s.importsSync = true
         } else if std_source.contains(ts[names[i]].text) {
             if !importedStandard(s, ts, ts[names[i]].text) {
                 s.imports.push(ModuleImport{alias: names[i], standard: true})
             }
-        } else if ts[names[i]].text == "sync" { s.importsSync = true
         } else {
             lexer.fail(ts, names[i], "U0001", format("this standard module is outside the selfhost subset (`std/${ts[names[i]].text}`)"))
         }

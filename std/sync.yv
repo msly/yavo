@@ -1,0 +1,12 @@
+use std/sync
+
+// Borrow the channel. Wait for limit values, or stop at closed-and-empty.
+// A nonpositive limit never receives. Grow only as messages arrive.
+pub fn recvBatch[T](ch: Channel[T], limit: int) -> Vec[T] {
+    var result: Vec[T] = []
+    while result.len() < limit {
+        let item = ch.recv() ?? break
+        result.push(item)
+    }
+    return result
+}

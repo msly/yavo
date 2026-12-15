@@ -8,13 +8,18 @@ pub fn read(key: str) -> String {
     if key == "std/math" { return "// Euclid's algorithm over nonnegative integers. Keep the result representable\n// even at the signed limits by declining negative operands before arithmetic.\npub fn gcd(a: int, b: int) -> ?int {\n    if a < 0 || b < 0 { return none }\n    var x = a\n    var y = b\n    while y != 0 {\n        let rem = x % y\n        x = y\n        y = rem\n    }\n    return x\n}\n".toString() }
     if key == "std/time" { return "// Unix milliseconds -> (whole seconds rounded down, milliseconds 0..999).\n// Yavo integer division truncates toward zero. Correct negative remainders\n// without negating the timestamp or multiplying the floored quotient.\npub fn splitUnixMillis(timestampMs: int) -> (int, int) {\n    let seconds = timestampMs / 1000\n    let millis = timestampMs % 1000\n    if millis < 0 { return (seconds - 1, millis + 1000) }\n    return (seconds, millis)\n}\n".toString() }
     if key == "std/random" { return "// Deterministic Park-Miller step (48271). Pass the result back as the\n// next state. Predictable by design: never use this for secrets.\n// Check first: the largest valid product is 103661183076066, within int.\npub fn next(state: int) -> ?int {\n    if state < 1 || state >= 2147483647 { return none }\n    return some((state * 48271) % 2147483647)\n}\n".toString() }
+    if key == "std/sync" { return "use std/sync\n\n// Borrow the channel. Wait for limit values, or stop at closed-and-empty.\n// A nonpositive limit never receives. Grow only as messages arrive.\npub fn recvBatch[T](ch: Channel[T], limit: int) -> Vec[T] {\n    var result: Vec[T] = []\n    while result.len() < limit {\n        let item = ch.recv() ?? break\n        result.push(item)\n    }\n    return result\n}\n".toString() }
     panic("unknown embedded standard module")
 }
 
 pub fn contains(name: str) -> bool {
-    return name == "iter" || name == "collections" || name == "path" || name == "strings" || name == "fmt" || name == "math" || name == "time" || name == "random"
+    return name == "iter" || name == "collections" || name == "path" || name == "strings" || name == "fmt" || name == "math" || name == "time" || name == "random" || name == "sync"
 }
 
 pub fn mathFunction(name: str) -> bool {
     return name == "gcd"
+}
+
+pub fn syncFunction(name: str) -> bool {
+    return name == "recvBatch"
 }
