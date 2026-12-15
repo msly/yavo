@@ -242,7 +242,7 @@ pub fn classify(p: Program, ts: Vec[Token], reg: Registry, id: int, recv: Type, 
         // ordinary field with an enum result has a checked value receiver.
         if recv.kind == .Unknown && (base.kind == .Name || base.kind == .Field) {
             if result.kind == .Ordering && ts[base.token].text == "Ordering" { return construction(reg, ts, result, ordinals) }
-            if result.kind == .StdError && ts[base.token].text == "Error" { return construction(reg, ts, result, ordinals) }
+            if result.kind == .StdError && (ts[base.token].text == "Error" || ts[base.token].text == "ReadError") { return construction(reg, ts, result, ordinals) }
             if result.kind == .Named {
                 let info = reg.entries[result.decl]
                 if info.kind == .Enum && ts[info.name].text == ts[base.token].text { return construction(reg, ts, result, ordinals) }

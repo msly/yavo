@@ -884,8 +884,9 @@ pub fn fileOf(reg: Registry, token: int) -> int {
     return file
 }
 
-// Distinct nominal Copy errors. Ids match codegen's standardModule:
-// os=1, fs=2, io=4, process=5. String.fromUtf8 has its own struct payload.
+// Distinct nominal Copy errors. The original Error ids match standardModule:
+// os=1, fs=2, io=4, process=5. Bounded reads use fs.ReadError=6 and
+// io.ReadError=7 so old exhaustive matches and discriminants do not change.
 pub fn standardError(module: int) -> Type {
     return Type{kind: .StdError, decl: module, elementKind: .Unknown}
 }
@@ -895,6 +896,8 @@ pub fn standardErrorName(module: int) -> str of static {
     if module == 2 { return "fs.Error" }
     if module == 4 { return "io.Error" }
     if module == 5 { return "process.Error" }
+    if module == 6 { return "fs.ReadError" }
+    if module == 7 { return "io.ReadError" }
     return "<unknown standard error>"
 }
 
@@ -902,7 +905,11 @@ pub fn standardVariant(ty: Type, name: str) -> int {
     if ty.kind != .StdError { return -1 }
     if name == "Utf8" { return 0 }
     if name == "Io" { return 1 }
-    if ty.decl == 2 && name == "InvalidPath" { return 2 }
+    if (ty.decl == 2 || ty.decl == 6) && name == "InvalidPath" { return 2 }
+    if ty.decl == 6 || ty.decl == 7 {
+        if name == "TooLarge" { return standardVariantCount(ty) - 2 }
+        if name == "InvalidLimit" { return standardVariantCount(ty) - 1 }
+    }
     if (ty.decl == 1 || ty.decl == 5) && name == "InvalidArgument" { return 2 }
     return -1
 }
@@ -910,6 +917,8 @@ pub fn standardVariant(ty: Type, name: str) -> int {
 pub fn standardVariantCount(ty: Type) -> int {
     if ty.kind != .StdError { return 0 }
     if ty.decl == 4 { return 2 }
+    if ty.decl == 6 { return 5 }
+    if ty.decl == 7 { return 4 }
     return 3
 }
 
@@ -947,7 +956,7 @@ pub fn variantByName(reg: Registry, ts: Vec[Token], ty: Type, nameToken: int) ->
 
 pub fn variantPayloadCount(reg: Registry, ty: Type, variant: int) -> int {
     if ty.kind == .StdError {
-        if variant == 2 { return 0 }
+        if variant >= 2 { return 0 }
         return 1
     }
     if ty.kind == .Optional {
@@ -982,7 +991,11 @@ pub fn variantName(reg: Registry, ts: Vec[Token], ty: Type, variant: int) -> Str
     if ty.kind == .StdError {
         if variant == 0 { return "Utf8".toString() }
         if variant == 1 { return "Io".toString() }
-        if ty.decl == 2 { return "InvalidPath".toString() }
+        if ty.decl == 6 || ty.decl == 7 {
+            if variant == standardVariant(ty, "TooLarge") { return "TooLarge".toString() }
+            if variant == standardVariant(ty, "InvalidLimit") { return "InvalidLimit".toString() }
+        }
+        if ty.decl == 2 || ty.decl == 6 { return "InvalidPath".toString() }
         return "InvalidArgument".toString()
     }
     if ty.kind == .Optional {
@@ -1038,7 +1051,7 @@ pub fn builtinType(reg: Registry, ts: Vec[Token], token: int) -> Type {
         }
         return primitive(.ProcessExit)
     }
-    if ts[token + 1].text != "." || ts[token + 2].text != "Error" {
+    if ts[token + 1].text != "." || (ts[token + 2].text != "Error" && ts[token + 2].text != "ReadError") {
         return primitive(.Unknown)
     }
     if let _module = importedFile(reg, ts, token) { return primitive(.Unknown) }
@@ -1062,6 +1075,9 @@ pub fn builtinType(reg: Registry, ts: Vec[Token], token: int) -> Type {
         imported = file.importsProcess
     }
     if module == 0 { return primitive(.Unknown) }
+    if ts[token + 2].text == "ReadError" {
+        if module == 2 { module = 6 } else if module == 4 { module = 7 } else { return primitive(.Unknown) }
+    }
     if !imported {
         lexer.fail(ts, token, "E0010", support.join3("module '", ts[token].text, "' is not imported"))
     }
@@ -1070,8 +1086,8 @@ pub fn builtinType(reg: Registry, ts: Vec[Token], token: int) -> Type {
 
 fn standardSuccess(module: int, name: str) -> Type {
     if (module == 1 && (name == "env" || name == "currentExe")) ||
-        (module == 2 && (name == "readText" || name == "tempDir" || name == "fileStamp")) ||
-        (module == 3 && name == "fromUtf8") || (module == 4 && name == "readAll") {
+        (module == 2 && (name == "readText" || name == "readTextLimited" || name == "tempDir" || name == "fileStamp")) ||
+        (module == 3 && name == "fromUtf8") || (module == 4 && (name == "readAll" || name == "readAllLimited")) {
         return primitive(.String)
     }
     if module == 2 && (name == "writeNewText" || name == "writeText" || name == "removeFile" || name == "removeDir" ||
@@ -1086,7 +1102,7 @@ fn standardSuccess(module: int, name: str) -> Type {
 
 pub fn standardResult(reg: Registry, module: int, name: str) -> Type {
     var ok = standardSuccess(module, name)
-    if module == 2 && name == "readBytes" {
+    if module == 2 && (name == "readBytes" || name == "readBytesLimited") {
         for known in reg.unaries {
             if known.kind == .Vec && known.elementKind == .Byte { ok = known }
         }
@@ -1100,6 +1116,8 @@ pub fn standardResult(reg: Registry, module: int, name: str) -> Type {
     if ok.kind == .Unknown { return primitive(.Unknown) }
     var error = standardError(module)
     if module == 3 { error = primitive(.Utf8Error) }
+    if module == 2 && (name == "readTextLimited" || name == "readBytesLimited") { error = standardError(6) }
+    if module == 4 && name == "readAllLimited" { error = standardError(7) }
     for index, item in reg.results {
         if same(item.ok, ok) && same(item.error, error) {
             return Type{kind: .Result, decl: index, elementKind: .Unknown}
@@ -1157,11 +1175,28 @@ fn collectStandardResults(p: Program, ts: Vec[Token], reg: inout Registry) {
         }
     }
     for expr in p.expressions {
-        if expr.kind == .Method && ts[expr.token].text == "readBytes" &&
-            p.expressions[expr.left].kind == .Name && ts[p.expressions[expr.left].token].text == "fs" &&
-            p.files[fileOf(reg, expr.token)].importsFs {
-            let bytes = unary(&reg, .Vec, primitive(.Byte))
-            let _bytes = internResult(&reg, bytes, standardError(2))
+        if expr.kind == .Method && p.expressions[expr.left].kind == .Name {
+            let receiver = p.expressions[expr.left].token
+            let name = ts[expr.token].text.trim()
+            if ts[receiver].text == "fs" && p.files[fileOf(reg, expr.token)].importsFs {
+                if name == "readBytes" || name == "readBytesLimited" {
+                    let bytes = unary(&reg, .Vec, primitive(.Byte))
+                    if name == "readBytes" {
+                        let _bytes = internResult(&reg, bytes, standardError(2))
+                    } else {
+                        reg.builtinErrors = reg.builtinErrors | (1 << 6)
+                        let _bytes = internResult(&reg, bytes, standardError(6))
+                    }
+                }
+                if name == "readTextLimited" {
+                    reg.builtinErrors = reg.builtinErrors | (1 << 6)
+                    let _text = internResult(&reg, primitive(.String), standardError(6))
+                }
+            }
+            if name == "readAllLimited" && ts[receiver].text == "io" && p.files[fileOf(reg, expr.token)].importsIo {
+                reg.builtinErrors = reg.builtinErrors | (1 << 7)
+                let _text = internResult(&reg, primitive(.String), standardError(7))
+            }
         }
         if expr.kind == .Method && ts[expr.token].text == "fromUtf8" &&
             p.expressions[expr.left].kind == .Name && ts[p.expressions[expr.left].token].text == "String" {
@@ -1169,8 +1204,14 @@ fn collectStandardResults(p: Program, ts: Vec[Token], reg: inout Registry) {
             let _id = internResult(&reg, primitive(.String), primitive(.Utf8Error))
         }
     }
-    for token in ts {
+    for index, token in ts {
         if token.kind == .Word && token.text == "Utf8Error" { reg.utf8Error = true }
+        // A signature or a qualified constructor can name ReadError without a call.
+        if token.kind == .Word && token.text == "ReadError" && index >= 2 && ts[index - 1].text == "." {
+            let file = p.files[fileOf(reg, index)]
+            if file.importsFs && ts[index - 2].text == "fs" { reg.builtinErrors = reg.builtinErrors | (1 << 6) }
+            if file.importsIo && ts[index - 2].text == "io" { reg.builtinErrors = reg.builtinErrors | (1 << 7) }
+        }
     }
     // The line reader's Result layout exists only in programs that call io.readLine.
     var importsIo = false

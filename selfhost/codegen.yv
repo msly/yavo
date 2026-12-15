@@ -3315,7 +3315,7 @@ fn builtinReceiverType(g: Generator, p: Program, ts: Vec[Token], reg: Registry,
     if receiver.kind == .Name && (ts[receiver.token].text == "Utf8Error" || ts[receiver.token].text == "Ordering") && localIndex(g, ts, receiver.token) < 0 {
         return types.builtinType(reg, ts, receiver.token)
     }
-    if receiver.kind == .Field && ts[receiver.token].text == "Error" {
+    if receiver.kind == .Field && (ts[receiver.token].text == "Error" || ts[receiver.token].text == "ReadError") {
         let base = p.expressions[receiver.left]
         if base.kind == .Name && localIndex(g, ts, base.token) < 0 {
             return types.builtinType(reg, ts, base.token)
@@ -4677,13 +4677,16 @@ fn standardCallOp(module: int, name: str) -> int {
     if module == 2 && name == "fileStamp" { return 19 }
     if module == 2 && name == "replaceChecked" { return 20 }
     if module == 2 && name == "isSymlink" { return 21 }
+    if module == 2 && name == "readTextLimited" { return 22 }
+    if module == 2 && name == "readBytesLimited" { return 23 }
+    if module == 4 && name == "readAllLimited" { return 24 }
     return 0
 }
 
 fn standardCallValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry,
     call: Expression, module: int, op: int) -> Value {
     var arity = 1
-    if op == 2 || op == 5 || op == 6 || op == 10 || op == 12 || op == 16 || op == 18 { arity = 2 }
+    if op == 2 || op == 5 || op == 6 || op == 10 || op == 12 || op == 16 || op == 18 || op == 22 || op == 23 { arity = 2 }
     if op == 4 || op == 11 || op == 17 { arity = 0 }
     if op == 9 { arity = 3 }
     if op == 13 { arity = 7 }
@@ -4727,6 +4730,7 @@ fn standardCallValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout 
         if op == 9 && i == 2 { expected = types.primitive(.Bool) }
         if op == 13 && (i == 1 || i == 2) { expected = types.unary(&reg, .Slice, types.primitive(.String)) }
         if op == 13 && i == 6 { expected = types.primitive(.Int) }
+        if op == 24 || ((op == 22 || op == 23) && i == 1) { expected = types.primitive(.Int) }
         let arg = emitRead(&g, p, ts, &reg, argId, expected)
         if expected.kind == .Str {
             if !stringLike(arg.ty) { require(reg, ts, argToken, arg.ty, expected) }
@@ -4761,6 +4765,9 @@ fn standardCallValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout 
     if op == 19 { function = "yv_fs_file_stamp" }
     if op == 20 { function = "yv_fs_replace_checked" }
     if op == 21 { function = "yv_fs_is_symlink" }
+    if op == 22 { function = "yv_fs_read_text_limited" }
+    if op == 23 { function = "yv_fs_read_bytes_limited" }
+    if op == 24 { function = "yv_io_read_all_limited" }
     // Register the Result only after argument expressions can no longer leave
     // via try/return; its zero initialization precedes every runtime branch.
     let result = typedValue(&g, reg, resultType, format("(${types.cType(resultType)}){0}"))
@@ -7934,7 +7941,7 @@ fn declarations(g: inout Generator, p: Program, reg: Registry) {
     for ty in reg.unaries {
         if ty.kind == .Box || ty.kind == .Join || types.sharedKind(ty.kind) { emit(&g, format("typedef void *${types.cType(ty)};")) }
     }
-    for module in 1..6 {
+    for module in 1..8 {
         if (reg.builtinErrors & (1 << module)) != 0 {
             emit(&g, format("typedef struct sh_std_error_${module} { int64_t tag; int64_t payload; } sh_std_error_${module};"))
         }
