@@ -38,9 +38,6 @@ jobs:
           - host: macOS arm64
             runner: macos-15
             python: python3
-    env:
-      YAVO_HOME: ${{ runner.temp }}/yavo-home
-      YAVO_CACHE_DIR: ${{ runner.temp }}/yavo-stdlib-cache
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -51,14 +48,31 @@ jobs:
           path: ${{ runner.temp }}/yavo-home/toolchains
           key: yavo-seed-zig-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('compiler/toolchain.lock') }}
       - name: Rebuild compiler at its fixed point
+        env:
+          YAVO_HOME: ${{ runner.temp }}/yavo-home
+          YAVO_CACHE_DIR: ${{ runner.temp }}/yavo-stdlib-cache
         run: ${{ matrix.python }} -B tools/seed/seed.py build --require-current --output build/seed
       - name: Qualify public imports with a clean consumer
+        env:
+          YAVO_HOME: ${{ runner.temp }}/yavo-home
+          YAVO_CACHE_DIR: ${{ runner.temp }}/yavo-stdlib-cache
         run: ${{ matrix.python }} -B experiments/abstractions-2026-12-14/std01/check.py build/seed/yavo${{ runner.os == 'Windows' && '.exe' || '' }} ${{ runner.os == 'Linux' && '--sanitize-cc gcc' || '' }}
       - name: Validate the actual file-processing CLI
+        env:
+          YAVO_HOME: ${{ runner.temp }}/yavo-home
+          YAVO_CACHE_DIR: ${{ runner.temp }}/yavo-stdlib-cache
         run: ${{ matrix.python }} -B examples/migration-check/check.py build/seed/yavo${{ runner.os == 'Windows' && '.exe' || '' }} ${{ runner.os == 'Linux' && '--sanitize-cc gcc' || '' }}
-      - name: Check frozen source corpus and backend outputs
+      - name: Check frozen source corpus
+        env:
+          YAVO_HOME: ${{ runner.temp }}/yavo-home
+          YAVO_CACHE_DIR: ${{ runner.temp }}/yavo-stdlib-cache
         run: |
           ${{ matrix.python }} -B selfhost/frozen_core.py --selfhost build/seed/yavo${{ runner.os == 'Windows' && '.exe' || '' }} --output build/std-regressions
+      - name: Check frozen backend outputs
+        env:
+          YAVO_HOME: ${{ runner.temp }}/yavo-home
+          YAVO_CACHE_DIR: ${{ runner.temp }}/yavo-stdlib-cache
+        run: |
           ${{ matrix.python }} -B selfhost/reference_backend_gaps.py --selfhost-only --selfhost build/seed/yavo${{ runner.os == 'Windows' && '.exe' || '' }} --json build/std-regressions/reference-backend-gaps.json
       - name: Preserve bootstrap receipt
         if: always()
