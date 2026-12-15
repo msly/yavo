@@ -20,8 +20,6 @@ sh install.sh
 export PATH="$HOME/.yavo/bin:$PATH"
 yavo run hello.yv
 # Hello, Yavo!
-
-Each native archive includes an offline `AGENTS.md` language reference at its root. Give it to your coding agent or read it alongside `hello.yv`; it covers the syntax, ownership, common library calls, and the supported CLI. The release pipeline compiles and checks the guide against the packaged compiler.
 ```
 
 `check` and `--version` need no backend. The installer reuses an existing matching Zig under `$YAVO_HOME/toolchains` or fetches the exact archive from ziglang.org. The bundled lock pins the official archive hash; the package also checks the extracted executable digest and version. To install offline, set `YAVO_ZIG_ARCHIVE` to the **absolute path** of the original, unmodified host archive before installing. An existing toolchain's lib directory must be present and trusted; reusing it does not re-hash every library file.
@@ -53,8 +51,6 @@ $env:Path = "$env:USERPROFILE\.yavo\bin;$env:Path"
 (Get-Command yavo).Source  # expect %USERPROFILE%\.yavo\bin\yavo.exe
 yavo run hello.yv
 # Hello, Yavo!
-
-Each native archive includes an offline `AGENTS.md` language reference at its root. Give it to your coding agent or read it alongside `hello.yv`; it covers the syntax, ownership, common library calls, and the supported CLI. The release pipeline compiles and checks the guide against the packaged compiler.
 ```
 
 To persist, add the Path line to your own PowerShell profile. For a separate version set `$env:YAVO_HOME = "$env:USERPROFILE\.yavo-vX.Y.Z"` before installation and use `$env:Path = "$env:YAVO_HOME\bin;$env:Path"` instead. Persist both lines only after testing. Revert them to switch back. For offline setup, set `$env:YAVO_ZIG_ARCHIVE` to the full path of the original pinned ZIP.

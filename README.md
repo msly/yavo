@@ -45,7 +45,7 @@ Linux x86-64, macOS arm64 and Windows x86-64 passed [Native Core and Source-free
 | Compiler and diagnostics | `check`, `build`, `run`, `emit-c`, JSON diagnostics and immutable source identities |
 | Language | Ownership, borrowing, deterministic `Drop`, Optional/Result, generics, interfaces, closures, source modules and scoped OS threads |
 | Containers | String, Vec, Map, Set, Heap, Deque, Arena with typed generational IDs |
-| Agent tools | `outline`, `type-at`, `explain`, `doc`, `fix`, `allocations`, evidence-bound `verify` |
+| Agent tools | `fix`, `allocations`, and evidence-bound `verify` in the native compiler. See the [v0.6.x compatibility scope](docs/v0.6.0-compatibility.md). |
 | Native targets | Linux musl, Windows GNU and macOS; x86-64 and arm64 cross-builds, with separate native-platform execution |
 | Practical applications | [test-summary](examples/test-summary/README.md), [csv-check](examples/csv-check/README.md), [dep-index](examples/dep-index/README.md), plus four frozen selfhost examples |
 | Local cache | Explicit opt-in private cache; same-output hits preserve binary identity and skip the backend |

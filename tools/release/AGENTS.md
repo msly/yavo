@@ -17,7 +17,7 @@
 | 构建并运行 | `yavo run main.yv`，程序参数放在 `--` 后，例如 `yavo run main.yv -- input.txt` |
 | 生成优化后的可执行文件 | `yavo build main.yv --release -o app`（Windows 输出用 `app.exe`） |
 | 仅输出 C 源码 | `yavo emit-c main.yv -o main.c` |
-| 查本版本选项和目标平台 | `yavo --help`；帮助中写的 `yavo-selfhost` 就是包内的 `yavo` |
+| 查本版本选项和目标平台 | `yavo --help`；RC2 的公开命令名是 `yavo`；`--version` 仍可能显示内部编译器标识 `yavo-selfhost`，包版本与源码提交以 `VERSION` 为准 |
 
 ## 1. 语法与输入输出
 
@@ -71,12 +71,12 @@ fn main() {
 ### 常用组合
 
 - `use std/{fs, io, os}` 后，`let args = os.args()` 的下标 0 是程序名。先检查 `args.len()`，第一个用户参数才是 `args[1]`。需要保存时用 `args[1].toString()`。
-- `let text = fs.readText(path) catch _ { return }` 读文本。`fs.writeNewText(path, text)` 只创建新文件；`fs.writeText(path, text)` 可以替换已有内容。两种写入都要处理错误。`io.readLine()` 也可能失败，处理错误后还要区分读到一行和 EOF（`none`）。
+- `let text = fs.readText(path) catch _ { return }` 读 UTF-8 文本。非法 UTF-8 返回读错误，不会自动替换为 U+FFFD；UTF-8 BOM 会保留，若你的文件格式禁止 BOM，需自行检查。按字节识别 CR/LF 时可比较 13/10。`fs.writeNewText(path, text)` 只创建新文件；`fs.writeText(path, text)` 可以替换已有内容。两种写入都要处理错误。`io.readLine()` 也可能失败，处理错误后还要区分读到一行和 EOF（`none`）。
 - **限长读取（实验版）**：`use std/{fs, io}` 后，用 `fs.readTextLimited(path, 1048576)` 读最多 1 MiB 的 UTF-8 文件、`fs.readBytesLimited(path, 1048576)` 读原始字节、`io.readAllLimited(1048576)` 读 UTF-8 标准输入。上限按字节计，恰好到上限且已到 EOF 可成功；上限为 0 时只接受空输入。
 - 文件读取的错误类型是 `fs.ReadError`，标准输入是 `io.ReadError`。用 `match` 区分 `err(.TooLarge)`（超限，不返回截断内容）和 `err(.InvalidLimit)`（负上限）。文本超限优先于 `err(.Utf8(offset))`；后者的偏移从 0 开始。另用 `err(_)` 处理其余错误。
 - **计数**：`var counts: Map[String, int] = [:]`。每读到一个 `str` 类型的 `word`，调用 `counts.update(word.toString(), 0, (n) => n + 1)`；缺失时先取 0 再加 1。查询用 `counts.getCopy("key") ?? 0`；遍历用 `for key, count in counts { println("${key} ${count}") }`。
 - **自定义错误**：声明 `enum Issue { Bad }`。函数 `fn parse(s: str) -> int ! Issue` 中，先写 `let n = s.parseInt() ?? return err(.Bad)`，下一行 `return n`。调用者可用 `let fallback = parse("x") catch _ => 0`，或者在同类错误返回函数中用 `let n = try parse(s)`。
-- `use std/collections` 提供 `Deque[int]{}`（`pushBack`、`popFront` 等）和 `Heap[int].by((a, b) => a < b)`（`push`、`pop`）。`pop` 类操作可能返回 `none`。闭包只用于支持它的调用，如 `sortBy`、`update`、`Heap.by`；不要假定任意函数都能接收闭包。
+- `use std/collections` 提供 `Deque[int]{}`（`pushBack`、`popFront` 等）和 `Heap[int].by((a, b) => a < b)`（`push`、`pop`；这个比较器会先弹出最小值）。`pop` 类操作可能返回 `none`。闭包只用于支持它的调用，如 `sortBy`、`update`、`Heap.by`；不要假定任意函数都能接收闭包。
 - **词法路径（实验版）**：`use std/path` 后，`path.baseName(p)`、`path.parent(p)`、`path.extension(p)` 都返回借用自 `p` 的 `str`；扩展名不带点，`.env` 没有扩展名。三平台只把 `/` 当分隔符，不解析 Windows 原生路径，不规范化 `..`，也不验证文件系统路径。
 - **移除字面前后缀（实验版）**：`use std/strings` 后，用 `strings.stripPrefix(text, prefix)` 或 `strings.stripSuffix(text, suffix)`。只移除一次且区分大小写；不匹配返回 `none`，整个字符串被移除时返回 `some("")`。结果只借用 `text`，需要独立存放时用 `.toString()`。
 - **有符号十六进制（实验版）**：`use std/fmt` 后，`fmt.hex(-255)` 返回拥有的 `String` `"-ff"`。小写、不带 `0x`、不补零；负数用负号加绝对值的十六进制，支持完整 `int` 范围。原来的 `format` 插值不变。
@@ -84,7 +84,7 @@ fn main() {
 - **拆分 Unix 毫秒（实验版）**：`use std/time` 后，`time.splitUnixMillis(-1)` 返回 `(-1, 999)`；秒向下取整，余毫秒始终是 0 到 999。它不读时钟，也不做时区或日历转换。
 - **可复现整数序列（实验版）**：`use std/random` 后用 `random.next(state)`，把结果当下一次的状态。初始状态必须在 1 到 2147483646；超出返回 `none`。序列可预测，不用于密码学。
 - **解析有符号十六进制（实验版）**：`use std/convert` 后，`convert.parseHex("-FF")` 返回 `some(-255)`。拒绝溢出、`0x`、空白和 `+`；无效输入返回 `none`，不分配。
-- **仅限含 std01 的实验编译器，旧版 RC 不支持**：写 `use std/{iter, collections}`，不需要复制模块。对 `[]int`，`let hit = iter.firstWhere(values, (n) => n > limit) ?? -1` 返回首个匹配的值，无匹配才用备用值。也可传本模块的具名函数 `fn even(n: int) -> bool`。回调同步执行，只允许受支持的只读捕获，不能保存或转发。
+- **迭代辅助函数（RC2 已包含，仍为实验版）**：写 `use std/{iter, collections}`，不需要复制模块。对 `[]int`，`let hit = iter.firstWhere(values, (n) => n > limit) ?? -1` 返回首个匹配的值，无匹配才用备用值。也可传本模块的具名函数 `fn even(n: int) -> bool`。回调同步执行，只允许受支持的只读捕获，不能保存或转发。
 - `var pos = Cursor{}` 后反复调用 `iter.nextAdjacent(values, &pos)`，每次返回相邻两项的借用切片，前进一格，末尾返回 `none`。换输入时新建游标。只需查第一对相同邻项时，直接用 `let pair = collections.firstAdjacentDuplicate(values) ?? return`。两种切片都借用输入，最后一次使用前不要改动输入。
 
 ## 3. 所有权与求值顺序
