@@ -1,0 +1,32 @@
+use std/{io, math}
+
+// Test the old constants and functions in the same file as source-backed gcd.
+fn checkMath() {
+    if math.sqrt(9) != 3.0 || math.floor(math.pi) != 3.0 { panic("sqrt/floor/pi") }
+    if math.round(-2.5) != -3.0 || math.ceil(math.e) != 3.0 { panic("round/ceil/e") }
+    if math.pow(2.0, 4.0) != 16.0 { panic("pow") }
+    var a = 48
+    var b = 18
+    let saved: ?int = math.gcd(a, b)
+    let copied = saved
+    a = 7
+    b = 0
+    let first = saved ?? -1
+    let second = copied ?? -1
+    let now = math.gcd(a, b) ?? -1
+    if first != 6 || second != 6 || now != 7 { panic("copy or argument retention") }
+}
+
+fn main() {
+    checkMath()
+    let text = io.readAllLimited(1048576) catch _ { panic("cannot read pairs") }
+    for row in text.lines() {
+        let fields = row.fields()
+        if fields.len() != 2 { panic("expected integer pair") }
+        let a = fields[0].parseInt() ?? return
+        let b = fields[1].parseInt() ?? return
+        if let value = math.gcd(a, b) {
+            println(value)
+        } else { println("none") }
+    }
+}
