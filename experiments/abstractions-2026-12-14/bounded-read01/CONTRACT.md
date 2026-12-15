@@ -43,3 +43,24 @@ python3 -B experiments/abstractions-2026-12-14/bounded-read01/resource_check.py 
 Native CI builds the committed seed at its fixed point on each host, preserves
 the old public-import gate, runs the migration example and checks the frozen
 source and backend cases. It is triggered only on experimental branches.
+
+## Linux preflight
+
+The seed compiler had equal emitted C and equal native binaries at the fixed
+point; its own build driver reproduced the same C. Compiler SHA-256:
+`1cc4917b337c3998c1fefbe48292c85714304c115b62cddbe798e60f90435308`.
+Using this exact compiler, all 62 functional cases passed in each of Debug,
+Release and generated-C ASan/UBSan; seven negative compilation checks passed.
+The migration CLI passed 43 cases in each of those three configurations.
+Frozen checks returned 622/622 original programs, 960/960 positive fixtures
+and 2/2 backend groups. The prior std import gate still passed.
+
+The resource gate passed 21 Linux cases: live writers did not need to close
+before `.TooLarge`, queued bytes beyond the single excess-byte probe stayed
+untouched, and the Release probe rejected a 256 MiB sparse file at a 17-byte
+limit while under a 64 MiB address-space ceiling. Tiny input with a 256 MiB
+or INT64_MAX cap still succeeded under that same ceiling. This is an
+operational bound check, not a benchmark or RSS claim.
+
+For direct C checks of buffer capacity, lookahead and descriptor cleanup,
+see the GCC ASan/UBSan command at the top of [runtime_probe.c](runtime_probe.c).
