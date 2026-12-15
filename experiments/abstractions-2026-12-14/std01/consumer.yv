@@ -1,0 +1,16 @@
+use std/{iter, collections}
+
+fn even(n: int) -> bool { return n % 2 == 0 }
+
+fn main() {
+    let values = [1, 3, 3, 8, 8]
+    let threshold = 1
+    let first = iter.firstWhere(values, (n) => n > threshold) ?? return
+    let second = iter.firstWhere(values, even) ?? return
+    if let _bad = iter.firstWhere(values, (n) => n > 8) { panic("unexpected match") }
+    var pos = Cursor{}
+    let a = iter.nextAdjacent(values, &pos) ?? return
+    let b = iter.nextAdjacent(values, &pos) ?? return
+    let duplicate = collections.firstAdjacentDuplicate(values) ?? return
+    println("${first} ${second} ${a[0]} ${a[1]} ${b[0]} ${b[1]} ${duplicate[0]} ${duplicate[1]}")
+}

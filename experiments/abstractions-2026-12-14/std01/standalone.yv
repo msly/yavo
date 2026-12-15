@@ -1,0 +1,12 @@
+use std/collections
+
+fn main() {
+    let values = [4, 8, 8]
+    let pair = collections.firstAdjacentDuplicate(values) ?? return
+    var q = Deque[int]{}
+    q.pushBack(pair[0])
+    var h = Heap[int].by((a, b) => a < b)
+    h.push(pair[1])
+    h.push(4)
+    println("${q.popFront() ?? -1} ${h.pop() ?? -1}")
+}

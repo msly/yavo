@@ -108,7 +108,7 @@ fn importWarnings(p: Program, ts: Vec[Token], file: int, dormant: Vec[bool], loc
     for token in stdModules {
         let name = ts[token].text.clone()
         var found = standardUses.has(name)
-        if !found && (name == "collections" || name == "sync") {
+        if !found && (name == "collections" || name == "iter" || name == "sync") {
             for word, _ in anyName {
                 if word != name && fix_imports.mentions(name, word) { found = true
                     break }
@@ -121,7 +121,7 @@ fn importWarnings(p: Program, ts: Vec[Token], file: int, dormant: Vec[bool], loc
     }
     for j in 0..unit.importCount {
         let item = p.imports[unit.importStart + j]
-        if !used.has(ts[item.alias].text) {
+        if !item.standard && !used.has(ts[item.alias].text) {
             var name = String{}
             for k in 0..item.prefixCount {
                 name.push(ts[item.prefixStart + 2 * k].text)
@@ -166,13 +166,15 @@ pub fn metadata(p: Program, ts: Vec[Token], paths: Vec[String], keys: Vec[String
     var normalized: Vec[String] = []
     for path in paths { normalized.push(displayPath(path)) }
     let order = alloc_names.fileOrder(p)
-    let modular = p.imports.len() > 0
+    var modular = false
+    for item in p.imports { if !item.standard { modular = true } }
     var manifest = "[".toString()
     var evidence: Vec[byte] = []
     var warnings = "[".toString()
     var human = String{}
     var warningCount = 0
     for file in order {
+        if file != 0 && keys[file].startsWith("std/") { continue }
         let path = normalized[file].clone()
         let end = eof(p, ts, file)
         let text: &String = &ts[end].sourceSnapshot

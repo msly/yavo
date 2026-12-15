@@ -1,0 +1,12 @@
+use std/iter
+
+// Return the earliest equal neighboring pair as a borrowed view of items.
+// No intermediate collection is materialized.
+pub fn firstAdjacentDuplicate(items: []int) -> ?[]int of items {
+    var pos = Cursor{}
+    while true {
+        let pair = iter.nextAdjacent(items, &pos) ?? return none
+        if pair[0] == pair[1] { return pair }
+    }
+    return none
+}

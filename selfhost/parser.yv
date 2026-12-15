@@ -34,6 +34,7 @@ struct State {
     importsOs: bool = false
     importsProcess: bool = false
     importsCollections: bool = false
+    importsIter: bool = false
     importsMath: bool = false
     importsSync: bool = false
 }
@@ -1601,8 +1602,20 @@ fn interfaceDecl(s: inout State, ts: Vec[Token]) -> TypeDecl {
     return TypeDecl{kind: .Interface, name: name}
 }
 
-// Standard fs/os imports set per-file flags; any other path names a user
-// module relative to the entry file's directory. Imports precede other items.
+// collections is also an existing path for Deque/Heap. Resolve its Yavo
+// functions lazily: a program using only those builtins must not acquire new
+// declarations, mangled names, or a different generated-C/cache identity.
+fn qualifiedUse(ts: Vec[Token], start: int, alias: int) -> bool {
+    var i = start
+    while i + 1 < ts.len() && ts[i].kind != .Eof {
+        if ts[i].kind == .Word && ts[i].text == ts[alias].text && ts[i + 1].text == "." { return true }
+        i += 1
+    }
+    return false
+}
+
+// Builtin names set per-file flags. Source-backed standard imports also use
+// the ordinary module graph and its namespace, visibility and borrow checks.
 fn importItem(s: inout State, ts: Vec[Token]) {
     let token = expect(&s, ts, "use")
     if s.items > 0 {
@@ -1630,7 +1643,14 @@ fn importItem(s: inout State, ts: Vec[Token]) {
         } else if ts[names[i]].text == "io" { s.importsIo = true
         } else if ts[names[i]].text == "os" { s.importsOs = true
         } else if ts[names[i]].text == "process" { s.importsProcess = true
-        } else if ts[names[i]].text == "collections" { s.importsCollections = true
+        } else if ts[names[i]].text == "collections" {
+            if !s.importsCollections && qualifiedUse(ts, s.pos, names[i]) {
+                s.imports.push(ModuleImport{alias: names[i], standard: true})
+            }
+            s.importsCollections = true
+        } else if ts[names[i]].text == "iter" {
+            if !s.importsIter { s.imports.push(ModuleImport{alias: names[i], standard: true}) }
+            s.importsIter = true
         } else if ts[names[i]].text == "math" { s.importsMath = true
         } else if ts[names[i]].text == "sync" { s.importsSync = true
         } else {
@@ -1666,7 +1686,7 @@ fn moduleImport(s: inout State, ts: Vec[Token]) {
     for alias in names {
         var j = first
         while j < s.imports.len() {
-            if ts[s.imports[j].alias].text == ts[alias].text {
+            if !s.imports[j].standard && ts[s.imports[j].alias].text == ts[alias].text {
                 lexer.fail(ts, alias, "E0011", support.join3("module name '", ts[alias].text, "' is imported more than once"))
             }
             j += 1
@@ -1690,6 +1710,7 @@ pub fn parseFile(s: inout State, ts: Vec[Token]) {
     s.importsOs = false
     s.importsProcess = false
     s.importsCollections = false
+    s.importsIter = false
     s.importsMath = false
     s.importsSync = false
     loop {
@@ -1738,11 +1759,16 @@ pub fn parseFile(s: inout State, ts: Vec[Token]) {
     // A user module name may not also name a top-level declaration of this file.
     var j = s.files[s.file].importStart
     while j < s.imports.len() {
+        if s.imports[j].standard {
+            j += 1
+            continue
+        }
         let alias = s.imports[j].alias
         let name = ts[alias].text.clone()
         if (name == "fs" && s.importsFs) || (name == "io" && s.importsIo) ||
             (name == "os" && s.importsOs) || (name == "process" && s.importsProcess) ||
-            (name == "collections" && s.importsCollections) || (name == "math" && s.importsMath) ||
+            (name == "collections" && s.importsCollections) || (name == "iter" && s.importsIter) ||
+            (name == "math" && s.importsMath) ||
             (name == "sync" && s.importsSync) {
             lexer.fail(ts, alias, "E0011", support.join3("module name '", name, "' conflicts with a standard import"))
         }

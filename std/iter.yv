@@ -1,0 +1,21 @@
+// One cursor per traversal. Keep passing the same external input.
+pub struct Cursor {
+    offset: int = 0
+}
+
+// Width two, stride one. Only a successful call consumes a start position.
+pub fn nextAdjacent(items: []int, pos: inout Cursor) -> ?[]int of items {
+    let start = pos.offset
+    if start < 0 || items.len() - start < 2 { return none }
+    pos.offset += 1
+    return items[start..start + 2]
+}
+
+// Return the first matching value, not its index. Invoke the predicate
+// synchronously in input order, never after a match and never on empty input.
+pub fn firstWhere(items: []int, predicate: fn(int) -> bool) -> ?int {
+    for x in items {
+        if predicate(x) { return some(x) }
+    }
+    return none
+}

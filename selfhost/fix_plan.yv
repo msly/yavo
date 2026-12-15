@@ -13,9 +13,11 @@ pub fn analyze(source: str, path: str, code: str, offset: int, message: str, tem
     if code == "E0020" { return plan }
     let ts = lexer.lex(source,path) catch _ { return plan }
     let p = parser.parse(ts)
-    if p.imports.len() > 0 {
-        plan.multifile = true
-        return plan
+    for item in p.imports {
+        if !item.standard {
+            plan.multifile = true
+            return plan
+        }
     }
     var checked: Map[int,bool] = [:]
     for id in templates { checked.set(id,true) }

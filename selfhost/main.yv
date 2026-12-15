@@ -11,6 +11,7 @@ use fix
 use fix_imports
 use alloc_cli
 use allocations
+use std_source
 
 // Command-line entry. The input is fully lexed, parsed, checked and lowered
 // before the output file is created; any diagnostic stops the process first.
@@ -50,6 +51,7 @@ fn rootDiagnostic(jsonMode: bool, path: str, source: str, problem: Diagnostic) {
 
 // `a/b/c` for an import; module files are named relative to the entry directory.
 fn moduleKey(ts: Vec[Token], item: ModuleImport) -> String {
+    if item.standard { return support.join2("std/", ts[item.alias].text) }
     var key = String{}
     var i = 0
     while i < item.prefixCount {
@@ -63,7 +65,7 @@ fn moduleKey(ts: Vec[Token], item: ModuleImport) -> String {
 
 // Loads the entry file and every module it reaches, breadth first. File index
 // k is the k-th distinct module path; a cycle or self-import reuses its index.
-fn loadProgram(source: str, path: str, jsonMode: bool, capture: bool) -> LoadedProgram ! Diagnostic {
+fn loadProgram(source: str, path: str, jsonMode: bool, capture: bool, repair: bool) -> LoadedProgram ! Diagnostic {
     var tokens: Vec[Token] = []
     let root = try lexer.lexIntoMode(source, path, &tokens, jsonMode || capture)
     tokens[root].jsonMode = jsonMode
@@ -85,16 +87,22 @@ fn loadProgram(source: str, path: str, jsonMode: bool, capture: bool) -> LoadedP
     var file = 0
     while file < keys.len() {
         if file > 0 {
-            // Inspect only the module entry itself. Missing paths retain the
-            // read error below; directories/FIFOs and parent paths keep their
-            // existing behavior rather than being mistaken for symlinks.
-            let symbolic = fs.isSymlink(paths[file]) catch _ => false
-            if symbolic {
-                lexer.fail(tokens, sites[file], "U0001", "symbolic-link module aliases are not supported")
-            }
-            let text = fs.readText(paths[file]) catch _ {
-                lexer.fail(tokens, sites[file], "E0010", support.join3("cannot load module '", keys[file], "'"))
-                os.exit(1)
+            let embedded = keys[file].startsWith("std/")
+            var text = String{}
+            if embedded {
+                text = std_source.read(keys[file])
+            } else {
+                // Inspect only the module entry itself. Missing paths retain the
+                // read error below; directories/FIFOs and parent paths keep their
+                // existing behavior rather than being mistaken for symlinks.
+                let symbolic = fs.isSymlink(paths[file]) catch _ => false
+                if symbolic {
+                    lexer.fail(tokens, sites[file], "U0001", "symbolic-link module aliases are not supported")
+                }
+                text = fs.readText(paths[file]) catch _ {
+                    lexer.fail(tokens, sites[file], "E0010", support.join3("cannot load module '", keys[file], "'"))
+                    os.exit(1)
+                }
             }
             let end = lexer.lexIntoMode(text, paths[file], &tokens, jsonMode || capture) catch problem {
                 if jsonMode {
@@ -106,18 +114,32 @@ fn loadProgram(source: str, path: str, jsonMode: bool, capture: bool) -> LoadedP
                 support.report(paths[file], problem.line, problem.column, problem.code, problem.message)
                 os.exit(1)
             }
-            tokens[end].jsonMode = jsonMode
+            // Embedded modules belong to the compiler, not the input file
+            // manifest. verify must snapshot only real project files.
+            tokens[end].jsonMode = jsonMode && !embedded
         }
         parser.parseFile(&state, tokens)
-        if capture { fix_imports.checkDuplicates(tokens, state.files[file].firstToken) }
         let start = state.files[file].importStart
+        if repair {
+            // A repair trial is a single immutable input. Never read user
+            // modules from disk during that trial, even transitively.
+            for n in 0..state.files[file].importCount {
+                let item = state.imports[start + n]
+                if !item.standard {
+                    lexer.fail(tokens, item.alias, "U0001", "multi-file source repairs are not implemented yet")
+                }
+            }
+            if file == 0 { println("parsed") }
+        }
+        if capture || repair { fix_imports.checkDuplicates(tokens, state.files[file].firstToken) }
         var j = 0
         while j < state.files[file].importCount {
             let key = moduleKey(tokens, state.imports[start + j])
             var found = fileIndex.getCopy(key) ?? -1
             if found < 0 {
                 found = keys.len()
-                var modulePath = path[0..cut + 1].toString()
+                var modulePath = String{}
+                if !state.imports[start + j].standard { modulePath.push(path[0..cut + 1]) }
                 modulePath.push(key)
                 modulePath.push(".yv")
                 paths.push(modulePath)
@@ -134,13 +156,17 @@ fn loadProgram(source: str, path: str, jsonMode: bool, capture: bool) -> LoadedP
 }
 
 fn compile(source: str, path: str, jsonMode: bool) -> Compilation ! Diagnostic {
-    var loaded = try loadProgram(source, path, jsonMode, false)
+    var loaded = try loadProgram(source, path, jsonMode, false, false)
     var advice = String{}
-    if jsonMode && loaded.program.imports.len() == 0 && os.args()[1] == "check" {
+    var sources: Vec[String] = []
+    for file, key in loaded.keys {
+        if file == 0 || !key.startsWith("std/") { sources.push(loaded.paths[file].clone()) }
+    }
+    if jsonMode && sources.len() == 1 && loaded.program.imports.len() == 0 && os.args()[1] == "check" {
         advice = fix.advice(source, path)
     }
     return ok(Compilation{generated: codegen.generate(loaded.program, loaded.tokens, path),
-        sources: take(&loaded.paths), identities: lexer.sourceIdentities(loaded.tokens), advice: advice})
+        sources: sources, identities: lexer.sourceIdentities(loaded.tokens), advice: advice})
 }
 
 fn allocationCommand(args: []str) -> int {
@@ -151,7 +177,7 @@ fn allocationCommand(args: []str) -> int {
         return 2
     }
     let path = alloc_cli.displayPath(options.path)
-    let loaded = loadProgram(source, options.path, options.jsonMode, true) catch problem {
+    let loaded = loadProgram(source, options.path, options.jsonMode, true, false) catch problem {
         rootDiagnostic(options.jsonMode, path, source, problem)
         return 1
     }
@@ -165,21 +191,11 @@ fn allocationCommand(args: []str) -> int {
  // path is used solely for locations and never opened here.
 fn repairWorker(file: str, path: str) -> int {
     let source = fs.readText(file) catch _ { return 4 }
-    var tokens: Vec[Token] = []
-    let _ = lexer.lexIntoMode(source, path, &tokens, true) catch problem {
+    let loaded = loadProgram(source, path, true, false, true) catch problem {
         rootDiagnostic(true, path, source, problem)
         return 1
     }
-    var state = parser.startParse()
-    parser.parseFile(&state, tokens)
-    if state.imports.len() > 0 {
-        lexer.fail(tokens, state.imports[0].alias, "U0001", "multi-file source repairs are not implemented yet")
-        return 1
-    }
-    let program = parser.finishParse(&state)
-    println("parsed")
-    fix_imports.checkDuplicates(tokens, 0)
-    let _ = codegen.generateTracked(program, tokens, path, true)
+    let _ = codegen.generateTracked(loaded.program, loaded.tokens, path, true)
     println("ok")
     return 0
 }

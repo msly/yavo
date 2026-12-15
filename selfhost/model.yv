@@ -339,6 +339,8 @@ pub struct SourceFile {
 // file is filled by the loader once the module's source file is known.
 pub struct ModuleImport {
     alias: int
+    // Resolved from compiler-owned Yavo source, never relative to the project.
+    standard: bool = false
     prefixStart: int = 0
     prefixCount: int = 0
     file: int = -1
