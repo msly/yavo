@@ -77,6 +77,7 @@ fn main() {
 - **计数**：`var counts: Map[String, int] = [:]`。每读到一个 `str` 类型的 `word`，调用 `counts.update(word.toString(), 0, (n) => n + 1)`；缺失时先取 0 再加 1。查询用 `counts.getCopy("key") ?? 0`；遍历用 `for key, count in counts { println("${key} ${count}") }`。
 - **自定义错误**：声明 `enum Issue { Bad }`。函数 `fn parse(s: str) -> int ! Issue` 中，先写 `let n = s.parseInt() ?? return err(.Bad)`，下一行 `return n`。调用者可用 `let fallback = parse("x") catch _ => 0`，或者在同类错误返回函数中用 `let n = try parse(s)`。
 - `use std/collections` 提供 `Deque[int]{}`（`pushBack`、`popFront` 等）和 `Heap[int].by((a, b) => a < b)`（`push`、`pop`）。`pop` 类操作可能返回 `none`。闭包只用于支持它的调用，如 `sortBy`、`update`、`Heap.by`；不要假定任意函数都能接收闭包。
+- **词法路径（实验版）**：`use std/path` 后，`path.baseName(p)`、`path.parent(p)`、`path.extension(p)` 都返回借用自 `p` 的 `str`；扩展名不带点，`.env` 没有扩展名。三平台只把 `/` 当分隔符，不解析 Windows 原生路径，不规范化 `..`，也不验证文件系统路径。
 - **仅限含 std01 的实验编译器，旧版 RC 不支持**：写 `use std/{iter, collections}`，不需要复制模块。对 `[]int`，`let hit = iter.firstWhere(values, (n) => n > limit) ?? -1` 返回首个匹配的值，无匹配才用备用值。也可传本模块的具名函数 `fn even(n: int) -> bool`。回调同步执行，只允许受支持的只读捕获，不能保存或转发。
 - `var pos = Cursor{}` 后反复调用 `iter.nextAdjacent(values, &pos)`，每次返回相邻两项的借用切片，前进一格，末尾返回 `none`。换输入时新建游标。只需查第一对相同邻项时，直接用 `let pair = collections.firstAdjacentDuplicate(values) ?? return`。两种切片都借用输入，最后一次使用前不要改动输入。
 
