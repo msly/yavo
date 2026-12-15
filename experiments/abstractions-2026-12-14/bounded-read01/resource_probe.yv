@@ -1,0 +1,25 @@
+use std/{fs, io, os}
+
+fn main() {
+    let args = os.args()
+    let limit = args[2].parseInt() ?? return
+    if args[1] == "stdin" {
+        match io.readAllLimited(limit) {
+            ok(value) => println(value.len())
+            err(.TooLarge) => println("too-large")
+            err(_) => panic("unexpected stdin error")
+        }
+    } else if args[1] == "text" {
+        match fs.readTextLimited(args[3], limit) {
+            ok(value) => println(value.len())
+            err(.TooLarge) => println("too-large")
+            err(_) => panic("unexpected text error")
+        }
+    } else if args[1] == "bytes" {
+        match fs.readBytesLimited(args[3], limit) {
+            ok(value) => println(value.len())
+            err(.TooLarge) => println("too-large")
+            err(_) => panic("unexpected bytes error")
+        }
+    }
+}
