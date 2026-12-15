@@ -22,7 +22,10 @@ already been observed, `.TooLarge` wins.
 These are blocking, bounded *whole input* operations, not streaming APIs.
 A stream that has supplied exactly the cap but remains open can still block
 while waiting for EOF or the first excess byte. On stdin an error is not
-transactional: already-read bytes are not restored. No new socket or
+transactional: the capped prefix is consumed on overflow and the first excess
+byte stays buffered. This is a byte boundary; the next text read may start
+inside a Unicode character. The cap controls the result buffer, not the
+process RSS or the fixed scratch buffer. No new socket or
 filesystem write capability is involved.
 
 ## Verification gates
