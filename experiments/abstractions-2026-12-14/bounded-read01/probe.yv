@@ -1,0 +1,92 @@
+use std/{fs, io, os}
+
+fn showFile(error: fs.ReadError) {
+    match error {
+        .Utf8(offset) => println("utf8:${offset}")
+        .Io(code) => println("io:${code != 0}")
+        .InvalidPath => println("invalid-path")
+        .TooLarge => println("too-large")
+        .InvalidLimit => println("invalid-limit")
+    }
+}
+
+fn showInput(error: io.ReadError) {
+    match error {
+        .Utf8(offset) => println("utf8:${offset}")
+        .Io(code) => println("io:${code != 0}")
+        .TooLarge => println("too-large")
+        .InvalidLimit => println("invalid-limit")
+    }
+}
+
+fn readText(path: str, maxBytes: int) -> String ! fs.ReadError {
+    return try fs.readTextLimited(path, maxBytes)
+}
+
+fn readBytes(path: str, maxBytes: int) -> Vec[byte] ! fs.ReadError {
+    return fs.readBytesLimited(path, maxBytes)
+}
+
+fn readInput(maxBytes: int) -> String ! io.ReadError {
+    return try io.readAllLimited(maxBytes)
+}
+
+// Keep arbitrary bytes out of stdout, which may translate newlines.
+fn save(text: str) {
+    fs.writeText("out.bin", text) catch _ { panic("cannot write output") }
+    println("ok")
+}
+
+fn saveBytes(bytes: []byte) {
+    fs.writeBytes("out.bin", bytes) catch _ { panic("cannot write output") }
+    println("ok")
+}
+
+fn main() {
+    let args = os.args()
+    let mode = args[1]
+    let limit = args[2].parseInt() ?? return
+    var path = args[3].toString()
+    if mode == "nul-text" || mode == "nul-bytes" { path = "bad\0path".toString() }
+    if mode == "text" || mode == "nul-text" {
+        let text = readText(path, limit) catch error { showFile(error)
+            return }
+        save(text)
+        return
+    }
+    if mode == "bytes" || mode == "nul-bytes" {
+        let bytes = readBytes(path, limit) catch error { showFile(error)
+            return }
+        saveBytes(bytes)
+        return
+    }
+    if mode == "old-text" {
+        let text = fs.readText(path) catch _ { panic("legacy text") }
+        save(text)
+        return
+    }
+    if mode == "old-bytes" {
+        let bytes = fs.readBytes(path) catch _ { panic("legacy bytes") }
+        saveBytes(bytes)
+        return
+    }
+    if mode == "old-stdin" {
+        let text = io.readAll() catch _ { panic("legacy input") }
+        save(text)
+        return
+    }
+    if mode == "line" {
+        let line = io.readLine() catch _ { panic("cannot read line") }
+        let first = line ?? return
+        if first != "prefix" { panic("wrong line") }
+    }
+    let text = readInput(limit) catch error {
+        showInput(error)
+        if mode == "tail" || mode == "line" {
+            let tail = io.readAll() catch _ { panic("cannot read tail") }
+            fs.writeText("tail.bin", tail) catch _ { panic("cannot write tail") }
+        }
+        return
+    }
+    save(text)
+}
