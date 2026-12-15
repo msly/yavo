@@ -1,0 +1,43 @@
+// Lexical project paths on every host. Only '/' separates components;
+// backslashes, colons, '.' and '..' are literal data. No filesystem access.
+// Every cut is at an ASCII delimiter or an endpoint, never inside UTF-8.
+
+fn trimSlashes(p: str, end: int) -> int {
+    var i = end
+    while i > 0 && p[i - 1] == '/' { i -= 1 }
+    return i
+}
+
+fn baseStart(p: str, end: int) -> int {
+    var i = end
+    while i > 0 && p[i - 1] != '/' { i -= 1 }
+    return i
+}
+
+// Last nonempty component. Empty input and slash-only roots have no name.
+pub fn baseName(p: str) -> str of p {
+    let end = trimSlashes(p, p.len())
+    return p[baseStart(p, end)..end]
+}
+
+// Drop the final component and its separating slash run. A relative name
+// has an empty parent. A root, or a direct child of one, has parent "/".
+pub fn parent(p: str) -> str of p {
+    let start = baseStart(p, trimSlashes(p, p.len()))
+    let end = trimSlashes(p, start)
+    if end == 0 && p.startsWith("/") { return p[0..1] }
+    return p[0..end]
+}
+
+// Suffix after the last non-leading dot, without the dot. Return an empty
+// view for names such as ".env" and "file.", or when there is no name.
+pub fn extension(p: str) -> str of p {
+    let end = trimSlashes(p, p.len())
+    let start = baseStart(p, end)
+    var i = end
+    while i - start > 1 {
+        if p[i - 1] == '.' { return p[i..end] }
+        i -= 1
+    }
+    return p[end..end]
+}

@@ -29,7 +29,7 @@ pub fn checkDuplicates(ts: Vec[Token], first: int) {
 
 fn moduleName(name: str) -> bool {
     return name == "collections" || name == "fs" || name == "io" || name == "iter" || name == "math" ||
-        name == "os" || name == "process" || name == "sync"
+        name == "os" || name == "path" || name == "process" || name == "sync"
 }
 
 pub fn mentions(name: str, word: str) -> bool {
@@ -112,7 +112,7 @@ fn addMissing(source: str, p: Program, ts: Vec[Token], first: int, required: str
     var newline = "\n"
     if source.contains("\r\n") { newline = "\r\n" }
     var inserted = String{}
-    let modules = ["collections","fs","io","iter","math","os","process","sync"]
+    let modules = ["collections","fs","io","iter","math","os","path","process","sync"]
     for name in modules {
         if missing.has(name) {
             inserted.push("use std/")

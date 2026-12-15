@@ -1,6 +1,7 @@
 use support
 use lexer
 use model
+use std_source
 
 // Recursive-descent parser for the bootstrap subset. The first syntax error is fatal.
 
@@ -34,7 +35,6 @@ struct State {
     importsOs: bool = false
     importsProcess: bool = false
     importsCollections: bool = false
-    importsIter: bool = false
     importsMath: bool = false
     importsSync: bool = false
 }
@@ -1614,6 +1614,15 @@ fn qualifiedUse(ts: Vec[Token], start: int, alias: int) -> bool {
     return false
 }
 
+// Source-only modules share the import table; adding one needs no parser flag.
+fn importedStandard(s: State, ts: Vec[Token], name: str) -> bool {
+    for i in s.files[s.file].importStart..s.imports.len() {
+        let item = s.imports[i]
+        if item.standard && ts[item.alias].text == name { return true }
+    }
+    return false
+}
+
 // Builtin names set per-file flags. Source-backed standard imports also use
 // the ordinary module graph and its namespace, visibility and borrow checks.
 fn importItem(s: inout State, ts: Vec[Token]) {
@@ -1648,9 +1657,10 @@ fn importItem(s: inout State, ts: Vec[Token]) {
                 s.imports.push(ModuleImport{alias: names[i], standard: true})
             }
             s.importsCollections = true
-        } else if ts[names[i]].text == "iter" {
-            if !s.importsIter { s.imports.push(ModuleImport{alias: names[i], standard: true}) }
-            s.importsIter = true
+        } else if std_source.contains(ts[names[i]].text) {
+            if !importedStandard(s, ts, ts[names[i]].text) {
+                s.imports.push(ModuleImport{alias: names[i], standard: true})
+            }
         } else if ts[names[i]].text == "math" { s.importsMath = true
         } else if ts[names[i]].text == "sync" { s.importsSync = true
         } else {
@@ -1710,7 +1720,6 @@ pub fn parseFile(s: inout State, ts: Vec[Token]) {
     s.importsOs = false
     s.importsProcess = false
     s.importsCollections = false
-    s.importsIter = false
     s.importsMath = false
     s.importsSync = false
     loop {
@@ -1767,7 +1776,7 @@ pub fn parseFile(s: inout State, ts: Vec[Token]) {
         let name = ts[alias].text.clone()
         if (name == "fs" && s.importsFs) || (name == "io" && s.importsIo) ||
             (name == "os" && s.importsOs) || (name == "process" && s.importsProcess) ||
-            (name == "collections" && s.importsCollections) || (name == "iter" && s.importsIter) ||
+            (name == "collections" && s.importsCollections) || importedStandard(s, ts, name) ||
             (name == "math" && s.importsMath) ||
             (name == "sync" && s.importsSync) {
             lexer.fail(ts, alias, "E0011", support.join3("module name '", name, "' conflicts with a standard import"))
