@@ -84,12 +84,12 @@ def diagnostics(yavo, work):
 
     reject("collision", "use std/random\nuse random\nfn main() {}", "E0011")
     reject("reverse", "use random\nuse std/random\nfn main() {}", "E0011", 1)
-    reject("text", 'use std/random\nfn main() { let result = random.next("1") }', "E0001")
-    reject("decimal", "use std/random\nfn main() { let result = random.next(0.5) }", "E0001")
-    reject("missingArg", "use std/random\nfn main() { let result = random.next() }", "E0012")
-    reject("extraArg", "use std/random\nfn main() { let result = random.next(1, 2) }", "E0012")
-    reject("wrongResult", "use std/random\nfn main() { let result: int = random.next(1) }", "E0001")
-    entry = reject("missingImport", "fn main() { let result = random.next(1) }", "E0010", 1)
+    reject("text", 'use std/random\nfn main() { let _result = random.next("1") }', "E0001")
+    reject("decimal", "use std/random\nfn main() { let _result = random.next(0.5) }", "E0001")
+    reject("missingArg", "use std/random\nfn main() { let _result = random.next() }", "E0012")
+    reject("extraArg", "use std/random\nfn main() { let _result = random.next(1, 2) }", "E0012")
+    reject("wrongResult", "use std/random\nfn main() { let _result: int = random.next(1) }", "E0001")
+    entry = reject("missingImport", "fn main() { let _result = random.next(1) }", "E0010", 1)
     before = entry.read_bytes()
     run(yavo, "fix", entry, "--json", work=work)
     if entry.read_bytes() != b"use std/random\n" + before:
