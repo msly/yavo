@@ -1,0 +1,34 @@
+use std/{io, strings}
+
+// Mutating the affix is safe: both optional views borrow only the text.
+// Mutating the text is safe after the last use of both views.
+fn checkOwners() {
+    var text = "燕青燕".toString()
+    var affix = "燕".toString()
+    let pre = strings.stripPrefix(text, affix)
+    let post = strings.stripSuffix(text, affix)
+    affix.push("x")
+    let first = pre ?? "miss"
+    let second = post ?? "miss"
+    if first != "青燕" || second != "燕青" { panic("bad origin") }
+    text.push("x")
+    if text != "燕青燕x" { panic("bad owner") }
+}
+
+fn main() {
+    checkOwners()
+    let data = io.readAllLimited(1048576) catch _ { panic("cannot read pairs") }
+    let rows = data.lines()
+    var i = 0
+    while i + 1 < rows.len() {
+        let text = rows[i]
+        let affix = rows[i + 1]
+        if let pre = strings.stripPrefix(text, affix) {
+            println("+${pre}")
+        } else { println("-") }
+        if let post = strings.stripSuffix(text, affix) {
+            println("+${post}")
+        } else { println("-") }
+        i += 2
+    }
+}
