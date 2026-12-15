@@ -1,0 +1,7 @@
+// Deterministic Park-Miller step (48271). Pass the result back as the
+// next state. Predictable by design: never use this for secrets.
+// Check first: the largest valid product is 103661183076066, within int.
+pub fn next(state: int) -> ?int {
+    if state < 1 || state >= 2147483647 { return none }
+    return some((state * 48271) % 2147483647)
+}
