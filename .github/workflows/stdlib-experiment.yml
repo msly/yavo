@@ -47,6 +47,8 @@ jobs:
         with:
           path: ${{ runner.temp }}/yavo-home/toolchains
           key: yavo-seed-zig-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('compiler/toolchain.lock') }}
+      - name: Check embedded standard source freshness
+        run: ${{ matrix.python }} -B tools/seed/embed_std.py --check
       - name: Rebuild compiler at its fixed point
         env:
           YAVO_HOME: ${{ runner.temp }}/yavo-home
