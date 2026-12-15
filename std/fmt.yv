@@ -1,0 +1,19 @@
+// Canonical lowercase, signed hexadecimal without a radix prefix.
+// Keep the magnitude nonpositive: even the most negative int fits.
+// The divisor grows only while another hexadecimal digit remains,
+// so it cannot exceed 16^15. Only a single digit is negated.
+pub fn hex(value: int) -> String {
+    var out = String{}
+    var rest = value
+    if value < 0 { out.push("-") }
+    if value > 0 { rest = -value }
+    var place = 1
+    while rest / place <= -16 { place = place * 16 }
+    while place > 0 {
+        let digit = -(rest / place)
+        out.push("0123456789abcdef"[digit..digit + 1])
+        rest = rest % place
+        place = place / 16
+    }
+    return out
+}
