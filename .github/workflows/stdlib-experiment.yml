@@ -1,7 +1,7 @@
 name: Yavo experimental standard library
 on:
   push:
-    branches: [experiment/yavo-stdlib]
+    branches: [experiment/yavo-stdlib, experiment/yavo-bounded-read]
     paths:
       - .github/workflows/stdlib-experiment.yml
       - compiler/**
@@ -10,6 +10,7 @@ on:
       - std/**
       - examples/migration-check/**
       - experiments/abstractions-2026-12-14/std01/**
+      - experiments/abstractions-2026-12-14/bounded-read01/**
 permissions:
   contents: read
 concurrency:
@@ -64,6 +65,18 @@ jobs:
           YAVO_HOME: ${{ runner.temp }}/yavo-home
           YAVO_CACHE_DIR: ${{ runner.temp }}/yavo-stdlib-cache
         run: ${{ matrix.python }} -B examples/migration-check/check.py build/seed/yavo${{ runner.os == 'Windows' && '.exe' || '' }} ${{ runner.os == 'Linux' && '--sanitize-cc gcc' || '' }}
+      - name: Validate bounded reads, rejects and legacy behavior
+        if: github.ref == 'refs/heads/experiment/yavo-bounded-read'
+        env:
+          YAVO_HOME: ${{ runner.temp }}/yavo-home
+          YAVO_CACHE_DIR: ${{ runner.temp }}/yavo-stdlib-cache
+        run: ${{ matrix.python }} -B experiments/abstractions-2026-12-14/bounded-read01/check.py build/seed/yavo${{ runner.os == 'Windows' && '.exe' || '' }} ${{ runner.os == 'Linux' && '--sanitize-cc gcc' || '' }}
+      - name: Check Linux pipe progress and bounded resources
+        if: github.ref == 'refs/heads/experiment/yavo-bounded-read' && runner.os == 'Linux'
+        env:
+          YAVO_HOME: ${{ runner.temp }}/yavo-home
+          YAVO_CACHE_DIR: ${{ runner.temp }}/yavo-stdlib-cache
+        run: ${{ matrix.python }} -B experiments/abstractions-2026-12-14/bounded-read01/resource_check.py build/seed/yavo
       - name: Check frozen source corpus
         env:
           YAVO_HOME: ${{ runner.temp }}/yavo-home
