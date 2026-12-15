@@ -22,7 +22,7 @@ fn main() {
 }
 ```
 
-Output: `6`. Positive controls include `math.gcd(0, 0) == some(0)`
+Output: `6`. Positive controls include `math.gcd(0, 0)` returning `some(0)`
 and the largest signed `int` paired with zero. `math.gcd(-1, 12)` returns
 `none`. Passing a string or floating-point value is a compile error.
 Existing floating-point functions and constants from `std/math` still work.
