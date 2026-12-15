@@ -80,6 +80,7 @@ fn main() {
 - **词法路径（实验版）**：`use std/path` 后，`path.baseName(p)`、`path.parent(p)`、`path.extension(p)` 都返回借用自 `p` 的 `str`；扩展名不带点，`.env` 没有扩展名。三平台只把 `/` 当分隔符，不解析 Windows 原生路径，不规范化 `..`，也不验证文件系统路径。
 - **移除字面前后缀（实验版）**：`use std/strings` 后，用 `strings.stripPrefix(text, prefix)` 或 `strings.stripSuffix(text, suffix)`。只移除一次且区分大小写；不匹配返回 `none`，整个字符串被移除时返回 `some("")`。结果只借用 `text`，需要独立存放时用 `.toString()`。
 - **有符号十六进制（实验版）**：`use std/fmt` 后，`fmt.hex(-255)` 返回拥有的 `String` `"-ff"`。小写、不带 `0x`、不补零；负数用负号加绝对值的十六进制，支持完整 `int` 范围。原来的 `format` 插值不变。
+- **整数最大公约数（实验版）**：`use std/math` 后，`math.gcd(48, 18)` 返回 `some(6)`，两个 0 返回 `some(0)`，任一参数为负则返回 `none`。原有浮点数学函数不变。
 - **仅限含 std01 的实验编译器，旧版 RC 不支持**：写 `use std/{iter, collections}`，不需要复制模块。对 `[]int`，`let hit = iter.firstWhere(values, (n) => n > limit) ?? -1` 返回首个匹配的值，无匹配才用备用值。也可传本模块的具名函数 `fn even(n: int) -> bool`。回调同步执行，只允许受支持的只读捕获，不能保存或转发。
 - `var pos = Cursor{}` 后反复调用 `iter.nextAdjacent(values, &pos)`，每次返回相邻两项的借用切片，前进一格，末尾返回 `none`。换输入时新建游标。只需查第一对相同邻项时，直接用 `let pair = collections.firstAdjacentDuplicate(values) ?? return`。两种切片都借用输入，最后一次使用前不要改动输入。
 
