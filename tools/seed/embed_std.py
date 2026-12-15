@@ -5,7 +5,7 @@ import json
 
 ROOT = Path(__file__).resolve().parents[2]
 DESTINATION = ROOT / "selfhost/std_source.yv"
-MODULES = ("iter", "collections", "path")
+MODULES = ("iter", "collections", "path", "strings")
 
 
 def render():

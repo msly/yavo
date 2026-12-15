@@ -1,0 +1,13 @@
+// Strip exactly one literal affix. Both results borrow only text.
+// Absence is none; an exact match is a present empty view. An empty
+// affix matches every input, including the empty string.
+
+pub fn stripPrefix(text: str, prefix: str) -> ?str of text {
+    if !text.startsWith(prefix) { return none }
+    return text[prefix.len()..text.len()]
+}
+
+pub fn stripSuffix(text: str, suffix: str) -> ?str of text {
+    if !text.endsWith(suffix) { return none }
+    return text[0..text.len() - suffix.len()]
+}
