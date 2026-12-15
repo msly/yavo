@@ -526,7 +526,9 @@ YV_NORETURN static void yv_capacity_overflow(uint32_t line, uint32_t col) {
 }
 
 /* Makes room for at least `need` elements of `elem` bytes, growing geometrically. */
-static void yv_grow(void **ptr, int64_t *cap, int64_t elem, int64_t need, uint32_t line, uint32_t col) {
+static void yv_grow_capped(void **ptr, int64_t *cap, int64_t elem, int64_t need, int64_t limit,
+                           uint32_t line, uint32_t col) {
+    if (need > limit) yv_capacity_overflow(line, col);
     if (need <= *cap) return;
     int64_t newcap = *cap < 4 ? 4 : *cap;
     while (newcap < need) {
@@ -535,6 +537,7 @@ static void yv_grow(void **ptr, int64_t *cap, int64_t elem, int64_t need, uint32
             break;
         }
     }
+    if (newcap > limit) newcap = limit;
     size_t bytes;
     if (__builtin_mul_overflow((size_t)newcap, (size_t)elem, &bytes) || bytes > (size_t)PTRDIFF_MAX) {
         yv_capacity_overflow(line, col);
@@ -545,6 +548,10 @@ static void yv_grow(void **ptr, int64_t *cap, int64_t elem, int64_t need, uint32
     if (fresh) YV_COUNT_ALLOC();
     *ptr = p;
     *cap = newcap;
+}
+
+static void yv_grow(void **ptr, int64_t *cap, int64_t elem, int64_t need, uint32_t line, uint32_t col) {
+    yv_grow_capped(ptr, cap, elem, need, INT64_MAX, line, col);
 }
 
 static inline yv_str yv_string_view(const yv_string *s) {
@@ -1345,9 +1352,27 @@ static int yv_cmp_String(const void *a, const void *b) {
 }
 
 /* ---- Standard input, files and command-line arguments (stdlib contract §5). ----
- * The I/O functions return 0 on success, 1 for invalid UTF-8 (`*code` = byte offset), 2 for a
- * system error (`*code` = errno or GetLastError()) and 3 for a path containing NUL; the
- * generated code turns that into the `io.Error` / `fs.Error` case with the same number - 1. */
+ * 0 = success; otherwise the return value is one plus the error case index.
+ * 1 = Utf8 (byte offset), 2 = Io (OS code), fs only: 3 = InvalidPath.
+ * Limited reads add TooLarge and InvalidLimit (io: 3/4, fs: 4/5). */
+
+/* Always probe for EOF at the exact limit. Add one only after bounding by the
+ * scratch buffer size, so even INT64_MAX is valid and does not preallocate. */
+static size_t yv_read_request(int64_t remaining, size_t capacity) {
+    return remaining >= (int64_t)capacity ? capacity : (size_t)remaining + 1;
+}
+
+/* Each chunk fits in the 64 KiB scratch buffer. Reject excess before growing
+ * the result, and clamp its geometric capacity to the caller's byte budget. */
+static bool yv_read_append(yv_string *out, const char *src, size_t n, int64_t max_bytes,
+                           uint32_t line, uint32_t col) {
+    if ((int64_t)n > max_bytes - out->len) return false;
+    int64_t need = out->len + (int64_t)n;
+    yv_grow_capped((void **)&out->ptr, &out->cap, 1, need, max_bytes, line, col);
+    memcpy(out->ptr + out->len, src, n);
+    out->len = need;
+    return true;
+}
 
 static char yv_in_buf[65536];
 static size_t yv_in_pos = 0, yv_in_len = 0;
@@ -1356,12 +1381,12 @@ static bool yv_in_eof = false;
 /* Refills the stdin buffer while the caller holds the input lock; false at end
  * of input. The only nested I/O lock order is input -> output. A system error
  * is reported through `*err`. */
-static bool yv_in_fill(int64_t *err) {
+static bool yv_in_fill(size_t request, int64_t *err) {
     if (yv_in_eof) return false;
     yv_flush(); /* a prompt written before reading must be visible */
 #ifdef _WIN32
     DWORD got = 0;
-    if (!ReadFile(GetStdHandle(STD_INPUT_HANDLE), yv_in_buf, (DWORD)sizeof yv_in_buf, &got, NULL)) {
+    if (!ReadFile(GetStdHandle(STD_INPUT_HANDLE), yv_in_buf, (DWORD)request, &got, NULL)) {
         DWORD e = GetLastError();
         if (e == ERROR_BROKEN_PIPE) {
             yv_in_eof = true;
@@ -1379,7 +1404,7 @@ static bool yv_in_fill(int64_t *err) {
     return true;
 #else
     for (;;) {
-        ssize_t got = read(0, yv_in_buf, sizeof yv_in_buf);
+        ssize_t got = read(0, yv_in_buf, request);
         if (got < 0 && errno == EINTR) continue;
         if (got < 0) {
             *err = errno;
@@ -1403,17 +1428,22 @@ static int yv_utf8_status(const yv_string *s, int64_t *code) {
     return 1;
 }
 
-/* `io.readAll()`: the rest of standard input. */
-static int yv_io_read_all(yv_string *out, int64_t *code, uint32_t line, uint32_t col) {
+/* A failed size check consumes the prefix but leaves the probe and any
+ * previous readLine lookahead buffered for the next stdin operation. */
+static int yv_io_read_all_limited(int64_t max_bytes, yv_string *out, int64_t *code, uint32_t line, uint32_t col) {
+    if (max_bytes < 0) return 4;
     yv_in_lock();
     int64_t err = 0;
     for (;;) {
-        if (yv_in_pos < yv_in_len) {
-            yv_str t = {yv_in_buf + yv_in_pos, yv_in_len - yv_in_pos};
-            yv_string_push(out, t, line, col);
-            yv_in_pos = yv_in_len;
+        int64_t remaining = max_bytes - out->len;
+        if (yv_in_pos == yv_in_len && !yv_in_fill(yv_read_request(remaining, sizeof yv_in_buf), &err)) break;
+        if (!yv_read_append(out, yv_in_buf + yv_in_pos, yv_in_len - yv_in_pos, max_bytes, line, col)) {
+            yv_in_pos += (size_t)remaining;
+            yv_in_unlock();
+            yv_string_drop(out);
+            return 3;
         }
-        if (!yv_in_fill(&err)) break;
+        yv_in_pos = yv_in_len;
     }
     yv_in_unlock();
     if (err != 0) {
@@ -1423,13 +1453,17 @@ static int yv_io_read_all(yv_string *out, int64_t *code, uint32_t line, uint32_t
     return yv_utf8_status(out, code);
 }
 
+static int yv_io_read_all(yv_string *out, int64_t *code, uint32_t line, uint32_t col) {
+    return yv_io_read_all_limited(INT64_MAX, out, code, line, col);
+}
+
 /* `io.readLine()`: the next line without its `\n` (or `\r\n`); `*has` is false at the end. */
 static int yv_io_read_line(yv_string *out, bool *has, int64_t *code, uint32_t line, uint32_t col) {
     yv_in_lock();
     int64_t err = 0;
     *has = false;
     for (;;) {
-        if (yv_in_pos == yv_in_len && !yv_in_fill(&err)) break;
+        if (yv_in_pos == yv_in_len && !yv_in_fill(sizeof yv_in_buf, &err)) break;
         char *start = yv_in_buf + yv_in_pos;
         char *nl = (char *)memchr(start, '\n', yv_in_len - yv_in_pos);
         size_t n = nl ? (size_t)(nl - start) : yv_in_len - yv_in_pos;
@@ -1473,8 +1507,11 @@ static wchar_t *yv_wide(const char *s) {
 }
 #endif
 
-/* Binary file contents. Text and byte readers share the same I/O path. */
-static int yv_fs_read_buffer(yv_str path, yv_string *out, int64_t *code, uint32_t line, uint32_t col) {
+/* Binary file contents. Reject invalid limits before even inspecting the path.
+ * Short reads are not EOF: only a zero-byte read completes the input. */
+static int yv_fs_read_buffer(yv_str path, int64_t max_bytes, yv_string *out, int64_t *code,
+                             uint32_t line, uint32_t col) {
+    if (max_bytes < 0) return 5;
     char *p = yv_path_copy(path, line, col);
     if (p == NULL) return 3;
     char buf[65536];
@@ -1483,63 +1520,78 @@ static int yv_fs_read_buffer(yv_str path, yv_string *out, int64_t *code, uint32_
     free(p);
     if (w == NULL) return 3;
     HANDLE h = CreateFileW(w, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+    DWORD open_error = h == INVALID_HANDLE_VALUE ? GetLastError() : 0;
     free(w);
     if (h == INVALID_HANDLE_VALUE) {
-        *code = (int64_t)GetLastError();
+        *code = (int64_t)open_error;
         return 2;
     }
-    for (;;) {
-        DWORD got = 0;
-        if (!ReadFile(h, buf, (DWORD)sizeof buf, &got, NULL)) {
-            *code = (int64_t)GetLastError();
-            CloseHandle(h);
-            return 2;
-        }
-        if (got == 0) break;
-        yv_str t = {buf, got};
-        yv_string_push(out, t, line, col);
-    }
-    CloseHandle(h);
 #else
     int fd;
     do fd = open(p, O_RDONLY);
     while (fd < 0 && errno == EINTR);
+    int open_error = fd < 0 ? errno : 0;
     free(p);
     if (fd < 0) {
-        *code = errno;
+        *code = open_error;
         return 2;
     }
+#endif
+    int status = 0;
     for (;;) {
-        ssize_t got = read(fd, buf, sizeof buf);
+        size_t request = yv_read_request(max_bytes - out->len, sizeof buf);
+#ifdef _WIN32
+        DWORD got = 0;
+        if (!ReadFile(h, buf, (DWORD)request, &got, NULL)) {
+            *code = (int64_t)GetLastError();
+            status = 2;
+            break;
+        }
+#else
+        ssize_t got = read(fd, buf, request);
         if (got < 0 && errno == EINTR) continue;
         if (got < 0) {
             *code = errno;
-            close(fd);
-            return 2;
+            status = 2;
+            break;
         }
+#endif
         if (got == 0) break;
-        yv_str t = {buf, (size_t)got};
-        yv_string_push(out, t, line, col);
+        if (!yv_read_append(out, buf, (size_t)got, max_bytes, line, col)) {
+            status = 4;
+            break;
+        }
     }
+#ifdef _WIN32
+    CloseHandle(h);
+#else
     close(fd);
 #endif
+    if (status) yv_string_drop(out);
+    return status;
+}
+
+static int yv_fs_read_text_limited(yv_str path, int64_t max_bytes, yv_string *out, int64_t *code,
+                                   uint32_t line, uint32_t col) {
+    int status = yv_fs_read_buffer(path, max_bytes, out, code, line, col);
+    return status ? status : yv_utf8_status(out, code);
+}
+
+static int yv_fs_read_bytes_limited(yv_str path, int64_t max_bytes, yv_vec *out, int64_t *code,
+                                    uint32_t line, uint32_t col) {
+    yv_string buffer = {0};
+    int status = yv_fs_read_buffer(path, max_bytes, &buffer, code, line, col);
+    if (status) return status;
+    *out = (yv_vec){buffer.ptr, buffer.len, buffer.cap};
     return 0;
 }
 
 static int yv_fs_read_text(yv_str path, yv_string *out, int64_t *code, uint32_t line, uint32_t col) {
-    int status = yv_fs_read_buffer(path, out, code, line, col);
-    return status ? status : yv_utf8_status(out, code);
+    return yv_fs_read_text_limited(path, INT64_MAX, out, code, line, col);
 }
 
 static int yv_fs_read_bytes(yv_str path, yv_vec *out, int64_t *code, uint32_t line, uint32_t col) {
-    yv_string buffer = {0};
-    int status = yv_fs_read_buffer(path, &buffer, code, line, col);
-    if (status) {
-        yv_string_drop(&buffer);
-        return status;
-    }
-    *out = (yv_vec){buffer.ptr, buffer.len, buffer.cap};
-    return 0;
+    return yv_fs_read_bytes_limited(path, INT64_MAX, out, code, line, col);
 }
 
 /* Shared writer: exclusive creation is a single OS operation, never an existence check
