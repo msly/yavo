@@ -1,0 +1,14 @@
+use std/{io, time}
+
+fn main() {
+    let text = io.readAllLimited(1048576) catch _ { panic("cannot read test input") }
+    for row in text.lines() {
+        if let ms = row.parseInt() {
+            let pair: (int, int) = time.splitUnixMillis(ms)
+            let seconds = pair.0
+            let remainder = pair.1
+            if remainder < 0 || remainder >= 1000 { panic("bad remainder") }
+            println("${seconds} ${remainder}")
+        } else { panic("invalid integer") }
+    }
+}
