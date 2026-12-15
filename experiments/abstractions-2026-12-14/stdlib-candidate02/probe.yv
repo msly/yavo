@@ -1,0 +1,25 @@
+use std/{convert, fmt, math, random, sync, time}
+
+// Public names must compose in one file; the channel stores owned values.
+fn main() {
+    let ch = Channel[String]{cap: 4}
+    var state = 1
+    for _ in 0..4 {
+        state = random.next(state) ?? return
+        ch.send(fmt.hex(-state)) catch _ { panic("unexpected close") }
+    }
+    ch.close()
+    let first = sync.recvBatch[String](ch, 1)
+    let rest = sync.recvBatch[String](ch, 10)
+    let end = sync.recvBatch[String](ch, 4)
+    if first.len() != 1 || rest.len() != 3 || end.len() != 0 { panic("batch boundary") }
+    let firstValue = convert.parseHex(first[0]) ?? return
+    println("${firstValue}")
+    for i in 0..rest.len() {
+        let stamp = convert.parseHex(rest[i]) ?? return
+        let parts = time.splitUnixMillis(stamp)
+        let divisor = math.gcd(parts.1, 108) ?? return
+        println("${stamp}|${parts.0}|${parts.1}|${divisor}")
+    }
+    if let v = convert.parseHex("8000000000000000") { panic("overflow: ${v}") }
+}

@@ -165,6 +165,8 @@ fn main() {
 
 `use std/sync` 引入 Mutex/Channel；共享可变状态用 `Arc[Mutex[T]]`（T: Send），`with g = m.lock()` 内修改。Rc 永远不能跨线程；Arc[T] 要求 Send＋Sync。channel 只传拥有且不携带借用的 Send 值；锁守卫和从它借出的值不能逃出持锁块。
 
+`sync.recvBatch[T](ch, limit)` 借用已有 `Channel[T]`，至多接收 `limit` 个拥有值。它可能阻塞，直到收满或通道关闭且排空；`limit <= 0` 立即返回空向量，不接收。
+
 ## 5. 诊断、修复与验收
 
 先运行 `yavo check main.yv --json`，按首个硬错误定位文件和位置，修复后重新检查。只检查通过，不能证明所有输入下结果正确。至少用正常输入、空输入、非法输入分别测试退出码、标准输出和标准错误。需要断言时用 `assert(condition)` 或 `assert(condition, "message")`。

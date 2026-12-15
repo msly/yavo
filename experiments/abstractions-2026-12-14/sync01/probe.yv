@@ -1,0 +1,112 @@
+use std/sync
+
+fn boundaries() {
+    // No sender: any speculative receive on the empty, open channel blocks.
+    let ch = Channel[int]{cap: 3}
+    assert(sync.recvBatch[int](ch, 0).len() == 0)
+    assert(sync.recvBatch[int](ch, -9223372036854775807 - 1).len() == 0)
+    for i in 0..3 { ch.send(i) catch _ { panic("early close") } }
+    assert(sync.recvBatch[int](ch, -1).len() == 0)
+    let first = sync.recvBatch[int](ch, 2)
+    assert(first.len() == 2 && first[0] == 0 && first[1] == 1)
+    // This must return while still open, without waiting for an extra item.
+    let last = sync.recvBatch[int](ch, 1)
+    assert(last.len() == 1 && last[0] == 2)
+    ch.send(7) catch _ { panic("batch closed its input") }
+    ch.close()
+    let partial = sync.recvBatch[int](ch, 9223372036854775807)
+    assert(partial.len() == 1 && partial[0] == 7)
+    assert(sync.recvBatch[int](ch, 1).len() == 0)
+    // Existing builtins remain available with the source module.
+    let m = Mutex([1])
+    with g = m.lock() { g.push(2) }
+    with g = m.lock() { assert(g.len() == 2) }
+    println("bounds ok")
+}
+
+fn sendWords(ch: Channel[String], n: int) {
+    for i in 0..n {
+        ch.send(format("word-${i}")) catch _ { panic("early close") }
+    }
+    ch.close()
+}
+
+fn words() {
+    let ch = Channel[String]{cap: 1}
+    var next = 0
+    var batches = 0
+    scope {
+        let _writer = spawn sendWords(ch, 4099)
+        while true {
+            let values = sync.recvBatch[String](ch, 32)
+            if values.len() == 0 { break }
+            if batches < 128 { assert(values.len() == 32) } else { assert(values.len() == 3) }
+            for word in values {
+                assert(word == format("word-${next}"))
+                next += 1
+            }
+            batches += 1
+        }
+    }
+    println("words ${next} ${batches}")
+}
+
+fn produce(ch: Channel[int], start: int) {
+    for i in 0..2048 {
+        ch.send(start + i) catch _ { panic("early close") }
+    }
+}
+
+fn concurrent() {
+    let ch = Channel[int]{cap: 3}
+    var seen = Set[int]{}
+    var left = 0
+    var right = 2048
+    scope {
+        let _a = spawn produce(ch, 0)
+        let _b = spawn produce(ch, 2048)
+        for _i in 0..256 {
+            let values = sync.recvBatch[int](ch, 16)
+            assert(values.len() == 16)
+            for x in values {
+                if x < 2048 {
+                    assert(x == left)
+                    left += 1
+                } else {
+                    assert(x == right)
+                    right += 1
+                }
+                seen.add(x)
+            }
+        }
+    }
+    ch.close()
+    assert(ch.recv().isNone())
+    println("producers ${seen.len()} ${left} ${right}")
+}
+
+fn fromLocal() -> Vec[Vec[String]] {
+    let ch = Channel[Vec[String]]{cap: 2}
+    ch.send(["first".toString()]) catch _ { panic("early close") }
+    ch.send(["discard".toString()]) catch _ { panic("early close") }
+    return sync.recvBatch[Vec[String]](ch, 1)
+}
+
+fn payloads() {
+    let batch = fromLocal()
+    assert(batch.len() == 1 && batch[0][0] == "first")
+    let ch = Channel[?int]{cap: 2}
+    ch.send(none) catch _ { panic("early close") }
+    ch.send(some(7)) catch _ { panic("early close") }
+    ch.close()
+    let values = sync.recvBatch[?int](ch, 5)
+    assert(values.len() == 2 && values[0].isNone() && (values[1] ?? -1) == 7)
+    println("owned and optional ok")
+}
+
+fn main() {
+    boundaries()
+    payloads()
+    words()
+    concurrent()
+}

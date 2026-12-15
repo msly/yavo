@@ -6,7 +6,7 @@ import re
 
 ROOT = Path(__file__).resolve().parents[2]
 DESTINATION = ROOT / "selfhost/std_source.yv"
-MODULES = ("iter", "collections", "path", "strings", "fmt", "math", "time", "random", "convert")
+MODULES = ("iter", "collections", "path", "strings", "fmt", "math", "time", "random", "convert", "sync")
 
 
 def render():
@@ -27,6 +27,14 @@ def render():
         raise ValueError("missing public math functions")
     names = " || ".join(f'name == "{name}"' for name in functions)
     lines += ['pub fn mathFunction(name: str) -> bool {', f'    return {names}', '}', '']
+    # std/sync reuses the legacy builtin types without loading an extra source
+    # file for builtin-only users. Its source API has a generated member index.
+    sync = (ROOT / "std/sync.yv").read_text(encoding="utf-8")
+    functions = re.findall(r"^pub fn ([A-Za-z_][A-Za-z_0-9]*)\b", sync, re.MULTILINE)
+    if not functions:
+        raise ValueError("missing public sync functions")
+    names = " || ".join(f'name == "{name}"' for name in functions)
+    lines += ['pub fn syncFunction(name: str) -> bool {', f'    return {names}', '}', '']
     return "\n".join(lines).encode("utf-8")
 
 
