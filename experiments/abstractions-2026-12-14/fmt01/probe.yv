@@ -1,0 +1,20 @@
+use std/{fmt, io}
+
+// The returned String can be stored, moved and changed independently.
+fn checkOwners() {
+    var first: String = fmt.hex(-255)
+    let second = fmt.hex(-255)
+    first.push("!")
+    let moved = second
+    if first != "-ff!" || moved != "-ff" { panic("bad hex owner") }
+}
+
+fn main() {
+    checkOwners()
+    let text = io.readAllLimited(1048576) catch _ { panic("cannot read test input") }
+    for row in text.lines() {
+        if let value = row.parseInt() {
+            println(fmt.hex(value))
+        } else { panic("invalid integer") }
+    }
+}
