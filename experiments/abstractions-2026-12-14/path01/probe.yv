@@ -1,0 +1,22 @@
+use std/{io, path}
+
+// Copying is optional. The source can change after the last use of its view.
+fn checkOwner() {
+    var owner = "dir/name.yv".toString()
+    let file = path.baseName(owner)
+    let saved = file.toString()
+    owner.push("/child")
+    if saved != "name.yv" || path.baseName(owner) != "child" {
+        panic("wrong path after mutation")
+    }
+}
+
+fn main() {
+    checkOwner()
+    let rows = io.readAllLimited(1048576) catch _ { panic("cannot read paths") }
+    for row in rows.lines() {
+        println(path.baseName(row))
+        println(path.parent(row))
+        println(path.extension(row))
+    }
+}
