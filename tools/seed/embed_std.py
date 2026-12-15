@@ -6,7 +6,7 @@ import re
 
 ROOT = Path(__file__).resolve().parents[2]
 DESTINATION = ROOT / "selfhost/std_source.yv"
-MODULES = ("iter", "collections", "path", "strings", "fmt", "math")
+MODULES = ("iter", "collections", "path", "strings", "fmt", "math", "time", "random")
 
 
 def render():

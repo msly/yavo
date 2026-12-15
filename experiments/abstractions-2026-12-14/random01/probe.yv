@@ -1,0 +1,28 @@
+use std/{io, random}
+
+// Every call consumes only an explicit value. Repeating a seed must replay
+// the same stream, regardless of the other streams run between calls.
+fn stream(seed: int) {
+    var state = seed
+    for i in 0..4096 {
+        let value = random.next(state) ?? -1
+        if value < 1 || value >= 2147483647 { panic("invalid output state") }
+        println(value)
+        state = value
+    }
+}
+
+fn main() {
+    let text = io.readAllLimited(1048576) catch _ { panic("cannot read test input") }
+    for row in text.lines() {
+        let state = row.parseInt() ?? return
+        let value: ?int = random.next(state)
+        if let n = value {
+            println(n)
+        } else { println("none") }
+    }
+    stream(1)
+    stream(42)
+    stream(2147483646)
+    stream(1)
+}

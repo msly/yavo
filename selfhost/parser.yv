@@ -1763,7 +1763,7 @@ pub fn parseFile(s: inout State, ts: Vec[Token]) {
     s.files[s.file].importsCollections = s.importsCollections
     s.files[s.file].importsMath = s.mathAlias >= 0
     // Builtin-only users retain their old module graph and emitted C.
-    // Inspect parsed calls, not raw tokens, so (math).member() works too.
+    // Inspect parsed method calls rather than raw tokens.
     if s.mathAlias >= 0 {
         for index in firstExpr..s.expressions.len() {
             let call = s.expressions[index]

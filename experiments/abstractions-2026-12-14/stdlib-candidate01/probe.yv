@@ -1,0 +1,17 @@
+use std/{math, random, time}
+
+// One consumer must see the source-backed and builtin math APIs together.
+fn main() {
+    if math.sqrt(81) != 9.0 || math.floor(math.pi) != 3.0 { panic("legacy math") }
+    var state = 1
+    for i in 0..4 {
+        state = random.next(state) ?? return
+        var stamp = state
+        if i % 2 == 0 { stamp = -state }
+        let parts = time.splitUnixMillis(stamp)
+        let divisor = math.gcd(parts.1, 108) ?? return
+        println("${state}|${parts.0}|${parts.1}|${divisor}")
+    }
+    if let value = random.next(0) { panic("invalid state: ${value}") }
+    if let value = math.gcd(-1, 0) { panic("invalid gcd: ${value}") }
+}
