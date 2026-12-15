@@ -94,7 +94,7 @@ def diagnostics(yavo, work):
 
     reject("collision", "use std/path\nuse path\nfn main() {}", "E0011")
     reject("reverse", "use path\nuse std/path\nfn main() {}", "E0011", 1)
-    reject("privateHelper", 'use std/path\nfn main() { println(path.trimSlashes("x")) }', "E0010")
+    reject("privateHelper", 'use std/path\nfn main() { println(path.trimSlashes("x", 1)) }', "E0010")
     reject("wrongType", "use std/path\nfn main() { println(path.parent(1)) }", "E0001")
     reject("escape", """use std/path
 fn bad() -> str of static {
