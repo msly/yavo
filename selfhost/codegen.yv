@@ -3670,6 +3670,11 @@ fn methodValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regist
     let userModule = moduleOf(g, reg, ts, receiver)
     if userModule >= 0 {
         let index = functionIn(p, ts, userModule, e.token)
+        // A mixed standard module falls back to its original builtin API.
+        // A same-named project module never receives those builtins.
+        if index < 0 && standardModule(g, p, ts, receiver) == 6 {
+            return mathCall(&g, p, ts, &reg, e)
+        }
         if index < 0 || !p.functions[index].public {
             lexer.fail(ts, e.token, "E0010", support.join5("module '", ts[receiver.token].text, "' has no exported function '", name, "'"))
         }

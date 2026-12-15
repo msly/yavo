@@ -1,0 +1,13 @@
+// Euclid's algorithm over nonnegative integers. Keep the result representable
+// even at the signed limits by declining negative operands before arithmetic.
+pub fn gcd(a: int, b: int) -> ?int {
+    if a < 0 || b < 0 { return none }
+    var x = a
+    var y = b
+    while y != 0 {
+        let rem = x % y
+        x = y
+        y = rem
+    }
+    return x
+}

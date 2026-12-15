@@ -2,10 +2,11 @@
 from pathlib import Path
 import argparse
 import json
+import re
 
 ROOT = Path(__file__).resolve().parents[2]
 DESTINATION = ROOT / "selfhost/std_source.yv"
-MODULES = ("iter", "collections", "path", "strings", "fmt")
+MODULES = ("iter", "collections", "path", "strings", "fmt", "math")
 
 
 def render():
@@ -18,6 +19,14 @@ def render():
     known = " || ".join(f'name == "{name}"' for name in MODULES)
     lines += ['    panic("unknown embedded standard module")', '}', '',
               'pub fn contains(name: str) -> bool {', f'    return {known}', '}', '']
+    # std/math shares a namespace with legacy builtins. Generate its lazy
+    # source-member index directly from column-zero public declarations.
+    math = (ROOT / "std/math.yv").read_text(encoding="utf-8")
+    functions = re.findall(r"^pub fn ([A-Za-z_][A-Za-z_0-9]*)\b", math, re.MULTILINE)
+    if not functions:
+        raise ValueError("missing public math functions")
+    names = " || ".join(f'name == "{name}"' for name in functions)
+    lines += ['pub fn mathFunction(name: str) -> bool {', f'    return {names}', '}', '']
     return "\n".join(lines).encode("utf-8")
 
 
