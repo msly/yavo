@@ -49,11 +49,6 @@ fn inspect(ids: []int, applied: int) -> int {
 }
 
 fn manifest(text: str, applied: int) -> int {
-    // The full file has already been read; this limits subsequent parsing only.
-    if text.len() > 1048576 {
-        eprintln("manifest exceeds 1048576 bytes")
-        return 2
-    }
     var ids: Vec[int] = []
     for i, row in text.lines() {
         if let id = record(row) {
@@ -78,8 +73,12 @@ fn execute() -> int {
         eprintln("invalid applied migration ID")
         return 2
     }
-    match fs.readText(args[1]) {
+    match fs.readTextLimited(args[1], 1048576) {
         ok(text) => { return manifest(text, applied) }
+        err(.TooLarge) => {
+            eprintln("manifest exceeds 1048576 bytes")
+            return 2
+        }
         err(.Utf8(offset)) => eprintln("invalid UTF-8 at byte ${offset}")
         err(_) => eprintln("cannot read migration manifest")
     }

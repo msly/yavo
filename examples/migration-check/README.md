@@ -29,8 +29,8 @@ Exit codes and error order:
   the watermark; this does not verify the history of an actual database.
 * **2**: bad arguments (checked before opening the file), size above 1 MiB,
   or malformed row. Row numbers are one-based.
-* **3**: read failure or invalid UTF-8 (zero-based byte offset). The entire
-  file is read and decoded before the size and grammar checks.
+* **3**: read failure or invalid UTF-8 within the size limit (zero-based byte
+  offset). UTF-8 validation precedes row parsing.
 * **1**: valid rows but a decreasing pair, or an adjacent duplicate. The
   first decrease takes precedence, even if a duplicate appeared earlier.
 
@@ -39,16 +39,16 @@ only then is `collections.firstAdjacentDuplicate` sufficient to find a
 repeated ID. `iter.firstWhere` captures the read-only watermark. All three
 operate on the same ID buffer.
 
-## I/O limit exposed by this example
+## Bounded input
 
-`fs.readText` allocates the whole file **before** the 1 MiB guard. The guard
-limits subsequent parsing, not memory usage during input. `lines()` also
-creates a vector of line views, and this example stores numeric IDs. Use
-small, trusted manifests. The next useful filesystem operation would be a
-bounded read that stops at the first excess byte and reports a distinct size
-error, without silently truncating the input. Its contract would need to cover
-short reads, split UTF-8 sequences, EOF and error precedence. This example
-does not provide that API or claim constant-space streaming.
+`fs.readTextLimited(args[1], 1048576)` accepts exactly 1 MiB at EOF. The first
+extra byte returns `.TooLarge`: the CLI prints `manifest exceeds 1048576 bytes`
+to stderr and exits 2 without parsing or printing a partial result. The limit
+counts bytes, not characters. It takes precedence over invalid UTF-8, even if
+the invalid byte occurs at the start of an oversized file.
+
+The limit bounds input, not total process memory: `lines()` creates line views
+and the CLI stores numeric IDs. This is not a constant-space streaming parser.
 
 ## Repeatable gate
 
@@ -58,9 +58,10 @@ python3 -B examples/migration-check/check.py /path/to/yavo
 python3 -B examples/migration-check/check.py /path/to/yavo --sanitize-cc gcc
 ```
 
-The gate builds Debug and Release and checks 38 cases per executable, including
+The gate builds Debug and Release and checks 43 cases per executable, including
 an absent file, a non-ASCII path containing spaces, numeric overflow, malformed
-suffixes after earlier order errors, both sides of the size limit, and valid
-and truncated UTF-8 crossing a 64 KiB boundary. It checks exact exit status,
-stdout, stderr and unchanged input bytes. On Windows only, stdout/stderr CRLFs
-are normalized to LF for comparison.
+suffixes after earlier order errors, multibyte characters at the 1 MiB limit,
+size versus UTF-8 error precedence, and valid and truncated UTF-8 crossing a
+64 KiB boundary. It checks exact exit status, stdout, stderr and unchanged
+input bytes. On Windows only, stdout/stderr CRLFs are normalized to LF for
+comparison.

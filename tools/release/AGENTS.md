@@ -72,6 +72,8 @@ fn main() {
 
 - `use std/{fs, io, os}` 后，`let args = os.args()` 的下标 0 是程序名。先检查 `args.len()`，第一个用户参数才是 `args[1]`。需要保存时用 `args[1].toString()`。
 - `let text = fs.readText(path) catch _ { return }` 读文本。`fs.writeNewText(path, text)` 只创建新文件；`fs.writeText(path, text)` 可以替换已有内容。两种写入都要处理错误。`io.readLine()` 也可能失败，处理错误后还要区分读到一行和 EOF（`none`）。
+- **限长读取（实验版）**：`use std/{fs, io}` 后，用 `fs.readTextLimited(path, 1048576)` 读最多 1 MiB 的 UTF-8 文件、`fs.readBytesLimited(path, 1048576)` 读原始字节、`io.readAllLimited(1048576)` 读 UTF-8 标准输入。上限按字节计，恰好到上限且已到 EOF 可成功；上限为 0 时只接受空输入。
+- 文件读取的错误类型是 `fs.ReadError`，标准输入是 `io.ReadError`。用 `match` 区分 `err(.TooLarge)`（超限，不返回截断内容）和 `err(.InvalidLimit)`（负上限）。文本超限优先于 `err(.Utf8(offset))`；后者的偏移从 0 开始。另用 `err(_)` 处理其余错误。
 - **计数**：`var counts: Map[String, int] = [:]`。每读到一个 `str` 类型的 `word`，调用 `counts.update(word.toString(), 0, (n) => n + 1)`；缺失时先取 0 再加 1。查询用 `counts.getCopy("key") ?? 0`；遍历用 `for key, count in counts { println("${key} ${count}") }`。
 - **自定义错误**：声明 `enum Issue { Bad }`。函数 `fn parse(s: str) -> int ! Issue` 中，先写 `let n = s.parseInt() ?? return err(.Bad)`，下一行 `return n`。调用者可用 `let fallback = parse("x") catch _ => 0`，或者在同类错误返回函数中用 `let n = try parse(s)`。
 - `use std/collections` 提供 `Deque[int]{}`（`pushBack`、`popFront` 等）和 `Heap[int].by((a, b) => a < b)`（`push`、`pop`）。`pop` 类操作可能返回 `none`。闭包只用于支持它的调用，如 `sortBy`、`update`、`Heap.by`；不要假定任意函数都能接收闭包。

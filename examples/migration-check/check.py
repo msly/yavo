@@ -36,8 +36,18 @@ def cases():
         yield data, applied, 0, f"migrations=3 next={pending}\n".encode(), b""
     yield b"", "0", 0, b"migrations=0 next=none\n", b""
     yield f"{MAX_ID}\tlast\n".encode(), "0", 0, f"migrations=1 next={MAX_ID}\n".encode(), b""
-    yield b"1\t" + b"x" * (LIMIT - 2), "0", 0, b"migrations=1 next=1\n", b""
-    yield b"1\t" + b"x" * (LIMIT - 1), "0", 2, b"", b"manifest exceeds 1048576 bytes\n"
+    # A valid prefix is not a successful read: even one extra byte must fail.
+    exact = b"1\t" + b"x" * (LIMIT - 2)
+    too_large = b"manifest exceeds 1048576 bytes\n"
+    snow = "雪".encode()
+    yield exact, "0", 0, b"migrations=1 next=1\n", b""
+    yield exact + b"x", "0", 2, b"", too_large
+    yield exact[:-3] + snow, "0", 0, b"migrations=1 next=1\n", b""
+    yield exact[:-2] + snow, "0", 2, b"", too_large
+    yield exact[:-2] + snow[:2], "0", 3, b"", f"invalid UTF-8 at byte {LIMIT - 2}\n".encode()
+    # Oversize takes precedence over invalid UTF-8 in either the prefix or the excess.
+    yield b"\xff" + exact, "0", 2, b"", too_large
+    yield exact + b"\xff", "0", 2, b"", too_large
     yield b"1\ta\n003\tb\n3\tc\n4\td\n4\te\n", "0", 1, b"", b"duplicate migration 3\n"
     yield b"4\ta\n4\tb\n3\tc\n", "0", 1, b"", b"line 3: migration 3 follows 4 out of order\n"
     yield b"9\ta\n1\tb\n9\tc\n", "9", 1, b"", b"line 2: migration 1 follows 9 out of order\n"
