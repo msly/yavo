@@ -1,0 +1,35 @@
+// Parse a signed hexadecimal integer. The whole input must match
+// -?[0-9a-fA-F]+ and fit in int. Leading zeroes are allowed.
+pub fn parseHex(text: str) -> ?int {
+    let negative = text.startsWith("-")
+    var i = 0
+    var limit = -9223372036854775807
+    if negative {
+        i = 1
+        limit = -9223372036854775808
+    }
+    if i == text.len() { return none }
+
+    // Accumulate nonpositively so INT_MIN is representable. Guard the
+    // multiplication and the subsequent subtraction before doing either.
+    let cutoff = limit / 16
+    var value = 0
+    while i < text.len() {
+        let c = text[i]
+        var digit = 0
+        if c >= '0' && c <= '9' {
+            digit = int(c) - int('0')
+        } else if c >= 'a' && c <= 'f' {
+            digit = int(c) - int('a') + 10
+        } else if c >= 'A' && c <= 'F' {
+            digit = int(c) - int('A') + 10
+        } else { return none }
+        if value < cutoff { return none }
+        let scaled = value * 16
+        if scaled < limit + digit { return none }
+        value = scaled - digit
+        i += 1
+    }
+    if negative { return value }
+    return -value
+}

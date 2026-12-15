@@ -83,6 +83,7 @@ fn main() {
 - **整数最大公约数（实验版）**：`use std/math` 后，`math.gcd(48, 18)` 返回 `some(6)`，两个 0 返回 `some(0)`，任一参数为负则返回 `none`。原有浮点数学函数不变。
 - **拆分 Unix 毫秒（实验版）**：`use std/time` 后，`time.splitUnixMillis(-1)` 返回 `(-1, 999)`；秒向下取整，余毫秒始终是 0 到 999。它不读时钟，也不做时区或日历转换。
 - **可复现整数序列（实验版）**：`use std/random` 后用 `random.next(state)`，把结果当下一次的状态。初始状态必须在 1 到 2147483646；超出返回 `none`。序列可预测，不用于密码学。
+- **解析有符号十六进制（实验版）**：`use std/convert` 后，`convert.parseHex("-FF")` 返回 `some(-255)`。拒绝溢出、`0x`、空白和 `+`；无效输入返回 `none`，不分配。
 - **仅限含 std01 的实验编译器，旧版 RC 不支持**：写 `use std/{iter, collections}`，不需要复制模块。对 `[]int`，`let hit = iter.firstWhere(values, (n) => n > limit) ?? -1` 返回首个匹配的值，无匹配才用备用值。也可传本模块的具名函数 `fn even(n: int) -> bool`。回调同步执行，只允许受支持的只读捕获，不能保存或转发。
 - `var pos = Cursor{}` 后反复调用 `iter.nextAdjacent(values, &pos)`，每次返回相邻两项的借用切片，前进一格，末尾返回 `none`。换输入时新建游标。只需查第一对相同邻项时，直接用 `let pair = collections.firstAdjacentDuplicate(values) ?? return`。两种切片都借用输入，最后一次使用前不要改动输入。
 

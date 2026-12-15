@@ -1,7 +1,7 @@
 name: Yavo experimental standard library
 on:
   push:
-    branches: [experiment/yavo-stdlib-candidate]
+    branches: [experiment/yavo-stdlib-candidate, experiment/yavo-std-convert, experiment/yavo-std-sync, experiment/yavo-stdlib-candidate02]
     paths:
       - .github/workflows/stdlib-experiment.yml
       - compiler/**
@@ -18,6 +18,9 @@ on:
       - experiments/abstractions-2026-12-14/math01/**
       - experiments/abstractions-2026-12-14/random01/**
       - experiments/abstractions-2026-12-14/stdlib-candidate01/**
+      - experiments/abstractions-2026-12-14/convert01/**
+      - experiments/abstractions-2026-12-14/sync01/**
+      - experiments/abstractions-2026-12-14/stdlib-candidate02/**
 permissions:
   contents: read
 concurrency:
@@ -125,6 +128,24 @@ jobs:
           YAVO_HOME: ${{ runner.temp }}/yavo-home
           YAVO_CACHE_DIR: ${{ runner.temp }}/yavo-stdlib-cache
         run: ${{ matrix.python }} -B experiments/abstractions-2026-12-14/stdlib-candidate01/check.py build/seed/yavo${{ runner.os == 'Windows' && '.exe' || '' }} ${{ runner.os == 'Linux' && '--sanitize-cc gcc' || '' }}
+      - name: Qualify hexadecimal conversion, bounds and errors
+        if: github.ref == 'refs/heads/experiment/yavo-std-convert' || github.ref == 'refs/heads/experiment/yavo-stdlib-candidate02'
+        env:
+          YAVO_HOME: ${{ runner.temp }}/yavo-home
+          YAVO_CACHE_DIR: ${{ runner.temp }}/yavo-stdlib-cache
+        run: ${{ matrix.python }} -B experiments/abstractions-2026-12-14/convert01/check.py build/seed/yavo${{ runner.os == 'Windows' && '.exe' || '' }} ${{ runner.os == 'Linux' && '--sanitize-cc gcc' || '' }}
+      - name: Qualify scoped synchronization and rejection cases
+        if: github.ref == 'refs/heads/experiment/yavo-std-sync' || github.ref == 'refs/heads/experiment/yavo-stdlib-candidate02'
+        env:
+          YAVO_HOME: ${{ runner.temp }}/yavo-home
+          YAVO_CACHE_DIR: ${{ runner.temp }}/yavo-stdlib-cache
+        run: ${{ matrix.python }} -B experiments/abstractions-2026-12-14/sync01/check.py build/seed/yavo${{ runner.os == 'Windows' && '.exe' || '' }} ${{ runner.os == 'Linux' && '--sanitize-cc gcc' || '' }}
+      - name: Qualify the convert and sync joint consumer
+        if: github.ref == 'refs/heads/experiment/yavo-stdlib-candidate02'
+        env:
+          YAVO_HOME: ${{ runner.temp }}/yavo-home
+          YAVO_CACHE_DIR: ${{ runner.temp }}/yavo-stdlib-cache
+        run: ${{ matrix.python }} -B experiments/abstractions-2026-12-14/stdlib-candidate02/check.py build/seed/yavo${{ runner.os == 'Windows' && '.exe' || '' }} ${{ runner.os == 'Linux' && '--sanitize-cc gcc' || '' }}
       - name: Check frozen source corpus
         env:
           YAVO_HOME: ${{ runner.temp }}/yavo-home

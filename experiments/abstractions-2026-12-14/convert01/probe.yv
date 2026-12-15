@@ -1,0 +1,20 @@
+use std/{convert, fmt, io}
+
+fn main() {
+    // The returned integer does not retain a borrow of its input.
+    var text = "-fF".toString()
+    let saved: ?int = convert.parseHex(text)
+    text.push("0")
+    let n = saved ?? return
+    if n != -255 || text != "-fF0" { panic("unexpected retained input") }
+    if let _invalid = convert.parseHex("1\n") { panic("accepted newline") }
+    let input = io.readAllLimited(1048576) catch _ { panic("cannot read test input") }
+    for line in input.lines() {
+        if let value = convert.parseHex(line) {
+            let canonical = fmt.hex(value)
+            let again = convert.parseHex(canonical) ?? return
+            if again != value { panic("round trip mismatch") }
+            println(value)
+        } else { println("none") }
+    }
+}
