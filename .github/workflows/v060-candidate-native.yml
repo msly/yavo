@@ -40,11 +40,38 @@ jobs:
       - name: Check publication boundaries and negative controls
         run: ${{ matrix.python }} -B tools/release/test_release.py
       - name: Build from committed seed, install and run on this host
+        if: runner.os != 'Windows'
         shell: bash
         env:
           NATIVE_HOST: ${{ matrix.host }}
           YAVO_HOME: ${{ runner.temp }}/yavo-release-seed
         run: ${{ matrix.python }} -B -c 'import os,sys; sys.path.insert(0,"tools/release"); import pipeline as p; s="985e28dcf6b1dc53277de95e7d7e3cdd9abdba2d"; assert p.pkg.source_revision("") == s; p.native(os.environ["NATIVE_HOST"],"snapshot-"+s[:12],"",s)'
+      - name: Build, install and run in native Windows PowerShell
+        if: runner.os == 'Windows'
+        shell: pwsh
+        env:
+          NATIVE_HOST: ${{ matrix.host }}
+          YAVO_HOME: ${{ runner.temp }}/yavo-release-seed
+        run: |
+          $native = Join-Path $env:WINDIR 'System32'
+          $expected = Join-Path $native 'tar.exe'
+          if (-not (Test-Path -LiteralPath $expected)) { throw "System tar.exe is unavailable: $expected" }
+          $env:Path = "$native;$env:Path"
+          $tar = (Get-Command tar.exe -CommandType Application | Select-Object -First 1).Source
+          if ($tar -ne $expected) { throw "Unexpected tar.exe: $tar" }
+          Write-Host "Native smoke inherits tar.exe: $tar"
+          & $tar --version
+          if ($LASTEXITCODE -ne 0) { throw 'System tar version check failed' }
+          @'
+          import os, shutil, sys
+          assert os.path.normcase(shutil.which("tar.exe")) == os.path.normcase(os.path.join(os.environ["WINDIR"], "System32", "tar.exe"))
+          sys.path.insert(0, "tools/release")
+          import pipeline as p
+          sha = "985e28dcf6b1dc53277de95e7d7e3cdd9abdba2d"
+          assert p.pkg.source_revision("") == sha
+          p.native(os.environ["NATIVE_HOST"], "snapshot-" + sha[:12], "", sha)
+          '@ | python -B -
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: native-985e28dcf6b1dc53277de95e7d7e3cdd9abdba2d-${{ matrix.host }}
