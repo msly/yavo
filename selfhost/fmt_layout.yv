@@ -1,0 +1,137 @@
+use fmt_lex
+
+// Layout never invents or removes a line break. An atom is copied from its
+// original byte range once, not reconstructed from a decoded token value.
+fn needsOperand(text: str) -> bool {
+    if text == "return" || text == "try" || text == "if" || text == "while" ||
+        text == "in" || text == "match" || text == "inout" || text == "catch" ||
+        text == "let" || text == "var" || text == "for" { return true }
+    let c = text[0]
+    return !((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') ||
+        (c >= '0' && c <= '9') || c == '_' || c == '"' || c == '\'' ||
+        c == ')' || c == ']' || c == '}')
+}
+
+fn unary(text: str) -> bool {
+    return text == "-" || text == "!" || text == "*" || text == "&" ||
+        text == "?" || text == "??"
+}
+
+// A gap before '{' can distinguish a block from a construction: see
+// parser.typeArgumentsAhead and parser.postfix. This is *not* trivia.
+fn compactBrace(left: str, adjacent: bool, importing: bool) -> bool {
+    if importing && left == "/" { return true }
+    return adjacent && (left == "]" || (left[0] >= 'A' && left[0] <= 'Z'))
+}
+
+fn continues(text: str) -> bool {
+    let c = text[0]
+    return c == '=' || c == '+' || c == '-' || c == '*' || c == '/' || c == '%' ||
+        c == '&' || c == '|' || c == '<' || c == '>' || c == '!' || c == '^' || text == "??"
+}
+
+fn space(left: str, right: str, prefix: bool, compact: bool, importing: bool, adjacent: bool, slice: bool) -> bool {
+    if right == "{" { return !compact }
+    if right == "}" { return left != "{" && !compact }
+    if left == "{" { return !compact }
+    if right == "," || right == ":" || right == ")" || right == "]" { return false }
+    if left == "(" || left == "[" { return false }
+    if left == "," || left == ":" { return true }
+    if importing && (left == "/" || right == "/") { return false }
+    // Don't fuse separate prefix operators into && or ??, or turn field
+    // access on a numeric token into a floating point literal.
+    if (left == "&" && right == "&") || (left == "?" && right[0] == '?') {
+        return true
+    }
+    if prefix || left == ".." || right == ".." { return false }
+    if right == "." && left[0] >= '0' && left[0] <= '9' { return !adjacent }
+    if left == "." && right[0] >= '0' && right[0] <= '9' { return !adjacent }
+    if left == "." { return false }
+    if right == "." || right == "(" || right == "[" { return needsOperand(left) }
+    // The element type of []T is written against the closing bracket.
+    if slice && right != "catch" && right != "else" && right != "of" && (right[0] >= 'A' && right[0] <= 'Z' ||
+        right[0] >= 'a' && right[0] <= 'z' || right == "?" || right == "??") {
+        return false
+    }
+    return true
+}
+
+pub fn render(source: str, atoms: Vec[FmtAtom]) -> String ! String {
+    var out = String{}
+    // 'c' is a compact construction/import; '{' is a normal block.
+    var stack: Vec[byte] = []
+    var importing = false
+    var prefix = false
+    var continuation = false
+    var slice = false
+    var previous = -1
+    var end = 0
+    for atom in atoms {
+        if atom.start < end || atom.start >= atom.end || atom.end > source.len() {
+            return err("invalid formatter source range".toString())
+        }
+        let text = source[atom.start..atom.end]
+        var compact = false
+        if atom.tag == 0 && (text == ")" || text == "]" || text == "}") {
+            if stack.len() == 0 { return err("unmatched closing delimiter".toString()) }
+            let top = stack[stack.len() - 1]
+            compact = top == 'c'
+            if (text == ")" && top != '(') || (text == "]" && top != '[') ||
+                (text == "}" && top != '{' && !compact) {
+                return err("mismatched closing delimiter".toString())
+            }
+            let _ = stack.pop()
+        }
+        var pad = 0
+        var nextPrefix = unary(text)
+        var nextSlice = false
+        if atom.tag != 3 {
+            if previous < 0 {
+                pad = stack.len() * 4
+                // An open parenthesis/bracket already contributes one level.
+                if continuation && (stack.len() == 0 || stack[stack.len() - 1] == '{') {
+                    pad += 4
+                }
+            } else {
+                let left = source[previous..end]
+                let adjacent = atom.start == end
+                if text == "{" {
+                    compact = compactBrace(left, adjacent, importing)
+                } else if left == "{" && stack.len() > 0 {
+                    compact = stack[stack.len() - 1] == 'c'
+                }
+                if atom.tag == 2 || space(left, text, prefix, compact, importing, adjacent, slice) {
+                    pad = 1
+                }
+                nextPrefix = nextPrefix && needsOperand(left)
+                nextSlice = left == "[" && text == "]"
+            }
+        }
+        if out.len() + pad + text.len() > 16777216 {
+            return err("formatter output exceeds 16 MiB".toString())
+        }
+        if pad == 1 { out.push(" ") } else {
+            for _ in 0..(pad / 4) { out.push("    ") }
+        }
+        out.push(text)
+        previous = atom.start
+        end = atom.end
+        prefix = nextPrefix
+        slice = nextSlice
+        if atom.tag <= 1 { continuation = continues(text) }
+        if atom.tag == 3 {
+            previous = -1
+            importing = false
+        } else if atom.tag == 0 {
+            if text == "use" { importing = true }
+            if text == "(" || text == "[" || text == "{" {
+                if stack.len() >= 256 {
+                    return err("formatter nesting limit (256) exceeded".toString())
+                }
+                if compact && text == "{" { stack.push('c') } else { stack.push(text[0]) }
+            }
+        }
+    }
+    if stack.len() != 0 { return err("unclosed delimiter".toString()) }
+    return out
+}

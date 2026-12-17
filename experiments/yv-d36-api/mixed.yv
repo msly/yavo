@@ -1,0 +1,20 @@
+use std/{sync, math, iter, json, procbatch}
+
+fn main() {
+    let ch = Channel[int]{cap: 1}
+    ch.send(21) catch _ { return }
+    ch.close()
+    let xs = sync.recvBatch[int](ch, 2)
+    let g = math.gcd(xs[0], 35) ?? return
+    let sq = math.sqrt(4.0)
+    let ids: Vec[int] = [1, 2, 3]
+    var pos = Cursor{}
+    let pair = iter.nextAdjacent(ids, &pos) ?? return
+    let tasks: Vec[BatchCommand] = []
+    let env: Vec[String] = []
+    let results = procbatch.runWindow(tasks, env, 1, 0) catch _ { return }
+    let names: Vec[String] = ["id".toString()]
+    var slots: Vec[JsonSpan] = []
+    json.selectObjectInto("{\"id\":1}", names, 3, &slots) catch _ { return }
+    println("${g} ${sq:.0} ${pair[1]} ${results.len()} ${slots.len()}")
+}

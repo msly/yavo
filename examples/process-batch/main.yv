@@ -1,0 +1,135 @@
+use std/{args, io, json, os, procbatch}
+
+// Parse the entire command list before launching anything. Only a complete
+// argv token equal to ::: is a separator. No quoting or word splitting.
+fn validCommands(args: []str, start: int) -> bool {
+    var program = true
+    for i in start..args.len() {
+        if program && (args[i] == "" || args[i] == ":::") { return false }
+        program = args[i] == ":::"
+    }
+    return !program
+}
+
+fn environment() -> Vec[String] {
+    var env: Vec[String] = []
+    if os.host().endsWith("-windows") {
+        let root = os.env("SYSTEMROOT", "C:\\Windows") catch _ { return env }
+        env.push(format("SYSTEMROOT=${root}"))
+    }
+    return env
+}
+
+fn errorName(failure: int) -> str of static {
+    if failure == 0 { return "null" }
+    if failure == 1 { return "\"launch\"" }
+    if failure == 2 { return "\"argument\"" }
+    if failure == 3 { return "\"utf8\"" }
+    if failure == 4 { return "\"supervision\"" }
+    return "\"worker\""
+}
+
+// Preserve arbitrary bytes, including a prefix cut inside a UTF-8 scalar.
+fn encode(bytes: Vec[byte]) -> String {
+    let text = String.fromUtf8(bytes.clone()) catch _ {
+        var out = "{\"hex\":\"".toString()
+        let digits = "0123456789abcdef"
+        for b in bytes {
+            let hi = int(b) / 16
+            let lo = int(b) % 16
+            out.push(digits[hi..hi + 1])
+            out.push(digits[lo..lo + 1])
+        }
+        out.push("\"}")
+        return out
+    }
+    return json.encodeString(text)
+}
+
+fn report(index: int, r: BatchOutcome) -> () ! io.Error {
+    let error = errorName(r.failure)
+    var head = format("{\"index\":${index},\"code\":${r.code},\"signal\":${r.signal}")
+    head.push(format(",\"elapsed_ms\":${r.elapsedMs},\"timed_out\":${r.timedOut}"))
+    head.push(format(",\"error\":${error},\"detail\":${r.detail}"))
+    head.push(format(",\"stdout_truncated\":${r.outTruncated},\"stderr_truncated\":${r.errTruncated},\"stdout\":"))
+    try io.writeAll(head)
+    try io.writeAll(encode(r.stdout))
+    try io.writeAll(",\"stderr\":")
+    try io.writeAll(encode(r.stderr))
+    return io.writeAll("}\n")
+}
+
+fn execute(args: []str, start: int, jobs: int, timeout: int, limit: int) -> int {
+    let env = environment()
+    var pos = start
+    var index = 0
+    var status = 0
+    while pos < args.len() {
+        var commands: Vec[BatchCommand] = []
+        while pos < args.len() && commands.len() < jobs {
+            let program = args[pos]
+            pos += 1
+            var argv: Vec[String] = []
+            while pos < args.len() && args[pos] != ":::" {
+                argv.push(args[pos].toString())
+                pos += 1
+            }
+            commands.push(BatchCommand{program: program.toString(), args: argv})
+            if pos < args.len() { pos += 1 }
+        }
+        // A completed window owns no processes. On EPIPE we can stop here
+        // without leaving a sender blocked or starting the next window.
+        let results = procbatch.runWindow(commands, env, timeout, limit) catch _ {
+            eprintln("error: invalid window")
+            return 2
+        }
+        for r in results {
+            index += 1
+            report(index, r) catch _ {
+                eprintln("error: write")
+                return 2
+            }
+            if r.failure != 0 || r.timedOut || r.signal != 0 || r.code != 0 { status = 1 }
+        }
+    }
+    return status
+}
+
+fn run() -> int {
+    let argv = os.args()
+    let usage = "usage: process-batch [-j N | --jobs N] [--timeout-ms MS] [--limit-bytes B] -- PROGRAM [ARG...] [::: PROGRAM [ARG...]]...\n"
+    if args.isHelp(argv) {
+        var help = usage.toString()
+        help.push("Direct argv, no shell or PATH lookup. Windows: explicit .exe path required.\n")
+        help.push("Jobs: 1..16 (default 1). Per child: 30000 ms, 65536 bytes per stream by default.\n")
+        help.push("Jobs * limit <= 8388608. Zero limit discards both streams while draining.\n")
+        help.push("Ordered NDJSON. Exit 0: all passed, 1: job failed, 2: usage or output error.\n")
+        return args.writeHelp(help)
+    }
+    var jobs = 0
+    var timeout = 0
+    var limit = -1
+    var pos = 1
+    while pos < argv.len() && argv[pos] != "--" {
+        let flag = argv[pos]
+        if flag == "--jobs" || flag == "-j" {
+            if !args.takeInt(argv, &pos, &jobs, 1, 16) { return args.badUsage(usage) }
+        } else if flag == "--timeout-ms" {
+            if !args.takeInt(argv, &pos, &timeout, 1, 2147483647) { return args.badUsage(usage) }
+        } else if flag == "--limit-bytes" {
+            if !args.takeInt(argv, &pos, &limit, 0, 8388608) { return args.badUsage(usage) }
+        } else { return args.badUsage(usage) }
+    }
+    if jobs == 0 { jobs = 1 }
+    if timeout == 0 { timeout = 30000 }
+    if limit == -1 { limit = 65536 }
+    if jobs * limit > 8388608 || pos >= argv.len() || !validCommands(argv, pos + 1) {
+        return args.badUsage(usage)
+    }
+    return execute(argv, pos + 1, jobs, timeout, limit)
+}
+
+fn main() {
+    let status = run()
+    if status != 0 { os.exit(status) }
+}

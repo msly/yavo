@@ -1,0 +1,26 @@
+YV-D5 std/http public import probe | Linux x86_64 | Zig 0.17.1 | GCC 14.2.0
+See README.md for commands. Matching refreshed selfhost standard source.
+No adapters. Only the Yavo probe and its own ephemeral IPv4 loopback peer.
+Both generated-C builds use -Werror=return-type; ASan+UBSan no recovery,
+LSan disabled; live Yavo heap blocks checked by a separate allocation build.
+
+SHA256:
+1401c4a9b55addc4604f922055e80823bd4ce2dbc7230498a791cce36e914e16  yavo (selfhost compiler)
+ef365bd548d67a77f3fc00b2213696bd9efe83e84b14ebe1a02220c3452a7b9b  std/http.yv
+c03e2956130de60eb0865e3faa205c96c7ee6a18376d0c4430f333a39a719d6f  std/httpframe.yv
+7ec52f5bad85f08329e96e219392583a3b0f7f5cbfe906106501560c6f3f7d7f  compiler/runtime/yavo_rt.h
+348a91e59285173688be62bd1cc68d47586596625c2d69f94560c6dca186858d  experiments/yv-d5-http/probe.yv
+2395a61e712a432ba1a722bf8e21161fa5c0098220425a397f0c847f1cb5d703  experiments/yv-d5-http/reject.py
+38187ed3852a1cd490a8357fdc9c1e4ab8a29481639b572fc0bed416b732a8cf  probe.c (emit-c)
+
+check: exit=0
+http: 6 compile rejections passed
+debug: 3/3 exit=0, stdout="http ok", empty stderr
+release: 3/3 exit=0, stdout="http ok", empty stderr
+alloc: 3/3 exit=0, stdout="http ok", empty stderr
+san: 3/3 exit=0, stdout="http ok", empty stderr
+
+Each run: 6 GET/response pairs (8192-byte head, 1048576-byte body, UTF-8,
+400/404/500), 9 rejected GETs before connect, 1 accept timeout on empty queue,
+3 rejected responses + 1 explicit abandonment with zero-byte EOF at client,
+10 consumed request tokens and 1 listener token checked stale.

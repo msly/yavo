@@ -1,0 +1,11 @@
+use std/iter
+use maker
+
+fn main() {
+    let ids: Vec[int] = [2, 4, 8]
+    var pos = Cursor{}
+    if let pair = iter.nextAdjacent(maker.borrow(ids), &pos) {
+        println(pair[0])
+        println(pair[1])
+    }
+}

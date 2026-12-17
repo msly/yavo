@@ -1,0 +1,49 @@
+use std/{os, io, fs, sync}
+use matcher
+
+fn chunk(path: str, offset: int, limit: int) {
+    let text = fs.readTextChunk(path, offset, limit) catch e {
+        match e {
+            .Utf8(pos) => eprintln("utf8:${pos}")
+            .InvalidLimit => eprintln("limit")
+            .InvalidPath => eprintln("path")
+            .Io(code) => eprintln("io:${code != 0}")
+            .TooLarge => panic("unexpected TooLarge")
+        }
+        return
+    }
+    io.writeAll(text) catch _ { panic("write") }
+}
+
+fn drain(ch: Channel[String]) {
+    loop {
+        let row = ch.recv() ?? break
+        io.writeAll(row) catch _ { panic("write") }
+    }
+}
+
+fn main() {
+    let args = os.args()
+    if args[1] == "chunk" || args[1] == "bad-path" {
+        let offset = args[3].parseInt() ?? return
+        let limit = args[4].parseInt() ?? return
+        if args[1] == "bad-path" { chunk("bad\0path", offset, limit) } else { chunk(args[2], offset, limit) }
+        return
+    }
+    let path = args[1]
+    let needle = args[2]
+    let count = args[3] == "count"
+    var result = 0
+    if args[4] == "serial" {
+        result = matcher.scan(path, needle, count, none)
+    } else {
+        let ch = Channel[String]{cap: 1}
+        if args[4] == "closed" { ch.close() }
+        scope {
+            let _reader = spawn drain(ch)
+            result = matcher.scan(path, needle, count, ch.clone())
+            ch.close()
+        }
+    }
+    eprintln("status=${result}")
+}

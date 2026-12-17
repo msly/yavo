@@ -1,0 +1,98 @@
+{
+  "base": "6b649c034737bd03498b83425174608931efc1c6",
+  "compiler_commit": "a195359574387f72437b6fb40097b968500dee1a",
+  "qa_commit": "134b784565a042d59719dcee0d5049ccb0625931",
+  "decision": "compiler-only; do not migrate the library while extended compatibility fails",
+  "seed": {
+    "binary_sha256": "58f27845c34fee32967b98b50e8b38839c6397af416826e9c1a6ab8b4c8e69dd",
+    "generated_c_sha256": "76920c0e74c616e68c334849786f3b465de41a29a36fb8c7cef4f3f5cbb3c6a0",
+    "checks": {
+      "c1_equals_c2": true,
+      "s1_equals_s2": true,
+      "s1_run_hello": true,
+      "driver_built_compiler_reproduces_c1": true,
+      "compiled_inputs_unchanged": true
+    }
+  },
+  "frozen": {
+    "original_archive_sha256": "74a3e84d99d0c8f6bfdb5c9c87b5ce8e3ccd3c99bddca158111f159417e2ac94",
+    "d29_legal_pass": 14,
+    "d29_exit": 2,
+    "compiler_only_legal_pass": 25,
+    "generic_overlay_legal_pass": 25,
+    "all_frozen_overlay_pass": 44,
+    "native_driver": true
+  },
+  "strict_corpus": {
+    "checked": 2241,
+    "emit_checked": 960,
+    "emit_exact": 960,
+    "emitted_success": 960,
+    "exact": 2241,
+    "registry_status_match": 2241,
+    "unexpected": 0
+  },
+  "d28_parity": 67,
+  "independent": {
+    "compiler_controls": 13,
+    "compiler_cases": 35,
+    "compiler_errors": [],
+    "old_legal_calls": 21,
+    "restored": 10,
+    "residual_source_regressions": [
+      "optional-local",
+      "optional-call",
+      "nested-window",
+      "static",
+      "type-named-like-import",
+      "tuple-field",
+      "generic-owner",
+      "fixed-result",
+      "explicit-two",
+      "explicit-bounded",
+      "generic-nested"
+    ],
+    "residual_diagnostic_masking": [
+      "private-member",
+      "unexported",
+      "absent",
+      "generic-conflict"
+    ],
+    "migration_exit": 1
+  },
+  "migration_application": {
+    "passed_each": 43,
+    "arms": [
+      "Debug",
+      "Release",
+      "ASan/UBSan"
+    ]
+  },
+  "overlay_allocator": {
+    "compiler_sha256": "58f27845c34fee32967b98b50e8b38839c6397af416826e9c1a6ab8b4c8e69dd",
+    "generated_c_sha256": "e842a94d67b0459390e8cac089035812f79c23231cebb90667c1139dd9139148",
+    "traversals": 128,
+    "windows": 256,
+    "eof_calls": 128,
+    "cloned_strings": 0,
+    "box_allocations": 0,
+    "allocator_calls": "malloc=0 calloc=0 realloc=0",
+    "positive_control": "malloc=1 calloc=0 realloc=0",
+    "stdout": "D29_ALLOCATION_MEASUREMENT_BEGIN\nD29_ALLOCATION_MEASUREMENT_END\n2304\n"
+  },
+  "cleanup": {
+    "bytes": 134590464,
+    "inodes": 1555
+  },
+  "disk_min_before_packaging": {
+    "build": {
+      "bytes": 5632839680,
+      "inodes": 150774
+    },
+    "tmpfs_observed_read_only": {
+      "bytes": 3015262208,
+      "inodes": 1230621
+    }
+  },
+  "scope": "Linux compiler fixed point and source/diagnostic gates; std not migrated, no Full or hosted CI"
+}

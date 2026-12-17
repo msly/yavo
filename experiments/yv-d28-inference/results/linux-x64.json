@@ -1,0 +1,80 @@
+{
+  "base": "f9d23e006f56c0c989933ca10f060aebb0045f62",
+  "qualified_commit": "f8eecfd4daa10a41c5953cf168fa46b3711f49f0",
+  "seed": {
+    "binary_sha256": "152496ea5811b4f8d71079c88ed3d9a20e3627d72e368182e5d7dfdaf32b6aa5",
+    "generated_c_sha256": "ee8bb6d5f54081dbbae37c06350c00304520018d2687feab48d25fabc49a49ee",
+    "checks": {
+      "c1_equals_c2": true,
+      "s1_equals_s2": true,
+      "s1_run_hello": true,
+      "driver_built_compiler_reproduces_c1": true,
+      "compiled_inputs_unchanged": true
+    }
+  },
+  "matrix": {
+    "total": 67,
+    "stable_success": 15,
+    "stable_reject": 35,
+    "new_success": 15,
+    "safety_reject_after_inference": 2,
+    "transitions": {
+      "E0001 -> accepted": 14,
+      "accepted -> accepted": 15,
+      "E0001 -> E0001": 20,
+      "E0302 -> accepted": 1,
+      "E0010 -> E0010": 6,
+      "U0001 -> U0001": 1,
+      "E0012 -> E0012": 1,
+      "E0302 -> E0302": 1,
+      "E0402 -> E0402": 3,
+      "E0001 -> E0402": 1,
+      "E0001 -> E0014": 1,
+      "E0014 -> E0014": 3
+    },
+    "arms": [
+      "yavo build --release",
+      "GCC ASan/UBSan + YV_ALLOC_CHECK",
+      "independent GCC + YV_ALLOC_CHECK"
+    ],
+    "optional_outputs": [
+      "99",
+      "3"
+    ],
+    "side_effect_order": "left\nright\n7\n",
+    "destructor_output": "8\ndrop 8\n"
+  },
+  "corpus": {
+    "registry_sha256": "43eb3d68d858d253c5cc8dfa68f2c5157f4537f8787e785c8020d88805eb0992",
+    "summary": {
+      "checked": 2241,
+      "emit_checked": 960,
+      "emit_exact": 960,
+      "emitted_success": 960,
+      "exact": 2241,
+      "registry_status_match": 2241,
+      "unexpected": 0
+    }
+  },
+  "audit": {
+    "qualified": 36,
+    "sole_new_success": "no-shadow",
+    "priority_json_sha256": "1895a8d47ed6ee20e0333ba64296911999bc05d2435ee9f64cc9af79359d336a",
+    "rejected_preliminary_priority": "E0010 -> E0302; restored E0010 in final"
+  },
+  "disk_min_before_packaging": {
+    "build": {
+      "bytes": 5771259904,
+      "inodes": 150556
+    },
+    "tmpfs_observed_read_only": {
+      "bytes": 3015360512,
+      "inodes": 1230645
+    }
+  },
+  "cleanup": {
+    "bytes": 124297216,
+    "inodes": 1510
+  },
+  "scope": "Linux fixed point, targeted run/sanitizer and frozen-corpus differential; no Full, no CI"
+}

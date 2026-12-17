@@ -1,0 +1,10 @@
+use std/iter
+
+fn main() {
+    let ids: Vec[int] = [2, 4, 8]
+    var pos = Cursor{}
+    if let pair = iter.nextAdjacent(ids[0..2], &pos) {
+        println(pair[0])
+        println(pair[1])
+    }
+}

@@ -1,0 +1,37 @@
+use std/{tcp, os}
+
+fn errorCode(e: tcp.Error) -> int {
+    match e {
+        .InvalidArgument => return 1
+        .Io(n) => return n
+        .Timeout => return 2
+        .Closed => return 3
+    }
+}
+
+fn openAndClose() -> int ! tcp.Error {
+    let listener = try tcp.listen()
+    let port = tcp.port(listener) catch e {
+        let _ = tcp.close(listener)
+        return err(e)
+    }
+    try tcp.close(listener)
+    return port
+}
+
+fn shapes(port: int, listener: int, bytes: Vec[byte]) -> () ! tcp.Error {
+    let outbound = try tcp.connect(port, 100)
+    let inbound = try tcp.accept(listener, 100)
+    try tcp.write(outbound, bytes, 100)
+    let _read = try tcp.read(inbound, 64, 100)
+    try tcp.close(inbound)
+    try tcp.close(outbound)
+    return
+}
+
+fn main() {
+    let start = tcp.nowMs()
+    let port = openAndClose() catch e { os.exit(errorCode(e)) }
+    if tcp.nowMs() < start || port <= 0 || port > 65535 { os.exit(4) }
+    println("ready")
+}

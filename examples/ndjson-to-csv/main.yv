@@ -1,0 +1,91 @@
+use std/{io, os, json, csv}
+
+// Validate the entire object before writing any part of this row.
+// Encode directly into one row. Only escaped strings need a decoded owner;
+// other values can be copied straight from their validated byte ranges.
+fn project(line: str, fields: Vec[String], spans: inout Vec[JsonSpan]) -> String ! int {
+    json.selectObjectInto(line, fields, 64, &spans) catch e => return err(e.offset)
+    var row = String{}
+    let single = spans.len() == 1
+    for i in 0..spans.len() {
+        if i != 0 { row.push(",") }
+        let span = spans[i]
+        if span.start < 0 {
+            csv.appendField(&row, "", single)
+            continue
+        }
+        let token = line[span.start..span.end]
+        if token[0] != '"' {
+            csv.appendField(&row, token, single)
+        } else if token.contains("\\") {
+            let decoded = json.decodeString(token) catch e => return err(span.start + e.offset)
+            csv.appendField(&row, decoded, single)
+        } else {
+            csv.appendField(&row, token[1..token.len() - 1], single)
+        }
+    }
+    row.push("\n")
+    return row
+}
+
+fn writeFailure() -> int {
+    eprintln("error: write")
+    return 1
+}
+
+fn convert(fields: Vec[String], skip: bool) -> int {
+    csv.writeRow(fields) catch _ => return writeFailure()
+    var line = String{}
+    var spans: Vec[JsonSpan] = []
+    var number = 0
+    var skipped = 0
+    loop {
+        let more = io.readLineInto(&line) catch _ {
+            eprintln("error: read")
+            return 1
+        }
+        if !more { break }
+        number += 1
+        let row = project(line, fields, &spans) catch offset {
+            if !skip {
+                eprintln("error: line ${number} byte ${offset}")
+                return 3
+            }
+            skipped += 1
+            continue
+        }
+        io.writeAll(row) catch _ => return writeFailure()
+    }
+    if skipped != 0 { eprintln("skipped=${skipped}") }
+    return 0
+}
+
+fn run() -> int {
+    let args = os.args()
+    let usage = "usage: ndjson-to-csv [--skip-invalid] --fields NAME[,NAME...] -\n"
+    if args.len() == 2 && args[1] == "--help" {
+        io.writeAll(usage) catch _ => return writeFailure()
+        return 0
+    }
+    let skip = args.len() == 5 && args[1] == "--skip-invalid"
+    var i = 1
+    if skip { i += 1 }
+    if args.len() != i + 3 || args[i] != "--fields" || args[i + 2] != "-" {
+        eprintln(usage.trim())
+        return 2
+    }
+    var fields: Vec[String] = []
+    for name in args[i + 1].split(",") {
+        if name.len() == 0 {
+            eprintln(usage.trim())
+            return 2
+        }
+        fields.push(name.toString())
+    }
+    return convert(fields, skip)
+}
+
+fn main() {
+    let status = run()
+    if status != 0 { os.exit(status) }
+}

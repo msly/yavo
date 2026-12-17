@@ -1,0 +1,46 @@
+use std/sync
+
+// Same lifetime as loopback-json/fetch, but deterministic on both failures.
+fn work(ch: Channel[int], fail: bool) -> String ! String {
+    ch.send(17) catch _ { return err("closed too early".toString()) }
+    if fail { return err("work failed".toString()) }
+    return ok("success".toString())
+}
+
+fn release(ch: Channel[int], fail: bool) -> () ! String {
+    ch.close()
+    if fail { return err("close failed".toString()) }
+    return ok(())
+}
+
+fn run(ch: Channel[int], fail: bool, closeFails: bool) -> String ! String {
+    let result = work(ch, fail)
+    // Clean up exactly once, before either try. Preserve the first error.
+    let cleanup = release(ch, closeFails)
+    let text = try result
+    try cleanup
+    return ok(text)
+}
+
+fn verify(fail: bool, closeFails: bool) {
+    // Spare slot: an omitted close makes this send succeed, not block.
+    let ch = Channel[int]{cap: 2}
+    let result = run(ch, fail, closeFails)
+    ch.send(99) catch _ {
+        assert((ch.recv() ?? 0) == 17)
+        let text = result catch problem {
+            println(problem)
+            return
+        }
+        println(text)
+        return
+    }
+    println("still open")
+}
+
+fn main() {
+    verify(false, false)
+    verify(true, false)
+    verify(false, true)
+    verify(true, true)
+}

@@ -114,6 +114,9 @@ fn freeCall(name: str) -> AllocationBuiltin {
 }
 
 fn standardCall(module: str, method: str) -> AllocationBuiltin {
+    if module == "String" && method == "tryTakeUtf8" {
+        return special("String.tryTakeUtf8", 0, "validates and transfers the existing allocation on success only")
+    }
     if module == "String" && method == "fromUtf8" {
         return special("String.fromUtf8", 1, "stdlib contract permits allocating owned UTF-8 storage even when this backend can reuse it")
     }

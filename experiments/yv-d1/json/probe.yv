@@ -1,0 +1,45 @@
+use std/{fs, os}
+use std/json
+
+// The test wire is framed raw token and expected decoded UTF-8 bytes.
+// A text stream cannot faithfully transport malformed UTF-8 or raw LF.
+fn probe(bytes: sink Vec[byte], expected: []byte) {
+    let text = json.decodeStringBytes(bytes) catch e {
+        println("err ${e.code} ${e.offset}")
+        return
+    }
+    assert(text.len() == expected.len())
+    for k in 0..expected.len() { assert(text[k] == expected[k]) }
+    let canonical = json.encodeString(text)
+    let again = json.decodeString(canonical) catch _ { panic("round-trip failed") }
+    assert(again == text)
+    println("ok ${canonical}")
+}
+
+fn length(input: Vec[byte], index: int) -> int {
+    assert(input.len() - index >= 4)
+    var size = 0
+    for k in 0..4 {
+        size = size * 256 + int(input[index + 3 - k])
+    }
+    return size
+}
+
+fn main() {
+    let args = os.args()
+    assert(args.len() == 2)
+    let input = fs.readBytes(args[1]) catch _ { panic("read failed") }
+    var i = 0
+    while i < input.len() {
+        let size = length(input, i)
+        i += 4
+        assert(size <= input.len() - i)
+        let token = input[i..i + size].toVec()
+        i += size
+        let count = length(input, i)
+        i += 4
+        assert(count <= input.len() - i)
+        probe(token, input[i..i + count])
+        i += count
+    }
+}

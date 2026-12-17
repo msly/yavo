@@ -1,0 +1,48 @@
+use std/csv
+
+fn mustReject(p: &CsvParser, code: str, offset: int) {
+    csv.validateHeader(p) catch e {
+        assert(e.code == code && e.offset == offset)
+        return
+    }
+    panic("header should fail")
+}
+
+fn parsed(text: str) -> CsvParser {
+    var p = CsvParser{limit: 1048576}
+    var pos = 0
+    let row = csv.feed(&p, text, &pos) catch _ { panic("csv feed") }
+    if !row {
+        let last = csv.finish(&p) catch _ { panic("csv finish") }
+        assert(last)
+    }
+    assert(pos == text.len())
+    return p
+}
+
+fn main() {
+    let fresh = CsvParser{limit: 64}
+    mustReject(&fresh, "invalid-header-state", 0)
+    let blank = parsed("\r\n")
+    mustReject(&blank, "missing-header", 0)
+    let empty = parsed("x,\"\",x\n")
+    mustReject(&empty, "empty-header", 2)
+    let duplicate = parsed("猫,\"猫\",\"\"")
+    mustReject(&duplicate, "duplicate-header", 4)
+    let distinct = parsed("é,é,\"a\n\",\"a\r\n\"")
+    csv.validateHeader(&distinct) catch _ { panic("distinct decoded names") }
+    assert(distinct.fields.len() == 4 && distinct.fields[0] == "é")
+    var badMetadata = parsed("first,second\n")
+    let _ = badMetadata.starts.pop()
+    mustReject(&badMetadata, "invalid-header-state", 0)
+
+    // Validation is read-only, does not poison parsing, and is not automatic.
+    var stream = CsvParser{limit: 128}
+    let input = "same,\"same\"\n,\n"
+    var pos = 0
+    let head = csv.feed(&stream, input, &pos) catch _ { panic("head") }
+    assert(head)
+    mustReject(&stream, "duplicate-header", 5)
+    let data = csv.feed(&stream, input, &pos) catch _ { panic("data") }
+    assert(data && stream.fields.len() == 2 && stream.fields[0] == "")
+}

@@ -1,0 +1,52 @@
+{
+  "tested_commit": "a7c9152c6f16ab0af1f820ce1f3b196d163240ba",
+  "baseline": "4d2a7b84d64240aae3c58585266dc2116f2f6300",
+  "host": "Linux x86_64",
+  "fixed_point": {
+    "checks": {
+      "c1_equals_c2": true,
+      "s1_equals_s2": true,
+      "s1_run_hello": true,
+      "driver_built_compiler_reproduces_c1": true,
+      "compiled_inputs_unchanged": true
+    },
+    "seed_receipt_sha256": "0a2600787158be035224ebb07d340f6c3ba5fb0b4d1a3489b25437fcfe81b838",
+    "native_sha256": "88343387e982486f33ad1190415571bbb885d61227876b083be7b9256bf4a40c",
+    "portable_c_sha256": "c7f32c60a9790b44d1e9fc289b15d4efc81c9ae411a5e9bf1eed80b1fe291c3d"
+  },
+  "core": {
+    "status": "passed",
+    "passed": 88,
+    "total": 88,
+    "checks_passed": 14,
+    "achieved": "self-hosted-fixed-point",
+    "validation_tier": "core",
+    "sha256": "ce87b762d293e70a57783b706643433640d3f902d592b41ee1ca349baaba81a5"
+  },
+  "oracles": {
+    "debug": 126,
+    "release": 126,
+    "asan_ubsan": 126,
+    "lsan": "not qualified (host ptrace rejects LSan control)"
+  },
+  "space": {
+    "minimum_sampled_free_bytes": 5457010688,
+    "floor_bytes": 3000000000,
+    "cleanup_net_bytes": 2536714240,
+    "old_evidence_unchanged": 8
+  },
+  "evidence_sha256": {
+    "qualification/oracle-release.json": "10f30cfbfeea4f35ddff1310c79f089ec1d90ac05c2d3a88e0dc34a424871266",
+    "qualification/oracle-debug.json": "80eb5e743640294177d52a56a7fae947a020b5471afc181454c5fceb2f6c5fba",
+    "qualification/oracle-san.json": "621da844ed631dafff1207fe681e73945e59c102f4eab589d5f09219c0687ab3",
+    "qualification/legacy.log": "4d72817f98d4a17391be60c9b0d3cece8087e12b21d256e452adda47865fb91a",
+    "qualification/oracle-lsan-control.log": "943b817aa7bd41951a76582234e0f68481cfd34d50faa3dda780e9c6a71fb010",
+    "qualification/application-sha256.txt": "96dabfb30fe7d954950d359a00828395f87cf5af2f7fc2ea957e841d71b04d59",
+    "parser-probe/randomized.json": "f5a4df7e3ac04fc14126f0f38c6f584ddce72f95ddce024479aef89850c1032a",
+    "reader-probe/reader-roundtrip-linux.json": "ac6c2bc3a367aec2d3cab47bd4b0a4f833ae8c9cd224f3400badd5f31a7ec990",
+    "native/native-linux-x64.json": "48a78ef79741bbd8591f4402cf34a6d41bc98fb289e69adce0b8cc7f19e9f9f7",
+    "perf/golden.json": "989142c6e609f98e52653040df8e6623087006c03085244061d15de0b28a2199",
+    "perf/perf-linux-x64.json": "100f8e01e96037c7131816e795fed2569ea5f341fcaed486cf38a0fb34e33d7f"
+  },
+  "reproduce_core": "python3 -B selfhost/bootstrap.py --tier core --baseline 4d2a7b8 --zig \"$ZIG\" --output \"$OUT/core\""
+}

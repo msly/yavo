@@ -1,0 +1,24 @@
+use std/{io, strings}
+
+struct Cursor { value: int = 42 }
+
+fn emit(pieces: Vec[str]) {
+    for piece in pieces {
+        print("${piece.len()}:${piece}")
+    }
+    print("|")
+}
+
+fn main() {
+    let p = Cursor{}
+    assert(p.value == 42)
+    assert((strings.stripPrefix("log:old", "log:") ?? "") == "old")
+    let text = io.readAllLimited(16777216) catch _ { panic("input") }
+    emit(text.lines())
+    emit(text.split(""))
+    emit(text.split(" "))
+    emit(text.split("::"))
+    emit(text.split("雪"))
+    emit(text.split("aa"))
+    emit(text.split("\n"))
+}

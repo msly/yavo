@@ -1,0 +1,54 @@
+use std/json
+
+fn missing(spans: Vec[JsonSpan], index: int) {
+    assert(spans[index].start == -1 && spans[index].end == -1)
+}
+
+fn checkError(text: str, depth: int, name: str, offset: int, spans: inout Vec[JsonSpan]) {
+    let fields = ["x".toString()]
+    json.selectObjectInto("{\"x\":1}", fields, 1, &spans) catch _ { panic("valid prior row") }
+    assert(spans.len() == 1 && spans[0].start == 5)
+    json.selectObjectInto(text, fields, depth, &spans) catch e {
+        assert(e.code == name && e.offset == offset)
+        assert(spans.len() == 0)
+        return
+    }
+    panic("expected a JSON error")
+}
+
+fn main() {
+    var slots: Vec[JsonSpan] = []
+    let fields = ["x".toString(), "雪".toString(), "x".toString(), "".toString()]
+    let few = ["雪".toString()]
+    let noneSelected: Vec[String] = []
+    let row = "{\"x\":0,\"\\u0078\":1,\"雪\":2,\"\":3}"
+    for i in 0..256 {
+        json.selectObjectInto(row, fields, 64, &slots) catch _ { panic("grow") }
+        assert(slots.len() == 4)
+        assert(row[slots[0].start..slots[0].end] == "1")
+        assert(row[slots[1].start..slots[1].end] == "2")
+        assert(row[slots[2].start..slots[2].end] == "1")
+        assert(row[slots[3].start..slots[3].end] == "3")
+        json.selectObjectInto("{}", fields, 1, &slots) catch _ { panic("same size") }
+        assert(slots.len() == 4)
+        for k in 0..slots.len() { missing(slots, k) }
+        json.selectObjectInto(row, few, 1, &slots) catch _ { panic("shrink") }
+        assert(slots.len() == 1 && row[slots[0].start..slots[0].end] == "2")
+        json.selectObjectInto(row, noneSelected, 1, &slots) catch _ { panic("empty") }
+        assert(slots.len() == 0)
+    }
+    checkError("{}", 129, "depth-limit", 0, &slots)
+    checkError(" []", 2, "object", 1, &slots)
+    checkError("{\"x\":1,\"z\":[0,]}", 2, "value", 14, &slots)
+    checkError("{\"x\":1,\"z\":[0]}", 1, "depth", 11, &slots)
+    checkError("{\"x\":1,\"x\":01}", 1, "leading-zero", 12, &slots)
+    checkError("{\"x\":1,\"\\uDC00\":2}", 1, "surrogate", 8, &slots)
+    checkError("{\"x\":1}!", 1, "trailing", 7, &slots)
+    let finalRow = "{\"x\":false}"
+    json.selectObjectInto(finalRow, fields, 1, &slots) catch _ { panic("recover") }
+    assert(slots.len() == 4)
+    assert(finalRow[slots[0].start..slots[0].end] == "false")
+    missing(slots, 1)
+    missing(slots, 3)
+    println("reuse: 256 cycles, 7 failures, recovery OK")
+}

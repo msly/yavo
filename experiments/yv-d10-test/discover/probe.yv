@@ -1,0 +1,19 @@
+use std/os
+use test_discover
+
+fn run() -> int {
+    let argv = os.args()
+    var files: Vec[String] = []
+    for i in 1..argv.len() { files.push(argv[i].toString()) }
+    let names = test_discover.select(files) catch problem {
+        eprintln(problem)
+        return 2
+    }
+    for name in names { println(name) }
+    return 0
+}
+
+fn main() {
+    let code = run()
+    if code != 0 { os.exit(code) }
+}

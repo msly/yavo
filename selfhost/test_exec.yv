@@ -1,0 +1,156 @@
+use std/{fs, os, process}
+use driver
+use support
+use verify_io
+
+// A file is compiled by this very compiler and run once, both by explicit
+// executable path, with no shell, inherited stdin or implicit environment.
+pub struct TestOutcome {
+    status: String = "runner_fail"
+    stage: String = "runner"
+    code: int = -1
+    signal: int = 0
+    durationMs: int = 0
+    stdout: Vec[byte] = []
+    stderr: Vec[byte] = []
+    outTruncated: bool = false
+    errTruncated: bool = false
+}
+
+fn failure(stage: str, why: str) -> TestOutcome {
+    var bytes: Vec[byte] = []
+    for i in 0..why.len() { bytes.push(why[i]) }
+    bytes.push(10)
+    return TestOutcome{stage: stage.toString(), stderr: bytes}
+}
+
+fn inherit(env: inout Vec[String], key: str) {
+    let value = os.env(key, "\0") catch _ { return }
+    if value != "\0" { env.push(support.join3(key, "=", value)) }
+}
+
+fn buildEnv() -> Vec[String] {
+    var env = verify_io.cleanEnv()
+    inherit(&env, "YAVO_HOME")
+    inherit(&env, "ZIG_GLOBAL_CACHE_DIR")
+    inherit(&env, "ZIG_LOCAL_CACHE_DIR")
+    env.push("YAVO_NO_CACHE=1".toString())
+    return env
+}
+
+fn runEnv() -> Vec[String] {
+    var env: Vec[String] = []
+    let keys = ["SYSTEMROOT", "WINDIR", "TEMP", "TMP", "TMPDIR"]
+    for key in keys { inherit(&env, key) }
+    env.push("LC_ALL=C".toString())
+    env.push("LANG=C".toString())
+    env.push("TZ=UTC".toString())
+    return env
+}
+
+fn capture(stage: str, program: str, args: []String, env: []String,
+           timeoutMs: int) -> TestOutcome {
+    var stdout: Vec[byte] = []
+    var stderr: Vec[byte] = []
+    var outCut = false
+    var errCut = false
+    let exit = process.runCapture(program, args, env, timeoutMs, 65536,
+                                  &stdout, &stderr, &outCut, &errCut) catch problem {
+        match problem {
+            .Io(code) => {
+                if code < 0 {
+                    return failure(stage, support.join2("cannot supervise child: OS error ", support.decimal(-code)))
+                }
+                return failure(stage, support.join2("cannot launch child: OS error ", support.decimal(code)))
+            }
+            .InvalidArgument => return failure(stage, "invalid process argument")
+            .Utf8(offset) => return failure(stage, support.join2("invalid UTF-8 at byte ", support.decimal(offset)))
+        }
+    }
+    // Drain both pipes even once full. A successful exit is insufficient
+    // when bytes have been lost. Keep truncation flags on failures as well.
+    var status = "pass"
+    if exit.timedOut { status = "timeout" } else if exit.signal != 0 || exit.code != 0 {
+        if stage == "compile" { status = "compile_fail" } else { status = "run_fail" }
+    } else if outCut || errCut { status = "output_limit" }
+    return TestOutcome{stage: stage.toString(), status: status.toString(),
+                       code: exit.code, signal: exit.signal, durationMs: exit.elapsedMs,
+                       stdout: stdout, stderr: stderr, outTruncated: outCut, errTruncated: errCut}
+}
+
+// Most successful builds are silent. Preserve any warnings before the
+// test's own bytes without increasing the per-case stream limit.
+fn prepend(prefix: []byte, stream: inout Vec[byte]) -> bool {
+    if prefix.len() == 0 { return false }
+    var bytes: Vec[byte] = []
+    for b in prefix { bytes.push(b) }
+    var cut = false
+    for b in stream {
+        if bytes.len() == 65536 {
+            cut = true
+            break
+        }
+        bytes.push(b)
+    }
+    stream = bytes
+    return cut
+}
+
+fn execute(compiler: str, file: str, dir: str, timeoutMs: int) -> TestOutcome {
+    var name = "program"
+    if os.host().endsWith("-windows") { name = "program.exe" }
+    let program = driver.joinPath(dir, name)
+    let args = ["__test-build".toString(), support.join2("./", file),
+                "-o".toString(), program.clone()]
+    let build = capture("compile", compiler, args, buildEnv(), 120000)
+    if build.status != "pass" { return build }
+    let kind = fs.pathKind(program) catch _ { return failure("compile", "missing test executable") }
+    if kind != 1 { return failure("compile", "not a regular test executable") }
+    let empty: Vec[String] = []
+    var result = capture("run", program, empty, runEnv(), timeoutMs)
+    if prepend(build.stdout, &result.stdout) { result.outTruncated = true }
+    if prepend(build.stderr, &result.stderr) { result.errTruncated = true }
+    if result.status == "pass" && (result.outTruncated || result.errTruncated) {
+        result.status = "output_limit".toString()
+    }
+    result.durationMs += build.durationMs
+    return result
+}
+
+fn directory(path: str) -> bool {
+    let kind = fs.pathKind(path) catch _ { return false }
+    return kind == 2
+}
+
+pub fn run(file: str, timeoutMs: int) -> TestOutcome {
+    let compiler = os.currentExe() catch _ { return failure("runner", "cannot locate running compiler") }
+    var parent = driver.temporaryParent() catch problem { return failure("runner", problem.message) }
+    if parent.startsWith("-") || parent.startsWith("@") { parent = support.join2("./", parent) }
+    // macOS exposes system temporary roots through /tmp and /var links.
+    if os.host().endsWith("-macos") && (parent == "/tmp" || parent.startsWith("/tmp/") ||
+                                       parent == "/var" || parent.startsWith("/var/")) {
+        parent = support.join2("/private", parent)
+    }
+    if !directory(parent) { return failure("runner", "expected a non-link temporary directory") }
+    let dir = fs.tempDir(parent, "yavo-test-") catch _ {
+        return failure("runner", "cannot create private test directory")
+    }
+    var outcome = execute(compiler, file, dir, timeoutMs)
+    // Do not descend into a replaced path or remove arbitrary files. Keep
+    // the original diagnostic if a failed child also left extra artifacts.
+    if !directory(dir) || !driver.cleanup(dir) {
+        let message = support.join3("cannot clean test directory: ", dir, "\n")
+        if outcome.status == "pass" {
+            outcome.status = "runner_fail".toString()
+            outcome.stage = "runner".toString()
+        }
+        for i in 0..message.len() {
+            if outcome.stderr.len() == 65536 {
+                outcome.errTruncated = true
+                break
+            }
+            outcome.stderr.push(message[i])
+        }
+    }
+    return outcome
+}

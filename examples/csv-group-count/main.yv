@@ -1,0 +1,96 @@
+use std/{args, csv, io, os}
+use groups
+
+fn bad(offset: int, code: str) -> int {
+    eprintln("error: byte ${offset} ${code}")
+    return 3
+}
+
+fn inputFailure(e: CsvError) -> int {
+    if e.code == "read" || e.code == "invalid-path" {
+        eprintln("error: read byte ${e.offset}")
+        return 1
+    }
+    return bad(e.offset, e.code)
+}
+
+fn writeFailure() -> int {
+    eprintln("error: write")
+    return 1
+}
+
+fn writeRow(left: str, right: str, count: str) -> () ! io.Error {
+    var line = String{}
+    csv.appendField(&line, left, false)
+    line.push(",")
+    csv.appendField(&line, right, false)
+    line.push(",")
+    line.push(count)
+    line.push("\n")
+    return io.writeAll(line)
+}
+
+fn count(reader: inout CsvReader, left: str, right: str) -> int {
+    let first = csv.next(&reader) catch e => return inputFailure(e)
+    if !first { return bad(0, "missing-header") }
+    csv.validateHeader(&reader.parser) catch e => return inputFailure(e)
+
+    let width = reader.parser.fields.len()
+    var a = -1
+    var b = -1
+    for i in 0..width {
+        let name = reader.parser.fields[i]
+        if name == left { a = i }
+        if name == right { b = i }
+    }
+    if a < 0 || b < 0 { return bad(reader.parser.end, "missing-column") }
+
+    var tally = groups.make()
+    var total = 0
+    loop {
+        let more = csv.next(&reader) catch e => return inputFailure(e)
+        if !more { break }
+        let size = reader.parser.fields.len()
+        if size < width { return bad(reader.parser.end, "width") }
+        if size > width { return bad(reader.parser.starts[width], "width") }
+        if total == 2147483647 { return bad(reader.parser.start, "row-limit") }
+        total += 1
+        if !groups.add(&tally, reader.parser.fields[a], reader.parser.fields[b]) {
+            return bad(reader.parser.start, "group-limit")
+        }
+    }
+    // Only report a completed aggregation, never partial counts after bad input.
+    writeRow(left, right, "count") catch _ => return writeFailure()
+    for pair in tally.rows {
+        let n = format("${pair.count}")
+        writeRow(pair.left, pair.right, n) catch _ => return writeFailure()
+    }
+    return 0
+}
+
+fn run() -> int {
+    let argv = os.args()
+    let usage = "usage: csv-group-count [--] LEFT RIGHT FILE\n"
+    if args.isHelp(argv) {
+        io.writeAll(usage) catch _ => return writeFailure()
+        return 0
+    }
+    let i = args.afterOptions(argv, 1)
+    if argv.len() != i + 3 || args.hasOption(argv, i) && i == 1 {
+        return args.badUsage(usage)
+    }
+    if argv[i].len() == 0 || argv[i + 1].len() == 0 || argv[i + 2].len() == 0 || argv[i] == argv[i + 1] {
+        return args.badUsage(usage)
+    }
+    if i == 1 && argv[i + 2] == "-" {
+        var input = csv.stdin(1048576)
+        return count(&input, argv[i], argv[i + 1])
+    }
+    var file = csv.open(argv[i + 2], 1048576)
+    return count(&file, argv[i], argv[i + 1])
+}
+
+fn main() {
+    let status = run()
+    if status != 0 { os.exit(status) }
+}

@@ -1,0 +1,95 @@
+{
+  "candidate_commit": "6637040c8181ed4fffaf9b7639c129ab507a5318",
+  "compile_rejects": {
+    "D1_json_strings": 5,
+    "csv": 5,
+    "field_shorthand": 17,
+    "strict_json": 4
+  },
+  "core": {
+    "case_counts": {
+      "panic": 10,
+      "reject": 17,
+      "run": 58,
+      "shared_unsupported": 2,
+      "unsupported": 1
+    },
+    "checks_passed": 14,
+    "passed": 88,
+    "total": 88
+  },
+  "cross_compile_object_only": [
+    "aarch64-macos",
+    "x86_64-windows-gnu"
+  ],
+  "field_shorthand_c_equal_to_explicit": true,
+  "field_shorthand_no_alloc": true,
+  "full": {
+    "applications_passed": 7,
+    "case_counts": {
+      "panic": 73,
+      "reject": 1166,
+      "run": 887,
+      "shared_unsupported": 90,
+      "unsupported": 25
+    },
+    "checks_passed": 14,
+    "passed": 2241,
+    "stage_exit_codes": {
+      "application-replay": 0,
+      "applications": 0,
+      "semantic-replay": 0,
+      "semantics": 0
+    },
+    "total": 2241
+  },
+  "local_original_receipt_sha256": {
+    "core": "af4f7c186bda86307ac71f27276ddb4b9afb9e7c3ca5340e4eaf75dba8981b01",
+    "product_full": "888ddfb15179540bf4ff146ee146f6917b7dd0c7d5bea68e5c417da5d3d54b43",
+    "seed": "afcbe542ad1fc803d7bda29eeee00e1540c260fe727ffb7b7966bdee56df2205",
+    "semantics": "71689d537a8a4d4149ac406daf5bb8d5f19621a34b8a0b51e694319e1b651999",
+    "targeted_log": "bbde132c95eafdbcf527596c8c4529a8d6baa686a68c32661bd6aab8e32775e8"
+  },
+  "locked_zig": "0.17.1",
+  "network": "none",
+  "official_targeted_per_mode": {
+    "D1_json_strings": 4338,
+    "csv_existing_parser_roundtrips": 1113,
+    "csv_oracle": 1128,
+    "modes": [
+      "Debug",
+      "Release",
+      "GCC ASan+UBSan"
+    ],
+    "ndjson_to_csv": 60,
+    "strict_json": 2161
+  },
+  "platform": "Linux x86_64",
+  "production_rust": false,
+  "qualification_mount_sampled_low_water": {
+    "/": {
+      "available_bytes_low": 7289139200,
+      "available_inodes_low": 4905848
+    },
+    "/dev/shm": {
+      "available_bytes_low": 235593728,
+      "available_inodes_low": 465269
+    }
+  },
+  "reproduce": [
+    "python3 -B tools/seed/seed.py check",
+    "python3 -B selfhost/bootstrap.py --tier core --baseline d4180c7c2449c3c5922bafd5f2ed3755159a85a8",
+    "python3 -B selfhost/bootstrap.py --tier full --output build/yv-d2-product-full"
+  ],
+  "seed": {
+    "c_sha256": "2b9188ffa20791904065ebd3e51609e353ef409a5f9858f60fd6684790797b7e",
+    "checks": {
+      "c1_equals_c2": true,
+      "compiled_inputs_unchanged": true,
+      "driver_built_compiler_reproduces_c1": true,
+      "s1_equals_s2": true,
+      "s1_run_hello": true
+    },
+    "compiler_sha256": "1b21bf0beb422b5bd2acf502da97c8e78be3698853554a8109ac9b28ee9aff2e"
+  }
+}

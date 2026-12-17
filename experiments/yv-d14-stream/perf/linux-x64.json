@@ -1,0 +1,1213 @@
+{
+  "schema": "yv-d14-stream/1",
+  "kernel": "6.18.64",
+  "arch": "x86_64",
+  "cpu_label": "AMD EPYC 9V74 80-Core Processor",
+  "cpu": 7,
+  "producer_cpu": 6,
+  "generator": "90aac23e04dea3daba8122e496e0d60edd016168f5ce5ebbb5d8748a806e6688",
+  "golden": "989142c6e609f98e52653040df8e6623087006c03085244061d15de0b28a2199",
+  "base_meter": "2beeac075d84553e30c79d8c74d2cc8d87b289331ec6dc876bb5a89e6a45df83",
+  "runner": "2b2fdd23310bac08ae970514b4d7ac33fb3c243e38c3f0dd43948290bed4a126",
+  "counter_source": "120e4016a98ba5b5f2731415d6839d79bae0d807c17787b046256232f0db5639",
+  "tools": {
+    "meter": "a559fadb8ac3446f2508997c4440510e9853492edd9f8f087746a76c4f2ab1d3",
+    "meter.c": "0b9e46fa78868df56b3e94de1e54a0d91e63448ab7e667f18e61fc4aab0f0ff8",
+    "path_calls.so": "6e8fbd0f85e2ae2641f900aae42bd2ff7f07334ae84ef03cbfdef63962224cc0"
+  },
+  "cat": "8a5c20c3400a4058a487cd806111cc5138ef4d0fbc6714ff67c9432e38c2705a",
+  "warmups": 1,
+  "retained": 6,
+  "order": [
+    [
+      "d13_file",
+      "d14_file",
+      "d14_pipe"
+    ],
+    [
+      "d13_file",
+      "d14_pipe",
+      "d14_file"
+    ],
+    [
+      "d14_file",
+      "d13_file",
+      "d14_pipe"
+    ],
+    [
+      "d14_file",
+      "d14_pipe",
+      "d13_file"
+    ],
+    [
+      "d14_pipe",
+      "d13_file",
+      "d14_file"
+    ],
+    [
+      "d14_pipe",
+      "d14_file",
+      "d13_file"
+    ]
+  ],
+  "cases": {
+    "1MiB": {
+      "oracle": {
+        "exit": 0,
+        "stderr": "",
+        "bytes": 1048576,
+        "input_sha256": "e395d23169c19699450af35821c0962d8f1e84218e1839248c4f2058b28fa9df",
+        "valid_prefix_rows": 2048,
+        "stdout_sha256": "a40154f4a89fd2540de39ee7b2912666a74a8e74ab37ed84ba37015163f2b9bd",
+        "stdout_bytes": 1142419
+      },
+      "load_start": [
+        1.275390625,
+        0.875,
+        0.7783203125
+      ],
+      "arms": {
+        "d13_file": {
+          "samples": [
+            {
+              "ms": 5.914113,
+              "cpu_ms": 5.788,
+              "peak_kib": 1024,
+              "major_faults": 0,
+              "voluntary": 1,
+              "involuntary": 2
+            },
+            {
+              "ms": 7.324367,
+              "cpu_ms": 7.081,
+              "peak_kib": 1024,
+              "major_faults": 0,
+              "voluntary": 1,
+              "involuntary": 2
+            },
+            {
+              "ms": 79.989453,
+              "cpu_ms": 41.038,
+              "peak_kib": 1024,
+              "major_faults": 0,
+              "voluntary": 1,
+              "involuntary": 31
+            },
+            {
+              "ms": 8.412368,
+              "cpu_ms": 8.271,
+              "peak_kib": 1024,
+              "major_faults": 0,
+              "voluntary": 1,
+              "involuntary": 1
+            },
+            {
+              "ms": 7.609925,
+              "cpu_ms": 7.434,
+              "peak_kib": 1024,
+              "major_faults": 0,
+              "voluntary": 1,
+              "involuntary": 3
+            },
+            {
+              "ms": 12.540075,
+              "cpu_ms": 9.422,
+              "peak_kib": 1024,
+              "major_faults": 0,
+              "voluntary": 1,
+              "involuntary": 3
+            }
+          ],
+          "summary": {
+            "ms": {
+              "p50": 8.011147,
+              "mad": 1.391907,
+              "low": 5.914113,
+              "high": 79.989453
+            },
+            "cpu_ms": {
+              "p50": 7.8525,
+              "mad": 1.1705,
+              "low": 5.788,
+              "high": 41.038
+            },
+            "peak_kib": {
+              "p50": 1024.0,
+              "mad": 0.0,
+              "low": 1024,
+              "high": 1024
+            },
+            "input_mib_s": 124.826
+          },
+          "proc": {
+            "consumer_proc": {
+              "rchar": 1057408,
+              "wchar": 1142419,
+              "syscr": 31,
+              "syscw": 18
+            }
+          },
+          "calls": {
+            "matched": {
+              "open": 17,
+              "fstat": 17,
+              "lseek": 16,
+              "read": 17,
+              "pread": 0,
+              "eof": 1,
+              "short_reads": 0,
+              "read_bytes": 1048576,
+              "max_request": 65536,
+              "close": 17,
+              "overlaps": 0,
+              "outstanding": 0,
+              "write": 18,
+              "write_bytes": 1142419
+            }
+          }
+        },
+        "d14_file": {
+          "samples": [
+            {
+              "ms": 5.856047,
+              "cpu_ms": 5.721,
+              "peak_kib": 1024,
+              "major_faults": 0,
+              "voluntary": 1,
+              "involuntary": 2
+            },
+            {
+              "ms": 13.250689,
+              "cpu_ms": 11.347,
+              "peak_kib": 1024,
+              "major_faults": 0,
+              "voluntary": 1,
+              "involuntary": 15
+            },
+            {
+              "ms": 18.532556,
+              "cpu_ms": 15.776,
+              "peak_kib": 1024,
+              "major_faults": 0,
+              "voluntary": 1,
+              "involuntary": 24
+            },
+            {
+              "ms": 7.185629,
+              "cpu_ms": 7.02,
+              "peak_kib": 1024,
+              "major_faults": 0,
+              "voluntary": 1,
+              "involuntary": 3
+            },
+            {
+              "ms": 8.916384,
+              "cpu_ms": 8.621,
+              "peak_kib": 1024,
+              "major_faults": 0,
+              "voluntary": 1,
+              "involuntary": 3
+            },
+            {
+              "ms": 8.809483,
+              "cpu_ms": 8.443,
+              "peak_kib": 1024,
+              "major_faults": 0,
+              "voluntary": 1,
+              "involuntary": 2
+            }
+          ],
+          "summary": {
+            "ms": {
+              "p50": 8.862934,
+              "mad": 2.342096,
+              "low": 5.856047,
+              "high": 18.532556
+            },
+            "cpu_ms": {
+              "p50": 8.532,
+              "mad": 2.1615,
+              "low": 5.721,
+              "high": 15.776
+            },
+            "peak_kib": {
+              "p50": 1024.0,
+              "mad": 0.0,
+              "low": 1024,
+              "high": 1024
+            },
+            "input_mib_s": 112.829
+          },
+          "proc": {
+            "consumer_proc": {
+              "rchar": 1057408,
+              "wchar": 1142419,
+              "syscr": 31,
+              "syscw": 18
+            }
+          },
+          "calls": {
+            "matched": {
+              "open": 1,
+              "fstat": 1,
+              "lseek": 0,
+              "read": 17,
+              "pread": 0,
+              "eof": 1,
+              "short_reads": 0,
+              "read_bytes": 1048576,
+              "max_request": 65536,
+              "close": 1,
+              "overlaps": 0,
+              "outstanding": 0,
+              "write": 18,
+              "write_bytes": 1142419
+            }
+          }
+        },
+        "d14_pipe": {
+          "samples": [
+            {
+              "pipe_capacity": 65536,
+              "producer_proc": {
+                "rchar": 1052724,
+                "wchar": 1048576,
+                "syscr": 13,
+                "syscw": 4
+              },
+              "ms": 10.918049,
+              "cpu_ms": 10.699,
+              "peak_kib": 1024,
+              "major_faults": 0,
+              "voluntary": 1,
+              "involuntary": 4
+            },
+            {
+              "pipe_capacity": 65536,
+              "producer_proc": {
+                "rchar": 1052724,
+                "wchar": 1048576,
+                "syscr": 13,
+                "syscw": 4
+              },
+              "ms": 9.404014,
+              "cpu_ms": 8.743,
+              "peak_kib": 1024,
+              "major_faults": 0,
+              "voluntary": 2,
+              "involuntary": 2
+            },
+            {
+              "pipe_capacity": 65536,
+              "producer_proc": {
+                "rchar": 1052724,
+                "wchar": 1048576,
+                "syscr": 13,
+                "syscw": 4
+              },
+              "ms": 17.347099,
+              "cpu_ms": 9.483,
+              "peak_kib": 1024,
+              "major_faults": 0,
+              "voluntary": 4,
+              "involuntary": 1
+            },
+            {
+              "pipe_capacity": 65536,
+              "producer_proc": {
+                "rchar": 1052724,
+                "wchar": 1048576,
+                "syscr": 13,
+                "syscw": 4
+              },
+              "ms": 9.925456,
+              "cpu_ms": 9.554,
+              "peak_kib": 1024,
+              "major_faults": 0,
+              "voluntary": 1,
+              "involuntary": 2
+            },
+            {
+              "pipe_capacity": 65536,
+              "producer_proc": {
+                "rchar": 1052724,
+                "wchar": 1048576,
+                "syscr": 13,
+                "syscw": 4
+              },
+              "ms": 6.769415,
+              "cpu_ms": 6.553,
+              "peak_kib": 1024,
+              "major_faults": 0,
+              "voluntary": 1,
+              "involuntary": 3
+            },
+            {
+              "pipe_capacity": 65536,
+              "producer_proc": {
+                "rchar": 1052724,
+                "wchar": 1048576,
+                "syscr": 13,
+                "syscw": 4
+              },
+              "ms": 7.971578,
+              "cpu_ms": 7.425,
+              "peak_kib": 1024,
+              "major_faults": 0,
+              "voluntary": 1,
+              "involuntary": 1
+            }
+          ],
+          "summary": {
+            "ms": {
+              "p50": 9.664735,
+              "mad": 1.473235,
+              "low": 6.769415,
+              "high": 17.347099
+            },
+            "cpu_ms": {
+              "p50": 9.113,
+              "mad": 1.0135,
+              "low": 6.553,
+              "high": 10.699
+            },
+            "peak_kib": {
+              "p50": 1024.0,
+              "mad": 0.0,
+              "low": 1024,
+              "high": 1024
+            },
+            "input_mib_s": 103.469
+          },
+          "proc": {
+            "pipe_capacity": 65536,
+            "producer_proc": {
+              "rchar": 1052724,
+              "wchar": 1048576,
+              "syscr": 13,
+              "syscw": 4
+            },
+            "consumer_proc": {
+              "rchar": 1057408,
+              "wchar": 1142419,
+              "syscr": 31,
+              "syscw": 33
+            }
+          },
+          "calls": {
+            "pipe_capacity": 65536,
+            "producer_proc": {
+              "rchar": 1052724,
+              "wchar": 1048576,
+              "syscr": 13,
+              "syscw": 4
+            },
+            "matched": {
+              "open": 0,
+              "fstat": 0,
+              "lseek": 0,
+              "read": 17,
+              "pread": 0,
+              "eof": 1,
+              "short_reads": 0,
+              "read_bytes": 1048576,
+              "max_request": 65536,
+              "close": 0,
+              "overlaps": 0,
+              "outstanding": 0,
+              "write": 33,
+              "write_bytes": 1142419
+            }
+          }
+        }
+      },
+      "load_end": [
+        1.275390625,
+        0.875,
+        0.7783203125
+      ]
+    },
+    "8MiB": {
+      "oracle": {
+        "exit": 0,
+        "stderr": "",
+        "bytes": 8388608,
+        "input_sha256": "90e414e88713d672937d2c44dc6dcb85136e0e243e0e05c3438c61be584c6ede",
+        "valid_prefix_rows": 16384,
+        "stdout_sha256": "09fe50a170d1eee83523dbd10d58002dc504e1e3b56035ab76089b120d470e37",
+        "stdout_bytes": 9139519
+      },
+      "load_start": [
+        1.275390625,
+        0.875,
+        0.7783203125
+      ],
+      "arms": {
+        "d13_file": {
+          "samples": [
+            {
+              "ms": 43.503876,
+              "cpu_ms": 43.27,
+              "peak_kib": 1024,
+              "major_faults": 0,
+              "voluntary": 1,
+              "involuntary": 4
+            },
+            {
+              "ms": 49.450744,
+              "cpu_ms": 49.079,
+              "peak_kib": 1024,
+              "major_faults": 0,
+              "voluntary": 1,
+              "involuntary": 4
+            },
+            {
+              "ms": 47.689248,
+              "cpu_ms": 47.348,
+              "peak_kib": 1024,
+              "major_faults": 0,
+              "voluntary": 1,
+              "involuntary": 4
+            },
+            {
+              "ms": 50.633176,
+              "cpu_ms": 50.244,
+              "peak_kib": 1024,
+              "major_faults": 0,
+              "voluntary": 1,
+              "involuntary": 5
+            },
+            {
+              "ms": 59.381046,
+              "cpu_ms": 59.087,
+              "peak_kib": 1024,
+              "major_faults": 0,
+              "voluntary": 1,
+              "involuntary": 5
+            },
+            {
+              "ms": 59.101508,
+              "cpu_ms": 58.735,
+              "peak_kib": 1024,
+              "major_faults": 0,
+              "voluntary": 1,
+              "involuntary": 4
+            }
+          ],
+          "summary": {
+            "ms": {
+              "p50": 50.04196,
+              "mad": 4.445398,
+              "low": 43.503876,
+              "high": 59.381046
+            },
+            "cpu_ms": {
+              "p50": 49.6615,
+              "mad": 4.3525,
+              "low": 43.27,
+              "high": 59.087
+            },
+            "peak_kib": {
+              "p50": 1024.0,
+              "mad": 0.0,
+              "low": 1024,
+              "high": 1024
+            },
+            "input_mib_s": 159.866
+          },
+          "proc": {
+            "consumer_proc": {
+              "rchar": 8397440,
+              "wchar": 9139519,
+              "syscr": 143,
+              "syscw": 139
+            }
+          },
+          "calls": {
+            "matched": {
+              "open": 129,
+              "fstat": 129,
+              "lseek": 128,
+              "read": 129,
+              "pread": 0,
+              "eof": 1,
+              "short_reads": 0,
+              "read_bytes": 8388608,
+              "max_request": 65536,
+              "close": 129,
+              "overlaps": 0,
+              "outstanding": 0,
+              "write": 139,
+              "write_bytes": 9139519
+            }
+          }
+        },
+        "d14_file": {
+          "samples": [
+            {
+              "ms": 48.810184,
+              "cpu_ms": 48.562,
+              "peak_kib": 1024,
+              "major_faults": 0,
+              "voluntary": 1,
+              "involuntary": 5
+            },
+            {
+              "ms": 93.241731,
+              "cpu_ms": 92.645,
+              "peak_kib": 1024,
+              "major_faults": 0,
+              "voluntary": 1,
+              "involuntary": 5
+            },
+            {
+              "ms": 50.16897,
+              "cpu_ms": 49.639,
+              "peak_kib": 1024,
+              "major_faults": 0,
+              "voluntary": 1,
+              "involuntary": 5
+            },
+            {
+              "ms": 46.272099,
+              "cpu_ms": 46.003,
+              "peak_kib": 1024,
+              "major_faults": 0,
+              "voluntary": 1,
+              "involuntary": 5
+            },
+            {
+              "ms": 54.340352,
+              "cpu_ms": 53.932,
+              "peak_kib": 1024,
+              "major_faults": 0,
+              "voluntary": 1,
+              "involuntary": 4
+            },
+            {
+              "ms": 118.017142,
+              "cpu_ms": 116.432,
+              "peak_kib": 1024,
+              "major_faults": 0,
+              "voluntary": 1,
+              "involuntary": 5
+            }
+          ],
+          "summary": {
+            "ms": {
+              "p50": 52.254661,
+              "mad": 4.71352,
+              "low": 46.272099,
+              "high": 118.017142
+            },
+            "cpu_ms": {
+              "p50": 51.7855,
+              "mad": 4.503,
+              "low": 46.003,
+              "high": 116.432
+            },
+            "peak_kib": {
+              "p50": 1024.0,
+              "mad": 0.0,
+              "low": 1024,
+              "high": 1024
+            },
+            "input_mib_s": 153.096
+          },
+          "proc": {
+            "consumer_proc": {
+              "rchar": 8397440,
+              "wchar": 9139519,
+              "syscr": 143,
+              "syscw": 139
+            }
+          },
+          "calls": {
+            "matched": {
+              "open": 1,
+              "fstat": 1,
+              "lseek": 0,
+              "read": 129,
+              "pread": 0,
+              "eof": 1,
+              "short_reads": 0,
+              "read_bytes": 8388608,
+              "max_request": 65536,
+              "close": 1,
+              "overlaps": 0,
+              "outstanding": 0,
+              "write": 139,
+              "write_bytes": 9139519
+            }
+          }
+        },
+        "d14_pipe": {
+          "samples": [
+            {
+              "pipe_capacity": 65536,
+              "producer_proc": {
+                "rchar": 8392756,
+                "wchar": 8388608,
+                "syscr": 41,
+                "syscw": 32
+              },
+              "ms": 64.022983,
+              "cpu_ms": 63.737,
+              "peak_kib": 1024,
+              "major_faults": 0,
+              "voluntary": 1,
+              "involuntary": 5
+            },
+            {
+              "pipe_capacity": 65536,
+              "producer_proc": {
+                "rchar": 8392756,
+                "wchar": 8388608,
+                "syscr": 41,
+                "syscw": 32
+              },
+              "ms": 56.109844,
+              "cpu_ms": 54.625,
+              "peak_kib": 1024,
+              "major_faults": 0,
+              "voluntary": 2,
+              "involuntary": 4
+            },
+            {
+              "pipe_capacity": 65536,
+              "producer_proc": {
+                "rchar": 8392756,
+                "wchar": 8388608,
+                "syscr": 41,
+                "syscw": 32
+              },
+              "ms": 56.225728,
+              "cpu_ms": 55.982,
+              "peak_kib": 1024,
+              "major_faults": 0,
+              "voluntary": 1,
+              "involuntary": 4
+            },
+            {
+              "pipe_capacity": 65536,
+              "producer_proc": {
+                "rchar": 8392756,
+                "wchar": 8388608,
+                "syscr": 41,
+                "syscw": 32
+              },
+              "ms": 58.149811,
+              "cpu_ms": 56.987,
+              "peak_kib": 1024,
+              "major_faults": 0,
+              "voluntary": 1,
+              "involuntary": 8
+            },
+            {
+              "pipe_capacity": 65536,
+              "producer_proc": {
+                "rchar": 8392756,
+                "wchar": 8388608,
+                "syscr": 41,
+                "syscw": 32
+              },
+              "ms": 52.556108,
+              "cpu_ms": 50.278,
+              "peak_kib": 1024,
+              "major_faults": 0,
+              "voluntary": 2,
+              "involuntary": 4
+            },
+            {
+              "pipe_capacity": 65536,
+              "producer_proc": {
+                "rchar": 8392756,
+                "wchar": 8388608,
+                "syscr": 41,
+                "syscw": 32
+              },
+              "ms": 68.425443,
+              "cpu_ms": 58.785,
+              "peak_kib": 1024,
+              "major_faults": 0,
+              "voluntary": 1,
+              "involuntary": 10
+            }
+          ],
+          "summary": {
+            "ms": {
+              "p50": 57.18777,
+              "mad": 2.854793,
+              "low": 52.556108,
+              "high": 68.425443
+            },
+            "cpu_ms": {
+              "p50": 56.4845,
+              "mad": 2.08,
+              "low": 50.278,
+              "high": 63.737
+            },
+            "peak_kib": {
+              "p50": 1024.0,
+              "mad": 0.0,
+              "low": 1024,
+              "high": 1024
+            },
+            "input_mib_s": 139.89
+          },
+          "proc": {
+            "pipe_capacity": 65536,
+            "producer_proc": {
+              "rchar": 8392756,
+              "wchar": 8388608,
+              "syscr": 41,
+              "syscw": 32
+            },
+            "consumer_proc": {
+              "rchar": 8397440,
+              "wchar": 9139519,
+              "syscr": 143,
+              "syscw": 257
+            }
+          },
+          "calls": {
+            "pipe_capacity": 65536,
+            "producer_proc": {
+              "rchar": 8392756,
+              "wchar": 8388608,
+              "syscr": 41,
+              "syscw": 32
+            },
+            "matched": {
+              "open": 0,
+              "fstat": 0,
+              "lseek": 0,
+              "read": 129,
+              "pread": 0,
+              "eof": 1,
+              "short_reads": 0,
+              "read_bytes": 8388608,
+              "max_request": 65536,
+              "close": 0,
+              "overlaps": 0,
+              "outstanding": 0,
+              "write": 257,
+              "write_bytes": 9139519
+            }
+          }
+        }
+      },
+      "load_end": [
+        1.33349609375,
+        0.89404296875,
+        0.78515625
+      ]
+    },
+    "64MiB": {
+      "oracle": {
+        "exit": 0,
+        "stderr": "",
+        "bytes": 67108864,
+        "input_sha256": "e28be81a51dae6827b711d70b461a349dd2068ed0229049c7890540019212008",
+        "valid_prefix_rows": 131072,
+        "stdout_sha256": "f7d05ad1cf2c67d173023287c1ca58b389856f7d7720afdd7faa02bdc124baae",
+        "stdout_bytes": 73116307
+      },
+      "load_start": [
+        1.33349609375,
+        0.89404296875,
+        0.78515625
+      ],
+      "arms": {
+        "d13_file": {
+          "samples": [
+            {
+              "ms": 453.862465,
+              "cpu_ms": 452.365,
+              "peak_kib": 1024,
+              "major_faults": 0,
+              "voluntary": 1,
+              "involuntary": 13
+            },
+            {
+              "ms": 989.162446,
+              "cpu_ms": 772.49,
+              "peak_kib": 1024,
+              "major_faults": 0,
+              "voluntary": 1,
+              "involuntary": 293
+            },
+            {
+              "ms": 802.688019,
+              "cpu_ms": 693.417,
+              "peak_kib": 1024,
+              "major_faults": 0,
+              "voluntary": 2,
+              "involuntary": 247
+            },
+            {
+              "ms": 994.324151,
+              "cpu_ms": 843.603,
+              "peak_kib": 1024,
+              "major_faults": 0,
+              "voluntary": 2,
+              "involuntary": 254
+            },
+            {
+              "ms": 388.436927,
+              "cpu_ms": 378.987,
+              "peak_kib": 1024,
+              "major_faults": 0,
+              "voluntary": 3,
+              "involuntary": 14
+            },
+            {
+              "ms": 396.566027,
+              "cpu_ms": 379.123,
+              "peak_kib": 1024,
+              "major_faults": 0,
+              "voluntary": 2,
+              "involuntary": 14
+            }
+          ],
+          "summary": {
+            "ms": {
+              "p50": 628.275242,
+              "mad": 235.773765,
+              "low": 388.436927,
+              "high": 994.324151
+            },
+            "cpu_ms": {
+              "p50": 572.891,
+              "mad": 193.836,
+              "low": 378.987,
+              "high": 843.603
+            },
+            "peak_kib": {
+              "p50": 1024.0,
+              "mad": 0.0,
+              "low": 1024,
+              "high": 1024
+            },
+            "input_mib_s": 101.866
+          },
+          "proc": {
+            "consumer_proc": {
+              "rchar": 67117696,
+              "wchar": 73116307,
+              "syscr": 1039,
+              "syscw": 1111
+            }
+          },
+          "calls": {
+            "matched": {
+              "open": 1025,
+              "fstat": 1025,
+              "lseek": 1024,
+              "read": 1025,
+              "pread": 0,
+              "eof": 1,
+              "short_reads": 0,
+              "read_bytes": 67108864,
+              "max_request": 65536,
+              "close": 1025,
+              "overlaps": 0,
+              "outstanding": 0,
+              "write": 1111,
+              "write_bytes": 73116307
+            }
+          },
+          "limit": {
+            "rlimit_as": 16777216
+          }
+        },
+        "d14_file": {
+          "samples": [
+            {
+              "ms": 422.505518,
+              "cpu_ms": 421.261,
+              "peak_kib": 1024,
+              "major_faults": 0,
+              "voluntary": 2,
+              "involuntary": 15
+            },
+            {
+              "ms": 369.776219,
+              "cpu_ms": 367.135,
+              "peak_kib": 1024,
+              "major_faults": 0,
+              "voluntary": 1,
+              "involuntary": 13
+            },
+            {
+              "ms": 395.351689,
+              "cpu_ms": 394.449,
+              "peak_kib": 1024,
+              "major_faults": 0,
+              "voluntary": 1,
+              "involuntary": 15
+            },
+            {
+              "ms": 364.590367,
+              "cpu_ms": 357.164,
+              "peak_kib": 1024,
+              "major_faults": 0,
+              "voluntary": 2,
+              "involuntary": 13
+            },
+            {
+              "ms": 363.857819,
+              "cpu_ms": 360.615,
+              "peak_kib": 1024,
+              "major_faults": 0,
+              "voluntary": 2,
+              "involuntary": 13
+            },
+            {
+              "ms": 441.342328,
+              "cpu_ms": 433.429,
+              "peak_kib": 1024,
+              "major_faults": 0,
+              "voluntary": 2,
+              "involuntary": 15
+            }
+          ],
+          "summary": {
+            "ms": {
+              "p50": 382.563954,
+              "mad": 18.339861,
+              "low": 363.857819,
+              "high": 441.342328
+            },
+            "cpu_ms": {
+              "p50": 380.792,
+              "mad": 21.9025,
+              "low": 357.164,
+              "high": 433.429
+            },
+            "peak_kib": {
+              "p50": 1024.0,
+              "mad": 0.0,
+              "low": 1024,
+              "high": 1024
+            },
+            "input_mib_s": 167.292
+          },
+          "proc": {
+            "consumer_proc": {
+              "rchar": 67117696,
+              "wchar": 73116307,
+              "syscr": 1039,
+              "syscw": 1111
+            }
+          },
+          "calls": {
+            "matched": {
+              "open": 1,
+              "fstat": 1,
+              "lseek": 0,
+              "read": 1025,
+              "pread": 0,
+              "eof": 1,
+              "short_reads": 0,
+              "read_bytes": 67108864,
+              "max_request": 65536,
+              "close": 1,
+              "overlaps": 0,
+              "outstanding": 0,
+              "write": 1111,
+              "write_bytes": 73116307
+            }
+          },
+          "limit": {
+            "rlimit_as": 16777216
+          }
+        },
+        "d14_pipe": {
+          "samples": [
+            {
+              "pipe_capacity": 65536,
+              "producer_proc": {
+                "rchar": 67113012,
+                "wchar": 67108864,
+                "syscr": 265,
+                "syscw": 256
+              },
+              "ms": 375.347034,
+              "cpu_ms": 374.548,
+              "peak_kib": 1024,
+              "major_faults": 0,
+              "voluntary": 1,
+              "involuntary": 12
+            },
+            {
+              "pipe_capacity": 65536,
+              "producer_proc": {
+                "rchar": 67113012,
+                "wchar": 67108864,
+                "syscr": 265,
+                "syscw": 256
+              },
+              "ms": 410.604167,
+              "cpu_ms": 406.931,
+              "peak_kib": 1024,
+              "major_faults": 0,
+              "voluntary": 1,
+              "involuntary": 15
+            },
+            {
+              "pipe_capacity": 65536,
+              "producer_proc": {
+                "rchar": 67113012,
+                "wchar": 67108864,
+                "syscr": 265,
+                "syscw": 256
+              },
+              "ms": 422.358095,
+              "cpu_ms": 417.18,
+              "peak_kib": 1024,
+              "major_faults": 0,
+              "voluntary": 6,
+              "involuntary": 15
+            },
+            {
+              "pipe_capacity": 65536,
+              "producer_proc": {
+                "rchar": 67113012,
+                "wchar": 67108864,
+                "syscr": 265,
+                "syscw": 256
+              },
+              "ms": 422.305356,
+              "cpu_ms": 413.952,
+              "peak_kib": 1024,
+              "major_faults": 0,
+              "voluntary": 4,
+              "involuntary": 15
+            },
+            {
+              "pipe_capacity": 65536,
+              "producer_proc": {
+                "rchar": 67113012,
+                "wchar": 67108864,
+                "syscr": 265,
+                "syscw": 256
+              },
+              "ms": 421.335663,
+              "cpu_ms": 419.591,
+              "peak_kib": 1024,
+              "major_faults": 0,
+              "voluntary": 3,
+              "involuntary": 14
+            },
+            {
+              "pipe_capacity": 65536,
+              "producer_proc": {
+                "rchar": 67113012,
+                "wchar": 67108864,
+                "syscr": 265,
+                "syscw": 256
+              },
+              "ms": 1042.669991,
+              "cpu_ms": 873.029,
+              "peak_kib": 1024,
+              "major_faults": 0,
+              "voluntary": 38,
+              "involuntary": 262
+            }
+          ],
+          "summary": {
+            "ms": {
+              "p50": 421.82051,
+              "mad": 5.876964,
+              "low": 375.347034,
+              "high": 1042.669991
+            },
+            "cpu_ms": {
+              "p50": 415.566,
+              "mad": 6.33,
+              "low": 374.548,
+              "high": 873.029
+            },
+            "peak_kib": {
+              "p50": 1024.0,
+              "mad": 0.0,
+              "low": 1024,
+              "high": 1024
+            },
+            "input_mib_s": 151.723
+          },
+          "proc": {
+            "pipe_capacity": 65536,
+            "producer_proc": {
+              "rchar": 67113012,
+              "wchar": 67108864,
+              "syscr": 265,
+              "syscw": 256
+            },
+            "consumer_proc": {
+              "rchar": 67117696,
+              "wchar": 73116307,
+              "syscr": 1039,
+              "syscw": 2049
+            }
+          },
+          "calls": {
+            "pipe_capacity": 65536,
+            "producer_proc": {
+              "rchar": 67113012,
+              "wchar": 67108864,
+              "syscr": 265,
+              "syscw": 256
+            },
+            "matched": {
+              "open": 0,
+              "fstat": 0,
+              "lseek": 0,
+              "read": 1025,
+              "pread": 0,
+              "eof": 1,
+              "short_reads": 0,
+              "read_bytes": 67108864,
+              "max_request": 65536,
+              "close": 0,
+              "overlaps": 0,
+              "outstanding": 0,
+              "write": 2049,
+              "write_bytes": 73116307
+            }
+          },
+          "limit": {
+            "rlimit_as": 16777216,
+            "pipe_capacity": 65536,
+            "producer_proc": {
+              "rchar": 67113012,
+              "wchar": 67108864,
+              "syscr": 265,
+              "syscw": 256
+            }
+          }
+        }
+      },
+      "load_end": [
+        1.2587890625,
+        0.89990234375,
+        0.78955078125
+      ]
+    }
+  },
+  "binaries": {
+    "d13_file": {
+      "release": "1d6cb50772f7911e6465d6bf1cacc75a243481c06b39134068c4275679a8fd38",
+      "emission": "200312e4b8e2fe0183932d49b44e9fc70acc75b3f0cb8de43641e04e45bb13c5"
+    },
+    "d14_file": {
+      "release": "087177eaeb821f34dd221f8ae5512a040702e1c82c0004ae01d45e526999b3e2",
+      "emission": "af4547c7c43609ce9df98fceea23283214f621e13f7f060f7f050e0c274e9494"
+    },
+    "d14_pipe": {
+      "release": "087177eaeb821f34dd221f8ae5512a040702e1c82c0004ae01d45e526999b3e2",
+      "emission": "af4547c7c43609ce9df98fceea23283214f621e13f7f060f7f050e0c274e9494"
+    }
+  }
+}

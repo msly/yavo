@@ -23,6 +23,7 @@ pub struct Field {
     name: int
     ty: Type
     initial: int = -1
+    privateField: bool = false
 }
 
 pub struct VariantInfo {
@@ -122,6 +123,8 @@ pub struct Registry {
     environmentArgs: Vec[Type] = []
     namedArgs: Vec[Type] = []
     fnInstances: Vec[FnInstance] = []
+    // Declaration -> no-type-arguments instance, or -1 if not registered.
+    ordinaryInstances: Vec[int] = []
     ifaceInstances: Vec[FnInstance] = []
     implementations: Vec[int] = []
     fnArgs: Vec[Type] = []
@@ -898,11 +901,19 @@ pub fn standardErrorName(module: int) -> str of static {
     if module == 5 { return "process.Error" }
     if module == 6 { return "fs.ReadError" }
     if module == 7 { return "io.ReadError" }
+    if module == 8 { return "tcp.Error" }
     return "<unknown standard error>"
 }
 
 pub fn standardVariant(ty: Type, name: str) -> int {
     if ty.kind != .StdError { return -1 }
+    if ty.decl == 8 {
+        if name == "InvalidArgument" { return 0 }
+        if name == "Io" { return 1 }
+        if name == "Timeout" { return 2 }
+        if name == "Closed" { return 3 }
+        return -1
+    }
     if name == "Utf8" { return 0 }
     if name == "Io" { return 1 }
     if (ty.decl == 2 || ty.decl == 6) && name == "InvalidPath" { return 2 }
@@ -918,7 +929,7 @@ pub fn standardVariantCount(ty: Type) -> int {
     if ty.kind != .StdError { return 0 }
     if ty.decl == 4 { return 2 }
     if ty.decl == 6 { return 5 }
-    if ty.decl == 7 { return 4 }
+    if ty.decl == 7 || ty.decl == 8 { return 4 }
     return 3
 }
 
@@ -956,6 +967,7 @@ pub fn variantByName(reg: Registry, ts: Vec[Token], ty: Type, nameToken: int) ->
 
 pub fn variantPayloadCount(reg: Registry, ty: Type, variant: int) -> int {
     if ty.kind == .StdError {
+        if ty.decl == 8 && variant != 1 { return 0 }
         if variant >= 2 { return 0 }
         return 1
     }
@@ -989,6 +1001,12 @@ pub fn variantName(reg: Registry, ts: Vec[Token], ty: Type, variant: int) -> Str
         return "Greater".toString()
     }
     if ty.kind == .StdError {
+        if ty.decl == 8 {
+            if variant == 0 { return "InvalidArgument".toString() }
+            if variant == 1 { return "Io".toString() }
+            if variant == 2 { return "Timeout".toString() }
+            return "Closed".toString()
+        }
         if variant == 0 { return "Utf8".toString() }
         if variant == 1 { return "Io".toString() }
         if ty.decl == 6 || ty.decl == 7 {
@@ -1074,6 +1092,10 @@ pub fn builtinType(reg: Registry, ts: Vec[Token], token: int) -> Type {
         module = 5
         imported = file.importsProcess
     }
+    if ts[token].text == "tcp" {
+        module = 8
+        imported = file.importsTcp
+    }
     if module == 0 { return primitive(.Unknown) }
     if ts[token + 2].text == "ReadError" {
         if module == 2 { module = 6 } else if module == 4 { module = 7 } else { return primitive(.Unknown) }
@@ -1085,9 +1107,13 @@ pub fn builtinType(reg: Registry, ts: Vec[Token], token: int) -> Type {
 }
 
 fn standardSuccess(module: int, name: str) -> Type {
+    if module == 8 {
+        if name == "write" || name == "close" { return primitive(.Unit) }
+        if name == "listen" || name == "port" || name == "accept" || name == "connect" { return primitive(.Int) }
+    }
     if (module == 1 && (name == "env" || name == "currentExe")) ||
         (module == 2 && (name == "readText" || name == "readTextLimited" || name == "tempDir" || name == "fileStamp")) ||
-        (module == 3 && name == "fromUtf8") || (module == 4 && (name == "readAll" || name == "readAllLimited")) {
+        (module == 3 && (name == "fromUtf8" || name == "tryTakeUtf8")) || (module == 4 && (name == "readAll" || name == "readAllLimited")) {
         return primitive(.String)
     }
     if module == 2 && (name == "writeNewText" || name == "writeText" || name == "removeFile" || name == "removeDir" ||
@@ -1095,16 +1121,31 @@ fn standardSuccess(module: int, name: str) -> Type {
         return primitive(.Unit)
     }
     if module == 2 && (name == "sameFile" || name == "isSymlink") { return primitive(.Bool) }
+    if module == 2 && (name == "pathKind" || name == "openInput") { return primitive(.Int) }
+    if module == 2 && name == "closeInput" { return primitive(.Unit) }
+    if module == 2 && name == "readTextChunk" { return primitive(.String) }
+    if module == 4 && name == "readLineInto" { return primitive(.Bool) }
+    if module == 4 && (name == "writeAll" || name == "writeBytes") { return primitive(.Unit) }
     if module == 5 && name == "run" { return primitive(.Int) }
-    if module == 5 && name == "runWith" { return primitive(.ProcessExit) }
+    if module == 5 && (name == "runWith" || name == "runCapture") { return primitive(.ProcessExit) }
     return primitive(.Unknown)
 }
 
 pub fn standardResult(reg: Registry, module: int, name: str) -> Type {
     var ok = standardSuccess(module, name)
-    if module == 2 && (name == "readBytes" || name == "readBytesLimited") {
+    if module == 2 && (name == "readBytes" || name == "readBytesLimited" || name == "readInput") {
         for known in reg.unaries {
             if known.kind == .Vec && known.elementKind == .Byte { ok = known }
+        }
+    }
+    if module == 8 && name == "read" {
+        for known in reg.unaries {
+            if known.kind == .Vec && known.elementKind == .Byte { ok = known }
+        }
+    }
+    if module == 2 && name == "dirPage" {
+        for known in reg.unaries {
+            if known.kind == .Vec && known.elementKind == .String { ok = known }
         }
     }
     if module == 4 && name == "readLine" {
@@ -1116,7 +1157,8 @@ pub fn standardResult(reg: Registry, module: int, name: str) -> Type {
     if ok.kind == .Unknown { return primitive(.Unknown) }
     var error = standardError(module)
     if module == 3 { error = primitive(.Utf8Error) }
-    if module == 2 && (name == "readTextLimited" || name == "readBytesLimited") { error = standardError(6) }
+    if module == 2 && (name == "readTextLimited" || name == "readBytesLimited" || name == "readTextChunk" ||
+        name == "openInput" || name == "readInput" || name == "closeInput") { error = standardError(6) }
     if module == 4 && name == "readAllLimited" { error = standardError(7) }
     for index, item in reg.results {
         if same(item.ok, ok) && same(item.error, error) {
@@ -1158,6 +1200,7 @@ fn collectStandardResults(p: Program, ts: Vec[Token], reg: inout Registry) {
             reg.builtinErrors = reg.builtinErrors | (1 << 4)
             let _id = internResult(&reg, primitive(.String), standardError(4))
         }
+        if file.importsTcp { reg.builtinErrors = reg.builtinErrors | (1 << 8) }
         if file.importsProcess {
             reg.builtinErrors = reg.builtinErrors | (1 << 5)
             let _id = internResult(&reg, primitive(.Int), standardError(5))
@@ -1165,7 +1208,7 @@ fn collectStandardResults(p: Program, ts: Vec[Token], reg: inout Registry) {
             var index = 0
             while index + 2 < ts.len() {
                 if ts[index].text == "process" && ts[index + 1].text == "." &&
-                    (ts[index + 2].text == "runWith" || ts[index + 2].text == "Exit") {
+                    (ts[index + 2].text == "runWith" || ts[index + 2].text == "runCapture" || ts[index + 2].text == "Exit") {
                     reg.processExit = true
                     let _exit = internResult(&reg, primitive(.ProcessExit), standardError(5))
                     break
@@ -1179,7 +1222,7 @@ fn collectStandardResults(p: Program, ts: Vec[Token], reg: inout Registry) {
             let receiver = p.expressions[expr.left].token
             let name = ts[expr.token].text.trim()
             if ts[receiver].text == "fs" && p.files[fileOf(reg, expr.token)].importsFs {
-                if name == "readBytes" || name == "readBytesLimited" {
+                if name == "readBytes" || name == "readBytesLimited" || name == "readInput" {
                     let bytes = unary(&reg, .Vec, primitive(.Byte))
                     if name == "readBytes" {
                         let _bytes = internResult(&reg, bytes, standardError(2))
@@ -1188,17 +1231,44 @@ fn collectStandardResults(p: Program, ts: Vec[Token], reg: inout Registry) {
                         let _bytes = internResult(&reg, bytes, standardError(6))
                     }
                 }
-                if name == "readTextLimited" {
+                if name == "openInput" || name == "closeInput" {
+                    reg.builtinErrors = reg.builtinErrors | (1 << 6)
+                    let _input = internResult(&reg, standardSuccess(2, name), standardError(6))
+                }
+                if name == "pathKind" {
+                    let _kind = internResult(&reg, primitive(.Int), standardError(2))
+                }
+                if name == "dirPage" {
+                    let names = unary(&reg, .Vec, primitive(.String))
+                    let _names = internResult(&reg, names, standardError(2))
+                }
+                if name == "readTextLimited" || name == "readTextChunk" {
                     reg.builtinErrors = reg.builtinErrors | (1 << 6)
                     let _text = internResult(&reg, primitive(.String), standardError(6))
                 }
+            }
+            if name == "readLineInto" && ts[receiver].text == "io" && p.files[fileOf(reg, expr.token)].importsIo {
+                let _line = internResult(&reg, primitive(.Bool), standardError(4))
+            }
+            if ts[receiver].text == "tcp" && p.files[fileOf(reg, expr.token)].importsTcp {
+                let value = standardSuccess(8, name)
+                if name == "read" {
+                    let bytes = unary(&reg, .Vec, primitive(.Byte))
+                    let _read = internResult(&reg, bytes, standardError(8))
+                } else if value.kind != .Unknown {
+                    let _tcp = internResult(&reg, value, standardError(8))
+                }
+            }
+            if (name == "writeAll" || name == "writeBytes") &&
+                ts[receiver].text == "io" && p.files[fileOf(reg, expr.token)].importsIo {
+                let _write = internResult(&reg, primitive(.Unit), standardError(4))
             }
             if name == "readAllLimited" && ts[receiver].text == "io" && p.files[fileOf(reg, expr.token)].importsIo {
                 reg.builtinErrors = reg.builtinErrors | (1 << 7)
                 let _text = internResult(&reg, primitive(.String), standardError(7))
             }
         }
-        if expr.kind == .Method && ts[expr.token].text == "fromUtf8" &&
+        if expr.kind == .Method && (ts[expr.token].text == "fromUtf8" || ts[expr.token].text == "tryTakeUtf8") &&
             p.expressions[expr.left].kind == .Name && ts[p.expressions[expr.left].token].text == "String" {
             reg.utf8Error = true
             let _id = internResult(&reg, primitive(.String), primitive(.Utf8Error))
@@ -1248,6 +1318,28 @@ fn declaredIn(reg: Registry, ts: Vec[Token], file: int, nameToken: int) -> int {
     return -1
 }
 
+// Construct sorted, usable spellings only after resolution has failed.
+fn ambiguousType(reg: Registry, ts: Vec[Token], file: int, nameToken: int) -> String {
+    let name = ts[nameToken].text[0..ts[nameToken].text.len()]
+    var candidates: Vec[String] = []
+    for i in 0..reg.files[file].importCount {
+        let item = reg.imports[reg.files[file].importStart + i]
+        let decl = declaredIn(reg, ts, item.file, nameToken)
+        if decl >= 0 && reg.entries[decl].public {
+            candidates.push(support.join3(ts[item.alias].text, ".", name))
+        }
+    }
+    candidates.sort()
+    var message = support.join3("type '", name, "' is ambiguous; qualify it with its module name; candidates: ")
+    for i in 0..candidates.len() {
+        if i > 0 { message.push(", ") }
+        message.push("'")
+        message.push(candidates[i])
+        message.push("'")
+    }
+    return message
+}
+
 // An unqualified type name: the token's own file first, then public types of
 // the modules that file imports. Two different imported candidates are
 // ambiguous (E0010), as in stage0.
@@ -1262,7 +1354,7 @@ pub fn lookup(reg: Registry, ts: Vec[Token], nameToken: int) -> int {
         let decl = declaredIn(reg, ts, module, nameToken)
         if decl >= 0 && reg.entries[decl].public && decl != found {
             if found >= 0 {
-                lexer.fail(ts, nameToken, "E0010", support.join3("type '", ts[nameToken].text, "' is ambiguous; qualify it with its module name"))
+                lexer.fail(ts, nameToken, "E0010", ambiguousType(reg, ts, file, nameToken))
             }
             found = decl
         }
@@ -1284,12 +1376,24 @@ pub fn qualifiedType(reg: Registry, ts: Vec[Token], alias: int, nameToken: int) 
     return -1
 }
 
+// Use the lexical access site, not the caller that triggered specialization.
+// Concrete generic types retain the file of the original declaration.
+pub fn requireFieldAccess(reg: Registry, ts: Vec[Token], decl: int, field: Field, at: int) {
+    if field.privateField && fileOf(reg, at) != reg.entries[decl].file {
+        lexer.fail(ts, at, "E0010", support.join5("private field '", ts[reg.entries[decl].name].text,
+            ".", ts[field.name].text, "' is only accessible in its defining module"))
+    }
+}
+
 pub fn fieldIndex(reg: Registry, ts: Vec[Token], decl: int, nameToken: int) -> int {
     if reg.entries[decl].sendError { return -1 }
     let start = reg.entries[decl].fieldStart
     var i = 0
     while i < reg.entries[decl].fieldCount {
-        if ts[reg.fields[start + i].name].text == ts[nameToken].text { return i }
+        if ts[reg.fields[start + i].name].text == ts[nameToken].text {
+            requireFieldAccess(reg, ts, decl, reg.fields[start + i], nameToken)
+            return i
+        }
         i += 1
     }
     return -1
@@ -1891,7 +1995,7 @@ pub fn instantiateNamed(reg: inout Registry, p: Program, ts: Vec[Token], decl: i
         }
         if itemType.kind == .Unit { lexer.fail(ts, f.name, "U0001", "unit fields are outside the selfhost subset") }
         if itemType.kind == .Result { lexer.fail(ts, f.name, "U0001", "Result fields are outside the selfhost subset") }
-        let item = Field{name: f.name, ty: itemType, initial: f.initial}
+        let item = Field{name: f.name, ty: itemType, initial: f.initial, privateField: f.privateField}
         checkDefault(p, reg, ts, item)
         fields.push(item)
     }

@@ -117,6 +117,68 @@ static bool yv_os_write(int fd, const char *p, size_t n) {
     return true;
 }
 
+/* Checked, immediate stdout output. Keep SIGPIPE handling local to the
+ * calling thread and leave any already-pending signal untouched. */
+static int64_t yv_checked_stdout(const char *p, size_t n) {
+    if (n == 0) return 0;
+#ifdef _WIN32
+    HANDLE h = GetStdHandle(STD_OUTPUT_HANDLE);
+    while (n > 0) {
+        DWORD chunk = n > 0x40000000u ? 0x40000000u : (DWORD)n;
+        DWORD written = 0;
+        if (!WriteFile(h, p, chunk, &written, NULL)) {
+            DWORD error = GetLastError();
+            return error == 0 ? ERROR_WRITE_FAULT : error;
+        }
+        if (written == 0) return ERROR_WRITE_FAULT;
+        p += written;
+        n -= written;
+    }
+    return 0;
+#else
+    sigset_t mask, old, pending;
+    sigemptyset(&mask);
+    sigaddset(&mask, SIGPIPE);
+    int err = pthread_sigmask(SIG_BLOCK, &mask, &old);
+    if (err != 0) return err;
+    if (sigpending(&pending) != 0) {
+        err = errno;
+    } else {
+        bool was_pending = sigismember(&pending, SIGPIPE) == 1;
+        while (n > 0) {
+            size_t chunk = n > 0x40000000u ? 0x40000000u : n;
+            ssize_t written = write(STDOUT_FILENO, p, chunk);
+            if (written < 0 && errno == EINTR) continue;
+            if (written <= 0) {
+                err = written < 0 ? errno : EIO;
+                if (err == EPIPE && !was_pending && sigpending(&pending) == 0 &&
+                        sigismember(&pending, SIGPIPE) == 1) {
+                    int consumed;
+                    (void)sigwait(&mask, &consumed);
+                }
+                break;
+            }
+            p += written;
+            n -= (size_t)written;
+        }
+    }
+    int restore_error = pthread_sigmask(SIG_SETMASK, &old, NULL);
+    return err != 0 ? err : restore_error;
+#endif
+}
+
+static int yv_io_write_all(yv_str text, int64_t *code, uint32_t line, uint32_t col) {
+    (void)line;
+    (void)col;
+    yv_out_lock();
+    *code = yv_checked_stdout(yv_out_buf, yv_out_len);
+    // A partial write must not be retried from byte zero.
+    yv_out_len = 0;
+    if (*code == 0) *code = yv_checked_stdout(text.ptr, text.len);
+    yv_out_unlock();
+    return *code == 0 ? 0 : 2;
+}
+
 static void yv_flush(void) {
     yv_out_lock();
     if (yv_out_len > 0) {
@@ -520,6 +582,11 @@ typedef struct {
     int64_t len;
     int64_t cap;
 } yv_vec;
+
+// A raw byte slice uses the same ordered, checked stdout path as text.
+static int yv_io_write_bytes(yv_vec data, int64_t *code, uint32_t line, uint32_t col) {
+    return yv_io_write_all((yv_str){(const char *)data.ptr, (size_t)data.len}, code, line, col);
+}
 
 YV_NORETURN static void yv_capacity_overflow(uint32_t line, uint32_t col) {
     yv_panic("P-CAPACITY", "capacity overflow", line, col);
@@ -1124,8 +1191,20 @@ YV_F2I(u64, uint64_t, x > -1.0, 18446744073709551616.0)
 static int64_t yv_str_find(yv_str s, yv_str t) {
     if (t.len == 0) return 0;
     if (t.len > s.len) return -1;
-    for (size_t i = 0; i + t.len <= s.len; i++) {
-        if (s.ptr[i] == t.ptr[0] && memcmp(s.ptr + i, t.ptr, t.len) == 0) return (int64_t)i;
+    /* Search only legal candidate starts. A one-byte ASCII separator is
+     * especially common for line and field cursors. Keep explicit lengths
+     * throughout: both the needle and the haystack may contain NUL. */
+    if (t.len == 1) {
+        const char *hit = (const char *)memchr(s.ptr, t.ptr[0], s.len);
+        return hit ? (int64_t)(hit - s.ptr) : -1;
+    }
+    size_t end = s.len - t.len + 1;
+    for (size_t i = 0; i < end;) {
+        const char *hit = (const char *)memchr(s.ptr + i, t.ptr[0], end - i);
+        if (!hit) break;
+        i = (size_t)(hit - s.ptr);
+        if (memcmp(hit + 1, t.ptr + 1, t.len - 1) == 0) return (int64_t)i;
+        i++;
     }
     return -1;
 }
@@ -1143,15 +1222,13 @@ static yv_vec yv_str_split(yv_str s, yv_str sep, uint32_t line, uint32_t col) {
         yv_push_view(&v, s.ptr, s.len, line, col);
         return v;
     }
-    size_t start = 0, i = 0;
-    while (i + sep.len <= s.len) {
-        if (memcmp(s.ptr + i, sep.ptr, sep.len) == 0) {
-            yv_push_view(&v, s.ptr + start, i - start, line, col);
-            i += sep.len;
-            start = i;
-        } else {
-            i++;
-        }
+    size_t start = 0;
+    while (start < s.len) {
+        yv_str tail = {s.ptr + start, s.len - start};
+        int64_t found = yv_str_find(tail, sep);
+        if (found < 0) break;
+        yv_push_view(&v, tail.ptr, (size_t)found, line, col);
+        start += (size_t)found + sep.len;
     }
     yv_push_view(&v, s.ptr + start, s.len - start, line, col);
     return v;
@@ -1234,6 +1311,16 @@ static int64_t yv_utf8_check(const char *p, size_t n) {
         if (cp < min || cp > 0x10FFFF || (cp >= 0xD800 && cp <= 0xDFFF)) return (int64_t)i;
         i += len;
     }
+    return -1;
+}
+
+/* The caller exclusively borrows an owning byte vector; out is a separate,
+ * zero-initialized result slot. Failure must not touch either slot. */
+static int64_t yv_try_take_utf8(yv_vec *bytes, yv_string *out) {
+    int64_t bad = yv_utf8_check(bytes->ptr ? (const char *)bytes->ptr : "", (size_t)bytes->len);
+    if (bad >= 0) return bad;
+    *out = (yv_string){ (char *)bytes->ptr, bytes->len, bytes->cap };
+    *bytes = (yv_vec){0};
     return -1;
 }
 
@@ -1485,6 +1572,45 @@ static int yv_io_read_line(yv_string *out, bool *has, int64_t *code, uint32_t li
     return yv_utf8_status(out, code);
 }
 
+/* Keep the normal growth/reuse path for records up to 2 MiB. A single
+ * outlier should not pin its storage for the rest of a short-line stream.
+ * Require two small rows so alternating short/long rows do not thrash.
+ * Reallocating a live String is safe only under the exclusive inout loan.
+ * Shrinking is optional: a failed realloc leaves the original data intact. */
+static void yv_line_trim(yv_string *out, int64_t previous, bool has) {
+    if (out->cap <= 2 * 1024 * 1024) return;
+    if (!has) {
+        yv_string_drop(out);
+        return;
+    }
+    int64_t recent = previous > out->len ? previous : out->len;
+    if (recent > out->cap / 16) return;
+    /* recent <= cap/16 bounds both the doubling and the size_t cast. */
+    int64_t keep = (int64_t)sizeof yv_in_buf;
+    while (keep < recent * 2) keep *= 2;
+    char *smaller = (char *)realloc(out->ptr, (size_t)keep);
+    if (smaller != NULL) {
+        out->ptr = smaller;
+        out->cap = keep;
+    }
+}
+
+/* `io.readLineInto(&buffer)`: the caller owns this String exclusively.
+ * Reuse its capacity, but never expose partial input or invalid UTF-8,
+ * including when the caller catches the error and keeps using the String.
+ * The ordinary line reader still owns buffering, locking and validation. */
+static int yv_io_read_line_into(yv_string *out, bool *has, int64_t *code, uint32_t line, uint32_t col) {
+    int64_t previous = out->len;
+    out->len = 0;
+    int status = yv_io_read_line(out, has, code, line, col);
+    if (status != 0) {
+        out->len = 0;
+        *has = false;
+    }
+    yv_line_trim(out, previous, *has);
+    return status;
+}
+
 /* A NUL-terminated copy of a path (not counted as a program allocation); NULL if it has a NUL. */
 static char *yv_path_copy(yv_str path, uint32_t line, uint32_t col) {
     if (path.len > 0 && memchr(path.ptr, 0, path.len) != NULL) return NULL;
@@ -1506,6 +1632,131 @@ static wchar_t *yv_wide(const char *s) {
     return w;
 }
 #endif
+
+/* Open exactly one regular file, refusing a final symlink/reparse point.
+ * Keep the native handle opaque to Yavo. Sharing this path with the legacy
+ * positional reader preserves its seek and validation rules. */
+#ifdef _WIN32
+typedef HANDLE yv_input_handle;
+#else
+typedef int yv_input_handle;
+#endif
+
+static int yv_regular_open(yv_str path, int64_t offset, yv_input_handle *out, int64_t *code,
+                           uint32_t line, uint32_t col) {
+    char *p = yv_path_copy(path, line, col);
+    if (p == NULL) return 3;
+    int64_t err = 0;
+#ifdef _WIN32
+    wchar_t *w = yv_wide(p);
+    free(p);
+    if (w == NULL) return 3;
+    HANDLE h = CreateFileW(w, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING,
+                           FILE_FLAG_OPEN_REPARSE_POINT, NULL);
+    DWORD open_error = h == INVALID_HANDLE_VALUE ? GetLastError() : 0;
+    free(w);
+    if (h == INVALID_HANDLE_VALUE) {
+        *code = (int64_t)open_error;
+        return 2;
+    }
+    BY_HANDLE_FILE_INFORMATION info;
+    LARGE_INTEGER pos;
+    pos.QuadPart = offset;
+    if (GetFileType(h) != FILE_TYPE_DISK) err = ERROR_INVALID_HANDLE;
+    else if (!GetFileInformationByHandle(h, &info)) err = GetLastError();
+    else if (info.dwFileAttributes & (FILE_ATTRIBUTE_DIRECTORY | FILE_ATTRIBUTE_REPARSE_POINT))
+        err = ERROR_ACCESS_DENIED;
+    else if (offset && !SetFilePointerEx(h, pos, NULL, FILE_BEGIN)) err = GetLastError();
+    if (err) CloseHandle(h);
+    else *out = h;
+#else
+    /* Refuse a replaced symlink and do not block opening a replaced FIFO. */
+    int fd;
+    do fd = open(p, O_RDONLY | O_CLOEXEC | O_NOFOLLOW | O_NONBLOCK | O_NOCTTY);
+    while (fd < 0 && errno == EINTR);
+    int open_error = fd < 0 ? errno : 0;
+    free(p);
+    if (fd < 0) {
+        *code = open_error;
+        return 2;
+    }
+    /* A caller may have started with one of the standard streams closed.
+     * Do not retain or expose that descriptor as an input handle. */
+    if (fd <= STDERR_FILENO) {
+        int moved;
+        do moved = fcntl(fd, F_DUPFD_CLOEXEC, STDERR_FILENO + 1);
+        while (moved < 0 && errno == EINTR);
+        int move_error = moved < 0 ? errno : 0;
+        (void)close(fd);
+        if (moved < 0) { *code = move_error; return 2; }
+        fd = moved;
+    }
+    struct stat st;
+    if (fstat(fd, &st) < 0) err = errno;
+    else if (!S_ISREG(st.st_mode)) err = EINVAL;
+    else if ((int64_t)(off_t)offset != offset) err = EOVERFLOW;
+    else if (offset && lseek(fd, (off_t)offset, SEEK_SET) == (off_t)-1) err = errno;
+    if (err) (void)close(fd);
+    else *out = fd;
+#endif
+    if (err) { *code = err; return 2; }
+    return 0;
+}
+
+/* Return a nonempty complete UTF-8 prefix or EOF; callers advance by its
+ * actual byte length. If a malformed sequence follows valid bytes, the next
+ * call reports its absolute offset. A 4-byte minimum guarantees progress at
+ * a valid code point. Each call opens its own regular file, with no snapshot
+ * or protection against replacement of ancestor directories. */
+static int yv_fs_read_text_chunk(yv_str path, int64_t offset, int64_t max_bytes, yv_string *out,
+                                 int64_t *code, uint32_t line, uint32_t col) {
+    if (offset < 0 || max_bytes < 4) return 5;
+    yv_input_handle fd;
+    int status = yv_regular_open(path, offset, &fd, code, line, col);
+    if (status) return status;
+    int64_t err = 0;
+    int64_t limit = max_bytes < 65536 ? max_bytes : 65536;
+    yv_grow_capped((void **)&out->ptr, &out->cap, 1, limit, limit, line, col);
+    while (!err && out->len < limit) {
+        size_t request = (size_t)(limit - out->len);
+#ifdef _WIN32
+        DWORD got = 0;
+        if (!ReadFile(fd, out->ptr + out->len, (DWORD)request, &got, NULL)) {
+            err = GetLastError();
+            break;
+        }
+#else
+        ssize_t got = read(fd, out->ptr + out->len, request);
+        if (got < 0 && errno == EINTR) continue;
+        if (got < 0) {
+            err = errno;
+            break;
+        }
+#endif
+        if (!got) break;
+        out->len += (int64_t)got;
+    }
+#ifdef _WIN32
+    if (!CloseHandle(fd) && !err) err = GetLastError();
+    if (out->len > INT64_MAX - offset) err = ERROR_ARITHMETIC_OVERFLOW;
+#else
+    if (close(fd) < 0 && !err) err = errno;
+    if (out->len > INT64_MAX - offset) err = EOVERFLOW;
+#endif
+    if (err) {
+        yv_string_drop(out);
+        *code = err;
+        return 2;
+    }
+    int64_t bad = yv_utf8_check(out->ptr, (size_t)out->len);
+    if (bad == 0) {
+        yv_string_drop(out);
+        *code = offset;
+        return 1;
+    }
+    if (bad > 0) out->len = bad;
+    return 0;
+}
 
 /* Binary file contents. Reject invalid limits before even inspecting the path.
  * Short reads are not EOF: only a zero-byte read completes the input. */
@@ -1928,6 +2179,176 @@ static int yv_fs_is_symlink(yv_str path, bool *out, int64_t *code, uint32_t line
 #endif
     return 0;
 }
+/* fs.pathKind: 1 regular file, 2 directory, 0 link or special object.
+ * Inspect prefixes too, so "link/", "link/." and "link/child" do not traverse
+ * a link on a static tree. This isn't a sandbox: ancestors can be replaced
+ * after inspection and consumers open returned paths independently. */
+#ifdef _WIN32
+static bool yv_dir_sep(wchar_t c) { return c == L'/' || c == L'\\'; }
+#else
+#include <dirent.h>
+#endif
+static int yv_fs_path_kind(yv_str path, int64_t *out, int64_t *code, uint32_t line, uint32_t col) {
+    *out = *code = 0;
+    if (!path.len) return 3;
+    char *p = yv_path_copy(path, line, col);
+    if (!p) return 3;
+#ifdef _WIN32
+    wchar_t *w = yv_wide(p);
+    free(p);
+    if (!w) return 3;
+    size_t n = wcslen(w), start = 0;
+    if (wcspbrk(w, L"*?") || (n >= 2 && w[1] == L':' && (n == 2 || !yv_dir_sep(w[2])))) {
+        free(w);
+        return 3;
+    }
+    if (n >= 2 && w[1] == L':') start = 3;
+    else if (n >= 2 && yv_dir_sep(w[0]) && yv_dir_sep(w[1])) {
+        /* Skip the network server prefix; do not accept a device namespace. */
+        if (n > 3 && w[2] == L'.' && yv_dir_sep(w[3])) { free(w); return 3; }
+        start = 2;
+        while (start < n && !yv_dir_sep(w[start])) start++;
+        if (start < n) start++;
+    }
+    for (size_t i = start; i <= n; ++i) {
+        if (i < n && (!yv_dir_sep(w[i]) || i == 0 || yv_dir_sep(w[i - 1]))) continue;
+        wchar_t save = w[i];
+        w[i] = 0;
+        DWORD attrs = GetFileAttributesW(w);
+        w[i] = save;
+        if (attrs == INVALID_FILE_ATTRIBUTES) { *code = GetLastError(); break; }
+        if (attrs & (FILE_ATTRIBUTE_REPARSE_POINT | FILE_ATTRIBUTE_DEVICE)) break;
+        if (i == n) *out = (attrs & FILE_ATTRIBUTE_DIRECTORY) ? 2 : 1;
+        else if (!(attrs & FILE_ATTRIBUTE_DIRECTORY)) { *code = ERROR_DIRECTORY; break; }
+    }
+    free(w);
+#else
+    for (size_t i = 1; i <= path.len; ++i) {
+        if (i < path.len && (p[i] != '/' || p[i - 1] == '/')) continue;
+        char save = p[i];
+        p[i] = 0;
+        struct stat st;
+        int rc;
+        do rc = lstat(p, &st); while (rc < 0 && errno == EINTR);
+        p[i] = save;
+        if (rc < 0) { *code = errno; break; }
+        if (S_ISLNK(st.st_mode)) break;
+        if (i == path.len) *out = S_ISDIR(st.st_mode) ? 2 : S_ISREG(st.st_mode) ? 1 : 0;
+        else if (!S_ISDIR(st.st_mode)) { *code = ENOTDIR; break; }
+    }
+    free(p);
+#endif
+    return *code ? 2 : 0;
+}
+
+/* Keep the least 1024 names strictly after the cursor in a bounded max-heap.
+ * Native directory order is not stable and a directory need not fit in RAM.
+ * Every additional page trades a rescan for bounded storage and no open
+ * handle between calls. Comparison matches Yavo's String byte order. */
+#define YV_DIR_PAGE 1024
+static void yv_dir_offer(yv_vec *v, yv_str name, yv_str after, uint32_t line, uint32_t col) {
+    if ((name.len == 1 && name.ptr[0] == '.') ||
+        (name.len == 2 && name.ptr[0] == '.' && name.ptr[1] == '.') ||
+        yv_str_cmp(name, after) <= 0) return;
+    if (v->len < YV_DIR_PAGE) {
+        yv_vec_push_slot(v, sizeof(yv_string), line, col);
+        yv_string *a = (yv_string *)v->ptr;
+        int64_t i = v->len - 1;
+        while (i > 0) {
+            int64_t parent = (i - 1) / 2;
+            if (yv_str_cmp(name, yv_string_view(&a[parent])) <= 0) break;
+            a[i] = a[parent];
+            i = parent;
+        }
+        a[i] = yv_string_from(name, line, col);
+        return;
+    }
+    yv_string *a = (yv_string *)v->ptr;
+    if (yv_str_cmp(name, yv_string_view(&a[0])) >= 0) return;
+    yv_string reuse = a[0];
+    reuse.len = 0;
+    yv_string_push(&reuse, name, line, col);
+    int64_t i = 0;
+    while (2 * i + 1 < v->len) {
+        int64_t child = 2 * i + 1;
+        if (child + 1 < v->len && yv_cmp_String(&a[child], &a[child + 1]) < 0) child++;
+        if (yv_str_cmp(name, yv_string_view(&a[child])) >= 0) break;
+        a[i] = a[child];
+        i = child;
+    }
+    a[i] = reuse;
+}
+
+static int yv_fs_dir_page(yv_str path, yv_str after, yv_vec *out, int64_t *code,
+                          uint32_t line, uint32_t col) {
+    *out = (yv_vec){0};
+    int64_t kind;
+    int status = yv_fs_path_kind(path, &kind, code, line, col);
+    if (status) return status;
+#ifdef _WIN32
+    if (kind != 2) { *code = ERROR_DIRECTORY; return 2; }
+    yv_string pattern = yv_string_from(path, line, col);
+    char last = path.ptr[path.len - 1];
+    if (last != '/' && last != '\\') yv_string_push(&pattern, (yv_str){"\\", 1}, line, col);
+    yv_string_push(&pattern, (yv_str){"*\0", 2}, line, col);
+    wchar_t *w = yv_wide(pattern.ptr);
+    yv_string_drop(&pattern);
+    if (!w) return 3;
+    WIN32_FIND_DATAW data;
+    HANDLE h = FindFirstFileW(w, &data);
+    DWORD err = h == INVALID_HANDLE_VALUE ? GetLastError() : 0;
+    free(w);
+    if (h == INVALID_HANDLE_VALUE) {
+        if (err == ERROR_FILE_NOT_FOUND) return 0;
+        *code = err;
+        return 2;
+    }
+    do {
+        char buf[4 * MAX_PATH];
+        int n = WideCharToMultiByte(CP_UTF8, WC_ERR_INVALID_CHARS, data.cFileName, -1,
+                                    buf, sizeof buf, NULL, NULL);
+        if (!n) { *code = GetLastError(); status = 2; break; }
+        yv_dir_offer(out, (yv_str){buf, (size_t)n - 1}, after, line, col);
+    } while (FindNextFileW(h, &data));
+    err = GetLastError();
+    if (!status && err != ERROR_NO_MORE_FILES) { *code = err; status = 2; }
+    if (!FindClose(h) && !status) { *code = GetLastError(); status = 2; }
+#else
+    if (kind != 2) { *code = ENOTDIR; return 2; }
+    char *p = yv_path_copy(path, line, col);
+    if (!p) return 3;
+    int fd;
+    do fd = open(p, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC);
+    while (fd < 0 && errno == EINTR);
+    if (fd < 0) *code = errno;
+    free(p);
+    if (fd < 0) return 2;
+    DIR *dir = fdopendir(fd);
+    if (!dir) { *code = errno; close(fd); return 2; }
+    for (;;) {
+        errno = 0;
+        struct dirent *item = readdir(dir);
+        if (!item) {
+            if (errno == EINTR) continue;
+            if (errno) { *code = errno; status = 2; }
+            break;
+        }
+        yv_str name = {item->d_name, strlen(item->d_name)};
+        int64_t bad = yv_utf8_check(name.ptr, name.len);
+        if (bad >= 0) { *code = bad; status = 1; break; }
+        yv_dir_offer(out, name, after, line, col);
+    }
+    if (closedir(dir) && !status) { *code = errno; status = 2; }
+#endif
+    if (status) {
+        for (int64_t i = 0; i < out->len; ++i) yv_string_drop(&((yv_string *)out->ptr)[i]);
+        yv_vec_free(out);
+    } else if (out->len > 1) {
+        qsort(out->ptr, (size_t)out->len, sizeof(yv_string), yv_cmp_String);
+    }
+    return status;
+}
+
 static bool yv_stamp_matches(char actual[256], yv_str expected) {
     return strlen(actual) == expected.len && memcmp(actual, expected.ptr, expected.len) == 0;
 }
@@ -2429,7 +2850,149 @@ static bool yv_process_env_valid(yv_str entry) {
     return equals != NULL && equals != entry.ptr;
 }
 
-static int yv_process_run_with(yv_str program, yv_vec args, yv_vec env, yv_str in_path, yv_str out_path,
+/* runCapture shares validation, direct argv/env, group/job launch and status
+ * decoding with runWith. Both read ends are serviced by the calling worker.
+ * Keep draining after the per-stream limit; never wait for EOF from a
+ * descendant. The vectors are reserved before launching (no live-child OOM). */
+typedef struct {
+    yv_vec *bytes[2];
+    bool *truncated[2];
+    int64_t limit;
+} yv_capture;
+
+static void yv_capture_keep(yv_capture *capture, unsigned stream, const char *data, size_t n) {
+    yv_vec *v = capture->bytes[stream];
+    size_t room = (size_t)(capture->limit - v->len);
+    if (n > room) {
+        *capture->truncated[stream] = true;
+        n = room;
+    }
+    if (n != 0) {
+        memcpy((char *)v->ptr + v->len, data, n);
+        v->len += (int64_t)n;
+    }
+}
+
+#ifdef _WIN32
+static DWORD yv_capture_error(void) {
+    DWORD error = GetLastError();
+    return error ? error : ERROR_GEN_FAILURE;
+}
+
+/* One chunk per stream per turn so a continuously producing stream cannot
+ * starve the other stream or deadline. After termination consume a snapshot
+ * of the queued bytes, not unbounded input from a surviving pipe writer. */
+static DWORD yv_capture_pump(yv_capture *capture, HANDLE readers[2], bool final, bool *progress) {
+    char data[16384];
+    *progress = false;
+    for (unsigned i = 0; i < 2; i++) {
+        if (!readers[i]) continue;
+        DWORD pending = 0;
+        if (!PeekNamedPipe(readers[i], NULL, 0, NULL, &pending, NULL)) {
+            DWORD e = GetLastError();
+            if (e != ERROR_BROKEN_PIPE) return e ? e : ERROR_GEN_FAILURE;
+            CloseHandle(readers[i]);
+            readers[i] = NULL;
+            continue;
+        }
+        while (pending) {
+            DWORD n = 0;
+            DWORD requested = pending < sizeof data ? pending : (DWORD)sizeof data;
+            if (!ReadFile(readers[i], data, requested, &n, NULL)) {
+                DWORD e = GetLastError();
+                return e ? e : ERROR_GEN_FAILURE;
+            }
+            if (!n) return ERROR_READ_FAULT;
+            *progress = true;
+            yv_capture_keep(capture, i, data, n);
+            if (!final) break;
+            pending -= n;
+        }
+    }
+    return 0;
+}
+#else
+#include <poll.h>
+#include <sys/ioctl.h>
+
+/* Caller holds yv_spawn_lock. Keep both ends above fd 2, and only the
+ * parent's end nonblocking. The child gets blocking stdout/stderr via dup2. */
+static int yv_capture_pipe(int *reader, int *writer) {
+    int fds[2];
+    if (pipe(fds) != 0) return errno;
+    int error = 0;
+    for (unsigned i = 0; i < 2; i++) {
+        if (fds[i] <= STDERR_FILENO) {
+            int moved = fcntl(fds[i], F_DUPFD_CLOEXEC, STDERR_FILENO + 1);
+            if (moved < 0) { error = errno; break; }
+            close(fds[i]);
+            fds[i] = moved;
+        } else if (fcntl(fds[i], F_SETFD, FD_CLOEXEC) < 0) { error = errno; break; }
+    }
+    if (!error && fcntl(fds[0], F_SETFL, O_NONBLOCK) < 0) error = errno;
+    if (error) {
+        close(fds[0]);
+        close(fds[1]);
+        return error;
+    }
+    *reader = fds[0];
+    *writer = fds[1];
+    return 0;
+}
+
+static int yv_capture_pump(yv_capture *capture, int readers[2], bool final, bool *progress) {
+    char data[16384];
+    *progress = false;
+    for (unsigned i = 0; i < 2; i++) {
+        if (readers[i] < 0) continue;
+        /* The leader is gone on the final pass. Read only bytes already in
+         * the pipe, even if a descendant escaped the group and kept it open. */
+        int pending = (int)sizeof data;
+        if (final && ioctl(readers[i], FIONREAD, &pending) < 0) return errno;
+        while (pending > 0) {
+            size_t want = (size_t)pending < sizeof data ? (size_t)pending : sizeof data;
+            ssize_t n = read(readers[i], data, want);
+            if (n < 0) {
+                if (errno == EINTR && final) continue;
+                if (!final && (errno == EINTR || errno == EAGAIN || errno == EWOULDBLOCK)) break;
+                return errno;
+            }
+            if (n == 0) {
+                close(readers[i]);
+                readers[i] = -1;
+                break;
+            }
+            *progress = true;
+            yv_capture_keep(capture, i, data, (size_t)n);
+            if (!final) break;
+            pending -= (int)n;
+        }
+    }
+    return 0;
+}
+
+/* Observe exit without reaping: the PID stays pinned until after killpg. */
+static int yv_capture_watch(yv_capture *capture, int readers[2], pid_t pid, int64_t start,
+                            int64_t timeout_ms, bool *timed_out) {
+    for (;;) {
+        siginfo_t info = {0};
+        if (waitid(P_PID, (id_t)pid, &info, WEXITED | WNOHANG | WNOWAIT) < 0) {
+            if (errno != EINTR) return errno;
+        } else if (info.si_pid == pid) return 0;
+        int64_t left = timeout_ms - (yv_monotonic_ms() - start);
+        if (left <= 0) { *timed_out = true; return 0; }
+        bool progress;
+        int error = yv_capture_pump(capture, readers, false, &progress);
+        if (error) return error;
+        if (!progress) {
+            struct pollfd fds[2] = {{readers[0], POLLIN, 0}, {readers[1], POLLIN, 0}};
+            if (poll(fds, 2, left > 4 ? 4 : (int)left) < 0 && errno != EINTR) return errno;
+        }
+    }
+}
+#endif
+
+static int yv_process_launch(yv_capture *capture, yv_str program, yv_vec args, yv_vec env, yv_str in_path, yv_str out_path,
                                yv_str err_path, int64_t timeout_ms, int64_t *exit_code, int64_t *signal_number,
                                bool *timed_out, int64_t *elapsed_ms, int64_t *code, uint32_t line, uint32_t col) {
     *exit_code = -1;
@@ -2448,6 +3011,12 @@ static int yv_process_run_with(yv_str program, yv_vec args, yv_vec env, yv_str i
     yv_str paths[3] = {in_path, out_path, err_path};
     for (unsigned i = 0; i < 3; i++) {
         if (paths[i].len > 0 && memchr(paths[i].ptr, 0, paths[i].len) != NULL) return 3;
+    }
+    if (capture) {
+        for (unsigned i = 0; i < 2; i++) {
+            yv_vec *v = capture->bytes[i];
+            yv_grow_capped(&v->ptr, &v->cap, 1, capture->limit, capture->limit, line, col);
+        }
     }
     bool shared = out_path.len > 0 && out_path.len == err_path.len && memcmp(out_path.ptr, err_path.ptr, out_path.len) == 0;
 #ifdef _WIN32
@@ -2507,10 +3076,21 @@ static int yv_process_run_with(yv_str program, yv_vec args, yv_vec env, yv_str i
     for (int64_t i = 0; i < env.len; i++) free(wide_entries[i]);
     free(wide_entries);
     if (block == NULL) { free(command_line); free(application); return 3; }
+    HANDLE readers[2] = {NULL, NULL};
     HANDLE handles[3] = {NULL, NULL, NULL};
     DWORD error = 0;
     SECURITY_ATTRIBUTES inherit = {sizeof inherit, NULL, TRUE};
     for (unsigned i = 0; i < 3 && error == 0; i++) {
+        if (capture && i > 0) {
+            HANDLE reader, writer;
+            if (!CreatePipe(&reader, &writer, &inherit, 65536)) error = yv_capture_error();
+            else {
+                readers[i - 1] = reader;
+                handles[i] = writer;
+                if (!SetHandleInformation(reader, HANDLE_FLAG_INHERIT, 0)) error = yv_capture_error();
+            }
+            continue;
+        }
         if (i == 2 && shared) {
             if (!DuplicateHandle(GetCurrentProcess(), handles[1], GetCurrentProcess(), &handles[2], 0, TRUE,
                                  DUPLICATE_SAME_ACCESS)) { error = GetLastError(); handles[2] = NULL; }
@@ -2584,7 +3164,31 @@ static int yv_process_run_with(yv_str program, yv_vec args, yv_vec env, yv_str i
     free(command_line);
     free(application);
     if (created) CloseHandle(child.hThread);
-    if (error == 0) {
+    bool launched = error == 0;
+    if (launched && capture) {
+        bool progress = false;
+        for (;;) {
+            DWORD wait = WaitForSingleObject(child.hProcess, 0);
+            if (wait == WAIT_OBJECT_0) break;
+            if (wait != WAIT_TIMEOUT) { error = yv_capture_error(); break; }
+            if (yv_monotonic_ms() - start >= timeout_ms) { *timed_out = true; break; }
+            error = yv_capture_pump(capture, readers, false, &progress);
+            if (error) break;
+            if (!progress) Sleep(1);
+        }
+        if (!TerminateJobObject(job, 1)) {
+            if (!error) error = yv_capture_error();
+            TerminateProcess(child.hProcess, 1);
+        }
+        if (WaitForSingleObject(child.hProcess, INFINITE) != WAIT_OBJECT_0 && !error) error = yv_capture_error();
+        *elapsed_ms = yv_monotonic_ms() - start;
+        if (!error && !*timed_out) {
+            DWORD status = 0;
+            if (GetExitCodeProcess(child.hProcess, &status)) *exit_code = (int64_t)status;
+            else error = yv_capture_error();
+        }
+        if (!error) error = yv_capture_pump(capture, readers, true, &progress);
+    } else if (error == 0) {
         DWORD wait = WaitForSingleObject(child.hProcess, timeout_ms > 0 ? (DWORD)(timeout_ms > 0x7FFFFFFF ? 0x7FFFFFFF : timeout_ms) : INFINITE);
         if (wait == WAIT_TIMEOUT) {
             *timed_out = true;
@@ -2600,11 +3204,13 @@ static int yv_process_run_with(yv_str program, yv_vec args, yv_vec env, yv_str i
     }
     if (created) CloseHandle(child.hProcess);
     if (job != NULL) { TerminateJobObject(job, 1); CloseHandle(job); }
-    if (error != 0) { *code = error; return 2; }
+    for (unsigned i = 0; i < 2; i++) if (readers[i]) CloseHandle(readers[i]);
+    if (error != 0) { *code = capture && launched ? -(int64_t)error : (int64_t)error; return 2; }
 #else
+    int readers[2] = {-1, -1};
     int fds[3] = {-1, -1, -1};
     int failure = 0;
-    for (unsigned i = 0; i < 3 && failure == 0; i++) {
+    for (unsigned i = 0; i < (capture ? 1u : 3u) && failure == 0; i++) {
         int fd;
         if (i == 2 && shared) fd = fcntl(fds[1], F_DUPFD_CLOEXEC, STDERR_FILENO + 1);
         else {
@@ -2643,6 +3249,9 @@ static int yv_process_run_with(yv_str program, yv_vec args, yv_vec env, yv_str i
         int locked_status = pthread_mutex_lock(&yv_spawn_lock);
         bool locked = locked_status == 0;
         failure = locked_status;
+        for (unsigned i = 0; capture && failure == 0 && i < 2; i++) {
+            failure = yv_capture_pipe(&readers[i], &fds[i + 1]);
+        }
         if (failure == 0 && pipe(errors) < 0) failure = errno;
         for (unsigned i = 0; failure == 0 && i < 2; i++) {
             if (errors[i] <= STDERR_FILENO) {
@@ -2700,11 +3309,19 @@ static int yv_process_run_with(yv_str program, yv_vec args, yv_vec env, yv_str i
     if (errors[1] >= 0) close(errors[1]);
     for (unsigned i = 0; i < 3; i++) if (fds[i] >= 0) close(fds[i]);
     int status = 0;
-    bool reaped = false;
+    bool reaped = false, launched = false;
     if (pid > 0) {
         int launch_error = 0;
         size_t got = 0;
         while (got < sizeof launch_error) {
+            if (capture) {
+                int64_t left = timeout_ms - (yv_monotonic_ms() - start);
+                struct pollfd launch = {errors[0], POLLIN, 0};
+                int ready = poll(&launch, 1, left > 0 ? (int)left : 0);
+                if (ready < 0 && errno == EINTR) continue;
+                if (ready < 0) { failure = errno; break; }
+                if (ready == 0) { *timed_out = true; break; }
+            }
             ssize_t n = read(errors[0], (char *)&launch_error + got, sizeof launch_error - got);
             if (n < 0 && errno == EINTR) continue;
             if (n < 0) { failure = errno; break; }
@@ -2713,6 +3330,17 @@ static int yv_process_run_with(yv_str program, yv_vec args, yv_vec env, yv_str i
         }
         if (got != 0 && got != sizeof launch_error && failure == 0) failure = EIO;
         if (got == sizeof launch_error) failure = launch_error;
+        if (capture) {
+            launched = !failure && !*timed_out;
+            if (launched) failure = yv_capture_watch(capture, readers, pid, start, timeout_ms, timed_out);
+            /* No group signal after reaping: the PID might have been reused.
+             * A deadline in the launch handshake can precede setpgid. */
+            if (!launched || failure != ECHILD) {
+                if (kill(-pid, SIGKILL) < 0 && errno != ESRCH && !failure) failure = errno;
+                if (*timed_out || failure) (void)kill(pid, SIGKILL);
+            }
+            timeout_ms = 0; /* Drain/watch is over. Always join the direct child below. */
+        }
         long pause_ns = 1000000;
         for (;;) {
             bool polling = failure == 0 && timeout_ms > 0;
@@ -2735,22 +3363,65 @@ static int yv_process_run_with(yv_str program, yv_vec args, yv_vec env, yv_str i
             if (pause_ns < 10000000) pause_ns *= 2;
         }
         *elapsed_ms = yv_monotonic_ms() - start;
-        /* The group outlives its reaped leader only while members remain, so its id is not reused. */
-        (void)kill(-pid, SIGKILL);
+        if (capture) {
+            bool progress;
+            if (!failure) failure = yv_capture_pump(capture, readers, true, &progress);
+        } else {
+            /* The group outlives its reaped leader only while members remain, so its id is not reused. */
+            (void)kill(-pid, SIGKILL);
+        }
     }
+    for (unsigned i = 0; i < 2; i++) if (readers[i] >= 0) close(readers[i]);
     if (errors[0] >= 0) close(errors[0]);
     if (argv != NULL) for (int64_t i = 0; i <= args.len; i++) free(argv[i]);
     if (envp != NULL) for (int64_t i = 0; i < env.len; i++) free(envp[i]);
     free(argv);
     free(envp);
-    if (failure != 0) { *code = failure; return 2; }
-    if (!reaped) { *code = EIO; return 2; }
+    if (failure != 0) { *code = launched ? -(int64_t)failure : (int64_t)failure; return 2; }
+    if (!reaped) { *code = launched ? -EIO : EIO; return 2; }
     if (*timed_out) return 0;
     if (WIFEXITED(status)) *exit_code = WEXITSTATUS(status);
     else if (WIFSIGNALED(status)) *signal_number = WTERMSIG(status);
-    else { *code = EIO; return 2; }
+    else { *code = launched ? -EIO : EIO; return 2; }
 #endif
     return 0;
+}
+
+static int yv_process_run_with(yv_str program, yv_vec args, yv_vec env, yv_str in_path, yv_str out_path,
+                               yv_str err_path, int64_t timeout_ms, int64_t *exit_code, int64_t *signal_number,
+                               bool *timed_out, int64_t *elapsed_ms, int64_t *code, uint32_t line, uint32_t col) {
+    return yv_process_launch(NULL, program, args, env, in_path, out_path, err_path, timeout_ms,
+                             exit_code, signal_number, timed_out, elapsed_ms, code, line, col);
+}
+
+/* runCapture alone uses negative Io payloads for post-launch supervision
+ * errors, positive for setup/launch. A nonzero exit or timeout is still Exit. */
+static int yv_process_run_capture(yv_str program, yv_vec args, yv_vec env, int64_t timeout_ms, int64_t limit,
+                                  yv_vec *out, yv_vec *err, bool *out_truncated, bool *err_truncated,
+                                  int64_t *exit_code, int64_t *signal_number, bool *timed_out,
+                                  int64_t *elapsed_ms, int64_t *code, uint32_t line, uint32_t col) {
+    out->len = err->len = 0;
+    *out_truncated = *err_truncated = false;
+    if (limit < 0 || limit > 8388608 || timeout_ms < 1 || timeout_ms > INT32_MAX ||
+        out == err || out_truncated == err_truncated) return 3;
+#ifdef _WIN32
+    /* Require an explicit executable path, not a batch file or implicit search.
+     * This restriction is local to runCapture; runWith keeps its legacy ABI. */
+    if (program.len < 5 || (!memchr(program.ptr, '/', program.len) &&
+                            !memchr(program.ptr, '\\', program.len))) return 3;
+    const char *ext = program.ptr + program.len - 4;
+    if (ext[0] != '.' || (ext[1] != 'e' && ext[1] != 'E') ||
+        (ext[2] != 'x' && ext[2] != 'X') || (ext[3] != 'e' && ext[3] != 'E')) return 3;
+#endif
+    yv_capture capture = {{out, err}, {out_truncated, err_truncated}, limit};
+    yv_str null_path = {"", 0};
+    int status = yv_process_launch(&capture, program, args, env, null_path, null_path, null_path, timeout_ms,
+                                   exit_code, signal_number, timed_out, elapsed_ms, code, line, col);
+    if (status != 0) {
+        out->len = err->len = 0;
+        *out_truncated = *err_truncated = false;
+    }
+    return status;
 }
 
 static yv_vec yv_args = {0};
@@ -2846,6 +3517,481 @@ static void yv_cond_wait(yv_condt *c, yv_lockt *l) { (void)pthread_cond_wait(c, 
 static void yv_cond_wake(yv_condt *c) { (void)pthread_cond_broadcast(c); }
 static void yv_cond_destroy(yv_condt *c) { (void)pthread_cond_destroy(c); }
 #endif
+
+/* ---- Bounded file inputs: token zero borrows the shared stdin reader.
+ * Positive tokens index only this registry, never native descriptors.
+ * Invalidating before waiting and never wrapping the generation prevents
+ * stale or duplicate closes from affecting a newly opened file. */
+enum { YV_INPUT_CAP = 256 };
+typedef struct {
+    int64_t token;
+    yv_input_handle fd;
+    unsigned pins;
+} yv_input_slot;
+static yv_input_slot yv_inputs[YV_INPUT_CAP];
+static int64_t yv_input_epoch;
+static yv_lockt yv_input_lock = YV_LOCK_INIT;
+#ifdef _WIN32
+static yv_condt yv_input_idle = CONDITION_VARIABLE_INIT;
+static int64_t yv_input_drop(yv_input_handle fd) {
+    return CloseHandle(fd) ? 0 : (int64_t)GetLastError();
+}
+#else
+static yv_condt yv_input_idle = PTHREAD_COND_INITIALIZER;
+static int64_t yv_input_drop(yv_input_handle fd) {
+    /* Never retry close on EINTR: another thread may already reuse fd. */
+    return close(fd) == 0 ? 0 : errno;
+}
+#endif
+
+static int yv_input_open(yv_str path, int64_t *out, int64_t *code, uint32_t line, uint32_t col) {
+    yv_input_handle fd;
+    int status = yv_regular_open(path, 0, &fd, code, line, col);
+    if (status) return status;
+    yv_lock_acq(&yv_input_lock);
+    if (yv_input_epoch <= INT64_MAX - 2 * YV_INPUT_CAP) {
+        for (int i = 0; i < YV_INPUT_CAP; ++i) {
+            if (yv_inputs[i].token != 0) continue;
+            yv_input_epoch += YV_INPUT_CAP;
+            *out = yv_input_epoch + i;
+            yv_inputs[i] = (yv_input_slot){*out, fd, 0};
+            yv_lock_rel(&yv_input_lock);
+            return 0;
+        }
+    }
+    yv_lock_rel(&yv_input_lock);
+    (void)yv_input_drop(fd);
+#ifdef _WIN32
+    *code = ERROR_TOO_MANY_OPEN_FILES;
+#else
+    *code = EMFILE;
+#endif
+    return 2;
+}
+
+static bool yv_input_acquire(int64_t token, yv_input_handle *out) {
+    if (token <= 0) return false;
+    yv_input_slot *s = &yv_inputs[token % YV_INPUT_CAP];
+    yv_lock_acq(&yv_input_lock);
+    bool valid = s->token == token;
+    if (valid) { ++s->pins; *out = s->fd; }
+    yv_lock_rel(&yv_input_lock);
+    return valid;
+}
+
+static void yv_input_release(int64_t token) {
+    yv_input_slot *s = &yv_inputs[token % YV_INPUT_CAP];
+    yv_lock_acq(&yv_input_lock);
+    if (--s->pins == 0 && s->token < 0) yv_cond_wake(&yv_input_idle);
+    yv_lock_rel(&yv_input_lock);
+}
+
+static int yv_input_close(int64_t token, int64_t *code, uint32_t line, uint32_t col) {
+    (void)line; (void)col;
+    if (token == 0) return 0;
+    if (token > 0) {
+        yv_input_slot *s = &yv_inputs[token % YV_INPUT_CAP];
+        yv_lock_acq(&yv_input_lock);
+        if (s->token == token) {
+            s->token = -token;
+            while (s->pins) yv_cond_wait(&yv_input_idle, &yv_input_lock);
+            yv_input_handle fd = s->fd;
+            s->token = 0;
+            yv_lock_rel(&yv_input_lock);
+            *code = yv_input_drop(fd);
+            return *code ? 2 : 0;
+        }
+        yv_lock_rel(&yv_input_lock);
+    }
+#ifdef _WIN32
+    *code = ERROR_INVALID_HANDLE;
+#else
+    *code = EBADF;
+#endif
+    return 2;
+}
+/* One bounded raw read: no lookahead to fill a short block and no UTF-8
+ * assumption at block boundaries. An empty success is EOF. Invalid limits
+ * consume no input; errors never transfer an allocation. */
+static int yv_input_read(int64_t handle, int64_t limit, yv_vec *out, int64_t *code,
+                         uint32_t line, uint32_t col) {
+    *out = (yv_vec){0};
+    if (limit < 1 || limit > (int64_t)sizeof yv_in_buf) return 5;
+    if (handle == 0) {
+        /* Share the cursor: readLine or a failed readAllLimited may have
+         * buffered bytes. Drain these first, even if the writer is idle. */
+        int64_t err = 0;
+        yv_in_lock();
+        if (yv_in_pos < yv_in_len || yv_in_fill((size_t)limit, &err)) {
+            size_t n = yv_in_len - yv_in_pos;
+            if (n > (size_t)limit) n = (size_t)limit;
+            yv_grow_capped(&out->ptr, &out->cap, 1, (int64_t)n, limit, line, col);
+            memcpy(out->ptr, yv_in_buf + yv_in_pos, n);
+            out->len = (int64_t)n;
+            yv_in_pos += n;
+        }
+        yv_in_unlock();
+        if (err) { *code = err; return 2; }
+        return 0;
+    }
+    yv_input_handle fd;
+    if (!yv_input_acquire(handle, &fd)) {
+#ifdef _WIN32
+        *code = ERROR_INVALID_HANDLE;
+#else
+        *code = EBADF;
+#endif
+        return 2;
+    }
+    yv_grow_capped(&out->ptr, &out->cap, 1, limit, limit, line, col);
+    int64_t err = 0;
+#ifdef _WIN32
+    DWORD got = 0;
+    if (ReadFile(fd, out->ptr, (DWORD)limit, &got, NULL)) out->len = (int64_t)got;
+    else {
+        DWORD e = GetLastError();
+        if (e != ERROR_HANDLE_EOF) err = (int64_t)e;
+    }
+#else
+    ssize_t got;
+    do got = read(fd, out->ptr, (size_t)limit); while (got < 0 && errno == EINTR);
+    if (got < 0) err = errno;
+    else out->len = (int64_t)got;
+#endif
+    yv_input_release(handle);
+    if (!out->len) yv_vec_free(out);
+    if (err) { *code = err; return 2; }
+    return 0;
+}
+
+/* ---- tcp: blocking, deadline-bounded IPv4 loopback operations. ----
+ * 0 success, 1 InvalidArgument, 2 Io(code), 3 Timeout, 4 Closed.
+ * Never expose OS descriptors or accept an address from the application.
+ * The caller owns each positive token and must explicitly close it. */
+#ifdef _WIN32
+#include <winsock2.h>
+typedef SOCKET yv_tcp_fd;
+typedef int yv_tcp_len;
+#define YV_TCP_BAD INVALID_SOCKET
+#define YV_TCP_FULL WSAEMFILE
+/* The ordinary driver need not link Winsock for unrelated applications. */
+#define YV_TCP_FUNCTIONS(X) \
+    X(WSAStartup) X(WSACleanup) X(WSAGetLastError) X(WSASocketW) X(ioctlsocket) \
+    X(closesocket) X(accept) X(bind) X(listen) X(connect) X(getsockname) \
+    X(getsockopt) X(select) X(recv) X(send) X(htonl) X(htons) X(ntohs)
+#define YV_TCP_DECLARE(name) static __typeof__(&name) yv_ws_##name;
+YV_TCP_FUNCTIONS(YV_TCP_DECLARE)
+#undef YV_TCP_DECLARE
+#define YV_TCP_CALL(name) yv_ws_##name
+static INIT_ONCE yv_tcp_init_once = INIT_ONCE_STATIC_INIT;
+static int yv_tcp_init_error;
+static void yv_tcp_cleanup(void) { yv_ws_WSACleanup(); }
+static BOOL CALLBACK yv_tcp_load(PINIT_ONCE once, PVOID data, PVOID *context) {
+    (void)once; (void)data; (void)context;
+    HMODULE dll = LoadLibraryExW(L"ws2_32.dll", NULL, LOAD_LIBRARY_SEARCH_SYSTEM32);
+    if (!dll) { yv_tcp_init_error = (int)GetLastError(); return TRUE; }
+#define YV_TCP_LOAD(name) \
+    yv_ws_##name = (__typeof__(&name))GetProcAddress(dll, #name); \
+    if (!yv_ws_##name) { yv_tcp_init_error = ERROR_PROC_NOT_FOUND; FreeLibrary(dll); return TRUE; }
+    YV_TCP_FUNCTIONS(YV_TCP_LOAD)
+#undef YV_TCP_LOAD
+    WSADATA ws;
+    yv_tcp_init_error = yv_ws_WSAStartup(MAKEWORD(2, 2), &ws);
+    if (yv_tcp_init_error) FreeLibrary(dll);
+    else if (atexit(yv_tcp_cleanup)) {
+        yv_tcp_cleanup(); FreeLibrary(dll);
+        yv_tcp_init_error = ERROR_NOT_ENOUGH_MEMORY;
+    }
+    return TRUE;
+}
+#undef YV_TCP_FUNCTIONS
+static int yv_tcp_error(void) { return yv_ws_WSAGetLastError(); }
+static int yv_tcp_drop(yv_tcp_fd fd) { return yv_ws_closesocket(fd); }
+static bool yv_tcp_retry(int e) { return e == WSAEINTR || e == WSAEWOULDBLOCK; }
+static yv_condt yv_tcp_idle = CONDITION_VARIABLE_INIT;
+#else
+#include <sys/socket.h>
+#include <netinet/in.h>
+typedef int yv_tcp_fd;
+typedef socklen_t yv_tcp_len;
+#define YV_TCP_BAD (-1)
+#define YV_TCP_FULL EMFILE
+#define YV_TCP_CALL(name) name
+static int yv_tcp_error(void) { return errno; }
+static int yv_tcp_drop(yv_tcp_fd fd) { return close(fd); }
+static bool yv_tcp_retry(int e) { return e == EINTR || e == EAGAIN || e == EWOULDBLOCK; }
+static yv_condt yv_tcp_idle = PTHREAD_COND_INITIALIZER;
+#endif
+
+/* Short critical sections pin a socket across nonblocking I/O. Closing
+ * invalidates the token, waits for active pins, then closes exactly once.
+ * Tokens never wrap; an old copy cannot acquire a reused slot or descriptor. */
+enum { YV_TCP_CAP = 256 };
+typedef struct {
+    int64_t token;
+    yv_tcp_fd fd;
+    int port; /* assigned local port on listeners, zero on connected sockets */
+    unsigned pins;
+} yv_tcp_slot;
+static yv_tcp_slot yv_tcp_slots[YV_TCP_CAP];
+static int64_t yv_tcp_epoch;
+static yv_lockt yv_tcp_lock = YV_LOCK_INIT;
+
+static int yv_tcp_publish(yv_tcp_fd fd, int port, int64_t *out, int64_t *code) {
+    yv_lock_acq(&yv_tcp_lock);
+    if (yv_tcp_epoch <= INT64_MAX - 2 * YV_TCP_CAP) {
+        for (int i = 0; i < YV_TCP_CAP; ++i) {
+            if (yv_tcp_slots[i].token != 0) continue;
+            yv_tcp_epoch += YV_TCP_CAP;
+            *out = yv_tcp_epoch + i;
+            yv_tcp_slots[i] = (yv_tcp_slot){*out, fd, port, 0};
+            yv_lock_rel(&yv_tcp_lock);
+            return 0;
+        }
+    }
+    yv_lock_rel(&yv_tcp_lock);
+    yv_tcp_drop(fd);
+    *code = YV_TCP_FULL;
+    return 2;
+}
+
+static int yv_tcp_pin(int64_t token, bool listener, yv_tcp_slot **slot) {
+    if (token <= 0) return 4;
+    yv_tcp_slot *s = &yv_tcp_slots[token % YV_TCP_CAP];
+    yv_lock_acq(&yv_tcp_lock);
+    int status = s->token != token ? 4 : (s->port != 0) != listener ? 1 : 0;
+    if (!status) { s->pins++; *slot = s; }
+    yv_lock_rel(&yv_tcp_lock);
+    return status;
+}
+
+static void yv_tcp_unpin(yv_tcp_slot *s) {
+    yv_lock_acq(&yv_tcp_lock);
+    if (--s->pins == 0 && s->token < 0) yv_cond_wake(&yv_tcp_idle);
+    yv_lock_rel(&yv_tcp_lock);
+}
+
+static int yv_tcp_close(int64_t token, int64_t *code, uint32_t line, uint32_t col) {
+    (void)line; (void)col;
+    if (token <= 0) return 4;
+    yv_tcp_slot *s = &yv_tcp_slots[token % YV_TCP_CAP];
+    yv_lock_acq(&yv_tcp_lock);
+    if (s->token != token) { yv_lock_rel(&yv_tcp_lock); return 4; }
+    s->token = -token;
+    while (s->pins) yv_cond_wait(&yv_tcp_idle, &yv_tcp_lock);
+    yv_tcp_fd fd = s->fd;
+    s->token = 0;
+    yv_lock_rel(&yv_tcp_lock);
+    /* Never retry close: the descriptor may already have been reused. */
+    if (yv_tcp_drop(fd)) { *code = yv_tcp_error(); return 2; }
+    return 0;
+}
+
+static int yv_tcp_port(int64_t token, int64_t *out, int64_t *code, uint32_t line, uint32_t col) {
+    (void)code; (void)line; (void)col;
+    yv_tcp_slot *s;
+    int status = yv_tcp_pin(token, true, &s);
+    if (!status) { *out = s->port; yv_tcp_unpin(s); }
+    return status;
+}
+
+/* Create or accept a nonblocking, noninheritable socket. On Unix, serialize
+ * the brief CLOEXEC window with process launch. The listener is nonblocking;
+ * never wait for readiness under the spawn lock. */
+static int yv_tcp_open(yv_tcp_slot *listener, yv_tcp_fd *out) {
+#ifdef _WIN32
+    if (!InitOnceExecuteOnce(&yv_tcp_init_once, yv_tcp_load, NULL, NULL)) return (int)GetLastError();
+    if (yv_tcp_init_error) return yv_tcp_init_error;
+    yv_tcp_fd fd = listener ? yv_ws_accept(listener->fd, NULL, NULL) :
+        yv_ws_WSASocketW(AF_INET, SOCK_STREAM, IPPROTO_TCP, NULL, 0,
+                         WSA_FLAG_NO_HANDLE_INHERIT | WSA_FLAG_OVERLAPPED);
+    if (fd == YV_TCP_BAD) return yv_tcp_error();
+    u_long mode = 1;
+    int error = 0;
+    if (!SetHandleInformation((HANDLE)fd, HANDLE_FLAG_INHERIT, 0)) error = (int)GetLastError();
+    else if (yv_ws_ioctlsocket(fd, FIONBIO, &mode)) error = yv_tcp_error();
+#else
+    int error = pthread_mutex_lock(&yv_spawn_lock);
+    if (error) return error;
+    int fd = listener ? accept(listener->fd, NULL, NULL) : socket(AF_INET, SOCK_STREAM, 0);
+    if (fd < 0) error = errno;
+    /* Do not accidentally alias a closed stdin/out/err. */
+    else if (fd <= STDERR_FILENO) {
+        int moved = fcntl(fd, F_DUPFD, STDERR_FILENO + 1);
+        if (moved < 0) error = errno;
+        close(fd);
+        fd = moved;
+    }
+    if (!error && fcntl(fd, F_SETFD, FD_CLOEXEC) < 0) error = errno;
+    if (error && fd >= 0) close(fd);
+    pthread_mutex_unlock(&yv_spawn_lock);
+    if (error) return error;
+    int flags = fcntl(fd, F_GETFL);
+    if (flags < 0 || fcntl(fd, F_SETFL, flags | O_NONBLOCK) < 0) error = errno;
+#ifdef SO_NOSIGPIPE
+    int one = 1;
+    if (!error && setsockopt(fd, SOL_SOCKET, SO_NOSIGPIPE, &one, sizeof one)) error = errno;
+#endif
+#endif
+    if (error) { yv_tcp_drop(fd); return error; }
+    *out = fd;
+    return 0;
+}
+
+static struct sockaddr_in yv_tcp_local(int port) {
+    struct sockaddr_in addr = {0};
+    addr.sin_family = AF_INET;
+#ifdef __APPLE__
+    addr.sin_len = sizeof addr;
+#endif
+    addr.sin_addr.s_addr = YV_TCP_CALL(htonl)(INADDR_LOOPBACK);
+    addr.sin_port = YV_TCP_CALL(htons)((uint16_t)port);
+    return addr;
+}
+
+static int yv_tcp_listen(int64_t *out, int64_t *code, uint32_t line, uint32_t col) {
+    (void)line; (void)col;
+    yv_tcp_fd fd;
+    int error = yv_tcp_open(NULL, &fd);
+    if (error) { *code = error; return 2; }
+    struct sockaddr_in addr = yv_tcp_local(0);
+    yv_tcp_len n = sizeof addr;
+    if (YV_TCP_CALL(bind)(fd, (struct sockaddr *)&addr, n) ||
+        YV_TCP_CALL(listen)(fd, 32) ||
+        YV_TCP_CALL(getsockname)(fd, (struct sockaddr *)&addr, &n)) {
+        *code = yv_tcp_error(); yv_tcp_drop(fd); return 2;
+    }
+    return yv_tcp_publish(fd, YV_TCP_CALL(ntohs)(addr.sin_port), out, code);
+}
+
+/* Poll in short slices only for a published token, so concurrent close
+ * does not wait for the caller's entire budget. Interrupted polls, spurious
+ * wakeups and partial writes all spend the original monotonic deadline. */
+static int yv_tcp_wait(yv_tcp_fd fd, yv_tcp_slot *s, bool writing, int64_t deadline, int64_t *code) {
+    for (;;) {
+        if (s) {
+            yv_lock_acq(&yv_tcp_lock);
+            bool closed = s->token < 0;
+            yv_lock_rel(&yv_tcp_lock);
+            if (closed) return 4;
+        }
+        int64_t left = deadline - yv_monotonic_ms();
+        if (left <= 0) return 3;
+        int ms = s && left > 20 ? 20 : (int)left;
+#ifdef _WIN32
+        fd_set ready, failed;
+        FD_ZERO(&ready); FD_SET(fd, &ready);
+        FD_ZERO(&failed); FD_SET(fd, &failed);
+        struct timeval delay = {ms / 1000, (ms % 1000) * 1000};
+        int n = yv_ws_select(0, writing ? NULL : &ready, writing ? &ready : NULL, &failed, &delay);
+#else
+        struct pollfd p = {fd, writing ? POLLOUT : POLLIN, 0};
+        int n = poll(&p, 1, ms);
+#endif
+        if (n > 0) return yv_monotonic_ms() < deadline ? 0 : 3;
+        if (n < 0) {
+            int e = yv_tcp_error();
+            if (!yv_tcp_retry(e)) { *code = e; return 2; }
+        }
+    }
+}
+
+static int yv_tcp_accept(int64_t token, int64_t timeout_ms, int64_t *out, int64_t *code,
+                         uint32_t line, uint32_t col) {
+    (void)line; (void)col;
+    if (timeout_ms < 1 || timeout_ms > INT32_MAX) return 1;
+    int64_t deadline = yv_monotonic_ms() + timeout_ms;
+    yv_tcp_slot *s;
+    int status = yv_tcp_pin(token, true, &s);
+    if (status) return status;
+    yv_tcp_fd fd;
+    while (!(status = yv_tcp_wait(s->fd, s, false, deadline, code))) {
+        int e = yv_tcp_open(s, &fd);
+        if (!e) break;
+        if (!yv_tcp_retry(e)) { *code = e; status = 2; break; }
+    }
+    yv_tcp_unpin(s);
+    return status ? status : yv_tcp_publish(fd, 0, out, code);
+}
+
+static int yv_tcp_connect(int64_t port, int64_t timeout_ms, int64_t *out, int64_t *code,
+                          uint32_t line, uint32_t col) {
+    (void)line; (void)col;
+    if (port < 1 || port > 65535 || timeout_ms < 1 || timeout_ms > INT32_MAX) return 1;
+    int64_t deadline = yv_monotonic_ms() + timeout_ms;
+    yv_tcp_fd fd;
+    int error = yv_tcp_open(NULL, &fd);
+    if (error) { *code = error; return 2; }
+    struct sockaddr_in addr = yv_tcp_local((int)port);
+    if (YV_TCP_CALL(connect)(fd, (struct sockaddr *)&addr, sizeof addr)) {
+        error = yv_tcp_error();
+#ifdef _WIN32
+        bool pending = error == WSAEWOULDBLOCK || error == WSAEINPROGRESS;
+#else
+        bool pending = error == EINPROGRESS || error == EINTR;
+#endif
+        if (pending) {
+            int status = yv_tcp_wait(fd, NULL, true, deadline, code);
+            if (status) { yv_tcp_drop(fd); return status; }
+            yv_tcp_len n = sizeof error;
+            if (YV_TCP_CALL(getsockopt)(fd, SOL_SOCKET, SO_ERROR, (void *)&error, &n))
+                error = yv_tcp_error();
+        }
+        if (error) { *code = error; yv_tcp_drop(fd); return 2; }
+    }
+    return yv_tcp_publish(fd, 0, out, code);
+}
+
+/* Empty successful read means EOF. Errors never transfer a vector. */
+static int yv_tcp_read(int64_t token, int64_t limit, int64_t timeout_ms, yv_vec *out,
+                       int64_t *code, uint32_t line, uint32_t col) {
+    *out = (yv_vec){0};
+    if (limit < 1 || limit > 65536 || timeout_ms < 1 || timeout_ms > INT32_MAX) return 1;
+    int64_t deadline = yv_monotonic_ms() + timeout_ms;
+    yv_tcp_slot *s;
+    int status = yv_tcp_pin(token, false, &s);
+    if (status) return status;
+    while (!(status = yv_tcp_wait(s->fd, s, false, deadline, code))) {
+        if (!out->ptr) *out = yv_vec_with_cap(1, limit, line, col);
+        int n = (int)YV_TCP_CALL(recv)(s->fd, out->ptr, (int)limit, 0);
+        if (n >= 0) { out->len = n; break; }
+        int e = yv_tcp_error();
+        if (!yv_tcp_retry(e)) { *code = e; status = 2; break; }
+    }
+    yv_tcp_unpin(s);
+    if (!out->len) yv_vec_free(out);
+    return status;
+}
+
+/* All bytes on success. On error a prefix may already have reached the peer;
+ * close the stream rather than repeating a frame. */
+static int yv_tcp_write(int64_t token, yv_vec data, int64_t timeout_ms, int64_t *code,
+                        uint32_t line, uint32_t col) {
+    (void)line; (void)col;
+    if (timeout_ms < 1 || timeout_ms > INT32_MAX) return 1;
+    int64_t deadline = yv_monotonic_ms() + timeout_ms;
+    yv_tcp_slot *s;
+    int status = yv_tcp_pin(token, false, &s);
+    if (status) return status;
+    int flags = 0;
+#ifdef MSG_NOSIGNAL
+    flags = MSG_NOSIGNAL;
+#endif
+    int64_t pos = 0;
+    while (pos < data.len && !(status = yv_tcp_wait(s->fd, s, true, deadline, code))) {
+        int count = data.len - pos > 65536 ? 65536 : (int)(data.len - pos);
+        int n = (int)YV_TCP_CALL(send)(s->fd, (const char *)data.ptr + pos, count, flags);
+        if (n > 0) { pos += n; continue; }
+        if (!n) { status = 4; break; }
+        int e = yv_tcp_error();
+        if (!yv_tcp_retry(e)) { *code = e; status = 2; break; }
+    }
+    yv_tcp_unpin(s);
+    return status;
+}
+#undef YV_TCP_CALL
+#undef YV_TCP_BAD
+#undef YV_TCP_FULL
 
 /* Small per-thread ids; 0 means "nobody". */
 static uint64_t yv_next_tid = 1;

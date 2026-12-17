@@ -1,0 +1,21 @@
+use json
+use csv
+
+fn main() {
+    let names = ["a".toString(), "quote".toString()]
+    let line = "{\"a\":1,\"\\u0061\":2,\"quote\":\"a,b\"}"
+    let decoded = json.selectObject(line, names, 64) catch _ {
+        panic("valid object rejected")
+    }
+    assert(line[decoded[0].start..decoded[0].end] == "2")
+    assert(line[decoded[1].start..decoded[1].end] == "\"a,b\"")
+    let bad = "{\"a\":1,\"ignored\":[}]}"
+    match json.selectObject(bad, names, 64) {
+        ok(_) => panic("bad ignored value accepted")
+        err(e) => { assert(e.offset == 18) }
+    }
+    let rows = ["a,b".toString(), "a\"b".toString(), String{}]
+    let csvLine = csv.encodeRow(rows)
+    assert(csvLine == "\"a,b\",\"a\"\"b\",\n")
+    println("formatted std/json and std/csv: ok")
+}

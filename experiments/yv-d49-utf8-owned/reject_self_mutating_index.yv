@@ -1,0 +1,9 @@
+struct Slot { bytes: Vec[byte] }
+fn indexAndGrow(rows: inout Vec[Slot]) -> int {
+    rows.push(Slot{bytes: []})
+    return 0
+}
+fn main() {
+    var rows = [Slot{bytes: [65]}]
+    let _ = String.tryTakeUtf8(&rows[indexAndGrow(&rows)].bytes)
+}

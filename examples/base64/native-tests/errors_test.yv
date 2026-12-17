@@ -1,0 +1,87 @@
+use std/base64
+
+fn consume(d: inout Decoder, input: []byte, cut: int, out: inout Vec[byte]) -> () ! DecodeError {
+    try base64.decodeChunk(&d, input[0..cut], &out)
+    try base64.decodeChunk(&d, input[cut..cut], &out)
+    try base64.decodeChunk(&d, input[cut..input.len()], &out)
+    try base64.finishDecode(&d, &out)
+}
+
+fn closed(d: inout Decoder, next: int, out: inout Vec[byte]) {
+    let more: Vec[byte] = ['A', 'A', 'A', 'A']
+    let n = out.len()
+    for i in 0..2 {
+        base64.decodeChunk(&d, more, &out) catch e {
+            assert(e.code == "closed" && e.offset == next && out.len() == n)
+            continue
+        }
+        panic("resumed closed decoder")
+    }
+    base64.finishDecode(&d, &out) catch e {
+        assert(e.code == "closed" && e.offset == next && out.len() == n)
+        return
+    }
+    panic("finished closed decoder")
+}
+
+// The diagnostic points to the offending byte, not necessarily the next
+// unread byte. Only validated quanta may be appended before the error.
+fn rejectBytes(input: []byte, urlSafe: bool, padded: bool,
+    code: str, at: int, next: int, prefix: str) {
+    for cut in 0..input.len() + 1 {
+        var d = Decoder{urlSafe, padded}
+        var out: Vec[byte] = [7]
+        consume(&d, input, cut, &out) catch e {
+            assert(e.code == code && e.offset == at)
+            assert(out.len() == prefix.len() + 1 && out[0] == 7)
+            for i in 0..prefix.len() { assert(out[i + 1] == prefix[i]) }
+            closed(&d, next, &out)
+            continue
+        }
+        panic("accepted malformed input")
+    }
+}
+
+fn reject(text: str, urlSafe: bool, padded: bool,
+    code: str, at: int, next: int, prefix: str) {
+    var input: Vec[byte] = []
+    for i in 0..text.len() { input.push(text[i]) }
+    rejectBytes(input, urlSafe, padded, code, at, next, prefix)
+}
+
+fn main() {
+    reject("=", false, true, "invalid-padding", 0, 1, "")
+    reject("A===", false, true, "invalid-padding", 1, 2, "")
+    reject("Zg=A", false, true, "invalid-padding", 3, 4, "")
+    reject("Zg==", false, false, "invalid-padding", 2, 3, "")
+    reject("Zm8=", true, false, "invalid-padding", 3, 4, "")
+    reject("Zg===", false, true, "trailing-data", 4, 5, "f")
+    reject("Zm8=Zg==", false, true, "trailing-data", 4, 5, "fo")
+    reject("Zg==\n", true, true, "trailing-data", 4, 5, "f")
+    reject("A", false, true, "invalid-length", 1, 1, "")
+    reject("Zm9vA", true, false, "invalid-length", 5, 5, "foo")
+    reject("Zg", false, true, "missing-padding", 2, 2, "")
+    reject("Zm8", true, true, "missing-padding", 3, 3, "")
+    reject("Zm9vZg=", false, true, "missing-padding", 7, 7, "foo")
+    reject("Zm9vZh==", false, true, "noncanonical-tail", 5, 8, "foo")
+    reject("Zm9=", false, true, "noncanonical-tail", 2, 4, "")
+    reject("Zh", true, false, "noncanonical-tail", 1, 2, "")
+    reject("Zm9", false, false, "noncanonical-tail", 2, 3, "")
+    reject("-_8=", false, true, "invalid-byte", 0, 1, "")
+    reject("+/8=", true, true, "invalid-byte", 0, 1, "")
+    reject("A_BC", false, false, "invalid-byte", 1, 2, "")
+    reject("A/BC", true, false, "invalid-byte", 1, 2, "")
+    reject("Zm9v\r\n", false, true, "invalid-byte", 4, 5, "foo")
+    reject("Z m8=", false, true, "invalid-byte", 1, 2, "")
+    reject("Z\0m8=", true, true, "invalid-byte", 1, 2, "")
+    reject("Zm9v猫", true, true, "invalid-byte", 4, 5, "foo")
+    let bad: Vec[byte] = ['A', 'A', 255, 'A']
+    rejectBytes(bad, false, true, "invalid-byte", 2, 3, "")
+
+    var d = Decoder{}
+    let valid: Vec[byte] = ['Z', 'g', '=', '=']
+    var out: Vec[byte] = []
+    consume(&d, valid, 3, &out) catch _ { panic("valid padding") }
+    assert(out.len() == 1 && out[0] == 'f')
+    closed(&d, 4, &out)
+}

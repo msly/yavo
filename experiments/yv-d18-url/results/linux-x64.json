@@ -1,0 +1,83 @@
+{
+  "base": "e0cdc47b83d5c41e237d15e25171cf06a788d30f",
+  "qualified_commit": "830912e126510edf719facddc0d4895d3da70754",
+  "seed": {
+    "checks": {
+      "c1_equals_c2": true,
+      "s1_equals_s2": true,
+      "s1_run_hello": true,
+      "driver_built_compiler_reproduces_c1": true,
+      "compiled_inputs_unchanged": true
+    },
+    "compiler_sha256": "bb01e4e39b502d71c9edfb06ce4c7c737c92e37ff8fdbb383f021f5bac02e99a",
+    "generated_c_sha256": "043aede7becdba7d2d8404c945095de0380b224c4059293312af6046f97f41e9"
+  },
+  "native": {
+    "schema": "yavo-test/v1",
+    "event": "summary",
+    "total": 2,
+    "passed": 2,
+    "failed": 0
+  },
+  "release_oracle": {
+    "cases": 7082,
+    "breakdown": {
+      "E/ok": 1175,
+      "F/invalid-escape": 446,
+      "F/ok": 923,
+      "F/utf8": 393,
+      "P/invalid-escape": 446,
+      "P/ok": 923,
+      "P/utf8": 393,
+      "Q/invalid-escape": 434,
+      "Q/ok": 1203,
+      "Q/utf8": 746
+    },
+    "bytes": 1251751,
+    "input_sha256": "187c00b00136ccd182838bd29961cb4fbe07e2d684ec4b8f280592bd2489042a",
+    "normalized_answers_sha256": "cc7f15a22abf3ea5c3074c9a4d124167f373a61fb6b0a0a5c7a37fb6575f6656",
+    "passed": 7082,
+    "binary_sha256": "dfbd0e1a93b46f7e8b0ed3cad5114cdc1bfcd57daf9a54599f5fa7bc51bbf9e4",
+    "stdout_sha256": "0da3bab1d963450205cfe6d65133b433019c50bd236a4cc90717ea252f1aee1a"
+  },
+  "generated_c_asan_ubsan_oracle": {
+    "cases": 7082,
+    "breakdown": {
+      "E/ok": 1175,
+      "F/invalid-escape": 446,
+      "F/ok": 923,
+      "F/utf8": 393,
+      "P/invalid-escape": 446,
+      "P/ok": 923,
+      "P/utf8": 393,
+      "Q/invalid-escape": 434,
+      "Q/ok": 1203,
+      "Q/utf8": 746
+    },
+    "bytes": 1251751,
+    "input_sha256": "187c00b00136ccd182838bd29961cb4fbe07e2d684ec4b8f280592bd2489042a",
+    "normalized_answers_sha256": "cc7f15a22abf3ea5c3074c9a4d124167f373a61fb6b0a0a5c7a37fb6575f6656",
+    "passed": 7082,
+    "binary_sha256": "9c7543548fc181a5d781eedd400567b29b5a25898f6e96f7cc6bf7f63ac21770",
+    "stdout_sha256": "0da3bab1d963450205cfe6d65133b433019c50bd236a4cc90717ea252f1aee1a"
+  },
+  "loopback": "url-query-loopback: 25 passed",
+  "previous_d5_regression": "loopback-json: 12 passed",
+  "space_min": {
+    "build": {
+      "bytes": 6204076032,
+      "inodes": 150446
+    },
+    "tmpfs_observed_read_only": {
+      "bytes": 3015557120,
+      "inodes": 1230693
+    }
+  },
+  "closeout_pre_pack": {
+    "bytes": 6204149760,
+    "inodes": 150433
+  },
+  "full": "not run (D16 Full independently completed on supervisor per user; D18 is targeted)",
+  "core": "not run: inode budget insufficient for this additional build; targeted tests and seed fixed point passed",
+  "cleanup": "no cleanup of earlier batches; used sparse checkout on workspace disk, no bulk checkout"
+}

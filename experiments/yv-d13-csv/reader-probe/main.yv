@@ -1,0 +1,25 @@
+use std/os
+use csv
+
+fn run() -> int {
+    var r = csv.open("test.csv", 262144)
+    loop {
+        let more = csv.next(&r) catch e {
+            eprintln("${e.code}:${e.offset}")
+            let _ = csv.next(&r) catch late {
+                if late.code == "closed" { return 1 }
+                return 4
+            }
+            return 5
+        }
+        if !more { break }
+        let _ = csv.writeRow(r.parser.fields)
+    }
+    let more = csv.next(&r) catch _ { return 6 }
+    if more { return 7 }
+    return 0
+}
+fn main() {
+    let status = run()
+    if status != 0 { os.exit(status) }
+}

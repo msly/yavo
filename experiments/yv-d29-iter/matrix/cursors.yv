@@ -1,0 +1,36 @@
+use std/iter
+
+fn misses(ids: []int, start: int) {
+    var pos = Cursor{offset: start}
+    for i in 0..2 {
+        if let _unexpected = iter.nextAdjacent(ids, &pos) { panic("unexpected pair") }
+        if pos.offset != start { panic("miss advanced cursor") }
+    }
+}
+
+fn main() {
+    let empty: Vec[int] = []
+    misses(empty, 0)
+    misses([1], 0)
+    var ids = [7, 8, 13, 21, 34]
+    misses(ids, -9223372036854775807 - 1)
+    misses(ids, -1)
+    misses(ids, 4)
+    misses(ids, 5)
+    misses(ids, 6)
+    misses(ids, 9223372036854775807)
+    let view = ids[1..5]
+    var first = Cursor{}
+    var other = Cursor{}
+    let a = iter.nextAdjacent(view, &first) ?? return
+    let b = iter.nextAdjacent(view, &first) ?? return
+    let c = iter.nextAdjacent(view, &other) ?? return
+    if a.len() != 2 || b.len() != 2 || c.len() != 2 { panic("window width") }
+    println("${a[0]}:${a[1]} ${b[0]}:${b[1]} ${c[0]}:${c[1]} ${first.offset}:${other.offset}")
+    let last = iter.nextAdjacent(view, &first) ?? return
+    if let _extra = iter.nextAdjacent(view, &first) { panic("past end") }
+    if let _again = iter.nextAdjacent(view, &first) { panic("unstable end") }
+    println("${last[0]}:${last[1]} ${first.offset}")
+    ids.push(55)
+    println(ids.len())
+}

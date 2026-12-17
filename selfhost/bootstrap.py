@@ -46,7 +46,9 @@ COMPILER_PARTS = ["digest.yv", "support.yv", "lexer.yv", "model.yv", "parser.yv"
                   "driver.yv", "runtime_source.yv", "verify_options.yv", "verify_io.yv", "verify_project.yv",
                   "verify_repro.yv", "verify_sanitizers.yv", "verify.yv", "fix_edits.yv", "fix_bindings.yv",
                   "fix_imports.yv", "fix_candidates.yv", "fix_plan.yv", "fix.yv", "alloc_model.yv", "alloc_names.yv",
-                  "alloc_builtins.yv", "alloc_cleanup.yv", "alloc_cli.yv", "allocations.yv", "std_source.yv", "main.yv"]
+                  "alloc_builtins.yv", "alloc_cleanup.yv", "alloc_cli.yv", "allocations.yv", "std_source.yv",
+                  "test_options.yv", "test_discover.yv", "test_exec.yv", "test_report.yv", "test_command.yv",
+                  "fmt_lex.yv", "fmt_layout.yv", "fmt_cli.yv", "main.yv"]
 LEXER_UNIT_PARTS = ["digest.yv", "support.yv", "lexer.yv", "lexer_test.yv"]
 COMPILER_ENTRY = "main.yv"
 LEXER_UNIT_ENTRY = "lexer_test.yv"

@@ -1,0 +1,28 @@
+YV-D4 process-batch: public imports, Linux x86-64, exit=0
+CLI: 6975734 (integrated as 87ce0fd). Child programs: self-built local Python fixture.
+52 checks per variant; includes simultaneous 2097169 bytes per stream, ordered jobs, timeout and POSIX PID reaping before parent exit, and EPIPE.
+LeakSanitizer unavailable (ptrace restriction); this run uses ASan/UBSan and YV_ALLOC_CHECK, not LSan.
++ test 11491176448 -gt 4500000000
++ compiler=build/d4-check/yavo
++ sha256sum build/d4-check/yavo compiler/runtime/yavo_rt.h
+ffd90c86a58317b0f81a213bafe697dc4ebf1ac780b62d843b3204095ae0abdd  build/d4-check/yavo
+7d391a3d352c2d7554bc9ec5a03f141b255e273146c4ded12b757e9fe65f3cf7  compiler/runtime/yavo_rt.h
++ build/d4-check/yavo check examples/process-batch/main.yv
++ build/d4-check/yavo build examples/process-batch/main.yv -o build/cli/pb-debug
++ python3 -B examples/process-batch/check.py build/cli/pb-debug
+process-batch: 52 checks passed
++ build/d4-check/yavo build examples/process-batch/main.yv --release -o build/cli/pb-release
++ python3 -B examples/process-batch/check.py build/cli/pb-release
+process-batch: 52 checks passed
++ build/d4-check/yavo emit-c examples/process-batch/main.yv -o build/cli/pb-final.c
++ gcc -std=c17 -pthread -O1 -g -fno-omit-frame-pointer -fno-pie -no-pie -fsanitize=address,undefined -DYV_ALLOC_CHECK -Icompiler/runtime build/cli/pb-final.c -o build/cli/pb-final-san
++ YAVO_ALLOC_CHECK=1
++ ASAN_OPTIONS=detect_leaks=0:halt_on_error=1
++ UBSAN_OPTIONS=halt_on_error=1
++ python3 -B examples/process-batch/check.py build/cli/pb-final-san
+process-batch: 52 checks passed
++ sha256sum build/cli/pb-debug build/cli/pb-release build/cli/pb-final.c build/cli/pb-final-san
+14a2799e3ef5817b914dcdf077c924a76b9650770be92b61b016710ec8b44a1f  build/cli/pb-debug
+69312c7730b0eedc5cd980d1d9539d305a717721552c2b219dad38d8965ff18e  build/cli/pb-release
+ad20ee8968e0077ed06284c78cea8273cc72c840a50b1cce2fb4e95f7a607acb  build/cli/pb-final.c
+e84eb45ec9762572b574fd07077ff92e4d76aef3aedded7d0b1c5e179655e085  build/cli/pb-final-san

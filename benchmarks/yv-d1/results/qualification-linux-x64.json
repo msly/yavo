@@ -1,0 +1,48 @@
+{
+  "candidate_commit": "749b98f2437e3792474af7920ded145c8633da61",
+  "platform": "Linux x86_64",
+  "network": "none",
+  "production_rust": false,
+  "bootstrap": "committed C seed and locked Zig 0.17.1; frozen fixtures",
+  "core": {
+    "passed": 88,
+    "total": 88,
+    "checks_passed": 14,
+    "case_counts": {
+      "panic": 10,
+      "reject": 17,
+      "run": 58,
+      "shared_unsupported": 2,
+      "unsupported": 1
+    }
+  },
+  "full": {
+    "passed": 2241,
+    "total": 2241,
+    "checks_passed": 14,
+    "case_counts": {
+      "panic": 73,
+      "reject": 1166,
+      "run": 887,
+      "shared_unsupported": 90,
+      "unsupported": 25
+    },
+    "applications_passed": 7,
+    "stage_exit_codes": {
+      "semantics": 0,
+      "semantic-replay": 0,
+      "applications": 0,
+      "application-replay": 0
+    }
+  },
+  "local_original_receipt_sha256": {
+    "core": "ceace4804e79536d868d2310ae959a5043d51a712726bf1136a77c2a0005eccb",
+    "semantics": "5636fa102ca9ae15cc45d479d31ba1599eece4e4f365d823337198443152c1ea",
+    "full": "e589c5235f8b90183879d9342176a63bbc464f6568474cd1ac5c69b87c4ef9e5",
+    "applications": "cec084bd694b24cf50b8d22d846dcec1681fe29dbaaa2c99417175a162dbf15d"
+  },
+  "reproduce": [
+    "python3 -B selfhost/bootstrap.py --tier core --baseline 985e28dcf6b1dc53277de95e7d7e3cdd9abdba2d",
+    "python3 -B selfhost/bootstrap.py --tier full --output build/yv-d1-full"
+  ]
+}

@@ -1,0 +1,80 @@
+use std/fs
+
+// A path is owned by its consumer, independent of the next walk.next call.
+// failed == false: regular file. Otherwise code is the OS error, -1 for
+// invalid UTF-8 in a directory, or -2 for an invalid path.
+pub struct WalkEntry {
+    path: String
+    failed: bool = false
+    code: int = 0
+}
+
+struct Frame {
+    path: String
+    names: Vec[String] = []
+    index: int = 0
+}
+
+pub struct Walker {
+    stack: Vec[Frame] = []
+}
+
+// Accept a single file or a directory. No work is performed until next().
+pub fn start(root: str) -> Walker {
+    var state = Walker{}
+    state.stack.push(Frame{ path: root.toString() })
+    return state
+}
+
+fn failure(path: str, error: fs.Error) -> WalkEntry {
+    var code = -2
+    match error {
+        .Io(n) => code = n
+        .Utf8(_) => code = -1
+        .InvalidPath => code = -2
+    }
+    return WalkEntry{ path: path.toString(), failed: true, code: code }
+}
+
+fn page(frame: Frame) -> Vec[String] ! fs.Error {
+    if frame.index > 0 {
+        return fs.dirPage(frame.path, frame.names[frame.index - 1])
+    }
+    return fs.dirPage(frame.path, "")
+}
+
+// Iterative depth-first traversal in sibling UTF-8 byte order. Links and
+// special files are skipped. An error consumes just that file or subtree;
+// the caller may continue, or drop the walker without closing any handles.
+pub fn next(state: inout Walker) -> ?WalkEntry {
+    while state.stack.len() != 0 {
+        var frame = state.stack.pop() ?? break
+        if frame.names.len() == 0 {
+            let kind = fs.pathKind(frame.path) catch error {
+                return some(failure(frame.path, error))
+            }
+            if kind == 0 { continue }
+            if kind == 1 { return some(WalkEntry{ path: take(&frame.path) }) }
+        }
+
+        if frame.index == frame.names.len() {
+            // A nonempty short page is the last one. Resume after the
+            // previous maximum if the directory spans multiple pages.
+            if frame.index > 0 && frame.index < 1024 { continue }
+            let names = page(frame) catch error {
+                return some(failure(frame.path, error))
+            }
+            if names.len() == 0 { continue }
+            frame.names = names
+            frame.index = 0
+        }
+
+        var child = frame.path.clone()
+        if !child.endsWith("/") { child.push("/") }
+        child.push(frame.names[frame.index])
+        frame.index += 1
+        state.stack.push(frame)
+        state.stack.push(Frame{ path: child })
+    }
+    return none
+}

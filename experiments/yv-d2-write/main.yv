@@ -1,0 +1,9 @@
+use std/io
+use std/os
+
+fn main() {
+    println("before")
+    io.writeAll(":middle") catch _ { os.exit(7) }
+    io.writeAll("") catch _ { os.exit(8) }
+    println(":after")
+}

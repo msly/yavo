@@ -1,0 +1,212 @@
+{
+  "base": "dfef68bf32d4dc10f72ed9cc1d0aee384c14a479",
+  "qualified_commit": "79bd33998e7798138a40d136c0bb2b154b921b91",
+  "seed": {
+    "c": "0c440bc8f85d1bad52e36714f17922f35a5a234c0ef113cc7195a042222e1833",
+    "binary": "c2e44e9529b0860e3e2725be0f8835c5e1468faa5ad5a8ebebdc9e56f2260360",
+    "checks": {
+      "c1_equals_c2": true,
+      "s1_equals_s2": true,
+      "s1_run_hello": true,
+      "driver_built_compiler_reproduces_c1": true,
+      "compiled_inputs_unchanged": true
+    }
+  },
+  "http": {
+    "functions_before": 15,
+    "functions_after": [
+      "listen",
+      "port",
+      "closeListener",
+      "closeConnection",
+      "accept",
+      "acceptRequest",
+      "respond",
+      "get",
+      "post"
+    ]
+  },
+  "apps": {
+    "loopback-json": "loopback-json: 12 passed",
+    "url-query-loopback": "url-query-loopback: 25 passed",
+    "rest-json-loopback": "rest-json-loopback: 32 passed"
+  },
+  "d5": "d5: parser=17 retries=32 per role fd_baseline=3 fd_checks=148 pass",
+  "d5_roundtrip": "http ok",
+  "d5_listener": "260 successful + 260 timed-out helpers; 520 closed listener owners Closed",
+  "d5_cleanup_diagnostics": "loopback-json: typed close accepted; defer hint and control match text + JSON spans",
+  "d19": {
+    "client": 34,
+    "fd_baseline": 3,
+    "fd_checks": 71,
+    "parser": 17,
+    "server": 35
+  },
+  "d20": {
+    "audit": {
+      "baseline": 3,
+      "cases": {
+        "abandon": 40,
+        "accept-timeout": 1,
+        "close": 40,
+        "deadline": 40,
+        "eof": 1,
+        "error": 40,
+        "get": 1,
+        "get-only": 1,
+        "listener": 40,
+        "ok": 40,
+        "read-timeout": 1,
+        "reject": 40
+      },
+      "checks": 1250,
+      "close_audit": "socket_closes=729 failed_closes=0 injections=0",
+      "connection_fd_reuses": 160,
+      "listener_fd_reuses": 40,
+      "total": 285
+    },
+    "audit_eio": {
+      "baseline": 3,
+      "cases": {
+        "abandon": 40,
+        "accept-timeout": 1,
+        "close": 40,
+        "deadline": 40,
+        "eof": 1,
+        "error": 40,
+        "get": 1,
+        "get-only": 1,
+        "listener": 40,
+        "ok": 40,
+        "read-timeout": 1,
+        "reject": 40
+      },
+      "checks": 1250,
+      "close_audit": "socket_closes=729 failed_closes=0 injections=729",
+      "connection_fd_reuses": 160,
+      "listener_fd_reuses": 40,
+      "total": 285
+    },
+    "native": {
+      "baseline": 3,
+      "cases": {
+        "abandon": 40,
+        "accept-timeout": 1,
+        "close": 40,
+        "deadline": 40,
+        "eof": 1,
+        "error": 40,
+        "get": 1,
+        "get-only": 1,
+        "listener": 40,
+        "ok": 40,
+        "read-timeout": 1,
+        "reject": 40
+      },
+      "checks": 1250,
+      "close_audit": null,
+      "connection_fd_reuses": 160,
+      "listener_fd_reuses": 40,
+      "total": 285
+    }
+  },
+  "d20_asan_ubsan": {
+    "native": {
+      "baseline": 3,
+      "cases": {
+        "abandon": 40,
+        "accept-timeout": 1,
+        "close": 40,
+        "deadline": 40,
+        "eof": 1,
+        "error": 40,
+        "get": 1,
+        "get-only": 1,
+        "listener": 40,
+        "ok": 40,
+        "read-timeout": 1,
+        "reject": 40
+      },
+      "checks": 1250,
+      "close_audit": null,
+      "connection_fd_reuses": 160,
+      "listener_fd_reuses": 40,
+      "total": 285
+    }
+  },
+  "negative": {
+    "old_sha256": "1598ed722e268eff952883c55f71bc5835e70e3a1606add0377f2be88a4f7cf3",
+    "new_sha256": "c2e44e9529b0860e3e2725be0f8835c5e1468faa5ad5a8ebebdc9e56f2260360",
+    "groups": {
+      "migrated": 44,
+      "original": 2,
+      "comparison": 4,
+      "boundary": 65
+    },
+    "total": 115,
+    "old": {
+      "accepted": 7,
+      "E0001": 12,
+      "E0402": 2,
+      "E0010": 12,
+      "U0001": 4,
+      "E0401": 4,
+      "E0405": 2,
+      "E0102": 2,
+      "E0018": 1,
+      "E0501": 4
+    },
+    "new": {
+      "accepted": 9,
+      "E0010": 78,
+      "E0001": 14,
+      "E0402": 2,
+      "U0001": 2,
+      "E0401": 2,
+      "E0102": 2,
+      "E0501": 2,
+      "E0801": 2,
+      "E0405": 2
+    },
+    "private": 33
+  },
+  "allocation": {
+    "before": {
+      "sites": 2,
+      "trials": 16,
+      "wire_sha256": "def1fcf57a7974e17dffe2d56811fa46783e975cb34552d20eedc2b180dcfb01"
+    },
+    "after": {
+      "sites": 0,
+      "trials": 16,
+      "wire_sha256": "def1fcf57a7974e17dffe2d56811fa46783e975cb34552d20eedc2b180dcfb01"
+    }
+  },
+  "base64": {
+    "equal_archived_sha256": "9406d6ac2f693328e6ac0731cf34e183c854141fe4d605f1ace447504b6c94d6",
+    "forced": 8,
+    "normal": 8,
+    "exact_original_errors": 4,
+    "negative_control_unread": 1
+  },
+  "original_logs_saved": [
+    "targets.log",
+    "targets-retry.log",
+    "alloc.log"
+  ],
+  "disk_min": {
+    "build": {
+      "bytes": 5819723776,
+      "inodes": 150499
+    },
+    "tmpfs_observed_read_only": {
+      "bytes": 3015507968,
+      "inodes": 1230681
+    }
+  },
+  "cleanup": {
+    "bytes": 72114176,
+    "inodes": 773
+  },
+  "scope": "Linux fixed point and targeted smoke/differential/ownership qualification; no Full, no hosted CI"
+}

@@ -1,0 +1,44 @@
+use std/rfc3339
+
+// Test each direction against literals before round-tripping the UTC text.
+fn vector(text: str, millis: int, canonical: str) {
+    let parsed = rfc3339.parseUnixMillis(text) catch _ { panic("valid timestamp") }
+    assert(parsed == millis)
+    let utc = rfc3339.formatUtc(millis) catch _ { panic("valid milliseconds") }
+    assert(utc == canonical)
+    let again = rfc3339.parseUnixMillis(utc) catch _ { panic("canonical timestamp") }
+    assert(again == millis)
+}
+
+fn main() {
+    // Both the written date and the corresponding UTC date must fit.
+    vector("0001-01-01T00:00:00Z", -62135596800000, "0001-01-01T00:00:00.000Z")
+    vector("0001-01-01T23:59:00+23:59", -62135596800000, "0001-01-01T00:00:00.000Z")
+    vector("9999-12-31T00:00:59.999-23:59", 253402300799999, "9999-12-31T23:59:59.999Z")
+    vector("9999-12-31T23:59:59.999Z", 253402300799999, "9999-12-31T23:59:59.999Z")
+
+    // Gregorian leap years apply even before 1582. Splitting a negative
+    // timestamp into seconds and milliseconds requires floor division.
+    vector("0004-02-29T00:00:00Z", -62035891200000, "0004-02-29T00:00:00.000Z")
+    vector("0100-03-01T00:00:00+00:01", -59006361660000, "0100-02-28T23:59:00.000Z")
+    vector("0400-02-29T12:00:00Z", -49539297600000, "0400-02-29T12:00:00.000Z")
+    vector("1582-10-10T00:00:00Z", -12219724800000, "1582-10-10T00:00:00.000Z")
+    vector("1969-12-31T23:59:58.999Z", -1001, "1969-12-31T23:59:58.999Z")
+    vector("1969-12-31T23:59:59Z", -1000, "1969-12-31T23:59:59.000Z")
+    vector("1969-12-31T23:59:59.001Z", -999, "1969-12-31T23:59:59.001Z")
+    vector("1969-12-31T23:59:59.999Z", -1, "1969-12-31T23:59:59.999Z")
+    vector("1969-12-31T23:59:00-00:01", 0, "1970-01-01T00:00:00.000Z")
+    vector("1970-01-01T00:00:00Z", 0, "1970-01-01T00:00:00.000Z")
+    vector("1970-01-01T05:30:00.001+05:30", 1, "1970-01-01T00:00:00.001Z")
+    vector("1970-01-01T00:00:00.01Z", 10, "1970-01-01T00:00:00.010Z")
+    vector("1970-01-01T00:00:00.1+00:00", 100, "1970-01-01T00:00:00.100Z")
+
+    // Local-to-UTC conversion crosses day, month, leap day and year.
+    vector("1999-12-31T23:59:59.999-08:00", 946713599999, "2000-01-01T07:59:59.999Z")
+    vector("2000-01-01T00:00:00+08:00", 946656000000, "1999-12-31T16:00:00.000Z")
+    vector("2000-03-01T00:15:00+00:30", 951867900000, "2000-02-29T23:45:00.000Z")
+    vector("2024-02-29T23:45:00.42-01:15", 1709254800420, "2024-03-01T01:00:00.420Z")
+    vector("2038-01-19T03:14:08Z", 2147483648000, "2038-01-19T03:14:08.000Z")
+    vector("2100-03-01T00:00:00+00:01", 4107542340000, "2100-02-28T23:59:00.000Z")
+    vector("2400-02-29T00:00:00Z", 13574563200000, "2400-02-29T00:00:00.000Z")
+}

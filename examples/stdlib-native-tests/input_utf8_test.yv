@@ -1,0 +1,15 @@
+use std/input
+
+fn main() {
+    // ABC consumes three bytes. The first four-byte raw block also
+    // contains the lead byte of é; that byte must be kept for the next block.
+    var stream = input.open("input-utf8.txt") catch _ { panic("open fixture") }
+    let prefix = input.readBlock(&stream, 4) catch _ { panic("complete prefix") }
+    assert(prefix == "ABC")
+    let tail = input.readBlock(&stream, 4) catch _ { panic("recover incomplete scalar") }
+    assert(tail == "éZ")
+    let eof = input.readBlock(&stream, 4) catch _ { panic("EOF") }
+    assert(eof == "")
+    input.close(&stream) catch _ { panic("close") }
+    assert(prefix == "ABC" && tail == "éZ")
+}

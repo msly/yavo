@@ -1,0 +1,19 @@
+use std/iter
+
+fn main() {
+    var names: Vec[String] = []
+    var p = Cursor{}
+    if let _empty = iter.nextAdjacent(names, &p) { panic("empty") }
+    names.push("上海".toString())
+    if let _single = iter.nextAdjacent[String](names, &p) { panic("single") }
+    if p.offset != 0 { panic("advanced on miss") }
+    names.push("南京".toString())
+    names.push("合肥".toString())
+    let one = iter.nextAdjacent(names, &p) ?? return
+    let two = iter.nextAdjacent[String](names, &p) ?? return
+    if let _extra = iter.nextAdjacent(names, &p) { panic("past end") }
+    if p.offset != 2 || one.len() != 2 || two.len() != 2 { panic("width or stride") }
+    println("${one[0]}->${one[1]} ${two[0]}->${two[1]}")
+    names.push("武汉".toString())
+    println("${names[0]} ${names.len()}")
+}

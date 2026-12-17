@@ -1,0 +1,44 @@
+use std/http
+
+fn work(listener: HttpListener, timeout: bool) -> int ! HttpError {
+    if timeout {
+        var request = try http.accept(listener, 2)
+        try http.closeConnection(&request)
+        panic("no client expected")
+    }
+    return http.port(listener)
+}
+
+fn run(listener: inout HttpListener, timeout: bool) -> int ! HttpError {
+    let result = work(listener, timeout)
+    let cleanup = http.closeListener(&listener)
+    let port = try result
+    try cleanup
+    return port
+}
+
+fn verify(timeout: bool) {
+    var listener = http.listen() catch e { panic(e.code) }
+    let result = run(&listener, timeout)
+    let stale = http.port(listener) catch e {
+        assert(e.code == "Closed")
+        let port = result catch problem {
+            assert(timeout)
+            assert(problem.code == "Timeout")
+            return
+        }
+        assert(!timeout && port > 0 && port <= 65535)
+        return
+    }
+    println(stale)
+    panic("listener still open")
+}
+
+fn main() {
+    // Exceed the 256-slot pool on each path, without any outbound client.
+    for i in 0..260 {
+        verify(false)
+        verify(true)
+    }
+    println("260 successful + 260 timed-out helpers; 520 closed listener owners Closed")
+}

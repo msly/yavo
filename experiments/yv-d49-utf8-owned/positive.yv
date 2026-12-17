@@ -1,0 +1,90 @@
+struct Slot { bytes: Vec[byte] }
+
+fn next(counter: inout int) -> int {
+    let old = counter
+    counter += 1
+    return old
+}
+
+fn badBlock(input: sink Vec[byte], offset: int) {
+    var bytes = input
+    let before = bytes.clone()
+    let _control = String.fromUtf8(bytes.clone()) catch e {
+        assert(e.offset == offset)
+        assert(bytes.len() == before.len())
+        let _refused = String.tryTakeUtf8(&bytes) catch again {
+            assert(again.offset == e.offset)
+            assert(bytes.len() == before.len())
+            for i in 0..before.len() { assert(bytes[i] == before[i]) }
+            bytes.push(byte(65))
+            assert(bytes.len() == before.len() + 1)
+            return
+        }
+        panic("new call accepted an invalid buffer")
+    }
+    panic("old call accepted an invalid buffer")
+}
+
+fn indexedArguments() {
+    var cells = [Slot{bytes: [68]}, Slot{bytes: [65,255]}, Slot{bytes: [69]}]
+    var cursor = 0
+    let first = String.tryTakeUtf8(&cells[next(&cursor)].bytes)
+    let d = first catch _ { panic("indexed success") }
+    assert(d == "D" && cursor == 1 && cells[0].bytes.len() == 0)
+    let malformed = String.tryTakeUtf8(&cells[next(&cursor)].bytes)
+    let _second = malformed catch e {
+        assert(e.offset == 1 && cursor == 2)
+        assert(cells[1].bytes.len() == 2 && cells[1].bytes[0] == 65 && cells[1].bytes[1] == 255)
+        let final = String.tryTakeUtf8(&cells[next(&cursor)].bytes)
+        let eText = final catch _ { panic("indexed reuse") }
+        assert(eText == "E" && cursor == 3 && cells[2].bytes.len() == 0)
+        return
+    }
+    panic("must reject indexed invalid bytes")
+}
+
+fn main() {
+    indexedArguments()
+    var reserved: Vec[byte] = []
+    reserved.reserve(512)
+    let empty = String.tryTakeUtf8(&reserved) catch _ { panic("empty") }
+    assert(empty == "" && reserved.len() == 0)
+    reserved.push(byte(88))
+    let x = String.tryTakeUtf8(&reserved) catch _ { panic("X") }
+    assert(x == "X" && reserved.len() == 0)
+
+    var field = Slot{bytes: [65,0,195,169,240,159,152,128]}
+    let text = String.tryTakeUtf8(&field.bytes) catch _ { panic("valid") }
+    assert(text == "A\0é😀" && field.bytes.len() == 0)
+    field.bytes.push(byte(89))
+    let y = String.tryTakeUtf8(&field.bytes) catch _ { panic("Y") }
+    assert(y == "Y" && text == "A\0é😀")
+    let again = String.tryTakeUtf8(&field.bytes) catch _ { panic("repeated") }
+    assert(again == "")
+
+    var rows = [Slot{bytes: [65]},Slot{bytes: [240,159]},Slot{bytes: [67]}]
+    var i = 0
+    let firstSlot: &inout Vec[byte] = &rows[next(&i)].bytes
+    let left = String.tryTakeUtf8(&firstSlot) catch _ { panic("first slot") }
+    assert(i == 1 && left == "A" && rows[0].bytes.len() == 0)
+    let secondSlot: &inout Vec[byte] = &rows[next(&i)].bytes
+    let secondResult = String.tryTakeUtf8(&secondSlot)
+    let _second = secondResult catch e {
+        assert(i == 2 && e.offset == 0)
+        assert(rows[1].bytes.len() == 2 && rows[1].bytes[0] == 240 && rows[1].bytes[1] == 159)
+        let thirdSlot: &inout Vec[byte] = &rows[next(&i)].bytes
+        let finalResult = String.tryTakeUtf8(&thirdSlot)
+        let last = finalResult catch _ { panic("third slot") }
+        assert(i == 3 && last == "C" && thirdSlot.len() == 0)
+        badBlock([65,195,169,0,255], 4)
+        badBlock([65,240,159], 1)
+        badBlock([224,128], 0)
+        badBlock([237,160,128], 0)
+        badBlock([65,194,66], 1)
+        badBlock([244,144,128,128], 0)
+        badBlock([194,160,128], 2)
+        println("D49 ownership and lvalue matrix passed")
+        return
+    }
+    panic("must reject second slot")
+}

@@ -10,6 +10,10 @@
     "    yavo emit-c <input.yv> -o <output.c>",
     "    yavo build <input.yv> [-o <output>] [--release] [--target <target>] [--emit-c <output.c>] [--json | --json-diagnostics]",
     "    yavo run <input.yv> [--release] [--target <target>] [--json | --json-diagnostics] [-- <arguments>...]",
+    "    yavo fmt [--] FILE.yv | yavo fmt --check [--] FILE.yv...",
+    "        Read-only. See yavo fmt --help. --check exits 3 for differences, 1 on error.",
+    "    yavo test [--json] [--timeout-ms MS] [--] [FILE.yv...]",
+    "        Runs *_test.yv in the current directory by default. See yavo test --help.",
     "    yavo toolchain [status]",
     "    yavo allocations <function> --file <input.yv> [--json | --json-diagnostics]",
     "    yavo fix <input.yv> [--dry-run] [--json | --json-diagnostics]",
@@ -51,7 +55,7 @@
       "expected": {
         "exit": 2,
         "stdout": "",
-        "stderr": "usage: yavo check <input.yv> [--json | --json-diagnostics]\n       yavo emit-c <input.yv> -o <output.c>\n       yavo build <input.yv> [-o <output>] [--release]\n       yavo run <input.yv> [--release] [-- <arguments>...]\n       yavo allocations <function> --file <input.yv> [--json | --json-diagnostics]\n       yavo fix <input.yv> [--dry-run] [--json | --json-diagnostics]\n       yavo verify <input.yv> [options]\n"
+        "stderr": "usage: yavo check <input.yv> [--json | --json-diagnostics]\n       yavo emit-c <input.yv> -o <output.c>\n       yavo build <input.yv> [-o <output>] [--release]\n       yavo run <input.yv> [--release] [-- <arguments>...]\n       yavo fmt [--] FILE.yv | yavo fmt --check [--] FILE.yv...\n       yavo test [--json] [--timeout-ms MS] [--] [FILE.yv...]\n       yavo allocations <function> --file <input.yv> [--json | --json-diagnostics]\n       yavo fix <input.yv> [--dry-run] [--json | --json-diagnostics]\n       yavo verify <input.yv> [options]\n"
       }
     },
     {

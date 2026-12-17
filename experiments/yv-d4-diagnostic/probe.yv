@@ -1,0 +1,28 @@
+use std/process
+
+struct BatchOutcome {
+    stderr: Vec[byte] = []
+}
+
+fn readCode(path: str) -> int ! process.Error {
+    let args: Vec[String] = []
+    let child = process.runWith(path, args, args, "", "", "", 1000) catch problem {
+        return err(problem)
+    }
+    return ok(child.code)
+}
+
+fn main() {
+    var stderr: Vec[byte] = []
+    stderr.push('x')
+    let r = BatchOutcome{stderr}
+    println(r.stderr.len())
+    let code = readCode("") catch problem {
+        match problem {
+            .InvalidArgument => println("invalid")
+            _ => println("other")
+        }
+        return
+    }
+    println(code)
+}

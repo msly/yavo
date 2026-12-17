@@ -1,0 +1,67 @@
+use std/rfc3339
+
+fn reject(text: str, code: str, at: int) {
+    let unexpected = rfc3339.parseUnixMillis(text) catch e {
+        assert(e.code == code && e.offset == at)
+        return
+    }
+    panic("accepted invalid timestamp")
+}
+
+fn rejectMillis(millis: int) {
+    let unexpected = rfc3339.formatUtc(millis) catch e {
+        assert(e.code == "range" && e.offset == 0)
+        return
+    }
+    panic("formatted out-of-range milliseconds")
+}
+
+fn main() {
+    // Every strict prefix, including the empty string, ends before the
+    // required zone is complete. Its first missing byte is at EOF.
+    let text = "2000-02-29T23:59:59.123+04:30"
+    for cut in 0..text.len() {
+        reject(text[0..cut], "syntax", cut)
+    }
+    reject(" 2024-01-01T00:00:00Z", "syntax", 0)
+    reject("2024/01/01T00:00:00Z", "syntax", 4)
+    reject("2024-1-01T00:00:00Z", "syntax", 6)
+    reject("2024-01-01 00:00:00Z", "syntax", 10)
+    reject("2024-01-01t00:00:00Z", "syntax", 10)
+    reject("2024-01-01T０0:00:00Z", "syntax", 11)
+    reject("2024-01-01T00:00:00z", "syntax", 19)
+    reject("2024-01-01T00:00:00,1Z", "syntax", 19)
+    reject("2024-01-01T00:00:00.Z", "syntax", 20)
+    reject("2024-01-01T00:00:00Z\0", "syntax", 20)
+    reject("2024-01-01T00:00:00Z\n", "syntax", 20)
+    reject("2024-01-01T00:00:00+0000", "syntax", 22)
+    reject("2024-01-01T00:00:00+00:00Z", "syntax", 25)
+
+    reject("0000-12-31T23:59:59-01:00", "range", 0)
+    reject("2024-00-01T00:00:00Z", "date", 5)
+    reject("2024-13-01T00:00:00Z", "date", 5)
+    reject("2024-01-00T00:00:00Z", "date", 8)
+    reject("2024-04-31T00:00:00Z", "date", 8)
+    reject("1900-02-29T00:00:00Z", "date", 8)
+    reject("2023-02-29T00:00:00Z", "date", 8)
+    reject("2024-02-30T00:00:00Z", "date", 8)
+    reject("2100-02-29T00:00:00Z", "date", 8)
+    reject("2024-01-01T24:00:00Z", "time", 11)
+    reject("2024-01-01T00:60:00Z", "time", 14)
+    reject("2024-01-01T00:00:61Z", "time", 17)
+    reject("2016-12-31T23:59:60Z", "leap-second", 17)
+    reject("2024-01-01T00:00:00.1234Z", "precision", 23)
+    reject("2024-01-01T00:00:00.0000Z", "precision", 23)
+    reject("2024-01-01T00:00:00-00:00", "unknown-offset", 19)
+    reject("2024-01-01T00:00:00.1-00:00", "unknown-offset", 21)
+    reject("2024-01-01T00:00:00+24:00", "offset", 20)
+    reject("2024-01-01T00:00:00.123-01:60", "offset", 27)
+
+    // The written local date is in range, but UTC falls outside by 1 ms.
+    reject("0001-01-01T00:00:59.999+00:01", "range", 23)
+    reject("9999-12-31T23:59:00-00:01", "range", 19)
+    rejectMillis(-62135596800001)
+    rejectMillis(253402300800000)
+    rejectMillis(-9223372036854775807 - 1)
+    rejectMillis(9223372036854775807)
+}

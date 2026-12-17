@@ -34,6 +34,7 @@ struct State {
     importsIo: bool = false
     importsOs: bool = false
     importsProcess: bool = false
+    importsTcp: bool = false
     importsCollections: bool = false
     mathAlias: int = -1
     importsSync: bool = false
@@ -85,6 +86,9 @@ fn reservedWord(text: str) -> bool {
 
 fn identifier(s: inout State, ts: Vec[Token]) -> int {
     if ts[s.pos].kind != .Word || reservedWord(ts[s.pos].text) {
+        if at(s, ts, "err") {
+            syntax(s, ts, "E0020", "expected an identifier; `err` is reserved for `err(...)`; choose another name")
+        }
         syntax(s, ts, "E0020", "expected an identifier")
     }
     let p = s.pos
@@ -865,7 +869,14 @@ fn construction(s: inout State, ts: Vec[Token], name: int) -> int {
             syntax(s, ts, "E0020", "unclosed struct construction")
         }
         let field = identifier(&s, ts)
-        expect(&s, ts, ":")
+        // An isolated field name is also the value expression: Point{x} is
+        // Point{x: x}. Reuse the same token and ordinary expression parser
+        // so nesting limits, name resolution, moves and borrows still apply.
+        if ts[s.pos].kind == .Newline || at(s, ts, ",") || at(s, ts, "}") {
+            s.pos = field
+        } else {
+            expect(&s, ts, ":")
+        }
         let initial = parseExpression(&s, ts)
         names.push(field)
         args.push(initial)
@@ -1347,7 +1358,14 @@ fn parseStatement(s: inout State, ts: Vec[Token]) -> int {
         return id
     }
     if at(s, ts, "defer") || at(s, ts, "unsafe") {
-        syntax(s, ts, "U0001", format("statement is outside the selfhost SH-1 subset (`${ts[s.pos].text}`)"))
+        var message = format("statement is outside the selfhost SH-1 subset (`${ts[p].text}`)")
+        // A qualified cleanup call must also run when the work returns an error.
+        if at(s, ts, "defer") && p + 4 < ts.len() && ts[p + 1].kind == .Word &&
+            ts[p + 2].kind == .Symbol && ts[p + 2].text == "." && ts[p + 3].kind == .Word &&
+            ts[p + 4].kind == .Symbol && ts[p + 4].text == "(" {
+            message.push("; for cleanup, save a helper's result with `let result = work()` (no `try`), clean up explicitly, then handle or return `result`")
+        }
+        syntax(s, ts, "U0001", message)
     }
     let lhs = parseExpression(&s, ts)
     if at(s, ts, "=") || at(s, ts, "+=") || at(s, ts, "-=") ||
@@ -1531,13 +1549,16 @@ fn aggregate(s: inout State, ts: Vec[Token]) -> TypeDecl {
             method.public = public
             s.functions.push(method)
         } else {
+            // Contextual only: `private: T` still names an ordinary field.
+            let privateField = kind == .Struct && at(s, ts, "private") && ts[s.pos + 1].kind == .Word
+            if privateField { s.pos += 1 }
             let member = identifier(&s, ts)
             if kind == .Struct {
                 expect(&s, ts, ":")
                 let ty = typeName(&s, ts)
                 var initial = -1
                 if eat(&s, ts, "=") { initial = parseExpression(&s, ts) }
-                fields.push(FieldDecl{name: member, ty: ty, initial: initial})
+                fields.push(FieldDecl{name: member, ty: ty, initial: initial, privateField: privateField})
             } else {
                 let first = fields.len()
                 if eat(&s, ts, "(") {
@@ -1663,6 +1684,7 @@ fn importItem(s: inout State, ts: Vec[Token]) {
         } else if ts[names[i]].text == "io" { s.importsIo = true
         } else if ts[names[i]].text == "os" { s.importsOs = true
         } else if ts[names[i]].text == "process" { s.importsProcess = true
+        } else if ts[names[i]].text == "tcp" { s.importsTcp = true
         } else if ts[names[i]].text == "collections" {
             if !s.importsCollections && qualifiedUse(ts, s.pos, names[i]) {
                 s.imports.push(ModuleImport{alias: names[i], standard: true})
@@ -1735,6 +1757,7 @@ pub fn parseFile(s: inout State, ts: Vec[Token]) {
     s.importsIo = false
     s.importsOs = false
     s.importsProcess = false
+    s.importsTcp = false
     s.importsCollections = false
     s.mathAlias = -1
     let firstExpr = s.expressions.len()
@@ -1775,6 +1798,7 @@ pub fn parseFile(s: inout State, ts: Vec[Token]) {
     s.files[s.file].importsIo = s.importsIo
     s.files[s.file].importsOs = s.importsOs
     s.files[s.file].importsProcess = s.importsProcess
+    s.files[s.file].importsTcp = s.importsTcp
     s.files[s.file].importsCollections = s.importsCollections
     s.files[s.file].importsMath = s.mathAlias >= 0
     // Builtin-only users retain their old module graph and emitted C.
@@ -1807,6 +1831,7 @@ pub fn parseFile(s: inout State, ts: Vec[Token]) {
         let name = ts[alias].text.clone()
         if (name == "fs" && s.importsFs) || (name == "io" && s.importsIo) ||
             (name == "os" && s.importsOs) || (name == "process" && s.importsProcess) ||
+            (name == "tcp" && s.importsTcp) ||
             (name == "collections" && s.importsCollections) || importedStandard(s, ts, name) ||
             (name == "math" && s.mathAlias >= 0) ||
             (name == "sync" && s.importsSync) {

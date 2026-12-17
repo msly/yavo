@@ -54,6 +54,7 @@ struct Cursor {
     failEnd: int = 0
     failLine: int = 0
     failColumn: int = 0
+    tokenLimit: int = 0
 }
 
 struct InterpolationRange {
@@ -83,13 +84,22 @@ pub fn sourceIdentities(ts: Vec[Token]) -> Vec[SourceIdentity] {
 
 // Fatal diagnostic at a token; the path is the text of that file's Eof token.
 pub fn fail(ts: Vec[Token], token: int, code: str, message: str) {
+    failWithNote(ts, token, code, message, "")
+}
+
+pub fn failWithNote(ts: Vec[Token], token: int, code: str, message: str, note: str) {
     // The token's own file ends at the next Eof token, which holds its path.
     var eof = token
     while ts[eof].kind != .Eof { eof += 1 }
     if ts[eof].jsonMode {
         let sources = sourceIdentities(ts)
-        support.reportJson(sources, ts[eof].sourceSnapshot, ts[eof].text,
-            ts[token].start, ts[token].end, code, message)
+        support.reportJsonWithNote(sources, ts[eof].sourceSnapshot, ts[eof].text,
+            ts[token].start, ts[token].end, code, message, note)
+        return
+    }
+    // The plain-text contract is one primary line; do not add a second record.
+    if note.len() > 0 {
+        support.report(ts[eof].text, ts[token].line, ts[token].column, code, support.join3(message, "; note: ", note))
         return
     }
     support.report(ts[eof].text, ts[token].line, ts[token].column, code, message)
@@ -482,6 +492,13 @@ fn stringErrorToken(cursor: Cursor) -> Token {
         line: cursor.failLine, column: cursor.failColumn}
 }
 
+fn formatTokenLimit(cursor: inout Cursor) {
+    let pos = cursor.pos
+    let line = cursor.line
+    let column = cursor.column
+    stop(&cursor, "U0001", "formatter token limit (524288) exceeded", pos, line, column)
+}
+
 fn stringTokens(cursor: inout Cursor, source: str, tokens: inout Vec[Token], depth: int) {
     let start = cursor.pos
     let line = cursor.line
@@ -548,6 +565,10 @@ fn stringTokens(cursor: inout Cursor, source: str, tokens: inout Vec[Token], dep
                 return
             }
         } else if c == '$' && cursor.pos + 1 < source.len() && source[cursor.pos + 1] == '{' {
+            if cursor.tokenLimit > 0 && tokens.len() >= cursor.tokenLimit {
+                formatTokenLimit(&cursor)
+                return
+            }
             let at = cursor.pos
             let atLine = cursor.line
             let atColumn = cursor.column
@@ -571,7 +592,7 @@ fn stringTokens(cursor: inout Cursor, source: str, tokens: inout Vec[Token], dep
                 start: expressionStart, end: range.expressionEnd,
                 line: expressionLine, column: expressionColumn})
             var inner = Cursor{pos: expressionStart, line: expressionLine, column: expressionColumn,
-                lineBase: cursor.lineBase}
+                lineBase: cursor.lineBase, tokenLimit: cursor.tokenLimit}
             // The prefix preserves original offsets while bounding the re-lex.
             lexTokenRange(&inner, source[0..range.expressionEnd], &tokens, false, depth + 1)
             if inner.failed {
@@ -680,6 +701,10 @@ fn lexTokenRange(cursor: inout Cursor, source: str, tokens: inout Vec[Token], fi
     var delimiters: Vec[byte] = []
     var endsStatement = false
     while cursor.pos < source.len() {
+        if cursor.tokenLimit > 0 && tokens.len() >= cursor.tokenLimit {
+            formatTokenLimit(&cursor)
+            return
+        }
         let start = cursor.pos
         let line = cursor.line
         let column = cursor.column
@@ -747,6 +772,10 @@ fn lexTokenRange(cursor: inout Cursor, source: str, tokens: inout Vec[Token], fi
         endsStatement = kind == .Word || kind == .Number || kind == .Float || kind == .Text || kind == .Byte ||
             text == ")" || text == "]" || text == "}"
         if kind == .Symbol {
+            if cursor.tokenLimit > 0 && delimiters.len() >= 256 && (text == "(" || text == "[" || text == "{") {
+                stop(&cursor, "U0001", "formatter delimiter depth limit (256) exceeded", start, line, column)
+                return
+            }
             if text == "(" || text == "[" { delimiters.push('(')
             } else if text == "{" { delimiters.push('{')
             } else if text == ")" || text == "]" || text == "}" {
@@ -764,9 +793,9 @@ fn lexTokenRange(cursor: inout Cursor, source: str, tokens: inout Vec[Token], fi
 // Appends one file's tokens, ending with an Eof token whose text is the path.
 // Several files share one token vector; each file's tokens end at its own Eof.
 // JSON mode keeps the exact loaded bytes and their identity on that Eof only.
-pub fn lexIntoMode(source: str, path: str, tokens: inout Vec[Token], jsonMode: bool) -> int ! Diagnostic {
+fn lexIntoBudget(source: str, path: str, tokens: inout Vec[Token], jsonMode: bool, tokenLimit: int) -> int ! Diagnostic {
     let firstToken = tokens.len()
-    var cursor = Cursor{}
+    var cursor = Cursor{tokenLimit: tokenLimit}
     if firstToken > 0 {
         // Generated programs number lines across files; each file starts after
         // the previous file's last line (stage0's runtime source table).
@@ -804,6 +833,16 @@ pub fn lexIntoMode(source: str, path: str, tokens: inout Vec[Token], jsonMode: b
         start: cursor.pos, end: cursor.pos, line: cursor.line, column: cursor.column,
         jsonMode: jsonMode, sourceSnapshot: snapshot, sourceSha256: sourceHash})
     return ok(tokens.len() - 1)
+}
+
+pub fn lexIntoMode(source: str, path: str, tokens: inout Vec[Token], jsonMode: bool) -> int ! Diagnostic {
+    return try lexIntoBudget(source, path, &tokens, jsonMode, 0)
+}
+
+pub fn lexForFormatting(source: str, path: str) -> Vec[Token] ! Diagnostic {
+    var tokens: Vec[Token] = []
+    let _ = try lexIntoBudget(source, path, &tokens, false, 524288)
+    return tokens
 }
 
 pub fn lexInto(source: str, path: str, tokens: inout Vec[Token]) -> int ! Diagnostic {

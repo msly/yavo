@@ -1,0 +1,94 @@
+// Fixture control messages travel over stdin/stdout, not HTTP. The Python
+// parent supplies only the port of its own freshly bound loopback listener.
+use std/{http, httpframe, io, os}
+
+fn say(text: str) {
+    io.writeAll(text) catch _ { os.exit(3) }
+}
+
+fn parse(limit: int) {
+    let head = io.readAll() catch _ { os.exit(4) }
+    let info = httpframe.parseRequestHead(head, limit) catch e {
+        say(format("err ${e.code} ${e.offset}\n"))
+        return
+    }
+    say(format("ok ${info.method} ${info.length} ${info.target}\n"))
+}
+
+fn payload(size: int) -> String {
+    if size == 0 { return String{} }
+    if size == 1 { return "{\"value\":\"月🌙\"}".toString() }
+    assert(size >= 2 && size <= 1048577)
+    var text = "\"".toString()
+    let n = size - 2
+    for i in 0..n { text.push("x") }
+    text.push("\"")
+    return text
+}
+
+fn post(port: int, ms: int, size: int) {
+    let body = payload(size)
+    let reply = http.post(port, "/kv/%E6%9C%88?k=1&k=2", body, ms) catch e {
+        say(format("err ${e.code} ${e.offset}\n"))
+        return
+    }
+    say(format("ok ${reply.status} ${reply.body.len()}\n"))
+    say(reply.body)
+}
+
+fn serve(listener: HttpListener, limit: int, ms: int, status: int) {
+    var req = http.acceptRequest(listener, limit, ms) catch e {
+        say(format("err ${e.code} ${e.offset}\n"))
+        return
+    }
+    http.respond(&req, status, "{}", 5000) catch e {
+        say(format("err ${e.code} ${e.offset}\n"))
+        return
+    }
+    say(format("ok ${req.method} ${req.target} ${req.body.len()}\n"))
+    say(req.body)
+}
+
+// The listener lives only between the listen/close commands. No integer
+// sentinel is used. This is the original Python peer's protocol.
+fn service() {
+    var listener = http.listen() catch e { panic(e.code) }
+    let number = http.port(listener) catch e { panic(e.code) }
+    say(format("${number}\n"))
+    var line = String{}
+    while io.readLineInto(&line) catch _ { os.exit(5) } {
+        let w = line.fields()
+        if w[0] == "accept" {
+            serve(listener, w[1].parseInt() ?? 0, w[2].parseInt() ?? 0, w[3].parseInt() ?? 0)
+        } else if w[0] == "close" {
+            http.closeListener(&listener) catch e { panic(e.code) }
+            say("closed\n")
+            return
+        } else {
+            panic("unexpected service command")
+        }
+    }
+    panic("control EOF before close")
+}
+
+fn main() {
+    let args = os.args()
+    if args.len() == 2 {
+        parse(args[1].parseInt() ?? 0)
+        return
+    }
+    say("ready\n")
+    var command = String{}
+    while io.readLineInto(&command) catch _ { os.exit(5) } {
+        let w = command.fields()
+        if w[0] == "quit" {
+            return
+        } else if w[0] == "post" {
+            post(w[1].parseInt() ?? 0, w[2].parseInt() ?? 0, w[3].parseInt() ?? 0)
+        } else if w[0] == "listen" {
+            service()
+        } else {
+            panic("unexpected command")
+        }
+    }
+}

@@ -1,0 +1,90 @@
+use std/{process, sync}
+
+// program is the executable path, not an entry in args. No PATH lookup,
+// shell expansion, inherited stdin, or implicit environment.
+pub struct BatchCommand {
+    program: String
+    args: Vec[String] = []
+}
+
+pub enum BatchError { InvalidWindow, InvalidTimeout, InvalidLimit }
+
+// failure == 0: check timedOut, signal and code, in that order. A nonzero
+// child exit is not a runner failure. Output is raw bytes, possibly cut in
+// the middle of a code point; flags indicate discarded bytes on each pipe.
+// Otherwise: 1 start/setup, 2 invalid argument, 3 UTF-8, 4 capture/supervision,
+// 5 missing worker reply. detail is the OS error number or UTF-8 offset.
+pub struct BatchOutcome {
+    failure: int = 0
+    detail: int = 0
+    code: int = -1
+    signal: int = 0
+    timedOut: bool = false
+    elapsedMs: int = 0
+    stdout: Vec[byte] = []
+    stderr: Vec[byte] = []
+    outTruncated: bool = false
+    errTruncated: bool = false
+}
+
+fn capture(command: BatchCommand, env: []String, timeoutMs: int, limitBytes: int) -> BatchOutcome {
+    var stdout: Vec[byte] = []
+    var stderr: Vec[byte] = []
+    var outCut = false
+    var errCut = false
+    let exit = process.runCapture(command.program, command.args, env, timeoutMs, limitBytes,
+                                  &stdout, &stderr, &outCut, &errCut) catch problem {
+        match problem {
+            .Io(code) => {
+                if code < 0 { return BatchOutcome{failure: 4, detail: -code} }
+                return BatchOutcome{failure: 1, detail: code}
+            }
+            .InvalidArgument => return BatchOutcome{failure: 2}
+            .Utf8(offset) => return BatchOutcome{failure: 3, detail: offset}
+        }
+    }
+    return BatchOutcome{code: exit.code, signal: exit.signal, timedOut: exit.timedOut,
+                        elapsedMs: exit.elapsedMs, stdout: stdout, stderr: stderr,
+                        outTruncated: outCut, errTruncated: errCut}
+}
+
+fn worker(command: BatchCommand, env: []String, timeoutMs: int, limitBytes: int,
+          done: Channel[BatchOutcome]) {
+    done.send(capture(command, env, timeoutMs, limitBytes)) catch _ { return }
+}
+
+// Submit at most 16 commands at once, one per slot, joined in this call.
+// Each pipe retains <= limitBytes; all slots together retain <= 16 MiB.
+// Consume and drop each result window before submitting the next one.
+// Invalid limits are rejected before spawning. Per-command failures stay
+// in their input positions and never prevent collecting later results.
+pub fn runWindow(commands: []BatchCommand, env: []String, timeoutMs: int,
+                 limitBytes: int) -> Vec[BatchOutcome] ! BatchError {
+    let n = commands.len()
+    if n > 16 { return err(.InvalidWindow) }
+    if timeoutMs < 1 || timeoutMs > 2147483647 { return err(.InvalidTimeout) }
+    if limitBytes < 0 || limitBytes > 8388608 || n * limitBytes > 8388608 {
+        return err(.InvalidLimit)
+    }
+    var results: Vec[BatchOutcome] = []
+    if n == 0 { return ok(results) }
+    if n == 1 {
+        results.push(capture(commands[0], env, timeoutMs, limitBytes))
+        return ok(results)
+    }
+
+    // Never wait for a consumer while joining: each sender owns one
+    // reserved slot. Close after join so a missing reply cannot hang.
+    var slots: Vec[Channel[BatchOutcome]] = []
+    for i in 0..n { slots.push(Channel[BatchOutcome]{cap: 1}) }
+    scope {
+        for i in 0..n {
+            spawn worker(commands[i], env, timeoutMs, limitBytes, slots[i])
+        }
+    }
+    for slot in slots {
+        slot.close()
+        results.push(slot.recv() ?? BatchOutcome{failure: 5})
+    }
+    return ok(results)
+}

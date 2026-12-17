@@ -1,0 +1,10 @@
+use std/time
+
+fn main() {
+    let edge = time.splitUnixMillis(-9223372036854775807 - 1)
+    assert(edge.0 == -9223372036854776 && edge.1 == 192)
+    let low = time.splitUnixMillis(-1001)
+    assert(low.0 == -2 && low.1 == 999)
+    let high = time.splitUnixMillis(9223372036854775807)
+    assert(high.0 == 9223372036854775 && high.1 == 807)
+}

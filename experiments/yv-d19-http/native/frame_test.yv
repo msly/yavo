@@ -1,0 +1,32 @@
+use std/httpframe
+
+fn postBad(head: str, limit: int, code: str, offset: int) {
+    let unexpected = httpframe.parseRequestHead(head, limit) catch e {
+        assert(e.code == code && e.offset == offset)
+        return
+    }
+    panic("invalid request accepted")
+}
+
+fn main() {
+    let begin = "POST /kv?tag=a&tag=b HTTP/1.1\r\nHost: 127.0.0.1\r\n"
+    let empty = httpframe.parseRequestHead(format("${begin}Content-Length: 0\r\n\r\n"), 0) catch _ { panic("expected valid frame") }
+    assert(empty.target == "/kv?tag=a&tag=b" && empty.method == "POST" && empty.length == 0)
+    let exact = httpframe.parseRequestHead(format("${begin}Content-Length: 16\r\n\r\n"), 16) catch _ { panic("expected valid frame") }
+    assert(exact.length == 16)
+    postBad(format("${begin}\r\n"), 16, "MissingLength", begin.len())
+    postBad(format("${begin}Content-Length: x\r\n\r\n"), 16, "InvalidLength", begin.len() + 16)
+    postBad(format("${begin}Content-Length: 17\r\n\r\n"), 16, "BodyTooLarge", begin.len() + 17)
+    let get = "GET /kv HTTP/1.1\r\nHost: 127.0.0.1\r\n"
+    let newGet = httpframe.parseRequestHead(format("${get}\r\n"), 0) catch _ { panic("expected valid frame") }
+    let oldGet = httpframe.parseHead(format("${get}Content-Length: 0\r\n\r\n"), false, 0) catch _ { panic("expected valid frame") }
+    assert(newGet.method == "GET" && newGet.length == 0 && newGet.target == oldGet.target)
+    postBad(format("${get}Content-Length: 1\r\n\r\n"), 8, "UnexpectedBody", get.len() + 16)
+    let response = httpframe.parseHead("HTTP/1.1 201 Created\r\nContent-Length: 2\r\n\r\n", true, 2) catch _ { panic("expected valid frame") }
+    assert(response.status == 201 && response.length == 2)
+    let legacyPost = httpframe.parseHead(format("${begin}Content-Length: 0\r\n\r\n"), false, 0) catch e {
+        assert(e.code == "UnsupportedMethod" && e.offset == 0)
+        return
+    }
+    panic("legacy GET-only grammar accepted POST")
+}

@@ -1,0 +1,138 @@
+{
+  "base": "f683cbc827694ad02bc75efcb80ca7d09202b746",
+  "qa_commit": "b85e7e285aff4620d06b00585e55d4ae8c034ecd",
+  "decision": "stop: keep the compiler and int std/iter unchanged; shared non-committing resolver requires cross-phase design",
+  "unused_compiler_probe": {
+    "outcomes": {
+      "current_no_hint": {
+        "code": "E0001",
+        "message": "cannot infer every type argument; write explicit type arguments",
+        "line": 12,
+        "column": 5,
+        "emit": "entry.yv:12:5: E0001: cannot infer every type argument; write explicit type arguments\n",
+        "source": "a1dc41f37c4f6a019ddce12722c0c6ba0dec4565752a8f8a74d9993318c82252"
+      },
+      "concrete_order": {
+        "code": "E0010",
+        "message": "unknown function 'missing'",
+        "line": 12,
+        "column": 21,
+        "emit": "entry.yv:12:21: E0010: unknown function 'missing'\n",
+        "source": "d24718b76cf636c21432cea3b704f338b2e3341db16b059e3f95a425594cc0fa"
+      },
+      "speculative_order": {
+        "code": "E0001",
+        "message": "type 'String' does not satisfy the bound 'Copy'",
+        "line": 12,
+        "column": 24,
+        "emit": "entry.yv:12:24: E0001: type 'String' does not satisfy the bound 'Copy'\n",
+        "source": "a1dc41f37c4f6a019ddce12722c0c6ba0dec4565752a8f8a74d9993318c82252"
+      },
+      "speculative_explicit": {
+        "code": "E0010",
+        "message": "unknown function 'missing'",
+        "line": 12,
+        "column": 21,
+        "emit": "entry.yv:12:21: E0010: unknown function 'missing'\n",
+        "source": "d24718b76cf636c21432cea3b704f338b2e3341db16b059e3f95a425594cc0fa"
+      }
+    },
+    "experiment_source_sha256": "ad7930c1632d91a93767d87758ea4e83b6f306113c1c3a04ad801354b8da8653",
+    "integrated": false
+  },
+  "seed": {
+    "bootstrapped_from": "committed seed",
+    "binary_sha256": "58f27845c34fee32967b98b50e8b38839c6397af416826e9c1a6ab8b4c8e69dd",
+    "byte_equal_to_d30": true,
+    "generated_c_sha256": "76920c0e74c616e68c334849786f3b465de41a29a36fb8c7cef4f3f5cbb3c6a0",
+    "checks": {
+      "c1_equals_c2": true,
+      "s1_equals_s2": true,
+      "s1_run_hello": true,
+      "driver_built_compiler_reproduces_c1": true
+    }
+  },
+  "gates": {
+    "frozen_legal": 25,
+    "frozen_with_controls": 44,
+    "extended_legal_pass": 10,
+    "extended_legal_total": 21,
+    "extended_diagnostics_pass": 10,
+    "extended_diagnostics_total": 14,
+    "compiler_control_exit": 0,
+    "migration_exit": 1,
+    "historical_gate_raw_bytes_equal": true,
+    "remaining_calls": [
+      "optional-local",
+      "optional-call",
+      "nested-window",
+      "static",
+      "type-named-like-import",
+      "tuple-field",
+      "generic-owner",
+      "fixed-result",
+      "explicit-two",
+      "explicit-bounded",
+      "generic-nested"
+    ],
+    "masked_diagnostics": [
+      "private-member",
+      "unexported",
+      "absent",
+      "generic-conflict"
+    ]
+  },
+  "targeted_counterexamples": {
+    "lost": [
+      "present",
+      "absent",
+      "needs-context",
+      "owner",
+      "optional",
+      "string",
+      "static-before-module"
+    ],
+    "masked": [
+      "coalesce-loan",
+      "owner-loan",
+      "producer-loan",
+      "first-error",
+      "inner-argument"
+    ],
+    "control_count": 5
+  },
+  "runtime": {
+    "cases": 32,
+    "overlay_unresolved": 28,
+    "instrumented_executions": 20,
+    "allocation": "0 malloc/calloc/realloc in measured interval; injected malloc detected; no clone/box",
+    "explicit_type_arms_are_controls": true,
+    "overlay_named_window_calls": 256
+  },
+  "strict_corpus": {
+    "checked": 2241,
+    "emit_checked": 960,
+    "emit_exact": 960,
+    "emitted_success": 960,
+    "exact": 2241,
+    "registry_status_match": 2241,
+    "unexpected": 0
+  },
+  "d28_parity": 67,
+  "migration_check_cases_per_arm": 43,
+  "disk_min_before_packaging": {
+    "build": {
+      "bytes": 5551009792,
+      "inodes": 150994
+    },
+    "tmpfs_observed_read_only": {
+      "bytes": 3015311360,
+      "inodes": 1230633
+    }
+  },
+  "cleanup": {
+    "bytes": 133959680,
+    "inodes": 1651
+  },
+  "scope": "Linux reproduction and unmodified bootstrap; no production compiler or std changes, Full, LSan or hosted CI"
+}

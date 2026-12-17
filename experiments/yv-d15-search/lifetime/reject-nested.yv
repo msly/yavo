@@ -1,0 +1,9 @@
+use std/input
+struct Record {
+    stream: Input
+}
+fn main() {
+    let owner = input.open("a.txt") catch _ { panic("open") }
+    let boxed = Record{stream: owner}
+    let copy = boxed.clone()
+}

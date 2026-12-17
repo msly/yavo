@@ -1,0 +1,118 @@
+// Child of check.py. Commands arrive over a pipe, never over the network.
+// Block at each ownership transition so Linux /proc observes live handles.
+use std/{http, io, os}
+
+fn say(text: str) {
+    io.writeAll(text) catch _ { os.exit(3) }
+}
+
+fn barrier(text: str) {
+    say(text)
+    var ack = String{}
+    let ok = io.readLineInto(&ack) catch _ { os.exit(4) }
+    assert(ok && ack == "go")
+}
+
+fn report(e: HttpError) {
+    say(format("err ${e.code} ${e.offset} ${e.osCode}\n"))
+}
+
+fn shut(listener: inout HttpListener) {
+    http.closeListener(&listener) catch e {
+        report(e)
+        return
+    }
+}
+
+fn staleListener(listener: inout HttpListener) -> () ! HttpError {
+    shut(&listener)
+    barrier("closed\n")
+    let fresh = try http.listenOwned()
+    barrier("reused\n")
+    try http.closeListener(&listener)
+    let _ = http.listenerPort(listener) catch e {
+        report(e)
+        let _ = try http.listenerPort(fresh)
+        barrier("survived\n")
+        return
+    }
+    panic("closed listener still usable")
+}
+
+fn staleConnection(listener: HttpListener, old: inout HttpConnection) -> () ! HttpError {
+    barrier("closed\n")
+    var fresh = try http.acceptGetOwned(listener, 5000)
+    barrier("reused\n")
+    try http.closeConnection(&old)
+    http.respondOwned(&old, 200, "null", 5000) catch e {
+        report(e)
+        return http.respondOwned(&fresh, 200, "true", 5000)
+    }
+    panic("closed connection still usable")
+}
+
+fn finish(mode: str, conn: inout HttpConnection) {
+    if mode == "close" {
+        http.closeConnection(&conn) catch e {
+            report(e)
+            return
+        }
+    } else if mode == "reject" {
+        http.respondOwned(&conn, 999, "{}", 5000) catch e {
+            report(e)
+            return
+        }
+    } else if mode == "deadline" {
+        http.respondOwned(&conn, 200, "{}", 0) catch e {
+            report(e)
+            return
+        }
+    } else {
+        assert(mode == "ok")
+        http.respondOwned(&conn, 200, "{}", 5000) catch e {
+            report(e)
+            return
+        }
+    }
+}
+
+fn serve(mode: str, listener: HttpListener) -> () ! HttpError {
+    if mode == "get" || mode == "get-only" {
+        var get = try http.acceptGetOwned(listener, 5000)
+        assert(get.method == "GET" && get.target == "/a" && get.body == "")
+        return http.respondOwned(&get, 200, "{}", 5000)
+    }
+    var ms = 5000
+    if mode == "accept-timeout" || mode == "read-timeout" { ms = 200 }
+    let received = try http.acceptOwned(listener, 8, ms)
+    var conn = received
+    assert(conn.method == "POST" && conn.target == "/a" && conn.body == "\"月\"")
+    barrier("held\n")
+    if mode == "abandon" { return }
+    if mode == "error" { return err(HttpError{code: "Application".toString()}) }
+    finish(mode, &conn)
+    try staleConnection(listener, &conn)
+}
+
+fn trial(mode: str) -> () ! HttpError {
+    let opened = try http.listenOwned()
+    var listener = opened
+    let port = try http.listenerPort(listener)
+    barrier(format("${port}\n"))
+    if mode == "listener" { return staleListener(&listener) }
+    try serve(mode, listener)
+}
+
+fn main() {
+    say("ready\n")
+    var command = String{}
+    while io.readLineInto(&command) catch _ { os.exit(5) } {
+        if command == "quit" { return }
+        trial(command) catch e {
+            report(e)
+            say("done\n")
+            continue
+        }
+        say("done\n")
+    }
+}

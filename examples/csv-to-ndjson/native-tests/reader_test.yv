@@ -1,0 +1,32 @@
+use std/csv
+
+fn reject(reader: inout CsvReader, code: str, offset: int) {
+    let unexpected = csv.next(&reader) catch e {
+        assert(e.code == code && e.offset == offset)
+        return
+    }
+    panic("expected reader error, not success or EOF")
+}
+
+fn main() {
+    var reader = csv.open("records.csv", 12)
+    let first = csv.next(&reader) catch _ { panic("header") }
+    assert(first)
+    assert(reader.parser.fields.len() == 2)
+    assert(reader.parser.fields[0] == "label" && reader.parser.fields[1] == "detail")
+    let second = csv.next(&reader) catch _ { panic("quoted row") }
+    assert(second && reader.parser.fields.len() == 2)
+    assert(reader.parser.fields[0] == "猫" && reader.parser.fields[1] == "a\"b")
+    let last = csv.next(&reader) catch _ { panic("unterminated last line") }
+    assert(last && reader.parser.fields.len() == 2)
+    assert(reader.parser.fields[0] == "tail" && reader.parser.fields[1] == "")
+    for i in 0..2 {
+        let done = csv.next(&reader) catch _ { panic("clean EOF") }
+        assert(!done)
+    }
+    var tooSmall = csv.open("records.csv", 11)
+    reject(&tooSmall, "record-too-large", 11)
+    var invalid = csv.open("records.csv", 0)
+    reject(&invalid, "invalid-limit", 0)
+    reject(&invalid, "closed", 0)
+}

@@ -1,0 +1,394 @@
+{
+  "baseline": "84152f75173f5220b9c51c73227bc80aa8fc52fa",
+  "qualified_commit": "60a6784e9708a8c1d24e3f6e8ffe56e4e6d42027",
+  "seed": {
+    "compiler_sha256": "ccdc891e61396ed727652653597bcdb1db8e07fe16f7f8bdc17281d0154efe2f",
+    "generated_c_sha256": "e44f99f03fe673cf7b31f84a3238381bd78fe23b149fd1a66f286b7aa84f9f0d",
+    "checks": {
+      "c1_equals_c2": true,
+      "s1_equals_s2": true,
+      "s1_run_hello": true,
+      "driver_built_compiler_reproduces_c1": true,
+      "compiled_inputs_unchanged": true
+    }
+  },
+  "compile_cross_checks": {
+    "accepted": 5,
+    "rejected": 39,
+    "cases": [
+      [
+        "normal",
+        "ok"
+      ],
+      [
+        "move",
+        "ok"
+      ],
+      [
+        "legacy",
+        "ok"
+      ],
+      [
+        "projection",
+        "ok"
+      ],
+      [
+        "same-kind-swap",
+        "ok"
+      ],
+      [
+        "accept-connection",
+        "E0001"
+      ],
+      [
+        "reply-listener",
+        "E0001"
+      ],
+      [
+        "port-integer",
+        "E0001"
+      ],
+      [
+        "close-mixed",
+        "E0001"
+      ],
+      [
+        "legacy-close-owner",
+        "E0001"
+      ],
+      [
+        "legacy-port-owner",
+        "E0001"
+      ],
+      [
+        "listener-number",
+        "E0001"
+      ],
+      [
+        "swap-mixed",
+        "E0001"
+      ],
+      [
+        "listener-use-after-move",
+        "E0402"
+      ],
+      [
+        "listener-clone-owner",
+        "E0010"
+      ],
+      [
+        "listener-clone-state",
+        "E0010"
+      ],
+      [
+        "listener-explicit-drop",
+        "E0010"
+      ],
+      [
+        "listener-clone-vector",
+        "U0001"
+      ],
+      [
+        "listener-extract",
+        "E0401"
+      ],
+      [
+        "listener-take",
+        "E0405"
+      ],
+      [
+        "listener-read-token",
+        "U0001"
+      ],
+      [
+        "listener-write-token",
+        "E0001"
+      ],
+      [
+        "listener-raw-socket",
+        "E0010"
+      ],
+      [
+        "listener-forge",
+        "E0010"
+      ],
+      [
+        "listener-borrow",
+        "E0401"
+      ],
+      [
+        "listener-alias",
+        "E0102"
+      ],
+      [
+        "connection-use-after-move",
+        "E0402"
+      ],
+      [
+        "connection-clone-owner",
+        "E0010"
+      ],
+      [
+        "connection-clone-state",
+        "E0010"
+      ],
+      [
+        "connection-explicit-drop",
+        "E0010"
+      ],
+      [
+        "connection-clone-vector",
+        "U0001"
+      ],
+      [
+        "connection-extract",
+        "E0401"
+      ],
+      [
+        "connection-take",
+        "E0405"
+      ],
+      [
+        "connection-read-token",
+        "U0001"
+      ],
+      [
+        "connection-write-token",
+        "E0001"
+      ],
+      [
+        "connection-raw-socket",
+        "E0010"
+      ],
+      [
+        "connection-forge",
+        "E0010"
+      ],
+      [
+        "connection-borrow",
+        "E0401"
+      ],
+      [
+        "connection-alias",
+        "E0102"
+      ],
+      [
+        "empty-listener",
+        "E0018"
+      ],
+      [
+        "fake-listener",
+        "E0010"
+      ],
+      [
+        "fake-shape",
+        "E0001"
+      ],
+      [
+        "fake-explicit",
+        "E0010"
+      ],
+      [
+        "fake-shadow",
+        "E0001"
+      ]
+    ]
+  },
+  "ownership": {
+    "audit": {
+      "baseline": 3,
+      "cases": {
+        "abandon": 40,
+        "accept-timeout": 1,
+        "close": 40,
+        "deadline": 40,
+        "eof": 1,
+        "error": 40,
+        "get": 1,
+        "get-only": 1,
+        "listener": 40,
+        "ok": 40,
+        "read-timeout": 1,
+        "reject": 40
+      },
+      "checks": 1250,
+      "close_audit": "socket_closes=729 failed_closes=0 injections=0",
+      "connection_fd_reuses": 160,
+      "listener_fd_reuses": 40,
+      "total": 285
+    },
+    "audit_eio": {
+      "baseline": 3,
+      "cases": {
+        "abandon": 40,
+        "accept-timeout": 1,
+        "close": 40,
+        "deadline": 40,
+        "eof": 1,
+        "error": 40,
+        "get": 1,
+        "get-only": 1,
+        "listener": 40,
+        "ok": 40,
+        "read-timeout": 1,
+        "reject": 40
+      },
+      "checks": 1250,
+      "close_audit": "socket_closes=729 failed_closes=0 injections=729",
+      "connection_fd_reuses": 160,
+      "listener_fd_reuses": 40,
+      "total": 285
+    },
+    "native": {
+      "baseline": 3,
+      "cases": {
+        "abandon": 40,
+        "accept-timeout": 1,
+        "close": 40,
+        "deadline": 40,
+        "eof": 1,
+        "error": 40,
+        "get": 1,
+        "get-only": 1,
+        "listener": 40,
+        "ok": 40,
+        "read-timeout": 1,
+        "reject": 40
+      },
+      "checks": 1250,
+      "close_audit": null,
+      "connection_fd_reuses": 160,
+      "listener_fd_reuses": 40,
+      "total": 285
+    }
+  },
+  "sanitizer": {
+    "native": {
+      "baseline": 3,
+      "cases": {
+        "abandon": 40,
+        "accept-timeout": 1,
+        "close": 40,
+        "deadline": 40,
+        "eof": 1,
+        "error": 40,
+        "get": 1,
+        "get-only": 1,
+        "listener": 40,
+        "ok": 40,
+        "read-timeout": 1,
+        "reject": 40
+      },
+      "checks": 1250,
+      "close_audit": null,
+      "connection_fd_reuses": 160,
+      "listener_fd_reuses": 40,
+      "total": 285
+    }
+  },
+  "real_migrated": {
+    "get": 12,
+    "rest": 32,
+    "old_and_new_cli_identical": true
+  },
+  "legacy_get": "legacy-get: parser=17 retries=32 per role fd_baseline=3 fd_checks=148 pass",
+  "legacy_post": {
+    "client": 34,
+    "fd_baseline": 3,
+    "fd_checks": 71,
+    "parser": 17,
+    "server": 35
+  },
+  "code": {
+    "get": {
+      "nonblank_noncomment_whole": [
+        79,
+        77
+      ],
+      "nonblank_noncomment_fetch": [
+        8,
+        6
+      ]
+    },
+    "rest": {
+      "nonblank_noncomment_whole": [
+        152,
+        149
+      ],
+      "nonblank_noncomment_fetch": [
+        8,
+        6
+      ]
+    }
+  },
+  "perf": {
+    "get": {
+      "old": {
+        "wall_ms": {
+          "median": 1.15598,
+          "mad": 0.07113174999999994,
+          "min": 1.041306,
+          "max": 1.4958719999999999
+        },
+        "rss_peak_kib": 768
+      },
+      "new": {
+        "wall_ms": {
+          "median": 1.1622992499999998,
+          "mad": 0.06009550000000019,
+          "min": 1.0089165,
+          "max": 1.3022365
+        },
+        "rss_peak_kib": 768
+      },
+      "paired_new_minus_old_pct": {
+        "median": -1.254133105491717,
+        "mad": 8.242167552018337,
+        "min": -22.86144803833483,
+        "max": 13.763485469208824
+      }
+    },
+    "rest": {
+      "old": {
+        "wall_ms": {
+          "median": 1.14180375,
+          "mad": 0.08370774999999997,
+          "min": 1.0363134999999999,
+          "max": 1.6956410000000002
+        },
+        "rss_peak_kib": 896
+      },
+      "new": {
+        "wall_ms": {
+          "median": 1.17170125,
+          "mad": 0.03617674999999998,
+          "min": 0.9745855,
+          "max": 1.3482705
+        },
+        "rss_peak_kib": 896
+      },
+      "paired_new_minus_old_pct": {
+        "median": 1.031621298027241,
+        "mad": 7.545251151384824,
+        "min": -25.84901521017717,
+        "max": 9.795008942757221
+      }
+    },
+    "retained_pairs": 12,
+    "runs_per_block": 8,
+    "raw_sha256": "2642a81a4eb166490324db68e9cbfac279e061b9da18cdd5644b8d0680a014bd",
+    "meter_c_sha256": "2beeac075d84553e30c79d8c74d2cc8d87b289331ec6dc876bb5a89e6a45df83"
+  },
+  "guards": {
+    "build": {
+      "bytes": 6175215616,
+      "inodes": 151254
+    },
+    "tmpfs_observed_read_only": {
+      "bytes": 3015557120,
+      "inodes": 1230693
+    }
+  },
+  "cleanup": "none",
+  "scope": "Linux loopback-only targeted; Core/Full not run"
+}

@@ -1,0 +1,25 @@
+use std/{input, io, os}
+
+fn main() {
+    let args = os.args()
+    let limit = args[1].parseInt() ?? 0
+    var stream = input.stdin()
+    loop {
+        let part = input.read(&stream, limit) catch e {
+            eprintln("${e.code}:${e.offset}")
+            let _ = input.read(&stream, limit) catch again {
+                assert(again.code == "closed")
+                input.close(&stream) catch _ { panic("close after error") }
+                return
+            }
+            panic("expected terminal error")
+        }
+        assert(part.len() <= limit)
+        if part.len() == 0 { break }
+        io.writeAll(part) catch _ { panic("output") }
+    }
+    let more = input.read(&stream, limit) catch _ { panic("EOF") }
+    assert(more.len() == 0)
+    input.close(&stream) catch _ { panic("close") }
+    input.close(&stream) catch _ { panic("close twice") }
+}

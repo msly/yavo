@@ -1,0 +1,7 @@
+use std/input
+fn main() {
+    var stream = input.stdin()
+    var next = stream
+    input.close(&next) catch _ { panic("close") }
+    let _ = input.read(&stream, 4)
+}

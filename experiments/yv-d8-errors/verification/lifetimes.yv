@@ -1,0 +1,39 @@
+struct Trace: Drop {
+    name: String
+    fn drop(inout self) { println("drop ${self.name}") }
+}
+
+fn parse(token: str) -> int ! String {
+    let inner = Trace{name: "parse".toString()}
+    if token == "bad" { return err(format("invalid ${token}")) }
+    return token.len()
+}
+
+fn decode(text: str) -> int ! String {
+    let left = Trace{name: "left".toString()}
+    let right = Trace{name: "right".toString()}
+    let view = text[1..text.len()]
+    let n = try parse(view)
+    println("decoded ${view}")
+    return n
+}
+
+fn process(line: str) -> int ! String {
+    let owner = Trace{name: line.toString()}
+    let n = try decode(owner.name)
+    println("used ${owner.name}")
+    return n
+}
+
+fn run(text: str) {
+    let n = process(text) catch e {
+        println("caught ${e}")
+        return
+    }
+    println("done ${n}")
+}
+
+fn main() {
+    run(":bad")
+    run(":ok")
+}

@@ -1,0 +1,143 @@
+use std/{args, http, httpframe, io, json, os, strings, url}
+
+// An array of pairs keeps the client's ordering, repeated keys and empty strings.
+fn describe(segment: str, pairs: []QueryPair) -> String {
+    var body = "{\"segment\":".toString()
+    json.appendString(&body, segment)
+    body.push(",\"pairs\":[")
+    for i in 0..pairs.len() {
+        if i != 0 { body.push(",") }
+        body.push("[")
+        json.appendString(&body, pairs[i].key)
+        body.push(",")
+        json.appendString(&body, pairs[i].value)
+        body.push("]")
+    }
+    body.push("]}")
+    return body
+}
+
+fn badUrl(code: str, offset: int) -> HttpResponse {
+    let reason = json.encodeString(code)
+    let body = format("{\"error\":${reason},\"offset\":${offset}}")
+    return HttpResponse{status: 400, body: body}
+}
+
+// Split the literal delimiters first: %2F and %3F belong to the segment.
+// Finish using the borrowed target before asking for exclusive access to the
+// connection. This keeps the request target zero-copy.
+fn route(target: str) -> HttpResponse {
+    let prefix = "/echo/"
+    let start = prefix.len()
+    if !target.startsWith(prefix) {
+        return HttpResponse{status: 404, body: "{\"error\":\"route\"}".toString()}
+    }
+    let (path, query) = strings.splitOnce(target[start..target.len()], "?")
+    let rawQuery = query ?? ""
+    if (path.find("/") ?? path.len()) != path.len() {
+        return HttpResponse{status: 404, body: "{\"error\":\"route\"}".toString()}
+    }
+    let segment = url.decodePathSegment(path) catch e {
+        return badUrl(e.code, start + e.offset)
+    }
+    let pairs = url.parseQuery(rawQuery) catch e {
+        return badUrl(e.code, target.len() - rawQuery.len() + e.offset)
+    }
+    return HttpResponse{status: 200, body: describe(segment, pairs)}
+}
+
+fn serve(listener: HttpListener, ms: int) -> () ! HttpError {
+    var request = try http.accept(listener, ms)
+    let response = route(request.target)
+    return http.respond(&request, response.status, response.body, ms)
+}
+
+// Like D5: one scoped server, OS-chosen loopback port, no external URL or DNS.
+fn exchange(listener: HttpListener, target: str) -> HttpResponse ! HttpError {
+    let port = try http.port(listener)
+    let ms = 3000
+    scope {
+        let server = spawn serve(listener, ms)
+        let response = try http.get(port, target, ms)
+        try server.join()
+        return response
+    }
+}
+
+fn fetch(target: str) -> HttpResponse ! HttpError {
+    var listener = try http.listen()
+    // Drop preserves the exchange error; report a close error on success.
+    let response = try exchange(listener, target)
+    try http.closeListener(&listener)
+    return response
+}
+
+fn send(target: str, expected: str) -> int {
+    // D5 rejects invalid %HH before connecting. Never wait on an orphan accept.
+    // Keep room for GET, Host and Connection in the 8 KiB HTTP head.
+    if target.len() > 8000 || !httpframe.validTarget(target) {
+        eprintln("error: invalid request target")
+        return 2
+    }
+    let response = fetch(target) catch e {
+        eprintln("error: http ${e.code} (offset=${e.offset} os=${e.osCode})")
+        return 1
+    }
+    let _root = json.parseValue(response.body, 8) catch e {
+        eprintln("error: JSON ${e.code} at byte ${e.offset}")
+        return 1
+    }
+    if response.status != 200 {
+        eprintln("error: HTTP ${response.status} ${response.body}")
+        return 1
+    }
+    if expected != "" && response.body != expected {
+        eprintln("error: round trip mismatch")
+        return 1
+    }
+    io.writeAll(format("${response.body}\n")) catch _ {
+        eprintln("error: write")
+        return 1
+    }
+    return 0
+}
+
+fn roundTrip(segment: str, pairs: []QueryPair) -> int {
+    let path = url.encodePathSegment(segment)
+    let query = url.encodeQuery(pairs)
+    var target = format("/echo/${path}")
+    if query.len() > 0 {
+        target.push("?")
+        target.push(query)
+    }
+    let expected = describe(segment, pairs)
+    return send(target, expected)
+}
+
+fn run() -> int {
+    let argv = os.args()
+    let usage = "usage: url-query-loopback [--] [SEGMENT [KEY VALUE]...] | --raw TARGET\n"
+    if args.isHelp(argv) { return args.writeHelp(usage) }
+    var pairs: Vec[QueryPair] = []
+    if argv.len() == 1 {
+        pairs.push(QueryPair{key: "tag".toString(), value: "a+b c".toString()})
+        pairs.push(QueryPair{key: "tag".toString(), value: "二&=🚲".toString()})
+        pairs.push(QueryPair{key: "".toString(), value: "".toString()})
+        return roundTrip("例/+ ?", pairs)
+    }
+    if argv[1] == "--raw" && argv.len() == 3 { return send(argv[2], "") }
+    if args.hasOption(argv, 1) { return args.badUsage(usage) }
+    let first = args.afterOptions(argv, 1)
+    if first >= argv.len() || (argv.len() - first) % 2 == 0 { return args.badUsage(usage) }
+    var i = first + 1
+    while i < argv.len() {
+        pairs.push(QueryPair{key: argv[i].toString(), value: argv[i + 1].toString()})
+        i += 2
+    }
+    return roundTrip(argv[first], pairs)
+}
+
+fn main() {
+    let status = run()
+    if status != 0 { os.exit(status) }
+}

@@ -1,0 +1,283 @@
+use std/{httpframe, tcp}
+
+// Experimental loopback HTTP/1.1. One GET or POST per connection, no DNS, TLS,
+// redirects, user headers, connection reuse or chunked/encoded messages.
+// Offsets are zero-based wire bytes for parse, EOF and UTF-8 errors;
+// osCode preserves the underlying error number on Io.
+pub struct HttpError {
+    code: String
+    offset: int = 0
+    osCode: int = 0
+}
+
+// Move-only socket owners. Only this module constructs or disarms them.
+// The port number is public data; a live TCP token is not.
+pub struct HttpListener: Drop {
+    private token: int
+
+    fn drop(inout self) { let _ = release(&self.token) }
+}
+
+pub struct HttpConnection: Drop {
+    private token: int
+    target: String
+    method: String
+    body: String
+
+    fn drop(inout self) { let _ = release(&self.token) }
+}
+
+pub struct HttpResponse {
+    status: int
+    body: String
+}
+
+fn failure(code: str, offset: int) -> HttpError {
+    return HttpError{code: code.toString(), offset: offset}
+}
+
+fn transport(error: tcp.Error) -> HttpError {
+    var name = "Io"
+    var code = 0
+    match error {
+        .Io(n) => code = n
+        .InvalidArgument => name = "InvalidArgument"
+        .Timeout => name = "Timeout"
+        .Closed => name = "Closed"
+    }
+    return HttpError{code: name.toString(), osCode: code}
+}
+
+fn deadline(timeoutMs: int) -> int ! HttpError {
+    if timeoutMs < 1 || timeoutMs > 2147483647 {
+        return err(failure("InvalidArgument", 0))
+    }
+    return tcp.nowMs() + timeoutMs
+}
+
+// A short read never renews the original budget.
+fn remaining(end: int) -> int ! HttpError {
+    let ms = end - tcp.nowMs()
+    if ms <= 0 { return err(failure("Timeout", 0)) }
+    return ms
+}
+
+// Bind 127.0.0.1:0 only. Borrow the listener for port queries and accepts.
+pub fn listen() -> HttpListener ! HttpError {
+    let token = tcp.listen() catch e { return err(transport(e)) }
+    return HttpListener{token: token}
+}
+
+pub fn port(listener: HttpListener) -> int ! HttpError {
+    if listener.token == 0 { return err(failure("Closed", 0)) }
+    let number = tcp.port(listener.token) catch e { return err(transport(e)) }
+    return number
+}
+
+fn closeSocket(token: int) -> () ! HttpError {
+    tcp.close(token) catch e { return err(transport(e)) }
+}
+
+// Native tokens are positive. Disarm before close, even if it fails:
+// a future Drop or repeated close must not touch a reused descriptor.
+fn release(token: inout int) -> () ! HttpError {
+    let active = token
+    token = 0
+    if active != 0 { try closeSocket(active) }
+}
+
+// Explicit close reports cleanup errors; Drop is best effort.
+pub fn closeListener(listener: inout HttpListener) -> () ! HttpError {
+    return release(&listener.token)
+}
+
+pub fn closeConnection(conn: inout HttpConnection) -> () ! HttpError {
+    return release(&conn.token)
+}
+
+// Convert each bounded wire message just once; Content-Length counts
+// UTF-8 bytes, not scalars. No retry after a partial write error.
+fn send(socket: int, head: str, body: str, end: int) -> () ! HttpError {
+    var bytes: Vec[byte] = []
+    bytes.reserve(head.len() + body.len())
+    for i in 0..head.len() { bytes.push(head[i]) }
+    for i in 0..body.len() { bytes.push(body[i]) }
+    let ms = try remaining(end)
+    tcp.write(socket, bytes, ms) catch e { return err(transport(e)) }
+}
+
+fn read(socket: int, limit: int, end: int, offset: int) -> Vec[byte] ! HttpError {
+    let ms = try remaining(end)
+    let bytes = tcp.read(socket, limit, ms) catch e { return err(transport(e)) }
+    if bytes.len() == 0 { return err(failure("UnexpectedEof", offset)) }
+    return bytes
+}
+
+// Reject surplus bytes already read. Never block awaiting EOF after the
+// declared length either: on success this connection will not be reused.
+fn readBody(socket: int, end: int, base: int, length: int,
+            first: []byte, start: int) -> String ! HttpError {
+    if first.len() - start > length { return err(failure("ExtraData", base + length)) }
+    var body: Vec[byte] = []
+    body.reserve(length)
+    for i in start..first.len() { body.push(first[i]) }
+    while body.len() < length {
+        let need = length - body.len()
+        var limit = need + 1
+        if limit > 65536 { limit = 65536 }
+        let chunk = try read(socket, limit, end, base + body.len())
+        if chunk.len() > need { return err(failure("ExtraData", base + length)) }
+        for b in chunk { body.push(b) }
+    }
+    let text = String.fromUtf8(body) catch e {
+        return err(failure("InvalidUtf8", base + e.offset))
+    }
+    return text
+}
+
+struct Message {
+    status: int
+    target: String
+    method: String
+    body: String
+}
+
+// Scan just the end marker, even when split across reads. All head
+// grammar, field counts and length checks belong to std/httpframe.
+fn receive(socket: int, response: bool, allowPost: bool, maxBody: int,
+           end: int) -> Message ! HttpError {
+    var head: Vec[byte] = []
+    while head.len() < 8192 {
+        let chunk = try read(socket, 8192 - head.len(), end, head.len())
+        for i in 0..chunk.len() {
+            head.push(chunk[i])
+            let n = head.len()
+            if n < 4 || head[n-1] != 10 || head[n-2] != 13 ||
+                head[n-3] != 10 || head[n-4] != 13 { continue }
+            let text = String.fromUtf8(take(&head)) catch e {
+                return err(failure("InvalidUtf8", e.offset))
+            }
+            if allowPost {
+                var incoming = httpframe.parseRequestHead(text, maxBody) catch e {
+                    return err(failure(e.code, e.offset))
+                }
+                let payload = try readBody(socket, end, n, incoming.length, chunk, i + 1)
+                return Message{status: 0, target: take(&incoming.target),
+                    method: take(&incoming.method), body: payload}
+            }
+            var parsed = httpframe.parseHead(text, response, maxBody) catch e {
+                return err(failure(e.code, e.offset))
+            }
+            let body = try readBody(socket, end, n, parsed.length, chunk, i + 1)
+            return Message{status: parsed.status, target: take(&parsed.target),
+                method: String{}, body: body}
+        }
+    }
+    return err(failure("HeadTooLarge", 8192))
+}
+
+fn acceptIncoming(listener: HttpListener, allowPost: bool, maxBody: int,
+                  timeoutMs: int) -> HttpConnection ! HttpError {
+    if listener.token == 0 { return err(failure("Closed", 0)) }
+    if maxBody < 0 || maxBody > 1048576 { return err(failure("InvalidLimit", 0)) }
+    let end = try deadline(timeoutMs)
+    let ms = try remaining(end)
+    let socket = tcp.accept(listener.token, ms) catch e { return err(transport(e)) }
+    var request = receive(socket, false, allowPost, maxBody, end) catch e {
+        let _ = tcp.close(socket)
+        return err(e)
+    }
+    if !allowPost { request.method = "GET".toString() }
+    return HttpConnection{token: socket, target: take(&request.target),
+        method: take(&request.method), body: take(&request.body)}
+}
+
+// GET only. On success respond once or abandon the connection; neither
+// operation consumes the listener. A POST is rejected even for zero bytes.
+pub fn accept(listener: HttpListener, timeoutMs: int) -> HttpConnection ! HttpError {
+    return acceptIncoming(listener, false, 0, timeoutMs)
+}
+
+// GET or POST. POST requires Content-Length in bytes, even for zero.
+// Check maxBody (0..1048576) before accepting and the declared length
+// before reserving body storage. One deadline covers accept and all reads.
+pub fn acceptRequest(listener: HttpListener, maxBody: int, timeoutMs: int) -> HttpConnection ! HttpError {
+    return acceptIncoming(listener, true, maxBody, timeoutMs)
+}
+
+fn reasonPhrase(status: int) -> str of static {
+    if status == 200 { return "OK" }
+    if status == 201 { return "Created" }
+    if status == 400 { return "Bad Request" }
+    if status == 404 { return "Not Found" }
+    if status == 413 { return "Content Too Large" }
+    if status == 500 { return "Internal Server Error" }
+    return ""
+}
+
+fn sendResponse(socket: int, status: int, body: str, timeoutMs: int) -> () ! HttpError {
+    let end = try deadline(timeoutMs)
+    if body.len() > 1048576 { return err(failure("BodyTooLarge", 1048576)) }
+    let reason = reasonPhrase(status)
+    if reason == "" { return err(failure("UnsupportedStatus", 0)) }
+    var head = format("HTTP/1.1 ${status} ${reason}\r\nContent-Length: ${body.len()}\r\n")
+    head.push("Content-Type: application/json\r\nConnection: close\r\n\r\n")
+    return send(socket, head, body, end)
+}
+
+// body is caller-encoded JSON. Even a local validation failure consumes
+// the accepted socket. If both operations fail, preserve the primary error.
+pub fn respond(conn: inout HttpConnection, status: int, body: str, timeoutMs: int) -> () ! HttpError {
+    let socket = conn.token
+    if socket == 0 { return err(failure("Closed", 0)) }
+    conn.token = 0
+    sendResponse(socket, status, body, timeoutMs) catch e {
+        let _ = tcp.close(socket)
+        return err(e)
+    }
+    return closeSocket(socket)
+}
+
+fn exchange(socket: int, head: str, body: str, end: int) -> HttpResponse ! HttpError {
+    try send(socket, head, body, end)
+    var response = try receive(socket, true, false, 1048576, end)
+    return HttpResponse{status: response.status, body: take(&response.body)}
+}
+
+fn request(port: int, target: str, isPost: bool, body: str, timeoutMs: int) -> HttpResponse ! HttpError {
+    let end = try deadline(timeoutMs)
+    if port < 1 || port > 65535 { return err(failure("InvalidArgument", 0)) }
+    if target.len() > 8192 { return err(failure("HeadTooLarge", 8192)) }
+    if !httpframe.validTarget(target) { return err(failure("InvalidTarget", 0)) }
+    if body.len() > 1048576 { return err(failure("BodyTooLarge", 1048576)) }
+    var method = "GET"
+    if isPost { method = "POST" }
+    var head = format("${method} ${target} HTTP/1.1\r\nHost: 127.0.0.1:${port}\r\n")
+    if isPost {
+        let fields = format("Content-Length: ${body.len()}\r\nContent-Type: application/json\r\n")
+        head.push(fields)
+    }
+    head.push("Connection: close\r\n\r\n")
+    if head.len() > 8192 { return err(failure("HeadTooLarge", 8192)) }
+    let ms = try remaining(end)
+    let socket = tcp.connect(port, ms) catch e { return err(transport(e)) }
+    let response = exchange(socket, head, body, end) catch e {
+        let _ = tcp.close(socket)
+        return err(e)
+    }
+    try closeSocket(socket)
+    return response
+}
+
+// target is a validated origin-form path and optional query, not a URL.
+// Timeout covers connect, write and all reads. A valid 4xx or 5xx response
+// is a successful exchange; inspect status before decoding the UTF-8 body.
+pub fn get(port: int, target: str, timeoutMs: int) -> HttpResponse ! HttpError {
+    return request(port, target, false, "", timeoutMs)
+}
+
+// As get(), with caller-encoded JSON. Content-Length counts UTF-8 bytes.
+// Reject bodies larger than 1 MiB before connecting. Never retry a POST.
+pub fn post(port: int, target: str, body: str, timeoutMs: int) -> HttpResponse ! HttpError {
+    return request(port, target, true, body, timeoutMs)
+}

@@ -1,0 +1,37 @@
+fn compare(input: sink Vec[byte]) {
+    var buffer = input
+    let before = buffer.clone()
+    let old = String.fromUtf8(before.clone())
+    let got = String.tryTakeUtf8(&buffer)
+    let expected = old catch e {
+        let _fatal = got catch actual {
+            assert(actual.offset == e.offset && before.len() == buffer.len())
+            for j in 0..before.len() { assert(before[j] == buffer[j]) }
+            return
+        }
+        panic("new accepted an invalid buffer")
+    }
+    let text = got catch _ { panic("new rejected valid bytes") }
+    assert(text == expected && buffer.len() == 0)
+}
+fn main() {
+    compare([])
+    for i in 0..256 { compare([byte(i)]) }
+    for i in 0..256 {
+        for j in 0..256 {
+            compare([byte(i), byte(j)])
+        }
+    }
+    var rng = 12983
+    for i in 0..4096 {
+        var data: Vec[byte] = []
+        data.reserve(37)
+        let count = i % 37
+        for j in 0..count {
+            rng = (rng * 109 + 679) % 65521
+            data.push(byte(rng % 256))
+        }
+        compare(data)
+    }
+    println("69889 exact synthetic old/new conversions")
+}

@@ -1,0 +1,83 @@
+use std/io
+use support
+use test_exec
+
+// Only the parent writes to stdout. Each complete event is one checked write;
+// a failure must stop the run rather than inventing a successful summary.
+fn write(text: str) -> bool {
+    io.writeAll(text) catch _ { return false }
+    return true
+}
+
+// The capture limit can cut through a scalar. Preserve every captured byte
+// instead of substituting U+FFFD or silently dropping the end of a diagnostic.
+fn stream(out: inout String, name: str, bytes: Vec[byte], cut: bool, machine: bool) {
+    if !machine && bytes.len() == 0 && !cut { return }
+    let text = String.fromUtf8(bytes.clone()) catch _ {
+        var hex = String{}
+        let digits = "0123456789abcdef"
+        for b in bytes {
+            let hi = int(b) / 16
+            let lo = int(b) % 16
+            hex.push(digits[hi..hi + 1])
+            hex.push(digits[lo..lo + 1])
+        }
+        appendStream(&out, name, hex, "hex", cut, machine)
+        return
+    }
+    appendStream(&out, name, text, "utf8", cut, machine)
+}
+
+fn appendStream(out: inout String, name: str, text: str, encoding: str, cut: bool, machine: bool) {
+    if machine {
+        out.push(format(",\"${name}_encoding\":\"${encoding}\",\"${name}\":"))
+        out.push(support.jsonString(text))
+        return
+    }
+    out.push(format("--- ${name}"))
+    if encoding == "hex" { out.push(" (hex)") }
+    if cut { out.push(" (truncated)") }
+    out.push(" ---\n")
+    out.push(text)
+    if !text.endsWith("\n") { out.push("\n") }
+}
+
+pub fn caseResult(path: str, result: TestOutcome, machine: bool) -> bool {
+    let file = support.jsonString(path)
+    var out = String{}
+    if machine {
+        out.push("{\"schema\":\"yavo-test/v1\",\"event\":\"case\",\"path\":")
+        out.push(file)
+        out.push(",\"status\":")
+        out.push(support.jsonString(result.status))
+        out.push(",\"stage\":")
+        out.push(support.jsonString(result.stage))
+        out.push(format(",\"code\":${result.code},\"signal\":${result.signal},\"duration_ms\":${result.durationMs}"))
+        out.push(format(",\"out_truncated\":${result.outTruncated},\"err_truncated\":${result.errTruncated}"))
+    } else if result.status == "pass" {
+        out.push(format("PASS ${file} (${result.durationMs} ms)\n"))
+    } else {
+        out.push(format("FAIL ${file} (${result.status}, ${result.stage}, code ${result.code}, signal ${result.signal}, ${result.durationMs} ms)\n"))
+    }
+    stream(&out, "stdout", result.stdout, result.outTruncated, machine)
+    stream(&out, "stderr", result.stderr, result.errTruncated, machine)
+    if machine { out.push("}\n") }
+    return write(out)
+}
+
+pub fn summary(total: int, failed: int, machine: bool) -> bool {
+    let passed = total - failed
+    if machine {
+        return write(format("{\"schema\":\"yavo-test/v1\",\"event\":\"summary\",\"total\":${total},\"passed\":${passed},\"failed\":${failed}}\n"))
+    }
+    return write(format("tests: ${total}, ${passed} passed, ${failed} failed\n"))
+}
+
+pub fn selectionError(message: str, machine: bool) -> bool {
+    if machine {
+        let quoted = support.jsonString(message)
+        return write(format("{\"schema\":\"yavo-test/v1\",\"event\":\"error\",\"message\":${quoted}}\n"))
+    }
+    eprintln("yavo test: ${message}")
+    return true
+}

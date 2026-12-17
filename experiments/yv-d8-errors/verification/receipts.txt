@@ -1,0 +1,35 @@
+[before]
+compiler: f1779a830b65c3236007efb300df2d9c5f5d3d981027e04dc6dd38ef1bc15fdb
+ndjson-to-csv source: 8ee2503024bbe9033d56775620d517626dead2b19fadb80aba78de8bb150a765 binary: 5be5aa43a4fd8f45aca7fecdefa6c65e7909885dd4c57fe36d43034ad3dfd01d
+before-ndjson: 60 cases passed
+loopback-json source: 0e7036d74b41890854878ddb36dfc9c6904405df8c292c83ec91d5b5a72f3c6d binary: 3b337b5fee80634e15548b566482923e9e4753e0fc9779d0ce2586dcdf46cb79
+loopback-json: 12 passed
+18 supplemental CLI cases passed (5 partial writes, EMFILE, errors in order)
+5 negative diagnostics passed (category, file, byte range)
+GCC ASan/UBSan + YV_ALLOC_CHECK: try/borrow/Drop success and failure; 256 loopback exchanges (128 misses + 128 hits, one process, fd limit 24). LSan off.
+
+[after]
+compiler: f1779a830b65c3236007efb300df2d9c5f5d3d981027e04dc6dd38ef1bc15fdb
+ndjson-to-csv source: 78635967f050b06f09d7d389f376773664890dd91c05a1a0389b3a7a0cfe54b5 binary: bf3c6eae2a97e7179bdc3e8f49c4eb1cac059e37f31c2dbecc7ebef9b3f1b59a
+after-ndjson: 60 cases passed
+loopback-json source: 800113b5952b715c6cffac4ad842134f4b2c94a335e3be911d095a19c5370700 binary: 8d2388605b3ca34943ccb7f1ec5a73b1f7adc9b544a4dc0a7fcbc832c4cebbc8
+loopback-json: 12 passed
+18 supplemental CLI cases passed (5 partial writes, EMFILE, errors in order)
+5 negative diagnostics passed (category, file, byte range)
+GCC ASan/UBSan + YV_ALLOC_CHECK: try/borrow/Drop success and failure; 256 loopback exchanges (128 misses + 128 hits, one process, fd limit 24). LSan off.
+
+[candidate]
+compiler: c6021629e93977485e2fc1958cc717718d8ff5b5ce1b5aacc8c38da034cd8072
+ndjson-to-csv source: 78635967f050b06f09d7d389f376773664890dd91c05a1a0389b3a7a0cfe54b5 binary: bf3c6eae2a97e7179bdc3e8f49c4eb1cac059e37f31c2dbecc7ebef9b3f1b59a
+after-ndjson: 60 cases passed
+loopback-json source: 800113b5952b715c6cffac4ad842134f4b2c94a335e3be911d095a19c5370700 binary: 8d2388605b3ca34943ccb7f1ec5a73b1f7adc9b544a4dc0a7fcbc832c4cebbc8
+loopback-json: 12 passed
+18 supplemental CLI cases passed (5 partial writes, EMFILE, errors in order)
+5 negative diagnostics passed (category, file, byte range)
+GCC ASan/UBSan + YV_ALLOC_CHECK: try/borrow/Drop success and failure; 256 loopback exchanges (128 misses + 128 hits, one process, fd limit 24). LSan off.
+
+[emit-parity]
+before ndjson-to-csv d7=d8 83b642c0342831efe11075220ae087da71c7ba1ec41c9231d686082fd57f8825
+before loopback-json d7=d8 574d02a3e515c1820fd2ab7f7a1df5f323dfdec6ac6d7d9b0bd4546c458b6179
+after ndjson-to-csv d7=d8 9ed0cd542cc435d2cfb14fa37c449a003b9b838dec5387dc2bbdfed16d0061b5
+after loopback-json d7=d8 cdf147ff2d472c6681914c8a75b0355fe251e2c09ca595f5b21ff5f6dcb5f922

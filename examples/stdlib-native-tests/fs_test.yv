@@ -1,0 +1,26 @@
+use std/fs
+
+// Exercise the project working directory without creating a data file.
+fn expectError(path: str, limit: int) {
+    let unexpected = fs.readTextLimited(path, limit) catch e {
+        match e {
+            .TooLarge => assert(limit >= 0)
+            .InvalidLimit => assert(limit < 0)
+            .InvalidPath => panic("bad fixture path")
+            .Io(_) => panic("fixture unavailable")
+            .Utf8(_) => panic("fixture is not UTF-8")
+        }
+        return
+    }
+    panic("expected a read error, not a truncated result")
+}
+
+fn main() {
+    let path = "fs_test.yv"
+    let source = fs.readTextLimited(path, 4096) catch _ { panic("read fixture") }
+    assert(source.contains("use std/fs"))
+    let exact = fs.readTextLimited(path, source.len()) catch _ { panic("exact limit") }
+    assert(exact == source)
+    expectError(path, source.len() - 1)
+    expectError(path, -1)
+}

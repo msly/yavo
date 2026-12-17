@@ -1,0 +1,91 @@
+use std/{args, base64, input, io, os}
+
+fn readFailure(e: InputError) -> int {
+    eprintln("error: read byte ${e.offset}")
+    return 1
+}
+
+fn writeFailure() -> int {
+    eprintln("error: write")
+    return 1
+}
+
+fn flush(bytes: []byte) -> int {
+    if bytes.len() != 0 {
+        io.writeBytes(bytes) catch _ => return writeFailure()
+    }
+    return 0
+}
+
+fn malformed(prefix: []byte, e: DecodeError) -> int {
+    // Keep all prior complete groups, regardless of how reads were split.
+    if flush(prefix) != 0 { return 1 }
+    eprintln("error: byte ${e.offset} ${e.code}")
+    return 3
+}
+
+fn convert(stream: inout Input, decode: bool, urlSafe: bool, padded: bool) -> int {
+    var enc = Encoder{urlSafe, padded}
+    var dec = Decoder{urlSafe, padded}
+    loop {
+        let data = input.readBytes(&stream, 65536) catch e => return readFailure(e)
+        var out: Vec[byte] = []
+        // Short reads are data. Finish the pending group only at clean EOF.
+        if data.len() == 0 {
+            input.close(&stream) catch e => return readFailure(e)
+            if decode {
+                base64.finishDecode(&dec, &out) catch e => return malformed(out, e)
+            } else {
+                base64.finishEncode(&enc, &out)
+            }
+            return flush(out)
+        }
+        if decode {
+            base64.decodeChunk(&dec, data, &out) catch e => return malformed(out, e)
+        } else {
+            base64.encodeChunk(&enc, data, &out)
+        }
+        if flush(out) != 0 { return 1 }
+    }
+}
+
+fn run() -> int {
+    let argv = os.args()
+    let usage = "usage: yavo-base64 (encode|decode) [--url-safe] [--no-padding] [--] FILE\n"
+    if args.isHelp(argv) {
+        io.writeAll(usage) catch _ => return writeFailure()
+        return 0
+    }
+    if argv.len() < 3 || (argv[1] != "encode" && argv[1] != "decode") {
+        return args.badUsage(usage)
+    }
+    let decode = argv[1] == "decode"
+    var urlSafe = false
+    var padded = true
+    var i = 2
+    while args.hasOption(argv, i) && argv[i] != "-" {
+        if argv[i] == "--url-safe" && !urlSafe {
+            urlSafe = true
+        } else if argv[i] == "--no-padding" && padded {
+            padded = false
+        } else {
+            return args.badUsage(usage)
+        }
+        i += 1
+    }
+    // An escaped dash names a regular file, never the borrowed stdin.
+    let pipe = i < argv.len() && argv[i] == "-"
+    i = args.afterOptions(argv, i)
+    if argv.len() != i + 1 || argv[i].len() == 0 { return args.badUsage(usage) }
+    if pipe {
+        var source = input.stdin()
+        return convert(&source, decode, urlSafe, padded)
+    }
+    var file = input.open(argv[i]) catch e => return readFailure(e)
+    return convert(&file, decode, urlSafe, padded)
+}
+
+fn main() {
+    let status = run()
+    if status != 0 { os.exit(status) }
+}

@@ -1,0 +1,154 @@
+use std/{fmt, fs, io, os, procbatch}
+
+fn job(path: str, mode: str) -> BatchCommand {
+    return BatchCommand{program: path.toString(), args: [mode.toString()]}
+}
+
+fn invalid(jobs: []BatchCommand, env: []String, timeout: int, limit: int) -> int {
+    let _ = procbatch.runWindow(jobs, env, timeout, limit) catch e {
+        match e {
+            .InvalidWindow => return 1
+            .InvalidTimeout => return 2
+            .InvalidLimit => return 3
+        }
+    }
+    return 0
+}
+
+fn limits(path: str, env: []String) {
+    var jobs: Vec[BatchCommand] = []
+    let empty = procbatch.runWindow(jobs, env, 1, 0) catch _ { os.exit(11) }
+    assert(empty.len() == 0)
+    jobs.push(job(path, "must-not-run"))
+    assert(invalid(jobs, env, 0, 1) == 2)
+    assert(invalid(jobs, env, 2147483648, 1) == 2)
+    assert(invalid(jobs, env, 1000, -1) == 3)
+    assert(invalid(jobs, env, 1000, 8388609) == 3)
+    jobs.push(job(path, "must-not-run"))
+    assert(invalid(jobs, env, 1000, 9223372036854775807) == 3)
+    assert(invalid(jobs, env, 1000, 4194305) == 3)
+    for i in 2..17 { jobs.push(job(path, "must-not-run")) }
+    assert(invalid(jobs, env, 1000, 0) == 1)
+}
+
+// All 16 children must have started before any can exit successfully.
+fn barrier(path: str, env: []String) {
+    var jobs: Vec[BatchCommand] = []
+    for i in 0..16 {
+        jobs.push(BatchCommand{program: path.toString(), args: ["gate".toString(), fmt.hex(i)]})
+    }
+    let rows = procbatch.runWindow(jobs, env, 10000, 524288) catch _ { os.exit(12) }
+    assert(rows.len() == 16 && jobs.len() == 16)
+    for i in 0..16 {
+        assert(rows[i].failure == 0 && rows[i].code == 20 + i)
+        assert(!rows[i].timedOut && rows[i].signal == 0)
+        assert(rows[i].stdout.len() == 1 && rows[i].stderr.len() == 0)
+        assert(rows[i].stdout[0] == jobs[i].args[1][0])
+        assert(!rows[i].outTruncated && !rows[i].errTruncated)
+    }
+}
+
+fn serial(path: str, env: []String) {
+    let jobs = [BatchCommand{program: path.toString(), args: ["literal".toString(),
+                "two words".toString(), "".toString(), "$HOME;*".toString(), "a\"b".toString()]}]
+    let rows = procbatch.runWindow(jobs, env, 3000, 3) catch _ { os.exit(13) }
+    assert(rows.len() == 1 && rows[0].failure == 0 && rows[0].code == 0)
+    assert(rows[0].stdout.len() == 3 && rows[0].stderr.len() == 3)
+    assert(rows[0].stdout[0] == 0 && rows[0].stdout[1] == 255 && rows[0].stdout[2] == 65)
+    assert(!rows[0].outTruncated && rows[0].errTruncated)
+    let zero = procbatch.runWindow(jobs, env, 3000, 0) catch _ { os.exit(14) }
+    assert(zero[0].failure == 0 && zero[0].code == 0)
+    assert(zero[0].stdout.len() == 0 && zero[0].stderr.len() == 0)
+    assert(zero[0].outTruncated && zero[0].errTruncated)
+    let bad = procbatch.runWindow(jobs, ["NO_EQUALS".toString()], 3000, 1) catch _ { os.exit(15) }
+    assert(bad[0].failure == 2 && bad[0].code == -1)
+}
+
+// Slow first slot, a launch failure, a bad argv, and a fast nonzero exit.
+// Earlier errors must not hide valid, later results.
+fn statuses(path: str, env: []String) {
+    let jobs = [job(path, "pause"), job("./no-such-fixture.exe", "unused"), job(path, "bad\0arg"),
+                job(path, "nonzero")]
+    let rows = procbatch.runWindow(jobs, env, 500, 128) catch _ { os.exit(16) }
+    assert(rows.len() == 4)
+    assert(rows[0].failure == 0 && rows[0].timedOut && rows[0].code == -1)
+    assert(rows[0].stdout.len() == 1 && rows[0].stderr.len() == 1)
+    assert(rows[1].failure == 1 && rows[1].detail > 0 && rows[1].code == -1)
+    assert(rows[2].failure == 2 && rows[2].code == -1)
+    for i in 1..3 {
+        assert(rows[i].stdout.len() == 0 && rows[i].stderr.len() == 0)
+        assert(!rows[i].outTruncated && !rows[i].errTruncated)
+    }
+    assert(rows[3].failure == 0 && rows[3].code == 7 && !rows[3].timedOut)
+    assert(rows[3].stdout.len() == 1 && rows[3].stderr.len() == 1)
+}
+
+fn pipes(path: str, env: []String) {
+    let jobs = [job(path, "flood"), job(path, "flood")]
+    let rows = procbatch.runWindow(jobs, env, 10000, 4097) catch _ { os.exit(17) }
+    for row in rows {
+        assert(row.failure == 0 && row.code == 0)
+        assert(row.stdout.len() == 4097 && row.stderr.len() == 4097)
+        assert(row.outTruncated && row.errTruncated)
+        for i in 0..4097 {
+            assert(row.stdout[i] == 'O' && row.stderr[i] == 'E')
+        }
+    }
+}
+
+// Check before this parent exits: a zombie still has a /proc/PID entry.
+fn reaped(marker: str) -> bool {
+    let pid = fs.readText(marker) catch _ { return false }
+    var path = "/proc/".toString()
+    path.push(pid.trim())
+    let _ = fs.pathKind(path) catch problem {
+        match problem {
+            .Io(code) => return code == 2
+            .InvalidPath => return false
+            .Utf8(_) => return false
+        }
+    }
+    return false
+}
+
+fn descriptors(path: str) -> int {
+    if !os.host().endsWith("-linux") { return -1 }
+    let entries = fs.dirPage(path, "") catch _ { os.exit(18) }
+    return entries.len()
+}
+
+fn main() {
+    let argv = os.args()
+    assert(argv.len() == 2)
+    var env = ["YV_FIXTURE=local".toString()]
+    if os.host().endsWith("-windows") {
+        let root = os.env("SYSTEMROOT", "C:\\Windows") catch _ { os.exit(10) }
+        var entry = "SYSTEMROOT=".toString()
+        entry.push(root)
+        env.push(entry)
+    }
+    // The harness sends the numeric PID because fs.dirPage correctly skips
+    // symlink components such as /proc/self.
+    var pid = String{}
+    let got = io.readLineInto(&pid) catch _ { os.exit(19) }
+    assert(got)
+    var path = "/proc/".toString()
+    path.push(pid.trim())
+    path.push("/fd")
+    let before = descriptors(path)
+    limits(argv[1], env)
+    serial(argv[1], env)
+    barrier(argv[1], env)
+    statuses(argv[1], env)
+    for i in 0..8 { pipes(argv[1], env) }
+    if os.host().endsWith("-linux") {
+        assert(reaped("paused"))
+        for i in 0..16 {
+            var name = "ready-".toString()
+            name.push(fmt.hex(i))
+            assert(reaped(name))
+        }
+    }
+    assert(before == descriptors(path))
+    println("procbatch ok")
+}

@@ -1,0 +1,47 @@
+use std/input
+
+// No terminator in cells.csv: a four-byte read ends inside the emoji.
+// A nonempty short read is progress, not EOF. Each text result must be
+// independently valid; byte reads need not end on a UTF-8 boundary.
+fn text(limit: int, expected: str) {
+    var file = input.open("cells.csv") catch _ { panic("open text") }
+    var pos = 0
+    loop {
+        let part = input.read(&file, limit) catch _ { panic("text") }
+        if part.len() == 0 { break }
+        let end = pos + part.len()
+        assert(part.len() <= limit && end <= expected.len())
+        assert(part == expected[pos..end])
+        pos = end
+    }
+    assert(pos == expected.len())
+    let done = input.read(&file, limit) catch _ { panic("repeat EOF") }
+    assert(done.len() == 0)
+}
+
+fn raw(limit: int, expected: str) {
+    var file = input.open("cells.csv") catch _ { panic("open bytes") }
+    var pos = 0
+    loop {
+        let part = input.readBytes(&file, limit) catch _ { panic("bytes") }
+        if part.len() == 0 { break }
+        assert(part.len() <= limit && pos + part.len() <= expected.len())
+        for b in part {
+            assert(b == expected[pos])
+            pos += 1
+        }
+    }
+    assert(pos == expected.len())
+    let done = input.readBytes(&file, limit) catch _ { panic("repeat byte EOF") }
+    assert(done.len() == 0)
+}
+
+fn main() {
+    let expected = "ab😀,猫,\"a\"\"b\","
+    for size in 1..19 {
+        raw(size, expected)
+        if size >= 4 { text(size, expected) }
+    }
+    text(65536, expected)
+    raw(65536, expected)
+}

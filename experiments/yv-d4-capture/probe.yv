@@ -1,0 +1,15 @@
+use std/{os, process}
+
+fn main() {
+    let cli = os.args()
+    if cli.len() != 2 { os.exit(11) }
+    let environment: Vec[String] = []
+    let arguments = ["literal; & text".toString()]
+    var output: Vec[byte] = []
+    var errors: Vec[byte] = []
+    var outTruncated = false
+    var errTruncated = false
+    let outcome = process.runCapture(cli[1], arguments, environment, 1000, 32,
+        &output, &errors, &outTruncated, &errTruncated) catch _ { os.exit(12) }
+    println("${outcome.code} ${outcome.timedOut} ${output.len()} ${errors.len()} ${outTruncated} ${errTruncated}")
+}

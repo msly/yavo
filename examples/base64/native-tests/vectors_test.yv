@@ -1,0 +1,105 @@
+use std/base64
+
+fn bytes(text: str) -> Vec[byte] {
+    var data: Vec[byte] = []
+    for i in 0..text.len() { data.push(text[i]) }
+    return data
+}
+
+// Every subset of the inter-byte boundaries, from one chunk to one byte
+// per chunk. Only use this exponential enumeration on the tiny vectors.
+fn partitions(n: int) -> int {
+    assert(n <= 8)
+    var count = 1
+    for i in 1..n { count *= 2 }
+    return count
+}
+
+fn vector(plain: []byte, encoded: str, urlSafe: bool, padded: bool) {
+    let wire = bytes(encoded)
+    for mask in 0..partitions(plain.len()) {
+        var encoder = Encoder{urlSafe, padded}
+        var out: Vec[byte] = [7]
+        var from = 0
+        var bits = mask
+        base64.encodeChunk(&encoder, plain[0..0], &out)
+        for i in 0..plain.len() {
+            if bits % 2 != 0 || i + 1 == plain.len() {
+                base64.encodeChunk(&encoder, plain[from..i + 1], &out)
+                base64.encodeChunk(&encoder, plain[0..0], &out)
+                from = i + 1
+            }
+            bits = bits / 2
+        }
+        base64.finishEncode(&encoder, &out)
+        assert(out.len() == wire.len() + 1 && out[0] == 7)
+        for i in 0..wire.len() { assert(out[i + 1] == wire[i]) }
+        base64.finishEncode(&encoder, &out)
+        assert(out.len() == wire.len() + 1)
+    }
+    for mask in 0..partitions(wire.len()) {
+        var decoder = Decoder{urlSafe, padded}
+        var out: Vec[byte] = [8]
+        var from = 0
+        var bits = mask
+        base64.decodeChunk(&decoder, wire[0..0], &out) catch _ { panic("empty start") }
+        for i in 0..wire.len() {
+            if bits % 2 != 0 || i + 1 == wire.len() {
+                base64.decodeChunk(&decoder, wire[from..i + 1], &out) catch _ { panic("valid chunk") }
+                base64.decodeChunk(&decoder, wire[0..0], &out) catch _ { panic("empty chunk") }
+                from = i + 1
+            }
+            bits = bits / 2
+        }
+        base64.finishDecode(&decoder, &out) catch _ { panic("valid tail") }
+        assert(out.len() == plain.len() + 1 && out[0] == 8)
+        for i in 0..plain.len() { assert(out[i + 1] == plain[i]) }
+    }
+}
+
+// Drain after each quantum, without ever handing a previous output to the
+// next iteration. Neither stream should defer complete quanta until EOF.
+fn drain() {
+    let raw: Vec[byte] = [251, 255, 0]
+    var encoder = Encoder{}
+    var decoder = Decoder{}
+    for i in 0..4096 {
+        var wire: Vec[byte] = []
+        base64.encodeChunk(&encoder, raw[0..2], &wire)
+        assert(wire.len() == 0)
+        base64.encodeChunk(&encoder, raw[2..3], &wire)
+        assert(wire.len() == 4 && wire[0] == '+' && wire[1] == '/' && wire[2] == '8' && wire[3] == 'A')
+        var out: Vec[byte] = []
+        base64.decodeChunk(&decoder, wire[0..3], &out) catch _ { panic("partial quantum") }
+        assert(out.len() == 0)
+        base64.decodeChunk(&decoder, wire[3..4], &out) catch _ { panic("complete quantum") }
+        assert(out.len() == 3 && out[0] == 251 && out[1] == 255 && out[2] == 0)
+    }
+    var tail: Vec[byte] = []
+    base64.finishEncode(&encoder, &tail)
+    base64.finishDecode(&decoder, &tail) catch _ { panic("drained stream") }
+    assert(tail.len() == 0)
+}
+
+fn main() {
+    // RFC 4648 section 10, both alphabets, with and without the pad.
+    let raw = bytes("foobar")
+    let padded = ["", "Zg==", "Zm8=", "Zm9v", "Zm9vYg==", "Zm9vYmE=", "Zm9vYmFy"]
+    let short = ["", "Zg", "Zm8", "Zm9v", "Zm9vYg", "Zm9vYmE", "Zm9vYmFy"]
+    for mode in 0..2 {
+        for n in 0..7 {
+            vector(raw[0..n], padded[n], mode == 1, true)
+            vector(raw[0..n], short[n], mode == 1, false)
+        }
+    }
+    // Section 9 and alternate alphabet, followed by invalid UTF-8 and NUL.
+    let sample: Vec[byte] = [20, 251, 156, 3, 217, 126]
+    vector(sample, "FPucA9l+", false, true)
+    vector(sample, "FPucA9l-", true, true)
+    let binary: Vec[byte] = [251, 255, 0, 128]
+    vector(binary, "+/8AgA==", false, true)
+    vector(binary, "-_8AgA==", true, true)
+    vector(binary, "+/8AgA", false, false)
+    vector(binary, "-_8AgA", true, false)
+    drain()
+}

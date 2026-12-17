@@ -1,0 +1,13 @@
+fn consume[T](prefix: int, items: []T) {
+    println(prefix)
+    println(items.len())
+}
+
+fn view[T: Copy](items: []T) -> []T of items {
+    return items
+}
+
+fn main() {
+    let data: Vec[String] = ["owned".toString()]
+    consume(missing(), view[String](data))
+}

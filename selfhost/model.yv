@@ -87,6 +87,7 @@ pub struct FieldDecl {
     name: int
     ty: TypeRef
     initial: int = -1
+    privateField: bool = false
 }
 
 pub struct VariantDecl {
@@ -327,6 +328,7 @@ pub struct SourceFile {
     importsIo: bool = false
     importsOs: bool = false
     importsProcess: bool = false
+    importsTcp: bool = false
     importsCollections: bool = false
     importsMath: bool = false
     importsSync: bool = false

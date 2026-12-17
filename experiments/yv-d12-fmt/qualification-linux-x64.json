@@ -1,0 +1,106 @@
+{
+  "tested_commit": "45152b9b9bd58edbd54dd49128b37a9b0af9fe6d",
+  "baseline": "44468057706257838d026118a34e664c126919ed",
+  "host": "Linux x86_64",
+  "fixed_point": {
+    "checks": {
+      "c1_equals_c2": true,
+      "s1_equals_s2": true,
+      "s1_run_hello": true,
+      "driver_built_compiler_reproduces_c1": true,
+      "compiled_inputs_unchanged": true
+    },
+    "seed_receipt_sha256": "fc165dcae85445d55e4809f6af06071f60ba82df7b1e96a9e1e4c678c6026681",
+    "native_sha256": "0d6a008ff3a860ade7f18a591d6caa4f897528991603e59aaff08641c4715217",
+    "portable_c_sha256": "7413345c836c32877cef833745036dee1a16fa81d8bac948990cf3bf648f4f25"
+  },
+  "core": {
+    "status": "passed",
+    "passed": 88,
+    "total": 88,
+    "checks_passed": 14,
+    "validation_tier": "core",
+    "achieved": "self-hosted-fixed-point",
+    "sha256": "f5d3a3dc47b99f97b53fd6a7208989130371f7318d307c09ef02ba209e36277f"
+  },
+  "full": {
+    "status": "passed",
+    "passed": 2241,
+    "total": 2241,
+    "checks_passed": 14,
+    "validation_tier": "full-fixtures",
+    "achieved": "self-hosted-fixed-point",
+    "sha256": "a3ebabf977b80c261db56d90e64eedbfb3f8b5388f1082d5456428878c842c93",
+    "applications_passed": 7,
+    "wrapper_receipt_sha256": "71abc98b672ecc4e17170b7535e73a56d606792f425d20df1d8e220a0b9f79c5",
+    "applications_receipt_sha256": "4423afb8b87e2dc564438efa78c2b8b558d6d5d99924ab6ec6b3302ea35aace2"
+  },
+  "space": {
+    "minimum_sampled_free_bytes": 3908075520,
+    "floor_bytes": 3000000000,
+    "cleanup": {
+      "after_bytes": 9201729536,
+      "before_bytes": 4983861248,
+      "categories": {
+        "D10-core": {
+          "bytes": 293986304,
+          "files": 136
+        },
+        "D10-full": {
+          "bytes": 2165309440,
+          "files": 1001
+        },
+        "D11-core": {
+          "bytes": 293986304,
+          "files": 136
+        },
+        "D4-core": {
+          "bytes": 293986304,
+          "files": 136
+        },
+        "D5-core": {
+          "bytes": 293986304,
+          "files": 136
+        },
+        "D8-core": {
+          "bytes": 293994496,
+          "files": 136
+        },
+        "D9-core": {
+          "bytes": 293986304,
+          "files": 136
+        },
+        "d10-qualification-private-zig-o": {
+          "bytes": 121073664,
+          "files": 874
+        },
+        "d11-qualification-private-zig-o": {
+          "bytes": 27459584,
+          "files": 55
+        },
+        "d4-qualification-private-zig-o": {
+          "bytes": 114487296,
+          "files": 823
+        },
+        "d9-qualification-private-zig-o": {
+          "bytes": 26243072,
+          "files": 55
+        }
+      },
+      "floor_bytes": 3000000000,
+      "net_bytes": 4217868288,
+      "target_bytes": 9200000000,
+      "unchanged_receipts": 16
+    }
+  },
+  "evidence_sha256": {
+    "perf/paired-linux-x64.json": "c994a94e13d2d6b8253763319daac3b03421d557f6c7e959dd4766f805ac9111",
+    "perf/ordinary-check-linux-x64.json": "86cb15fd5e6af581864aa8120c7cc90e95245d53f3c15ec43779b4090de6bc26",
+    "verification/linux-x64-round1.json": "53b79da8d1476a093529eec326dff535fe544ed15b37131724ff60b61030c4df",
+    "profile/profile-linux-x64.json": "47c2eef26f312ec0035a79495b584167495d249590f47cd65d62b405dbc7b00b"
+  },
+  "reproduce": [
+    "python3 -B selfhost/bootstrap.py --tier core --baseline 4446805 --zig \"$ZIG\" --output \"$OUT/core\"",
+    "python3 -B selfhost/bootstrap.py --tier full --zig \"$ZIG\" --output \"$OUT/full\""
+  ]
+}

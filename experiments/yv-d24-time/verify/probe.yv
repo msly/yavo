@@ -1,0 +1,52 @@
+// Test-only protocol. JSON quoting preserves embedded NUL, CR and LF.
+use std/{io, json, rfc3339}
+
+fn roundTrip(ms: int, canonical: str) {
+    let back = rfc3339.parseUnixMillis(canonical) catch _ {
+        panic("unparseable formatted timestamp")
+    }
+    assert(back == ms)
+    println("${ms} ${canonical}")
+}
+
+fn fromText(text: str) {
+    let ms = rfc3339.parseUnixMillis(text) catch e {
+        assert(e.code.len() > 0 && e.offset >= 0 && e.offset <= text.len())
+        println("error")
+        return
+    }
+    // A parser success must not be hidden by a formatter error.
+    let canonical = rfc3339.formatUtc(ms) catch _ {
+        panic("accepted an unformattable timestamp")
+    }
+    roundTrip(ms, canonical)
+}
+
+fn fromMillis(ms: int) {
+    let canonical = rfc3339.formatUtc(ms) catch e {
+        assert(e.code.len() > 0 && e.offset == 0)
+        println("error")
+        return
+    }
+    roundTrip(ms, canonical)
+}
+
+fn main() {
+    var line = String{}
+    loop {
+        let more = io.readLineInto(&line) catch _ { panic("probe read") }
+        if !more { break }
+        let text = json.decodeString(line[1..line.len()]) catch _ { panic("bad probe record") }
+        if line[0] == 'P' {
+            fromText(text)
+        } else if line[0] == 'F' {
+            if let value = text.parseInt() {
+                fromMillis(value)
+            } else {
+                panic("bad probe integer")
+            }
+        } else {
+            panic("bad probe operation")
+        }
+    }
+}

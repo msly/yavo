@@ -1,0 +1,170 @@
+{
+  "baseline": "0b1438081cba600b65c57f99261ddb765bb04642",
+  "qualified_commit": "aa2b69670c391f107c70b036335bf5e845f1f427",
+  "seed": {
+    "tests": {
+      "c1_equals_c2": true,
+      "s1_equals_s2": true,
+      "s1_run_hello": true,
+      "driver_built_compiler_reproduces_c1": true,
+      "compiled_inputs_unchanged": true
+    },
+    "compiler_sha256": "2f0c69b081d8441648779b5a7f43095a02491c0a3768265a12449ecc3eeb0998",
+    "generated_c_sha256": "52844e3080400b010427820d76e743b98124d416822f091b6372cb12ff1d51cf"
+  },
+  "core": {
+    "cases": 88,
+    "checks": 14,
+    "receipt_original_sha256": "9e00986731bb8987055d76631b6f8e359b7d6ea649daba65985463453e230ab5"
+  },
+  "full": "not run in D17 per scope",
+  "regression": {
+    "debug": {
+      "count": 792,
+      "sha256": "76954121563ed71eeb5309a8c4ed682a9bfa7afc766c441fc77c8e0a7f6837da"
+    },
+    "candidate": {
+      "count": 792,
+      "sha256": "1c32d9fbcd807c17063bf18dace863506f50a581fd2faf48b43f7aeabc36fb03"
+    },
+    "san": {
+      "count": 792,
+      "sha256": "1a95cba662544f205b17cbf2ff5f944add3d3226205068bab13dfb8e424f498c"
+    }
+  },
+  "native_yavo_test": {
+    "baseline": {
+      "schema": "yavo-test/v1",
+      "event": "summary",
+      "total": 3,
+      "passed": 3,
+      "failed": 0
+    },
+    "candidate": {
+      "schema": "yavo-test/v1",
+      "event": "summary",
+      "total": 3,
+      "passed": 3,
+      "failed": 0
+    }
+  },
+  "oracle": {
+    "binary": "9406d6ac2f693328e6ac0731cf34e183c854141fe4d605f1ace447504b6c94d6",
+    "script": "d8b29fc9195782dd64227d6c47c52c7ae543a9d915687f427108e56f495797e3",
+    "d16_oracle": "a81c18b7809f1e84d231314ead6297c6a9c350e963a975cdd9af72756961c40c",
+    "d16_release_witness": "68de8782ca1a5a1130fa25cb03e256c08b9f7b315100a840c2c924d93acd25a2",
+    "archive_checks": 222,
+    "against_gzip": "46dfe4aaddc11ca9eed0a253d1b53184b777dd31bc84269c4efd98bda8b20654",
+    "total": 5224,
+    "by_kind": {
+      "lane": 4096,
+      "mutate": 512,
+      "boundary": 264,
+      "tail": 224,
+      "pause": 128
+    },
+    "outcomes": {
+      "invalid-byte": 3501,
+      "OK": 1088,
+      "invalid-padding": 435,
+      "trailing-data": 44,
+      "noncanonical-tail": 76,
+      "invalid-length": 16,
+      "missing-padding": 64
+    },
+    "sources": {
+      "stdin": 4608,
+      "file": 488,
+      "pause": 128
+    },
+    "modes": {
+      "default": 1306,
+      "--url-safe": 1306,
+      "--no-padding": 1306,
+      "--url-safe --no-padding": 1306
+    },
+    "rows_sha256": "cb227ce36f6ff39585b114a24b609bb761c420140d8a41a146e03ad83ddbad76",
+    "gzip_sha256": "46dfe4aaddc11ca9eed0a253d1b53184b777dd31bc84269c4efd98bda8b20654"
+  },
+  "sanitized_tails": {
+    "valid": 263168,
+    "noncanonical": 801792
+  },
+  "main_grid": {
+    "retained_pairs": 288,
+    "warmup_pairs": 36,
+    "sha256": "825f517a0b6aa4c9f254ec66fc42ab2ff794517a8835dba94795a3471f63be1b",
+    "journal_sha256": "c66fef946ab6f48db98174ec357ba54eaebaac5c0c08f4788b4464e1f451a6d9"
+  },
+  "encoding_recheck": {
+    "retained_pairs": 112,
+    "sha256": "8c7447e0bb15ad8a72224d79b11b550353cc57c1e6bc3787ad6f39700f9f5e14"
+  },
+  "guarded_disk_min": {
+    "core": {
+      "build": {
+        "bytes": 6353264640,
+        "inodes": 151562
+      },
+      "checkout": {
+        "bytes": 3015639040,
+        "inodes": 1230717
+      }
+    },
+    "candidate": {
+      "build": {
+        "bytes": 6741360640,
+        "inodes": 155440
+      },
+      "checkout": {
+        "bytes": 3046703104,
+        "inodes": 1241006
+      }
+    },
+    "paired-recheck": {
+      "build": {
+        "bytes": 6583955456,
+        "inodes": 155422
+      },
+      "checkout": {
+        "bytes": 3046686720,
+        "inodes": 1241003
+      }
+    },
+    "regression": {
+      "build": {
+        "bytes": 6701527040,
+        "inodes": 155373
+      },
+      "checkout": {
+        "bytes": 3044651008,
+        "inodes": 1240793
+      }
+    },
+    "paired": {
+      "build": {
+        "bytes": 6494695424,
+        "inodes": 155420
+      },
+      "checkout": {
+        "bytes": 3046637568,
+        "inodes": 1240991
+      }
+    },
+    "package": {
+      "build": {
+        "bytes": 6353264640,
+        "inodes": 151562
+      },
+      "checkout": {
+        "bytes": 3015639040,
+        "inodes": 1230717
+      }
+    }
+  },
+  "diagnostics": {
+    "D16_and_D17_allocation_count": "malloc=1 calloc=0 realloc=2734 requests_total_bytes=179077263 nonnull_free=2734",
+    "first_checkout_tmpfs_available_bytes": 2933321728,
+    "tmpfs_first_recovery_sparse_available_bytes": 3051188224
+  }
+}

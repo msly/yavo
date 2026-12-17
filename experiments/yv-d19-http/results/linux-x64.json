@@ -1,0 +1,110 @@
+{
+  "base": "0f1089697e649396bdb09081db59d25fdb8c1259",
+  "qualified_commit": "3731206080a3144a3e2dd35a3fff34756d4553cf",
+  "seed": {
+    "checks": {
+      "c1_equals_c2": true,
+      "s1_equals_s2": true,
+      "s1_run_hello": true,
+      "driver_built_compiler_reproduces_c1": true,
+      "compiled_inputs_unchanged": true
+    },
+    "compiler_sha256": "798823e001b34d94930172818ddc69f328987402e6fa398c263ce44814d4ecfb",
+    "generated_c_sha256": "5cc8674e38233c021d10948cebfab9bbb877b28b58dc7f783bbc184a42ec9875"
+  },
+  "native": {
+    "schema": "yavo-test/v1",
+    "event": "summary",
+    "total": 1,
+    "passed": 1,
+    "failed": 0
+  },
+  "release_transport": {
+    "client": 34,
+    "fd_baseline": 3,
+    "fd_checks": 71,
+    "parser": 17,
+    "server": 35
+  },
+  "generated_c_asan_ubsan_transport": {
+    "client": 34,
+    "fd_baseline": 3,
+    "fd_checks": 71,
+    "parser": 17,
+    "server": 35
+  },
+  "real_rest_loopback": "rest-json-loopback: 32 passed",
+  "d5_get_example": "loopback-json: 12 passed",
+  "d18_url_example": "url-query-loopback: 25 passed",
+  "d5_legacy_transport": "d5-probe: parser=17 retries=32 per role fd_baseline=3 fd_checks=148 pass",
+  "guarded_build_and_test_min": {
+    "build": {
+      "bytes": 6311583744,
+      "inodes": 152427
+    },
+    "tmpfs_observed_read_only": {
+      "bytes": 3015557120,
+      "inodes": 1230693
+    }
+  },
+  "cleanup": {
+    "net_freed_bytes": 256942080,
+    "net_freed_inodes": 3117,
+    "before": {
+      "workspace": {
+        "bytes": 6163804160,
+        "inodes": 150370,
+        "dev": 65040
+      },
+      "shared": {
+        "bytes": 6163804160,
+        "inodes": 150370,
+        "dev": 65040
+      },
+      "tmp": {
+        "bytes": 3015606272,
+        "inodes": 1230705,
+        "dev": 39
+      },
+      "shm": {
+        "bytes": 5225701376,
+        "inodes": 1275791,
+        "dev": 49
+      }
+    },
+    "after": {
+      "workspace": {
+        "bytes": 6420746240,
+        "inodes": 153487,
+        "dev": 65040
+      },
+      "shared": {
+        "bytes": 6420746240,
+        "inodes": 153487,
+        "dev": 65040
+      },
+      "tmp": {
+        "bytes": 3015606272,
+        "inodes": 1230705,
+        "dev": 39
+      },
+      "shm": {
+        "bytes": 5225701376,
+        "inodes": 1275791,
+        "dev": 49
+      }
+    },
+    "protected_hashes_unchanged": 10
+  },
+  "target_binary_hashes": [
+    "9e1c86c09968c87743349c6f7af5b0271443c53ad7700a537fbf1285434c2aec  d18-loopback",
+    "dd1cf5c45974ae2952eb5c585a1869435392bad99cefaeb0030b56113f4f1fbb  d5-loopback",
+    "922d718733b45d40b2715f5e93a473bcabda540434064cf87fefaa4ef52d9acc  d5-probe",
+    "6a7f4b6a809f9ef8b8f24174a4325f111bd134529d7340f9e7840de7b28fd64a  post-probe",
+    "26df5ba9438f588955653e1ff6b1f4c3fbb7a2d1f28d4d03da3a732ee54bd9a0  post-probe-san",
+    "8278affe8edc8d470fc52ac210b4c71be59538ce0823b4fd9d7fa4a575771092  post-probe.c",
+    "6902994405f8480cdcbf605ece8df4eb8f51dff819350af131398780bfc28a5b  rest"
+  ],
+  "full_or_core": "not run; targeted qualification only",
+  "test_scope": "self-created IPv4 loopback sockets; no external target or service"
+}

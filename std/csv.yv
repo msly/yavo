@@ -1,0 +1,308 @@
+use std/{input, io}
+
+// Append one borrowed field, without a delimiter or line ending. Set single
+// only for a one-field row: then an empty value must be quoted. Preserve all
+// field bytes, including formula prefixes, and double embedded quotes.
+pub fn appendField(row: inout String, text: str, single: bool) {
+    if !(single && text.len() == 0) && !text.contains(",") &&
+        !text.contains("\"") && !text.contains("\r") && !text.contains("\n") {
+        row.push(text)
+        return
+    }
+    row.push("\"")
+    var start = 0
+    while start < text.len() {
+        // ASCII quotes always delimit UTF-8 boundaries. Copy whole runs,
+        // not individual bytes or an allocated list of split substrings.
+        let rest = text[start..text.len()]
+        let cut = rest.find("\"") ?? break
+        if cut > 0 { row.push(rest[0..cut]) }
+        row.push("\"\"")
+        start += cut + 1
+    }
+    if start < text.len() { row.push(text[start..text.len()]) }
+    row.push("\"")
+}
+
+// Include LF. Distinguish zero fields (bare LF) from one empty field ("" LF).
+pub fn encodeRow(cells: Vec[String]) -> String {
+    var row = String{}
+    for i in 0..cells.len() {
+        if i != 0 { row.push(",") }
+        appendField(&row, cells[i], cells.len() == 1)
+    }
+    row.push("\n")
+    return row
+}
+
+// A single borrowed input record and one transient encoded row. No implicit
+// header, persistent writer state or retry after a possibly partial write.
+pub fn writeRow(cells: Vec[String]) -> () ! io.Error {
+    let row = encodeRow(cells)
+    return io.writeAll(row)
+}
+
+// Streaming UTF-8 CSV. Offsets are absolute zero-based source bytes.
+// Grammar follows examples/csv-check's field states, with two differences
+// for the public writer: a bare line ending means zero cells, and all bytes
+// in a properly quoted UTF-8 string (including bare CR) are retained.
+pub struct CsvError {
+    offset: int
+    code: String
+}
+
+// Instantiate with a positive record limit. Only read fields, starts, start
+// and end after a true result, before the next call. start..end excludes
+// the outer LF/CRLF. starts gives the raw start (including an opening quote)
+// of each field. offset is the next input byte, including any pending CR.
+// Keep all state intact between calls; a parser error is terminal.
+pub struct CsvParser {
+    limit: int
+    fields: Vec[String] = []
+    starts: Vec[int] = []
+    start: int = 0
+    end: int = 0
+    offset: int = 0
+    fieldStart: int = 0
+    value: String = ""
+    state: int = 0
+    ready: bool = false
+}
+
+fn csvFail(p: inout CsvParser, back: int, code: str) -> CsvError {
+    p.state = 6
+    p.value = String{}
+    p.fields = []
+    p.starts = []
+    return CsvError{offset: p.offset - back, code: code.toString()}
+}
+
+fn beginRecord(p: inout CsvParser) {
+    if !p.ready { return }
+    // Reuse the two vector allocations, not stale decoded values.
+    while p.fields.len() > 0 { let _ = p.fields.pop() }
+    while p.starts.len() > 0 { let _ = p.starts.pop() }
+    p.ready = false
+    p.start = p.offset
+    p.fieldStart = p.offset
+}
+
+fn endField(p: inout CsvParser) {
+    let field = take(&p.value)
+    p.fields.push(field)
+    p.starts.push(p.fieldStart)
+}
+
+fn endRecord(p: inout CsvParser, width: int) {
+    let end = p.offset - width
+    if end > p.start { endField(&p) }
+    p.end = end
+    p.state = 0
+    p.ready = true
+}
+
+// Consume from pos to one complete record (true), or chunk end (false).
+// Each str must be independently valid UTF-8. Append ranges between ASCII
+// delimiters; never build a second record buffer or concatenate chunks.
+// A limit counts raw bytes, including commas, quotes and embedded newlines,
+// not the outer terminator. At most 65536 fields per record, including empty
+// ones. Report the first excess byte, or comma that would start field 65537.
+pub fn feed(p: inout CsvParser, chunk: str, pos: inout int) -> bool ! CsvError {
+    if p.state >= 5 { return err(csvFail(&p, 0, "closed")) }
+    if p.limit <= 0 { return err(csvFail(&p, 0, "invalid-limit")) }
+    if pos < 0 || pos > chunk.len() ||
+        (pos < chunk.len() && chunk[pos] >= 128 && chunk[pos] < 192) {
+        return err(csvFail(&p, 0, "invalid-position"))
+    }
+    beginRecord(&p)
+    var segment = pos
+    while pos < chunk.len() {
+        let b = chunk[pos]
+        // States: 0 start, 1 unquoted, 2 quoted, 3 after quote, 4 after CR.
+        // Neither a possible CRLF nor a doubled quote needs lookahead.
+        if p.state == 4 {
+            if b != '\n' { return err(csvFail(&p, 1, "bare-cr")) }
+            pos += 1
+            p.offset += 1
+            endRecord(&p, 2)
+            return true
+        }
+        if p.state != 2 && (b == '\n' || b == '\r') {
+            if pos > segment { p.value.push(chunk[segment..pos]) }
+            pos += 1
+            p.offset += 1
+            if b == '\n' {
+                endRecord(&p, 1)
+                return true
+            }
+            p.state = 4
+            segment = pos
+            continue
+        }
+        if p.offset - p.start >= p.limit {
+            return err(csvFail(&p, 0, "record-too-large"))
+        }
+        if b == '"' {
+            if p.state == 1 { return err(csvFail(&p, 0, "quote")) }
+            if p.state == 2 {
+                if pos > segment { p.value.push(chunk[segment..pos]) }
+                p.state = 3
+            } else {
+                if p.state == 3 { p.value.push("\"") }
+                p.state = 2
+            }
+            segment = pos + 1
+        } else if p.state != 2 && b == ',' {
+            if p.fields.len() >= 65535 { return err(csvFail(&p, 0, "too-many-fields")) }
+            if pos > segment { p.value.push(chunk[segment..pos]) }
+            endField(&p)
+            p.fieldStart = p.offset + 1
+            segment = pos + 1
+            p.state = 0
+        } else if p.state == 3 {
+            return err(csvFail(&p, 0, "after-quote"))
+        } else if p.state == 0 {
+            p.state = 1
+        }
+        pos += 1
+        p.offset += 1
+    }
+    if pos > segment { p.value.push(chunk[segment..pos]) }
+    return false
+}
+
+// Signal actual EOF once all chunks have been consumed. A record without a
+// final newline is emitted exactly once. Further successful finishes are EOF.
+pub fn finish(p: inout CsvParser) -> bool ! CsvError {
+    if p.state == 5 { return false }
+    if p.state == 6 { return err(csvFail(&p, 0, "closed")) }
+    if p.limit <= 0 { return err(csvFail(&p, 0, "invalid-limit")) }
+    beginRecord(&p)
+    if p.state == 2 { return err(csvFail(&p, 0, "unclosed-quote")) }
+    if p.state == 4 { return err(csvFail(&p, 1, "bare-cr")) }
+    let more = p.offset != p.start
+    if more { endRecord(&p, 0) }
+    p.state = 5
+    return more
+}
+
+
+// csv.open stays lazy. None means the file is not open yet. A successful
+// refill moves the same Input back, including any split UTF-8 scalar.
+// Its Drop also releases an owned file if the caller stops between rows.
+pub struct CsvReader {
+    path: String
+    parser: CsvParser
+    chunk: String
+    pos: int = 0
+    eof: bool = false
+    failed: bool = false
+    stream: ?Input = none
+}
+
+pub fn open(path: str, limit: int) -> CsvReader {
+    return CsvReader{path: path.toString(), parser: CsvParser{limit: limit}, chunk: String{}}
+}
+
+// Borrow stdin, never close the descriptor. Do not interleave reads from
+// another consumer: the adapter reads ahead by up to one 64 KiB chunk.
+pub fn stdin(limit: int) -> CsvReader {
+    return CsvReader{path: String{}, parser: CsvParser{limit: limit}, chunk: String{},
+                     stream: some(input.stdin())}
+}
+
+fn readerIssue(offset: int, code: str) -> CsvError {
+    return CsvError{offset: offset, code: code.toString()}
+}
+
+// Optional header policy on the current record, immediately after true from
+// feed, finish, nextBuffered or next. Do not edit the parser between calls.
+// Blank records lack a header. Decoded names must be nonempty and bytewise
+// unique; report the first offending field at its original opening byte.
+// No normalization, reparse, retained names or parser mutation.
+pub fn validateHeader(p: &CsvParser) -> () ! CsvError {
+    if !p.ready || p.state == 6 || p.fields.len() != p.starts.len() {
+        return err(readerIssue(p.start, "invalid-header-state"))
+    }
+    if p.fields.len() == 0 { return err(readerIssue(p.start, "missing-header")) }
+    var names = Set[String]{}
+    for i in 0..p.fields.len() {
+        let name = p.fields[i]
+        if name.len() == 0 { return err(readerIssue(p.starts[i], "empty-header")) }
+        if names.has(name) { return err(readerIssue(p.starts[i], "duplicate-header")) }
+        names.add(name.clone())
+    }
+}
+
+// Stop without finishing a partial record. Explicit close is idempotent;
+// once a reader is abandoned it cannot be restarted at the wrong offset.
+pub fn close(reader: inout CsvReader) -> () ! CsvError {
+    if !reader.eof { reader.failed = true }
+    var stream = take(&reader.stream) ?? return
+    input.close(&stream) catch problem {
+        reader.failed = true
+        return err(readerIssue(problem.offset, "read"))
+    }
+}
+
+fn refill(reader: inout CsvReader) -> String ! InputError {
+    var stream = take(&reader.stream) ?? try input.open(reader.path)
+    let part = try input.read(&stream, 65536)
+    reader.stream = some(stream)
+    return part
+}
+
+// Only feed the already buffered prefix. Never open or read. False means
+// "no complete row buffered", NOT EOF: use next() to refill and detect EOF.
+// This lets a pipeline flush complete output before another blocking read.
+pub fn nextBuffered(reader: inout CsvReader) -> bool ! CsvError {
+    if reader.failed { return err(readerIssue(reader.parser.offset, "closed")) }
+    if reader.eof { return false }
+    if reader.parser.limit <= 0 {
+        let _ = close(&reader)
+        return err(readerIssue(0, "invalid-limit"))
+    }
+    if reader.pos == reader.chunk.len() { return false }
+    // Move only the String handle: independent borrows for parser,
+    // chunk and cursor, no copying the 64 KiB buffer per record.
+    let chunk = take(&reader.chunk)
+    var position = reader.pos
+    let more = feed(&reader.parser, chunk, &position) catch issue {
+        let _ = close(&reader)
+        return err(issue)
+    }
+    reader.chunk = chunk
+    reader.pos = position
+    return more
+}
+
+// True exposes exactly one row through reader.parser until the next call.
+// Clean EOF is repeatable. A failure poisons the reader: never treat a
+// truncated record as a valid final row or retry from the middle of a field.
+pub fn next(reader: inout CsvReader) -> bool ! CsvError {
+    loop {
+        let buffered = try nextBuffered(&reader)
+        if buffered || reader.eof { return buffered }
+        // A short read is not EOF. A nonempty UTF-8 prefix, including its
+        // complete rows, always precedes a later read or encoding error.
+        let part = refill(&reader) catch problem {
+            reader.failed = true
+            return err(readerIssue(problem.offset, problem.code))
+        }
+        if part.len() == 0 {
+            let more = finish(&reader.parser) catch issue {
+                let _ = close(&reader)
+                return err(issue)
+            }
+            reader.eof = true
+            try close(&reader)
+            return more
+        }
+        if reader.parser.offset == 0 && part.len() >= 3 && part[0] == 239 && part[1] == 187 && part[2] == 191 {
+            let _ = close(&reader)
+            return err(readerIssue(0, "bom"))
+        }
+        reader.chunk = part
+        reader.pos = 0
+    }
+}

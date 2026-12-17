@@ -1,0 +1,94 @@
+{
+  "tested_commit": "fd0c5a0dd54a092a481abffae29212c2ce2bca12",
+  "baseline": "da54d7d8f87c269fbcf8684701a83c804700297e",
+  "host": "Linux x86_64",
+  "fixed_point": {
+    "checks": {
+      "c1_equals_c2": true,
+      "s1_equals_s2": true,
+      "s1_run_hello": true,
+      "driver_built_compiler_reproduces_c1": true,
+      "compiled_inputs_unchanged": true
+    },
+    "portable_c_sha256": "f39b82c677faa491e71e91e59a4533acebb69d3b2c0ecc911f9f9cc3f26e6634",
+    "compiler_sha256": "169cf8b250b0a21c6b3f366c02b1df734dbe20fcba3462d20605a14018183f3a",
+    "original_receipt_sha256": "d6fcc346a7e8af0c4059f02902afafb8167097c66dae60c1445b9ff780fa960c"
+  },
+  "core": {
+    "status": "passed",
+    "passed": 88,
+    "total": 88,
+    "checks_passed": 14,
+    "achieved": "self-hosted-fixed-point",
+    "validation_tier": "core",
+    "original_receipt_sha256": "c40cecda8b8f918296c2923535186265a69a51bdae3bdf944876f4e36ccbe6c7"
+  },
+  "full": {
+    "status": "not run",
+    "reason": "under 9 GB budget for integrated Full while preserving 3 GB floor"
+  },
+  "space": {
+    "minimum_bytes": 5222273024,
+    "minimum_inodes": 163703,
+    "floor_bytes": 3000000000,
+    "floor_inodes": 150000,
+    "cleanup": {
+      "before": {
+        "bytes": 5186658304,
+        "inodes": 144985
+      },
+      "after": {
+        "bytes": 5996490752,
+        "inodes": 171875
+      },
+      "removed": [
+        [
+          "d10-qualification",
+          4006,
+          2088
+        ],
+        [
+          "d12-qualification",
+          4880,
+          2088
+        ],
+        [
+          "d4-qualification",
+          4057,
+          2088
+        ],
+        [
+          "d5-full-after-space01",
+          4596,
+          1946
+        ],
+        [
+          "d13-qualification",
+          996,
+          146
+        ]
+      ],
+      "preserved_receipts_and_guards": 21
+    }
+  },
+  "asan_ubsan": "Linux passed; LSan independently blocked by host ptrace restrictions",
+  "evidence_sha256": {
+    "perf/linux-x64.json": "9f340860a838e54329b768ee62757ef9d7c78ed532367814cb56f7281d8e4621",
+    "qualification/legacy.log": "4d72817f98d4a17391be60c9b0d3cece8087e12b21d256e452adda47865fb91a",
+    "qualification/lsan-control.log": "65d375d70d26c3f7be3ae6ce1d9c5f71871acc89a7b8ecafad373a5fc787df64",
+    "qualification/results.log": "e26dfa0455c82e875bab90bd92eeacbcb1446ba2d836be850d1c2317e5b4b904",
+    "qualification/application-sha256.txt": "d54a3cb2d2ef45ecd30ad0b340401bf97d7da9a3ae2b959ecd769893a9e19550",
+    "qualification/debug.json": "ddf07daf6fdf8b6232197a2218540a51e378fb13b3208101437e06de8bfccb96",
+    "qualification/release.json": "c47f8325ad68aecf2d1c61d16a4df7e809bc5f2d633cbe52cdca1308e2158a2e",
+    "qualification/san.json": "b425f409cec0e36a1be5b8ce1d7cc8f9f027f549ea9ec5ddcb2c108a15c38d42",
+    "native/tests.jsonl": "99f55317f6b222641111a0033911e5474a0a0af8ca51f3f0c06ae75c54fe9b29",
+    "native/accept.stdout": "3fdf0a480ea6edf4fb707e6552faf4bc18dd6d0650e4b82a8edc6f0fd4de9d12",
+    "native/pipelines.stdout": "b99151806488f8132cf96c80dda552988694e6a02f7d2d2f4d76173cdd2a0c47",
+    "runtime/input-read.log": "1953aacd9cfa8aab8819bd5ea7604215ce21c1bffd18f510d6865996d56e3a45",
+    "runtime/owner-integration.log": "f42c052fac808b41b2b56297723b39cb548f7fd84c7909d4e802d657bb54750d",
+    "runtime/input-crosscheck.log": "30940fa164b1d16d4e77b9b5bd7f21a21f5fae378d4e6df6e0a1ac60c5c52eab",
+    "csv-lifetime/receipt.txt": "e6dd10e178bcd228a2fdbfae1ec43d709f7ee2340cd5d9d404fb1e72b999d972",
+    "cleanup-summary.json": "e24dd333f2871b3b7b2d402a7cc94b15ad99b7759d40361d6663248be10a73df"
+  },
+  "reproduce_core": "python3 -B selfhost/bootstrap.py --tier core --baseline da54d7d --zig \"$ZIG\" --output \"$OUT/core\""
+}

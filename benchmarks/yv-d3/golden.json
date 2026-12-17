@@ -1,0 +1,934 @@
+{
+  "checks": {
+    "--help": {
+      "args": [
+        "--help"
+      ],
+      "exit": 0,
+      "jobs": [],
+      "sink": "pipe",
+      "stderr": "",
+      "stdout": "0ca40e3b8f38e0206f0c68d19163d839ffef5cfb711bab82afb287971ddb1a06",
+      "stdout_bytes": 56
+    },
+    "-h": {
+      "args": [
+        "-h"
+      ],
+      "exit": 0,
+      "jobs": [],
+      "sink": "pipe",
+      "stderr": "",
+      "stdout": "0ca40e3b8f38e0206f0c68d19163d839ffef5cfb711bab82afb287971ddb1a06",
+      "stdout_bytes": 56
+    },
+    "continue-count": {
+      "args": [
+        "-c",
+        "hit",
+        "stress"
+      ],
+      "exit": 2,
+      "jobs": [
+        1,
+        2,
+        4,
+        16
+      ],
+      "sink": "pipe",
+      "stderr": "error: binary: stress/010a\n",
+      "stdout": "98f30e08a76baed8845e2da0d6df29015c83cfd43e343a21899f28f6e1528ace",
+      "stdout_bytes": 988
+    },
+    "default": {
+      "args": [
+        "hit",
+        "scan"
+      ],
+      "exit": 0,
+      "jobs": [],
+      "sink": "pipe",
+      "stderr": "",
+      "stdout": "e02903fb3de32aa35f5e7148c0472f1136740ccbaf5827d5dacad836e4a5004d",
+      "stdout_bytes": 101
+    },
+    "denied": {
+      "args": [
+        "hit",
+        "denied"
+      ],
+      "exit": 2,
+      "jobs": [
+        1,
+        4
+      ],
+      "sink": "pipe",
+      "stderr": "error: read: denied\n",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 0
+    },
+    "denied-count": {
+      "args": [
+        "-c",
+        "hit",
+        "denied"
+      ],
+      "exit": 2,
+      "jobs": [
+        1,
+        4
+      ],
+      "sink": "pipe",
+      "stderr": "error: read: denied\n",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 0
+    },
+    "dfs": {
+      "args": [
+        "hit",
+        "scan"
+      ],
+      "exit": 0,
+      "jobs": [
+        1,
+        4
+      ],
+      "sink": "pipe",
+      "stderr": "",
+      "stdout": "e02903fb3de32aa35f5e7148c0472f1136740ccbaf5827d5dacad836e4a5004d",
+      "stdout_bytes": 101
+    },
+    "dfs-count": {
+      "args": [
+        "--count",
+        "hit",
+        "scan"
+      ],
+      "exit": 0,
+      "jobs": [
+        1,
+        4
+      ],
+      "sink": "pipe",
+      "stderr": "",
+      "stdout": "2fec35caa30116db59c4d956d341b841a0f9f6a1a0fbd8fa66ad05130f69c3b3",
+      "stdout_bytes": 84
+    },
+    "empty": {
+      "args": [
+        "hit",
+        "empty"
+      ],
+      "exit": 1,
+      "jobs": [
+        1,
+        4
+      ],
+      "sink": "pipe",
+      "stderr": "",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 0
+    },
+    "empty-count": {
+      "args": [
+        "--count",
+        "hit",
+        "empty"
+      ],
+      "exit": 1,
+      "jobs": [
+        1,
+        4
+      ],
+      "sink": "pipe",
+      "stderr": "",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 0
+    },
+    "empty-file": {
+      "args": [
+        "hit",
+        "scan/b"
+      ],
+      "exit": 1,
+      "jobs": [
+        1,
+        4
+      ],
+      "sink": "pipe",
+      "stderr": "",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 0
+    },
+    "empty-file-count": {
+      "args": [
+        "--count",
+        "hit",
+        "scan/b"
+      ],
+      "exit": 1,
+      "jobs": [
+        1,
+        4
+      ],
+      "sink": "pipe",
+      "stderr": "",
+      "stdout": "727eab2e00d5c74750c84ec816794ebb853aaf932b8ccd4a3708db06e3cf03a7",
+      "stdout_bytes": 9
+    },
+    "epipe": {
+      "args": [
+        "hit",
+        "scan"
+      ],
+      "exit": 2,
+      "jobs": [
+        1,
+        4
+      ],
+      "sink": "epipe",
+      "stderr": "error: write\n",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 0
+    },
+    "exact": {
+      "args": [
+        "hit",
+        "exact"
+      ],
+      "exit": 0,
+      "jobs": [
+        1,
+        4
+      ],
+      "sink": "pipe",
+      "stderr": "",
+      "stdout": "1689bcf58767665332515c82eb8a46a83c421df2ed9e87b419bf84b6f6c4e202",
+      "stdout_bytes": 8388629
+    },
+    "exact-count": {
+      "args": [
+        "--count",
+        "hit",
+        "exact"
+      ],
+      "exit": 0,
+      "jobs": [
+        1,
+        4
+      ],
+      "sink": "pipe",
+      "stderr": "",
+      "stdout": "734acc0722ee8606067b09e093bdd1757740e8a180f5d52caa247d7a441ba5f0",
+      "stdout_bytes": 8
+    },
+    "full": {
+      "args": [
+        "hit",
+        "scan"
+      ],
+      "exit": 2,
+      "jobs": [
+        1,
+        4
+      ],
+      "sink": "full",
+      "stderr": "error: write\n",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 0
+    },
+    "invalid": {
+      "args": [
+        "hit",
+        "invalid"
+      ],
+      "exit": 2,
+      "jobs": [
+        1,
+        4
+      ],
+      "sink": "pipe",
+      "stderr": "error: utf8: invalid\n",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 0
+    },
+    "invalid-count": {
+      "args": [
+        "-c",
+        "hit",
+        "invalid"
+      ],
+      "exit": 2,
+      "jobs": [
+        1,
+        4
+      ],
+      "sink": "pipe",
+      "stderr": "error: utf8: invalid\n",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 0
+    },
+    "link": {
+      "args": [
+        "hit",
+        "link"
+      ],
+      "exit": 1,
+      "jobs": [
+        1,
+        4
+      ],
+      "sink": "pipe",
+      "stderr": "",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 0
+    },
+    "link-count": {
+      "args": [
+        "--count",
+        "hit",
+        "link"
+      ],
+      "exit": 1,
+      "jobs": [
+        1,
+        4
+      ],
+      "sink": "pipe",
+      "stderr": "",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 0
+    },
+    "link-slash": {
+      "args": [
+        "hit",
+        "link/"
+      ],
+      "exit": 1,
+      "jobs": [
+        1,
+        4
+      ],
+      "sink": "pipe",
+      "stderr": "",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 0
+    },
+    "link-slash-count": {
+      "args": [
+        "--count",
+        "hit",
+        "link/"
+      ],
+      "exit": 1,
+      "jobs": [
+        1,
+        4
+      ],
+      "sink": "pipe",
+      "stderr": "",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 0
+    },
+    "locked": {
+      "args": [
+        "hit",
+        "locked"
+      ],
+      "exit": 2,
+      "jobs": [
+        1,
+        4
+      ],
+      "sink": "pipe",
+      "stderr": "error: walk: locked\n",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 0
+    },
+    "locked-count": {
+      "args": [
+        "-c",
+        "hit",
+        "locked"
+      ],
+      "exit": 2,
+      "jobs": [
+        1,
+        4
+      ],
+      "sink": "pipe",
+      "stderr": "error: walk: locked\n",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 0
+    },
+    "miss": {
+      "args": [
+        "h.t",
+        "scan"
+      ],
+      "exit": 1,
+      "jobs": [
+        1,
+        4
+      ],
+      "sink": "pipe",
+      "stderr": "",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 0
+    },
+    "miss-count": {
+      "args": [
+        "--count",
+        "h.t",
+        "scan"
+      ],
+      "exit": 1,
+      "jobs": [
+        1,
+        4
+      ],
+      "sink": "pipe",
+      "stderr": "",
+      "stdout": "eb1e4837ba83828bc0275832c91ae777bfc82c3b1cd95c1c9ba0adfa2ebc60e3",
+      "stdout_bytes": 84
+    },
+    "missing": {
+      "args": [
+        "hit",
+        "missing"
+      ],
+      "exit": 2,
+      "jobs": [
+        1,
+        4
+      ],
+      "sink": "pipe",
+      "stderr": "error: walk: missing\n",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 0
+    },
+    "missing-count": {
+      "args": [
+        "-c",
+        "hit",
+        "missing"
+      ],
+      "exit": 2,
+      "jobs": [
+        1,
+        4
+      ],
+      "sink": "pipe",
+      "stderr": "error: walk: missing\n",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 0
+    },
+    "newline-path": {
+      "args": [
+        "hit",
+        "line\nbreak"
+      ],
+      "exit": 2,
+      "jobs": [
+        1,
+        4
+      ],
+      "sink": "pipe",
+      "stderr": "error: path contains newline\n",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 0
+    },
+    "nul": {
+      "args": [
+        "hit",
+        "nul"
+      ],
+      "exit": 2,
+      "jobs": [
+        1,
+        4
+      ],
+      "sink": "pipe",
+      "stderr": "error: binary: nul\n",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 0
+    },
+    "nul-count": {
+      "args": [
+        "-c",
+        "hit",
+        "nul"
+      ],
+      "exit": 2,
+      "jobs": [
+        1,
+        4
+      ],
+      "sink": "pipe",
+      "stderr": "error: binary: nul\n",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 0
+    },
+    "over": {
+      "args": [
+        "hit",
+        "over"
+      ],
+      "exit": 2,
+      "jobs": [
+        1,
+        4
+      ],
+      "sink": "pipe",
+      "stderr": "error: line-too-long: over\n",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 0
+    },
+    "over-count": {
+      "args": [
+        "-c",
+        "hit",
+        "over"
+      ],
+      "exit": 2,
+      "jobs": [
+        1,
+        4
+      ],
+      "sink": "pipe",
+      "stderr": "error: line-too-long: over\n",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 0
+    },
+    "partial": {
+      "args": [
+        "hit",
+        "dense"
+      ],
+      "exit": 2,
+      "jobs": [
+        1,
+        4,
+        16
+      ],
+      "sink": "partial",
+      "stderr": "error: write\n",
+      "stdout": "f6bcfa5f1498d5a8d8a60396113b34289372b1aad8d842660523aadd974bf131",
+      "stdout_bytes": 4096
+    },
+    "separator": {
+      "args": [
+        "--",
+        "-o",
+        "scan/a.txt"
+      ],
+      "exit": 0,
+      "jobs": [
+        1,
+        4
+      ],
+      "sink": "pipe",
+      "stderr": "",
+      "stdout": "87bd84164784dc7ae07974c7d3386ede4a7f0d6f9e293e2025346ad1562dd7e0",
+      "stdout_bytes": 21
+    },
+    "short": {
+      "args": [
+        "-c",
+        "-j",
+        "04",
+        "hit",
+        "scan"
+      ],
+      "exit": 0,
+      "jobs": [],
+      "sink": "pipe",
+      "stderr": "",
+      "stdout": "2fec35caa30116db59c4d956d341b841a0f9f6a1a0fbd8fa66ad05130f69c3b3",
+      "stdout_bytes": 84
+    },
+    "slash": {
+      "args": [
+        "hit",
+        "scan/"
+      ],
+      "exit": 0,
+      "jobs": [
+        1,
+        4
+      ],
+      "sink": "pipe",
+      "stderr": "",
+      "stdout": "e02903fb3de32aa35f5e7148c0472f1136740ccbaf5827d5dacad836e4a5004d",
+      "stdout_bytes": 101
+    },
+    "slash-count": {
+      "args": [
+        "--count",
+        "hit",
+        "scan/"
+      ],
+      "exit": 0,
+      "jobs": [
+        1,
+        4
+      ],
+      "sink": "pipe",
+      "stderr": "",
+      "stdout": "2fec35caa30116db59c4d956d341b841a0f9f6a1a0fbd8fa66ad05130f69c3b3",
+      "stdout_bytes": 84
+    },
+    "slow-consumer": {
+      "args": [
+        "hit",
+        "stress"
+      ],
+      "exit": 2,
+      "jobs": [
+        1,
+        2,
+        4,
+        16
+      ],
+      "sink": "delay",
+      "stderr": "error: binary: stress/010a\n",
+      "stdout": "dc08e86e5e56aa3da5f5a98df2523c0d032672345eb0aa7e10b8dac2237bfe21",
+      "stdout_bytes": 2247700
+    },
+    "split": {
+      "args": [
+        "hit",
+        "split"
+      ],
+      "exit": 0,
+      "jobs": [
+        1,
+        4
+      ],
+      "sink": "pipe",
+      "stderr": "",
+      "stdout": "c17b1f1a1efc27be7463b82dc68a0e2d8f802fec1a6c895e1e2c9bbd8824d518",
+      "stdout_bytes": 65551
+    },
+    "split-count": {
+      "args": [
+        "--count",
+        "hit",
+        "split"
+      ],
+      "exit": 0,
+      "jobs": [
+        1,
+        4
+      ],
+      "sink": "pipe",
+      "stderr": "",
+      "stdout": "7894e5767279248ccce9cc2b185b68a35a3aa702d575c4f2e5c7d3813675c143",
+      "stdout_bytes": 8
+    },
+    "truncated": {
+      "args": [
+        "hit",
+        "truncated"
+      ],
+      "exit": 2,
+      "jobs": [
+        1,
+        4
+      ],
+      "sink": "pipe",
+      "stderr": "error: utf8: truncated\n",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 0
+    },
+    "truncated-count": {
+      "args": [
+        "-c",
+        "hit",
+        "truncated"
+      ],
+      "exit": 2,
+      "jobs": [
+        1,
+        4
+      ],
+      "sink": "pipe",
+      "stderr": "error: utf8: truncated\n",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 0
+    },
+    "unicode": {
+      "args": [
+        "\u00e9",
+        "scan"
+      ],
+      "exit": 0,
+      "jobs": [
+        1,
+        4
+      ],
+      "sink": "pipe",
+      "stderr": "",
+      "stdout": "bdcb20ab604f2548637189ac8daed2ea4a586b186bde715e6259cd71432e4ce4",
+      "stdout_bytes": 38
+    },
+    "unicode-count": {
+      "args": [
+        "--count",
+        "\u00e9",
+        "scan"
+      ],
+      "exit": 0,
+      "jobs": [
+        1,
+        4
+      ],
+      "sink": "pipe",
+      "stderr": "",
+      "stdout": "f323c2cf5c0f198e80a859689f5813c48619c69cbad6bcc9df20dfe6e6db1e0c",
+      "stdout_bytes": 84
+    },
+    "usage-0": {
+      "args": [],
+      "exit": 2,
+      "jobs": [],
+      "sink": "pipe",
+      "stderr": "usage: yv-search [--count] [--jobs N] [--] PATTERN PATH\n",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 0
+    },
+    "usage-1": {
+      "args": [
+        "x"
+      ],
+      "exit": 2,
+      "jobs": [],
+      "sink": "pipe",
+      "stderr": "usage: yv-search [--count] [--jobs N] [--] PATTERN PATH\n",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 0
+    },
+    "usage-10": {
+      "args": [
+        "-j",
+        "+1",
+        "x",
+        "y"
+      ],
+      "exit": 2,
+      "jobs": [],
+      "sink": "pipe",
+      "stderr": "usage: yv-search [--count] [--jobs N] [--] PATTERN PATH\n",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 0
+    },
+    "usage-11": {
+      "args": [
+        "-j",
+        "1.0",
+        "x",
+        "y"
+      ],
+      "exit": 2,
+      "jobs": [],
+      "sink": "pipe",
+      "stderr": "usage: yv-search [--count] [--jobs N] [--] PATTERN PATH\n",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 0
+    },
+    "usage-12": {
+      "args": [
+        "-j",
+        "x",
+        "x",
+        "y"
+      ],
+      "exit": 2,
+      "jobs": [],
+      "sink": "pipe",
+      "stderr": "usage: yv-search [--count] [--jobs N] [--] PATTERN PATH\n",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 0
+    },
+    "usage-13": {
+      "args": [
+        "-j",
+        "99999999999999999999999999999999",
+        "x",
+        "y"
+      ],
+      "exit": 2,
+      "jobs": [],
+      "sink": "pipe",
+      "stderr": "usage: yv-search [--count] [--jobs N] [--] PATTERN PATH\n",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 0
+    },
+    "usage-2": {
+      "args": [
+        "x",
+        "y",
+        "z"
+      ],
+      "exit": 2,
+      "jobs": [],
+      "sink": "pipe",
+      "stderr": "usage: yv-search [--count] [--jobs N] [--] PATTERN PATH\n",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 0
+    },
+    "usage-3": {
+      "args": [
+        "",
+        "x"
+      ],
+      "exit": 2,
+      "jobs": [],
+      "sink": "pipe",
+      "stderr": "usage: yv-search [--count] [--jobs N] [--] PATTERN PATH\n",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 0
+    },
+    "usage-4": {
+      "args": [
+        "x",
+        ""
+      ],
+      "exit": 2,
+      "jobs": [],
+      "sink": "pipe",
+      "stderr": "usage: yv-search [--count] [--jobs N] [--] PATTERN PATH\n",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 0
+    },
+    "usage-5": {
+      "args": [
+        "--unknown",
+        "x",
+        "y"
+      ],
+      "exit": 2,
+      "jobs": [],
+      "sink": "pipe",
+      "stderr": "usage: yv-search [--count] [--jobs N] [--] PATTERN PATH\n",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 0
+    },
+    "usage-6": {
+      "args": [
+        "-c",
+        "--count",
+        "x",
+        "y"
+      ],
+      "exit": 2,
+      "jobs": [],
+      "sink": "pipe",
+      "stderr": "usage: yv-search [--count] [--jobs N] [--] PATTERN PATH\n",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 0
+    },
+    "usage-7": {
+      "args": [
+        "-j",
+        "2",
+        "--jobs",
+        "3",
+        "x",
+        "y"
+      ],
+      "exit": 2,
+      "jobs": [],
+      "sink": "pipe",
+      "stderr": "usage: yv-search [--count] [--jobs N] [--] PATTERN PATH\n",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 0
+    },
+    "usage-8": {
+      "args": [
+        "-j",
+        "0",
+        "x",
+        "y"
+      ],
+      "exit": 2,
+      "jobs": [],
+      "sink": "pipe",
+      "stderr": "usage: yv-search [--count] [--jobs N] [--] PATTERN PATH\n",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 0
+    },
+    "usage-9": {
+      "args": [
+        "-j",
+        "17",
+        "x",
+        "y"
+      ],
+      "exit": 2,
+      "jobs": [],
+      "sink": "pipe",
+      "stderr": "usage: yv-search [--count] [--jobs N] [--] PATTERN PATH\n",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 0
+    }
+  },
+  "workloads": {
+    "large.log": {
+      "bytes": 33554432,
+      "bytes_sha256": "10ad6b25d734580186196ac7de361accc89588ab5a92ccef258415b56edbe28b",
+      "count": {
+        "args": [
+          "--count",
+          "\u96e8.*[9]",
+          "large.log"
+        ],
+        "exit": 0,
+        "stderr": "",
+        "stdout": "8fcb019371e94703a77be3eaf8afdb7a538509367e567d4eab5b55c25defcbc9",
+        "stdout_bytes": 15
+      },
+      "files": 1,
+      "matches": 1796,
+      "rows": {
+        "args": [
+          "\u96e8.*[9]",
+          "large.log"
+        ],
+        "exit": 0,
+        "stderr": "",
+        "stdout": "b21c0b516ddb8bbce139fc380fd8ed2906bb2f0f94a01e36c30db23237dd464f",
+        "stdout_bytes": 488185
+      },
+      "tree_sha256": "1309c06cd3344ec921b358afba89b35519f93b7dd0bd2d26ed0b7958d634f790"
+    },
+    "tree": {
+      "bytes": 33554432,
+      "bytes_sha256": "10ad6b25d734580186196ac7de361accc89588ab5a92ccef258415b56edbe28b",
+      "count": {
+        "args": [
+          "--count",
+          "\u96e8.*[9]",
+          "tree"
+        ],
+        "exit": 0,
+        "stderr": "",
+        "stdout": "ec249574bfafce35764d87c0ca1be0ee82feaf0e22c3dc10f1afe1b4aaebad62",
+        "stdout_bytes": 73728
+      },
+      "files": 4096,
+      "matches": 1796,
+      "rows": {
+        "args": [
+          "\u96e8.*[9]",
+          "tree"
+        ],
+        "exit": 0,
+        "stderr": "",
+        "stdout": "c4144634b5efc2c480184f73e7a800ea5959a66d9d958f4d39dde42f28f20424",
+        "stdout_bytes": 492796
+      },
+      "tree_sha256": "26442e65c3190af38c2335493b5ff4374db1d3d38d0e1c77e7e8d2fb139835f8"
+    }
+  }
+}

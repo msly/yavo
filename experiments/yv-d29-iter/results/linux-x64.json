@@ -1,0 +1,185 @@
+{
+  "base": "1d83a2a12a4f4b19b95c9d4fb8e521aafc77cf88",
+  "qa_commit": "e2a1669a92bc939986197c0093e005cac8548819",
+  "candidate": "a0366d36aa292d5e000f33df6ec91345582c02fb",
+  "decision": "keep candidate unmerged: established int source regressions",
+  "seed": {
+    "binary_sha256": "3f4e63c5a0ff1efa577a7ec6555d12add9d2c76d20136a13dcd6fbc41df93b30",
+    "generated_c_sha256": "2f234fe3b1f4fc405f20877b89da3b9fc1cf6c9997c25d83d40936e7ec38d0a1",
+    "checks": {
+      "c1_equals_c2": true,
+      "s1_equals_s2": true,
+      "s1_run_hello": true,
+      "driver_built_compiler_reproduces_c1": true,
+      "compiled_inputs_unchanged": true
+    }
+  },
+  "matrix": {
+    "cases": 34,
+    "behavior_regressions": [
+      "direct-slice",
+      "slice-empty",
+      "slice-single",
+      "slice-end",
+      "slice-view",
+      "slice-field",
+      "slice-index",
+      "slice-twice"
+    ],
+    "compatibility_gate_exit": 2
+  },
+  "independent": {
+    "cases": 44,
+    "prior_success": 25,
+    "regressions": 11,
+    "explicit_restores": 11
+  },
+  "native_compatibility": {
+    "public": "152496ea5811b4f8d71079c88ed3d9a20e3627d72e368182e5d7dfdaf32b6aa5",
+    "candidate": "3f4e63c5a0ff1efa577a7ec6555d12add9d2c76d20136a13dcd6fbc41df93b30",
+    "cases": [
+      {
+        "arm": "public",
+        "case": "from-slice.yv",
+        "source_sha256": "c238a05cf8b57018f07d8c36964ed67d0de0d8e625c5753b9f3f72e2efd82099",
+        "check_sha256": "66e55150805285f679b57e558e50fbc25e4d927684f41b0a2947eb1f55525ff9",
+        "c_sha256": "8cb14cc51f021bc0699a7da9912acf08a6794ebae40309484480659b08682bab",
+        "stdout": "2\n4\n"
+      },
+      {
+        "arm": "candidate",
+        "case": "from-slice.yv",
+        "source_sha256": "c238a05cf8b57018f07d8c36964ed67d0de0d8e625c5753b9f3f72e2efd82099",
+        "check_sha256": "55f26ebf2ccb08e3ad75618ba5669fb490d8c850d3edf18deaa2a01b997a70f2",
+        "diagnostic": {
+          "severity": "ERROR",
+          "code": "E0001",
+          "message": "cannot infer every type argument; write explicit type arguments",
+          "file": "from-slice.yv",
+          "line": 6,
+          "column": 24,
+          "end_line": 6,
+          "end_column": 36,
+          "primary": {
+            "file": "from-slice.yv",
+            "line": 6,
+            "column": 24,
+            "end_line": 6,
+            "end_column": 36,
+            "start": 106,
+            "end": 118
+          },
+          "notes": [],
+          "fixes": []
+        },
+        "text": "from-slice.yv:6:24: E0001: cannot infer every type argument; write explicit type arguments\n"
+      },
+      {
+        "arm": "candidate-explicit",
+        "case": "from-slice.yv",
+        "source_sha256": "a632677ffaa9c3a66d6686e8a8527fc1fb9621650c383ffb8e135ed86cac050b",
+        "check_sha256": "bde52c4f45a1695153a8351f68de7f5f1a130ba01a00d9fb36a8e6d90415262d",
+        "c_sha256": "00fe66ddbba34f795332ce971b9117dd9914457cc5142d7f85407c879768a003",
+        "stdout": "2\n4\n"
+      },
+      {
+        "arm": "public",
+        "case": "from-module.yv",
+        "source_sha256": "bb034d49cb03748c5ce5752c0fb75dd3123ed6ffd3775bce04b124de41d6d8d9",
+        "check_sha256": "b3cd6e1c4e31001de8af6cb8cd573d854aa42c66d2936e1a97fedaca211a1812",
+        "c_sha256": "35a9dab535032fac01aa25fb4d3dfc8daf580df2e0c01922d48023ae7b9c9611",
+        "stdout": "2\n4\n"
+      },
+      {
+        "arm": "candidate",
+        "case": "from-module.yv",
+        "source_sha256": "bb034d49cb03748c5ce5752c0fb75dd3123ed6ffd3775bce04b124de41d6d8d9",
+        "check_sha256": "792016ac6ce3c6a8cf59c57c54de8c56a8bd8b4b5dbe7336e709bc0a89fa7a45",
+        "diagnostic": {
+          "severity": "ERROR",
+          "code": "E0001",
+          "message": "cannot infer every type argument; write explicit type arguments",
+          "file": "from-module.yv",
+          "line": 7,
+          "column": 24,
+          "end_line": 7,
+          "end_column": 36,
+          "primary": {
+            "file": "from-module.yv",
+            "line": 7,
+            "column": 24,
+            "end_line": 7,
+            "end_column": 36,
+            "start": 116,
+            "end": 128
+          },
+          "notes": [],
+          "fixes": []
+        },
+        "text": "from-module.yv:7:24: E0001: cannot infer every type argument; write explicit type arguments\n"
+      },
+      {
+        "arm": "candidate-explicit",
+        "case": "from-module.yv",
+        "source_sha256": "7edaa6182549087e4f820b5ab9a25c00a602d1162f1277b9b0760cda2077d20f",
+        "check_sha256": "44acf09e05860bb46e2fd190c066dcc7c2ccd649cf444ca82ea721ef24ee7547",
+        "c_sha256": "9eb89ba988c1e859ddaf18d9bec088bb2c9cfc4a7b87b5518c7f0c0d858b8a8f",
+        "stdout": "2\n4\n"
+      }
+    ]
+  },
+  "risk_probes": {
+    "total": 38,
+    "positive": 25,
+    "negative": 13
+  },
+  "migration": {
+    "cases_each": 43,
+    "compilers": 2,
+    "build_modes": [
+      "Debug",
+      "Release",
+      "GCC ASan/UBSan with YV_ALLOC_CHECK"
+    ],
+    "c": {
+      "public": {
+        "c_sha256": "7e29c04150f2279e45a42261cc5ebb6e7b3fc00c54828d5e3b1b2dbea21b1b0a",
+        "window_sha256": "274e794cc2feb8b8caecfc211d94c7b4ce124296da1b64f935f7159072d7839f",
+        "window_slice_calls": 1
+      },
+      "candidate": {
+        "c_sha256": "f9d3d3689aaf77631f7080338645d1ef6c7d732b97702ce101639e4f51bad581",
+        "window_sha256": "274e794cc2feb8b8caecfc211d94c7b4ce124296da1b64f935f7159072d7839f",
+        "window_slice_calls": 1
+      },
+      "window_body_equal_modulo_symbols": true
+    }
+  },
+  "allocation": {
+    "compiler_sha256": "3f4e63c5a0ff1efa577a7ec6555d12add9d2c76d20136a13dcd6fbc41df93b30",
+    "generated_c_sha256": "9c3bc016a5837eb132121c5cb3ae987e999c324a7d6b5e48769bd0fd62d815ce",
+    "traversals": 128,
+    "windows": 256,
+    "eof_calls": 128,
+    "cloned_strings": 0,
+    "box_allocations": 0,
+    "allocator_calls": "malloc=0 calloc=0 realloc=0",
+    "positive_control": "malloc=1 calloc=0 realloc=0",
+    "stdout": "D29_ALLOCATION_MEASUREMENT_BEGIN\nD29_ALLOCATION_MEASUREMENT_END\n2304\n"
+  },
+  "cleanup": {
+    "bytes": 123109376,
+    "inodes": 1486
+  },
+  "disk_min_before_packaging": {
+    "build": {
+      "bytes": 5696925696,
+      "inodes": 150756
+    },
+    "tmpfs_observed_read_only": {
+      "bytes": 3015311360,
+      "inodes": 1230633
+    }
+  },
+  "scope": "Linux candidate fixed point and focused tests; no Full, LSan, hosted CI or merge"
+}

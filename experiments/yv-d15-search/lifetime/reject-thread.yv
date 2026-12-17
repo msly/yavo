@@ -1,0 +1,11 @@
+use std/input
+fn fromOther(file: inout Input) {
+    let _ = input.read(&file, 4)
+}
+fn main() {
+    var file = input.open("a.txt") catch _ { panic("open") }
+    scope {
+        spawn fromOther(&file)
+        spawn fromOther(&file)
+    }
+}

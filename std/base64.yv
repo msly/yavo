@@ -1,0 +1,178 @@
+// RFC 4648 §§3–5. Use an empty literal for standard padded Base64.
+// Set urlSafe for -_ instead of +/; padded:false forbids '=' on input.
+// Configure once. Keep the remaining fields intact between calls.
+// All functions append; drain or replace out after each bounded read.
+// No call keeps a reference to either input or output.
+pub struct Encoder {
+    urlSafe: bool = false
+    padded: bool = true
+    value: int = 0
+    count: int = 0
+}
+
+fn alphabet(urlSafe: bool) -> str of static {
+    if urlSafe { return "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_" }
+    return "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
+}
+
+// Pack three bytes into at most 24 bits. Keep only the final 0..2 bytes.
+pub fn encodeChunk(e: inout Encoder, data: []byte, out: inout Vec[byte]) {
+    let table = alphabet(e.urlSafe)
+    out.reserve(out.len() + (data.len() + e.count) / 3 * 4)
+    for b in data {
+        e.value = e.value * 256 + int(b)
+        e.count += 1
+        if e.count == 3 {
+            let v = e.value
+            out.push(table[v / 262144])
+            out.push(table[v / 4096 % 64])
+            out.push(table[v / 64 % 64])
+            out.push(table[v % 64])
+            e.value = 0
+            e.count = 0
+        }
+    }
+}
+
+// Complete a message and reset the encoder. No line ending is emitted.
+pub fn finishEncode(e: inout Encoder, out: inout Vec[byte]) {
+    if e.count == 0 { return }
+    let table = alphabet(e.urlSafe)
+    if e.count == 1 {
+        out.push(table[e.value / 4])
+        out.push(table[e.value % 4 * 16])
+        if e.padded { out.push('=') }
+    } else {
+        out.push(table[e.value / 1024])
+        out.push(table[e.value / 16 % 64])
+        out.push(table[e.value % 16 * 4])
+    }
+    if e.padded { out.push('=') }
+    e.value = 0
+    e.count = 0
+}
+
+pub struct DecodeError {
+    offset: int
+    code: String
+}
+
+pub struct Decoder {
+    urlSafe: bool = false
+    padded: bool = true
+    offset: int = 0
+    value: int = 0
+    count: int = 0
+    needPad: bool = false
+    atEnd: bool = false
+    closed: bool = false
+}
+
+fn failDecode(d: inout Decoder, offset: int, code: str) -> DecodeError {
+    d.closed = true
+    return DecodeError{offset: offset, code: code.toString()}
+}
+
+// Invert alphabet() once per mode in static ASCII, indexed from NUL to
+// 'z'. At alphabet[i] store '0' + i; all other positions (including '=')
+// are '.', below '0'. No table allocation, even for one-byte feeds.
+fn inverseAlphabet(urlSafe: bool) -> str of static {
+    if urlSafe {
+        return ".............................................n..defghijklm.......0123456789:;<=>?@ABCDEFGHI....o.JKLMNOPQRSTUVWXYZ[\\]^_`abc"
+    }
+    return "...........................................n...odefghijklm.......0123456789:;<=>?@ABCDEFGHI......JKLMNOPQRSTUVWXYZ[\\]^_`abc"
+}
+
+fn sextet(table: str, b: byte) -> int {
+    if int(b) >= table.len() { return -1 }
+    return int(table[int(b)]) - int('0')
+}
+
+fn emitTriple(v: int, out: inout Vec[byte]) {
+    out.push(byte(v / 65536))
+    out.push(byte(v / 256 % 256))
+    out.push(byte(v % 256))
+}
+
+// Called only after a complete padded ending or at unpadded EOF.
+// Report non-zero unused bits at the last data sextet, not the '='.
+fn decodeTail(d: inout Decoder, last: int, out: inout Vec[byte]) -> () ! DecodeError {
+    if d.count == 2 {
+        if d.value % 16 != 0 { return err(failDecode(&d, last, "noncanonical-tail")) }
+        out.push(byte(d.value / 16))
+    } else {
+        if d.value % 4 != 0 { return err(failDecode(&d, last, "noncanonical-tail")) }
+        out.push(byte(d.value / 1024))
+        out.push(byte(d.value / 4 % 256))
+    }
+    d.atEnd = true
+}
+
+// An error leaves all previous complete, validated quanta in out. Offsets
+// are zero-based across chunks. A second '=' may arrive in another chunk;
+// until then do not emit even the first decoded byte of that quantum.
+pub fn decodeChunk(d: inout Decoder, data: []byte, out: inout Vec[byte]) -> () ! DecodeError {
+    let offset = d.offset
+    if d.closed { return err(failDecode(&d, offset, "closed")) }
+    out.reserve(out.len() + (data.len() + d.count) / 4 * 3)
+    let table = inverseAlphabet(d.urlSafe)
+    var i = 0
+    while i < data.len() {
+        // Commit only a full group of four data digits. On padding or a
+        // bad byte, replay from the group's first byte in the state machine
+        // below, preserving error priority, offset and validated prefix.
+        if d.count == 0 && !d.atEnd && !d.needPad && data.len() - i >= 4 {
+            let q0 = sextet(table, data[i])
+            let q1 = sextet(table, data[i + 1])
+            let q2 = sextet(table, data[i + 2])
+            let q3 = sextet(table, data[i + 3])
+            if q0 >= 0 && q1 >= 0 && q2 >= 0 && q3 >= 0 {
+                d.offset += 4
+                emitTriple(q0 * 262144 + q1 * 4096 + q2 * 64 + q3, &out)
+                i += 4
+                continue
+            }
+        }
+        let b = data[i]
+        i += 1
+        let at = d.offset
+        d.offset += 1
+        if d.atEnd { return err(failDecode(&d, at, "trailing-data")) }
+        if d.needPad {
+            if b != '=' { return err(failDecode(&d, at, "invalid-padding")) }
+            d.needPad = false
+            try decodeTail(&d, at - 2, &out)
+            continue
+        }
+        if b == '=' {
+            if !d.padded || d.count < 2 { return err(failDecode(&d, at, "invalid-padding")) }
+            if d.count == 2 {
+                d.needPad = true
+            } else {
+                try decodeTail(&d, at - 1, &out)
+            }
+            continue
+        }
+        let digit = sextet(table, b)
+        if digit < 0 { return err(failDecode(&d, at, "invalid-byte")) }
+        d.value = d.value * 64 + digit
+        d.count += 1
+        if d.count == 4 {
+            emitTriple(d.value, &out)
+            d.value = 0
+            d.count = 0
+        }
+    }
+}
+
+// Always call once at EOF, including for empty input. Missing bytes are
+// reported at the input length. Finish or any error closes the decoder.
+pub fn finishDecode(d: inout Decoder, out: inout Vec[byte]) -> () ! DecodeError {
+    let offset = d.offset
+    if d.closed { return err(failDecode(&d, offset, "closed")) }
+    d.closed = true
+    if d.atEnd || d.count == 0 { return }
+    if d.count == 1 { return err(failDecode(&d, offset, "invalid-length")) }
+    if d.padded { return err(failDecode(&d, offset, "missing-padding")) }
+    try decodeTail(&d, offset - 1, &out)
+}

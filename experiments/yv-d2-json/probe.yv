@@ -1,0 +1,49 @@
+use std/{fs, os}
+use std/json
+
+// Test-only framing allows whitespace, NUL and raw CR/LF inside every case.
+// Emit only byte ranges; the host checks them against independent offsets.
+fn inspect(text: str, depth: int, objectOnly: bool, fields: []String) {
+    if objectOnly {
+        let values = json.selectObject(text, fields, depth) catch e {
+            println("err ${e.code} ${e.offset}")
+            return
+        }
+        assert(values.len() == fields.len())
+        print("object")
+        for span in values {
+            print(" ${span.start}:${span.end}")
+            if span.start == -1 {
+                assert(span.end == -1)
+            } else {
+                assert(text[span.start..span.end].len() > 0)
+            }
+        }
+        println("")
+        return
+    }
+    let value = json.parseValue(text, depth) catch e {
+        println("err ${e.code} ${e.offset}")
+        return
+    }
+    assert(text[value.start..value.end].len() > 0)
+    println("value ${value.start}:${value.end}")
+}
+
+fn main() {
+    let args = os.args()
+    assert(args.len() == 2)
+    let data = fs.readText(args[1]) catch _ { panic("read failed") }
+    let fields = ["x".toString(), "🍀".toString(), "z".toString(),
+                  "".toString(), "x".toString(), "a\nb".toString()]
+    var i = 0
+    while i < data.len() {
+        let stop = data[i..data.len()].find("\n") ?? return
+        let header = data[i..i + stop].fields()
+        let size = header[0].parseInt() ?? return
+        let depth = header[1].parseInt() ?? return
+        i += stop + 1
+        inspect(data[i..i + size], depth, header[2] == "o", fields)
+        i += size
+    }
+}

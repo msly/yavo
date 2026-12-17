@@ -208,6 +208,11 @@ pub fn successJson(sources: Vec[SourceIdentity]) {
 // The single structured fatal-output boundary receives immutable captured data.
 pub fn reportJson(sources: Vec[SourceIdentity], source: str, path: str,
                   start: int, end: int, code: str, message: str) {
+    reportJsonWithNote(sources, source, path, start, end, code, message, "")
+}
+
+pub fn reportJsonWithNote(sources: Vec[SourceIdentity], source: str, path: str,
+                          start: int, end: int, code: str, message: str, note: str) {
     let args = os.args()
     if args.len() == 4 && args[1] == "__fix-check" {
         println(code)
@@ -218,7 +223,7 @@ pub fn reportJson(sources: Vec[SourceIdentity], source: str, path: str,
     }
     assert(start <= end)
     var out = jsonHeader(sources, 1, 0)
-    out.push(diagnosticJson(source, path, start, end, code, message, "ERROR", "", "[]"))
+    out.push(diagnosticJson(source, path, start, end, code, message, "ERROR", note, "[]"))
     out.push("]}")
     println(out)
     os.exit(1)

@@ -1,0 +1,21 @@
++ dirname run-input-read.sh
++ src=./input-read-probe.c
++ inc=../integration/compiler/runtime
++ out=check-final
++ mkdir -p check-final
++ gcc --version
++ head -1
+gcc (Debian 14.2.0-19) 14.2.0
++ sha256sum ./input-read-probe.c ../integration/compiler/runtime/yavo_rt.h
+c68fc5eb85352351af0395f114d5b690f53a76fe79cd129e169ff95034a687d2  ./input-read-probe.c
+7783d4fa11c90fc96ae88a8cdbdc5708aeb52d23bc88198259c67aca506371d2  ../integration/compiler/runtime/yavo_rt.h
++ gcc -std=c17 -O2 -pthread -I../integration/compiler/runtime -Wl,--wrap=read ./input-read-probe.c -lm -o check-final/input-read-opt
++ timeout 10s check-final/input-read-opt
+stdin: invalid limits consume nothing; old readLine/readAllLimited lookahead shared; real EAGAIN and injected EIO surfaced
+stdin: EINTR retried; paused/open pipe returned short split UTF-8 and raw 0xff; legacy interop and sticky EOF passed
+file: limits, closed stdin stays closed, unlink after open, EINTR/EIO, exact/short/EOF, stale/token errors; 0 live blocks; read calls = 17
++ gcc -std=c17 -O1 -g -pthread -I../integration/compiler/runtime -Wl,--wrap=read -fsanitize=address,undefined -fno-omit-frame-pointer -no-pie ./input-read-probe.c -lm -o check-final/input-read-san
++ ASAN_OPTIONS=detect_leaks=0:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1 timeout 10s check-final/input-read-san
+stdin: invalid limits consume nothing; old readLine/readAllLimited lookahead shared; real EAGAIN and injected EIO surfaced
+stdin: EINTR retried; paused/open pipe returned short split UTF-8 and raw 0xff; legacy interop and sticky EOF passed
+file: limits, closed stdin stays closed, unlink after open, EINTR/EIO, exact/short/EOF, stale/token errors; 0 live blocks; read calls = 17

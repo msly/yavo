@@ -1,0 +1,105 @@
+use std/json
+
+fn rejectBadRow(fields: []String, slots: inout Vec[JsonSpan]) {
+    // The selected value is valid. The unselected field must still be checked.
+    json.selectObjectInto("{\"x\":1,\"z\":[0,]}", fields, 2, &slots) catch e {
+        assert(e.code == "value")
+        assert(e.offset == 14)
+        assert(slots.len() == 0)
+        return
+    }
+    panic("accepted trailing comma")
+}
+
+fn rejectStrict(text: str, fields: []String, limit: int, code: str, offset: int) {
+    let unexpected = json.selectObjectStrict(text, fields, limit) catch e {
+        assert(e.code == code && e.offset == offset)
+        return
+    }
+    panic("accepted invalid or unexpected member")
+}
+
+fn strictKeys() {
+    // Only the root names are restricted. Requested slots can repeat;
+    // absent is not null, and the raw spelling of the values is preserved.
+    let fields = ["💡".toString(), "x".toString(), "x".toString(), "missing".toString()]
+    let text = " {\"\\u0078\":null,\"\\uD83D\\uDCA1\":{\"z\":0,\"z\":1}} \n"
+    let slots = json.selectObjectStrict(text, fields, 2) catch _ { panic("valid keys") }
+    assert(slots.len() == 4)
+    assert(text[slots[0].start..slots[0].end] == "{\"z\":0,\"z\":1}")
+    assert(text[slots[1].start..slots[1].end] == "null")
+    assert(slots[2].start == slots[1].start && slots[2].end == slots[1].end)
+    assert(slots[3].start == -1 && slots[3].end == -1)
+
+    let noFields: Vec[String] = []
+    let empty = json.selectObjectStrict("{}", noFields, 1) catch _ { panic("empty object") }
+    assert(empty.len() == 0)
+    rejectStrict("{\"\":0}", noFields, 1, "unknown-key", 1)
+    rejectStrict("{\"x\":null,\"\\u0078\":1}", fields, 1, "duplicate-key", 10)
+    rejectStrict(" {\"💡\":0, \"\\uD83D\\uDCA1\":1}", fields, 1, "duplicate-key", 12)
+    rejectStrict("{\"x\":\"猫\",\"X\":1}", fields, 1, "unknown-key", 11)
+    rejectStrict("{\"z\":[0,]}", fields, 2, "value", 8)
+    rejectStrict("{\"x\":[]}", fields, 1, "depth", 5)
+    rejectStrict("{\"x\":1} true", fields, 1, "trailing", 8)
+    rejectStrict(" []", fields, 1, "object", 1)
+
+    // The current member's syntax wins over its key. The key wins
+    // over the following separator, the next member or trailing text.
+    rejectStrict("{\"x\":1,\"x\":[0,]}", fields, 2, "value", 14)
+    rejectStrict("{\"x\":1,\"x\":2]", fields, 1, "duplicate-key", 7)
+    rejectStrict("{\"z\":0,\"x\":}", fields, 1, "unknown-key", 1)
+    rejectStrict("{\"z\":1} extra", fields, 1, "unknown-key", 1)
+    rejectStrict("{\"z\":{}}", fields, 1, "depth", 5)
+    rejectStrict("[]", fields, 129, "depth-limit", 0)
+
+    let names = ["".toString(), "absent".toString(), "".toString()]
+    let keyed = json.selectObjectStrict("{\"\":false}", names, 1) catch _ { panic("empty name") }
+    assert(keyed[0].start == 4 && keyed[0].end == 9)
+    assert(keyed[1].start == -1 && keyed[1].end == -1)
+    assert(keyed[2].start == 4 && keyed[2].end == 9)
+
+    let loose = "{\"x\":0,\"X\":1,\"\\u0078\":2}"
+    let old = json.selectObject(loose, fields, 1) catch _ { panic("loose selector") }
+    assert(loose[old[1].start..old[1].end] == "2")
+}
+
+// Failures before slot initialization and after selection must both
+// clear all reused spans, even if the number of requested slots changed.
+fn clearOnError(text: str, limit: int, code: str, offset: int) {
+    var slots: Vec[JsonSpan] = []
+    let names = ["x".toString(), "x".toString()]
+    let valid = "{\"other\":null,\"x\":0,\"\\u0078\":42}"
+    json.selectObjectInto(valid, names, 1, &slots) catch _ { panic("loose stream") }
+    assert(slots.len() == 2)
+    assert(valid[slots[0].start..slots[0].end] == "42")
+    assert(slots[0].start == slots[1].start && slots[0].end == slots[1].end)
+    let one = ["x".toString()]
+    json.selectObjectInto(text, one, limit, &slots) catch e {
+        assert(e.code == code && e.offset == offset)
+        assert(slots.len() == 0)
+        json.selectObjectInto("{}", one, 1, &slots) catch _ { panic("reuse") }
+        assert(slots.len() == 1 && slots[0].start == -1 && slots[0].end == -1)
+        return
+    }
+    panic("expected stream error")
+}
+
+fn main() {
+    strictKeys()
+    clearOnError("{}", -1, "depth-limit", 0)
+    clearOnError(" []", 1, "object", 1)
+    clearOnError("{\"x\":1}!", 1, "trailing", 7)
+    clearOnError("{\"x\":1,\"other\":[]}", 1, "depth", 15)
+    let fields = ["x".toString(), "missing".toString()]
+    var slots: Vec[JsonSpan] = []
+    let row = "{\"x\":0,\"\\u0078\":1}"
+    json.selectObjectInto(row, fields, 1, &slots) catch _ { panic("valid row") }
+    assert(slots.len() == 2)
+    assert(row[slots[0].start..slots[0].end] == "1")
+    assert(slots[1].start == -1 && slots[1].end == -1)
+    rejectBadRow(fields, &slots)
+    let next = "{\"x\":false}"
+    json.selectObjectInto(next, fields, 1, &slots) catch _ { panic("recovery") }
+    assert(slots.len() == 2)
+    assert(next[slots[0].start..slots[0].end] == "false")
+}

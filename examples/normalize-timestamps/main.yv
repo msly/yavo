@@ -1,0 +1,79 @@
+use std/{args, input, io, os, rfc3339}
+
+fn readFailure(offset: int) -> int {
+    eprintln("error: read byte ${offset}")
+    return 1
+}
+
+fn writeFailure() -> int {
+    eprintln("error: write")
+    return 1
+}
+
+fn badData(number: int, offset: int, code: str) -> int {
+    eprintln("error: line ${number} byte ${offset} ${code}")
+    return 3
+}
+
+fn emitLine(line: inout Vec[byte], number: int, start: int) -> int {
+    let text = String.fromUtf8(take(&line)) catch e => return badData(number, start + e.offset, "utf8")
+    let millis = rfc3339.parseUnixMillis(text) catch e => return badData(number, start + e.offset, e.code)
+    var utc = rfc3339.formatUtc(millis) catch e => return badData(number, start + e.offset, e.code)
+    utc.push("\n")
+    io.writeAll(utc) catch _ => return writeFailure()
+    return 0
+}
+
+fn convert(stream: inout Input) -> int {
+    var line: Vec[byte] = []
+    var number = 1
+    var start = 0
+    loop {
+        let chunk = input.readBytes(&stream, 65536) catch e => return readFailure(e.offset)
+        if chunk.len() == 0 {
+            input.close(&stream) catch e => return readFailure(e.offset)
+            if line.len() == 0 { return 0 }
+            return emitLine(&line, number, start)
+        }
+        for b in chunk {
+            if b == 10 {
+                // Include both CR and LF in all following absolute offsets.
+                let next = start + line.len() + 1
+                if line.len() != 0 && line[line.len() - 1] == 13 { let _ = line.pop() }
+                let status = emitLine(&line, number, start)
+                if status != 0 { return status }
+                start = next
+                number += 1
+            } else {
+                // The longest valid timestamp is 29 bytes. Never buffer an
+                // unbounded line, even if the sender never writes a newline.
+                if line.len() == 64 { return badData(number, start + 64, "line-too-long") }
+                line.push(b)
+            }
+        }
+    }
+}
+
+fn run() -> int {
+    let argv = os.args()
+    let usage = "usage: normalize-timestamps [--] [FILE|-]\n"
+    if args.isHelp(argv) {
+        io.writeAll(usage) catch _ => return writeFailure()
+        return 0
+    }
+    if args.hasOption(argv, 1) && argv[1] != "-" { return args.badUsage(usage) }
+    let i = args.afterOptions(argv, 1)
+    if argv.len() > i + 1 { return args.badUsage(usage) }
+    if argv.len() == i || (i == 1 && argv[i] == "-") {
+        var source = input.stdin()
+        return convert(&source)
+    }
+    if argv[i].len() == 0 { return args.badUsage(usage) }
+    var file = input.open(argv[i]) catch e => return readFailure(e.offset)
+    return convert(&file)
+}
+
+fn main() {
+    let status = run()
+    if status != 0 { os.exit(status) }
+}

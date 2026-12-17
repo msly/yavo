@@ -1,0 +1,1291 @@
+{
+  "schema": "yv-d13-csv/1",
+  "host": "x86_64",
+  "kernel": "6.18.64",
+  "cpu_label": "AMD EPYC 9V74 80-Core Processor",
+  "cpu": [
+    7
+  ],
+  "locked_sha256": "989142c6e609f98e52653040df8e6623087006c03085244061d15de0b28a2199",
+  "warmups": 1,
+  "retained": 5,
+  "command": [
+    "yavo",
+    "build",
+    "examples/csv-to-ndjson/main.yv",
+    "--release",
+    "-o",
+    "csv-to-ndjson"
+  ],
+  "run": [
+    "csv-to-ndjson",
+    "input.csv"
+  ],
+  "meter_source": "2beeac075d84553e30c79d8c74d2cc8d87b289331ec6dc876bb5a89e6a45df83",
+  "meter": "18c156e3c2a97cd6ffb3c14342cb31b6e44c0be26e1a9a90ef3dc7f5d25a9f1a",
+  "generator": "90aac23e04dea3daba8122e496e0d60edd016168f5ce5ebbb5d8748a806e6688",
+  "runner": "6876427389760ad4e503742aeb9350e82b1530a2c844e8307ef9034e97ff001b",
+  "release": "1d6cb50772f7911e6465d6bf1cacc75a243481c06b39134068c4275679a8fd38",
+  "prebuilt_release": true,
+  "seed_receipt": "0a2600787158be035224ebb07d340f6c3ba5fb0b4d1a3489b25437fcfe81b838",
+  "seed_c": "c7f32c60a9790b44d1e9fc289b15d4efc81c9ae411a5e9bf1eed80b1fe291c3d",
+  "source_sha256": {
+    "examples/csv-to-ndjson/main.yv": "c347e9f985eb301092939620fa350da4ac71516e2deeb4dd372990093d28eb6f",
+    "std/csv.yv": "fa53cb9216c4727bdbb4ca67197d559bda0169acd4056d3419a7d1aff1debbab",
+    "std/json.yv": "a519da603737d3de5e9b399d50bcc40ce2f19eb1d7ffe01cd7b652a71c2adc99",
+    "std/args.yv": "64665c42b9d283264590b0f101012546785cae0cdb45c8beaf6038d0b45793ef"
+  },
+  "count_build": {
+    "app": "c347e9f985eb301092939620fa350da4ac71516e2deeb4dd372990093d28eb6f",
+    "compiler": "88343387e982486f33ad1190415571bbb885d61227876b083be7b9256bf4a40c",
+    "c": "200312e4b8e2fe0183932d49b44e9fc70acc75b3f0cb8de43641e04e45bb13c5",
+    "runtime": "7ec52f5bad85f08329e96e219392583a3b0f7f5cbfe906106501560c6f3f7d7f",
+    "zig": "58959f01285c05a74276f09327b551d42ed6006bf325a78dc661a024e314987b",
+    "flags": [
+      "-std=c17",
+      "-fno-strict-aliasing",
+      "-DYV_ALLOC_CHECK",
+      "-O2",
+      "-s"
+    ],
+    "counter": "29cfa43490b3b44cd083f1ee0022bc8e90285bab6cbb1164c9d4701988826e84",
+    "script": "e4b68cfdda500b85e1d7cb0af2cbc615cbec86e5813f8f78e1be75e48569c932"
+  },
+  "counted_binary": "e438ffa1de9ee080dc25ad632c7b9fcf8be6699615b25e82fd15a87dd9d43116",
+  "cases": {
+    "1MiB": {
+      "oracle": {
+        "exit": 0,
+        "stderr": "",
+        "bytes": 1048576,
+        "input_sha256": "e395d23169c19699450af35821c0962d8f1e84218e1839248c4f2058b28fa9df",
+        "valid_prefix_rows": 2048,
+        "stdout_sha256": "a40154f4a89fd2540de39ee7b2912666a74a8e74ab37ed84ba37015163f2b9bd",
+        "stdout_bytes": 1142419
+      },
+      "load_start": [
+        0.71484375,
+        0.93603515625,
+        0.89208984375
+      ],
+      "samples": [
+        {
+          "ms": 5.952467,
+          "peak_kib": 1024,
+          "cpu_ms": 5.74,
+          "major_faults": 0,
+          "involuntary": 2,
+          "exit": 0
+        },
+        {
+          "ms": 5.750675,
+          "peak_kib": 1024,
+          "cpu_ms": 5.606,
+          "major_faults": 0,
+          "involuntary": 2,
+          "exit": 0
+        },
+        {
+          "ms": 5.862952,
+          "peak_kib": 1024,
+          "cpu_ms": 5.752,
+          "major_faults": 0,
+          "involuntary": 2,
+          "exit": 0
+        },
+        {
+          "ms": 6.689681,
+          "peak_kib": 1024,
+          "cpu_ms": 6.528,
+          "major_faults": 0,
+          "involuntary": 3,
+          "exit": 0
+        },
+        {
+          "ms": 6.43573,
+          "peak_kib": 1024,
+          "cpu_ms": 6.193,
+          "major_faults": 0,
+          "involuntary": 2,
+          "exit": 0
+        }
+      ],
+      "load_end": [
+        0.71484375,
+        0.93603515625,
+        0.89208984375
+      ],
+      "summary": {
+        "ms": {
+          "p50": 5.952467,
+          "mad": 0.201792,
+          "low": 5.750675,
+          "high": 6.689681
+        },
+        "peak_kib": {
+          "p50": 1024,
+          "mad": 0,
+          "low": 1024,
+          "high": 1024
+        },
+        "input_mib_s": 167.9976
+      },
+      "allocation": {
+        "calls": 10711,
+        "requested": 6745914,
+        "fresh": 9462,
+        "resize": 1249,
+        "free_nonnull": 9461,
+        "malloc": 17,
+        "calloc": 2,
+        "realloc_null": 9443,
+        "argv": 1,
+        "grow_sites": {
+          "std/csv.yv:203:33": [
+            1,
+            0,
+            16
+          ],
+          "std/csv.yv:226:27": [
+            17,
+            0,
+            1114112
+          ],
+          "std/csv.yv:157:40": [
+            6319,
+            0,
+            41952
+          ],
+          "std/csv.yv:92:14": [
+            1,
+            1,
+            288
+          ],
+          "std/csv.yv:93:14": [
+            1,
+            1,
+            96
+          ],
+          "std/csv.yv:131:40": [
+            2048,
+            0,
+            1048072
+          ],
+          "examples/csv-to-ndjson/main.yv:33:10": [
+            1,
+            0,
+            192
+          ],
+          "examples/csv-to-ndjson/main.yv:37:29": [
+            5,
+            0,
+            32
+          ],
+          "examples/csv-to-ndjson/main.yv:37:15": [
+            1,
+            1,
+            480
+          ],
+          "examples/csv-to-ndjson/main.yv:39:25": [
+            1,
+            0,
+            4
+          ],
+          "std/json.yv:48:9": [
+            0,
+            1,
+            8
+          ],
+          "examples/csv-to-ndjson/main.yv:39:48": [
+            4,
+            0,
+            16
+          ],
+          "std/json.yv:47:33": [
+            0,
+            173,
+            4505024
+          ],
+          "examples/csv-to-ndjson/main.yv:41:13": [
+            0,
+            3,
+            48
+          ],
+          "std/csv.yv:148:44": [
+            1024,
+            1024,
+            31420
+          ],
+          "examples/csv-to-ndjson/main.yv:74:19": [
+            18,
+            45,
+            3024
+          ],
+          "std/csv.yv:170:32": [
+            1,
+            0,
+            512
+          ]
+        }
+      }
+    },
+    "8MiB": {
+      "oracle": {
+        "exit": 0,
+        "stderr": "",
+        "bytes": 8388608,
+        "input_sha256": "90e414e88713d672937d2c44dc6dcb85136e0e243e0e05c3438c61be584c6ede",
+        "valid_prefix_rows": 16384,
+        "stdout_sha256": "09fe50a170d1eee83523dbd10d58002dc504e1e3b56035ab76089b120d470e37",
+        "stdout_bytes": 9139519
+      },
+      "load_start": [
+        0.71484375,
+        0.93603515625,
+        0.89208984375
+      ],
+      "samples": [
+        {
+          "ms": 71.160727,
+          "peak_kib": 1024,
+          "cpu_ms": 58.075,
+          "major_faults": 0,
+          "involuntary": 30,
+          "exit": 0
+        },
+        {
+          "ms": 194.381832,
+          "peak_kib": 1024,
+          "cpu_ms": 164.352,
+          "major_faults": 0,
+          "involuntary": 23,
+          "exit": 0
+        },
+        {
+          "ms": 51.861607,
+          "peak_kib": 1024,
+          "cpu_ms": 50.52,
+          "major_faults": 0,
+          "involuntary": 4,
+          "exit": 0
+        },
+        {
+          "ms": 51.581688,
+          "peak_kib": 1024,
+          "cpu_ms": 51.298,
+          "major_faults": 0,
+          "involuntary": 4,
+          "exit": 0
+        },
+        {
+          "ms": 50.982179,
+          "peak_kib": 1024,
+          "cpu_ms": 50.667,
+          "major_faults": 0,
+          "involuntary": 4,
+          "exit": 0
+        }
+      ],
+      "load_end": [
+        0.71484375,
+        0.93603515625,
+        0.89208984375
+      ],
+      "summary": {
+        "ms": {
+          "p50": 51.861607,
+          "mad": 0.879428,
+          "low": 50.982179,
+          "high": 194.381832
+        },
+        "peak_kib": {
+          "p50": 1024,
+          "mad": 0,
+          "low": 1024,
+          "high": 1024
+        },
+        "input_mib_s": 154.2567
+      },
+      "allocation": {
+        "calls": 85382,
+        "requested": 53643798,
+        "fresh": 75513,
+        "resize": 9869,
+        "free_nonnull": 75512,
+        "malloc": 129,
+        "calloc": 2,
+        "realloc_null": 75382,
+        "argv": 1,
+        "grow_sites": {
+          "std/csv.yv:203:33": [
+            1,
+            0,
+            16
+          ],
+          "std/csv.yv:226:27": [
+            129,
+            0,
+            8454144
+          ],
+          "std/csv.yv:157:40": [
+            50521,
+            0,
+            347784
+          ],
+          "std/csv.yv:92:14": [
+            1,
+            1,
+            288
+          ],
+          "std/csv.yv:93:14": [
+            1,
+            1,
+            96
+          ],
+          "std/csv.yv:131:40": [
+            16384,
+            0,
+            8388104
+          ],
+          "examples/csv-to-ndjson/main.yv:33:10": [
+            1,
+            0,
+            192
+          ],
+          "examples/csv-to-ndjson/main.yv:37:29": [
+            5,
+            0,
+            32
+          ],
+          "examples/csv-to-ndjson/main.yv:37:15": [
+            1,
+            1,
+            480
+          ],
+          "examples/csv-to-ndjson/main.yv:39:25": [
+            1,
+            0,
+            4
+          ],
+          "std/json.yv:48:9": [
+            0,
+            1,
+            8
+          ],
+          "examples/csv-to-ndjson/main.yv:39:48": [
+            4,
+            0,
+            16
+          ],
+          "std/json.yv:47:33": [
+            0,
+            1324,
+            36175824
+          ],
+          "examples/csv-to-ndjson/main.yv:41:13": [
+            0,
+            3,
+            48
+          ],
+          "std/csv.yv:148:44": [
+            8192,
+            8191,
+            251224
+          ],
+          "examples/csv-to-ndjson/main.yv:74:19": [
+            139,
+            347,
+            23288
+          ],
+          "std/csv.yv:170:32": [
+            1,
+            0,
+            512
+          ]
+        }
+      }
+    },
+    "64MiB": {
+      "oracle": {
+        "exit": 0,
+        "stderr": "",
+        "bytes": 67108864,
+        "input_sha256": "e28be81a51dae6827b711d70b461a349dd2068ed0229049c7890540019212008",
+        "valid_prefix_rows": 131072,
+        "stdout_sha256": "f7d05ad1cf2c67d173023287c1ca58b389856f7d7720afdd7faa02bdc124baae",
+        "stdout_bytes": 73116307
+      },
+      "load_start": [
+        0.73779296875,
+        0.9375,
+        0.89306640625
+      ],
+      "bounded": {
+        "rlimit_as": 16777216,
+        "exit": 0,
+        "stdout_sha256": "f7d05ad1cf2c67d173023287c1ca58b389856f7d7720afdd7faa02bdc124baae"
+      },
+      "samples": [
+        {
+          "ms": 467.316964,
+          "peak_kib": 1024,
+          "cpu_ms": 460.316,
+          "major_faults": 0,
+          "involuntary": 14,
+          "exit": 0
+        },
+        {
+          "ms": 373.251458,
+          "peak_kib": 1024,
+          "cpu_ms": 361.306,
+          "major_faults": 0,
+          "involuntary": 74,
+          "exit": 0
+        },
+        {
+          "ms": 372.31583,
+          "peak_kib": 1024,
+          "cpu_ms": 362.947,
+          "major_faults": 0,
+          "involuntary": 13,
+          "exit": 0
+        },
+        {
+          "ms": 356.38672,
+          "peak_kib": 1024,
+          "cpu_ms": 355.555,
+          "major_faults": 0,
+          "involuntary": 12,
+          "exit": 0
+        },
+        {
+          "ms": 339.789263,
+          "peak_kib": 1024,
+          "cpu_ms": 337.576,
+          "major_faults": 0,
+          "involuntary": 16,
+          "exit": 0
+        }
+      ],
+      "load_end": [
+        0.73779296875,
+        0.9375,
+        0.89306640625
+      ],
+      "summary": {
+        "ms": {
+          "p50": 372.31583,
+          "mad": 15.92911,
+          "low": 339.789263,
+          "high": 467.316964
+        },
+        "peak_kib": {
+          "p50": 1024,
+          "mad": 0,
+          "low": 1024,
+          "high": 1024
+        },
+        "input_mib_s": 171.8971
+      },
+      "allocation": {
+        "calls": 682809,
+        "requested": 429348210,
+        "fresh": 603931,
+        "resize": 78878,
+        "free_nonnull": 603930,
+        "malloc": 1025,
+        "calloc": 2,
+        "realloc_null": 602904,
+        "argv": 1,
+        "grow_sites": {
+          "std/csv.yv:203:33": [
+            1,
+            0,
+            16
+          ],
+          "std/csv.yv:226:27": [
+            1025,
+            0,
+            67174400
+          ],
+          "std/csv.yv:157:40": [
+            404143,
+            0,
+            2794464
+          ],
+          "std/csv.yv:92:14": [
+            1,
+            1,
+            288
+          ],
+          "std/csv.yv:93:14": [
+            1,
+            1,
+            96
+          ],
+          "std/csv.yv:131:40": [
+            131072,
+            0,
+            67108360
+          ],
+          "examples/csv-to-ndjson/main.yv:33:10": [
+            1,
+            0,
+            192
+          ],
+          "examples/csv-to-ndjson/main.yv:37:29": [
+            5,
+            0,
+            32
+          ],
+          "examples/csv-to-ndjson/main.yv:37:15": [
+            1,
+            1,
+            480
+          ],
+          "examples/csv-to-ndjson/main.yv:39:25": [
+            1,
+            0,
+            4
+          ],
+          "std/json.yv:48:9": [
+            0,
+            1,
+            8
+          ],
+          "examples/csv-to-ndjson/main.yv:39:48": [
+            4,
+            0,
+            16
+          ],
+          "std/json.yv:47:33": [
+            0,
+            10558,
+            290062224
+          ],
+          "examples/csv-to-ndjson/main.yv:41:13": [
+            0,
+            3,
+            48
+          ],
+          "std/csv.yv:148:44": [
+            65536,
+            65536,
+            2009788
+          ],
+          "examples/csv-to-ndjson/main.yv:74:19": [
+            1111,
+            2777,
+            186584
+          ],
+          "std/csv.yv:170:32": [
+            1,
+            0,
+            512
+          ]
+        }
+      }
+    },
+    "at-limit": {
+      "oracle": {
+        "exit": 0,
+        "stderr": "",
+        "bytes": 1048590,
+        "input_sha256": "0a652eb69375e88a7c2e09ff92a5fe80ec9433fe407594a5972ddb590d37aa11",
+        "valid_prefix_rows": 2,
+        "stdout_sha256": "f4fb891c7c269dae844edcc3f03636577267539ef7c3bc0560dd6afb05a74823",
+        "stdout_bytes": 1048616
+      },
+      "load_start": [
+        0.73779296875,
+        0.9375,
+        0.89306640625
+      ],
+      "samples": [
+        {
+          "ms": 5.945636,
+          "peak_kib": 2944,
+          "cpu_ms": 5.739,
+          "major_faults": 0,
+          "involuntary": 1,
+          "exit": 0
+        },
+        {
+          "ms": 5.328822,
+          "peak_kib": 2944,
+          "cpu_ms": 5.183,
+          "major_faults": 0,
+          "involuntary": 0,
+          "exit": 0
+        },
+        {
+          "ms": 5.305617,
+          "peak_kib": 2944,
+          "cpu_ms": 5.139,
+          "major_faults": 0,
+          "involuntary": 2,
+          "exit": 0
+        },
+        {
+          "ms": 6.253577,
+          "peak_kib": 2944,
+          "cpu_ms": 5.979,
+          "major_faults": 0,
+          "involuntary": 3,
+          "exit": 0
+        },
+        {
+          "ms": 5.279508,
+          "peak_kib": 2944,
+          "cpu_ms": 5.145,
+          "major_faults": 0,
+          "involuntary": 2,
+          "exit": 0
+        }
+      ],
+      "load_end": [
+        0.73779296875,
+        0.9375,
+        0.89306640625
+      ],
+      "summary": {
+        "ms": {
+          "p50": 5.328822,
+          "mad": 0.049314,
+          "low": 5.279508,
+          "high": 6.253577
+        },
+        "peak_kib": {
+          "p50": 2944,
+          "mad": 0,
+          "low": 2944,
+          "high": 2944
+        },
+        "input_mib_s": 187.6612
+      },
+      "allocation": {
+        "calls": 65,
+        "requested": 5309364,
+        "fresh": 54,
+        "resize": 11,
+        "free_nonnull": 53,
+        "malloc": 18,
+        "calloc": 1,
+        "realloc_null": 35,
+        "argv": 1,
+        "grow_sites": {
+          "std/csv.yv:203:33": [
+            1,
+            0,
+            16
+          ],
+          "std/csv.yv:226:27": [
+            18,
+            0,
+            1179648
+          ],
+          "std/csv.yv:157:40": [
+            3,
+            0,
+            12
+          ],
+          "std/csv.yv:92:14": [
+            1,
+            0,
+            96
+          ],
+          "std/csv.yv:93:14": [
+            1,
+            0,
+            32
+          ],
+          "std/csv.yv:131:40": [
+            2,
+            0,
+            8
+          ],
+          "examples/csv-to-ndjson/main.yv:33:10": [
+            1,
+            0,
+            96
+          ],
+          "examples/csv-to-ndjson/main.yv:37:29": [
+            2,
+            0,
+            8
+          ],
+          "examples/csv-to-ndjson/main.yv:37:15": [
+            1,
+            0,
+            160
+          ],
+          "examples/csv-to-ndjson/main.yv:39:25": [
+            1,
+            0,
+            4
+          ],
+          "std/json.yv:48:9": [
+            0,
+            2,
+            24
+          ],
+          "examples/csv-to-ndjson/main.yv:39:48": [
+            1,
+            0,
+            4
+          ],
+          "std/json.yv:47:33": [
+            0,
+            2,
+            2097160
+          ],
+          "examples/csv-to-ndjson/main.yv:74:19": [
+            1,
+            1,
+            72
+          ],
+          "std/json.yv:15:9": [
+            0,
+            1,
+            32
+          ],
+          "std/csv.yv:148:44": [
+            1,
+            0,
+            4
+          ],
+          "std/csv.yv:170:32": [
+            0,
+            5,
+            2031616
+          ]
+        }
+      }
+    },
+    "late-quote": {
+      "oracle": {
+        "exit": 3,
+        "stderr": "error: byte 1048589 unclosed-quote\n",
+        "bytes": 1048589,
+        "input_sha256": "72da7e90c0e039f8eda42a8ad4726c5913cbaf9bea497a3218b4b23c707b9d9b",
+        "valid_prefix_rows": 2048,
+        "stdout_sha256": "a40154f4a89fd2540de39ee7b2912666a74a8e74ab37ed84ba37015163f2b9bd",
+        "stdout_bytes": 1142419
+      },
+      "load_start": [
+        0.73779296875,
+        0.9375,
+        0.89306640625
+      ],
+      "samples": [
+        {
+          "ms": 26.034162,
+          "peak_kib": 1024,
+          "cpu_ms": 18.537,
+          "major_faults": 0,
+          "involuntary": 29,
+          "exit": 3
+        },
+        {
+          "ms": 13.72514,
+          "peak_kib": 1024,
+          "cpu_ms": 11.467,
+          "major_faults": 0,
+          "involuntary": 18,
+          "exit": 3
+        },
+        {
+          "ms": 16.466687,
+          "peak_kib": 1024,
+          "cpu_ms": 12.963,
+          "major_faults": 0,
+          "involuntary": 18,
+          "exit": 3
+        },
+        {
+          "ms": 28.067813,
+          "peak_kib": 1024,
+          "cpu_ms": 16.169,
+          "major_faults": 0,
+          "involuntary": 12,
+          "exit": 3
+        },
+        {
+          "ms": 19.752272,
+          "peak_kib": 1024,
+          "cpu_ms": 13.062,
+          "major_faults": 0,
+          "involuntary": 9,
+          "exit": 3
+        }
+      ],
+      "load_end": [
+        0.83935546875,
+        0.95556640625,
+        0.8994140625
+      ],
+      "summary": {
+        "ms": {
+          "p50": 19.752272,
+          "mad": 6.027132,
+          "low": 13.72514,
+          "high": 28.067813
+        },
+        "peak_kib": {
+          "p50": 1024,
+          "mad": 0,
+          "low": 1024,
+          "high": 1024
+        }
+      },
+      "allocation": {
+        "calls": 10716,
+        "requested": 6811488,
+        "fresh": 9467,
+        "resize": 1249,
+        "free_nonnull": 9466,
+        "malloc": 18,
+        "calloc": 2,
+        "realloc_null": 9447,
+        "argv": 1,
+        "grow_sites": {
+          "std/csv.yv:203:33": [
+            1,
+            0,
+            16
+          ],
+          "std/csv.yv:226:27": [
+            18,
+            0,
+            1179648
+          ],
+          "std/csv.yv:157:40": [
+            6320,
+            0,
+            41956
+          ],
+          "std/csv.yv:92:14": [
+            1,
+            1,
+            288
+          ],
+          "std/csv.yv:93:14": [
+            1,
+            1,
+            96
+          ],
+          "std/csv.yv:131:40": [
+            2048,
+            0,
+            1048072
+          ],
+          "examples/csv-to-ndjson/main.yv:33:10": [
+            1,
+            0,
+            192
+          ],
+          "examples/csv-to-ndjson/main.yv:37:29": [
+            5,
+            0,
+            32
+          ],
+          "examples/csv-to-ndjson/main.yv:37:15": [
+            1,
+            1,
+            480
+          ],
+          "examples/csv-to-ndjson/main.yv:39:25": [
+            1,
+            0,
+            4
+          ],
+          "std/json.yv:48:9": [
+            0,
+            1,
+            8
+          ],
+          "examples/csv-to-ndjson/main.yv:39:48": [
+            4,
+            0,
+            16
+          ],
+          "std/json.yv:47:33": [
+            0,
+            173,
+            4505024
+          ],
+          "examples/csv-to-ndjson/main.yv:41:13": [
+            0,
+            3,
+            48
+          ],
+          "std/csv.yv:148:44": [
+            1024,
+            1024,
+            31420
+          ],
+          "examples/csv-to-ndjson/main.yv:74:19": [
+            18,
+            45,
+            3024
+          ],
+          "std/csv.yv:170:32": [
+            2,
+            0,
+            520
+          ],
+          "std/csv.yv:77:57": [
+            1,
+            0,
+            16
+          ]
+        }
+      }
+    },
+    "over-limit": {
+      "oracle": {
+        "exit": 3,
+        "stderr": "error: byte 1048588 record-too-large\n",
+        "bytes": 1048595,
+        "input_sha256": "ad83b54bf2dd49b04a4892129f89f9dddc71a9a738a3fc670c264033151af92d",
+        "valid_prefix_rows": 1,
+        "stdout_sha256": "a29297e4dfff3835732c9033bf333f0f4abbc7d15a7d224b699e2fcbbb158c4a",
+        "stdout_bytes": 22
+      },
+      "load_start": [
+        0.83935546875,
+        0.95556640625,
+        0.8994140625
+      ],
+      "samples": [
+        {
+          "ms": 4.276506,
+          "peak_kib": 1792,
+          "cpu_ms": 4.163,
+          "major_faults": 0,
+          "involuntary": 2,
+          "exit": 3
+        },
+        {
+          "ms": 9.107932,
+          "peak_kib": 1792,
+          "cpu_ms": 8.883,
+          "major_faults": 0,
+          "involuntary": 3,
+          "exit": 3
+        },
+        {
+          "ms": 4.829994,
+          "peak_kib": 1792,
+          "cpu_ms": 4.691,
+          "major_faults": 0,
+          "involuntary": 2,
+          "exit": 3
+        },
+        {
+          "ms": 4.556095,
+          "peak_kib": 1792,
+          "cpu_ms": 4.428,
+          "major_faults": 0,
+          "involuntary": 2,
+          "exit": 3
+        },
+        {
+          "ms": 4.812328,
+          "peak_kib": 1792,
+          "cpu_ms": 4.643,
+          "major_faults": 0,
+          "involuntary": 2,
+          "exit": 3
+        }
+      ],
+      "load_end": [
+        0.83935546875,
+        0.95556640625,
+        0.8994140625
+      ],
+      "summary": {
+        "ms": {
+          "p50": 4.812328,
+          "mad": 0.256233,
+          "low": 4.276506,
+          "high": 9.107932
+        },
+        "peak_kib": {
+          "p50": 1792,
+          "mad": 0,
+          "low": 1792,
+          "high": 1792
+        }
+      },
+      "allocation": {
+        "calls": 60,
+        "requested": 3146610,
+        "fresh": 52,
+        "resize": 8,
+        "free_nonnull": 51,
+        "malloc": 17,
+        "calloc": 1,
+        "realloc_null": 34,
+        "argv": 1,
+        "grow_sites": {
+          "std/csv.yv:203:33": [
+            1,
+            0,
+            16
+          ],
+          "std/csv.yv:226:27": [
+            17,
+            0,
+            1114112
+          ],
+          "std/csv.yv:157:40": [
+            2,
+            0,
+            8
+          ],
+          "std/csv.yv:92:14": [
+            1,
+            0,
+            96
+          ],
+          "std/csv.yv:93:14": [
+            1,
+            0,
+            32
+          ],
+          "std/csv.yv:131:40": [
+            2,
+            0,
+            8
+          ],
+          "examples/csv-to-ndjson/main.yv:33:10": [
+            1,
+            0,
+            96
+          ],
+          "examples/csv-to-ndjson/main.yv:37:29": [
+            2,
+            0,
+            8
+          ],
+          "examples/csv-to-ndjson/main.yv:37:15": [
+            1,
+            0,
+            160
+          ],
+          "examples/csv-to-ndjson/main.yv:39:25": [
+            1,
+            0,
+            4
+          ],
+          "std/json.yv:48:9": [
+            0,
+            2,
+            24
+          ],
+          "examples/csv-to-ndjson/main.yv:39:48": [
+            1,
+            0,
+            4
+          ],
+          "std/json.yv:47:33": [
+            0,
+            1,
+            8
+          ],
+          "examples/csv-to-ndjson/main.yv:74:19": [
+            1,
+            0,
+            8
+          ],
+          "std/json.yv:15:9": [
+            0,
+            1,
+            32
+          ],
+          "std/csv.yv:170:32": [
+            1,
+            4,
+            2031616
+          ],
+          "std/csv.yv:77:57": [
+            1,
+            0,
+            16
+          ]
+        }
+      }
+    },
+    "write-full": {
+      "oracle": {
+        "exit": 1,
+        "stderr": "error: write\n",
+        "bytes": 1048576,
+        "input_sha256": "e395d23169c19699450af35821c0962d8f1e84218e1839248c4f2058b28fa9df",
+        "stdout_bytes": 0,
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "valid_prefix_rows": 0
+      },
+      "load_start": [
+        0.83935546875,
+        0.95556640625,
+        0.8994140625
+      ],
+      "samples": [
+        {
+          "ms": 1.114489,
+          "peak_kib": 896,
+          "cpu_ms": 1.016,
+          "major_faults": 0,
+          "involuntary": 1,
+          "exit": 1
+        },
+        {
+          "ms": 1.689661,
+          "peak_kib": 896,
+          "cpu_ms": 1.601,
+          "major_faults": 0,
+          "involuntary": 1,
+          "exit": 1
+        },
+        {
+          "ms": 1.592886,
+          "peak_kib": 896,
+          "cpu_ms": 1.335,
+          "major_faults": 0,
+          "involuntary": 1,
+          "exit": 1
+        },
+        {
+          "ms": 1.222941,
+          "peak_kib": 896,
+          "cpu_ms": 1.138,
+          "major_faults": 0,
+          "involuntary": 1,
+          "exit": 1
+        },
+        {
+          "ms": 1.550332,
+          "peak_kib": 896,
+          "cpu_ms": 1.242,
+          "major_faults": 0,
+          "involuntary": 0,
+          "exit": 1
+        }
+      ],
+      "load_end": [
+        0.83935546875,
+        0.95556640625,
+        0.8994140625
+      ],
+      "summary": {
+        "ms": {
+          "p50": 1.550332,
+          "mad": 0.139329,
+          "low": 1.114489,
+          "high": 1.689661
+        },
+        "peak_kib": {
+          "p50": 896,
+          "mad": 0,
+          "low": 896,
+          "high": 896
+        }
+      },
+      "allocation": {
+        "calls": 647,
+        "requested": 392994,
+        "fresh": 566,
+        "resize": 81,
+        "free_nonnull": 565,
+        "malloc": 1,
+        "calloc": 2,
+        "realloc_null": 563,
+        "argv": 1,
+        "grow_sites": {
+          "std/csv.yv:203:33": [
+            1,
+            0,
+            16
+          ],
+          "std/csv.yv:226:27": [
+            1,
+            0,
+            65536
+          ],
+          "std/csv.yv:157:40": [
+            367,
+            0,
+            2184
+          ],
+          "std/csv.yv:92:14": [
+            1,
+            1,
+            288
+          ],
+          "std/csv.yv:93:14": [
+            1,
+            1,
+            96
+          ],
+          "std/csv.yv:131:40": [
+            119,
+            0,
+            60424
+          ],
+          "examples/csv-to-ndjson/main.yv:33:10": [
+            1,
+            0,
+            192
+          ],
+          "examples/csv-to-ndjson/main.yv:37:29": [
+            5,
+            0,
+            32
+          ],
+          "examples/csv-to-ndjson/main.yv:37:15": [
+            1,
+            1,
+            480
+          ],
+          "examples/csv-to-ndjson/main.yv:39:25": [
+            1,
+            0,
+            4
+          ],
+          "std/json.yv:48:9": [
+            0,
+            1,
+            8
+          ],
+          "examples/csv-to-ndjson/main.yv:39:48": [
+            4,
+            0,
+            16
+          ],
+          "std/json.yv:47:33": [
+            0,
+            14,
+            261296
+          ],
+          "examples/csv-to-ndjson/main.yv:41:13": [
+            0,
+            3,
+            48
+          ],
+          "std/csv.yv:148:44": [
+            59,
+            58,
+            1812
+          ],
+          "examples/csv-to-ndjson/main.yv:74:19": [
+            1,
+            2,
+            104
+          ]
+        }
+      }
+    }
+  }
+}

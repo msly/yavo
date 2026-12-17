@@ -1,0 +1,57 @@
+// Linux faults are injected only by the test linker's --wrap flags.
+// In the native build, the driver supplies malformed/truncated text.
+use std/{input, os}
+
+fn readRest(path: str) -> () ! InputError {
+    var file = try input.open(path)
+    let head = try input.read(&file, 4)
+    assert(head == "aaa")
+    // Three bytes delivered; the descriptor advanced by four bytes.
+    loop {
+        let text = try input.read(&file, 4)
+        assert(text.len() > 0)
+    }
+}
+
+fn expectFailure(path: str, code: str, offset: int, osCode: int) {
+    readRest(path) catch e {
+        assert(e.code == code && e.offset == offset && e.osCode == osCode)
+        return
+    }
+    panic("missing error")
+}
+
+fn expectCloseFailure() {
+    var file = input.open("b.txt") catch _ { panic("open") }
+    let first = input.read(&file, 4) catch _ { panic("read") }
+    assert(first == "bbb")
+    input.close(&file) catch e {
+        assert(e.code == "read" && e.offset == 3 && e.osCode == 4)
+        input.close(&file) catch _ { panic("repeat close") }
+        let _ = input.read(&file, 4) catch closed {
+            assert(closed.code == "closed" && closed.offset == 3)
+            return
+        }
+        panic("reused failed close")
+    }
+    panic("close did not fail")
+}
+
+fn main() {
+    let args = os.args()
+    assert(args.len() == 2)
+    for i in 0..300 {
+        if args[1] == "wrapped" || args[1] == "block" {
+            // EIO counts all bytes read, including the incomplete scalar.
+            if args[1] == "block" {
+                expectFailure("a.txt", "read", 6, 5)
+            } else {
+                expectFailure("a.txt", "read", 4, 5)
+            }
+            expectCloseFailure()
+        } else {
+            expectFailure("truncated", "utf8", 3, 0)
+            expectFailure("invalid", "utf8", 7, 0)
+        }
+    }
+}

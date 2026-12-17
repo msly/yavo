@@ -1,0 +1,46 @@
+{
+  "candidate_commit": "c1a344a660dd6e846d08d165aaa549a345937777",
+  "disk_guard_bytes": 3000000000,
+  "full": {
+    "applications_passed": 7,
+    "case_counts": {
+      "panic": 73,
+      "reject": 1166,
+      "run": 887,
+      "shared_unsupported": 90,
+      "unsupported": 25
+    },
+    "checks_passed": 14,
+    "passed": 2241,
+    "stage_exit_codes": {
+      "application-replay": 0,
+      "applications": 0,
+      "semantic-replay": 0,
+      "semantics": 0
+    },
+    "total": 2241
+  },
+  "full_rerun": "complete restart from exact committed source; no resumed or combined cases",
+  "platform": "Linux x86_64",
+  "previous_server_core": {
+    "checks_passed": 14,
+    "passed": 88,
+    "status": "passed",
+    "total": 88
+  },
+  "production_rust": false,
+  "receipt_sha256": {
+    "cloud_disk_samples": "7c0b3e1d37868d7301a60d0047c9144b6906e70afd715f7091ad5c8e119f953d",
+    "product_full": "3b03c85a22ec10385899ad47019e415fa41ade8c622a8d88702ee91ae776da60",
+    "semantics": "ad15a16655713d6c5cad474e8c037ec0cbe7223edc98bfadeff3d26be1c35200",
+    "server_interruption_summary": "eed600af366610ecaca118f0d4d5f64693db28ac23cfc566db19ce7befcb8ac8"
+  },
+  "reproduce": [
+    "python3 -B tools/seed/seed.py install-zig",
+    "python3 -B selfhost/bootstrap.py --tier full --output build/yv-d3-product-full"
+  ],
+  "sampled_disk_low_water_bytes": 12914642944,
+  "sampled_disk_low_water_inodes": 1126892,
+  "toolchain_binary_sha256": "58959f01285c05a74276f09327b551d42ed6006bf325a78dc661a024e314987b",
+  "toolchain_version": "0.17.1"
+}

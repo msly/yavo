@@ -1,0 +1,75 @@
+{
+  "baseline_commit": "70b31c76035dc370d2947e0a5c925c6f447bbd80",
+  "candidate_commit": "2b663514e776941fca02a4bb100c433466a9f542",
+  "core": {
+    "case_counts": {
+      "panic": 10,
+      "reject": 17,
+      "run": 58,
+      "shared_unsupported": 2,
+      "unsupported": 1
+    },
+    "checks_passed": 14,
+    "passed": 88,
+    "total": 88
+  },
+  "core_mount_low_water_sampled_bytes": 3830243328,
+  "full": {
+    "guard_bytes": 3000000000,
+    "note": "prior observed footprint plus fixed reserve; actual D5 Full peak unmeasured; allow additional launch margin",
+    "planning_min_free_bytes_same_mount": 8163753472,
+    "previous_D4_Core_plus_Full_sampled_use_bytes": 5163753472,
+    "status": "not_run_disk_budget"
+  },
+  "platform": "Linux x86_64",
+  "receipt_sha256": {
+    "compiler_reference_compare": "f3145d6e87aa682e79b48281e17f3165750bb5abaed706af9fa94d6ad18a9dbf",
+    "core": "3d2f391a3e557eea0cf768ee8958ab47427f2caa583d5e356a7ad5852be1d338",
+    "mount_samples": "a9f2ae9e4b2b8142ee44869e9e368ef2b638f05351f414721fadba7b662ba200",
+    "seed": "cb5159c5579b6992815295cc8dd4c3f532e85621977f6b41f3be28ae201be605"
+  },
+  "reproduce": [
+    "python3 -B tools/seed/seed.py check",
+    "python3 -B selfhost/bootstrap.py --tier core --baseline 70b31c76035dc370d2947e0a5c925c6f447bbd80 --output build/yv-d5-core",
+    "python3 -B selfhost/bootstrap.py --tier full --output build/yv-d5-full"
+  ],
+  "runtime_network_scope": "only self-owned IPv4 loopback tests on temporary ports",
+  "seed": {
+    "c_sha256": "26a020c155bf9baf35ba2da5536c06b39e3b09942a8049168f7fbded80f9e91c",
+    "checks": {
+      "c1_equals_c2": true,
+      "compiled_inputs_unchanged": true,
+      "driver_built_compiler_reproduces_c1": true,
+      "s1_equals_s2": true,
+      "s1_run_hello": true
+    },
+    "compiler_sha256": "1401c4a9b55addc4604f922055e80823bd4ce2dbc7230498a791cce36e914e16",
+    "zig": "0.17.1"
+  },
+  "targeted": {
+    "cross_compile_objects_only": [
+      "x86_64-windows-gnu",
+      "aarch64-macos"
+    ],
+    "diagnostic_listener_closed_each_mode": 520,
+    "head_parser_compile_rejects": 4,
+    "head_parser_each_debug_release_asan_ubsan": 205,
+    "independent_fd_before_during_after": [
+      3,
+      4,
+      3
+    ],
+    "independent_fd_samples_each": 148,
+    "independent_http_parser_cases_each": 17,
+    "independent_loopback_connections_each": 145,
+    "json_example_cases_each": 12,
+    "json_repeated_under_nofile24": 512,
+    "leak_sanitizer": "unsupported due to ptrace restrictions; finite FD and YV_ALLOC_CHECK evidence",
+    "old_compiler_result_unchanged": 622,
+    "old_rejected_json_unchanged": 1281,
+    "tcp_blocked_close_cases": 3,
+    "tcp_compile_rejects": 5,
+    "tcp_deadline_cases": 4,
+    "tcp_pair_audit": 256
+  }
+}

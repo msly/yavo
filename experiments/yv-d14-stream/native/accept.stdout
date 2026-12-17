@@ -1,0 +1,17 @@
+check chunks_test.yv passed
+check csv_input_test.yv passed
+check lifetime_test.yv passed
+check stdin_probe.yv passed
+fmt --check *.yv passed
+{"schema":"yavo-test/v1","event":"case","path":"chunks_test.yv","status":"pass","stage":"run","code":0,"signal":0,"duration_ms":22759,"out_truncated":false,"err_truncated":false,"stdout_encoding":"utf8","stdout":"","stderr_encoding":"utf8","stderr":""}
+{"schema":"yavo-test/v1","event":"case","path":"csv_input_test.yv","status":"pass","stage":"run","code":0,"signal":0,"duration_ms":336,"out_truncated":false,"err_truncated":false,"stdout_encoding":"utf8","stdout":"","stderr_encoding":"utf8","stderr":""}
+{"schema":"yavo-test/v1","event":"case","path":"lifetime_test.yv","status":"pass","stage":"run","code":0,"signal":0,"duration_ms":238,"out_truncated":false,"err_truncated":false,"stdout_encoding":"utf8","stdout":"","stderr_encoding":"utf8","stderr":""}
+{"schema":"yavo-test/v1","event":"summary","total":3,"passed":3,"failed":0}
+stdin-probe passed: io.readLineInto -> io.readAllLimited -> input.readBytes (Drop + explicit close) -> io.readAll
+cells.csv: OK
+chunks_test.yv: OK
+csv_input_test.yv: OK
+lifetime_test.yv: OK
+stdin_probe.yv: OK
+read-only fixtures unchanged
+docs example passed: abc猫😀 -> 10

@@ -1,10 +1,19 @@
 # Yavo：按需 API 索引
 
-先读 [agent-start.md](agent-start.md)，遇到缺失的类型、方法或规则再按下表取片段。完整 [cheatsheet.md](cheatsheet.md) 记录当前实现；[semantics.md](semantics.md) 和 [stdlib_contract.md](stdlib_contract.md) 给出安全规则与精确契约，后者也包含尚未实现的设计，不能仅凭契约认定 API 已实现。`yavo doc` 尚未实现，直接读取文件。
+先读 [agent-start.md](agent-start.md)。**查本版标准库的公开类型与函数**，看 [随包指南的 Embedded std API](../tools/release/AGENTS.md#embedded-std-api)。解压原生包后直接在根目录 `AGENTS.md` 搜索 `### std/模块名`，不需要联网或运行 `yavo doc`。以匹配编译器的版本为准，不要用开发版索引推断旧版可用性。
 
-行号对应 `f54b5fb` 的原始文档，均为闭区间；实验应冻结并核对源文件哈希。文档变化后先按章节标题重新定位，不沿用旧行号。
+- [流式输入](input-stream.md) 用 [std/input](../tools/release/AGENTS.md#stdinput) 的工厂，回环请求用 [std/http](../tools/release/AGENTS.md#stdhttp) 的类型化连接；不要从历史实验复制内部句柄写法。表单转义示例见随包指南第 6 节。
+- CSV 读取默认不解释表头。要校验当前已完成记录的列名，请调用 [`csv.validateHeader`](../tools/release/AGENTS.md#stdcsv)；见 [CSV 转 NDJSON](../examples/csv-to-ndjson/README.md#reuse-without-this-cli) 和 [双列分组](../examples/csv-group-count/README.md)。
+- [单次字面切分](../examples/strings-native-tests/README.md)：strings.splitOnce 返回两侧的输入借用视图，区分未匹配和空后缀。
+- 可恢复 UTF-8 转换是编译器内建，不在普通库签名清单；见[速查卡](cheatsheet.md)与[有界输入成本](input-stream.md#文本块的缓冲区)。
+- 普通库从嵌入的 Yavo 源码生成索引。编译器绑定（如 `std/io`）另见指南第 2 节；混合模块（如 `std/sync`）只生成源码部分。`pub` 不等于稳定，按 [0.6.x 兼容范围](v0.6.0-compatibility.md) 区分正式承诺与实验能力。
+- 仓库维护者：在源码根目录离线运行 `python3 -B tools/seed/agent_api_index.py --check`。修改库后先同步嵌入，再用 `--write` 更新指南的生成区，重新检查。使用离线参考和编译程序不需要 Python。
 
-| 主题键 | 先读当前写法 | 需要精确规则时 |
+## 语言规则和旧实验主题
+
+查 [安全语义](semantics.md)、[速查卡](cheatsheet.md) 和 [库设计契约](stdlib_contract.md) 时注意：后两者包括旧限制或尚未实现的设计。下表行号仅对应 `f54b5fb` 的实验快照，均为闭区间；当前源码按章节标题查找，不能用快照判断 API 是否存在。
+
+| 主题键 | 快照中的位置 | 需要精确规则时 |
 | --- | --- | --- |
 | `syntax` | cheatsheet.md 5–39：骨架、插值、返回、数值 | semantics.md 136–187：数值、比较与隐式操作 |
 | `types` | cheatsheet.md 40–133：结构体、枚举、接口、泛型 | semantics.md 27–85：Copy 与借用来源 |
@@ -23,11 +32,11 @@
 | `threads` | cheatsheet.md 410–444：scope/spawn、Mutex/Channel | semantics.md 94–115；stdlib_contract.md 112–141 |
 | `tools` | cheatsheet.md 445–460：check/build/fix/verify/allocations | stdlib_contract.md 142–148：查询输出契约 |
 | `diagnostics` | cheatsheet.md 461–494：常见错误和修法 | 报错对应的 `ownership/order/errors/threads` 主题 |
-| `unsupported` | cheatsheet.md 511–513：当前缺口 | 不按 Rust 方法名猜测；必要时构造最小程序 check |
+| `unsupported` | cheatsheet.md 511–513：当时的缺口 | 不按 Rust 方法名猜测；必要时构造最小程序 check |
 
 ## 查找纪律
 
 - 只取需要的主题；接口仍不明确时再扩大范围。实现用法和规则冲突时保留诊断并报告，不自行放宽所有权。
-- `Map.update` 仅支持不携带借用的 Copy 值；`sortBy/update` 的标准库回调可不逃逸借用，用户高阶函数没有同等支持；`Heap.by` 保存比较闭包，不能捕获借用。
+- `Map.update` 仅支持不携带借用的 Copy 值；可把只读捕获传给支持非逃逸回调的函数（如 `iter.firstWhere`），不要推及所有函数。`Heap.by` 保存比较闭包，不能捕获借用。
 - `for k, v in &m` 的键仍只读；`Set` 仅只读遍历；Arena 和 Deque 不可遍历。不要把容器接口互相类推。
 - 实验记录需要保存实际返回的原文字节、读取主题、次数和耗时；文档大小不等于模型输入 token。每组初始卡和按需检索必须采用预先固定的分页规则。

@@ -1,0 +1,61 @@
+use std/input
+
+fn rejectText(file: inout Input, limit: int, code: str, offset: int) {
+    let unexpected = input.read(&file, limit) catch e {
+        assert(e.code == code && e.offset == offset)
+        return
+    }
+    panic("expected text error")
+}
+
+fn rejectBytes(file: inout Input, limit: int, code: str, offset: int) {
+    let unexpected = input.readBytes(&file, limit) catch e {
+        assert(e.code == code && e.offset == offset)
+        return
+    }
+    panic("expected byte error")
+}
+
+// Return through try before reaching EOF, without an explicit close.
+fn stopEarly() -> () ! InputError {
+    var file = try input.open("cells.csv")
+    let first = try input.readBytes(&file, 1)
+    assert(first.len() == 1 && first[0] == 'a')
+    let unexpected = try input.read(&file, 4)
+    panic("mode switch succeeded")
+}
+
+fn invalidPath() {
+    let unexpected = input.open("cells.csv\0") catch e {
+        assert(e.code == "invalid-path" && e.offset == 0)
+        return
+    }
+    panic("embedded NUL was accepted")
+}
+
+fn main() {
+    invalidPath()
+    // More iterations than the runtime's simultaneous owned-file limit.
+    for i in 0..300 {
+        stopEarly() catch e {
+            assert(e.code == "mode" && e.offset == 1)
+            continue
+        }
+        panic("missing early return")
+    }
+    var file = input.open("cells.csv") catch _ { panic("open") }
+    rejectText(&file, 3, "invalid-limit", 0)
+    rejectText(&file, 65537, "invalid-limit", 0)
+    rejectBytes(&file, 0, "invalid-limit", 0)
+    rejectBytes(&file, 65537, "invalid-limit", 0)
+    let part = input.read(&file, 4) catch _ { panic("first read") }
+    let offset = part.len()
+    assert(offset == 1 || offset == 2)
+    rejectBytes(&file, 1, "mode", offset)
+    input.close(&file) catch _ { panic("close") }
+    input.close(&file) catch _ { panic("repeat close") }
+    rejectText(&file, 4, "closed", offset)
+    // Closing the stream cannot invalidate an already returned value.
+    let expected = "ab"
+    assert(part == expected[0..offset])
+}

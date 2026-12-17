@@ -1,0 +1,50 @@
+// Test-only adapter: CLI diagnostics intentionally carry no offsets.
+// Stream the complete validated prefix and then report the API error.
+use std/{fs, input, io, os}
+
+fn positional(path: str, limit: int) -> int {
+    var offset = 0
+    loop {
+        let part = fs.readTextChunk(path, offset, limit) catch e {
+            match e {
+                .Utf8(pos) => eprintln("utf8:${pos}")
+                _ => return 3
+            }
+            return 2
+        }
+        if part.len() == 0 { break }
+        io.writeAll(part) catch _ => return 4
+        offset += part.len()
+    }
+    return 0
+}
+
+fn streaming(path: str, limit: int) -> int {
+    var file = input.open(path) catch _ => return 3
+    loop {
+        let part = input.readBlock(&file, limit) catch e {
+            if e.code != "utf8" { return 3 }
+            let pos = e.offset
+            eprintln("utf8:${pos}")
+            return 2
+        }
+        if part.len() == 0 { break }
+        io.writeAll(part) catch _ => return 4
+    }
+    input.close(&file) catch _ => return 5
+    return 0
+}
+
+fn run() -> int {
+    let args = os.args()
+    if args.len() != 4 { return 1 }
+    let limit = args[3].parseInt() ?? return 1
+    if args[1] == "positional" { return positional(args[2], limit) }
+    if args[1] == "streaming" { return streaming(args[2], limit) }
+    return 1
+}
+
+fn main() {
+    let status = run()
+    if status != 0 { os.exit(status) }
+}

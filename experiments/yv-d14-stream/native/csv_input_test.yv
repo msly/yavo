@@ -1,0 +1,37 @@
+use std/csv
+
+fn withoutRefill() {
+    // A deliberately invalid path shows that a buffered poll cannot open.
+    var reader = csv.open("cells.csv\0", 18)
+    let ready = csv.nextBuffered(&reader) catch _ { panic("unexpected refill") }
+    assert(!ready)
+    csv.close(&reader) catch _ { panic("close unopened reader") }
+    let unexpected = csv.next(&reader) catch e {
+        assert(e.code == "closed" && e.offset == 0)
+        return
+    }
+    panic("closed reader resumed")
+}
+
+fn main() {
+    withoutRefill()
+    var reader = csv.open("cells.csv", 18)
+    let more = csv.next(&reader) catch _ { panic("unterminated final row") }
+    assert(more && reader.parser.start == 0 && reader.parser.end == 18)
+    assert(reader.parser.fields.len() == 4 && reader.parser.starts[3] == 18)
+    assert(csv.encodeRow(reader.parser.fields) == "ab😀,猫,\"a\"\"b\",\n")
+    for i in 0..2 {
+        let end = csv.next(&reader) catch _ { panic("expected clean EOF") }
+        assert(!end)
+    }
+
+    // The adapter's record cap is separate from the source's chunk cap.
+    var small = csv.open("cells.csv", 17)
+    let unexpected = csv.next(&small) catch e {
+        assert(e.code == "record-too-large" && e.offset == 17)
+        csv.close(&small) catch _ { panic("close after failure") }
+        csv.close(&small) catch _ { panic("repeat close") }
+        return
+    }
+    panic("expected record limit error")
+}

@@ -1,0 +1,91 @@
+// Only the public modules under test know about sockets. The control pipe
+// carries no host or URL; `get` receives the Python fixture's fresh port.
+use std/{http, httpframe, io, os}
+
+fn say(text: str) {
+    io.writeAll(text) catch _ { os.exit(3) }
+}
+
+fn report(code: str) {
+    say(code)
+    say("\n")
+}
+
+fn parse(response: bool) {
+    let head = io.readAll() catch _ { os.exit(4) }
+    let info = httpframe.parseHead(head, response, 1048576) catch e {
+        report(e.code)
+        return
+    }
+    say(format("ok ${info.status} ${info.length} ${info.target}\n"))
+}
+
+fn get(port: int, timeout: int) {
+    let reply = http.get(port, "/v1/info?field=a%20b&n=2", timeout) catch e {
+        if e.code == "InvalidUtf8" {
+            say(format("InvalidUtf8 ${e.offset}\n"))
+            return
+        }
+        report(e.code)
+        return
+    }
+    say(format("ok ${reply.status} ${reply.body.len()}\n"))
+    say(reply.body)
+}
+
+fn serve(listener: HttpListener, timeout: int) {
+    var req = http.accept(listener, timeout) catch e {
+        report(e.code)
+        return
+    }
+    http.respond(&req, 200, "{\"message\":\"月🌙\"}", 5000) catch e {
+        report(e.code)
+        return
+    }
+    say(format("ok ${req.target}\n"))
+}
+
+// The listener lives only between the listen/close commands. No integer
+// sentinel is used. This is the original Python peer's protocol.
+fn service() {
+    var listener = http.listen() catch e { panic(e.code) }
+    let number = http.port(listener) catch e { panic(e.code) }
+    say(format("${number}\n"))
+    var line = String{}
+    while io.readLineInto(&line) catch _ { os.exit(5) } {
+        let w = line.fields()
+        if w[0] == "accept" {
+            serve(listener, w[1].parseInt() ?? 0)
+        } else if w[0] == "close" {
+            http.closeListener(&listener) catch e { panic(e.code) }
+            say("closed\n")
+            return
+        } else {
+            panic("unexpected service command")
+        }
+    }
+    panic("control EOF before close")
+}
+
+fn main() {
+    let args = os.args()
+    if args.len() == 2 {
+        assert(args[1] == "request" || args[1] == "response")
+        parse(args[1] == "response")
+        return
+    }
+    say("ready\n")
+    var command = String{}
+    while io.readLineInto(&command) catch _ { os.exit(5) } {
+        let w = command.fields()
+        if w[0] == "quit" {
+            return
+        } else if w[0] == "get" {
+            get(w[1].parseInt() ?? 0, w[2].parseInt() ?? 0)
+        } else if w[0] == "listen" {
+            service()
+        } else {
+            panic("unexpected command")
+        }
+    }
+}

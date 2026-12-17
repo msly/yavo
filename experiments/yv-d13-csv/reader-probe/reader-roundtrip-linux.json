@@ -1,0 +1,782 @@
+{
+  "scope": "Real csv.open/next with public csv.writeRow; true at most once per record, checked repeat EOF and failed reader terminal state; native D12 local-source Yavo generated C.",
+  "source": "496076f99087f458745107cfadaa84a127f99c3f2f724abf6b019d82f2ec87d7",
+  "binary": "523bec24030372b459dc22c5c9f36c79fe95ee7f8090b946af2ef92658dfdd26",
+  "passed": 129,
+  "results": [
+    {
+      "name": "empty",
+      "exit": 0,
+      "stderr": "",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "missing",
+      "exit": 1,
+      "stderr": "read:0",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "fifo",
+      "exit": 1,
+      "stderr": "read:0",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "symlink",
+      "exit": 1,
+      "stderr": "read:0",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "initial-bom",
+      "exit": 1,
+      "stderr": "bom:0",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "quoted-bom",
+      "exit": 0,
+      "stderr": "",
+      "stdout": "be4fccb045869c7ad387b9081a44cfd495b37efc020da4b44542de0d980c747f"
+    },
+    {
+      "name": "late-bom",
+      "exit": 0,
+      "stderr": "",
+      "stdout": "b3888a2fb3ca101b88fc4b01c8764191fff8b0edf9272705641aef718430ab45"
+    },
+    {
+      "name": "rows",
+      "exit": 0,
+      "stderr": "",
+      "stdout": "d437c126de92a92722235cb67cdb0513aae5be4858a7fa6320b2f1df715fb573"
+    },
+    {
+      "name": "nul",
+      "exit": 0,
+      "stderr": "",
+      "stdout": "3a100994c4e38751871e6e8eef9adad2b20177fdeaf650daacdcd74f4c9421e3"
+    },
+    {
+      "name": "invalid-first",
+      "exit": 1,
+      "stderr": "utf8:0",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "invalid-in-chunk",
+      "exit": 1,
+      "stderr": "utf8:7",
+      "stdout": "87428fc522803d31065e7bce3cf03fe475096631e5e07bbd7a0fde60c4cf25c7"
+    },
+    {
+      "name": "invalid-next",
+      "exit": 1,
+      "stderr": "utf8:65536",
+      "stdout": "2c8eeab304207a5e5d0648f0c548c9335c0bf3ca1763757281dcfe7419f245e9"
+    },
+    {
+      "name": "invalid-pending",
+      "exit": 1,
+      "stderr": "utf8:65535",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "invalid-after-chunk",
+      "exit": 1,
+      "stderr": "utf8:131093",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "exact-cap",
+      "exit": 0,
+      "stderr": "",
+      "stdout": "d88a053e018f3729a957c24ba410124f6eeebf657b6cd77d93890dada862257e"
+    },
+    {
+      "name": "over-cap",
+      "exit": 1,
+      "stderr": "record-too-large:262148",
+      "stdout": "09834d488008f5f1ef589a2d7cedc52425bee9dd23b2212e4c1d673c5cbb54e4"
+    },
+    {
+      "name": "exact-cap-utf8",
+      "exit": 0,
+      "stderr": "",
+      "stdout": "a57cfd2f963ea3fcd9e51de6fe447b23c777d9c358dc0adf1a3ef55b2c850518"
+    },
+    {
+      "name": "over-cap-utf8",
+      "exit": 1,
+      "stderr": "record-too-large:262144",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "bare-cr-offset",
+      "exit": 1,
+      "stderr": "utf8:65536",
+      "stdout": "73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac"
+    },
+    {
+      "name": "bare-cr",
+      "exit": 1,
+      "stderr": "bare-cr:65535",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "bare-cr-at-eof",
+      "exit": 1,
+      "stderr": "bare-cr:65535",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "bare-quote",
+      "exit": 1,
+      "stderr": "quote:65535",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "after-quote",
+      "exit": 1,
+      "stderr": "after-quote:65536",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "unclosed",
+      "exit": 1,
+      "stderr": "unclosed-quote:65536",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "too-many",
+      "exit": 1,
+      "stderr": "too-many-fields:65535",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "lf--6",
+      "exit": 0,
+      "stderr": "",
+      "stdout": "fbdc64b1ef79a91d0bcbf24e60ea9c10c454df1d50a27bf55ea40de6909e7463"
+    },
+    {
+      "name": "crlf--6",
+      "exit": 0,
+      "stderr": "",
+      "stdout": "fbdc64b1ef79a91d0bcbf24e60ea9c10c454df1d50a27bf55ea40de6909e7463"
+    },
+    {
+      "name": "comma--6",
+      "exit": 0,
+      "stderr": "",
+      "stdout": "6b9e9798b9e813cc18d5ba96d386a8229fcc742164f1ce56577252f94f54ee14"
+    },
+    {
+      "name": "utf8-4--6",
+      "exit": 0,
+      "stderr": "",
+      "stdout": "8c91c3160d4219f500506577b2cb218f8216a9560bf226b134b02107e8086b07"
+    },
+    {
+      "name": "utf8-3--6",
+      "exit": 0,
+      "stderr": "",
+      "stdout": "9cdc49ba54264914856bf7ee390abc16bd06e50b5e44483fb9905cdb29daec4d"
+    },
+    {
+      "name": "doubled--6",
+      "exit": 0,
+      "stderr": "",
+      "stdout": "78f0962c7f23925b3a8d29f471e2ff3885541573e61e28264f5cdc3d8e2fa85c"
+    },
+    {
+      "name": "quoted_crlf--6",
+      "exit": 0,
+      "stderr": "",
+      "stdout": "5329a64031a474202ec590b489701ff3c01bc8ea6f72cd5fb4f5a15c7054cf2a"
+    },
+    {
+      "name": "bare_cr--6",
+      "exit": 0,
+      "stderr": "",
+      "stdout": "de1a487071c32778a56cc18f3d0ec49156d8dbec92541c64390c2354dc483fe2"
+    },
+    {
+      "name": "lf--5",
+      "exit": 0,
+      "stderr": "",
+      "stdout": "1e8d9dfb2cfb4a67dc4539fbc0b613ec24321530b116ba99f1bc3f118e3fc6fe"
+    },
+    {
+      "name": "crlf--5",
+      "exit": 0,
+      "stderr": "",
+      "stdout": "1e8d9dfb2cfb4a67dc4539fbc0b613ec24321530b116ba99f1bc3f118e3fc6fe"
+    },
+    {
+      "name": "comma--5",
+      "exit": 0,
+      "stderr": "",
+      "stdout": "0e166c5d30013281d647f85b51166e95affa1c4336edf92cda65283669f2a52d"
+    },
+    {
+      "name": "utf8-4--5",
+      "exit": 0,
+      "stderr": "",
+      "stdout": "b3eaec31ac29b55885508d966cc34dabe85183d6b9ac43cb21a5eb5d36422385"
+    },
+    {
+      "name": "utf8-3--5",
+      "exit": 0,
+      "stderr": "",
+      "stdout": "0dc163cf70f0a00cce96b06a6b6dc1eb5d2812011ca520346f1877d8589bea59"
+    },
+    {
+      "name": "doubled--5",
+      "exit": 0,
+      "stderr": "",
+      "stdout": "6236f52f3e5293825a434b3b70bc41fc8b6e20db77434c9f3422047982653951"
+    },
+    {
+      "name": "quoted_crlf--5",
+      "exit": 0,
+      "stderr": "",
+      "stdout": "cde2aa9642a0f73072ac3313d157d37e27087f94c3d8a557955896baf5589e3a"
+    },
+    {
+      "name": "bare_cr--5",
+      "exit": 0,
+      "stderr": "",
+      "stdout": "a0596bb66d4cdea675ff1be2e59e2537fcd1ce7e199ea60d8f0ee2731fe05737"
+    },
+    {
+      "name": "lf--4",
+      "exit": 0,
+      "stderr": "",
+      "stdout": "5eb2021e4787f87a5bf69bd1be957c1d97e3cdbcdbe51f409790258042b40b57"
+    },
+    {
+      "name": "crlf--4",
+      "exit": 0,
+      "stderr": "",
+      "stdout": "5eb2021e4787f87a5bf69bd1be957c1d97e3cdbcdbe51f409790258042b40b57"
+    },
+    {
+      "name": "comma--4",
+      "exit": 0,
+      "stderr": "",
+      "stdout": "ee491441ef79933109e6b853797b955cbd92591fc4a4fe0fab4230229466e3cf"
+    },
+    {
+      "name": "utf8-4--4",
+      "exit": 0,
+      "stderr": "",
+      "stdout": "b03c3b9b64fee8a6e5b32b0a3dc70bbeb5092a4e487a39d633af1e6cedda06d9"
+    },
+    {
+      "name": "utf8-3--4",
+      "exit": 0,
+      "stderr": "",
+      "stdout": "f995e34d39e9d61e2fcefa8c16bf0b2df52b9cd111084d6c8f84ff1a8a7343ce"
+    },
+    {
+      "name": "doubled--4",
+      "exit": 0,
+      "stderr": "",
+      "stdout": "dc88b9bfae9707dc6bdb32d99a074ddde7ec7224519fa4f7b20c737bbfc25f2c"
+    },
+    {
+      "name": "quoted_crlf--4",
+      "exit": 0,
+      "stderr": "",
+      "stdout": "6df0e77839505423773e00088450a060b8d0ee8f6e22d1b25a5b348764d031de"
+    },
+    {
+      "name": "bare_cr--4",
+      "exit": 0,
+      "stderr": "",
+      "stdout": "335a3c6fe6fc5c4f20d8c8e35d2b2c3f7e6702a7d588a31510633a17c9e712ae"
+    },
+    {
+      "name": "lf--3",
+      "exit": 0,
+      "stderr": "",
+      "stdout": "78196dd48617bafa06ee587693f30f19d47da325bcffa5078bb87a1526386527"
+    },
+    {
+      "name": "crlf--3",
+      "exit": 0,
+      "stderr": "",
+      "stdout": "78196dd48617bafa06ee587693f30f19d47da325bcffa5078bb87a1526386527"
+    },
+    {
+      "name": "comma--3",
+      "exit": 0,
+      "stderr": "",
+      "stdout": "387ccda42218a8826fa171a2ad06983d340feb3b6ecd174ecaddb67dcd5eb335"
+    },
+    {
+      "name": "utf8-4--3",
+      "exit": 0,
+      "stderr": "",
+      "stdout": "8afd8e85bba1a6712349f31d3e732dcad64014e774f249d6f25bb9ca1c455e8b"
+    },
+    {
+      "name": "utf8-3--3",
+      "exit": 0,
+      "stderr": "",
+      "stdout": "440e04398abc33355a5d40a1a4c9bd63717a1980de5a38db715c382db4b34cf4"
+    },
+    {
+      "name": "doubled--3",
+      "exit": 0,
+      "stderr": "",
+      "stdout": "0a4b461604a9621706934388997c5cf1431e7f221e103114a5fdafd128d40334"
+    },
+    {
+      "name": "quoted_crlf--3",
+      "exit": 0,
+      "stderr": "",
+      "stdout": "74bb69df90d62ab8fc85156287040dee093132a06969338efe2ffb3530b442e7"
+    },
+    {
+      "name": "bare_cr--3",
+      "exit": 0,
+      "stderr": "",
+      "stdout": "80c4167b90d805ccdee49be9592441f2c52b58a35a90ee8f42c3ab5ecd75fcc1"
+    },
+    {
+      "name": "lf--2",
+      "exit": 0,
+      "stderr": "",
+      "stdout": "cae0eeb912035706e4e837073635666f177004d37c1caef60acdf9bc959caa12"
+    },
+    {
+      "name": "crlf--2",
+      "exit": 0,
+      "stderr": "",
+      "stdout": "cae0eeb912035706e4e837073635666f177004d37c1caef60acdf9bc959caa12"
+    },
+    {
+      "name": "comma--2",
+      "exit": 0,
+      "stderr": "",
+      "stdout": "7b814e98d1deedeaab382e43769fc4b56e2fae1aae6b706c74f4f8f79b94d305"
+    },
+    {
+      "name": "utf8-4--2",
+      "exit": 0,
+      "stderr": "",
+      "stdout": "70b89ece6a45edc7ce3db78f25b2bb080724c66578ce86f4e6154abcacf77c18"
+    },
+    {
+      "name": "utf8-3--2",
+      "exit": 0,
+      "stderr": "",
+      "stdout": "e13c5ed1a8b343ec2628752c813ca24abfb73e5c2653eb0b30b06a3ffba7249f"
+    },
+    {
+      "name": "doubled--2",
+      "exit": 0,
+      "stderr": "",
+      "stdout": "59fee9e92648a0940fd4fe46095c43625d5dc0457d112a064bee7af10265fa0d"
+    },
+    {
+      "name": "quoted_crlf--2",
+      "exit": 0,
+      "stderr": "",
+      "stdout": "f5489e60443fe77178f8f94a88ffe46724af25ee2d85fd447c9f71a5cf345161"
+    },
+    {
+      "name": "bare_cr--2",
+      "exit": 0,
+      "stderr": "",
+      "stdout": "3910ec2d1cc83e675aef0a73086b63e57a81a523ff049c1f75f2eb5086082e55"
+    },
+    {
+      "name": "lf--1",
+      "exit": 0,
+      "stderr": "",
+      "stdout": "54c47af2067981b6b59de5aaabe69c3d01a8e38e158428e95b25bc1046bf5083"
+    },
+    {
+      "name": "crlf--1",
+      "exit": 0,
+      "stderr": "",
+      "stdout": "54c47af2067981b6b59de5aaabe69c3d01a8e38e158428e95b25bc1046bf5083"
+    },
+    {
+      "name": "comma--1",
+      "exit": 0,
+      "stderr": "",
+      "stdout": "35d42efb8375314ccb10b50ab3716edbce161d070a2b916d4a4b04d18a84c5df"
+    },
+    {
+      "name": "utf8-4--1",
+      "exit": 0,
+      "stderr": "",
+      "stdout": "79543f9d2dce84059d328a8c0dee0ea51078c0515e061ad479ebf1810cba5c20"
+    },
+    {
+      "name": "utf8-3--1",
+      "exit": 0,
+      "stderr": "",
+      "stdout": "93644a37769a959b6a245716507da992d8e0324bbd04a32104a31b66018465be"
+    },
+    {
+      "name": "doubled--1",
+      "exit": 0,
+      "stderr": "",
+      "stdout": "6a9c2f865cbe3af29ee0aecc796de6a82f32e8aae87054527b34063f7363de5b"
+    },
+    {
+      "name": "quoted_crlf--1",
+      "exit": 0,
+      "stderr": "",
+      "stdout": "58da6f171989fe62e3e299589e307789d85d2324cd9fc80dcc8e662f33b1ca90"
+    },
+    {
+      "name": "bare_cr--1",
+      "exit": 0,
+      "stderr": "",
+      "stdout": "1792de4517bb5e07b9311dbc62c2f00811eeef8bc981b63e0ca406fab8214689"
+    },
+    {
+      "name": "lf-0",
+      "exit": 0,
+      "stderr": "",
+      "stdout": "1b2dcdb878c818a70b303e359ddf8d7bb6c5444269f54dcfe10a9e4eb54eda67"
+    },
+    {
+      "name": "crlf-0",
+      "exit": 0,
+      "stderr": "",
+      "stdout": "1b2dcdb878c818a70b303e359ddf8d7bb6c5444269f54dcfe10a9e4eb54eda67"
+    },
+    {
+      "name": "comma-0",
+      "exit": 0,
+      "stderr": "",
+      "stdout": "36d3814a251ece4ee8b406bdb97113716f2d989932ed898195877f860f820b73"
+    },
+    {
+      "name": "utf8-4-0",
+      "exit": 0,
+      "stderr": "",
+      "stdout": "9ac744265baee3e73d662635dc02dec28084976c7de70c52ebf83efe81320471"
+    },
+    {
+      "name": "utf8-3-0",
+      "exit": 0,
+      "stderr": "",
+      "stdout": "fd447baee89144f521a2b44609f18b531689505cab54bf65704a7b01f86ddf65"
+    },
+    {
+      "name": "doubled-0",
+      "exit": 0,
+      "stderr": "",
+      "stdout": "0d7d160eb71934ca1c9d4891f5b77bbf2001ddfb4e78166517cee454028465f7"
+    },
+    {
+      "name": "quoted_crlf-0",
+      "exit": 0,
+      "stderr": "",
+      "stdout": "f7b99d62270acdba3058e377525a402a9a35c5180a9fcf6189cabfb6b5881cd9"
+    },
+    {
+      "name": "bare_cr-0",
+      "exit": 0,
+      "stderr": "",
+      "stdout": "1010a29817dd1e728bb51771af79fcd84d258cb8f191387b35ca62e89ac98ba7"
+    },
+    {
+      "name": "lf-1",
+      "exit": 0,
+      "stderr": "",
+      "stdout": "cb5861deb5190a6f15e078137d7668c29b505a932c2f9dfe82b7ebb310148d73"
+    },
+    {
+      "name": "crlf-1",
+      "exit": 0,
+      "stderr": "",
+      "stdout": "cb5861deb5190a6f15e078137d7668c29b505a932c2f9dfe82b7ebb310148d73"
+    },
+    {
+      "name": "comma-1",
+      "exit": 0,
+      "stderr": "",
+      "stdout": "8f6548d345044e41bff381d861319e5cb5ff52234da5c0c5cbf38f43f20faa88"
+    },
+    {
+      "name": "utf8-4-1",
+      "exit": 0,
+      "stderr": "",
+      "stdout": "ec37fe978040ff1e9a5b780a4316998f772c1ee4b40cd73a5d0767299e608671"
+    },
+    {
+      "name": "utf8-3-1",
+      "exit": 0,
+      "stderr": "",
+      "stdout": "c9c0e7b38e5bc7ccb496ac5cedcfcd5f9044cfa6de1d08286a8a9f09e939e9ac"
+    },
+    {
+      "name": "doubled-1",
+      "exit": 0,
+      "stderr": "",
+      "stdout": "5855949d351d003cd64bd9b348fa97381f803627260aac1dd001731293bc55e7"
+    },
+    {
+      "name": "quoted_crlf-1",
+      "exit": 0,
+      "stderr": "",
+      "stdout": "53e97c2866a336e8ea949f1c09f803df56350668430f3b001bfa90b263016e6a"
+    },
+    {
+      "name": "bare_cr-1",
+      "exit": 0,
+      "stderr": "",
+      "stdout": "e259450f1d43ff2f919475e395f3fdfecdceaf2389a5b272f03c888a0a9a93b2"
+    },
+    {
+      "name": "lf-2",
+      "exit": 0,
+      "stderr": "",
+      "stdout": "ddd293712bd3b4429660762bbf6658f25211a0bdebb67190c339ced0ec50d011"
+    },
+    {
+      "name": "crlf-2",
+      "exit": 0,
+      "stderr": "",
+      "stdout": "ddd293712bd3b4429660762bbf6658f25211a0bdebb67190c339ced0ec50d011"
+    },
+    {
+      "name": "comma-2",
+      "exit": 0,
+      "stderr": "",
+      "stdout": "cbf928db1651855a35ddcb189cc14dcc4bbc58ecb16d0badc88eeb056d0f9200"
+    },
+    {
+      "name": "utf8-4-2",
+      "exit": 0,
+      "stderr": "",
+      "stdout": "8d6d9086fc9d384f1e56a59386b9a3feb229666786e1276950114e92e2428388"
+    },
+    {
+      "name": "utf8-3-2",
+      "exit": 0,
+      "stderr": "",
+      "stdout": "31b02ade3b34210c8fc0db7e89312e13908c2f63bcb0dcc82b124ee209800b25"
+    },
+    {
+      "name": "doubled-2",
+      "exit": 0,
+      "stderr": "",
+      "stdout": "184f59c3636a2b1faf7a8046883edc27fb90f2f3792ec84065e10d24006764fb"
+    },
+    {
+      "name": "quoted_crlf-2",
+      "exit": 0,
+      "stderr": "",
+      "stdout": "2f8d0df5e52a3709020ddd7af88829b27ca39d2f5248f2e1644a517367a62e03"
+    },
+    {
+      "name": "bare_cr-2",
+      "exit": 0,
+      "stderr": "",
+      "stdout": "90d2be967a8421191bbacf8e9d9ae5d13a01844a2b414069de5f4cc655319413"
+    },
+    {
+      "name": "lf-3",
+      "exit": 0,
+      "stderr": "",
+      "stdout": "a79c93d30da05c034472de0d9f9c8cb6e73278cdc0087b2febc646c0528a7e58"
+    },
+    {
+      "name": "crlf-3",
+      "exit": 0,
+      "stderr": "",
+      "stdout": "a79c93d30da05c034472de0d9f9c8cb6e73278cdc0087b2febc646c0528a7e58"
+    },
+    {
+      "name": "comma-3",
+      "exit": 0,
+      "stderr": "",
+      "stdout": "031d2fb878e875672f7bf45f0564dd4b990cad442d74ff203dbb40b1ac63cafc"
+    },
+    {
+      "name": "utf8-4-3",
+      "exit": 0,
+      "stderr": "",
+      "stdout": "bbe2d6ebf6cb32163f382ae87870a1552069c87ba202dded31ef192cb46e0fe5"
+    },
+    {
+      "name": "utf8-3-3",
+      "exit": 0,
+      "stderr": "",
+      "stdout": "e1e191e56377cacc7e5e0b939815d663583fcfa554e960c13750308692a5b2d7"
+    },
+    {
+      "name": "doubled-3",
+      "exit": 0,
+      "stderr": "",
+      "stdout": "e210c34b6447341ecbe4b8100ae8ec7572e41f5d4e26ddc129048a01216dd51f"
+    },
+    {
+      "name": "quoted_crlf-3",
+      "exit": 0,
+      "stderr": "",
+      "stdout": "b07b642c8c99da836f92d777f6c23657a39d8e9bdeff5c197d9f99a1f66da8da"
+    },
+    {
+      "name": "bare_cr-3",
+      "exit": 0,
+      "stderr": "",
+      "stdout": "d9fee386d22e4e3b68bb601977b869e3df672a200d3dcd71cc9e2d38fb6d4615"
+    },
+    {
+      "name": "lf-4",
+      "exit": 0,
+      "stderr": "",
+      "stdout": "0b10e3e30c7dcea41814148792af28e193b2767c5cbef81b446322ade2826c49"
+    },
+    {
+      "name": "crlf-4",
+      "exit": 0,
+      "stderr": "",
+      "stdout": "0b10e3e30c7dcea41814148792af28e193b2767c5cbef81b446322ade2826c49"
+    },
+    {
+      "name": "comma-4",
+      "exit": 0,
+      "stderr": "",
+      "stdout": "55658c9c16bf2ec37504f4362a8914ca3658f37019bd8788ba38722a86fe68f9"
+    },
+    {
+      "name": "utf8-4-4",
+      "exit": 0,
+      "stderr": "",
+      "stdout": "3548a281fa05a5628b9f1bc774c0428a51bc624259daf3ca08737c54e62ded6b"
+    },
+    {
+      "name": "utf8-3-4",
+      "exit": 0,
+      "stderr": "",
+      "stdout": "df81bdfb9c51383ce09a4e3fc67d4eaa4abb659c33c1c3ddce2c325ea34a637b"
+    },
+    {
+      "name": "doubled-4",
+      "exit": 0,
+      "stderr": "",
+      "stdout": "035646ebe5b1603e7f9fa5d573f0294e1a03396d9ea9f1b1c0788262798f6cd8"
+    },
+    {
+      "name": "quoted_crlf-4",
+      "exit": 0,
+      "stderr": "",
+      "stdout": "6490ec05169904aa0417fa759681952f94aac3a71a3163f6e6f41072cc1b69fb"
+    },
+    {
+      "name": "bare_cr-4",
+      "exit": 0,
+      "stderr": "",
+      "stdout": "36a3f22c7624822a1ab2e9d29c553ac71ed519957797a0ff01e6d0280649c9e2"
+    },
+    {
+      "name": "lf-5",
+      "exit": 0,
+      "stderr": "",
+      "stdout": "5673e7e23bbcc1c63401a54303bb141728d84a8c121d88e4e4d2fad3ebeaa24c"
+    },
+    {
+      "name": "crlf-5",
+      "exit": 0,
+      "stderr": "",
+      "stdout": "5673e7e23bbcc1c63401a54303bb141728d84a8c121d88e4e4d2fad3ebeaa24c"
+    },
+    {
+      "name": "comma-5",
+      "exit": 0,
+      "stderr": "",
+      "stdout": "6082c6f36111b03636f5379cdf0a46a909276431b7c46440d926e920766491d5"
+    },
+    {
+      "name": "utf8-4-5",
+      "exit": 0,
+      "stderr": "",
+      "stdout": "5ea805f48e3962fda542ba552a23a7ab4049eea49961577a31a572c13c8c5b98"
+    },
+    {
+      "name": "utf8-3-5",
+      "exit": 0,
+      "stderr": "",
+      "stdout": "431e68d76a2b22c98cbf609ebff3e85c00b23bb60a9c1e419c533fbbc1f2e2de"
+    },
+    {
+      "name": "doubled-5",
+      "exit": 0,
+      "stderr": "",
+      "stdout": "d6d77ee807f6d84ea287832b85f275e3af9820cb4ca94e67ae70b896582f3eb6"
+    },
+    {
+      "name": "quoted_crlf-5",
+      "exit": 0,
+      "stderr": "",
+      "stdout": "f661e7a89f1b6ecd9018dc4693b10555603717e2d43421a1c49cc8716f140afa"
+    },
+    {
+      "name": "bare_cr-5",
+      "exit": 0,
+      "stderr": "",
+      "stdout": "9ef9a9c0d8bf24ba46ced1f4bc50055e5f11de3a7f108367a090c6ed583882c1"
+    },
+    {
+      "name": "lf-6",
+      "exit": 0,
+      "stderr": "",
+      "stdout": "744870ad062fd4382b8406df4899cab0aa6a95af2db057be24f3aeefd335709f"
+    },
+    {
+      "name": "crlf-6",
+      "exit": 0,
+      "stderr": "",
+      "stdout": "744870ad062fd4382b8406df4899cab0aa6a95af2db057be24f3aeefd335709f"
+    },
+    {
+      "name": "comma-6",
+      "exit": 0,
+      "stderr": "",
+      "stdout": "bf81fa58452f1a615bd107367b5f5d9461992004a992fe7562657f0445e1f893"
+    },
+    {
+      "name": "utf8-4-6",
+      "exit": 0,
+      "stderr": "",
+      "stdout": "c1e5608df6388b210f4ad3a75869ab01ce0ff9ae8ffcbf678a435c8912295320"
+    },
+    {
+      "name": "utf8-3-6",
+      "exit": 0,
+      "stderr": "",
+      "stdout": "33e4fa82e5a41730aef0b472246e311efdd4d67ffd27208d8f7895f03b30e7ca"
+    },
+    {
+      "name": "doubled-6",
+      "exit": 0,
+      "stderr": "",
+      "stdout": "02a66232e9a792f22003c6b0eb2e698ed9c6ced3832e8070dd1c6caf8d79db15"
+    },
+    {
+      "name": "quoted_crlf-6",
+      "exit": 0,
+      "stderr": "",
+      "stdout": "08041442bb0bcbb621a5cbcd92c25e4d7e22ed7f9f6ae329e3223a061429e562"
+    },
+    {
+      "name": "bare_cr-6",
+      "exit": 0,
+      "stderr": "",
+      "stdout": "fe0f7b5a25f6366c693342b0b8228631f84d469d32927a875a73efe5f02875aa"
+    }
+  ]
+}

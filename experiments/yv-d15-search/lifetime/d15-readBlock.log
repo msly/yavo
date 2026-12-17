@@ -1,0 +1,18 @@
+method=readBlock
+f2d44cbcd5da3210b17fa925fad80faf2f4f496eece27ea1c8c61b6ff6c1eb66
+sink E0402 8 use of a moved value
+thread U0001 8 passing a mutable borrow to a thread is not supported
+vector U0001 6 this vector contains a value with no clone operation
+nested E0010 8 unknown struct method
+optional U0001 5 method is outside the selfhost subset (`clone`)
+alias E0102 10 an earlier call argument has exclusive access to this value
+borrow E0401 4 cannot move out of a read-only parameter; clone it
+move E0402 6 use of a moved value
+clone E0010 4 unknown struct method
+{"binary": "input_test-san", "nofile": 12, "held": 300, "released": 300, "peak_at_barrier": 7, "after_each_release": 3, "workers": 4, "pending_utf8_moves": 1200, "repeat_close": 300, "exit": 0}
+{"binary": "failures-san", "mode": "malformed", "nofile": 12, "cases_per_path": 300, "paths": 2, "exit": 0}
+{"binary": "wrapped-san", "mode": "block", "nofile": 12, "cases_per_path": 300, "paths": 2, "exit": 0}
+{"schema":"yavo-test/v1","event":"case","path":"input_test.yv","status":"pass","stage":"run","code":0,"signal":0,"duration_ms":341,"out_truncated":false,"err_truncated":false,"stdout_encoding":"utf8","stdout":"","stderr_encoding":"utf8","stderr":""}
+{"schema":"yavo-test/v1","event":"summary","total":1,"passed":1,"failed":0}
+{"binary": "input_test-release", "nofile": 12, "held": 300, "released": 300, "peak_at_barrier": 7, "after_each_release": 3, "workers": 4, "pending_utf8_moves": 1200, "repeat_close": 300, "exit": 0}
+{"binary": "failures-release", "mode": "malformed", "nofile": 12, "cases_per_path": 300, "paths": 2, "exit": 0}

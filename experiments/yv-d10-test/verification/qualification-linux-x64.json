@@ -1,0 +1,67 @@
+{
+  "commit": "ec5455810cffec9fa72c62605301389203616117",
+  "platform": "Linux x86_64",
+  "cleanup": {
+    "before_bytes": 4913143808,
+    "after_bytes": 9474011136,
+    "net_released_bytes": 4560867328,
+    "unchanged_old_receipts": 8
+  },
+  "guard_free_bytes": 3000000000,
+  "start_utc": "2026-12-17T06:14:00.376441+00:00",
+  "end_utc": "2026-12-17T06:30:15.129055+00:00",
+  "lowest_sampled_free_bytes": 4198854656,
+  "last_sampled_free_bytes": 4245360640,
+  "core": {
+    "passed": 88,
+    "total": 88,
+    "checks_passed": 14,
+    "achieved": "self-hosted-fixed-point",
+    "reference_mode": "frozen-fixtures"
+  },
+  "full": {
+    "bootstrap": {
+      "validation_tier": "full-fixtures",
+      "reference_mode": "frozen-fixtures",
+      "receipt_sha256": "cfec606e99a153e684364d451926e60855bd93409162f1a691ee5a38c0b08fa5",
+      "case_ids_sha256": "bccb6dbde1f75c095a51e4ea8ed08d0ea466ae0b1fc791fade601009eb754aa3",
+      "cases_passed": 2241,
+      "cases_total": 2241,
+      "checks_passed": 14,
+      "full_fixtures_verification_sha256": "b0cee0ba5c98e630dc0bf399b655c7e59052f669bf34117314762304dde08fa2"
+    },
+    "steps": {
+      "semantics": 0,
+      "semantic-replay": 0,
+      "applications": 0,
+      "application-replay": 0
+    },
+    "application_ids": [
+      "atomic-ledger",
+      "csv-check",
+      "dep-index",
+      "sliding-median",
+      "test-summary",
+      "text-diff",
+      "unit-conversion"
+    ]
+  },
+  "receipts_sha256": {
+    "core": "13eada88c326f35552eca7288a4494007cfffb522f48419f6a31ccd138daf97a",
+    "full": "e7b3232251beab02a6e7ec8a2aa41a58d51dddab28e33e620d4fbc2270ef0a76",
+    "applications": "595752d612ff9924e7e25b55d34e45f331ef1886453674d7d9741723a0dcbfa5",
+    "mount_samples": "0640d4eddf953759c4f063103db0af72826bcb6dd37e31e5c67567a9bb7e920e"
+  },
+  "absolute_compiler_empty_PATH": {
+    "passed": 2,
+    "failed": 0,
+    "fixtures": [
+      "fs_test.yv",
+      "json_test.yv"
+    ]
+  },
+  "reproduce": {
+    "core": "python3 -B selfhost/bootstrap.py --tier core --baseline 243c31404bf52c2b08936e2e148ac08d70f2837c --zig \"$ZIG\" --output \"$NEW_CORE\"",
+    "full": "python3 -B selfhost/bootstrap.py --tier full --zig \"$ZIG\" --output \"$NEW_FULL\""
+  }
+}

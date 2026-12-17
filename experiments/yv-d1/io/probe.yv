@@ -1,0 +1,28 @@
+use std/io
+
+struct ReaderState { line: String }
+
+fn next(line: inout String) -> bool ! io.Error {
+    return try io.readLineInto(&line)
+}
+
+fn main() {
+    var state = ReaderState{line: "previous".toString()}
+    loop {
+        let has = next(&state.line) catch e {
+            assert(state.line.len() == 0)
+            match e {
+                .Utf8(offset) => println("utf8:${offset}")
+                .Io(_) => println("io")
+            }
+            return
+        }
+        if !has { break }
+        let view = state.line[0..state.line.len()]
+        println("[${view}]")
+    }
+    assert(state.line.len() == 0)
+    let end = io.readLineInto(&state.line) catch _ { panic("read at end") }
+    assert(!end && state.line.len() == 0)
+    println("eof")
+}

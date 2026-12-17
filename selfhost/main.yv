@@ -12,6 +12,11 @@ use fix_imports
 use alloc_cli
 use allocations
 use std_source
+use fmt_cli
+use test_options
+use test_discover
+use test_report
+use test_command
 
 // Command-line entry. The input is fully lexed, parsed, checked and lowered
 // before the output file is created; any diagnostic stops the process first.
@@ -63,9 +68,32 @@ fn moduleKey(ts: Vec[Token], item: ModuleImport) -> String {
     return key
 }
 
+// Test workers may open only regular files directly in the inherited cwd.
+// No intermediate component can be a link. Each chunk open rejects final
+// links/reparse points atomically, including replacements after discovery.
+// The ordinary commands keep their existing input and import rules.
+fn sourceText(path: str, testBuild: bool) -> String ! String {
+    if !testBuild {
+        let text = fs.readText(path) catch _ { return err("cannot read input".toString()) }
+        return ok(text)
+    }
+    if !path.startsWith("./") || !test_discover.validName(path[2..path.len()]) {
+        return err("expected a test source directly in the current directory".toString())
+    }
+    var source = String{}
+    loop {
+        let chunk = fs.readTextChunk(path, source.len(), 65536) catch problem {
+            return err(format("cannot read regular test source '${path}' (no links): ${problem}"))
+        }
+        if chunk.len() == 0 { break }
+        source.push(chunk)
+    }
+    return ok(source)
+}
+
 // Loads the entry file and every module it reaches, breadth first. File index
 // k is the k-th distinct module path; a cycle or self-import reuses its index.
-fn loadProgram(source: str, path: str, jsonMode: bool, capture: bool, repair: bool) -> LoadedProgram ! Diagnostic {
+fn loadProgram(source: str, path: str, jsonMode: bool, capture: bool, repair: bool, testBuild: bool) -> LoadedProgram ! Diagnostic {
     var tokens: Vec[Token] = []
     let root = try lexer.lexIntoMode(source, path, &tokens, jsonMode || capture)
     tokens[root].jsonMode = jsonMode
@@ -95,11 +123,14 @@ fn loadProgram(source: str, path: str, jsonMode: bool, capture: bool, repair: bo
                 // Inspect only the module entry itself. Missing paths retain the
                 // read error below; directories/FIFOs and parent paths keep their
                 // existing behavior rather than being mistaken for symlinks.
-                let symbolic = fs.isSymlink(paths[file]) catch _ => false
-                if symbolic {
-                    lexer.fail(tokens, sites[file], "U0001", "symbolic-link module aliases are not supported")
+                if !testBuild {
+                    let symbolic = fs.isSymlink(paths[file]) catch _ => false
+                    if symbolic {
+                        lexer.fail(tokens, sites[file], "U0001", "symbolic-link module aliases are not supported")
+                    }
                 }
-                text = fs.readText(paths[file]) catch _ {
+                text = sourceText(paths[file], testBuild) catch message {
+                    if testBuild { lexer.fail(tokens, sites[file], "E0010", message) }
                     lexer.fail(tokens, sites[file], "E0010", support.join3("cannot load module '", keys[file], "'"))
                     os.exit(1)
                 }
@@ -134,7 +165,11 @@ fn loadProgram(source: str, path: str, jsonMode: bool, capture: bool, repair: bo
         if capture || repair { fix_imports.checkDuplicates(tokens, state.files[file].firstToken) }
         var j = 0
         while j < state.files[file].importCount {
-            let key = moduleKey(tokens, state.imports[start + j])
+            let item = state.imports[start + j]
+            if testBuild && !item.standard && item.prefixCount != 0 {
+                lexer.fail(tokens, item.alias, "U0001", "test modules must be in the current directory")
+            }
+            let key = moduleKey(tokens, item)
             var found = fileIndex.getCopy(key) ?? -1
             if found < 0 {
                 found = keys.len()
@@ -155,8 +190,8 @@ fn loadProgram(source: str, path: str, jsonMode: bool, capture: bool, repair: bo
     return ok(LoadedProgram{program: parser.finishParse(&state), tokens: tokens, paths: paths, keys: keys})
 }
 
-fn compile(source: str, path: str, jsonMode: bool) -> Compilation ! Diagnostic {
-    var loaded = try loadProgram(source, path, jsonMode, false, false)
+fn compile(source: str, path: str, jsonMode: bool, discardC: bool, testBuild: bool) -> Compilation ! Diagnostic {
+    var loaded = try loadProgram(source, path, jsonMode, false, false, testBuild)
     var advice = String{}
     var sources: Vec[String] = []
     for file, key in loaded.keys {
@@ -165,7 +200,7 @@ fn compile(source: str, path: str, jsonMode: bool) -> Compilation ! Diagnostic {
     if jsonMode && sources.len() == 1 && loaded.program.imports.len() == 0 && os.args()[1] == "check" {
         advice = fix.advice(source, path)
     }
-    return ok(Compilation{generated: codegen.generate(loaded.program, loaded.tokens, path),
+    return ok(Compilation{generated: codegen.generate(loaded.program, loaded.tokens, path, discardC),
         sources: sources, identities: lexer.sourceIdentities(loaded.tokens), advice: advice})
 }
 
@@ -177,7 +212,7 @@ fn allocationCommand(args: []str) -> int {
         return 2
     }
     let path = alloc_cli.displayPath(options.path)
-    let loaded = loadProgram(source, options.path, options.jsonMode, true, false) catch problem {
+    let loaded = loadProgram(source, options.path, options.jsonMode, true, false, false) catch problem {
         rootDiagnostic(options.jsonMode, path, source, problem)
         return 1
     }
@@ -191,7 +226,7 @@ fn allocationCommand(args: []str) -> int {
  // path is used solely for locations and never opened here.
 fn repairWorker(file: str, path: str) -> int {
     let source = fs.readText(file) catch _ { return 4 }
-    let loaded = loadProgram(source, path, true, false, true) catch problem {
+    let loaded = loadProgram(source, path, true, false, true, false) catch problem {
         rootDiagnostic(true, path, source, problem)
         return 1
     }
@@ -208,6 +243,7 @@ fn command(args: []str) -> int {
     let name = args[1]
     if name == "__fix-check" && args.len() == 4 { return repairWorker(args[2], args[3]) }
     if name == "allocations" { return allocationCommand(args) }
+    if name == "fmt" { return fmt_cli.run(args) }
     if name == "fix" { return fix.run(args) }
     if name == "help" || name == "-h" || name == "--help" || name == "--version" || name == "-V" {
         if args.len() != 2 {
@@ -248,22 +284,40 @@ fn command(args: []str) -> int {
         }
         return verify.execute(options)
     }
-    if args[1] == "build" || args[1] == "run" {
+    if name == "test" {
+        if args.len() == 3 && (args[2] == "-h" || args[2] == "--help") {
+            test_options.help()
+            return 0
+        }
+        let options = test_options.parse(args) catch message {
+            let machine = test_options.wantsJson(args)
+            if !test_report.selectionError(message, machine) { return 1 }
+            if !machine { eprintln(support.join2("usage: ", test_options.usage())) }
+            return 2
+        }
+        return test_command.execute(options)
+    }
+    let testBuild = name == "__test-build"
+    if testBuild && (args.len() != 5 || args[3] != "-o" || !args[2].startsWith("./")) {
+        eprintln("invalid test build arguments")
+        return 2
+    }
+    if name == "build" || name == "run" || testBuild {
         let options = driver.parse(args) catch problem {
             eprintln(problem.message)
             usage()
             return problem.status
         }
-        let source = fs.readText(options.input) catch _ {
-            eprintln("cannot read input")
+        let source = sourceText(options.input, testBuild) catch message {
+            eprintln(message)
             return 3
         }
-        let compiled = compile(source, options.input, options.jsonMode) catch diagnostic {
+        let compiled = compile(source, options.input, options.jsonMode, false, testBuild) catch diagnostic {
             rootDiagnostic(options.jsonMode, options.input, source, diagnostic)
             return 1
         }
         if options.jsonMode { support.successJson(compiled.identities) }
-        return driver.execute(options, compiled.generated, compiled.sources, args)
+        return driver.execute(options, compiled.generated, compiled.sources, args, testBuild)
     }
     if args.len() < 3 {
         usage()
@@ -321,7 +375,7 @@ fn command(args: []str) -> int {
         eprintln("cannot read input")
         return 3
     }
-    let compiled = compile(source, args[input], jsonMode) catch diagnostic {
+    let compiled = compile(source, args[input], jsonMode, checkMode && output < 0, false) catch diagnostic {
         rootDiagnostic(jsonMode, args[input], source, diagnostic)
         return 1
     }

@@ -1,0 +1,36 @@
+interface Read { fn read(self) -> int }
+struct Number: Read {
+    n: int
+    fn read(self) -> int { return self.n }
+}
+struct Holder { item: Box[Read] }
+struct Point: Eq {
+    n: int
+    fn eq(self, other: &Point) -> bool { return self.n == other.n }
+}
+struct Key: Ord {
+    n: int
+    label: String
+    fn cmp(self, other: &Key) -> Ordering {
+        if self.n < other.n { return .Less }
+        if self.n > other.n { return .Greater }
+        return .Equal
+    }
+}
+fn same[T: Eq](a: T, b: T) -> bool { return a == b }
+fn less[T: Ord](a: T, b: T) -> bool { return a < b }
+fn main() {
+    let a = Holder{item: Box(Number{n: 7})}
+    let b = Holder{item: Box(Number{n: 8})}
+    println(a.item.read() == b.item.read())
+    println(a.item.read() != b.item.read())
+    let p = Point{n: 7}
+    println(same(p, Point{n: a.item.read()}))
+    let x = Key{n: 7, label: "left".toString()}
+    let y = Key{n: 7, label: "right".toString()}
+    println(same(x, y))
+    println(less(x, y))
+    println(x.label != y.label)
+    println(x.label == "left")
+    println(true != false)
+}

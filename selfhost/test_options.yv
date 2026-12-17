@@ -1,0 +1,63 @@
+use std/args
+
+pub struct TestOptions {
+    json: bool = false
+    timeoutMs: int = 5000
+    files: Vec[String] = []
+}
+
+pub fn usage() -> str of static {
+    return "yavo test [--json] [--timeout-ms MS] [--] [FILE.yv...]"
+}
+
+pub fn help() {
+    let line = usage()
+    println("usage: ${line}")
+    println("Run trusted Yavo programs (fn main) in the current project directory, not a sandbox.")
+    println("Default: all *_test.yv here, non-recursive. Explicit names replace discovery.")
+    println("Use -- before names starting with '-'. No symlinks or subdirectory imports.")
+    println("Cases run in UTF-8 filename order. Zero exit passes. --json writes NDJSON.")
+    println("Per case: build 120000 ms; run 5000 ms by default (--timeout-ms 1..3600000).")
+    println("Exit: 0 all passed, 1 failure or timeout, 2 bad arguments or empty/invalid selection.")
+}
+
+// Consult only flags, never filenames after --, to report malformed requests.
+pub fn wantsJson(argv: []str) -> bool {
+    for i in 2..argv.len() {
+        if argv[i] == "--" { break }
+        if argv[i] == "--json" { return true }
+    }
+    return false
+}
+
+pub fn parse(argv: []str) -> TestOptions ! String {
+    var opts = TestOptions{}
+    var timeout = 0
+    var i = 2
+    while args.hasOption(argv, i) {
+        if argv[i] == "--json" {
+            if opts.json { return err("duplicate --json".toString()) }
+            opts.json = true
+            i += 1
+        } else if argv[i] == "--timeout-ms" {
+            if timeout != 0 { return err("duplicate --timeout-ms".toString()) }
+            if !args.takeInt(argv, &i, &timeout, 1, 3600000) {
+                return err("--timeout-ms needs an integer between 1 and 3600000".toString())
+            }
+            opts.timeoutMs = timeout
+        } else {
+            return err(format("unknown option: ${argv[i]}"))
+        }
+    }
+    let first = args.afterOptions(argv, i)
+    if first != i && first == argv.len() {
+        return err("expected at least one file after --".toString())
+    }
+    for j in first..argv.len() {
+        if first == i && argv[j].startsWith("-") {
+            return err("put flags before filenames; use -- before dash-prefixed names".toString())
+        }
+        opts.files.push(argv[j].toString())
+    }
+    return ok(opts)
+}

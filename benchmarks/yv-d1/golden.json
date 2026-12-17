@@ -1,0 +1,188 @@
+{
+  "empty": {
+    "args": [
+      "-"
+    ],
+    "exit": 0,
+    "stdout": "DEBUG=0 INFO=0 WARN=0 ERROR=0 malformed=0\n",
+    "stderr": "",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "crlf": {
+    "args": [
+      "-"
+    ],
+    "exit": 0,
+    "stdout": "DEBUG=0 INFO=1 WARN=1 ERROR=1 malformed=2\n",
+    "stderr": "",
+    "bytes": 41,
+    "sha256": "95aa30153f4983abfedbf1d3c5c3037d4c8b5be054d11a007fb251982d4e8b60"
+  },
+  "unterminated": {
+    "args": [
+      "-"
+    ],
+    "exit": 0,
+    "stdout": "DEBUG=1 INFO=0 WARN=0 ERROR=1 malformed=0\n",
+    "stderr": "",
+    "bytes": 21,
+    "sha256": "753f2ffc913adab5c1bd3ecc5adb0ee030e0d5577e6e76cdae574d5226bd4b34"
+  },
+  "bare-cr": {
+    "args": [
+      "-"
+    ],
+    "exit": 0,
+    "stdout": "DEBUG=0 INFO=1 WARN=0 ERROR=0 malformed=0\n",
+    "stderr": "",
+    "bytes": 6,
+    "sha256": "1cc1f91d46c16d2b1c36a7add86265eb1a0c4096231e0230f59732068548999a"
+  },
+  "blanks": {
+    "args": [
+      "-"
+    ],
+    "exit": 0,
+    "stdout": "DEBUG=0 INFO=0 WARN=0 ERROR=0 malformed=3\n",
+    "stderr": "",
+    "bytes": 4,
+    "sha256": "51879f96b1064973ec78256aaa777424b1f529b71f29862c10616598a0eeb259"
+  },
+  "grammar": {
+    "args": [
+      "-"
+    ],
+    "exit": 0,
+    "stdout": "DEBUG=1 INFO=1 WARN=1 ERROR=1 malformed=6\n",
+    "stderr": "",
+    "bytes": 87,
+    "sha256": "7c2907393c2960068feec96e418fa7d62dfc0bd6208677cd48086d1b3fdca15f"
+  },
+  "boundary": {
+    "args": [
+      "-"
+    ],
+    "exit": 0,
+    "stdout": "DEBUG=0 INFO=1 WARN=1 ERROR=0 malformed=0\n",
+    "stderr": "",
+    "bytes": 65540,
+    "sha256": "689bac9982650552064a82fe4c13669142de315735dbaad643ac972e519b1437"
+  },
+  "long": {
+    "args": [
+      "-"
+    ],
+    "exit": 0,
+    "stdout": "DEBUG=1 INFO=0 WARN=0 ERROR=1 malformed=1\n",
+    "stderr": "",
+    "bytes": 2097182,
+    "sha256": "63527f361bf3dac3e558cfcca948f41db09d0bcbbaefa3a71d0b003a3589743d"
+  },
+  "invalid": {
+    "args": [
+      "-"
+    ],
+    "exit": 1,
+    "stdout": "",
+    "stderr": "error: read\n",
+    "bytes": 18,
+    "sha256": "350a45b287c4ee210ac036b8f95fc103241a30fcb4d3c119e1cd326146771b8b"
+  },
+  "truncated": {
+    "args": [
+      "-"
+    ],
+    "exit": 1,
+    "stdout": "",
+    "stderr": "error: read\n",
+    "bytes": 20,
+    "sha256": "b737cad925b1fa004f85508b2a7974c1670da0927841a59f375777a995d94bd3"
+  },
+  "io-directory": {
+    "args": [
+      "-"
+    ],
+    "exit": 1,
+    "stdout": "",
+    "stderr": "error: read\n"
+  },
+  "no-args": {
+    "args": [],
+    "exit": 2,
+    "stdout": "",
+    "stderr": "usage: log-stats -\n",
+    "input": "invalid"
+  },
+  "unknown": {
+    "args": [
+      "--other"
+    ],
+    "exit": 2,
+    "stdout": "",
+    "stderr": "usage: log-stats -\n",
+    "input": "invalid"
+  },
+  "extra": {
+    "args": [
+      "-",
+      "extra"
+    ],
+    "exit": 2,
+    "stdout": "",
+    "stderr": "usage: log-stats -\n",
+    "input": "invalid"
+  },
+  "help": {
+    "args": [
+      "--help"
+    ],
+    "exit": 0,
+    "stdout": "usage: log-stats -\n",
+    "stderr": "",
+    "input": "invalid"
+  },
+  "strict-ok": {
+    "args": [
+      "--strict",
+      "-"
+    ],
+    "exit": 0,
+    "stdout": "DEBUG=0 INFO=1 WARN=0 ERROR=1 malformed=0\n",
+    "stderr": "",
+    "bytes": 19,
+    "sha256": "255df9ca423698cfeccece2bbf3450552e57d36f73fda493cdb80c77c0564ec2"
+  },
+  "strict-bad": {
+    "args": [
+      "--strict",
+      "-"
+    ],
+    "exit": 3,
+    "stdout": "DEBUG=1 INFO=1 WARN=0 ERROR=0 malformed=1\n",
+    "stderr": "",
+    "bytes": 22,
+    "sha256": "a2b13baab4b4f792644087d98bbf9ce49c739dacc361699c386fe3de483b70e7"
+  },
+  "strict-invalid": {
+    "args": [
+      "--strict",
+      "-"
+    ],
+    "exit": 1,
+    "stdout": "",
+    "stderr": "error: read\n",
+    "bytes": 11,
+    "sha256": "63aee2b3ad3d357050749b5761cef8660ab8d6f5766e4613ece3d75976c12e93"
+  },
+  "large": {
+    "args": [
+      "-"
+    ],
+    "exit": 0,
+    "stdout": "DEBUG=196608 INFO=262145 WARN=131073 ERROR=262144 malformed=196608\n",
+    "stderr": "",
+    "bytes": 46792759,
+    "sha256": "0078c590d8f781f68a7194d2b589f4c3e9e49d9000cb323202eeb27de0a35da0"
+  }
+}

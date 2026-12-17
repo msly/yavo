@@ -1,0 +1,151 @@
+// UTF-8 components, not whole URLs. Split a path on '/' before decoding
+// its segments. No normalization, implicit second decoding or network I/O.
+pub struct UrlError {
+    offset: int
+    code: String
+}
+
+pub struct QueryPair {
+    key: String
+    value: String
+}
+
+fn safe(c: byte, form: bool) -> bool {
+    if c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9' { return true }
+    if c == '-' || c == '.' || c == '_' { return true }
+    if form { return c == '*' }
+    return c == '~'
+}
+
+// Append only whole ASCII runs. Encode each byte of a multibyte scalar
+// separately; no slice is ever taken inside that scalar.
+fn append(out: inout String, text: str, form: bool) {
+    var start = 0
+    for i in 0..text.len() {
+        let c = text[i]
+        if safe(c, form) { continue }
+        if start < i { out.push(text[start..i]) }
+        if form && c == ' ' {
+            out.push("+")
+        } else {
+            let hi = int(c) / 16
+            let lo = int(c) % 16
+            out.push("%")
+            out.push("0123456789ABCDEF"[hi..hi + 1])
+            out.push("0123456789ABCDEF"[lo..lo + 1])
+        }
+        start = i + 1
+    }
+    if start < text.len() { out.push(text[start..text.len()]) }
+}
+
+// Keep only RFC 3986 unreserved bytes. In particular, '/' becomes %2F,
+// space becomes %20 and '+' becomes %2B.
+pub fn encodePathSegment(text: str) -> String {
+    var out = String{}
+    append(&out, text, false)
+    return out
+}
+
+// application/x-www-form-urlencoded: keep ASCII letters, digits, *-._;
+// space becomes '+', a literal '+' becomes %2B. Do not fold line endings.
+pub fn encodeFormComponent(text: str) -> String {
+    var out = String{}
+    append(&out, text, true)
+    return out
+}
+
+fn hexDigit(c: byte) -> int {
+    if c >= '0' && c <= '9' { return int(c) - int('0') }
+    if c >= 'A' && c <= 'F' { return int(c) - int('A') + 10 }
+    if c >= 'a' && c <= 'f' { return int(c) - int('a') + 10 }
+    return -1
+}
+
+fn badEscape(offset: int) -> UrlError {
+    return UrlError{offset: offset, code: "invalid-escape".toString()}
+}
+
+// Only on UTF-8 failure: translate the start of the invalid sequence
+// back into serialized bytes, without allocating a parallel offsets map.
+// All escapes in this component are already known to be complete.
+fn sourceOffset(text: str, decoded: int) -> int {
+    var i = 0
+    for n in 0..decoded {
+        if text[i] == '%' { i += 3 } else { i += 1 }
+    }
+    return i
+}
+
+// Within each component validate %HH syntax first, then decoded UTF-8.
+// Offsets are zero-based: the '%' of an invalid escape or the source
+// byte that produced the first byte of an invalid UTF-8 sequence.
+fn decode(text: str, form: bool, base: int) -> String ! UrlError {
+    var bytes: Vec[byte] = []
+    bytes.reserve(text.len())
+    var i = 0
+    while i < text.len() {
+        let c = text[i]
+        if c == '%' {
+            if text.len() - i < 3 { return err(badEscape(base + i)) }
+            let hi = hexDigit(text[i + 1])
+            let lo = hexDigit(text[i + 2])
+            if hi < 0 || lo < 0 { return err(badEscape(base + i)) }
+            bytes.push(byte(hi * 16 + lo))
+            i += 3
+        } else {
+            if form && c == '+' { bytes.push(' ') } else { bytes.push(c) }
+            i += 1
+        }
+    }
+    let result = String.fromUtf8(bytes) catch e {
+        return err(UrlError{offset: base + sourceOffset(text, e.offset), code: "utf8".toString()})
+    }
+    return result
+}
+
+// Raw '+' is literal, unlike a form component. Accept either hex case.
+pub fn decodePathSegment(text: str) -> String ! UrlError {
+    return decode(text, false, 0)
+}
+
+pub fn decodeFormComponent(text: str) -> String ! UrlError {
+    return decode(text, true, 0)
+}
+
+// Pass the raw query without a leading '?'. Split on '&' and the first
+// '=' BEFORE decoding. Ignore empty fields, retain empty keys/values and
+// duplicate keys in wire order. A bare key has value "". Error offsets
+// refer to the entire supplied query, visiting each key before its value.
+pub fn parseQuery(text: str) -> Vec[QueryPair] ! UrlError {
+    var pairs: Vec[QueryPair] = []
+    var start = 0
+    while start < text.len() {
+        let rest = text[start..text.len()]
+        let length = rest.find("&") ?? rest.len()
+        if length > 0 {
+            let field = rest[0..length]
+            let cut = field.find("=") ?? length
+            var valueStart = cut
+            if cut < length { valueStart += 1 }
+            let key = try decode(field[0..cut], true, start)
+            let value = try decode(field[valueStart..length], true, start + valueStart)
+            pairs.push(QueryPair{key: key, value: value})
+        }
+        if length == rest.len() { break }
+        start += length + 1
+    }
+    return pairs
+}
+
+// No leading '?'. Every pair has an explicit '='; no sorting or grouping.
+pub fn encodeQuery(pairs: []QueryPair) -> String {
+    var out = String{}
+    for i in 0..pairs.len() {
+        if i != 0 { out.push("&") }
+        append(&out, pairs[i].key, true)
+        out.push("=")
+        append(&out, pairs[i].value, true)
+    }
+    return out
+}

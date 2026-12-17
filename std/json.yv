@@ -1,0 +1,365 @@
+// String and value parsing share the original error type. Offsets count
+// bytes from the start of the input. EOF is input.len().
+pub struct JsonStringError {
+    offset: int
+    code: String
+}
+
+fn failure(offset: int, code: str) -> JsonStringError {
+    return JsonStringError{offset: offset, code: code.toString()}
+}
+
+// Escape only quote, backslash and U+0000..U+001F. Push whole UTF-8 runs;
+// the slice boundaries are ASCII bytes or the two ends of the input.
+pub fn appendString(out: inout String, text: str) {
+    out.push("\"")
+    var start = 0
+    var i = 0
+    while i < text.len() {
+        let c = text[i]
+        if c == '"' || c == '\\' || c < 32 {
+            if start < i { out.push(text[start..i]) }
+            if c == '"' {
+                out.push("\\\"")
+            } else if c == '\\' {
+                out.push("\\\\")
+            } else if c == 8 {
+                out.push("\\b")
+            } else if c == 9 {
+                out.push("\\t")
+            } else if c == 10 {
+                out.push("\\n")
+            } else if c == 12 {
+                out.push("\\f")
+            } else if c == 13 {
+                out.push("\\r")
+            } else {
+                let hi = int(c) / 16
+                let lo = int(c) % 16
+                out.push("\\u00")
+                out.push("0123456789abcdef"[hi..hi + 1])
+                out.push("0123456789abcdef"[lo..lo + 1])
+            }
+            start = i + 1
+        }
+        i += 1
+    }
+    if start < text.len() { out.push(text[start..text.len()]) }
+    out.push("\"")
+}
+
+pub fn encodeString(text: str) -> String {
+    var out = String{}
+    appendString(&out, text)
+    return out
+}
+
+// start is the byte after 'u'. Fail on the first missing or non-hex digit.
+fn codeUnit(token: str, start: int) -> int ! JsonStringError {
+    var i = start
+    var n = 0
+    while i - start < 4 {
+        if i >= token.len() { return err(failure(i, "hex")) }
+        let c = token[i]
+        n = n * 16
+        if c >= '0' && c <= '9' {
+            n += int(c) - int('0')
+        } else if c >= 'A' && c <= 'F' {
+            n += int(c) - int('A') + 10
+        } else if c >= 'a' && c <= 'f' {
+            n += int(c) - int('a') + 10
+        } else { return err(failure(i, "hex")) }
+        i += 1
+    }
+    return n
+}
+
+// Only non-surrogate Unicode scalars reach this function.
+fn appendScalar(out: inout Vec[byte], scalar: int) {
+    if scalar <= 127 {
+        out.push(byte(scalar))
+        return
+    }
+    if scalar <= 2047 {
+        out.push(byte(192 + scalar / 64))
+    } else {
+        if scalar <= 65535 {
+            out.push(byte(224 + scalar / 4096))
+        } else {
+            out.push(byte(240 + scalar / 262144))
+            out.push(byte(128 + (scalar / 4096) % 64))
+        }
+        out.push(byte(128 + (scalar / 64) % 64))
+    }
+    out.push(byte(128 + scalar % 64))
+}
+
+// The same scanner validates values and decodes strings. start points
+// at a checked opening quote; validation alone does not copy the text.
+// "\u" uses UTF-16 code units. Report an unpaired surrogate at its backslash.
+// Set escaped when the scan encounters a backslash. This lets key selection
+// borrow plain UTF-8 directly, without searching each validated key again.
+fn scanString(token: str, start: int, decode: bool, out: inout Vec[byte],
+              escaped: inout bool) -> int ! JsonStringError {
+    var i = start + 1
+    while i < token.len() {
+        let c = token[i]
+        if c == '"' { return i + 1 }
+        if c < 32 { return err(failure(i, "control")) }
+        if c != '\\' {
+            if decode { out.push(c) }
+            i += 1
+            continue
+        }
+        escaped = true
+        let slash = i
+        i += 1
+        if i >= token.len() { return err(failure(i, "escape")) }
+        let esc = token[i]
+        i += 1
+        if esc == '"' || esc == '\\' || esc == '/' {
+            if decode { out.push(esc) }
+        } else if esc == 'b' {
+            if decode { out.push(8) }
+        } else if esc == 'f' {
+            if decode { out.push(12) }
+        } else if esc == 'n' {
+            if decode { out.push(10) }
+        } else if esc == 'r' {
+            if decode { out.push(13) }
+        } else if esc == 't' {
+            if decode { out.push(9) }
+        } else if esc == 'u' {
+            let unit = try codeUnit(token, i)
+            i += 4
+            if unit >= 55296 && unit <= 56319 {
+                if token.len() - i < 2 || token[i] != '\\' || token[i + 1] != 'u' {
+                    return err(failure(slash, "surrogate"))
+                }
+                let low = try codeUnit(token, i + 2)
+                if low < 56320 || low > 57343 { return err(failure(slash, "surrogate")) }
+                i += 6
+                if decode { appendScalar(&out, 65536 + (unit - 55296) * 1024 + (low - 56320)) }
+            } else if unit >= 56320 && unit <= 57343 {
+                return err(failure(slash, "surrogate"))
+            } else {
+                if decode { appendScalar(&out, unit) }
+            }
+        } else {
+            return err(failure(i - 1, "escape"))
+        }
+    }
+    return err(failure(i, "closing-quote"))
+}
+
+// Exactly one quoted token. No surrounding whitespace or trailing data.
+pub fn decodeString(token: str) -> String ! JsonStringError {
+    if token.len() == 0 || token[0] != '"' { return err(failure(0, "opening-quote")) }
+    var out: Vec[byte] = []
+    var escaped = false
+    let end = try scanString(token, 0, true, &out, &escaped)
+    if end != token.len() { return err(failure(end, "trailing")) }
+    let decoded = String.fromUtf8(out) catch _ {
+        panic("invalid UTF-8 emitted by JSON string decoder")
+    }
+    return decoded
+}
+
+// For byte sources, validate UTF-8 before parsing the string grammar.
+// On invalid input the offset identifies the start of the bad sequence.
+pub fn decodeStringBytes(bytes: sink Vec[byte]) -> String ! JsonStringError {
+    let token = String.fromUtf8(bytes) catch e {
+        return err(failure(e.offset, "utf8"))
+    }
+    return try decodeString(token)
+}
+
+// Half-open byte offsets into the same, unchanged input. A missing field
+// has start == end == -1; every present span is a complete nonempty token.
+pub struct JsonSpan {
+    start: int
+    end: int
+}
+
+fn skipSpace(text: str, start: int) -> int {
+    var i = start
+    while i < text.len() {
+        let c = text[i]
+        if c != ' ' && c != 9 && c != 10 && c != 13 { break }
+        i += 1
+    }
+    return i
+}
+
+fn literalEnd(text: str, start: int, literal: str) -> int ! JsonStringError {
+    var i = start
+    for k in 0..literal.len() {
+        let c = literal[k]
+        if i == text.len() || text[i] != c { return err(failure(i, "literal")) }
+        i += 1
+    }
+    return i
+}
+
+fn digit(c: byte) -> bool { return c >= '0' && c <= '9' }
+
+// Keep the JSON spelling; parsing into a machine number would lose range
+// and precision. Each dot or exponent marker requires at least one digit.
+fn numberEnd(text: str, start: int) -> int ! JsonStringError {
+    var i = start
+    if text[i] == '-' { i += 1 }
+    if i == text.len() || !digit(text[i]) { return err(failure(i, "number")) }
+    if text[i] == '0' {
+        i += 1
+        if i < text.len() && digit(text[i]) { return err(failure(i, "leading-zero")) }
+    } else {
+        while i < text.len() && digit(text[i]) { i += 1 }
+    }
+    if i < text.len() && text[i] == '.' {
+        i += 1
+        if i == text.len() || !digit(text[i]) { return err(failure(i, "fraction")) }
+        while i < text.len() && digit(text[i]) { i += 1 }
+    }
+    if i < text.len() && (text[i] == 'e' || text[i] == 'E') {
+        i += 1
+        if i < text.len() && (text[i] == '+' || text[i] == '-') { i += 1 }
+        if i == text.len() || !digit(text[i]) { return err(failure(i, "exponent")) }
+        while i < text.len() && digit(text[i]) { i += 1 }
+    }
+    return i
+}
+
+// Key matching reports policy status; only the parser owns source offsets
+// and constructs errors. A successful selection never carries an error payload.
+enum KeyMatch { Missing, Selected, Duplicate }
+
+fn selectKey(key: str, value: JsonSpan, strict: bool,
+             fields: []String, selected: inout Vec[JsonSpan]) -> KeyMatch {
+    var status: KeyMatch = .Missing
+    for i in 0..fields.len() {
+        if key.len() == fields[i].len() && key == fields[i] {
+            // Slots start at -1, so even an explicit null counts as present.
+            if strict && selected[i].start >= 0 { return .Duplicate }
+            selected[i] = value
+            status = .Selected
+        }
+    }
+    return status
+}
+
+// start is already past whitespace. Only root-object keys are compared;
+// all other values are still fully validated. Recursion is bounded before
+// entering a container, independent of how many siblings it contains.
+fn valueEnd(text: str, start: int, depth: int, limit: int, strict: bool,
+            fields: []String, selected: inout Vec[JsonSpan]) -> int ! JsonStringError {
+    if start == text.len() { return err(failure(start, "value")) }
+    let c = text[start]
+    if c == 'n' { return try literalEnd(text, start, "null") }
+    if c == 't' { return try literalEnd(text, start, "true") }
+    if c == 'f' { return try literalEnd(text, start, "false") }
+    if c == '-' || digit(c) { return try numberEnd(text, start) }
+    var discard: Vec[byte] = []
+    var escaped = false
+    if c == '"' { return try scanString(text, start, false, &discard, &escaped) }
+    if c != '{' && c != '[' { return err(failure(start, "value")) }
+    if depth == limit { return err(failure(start, "depth")) }
+    let object = c == '{'
+    var close = ']'
+    if object { close = '}' }
+    var i = skipSpace(text, start + 1)
+    if i < text.len() && text[i] == close { return i + 1 }
+    loop {
+        let keyStart = i
+        var keyEnd = i
+        if object {
+            if i == text.len() || text[i] != '"' { return err(failure(i, "key")) }
+            escaped = false
+            keyEnd = try scanString(text, i, false, &discard, &escaped)
+            i = skipSpace(text, keyEnd)
+            if i == text.len() || text[i] != ':' { return err(failure(i, "colon")) }
+            i = skipSpace(text, i + 1)
+        }
+        let end = try valueEnd(text, i, depth + 1, limit, false, fields, &selected)
+        if object && depth == 0 && (strict || fields.len() != 0) {
+            let span = JsonSpan{start: i, end: end}
+            var matched: KeyMatch = .Missing
+            if escaped {
+                // The identical token was validated above in full-source
+                // coordinates. Only escaped keys need materialization.
+                let decoded = try decodeString(text[keyStart..keyEnd])
+                matched = selectKey(decoded, span, strict, fields, &selected)
+            } else {
+                matched = selectKey(text[keyStart + 1..keyEnd - 1], span, strict, fields, &selected)
+            }
+            if strict {
+                match matched {
+                    .Missing => { return err(failure(keyStart, "unknown-key")) }
+                    .Duplicate => { return err(failure(keyStart, "duplicate-key")) }
+                    .Selected => {}
+                }
+            }
+        }
+        i = skipSpace(text, end)
+        if i < text.len() && text[i] == close { return i + 1 }
+        if i == text.len() || text[i] != ',' { return err(failure(i, "separator")) }
+        i = skipSpace(text, i + 1)
+    }
+}
+
+fn document(text: str, maxDepth: int, objectOnly: bool, strict: bool,
+            fields: []String, selected: inout Vec[JsonSpan]) -> JsonSpan ! JsonStringError {
+    if maxDepth < 0 || maxDepth > 128 { return err(failure(0, "depth-limit")) }
+    let start = skipSpace(text, 0)
+    if objectOnly && (start == text.len() || text[start] != '{') {
+        return err(failure(start, "object"))
+    }
+    // Reset all slots, including those missing from this input. The field
+    // count may change between calls; shrinking must not leave stale spans.
+    while selected.len() > fields.len() { let _ = selected.pop() }
+    selected.reserve(fields.len())
+    for i in 0..selected.len() { selected[i] = JsonSpan{start: -1, end: -1} }
+    while selected.len() < fields.len() { selected.push(JsonSpan{start: -1, end: -1}) }
+    let end = try valueEnd(text, start, 0, maxDepth, strict, fields, &selected)
+    let tail = skipSpace(text, end)
+    if tail != text.len() { return err(failure(tail, "trailing")) }
+    return JsonSpan{start: start, end: end}
+}
+
+// Parse exactly one JSON value, allowing only JSON whitespace around it.
+// maxDepth is 0..128 inclusive. Root objects/arrays count as depth 1;
+// scalars do not increase the depth. No tree or numeric conversion.
+pub fn parseValue(text: str, maxDepth: int) -> JsonSpan ! JsonStringError {
+    let fields: Vec[String] = []
+    var selected: Vec[JsonSpan] = []
+    return try document(text, maxDepth, false, false, fields, &selected)
+}
+
+// Require a complete object. Return raw value spans in the requested order.
+// Compare decoded names exactly; the last occurrence of each name wins.
+// Strings include their quotes; use decodeString to obtain their text.
+pub fn selectObject(text: str, fields: []String, maxDepth: int) -> Vec[JsonSpan] ! JsonStringError {
+    var selected: Vec[JsonSpan] = []
+    try selectObjectInto(text, fields, maxDepth, &selected)
+    return selected
+}
+
+// Like selectObject, but every decoded root key must be listed and occur
+// at most once. Missing fields still get (-1, -1). After validating each
+// value, report unknown-key or duplicate-key at its key's opening quote.
+// Nested values follow parseValue; the field list applies only at the root.
+pub fn selectObjectStrict(text: str, fields: []String, maxDepth: int) -> Vec[JsonSpan] ! JsonStringError {
+    var selected: Vec[JsonSpan] = []
+    let _root = try document(text, maxDepth, true, true, fields, &selected)
+    return selected
+}
+
+// Streaming counterpart of selectObject. Success replaces all slots with
+// spans for this input; a failure leaves no partial result or old spans.
+// Reuse capacity across records. Never retain the text or field names.
+pub fn selectObjectInto(text: str, fields: []String, maxDepth: int,
+                        selected: inout Vec[JsonSpan]) -> () ! JsonStringError {
+    let _root = document(text, maxDepth, true, false, fields, &selected) catch e {
+        while selected.len() > 0 { let _ = selected.pop() }
+        return err(e)
+    }
+}

@@ -1,0 +1,37 @@
+pub struct Group {
+    left: String
+    right: String
+    count: int = 1
+}
+
+// Each field is a separate bytewise key. No delimiter, sentinel, or
+// normalization can merge two different pairs. Order lives in rows.
+pub struct Groups {
+    private index: Map[String, Map[String, int]] = [:]
+    private keyBytes: int = 0
+    rows: Vec[Group] = []
+}
+
+pub fn make() -> Groups { return Groups{} }
+
+pub fn add(groups: inout Groups, left: str, right: str) -> bool {
+    if let outer = groups.index.get(left) {
+        if let i = outer.getCopy(right) {
+            groups.rows[i].count += 1
+            return true
+        }
+    }
+    let bytes = left.len() + right.len()
+    let i = groups.rows.len()
+    if i == 65536 || bytes > 16777216 - groups.keyBytes { return false }
+    if let outer = groups.index.getMut(left) {
+        outer.set(right.toString(), i)
+    } else {
+        var inner: Map[String, int] = [:]
+        inner.set(right.toString(), i)
+        groups.index.set(left.toString(), inner)
+    }
+    groups.rows.push(Group{left: left.toString(), right: right.toString()})
+    groups.keyBytes += bytes
+    return true
+}

@@ -1,0 +1,22 @@
+use test_options
+use test_discover
+use test_exec
+use test_report
+
+// Only the explicit test command enters this loop. Freeze the complete
+// selection before running any child, then account for every case in order.
+pub fn execute(options: TestOptions) -> int {
+    let cases = test_discover.select(options.files) catch message {
+        if !test_report.selectionError(message, options.json) { return 1 }
+        return 2
+    }
+    var failures = 0
+    for name in cases {
+        let outcome = test_exec.run(name, options.timeoutMs)
+        if outcome.status != "pass" { failures += 1 }
+        if !test_report.caseResult(name, outcome, options.json) { return 1 }
+    }
+    if !test_report.summary(cases.len(), failures, options.json) { return 1 }
+    if failures > 0 { return 1 }
+    return 0
+}

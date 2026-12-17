@@ -1,0 +1,58 @@
+use std/fs
+
+// v1 never descends. Share one normalized basename policy with the test
+// build path: no control bytes, path separators, drive letters or NTFS ADS.
+pub fn validName(name: str) -> bool {
+    if name.len() <= 3 || !name.endsWith(".yv") { return false }
+    for i in 0..name.len() {
+        let b = name[i]
+        if b < 32 || b == 127 || b == 47 || b == 92 || b == 58 { return false }
+    }
+    return true
+}
+
+fn checked(name: str) -> String ! String {
+    if !validName(name) {
+        return err("expected a local .yv basename without separators, colon or control characters".toString())
+    }
+    let kind = fs.pathKind(name) catch _ {
+        return err(format("cannot inspect test file: ${name}"))
+    }
+    if kind != 1 { return err(format("expected regular test file (no links): ${name}")) }
+    return name.toString()
+}
+
+pub fn select(files: []String) -> Vec[String] ! String {
+    var names: Vec[String] = []
+    if files.len() == 0 {
+        // dirPage is ordered by UTF-8 bytes, with an exclusive cursor. Advance
+        // by the last directory entry, not the last matching test.
+        var after = "".toString()
+        while true {
+            let page = fs.dirPage(".", after) catch _ {
+                return err("cannot enumerate tests in current directory".toString())
+            }
+            if page.len() == 0 { break }
+            for name in page {
+                if name.endsWith("_test.yv") { names.push(try checked(name)) }
+            }
+            after = page[page.len() - 1].clone()
+        }
+        if names.len() == 0 { return err("no *_test.yv files in current directory".toString()) }
+    } else {
+        for file in files {
+            if file.startsWith("./") {
+                names.push(try checked(file[2..file.len()]))
+            } else {
+                names.push(try checked(file))
+            }
+        }
+        names.sort()
+        for i in 1..names.len() {
+            if names[i - 1] == names[i] {
+                return err(format("duplicate test file: ${names[i]}"))
+            }
+        }
+    }
+    return names
+}

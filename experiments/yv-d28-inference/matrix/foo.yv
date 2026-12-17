@@ -1,0 +1,34 @@
+pub fn len() -> bool { return true }
+pub fn answer() -> bool { return true }
+pub fn number() -> int { return 3 }
+pub fn trim() -> bool { return false }
+pub fn toUpper() -> int { return step(41) }
+pub fn gcd(a: int, b: int) -> int { return a + b }
+pub fn tick(n: inout int) -> int {
+    n += 1
+    println("tick ${n}")
+    return n
+}
+pub fn step(x: int) -> int {
+    println("step ${x}")
+    return x + 1
+}
+pub struct Owner: Drop {
+    n: int
+    fn drop(inout self) { println("drop ${self.n}") }
+}
+pub fn owner(n: int) -> Owner { return Owner{n} }
+pub fn consume(x: sink Owner) -> int { return x.n }
+pub fn relay[T](x: T) -> T { return x }
+fn hidden() -> bool { return true }
+pub fn ownerZero() -> Owner { return owner(8) }
+pub fn toLower(x: sink Owner) -> int { return x.n }
+pub fn stdin() -> int { return 42 }
+pub fn ping() -> int {
+    println("left")
+    return 7
+}
+pub fn pong() -> int {
+    println("right")
+    return 8
+}

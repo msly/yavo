@@ -1,0 +1,233 @@
+// Strict, single-message HTTP/1.1 head for the loopback API. No body
+// bytes here: the transport splits at CRLFCRLF and reads exactly length.
+pub struct HttpHead {
+    status: int
+    length: int
+    target: String
+}
+
+pub struct HttpRequestHead {
+    method: String
+    length: int
+    target: String
+}
+
+pub struct HttpFrameError {
+    offset: int
+    code: String
+}
+
+fn failure(offset: int, code: str) -> HttpFrameError {
+    return HttpFrameError{offset: offset, code: code.toString()}
+}
+
+fn digit(c: byte) -> bool { return c >= '0' && c <= '9' }
+
+fn letter(c: byte) -> bool {
+    return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z')
+}
+
+fn hexDigit(c: byte) -> bool {
+    return digit(c) || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F')
+}
+
+fn token(c: byte) -> bool {
+    return letter(c) || digit(c) || c == '!' || c == '#' || c == '$' ||
+        c == '%' || c == '&' || c == 39 || c == '*' || c == '+' || c == '-' ||
+        c == '.' || c == '^' || c == '_' || c == 96 || c == '|' || c == '~'
+}
+
+// Origin form: preserve path and query exactly as sent. Do not unescape
+// percent triplets, interpret '+' or normalize dot segments.
+pub fn validTarget(target: str) -> bool {
+    if target.len() == 0 || target.len() > 8192 || target[0] != '/' { return false }
+    var i = 1
+    while i < target.len() {
+        let c = target[i]
+        if c == '%' {
+            if i + 2 >= target.len() || !hexDigit(target[i + 1]) ||
+                !hexDigit(target[i + 2]) { return false }
+            i += 3
+        } else {
+            if !letter(c) && !digit(c) && c != '-' && c != '.' && c != '_' &&
+                c != '~' && c != '!' && c != '$' && c != '&' && c != 39 &&
+                c != '(' && c != ')' && c != '*' && c != '+' && c != ',' &&
+                c != ';' && c != '=' && c != ':' && c != '@' && c != '/' &&
+                c != '?' { return false }
+            i += 1
+        }
+    }
+    return true
+}
+
+fn same(text: str, lower: str) -> bool {
+    if text.len() != lower.len() { return false }
+    for i in 0..text.len() {
+        let c = text[i]
+        if c >= 'A' && c <= 'Z' {
+            if int(c) + 32 != int(lower[i]) { return false }
+        } else if c != lower[i] { return false }
+    }
+    return true
+}
+
+fn validHost(value: str) -> bool {
+    let end = value.find(":") ?? value.len()
+    let name = value[0..end]
+    if name != "127.0.0.1" && !same(name, "localhost") { return false }
+    if end == value.len() { return true }
+    var i = end + 1
+    if i == value.len() || value[i] == '0' || value.len() - i > 5 { return false }
+    var port = 0
+    while i < value.len() {
+        if !digit(value[i]) { return false }
+        port = port * 10 + int(value[i]) - 48
+        i += 1
+    }
+    return port <= 65535
+}
+
+// Validate bytes before slicing. A CR must be followed immediately by
+// LF; neither lone LF nor non-ASCII bytes can enter a start/header line.
+fn lineEnd(head: str, start: int) -> int ! HttpFrameError {
+    var i = start
+    while i < head.len() {
+        let c = head[i]
+        if c == 13 {
+            if i + 1 == head.len() { return err(failure(i + 1, "UnexpectedEof")) }
+            if head[i + 1] != 10 { return err(failure(i, "InvalidLine")) }
+            return i
+        }
+        if c == 10 { return err(failure(i, "InvalidLine")) }
+        if (c < 32 && c != 9) || c > 126 {
+            if start == 0 { return err(failure(i, "InvalidLine")) }
+            return err(failure(i, "InvalidHeader"))
+        }
+        i += 1
+    }
+    return err(failure(i, "UnexpectedEof"))
+}
+
+fn statusCode(line: str) -> int ! HttpFrameError {
+    if !line.startsWith("HTTP/1.1 ") { return err(failure(0, "UnsupportedVersion")) }
+    if line.len() < 13 || line[12] != ' ' { return err(failure(9, "InvalidStatus")) }
+    var status = 0
+    for i in 9..12 {
+        if !digit(line[i]) { return err(failure(i, "InvalidStatus")) }
+        status = status * 10 + int(line[i]) - 48
+    }
+    // No informational, upgrade, bodyless-special or conditional responses.
+    if status < 200 || status > 599 || status == 204 || status == 205 || status == 304 {
+        return err(failure(9, "UnsupportedStatus"))
+    }
+    return status
+}
+
+fn requestTarget(line: str, post: bool) -> String ! HttpFrameError {
+    var start = 4
+    if post {
+        start = 5
+    } else if !line.startsWith("GET ") {
+        return err(failure(0, "UnsupportedMethod"))
+    }
+    var i = start
+    while i < line.len() && line[i] != ' ' { i += 1 }
+    let target = line[start..i]
+    if !validTarget(target) { return err(failure(start, "InvalidTarget")) }
+    if i == line.len() || line[i + 1..line.len()] != "HTTP/1.1" {
+        return err(failure(i, "UnsupportedVersion"))
+    }
+    return target.toString()
+}
+
+fn bodyLength(value: str, base: int, allowBody: bool, limit: int) -> int ! HttpFrameError {
+    if value.len() == 0 { return err(failure(base, "InvalidLength")) }
+    var n = 0
+    for i in 0..value.len() {
+        if !digit(value[i]) { return err(failure(base + i, "InvalidLength")) }
+        // n never exceeds 1 MiB on entry, even with thousands of digits.
+        n = n * 10 + int(value[i]) - 48
+        if !allowBody && n > 0 { return err(failure(base + i, "UnexpectedBody")) }
+        if n > limit { return err(failure(base + i, "BodyTooLarge")) }
+    }
+    return n
+}
+
+// Input includes the empty line. Requests have status 0; responses have
+// empty target. No implicit framing by EOF and no list-valued lengths.
+// Error offsets count bytes from the start of the head, EOF at head.len().
+pub fn parseHead(head: str, response: bool, maxBody: int) -> HttpHead ! HttpFrameError {
+    // The original API deliberately stays GET-only for requests.
+    return parse(head, response, false, maxBody)
+}
+
+// Opt in to POST. Require one explicit decimal Content-Length even for
+// an empty POST. As before, GET may omit it or declare zero bytes.
+pub fn parseRequestHead(head: str, maxBody: int) -> HttpRequestHead ! HttpFrameError {
+    let post = head.startsWith("POST ")
+    var parsed = try parse(head, false, post, maxBody)
+    var name = "GET"
+    if post { name = "POST" }
+    return HttpRequestHead{method: name.toString(), length: parsed.length, target: take(&parsed.target)}
+}
+
+fn parse(head: str, response: bool, post: bool, maxBody: int) -> HttpHead ! HttpFrameError {
+    if maxBody < 0 || maxBody > 1048576 { return err(failure(0, "InvalidLimit")) }
+    if head.len() > 8192 { return err(failure(8192, "HeadTooLarge")) }
+    let first = try lineEnd(head, 0)
+    var status = 0
+    var target = String{}
+    if response {
+        status = try statusCode(head[0..first])
+    } else {
+        target = try requestTarget(head[0..first], post)
+    }
+    var host = false
+    var close = false
+    var length = -1
+    var count = 0
+    var start = first + 2
+    while true {
+        let stop = try lineEnd(head, start)
+        if start == stop { break }
+        count += 1
+        if count > 64 { return err(failure(start, "HeadTooLarge")) }
+        var colon = start
+        while colon < stop && token(head[colon]) { colon += 1 }
+        if colon == start || colon == stop || head[colon] != ':' {
+            return err(failure(colon, "InvalidHeader"))
+        }
+        let name = head[start..colon]
+        var lo = colon + 1
+        var hi = stop
+        while lo < hi && (head[lo] == ' ' || head[lo] == 9) { lo += 1 }
+        while hi > lo && (head[hi - 1] == ' ' || head[hi - 1] == 9) { hi -= 1 }
+        let value = head[lo..hi]
+        if same(name, "content-length") {
+            if length >= 0 { return err(failure(start, "DuplicateLength")) }
+            length = try bodyLength(value, lo, response || post, maxBody)
+        } else if same(name, "host") {
+            if response || host || !validHost(value) { return err(failure(start, "InvalidHost")) }
+            host = true
+        } else if same(name, "connection") {
+            if close || !same(value, "close") { return err(failure(start, "UnsupportedConnection")) }
+            close = true
+        } else if same(name, "transfer-encoding") || same(name, "te") {
+            return err(failure(start, "UnsupportedTransferEncoding"))
+        } else if same(name, "content-encoding") {
+            return err(failure(start, "UnsupportedContentEncoding"))
+        } else if same(name, "upgrade") {
+            return err(failure(start, "UnsupportedUpgrade"))
+        } else if same(name, "expect") {
+            return err(failure(start, "UnsupportedExpect"))
+        } else if same(name, "trailer") {
+            return err(failure(start, "UnsupportedTrailer"))
+        }
+        start = stop + 2
+    }
+    if start + 2 != head.len() { return err(failure(start + 2, "ExtraData")) }
+    if !response && !host { return err(failure(start, "InvalidHost")) }
+    if (response || post) && length < 0 { return err(failure(start, "MissingLength")) }
+    if length < 0 { length = 0 }
+    return HttpHead{status: status, length: length, target: target}
+}

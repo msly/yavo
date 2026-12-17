@@ -1,0 +1,91 @@
+use std/{io, iter, strings}
+
+// Differential test only: the old calls deliberately materialize vectors.
+// Compare every view against its eager counterpart and frame it by byte length
+// so an independent oracle can also check empty and embedded-NUL pieces.
+fn emit(piece: str) {
+    print("${piece.len()}:${piece}")
+}
+
+fn checkLines(text: str) {
+    let expected = text.lines()
+    var c = Cursor{}
+    var n = 0
+    while true {
+        let piece = strings.nextLine(text, &c) ?? break
+        assert(n < expected.len() && piece == expected[n])
+        emit(piece)
+        n += 1
+    }
+    assert(n == expected.len() && c.offset == text.len())
+    if let _extra = strings.nextLine(text, &c) { panic("unstable line EOF") }
+    assert(c.offset == text.len())
+    print("|")
+}
+
+fn checkSplit(text: str, sep: str) {
+    let expected = text.split(sep)
+    var c = Cursor{}
+    var n = 0
+    while true {
+        let piece = strings.nextSplit(text, sep, &c) ?? break
+        assert(n < expected.len() && piece == expected[n])
+        emit(piece)
+        n += 1
+    }
+    assert(n == expected.len() && c.offset == -1)
+    if let _extra = strings.nextSplit(text, sep, &c) { panic("unstable split EOF") }
+    assert(c.offset == -1)
+    print("|")
+}
+
+fn checkOwners() {
+    var text = "雪::WARN::".toString()
+    var sep = "::".toString()
+    var c = Cursor{}
+    let a = strings.nextSplit(text, sep, &c) ?? "missing"
+    assert(c.offset == 5)
+    let b = strings.nextSplit(text, sep, &c) ?? "missing"
+    assert(c.offset == text.len())
+    let tail = strings.nextSplit(text, sep, &c) ?? "missing"
+    assert(c.offset == -1)
+    sep.push("x")
+    assert(a == "雪" && b == "WARN" && tail == "")
+    text.push("x")
+    assert(text == "雪::WARN::x")
+
+    var log = "INFO hi\r\nWARN 雪".toString()
+    var rows = Cursor{}
+    let first = strings.nextLine(log, &rows) ?? "missing"
+    assert(rows.offset == 9)
+    let last = strings.nextLine(log, &rows) ?? "missing"
+    assert(first == "INFO hi" && last == "WARN 雪")
+    log.push("x")
+    assert(log.endsWith("雪x"))
+}
+
+fn checkInvalid(i: int) {
+    var c = Cursor{offset: i}
+    if let _line = strings.nextLine("雪", &c) { panic("bad byte offset") }
+    assert(c.offset == i)
+    if let _part = strings.nextSplit("雪", ":", &c) { panic("bad byte offset") }
+    assert(c.offset == i)
+}
+
+fn main() {
+    checkOwners()
+    checkInvalid(-1)
+    checkInvalid(-8)
+    checkInvalid(1)
+    checkInvalid(2)
+    checkInvalid(4)
+    checkInvalid(9223372036854775807)
+    let text = io.readAllLimited(16777216) catch _ { panic("input") }
+    checkLines(text)
+    checkSplit(text, "")
+    checkSplit(text, " ")
+    checkSplit(text, "::")
+    checkSplit(text, "雪")
+    checkSplit(text, "aa")
+    checkSplit(text, "\n")
+}

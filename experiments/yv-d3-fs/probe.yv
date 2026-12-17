@@ -1,0 +1,16 @@
+use std/{fs, os}
+fn main() {
+    let args = os.args()
+    if args.len() != 2 { os.exit(9) }
+    let path = args[1]
+    let kind = fs.pathKind(path) catch _ { os.exit(8) }
+    if kind == 2 {
+        let entries = fs.dirPage(path, "") catch _ { os.exit(7) }
+        for entry in entries { println(entry) }
+        return
+    }
+    if kind == 1 {
+        let data = fs.readTextChunk(path, 0, 32) catch _ { os.exit(6) }
+        println(data)
+    }
+}

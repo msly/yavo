@@ -1,0 +1,29 @@
+# 原生项目测试
+在你信任的项目目录里运行：
+
+```sh
+yavo test
+yavo test --json
+yavo test --timeout-ms 2000 -- "json smoke_test.yv"
+```
+
+默认只发现当前目录的 `*_test.yv`，不递归。可列出同层的普通 `.yv` 文件，按文件名字节顺序执行，不按命令行顺序。来自子目录、软链、特殊文件或重复选择的输入会报错。普通源文件导入也限同层文件，嵌入的 `std/...` 模块仍照常使用。没有匹配项是错误，不算通过。不自动尝试 PATH 中的测试程序，不需要测试专用语法。
+
+```yavo
+use std/convert
+
+fn main() {
+    assert((convert.parseHex("ff") ?? -1) == 255, "expected hexadecimal ff")
+    assert((convert.parseHex("0x") ?? -1) == -1, "reject the prefix without digits")
+}
+```
+
+每个文件都是普通的独立程序；失败用 `assert` 或非零退出表达。需要验证“输入应当报错”时，在程序里匹配并断言返回的错误。运行器不会把编译失败或 panic 当作成功。它用固定的 120 秒编译期限，并给每个测试独立的运行期限，默认 5 秒、可用 `--timeout-ms` 修改。标准输入不继承；编译使用配套 Zig。每条流最多保留 64 KiB；截断会被明确标记，不能误判为通过。
+
+退出码：0 全部通过，1 一项或以上失败（包括编译、运行、超时和输出错误），2 选项或文件选择错误。`--json` 的标准输出为逐行 JSON，`schema` 是 `yavo-test/v1`；测试结果按同一顺序输出后再给汇总。非 UTF-8 的捕获字节用带编码标记的十六进制保存。
+
+不经 shell 启动；这是测试运行器，**不是沙箱**。它限制自身的发现和加载路径，但被你选中运行的程序具备当前用户可用的权限。不要用它运行不信任的项目。
+
+标准库的长驻用例见 [stdlib-native-tests](../examples/stdlib-native-tests/README.md)。
+在该目录显式运行原生成功用例，再用诊断脚本检查预期的编译失败。现有 Full
+不自动发现这两类用例。

@@ -1,0 +1,48 @@
+// Test protocol: one ASCII operation followed by a JSON string per input
+// line. Quoting keeps NUL, Unicode, embedded newlines and empty inputs safe.
+use std/{io, json, url}
+
+fn probe(mode: byte, text: str) -> String ! UrlError {
+    if mode == 'E' {
+        let path = url.encodePathSegment(text)
+        let form = url.encodeFormComponent(text)
+        return format("[\"${path}\",\"${form}\"]")
+    }
+    if mode == 'P' {
+        let decoded = try url.decodePathSegment(text)
+        return json.encodeString(decoded)
+    }
+    if mode == 'F' {
+        let decoded = try url.decodeFormComponent(text)
+        return json.encodeString(decoded)
+    }
+    if mode != 'Q' { panic("unknown probe operation") }
+    let pairs = try url.parseQuery(text)
+    let encoded = url.encodeQuery(pairs)
+    var out = String{}
+    out.push("[")
+    json.appendString(&out, encoded)
+    for i in 0..pairs.len() {
+        out.push(",[")
+        json.appendString(&out, pairs[i].key)
+        out.push(",")
+        json.appendString(&out, pairs[i].value)
+        out.push("]")
+    }
+    out.push("]")
+    return out
+}
+
+fn main() {
+    var line = String{}
+    loop {
+        let more = io.readLineInto(&line) catch _ { panic("probe read") }
+        if !more { break }
+        let text = json.decodeString(line[1..line.len()]) catch _ { panic("bad test record") }
+        let answer = probe(line[0], text) catch e {
+            println("[\"error\",\"${e.code}\",${e.offset}]")
+            continue
+        }
+        println(answer)
+    }
+}

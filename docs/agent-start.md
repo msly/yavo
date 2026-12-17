@@ -51,6 +51,8 @@ fn main() {
 
 `s.len()`、`s[i]`、`s[a..b]` 按 UTF-8 字节；切片边界必须是字符边界。字节 `'a'` 打印为数字 97，要输出一个 ASCII 字符用单字节切片。`String` 可直接与 `str` 比较。整数和字符串支持 Ord；浮点不满足 Ord，排序用 `v.sortBy((a, b) => a.totalCmp(b) == .Less)`。
 
+**比较元组**：成员可递归满足 `Eq/Ord`，但当前元组没有比较运算符，泛型实例也一样（`E0501`）。先把左右表达式各求值一次，再逐项比较；见[可运行示例](../examples/tuple-compare/main.yv)。`Map` 键和 `Set` 元素另需内建哈希支持（有符号、无符号整数含 `byte/u8`、`str`、`String`、`Id[T]`），不支持元组、布尔、浮点。双列分组可用[两层 Map 和首见顺序列表](../examples/csv-group-count/README.md)。
+
 ## 3. 所有权与求值顺序
 
 - 默认参数只读借用；修改参数写 `x: inout T`，调用写 `f(&x)`；消费参数写 `x: sink T`。拥有值赋值、装入集合或传给 sink 会移动；第二份拥有值显式 `.clone()`。
@@ -129,6 +131,6 @@ fn main() {
 
 无 GC；正常离开作用域自动析构。`clone/toString/format`、集合构造/扩容、排序缓冲区和装箱可能分配；借用、普通语法和直接输出插值不分配。`yavo allocations fnName --file main.yv` 查询 no_alloc/may_alloc/unknown；unknown 不能当作无分配。
 
-`yavo fix main.yv --dry-run` 预览修复；实际自动修复限编译器证明不改语义的操作，多文件 fix 为 U0001。`yavo verify` 的总体结果仍为 not_verified（审计未实现）。自测写小程序或 assert；没有 test 块或 `yavo test/doc/explain/fmt/audit`。
+`yavo fix main.yv --dry-run` 预览修复；实际自动修复限编译器证明不改语义的操作，多文件 fix 为 U0001。`yavo verify` 的总体结果仍为 not_verified（审计未实现）。在项目目录运行 `yavo test`，默认按文件名顺序执行当前目录的 `*_test.yv`。测试写成普通 `fn main()`，用 `assert` 或显式非零退出标记失败；无需测试块。详见 [项目测试](native-test.md)。`yavo fmt FILE.yv` 只输出格式化结果，不写原文件；`--check` 可检查多个显式文件。没有 `yavo doc/explain/audit`。
 
-尚无 Vec.remove/insert/clear、开放切片 `x[a..]`、可变切片、Arena 遍历、元组比较/Map 键、泛型枚举、match 字面量模式、通用高阶闭包参数、std/time、std/rand、async、unsafe、C 互操作、包依赖。不要从 Rust API 名称推测 Yavo 支持；按 [主题索引](agent-api-index.md) 查询当前写法。
+尚无 Vec.remove/insert/clear、开放切片 `x[a..]`、可变切片、Arena 遍历、元组比较/Map 键、泛型枚举、match 字面量模式、通用高阶闭包参数、async、unsafe、C 互操作、包依赖。时间处理查 `std/time` 和 `std/rfc3339`；确定性伪随机序列查 `std/random`。不要从 Rust API 名称推测 Yavo 支持；按 [主题索引](agent-api-index.md) 查询当前写法。

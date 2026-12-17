@@ -1,0 +1,38 @@
+use std/os
+use test_exec
+use test_report
+
+// Construct results directly: ordinary valid Yavo text output cannot exercise
+// malformed captured bytes or a prefix ending partway through a scalar.
+fn main() {
+    let args = os.args()
+    let mode = args[1]
+    if mode == "summary" {
+        if !test_report.summary(2, 1, true) { os.exit(2) }
+        return
+    }
+    if mode == "error" {
+        if !test_report.selectionError("no \"files\"\r\n", true) { os.exit(2) }
+        return
+    }
+    let machine = mode == "json"
+    let pass = TestOutcome{status:"pass".toString(), stage:"run".toString(), code:0, durationMs:12}
+    if !test_report.caseResult("a test.yv", pass, machine) { os.exit(2) }
+
+    var bytes: Vec[byte] = []
+    for i in 0..256 { bytes.push(byte(i)) }
+    var text: Vec[byte] = []
+    let diagnostic = "Ω:\tE0001\r\n\"\\\0"
+    for i in 0..diagnostic.len() { text.push(diagnostic[i]) }
+    let failed = TestOutcome{status:"compile_fail".toString(), stage:"compile".toString(),
+                             code:1, durationMs:22, stdout:bytes, stderr:text}
+    if !test_report.caseResult("b\"\n名.yv", failed, machine) { os.exit(2) }
+
+    var cut: Vec[byte] = []
+    for i in 0..65535 { cut.push(65) }
+    cut.push(240)
+    let limited = TestOutcome{status:"output_limit".toString(), stage:"run".toString(),
+                              code:0, stderr:cut, errTruncated:true}
+    if !test_report.caseResult("c.yv", limited, machine) { os.exit(2) }
+    if !test_report.summary(3, 2, machine) { os.exit(2) }
+}

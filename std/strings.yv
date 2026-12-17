@@ -1,3 +1,5 @@
+use std/iter
+
 // Strip exactly one literal affix. Both results borrow only text.
 // Absence is none; an exact match is a present empty view. An empty
 // affix matches every input, including the empty string.
@@ -10,4 +12,52 @@ pub fn stripPrefix(text: str, prefix: str) -> ?str of text {
 pub fn stripSuffix(text: str, suffix: str) -> ?str of text {
     if !text.endsWith(suffix) { return none }
     return text[0..text.len() - suffix.len()]
+}
+
+// Split at the first literal occurrence of sep. Missing or empty sep
+// returns (text, none); a trailing match returns a present empty tail.
+// Both views borrow text only. The separator is consumed in full.
+pub fn splitOnce(text: str, sep: str) -> (str, ?str) of text {
+    if sep.len() == 0 { return (text, none) }
+    let cut = text.find(sep) ?? return (text, none)
+    return (text[0..cut], some(text[cut + sep.len()..text.len()]))
+}
+
+// Cursor.offset is public. Reject out-of-range or non-boundary byte
+// offsets before slicing; a caller may resume only on the same text.
+fn atBoundary(text: str, offset: int) -> bool {
+    if offset < 0 || offset > text.len() { return false }
+    return offset == text.len() || text[offset] < 128 || text[offset] >= 192
+}
+
+// Lazy text.lines(): only strip CR immediately before LF. A final LF
+// does not generate an extra empty line. End position is text.len().
+pub fn nextLine(text: str, pos: inout Cursor) -> ?str of text {
+    let start = pos.offset
+    if start == text.len() || !atBoundary(text, start) { return none }
+    let rest = text[start..text.len()]
+    if let lf = rest.find("\n") {
+        pos.offset = start + lf + 1
+        if lf > 0 && rest[lf - 1] == 13 { return rest[0..lf - 1] }
+        return rest[0..lf]
+    }
+    pos.offset = text.len()
+    return rest
+}
+
+// Lazy text.split(sep): keep empty pieces, including the last. An empty
+// separator yields the whole text once. -1 distinguishes EOF from a
+// pending empty piece at text.len(); successful matches consume all of sep.
+pub fn nextSplit(text: str, sep: str, pos: inout Cursor) -> ?str of text {
+    let start = pos.offset
+    if !atBoundary(text, start) { return none }
+    let rest = text[start..text.len()]
+    if sep.len() > 0 {
+        if let cut = rest.find(sep) {
+            pos.offset = start + cut + sep.len()
+            return rest[0..cut]
+        }
+    }
+    pos.offset = -1
+    return rest
 }

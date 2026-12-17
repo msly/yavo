@@ -1,0 +1,119 @@
+use std/{args, csv, io, json, os}
+
+fn badData(offset: int, code: str) -> int {
+    eprintln("error: byte ${offset} ${code}")
+    return 3
+}
+
+fn inputFailure(e: CsvError) -> int {
+    if e.code == "read" || e.code == "invalid-path" {
+        eprintln("error: read byte ${e.offset}")
+        return 1
+    }
+    return badData(e.offset, e.code)
+}
+
+fn writeFailure() -> int {
+    eprintln("error: write")
+    return 1
+}
+
+fn flush(text: str) -> int {
+    if text.len() != 0 {
+        io.writeAll(text) catch _ => return writeFailure()
+    }
+    return 0
+}
+
+// Cache the encoded key plus its punctuation for the output rows.
+fn prepare(fields: Vec[String], keys: inout Vec[String]) {
+    keys.reserve(fields.len())
+    for i in 0..fields.len() {
+        var key = String{}
+        if i == 0 { key.push("{") } else { key.push(",") }
+        json.appendString(&key, fields[i])
+        key.push(":")
+        keys.push(key)
+    }
+}
+
+fn pull(reader: inout CsvReader, buffered: bool) -> bool ! CsvError {
+    if buffered { return csv.nextBuffered(&reader) }
+    return csv.next(&reader)
+}
+
+fn convert(reader: inout CsvReader, pipe: bool) -> int {
+    let first = csv.next(&reader) catch e => return inputFailure(e)
+    if !first { return badData(0, "missing-header") }
+    csv.validateHeader(&reader.parser) catch e => return inputFailure(e)
+    var keys: Vec[String] = []
+    prepare(reader.parser.fields, &keys)
+
+    // Coalesce whole rows. A failed input must not discard prior good rows;
+    // an error writing their prefix takes precedence over a later input error.
+    var batch = String{}
+    loop {
+        // Drain the current chunk before blocking for more input. Even a
+        // partial following record must not hold back already complete rows.
+        let buffered = pipe && batch.len() != 0
+        let more = pull(&reader, buffered) catch e {
+            if flush(batch) != 0 { return 1 }
+            return inputFailure(e)
+        }
+        if !more {
+            if flush(batch) != 0 { return 1 }
+            if !buffered { return 0 }
+            batch = String{}
+            continue
+        }
+        if reader.parser.fields.len() != keys.len() {
+            if flush(batch) != 0 { return 1 }
+            if reader.parser.fields.len() < keys.len() {
+                return badData(reader.parser.end, "width")
+            }
+            return badData(reader.parser.starts[keys.len()], "width")
+        }
+
+        // Encode only validated, complete rows; no temporary String per cell.
+        for i in 0..keys.len() {
+            batch.push(keys[i])
+            json.appendString(&batch, reader.parser.fields[i])
+        }
+        batch.push("}\n")
+        if batch.len() >= 65536 {
+            if flush(batch) != 0 { return 1 }
+            batch = String{}
+        }
+    }
+}
+
+fn run() -> int {
+    let argv = os.args()
+    let usage = "usage: csv-to-ndjson [--max-record-bytes N] [--] FILE\n"
+    if args.isHelp(argv) {
+        io.writeAll(usage) catch _ => return writeFailure()
+        return 0
+    }
+    var limit = 0
+    var i = 1
+    while args.hasOption(argv, i) && argv[i] != "-" {
+        if argv[i] != "--max-record-bytes" { return args.badUsage(usage) }
+        if !args.takeInt(argv, &i, &limit, 1, 16777216) { return args.badUsage(usage) }
+    }
+    // Only an unescaped dash borrows stdin. "-- -" still names a file.
+    let pipe = i < argv.len() && argv[i] == "-"
+    i = args.afterOptions(argv, i)
+    if argv.len() != i + 1 || argv[i].len() == 0 { return args.badUsage(usage) }
+    if limit == 0 { limit = 1048576 }
+    if pipe {
+        var stream = csv.stdin(limit)
+        return convert(&stream, true)
+    }
+    var file = csv.open(argv[i], limit)
+    return convert(&file, false)
+}
+
+fn main() {
+    let status = run()
+    if status != 0 { os.exit(status) }
+}

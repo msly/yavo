@@ -1,0 +1,34 @@
+struct CsvError {
+    line: int
+    column: int
+    code: String
+    retry: bool = false
+}
+
+struct Record[T] {
+    value: T
+    rows: int
+}
+
+fn issue(line: int, column: int, code: str) -> CsvError {
+    return CsvError{column, line, code: code.toString()}
+}
+
+struct Flag { reverse: bool }
+
+fn main() {
+    let value = issue(2, 5, "offset")
+    let rows = 3
+    let record = Record[CsvError]{
+        value // newline separates fields
+        rows,
+    }
+    println("${record.value.line}:${record.value.column} ${record.value.code} ${record.value.retry} ${record.rows}")
+    let values = [1, 2, 3]
+    let last = Record[Vec[int]]{rows: values.len(), value: values}
+    println(last.value[rows - 1])
+    let reverse = true
+    var nums = [1, 2]
+    nums.sortBy((a, b) => Flag{reverse}.reverse && a > b)
+    println(nums[0])
+}

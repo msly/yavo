@@ -1,0 +1,267 @@
+{
+  "base": "d2559d02d8b0b23bfba7dbb65535f7157e168a86",
+  "qualified_commit": "83db7bb19923d2ebbb93eb313e9fe82755c23fc2",
+  "seed": {
+    "checks": {
+      "c1_equals_c2": true,
+      "s1_equals_s2": true,
+      "s1_run_hello": true,
+      "driver_built_compiler_reproduces_c1": true,
+      "compiled_inputs_unchanged": true
+    },
+    "binary_sha256": "d067ac4e665e8eab233fecbbc8b29a36f6b954825829f411eeb42416c7374293",
+    "generated_c_sha256": "489e39be5224dd2ea8b48442b282623760813c201bf046e8a3d4589b908d3618"
+  },
+  "boundary": {
+    "accepted": 5,
+    "rejected": 23,
+    "private": 16,
+    "cases": [
+      [
+        "factory-move",
+        "ok"
+      ],
+      [
+        "legacy-fields",
+        "ok"
+      ],
+      [
+        "legacy-reader",
+        "ok"
+      ],
+      [
+        "swap-owners",
+        "ok"
+      ],
+      [
+        "low-level-token",
+        "ok"
+      ],
+      [
+        "forge-literal",
+        "private"
+      ],
+      [
+        "forge-module",
+        "private"
+      ],
+      [
+        "forge-shorthand",
+        "private"
+      ],
+      [
+        "forge-empty",
+        "private"
+      ],
+      [
+        "extract",
+        "private"
+      ],
+      [
+        "read-token",
+        "private"
+      ],
+      [
+        "write-token",
+        "private"
+      ],
+      [
+        "reset",
+        "private"
+      ],
+      [
+        "borrow",
+        "private"
+      ],
+      [
+        "take",
+        "private"
+      ],
+      [
+        "replace",
+        "private"
+      ],
+      [
+        "swap",
+        "private"
+      ],
+      [
+        "tuple",
+        "private"
+      ],
+      [
+        "vector",
+        "private"
+      ],
+      [
+        "raw-close",
+        "private"
+      ],
+      [
+        "generic-access",
+        "private"
+      ],
+      [
+        "old-close-new",
+        "E0001"
+      ],
+      [
+        "new-close-old",
+        "E0001"
+      ],
+      [
+        "raw-close-owner",
+        "E0001"
+      ],
+      [
+        "use-after-move",
+        "E0402"
+      ],
+      [
+        "clone",
+        "E0010"
+      ],
+      [
+        "borrow-copy",
+        "E0401"
+      ],
+      [
+        "overlap",
+        "E0102"
+      ]
+    ]
+  },
+  "native": {
+    "schema": "yavo-test/v1",
+    "event": "summary",
+    "total": 1,
+    "passed": 1,
+    "failed": 0
+  },
+  "namespace_compatibility": {
+    "old_new_json_byte_equal": true,
+    "sha256": "cdea33e0c3869fab689ac7c28b8fc61830c70046c8566c4b2349b3fe80b2b532",
+    "discarded_prototype_error": {
+      "severity": "ERROR",
+      "code": "E0010",
+      "message": "type 'OwnedInput' is ambiguous; qualify it with its module name",
+      "file": "two-imports.yv",
+      "line": 6,
+      "column": 16,
+      "end_line": 6,
+      "end_column": 26,
+      "primary": {
+        "file": "two-imports.yv",
+        "line": 6,
+        "column": 16,
+        "end_line": 6,
+        "end_column": 26,
+        "start": 78,
+        "end": 88
+      },
+      "notes": [],
+      "fixes": []
+    }
+  },
+  "runtime_release": {
+    "binary": "owned",
+    "nofile": 12,
+    "held_fd4": 300,
+    "released_fd3": 300,
+    "explicit_close_fd3": 75,
+    "moves_with_pending_utf8": 300,
+    "early_returns": 75,
+    "propagated_errors": 75,
+    "double_close_after_reopen": 75,
+    "short_pipe_reads": 675,
+    "exit": 0
+  },
+  "runtime_asan_ubsan": {
+    "binary": "owned-san",
+    "nofile": 12,
+    "held_fd4": 300,
+    "released_fd3": 300,
+    "explicit_close_fd3": 75,
+    "moves_with_pending_utf8": 300,
+    "early_returns": 75,
+    "propagated_errors": 75,
+    "double_close_after_reopen": 75,
+    "short_pipe_reads": 675,
+    "exit": 0
+  },
+  "same_probe_box_sites": 0,
+  "csv": {
+    "passed": 254,
+    "d13_file_equal": 126,
+    "unchanged_generated_c_sha256": "618bb844bd2c89c295ced69d741a82b724266538c674afc483d55243e7b30ff0",
+    "original_record_sha256": "03319208f9fadf6ce8cfa1832bdacc7eebaf4fa8ee01b065adaddc2fd185c807"
+  },
+  "search": {
+    "cli": "yv-search: 67 checks passed",
+    "offset_invocations": 188,
+    "stable_invocations_per_arm": 144,
+    "blocked_per_arm": 11,
+    "original_record_sha256": "8ee2e690b6a6426c1d45421f3171a4a777ae9371f14eddc6bb5f051a8c5ca327"
+  },
+  "d21_privacy_cases": 71,
+  "d22_comparison_cases": 28,
+  "disk_min": {
+    "build": {
+      "bytes": 5935419392,
+      "inodes": 150442
+    },
+    "tmpfs_observed_read_only": {
+      "bytes": 3015507968,
+      "inodes": 1230681
+    }
+  },
+  "cleanup": {
+    "net_bytes": 56725504,
+    "net_inodes": 754,
+    "before": {
+      "workspace": {
+        "bytes": 6044360704,
+        "inodes": 150970,
+        "dev": 65040
+      },
+      "shared": {
+        "bytes": 6044360704,
+        "inodes": 150970,
+        "dev": 65040
+      },
+      "tmp": {
+        "bytes": 3015606272,
+        "inodes": 1230705,
+        "dev": 39
+      },
+      "shm": {
+        "bytes": 5225701376,
+        "inodes": 1275791,
+        "dev": 49
+      }
+    },
+    "after": {
+      "workspace": {
+        "bytes": 6101086208,
+        "inodes": 151724,
+        "dev": 65040
+      },
+      "shared": {
+        "bytes": 6101086208,
+        "inodes": 151724,
+        "dev": 65040
+      },
+      "tmp": {
+        "bytes": 3015606272,
+        "inodes": 1230705,
+        "dev": 39
+      },
+      "shm": {
+        "bytes": 5225701376,
+        "inodes": 1275791,
+        "dev": 49
+      }
+    }
+  },
+  "scope": "Linux targeted manual qualification, not Full"
+}

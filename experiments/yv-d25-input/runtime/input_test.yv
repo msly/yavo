@@ -1,0 +1,103 @@
+use std/{input, io, os}
+
+// Derived from the D23 lifetime test. No-argument execution also works
+// under yavo test. The two interactive modes require observe.py.
+fn relay(owner: sink Input) -> Input {
+    return owner
+}
+
+fn notify(label: str) {
+    io.writeAll(label) catch _ { panic("notify") }
+}
+
+fn barrier(label: str, explicit: bool) {
+    notify(label)
+    var pipe = input.stdin()
+    let ack = input.readBytes(&pipe, 64) catch _ { panic("ack") }
+    assert(ack.len() == 1 && ack[0] == '+')
+    if explicit {
+        input.close(&pipe) catch _ { panic("stdin close") }
+        input.close(&pipe) catch _ { panic("stdin close twice") }
+    }
+    // The next barrier needs the very same fd 0 after close or Drop.
+}
+
+fn reopen(owner: sink Input, observe: bool) -> Input ! InputError {
+    var stale = owner
+    try input.close(&stale)
+    if observe { barrier("closed\n", false) }
+    // The replacement must be a different inode. Read the first eight
+    // bytes of this source only after stale's repeat close AND Drop.
+    let replacement = try input.open("input_test.yv")
+    if observe { barrier("reused\n", false) }
+    try input.close(&stale)
+    let _ = input.read(&stale, 4) catch e {
+        assert(e.code == "closed" && e.offset == 7)
+        return replacement
+    }
+    panic("read after close")
+}
+
+fn exercise(mode: int, observe: bool) -> () ! InputError {
+    var first = try input.open("sample.txt")
+    let prefix = try input.read(&first, 4)
+    assert(prefix == "abc")
+    // Carry a pending UTF-8 byte across two moves and a sink parameter.
+    let moved = first
+    var owner = relay(moved)
+    if observe { barrier("held\n", true) }
+    if mode == 0 { return }
+    if mode == 1 {
+        let _ = try input.readBytes(&owner, 1)
+        panic("raw read during pending text")
+    }
+    let scalar = try input.readBlock(&owner, 4)
+    assert(scalar == "😀")
+    if mode == 2 {
+        var other = try reopen(owner, observe)
+        let raw = try input.readBytes(&other, 8)
+        assert(raw.len() == 8 && raw[0] == 'u' && raw[7] == '/')
+        if observe { barrier("intact\n", false) }
+        return
+    }
+    let short = try input.readBlock(&owner, 64)
+    assert(short == "z")
+    for i in 0..2 {
+        let end = try input.read(&owner, 4)
+        assert(end.len() == 0)
+    }
+}
+
+fn fragmented() -> () ! InputError {
+    var stream = input.stdin()
+    let prefix = try input.read(&stream, 64)
+    assert(prefix == "P")
+    notify("prefix\n")
+    // The writer completes 中, then pauses with only three bytes of
+    // this four-byte block. readBlock must wait for the fourth byte.
+    let block = try input.readBlock(&stream, 4)
+    assert(block == "中Z")
+    notify("block\n")
+    let tail = try input.readBlock(&stream, 64)
+    assert(tail == "!")
+    let eof = try input.readBlock(&stream, 4)
+    assert(eof.len() == 0)
+}
+
+fn main() {
+    let args = os.args()
+    if args.len() == 2 && args[1] == "pipe" {
+        fragmented() catch _ { panic("fragmented pipe") }
+        return
+    }
+    let observe = args.len() == 2 && args[1] == "observe"
+    for i in 0..300 {
+        exercise(i % 4, observe) catch e {
+            assert(i % 4 == 1 && e.code == "mode" && e.offset == 3)
+            if observe { barrier("released\n", false) }
+            continue
+        }
+        assert(i % 4 != 1)
+        if observe { barrier("released\n", false) }
+    }
+}

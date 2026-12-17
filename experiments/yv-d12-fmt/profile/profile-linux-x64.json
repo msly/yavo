@@ -1,0 +1,1251 @@
+{
+  "schema": "d12-d11-allocations/1",
+  "probe": "gcc instrumented generated C: attribution only, not a performance result",
+  "flags": [
+    "-std=c17",
+    "-DYV_ALLOC_CHECK",
+    "-fno-strict-aliasing",
+    "-O0",
+    "-s"
+  ],
+  "d11_sha256": "a7bda2d4c45927f6b49425fdc0d0f31e596587b346a71cbe145cc42eaa29f3f6",
+  "c_sha256": "dabe7311cfa1b5c505ee2e89de4ccddcec8f78e25821cd4d4ba3cc8d3e946c50",
+  "cases": {
+    "generated-8192": {
+      "bytes": 1048590,
+      "sha256": "e574c63c847403c1084972f1002ac1b06c62970c8af5f57a307b40c70e55eb00",
+      "same_stdout": true,
+      "stdout_sha256": "e574c63c847403c1084972f1002ac1b06c62970c8af5f57a307b40c70e55eb00",
+      "events": [
+        {
+          "stage": "source",
+          "rss_kib": 2576,
+          "hi_kib": 31596,
+          "glibc_live_plus_mmap_bytes": 2104496,
+          "glibc_free_heap_bytes": 131920
+        },
+        {
+          "name": "source",
+          "len": 1048590,
+          "capacity": 2097152,
+          "elem_bytes": 1,
+          "vector_used_bytes": 1048590,
+          "vector_reserved_bytes": 2097152
+        },
+        {
+          "stage": "lex_done",
+          "rss_kib": 21900,
+          "hi_kib": 31596,
+          "glibc_live_plus_mmap_bytes": 25442816,
+          "glibc_free_heap_bytes": 99840
+        },
+        {
+          "name": "token",
+          "len": 106504,
+          "capacity": 131072,
+          "elem_bytes": 152,
+          "vector_used_bytes": 16188608,
+          "vector_reserved_bytes": 19922944
+        },
+        {
+          "name": "token_text",
+          "count": 98311,
+          "len": 587641,
+          "capacity": 884768,
+          "usable_bytes": 2621608
+        },
+        {
+          "stage": "ast_live",
+          "rss_kib": 43532,
+          "hi_kib": 43456,
+          "glibc_live_plus_mmap_bytes": 55734080,
+          "glibc_free_heap_bytes": 159936
+        },
+        {
+          "name": "expressions",
+          "len": 90112,
+          "capacity": 131072,
+          "elem_bytes": 216,
+          "vector_used_bytes": 19464192,
+          "vector_reserved_bytes": 28311552
+        },
+        {
+          "name": "statements",
+          "len": 8192,
+          "capacity": 8192,
+          "elem_bytes": 216,
+          "vector_used_bytes": 1769472,
+          "vector_reserved_bytes": 1769472
+        },
+        {
+          "name": "lists",
+          "len": 16384,
+          "capacity": 16384,
+          "elem_bytes": 8,
+          "vector_used_bytes": 131072,
+          "vector_reserved_bytes": 131072
+        },
+        {
+          "name": "name_tokens",
+          "len": 8192,
+          "capacity": 8192,
+          "elem_bytes": 8,
+          "vector_used_bytes": 65536,
+          "vector_reserved_bytes": 65536
+        },
+        {
+          "stage": "ast_dropped",
+          "rss_kib": 22596,
+          "hi_kib": 43456,
+          "glibc_live_plus_mmap_bytes": 25448224,
+          "glibc_free_heap_bytes": 159968
+        },
+        {
+          "stage": "atoms_live",
+          "rss_kib": 25164,
+          "hi_kib": 43456,
+          "glibc_live_plus_mmap_bytes": 28594080,
+          "glibc_free_heap_bytes": 1732704
+        },
+        {
+          "name": "atoms",
+          "len": 114696,
+          "capacity": 131072,
+          "elem_bytes": 24,
+          "vector_used_bytes": 2752704,
+          "vector_reserved_bytes": 3145728
+        },
+        {
+          "stage": "rendered",
+          "rss_kib": 26196,
+          "hi_kib": 43456,
+          "glibc_live_plus_mmap_bytes": 30691312,
+          "glibc_free_heap_bytes": 1208336
+        },
+        {
+          "name": "output",
+          "len": 1048590,
+          "capacity": 2097152,
+          "elem_bytes": 1,
+          "vector_used_bytes": 1048590,
+          "vector_reserved_bytes": 2097152
+        },
+        {
+          "stage": "atoms_dropped",
+          "rss_kib": 26196,
+          "hi_kib": 43456,
+          "glibc_live_plus_mmap_bytes": 27545568,
+          "glibc_free_heap_bytes": 4354080
+        },
+        {
+          "stage": "lex_done",
+          "rss_kib": 42628,
+          "hi_kib": 43456,
+          "glibc_live_plus_mmap_bytes": 50882720,
+          "glibc_free_heap_bytes": 9852768
+        },
+        {
+          "name": "token",
+          "len": 106504,
+          "capacity": 131072,
+          "elem_bytes": 152,
+          "vector_used_bytes": 16188608,
+          "vector_reserved_bytes": 19922944
+        },
+        {
+          "name": "token_text",
+          "count": 98311,
+          "len": 587641,
+          "capacity": 884768,
+          "usable_bytes": 2621608
+        },
+        {
+          "stage": "ast_live",
+          "rss_kib": 79268,
+          "hi_kib": 79172,
+          "glibc_live_plus_mmap_bytes": 81164544,
+          "glibc_free_heap_bytes": 16217856
+        },
+        {
+          "name": "expressions",
+          "len": 90112,
+          "capacity": 131072,
+          "elem_bytes": 216,
+          "vector_used_bytes": 19464192,
+          "vector_reserved_bytes": 28311552
+        },
+        {
+          "name": "statements",
+          "len": 8192,
+          "capacity": 8192,
+          "elem_bytes": 216,
+          "vector_used_bytes": 1769472,
+          "vector_reserved_bytes": 1769472
+        },
+        {
+          "name": "lists",
+          "len": 16384,
+          "capacity": 16384,
+          "elem_bytes": 8,
+          "vector_used_bytes": 131072,
+          "vector_reserved_bytes": 131072
+        },
+        {
+          "name": "name_tokens",
+          "len": 8192,
+          "capacity": 8192,
+          "elem_bytes": 8,
+          "vector_used_bytes": 65536,
+          "vector_reserved_bytes": 65536
+        },
+        {
+          "stage": "ast_dropped",
+          "rss_kib": 79268,
+          "hi_kib": 79172,
+          "glibc_live_plus_mmap_bytes": 50886848,
+          "glibc_free_heap_bytes": 46495552
+        },
+        {
+          "stage": "verified",
+          "rss_kib": 79268,
+          "hi_kib": 79172,
+          "glibc_live_plus_mmap_bytes": 50886848,
+          "glibc_free_heap_bytes": 46495552
+        },
+        {
+          "stage": "file_dropped",
+          "rss_kib": 62440,
+          "hi_kib": 79172,
+          "glibc_live_plus_mmap_bytes": 22608,
+          "glibc_free_heap_bytes": 75331504
+        }
+      ]
+    },
+    "real_codegen": {
+      "bytes": 470178,
+      "sha256": "343c91f64be9b9f3f42859476c4baa85cb8a7b1188079ebfc119a734b6f58a55",
+      "same_stdout": true,
+      "stdout_sha256": "c61bebd61287e6721101c2e92ce385f48be0897e992b9f86c37f991210fcf16b",
+      "events": [
+        {
+          "stage": "source",
+          "rss_kib": 2488,
+          "hi_kib": 31596,
+          "glibc_live_plus_mmap_bytes": 531696,
+          "glibc_free_heap_bytes": 131856
+        },
+        {
+          "name": "source",
+          "len": 470178,
+          "capacity": 524288,
+          "elem_bytes": 1,
+          "vector_used_bytes": 470178,
+          "vector_reserved_bytes": 524288
+        },
+        {
+          "stage": "lex_done",
+          "rss_kib": 22940,
+          "hi_kib": 31596,
+          "glibc_live_plus_mmap_bytes": 23862368,
+          "glibc_free_heap_bytes": 107424
+        },
+        {
+          "name": "token",
+          "len": 114114,
+          "capacity": 131072,
+          "elem_bytes": 152,
+          "vector_used_bytes": 17345328,
+          "vector_reserved_bytes": 19922944
+        },
+        {
+          "name": "token_text",
+          "count": 105078,
+          "len": 327806,
+          "capacity": 610008,
+          "usable_bytes": 2562448
+        },
+        {
+          "stage": "ast_live",
+          "rss_kib": 37008,
+          "hi_kib": 37148,
+          "glibc_live_plus_mmap_bytes": 40964512,
+          "glibc_free_heap_bytes": 188000
+        },
+        {
+          "name": "expressions",
+          "len": 51330,
+          "capacity": 65536,
+          "elem_bytes": 216,
+          "vector_used_bytes": 11087280,
+          "vector_reserved_bytes": 14155776
+        },
+        {
+          "name": "statements",
+          "len": 7588,
+          "capacity": 8192,
+          "elem_bytes": 216,
+          "vector_used_bytes": 1639008,
+          "vector_reserved_bytes": 1769472
+        },
+        {
+          "name": "lists",
+          "len": 22437,
+          "capacity": 32768,
+          "elem_bytes": 8,
+          "vector_used_bytes": 179496,
+          "vector_reserved_bytes": 262144
+        },
+        {
+          "name": "name_tokens",
+          "len": 22641,
+          "capacity": 32768,
+          "elem_bytes": 8,
+          "vector_used_bytes": 181128,
+          "vector_reserved_bytes": 262144
+        },
+        {
+          "stage": "ast_dropped",
+          "rss_kib": 24032,
+          "hi_kib": 37148,
+          "glibc_live_plus_mmap_bytes": 23895744,
+          "glibc_free_heap_bytes": 491840
+        },
+        {
+          "stage": "atoms_live",
+          "rss_kib": 26212,
+          "hi_kib": 37148,
+          "glibc_live_plus_mmap_bytes": 27041488,
+          "glibc_free_heap_bytes": 1753392
+        },
+        {
+          "name": "atoms",
+          "len": 110815,
+          "capacity": 131072,
+          "elem_bytes": 24,
+          "vector_used_bytes": 2659560,
+          "vector_reserved_bytes": 3145728
+        },
+        {
+          "stage": "rendered",
+          "rss_kib": 26676,
+          "hi_kib": 37148,
+          "glibc_live_plus_mmap_bytes": 27566352,
+          "glibc_free_heap_bytes": 1228528
+        },
+        {
+          "name": "output",
+          "len": 470202,
+          "capacity": 524288,
+          "elem_bytes": 1,
+          "vector_used_bytes": 470202,
+          "vector_reserved_bytes": 524288
+        },
+        {
+          "stage": "atoms_dropped",
+          "rss_kib": 26676,
+          "hi_kib": 37148,
+          "glibc_live_plus_mmap_bytes": 24420608,
+          "glibc_free_heap_bytes": 4374272
+        },
+        {
+          "stage": "lex_done",
+          "rss_kib": 53816,
+          "hi_kib": 53728,
+          "glibc_live_plus_mmap_bytes": 47750080,
+          "glibc_free_heap_bytes": 14865472
+        },
+        {
+          "name": "token",
+          "len": 114114,
+          "capacity": 131072,
+          "elem_bytes": 152,
+          "vector_used_bytes": 17345328,
+          "vector_reserved_bytes": 19922944
+        },
+        {
+          "name": "token_text",
+          "count": 105078,
+          "len": 327806,
+          "capacity": 610008,
+          "usable_bytes": 2562544
+        },
+        {
+          "stage": "ast_live",
+          "rss_kib": 58360,
+          "hi_kib": 58336,
+          "glibc_live_plus_mmap_bytes": 64806544,
+          "glibc_free_heap_bytes": 7246192
+        },
+        {
+          "name": "expressions",
+          "len": 51330,
+          "capacity": 65536,
+          "elem_bytes": 216,
+          "vector_used_bytes": 11087280,
+          "vector_reserved_bytes": 14155776
+        },
+        {
+          "name": "statements",
+          "len": 7588,
+          "capacity": 8192,
+          "elem_bytes": 216,
+          "vector_used_bytes": 1639008,
+          "vector_reserved_bytes": 1769472
+        },
+        {
+          "name": "lists",
+          "len": 22437,
+          "capacity": 32768,
+          "elem_bytes": 8,
+          "vector_used_bytes": 179496,
+          "vector_reserved_bytes": 262144
+        },
+        {
+          "name": "name_tokens",
+          "len": 22641,
+          "capacity": 32768,
+          "elem_bytes": 8,
+          "vector_used_bytes": 181128,
+          "vector_reserved_bytes": 262144
+        },
+        {
+          "stage": "ast_dropped",
+          "rss_kib": 58360,
+          "hi_kib": 58336,
+          "glibc_live_plus_mmap_bytes": 47758176,
+          "glibc_free_heap_bytes": 24294560
+        },
+        {
+          "stage": "verified",
+          "rss_kib": 58360,
+          "hi_kib": 58336,
+          "glibc_live_plus_mmap_bytes": 47758176,
+          "glibc_free_heap_bytes": 24294560
+        },
+        {
+          "stage": "file_dropped",
+          "rss_kib": 24032,
+          "hi_kib": 58336,
+          "glibc_live_plus_mmap_bytes": 45360,
+          "glibc_free_heap_bytes": 31624912
+        }
+      ]
+    },
+    "batch_4": {
+      "bytes": 1048590,
+      "sha256": "e574c63c847403c1084972f1002ac1b06c62970c8af5f57a307b40c70e55eb00",
+      "same_stdout": true,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "events": [
+        {
+          "stage": "source",
+          "rss_kib": 3476,
+          "hi_kib": 31596,
+          "glibc_live_plus_mmap_bytes": 2104496,
+          "glibc_free_heap_bytes": 131920
+        },
+        {
+          "name": "source",
+          "len": 1048590,
+          "capacity": 2097152,
+          "elem_bytes": 1,
+          "vector_used_bytes": 1048590,
+          "vector_reserved_bytes": 2097152
+        },
+        {
+          "stage": "lex_done",
+          "rss_kib": 22572,
+          "hi_kib": 31596,
+          "glibc_live_plus_mmap_bytes": 25442816,
+          "glibc_free_heap_bytes": 99840
+        },
+        {
+          "name": "token",
+          "len": 106504,
+          "capacity": 131072,
+          "elem_bytes": 152,
+          "vector_used_bytes": 16188608,
+          "vector_reserved_bytes": 19922944
+        },
+        {
+          "name": "token_text",
+          "count": 98311,
+          "len": 587641,
+          "capacity": 884768,
+          "usable_bytes": 2621608
+        },
+        {
+          "stage": "ast_live",
+          "rss_kib": 44432,
+          "hi_kib": 44288,
+          "glibc_live_plus_mmap_bytes": 55734080,
+          "glibc_free_heap_bytes": 159936
+        },
+        {
+          "name": "expressions",
+          "len": 90112,
+          "capacity": 131072,
+          "elem_bytes": 216,
+          "vector_used_bytes": 19464192,
+          "vector_reserved_bytes": 28311552
+        },
+        {
+          "name": "statements",
+          "len": 8192,
+          "capacity": 8192,
+          "elem_bytes": 216,
+          "vector_used_bytes": 1769472,
+          "vector_reserved_bytes": 1769472
+        },
+        {
+          "name": "lists",
+          "len": 16384,
+          "capacity": 16384,
+          "elem_bytes": 8,
+          "vector_used_bytes": 131072,
+          "vector_reserved_bytes": 131072
+        },
+        {
+          "name": "name_tokens",
+          "len": 8192,
+          "capacity": 8192,
+          "elem_bytes": 8,
+          "vector_used_bytes": 65536,
+          "vector_reserved_bytes": 65536
+        },
+        {
+          "stage": "ast_dropped",
+          "rss_kib": 23496,
+          "hi_kib": 44288,
+          "glibc_live_plus_mmap_bytes": 25448224,
+          "glibc_free_heap_bytes": 159968
+        },
+        {
+          "stage": "atoms_live",
+          "rss_kib": 26064,
+          "hi_kib": 44288,
+          "glibc_live_plus_mmap_bytes": 28594080,
+          "glibc_free_heap_bytes": 1732704
+        },
+        {
+          "name": "atoms",
+          "len": 114696,
+          "capacity": 131072,
+          "elem_bytes": 24,
+          "vector_used_bytes": 2752704,
+          "vector_reserved_bytes": 3145728
+        },
+        {
+          "stage": "rendered",
+          "rss_kib": 27096,
+          "hi_kib": 44288,
+          "glibc_live_plus_mmap_bytes": 30691312,
+          "glibc_free_heap_bytes": 1208336
+        },
+        {
+          "name": "output",
+          "len": 1048590,
+          "capacity": 2097152,
+          "elem_bytes": 1,
+          "vector_used_bytes": 1048590,
+          "vector_reserved_bytes": 2097152
+        },
+        {
+          "stage": "atoms_dropped",
+          "rss_kib": 27096,
+          "hi_kib": 44288,
+          "glibc_live_plus_mmap_bytes": 27545568,
+          "glibc_free_heap_bytes": 4354080
+        },
+        {
+          "stage": "lex_done",
+          "rss_kib": 43528,
+          "hi_kib": 44288,
+          "glibc_live_plus_mmap_bytes": 50882720,
+          "glibc_free_heap_bytes": 9852768
+        },
+        {
+          "name": "token",
+          "len": 106504,
+          "capacity": 131072,
+          "elem_bytes": 152,
+          "vector_used_bytes": 16188608,
+          "vector_reserved_bytes": 19922944
+        },
+        {
+          "name": "token_text",
+          "count": 98311,
+          "len": 587641,
+          "capacity": 884768,
+          "usable_bytes": 2621608
+        },
+        {
+          "stage": "ast_live",
+          "rss_kib": 80168,
+          "hi_kib": 80008,
+          "glibc_live_plus_mmap_bytes": 81164544,
+          "glibc_free_heap_bytes": 16217856
+        },
+        {
+          "name": "expressions",
+          "len": 90112,
+          "capacity": 131072,
+          "elem_bytes": 216,
+          "vector_used_bytes": 19464192,
+          "vector_reserved_bytes": 28311552
+        },
+        {
+          "name": "statements",
+          "len": 8192,
+          "capacity": 8192,
+          "elem_bytes": 216,
+          "vector_used_bytes": 1769472,
+          "vector_reserved_bytes": 1769472
+        },
+        {
+          "name": "lists",
+          "len": 16384,
+          "capacity": 16384,
+          "elem_bytes": 8,
+          "vector_used_bytes": 131072,
+          "vector_reserved_bytes": 131072
+        },
+        {
+          "name": "name_tokens",
+          "len": 8192,
+          "capacity": 8192,
+          "elem_bytes": 8,
+          "vector_used_bytes": 65536,
+          "vector_reserved_bytes": 65536
+        },
+        {
+          "stage": "ast_dropped",
+          "rss_kib": 80168,
+          "hi_kib": 80008,
+          "glibc_live_plus_mmap_bytes": 50886848,
+          "glibc_free_heap_bytes": 46495552
+        },
+        {
+          "stage": "verified",
+          "rss_kib": 80168,
+          "hi_kib": 80008,
+          "glibc_live_plus_mmap_bytes": 50886848,
+          "glibc_free_heap_bytes": 46495552
+        },
+        {
+          "stage": "file_dropped",
+          "rss_kib": 63328,
+          "hi_kib": 80008,
+          "glibc_live_plus_mmap_bytes": 22608,
+          "glibc_free_heap_bytes": 75331504
+        },
+        {
+          "stage": "source",
+          "rss_kib": 63328,
+          "hi_kib": 80008,
+          "glibc_live_plus_mmap_bytes": 2119776,
+          "glibc_free_heap_bytes": 73234336
+        },
+        {
+          "name": "source",
+          "len": 1048590,
+          "capacity": 2097152,
+          "elem_bytes": 1,
+          "vector_used_bytes": 1048590,
+          "vector_reserved_bytes": 2097152
+        },
+        {
+          "stage": "lex_done",
+          "rss_kib": 64348,
+          "hi_kib": 80008,
+          "glibc_live_plus_mmap_bytes": 25461088,
+          "glibc_free_heap_bytes": 49893024
+        },
+        {
+          "name": "token",
+          "len": 106504,
+          "capacity": 131072,
+          "elem_bytes": 152,
+          "vector_used_bytes": 16188608,
+          "vector_reserved_bytes": 19922944
+        },
+        {
+          "name": "token_text",
+          "count": 98311,
+          "len": 587641,
+          "capacity": 884768,
+          "usable_bytes": 2621608
+        },
+        {
+          "stage": "ast_live",
+          "rss_kib": 66364,
+          "hi_kib": 80008,
+          "glibc_live_plus_mmap_bytes": 55740832,
+          "glibc_free_heap_bytes": 19613280
+        },
+        {
+          "name": "expressions",
+          "len": 90112,
+          "capacity": 131072,
+          "elem_bytes": 216,
+          "vector_used_bytes": 19464192,
+          "vector_reserved_bytes": 28311552
+        },
+        {
+          "name": "statements",
+          "len": 8192,
+          "capacity": 8192,
+          "elem_bytes": 216,
+          "vector_used_bytes": 1769472,
+          "vector_reserved_bytes": 1769472
+        },
+        {
+          "name": "lists",
+          "len": 16384,
+          "capacity": 16384,
+          "elem_bytes": 8,
+          "vector_used_bytes": 131072,
+          "vector_reserved_bytes": 131072
+        },
+        {
+          "name": "name_tokens",
+          "len": 8192,
+          "capacity": 8192,
+          "elem_bytes": 8,
+          "vector_used_bytes": 65536,
+          "vector_reserved_bytes": 65536
+        },
+        {
+          "stage": "ast_dropped",
+          "rss_kib": 66364,
+          "hi_kib": 80008,
+          "glibc_live_plus_mmap_bytes": 25463136,
+          "glibc_free_heap_bytes": 49890976
+        },
+        {
+          "stage": "atoms_live",
+          "rss_kib": 66364,
+          "hi_kib": 80008,
+          "glibc_live_plus_mmap_bytes": 28608880,
+          "glibc_free_heap_bytes": 46745232
+        },
+        {
+          "name": "atoms",
+          "len": 114696,
+          "capacity": 131072,
+          "elem_bytes": 24,
+          "vector_used_bytes": 2752704,
+          "vector_reserved_bytes": 3145728
+        },
+        {
+          "stage": "rendered",
+          "rss_kib": 66364,
+          "hi_kib": 80008,
+          "glibc_live_plus_mmap_bytes": 30706112,
+          "glibc_free_heap_bytes": 44648000
+        },
+        {
+          "name": "output",
+          "len": 1048590,
+          "capacity": 2097152,
+          "elem_bytes": 1,
+          "vector_used_bytes": 1048590,
+          "vector_reserved_bytes": 2097152
+        },
+        {
+          "stage": "atoms_dropped",
+          "rss_kib": 66364,
+          "hi_kib": 80008,
+          "glibc_live_plus_mmap_bytes": 27560368,
+          "glibc_free_heap_bytes": 47793744
+        },
+        {
+          "stage": "lex_done",
+          "rss_kib": 66364,
+          "hi_kib": 80008,
+          "glibc_live_plus_mmap_bytes": 50897600,
+          "glibc_free_heap_bytes": 24456512
+        },
+        {
+          "name": "token",
+          "len": 106504,
+          "capacity": 131072,
+          "elem_bytes": 152,
+          "vector_used_bytes": 16188608,
+          "vector_reserved_bytes": 19922944
+        },
+        {
+          "name": "token_text",
+          "count": 98311,
+          "len": 587641,
+          "capacity": 884768,
+          "usable_bytes": 2621608
+        },
+        {
+          "stage": "ast_live",
+          "rss_kib": 78712,
+          "hi_kib": 80008,
+          "glibc_live_plus_mmap_bytes": 81176320,
+          "glibc_free_heap_bytes": 20973824
+        },
+        {
+          "name": "expressions",
+          "len": 90112,
+          "capacity": 131072,
+          "elem_bytes": 216,
+          "vector_used_bytes": 19464192,
+          "vector_reserved_bytes": 28311552
+        },
+        {
+          "name": "statements",
+          "len": 8192,
+          "capacity": 8192,
+          "elem_bytes": 216,
+          "vector_used_bytes": 1769472,
+          "vector_reserved_bytes": 1769472
+        },
+        {
+          "name": "lists",
+          "len": 16384,
+          "capacity": 16384,
+          "elem_bytes": 8,
+          "vector_used_bytes": 131072,
+          "vector_reserved_bytes": 131072
+        },
+        {
+          "name": "name_tokens",
+          "len": 8192,
+          "capacity": 8192,
+          "elem_bytes": 8,
+          "vector_used_bytes": 65536,
+          "vector_reserved_bytes": 65536
+        },
+        {
+          "stage": "ast_dropped",
+          "rss_kib": 78712,
+          "hi_kib": 80008,
+          "glibc_live_plus_mmap_bytes": 50898480,
+          "glibc_free_heap_bytes": 51251664
+        },
+        {
+          "stage": "verified",
+          "rss_kib": 78712,
+          "hi_kib": 80008,
+          "glibc_live_plus_mmap_bytes": 50898480,
+          "glibc_free_heap_bytes": 51251664
+        },
+        {
+          "stage": "file_dropped",
+          "rss_kib": 31160,
+          "hi_kib": 80008,
+          "glibc_live_plus_mmap_bytes": 42256,
+          "glibc_free_heap_bytes": 30288624
+        },
+        {
+          "stage": "source",
+          "rss_kib": 31160,
+          "hi_kib": 80008,
+          "glibc_live_plus_mmap_bytes": 2139424,
+          "glibc_free_heap_bytes": 28191456
+        },
+        {
+          "name": "source",
+          "len": 1048590,
+          "capacity": 2097152,
+          "elem_bytes": 1,
+          "vector_used_bytes": 1048590,
+          "vector_reserved_bytes": 2097152
+        },
+        {
+          "stage": "lex_done",
+          "rss_kib": 31160,
+          "hi_kib": 80008,
+          "glibc_live_plus_mmap_bytes": 25488032,
+          "glibc_free_heap_bytes": 4842848
+        },
+        {
+          "name": "token",
+          "len": 106504,
+          "capacity": 131072,
+          "elem_bytes": 152,
+          "vector_used_bytes": 16188608,
+          "vector_reserved_bytes": 19922944
+        },
+        {
+          "name": "token_text",
+          "count": 98311,
+          "len": 587641,
+          "capacity": 884768,
+          "usable_bytes": 2621640
+        },
+        {
+          "stage": "ast_live",
+          "rss_kib": 50052,
+          "hi_kib": 80008,
+          "glibc_live_plus_mmap_bytes": 55765872,
+          "glibc_free_heap_bytes": 17032336
+        },
+        {
+          "name": "expressions",
+          "len": 90112,
+          "capacity": 131072,
+          "elem_bytes": 216,
+          "vector_used_bytes": 19464192,
+          "vector_reserved_bytes": 28311552
+        },
+        {
+          "name": "statements",
+          "len": 8192,
+          "capacity": 8192,
+          "elem_bytes": 216,
+          "vector_used_bytes": 1769472,
+          "vector_reserved_bytes": 1769472
+        },
+        {
+          "name": "lists",
+          "len": 16384,
+          "capacity": 16384,
+          "elem_bytes": 8,
+          "vector_used_bytes": 131072,
+          "vector_reserved_bytes": 131072
+        },
+        {
+          "name": "name_tokens",
+          "len": 8192,
+          "capacity": 8192,
+          "elem_bytes": 8,
+          "vector_used_bytes": 65536,
+          "vector_reserved_bytes": 65536
+        },
+        {
+          "stage": "ast_dropped",
+          "rss_kib": 50052,
+          "hi_kib": 80008,
+          "glibc_live_plus_mmap_bytes": 25488032,
+          "glibc_free_heap_bytes": 47310176
+        },
+        {
+          "stage": "atoms_live",
+          "rss_kib": 50052,
+          "hi_kib": 80008,
+          "glibc_live_plus_mmap_bytes": 28633776,
+          "glibc_free_heap_bytes": 44164432
+        },
+        {
+          "name": "atoms",
+          "len": 114696,
+          "capacity": 131072,
+          "elem_bytes": 24,
+          "vector_used_bytes": 2752704,
+          "vector_reserved_bytes": 3145728
+        },
+        {
+          "stage": "rendered",
+          "rss_kib": 50052,
+          "hi_kib": 80008,
+          "glibc_live_plus_mmap_bytes": 30731008,
+          "glibc_free_heap_bytes": 42067200
+        },
+        {
+          "name": "output",
+          "len": 1048590,
+          "capacity": 2097152,
+          "elem_bytes": 1,
+          "vector_used_bytes": 1048590,
+          "vector_reserved_bytes": 2097152
+        },
+        {
+          "stage": "atoms_dropped",
+          "rss_kib": 50052,
+          "hi_kib": 80008,
+          "glibc_live_plus_mmap_bytes": 27585264,
+          "glibc_free_heap_bytes": 45212944
+        },
+        {
+          "stage": "lex_done",
+          "rss_kib": 50840,
+          "hi_kib": 80008,
+          "glibc_live_plus_mmap_bytes": 50923552,
+          "glibc_free_heap_bytes": 21874656
+        },
+        {
+          "name": "token",
+          "len": 106504,
+          "capacity": 131072,
+          "elem_bytes": 152,
+          "vector_used_bytes": 16188608,
+          "vector_reserved_bytes": 19922944
+        },
+        {
+          "name": "token_text",
+          "count": 98311,
+          "len": 587641,
+          "capacity": 884768,
+          "usable_bytes": 2621608
+        },
+        {
+          "stage": "ast_live",
+          "rss_kib": 78728,
+          "hi_kib": 80008,
+          "glibc_live_plus_mmap_bytes": 81201392,
+          "glibc_free_heap_bytes": 21419792
+        },
+        {
+          "name": "expressions",
+          "len": 90112,
+          "capacity": 131072,
+          "elem_bytes": 216,
+          "vector_used_bytes": 19464192,
+          "vector_reserved_bytes": 28311552
+        },
+        {
+          "name": "statements",
+          "len": 8192,
+          "capacity": 8192,
+          "elem_bytes": 216,
+          "vector_used_bytes": 1769472,
+          "vector_reserved_bytes": 1769472
+        },
+        {
+          "name": "lists",
+          "len": 16384,
+          "capacity": 16384,
+          "elem_bytes": 8,
+          "vector_used_bytes": 131072,
+          "vector_reserved_bytes": 131072
+        },
+        {
+          "name": "name_tokens",
+          "len": 8192,
+          "capacity": 8192,
+          "elem_bytes": 8,
+          "vector_used_bytes": 65536,
+          "vector_reserved_bytes": 65536
+        },
+        {
+          "stage": "ast_dropped",
+          "rss_kib": 78728,
+          "hi_kib": 80008,
+          "glibc_live_plus_mmap_bytes": 50923552,
+          "glibc_free_heap_bytes": 51697632
+        },
+        {
+          "stage": "verified",
+          "rss_kib": 78728,
+          "hi_kib": 80008,
+          "glibc_live_plus_mmap_bytes": 50923552,
+          "glibc_free_heap_bytes": 51697632
+        },
+        {
+          "stage": "file_dropped",
+          "rss_kib": 78728,
+          "hi_kib": 80008,
+          "glibc_live_plus_mmap_bytes": 67360,
+          "glibc_free_heap_bytes": 102553824
+        },
+        {
+          "stage": "source",
+          "rss_kib": 78728,
+          "hi_kib": 80008,
+          "glibc_live_plus_mmap_bytes": 2164528,
+          "glibc_free_heap_bytes": 100456656
+        },
+        {
+          "name": "source",
+          "len": 1048590,
+          "capacity": 2097152,
+          "elem_bytes": 1,
+          "vector_used_bytes": 1048590,
+          "vector_reserved_bytes": 2097152
+        },
+        {
+          "stage": "lex_done",
+          "rss_kib": 78728,
+          "hi_kib": 80008,
+          "glibc_live_plus_mmap_bytes": 25514832,
+          "glibc_free_heap_bytes": 77106352
+        },
+        {
+          "name": "token",
+          "len": 106504,
+          "capacity": 131072,
+          "elem_bytes": 152,
+          "vector_used_bytes": 16188608,
+          "vector_reserved_bytes": 19922944
+        },
+        {
+          "name": "token_text",
+          "count": 98311,
+          "len": 587641,
+          "capacity": 884768,
+          "usable_bytes": 2621704
+        },
+        {
+          "stage": "ast_live",
+          "rss_kib": 78728,
+          "hi_kib": 80008,
+          "glibc_live_plus_mmap_bytes": 55792672,
+          "glibc_free_heap_bytes": 46828512
+        },
+        {
+          "name": "expressions",
+          "len": 90112,
+          "capacity": 131072,
+          "elem_bytes": 216,
+          "vector_used_bytes": 19464192,
+          "vector_reserved_bytes": 28311552
+        },
+        {
+          "name": "statements",
+          "len": 8192,
+          "capacity": 8192,
+          "elem_bytes": 216,
+          "vector_used_bytes": 1769472,
+          "vector_reserved_bytes": 1769472
+        },
+        {
+          "name": "lists",
+          "len": 16384,
+          "capacity": 16384,
+          "elem_bytes": 8,
+          "vector_used_bytes": 131072,
+          "vector_reserved_bytes": 131072
+        },
+        {
+          "name": "name_tokens",
+          "len": 8192,
+          "capacity": 8192,
+          "elem_bytes": 8,
+          "vector_used_bytes": 65536,
+          "vector_reserved_bytes": 65536
+        },
+        {
+          "stage": "ast_dropped",
+          "rss_kib": 78728,
+          "hi_kib": 80008,
+          "glibc_live_plus_mmap_bytes": 25514832,
+          "glibc_free_heap_bytes": 77106352
+        },
+        {
+          "stage": "atoms_live",
+          "rss_kib": 78728,
+          "hi_kib": 80008,
+          "glibc_live_plus_mmap_bytes": 28660576,
+          "glibc_free_heap_bytes": 73960608
+        },
+        {
+          "name": "atoms",
+          "len": 114696,
+          "capacity": 131072,
+          "elem_bytes": 24,
+          "vector_used_bytes": 2752704,
+          "vector_reserved_bytes": 3145728
+        },
+        {
+          "stage": "rendered",
+          "rss_kib": 78728,
+          "hi_kib": 80008,
+          "glibc_live_plus_mmap_bytes": 30757808,
+          "glibc_free_heap_bytes": 71863376
+        },
+        {
+          "name": "output",
+          "len": 1048590,
+          "capacity": 2097152,
+          "elem_bytes": 1,
+          "vector_used_bytes": 1048590,
+          "vector_reserved_bytes": 2097152
+        },
+        {
+          "stage": "atoms_dropped",
+          "rss_kib": 78728,
+          "hi_kib": 80008,
+          "glibc_live_plus_mmap_bytes": 27612064,
+          "glibc_free_heap_bytes": 75009120
+        },
+        {
+          "stage": "lex_done",
+          "rss_kib": 78728,
+          "hi_kib": 80008,
+          "glibc_live_plus_mmap_bytes": 50948352,
+          "glibc_free_heap_bytes": 51672832
+        },
+        {
+          "name": "token",
+          "len": 106504,
+          "capacity": 131072,
+          "elem_bytes": 152,
+          "vector_used_bytes": 16188608,
+          "vector_reserved_bytes": 19922944
+        },
+        {
+          "name": "token_text",
+          "count": 98311,
+          "len": 587641,
+          "capacity": 884768,
+          "usable_bytes": 2621608
+        },
+        {
+          "stage": "ast_live",
+          "rss_kib": 90384,
+          "hi_kib": 90216,
+          "glibc_live_plus_mmap_bytes": 81226192,
+          "glibc_free_heap_bytes": 21394992
+        },
+        {
+          "name": "expressions",
+          "len": 90112,
+          "capacity": 131072,
+          "elem_bytes": 216,
+          "vector_used_bytes": 19464192,
+          "vector_reserved_bytes": 28311552
+        },
+        {
+          "name": "statements",
+          "len": 8192,
+          "capacity": 8192,
+          "elem_bytes": 216,
+          "vector_used_bytes": 1769472,
+          "vector_reserved_bytes": 1769472
+        },
+        {
+          "name": "lists",
+          "len": 16384,
+          "capacity": 16384,
+          "elem_bytes": 8,
+          "vector_used_bytes": 131072,
+          "vector_reserved_bytes": 131072
+        },
+        {
+          "name": "name_tokens",
+          "len": 8192,
+          "capacity": 8192,
+          "elem_bytes": 8,
+          "vector_used_bytes": 65536,
+          "vector_reserved_bytes": 65536
+        },
+        {
+          "stage": "ast_dropped",
+          "rss_kib": 90384,
+          "hi_kib": 90216,
+          "glibc_live_plus_mmap_bytes": 50948352,
+          "glibc_free_heap_bytes": 51672832
+        },
+        {
+          "stage": "verified",
+          "rss_kib": 90384,
+          "hi_kib": 90216,
+          "glibc_live_plus_mmap_bytes": 50948352,
+          "glibc_free_heap_bytes": 51672832
+        },
+        {
+          "stage": "file_dropped",
+          "rss_kib": 90384,
+          "hi_kib": 90216,
+          "glibc_live_plus_mmap_bytes": 92032,
+          "glibc_free_heap_bytes": 102529152
+        }
+      ]
+    }
+  }
+}

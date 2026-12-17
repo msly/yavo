@@ -104,7 +104,10 @@ fn largest[T: Ord + Copy](xs: []T) -> ?T of xs {   // 泛型和接口约束
 
 - 构造：`Point{x: 1.0}`、`Shape.Circle(r: 2.0)`；类型已知时可以简写成 `.Circle(r: 2.0)`。
 - 类型转换必须显式：`f64(n)`、`int(x)`。没有隐式转换，只有语义表第 8 节列出的几种自动操作。
-- 比较：`==` 需要类型实现 `Eq`，`<` 等需要实现 `Ord`；整数、`str`、`String`、可比较元素组成的元组自动实现。两边类型必须相同，例外是 `String` 和 `str` 可以直接比较（`name == "bob"`、`s < t`）。浮点数可以直接用 `==`、`<`（按 IEEE 754），但不满足 `Eq`、`Ord`：不能用 `v.sort()` 或 `largest[f64]`，排序写 `v.sortBy((a, b) => a.totalCmp(b) == .Less)`。自定义类型写 `struct Version: Ord` 并实现 `cmp` 方法。
+- **约束、运算符、Map 键分别检查。** 元组的成员可递归满足 `Eq/Ord`，但当前实现不支持元组比较运算符：直接用 `==`、`!=` 或在泛型实例中比较，仍会报 `E0501`。不要把 `T: Eq` 当成比较运算符的保证。
+- 比较已支持的类型：操作数通常要同类型；`String` 与 `str` 可以直接按字节比较（如 `name == "bob"`）。浮点的 `==`、`<` 按 IEEE 754 运算，但不满足 `Eq/Ord`；排序用 `v.sortBy((a, b) => a.totalCmp(b) == .Less)`。用户类型可声明 `Eq` 并实现 `eq`，或声明 `Ord` 并实现 `cmp`。
+- `Map` 键与 `Set` 元素需要内建哈希支持：有符号、无符号整数（含 `int/i64`、`byte/u8`）、`str`、`String`、`Id[T]`。不支持元组、布尔、浮点，给用户类型声明 `Eq/Ord` 也不会开启哈希。需要双列键，可用两层 `Map`，见 [CSV 分组计数](../examples/csv-group-count/README.md)。
+- **比较两个元组**：先将左右表达式各求值一次并存入局部变量，再比较相应成员，例如 `left.0 == right.0 && left.1 == right.1`。参见[可运行示例](../examples/tuple-compare/main.yv)。
 - 泛型函数的返回值可能携带借用时也写来源，例如上面的 `largest` 写 `-> ?T of xs`；用在 `int` 上时不会借住数组。
 - 泛型结构体同样用方括号；字面量要写出类型参数，方法里用 `T`、`Self`：
 
@@ -195,7 +198,7 @@ match take(&opt) {
 
 - 不使用错误时允许 `catch _ => 0` 或 `catch _ { return }`：错误在处理体开始前释放；`catch _e` 则保留到处理体结束。自动修复只改为 `_e`，不改为 `_`。
 - `T ! E` 的四种用法：`try f()`、`f() catch e => 替代值`、`f() catch e { … }`（块里必须离开：`return`、`break`、`continue` 或 `panic`）、`match f() { ok(v) => … err(e) => … }`。
-- `try` 只能用在返回 `… ! E` 的函数里，而且错误类型要一致。
+- `try` 只能用在返回 `… ! E` 的函数里，而且错误类型要一致。 `try` 不隐式转换错误。不同错误类型时，用 `catch e => return err(...)` 显式提取或映射上下文；例如 `json.selectObject(...) catch e => return err(e.offset)` 将解析错误映射为字节偏移。
 - 不处理就使用是编译错误。越界、溢出、除零是 panic，不是错误值。
 
 ## 4. 所有权：九条规则
@@ -304,6 +307,7 @@ fn main() {
 | 解析数字 | `s.parseInt()`（`?int`）、`s.parseFloat()`（`?f64`） | 否 |
 | 拼接字符串 | `var out = String{}`，`out.push("text")`；`push` 接受 `str` 或 `String`，只读取实参，不消费；或 `format("${a}-${b}")` | 是 |
 | 字节转字符串 | `String.fromUtf8(bytes)` 消费字节数组；成功得 `String`，失败得 `Utf8Error{offset: ...}`，输入被释放 | 契约为可能；允许复用原缓冲区 |
+| 可恢复字节转字符串（实验） | `String.tryTakeUtf8(&bytes)` 成功接管原缓冲区，源向量清空可重用；失败返回相同首错偏移，源内容和容量不变 | 转换本身不分配，也不复制字节 |
 | 字节字面量 | `'a'`、`'\n'`；判断：`c >= '0' && c <= '9'` | 否 |
 | `Vec` 基本操作 | `v.push(x)`、`v.pop()`（`?T`，拥有的值）、`v.len()`、`v[i]`、`v[i] = x`、`v[i] += x`、`v[a..b]`、`v.contains(x)`、`v.join(", ")`（元素必须是 `str` 或 `String`，数字先 `format` 成 `String`）；v1 没有 `remove`、`insert`、`clear`，要删除或插入中间元素就构造新的 `Vec` | `push` 扩容和 `join` 时会 |
 | 排序 | `v.sort()`（要求 `Ord`）；`v.sortBy((a, b) => a.1 > b.1)`；浮点数用 `sortBy` 加 `totalCmp`；两者都是稳定排序 | 是（临时缓冲区） |
@@ -403,8 +407,9 @@ fn main() {
 }
 ```
 
-- 公开类型的字段和方法都可以访问（还没有字段级私有）。导入只对写它的文件有效，不会传递；每个文件各自写 `use std/...`。互相导入是允许的。
-- 两个模块有同名类型时必须写 `a.Point`、`b.Point`。找不到或未导出的名字报 `E0010`。
+- 导入只对写它的文件有效，不会传递；每个文件各自写 `use std/...`。互相导入是允许的。公开结构体的 `private` 字段只在定义模块可读写、借用或初始化；使用公开工厂，限定类型也不会绕过私有字段。
+- 类型短名先找本文件；没有本地声明且只有一个导入模块导出该类型时，可以用短名。多个导出同名时，编译器报 `E0010` 并列出可用的限定写法，如 `a.Point` 和 `b.Point`，不按导入顺序选。只要选择了模块，类型注解和构造就绑定到那个模块的声明。
+- 跨模块函数始终用 `a.draw()`、`b.draw()`；裸 `draw()` 不从导入模块找。局部值名会遮蔽同名模块的值调用，建议换一个局部变量名。找不到或未导出的名字报 `E0010`。
 - `yavo fix` 目前只处理单文件程序；多文件项目报 `U0001` 并且不改文件。
 
 ### 并发
@@ -444,11 +449,13 @@ fn parallelSum(nums: Vec[int]) -> int {
 
 ### 命令行
 
-`test` 块和 `yavo test` 还没有实现（写 `test "..." { }` 是语法错误）；要自测就写一个小程序或在 `main` 里用 `assert`。
+`yavo test` 按名称运行当前项目目录中的 `*_test.yv`。测试是普通 `fn main()` 程序，不支持 `test "..." { }` 语法。
 
 | 命令 | 作用 |
 | --- | --- |
 | `yavo run main.yv` | 编译并运行 |
+| `yavo test [--json] [-- FILE.yv ...]` | 执行当前目录的普通测试程序；详见 [项目测试](native-test.md) |
+| `yavo fmt FILE.yv` | 只读排版到标准输出；`--check` 允许多个显式文件，详见 [源文件排版](native-fmt.md) |
 | `yavo build main.yv -o app` | 编译；`--release` 开优化，`--target x86_64-windows-gnu` 交叉编译 |
 | `yavo check main.yv [--json]` | 只检查，不生成程序；`--json` 输出结构化诊断 |
 | `yavo fix main.yv [--dry-run]` | 只自动应用不改变语义的修复（如未用变量改名 `_x`、补上缺的导入），其余只列候选；`--dry-run` 只预览 |
@@ -510,4 +517,4 @@ fn parallelSum(nums: Vec[int]) -> int {
 
 ## 9. 尚未实现（用了会报 `U0001` 或语法错误）
 
-`test` 块与 `yavo test`、`yavo fmt/doc/explain/audit`；通用时钟 API（实验 `std/time` 仅拆分 Unix 毫秒）、`std/rand`；`Vec` 的 `remove`、`insert`、`clear`；开放切片 `x[a..]`、`x[..b]`（写 `x[a..x.len()]`）；遍历 `Arena`；元组做 `Map` 键、元组比较和打印；泛型枚举；带载荷枚举的 `==`；`match` 里的字面量模式（`.Num(0)`、`1 =>`）；一般闭包值和把闭包当参数传给自己的函数（`sortBy`、`update`、`Heap.by` 可以）；`spawn` 之外的线程写法，`spawn` 的实参不能是 `&inout`；包依赖、`unsafe`、C 互操作。
+`test` 块、`yavo doc/explain/audit`；通用时钟 API（实验 `std/time` 仅拆分 Unix 毫秒）、`std/rand`；`Vec` 的 `remove`、`insert`、`clear`；开放切片 `x[a..]`、`x[..b]`（写 `x[a..x.len()]`）；遍历 `Arena`；元组做 `Map` 键、元组比较和打印；泛型枚举；带载荷枚举的 `==`；`match` 里的字面量模式（`.Num(0)`、`1 =>`）；一般闭包值和把闭包当参数传给自己的函数（`sortBy`、`update`、`Heap.by` 可以）；`spawn` 之外的线程写法，`spawn` 的实参不能是 `&inout`；包依赖、`unsafe`、C 互操作。

@@ -1,0 +1,33 @@
+// The only difference between these traversals is how they obtain views.
+use std/{io, os, iter, strings}
+
+fn eager(text: str) -> int {
+    var total = 0
+    for line in text.lines() {
+        let parts = line.split(" ")
+        total += parts[0].len()
+    }
+    return total
+}
+
+fn lazy(text: str) -> int {
+    var pos = Cursor{}
+    var total = 0
+    while true {
+        let line = strings.nextLine(text, &pos) ?? break
+        var field = Cursor{}
+        let first = strings.nextSplit(line, " ", &field) ?? ""
+        total += first.len()
+    }
+    return total
+}
+
+fn main() {
+    let args = os.args()
+    let text = io.readAllLimited(16777216) catch _ { panic("input") }
+    if args[1] == "eager" {
+        println(eager(text))
+    } else if args[1] == "lazy" {
+        println(lazy(text))
+    } else { panic("expected eager or lazy") }
+}

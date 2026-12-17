@@ -1,0 +1,58 @@
+use std/url
+
+fn badPath(input: str, code: str, at: int) {
+    let unexpected = url.decodePathSegment(input) catch e {
+        assert(e.code == code && e.offset == at)
+        return
+    }
+    panic("accepted invalid path")
+}
+
+fn badComponent(input: str, code: str, at: int) {
+    badPath(input, code, at)
+    let unexpected = url.decodeFormComponent(input) catch e {
+        assert(e.code == code && e.offset == at)
+        return
+    }
+    panic("accepted invalid form")
+}
+
+fn badQuery(input: str, code: str, at: int) {
+    let unexpected = url.parseQuery(input) catch e {
+        assert(e.code == code && e.offset == at)
+        return
+    }
+    panic("accepted invalid query")
+}
+
+fn main() {
+    // '%' is the start of any malformed escape. UTF-8 validation occurs
+    // only after all escapes in this component have been read.
+    badComponent("%", "invalid-escape", 0)
+    badComponent("x%A", "invalid-escape", 1)
+    badComponent("x%g0", "invalid-escape", 1)
+    badComponent("x%0G", "invalid-escape", 1)
+    badComponent("%FF%G0", "invalid-escape", 3)
+    badComponent("é+%2F%猫", "invalid-escape", 6)
+
+    // Invalid octet, isolated continuation, overlong, surrogate, > U+10FFFF,
+    // invalid continuation and truncated sequence, with original byte offsets.
+    badComponent("%FF", "utf8", 0)
+    badComponent("%80", "utf8", 0)
+    badComponent("%C0%AF", "utf8", 0)
+    badComponent("%ED%A0%80", "utf8", 0)
+    badComponent("%F4%90%80%80", "utf8", 0)
+    badComponent("💡%07%E2%28%A1", "utf8", 7)
+    badComponent("é+%2F%F0%9F%92", "utf8", 6)
+
+    // Query offsets count all prior components, raw delimiters, escaped
+    // bytes and multibyte UTF-8, even when decoded lengths are different.
+    badQuery("%E7%8C%AB=v&%G0=v", "invalid-escape", 12)
+    badQuery("a=1&&=%2B%", "invalid-escape", 9)
+    badQuery("a=%26&x=%A&z=1", "invalid-escape", 8)
+    badQuery("a=%2B&猫=%F0%9F%92%A9%FF", "utf8", 22)
+    badQuery("a=%3D&x=é%C0%AF", "utf8", 10)
+    badQuery("x=%C3%A9+%F0%9F", "utf8", 9)
+    badQuery("ok=1&%80=%GG", "utf8", 5)
+    badQuery("a=%FF&b=%G0", "utf8", 2)
+}

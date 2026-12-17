@@ -1,0 +1,42 @@
+{
+  "checks": [
+    {
+      "argv": [
+        "test"
+      ],
+      "exit": 0,
+      "inputs_unchanged": true,
+      "stderr": "",
+      "stdout": "PASS \"chunks_test.yv\" (19686 ms)\nPASS \"errors_test.yv\" (262 ms)\nPASS \"reader_test.yv\" (242 ms)\ntests: 3, 3 passed, 0 failed\n"
+    },
+    {
+      "argv": [
+        "test",
+        "--json"
+      ],
+      "exit": 0,
+      "inputs_unchanged": true,
+      "stderr": "",
+      "stdout": "{\"schema\":\"yavo-test/v1\",\"event\":\"case\",\"path\":\"chunks_test.yv\",\"status\":\"pass\",\"stage\":\"run\",\"code\":0,\"signal\":0,\"duration_ms\":644,\"out_truncated\":false,\"err_truncated\":false,\"stdout_encoding\":\"utf8\",\"stdout\":\"\",\"stderr_encoding\":\"utf8\",\"stderr\":\"\"}\n{\"schema\":\"yavo-test/v1\",\"event\":\"case\",\"path\":\"errors_test.yv\",\"status\":\"pass\",\"stage\":\"run\",\"code\":0,\"signal\":0,\"duration_ms\":333,\"out_truncated\":false,\"err_truncated\":false,\"stdout_encoding\":\"utf8\",\"stdout\":\"\",\"stderr_encoding\":\"utf8\",\"stderr\":\"\"}\n{\"schema\":\"yavo-test/v1\",\"event\":\"case\",\"path\":\"reader_test.yv\",\"status\":\"pass\",\"stage\":\"run\",\"code\":0,\"signal\":0,\"duration_ms\":269,\"out_truncated\":false,\"err_truncated\":false,\"stdout_encoding\":\"utf8\",\"stdout\":\"\",\"stderr_encoding\":\"utf8\",\"stderr\":\"\"}\n{\"schema\":\"yavo-test/v1\",\"event\":\"summary\",\"total\":3,\"passed\":3,\"failed\":0}\n"
+    },
+    {
+      "argv": [
+        "test",
+        "--",
+        "errors_test.yv"
+      ],
+      "exit": 0,
+      "inputs_unchanged": true,
+      "stderr": "",
+      "stdout": "PASS \"errors_test.yv\" (250 ms)\ntests: 1, 1 passed, 0 failed\n"
+    }
+  ],
+  "clean_project": true,
+  "compiler_sha256": "88343387e982486f33ad1190415571bbb885d61227876b083be7b9256bf4a40c",
+  "inputs_sha256": {
+    "chunks_test.yv": "781dc54040d31889ad3a9e9d478502521fc0e7eba96121ecc89bb14c92cabbf8",
+    "errors_test.yv": "7c479bf49050457d9b628dd09062ee5d22ed2eb0703dabbd6a9e7bc62e082dd4",
+    "reader_test.yv": "ea27ae145e20d789337505b11b0849fd9a4faa6dbe514c8f8d7c830ac0b7f8e3",
+    "records.csv": "edde4484494622bcc69bcd5b8c35f785253e6409626a0d1d637c7baa0ce5fbb0"
+  }
+}

@@ -1,0 +1,363 @@
+{
+  "base": "8874d59d8437f64a7213f9f8c6ac244633ed5b61",
+  "qualified_commit": "6441eb1ce27d6465f1450c0efea3744490c8f1dd",
+  "seed": {
+    "checks": {
+      "c1_equals_c2": true,
+      "s1_equals_s2": true,
+      "s1_run_hello": true,
+      "driver_built_compiler_reproduces_c1": true,
+      "compiled_inputs_unchanged": true
+    },
+    "binary_sha256": "6dabdf4f6c9f9aaaaa889b7168bad5dcc349525abe4a4c64cf44155f39ce1c57",
+    "generated_c_sha256": "519e62902166656e5fb32bae51a97a5894e3f8960140f41a815c334e7cae8424"
+  },
+  "diagnostic": {
+    "code": "E0501",
+    "message": "Box[Interface] does not implement Eq or Ord",
+    "site": "binary operator"
+  },
+  "differential": {
+    "counts": {
+      "new_reject": 17,
+      "old_reject": 4,
+      "valid": 7
+    },
+    "sha256": "99e2326e1372e2df395907ccfcd400eb92bf01f9cc4d1d02b7d46eefde7b7b95"
+  },
+  "native": {
+    "negative_cases": 5,
+    "positive_cases": 1,
+    "sha256": "0bdf7edf007051f9cd9f42207a12a9090ab0c7858b0e9110a84633c86e415f36",
+    "positive_stdout": "false\ntrue\ntrue\ntrue\nfalse\ntrue\ntrue\ntrue\n",
+    "negative_locations": {
+      "compare-eq.yv": {
+        "file": "compare-eq.yv",
+        "line": 6,
+        "column": 17,
+        "end_line": 6,
+        "end_column": 19,
+        "start": 145,
+        "end": 147
+      },
+      "compare-ne.yv": {
+        "file": "compare-ne.yv",
+        "line": 6,
+        "column": 17,
+        "end_line": 6,
+        "end_column": 19,
+        "start": 145,
+        "end": 147
+      },
+      "minimal-eq.yv": {
+        "file": "minimal-eq.yv",
+        "line": 2,
+        "column": 42,
+        "end_line": 2,
+        "end_column": 44,
+        "start": 75,
+        "end": 77
+      },
+      "minimal-ne.yv": {
+        "file": "minimal-ne.yv",
+        "line": 2,
+        "column": 42,
+        "end_line": 2,
+        "end_column": 44,
+        "start": 75,
+        "end": 77
+      },
+      "generic-field.yv": {
+        "file": "generic-field.yv",
+        "line": 7,
+        "column": 43,
+        "end_line": 7,
+        "end_column": 45,
+        "start": 194,
+        "end": 196
+      }
+    }
+  },
+  "privacy": {
+    "old_sha256": "ccdc891e61396ed727652653597bcdb1db8e07fe16f7f8bdc17281d0154efe2f",
+    "cases": 71,
+    "old_marker": "E0020",
+    "old_ok": 58,
+    "new_sha256": "6dabdf4f6c9f9aaaaa889b7168bad5dcc349525abe4a4c64cf44155f39ce1c57",
+    "unmarked_identical": 71,
+    "marked_ok": 17,
+    "privacy_rejects": 42,
+    "legacy_rejects": 12
+  },
+  "ownership": {
+    "accepted": 5,
+    "rejected": 39,
+    "cases": [
+      [
+        "normal",
+        "ok"
+      ],
+      [
+        "move",
+        "ok"
+      ],
+      [
+        "legacy",
+        "ok"
+      ],
+      [
+        "projection",
+        "ok"
+      ],
+      [
+        "same-kind-swap",
+        "ok"
+      ],
+      [
+        "accept-connection",
+        "E0001"
+      ],
+      [
+        "reply-listener",
+        "E0001"
+      ],
+      [
+        "port-integer",
+        "E0001"
+      ],
+      [
+        "close-mixed",
+        "E0001"
+      ],
+      [
+        "legacy-close-owner",
+        "E0001"
+      ],
+      [
+        "legacy-port-owner",
+        "E0001"
+      ],
+      [
+        "listener-number",
+        "E0001"
+      ],
+      [
+        "swap-mixed",
+        "E0001"
+      ],
+      [
+        "listener-use-after-move",
+        "E0402"
+      ],
+      [
+        "listener-clone-owner",
+        "E0010"
+      ],
+      [
+        "listener-clone-state",
+        "E0010"
+      ],
+      [
+        "listener-explicit-drop",
+        "E0010"
+      ],
+      [
+        "listener-clone-vector",
+        "U0001"
+      ],
+      [
+        "listener-extract",
+        "E0401"
+      ],
+      [
+        "listener-take",
+        "E0405"
+      ],
+      [
+        "listener-read-token",
+        "U0001"
+      ],
+      [
+        "listener-write-token",
+        "E0001"
+      ],
+      [
+        "listener-raw-socket",
+        "E0010"
+      ],
+      [
+        "listener-forge",
+        "E0010"
+      ],
+      [
+        "listener-borrow",
+        "E0401"
+      ],
+      [
+        "listener-alias",
+        "E0102"
+      ],
+      [
+        "connection-use-after-move",
+        "E0402"
+      ],
+      [
+        "connection-clone-owner",
+        "E0010"
+      ],
+      [
+        "connection-clone-state",
+        "E0010"
+      ],
+      [
+        "connection-explicit-drop",
+        "E0010"
+      ],
+      [
+        "connection-clone-vector",
+        "U0001"
+      ],
+      [
+        "connection-extract",
+        "E0401"
+      ],
+      [
+        "connection-take",
+        "E0405"
+      ],
+      [
+        "connection-read-token",
+        "U0001"
+      ],
+      [
+        "connection-write-token",
+        "E0001"
+      ],
+      [
+        "connection-raw-socket",
+        "E0010"
+      ],
+      [
+        "connection-forge",
+        "E0010"
+      ],
+      [
+        "connection-borrow",
+        "E0401"
+      ],
+      [
+        "connection-alias",
+        "E0102"
+      ],
+      [
+        "empty-listener",
+        "E0018"
+      ],
+      [
+        "fake-listener",
+        "E0010"
+      ],
+      [
+        "fake-shape",
+        "E0001"
+      ],
+      [
+        "fake-explicit",
+        "E0010"
+      ],
+      [
+        "fake-shadow",
+        "E0001"
+      ]
+    ]
+  },
+  "old_corpus": {
+    "frozen": {
+      "base": "8874d59d8437f64a7213f9f8c6ac244633ed5b61",
+      "cases": 2241,
+      "helper_files": 39,
+      "kinds": {
+        "panic": 73,
+        "reject": 1166,
+        "run": 887,
+        "shared_unsupported": 90,
+        "unsupported": 25
+      },
+      "prefixes": 3,
+      "registry_sha256": "43eb3d68d858d253c5cc8dfa68f2c5157f4537f8787e785c8020d88805eb0992",
+      "scratch_inodes": 94
+    },
+    "sha256": "9508c6e2e1e3e02c9e426feaf2a3dc64eb77b79a8253f86c90abe8a4e1694c96",
+    "result": {
+      "exclusions": 0,
+      "passed": true,
+      "summary": {
+        "check_equal": 2241,
+        "checked": 2241,
+        "emit_equal": 960,
+        "emit_ok": 960,
+        "emitted": 960,
+        "oracle_ok": 2241
+      }
+    }
+  },
+  "disk_min": {
+    "build": {
+      "bytes": 6086881280,
+      "inodes": 150955
+    },
+    "tmpfs_observed_read_only": {
+      "bytes": 3015458816,
+      "inodes": 1230669
+    }
+  },
+  "cleanup": {
+    "net_bytes": 56922112,
+    "net_inodes": 742,
+    "before": {
+      "workspace": {
+        "bytes": 6124269568,
+        "inodes": 151377,
+        "dev": 65040
+      },
+      "shared": {
+        "bytes": 6124269568,
+        "inodes": 151377,
+        "dev": 65040
+      },
+      "tmp": {
+        "bytes": 3015606272,
+        "inodes": 1230705,
+        "dev": 39
+      },
+      "shm": {
+        "bytes": 5225701376,
+        "inodes": 1275791,
+        "dev": 49
+      }
+    },
+    "after": {
+      "workspace": {
+        "bytes": 6181191680,
+        "inodes": 152119,
+        "dev": 65040
+      },
+      "shared": {
+        "bytes": 6181191680,
+        "inodes": 152119,
+        "dev": 65040
+      },
+      "tmp": {
+        "bytes": 3015606272,
+        "inodes": 1230705,
+        "dev": 39
+      },
+      "shm": {
+        "bytes": 5225701376,
+        "inodes": 1275791,
+        "dev": 49
+      }
+    }
+  },
+  "scope": "Linux seed fixed point and focused native builds; old corpus checked/emitted only, no Full"
+}

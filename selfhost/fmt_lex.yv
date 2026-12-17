@@ -1,0 +1,137 @@
+use lexer
+
+// Half-open source spans, not decoded values. Tags: token (0), opaque quoted
+// literal (1), line comment (2), physical LF or CRLF (3). Only horizontal
+// whitespace between these atoms is available to the layout pass.
+pub struct FmtAtom {
+    start: int
+    end: int
+    tag: int
+}
+
+struct AtomCursor {
+    pos: int = 0
+    token: int = 0
+}
+
+// The lexer's Newline is a statement terminator, not a line inventory. Read
+// every physical newline from the gaps, including blank and continued lines.
+// The final synthetic terminator has no source bytes. Tag -1 is private EOF.
+fn nextAtom(source: str, tokens: Vec[Token], cursor: inout AtomCursor) -> FmtAtom ! String {
+    while cursor.token < tokens.len() && tokens[cursor.token].kind == .Newline {
+        cursor.token += 1
+    }
+    let i = cursor.token
+    if i >= tokens.len() { return err("missing end of file token".toString()) }
+    let start = tokens[i].start
+    if start < cursor.pos || start > source.len() {
+        return err("invalid or overlapping token span".toString())
+    }
+    while cursor.pos < start && (source[cursor.pos] == ' ' || source[cursor.pos] == '\t') {
+        cursor.pos += 1
+    }
+    let p = cursor.pos
+    if p < start {
+        if source[p] == '/' && p + 1 < start && source[p + 1] == '/' {
+            var end = p + 2
+            while end < source.len() && source[end] != '\n' { end += 1 }
+            if end > start { return err("token inside line comment".toString()) }
+            if end < source.len() && source[end - 1] == '\r' { end -= 1 }
+            cursor.pos = end
+            return ok(FmtAtom{start: p, end: end, tag: 2})
+        }
+        if source[p] == '\n' {
+            cursor.pos += 1
+        } else if source[p] == '\r' && p + 1 < start && source[p + 1] == '\n' {
+            cursor.pos += 2
+        } else {
+            return err(format("unsupported whitespace or unaccounted bytes at byte ${p}"))
+        }
+        return ok(FmtAtom{start: p, end: cursor.pos, tag: 3})
+    }
+
+    let kind = tokens[i].kind
+    if kind == .Eof {
+        if start != source.len() || tokens[i].end != start || i + 1 != tokens.len() {
+            return err("expected exactly one complete source file".toString())
+        }
+        return ok(FmtAtom{start: p, end: p, tag: -1})
+    }
+    cursor.token += 1
+    var tag = 0
+    if kind == .StringStart {
+        // InterpolationStart covers the inner expression AND the lexer emits
+        // its tokens. Skip the overlaps through the matching outer quote,
+        // retaining nested strings, formatting specs and escapes verbatim.
+        var depth = 1
+        while cursor.token < tokens.len() && depth > 0 {
+            let inner = tokens[cursor.token].kind
+            if inner == .DeferredError || inner == .Eof {
+                return err("invalid string interpolation".toString())
+            }
+            if inner == .StringStart { depth += 1 }
+            if inner == .StringEnd { depth -= 1 }
+            cursor.token += 1
+        }
+        if depth != 0 { return err("missing closing quote".toString()) }
+        tag = 1
+    } else if kind == .Text || kind == .Byte {
+        tag = 1
+    } else if kind != .Word && kind != .Number && kind != .Float && kind != .Symbol {
+        return err("unsupported token outside a literal".toString())
+    }
+    let end = tokens[cursor.token - 1].end
+    if end <= p || end > source.len() ||
+        (end < source.len() && source[end] >= 128 && source[end] < 192) {
+        return err("invalid token boundary".toString())
+    }
+    cursor.pos = end
+    return ok(FmtAtom{start: p, end: end, tag: tag})
+}
+
+pub fn scan(source: str, tokens: Vec[Token]) -> Vec[FmtAtom] ! String {
+    var atoms: Vec[FmtAtom] = []
+    var cursor = AtomCursor{}
+    while true {
+        let atom = try nextAtom(source, tokens, &cursor)
+        if atom.tag == -1 { break }
+        if atoms.len() >= 786432 { return err("formatter layout atom limit (786432) exceeded".toString()) }
+        atoms.push(atom)
+    }
+    return ok(atoms)
+}
+
+// typeArgumentsAhead and the postfix parser distinguish construction from
+// a block by adjacency, even if the token kinds and spellings are identical.
+fn sensitive(tokens: Vec[Token], i: int) -> bool {
+    if i == 0 || tokens[i].kind != .Symbol || tokens[i].text != "{" { return false }
+    let prev = i - 1
+    if tokens[prev].kind == .Symbol { return tokens[prev].text == "]" }
+    return tokens[prev].kind == .Word && tokens[prev].text.len() > 0 &&
+        tokens[prev].text[0] >= 'A' && tokens[prev].text[0] <= 'Z'
+}
+
+// Compare lexer semantics (including significant newlines) and raw spelling.
+// Eof.text is the diagnostic path. Stream both sides so verification needs
+// no second pair of atom vectors.
+pub fn same(source: str, before: Vec[Token], output: str, after: Vec[Token]) -> bool {
+    if before.len() != after.len() { return false }
+    for i in 0..before.len() {
+        if before[i].kind != after[i].kind { return false }
+        if before[i].kind != .Eof && before[i].text != after[i].text { return false }
+        if sensitive(before, i) {
+            let tight = before[i - 1].end == before[i].start
+            if tight != (after[i - 1].end == after[i].start) { return false }
+        }
+    }
+    var left = AtomCursor{}
+    var right = AtomCursor{}
+    while true {
+        let a = nextAtom(source, before, &left) catch _ { return false }
+        let b = nextAtom(output, after, &right) catch _ { return false }
+        if a.tag != b.tag { return false }
+        if a.tag == -1 { break }
+        if source[a.start..a.end] != output[b.start..b.end] { return false }
+    }
+    return true
+}

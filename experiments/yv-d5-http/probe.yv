@@ -1,0 +1,115 @@
+use std/http
+
+fn closed(handle: int) {
+    http.close(handle) catch e {
+        assert(e.code == "Closed")
+        return
+    }
+    panic("close succeeded twice")
+}
+
+fn server(listener: int, target: str, status: int, body: str) {
+    let request = http.accept(listener, 5000) catch e { panic(e.code) }
+    assert(request.target == target)
+    http.respond(request.socket, status, body, 5000) catch e { panic(e.code) }
+    closed(request.socket)
+}
+
+fn roundTrip(listener: int, port: int, target: str, status: int, body: str) {
+    scope {
+        spawn server(listener, target, status, body)
+        let response = http.get(port, target, 5000) catch e { panic(e.code) }
+        assert(response.status == status)
+        assert(response.body == body)
+    }
+}
+
+// Even a locally rejected response must close the socket without writing
+// a partial success. An abandoned request uses close() instead of respond().
+fn reject(listener: int, status: int, body: str, timeoutMs: int, code: str) {
+    let request = http.accept(listener, 5000) catch e { panic(e.code) }
+    assert(request.target == "/reject")
+    if status == 0 {
+        http.close(request.socket) catch e { panic(e.code) }
+        closed(request.socket)
+        return
+    }
+    http.respond(request.socket, status, body, timeoutMs) catch e {
+        assert(e.code == code)
+        closed(request.socket)
+        return
+    }
+    panic("sent an invalid response")
+}
+
+fn noResponse(port: int) {
+    let _ = http.get(port, "/reject", 5000) catch e {
+        assert(e.code == "UnexpectedEof" && e.offset == 0)
+        return
+    }
+    panic("response after rejection")
+}
+
+fn rejectResponse(listener: int, port: int, status: int, body: str, timeoutMs: int, code: str) {
+    scope {
+        spawn reject(listener, status, body, timeoutMs, code)
+        noResponse(port)
+    }
+}
+
+fn rejectGet(port: int, target: str, timeoutMs: int, code: str) {
+    let _ = http.get(port, target, timeoutMs) catch e {
+        assert(e.code == code)
+        return
+    }
+    panic("sent an invalid request")
+}
+
+fn emptyQueue(listener: int) {
+    let _ = http.accept(listener, 20) catch e {
+        assert(e.code == "Timeout")
+        return
+    }
+    panic("unexpected connection")
+}
+
+fn main() {
+    let listener = http.listen() catch e { panic(e.code) }
+    let port = http.port(listener) catch e { panic(e.code) }
+    assert(port > 0 && port <= 65535)
+
+    let overhead = format("GET  HTTP/1.1\r\nHost: 127.0.0.1:${port}\r\nConnection: close\r\n\r\n")
+    var target = "/".toString()
+    while target.len() + overhead.len() < 8192 { target.push("a") }
+    roundTrip(listener, port, target, 200, "{}")
+    target.push("b")
+    rejectGet(port, target, 5000, "HeadTooLarge")
+    rejectGet(port, "/\r\nX-Injected: bad", 5000, "InvalidTarget")
+    rejectGet(port, "/a%00#x", 5000, "InvalidTarget")
+    rejectGet(port, "/bad%0", 5000, "InvalidTarget")
+    rejectGet(port, "https://127.0.0.1/", 5000, "InvalidTarget")
+    rejectGet(0, "/", 5000, "InvalidArgument")
+    rejectGet(65536, "/", 5000, "InvalidArgument")
+    rejectGet(port, "/", 0, "InvalidArgument")
+    rejectGet(port, "/", 2147483648, "InvalidArgument")
+    emptyQueue(listener)
+
+    var large = "\"".toString()
+    for i in 0..65535 { large.push("0123456789abcdef") }
+    large.push("0123456789abcd\"")
+    assert(large.len() == 1048576)
+    roundTrip(listener, port, "/max", 200, large)
+    large.push(" ")
+    rejectResponse(listener, port, 200, large, 5000, "BodyTooLarge")
+    rejectResponse(listener, port, 204, "", 5000, "UnsupportedStatus")
+    rejectResponse(listener, port, 200, "{}", 0, "InvalidArgument")
+    rejectResponse(listener, port, 0, "", 0, "")
+
+    roundTrip(listener, port, "/v1/info?key=%2F&v=1+2", 200, "{\"msg\":\"你好！\"}")
+    roundTrip(listener, port, "/bad", 400, "null")
+    roundTrip(listener, port, "/missing", 404, "{}")
+    roundTrip(listener, port, "/error", 500, "{\"error\":true}")
+    http.close(listener) catch e { panic(e.code) }
+    closed(listener)
+    println("http ok")
+}

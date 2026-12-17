@@ -1,0 +1,54 @@
+{
+  "baseline": "75bac541d20c4cfdadace989a12179d9b5e7ca6d",
+  "platform": "Linux x86_64",
+  "zig": "0.17.1",
+  "seed": {
+    "checks": {
+      "c1_equals_c2": true,
+      "s1_equals_s2": true,
+      "s1_run_hello": true,
+      "driver_built_compiler_reproduces_c1": true,
+      "compiled_inputs_unchanged": true
+    },
+    "C1_C2_SHA256": "4835fb7bc229b43cf5092ae267deec2be11c7b20d47523299bdd427101c17438",
+    "S1_S2_SHA256": "ca5c1c624aaacfa33a736adcc839175d5d4a44eab1db855a42b65fb3e764153f",
+    "raw_receipt_sha256": "7f8ddc95d9283e80854017d59ede1b245199bd93049be0ae79b2854f366999e6",
+    "rust_available": {
+      "cargo": null,
+      "rustc": null,
+      "rustup": null
+    }
+  },
+  "actual_public_import": {
+    "library_probes": {
+      "GCC Debug": 38,
+      "GCC Release": 38,
+      "GCC ASan+UBSan": 38,
+      "compile_rejects": 4
+    },
+    "original_CLI_checks": {
+      "yv-search": 67,
+      "process-batch": 52,
+      "modes": [
+        "Zig Release (before/after)",
+        "GCC ASan+UBSan (after)"
+      ]
+    },
+    "frozen_contract": {
+      "search": 109,
+      "batch": 133,
+      "exact": 234,
+      "elapsed_only_normalized": 8,
+      "modes": [
+        "Zig Release",
+        "GCC ASan+UBSan"
+      ]
+    },
+    "leak_sanitizer": "not run; YV_ALLOC_CHECK enabled for instrumented builds"
+  },
+  "broader_validation": {
+    "D5 Full at 2b66351": "not run: no existing isolated writable mount with 9 GB available",
+    "D6 Core/Full": "not run: resource-prioritized targeted validation only",
+    "non-Linux native execution": "not run"
+  }
+}

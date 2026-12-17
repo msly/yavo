@@ -2,6 +2,8 @@ use std/{fs, os, process}
 use support
 use runtime_source
 use digest
+use fmt_cli
+use test_options
 
 // Native builds can opt into verified same-output reuse. Explicit targets and
 // run retain the uncached driver and the locked host Zig.
@@ -28,6 +30,8 @@ fn failure(status: int, message: str) -> DriverFailure {
 pub fn usage() {
     eprintln("       yavo build <input.yv> [-o <output>] [--release]")
     eprintln("       yavo run <input.yv> [--release] [-- <arguments>...]")
+    eprintln(support.join2("       ", fmt_cli.usage()))
+    eprintln(support.join2("       ", test_options.usage()))
     eprintln("       yavo allocations <function> --file <input.yv> [--json | --json-diagnostics]")
     eprintln("       yavo fix <input.yv> [--dry-run] [--json | --json-diagnostics]")
     eprintln("       yavo verify <input.yv> [options]")
@@ -215,6 +219,10 @@ pub fn help() {
     println("    yavo emit-c <input.yv> -o <output.c>")
     println("    yavo build <input.yv> [-o <output>] [--release] [--target <target>] [--emit-c <output.c>] [--json | --json-diagnostics]")
     println("    yavo run <input.yv> [--release] [--target <target>] [--json | --json-diagnostics] [-- <arguments>...]")
+    println(support.join2("    ", fmt_cli.usage()))
+    println("        Read-only. See yavo fmt --help. --check exits 3 for differences, 1 on error.")
+    println(support.join2("    ", test_options.usage()))
+    println("        Runs *_test.yv in the current directory by default. See yavo test --help.")
     println("    yavo toolchain [status]")
     println("    yavo allocations <function> --file <input.yv> [--json | --json-diagnostics]")
     println("    yavo fix <input.yv> [--dry-run] [--json | --json-diagnostics]")
@@ -289,7 +297,7 @@ fn removeIfPresent(path: str) {
     fs.removeFile(path) catch _ { return }
 }
 
-fn cleanup(directory: str) -> bool {
+pub fn cleanup(directory: str) -> bool {
     removeIfPresent(joinPath(directory, "main.c"))
     removeIfPresent(joinPath(directory, "yavo_rt.h"))
     removeIfPresent(joinPath(directory, "program"))
@@ -637,7 +645,32 @@ fn memoRecord(options: BuildOptions, root: str, key: str) {
     fs.writeNewText(memoPath(root, key, before), actual) catch _ { return }
 }
 
-pub fn execute(options: BuildOptions, generated: str, sources: []String, args: []str) -> int {
+// The parent test runner owns this fresh private directory. Keep all files
+// together so even a timed-out build can be cleaned up by the parent.
+fn testBuildDirectory(output: str) -> String ! DriverFailure {
+    let windows = os.host().endsWith("-windows")
+    let start = basenameStart(output, windows)
+    var expected = "program"
+    if windows { expected = "program.exe" }
+    if start < 2 || output[start..output.len()] != expected || output.startsWith("-") || output.startsWith("@") {
+        return err(failure(2, "invalid test program path"))
+    }
+    let dir = output[0..start - 1]
+    let name = dir[basenameStart(dir, windows)..dir.len()]
+    if !name.startsWith("yavo-test-") { return err(failure(2, "invalid test build directory")) }
+    let files = fs.dirPage(dir, "") catch _ { return err(failure(3, "cannot inspect test build directory")) }
+    if files.len() != 0 { return err(failure(3, "test build directory is not empty")) }
+    return ok(dir.toString())
+}
+
+pub fn execute(options: BuildOptions, generated: str, sources: []String, args: []str, testBuild: bool) -> int {
+    var scratch = String{}
+    if testBuild {
+        scratch = testBuildDirectory(options.output) catch problem {
+            eprintln(problem.message)
+            return problem.status
+        }
+    }
     if !options.runMode {
         prepareOutputs(options, generated, sources) catch problem {
             eprintln(problem.message)
@@ -647,6 +680,9 @@ pub fn execute(options: BuildOptions, generated: str, sources: []String, args: [
     let backendPath = backend() catch problem {
         eprintln(problem.message)
         return problem.status
+    }
+    if testBuild {
+        return buildInside(options, generated, joinPath(scratch, "main.c"), scratch, options.output, backendPath, args)
     }
     var parent = temporaryParent() catch problem {
         eprintln(problem.message)

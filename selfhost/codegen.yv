@@ -210,6 +210,9 @@ struct Generator {
     allocParts: Vec[AllocationPart] = []
     allocTransfers: int = 0
     allocLocalCount: int = 0
+    // Plain check still walks every body, registry, layout and adapter.
+    // Only C text is disposable; no diagnostic or borrow decision reads it.
+    discardC: bool = false
     out: String = ""
     counter: int = 0
     locals: Vec[Local] = []
@@ -463,17 +466,19 @@ fn finishTrace(g: inout Generator, reg: Registry, ts: Vec[Token]) {
     }
 }
 
-fn require(reg: Registry, ts: Vec[Token], token: int, actual: Type, expected: Type) {
-    if !types.same(actual, expected) {
-        if (actual.kind == .Ref || actual.kind == .RefMut) &&
-            types.same(types.element(reg, actual), expected) && !types.isCopy(reg, expected) {
-            lexer.fail(ts, token, "E0404", "cannot take a non-Copy value out of a reference; clone it")
-        }
-        var message = support.join2("expected ", types.describe(reg, ts, expected))
-        message.push(", found ")
-        message.push(types.describe(reg, ts, actual))
-        lexer.fail(ts, token, "E0001", message)
+fn typeMismatch(reg: Registry, ts: Vec[Token], token: int, actual: Type, expected: Type, note: str) {
+    if (actual.kind == .Ref || actual.kind == .RefMut) &&
+        types.same(types.element(reg, actual), expected) && !types.isCopy(reg, expected) {
+        lexer.fail(ts, token, "E0404", "cannot take a non-Copy value out of a reference; clone it")
     }
+    var message = support.join2("expected ", types.describe(reg, ts, expected))
+    message.push(", found ")
+    message.push(types.describe(reg, ts, actual))
+    lexer.failWithNote(ts, token, "E0001", message, note)
+}
+
+fn require(reg: Registry, ts: Vec[Token], token: int, actual: Type, expected: Type) {
+    if !types.same(actual, expected) { typeMismatch(reg, ts, token, actual, expected, "") }
 }
 
 fn basic(reg: Registry, ts: Vec[Token], token: int, actual: Type, expected: BasicType) {
@@ -554,10 +559,12 @@ pub fn cString(text: str) -> String {
 }
 
 fn put(g: inout Generator, text: str) {
+    if g.discardC { return }
     g.out.push(text)
 }
 
 fn emit(g: inout Generator, text: str) {
+    if g.discardC { return }
     g.out.push(text)
     g.out.push("\n")
 }
@@ -566,13 +573,10 @@ fn temporaryName(id: int) -> String {
     return format("t_${id}")
 }
 
-
-
-
-
-fn typedValue(g: inout Generator, reg: Registry, ty: Type, expression: str) -> Value {
-    let n = g.counter
-    g.counter += 1
+// The temporary id and its ownership bookkeeping stay in the caller.
+// A Value's name is just its C spelling, not its semantic identity.
+fn declareTemporary(g: inout Generator, ty: Type, n: int, expression: str) -> String {
+    if g.discardC { return String{} }
     let name = temporaryName(n)
     put(&g, types.cType(ty))
     put(&g, " ")
@@ -580,6 +584,13 @@ fn typedValue(g: inout Generator, reg: Registry, ty: Type, expression: str) -> V
     put(&g, " = ")
     put(&g, expression)
     emit(&g, ";")
+    return name
+}
+
+fn typedValue(g: inout Generator, reg: Registry, ty: Type, expression: str) -> Value {
+    let n = g.counter
+    g.counter += 1
+    let name = declareTemporary(&g, ty, n, expression)
     let isOwned = types.needsDrop(reg, ty)
     if isOwned { g.temps.push(Temporary{ty: ty, id: n}) }
     return Value{ty: ty, name: name, temporary: !types.isCopy(reg, ty)}
@@ -588,14 +599,8 @@ fn typedValue(g: inout Generator, reg: Registry, ty: Type, expression: str) -> V
 fn scalar(g: inout Generator, ty: BasicType, expression: str) -> Value {
     let n = g.counter
     g.counter += 1
-    let name = temporaryName(n)
     let resolved = types.primitive(ty)
-    put(&g, types.cType(resolved))
-    put(&g, " ")
-    put(&g, name)
-    put(&g, " = ")
-    put(&g, expression)
-    emit(&g, ";")
+    let name = declareTemporary(&g, resolved, n, expression)
     return Value{ty: resolved, name: name}
 }
 
@@ -1299,9 +1304,18 @@ fn functionIndex(g: Generator, p: Program, ts: Vec[Token], token: int) -> int {
 }
 
 fn functionIn(p: Program, ts: Vec[Token], file: int, token: int) -> int {
+    // parseFile appends both methods and free functions in file order.
+    // Lower-bound the contiguous range, including files with no functions.
     var i = 0
-    while i < p.functions.len() {
-        if p.functions[i].owner < 0 && p.functions[i].file == file && ts[p.functions[i].name].text == ts[token].text { return i }
+    if file > 0 {
+        var end = p.functions.len()
+        while i < end {
+            let mid = i + (end - i) / 2
+            if p.functions[mid].file < file { i = mid + 1 } else { end = mid }
+        }
+    }
+    while i < p.functions.len() && p.functions[i].file == file {
+        if p.functions[i].owner < 0 && ts[p.functions[i].name].text == ts[token].text { return i }
         i += 1
     }
     return -1
@@ -2002,6 +2016,12 @@ fn derivedBorrow(g: inout Generator, reg: Registry, source: Type, result: Type, 
 // Concrete signatures are append-only Registry records. Loop replay shares
 // the same Registry, so a discovered instance never receives a second C id.
 fn findFunctionInstance(reg: Registry, decl: int, args: []Type) -> int {
+    // Ordinary calls need only the declaration. Type-specialized instances
+    // still compare every type argument, without changing discovery order.
+    if args.len() == 0 {
+        if decl < 0 || decl >= reg.ordinaryInstances.len() { return -1 }
+        return reg.ordinaryInstances[decl]
+    }
     for index in 0..reg.fnInstances.len() {
         let known = reg.fnInstances[index]
         if known.decl == decl && known.argCount == args.len() {
@@ -2060,6 +2080,7 @@ fn registerFunctionInstance(p: Program, ts: Vec[Token], reg: inout Registry,
     reg.fnInstances.push(FnInstance{decl: decl, env: env, argStart: argStart, argCount: args.len(),
         paramStart: reg.fnParams.len(), paramCount: f.paramCount, result: types.primitive(.Unknown),
         depth: depth, trigger: at})
+    if args.len() == 0 { reg.ordinaryInstances[decl] = index }
     let paramStart = reg.fnParams.len()
     for i in 0..f.paramCount {
         let param = p.params[f.paramStart + i]
@@ -2248,6 +2269,137 @@ fn unifyType(p: Program, ts: Vec[Token], reg: Registry, syn: TypeRef, actual: Ty
     }
 }
 
+// A qualified call shares .Method syntax with builtin methods. Inspect only
+// already registered signatures: no argument evaluation or speculative checks.
+fn qualifiedArgumentFunction(g: Generator, p: Program, ts: Vec[Token], reg: Registry, call: Expression) -> int {
+    let receiver = p.expressions[call.left]
+    let module = moduleOf(g, reg, ts, receiver)
+    if module < 0 || builtinReceiverType(g, p, ts, reg, receiver).kind != .Unknown { return -1 }
+    if ts[call.token].text == "wrap" && types.integerKind(ts[receiver.token].text) != .Unknown { return -1 }
+    // methodValue tries static methods and enum constructors first. Avoid
+    // types.lookup here: ambiguous type names must not diagnose during a peek.
+    for item in p.types {
+        if ts[item.name].text == ts[receiver.token].text { return -1 }
+    }
+    let decl = functionIn(p, ts, module, call.token)
+    if decl < 0 { return -1 }
+    if !p.functions[decl].public { return -1 }
+    return decl
+}
+
+fn qualifiedArgumentResult(g: Generator, p: Program, ts: Vec[Token], reg: Registry,
+    id: int, prior: Type) -> Type {
+    let unknown = types.primitive(.Unknown)
+    let call = p.expressions[unparenthesized(p, id)]
+    // A changed specialization could diagnose its signature before errors
+    // inside a nested argument. Leave all such calls on the original path.
+    if call.kind != .Method || call.nameCount != 0 || call.argCount != 0 { return unknown }
+    let decl = qualifiedArgumentFunction(g, p, ts, reg, call)
+    if decl < 0 { return unknown }
+    let callee = p.functions[decl]
+    if callee.genericCount != 0 || callee.paramCount != call.argCount { return unknown }
+    let result = instanceResult(reg, decl)
+    if result.kind == .Unknown || result.kind == .Unit || types.carriesBorrow(reg, result) { return unknown }
+    // checkedCall can pass an owned String as a str view. Keep that existing
+    // binding (including its Copy capability), not the declared owner type.
+    if prior.kind == .Str && result.kind == .String { return unknown }
+    return result
+}
+
+// A read-only projection of a known place. In particular, do not invoke
+// receiverType, which can instantiate functions, or diagnose private fields
+// before the normal left-to-right argument check.
+fn slicePlace(g: Generator, p: Program, ts: Vec[Token], reg: Registry, id: int, depth: int) -> Type {
+    let unknown = types.primitive(.Unknown)
+    if depth >= 128 { return unknown }
+    let e = p.expressions[unparenthesized(p, id)]
+    if e.kind == .Name {
+        let i = localIndex(g, ts, e.token)
+        if i >= 0 { return g.locals[i].ty }
+    }
+    if e.kind != .Field && e.kind != .Index { return unknown }
+    let base = memberType(reg, slicePlace(g, p, ts, reg, e.left, depth + 1))
+    if e.kind == .Index {
+        if base.kind == .Slice || base.kind == .Vec || base.kind == .Args { return types.element(reg, base) }
+    } else if base.kind == .Named && !reg.entries[base.decl].sendError {
+        for i in 0..reg.entries[base.decl].fieldCount {
+            let field = types.fieldOf(reg, base.decl, i)
+            if ts[field.name].text == ts[e.token].text && (!field.privateField || g.file == reg.entries[base.decl].file) {
+                return field.ty
+            }
+        }
+    }
+    return unknown
+}
+
+// Is the immediate element exactly this function's sole type parameter?
+fn sequenceParameter(p: Program, ts: Vec[Token], f: Function, syn: TypeRef) -> bool {
+    if syn.kind != .Slice && syn.kind != .Vec { return false }
+    let item = p.typeArgs[syn.child]
+    return item.kind == .Named && item.applicationCount == 0 && item.name >= 0 &&
+        ts[item.name + 1].text != "." && types.typeParameter(p, ts, f.genericStart, 1, item.name) >= 0
+}
+
+// Only declared sequence results provide evidence. For an unregistered
+// generic producer project []U / Vec[U] directly from U, never instantiate
+// the producer here. Unknown, ambiguous or conflicting inputs give no hint.
+fn sliceElementHint(g: Generator, p: Program, ts: Vec[Token], reg: Registry, id: int, depth: int) -> Type {
+    let unknown = types.primitive(.Unknown)
+    if depth >= 128 { return unknown }
+    let e = p.expressions[unparenthesized(p, id)]
+    if e.kind == .Slice { return sliceElementHint(g, p, ts, reg, e.left, depth + 1) }
+    if e.kind != .Call && e.kind != .Method {
+        let base = memberType(reg, slicePlace(g, p, ts, reg, id, depth))
+        if base.kind == .Slice || base.kind == .Vec || base.kind == .Args { return types.element(reg, base) }
+        return unknown
+    }
+    if e.nameCount != 0 { return unknown }
+    var decl = -1
+    let explicit = e.kind == .Call && e.left >= 0
+    if e.kind == .Method {
+        let base = memberType(reg, slicePlace(g, p, ts, reg, e.left, depth))
+        if base.kind == .Named {
+            decl = methodIn(p, ts, reg.entries[base.decl].source, e.token)
+            if decl < 0 || !p.functions[decl].hasSelf { return unknown }
+        } else {
+            decl = qualifiedArgumentFunction(g, p, ts, reg, e)
+        }
+    } else if explicit {
+        let applied = p.expressions[e.left]
+        if applied.kind != .Generic || applied.annotation.applicationCount != 1 { return unknown }
+        let target = p.expressions[applied.left]
+        if target.kind == .Field { decl = qualifiedArgumentFunction(g, p, ts, reg, target) } else if target.kind == .Name && localIndex(g, ts, target.token) < 0 { decl = functionIndex(g, p, ts, target.token) }
+    } else if localIndex(g, ts, e.token) < 0 {
+        decl = functionIndex(g, p, ts, e.token)
+    }
+    if decl < 0 { return unknown }
+    let f = p.functions[decl]
+    var arity = f.paramCount
+    if f.hasSelf { arity -= 1 }
+    if arity != e.argCount { return unknown }
+    if f.genericCount == 0 && !explicit {
+        let result = instanceResult(reg, decl)
+        if result.kind == .Slice || result.kind == .Vec { return types.element(reg, result) }
+        return unknown
+    }
+    if f.owner >= 0 || f.genericCount != 1 || p.typeParams[f.genericStart].boundCount != 0 ||
+        !sequenceParameter(p, ts, f, f.result) { return unknown }
+    if explicit {
+        let syn = p.typeApplications[p.expressions[e.left].annotation.applicationStart]
+        if syn.kind == .Named && syn.applicationCount == 0 && ts[syn.name + 1].text != "." {
+            return currentTypeParameter(g, p, ts, reg, syn.name)
+        }
+        if types.isInteger(syn.kind) || types.isFloat(syn.kind) || syn.kind == .Bool || syn.kind == .Str || syn.kind == .String {
+            return types.primitive(syn.kind)
+        }
+        return unknown
+    }
+    if arity != 1 { return unknown }
+    let param = p.params[f.paramStart]
+    if param.byRef || param.callbackInput != 0 || param.ty.kind != .Slice || !sequenceParameter(p, ts, f, param.ty) { return unknown }
+    return sliceElementHint(g, p, ts, reg, p.lists[e.argStart], depth + 1)
+}
+
 fn prepareFunction(g: Generator, p: Program, ts: Vec[Token], reg: inout Registry,
     e: Expression, decl: int) -> int {
     let f = p.functions[decl]
@@ -2270,6 +2422,49 @@ fn prepareFunction(g: Generator, p: Program, ts: Vec[Token], reg: inout Registry
             if param.byRef && p.expressions[id].kind == .Ref { id = p.expressions[id].left }
             let actual = peekType(g, p, ts, &reg, id, 0)
             unifyType(p, ts, reg, param.ty, actual, f, &args, p.expressions[id].token, 0)
+        }
+        // Leave ordinary evidence and its conflicts first, including T = ?int
+        // with a qualified int argument. Only reconsider a method-name guess
+        // if it is the sole argument; otherwise require unanimous fallback
+        // evidence from direct T parameters of an otherwise unbound call.
+        if f.genericCount == 1 && p.typeParams[f.genericStart].boundCount == 0 && f.owner < 0 &&
+            count > 0 && count == f.paramCount && count == e.argCount &&
+            (args[0].kind == .Unknown || count == 1) {
+            var hint = types.primitive(.Unknown)
+            for i in 0..count {
+                let param = p.params[f.paramStart + i]
+                let syn = param.ty
+                if param.byRef || param.callbackInput != 0 || syn.kind != .Named || syn.applicationCount != 0 ||
+                    syn.name < 0 || ts[syn.name + 1].text == "." ||
+                    types.typeParameter(p, ts, f.genericStart, f.genericCount, syn.name) < 0 {
+                    hint = types.primitive(.Unknown)
+                    break
+                }
+                let result = qualifiedArgumentResult(g, p, ts, reg, p.lists[e.argStart + i], args[0])
+                if result.kind == .Unknown || (i > 0 && !types.same(hint, result)) {
+                    hint = types.primitive(.Unknown)
+                    break
+                }
+                hint = result
+            }
+            if hint.kind != .Unknown { args[0] = hint }
+        }
+        // Never rebind existing evidence (including coercions). Restrict
+        // fallback to exact []T formals and require agreement across them.
+        if f.genericCount == 1 && args[0].kind == .Unknown && f.owner < 0 &&
+            p.typeParams[f.genericStart].boundCount == 0 && count == f.paramCount && count == e.argCount {
+            var hint = types.primitive(.Unknown)
+            for i in 0..count {
+                let param = p.params[f.paramStart + i]
+                if param.byRef || param.callbackInput != 0 || param.ty.kind != .Slice || !sequenceParameter(p, ts, f, param.ty) { continue }
+                let item = sliceElementHint(g, p, ts, reg, p.lists[e.argStart + i], 0)
+                if item.kind == .Unknown || (hint.kind != .Unknown && !types.same(hint, item)) {
+                    hint = types.primitive(.Unknown)
+                    break
+                }
+                hint = item
+            }
+            args[0] = hint
         }
         for arg in args {
             if arg.kind == .Unknown { lexer.fail(ts, e.token, "E0001", "cannot infer every type argument; write explicit type arguments") }
@@ -2815,6 +3010,7 @@ fn standardModule(g: Generator, p: Program, ts: Vec[Token], receiver: Expression
     if ts[receiver.token].text == "String" { return 3 }
     if ts[receiver.token].text == "io" && p.files[g.file].importsIo { return 4 }
     if ts[receiver.token].text == "process" && p.files[g.file].importsProcess { return 5 }
+    if ts[receiver.token].text == "tcp" && p.files[g.file].importsTcp { return 8 }
     if ts[receiver.token].text == "math" && p.files[g.file].importsMath { return 6 }
     return 0
 }
@@ -3683,6 +3879,10 @@ fn methodValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regist
     let module = standardModule(g, p, ts, receiver)
     let operation = standardCallOp(module, name)
     if operation > 0 { return standardCallValue(&g, p, ts, &reg, e, module, operation) }
+    if module == 8 && name == "nowMs" {
+        if e.argCount != 0 { lexer.fail(ts, e.token, "E0012", "wrong number of function arguments") }
+        return typedValue(&g, reg, types.primitive(.Int), "yv_monotonic_ms()")
+    }
     if module == 1 { return osCall(&g, p, ts, &reg, e) }
     if module == 6 { return mathCall(&g, p, ts, &reg, e) }
     if module == 2 || module == 4 || module == 5 {
@@ -4539,9 +4739,14 @@ fn tryValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry,
     let value = emitExpr(&g, p, ts, &reg, e.left)
     if value.ty.kind != .Result { lexer.fail(ts, e.token, "E0001", "try requires a result value") }
     if g.result.kind != .Result { lexer.fail(ts, e.token, "E0001", "try requires a result-returning function") }
-    require(reg, ts, e.token, types.resultError(reg, value.ty), types.resultError(reg, g.result))
+    let actualError = types.resultError(reg, value.ty)
+    let expectedError = types.resultError(reg, g.result)
+    if !types.same(actualError, expectedError) {
+        typeMismatch(reg, ts, e.token, actualError, expectedError,
+            "`try` propagates errors unchanged; use `catch` instead to handle the error or return `err(...)` with the enclosing function's error type.")
+    }
     let taken = takeValue(&g, reg, ts, p.expressions[e.left].token, value)
-    if types.carriesBorrow(reg, types.resultError(reg, value.ty)) { returnedSources(&g, p, ts, e.left, taken) }
+    if types.carriesBorrow(reg, actualError) { returnedSources(&g, p, ts, e.left, taken) }
     emit(&g, support.join3("if (!(", taken.name, ").ok) {"))
     let n = g.counter
     g.counter += 1
@@ -4685,19 +4890,63 @@ fn standardCallOp(module: int, name: str) -> int {
     if module == 2 && name == "readTextLimited" { return 22 }
     if module == 2 && name == "readBytesLimited" { return 23 }
     if module == 4 && name == "readAllLimited" { return 24 }
+    if module == 4 && name == "readLineInto" { return 25 }
+    if module == 4 && name == "writeAll" { return 26 }
+    if module == 2 && name == "pathKind" { return 27 }
+    if module == 2 && name == "dirPage" { return 28 }
+    if module == 2 && name == "readTextChunk" { return 29 }
+    if module == 8 {
+        if name == "listen" { return 31 }
+        if name == "port" { return 32 }
+        if name == "accept" { return 33 }
+        if name == "connect" { return 34 }
+        if name == "read" { return 35 }
+        if name == "write" { return 36 }
+        if name == "close" { return 37 }
+    }
+    if module == 5 && name == "runCapture" { return 30 }
+    if module == 2 && name == "openInput" { return 38 }
+    if module == 2 && name == "readInput" { return 39 }
+    if module == 2 && name == "closeInput" { return 40 }
+    if module == 4 && name == "writeBytes" { return 41 }
+    if module == 3 && name == "tryTakeUtf8" { return 42 }
     return 0
 }
 
 fn standardCallValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry,
     call: Expression, module: int, op: int) -> Value {
     var arity = 1
-    if op == 2 || op == 5 || op == 6 || op == 10 || op == 12 || op == 16 || op == 18 || op == 22 || op == 23 { arity = 2 }
+    if op == 2 || op == 5 || op == 6 || op == 10 || op == 12 || op == 16 || op == 18 || op == 22 || op == 23 || op == 28 { arity = 2 }
     if op == 4 || op == 11 || op == 17 { arity = 0 }
-    if op == 9 { arity = 3 }
+    if op == 9 || op == 29 { arity = 3 }
     if op == 13 { arity = 7 }
+    if op == 30 { arity = 9 }
+    if op == 31 { arity = 0 }
+    if op == 33 || op == 34 || op == 39 { arity = 2 }
+    if op == 35 || op == 36 { arity = 3 }
     if op == 20 { arity = 4 }
     if call.argCount != arity { lexer.fail(ts, call.token, "E0012", "wrong number of function arguments") }
     let resultType = types.standardResult(reg, module, ts[call.token].text)
+    if op == 42 {
+        let argId = p.lists[call.argStart]
+        let syntax = p.expressions[argId]
+        if syntax.kind != .Ref {
+            lexer.fail(ts, syntax.token, "E0001", "an inout argument must be written as &place")
+        }
+        let bytes = types.unary(&reg, .Vec, types.primitive(.Byte))
+        let loan = types.unary(&reg, .RefMut, bytes)
+        // Materialize the same checked mutable reference used for explicit
+        // &inout borrows. This evaluates a projected index exactly once.
+        let arg = referenceValue(&g, p, ts, &reg, syntax, loan)
+        let result = typedValue(&g, reg, resultType, format("(${types.cType(resultType)}){0}"))
+        let suffix = support.decimal(g.counter)
+        g.counter += 1
+        let status = support.join2("c_", suffix)
+        emit(&g, format("int64_t ${status} = yv_try_take_utf8(${arg.name}, &${result.name}.val);"))
+        emit(&g, format("if (${status} < 0) ${result.name}.ok = true;"))
+        emit(&g, format("else ${result.name}.err.offset = ${status};"))
+        return result
+    }
     if op == 3 {
         let bytesType = types.unary(&reg, .Vec, types.primitive(.Byte))
         let argId = p.lists[call.argStart]
@@ -4724,18 +4973,50 @@ fn standardCallValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout 
     // Hold every argument's owner through later argument evaluation. A process
     // argv slice in particular must survive the stream-mode expression.
     let locks = g.locks.len()
+    let inoutMark = g.inoutLocks.len()
     var args = String{}
     var i = 0
     while i < arity {
         let argId = p.lists[call.argStart + i]
         let argToken = p.expressions[argId].token
+        if op == 25 || (op == 30 && i >= 5) {
+            if p.expressions[argId].kind != .Ref {
+                lexer.fail(ts, argToken, "E0001", "an inout argument must be written as &place")
+            }
+            let operandId = p.expressions[argId].left
+            let operand = p.expressions[unparenthesized(p, operandId)]
+            if operand.kind != .Name && operand.kind != .Field {
+                lexer.fail(ts, argToken, "U0001", "only variables and their fields can be passed as inout")
+            }
+            let target = operandPlace(&g, p, ts, &reg, operandId, argToken)
+            if target.root >= 0 && g.locals[target.root].element && !g.locals[target.root].mapKey {
+                lexer.fail(ts, argToken, "E0014", "an iterated element is read-only")
+            }
+            var outputType = types.primitive(.String)
+            if op == 30 {
+                if i <= 6 { outputType = types.unary(&reg, .Vec, types.primitive(.Byte)) } else { outputType = types.primitive(.Bool) }
+            }
+            require(reg, ts, argToken, target.ty, outputType)
+            checkPlaceAccess(&g, ts, target, argToken)
+            let origin = placeBorrow(&g, target)
+            let access = Value{ty: target.ty, name: String{}, root: target.root, sources: origin.sources, origins: origin.origins}
+            for held in borrowRoots(g, access) { g.inoutLocks.push(held) }
+            args.push(format("&(${target.name}), "))
+            i += 1
+            continue
+        }
         var expected = types.primitive(.Str)
-        if op == 18 && i == 1 { expected = types.unary(&reg, .Slice, types.primitive(.Byte)) }
+        if (op == 18 && i == 1) || op == 41 { expected = types.unary(&reg, .Slice, types.primitive(.Byte)) }
         if op == 9 && i == 1 { expected = types.unary(&reg, .Slice, types.primitive(.String)) }
         if op == 9 && i == 2 { expected = types.primitive(.Bool) }
-        if op == 13 && (i == 1 || i == 2) { expected = types.unary(&reg, .Slice, types.primitive(.String)) }
+        if (op == 13 || op == 30) && (i == 1 || i == 2) { expected = types.unary(&reg, .Slice, types.primitive(.String)) }
+        if op == 30 && (i == 3 || i == 4) { expected = types.primitive(.Int) }
+        if (op >= 31 && op <= 37) || op == 39 || op == 40 {
+            expected = types.primitive(.Int)
+            if op == 36 && i == 1 { expected = types.unary(&reg, .Slice, types.primitive(.Byte)) }
+        }
         if op == 13 && i == 6 { expected = types.primitive(.Int) }
-        if op == 24 || ((op == 22 || op == 23) && i == 1) { expected = types.primitive(.Int) }
+        if op == 24 || ((op == 22 || op == 23) && i == 1) || (op == 29 && i > 0) { expected = types.primitive(.Int) }
         let arg = emitRead(&g, p, ts, &reg, argId, expected)
         if expected.kind == .Str {
             if !stringLike(arg.ty) { require(reg, ts, argToken, arg.ty, expected) }
@@ -4751,6 +5032,7 @@ fn standardCallValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout 
         i += 1
     }
     releaseLocks(&g, locks)
+    while g.inoutLocks.len() > inoutMark { let _ = g.inoutLocks.pop() }
     var function = "yv_fs_read_text"
     if op == 2 { function = "yv_fs_write_new_text" }
     if op == 4 { function = "yv_io_read_all" }
@@ -4773,6 +5055,23 @@ fn standardCallValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout 
     if op == 22 { function = "yv_fs_read_text_limited" }
     if op == 23 { function = "yv_fs_read_bytes_limited" }
     if op == 24 { function = "yv_io_read_all_limited" }
+    if op == 25 { function = "yv_io_read_line_into" }
+    if op == 26 { function = "yv_io_write_all" }
+    if op == 27 { function = "yv_fs_path_kind" }
+    if op == 28 { function = "yv_fs_dir_page" }
+    if op == 29 { function = "yv_fs_read_text_chunk" }
+    if op == 30 { function = "yv_process_run_capture" }
+    if op == 31 { function = "yv_tcp_listen" }
+    if op == 32 { function = "yv_tcp_port" }
+    if op == 33 { function = "yv_tcp_accept" }
+    if op == 34 { function = "yv_tcp_connect" }
+    if op == 35 { function = "yv_tcp_read" }
+    if op == 36 { function = "yv_tcp_write" }
+    if op == 37 { function = "yv_tcp_close" }
+    if op == 38 { function = "yv_input_open" }
+    if op == 39 { function = "yv_input_read" }
+    if op == 40 { function = "yv_input_close" }
+    if op == 41 { function = "yv_io_write_bytes" }
     // Register the Result only after argument expressions can no longer leave
     // via try/return; its zero initialization precedes every runtime branch.
     let result = typedValue(&g, reg, resultType, format("(${types.cType(resultType)}){0}"))
@@ -4799,7 +5098,7 @@ fn standardCallValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout 
         emit(&g, "}")
         return result
     }
-    if op == 13 {
+    if op == 13 || op == 30 {
         args.push(format("&${result.name}.val.code, &${result.name}.val.signal, "))
         args.push(format("&${result.name}.val.timedOut, &${result.name}.val.elapsedMs, "))
     } else if successType.kind != .Unit {
@@ -4966,6 +5265,10 @@ fn binaryValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regist
         }
         if lhs.ty.kind == .Unit || (lhs.ty.kind == .Bool && !equality) {
             lexer.fail(ts, e.token, "E0001", "operator is not defined for this type")
+        }
+        // Erasing the concrete type also erases any comparison protocol.
+        if lhs.ty.kind == .Dyn {
+            lexer.fail(ts, e.token, "E0501", "Box[Interface] does not implement Eq or Ord")
         }
         if lhs.ty.kind == .Vec || lhs.ty.kind == .Args || lhs.ty.kind == .Slice || lhs.ty.kind == .Result ||
             lhs.ty.kind == .Map || lhs.ty.kind == .Set || lhs.ty.kind == .Heap || lhs.ty.kind == .Deque || lhs.ty.kind == .Tuple || lhs.ty.kind == .Arena ||
@@ -5677,6 +5980,9 @@ fn constructValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Reg
     while i < info.fieldCount {
         if !contains(slots, i) {
             let f = types.fieldOf(reg, index, i)
+            // Omitting a private field (even with a default or Optional)
+            // must not allow an importer to manufacture an owner.
+            types.requireFieldAccess(reg, ts, index, f, typeToken)
             if f.initial < 0 {
                 if f.ty.kind != .Optional { lexer.fail(ts, e.token, "E0018", "missing struct field without a default") }
                 let initial = typedValue(&g, reg, f.ty, format("(${types.cType(f.ty)}){0}"))
@@ -7946,7 +8252,7 @@ fn declarations(g: inout Generator, p: Program, reg: Registry) {
     for ty in reg.unaries {
         if ty.kind == .Box || ty.kind == .Join || types.sharedKind(ty.kind) { emit(&g, format("typedef void *${types.cType(ty)};")) }
     }
-    for module in 1..8 {
+    for module in 1..9 {
         if (reg.builtinErrors & (1 << module)) != 0 {
             emit(&g, format("typedef struct sh_std_error_${module} { int64_t tag; int64_t payload; } sh_std_error_${module};"))
         }
@@ -8129,8 +8435,10 @@ fn checkDrops(p: Program, ts: Vec[Token]) {
     }
 }
 
-pub fn generate(p: Program, ts: Vec[Token], filename: str) -> String {
-    return generateTracked(p, ts, filename, false)
+pub fn generate(p: Program, ts: Vec[Token], filename: str, discardC: bool) -> String {
+    var graph = AllocationGraph{}
+    let modules: Vec[String] = []
+    return generateWithGraph(p, ts, filename, false, false, discardC, modules, &graph)
 }
 
 // Each worker validates exactly the generic bodies instantiated by the real
@@ -8138,25 +8446,28 @@ pub fn generate(p: Program, ts: Vec[Token], filename: str) -> String {
 pub fn generateTracked(p: Program, ts: Vec[Token], filename: str, repairWorker: bool) -> String {
     var graph = AllocationGraph{}
     let modules: Vec[String] = []
-    return generateWithGraph(p, ts, filename, repairWorker, false, modules, &graph)
+    return generateWithGraph(p, ts, filename, repairWorker, false, false, modules, &graph)
 }
 
 pub fn allocationGraph(p: Program, ts: Vec[Token], filename: str, moduleKeys: Vec[String]) -> AllocationGraph {
     var graph = AllocationGraph{}
-    let _ = generateWithGraph(p, ts, filename, false, true, moduleKeys, &graph)
+    let _ = generateWithGraph(p, ts, filename, false, true, false, moduleKeys, &graph)
     return graph
 }
 
 fn generateWithGraph(p: Program, ts: Vec[Token], filename: str, repairWorker: bool,
-                     track: bool, moduleKeys: Vec[String], graph: inout AllocationGraph) -> String {
+                     track: bool, discardC: bool, moduleKeys: Vec[String], graph: inout AllocationGraph) -> String {
     var reg = types.collect(p, ts)
     var entry = -1
+    var fileStart = 0
     var i = 0
     while i < p.functions.len() {
         let f = p.functions[i]
+        reg.ordinaryInstances.push(-1)
+        if f.file != p.functions[fileStart].file { fileStart = i }
         let name = ts[f.name].text.clone()
         if f.owner < 0 && reservedFunction(name) { lexer.fail(ts, f.name, "E0011", "cannot redefine a builtin") }
-        var j = 0
+        var j = fileStart
         while j < i {
             if p.functions[j].owner == f.owner && p.functions[j].file == f.file && ts[p.functions[j].name].text == name {
                 if f.owner >= 0 { lexer.fail(ts, f.name, "E0011", "method is defined more than once") }
@@ -8167,6 +8478,9 @@ fn generateWithGraph(p: Program, ts: Vec[Token], filename: str, repairWorker: bo
         // Only the entry file's main is the program entry point.
         if f.owner < 0 && name == "main" && f.file == 0 {
             if f.paramCount != 0 || f.result.kind != .Unit || f.genericCount != 0 {
+                if f.paramCount == 0 && f.genericCount == 0 && f.result.kind == .Int {
+                    lexer.fail(ts, f.name, "E0016", "entry point must be fn main(); for exit codes, add `use std/os`, move the body to `fn run() -> int` and in main write `let status = run()` then `if status != 0 { os.exit(status) }`")
+                }
                 lexer.fail(ts, f.name, "E0016", "entry point must be fn main()")
             }
             entry = i
@@ -8176,7 +8490,7 @@ fn generateWithGraph(p: Program, ts: Vec[Token], filename: str, repairWorker: bo
     if entry < 0 { lexer.fail(ts, 0, "E0016", "no fn main() entry point") }
     checkDrops(p, ts)
     checkProtocols(p, ts)
-    var g = Generator{trace: AllocationTrace{graph: AllocationGraph{}},
+    var g = Generator{discardC: discardC, trace: AllocationTrace{graph: AllocationGraph{}},
         assignmentBorrow: BorrowState{}, result: types.primitive(.Unit)}
     if track {
         g.trace.modules = alloc_names.ordinals(p, moduleKeys)
@@ -8265,7 +8579,7 @@ fn generateWithGraph(p: Program, ts: Vec[Token], filename: str, repairWorker: bo
             }
             k += 1
         }
-        emit(&g, signature(p, reg, i))
+        if !discardC { emit(&g, signature(p, reg, i)) }
         emit(&g, "{")
         let flow = emitBlock(&g, p, ts, &reg, f.bodyStart, f.bodyCount)
         // Explicit returns clean every local; normal fallthrough must also
@@ -8329,8 +8643,11 @@ fn generateWithGraph(p: Program, ts: Vec[Token], filename: str, repairWorker: bo
     declarations(&g, p, reg)
     // All instances and layouts are now known, including callees discovered
     // while checking a recursive body or replaying a loop's borrow state.
-    for concrete in 0..reg.fnInstances.len() { emit(&g, support.join2(signature(p, reg, concrete), ";")) }
+    if !discardC {
+        for concrete in 0..reg.fnInstances.len() { emit(&g, support.join2(signature(p, reg, concrete), ";")) }
+    }
     interfaceAdapters(&g, p, ts, reg)
+    if discardC { return String{} }
     // A callback may contain its own scope/spawn. Worker helpers call only
     // declared program functions and must precede those callback bodies.
     let workerText = take(&g.threadWorkers)

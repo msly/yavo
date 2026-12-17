@@ -1,0 +1,193 @@
+{
+  "base": "3f2b579ab32d923cb6f6bd4c5bec0bf065037c6a",
+  "qualified_commit": "e8340418924ed7042c0cd4fa0bada80a914e5183",
+  "seed": {
+    "checks": {
+      "c1_equals_c2": true,
+      "s1_equals_s2": true,
+      "s1_run_hello": true,
+      "driver_built_compiler_reproduces_c1": true,
+      "compiled_inputs_unchanged": true
+    },
+    "binary_sha256": "1598ed722e268eff952883c55f71bc5835e70e3a1606add0377f2be88a4f7cf3",
+    "generated_c_sha256": "e94e490ba18f12013733f3ffc1a7bbdd492a9856eaf84337457f92fc678bac3f"
+  },
+  "metrics": {
+    "old_to_new_modules": [
+      2,
+      1
+    ],
+    "old_to_new_owner_types": [
+      2,
+      1
+    ],
+    "old_to_new_functions": [
+      12,
+      6
+    ],
+    "migrated_calls": 7,
+    "changed_imports": 2,
+    "changed_owner_type_annotations": 1,
+    "two_production_source_net_bytes": -85
+  },
+  "compat": {
+    "base": "3f2b579ab32d923cb6f6bd4c5bec0bf065037c6a",
+    "total": 80,
+    "old": {
+      "ok": 59,
+      "E0010": 9,
+      "E0402": 2,
+      "E0102": 1,
+      "E0401": 1,
+      "U0001": 3,
+      "E0001": 1,
+      "E0405": 1,
+      "E0801": 1,
+      "E0020": 1,
+      "E0018": 1
+    },
+    "new": {
+      "ok": 20,
+      "E0010": 9,
+      "E0402": 2,
+      "E0102": 1,
+      "E0401": 1,
+      "U0001": 3,
+      "private:offset": 5,
+      "removed": 3,
+      "E0001": 1,
+      "E0405": 1,
+      "E0801": 1,
+      "E0020": 1,
+      "private:token": 17,
+      "private:mode": 3,
+      "private:tail": 3,
+      "private:bad": 3,
+      "private:eof": 3,
+      "private:failed": 3
+    },
+    "byte_identical": 40
+  },
+  "compat_sha256": "8b11f580b196d2bcb1a66d82ac42eb6fd9d093d33caa8cda77e1f3bd3ce188d8",
+  "two_imports": [
+    {
+      "name": "two-imports",
+      "before": "ok",
+      "old_sha256": "cdea33e0c3869fab689ac7c28b8fc61830c70046c8566c4b2349b3fe80b2b532",
+      "after": "private:offset",
+      "new_sha256": "39bbf3eeb8716aa31d9173fdee5204bc90ee92e56b76b112444ab77cebff7dad",
+      "line": 6,
+      "column": 41,
+      "message": "private field 'Input.offset' is only accessible in its defining module"
+    },
+    {
+      "name": "two-imports-control",
+      "before": "ok",
+      "old_sha256": "8bc1a92b1f1a2fc2f0760cc8c2e10cbc9153bf74c27bc48836bc8db817fa8fc3",
+      "after": "ok",
+      "new_sha256": "8bc1a92b1f1a2fc2f0760cc8c2e10cbc9153bf74c27bc48836bc8db817fa8fc3"
+    }
+  ],
+  "fd_release": {
+    "binary": "input-owner",
+    "nofile": 12,
+    "held_fd4": 300,
+    "released_fd3": 300,
+    "moves_with_pending_utf8": 300,
+    "early_returns": 75,
+    "propagated_errors": 75,
+    "explicit_close_fd3": 75,
+    "fd3_reused_different_inode": 75,
+    "repeat_close_and_drop_preserved_replacement": 75,
+    "short_reads_same_stdin": 825,
+    "fragmented_text_block_eof": true,
+    "exit": 0
+  },
+  "fd_asan_ubsan": {
+    "binary": "input-san",
+    "nofile": 12,
+    "held_fd4": 300,
+    "released_fd3": 300,
+    "moves_with_pending_utf8": 300,
+    "early_returns": 75,
+    "propagated_errors": 75,
+    "explicit_close_fd3": 75,
+    "fd3_reused_different_inode": 75,
+    "repeat_close_and_drop_preserved_replacement": 75,
+    "short_reads_same_stdin": 825,
+    "fragmented_text_block_eof": true,
+    "exit": 0
+  },
+  "ownership_box_calls": 0,
+  "old_and_new_input_probe_c_byte_equal": false,
+  "csv": {
+    "passed": 254,
+    "equal_d13": 126,
+    "receipt_sha256": "03319208f9fadf6ce8cfa1832bdacc7eebaf4fa8ee01b065adaddc2fd185c807"
+  },
+  "search": "yv-search: 67 checks passed",
+  "normalize": "normalize-timestamps: 27 checks passed (posix)",
+  "base64": {
+    "passed": 792,
+    "receipt_sha256": "1c32d9fbcd807c17063bf18dace863506f50a581fd2faf48b43f7aeabc36fb03"
+  },
+  "disk_min": {
+    "build": {
+      "bytes": 5887709184,
+      "inodes": 151058
+    },
+    "tmpfs_observed_read_only": {
+      "bytes": 3015507968,
+      "inodes": 1230681
+    }
+  },
+  "cleanup": {
+    "net_bytes": 133820416,
+    "net_inodes": 1507,
+    "before": {
+      "workspace": {
+        "bytes": 5866131456,
+        "inodes": 150754,
+        "dev": 65040
+      },
+      "shared": {
+        "bytes": 5866131456,
+        "inodes": 150754,
+        "dev": 65040
+      },
+      "tmp": {
+        "bytes": 3015606272,
+        "inodes": 1230705,
+        "dev": 39
+      },
+      "shm": {
+        "bytes": 5225701376,
+        "inodes": 1275791,
+        "dev": 49
+      }
+    },
+    "after": {
+      "workspace": {
+        "bytes": 5999951872,
+        "inodes": 152261,
+        "dev": 65040
+      },
+      "shared": {
+        "bytes": 5999951872,
+        "inodes": 152261,
+        "dev": 65040
+      },
+      "tmp": {
+        "bytes": 3015606272,
+        "inodes": 1230705,
+        "dev": 39
+      },
+      "shm": {
+        "bytes": 5225701376,
+        "inodes": 1275791,
+        "dev": 49
+      }
+    }
+  },
+  "scope": "Linux fixed point and targeted qualification, no Full"
+}

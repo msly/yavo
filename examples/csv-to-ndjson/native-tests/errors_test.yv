@@ -1,0 +1,50 @@
+use std/csv
+
+// Offsets count the original encoded bytes, including quotes, separators,
+// and previously consumed record terminators.
+fn reject(input: str, limit: int, code: str, offset: int) {
+    var p = CsvParser{limit: limit}
+    var pos = 0
+    while pos < input.len() {
+        let old = pos
+        let more = csv.feed(&p, input, &pos) catch e {
+            assert(e.code == code && e.offset == offset)
+            return
+        }
+        assert(pos > old)
+        if !more { assert(pos == input.len()) }
+    }
+    let unexpected = csv.finish(&p) catch e {
+        assert(e.code == code && e.offset == offset)
+        return
+    }
+    panic("missing parse error")
+}
+
+fn fieldBoundary() {
+    var row = String{}
+    for i in 0..65535 { row.push(",") }
+    var p = CsvParser{limit: 70000}
+    var pos = 0
+    let ready = csv.feed(&p, row, &pos) catch _ { panic("field count at limit") }
+    assert(!ready && pos == 65535)
+    let more = csv.finish(&p) catch _ { panic("field count at EOF") }
+    assert(more && p.fields.len() == 65536)
+    assert(p.starts[65535] == 65535)
+    row.push(",")
+    reject(row, 70000, "too-many-fields", 65535)
+    reject(row, 65535, "record-too-large", 65535)
+}
+
+fn main() {
+    reject("😀\"b", 100, "quote", 4)
+    reject("x\n\"q\"x", 100, "after-quote", 5)
+    reject("a\rX", 100, "bare-cr", 1)
+    reject("a\r", 100, "bare-cr", 1)
+    reject("\"a\nb", 100, "unclosed-quote", 4)
+    reject("x\r\nabcde\n", 4, "record-too-large", 7)
+    reject("\"a\"\"b\"", 5, "record-too-large", 5)
+    reject("汉,\n", 3, "record-too-large", 3)
+    reject("a", 0, "invalid-limit", 0)
+    fieldBoundary()
+}

@@ -1,0 +1,46 @@
+use std/{args, os}
+
+// Failed integer options must not consume a token or overwrite the old slot.
+fn reject(argv: []str, index: int, old: int, lo: int, hi: int) {
+    var i = index
+    var n = old
+    if args.takeInt(argv, &i, &n, lo, hi) || i != index || n != old {
+        os.exit(3)
+    }
+}
+
+fn run() -> int {
+    let argv = os.args()
+    if args.isHelp(argv) { return args.writeHelp("probe\n") }
+    let usage = "usage: probe\n"
+    for index in [-1, argv.len(), 9223372036854775807] {
+        if args.hasOption(argv, index) || args.afterOptions(argv, index) != index { return 3 }
+        reject(argv, index, 0, 1, 16)
+    }
+    reject(argv, 1, -1, 3, 2)
+    reject(argv, 1, -2, -1, 1)
+    reject(argv, 1, 0, 0, 16)
+    if !args.hasOption(argv, 1) {
+        reject(argv, 1, -1, 0, 16)
+        let pos = args.afterOptions(argv, 1)
+        println("stop=${pos}")
+        return 0
+    }
+
+    var i = 1
+    var n = -1
+    if !args.takeInt(argv, &i, &n, 0, 9223372036854775807) {
+        if i != 1 || n != -1 { return 3 }
+        return args.badUsage(usage)
+    }
+    if i != 3 || n < 0 { return 3 }
+    reject(argv, i, n, 0, 9223372036854775807)
+    let pos = args.afterOptions(argv, i)
+    println("value=${n} stop=${pos}")
+    return 0
+}
+
+fn main() {
+    let status = run()
+    if status != 0 { os.exit(status) }
+}

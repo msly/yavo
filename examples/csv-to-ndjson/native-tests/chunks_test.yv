@@ -1,0 +1,57 @@
+use std/csv
+
+// Check the writer's two empty-row encodings separately. The offsets below
+// are absolute zero-based bytes in the original input, not normalized CSV.
+fn expectRow(p: CsvParser, index: int) {
+    let line = csv.encodeRow(p.fields)
+    if index == 0 {
+        assert(p.start == 0 && p.end == 9 && p.offset == 11)
+        assert(p.starts.len() == 3 && p.starts[0] == 0 && p.starts[1] == 2 && p.starts[2] == 9)
+        assert(line == "a,\"b\"\"c\",\n")
+    } else if index == 1 {
+        assert(p.start == 11 && p.end == 20 && p.offset == 21)
+        assert(p.starts.len() == 3 && p.starts[0] == 11 && p.starts[1] == 18 && p.starts[2] == 19)
+        assert(line == "\"x\r\ny\",,z\n")
+    } else if index == 2 {
+        assert(p.start == 21 && p.offset == 22 && p.fields.len() == 0)
+        assert(line == "\n")
+    } else if index == 3 {
+        assert(p.start == 22 && p.offset == 25 && p.fields.len() == 1)
+        assert(line == "\"\"\n")
+    } else {
+        assert(index == 4 && p.start == 25 && p.offset == 30)
+        assert(line == "last,\n")
+    }
+}
+
+fn consume(p: inout CsvParser, chunk: str, count: inout int) {
+    var pos = 0
+    while pos < chunk.len() {
+        let old = pos
+        let more = csv.feed(&p, chunk, &pos) catch _ { panic("unexpected parse error") }
+        assert(pos > old && pos <= chunk.len())
+        if more {
+            expectRow(p, count)
+            count += 1
+        } else {
+            assert(pos == chunk.len())
+        }
+    }
+}
+
+fn main() {
+    // Try every possible split, including CR|LF and the two quotes in "".
+    let input = "a,\"b\"\"c\",\r\n\"x\r\ny\",,z\n\n\"\"\nlast,"
+    for cut in 0..31 {
+        var p = CsvParser{limit: 9}
+        var count = 0
+        consume(&p, input[0..cut], &count)
+        consume(&p, input[cut..input.len()], &count)
+        assert(count == 4)
+        let last = csv.finish(&p) catch _ { panic("last row") }
+        assert(last)
+        expectRow(p, count)
+        let done = csv.finish(&p) catch _ { panic("repeated finish") }
+        assert(!done)
+    }
+}

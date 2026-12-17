@@ -1,0 +1,33 @@
+// Adapted from the D49 ownership probe; keep the original experiment intact.
+fn successAndReuse() {
+    var bytes: Vec[byte] = [65,0,195,169,240,159,152,128]
+    let first = String.tryTakeUtf8(&bytes) catch _ { panic("valid UTF-8") }
+    assert(bytes.len() == 0 && first == "A\0é😀")
+    bytes.push(byte(89))
+    let reused = String.tryTakeUtf8(&bytes) catch _ { panic("reused source") }
+    assert(bytes.len() == 0 && reused == "Y" && first == "A\0é😀")
+
+    bytes.reserve(32)
+    let empty = String.tryTakeUtf8(&bytes) catch _ { panic("reserved empty source") }
+    assert(empty == "" && bytes.len() == 0)
+}
+
+fn failureAndRetry(source: sink Vec[byte]) {
+    var bytes = source
+    let before = bytes.clone()
+    let unexpected = String.tryTakeUtf8(&bytes) catch e {
+        assert(e.offset == 4 && bytes.len() == before.len())
+        for i in 0..before.len() { assert(bytes[i] == before[i]) }
+        while bytes.len() > e.offset { let _ = bytes.pop() }
+        let text = String.tryTakeUtf8(&bytes) catch _ { panic("valid truncated prefix") }
+        assert(text == "Aé\0" && bytes.len() == 0)
+        return
+    }
+    panic("accepted an invalid or incomplete suffix")
+}
+
+fn main() {
+    successAndReuse()
+    failureAndRetry([65,195,169,0,255])
+    failureAndRetry([65,195,169,0,240,159])
+}

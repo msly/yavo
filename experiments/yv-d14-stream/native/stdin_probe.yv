@@ -1,0 +1,29 @@
+// Run separately with the bytes in docs/input-stream.md. The native
+// test runner deliberately isolates test programs from the caller's stdin.
+use std/{input, io}
+
+fn borrow() {
+    var stream = input.stdin()
+    let data = input.readBytes(&stream, 1) catch _ { panic("raw read") }
+    assert(data.len() == 1 && data[0] == 255)
+    // Implicit Drop must leave the shared stdin cursor usable.
+}
+
+fn main() {
+    var line = String{}
+    let more = io.readLineInto(&line) catch _ { panic("line") }
+    assert(more && line == "head")
+    // The one-byte over-limit probe remains unread in the legacy buffer.
+    match io.readAllLimited(1) {
+        ok(_) => panic("expected more than one byte")
+        err(.TooLarge) => {}
+        err(_) => panic("limited read")
+    }
+    borrow()
+    var stream = input.stdin()
+    let next = input.readBytes(&stream, 1) catch _ { panic("second raw read") }
+    assert(next.len() == 1 && next[0] == '!')
+    input.close(&stream) catch _ { panic("close borrower") }
+    let rest = io.readAll() catch _ { panic("tail") }
+    assert(rest == "尾")
+}

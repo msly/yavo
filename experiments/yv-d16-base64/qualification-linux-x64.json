@@ -1,0 +1,58 @@
+{
+  "tested_commit": "454923dea8cad96a9093aa03b959d8ed3893280d",
+  "baseline": "4465adbea7bd87509627d999b363d2a42b0cb603",
+  "host": "Linux x86_64",
+  "fixed_point": {
+    "checks": {
+      "c1_equals_c2": true,
+      "s1_equals_s2": true,
+      "s1_run_hello": true,
+      "driver_built_compiler_reproduces_c1": true,
+      "compiled_inputs_unchanged": true
+    },
+    "compiler_sha256": "e6eb3eb5ebffdc7fb39c92e7ff8cbc83bca37cd517b49681b938c9879f91b8fa",
+    "portable_c_sha256": "c59e3c5be2d2ebc9f48132fbdcfbd74047cdd1dca1247508df20e899fe8a5b18",
+    "original_seed_receipt_sha256": "92b171135318b3cd7d6afd2d2168967e1a9b8292b0953df4a3e1a3e13d87c3d9"
+  },
+  "core": {
+    "status": "passed",
+    "passed": 88,
+    "total": 88,
+    "checks_passed": 14,
+    "achieved": "self-hosted-fixed-point",
+    "receipt_sha256": "9521338f3ba029bcbf0929e832c20eec20a7c17308c9743cf2af3ca427474906"
+  },
+  "full": {
+    "status": "not run",
+    "at_preflight_bytes": 7380152320,
+    "at_preflight_inodes": 160846,
+    "required_bytes": 9000000000,
+    "required_inodes": 250000,
+    "deficit_bytes": 1619847680,
+    "deficit_inodes": 89154,
+    "historical_d12_observed_peak_bytes": 5137395712,
+    "historical_d12_observed_peak_inodes": 92553,
+    "offline_command": "python3 -B selfhost/bootstrap.py --tier full --zig \"$ZIG\" --output \"$SCRATCH/d16-full\""
+  },
+  "asan_ubsan": "passed on Linux with detect_leaks=0; LSan not qualified",
+  "headroom": {
+    "min_build_bytes": 6955397120,
+    "min_checkout_bytes": 3115360256,
+    "min_build_inodes": 156308,
+    "floor_bytes": 3000000000,
+    "floor_build_inodes": 150000
+  },
+  "evidence_sha256": {
+    "perf/linux-x64.json": "96fd38a61eacabdb2d716e48f11e67c4d89e5707a29162ef32845adfa4d95631",
+    "perf/golden.json": "68c80a89b27a80a76cd43bc5d70e7bd127d5faa55c2d56e3f3ec42978c010caa",
+    "qualification/build-apps.log": "e126a7e884f3a1dd7a878d114186bf644bb3337af79ab5dcc0963bedb8708dfc",
+    "qualification/cleanup-summary.json": "3ff4109207b8920128c9842403049ec1556a379d5ffd26d1258f1d14762424bd",
+    "qualification/discovery.jsonl": "c17d3911c47dd9c56ed605e0d87481082fa3f4862eca4267fe3656ce18a3a0cf",
+    "qualification/explicit.log": "79248c5b26db1214b5c72296d24e1b52f1b17bbee93fcc7b040ef6499e5a0ecf",
+    "qualification/sanitizers.log": "eeeac3b9a7216f486d8ac384192688fdf91cc5b977c882d1ef05e1cfa1ac1476",
+    "qualification/oracle-debug.json": "722af70a49ed9cc6cdf6aaf973d7012e0e0d960a20f153944235e08dbfa14f48",
+    "qualification/oracle-release.json": "68de8782ca1a5a1130fa25cb03e256c08b9f7b315100a840c2c924d93acd25a2",
+    "qualification/oracle-san.json": "834554639f1461d2bf35f0053fccf15754b7b94e740ce2c9d9cf41524d4ca9a3",
+    "strict/results.log": "030bb62403729f09f584050c9840fd09e7da6dae5faa5557b3c7928f0e58d5b9"
+  }
+}

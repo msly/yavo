@@ -1,0 +1,107 @@
+{
+  "candidate_commit": "14be68622cfe5ea4762f58956c9c6d0aec7aa06e",
+  "core": {
+    "case_counts": {
+      "panic": 10,
+      "reject": 17,
+      "run": 58,
+      "shared_unsupported": 2,
+      "unsupported": 1
+    },
+    "checks_passed": 14,
+    "passed": 88,
+    "total": 88
+  },
+  "full": {
+    "applications_passed": 7,
+    "case_counts": {
+      "panic": 73,
+      "reject": 1166,
+      "run": 887,
+      "shared_unsupported": 90,
+      "unsupported": 25
+    },
+    "checks_passed": 14,
+    "passed": 2241,
+    "stage_exit_codes": {
+      "application-replay": 0,
+      "applications": 0,
+      "semantic-replay": 0,
+      "semantics": 0
+    },
+    "total": 2241
+  },
+  "local_original_receipt_sha256": {
+    "core": "c90b77760dfd562ecc0ffd30dbeae245a654bdb0712166c928eb3b1e1d570eae",
+    "corpus": "bb57f835e289352c46e8382b582f33f2b5b9d605dcbbbf887df77de24ac0c7f7",
+    "mount_samples": "b362eddc9ea22122e95ddd2a7fd622b1b3c2fc31f95a2cc6dd7c294e718e1216",
+    "product_full": "5dc9364dba199da7f5eb75839011dfa03909e6b12c3bb2273f0dd64b96b076a5",
+    "seed": "e07bc5948db85e9fc89c758534d75c2a7c02bd74ec5da6b778f87d5355d3bd39",
+    "semantics": "f2605b7982e2eb8e48ece9c757d43deb42ba8a14d71b362a725eb33a7dbbbb55"
+  },
+  "platform": "Linux x86_64",
+  "production_rust": false,
+  "qualification_mount_sampled_low_water": {
+    "bytes": 5941059584,
+    "guard_bytes": 3000000000,
+    "inodes": 896885,
+    "sample_count": 168
+  },
+  "reproduce": [
+    "python3 -B tools/seed/seed.py check",
+    "python3 -B selfhost/bootstrap.py --tier core --baseline 110d62218fdc7f24d60bfb588b53d89a82ae2f8a",
+    "python3 -B selfhost/bootstrap.py --tier full --output build/yv-d4-product-full",
+    "python3 -B benchmarks/yv-d4-search/review.py"
+  ],
+  "search": {
+    "default_unchanged": "serial",
+    "experimental_branch": "yv-d4/batch",
+    "promote": false,
+    "reason": "predeclared whole-matrix noise gate was not met",
+    "round2_candidate": "71079800e5d8fb120edc1737d85ac11c6f8129ef",
+    "round2_tree_j4_ms_mad_old_new": [
+      2.49,
+      1.44
+    ],
+    "round2_tree_j4_ms_median_old_new": [
+      63.21,
+      29.13
+    ],
+    "round2_tree_j4_paired_wins": 8,
+    "rounds": 2
+  },
+  "seed": {
+    "c_sha256": "57c4ddfd1fea067b04975650a93a2e5a8f239d6388e2b41bf06975d1a4d77a8e",
+    "checks": {
+      "c1_equals_c2": true,
+      "compiled_inputs_unchanged": true,
+      "driver_built_compiler_reproduces_c1": true,
+      "s1_equals_s2": true,
+      "s1_run_hello": true
+    },
+    "compiler_sha256": "ffd90c86a58317b0f81a213bafe697dc4ebf1ac780b62d843b3204095ae0abdd",
+    "zig": "0.17.1"
+  },
+  "targeted": {
+    "case_processes_reaped_before_parent_cli_exit": true,
+    "cli_each_debug_release_asan_ubsan": 52,
+    "cross_compile_object_only": [
+      "aarch64-macos",
+      "x86_64-windows-gnu"
+    ],
+    "early_process_borrow_type_rejects": 6,
+    "known_frozen_negative_diagnostics_identical": 1281,
+    "leak_sanitizer": "unavailable due to ptrace restriction; independent allocation counts, FD and child checks passed",
+    "legacy_original_corpus_identical": 622,
+    "previous_runWith_rejects": 7,
+    "previous_runWith_scenarios": 34,
+    "process_runtime_calls_each_opt_asan_ubsan": 161,
+    "process_runtime_fd_start_end": [
+      3,
+      3
+    ],
+    "process_runtime_live_allocations": 0,
+    "process_window_modes_passed": 4,
+    "process_window_type_rejects": 6
+  }
+}

@@ -1,0 +1,58 @@
+use std/url
+
+// Check both directions against literal wire bytes, not just each other.
+fn vector(plain: str, path: str, form: str) {
+    let asPath = url.encodePathSegment(plain)
+    let asForm = url.encodeFormComponent(plain)
+    assert(asPath == path && asForm == form)
+    let fromPath = url.decodePathSegment(path) catch _ { panic("valid path") }
+    let fromForm = url.decodeFormComponent(form) catch _ { panic("valid form") }
+    assert(fromPath == plain && fromForm == plain)
+}
+
+fn components() {
+    vector("", "", "")
+    vector("AZaz09-._~*", "AZaz09-._~%2A", "AZaz09-._%7E*")
+    vector("+ /", "%2B%20%2F", "%2B+%2F")
+    vector("?#&=;%:", "%3F%23%26%3D%3B%25%3A", "%3F%23%26%3D%3B%25%3A")
+    vector("\0x\r\n\t", "%00x%0D%0A%09", "%00x%0D%0A%09")
+    vector("é猫💡", "%C3%A9%E7%8C%AB%F0%9F%92%A1", "%C3%A9%E7%8C%AB%F0%9F%92%A1")
+    let path = url.decodePathSegment("猫+%2b%2f%2526") catch _ { panic("lowercase path") }
+    let form = url.decodeFormComponent("猫+%2b%2f%2526") catch _ { panic("lowercase form") }
+    assert(path == "猫++/%26" && form == "猫 +/%26")
+}
+
+fn queries() {
+    let empty = url.parseQuery("") catch _ { panic("empty query") }
+    let skipped = url.parseQuery("&&&") catch _ { panic("empty fields") }
+    assert(empty.len() == 0 && skipped.len() == 0)
+    let wire = url.encodeQuery(empty)
+    assert(wire == "")
+
+    // Split the original wire at '&' and the first '=' before decoding.
+    // Empty fields vanish, but an empty pair, empty key, or bare key stays.
+    let data = "&&a=1&a=&a=2&=x&=&bare&&x%26y=%3D=a&+%2B=%00&?=;#&"
+    let pairs = url.parseQuery(data) catch _ { panic("query") }
+    assert(pairs.len() == 9)
+    assert(pairs[0].key == "a" && pairs[0].value == "1")
+    assert(pairs[1].key == "a" && pairs[1].value == "")
+    assert(pairs[2].key == "a" && pairs[2].value == "2")
+    assert(pairs[3].key == "" && pairs[3].value == "x")
+    assert(pairs[4].key == "" && pairs[4].value == "")
+    assert(pairs[5].key == "bare" && pairs[5].value == "")
+    assert(pairs[6].key == "x&y" && pairs[6].value == "==a")
+    assert(pairs[7].key == " +" && pairs[7].value == "\0")
+    assert(pairs[8].key == "?" && pairs[8].value == ";#")
+    let normalized = url.encodeQuery(pairs)
+    assert(normalized == "a=1&a=&a=2&=x&=&bare=&x%26y=%3D%3Da&+%2B=%00&%3F=%3B%23")
+    let again = url.parseQuery(normalized) catch _ { panic("canonical query") }
+    assert(again.len() == pairs.len())
+    for i in 0..again.len() {
+        assert(again[i].key == pairs[i].key && again[i].value == pairs[i].value)
+    }
+}
+
+fn main() {
+    components()
+    queries()
+}

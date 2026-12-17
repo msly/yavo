@@ -1,0 +1,35 @@
+use std/{fs, os, walk}
+
+// Emit only fixture-controlled paths. Verify that each returned path lives
+// independently of the cursor, including on early termination and EOF.
+fn main() {
+    let args = os.args()
+    let mode = args[1]
+    let root = args[2]
+    if mode == "page" {
+        let names = fs.dirPage(root, args[3]) catch _ {
+            println("page error")
+            return
+        }
+        for name in names { println(name) }
+        return
+    }
+
+    var it = walk.start(root)
+    if mode == "invalid" { it = walk.start("bad\0path") }
+    if mode == "first" {
+        let first = walk.next(&it) ?? return
+        let second = walk.next(&it) ?? return
+        println("${second.path}")
+        println("${first.path}")
+        return
+    }
+    while let item = walk.next(&it) {
+        if item.failed {
+            println("error ${item.code} ${item.path}")
+        } else {
+            println("file ${item.path}")
+        }
+    }
+    if let extra = walk.next(&it) { os.exit(9) }
+}

@@ -1,0 +1,73 @@
+use std/csv
+
+fn expectClosed(reader: inout CsvReader) {
+    let unexpected = csv.next(&reader) catch e {
+        assert(e.code == "closed")
+        return
+    }
+    panic("expected a closed reader")
+}
+
+fn openThenLeave() {
+    var r = csv.open("good.csv", 16)
+    let buffered = csv.nextBuffered(&r) catch _ { panic("before open") }
+    assert(!buffered && !r.eof)
+    let header = csv.next(&r) catch _ { panic("early header") }
+    assert(header && r.parser.fields[0] == "key")
+    // Drop must release here, without waiting for explicit close or EOF.
+}
+
+fn openThenStop() {
+    var r = csv.open("good.csv", 16)
+    let header = csv.next(&r) catch _ { panic("header") }
+    assert(header && r.parser.fields[0] == "key")
+    let row = csv.nextBuffered(&r) catch _ { panic("buffered") }
+    assert(row && r.parser.fields[0] == "buffered")
+    let pending = csv.nextBuffered(&r) catch _ { panic("partial") }
+    assert(!pending && !r.eof && r.parser.offset == 17)
+    csv.close(&r) catch _ { panic("close") }
+    csv.close(&r) catch _ { panic("close twice") }
+    expectClosed(&r)
+}
+
+fn reject(path: str, code: str, at: int) {
+    var r = csv.open(path, 16)
+    let first = csv.next(&r) catch _ { panic("header") }
+    assert(first)
+    let unexpected = csv.next(&r) catch e {
+        assert(e.code == code && e.offset == at)
+        expectClosed(&r)
+        return
+    }
+    panic("accepted invalid row")
+}
+
+fn main() {
+    var before = csv.open("does-not-exist", 10)
+    let noRead = csv.nextBuffered(&before) catch _ { panic("attempted to read") }
+    assert(!noRead && !before.eof)
+    csv.close(&before) catch _ { panic("close before open") }
+    expectClosed(&before)
+
+    for i in 0..512 {
+        openThenLeave()
+        openThenStop()
+        reject("quote.csv", "quote", 5)
+        reject("utf8.csv", "utf8", 5)
+        reject("end.csv", "bare-cr", 5)
+    }
+
+    // The reader remains usable after a buffered false and clean EOF is
+    // repeatable. Only next() may finish a record without the last newline.
+    var r = csv.open("good.csv", 16)
+    let a = csv.next(&r) catch _ { panic("first") }
+    let b = csv.nextBuffered(&r) catch _ { panic("second") }
+    let c = csv.nextBuffered(&r) catch _ { panic("third") }
+    assert(a && b && !c && !r.eof)
+    let finalRow = csv.next(&r) catch _ { panic("EOF") }
+    assert(finalRow && r.parser.fields[0] == "last" && r.eof)
+    csv.close(&r) catch _ { panic("close EOF") }
+    let done = csv.next(&r) catch _ { panic("repeat EOF") }
+    assert(!done)
+    println("OK")
+}

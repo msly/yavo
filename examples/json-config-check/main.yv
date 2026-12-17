@@ -1,0 +1,56 @@
+use std/{fs, json, os}
+
+// Only the application knows the required fields, defaults and ranges.
+// JSON validates the document and decoded root names before we use any span.
+fn validate(text: str) -> int {
+    let keys = ["batchSize".toString(), "dryRun".toString()]
+    let slots = json.selectObjectStrict(text, keys, 8) catch e {
+        eprintln("config: ${e.code} at byte ${e.offset}")
+        return 2
+    }
+    let size = slots[0]
+    if size.start < 0 {
+        eprintln("config: missing batchSize")
+        return 2
+    }
+    let n = text[size.start..size.end].parseInt() ?? 0
+    if n < 1 || n > 4096 {
+        eprintln("config: expected batchSize integer 1..4096 at byte ${size.start}")
+        return 2
+    }
+    let flag = slots[1]
+    var dryRun = false
+    if flag.start >= 0 {
+        let token = text[flag.start..flag.end]
+        if token != "true" && token != "false" {
+            eprintln("config: expected dryRun boolean at byte ${flag.start}")
+            return 2
+        }
+        dryRun = token == "true"
+    }
+    println("batchSize=${n} dryRun=${dryRun}")
+    return 0
+}
+
+fn run() -> int {
+    let args = os.args()
+    if args.len() != 2 {
+        eprintln("usage: json-config-check FILE")
+        return 2
+    }
+    match fs.readTextLimited(args[1], 65536) {
+        ok(text) => { return validate(text) }
+        err(.TooLarge) => eprintln("config: exceeds 65536 bytes")
+        err(.Utf8(offset)) => eprintln("config: invalid UTF-8 at byte ${offset}")
+        err(_) => {
+            eprintln("config: cannot read file")
+            return 1
+        }
+    }
+    return 2
+}
+
+fn main() {
+    let status = run()
+    if status != 0 { os.exit(status) }
+}

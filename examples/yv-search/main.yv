@@ -1,0 +1,35 @@
+use std/{args, os}
+use workers
+
+fn run() -> int {
+    let argv = os.args()
+    let usage = "usage: yv-search [--count] [--jobs N] [--] PATTERN PATH\n"
+    if args.isHelp(argv) { return args.writeHelp(usage) }
+
+    var jobs = 0
+    var countOnly = false
+    var i = 1
+    while args.hasOption(argv, i) {
+        let flag = argv[i]
+        if flag == "-c" || flag == "--count" {
+            if countOnly { return args.badUsage(usage) }
+            countOnly = true
+            i += 1
+        } else if flag == "-j" || flag == "--jobs" {
+            if !args.takeInt(argv, &i, &jobs, 1, 16) { return args.badUsage(usage) }
+        } else {
+            return args.badUsage(usage)
+        }
+    }
+    i = args.afterOptions(argv, i)
+    if argv.len() != i + 2 || argv[i].len() == 0 || argv[i + 1].len() == 0 {
+        return args.badUsage(usage)
+    }
+    if jobs == 0 { jobs = 1 }
+    return workers.search(argv[i + 1], argv[i], jobs, countOnly)
+}
+
+fn main() {
+    let status = run()
+    if status != 0 { os.exit(status) }
+}

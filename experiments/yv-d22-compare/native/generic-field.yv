@@ -1,0 +1,12 @@
+interface Read { fn read(self) -> int }
+struct Number: Read {
+    n: int
+    fn read(self) -> int { return self.n }
+}
+struct Holder { item: Box[Read] }
+fn same[T](a: T, b: T) -> bool { return a == b }
+fn main() {
+    let a = Holder{item: Box(Number{n: 7})}
+    let b = Holder{item: Box(Number{n: 8})}
+    println(same[Box[Read]](a.item, b.item))
+}

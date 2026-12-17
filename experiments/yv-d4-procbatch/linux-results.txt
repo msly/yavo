@@ -1,0 +1,22 @@
+YV-D4 process window acceptance, Linux x86_64. Reproduction commands: README.md.
+All four probes linked to the same capture runtime; sanitizer run used detect_leaks=0.
+The isolated empty-main LSan control failed to attach (EPERM), not counted as a pass.
+cc (Debian 14.2.0-19) 14.2.0
+0.17.1
+yavo: 6 compile rejections passed
+debug: limits, argv/env/stdin, gate x16, ordered mixed statuses, timeout, 16 x 2 MiB, no residual fixture passed
+release: limits, argv/env/stdin, gate x16, ordered mixed statuses, timeout, 16 x 2 MiB, no residual fixture passed
+alloc: limits, argv/env/stdin, gate x16, ordered mixed statuses, timeout, 16 x 2 MiB, no residual fixture passed
+san: limits, argv/env/stdin, gate x16, ordered mixed statuses, timeout, 16 x 2 MiB, no residual fixture passed
+ffd90c86a58317b0f81a213bafe697dc4ebf1ac780b62d843b3204095ae0abdd  stage1-yavo
+7d391a3d352c2d7554bc9ec5a03f141b255e273146c4ded12b757e9fe65f3cf7  compiler/runtime/yavo_rt.h
+6cd849a6141d1ff0e718bba43148a7e55446983f11f98725cf3983d1179995cb  probe.c
+d10b1a168fb695fe71070752382fe8bbc5d956c0f0165f2dbb6cb931df233c7f  fixture
+a101feca795bc93dea2a0e0f8f7ac01deeb888563ad36781add6898af8ccb8aa  debug
+74a075daf69991aaa61e89f118380cff63d43a673dee41d65c6c0bc9ca46d668  release
+f2d84df3e2b86e51d1081138e31adaff3d2150dee7ec02cb31a2908b0a7e6818  alloc
+45bc6ff7ab919d8dcaf5d1ab1d45b5e20126d9c8f2d24f35ef9b3a7abe589ff6  san
+df60e5e4fb7fab77d9d0120041132ca35dc4c0b5c09aeba98b5dcaf524961000  std/procbatch.yv
+09c020dd75311b99c6b818b484c9321069eba8185bcc4c3759110ecec2fe181f  experiments/yv-d4-procbatch/check.py
+ca60700aae1de502a8914747eeb2c9cae4563a4533bfb0c041fbc94a0e18fdc6  experiments/yv-d4-procbatch/fixture.c
+ac739042f50d0e2de54c8d341e88f32019d5660c0e35ca133647e3c821e7d87c  experiments/yv-d4-procbatch/probe.yv

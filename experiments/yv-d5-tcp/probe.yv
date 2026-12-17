@@ -1,0 +1,66 @@
+use std/{os, tcp}
+
+fn tag(error: tcp.Error) -> int {
+    var value = 0
+    match error {
+        .InvalidArgument => value = 1
+        .Io(code) => value = 2
+        .Timeout => value = 3
+        .Closed => value = 4
+    }
+    return value
+}
+
+fn readTag(socket: int, limit: int) -> int {
+    let chunk = tcp.read(socket, limit, 25) catch e { return tag(e) }
+    return -chunk.len()
+}
+
+fn closeTag(socket: int) -> int {
+    tcp.close(socket) catch e { return tag(e) }
+    return 0
+}
+
+fn exchange(client: int, server: int) -> bool ! tcp.Error {
+    if readTag(client, 0) != 1 || readTag(client, 65537) != 1 { return false }
+    let begin = tcp.nowMs()
+    if readTag(client, 1) != 3 || tcp.nowMs() <= begin { return false }
+    let bytes: Vec[byte] = [0, 255, 65]
+    try tcp.write(client, bytes, 1000)
+    for expected in bytes {
+        let chunk = try tcp.read(server, 1, 1000)
+        if chunk.len() != 1 || chunk[0] != expected { return false }
+        try tcp.write(server, chunk, 1000)
+        let echo = try tcp.read(client, 1, 1000)
+        if echo.len() != 1 || echo[0] != expected { return false }
+    }
+    return true
+}
+
+fn exercise(listener: int) -> bool ! tcp.Error {
+    let port = try tcp.port(listener)
+    let client = try tcp.connect(port, 1000)
+    let server = tcp.accept(listener, 1000) catch e {
+        let _ = tcp.close(client)
+        return err(e)
+    }
+    let ok = exchange(client, server) catch e {
+        let _ = tcp.close(client)
+        let _ = tcp.close(server)
+        return err(e)
+    }
+    let closed = closeTag(client)
+    let eof = readTag(server, 65536)
+    let done = closeTag(server)
+    return ok && closed == 0 && eof == 0 && done == 0 && readTag(client, 1) == 4
+}
+
+fn main() {
+    let listener = tcp.listen() catch _ { os.exit(10) }
+    let ok = exercise(listener) catch e {
+        let _ = tcp.close(listener)
+        os.exit(tag(e))
+    }
+    if closeTag(listener) != 0 || closeTag(listener) != 4 || !ok { os.exit(11) }
+    println("loopback=ok binary=ok timeout=ok eof=ok stale=ok")
+}

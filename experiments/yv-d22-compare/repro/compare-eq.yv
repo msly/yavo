@@ -1,0 +1,7 @@
+use std/http
+
+fn main() {
+var l = http.listenOwned() catch _ { return }
+var c = http.acceptOwned(l, 128, 100) catch _ { return }
+println(l.state == l.state)
+}

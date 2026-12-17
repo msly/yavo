@@ -1,0 +1,30 @@
+[Redacted excerpt: the machine-local executable path was removed; this is historical evidence, not a command to run.]
+evidence: D5/example/build/d5-example/public/run.HhkTV6
+FREE-BYTES 4553388032
+d48ad72c73a215841a8764cc2edec340964342ce
+ef23105219f0606e38562e51b9fc370160a07d62
+1401c4a9b55addc4604f922055e80823bd4ce2dbc7230498a791cce36e914e16  D5/example/../integration/build/d5-seed/yavo
+7ec52f5bad85f08329e96e219392583a3b0f7f5cbfe906106501560c6f3f7d7f  D5/example/../integration/compiler/runtime/yavo_rt.h
+0e7036d74b41890854878ddb36dfc9c6904405df8c292c83ec91d5b5a72f3c6d  examples/loopback-json/main.yv
+323f312110f0fcfa619acfdc17e20a6169f9f1f5d1168120f4d12f4f9380d901  examples/loopback-json/check.py
+yavo-selfhost (self-hosted compiler; zig 0.17.1; runtime 7ec52f5bad85)
+C toolchain: zig 0.17.1 (<local-yavo-binary>)
+check: PASS
+FREE-BYTES 4492873728
+build: debug
+loopback-json: 12 passed
+FREE-BYTES 4487393280
+build: release
+loopback-json: 12 passed
+FREE-BYTES 4486598656
+ASan/UBSan + allocation checks (LSan disabled)
+loopback-json: 12 passed
+FREE-BYTES 4453228544
+Scratch variants built from main.yv: 404, malformed JSON, invalid target, 512 exchanges at RLIMIT_NOFILE=24
+status404 (1, b'', b'error: HTTP status 404\n')
+badjson (1, b'', b'error: JSON value at byte 29\n')
+earlyreturn (1, b'', b'error: http InvalidTarget (offset=0 os=0)\n')
+primary (1, b'', b'error: http InvalidTarget (offset=0 os=0)\n')
+repeat (0, b'512\n', b'')
+FREE-BYTES 4204392448
+All loopback checks passed

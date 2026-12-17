@@ -1,0 +1,14 @@
+use std/{io, os}
+
+fn run() -> int {
+    println("prefix")
+    let bytes = [byte(0), byte(255), byte(128)]
+    io.writeBytes(bytes) catch _ { return 1 }
+    io.writeAll("end\n") catch _ { return 1 }
+    return 0
+}
+
+fn main() {
+    let status = run()
+    if status != 0 { os.exit(status) }
+}

@@ -1,0 +1,84 @@
+use std/{input, io, iter, strings, sync}
+
+// A worker sends owned rows to its bounded channel. The serial path writes
+// the exact same rows directly, without a worker or channel.
+fn emit(out: ?Channel[String], row: sink String) -> bool {
+    if let ch = out {
+        ch.send(row) catch _ { return false }
+    } else {
+        io.writeAll(row) catch _ { return false }
+    }
+    return true
+}
+
+fn record(text: str, lf: bool, number: int, path: str, needle: str,
+          countOnly: bool, out: ?Channel[String]) -> int {
+    var end = text.len()
+    if lf && end > 0 && text[end - 1] == 13 { end -= 1 }
+    let line = text[0..end]
+    if !line.contains(needle) { return 0 }
+    if !countOnly && !emit(out, format("${path}:${number}:${line}\n")) { return -2 }
+    return 1
+}
+
+// Count matching lines, not occurrences. A negative result means read (-1),
+// output (-2), invalid UTF-8 (-3), NUL (-4), or overlong line (-5). Rows
+// already sent remain visible; count mode emits only after a clean EOF.
+pub fn scan(path: str, needle: str, countOnly: bool, out: ?Channel[String]) -> int {
+    let limit = 8 * 1024 * 1024
+    var source = input.open(path) catch _ { return -1 }
+    var number = 1
+    var matches = 0
+    var carry = String{}
+    var pendingCR = false
+    loop {
+        // Keep the legacy 64 KiB diagnostic boundaries even on short reads.
+        let chunk = input.readBlock(&source, 65536) catch e {
+            if e.code == "utf8" { return -3 }
+            return -1
+        }
+        if chunk.len() == 0 { break }
+        var pos = Cursor{}
+        while pos.offset < chunk.len() {
+            let part = strings.nextSplit(chunk, "\n", &pos) ?? return -1
+            if part.contains("\0") { return -4 }
+            // A CR after exactly limit bytes only fits if an LF follows.
+            // Keep that one byte outside the buffer to avoid a 2x growth.
+            if pendingCR && part.len() != 0 { return -5 }
+            let n = carry.len() + part.len()
+            if n > limit {
+                if n != limit + 1 || part[part.len() - 1] != 13 { return -5 }
+                carry.push(part[0..part.len() - 1])
+                pendingCR = true
+            } else if pos.offset == -1 || carry.len() > 0 {
+                carry.push(part)
+            }
+            if pos.offset == -1 { break }
+
+            // Complete lines borrow the chunk directly. Only a split line
+            // uses carry, which also handles a CR and LF in different reads.
+            var hit = 0
+            if carry.len() > 0 {
+                hit = record(carry, !pendingCR, number, path, needle, countOnly, out)
+                carry = String{}
+                pendingCR = false
+            } else {
+                hit = record(part, true, number, path, needle, countOnly, out)
+            }
+            if hit < 0 { return hit }
+            matches += hit
+            number += 1
+        }
+    }
+    // Close before emitting the final unterminated line or count. On early
+    // return Drop closes the handle without masking the original error.
+    input.close(&source) catch _ { return -1 }
+    if pendingCR { return -5 }
+    if carry.len() > 0 {
+        let hit = record(carry, false, number, path, needle, countOnly, out)
+        if hit < 0 { return hit }
+        matches += hit
+    }
+    if countOnly && !emit(out, format("${path}:${matches}\n")) { return -2 }
+    return matches
+}

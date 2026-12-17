@@ -1,0 +1,41 @@
+use std/{iter, strings}
+
+fn main() {
+    let (left, right) = strings.splitOnce("α🔸β🔸γ", "🔸")
+    assert(left == "α" && (right ?? "") == "β🔸γ")
+    let (lead, rest) = strings.splitOnce("?tail", "?")
+    assert(lead == "" && (rest ?? "") == "tail")
+    let (head, tail) = strings.splitOnce("head?", "?")
+    assert(head == "head" && (tail ?? "missing") == "")
+    let (noHead, noTail) = strings.splitOnce("head", "?")
+    assert(noHead == "head" && (noTail ?? "missing") == "missing")
+    let (bothEmpty, presentEmpty) = strings.splitOnce("?", "?")
+    assert(bothEmpty == "" && (presentEmpty ?? "missing") == "")
+    let (unsplit, absent) = strings.splitOnce("abc", "")
+    assert(unsplit == "abc" && (absent ?? "missing") == "missing")
+    let (empty, found) = strings.splitOnce("", "?")
+    assert(empty == "" && (found ?? "missing") == "missing")
+    let (overlap, suffix) = strings.splitOnce("aaaaa", "aa")
+    assert(overlap == "" && (suffix ?? "") == "aaa")
+    let (nul, after) = strings.splitOnce("a\0b?", "\0")
+    assert(nul == "a" && (after ?? "") == "b?")
+
+    // Both outputs originate in input, not the delimiter.
+    var text = "foo?bar".toString()
+    var separator = "?".toString()
+    let (kept, retained) = strings.splitOnce(text, separator)
+    separator.push("!")
+    assert(kept == "foo" && (retained ?? "") == "bar")
+    text.push("?tail")
+    assert(text == "foo?bar?tail")
+
+    // Cursor behavior, including the existing empty-separator rule and
+    // pending trailing empty item, is intentionally unchanged.
+    var p = Cursor{}
+    assert((strings.nextSplit("x?", "?", &p) ?? "end") == "x")
+    assert((strings.nextSplit("x?", "?", &p) ?? "end") == "")
+    assert((strings.nextSplit("x?", "?", &p) ?? "end") == "end")
+    p = Cursor{}
+    assert((strings.nextSplit("x?", "", &p) ?? "end") == "x?")
+    assert((strings.nextSplit("x?", "", &p) ?? "end") == "end")
+}

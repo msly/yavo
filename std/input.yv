@@ -1,0 +1,175 @@
+use std/fs
+
+// Move-only stream created by open or stdin. A negative token is closed;
+// zero borrows the shared stdin buffer. Drop is best effort; explicit
+// close reports the underlying failure.
+pub struct Input: Drop {
+    private token: int
+    private offset: int = 0
+    private mode: int = 0
+    private tail: Vec[byte] = []
+    private bad: bool = false
+    private eof: bool = false
+    private failed: bool = false
+
+    fn drop(inout self) {
+        let token = self.token
+        self.token = -1
+        if token > 0 { let _ = fs.closeInput(token) }
+    }
+}
+
+pub struct InputError {
+    code: String
+    offset: int
+    osCode: int = 0
+}
+
+fn issue(offset: int, code: str) -> InputError {
+    return InputError{code: code.toString(), offset: offset}
+}
+
+fn failure(offset: int, problem: fs.ReadError) -> InputError {
+    match problem {
+        .InvalidPath => return issue(offset, "invalid-path")
+        .InvalidLimit => return issue(offset, "invalid-limit")
+        .Io(n) => return InputError{code: "read".toString(), offset: offset, osCode: n}
+        _ => return issue(offset, "read")
+    }
+}
+
+pub fn open(path: str) -> Input ! InputError {
+    let token = fs.openInput(path) catch e { return err(failure(0, e)) }
+    return Input{token: token}
+}
+
+pub fn stdin() -> Input { return Input{token: 0} }
+
+// Invalidate first, including on close failure. Never retry a native close.
+pub fn close(stream: inout Input) -> () ! InputError {
+    let token = stream.token
+    stream.token = -1
+    if token > 0 {
+        fs.closeInput(token) catch e { return err(failure(stream.offset, e)) }
+    }
+}
+
+fn selectMode(stream: inout Input, limit: int, mode: int) -> () ! InputError {
+    if stream.token < 0 || stream.failed { return err(issue(stream.offset, "closed")) }
+    if limit < 1 || limit > 65536 || (mode == 2 && limit < 4) {
+        return err(issue(stream.offset, "invalid-limit"))
+    }
+    if stream.mode != 0 && stream.mode != mode { return err(issue(stream.offset, "mode")) }
+    stream.mode = mode
+}
+
+fn pull(stream: inout Input, limit: int, taken: int) -> Vec[byte] ! InputError {
+    if stream.eof {
+        let empty: Vec[byte] = []
+        return empty
+    }
+    let bytes = fs.readInput(stream.token, limit) catch e {
+        stream.failed = true
+        return err(failure(stream.offset + stream.tail.len() + taken, e))
+    }
+    stream.eof = bytes.len() == 0
+    return bytes
+}
+
+// A short read is data; only an empty vector means EOF. Do not mix raw
+// and text reads on one Input, since text may hold an incomplete scalar.
+pub fn readBytes(stream: inout Input, limit: int) -> Vec[byte] ! InputError {
+    try selectMode(&stream, limit, 1)
+    let bytes = try pull(&stream, limit, 0)
+    stream.offset += bytes.len()
+    return bytes
+}
+
+// Called only at String.fromUtf8's first bad byte. An unfinished scalar
+// must still be *possible*: never wait for more input after e.g. E0 80,
+// ED A0 (surrogate), F4 90 (out of range), or a bad continuation.
+fn incomplete(bytes: Vec[byte], at: int) -> bool {
+    let n = bytes.len() - at
+    if n < 1 || n > 3 { return false }
+    let b = bytes[at]
+    if b < 194 || b > 244 { return false }
+    if n == 1 { return true }
+    let c = bytes[at + 1]
+    if b < 224 || c < 128 || c > 191 { return false }
+    if (b == 224 && c < 160) || (b == 237 && c >= 160) ||
+       (b == 240 && c < 144) || (b == 244 && c >= 144) { return false }
+    if n == 2 { return true }
+    return b >= 240 && bytes[at + 2] >= 128 && bytes[at + 2] <= 191
+}
+
+// The ordinary read keeps the first successful short read. The block
+// policy fills the raw byte budget before validation, just like the
+// positional file API. A later I/O error in that block discards its prefix.
+fn textBytes(stream: inout Input, need: int, fill: bool) -> Vec[byte] ! InputError {
+    var bytes = try pull(&stream, need, 0)
+    if !fill || bytes.len() == 0 || bytes.len() == need { return bytes }
+    bytes.reserve(need)
+    while bytes.len() < need {
+        let part = try pull(&stream, need - bytes.len(), bytes.len())
+        if part.len() == 0 { break }
+        for b in part { bytes.push(b) }
+    }
+    return bytes
+}
+
+// One complete UTF-8 prefix of at most limit bytes (4..65536). The caller
+// sees data immediately even when the producer pauses mid-scalar. Only an
+// incomplete scalar *without* a prefix needs a further read. Late errors
+// are delivered after all preceding valid text, at absolute byte offsets.
+fn readText(stream: inout Input, limit: int, fill: bool) -> String ! InputError {
+    try selectMode(&stream, limit, 2)
+    loop {
+        if stream.bad {
+            stream.failed = true
+            return err(issue(stream.offset, "utf8"))
+        }
+        let need = limit - stream.tail.len()
+        var bytes = try textBytes(&stream, need, fill)
+        if bytes.len() == 0 {
+            if stream.tail.len() == 0 { return String{} }
+            stream.bad = true
+            continue
+        }
+        if stream.tail.len() != 0 {
+            var all = take(&stream.tail)
+            all.reserve(all.len() + bytes.len())
+            for b in bytes { all.push(b) }
+            bytes = all
+        }
+        // Only a successful conversion takes the buffer. On failure the
+        // original bytes remain available for prefix and tail recovery.
+        let text = String.tryTakeUtf8(&bytes) catch e {
+            let at = e.offset
+            if incomplete(bytes, at) {
+                for i in at..bytes.len() { stream.tail.push(bytes[i]) }
+            } else { stream.bad = true }
+            if at == 0 { continue }
+            while bytes.len() > at { let _ = bytes.pop() }
+            let prefix = String.fromUtf8(bytes) catch _ {
+                stream.failed = true
+                return err(issue(stream.offset, "utf8"))
+            }
+            stream.offset += at
+            return prefix
+        }
+        stream.offset += text.len()
+        return text
+    }
+}
+
+// Deliver available complete text without waiting to fill the byte budget.
+pub fn read(stream: inout Input, limit: int) -> String ! InputError {
+    return readText(&stream, limit, false)
+}
+
+// Opt-in compatibility with fixed-width positional file readers. Unlike
+// read, a short read by itself does not end the raw block. This can block
+// waiting for more input; EOF still returns any final complete prefix.
+pub fn readBlock(stream: inout Input, limit: int) -> String ! InputError {
+    return readText(&stream, limit, true)
+}

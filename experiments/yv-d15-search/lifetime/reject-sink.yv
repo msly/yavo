@@ -1,0 +1,9 @@
+use std/input
+
+fn consume(owner: sink Input) {}
+
+fn main() {
+    var owner = input.open("a.txt") catch _ { panic("open") }
+    consume(owner)
+    let _ = input.close(&owner)
+}

@@ -1,0 +1,427 @@
+{
+  "schema": "yv-d1-log-stats/1",
+  "pair": {
+    "baseline": "985e28dcf6b1dc53277de95e7d7e3cdd9abdba2d",
+    "bindings": {
+      "benchmarks/yv-d1/run.py": "c5fec2a48392522d0d108ddb9b62d980d42ceea7ed135ae4b937dd6302b344ff",
+      "benchmarks/yv-d1/cases.py": "46aeead47280173defaed3630adf47fd96ae530dff33b2c9e00a1bde3c8a3372",
+      "benchmarks/yv-d1/golden.json": "d0c37ef6653eef3649f991fa71a73313ea2e6ac418562b4dfd39095cb0e1cb4e",
+      "compiler/toolchain.lock": "a9bbe83e644b0e1cee19c8dba8b5157eaed3e9ddc71b96d8aab2b2d2bb15f53c",
+      "tools/ci/perf_wait4.c": "2beeac075d84553e30c79d8c74d2cc8d87b289331ec6dc876bb5a89e6a45df83",
+      "tools/ci/perf_support.py": "bd566adbcbeea168857bda0497303933586e5f9be467e37bc846ebf6ccb71efd"
+    },
+    "meter": "6491ce2213ea7d292927cd118fc21a11a44ae9afec7281ec67b605c31594c38c",
+    "zig": {
+      "version": "0.17.1",
+      "sha256": "58959f01285c05a74276f09327b551d42ed6006bf325a78dc661a024e314987b"
+    },
+    "arms": {
+      "before": {
+        "argv": [
+          "build",
+          "main.yv",
+          "-o",
+          "log-stats",
+          "--release"
+        ],
+        "compiler": "3344e367ee4ff09a2b8ca6170696223f1e8bfd083f6eedd208dc6bbfa7cf082c",
+        "source": "2cea7b00899eac028fd9257ba55cadf859cf41f6a00ba8ef06bf55a893dcbf88",
+        "binary": "c4e04d0f5ec2f2ac42c624c8941f8c2ae8ffe97c2b75f9c204099efeba689944",
+        "bytes": 14680,
+        "correctness": 19
+      },
+      "after": {
+        "argv": [
+          "build",
+          "main.yv",
+          "-o",
+          "log-stats",
+          "--release"
+        ],
+        "compiler": "b657aa190850c51068c88cef3759f1b3502a5afac2d43a3444ba0f661931acec",
+        "source": "48d1409c7974e7cee728e01abc6ac23e7e1979b1727311e24846854dbc9547ff",
+        "binary": "638f51ca79ac644e6e2b1c9fbaeb39359ebf515e79ecfa93fec3445f4c39955e",
+        "bytes": 14936,
+        "correctness": 19
+      }
+    }
+  },
+  "input": {
+    "args": [
+      "-"
+    ],
+    "exit": 0,
+    "stdout": "DEBUG=196608 INFO=262145 WARN=131073 ERROR=262144 malformed=196608\n",
+    "stderr": "",
+    "bytes": 46792759,
+    "sha256": "0078c590d8f781f68a7194d2b589f4c3e9e49d9000cb323202eeb27de0a35da0"
+  },
+  "started_unix_ns": 1797437408434618060,
+  "requested_pairs": 6,
+  "cpu": 3,
+  "allowed_cpus": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "kernel": "6.1.0-50-cloud-amd64",
+  "cpu_model": "AMD EPYC Processor",
+  "load_before": [
+    0.52294921875,
+    1.01220703125,
+    0.67236328125
+  ],
+  "warmups": [
+    [
+      {
+        "arm": "before",
+        "ms": 178.68842400000003,
+        "rss_kib": 5612,
+        "user_s": 0.170403,
+        "system_s": 0.008136,
+        "loadavg": [
+          0.52294921875,
+          1.01220703125,
+          0.67236328125
+        ],
+        "other_busy_cores": 0.114,
+        "foreign_builds": [],
+        "supervisor_rss_bytes": 4096,
+        "exit": 0,
+        "stdout": "DEBUG=196608 INFO=262145 WARN=131073 ERROR=262144 malformed=196608\n",
+        "stderr": ""
+      },
+      {
+        "arm": "after",
+        "ms": 95.399665,
+        "rss_kib": 5660,
+        "user_s": 0.08741,
+        "system_s": 0.007843,
+        "loadavg": [
+          0.52294921875,
+          1.01220703125,
+          0.67236328125
+        ],
+        "other_busy_cores": 0.042,
+        "foreign_builds": [],
+        "supervisor_rss_bytes": 4096,
+        "exit": 0,
+        "stdout": "DEBUG=196608 INFO=262145 WARN=131073 ERROR=262144 malformed=196608\n",
+        "stderr": ""
+      }
+    ],
+    [
+      {
+        "arm": "after",
+        "ms": 81.929384,
+        "rss_kib": 5720,
+        "user_s": 0.070111,
+        "system_s": 0.011685,
+        "loadavg": [
+          0.52294921875,
+          1.01220703125,
+          0.67236328125
+        ],
+        "other_busy_cores": 0.192,
+        "foreign_builds": [],
+        "supervisor_rss_bytes": 4096,
+        "exit": 0,
+        "stdout": "DEBUG=196608 INFO=262145 WARN=131073 ERROR=262144 malformed=196608\n",
+        "stderr": ""
+      },
+      {
+        "arm": "before",
+        "ms": 193.30940999999999,
+        "rss_kib": 5688,
+        "user_s": 0.185043,
+        "system_s": 0.008079,
+        "loadavg": [
+          0.52294921875,
+          1.01220703125,
+          0.67236328125
+        ],
+        "other_busy_cores": 0.035,
+        "foreign_builds": [],
+        "supervisor_rss_bytes": 4096,
+        "exit": 0,
+        "stdout": "DEBUG=196608 INFO=262145 WARN=131073 ERROR=262144 malformed=196608\n",
+        "stderr": ""
+      }
+    ]
+  ],
+  "pairs": [
+    [
+      {
+        "arm": "before",
+        "ms": 216.093929,
+        "rss_kib": 5612,
+        "user_s": 0.199912,
+        "system_s": 0.016029,
+        "loadavg": [
+          0.52294921875,
+          1.01220703125,
+          0.67236328125
+        ],
+        "other_busy_cores": 0.153,
+        "foreign_builds": [],
+        "supervisor_rss_bytes": 4096,
+        "exit": 0,
+        "stdout": "DEBUG=196608 INFO=262145 WARN=131073 ERROR=262144 malformed=196608\n",
+        "stderr": ""
+      },
+      {
+        "arm": "after",
+        "ms": 83.23378500000001,
+        "rss_kib": 5748,
+        "user_s": 0.066552,
+        "system_s": 0.016541,
+        "loadavg": [
+          0.5615234375,
+          1.01171875,
+          0.67431640625
+        ],
+        "other_busy_cores": 0,
+        "foreign_builds": [],
+        "supervisor_rss_bytes": 4096,
+        "exit": 0,
+        "stdout": "DEBUG=196608 INFO=262145 WARN=131073 ERROR=262144 malformed=196608\n",
+        "stderr": ""
+      }
+    ],
+    [
+      {
+        "arm": "after",
+        "ms": 90.026556,
+        "rss_kib": 5768,
+        "user_s": 0.077579,
+        "system_s": 0.012295,
+        "loadavg": [
+          0.5615234375,
+          1.01171875,
+          0.67431640625
+        ],
+        "other_busy_cores": 0.108,
+        "foreign_builds": [],
+        "supervisor_rss_bytes": 4096,
+        "exit": 0,
+        "stdout": "DEBUG=196608 INFO=262145 WARN=131073 ERROR=262144 malformed=196608\n",
+        "stderr": ""
+      },
+      {
+        "arm": "before",
+        "ms": 226.66435099999998,
+        "rss_kib": 5608,
+        "user_s": 0.218516,
+        "system_s": 0.008016,
+        "loadavg": [
+          0.5615234375,
+          1.01171875,
+          0.67431640625
+        ],
+        "other_busy_cores": 0.224,
+        "foreign_builds": [],
+        "supervisor_rss_bytes": 4096,
+        "exit": 0,
+        "stdout": "DEBUG=196608 INFO=262145 WARN=131073 ERROR=262144 malformed=196608\n",
+        "stderr": ""
+      }
+    ],
+    [
+      {
+        "arm": "before",
+        "ms": 211.237552,
+        "rss_kib": 5660,
+        "user_s": 0.202819,
+        "system_s": 0.0082,
+        "loadavg": [
+          0.5615234375,
+          1.01171875,
+          0.67431640625
+        ],
+        "other_busy_cores": 0.214,
+        "foreign_builds": [],
+        "supervisor_rss_bytes": 4096,
+        "exit": 0,
+        "stdout": "DEBUG=196608 INFO=262145 WARN=131073 ERROR=262144 malformed=196608\n",
+        "stderr": ""
+      },
+      {
+        "arm": "after",
+        "ms": 91.503453,
+        "rss_kib": 5768,
+        "user_s": 0.079605,
+        "system_s": 0.011756,
+        "loadavg": [
+          0.5615234375,
+          1.01171875,
+          0.67431640625
+        ],
+        "other_busy_cores": 0.087,
+        "foreign_builds": [],
+        "supervisor_rss_bytes": 4096,
+        "exit": 0,
+        "stdout": "DEBUG=196608 INFO=262145 WARN=131073 ERROR=262144 malformed=196608\n",
+        "stderr": ""
+      }
+    ],
+    [
+      {
+        "arm": "after",
+        "ms": 91.32253,
+        "rss_kib": 5716,
+        "user_s": 0.074988,
+        "system_s": 0.016202,
+        "loadavg": [
+          0.5615234375,
+          1.01171875,
+          0.67431640625
+        ],
+        "other_busy_cores": 0.191,
+        "foreign_builds": [],
+        "supervisor_rss_bytes": 4096,
+        "exit": 0,
+        "stdout": "DEBUG=196608 INFO=262145 WARN=131073 ERROR=262144 malformed=196608\n",
+        "stderr": ""
+      },
+      {
+        "arm": "before",
+        "ms": 256.541725,
+        "rss_kib": 5708,
+        "user_s": 0.241114,
+        "system_s": 0.015251,
+        "loadavg": [
+          0.5615234375,
+          1.01171875,
+          0.67431640625
+        ],
+        "other_busy_cores": 0.284,
+        "foreign_builds": [],
+        "supervisor_rss_bytes": 4096,
+        "exit": 0,
+        "stdout": "DEBUG=196608 INFO=262145 WARN=131073 ERROR=262144 malformed=196608\n",
+        "stderr": ""
+      }
+    ],
+    [
+      {
+        "arm": "before",
+        "ms": 185.654489,
+        "rss_kib": 5608,
+        "user_s": 0.173545,
+        "system_s": 0.011983,
+        "loadavg": [
+          0.5615234375,
+          1.01171875,
+          0.67431640625
+        ],
+        "other_busy_cores": 0.343,
+        "foreign_builds": [],
+        "supervisor_rss_bytes": 4096,
+        "exit": 0,
+        "stdout": "DEBUG=196608 INFO=262145 WARN=131073 ERROR=262144 malformed=196608\n",
+        "stderr": ""
+      },
+      {
+        "arm": "after",
+        "ms": 76.80484999999999,
+        "rss_kib": 5664,
+        "user_s": 0.060537,
+        "system_s": 0.016137,
+        "loadavg": [
+          0.5615234375,
+          1.01171875,
+          0.67431640625
+        ],
+        "other_busy_cores": 0,
+        "foreign_builds": [],
+        "supervisor_rss_bytes": 4096,
+        "exit": 0,
+        "stdout": "DEBUG=196608 INFO=262145 WARN=131073 ERROR=262144 malformed=196608\n",
+        "stderr": ""
+      }
+    ],
+    [
+      {
+        "arm": "after",
+        "ms": 80.139128,
+        "rss_kib": 5680,
+        "user_s": 0.075869,
+        "system_s": 0.004045,
+        "loadavg": [
+          0.5615234375,
+          1.01171875,
+          0.67431640625
+        ],
+        "other_busy_cores": 0.001,
+        "foreign_builds": [],
+        "supervisor_rss_bytes": 4096,
+        "exit": 0,
+        "stdout": "DEBUG=196608 INFO=262145 WARN=131073 ERROR=262144 malformed=196608\n",
+        "stderr": ""
+      },
+      {
+        "arm": "before",
+        "ms": 190.27058599999998,
+        "rss_kib": 5588,
+        "user_s": 0.178239,
+        "system_s": 0.011928,
+        "loadavg": [
+          0.5615234375,
+          1.01171875,
+          0.67431640625
+        ],
+        "other_busy_cores": 0.153,
+        "foreign_builds": [],
+        "supervisor_rss_bytes": 4096,
+        "exit": 0,
+        "stdout": "DEBUG=196608 INFO=262145 WARN=131073 ERROR=262144 malformed=196608\n",
+        "stderr": ""
+      }
+    ]
+  ],
+  "status": "measured",
+  "summary": {
+    "before": {
+      "ms": {
+        "median": 213.6657405,
+        "min": 185.654489,
+        "max": 256.541725,
+        "mad": 18.1968825,
+        "stddev": 23.62111390640626
+      },
+      "rss_kib": {
+        "median": 5610.0,
+        "min": 5588,
+        "max": 5708,
+        "mad": 12.0,
+        "stddev": 40.90096440047458
+      }
+    },
+    "after": {
+      "ms": {
+        "median": 86.6301705,
+        "min": 76.80484999999999,
+        "max": 91.503453,
+        "mad": 4.782820999999991,
+        "stddev": 5.772249305356815
+      },
+      "rss_kib": {
+        "median": 5732.0,
+        "min": 5664,
+        "max": 5768,
+        "mad": 36.0,
+        "stddev": 40.92269134192748
+      }
+    },
+    "elapsed_reduction_pct": 59.45528267785167,
+    "speedup": 2.4664125588902075,
+    "inconclusive": []
+  },
+  "finished_unix_ns": 1797437411379566083,
+  "load_after": [
+    0.5615234375,
+    1.01171875,
+    0.67431640625
+  ]
+}

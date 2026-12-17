@@ -1,0 +1,38 @@
+{
+  "commit": "796b54b21b9cad61bd52621d4547f03cc2d917cf",
+  "platform": "Linux x86_64",
+  "seed": {
+    "c1_equals_c2": true,
+    "s1_equals_s2": true,
+    "s1_run_hello": true,
+    "driver_built_compiler_reproduces_c1": true,
+    "compiled_inputs_unchanged": true
+  },
+  "binary_sha256": "a7bda2d4c45927f6b49425fdc0d0f31e596587b346a71cbe145cc42eaa29f3f6",
+  "core": {
+    "passed": 88,
+    "total": 88,
+    "checks_passed": 14,
+    "achieved": "self-hosted-fixed-point",
+    "validation_tier": "core"
+  },
+  "core_receipt_sha256": "3f5ed6991a27836dd84ac8bebe4284b138cf91e48eea2ad1bd91020b777afb7c",
+  "mount_samples_sha256": "cb773fda131716a4b5dae23e63a5d0a6b0e28b814565d80bcab2e67f9c626012",
+  "mount_floor_bytes": 3000000000,
+  "min_sampled_free_bytes": 5448138752,
+  "full": "not run (insufficient 9 GB preflight for an additional Full, D10 Full previously passed; D11 Core and targeted gates passed)",
+  "cleanup": {
+    "before_bytes": 4109586432,
+    "after_bytes": 6100606976,
+    "net_bytes": 1991020544,
+    "unchanged_old_receipts": 4
+  },
+  "reproduce": "python3 -B selfhost/bootstrap.py --tier core --baseline 6d4874b2930446500f7ceebbd8df5a1a877dddb5 --zig \"$ZIG\" --output \"$NEW_CORE\"",
+  "raw_evidence_sha256": {
+    "cli-final-linux-x64.json": "32e8c89f6c2917b15049dacdd35fa52b75825dbb886fbe991b625e2326a107e9",
+    "budget-final-linux-x64.json": "d42eae94ae38c375a3fcb137c7f689b71e84b3e7a33bcb1d8d58b79c956b9f38",
+    "verify-final-linux-x64.json": "055496846a8ec727e89a90ebcf1ee0e565d886eed67a90f7783b181cacfa7efb",
+    "perf-final-linux-x64.json": "a98dd9d82bd080d0dd273530c0cb086efa009c5d6e7e44830048626ffc15e410",
+    "std-runtime-linux-x64.json": "65cf1b39bc8871eec07834f607e94fa0c9ccf5f624f6f0a3010c7a46e25d6a3e"
+  }
+}

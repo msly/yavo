@@ -1,0 +1,47 @@
+use std/{csv, io, json, os}
+use parser
+
+// The existing csv-check grammar intentionally rejects e.g. bare CR and
+// control characters; exercise its exact cell-level inverse on the subset
+// where the profiles agree. All rows also go to an independent byte oracle.
+fn roundTrip(cells: Vec[String]) {
+    let text = csv.encodeRow(cells)
+    var cursor = Cursor{}
+    let row = parser.record(text, &cursor) catch _ { panic("csv-check rejected row") }
+    assert(cursor.offset == text.len())
+    assert(row.fields.len() == cells.len())
+    for i in 0..cells.len() { assert(row.fields[i] == cells[i]) }
+}
+
+fn run() -> int {
+    var line = String{}
+    loop {
+        let more = io.readLineInto(&line) catch _ { panic("test stream") }
+        if !more { return 0 }
+        let count = line.parseInt() ?? return 3
+        var cells: Vec[String] = []
+        var size = count
+        if size < 0 { size = -size }
+        for i in 0..size {
+            let ready = io.readLineInto(&line) catch _ { panic("test field") }
+            assert(ready)
+            let field = json.decodeString(line) catch _ { panic("test token") }
+            cells.push(field)
+        }
+        if count > 0 { roundTrip(cells) }
+        csv.writeRow(cells) catch e {
+            match e {
+                .Io(code) => assert(code != 0)
+                .Utf8(_) => panic("unexpected utf8 error")
+            }
+            eprintln("write error")
+            return 1
+        }
+        assert(cells.len() == size)
+    }
+}
+
+fn main() {
+    let status = run()
+    if status != 0 { os.exit(status) }
+}

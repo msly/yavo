@@ -1,0 +1,26 @@
+use std/iter
+use std/url
+
+// Distinct adjacent values of the same form key indicate conflicting
+// preferences. Borrow the actual D18 records, including their owned Strings.
+fn conflicts(records: []QueryPair) -> int {
+    var pos = Cursor{}
+    var count = 0
+    while let pair = iter.nextAdjacent(records, &pos) {
+        if pair[0].key == pair[1].key && pair[0].value != pair[1].value {
+            count += 1
+            println("${pair[0].key}:${pair[0].value}->${pair[1].value}")
+        }
+    }
+    return count
+}
+
+fn main() {
+    let records = url.parseQuery("q=one&q=%E4%BA%8C&q=two&q=two&lang=en&lang=zh") catch _ {
+        panic("invalid fixture")
+    }
+    if conflicts(records) != 3 { panic("adjacent conflicts") }
+    var other = Cursor{}
+    let pair = iter.nextAdjacent[QueryPair](records, &other) ?? return
+    println("${pair[1].value} ${other.offset} ${records.len()}")
+}

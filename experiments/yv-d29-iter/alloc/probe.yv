@@ -1,0 +1,30 @@
+use std/iter
+
+struct Entry {
+    label: String
+    number: int
+}
+
+fn scan(items: []Entry) -> int {
+    var total = 0
+    for _i in 0..128 {
+        var pos = Cursor{}
+        while let pair = iter.nextAdjacent(items, &pos) {
+            total += pair[0].number
+            total += pair[1].number
+            total += pair[0].label.len()
+        }
+        assert(pos.offset == 2)
+    }
+    return total
+}
+
+fn main() {
+    let records = [Entry{label: "ab".toString(), number: 2},
+                   Entry{label: "月".toString(), number: 3},
+                   Entry{label: "last".toString(), number: 5}]
+    println("D29_ALLOCATION_MEASUREMENT_BEGIN")
+    let answer = scan(records)
+    println("D29_ALLOCATION_MEASUREMENT_END")
+    println(answer)
+}

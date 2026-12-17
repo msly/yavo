@@ -1,0 +1,107 @@
+{
+  "tested_commit": "fc74caaba016cbb3bcdd60a368612639617cac09",
+  "baseline": "07df30b73f6192d9492827e860adeb9c4b6303ec",
+  "host": "Linux x86_64",
+  "fixed_point": {
+    "checks": {
+      "c1_equals_c2": true,
+      "s1_equals_s2": true,
+      "s1_run_hello": true,
+      "driver_built_compiler_reproduces_c1": true,
+      "compiled_inputs_unchanged": true
+    },
+    "compiler_sha256": "f2d44cbcd5da3210b17fa925fad80faf2f4f496eece27ea1c8c61b6ff6c1eb66",
+    "portable_c_sha256": "8ef72ab91748113ef945eafcd9eae91a486737db6dcc9fe88cd9791990c55389",
+    "receipt_sha256": "634bf5a95194037dc89afbac838c05aea3300b5cc35e416fe706b630ccb19d32"
+  },
+  "core": {
+    "status": "passed",
+    "passed": 88,
+    "total": 88,
+    "checks_passed": 14,
+    "achieved": "self-hosted-fixed-point",
+    "receipt_sha256": "3b5de2491118039ff4b14334d45f4876002cc0c9260afb0af7194ff654176d15"
+  },
+  "full": {
+    "status": "not run",
+    "reason": "below 9 GB starting budget for the offline Core+Full workflow"
+  },
+  "asan_ubsan": "qualified on Linux with detect_leaks=0; LSan not qualified",
+  "cleanup": {
+    "before": {
+      "bytes": 4780187648,
+      "inodes": 146368
+    },
+    "after": {
+      "bytes": 7656480768,
+      "inodes": 159187
+    },
+    "net_bytes": 2876293120,
+    "preserved_receipts": 28,
+    "removed": [
+      {
+        "run": "d12-qualification",
+        "files": 1469,
+        "empty_cache_dirs": 0
+      },
+      {
+        "run": "d13-qualification",
+        "files": 136,
+        "empty_cache_dirs": 0
+      },
+      {
+        "run": "d14-qualification",
+        "files": 1132,
+        "empty_cache_dirs": 146
+      },
+      {
+        "run": "cloud-qual",
+        "files": 2587,
+        "empty_cache_dirs": 1946
+      },
+      {
+        "run": "d5-qualification",
+        "files": 996,
+        "empty_cache_dirs": 146
+      },
+      {
+        "run": "d7-offline-qualification",
+        "files": 0,
+        "empty_cache_dirs": 2088
+      },
+      {
+        "run": "d9-qualification",
+        "files": 941,
+        "empty_cache_dirs": 146
+      },
+      {
+        "run": "d11-qualification",
+        "files": 941,
+        "empty_cache_dirs": 146
+      }
+    ]
+  },
+  "headroom": {
+    "min_bytes": 7085707264,
+    "min_inodes": 152468,
+    "floor_bytes": 3000000000,
+    "floor_inodes": 150000
+  },
+  "evidence_sha256": {
+    "perf/linux-x64.json": "a90e67af1ac714b7e4ce53463d7e10da4c389a7143885d16aab198e96ccc362f",
+    "perf/j4-followup-linux-x64.json": "1cb7dcdd88c214f8f33b573323fda62f8a9474eb69a4da4bbb3503b600d8ab51",
+    "qualification/short-read.log": "916fc47f2632442cca606b17c6eb20c54816033cdbeda32e51815a6be3cef39c",
+    "qualification/d14-csv-native.json": "137babe066b87db16fdc16c81aa46058ebc9be99b6bddf4d0b0d6765e59db915",
+    "qualification/csv-pipe.log": "b11ecb3c3e66c8fe5fa6ac146a5f5c6dba558aab1951f5ae49ef44868a2d9a8a",
+    "qualification/cleanup-summary.json": "b6e6d1bab8eaa7d23b828c24cbcc9376314fedd096d3dd339f78a17bfb98ef62",
+    "qualification/application-sha256.txt": "bffc37902035c6634416c1525c722c6a39b071911b3caa4ba48a63cf6230ad37",
+    "qualification/oracle-release.json": "80cd5e3aa08fc3054516cc80b4189e4f6b35e38f016d308f8cc754022136d592",
+    "qualification/oracle-debug.json": "2c8a722a439b4df37a2164931ef9568738466c1596f47bfa2bf389669c1457e2",
+    "qualification/oracle-san.json": "e3ef4db2a5429c39c172278ce1d9787f76c0633880070c0eb0045943deddc236",
+    "lifetime/d14-read.log": "f547cfefebce8ed04a6cdabbc22c4a4ce4a6f703d4ebfaf39e315e65b7587df3",
+    "lifetime/d15-read.log": "912e4a4671a3a771718c1f82651938db79e7b74bc2464a294550ade372b66acb",
+    "lifetime/d15-readBlock.log": "12fba4c743c3b694fc6f3f86dde1b225a3e4011240e09a31fbd4cc5ee8d411b7",
+    "lifetime/measured.sha256": "1057a27e6c0d2245b8334cad01791d8b122f528bd41204910a18d84007d153fb"
+  },
+  "reproduce_core": "python3 -B selfhost/bootstrap.py --tier core --baseline 07df30b --zig \"$ZIG\" --output \"$OUT/core\""
+}

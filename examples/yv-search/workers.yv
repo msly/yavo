@@ -1,0 +1,133 @@
+use std/{io, sync}
+use std/walk
+use matcher
+
+// One row in transit per file, followed by exactly one completion code.
+// A later file can never take all the space needed by an earlier file.
+struct Job {
+    path: String
+    rows: Channel[String]
+    done: Channel[int]
+    error: int = 0
+}
+
+fn worker(input: Channel[Job], needle: str, countOnly: bool) {
+    while let job = input.recv() {
+        let code = matcher.scan(job.path, needle, countOnly, job.rows.clone())
+        job.rows.close()
+        job.done.send(code) catch _ { return }
+    }
+}
+
+// Reject line breaks before dispatch (even when reporting a walk error).
+fn checkPath(path: str, failed: bool) -> int {
+    for i in 0..path.len() {
+        if path[i] == 10 || path[i] == 13 { return -7 }
+    }
+    if failed { return -6 }
+    return 0
+}
+
+// A write failure is terminal. All other errors dominate earlier or
+// later hits, but do not stop traversal of siblings.
+fn account(previous: int, path: str, code: int) -> int {
+    if code >= 0 {
+        if previous == 1 && code > 0 { return 0 }
+        return previous
+    }
+    if code == -2 {
+        eprintln("error: write")
+        return -2
+    }
+    if code == -3 {
+        eprintln("error: utf8: ${path}")
+    } else if code == -4 {
+        eprintln("error: binary: ${path}")
+    } else if code == -5 {
+        eprintln("error: line-too-long: ${path}")
+    } else if code == -6 {
+        eprintln("error: walk: ${path}")
+    } else if code == -7 {
+        eprintln("error: path contains newline")
+    } else {
+        eprintln("error: read: ${path}")
+    }
+    return 2
+}
+
+fn serial(root: str, needle: str, countOnly: bool) -> int {
+    var it = walk.start(root)
+    var status = 1
+    while let entry = walk.next(&it) {
+        var code = checkPath(entry.path, entry.failed)
+        if code == 0 { code = matcher.scan(entry.path, needle, countOnly, none) }
+        status = account(status, entry.path, code)
+        if status == -2 { return 2 }
+    }
+    return status
+}
+
+fn drain(job: Job, previous: int) -> int {
+    if job.error != 0 { return account(previous, job.path, job.error) }
+    while let row = job.rows.recv() {
+        io.writeAll(row) catch _ { return account(previous, job.path, -2) }
+    }
+    return account(previous, job.path, job.done.recv() ?? -1)
+}
+
+fn submit(input: Channel[Job], path: sink String, failed: bool) -> Job {
+    var job = Job{path: path, rows: Channel[String]{cap: 1}, done: Channel[int]{cap: 1}}
+    // A walk failure occupies its position in the same ordered stream.
+    job.error = checkPath(job.path, failed)
+    if job.error == 0 {
+        input.send(Job{path: job.path.clone(), rows: job.rows.clone(), done: job.done.clone()}) catch _ {
+            job.error = -1
+            return job
+        }
+    }
+    return job
+}
+
+// The producer is also the sole writer. Keep a sliding window instead of
+// collecting all paths, complete files, or even a batch of files' output.
+fn coordinate(root: str, input: Channel[Job], jobs: int) -> int {
+    var pending: Vec[Job] = []
+    var it = walk.start(root)
+    var front = 0
+    var status = 1
+    while true {
+        var entry = walk.next(&it) ?? break
+        if pending.len() < jobs {
+            pending.push(submit(input, take(&entry.path), entry.failed))
+        } else {
+            status = drain(pending[front], status)
+            if status == -2 { break }
+            pending[front] = submit(input, take(&entry.path), entry.failed)
+            front = (front + 1) % jobs
+        }
+    }
+    for i in 0..pending.len() {
+        if status == -2 { break }
+        status = drain(pending[(front + i) % pending.len()], status)
+    }
+    if status == -2 {
+        // Wake blocked senders before scope joins. Completion sends never
+        // block: each job has its own one-slot channel and a single sender.
+        for job in pending { job.rows.close() }
+        return 2
+    }
+    return status
+}
+
+pub fn search(root: str, needle: str, jobs: int, countOnly: bool) -> int {
+    if jobs < 1 || jobs > 16 { return 2 }
+    if jobs == 1 { return serial(root, needle, countOnly) }
+    let input = Channel[Job]{cap: jobs}
+    var status = 1
+    scope {
+        for i in 0..jobs { spawn worker(input, needle, countOnly) }
+        status = coordinate(root, input, jobs)
+        input.close()
+    }
+    return status
+}

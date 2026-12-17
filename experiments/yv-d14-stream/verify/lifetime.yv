@@ -1,0 +1,35 @@
+// Test-only handshake with streams.py. The driver replaces the pathname
+// after "open", then verifies the old descriptor is gone after this return.
+use std/{input, io, os}
+
+fn hold(path: str) -> int {
+    var file = input.open(path) catch _ => return 11
+    var pipe = input.stdin()
+    io.writeAll("open\n") catch _ => return 12
+    let byte1 = input.readBytes(&pipe, 1) catch _ => return 13
+    if byte1.len() != 1 || byte1[0] != 'a' { return 14 }
+    let data = input.read(&file, 64) catch _ => return 15
+    if data != "original" { return 16 }
+    // Implicit Drop of the owned file and the stdin borrower, not fd 0.
+    return 0
+}
+
+fn run(path: str) -> int {
+    let status = hold(path)
+    if status != 0 { return status }
+    io.writeAll("dropped\n") catch _ => return 21
+    var borrowed = input.stdin()
+    let byte2 = input.readBytes(&borrowed, 1) catch _ => return 22
+    if byte2.len() != 1 || byte2[0] != 'b' { return 23 }
+    input.close(&borrowed) catch _ => return 24
+    let rest = io.readAll() catch _ => return 25
+    if rest != "cd" { return 26 }
+    return 0
+}
+
+fn main() {
+    let args = os.args()
+    if args.len() != 2 { os.exit(2) }
+    let status = run(args[1])
+    if status != 0 { os.exit(status) }
+}

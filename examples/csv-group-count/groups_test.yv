@@ -1,0 +1,20 @@
+use groups
+
+fn main() {
+    var tally = groups.make()
+    assert(groups.add(&tally, "a", "bc"))
+    assert(groups.add(&tally, "ab", "c"))
+    assert(groups.add(&tally, "a|", "b"))
+    assert(groups.add(&tally, "a", "|b"))
+    assert(groups.add(&tally, "", ""))
+    assert(groups.add(&tally, "猫", "\n"))
+    assert(groups.add(&tally, "a", "bc"))
+    assert(groups.add(&tally, "", ""))
+    assert(tally.rows.len() == 6)
+    assert(tally.rows[0].left == "a" && tally.rows[0].right == "bc")
+    assert(tally.rows[0].count == 2)
+    assert(tally.rows[1].left == "ab" && tally.rows[1].count == 1)
+    assert(tally.rows[2].left == "a|" && tally.rows[3].right == "|b")
+    assert(tally.rows[4].left == "" && tally.rows[4].right == "" && tally.rows[4].count == 2)
+    assert(tally.rows[5].left == "猫" && tally.rows[5].right == "\n")
+}

@@ -1,0 +1,88 @@
+use std/{http, io, json, os}
+
+// The worker borrows the listener and owns its one accepted connection.
+fn serve(listener: HttpListener, timeoutMs: int) -> () ! HttpError {
+    var request = try http.accept(listener, timeoutMs)
+    if request.target != "/v1/info" {
+        return http.respond(&request, 404, "{\"error\":\"not found\"}", timeoutMs)
+    }
+    let message = json.encodeString("你好，\"Yavo\" 👋")
+    let body = format("{\"name\":\"Yavo\",\"message\":${message},\"features\":[\"http\",\"json\"]}")
+    return http.respond(&request, 200, body, timeoutMs)
+}
+
+fn exchange(listener: HttpListener) -> HttpResponse ! HttpError {
+    let port = try http.port(listener)
+    let timeoutMs = 3000
+    scope {
+        let server = spawn serve(listener, timeoutMs)
+        let response = try http.get(port, "/v1/info", timeoutMs)
+        try server.join()
+        return response
+    }
+}
+
+fn fetch() -> HttpResponse ! HttpError {
+    var listener = try http.listen()
+    // Drop on error after the scope joins; report close failure on success.
+    let response = try exchange(listener)
+    try http.closeListener(&listener)
+    return response
+}
+
+// Convert token-relative diagnostics to UTF-8 byte offsets in the HTTP body.
+fn jsonFailure(e: JsonStringError, base: int) -> int {
+    eprintln("error: JSON ${e.code} at byte ${base + e.offset}")
+    return 1
+}
+
+fn output(text: str) -> int {
+    io.writeAll(text) catch _ {
+        eprintln("error: write")
+        return 1
+    }
+    return 0
+}
+
+fn query(field: str) -> int {
+    let response = fetch() catch e {
+        eprintln("error: http ${e.code} (offset=${e.offset} os=${e.osCode})")
+        return 1
+    }
+    if response.status != 200 {
+        eprintln("error: HTTP status ${response.status}")
+        return 1
+    }
+    let fields: Vec[String] = [field.toString()]
+    let spans = json.selectObject(response.body, fields, 8) catch e { return jsonFailure(e, 0) }
+    let span = spans[0]
+    if span.start < 0 {
+        eprintln("error: field not found")
+        return 1
+    }
+    let token = response.body[span.start..span.end]
+    if token[0] == '"' {
+        let text = json.decodeString(token) catch e { return jsonFailure(e, span.start) }
+        return output(format("${text}\n"))
+    }
+    return output(format("${token}\n"))
+}
+
+fn run() -> int {
+    let args = os.args()
+    let usage = "usage: loopback-json [FIELD]\n"
+    if args.len() == 1 { return query("message") }
+    if args.len() == 2 && (args[1] == "--help" || args[1] == "-h") {
+        return output(usage)
+    }
+    if args.len() != 2 || args[1] == "" || args[1].startsWith("-") {
+        eprintln(usage.trim())
+        return 2
+    }
+    return query(args[1])
+}
+
+fn main() {
+    let status = run()
+    if status != 0 { os.exit(status) }
+}

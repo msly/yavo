@@ -1,0 +1,11 @@
+use std/input
+
+fn consume(a: inout Input, b: inout Input) {
+    let _ = input.close(&a)
+    let _ = input.close(&b)
+}
+
+fn main() {
+    var owner = input.open("a.txt") catch _ { panic("open") }
+    consume(&owner, &owner)
+}

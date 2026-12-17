@@ -1,0 +1,50 @@
+use std/io
+
+// argv includes the program name. Only a standalone help flag is special.
+pub fn isHelp(argv: []str) -> bool {
+    return argv.len() == 2 && (argv[1] == "-h" || argv[1] == "--help")
+}
+
+// Stop at the first operand or '--'. A lone '-' is still an option candidate;
+// deciding which flags to recognize (or to reject) belongs to the caller.
+pub fn hasOption(argv: []str, i: int) -> bool {
+    return i >= 0 && i < argv.len() && argv[i] != "--" && argv[i].startsWith("-")
+}
+
+// An optional '--' ends option parsing. Never skip an operand after it.
+pub fn afterOptions(argv: []str, i: int) -> int {
+    if i >= 0 && i < argv.len() && argv[i] == "--" { return i + 1 }
+    return i
+}
+
+// Call on a recognized option at index i. A slot initialized below lo can
+// be filled once, even through different aliases. Require ASCII digits only,
+// including leading zeros, and an inclusive nonnegative range. Failure
+// (including missing value and overflow) leaves both i and slot unchanged.
+pub fn takeInt(argv: []str, i: inout int, slot: inout int, lo: int, hi: int) -> bool {
+    if lo < 0 || hi < lo || slot >= lo || !hasOption(argv, i) { return false }
+    if i + 1 >= argv.len() { return false }
+    let text = argv[i + 1]
+    for j in 0..text.len() {
+        if text[j] < '0' || text[j] > '9' { return false }
+    }
+    let value = text.parseInt() ?? -1
+    if value < lo || value > hi { return false }
+    slot = value
+    i += 2
+    return true
+}
+
+// The CLI supplies the exact usage line or full help text.
+pub fn badUsage(usage: str) -> int {
+    eprintln(usage.trim())
+    return 2
+}
+
+pub fn writeHelp(text: str) -> int {
+    io.writeAll(text) catch _ {
+        eprintln("error: write")
+        return 2
+    }
+    return 0
+}

@@ -1,0 +1,107 @@
+use std/os
+use lexer
+use fmt_lex
+use fmt_layout
+
+// Deliberately exercise layout below the parser: individual expressions and
+// malformed delimiter stacks can be tested without a fatal parser exit.
+fn tokens(source: str) -> Vec[Token] {
+    let ts = lexer.lex(source, "layout.yv") catch diagnostic {
+        eprintln(diagnostic.message)
+        os.exit(1)
+    }
+    return ts
+}
+
+fn atoms(source: str, ts: Vec[Token]) -> Vec[FmtAtom] {
+    let parts = fmt_lex.scan(source, ts) catch message {
+        eprintln(message)
+        os.exit(1)
+    }
+    return parts
+}
+
+fn render(source: str) -> String {
+    let ts = tokens(source)
+    let parts = atoms(source, ts)
+    let out = fmt_layout.render(source, parts) catch message {
+        eprintln(message)
+        os.exit(1)
+    }
+    let after = tokens(out)
+    assert(fmt_lex.same(source, ts, out, after))
+    return out
+}
+
+fn good(source: str, expected: str) {
+    let out = render(source)
+    if out != expected {
+        eprintln("input: ${source}\nexpected: ${expected}\nactual: ${out}")
+        os.exit(1)
+    }
+    assert(render(out) == out)
+}
+
+fn reject(source: str, parts: Vec[FmtAtom], message: str) {
+    let _out = fmt_layout.render(source, parts) catch error {
+        assert(error == message)
+        return
+    }
+    eprintln("expected layout failure: ${message}")
+    os.exit(1)
+}
+
+fn bad(source: str, message: str) {
+    let ts = tokens(source)
+    let parts = atoms(source, ts)
+    reject(source, parts, message)
+}
+
+fn main() {
+    good("", "")
+    good("  \t", "")
+    good("\t\n  \r\n\t", "\n\r\n")
+    good("fn main(){\nlet x=1+2\nprintln(x)\n}", "fn main() {\n    let x = 1 + 2\n    println(x)\n}")
+    good("fn f ( ) {\r\n //汉字\t \r\n  }  \t", "fn f() {\r\n    //汉字\t \r\n}")
+    good("fn f(){ }  //test   ", "fn f() {} //test   ")
+    good("use std / {fs,os ,io}", "use std/{fs, os, io}")
+    good("use std/io\nlet x=6/2", "use std/io\nlet x = 6 / 2")
+    good("x = Foo{ a : 1 ,b : BAR{ } }", "x = Foo{a: 1, b: BAR{}}")
+    good("if Ready   {return 1}", "if Ready { return 1 }")
+    good("if arr[ n ]  {return 1}", "if arr[n] { return 1 }")
+    good("Box[ int ]{v:1}", "Box[int]{v: 1}")
+    good("let x= [ : ]", "let x = [:]")
+    good("let x: [ ] int = xs [0 .. 2]", "let x: []int = xs[0..2]")
+    good("let x=1- -2*3", "let x = 1 - -2 * 3")
+    good("x= & & thing", "x = & &thing")
+    good("x:? ?int", "x: ? ?int")
+    good("if !a&&b!=c{ return .Done }", "if !a && b != c { return .Done }")
+    good("let p=1 . 2", "let p = 1 . 2")
+    good("fn f(x :?int)->int!Error {return x??0}", "fn f(x: ?int) -> int ! Error { return x ?? 0 }")
+    good("let x=\n1+\n2\n", "let x =\n    1 +\n    2\n")
+    good("f(\nx,\n[\n1,2\n]\n)", "f(\n    x,\n    [\n        1, 2\n    ]\n)")
+    good("x='\\t'// }\n", "x = '\\t' // }\n")
+    good("msg=\"\${ a+1 } // \\n  \"// \t", "msg = \"\${ a+1 } // \\n  \" // \t")
+
+    bad("]", "unmatched closing delimiter")
+    bad("[)", "mismatched closing delimiter")
+    bad("{", "unclosed delimiter")
+    let invalid = [FmtAtom{start: 0, end: 2, tag: 0}]
+    reject("a", invalid, "invalid formatter source range")
+    var deep = String{}
+    for _ in 0..256 { deep.push("(") }
+    var nested = deep.clone()
+    for _ in 0..256 { nested.push(")") }
+    good(nested, nested)
+    deep.push("(")
+    bad(deep, "formatter nesting limit (256) exceeded")
+
+    // A tiny source that would expand past the output budget via indentation.
+    var expanding = String{}
+    for _ in 0..256 { expanding.push("{") }
+    for _ in 0..16384 { expanding.push("\n//") }
+    expanding.push("\n")
+    for _ in 0..256 { expanding.push("}") }
+    bad(expanding, "formatter output exceeds 16 MiB")
+    println("layout: 25 exact/idempotent, 6 rejected")
+}

@@ -1,0 +1,60 @@
+pub struct Handle: Drop {
+    private raw: int
+    fn number(self) -> int { return self.raw }
+    fn drop(inout self) { self.raw = -1 }
+}
+
+fn bump(n: inout int) { n += 1 }
+
+pub fn open(raw: int) -> Handle {
+    var h = Handle{raw}
+    bump(&h.raw)
+    h.raw = h.raw - 1
+    return h
+}
+
+pub struct Mixed {
+    visible: int
+    private raw: int = 7
+}
+
+pub struct Maybe {
+    private raw: ?int
+}
+
+pub fn mixed() -> Mixed { return Mixed{visible: 1} }
+pub fn maybe() -> Maybe { return Maybe{} }
+
+pub struct Packet[T] {
+    private payload: T
+    visible: int = 0
+    fn label(self) -> int { return self.visible }
+}
+
+pub fn pack[T](payload: sink T) -> Packet[T] {
+    return Packet[T]{payload}
+}
+
+pub fn unpack[T: Copy](p: Packet[T]) -> T { return p.payload }
+
+pub struct Legacy {
+    raw: int
+    private: int
+}
+
+pub struct Text {
+    private data: String
+}
+
+pub fn text() -> Text { return Text{data: "sealed".toString()} }
+
+pub struct Wrapper[T] {
+    private key: int
+    data: T
+    fn read(self) -> int { return self.key }
+    fn set(inout self, key: int) { self.key = key }
+}
+pub fn wrap[T](data: sink T) -> Wrapper[T] { return Wrapper[T]{key: 1, data} }
+
+pub fn rawOf[T](v: T) -> int { return v.raw }
+pub fn empty[T]() -> T { return T{} }

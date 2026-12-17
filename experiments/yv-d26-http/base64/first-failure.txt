@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "$D25/experiments/yv-d16-base64/verify/check.py", line 251, in <module>
+    results = suite(binary, Path(tmp), args.limited)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "$D25/experiments/yv-d16-base64/verify/check.py", line 183, in suite
+    chunks("split/early", ("decode", "-"), [b"Zm9v", *(bytes([b]) for b in tail)],
+  File "$D25/experiments/yv-d16-base64/verify/check.py", line 151, in chunks
+    fragment(p, data)
+  File "$D25/experiments/yv-d14-stream/verify/streams.py", line 72, in fragment
+    raise TimeoutError(("producer blocked", part, count[0], proc.returncode))
+TimeoutError: ('producer blocked', b'!', 1, 3)

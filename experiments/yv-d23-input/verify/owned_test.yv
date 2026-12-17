@@ -1,0 +1,70 @@
+use std/{input, io, os, ownedinput}
+
+// Move while the decoder holds the first byte of a four-byte scalar.
+fn relay(owner: sink OwnedInput) -> OwnedInput {
+    return owner
+}
+
+// The observer supplies one byte and deliberately leaves the pipe open.
+// Reading a larger budget must return without waiting for another byte.
+fn barrier(label: str, explicit: bool) {
+    io.writeAll(label) catch _ { panic("notify") }
+    var pipe = ownedinput.stdinOwned()
+    let ack = ownedinput.readBytesOwned(&pipe, 64) catch _ { panic("ack") }
+    assert(ack.len() == 1 && ack[0] == '+')
+    if explicit {
+        ownedinput.closeOwned(&pipe) catch _ { panic("stdin close") }
+        ownedinput.closeOwned(&pipe) catch _ { panic("stdin close twice") }
+    }
+    // The next barrier uses fd 0 again after both close and implicit Drop.
+}
+
+fn exercise(mode: int, observe: bool) -> () ! input.InputError {
+    var first = try ownedinput.openOwned("sample.txt")
+    let prefix = try ownedinput.readOwned(&first, 4)
+    assert(prefix == "abc")
+    let moved = first
+    var owner = relay(moved)
+    if observe { barrier("held\n", true) }
+    if mode == 0 { return }
+    if mode == 1 {
+        let _ = try ownedinput.readBytesOwned(&owner, 1)
+        panic("raw read during pending text")
+    }
+    let scalar = try ownedinput.readBlockOwned(&owner, 4)
+    assert(scalar == "😀")
+    if mode == 2 {
+        try ownedinput.closeOwned(&owner)
+        if observe { barrier("closed\n", false) }
+        // Another file can already be using the old descriptor.
+        var other = try ownedinput.openOwned("sample.txt")
+        try ownedinput.closeOwned(&owner)
+        let raw = try ownedinput.readBytesOwned(&other, 64)
+        assert(raw.len() == 8 && raw[0] == 'a' && raw[7] == 'z')
+        let _ = ownedinput.readOwned(&owner, 4) catch e {
+            assert(e.code == "closed" && e.offset == 7)
+            return
+        }
+        panic("read after close")
+    }
+    let short = try ownedinput.readBlockOwned(&owner, 64)
+    assert(short == "z")
+    for i in 0..2 {
+        let end = try ownedinput.readOwned(&owner, 4)
+        assert(end.len() == 0)
+    }
+}
+
+fn main() {
+    let args = os.args()
+    let observe = args.len() == 2 && args[1] == "observe"
+    for i in 0..300 {
+        exercise(i % 4, observe) catch e {
+            assert(i % 4 == 1 && e.code == "mode" && e.offset == 3)
+            if observe { barrier("released\n", false) }
+            continue
+        }
+        assert(i % 4 != 1)
+        if observe { barrier("released\n", false) }
+    }
+}

@@ -1,0 +1,101 @@
+use std/{input, io, os, sync}
+
+// Every fixture starts with three ASCII bytes and a four-byte scalar.
+// Move an owner while a byte of that scalar is pending in the stream.
+fn transfer(owner: sink Input) -> Input {
+    return owner
+}
+
+fn prefix(stream: inout Input, expected: str) -> () ! InputError {
+    let head = try input.read(&stream, 4)
+    assert(head == expected)
+}
+
+fn barrier(phase: str) {
+    io.writeAll(phase) catch _ { panic("write") }
+    var pipe = input.stdin()
+    let ack = input.readBytes(&pipe, 1) catch _ { panic("ack") }
+    assert(ack.len() == 1 && ack[0] == '+')
+    // Drop the borrower. The next phase needs the same fd 0.
+}
+
+fn send(channel: Channel[int]) {
+    channel.send(1) catch _ { panic("closed") }
+}
+
+fn receive(channel: Channel[int]) {
+    assert((channel.recv() ?? 0) == 1)
+}
+
+fn visit(path: str, expected: str, stop: int, held: Channel[int], resume: Channel[int]) -> () ! InputError {
+    var file = try input.open(path)
+    try prefix(&file, expected)
+    let moved = file
+    var owner = transfer(moved)
+    send(held)
+    receive(resume)
+    // Ordinary early return with an incomplete scalar and unread bytes.
+    if stop == 0 { return }
+    // A failing try must drop that same state before the catch in worker.
+    if stop == 1 {
+        let _ = try input.readBytes(&owner, 1)
+        panic("mixed text and bytes")
+    }
+    let scalar = try input.read(&owner, 4)
+    assert(scalar == "😀")
+    if stop == 2 {
+        try input.close(&owner)
+        // Another file may reuse the slot and fd before the repeat close.
+        var next = try input.open(path)
+        try input.close(&owner)
+        try prefix(&next, expected)
+        let _ = input.read(&owner, 4) catch e {
+            assert(e.code == "closed" && e.offset == 7)
+            return
+        }
+        panic("read after close")
+    }
+    let tail = try input.read(&owner, 4)
+    assert(tail.len() == 2 && tail[0] == expected[0] && tail[1] == 10)
+    for i in 0..2 {
+        let end = try input.read(&owner, 4)
+        assert(end.len() == 0)
+    }
+}
+
+fn worker(path: str, expected: str, start: Channel[int], held: Channel[int],
+    resume: Channel[int], done: Channel[int]) {
+    for i in 0..300 {
+        receive(start)
+        visit(path, expected, i % 4, held, resume) catch e {
+            assert(i % 4 == 1 && e.code == "mode" && e.offset == 3)
+            send(done)
+            continue
+        }
+        assert(i % 4 != 1)
+        send(done)
+    }
+}
+
+fn main() {
+    let args = os.args()
+    let observe = args.len() == 2 && args[1] == "observe"
+    let start = Channel[int]{cap: 4}
+    let held = Channel[int]{cap: 4}
+    let resume = Channel[int]{cap: 4}
+    let done = Channel[int]{cap: 4}
+    scope {
+        spawn worker("a.txt", "aaa", start, held, resume, done)
+        spawn worker("b.txt", "bbb", start, held, resume, done)
+        spawn worker("c.txt", "ccc", start, held, resume, done)
+        spawn worker("d.txt", "ddd", start, held, resume, done)
+        for i in 0..300 {
+            for j in 0..4 { send(start) }
+            for j in 0..4 { receive(held) }
+            if observe { barrier("held\n") }
+            for j in 0..4 { send(resume) }
+            for j in 0..4 { receive(done) }
+            if observe { barrier("released\n") }
+        }
+    }
+}

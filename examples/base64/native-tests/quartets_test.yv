@@ -1,0 +1,108 @@
+use std/base64
+
+fn split(d: inout Decoder, wire: []byte, cut: int, out: inout Vec[byte]) -> () ! DecodeError {
+    try base64.decodeChunk(&d, wire[0..cut], &out)
+    try base64.decodeChunk(&d, wire[cut..cut], &out)
+    try base64.decodeChunk(&d, wire[cut..wire.len()], &out)
+    try base64.finishDecode(&d, &out)
+}
+
+fn terminal(d: inout Decoder, next: int, out: inout Vec[byte]) {
+    let size = out.len()
+    base64.finishDecode(&d, &out) catch e {
+        assert(e.code == "closed" && e.offset == next && out.len() == size)
+        return
+    }
+    panic("decoder still open")
+}
+
+// Replace one 'A' in a run of zero quanta. Independent linear lookup checks
+// all 256 input bytes in each lane, after every possible incoming carry.
+// Later complete quanta must not hide a bad byte or be emitted past it.
+fn lanes(url: bool, pad: bool, symbols: str) {
+    var wire: Vec[byte] = []
+    for i in 0..144 { wire.push('A') }
+    let scale = [262144, 4096, 64, 1]
+    for lane in 0..4 {
+        let pos = 128 + lane
+        for n in 0..256 {
+            wire[pos] = byte(n)
+            var digit = -1
+            for i in 0..64 {
+                if wire[pos] == symbols[i] { digit = i }
+            }
+            for cut in 128..132 {
+                var d = Decoder{urlSafe: url, padded: pad}
+                var out: Vec[byte] = [7]
+                split(&d, wire, cut, &out) catch e {
+                    assert(digit == -1)
+                    var at = pos
+                    var size = 97 // sentinel + 32 complete quanta
+                    if wire[pos] != '=' {
+                        assert(e.code == "invalid-byte")
+                    } else if pad && lane == 3 {
+                        // AAA= is canonical. The *next* A is illegal.
+                        assert(e.code == "trailing-data")
+                        at += 1
+                        size += 2
+                    } else {
+                        assert(e.code == "invalid-padding")
+                        if pad && lane == 2 { at += 1 } // AA=A expects a second '='
+                    }
+                    assert(e.offset == at && out.len() == size && out[0] == 7)
+                    for i in 1..size { assert(out[i] == 0) }
+                    terminal(&d, at + 1, &out)
+                    continue
+                }
+                assert(digit >= 0 && out.len() == 109 && out[0] == 7)
+                let v = digit * scale[lane]
+                assert(int(out[97]) == v / 65536)
+                assert(int(out[98]) == v / 256 % 256)
+                assert(int(out[99]) == v % 256)
+                for i in 1..97 { assert(out[i] == 0) }
+                for i in 100..109 { assert(out[i] == 0) }
+            }
+        }
+        wire[pos] = 'A'
+    }
+}
+
+// Long nonzero prefix, then either width of noncanonical tail, including
+// splits inside the preceding full quantum and between the two pad bytes.
+fn badTail(url: bool, pad: bool, group: str, tail: str) {
+    var wire: Vec[byte] = []
+    for i in 0..16384 {
+        for j in 0..4 { wire.push(group[j]) }
+    }
+    for i in 0..tail.len() { wire.push(tail[i]) }
+    if pad {
+        for i in tail.len()..4 { wire.push('=') }
+    }
+    for cut in 65533..wire.len() + 1 {
+        var d = Decoder{urlSafe: url, padded: pad}
+        var out: Vec[byte] = []
+        split(&d, wire, cut, &out) catch e {
+            assert(e.code == "noncanonical-tail" && e.offset == 65536 + tail.len() - 1)
+            assert(out.len() == 49152)
+            for i in 0..16384 {
+                let p = i * 3
+                assert(out[p] == 251 && out[p + 1] == 255 && out[p + 2] == 0)
+            }
+            terminal(&d, wire.len(), &out)
+            continue
+        }
+        panic("accepted noncanonical tail")
+    }
+}
+
+fn main() {
+    for i in 0..2 {
+        let pad = i == 0
+        lanes(false, pad, "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/")
+        lanes(true, pad, "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_")
+        badTail(false, pad, "+/8A", "Zh")
+        badTail(false, pad, "+/8A", "Zm9")
+        badTail(true, pad, "-_8A", "Zh")
+        badTail(true, pad, "-_8A", "Zm9")
+    }
+}

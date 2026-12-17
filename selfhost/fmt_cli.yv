@@ -1,0 +1,143 @@
+use std/{args, fs, io, os}
+use support
+use lexer
+use parser
+use fmt_lex
+use fmt_layout
+
+pub fn usage() -> str of static {
+    return "yavo fmt [--] FILE.yv | yavo fmt --check [--] FILE.yv..."
+}
+
+fn write(text: str) -> int {
+    io.writeAll(text) catch _ {
+        eprintln("fmt: cannot write stdout")
+        return 1
+    }
+    return 0
+}
+
+fn help() -> int {
+    var text = String{}
+    text.push("usage: ")
+    text.push(usage())
+    text.push("\nPrint one formatted file to stdout. Never writes to source files.\n")
+    text.push("--check lists files needing formatting on stdout, in argument order.\n")
+    text.push("Explicit regular UTF-8 files only (16 MiB or 524288 tokens per file); no final symlinks. Use -- before names starting with '-'.\n")
+    text.push("File names may not contain CR or LF.\n")
+    text.push("Syntax only: no import loading, type checking or execution. Stops at the first error.\n")
+    text.push("Exit: 0 success, 1 input, syntax, safety or output error, 2 usage, 3 --check differences.\n")
+    return write(text)
+}
+
+fn badUsage(message: str) -> int {
+    eprintln("fmt: ${message}")
+    return args.badUsage(support.join2("usage: ", usage()))
+}
+
+fn lexed(source: str, path: str) -> Vec[Token] {
+    let tokens = lexer.lexForFormatting(source, path) catch d {
+        support.report(path, d.line, d.column, d.code, d.message)
+        os.exit(1)
+    }
+    return tokens
+}
+
+// Same parser pipeline as parser.parse. Only the count outlives the AST;
+// changed files can size the second expression pool without growing it
+// through a sequence of large temporary buffers. It is a hint, not a cap.
+fn parse(tokens: Vec[Token], hint: int) -> int {
+    var state = parser.startParse()
+    state.expressions.reserve(hint)
+    parser.parseFile(&state, tokens)
+    let program = parser.finishParse(&state)
+    return program.expressions.len()
+}
+
+fn layout(source: str, tokens: Vec[Token]) -> String ! String {
+    let atoms = try fmt_lex.scan(source, tokens)
+    return fmt_layout.render(source, atoms)
+}
+
+// Guard before opening even when a named path is replaced: readTextChunk
+// rejects final links/reparse points and nonregular files without waiting
+// for a pipe writer. Reuse the normal lexer after collecting the source.
+fn readSource(path: str) -> String ! String {
+    var source = String{}
+    loop {
+        let chunk = fs.readTextChunk(path, source.len(), 65536) catch problem {
+            match problem {
+                .Utf8(_) => return err("invalid UTF-8".toString())
+                .InvalidPath => return err("invalid path".toString())
+                _ => return err("cannot read input (expected a regular, non-link file)".toString())
+            }
+        }
+        if chunk.len() == 0 { break }
+        if source.len() + chunk.len() > 16777216 {
+            return err("input exceeds 16 MiB".toString())
+        }
+        source.push(chunk)
+    }
+    return source
+}
+
+fn processFile(path: str, check: bool, differences: inout String) -> int {
+    let source = readSource(path) catch message {
+        eprintln("${path}: fmt: ${message}")
+        return 1
+    }
+    var before = lexed(source, path)
+    let expressions = parse(before, 0)
+    let output = layout(source, before) catch message {
+        eprintln("${path}: fmt: ${message}")
+        return 1
+    }
+    // Byte identity is stronger than token equivalence. The very same
+    // bytes and path already passed the full parser, scan and layout.
+    if source == output {
+        if check { return 0 }
+        return write(output)
+    }
+    let after = lexed(output, path)
+    let safe = fmt_lex.same(source, before, output, after)
+    // Release the original tokens before constructing the output AST.
+    // Still parse even on mismatches: syntax diagnostics take precedence.
+    before = []
+    let _ = parse(after, expressions)
+    if !safe {
+        eprintln("${path}: fmt: unsafe change to tokens, comments or newlines")
+        return 1
+    }
+    if !check { return write(output) }
+    differences.push(path)
+    differences.push("\n")
+    return 0
+}
+
+pub fn run(argv: []str) -> int {
+    if argv.len() == 3 && (argv[2] == "--help" || argv[2] == "-h") { return help() }
+    let check = argv.len() > 2 && argv[2] == "--check"
+    var i = 2
+    if check { i += 1 }
+    let first = args.afterOptions(argv, i)
+    if first == argv.len() { return badUsage("expected an explicit input file") }
+    for j in first..argv.len() {
+        if argv[j].len() == 0 { return badUsage("empty input path") }
+        if argv[j].contains("\r") || argv[j].contains("\n") {
+            return badUsage("file names may not contain CR or LF")
+        }
+        if first == i && argv[j].startsWith("-") {
+            return badUsage("only --check is supported before files; use -- before dash-prefixed paths")
+        }
+    }
+    if !check && argv.len() - first != 1 { return badUsage("multiple files require --check") }
+    // Never print a partial list on an input error. Retain only argv-sized
+    // names between files, not source text, tokens, ASTs or rendered bytes.
+    var differences = String{}
+    for j in first..argv.len() {
+        if processFile(argv[j], check, &differences) != 0 { return 1 }
+    }
+    if differences.len() == 0 { return 0 }
+    if write(differences) != 0 { return 1 }
+    return 3
+}

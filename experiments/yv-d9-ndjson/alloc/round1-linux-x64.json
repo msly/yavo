@@ -1,0 +1,788 @@
+{
+  "build": {
+    "app": "2cf39325d8995ee367546f56ad449de2b7888428cd0bbbc937ad3a916309af41",
+    "compiler": "74e119edf43fabd394a573f220b8c7686fab415ae04e0fa283bd23701e651a26",
+    "c": "054eeb8de396823fa5b155865ae56536a24c33f7a61abbb4f7d8d68d7cb86b6c",
+    "runtime": "7ec52f5bad85f08329e96e219392583a3b0f7f5cbfe906106501560c6f3f7d7f",
+    "zig": "58959f01285c05a74276f09327b551d42ed6006bf325a78dc661a024e314987b",
+    "flags": [
+      "-std=c17",
+      "-fno-strict-aliasing",
+      "-DYV_ALLOC_CHECK",
+      "-O2",
+      "-s"
+    ],
+    "counter": "29cfa43490b3b44cd083f1ee0022bc8e90285bab6cbb1164c9d4701988826e84",
+    "script": "e4b68cfdda500b85e1d7cb0af2cbc615cbec86e5813f8f78e1be75e48569c932"
+  },
+  "golden": "d117c8577f266399830ac5a8b5ede47c6d2d549f3971a7b9d1d2916600907f93",
+  "controls": {
+    "fail": {
+      "exit": 3,
+      "stderr": "error: line 2 byte 14\n",
+      "stdout": "319873fa12da0ec5da73d075515840d9e93ecafaa90df6cdd81574038b2b90f9",
+      "stdout_bytes": 4,
+      "calls": 10,
+      "fresh": 9,
+      "resize": 1,
+      "free_nonnull": 8,
+      "argv_process_lifetime": 1,
+      "requested": 396,
+      "malloc": 0,
+      "calloc": 0,
+      "realloc_null": 9,
+      "grow_sites": {
+        "examples/ndjson-to-csv/main.yv:78:29": [
+          1,
+          0,
+          64
+        ],
+        "examples/ndjson-to-csv/main.yv:83:26": [
+          1,
+          0,
+          4
+        ],
+        "examples/ndjson-to-csv/main.yv:83:16": [
+          1,
+          0,
+          96
+        ],
+        "std/csv.yv:9:13": [
+          2,
+          0,
+          8
+        ],
+        "examples/ndjson-to-csv/main.yv:43:23": [
+          1,
+          1,
+          24
+        ],
+        "std/json.yv:295:14": [
+          1,
+          0,
+          64
+        ],
+        "std/json.yv:9:55": [
+          1,
+          0,
+          8
+        ]
+      }
+    },
+    "skip": {
+      "exit": 0,
+      "stderr": "skipped=1\n",
+      "stdout": "7fe693f910df00c8948009f5808f28ef05a12cc6083ef46f67de01fabf6d3293",
+      "stdout_bytes": 6,
+      "calls": 13,
+      "fresh": 11,
+      "resize": 2,
+      "free_nonnull": 10,
+      "argv_process_lifetime": 1,
+      "requested": 436,
+      "malloc": 0,
+      "calloc": 0,
+      "realloc_null": 11,
+      "grow_sites": {
+        "examples/ndjson-to-csv/main.yv:78:29": [
+          1,
+          0,
+          64
+        ],
+        "examples/ndjson-to-csv/main.yv:83:26": [
+          1,
+          0,
+          4
+        ],
+        "examples/ndjson-to-csv/main.yv:83:16": [
+          1,
+          0,
+          96
+        ],
+        "std/csv.yv:9:13": [
+          3,
+          0,
+          12
+        ],
+        "examples/ndjson-to-csv/main.yv:43:23": [
+          1,
+          2,
+          56
+        ],
+        "std/json.yv:295:14": [
+          1,
+          0,
+          64
+        ],
+        "std/json.yv:9:55": [
+          1,
+          0,
+          8
+        ],
+        "std/json.yv:76:13": [
+          1,
+          0,
+          4
+        ]
+      }
+    }
+  },
+  "scales": {
+    "1MiB": {
+      "exit": 0,
+      "stderr": "",
+      "stdout": "739fc9c501b970c436fab98fedde6d7f5ec3ae674fbac163b2b549cd102a9628",
+      "stdout_bytes": 429553,
+      "calls": 15408,
+      "fresh": 3083,
+      "resize": 12325,
+      "free_nonnull": 3082,
+      "argv_process_lifetime": 1,
+      "requested": 1112672,
+      "malloc": 0,
+      "calloc": 0,
+      "realloc_null": 3083,
+      "grow_sites": {
+        "examples/ndjson-to-csv/main.yv:78:29": [
+          1,
+          0,
+          64
+        ],
+        "examples/ndjson-to-csv/main.yv:83:26": [
+          4,
+          0,
+          24
+        ],
+        "examples/ndjson-to-csv/main.yv:83:16": [
+          1,
+          0,
+          96
+        ],
+        "std/csv.yv:9:13": [
+          2050,
+          2564,
+          156888
+        ],
+        "std/csv.yv:31:25": [
+          0,
+          1,
+          16
+        ],
+        "examples/ndjson-to-csv/main.yv:43:23": [
+          1,
+          0,
+          512
+        ],
+        "std/json.yv:295:14": [
+          1,
+          0,
+          64
+        ],
+        "std/json.yv:117:29": [
+          512,
+          0,
+          2048
+        ],
+        "std/json.yv:106:29": [
+          512,
+          6144,
+          518144
+        ],
+        "std/csv.yv:20:13": [
+          0,
+          64,
+          1536
+        ],
+        "std/csv.yv:23:33": [
+          0,
+          1536,
+          393216
+        ],
+        "std/csv.yv:12:9": [
+          0,
+          752,
+          12032
+        ],
+        "std/csv.yv:19:26": [
+          0,
+          480,
+          15360
+        ],
+        "examples/ndjson-to-csv/main.yv:11:25": [
+          0,
+          784,
+          12544
+        ]
+      }
+    },
+    "8MiB": {
+      "exit": 0,
+      "stderr": "",
+      "stdout": "dd07a4dc9fba9479370b984cc9bc64611cc7abdf9069c971580a9fd391ae492b",
+      "stdout_bytes": 3436081,
+      "calls": 123152,
+      "fresh": 24587,
+      "resize": 98565,
+      "free_nonnull": 24586,
+      "argv_process_lifetime": 1,
+      "requested": 8894432,
+      "malloc": 0,
+      "calloc": 0,
+      "realloc_null": 24587,
+      "grow_sites": {
+        "examples/ndjson-to-csv/main.yv:78:29": [
+          1,
+          0,
+          64
+        ],
+        "examples/ndjson-to-csv/main.yv:83:26": [
+          4,
+          0,
+          24
+        ],
+        "examples/ndjson-to-csv/main.yv:83:16": [
+          1,
+          0,
+          96
+        ],
+        "std/csv.yv:9:13": [
+          16386,
+          20484,
+          1254488
+        ],
+        "std/csv.yv:31:25": [
+          0,
+          1,
+          16
+        ],
+        "examples/ndjson-to-csv/main.yv:43:23": [
+          1,
+          0,
+          512
+        ],
+        "std/json.yv:295:14": [
+          1,
+          0,
+          64
+        ],
+        "std/json.yv:117:29": [
+          4096,
+          0,
+          16384
+        ],
+        "std/json.yv:106:29": [
+          4096,
+          49152,
+          4145152
+        ],
+        "std/csv.yv:20:13": [
+          0,
+          512,
+          12288
+        ],
+        "std/csv.yv:23:33": [
+          0,
+          12288,
+          3145728
+        ],
+        "std/csv.yv:12:9": [
+          0,
+          6016,
+          96256
+        ],
+        "std/csv.yv:19:26": [
+          0,
+          3840,
+          122880
+        ],
+        "examples/ndjson-to-csv/main.yv:11:25": [
+          0,
+          6272,
+          100352
+        ]
+      }
+    },
+    "64MiB": {
+      "exit": 0,
+      "stderr": "",
+      "stdout": "51bebb31e3b64d701e6f90c9988d8d12ffc72586c855aa941144c239550f5341",
+      "stdout_bytes": 27488305,
+      "calls": 985104,
+      "fresh": 196619,
+      "resize": 788485,
+      "free_nonnull": 196618,
+      "argv_process_lifetime": 1,
+      "requested": 71148512,
+      "malloc": 0,
+      "calloc": 0,
+      "realloc_null": 196619,
+      "grow_sites": {
+        "examples/ndjson-to-csv/main.yv:78:29": [
+          1,
+          0,
+          64
+        ],
+        "examples/ndjson-to-csv/main.yv:83:26": [
+          4,
+          0,
+          24
+        ],
+        "examples/ndjson-to-csv/main.yv:83:16": [
+          1,
+          0,
+          96
+        ],
+        "std/csv.yv:9:13": [
+          131074,
+          163844,
+          10035288
+        ],
+        "std/csv.yv:31:25": [
+          0,
+          1,
+          16
+        ],
+        "examples/ndjson-to-csv/main.yv:43:23": [
+          1,
+          0,
+          512
+        ],
+        "std/json.yv:295:14": [
+          1,
+          0,
+          64
+        ],
+        "std/json.yv:117:29": [
+          32768,
+          0,
+          131072
+        ],
+        "std/json.yv:106:29": [
+          32768,
+          393216,
+          33161216
+        ],
+        "std/csv.yv:20:13": [
+          0,
+          4096,
+          98304
+        ],
+        "std/csv.yv:23:33": [
+          0,
+          98304,
+          25165824
+        ],
+        "std/csv.yv:12:9": [
+          0,
+          48128,
+          770048
+        ],
+        "std/csv.yv:19:26": [
+          0,
+          30720,
+          983040
+        ],
+        "examples/ndjson-to-csv/main.yv:11:25": [
+          0,
+          50176,
+          802816
+        ]
+      }
+    },
+    "long-msg": {
+      "exit": 0,
+      "stderr": "",
+      "stdout": "e3964968fb4863062d2310c78813e7dda30806e3d58a3094808537153d42e3b1",
+      "stdout_bytes": 4221223,
+      "calls": 988,
+      "fresh": 204,
+      "resize": 784,
+      "free_nonnull": 203,
+      "argv_process_lifetime": 1,
+      "requested": 25235788,
+      "malloc": 0,
+      "calloc": 0,
+      "realloc_null": 204,
+      "grow_sites": {
+        "examples/ndjson-to-csv/main.yv:78:29": [
+          1,
+          0,
+          64
+        ],
+        "examples/ndjson-to-csv/main.yv:83:26": [
+          4,
+          0,
+          24
+        ],
+        "examples/ndjson-to-csv/main.yv:83:16": [
+          1,
+          0,
+          96
+        ],
+        "std/csv.yv:9:13": [
+          131,
+          164,
+          9892
+        ],
+        "std/csv.yv:31:25": [
+          0,
+          1,
+          16
+        ],
+        "examples/ndjson-to-csv/main.yv:43:23": [
+          1,
+          7,
+          16711680
+        ],
+        "std/json.yv:295:14": [
+          1,
+          0,
+          64
+        ],
+        "std/csv.yv:23:33": [
+          0,
+          97,
+          8413184
+        ],
+        "std/json.yv:117:29": [
+          32,
+          0,
+          128
+        ],
+        "std/json.yv:106:29": [
+          32,
+          384,
+          32384
+        ],
+        "std/csv.yv:20:13": [
+          0,
+          4,
+          96
+        ],
+        "std/csv.yv:12:9": [
+          0,
+          47,
+          752
+        ],
+        "std/csv.yv:19:26": [
+          0,
+          30,
+          960
+        ],
+        "examples/ndjson-to-csv/main.yv:11:25": [
+          0,
+          49,
+          784
+        ]
+      }
+    },
+    "long-ignored": {
+      "exit": 0,
+      "stderr": "",
+      "stdout": "7104e33286053996faddcc4c961d71718129071b85358e2350cd68a918e7509f",
+      "stdout_bytes": 26898,
+      "calls": 988,
+      "fresh": 204,
+      "resize": 784,
+      "free_nonnull": 203,
+      "argv_process_lifetime": 1,
+      "requested": 16847188,
+      "malloc": 0,
+      "calloc": 0,
+      "realloc_null": 204,
+      "grow_sites": {
+        "examples/ndjson-to-csv/main.yv:78:29": [
+          1,
+          0,
+          64
+        ],
+        "examples/ndjson-to-csv/main.yv:83:26": [
+          4,
+          0,
+          24
+        ],
+        "examples/ndjson-to-csv/main.yv:83:16": [
+          1,
+          0,
+          96
+        ],
+        "std/csv.yv:9:13": [
+          131,
+          164,
+          9892
+        ],
+        "std/csv.yv:31:25": [
+          0,
+          1,
+          16
+        ],
+        "examples/ndjson-to-csv/main.yv:43:23": [
+          1,
+          7,
+          16711680
+        ],
+        "std/json.yv:295:14": [
+          1,
+          0,
+          64
+        ],
+        "examples/ndjson-to-csv/main.yv:27:9": [
+          0,
+          1,
+          8
+        ],
+        "std/json.yv:117:29": [
+          32,
+          0,
+          128
+        ],
+        "std/json.yv:106:29": [
+          32,
+          384,
+          32384
+        ],
+        "std/csv.yv:20:13": [
+          0,
+          4,
+          96
+        ],
+        "std/csv.yv:23:33": [
+          0,
+          96,
+          24576
+        ],
+        "std/csv.yv:12:9": [
+          0,
+          47,
+          752
+        ],
+        "std/csv.yv:19:26": [
+          0,
+          30,
+          960
+        ],
+        "examples/ndjson-to-csv/main.yv:11:25": [
+          0,
+          49,
+          784
+        ]
+      }
+    },
+    "d8": {
+      "exit": 0,
+      "stderr": "",
+      "stdout": "219c114af12d5e2b95a7b36afc308407eac39269411ba43bb3db27c5ef8546b3",
+      "stdout_bytes": 114692,
+      "calls": 24584,
+      "fresh": 8200,
+      "resize": 16384,
+      "free_nonnull": 8199,
+      "argv_process_lifetime": 1,
+      "requested": 229804,
+      "malloc": 0,
+      "calloc": 0,
+      "realloc_null": 8200,
+      "grow_sites": {
+        "examples/ndjson-to-csv/main.yv:78:29": [
+          1,
+          0,
+          64
+        ],
+        "examples/ndjson-to-csv/main.yv:83:26": [
+          2,
+          0,
+          8
+        ],
+        "examples/ndjson-to-csv/main.yv:83:16": [
+          1,
+          0,
+          96
+        ],
+        "std/csv.yv:9:13": [
+          1,
+          0,
+          4
+        ],
+        "examples/ndjson-to-csv/main.yv:43:23": [
+          1,
+          0,
+          64
+        ],
+        "std/json.yv:295:14": [
+          1,
+          0,
+          64
+        ],
+        "std/csv.yv:12:9": [
+          8192,
+          0,
+          32768
+        ],
+        "std/csv.yv:23:33": [
+          0,
+          8192,
+          65536
+        ],
+        "std/csv.yv:24:9": [
+          0,
+          8192,
+          131072
+        ]
+      }
+    },
+    "unicode": {
+      "exit": 0,
+      "stderr": "",
+      "stdout": "b70a7336dc35618e83b52d4d57008b06821d6a23f7aff96d80f642ec24f8838c",
+      "stdout_bytes": 3100141,
+      "calls": 729453,
+      "fresh": 273550,
+      "resize": 455903,
+      "free_nonnull": 273549,
+      "argv_process_lifetime": 1,
+      "requested": 8389124,
+      "malloc": 0,
+      "calloc": 0,
+      "realloc_null": 273550,
+      "grow_sites": {
+        "examples/ndjson-to-csv/main.yv:78:29": [
+          1,
+          0,
+          64
+        ],
+        "examples/ndjson-to-csv/main.yv:83:26": [
+          4,
+          0,
+          24
+        ],
+        "examples/ndjson-to-csv/main.yv:83:16": [
+          1,
+          0,
+          96
+        ],
+        "std/csv.yv:9:13": [
+          136771,
+          136772,
+          2006004
+        ],
+        "std/csv.yv:31:25": [
+          0,
+          1,
+          16
+        ],
+        "examples/ndjson-to-csv/main.yv:43:23": [
+          1,
+          0,
+          128
+        ],
+        "std/json.yv:295:14": [
+          1,
+          0,
+          64
+        ],
+        "std/json.yv:106:29": [
+          45590,
+          45590,
+          547080
+        ],
+        "std/json.yv:85:17": [
+          45590,
+          0,
+          182360
+        ],
+        "std/json.yv:125:29": [
+          0,
+          45590,
+          729440
+        ],
+        "std/csv.yv:19:26": [
+          0,
+          45590,
+          729440
+        ],
+        "std/csv.yv:20:13": [
+          0,
+          45590,
+          1458880
+        ],
+        "examples/ndjson-to-csv/main.yv:11:25": [
+          0,
+          45590,
+          729440
+        ],
+        "std/csv.yv:23:33": [
+          0,
+          45590,
+          1458880
+        ],
+        "std/json.yv:80:13": [
+          45590,
+          0,
+          182360
+        ],
+        "std/json.yv:90:9": [
+          0,
+          45590,
+          364720
+        ]
+      }
+    },
+    "wide": {
+      "exit": 0,
+      "stderr": "",
+      "stdout": "31301cb91a120666c0df832a79b72c1069a9ab8eb91cb459be7763cbf7457837",
+      "stdout_bytes": 27741,
+      "calls": 6173,
+      "fresh": 1550,
+      "resize": 4623,
+      "free_nonnull": 1549,
+      "argv_process_lifetime": 1,
+      "requested": 101028,
+      "malloc": 0,
+      "calloc": 0,
+      "realloc_null": 1550,
+      "grow_sites": {
+        "examples/ndjson-to-csv/main.yv:78:29": [
+          1,
+          0,
+          64
+        ],
+        "examples/ndjson-to-csv/main.yv:83:26": [
+          4,
+          0,
+          24
+        ],
+        "examples/ndjson-to-csv/main.yv:83:16": [
+          1,
+          0,
+          96
+        ],
+        "std/csv.yv:9:13": [
+          1541,
+          3082,
+          43164
+        ],
+        "std/csv.yv:31:25": [
+          0,
+          1,
+          16
+        ],
+        "examples/ndjson-to-csv/main.yv:43:23": [
+          1,
+          0,
+          8192
+        ],
+        "std/json.yv:295:14": [
+          1,
+          0,
+          64
+        ],
+        "examples/ndjson-to-csv/main.yv:11:25": [
+          0,
+          1540,
+          49280
+        ]
+      }
+    }
+  }
+}

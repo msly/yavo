@@ -2,6 +2,14 @@
 
 Yavo is a systems-language prototype for coding agents: ownership and deterministic destruction without a tracing GC, a compiler written in Yavo, a C17 backend, and a pinned Zig toolchain. The practical application scope is native command-line tools. Full v1 acceptance and lower agent delivery cost than Rust remain separate, unproven goals.
 
+## D1–D52 development milestone
+
+The [milestone guide](docs/m1-milestone.md) describes the source candidate,
+migration examples and the boundaries of the new APIs. The [Unreleased changelog](CHANGELOG.md),
+[performance evidence](docs/m1-performance.md) and [experiment index](experiments/INDEX.md)
+separate what is in this source line from historical and rejected candidates.
+This source milestone is not a release and does not widen the 0.6.x compatibility scope.
+
 ## Native packages
 
 When a release includes native assets, download the matching **Yavo** archive, not GitHub's source archive. [Installation, checksums, upgrades and rollback](docs/native-release.md). Older tags are not retroactively repackaged. The bundled binary can run `check` directly. The installer prepares the pinned Zig for `build` and `run`; it needs no Python, Git or Rust.
@@ -45,6 +53,7 @@ Linux x86-64, macOS arm64 and Windows x86-64 passed [Native Core and Source-free
 | Compiler and diagnostics | `check`, `build`, `run`, `emit-c`, JSON diagnostics and immutable source identities |
 | Language | Ownership, borrowing, deterministic `Drop`, Optional/Result, generics, interfaces, closures, source modules and scoped OS threads |
 | Containers | String, Vec, Map, Set, Heap, Deque, Arena with typed generational IDs |
+| Local testing and formatting | [`yavo test`](docs/native-test.md) runs explicit project tests; [`yavo fmt`](docs/native-fmt.md) formats to stdout or checks files, without modifying them. |
 | Agent tools | `fix`, `allocations`, and evidence-bound `verify` in the native compiler. See the [v0.6.x compatibility scope](docs/v0.6.0-compatibility.md). |
 | Native targets | Linux musl, Windows GNU and macOS; x86-64 and arm64 cross-builds, with separate native-platform execution |
 | Practical applications | [test-summary](examples/test-summary/README.md), [csv-check](examples/csv-check/README.md), [dep-index](examples/dep-index/README.md), plus four frozen selfhost examples |

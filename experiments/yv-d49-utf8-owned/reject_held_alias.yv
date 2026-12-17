@@ -1,0 +1,6 @@
+fn main() {
+    var bytes: Vec[byte] = [65]
+    let alias: &inout Vec[byte] = &bytes
+    let _ = String.tryTakeUtf8(&bytes)
+    alias.push(byte(32))
+}

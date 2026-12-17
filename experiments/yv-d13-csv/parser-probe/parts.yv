@@ -1,0 +1,36 @@
+use csv
+use std/io
+fn emit(p: CsvParser) {
+    print("${p.start}:${p.end}:${p.offset} ")
+    assert(p.fields.len() == p.starts.len())
+    for j in 0..p.fields.len() { print("${p.starts[j]};") }
+    let bytes = csv.encodeRow(p.fields)
+    print(bytes)
+}
+fn run(line: str, width: int) {
+    var p = CsvParser{limit: 1048576}
+    var i = 0
+    while i < line.len() {
+        var last = i + width
+        if last > line.len() { last = line.len() }
+        while last < line.len() && line[last] >= 128 && line[last] < 192 {
+            last += 1
+        }
+        let part = line[i..last]
+        var pos = 0
+        while pos < part.len() {
+            let row = csv.feed(&p, part, &pos) catch e { panic(e.code) }
+            if row { emit(p) }
+        }
+        assert(p.offset == last)
+        i = last
+    }
+    let final = csv.finish(&p) catch e { panic(e.code) }
+    if final { emit(p) }
+    let repeated = csv.finish(&p) catch e { panic(e.code) }
+    assert(!repeated)
+}
+fn main() {
+    let text = io.readAll() catch _ { panic("synthetic fixture read") }
+    for size in 1..66 { run(text, size) }
+}
