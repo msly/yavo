@@ -7,6 +7,7 @@ checks. Pure path spelling assertions run on all hosts (including Linux).
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import json
 import os
 from pathlib import Path
@@ -33,6 +34,20 @@ def require(ok, message):
 
 def windows_units(text):
     return len(text.encode("utf-16-le")) // 2
+
+
+def stage_driver_sources(pure, inputs):
+    """Stage the bootstrap's checked-in compiler modules, not its entry."""
+    source_dir = ROOT / "selfhost"
+    spec = importlib.util.spec_from_file_location("cache_longpath_bootstrap", source_dir / "bootstrap.py")
+    bootstrap = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(bootstrap)
+    for name in bootstrap.COMPILER_PARTS:
+        if name == bootstrap.COMPILER_ENTRY:
+            continue
+        source = source_dir / name
+        shutil.copyfile(source, pure / name)
+        inputs[str(source)] = support.identity(source)
 
 
 def path_vectors():
@@ -119,10 +134,7 @@ def main():
         # algorithm. Synthetic Windows paths run even on a POSIX host.
         pure = output / "pure"
         pure.mkdir()
-        for name in ("driver.yv", "support.yv", "digest.yv", "runtime_source.yv"):
-            source = ROOT / "selfhost" / name
-            shutil.copyfile(source, pure / name)
-            report["inputs"][str(source)] = support.identity(source)
+        stage_driver_sources(pure, report["inputs"])
         literal = lambda value: json.dumps(value, ensure_ascii=False)
         vectors = path_vectors()
         program = ["use driver", "fn main() {"]
