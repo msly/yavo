@@ -12,10 +12,13 @@ This source milestone is not a release and does not widen the 0.6.x compatibilit
 
 ## 0.7.0 release candidate preparation
 
-The proposed **v0.7.0-rc.1** is not a published release. Review the
-[compatibility and RC2 migration guide](docs/v0.7.0-compatibility.md) and
-[draft release notes](docs/v0.7.0-rc.1-notes.md). Use the reference inside
-your own package; a snapshot or trial is not an RC build.
+**v0.7.0-rc.2** is in preparation, not published or verified as a tagged
+build. See the [draft RC2 notes](docs/v0.7.0-rc.2-notes.md) and
+[compatibility and migration guide](docs/v0.7.0-compatibility.md).
+The v0.7.0-rc.1 tag and unpublished draft are retained;
+[RC1 preparation notes](docs/v0.7.0-rc.1-notes.md) are historical.
+The older v0.6.0-rc.2 is a different release. A snapshot or trial is not
+an RC build.
 
 ## Native packages
 

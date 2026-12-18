@@ -111,6 +111,33 @@ class NativeRelease(BundleFixture):
             digest, name = row.split("  ")
             self.assertEqual(digest, pipeline.digest(self.dist / name))
 
+    def test_rc2_exact_asset_names_and_checksums(self):
+        version = "v0.7.0-rc.2"
+        tagged = "refs/tags/" + version
+        self.assertEqual(pipeline.identity("workflow_dispatch", tagged, SHA, version, DRAFT_ID), version)
+        with self.assertRaises(ValueError):
+            pipeline.identity("workflow_dispatch", "refs/tags/v0.7.0-rc.1", SHA, version, DRAFT_ID)
+
+        archives = {
+            "yavo-v0.7.0-rc.2-linux-x64.tar.gz",
+            "yavo-v0.7.0-rc.2-macos-arm64.tar.gz",
+            "yavo-v0.7.0-rc.2-windows-x64.zip",
+        }
+        for host in pkg.HOSTS:
+            self.bundle(host, version=version)
+        pipeline.collect(self.incoming, self.dist, version, SHA)
+        checked = archives | {name + ".sha256" for name in archives}
+        self.assertEqual({p.name for p in self.dist.iterdir()}, checked | {"SHA256SUMS"})
+        self.assertEqual(
+            sorted((self.dist / "SHA256SUMS").read_text().splitlines()),
+            sorted(pipeline.digest(self.dist / name) + "  " + name for name in checked),
+        )
+        for name in archives:
+            self.assertEqual(
+                (self.dist / (name + ".sha256")).read_text(),
+                pipeline.digest(self.dist / name) + "  " + name + "\n",
+            )
+
     def test_nonrelease_version_cannot_collect(self):
         for version in ("trial-000000000000", "snapshot-" + SHA[:12]):
             with self.assertRaises(ValueError):

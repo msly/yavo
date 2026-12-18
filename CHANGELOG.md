@@ -2,9 +2,15 @@
 
 ## Unreleased
 
-These changes are proposed for **v0.7.0-rc.1**, not a published version.
-See the [draft RC notes](docs/v0.7.0-rc.1-notes.md) and
-[compatibility scope](docs/v0.7.0-compatibility.md). See the [milestone guide](docs/m1-milestone.md) for migration,
+These changes are proposed for **v0.7.0-rc.2**, not a published version.
+See the [draft RC2 notes](docs/v0.7.0-rc.2-notes.md) and
+[compatibility scope](docs/v0.7.0-compatibility.md).
+The v0.7.0-rc.1 tag and unpublished draft remain unchanged; see the
+[historical RC1 notes](docs/v0.7.0-rc.1-notes.md).
+
+- Fix offline R6 preparation by mapping two historical guide paths to their
+  existing frozen copies. The original manifest, digests and launch refusal
+  are unchanged. See the [milestone guide](docs/m1-milestone.md) for migration,
 the supported surface and the validation still required.
 
 - Add a native project test command and a conservative, read-only
