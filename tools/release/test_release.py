@@ -98,6 +98,19 @@ class NativeRelease(BundleFixture):
         self.assertEqual(len(list(self.dist.iterdir())), 7)
         self.assertFalse(list(self.dist.glob("install.*")))
 
+    def test_prerelease_collects_seven_assets_without_a_tag_or_remote(self):
+        version = "v0.7.0-rc.1"
+        ref = "refs/tags/" + version
+        self.assertEqual(pipeline.identity("workflow_dispatch", ref, SHA, version, DRAFT_ID), version)
+        self.assertEqual(pipeline.identity("workflow_dispatch", ref, SHA, ""), "snapshot-" + SHA[:12])
+        names = [self.bundle(host, version=version).name for host in pkg.HOSTS]
+        pipeline.collect(self.incoming, self.dist, version, SHA)
+        self.assertEqual({p.name for p in self.dist.iterdir()},
+                         {"SHA256SUMS", *names, *(name + ".sha256" for name in names)})
+        for row in (self.dist / "SHA256SUMS").read_text().splitlines():
+            digest, name = row.split("  ")
+            self.assertEqual(digest, pipeline.digest(self.dist / name))
+
     def test_nonrelease_version_cannot_collect(self):
         for version in ("trial-000000000000", "snapshot-" + SHA[:12]):
             with self.assertRaises(ValueError):

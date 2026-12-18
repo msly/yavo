@@ -4,6 +4,12 @@
 
 **查标准库**：在本文件末尾的 [Embedded std API](#embedded-std-api) 按 `### std/模块名` 搜索。该索引来自这版编译器嵌入的普通 Yavo 源码，不是支持承诺，也不适用于所有旧包。只需导入，不要复制库源码。
 
+## 从 0.6.0-rc.2 迁移
+
+- 并排安装到新的 `YAVO_HOME`；将它的 `bin` 放在 PATH 前面。回退时恢复旧的两项设置；不覆盖旧包。无网络时可提供与锁定哈希匹配的 Zig 原始归档。
+- 新版支持原生 `test` 和只读 `fmt`；老包不支持。不要用 `yavo fmt main.yv > main.yv`，shell 会先清空输入。测试会运行项目中的程序，不是沙箱。
+- 流式输入请通过 `input.open` / `input.stdin` 构造；处理读取错误、短读和 EOF，不访问内部字段。回环 HTTP 使用类型化对象，不交换裸句柄。这些是候选接口，不是既往 RC2 的兼容承诺。
+
 ## 先跑通一条路径
 
 - **只检查源码**：在解压目录执行 `./yavo check hello.yv`（Windows PowerShell：`.\yavo.exe check hello.yv`）。检查不需要 Zig，也不会运行程序。
@@ -21,7 +27,7 @@
 | 仅输出 C 源码 | `yavo emit-c main.yv -o main.c` |
 | 运行项目自测（支持该命令的版本） | `yavo test`，当前目录下的 `*_test.yv` 写成普通 `fn main()`；`--json` 输出每项结果 |
 | 排版（支持该命令的版本） | `yavo fmt main.yv` 只输出到 stdout；`yavo fmt --check main.yv helper.yv` 只查看格式差异 |
-| 查本版本选项和目标平台 | `yavo --help`；RC2 的公开命令名是 `yavo`；`--version` 仍可能显示内部编译器标识 `yavo-selfhost`，包版本与源码提交以 `VERSION` 为准 |
+| 查本版本选项和目标平台 | `yavo --help`；公开命令名是 `yavo`；`--version` 报告内部编译器、Zig 与运行时标识，不是发行标签。包版本与源码提交看已校验的 `VERSION` |
 
 ## 1. 语法与输入输出
 

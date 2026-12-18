@@ -2,8 +2,9 @@
 
 ## Unreleased
 
-This section describes the D1–D52 source milestone, not a published
-version. See the [milestone guide](docs/m1-milestone.md) for migration,
+These changes are proposed for **v0.7.0-rc.1**, not a published version.
+See the [draft RC notes](docs/v0.7.0-rc.1-notes.md) and
+[compatibility scope](docs/v0.7.0-compatibility.md). See the [milestone guide](docs/m1-milestone.md) for migration,
 the supported surface and the validation still required.
 
 - Add a native project test command and a conservative, read-only

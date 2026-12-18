@@ -6,6 +6,13 @@ Each native archive includes an offline `AGENTS.md` language reference at its ro
 
 The archive contains the native compiler, installer, `AGENTS.md`, `hello.yv`, `VERSION`, `toolchain.lock`, `LICENSE` and internal `SHA256SUMS`. A detached `.sha256` covers the compressed archive. Verify the archive **before** running anything. These are integrity checks, not signatures. Only use trusted release assets. Use **the installer inside your own extracted archive**, with all its files present. There is no standalone bootstrap script. The installer never rewrites your profile or replaces an existing compiler. The default examples below assume `YAVO_HOME` is unset.
 
+Package identity is the archive's verified `VERSION`: `version`, `commit`,
+`host` and the Zig fields. `yavo --version` reports the embedded compiler,
+Zig and runtime identity; it does not report the release tag. Tagless
+builds remain `snapshot-<12-char SHA>`; trial builds have unverified
+commit identity. See the [0.7.0 candidate guide](v0.7.0-compatibility.md)
+before migrating from 0.6.0-rc.2.
+
 ## Linux x64 / macOS arm64
 
 Example names below are placeholders; substitute your downloaded version. Use `shasum -a 256 -c` instead of `sha256sum -c` on macOS. On Linux, tar with xz support, curl, a SHA-256 utility and standard shell tools suffice.
@@ -58,7 +65,7 @@ To persist, add the Path line to your own PowerShell profile. For a separate ver
 ## Maintainers
 
 - `python3 -B tools/release/test_release.py` tests the packaging contract with synthetic files. No matrix or toolchain build is involved.
-- `python3 -B tools/release/package.py` builds a new **snapshot** from the committed C seed in a clean Git checkout. `--tag vX.Y.Z` requires the ref to resolve to HEAD. `--trial <existing-seed-directory>` is deliberately separate: it rechecks the binary, C fixed point and Zig against the existing receipt but sets `commit=unverified` and names the result `trial-<binary-digest-prefix>`. Never treat that as evidence for a current revision.
+- `python3 -B tools/release/package.py` builds a new **snapshot** from the committed C seed in a clean Git checkout. `--tag vX.Y.Z` also accepts a prerelease label such as `v0.7.0-rc.1`; either form requires the exact existing tag ref to resolve to the clean checkout’s HEAD. `--trial <existing-seed-directory>` is deliberately separate: it rechecks the binary, C fixed point and Zig against the existing receipt but sets `commit=unverified` and names the result `trial-<binary-digest-prefix>`. Never treat that as evidence for a current revision.
 - The [native workflow](../.github/workflows/native-release.yml) has two modes. Pushes **only** to `release/native-bundles`, or manual runs with both inputs blank (including on tags), produce read-only snapshots, never a release. The combined `snapshot-<full SHA>` Actions artifact contains three archives, three detached checksums and `SHA256SUMS`. The filenames include the short SHA. Unzip the Actions artifact first, then use the matching archive and checksum above.
 - Each host builds with `seed.py build --require-current` from this exact checkout. It verifies the bundle, installs in an isolated default home containing spaces, checks that PATH resolves to the installed compiler, refuses overwrite and runs `hello.yv` outside the checkout. The Windows test uses `Expand-Archive`, a temporary `USERPROFILE` and `Get-Command yavo`. An install-only result does not count. This is not a substitute for language validation.
 - Draft staging is a separate, explicit manual run. Once the workflow is on the default branch and a reviewed **existing** version tag and an unpublished draft for that tag are available, select the tag as the workflow ref and enter both its exact name and numeric draft ID. For example: `gh workflow run native-release.yml --ref vX.Y.Z -f release_tag=vX.Y.Z -f draft_id=123456`. Do not publish the draft while staging is in progress. A branch dispatch with a version input, a moved tag, or a missing or incorrect draft ID will fail. Tag pushes and publication events do not invoke this workflow.

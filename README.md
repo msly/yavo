@@ -10,6 +10,13 @@ migration examples and the boundaries of the new APIs. The [Unreleased changelog
 separate what is in this source line from historical and rejected candidates.
 This source milestone is not a release and does not widen the 0.6.x compatibility scope.
 
+## 0.7.0 release candidate preparation
+
+The proposed **v0.7.0-rc.1** is not a published release. Review the
+[compatibility and RC2 migration guide](docs/v0.7.0-compatibility.md) and
+[draft release notes](docs/v0.7.0-rc.1-notes.md). Use the reference inside
+your own package; a snapshot or trial is not an RC build.
+
 ## Native packages
 
 When a release includes native assets, download the matching **Yavo** archive, not GitHub's source archive. [Installation, checksums, upgrades and rollback](docs/native-release.md). Older tags are not retroactively repackaged. The bundled binary can run `check` directly. The installer prepares the pinned Zig for `build` and `run`; it needs no Python, Git or Rust.
