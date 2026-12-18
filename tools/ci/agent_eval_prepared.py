@@ -15,6 +15,9 @@ ROOT = Path(__file__).resolve().parents[2]
 PACKET = Path("experiments/docs-ab-2026-11-22-r6")
 MANIFEST_SHA256 = "df25d59b110e1ba1b60d83d125fe868968d33498f2788bc63c0b1d69fd6ce25d"
 ARCHIVED_INPUTS = {
+    # Reuse the frozen copies already carried by the R6 packet.
+    "docs/agent-api-index.md": str(PACKET / "docs/sources/agent-api-index.md"),
+    "docs/agent-start.md": str(PACKET / "docs/sources/agent-start.md"),
     "tools/ci/agent_docs.py": str(PACKET / "archive/agent_docs-073003d.py"),
 }
 

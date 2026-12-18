@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 
 import agent_eval_prepared as prepared
 
@@ -78,6 +79,28 @@ class PreparedReplayTests(unittest.TestCase):
         (self.root / self.archive).symlink_to(self.root / self.stable)
         with self.assertRaisesRegex(ValueError, "unsafe prepared input path"):
             self.replay()
+
+
+class RepositoryPreparedInputsTests(unittest.TestCase):
+    def test_frozen_guides_replayed_without_reading_current_guides(self):
+        names = ("docs/agent-api-index.md", "docs/agent-start.md")
+        read = prepared.input_bytes
+
+        def reject_live_guides(root, name):
+            self.assertNotIn(name, names, "R6 must not read a mutable current guide")
+            return read(root, name)
+
+        with tempfile.TemporaryDirectory() as directory, patch.object(
+            prepared, "input_bytes", side_effect=reject_live_guides
+        ):
+            dest = Path(directory)
+            report = prepared.reconstruct(prepared.ROOT, dest)
+            self.assertEqual(report["prepared_files"], 94)
+            for name in names:
+                with self.subTest(name=name):
+                    source = str(prepared.PACKET / "docs/sources" / Path(name).name)
+                    self.assertEqual(report["inputs"][name]["source"], source)
+                    self.assertEqual((dest / name).read_bytes(), read(prepared.ROOT, source))
 
 
 if __name__ == "__main__":
