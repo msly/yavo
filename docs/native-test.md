@@ -7,7 +7,7 @@ yavo test --json
 yavo test --timeout-ms 2000 -- "json smoke_test.yv"
 ```
 
-默认只发现当前目录的 `*_test.yv`，不递归。可列出同层的普通 `.yv` 文件，按文件名字节顺序执行，不按命令行顺序。来自子目录、软链、特殊文件或重复选择的输入会报错。普通源文件导入也限同层文件，嵌入的 `std/...` 模块仍照常使用。没有匹配项是错误，不算通过。不自动尝试 PATH 中的测试程序，不需要测试专用语法。
+默认只发现当前目录的 `*_test.yv`，不递归。可列出同层的普通 `.yv` 文件，按文件名字节顺序执行，不按命令行顺序。来自子目录、软链、特殊文件或重复选择的输入会报错。测试入口与普通 `check`、`build` 一样，以入口文件所在目录为项目根：例如 `use lib/mathops` 加载 `lib/mathops.yv`；它的传递导入也从根目录解析，而不是从 `lib/` 解析。测试加载器拒绝导入路径中任何一段软链或 Windows 重解析点，只读取普通文件；此限制不改变其他命令原有的读文件规则。嵌入的 `std/...` 模块仍照常使用。没有匹配项是错误，不算通过。不自动尝试 PATH 中的测试程序，不需要测试专用语法。
 
 ```yavo
 use std/convert
@@ -27,3 +27,5 @@ fn main() {
 标准库的长驻用例见 [stdlib-native-tests](../examples/stdlib-native-tests/README.md)。
 在该目录显式运行原生成功用例，再用诊断脚本检查预期的编译失败。现有 Full
 不自动发现这两类用例。
+
+可用 `python3 tools/ci/project_test_imports.py /path/to/yavo` 验证多模块、诊断和路径拒绝。一个共享普通用户库的完整例子见 [project-data](../examples/project-data/README.md)。

@@ -2343,13 +2343,23 @@ fn sequenceParameter(p: Program, ts: Vec[Token], f: Function, syn: TypeRef) -> b
 // Only declared sequence results provide evidence. For an unregistered
 // generic producer project []U / Vec[U] directly from U, never instantiate
 // the producer here. Unknown, ambiguous or conflicting inputs give no hint.
-fn sliceElementHint(g: Generator, p: Program, ts: Vec[Token], reg: Registry, id: int, depth: int) -> Type {
+fn sliceElementHint(g: Generator, p: Program, ts: Vec[Token], reg: Registry, id: int, depth: int, projectOk: bool) -> Type {
     let unknown = types.primitive(.Unknown)
     if depth >= 128 { return unknown }
     let e = p.expressions[unparenthesized(p, id)]
-    if e.kind == .Slice { return sliceElementHint(g, p, ts, reg, e.left, depth + 1) }
+    if e.kind == .Try && !projectOk {
+        // The success projection contributes only a type argument. tryValue
+        // still checks the error and transfers the value/loans at the original
+        // evaluation point. Do not construct a Result or instantiate here.
+        return sliceElementHint(g, p, ts, reg, e.left, depth + 1, true)
+    }
+    if e.kind == .Slice && !projectOk { return sliceElementHint(g, p, ts, reg, e.left, depth + 1, false) }
     if e.kind != .Call && e.kind != .Method {
-        let base = memberType(reg, slicePlace(g, p, ts, reg, id, depth))
+        var base = memberType(reg, slicePlace(g, p, ts, reg, id, depth))
+        if projectOk {
+            if base.kind != .Result { return unknown }
+            base = types.resultOk(reg, base)
+        }
         if base.kind == .Slice || base.kind == .Vec || base.kind == .Args { return types.element(reg, base) }
         return unknown
     }
@@ -2378,12 +2388,21 @@ fn sliceElementHint(g: Generator, p: Program, ts: Vec[Token], reg: Registry, id:
     if f.hasSelf { arity -= 1 }
     if arity != e.argCount { return unknown }
     if f.genericCount == 0 && !explicit {
-        let result = instanceResult(reg, decl)
+        var result = instanceResult(reg, decl)
+        if projectOk {
+            if result.kind != .Result { return unknown }
+            result = types.resultOk(reg, result)
+        }
         if result.kind == .Slice || result.kind == .Vec { return types.element(reg, result) }
         return unknown
     }
+    var output = f.result
+    if projectOk {
+        if output.kind != .Result { return unknown }
+        output = p.resultTypes[output.result].ok
+    }
     if f.owner >= 0 || f.genericCount != 1 || p.typeParams[f.genericStart].boundCount != 0 ||
-        !sequenceParameter(p, ts, f, f.result) { return unknown }
+        !sequenceParameter(p, ts, f, output) { return unknown }
     if explicit {
         let syn = p.typeApplications[p.expressions[e.left].annotation.applicationStart]
         if syn.kind == .Named && syn.applicationCount == 0 && ts[syn.name + 1].text != "." {
@@ -2394,10 +2413,24 @@ fn sliceElementHint(g: Generator, p: Program, ts: Vec[Token], reg: Registry, id:
         }
         return unknown
     }
-    if arity != 1 { return unknown }
-    let param = p.params[f.paramStart]
-    if param.byRef || param.callbackInput != 0 || param.ty.kind != .Slice || !sequenceParameter(p, ts, f, param.ty) { return unknown }
-    return sliceElementHint(g, p, ts, reg, p.lists[e.argStart], depth + 1)
+    // Support a single []T input plus independent scalar inputs for a
+    // fallible producer. We need no evidence from the independent inputs;
+    // the ordinary checker sees them in order, even if an expression is bad.
+    if !projectOk && arity != 1 { return unknown }
+    var slot = -1
+    for i in 0..arity {
+        let param = p.params[f.paramStart + i]
+        if param.byRef || param.callbackInput != 0 { return unknown }
+        if param.ty.kind == .Slice && sequenceParameter(p, ts, f, param.ty) {
+            if slot >= 0 { return unknown }
+            slot = i
+        } else if !(types.isInteger(param.ty.kind) || types.isFloat(param.ty.kind) ||
+                    param.ty.kind == .Bool || param.ty.kind == .Str) {
+            return unknown
+        }
+    }
+    if slot < 0 { return unknown }
+    return sliceElementHint(g, p, ts, reg, p.lists[e.argStart + slot], depth + 1, false)
 }
 
 fn prepareFunction(g: Generator, p: Program, ts: Vec[Token], reg: inout Registry,
@@ -2457,7 +2490,7 @@ fn prepareFunction(g: Generator, p: Program, ts: Vec[Token], reg: inout Registry
             for i in 0..count {
                 let param = p.params[f.paramStart + i]
                 if param.byRef || param.callbackInput != 0 || param.ty.kind != .Slice || !sequenceParameter(p, ts, f, param.ty) { continue }
-                let item = sliceElementHint(g, p, ts, reg, p.lists[e.argStart + i], 0)
+                let item = sliceElementHint(g, p, ts, reg, p.lists[e.argStart + i], 0, false)
                 if item.kind == .Unknown || (hint.kind != .Unknown && !types.same(hint, item)) {
                     hint = types.primitive(.Unknown)
                     break
@@ -4936,6 +4969,7 @@ fn standardCallOp(module: int, name: str) -> int {
     if module == 2 && name == "pathKind" { return 27 }
     if module == 2 && name == "dirPage" { return 28 }
     if module == 2 && name == "readTextChunk" { return 29 }
+    if module == 2 && name == "readProjectTextChunk" { return 43 }
     if module == 8 {
         if name == "listen" { return 31 }
         if name == "port" { return 32 }
@@ -4959,7 +4993,7 @@ fn standardCallValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout 
     var arity = 1
     if op == 2 || op == 5 || op == 6 || op == 10 || op == 12 || op == 16 || op == 18 || op == 22 || op == 23 || op == 28 { arity = 2 }
     if op == 4 || op == 11 || op == 17 { arity = 0 }
-    if op == 9 || op == 29 { arity = 3 }
+    if op == 9 || op == 29 || op == 43 { arity = 3 }
     if op == 13 { arity = 7 }
     if op == 30 { arity = 9 }
     if op == 31 { arity = 0 }
@@ -5057,7 +5091,7 @@ fn standardCallValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout 
             if op == 36 && i == 1 { expected = types.unary(&reg, .Slice, types.primitive(.Byte)) }
         }
         if op == 13 && i == 6 { expected = types.primitive(.Int) }
-        if op == 24 || ((op == 22 || op == 23) && i == 1) || (op == 29 && i > 0) { expected = types.primitive(.Int) }
+        if op == 24 || ((op == 22 || op == 23) && i == 1) || ((op == 29 || op == 43) && i > 0) { expected = types.primitive(.Int) }
         let arg = emitRead(&g, p, ts, &reg, argId, expected)
         if expected.kind == .Str {
             if !stringLike(arg.ty) { require(reg, ts, argToken, arg.ty, expected) }
@@ -5101,6 +5135,7 @@ fn standardCallValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout 
     if op == 27 { function = "yv_fs_path_kind" }
     if op == 28 { function = "yv_fs_dir_page" }
     if op == 29 { function = "yv_fs_read_text_chunk" }
+    if op == 43 { function = "yv_fs_read_project_text_chunk" }
     if op == 30 { function = "yv_process_run_capture" }
     if op == 31 { function = "yv_tcp_listen" }
     if op == 32 { function = "yv_tcp_port" }

@@ -1,0 +1,50 @@
+use std/csv
+use lib/internal/shape
+use lib/views
+
+struct Table {
+    reader: CsvReader
+    columns: int
+}
+
+fn open(path: str) -> Table ! CsvError {
+    var reader = csv.open(path, 1048576)
+    if !try csv.next(&reader) {
+        return err(CsvError{offset: 0, code: "missing-header".toString()})
+    }
+    try csv.validateHeader(&reader.parser)
+    return Table{columns: reader.parser.fields.len(), reader: reader}
+}
+
+fn column(table: &Table, name: str) -> int ! CsvError {
+    for i in 0..table.columns {
+        if table.reader.parser.fields[i] == name { return i }
+    }
+    return err(CsvError{offset: 0, code: "missing-column".toString()})
+}
+
+fn next(table: inout Table) -> bool ! CsvError {
+    if !try csv.next(&table.reader) { return false }
+    try shape.width(&table.reader.parser, table.columns)
+    return true
+}
+
+pub fn count(path: str) -> int ! CsvError {
+    var table = try open(path)
+    var count = 0
+    loop {
+        if !try next(&table) { return count }
+        count += 1
+    }
+}
+
+// A lookup can return before EOF; the table still owns its open file.
+pub fn contains(path: str, name: str, value: str) -> bool ! CsvError {
+    var table = try open(path)
+    let index = try column(&table, name)
+    loop {
+        if !try next(&table) { return false }
+        let cell = views.first(try views.checked(table.reader.parser.fields, index))
+        if *cell == value { return true }
+    }
+}
