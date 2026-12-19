@@ -29,3 +29,5 @@ fn main() {
 不自动发现这两类用例。
 
 可用 `python3 tools/ci/project_test_imports.py /path/to/yavo` 验证多模块、诊断和路径拒绝。一个共享普通用户库的完整例子见 [project-data](../examples/project-data/README.md)。
+
+在 POSIX 上，显式选择已知文件只需要目录的搜索权限，不要求可列举目录；默认发现仍需列举。Windows 按目录句柄逐段解析，拒绝中间 junction 等重解析点。

@@ -1343,7 +1343,7 @@ fn ambiguousType(reg: Registry, ts: Vec[Token], file: int, nameToken: int) -> St
 // An unqualified type name: the token's own file first, then public types of
 // the modules that file imports. Two different imported candidates are
 // ambiguous (E0010), as in stage0.
-pub fn lookup(reg: Registry, ts: Vec[Token], nameToken: int) -> int {
+fn lookupName(reg: Registry, ts: Vec[Token], nameToken: int, diagnose: bool) -> int {
     let file = fileOf(reg, nameToken)
     let own = declaredIn(reg, ts, file, nameToken)
     if own >= 0 { return own }
@@ -1354,6 +1354,7 @@ pub fn lookup(reg: Registry, ts: Vec[Token], nameToken: int) -> int {
         let decl = declaredIn(reg, ts, module, nameToken)
         if decl >= 0 && reg.entries[decl].public && decl != found {
             if found >= 0 {
+                if !diagnose { return -1 }
                 lexer.fail(ts, nameToken, "E0010", ambiguousType(reg, ts, file, nameToken))
             }
             found = decl
@@ -1363,17 +1364,43 @@ pub fn lookup(reg: Registry, ts: Vec[Token], nameToken: int) -> int {
     return found
 }
 
+pub fn lookup(reg: Registry, ts: Vec[Token], nameToken: int) -> int {
+    return lookupName(reg, ts, nameToken, true)
+}
+
 // `module.Name` where module is an import of the alias token's file. Returns
 // -1 when the alias is not a module; a missing or private name is E0010.
-pub fn qualifiedType(reg: Registry, ts: Vec[Token], alias: int, nameToken: int) -> int {
+fn qualifiedName(reg: Registry, ts: Vec[Token], alias: int, nameToken: int, diagnose: bool) -> int {
     if let module = importedFile(reg, ts, alias) {
         let decl = declaredIn(reg, ts, module, nameToken)
         if decl < 0 || !reg.entries[decl].public {
+            if !diagnose { return -1 }
             lexer.fail(ts, nameToken, "E0010", support.join5("module '", ts[alias].text, "' has no exported type '", ts[nameToken].text, "'"))
         }
         return decl
     }
     return -1
+}
+
+pub fn qualifiedType(reg: Registry, ts: Vec[Token], alias: int, nameToken: int) -> int {
+    return qualifiedName(reg, ts, alias, nameToken, true)
+}
+
+// Query only existing ordinary nominal types. Leave reserved and special
+// annotations to formal resolution; the query must neither diagnose nor intern.
+pub fn existingNominalType(reg: Registry, ts: Vec[Token], syn: TypeRef) -> Type {
+    let unknown = primitive(.Unknown)
+    if syn.kind != .Named || syn.applicationStart >= 0 || syn.capCount != 0 { return unknown }
+    let name = ts[syn.name].text[0..ts[syn.name].text.len()]
+    if unsupportedType(name) || name == "String" || name == "Vec" || name == "Box" ||
+        name == "Arena" || name == "Id" || name == "Ordering" || name == "Utf8Error" { return unknown }
+    let qualified = ts[syn.name + 1].kind == .Symbol && ts[syn.name + 1].text == "."
+    var decl = -1
+    if qualified {
+        decl = qualifiedName(reg, ts, syn.name, syn.name + 2, false)
+    } else { decl = lookupName(reg, ts, syn.name, false) }
+    if decl < 0 || reg.entries[decl].template || reg.entries[decl].kind == .Interface { return unknown }
+    return Type{kind: .Named, decl: decl, elementKind: .Unknown}
 }
 
 // Use the lexical access site, not the caller that triggered specialization.

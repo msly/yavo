@@ -14,7 +14,7 @@ fn step(trace: inout int, digit: int, index: int) -> int {
 }
 
 fn run(items: []String, index: int, trace: inout int) -> int ! CsvError {
-    let owner = Scope{marker: 9}
+    let owner = Scope{marker: 9 + index}
     let cell = try views.checked(items, step(&trace, 1, index))
     return stats.widthAfter(cell, step(&trace, 2, 0))
 }

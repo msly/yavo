@@ -6,6 +6,9 @@
 /* Strict C17 hides POSIX declarations; the runtime is the first header of every generated
  * file, so request them here (signals and alternate stacks are used for P-STACK). */
 #if !defined(_WIN32)
+#if defined(__linux__) && !defined(_GNU_SOURCE)
+#define _GNU_SOURCE 1 /* O_PATH for search-only project directories. */
+#endif
 #ifndef _DEFAULT_SOURCE
 #define _DEFAULT_SOURCE 1
 #endif
@@ -28,6 +31,7 @@
 #ifdef _WIN32
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
+#include <winternl.h>
 #include <wchar.h>
 #else
 #include <errno.h>
@@ -1668,46 +1672,74 @@ static bool yv_project_source_path(yv_str path) {
 }
 
 #ifdef _WIN32
-/* Hold each verified directory open without delete sharing until the leaf
- * has been opened. This prevents renaming/replacing a verified prefix between
- * the check and CreateFileW. Reparse points themselves are never followed. */
-static size_t yv_project_lock_dirs(wchar_t *path, HANDLE *held, int64_t *error) {
-    size_t count = 0;
-    for (wchar_t *p = path + 2; *p; ++p) {
-        if (*p != L'/') continue;
-        *p = 0;
-        HANDLE h = CreateFileW(path, FILE_READ_ATTRIBUTES, FILE_SHARE_READ | FILE_SHARE_WRITE,
-                               NULL, OPEN_EXISTING,
-                               FILE_FLAG_BACKUP_SEMANTICS | FILE_FLAG_OPEN_REPARSE_POINT, NULL);
-        *p = L'/';
-        if (h == INVALID_HANDLE_VALUE) { *error = GetLastError(); break; }
-        held[count++] = h;
-        BY_HANDLE_FILE_INFORMATION info;
-        if (!GetFileInformationByHandle(h, &info)) { *error = GetLastError(); break; }
-        if (!(info.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) ||
-            (info.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT)) {
-            *error = ERROR_ACCESS_DENIED;
-            break;
+/* Open one component at a time relative to the verified directory handle.
+ * Attribute-only opens do not establish the sharing protection we need;
+ * never look up a checked prefix again by path. */
+typedef NTSTATUS (NTAPI *yv_nt_create_file)(PHANDLE, ACCESS_MASK, POBJECT_ATTRIBUTES,
+    PIO_STATUS_BLOCK, PLARGE_INTEGER, ULONG, ULONG, ULONG, ULONG, PVOID, ULONG);
+typedef ULONG (NTAPI *yv_nt_to_dos_error)(NTSTATUS);
+
+static HANDLE yv_project_open_windows(wchar_t *path, int64_t *error) {
+    HMODULE nt = GetModuleHandleW(L"ntdll.dll");
+    yv_nt_create_file create = nt ? (yv_nt_create_file)GetProcAddress(nt, "NtCreateFile") : NULL;
+    yv_nt_to_dos_error convert = nt ? (yv_nt_to_dos_error)GetProcAddress(nt, "RtlNtStatusToDosError") : NULL;
+    if (!create || !convert) { *error = ERROR_CALL_NOT_IMPLEMENTED; return INVALID_HANDLE_VALUE; }
+    HANDLE dir = CreateFileW(L".", FILE_TRAVERSE | FILE_READ_ATTRIBUTES | SYNCHRONIZE,
+                             FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, NULL,
+                             OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS, NULL);
+    if (dir == INVALID_HANDLE_VALUE) { *error = GetLastError(); return INVALID_HANDLE_VALUE; }
+    wchar_t *part = path + 2;
+    for (;;) {
+        wchar_t *slash = wcschr(part, L'/');
+        size_t bytes = (slash ? (size_t)(slash - part) : wcslen(part)) * sizeof *part;
+        if (bytes > UINT16_MAX) {
+            *error = ERROR_FILENAME_EXCED_RANGE;
+            CloseHandle(dir);
+            return INVALID_HANDLE_VALUE;
         }
+        UNICODE_STRING name = {(USHORT)bytes, (USHORT)bytes, part};
+        OBJECT_ATTRIBUTES attr = {.Length = sizeof attr, .RootDirectory = dir, .ObjectName = &name,
+                                  .Attributes = OBJ_CASE_INSENSITIVE | OBJ_DONT_REPARSE};
+        IO_STATUS_BLOCK io;
+        HANDLE next;
+        ACCESS_MASK access = slash ? FILE_TRAVERSE | FILE_READ_ATTRIBUTES | SYNCHRONIZE : GENERIC_READ;
+        ULONG options = FILE_OPEN_REPARSE_POINT | FILE_SYNCHRONOUS_IO_NONALERT |
+                        (slash ? FILE_DIRECTORY_FILE : FILE_NON_DIRECTORY_FILE);
+        NTSTATUS status = create(&next, access, &attr, &io, NULL, 0, FILE_SHARE_READ,
+                                 FILE_OPEN, options, NULL, 0);
+        CloseHandle(dir);
+        if (status < 0) { *error = convert(status); return INVALID_HANDLE_VALUE; }
+        BY_HANDLE_FILE_INFORMATION info;
+        if (!GetFileInformationByHandle(next, &info)) *error = GetLastError();
+        else if (info.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT) *error = ERROR_ACCESS_DENIED;
+        if (*error) { CloseHandle(next); return INVALID_HANDLE_VALUE; }
+        if (!slash) return next;
+        dir = next;
+        part = slash + 1;
     }
-    return count;
 }
 #else
 /* Descend from a cwd descriptor. Never resolve a previously checked prefix
  * again by name, and apply the same no-follow rule to the leaf. */
 static int yv_project_open(char *path, int flags) {
-    int dir;
-    do dir = open(".", O_RDONLY | O_DIRECTORY | O_CLOEXEC); while (dir < 0 && errno == EINTR);
-    if (dir < 0) return -1;
+#if defined(O_SEARCH)
+    const int search = O_SEARCH;
+#elif defined(O_PATH)
+    const int search = O_PATH;
+#else
+    const int search = O_RDONLY;
+#endif
+    const int directory_flags = search | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC;
+    int dir = AT_FDCWD;
     char *part = path + 2;
     for (;;) {
         char *slash = strchr(part, '/');
         if (slash) *slash = 0;
         int next;
-        do next = openat(dir, part, slash ? (O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC) : flags);
+        do next = openat(dir, part, slash ? directory_flags : flags);
         while (next < 0 && errno == EINTR);
         int error = errno;
-        (void)close(dir);
+        if (dir != AT_FDCWD) (void)close(dir);
         if (next < 0) { errno = error; return -1; }
         if (!slash) return next;
         dir = next;
@@ -1726,24 +1758,13 @@ static int yv_regular_open_mode(yv_str path, int64_t offset, yv_input_handle *ou
     wchar_t *w = yv_wide(p);
     free(p);
     if (w == NULL) return 3;
-    HANDLE *held = NULL;
-    size_t count = 0, capacity = 0;
-    if (project) {
-        for (const wchar_t *q = w + 2; *q; q++) if (*q == L'/') capacity++;
-        if (capacity) {
-            held = (HANDLE *)calloc(capacity, sizeof *held);
-            if (!held) yv_panic("P-OOM", "out of memory", line, col);
-            count = yv_project_lock_dirs(w, held, &err);
-        }
-    }
-    HANDLE h = INVALID_HANDLE_VALUE;
-    if (!err) {
+    HANDLE h;
+    if (project) h = yv_project_open_windows(w, &err);
+    else {
         h = CreateFileW(w, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING,
                         FILE_FLAG_OPEN_REPARSE_POINT, NULL);
         if (h == INVALID_HANDLE_VALUE) err = GetLastError();
     }
-    while (count) CloseHandle(held[--count]);
-    free(held);
     DWORD open_error = (DWORD)err;
     free(w);
     if (h == INVALID_HANDLE_VALUE) {

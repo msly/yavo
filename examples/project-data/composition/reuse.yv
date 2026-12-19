@@ -1,0 +1,20 @@
+use std/csv
+use lib/views
+use lib/stats
+
+fn checkedStrings(cells: []String) -> []String ! CsvError of cells {
+    return try views.checked(cells, 0)
+}
+
+fn exercise(cells: []String) -> int ! CsvError {
+    let fromCall = stats.width(try checkedStrings(cells))
+    let pending = checkedStrings(cells)
+    let fromLocal = stats.width(try pending)
+    return fromCall + fromLocal
+}
+
+fn main() {
+    let cells: Vec[String] = ["snow".toString()]
+    let width = exercise(cells) catch _ { panic("unexpected cell error") }
+    assert(width == 2)
+}

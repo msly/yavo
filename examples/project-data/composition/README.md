@@ -28,3 +28,11 @@ The script is an explicit regression entry, not an addition to the frozen
 Full corpus. It invokes the real front end (plain and JSON), C emission and Zig
 build for every case, then executes each successful binary. Negative cases must
 create no requested output.
+
+For the review of the inline projection, run the same harness with
+`--review-baseline` against the compiler at `a95ec3c`: it expects the
+explicit nominal type argument to reproduce E0001, unlike the corrected
+compiler. The new coverage compares inferred, local explicit, and imported
+qualified cell types; it checks a stored Result and a non-generic producer,
+and requires E0102/E0303 directly through the nested `first(try ...)` call.
+The order fixtures emit distinct markers for success (9) and error (10).

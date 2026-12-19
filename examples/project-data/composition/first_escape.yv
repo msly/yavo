@@ -1,0 +1,10 @@
+use std/csv
+use lib/views
+use lib/stats
+
+fn bad() -> &String ! CsvError of static {
+    let cells: Vec[String] = ["snow".toString()]
+    return views.first(try views.checked(cells, 0))
+}
+
+fn main() {}

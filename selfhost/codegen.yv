@@ -2406,8 +2406,10 @@ fn sliceElementHint(g: Generator, p: Program, ts: Vec[Token], reg: Registry, id:
     if explicit {
         let syn = p.typeApplications[p.expressions[e.left].annotation.applicationStart]
         if syn.kind == .Named && syn.applicationCount == 0 && ts[syn.name + 1].text != "." {
-            return currentTypeParameter(g, p, ts, reg, syn.name)
+            let parameter = currentTypeParameter(g, p, ts, reg, syn.name)
+            if parameter.kind != .Unknown { return parameter }
         }
+        if projectOk && syn.kind == .Named { return types.existingNominalType(reg, ts, syn) }
         if types.isInteger(syn.kind) || types.isFloat(syn.kind) || syn.kind == .Bool || syn.kind == .Str || syn.kind == .String {
             return types.primitive(syn.kind)
         }
