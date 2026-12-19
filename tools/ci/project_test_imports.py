@@ -4,6 +4,7 @@ import argparse
 import json
 from pathlib import Path
 import os
+import stat
 import subprocess
 import tempfile
 
@@ -25,6 +26,9 @@ def exercise(compiler, root):
         destination.parent.mkdir(parents=True, exist_ok=True)
         destination.write_text(source, encoding="utf-8")
 
+    help_text = call(["test", "--help"], 0, "Imports may use project subdirectories.")
+    assert "No symlinks or subdirectory imports" not in help_text.stdout
+
     write("main_test.yv", "use lib/mathops\nfn main() { assert(mathops.double(21) == 42) }\n")
     write("space name.yv", "use helper\nfn main() { assert(helper.answer() == 42) }\n")
     write("helper.yv", "pub fn answer() -> int { return 42 }\n")
@@ -44,6 +48,25 @@ def exercise(compiler, root):
         call(["test", "--", path], 2, "expected a local .yv basename")
     call(["__test-build", "./lib/deep/ignored_test.yv", "-o", "unused"], 2,
          "invalid test build arguments")
+    if os.name != "nt" and os.geteuid() != 0:
+        # Explicit selection needs search permission, not enumeration. Check
+        # each case independently to pinpoint the first newly denied access.
+        for directory in (root, root / "lib", root / "lib/deep"):
+            mode = directory.stat().st_mode & 0o777
+            directory.chmod(0o111)
+            try:
+                try:
+                    os.listdir(directory)
+                except PermissionError:
+                    pass
+                else:
+                    raise AssertionError("search-only fixture is still listable")
+                call(["test", "--json", "--", "./main_test.yv"], 0)
+            finally:
+                directory.chmod(mode)
+    elif os.name != "nt":
+        log.append({"skipped": "search-only directories require an unprivileged user"})
+
     write("broken.yv", "use lib/mathops\nfn main() { assert(mathops.double(21) == 42) }\n")
     write("lib/mathops.yv", "use lib/deep/missing\npub fn double(n: int) -> int { return n }\n")
     call(["check", "broken.yv"], 1, "lib/mathops.yv:1:14: E0010")
@@ -67,6 +90,26 @@ def exercise(compiler, root):
         call(["test", "--", "broken.yv"], 1, "lib/mathops.yv:1:14: E0010")
         (root / "linked.yv").symlink_to(root / "main_test.yv")
         call(["test", "--", "linked.yv"], 2, "expected regular test file")
+    else:
+        # A local NTFS junction (different from a symbolic link) can be made
+        # as an ordinary user; fail rather than silently skipping the control.
+        write("junction-target/scale.yv", "pub fn times(n: int) -> int { return n + n }\n")
+        (root / "lib/deep").rename(root / "real-deep")
+        junction = root / "lib/deep"
+        try:
+            create = subprocess.run([os.environ.get("ComSpec", "cmd.exe"), "/d", "/c",
+                                     "mklink", "/J", r"lib\deep", str(root / "junction-target")],
+                                    cwd=root, capture_output=True, text=True, timeout=30)
+            assert create.returncode == 0, (create.stdout, create.stderr)
+            assert junction.lstat().st_reparse_tag == stat.IO_REPARSE_TAG_MOUNT_POINT
+            call(["check", "broken.yv"], 0)
+            attempt = call(["test", "--json", "--", "broken.yv"], 1, "E0010")
+            row = json.loads(attempt.stdout.splitlines()[0])
+            assert row["status"] == "compile_fail" and ":1:14: E0010" in row["stderr"], row
+        finally:
+            if junction.exists():
+                os.rmdir(junction)
+            (root / "real-deep").rename(junction)
     return log
 
 
@@ -79,7 +122,11 @@ def main():
         records = exercise(args.compiler.resolve(), Path(directory))
     if args.receipt:
         args.receipt.write_text(json.dumps(records, indent=2) + "\n", encoding="utf-8")
-    print(f"{len(records)} project test checks passed")
+    passed = sum("exit" in row for row in records)
+    print(f"{passed} project test checks passed")
+    for row in records:
+        if "skipped" in row:
+            print(f"SKIP: {row['skipped']}")
 
 
 if __name__ == "__main__":

@@ -13,7 +13,9 @@ HERE = Path(__file__).resolve().parent
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("compiler", type=Path)
-    cli.add_argument("--baseline", action="store_true")
+    history = cli.add_mutually_exclusive_group()
+    history.add_argument("--baseline", action="store_true")
+    history.add_argument("--review-baseline", action="store_true")
     cli.add_argument("--receipt", type=Path)
     args = cli.parse_args()
     yavo = args.compiler.resolve()
@@ -58,7 +60,13 @@ def main():
 
     try:
         with tempfile.TemporaryDirectory(prefix="yavo-composition-") as tmp:
-            for source in ["staged", "explicit", "order_staged", "inline", "order_inline"]:
+            for source in ["staged", "explicit", "order_staged", "inline", "order_inline", "nominal", "reuse"]:
+                if (args.baseline or args.review_baseline) and source == "nominal":
+                    diagnostic(source + ".yv", "E0001", "cannot infer every type argument",
+                               9, 26)
+                    continue
+                if args.baseline and source == "reuse":
+                    continue  # Reuse projection did not exist in that historical compiler.
                 if args.baseline and source in {"inline", "order_inline"}:
                     diagnostic(source + ".yv", "E0001", "cannot infer every type argument",
                                5 if source == "inline" else 17, 18)
@@ -73,8 +81,11 @@ def main():
                 run([yavo, "emit-c", source + ".yv", "-o", str(output) + ".c"], 0)
                 run([yavo, "build", source + ".yv", "-o", output], 0)
                 executed = run([output], 0)
-                assert executed.stdout == ("9\n9\n" if source.startswith("order") else ""), executed.stdout
+                assert executed.stdout == ("9\n10\n" if source.startswith("order") else ""), executed.stdout
                 assert executed.stderr == "", executed.stderr
+        if not args.baseline:
+            diagnostic("first_mutation.yv", "E0102", "a live reference or view", 7, 11)
+            diagnostic("first_escape.yv", "E0303", "points into a local", 6, 18)
         diagnostic("mutation.yv", "E0102", "a live reference or view", 7, 11)
         diagnostic("escape.yv", "E0303", "points into a local", 6, 12)
         diagnostic("priority_staged.yv", "E0010", "unknown local 'missing'", 5, 41)
