@@ -38,3 +38,8 @@ yavo build table_test.yv -o project-table-test
 The adjacent compile-failure fixture is not a `*_test.yv` program.
 `yavo check reject_live_row.yv` must fail with E0102: the next read would
 invalidate the live field view.
+
+The lookup uses an owning String row through a borrowed, fallible generic
+window and returns without copying it. [Composition regressions](composition/README.md)
+compare inline `try`, a temporary and explicit type arguments using that same
+user library, and check loan and error diagnostics.

@@ -1,0 +1,12 @@
+use std/csv
+use lib/views
+use lib/stats
+
+fn bad() -> int ! CsvError {
+    var cells: Vec[String] = ["雪".toString()]
+    let cell = try views.checked(cells, 0)
+    cells.push("new".toString())
+    return stats.width(cell)
+}
+
+fn main() {}

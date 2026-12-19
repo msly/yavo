@@ -1,0 +1,10 @@
+use std/csv
+use lib/views
+use lib/stats
+
+fn bad(items: []String) -> int ! CsvError {
+    let cell = try views.checked(items, missing)
+    return stats.width(cell)
+}
+
+fn main() {}

@@ -1,5 +1,6 @@
 use std/csv
 use lib/internal/shape
+use lib/views
 
 struct Table {
     reader: CsvReader
@@ -43,6 +44,7 @@ pub fn contains(path: str, name: str, value: str) -> bool ! CsvError {
     let index = try column(&table, name)
     loop {
         if !try next(&table) { return false }
-        if table.reader.parser.fields[index] == value { return true }
+        let cell = views.first(try views.checked(table.reader.parser.fields, index))
+        if *cell == value { return true }
     }
 }
