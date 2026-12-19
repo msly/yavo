@@ -3554,32 +3554,94 @@ fn instanceResult(reg: Registry, decl: int) -> Type {
     return reg.fnInstances[index].result
 }
 
+enum NamedCallKind {
+    Value
+    BuiltinEnum
+    UnsupportedEnum
+    TypeMethod
+    Enum
+    IntegerWrap
+    Module
+}
+
+struct NamedCallTarget {
+    kind: NamedCallKind
+    function: int = -1
+    declaration: int = -1
+    module: int = -1
+    builtin: BasicType
+    namespace: bool = false
+    qualified: bool = false
+}
+
+// One authority for named-call precedence, shared by invocation and receiver
+// selection. This chooses declarations without preparing an instance or
+// evaluating arguments. Type lookup still has its ordinary diagnostics; this
+// is not a speculative, diagnostic-free type query.
+fn namedCallTarget(g: Generator, p: Program, ts: Vec[Token], reg: Registry,
+    e: Expression) -> NamedCallTarget {
+    let receiver = p.expressions[e.left]
+    let builtin = builtinReceiverType(g, p, ts, reg, receiver)
+    if builtin.kind == .Ordering {
+        return NamedCallTarget{kind: .BuiltinEnum, builtin: .Ordering}
+    }
+    if builtin.kind == .StdError { return NamedCallTarget{kind: .UnsupportedEnum, builtin: .Unknown} }
+    var target = NamedCallTarget{kind: .Value, builtin: .Unknown}
+    if receiver.kind == .Name && localIndex(g, ts, receiver.token) < 0 {
+        target.namespace = true
+        let declared = types.lookup(reg, ts, receiver.token)
+        if declared >= 0 {
+            let method = methodIn(p, ts, reg.entries[declared].source, e.token)
+            if method >= 0 {
+                return NamedCallTarget{kind: .TypeMethod, function: method, declaration: declared, builtin: .Unknown}
+            }
+            if reg.entries[declared].kind == .Enum {
+                return NamedCallTarget{kind: .Enum, declaration: declared, builtin: .Unknown}
+            }
+        }
+        let wrap = types.integerKind(ts[receiver.token].text)
+        if ts[e.token].text == "wrap" && wrap != .Unknown {
+            return NamedCallTarget{kind: .IntegerWrap, builtin: wrap}
+        }
+    }
+    if receiver.kind == .Field && moduleOf(g, reg, ts, p.expressions[receiver.left]) >= 0 {
+        target.namespace = true
+        let declared = types.qualifiedType(reg, ts, p.expressions[receiver.left].token, receiver.token)
+        let method = methodIn(p, ts, reg.entries[declared].source, e.token)
+        if method >= 0 {
+            return NamedCallTarget{kind: .TypeMethod, function: method, declaration: declared, builtin: .Unknown, qualified: true}
+        }
+        if reg.entries[declared].kind == .Enum {
+            return NamedCallTarget{kind: .Enum, declaration: declared, builtin: .Unknown, qualified: true}
+        }
+    }
+    let module = moduleOf(g, reg, ts, receiver)
+    if module >= 0 {
+        return NamedCallTarget{kind: .Module, module: module, function: functionIn(p, ts, module, e.token), builtin: .Unknown}
+    }
+    return target
+}
+
 // The result type of a user method call or enum construction, without checking it.
 fn methodResultType(g: Generator, p: Program, ts: Vec[Token], reg: inout Registry, e: Expression, depth: int) -> Type {
-    let receiver = p.expressions[e.left]
-    if receiver.kind == .Name && localIndex(g, ts, receiver.token) < 0 {
-        let module = moduleOf(g, reg, ts, receiver)
-        if module >= 0 {
-            let function = functionIn(p, ts, module, e.token)
-            if function >= 0 && p.functions[function].public {
-                let concrete = prepareFunction(g, p, ts, &reg, e, function)
-                return reg.fnInstances[concrete].result
-            }
-            return types.primitive(.Unknown)
-        }
-        let declared = types.lookup(reg, ts, receiver.token)
-        if declared < 0 { return types.primitive(.Unknown) }
-        let method = methodIn(p, ts, reg.entries[declared].source, e.token)
-        if method >= 0 { return instanceResult(reg, method) }
-        if reg.entries[declared].kind == .Enum && !reg.entries[declared].template {
-            return Type{kind: .Named, decl: declared, elementKind: .Unknown}
+    let target = namedCallTarget(g, p, ts, reg, e)
+    if target.kind == .TypeMethod { return instanceResult(reg, target.function) }
+    if target.kind == .Enum {
+        if !target.qualified && !reg.entries[target.declaration].template {
+            return Type{kind: .Named, decl: target.declaration, elementKind: .Unknown}
         }
         return types.primitive(.Unknown)
     }
-    if receiver.kind == .Field && moduleOf(g, reg, ts, p.expressions[receiver.left]) >= 0 {
-        let declared = types.qualifiedType(reg, ts, p.expressions[receiver.left].token, receiver.token)
-        let method = methodIn(p, ts, reg.entries[declared].source, e.token)
-        if method >= 0 { return instanceResult(reg, method) }
+    if target.kind == .Module {
+        if target.function >= 0 && p.functions[target.function].public {
+            let concrete = prepareFunction(g, p, ts, &reg, e, target.function)
+            return reg.fnInstances[concrete].result
+        }
+        return types.primitive(.Unknown)
+    }
+    // Result knowledge remains conservative. An unknown result must not
+    // trigger a second target selection with different namespace precedence.
+    if target.kind != .Value || target.namespace {
         return types.primitive(.Unknown)
     }
     let baseRaw = receiverType(g, p, ts, &reg, e.left, depth + 1)
@@ -3803,42 +3865,22 @@ fn comparisonReceiver(g: inout Generator, p: Program, ts: Vec[Token], reg: inout
 fn methodValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, e: Expression) -> Value {
     let name = ts[e.token].text.clone()
     let receiver = p.expressions[e.left]
-    let builtinReceiver = builtinReceiverType(g, p, ts, reg, receiver)
-    if builtinReceiver.kind == .Ordering { return enumValue(&g, p, &reg, ts, e, builtinReceiver) }
-    if builtinReceiverType(g, p, ts, reg, receiver).kind == .StdError {
+    let namedTarget = namedCallTarget(g, p, ts, reg, e)
+    if namedTarget.kind == .BuiltinEnum { return enumValue(&g, p, &reg, ts, e, types.primitive(namedTarget.builtin)) }
+    if namedTarget.kind == .UnsupportedEnum {
         lexer.fail(ts, e.token, "U0001", "qualified enum payload construction is outside the stage0 subset")
     }
-    if receiver.kind == .Name && localIndex(g, ts, receiver.token) < 0 {
-        let declared = types.lookup(reg, ts, receiver.token)
-        if declared >= 0 {
-            let method = methodIn(p, ts, reg.entries[declared].source, e.token)
-            if method >= 0 {
-                if p.functions[method].hasSelf {
-                    lexer.fail(ts, e.token, "E0001", support.join3("'", name, "' is a method: call it on a value"))
-                }
-                return userCall(&g, p, ts, &reg, e, method, -1)
-            }
+    if namedTarget.kind == .TypeMethod {
+        if p.functions[namedTarget.function].hasSelf {
+            lexer.fail(ts, e.token, "E0001", support.join3("'", name, "' is a method: call it on a value"))
         }
-        if declared >= 0 && reg.entries[declared].kind == .Enum {
-            return enumValue(&g, p, &reg, ts, e, Type{kind: .Named, decl: declared, elementKind: .Unknown})
-        }
-        let wrapTarget = types.integerKind(ts[receiver.token].text)
-        if name == "wrap" && wrapTarget != .Unknown {
-            return wrapConversion(&g, p, ts, &reg, e, wrapTarget)
-        }
+        return userCall(&g, p, ts, &reg, e, namedTarget.function, -1)
     }
-    if receiver.kind == .Field && moduleOf(g, reg, ts, p.expressions[receiver.left]) >= 0 {
-        let declared = types.qualifiedType(reg, ts, p.expressions[receiver.left].token, receiver.token)
-        let method = methodIn(p, ts, reg.entries[declared].source, e.token)
-        if method >= 0 {
-            if p.functions[method].hasSelf {
-                lexer.fail(ts, e.token, "E0001", support.join3("'", name, "' is a method: call it on a value"))
-            }
-            return userCall(&g, p, ts, &reg, e, method, -1)
-        }
-        if reg.entries[declared].kind == .Enum {
-            return enumValue(&g, p, &reg, ts, e, Type{kind: .Named, decl: declared, elementKind: .Unknown})
-        }
+    if namedTarget.kind == .Enum {
+        return enumValue(&g, p, &reg, ts, e, Type{kind: .Named, decl: namedTarget.declaration, elementKind: .Unknown})
+    }
+    if namedTarget.kind == .IntegerWrap {
+        return wrapConversion(&g, p, ts, &reg, e, namedTarget.builtin)
     }
     if e.nameCount > 0 { lexer.fail(ts, e.token, "U0001", "named arguments outside enum construction are outside this subset") }
     if receiver.kind == .HeapType { return heapConstructor(&g, p, ts, &reg, e) }
@@ -3863,9 +3905,8 @@ fn methodValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regist
         }
         if reg.entries[receiverTy.decl].sendError { lexer.fail(ts, e.token, "E0010", "SendError has no methods") }
     }
-    let userModule = moduleOf(g, reg, ts, receiver)
-    if userModule >= 0 {
-        let index = functionIn(p, ts, userModule, e.token)
+    if namedTarget.kind == .Module {
+        let index = namedTarget.function
         // A mixed standard module falls back to its original builtin API.
         // A same-named project module never receives those builtins.
         if index < 0 && standardModule(g, p, ts, receiver) == 6 {

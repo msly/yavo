@@ -1,0 +1,15 @@
+use maker
+use headers
+
+struct Local {
+    fn borrow(self, xs: []int) -> []int of xs {
+        println("local")
+        return xs
+    }
+}
+
+fn main() {
+    let maker = Local{}
+    let seq = [1,2,3]
+    println(maker.borrow(seq).len())
+}
