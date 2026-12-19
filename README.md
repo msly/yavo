@@ -1,6 +1,8 @@
 # Yavo — Agent-first systems language
 
-Yavo is a systems-language prototype for coding agents: ownership and deterministic destruction without a tracing GC, a compiler written in Yavo, a C17 backend, and a pinned Zig toolchain. The practical application scope is native command-line tools. Full v1 acceptance and lower agent delivery cost than Rust remain separate, unproven goals.
+Yavo is a native systems-language prototype whose primary users are coding agents. Its design goal combines Go's simple, consistent engineering experience, Rust's ownership and resource safety, and Zig's cost control and cross-platform development. The current implementation has ownership and deterministic destruction without a tracing GC, a compiler written in Yavo, a C17 backend, and a pinned Zig toolchain; these foundations do not establish that the full design goal has been met.
+
+The [design goals and evolution principles](docs/design-goals.md) define the current direction and acceptance criteria. Token savings are not a language goal. Command-line tools are an initial validation vehicle; the intended scope also includes native applications, services and embeddable libraries. The next priority is composability across ownership, generics, modules, errors and resource lifetimes, with real programs and measured costs guiding further development.
 
 ## D1–D52 development milestone
 

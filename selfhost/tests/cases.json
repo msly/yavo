@@ -17391,6 +17391,148 @@
       "source_sha256": "a2542c023b884d4f256df3fdddbf6d9c3bd906e8894e72f3bd2041672d9beb34",
       "diagnostic": "E0102",
       "reference_diagnostic": "E0102"
+    },
+    {
+      "id": "composition01_enum_value",
+      "kind": "run",
+      "stdout": "7\n2\n",
+      "file": "modules/composition01/enum_value.yv"
+    },
+    {
+      "id": "composition01_local_shadow",
+      "kind": "run",
+      "stdout": "local\n3\n",
+      "file": "modules/composition01/local_shadow.yv"
+    },
+    {
+      "id": "composition01_module_fallback",
+      "kind": "run",
+      "stdout": "module\n3\n",
+      "file": "modules/composition01/module_fallback.yv"
+    },
+    {
+      "id": "composition01_owned_borrow",
+      "kind": "run",
+      "stdout": "words\n2\nwords\none\ntwo\n",
+      "file": "modules/composition01/owned_borrow.yv"
+    },
+    {
+      "id": "composition01_owned_bound",
+      "kind": "run",
+      "stdout": "make\n5\ndrop owned\nmake\ndrop owned\n5\nmake\ndrop owned\nerror\n",
+      "file": "modules/composition01/owned_bound.yv"
+    },
+    {
+      "id": "composition01_owned_chain",
+      "kind": "run",
+      "stdout": "make\ndrop owned\n5\nmake\ndrop owned\n5\nmake\ndrop owned\nerror\n",
+      "file": "modules/composition01/owned_chain.yv"
+    },
+    {
+      "id": "composition01_qualified_type",
+      "kind": "run",
+      "stdout": "static\n3\n",
+      "file": "modules/composition01/qualified_type.yv"
+    },
+    {
+      "id": "composition01_static_bound",
+      "kind": "run",
+      "stdout": "static\n3\n",
+      "file": "modules/composition01/static_bound.yv"
+    },
+    {
+      "id": "composition01_static_chain",
+      "kind": "run",
+      "stdout": "static\n3\n",
+      "file": "modules/composition01/static_chain.yv"
+    },
+    {
+      "id": "composition01_reject_enum_variant",
+      "kind": "reject",
+      "diagnostic": "E0010",
+      "diagnostic_at": [
+        5,
+        20
+      ],
+      "message": "unknown enum case",
+      "file": "modules/composition01/reject_enum_variant.yv"
+    },
+    {
+      "id": "composition01_reject_has_self",
+      "kind": "reject",
+      "diagnostic": "E0001",
+      "diagnostic_at": [
+        5,
+        19
+      ],
+      "message": "'needSelf' is a method: call it on a value",
+      "file": "modules/composition01/reject_has_self.yv"
+    },
+    {
+      "id": "composition01_reject_live_view",
+      "kind": "reject",
+      "diagnostic": "E0102",
+      "diagnostic_at": [
+        7,
+        9
+      ],
+      "message": "a live reference or view still has access to this value",
+      "file": "modules/composition01/reject_live_view.yv"
+    },
+    {
+      "id": "composition01_reject_missing_export",
+      "kind": "reject",
+      "diagnostic": "E0010",
+      "diagnostic_at": [
+        6,
+        19
+      ],
+      "message": "module 'maker' has no exported function 'absent'",
+      "file": "modules/composition01/reject_missing_export.yv"
+    },
+    {
+      "id": "composition01_reject_private_export",
+      "kind": "reject",
+      "diagnostic": "E0010",
+      "diagnostic_at": [
+        6,
+        19
+      ],
+      "message": "module 'maker' has no exported function 'hidden'",
+      "file": "modules/composition01/reject_private_export.yv"
+    },
+    {
+      "id": "composition01_reject_wrong_source",
+      "kind": "reject",
+      "diagnostic": "E0303",
+      "diagnostic_at": [
+        5,
+        18
+      ],
+      "message": "the returned value points into a parameter that of does not list",
+      "file": "modules/composition01/reject_wrong_source.yv"
+    },
+    {
+      "id": "composition01_reject_owned_live_view",
+      "kind": "reject",
+      "diagnostic": "E0102",
+      "diagnostic_at": [
+        7,
+        11
+      ],
+      "message": "a live reference or view still has access to this value",
+      "file": "modules/composition01/reject_owned_live_view.yv"
+    },
+    {
+      "id": "composition01_reject_inner_argument",
+      "kind": "reject",
+      "diagnostic": "E0010",
+      "diagnostic_at": [
+        5,
+        26
+      ],
+      "message": "unknown function 'missing'",
+      "file": "modules/composition01/reject_inner_argument.yv"
     }
   ],
   "promotions": [

@@ -1,0 +1,23 @@
+pub struct maker {
+    fn borrow(xs: []int) -> []int of xs {
+        println("static")
+        return xs
+    }
+    fn words(xs: []String) -> []String of xs {
+        println("words")
+        return xs
+    }
+    fn make() -> Resource {
+        println("make")
+        return Resource{text: "owned".toString()}
+    }
+    fn needSelf(self) -> int { return 7 }
+}
+
+pub struct Resource: Drop {
+    text: String
+    fn size(self) -> int { return self.text.len() }
+    fn drop(inout self) { println("drop ${self.text}") }
+}
+
+pub enum choice { Present(value: int) }

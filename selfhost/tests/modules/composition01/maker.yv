@@ -1,0 +1,10 @@
+// These exports must lose to matching static methods on the imported type.
+pub fn borrow[T,U](xs: []T) -> []T of xs { return xs }
+pub fn words[T,U](xs: []T) -> []T of xs { return xs }
+pub fn make[T]() -> int { return 99 }
+pub fn fallback(xs: []int) -> []int of xs {
+    println("module")
+    return xs
+}
+pub fn needSelf() -> String { return "module".toString() }
+fn hidden(xs: []int) -> []int of xs { return xs }

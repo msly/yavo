@@ -1,0 +1,27 @@
+use maker
+use headers
+use std/fs
+
+fn early() -> int {
+    let value = maker.make()
+    return value.size()
+}
+
+fn failing() -> int ! fs.Error {
+    let value = maker.make()
+    let _ = try fs.readText("bad\0path")
+    return value.size()
+}
+
+fn main() {
+    {
+        let value = maker.make()
+        let size = value.size()
+        println(size)
+    }
+    println(early())
+    let _ = failing() catch _ {
+        println("error")
+        return
+    }
+}
