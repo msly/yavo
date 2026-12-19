@@ -4936,6 +4936,7 @@ fn standardCallOp(module: int, name: str) -> int {
     if module == 2 && name == "pathKind" { return 27 }
     if module == 2 && name == "dirPage" { return 28 }
     if module == 2 && name == "readTextChunk" { return 29 }
+    if module == 2 && name == "readProjectTextChunk" { return 43 }
     if module == 8 {
         if name == "listen" { return 31 }
         if name == "port" { return 32 }
@@ -4959,7 +4960,7 @@ fn standardCallValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout 
     var arity = 1
     if op == 2 || op == 5 || op == 6 || op == 10 || op == 12 || op == 16 || op == 18 || op == 22 || op == 23 || op == 28 { arity = 2 }
     if op == 4 || op == 11 || op == 17 { arity = 0 }
-    if op == 9 || op == 29 { arity = 3 }
+    if op == 9 || op == 29 || op == 43 { arity = 3 }
     if op == 13 { arity = 7 }
     if op == 30 { arity = 9 }
     if op == 31 { arity = 0 }
@@ -5057,7 +5058,7 @@ fn standardCallValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout 
             if op == 36 && i == 1 { expected = types.unary(&reg, .Slice, types.primitive(.Byte)) }
         }
         if op == 13 && i == 6 { expected = types.primitive(.Int) }
-        if op == 24 || ((op == 22 || op == 23) && i == 1) || (op == 29 && i > 0) { expected = types.primitive(.Int) }
+        if op == 24 || ((op == 22 || op == 23) && i == 1) || ((op == 29 || op == 43) && i > 0) { expected = types.primitive(.Int) }
         let arg = emitRead(&g, p, ts, &reg, argId, expected)
         if expected.kind == .Str {
             if !stringLike(arg.ty) { require(reg, ts, argToken, arg.ty, expected) }
@@ -5101,6 +5102,7 @@ fn standardCallValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout 
     if op == 27 { function = "yv_fs_path_kind" }
     if op == 28 { function = "yv_fs_dir_page" }
     if op == 29 { function = "yv_fs_read_text_chunk" }
+    if op == 43 { function = "yv_fs_read_project_text_chunk" }
     if op == 30 { function = "yv_process_run_capture" }
     if op == 31 { function = "yv_tcp_listen" }
     if op == 32 { function = "yv_tcp_port" }

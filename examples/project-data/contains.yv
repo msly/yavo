@@ -1,0 +1,21 @@
+use std/os
+use lib/table
+
+fn run() -> int {
+    let args = os.args()
+    if args.len() != 4 {
+        eprintln("usage: project-contains FILE COLUMN VALUE")
+        return 2
+    }
+    let found = table.contains(args[1], args[2], args[3]) catch e {
+        eprintln("error: byte ${e.offset} ${e.code}")
+        return 3
+    }
+    if found { println("found") } else { println("not found") }
+    return 0
+}
+
+fn main() {
+    let status = run()
+    if status != 0 { os.exit(status) }
+}

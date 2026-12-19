@@ -1123,7 +1123,7 @@ fn standardSuccess(module: int, name: str) -> Type {
     if module == 2 && (name == "sameFile" || name == "isSymlink") { return primitive(.Bool) }
     if module == 2 && (name == "pathKind" || name == "openInput") { return primitive(.Int) }
     if module == 2 && name == "closeInput" { return primitive(.Unit) }
-    if module == 2 && name == "readTextChunk" { return primitive(.String) }
+    if module == 2 && (name == "readTextChunk" || name == "readProjectTextChunk") { return primitive(.String) }
     if module == 4 && name == "readLineInto" { return primitive(.Bool) }
     if module == 4 && (name == "writeAll" || name == "writeBytes") { return primitive(.Unit) }
     if module == 5 && name == "run" { return primitive(.Int) }
@@ -1157,7 +1157,7 @@ pub fn standardResult(reg: Registry, module: int, name: str) -> Type {
     if ok.kind == .Unknown { return primitive(.Unknown) }
     var error = standardError(module)
     if module == 3 { error = primitive(.Utf8Error) }
-    if module == 2 && (name == "readTextLimited" || name == "readBytesLimited" || name == "readTextChunk" ||
+    if module == 2 && (name == "readTextLimited" || name == "readBytesLimited" || name == "readTextChunk" || name == "readProjectTextChunk" ||
         name == "openInput" || name == "readInput" || name == "closeInput") { error = standardError(6) }
     if module == 4 && name == "readAllLimited" { error = standardError(7) }
     for index, item in reg.results {
@@ -1242,7 +1242,7 @@ fn collectStandardResults(p: Program, ts: Vec[Token], reg: inout Registry) {
                     let names = unary(&reg, .Vec, primitive(.String))
                     let _names = internResult(&reg, names, standardError(2))
                 }
-                if name == "readTextLimited" || name == "readTextChunk" {
+                if name == "readTextLimited" || name == "readTextChunk" || name == "readProjectTextChunk" {
                     reg.builtinErrors = reg.builtinErrors | (1 << 6)
                     let _text = internResult(&reg, primitive(.String), standardError(6))
                 }
