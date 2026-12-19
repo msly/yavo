@@ -17,6 +17,7 @@ if os.name == "posix":
 import selfhost_driver as driver
 import selfhost_fix_snapshot as snapshot
 import csv_support as support
+import producer_equivalence
 
 
 def require(ok, message):
@@ -504,10 +505,15 @@ def main():
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument("--candidate", type=Path)
     group.add_argument("--bootstrap-output", type=Path)
+    parser.add_argument("--coalesce-identical-producers", action="store_true",
+                        help="Core only: execute byte-identical bootstrap producers once")
     parser.add_argument("--output", type=Path, default=driver.ROOT / "compiler/target/ci/selfhost-fix")
     args = parser.parse_args()
+    if args.coalesce_identical_producers and args.candidate:
+        parser.error("--coalesce-identical-producers requires --bootstrap-output")
     bound = {}
-    receipt = {"schema": "yavo-selfhost-fix/1", "status": "running", "cases": [], "fixture_inputs": {}}
+    receipt = {"schema": "yavo-selfhost-fix/2" if args.coalesce_identical_producers else "yavo-selfhost-fix/1",
+               "status": "running", "cases": [], "fixture_inputs": {}}
 
     def save():
         driver.save(args.output / "receipt.json", receipt)
@@ -529,11 +535,16 @@ def main():
         else:
             producers, receipt["bootstrap"] = driver.bootstrap_drivers(args.bootstrap_output, bound)
         receipt["producers"] = {label: driver.bind(bound, binary) for label, binary in producers}
+        if args.coalesce_identical_producers:
+            driver.bind(bound, producer_equivalence.__file__)
+            producers = producer_equivalence.select(receipt, producers)
         if args.bootstrap_output:
             receipt["snapshot_fixture"] = driver.bind(bound, snapshot.FIXTURE)
             if os.name == "posix":
                 receipt["threaded_snapshot_fixture"] = driver.bind(bound, snapshot.THREAD_FIXTURE)
         for label, binary in producers:
+            if args.coalesce_identical_producers:
+                producer_equivalence.validate(receipt)
             active = {"producer": label, "case": "guarded-source-replacement", "phase": "snapshot"}
             if args.bootstrap_output:
                 with tempfile.TemporaryDirectory(prefix="yavo-fix-stamp-") as tmp:
@@ -549,6 +560,8 @@ def main():
                       args.output.resolve() / "resource-evidence" / label)
         active = {"phase": "recheck-inputs"}
         require(all(driver.digest(path) == value for path, value in bound.items()), "bound inputs changed during acceptance")
+        if args.coalesce_identical_producers:
+            producer_equivalence.validate(receipt)
         if args.bootstrap_output:
             receipt["snapshot_verification"] = snapshot.replay_snapshot_evidence(receipt)
         receipt["status"] = "preliminary_passed" if args.candidate else "passed"
