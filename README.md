@@ -4,6 +4,8 @@ Yavo is a native systems-language prototype whose primary users are coding agent
 
 The [design goals and evolution principles](docs/design-goals.md) define the current direction and acceptance criteria. Token savings are not a language goal. Command-line tools are an initial validation vehicle; the intended scope also includes native applications, services and embeddable libraries. The next priority is composability across ownership, generics, modules, errors and resource lifetimes, with real programs and measured costs guiding further development.
 
+The [daily-development roadmap](docs/daily-development-roadmap.md) records the current usable surface, reproduced project-workflow gaps and the next application-driven acceptance criteria.
+
 ## D1–D52 development milestone
 
 The [milestone guide](docs/m1-milestone.md) describes the source candidate,

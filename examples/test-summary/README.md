@@ -2,23 +2,23 @@
 
 A four-module Yavo command-line application that recounts archived test logs and
 checks their declared summaries. It is the first application in the SH-4 work;
-the current Rust stage0 compiles it. The complete input, output and error
-contract is [SPEC.md](SPEC.md).
+the original development and acceptance records remain below. The complete
+input, output and error contract is [SPEC.md](SPEC.md).
 
 ## Build and use
 
-From the repository root, with stage0 and the locked Zig toolchain installed:
+Prepare the native compiler and pinned Zig using the repository's
+[source build instructions](../../README.md#build-and-use). From the repository root:
 
 ```sh
-mkdir -p compiler/target/test-summary-app
-compiler/target/release/yavo build examples/test-summary/main.yv --release \
-  -o compiler/target/test-summary-app/yavo-test-summary
-compiler/target/test-summary-app/yavo-test-summary \
+build/seed/yavo build examples/test-summary/main.yv --release -o yavo-test-summary
+./yavo-test-summary \
   experiments/coldstart-2026-11-21-r4/evidence/yavo-verification.log \
   experiments/coldstart-2026-11-21-r4/evidence/rust-verification.log
 ```
 
-On Windows, use the corresponding `.exe` executable names. The CLI accepts
+An installed matching `yavo` can replace `build/seed/yavo`. On Windows, use the
+corresponding `.exe` names. Rust is not required for the current build. The CLI accepts
 `[--] LOG...`; use `--` before a filename that begins with `-`. `--help` prints
 the usage line. Paths remain in argument order, including repeated paths.
 

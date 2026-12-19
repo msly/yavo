@@ -8,13 +8,16 @@ independently authored SH-4 application. The [contract](SPEC.md),
 
 ## Build and use
 
-From the repository root with the locked toolchain installed:
+Prepare the native compiler and pinned Zig using the repository's
+[source build instructions](../../README.md#build-and-use). From the repository root:
 
 ```sh
-cargo build --manifest-path compiler/Cargo.toml --locked --release
-compiler/target/release/yavo build examples/dep-index/main.yv --release -o yavo-dep-index
+build/seed/yavo build examples/dep-index/main.yv --release -o yavo-dep-index
 ./yavo-dep-index core.dep app.dep
 ```
+
+An installed matching `yavo` can replace `build/seed/yavo`. On Windows use the
+corresponding `.exe` names. Rust is not required for the current build.
 
 An input file declares exactly one module and zero or more dependencies:
 
@@ -75,7 +78,7 @@ Batch 48 extends selfhost for the unchanged application. Application-owned
 values and caught errors return normally through `run` before `main` calls
 `os.exit`; parser and graph code do not terminate the process.
 
-## Acceptance
+## Current acceptance
 
 The independent oracle and **113 manual contract cases** were frozen before
 the application was validated. All manual expectations agree with the oracle.
@@ -85,17 +88,25 @@ names that a platform cannot represent are explicitly not applicable.
 ```sh
 python3 tools/ci/dep_support_test.py
 python3 tools/ci/dep_check.py --oracle-only
-python3 selfhost/bootstrap.py
+python3 selfhost/bootstrap.py --tier full
 python3 tools/ci/dep_check.py --bootstrap-output compiler/target/ci/selfhost --sanitizers required
 ```
 
 The last command requires Linux with an independent GCC sanitizer toolchain.
 Other platforms use `--sanitizers off`; a missing sanitizer compiler is never
-reported as a sanitizer pass. The bootstrap gate executes stage0 and actual
+reported as a sanitizer pass. Full builds the committed C seed with the pinned
+Zig and qualifies the selfhost stages; it does not require Rust. The independent
+application gate consumes the successful source-free bootstrap receipt.
+See [validation tiers](../../docs/validation-tiers.md) for the current daily and
+full commands.
+
+## Historical SH-4 acceptance
+
+The original bootstrap gate executed stage0 and actual
 final-stage2 Debug, Release and checked-exit artifacts: six per scenario.
-The independent native gate executes Debug, Release and checked-exit artifacts,
-performs an independent Release rebuild, binds input/artifact identities and
-checks cache cleanup. Linux ASan+UBSan additionally compiles both producers'
+The independent native gate executed Debug, Release and checked-exit artifacts,
+performed an independent Release rebuild, bound input/artifact identities and
+checked cache cleanup. Linux ASan+UBSan additionally compiled both producers'
 actual generated C after validating positive and negative controls.
 
 ### Local native observations, 2026-11-27

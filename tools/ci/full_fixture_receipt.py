@@ -150,6 +150,9 @@ def verify_fixture_inputs(inputs, cases):
     modules = bootstrap.fixture_modules(cases, "full-fixtures")
     require(inputs["fixture_modules"] == {str(p.relative_to(SELFHOST / "tests")): bootstrap.digest(p) for p in modules},
             "all imported fixture modules")
+    standard = bootstrap.standard_library_sources()
+    require(inputs.get("standard_library") == {str(p.relative_to(ROOT)): bootstrap.digest(p) for p in standard},
+            "canonical standard library and embedder")
 
 
 def verify(receipt, work, stages):

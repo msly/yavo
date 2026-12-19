@@ -258,6 +258,8 @@ def audit_zig_runtime(workflow):
 
 def audit(workflow, manual=None):
     jobs = workflow["jobs"]
+    require("  schedule:" in workflow["global"] and "cron: '17 20 * * 0'" in workflow["global"],
+            "independent weekly Full schedule missing")
     require({"seed", "native", "sanitizers"} <= jobs.keys(), "required CI jobs missing")
     require("rust-reference" not in jobs and "paired-performance" not in jobs,
             "historical Rust job returned to automatic CI")
@@ -285,6 +287,19 @@ def audit(workflow, manual=None):
             one(native, script("subset_core"), "--bootstrap-output")
             diagnostics = native[one(native, script("selfhost_diagnostics"))]["run"]
             require("--allow-core" in diagnostics, "Native Core diagnostics lost explicit Core qualification")
+            require("--core-baseline " + context["needs.plan.outputs.baseline"] in diagnostics,
+                    "Core diagnostics lost the event baseline")
+            for name in ("verify", "fix"):
+                command = native[one(native, script("selfhost_" + name))]["run"]
+                require("--coalesce-identical-producers" in command,
+                        "Core lost explicit identical-producer reuse: " + name)
+                root = "compiler/target/ci/selfhost-" + name + "/"
+                require(not artifact_contains(jobs["native"], root + "stage2/probe/empty-caches/global/o/object.o", context),
+                        "rebuildable Zig cache leaked into native artifacts: " + name)
+                for path in ("receipt.json", "stage2/probe/build/command.json", "stage2/probe/build/stdout.bin",
+                             "stage2/probe/program.c", "stage2/probe/program.exe"):
+                    require(artifact_contains(jobs["native"], root + path, context),
+                            "native CLI raw evidence lost: " + name + "/" + path)
             require(("--core-alongside-full" in diagnostics) == (tier == "full"),
                     "supplemental Core qualification escaped its Full-only scope")
             seed = enabled(jobs["seed"], context)
@@ -307,6 +322,10 @@ def audit(workflow, manual=None):
             else:
                 require(not matching(seed, script("windows_support_test")), "Windows-only control is scheduled on " + host)
             cli_gates(seed, after)
+            for name in ("verify", "fix"):
+                command = seed[one(seed, script("selfhost_" + name))]["run"]
+                require("--coalesce-identical-producers" not in command,
+                        "Core producer reuse escaped to Full: " + name)
             internal_reader = one(seed, script("internal_unit_receipt"))
             require(after < internal_reader, "internal predicate replay must bind the completed environment")
             native_uploads = [i for i, step in enumerate(seed) if "actions/upload-artifact@" in step.get("uses", "")
@@ -439,6 +458,43 @@ class FullRoutingTests(unittest.TestCase):
 
     def test_production_and_reference_keep_complete_separate_coverage(self):
         self.assertTrue(audit(self.workflow))
+
+    def test_weekly_full_cannot_disappear(self):
+        changed = copy.deepcopy(self.workflow)
+        changed["global"] = changed["global"].replace("  schedule:", "  removed_schedule:")
+        with self.assertRaisesRegex(ValueError, "weekly Full"):
+            audit(changed)
+
+    def test_core_diagnostics_must_use_the_planned_baseline(self):
+        self.broken("native", script("selfhost_diagnostics"),
+                    lambda step, _: step.update(run=step["run"].replace(
+                        "--core-baseline ${{ needs.plan.outputs.baseline }}", "--core-baseline old-batch")),
+                    "event baseline")
+
+    def test_producer_reuse_is_explicit_and_cannot_qualify_full(self):
+        for name in ("verify", "fix"):
+            self.broken("native", script("selfhost_" + name),
+                        lambda step, _: step.update(run=step["run"].replace(" --coalesce-identical-producers", "")),
+                        "explicit identical-producer")
+            self.broken("seed", script("selfhost_" + name),
+                        lambda step, _: step.update(run=step["run"] + " --coalesce-identical-producers"),
+                        "escaped to Full")
+
+    def test_native_upload_omits_only_rebuildable_suite_caches(self):
+        for name in ("verify", "fix"):
+            changed = copy.deepcopy(self.workflow)
+            for step in changed["jobs"]["native"]["steps"]:
+                if "actions/upload-artifact@" in step.get("uses", ""):
+                    step["artifact_paths"] = step["artifact_paths"].replace(
+                        "!compiler/target/ci/selfhost-" + name + "/**/empty-caches/**", "")
+            with self.assertRaisesRegex(ValueError, "Zig cache leaked"):
+                audit(changed)
+            changed = copy.deepcopy(self.workflow)
+            for step in changed["jobs"]["native"]["steps"]:
+                if "actions/upload-artifact@" in step.get("uses", ""):
+                    step["artifact_paths"] += "\n!compiler/target/ci/selfhost-" + name + "/**\n"
+            with self.assertRaisesRegex(ValueError, "raw evidence lost"):
+                audit(changed)
 
     def broken(self, job, needle, update, message):
         candidate = copy.deepcopy(self.workflow)

@@ -1,6 +1,7 @@
 """Small semantic spine plus every changed fixture since the batch baseline."""
 import json
 from pathlib import Path, PurePosixPath
+import re
 import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -33,6 +34,61 @@ tuple43_pair_len sort45_unknown_name intkeys67_unsupported_bool_key_map
 """.split()
 
 
+# This scanner only discovers potential dependencies; it does not validate Yavo.
+# Ignore quoted text and line comments, then accept the ordinary grouped/path
+# import spellings. Conservative extra dependencies on malformed reject fixtures
+# are harmless. Block comments are not a Yavo construct.
+_NON_CODE = re.compile(r'//[^\n]*|"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'', re.DOTALL)
+_WORD = r"[A-Za-z_][A-Za-z_0-9]*"
+_USE = re.compile(r"\buse\s+(" + _WORD + r"(?:\s*/\s*" + _WORD +
+                  r")*)(?:\s*/\s*\{([^}]*)\})?")
+
+
+def imported_modules(source):
+    """Return potential module keys, including grouped and multiline imports."""
+    code = _NON_CODE.sub(" ", source)
+    keys = set()
+    for match in _USE.finditer(code):
+        prefix = re.sub(r"\s+", "", match[1])
+        if match[2] is None:
+            keys.add(prefix)
+        else:
+            keys.update(prefix + "/" + name for name in re.findall(_WORD, match[2]))
+    return keys
+
+
+def dependencies(case, *, root=None, imports=None):
+    """Discover imports relative to the entry directory, as loadProgram does.
+
+    Missing paths remain in the result: adding or deleting a module can change
+    a rejection. Cycles terminate without using the compiler under test as an
+    oracle. Standard-library imports are conservative, including lazy/builtin
+    namespaces whose canonical source is embedded in the compiler.
+    """
+    root = ROOT if root is None else root
+    imports = {} if imports is None else imports
+    entry = PurePosixPath("selfhost/tests") / case["file"]
+    pending = [entry]
+    if case.get("source_prefix"):
+        pending.append(PurePosixPath("selfhost") / case["source_prefix"])
+    found, visited = set(), set()
+    while pending:
+        source = pending.pop()
+        name = source.as_posix()
+        if name in visited:
+            continue
+        visited.add(name)
+        if name not in imports:
+            path = root / name
+            imports[name] = imported_modules(path.read_text(encoding="utf-8", errors="replace")) if path.is_file() else set()
+        for key in imports[name]:
+            dependency = (PurePosixPath(key + ".yv") if key.startswith("std/")
+                          else entry.parent / (key + ".yv"))
+            found.add(dependency.as_posix())
+            pending.append(dependency)
+    return found
+
+
 def select(cases, baseline=None, *, changed_paths=None):
     policy = json.loads((ROOT / "tools/ci/validation-policy.json").read_text(encoding="utf-8"))
     baseline = baseline or policy["baseline_commit"]
@@ -41,14 +97,17 @@ def select(cases, baseline=None, *, changed_paths=None):
     previous = {case["id"]: case for case in prior["cases"]}
     changed = changed_paths
     if changed is None:
-        changed = set(subprocess.check_output(
-            ["git", "diff", "--name-only", baseline, "--", "selfhost"], cwd=ROOT,
-            text=True, encoding="utf-8").splitlines())
+        changed = set(filter(None, subprocess.check_output(
+            ["git", "diff", "--name-only", "--no-renames", "-z", baseline, "--",
+             "selfhost", "std", "tools/seed/embed_std.py"], cwd=ROOT,
+            text=True, encoding="utf-8").split("\0")))
+    changed = set(changed)
     by_id = {case["id"]: case for case in cases}
     missing = set(CORE_IDS) - by_id.keys()
     if missing:
         raise ValueError("core cases disappeared: " + ", ".join(sorted(missing)))
     reasons = {name: ["semantic spine"] for name in CORE_IDS}
+    imports = {}
     for case in cases:
         name = case["id"]
         why = reasons.setdefault(name, [])
@@ -64,6 +123,13 @@ def select(cases, baseline=None, *, changed_paths=None):
         parent = "selfhost/tests/" + fixture.parent.as_posix() + "/"
         if fixture.parts[0] == "modules" and any(p.startswith(parent) for p in changed):
             why.append("changed sibling module or fixture")
+        imported = dependencies(case, imports=imports)
+        touched = imported & changed
+        if touched:
+            why.append("changed imported source: " + ", ".join(sorted(touched)))
+        if (changed & {"selfhost/std_source.yv", "tools/seed/embed_std.py"}
+                and any(path.startswith("std/") for path in imported)):
+            why.append("changed embedded standard library")
     selected = [case for case in cases if reasons[case["id"]]]
     return selected, {"baseline_commit": baseline, "available_cases": len(cases),
                       "selected_cases": len(selected),

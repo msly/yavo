@@ -139,7 +139,9 @@ class FixtureReceiptTests(unittest.TestCase):
         entry = tests / case["file"]
         entry.write_bytes(b"use geom\nfn main() {}\n")
         inputs = {"fixtures": {case["file"]: boot.digest(entry)}, "examples": {}, "source_prefixes": {},
-                  "fixture_modules": {str(helper.relative_to(tests)): boot.digest(helper)}}
+                  "fixture_modules": {str(helper.relative_to(tests)): boot.digest(helper)},
+                  "standard_library": {str(p.relative_to(reader.ROOT)): boot.digest(p)
+                                       for p in boot.standard_library_sources()}}
         with patch.object(boot, "SELFHOST", home), patch.object(reader, "SELFHOST", home):
             reader.verify_fixture_inputs(inputs, [case])
             unexpected = helper.with_name("shadow.yv")
@@ -150,6 +152,36 @@ class FixtureReceiptTests(unittest.TestCase):
             helper.write_bytes(b"changed")
             with self.assertRaisesRegex(ValueError, "fixture modules"):
                 reader.verify_fixture_inputs(inputs, [case])
+
+    def test_standard_library_sources_and_embedder_are_bound(self):
+        root = self.work / "standard-snapshot"
+        home = root / "selfhost"
+        standard = root / "std/strings.yv"
+        generator = root / "tools/seed/embed_std.py"
+        standard.parent.mkdir(parents=True)
+        generator.parent.mkdir(parents=True)
+        standard.write_bytes(b"pub fn length(s: str) -> int { return s.len() }\n")
+        generator.write_bytes(b"# embedded source generator\n")
+        sources = {str(p.relative_to(root)): boot.digest(p) for p in (standard, generator)}
+        inputs = {"fixtures": {}, "examples": {}, "source_prefixes": {}, "fixture_modules": {},
+                  "standard_library": sources}
+        with patch.object(boot, "ROOT", root), patch.object(reader, "ROOT", root), \
+                patch.object(boot, "SELFHOST", home), patch.object(reader, "SELFHOST", home):
+            reader.verify_fixture_inputs(inputs, [])
+            for source in (standard, generator):
+                original = source.read_bytes()
+                source.write_bytes(original + b"changed\n")
+                with self.assertRaisesRegex(ValueError, "standard library"):
+                    reader.verify_fixture_inputs(inputs, [])
+                source.write_bytes(original)
+            added = standard.with_name("added.yv")
+            added.write_bytes(b"pub struct Added {}\n")
+            with self.assertRaisesRegex(ValueError, "standard library"):
+                reader.verify_fixture_inputs(inputs, [])
+            added.unlink()
+            inputs["standard_library"] = {}
+            with self.assertRaisesRegex(ValueError, "standard library"):
+                reader.verify_fixture_inputs(inputs, [])
 
     def test_sanitizer_requires_full_frozen_qualification_and_reference_vectors_stay_live(self):
         receipt = {"schema": "yavo-selfhost-bootstrap/1", "status": "passed", "failed": 0, "checks_failed": 0,

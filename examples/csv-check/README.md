@@ -7,17 +7,17 @@ are in [SPEC.md](SPEC.md).
 
 ## Build and use
 
-From the repository root, with stage0 and the locked Zig toolchain installed:
+Prepare the native compiler and pinned Zig using the repository's
+[source build instructions](../../README.md#build-and-use). From the repository root:
 
 ```sh
-mkdir -p compiler/target/csv-check-app
-compiler/target/release/yavo build examples/csv-check/main.yv --release \
-  -o compiler/target/csv-check-app/yavo-csv-check
-compiler/target/csv-check-app/yavo-csv-check data.csv
-printf 'name,value\nalpha,3\n' | compiler/target/csv-check-app/yavo-csv-check
+build/seed/yavo build examples/csv-check/main.yv --release -o yavo-csv-check
+./yavo-csv-check data.csv
+printf 'name,value\nalpha,3\n' | ./yavo-csv-check
 ```
 
-On Windows, use the corresponding `.exe` names. With no operands, the program
+An installed matching `yavo` can replace `build/seed/yavo`. On Windows, use the
+corresponding `.exe` names. Rust is not required. With no operands, the program
 reads stdin once. An explicit `-` also means stdin and may appear only once.
 Other operands are paths, processed in the supplied order; repeated paths are
 allowed. `--` ends option processing, allowing paths that begin with `-`.
@@ -81,23 +81,29 @@ exit. The parser retains one decoded record at a time; each input file is still
 loaded in full. The validator keeps the header and the current data record.
 Streaming and configurable CSV dialects are outside this contract.
 
-## Clean checkout and independent acceptance
+## Current clean checkout and independent acceptance
 
-With the repository's pinned Rust toolchain and Python installed, prepare stage0
-and the SHA-256-locked Zig toolchain from a clean checkout:
+With Python 3.11+ and Git installed, prepare the SHA-256-locked Zig and run the
+source-free Full gate. The following independent sanitizer command is for Linux:
 
 ```sh
-cargo build --manifest-path compiler/Cargo.toml --locked --release
-compiler/target/release/yavo toolchain install
-python3 selfhost/bootstrap.py
-python3 tools/ci/csv_check.py --bootstrap-output compiler/target/ci/selfhost --sanitizers auto
+python3 tools/seed/seed.py install-zig
+python3 selfhost/bootstrap.py --tier full
+python3 tools/ci/csv_check.py --bootstrap-output compiler/target/ci/selfhost --sanitizers required
 ```
 
-On Windows use `python` and the `.exe` compiler name. Once Cargo dependencies and
-Zig are installed, the compiler can be rebuilt with `--locked --offline`; the
-application acceptance driver never invokes toolchain installation. It requires
-the installed version from `compiler/toolchain.lock`, records its binary hash,
-and rejects a `YAVO_CC` override.
+On Windows use `python`; on Windows and macOS use `--sanitizers off`. Full builds
+the committed C seed and qualifies the selfhost stages. The independent
+application gate consumes that successful bootstrap receipt and does not require
+Rust. It uses the installed version from `compiler/toolchain.lock`, records its
+binary hash and rejects a `YAVO_CC` override. See
+[validation tiers](../../docs/validation-tiers.md) for the daily and full scopes.
+
+## Historical SH-4 acceptance model
+
+The following model and observations describe the original stage0/selfhost
+qualification. Their source identities, execution counts and receipts remain
+historical evidence; current production validation uses the source-free path above.
 
 The independent oracle has 139 fixed scenarios: 138 apply on Linux/macOS and 137
 on Windows. [The test inventory](tests/README.md) records the platform-specific
