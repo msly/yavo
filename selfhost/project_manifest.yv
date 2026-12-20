@@ -1,0 +1,306 @@
+// Explicit v1 manifest. Pure text/identity operations; no filesystem access.
+use std/json
+
+pub struct ManifestError {
+    offset: int // byte in the manifest; -1 for an import-resolution error
+    code: String
+}
+
+pub struct Source {
+    owner: String
+    path: String // relative to the owner's root; includes .yv
+    embedded: bool = false
+}
+
+struct EntryRecord {
+    name: String
+    path: String
+}
+
+struct DependencyRecord {
+    alias: String
+    root: String
+}
+
+pub struct Manifest {
+    private entries: Vec[EntryRecord]
+    private tests: Vec[String]
+    private deps: Vec[DependencyRecord]
+}
+
+fn problem(at: int, code: str) -> ManifestError {
+    return ManifestError{offset: at, code: code.toString()}
+}
+
+fn letter(b: byte) -> bool { return b >= 'a' && b <= 'z' }
+fn digit(b: byte) -> bool { return b >= '0' && b <= '9' }
+
+fn portableName(name: str) -> bool {
+    if name.len() == 0 || name.len() > 64 { return false }
+    if !letter(name[0]) && name[0] != '_' { return false }
+    for i in 1..name.len() {
+        let b = name[i]
+        if !letter(b) && !digit(b) && b != '_' { return false }
+    }
+    return !deviceName(name)
+}
+
+fn deviceName(name: str) -> bool {
+    if name == "con" || name == "prn" || name == "aux" || name == "nul" { return true }
+    return name.len() == 4 && (name.startsWith("com") || name.startsWith("lpt")) &&
+        name[3] >= '1' && name[3] <= '9'
+}
+
+fn reservedName(name: str) -> bool {
+    return name == "app" || name == "std" || name == "deps"
+}
+
+fn pathPart(part: str) -> bool {
+    if part.len() == 0 || part.len() > 128 || part[0] == '.' || part[part.len() - 1] == '.' {
+        return false
+    }
+    for i in 0..part.len() {
+        let b = part[i]
+        if !letter(b) && !digit(b) && b != '_' && b != '-' && b != '.' { return false }
+    }
+    let dot = part.find(".") ?? part.len()
+    return !deviceName(part[0..dot])
+}
+
+fn relativePath(path: str) -> bool {
+    if path.len() == 0 || path.len() > 1024 { return false }
+    var start = 0
+    for i in 0..path.len() {
+        if path[i] == '/' {
+            if !pathPart(path[start..i]) { return false }
+            start = i + 1
+        }
+    }
+    return pathPart(path[start..path.len()])
+}
+
+fn inRoot(root: str, path: str) -> bool {
+    return path == root || (path.len() > root.len() && path.startsWith(root) && path[root.len()] == '/')
+}
+
+fn overlap(a: str, b: str) -> bool { return inRoot(a, b) || inRoot(b, a) }
+
+fn validSource(path: str) -> bool {
+    return relativePath(path) && path.endsWith(".yv") &&
+        !inRoot("std", path) && !inRoot("deps", path) && path != "std.yv" && path != "deps.yv"
+}
+
+fn strictFields(text: str, part: JsonSpan, keys: []String) -> Vec[JsonSpan] ! ManifestError {
+    var slots = json.selectObjectStrict(text[part.start..part.end], keys, 4) catch e {
+        return err(problem(part.start + e.offset, e.code))
+    }
+    for i in 0..slots.len() {
+        let a = slots[i].start
+        let b = slots[i].end
+        if a < 0 { return err(problem(part.start, "missing-key")) }
+        slots[i] = JsonSpan{start: part.start + a, end: part.start + b}
+    }
+    return slots
+}
+
+fn stringAt(text: str, span: JsonSpan) -> String ! ManifestError {
+    if text[span.start] != '"' { return err(problem(span.start, "expected-string")) }
+    let value = json.decodeString(text[span.start..span.end]) catch e {
+        return err(problem(span.start + e.offset, e.code))
+    }
+    return value
+}
+
+fn skipSpace(text: str, start: int, limit: int) -> int {
+    var i = start
+    while i < limit {
+        let b = text[i]
+        if b != ' ' && b != 9 && b != 10 && b != 13 { break }
+        i += 1
+    }
+    return i
+}
+
+// Only enumerate object records in an array span that std/json has already
+// validated. Strings are skipped for brace counting; syntax and field
+// validation remain entirely in std/json. These are absolute byte spans.
+fn records(text: str, span: JsonSpan) -> Vec[JsonSpan] ! ManifestError {
+    if text[span.start] != '[' { return err(problem(span.start, "expected-array")) }
+    let limit = span.end - 1
+    var i = skipSpace(text, span.start + 1, limit)
+    var out: Vec[JsonSpan] = []
+    while i < limit {
+        if text[i] != '{' { return err(problem(i, "expected-record")) }
+        if out.len() == 64 { return err(problem(i, "too-many-records")) }
+        let start = i
+        var depth = 1
+        var quoted = false
+        i += 1
+        while i < limit && depth > 0 {
+            let b = text[i]
+            if quoted {
+                if b == '\\' {
+                    i += 1
+                } else if b == '"' {
+                    quoted = false
+                }
+            } else if b == '"' {
+                quoted = true
+            } else if b == '{' {
+                depth += 1
+            } else if b == '}' {
+                depth -= 1
+            }
+            i += 1
+        }
+        if depth != 0 { return err(problem(start, "expected-record")) }
+        out.push(JsonSpan{start: start, end: i})
+        i = skipSpace(text, i, limit)
+        if i < limit {
+            if text[i] != ',' { return err(problem(i, "expected-record-separator")) }
+            i = skipSpace(text, i + 1, limit)
+        }
+    }
+    return out
+}
+
+fn entryRecords(text: str, list: JsonSpan) -> Vec[EntryRecord] ! ManifestError {
+    let rows = try records(text, list)
+    if rows.len() == 0 { return err(problem(list.start, "no-entries")) }
+    let keys = ["name".toString(), "path".toString()]
+    var out: Vec[EntryRecord] = []
+    for row in rows {
+        let slots = try strictFields(text, row, keys)
+        let name = try stringAt(text, slots[0])
+        let path = try stringAt(text, slots[1])
+        if !portableName(name) || reservedName(name) { return err(problem(slots[0].start, "entry-name")) }
+        if !validSource(path) { return err(problem(slots[1].start, "source-path")) }
+        for prev in out {
+            if prev.name == name { return err(problem(slots[0].start, "duplicate-entry")) }
+            if prev.path == path { return err(problem(slots[1].start, "duplicate-source")) }
+        }
+        out.push(EntryRecord{name: name, path: path})
+    }
+    return out
+}
+
+fn testRecords(text: str, list: JsonSpan, entries: Vec[EntryRecord]) -> Vec[String] ! ManifestError {
+    let rows = try records(text, list)
+    let keys = ["path".toString()]
+    var out: Vec[String] = []
+    for row in rows {
+        let slots = try strictFields(text, row, keys)
+        let path = try stringAt(text, slots[0])
+        if !validSource(path) { return err(problem(slots[0].start, "source-path")) }
+        for prev in out {
+            if prev == path { return err(problem(slots[0].start, "duplicate-source")) }
+        }
+        for prev in entries {
+            if prev.path == path { return err(problem(slots[0].start, "duplicate-source")) }
+        }
+        out.push(path)
+    }
+    return out
+}
+
+fn dependencyRecords(text: str, list: JsonSpan) -> Vec[DependencyRecord] ! ManifestError {
+    let rows = try records(text, list)
+    let keys = ["alias".toString(), "root".toString()]
+    var out: Vec[DependencyRecord] = []
+    for row in rows {
+        let slots = try strictFields(text, row, keys)
+        let alias = try stringAt(text, slots[0])
+        let root = try stringAt(text, slots[1])
+        if !portableName(alias) || reservedName(alias) {
+            return err(problem(slots[0].start, "dependency-alias"))
+        }
+        if !relativePath(root) || inRoot("std", root) || inRoot("deps", root) {
+            return err(problem(slots[1].start, "dependency-root"))
+        }
+        if overlap("app", root) { return err(problem(slots[1].start, "overlapping-root")) }
+        for prev in out {
+            if prev.alias == alias { return err(problem(slots[0].start, "duplicate-alias")) }
+            if overlap(prev.root, root) { return err(problem(slots[1].start, "overlapping-root")) }
+        }
+        out.push(DependencyRecord{alias: alias, root: root})
+    }
+    return out
+}
+
+pub fn parse(text: str) -> Manifest ! ManifestError {
+    if text.len() > 65536 { return err(problem(65536, "manifest-too-large")) }
+    let keys = ["version".toString(), "appRoot".toString(), "entries".toString(),
+        "tests".toString(), "deps".toString()]
+    let slots = try strictFields(text, JsonSpan{start: 0, end: text.len()}, keys)
+    let v = slots[0]
+    if text[v.start..v.end] != "1" { return err(problem(v.start, "version")) }
+    let app = try stringAt(text, slots[1])
+    if app != "app" { return err(problem(slots[1].start, "app-root")) }
+    let entries = try entryRecords(text, slots[2])
+    let tests = try testRecords(text, slots[3], entries)
+    let deps = try dependencyRecords(text, slots[4])
+    return Manifest{entries: entries, tests: tests, deps: deps}
+}
+
+pub fn entry(m: Manifest, name: str) -> ?Source {
+    for e in m.entries {
+        if e.name == name { return some(Source{owner: "app".toString(), path: e.path.clone()}) }
+    }
+    return none
+}
+
+pub fn testCount(m: Manifest) -> int { return m.tests.len() }
+
+pub fn testAt(m: Manifest, i: int) -> ?Source {
+    if i < 0 || i >= m.tests.len() { return none }
+    return some(Source{owner: "app".toString(), path: m.tests[i].clone()})
+}
+
+fn dependencyIndex(m: Manifest, alias: str) -> int {
+    for i in 0..m.deps.len() {
+        if m.deps[i].alias == alias { return i }
+    }
+    return -1
+}
+
+// Relative to the explicitly chosen manifest. Embedded std has no root.
+pub fn rootFor(m: Manifest, owner: str) -> ?String {
+    if owner == "app" { return some("app".toString()) }
+    let i = dependencyIndex(m, owner)
+    if i >= 0 { return some(m.deps[i].root.clone()) }
+    return none
+}
+
+fn moduleFile(key: str) -> String {
+    var path = key.toString()
+    path.push(".yv")
+    return path
+}
+
+// key is the slash-separated module key, with no .yv suffix. This checks
+// lexical ownership only: callers must still open under a pinned native root.
+pub fn resolve(m: Manifest, importer: str, key: str) -> Source ! ManifestError {
+    if importer != "app" && importer != "std" && dependencyIndex(m, importer) < 0 {
+        return err(problem(-1, "unknown-owner"))
+    }
+    if key.len() == 0 || key.len() > 1021 || key.startsWith("/") ||
+        key.endsWith("/") || key.contains("//") { return err(problem(-1, "module-key")) }
+    let parts = key.split("/")
+    for part in parts {
+        if !portableName(part) { return err(problem(-1, "module-key")) }
+    }
+    if parts[0] == "std" {
+        if parts.len() != 2 { return err(problem(-1, "std-key")) }
+        return Source{owner: "std".toString(), path: moduleFile(parts[1]), embedded: true}
+    }
+    if parts[0] == "deps" {
+        if importer != "app" { return err(problem(-1, "dependency-importer")) }
+        if parts.len() < 3 { return err(problem(-1, "dependency-key")) }
+        let i = dependencyIndex(m, parts[1])
+        if i < 0 { return err(problem(-1, "unknown-alias")) }
+        let start = 6 + parts[1].len() // len("deps/") + alias + "/"
+        return Source{owner: m.deps[i].alias.clone(), path: moduleFile(key[start..key.len()])}
+    }
+    if importer == "std" { return err(problem(-1, "embedded-owner")) }
+    return Source{owner: importer.toString(), path: moduleFile(key)}
+}

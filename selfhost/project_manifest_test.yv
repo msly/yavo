@@ -1,0 +1,129 @@
+use project_manifest
+
+fn document(entries: str, tests: str, deps: str) -> String {
+    var text = "{\"version\":1,\"appRoot\":\"app\",\"entries\":".toString()
+    text.push(entries)
+    text.push(",\"tests\":")
+    text.push(tests)
+    text.push(",\"deps\":")
+    text.push(deps)
+    text.push("}")
+    return text
+}
+
+fn sameLibrary(m: Manifest, file: Source) {
+    assert(file.owner == "app")
+    let linked = project_manifest.resolve(m, file.owner, "deps/shared/mathops") catch _ {
+        panic("application source could not resolve the library")
+    }
+    assert(linked.owner == "shared" && linked.path == "mathops.yv" && !linked.embedded)
+}
+
+fn positive(m: Manifest) {
+    let countOpt = project_manifest.entry(m, "count")
+    let showOpt = project_manifest.entry(m, "show")
+    let testOpt = project_manifest.testAt(m, 0)
+    assert(countOpt.isSome() && showOpt.isSome() && testOpt.isSome())
+    let count = countOpt ?? return
+    let show = showOpt ?? return
+    let test = testOpt ?? return
+    assert(count.path == "cmd/count.yv" && show.path == "cmd/show.yv")
+    assert(test.path == "tests/shared_test.yv" && project_manifest.testCount(m) == 1)
+    assert(project_manifest.testAt(m, 1).isNone() && project_manifest.entry(m, "miss").isNone())
+    sameLibrary(m, count)
+    sameLibrary(m, show)
+    sameLibrary(m, test)
+    let rootOpt = project_manifest.rootFor(m, "shared")
+    assert(rootOpt.isSome())
+    let root = rootOpt ?? return
+    assert(root == "vendor/shared" && project_manifest.rootFor(m, "std").isNone())
+    let inner = project_manifest.resolve(m, "shared", "internal/mathops") catch _ { panic("library import") }
+    let appInner = project_manifest.resolve(m, "app", "internal/mathops") catch _ { panic("app import") }
+    assert(inner.owner == "shared" && appInner.owner == "app" && inner.path == appInner.path)
+    assert(inner.path == "internal/mathops.yv")
+    let embedded = project_manifest.resolve(m, "shared", "std/json") catch _ { panic("std import") }
+    assert(embedded.owner == "std" && embedded.path == "json.yv" && embedded.embedded)
+}
+
+fn rejects(text: str, code: str) {
+    let _unexpected = project_manifest.parse(text) catch e {
+        if e.code != code {
+            eprintln(code)
+            eprintln(e.code)
+            eprintln(e.offset)
+            panic("unexpected manifest error")
+        }
+        assert(e.offset >= 0 && e.offset <= text.len())
+        return
+    }
+    panic("manifest unexpectedly accepted")
+}
+
+fn rejectsImport(m: Manifest, owner: str, key: str, code: str) {
+    let _unexpected = project_manifest.resolve(m, owner, key) catch e {
+        if e.code != code {
+            eprintln(code)
+            eprintln(e.code)
+            panic("unexpected resolution error")
+        }
+        assert(e.offset == -1)
+        return
+    }
+    panic("import unexpectedly accepted")
+}
+
+fn main() {
+    let entries = "[{\"name\":\"count\",\"path\":\"cmd/count.yv\"},{\"name\":\"show\",\"path\":\"cmd/show.yv\"}]"
+    let tests = "[{\"path\":\"tests/shared_test.yv\"}]"
+    let deps = "[{\"alias\":\"shared\",\"root\":\"vendor/shared\"}]"
+    let good = document(entries, tests, deps)
+    let m = project_manifest.parse(good) catch e {
+        eprintln(e.code)
+        eprintln(e.offset)
+        panic("valid manifest rejected")
+    }
+    positive(m)
+
+    rejects("{}", "missing-key")
+    rejects(document("[]", tests, deps), "no-entries")
+    rejects(document(entries, "[null]", deps), "expected-record")
+    rejects(document(entries, tests, "{}"), "expected-array")
+    var many = "[".toString()
+    for i in 0..65 {
+        if i > 0 { many.push(",") }
+        many.push("{}")
+    }
+    many.push("]")
+    rejects(document(entries, many, deps), "too-many-records")
+    var padded = good.clone()
+    while padded.len() < 65536 { padded.push(" ") }
+    let _limit = project_manifest.parse(padded) catch _ { panic("manifest at limit") }
+    padded.push(" ")
+    rejects(padded, "manifest-too-large")
+
+    rejects(document("[{\"name\":\"run\",\"path\":\"a.yv\"},{\"name\":\"run\",\"path\":\"b.yv\"}]", tests, deps),
+        "duplicate-entry")
+    rejects(document(entries, "[{\"path\":\"cmd/show.yv\"}]", deps), "duplicate-source")
+    rejects(document(entries, tests, "[{\"alias\":\"shared\",\"root\":\"lib/a\"},{\"alias\":\"\\u0073hared\",\"root\":\"lib/b\"}]"),
+        "duplicate-alias")
+    rejects(document(entries, tests, "[{\"alias\":\"dep\",\"root\":\"app/lib\"}]"), "overlapping-root")
+    rejects(document(entries, tests, "[{\"alias\":\"x\",\"root\":\"vendor\"},{\"alias\":\"y\",\"root\":\"vendor/y\"}]"),
+        "overlapping-root")
+    rejects(document(entries, tests, "[{\"alias\":\"std\",\"root\":\"vendor/x\"}]"), "dependency-alias")
+    rejects(document(entries, tests, "[{\"alias\":\"x\",\"root\":\"vendor/../x\"}]"), "dependency-root")
+    rejects(document(entries, tests, "[{\"alias\":\"x\",\"root\":\"/outside\"}]"), "dependency-root")
+    rejects(document(entries, tests, "[{\"alias\":\"x\",\"root\":\"vendor\\\\x\"}]"), "dependency-root")
+    rejects(document(entries, "[{\"path\":\"../escape.yv\"}]", deps), "source-path")
+    rejects(document(entries, "[{\"path\":\"x.yv\",\"extra\":false}]", deps), "unknown-key")
+    rejects(document(entries, "[{\"path\":\"x.yv\",\"\\u0070ath\":\"y.yv\"}]", deps), "duplicate-key")
+    rejects("{\"version\":1,\"appRoot\":\"app\",\"entries\":[],\"tests\":[],\"deps\":[],\"extra\":0}", "unknown-key")
+    rejects("{\"version\":2,\"appRoot\":\"app\",\"entries\":[],\"tests\":[],\"deps\":[]}", "version")
+
+    rejectsImport(m, "app", "deps/missing/mathops", "unknown-alias")
+    rejectsImport(m, "shared", "deps/shared/mathops", "dependency-importer")
+    rejectsImport(m, "app", "deps/shared/../mathops", "module-key")
+    rejectsImport(m, "app", "deps/shared", "dependency-key")
+    rejectsImport(m, "app", "std/json/extra", "std-key")
+    rejectsImport(m, "missing", "mathops", "unknown-owner")
+    println("project-manifest: ok")
+}
