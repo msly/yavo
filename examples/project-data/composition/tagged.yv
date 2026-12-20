@@ -1,0 +1,31 @@
+use std/csv
+use lib/views
+use lib/stats
+
+fn size(items: []String, index: int, tag: &stats.Cell) -> int ! CsvError {
+    return (*stats.tagged(try views.at(items, index), &tag.value)).len()
+}
+
+struct Item {
+    n: int
+    fn append(self, dst: inout Vec[Item]) { dst.push(self) }
+}
+
+fn pick[A, B](xs: []A, key: B) -> &A of xs { return &xs[0] }
+
+fn main() {
+    var xs = [Item{n: 7}]
+    let key = 0
+    pick[Item, int](xs[0..1], key).append(&xs)
+    pick(xs[0..1], key).append(&xs)
+    assert(xs.len() == 3 && xs[2].n == 7)
+    let items: Vec[String] = ["雪".toString()]
+    let tag = stats.Cell{value: 1}
+    let n = size(items, 0, &tag) catch _ { panic("valid cell") }
+    assert(n == 3)
+    let _ = size(items, 1, &tag) catch issue {
+        assert(issue.offset == 1 && issue.code == "cell-index")
+        return
+    }
+    panic("accepted invalid cell")
+}

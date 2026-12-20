@@ -10,3 +10,10 @@ pub fn checked[T](items: []T, index: int) -> []T ! CsvError of items {
 pub fn first[T](window: []T) -> &T of window {
     return &window[0]
 }
+
+pub fn at[T](items: []T, index: int) -> &T ! CsvError of items {
+    if index < 0 || index >= items.len() {
+        return err(CsvError{offset: index, code: "cell-index".toString()})
+    }
+    return ok(&items[index])
+}

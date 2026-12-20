@@ -9,6 +9,11 @@ are ordinary user functions. The script stages the real lookup producer from
 slice with an explicit `of items` source or a `CsvError`; the test does not
 copy cells or widen lifetimes.
 
+`tagged` combines a fallible `&T` producer with a two-parameter consumer.
+The visible tag field establishes one type; the inline `try` supplies the other.
+The result remains borrowed when dereferenced for `len()`. Adjacent cases
+require the first invalid argument to win and reject mutation of the live owner.
+
 ```sh
 python3 -B verify.py /absolute/path/to/yavo --receipt /tmp/project-composition.json
 python3 -B verify.py /absolute/path/to/baseline-yavo --baseline --receipt /tmp/project-composition-baseline.json

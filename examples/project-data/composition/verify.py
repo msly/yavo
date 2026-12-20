@@ -60,7 +60,10 @@ def main():
 
     try:
         with tempfile.TemporaryDirectory(prefix="yavo-composition-") as tmp:
-            for source in ["staged", "explicit", "order_staged", "inline", "order_inline", "nominal", "reuse"]:
+            sources = ["staged", "explicit", "order_staged", "inline", "order_inline", "nominal", "reuse"]
+            if not (args.baseline or args.review_baseline):
+                sources.append("tagged")
+            for source in sources:
                 if (args.baseline or args.review_baseline) and source == "nominal":
                     diagnostic(source + ".yv", "E0001", "cannot infer every type argument",
                                9, 26)
@@ -83,6 +86,9 @@ def main():
                 executed = run([output], 0)
                 assert executed.stdout == ("9\n10\n" if source.startswith("order") else ""), executed.stdout
                 assert executed.stderr == "", executed.stderr
+        if not (args.baseline or args.review_baseline):
+            diagnostic("tagged_priority.yv", "E0010", "unknown local 'missing_first'", 5, 47)
+            diagnostic("tagged_mutation.yv", "E0102", "a live reference or view", 7, 11)
         if not args.baseline:
             diagnostic("first_mutation.yv", "E0102", "a live reference or view", 7, 11)
             diagnostic("first_escape.yv", "E0303", "points into a local", 6, 18)
