@@ -127,6 +127,20 @@ fn main() {
             assert row['bytes'] == len(data) and row['sha256'] == hashlib.sha256(data).hexdigest()
         run_args = ['run', *args[1:-1]]
         assert call(run_args, 0).stdout == '42\n'
+        build_args = ['build', *args[1:-1], '-o']
+        call([*build_args, '../outside'], 2)
+        (root / 'bin').mkdir()
+        output = root / 'bin/report'
+        assert call([*build_args, 'bin/report'], 0).stdout == ''
+        assert stat.S_IMODE(output.stat().st_mode) == 0o700
+        assert subprocess.check_output([output], cwd=root, timeout=15) == b'42\n'
+        original = output.read_bytes()
+        call([*build_args, 'bin/report'], 3, 'cannot publish')
+        assert output.read_bytes() == original
+        link = root / 'bin/dangling'
+        link.symlink_to('absent')
+        call([*build_args, 'bin/dangling'], 3, 'cannot publish')
+        assert link.is_symlink() and not link.exists()
         write('caller.txt', 'caller')
         write(files['app:cmd/count.yv'], '''use std/{os, fs}
 use local
@@ -146,6 +160,8 @@ fn main() {
         assert (root / 'caller.txt').read_text() == 'caller'
         write(files['shared:local.yv'], 'pub fn value() -> int { return true }\n')
         assert 'shared:local.yv' in call(run_args, 1).stderr
+        assert 'shared:local.yv' in call([*build_args, 'bin/failed'], 1).stderr
+        assert not (root / 'bin/failed').exists()
         doc = json.loads(call(args, 1).stdout)
         assert doc['file'] == 'app:cmd/count.yv' and doc['diagnostics'][0]['primary']['file'] == 'shared:local.yv'
         (root / files['app:cmd/count.yv']).rename(root / 'saved.yv')

@@ -138,12 +138,48 @@ fn projectCheckError(jsonMode: bool, phase: str, path: str,
     return status
 }
 
-fn projectCommand(args: []str, runMode: bool) -> int {
+struct ProjectPath {
+    parent: String
+    name: String
+}
+
+fn splitProjectPath(path: str) -> ?ProjectPath {
+    var start = 0
+    if path.startsWith("./") { start = 2 }
+    var part = start
+    var cut = -1
+    var i = start
+    while i <= path.len() {
+        if i == path.len() || path[i] == '/' {
+            let component = path[part..i]
+            if component.len() == 0 || component == "." || component == ".." {
+                return none
+            }
+            if i < path.len() {
+                cut = i
+                part = i + 1
+            }
+        } else if path[i] == '\\' || path[i] == ':' || path[i] == 0 {
+            return none
+        }
+        i += 1
+    }
+    var parent = "."
+    if cut >= 0 { parent = path[start..cut] }
+    return some(ProjectPath{parent: parent.toString(), name: path[part..path.len()].toString()})
+}
+
+fn projectCommand(args: []str) -> int {
+    let runMode = args[1] == "run"
+    let buildMode = args[1] == "build"
     var jsonMode = false
     var argumentStart = args.len()
     var validTail = args.len() == 6
     var syntax = "usage: yavo check --project <relative manifest> --entry <name> [--json]"
-    if runMode {
+    if buildMode {
+        syntax = "usage: yavo build --project <relative manifest> --entry <name> -o <new relative executable>"
+        validTail = args.len() == 8 && args[6] == "-o" && !args[7].startsWith("-")
+    } else if runMode {
         syntax = "usage: yavo run --project <relative manifest> --entry <name> [-- <arguments>...]"
         if args.len() > 6 && args[6] == "--" {
             validTail = true
@@ -162,38 +198,25 @@ fn projectCommand(args: []str, runMode: bool) -> int {
     }
 
     let path = args[3]
-    var start = 0
-    if path.startsWith("./") { start = 2 }
-    var part = start
-    var cut = -1
-    var i = start
-    while i <= path.len() {
-        if i == path.len() || path[i] == '/' {
-            let component = path[part..i]
-            if component.len() == 0 || component == "." || component == ".." {
-                return projectCheckError(jsonMode, "arguments", "", "invalid-project-path",
-                    "expected a relative manifest path without empty, dot or parent components", 2)
-            }
-            if i < path.len() {
-                cut = i
-                part = i + 1
-            }
-        } else if path[i] == '\\' || path[i] == ':' || path[i] == 0 {
-            return projectCheckError(jsonMode, "arguments", "", "invalid-project-path",
-                "invalid character in relative manifest path", 2)
-        }
-        i += 1
-    }
-    var parent = "."
-    if cut >= 0 { parent = path[start..cut] }
-    let loaded = loadNamedProject(parent, path[part..path.len()], args[5], jsonMode) catch problem {
+    let manifest = splitProjectPath(path) ?? return projectCheckError(jsonMode, "arguments", "", "invalid-project-path",
+        "expected a relative manifest path without empty, dot or parent components", 2)
+    let loaded = loadNamedProject(manifest.parent, manifest.name, args[5], jsonMode) catch problem {
         if problem.sourcePath.len() > 0 {
             return projectCheckError(jsonMode, "source", problem.sourcePath,
                 problem.code, problem.message, 1)
         }
         return projectCheckError(jsonMode, "manifest", path, problem.code, problem.message, 3)
     }
-    let generated = codegen.generate(loaded.program, loaded.tokens, loaded.paths[0], !runMode)
+    let generated = codegen.generate(loaded.program, loaded.tokens, loaded.paths[0], !runMode && !buildMode)
+    if buildMode {
+        let output = splitProjectPath(args[7]) ?? return projectCheckError(false, "arguments", "", "invalid-output-path",
+            "expected a new relative executable path", 2)
+        let directory = fs.openDir(output.parent) catch problem {
+            eprintln("cannot open project output directory: ${problem}")
+            return 3
+        }
+        return driver.buildProject(generated, directory, output.name, args)
+    }
     if runMode { return driver.runProject(generated, args, argumentStart) }
     if jsonMode { support.successJson(lexer.sourceIdentities(loaded.tokens)) }
     return 0
@@ -515,7 +538,7 @@ fn command(args: []str) -> int {
         eprintln("invalid test build arguments")
         return 2
     }
-    if name == "run" && args.len() >= 3 && args[2] == "--project" { return projectCommand(args, true) }
+    if (name == "run" || name == "build") && args.len() >= 3 && args[2] == "--project" { return projectCommand(args) }
     if name == "build" || name == "run" || testBuild {
         let options = driver.parse(args) catch problem {
             eprintln(problem.message)
@@ -538,7 +561,7 @@ fn command(args: []str) -> int {
         return 2
     }
     let checkMode = args[1] == "check"
-    if checkMode && args.len() > 3 && args[2] == "--project" { return projectCommand(args, false) }
+    if checkMode && args.len() > 3 && args[2] == "--project" { return projectCommand(args) }
     let emitMode = args[1] == "emit-c"
     if !checkMode && !emitMode {
         usage()

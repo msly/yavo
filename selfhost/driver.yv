@@ -219,6 +219,7 @@ pub fn help() {
     println("    yavo check --project <relative manifest> --entry <name> [--json] (Linux, experimental)")
     println("    yavo emit-c <input.yv> -o <output.c>")
     println("    yavo build <input.yv> [-o <output>] [--release] [--target <target>] [--emit-c <output.c>] [--json | --json-diagnostics]")
+    println("    yavo build --project <relative manifest> --entry <name> -o <new relative executable> (Linux, experimental)")
     println("    yavo run <input.yv> [--release] [--target <target>] [--json | --json-diagnostics] [-- <arguments>...]")
     println("    yavo run --project <relative manifest> --entry <name> [-- <arguments>...] (Linux, experimental)")
     println(support.join2("    ", fmt_cli.usage()))
@@ -663,6 +664,45 @@ fn testBuildDirectory(output: str) -> String ! DriverFailure {
     let files = fs.dirPage(dir, "") catch _ { return err(failure(3, "cannot inspect test build directory")) }
     if files.len() != 0 { return err(failure(3, "test build directory is not empty")) }
     return ok(dir.toString())
+}
+
+// Zig only sees our private executable path. The caller's directory is pinned
+// before starting Zig and publication never replaces an existing entry.
+pub fn buildProject(generated: str, parent: fs.Dir, basename: str, args: []str) -> int {
+    let backendPath = backend() catch problem {
+        eprintln(problem.message)
+        return problem.status
+    }
+    var tempParent = temporaryParent() catch problem {
+        eprintln(problem.message)
+        return problem.status
+    }
+    if tempParent.startsWith("-") || tempParent.startsWith("@") {
+        tempParent = support.join2("./", tempParent)
+    }
+    let directory = fs.tempDir(tempParent, "yavo-selfhost-") catch _ {
+        eprintln("cannot create temporary directory")
+        return 3
+    }
+    let executable = joinPath(directory, "program")
+    let options = BuildOptions{input: String{}, output: String{}, cOutput: String{}, target: String{},
+        runMode: false, releaseMode: false, jsonMode: false, argumentStart: args.len()}
+    let status = buildInside(options, generated, joinPath(directory, "main.c"), directory, executable, backendPath, args)
+    if status != 0 {
+        if !cleanup(directory) { return 4 }
+        return status
+    }
+    fs.copyNewExecutable(executable, parent, basename) catch problem {
+        eprintln("cannot publish project executable '${basename}': ${problem}")
+        eprintln("publication requires O_TMPFILE and permission to link an anonymous file (AT_EMPTY_PATH)")
+        if !cleanup(directory) { return 4 }
+        return 3
+    }
+    if !cleanup(directory) {
+        eprintln("project executable published as '${basename}'; temporary directory cleanup failed")
+        return 4
+    }
+    return 0
 }
 
 // Logical project keys are not filesystem paths. Only run in private scratch;

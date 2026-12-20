@@ -2066,6 +2066,125 @@ static void yv_fs_dir_drop(yv_fs_dir *dir) {
 #endif
 }
 
+static int yv_fs_copy_new_executable(
+    yv_str source, const yv_fs_dir *parent, yv_str name,
+    int64_t *code, uint32_t line, uint32_t col)
+{
+    *code = 0;
+    if (source.len == 0 || source.ptr[source.len - 1] == '/' ||
+        memchr(source.ptr, 0, source.len) ||
+        name.len == 0 || memchr(name.ptr, 0, name.len) ||
+        memchr(name.ptr, '/', name.len) ||
+        (name.len == 1 && name.ptr[0] == '.') ||
+        (name.len == 2 && memcmp(name.ptr, "..", 2) == 0))
+        return 3;
+
+#if defined(__linux__) && defined(SYS_openat2) && defined(O_TMPFILE) && defined(AT_EMPTY_PATH)
+    /* A real Dir is borrowed for the whole call. Never close its fd here. */
+    if (!parent || parent->fd_plus_one < 4 ||
+        parent->fd_plus_one - 1 > INT32_MAX) {
+        *code = EBADF;
+        return 2;
+    }
+    const int dirfd = (int)(parent->fd_plus_one - 1);
+    /* Do not transiently expose either file on a closed standard descriptor.
+     * As for readDirText, foreign concurrent stdio replacement is unsupported. */
+    if (yv_dir_initial_stdin_error) { *code = yv_dir_initial_stdin_error; return 2; }
+    for (int fd = 0; fd <= 2; ++fd) {
+        int flags;
+        do flags = fcntl(fd, F_GETFD); while (flags < 0 && errno == EINTR);
+        if (flags < 0) { *code = errno; return 2; }
+    }
+    char *src = yv_path_copy(source, line, col);
+    char *dst = yv_path_copy(name, line, col);
+    int in = -1, out = -1, error = 0, rc;
+    struct stat before, after;
+    unsigned char buf[4096];
+
+    do in = open(src, O_RDONLY | O_NOFOLLOW | O_NONBLOCK |
+                      O_NOCTTY | O_CLOEXEC);
+    while (in < 0 && errno == EINTR);
+    if (in < 0) { error = errno; goto done; }
+
+    do rc = fstat(in, &before); while (rc < 0 && errno == EINTR);
+    if (rc < 0) { error = errno; goto done; }
+    if (!S_ISREG(before.st_mode) || before.st_size < 0) {
+        error = EINVAL;
+        goto done;
+    }
+
+    /* Do not add O_EXCL: it would prohibit linking this anonymous inode. */
+    do out = openat(dirfd, ".", O_TMPFILE | O_WRONLY | O_CLOEXEC, 0600);
+    while (out < 0 && errno == EINTR);
+    if (out < 0) { error = errno; goto done; }
+
+    /* Bound the copy by the observed size; also require actual EOF. */
+    off_t left = before.st_size;
+    while (left > 0) {
+        size_t want = left < (off_t)sizeof buf ? (size_t)left : sizeof buf;
+        ssize_t n;
+        do n = read(in, buf, want); while (n < 0 && errno == EINTR);
+        if (n < 0) { error = errno; goto done; }
+        if (n == 0) { error = ESTALE; goto done; }
+        for (size_t off = 0; off < (size_t)n;) {
+            ssize_t w = write(out, buf + off, (size_t)n - off);
+            if (w < 0 && errno == EINTR) continue;
+            if (w <= 0) { error = w < 0 ? errno : EIO; goto done; }
+            off += (size_t)w;
+        }
+        left -= (off_t)n;
+    }
+    ssize_t tail;
+    do tail = read(in, buf, 1); while (tail < 0 && errno == EINTR);
+    if (tail < 0) { error = errno; goto done; }
+    if (tail != 0) { error = ESTALE; goto done; }
+
+    /* Set exact owner-only mode; do not copy source mode or xattrs. */
+    do rc = fchmod(out, 0700); while (rc < 0 && errno == EINTR);
+    if (rc < 0) { error = errno; goto done; }
+    /* Surface delayed output errors before giving the inode a name. */
+    do rc = fsync(out); while (rc < 0 && errno == EINTR);
+    if (rc < 0) { error = errno; goto done; }
+
+    do rc = fstat(in, &after); while (rc < 0 && errno == EINTR);
+    if (rc < 0) { error = errno; goto done; }
+    if (before.st_size != after.st_size ||
+        before.st_mtim.tv_sec != after.st_mtim.tv_sec ||
+        before.st_mtim.tv_nsec != after.st_mtim.tv_nsec ||
+        before.st_ctim.tv_sec != after.st_ctim.tv_sec ||
+        before.st_ctim.tv_nsec != after.st_ctim.tv_nsec) {
+        error = ESTALE;
+        goto done;
+    }
+
+    rc = close(in);
+    in = -1;                         /* Linux: never retry close. */
+    if (rc < 0) { error = errno; goto done; }
+
+    /* The sole commit point. Existing entries, even dangling links, win. */
+    if (linkat(out, "", dirfd, dst, AT_EMPTY_PATH) < 0) {
+        error = errno;
+        goto done;
+    }
+
+done:
+    if (in >= 0) (void)close(in);
+    if (out >= 0) (void)close(out);
+    free(dst);
+    free(src);
+    *code = error;                   /* Cleanup never masks the primary error. */
+    return error ? 2 : 0;
+#else
+    (void)parent; (void)line; (void)col;
+# if defined(_WIN32)
+    *code = ERROR_NOT_SUPPORTED;
+# else
+    *code = ENOTSUP;
+# endif
+    return 2;
+#endif
+}
+
 /* Binary file contents. Reject invalid limits before even inspecting the path.
  * Short reads are not EOF: only a zero-byte read completes the input. */
 static int yv_fs_read_buffer(yv_str path, int64_t max_bytes, yv_string *out, int64_t *code,

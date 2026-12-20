@@ -5271,6 +5271,7 @@ fn standardCallOp(module: int, name: str) -> int {
     if module == 2 && name == "openDir" { return 45 }
     if module == 2 && name == "openSubdir" { return 46 }
     if module == 2 && name == "readDirText" { return 47 }
+    if module == 2 && name == "copyNewExecutable" { return 48 }
     if module == 8 {
         if name == "listen" { return 31 }
         if name == "port" { return 32 }
@@ -5299,7 +5300,7 @@ fn standardCallValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout 
     if op == 30 { arity = 9 }
     if op == 31 { arity = 0 }
     if op == 33 || op == 34 || op == 39 || op == 46 { arity = 2 }
-    if op == 35 || op == 36 || op == 47 { arity = 3 }
+    if op == 35 || op == 36 || op == 47 || op == 48 { arity = 3 }
     if op == 20 { arity = 4 }
     if call.argCount != arity { lexer.fail(ts, call.token, "E0012", "wrong number of function arguments") }
     let dirOp = op >= 45 && op <= 47
@@ -5315,6 +5316,9 @@ fn standardCallValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout 
             }
         }
     } else { resultType = types.standardResult(reg, module, ts[call.token].text) }
+    if op == 48 && g.allocOwner >= 0 {
+        traceSet(&g, "builtin", "fs.copyNewExecutable", 1, "copies paths into native buffers", -1)
+    }
     if op == 42 {
         let argId = p.lists[call.argStart]
         let syntax = p.expressions[argId]
@@ -5406,6 +5410,7 @@ fn standardCallValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout 
         if op == 13 && i == 6 { expected = types.primitive(.Int) }
         if op == 24 || ((op == 22 || op == 23) && i == 1) || ((op == 29 || op == 43) && i > 0) { expected = types.primitive(.Int) }
         if (op == 46 || op == 47) && i == 0 { expected = types.primitive(.FsDir) }
+        if op == 48 && i == 1 { expected = types.primitive(.FsDir) }
         if op == 47 && i == 2 { expected = types.primitive(.Int) }
         let arg = emitRead(&g, p, ts, &reg, argId, expected)
         if expected.kind == .FsDir {
@@ -5473,6 +5478,7 @@ fn standardCallValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout 
     if op == 45 { function = "yv_fs_open_dir" }
     if op == 46 { function = "yv_fs_open_subdir" }
     if op == 47 { function = "yv_fs_read_dir_text" }
+    if op == 48 { function = "yv_fs_copy_new_executable" }
     // Register the Result only after argument expressions can no longer leave
     // via try/return; its zero initialization precedes every runtime branch.
     let result = typedValue(&g, reg, resultType, format("(${types.cType(resultType)}){0}"))

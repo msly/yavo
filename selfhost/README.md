@@ -932,6 +932,18 @@ the current directory on Windows. Defined empty roots fail. The driver creates
 a unique directory after frontend success, deletes its known C/header/program
 files on every handled return path, then requires the directory to be empty
 and removable. Unexpected files are preserved and reported as cleanup failure.
+Experimental Linux projects use `check --project project.json --entry report [--json]`,
+`run --project project.json --entry report [-- args...]` or
+`build --project project.json --entry report -o bin/report`. Both paths are
+relative to the caller's working directory. The output directory must exist.
+Project build requires a trusted, stable temporary parent, `openat2`, target
+filesystem `O_TMPFILE` support and permission to use `linkat(AT_EMPTY_PATH)`.
+Older kernels can reject unprivileged publication even in writable directories.
+There is no overwrite or pathname fallback. Only a complete owner-executable
+file (0700) is published, in the pinned directory, without a durability guarantee.
+Cleanup failure returns 4 even after publication; the diagnostic distinguishes
+that case, and the new file is not rolled back.
+
 Native `build --emit-c` can opt into a local **same-output memo** by setting
 `YAVO_CACHE_DIR` to an existing private directory. It is disabled by default;
 nonempty `YAVO_NO_CACHE` other than `0` disables it. Set

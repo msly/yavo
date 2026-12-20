@@ -1139,7 +1139,7 @@ fn standardSuccess(module: int, name: str) -> Type {
         return primitive(.String)
     }
     if module == 2 && (name == "writeNewText" || name == "writeText" || name == "removeFile" || name == "removeDir" ||
-        name == "createDir" || name == "rename" || name == "writeBytes" || name == "replaceChecked") {
+        name == "createDir" || name == "rename" || name == "copyNewExecutable" || name == "writeBytes" || name == "replaceChecked") {
         return primitive(.Unit)
     }
     if module == 2 && (name == "sameFile" || name == "isSymlink") { return primitive(.Bool) }
