@@ -1,0 +1,9 @@
+use std/csv
+use lib/views
+use lib/stats
+
+fn bad(items: []String) -> int ! CsvError {
+    return stats.width(try views.checked(items, missing))
+}
+
+fn main() {}

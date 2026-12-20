@@ -1,0 +1,35 @@
+use std/csv
+use lib/views
+use lib/stats
+
+struct Scope: Drop {
+    marker: int
+
+    fn drop(inout self) { println(self.marker) }
+}
+
+fn step(trace: inout int, digit: int, index: int) -> int {
+    trace = trace * 10 + digit
+    return index
+}
+
+fn run(items: []String, index: int, trace: inout int) -> int ! CsvError {
+    let owner = Scope{marker: 9 + index}
+    return stats.widthAfter(try views.checked(items, step(&trace, 1, index)), step(&trace, 2, 0))
+}
+
+fn main() {
+    let cells: Vec[String] = ["雪".toString()]
+    var trace = 0
+    let width = run(cells, 0, &trace) catch _ { panic("valid cell") }
+    assert(width == 1)
+    assert(trace == 12)
+    trace = 0
+    let _ = run(cells, 1, &trace) catch issue {
+        assert(trace == 1)
+        assert(issue.offset == 1)
+        assert(issue.code == "cell-index")
+        return
+    }
+    panic("accepted invalid cell")
+}

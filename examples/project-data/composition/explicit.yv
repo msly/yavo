@@ -1,0 +1,19 @@
+use std/csv
+use lib/views
+use lib/stats
+
+fn run(items: []String, index: int) -> int ! CsvError {
+    return stats.width[String](try views.checked(items, index))
+}
+
+fn main() {
+    let cells: Vec[String] = ["雪".toString()]
+    let width = run(cells, 0) catch _ { panic("valid cell") }
+    assert(width == 1)
+    let _ = run(cells, 1) catch issue {
+        assert(issue.offset == 1)
+        assert(issue.code == "cell-index")
+        return
+    }
+    panic("accepted invalid cell")
+}

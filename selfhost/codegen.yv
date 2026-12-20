@@ -1303,6 +1303,13 @@ fn functionIndex(g: Generator, p: Program, ts: Vec[Token], token: int) -> int {
     return functionIn(p, ts, g.file, token)
 }
 
+// Quiet same-file free-function selection for callers which cannot invoke
+// a local callback. Ordinary calls dispatch callbacks before functionIndex.
+fn unshadowedFunctionIndex(g: Generator, p: Program, ts: Vec[Token], token: int) -> int {
+    if localIndex(g, ts, token) >= 0 { return -1 }
+    return functionIndex(g, p, ts, token)
+}
+
 fn functionIn(p: Program, ts: Vec[Token], file: int, token: int) -> int {
     // parseFile appends both methods and free functions in file order.
     // Lower-bound the contiguous range, including files with no functions.
@@ -2332,24 +2339,52 @@ fn slicePlace(g: Generator, p: Program, ts: Vec[Token], reg: Registry, id: int, 
     return unknown
 }
 
-// Is the immediate element exactly this function's sole type parameter?
-fn sequenceParameter(p: Program, ts: Vec[Token], f: Function, syn: TypeRef) -> bool {
-    if syn.kind != .Slice && syn.kind != .Vec { return false }
-    let item = p.typeArgs[syn.child]
-    return item.kind == .Named && item.applicationCount == 0 && item.name >= 0 &&
-        ts[item.name + 1].text != "." && types.typeParameter(p, ts, f.genericStart, 1, item.name) >= 0
+// Return a source-declared generic slot, not a concrete type or registry
+// entry. The same slot numbering is used by ordinary unification.
+fn bareTypeSlot(p: Program, ts: Vec[Token], f: Function, syn: TypeRef) -> int {
+    if syn.kind != .Named || syn.applicationCount != 0 || syn.name < 0 ||
+        ts[syn.name + 1].text == "." { return -1 }
+    let slot = types.typeParameter(p, ts, f.genericStart, f.genericCount, syn.name)
+    if slot < 0 { return -1 }
+    return slot - f.genericStart
 }
 
-// Only declared sequence results provide evidence. For an unregistered
-// generic producer project []U / Vec[U] directly from U, never instantiate
-// the producer here. Unknown, ambiguous or conflicting inputs give no hint.
-fn sliceElementHint(g: Generator, p: Program, ts: Vec[Token], reg: Registry, id: int, depth: int) -> Type {
+fn sequenceSlot(p: Program, ts: Vec[Token], f: Function, syn: TypeRef) -> int {
+    if syn.kind != .Slice && syn.kind != .Vec { return -1 }
+    return bareTypeSlot(p, ts, f, p.typeArgs[syn.child])
+}
+
+fn referenceSlot(p: Program, ts: Vec[Token], f: Function, syn: TypeRef) -> int {
+    if syn.kind != .Ref { return -1 }
+    return bareTypeSlot(p, ts, f, p.typeArgs[syn.child])
+}
+
+fn sequenceParameter(p: Program, ts: Vec[Token], f: Function, syn: TypeRef) -> bool {
+    return sequenceSlot(p, ts, f, syn) == 0
+}
+
+// Project the element of a declared sequence or a direct &T success of
+// inline try, without instantiating the producer. Unknown, ambiguous or
+// conflicting inputs give no hint.
+fn sequenceOrTryReferenceHint(g: Generator, p: Program, ts: Vec[Token], reg: Registry, id: int, depth: int, projectOk: bool, referenceOk: bool) -> Type {
     let unknown = types.primitive(.Unknown)
     if depth >= 128 { return unknown }
     let e = p.expressions[unparenthesized(p, id)]
-    if e.kind == .Slice { return sliceElementHint(g, p, ts, reg, e.left, depth + 1) }
+    if referenceOk && !projectOk && e.kind != .Try { return unknown }
+    if e.kind == .Try && !projectOk {
+        // The success projection contributes only a type argument. tryValue
+        // still checks the error and transfers the value/loans at the original
+        // evaluation point. Do not construct a Result or instantiate here.
+        return sequenceOrTryReferenceHint(g, p, ts, reg, e.left, depth + 1, true, referenceOk)
+    }
+    if e.kind == .Slice && !projectOk { return sequenceOrTryReferenceHint(g, p, ts, reg, e.left, depth + 1, false, false) }
     if e.kind != .Call && e.kind != .Method {
-        let base = memberType(reg, slicePlace(g, p, ts, reg, id, depth))
+        var base = memberType(reg, slicePlace(g, p, ts, reg, id, depth))
+        if referenceOk { return unknown }
+        if projectOk {
+            if base.kind != .Result { return unknown }
+            base = types.resultOk(reg, base)
+        }
         if base.kind == .Slice || base.kind == .Vec || base.kind == .Args { return types.element(reg, base) }
         return unknown
     }
@@ -2359,6 +2394,7 @@ fn sliceElementHint(g: Generator, p: Program, ts: Vec[Token], reg: Registry, id:
     if e.kind == .Method {
         let base = memberType(reg, slicePlace(g, p, ts, reg, e.left, depth))
         if base.kind == .Named {
+            if referenceOk { return unknown }
             decl = methodIn(p, ts, reg.entries[base.decl].source, e.token)
             if decl < 0 || !p.functions[decl].hasSelf { return unknown }
         } else {
@@ -2366,11 +2402,11 @@ fn sliceElementHint(g: Generator, p: Program, ts: Vec[Token], reg: Registry, id:
         }
     } else if explicit {
         let applied = p.expressions[e.left]
-        if applied.kind != .Generic || applied.annotation.applicationCount != 1 { return unknown }
+        if applied.kind != .Generic || (!projectOk && applied.annotation.applicationCount != 1) { return unknown }
         let target = p.expressions[applied.left]
-        if target.kind == .Field { decl = qualifiedArgumentFunction(g, p, ts, reg, target) } else if target.kind == .Name && localIndex(g, ts, target.token) < 0 { decl = functionIndex(g, p, ts, target.token) }
-    } else if localIndex(g, ts, e.token) < 0 {
-        decl = functionIndex(g, p, ts, e.token)
+        if target.kind == .Field { decl = qualifiedArgumentFunction(g, p, ts, reg, target) } else if target.kind == .Name { decl = unshadowedFunctionIndex(g, p, ts, target.token) }
+    } else {
+        decl = unshadowedFunctionIndex(g, p, ts, e.token)
     }
     if decl < 0 { return unknown }
     let f = p.functions[decl]
@@ -2378,30 +2414,172 @@ fn sliceElementHint(g: Generator, p: Program, ts: Vec[Token], reg: Registry, id:
     if f.hasSelf { arity -= 1 }
     if arity != e.argCount { return unknown }
     if f.genericCount == 0 && !explicit {
-        let result = instanceResult(reg, decl)
+        if referenceOk { return unknown }
+        var result = instanceResult(reg, decl)
+        if projectOk {
+            if result.kind != .Result { return unknown }
+            result = types.resultOk(reg, result)
+        }
         if result.kind == .Slice || result.kind == .Vec { return types.element(reg, result) }
         return unknown
     }
-    if f.owner >= 0 || f.genericCount != 1 || p.typeParams[f.genericStart].boundCount != 0 ||
-        !sequenceParameter(p, ts, f, f.result) { return unknown }
+    var output = f.result
+    if projectOk {
+        if output.kind != .Result { return unknown }
+        output = p.resultTypes[output.result].ok
+    }
+    if f.owner >= 0 || f.genericCount == 0 || (!projectOk && f.genericCount != 1) { return unknown }
+    var resultSlot = -1
+    if referenceOk { resultSlot = referenceSlot(p, ts, f, output) } else { resultSlot = sequenceSlot(p, ts, f, output) }
+    if resultSlot < 0 || p.typeParams[f.genericStart + resultSlot].boundCount != 0 { return unknown }
+    // Bounds on independent slots do not provide evidence for this result.
+    // The producer's ordinary signature check still validates all of them.
     if explicit {
-        let syn = p.typeApplications[p.expressions[e.left].annotation.applicationStart]
+        let applied = p.expressions[e.left].annotation
+        if applied.applicationCount != f.genericCount { return unknown }
+        let syn = p.typeApplications[applied.applicationStart + resultSlot]
         if syn.kind == .Named && syn.applicationCount == 0 && ts[syn.name + 1].text != "." {
-            return currentTypeParameter(g, p, ts, reg, syn.name)
+            let parameter = currentTypeParameter(g, p, ts, reg, syn.name)
+            if parameter.kind != .Unknown { return parameter }
         }
+        if projectOk && syn.kind == .Named { return types.existingNominalType(reg, ts, syn) }
         if types.isInteger(syn.kind) || types.isFloat(syn.kind) || syn.kind == .Bool || syn.kind == .Str || syn.kind == .String {
             return types.primitive(syn.kind)
         }
         return unknown
     }
-    if arity != 1 { return unknown }
-    let param = p.params[f.paramStart]
-    if param.byRef || param.callbackInput != 0 || param.ty.kind != .Slice || !sequenceParameter(p, ts, f, param.ty) { return unknown }
-    return sliceElementHint(g, p, ts, reg, p.lists[e.argStart], depth + 1)
+    // Only an immediate []T formal can witness the selected result slot.
+    // Other immediate generic slots are independent: do not infer, evaluate
+    // or commit them here. Forms that might constrain T indirectly remain
+    // unresolved and are handled by the ordinary call with explicit context.
+    if !projectOk && arity != 1 { return unknown }
+    var slot = -1
+    for i in 0..arity {
+        let param = p.params[f.paramStart + i]
+        if param.byRef || param.callbackInput != 0 { return unknown }
+        let sequence = sequenceSlot(p, ts, f, param.ty)
+        let direct = bareTypeSlot(p, ts, f, param.ty)
+        if param.ty.kind == .Slice && sequence == resultSlot {
+            if slot >= 0 { return unknown }
+            slot = i
+        } else if projectOk && f.genericCount > 1 &&
+            (param.ty.kind == .Slice && sequence >= 0 && sequence != resultSlot ||
+             direct >= 0 && direct != resultSlot) {
+            continue
+        } else if !(types.isInteger(param.ty.kind) || types.isFloat(param.ty.kind) ||
+                    param.ty.kind == .Bool || param.ty.kind == .Str) {
+            return unknown
+        }
+    }
+    if slot < 0 { return unknown }
+    return sequenceOrTryReferenceHint(g, p, ts, reg, p.lists[e.argStart + slot], depth + 1, false, false)
+}
+
+// Read only an already typed local or one visible field on it. Do not
+// dereference arbitrary descriptors, diagnose field access or evaluate places.
+fn directWitnessPlace(g: Generator, p: Program, ts: Vec[Token], reg: Registry, id: int) -> Type {
+    let unknown = types.primitive(.Unknown)
+    let e = p.expressions[unparenthesized(p, id)]
+    if e.kind == .Name {
+        let local = localIndex(g, ts, e.token)
+        if local >= 0 { return g.locals[local].ty }
+        return unknown
+    }
+    if e.kind != .Field { return unknown }
+    let root = p.expressions[unparenthesized(p, e.left)]
+    if root.kind != .Name { return unknown }
+    let local = localIndex(g, ts, root.token)
+    if local < 0 { return unknown }
+    var base = g.locals[local].ty
+    if base.kind == .Ref || base.kind == .RefMut { base = types.element(reg, base) }
+    if base.kind != .Named || reg.entries[base.decl].kind != .Struct ||
+        reg.entries[base.decl].sendError { return unknown }
+    for i in 0..reg.entries[base.decl].fieldCount {
+        let field = types.fieldOf(reg, base.decl, i)
+        if ts[field.name].text == ts[e.token].text {
+            if field.privateField && (g.file != reg.entries[base.decl].file ||
+                types.fileOf(reg, e.token) != reg.entries[base.decl].file) { return unknown }
+            return field.ty
+        }
+    }
+    return unknown
+}
+
+fn knownSlotWitness(g: Generator, p: Program, ts: Vec[Token], reg: Registry,
+    id: int, syn: TypeRef, directOnly: bool) -> Type {
+    let unknown = types.primitive(.Unknown)
+    let operand = p.expressions[unparenthesized(p, id)]
+    var place = id
+    if operand.kind == .Ref { place = operand.left }
+    var known = directWitnessPlace(g, p, ts, reg, place)
+    // Preserve the established ordinary witness domain, including deeper
+    // fields and indexed places, without acquiring it in receiver queries.
+    if !directOnly && known.kind == .Unknown {
+        known = slicePlace(g, p, ts, reg, place, 0)
+    }
+    if directOnly && operand.kind == .Ref && (known.kind == .Ref || known.kind == .RefMut) { return unknown }
+    if known.kind == .Ref || known.kind == .RefMut { known = types.element(reg, known) }
+    if syn.kind == .Slice {
+        if known.kind != .Slice && known.kind != .Vec && known.kind != .Args { return unknown }
+        known = types.element(reg, known)
+    }
+    if directOnly && (known.kind == .Ref || known.kind == .RefMut) { return unknown }
+    return known
+}
+
+// This is only used by the ordinary, source-ordered call path. Every
+// formal mentioning the missing slot must furnish the same exact projection.
+// Other formals may carry independent ordinary evidence, not another query.
+fn oneMissingArgumentHint(g: Generator, p: Program, ts: Vec[Token], reg: Registry,
+    e: Expression, f: Function, missing: int, ordinary: Type, directOnly: bool) -> Type {
+    let unknown = types.primitive(.Unknown)
+    var hint = unknown
+    var witnessed = false
+    for i in 0..f.paramCount {
+        let param = p.params[f.paramStart + i]
+        if param.byRef || param.callbackInput != 0 { return unknown }
+        let syn = param.ty
+        let isReference = syn.kind == .Ref
+        var slot = referenceSlot(p, ts, f, syn)
+        if syn.kind == .Slice { slot = sequenceSlot(p, ts, f, syn) }
+        if slot < 0 {
+            // Do not infer through a compound formal or a bare missing slot.
+            slot = bareTypeSlot(p, ts, f, syn)
+            if slot == missing { return unknown }
+            if slot < 0 {
+                if types.isInteger(syn.kind) || types.isFloat(syn.kind) ||
+                    syn.kind == .Bool || syn.kind == .Str { continue }
+                return unknown
+            }
+        }
+        let id = p.lists[e.argStart + i]
+        if slot != missing {
+            // A same-named method guess from peekType is not independent
+            // evidence. Confirm the ordinary binding from a typed place.
+            let known = knownSlotWitness(g, p, ts, reg, id, syn, directOnly)
+            if known.kind != .Unknown && types.same(known, ordinary) { witnessed = true }
+            continue
+        }
+        let source = p.expressions[unparenthesized(p, id)]
+        if source.kind == .Try {
+            let call = p.expressions[unparenthesized(p, source.left)]
+            if call.kind == .Method {
+                if moduleOf(g, reg, ts, p.expressions[call.left]) < 0 { return unknown }
+            } else if call.kind != .Call { return unknown }
+        } else if isReference || source.kind != .Slice ||
+            slicePlace(g, p, ts, reg, source.left, 0).kind == .Unknown {
+            return unknown
+        }
+        let item = sequenceOrTryReferenceHint(g, p, ts, reg, id, 0, false, isReference)
+        if item.kind == .Unknown || (hint.kind != .Unknown && !types.same(hint, item)) { return unknown }
+        hint = item
+    }
+    if !witnessed { return unknown }
+    return hint
 }
 
 fn prepareFunction(g: Generator, p: Program, ts: Vec[Token], reg: inout Registry,
-    e: Expression, decl: int) -> int {
+    e: Expression, decl: int, ordinaryCall: bool) -> int {
     let f = p.functions[decl]
     var args: Vec[Type] = []
     let explicit = e.left >= 0 && p.expressions[e.left].kind == .Generic
@@ -2453,11 +2631,22 @@ fn prepareFunction(g: Generator, p: Program, ts: Vec[Token], reg: inout Registry
         // fallback to exact []T formals and require agreement across them.
         if f.genericCount == 1 && args[0].kind == .Unknown && f.owner < 0 &&
             p.typeParams[f.genericStart].boundCount == 0 && count == f.paramCount && count == e.argCount {
+            // The existing slice evidence has precedence. Only an exact &T
+            // formal can request direct references from a free-function try.
+            var hasSlice = false
+            for i in 0..count {
+                let param = p.params[f.paramStart + i]
+                if !param.byRef && param.callbackInput == 0 && param.ty.kind == .Slice &&
+                    sequenceParameter(p, ts, f, param.ty) { hasSlice = true }
+            }
             var hint = types.primitive(.Unknown)
             for i in 0..count {
                 let param = p.params[f.paramStart + i]
-                if param.byRef || param.callbackInput != 0 || param.ty.kind != .Slice || !sequenceParameter(p, ts, f, param.ty) { continue }
-                let item = sliceElementHint(g, p, ts, reg, p.lists[e.argStart + i], 0)
+                if param.byRef || param.callbackInput != 0 { continue }
+                if hasSlice {
+                    if param.ty.kind != .Slice || !sequenceParameter(p, ts, f, param.ty) { continue }
+                } else if referenceSlot(p, ts, f, param.ty) != 0 { continue }
+                let item = sequenceOrTryReferenceHint(g, p, ts, reg, p.lists[e.argStart + i], 0, false, !hasSlice)
                 if item.kind == .Unknown || (hint.kind != .Unknown && !types.same(hint, item)) {
                     hint = types.primitive(.Unknown)
                     break
@@ -2465,6 +2654,16 @@ fn prepareFunction(g: Generator, p: Program, ts: Vec[Token], reg: inout Registry
                 hint = item
             }
             args[0] = hint
+        }
+        if ordinaryCall && f.owner < 0 && f.genericCount == 2 && count == f.paramCount && count == e.argCount &&
+            p.typeParams[f.genericStart].boundCount == 0 && p.typeParams[f.genericStart + 1].boundCount == 0 {
+            let firstMissing = args[0].kind == .Unknown
+            let secondMissing = args[1].kind == .Unknown
+            if firstMissing != secondMissing {
+                var missing = 1
+                if firstMissing { missing = 0 }
+                args[missing] = oneMissingArgumentHint(g, p, ts, reg, e, f, missing, args[1 - missing], false)
+            }
         }
         for arg in args {
             if arg.kind == .Unknown { lexer.fail(ts, e.token, "E0001", "cannot infer every type argument; write explicit type arguments") }
@@ -2479,8 +2678,8 @@ fn genericCallValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout R
     let applied = p.expressions[e.left]
     let callee = p.expressions[applied.left]
     var decl = -1
-    if callee.kind == .Name && localIndex(g, ts, callee.token) < 0 {
-        decl = functionIndex(g, p, ts, callee.token)
+    if callee.kind == .Name {
+        decl = unshadowedFunctionIndex(g, p, ts, callee.token)
     } else if callee.kind == .Field {
         let module = moduleOf(g, reg, ts, p.expressions[callee.left])
         if module < 0 { lexer.fail(ts, e.token, "U0001", "generic methods are outside the selfhost subset") }
@@ -2517,7 +2716,7 @@ fn userCall(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry,
         if callee.owner >= 0 && p.types[callee.owner].genericCount > 0 {
             lexer.fail(ts, e.token, "U0001", "static calls on generic types are outside the stage0 subset")
         }
-        concrete = prepareFunction(g, p, ts, &reg, e, index)
+        concrete = prepareFunction(g, p, ts, &reg, e, index, true)
     }
     let instance = reg.fnInstances[concrete]
     let pending = Value{ty: types.primitive(.Unknown), name: String{}}
@@ -3634,7 +3833,7 @@ fn methodResultType(g: Generator, p: Program, ts: Vec[Token], reg: inout Registr
     }
     if target.kind == .Module {
         if target.function >= 0 && p.functions[target.function].public {
-            let concrete = prepareFunction(g, p, ts, &reg, e, target.function)
+            let concrete = prepareFunction(g, p, ts, &reg, e, target.function, false)
             return reg.fnInstances[concrete].result
         }
         return types.primitive(.Unknown)
@@ -3802,7 +4001,7 @@ fn receiverType(g: Generator, p: Program, ts: Vec[Token], reg: inout Registry, i
             }
         }
         if function >= 0 && p.functions[function].genericCount > 0 {
-            let concrete = prepareFunction(g, p, ts, &reg, e, function)
+            let concrete = prepareFunction(g, p, ts, &reg, e, function, false)
             return reg.fnInstances[concrete].result
         }
     }
@@ -3862,6 +4061,125 @@ fn comparisonReceiver(g: inout Generator, p: Program, ts: Vec[Token], reg: inout
     return emitExpr(&g, p, ts, &reg, id)
 }
 
+// A receiver-only, read-only proof. It reports the pointee of an exact
+// &Slot return, not a fabricated reference Type or a function instance.
+// Normal call checking later decides the actual signature and provenance.
+fn oneMissingReceiverPointee(g: Generator, p: Program, ts: Vec[Token], reg: Registry,
+    call: Expression) -> Type {
+    let unknown = types.primitive(.Unknown)
+    if call.nameCount != 0 { return unknown }
+    var decl = -1
+    if call.kind == .Method {
+        // Discard aliases that might have another dispatch meaning before
+        // consulting the same target selector that the real call uses.
+        if qualifiedArgumentFunction(g, p, ts, reg, call) < 0 { return unknown }
+        let target = namedCallTarget(g, p, ts, reg, call)
+        if target.kind != .Module { return unknown }
+        decl = target.function
+    } else if call.kind == .Call && call.left < 0 {
+        decl = unshadowedFunctionIndex(g, p, ts, call.token)
+    }
+    if decl < 0 { return unknown }
+    let f = p.functions[decl]
+    if f.owner >= 0 || f.genericCount != 2 || f.paramCount != call.argCount ||
+        p.typeParams[f.genericStart].boundCount != 0 || p.typeParams[f.genericStart + 1].boundCount != 0 {
+        return unknown
+    }
+    let resultSlot = referenceSlot(p, ts, f, f.result)
+    if resultSlot < 0 { return unknown }
+    var knownSlot = -1
+    var known = unknown
+    for i in 0..f.paramCount {
+        let param = p.params[f.paramStart + i]
+        if param.byRef || param.consuming || param.callbackInput != 0 { return unknown }
+        let syn = param.ty
+        var slot = referenceSlot(p, ts, f, syn)
+        if syn.kind == .Slice { slot = sequenceSlot(p, ts, f, syn) }
+        if slot < 0 { slot = bareTypeSlot(p, ts, f, syn) }
+        if slot < 0 {
+            if types.isInteger(syn.kind) || types.isFloat(syn.kind) ||
+                syn.kind == .Bool || syn.kind == .Str { continue }
+            return unknown
+        }
+        let id = p.lists[call.argStart + i]
+        let operand = p.expressions[unparenthesized(p, id)]
+        if operand.kind == .Try || operand.kind == .Slice { continue }
+        let item = knownSlotWitness(g, p, ts, reg, id, syn, true)
+        if item.kind == .Unknown { return unknown }
+        if knownSlot >= 0 && (knownSlot != slot || !types.same(known, item)) { return unknown }
+        knownSlot = slot
+        known = item
+    }
+    if knownSlot < 0 { return unknown }
+    let inferred = oneMissingArgumentHint(g, p, ts, reg, call, f, 1 - knownSlot, known, true)
+    if inferred.kind == .Unknown { return unknown }
+    if resultSlot == knownSlot { return known }
+    return inferred
+}
+
+fn readonlyReceiverShape(g: Generator, p: Program, ts: Vec[Token], reg: Registry,
+    id: int, depth: int) -> Type {
+    let unknown = types.primitive(.Unknown)
+    if depth >= 128 { return unknown }
+    let e = p.expressions[unparenthesized(p, id)]
+    if e.kind == .Unary && ts[e.token].text == "*" {
+        // Only the direct call proof establishes an exact shared &Slot.
+        // Do not recursively strip dereferences or infer from a field's
+        // projected value shape. Lowering still checks and evaluates '*'.
+        let operand = p.expressions[unparenthesized(p, e.left)]
+        return oneMissingReceiverPointee(g, p, ts, reg, operand)
+    }
+    if e.kind == .Field {
+        let base = readonlyReceiverShape(g, p, ts, reg, e.left, depth + 1)
+        if base.kind != .Named || reg.entries[base.decl].sendError { return unknown }
+        for i in 0..reg.entries[base.decl].fieldCount {
+            let field = types.fieldOf(reg, base.decl, i)
+            if ts[field.name].text == ts[e.token].text && (!field.privateField || g.file == reg.entries[base.decl].file) {
+                return field.ty
+            }
+        }
+        return unknown
+    }
+    return oneMissingReceiverPointee(g, p, ts, reg, e)
+}
+
+// Only the value-dispatch path may use this shape. Do not offer it to
+// receiverType, place/inout checks, generic outer inference or spawn.
+fn readonlyMethodShape(g: Generator, p: Program, ts: Vec[Token], reg: Registry, e: Expression) -> Type {
+    let base = readonlyReceiverShape(g, p, ts, reg, e.left, 0)
+    let unknown = types.primitive(.Unknown)
+    if base.kind == .Named && !reg.entries[base.decl].sendError {
+        let owner = reg.entries[base.decl].source
+        if owner < 0 { return unknown }
+        let method = methodIn(p, ts, owner, e.token)
+        if method >= 0 {
+            let f = p.functions[method]
+            if f.hasSelf && f.genericCount == 0 && p.types[owner].genericCount == 0 &&
+                f.paramCount == e.argCount + 1 && !p.params[f.paramStart].byRef &&
+                !p.params[f.paramStart].consuming &&
+                !(p.types[owner].hasDrop && ts[f.name].text == "drop") { return base }
+        }
+    }
+    if e.argCount == 0 && ts[e.token].text == "len" &&
+        (stringLike(base) || base.kind == .Vec || base.kind == .Slice) { return base }
+    return unknown
+}
+
+fn preparedNamedMethod(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry,
+    e: Expression, base: Value, method: int) -> Value {
+    let f = p.functions[method]
+    if !f.hasSelf { lexer.fail(ts, e.token, "E0001", "this function has no self parameter: call it on the type") }
+    if p.types[f.owner].hasDrop && ts[f.name].text == "drop" {
+        lexer.fail(ts, e.token, "E0801", "a drop method is called by the compiler when the value is dropped")
+    }
+    if p.params[f.paramStart].byRef {
+        lexer.fail(ts, p.expressions[e.left].token, "E0014", "an inout method receiver must be a variable or its field")
+    }
+    let concrete = prepareMethodInstance(g, p, ts, &reg, e, method, base.ty)
+    let instance = reg.fnInstances[concrete]
+    return checkedCall(&g, p, ts, &reg, e, instance, concrete, -1, e.left, base, -1)
+}
+
 fn methodValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registry, e: Expression) -> Value {
     let name = ts[e.token].text.clone()
     let receiver = p.expressions[e.left]
@@ -3884,8 +4202,16 @@ fn methodValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regist
     }
     if e.nameCount > 0 { lexer.fail(ts, e.token, "U0001", "named arguments outside enum construction are outside this subset") }
     if receiver.kind == .HeapType { return heapConstructor(&g, p, ts, &reg, e) }
-    let receiverTyRaw = receiverType(g, p, ts, &reg, e.left, 0)
-    if g.allocOwner >= 0 { g.allocReceivers[g.allocReceivers.len()-1] = receiverTyRaw }
+    var shape = types.primitive(.Unknown)
+    if namedTarget.kind == .Value && !namedTarget.namespace {
+        shape = readonlyMethodShape(g, p, ts, reg, e)
+    }
+    let valueDispatch = shape.kind != .Unknown
+    var receiverTyRaw = shape
+    if !valueDispatch {
+        receiverTyRaw = receiverType(g, p, ts, &reg, e.left, 0)
+        if g.allocOwner >= 0 { g.allocReceivers[g.allocReceivers.len()-1] = receiverTyRaw }
+    }
     let receiverHandle = derefType(reg, receiverTyRaw)
     if receiverHandle.kind == .Join { return joinValue(&g, p, ts, &reg, e) }
     if name == "clone" && e.argCount == 0 && (receiverHandle.kind == .Rc || receiverHandle.kind == .Arc || receiverHandle.kind == .Channel) {
@@ -3895,6 +4221,21 @@ fn methodValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regist
     }
     let receiverTy = memberType(reg, receiverTyRaw)
     if receiverTy.kind == .Dyn { return dynamicCall(&g, p, ts, &reg, e, receiverTy.decl) }
+    if valueDispatch && receiverTy.kind == .Named {
+        // This is the actual receiver evaluation, not a probe. Preserve its
+        // Value (including loans/origins) when checking the method arguments.
+        let raw = emitExpr(&g, p, ts, &reg, e.left)
+        if g.allocOwner >= 0 { g.allocReceivers[g.allocReceivers.len()-1] = raw.ty }
+        // Match emitExpected for by-value self: read &Copy before later
+        // arguments can mutate the owner. Non-Copy loans must stay live.
+        let fitted = fitValue(&g, reg, ts, receiver.token, raw, shape)
+        let base = memberValue(&g, reg, fitted)
+        if !types.same(base.ty, shape) {
+            lexer.fail(ts, e.token, "E0001", "the receiver type is not known here")
+        }
+        let method = methodIn(p, ts, reg.entries[base.ty.decl].source, e.token)
+        return preparedNamedMethod(&g, p, ts, &reg, e, base, method)
+    }
     if receiverTy.kind == .Named {
         let method = methodIn(p, ts, reg.entries[receiverTy.decl].source, e.token)
         if method >= 0 {
@@ -4039,6 +4380,7 @@ fn methodValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regist
     var evaluatedBase = Value{ty: types.primitive(.Unknown), name: String{}}
     if name == "totalCmp" { evaluatedBase = comparisonReceiver(&g, p, ts, &reg, e.left, 0)
     } else { evaluatedBase = emitExpr(&g, p, ts, &reg, e.left) }
+    if valueDispatch && g.allocOwner >= 0 { g.allocReceivers[g.allocReceivers.len()-1] = evaluatedBase.ty }
     let handle = derefValue(g, reg, evaluatedBase)
     if name == "clone" && e.argCount == 0 && (handle.ty.kind == .Rc || handle.ty.kind == .Arc || handle.ty.kind == .Channel) {
         return sharedClone(&g, reg, ts, e, handle)
@@ -4065,19 +4407,7 @@ fn methodValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regist
     if base.ty.kind == .Named {
         if reg.entries[base.ty.decl].sendError { lexer.fail(ts, e.token, "E0010", "SendError has no methods") }
         let method = methodIn(p, ts, reg.entries[base.ty.decl].source, e.token)
-        if method >= 0 {
-            let f = p.functions[method]
-            if !f.hasSelf { lexer.fail(ts, e.token, "E0001", "this function has no self parameter: call it on the type") }
-            if p.types[f.owner].hasDrop && ts[f.name].text == "drop" {
-                lexer.fail(ts, e.token, "E0801", "a drop method is called by the compiler when the value is dropped")
-            }
-            if p.params[f.paramStart].byRef {
-                lexer.fail(ts, receiver.token, "E0014", "an inout method receiver must be a variable or its field")
-            }
-            let concrete = prepareMethodInstance(g, p, ts, &reg, e, method, base.ty)
-            let instance = reg.fnInstances[concrete]
-            return checkedCall(&g, p, ts, &reg, e, instance, concrete, -1, e.left, base, -1)
-        }
+        if method >= 0 { return preparedNamedMethod(&g, p, ts, &reg, e, base, method) }
     }
     if base.ty.kind == .Arena { return arenaQuery(&g, p, ts, &reg, e, base) }
     if base.ty.kind == .Deque {
@@ -4936,6 +5266,7 @@ fn standardCallOp(module: int, name: str) -> int {
     if module == 2 && name == "pathKind" { return 27 }
     if module == 2 && name == "dirPage" { return 28 }
     if module == 2 && name == "readTextChunk" { return 29 }
+    if module == 2 && name == "readProjectTextChunk" { return 43 }
     if module == 8 {
         if name == "listen" { return 31 }
         if name == "port" { return 32 }
@@ -4959,7 +5290,7 @@ fn standardCallValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout 
     var arity = 1
     if op == 2 || op == 5 || op == 6 || op == 10 || op == 12 || op == 16 || op == 18 || op == 22 || op == 23 || op == 28 { arity = 2 }
     if op == 4 || op == 11 || op == 17 { arity = 0 }
-    if op == 9 || op == 29 { arity = 3 }
+    if op == 9 || op == 29 || op == 43 { arity = 3 }
     if op == 13 { arity = 7 }
     if op == 30 { arity = 9 }
     if op == 31 { arity = 0 }
@@ -5057,7 +5388,7 @@ fn standardCallValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout 
             if op == 36 && i == 1 { expected = types.unary(&reg, .Slice, types.primitive(.Byte)) }
         }
         if op == 13 && i == 6 { expected = types.primitive(.Int) }
-        if op == 24 || ((op == 22 || op == 23) && i == 1) || (op == 29 && i > 0) { expected = types.primitive(.Int) }
+        if op == 24 || ((op == 22 || op == 23) && i == 1) || ((op == 29 || op == 43) && i > 0) { expected = types.primitive(.Int) }
         let arg = emitRead(&g, p, ts, &reg, argId, expected)
         if expected.kind == .Str {
             if !stringLike(arg.ty) { require(reg, ts, argToken, arg.ty, expected) }
@@ -5101,6 +5432,7 @@ fn standardCallValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout 
     if op == 27 { function = "yv_fs_path_kind" }
     if op == 28 { function = "yv_fs_dir_page" }
     if op == 29 { function = "yv_fs_read_text_chunk" }
+    if op == 43 { function = "yv_fs_read_project_text_chunk" }
     if op == 30 { function = "yv_process_run_capture" }
     if op == 31 { function = "yv_tcp_listen" }
     if op == 32 { function = "yv_tcp_port" }
@@ -9492,7 +9824,7 @@ fn prepareMethodInstance(g: Generator, p: Program, ts: Vec[Token], reg: inout Re
     e: Expression, decl: int, receiver: Type) -> int {
     let f = p.functions[decl]
     if f.owner < 0 || p.types[f.owner].genericCount == 0 {
-        return prepareFunction(g, p, ts, &reg, e, decl)
+        return prepareFunction(g, p, ts, &reg, e, decl, false)
     }
     if receiver.kind != .Named {
         lexer.fail(ts, e.token, "E0001", "a generic type method requires a concrete receiver")
@@ -9720,7 +10052,7 @@ fn spawnValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Registr
         let _ = emitExpr(&g, p, ts, &reg, e.left)
         lexer.fail(ts, call.token, "U0001", "spawn can only run a function defined in this program")
     }
-    let concrete = prepareFunction(g, p, ts, &reg, call, function)
+    let concrete = prepareFunction(g, p, ts, &reg, call, function, false)
     let instance = reg.fnInstances[concrete]
     let pending = Value{ty: types.primitive(.Unknown), name: String{}}
     let scopeRoot = g.threadScopes[g.threadScopes.len() - 1]

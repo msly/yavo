@@ -1,0 +1,26 @@
+use std/csv
+use lib/views
+use lib/stats
+
+struct Cell {
+    value: String
+}
+
+fn exercise(cells: []Cell) -> int ! CsvError {
+    let explicit = stats.width(try views.checked[Cell](cells, 0))
+    let inferred = stats.width(try views.checked(cells, 0))
+    return explicit + inferred
+}
+
+fn qualify(cells: []stats.Cell) -> int ! CsvError {
+    return stats.width(try views.checked[stats.Cell](cells, 0))
+}
+
+fn main() {
+    let cells: Vec[Cell] = [Cell{value: "snow".toString()}]
+    let width = exercise(cells) catch _ { panic("unexpected cell error") }
+    assert(width == 2)
+    let imported: Vec[stats.Cell] = [stats.Cell{value: 27}]
+    let q = qualify(imported) catch _ { panic("unexpected qualified cell error") }
+    assert(q == 1)
+}

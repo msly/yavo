@@ -1,0 +1,9 @@
+use std/csv
+use lib/views
+use lib/stats
+
+fn bad(items: []String, tag: &stats.Cell) -> int ! CsvError {
+    return (*stats.tagged(try views.at(items, missing_first), &tag.value)).len() + missing_later
+}
+
+fn main() {}

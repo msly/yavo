@@ -1,0 +1,21 @@
+use std/os
+use lib/table
+
+fn run() -> int {
+    let args = os.args()
+    if args.len() != 2 {
+        eprintln("usage: project-count FILE")
+        return 2
+    }
+    let count = table.count(args[1]) catch e {
+        eprintln("error: byte ${e.offset} ${e.code}")
+        return 3
+    }
+    println(count)
+    return 0
+}
+
+fn main() {
+    let status = run()
+    if status != 0 { os.exit(status) }
+}

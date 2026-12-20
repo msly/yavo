@@ -6,6 +6,9 @@
 /* Strict C17 hides POSIX declarations; the runtime is the first header of every generated
  * file, so request them here (signals and alternate stacks are used for P-STACK). */
 #if !defined(_WIN32)
+#if defined(__linux__) && !defined(_GNU_SOURCE)
+#define _GNU_SOURCE 1 /* O_PATH for search-only project directories. */
+#endif
 #ifndef _DEFAULT_SOURCE
 #define _DEFAULT_SOURCE 1
 #endif
@@ -28,6 +31,7 @@
 #ifdef _WIN32
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
+#include <winternl.h>
 #include <wchar.h>
 #else
 #include <errno.h>
@@ -43,6 +47,7 @@
 #include <unistd.h>
 #ifdef __APPLE__
 #include <mach-o/dyld.h>
+#include <sys/sysctl.h>
 #endif
 #endif
 
@@ -1642,8 +1647,116 @@ typedef HANDLE yv_input_handle;
 typedef int yv_input_handle;
 #endif
 
-static int yv_regular_open(yv_str path, int64_t offset, yv_input_handle *out, int64_t *code,
-                           uint32_t line, uint32_t col) {
+/* A project source path starts at cwd and consists of plain components.
+ * Keep this check at the OS boundary, even when imports came from identifiers. */
+static bool yv_project_source_path(yv_str path) {
+    if (path.len < 6 || path.ptr[0] != '.' || path.ptr[1] != '/') return false;
+    if (memcmp(path.ptr + path.len - 3, ".yv", 3) != 0) return false;
+    int64_t start = 2;
+    for (int64_t i = start; i <= path.len; ++i) {
+        if (i == path.len || path.ptr[i] == '/') {
+            int64_t n = i - start;
+            if (!n || (i == path.len && n <= 3) ||
+                (path.ptr[start] == '.' && (n == 1 || (n == 2 && path.ptr[start + 1] == '.'))))
+                return false;
+#ifdef _WIN32
+            /* Win32 normalization would otherwise allow aliases like ".. ". */
+            if (path.ptr[i - 1] == '.' || path.ptr[i - 1] == ' ') return false;
+#endif
+            start = i + 1;
+        } else {
+            unsigned char c = (unsigned char)path.ptr[i];
+            if (c < 32 || c == 127 || c == ':' || c == '\\') return false;
+        }
+    }
+    return true;
+}
+
+#ifdef _WIN32
+/* Open one component at a time relative to the verified directory handle.
+ * Attribute-only opens do not establish the sharing protection we need;
+ * never look up a checked prefix again by path. */
+typedef NTSTATUS (NTAPI *yv_nt_create_file)(PHANDLE, ACCESS_MASK, POBJECT_ATTRIBUTES,
+    PIO_STATUS_BLOCK, PLARGE_INTEGER, ULONG, ULONG, ULONG, ULONG, PVOID, ULONG);
+typedef ULONG (NTAPI *yv_nt_to_dos_error)(NTSTATUS);
+
+static HANDLE yv_project_open_windows(wchar_t *path, int64_t *error) {
+    HMODULE nt = GetModuleHandleW(L"ntdll.dll");
+    yv_nt_create_file create = nt ? (yv_nt_create_file)GetProcAddress(nt, "NtCreateFile") : NULL;
+    yv_nt_to_dos_error convert = nt ? (yv_nt_to_dos_error)GetProcAddress(nt, "RtlNtStatusToDosError") : NULL;
+    if (!create || !convert) { *error = ERROR_CALL_NOT_IMPLEMENTED; return INVALID_HANDLE_VALUE; }
+    HANDLE dir = CreateFileW(L".", FILE_TRAVERSE | FILE_READ_ATTRIBUTES | SYNCHRONIZE,
+                             FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, NULL,
+                             OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS, NULL);
+    if (dir == INVALID_HANDLE_VALUE) { *error = GetLastError(); return INVALID_HANDLE_VALUE; }
+    wchar_t *part = path + 2;
+    for (;;) {
+        wchar_t *slash = wcschr(part, L'/');
+        size_t bytes = (slash ? (size_t)(slash - part) : wcslen(part)) * sizeof *part;
+        if (bytes > UINT16_MAX) {
+            *error = ERROR_FILENAME_EXCED_RANGE;
+            CloseHandle(dir);
+            return INVALID_HANDLE_VALUE;
+        }
+        UNICODE_STRING name = {(USHORT)bytes, (USHORT)bytes, part};
+        /* Every lookup is a single component. FILE_OPEN_REPARSE_POINT
+         * opens the link itself for rejection below. Do not combine it with
+         * the object manager's conflicting OBJ_DONT_REPARSE policy. */
+        OBJECT_ATTRIBUTES attr = {.Length = sizeof attr, .RootDirectory = dir, .ObjectName = &name,
+                                  .Attributes = OBJ_CASE_INSENSITIVE};
+        IO_STATUS_BLOCK io;
+        HANDLE next;
+        /* NtCreateFile validates SYNCHRONIZE for synchronous opens before
+         * generic rights are mapped. FILE_GENERIC_READ includes it explicitly. */
+        ACCESS_MASK access = slash ? FILE_TRAVERSE | FILE_READ_ATTRIBUTES | SYNCHRONIZE : FILE_GENERIC_READ;
+        ULONG options = FILE_OPEN_REPARSE_POINT | FILE_SYNCHRONOUS_IO_NONALERT |
+                        (slash ? FILE_DIRECTORY_FILE : FILE_NON_DIRECTORY_FILE);
+        NTSTATUS status = create(&next, access, &attr, &io, NULL, 0, FILE_SHARE_READ,
+                                 FILE_OPEN, options, NULL, 0);
+        CloseHandle(dir);
+        if (status < 0) { *error = convert(status); return INVALID_HANDLE_VALUE; }
+        BY_HANDLE_FILE_INFORMATION info;
+        if (!GetFileInformationByHandle(next, &info)) *error = GetLastError();
+        else if (info.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT) *error = ERROR_ACCESS_DENIED;
+        if (*error) { CloseHandle(next); return INVALID_HANDLE_VALUE; }
+        if (!slash) return next;
+        dir = next;
+        part = slash + 1;
+    }
+}
+#else
+/* Descend from a cwd descriptor. Never resolve a previously checked prefix
+ * again by name, and apply the same no-follow rule to the leaf. */
+static int yv_project_open(char *path, int flags) {
+#if defined(O_SEARCH)
+    const int search = O_SEARCH;
+#elif defined(O_PATH)
+    const int search = O_PATH;
+#else
+    const int search = O_RDONLY;
+#endif
+    const int directory_flags = search | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC;
+    int dir = AT_FDCWD;
+    char *part = path + 2;
+    for (;;) {
+        char *slash = strchr(part, '/');
+        if (slash) *slash = 0;
+        int next;
+        do next = openat(dir, part, slash ? directory_flags : flags);
+        while (next < 0 && errno == EINTR);
+        int error = errno;
+        if (dir != AT_FDCWD) (void)close(dir);
+        if (next < 0) { errno = error; return -1; }
+        if (!slash) return next;
+        dir = next;
+        part = slash + 1;
+    }
+}
+#endif
+
+static int yv_regular_open_mode(yv_str path, int64_t offset, yv_input_handle *out, int64_t *code,
+                                uint32_t line, uint32_t col, bool project) {
+    if (project && !yv_project_source_path(path)) return 3;
     char *p = yv_path_copy(path, line, col);
     if (p == NULL) return 3;
     int64_t err = 0;
@@ -1651,9 +1764,14 @@ static int yv_regular_open(yv_str path, int64_t offset, yv_input_handle *out, in
     wchar_t *w = yv_wide(p);
     free(p);
     if (w == NULL) return 3;
-    HANDLE h = CreateFileW(w, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING,
-                           FILE_FLAG_OPEN_REPARSE_POINT, NULL);
-    DWORD open_error = h == INVALID_HANDLE_VALUE ? GetLastError() : 0;
+    HANDLE h;
+    if (project) h = yv_project_open_windows(w, &err);
+    else {
+        h = CreateFileW(w, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING,
+                        FILE_FLAG_OPEN_REPARSE_POINT, NULL);
+        if (h == INVALID_HANDLE_VALUE) err = GetLastError();
+    }
+    DWORD open_error = (DWORD)err;
     free(w);
     if (h == INVALID_HANDLE_VALUE) {
         *code = (int64_t)open_error;
@@ -1672,8 +1790,9 @@ static int yv_regular_open(yv_str path, int64_t offset, yv_input_handle *out, in
 #else
     /* Refuse a replaced symlink and do not block opening a replaced FIFO. */
     int fd;
-    do fd = open(p, O_RDONLY | O_CLOEXEC | O_NOFOLLOW | O_NONBLOCK | O_NOCTTY);
-    while (fd < 0 && errno == EINTR);
+    int flags = O_RDONLY | O_CLOEXEC | O_NOFOLLOW | O_NONBLOCK | O_NOCTTY;
+    if (project) fd = yv_project_open(p, flags);
+    else do fd = open(p, flags); while (fd < 0 && errno == EINTR);
     int open_error = fd < 0 ? errno : 0;
     free(p);
     if (fd < 0) {
@@ -1703,16 +1822,21 @@ static int yv_regular_open(yv_str path, int64_t offset, yv_input_handle *out, in
     return 0;
 }
 
+static int yv_regular_open(yv_str path, int64_t offset, yv_input_handle *out, int64_t *code,
+                           uint32_t line, uint32_t col) {
+    return yv_regular_open_mode(path, offset, out, code, line, col, false);
+}
+
 /* Return a nonempty complete UTF-8 prefix or EOF; callers advance by its
  * actual byte length. If a malformed sequence follows valid bytes, the next
  * call reports its absolute offset. A 4-byte minimum guarantees progress at
  * a valid code point. Each call opens its own regular file, with no snapshot
  * or protection against replacement of ancestor directories. */
-static int yv_fs_read_text_chunk(yv_str path, int64_t offset, int64_t max_bytes, yv_string *out,
-                                 int64_t *code, uint32_t line, uint32_t col) {
+static int yv_fs_read_text_chunk_mode(yv_str path, int64_t offset, int64_t max_bytes, yv_string *out,
+                                      int64_t *code, uint32_t line, uint32_t col, bool project) {
     if (offset < 0 || max_bytes < 4) return 5;
     yv_input_handle fd;
-    int status = yv_regular_open(path, offset, &fd, code, line, col);
+    int status = yv_regular_open_mode(path, offset, &fd, code, line, col, project);
     if (status) return status;
     int64_t err = 0;
     int64_t limit = max_bytes < 65536 ? max_bytes : 65536;
@@ -1756,6 +1880,16 @@ static int yv_fs_read_text_chunk(yv_str path, int64_t offset, int64_t max_bytes,
     }
     if (bad > 0) out->len = bad;
     return 0;
+}
+
+static int yv_fs_read_text_chunk(yv_str path, int64_t offset, int64_t max_bytes, yv_string *out,
+                                 int64_t *code, uint32_t line, uint32_t col) {
+    return yv_fs_read_text_chunk_mode(path, offset, max_bytes, out, code, line, col, false);
+}
+
+static int yv_fs_read_project_text_chunk(yv_str path, int64_t offset, int64_t max_bytes, yv_string *out,
+                                         int64_t *code, uint32_t line, uint32_t col) {
+    return yv_fs_read_text_chunk_mode(path, offset, max_bytes, out, code, line, col, true);
 }
 
 /* Binary file contents. Reject invalid limits before even inspecting the path.
@@ -2971,6 +3105,23 @@ static int yv_capture_pump(yv_capture *capture, int readers[2], bool final, bool
     return 0;
 }
 
+#ifdef __APPLE__
+/* XNU killpg skips zombies and reports EPERM when there was nobody to
+ * signal. Confirm that case before reaping the leader; an inaccessible,
+ * truncated or still-live group must remain a supervision failure. */
+static bool yv_capture_group_exited(pid_t pid) {
+    int mib[] = {CTL_KERN, KERN_PROC, KERN_PROC_PGRP, pid};
+    struct kinfo_proc members[8];
+    size_t size = sizeof members;
+    if (sysctl(mib, 4, members, &size, NULL, 0) < 0 ||
+        size > sizeof members || size % sizeof members[0]) return false;
+    for (size_t i = 0; i < size / sizeof members[0]; ++i) {
+        if (members[i].kp_proc.p_stat != SZOMB) return false;
+    }
+    return true;
+}
+#endif
+
 /* Observe exit without reaping: the PID stays pinned until after killpg. */
 static int yv_capture_watch(yv_capture *capture, int readers[2], pid_t pid, int64_t start,
                             int64_t timeout_ms, bool *timed_out) {
@@ -3336,7 +3487,14 @@ static int yv_process_launch(yv_capture *capture, yv_str program, yv_vec args, y
             /* No group signal after reaping: the PID might have been reused.
              * A deadline in the launch handshake can precede setpgid. */
             if (!launched || failure != ECHILD) {
-                if (kill(-pid, SIGKILL) < 0 && errno != ESRCH && !failure) failure = errno;
+                if (kill(-pid, SIGKILL) < 0 && errno != ESRCH && !failure) {
+                    int group_error = errno;
+#ifdef __APPLE__
+                    if (group_error == EPERM && launched && !*timed_out && yv_capture_group_exited(pid))
+                        group_error = 0;
+#endif
+                    failure = group_error;
+                }
                 if (*timed_out || failure) (void)kill(pid, SIGKILL);
             }
             timeout_ms = 0; /* Drain/watch is over. Always join the direct child below. */

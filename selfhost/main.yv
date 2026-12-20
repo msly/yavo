@@ -68,21 +68,16 @@ fn moduleKey(ts: Vec[Token], item: ModuleImport) -> String {
     return key
 }
 
-// Test workers may open only regular files directly in the inherited cwd.
-// No intermediate component can be a link. Each chunk open rejects final
-// links/reparse points atomically, including replacements after discovery.
-// The ordinary commands keep their existing input and import rules.
+// The worker loads the same entry-relative module graph as ordinary builds,
+// but uses a cwd-anchored reader that refuses links in every component.
 fn sourceText(path: str, testBuild: bool) -> String ! String {
     if !testBuild {
         let text = fs.readText(path) catch _ { return err("cannot read input".toString()) }
         return ok(text)
     }
-    if !path.startsWith("./") || !test_discover.validName(path[2..path.len()]) {
-        return err("expected a test source directly in the current directory".toString())
-    }
     var source = String{}
     loop {
-        let chunk = fs.readTextChunk(path, source.len(), 65536) catch problem {
+        let chunk = fs.readProjectTextChunk(path, source.len(), 65536) catch problem {
             return err(format("cannot read regular test source '${path}' (no links): ${problem}"))
         }
         if chunk.len() == 0 { break }
@@ -166,9 +161,6 @@ fn loadProgram(source: str, path: str, jsonMode: bool, capture: bool, repair: bo
         var j = 0
         while j < state.files[file].importCount {
             let item = state.imports[start + j]
-            if testBuild && !item.standard && item.prefixCount != 0 {
-                lexer.fail(tokens, item.alias, "U0001", "test modules must be in the current directory")
-            }
             let key = moduleKey(tokens, item)
             var found = fileIndex.getCopy(key) ?? -1
             if found < 0 {
@@ -298,7 +290,8 @@ fn command(args: []str) -> int {
         return test_command.execute(options)
     }
     let testBuild = name == "__test-build"
-    if testBuild && (args.len() != 5 || args[3] != "-o" || !args[2].startsWith("./")) {
+    if testBuild && (args.len() != 5 || args[3] != "-o" || !args[2].startsWith("./") ||
+                    !test_discover.validName(args[2][2..args[2].len()])) {
         eprintln("invalid test build arguments")
         return 2
     }

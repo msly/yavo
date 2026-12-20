@@ -1,0 +1,9 @@
+use lib/views
+use lib/stats
+
+fn run(items: []String) -> int ! int {
+    let cell = try views.checked(items, 0)
+    return stats.width(cell)
+}
+
+fn main() {}

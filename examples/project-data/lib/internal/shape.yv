@@ -1,0 +1,11 @@
+use std/csv
+
+pub fn width(p: &CsvParser, required: int) -> () ! CsvError {
+    if required < 0 { return err(CsvError{offset: p.start, code: "invalid-width".toString()}) }
+    if p.fields.len() < required {
+        return err(CsvError{offset: p.end, code: "short-row".toString()})
+    }
+    if p.fields.len() > required {
+        return err(CsvError{offset: p.starts[required], code: "wide-row".toString()})
+    }
+}

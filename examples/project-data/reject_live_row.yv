@@ -1,0 +1,10 @@
+use std/csv
+
+fn main() {
+    var reader = csv.open("fixtures/valid.csv", 1048576)
+    let first = csv.next(&reader) catch _ { panic("header") }
+    assert(first)
+    let field = reader.parser.fields[0]
+    let _ = csv.next(&reader) catch _ { panic("row") }
+    println(field)
+}

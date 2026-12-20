@@ -1,0 +1,12 @@
+use std/csv
+use lib/views
+use lib/stats
+
+fn bad(tag: &stats.Cell) -> int ! CsvError {
+    var items: Vec[String] = ["雪".toString()]
+    let held = stats.tagged(try views.at(items, 0), &tag.value)
+    items.push("new".toString())
+    return (*held).len()
+}
+
+fn main() {}

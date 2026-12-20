@@ -1,0 +1,29 @@
+use lib/table
+
+fn main() {
+    // Exceed the 256 input slots even if just one path leaks per iteration.
+    for i in 0..257 {
+        let count = table.count("fixtures/valid.csv") catch _ { panic("count") }
+        assert(count == 2)
+        let found = table.contains("fixtures/bad-width.csv", "name", "雪") catch _ {
+            panic("early lookup")
+        }
+        assert(found)
+        let absent = table.contains("fixtures/valid.csv", "name", "never") catch _ {
+            panic("complete lookup")
+        }
+        assert(!absent)
+        let _ = table.count("fixtures/bad-width.csv") catch issue {
+            assert(issue.code == "short-row")
+            assert(issue.offset == 24)
+            continue
+        }
+        panic("expected width error")
+    }
+    let _ = table.count("fixtures/bad-header.csv") catch issue {
+        assert(issue.code == "duplicate-header")
+        assert(issue.offset == 5)
+        return
+    }
+    panic("expected duplicate header")
+}
