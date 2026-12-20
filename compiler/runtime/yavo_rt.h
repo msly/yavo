@@ -47,6 +47,7 @@
 #include <unistd.h>
 #ifdef __APPLE__
 #include <mach-o/dyld.h>
+#include <sys/sysctl.h>
 #endif
 #endif
 
@@ -1698,8 +1699,11 @@ static HANDLE yv_project_open_windows(wchar_t *path, int64_t *error) {
             return INVALID_HANDLE_VALUE;
         }
         UNICODE_STRING name = {(USHORT)bytes, (USHORT)bytes, part};
+        /* Every lookup is a single component. FILE_OPEN_REPARSE_POINT
+         * opens the link itself for rejection below. Do not combine it with
+         * the object manager's conflicting OBJ_DONT_REPARSE policy. */
         OBJECT_ATTRIBUTES attr = {.Length = sizeof attr, .RootDirectory = dir, .ObjectName = &name,
-                                  .Attributes = OBJ_CASE_INSENSITIVE | OBJ_DONT_REPARSE};
+                                  .Attributes = OBJ_CASE_INSENSITIVE};
         IO_STATUS_BLOCK io;
         HANDLE next;
         ACCESS_MASK access = slash ? FILE_TRAVERSE | FILE_READ_ATTRIBUTES | SYNCHRONIZE : GENERIC_READ;
@@ -3099,6 +3103,23 @@ static int yv_capture_pump(yv_capture *capture, int readers[2], bool final, bool
     return 0;
 }
 
+#ifdef __APPLE__
+/* XNU killpg skips zombies and reports EPERM when there was nobody to
+ * signal. Confirm that case before reaping the leader; an inaccessible,
+ * truncated or still-live group must remain a supervision failure. */
+static bool yv_capture_group_exited(pid_t pid) {
+    int mib[] = {CTL_KERN, KERN_PROC, KERN_PROC_PGRP, pid};
+    struct kinfo_proc members[8];
+    size_t size = sizeof members;
+    if (sysctl(mib, 4, members, &size, NULL, 0) < 0 ||
+        size > sizeof members || size % sizeof members[0]) return false;
+    for (size_t i = 0; i < size / sizeof members[0]; ++i) {
+        if (members[i].kp_proc.p_stat != SZOMB) return false;
+    }
+    return true;
+}
+#endif
+
 /* Observe exit without reaping: the PID stays pinned until after killpg. */
 static int yv_capture_watch(yv_capture *capture, int readers[2], pid_t pid, int64_t start,
                             int64_t timeout_ms, bool *timed_out) {
@@ -3464,7 +3485,14 @@ static int yv_process_launch(yv_capture *capture, yv_str program, yv_vec args, y
             /* No group signal after reaping: the PID might have been reused.
              * A deadline in the launch handshake can precede setpgid. */
             if (!launched || failure != ECHILD) {
-                if (kill(-pid, SIGKILL) < 0 && errno != ESRCH && !failure) failure = errno;
+                if (kill(-pid, SIGKILL) < 0 && errno != ESRCH && !failure) {
+                    int group_error = errno;
+#ifdef __APPLE__
+                    if (group_error == EPERM && launched && !*timed_out && yv_capture_group_exited(pid))
+                        group_error = 0;
+#endif
+                    failure = group_error;
+                }
                 if (*timed_out || failure) (void)kill(pid, SIGKILL);
             }
             timeout_ms = 0; /* Drain/watch is over. Always join the direct child below. */
