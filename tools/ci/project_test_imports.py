@@ -125,7 +125,27 @@ fn main() {
         for row in doc['sources']:
             data = (root / files[row['path']]).read_bytes()
             assert row['bytes'] == len(data) and row['sha256'] == hashlib.sha256(data).hexdigest()
+        run_args = ['run', *args[1:-1]]
+        assert call(run_args, 0).stdout == '42\n'
+        write('caller.txt', 'caller')
+        write(files['app:cmd/count.yv'], '''use std/{os, fs}
+use local
+use deps/shared/mathops
+fn main() {
+    let args = os.args()
+    assert(args.len() == 5)
+    assert(args[1] == "" && args[2] == "a b" && args[3] == "--json" && args[4] == "--")
+    let cwd = fs.readText("caller.txt") catch _ { panic("wrong cwd") }
+    assert(cwd == "caller")
+    println(local.value() + mathops.answer())
+    os.exit(23)
+}
+''')
+        assert call([*run_args, '--', '', 'a b', '--json', '--'], 23).stdout == '42\n'
+        call([*run_args, '-o', 'caller.txt'], 2)
+        assert (root / 'caller.txt').read_text() == 'caller'
         write(files['shared:local.yv'], 'pub fn value() -> int { return true }\n')
+        assert 'shared:local.yv' in call(run_args, 1).stderr
         doc = json.loads(call(args, 1).stdout)
         assert doc['file'] == 'app:cmd/count.yv' and doc['diagnostics'][0]['primary']['file'] == 'shared:local.yv'
         (root / files['app:cmd/count.yv']).rename(root / 'saved.yv')

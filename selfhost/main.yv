@@ -138,19 +138,27 @@ fn projectCheckError(jsonMode: bool, phase: str, path: str,
     return status
 }
 
-fn projectCheckCommand(args: []str) -> int {
-    // Keep malformed requests machine-readable when --json is present.
+fn projectCommand(args: []str, runMode: bool) -> int {
     var jsonMode = false
-    for i in 3..args.len() {
-        if args[i] == "--json" { jsonMode = true }
+    var argumentStart = args.len()
+    var validTail = args.len() == 6
+    var syntax = "usage: yavo check --project <relative manifest> --entry <name> [--json]"
+    if runMode {
+        syntax = "usage: yavo run --project <relative manifest> --entry <name> [-- <arguments>...]"
+        if args.len() > 6 && args[6] == "--" {
+            validTail = true
+            argumentStart = 7
+        }
+    } else {
+        for i in 3..args.len() {
+            if args[i] == "--json" { jsonMode = true }
+        }
+        if args.len() == 7 && args[6] == "--json" { validTail = true }
     }
-    if (args.len() != 6 && args.len() != 7) ||
-        args[4] != "--entry" ||
-        (args.len() == 7 && args[6] != "--json") ||
+    if !validTail || args[4] != "--entry" ||
         args[3].len() == 0 || args[3].startsWith("-") ||
         args[5].len() == 0 || args[5].startsWith("-") {
-        return projectCheckError(jsonMode, "arguments", "", "invalid-arguments",
-            "usage: yavo check --project <relative manifest> --entry <name> [--json]", 2)
+        return projectCheckError(jsonMode, "arguments", "", "invalid-arguments", syntax, 2)
     }
 
     let path = args[3]
@@ -185,7 +193,8 @@ fn projectCheckCommand(args: []str) -> int {
         }
         return projectCheckError(jsonMode, "manifest", path, problem.code, problem.message, 3)
     }
-    let _ = codegen.generate(loaded.program, loaded.tokens, loaded.paths[0], true)
+    let generated = codegen.generate(loaded.program, loaded.tokens, loaded.paths[0], !runMode)
+    if runMode { return driver.runProject(generated, args, argumentStart) }
     if jsonMode { support.successJson(lexer.sourceIdentities(loaded.tokens)) }
     return 0
 }
@@ -506,6 +515,7 @@ fn command(args: []str) -> int {
         eprintln("invalid test build arguments")
         return 2
     }
+    if name == "run" && args.len() >= 3 && args[2] == "--project" { return projectCommand(args, true) }
     if name == "build" || name == "run" || testBuild {
         let options = driver.parse(args) catch problem {
             eprintln(problem.message)
@@ -528,7 +538,7 @@ fn command(args: []str) -> int {
         return 2
     }
     let checkMode = args[1] == "check"
-    if checkMode && args.len() > 3 && args[2] == "--project" { return projectCheckCommand(args) }
+    if checkMode && args.len() > 3 && args[2] == "--project" { return projectCommand(args, false) }
     let emitMode = args[1] == "emit-c"
     if !checkMode && !emitMode {
         usage()

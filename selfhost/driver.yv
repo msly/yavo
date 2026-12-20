@@ -220,6 +220,7 @@ pub fn help() {
     println("    yavo emit-c <input.yv> -o <output.c>")
     println("    yavo build <input.yv> [-o <output>] [--release] [--target <target>] [--emit-c <output.c>] [--json | --json-diagnostics]")
     println("    yavo run <input.yv> [--release] [--target <target>] [--json | --json-diagnostics] [-- <arguments>...]")
+    println("    yavo run --project <relative manifest> --entry <name> [-- <arguments>...] (Linux, experimental)")
     println(support.join2("    ", fmt_cli.usage()))
     println("        Read-only. See yavo fmt --help. --check exits 3 for differences, 1 on error.")
     println(support.join2("    ", test_options.usage()))
@@ -662,6 +663,15 @@ fn testBuildDirectory(output: str) -> String ! DriverFailure {
     let files = fs.dirPage(dir, "") catch _ { return err(failure(3, "cannot inspect test build directory")) }
     if files.len() != 0 { return err(failure(3, "test build directory is not empty")) }
     return ok(dir.toString())
+}
+
+// Logical project keys are not filesystem paths. Only run in private scratch;
+// never use this path for a caller-selected output or a persistent C file.
+pub fn runProject(generated: str, args: []str, argumentStart: int) -> int {
+    let options = BuildOptions{input: String{}, output: String{}, cOutput: String{}, target: String{},
+        runMode: true, releaseMode: false, jsonMode: false, argumentStart: argumentStart}
+    let noSources: Vec[String] = []
+    return execute(options, generated, noSources, args, false)
 }
 
 pub fn execute(options: BuildOptions, generated: str, sources: []String, args: []str, testBuild: bool) -> int {
