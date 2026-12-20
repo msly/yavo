@@ -5,8 +5,29 @@ import json
 from pathlib import Path
 import subprocess
 import sys
+import tempfile
 
 from selfhost_driver import ROOT, bootstrap_drivers, digest
+
+
+def check_entries(compiler, project):
+    entries = [('count', [], '2\n'), ('contains', ['name', 'oak, red'], 'found\n')]
+    files = [name + '.yv' for name, _, _ in entries] + ['table_test.yv']
+    files.extend(p.relative_to(project).as_posix() for p in sorted((project / 'lib').rglob('*.yv')))
+    subprocess.run([compiler, 'fmt', '--check', *files], cwd=project, check=True, timeout=60)
+    results = {}
+    with tempfile.TemporaryDirectory(prefix='yavo-project-') as tmp:
+        for name, args, expected in entries:
+            source = name + '.yv'
+            program = Path(tmp) / (name + ('.exe' if sys.platform == 'win32' else ''))
+            subprocess.run([compiler, 'check', source], cwd=project, check=True, timeout=60)
+            subprocess.run([compiler, 'build', source, '-o', program], cwd=project, check=True, timeout=180)
+            run = subprocess.run([program, 'fixtures/valid.csv', *args], cwd=project,
+                                 capture_output=True, text=True, check=True, timeout=30)
+            if run.stdout != expected or run.stderr:
+                raise ValueError(f'{source}: unexpected output: {run.stdout!r}, {run.stderr!r}')
+            results[source] = run.stdout.strip()
+    return results
 
 
 def main():
@@ -21,6 +42,7 @@ def main():
     identity = digest(compiler)
     args.output.mkdir(parents=True, exist_ok=True)
     project = ROOT / 'examples/project-data'
+    entries = check_entries(compiler, project)
     for script, name in [(ROOT / 'tools/ci/project_test_imports.py', 'imports'),
                          (project / 'composition/verify.py', 'composition')]:
         receipt = args.output / (name + '.json')
@@ -39,6 +61,7 @@ def main():
         raise ValueError('stage2 changed during project checks')
     (args.output / 'producer.json').write_text(json.dumps({
         'stage2_sha256': identity, 'bootstrap_sha256': qualification['receipt_sha256'],
+        'entries': entries,
     }) + '\n', encoding='utf-8')
 
 
