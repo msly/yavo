@@ -6,6 +6,7 @@ from pathlib import Path
 import os
 import stat
 import subprocess
+import sys
 import tempfile
 
 
@@ -48,6 +49,59 @@ def exercise(compiler, root):
         call(["test", "--", path], 2, "expected a local .yv basename")
     call(["__test-build", "./lib/deep/ignored_test.yv", "-o", "unused"], 2,
          "invalid test build arguments")
+    # A directory argument stays borrowed while later arguments are evaluated.
+    write("conflict.yv", '''use std/fs
+fn consume(_d: sink fs.Dir) -> str of static { return "lib" }
+fn main() {
+    let root = fs.openDir(".") catch _ { return }
+    let _ = fs.openSubdir(root, consume(root)) catch _ { return }
+}
+''')
+    call(["check", "conflict.yv"], 1, "E0102")
+    for expression, expected in (
+        ('fn f(d: fs.Dir) -> bool { return d == d }', 'E0501'),
+        ('fn f(h: Rc[Heap[fs.Dir]]) { let _ = h.clone() }', 'E0001'),
+        ('fn test(_d: fs.Dir) -> bool { return true }\n'
+         'fn f(d: sink fs.Dir) { let _ = Heap[int].by((a, b) => test(d) && a < b) }', 'E0001'),
+    ):
+        write('invalid_dir.yv', 'use std/{fs, collections}\n' + expression + '\nfn main() {}\n')
+        call(['check', 'invalid_dir.yv'], 1, expected)
+    if sys.platform == 'linux':
+        write('lib/sample', '雪')
+        (root / 'lib/alias').symlink_to('sample')
+        write('directory.yv', r'''use std/fs
+fn invalid(e: fs.ReadError) -> bool {
+    match e {
+        .InvalidPath => return true
+        _ => return false
+    }
+}
+fn read() -> String ! fs.ReadError {
+    let root = try fs.openDir(".")
+    let child = try fs.openSubdir(root, "lib")
+    return try fs.readDirText(child, "sample", 3)
+}
+fn main() {
+    let root = fs.openDir("lib") catch _ { panic("open") }
+    for _i in 0..128 {
+        let text = read() catch _ { panic("read") }
+        assert(text == "雪")
+        let _ = fs.readDirText(root, "sample", 2) catch _ { continue }
+        panic("accepted oversized file")
+    }
+    for path in ["alias".toString(), "../lib/sample".toString()] {
+        let _ = fs.readDirText(root, path, 3) catch _ { continue }
+        panic("accepted unconfined path")
+    }
+    let _ = fs.readDirText(root, "sample\0bad", 3) catch e {
+        assert(invalid(e))
+        println("directory ok")
+        return
+    }
+    panic("accepted NUL")
+}
+''')
+        call(['run', 'directory.yv'], 0, 'directory ok')
     if os.name != "nt" and os.geteuid() != 0:
         # Explicit selection needs search permission, not enumeration. Check
         # each case independently to pinpoint the first newly denied access.

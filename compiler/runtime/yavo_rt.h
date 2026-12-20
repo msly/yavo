@@ -42,6 +42,9 @@
 #include <sys/mman.h>
 #include <sys/resource.h>
 #include <sys/stat.h>
+#if defined(__linux__)
+#include <sys/syscall.h>
+#endif
 #include <sys/wait.h>
 #include <time.h>
 #include <unistd.h>
@@ -397,7 +400,20 @@ static void yv_stack_guard_init(void) {
 }
 #endif
 
+#if defined(__linux__) && defined(SYS_openat2)
+/* Record a missing stdin before any worker can temporarily reuse fd 0. */
+static int yv_dir_initial_stdin_error;
+static int yv_dir_stdin_error(void) {
+    int flags;
+    do flags = fcntl(STDIN_FILENO, F_GETFD); while (flags < 0 && errno == EINTR);
+    return flags < 0 ? errno : 0;
+}
+#endif
+
 static void yv_rt_init(const char *file) {
+#if defined(__linux__) && defined(SYS_openat2)
+    yv_dir_initial_stdin_error = yv_dir_stdin_error();
+#endif
     yv_rt_file = file;
     yv_stack_guard_init();
 }
@@ -1884,6 +1900,170 @@ static int yv_fs_read_text_chunk(yv_str path, int64_t offset, int64_t max_bytes,
 static int yv_fs_read_project_text_chunk(yv_str path, int64_t offset, int64_t max_bytes, yv_string *out,
                                          int64_t *code, uint32_t line, uint32_t col) {
     return yv_fs_read_text_chunk_mode(path, offset, max_bytes, out, code, line, col, true);
+}
+
+#if defined(__linux__) && defined(SYS_openat2)
+/* Each operation borrows an explicitly opened directory.
+ * Child slots start at -1. A live root is borrowed for the whole operation. */
+typedef struct { int fd; } yv_dir_root;
+
+static void yv_dir_close_root(yv_dir_root *root) {
+    int fd = root->fd;
+    root->fd = -1;
+    if (fd >= 0) (void)close(fd); /* Linux: never retry close on EINTR. */
+}
+
+static int yv_dir_open_beneath(const yv_dir_root *root, yv_str rel, int flags) {
+    char path[4096];
+    if (!root || root->fd < 0) { errno = EBADF; return -1; }
+    if (!rel.len || rel.len >= sizeof path) { errno = EINVAL; return -1; }
+    size_t base = 0;
+    for (size_t i = 0; i <= rel.len; ++i) {
+        if (i < rel.len && rel.ptr[i] != '/') {
+            if (!rel.ptr[i] || rel.ptr[i] == '\\' || rel.ptr[i] == ':') {
+                errno = EINVAL; return -1;
+            }
+            continue;
+        }
+        size_t n = i - base;
+        if (!n || (n == 1 && rel.ptr[base] == '.') ||
+            (n == 2 && rel.ptr[base] == '.' && rel.ptr[base + 1] == '.')) {
+            errno = EINVAL; return -1;
+        }
+        base = i + 1;
+    }
+    memcpy(path, rel.ptr, rel.len);
+    path[rel.len] = 0;
+
+    /* Linux open_how v0 layout, independent of the installed kernel headers. */
+    enum { NO_XDEV = 0x01, NO_MAGICLINKS = 0x02,
+           NO_SYMLINKS = 0x04, BENEATH = 0x08 };
+    const struct { uint64_t flags, mode, resolve; } how = {
+        (uint64_t)(flags | O_CLOEXEC), 0,
+        BENEATH | NO_SYMLINKS | NO_MAGICLINKS | NO_XDEV
+    };
+    int fd;
+    do fd = (int)syscall(SYS_openat2, root->fd, path, &how, sizeof how);
+    while (fd < 0 && errno == EINTR);
+    return fd; /* No fallback on ENOSYS, EINVAL, EXDEV or any other failure. */
+}
+
+/* Resolve an approved app/dependency directory once; no later path reopen.
+ * out is a fresh slot. Returns 0 or errno. */
+static int yv_dir_pin_child(const yv_dir_root *anchor, yv_str rel, yv_dir_root *out) {
+    int fd = yv_dir_open_beneath(anchor, rel, O_PATH | O_DIRECTORY);
+    if (fd < 0) return errno;
+    out->fd = fd;
+    return 0;
+}
+
+/* Fresh output slot. Reuses the runtime's limited-read status convention:
+ * 1 invalid UTF-8 (byte offset), 2 OS/policy error (errno), 3 invalid path,
+ * 4 too large, 5 invalid limit. Nothing is published until all checks pass. */
+static int yv_dir_read_text(const yv_dir_root *root, yv_str rel, int64_t limit,
+                           yv_string *out, int64_t *code, uint32_t line, uint32_t col) {
+    if (limit < 0 || limit > 2097152) return 5;
+    if (rel.len && memchr(rel.ptr, 0, rel.len)) return 3;
+    /* Promoting fd 0 after open would race stdin reads. Yavo never closes
+     * inherited stdin; also reject an already closed fd in a C caller. */
+    int stdin_error = yv_dir_initial_stdin_error;
+    if (!stdin_error) stdin_error = yv_dir_stdin_error();
+    if (stdin_error) { *code = stdin_error; return 2; }
+    int fd = yv_dir_open_beneath(root, rel, O_RDONLY | O_NOCTTY | O_NONBLOCK);
+    if (fd < 0) { *code = errno; return 2; }
+
+    yv_string text = {0};
+    struct stat before, after;
+    int error = 0, status = 0;
+    if (fstat(fd, &before) < 0) error = errno;
+    else if (!S_ISREG(before.st_mode) || before.st_nlink != 1) error = EINVAL;
+    else if (before.st_size < 0 || before.st_size > limit) status = 4;
+
+    char buf[8192];
+    while (!error && !status) {
+        ssize_t n = read(fd, buf, yv_read_request(limit - text.len, sizeof buf));
+        if (n < 0 && errno == EINTR) continue;
+        if (n < 0) { error = errno; break; }
+        if (!n) break;
+        if (!yv_read_append(&text, buf, (size_t)n, limit, line, col)) status = 4;
+    }
+    if (!error && !status) {
+        if (fstat(fd, &after) < 0) error = errno;
+        else if (before.st_size != text.len || after.st_size != before.st_size ||
+                 after.st_nlink != before.st_nlink ||
+                 after.st_mtim.tv_sec != before.st_mtim.tv_sec ||
+                 after.st_mtim.tv_nsec != before.st_mtim.tv_nsec ||
+                 after.st_ctim.tv_sec != before.st_ctim.tv_sec ||
+                 after.st_ctim.tv_nsec != before.st_ctim.tv_nsec) error = EAGAIN;
+    }
+    if (close(fd) < 0 && !error && !status) error = errno;
+    if (error) { *code = error; status = 2; }
+    if (!status) status = yv_utf8_status(&text, code);
+    if (status) { yv_string_drop(&text); return status; }
+    *out = text;
+    return 0;
+}
+#endif
+
+typedef struct { int64_t fd_plus_one; } yv_fs_dir;
+
+#if defined(__linux__) && defined(SYS_openat2)
+/* Consumes fd even if promotion fails. out is a fresh result slot. */
+static int yv_fs_dir_publish(int fd, yv_fs_dir *out, int64_t *code) {
+    if (fd <= STDERR_FILENO) {
+        int next;
+        do next = fcntl(fd, F_DUPFD_CLOEXEC, STDERR_FILENO + 1);
+        while (next < 0 && errno == EINTR);
+        int error = next < 0 ? errno : 0;
+        (void)close(fd);
+        if (error) { *code = error; return 2; }
+        fd = next;
+    }
+    out->fd_plus_one = (int64_t)fd + 1;
+    return 0;
+}
+
+static int yv_fs_open_dir(yv_str path, yv_fs_dir *out, int64_t *code) {
+    if (path.len && memchr(path.ptr, 0, path.len)) return 3;
+    int fd;
+    do fd = open(".", O_PATH | O_DIRECTORY | O_CLOEXEC);
+    while (fd < 0 && errno == EINTR);
+    if (fd < 0) { *code = errno; return 2; }
+    if (path.len == 1 && path.ptr[0] == '.') return yv_fs_dir_publish(fd, out, code);
+    yv_dir_root anchor = { .fd = fd }, child = { .fd = -1 };
+    int error = yv_dir_pin_child(&anchor, path, &child);
+    yv_dir_close_root(&anchor);
+    if (error) { *code = error; return 2; }
+    return yv_fs_dir_publish(child.fd, out, code);
+}
+
+static int yv_fs_open_subdir(const yv_fs_dir *parent, yv_str path,
+                             yv_fs_dir *out, int64_t *code) {
+    if (path.len && memchr(path.ptr, 0, path.len)) return 3;
+    if (!parent->fd_plus_one) { *code = EBADF; return 2; }
+    const yv_dir_root root = { .fd = (int)(parent->fd_plus_one - 1) };
+    yv_dir_root child = { .fd = -1 };
+    int error = yv_dir_pin_child(&root, path, &child);
+    if (error) { *code = error; return 2; }
+    return yv_fs_dir_publish(child.fd, out, code);
+}
+
+static int yv_fs_read_dir_text(const yv_fs_dir *dir, yv_str path, int64_t limit,
+                               yv_string *out, int64_t *code, uint32_t line, uint32_t col) {
+    if (!dir->fd_plus_one) { *code = EBADF; return 2; }
+    const yv_dir_root root = { .fd = (int)(dir->fd_plus_one - 1) };
+    return yv_dir_read_text(&root, path, limit, out, code, line, col);
+}
+#endif
+
+static void yv_fs_dir_drop(yv_fs_dir *dir) {
+    int64_t token = dir->fd_plus_one;
+    dir->fd_plus_one = 0;
+#if defined(__linux__) && defined(SYS_openat2)
+    if (token) (void)close((int)(token - 1));
+#else
+    (void)token; /* No successful acquisition on this platform. */
+#endif
 }
 
 /* Binary file contents. Reject invalid limits before even inspecting the path.

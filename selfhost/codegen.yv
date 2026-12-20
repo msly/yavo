@@ -667,6 +667,7 @@ fn useMap(g: inout Generator, ty: Type) {
 }
 
 fn dropName(reg: Registry, ty: Type) -> String {
+    if ty.kind == .FsDir { return "yv_fs_dir_drop".toString() }
     if ty.kind == .String { return "yv_string_drop".toString() }
     if ty.kind == .Scope { return "yv_drop_Scope".toString() }
     if types.sharedKind(ty.kind) { return support.join2("sh_drop_", types.cType(ty)) }
@@ -5267,6 +5268,9 @@ fn standardCallOp(module: int, name: str) -> int {
     if module == 2 && name == "dirPage" { return 28 }
     if module == 2 && name == "readTextChunk" { return 29 }
     if module == 2 && name == "readProjectTextChunk" { return 43 }
+    if module == 2 && name == "openDir" { return 45 }
+    if module == 2 && name == "openSubdir" { return 46 }
+    if module == 2 && name == "readDirText" { return 47 }
     if module == 8 {
         if name == "listen" { return 31 }
         if name == "port" { return 32 }
@@ -5294,11 +5298,23 @@ fn standardCallValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout 
     if op == 13 { arity = 7 }
     if op == 30 { arity = 9 }
     if op == 31 { arity = 0 }
-    if op == 33 || op == 34 || op == 39 { arity = 2 }
-    if op == 35 || op == 36 { arity = 3 }
+    if op == 33 || op == 34 || op == 39 || op == 46 { arity = 2 }
+    if op == 35 || op == 36 || op == 47 { arity = 3 }
     if op == 20 { arity = 4 }
     if call.argCount != arity { lexer.fail(ts, call.token, "E0012", "wrong number of function arguments") }
-    let resultType = types.standardResult(reg, module, ts[call.token].text)
+    let dirOp = op >= 45 && op <= 47
+    var resultType = types.primitive(.Unknown)
+    if dirOp {
+        resultType = types.fsDirResult(&reg, op == 47)
+        if g.allocOwner >= 0 {
+            let name = support.join2("fs.", ts[call.token].text)
+            if op == 47 {
+                traceSet(&g, "builtin", name, 1, "bounded read may allocate owned UTF-8 storage", -1)
+            } else {
+                traceSet(&g, "builtin", name, 0, "opens an OS descriptor; the inline directory value does not allocate heap storage", -1)
+            }
+        }
+    } else { resultType = types.standardResult(reg, module, ts[call.token].text) }
     if op == 42 {
         let argId = p.lists[call.argStart]
         let syntax = p.expressions[argId]
@@ -5389,8 +5405,17 @@ fn standardCallValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout 
         }
         if op == 13 && i == 6 { expected = types.primitive(.Int) }
         if op == 24 || ((op == 22 || op == 23) && i == 1) || ((op == 29 || op == 43) && i > 0) { expected = types.primitive(.Int) }
+        if (op == 46 || op == 47) && i == 0 { expected = types.primitive(.FsDir) }
+        if op == 47 && i == 2 { expected = types.primitive(.Int) }
         let arg = emitRead(&g, p, ts, &reg, argId, expected)
-        if expected.kind == .Str {
+        if expected.kind == .FsDir {
+            require(reg, ts, argToken, arg.ty, expected)
+            traceBorrow(&g, p, reg, argId, arg)
+            let pin = format("sh_dir_arg_${g.counter}")
+            g.counter += 1
+            emit(&g, format("const yv_fs_dir *${pin} = &(${arg.name});"))
+            args.push(pin)
+        } else if expected.kind == .Str {
             if !stringLike(arg.ty) { require(reg, ts, argToken, arg.ty, expected) }
             args.push(view(arg))
         } else {
@@ -5445,6 +5470,9 @@ fn standardCallValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout 
     if op == 39 { function = "yv_input_read" }
     if op == 40 { function = "yv_input_close" }
     if op == 41 { function = "yv_io_write_bytes" }
+    if op == 45 { function = "yv_fs_open_dir" }
+    if op == 46 { function = "yv_fs_open_subdir" }
+    if op == 47 { function = "yv_fs_read_dir_text" }
     // Register the Result only after argument expressions can no longer leave
     // via try/return; its zero initialization precedes every runtime branch.
     let result = typedValue(&g, reg, resultType, format("(${types.cType(resultType)}){0}"))
@@ -5482,10 +5510,28 @@ fn standardCallValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout 
     let status = support.join2("s_", suffix)
     let code = support.join2("c_", suffix)
     emit(&g, format("int64_t ${code} = 0;"))
-    emit(&g, format("int ${status} = ${function}(${args}&${code}, ${lineColumn(ts, call.token)});"))
+    if dirOp { emit(&g, "#if defined(__linux__) && defined(SYS_openat2)") }
+    if op == 45 || op == 46 {
+        emit(&g, format("int ${status} = ${function}(${args}&${code});"))
+    } else {
+        emit(&g, format("int ${status} = ${function}(${args}&${code}, ${lineColumn(ts, call.token)});"))
+    }
+    if dirOp {
+        emit(&g, "#else")
+        emit(&g, "#ifdef _WIN32")
+        emit(&g, format("${code} = ERROR_NOT_SUPPORTED;"))
+        emit(&g, "#else")
+        emit(&g, format("${code} = ENOTSUP;"))
+        emit(&g, "#endif")
+        emit(&g, format("int ${status} = 2;"))
+        emit(&g, "#endif")
+    }
     emit(&g, format("if (${status} == 0) {"))
     emit(&g, format("${result.name}.ok = true;"))
     emit(&g, "} else {")
+    if successType.kind == .FsDir {
+        emit(&g, format("yv_fs_dir_drop(&${result.name}.val);"))
+    }
     if successType.kind == .String {
         emit(&g, format("yv_string_drop(&${result.name}.val);"))
         emit(&g, format("${result.name}.val = (yv_string){0};"))
@@ -5645,7 +5691,7 @@ fn binaryValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regist
         }
         if lhs.ty.kind == .Vec || lhs.ty.kind == .Args || lhs.ty.kind == .Slice || lhs.ty.kind == .Result ||
             lhs.ty.kind == .Map || lhs.ty.kind == .Set || lhs.ty.kind == .Heap || lhs.ty.kind == .Deque || lhs.ty.kind == .Tuple || lhs.ty.kind == .Arena ||
-            lhs.ty.kind == .StdError || lhs.ty.kind == .Utf8Error || lhs.ty.kind == .ProcessExit ||
+            lhs.ty.kind == .StdError || lhs.ty.kind == .Utf8Error || lhs.ty.kind == .ProcessExit || lhs.ty.kind == .FsDir ||
             (lhs.ty.kind == .Ordering && !equality) ||
             (lhs.ty.kind == .Named && (reg.entries[lhs.ty.decl].kind == .Struct || types.enumPayload(reg, lhs.ty) || !equality)) {
             lexer.fail(ts, e.token, "E0501", "this aggregate does not implement the required comparison")
@@ -5805,6 +5851,9 @@ fn fitValue(g: inout Generator, reg: Registry, ts: Vec[Token], token: int,
     if expected.kind == .Dyn && value.ty.kind == .Box {
         let child = types.element(reg, value.ty)
         if types.implements(reg, child, expected.decl) {
+            if types.containsFsDir(reg, child) {
+                lexer.fail(ts, token, "E0001", "a value containing fs.Dir cannot be erased into a dynamic box")
+            }
             let send = types.dynSend(expected)
             let sync = types.dynSync(expected)
             if (send || sync) && types.threadContainsHeap(reg, child) {
@@ -6328,6 +6377,7 @@ fn constructValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Reg
     let resolved = types.resolveConstructorIn(&reg, p, ts, constructorSyntax(e), g.env)
     if resolved.kind == .Utf8Error { return utf8ErrorConstruct(&g, p, ts, &reg, e) }
     if resolved.kind == .Channel { return channelConstruct(&g, p, ts, &reg, e, resolved) }
+    if resolved.kind == .FsDir { lexer.fail(ts, typeToken, "E0001", "fs.Dir cannot be constructed directly") }
     if resolved.kind != .Named { lexer.fail(ts, e.token, "E0001", "struct construction requires a struct type") }
     let index = resolved.decl
     let info = reg.entries[index]
@@ -9519,6 +9569,11 @@ fn savedHeapConstructor(g: inout Generator, p: Program, ts: Vec[Token], reg: ino
     for index in caps {
         let outer = g.locals[index]
         readable(g, ts, index, callback.token)
+        // The stored environment is erased from Heap[T], so a later clone
+        // or trait-object conversion cannot inspect its captured types.
+        if types.containsFsDir(reg, outer.ty) {
+            lexer.fail(ts, callback.token, "E0001", "a stored comparator cannot capture a value containing fs.Dir")
+        }
         if types.carriesBorrow(reg, outer.ty) {
             lexer.fail(ts, callback.token, "E0307",
                 format("the stored `Heap.by` closure cannot capture `${ts[outer.token].text}`: `${types.describe(reg, ts, outer.ty)}` carries a borrow"))
@@ -9892,6 +9947,9 @@ fn sharedValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regist
 }
 
 fn sharedClone(g: inout Generator, reg: Registry, ts: Vec[Token], e: Expression, value: Value) -> Value {
+    if types.containsFsDir(reg, value.ty) {
+        lexer.fail(ts, e.token, "E0001", "a handle containing fs.Dir cannot be cloned")
+    }
     if value.ty.kind == .Channel {
         return typedValue(&g, reg, value.ty, format("yv_chan_clone((yv_chan *)${value.name})"))
     }
