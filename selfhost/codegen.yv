@@ -5538,7 +5538,7 @@ fn standardCallValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout 
     let status = support.join2("s_", suffix)
     let code = support.join2("c_", suffix)
     emit(&g, format("int64_t ${code} = 0;"))
-    if dirOp { emit(&g, "#if defined(__linux__) && defined(SYS_openat2)") }
+    if dirOp { emit(&g, "#if defined(__linux__) && defined(SYS_openat2) && defined(O_PATH)") }
     if op == 45 || op == 46 {
         emit(&g, format("int ${status} = ${function}(${args}&${code});"))
     } else {

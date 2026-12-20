@@ -14,8 +14,8 @@ import tempfile
 def exercise(compiler, root):
     log = []
 
-    def call(args, status, contains=None, from_dir=root):
-        run = subprocess.run([compiler, *args], cwd=from_dir,
+    def call(args, status, contains=None, from_dir=root, *, env=None):
+        run = subprocess.run([compiler, *args], cwd=from_dir, env=env,
                              capture_output=True, text=True, timeout=150)
         assert run.returncode == status, (args, run.returncode, run.stdout, run.stderr)
         if contains is not None:
@@ -103,6 +103,30 @@ fn main() {
 }
 ''')
         call(['run', 'directory.yv'], 0, 'directory ok')
+        # More incoming descriptors than the worker may hold must fail
+        # before parsing or emitting C. Never consume ordinary stdin.
+        import array
+        import resource
+        import socket
+        front = [compiler, '__project-test-front', '0']
+        with (root / 'lib/sample').open('rb') as unrelated:
+            rejected = subprocess.run(front, cwd=root, stdin=unrelated, capture_output=True, timeout=10)
+            assert unrelated.tell() == 0 and rejected.returncode == 1 and not rejected.stdout
+        def low_limit():
+            resource.setrlimit(resource.RLIMIT_NOFILE, (24, 24))
+        sender, reader = socket.socketpair(socket.AF_UNIX, socket.SOCK_SEQPACKET)
+        with sender, reader:
+            fd = os.open(root, os.O_PATH | os.O_DIRECTORY)
+            try:
+                sender.sendmsg([b'{}'], [(socket.SOL_SOCKET, socket.SCM_RIGHTS, array.array('i', [fd] * 65))])
+            finally:
+                os.close(fd)
+            sender.shutdown(socket.SHUT_WR)
+            rejected = subprocess.run(front, cwd=root, stdin=reader, capture_output=True,
+                                      timeout=10, preexec_fn=low_limit)
+            assert rejected.returncode == 1 and not rejected.stdout
+            assert b'cannot receive project test inputs' in rejected.stderr, rejected.stderr
+        log.append({'args': front[1:], 'exit': rejected.returncode, 'control': 'low-fd'})
         write('--project', 'fn main() {}\n')
         call(['check', '--project'], 0)
         write('demo/project.json', json.dumps({
@@ -158,6 +182,44 @@ fn main() {
         link.symlink_to('absent')
         call([*build_args, 'bin/dangling'], 3, 'cannot publish')
         assert link.is_symlink() and not link.exists()
+
+        # A private backend fixture makes races deterministic without sleeps.
+        from selfhost_driver import host_key, lock_version
+        tool = f'home/toolchains/zig-{host_key()}-{lock_version()}/zig'
+        write(tool, '''#!/bin/sh
+set -eu
+while [ "$1" != -o ]; do shift; done
+out=$2
+case "$PROBE" in
+  race) ln demo/app/local.yv bin/race ;;
+  swap) mv bin pinned; mkdir bin ;;
+  cleanup) touch "${out%/*}/unexpected" ;;
+  fail) exit 12 ;;
+esac
+cp /bin/true "$out"
+''')
+        (root / tool).chmod(0o700)
+        scratch = root / 'scratch'
+        scratch.mkdir()
+        source = root / files['app:local.yv']
+        before = source.read_bytes()
+        for mode, status in [('fail', 4), ('race', 3), ('swap', 0), ('cleanup', 4)]:
+            env = dict(os.environ, YAVO_HOME=str(root / 'home'), TMPDIR=str(scratch), PROBE=mode)
+            result = call([*build_args, 'bin/' + mode], status, env=env)
+            if mode == 'cleanup':
+                assert 'published' in result.stderr and 'cleanup failed' in result.stderr
+                assert (root / 'bin/cleanup').read_bytes() == Path('/bin/true').read_bytes()
+                assert len(list(scratch.glob('*/unexpected'))) == 1
+            else:
+                assert not list(scratch.iterdir())
+            if mode == 'fail':
+                assert not (root / 'bin/fail').exists()
+            if mode == 'race':
+                assert (root / 'bin/race').samefile(source) and source.read_bytes() == before
+                (root / 'bin/race').unlink()  # restore the single-link input for later tests
+            if mode == 'swap':
+                assert not list((root / 'bin').iterdir())
+                assert (root / 'pinned/swap').read_bytes() == Path('/bin/true').read_bytes()
         write('caller.txt', 'caller')
         write(files['app:cmd/count.yv'], '''use std/{os, fs}
 use local

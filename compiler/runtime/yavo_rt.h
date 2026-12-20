@@ -52,6 +52,7 @@
 #include <unistd.h>
 #ifdef __APPLE__
 #include <mach-o/dyld.h>
+#include <sys/sysctl.h>
 #endif
 #endif
 
@@ -402,9 +403,9 @@ static void yv_stack_guard_init(void) {
 }
 #endif
 
-#if defined(__linux__) && defined(SYS_openat2)
+#if defined(__linux__) && defined(SYS_openat2) && defined(O_PATH)
 /* Record a missing stdin before any worker can temporarily reuse fd 0. */
-static int yv_dir_initial_stdin_error;
+static int yv_dir_initial_stdin_error, yv_dir_initial_stdio_error;
 static int yv_dir_stdin_error(void) {
     int flags;
     do flags = fcntl(STDIN_FILENO, F_GETFD); while (flags < 0 && errno == EINTR);
@@ -413,8 +414,14 @@ static int yv_dir_stdin_error(void) {
 #endif
 
 static void yv_rt_init(const char *file) {
-#if defined(__linux__) && defined(SYS_openat2)
+#if defined(__linux__) && defined(SYS_openat2) && defined(O_PATH)
     yv_dir_initial_stdin_error = yv_dir_stdin_error();
+    yv_dir_initial_stdio_error = yv_dir_initial_stdin_error;
+    for (int fd = 1; fd <= 2 && !yv_dir_initial_stdio_error; ++fd) {
+        int flags;
+        do flags = fcntl(fd, F_GETFD); while (flags < 0 && errno == EINTR);
+        if (flags < 0) yv_dir_initial_stdio_error = errno;
+    }
 #endif
     yv_rt_file = file;
     yv_stack_guard_init();
@@ -1716,8 +1723,11 @@ static HANDLE yv_project_open_windows(wchar_t *path, int64_t *error) {
             return INVALID_HANDLE_VALUE;
         }
         UNICODE_STRING name = {(USHORT)bytes, (USHORT)bytes, part};
+        /* Every lookup is a single component. FILE_OPEN_REPARSE_POINT
+         * opens the link itself for rejection below. Do not combine it with
+         * the object manager's conflicting OBJ_DONT_REPARSE policy. */
         OBJECT_ATTRIBUTES attr = {.Length = sizeof attr, .RootDirectory = dir, .ObjectName = &name,
-                                  .Attributes = OBJ_CASE_INSENSITIVE | OBJ_DONT_REPARSE};
+                                  .Attributes = OBJ_CASE_INSENSITIVE};
         IO_STATUS_BLOCK io;
         HANDLE next;
         ACCESS_MASK access = slash ? FILE_TRAVERSE | FILE_READ_ATTRIBUTES | SYNCHRONIZE : GENERIC_READ;
@@ -1904,7 +1914,7 @@ static int yv_fs_read_project_text_chunk(yv_str path, int64_t offset, int64_t ma
     return yv_fs_read_text_chunk_mode(path, offset, max_bytes, out, code, line, col, true);
 }
 
-#if defined(__linux__) && defined(SYS_openat2)
+#if defined(__linux__) && defined(SYS_openat2) && defined(O_PATH)
 /* Each operation borrows an explicitly opened directory.
  * Child slots start at -1. A live root is borrowed for the whole operation. */
 typedef struct { int fd; } yv_dir_root;
@@ -2009,7 +2019,7 @@ static int yv_dir_read_text(const yv_dir_root *root, yv_str rel, int64_t limit,
 
 typedef struct { int64_t fd_plus_one; } yv_fs_dir;
 
-#if defined(__linux__) && defined(SYS_openat2)
+#if defined(__linux__) && defined(SYS_openat2) && defined(O_PATH)
 /* Consumes fd even if promotion fails. out is a fresh result slot. */
 static int yv_fs_dir_publish(int fd, yv_fs_dir *out, int64_t *code) {
     if (fd <= STDERR_FILENO) {
@@ -2081,7 +2091,7 @@ static int yv_fs_copy_new_executable(
         (name.len == 2 && memcmp(name.ptr, "..", 2) == 0))
         return 3;
 
-#if defined(__linux__) && defined(SYS_openat2) && defined(O_TMPFILE) && defined(AT_EMPTY_PATH)
+#if defined(__linux__) && defined(SYS_openat2) && defined(O_PATH) && defined(O_TMPFILE) && defined(AT_EMPTY_PATH)
     /* A real Dir is borrowed for the whole call. Never close its fd here. */
     if (!parent || parent->fd_plus_one < 4 ||
         parent->fd_plus_one - 1 > INT32_MAX) {
@@ -2091,7 +2101,7 @@ static int yv_fs_copy_new_executable(
     const int dirfd = (int)(parent->fd_plus_one - 1);
     /* Do not transiently expose either file on a closed standard descriptor.
      * As for readDirText, foreign concurrent stdio replacement is unsupported. */
-    if (yv_dir_initial_stdin_error) { *code = yv_dir_initial_stdin_error; return 2; }
+    if (yv_dir_initial_stdio_error) { *code = yv_dir_initial_stdio_error; return 2; }
     for (int fd = 0; fd <= 2; ++fd) {
         int flags;
         do flags = fcntl(fd, F_GETFD); while (flags < 0 && errno == EINTR);
@@ -2107,6 +2117,7 @@ static int yv_fs_copy_new_executable(
                       O_NOCTTY | O_CLOEXEC);
     while (in < 0 && errno == EINTR);
     if (in < 0) { error = errno; goto done; }
+    if (in <= STDERR_FILENO) { error = EBADF; goto done; }
 
     do rc = fstat(in, &before); while (rc < 0 && errno == EINTR);
     if (rc < 0) { error = errno; goto done; }
@@ -2119,6 +2130,7 @@ static int yv_fs_copy_new_executable(
     do out = openat(dirfd, ".", O_TMPFILE | O_WRONLY | O_CLOEXEC, 0600);
     while (out < 0 && errno == EINTR);
     if (out < 0) { error = errno; goto done; }
+    if (out <= STDERR_FILENO) { error = EBADF; goto done; }
 
     /* Bound the copy by the observed size; also require actual EOF. */
     off_t left = before.st_size;
@@ -3401,6 +3413,23 @@ static int yv_capture_pump(yv_capture *capture, int readers[2], bool final, bool
     return 0;
 }
 
+#ifdef __APPLE__
+/* XNU killpg skips zombies and reports EPERM when there was nobody to
+ * signal. Confirm that case before reaping the leader; an inaccessible,
+ * truncated or still-live group must remain a supervision failure. */
+static bool yv_capture_group_exited(pid_t pid) {
+    int mib[] = {CTL_KERN, KERN_PROC, KERN_PROC_PGRP, pid};
+    struct kinfo_proc members[8];
+    size_t size = sizeof members;
+    if (sysctl(mib, 4, members, &size, NULL, 0) < 0 ||
+        size > sizeof members || size % sizeof members[0]) return false;
+    for (size_t i = 0; i < size / sizeof members[0]; ++i) {
+        if (members[i].kp_proc.p_stat != SZOMB) return false;
+    }
+    return true;
+}
+#endif
+
 /* Observe exit without reaping: the PID stays pinned until after killpg. */
 static int yv_capture_watch(yv_capture *capture, int readers[2], pid_t pid, int64_t start,
                             int64_t timeout_ms, bool *timed_out) {
@@ -3769,7 +3798,14 @@ static int yv_process_launch(yv_capture *capture, yv_str program, yv_vec args, y
             /* No group signal after reaping: the PID might have been reused.
              * A deadline in the launch handshake can precede setpgid. */
             if (!launched || failure != ECHILD) {
-                if (kill(-pid, SIGKILL) < 0 && errno != ESRCH && !failure) failure = errno;
+                if (kill(-pid, SIGKILL) < 0 && errno != ESRCH && !failure) {
+                    int group_error = errno;
+#ifdef __APPLE__
+                    if (group_error == EPERM && launched && !*timed_out && yv_capture_group_exited(pid))
+                        group_error = 0;
+#endif
+                    failure = group_error;
+                }
                 if (*timed_out || failure) (void)kill(pid, SIGKILL);
             }
             timeout_ms = 0; /* Drain/watch is over. Always join the direct child below. */
@@ -3857,7 +3893,7 @@ static int yv_process_run_capture(yv_str program, yv_vec args, yv_vec env, int64
     return status;
 }
 
-#ifdef __linux__
+#if defined(__linux__) && defined(O_PATH) && defined(SO_DOMAIN) && defined(SO_PEERCRED)
 enum { YV_DIR_PACKET_BYTES = 65536, YV_DIR_PACKET_FDS = 65 };
 
 static int yv_dir_packet_is_dir(int fd) {
@@ -4101,7 +4137,7 @@ static int yv_process_run_self_capture_dirs(
     yv_vec *out, yv_vec *err, bool *out_cut, bool *err_cut,
     int64_t *exit_code, int64_t *signal_number, bool *timed_out,
     int64_t *elapsed_ms, int64_t *code, uint32_t line, uint32_t col) {
-#ifdef __linux__
+#if defined(__linux__) && defined(O_PATH) && defined(SO_DOMAIN) && defined(SO_PEERCRED)
     return yv_packet_run_self(args, env, data, dirs.ptr, dirs.len, timeout_ms, limit,
         out, err, out_cut, err_cut, exit_code, signal_number, timed_out, elapsed_ms, code, line, col);
 #else
@@ -4118,7 +4154,7 @@ static int yv_process_run_self_capture_dirs(
 static int yv_process_receive_dirs(yv_vec *data, yv_vec *dirs, int64_t *code,
                                    uint32_t line, uint32_t col) {
     if (data == dirs || data->len || dirs->len) return 3;
-#ifdef __linux__
+#if defined(__linux__) && defined(O_PATH) && defined(SO_DOMAIN) && defined(SO_PEERCRED)
     yv_vec_reserve(data, 1, YV_DIR_PACKET_BYTES, line, col);
     yv_vec_reserve(dirs, sizeof(yv_fs_dir), YV_DIR_PACKET_FDS, line, col);
     size_t len, count;
