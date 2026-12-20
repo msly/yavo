@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Opt-in end-to-end coverage of the native test worker's project layout."""
 import argparse
+import hashlib
 import json
 from pathlib import Path
 import os
@@ -102,6 +103,37 @@ fn main() {
 }
 ''')
         call(['run', 'directory.yv'], 0, 'directory ok')
+        write('--project', 'fn main() {}\n')
+        call(['check', '--project'], 0)
+        write('demo/project.json', json.dumps({
+            'version': 1, 'appRoot': 'app', 'tests': [],
+            'entries': [{'name': 'report', 'path': 'cmd/count.yv'}],
+            'deps': [{'alias': 'shared', 'root': 'vendor/shared'}],
+        }))
+        files = {'app:cmd/count.yv': 'demo/app/cmd/count.yv', 'app:local.yv': 'demo/app/local.yv',
+                 'shared:mathops.yv': 'demo/vendor/shared/mathops.yv',
+                 'shared:local.yv': 'demo/vendor/shared/local.yv'}
+        write(files['app:cmd/count.yv'], 'use local\nuse deps/shared/mathops\nfn main() { println(local.value() + mathops.answer()) }\n')
+        write(files['app:local.yv'], 'pub fn value() -> int { return 17 }\n')
+        write(files['shared:mathops.yv'], 'use local\nuse std/json\npub fn answer() -> int { return local.value() }\n')
+        write(files['shared:local.yv'], 'pub fn value() -> int { return 25 }\n')
+        write('local.yv', 'invalid decoy\n')
+        args = ['check', '--project', './demo/project.json', '--entry', 'report', '--json']
+        doc = json.loads(call(args, 0).stdout)
+        assert doc['file'] == 'app:cmd/count.yv' and doc['error_count'] == 0
+        assert {row['path'] for row in doc['sources']} == set(files)
+        for row in doc['sources']:
+            data = (root / files[row['path']]).read_bytes()
+            assert row['bytes'] == len(data) and row['sha256'] == hashlib.sha256(data).hexdigest()
+        write(files['shared:local.yv'], 'pub fn value() -> int { return true }\n')
+        doc = json.loads(call(args, 1).stdout)
+        assert doc['file'] == 'app:cmd/count.yv' and doc['diagnostics'][0]['primary']['file'] == 'shared:local.yv'
+        (root / files['app:cmd/count.yv']).rename(root / 'saved.yv')
+        for argv, status, phase in ((args, 1, 'source'), (args[:4] + ['missing', '--json'], 3, 'manifest'),
+                                    (['check', '--project', '--json'], 2, 'arguments')):
+            doc = json.loads(call(argv, status).stdout)
+            assert doc['schema'] == 'yavo-project-check/p0' and doc['phase'] == phase
+            assert 'source_sha256' not in doc and 'sources' not in doc
     if os.name != "nt" and os.geteuid() != 0:
         # Explicit selection needs search permission, not enumeration. Check
         # each case independently to pinpoint the first newly denied access.

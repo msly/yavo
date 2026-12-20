@@ -73,7 +73,7 @@ pub fn sourceIdentities(ts: Vec[Token]) -> Vec[SourceIdentity] {
     var sources: Vec[SourceIdentity] = []
     var i = 0
     while i < ts.len() {
-        if ts[i].kind == .Eof && ts[i].jsonMode {
+        if ts[i].kind == .Eof && ts[i].jsonMode && ts[i].sourceSha256.len() > 0 {
             sources.push(SourceIdentity{path: ts[i].text.clone(),
                 bytes: ts[i].sourceSnapshot.len(), sha256: ts[i].sourceSha256.clone()})
         }

@@ -304,3 +304,11 @@ pub fn resolve(m: Manifest, importer: str, key: str) -> Source ! ManifestError {
     if importer == "std" { return err(problem(-1, "embedded-owner")) }
     return Source{owner: importer.toString(), path: moduleFile(key)}
 }
+
+pub fn rootCount(m: Manifest) -> int { return m.deps.len() + 1 }
+
+pub fn rootOwnerAt(m: Manifest, i: int) -> ?String {
+    if i == 0 { return some("app".toString()) }
+    if i < 0 || i > m.deps.len() { return none }
+    return some(m.deps[i - 1].alias.clone())
+}
