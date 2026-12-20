@@ -1730,7 +1730,9 @@ static HANDLE yv_project_open_windows(wchar_t *path, int64_t *error) {
                                   .Attributes = OBJ_CASE_INSENSITIVE};
         IO_STATUS_BLOCK io;
         HANDLE next;
-        ACCESS_MASK access = slash ? FILE_TRAVERSE | FILE_READ_ATTRIBUTES | SYNCHRONIZE : GENERIC_READ;
+        /* NtCreateFile validates SYNCHRONIZE for synchronous opens before
+         * generic rights are mapped. FILE_GENERIC_READ includes it explicitly. */
+        ACCESS_MASK access = slash ? FILE_TRAVERSE | FILE_READ_ATTRIBUTES | SYNCHRONIZE : FILE_GENERIC_READ;
         ULONG options = FILE_OPEN_REPARSE_POINT | FILE_SYNCHRONOUS_IO_NONALERT |
                         (slash ? FILE_DIRECTORY_FILE : FILE_NON_DIRECTORY_FILE);
         NTSTATUS status = create(&next, access, &attr, &io, NULL, 0, FILE_SHARE_READ,
