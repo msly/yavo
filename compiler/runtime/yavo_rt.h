@@ -42,6 +42,11 @@
 #include <sys/mman.h>
 #include <sys/resource.h>
 #include <sys/stat.h>
+#if defined(__linux__)
+#include <sys/syscall.h>
+#include <sys/socket.h>
+#include <limits.h>
+#endif
 #include <sys/wait.h>
 #include <time.h>
 #include <unistd.h>
@@ -398,7 +403,26 @@ static void yv_stack_guard_init(void) {
 }
 #endif
 
+#if defined(__linux__) && defined(SYS_openat2) && defined(O_PATH)
+/* Record a missing stdin before any worker can temporarily reuse fd 0. */
+static int yv_dir_initial_stdin_error, yv_dir_initial_stdio_error;
+static int yv_dir_stdin_error(void) {
+    int flags;
+    do flags = fcntl(STDIN_FILENO, F_GETFD); while (flags < 0 && errno == EINTR);
+    return flags < 0 ? errno : 0;
+}
+#endif
+
 static void yv_rt_init(const char *file) {
+#if defined(__linux__) && defined(SYS_openat2) && defined(O_PATH)
+    yv_dir_initial_stdin_error = yv_dir_stdin_error();
+    yv_dir_initial_stdio_error = yv_dir_initial_stdin_error;
+    for (int fd = 1; fd <= 2 && !yv_dir_initial_stdio_error; ++fd) {
+        int flags;
+        do flags = fcntl(fd, F_GETFD); while (flags < 0 && errno == EINTR);
+        if (flags < 0) yv_dir_initial_stdio_error = errno;
+    }
+#endif
     yv_rt_file = file;
     yv_stack_guard_init();
 }
@@ -1892,6 +1916,291 @@ static int yv_fs_read_project_text_chunk(yv_str path, int64_t offset, int64_t ma
     return yv_fs_read_text_chunk_mode(path, offset, max_bytes, out, code, line, col, true);
 }
 
+#if defined(__linux__) && defined(SYS_openat2) && defined(O_PATH)
+/* Each operation borrows an explicitly opened directory.
+ * Child slots start at -1. A live root is borrowed for the whole operation. */
+typedef struct { int fd; } yv_dir_root;
+
+static void yv_dir_close_root(yv_dir_root *root) {
+    int fd = root->fd;
+    root->fd = -1;
+    if (fd >= 0) (void)close(fd); /* Linux: never retry close on EINTR. */
+}
+
+static int yv_dir_open_beneath(const yv_dir_root *root, yv_str rel, int flags) {
+    char path[4096];
+    if (!root || root->fd < 0) { errno = EBADF; return -1; }
+    if (!rel.len || rel.len >= sizeof path) { errno = EINVAL; return -1; }
+    size_t base = 0;
+    for (size_t i = 0; i <= rel.len; ++i) {
+        if (i < rel.len && rel.ptr[i] != '/') {
+            if (!rel.ptr[i] || rel.ptr[i] == '\\' || rel.ptr[i] == ':') {
+                errno = EINVAL; return -1;
+            }
+            continue;
+        }
+        size_t n = i - base;
+        if (!n || (n == 1 && rel.ptr[base] == '.') ||
+            (n == 2 && rel.ptr[base] == '.' && rel.ptr[base + 1] == '.')) {
+            errno = EINVAL; return -1;
+        }
+        base = i + 1;
+    }
+    memcpy(path, rel.ptr, rel.len);
+    path[rel.len] = 0;
+
+    /* Linux open_how v0 layout, independent of the installed kernel headers. */
+    enum { NO_XDEV = 0x01, NO_MAGICLINKS = 0x02,
+           NO_SYMLINKS = 0x04, BENEATH = 0x08 };
+    const struct { uint64_t flags, mode, resolve; } how = {
+        (uint64_t)(flags | O_CLOEXEC), 0,
+        BENEATH | NO_SYMLINKS | NO_MAGICLINKS | NO_XDEV
+    };
+    int fd;
+    do fd = (int)syscall(SYS_openat2, root->fd, path, &how, sizeof how);
+    while (fd < 0 && errno == EINTR);
+    return fd; /* No fallback on ENOSYS, EINVAL, EXDEV or any other failure. */
+}
+
+/* Resolve an approved app/dependency directory once; no later path reopen.
+ * out is a fresh slot. Returns 0 or errno. */
+static int yv_dir_pin_child(const yv_dir_root *anchor, yv_str rel, yv_dir_root *out) {
+    int fd = yv_dir_open_beneath(anchor, rel, O_PATH | O_DIRECTORY);
+    if (fd < 0) return errno;
+    out->fd = fd;
+    return 0;
+}
+
+/* Fresh output slot. Reuses the runtime's limited-read status convention:
+ * 1 invalid UTF-8 (byte offset), 2 OS/policy error (errno), 3 invalid path,
+ * 4 too large, 5 invalid limit. Nothing is published until all checks pass. */
+static int yv_dir_read_text(const yv_dir_root *root, yv_str rel, int64_t limit,
+                           yv_string *out, int64_t *code, uint32_t line, uint32_t col) {
+    if (limit < 0 || limit > 2097152) return 5;
+    if (rel.len && memchr(rel.ptr, 0, rel.len)) return 3;
+    /* Promoting fd 0 after open would race stdin reads. Yavo never closes
+     * inherited stdin; also reject an already closed fd in a C caller. */
+    int stdin_error = yv_dir_initial_stdin_error;
+    if (!stdin_error) stdin_error = yv_dir_stdin_error();
+    if (stdin_error) { *code = stdin_error; return 2; }
+    int fd = yv_dir_open_beneath(root, rel, O_RDONLY | O_NOCTTY | O_NONBLOCK);
+    if (fd < 0) { *code = errno; return 2; }
+
+    yv_string text = {0};
+    struct stat before, after;
+    int error = 0, status = 0;
+    if (fstat(fd, &before) < 0) error = errno;
+    else if (!S_ISREG(before.st_mode) || before.st_nlink != 1) error = EINVAL;
+    else if (before.st_size < 0 || before.st_size > limit) status = 4;
+
+    char buf[8192];
+    while (!error && !status) {
+        ssize_t n = read(fd, buf, yv_read_request(limit - text.len, sizeof buf));
+        if (n < 0 && errno == EINTR) continue;
+        if (n < 0) { error = errno; break; }
+        if (!n) break;
+        if (!yv_read_append(&text, buf, (size_t)n, limit, line, col)) status = 4;
+    }
+    if (!error && !status) {
+        if (fstat(fd, &after) < 0) error = errno;
+        else if (before.st_size != text.len || after.st_size != before.st_size ||
+                 after.st_nlink != before.st_nlink ||
+                 after.st_mtim.tv_sec != before.st_mtim.tv_sec ||
+                 after.st_mtim.tv_nsec != before.st_mtim.tv_nsec ||
+                 after.st_ctim.tv_sec != before.st_ctim.tv_sec ||
+                 after.st_ctim.tv_nsec != before.st_ctim.tv_nsec) error = EAGAIN;
+    }
+    if (close(fd) < 0 && !error && !status) error = errno;
+    if (error) { *code = error; status = 2; }
+    if (!status) status = yv_utf8_status(&text, code);
+    if (status) { yv_string_drop(&text); return status; }
+    *out = text;
+    return 0;
+}
+#endif
+
+typedef struct { int64_t fd_plus_one; } yv_fs_dir;
+
+#if defined(__linux__) && defined(SYS_openat2) && defined(O_PATH)
+/* Consumes fd even if promotion fails. out is a fresh result slot. */
+static int yv_fs_dir_publish(int fd, yv_fs_dir *out, int64_t *code) {
+    if (fd <= STDERR_FILENO) {
+        int next;
+        do next = fcntl(fd, F_DUPFD_CLOEXEC, STDERR_FILENO + 1);
+        while (next < 0 && errno == EINTR);
+        int error = next < 0 ? errno : 0;
+        (void)close(fd);
+        if (error) { *code = error; return 2; }
+        fd = next;
+    }
+    out->fd_plus_one = (int64_t)fd + 1;
+    return 0;
+}
+
+static int yv_fs_open_dir(yv_str path, yv_fs_dir *out, int64_t *code) {
+    if (path.len && memchr(path.ptr, 0, path.len)) return 3;
+    int fd;
+    do fd = open(".", O_PATH | O_DIRECTORY | O_CLOEXEC);
+    while (fd < 0 && errno == EINTR);
+    if (fd < 0) { *code = errno; return 2; }
+    if (path.len == 1 && path.ptr[0] == '.') return yv_fs_dir_publish(fd, out, code);
+    yv_dir_root anchor = { .fd = fd }, child = { .fd = -1 };
+    int error = yv_dir_pin_child(&anchor, path, &child);
+    yv_dir_close_root(&anchor);
+    if (error) { *code = error; return 2; }
+    return yv_fs_dir_publish(child.fd, out, code);
+}
+
+static int yv_fs_open_subdir(const yv_fs_dir *parent, yv_str path,
+                             yv_fs_dir *out, int64_t *code) {
+    if (path.len && memchr(path.ptr, 0, path.len)) return 3;
+    if (!parent->fd_plus_one) { *code = EBADF; return 2; }
+    const yv_dir_root root = { .fd = (int)(parent->fd_plus_one - 1) };
+    yv_dir_root child = { .fd = -1 };
+    int error = yv_dir_pin_child(&root, path, &child);
+    if (error) { *code = error; return 2; }
+    return yv_fs_dir_publish(child.fd, out, code);
+}
+
+static int yv_fs_read_dir_text(const yv_fs_dir *dir, yv_str path, int64_t limit,
+                               yv_string *out, int64_t *code, uint32_t line, uint32_t col) {
+    if (!dir->fd_plus_one) { *code = EBADF; return 2; }
+    const yv_dir_root root = { .fd = (int)(dir->fd_plus_one - 1) };
+    return yv_dir_read_text(&root, path, limit, out, code, line, col);
+}
+#endif
+
+static void yv_fs_dir_drop(yv_fs_dir *dir) {
+    int64_t token = dir->fd_plus_one;
+    dir->fd_plus_one = 0;
+#if defined(__linux__)
+    if (token) (void)close((int)(token - 1));
+#else
+    (void)token; /* No successful acquisition on this platform. */
+#endif
+}
+
+static int yv_fs_copy_new_executable(
+    yv_str source, const yv_fs_dir *parent, yv_str name,
+    int64_t *code, uint32_t line, uint32_t col)
+{
+    *code = 0;
+    if (source.len == 0 || source.ptr[source.len - 1] == '/' ||
+        memchr(source.ptr, 0, source.len) ||
+        name.len == 0 || memchr(name.ptr, 0, name.len) ||
+        memchr(name.ptr, '/', name.len) ||
+        (name.len == 1 && name.ptr[0] == '.') ||
+        (name.len == 2 && memcmp(name.ptr, "..", 2) == 0))
+        return 3;
+
+#if defined(__linux__) && defined(SYS_openat2) && defined(O_PATH) && defined(O_TMPFILE) && defined(AT_EMPTY_PATH)
+    /* A real Dir is borrowed for the whole call. Never close its fd here. */
+    if (!parent || parent->fd_plus_one < 4 ||
+        parent->fd_plus_one - 1 > INT32_MAX) {
+        *code = EBADF;
+        return 2;
+    }
+    const int dirfd = (int)(parent->fd_plus_one - 1);
+    /* Do not transiently expose either file on a closed standard descriptor.
+     * As for readDirText, foreign concurrent stdio replacement is unsupported. */
+    if (yv_dir_initial_stdio_error) { *code = yv_dir_initial_stdio_error; return 2; }
+    for (int fd = 0; fd <= 2; ++fd) {
+        int flags;
+        do flags = fcntl(fd, F_GETFD); while (flags < 0 && errno == EINTR);
+        if (flags < 0) { *code = errno; return 2; }
+    }
+    char *src = yv_path_copy(source, line, col);
+    char *dst = yv_path_copy(name, line, col);
+    int in = -1, out = -1, error = 0, rc;
+    struct stat before, after;
+    unsigned char buf[4096];
+
+    do in = open(src, O_RDONLY | O_NOFOLLOW | O_NONBLOCK |
+                      O_NOCTTY | O_CLOEXEC);
+    while (in < 0 && errno == EINTR);
+    if (in < 0) { error = errno; goto done; }
+    if (in <= STDERR_FILENO) { error = EBADF; goto done; }
+
+    do rc = fstat(in, &before); while (rc < 0 && errno == EINTR);
+    if (rc < 0) { error = errno; goto done; }
+    if (!S_ISREG(before.st_mode) || before.st_size < 0) {
+        error = EINVAL;
+        goto done;
+    }
+
+    /* Do not add O_EXCL: it would prohibit linking this anonymous inode. */
+    do out = openat(dirfd, ".", O_TMPFILE | O_WRONLY | O_CLOEXEC, 0600);
+    while (out < 0 && errno == EINTR);
+    if (out < 0) { error = errno; goto done; }
+    if (out <= STDERR_FILENO) { error = EBADF; goto done; }
+
+    /* Bound the copy by the observed size; also require actual EOF. */
+    off_t left = before.st_size;
+    while (left > 0) {
+        size_t want = left < (off_t)sizeof buf ? (size_t)left : sizeof buf;
+        ssize_t n;
+        do n = read(in, buf, want); while (n < 0 && errno == EINTR);
+        if (n < 0) { error = errno; goto done; }
+        if (n == 0) { error = ESTALE; goto done; }
+        for (size_t off = 0; off < (size_t)n;) {
+            ssize_t w = write(out, buf + off, (size_t)n - off);
+            if (w < 0 && errno == EINTR) continue;
+            if (w <= 0) { error = w < 0 ? errno : EIO; goto done; }
+            off += (size_t)w;
+        }
+        left -= (off_t)n;
+    }
+    ssize_t tail;
+    do tail = read(in, buf, 1); while (tail < 0 && errno == EINTR);
+    if (tail < 0) { error = errno; goto done; }
+    if (tail != 0) { error = ESTALE; goto done; }
+
+    /* Set exact owner-only mode; do not copy source mode or xattrs. */
+    do rc = fchmod(out, 0700); while (rc < 0 && errno == EINTR);
+    if (rc < 0) { error = errno; goto done; }
+    /* Surface delayed output errors before giving the inode a name. */
+    do rc = fsync(out); while (rc < 0 && errno == EINTR);
+    if (rc < 0) { error = errno; goto done; }
+
+    do rc = fstat(in, &after); while (rc < 0 && errno == EINTR);
+    if (rc < 0) { error = errno; goto done; }
+    if (before.st_size != after.st_size ||
+        before.st_mtim.tv_sec != after.st_mtim.tv_sec ||
+        before.st_mtim.tv_nsec != after.st_mtim.tv_nsec ||
+        before.st_ctim.tv_sec != after.st_ctim.tv_sec ||
+        before.st_ctim.tv_nsec != after.st_ctim.tv_nsec) {
+        error = ESTALE;
+        goto done;
+    }
+
+    rc = close(in);
+    in = -1;                         /* Linux: never retry close. */
+    if (rc < 0) { error = errno; goto done; }
+
+    /* The sole commit point. Existing entries, even dangling links, win. */
+    if (linkat(out, "", dirfd, dst, AT_EMPTY_PATH) < 0) {
+        error = errno;
+        goto done;
+    }
+
+done:
+    if (in >= 0) (void)close(in);
+    if (out >= 0) (void)close(out);
+    free(dst);
+    free(src);
+    *code = error;                   /* Cleanup never masks the primary error. */
+    return error ? 2 : 0;
+#else
+    (void)parent; (void)line; (void)col;
+# if defined(_WIN32)
+    *code = ERROR_NOT_SUPPORTED;
+# else
+    *code = ENOTSUP;
+# endif
+    return 2;
+#endif
+}
+
 /* Binary file contents. Reject invalid limits before even inspecting the path.
  * Short reads are not EOF: only a zero-byte read completes the input. */
 static int yv_fs_read_buffer(yv_str path, int64_t max_bytes, yv_string *out, int64_t *code,
@@ -2992,6 +3301,7 @@ typedef struct {
     yv_vec *bytes[2];
     bool *truncated[2];
     int64_t limit;
+    int stdin_fd_plus_one;
 } yv_capture;
 
 static void yv_capture_keep(yv_capture *capture, unsigned stream, const char *data, size_t n) {
@@ -3363,7 +3673,10 @@ static int yv_process_launch(yv_capture *capture, yv_str program, yv_vec args, y
     int failure = 0;
     for (unsigned i = 0; i < (capture ? 1u : 3u) && failure == 0; i++) {
         int fd;
-        if (i == 2 && shared) fd = fcntl(fds[1], F_DUPFD_CLOEXEC, STDERR_FILENO + 1);
+        if (i == 0 && capture && capture->stdin_fd_plus_one != 0) {
+            do fd = fcntl(capture->stdin_fd_plus_one - 1, F_DUPFD_CLOEXEC, 3);
+            while (fd < 0 && errno == EINTR);
+        } else if (i == 2 && shared) fd = fcntl(fds[1], F_DUPFD_CLOEXEC, STDERR_FILENO + 1);
         else {
             char *path = paths[i].len > 0 ? yv_path_copy(paths[i], line, col) : NULL;
             int flags = (i == 0 ? O_RDONLY : (O_WRONLY | (path ? O_CREAT | O_TRUNC : 0))) | O_CLOEXEC;
@@ -3571,7 +3884,7 @@ static int yv_process_run_capture(yv_str program, yv_vec args, yv_vec env, int64
     if (ext[0] != '.' || (ext[1] != 'e' && ext[1] != 'E') ||
         (ext[2] != 'x' && ext[2] != 'X') || (ext[3] != 'e' && ext[3] != 'E')) return 3;
 #endif
-    yv_capture capture = {{out, err}, {out_truncated, err_truncated}, limit};
+    yv_capture capture = {{out, err}, {out_truncated, err_truncated}, limit, 0};
     yv_str null_path = {"", 0};
     int status = yv_process_launch(&capture, program, args, env, null_path, null_path, null_path, timeout_ms,
                                    exit_code, signal_number, timed_out, elapsed_ms, code, line, col);
@@ -3580,6 +3893,286 @@ static int yv_process_run_capture(yv_str program, yv_vec args, yv_vec env, int64
         *out_truncated = *err_truncated = false;
     }
     return status;
+}
+
+#if defined(__linux__) && defined(O_PATH) && defined(SO_DOMAIN) && defined(SO_PEERCRED)
+enum { YV_DIR_PACKET_BYTES = 65536, YV_DIR_PACKET_FDS = 65 };
+
+static int yv_dir_packet_is_dir(int fd) {
+    struct stat st;
+    int flags, rc;
+    do flags = fcntl(fd, F_GETFL); while (flags < 0 && errno == EINTR);
+    if (flags < 0) return errno;
+    if (!(flags & O_PATH)) return EINVAL;
+    do rc = fstat(fd, &st); while (rc < 0 && errno == EINTR);
+    if (rc < 0) return errno;
+    return S_ISDIR(st.st_mode) ? 0 : ENOTDIR;
+}
+
+/* Returns errno or 0. On success the caller owns *reader. */
+static int yv_dir_packet_prepare(yv_str data, const yv_fs_dir *dirs,
+                                 size_t count, int *reader) {
+    *reader = -1;
+    if (data.len == 0 || data.len > YV_DIR_PACKET_BYTES || count == 0 ||
+        count > YV_DIR_PACKET_FDS) return EINVAL;
+    int rights[YV_DIR_PACKET_FDS];
+    for (size_t i = 0; i < count; ++i) {
+        int64_t v = dirs[i].fd_plus_one;
+        if (v < 4 || v - 1 > INT_MAX) return EBADF;
+        rights[i] = (int)(v - 1);
+        int error = yv_dir_packet_is_dir(rights[i]);
+        if (error) return error;
+    }
+    int sv[2];
+    if (socketpair(AF_UNIX, SOCK_SEQPACKET | SOCK_CLOEXEC, 0, sv) < 0)
+        return errno;
+
+    union {
+        struct cmsghdr align;
+        unsigned char bytes[CMSG_SPACE(sizeof rights)];
+    } control = {0};
+    struct iovec iov = {(void *)data.ptr, data.len};
+    struct msghdr msg = {0};
+    msg.msg_iov = &iov;
+    msg.msg_iovlen = 1;
+    msg.msg_control = control.bytes;
+    msg.msg_controllen = CMSG_SPACE(count * sizeof(int));
+    struct cmsghdr *c = CMSG_FIRSTHDR(&msg);
+    c->cmsg_level = SOL_SOCKET;
+    c->cmsg_type = SCM_RIGHTS;
+    c->cmsg_len = CMSG_LEN(count * sizeof(int));
+    memcpy(CMSG_DATA(c), rights, count * sizeof(int));
+
+    ssize_t n;
+    do n = sendmsg(sv[0], &msg, MSG_DONTWAIT | MSG_NOSIGNAL);
+    while (n < 0 && errno == EINTR);
+    int error = n < 0 ? errno : ((size_t)n == data.len ? 0 : EIO);
+    if (!error) {
+        int rc;
+        do rc = shutdown(sv[0], SHUT_WR); while (rc < 0 && errno == EINTR);
+        if (rc < 0) error = errno;
+    }
+    (void)close(sv[0]);
+    if (error) {
+        (void)close(sv[1]); /* Also releases rights queued but never received. */
+        return error;
+    }
+    *reader = sv[1];
+    return 0;
+}
+
+static int yv_packet_run_self(
+    yv_vec args, yv_vec env, yv_str data, const yv_fs_dir *dirs, size_t count,
+    int64_t timeout_ms, int64_t limit, yv_vec *out, yv_vec *err,
+    bool *out_cut, bool *err_cut, int64_t *exit_code, int64_t *signal_number,
+    bool *timed_out, int64_t *elapsed_ms, int64_t *code,
+    uint32_t line, uint32_t col)
+{
+    out->len = err->len = 0;
+    *out_cut = *err_cut = false;
+    *exit_code = -1;
+    *signal_number = *elapsed_ms = *code = 0;
+    *timed_out = false;
+    if (limit < 0 || limit > 8388608 || timeout_ms < 1 ||
+        timeout_ms > INT32_MAX || out == err || out_cut == err_cut ||
+        data.len > YV_DIR_PACKET_BYTES || count == 0 ||
+        count > YV_DIR_PACKET_FDS) return 3;
+
+    int reader, error = yv_dir_packet_prepare(data, dirs, count, &reader);
+    if (error) { *code = error; return 2; }
+    if (reader == INT_MAX) {
+        (void)close(reader);
+        *code = EMFILE;
+        return 2;
+    }
+    yv_capture cap = {{out, err}, {out_cut, err_cut}, limit, reader + 1};
+    yv_str self = {"/proc/self/exe", sizeof("/proc/self/exe") - 1};
+    yv_str empty = {"", 0};
+    int status = yv_process_launch(&cap, self, args, env, empty, empty, empty,
+                                   timeout_ms, exit_code, signal_number,
+                                   timed_out, elapsed_ms, code, line, col);
+    (void)close(reader);
+    if (status != 0) {
+        out->len = err->len = 0;
+        *out_cut = *err_cut = false;
+    }
+    return status;
+}
+static int yv_dir_packet_gate(void) {
+    int type = 0, domain = 0;
+    socklen_t n = sizeof type;
+    if (getsockopt(0, SOL_SOCKET, SO_TYPE, &type, &n) < 0) return errno;
+    if (n != sizeof type || type != SOCK_SEQPACKET) return EPROTO;
+    n = sizeof domain;
+    if (getsockopt(0, SOL_SOCKET, SO_DOMAIN, &domain, &n) < 0) return errno;
+    if (n != sizeof domain || domain != AF_UNIX) return EPROTO;
+
+    struct ucred peer;
+    n = sizeof peer;
+    if (getsockopt(0, SOL_SOCKET, SO_PEERCRED, &peer, &n) < 0) return errno;
+    pid_t parent = getppid();
+    if (n != sizeof peer || parent <= 0 || peer.pid != parent ||
+        peer.uid != geteuid()) return EPERM;
+    return 0;
+}
+
+/* Called only after the stdin channel passed gate(). */
+static int yv_dir_packet_restore_stdin(int fd) {
+    int rc;
+    /* Under the single-consumer contract fd 0 is still the socket here. */
+    do rc = dup2(fd, 0); while (rc < 0 && errno == EINTR);
+    int error = rc < 0 ? errno : 0;
+    (void)close(fd);
+    if (error) (void)close(0);
+    return error;
+}
+
+static int yv_packet_receive(
+    unsigned char data[static YV_DIR_PACKET_BYTES], size_t *len,
+    yv_fs_dir dirs[static YV_DIR_PACKET_FDS], size_t *count)
+{
+    *len = *count = 0;
+    int error = yv_dir_packet_gate();
+    if (error) return error; /* Do not read or change unrelated stdin. */
+
+    /* Reserve the replacement before SCM_RIGHTS can exhaust the FD limit. */
+    int nullfd;
+    do nullfd = open("/dev/null", O_RDONLY | O_CLOEXEC);
+    while (nullfd < 0 && errno == EINTR);
+    if (nullfd < 0) return errno;
+    int got[YV_DIR_PACKET_FDS];
+    size_t used = 0, blocks = 0;
+    union {
+        struct cmsghdr align;
+        unsigned char bytes[CMSG_SPACE(sizeof got)];
+    } control = {0};
+    struct iovec iov = {data, YV_DIR_PACKET_BYTES};
+    struct msghdr msg = {0};
+    msg.msg_iov = &iov;
+    msg.msg_iovlen = 1;
+    msg.msg_control = control.bytes;
+    msg.msg_controllen = sizeof control.bytes;
+    ssize_t n;
+    do n = recvmsg(0, &msg, MSG_CMSG_CLOEXEC | MSG_DONTWAIT);
+    while (n < 0 && errno == EINTR);
+    if (n < 0) {
+        error = errno;
+    } else {
+        if ((msg.msg_flags & (MSG_TRUNC | MSG_CTRUNC)) ||
+            n == 0 || n > YV_DIR_PACKET_BYTES) error = EPROTO;
+        /* Even on truncation, collect or close every FD actually installed. */
+        for (struct cmsghdr *c = CMSG_FIRSTHDR(&msg); c;
+             c = CMSG_NXTHDR(&msg, c)) {
+            if (c->cmsg_level != SOL_SOCKET || c->cmsg_type != SCM_RIGHTS) {
+                /* Linux SCM_PIDFD (UAPI 0x04, absent in older libc headers)
+                 * installs a descriptor even though we reject the packet. */
+                if (c->cmsg_level == SOL_SOCKET && c->cmsg_type == 0x04 &&
+                    c->cmsg_len >= CMSG_LEN(sizeof(int))) {
+                    int pidfd;
+                    memcpy(&pidfd, CMSG_DATA(c), sizeof pidfd);
+                    if (pidfd >= 0) (void)close(pidfd);
+                }
+                error = EPROTO;
+                continue;
+            }
+            ++blocks;
+            if (c->cmsg_len < CMSG_LEN(0)) { error = EPROTO; continue; }
+            size_t bytes = c->cmsg_len - CMSG_LEN(0);
+            if (bytes % sizeof(int) != 0) error = EPROTO;
+            for (size_t i = 0; i < bytes / sizeof(int); ++i) {
+                int fd;
+                memcpy(&fd, CMSG_DATA(c) + i * sizeof fd, sizeof fd);
+                if (used < YV_DIR_PACKET_FDS) got[used++] = fd;
+                else { (void)close(fd); error = EPROTO; }
+            }
+        }
+        if (blocks != 1 || used == 0) error = EPROTO;
+    }
+
+    if (!error) {
+        /* Require EOF, not EAGAIN. PASSCRED + no control buffer makes even
+           an extra zero-byte packet set CTRUNC; true EOF has neither flag. */
+        int one = 1;
+        if (setsockopt(0, SOL_SOCKET, SO_PASSCRED, &one, sizeof one) < 0) {
+            error = errno;
+        } else {
+            unsigned char byte;
+            struct iovec extra_iov = {&byte, 1};
+            struct msghdr extra = {0};
+            extra.msg_iov = &extra_iov;
+            extra.msg_iovlen = 1;
+            ssize_t more;
+            do more = recvmsg(0, &extra, MSG_CMSG_CLOEXEC | MSG_DONTWAIT);
+            while (more < 0 && errno == EINTR);
+            if (more != 0 || (extra.msg_flags & (MSG_TRUNC | MSG_CTRUNC)))
+                error = EPROTO;
+        }
+    }
+    for (size_t i = 0; !error && i < used; ++i)
+        error = yv_dir_packet_is_dir(got[i]);
+
+    int restored = yv_dir_packet_restore_stdin(nullfd);
+    if (restored) error = restored;
+    if (error) {
+        for (size_t i = 0; i < used; ++i) (void)close(got[i]);
+        return error;
+    }
+
+    /* stdin already held the socket. Normal capture also installed stdout
+       and stderr; outside that path reject low slots rather than exporting. */
+    for (size_t i = 0; i < used; ++i) {
+        if (got[i] < 3) {
+            for (size_t j = 0; j < used; ++j) (void)close(got[j]);
+            return EBADF;
+        }
+    }
+    for (size_t i = 0; i < used; ++i)
+        dirs[i].fd_plus_one = (int64_t)got[i] + 1;
+    *len = (size_t)n;
+    *count = used;
+    return 0;
+}
+#endif
+
+static int yv_process_run_self_capture_dirs(
+    yv_vec args, yv_vec env, yv_str data, yv_vec dirs, int64_t timeout_ms, int64_t limit,
+    yv_vec *out, yv_vec *err, bool *out_cut, bool *err_cut,
+    int64_t *exit_code, int64_t *signal_number, bool *timed_out,
+    int64_t *elapsed_ms, int64_t *code, uint32_t line, uint32_t col) {
+#if defined(__linux__) && defined(O_PATH) && defined(SO_DOMAIN) && defined(SO_PEERCRED)
+    return yv_packet_run_self(args, env, data, dirs.ptr, dirs.len, timeout_ms, limit,
+        out, err, out_cut, err_cut, exit_code, signal_number, timed_out, elapsed_ms, code, line, col);
+#else
+#ifdef _WIN32
+    *code = ERROR_NOT_SUPPORTED;
+#else
+    *code = ENOTSUP;
+#endif
+    return 2;
+#endif
+}
+
+/* Single consumer at worker startup only. Never discard existing owned roots. */
+static int yv_process_receive_dirs(yv_vec *data, yv_vec *dirs, int64_t *code,
+                                   uint32_t line, uint32_t col) {
+    if (data == dirs || data->len || dirs->len) return 3;
+#if defined(__linux__) && defined(O_PATH) && defined(SO_DOMAIN) && defined(SO_PEERCRED)
+    yv_vec_reserve(data, 1, YV_DIR_PACKET_BYTES, line, col);
+    yv_vec_reserve(dirs, sizeof(yv_fs_dir), YV_DIR_PACKET_FDS, line, col);
+    size_t len, count;
+    int error = yv_packet_receive(data->ptr, &len, dirs->ptr, &count);
+    if (error) { *code = error; return 2; }
+    data->len = (int64_t)len;
+    dirs->len = (int64_t)count;
+    return 0;
+#else
+#ifdef _WIN32
+    *code = ERROR_NOT_SUPPORTED;
+#else
+    *code = ENOTSUP;
+#endif
+    return 2;
+#endif
 }
 
 static yv_vec yv_args = {0};

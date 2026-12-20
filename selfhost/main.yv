@@ -1,4 +1,4 @@
-use std/{fs, os}
+use std/{fs, io, os, process}
 use support
 use lexer
 use model
@@ -15,8 +15,10 @@ use std_source
 use fmt_cli
 use test_options
 use test_discover
+use test_exec
 use test_report
 use test_command
+use project_manifest
 
 // Command-line entry. The input is fully lexed, parsed, checked and lowered
 // before the output file is created; any diagnostic stops the process first.
@@ -39,6 +41,203 @@ struct LoadedProgram {
     tokens: Vec[Token]
     paths: Vec[String]
     keys: Vec[String]
+}
+
+struct ProjectLoad {
+    document: String
+    manifest: Manifest
+    entry: Source
+    owners: Vec[String]
+    roots: Vec[fs.Dir]
+}
+
+fn projectLoadError(message: str) -> Diagnostic {
+    return Diagnostic{code: "E0010".toString(), message: message.toString(),
+        offset: 0, line: 1, column: 1}
+}
+
+fn projectOwners(manifest: Manifest) -> Vec[String] ! Diagnostic {
+    var owners: Vec[String] = []
+    for i in 0..project_manifest.rootCount(manifest) {
+        let owner = project_manifest.rootOwnerAt(manifest, i) ?? return err(projectLoadError("missing project root owner"))
+        owners.push(owner)
+    }
+    return owners
+}
+
+fn projectEntry(manifest: Manifest, entryName: ?str) -> Source ! Diagnostic {
+    if let name = entryName {
+        let entry = project_manifest.entry(manifest, name) ?? return err(projectLoadError(format("unknown project entry '${name}'")))
+        return entry
+    }
+    // A test selection needs no named entry, but must be nonempty.
+    let first = project_manifest.testAt(manifest, 0) ?? return err(projectLoadError("no tests in project manifest"))
+    return first
+}
+
+fn openProjectLoad(dirPath: str, manifestName: str, entryName: ?str) -> ProjectLoad ! Diagnostic {
+    if manifestName.len() == 0 || manifestName == "." || manifestName == ".." ||
+        manifestName.contains("/") || manifestName.contains("\\") {
+        return err(projectLoadError("expected a manifest filename, not a path"))
+    }
+    let anchor = fs.openDir(dirPath) catch e {
+        return err(projectLoadError(format("cannot open manifest directory: ${e}")))
+    }
+    let document = fs.readDirText(anchor, manifestName, 65536) catch e {
+        return err(projectLoadError(format("cannot read project manifest: ${e}")))
+    }
+    let manifest = project_manifest.parse(document) catch e {
+        return err(projectLoadError(format("invalid project manifest at byte ${e.offset}: ${e.code}")))
+    }
+    let entry = try projectEntry(manifest, entryName)
+    let owners = try projectOwners(manifest)
+    var roots: Vec[fs.Dir] = []
+    for owner in owners {
+        let relative = project_manifest.rootFor(manifest, owner) ?? return err(projectLoadError(format("no root for owner '${owner}'")))
+        let root = fs.openSubdir(anchor, relative) catch e {
+            return err(projectLoadError(format("cannot open root for owner '${owner}': ${e}")))
+        }
+        roots.push(root)
+    }
+    return ProjectLoad{document: document, manifest: manifest, entry: entry, owners: owners, roots: roots}
+}
+
+fn readProjectSource(project: ProjectLoad, src: Source) -> String ! String {
+    if src.embedded || src.owner == "std" { return err("embedded source has no directory".toString()) }
+    for i in 0..project.owners.len() {
+        if project.owners[i] == src.owner {
+            let text = fs.readDirText(project.roots[i], src.path, 2097152) catch e {
+                return err(format("cannot read project source: ${e}"))
+            }
+            return text
+        }
+    }
+    return err(format("unknown project source owner '${src.owner}'"))
+}
+
+struct ProjectCheckError {
+    code: String
+    message: String
+    sourcePath: String = ""
+}
+
+fn loadNamedProject(dirPath: str, manifestName: str, entryName: str,
+                    jsonMode: bool) -> LoadedProgram ! ProjectCheckError {
+    let project = openProjectLoad(dirPath, manifestName, some(entryName)) catch problem {
+        return err(ProjectCheckError{code: problem.code.clone(), message: problem.message.clone()})
+    }
+    let loaded = loadProjectProgram(project, jsonMode) catch problem {
+        return err(ProjectCheckError{code: problem.code.clone(), message: problem.message.clone(),
+            sourcePath: projectFileKey(project.entry)})
+    }
+    return loaded
+}
+
+fn projectCheckError(jsonMode: bool, phase: str, path: str,
+                     code: str, message: str, status: int) -> int {
+    if jsonMode {
+        var out = "{\"schema\":\"yavo-project-check/p0\",\"phase\":".toString()
+        out.push(support.jsonString(phase))
+        out.push(",\"code\":")
+        out.push(support.jsonString(code))
+        out.push(",\"message\":")
+        out.push(support.jsonString(message))
+        if path.len() > 0 {
+            out.push(",\"path\":")
+            out.push(support.jsonString(path))
+        }
+        out.push("}")
+        println(out)
+    } else if path.len() > 0 {
+        eprintln("${phase}: ${path}: ${code}: ${message}")
+    } else {
+        eprintln("${phase}: ${code}: ${message}")
+    }
+    return status
+}
+
+struct ProjectPath {
+    parent: String
+    name: String
+}
+
+fn splitProjectPath(path: str) -> ?ProjectPath {
+    var start = 0
+    if path.startsWith("./") { start = 2 }
+    var part = start
+    var cut = -1
+    var i = start
+    while i <= path.len() {
+        if i == path.len() || path[i] == '/' {
+            let component = path[part..i]
+            if component.len() == 0 || component == "." || component == ".." {
+                return none
+            }
+            if i < path.len() {
+                cut = i
+                part = i + 1
+            }
+        } else if path[i] == '\\' || path[i] == ':' || path[i] == 0 {
+            return none
+        }
+        i += 1
+    }
+    var parent = "."
+    if cut >= 0 { parent = path[start..cut] }
+    return some(ProjectPath{parent: parent.toString(), name: path[part..path.len()].toString()})
+}
+
+fn projectCommand(args: []str) -> int {
+    let runMode = args[1] == "run"
+    let buildMode = args[1] == "build"
+    var jsonMode = false
+    var argumentStart = args.len()
+    var validTail = args.len() == 6
+    var syntax = "usage: yavo check --project <relative manifest> --entry <name> [--json]"
+    if buildMode {
+        syntax = "usage: yavo build --project <relative manifest> --entry <name> -o <new relative executable>"
+        validTail = args.len() == 8 && args[6] == "-o" && !args[7].startsWith("-")
+    } else if runMode {
+        syntax = "usage: yavo run --project <relative manifest> --entry <name> [-- <arguments>...]"
+        if args.len() > 6 && args[6] == "--" {
+            validTail = true
+            argumentStart = 7
+        }
+    } else {
+        for i in 3..args.len() {
+            if args[i] == "--json" { jsonMode = true }
+        }
+        if args.len() == 7 && args[6] == "--json" { validTail = true }
+    }
+    if !validTail || args[4] != "--entry" ||
+        args[3].len() == 0 || args[3].startsWith("-") ||
+        args[5].len() == 0 || args[5].startsWith("-") {
+        return projectCheckError(jsonMode, "arguments", "", "invalid-arguments", syntax, 2)
+    }
+
+    let path = args[3]
+    let manifest = splitProjectPath(path) ?? return projectCheckError(jsonMode, "arguments", "", "invalid-project-path",
+        "expected a relative manifest path without empty, dot or parent components", 2)
+    let loaded = loadNamedProject(manifest.parent, manifest.name, args[5], jsonMode) catch problem {
+        if problem.sourcePath.len() > 0 {
+            return projectCheckError(jsonMode, "source", problem.sourcePath,
+                problem.code, problem.message, 1)
+        }
+        return projectCheckError(jsonMode, "manifest", path, problem.code, problem.message, 3)
+    }
+    let generated = codegen.generate(loaded.program, loaded.tokens, loaded.paths[0], !runMode && !buildMode)
+    if buildMode {
+        let output = splitProjectPath(args[7]) ?? return projectCheckError(false, "arguments", "", "invalid-output-path",
+            "expected a new relative executable path", 2)
+        let directory = fs.openDir(output.parent) catch problem {
+            eprintln("cannot open project output directory: ${problem}")
+            return 3
+        }
+        return driver.buildProject(generated, directory, output.name, args)
+    }
+    if runMode { return driver.runProject(generated, args, argumentStart) }
+    if jsonMode { support.successJson(lexer.sourceIdentities(loaded.tokens)) }
+    return 0
 }
 
 fn jsonFlag(value: str) -> bool {
@@ -86,9 +285,112 @@ fn sourceText(path: str, testBuild: bool) -> String ! String {
     return ok(source)
 }
 
+fn projectFileKey(src: Source) -> String {
+    return support.join3(src.owner, ":", src.path)
+}
+
+struct ProjectTestCase {
+    index: int
+    path: String
+}
+
+fn projectTestError(message: str, machine: bool) -> int {
+    if !test_report.selectionError(message, machine) { return 1 }
+    return 2
+}
+
+fn projectTests(options: TestOptions) -> int {
+    let path = splitProjectPath(options.project) ?? return projectTestError(
+        "expected a relative manifest path without empty, dot or parent components", options.json)
+    let project = openProjectLoad(path.parent, path.name, none) catch problem {
+        return projectTestError(problem.message, options.json)
+    }
+    // Freeze the logical names before launching any children. Only the order
+    // changes: the frontend always indexes the original manifest bytes.
+    var cases: Vec[ProjectTestCase] = []
+    for i in 0..project_manifest.testCount(project.manifest) {
+        let entry = project_manifest.testAt(project.manifest, i) ?? return projectTestError("missing project test", options.json)
+        cases.push(ProjectTestCase{index: i, path: projectFileKey(entry)})
+    }
+    cases.sortBy((a, b) => a.path < b.path)
+    var failures = 0
+    for item in cases {
+        let outcome = test_exec.runProject(item.index, project.document, project.roots, options.timeoutMs)
+        if outcome.status != "pass" { failures += 1 }
+        if !test_report.caseResult(item.path, outcome, options.json) { return 1 }
+    }
+    if !test_report.summary(cases.len(), failures, options.json) { return 1 }
+    if failures > 0 { return 1 }
+    return 0
+}
+
+// The frontend receives only the manifest snapshot and pinned source roots.
+// Keep stdout exclusively for the complete generated translation unit.
+fn projectTestFront(args: []str) -> int {
+    if args.len() != 3 { return 2 }
+    let index = args[2].parseInt() ?? -1
+    if index < 0 || support.decimal(index) != args[2] { return 2 }
+    var raw: Vec[byte] = []
+    var roots: Vec[fs.Dir] = []
+    process.receiveDirs(&raw, &roots) catch problem {
+        eprintln("cannot receive project test inputs: ${problem}")
+        return 1
+    }
+    let document = String.fromUtf8(raw) catch _ {
+        eprintln("invalid project manifest UTF-8")
+        return 1
+    }
+    let manifest = project_manifest.parse(document) catch problem {
+        eprintln("invalid project manifest at byte ${problem.offset}: ${problem.code}")
+        return 1
+    }
+    let entry = project_manifest.testAt(manifest, index) ?? return 2
+    if roots.len() != project_manifest.rootCount(manifest) {
+        eprintln("wrong project root count")
+        return 1
+    }
+    let owners = projectOwners(manifest) catch problem {
+        eprintln(problem.message)
+        return 1
+    }
+    let project = ProjectLoad{document: document, manifest: manifest, entry: entry, owners: owners, roots: roots}
+    let loaded = loadProjectProgram(project, false) catch problem {
+        eprintln("${projectFileKey(project.entry)}: ${problem.code}: ${problem.message}")
+        return 1
+    }
+    let generated = codegen.generate(loaded.program, loaded.tokens, loaded.paths[0], false)
+    io.writeAll(generated) catch _ {
+        eprintln("cannot write project test frontend output")
+        return 1
+    }
+    return 0
+}
+
+fn loadProjectProgram(project: ProjectLoad, jsonMode: bool) -> LoadedProgram ! Diagnostic {
+    if project.entry.embedded || project.entry.owner != "app" {
+        return err(Diagnostic{code: "E0010".toString(),
+            message: "project entry must belong to app".toString(),
+            offset: 0, line: 1, column: 1})
+    }
+    let label = projectFileKey(project.entry)
+    let source = readProjectSource(project, project.entry) catch message {
+        return err(Diagnostic{code: "E0010".toString(), message: message,
+            offset: 0, line: 1, column: 1})
+    }
+    return loadProgramWithProject(source, label, jsonMode, false, false, false, some(&project)) catch problem {
+        rootDiagnostic(jsonMode, label, source, problem)
+        return err(problem)
+    }
+}
+
 // Loads the entry file and every module it reaches, breadth first. File index
 // k is the k-th distinct module path; a cycle or self-import reuses its index.
 fn loadProgram(source: str, path: str, jsonMode: bool, capture: bool, repair: bool, testBuild: bool) -> LoadedProgram ! Diagnostic {
+    return try loadProgramWithProject(source, path, jsonMode, capture, repair, testBuild, none)
+}
+
+fn loadProgramWithProject(source: str, path: str, jsonMode: bool, capture: bool, repair: bool, testBuild: bool,
+                          project: ?&ProjectLoad) -> LoadedProgram ! Diagnostic {
     var tokens: Vec[Token] = []
     let root = try lexer.lexIntoMode(source, path, &tokens, jsonMode || capture)
     tokens[root].jsonMode = jsonMode
@@ -103,6 +405,14 @@ fn loadProgram(source: str, path: str, jsonMode: bool, capture: bool, repair: bo
     var keys: Vec[String] = [path[cut + 1..stemEnd].toString()]
     var paths: Vec[String] = [path.toString()]
     var sites: Vec[int] = [-1]
+    // Only populated in project mode; indexed by the existing BFS file number.
+    var projectFiles: Vec[Source] = []
+    var projectMode = false
+    if let ctx = project {
+        projectMode = true
+        keys[0] = projectFileKey(ctx.entry)
+        projectFiles.push(Source{owner: ctx.entry.owner.clone(), path: ctx.entry.path.clone()})
+    }
     // Module key -> file index; keys[i] is the key of file i.
     var fileIndex: Map[String, int] = [:]
     fileIndex.set(keys[0].clone(), 0)
@@ -115,25 +425,32 @@ fn loadProgram(source: str, path: str, jsonMode: bool, capture: bool, repair: bo
             if embedded {
                 text = std_source.read(keys[file])
             } else {
-                // Inspect only the module entry itself. Missing paths retain the
-                // read error below; directories/FIFOs and parent paths keep their
-                // existing behavior rather than being mistaken for symlinks.
-                if !testBuild {
-                    let symbolic = fs.isSymlink(paths[file]) catch _ => false
-                    if symbolic {
-                        lexer.fail(tokens, sites[file], "U0001", "symbolic-link module aliases are not supported")
+                if let ctx = project {
+                    text = readProjectSource(*ctx, projectFiles[file]) catch message {
+                        lexer.fail(tokens, sites[file], "E0010", support.join3(paths[file], ": ", message))
+                        os.exit(1)
                     }
-                }
-                text = sourceText(paths[file], testBuild) catch message {
-                    if testBuild { lexer.fail(tokens, sites[file], "E0010", message) }
-                    lexer.fail(tokens, sites[file], "E0010", support.join3("cannot load module '", keys[file], "'"))
-                    os.exit(1)
+                } else {
+                    // Inspect only the module entry itself. Missing paths retain the
+                    // read error below; directories/FIFOs and parent paths keep their
+                    // existing behavior rather than being mistaken for symlinks.
+                    if !testBuild {
+                        let symbolic = fs.isSymlink(paths[file]) catch _ => false
+                        if symbolic {
+                            lexer.fail(tokens, sites[file], "U0001", "symbolic-link module aliases are not supported")
+                        }
+                    }
+                    text = sourceText(paths[file], testBuild) catch message {
+                        if testBuild { lexer.fail(tokens, sites[file], "E0010", message) }
+                        lexer.fail(tokens, sites[file], "E0010", support.join3("cannot load module '", keys[file], "'"))
+                        os.exit(1)
+                    }
                 }
             }
             let end = lexer.lexIntoMode(text, paths[file], &tokens, jsonMode || capture) catch problem {
                 if jsonMode {
                     var identities = lexer.sourceIdentities(tokens)
-                    identities.push(support.identify(paths[file], text))
+                    if !projectMode || !embedded { identities.push(support.identify(paths[file], text)) }
                     support.reportJson(identities, text, paths[file], problem.offset,
                                        problem.endOffset, problem.code, problem.message)
                 }
@@ -142,7 +459,8 @@ fn loadProgram(source: str, path: str, jsonMode: bool, capture: bool, repair: bo
             }
             // Embedded modules belong to the compiler, not the input file
             // manifest. verify must snapshot only real project files.
-            tokens[end].jsonMode = jsonMode && !embedded
+            tokens[end].jsonMode = jsonMode && (!embedded || projectMode)
+            if projectMode && embedded { tokens[end].sourceSha256 = String{} }
         }
         parser.parseFile(&state, tokens)
         let start = state.files[file].importStart
@@ -161,14 +479,34 @@ fn loadProgram(source: str, path: str, jsonMode: bool, capture: bool, repair: bo
         var j = 0
         while j < state.files[file].importCount {
             let item = state.imports[start + j]
-            let key = moduleKey(tokens, item)
+            var key = moduleKey(tokens, item)
+            var target = Source{owner: String{}, path: String{}}
+            var resolvedProject = false
+            if let ctx = project {
+                target = project_manifest.resolve(ctx.manifest, projectFiles[file].owner, key) catch problem {
+                    lexer.fail(tokens, item.alias, "E0010", support.join3(key, ": ", problem.code))
+                    os.exit(1)
+                }
+                resolvedProject = true
+                // Preserve std/<module> as the embedded lookup key.
+                if !target.embedded { key = projectFileKey(target) }
+            }
             var found = fileIndex.getCopy(key) ?? -1
             if found < 0 {
                 found = keys.len()
                 var modulePath = String{}
-                if !state.imports[start + j].standard { modulePath.push(path[0..cut + 1]) }
-                modulePath.push(key)
-                modulePath.push(".yv")
+                if resolvedProject {
+                    if target.embedded {
+                        modulePath = support.join2("std/", target.path)
+                    } else {
+                        modulePath = key.clone()
+                    }
+                    projectFiles.push(target)
+                } else {
+                    if !state.imports[start + j].standard { modulePath.push(path[0..cut + 1]) }
+                    modulePath.push(key)
+                    modulePath.push(".yv")
+                }
                 paths.push(modulePath)
                 sites.push(state.imports[start + j].alias)
                 fileIndex.set(key.clone(), found)
@@ -234,6 +572,7 @@ fn command(args: []str) -> int {
     }
     let name = args[1]
     if name == "__fix-check" && args.len() == 4 { return repairWorker(args[2], args[3]) }
+    if name == "__project-test-front" { return projectTestFront(args) }
     if name == "allocations" { return allocationCommand(args) }
     if name == "fmt" { return fmt_cli.run(args) }
     if name == "fix" { return fix.run(args) }
@@ -287,6 +626,7 @@ fn command(args: []str) -> int {
             if !machine { eprintln(support.join2("usage: ", test_options.usage())) }
             return 2
         }
+        if options.project.len() > 0 { return projectTests(options) }
         return test_command.execute(options)
     }
     let testBuild = name == "__test-build"
@@ -295,6 +635,7 @@ fn command(args: []str) -> int {
         eprintln("invalid test build arguments")
         return 2
     }
+    if (name == "run" || name == "build") && args.len() >= 3 && args[2] == "--project" { return projectCommand(args) }
     if name == "build" || name == "run" || testBuild {
         let options = driver.parse(args) catch problem {
             eprintln(problem.message)
@@ -317,6 +658,7 @@ fn command(args: []str) -> int {
         return 2
     }
     let checkMode = args[1] == "check"
+    if checkMode && args.len() > 3 && args[2] == "--project" { return projectCommand(args) }
     let emitMode = args[1] == "emit-c"
     if !checkMode && !emitMode {
         usage()

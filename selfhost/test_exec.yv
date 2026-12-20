@@ -1,4 +1,4 @@
-use std/{fs, os, process}
+use std/{fs, os, process, tcp}
 use driver
 use support
 use verify_io
@@ -48,6 +48,19 @@ fn runEnv() -> Vec[String] {
     return env
 }
 
+fn captureError(stage: str, problem: process.Error) -> TestOutcome {
+    match problem {
+        .Io(code) => {
+            if code < 0 {
+                return failure(stage, support.join2("cannot supervise child: OS error ", support.decimal(-code)))
+            }
+            return failure(stage, support.join2("cannot launch child: OS error ", support.decimal(code)))
+        }
+        .Utf8(offset) => return failure(stage, support.join2("invalid UTF-8 at byte ", support.decimal(offset)))
+        _ => return failure(stage, "invalid process argument")
+    }
+}
+
 fn capture(stage: str, program: str, args: []String, env: []String,
            timeoutMs: int) -> TestOutcome {
     var stdout: Vec[byte] = []
@@ -56,16 +69,7 @@ fn capture(stage: str, program: str, args: []String, env: []String,
     var errCut = false
     let exit = process.runCapture(program, args, env, timeoutMs, 65536,
                                   &stdout, &stderr, &outCut, &errCut) catch problem {
-        match problem {
-            .Io(code) => {
-                if code < 0 {
-                    return failure(stage, support.join2("cannot supervise child: OS error ", support.decimal(-code)))
-                }
-                return failure(stage, support.join2("cannot launch child: OS error ", support.decimal(code)))
-            }
-            .InvalidArgument => return failure(stage, "invalid process argument")
-            .Utf8(offset) => return failure(stage, support.join2("invalid UTF-8 at byte ", support.decimal(offset)))
-        }
+        return captureError(stage, problem)
     }
     // Drain both pipes even once full. A successful exit is insufficient
     // when bytes have been lost. Keep truncation flags on failures as well.
@@ -96,6 +100,77 @@ fn prepend(prefix: []byte, stream: inout Vec[byte]) -> bool {
     return cut
 }
 
+fn projectBuild(index: int, manifest: str, roots: []fs.Dir, dir: str) -> TestOutcome {
+    let started = tcp.nowMs()
+    let deadline = started + 120000
+    let argv = ["__project-test-front".toString(), support.decimal(index)]
+    let env = buildEnv()
+    var cBytes: Vec[byte] = []
+    var rawErr: Vec[byte] = []
+    var cCut = false
+    var errCut = false
+    let frontLeft = deadline - tcp.nowMs()
+    if frontLeft <= 0 { return compileTimeout(started) }
+    let front = process.runSelfCaptureWithDirs(argv, env, manifest, roots,
+        frontLeft, 8388608, &cBytes, &rawErr, &cCut, &errCut) catch problem {
+        var result = captureError("compile", problem)
+        result.durationMs = tcp.nowMs() - started
+        return result
+    }
+
+    // Generated C is private transport data, never a test output stream.
+    var diag: Vec[byte] = []
+    let diagCut = errCut || rawErr.len() > 65536
+    for b in rawErr {
+        if diag.len() == 65536 { break }
+        diag.push(b)
+    }
+    if front.timedOut || front.signal != 0 || front.code != 0 || cCut || diagCut {
+        var status = "output_limit"
+        if front.timedOut { status = "timeout" } else if front.signal != 0 || front.code != 0 {
+            status = "compile_fail"
+        }
+        return TestOutcome{stage: "compile".toString(), status: status.toString(),
+            code: front.code, signal: front.signal, durationMs: tcp.nowMs() - started,
+            stderr: diag, errTruncated: diagCut}
+    }
+    if cBytes.len() == 0 {
+        return withFrontDiag(failure("compile", "frontend returned empty C"), diag, started)
+    }
+    let generated = String.fromUtf8(cBytes) catch _ {
+        return withFrontDiag(failure("compile", "frontend returned invalid UTF-8 C"), diag, started)
+    }
+    let zig = driver.testBackend() catch problem {
+        return withFrontDiag(failure("compile", problem.message), diag, started)
+    }
+    let zigArgs = driver.stageProjectTest(dir, generated) catch problem {
+        return withFrontDiag(failure("compile", problem.message), diag, started)
+    }
+
+    let zigLeft = deadline - tcp.nowMs()
+    if zigLeft <= 0 { return withFrontDiag(compileTimeout(started), diag, started) }
+    var build = capture("compile", zig, zigArgs, env, zigLeft)
+    if build.status == "pass" && tcp.nowMs() >= deadline {
+        build.status = "timeout".toString()
+    }
+    return withFrontDiag(build, diag, started)
+}
+
+fn compileTimeout(started: int) -> TestOutcome {
+    return TestOutcome{stage: "compile".toString(), status: "timeout".toString(),
+                       durationMs: tcp.nowMs() - started}
+}
+
+fn withFrontDiag(result: sink TestOutcome, diag: []byte, started: int) -> TestOutcome {
+    var merged = result
+    if prepend(diag, &merged.stderr) { merged.errTruncated = true }
+    if merged.status == "pass" && merged.errTruncated {
+        merged.status = "output_limit".toString()
+    }
+    merged.durationMs = tcp.nowMs() - started
+    return merged
+}
+
 fn execute(compiler: str, file: str, dir: str, timeoutMs: int) -> TestOutcome {
     var name = "program"
     if os.host().endsWith("-windows") { name = "program.exe" }
@@ -103,6 +178,10 @@ fn execute(compiler: str, file: str, dir: str, timeoutMs: int) -> TestOutcome {
     let args = ["__test-build".toString(), support.join2("./", file),
                 "-o".toString(), program.clone()]
     let build = capture("compile", compiler, args, buildEnv(), 120000)
+    return finishCase(build, program, timeoutMs)
+}
+
+fn finishCase(build: sink TestOutcome, program: str, timeoutMs: int) -> TestOutcome {
     if build.status != "pass" { return build }
     let kind = fs.pathKind(program) catch _ { return failure("compile", "missing test executable") }
     if kind != 1 { return failure("compile", "not a regular test executable") }
@@ -123,6 +202,16 @@ fn directory(path: str) -> bool {
 }
 
 pub fn run(file: str, timeoutMs: int) -> TestOutcome {
+    let roots: Vec[fs.Dir] = []
+    return runCase(file, timeoutMs, -1, "", roots)
+}
+
+pub fn runProject(index: int, manifest: str, roots: []fs.Dir, timeoutMs: int) -> TestOutcome {
+    if index < 0 { return failure("runner", "invalid project test index") }
+    return runCase("", timeoutMs, index, manifest, roots)
+}
+
+fn runCase(file: str, timeoutMs: int, index: int, manifest: str, roots: []fs.Dir) -> TestOutcome {
     let compiler = os.currentExe() catch _ { return failure("runner", "cannot locate running compiler") }
     var parent = driver.temporaryParent() catch problem { return failure("runner", problem.message) }
     if parent.startsWith("-") || parent.startsWith("@") { parent = support.join2("./", parent) }
@@ -135,7 +224,13 @@ pub fn run(file: str, timeoutMs: int) -> TestOutcome {
     let dir = fs.tempDir(parent, "yavo-test-") catch _ {
         return failure("runner", "cannot create private test directory")
     }
-    var outcome = execute(compiler, file, dir, timeoutMs)
+    var outcome = TestOutcome{}
+    if index >= 0 {
+        let build = projectBuild(index, manifest, roots, dir)
+        outcome = finishCase(build, driver.joinPath(dir, "program"), timeoutMs)
+    } else {
+        outcome = execute(compiler, file, dir, timeoutMs)
+    }
     // Do not descend into a replaced path or remove arbitrary files. Keep
     // the original diagnostic if a failed child also left extra artifacts.
     if !directory(dir) || !driver.cleanup(dir) {

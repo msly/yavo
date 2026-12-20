@@ -42,6 +42,10 @@ def main():
     identity = digest(compiler)
     args.output.mkdir(parents=True, exist_ok=True)
     project = ROOT / 'examples/project-data'
+    manifest = subprocess.run([compiler, 'run', 'project_manifest_test.yv'], cwd=ROOT / 'selfhost',
+                              capture_output=True, text=True, check=True, timeout=180)
+    if manifest.stdout != 'project-manifest: ok\n' or manifest.stderr:
+        raise ValueError(f'manifest checks: {manifest.stdout!r}, {manifest.stderr!r}')
     entries = check_entries(compiler, project)
     negative = 'reject_live_row.yv'
     rejected = subprocess.run([compiler, 'check', negative, '--json'], cwd=project,
@@ -70,6 +74,7 @@ def main():
     (args.output / 'producer.json').write_text(json.dumps({
         'stage2_sha256': identity, 'bootstrap_sha256': qualification['receipt_sha256'],
         'entries': entries,
+        'manifest': manifest.stdout.strip(),
     }) + '\n', encoding='utf-8')
 
 
