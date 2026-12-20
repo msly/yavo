@@ -125,6 +125,23 @@ fn main() {
         for row in doc['sources']:
             data = (root / files[row['path']]).read_bytes()
             assert row['bytes'] == len(data) and row['sha256'] == hashlib.sha256(data).hexdigest()
+        project_tests = ['test', '--project', 'demo/project.json', '--json', '--timeout-ms', '500']
+        call(project_tests, 2)
+        manifest = json.loads((root / 'demo/project.json').read_text())
+        manifest['tests'] = [{'path': 'tests/' + name + '.yv'} for name in ('pass', 'bad', 'hang')]
+        write('demo/project.json', json.dumps(manifest))
+        write('demo/app/tests/bad.yv', 'use deps/shared/broken\nfn main() { println(broken.value()) }\n')
+        write('demo/vendor/shared/broken.yv', 'pub fn value() -> int { return true }\n')
+        write('demo/app/tests/hang.yv', 'fn main() { while true {} }\n')
+        write('demo/app/tests/pass.yv', (root / files['app:cmd/count.yv']).read_text())
+        batch = call(project_tests, 1)
+        rows = [json.loads(line) for line in batch.stdout.splitlines()]
+        assert len(rows) == 4 and all(row['schema'] == 'yavo-test/v1' for row in rows), rows
+        assert [row['path'] for row in rows[:-1]] == ['app:tests/' + n + '.yv' for n in ('bad', 'hang', 'pass')]
+        assert [row['status'] for row in rows[:-1]] == ['compile_fail', 'timeout', 'pass'], rows
+        assert 'shared:broken.yv' in rows[0]['stderr'] and rows[0]['stdout'] == ''
+        assert rows[1]['stage'] == 'run' and rows[2]['stdout'] == '42\n'
+        assert rows[3] == dict(schema='yavo-test/v1', event='summary', total=3, passed=1, failed=2)
         run_args = ['run', *args[1:-1]]
         assert call(run_args, 0).stdout == '42\n'
         build_args = ['build', *args[1:-1], '-o']

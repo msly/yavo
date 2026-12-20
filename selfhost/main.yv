@@ -1,4 +1,4 @@
-use std/{fs, os}
+use std/{fs, io, os, process}
 use support
 use lexer
 use model
@@ -15,6 +15,7 @@ use std_source
 use fmt_cli
 use test_options
 use test_discover
+use test_exec
 use test_report
 use test_command
 use project_manifest
@@ -43,6 +44,7 @@ struct LoadedProgram {
 }
 
 struct ProjectLoad {
+    document: String
     manifest: Manifest
     entry: Source
     owners: Vec[String]
@@ -54,7 +56,26 @@ fn projectLoadError(message: str) -> Diagnostic {
         offset: 0, line: 1, column: 1}
 }
 
-fn openProjectLoad(dirPath: str, manifestName: str, entryName: str) -> ProjectLoad ! Diagnostic {
+fn projectOwners(manifest: Manifest) -> Vec[String] ! Diagnostic {
+    var owners: Vec[String] = []
+    for i in 0..project_manifest.rootCount(manifest) {
+        let owner = project_manifest.rootOwnerAt(manifest, i) ?? return err(projectLoadError("missing project root owner"))
+        owners.push(owner)
+    }
+    return owners
+}
+
+fn projectEntry(manifest: Manifest, entryName: ?str) -> Source ! Diagnostic {
+    if let name = entryName {
+        let entry = project_manifest.entry(manifest, name) ?? return err(projectLoadError(format("unknown project entry '${name}'")))
+        return entry
+    }
+    // A test selection needs no named entry, but must be nonempty.
+    let first = project_manifest.testAt(manifest, 0) ?? return err(projectLoadError("no tests in project manifest"))
+    return first
+}
+
+fn openProjectLoad(dirPath: str, manifestName: str, entryName: ?str) -> ProjectLoad ! Diagnostic {
     if manifestName.len() == 0 || manifestName == "." || manifestName == ".." ||
         manifestName.contains("/") || manifestName.contains("\\") {
         return err(projectLoadError("expected a manifest filename, not a path"))
@@ -68,20 +89,17 @@ fn openProjectLoad(dirPath: str, manifestName: str, entryName: str) -> ProjectLo
     let manifest = project_manifest.parse(document) catch e {
         return err(projectLoadError(format("invalid project manifest at byte ${e.offset}: ${e.code}")))
     }
-    let entry = project_manifest.entry(manifest, entryName) ?? return err(projectLoadError(format("unknown project entry '${entryName}'")))
-
-    var owners: Vec[String] = []
+    let entry = try projectEntry(manifest, entryName)
+    let owners = try projectOwners(manifest)
     var roots: Vec[fs.Dir] = []
-    for i in 0..project_manifest.rootCount(manifest) {
-        let owner = project_manifest.rootOwnerAt(manifest, i) ?? return err(projectLoadError("missing project root owner"))
+    for owner in owners {
         let relative = project_manifest.rootFor(manifest, owner) ?? return err(projectLoadError(format("no root for owner '${owner}'")))
         let root = fs.openSubdir(anchor, relative) catch e {
             return err(projectLoadError(format("cannot open root for owner '${owner}': ${e}")))
         }
         roots.push(root)
-        owners.push(owner)
     }
-    return ProjectLoad{manifest: manifest, entry: entry, owners: owners, roots: roots}
+    return ProjectLoad{document: document, manifest: manifest, entry: entry, owners: owners, roots: roots}
 }
 
 fn readProjectSource(project: ProjectLoad, src: Source) -> String ! String {
@@ -105,7 +123,7 @@ struct ProjectCheckError {
 
 fn loadNamedProject(dirPath: str, manifestName: str, entryName: str,
                     jsonMode: bool) -> LoadedProgram ! ProjectCheckError {
-    let project = openProjectLoad(dirPath, manifestName, entryName) catch problem {
+    let project = openProjectLoad(dirPath, manifestName, some(entryName)) catch problem {
         return err(ProjectCheckError{code: problem.code.clone(), message: problem.message.clone()})
     }
     let loaded = loadProjectProgram(project, jsonMode) catch problem {
@@ -269,6 +287,83 @@ fn sourceText(path: str, testBuild: bool) -> String ! String {
 
 fn projectFileKey(src: Source) -> String {
     return support.join3(src.owner, ":", src.path)
+}
+
+struct ProjectTestCase {
+    index: int
+    path: String
+}
+
+fn projectTestError(message: str, machine: bool) -> int {
+    if !test_report.selectionError(message, machine) { return 1 }
+    return 2
+}
+
+fn projectTests(options: TestOptions) -> int {
+    let path = splitProjectPath(options.project) ?? return projectTestError(
+        "expected a relative manifest path without empty, dot or parent components", options.json)
+    let project = openProjectLoad(path.parent, path.name, none) catch problem {
+        return projectTestError(problem.message, options.json)
+    }
+    // Freeze the logical names before launching any children. Only the order
+    // changes: the frontend always indexes the original manifest bytes.
+    var cases: Vec[ProjectTestCase] = []
+    for i in 0..project_manifest.testCount(project.manifest) {
+        let entry = project_manifest.testAt(project.manifest, i) ?? return projectTestError("missing project test", options.json)
+        cases.push(ProjectTestCase{index: i, path: projectFileKey(entry)})
+    }
+    cases.sortBy((a, b) => a.path < b.path)
+    var failures = 0
+    for item in cases {
+        let outcome = test_exec.runProject(item.index, project.document, project.roots, options.timeoutMs)
+        if outcome.status != "pass" { failures += 1 }
+        if !test_report.caseResult(item.path, outcome, options.json) { return 1 }
+    }
+    if !test_report.summary(cases.len(), failures, options.json) { return 1 }
+    if failures > 0 { return 1 }
+    return 0
+}
+
+// The frontend receives only the manifest snapshot and pinned source roots.
+// Keep stdout exclusively for the complete generated translation unit.
+fn projectTestFront(args: []str) -> int {
+    if args.len() != 3 { return 2 }
+    let index = args[2].parseInt() ?? -1
+    if index < 0 || support.decimal(index) != args[2] { return 2 }
+    var raw: Vec[byte] = []
+    var roots: Vec[fs.Dir] = []
+    process.receiveDirs(&raw, &roots) catch problem {
+        eprintln("cannot receive project test inputs: ${problem}")
+        return 1
+    }
+    let document = String.fromUtf8(raw) catch _ {
+        eprintln("invalid project manifest UTF-8")
+        return 1
+    }
+    let manifest = project_manifest.parse(document) catch problem {
+        eprintln("invalid project manifest at byte ${problem.offset}: ${problem.code}")
+        return 1
+    }
+    let entry = project_manifest.testAt(manifest, index) ?? return 2
+    if roots.len() != project_manifest.rootCount(manifest) {
+        eprintln("wrong project root count")
+        return 1
+    }
+    let owners = projectOwners(manifest) catch problem {
+        eprintln(problem.message)
+        return 1
+    }
+    let project = ProjectLoad{document: document, manifest: manifest, entry: entry, owners: owners, roots: roots}
+    let loaded = loadProjectProgram(project, false) catch problem {
+        eprintln("${projectFileKey(project.entry)}: ${problem.code}: ${problem.message}")
+        return 1
+    }
+    let generated = codegen.generate(loaded.program, loaded.tokens, loaded.paths[0], false)
+    io.writeAll(generated) catch _ {
+        eprintln("cannot write project test frontend output")
+        return 1
+    }
+    return 0
 }
 
 fn loadProjectProgram(project: ProjectLoad, jsonMode: bool) -> LoadedProgram ! Diagnostic {
@@ -477,6 +572,7 @@ fn command(args: []str) -> int {
     }
     let name = args[1]
     if name == "__fix-check" && args.len() == 4 { return repairWorker(args[2], args[3]) }
+    if name == "__project-test-front" { return projectTestFront(args) }
     if name == "allocations" { return allocationCommand(args) }
     if name == "fmt" { return fmt_cli.run(args) }
     if name == "fix" { return fix.run(args) }
@@ -530,6 +626,7 @@ fn command(args: []str) -> int {
             if !machine { eprintln(support.join2("usage: ", test_options.usage())) }
             return 2
         }
+        if options.project.len() > 0 { return projectTests(options) }
         return test_command.execute(options)
     }
     let testBuild = name == "__test-build"

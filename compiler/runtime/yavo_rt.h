@@ -44,6 +44,8 @@
 #include <sys/stat.h>
 #if defined(__linux__)
 #include <sys/syscall.h>
+#include <sys/socket.h>
+#include <limits.h>
 #endif
 #include <sys/wait.h>
 #include <time.h>
@@ -2059,7 +2061,7 @@ static int yv_fs_read_dir_text(const yv_fs_dir *dir, yv_str path, int64_t limit,
 static void yv_fs_dir_drop(yv_fs_dir *dir) {
     int64_t token = dir->fd_plus_one;
     dir->fd_plus_one = 0;
-#if defined(__linux__) && defined(SYS_openat2)
+#if defined(__linux__)
     if (token) (void)close((int)(token - 1));
 #else
     (void)token; /* No successful acquisition on this platform. */
@@ -3285,6 +3287,7 @@ typedef struct {
     yv_vec *bytes[2];
     bool *truncated[2];
     int64_t limit;
+    int stdin_fd_plus_one;
 } yv_capture;
 
 static void yv_capture_keep(yv_capture *capture, unsigned stream, const char *data, size_t n) {
@@ -3639,7 +3642,10 @@ static int yv_process_launch(yv_capture *capture, yv_str program, yv_vec args, y
     int failure = 0;
     for (unsigned i = 0; i < (capture ? 1u : 3u) && failure == 0; i++) {
         int fd;
-        if (i == 2 && shared) fd = fcntl(fds[1], F_DUPFD_CLOEXEC, STDERR_FILENO + 1);
+        if (i == 0 && capture && capture->stdin_fd_plus_one != 0) {
+            do fd = fcntl(capture->stdin_fd_plus_one - 1, F_DUPFD_CLOEXEC, 3);
+            while (fd < 0 && errno == EINTR);
+        } else if (i == 2 && shared) fd = fcntl(fds[1], F_DUPFD_CLOEXEC, STDERR_FILENO + 1);
         else {
             char *path = paths[i].len > 0 ? yv_path_copy(paths[i], line, col) : NULL;
             int flags = (i == 0 ? O_RDONLY : (O_WRONLY | (path ? O_CREAT | O_TRUNC : 0))) | O_CLOEXEC;
@@ -3840,7 +3846,7 @@ static int yv_process_run_capture(yv_str program, yv_vec args, yv_vec env, int64
     if (ext[0] != '.' || (ext[1] != 'e' && ext[1] != 'E') ||
         (ext[2] != 'x' && ext[2] != 'X') || (ext[3] != 'e' && ext[3] != 'E')) return 3;
 #endif
-    yv_capture capture = {{out, err}, {out_truncated, err_truncated}, limit};
+    yv_capture capture = {{out, err}, {out_truncated, err_truncated}, limit, 0};
     yv_str null_path = {"", 0};
     int status = yv_process_launch(&capture, program, args, env, null_path, null_path, null_path, timeout_ms,
                                    exit_code, signal_number, timed_out, elapsed_ms, code, line, col);
@@ -3849,6 +3855,286 @@ static int yv_process_run_capture(yv_str program, yv_vec args, yv_vec env, int64
         *out_truncated = *err_truncated = false;
     }
     return status;
+}
+
+#ifdef __linux__
+enum { YV_DIR_PACKET_BYTES = 65536, YV_DIR_PACKET_FDS = 65 };
+
+static int yv_dir_packet_is_dir(int fd) {
+    struct stat st;
+    int flags, rc;
+    do flags = fcntl(fd, F_GETFL); while (flags < 0 && errno == EINTR);
+    if (flags < 0) return errno;
+    if (!(flags & O_PATH)) return EINVAL;
+    do rc = fstat(fd, &st); while (rc < 0 && errno == EINTR);
+    if (rc < 0) return errno;
+    return S_ISDIR(st.st_mode) ? 0 : ENOTDIR;
+}
+
+/* Returns errno or 0. On success the caller owns *reader. */
+static int yv_dir_packet_prepare(yv_str data, const yv_fs_dir *dirs,
+                                 size_t count, int *reader) {
+    *reader = -1;
+    if (data.len == 0 || data.len > YV_DIR_PACKET_BYTES || count == 0 ||
+        count > YV_DIR_PACKET_FDS) return EINVAL;
+    int rights[YV_DIR_PACKET_FDS];
+    for (size_t i = 0; i < count; ++i) {
+        int64_t v = dirs[i].fd_plus_one;
+        if (v < 4 || v - 1 > INT_MAX) return EBADF;
+        rights[i] = (int)(v - 1);
+        int error = yv_dir_packet_is_dir(rights[i]);
+        if (error) return error;
+    }
+    int sv[2];
+    if (socketpair(AF_UNIX, SOCK_SEQPACKET | SOCK_CLOEXEC, 0, sv) < 0)
+        return errno;
+
+    union {
+        struct cmsghdr align;
+        unsigned char bytes[CMSG_SPACE(sizeof rights)];
+    } control = {0};
+    struct iovec iov = {(void *)data.ptr, data.len};
+    struct msghdr msg = {0};
+    msg.msg_iov = &iov;
+    msg.msg_iovlen = 1;
+    msg.msg_control = control.bytes;
+    msg.msg_controllen = CMSG_SPACE(count * sizeof(int));
+    struct cmsghdr *c = CMSG_FIRSTHDR(&msg);
+    c->cmsg_level = SOL_SOCKET;
+    c->cmsg_type = SCM_RIGHTS;
+    c->cmsg_len = CMSG_LEN(count * sizeof(int));
+    memcpy(CMSG_DATA(c), rights, count * sizeof(int));
+
+    ssize_t n;
+    do n = sendmsg(sv[0], &msg, MSG_DONTWAIT | MSG_NOSIGNAL);
+    while (n < 0 && errno == EINTR);
+    int error = n < 0 ? errno : ((size_t)n == data.len ? 0 : EIO);
+    if (!error) {
+        int rc;
+        do rc = shutdown(sv[0], SHUT_WR); while (rc < 0 && errno == EINTR);
+        if (rc < 0) error = errno;
+    }
+    (void)close(sv[0]);
+    if (error) {
+        (void)close(sv[1]); /* Also releases rights queued but never received. */
+        return error;
+    }
+    *reader = sv[1];
+    return 0;
+}
+
+static int yv_packet_run_self(
+    yv_vec args, yv_vec env, yv_str data, const yv_fs_dir *dirs, size_t count,
+    int64_t timeout_ms, int64_t limit, yv_vec *out, yv_vec *err,
+    bool *out_cut, bool *err_cut, int64_t *exit_code, int64_t *signal_number,
+    bool *timed_out, int64_t *elapsed_ms, int64_t *code,
+    uint32_t line, uint32_t col)
+{
+    out->len = err->len = 0;
+    *out_cut = *err_cut = false;
+    *exit_code = -1;
+    *signal_number = *elapsed_ms = *code = 0;
+    *timed_out = false;
+    if (limit < 0 || limit > 8388608 || timeout_ms < 1 ||
+        timeout_ms > INT32_MAX || out == err || out_cut == err_cut ||
+        data.len > YV_DIR_PACKET_BYTES || count == 0 ||
+        count > YV_DIR_PACKET_FDS) return 3;
+
+    int reader, error = yv_dir_packet_prepare(data, dirs, count, &reader);
+    if (error) { *code = error; return 2; }
+    if (reader == INT_MAX) {
+        (void)close(reader);
+        *code = EMFILE;
+        return 2;
+    }
+    yv_capture cap = {{out, err}, {out_cut, err_cut}, limit, reader + 1};
+    yv_str self = {"/proc/self/exe", sizeof("/proc/self/exe") - 1};
+    yv_str empty = {"", 0};
+    int status = yv_process_launch(&cap, self, args, env, empty, empty, empty,
+                                   timeout_ms, exit_code, signal_number,
+                                   timed_out, elapsed_ms, code, line, col);
+    (void)close(reader);
+    if (status != 0) {
+        out->len = err->len = 0;
+        *out_cut = *err_cut = false;
+    }
+    return status;
+}
+static int yv_dir_packet_gate(void) {
+    int type = 0, domain = 0;
+    socklen_t n = sizeof type;
+    if (getsockopt(0, SOL_SOCKET, SO_TYPE, &type, &n) < 0) return errno;
+    if (n != sizeof type || type != SOCK_SEQPACKET) return EPROTO;
+    n = sizeof domain;
+    if (getsockopt(0, SOL_SOCKET, SO_DOMAIN, &domain, &n) < 0) return errno;
+    if (n != sizeof domain || domain != AF_UNIX) return EPROTO;
+
+    struct ucred peer;
+    n = sizeof peer;
+    if (getsockopt(0, SOL_SOCKET, SO_PEERCRED, &peer, &n) < 0) return errno;
+    pid_t parent = getppid();
+    if (n != sizeof peer || parent <= 0 || peer.pid != parent ||
+        peer.uid != geteuid()) return EPERM;
+    return 0;
+}
+
+/* Called only after the stdin channel passed gate(). */
+static int yv_dir_packet_restore_stdin(int fd) {
+    int rc;
+    /* Under the single-consumer contract fd 0 is still the socket here. */
+    do rc = dup2(fd, 0); while (rc < 0 && errno == EINTR);
+    int error = rc < 0 ? errno : 0;
+    (void)close(fd);
+    if (error) (void)close(0);
+    return error;
+}
+
+static int yv_packet_receive(
+    unsigned char data[static YV_DIR_PACKET_BYTES], size_t *len,
+    yv_fs_dir dirs[static YV_DIR_PACKET_FDS], size_t *count)
+{
+    *len = *count = 0;
+    int error = yv_dir_packet_gate();
+    if (error) return error; /* Do not read or change unrelated stdin. */
+
+    /* Reserve the replacement before SCM_RIGHTS can exhaust the FD limit. */
+    int nullfd;
+    do nullfd = open("/dev/null", O_RDONLY | O_CLOEXEC);
+    while (nullfd < 0 && errno == EINTR);
+    if (nullfd < 0) return errno;
+    int got[YV_DIR_PACKET_FDS];
+    size_t used = 0, blocks = 0;
+    union {
+        struct cmsghdr align;
+        unsigned char bytes[CMSG_SPACE(sizeof got)];
+    } control = {0};
+    struct iovec iov = {data, YV_DIR_PACKET_BYTES};
+    struct msghdr msg = {0};
+    msg.msg_iov = &iov;
+    msg.msg_iovlen = 1;
+    msg.msg_control = control.bytes;
+    msg.msg_controllen = sizeof control.bytes;
+    ssize_t n;
+    do n = recvmsg(0, &msg, MSG_CMSG_CLOEXEC | MSG_DONTWAIT);
+    while (n < 0 && errno == EINTR);
+    if (n < 0) {
+        error = errno;
+    } else {
+        if ((msg.msg_flags & (MSG_TRUNC | MSG_CTRUNC)) ||
+            n == 0 || n > YV_DIR_PACKET_BYTES) error = EPROTO;
+        /* Even on truncation, collect or close every FD actually installed. */
+        for (struct cmsghdr *c = CMSG_FIRSTHDR(&msg); c;
+             c = CMSG_NXTHDR(&msg, c)) {
+            if (c->cmsg_level != SOL_SOCKET || c->cmsg_type != SCM_RIGHTS) {
+                /* Linux SCM_PIDFD (UAPI 0x04, absent in older libc headers)
+                 * installs a descriptor even though we reject the packet. */
+                if (c->cmsg_level == SOL_SOCKET && c->cmsg_type == 0x04 &&
+                    c->cmsg_len >= CMSG_LEN(sizeof(int))) {
+                    int pidfd;
+                    memcpy(&pidfd, CMSG_DATA(c), sizeof pidfd);
+                    if (pidfd >= 0) (void)close(pidfd);
+                }
+                error = EPROTO;
+                continue;
+            }
+            ++blocks;
+            if (c->cmsg_len < CMSG_LEN(0)) { error = EPROTO; continue; }
+            size_t bytes = c->cmsg_len - CMSG_LEN(0);
+            if (bytes % sizeof(int) != 0) error = EPROTO;
+            for (size_t i = 0; i < bytes / sizeof(int); ++i) {
+                int fd;
+                memcpy(&fd, CMSG_DATA(c) + i * sizeof fd, sizeof fd);
+                if (used < YV_DIR_PACKET_FDS) got[used++] = fd;
+                else { (void)close(fd); error = EPROTO; }
+            }
+        }
+        if (blocks != 1 || used == 0) error = EPROTO;
+    }
+
+    if (!error) {
+        /* Require EOF, not EAGAIN. PASSCRED + no control buffer makes even
+           an extra zero-byte packet set CTRUNC; true EOF has neither flag. */
+        int one = 1;
+        if (setsockopt(0, SOL_SOCKET, SO_PASSCRED, &one, sizeof one) < 0) {
+            error = errno;
+        } else {
+            unsigned char byte;
+            struct iovec extra_iov = {&byte, 1};
+            struct msghdr extra = {0};
+            extra.msg_iov = &extra_iov;
+            extra.msg_iovlen = 1;
+            ssize_t more;
+            do more = recvmsg(0, &extra, MSG_CMSG_CLOEXEC | MSG_DONTWAIT);
+            while (more < 0 && errno == EINTR);
+            if (more != 0 || (extra.msg_flags & (MSG_TRUNC | MSG_CTRUNC)))
+                error = EPROTO;
+        }
+    }
+    for (size_t i = 0; !error && i < used; ++i)
+        error = yv_dir_packet_is_dir(got[i]);
+
+    int restored = yv_dir_packet_restore_stdin(nullfd);
+    if (restored) error = restored;
+    if (error) {
+        for (size_t i = 0; i < used; ++i) (void)close(got[i]);
+        return error;
+    }
+
+    /* stdin already held the socket. Normal capture also installed stdout
+       and stderr; outside that path reject low slots rather than exporting. */
+    for (size_t i = 0; i < used; ++i) {
+        if (got[i] < 3) {
+            for (size_t j = 0; j < used; ++j) (void)close(got[j]);
+            return EBADF;
+        }
+    }
+    for (size_t i = 0; i < used; ++i)
+        dirs[i].fd_plus_one = (int64_t)got[i] + 1;
+    *len = (size_t)n;
+    *count = used;
+    return 0;
+}
+#endif
+
+static int yv_process_run_self_capture_dirs(
+    yv_vec args, yv_vec env, yv_str data, yv_vec dirs, int64_t timeout_ms, int64_t limit,
+    yv_vec *out, yv_vec *err, bool *out_cut, bool *err_cut,
+    int64_t *exit_code, int64_t *signal_number, bool *timed_out,
+    int64_t *elapsed_ms, int64_t *code, uint32_t line, uint32_t col) {
+#ifdef __linux__
+    return yv_packet_run_self(args, env, data, dirs.ptr, dirs.len, timeout_ms, limit,
+        out, err, out_cut, err_cut, exit_code, signal_number, timed_out, elapsed_ms, code, line, col);
+#else
+#ifdef _WIN32
+    *code = ERROR_NOT_SUPPORTED;
+#else
+    *code = ENOTSUP;
+#endif
+    return 2;
+#endif
+}
+
+/* Single consumer at worker startup only. Never discard existing owned roots. */
+static int yv_process_receive_dirs(yv_vec *data, yv_vec *dirs, int64_t *code,
+                                   uint32_t line, uint32_t col) {
+    if (data == dirs || data->len || dirs->len) return 3;
+#ifdef __linux__
+    yv_vec_reserve(data, 1, YV_DIR_PACKET_BYTES, line, col);
+    yv_vec_reserve(dirs, sizeof(yv_fs_dir), YV_DIR_PACKET_FDS, line, col);
+    size_t len, count;
+    int error = yv_packet_receive(data->ptr, &len, dirs->ptr, &count);
+    if (error) { *code = error; return 2; }
+    data->len = (int64_t)len;
+    dirs->len = (int64_t)count;
+    return 0;
+#else
+#ifdef _WIN32
+    *code = ERROR_NOT_SUPPORTED;
+#else
+    *code = ENOTSUP;
+#endif
+    return 2;
+#endif
 }
 
 static yv_vec yv_args = {0};

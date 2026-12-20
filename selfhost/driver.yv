@@ -186,6 +186,11 @@ pub fn backend() -> String ! DriverFailure {
     if override.len() > 0 {
         return err(failure(3, "YAVO_CC overrides are not supported by the locked selfhost driver"))
     }
+    return testBackend()
+}
+
+// Test builds use the locked path and ignore the caller’s YAVO_CC.
+pub fn testBackend() -> String ! DriverFailure {
     let host = os.host()
     // Environment values cannot contain NUL; the fallback can. This preserves
     // missing versus present-empty without sacrificing any real value.
@@ -336,17 +341,8 @@ fn prepareBuildOutput(path: str) -> bool {
     return true
 }
 
-fn buildInside(options: BuildOptions, generated: str, source: str, directory: str,
-               executable: str, backendPath: str, args: []str) -> int {
-    fs.writeNewText(source, generated) catch _ {
-        eprintln("cannot write temporary C source")
-        return 3
-    }
-    let header = runtime_source.header()
-    fs.writeNewText(joinPath(directory, "yavo_rt.h"), header) catch _ {
-        eprintln("cannot write temporary runtime header")
-        return 3
-    }
+fn zigCompileArgs(options: BuildOptions, source: str, directory: str,
+                  executable: str, allocCheck: bool) -> Vec[String] {
     var compilerArgs: Vec[String] = []
     compilerArgs.push("cc".toString())
     compilerArgs.push("-std=c17".toString())
@@ -355,13 +351,7 @@ fn buildInside(options: BuildOptions, generated: str, source: str, directory: st
         compilerArgs.push("-target".toString())
         compilerArgs.push(options.target.clone())
     }
-    // Allocation checking is a presence-based test hook in stage0 as well.
-    // NUL cannot occur in an actual environment value.
-    let allocCheck = os.env("YAVO_ALLOC_CHECK", "\0") catch _ {
-        eprintln("cannot read environment variable: YAVO_ALLOC_CHECK")
-        return 3
-    }
-    if allocCheck != "\0" {
+    if allocCheck {
         compilerArgs.push("-DYV_ALLOC_CHECK".toString())
     }
     if options.releaseMode {
@@ -376,6 +366,42 @@ fn buildInside(options: BuildOptions, generated: str, source: str, directory: st
     compilerArgs.push(source.toString())
     compilerArgs.push("-o".toString())
     compilerArgs.push(executable.toString())
+    return compilerArgs
+}
+
+fn writeBuildInputs(directory: str, source: str, generated: str) -> () ! DriverFailure {
+    fs.writeNewText(source, generated) catch _ {
+        return err(failure(3, "cannot write temporary C source"))
+    }
+    fs.writeNewText(joinPath(directory, "yavo_rt.h"), runtime_source.header()) catch _ {
+        return err(failure(3, "cannot write temporary runtime header"))
+    }
+    return ok(())
+}
+
+pub fn stageProjectTest(dir: str, generated: str) -> Vec[String] ! DriverFailure {
+    let program = joinPath(dir, "program")
+    let checked = try testBuildDirectory(program)
+    let source = joinPath(checked, "main.c")
+    try writeBuildInputs(checked, source, generated)
+    let options = BuildOptions{input: String{}, output: String{}, cOutput: String{}, target: String{},
+        runMode: false, releaseMode: false, jsonMode: false, argumentStart: 0}
+    return ok(zigCompileArgs(options, source, checked, program, false))
+}
+
+fn buildInside(options: BuildOptions, generated: str, source: str, directory: str,
+               executable: str, backendPath: str, args: []str) -> int {
+    writeBuildInputs(directory, source, generated) catch problem {
+        eprintln(problem.message)
+        return problem.status
+    }
+    // Allocation checking is a presence-based test hook in stage0 as well.
+    // NUL cannot occur in an actual environment value.
+    let allocCheck = os.env("YAVO_ALLOC_CHECK", "\0") catch _ {
+        eprintln("cannot read environment variable: YAVO_ALLOC_CHECK")
+        return 3
+    }
+    let compilerArgs = zigCompileArgs(options, source, directory, executable, allocCheck != "\0")
     if !options.runMode && !prepareBuildOutput(executable) { return 4 }
     let compiled = process.run(backendPath, compilerArgs, true) catch _ {
         eprintln("cannot start pinned C toolchain: ${backendPath}")

@@ -1212,6 +1212,17 @@ pub fn fsDirResult(reg: inout Registry, readsText: bool) -> Type {
     return fallible(&reg, item, standardError(6))
 }
 
+// Only the resolved std/process operation requests a new layout.
+pub fn processDirsResult(reg: inout Registry, runs: bool) -> Type {
+    reg.builtinErrors = reg.builtinErrors | (1 << 5)
+    var item = primitive(.Unit)
+    if runs {
+        reg.processExit = true
+        item = primitive(.ProcessExit)
+    }
+    return fallible(&reg, item, standardError(5))
+}
+
 fn collectStandardResults(p: Program, ts: Vec[Token], reg: inout Registry) {
     // Only admitted source modules/types require these layouts. Programs that
     // do not use the new builtins retain their existing generated C bytes.
