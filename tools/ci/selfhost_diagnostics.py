@@ -278,10 +278,12 @@ def load_supplement(bound):
     return manifest, oracle
 
 
-def qualify_bootstrap_inventory(receipt, bound, *, allow_core=False, core_alongside_full=False):
+def qualify_bootstrap_inventory(receipt, bound, *, allow_core=False, core_alongside_full=False, core_baseline=None):
     """Default to the complete inventory; explicitly qualified Core is separate."""
     if core_alongside_full and not allow_core:
         raise ValueError("--core-alongside-full requires --allow-core")
+    if core_baseline is not None and not allow_core:
+        raise ValueError("--core-baseline requires --allow-core")
     manifest_path = ROOT / "selfhost/tests/cases.json"
     document = json.loads(manifest_path.read_bytes())
     manifest = document["cases"]
@@ -304,13 +306,14 @@ def qualify_bootstrap_inventory(receipt, bound, *, allow_core=False, core_alongs
         policy = json.loads(policy_path.read_bytes())
         import validation_plan
         bind(bound, ROOT / "tools/ci/validation_plan.py")
-        required_tier = validation_plan.resolve(policy, ref=os.environ.get("GITHUB_REF", ""))["tier"]
+        required_tier = validation_plan.resolve(policy, ref=os.environ.get("GITHUB_REF", ""),
+                                                event=os.environ.get("GITHUB_EVENT_NAME", ""))["tier"]
         if required_tier != "core" and not core_alongside_full:
             raise ValueError("current validation policy requires Full, not Core")
         spec = importlib.util.spec_from_file_location("diagnostics_core_selector", selector_path)
         selector = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(selector)
-        selected, selection = selector.select(manifest, policy["baseline_commit"])
+        selected, selection = selector.select(manifest, core_baseline or policy["baseline_commit"])
         required = {case["id"] for case in selected}
         if producers.canonical_json(receipt.get("case_selection")) != producers.canonical_json(selection):
             raise ValueError("Core bootstrap selection differs from current selector and policy")
@@ -324,6 +327,7 @@ def qualify_bootstrap_inventory(receipt, bound, *, allow_core=False, core_alongs
         if any(any(row.get(key) != selected_by_id[row["id"]][key] for key in ("file", "kind"))
                for row in rows):
             raise ValueError("Core bootstrap case identity differs from current manifest")
+        entries = {ROOT / "selfhost/tests" / case["file"] for case in selected}
         groups = {
             "fixtures": {case["file"]: ROOT / "selfhost/tests" / case["file"] for case in selected},
             "source_prefixes": {case["source_prefix"]: ROOT / "selfhost" / case["source_prefix"]
@@ -331,7 +335,9 @@ def qualify_bootstrap_inventory(receipt, bound, *, allow_core=False, core_alongs
             "examples": {case["example"]: ROOT / "selfhost/examples" / case["example"]
                          for case in selected if "example" in case},
             "fixture_modules": {str(path.relative_to(ROOT / "selfhost/tests")): path
-                                for path in sorted((ROOT / "selfhost/tests/modules").rglob("*.yv"))},
+                                for path in sorted((ROOT / "selfhost/tests").rglob("*.yv")) if path not in entries},
+            "standard_library": {str(path.relative_to(ROOT)): path for path in
+                                 sorted(set((ROOT / "std").rglob("*.yv")) | {ROOT / "tools/seed/embed_std.py"})},
         }
         for name, sources in groups.items():
             identities = {key: digest(source) for key, source in sources.items()}
@@ -357,13 +363,14 @@ def qualify_bootstrap_inventory(receipt, bound, *, allow_core=False, core_alongs
             "qualification": "current complete case inventory"}
 
 
-def formal_drivers(bootstrap_output, bound, *, allow_core=False, core_alongside_full=False):
+def formal_drivers(bootstrap_output, bound, *, allow_core=False, core_alongside_full=False, core_baseline=None):
     # Qualification never substitutes for the existing producer, fixed-point,
     # source-snapshot, toolchain or executable identity checks.
     drivers, bootstrap = producers.bootstrap_drivers(bootstrap_output, bound)
     receipt = json.loads(Path(bootstrap["receipt"]).read_bytes())
     bootstrap.update(qualify_bootstrap_inventory(receipt, bound, allow_core=allow_core,
-                                                core_alongside_full=core_alongside_full))
+                                                core_alongside_full=core_alongside_full,
+                                                core_baseline=core_baseline))
     return drivers, bootstrap
 
 
@@ -485,6 +492,7 @@ def main():
     parser.add_argument("--candidate", type=Path, help="preliminary only; no final-stage producer claim")
     parser.add_argument("--allow-core", action="store_true",
                         help="require current policy-selected Core bootstrap; run every CLI case")
+    parser.add_argument("--core-baseline", help="expected Core change baseline from the CI plan; requires --allow-core")
     parser.add_argument("--core-alongside-full", action="store_true",
                         help="qualify an additional Core receipt while Full remains required; requires --allow-core; no-op under Core policy")
     parser.add_argument("--case", action="append", default=[], help="candidate mode only")
@@ -497,6 +505,8 @@ def main():
         parser.error("--core-alongside-full requires --allow-core and forbids --candidate")
     if args.allow_core and args.candidate:
         parser.error("--allow-core is a formal bootstrap qualification, not candidate mode")
+    if args.core_baseline is not None and (not args.allow_core or args.candidate):
+        parser.error("--core-baseline requires --allow-core and forbids --candidate")
     if args.timeout < 1 or sys.platform not in EXPECTED:
         parser.error("positive timeout and a declared native platform are required")
     output = args.output.resolve()
@@ -545,7 +555,8 @@ def main():
             bind(bound, drivers[0][1])
         else:
             drivers, bootstrap = formal_drivers(args.bootstrap_output, bound, allow_core=args.allow_core,
-                                                core_alongside_full=args.core_alongside_full)
+                                                core_alongside_full=args.core_alongside_full,
+                                                core_baseline=args.core_baseline)
             report["bootstrap"] = bootstrap
             qualification = {key: bootstrap[key] for key in
                              ("validation_tier", "validated_cases", "complete_cases", "qualification",

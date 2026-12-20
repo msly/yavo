@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Resolve the checked-in batch cadence; explicit full requests only escalate."""
+"""Resolve incremental Core selection and the independent Full requirements."""
 import argparse
 import json
 import os
@@ -19,11 +19,12 @@ RETIREMENT_GATE = ("tools/ci/*retirement*.py", "tools/ci/p0_native*", "tools/ci/
                    "tools/ci/p0_native_backend.c", "tools/sanitizers/oracle", "tools/ci/rust-retirement-coverage.json",
                    "tools/ci/execution_controls.py", "tools/ci/internal_unit_receipt*.py",
                    "tools/ci/selfhost_fix_snapshot*.py", "tools/ci/rust-retirement-originals",
-                   "tools/ci/runtime104_windows_path.json", "tools/ci/cache_longpath.py")
+                   "tools/ci/runtime104_windows_path.json", "tools/ci/cache_longpath.py",
+                   "tools/ci/producer_equivalence*.py")
 
-FIXTURE_GATE = (*RETIREMENT_GATE, ".github/workflows/ci.yml", "tools/ci/full_routing_test.py", "selfhost/bootstrap.py", "selfhost/tests/fullfixtures94",
+FIXTURE_GATE = (*RETIREMENT_GATE, ".github/workflows/ci.yml", "tools/ci/full_routing_test.py", "selfhost/bootstrap.py", "selfhost/core_cases.py", "selfhost/tests/fullfixtures94",
                 "tools/ci/full_fixture_receipt.py", "tools/ci/selfhost_driver.py",
-                "tools/ci/core_environment.py", "tools/ci/validation_plan.py",
+                "tools/ci/core_environment.py", "tools/ci/validation_plan.py", "tools/ci/validation_base_test.py",
                 "tools/ci/selfhost_digest.py", "selfhost/digest.yv", "selfhost/tests/digest50_test.yv",
                 "selfhost/tests/digest50", "selfhost/tests/fulldigest97",
                 "compiler/runtime/yavo_rt.h", "compiler/toolchain.lock", "tools/ci/csv_support.py",
@@ -70,11 +71,30 @@ def gate_changed(base, paths):
         return False
     if base == "0" * 40:
         return True
-    changed = subprocess.check_output(["git", "diff", "--name-only", base, "HEAD", "--", *paths], cwd=ROOT)
+    changed = subprocess.check_output(["git", "diff", "--name-only", "--no-renames", base, "HEAD", "--", *paths], cwd=ROOT)
     return bool(changed)
 
 
-def resolve(policy, requested="auto", ref="", fixture_changes=False, application_changes=False, p0_changes=False, sanitizer_changes=False):
+def selection_baseline(policy, diff_base=None):
+    """Use the event's complete change range, not a growing historical batch.
+
+    A missing/zero event base (manual run, schedule or new branch) uses the
+    checked-in fallback. A malformed, missing or unrelated nonzero base is an
+    error: it must never turn a changed-input gate into an empty diff.
+    """
+    ref = diff_base if diff_base and diff_base != "0" * 40 else policy["baseline_commit"]
+    resolved = subprocess.check_output(
+        ["git", "rev-parse", "--verify", "--end-of-options", ref + "^{commit}"],
+        cwd=ROOT, stderr=subprocess.PIPE, text=True, encoding="ascii").strip()
+    subprocess.run(["git", "merge-base", "--is-ancestor", resolved, "HEAD"],
+                   cwd=ROOT, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    subprocess.run(["git", "cat-file", "-e", resolved + ":selfhost/tests/cases.json"],
+                   cwd=ROOT, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    return resolved
+
+
+def resolve(policy, requested="auto", ref="", fixture_changes=False, application_changes=False, p0_changes=False, sanitizer_changes=False,
+            *, baseline=None, event=""):
     if policy.get("schema") != "yavo-validation-policy/1":
         raise ValueError("unknown validation policy")
     batch, every = policy["batch"], policy["full_every_batches"]
@@ -91,12 +111,14 @@ def resolve(policy, requested="auto", ref="", fixture_changes=False, application
         reasons.append("declared milestone")
     if ref.startswith("refs/tags/"):
         reasons.append("release tag")
+    if event == "schedule":
+        reasons.append("scheduled Full")
     if requested == "full":
         reasons.append("manual full request")
     full_apps = bool(reasons) or requested == "full-applications" or application_changes
     full_sanitizers = bool(reasons) or sanitizer_changes
     result = {"tier": "full" if reasons else "core", "batch": batch,
-              "baseline_commit": policy["baseline_commit"],
+              "baseline_commit": baseline or policy["baseline_commit"],
               "reasons": reasons or ["ordinary batch"],
               "full_fixtures": full_apps or requested == "full-fixtures" or fixture_changes or full_sanitizers,
               "full_applications": full_apps, "full_sanitizers": full_sanitizers}
@@ -116,9 +138,11 @@ def main():
     args = parser.parse_args()
     policy = json.loads((ROOT / "tools/ci/validation-policy.json").read_bytes())
     base = os.environ.get("CI_DIFF_BASE")
+    baseline = selection_baseline(policy, base)
     result = resolve(policy, args.requested, os.environ.get("GITHUB_REF", ""),
                      gate_changed(base, FIXTURE_GATE), gate_changed(base, APPLICATION_GATE),
-                     gate_changed(base, P0_GATE), gate_changed(base, SANITIZER_GATE))
+                     gate_changed(base, P0_GATE), gate_changed(base, SANITIZER_GATE),
+                     baseline=baseline, event=os.environ.get("GITHUB_EVENT_NAME", ""))
     print(json.dumps(result, ensure_ascii=False))
     if os.environ.get("GITHUB_OUTPUT"):
         with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:

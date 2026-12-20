@@ -320,12 +320,15 @@ def prefix_path(case):
 
 def fixture_modules(cases, tier):
     tests = SELFHOST / "tests"
-    if tier != "full-fixtures":
-        return set((tests / "modules").rglob("*.yv"))
     # Imports resolve relative to each entry, including outside tests/modules.
-    # Bind potential helper files independently of the compiler's import parser.
+    # Core needs the same protection as Full. Bind potential helper files
+    # independently of both the compiler and the changed-case import scanner.
     entries = {tests / case["file"] for case in cases}
     return set(tests.rglob("*.yv")) - entries
+
+
+def standard_library_sources():
+    return set((ROOT / "std").rglob("*.yv")) | {ROOT / "tools/seed/embed_std.py"}
 
 
 def validate_cases(manifest_bytes=None):
@@ -449,6 +452,8 @@ def main():
             "fixtures": {case["file"]: digest(SELFHOST / "tests" / case["file"]) for case in cases},
             "fixture_modules": {str(path.relative_to(SELFHOST / "tests")): digest(path)
                                 for path in sorted(fixture_modules(cases, args.tier))},
+            "standard_library": {str(path.relative_to(ROOT)): digest(path)
+                                 for path in sorted(standard_library_sources())},
             "examples": {case["example"]: digest(SELFHOST / "examples" / case["example"])
                          for case in cases if "example" in case},
             "source_prefixes": {case["source_prefix"]: digest(prefix_path(case))
@@ -813,6 +818,7 @@ def main():
                for record in (report["inputs"]["compiler_bundle"], report["inputs"]["lexer_unit_bundle"])
                for part in record["parts"]},
             **{str(SELFHOST / "tests" / name): value for name, value in report["inputs"]["fixture_modules"].items()},
+            **{str(ROOT / name): value for name, value in report["inputs"]["standard_library"].items()},
             **{str(ROOT / name): value for name, value in report["inputs"]["yavo_sources"].items()},
             **{str(SELFHOST / "tests" / name): value for name, value in report["inputs"]["fixtures"].items()},
             **{str(SELFHOST / "examples" / name): value for name, value in report["inputs"]["examples"].items()},
@@ -827,9 +833,10 @@ def main():
                    if not Path(name).is_file() or digest(Path(name)) != expected]
         current_yavo_sources = {str(path.relative_to(ROOT)) for path in SELFHOST.glob("*.yv")}
         changed.extend(sorted(current_yavo_sources.symmetric_difference(report["inputs"]["yavo_sources"])))
-        if args.tier == "full-fixtures":
-            current_modules = {str(path.relative_to(SELFHOST / "tests")) for path in fixture_modules(cases, args.tier)}
-            changed.extend(sorted(current_modules.symmetric_difference(report["inputs"]["fixture_modules"])))
+        current_modules = {str(path.relative_to(SELFHOST / "tests")) for path in fixture_modules(cases, args.tier)}
+        changed.extend(sorted(current_modules.symmetric_difference(report["inputs"]["fixture_modules"])))
+        current_standard = {str(path.relative_to(ROOT)) for path in standard_library_sources()}
+        changed.extend(sorted(current_standard.symmetric_difference(report["inputs"]["standard_library"])))
         check("inputs_unchanged_during_run", not changed, changed=changed)
         report["case_counts"] = dict(Counter(case["kind"] for case in report["cases"]))
         report["passed"] = sum(case["passed"] for case in report["cases"])

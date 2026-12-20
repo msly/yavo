@@ -11,6 +11,7 @@ import stat
 
 import csv_support as support
 import selfhost_driver as driver
+import producer_equivalence
 
 EXCERPT = driver.ROOT / "tools/ci/rust-retirement-originals/source-units/fix.tests.txt"
 EXCERPT_SHA256 = "cffc45e57ada59e8c4a1fe3a41f68127099634efa3ef73ddd2395bf34b40b4b8"
@@ -182,9 +183,13 @@ def replay_snapshot_evidence(receipt, read_bytes=None):
     """Pure original-assertion replay; the caller may resolve paths inside an archive."""
     read_bytes = read_bytes or (lambda path: Path(path).read_bytes())
     controls = receipt["snapshot_evidence"]
-    require(set(controls) == set(receipt["producers"])
-            and (set(controls) == {"stage1", "stage2"} or set(controls) == {"candidate"}),
-            "snapshot producer inventory")
+    if receipt.get("schema") == "yavo-selfhost-fix/2":
+        actual = producer_equivalence.validate(receipt, read_bytes)
+        require(set(controls) == set(actual), "snapshot Core producer inventory")
+    else:
+        require(set(controls) == set(receipt["producers"])
+                and (set(controls) == {"stage1", "stage2"} or set(controls) == {"candidate"}),
+                "snapshot producer inventory")
     outcomes = {}
 
     def read(item):

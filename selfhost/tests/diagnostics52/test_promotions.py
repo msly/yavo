@@ -360,9 +360,10 @@ class CoreBootstrapQualification(unittest.TestCase):
         if (argv == ['git', 'show', cls.baseline + ':selfhost/tests/cases.json']
                 and kwargs == {'cwd': ROOT}):
             return json.dumps({'cases': cls.prior_cases}).encode()
-        if (argv == ['git', 'diff', '--name-only', cls.baseline, '--', 'selfhost']
+        if (argv == ['git', 'diff', '--name-only', '--no-renames', '-z', cls.baseline, '--',
+                     'selfhost', 'std', 'tools/seed/embed_std.py']
                 and kwargs == {'cwd': ROOT, 'text': True, 'encoding': 'utf-8'}):
-            return 'selfhost/tests/run/owned_string_empty.yv\n'
+            return 'selfhost/tests/run/owned_string_empty.yv\0'
         raise AssertionError('unexpected selector Git request: ' + repr((argv, kwargs)))
 
     @classmethod
@@ -389,6 +390,7 @@ class CoreBootstrapQualification(unittest.TestCase):
             ('validation_policy_sha256', ROOT / 'tools/ci/validation-policy.json'),
             ('harness_sha256', ROOT / 'selfhost/bootstrap.py'),
             ('runtime_generator_sha256', ROOT / 'selfhost/embed_runtime.py'))}
+        entries = {ROOT / 'selfhost/tests' / c['file'] for c in selected}
         for name, sources in {
             'fixtures': {c['file']: ROOT / 'selfhost/tests' / c['file'] for c in selected},
             'source_prefixes': {c['source_prefix']: ROOT / 'selfhost' / c['source_prefix']
@@ -396,7 +398,9 @@ class CoreBootstrapQualification(unittest.TestCase):
             'examples': {c['example']: ROOT / 'selfhost/examples' / c['example']
                          for c in selected if 'example' in c},
             'fixture_modules': {str(p.relative_to(ROOT / 'selfhost/tests')): p
-                                for p in sorted((ROOT / 'selfhost/tests/modules').rglob('*.yv'))},
+                                for p in sorted((ROOT / 'selfhost/tests').rglob('*.yv')) if p not in entries},
+            'standard_library': {str(p.relative_to(ROOT)): p for p in
+                                 sorted(set((ROOT / 'std').rglob('*.yv')) | {ROOT / 'tools/seed/embed_std.py'})},
         }.items():
             inputs[name] = {key: driver.digest(source) for key, source in sources.items()}
         cls.receipt = {'validation_tier': 'core', 'inputs': inputs, 'case_selection': selection,
@@ -458,6 +462,9 @@ class CoreBootstrapQualification(unittest.TestCase):
             'stale_policy': lambda r: r['inputs'].__setitem__('validation_policy_sha256', '0' * 64),
             'stale_selector': lambda r: r['inputs'].__setitem__('core_selector_sha256', '0' * 64),
             'changed_fixture': lambda r: r['inputs']['fixtures'].__setitem__(r['cases'][0]['file'], '0' * 64),
+            'changed_helper': lambda r: r['inputs']['fixture_modules'].__setitem__('interface72/iface72_contract.yv', '0' * 64),
+            'changed_standard': lambda r: r['inputs']['standard_library'].__setitem__('std/strings.yv', '0' * 64),
+            'missing_standard': lambda r: r['inputs']['standard_library'].pop('std/strings.yv'),
             'wrong_selection': lambda r: r['case_selection'].__setitem__('baseline_commit', '0' * 40),
             'arbitrary_subset': arbitrary_subset,
         }

@@ -9,6 +9,7 @@ import subprocess
 import sys
 import tempfile
 import threading
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
@@ -88,6 +89,20 @@ class Changes(unittest.TestCase):
             tier = dev.route(policy(batch=batch, milestone=mark), self.base, "core", ref)
             self.assertIn("Source-free Full x3", dev.pending(tier))
             self.assertIn("P0 sanitizers", dev.pending(tier))
+
+    def test_explicit_base_drives_selection_without_old_history(self):
+        self.write("tools/ci/validation-policy.json", json.dumps(policy(baseline_commit="missing-old-history")))
+        args = SimpleNamespace(base=self.base, requested="auto", compiler=None, jobs=1)
+        report = {"checks": []}
+        cases = [{"id": "arithmetic"}]
+        with patch.object(dev.bootstrap, "validate_cases", return_value=cases), \
+                patch.object(dev.core_cases, "select", return_value=(cases,
+                    {"selected_cases": 1, "available_cases": 1})) as select, \
+                patch.object(dev, "controls", return_value=iter(())):
+            dev.run(args, report)
+        self.assertEqual(select.call_args.args, (cases, self.base))
+        self.assertEqual(report["plan"]["baseline_commit"], self.base)
+        self.assertEqual(select.call_args.kwargs["changed_paths"], set(report["changed"]))
 
 
 class Controls(unittest.TestCase):

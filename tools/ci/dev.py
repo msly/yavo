@@ -100,8 +100,7 @@ def frontend(compiler, cases, result):
 
 def run(args, report):
     policy = json.loads((ROOT / "tools/ci/validation-policy.json").read_bytes())
-    baseline = commit(policy["baseline_commit"])
-    base = commit(args.base) if args.base else baseline
+    base = commit(args.base or policy["baseline_commit"])
     changed = paths_since(base)
     tier = route(policy, base, args.requested, os.getenv("GITHUB_REF", ""))
     report.update(base=base, head=commit("HEAD"), changed=sorted(changed),
@@ -114,10 +113,10 @@ def run(args, report):
             if not source.resolve().is_relative_to(ROOT):
                 raise ValueError("Python input outside checkout: " + name)
             compile(source.read_bytes(), name, "exec")
-    # Match the policy baseline for semantic selection even with a custom
-    # push base. Include untracked module helpers before the first git add.
-    fixtures = changed if base == baseline else changed | paths_since(baseline, ("selfhost",))
-    cases, selected = core_cases.select(bootstrap.validate_cases(), baseline, changed_paths=fixtures)
+    # The same explicit range drives routing and semantic selection, as in CI.
+    # Include untracked module helpers before the first git add.
+    tier["baseline_commit"] = base
+    cases, selected = core_cases.select(bootstrap.validate_cases(), base, changed_paths=changed)
     report["selection"] = {key: selected[key] for key in ("selected_cases", "available_cases")}
     report["selection"]["additional"] = [c["id"] for c in cases if c["id"] not in core_cases.CORE_IDS]
     for name in controls(args.jobs):

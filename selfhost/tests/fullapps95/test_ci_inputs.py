@@ -2,6 +2,7 @@
 import ast
 from fnmatch import fnmatchcase
 from pathlib import Path
+import re
 import subprocess
 import sys
 import unittest
@@ -24,10 +25,10 @@ class CIInputTests(unittest.TestCase):
         bound = {Path(name).relative_to(ROOT).as_posix() for name in full_applications.application_inputs()
                  if name.endswith(".md")}
         workflow = (ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
-        for event, end in (("push", "pull_request"), ("pull_request", "workflow_dispatch")):
-            section = workflow.split(f"\n  {event}:\n", 1)[1].split(f"\n  {end}:\n", 1)[0]
+        for event in ("push", "pull_request"):
+            section = re.split(r"\n  [A-Za-z_][\w-]*:", workflow.split(f"\n  {event}:\n", 1)[1], maxsplit=1)[0]
             rules = [ast.literal_eval(line.strip()[2:]) for line in section.split("    paths:\n", 1)[1].splitlines()
-                     if line.strip().startswith("- ")]
+                     if line.startswith("      - ")]
             # All frozen specs are nested paths. The workflow uses ordered includes and exclusions.
             for name in bound:
                 matches = [rule for rule in rules if fnmatchcase(name, rule.removeprefix("!"))]

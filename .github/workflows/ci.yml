@@ -2,7 +2,7 @@ name: Yavo CI
 
 on:
   push:
-    branches: [main, phase-b43-system102, phase-b44-full103, phase-b45-retire104, phase-b49-zig107, experiment/yavo-named-callback-a1, experiment/yavo-callback-a2]
+    branches: [main]
     tags: ["v*"]
     paths:
       - '**'
@@ -46,6 +46,10 @@ on:
       - 'experiments/coldstart-2026-11-22-r5/public/T11.md'
       - 'experiments/docs-ab-2026-11-22-r6/**'
       - 'tools/agent_eval/README.md'
+  # Weekly Full is independent of the manually maintained historical batch.
+  # Monday 04:17 Asia/Shanghai. Changed contracts and tags still escalate.
+  schedule:
+    - cron: '17 20 * * 0'
   workflow_dispatch:
     inputs:
       tier:
@@ -110,6 +114,10 @@ jobs:
         run: python3 tools/ci/p0_native_test.py
       - name: Check tier and changed-case selection controls
         run: python3 tools/ci/validation_plan_test.py
+      - name: Check event baselines and scheduled Full controls
+        run: python3 tools/ci/validation_base_test.py
+      - name: Check identical bootstrap producer reuse controls
+        run: python3 tools/ci/producer_equivalence_test.py
       - name: Check frozen Core expectations and negative controls
         run: python3 selfhost/tests/core91/test_oracle.py
       - name: Check complete frozen semantic receipt controls
@@ -853,7 +861,7 @@ jobs:
         env:
           YAVO_HOME: ${{ runner.temp }}/yavo-home
           YAVO_CACHE_DIR: ${{ runner.temp }}/yavo-cache
-        run: ${{ matrix.python }} tools/ci/selfhost_diagnostics.py --bootstrap-output compiler/target/ci/selfhost --allow-core ${{ needs.plan.outputs.tier == 'full' && '--core-alongside-full' || '' }}
+        run: ${{ matrix.python }} tools/ci/selfhost_diagnostics.py --bootstrap-output compiler/target/ci/selfhost --allow-core --core-baseline ${{ needs.plan.outputs.baseline }} ${{ needs.plan.outputs.tier == 'full' && '--core-alongside-full' || '' }}
       - name: Validate native build and run JSON diagnostics
         env:
           YAVO_HOME: ${{ runner.temp }}/yavo-home
@@ -885,15 +893,15 @@ jobs:
           YAVO_HOME: ${{ runner.temp }}/yavo-home
           YAVO_CACHE_DIR: ${{ runner.temp }}/yavo-cache
         run: ${{ matrix.python }} tools/ci/selfhost_process.py --bootstrap-output compiler/target/ci/selfhost
-      - name: Validate selfhost verify on both bootstrap producers
+      - name: Validate selfhost verify on distinct bootstrap executables
         env:
           YAVO_HOME: ${{ runner.temp }}/yavo-home
-        run: ${{ matrix.python }} tools/ci/selfhost_verify.py --bootstrap-output compiler/target/ci/selfhost
-      - name: Validate selfhost fix on both bootstrap producers
+        run: ${{ matrix.python }} tools/ci/selfhost_verify.py --bootstrap-output compiler/target/ci/selfhost --coalesce-identical-producers
+      - name: Validate selfhost fix on distinct bootstrap executables
         env:
           YAVO_HOME: ${{ runner.temp }}/yavo-home
           YAVO_CACHE_DIR: ${{ runner.temp }}/yavo-cache
-        run: ${{ matrix.python }} tools/ci/selfhost_fix.py --bootstrap-output compiler/target/ci/selfhost
+        run: ${{ matrix.python }} tools/ci/selfhost_fix.py --bootstrap-output compiler/target/ci/selfhost --coalesce-identical-producers
       - name: Validate selfhost allocation queries on both bootstrap producers
         run: ${{ matrix.python }} tools/ci/selfhost_allocations.py --bootstrap-output compiler/target/ci/selfhost
       - name: Attest the completed Core run and its frozen reference inputs
@@ -930,8 +938,12 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: native-${{ matrix.runner }}-${{ github.sha }}
+          # Rebuildable Zig caches are not replay inputs. Keep raw commands,
+          # sources, executable products and receipts in the same suites.
           path: |
             compiler/target/ci/
+            !compiler/target/ci/selfhost-verify/**/empty-caches/**
+            !compiler/target/ci/selfhost-fix/**/empty-caches/**
             !compiler/target/ci/test-summary/**
             !compiler/target/ci/csv-check/**
             !compiler/target/ci/dep-index/**

@@ -11,6 +11,7 @@ import tempfile
 
 import selfhost_driver as driver
 import csv_support as support
+import producer_equivalence
 
 
 def require(value, message):
@@ -123,6 +124,8 @@ def replay_capture_limit_controls(receipt, read_bytes=None):
     payloads, helper source, arguments and report assertions remain local code.
     """
     read_bytes = read_bytes or (lambda path: Path(path).read_bytes())
+    if receipt.get("schema") == "yavo-selfhost-verify/2":
+        producer_equivalence.validate(receipt, read_bytes)
     normal = lambda path: str(path).replace("\\", "/")
 
     def read(item):
@@ -720,11 +723,16 @@ def main():
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--candidate", type=Path)
     mode.add_argument("--bootstrap-output", type=Path)
+    parser.add_argument("--coalesce-identical-producers", action="store_true",
+                        help="Core only: execute byte-identical bootstrap producers once")
     parser.add_argument("--output", type=Path, default=driver.ROOT / "compiler/target/ci/selfhost-verify")
     args = parser.parse_args()
+    if args.coalesce_identical_producers and args.candidate:
+        parser.error("--coalesce-identical-producers requires --bootstrap-output")
     args.output = args.output.resolve()
     bound = {}
-    receipt = {"schema": "yavo-selfhost-verify/1", "status": "running", "cases": []}
+    receipt = {"schema": "yavo-selfhost-verify/2" if args.coalesce_identical_producers else "yavo-selfhost-verify/1",
+               "status": "running", "cases": []}
     def save():
         driver.save(args.output / "receipt.json", receipt)
     try:
@@ -738,14 +746,21 @@ def main():
             receipt["bootstrap"] = bootstrap
             zig = Path(bootstrap["zig"]["path"])
         receipt["producers"] = {label: driver.bind(bound, binary) for label, binary in producers}
+        if args.coalesce_identical_producers:
+            driver.bind(bound, producer_equivalence.__file__)
+            producers = producer_equivalence.select(receipt, producers)
         subprocess.run([sys.executable, driver.ROOT / "tools/ci/selfhost_verify_system.py",
                         *(binary for _, binary in producers)], check=True)
         for label, binary in producers:
+            if args.coalesce_identical_producers:
+                producer_equivalence.validate(receipt)
             if sys.platform == "linux":
                 subprocess.run([sys.executable, driver.ROOT / "tools/ci/selfhost_verify_sanitizers.py", binary], check=True)
             with tempfile.TemporaryDirectory(prefix="yv-v88-") as temp:
                 suite(binary, label, Path(temp).resolve(), zig, receipt, save, args.output / label)
         require(all(driver.digest(path) == sha for path, sha in bound.items()), "bootstrap inputs changed")
+        if args.coalesce_identical_producers:
+            producer_equivalence.validate(receipt)
         receipt["capture_limit_replay"] = replay_capture_limit_controls(receipt)
         receipt["status"] = "preliminary_passed" if args.candidate else "passed"
     except Exception as error:
