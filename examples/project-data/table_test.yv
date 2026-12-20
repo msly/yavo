@@ -1,7 +1,8 @@
 use lib/table
 
 fn main() {
-    for i in 0..128 {
+    // Exceed the 256 input slots even if just one path leaks per iteration.
+    for i in 0..257 {
         let count = table.count("fixtures/valid.csv") catch _ { panic("count") }
         assert(count == 2)
         let found = table.contains("fixtures/bad-width.csv", "name", "雪") catch _ {

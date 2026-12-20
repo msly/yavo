@@ -43,6 +43,14 @@ def main():
     args.output.mkdir(parents=True, exist_ok=True)
     project = ROOT / 'examples/project-data'
     entries = check_entries(compiler, project)
+    negative = 'reject_live_row.yv'
+    rejected = subprocess.run([compiler, 'check', negative, '--json'], cwd=project,
+                              capture_output=True, timeout=60)
+    (args.output / 'live-row.json').write_bytes(rejected.stdout)
+    errors = json.loads(rejected.stdout)['diagnostics']
+    if (rejected.returncode != 1 or len(errors) != 1 or errors[0]['code'] != 'E0102'
+            or errors[0]['file'] != negative or errors[0]['line'] != 8):
+        raise ValueError('expected live row borrow rejection at the second csv.next')
     for script, name in [(ROOT / 'tools/ci/project_test_imports.py', 'imports'),
                          (project / 'composition/verify.py', 'composition')]:
         receipt = args.output / (name + '.json')
