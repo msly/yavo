@@ -14,19 +14,22 @@ migration examples and the boundaries of the new APIs. The [Unreleased changelog
 separate what is in this source line from historical and rejected candidates.
 This source milestone is not a release and does not widen the 0.6.x compatibility scope.
 
-## 0.7.0 release candidate preparation
-
-**v0.7.0-rc.2** is in preparation, not published or verified as a tagged
-build. See the [draft RC2 notes](docs/v0.7.0-rc.2-notes.md) and
-[compatibility and migration guide](docs/v0.7.0-compatibility.md).
-The v0.7.0-rc.1 tag and unpublished draft are retained;
-[RC1 preparation notes](docs/v0.7.0-rc.1-notes.md) are historical.
-The older v0.6.0-rc.2 is a different release. A snapshot or trial is not
-an RC build.
-
 ## Native packages
 
-When a release includes native assets, download the matching **Yavo** archive, not GitHub's source archive. [Installation, checksums, upgrades and rollback](docs/native-release.md). Older tags are not retroactively repackaged. The bundled binary can run `check` directly. The installer prepares the pinned Zig for `build` and `run`; it needs no Python, Git or Rust.
+[Yavo v0.7.0-rc.3](https://github.com/msly/yavo/releases/tag/v0.7.0-rc.3) is a **prerelease**.
+On Linux x64 or Apple Silicon macOS, run this one-liner (no sudo or file written in your current directory):
+
+```sh
+bash -o pipefail -c 'curl -qfsSL --proto "=https" --proto-redir "=https" https://raw.githubusercontent.com/msly/yavo/main/get-yavo.sh | sh'
+```
+
+The [bootstrap script](get-yavo.sh) pins RC3 and verifies the archive before it runs
+the bundled installer. A clean install goes into `~/.yavo`. An official 0.7 or 0.6 RC2 is kept in place; RC3 goes in a sibling directory. Re-running a matching installation is a no-op. Follow the two printed exports to select the new version; your profiles and current shell are unchanged.
+For Windows x64, a manual install, side-by-side upgrades, or rollback, see
+[installation and checksums](docs/native-release.md). Use native release assets, not
+GitHub's source archive. The installer prepares the pinned Zig for `build` and `run`;
+no Python, Git or Rust is required. See the [0.7 compatibility guide](docs/v0.7.0-compatibility.md);
+the [RC1](docs/v0.7.0-rc.1-notes.md) and [RC2](docs/v0.7.0-rc.2-notes.md) preparation notes are historical.
 
 ## Build and use
 
