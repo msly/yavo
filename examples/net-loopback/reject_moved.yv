@@ -1,0 +1,7 @@
+use std/net
+fn consume(s: sink Stream) {}
+fn bad(s: sink Stream) {
+    consume(s)
+    let _ = net.read(s, 1, 1000)
+}
+fn main() {}

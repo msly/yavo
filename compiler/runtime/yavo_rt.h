@@ -4415,12 +4415,14 @@ static int yv_input_read(int64_t handle, int64_t limit, yv_vec *out, int64_t *co
     return 0;
 }
 
-/* ---- tcp: blocking, deadline-bounded IPv4 loopback operations. ----
+/* ---- tcp: blocking, deadline-bounded stream operations. ----
  * 0 success, 1 InvalidArgument, 2 Io(code), 3 Timeout, 4 Closed.
- * Never expose OS descriptors or accept an address from the application.
+ * Legacy openers remain IPv4 loopback only. Explicit endpoints take numeric IPs.
+ * Never expose OS descriptors; do not resolve names here.
  * The caller owns each positive token and must explicitly close it. */
 #ifdef _WIN32
 #include <winsock2.h>
+#include <ws2tcpip.h>
 typedef SOCKET yv_tcp_fd;
 typedef int yv_tcp_len;
 #define YV_TCP_BAD INVALID_SOCKET
@@ -4429,7 +4431,8 @@ typedef int yv_tcp_len;
 #define YV_TCP_FUNCTIONS(X) \
     X(WSAStartup) X(WSACleanup) X(WSAGetLastError) X(WSASocketW) X(ioctlsocket) \
     X(closesocket) X(accept) X(bind) X(listen) X(connect) X(getsockname) \
-    X(getsockopt) X(select) X(recv) X(send) X(htonl) X(htons) X(ntohs)
+    X(getsockopt) X(select) X(recv) X(send) X(htonl) X(htons) X(ntohs) \
+    X(InetPtonA) X(setsockopt) X(shutdown)
 #define YV_TCP_DECLARE(name) static __typeof__(&name) yv_ws_##name;
 YV_TCP_FUNCTIONS(YV_TCP_DECLARE)
 #undef YV_TCP_DECLARE
@@ -4463,6 +4466,7 @@ static yv_condt yv_tcp_idle = CONDITION_VARIABLE_INIT;
 #else
 #include <sys/socket.h>
 #include <netinet/in.h>
+#include <arpa/inet.h>
 typedef int yv_tcp_fd;
 typedef socklen_t yv_tcp_len;
 #define YV_TCP_BAD (-1)
@@ -4549,12 +4553,19 @@ static int yv_tcp_port(int64_t token, int64_t *out, int64_t *code, uint32_t line
 /* Create or accept a nonblocking, noninheritable socket. On Unix, serialize
  * the brief CLOEXEC window with process launch. The listener is nonblocking;
  * never wait for readiness under the spawn lock. */
-static int yv_tcp_open(yv_tcp_slot *listener, yv_tcp_fd *out) {
+static int yv_tcp_ready(void) {
 #ifdef _WIN32
     if (!InitOnceExecuteOnce(&yv_tcp_init_once, yv_tcp_load, NULL, NULL)) return (int)GetLastError();
-    if (yv_tcp_init_error) return yv_tcp_init_error;
+    return yv_tcp_init_error;
+#else
+    return 0;
+#endif
+}
+
+static int yv_tcp_open(int family, yv_tcp_slot *listener, yv_tcp_fd *out) {
+#ifdef _WIN32
     yv_tcp_fd fd = listener ? yv_ws_accept(listener->fd, NULL, NULL) :
-        yv_ws_WSASocketW(AF_INET, SOCK_STREAM, IPPROTO_TCP, NULL, 0,
+        yv_ws_WSASocketW(family, SOCK_STREAM, IPPROTO_TCP, NULL, 0,
                          WSA_FLAG_NO_HANDLE_INHERIT | WSA_FLAG_OVERLAPPED);
     if (fd == YV_TCP_BAD) return yv_tcp_error();
     u_long mode = 1;
@@ -4564,7 +4575,7 @@ static int yv_tcp_open(yv_tcp_slot *listener, yv_tcp_fd *out) {
 #else
     int error = pthread_mutex_lock(&yv_spawn_lock);
     if (error) return error;
-    int fd = listener ? accept(listener->fd, NULL, NULL) : socket(AF_INET, SOCK_STREAM, 0);
+    int fd = listener ? accept(listener->fd, NULL, NULL) : socket(family, SOCK_STREAM, 0);
     if (fd < 0) error = errno;
     /* Do not accidentally alias a closed stdin/out/err. */
     else if (fd <= STDERR_FILENO) {
@@ -4589,6 +4600,54 @@ static int yv_tcp_open(yv_tcp_slot *listener, yv_tcp_fd *out) {
     return 0;
 }
 
+/* Scope identifiers, bracketed URI literals, host names, embedded NUL and
+ * abbreviated/legacy IPv4 numbers are not endpoints. Parse before opening.
+ * No DNS. inet_pton uses bounded, private NUL-terminated storage. */
+static int yv_tcp_address(yv_str ip, int64_t port, bool binding,
+                          struct sockaddr_storage *out, yv_tcp_len *n, int64_t *code) {
+    char text[INET6_ADDRSTRLEN];
+    if (port < (binding ? 0 : 1) || port > 65535 || ip.len < 1 ||
+        ip.len >= (int64_t)sizeof text || memchr(ip.ptr, 0, (size_t)ip.len)) return 1;
+    int e = yv_tcp_ready();
+    if (e) { *code = e; return 2; }
+    memcpy(text, ip.ptr, (size_t)ip.len);
+    text[ip.len] = 0;
+    int family = strchr(text, ':') ? AF_INET6 : AF_INET;
+    void *dst;
+    memset(out, 0, sizeof *out);
+    if (family == AF_INET6) {
+        struct sockaddr_in6 *a = (struct sockaddr_in6 *)out;
+        a->sin6_family = AF_INET6;
+        a->sin6_port = YV_TCP_CALL(htons)((uint16_t)port);
+        *n = sizeof *a;
+#ifdef __APPLE__
+        a->sin6_len = *n;
+#endif
+        dst = &a->sin6_addr;
+    } else {
+        struct sockaddr_in *a = (struct sockaddr_in *)out;
+        a->sin_family = AF_INET;
+        a->sin_port = YV_TCP_CALL(htons)((uint16_t)port);
+        *n = sizeof *a;
+#ifdef __APPLE__
+        a->sin_len = *n;
+#endif
+        dst = &a->sin_addr;
+    }
+#ifdef _WIN32
+    int parsed = yv_ws_InetPtonA(family, text, dst);
+#else
+    int parsed = inet_pton(family, text, dst);
+#endif
+    if (!parsed) return 1;
+    if (parsed < 0) { *code = yv_tcp_error(); return 2; }
+    if (!binding) {
+        const unsigned char zero[16] = {0};
+        if (memcmp(dst, zero, family == AF_INET6 ? 16 : 4) == 0) return 1;
+    }
+    return 0;
+}
+
 static struct sockaddr_in yv_tcp_local(int port) {
     struct sockaddr_in addr = {0};
     addr.sin_family = AF_INET;
@@ -4600,19 +4659,39 @@ static struct sockaddr_in yv_tcp_local(int port) {
     return addr;
 }
 
-static int yv_tcp_listen(int64_t *out, int64_t *code, uint32_t line, uint32_t col) {
-    (void)line; (void)col;
+static int yv_tcp_bind_address(struct sockaddr *addr, yv_tcp_len n,
+                               int64_t *out, int64_t *code) {
     yv_tcp_fd fd;
-    int error = yv_tcp_open(NULL, &fd);
+    int error = yv_tcp_open(addr->sa_family, NULL, &fd);
     if (error) { *code = error; return 2; }
-    struct sockaddr_in addr = yv_tcp_local(0);
-    yv_tcp_len n = sizeof addr;
-    if (YV_TCP_CALL(bind)(fd, (struct sockaddr *)&addr, n) ||
+    int one = 1;
+    if ((addr->sa_family == AF_INET6 &&
+         YV_TCP_CALL(setsockopt)(fd, IPPROTO_IPV6, IPV6_V6ONLY, (const char *)&one, sizeof one)) ||
+        YV_TCP_CALL(bind)(fd, addr, n) ||
         YV_TCP_CALL(listen)(fd, 32) ||
-        YV_TCP_CALL(getsockname)(fd, (struct sockaddr *)&addr, &n)) {
+        YV_TCP_CALL(getsockname)(fd, addr, &n)) {
         *code = yv_tcp_error(); yv_tcp_drop(fd); return 2;
     }
-    return yv_tcp_publish(fd, YV_TCP_CALL(ntohs)(addr.sin_port), out, code);
+    uint16_t assigned = addr->sa_family == AF_INET6
+        ? ((struct sockaddr_in6 *)addr)->sin6_port : ((struct sockaddr_in *)addr)->sin_port;
+    return yv_tcp_publish(fd, YV_TCP_CALL(ntohs)(assigned), out, code);
+}
+
+static int yv_tcp_listen_ip(yv_str ip, int64_t port, int64_t *out, int64_t *code,
+                            uint32_t line, uint32_t col) {
+    (void)line; (void)col;
+    struct sockaddr_storage addr;
+    yv_tcp_len n;
+    int status = yv_tcp_address(ip, port, true, &addr, &n, code);
+    return status ? status : yv_tcp_bind_address((struct sockaddr *)&addr, n, out, code);
+}
+
+static int yv_tcp_listen(int64_t *out, int64_t *code, uint32_t line, uint32_t col) {
+    (void)line; (void)col;
+    int e = yv_tcp_ready();
+    if (e) { *code = e; return 2; }
+    struct sockaddr_in addr = yv_tcp_local(0);
+    return yv_tcp_bind_address((struct sockaddr *)&addr, sizeof addr, out, code);
 }
 
 /* Poll in short slices only for a published token, so concurrent close
@@ -4657,7 +4736,7 @@ static int yv_tcp_accept(int64_t token, int64_t timeout_ms, int64_t *out, int64_
     if (status) return status;
     yv_tcp_fd fd;
     while (!(status = yv_tcp_wait(s->fd, s, false, deadline, code))) {
-        int e = yv_tcp_open(s, &fd);
+        int e = yv_tcp_open(AF_UNSPEC, s, &fd);
         if (!e) break;
         if (!yv_tcp_retry(e)) { *code = e; status = 2; break; }
     }
@@ -4665,16 +4744,13 @@ static int yv_tcp_accept(int64_t token, int64_t timeout_ms, int64_t *out, int64_
     return status ? status : yv_tcp_publish(fd, 0, out, code);
 }
 
-static int yv_tcp_connect(int64_t port, int64_t timeout_ms, int64_t *out, int64_t *code,
-                          uint32_t line, uint32_t col) {
-    (void)line; (void)col;
-    if (port < 1 || port > 65535 || timeout_ms < 1 || timeout_ms > INT32_MAX) return 1;
+static int yv_tcp_connect_address(const struct sockaddr *addr, yv_tcp_len n,
+                                  int64_t timeout_ms, int64_t *out, int64_t *code) {
     int64_t deadline = yv_monotonic_ms() + timeout_ms;
     yv_tcp_fd fd;
-    int error = yv_tcp_open(NULL, &fd);
+    int error = yv_tcp_open(addr->sa_family, NULL, &fd);
     if (error) { *code = error; return 2; }
-    struct sockaddr_in addr = yv_tcp_local((int)port);
-    if (YV_TCP_CALL(connect)(fd, (struct sockaddr *)&addr, sizeof addr)) {
+    if (YV_TCP_CALL(connect)(fd, addr, n)) {
         error = yv_tcp_error();
 #ifdef _WIN32
         bool pending = error == WSAEWOULDBLOCK || error == WSAEINPROGRESS;
@@ -4691,6 +4767,42 @@ static int yv_tcp_connect(int64_t port, int64_t timeout_ms, int64_t *out, int64_
         if (error) { *code = error; yv_tcp_drop(fd); return 2; }
     }
     return yv_tcp_publish(fd, 0, out, code);
+}
+
+static int yv_tcp_connect_ip(yv_str ip, int64_t port, int64_t timeout_ms, int64_t *out,
+                             int64_t *code, uint32_t line, uint32_t col) {
+    (void)line; (void)col;
+    if (timeout_ms < 1 || timeout_ms > INT32_MAX) return 1;
+    struct sockaddr_storage addr;
+    yv_tcp_len n;
+    int status = yv_tcp_address(ip, port, false, &addr, &n, code);
+    return status ? status : yv_tcp_connect_address((struct sockaddr *)&addr, n, timeout_ms, out, code);
+}
+
+static int yv_tcp_connect(int64_t port, int64_t timeout_ms, int64_t *out, int64_t *code,
+                          uint32_t line, uint32_t col) {
+    (void)line; (void)col;
+    if (port < 1 || port > 65535 || timeout_ms < 1 || timeout_ms > INT32_MAX) return 1;
+    int e = yv_tcp_ready();
+    if (e) { *code = e; return 2; }
+    struct sockaddr_in addr = yv_tcp_local((int)port);
+    return yv_tcp_connect_address((struct sockaddr *)&addr, sizeof addr, timeout_ms, out, code);
+}
+
+/* A write-half close does not drop the stream or its read half. */
+static int yv_tcp_shutdown_write(int64_t token, int64_t *code, uint32_t line, uint32_t col) {
+    (void)line; (void)col;
+    yv_tcp_slot *s;
+    int status = yv_tcp_pin(token, false, &s);
+    if (status) return status;
+#ifdef _WIN32
+    int how = SD_SEND;
+#else
+    int how = SHUT_WR;
+#endif
+    if (YV_TCP_CALL(shutdown)(s->fd, how)) { *code = yv_tcp_error(); status = 2; }
+    yv_tcp_unpin(s);
+    return status;
 }
 
 /* Empty successful read means EOF. Errors never transfer a vector. */

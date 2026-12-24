@@ -1130,8 +1130,9 @@ pub fn builtinType(reg: Registry, ts: Vec[Token], token: int) -> Type {
 
 fn standardSuccess(module: int, name: str) -> Type {
     if module == 8 {
-        if name == "write" || name == "close" { return primitive(.Unit) }
-        if name == "listen" || name == "port" || name == "accept" || name == "connect" { return primitive(.Int) }
+        if name == "write" || name == "close" || name == "shutdownWrite" { return primitive(.Unit) }
+        if name == "listen" || name == "port" || name == "accept" || name == "connect" ||
+            name == "listenIp" || name == "connectIp" { return primitive(.Int) }
     }
     if (module == 1 && (name == "env" || name == "currentExe")) ||
         (module == 2 && (name == "readText" || name == "readTextLimited" || name == "tempDir" || name == "fileStamp")) ||

@@ -1,0 +1,67 @@
+use std/tcp
+
+// Numeric IPv4 or IPv6 without brackets, scope identifiers or hostnames.
+// Validation happens before opening a socket. Port zero is for bind only.
+pub struct Endpoint {
+    ip: String
+    port: int
+}
+
+pub struct Listener: Drop {
+    private token: int
+    fn drop(inout self) { let _ = release(&self.token) }
+}
+
+pub struct Stream: Drop {
+    private token: int
+    fn drop(inout self) { let _ = release(&self.token) }
+}
+
+fn release(token: inout int) -> () ! tcp.Error {
+    let active = token
+    token = 0
+    if active != 0 { try tcp.close(active) }
+}
+
+// No implicit wildcard or DNS. IPv6 listeners only accept IPv6.
+pub fn bind(endpoint: Endpoint) -> Listener ! tcp.Error {
+    let active = try tcp.listenIp(endpoint.ip, endpoint.port)
+    return Listener{token: active}
+}
+
+pub fn port(listener: Listener) -> int ! tcp.Error {
+    return tcp.port(listener.token)
+}
+
+pub fn connect(endpoint: Endpoint, timeoutMs: int) -> Stream ! tcp.Error {
+    let active = try tcp.connectIp(endpoint.ip, endpoint.port, timeoutMs)
+    return Stream{token: active}
+}
+
+pub fn accept(listener: Listener, timeoutMs: int) -> Stream ! tcp.Error {
+    let active = try tcp.accept(listener.token, timeoutMs)
+    return Stream{token: active}
+}
+
+// A successful empty chunk means EOF. A short non-empty chunk is not EOF.
+pub fn read(stream: Stream, limit: int, timeoutMs: int) -> Vec[byte] ! tcp.Error {
+    return tcp.read(stream.token, limit, timeoutMs)
+}
+
+// All bytes on success; on failure a prefix may already have reached the peer.
+pub fn write(stream: Stream, bytes: []byte, timeoutMs: int) -> () ! tcp.Error {
+    return tcp.write(stream.token, bytes, timeoutMs)
+}
+
+pub fn shutdownWrite(stream: Stream) -> () ! tcp.Error {
+    return tcp.shutdownWrite(stream.token)
+}
+
+// Disarm before calling the OS, even on error. Repeated owner close is a no-op.
+pub fn closeListener(listener: inout Listener) -> () ! tcp.Error {
+    return release(&listener.token)
+}
+
+pub fn closeStream(stream: inout Stream) -> () ! tcp.Error {
+    return release(&stream.token)
+}

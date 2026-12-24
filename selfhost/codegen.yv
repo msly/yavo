@@ -5280,6 +5280,9 @@ fn standardCallOp(module: int, name: str) -> int {
         if name == "read" { return 35 }
         if name == "write" { return 36 }
         if name == "close" { return 37 }
+        if name == "listenIp" { return 51 }
+        if name == "connectIp" { return 52 }
+        if name == "shutdownWrite" { return 53 }
     }
     if module == 5 && name == "runCapture" { return 30 }
     if module == 5 && name == "runSelfCaptureWithDirs" { return 49 }
@@ -5301,7 +5304,8 @@ fn standardCallValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout 
     if op == 13 { arity = 7 }
     if op == 30 { arity = 9 }
     if op == 49 { arity = 10 }
-    if op == 50 { arity = 2 }
+    if op == 50 || op == 51 { arity = 2 }
+    if op == 52 { arity = 3 }
     if op == 31 { arity = 0 }
     if op == 33 || op == 34 || op == 39 || op == 46 { arity = 2 }
     if op == 35 || op == 36 || op == 47 || op == 48 { arity = 3 }
@@ -5421,6 +5425,7 @@ fn standardCallValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout 
             expected = types.primitive(.Int)
             if op == 36 && i == 1 { expected = types.unary(&reg, .Slice, types.primitive(.Byte)) }
         }
+        if ((op == 51 || op == 52) && i > 0) || op == 53 { expected = types.primitive(.Int) }
         if op == 13 && i == 6 { expected = types.primitive(.Int) }
         if op == 24 || ((op == 22 || op == 23) && i == 1) || ((op == 29 || op == 43) && i > 0) { expected = types.primitive(.Int) }
         if (op == 46 || op == 47) && i == 0 { expected = types.primitive(.FsDir) }
@@ -5493,6 +5498,9 @@ fn standardCallValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout 
     if op == 35 { function = "yv_tcp_read" }
     if op == 36 { function = "yv_tcp_write" }
     if op == 37 { function = "yv_tcp_close" }
+    if op == 51 { function = "yv_tcp_listen_ip" }
+    if op == 52 { function = "yv_tcp_connect_ip" }
+    if op == 53 { function = "yv_tcp_shutdown_write" }
     if op == 38 { function = "yv_input_open" }
     if op == 39 { function = "yv_input_read" }
     if op == 40 { function = "yv_input_close" }

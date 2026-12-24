@@ -1,0 +1,178 @@
+use std/{net, tcp}
+
+fn endpoint(ip: str, number: int) -> Endpoint {
+    return Endpoint{ip: ip.toString(), port: number}
+}
+
+fn label(e: tcp.Error) -> int {
+    match e {
+        .InvalidArgument => return 1
+        .Io(_) => return 2
+        .Timeout => return 3
+        .Closed => return 4
+    }
+    return 0
+}
+
+fn badBind(ip: str, number: int) {
+    let _ = net.bind(endpoint(ip, number)) catch e {
+        assert(label(e) == 1)
+        return
+    }
+    panic("invalid endpoint accepted")
+}
+
+fn badConnect(ip: str, number: int, ms: int) {
+    let _ = net.connect(endpoint(ip, number), ms) catch e {
+        assert(label(e) == 1)
+        return
+    }
+    panic("invalid connect accepted")
+}
+
+fn alreadyBound(ip: str, number: int) {
+    let _ = net.bind(endpoint(ip, number)) catch e {
+        assert(label(e) == 2)
+        return
+    }
+    panic("bound the same numeric IP and port twice")
+}
+
+fn idle(listener: Listener) {
+    let _ = net.accept(listener, 3) catch e {
+        assert(label(e) == 3)
+        return
+    }
+    panic("accept timeout expected")
+}
+
+fn unread(stream: Stream) {
+    let _ = net.read(stream, 1, 3) catch e {
+        assert(label(e) == 3)
+        return
+    }
+    panic("read timeout expected")
+}
+
+fn closed(stream: Stream) {
+    let _ = net.read(stream, 1, 10) catch e {
+        assert(label(e) == 4)
+        return
+    }
+    panic("closed stream accepted")
+}
+
+fn moved(s: sink Stream) -> Stream { return s }
+
+fn exchange(ip: str) -> () ! tcp.Error {
+    var listener = try net.bind(endpoint(ip, 0))
+    let number = try net.port(listener)
+    assert(number > 0 && number <= 65535)
+    alreadyBound(ip, number)
+    idle(listener)
+    let newClient = try net.connect(endpoint(ip, number), 2000)
+    var client = moved(newClient)
+    var peer = try net.accept(listener, 2000)
+    try net.closeListener(&listener)
+    try net.closeListener(&listener)
+    unread(peer)
+    let request: Vec[byte] = [0, 255, 65, 10, 128]
+    try net.write(client, request, 2000)
+    try net.shutdownWrite(client)
+    var pos = 0
+    loop {
+        let chunk = try net.read(peer, 2, 2000)
+        if chunk.len() == 0 { break }
+        assert(chunk.len() <= 2 && pos + chunk.len() <= request.len())
+        for b in chunk {
+            assert(b == request[pos])
+            pos += 1
+        }
+    }
+    assert(pos == request.len())
+    let reply: Vec[byte] = [130, 0, 33]
+    try net.write(peer, reply, 2000)
+    try net.closeStream(&peer)
+    var count = 0
+    loop {
+        let chunk = try net.read(client, 8, 2000)
+        if chunk.len() == 0 { break }
+        for b in chunk {
+            assert(count < reply.len() && b == reply[count])
+            count += 1
+        }
+    }
+    assert(count == reply.len())
+    try net.closeStream(&client)
+    try net.closeStream(&client)
+    closed(client)
+}
+
+// Leave two live owners by propagating a deliberate error. Repeat past the
+// native token table size: relying on final process cleanup cannot pass.
+fn abortExchange() -> () ! tcp.Error {
+    let listener = try net.bind(endpoint("127.0.0.1", 0))
+    let client = try net.connect(endpoint("127.0.0.1", try net.port(listener)), 2000)
+    let _ = try net.read(client, 0, 500)
+}
+
+fn aborted() {
+    abortExchange() catch e {
+        assert(label(e) == 1)
+        return
+    }
+    panic("error path expected")
+}
+
+// One thread borrows a stream, the other owns its peer and Drops it on
+// return. No promise of ordering between competing writers on the same side.
+fn sendBorrowed(stream: &Stream) -> int {
+    let data: Vec[byte] = [42]
+    net.write(*stream, data, 2000) catch _ { return 1 }
+    net.shutdownWrite(*stream) catch _ { return 2 }
+    return 0
+}
+
+fn replyOwned(stream: sink Stream) -> int {
+    let data = net.read(stream, 1, 2000) catch _ { return 1 }
+    if data.len() != 1 || data[0] != 42 { return 2 }
+    let eof = net.read(stream, 1, 2000) catch _ { return 3 }
+    if eof.len() != 0 { return 4 }
+    let reply: Vec[byte] = [99]
+    net.write(stream, reply, 2000) catch _ { return 5 }
+    return 0
+}
+
+fn handoff() -> () ! tcp.Error {
+    let listener = try net.bind(endpoint("127.0.0.1", 0))
+    let client = try net.connect(endpoint("127.0.0.1", try net.port(listener)), 2000)
+    let peer = try net.accept(listener, 2000)
+    scope {
+        let server = spawn replyOwned(peer)
+        let sender = spawn sendBorrowed(&client)
+        assert(sender.join() == 0)
+        assert(server.join() == 0)
+    }
+    let reply = try net.read(client, 1, 2000)
+    assert(reply.len() == 1 && reply[0] == 99)
+    let eof = try net.read(client, 1, 2000)
+    assert(eof.len() == 0)
+}
+
+fn main() {
+    badBind("", 0)
+    badBind("localhost", 0)
+    badBind("127.1", 0)
+    badBind("[::1]", 0)
+    badBind("127.0.0.1\0x", 0)
+    badBind("127.0.0.1", -1)
+    badBind("::1", 65536)
+    badConnect("::1", 0, 1)
+    badConnect("127.0.0.1", 1, 0)
+    badConnect("0.0.0.0", 42, 10)
+    exchange("127.0.0.1") catch e { panic("IPv4 exchange failed: ${label(e)}") }
+    exchange("::1") catch e { panic("IPv6 exchange failed: ${label(e)}") }
+    handoff() catch _ { panic("scoped handoff failed") }
+    for i in 0..300 { aborted() }
+    println("net: IPv4 + IPv6 binary half-close round trips; 300 error drops")
+}

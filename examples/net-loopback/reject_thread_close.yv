@@ -1,0 +1,10 @@
+use std/net
+fn readOne(s: &Stream) { let _ = net.read(*s, 1, 20) }
+fn bad(s: inout Stream) {
+    scope {
+        let reader = spawn readOne(&s)
+        let _ = net.closeStream(&s)
+        reader.join()
+    }
+}
+fn main() {}

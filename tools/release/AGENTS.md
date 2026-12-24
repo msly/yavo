@@ -122,8 +122,9 @@ fn main() {
 - **目录遍历（YV-D3 实验）**：`use std/walk` 后用 `var state = walk.start(root)` 和 `while let entry = walk.next(&state)`。按同层 UTF-8 字节序深度优先，跳过软链与特殊文件。失败项保留路径、`failed` 和错误 `code`，调用方决定是否继续。每层最多保留一个 1024 名称的分页，不收集整棵树。请给出已解析、不经过符号链接的根路径；这不是隔离沙箱，也不提供树快照。
 - **有界子进程捕获（YV-D4 实验）**：`process.runCapture(program, argv, env, timeoutMs, limitBytes, &stdout, &stderr, &outTruncated, &errTruncated)` 直接执行明确路径，不经 shell、不查 PATH、不继承环境，stdin 接空设备。时间上限 1–2,147,483,647 毫秒，每路保留 0–8 MiB 字节前缀，超过上限继续排空并设置对应标记。四个可变参数用独立变量。Windows 需要包含目录的 `.exe` 路径。失败时输出为空；启动/设置失败的 `Io` 代码为正，监督、排空或回收失败为负。正常、非零、信号、超时都用原 `process.Exit` 表达；停止在受管进程组或作业边界，不能保证主动脱离的后代。
 - **有界进程窗口（YV-D4 实验）**：`use std/procbatch` 后，`procbatch.runWindow(commands, env, timeoutMs, limitBytes)` 最多接收 16 个直接 argv 任务，两路合计最多保留 16 MiB 字节前缀。按输入顺序返回，非零退出与启动失败分开。用完当前窗口再提交下一批；保留的字节可能截在 UTF-8 字符中间。
-- **回环 TCP（YV-D5 实验）**：`use std/tcp`。只连 `127.0.0.1`；`tcp.listen()` 仅绑定回环临时端口，`tcp.port(listener)` 取端口。连接、接受、读和写用显式毫秒超时；`tcp.read` 返回字节，空向量表示 EOF。成功打开的令牌要显式 `tcp.close`；过期令牌返回 `.Closed`，不会关掉新连接。
+- **旧回环 TCP 入口（YV-D5 实验）**：`use std/tcp`。旧入口只连 `127.0.0.1`；`tcp.listen()` 仅绑定回环临时端口，`tcp.port(listener)` 取端口。连接、接受、读和写用显式毫秒超时；`tcp.read` 返回字节，空向量表示 EOF。成功打开的令牌要显式 `tcp.close`；过期令牌返回 `.Closed`，不会关掉新连接。
 - **表单查询（`std/url.parseQuery`）**：`use std/url` 后调用 `url.parseQuery(query)`；传入不带前导 `?` 的原始查询。先按 `&` 切字段，再按每个字段的首个 `=` 分键和值，最后分别做表单解码（`+` 是空格，`%2B` 是字面 `+`）。跳过空字段，裸键的值为 `""`；保留空键、空值和重复键的原顺序。例：`&&tag=一+二&tag=%2B&裸&=值&blank=&=&eq=a=b&` 依次得到 `("tag","一 二")`、`("tag","+")`、`("裸","")`、`("","值")`、`("blank","")`、`("","")`、`("eq","a=b")`。错误的 `offset` 从整个传入查询的第 0 **字节**起算，不按字符数：`词=雪&x=%Q0` 的 `%` 在字节 10（`词`、`雪` 各占 3 字节），返回 `invalid-escape`。
+- **类型化 TCP（实验版）**：`use std/net`；`net.bind(Endpoint{ip: "127.0.0.1".toString(), port: 0})` 由系统选端口，`net.port` 读取实际端口。显式数字地址可为 IPv4 / IPv6，不查 DNS；通配监听必须显式给出。监听器和流在作用域结束时自动关闭，`net.shutdownWrite` 只结束发送，仍可接收回复。旧版 `tcp.listen()` / `tcp.connect(port, ms)` 和 HTTP 仍然仅使用回环。
 - **回环 HTTP/1.1（实验版）**：`use std/http` 后，`get` 和 `post` 只接收本机端口及以 `/` 开头的路径与查询，不接收完整 URL。`http.listen()` 创建 `HttpListener`，用 `http.port(listener)` 查端口。`accept` 只收 GET，`acceptRequest` 可收 GET 和有大小上限的 POST。对返回的 `HttpConnection` 调用 `http.respond(&conn, 200, body, timeoutMs)` 一次，成功或失败都会尝试关闭。放弃请求用 `http.closeConnection(&conn)`，结束监听用 `http.closeListener(&listener)`；需要检查关闭错误时不要只依赖 Drop。单请求连接，固定长度，头最多 8192 字节、64 个字段，响应体最多 1 MiB UTF-8；不支持 TLS、DNS、重定向、分块编码或连接复用。
 - **有界流（实验版）**：`use std/input`，普通文件用 `input.open(path)` 并处理错误，借用标准输入用 `input.stdin()`。对同一 `Input` 选择文本 `read` / `readBlock` 或字节 `readBytes`，不要混用文本与字节。短读不是 EOF，成功读到空块才是 EOF。`input.close(&stream)` 不关闭底层标准输入。读 CSV 记录可直接用 `csv.open` / `csv.stdin` 配合 `csv.next`。
 - **有符号十六进制（实验版）**：`use std/fmt` 后，`fmt.hex(-255)` 返回拥有的 `String` `"-ff"`。小写、不带 `0x`、不补零；负数用负号加绝对值的十六进制，支持完整 `int` 范围。原来的 `format` 插值不变。
@@ -382,6 +383,23 @@ pub fn selectObjectInto(text: str, fields: []String, maxDepth: int, selected: in
 
 ```text
 pub fn gcd(a: int, b: int) -> ?int
+```
+
+### std/net
+
+```text
+pub struct Endpoint { ip: String, port: int }
+pub struct Listener: Drop { … }
+pub struct Stream: Drop { … }
+pub fn bind(endpoint: Endpoint) -> Listener ! tcp.Error
+pub fn port(listener: Listener) -> int ! tcp.Error
+pub fn connect(endpoint: Endpoint, timeoutMs: int) -> Stream ! tcp.Error
+pub fn accept(listener: Listener, timeoutMs: int) -> Stream ! tcp.Error
+pub fn read(stream: Stream, limit: int, timeoutMs: int) -> Vec[byte] ! tcp.Error
+pub fn write(stream: Stream, bytes: []byte, timeoutMs: int) -> () ! tcp.Error
+pub fn shutdownWrite(stream: Stream) -> () ! tcp.Error
+pub fn closeListener(listener: inout Listener) -> () ! tcp.Error
+pub fn closeStream(stream: inout Stream) -> () ! tcp.Error
 ```
 
 ### std/path
