@@ -72,3 +72,37 @@ pub fn closeListener(listener: inout Listener) -> () ! tcp.Error {
 pub fn closeStream(stream: inout Stream) -> () ! tcp.Error {
     return release(&stream.token)
 }
+
+// An owned UDP socket. No raw descriptor or forgeable integer handle.
+pub struct DatagramSocket { private handle: tcp.Datagram }
+
+// Exactly one datagram has been consumed in either case. Only Received has
+// a source and payload (dst.len() is the length, including zero). Truncated
+// discards the entire message, never publishes a misleading partial payload.
+pub enum DatagramRead { Received(peer: Endpoint), Truncated }
+
+pub fn bindDatagram(endpoint: Endpoint) -> DatagramSocket ! tcp.Error {
+    let handle = try tcp.bindDatagram(endpoint.ip, endpoint.port)
+    return DatagramSocket{handle: handle}
+}
+
+pub fn datagramPort(socket: DatagramSocket) -> int ! tcp.Error {
+    return tcp.datagramPort(socket.handle)
+}
+
+// One atomic send, never stream-style retry of a prefix.
+pub fn sendTo(socket: DatagramSocket, peer: Endpoint, data: []byte, timeoutMs: int) -> () ! tcp.Error {
+    return tcp.sendDatagram(socket.handle, peer.ip, peer.port, data, timeoutMs)
+}
+
+pub fn receiveFrom(socket: DatagramSocket, dst: inout Vec[byte], limit: int, timeoutMs: int) -> DatagramRead ! tcp.Error {
+    var ip = String{}
+    var port = 0
+    let whole = try tcp.receiveDatagram(socket.handle, &dst, &ip, &port, limit, timeoutMs)
+    if !whole { return DatagramRead.Truncated }
+    return DatagramRead.Received(Endpoint{ip: ip, port: port})
+}
+
+pub fn closeDatagram(socket: inout DatagramSocket) -> () ! tcp.Error {
+    return tcp.closeDatagram(&socket.handle)
+}

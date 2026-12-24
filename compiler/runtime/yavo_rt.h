@@ -4432,7 +4432,7 @@ typedef int yv_tcp_len;
     X(WSAStartup) X(WSACleanup) X(WSAGetLastError) X(WSASocketW) X(ioctlsocket) \
     X(closesocket) X(accept) X(bind) X(listen) X(connect) X(getsockname) \
     X(getsockopt) X(select) X(recv) X(send) X(htonl) X(htons) X(ntohs) \
-    X(InetPtonA) X(setsockopt) X(shutdown)
+    X(InetPtonA) X(setsockopt) X(shutdown) X(InetNtopA) X(sendto) X(recvfrom)
 #define YV_TCP_DECLARE(name) static __typeof__(&name) yv_ws_##name;
 YV_TCP_FUNCTIONS(YV_TCP_DECLARE)
 #undef YV_TCP_DECLARE
@@ -4485,21 +4485,22 @@ enum { YV_TCP_CAP = 256 };
 typedef struct {
     int64_t token;
     yv_tcp_fd fd;
-    int port; /* assigned local port on listeners, zero on connected sockets */
+    int port; /* assigned local port on bound sockets, zero on connected streams */
     unsigned pins;
+    int udp_family; /* zero for every legacy integer-token TCP operation */
 } yv_tcp_slot;
 static yv_tcp_slot yv_tcp_slots[YV_TCP_CAP];
 static int64_t yv_tcp_epoch;
 static yv_lockt yv_tcp_lock = YV_LOCK_INIT;
 
-static int yv_tcp_publish(yv_tcp_fd fd, int port, int64_t *out, int64_t *code) {
+static int yv_socket_publish(yv_tcp_fd fd, int port, int udp_family, int64_t *out, int64_t *code) {
     yv_lock_acq(&yv_tcp_lock);
     if (yv_tcp_epoch <= INT64_MAX - 2 * YV_TCP_CAP) {
         for (int i = 0; i < YV_TCP_CAP; ++i) {
             if (yv_tcp_slots[i].token != 0) continue;
             yv_tcp_epoch += YV_TCP_CAP;
             *out = yv_tcp_epoch + i;
-            yv_tcp_slots[i] = (yv_tcp_slot){*out, fd, port, 0};
+            yv_tcp_slots[i] = (yv_tcp_slot){*out, fd, port, 0, udp_family};
             yv_lock_rel(&yv_tcp_lock);
             return 0;
         }
@@ -4510,11 +4511,13 @@ static int yv_tcp_publish(yv_tcp_fd fd, int port, int64_t *out, int64_t *code) {
     return 2;
 }
 
-static int yv_tcp_pin(int64_t token, bool listener, yv_tcp_slot **slot) {
+enum { YV_STREAM = 0, YV_LISTENER = 1, YV_DATAGRAM = 2 };
+static int yv_tcp_pin(int64_t token, int kind, yv_tcp_slot **slot) {
     if (token <= 0) return 4;
     yv_tcp_slot *s = &yv_tcp_slots[token % YV_TCP_CAP];
     yv_lock_acq(&yv_tcp_lock);
-    int status = s->token != token ? 4 : (s->port != 0) != listener ? 1 : 0;
+    int actual = s->udp_family ? YV_DATAGRAM : s->port ? YV_LISTENER : YV_STREAM;
+    int status = s->token != token ? 4 : actual != kind ? 1 : 0;
     if (!status) { s->pins++; *slot = s; }
     yv_lock_rel(&yv_tcp_lock);
     return status;
@@ -4526,12 +4529,12 @@ static void yv_tcp_unpin(yv_tcp_slot *s) {
     yv_lock_rel(&yv_tcp_lock);
 }
 
-static int yv_tcp_close(int64_t token, int64_t *code, uint32_t line, uint32_t col) {
-    (void)line; (void)col;
+static int yv_socket_close(int64_t token, bool datagram, int64_t *code) {
     if (token <= 0) return 4;
     yv_tcp_slot *s = &yv_tcp_slots[token % YV_TCP_CAP];
     yv_lock_acq(&yv_tcp_lock);
     if (s->token != token) { yv_lock_rel(&yv_tcp_lock); return 4; }
+    if ((s->udp_family != 0) != datagram) { yv_lock_rel(&yv_tcp_lock); return 1; }
     s->token = -token;
     while (s->pins) yv_cond_wait(&yv_tcp_idle, &yv_tcp_lock);
     yv_tcp_fd fd = s->fd;
@@ -4540,6 +4543,11 @@ static int yv_tcp_close(int64_t token, int64_t *code, uint32_t line, uint32_t co
     /* Never retry close: the descriptor may already have been reused. */
     if (yv_tcp_drop(fd)) { *code = yv_tcp_error(); return 2; }
     return 0;
+}
+
+static int yv_tcp_close(int64_t token, int64_t *code, uint32_t line, uint32_t col) {
+    (void)line; (void)col;
+    return yv_socket_close(token, false, code);
 }
 
 static int yv_tcp_port(int64_t token, int64_t *out, int64_t *code, uint32_t line, uint32_t col) {
@@ -4562,10 +4570,10 @@ static int yv_tcp_ready(void) {
 #endif
 }
 
-static int yv_tcp_open(int family, yv_tcp_slot *listener, yv_tcp_fd *out) {
+static int yv_socket_open(int family, int kind, yv_tcp_slot *listener, yv_tcp_fd *out) {
 #ifdef _WIN32
     yv_tcp_fd fd = listener ? yv_ws_accept(listener->fd, NULL, NULL) :
-        yv_ws_WSASocketW(family, SOCK_STREAM, IPPROTO_TCP, NULL, 0,
+        yv_ws_WSASocketW(family, kind, kind == SOCK_DGRAM ? IPPROTO_UDP : IPPROTO_TCP, NULL, 0,
                          WSA_FLAG_NO_HANDLE_INHERIT | WSA_FLAG_OVERLAPPED);
     if (fd == YV_TCP_BAD) return yv_tcp_error();
     u_long mode = 1;
@@ -4575,7 +4583,7 @@ static int yv_tcp_open(int family, yv_tcp_slot *listener, yv_tcp_fd *out) {
 #else
     int error = pthread_mutex_lock(&yv_spawn_lock);
     if (error) return error;
-    int fd = listener ? accept(listener->fd, NULL, NULL) : socket(family, SOCK_STREAM, 0);
+    int fd = listener ? accept(listener->fd, NULL, NULL) : socket(family, kind, 0);
     if (fd < 0) error = errno;
     /* Do not accidentally alias a closed stdin/out/err. */
     else if (fd <= STDERR_FILENO) {
@@ -4659,22 +4667,22 @@ static struct sockaddr_in yv_tcp_local(int port) {
     return addr;
 }
 
-static int yv_tcp_bind_address(struct sockaddr *addr, yv_tcp_len n,
+static int yv_socket_bind(struct sockaddr *addr, yv_tcp_len n, int kind,
                                int64_t *out, int64_t *code) {
     yv_tcp_fd fd;
-    int error = yv_tcp_open(addr->sa_family, NULL, &fd);
+    int error = yv_socket_open(addr->sa_family, kind, NULL, &fd);
     if (error) { *code = error; return 2; }
     int one = 1;
     if ((addr->sa_family == AF_INET6 &&
          YV_TCP_CALL(setsockopt)(fd, IPPROTO_IPV6, IPV6_V6ONLY, (const char *)&one, sizeof one)) ||
         YV_TCP_CALL(bind)(fd, addr, n) ||
-        YV_TCP_CALL(listen)(fd, 32) ||
+        (kind == SOCK_STREAM && YV_TCP_CALL(listen)(fd, 32)) ||
         YV_TCP_CALL(getsockname)(fd, addr, &n)) {
         *code = yv_tcp_error(); yv_tcp_drop(fd); return 2;
     }
     uint16_t assigned = addr->sa_family == AF_INET6
         ? ((struct sockaddr_in6 *)addr)->sin6_port : ((struct sockaddr_in *)addr)->sin_port;
-    return yv_tcp_publish(fd, YV_TCP_CALL(ntohs)(assigned), out, code);
+    return yv_socket_publish(fd, YV_TCP_CALL(ntohs)(assigned), kind == SOCK_DGRAM ? addr->sa_family : 0, out, code);
 }
 
 static int yv_tcp_listen_ip(yv_str ip, int64_t port, int64_t *out, int64_t *code,
@@ -4683,7 +4691,7 @@ static int yv_tcp_listen_ip(yv_str ip, int64_t port, int64_t *out, int64_t *code
     struct sockaddr_storage addr;
     yv_tcp_len n;
     int status = yv_tcp_address(ip, port, true, &addr, &n, code);
-    return status ? status : yv_tcp_bind_address((struct sockaddr *)&addr, n, out, code);
+    return status ? status : yv_socket_bind((struct sockaddr *)&addr, n, SOCK_STREAM, out, code);
 }
 
 static int yv_tcp_listen(int64_t *out, int64_t *code, uint32_t line, uint32_t col) {
@@ -4691,7 +4699,7 @@ static int yv_tcp_listen(int64_t *out, int64_t *code, uint32_t line, uint32_t co
     int e = yv_tcp_ready();
     if (e) { *code = e; return 2; }
     struct sockaddr_in addr = yv_tcp_local(0);
-    return yv_tcp_bind_address((struct sockaddr *)&addr, sizeof addr, out, code);
+    return yv_socket_bind((struct sockaddr *)&addr, sizeof addr, SOCK_STREAM, out, code);
 }
 
 /* Poll in short slices only for a published token, so concurrent close
@@ -4736,19 +4744,19 @@ static int yv_tcp_accept(int64_t token, int64_t timeout_ms, int64_t *out, int64_
     if (status) return status;
     yv_tcp_fd fd;
     while (!(status = yv_tcp_wait(s->fd, s, false, deadline, code))) {
-        int e = yv_tcp_open(AF_UNSPEC, s, &fd);
+        int e = yv_socket_open(AF_UNSPEC, SOCK_STREAM, s, &fd);
         if (!e) break;
         if (!yv_tcp_retry(e)) { *code = e; status = 2; break; }
     }
     yv_tcp_unpin(s);
-    return status ? status : yv_tcp_publish(fd, 0, out, code);
+    return status ? status : yv_socket_publish(fd, 0, 0, out, code);
 }
 
 static int yv_tcp_connect_address(const struct sockaddr *addr, yv_tcp_len n,
                                   int64_t timeout_ms, int64_t *out, int64_t *code) {
     int64_t deadline = yv_monotonic_ms() + timeout_ms;
     yv_tcp_fd fd;
-    int error = yv_tcp_open(addr->sa_family, NULL, &fd);
+    int error = yv_socket_open(addr->sa_family, SOCK_STREAM, NULL, &fd);
     if (error) { *code = error; return 2; }
     if (YV_TCP_CALL(connect)(fd, addr, n)) {
         error = yv_tcp_error();
@@ -4766,7 +4774,7 @@ static int yv_tcp_connect_address(const struct sockaddr *addr, yv_tcp_len n,
         }
         if (error) { *code = error; yv_tcp_drop(fd); return 2; }
     }
-    return yv_tcp_publish(fd, 0, out, code);
+    return yv_socket_publish(fd, 0, 0, out, code);
 }
 
 static int yv_tcp_connect_ip(yv_str ip, int64_t port, int64_t timeout_ms, int64_t *out,
@@ -4862,6 +4870,126 @@ static int yv_tcp_write(int64_t token, yv_vec data, int64_t timeout_ms, int64_t 
         if (!n) { status = 4; break; }
         int e = yv_tcp_error();
         if (!yv_tcp_retry(e)) { *code = e; status = 2; break; }
+    }
+    yv_tcp_unpin(s);
+    return status;
+}
+/* Datagram owners are typed even at the low-level binding. Legacy int tokens
+ * cannot pin or close datagrams even if the numeric value happened to match.
+ * Share the same 256 slots, deadlines and noninheritable socket setup. */
+typedef struct { int64_t token; } yv_datagram;
+
+static int yv_datagram_bind(yv_str ip, int64_t port, yv_datagram *out, int64_t *code,
+                            uint32_t line, uint32_t col) {
+    (void)line; (void)col;
+    struct sockaddr_storage addr;
+    yv_tcp_len n;
+    int status = yv_tcp_address(ip, port, true, &addr, &n, code);
+    return status ? status : yv_socket_bind((struct sockaddr *)&addr, n, SOCK_DGRAM, &out->token, code);
+}
+
+static int yv_datagram_close(yv_datagram *owner, int64_t *code, uint32_t line, uint32_t col) {
+    (void)line; (void)col;
+    int64_t token = owner->token;
+    owner->token = 0; /* disarm even if OS close fails */
+    return token ? yv_socket_close(token, true, code) : 0;
+}
+static void yv_datagram_drop(yv_datagram *owner) {
+    int64_t ignored;
+    (void)yv_datagram_close(owner, &ignored, 0, 0);
+}
+static int yv_datagram_port(const yv_datagram *owner, int64_t *out, int64_t *code,
+                            uint32_t line, uint32_t col) {
+    (void)code; (void)line; (void)col;
+    yv_tcp_slot *s;
+    int status = yv_tcp_pin(owner->token, YV_DATAGRAM, &s);
+    if (!status) { *out = s->port; yv_tcp_unpin(s); }
+    return status;
+}
+
+static int yv_datagram_send(const yv_datagram *owner, yv_str ip, int64_t port, yv_vec payload,
+                            int64_t timeout_ms, int64_t *code, uint32_t line, uint32_t col) {
+    (void)line; (void)col;
+    if (timeout_ms < 1 || timeout_ms > INT32_MAX || payload.len < 0 || payload.len > 65507) return 1;
+    int64_t deadline = yv_monotonic_ms() + timeout_ms;
+    struct sockaddr_storage peer;
+    yv_tcp_len peer_len;
+    int status = yv_tcp_address(ip, port, false, &peer, &peer_len, code);
+    if (status) return status;
+    yv_tcp_slot *s;
+    status = yv_tcp_pin(owner->token, YV_DATAGRAM, &s);
+    if (status) return status;
+    if (s->udp_family != peer.ss_family) status = 1;
+    else while (!(status = yv_tcp_wait(s->fd, s, true, deadline, code))) {
+        /* Do not skip zero bytes: it is a real message. Never split or resend
+         * a short positive send as a second independent datagram. */
+        int n = (int)YV_TCP_CALL(sendto)(s->fd, payload.len ? (const char *)payload.ptr : "",
+            (int)payload.len, 0, (struct sockaddr *)&peer, peer_len);
+        if (n == payload.len) break;
+        if (n >= 0) {
+#ifdef _WIN32
+            *code = WSAEMSGSIZE;
+#else
+            *code = EMSGSIZE;
+#endif
+            status = 2; break;
+        }
+        int e = yv_tcp_error();
+        if (!yv_tcp_retry(e)) { *code = e; status = 2; break; }
+    }
+    yv_tcp_unpin(s);
+    return status;
+}
+
+/* The extra byte distinguishes an exact fit from silent POSIX truncation,
+ * including at limit zero. Winsock reports WSAEMSGSIZE on a larger packet;
+ * do not inspect its partial buffer or rely on the sender address on error.
+ * Both paths consume one message and publish no prefix on truncation. */
+static int yv_datagram_receive(const yv_datagram *owner, yv_vec *dst, yv_string *ip, int64_t *port,
+                               int64_t limit, int64_t timeout_ms, bool *whole, int64_t *code,
+                               uint32_t line, uint32_t col) {
+    dst->len = 0; ip->len = 0; *port = 0; *whole = false;
+    if (limit < 0 || limit > 65535 || timeout_ms < 1 || timeout_ms > INT32_MAX) return 1;
+    int64_t deadline = yv_monotonic_ms() + timeout_ms;
+    yv_tcp_slot *s;
+    int status = yv_tcp_pin(owner->token, YV_DATAGRAM, &s);
+    if (status) return status;
+    while (!(status = yv_tcp_wait(s->fd, s, false, deadline, code))) {
+        yv_grow_capped(&dst->ptr, &dst->cap, 1, limit + 1, 65536, line, col);
+        struct sockaddr_storage peer = {0};
+        yv_tcp_len len = sizeof peer;
+        int n = (int)YV_TCP_CALL(recvfrom)(s->fd, (char *)dst->ptr, (int)(limit + 1), 0,
+                                           (struct sockaddr *)&peer, &len);
+        if (n < 0) {
+            int e = yv_tcp_error();
+#ifdef _WIN32
+            if (e == WSAEMSGSIZE) break;
+#endif
+            if (yv_tcp_retry(e)) continue;
+            *code = e; status = 2; break;
+        }
+        if (n > limit) break;
+        char text[INET6_ADDRSTRLEN];
+        void *addr; uint16_t number;
+        if (peer.ss_family == AF_INET && len >= (yv_tcp_len)sizeof(struct sockaddr_in)) {
+            struct sockaddr_in *a = (struct sockaddr_in *)&peer;
+            addr = &a->sin_addr; number = a->sin_port;
+        } else if (peer.ss_family == AF_INET6 && len >= (yv_tcp_len)sizeof(struct sockaddr_in6)) {
+            struct sockaddr_in6 *a = (struct sockaddr_in6 *)&peer;
+            if (a->sin6_scope_id) { status = 1; break; } /* Endpoint has no scope identifier. */
+            addr = &a->sin6_addr; number = a->sin6_port;
+        } else { status = 1; break; }
+#ifdef _WIN32
+        const char *rendered = yv_ws_InetNtopA(peer.ss_family, addr, text, sizeof text);
+#else
+        const char *rendered = inet_ntop(peer.ss_family, addr, text, sizeof text);
+#endif
+        if (!rendered) { *code = yv_tcp_error(); status = 2; break; }
+        yv_string_push(ip, (yv_str){text, (int64_t)strlen(text)}, line, col);
+        *port = YV_TCP_CALL(ntohs)(number);
+        dst->len = n;
+        *whole = true;
+        break;
     }
     yv_tcp_unpin(s);
     return status;

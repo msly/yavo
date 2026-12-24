@@ -1,0 +1,27 @@
+// Minimal bounded UDP echo fixture. No implicit wildcard or indefinite loop.
+use std/{net, tcp, io, os}
+
+fn run(ip: str) -> int {
+    if ip != "127.0.0.1" && ip != "::1" { return 2 }
+    let s = net.bindDatagram(Endpoint{ip: ip.toString(), port: 0}) catch _ { return 1 }
+    let p = net.datagramPort(s) catch _ { return 1 }
+    io.writeAll(format("port=${p}\n")) catch _ { return 1 }
+    var dst: Vec[byte] = []
+    for i in 0..4 {
+        let r = net.receiveFrom(s, &dst, 16, 3000) catch _ { return 1 }
+        match r {
+            .Truncated => println("truncated")
+            .Received(peer) => {
+                net.sendTo(s, peer, dst, 3000) catch _ { return 1 }
+                println("from=${peer.ip} port=${peer.port} bytes=${dst.len()}")
+            }
+        }
+    }
+    return 0
+}
+fn main() {
+    let args = os.args()
+    if args.len() != 2 { os.exit(2) }
+    let status = run(args[1])
+    if status != 0 { os.exit(status) }
+}

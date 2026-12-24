@@ -1,0 +1,11 @@
+use std/tcp
+fn adjust(dst: inout Vec[byte]) -> int {
+    dst.push(4)
+    return 1
+}
+fn bad(s: tcp.Datagram, dst: inout Vec[byte]) {
+    var ip = String{}
+    var port = 0
+    let _ = tcp.receiveDatagram(s, &dst, &ip, &port, adjust(&dst), 1000)
+}
+fn main() {}

@@ -1,0 +1,7 @@
+use std/net
+fn bad(s: DatagramSocket, dst: inout Vec[byte]) {
+    let live = dst[0..dst.len()]
+    let _ = net.receiveFrom(s, &dst, 4, 1000)
+    println("${live.len()}")
+}
+fn main() {}

@@ -1,0 +1,144 @@
+use std/{net, tcp}
+
+fn addr(ip: str, n: int) -> Endpoint { return Endpoint{ip: ip.toString(), port: n} }
+
+fn mark(e: tcp.Error) -> int {
+    match e {
+        .InvalidArgument => return 1
+        .Io(_) => return 2
+        .Timeout => return 3
+        .Closed => return 4
+    }
+    return 0
+}
+
+fn one(result: DatagramRead, data: []byte, expected: []byte, ip: str, port: int) {
+    match result {
+        .Truncated => panic("unexpected truncated datagram")
+        .Received(peer) => { assert(peer.ip == ip && peer.port == port) }
+    }
+    assert(data.len() == expected.len())
+    for i in 0..data.len() { assert(data[i] == expected[i]) }
+}
+
+fn cut(result: DatagramRead, data: []byte) {
+    match result {
+        .Received(_) => panic("truncation not reported")
+        .Truncated => assert(data.len() == 0)
+    }
+}
+
+fn expectReadError(s: DatagramSocket, limit: int, timeout: int, code: int) {
+    var v: Vec[byte] = [77]
+    let _ = net.receiveFrom(s, &v, limit, timeout) catch e {
+        assert(mark(e) == code && v.len() == 0)
+        return
+    }
+    panic("unexpected read success")
+}
+
+fn exchange(ip: str) -> () ! tcp.Error {
+    let s = try net.bindDatagram(addr(ip, 0))
+    var t = try net.bindDatagram(addr(ip, 0))
+    let sender = try net.datagramPort(s)
+    let dest = addr(ip, try net.datagramPort(t))
+    assert(sender > 0 && dest.port > 0 && sender != dest.port)
+    let empty: Vec[byte] = []
+    let small: Vec[byte] = [0, 255, 3]
+    var dst: Vec[byte] = [9]
+    dst.reserve(64)
+
+    // Same socket receives these four immediately queued messages in order.
+    try net.sendTo(s, dest, empty, 1000)
+    try net.sendTo(s, dest, small, 1000)
+    try net.sendTo(s, dest, small, 1000)
+    try net.sendTo(s, dest, small, 1000)
+    let zero = try net.receiveFrom(t, &dst, 0, 1000)
+    one(zero, dst, empty, ip, sender)
+    let first = try net.receiveFrom(t, &dst, 0, 1000)
+    cut(first, dst)
+    let second = try net.receiveFrom(t, &dst, 2, 1000)
+    cut(second, dst)
+    let final = try net.receiveFrom(t, &dst, 3, 1000)
+    one(final, dst, small, ip, sender)
+    expectReadError(t, 4, 12, 3)
+    try net.sendTo(s, dest, small, 1000)
+    expectReadError(t, 65536, 1000, 1)
+    expectReadError(t, 4, 0, 1)
+    let after = try net.receiveFrom(t, &dst, 65535, 1000)
+    one(after, dst, small, ip, sender)
+    try net.closeDatagram(&t)
+    try net.closeDatagram(&t)
+    expectReadError(t, -1, 50, 1)
+    expectReadError(t, 1, 50, 4)
+}
+
+fn badSend(s: DatagramSocket, peer: Endpoint, v: []byte, ms: int, code: int) {
+    net.sendTo(s, peer, v, ms) catch e {
+        assert(mark(e) == code)
+        return
+    }
+    panic("unexpected send success")
+}
+
+fn arguments() -> () ! tcp.Error {
+    var s = try net.bindDatagram(addr("127.0.0.1", 0))
+    let t = try net.bindDatagram(addr("127.0.0.1", 0))
+    let p = try net.datagramPort(t)
+    let small: Vec[byte] = [0, 255]
+    badSend(s, addr("example.invalid", p), small, 1000, 1)
+    badSend(s, addr("0.0.0.0", p), small, 1000, 1)
+    badSend(s, addr("::1", p), small, 1000, 1)
+    badSend(s, addr("127.0.0.1", 65536), small, 1000, 1)
+    var big: Vec[byte] = []
+    for i in 0..65507 { big.push(byte(i % 251)) }
+    try net.sendTo(s, addr("127.0.0.1", p), big, 1000)
+    var dst: Vec[byte] = []
+    let msg = try net.receiveFrom(t, &dst, 65507, 1000)
+    one(msg, dst, big, "127.0.0.1", try net.datagramPort(s))
+    big.push(0)
+    badSend(s, addr("127.0.0.1", p), big, 1000, 1)
+    try net.closeDatagram(&s)
+    badSend(s, addr("127.0.0.1", p), small, 0, 1)
+    badSend(s, addr("127.0.0.1", p), small, 1000, 4)
+}
+
+fn early() -> () ! tcp.Error {
+    let s = try net.bindDatagram(addr("127.0.0.1", 0))
+    let empty: Vec[byte] = []
+    try net.sendTo(s, addr("127.0.0.1", 0), empty, 20)
+}
+
+fn sendWorker(s: &DatagramSocket, peer: sink Endpoint) {
+    let data: Vec[byte] = [73]
+    net.sendTo(*s, peer, data, 1000) catch _ { panic("worker send") }
+}
+
+fn scoped() -> () ! tcp.Error {
+    let a = try net.bindDatagram(addr("127.0.0.1", 0))
+    let b = try net.bindDatagram(addr("127.0.0.1", 0))
+    let peer = addr("127.0.0.1", try net.datagramPort(b))
+    let port = try net.datagramPort(a)
+    scope {
+        spawn sendWorker(&a, peer)
+        var dst: Vec[byte] = []
+        let msg = try net.receiveFrom(b, &dst, 10, 1000)
+        let expected: Vec[byte] = [73]
+        one(msg, dst, expected, "127.0.0.1", port)
+    }
+}
+
+fn main() {
+    exchange("127.0.0.1") catch e { panic("IPv4 ${mark(e)}") }
+    exchange("::1") catch e { panic("IPv6 ${mark(e)}") }
+    arguments() catch e { panic("arguments ${mark(e)}") }
+    scoped() catch e { panic("worker ${mark(e)}") }
+    for i in 0..300 {
+        early() catch e {
+            assert(mark(e) == 1)
+            continue
+        }
+        panic("expected propagated error")
+    }
+    println("IPv4 and IPv6 source/length/content, empty, truncated, next datagram, timeout, closure, scoped sharing, 300 errors: passed")
+}

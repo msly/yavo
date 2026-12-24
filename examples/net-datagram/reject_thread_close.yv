@@ -1,0 +1,10 @@
+use std/net
+fn worker(s: &DatagramSocket) { let _ = net.datagramPort(*s) }
+fn bad(s: inout DatagramSocket) {
+    scope {
+        let j = spawn worker(&s)
+        let _ = net.closeDatagram(&s)
+        j.join()
+    }
+}
+fn main() {}

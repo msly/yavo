@@ -1,0 +1,7 @@
+use std/net
+fn consume(s: sink DatagramSocket) {}
+fn bad(s: sink DatagramSocket) {
+    consume(s)
+    let _ = net.datagramPort(s)
+}
+fn main() {}

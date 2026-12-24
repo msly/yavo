@@ -375,7 +375,7 @@ pub fn dynCanErase(source: Type, target: Type) -> bool {
 // A mutable reference is linear but owns no storage. Movement and cleanup
 // must consult separate predicates, including through anonymous products.
 pub fn isCopy(reg: Registry, ty: Type) -> bool {
-    if ty.kind == .FsDir { return false }
+    if ty.kind == .Datagram || ty.kind == .FsDir { return false }
     if ty.kind == .String || ty.kind == .Vec || ty.kind == .Map || ty.kind == .Set ||
         ty.kind == .Heap || ty.kind == .Deque || ty.kind == .RefMut || ty.kind == .Box || ty.kind == .Dyn || ty.kind == .Arena ||
         ty.kind == .Join || ty.kind == .Scope || sharedKind(ty.kind) { return false }
@@ -393,7 +393,7 @@ pub fn isCopy(reg: Registry, ty: Type) -> bool {
 }
 
 pub fn needsDrop(reg: Registry, ty: Type) -> bool {
-    if ty.kind == .FsDir { return true }
+    if ty.kind == .Datagram || ty.kind == .FsDir { return true }
     if ty.kind == .String || ty.kind == .Vec || ty.kind == .Map || ty.kind == .Set || ty.kind == .Heap || ty.kind == .Deque || ty.kind == .Box || ty.kind == .Dyn || ty.kind == .Arena || ty.kind == .Scope || sharedKind(ty.kind) { return true }
     if ty.kind == .Optional { return needsDrop(reg, element(reg, ty)) }
     if ty.kind == .Tuple {
@@ -419,7 +419,7 @@ pub fn hasUserDrop(reg: Registry, ty: Type) -> bool {
 // through the runtime worklist. Visit each nominal node once so Box/Vec edges
 // in recursive types do not recurse forever while deciding that property.
 fn userDropInside(reg: Registry, ty: Type, seen: inout Vec[int]) -> bool {
-    if ty.kind == .Heap || ty.kind == .Dyn || ty.kind == .FsDir { return true }
+    if ty.kind == .Heap || ty.kind == .Dyn || ty.kind == .Datagram || ty.kind == .FsDir { return true }
     if ty.kind == .Named {
         for decl in seen { if decl == ty.decl { return false } }
         seen.push(ty.decl)
@@ -451,7 +451,7 @@ pub fn mayRunUserDrop(reg: Registry, ty: Type) -> bool {
 // visited set across recursive nominal and dynamic edges. -1 means no blocker;
 // 0 is a non-cloneable builtin and 1 is a user destructor.
 fn cloneBlocker(reg: Registry, ty: Type, seen: inout Vec[int]) -> int {
-    if ty.kind == .FsDir { return 0 }
+    if ty.kind == .Datagram || ty.kind == .FsDir { return 0 }
     if sharedKind(ty.kind) && containsFsDir(reg, ty) { return 0 }
     if ty.kind == .Heap || ty.kind == .RefMut || ty.kind == .Arena || ty.kind == .Mutex || ty.kind == .Guard ||
         ty.kind == .Join || ty.kind == .Scope { return 0 }
@@ -584,6 +584,11 @@ pub fn threadContainsHeap(reg: Registry, ty: Type) -> bool {
 }
 
 // Owned Dir payloads must not be hidden behind an erased or cloneable handle.
+pub fn containsDatagram(reg: Registry, ty: Type) -> bool {
+    var seen: Vec[Type] = []
+    return typeMarkerInside(reg, ty, .Datagram, &seen)
+}
+
 pub fn containsFsDir(reg: Registry, ty: Type) -> bool {
     var seen: Vec[Type] = []
     return typeMarkerInside(reg, ty, .FsDir, &seen)
@@ -637,7 +642,7 @@ fn capabilityInside(reg: Registry, ty: Type, sync: bool, seen: inout Vec[Capabil
     // Id is a leaf independently of its complete phantom child identity.
     return isInteger(ty.kind) || isFloat(ty.kind) || ty.kind == .Bool || ty.kind == .Unit ||
         ty.kind == .Str || ty.kind == .String || ty.kind == .Id || ty.kind == .Args ||
-        ty.kind == .StdError || ty.kind == .Utf8Error || ty.kind == .ProcessExit || ty.kind == .Ordering ||
+        ty.kind == .Datagram || ty.kind == .StdError || ty.kind == .Utf8Error || ty.kind == .ProcessExit || ty.kind == .Ordering ||
         ty.kind == .Unknown
 }
 
@@ -671,7 +676,7 @@ pub fn carriesBorrow(reg: Registry, ty: Type) -> bool {
 // Named cloneability is a monotone fixed point, allowing recursive Vec edges
 // without recursing through a nominal cycle while checking this predicate.
 pub fn cloneable(reg: Registry, ty: Type) -> bool {
-    if ty.kind == .FsDir { return false }
+    if ty.kind == .Datagram || ty.kind == .FsDir { return false }
     if sharedKind(ty.kind) && containsFsDir(reg, ty) { return false }
     if ty.kind == .Heap || ty.kind == .RefMut || ty.kind == .Arena || ty.kind == .Mutex || ty.kind == .Guard ||
         ty.kind == .Join || ty.kind == .Scope { return false }
@@ -718,6 +723,7 @@ pub fn cType(t: Type) -> String {
     if t.kind == .StdError { return support.join2("sh_std_error_", support.decimal(t.decl)) }
     if t.kind == .Utf8Error { return "sh_utf8_error".toString() }
     if t.kind == .ProcessExit { return "sh_process_exit".toString() }
+    if t.kind == .Datagram { return "yv_datagram".toString() }
     if t.kind == .FsDir { return "yv_fs_dir".toString() }
     if t.kind == .Ordering { return "int64_t".toString() }
     if t.kind == .Vec || t.kind == .Args || t.kind == .Slice { return "yv_vec".toString() }
@@ -835,6 +841,7 @@ pub fn describe(reg: Registry, ts: Vec[Token], t: Type) -> String {
     if t.kind == .StdError { return standardErrorName(t.decl).toString() }
     if t.kind == .Utf8Error { return "Utf8Error".toString() }
     if t.kind == .ProcessExit { return "process.Exit".toString() }
+    if t.kind == .Datagram { return "tcp.Datagram".toString() }
     if t.kind == .FsDir { return "fs.Dir".toString() }
     if t.kind == .Ordering { return "Ordering".toString() }
     if t.kind == .Vec { return support.join3("Vec[", describe(reg, ts, element(reg, t)), "]") }
@@ -1084,6 +1091,13 @@ pub fn builtinType(reg: Registry, ts: Vec[Token], token: int) -> Type {
         }
         return primitive(.ProcessExit)
     }
+    if ts[token].text == "tcp" && ts[token + 1].text == "." && ts[token + 2].text == "Datagram" {
+        if let _module = importedFile(reg, ts, token) { return primitive(.Unknown) }
+        if !reg.files[fileOf(reg, token)].importsTcp {
+            lexer.fail(ts, token, "E0010", "module 'tcp' is not imported")
+        }
+        return primitive(.Datagram)
+    }
     if ts[token].text == "fs" && ts[token + 1].text == "." && ts[token + 2].text == "Dir" {
         if let _module = importedFile(reg, ts, token) { return primitive(.Unknown) }
         if !reg.files[fileOf(reg, token)].importsFs {
@@ -1130,6 +1144,10 @@ pub fn builtinType(reg: Registry, ts: Vec[Token], token: int) -> Type {
 
 fn standardSuccess(module: int, name: str) -> Type {
     if module == 8 {
+        if name == "bindDatagram" { return primitive(.Datagram) }
+        if name == "datagramPort" { return primitive(.Int) }
+        if name == "receiveDatagram" { return primitive(.Bool) }
+        if name == "sendDatagram" || name == "closeDatagram" { return primitive(.Unit) }
         if name == "write" || name == "close" || name == "shutdownWrite" { return primitive(.Unit) }
         if name == "listen" || name == "port" || name == "accept" || name == "connect" ||
             name == "listenIp" || name == "connectIp" || name == "readInto" { return primitive(.Int) }
@@ -1921,6 +1939,9 @@ fn resolveNamed(reg: inout Registry, p: Program, ts: Vec[Token], syn: TypeRef, e
     }
     if decl < 0 {
         let builtin = builtinType(reg, ts, syn.name)
+        if builtin.kind == .Datagram && syn.applicationStart >= 0 {
+            lexer.fail(ts, syn.name, "E0001", "tcp.Datagram does not take type arguments")
+        }
         if builtin.kind == .FsDir && syn.applicationStart >= 0 {
             lexer.fail(ts, syn.name, "E0001", "fs.Dir does not take type arguments")
         }

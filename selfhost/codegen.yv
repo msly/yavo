@@ -667,6 +667,7 @@ fn useMap(g: inout Generator, ty: Type) {
 }
 
 fn dropName(reg: Registry, ty: Type) -> String {
+    if ty.kind == .Datagram { return "yv_datagram_drop".toString() }
     if ty.kind == .FsDir { return "yv_fs_dir_drop".toString() }
     if ty.kind == .String { return "yv_string_drop".toString() }
     if ty.kind == .Scope { return "yv_drop_Scope".toString() }
@@ -5284,6 +5285,11 @@ fn standardCallOp(module: int, name: str) -> int {
         if name == "connectIp" { return 52 }
         if name == "shutdownWrite" { return 53 }
         if name == "readInto" { return 54 }
+        if name == "bindDatagram" { return 55 }
+        if name == "datagramPort" { return 56 }
+        if name == "sendDatagram" { return 57 }
+        if name == "receiveDatagram" { return 58 }
+        if name == "closeDatagram" { return 59 }
     }
     if module == 5 && name == "runCapture" { return 30 }
     if module == 5 && name == "runSelfCaptureWithDirs" { return 49 }
@@ -5305,7 +5311,9 @@ fn standardCallValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout 
     if op == 13 { arity = 7 }
     if op == 30 { arity = 9 }
     if op == 49 { arity = 10 }
-    if op == 50 || op == 51 { arity = 2 }
+    if op == 50 || op == 51 || op == 55 { arity = 2 }
+    if op == 57 { arity = 5 }
+    if op == 58 { arity = 6 }
     if op == 52 { arity = 3 }
     if op == 31 { arity = 0 }
     if op == 33 || op == 34 || op == 39 || op == 46 { arity = 2 }
@@ -5327,6 +5335,14 @@ fn standardCallValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout 
     } else if op == 49 || op == 50 {
         resultType = types.processDirsResult(&reg, op == 49)
     } else { resultType = types.standardResult(reg, module, ts[call.token].text) }
+    if g.allocOwner >= 0 && op >= 55 && op <= 59 {
+        let name = support.join2("tcp.", ts[call.token].text)
+        if op == 58 {
+            traceSet(&g, "builtin", name, 1, "may grow the bounded payload and numeric source address", -1)
+        } else {
+            traceSet(&g, "builtin", name, 0, "no Yavo heap allocation; socket resources belong to the OS", -1)
+        }
+    }
     if op == 54 && g.allocOwner >= 0 {
         traceSet(&g, "builtin", "tcp.readInto", 1, "reuses the destination; may grow it up to the requested bound", -1)
     }
@@ -5385,7 +5401,8 @@ fn standardCallValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout 
     while i < arity {
         let argId = p.lists[call.argStart + i]
         let argToken = p.expressions[argId].token
-        if op == 25 || (op == 30 && i >= 5) || (op == 49 && i >= 6) || op == 50 || (op == 54 && i == 1) {
+        if op == 25 || (op == 30 && i >= 5) || (op == 49 && i >= 6) || op == 50 || (op == 54 && i == 1) ||
+            (op == 58 && i >= 1 && i <= 3) || op == 59 {
             if p.expressions[argId].kind != .Ref {
                 lexer.fail(ts, argToken, "E0001", "an inout argument must be written as &place")
             }
@@ -5405,7 +5422,9 @@ fn standardCallValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout 
             if op == 49 {
                 if i <= 7 { outputType = types.unary(&reg, .Vec, types.primitive(.Byte)) } else { outputType = types.primitive(.Bool) }
             }
-            if op == 54 { outputType = types.unary(&reg, .Vec, types.primitive(.Byte)) }
+            if op == 59 { outputType = types.primitive(.Datagram) }
+            if op == 58 && i == 3 { outputType = types.primitive(.Int) }
+            if op == 54 || (op == 58 && i == 1) { outputType = types.unary(&reg, .Vec, types.primitive(.Byte)) }
             if op == 50 {
                 var elem = types.primitive(.Byte)
                 if i == 1 { elem = types.primitive(.FsDir) }
@@ -5430,6 +5449,9 @@ fn standardCallValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout 
             expected = types.primitive(.Int)
             if op == 36 && i == 1 { expected = types.unary(&reg, .Slice, types.primitive(.Byte)) }
         }
+        if op == 56 || ((op == 57 || op == 58) && i == 0) { expected = types.primitive(.Datagram) }
+        if (op == 55 && i == 1) || (op == 57 && (i == 2 || i == 4)) || (op == 58 && i >= 4) { expected = types.primitive(.Int) }
+        if op == 57 && i == 3 { expected = types.unary(&reg, .Slice, types.primitive(.Byte)) }
         if ((op == 51 || op == 52) && i > 0) || op == 53 || op == 54 { expected = types.primitive(.Int) }
         if op == 13 && i == 6 { expected = types.primitive(.Int) }
         if op == 24 || ((op == 22 || op == 23) && i == 1) || ((op == 29 || op == 43) && i > 0) { expected = types.primitive(.Int) }
@@ -5443,12 +5465,12 @@ fn standardCallValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout 
         }
         let arg = emitRead(&g, p, ts, &reg, argId, expected)
         if op == 49 && i < 4 { traceBorrow(&g, p, reg, argId, arg) }
-        if expected.kind == .FsDir {
+        if expected.kind == .FsDir || expected.kind == .Datagram {
             require(reg, ts, argToken, arg.ty, expected)
             traceBorrow(&g, p, reg, argId, arg)
             let pin = format("sh_dir_arg_${g.counter}")
             g.counter += 1
-            emit(&g, format("const yv_fs_dir *${pin} = &(${arg.name});"))
+            emit(&g, format("const ${types.cType(expected)} *${pin} = &(${arg.name});"))
             args.push(pin)
         } else if expected.kind == .Str {
             if !stringLike(arg.ty) { require(reg, ts, argToken, arg.ty, expected) }
@@ -5507,6 +5529,11 @@ fn standardCallValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout 
     if op == 52 { function = "yv_tcp_connect_ip" }
     if op == 53 { function = "yv_tcp_shutdown_write" }
     if op == 54 { function = "yv_tcp_read_into" }
+    if op == 55 { function = "yv_datagram_bind" }
+    if op == 56 { function = "yv_datagram_port" }
+    if op == 57 { function = "yv_datagram_send" }
+    if op == 58 { function = "yv_datagram_receive" }
+    if op == 59 { function = "yv_datagram_close" }
     if op == 38 { function = "yv_input_open" }
     if op == 39 { function = "yv_input_read" }
     if op == 40 { function = "yv_input_close" }
@@ -5733,7 +5760,7 @@ fn binaryValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regist
         }
         if lhs.ty.kind == .Vec || lhs.ty.kind == .Args || lhs.ty.kind == .Slice || lhs.ty.kind == .Result ||
             lhs.ty.kind == .Map || lhs.ty.kind == .Set || lhs.ty.kind == .Heap || lhs.ty.kind == .Deque || lhs.ty.kind == .Tuple || lhs.ty.kind == .Arena ||
-            lhs.ty.kind == .StdError || lhs.ty.kind == .Utf8Error || lhs.ty.kind == .ProcessExit || lhs.ty.kind == .FsDir ||
+            lhs.ty.kind == .StdError || lhs.ty.kind == .Utf8Error || lhs.ty.kind == .ProcessExit || lhs.ty.kind == .FsDir || lhs.ty.kind == .Datagram ||
             (lhs.ty.kind == .Ordering && !equality) ||
             (lhs.ty.kind == .Named && (reg.entries[lhs.ty.decl].kind == .Struct || types.enumPayload(reg, lhs.ty) || !equality)) {
             lexer.fail(ts, e.token, "E0501", "this aggregate does not implement the required comparison")
@@ -6419,6 +6446,7 @@ fn constructValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Reg
     let resolved = types.resolveConstructorIn(&reg, p, ts, constructorSyntax(e), g.env)
     if resolved.kind == .Utf8Error { return utf8ErrorConstruct(&g, p, ts, &reg, e) }
     if resolved.kind == .Channel { return channelConstruct(&g, p, ts, &reg, e, resolved) }
+    if resolved.kind == .Datagram { lexer.fail(ts, typeToken, "E0001", "tcp.Datagram cannot be constructed directly") }
     if resolved.kind == .FsDir { lexer.fail(ts, typeToken, "E0001", "fs.Dir cannot be constructed directly") }
     if resolved.kind != .Named { lexer.fail(ts, e.token, "E0001", "struct construction requires a struct type") }
     let index = resolved.decl
@@ -9613,6 +9641,9 @@ fn savedHeapConstructor(g: inout Generator, p: Program, ts: Vec[Token], reg: ino
         readable(g, ts, index, callback.token)
         // The stored environment is erased from Heap[T], so a later clone
         // or trait-object conversion cannot inspect its captured types.
+        if types.containsDatagram(reg, outer.ty) {
+            lexer.fail(ts, callback.token, "E0001", "a stored comparator cannot capture a value containing tcp.Datagram")
+        }
         if types.containsFsDir(reg, outer.ty) {
             lexer.fail(ts, callback.token, "E0001", "a stored comparator cannot capture a value containing fs.Dir")
         }
