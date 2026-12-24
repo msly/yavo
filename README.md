@@ -17,18 +17,26 @@ This source milestone is not a release and does not widen the 0.6.x compatibilit
 ## Native packages
 
 [Yavo v0.7.0-rc.3](https://github.com/msly/yavo/releases/tag/v0.7.0-rc.3) is a **prerelease**.
-On Linux x64 or Apple Silicon macOS, run this one-liner (no sudo or file written in your current directory):
+On Linux x64 or Apple Silicon macOS with `curl` and `jq`, run the one-line bootstrap (no sudo):
 
 ```sh
+# Default channel: latest published stable release.
 bash -o pipefail -c 'curl -qfsSL --proto "=https" --proto-redir "=https" https://raw.githubusercontent.com/msly/yavo/main/get-yavo.sh | sh'
+# While only release candidates are published, opt into prereleases explicitly.
+bash -o pipefail -c 'curl -qfsSL --proto "=https" --proto-redir "=https" https://raw.githubusercontent.com/msly/yavo/main/get-yavo.sh | sh -s -- --prerelease'
 ```
 
-The [bootstrap script](get-yavo.sh) pins RC3 and verifies the archive before it runs
-the bundled installer. A clean install goes into `~/.yavo`. An official 0.7 or 0.6 RC2 is kept in place; RC3 goes in a sibling directory. Re-running a matching installation is a no-op. Follow the two printed exports to select the new version; your profiles and current shell are unchanged.
-For Windows x64, a manual install, side-by-side upgrades, or rollback, see
-[installation and checksums](docs/native-release.md). Use native release assets, not
-GitHub's source archive. The installer prepares the pinned Zig for `build` and `run`;
-no Python, Git or Rust is required. See the [0.7 compatibility guide](docs/v0.7.0-compatibility.md);
+The [bootstrap script](get-yavo.sh) queries GitHub each time, verifies the
+release and archive checksums, and upgrades a recognized installation at its
+existing prefix (`~/.yavo` by default). The previous compiler and toolchain are
+retained for explicit rollback. Re-running the same version does not download the
+package again. Unknown or modified installations are not overwritten. The default
+channel never silently installs a prerelease; a newer installed version is not
+silently downgraded. No shell profiles are edited.
+For Windows x64, manual installation, channel selection or rollback, see
+[installation and checksums](docs/native-release.md). Use native release assets,
+not GitHub's source archive. The bundled installer prepares the pinned Zig for
+`build` and `run`; no Python, Git or Rust is required. See the [0.7 compatibility guide](docs/v0.7.0-compatibility.md);
 the [RC1](docs/v0.7.0-rc.1-notes.md) and [RC2](docs/v0.7.0-rc.2-notes.md) preparation notes are historical.
 
 ## Build and use
