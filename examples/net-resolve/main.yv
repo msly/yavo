@@ -1,0 +1,23 @@
+use std/{net, os}
+
+fn stop(code: int, message: str) {
+    eprintln(message)
+    os.exit(code)
+}
+
+// Print first-seen system results; never dial them.
+fn main() {
+    let argv = os.args()
+    if argv.len() != 3 { stop(2, "usage: lookup HOST PORT") }
+    let port = argv[2].parseInt() ?? -1
+    let endpoints = net.resolve(argv[1], port) catch e {
+        match e {
+            .InvalidArgument => stop(2, "invalid host or port")
+            .Io(code) => stop(1, format("system resolver error: ${code}"))
+            _ => stop(1, "unexpected transport error")
+        }
+        return
+    }
+    if endpoints.len() == 0 { stop(3, "no usable address") }
+    for ep in endpoints { println("${ep.ip} ${ep.port}") }
+}

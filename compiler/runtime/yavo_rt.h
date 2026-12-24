@@ -4432,7 +4432,7 @@ typedef int yv_tcp_len;
     X(WSAStartup) X(WSACleanup) X(WSAGetLastError) X(WSASocketW) X(ioctlsocket) \
     X(closesocket) X(accept) X(bind) X(listen) X(connect) X(getsockname) \
     X(getsockopt) X(select) X(recv) X(send) X(htonl) X(htons) X(ntohs) \
-    X(InetPtonA) X(setsockopt) X(shutdown) X(InetNtopA) X(sendto) X(recvfrom)
+    X(InetPtonA) X(setsockopt) X(shutdown) X(InetNtopA) X(sendto) X(recvfrom) X(getaddrinfo) X(freeaddrinfo)
 #define YV_TCP_DECLARE(name) static __typeof__(&name) yv_ws_##name;
 YV_TCP_FUNCTIONS(YV_TCP_DECLARE)
 #undef YV_TCP_DECLARE
@@ -4467,6 +4467,7 @@ static yv_condt yv_tcp_idle = CONDITION_VARIABLE_INIT;
 #include <sys/socket.h>
 #include <netinet/in.h>
 #include <arpa/inet.h>
+#include <netdb.h>
 typedef int yv_tcp_fd;
 typedef socklen_t yv_tcp_len;
 #define YV_TCP_BAD (-1)
@@ -4652,6 +4653,110 @@ static int yv_tcp_address(yv_str ip, int64_t port, bool binding,
     if (!binding) {
         const unsigned char zero[16] = {0};
         if (memcmp(dst, zero, family == AF_INET6 ? 16 : 4) == 0) return 1;
+    }
+    return 0;
+}
+
+/* Explicit, synchronous system resolver. Numeric-only network operations above
+ * do not call this. Only the returned endpoints and our scratch are bounded;
+ * the OS controls its own storage, NSS/DNS configuration and blocking time. */
+enum { YV_RESOLVE_LIMIT = 64, YV_RESOLVE_NODES = 4096 };
+static bool yv_resolve_hex(char c) {
+    return (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F');
+}
+/* Reject legacy numeric spellings (including hex/octal components) instead
+ * of letting different OS resolvers interpret them as different addresses. */
+static bool yv_resolve_name(const char *s, size_t len) {
+    if (len && s[len - 1] == '.') --len;
+    if (!len || len > 253 || s[len - 1] == '.') return false;
+    bool legacy = true;
+    for (size_t i = 0; i < len;) {
+        size_t start = i;
+        bool decimal = true;
+        while (i < len && s[i] != '.') {
+            char c = s[i++];
+            if (c >= '0' && c <= '9') continue;
+            decimal = false;
+            if (c != '-' && !(c >= 'a' && c <= 'z') && !(c >= 'A' && c <= 'Z')) return false;
+        }
+        if (i == start || i - start > 63 || s[start] == '-' || s[i - 1] == '-') return false;
+        if (!decimal) {
+            bool hex = i - start > 2 && s[start] == '0' && (s[start + 1] == 'x' || s[start + 1] == 'X');
+            for (size_t j = start + 2; hex && j < i; ++j) hex = yv_resolve_hex(s[j]);
+            if (!hex) legacy = false;
+        }
+        if (i < len) ++i;
+    }
+    return !legacy;
+}
+
+static int yv_resolve_ips(yv_str host, yv_vec *out, int64_t *code, uint32_t line, uint32_t col) {
+    char name[255], answers[YV_RESOLVE_LIMIT][INET6_ADDRSTRLEN];
+    *out = (yv_vec){0};
+    if (!host.len || host.len >= sizeof name || memchr(host.ptr, 0, host.len)) return 1;
+    memcpy(name, host.ptr, host.len); name[host.len] = 0;
+    int rc = yv_tcp_ready();
+    if (rc) { *code = rc; return 2; }
+    int family = strchr(name, ':') ? AF_INET6 : AF_INET;
+    struct in6_addr numeric;
+#ifdef _WIN32
+    int literal = yv_ws_InetPtonA(family, name, &numeric);
+    const int overflow = WSAENOBUFS;
+#else
+    int literal = inet_pton(family, name, &numeric);
+    const int overflow = EAI_OVERFLOW;
+#endif
+    if (literal < 0) { *code = yv_tcp_error(); return 2; }
+    if (!literal && (family == AF_INET6 || !yv_resolve_name(name, host.len))) return 1;
+    struct addrinfo hint = {0}, *list = NULL;
+    hint.ai_family = AF_UNSPEC;
+    hint.ai_socktype = SOCK_STREAM; /* One address per transport, no service-name lookup. */
+    hint.ai_flags = literal ? AI_NUMERICHOST : 0;
+    rc = YV_TCP_CALL(getaddrinfo)(name, NULL, &hint, &list);
+    if (rc == EAI_NONAME
+#ifdef EAI_NODATA
+        || rc == EAI_NODATA
+#endif
+    ) return 0; /* An empty successful list means no usable address. */
+    if (rc) { *code = rc; return 2; }
+    int count = 0, nodes = 0;
+    for (const struct addrinfo *a = list; a; a = a->ai_next) {
+        if (++nodes > YV_RESOLVE_NODES) { rc = overflow; break; }
+        void *bytes;
+        size_t min_len;
+        if (a->ai_family == AF_INET) min_len = sizeof(struct sockaddr_in);
+        else if (a->ai_family == AF_INET6) min_len = sizeof(struct sockaddr_in6);
+        else continue;
+        if (!a->ai_addr || a->ai_addrlen < min_len || a->ai_addr->sa_family != a->ai_family) {
+            rc = EAI_FAIL; break;
+        }
+        if (a->ai_family == AF_INET) bytes = &((struct sockaddr_in *)a->ai_addr)->sin_addr;
+        else {
+            struct sockaddr_in6 *v6 = (struct sockaddr_in6 *)a->ai_addr;
+            if (v6->sin6_scope_id) continue; /* Endpoint cannot carry an interface index. */
+            bytes = &v6->sin6_addr;
+        }
+        char text[INET6_ADDRSTRLEN];
+#ifdef _WIN32
+        const char *ip = yv_ws_InetNtopA(a->ai_family, bytes, text, sizeof text);
+#else
+        const char *ip = inet_ntop(a->ai_family, bytes, text, sizeof text);
+#endif
+        if (!ip) { rc = yv_tcp_error(); if (!rc) rc = EAI_FAIL; break; }
+        int i = 0;
+        while (i < count && strcmp(answers[i], text)) ++i;
+        if (i != count) continue;
+        if (count == YV_RESOLVE_LIMIT) { rc = overflow; break; }
+        memcpy(answers[count++], text, strlen(text) + 1);
+    }
+    if (list) YV_TCP_CALL(freeaddrinfo)(list);
+    if (rc) { *code = rc; return 2; }
+    /* Release the native list before allocating a single Yavo result. No
+     * error or truncation can publish a prefix; Yavo OOM remains fatal. */
+    yv_vec_reserve(out, sizeof(yv_string), count, line, col);
+    for (int i = 0; i < count; ++i) {
+        yv_string *slot = (yv_string *)yv_vec_push_slot(out, sizeof(yv_string), line, col);
+        *slot = yv_string_from((yv_str){answers[i], strlen(answers[i])}, line, col);
     }
     return 0;
 }

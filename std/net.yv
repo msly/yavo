@@ -106,3 +106,17 @@ pub fn receiveFrom(socket: DatagramSocket, dst: inout Vec[byte], limit: int, tim
 pub fn closeDatagram(socket: inout DatagramSocket) -> () ! tcp.Error {
     return tcp.closeDatagram(&socket.handle)
 }
+
+fn takeResolvedIp(value: inout String) -> String { return take(&value) }
+
+// Explicit synchronous OS lookup, never an implicit part of connect or bind.
+// Preserves first occurrence/order. No usable address => empty; bad input =>
+// InvalidArgument; system errors and bounded-list overflow => Io(code).
+pub fn resolve(host: str, port: int) -> Vec[Endpoint] ! tcp.Error {
+    if port < 0 || port > 65535 { return err(.InvalidArgument) }
+    var ips = try tcp.resolveIps(host)
+    var out: Vec[Endpoint] = []
+    out.reserve(ips.len())
+    for ip in &ips { out.push(Endpoint{ip: takeResolvedIp(&ip), port: port}) }
+    return out
+}

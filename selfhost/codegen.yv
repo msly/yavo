@@ -5290,6 +5290,7 @@ fn standardCallOp(module: int, name: str) -> int {
         if name == "sendDatagram" { return 57 }
         if name == "receiveDatagram" { return 58 }
         if name == "closeDatagram" { return 59 }
+        if name == "resolveIps" { return 60 }
     }
     if module == 5 && name == "runCapture" { return 30 }
     if module == 5 && name == "runSelfCaptureWithDirs" { return 49 }
@@ -5342,6 +5343,9 @@ fn standardCallValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout 
         } else {
             traceSet(&g, "builtin", name, 0, "no Yavo heap allocation; socket resources belong to the OS", -1)
         }
+    }
+    if op == 60 && g.allocOwner >= 0 {
+        traceSet(&g, "builtin", "tcp.resolveIps", 1, "system resolver and owned list of numeric addresses may allocate", -1)
     }
     if op == 54 && g.allocOwner >= 0 {
         traceSet(&g, "builtin", "tcp.readInto", 1, "reuses the destination; may grow it up to the requested bound", -1)
@@ -5534,6 +5538,7 @@ fn standardCallValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout 
     if op == 57 { function = "yv_datagram_send" }
     if op == 58 { function = "yv_datagram_receive" }
     if op == 59 { function = "yv_datagram_close" }
+    if op == 60 { function = "yv_resolve_ips" }
     if op == 38 { function = "yv_input_open" }
     if op == 39 { function = "yv_input_read" }
     if op == 40 { function = "yv_input_close" }

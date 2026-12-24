@@ -1184,7 +1184,7 @@ pub fn standardResult(reg: Registry, module: int, name: str) -> Type {
             if known.kind == .Vec && known.elementKind == .Byte { ok = known }
         }
     }
-    if module == 2 && name == "dirPage" {
+    if (module == 2 && name == "dirPage") || (module == 8 && name == "resolveIps") {
         for known in reg.unaries {
             if known.kind == .Vec && known.elementKind == .String { ok = known }
         }
@@ -1312,7 +1312,10 @@ fn collectStandardResults(p: Program, ts: Vec[Token], reg: inout Registry) {
             }
             if ts[receiver].text == "tcp" && p.files[fileOf(reg, expr.token)].importsTcp {
                 let value = standardSuccess(8, name)
-                if name == "read" {
+                if name == "resolveIps" {
+                    let ips = unary(&reg, .Vec, primitive(.String))
+                    let _ips = internResult(&reg, ips, standardError(8))
+                } else if name == "read" {
                     let bytes = unary(&reg, .Vec, primitive(.Byte))
                     let _read = internResult(&reg, bytes, standardError(8))
                 } else if value.kind != .Unknown {

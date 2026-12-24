@@ -1,0 +1,9 @@
+use std/net
+fn change(name: inout String) -> int {
+    name.push("x")
+    return 1
+}
+fn main() {
+    var name = "localhost".toString()
+    let _ = net.resolve(name, change(&name))
+}

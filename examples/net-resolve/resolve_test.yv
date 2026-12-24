@@ -1,0 +1,49 @@
+use std/{net, tcp}
+
+fn mustReject(name: str, port: int) {
+    let _ = net.resolve(name, port) catch e {
+        match e {
+            .InvalidArgument => return
+            _ => panic("wrong error category")
+        }
+        return
+    }
+    panic("invalid input reached the resolver")
+}
+
+fn one(name: str, ip: str, port: int) {
+    let endpoints = net.resolve(name, port) catch _ { panic("numeric resolution failed") }
+    assert(endpoints.len() == 1)
+    assert(endpoints[0].ip == ip && endpoints[0].port == port)
+}
+
+fn main() {
+    one("127.0.0.1", "127.0.0.1", 65535)
+    one("0:0:0:0:0:0:0:1", "::1", 0)
+    mustReject("127.0.0.1", -1)
+    mustReject("::1", 65536)
+    mustReject("", 0)
+    mustReject(" ", 0)
+    mustReject("a/b", 0)
+    mustReject("a..b", 0)
+    mustReject(".bad", 0)
+    mustReject("bad..", 0)
+    mustReject("-bad", 0)
+    mustReject("bad-", 0)
+    mustReject("not_valid", 0)
+    mustReject("😀", 0)
+    mustReject("[::1]", 0)
+    mustReject("fe80::1%lo", 0)
+    mustReject("not::ipv6", 0)
+    mustReject("127.1", 0)
+    mustReject("2130706433", 0)
+    mustReject("0x7F.1", 0)
+    mustReject("0177.0.0.1", 0)
+    var label = String{}
+    for _i in 0..64 { label.push("a") }
+    mustReject(label, 0)
+    let nul: Vec[byte] = [97, 0, 98]
+    let hidden = String.fromUtf8(nul) catch _ { panic("NUL is valid UTF-8") }
+    mustReject(hidden, 0)
+    println("resolve: numeric v4/v6, service port, rejected inputs passed")
+}

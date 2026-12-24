@@ -408,6 +408,7 @@ pub fn datagramPort(socket: DatagramSocket) -> int ! tcp.Error
 pub fn sendTo(socket: DatagramSocket, peer: Endpoint, data: []byte, timeoutMs: int) -> () ! tcp.Error
 pub fn receiveFrom(socket: DatagramSocket, dst: inout Vec[byte], limit: int, timeoutMs: int) -> DatagramRead ! tcp.Error
 pub fn closeDatagram(socket: inout DatagramSocket) -> () ! tcp.Error
+pub fn resolve(host: str, port: int) -> Vec[Endpoint] ! tcp.Error
 ```
 
 ### std/netserve
