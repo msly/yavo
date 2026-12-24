@@ -1,0 +1,9 @@
+use std/tcp
+fn resize(dst: inout Vec[byte]) -> int {
+    dst.push(1)
+    return 10
+}
+fn overlap(token: int, dst: inout Vec[byte]) -> int ! tcp.Error {
+    return tcp.readInto(token, &dst, 64, resize(&dst))
+}
+fn main() {}

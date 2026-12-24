@@ -396,6 +396,7 @@ pub fn port(listener: Listener) -> int ! tcp.Error
 pub fn connect(endpoint: Endpoint, timeoutMs: int) -> Stream ! tcp.Error
 pub fn accept(listener: Listener, timeoutMs: int) -> Stream ! tcp.Error
 pub fn read(stream: Stream, limit: int, timeoutMs: int) -> Vec[byte] ! tcp.Error
+pub fn readInto(stream: Stream, dst: inout Vec[byte], limit: int, timeoutMs: int) -> int ! tcp.Error
 pub fn write(stream: Stream, bytes: []byte, timeoutMs: int) -> () ! tcp.Error
 pub fn shutdownWrite(stream: Stream) -> () ! tcp.Error
 pub fn closeListener(listener: inout Listener) -> () ! tcp.Error

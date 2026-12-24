@@ -4805,24 +4805,38 @@ static int yv_tcp_shutdown_write(int64_t token, int64_t *code, uint32_t line, ui
     return status;
 }
 
-/* Empty successful read means EOF. Errors never transfer a vector. */
-static int yv_tcp_read(int64_t token, int64_t limit, int64_t timeout_ms, yv_vec *out,
-                       int64_t *code, uint32_t line, uint32_t col) {
-    *out = (yv_vec){0};
+/* Receive directly into an exclusively borrowed byte vector. Only a successful
+ * recv publishes length; EOF and every error leave no readable bytes. Delay
+ * any growth until readiness, keep the allocation on all normal returns. */
+static int yv_tcp_read_into(int64_t token, yv_vec *out, int64_t limit, int64_t timeout_ms,
+                            int64_t *count, int64_t *code, uint32_t line, uint32_t col) {
+    out->len = 0;
+    *count = 0;
     if (limit < 1 || limit > 65536 || timeout_ms < 1 || timeout_ms > INT32_MAX) return 1;
     int64_t deadline = yv_monotonic_ms() + timeout_ms;
     yv_tcp_slot *s;
     int status = yv_tcp_pin(token, false, &s);
     if (status) return status;
     while (!(status = yv_tcp_wait(s->fd, s, false, deadline, code))) {
-        if (!out->ptr) *out = yv_vec_with_cap(1, limit, line, col);
+        /* A caller may bring an odd capacity (e.g. bounded file input).
+         * Don't double that past the maximum socket read when growing it. */
+        yv_grow_capped(&out->ptr, &out->cap, 1, limit, 65536, line, col);
         int n = (int)YV_TCP_CALL(recv)(s->fd, out->ptr, (int)limit, 0);
-        if (n >= 0) { out->len = n; break; }
+        if (n >= 0) { *count = out->len = n; break; }
         int e = yv_tcp_error();
         if (!yv_tcp_retry(e)) { *code = e; status = 2; break; }
     }
     yv_tcp_unpin(s);
-    if (!out->len) yv_vec_free(out);
+    return status;
+}
+
+/* Preserve the owned-result API, including a null vector on EOF or error. */
+static int yv_tcp_read(int64_t token, int64_t limit, int64_t timeout_ms, yv_vec *out,
+                       int64_t *code, uint32_t line, uint32_t col) {
+    *out = (yv_vec){0};
+    int64_t count;
+    int status = yv_tcp_read_into(token, out, limit, timeout_ms, &count, code, line, col);
+    if (!count) yv_vec_free(out);
     return status;
 }
 

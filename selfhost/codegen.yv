@@ -5283,6 +5283,7 @@ fn standardCallOp(module: int, name: str) -> int {
         if name == "listenIp" { return 51 }
         if name == "connectIp" { return 52 }
         if name == "shutdownWrite" { return 53 }
+        if name == "readInto" { return 54 }
     }
     if module == 5 && name == "runCapture" { return 30 }
     if module == 5 && name == "runSelfCaptureWithDirs" { return 49 }
@@ -5309,7 +5310,7 @@ fn standardCallValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout 
     if op == 31 { arity = 0 }
     if op == 33 || op == 34 || op == 39 || op == 46 { arity = 2 }
     if op == 35 || op == 36 || op == 47 || op == 48 { arity = 3 }
-    if op == 20 { arity = 4 }
+    if op == 20 || op == 54 { arity = 4 }
     if call.argCount != arity { lexer.fail(ts, call.token, "E0012", "wrong number of function arguments") }
     let dirOp = op >= 45 && op <= 47
     var resultType = types.primitive(.Unknown)
@@ -5326,6 +5327,9 @@ fn standardCallValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout 
     } else if op == 49 || op == 50 {
         resultType = types.processDirsResult(&reg, op == 49)
     } else { resultType = types.standardResult(reg, module, ts[call.token].text) }
+    if op == 54 && g.allocOwner >= 0 {
+        traceSet(&g, "builtin", "tcp.readInto", 1, "reuses the destination; may grow it up to the requested bound", -1)
+    }
     if op == 48 && g.allocOwner >= 0 {
         traceSet(&g, "builtin", "fs.copyNewExecutable", 1, "copies paths into native buffers", -1)
     }
@@ -5381,7 +5385,7 @@ fn standardCallValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout 
     while i < arity {
         let argId = p.lists[call.argStart + i]
         let argToken = p.expressions[argId].token
-        if op == 25 || (op == 30 && i >= 5) || (op == 49 && i >= 6) || op == 50 {
+        if op == 25 || (op == 30 && i >= 5) || (op == 49 && i >= 6) || op == 50 || (op == 54 && i == 1) {
             if p.expressions[argId].kind != .Ref {
                 lexer.fail(ts, argToken, "E0001", "an inout argument must be written as &place")
             }
@@ -5401,6 +5405,7 @@ fn standardCallValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout 
             if op == 49 {
                 if i <= 7 { outputType = types.unary(&reg, .Vec, types.primitive(.Byte)) } else { outputType = types.primitive(.Bool) }
             }
+            if op == 54 { outputType = types.unary(&reg, .Vec, types.primitive(.Byte)) }
             if op == 50 {
                 var elem = types.primitive(.Byte)
                 if i == 1 { elem = types.primitive(.FsDir) }
@@ -5425,7 +5430,7 @@ fn standardCallValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout 
             expected = types.primitive(.Int)
             if op == 36 && i == 1 { expected = types.unary(&reg, .Slice, types.primitive(.Byte)) }
         }
-        if ((op == 51 || op == 52) && i > 0) || op == 53 { expected = types.primitive(.Int) }
+        if ((op == 51 || op == 52) && i > 0) || op == 53 || op == 54 { expected = types.primitive(.Int) }
         if op == 13 && i == 6 { expected = types.primitive(.Int) }
         if op == 24 || ((op == 22 || op == 23) && i == 1) || ((op == 29 || op == 43) && i > 0) { expected = types.primitive(.Int) }
         if (op == 46 || op == 47) && i == 0 { expected = types.primitive(.FsDir) }
@@ -5501,6 +5506,7 @@ fn standardCallValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout 
     if op == 51 { function = "yv_tcp_listen_ip" }
     if op == 52 { function = "yv_tcp_connect_ip" }
     if op == 53 { function = "yv_tcp_shutdown_write" }
+    if op == 54 { function = "yv_tcp_read_into" }
     if op == 38 { function = "yv_input_open" }
     if op == 39 { function = "yv_input_read" }
     if op == 40 { function = "yv_input_close" }

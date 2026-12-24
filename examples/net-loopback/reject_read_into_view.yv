@@ -1,0 +1,7 @@
+use std/{net, tcp}
+fn useBoth(s: Stream, dst: inout Vec[byte]) -> byte ! tcp.Error {
+    let v = dst[0..1]
+    let _ = try net.readInto(s, &dst, 64, 200)
+    return v[0]
+}
+fn main() {}

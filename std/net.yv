@@ -48,6 +48,13 @@ pub fn read(stream: Stream, limit: int, timeoutMs: int) -> Vec[byte] ! tcp.Error
     return tcp.read(stream.token, limit, timeoutMs)
 }
 
+// Replace dst, retaining its allocation. Zero means EOF, not a short read.
+// On error dst is empty. Only received bytes are visible; reserve(limit)
+// once to avoid further buffer growth. Arguments have the same bounds as read.
+pub fn readInto(stream: Stream, dst: inout Vec[byte], limit: int, timeoutMs: int) -> int ! tcp.Error {
+    return tcp.readInto(stream.token, &dst, limit, timeoutMs)
+}
+
 // All bytes on success; on failure a prefix may already have reached the peer.
 pub fn write(stream: Stream, bytes: []byte, timeoutMs: int) -> () ! tcp.Error {
     return tcp.write(stream.token, bytes, timeoutMs)

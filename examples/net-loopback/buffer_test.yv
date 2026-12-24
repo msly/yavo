@@ -1,0 +1,130 @@
+use std/{net, tcp}
+
+fn mark(e: tcp.Error) -> int {
+    match e {
+        .InvalidArgument => return 1
+        .Io(_) => return 2
+        .Timeout => return 3
+        .Closed => return 4
+    }
+    return 0
+}
+
+// Prior bytes must never be mistaken for a successful new read.
+fn failed(s: Stream, dst: inout Vec[byte], wanted: int, ms: int, expected: int) {
+    dst.push(73)
+    let _ = net.readInto(s, &dst, wanted, ms) catch e {
+        assert(mark(e) == expected && dst.len() == 0)
+        return
+    }
+    panic("readInto unexpectedly succeeded")
+}
+
+fn boundsAndEof() -> () ! tcp.Error {
+    let l = try net.bind(Endpoint{ip: "127.0.0.1".toString(), port: 0})
+    let c = try net.connect(Endpoint{ip: "127.0.0.1".toString(), port: try net.port(l)}, 2000)
+    var s = try net.accept(l, 2000)
+    var dst: Vec[byte] = [91, 92]
+    dst.reserve(64)
+    failed(s, &dst, 64, 4, 3)
+    let one: Vec[byte] = [255]
+    try net.write(c, one, 2000)
+    // Peer has not sent FIN. Return the available single byte immediately.
+    assert(try net.readInto(s, &dst, 64, 2000) == 1)
+    let view = dst[0..1]
+    assert(view[0] == 255 && dst.len() == 1)
+    // Last use of the borrowed view was above; dst is exclusive again.
+    try net.shutdownWrite(c)
+    assert(try net.readInto(s, &dst, 64, 2000) == 0 && dst.len() == 0)
+    assert(try net.readInto(s, &dst, 64, 2000) == 0)
+    try net.write(s, one, 2000)
+    let reply = try net.read(c, 1, 2000)
+    assert(reply.len() == 1 && reply[0] == 255)
+    try net.closeStream(&s)
+    failed(s, &dst, 65537, 10, 1)
+    failed(s, &dst, 0, 10, 1)
+    failed(s, &dst, 1, 2147483648, 1)
+    failed(s, &dst, 1, 10, 4)
+}
+
+fn valueAt(i: int, reverse: bool) -> byte {
+    if reverse {
+        if i % 4 == 0 { return 255 }
+        if i % 4 == 1 { return 33 }
+        if i % 4 == 2 { return 0 }
+        return 128
+    }
+    if i % 4 == 0 { return 0 }
+    if i % 4 == 1 { return 128 }
+    if i % 4 == 2 { return 231 }
+    return 44
+}
+
+fn transmit(s: &Stream, reverse: bool) -> int {
+    var block: Vec[byte] = []
+    block.reserve(4096)
+    for i in 0..4096 { block.push(valueAt(i, reverse)) }
+    for i in 0..16 { net.write(*s, block, 3000) catch _ { return 1 } }
+    net.shutdownWrite(*s) catch _ { return 2 }
+    return 0
+}
+
+fn receive(s: &Stream, reverse: bool) -> int {
+    var dst: Vec[byte] = []
+    dst.reserve(251)
+    var at = 0
+    loop {
+        let n = net.readInto(*s, &dst, 251, 3000) catch _ { return 1 }
+        assert(n == dst.len() && n <= 251)
+        if n == 0 { break }
+        for b in dst {
+            assert(b == valueAt(at, reverse))
+            at += 1
+        }
+    }
+    assert(at == 65536)
+    return at
+}
+
+// One reader and one writer borrow each stream; only each reader owns its
+// destination. No concurrent close, multi-writer framing or new scheduler.
+fn duplex(ip: str) -> () ! tcp.Error {
+    let l = try net.bind(Endpoint{ip: ip.toString(), port: 0})
+    let a = try net.connect(Endpoint{ip: ip.toString(), port: try net.port(l)}, 3000)
+    let b = try net.accept(l, 3000)
+    scope {
+        let ar = spawn receive(&a, true)
+        let br = spawn receive(&b, false)
+        let aw = spawn transmit(&a, false)
+        let bw = spawn transmit(&b, true)
+        assert(aw.join() == 0)
+        assert(bw.join() == 0)
+        assert(ar.join() == 65536)
+        assert(br.join() == 65536)
+    }
+}
+
+fn early() -> () ! tcp.Error {
+    let l = try net.bind(Endpoint{ip: "127.0.0.1".toString(), port: 0})
+    let a = try net.connect(Endpoint{ip: "127.0.0.1".toString(), port: try net.port(l)}, 2000)
+    let b = try net.accept(l, 2000)
+    var dst: Vec[byte] = [9]
+    let _ = try net.readInto(b, &dst, 0, 10)
+    panic("invalid limit accepted")
+}
+
+fn unwind() {
+    early() catch e {
+        assert(mark(e) == 1)
+        return
+    }
+    panic("expected propagated error")
+}
+
+fn main() {
+    boundsAndEof() catch e { panic("boundaries: ${mark(e)}") }
+    duplex("127.0.0.1") catch e { panic("IPv4: ${mark(e)}") }
+    duplex("::1") catch e { panic("IPv6: ${mark(e)}") }
+    for i in 0..300 { unwind() }
+    println("buffer: IPv4/IPv6 65536 exact bytes per direction; short read, EOF, timeout, precedence, 300 drops")
+}

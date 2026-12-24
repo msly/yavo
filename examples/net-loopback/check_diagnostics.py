@@ -13,6 +13,8 @@ CASES = {
     "reject_moved.yv": ("E0402", 5, 22),
     "reject_borrow.yv": ("E0102", 4, 29),
     "reject_thread_close.yv": ("E0102", 6, 33),
+    "reject_read_into_view.yv": ("E0102", 4, 33),
+    "reject_read_into_alias.yv": ("E0102", 7, 49),
 }
 
 
