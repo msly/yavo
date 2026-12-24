@@ -1,0 +1,36 @@
+use std/{args, io, net, netserve, os, sync, tcp}
+use pair
+
+fn run() -> int {
+    let argv = os.args()
+    let usage = "usage: pair-sum WORKERS WAITING REQUEST_MS STOP_AFTER\n"
+    if args.isHelp(argv) { return args.writeHelp(usage) }
+    if argv.len() != 5 { return args.badUsage(usage) }
+    let workers = argv[1].parseInt() ?? 0
+    let waiting = argv[2].parseInt() ?? 0
+    let ms = argv[3].parseInt() ?? 0
+    let after = argv[4].parseInt() ?? 0
+    if ms < 1 || ms > 60000 || after < 1 { return args.badUsage(usage) }
+    let server = netserve.create(workers, waiting) catch _ { return args.badUsage(usage) }
+    let listener = net.bind(Endpoint{ip: "127.0.0.1".toString(), port: 0}) catch _ { return 1 }
+    let port = net.port(listener) catch _ { return 1 }
+    io.writeAll(format("port=${port}\n")) catch _ { return 1 }
+    let totals = Arc(Mutex(Totals{}))
+    let handler = PairSum{totals: totals.clone(), requestMs: ms, stopAfter: after}
+    netserve.serve(server, listener, handler, 25) catch e {
+        match e {
+            .Io(code) => eprintln("accept io ${code}")
+            _ => eprintln("serve failed")
+        }
+        return 1
+    }
+    with g = totals.lock() {
+        println("finished=${g.finished} ok=${g.ok} short=${g.short} timeout=${g.timedOut} io=${g.ioError} high=${g.high} active=${g.active}")
+    }
+    return 0
+}
+
+fn main() {
+    let status = run()
+    if status != 0 { os.exit(status) }
+}

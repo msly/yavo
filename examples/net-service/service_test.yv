@@ -1,0 +1,82 @@
+use std/{net, netserve, sync, tcp}
+
+struct Gate: StreamHandler {
+    entered: Channel[int]
+    resume: Channel[int]
+    fn handle(self, stream: Stream) -> ServeAction {
+        self.entered.send(1) catch _ { return .Stop }
+        let _ = self.resume.recv()
+        return .Continue
+    }
+}
+
+fn number(e: tcp.Error) -> int {
+    match e {
+        .InvalidArgument => return 1
+        .Closed => return 2
+        .Timeout => return 3
+        .Io(_) => return 4
+    }
+    return -1
+}
+
+fn run(s: &Server, l: &Listener, h: &Gate) -> int {
+    netserve.serve[Gate](*s, *l, *h, 10) catch e { return number(e) }
+    return 0
+}
+
+fn badPoll(s: Server, l: Listener, h: Gate) -> bool {
+    netserve.serve(s, l, h, 0) catch e { return number(e) == 1 }
+    return false
+}
+
+fn invalid(w: int, q: int) {
+    let _ = netserve.create(w, q) catch e { assert(number(e) == 1)
+        return
+    }
+    panic("invalid bounds accepted")
+}
+
+fn test() -> () ! tcp.Error {
+    invalid(0, 1)
+    invalid(33, 1)
+    invalid(1, 0)
+    invalid(1, 129)
+    let _ = try netserve.create(32, 128)
+    let h = Gate{entered: Channel[int]{cap: 1}, resume: Channel[int]{cap: 1}}
+    let s = try netserve.create(1, 1)
+    var l = try net.bind(Endpoint{ip: "127.0.0.1".toString(), port: 0})
+    let port = try net.port(l)
+    assert(badPoll(s, l, h))
+    scope {
+        let task = spawn run(&s, &l, &h)
+        let client = net.connect(Endpoint{ip: "127.0.0.1".toString(), port: port}, 3000) catch e {
+            netserve.stop(s)
+            return err(e)
+        }
+        assert((h.entered.recv() ?? -1) == 1)
+        // A second serve cannot multiply this Server's limits.
+        assert(run(&s, &l, &h) == 1)
+        netserve.stop(s)
+        netserve.stop(s)
+        h.resume.send(1) catch _ { panic("resume unexpectedly closed") }
+        assert(task.join() == 0)
+        assert((try net.read(client, 1, 3000)).len() == 0)
+    }
+    assert((try net.port(l)) == port)
+    assert(run(&s, &l, &h) == 1)
+    // Stop before first run: no admission; no second start.
+    let stopped = try netserve.create(2, 2)
+    netserve.stop(stopped)
+    assert(run(&stopped, &l, &h) == 0)
+    assert(run(&stopped, &l, &h) == 1)
+    // Failure after starting the workers still closes the queue before join.
+    let broken = try netserve.create(2, 2)
+    try net.closeListener(&l)
+    assert(run(&broken, &l, &h) == 2)
+    netserve.stop(broken)
+}
+fn main() {
+    test() catch _ { panic("loopback service setup failed") }
+    println("bounded lifecycle ok")
+}

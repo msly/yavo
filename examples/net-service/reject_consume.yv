@@ -1,0 +1,9 @@
+use std/{net, netserve}
+fn takeStream(s: sink Stream) -> Stream { return s }
+struct Bad: StreamHandler {
+    fn handle(self, stream: Stream) -> ServeAction {
+        let stolen = takeStream(stream)
+        return .Continue
+    }
+}
+fn main() {}

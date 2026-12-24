@@ -1,0 +1,77 @@
+use std/{net, sync, tcp}
+
+// One invocation per admitted connection. The stream is borrowed for this
+// invocation; the worker drops its owner afterwards, even on an early return.
+pub enum ServeAction { Continue, Stop }
+pub interface StreamHandler {
+    fn handle(self, stream: Stream) -> ServeAction
+}
+
+struct Flags { started: bool = false, stopping: bool = false }
+
+pub struct Server {
+    private pending: Channel[Stream]
+    private flags: Mutex[Flags]
+    private workers: int
+}
+
+// Counts are per server, not reservations in the OS or the process TCP table.
+pub fn create(workers: int, waiting: int) -> Server ! tcp.Error {
+    if workers < 1 || workers > 32 || waiting < 1 || waiting > 128 {
+        return err(.InvalidArgument)
+    }
+    return Server{pending: Channel[Stream]{cap: waiting}, flags: Mutex(Flags{}), workers: workers}
+}
+
+// Idempotent. A blocked send is woken; its unqueued stream is dropped. Workers
+// drain already queued streams. No thread or active handler is killed.
+pub fn stop(server: Server) {
+    with g = server.flags.lock() { g.stopping = true }
+    server.pending.close()
+}
+
+fn stopping(server: Server) -> bool {
+    with g = server.flags.lock() { return g.stopping }
+    return true
+}
+
+fn work[H: StreamHandler](server: &Server, handler: &H) {
+    while let stream = (*server).pending.recv() {
+        match (*handler).handle(stream) {
+            .Continue => {}
+            .Stop => stop(*server)
+        }
+    }
+}
+
+fn acceptLoop(server: Server, listener: Listener, pollMs: int) -> () ! tcp.Error {
+    while !stopping(server) {
+        let stream = net.accept(listener, pollMs) catch e {
+            match e {
+                .Timeout => continue
+                _ => return err(e)
+            }
+        }
+        server.pending.send(stream) catch _ { break }
+    }
+}
+
+// Single use. Share a Sync handler by scoped reference; no per-client thread,
+// callback box, or network I/O under the control mutex. The listener belongs to
+// the caller. A positive poll bounds idle accept wakeups, NOT the handler time.
+pub fn serve[H: StreamHandler](server: Server, listener: Listener, handler: H, pollMs: int) -> () ! tcp.Error {
+    if pollMs < 1 || pollMs > 1000 { return err(.InvalidArgument) }
+    with g = server.flags.lock() {
+        if g.started { return err(.InvalidArgument) }
+        g.started = true
+        if g.stopping { return }
+    }
+    scope {
+        for i in 0..server.workers { spawn work(&server, &handler) }
+        acceptLoop(server, listener, pollMs) catch e {
+            stop(server)
+            return err(e)
+        }
+        stop(server)
+    }
+}

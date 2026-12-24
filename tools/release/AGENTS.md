@@ -403,6 +403,17 @@ pub fn closeListener(listener: inout Listener) -> () ! tcp.Error
 pub fn closeStream(stream: inout Stream) -> () ! tcp.Error
 ```
 
+### std/netserve
+
+```text
+pub enum ServeAction { Continue, Stop }
+pub interface StreamHandler { fn handle(self, stream: Stream) -> ServeAction }
+pub struct Server { … }
+pub fn create(workers: int, waiting: int) -> Server ! tcp.Error
+pub fn stop(server: Server)
+pub fn serve[H: StreamHandler](server: Server, listener: Listener, handler: H, pollMs: int) -> () ! tcp.Error
+```
+
 ### std/path
 
 ```text
