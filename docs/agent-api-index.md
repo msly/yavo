@@ -3,7 +3,7 @@
 先读 [agent-start.md](agent-start.md)。**查本版标准库的公开类型与函数**，看 [随包指南的 Embedded std API](../tools/release/AGENTS.md#embedded-std-api)。解压原生包后直接在根目录 `AGENTS.md` 搜索 `### std/模块名`，不需要联网或运行 `yavo doc`。以匹配编译器的版本为准，不要用开发版索引推断旧版可用性。
 
 - [流式输入](input-stream.md) 用 [std/input](../tools/release/AGENTS.md#stdinput) 的工厂，回环请求用 [std/http](../tools/release/AGENTS.md#stdhttp) 的类型化连接；不要从历史实验复制内部句柄写法。表单转义示例见随包指南第 6 节。
-- 新程序的 TCP 流使用 [std/net](../examples/net-loopback/README.md)：显式数字地址、拥有型监听器与流、半关闭、可复用的有界字节读取（`readInto`）。它复用已有 std/tcp 的底层实现；旧回环/整数令牌入口保持兼容，不是第二套推荐的高级 API。
+- 新程序的 TCP 流使用 [std/net](../examples/net-loopback/README.md)：显式数字地址、拥有型监听器与流、半关闭、连接两端的数字地址查询（`localEndpoint`、`peerEndpoint`）、可复用的有界字节读取（`readInto`）。它复用已有 std/tcp 的底层实现；旧回环/整数令牌入口保持兼容，不是第二套推荐的高级 API。
 - [显式域名解析](../examples/net-resolve/README.md)：`net.resolve(host, port)` 同步返回去重的数字端点；不连接，不承诺超时或取消。
 - [UDP 数据报](../examples/net-datagram/README.md)：沿用同一 Endpoint 与错误类型，显式绑定数字地址；区分空报文、整包丢弃的截断和接收超时。
 - [有界阻塞服务](../examples/net-service/README.md)：普通 `std/netserve` 复用作用域线程和有界 Channel；支持背压、排空、协作停止，不提供事件循环或强制取消。

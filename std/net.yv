@@ -43,6 +43,22 @@ pub fn accept(listener: Listener, timeoutMs: int) -> Stream ! tcp.Error {
     return Stream{token: active}
 }
 
+// Borrow the live connected stream and return owned numeric address text.
+fn streamEndpoint(stream: Stream, other: bool) -> Endpoint ! tcp.Error {
+    var ip = String{}
+    var port = 0
+    try tcp.streamEndpoint(stream.token, other, &ip, &port)
+    return Endpoint{ip: ip, port: port}
+}
+
+pub fn localEndpoint(stream: Stream) -> Endpoint ! tcp.Error {
+    return streamEndpoint(stream, false)
+}
+
+pub fn peerEndpoint(stream: Stream) -> Endpoint ! tcp.Error {
+    return streamEndpoint(stream, true)
+}
+
 // A successful empty chunk means EOF. A short non-empty chunk is not EOF.
 pub fn read(stream: Stream, limit: int, timeoutMs: int) -> Vec[byte] ! tcp.Error {
     return tcp.read(stream.token, limit, timeoutMs)

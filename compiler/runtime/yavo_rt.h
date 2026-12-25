@@ -4430,7 +4430,7 @@ typedef int yv_tcp_len;
 /* The ordinary driver need not link Winsock for unrelated applications. */
 #define YV_TCP_FUNCTIONS(X) \
     X(WSAStartup) X(WSACleanup) X(WSAGetLastError) X(WSASocketW) X(ioctlsocket) \
-    X(closesocket) X(accept) X(bind) X(listen) X(connect) X(getsockname) \
+    X(closesocket) X(accept) X(bind) X(listen) X(connect) X(getsockname) X(getpeername) \
     X(getsockopt) X(select) X(recv) X(send) X(htonl) X(htons) X(ntohs) \
     X(InetPtonA) X(setsockopt) X(shutdown) X(InetNtopA) X(sendto) X(recvfrom) X(getaddrinfo) X(freeaddrinfo)
 #define YV_TCP_DECLARE(name) static __typeof__(&name) yv_ws_##name;
@@ -4654,6 +4654,45 @@ static int yv_tcp_address(yv_str ip, int64_t port, bool binding,
         const unsigned char zero[16] = {0};
         if (memcmp(dst, zero, family == AF_INET6 ? 16 : 4) == 0) return 1;
     }
+    return 0;
+}
+
+/* Snapshot numeric local/peer address on a pinned TCP stream. No DNS or new
+ * socket; outputs change only after the native operation and formatting pass.
+ * Scoped IPv6 addresses cannot be represented by Endpoint. */
+static int yv_tcp_stream_endpoint(int64_t token, bool peer, yv_string *ip, int64_t *port,
+                                  int64_t *code, uint32_t line, uint32_t col) {
+    yv_tcp_slot *s;
+    int status = yv_tcp_pin(token, YV_STREAM, &s);
+    if (status) return status;
+    struct sockaddr_storage address = {0};
+    yv_tcp_len n = sizeof address;
+    int rc = peer ? YV_TCP_CALL(getpeername)(s->fd, (struct sockaddr *)&address, &n)
+                  : YV_TCP_CALL(getsockname)(s->fd, (struct sockaddr *)&address, &n);
+    int e = rc ? yv_tcp_error() : 0;
+    yv_tcp_unpin(s);
+    if (rc) { *code = e; return 2; }
+    if (n > (yv_tcp_len)sizeof address) return 1;
+    const void *bytes;
+    uint16_t number;
+    if (address.ss_family == AF_INET && n >= (yv_tcp_len)sizeof(struct sockaddr_in)) {
+        const struct sockaddr_in *a = (const struct sockaddr_in *)&address;
+        bytes = &a->sin_addr; number = a->sin_port;
+    } else if (address.ss_family == AF_INET6 && n >= (yv_tcp_len)sizeof(struct sockaddr_in6)) {
+        const struct sockaddr_in6 *a = (const struct sockaddr_in6 *)&address;
+        if (a->sin6_scope_id) return 1;
+        bytes = &a->sin6_addr; number = a->sin6_port;
+    } else return 1;
+    char text[INET6_ADDRSTRLEN];
+#ifdef _WIN32
+    const char *rendered = yv_ws_InetNtopA(address.ss_family, (void *)bytes, text, sizeof text);
+#else
+    const char *rendered = inet_ntop(address.ss_family, bytes, text, sizeof text);
+#endif
+    if (!rendered) { *code = yv_tcp_error(); return 2; }
+    ip->len = 0;
+    yv_string_push(ip, (yv_str){text, (int64_t)strlen(text)}, line, col);
+    *port = YV_TCP_CALL(ntohs)(number);
     return 0;
 }
 

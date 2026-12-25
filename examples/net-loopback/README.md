@@ -69,3 +69,26 @@ The scoped realloc counters exclude setup and optional reservation. The
 short-write control caps individual sends; the stalled-peer test separately
 uses real kernel buffer limits. It compares bytes accepted by send with bytes
 actually received after half-close, not an assumed TCP segmentation.
+
+## Connected stream endpoints
+
+`net.localEndpoint(stream)` and `net.peerEndpoint(stream)` borrow an open
+stream and return an independent `Endpoint` with numeric address text and the
+actual port in host order. They read the OS socket, not the requested destination
+or a cached listener address. No DNS or new socket is opened; the owned text may
+allocate. IPv6 scope identifiers are not representable and therefore rejected
+as `.InvalidArgument`; an OS query/formatting error is `.Io(code)`; an explicitly
+closed owner yields `.Closed`. Write-half shutdown does not close the stream.
+The snapshots can outlive the stream and do not confer connection ownership.
+
+`endpoint_test.yv` compares both ends of real IPv4/IPv6 loopback connections,
+including a half-close, reply, explicit close and saved endpoint after close.
+The Linux test-only runtime witness checks wrong-kind and stale tokens,
+injects malformed/native errors, and measures reused output storage and final
+FD/live-block counts. No remote contact:
+
+```sh
+(cd examples/net-loopback && "$YAVO" test --json endpoint_test.yv)
+cc -std=c17 -O2 -fno-strict-aliasing -DYV_ALLOC_CHECK -pthread   examples/net-loopback/audit_endpoint.c -Wl,--wrap=getpeername,--wrap=realloc   -lm -o "$OUT/net-endpoint-audit"
+(ulimit -n 24; "$OUT/net-endpoint-audit")
+```

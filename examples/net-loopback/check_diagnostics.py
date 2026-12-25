@@ -15,6 +15,9 @@ CASES = {
     "reject_thread_close.yv": ("E0102", 6, 33),
     "reject_read_into_view.yv": ("E0102", 4, 33),
     "reject_read_into_alias.yv": ("E0102", 7, 49),
+    "reject_endpoint_moved.yv": ("E0402", 5, 31),
+    "reject_endpoint_borrow.yv": ("E0102", 4, 29),
+    "reject_endpoint_listener.yv": ("E0001", 2, 49),
 }
 
 

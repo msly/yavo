@@ -1,0 +1,60 @@
+use std/{net, tcp}
+
+fn closed(stream: Stream) {
+    let _ = net.localEndpoint(stream) catch e {
+        match e {
+            .Closed => {}
+            _ => panic("expected Closed on local")
+        }
+        let _ = net.peerEndpoint(stream) catch other {
+            match other {
+                .Closed => return
+                _ => panic("expected Closed on peer")
+            }
+        }
+        panic("closed peer query succeeded")
+    }
+    panic("closed local query succeeded")
+}
+
+fn endpoint(ip: str, port: int) -> Endpoint {
+    return Endpoint{ip: ip.toString(), port: port}
+}
+
+fn inspect(ip: str) -> () ! tcp.Error {
+    let listener = try net.bind(endpoint(ip, 0))
+    let serverPort = try net.port(listener)
+    var client = try net.connect(endpoint(ip, serverPort), 2000)
+    var accepted = try net.accept(listener, 2000)
+    let local = try net.localEndpoint(client)
+    let remote = try net.peerEndpoint(client)
+    let bound = try net.localEndpoint(accepted)
+    let peer = try net.peerEndpoint(accepted)
+    assert(local.ip == ip && remote.ip == ip && bound.ip == ip && peer.ip == ip)
+    assert(local.port > 0 && local.port <= 65535)
+    assert(remote.port == serverPort && bound.port == serverPort && peer.port == local.port)
+    try net.shutdownWrite(client)
+    let after = try net.localEndpoint(client)
+    assert(after.ip == local.ip && after.port == local.port)
+    let eof = try net.read(accepted, 1, 1000)
+    assert(eof.len() == 0)
+    let still = try net.peerEndpoint(accepted)
+    assert(still.ip == local.ip && still.port == local.port)
+    let reply: Vec[byte] = [42]
+    try net.write(accepted, reply, 1000)
+    let data = try net.read(client, 1, 1000)
+    assert(data.len() == 1 && data[0] == 42)
+    try net.closeStream(&client)
+    closed(client)
+    try net.closeStream(&accepted)
+    closed(accepted)
+    assert(local.ip == ip && local.port == peer.port)
+}
+
+fn main() {
+    for i in 0..144 {
+        inspect("127.0.0.1") catch _ { panic("IPv4 endpoint query") }
+        inspect("::1") catch _ { panic("IPv6 endpoint query") }
+    }
+    println("endpoints: 288 paired snapshots, half-close and closed owners")
+}

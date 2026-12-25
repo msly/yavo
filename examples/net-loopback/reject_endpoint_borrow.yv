@@ -1,0 +1,7 @@
+use std/net
+fn bad(s: inout Stream) {
+    let view: &Stream = &s
+    let _ = net.closeStream(&s)
+    let _ = net.peerEndpoint(*view)
+}
+fn main() {}

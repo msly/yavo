@@ -1148,7 +1148,7 @@ fn standardSuccess(module: int, name: str) -> Type {
         if name == "datagramPort" { return primitive(.Int) }
         if name == "receiveDatagram" { return primitive(.Bool) }
         if name == "sendDatagram" || name == "closeDatagram" { return primitive(.Unit) }
-        if name == "write" || name == "close" || name == "shutdownWrite" { return primitive(.Unit) }
+        if name == "write" || name == "close" || name == "shutdownWrite" || name == "streamEndpoint" { return primitive(.Unit) }
         if name == "listen" || name == "port" || name == "accept" || name == "connect" ||
             name == "listenIp" || name == "connectIp" || name == "readInto" { return primitive(.Int) }
     }
