@@ -6,7 +6,7 @@
 - 新程序的 TCP 流使用 [std/net](../examples/net-loopback/README.md)：显式数字地址、拥有型监听器与流、半关闭、连接两端的数字地址查询（`localEndpoint`、`peerEndpoint`）、可复用的有界字节读取（`readInto`）。它复用已有 std/tcp 的底层实现；旧回环/整数令牌入口保持兼容，不是第二套推荐的高级 API。
 - [显式域名解析](../examples/net-resolve/README.md)：`net.resolve(host, port)` 同步返回去重的数字端点；不连接，不承诺超时或取消。
 - [UDP 数据报](../examples/net-datagram/README.md)：沿用同一 Endpoint 与错误类型，显式绑定数字地址；区分空报文、整包丢弃的截断和接收超时。
-- [有界阻塞服务](../examples/net-service/README.md)：普通 `std/netserve` 复用作用域线程和有界 Channel；支持背压、排空、协作停止，不提供事件循环或强制取消。
+- [有界阻塞服务](../examples/net-service/README.md)：普通 `std/netserve` 复用作用域线程和有界 Channel；支持背压、排空、协作停止；可显式选择满队列拒绝与出队过期丢弃（`createRejecting`），不提供硬队列期限、事件循环或强制取消。
 - CSV 读取默认不解释表头。要校验当前已完成记录的列名，请调用 [`csv.validateHeader`](../tools/release/AGENTS.md#stdcsv)；见 [CSV 转 NDJSON](../examples/csv-to-ndjson/README.md#reuse-without-this-cli) 和 [双列分组](../examples/csv-group-count/README.md)。
 - [单次字面切分](../examples/strings-native-tests/README.md)：strings.splitOnce 返回两侧的输入借用视图，区分未匹配和空后缀。
 - 可恢复 UTF-8 转换是编译器内建，不在普通库签名清单；见[速查卡](cheatsheet.md)与[有界输入成本](input-stream.md#文本块的缓冲区)。

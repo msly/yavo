@@ -1,0 +1,58 @@
+use std/{net, netserve, sync, tcp, os, io}
+
+struct Handler: StreamHandler {
+    fn handle(self, stream: Stream) -> ServeAction {
+        let ack: Vec[byte] = [65]
+        net.write(stream, ack, 1000) catch _ { return .Continue }
+        let command = net.read(stream, 1, 5000) catch _ { return .Continue }
+        if command.len() != 0 && command[0] == 83 { return .Stop }
+        return .Continue
+    }
+}
+
+fn makeServer(mode: str) -> Server ! tcp.Error {
+    if mode == "legacy" { return netserve.create(2, 4) }
+    return netserve.createRejecting(2, 4, 300)
+}
+
+fn invalid(ms: int) {
+    let _ = netserve.createRejecting(2, 4, ms) catch e {
+        match e { .InvalidArgument => return, _ => panic("wrong error") }
+    }
+    panic("invalid deadline")
+}
+
+fn invalidCapacity(workers: int, waiting: int) {
+    let _ = netserve.createRejecting(workers, waiting, 300) catch e {
+        match e { .InvalidArgument => return, _ => panic("wrong capacity error") }
+    }
+    panic("invalid capacity")
+}
+
+fn run() -> int {
+    invalidCapacity(0, 4)
+    invalidCapacity(33, 4)
+    invalidCapacity(2, 0)
+    invalidCapacity(2, 129)
+    invalid(0)
+    invalid(-1)
+    invalid(2147483648)
+    let args = os.args()
+    if args.len() != 2 { return 2 }
+    let server = makeServer(args[1]) catch _ { return 2 }
+    let listener = net.bind(Endpoint{ip: "127.0.0.1".toString(), port: 0}) catch _ { return 2 }
+    let port = net.port(listener) catch _ { return 2 }
+    io.writeAll(format("port=${port}\n")) catch _ { return 2 }
+    let handler = Handler{}
+    netserve.serve(server, listener, handler, 25) catch e {
+        match e { .Io(code) => eprintln("accept io ${code}"), _ => eprintln("serve error") }
+        return 1
+    }
+    println("stopped")
+    return 0
+}
+
+fn main() {
+    let rc = run()
+    if rc != 0 { os.exit(rc) }
+}

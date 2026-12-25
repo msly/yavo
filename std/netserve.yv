@@ -7,20 +7,55 @@ pub interface StreamHandler {
     fn handle(self, stream: Stream) -> ServeAction
 }
 
-struct Flags { started: bool = false, stopping: bool = false }
+struct Flags { started: bool = false, stopping: bool = false, reserved: int = 0 }
+struct Pending { stream: Stream, acceptedAt: int }
 
 pub struct Server {
-    private pending: Channel[Stream]
+    private pending: Channel[Pending]
     private flags: Mutex[Flags]
     private workers: int
+    private capacity: int
+    private maxDispatchMs: int
 }
 
 // Counts are per server, not reservations in the OS or the process TCP table.
-pub fn create(workers: int, waiting: int) -> Server ! tcp.Error {
+fn createServer(workers: int, waiting: int, maxDispatchMs: int) -> Server ! tcp.Error {
     if workers < 1 || workers > 32 || waiting < 1 || waiting > 128 {
         return err(.InvalidArgument)
     }
-    return Server{pending: Channel[Stream]{cap: waiting}, flags: Mutex(Flags{}), workers: workers}
+    return Server{pending: Channel[Pending]{cap: waiting}, flags: Mutex(Flags{}),
+        workers: workers, capacity: waiting, maxDispatchMs: maxDispatchMs}
+}
+
+pub fn create(workers: int, waiting: int) -> Server ! tcp.Error {
+    return createServer(workers, waiting, 0)
+}
+
+// Opt in to overload rejection and a maximum age at worker dispatch.
+// This is checked at dispatch, not an active timer closing queued sockets.
+// Scheduling between the check and handler entry is not a hard deadline.
+pub fn createRejecting(workers: int, waiting: int, maxDispatchMs: int) -> Server ! tcp.Error {
+    if maxDispatchMs < 1 || maxDispatchMs > 2147483647 { return err(.InvalidArgument) }
+    return createServer(workers, waiting, maxDispatchMs)
+}
+
+// Exactly one acceptLoop producer. Every pending or reserved slot is counted
+// until a receiver takes it. A receiver that has not decremented yet can
+// cause conservative rejection, never permit a blocking full-queue send.
+fn reserve(server: Server) -> bool {
+    with g = server.flags.lock() {
+        if g.stopping || g.reserved >= server.capacity { return false }
+        g.reserved += 1
+        return true
+    }
+    return false
+}
+
+fn releaseSlot(server: Server) {
+    with g = server.flags.lock() {
+        assert(g.reserved > 0)
+        g.reserved -= 1
+    }
 }
 
 // Idempotent. A blocked send is woken; its unqueued stream is dropped. Workers
@@ -36,8 +71,12 @@ fn stopping(server: Server) -> bool {
 }
 
 fn work[H: StreamHandler](server: &Server, handler: &H) {
-    while let stream = (*server).pending.recv() {
-        match (*handler).handle(stream) {
+    while let item = (*server).pending.recv() {
+        if (*server).maxDispatchMs > 0 {
+            releaseSlot(*server)
+            if tcp.nowMs() - item.acceptedAt >= (*server).maxDispatchMs { continue }
+        }
+        match (*handler).handle(item.stream) {
             .Continue => {}
             .Stop => stop(*server)
         }
@@ -52,7 +91,15 @@ fn acceptLoop(server: Server, listener: Listener, pollMs: int) -> () ! tcp.Error
                 _ => return err(e)
             }
         }
-        server.pending.send(stream) catch _ { break }
+        var acceptedAt = 0
+        if server.maxDispatchMs > 0 {
+            acceptedAt = tcp.nowMs()
+            if !reserve(server) { continue }
+        }
+        server.pending.send(Pending{stream: stream, acceptedAt: acceptedAt}) catch _ {
+            if server.maxDispatchMs > 0 { releaseSlot(server) }
+            break
+        }
     }
 }
 

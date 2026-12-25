@@ -27,3 +27,42 @@ python3 -B examples/net-service/check.py "$OUT/pair-sum" --timing
 The independent Linux client drives real loopback sockets, checks every reply, observes child socket FDs/thread counts via /proc, and forces an actual accept failure with RLIMIT_NOFILE=24. It distinguishes in-handler, queued, waiting-to-send and kernel backlog connections. The native Yavo test also exercises an externally requested stop, repeated start/stop, a borrowed listener and a closed listener. Default discovery does not execute `reject_*.yv`; the `--diagnostics` command checks the three negatives and their original primary locations in text mode.
 
 The optional measurement interleaves 1 and 4 workers for eight pairs with the same queue (4), client concurrency (8), nonce-free byte sequence and independent response hash. Each run warms up 16 requests before timing; setup, builds, startup, teardown and hashing are outside the window. Timings include the local Python clients, connect, request, response and close. Per-run raw elapsed time, median/MAD, paired percent changes, observed handler concurrency and server peak RSS (Linux VmHWM, not allocated bytes) are printed as JSON lines. The two-worker-count comparison is not an event-loop comparison or a claim that parallelism always wins. Lock contention and kernel memory are not measured.
+
+## Opt-in overload rejection and dispatch age
+
+The original `netserve.create(workers, waiting)` retains blocking backpressure:
+up to `waiting` queued streams, plus one stream retained by the producer
+waiting to send. `netserve.createRejecting(workers, waiting, maxDispatchMs)`
+is an explicit alternative. After accept, the sole producer reserves a queue
+slot or immediately drops the new stream without entering a blocking full
+queue send. Reservation accounting is conservative: a slot held by a worker
+until its dequeue accounting completes may cause rejection rather than allowing
+an extra connection. A transient accepted descriptor can still exist; the
+kernel listen backlog is separate and connect success is not admission.
+
+The positive maxDispatchMs range is 1..2,147,483,647. A worker checks elapsed
+monotonic time since user-space accept return immediately before dispatch and
+drops an expired item instead of invoking the handler. It does **not** close
+queued items at their deadline or guarantee when the worker will actually run.
+A full queue retains existing sockets until a worker dequeues them. The normal
+handler's own deadline and stop contract remain independent. Stop wakes blocked
+legacy sends and closes the queue; both modes drain already admitted work,
+but rejecting mode drops expired entries as they are dequeued. Non-timeout
+accept errors remain explicit fatal service errors, including descriptor
+exhaustion, rather than an unbounded automatic retry.
+
+The queue now holds a stream and one integer timestamp per item, including the
+legacy storage layout; legacy mode does not query the clock or take reservation
+locks. No extra per-connection thread or protocol-specific busy response.
+A service that needs hard queue lifetimes requires another design, not this
+age-at-dispatch policy.
+
+Linux self-contained loopback witness (no external hosts):
+```sh
+"$YAVO" build examples/net-service/admission.yv --release -o "$OUT/admission"
+python3 -B examples/net-service/check_admission.py "$OUT/admission" --rounds 3
+```
+It exercises old backpressure, 2 workers/4 queued streams, overflow refusal,
+retention after expiry then disposal at dequeue, saturation stop, descriptor
+limits 24 and 10, explicit EMFILE failure and fresh-process recovery. No
+performance or native macOS/Windows claim.

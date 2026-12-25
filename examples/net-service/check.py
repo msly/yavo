@@ -145,7 +145,7 @@ def rejects(compiler):
     here=Path(__file__).resolve().parent
     cases={'reject_forge.yv':('reject_forge.yv',2,24,'E0010'),
            'reject_consume.yv':('reject_consume.yv',5,33,'E0401'),
-           'reject_handler_sync.yv':('std/netserve.yv',70,58,'E0702')}
+           'reject_handler_sync.yv':('std/netserve.yv',117,58,'E0702')}
     for filename,(primary,line,column,code) in cases.items():
         t=subprocess.run([compiler,'check',filename],cwd=here,capture_output=True,timeout=15)
         prefix=f'{primary}:{line}:{column}: {code}:'
