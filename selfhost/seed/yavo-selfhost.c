@@ -4631,113 +4631,113 @@ static yv_str sh_fn_834(void);
 static yv_str sh_fn_835(void);
 static yv_string sh_fn_836(void);
 static sh_type_90 sh_fn_837(void);
-static sh_type_89 sh_fn_838(yv_str v_225600, yv_str v_225604);
-static yv_str sh_fn_839(bool v_225661);
-static void sh_fn_840(yv_string *v_225686, yv_str v_225691, yv_str v_225695);
-static void sh_fn_841(yv_string *v_225739, yv_str v_225744, yv_str v_225748);
-static yv_string sh_fn_842(sh_type_89 v_225774);
-static yv_string sh_fn_843(yv_vec v_225841);
-static yv_string sh_fn_844(yv_vec v_225916);
-static yv_string sh_fn_845(yv_str v_225946);
+static sh_type_89 sh_fn_838(yv_str v_225607, yv_str v_225611);
+static yv_str sh_fn_839(bool v_225668);
+static void sh_fn_840(yv_string *v_225693, yv_str v_225698, yv_str v_225702);
+static void sh_fn_841(yv_string *v_225746, yv_str v_225751, yv_str v_225755);
+static yv_string sh_fn_842(sh_type_89 v_225781);
+static yv_string sh_fn_843(yv_vec v_225848);
+static yv_string sh_fn_844(yv_vec v_225923);
+static yv_string sh_fn_845(yv_str v_225953);
 static yv_string sh_fn_846(void);
 static yv_vec sh_fn_847(void);
 static yv_vec sh_fn_848(void);
-static int64_t sh_fn_849(yv_vec v_226230, int64_t v_226236, int64_t v_226240);
-static sh_result_41 sh_fn_850(yv_str v_226437, yv_vec v_226441);
-static void sh_fn_851(yv_string *v_226705, yv_str v_226710, sh_type_91 v_226714);
-static sh_type_89 sh_fn_852(yv_str v_226823, yv_vec v_226827, yv_vec v_226833, yv_str v_226839, yv_str v_226843, int64_t v_226847, sh_type_90 v_226851);
-static sh_type_89 sh_fn_853(yv_str v_227497, yv_vec v_227501, yv_vec v_227507, yv_str v_227513, yv_str v_227517, int64_t v_227521);
-static sh_type_89 sh_fn_854(yv_str v_227554, sh_type_90 v_227558, yv_str v_227562, int64_t v_227566, bool v_227570);
-static sh_type_89 sh_fn_855(yv_str v_227892, yv_str v_227896, yv_str v_227900, yv_str v_227904, yv_str v_227908, yv_str v_227912, yv_str v_227916, yv_str v_227920, int64_t v_227924);
-static int64_t sh_fn_856(yv_str v_228557);
-static bool sh_fn_857(yv_str v_228613);
-static void sh_fn_858(yv_vec *v_228780, yv_str v_228788);
-static yv_string sh_fn_859(yv_str v_228853, yv_str v_228857);
-static bool sh_fn_860(yv_str v_228904, int64_t v_228908, yv_str v_228912);
-static int64_t sh_fn_861(uint8_t v_228979);
-static yv_string sh_fn_862(yv_str v_229039, int64_t *v_229043);
-static sh_type_93 sh_fn_863(yv_str v_229303, yv_str v_229307, yv_str v_229311, yv_str v_229315);
-static bool sh_fn_864(sh_type_93 v_229986, yv_str v_229990);
-static bool sh_fn_865(sh_type_93 v_230185, yv_str v_230189, yv_str v_230193);
-static sh_type_89 sh_fn_866(sh_type_93 v_230263, yv_str v_230267, yv_str v_230271, yv_str v_230275, yv_str v_230279, yv_str v_230283, int64_t v_230287);
+static int64_t sh_fn_849(yv_vec v_226237, int64_t v_226243, int64_t v_226247);
+static sh_result_41 sh_fn_850(yv_str v_226444, yv_vec v_226448);
+static void sh_fn_851(yv_string *v_226712, yv_str v_226717, sh_type_91 v_226721);
+static sh_type_89 sh_fn_852(yv_str v_226830, yv_vec v_226834, yv_vec v_226840, yv_str v_226846, yv_str v_226850, int64_t v_226854, sh_type_90 v_226858);
+static sh_type_89 sh_fn_853(yv_str v_227504, yv_vec v_227508, yv_vec v_227514, yv_str v_227520, yv_str v_227524, int64_t v_227528);
+static sh_type_89 sh_fn_854(yv_str v_227561, sh_type_90 v_227565, yv_str v_227569, int64_t v_227573, bool v_227577);
+static sh_type_89 sh_fn_855(yv_str v_227899, yv_str v_227903, yv_str v_227907, yv_str v_227911, yv_str v_227915, yv_str v_227919, yv_str v_227923, yv_str v_227927, int64_t v_227931);
+static int64_t sh_fn_856(yv_str v_228564);
+static bool sh_fn_857(yv_str v_228620);
+static void sh_fn_858(yv_vec *v_228787, yv_str v_228795);
+static yv_string sh_fn_859(yv_str v_228860, yv_str v_228864);
+static bool sh_fn_860(yv_str v_228911, int64_t v_228915, yv_str v_228919);
+static int64_t sh_fn_861(uint8_t v_228986);
+static yv_string sh_fn_862(yv_str v_229046, int64_t *v_229050);
+static sh_type_93 sh_fn_863(yv_str v_229310, yv_str v_229314, yv_str v_229318, yv_str v_229322);
+static bool sh_fn_864(sh_type_93 v_229993, yv_str v_229997);
+static bool sh_fn_865(sh_type_93 v_230192, yv_str v_230196, yv_str v_230200);
+static sh_type_89 sh_fn_866(sh_type_93 v_230270, yv_str v_230274, yv_str v_230278, yv_str v_230282, yv_str v_230286, yv_str v_230290, int64_t v_230294);
 static yv_string sh_fn_867(void);
-static yv_string sh_fn_868(yv_str v_231322, yv_str v_231326);
-static bool sh_fn_869(yv_str v_231373, yv_str v_231377);
-static yv_string sh_fn_870(yv_str v_231460);
-static yv_string sh_fn_871(yv_str v_231751);
-static sh_type_89 sh_fn_872(yv_str v_231796, yv_str v_231800, yv_str v_231804);
-static yv_string sh_fn_873(yv_str v_231841);
-static sh_type_89 sh_fn_874(yv_str v_231873, yv_str v_231877, yv_str v_231881, yv_str v_231885, sh_type_59 v_231889);
-static sh_type_89 sh_fn_875(yv_str v_232412, sh_type_59 v_232416, yv_str v_232420, yv_str v_232424, yv_str v_232428, sh_type_90 v_232432);
-static sh_type_94 sh_fn_876(int64_t v_233335, int64_t v_233339, yv_str v_233343);
-static bool sh_fn_877(yv_str v_233375, int64_t v_233379);
-static bool sh_fn_878(sh_type_94 v_233431, sh_type_94 v_233435);
-static yv_vec sh_fn_879(yv_vec v_233494);
-static sh_result_16 sh_fn_880(yv_str v_233605, yv_vec v_233609);
-static yv_string sh_fn_881(yv_str v_233908);
-static yv_string sh_fn_882(sh_type_95 v_234177);
-static sh_type_95 sh_fn_883(sh_type_95 v_234589);
-static sh_type_97 sh_fn_884(yv_str v_234757, yv_str v_234761, yv_str v_234765, int64_t v_234769, yv_str v_234773, yv_vec v_234777);
-static void sh_fn_885(sh_type_99 *v_235132, yv_vec v_235137, int64_t v_235144);
-static void sh_fn_886(sh_type_99 *v_235225, yv_vec v_235230, int64_t v_235237, bool v_235241, bool v_235245);
-static void sh_fn_887(sh_type_99 *v_235375, int64_t v_235380);
-static void sh_fn_888(sh_type_99 *v_235413, sh_type_33 v_235418, yv_vec v_235422, int64_t v_235429);
-static void sh_fn_889(sh_type_99 *v_235501, sh_type_33 v_235506, yv_vec v_235510, int64_t v_235517);
-static void sh_fn_890(sh_type_99 *v_236003, sh_type_33 v_236008, yv_vec v_236012, int64_t v_236019, int64_t v_236023);
-static void sh_fn_891(sh_type_99 *v_236400, yv_vec v_236405, sh_type_97 *v_236412, bool v_236417);
-static int64_t sh_fn_892(sh_type_99 v_236881, int64_t v_236885);
-static sh_type_99 sh_fn_893(sh_type_33 v_236931, yv_vec v_236935, sh_type_30 v_236942);
-static void sh_fn_894(sh_type_33 v_237107, yv_vec v_237111, yv_map v_237118, sh_type_97 *v_237127);
-static yv_map sh_fn_895(sh_type_33 v_237159, yv_vec v_237163, yv_map v_237170, int64_t v_237179, bool v_237183, sh_type_97 *v_237187);
-static bool sh_fn_896(yv_vec v_237383);
-static bool sh_fn_897(yv_vec v_237423, int64_t v_237429);
-static int64_t sh_fn_898(yv_vec v_237472, int64_t v_237478);
-static bool sh_fn_899(yv_vec v_237520, int64_t *v_237526, int64_t *v_237531, int64_t v_237536, int64_t v_237540);
-static int64_t sh_fn_900(yv_str v_237671);
-static int64_t sh_fn_901(yv_str v_237696);
-static sh_result_42 sh_fn_902(yv_str v_237769, yv_vec v_237773, sh_type_101 *v_237780);
-static sh_result_43 sh_fn_903(yv_str v_238482, yv_vec v_238486);
-static bool sh_fn_904(yv_vec v_238587, int64_t v_238594);
-static bool sh_fn_905(yv_str v_238712, yv_vec v_238716, yv_str v_238723, yv_vec v_238727);
-static bool sh_fn_906(yv_str v_238989);
-static bool sh_fn_907(yv_str v_239116);
-static bool sh_fn_908(yv_str v_239153, bool v_239157, bool v_239161);
-static bool sh_fn_909(yv_str v_239209);
-static bool sh_fn_910(yv_str v_239282, yv_str v_239286, bool v_239290, bool v_239294, bool v_239298, bool v_239302, bool v_239306);
-static sh_result_16 sh_fn_911(yv_str v_239599, yv_vec v_239603);
-static sh_type_102 sh_fn_912(int64_t v_240289, yv_str v_240293);
-static void sh_fn_913(yv_string *v_240322, yv_str v_240327);
-static yv_string sh_fn_914(yv_str v_240606);
-static sh_result_44 sh_fn_915(yv_str v_240636, int64_t v_240640);
-static void sh_fn_916(yv_vec *v_240801, int64_t v_240809);
-static sh_result_44 sh_fn_917(yv_str v_240950, int64_t v_240954, bool v_240958, yv_vec *v_240962, bool *v_240970);
-static sh_result_45 sh_fn_918(yv_str v_241427);
-static sh_result_45 sh_fn_919(yv_vec v_241548);
-static int64_t sh_fn_920(yv_str v_241614, int64_t v_241618);
-static sh_result_44 sh_fn_921(yv_str v_241681, int64_t v_241685, yv_str v_241689);
-static bool sh_fn_922(uint8_t v_241764);
-static sh_result_44 sh_fn_923(yv_str v_241784, int64_t v_241788);
-static sh_type_104 sh_fn_924(yv_str v_242118, sh_type_103 v_242122, bool v_242126, yv_vec v_242130, yv_vec *v_242136);
-static sh_result_44 sh_fn_925(yv_str v_242230, int64_t v_242234, int64_t v_242238, int64_t v_242242, bool v_242246, yv_vec v_242250, yv_vec *v_242256);
-static sh_result_46 sh_fn_926(yv_str v_242870, int64_t v_242874, bool v_242878, bool v_242882, yv_vec v_242886, yv_vec *v_242892);
-static sh_result_46 sh_fn_927(yv_str v_243136, int64_t v_243140);
-static sh_result_47 sh_fn_928(yv_str v_243195, yv_vec v_243199, int64_t v_243205);
-static sh_result_47 sh_fn_929(yv_str v_243250, yv_vec v_243254, int64_t v_243260);
-static sh_result_48 sh_fn_930(yv_str v_243312, yv_vec v_243316, int64_t v_243322, yv_vec *v_243326);
-static bool sh_fn_931(yv_vec v_243409, int64_t v_243416, yv_str v_243420);
-static int64_t sh_fn_932(yv_vec v_243464, int64_t v_243471, yv_str v_243475, yv_str v_243479);
-static int64_t sh_fn_933(sh_type_33 v_243611, int64_t v_243615);
-static int64_t sh_fn_934(yv_vec v_243684, int64_t v_243691);
-static sh_type_105 sh_fn_935(sh_type_33 v_243751, yv_vec v_243755, sh_type_22 v_243762, int64_t v_243766);
-static int64_t sh_fn_936(yv_vec v_244022, sh_type_30 v_244029);
-static int64_t sh_fn_937(sh_type_33 v_244093, yv_vec v_244097, int64_t v_244104);
-static sh_type_95 sh_fn_938(yv_str v_244239, int64_t v_244243, yv_str v_244247, yv_str v_244251, yv_str v_244255, yv_vec v_244259, yv_vec v_244266);
-static void sh_fn_939(yv_str v_244338, sh_type_33 v_244342, yv_vec v_244346, int64_t v_244353, yv_vec *v_244357);
-static void sh_fn_940(int64_t v_244786, int64_t v_244790, yv_str v_244794, yv_vec *v_244798);
-static void sh_fn_941(sh_type_33 v_244887, yv_vec v_244891, int64_t v_244898, yv_vec *v_244902);
-static void sh_fn_942(yv_str v_245155, sh_type_33 v_245159, yv_vec v_245163, sh_type_30 v_245170, int64_t v_245174, int64_t v_245178, yv_vec *v_245182);
-static void sh_fn_943(yv_str v_245491, sh_type_33 v_245495, yv_vec v_245499, int64_t v_245506, yv_vec *v_245510);
-static void sh_fn_944(yv_str v_246180, sh_type_33 v_246184, yv_vec v_246188, yv_str v_246195, int64_t v_246199, yv_vec *v_246203);
+static yv_string sh_fn_868(yv_str v_231329, yv_str v_231333);
+static bool sh_fn_869(yv_str v_231380, yv_str v_231384);
+static yv_string sh_fn_870(yv_str v_231467);
+static yv_string sh_fn_871(yv_str v_231758);
+static sh_type_89 sh_fn_872(yv_str v_231803, yv_str v_231807, yv_str v_231811);
+static yv_string sh_fn_873(yv_str v_231848);
+static sh_type_89 sh_fn_874(yv_str v_231880, yv_str v_231884, yv_str v_231888, yv_str v_231892, sh_type_59 v_231896);
+static sh_type_89 sh_fn_875(yv_str v_232419, sh_type_59 v_232423, yv_str v_232427, yv_str v_232431, yv_str v_232435, sh_type_90 v_232439);
+static sh_type_94 sh_fn_876(int64_t v_233342, int64_t v_233346, yv_str v_233350);
+static bool sh_fn_877(yv_str v_233382, int64_t v_233386);
+static bool sh_fn_878(sh_type_94 v_233438, sh_type_94 v_233442);
+static yv_vec sh_fn_879(yv_vec v_233501);
+static sh_result_16 sh_fn_880(yv_str v_233612, yv_vec v_233616);
+static yv_string sh_fn_881(yv_str v_233915);
+static yv_string sh_fn_882(sh_type_95 v_234184);
+static sh_type_95 sh_fn_883(sh_type_95 v_234596);
+static sh_type_97 sh_fn_884(yv_str v_234764, yv_str v_234768, yv_str v_234772, int64_t v_234776, yv_str v_234780, yv_vec v_234784);
+static void sh_fn_885(sh_type_99 *v_235139, yv_vec v_235144, int64_t v_235151);
+static void sh_fn_886(sh_type_99 *v_235232, yv_vec v_235237, int64_t v_235244, bool v_235248, bool v_235252);
+static void sh_fn_887(sh_type_99 *v_235382, int64_t v_235387);
+static void sh_fn_888(sh_type_99 *v_235420, sh_type_33 v_235425, yv_vec v_235429, int64_t v_235436);
+static void sh_fn_889(sh_type_99 *v_235508, sh_type_33 v_235513, yv_vec v_235517, int64_t v_235524);
+static void sh_fn_890(sh_type_99 *v_236010, sh_type_33 v_236015, yv_vec v_236019, int64_t v_236026, int64_t v_236030);
+static void sh_fn_891(sh_type_99 *v_236407, yv_vec v_236412, sh_type_97 *v_236419, bool v_236424);
+static int64_t sh_fn_892(sh_type_99 v_236888, int64_t v_236892);
+static sh_type_99 sh_fn_893(sh_type_33 v_236938, yv_vec v_236942, sh_type_30 v_236949);
+static void sh_fn_894(sh_type_33 v_237114, yv_vec v_237118, yv_map v_237125, sh_type_97 *v_237134);
+static yv_map sh_fn_895(sh_type_33 v_237166, yv_vec v_237170, yv_map v_237177, int64_t v_237186, bool v_237190, sh_type_97 *v_237194);
+static bool sh_fn_896(yv_vec v_237390);
+static bool sh_fn_897(yv_vec v_237430, int64_t v_237436);
+static int64_t sh_fn_898(yv_vec v_237479, int64_t v_237485);
+static bool sh_fn_899(yv_vec v_237527, int64_t *v_237533, int64_t *v_237538, int64_t v_237543, int64_t v_237547);
+static int64_t sh_fn_900(yv_str v_237678);
+static int64_t sh_fn_901(yv_str v_237703);
+static sh_result_42 sh_fn_902(yv_str v_237776, yv_vec v_237780, sh_type_101 *v_237787);
+static sh_result_43 sh_fn_903(yv_str v_238489, yv_vec v_238493);
+static bool sh_fn_904(yv_vec v_238594, int64_t v_238601);
+static bool sh_fn_905(yv_str v_238719, yv_vec v_238723, yv_str v_238730, yv_vec v_238734);
+static bool sh_fn_906(yv_str v_238996);
+static bool sh_fn_907(yv_str v_239123);
+static bool sh_fn_908(yv_str v_239160, bool v_239164, bool v_239168);
+static bool sh_fn_909(yv_str v_239216);
+static bool sh_fn_910(yv_str v_239289, yv_str v_239293, bool v_239297, bool v_239301, bool v_239305, bool v_239309, bool v_239313);
+static sh_result_16 sh_fn_911(yv_str v_239606, yv_vec v_239610);
+static sh_type_102 sh_fn_912(int64_t v_240296, yv_str v_240300);
+static void sh_fn_913(yv_string *v_240329, yv_str v_240334);
+static yv_string sh_fn_914(yv_str v_240613);
+static sh_result_44 sh_fn_915(yv_str v_240643, int64_t v_240647);
+static void sh_fn_916(yv_vec *v_240808, int64_t v_240816);
+static sh_result_44 sh_fn_917(yv_str v_240957, int64_t v_240961, bool v_240965, yv_vec *v_240969, bool *v_240977);
+static sh_result_45 sh_fn_918(yv_str v_241434);
+static sh_result_45 sh_fn_919(yv_vec v_241555);
+static int64_t sh_fn_920(yv_str v_241621, int64_t v_241625);
+static sh_result_44 sh_fn_921(yv_str v_241688, int64_t v_241692, yv_str v_241696);
+static bool sh_fn_922(uint8_t v_241771);
+static sh_result_44 sh_fn_923(yv_str v_241791, int64_t v_241795);
+static sh_type_104 sh_fn_924(yv_str v_242125, sh_type_103 v_242129, bool v_242133, yv_vec v_242137, yv_vec *v_242143);
+static sh_result_44 sh_fn_925(yv_str v_242237, int64_t v_242241, int64_t v_242245, int64_t v_242249, bool v_242253, yv_vec v_242257, yv_vec *v_242263);
+static sh_result_46 sh_fn_926(yv_str v_242877, int64_t v_242881, bool v_242885, bool v_242889, yv_vec v_242893, yv_vec *v_242899);
+static sh_result_46 sh_fn_927(yv_str v_243143, int64_t v_243147);
+static sh_result_47 sh_fn_928(yv_str v_243202, yv_vec v_243206, int64_t v_243212);
+static sh_result_47 sh_fn_929(yv_str v_243257, yv_vec v_243261, int64_t v_243267);
+static sh_result_48 sh_fn_930(yv_str v_243319, yv_vec v_243323, int64_t v_243329, yv_vec *v_243333);
+static bool sh_fn_931(yv_vec v_243416, int64_t v_243423, yv_str v_243427);
+static int64_t sh_fn_932(yv_vec v_243471, int64_t v_243478, yv_str v_243482, yv_str v_243486);
+static int64_t sh_fn_933(sh_type_33 v_243618, int64_t v_243622);
+static int64_t sh_fn_934(yv_vec v_243691, int64_t v_243698);
+static sh_type_105 sh_fn_935(sh_type_33 v_243758, yv_vec v_243762, sh_type_22 v_243769, int64_t v_243773);
+static int64_t sh_fn_936(yv_vec v_244029, sh_type_30 v_244036);
+static int64_t sh_fn_937(sh_type_33 v_244100, yv_vec v_244104, int64_t v_244111);
+static sh_type_95 sh_fn_938(yv_str v_244246, int64_t v_244250, yv_str v_244254, yv_str v_244258, yv_str v_244262, yv_vec v_244266, yv_vec v_244273);
+static void sh_fn_939(yv_str v_244345, sh_type_33 v_244349, yv_vec v_244353, int64_t v_244360, yv_vec *v_244364);
+static void sh_fn_940(int64_t v_244793, int64_t v_244797, yv_str v_244801, yv_vec *v_244805);
+static void sh_fn_941(sh_type_33 v_244894, yv_vec v_244898, int64_t v_244905, yv_vec *v_244909);
+static void sh_fn_942(yv_str v_245162, sh_type_33 v_245166, yv_vec v_245170, sh_type_30 v_245177, int64_t v_245181, int64_t v_245185, yv_vec *v_245189);
+static void sh_fn_943(yv_str v_245498, sh_type_33 v_245502, yv_vec v_245506, int64_t v_245513, yv_vec *v_245517);
+static void sh_fn_944(yv_str v_246187, sh_type_33 v_246191, yv_vec v_246195, yv_str v_246202, int64_t v_246206, yv_vec *v_246210);
 static bool sh_closure_640(sh_type_5 v_2461, sh_type_5 v_2463) {
 (void)v_2461;
 (void)v_2463;
@@ -4774,65 +4774,65 @@ void **c = (void **)ctx;
 (void)c;
 return sh_closure_49082(*(const sh_type_96 *)a, *(const sh_type_96 *)b) ? -1 : 0;
 }
-static bool sh_closure_65988(sh_type_95 v_234949, sh_type_95 v_234951) {
-(void)v_234949;
-(void)v_234951;
-int64_t t_65989 = (v_234949).f_1;
-int64_t t_65990 = (v_234951).f_1;
-bool t_65991 = (t_65989 < t_65990);
-bool t_65992 = t_65991;
-if (!t_65992) {
-int64_t t_65993 = (v_234949).f_1;
-int64_t t_65994 = (v_234951).f_1;
-bool t_65995 = (t_65993 == t_65994);
-bool t_65996 = t_65995;
-if (t_65996) {
-bool t_65997 = (yv_str_cmp(yv_string_view(&((v_234949).f_0)), yv_string_view(&((v_234951).f_0))) < 0);
-bool t_65998 = t_65997;
-if (!t_65998) {
-bool t_65999 = (yv_str_cmp(yv_string_view(&((v_234949).f_0)), yv_string_view(&((v_234951).f_0))) == 0);
-bool t_66000 = t_65999;
-if (t_66000) {
-bool t_66001 = (yv_str_cmp(yv_string_view(&((v_234949).f_2)), yv_string_view(&((v_234951).f_2))) < 0);
-t_66000 = t_66001;
+static bool sh_closure_65989(sh_type_95 v_234956, sh_type_95 v_234958) {
+(void)v_234956;
+(void)v_234958;
+int64_t t_65990 = (v_234956).f_1;
+int64_t t_65991 = (v_234958).f_1;
+bool t_65992 = (t_65990 < t_65991);
+bool t_65993 = t_65992;
+if (!t_65993) {
+int64_t t_65994 = (v_234956).f_1;
+int64_t t_65995 = (v_234958).f_1;
+bool t_65996 = (t_65994 == t_65995);
+bool t_65997 = t_65996;
+if (t_65997) {
+bool t_65998 = (yv_str_cmp(yv_string_view(&((v_234956).f_0)), yv_string_view(&((v_234958).f_0))) < 0);
+bool t_65999 = t_65998;
+if (!t_65999) {
+bool t_66000 = (yv_str_cmp(yv_string_view(&((v_234956).f_0)), yv_string_view(&((v_234958).f_0))) == 0);
+bool t_66001 = t_66000;
+if (t_66001) {
+bool t_66002 = (yv_str_cmp(yv_string_view(&((v_234956).f_2)), yv_string_view(&((v_234958).f_2))) < 0);
+t_66001 = t_66002;
 }
-t_65998 = t_66000;
+t_65999 = t_66001;
 }
-t_65996 = t_65998;
+t_65997 = t_65999;
 }
-t_65992 = t_65996;
+t_65993 = t_65997;
 }
-return t_65992;
+return t_65993;
 }
-static int sh_tramp_66002(void *ctx, const void *a, const void *b) {
+static int sh_tramp_66003(void *ctx, const void *a, const void *b) {
 void **c = (void **)ctx;
 (void)c;
-return sh_closure_65988(*(const sh_type_95 *)a, *(const sh_type_95 *)b) ? -1 : 0;
+return sh_closure_65989(*(const sh_type_95 *)a, *(const sh_type_95 *)b) ? -1 : 0;
 }
-static bool sh_closure_66003(sh_type_96 v_235008, sh_type_96 v_235010) {
-(void)v_235008;
-(void)v_235010;
-int64_t t_66004 = (v_235008).f_3;
-int64_t t_66005 = (v_235010).f_3;
-bool t_66006 = (t_66004 < t_66005);
-bool t_66007 = t_66006;
-if (!t_66007) {
-int64_t t_66008 = (v_235008).f_3;
-int64_t t_66009 = (v_235010).f_3;
-bool t_66010 = (t_66008 == t_66009);
-bool t_66011 = t_66010;
-if (t_66011) {
-bool t_66012 = (yv_str_cmp(yv_string_view(&((v_235008).f_0)), yv_string_view(&((v_235010).f_0))) < 0);
-t_66011 = t_66012;
+static bool sh_closure_66004(sh_type_96 v_235015, sh_type_96 v_235017) {
+(void)v_235015;
+(void)v_235017;
+int64_t t_66005 = (v_235015).f_3;
+int64_t t_66006 = (v_235017).f_3;
+bool t_66007 = (t_66005 < t_66006);
+bool t_66008 = t_66007;
+if (!t_66008) {
+int64_t t_66009 = (v_235015).f_3;
+int64_t t_66010 = (v_235017).f_3;
+bool t_66011 = (t_66009 == t_66010);
+bool t_66012 = t_66011;
+if (t_66012) {
+bool t_66013 = (yv_str_cmp(yv_string_view(&((v_235015).f_0)), yv_string_view(&((v_235017).f_0))) < 0);
+t_66012 = t_66013;
 }
-t_66007 = t_66011;
+t_66008 = t_66012;
 }
-return t_66007;
+return t_66008;
 }
-static int sh_tramp_66013(void *ctx, const void *a, const void *b) {
+static int sh_tramp_66014(void *ctx, const void *a, const void *b) {
 void **c = (void **)ctx;
 (void)c;
-return sh_closure_66003(*(const sh_type_96 *)a, *(const sh_type_96 *)b) ? -1 : 0;
+return sh_closure_66004(*(const sh_type_96 *)a, *(const sh_type_96 *)b) ? -1 : 0;
 }
 static void sh_fn_0(void)
 {
@@ -98836,8 +98836,8 @@ sh_type_60 v_173491 = t_47229;
 t_47229 = (sh_type_60){0};
 sh_drop_60(&(t_47229));
 sh_result_drop_28(&(t_47227));
-yv_vec t_47230 = yv_vec_with_cap((int64_t)sizeof(sh_type_96), 0, 22193, 36);
-yv_vec t_47231 = yv_vec_with_cap((int64_t)sizeof(sh_type_95), 0, 22194, 38);
+yv_vec t_47230 = yv_vec_with_cap((int64_t)sizeof(sh_type_96), 0, 22194, 36);
+yv_vec t_47231 = yv_vec_with_cap((int64_t)sizeof(sh_type_95), 0, 22195, 38);
 bool t_47232 = false;
 sh_type_97 t_47233 = (sh_type_97){.f_0 = t_47230, .f_1 = t_47231, .f_2 = t_47232};
 t_47230 = (yv_vec){0};
@@ -103129,8 +103129,8 @@ sh_ref_1 t_49073 = v_180155;
 sh_fn_858(&(v_180076), yv_string_view(&((*(t_49073)))));
 yv_string_drop(&(v_180172));
 }
-yv_vec t_49074 = yv_vec_with_cap((int64_t)sizeof(sh_type_96), 0, 22193, 36);
-yv_vec t_49075 = yv_vec_with_cap((int64_t)sizeof(sh_type_95), 0, 22194, 38);
+yv_vec t_49074 = yv_vec_with_cap((int64_t)sizeof(sh_type_96), 0, 22194, 36);
+yv_vec t_49075 = yv_vec_with_cap((int64_t)sizeof(sh_type_95), 0, 22195, 38);
 bool t_49076 = false;
 sh_type_97 t_49077 = (sh_type_97){.f_0 = t_49074, .f_1 = t_49075, .f_2 = t_49076};
 t_49074 = (yv_vec){0};
@@ -131404,7 +131404,7 @@ return return_63677;
 static yv_str sh_fn_835(void)
 {
 {
-yv_str t_63678 = (yv_str){"53d860ae9bed44ac5ed070fb370484798adaf6ac6ed6bf20d47901f34befdb3b", 64};
+yv_str t_63678 = (yv_str){"98afca1c8607800a8295a70201e34ed4583ad967779accac1d640b27f4919077", 64};
 yv_str return_63679 = t_63678;
 return return_63679;
 }
@@ -131602,5214 +131602,5216 @@ yv_str t_63772 = (yv_str){" */\012    unsigned pins;\012    int udp_family; /* z
 yv_string_push(&(v_224681), t_63772, 21338, 12);
 yv_str t_63773 = (yv_str){" may already have been reused. */\012    if (yv_tcp_drop(fd)) { *code = yv_tcp_error(); return 2; }\012    return 0;\012}\012\012static int yv_tcp_close(int64_t token, int64_t *code, uint32_t line, uint32_t col) {\012    (void)line; (void)col;\012    return yv_socket_close(token, false, code);\012}\012\012static int yv_tcp_port(int64_t token, int64_t *out, int64_t *code, uint32_t line, uint32_t col) {\012    (void)code; (void)line; (void)col;\012    yv_tcp_slot *s;\012    int status = yv_tcp_pin(token, true, &s);\012    if (!status) { *out = s->port; yv_tcp_unpin(s); }\012    return status;\012}\012\012/* Create or accept a nonblocking, noninheritable socket. On Unix, serialize\012 * the brief CLOEXEC window with process launch. The listener is nonblocking;\012 * never wait for readiness under the spawn lock. */\012static int yv_tcp_ready(void) {\012#ifdef _WIN32\012    if (!InitOnceExecuteOnce(&yv_tcp_init_once, yv_tcp_load, NULL, NULL)) return (int)GetLastError();\012    return yv_tcp_init_error;\012#else\012    return 0;\012#endif\012}\012\012static int yv_socket_open(int family, int kind, yv_tcp_slot *listener, yv_tcp_fd *out) {\012#ifdef _WIN32\012    yv_tcp_fd fd = listener \? yv_ws_accept(listener->fd, NULL, NULL) :\012        yv_ws_WSASocketW(family, kind, kind == SOCK_DGRAM \? IPPROTO_UDP : IPPROTO_TCP, NULL, 0,\012                         WSA_FLAG_NO_HANDLE_INHERIT | WSA_FLAG_OVERLAPPED);\012    if (fd == YV_TCP_BAD) return yv_tcp_error();\012    u_long mode = 1;\012    int error = 0;\012    if (!SetHandleInformation((HANDLE)fd, HANDLE_FLAG_INHERIT, 0)) error = (int)GetLastError();\012    else if (yv_ws_ioctlsocket(fd, FIONBIO, &mode)) error = yv_tcp_error();\012#else\012    int error = pthread_mutex_lock(&yv_spawn_lock);\012    if (error) return error;\012    int fd = listener \? accept(listener->fd, NULL, NULL) : socket(family, kind, 0);\012    if (fd < 0) error = errno;\012    /* Do not accidentally alias a closed stdin/out/err. */\012    else if (fd <= STDERR_FILENO) {\012        int moved = fcntl(fd, F_DUPFD, STDERR_FILENO + 1);\012        if (moved < 0) error = errno;\012        close(fd);\012        fd = moved;\012    }\012    if (!error && fcntl(fd, F", 2048};
 yv_string_push(&(v_224681), t_63773, 21339, 12);
-yv_str t_63774 = (yv_str){"_SETFD, FD_CLOEXEC) < 0) error = errno;\012    if (error && fd >= 0) close(fd);\012    pthread_mutex_unlock(&yv_spawn_lock);\012    if (error) return error;\012    int flags = fcntl(fd, F_GETFL);\012    if (flags < 0 || fcntl(fd, F_SETFL, flags | O_NONBLOCK) < 0) error = errno;\012#ifdef SO_NOSIGPIPE\012    int one = 1;\012    if (!error && setsockopt(fd, SOL_SOCKET, SO_NOSIGPIPE, &one, sizeof one)) error = errno;\012#endif\012#endif\012    if (error) { yv_tcp_drop(fd); return error; }\012    *out = fd;\012    return 0;\012}\012\012/* Scope identifiers, bracketed URI literals, host names, embedded NUL and\012 * abbreviated/legacy IPv4 numbers are not endpoints. Parse before opening.\012 * No DNS. inet_pton uses bounded, private NUL-terminated storage. */\012static int yv_tcp_address(yv_str ip, int64_t port, bool binding,\012                          struct sockaddr_storage *out, yv_tcp_len *n, int64_t *code) {\012    char text[INET6_ADDRSTRLEN];\012    if (port < (binding \? 0 : 1) || port > 65535 || ip.len < 1 ||\012        ip.len >= (int64_t)sizeof text || memchr(ip.ptr, 0, (size_t)ip.len)) return 1;\012    int e = yv_tcp_ready();\012    if (e) { *code = e; return 2; }\012    memcpy(text, ip.ptr, (size_t)ip.len);\012    text[ip.len] = 0;\012    int family = strchr(text, ':') \? AF_INET6 : AF_INET;\012    void *dst;\012    memset(out, 0, sizeof *out);\012    if (family == AF_INET6) {\012        struct sockaddr_in6 *a = (struct sockaddr_in6 *)out;\012        a->sin6_family = AF_INET6;\012        a->sin6_port = YV_TCP_CALL(htons)((uint16_t)port);\012        *n = sizeof *a;\012#ifdef __APPLE__\012        a->sin6_len = *n;\012#endif\012        dst = &a->sin6_addr;\012    } else {\012        struct sockaddr_in *a = (struct sockaddr_in *)out;\012        a->sin_family = AF_INET;\012        a->sin_port = YV_TCP_CALL(htons)((uint16_t)port);\012        *n = sizeof *a;\012#ifdef __APPLE__\012        a->sin_len = *n;\012#endif\012        dst = &a->sin_addr;\012    }\012#ifdef _WIN32\012    int parsed = yv_ws_inet_pton(family, text, dst);\012#else\012    int parsed = inet_pton(family, text, dst);\012#endif\012    if (!parsed) return 1;\012    if (parsed < 0) { *code = yv_tcp_error(); return ", 2048};
+yv_str t_63774 = (yv_str){"_SETFD, FD_CLOEXEC) < 0) error = errno;\012    if (error && fd >= 0) close(fd);\012    pthread_mutex_unlock(&yv_spawn_lock);\012    if (error) return error;\012    int flags = fcntl(fd, F_GETFL);\012    if (flags < 0 || fcntl(fd, F_SETFL, flags | O_NONBLOCK) < 0) error = errno;\012#ifdef SO_NOSIGPIPE\012    int one = 1;\012    if (!error && setsockopt(fd, SOL_SOCKET, SO_NOSIGPIPE, &one, sizeof one)) error = errno;\012#endif\012#endif\012    if (error) { yv_tcp_drop(fd); return error; }\012    *out = fd;\012    return 0;\012}\012\012/* The native conversion can accept legacy or lossy spellings (for\012 * example, leading-zero IPv4 components or IPv6 scope suffixes). Validate\012 * decimal components independently before accepting a numeric identity.\012 * A dotted tail in an IPv6 literal uses the same IPv4 spelling contract. */\012static bool yv_ipv4_decimal(const char *s) {\012    for (int part = 0; part < 4; ++part) {\012        const char *start = s;\012        unsigned value = 0;\012        while (*s >= '0' && *s <= '9') {\012            if (s - start == 3) return false;\012            value = value * 10 + (unsigned)(*s++ - '0');\012        }\012        if (s == start || value > 255 || (s - start > 1 && *start == '0')) return false;\012        if (part == 3) return *s == 0;\012        if (*s++ != '.') return false;\012    }\012    return false;\012}\012\012static bool yv_numeric_spelling(const char *text, int family) {\012    if (strchr(text, '%')) return false;\012    if (family == AF_INET) return yv_ipv4_decimal(text);\012    if (strchr(text, '.')) {\012        const char *tail = strrchr(text, ':');\012        return tail && yv_ipv4_decimal(tail + 1);\012    }\012    return true;\012}\012\012/* Scope identifiers, bracketed URI literals, host names, embedded NUL and\012 * abbreviated/legacy IPv4 numbers are not endpoints. Parse before opening.\012 * No DNS. inet_pton uses bounded, private NUL-terminated storage. */\012static int yv_tcp_address(yv_str ip, int64_t port, bool binding,\012                          struct sockaddr_storage *out, yv_tcp_len *n, int64_t *code) {\012    char text[INET6_ADDRSTRLEN];\012    if (port < (binding \? 0 : 1) || port > 65535 |", 2048};
 yv_string_push(&(v_224681), t_63774, 21340, 12);
-yv_str t_63775 = (yv_str){"2; }\012    if (!binding) {\012        const unsigned char zero[16] = {0};\012        if (memcmp(dst, zero, family == AF_INET6 \? 16 : 4) == 0) return 1;\012    }\012    return 0;\012}\012\012/* Snapshot numeric local/peer address on a pinned TCP stream. No DNS or new\012 * socket; outputs change only after the native operation and formatting pass.\012 * Scoped IPv6 addresses cannot be represented by Endpoint. */\012static int yv_tcp_stream_endpoint(int64_t token, bool peer, yv_string *ip, int64_t *port,\012                                  int64_t *code, uint32_t line, uint32_t col) {\012    yv_tcp_slot *s;\012    int status = yv_tcp_pin(token, YV_STREAM, &s);\012    if (status) return status;\012    struct sockaddr_storage address = {0};\012    yv_tcp_len n = sizeof address;\012    int rc = peer \? YV_TCP_CALL(getpeername)(s->fd, (struct sockaddr *)&address, &n)\012                  : YV_TCP_CALL(getsockname)(s->fd, (struct sockaddr *)&address, &n);\012    int e = rc \? yv_tcp_error() : 0;\012    yv_tcp_unpin(s);\012    if (rc) { *code = e; return 2; }\012    if (n > (yv_tcp_len)sizeof address) return 1;\012    const void *bytes;\012    uint16_t number;\012    if (address.ss_family == AF_INET && n >= (yv_tcp_len)sizeof(struct sockaddr_in)) {\012        const struct sockaddr_in *a = (const struct sockaddr_in *)&address;\012        bytes = &a->sin_addr; number = a->sin_port;\012    } else if (address.ss_family == AF_INET6 && n >= (yv_tcp_len)sizeof(struct sockaddr_in6)) {\012        const struct sockaddr_in6 *a = (const struct sockaddr_in6 *)&address;\012        if (a->sin6_scope_id) return 1;\012        bytes = &a->sin6_addr; number = a->sin6_port;\012    } else return 1;\012    char text[INET6_ADDRSTRLEN];\012#ifdef _WIN32\012    const char *rendered = yv_ws_inet_ntop(address.ss_family, (void *)bytes, text, sizeof text);\012#else\012    const char *rendered = inet_ntop(address.ss_family, bytes, text, sizeof text);\012#endif\012    if (!rendered) { *code = yv_tcp_error(); return 2; }\012    ip->len = 0;\012    yv_string_push(ip, (yv_str){text, (int64_t)strlen(text)}, line, col);\012    *port = YV_TCP_CALL(ntohs)(number);\012    return 0;\012}\012\012/* ", 2048};
+yv_str t_63775 = (yv_str){"| ip.len < 1 ||\012        ip.len >= (int64_t)sizeof text || memchr(ip.ptr, 0, (size_t)ip.len)) return 1;\012    int e = yv_tcp_ready();\012    if (e) { *code = e; return 2; }\012    memcpy(text, ip.ptr, (size_t)ip.len);\012    text[ip.len] = 0;\012    int family = strchr(text, ':') \? AF_INET6 : AF_INET;\012    if (!yv_numeric_spelling(text, family)) return 1;\012    void *dst;\012    memset(out, 0, sizeof *out);\012    if (family == AF_INET6) {\012        struct sockaddr_in6 *a = (struct sockaddr_in6 *)out;\012        a->sin6_family = AF_INET6;\012        a->sin6_port = YV_TCP_CALL(htons)((uint16_t)port);\012        *n = sizeof *a;\012#ifdef __APPLE__\012        a->sin6_len = *n;\012#endif\012        dst = &a->sin6_addr;\012    } else {\012        struct sockaddr_in *a = (struct sockaddr_in *)out;\012        a->sin_family = AF_INET;\012        a->sin_port = YV_TCP_CALL(htons)((uint16_t)port);\012        *n = sizeof *a;\012#ifdef __APPLE__\012        a->sin_len = *n;\012#endif\012        dst = &a->sin_addr;\012    }\012#ifdef _WIN32\012    int parsed = yv_ws_inet_pton(family, text, dst);\012#else\012    int parsed = inet_pton(family, text, dst);\012#endif\012    if (!parsed) return 1;\012    if (parsed < 0) { *code = yv_tcp_error(); return 2; }\012    if (!binding) {\012        const unsigned char zero[16] = {0};\012        if (memcmp(dst, zero, family == AF_INET6 \? 16 : 4) == 0) return 1;\012    }\012    return 0;\012}\012\012/* Snapshot numeric local/peer address on a pinned TCP stream. No DNS or new\012 * socket; outputs change only after the native operation and formatting pass.\012 * Scoped IPv6 addresses cannot be represented by Endpoint. */\012static int yv_tcp_stream_endpoint(int64_t token, bool peer, yv_string *ip, int64_t *port,\012                                  int64_t *code, uint32_t line, uint32_t col) {\012    yv_tcp_slot *s;\012    int status = yv_tcp_pin(token, YV_STREAM, &s);\012    if (status) return status;\012    struct sockaddr_storage address = {0};\012    yv_tcp_len n = sizeof address;\012    int rc = peer \? YV_TCP_CALL(getpeername)(s->fd, (struct sockaddr *)&address, &n)\012                  : YV_TCP_CALL(getsockname)(s->fd, (struct sockaddr *)&", 2048};
 yv_string_push(&(v_224681), t_63775, 21341, 12);
-yv_str t_63776 = (yv_str){"Explicit, synchronous system resolver. Numeric-only network operations above\012 * do not call this. Only the returned endpoints and our scratch are bounded;\012 * the OS controls its own storage, NSS/DNS configuration and blocking time. */\012enum { YV_RESOLVE_LIMIT = 64, YV_RESOLVE_NODES = 4096 };\012static bool yv_resolve_hex(char c) {\012    return (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F');\012}\012/* Reject legacy numeric spellings (including hex/octal components) instead\012 * of letting different OS resolvers interpret them as different addresses. */\012static bool yv_resolve_name(const char *s, size_t len) {\012    if (len && s[len - 1] == '.') --len;\012    if (!len || len > 253 || s[len - 1] == '.') return false;\012    bool legacy = true;\012    for (size_t i = 0; i < len;) {\012        size_t start = i;\012        bool decimal = true;\012        while (i < len && s[i] != '.') {\012            char c = s[i++];\012            if (c >= '0' && c <= '9') continue;\012            decimal = false;\012            if (c != '-' && !(c >= 'a' && c <= 'z') && !(c >= 'A' && c <= 'Z')) return false;\012        }\012        if (i == start || i - start > 63 || s[start] == '-' || s[i - 1] == '-') return false;\012        if (!decimal) {\012            bool hex = i - start > 2 && s[start] == '0' && (s[start + 1] == 'x' || s[start + 1] == 'X');\012            for (size_t j = start + 2; hex && j < i; ++j) hex = yv_resolve_hex(s[j]);\012            if (!hex) legacy = false;\012        }\012        if (i < len) ++i;\012    }\012    return !legacy;\012}\012\012static int yv_resolve_ips(yv_str host, yv_vec *out, int64_t *code, uint32_t line, uint32_t col) {\012    char name[255], answers[YV_RESOLVE_LIMIT][INET6_ADDRSTRLEN];\012    *out = (yv_vec){0};\012    if (!host.len || host.len >= sizeof name || memchr(host.ptr, 0, host.len)) return 1;\012    memcpy(name, host.ptr, host.len); name[host.len] = 0;\012    int rc = yv_tcp_ready();\012    if (rc) { *code = rc; return 2; }\012    int family = strchr(name, ':') \? AF_INET6 : AF_INET;\012    struct in6_addr numeric;\012#ifdef _WIN32\012    int literal = yv_ws_inet_pton(fam", 2048};
+yv_str t_63776 = (yv_str){"address, &n);\012    int e = rc \? yv_tcp_error() : 0;\012    yv_tcp_unpin(s);\012    if (rc) { *code = e; return 2; }\012    if (n > (yv_tcp_len)sizeof address) return 1;\012    const void *bytes;\012    uint16_t number;\012    if (address.ss_family == AF_INET && n >= (yv_tcp_len)sizeof(struct sockaddr_in)) {\012        const struct sockaddr_in *a = (const struct sockaddr_in *)&address;\012        bytes = &a->sin_addr; number = a->sin_port;\012    } else if (address.ss_family == AF_INET6 && n >= (yv_tcp_len)sizeof(struct sockaddr_in6)) {\012        const struct sockaddr_in6 *a = (const struct sockaddr_in6 *)&address;\012        if (a->sin6_scope_id) return 1;\012        bytes = &a->sin6_addr; number = a->sin6_port;\012    } else return 1;\012    char text[INET6_ADDRSTRLEN];\012#ifdef _WIN32\012    const char *rendered = yv_ws_inet_ntop(address.ss_family, (void *)bytes, text, sizeof text);\012#else\012    const char *rendered = inet_ntop(address.ss_family, bytes, text, sizeof text);\012#endif\012    if (!rendered) { *code = yv_tcp_error(); return 2; }\012    ip->len = 0;\012    yv_string_push(ip, (yv_str){text, (int64_t)strlen(text)}, line, col);\012    *port = YV_TCP_CALL(ntohs)(number);\012    return 0;\012}\012\012/* Explicit, synchronous system resolver. Numeric-only network operations above\012 * do not call this. Only the returned endpoints and our scratch are bounded;\012 * the OS controls its own storage, NSS/DNS configuration and blocking time. */\012enum { YV_RESOLVE_LIMIT = 64, YV_RESOLVE_NODES = 4096 };\012static bool yv_resolve_hex(char c) {\012    return (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F');\012}\012/* Reject legacy numeric spellings (including hex/octal components) instead\012 * of letting different OS resolvers interpret them as different addresses. */\012static bool yv_resolve_name(const char *s, size_t len) {\012    if (len && s[len - 1] == '.') --len;\012    if (!len || len > 253 || s[len - 1] == '.') return false;\012    bool legacy = true;\012    for (size_t i = 0; i < len;) {\012        size_t start = i;\012        bool decimal = true;\012        while (i < len && s[i] != '.') {\012     ", 2048};
 yv_string_push(&(v_224681), t_63776, 21342, 12);
-yv_str t_63777 = (yv_str){"ily, name, &numeric);\012    const int overflow = WSAENOBUFS;\012#else\012    int literal = inet_pton(family, name, &numeric);\012    const int overflow = EAI_OVERFLOW;\012#endif\012    if (literal < 0) { *code = yv_tcp_error(); return 2; }\012    if (!literal && (family == AF_INET6 || !yv_resolve_name(name, host.len))) return 1;\012    struct addrinfo hint = {0}, *list = NULL;\012    hint.ai_family = AF_UNSPEC;\012    hint.ai_socktype = SOCK_STREAM; /* One address per transport, no service-name lookup. */\012    hint.ai_flags = literal \? AI_NUMERICHOST : 0;\012    rc = YV_TCP_CALL(getaddrinfo)(name, NULL, &hint, &list);\012    if (rc == EAI_NONAME\012#ifdef EAI_NODATA\012        || rc == EAI_NODATA\012#endif\012    ) return 0; /* An empty successful list means no usable address. */\012    if (rc) { *code = rc; return 2; }\012    int count = 0, nodes = 0;\012    for (const struct addrinfo *a = list; a; a = a->ai_next) {\012        if (++nodes > YV_RESOLVE_NODES) { rc = overflow; break; }\012        void *bytes;\012        size_t min_len;\012        if (a->ai_family == AF_INET) min_len = sizeof(struct sockaddr_in);\012        else if (a->ai_family == AF_INET6) min_len = sizeof(struct sockaddr_in6);\012        else continue;\012        if (!a->ai_addr || a->ai_addrlen < min_len || a->ai_addr->sa_family != a->ai_family) {\012            rc = EAI_FAIL; break;\012        }\012        if (a->ai_family == AF_INET) bytes = &((struct sockaddr_in *)a->ai_addr)->sin_addr;\012        else {\012            struct sockaddr_in6 *v6 = (struct sockaddr_in6 *)a->ai_addr;\012            if (v6->sin6_scope_id) continue; /* Endpoint cannot carry an interface index. */\012            bytes = &v6->sin6_addr;\012        }\012        char text[INET6_ADDRSTRLEN];\012#ifdef _WIN32\012        const char *ip = yv_ws_inet_ntop(a->ai_family, bytes, text, sizeof text);\012#else\012        const char *ip = inet_ntop(a->ai_family, bytes, text, sizeof text);\012#endif\012        if (!ip) { rc = yv_tcp_error(); if (!rc) rc = EAI_FAIL; break; }\012        int i = 0;\012        while (i < count && strcmp(answers[i], text)) ++i;\012        if (i != count) continue;\012        if (count ", 2048};
+yv_str t_63777 = (yv_str){"       char c = s[i++];\012            if (c >= '0' && c <= '9') continue;\012            decimal = false;\012            if (c != '-' && !(c >= 'a' && c <= 'z') && !(c >= 'A' && c <= 'Z')) return false;\012        }\012        if (i == start || i - start > 63 || s[start] == '-' || s[i - 1] == '-') return false;\012        if (!decimal) {\012            bool hex = i - start > 2 && s[start] == '0' && (s[start + 1] == 'x' || s[start + 1] == 'X');\012            for (size_t j = start + 2; hex && j < i; ++j) hex = yv_resolve_hex(s[j]);\012            if (!hex) legacy = false;\012        }\012        if (i < len) ++i;\012    }\012    return !legacy;\012}\012\012static int yv_resolve_ips(yv_str host, yv_vec *out, int64_t *code, uint32_t line, uint32_t col) {\012    char name[255], answers[YV_RESOLVE_LIMIT][INET6_ADDRSTRLEN];\012    *out = (yv_vec){0};\012    if (!host.len || host.len >= sizeof name || memchr(host.ptr, 0, host.len)) return 1;\012    memcpy(name, host.ptr, host.len); name[host.len] = 0;\012    int rc = yv_tcp_ready();\012    if (rc) { *code = rc; return 2; }\012    int family = strchr(name, ':') \? AF_INET6 : AF_INET;\012    /* Scope is never representable; don't let a permissive parser erase it. */\012    if (strchr(name, '%') || (family == AF_INET6 && !yv_numeric_spelling(name, family))) return 1;\012    struct in6_addr numeric;\012#ifdef _WIN32\012    int literal = yv_ws_inet_pton(family, name, &numeric);\012    const int overflow = WSAENOBUFS;\012#else\012    int literal = inet_pton(family, name, &numeric);\012    const int overflow = EAI_OVERFLOW;\012#endif\012    if (literal < 0) { *code = yv_tcp_error(); return 2; }\012    /* Preserve ordinary DNS labels. This stricter decimal spelling applies\012     * only to an IPv4 value that the OS identified as a numeric literal. */\012    if (literal && family == AF_INET && !yv_numeric_spelling(name, family)) return 1;\012    if (!literal && (family == AF_INET6 || !yv_resolve_name(name, host.len))) return 1;\012    struct addrinfo hint = {0}, *list = NULL;\012    hint.ai_family = AF_UNSPEC;\012    hint.ai_socktype = SOCK_STREAM; /* One address per transport, no service-name look", 2048};
 yv_string_push(&(v_224681), t_63777, 21343, 12);
-yv_str t_63778 = (yv_str){"== YV_RESOLVE_LIMIT) { rc = overflow; break; }\012        memcpy(answers[count++], text, strlen(text) + 1);\012    }\012    if (list) YV_TCP_CALL(freeaddrinfo)(list);\012    if (rc) { *code = rc; return 2; }\012    /* Release the native list before allocating a single Yavo result. No\012     * error or truncation can publish a prefix; Yavo OOM remains fatal. */\012    yv_vec_reserve(out, sizeof(yv_string), count, line, col);\012    for (int i = 0; i < count; ++i) {\012        yv_string *slot = (yv_string *)yv_vec_push_slot(out, sizeof(yv_string), line, col);\012        *slot = yv_string_from((yv_str){answers[i], strlen(answers[i])}, line, col);\012    }\012    return 0;\012}\012\012static struct sockaddr_in yv_tcp_local(int port) {\012    struct sockaddr_in addr = {0};\012    addr.sin_family = AF_INET;\012#ifdef __APPLE__\012    addr.sin_len = sizeof addr;\012#endif\012    addr.sin_addr.s_addr = YV_TCP_CALL(htonl)(INADDR_LOOPBACK);\012    addr.sin_port = YV_TCP_CALL(htons)((uint16_t)port);\012    return addr;\012}\012\012static int yv_socket_bind(struct sockaddr *addr, yv_tcp_len n, int kind,\012                               int64_t *out, int64_t *code) {\012    yv_tcp_fd fd;\012    int error = yv_socket_open(addr->sa_family, kind, NULL, &fd);\012    if (error) { *code = error; return 2; }\012    int one = 1;\012    if ((addr->sa_family == AF_INET6 &&\012         YV_TCP_CALL(setsockopt)(fd, IPPROTO_IPV6, IPV6_V6ONLY, (const char *)&one, sizeof one)) ||\012        YV_TCP_CALL(bind)(fd, addr, n) ||\012        (kind == SOCK_STREAM && YV_TCP_CALL(listen)(fd, 32)) ||\012        YV_TCP_CALL(getsockname)(fd, addr, &n)) {\012        *code = yv_tcp_error(); yv_tcp_drop(fd); return 2;\012    }\012    uint16_t assigned = addr->sa_family == AF_INET6\012        \? ((struct sockaddr_in6 *)addr)->sin6_port : ((struct sockaddr_in *)addr)->sin_port;\012    return yv_socket_publish(fd, YV_TCP_CALL(ntohs)(assigned), kind == SOCK_DGRAM \? addr->sa_family : 0, out, code);\012}\012\012static int yv_tcp_listen_ip(yv_str ip, int64_t port, int64_t *out, int64_t *code,\012                            uint32_t line, uint32_t col) {\012    (void)line; (void)col;\012    struct sock", 2048};
+yv_str t_63778 = (yv_str){"up. */\012    hint.ai_flags = literal \? AI_NUMERICHOST : 0;\012    rc = YV_TCP_CALL(getaddrinfo)(name, NULL, &hint, &list);\012    if (rc == EAI_NONAME\012#ifdef EAI_NODATA\012        || rc == EAI_NODATA\012#endif\012    ) return 0; /* An empty successful list means no usable address. */\012    if (rc) { *code = rc; return 2; }\012    int count = 0, nodes = 0;\012    for (const struct addrinfo *a = list; a; a = a->ai_next) {\012        if (++nodes > YV_RESOLVE_NODES) { rc = overflow; break; }\012        void *bytes;\012        size_t min_len;\012        if (a->ai_family == AF_INET) min_len = sizeof(struct sockaddr_in);\012        else if (a->ai_family == AF_INET6) min_len = sizeof(struct sockaddr_in6);\012        else continue;\012        if (!a->ai_addr || a->ai_addrlen < min_len || a->ai_addr->sa_family != a->ai_family) {\012            rc = EAI_FAIL; break;\012        }\012        if (a->ai_family == AF_INET) bytes = &((struct sockaddr_in *)a->ai_addr)->sin_addr;\012        else {\012            struct sockaddr_in6 *v6 = (struct sockaddr_in6 *)a->ai_addr;\012            if (v6->sin6_scope_id) continue; /* Endpoint cannot carry an interface index. */\012            bytes = &v6->sin6_addr;\012        }\012        char text[INET6_ADDRSTRLEN];\012#ifdef _WIN32\012        const char *ip = yv_ws_inet_ntop(a->ai_family, bytes, text, sizeof text);\012#else\012        const char *ip = inet_ntop(a->ai_family, bytes, text, sizeof text);\012#endif\012        if (!ip) { rc = yv_tcp_error(); if (!rc) rc = EAI_FAIL; break; }\012        int i = 0;\012        while (i < count && strcmp(answers[i], text)) ++i;\012        if (i != count) continue;\012        if (count == YV_RESOLVE_LIMIT) { rc = overflow; break; }\012        memcpy(answers[count++], text, strlen(text) + 1);\012    }\012    if (list) YV_TCP_CALL(freeaddrinfo)(list);\012    if (rc) { *code = rc; return 2; }\012    /* Release the native list before allocating a single Yavo result. No\012     * error or truncation can publish a prefix; Yavo OOM remains fatal. */\012    yv_vec_reserve(out, sizeof(yv_string), count, line, col);\012    for (int i = 0; i < count; ++i) {\012        yv_string *slot = (yv", 2048};
 yv_string_push(&(v_224681), t_63778, 21344, 12);
-yv_str t_63779 = (yv_str){"addr_storage addr;\012    yv_tcp_len n;\012    int status = yv_tcp_address(ip, port, true, &addr, &n, code);\012    return status \? status : yv_socket_bind((struct sockaddr *)&addr, n, SOCK_STREAM, out, code);\012}\012\012static int yv_tcp_listen(int64_t *out, int64_t *code, uint32_t line, uint32_t col) {\012    (void)line; (void)col;\012    int e = yv_tcp_ready();\012    if (e) { *code = e; return 2; }\012    struct sockaddr_in addr = yv_tcp_local(0);\012    return yv_socket_bind((struct sockaddr *)&addr, sizeof addr, SOCK_STREAM, out, code);\012}\012\012/* Poll in short slices only for a published token, so concurrent close\012 * does not wait for the caller's entire budget. Interrupted polls, spurious\012 * wakeups and partial writes all spend the original monotonic deadline. */\012static int yv_tcp_wait(yv_tcp_fd fd, yv_tcp_slot *s, bool writing, int64_t deadline, int64_t *code) {\012    for (;;) {\012        if (s) {\012            yv_lock_acq(&yv_tcp_lock);\012            bool closed = s->token < 0;\012            yv_lock_rel(&yv_tcp_lock);\012            if (closed) return 4;\012        }\012        int64_t left = deadline - yv_monotonic_ms();\012        if (left <= 0) return 3;\012        int ms = s && left > 20 \? 20 : (int)left;\012#ifdef _WIN32\012        fd_set ready, failed;\012        FD_ZERO(&ready); FD_SET(fd, &ready);\012        FD_ZERO(&failed); FD_SET(fd, &failed);\012        struct timeval delay = {ms / 1000, (ms % 1000) * 1000};\012        int n = yv_ws_select(0, writing \? NULL : &ready, writing \? &ready : NULL, &failed, &delay);\012#else\012        struct pollfd p = {fd, writing \? POLLOUT : POLLIN, 0};\012        int n = poll(&p, 1, ms);\012#endif\012        if (n > 0) return yv_monotonic_ms() < deadline \? 0 : 3;\012        if (n < 0) {\012            int e = yv_tcp_error();\012            if (!yv_tcp_retry(e)) { *code = e; return 2; }\012        }\012    }\012}\012\012static int yv_tcp_accept(int64_t token, int64_t timeout_ms, int64_t *out, int64_t *code,\012                         uint32_t line, uint32_t col) {\012    (void)line; (void)col;\012    if (timeout_ms < 1 || timeout_ms > INT32_MAX) return 1;\012    int64_t deadline = yv_monot", 2048};
+yv_str t_63779 = (yv_str){"_string *)yv_vec_push_slot(out, sizeof(yv_string), line, col);\012        *slot = yv_string_from((yv_str){answers[i], strlen(answers[i])}, line, col);\012    }\012    return 0;\012}\012\012static struct sockaddr_in yv_tcp_local(int port) {\012    struct sockaddr_in addr = {0};\012    addr.sin_family = AF_INET;\012#ifdef __APPLE__\012    addr.sin_len = sizeof addr;\012#endif\012    addr.sin_addr.s_addr = YV_TCP_CALL(htonl)(INADDR_LOOPBACK);\012    addr.sin_port = YV_TCP_CALL(htons)((uint16_t)port);\012    return addr;\012}\012\012static int yv_socket_bind(struct sockaddr *addr, yv_tcp_len n, int kind,\012                               int64_t *out, int64_t *code) {\012    yv_tcp_fd fd;\012    int error = yv_socket_open(addr->sa_family, kind, NULL, &fd);\012    if (error) { *code = error; return 2; }\012    int one = 1;\012    if ((addr->sa_family == AF_INET6 &&\012         YV_TCP_CALL(setsockopt)(fd, IPPROTO_IPV6, IPV6_V6ONLY, (const char *)&one, sizeof one)) ||\012        YV_TCP_CALL(bind)(fd, addr, n) ||\012        (kind == SOCK_STREAM && YV_TCP_CALL(listen)(fd, 32)) ||\012        YV_TCP_CALL(getsockname)(fd, addr, &n)) {\012        *code = yv_tcp_error(); yv_tcp_drop(fd); return 2;\012    }\012    uint16_t assigned = addr->sa_family == AF_INET6\012        \? ((struct sockaddr_in6 *)addr)->sin6_port : ((struct sockaddr_in *)addr)->sin_port;\012    return yv_socket_publish(fd, YV_TCP_CALL(ntohs)(assigned), kind == SOCK_DGRAM \? addr->sa_family : 0, out, code);\012}\012\012static int yv_tcp_listen_ip(yv_str ip, int64_t port, int64_t *out, int64_t *code,\012                            uint32_t line, uint32_t col) {\012    (void)line; (void)col;\012    struct sockaddr_storage addr;\012    yv_tcp_len n;\012    int status = yv_tcp_address(ip, port, true, &addr, &n, code);\012    return status \? status : yv_socket_bind((struct sockaddr *)&addr, n, SOCK_STREAM, out, code);\012}\012\012static int yv_tcp_listen(int64_t *out, int64_t *code, uint32_t line, uint32_t col) {\012    (void)line; (void)col;\012    int e = yv_tcp_ready();\012    if (e) { *code = e; return 2; }\012    struct sockaddr_in addr = yv_tcp_local(0);\012    return yv_socket_bind((struct sockaddr *)&ad", 2048};
 yv_string_push(&(v_224681), t_63779, 21345, 12);
-yv_str t_63780 = (yv_str){"onic_ms() + timeout_ms;\012    yv_tcp_slot *s;\012    int status = yv_tcp_pin(token, true, &s);\012    if (status) return status;\012    yv_tcp_fd fd;\012    while (!(status = yv_tcp_wait(s->fd, s, false, deadline, code))) {\012        int e = yv_socket_open(AF_UNSPEC, SOCK_STREAM, s, &fd);\012        if (!e) break;\012        if (!yv_tcp_retry(e)) { *code = e; status = 2; break; }\012    }\012    yv_tcp_unpin(s);\012    return status \? status : yv_socket_publish(fd, 0, 0, out, code);\012}\012\012static int yv_tcp_connect_address(const struct sockaddr *addr, yv_tcp_len n,\012                                  int64_t timeout_ms, int64_t *out, int64_t *code) {\012    int64_t deadline = yv_monotonic_ms() + timeout_ms;\012    yv_tcp_fd fd;\012    int error = yv_socket_open(addr->sa_family, SOCK_STREAM, NULL, &fd);\012    if (error) { *code = error; return 2; }\012    if (YV_TCP_CALL(connect)(fd, addr, n)) {\012        error = yv_tcp_error();\012#ifdef _WIN32\012        bool pending = error == WSAEWOULDBLOCK || error == WSAEINPROGRESS;\012#else\012        bool pending = error == EINPROGRESS || error == EINTR;\012#endif\012        if (pending) {\012            int status = yv_tcp_wait(fd, NULL, true, deadline, code);\012            if (status) { yv_tcp_drop(fd); return status; }\012            yv_tcp_len n = sizeof error;\012            if (YV_TCP_CALL(getsockopt)(fd, SOL_SOCKET, SO_ERROR, (void *)&error, &n))\012                error = yv_tcp_error();\012        }\012        if (error) { *code = error; yv_tcp_drop(fd); return 2; }\012    }\012    return yv_socket_publish(fd, 0, 0, out, code);\012}\012\012static int yv_tcp_connect_ip(yv_str ip, int64_t port, int64_t timeout_ms, int64_t *out,\012                             int64_t *code, uint32_t line, uint32_t col) {\012    (void)line; (void)col;\012    if (timeout_ms < 1 || timeout_ms > INT32_MAX) return 1;\012    struct sockaddr_storage addr;\012    yv_tcp_len n;\012    int status = yv_tcp_address(ip, port, false, &addr, &n, code);\012    return status \? status : yv_tcp_connect_address((struct sockaddr *)&addr, n, timeout_ms, out, code);\012}\012\012static int yv_tcp_connect(int64_t port, int64_t timeout_ms, i", 2048};
+yv_str t_63780 = (yv_str){"dr, sizeof addr, SOCK_STREAM, out, code);\012}\012\012/* Poll in short slices only for a published token, so concurrent close\012 * does not wait for the caller's entire budget. Interrupted polls, spurious\012 * wakeups and partial writes all spend the original monotonic deadline. */\012static int yv_tcp_wait(yv_tcp_fd fd, yv_tcp_slot *s, bool writing, int64_t deadline, int64_t *code) {\012    for (;;) {\012        if (s) {\012            yv_lock_acq(&yv_tcp_lock);\012            bool closed = s->token < 0;\012            yv_lock_rel(&yv_tcp_lock);\012            if (closed) return 4;\012        }\012        int64_t left = deadline - yv_monotonic_ms();\012        if (left <= 0) return 3;\012        int ms = s && left > 20 \? 20 : (int)left;\012#ifdef _WIN32\012        fd_set ready, failed;\012        FD_ZERO(&ready); FD_SET(fd, &ready);\012        FD_ZERO(&failed); FD_SET(fd, &failed);\012        struct timeval delay = {ms / 1000, (ms % 1000) * 1000};\012        int n = yv_ws_select(0, writing \? NULL : &ready, writing \? &ready : NULL, &failed, &delay);\012#else\012        struct pollfd p = {fd, writing \? POLLOUT : POLLIN, 0};\012        int n = poll(&p, 1, ms);\012#endif\012        if (n > 0) return yv_monotonic_ms() < deadline \? 0 : 3;\012        if (n < 0) {\012            int e = yv_tcp_error();\012            if (!yv_tcp_retry(e)) { *code = e; return 2; }\012        }\012    }\012}\012\012static int yv_tcp_accept(int64_t token, int64_t timeout_ms, int64_t *out, int64_t *code,\012                         uint32_t line, uint32_t col) {\012    (void)line; (void)col;\012    if (timeout_ms < 1 || timeout_ms > INT32_MAX) return 1;\012    int64_t deadline = yv_monotonic_ms() + timeout_ms;\012    yv_tcp_slot *s;\012    int status = yv_tcp_pin(token, true, &s);\012    if (status) return status;\012    yv_tcp_fd fd;\012    while (!(status = yv_tcp_wait(s->fd, s, false, deadline, code))) {\012        int e = yv_socket_open(AF_UNSPEC, SOCK_STREAM, s, &fd);\012        if (!e) break;\012        if (!yv_tcp_retry(e)) { *code = e; status = 2; break; }\012    }\012    yv_tcp_unpin(s);\012    return status \? status : yv_socket_publish(fd, 0, 0, out, code);\012}\012\012static int yv_t", 2048};
 yv_string_push(&(v_224681), t_63780, 21346, 12);
-yv_str t_63781 = (yv_str){"nt64_t *out, int64_t *code,\012                          uint32_t line, uint32_t col) {\012    (void)line; (void)col;\012    if (port < 1 || port > 65535 || timeout_ms < 1 || timeout_ms > INT32_MAX) return 1;\012    int e = yv_tcp_ready();\012    if (e) { *code = e; return 2; }\012    struct sockaddr_in addr = yv_tcp_local((int)port);\012    return yv_tcp_connect_address((struct sockaddr *)&addr, sizeof addr, timeout_ms, out, code);\012}\012\012/* A write-half close does not drop the stream or its read half. */\012static int yv_tcp_shutdown_write(int64_t token, int64_t *code, uint32_t line, uint32_t col) {\012    (void)line; (void)col;\012    yv_tcp_slot *s;\012    int status = yv_tcp_pin(token, false, &s);\012    if (status) return status;\012#ifdef _WIN32\012    int how = SD_SEND;\012#else\012    int how = SHUT_WR;\012#endif\012    if (YV_TCP_CALL(shutdown)(s->fd, how)) { *code = yv_tcp_error(); status = 2; }\012    yv_tcp_unpin(s);\012    return status;\012}\012\012/* Receive directly into an exclusively borrowed byte vector. Only a successful\012 * recv publishes length; EOF and every error leave no readable bytes. Delay\012 * any growth until readiness, keep the allocation on all normal returns. */\012static int yv_tcp_read_into(int64_t token, yv_vec *out, int64_t limit, int64_t timeout_ms,\012                            int64_t *count, int64_t *code, uint32_t line, uint32_t col) {\012    out->len = 0;\012    *count = 0;\012    if (limit < 1 || limit > 65536 || timeout_ms < 1 || timeout_ms > INT32_MAX) return 1;\012    int64_t deadline = yv_monotonic_ms() + timeout_ms;\012    yv_tcp_slot *s;\012    int status = yv_tcp_pin(token, false, &s);\012    if (status) return status;\012    while (!(status = yv_tcp_wait(s->fd, s, false, deadline, code))) {\012        /* A caller may bring an odd capacity (e.g. bounded file input).\012         * Don't double that past the maximum socket read when growing it. */\012        yv_grow_capped(&out->ptr, &out->cap, 1, limit, 65536, line, col);\012        int n = (int)YV_TCP_CALL(recv)(s->fd, out->ptr, (int)limit, 0);\012        if (n >= 0) { *count = out->len = n; break; }\012        int e = yv_tcp_error(", 2048};
+yv_str t_63781 = (yv_str){"cp_connect_address(const struct sockaddr *addr, yv_tcp_len n,\012                                  int64_t timeout_ms, int64_t *out, int64_t *code) {\012    int64_t deadline = yv_monotonic_ms() + timeout_ms;\012    yv_tcp_fd fd;\012    int error = yv_socket_open(addr->sa_family, SOCK_STREAM, NULL, &fd);\012    if (error) { *code = error; return 2; }\012    if (YV_TCP_CALL(connect)(fd, addr, n)) {\012        error = yv_tcp_error();\012#ifdef _WIN32\012        bool pending = error == WSAEWOULDBLOCK || error == WSAEINPROGRESS;\012#else\012        bool pending = error == EINPROGRESS || error == EINTR;\012#endif\012        if (pending) {\012            int status = yv_tcp_wait(fd, NULL, true, deadline, code);\012            if (status) { yv_tcp_drop(fd); return status; }\012            yv_tcp_len n = sizeof error;\012            if (YV_TCP_CALL(getsockopt)(fd, SOL_SOCKET, SO_ERROR, (void *)&error, &n))\012                error = yv_tcp_error();\012        }\012        if (error) { *code = error; yv_tcp_drop(fd); return 2; }\012    }\012    return yv_socket_publish(fd, 0, 0, out, code);\012}\012\012static int yv_tcp_connect_ip(yv_str ip, int64_t port, int64_t timeout_ms, int64_t *out,\012                             int64_t *code, uint32_t line, uint32_t col) {\012    (void)line; (void)col;\012    if (timeout_ms < 1 || timeout_ms > INT32_MAX) return 1;\012    struct sockaddr_storage addr;\012    yv_tcp_len n;\012    int status = yv_tcp_address(ip, port, false, &addr, &n, code);\012    return status \? status : yv_tcp_connect_address((struct sockaddr *)&addr, n, timeout_ms, out, code);\012}\012\012static int yv_tcp_connect(int64_t port, int64_t timeout_ms, int64_t *out, int64_t *code,\012                          uint32_t line, uint32_t col) {\012    (void)line; (void)col;\012    if (port < 1 || port > 65535 || timeout_ms < 1 || timeout_ms > INT32_MAX) return 1;\012    int e = yv_tcp_ready();\012    if (e) { *code = e; return 2; }\012    struct sockaddr_in addr = yv_tcp_local((int)port);\012    return yv_tcp_connect_address((struct sockaddr *)&addr, sizeof addr, timeout_ms, out, code);\012}\012\012/* A write-half close does not drop the stream or its re", 2048};
 yv_string_push(&(v_224681), t_63781, 21347, 12);
-yv_str t_63782 = (yv_str){");\012        if (!yv_tcp_retry(e)) { *code = e; status = 2; break; }\012    }\012    yv_tcp_unpin(s);\012    return status;\012}\012\012/* Preserve the owned-result API, including a null vector on EOF or error. */\012static int yv_tcp_read(int64_t token, int64_t limit, int64_t timeout_ms, yv_vec *out,\012                       int64_t *code, uint32_t line, uint32_t col) {\012    *out = (yv_vec){0};\012    int64_t count;\012    int status = yv_tcp_read_into(token, out, limit, timeout_ms, &count, code, line, col);\012    if (!count) yv_vec_free(out);\012    return status;\012}\012\012/* All bytes on success. On error a prefix may already have reached the peer;\012 * close the stream rather than repeating a frame. */\012static int yv_tcp_write(int64_t token, yv_vec data, int64_t timeout_ms, int64_t *code,\012                        uint32_t line, uint32_t col) {\012    (void)line; (void)col;\012    if (timeout_ms < 1 || timeout_ms > INT32_MAX) return 1;\012    int64_t deadline = yv_monotonic_ms() + timeout_ms;\012    yv_tcp_slot *s;\012    int status = yv_tcp_pin(token, false, &s);\012    if (status) return status;\012    int flags = 0;\012#ifdef MSG_NOSIGNAL\012    flags = MSG_NOSIGNAL;\012#endif\012    int64_t pos = 0;\012    while (pos < data.len && !(status = yv_tcp_wait(s->fd, s, true, deadline, code))) {\012        int count = data.len - pos > 65536 \? 65536 : (int)(data.len - pos);\012        int n = (int)YV_TCP_CALL(send)(s->fd, (const char *)data.ptr + pos, count, flags);\012        if (n > 0) { pos += n; continue; }\012        if (!n) { status = 4; break; }\012        int e = yv_tcp_error();\012        if (!yv_tcp_retry(e)) { *code = e; status = 2; break; }\012    }\012    yv_tcp_unpin(s);\012    return status;\012}\012/* Datagram owners are typed even at the low-level binding. Legacy int tokens\012 * cannot pin or close datagrams even if the numeric value happened to match.\012 * Share the same 256 slots, deadlines and noninheritable socket setup. */\012typedef struct { int64_t token; } yv_datagram;\012\012static int yv_datagram_bind(yv_str ip, int64_t port, yv_datagram *out, int64_t *code,\012                            uint32_t line, uint32_t col)", 2048};
+yv_str t_63782 = (yv_str){"ad half. */\012static int yv_tcp_shutdown_write(int64_t token, int64_t *code, uint32_t line, uint32_t col) {\012    (void)line; (void)col;\012    yv_tcp_slot *s;\012    int status = yv_tcp_pin(token, false, &s);\012    if (status) return status;\012#ifdef _WIN32\012    int how = SD_SEND;\012#else\012    int how = SHUT_WR;\012#endif\012    if (YV_TCP_CALL(shutdown)(s->fd, how)) { *code = yv_tcp_error(); status = 2; }\012    yv_tcp_unpin(s);\012    return status;\012}\012\012/* Receive directly into an exclusively borrowed byte vector. Only a successful\012 * recv publishes length; EOF and every error leave no readable bytes. Delay\012 * any growth until readiness, keep the allocation on all normal returns. */\012static int yv_tcp_read_into(int64_t token, yv_vec *out, int64_t limit, int64_t timeout_ms,\012                            int64_t *count, int64_t *code, uint32_t line, uint32_t col) {\012    out->len = 0;\012    *count = 0;\012    if (limit < 1 || limit > 65536 || timeout_ms < 1 || timeout_ms > INT32_MAX) return 1;\012    int64_t deadline = yv_monotonic_ms() + timeout_ms;\012    yv_tcp_slot *s;\012    int status = yv_tcp_pin(token, false, &s);\012    if (status) return status;\012    while (!(status = yv_tcp_wait(s->fd, s, false, deadline, code))) {\012        /* A caller may bring an odd capacity (e.g. bounded file input).\012         * Don't double that past the maximum socket read when growing it. */\012        yv_grow_capped(&out->ptr, &out->cap, 1, limit, 65536, line, col);\012        int n = (int)YV_TCP_CALL(recv)(s->fd, out->ptr, (int)limit, 0);\012        if (n >= 0) { *count = out->len = n; break; }\012        int e = yv_tcp_error();\012        if (!yv_tcp_retry(e)) { *code = e; status = 2; break; }\012    }\012    yv_tcp_unpin(s);\012    return status;\012}\012\012/* Preserve the owned-result API, including a null vector on EOF or error. */\012static int yv_tcp_read(int64_t token, int64_t limit, int64_t timeout_ms, yv_vec *out,\012                       int64_t *code, uint32_t line, uint32_t col) {\012    *out = (yv_vec){0};\012    int64_t count;\012    int status = yv_tcp_read_into(token, out, limit, timeout_ms, &count, code, line", 2048};
 yv_string_push(&(v_224681), t_63782, 21348, 12);
-yv_str t_63783 = (yv_str){" {\012    (void)line; (void)col;\012    struct sockaddr_storage addr;\012    yv_tcp_len n;\012    int status = yv_tcp_address(ip, port, true, &addr, &n, code);\012    return status \? status : yv_socket_bind((struct sockaddr *)&addr, n, SOCK_DGRAM, &out->token, code);\012}\012\012static int yv_datagram_close(yv_datagram *owner, int64_t *code, uint32_t line, uint32_t col) {\012    (void)line; (void)col;\012    int64_t token = owner->token;\012    owner->token = 0; /* disarm even if OS close fails */\012    return token \? yv_socket_close(token, true, code) : 0;\012}\012static void yv_datagram_drop(yv_datagram *owner) {\012    int64_t ignored;\012    (void)yv_datagram_close(owner, &ignored, 0, 0);\012}\012static int yv_datagram_port(const yv_datagram *owner, int64_t *out, int64_t *code,\012                            uint32_t line, uint32_t col) {\012    (void)code; (void)line; (void)col;\012    yv_tcp_slot *s;\012    int status = yv_tcp_pin(owner->token, YV_DATAGRAM, &s);\012    if (!status) { *out = s->port; yv_tcp_unpin(s); }\012    return status;\012}\012\012static int yv_datagram_send(const yv_datagram *owner, yv_str ip, int64_t port, yv_vec payload,\012                            int64_t timeout_ms, int64_t *code, uint32_t line, uint32_t col) {\012    (void)line; (void)col;\012    if (timeout_ms < 1 || timeout_ms > INT32_MAX || payload.len < 0 || payload.len > 65507) return 1;\012    int64_t deadline = yv_monotonic_ms() + timeout_ms;\012    struct sockaddr_storage peer;\012    yv_tcp_len peer_len;\012    int status = yv_tcp_address(ip, port, false, &peer, &peer_len, code);\012    if (status) return status;\012    yv_tcp_slot *s;\012    status = yv_tcp_pin(owner->token, YV_DATAGRAM, &s);\012    if (status) return status;\012    if (s->udp_family != peer.ss_family) status = 1;\012    else while (!(status = yv_tcp_wait(s->fd, s, true, deadline, code))) {\012        /* Do not skip zero bytes: it is a real message. Never split or resend\012         * a short positive send as a second independent datagram. */\012        int n = (int)YV_TCP_CALL(sendto)(s->fd, payload.len \? (const char *)payload.ptr : \"\",\012            (int)payload.len, 0, (struc", 2048};
+yv_str t_63783 = (yv_str){", col);\012    if (!count) yv_vec_free(out);\012    return status;\012}\012\012/* All bytes on success. On error a prefix may already have reached the peer;\012 * close the stream rather than repeating a frame. */\012static int yv_tcp_write(int64_t token, yv_vec data, int64_t timeout_ms, int64_t *code,\012                        uint32_t line, uint32_t col) {\012    (void)line; (void)col;\012    if (timeout_ms < 1 || timeout_ms > INT32_MAX) return 1;\012    int64_t deadline = yv_monotonic_ms() + timeout_ms;\012    yv_tcp_slot *s;\012    int status = yv_tcp_pin(token, false, &s);\012    if (status) return status;\012    int flags = 0;\012#ifdef MSG_NOSIGNAL\012    flags = MSG_NOSIGNAL;\012#endif\012    int64_t pos = 0;\012    while (pos < data.len && !(status = yv_tcp_wait(s->fd, s, true, deadline, code))) {\012        int count = data.len - pos > 65536 \? 65536 : (int)(data.len - pos);\012        int n = (int)YV_TCP_CALL(send)(s->fd, (const char *)data.ptr + pos, count, flags);\012        if (n > 0) { pos += n; continue; }\012        if (!n) { status = 4; break; }\012        int e = yv_tcp_error();\012        if (!yv_tcp_retry(e)) { *code = e; status = 2; break; }\012    }\012    yv_tcp_unpin(s);\012    return status;\012}\012/* Datagram owners are typed even at the low-level binding. Legacy int tokens\012 * cannot pin or close datagrams even if the numeric value happened to match.\012 * Share the same 256 slots, deadlines and noninheritable socket setup. */\012typedef struct { int64_t token; } yv_datagram;\012\012static int yv_datagram_bind(yv_str ip, int64_t port, yv_datagram *out, int64_t *code,\012                            uint32_t line, uint32_t col) {\012    (void)line; (void)col;\012    struct sockaddr_storage addr;\012    yv_tcp_len n;\012    int status = yv_tcp_address(ip, port, true, &addr, &n, code);\012    return status \? status : yv_socket_bind((struct sockaddr *)&addr, n, SOCK_DGRAM, &out->token, code);\012}\012\012static int yv_datagram_close(yv_datagram *owner, int64_t *code, uint32_t line, uint32_t col) {\012    (void)line; (void)col;\012    int64_t token = owner->token;\012    owner->token = 0; /* disarm even if OS close fails */\012    r", 2048};
 yv_string_push(&(v_224681), t_63783, 21349, 12);
-yv_str t_63784 = (yv_str){"t sockaddr *)&peer, peer_len);\012        if (n == payload.len) break;\012        if (n >= 0) {\012#ifdef _WIN32\012            *code = WSAEMSGSIZE;\012#else\012            *code = EMSGSIZE;\012#endif\012            status = 2; break;\012        }\012        int e = yv_tcp_error();\012        if (!yv_tcp_retry(e)) { *code = e; status = 2; break; }\012    }\012    yv_tcp_unpin(s);\012    return status;\012}\012\012/* The extra byte distinguishes an exact fit from silent POSIX truncation,\012 * including at limit zero. Winsock reports WSAEMSGSIZE on a larger packet;\012 * do not inspect its partial buffer or rely on the sender address on error.\012 * Both paths consume one message and publish no prefix on truncation. */\012static int yv_datagram_receive(const yv_datagram *owner, yv_vec *dst, yv_string *ip, int64_t *port,\012                               int64_t limit, int64_t timeout_ms, bool *whole, int64_t *code,\012                               uint32_t line, uint32_t col) {\012    dst->len = 0; ip->len = 0; *port = 0; *whole = false;\012    if (limit < 0 || limit > 65535 || timeout_ms < 1 || timeout_ms > INT32_MAX) return 1;\012    int64_t deadline = yv_monotonic_ms() + timeout_ms;\012    yv_tcp_slot *s;\012    int status = yv_tcp_pin(owner->token, YV_DATAGRAM, &s);\012    if (status) return status;\012    while (!(status = yv_tcp_wait(s->fd, s, false, deadline, code))) {\012        yv_grow_capped(&dst->ptr, &dst->cap, 1, limit + 1, 65536, line, col);\012        struct sockaddr_storage peer = {0};\012        yv_tcp_len len = sizeof peer;\012        int n = (int)YV_TCP_CALL(recvfrom)(s->fd, (char *)dst->ptr, (int)(limit + 1), 0,\012                                           (struct sockaddr *)&peer, &len);\012        if (n < 0) {\012            int e = yv_tcp_error();\012#ifdef _WIN32\012            if (e == WSAEMSGSIZE) break;\012#endif\012            if (yv_tcp_retry(e)) continue;\012            *code = e; status = 2; break;\012        }\012        if (n > limit) break;\012        char text[INET6_ADDRSTRLEN];\012        void *addr; uint16_t number;\012        if (peer.ss_family == AF_INET && len >= (yv_tcp_len)sizeof(struct sockaddr_in)) {\012      ", 2048};
+yv_str t_63784 = (yv_str){"eturn token \? yv_socket_close(token, true, code) : 0;\012}\012static void yv_datagram_drop(yv_datagram *owner) {\012    int64_t ignored;\012    (void)yv_datagram_close(owner, &ignored, 0, 0);\012}\012static int yv_datagram_port(const yv_datagram *owner, int64_t *out, int64_t *code,\012                            uint32_t line, uint32_t col) {\012    (void)code; (void)line; (void)col;\012    yv_tcp_slot *s;\012    int status = yv_tcp_pin(owner->token, YV_DATAGRAM, &s);\012    if (!status) { *out = s->port; yv_tcp_unpin(s); }\012    return status;\012}\012\012static int yv_datagram_send(const yv_datagram *owner, yv_str ip, int64_t port, yv_vec payload,\012                            int64_t timeout_ms, int64_t *code, uint32_t line, uint32_t col) {\012    (void)line; (void)col;\012    if (timeout_ms < 1 || timeout_ms > INT32_MAX || payload.len < 0 || payload.len > 65507) return 1;\012    int64_t deadline = yv_monotonic_ms() + timeout_ms;\012    struct sockaddr_storage peer;\012    yv_tcp_len peer_len;\012    int status = yv_tcp_address(ip, port, false, &peer, &peer_len, code);\012    if (status) return status;\012    yv_tcp_slot *s;\012    status = yv_tcp_pin(owner->token, YV_DATAGRAM, &s);\012    if (status) return status;\012    if (s->udp_family != peer.ss_family) status = 1;\012    else while (!(status = yv_tcp_wait(s->fd, s, true, deadline, code))) {\012        /* Do not skip zero bytes: it is a real message. Never split or resend\012         * a short positive send as a second independent datagram. */\012        int n = (int)YV_TCP_CALL(sendto)(s->fd, payload.len \? (const char *)payload.ptr : \"\",\012            (int)payload.len, 0, (struct sockaddr *)&peer, peer_len);\012        if (n == payload.len) break;\012        if (n >= 0) {\012#ifdef _WIN32\012            *code = WSAEMSGSIZE;\012#else\012            *code = EMSGSIZE;\012#endif\012            status = 2; break;\012        }\012        int e = yv_tcp_error();\012        if (!yv_tcp_retry(e)) { *code = e; status = 2; break; }\012    }\012    yv_tcp_unpin(s);\012    return status;\012}\012\012/* The extra byte distinguishes an exact fit from silent POSIX truncation,\012 * including at limit zero. Winsoc", 2048};
 yv_string_push(&(v_224681), t_63784, 21350, 12);
-yv_str t_63785 = (yv_str){"      struct sockaddr_in *a = (struct sockaddr_in *)&peer;\012            addr = &a->sin_addr; number = a->sin_port;\012        } else if (peer.ss_family == AF_INET6 && len >= (yv_tcp_len)sizeof(struct sockaddr_in6)) {\012            struct sockaddr_in6 *a = (struct sockaddr_in6 *)&peer;\012            if (a->sin6_scope_id) { status = 1; break; } /* Endpoint has no scope identifier. */\012            addr = &a->sin6_addr; number = a->sin6_port;\012        } else { status = 1; break; }\012#ifdef _WIN32\012        const char *rendered = yv_ws_inet_ntop(peer.ss_family, addr, text, sizeof text);\012#else\012        const char *rendered = inet_ntop(peer.ss_family, addr, text, sizeof text);\012#endif\012        if (!rendered) { *code = yv_tcp_error(); status = 2; break; }\012        yv_string_push(ip, (yv_str){text, (int64_t)strlen(text)}, line, col);\012        *port = YV_TCP_CALL(ntohs)(number);\012        dst->len = n;\012        *whole = true;\012        break;\012    }\012    yv_tcp_unpin(s);\012    return status;\012}\012#undef YV_TCP_CALL\012#undef YV_TCP_BAD\012#undef YV_TCP_FULL\012\012/* Small per-thread ids; 0 means \"nobody\". */\012static uint64_t yv_next_tid = 1;\012static _Thread_local uint64_t yv_tid = 0;\012static uint64_t yv_thread_id(void) {\012    if (yv_tid == 0) yv_tid = __atomic_fetch_add(&yv_next_tid, 1, __ATOMIC_RELAXED);\012    return yv_tid;\012}\012\012/* Lock every access, including before the first spawn. Generated print\012 * statements take the outer lock only after evaluating their expressions;\012 * yv_write/yv_flush also take it so runtime callers cannot bypass it. The\012 * thread-local depth makes these nested calls and fatal paths reentrant.\012 * No code holding the output lock acquires the input lock. */\012static yv_lockt yv_out_lk = YV_LOCK_INIT;\012static yv_lockt yv_in_lk = YV_LOCK_INIT;\012static _Thread_local unsigned yv_out_depth = 0;\012static void yv_out_lock(void) {\012    if (yv_out_depth++ == 0) {\012#ifdef _WIN32\012        AcquireSRWLockExclusive(&yv_out_lk);\012#else\012        /* Lock failure itself cannot recurse into the buffered panic path. */\012        if (pthread_mutex_lock(&yv_out_lk) != 0) yv_output", 2048};
+yv_str t_63785 = (yv_str){"k reports WSAEMSGSIZE on a larger packet;\012 * do not inspect its partial buffer or rely on the sender address on error.\012 * Both paths consume one message and publish no prefix on truncation. */\012static int yv_datagram_receive(const yv_datagram *owner, yv_vec *dst, yv_string *ip, int64_t *port,\012                               int64_t limit, int64_t timeout_ms, bool *whole, int64_t *code,\012                               uint32_t line, uint32_t col) {\012    dst->len = 0; ip->len = 0; *port = 0; *whole = false;\012    if (limit < 0 || limit > 65535 || timeout_ms < 1 || timeout_ms > INT32_MAX) return 1;\012    int64_t deadline = yv_monotonic_ms() + timeout_ms;\012    yv_tcp_slot *s;\012    int status = yv_tcp_pin(owner->token, YV_DATAGRAM, &s);\012    if (status) return status;\012    while (!(status = yv_tcp_wait(s->fd, s, false, deadline, code))) {\012        yv_grow_capped(&dst->ptr, &dst->cap, 1, limit + 1, 65536, line, col);\012        struct sockaddr_storage peer = {0};\012        yv_tcp_len len = sizeof peer;\012        int n = (int)YV_TCP_CALL(recvfrom)(s->fd, (char *)dst->ptr, (int)(limit + 1), 0,\012                                           (struct sockaddr *)&peer, &len);\012        if (n < 0) {\012            int e = yv_tcp_error();\012#ifdef _WIN32\012            if (e == WSAEMSGSIZE) break;\012#endif\012            if (yv_tcp_retry(e)) continue;\012            *code = e; status = 2; break;\012        }\012        if (n > limit) break;\012        char text[INET6_ADDRSTRLEN];\012        void *addr; uint16_t number;\012        if (peer.ss_family == AF_INET && len >= (yv_tcp_len)sizeof(struct sockaddr_in)) {\012            struct sockaddr_in *a = (struct sockaddr_in *)&peer;\012            addr = &a->sin_addr; number = a->sin_port;\012        } else if (peer.ss_family == AF_INET6 && len >= (yv_tcp_len)sizeof(struct sockaddr_in6)) {\012            struct sockaddr_in6 *a = (struct sockaddr_in6 *)&peer;\012            if (a->sin6_scope_id) { status = 1; break; } /* Endpoint has no scope identifier. */\012            addr = &a->sin6_addr; number = a->sin6_port;\012        } else { status = 1; break; }\012#if", 2048};
 yv_string_push(&(v_224681), t_63785, 21351, 12);
-yv_str t_63786 = (yv_str){"_failure(yv_io_line, yv_io_col);\012#endif\012    }\012}\012static void yv_out_unlock(void) {\012    if (--yv_out_depth == 0) yv_lock_rel(&yv_out_lk);\012}\012static void yv_in_lock(void) { yv_lock_acq(&yv_in_lk); }\012static void yv_in_unlock(void) { yv_lock_rel(&yv_in_lk); }\012\012/* ---- Header blocks for Rc, Arc and Mutex. ---- */\012typedef struct {\012    yv_lockt lk;\012    uint64_t owner;  /* Mutex: the thread holding the lock, 0 if free */\012    int64_t count;   /* Rc/Arc: number of handles */\012} yv_hdr;\012#define YV_HDR_SIZE ((sizeof(yv_hdr) + 15) & ~(size_t)15)\012\012static void *yv_hdr_alloc(size_t size, bool with_lock, uint32_t line, uint32_t col) {\012    char *base = (char *)yv_box_alloc(YV_HDR_SIZE + size, line, col);\012    yv_hdr *h = (yv_hdr *)base;\012    if (with_lock) yv_lock_init(&h->lk);\012    h->owner = 0;\012    h->count = 1;\012    return base + YV_HDR_SIZE;\012}\012static yv_hdr *yv_hdr_of(const void *p) { return (yv_hdr *)((char *)p - YV_HDR_SIZE); }\012static void yv_hdr_free(void *p, bool with_lock) {\012    yv_hdr *h = yv_hdr_of(p);\012    if (with_lock) yv_lock_destroy(&h->lk);\012    yv_box_free(h);\012}\012\012/* Rc: plain counts (never shared between threads). Arc: atomic counts. Release returns\012 * true when the last handle is gone and the content must be dropped. */\012static void *yv_rc_retain(void *p) {\012    yv_hdr_of(p)->count++;\012    return p;\012}\012static bool yv_rc_release(void *p) { return --yv_hdr_of(p)->count == 0; }\012static void *yv_arc_retain(void *p) {\012    __atomic_add_fetch(&yv_hdr_of(p)->count, 1, __ATOMIC_RELAXED);\012    return p;\012}\012static bool yv_arc_release(void *p) { return __atomic_sub_fetch(&yv_hdr_of(p)->count, 1, __ATOMIC_ACQ_REL) == 0; }\012\012/* Mutex: `lock` blocks; locking again on the holding thread panics (P8). `tryLock` fails on\012 * any contention, the holding thread included. */\012static void *yv_mutex_lock(void *m, uint32_t line, uint32_t col) {\012    yv_hdr *h = yv_hdr_of(m);\012    uint64_t me = yv_thread_id();\012    if (__atomic_load_n(&h->owner, __ATOMIC_RELAXED) == me) {\012        yv_panic(\"P-LOCK-REENTRANT\", \"this thread already holds the lock\", line, col);\012 ", 2048};
+yv_str t_63786 = (yv_str){"def _WIN32\012        const char *rendered = yv_ws_inet_ntop(peer.ss_family, addr, text, sizeof text);\012#else\012        const char *rendered = inet_ntop(peer.ss_family, addr, text, sizeof text);\012#endif\012        if (!rendered) { *code = yv_tcp_error(); status = 2; break; }\012        yv_string_push(ip, (yv_str){text, (int64_t)strlen(text)}, line, col);\012        *port = YV_TCP_CALL(ntohs)(number);\012        dst->len = n;\012        *whole = true;\012        break;\012    }\012    yv_tcp_unpin(s);\012    return status;\012}\012#undef YV_TCP_CALL\012#undef YV_TCP_BAD\012#undef YV_TCP_FULL\012\012/* Small per-thread ids; 0 means \"nobody\". */\012static uint64_t yv_next_tid = 1;\012static _Thread_local uint64_t yv_tid = 0;\012static uint64_t yv_thread_id(void) {\012    if (yv_tid == 0) yv_tid = __atomic_fetch_add(&yv_next_tid, 1, __ATOMIC_RELAXED);\012    return yv_tid;\012}\012\012/* Lock every access, including before the first spawn. Generated print\012 * statements take the outer lock only after evaluating their expressions;\012 * yv_write/yv_flush also take it so runtime callers cannot bypass it. The\012 * thread-local depth makes these nested calls and fatal paths reentrant.\012 * No code holding the output lock acquires the input lock. */\012static yv_lockt yv_out_lk = YV_LOCK_INIT;\012static yv_lockt yv_in_lk = YV_LOCK_INIT;\012static _Thread_local unsigned yv_out_depth = 0;\012static void yv_out_lock(void) {\012    if (yv_out_depth++ == 0) {\012#ifdef _WIN32\012        AcquireSRWLockExclusive(&yv_out_lk);\012#else\012        /* Lock failure itself cannot recurse into the buffered panic path. */\012        if (pthread_mutex_lock(&yv_out_lk) != 0) yv_output_failure(yv_io_line, yv_io_col);\012#endif\012    }\012}\012static void yv_out_unlock(void) {\012    if (--yv_out_depth == 0) yv_lock_rel(&yv_out_lk);\012}\012static void yv_in_lock(void) { yv_lock_acq(&yv_in_lk); }\012static void yv_in_unlock(void) { yv_lock_rel(&yv_in_lk); }\012\012/* ---- Header blocks for Rc, Arc and Mutex. ---- */\012typedef struct {\012    yv_lockt lk;\012    uint64_t owner;  /* Mutex: the thread holding the lock, 0 if free */\012    int64_t count;   /* Rc/Arc: number of handles */\012} yv_hd", 2048};
 yv_string_push(&(v_224681), t_63786, 21352, 12);
-yv_str t_63787 = (yv_str){"   }\012    yv_lock_acq(&h->lk);\012    __atomic_store_n(&h->owner, me, __ATOMIC_RELAXED);\012    return m;\012}\012static void *yv_mutex_try_lock(void *m) {\012    yv_hdr *h = yv_hdr_of(m);\012    if (__atomic_load_n(&h->owner, __ATOMIC_RELAXED) == yv_thread_id()) return NULL;\012    if (!yv_lock_try(&h->lk)) return NULL;\012    __atomic_store_n(&h->owner, yv_thread_id(), __ATOMIC_RELAXED);\012    return m;\012}\012static void yv_mutex_unlock(void *m) {\012    yv_hdr *h = yv_hdr_of(m);\012    __atomic_store_n(&h->owner, 0, __ATOMIC_RELAXED);\012    yv_lock_rel(&h->lk);\012}\012\012/* ---- Channel[T]: a bounded queue of `esz`-byte values. ---- */\012typedef struct yv_chan {\012    yv_lockt lk;\012    yv_condt nonempty, nonfull;\012    int64_t refs;\012    bool closed;\012    int64_t cap, head, len;\012    size_t esz;\012    char *buf;\012    void (*drop)(void *);\012} yv_chan;\012\012static yv_chan *yv_chan_new(int64_t cap, size_t esz, void (*drop)(void *), uint32_t line, uint32_t col) {\012    if (cap <= 0) yv_panic(\"P-CHANNEL-CAP\", \"channel capacity must be positive\", line, col);\012    size_t bytes;\012    if (__builtin_mul_overflow((size_t)cap, esz \? esz : 1, &bytes) || bytes > (size_t)PTRDIFF_MAX) yv_capacity_overflow(line, col);\012    yv_chan *c = (yv_chan *)yv_box_alloc(sizeof(yv_chan), line, col);\012    c->buf = (char *)yv_box_alloc(bytes, line, col);\012    yv_lock_init(&c->lk);\012    yv_cond_init(&c->nonempty);\012    yv_cond_init(&c->nonfull);\012    c->refs = 1;\012    c->closed = false;\012    c->cap = cap;\012    c->head = c->len = 0;\012    c->esz = esz;\012    c->drop = drop;\012    return c;\012}\012/* Moves `*v` into the queue (true), or leaves it with the caller when closed (false). */\012static bool yv_chan_send(yv_chan *c, const void *v) {\012    yv_lock_acq(&c->lk);\012    while (c->len == c->cap && !c->closed) yv_cond_wait(&c->nonfull, &c->lk);\012    if (c->closed) {\012        yv_lock_rel(&c->lk);\012        return false;\012    }\012    memcpy(c->buf + (size_t)((c->head + c->len) % c->cap) * c->esz, v, c->esz);\012    c->len++;\012    yv_cond_wake(&c->nonempty);\012    yv_lock_rel(&c->lk);\012    return true;\012}\012/* Moves the oldest value into `*out` (true); f", 2048};
+yv_str t_63787 = (yv_str){"r;\012#define YV_HDR_SIZE ((sizeof(yv_hdr) + 15) & ~(size_t)15)\012\012static void *yv_hdr_alloc(size_t size, bool with_lock, uint32_t line, uint32_t col) {\012    char *base = (char *)yv_box_alloc(YV_HDR_SIZE + size, line, col);\012    yv_hdr *h = (yv_hdr *)base;\012    if (with_lock) yv_lock_init(&h->lk);\012    h->owner = 0;\012    h->count = 1;\012    return base + YV_HDR_SIZE;\012}\012static yv_hdr *yv_hdr_of(const void *p) { return (yv_hdr *)((char *)p - YV_HDR_SIZE); }\012static void yv_hdr_free(void *p, bool with_lock) {\012    yv_hdr *h = yv_hdr_of(p);\012    if (with_lock) yv_lock_destroy(&h->lk);\012    yv_box_free(h);\012}\012\012/* Rc: plain counts (never shared between threads). Arc: atomic counts. Release returns\012 * true when the last handle is gone and the content must be dropped. */\012static void *yv_rc_retain(void *p) {\012    yv_hdr_of(p)->count++;\012    return p;\012}\012static bool yv_rc_release(void *p) { return --yv_hdr_of(p)->count == 0; }\012static void *yv_arc_retain(void *p) {\012    __atomic_add_fetch(&yv_hdr_of(p)->count, 1, __ATOMIC_RELAXED);\012    return p;\012}\012static bool yv_arc_release(void *p) { return __atomic_sub_fetch(&yv_hdr_of(p)->count, 1, __ATOMIC_ACQ_REL) == 0; }\012\012/* Mutex: `lock` blocks; locking again on the holding thread panics (P8). `tryLock` fails on\012 * any contention, the holding thread included. */\012static void *yv_mutex_lock(void *m, uint32_t line, uint32_t col) {\012    yv_hdr *h = yv_hdr_of(m);\012    uint64_t me = yv_thread_id();\012    if (__atomic_load_n(&h->owner, __ATOMIC_RELAXED) == me) {\012        yv_panic(\"P-LOCK-REENTRANT\", \"this thread already holds the lock\", line, col);\012    }\012    yv_lock_acq(&h->lk);\012    __atomic_store_n(&h->owner, me, __ATOMIC_RELAXED);\012    return m;\012}\012static void *yv_mutex_try_lock(void *m) {\012    yv_hdr *h = yv_hdr_of(m);\012    if (__atomic_load_n(&h->owner, __ATOMIC_RELAXED) == yv_thread_id()) return NULL;\012    if (!yv_lock_try(&h->lk)) return NULL;\012    __atomic_store_n(&h->owner, yv_thread_id(), __ATOMIC_RELAXED);\012    return m;\012}\012static void yv_mutex_unlock(void *m) {\012    yv_hdr *h = yv_hdr_of(m);\012    __atomic_store_n(&", 2048};
 yv_string_push(&(v_224681), t_63787, 21353, 12);
-yv_str t_63788 = (yv_str){"alse once closed and empty. */\012static bool yv_chan_recv(yv_chan *c, void *out) {\012    yv_lock_acq(&c->lk);\012    while (c->len == 0 && !c->closed) yv_cond_wait(&c->nonempty, &c->lk);\012    if (c->len == 0) {\012        yv_lock_rel(&c->lk);\012        return false;\012    }\012    memcpy(out, c->buf + (size_t)c->head * c->esz, c->esz);\012    c->head = (c->head + 1) % c->cap;\012    c->len--;\012    yv_cond_wake(&c->nonfull);\012    yv_lock_rel(&c->lk);\012    return true;\012}\012static void yv_chan_close(yv_chan *c) {\012    yv_lock_acq(&c->lk);\012    c->closed = true;\012    yv_cond_wake(&c->nonempty);\012    yv_cond_wake(&c->nonfull);\012    yv_lock_rel(&c->lk);\012}\012static yv_chan *yv_chan_clone(yv_chan *c) {\012    __atomic_add_fetch(&c->refs, 1, __ATOMIC_RELAXED);\012    return c;\012}\012static void yv_chan_drop(yv_chan **p) {\012    yv_chan *c = *p;\012    *p = NULL;\012    if (c == NULL || __atomic_sub_fetch(&c->refs, 1, __ATOMIC_ACQ_REL) != 0) return;\012    if (c->drop) {\012        for (int64_t i = 0; i < c->len; i++) c->drop(c->buf + (size_t)((c->head + i) % c->cap) * c->esz);\012    }\012    yv_box_free(c->buf);\012    yv_lock_destroy(&c->lk);\012    yv_cond_destroy(&c->nonempty);\012    yv_cond_destroy(&c->nonfull);\012    yv_box_free(c);\012}\012\012/* ---- Threads: `scope` and `spawn`. ----\012 * Every spawned thread has a join record owned by its scope; dropping the scope (normal end,\012 * `return`, `break`, `try`) waits for the threads that were not joined, drops results nobody\012 * took and frees the records (P3). */\012typedef struct yv_join_base {\012    yv_thread th;\012    bool joined, taken;\012    void (*drop_ret)(void *);\012    void *ret;\012    void (*run)(void *);\012    void *args;\012} yv_join_base;\012\012typedef struct {\012    yv_join_base **items;\012    int64_t len, cap;\012} yv_scope;\012\012#ifdef _WIN32\012static DWORD WINAPI yv_thread_main(LPVOID p) {\012    yv_join_base *j = (yv_join_base *)p;\012    yv_stack_guard_thread();\012    j->run(j->args);\012    yv_release_done();\012    return 0;\012}\012#else\012static void *yv_thread_main(void *p) {\012    yv_join_base *j = (yv_join_base *)p;\012    yv_stack_guard_thread();\012    j->run(j->args);\012    yv_release_done()", 2048};
+yv_str t_63788 = (yv_str){"h->owner, 0, __ATOMIC_RELAXED);\012    yv_lock_rel(&h->lk);\012}\012\012/* ---- Channel[T]: a bounded queue of `esz`-byte values. ---- */\012typedef struct yv_chan {\012    yv_lockt lk;\012    yv_condt nonempty, nonfull;\012    int64_t refs;\012    bool closed;\012    int64_t cap, head, len;\012    size_t esz;\012    char *buf;\012    void (*drop)(void *);\012} yv_chan;\012\012static yv_chan *yv_chan_new(int64_t cap, size_t esz, void (*drop)(void *), uint32_t line, uint32_t col) {\012    if (cap <= 0) yv_panic(\"P-CHANNEL-CAP\", \"channel capacity must be positive\", line, col);\012    size_t bytes;\012    if (__builtin_mul_overflow((size_t)cap, esz \? esz : 1, &bytes) || bytes > (size_t)PTRDIFF_MAX) yv_capacity_overflow(line, col);\012    yv_chan *c = (yv_chan *)yv_box_alloc(sizeof(yv_chan), line, col);\012    c->buf = (char *)yv_box_alloc(bytes, line, col);\012    yv_lock_init(&c->lk);\012    yv_cond_init(&c->nonempty);\012    yv_cond_init(&c->nonfull);\012    c->refs = 1;\012    c->closed = false;\012    c->cap = cap;\012    c->head = c->len = 0;\012    c->esz = esz;\012    c->drop = drop;\012    return c;\012}\012/* Moves `*v` into the queue (true), or leaves it with the caller when closed (false). */\012static bool yv_chan_send(yv_chan *c, const void *v) {\012    yv_lock_acq(&c->lk);\012    while (c->len == c->cap && !c->closed) yv_cond_wait(&c->nonfull, &c->lk);\012    if (c->closed) {\012        yv_lock_rel(&c->lk);\012        return false;\012    }\012    memcpy(c->buf + (size_t)((c->head + c->len) % c->cap) * c->esz, v, c->esz);\012    c->len++;\012    yv_cond_wake(&c->nonempty);\012    yv_lock_rel(&c->lk);\012    return true;\012}\012/* Moves the oldest value into `*out` (true); false once closed and empty. */\012static bool yv_chan_recv(yv_chan *c, void *out) {\012    yv_lock_acq(&c->lk);\012    while (c->len == 0 && !c->closed) yv_cond_wait(&c->nonempty, &c->lk);\012    if (c->len == 0) {\012        yv_lock_rel(&c->lk);\012        return false;\012    }\012    memcpy(out, c->buf + (size_t)c->head * c->esz, c->esz);\012    c->head = (c->head + 1) % c->cap;\012    c->len--;\012    yv_cond_wake(&c->nonfull);\012    yv_lock_rel(&c->lk);\012    return true;\012}\012static void yv_chan_close(yv", 2048};
 yv_string_push(&(v_224681), t_63788, 21354, 12);
-yv_str t_63789 = (yv_str){";\012    yv_stack_guard_release();\012    return NULL;\012}\012#endif\012\012/* Starts `run(args)` on a new thread for the record `j` and adds it to scope `s`. */\012static void yv_spawn(yv_scope *s, yv_join_base *j, void (*run)(void *), void *args, uint32_t line, uint32_t col) {\012    if (s->len == s->cap) {\012        int64_t ncap = s->cap \? s->cap * 2 : 4;\012        yv_join_base **items = (yv_join_base **)realloc(s->items, (size_t)ncap * sizeof *items);\012        if (items == NULL) yv_panic(\"P-OOM\", \"out of memory\", line, col);\012        if (s->items == NULL) YV_COUNT_ALLOC();\012        s->items = items;\012        s->cap = ncap;\012    }\012    s->items[s->len++] = j;\012    j->run = run;\012    j->args = args;\012#ifdef _WIN32\012    j->th = CreateThread(NULL, 0, yv_thread_main, j, 0, NULL);\012    if (j->th == NULL) yv_panic(\"P-THREAD-SPAWN\", \"cannot start a thread\", line, col);\012#else\012    if (pthread_create(&j->th, NULL, yv_thread_main, j) != 0) yv_panic(\"P-THREAD-SPAWN\", \"cannot start a thread\", line, col);\012#endif\012}\012\012static void yv_join_wait(yv_join_base *j) {\012    if (j->joined) return;\012#ifdef _WIN32\012    WaitForSingleObject(j->th, INFINITE);\012    CloseHandle(j->th);\012#else\012    (void)pthread_join(j->th, NULL);\012#endif\012    j->joined = true;\012}\012\012static void yv_drop_Scope(yv_scope *s) {\012    for (int64_t i = 0; i < s->len; i++) yv_join_wait(s->items[i]);\012    for (int64_t i = 0; i < s->len; i++) {\012        yv_join_base *j = s->items[i];\012        if (!j->taken && j->drop_ret) j->drop_ret(j->ret);\012        yv_box_free(j);\012    }\012    if (s->items) yv_box_free(s->items);\012    s->items = NULL;\012    s->len = s->cap = 0;\012}\012\012#endif\012", 1585};
+yv_str t_63789 = (yv_str){"_chan *c) {\012    yv_lock_acq(&c->lk);\012    c->closed = true;\012    yv_cond_wake(&c->nonempty);\012    yv_cond_wake(&c->nonfull);\012    yv_lock_rel(&c->lk);\012}\012static yv_chan *yv_chan_clone(yv_chan *c) {\012    __atomic_add_fetch(&c->refs, 1, __ATOMIC_RELAXED);\012    return c;\012}\012static void yv_chan_drop(yv_chan **p) {\012    yv_chan *c = *p;\012    *p = NULL;\012    if (c == NULL || __atomic_sub_fetch(&c->refs, 1, __ATOMIC_ACQ_REL) != 0) return;\012    if (c->drop) {\012        for (int64_t i = 0; i < c->len; i++) c->drop(c->buf + (size_t)((c->head + i) % c->cap) * c->esz);\012    }\012    yv_box_free(c->buf);\012    yv_lock_destroy(&c->lk);\012    yv_cond_destroy(&c->nonempty);\012    yv_cond_destroy(&c->nonfull);\012    yv_box_free(c);\012}\012\012/* ---- Threads: `scope` and `spawn`. ----\012 * Every spawned thread has a join record owned by its scope; dropping the scope (normal end,\012 * `return`, `break`, `try`) waits for the threads that were not joined, drops results nobody\012 * took and frees the records (P3). */\012typedef struct yv_join_base {\012    yv_thread th;\012    bool joined, taken;\012    void (*drop_ret)(void *);\012    void *ret;\012    void (*run)(void *);\012    void *args;\012} yv_join_base;\012\012typedef struct {\012    yv_join_base **items;\012    int64_t len, cap;\012} yv_scope;\012\012#ifdef _WIN32\012static DWORD WINAPI yv_thread_main(LPVOID p) {\012    yv_join_base *j = (yv_join_base *)p;\012    yv_stack_guard_thread();\012    j->run(j->args);\012    yv_release_done();\012    return 0;\012}\012#else\012static void *yv_thread_main(void *p) {\012    yv_join_base *j = (yv_join_base *)p;\012    yv_stack_guard_thread();\012    j->run(j->args);\012    yv_release_done();\012    yv_stack_guard_release();\012    return NULL;\012}\012#endif\012\012/* Starts `run(args)` on a new thread for the record `j` and adds it to scope `s`. */\012static void yv_spawn(yv_scope *s, yv_join_base *j, void (*run)(void *), void *args, uint32_t line, uint32_t col) {\012    if (s->len == s->cap) {\012        int64_t ncap = s->cap \? s->cap * 2 : 4;\012        yv_join_base **items = (yv_join_base **)realloc(s->items, (size_t)ncap * sizeof *items);\012        if (items == NULL) yv_panic(\"P-OOM", 2048};
 yv_string_push(&(v_224681), t_63789, 21355, 12);
-yv_string t_63790 = v_224681;
+yv_str t_63790 = (yv_str){"\", \"out of memory\", line, col);\012        if (s->items == NULL) YV_COUNT_ALLOC();\012        s->items = items;\012        s->cap = ncap;\012    }\012    s->items[s->len++] = j;\012    j->run = run;\012    j->args = args;\012#ifdef _WIN32\012    j->th = CreateThread(NULL, 0, yv_thread_main, j, 0, NULL);\012    if (j->th == NULL) yv_panic(\"P-THREAD-SPAWN\", \"cannot start a thread\", line, col);\012#else\012    if (pthread_create(&j->th, NULL, yv_thread_main, j) != 0) yv_panic(\"P-THREAD-SPAWN\", \"cannot start a thread\", line, col);\012#endif\012}\012\012static void yv_join_wait(yv_join_base *j) {\012    if (j->joined) return;\012#ifdef _WIN32\012    WaitForSingleObject(j->th, INFINITE);\012    CloseHandle(j->th);\012#else\012    (void)pthread_join(j->th, NULL);\012#endif\012    j->joined = true;\012}\012\012static void yv_drop_Scope(yv_scope *s) {\012    for (int64_t i = 0; i < s->len; i++) yv_join_wait(s->items[i]);\012    for (int64_t i = 0; i < s->len; i++) {\012        yv_join_base *j = s->items[i];\012        if (!j->taken && j->drop_ret) j->drop_ret(j->ret);\012        yv_box_free(j);\012    }\012    if (s->items) yv_box_free(s->items);\012    s->items = NULL;\012    s->len = s->cap = 0;\012}\012\012#endif\012", 1110};
+yv_string_push(&(v_224681), t_63790, 21356, 12);
+yv_string t_63791 = v_224681;
 v_224681 = (yv_string){0};
-yv_string return_63791 = t_63790;
-t_63790 = (yv_string){0};
-yv_string_drop(&(t_63790));
+yv_string return_63792 = t_63791;
+t_63791 = (yv_string){0};
+yv_string_drop(&(t_63791));
 yv_string_drop(&(v_224681));
-return return_63791;
-yv_string_drop(&(t_63790));
+return return_63792;
+yv_string_drop(&(t_63791));
 yv_string_drop(&(v_224681));
 }
 }
 static sh_type_90 sh_fn_837(void)
 {
 {
-yv_string t_63792 = (yv_string){0};
-yv_vec t_63793 = yv_vec_with_cap((int64_t)sizeof(uint8_t), 0, 21384, 62);
-yv_string t_63794 = (yv_string){0};
+yv_string t_63793 = (yv_string){0};
+yv_vec t_63794 = yv_vec_with_cap((int64_t)sizeof(uint8_t), 0, 21385, 62);
 yv_string t_63795 = (yv_string){0};
-yv_vec t_63796 = yv_vec_with_cap((int64_t)sizeof(uint8_t), 0, 21385, 42);
-yv_vec t_63797 = yv_vec_with_cap((int64_t)sizeof(uint8_t), 0, 21385, 59);
-sh_type_90 t_63798 = (sh_type_90){.f_0 = t_63792, .f_1 = t_63793, .f_2 = t_63794, .f_3 = t_63795, .f_4 = t_63796, .f_5 = t_63797};
-t_63792 = (yv_string){0};
-t_63793 = (yv_vec){0};
-t_63794 = (yv_string){0};
+yv_string t_63796 = (yv_string){0};
+yv_vec t_63797 = yv_vec_with_cap((int64_t)sizeof(uint8_t), 0, 21386, 42);
+yv_vec t_63798 = yv_vec_with_cap((int64_t)sizeof(uint8_t), 0, 21386, 59);
+sh_type_90 t_63799 = (sh_type_90){.f_0 = t_63793, .f_1 = t_63794, .f_2 = t_63795, .f_3 = t_63796, .f_4 = t_63797, .f_5 = t_63798};
+t_63793 = (yv_string){0};
+t_63794 = (yv_vec){0};
 t_63795 = (yv_string){0};
-t_63796 = (yv_vec){0};
+t_63796 = (yv_string){0};
 t_63797 = (yv_vec){0};
-sh_type_90 return_63799 = t_63798;
-t_63798 = (sh_type_90){0};
-sh_drop_90(&(t_63798));
+t_63798 = (yv_vec){0};
+sh_type_90 return_63800 = t_63799;
+t_63799 = (sh_type_90){0};
+sh_drop_90(&(t_63799));
+yv_vec_free(&(t_63798));
 yv_vec_free(&(t_63797));
-yv_vec_free(&(t_63796));
+yv_string_drop(&(t_63796));
 yv_string_drop(&(t_63795));
-yv_string_drop(&(t_63794));
-yv_vec_free(&(t_63793));
-yv_string_drop(&(t_63792));
-return return_63799;
-sh_drop_90(&(t_63798));
+yv_vec_free(&(t_63794));
+yv_string_drop(&(t_63793));
+return return_63800;
+sh_drop_90(&(t_63799));
+yv_vec_free(&(t_63798));
 yv_vec_free(&(t_63797));
-yv_vec_free(&(t_63796));
+yv_string_drop(&(t_63796));
 yv_string_drop(&(t_63795));
-yv_string_drop(&(t_63794));
-yv_vec_free(&(t_63793));
-yv_string_drop(&(t_63792));
+yv_vec_free(&(t_63794));
+yv_string_drop(&(t_63793));
 }
 }
-static sh_type_89 sh_fn_838(yv_str v_225600, yv_str v_225604)
+static sh_type_89 sh_fn_838(yv_str v_225607, yv_str v_225611)
 {
 {
-yv_str t_63800 = v_225600;
-yv_string t_63801 = yv_string_from(t_63800, 21389, 42);
-yv_str t_63802 = v_225604;
-yv_string t_63803 = yv_string_from(t_63802, 21389, 69);
-yv_string t_63804 = (yv_string){0};
-bool t_63805 = false;
+yv_str t_63801 = v_225607;
+yv_string t_63802 = yv_string_from(t_63801, 21390, 42);
+yv_str t_63803 = v_225611;
+yv_string t_63804 = yv_string_from(t_63803, 21390, 69);
+yv_string t_63805 = (yv_string){0};
 bool t_63806 = false;
 bool t_63807 = false;
-yv_string t_63808 = (yv_string){0};
-sh_type_89 t_63809 = (sh_type_89){.f_0 = t_63801, .f_1 = t_63803, .f_2 = t_63804, .f_3 = t_63805, .f_4 = t_63806, .f_5 = t_63807, .f_6 = t_63808};
-t_63801 = (yv_string){0};
-t_63803 = (yv_string){0};
+bool t_63808 = false;
+yv_string t_63809 = (yv_string){0};
+sh_type_89 t_63810 = (sh_type_89){.f_0 = t_63802, .f_1 = t_63804, .f_2 = t_63805, .f_3 = t_63806, .f_4 = t_63807, .f_5 = t_63808, .f_6 = t_63809};
+t_63802 = (yv_string){0};
 t_63804 = (yv_string){0};
-t_63808 = (yv_string){0};
-sh_type_89 return_63810 = t_63809;
-t_63809 = (sh_type_89){0};
-sh_drop_89(&(t_63809));
-yv_string_drop(&(t_63808));
+t_63805 = (yv_string){0};
+t_63809 = (yv_string){0};
+sh_type_89 return_63811 = t_63810;
+t_63810 = (sh_type_89){0};
+sh_drop_89(&(t_63810));
+yv_string_drop(&(t_63809));
+yv_string_drop(&(t_63805));
 yv_string_drop(&(t_63804));
-yv_string_drop(&(t_63803));
-yv_string_drop(&(t_63801));
-return return_63810;
-sh_drop_89(&(t_63809));
-yv_string_drop(&(t_63808));
+yv_string_drop(&(t_63802));
+return return_63811;
+sh_drop_89(&(t_63810));
+yv_string_drop(&(t_63809));
+yv_string_drop(&(t_63805));
 yv_string_drop(&(t_63804));
-yv_string_drop(&(t_63803));
-yv_string_drop(&(t_63801));
+yv_string_drop(&(t_63802));
 }
 }
-static yv_str sh_fn_839(bool v_225661)
+static yv_str sh_fn_839(bool v_225668)
 {
 {
-bool t_63811 = v_225661;
-if (t_63811)
+bool t_63812 = v_225668;
+if (t_63812)
 {
-yv_str t_63812 = (yv_str){"true", 4};
-yv_str return_63813 = t_63812;
-return return_63813;
+yv_str t_63813 = (yv_str){"true", 4};
+yv_str return_63814 = t_63813;
+return return_63814;
 }
-yv_str t_63814 = (yv_str){"false", 5};
-yv_str return_63815 = t_63814;
-return return_63815;
-}
-}
-static void sh_fn_840(yv_string *v_225686, yv_str v_225691, yv_str v_225695)
-{
-{
-yv_str t_63816 = (yv_str){",", 1};
-yv_string_push(&((*v_225686)), t_63816, 21399, 9);
-yv_str t_63817 = v_225691;
-yv_string t_63818 = sh_fn_38(t_63817);
-yv_string_push(&((*v_225686)), yv_string_view(&(t_63818)), 21400, 9);
-yv_string_drop(&(t_63818));
-yv_str t_63819 = (yv_str){":", 1};
-yv_string_push(&((*v_225686)), t_63819, 21401, 9);
-yv_str t_63820 = v_225695;
-yv_string_push(&((*v_225686)), t_63820, 21402, 9);
+yv_str t_63815 = (yv_str){"false", 5};
+yv_str return_63816 = t_63815;
+return return_63816;
 }
 }
-static void sh_fn_841(yv_string *v_225739, yv_str v_225744, yv_str v_225748)
+static void sh_fn_840(yv_string *v_225693, yv_str v_225698, yv_str v_225702)
 {
 {
-yv_str t_63821 = v_225744;
-yv_str t_63822 = v_225748;
-yv_string t_63823 = sh_fn_38(t_63822);
-sh_fn_840(&((*v_225739)), t_63821, yv_string_view(&(t_63823)));
-yv_string_drop(&(t_63823));
+yv_str t_63817 = (yv_str){",", 1};
+yv_string_push(&((*v_225693)), t_63817, 21400, 9);
+yv_str t_63818 = v_225698;
+yv_string t_63819 = sh_fn_38(t_63818);
+yv_string_push(&((*v_225693)), yv_string_view(&(t_63819)), 21401, 9);
+yv_string_drop(&(t_63819));
+yv_str t_63820 = (yv_str){":", 1};
+yv_string_push(&((*v_225693)), t_63820, 21402, 9);
+yv_str t_63821 = v_225702;
+yv_string_push(&((*v_225693)), t_63821, 21403, 9);
 }
 }
-static yv_string sh_fn_842(sh_type_89 v_225774)
+static void sh_fn_841(yv_string *v_225746, yv_str v_225751, yv_str v_225755)
 {
 {
-yv_str t_63824 = (yv_str){"{\"status\":", 10};
-yv_string t_63825 = yv_string_from(t_63824, 21410, 30);
-yv_string v_225782 = t_63825;
-t_63825 = (yv_string){0};
-yv_string_drop(&(t_63825));
-yv_string t_63826 = sh_fn_38(yv_string_view(&((v_225774).f_0)));
-yv_string_push(&(v_225782), yv_string_view(&(t_63826)), 21411, 9);
+yv_str t_63822 = v_225751;
+yv_str t_63823 = v_225755;
+yv_string t_63824 = sh_fn_38(t_63823);
+sh_fn_840(&((*v_225746)), t_63822, yv_string_view(&(t_63824)));
+yv_string_drop(&(t_63824));
+}
+}
+static yv_string sh_fn_842(sh_type_89 v_225781)
+{
+{
+yv_str t_63825 = (yv_str){"{\"status\":", 10};
+yv_string t_63826 = yv_string_from(t_63825, 21411, 30);
+yv_string v_225789 = t_63826;
+t_63826 = (yv_string){0};
 yv_string_drop(&(t_63826));
-yv_str t_63827 = (yv_str){"reason", 6};
-sh_fn_841(&(v_225782), t_63827, yv_string_view(&((v_225774).f_1)));
-yv_string_push(&(v_225782), yv_string_view(&((v_225774).f_2)), 21413, 9);
-yv_str t_63828 = (yv_str){"}", 1};
-yv_string_push(&(v_225782), t_63828, 21414, 9);
-yv_string t_63829 = v_225782;
-v_225782 = (yv_string){0};
-yv_string return_63830 = t_63829;
-t_63829 = (yv_string){0};
-yv_string_drop(&(t_63829));
-yv_string_drop(&(v_225782));
-return return_63830;
-yv_string_drop(&(t_63829));
-yv_string_drop(&(v_225782));
+yv_string t_63827 = sh_fn_38(yv_string_view(&((v_225781).f_0)));
+yv_string_push(&(v_225789), yv_string_view(&(t_63827)), 21412, 9);
+yv_string_drop(&(t_63827));
+yv_str t_63828 = (yv_str){"reason", 6};
+sh_fn_841(&(v_225789), t_63828, yv_string_view(&((v_225781).f_1)));
+yv_string_push(&(v_225789), yv_string_view(&((v_225781).f_2)), 21414, 9);
+yv_str t_63829 = (yv_str){"}", 1};
+yv_string_push(&(v_225789), t_63829, 21415, 9);
+yv_string t_63830 = v_225789;
+v_225789 = (yv_string){0};
+yv_string return_63831 = t_63830;
+t_63830 = (yv_string){0};
+yv_string_drop(&(t_63830));
+yv_string_drop(&(v_225789));
+return return_63831;
+yv_string_drop(&(t_63830));
+yv_string_drop(&(v_225789));
 }
 }
-static yv_string sh_fn_843(yv_vec v_225841)
+static yv_string sh_fn_843(yv_vec v_225848)
 {
 {
-yv_str t_63831 = (yv_str){"[", 1};
-yv_string t_63832 = yv_string_from(t_63831, 21419, 19);
-yv_string v_225851 = t_63832;
-t_63832 = (yv_string){0};
-yv_string_drop(&(t_63832));
+yv_str t_63832 = (yv_str){"[", 1};
+yv_string t_63833 = yv_string_from(t_63832, 21420, 19);
+yv_string v_225858 = t_63833;
+t_63833 = (yv_string){0};
+yv_string_drop(&(t_63833));
 {
-int64_t t_63835 = INT64_C(0);
-yv_vec t_63833 = v_225841;
-int64_t t_63834 = (t_63833).len;
-for (int64_t v_225860 = t_63835; v_225860 < t_63834; v_225860++) {
+int64_t t_63836 = INT64_C(0);
+yv_vec t_63834 = v_225848;
+int64_t t_63835 = (t_63834).len;
+for (int64_t v_225867 = t_63836; v_225867 < t_63835; v_225867++) {
 {
-int64_t t_63836 = v_225860;
-int64_t t_63837 = INT64_C(0);
-bool t_63838 = (t_63836 > t_63837);
-if (t_63838)
+int64_t t_63837 = v_225867;
+int64_t t_63838 = INT64_C(0);
+bool t_63839 = (t_63837 > t_63838);
+if (t_63839)
 {
-yv_str t_63839 = (yv_str){",", 1};
-yv_string_push(&(v_225851), t_63839, 21421, 24);
+yv_str t_63840 = (yv_str){",", 1};
+yv_string_push(&(v_225858), t_63840, 21422, 24);
 }
-yv_vec t_63840 = v_225841;
-int64_t t_63841 = v_225860;
-sh_ref_1 t_63842 = (const yv_string *)yv_vec_at(&(t_63840), (int64_t)sizeof(yv_string), t_63841, 21422, 37);
-yv_string t_63843 = sh_fn_38(yv_string_view(&((*(t_63842)))));
-yv_string_push(&(v_225851), yv_string_view(&(t_63843)), 21422, 13);
-yv_string_drop(&(t_63843));
-}
-}
-}
-yv_str t_63844 = (yv_str){"]", 1};
-yv_string_push(&(v_225851), t_63844, 21424, 9);
-yv_string t_63845 = v_225851;
-v_225851 = (yv_string){0};
-yv_string return_63846 = t_63845;
-t_63845 = (yv_string){0};
-yv_string_drop(&(t_63845));
-yv_string_drop(&(v_225851));
-return return_63846;
-yv_string_drop(&(t_63845));
-yv_string_drop(&(v_225851));
+yv_vec t_63841 = v_225848;
+int64_t t_63842 = v_225867;
+sh_ref_1 t_63843 = (const yv_string *)yv_vec_at(&(t_63841), (int64_t)sizeof(yv_string), t_63842, 21423, 37);
+yv_string t_63844 = sh_fn_38(yv_string_view(&((*(t_63843)))));
+yv_string_push(&(v_225858), yv_string_view(&(t_63844)), 21423, 13);
+yv_string_drop(&(t_63844));
 }
 }
-static yv_string sh_fn_844(yv_vec v_225916)
+}
+yv_str t_63845 = (yv_str){"]", 1};
+yv_string_push(&(v_225858), t_63845, 21425, 9);
+yv_string t_63846 = v_225858;
+v_225858 = (yv_string){0};
+yv_string return_63847 = t_63846;
+t_63846 = (yv_string){0};
+yv_string_drop(&(t_63846));
+yv_string_drop(&(v_225858));
+return return_63847;
+yv_string_drop(&(t_63846));
+yv_string_drop(&(v_225858));
+}
+}
+static yv_string sh_fn_844(yv_vec v_225923)
 {
 {
-yv_str t_63847 = (yv_str){"sha256:", 7};
-yv_vec t_63848 = v_225916;
-yv_string t_63849 = sh_fn_674(t_63848);
-yv_string t_63850 = sh_fn_31(t_63847, yv_string_view(&(t_63849)));
-yv_string return_63851 = t_63850;
-t_63850 = (yv_string){0};
+yv_str t_63848 = (yv_str){"sha256:", 7};
+yv_vec t_63849 = v_225923;
+yv_string t_63850 = sh_fn_674(t_63849);
+yv_string t_63851 = sh_fn_31(t_63848, yv_string_view(&(t_63850)));
+yv_string return_63852 = t_63851;
+t_63851 = (yv_string){0};
+yv_string_drop(&(t_63851));
 yv_string_drop(&(t_63850));
-yv_string_drop(&(t_63849));
-return return_63851;
+return return_63852;
+yv_string_drop(&(t_63851));
 yv_string_drop(&(t_63850));
-yv_string_drop(&(t_63849));
 }
 }
-static yv_string sh_fn_845(yv_str v_225946)
+static yv_string sh_fn_845(yv_str v_225953)
 {
 {
-yv_str t_63852 = v_225946;
-sh_result_10 t_63853 = (sh_result_10){0};
-int64_t c_63854 = 0;
-int s_63854 = yv_fs_read_bytes(t_63852, &t_63853.val, &c_63854, 21433, 20);
-if (s_63854 == 0) {
-t_63853.ok = true;
+yv_str t_63853 = v_225953;
+sh_result_10 t_63854 = (sh_result_10){0};
+int64_t c_63855 = 0;
+int s_63855 = yv_fs_read_bytes(t_63853, &t_63854.val, &c_63855, 21434, 20);
+if (s_63855 == 0) {
+t_63854.ok = true;
 } else {
-t_63853.err.tag = s_63854 - 1;
-if (s_63854 == 1 || s_63854 == 2) t_63853.err.payload = c_63854;
+t_63854.err.tag = s_63855 - 1;
+if (s_63855 == 1 || s_63855 == 2) t_63854.err.payload = c_63855;
 }
-yv_vec t_63855 = (yv_vec){0};
-if ((t_63853).ok) {
-t_63855 = (t_63853).val;
-t_63853 = (sh_result_10){0};
+yv_vec t_63856 = (yv_vec){0};
+if ((t_63854).ok) {
+t_63856 = (t_63854).val;
+t_63854 = (sh_result_10){0};
 } else {
-t_63853 = (sh_result_10){0};
+t_63854 = (sh_result_10){0};
 {
-yv_string t_63856 = (yv_string){0};
-yv_string return_63857 = t_63856;
-t_63856 = (yv_string){0};
-yv_string_drop(&(t_63856));
-yv_vec_free(&(t_63855));
-sh_result_drop_10(&(t_63853));
-return return_63857;
-yv_string_drop(&(t_63856));
+yv_string t_63857 = (yv_string){0};
+yv_string return_63858 = t_63857;
+t_63857 = (yv_string){0};
+yv_string_drop(&(t_63857));
+yv_vec_free(&(t_63856));
+sh_result_drop_10(&(t_63854));
+return return_63858;
+yv_string_drop(&(t_63857));
 }
 }
-yv_vec v_225954 = t_63855;
-t_63855 = (yv_vec){0};
-yv_vec_free(&(t_63855));
-sh_result_drop_10(&(t_63853));
-yv_string t_63858 = sh_fn_844(v_225954);
-yv_string return_63859 = t_63858;
-t_63858 = (yv_string){0};
-yv_string_drop(&(t_63858));
-yv_vec_free(&(v_225954));
-return return_63859;
-yv_string_drop(&(t_63858));
-yv_vec_free(&(v_225954));
+yv_vec v_225961 = t_63856;
+t_63856 = (yv_vec){0};
+yv_vec_free(&(t_63856));
+sh_result_drop_10(&(t_63854));
+yv_string t_63859 = sh_fn_844(v_225961);
+yv_string return_63860 = t_63859;
+t_63859 = (yv_string){0};
+yv_string_drop(&(t_63859));
+yv_vec_free(&(v_225961));
+return return_63860;
+yv_string_drop(&(t_63859));
+yv_vec_free(&(v_225961));
 }
 }
 static yv_string sh_fn_846(void)
 {
 {
-yv_str t_63860 = yv_os_host();
-yv_str v_225988 = t_63860;
-yv_str t_63861 = v_225988;
-yv_str t_63862 = (yv_str){"-linux", 6};
-bool t_63863 = yv_str_ends(t_63861, t_63862);
-bool t_63864 = t_63863;
-if (!t_63864) {
-yv_str t_63865 = v_225988;
-yv_str t_63866 = (yv_str){"-windows", 8};
-bool t_63867 = yv_str_ends(t_63865, t_63866);
-t_63864 = t_63867;
+yv_str t_63861 = yv_os_host();
+yv_str v_225995 = t_63861;
+yv_str t_63862 = v_225995;
+yv_str t_63863 = (yv_str){"-linux", 6};
+bool t_63864 = yv_str_ends(t_63862, t_63863);
+bool t_63865 = t_63864;
+if (!t_63865) {
+yv_str t_63866 = v_225995;
+yv_str t_63867 = (yv_str){"-windows", 8};
+bool t_63868 = yv_str_ends(t_63866, t_63867);
+t_63865 = t_63868;
 }
-if (t_63864)
+if (t_63865)
 {
-yv_str t_63868 = v_225988;
-yv_str t_63869 = (yv_str){"-gnu", 4};
-yv_string t_63870 = sh_fn_31(t_63868, t_63869);
-yv_string return_63871 = t_63870;
-t_63870 = (yv_string){0};
-yv_string_drop(&(t_63870));
-return return_63871;
-yv_string_drop(&(t_63870));
+yv_str t_63869 = v_225995;
+yv_str t_63870 = (yv_str){"-gnu", 4};
+yv_string t_63871 = sh_fn_31(t_63869, t_63870);
+yv_string return_63872 = t_63871;
+t_63871 = (yv_string){0};
+yv_string_drop(&(t_63871));
+return return_63872;
+yv_string_drop(&(t_63871));
 }
-yv_str t_63872 = v_225988;
-yv_string t_63873 = yv_string_from(t_63872, 21441, 17);
-yv_string return_63874 = t_63873;
-t_63873 = (yv_string){0};
-yv_string_drop(&(t_63873));
-return return_63874;
-yv_string_drop(&(t_63873));
+yv_str t_63873 = v_225995;
+yv_string t_63874 = yv_string_from(t_63873, 21442, 17);
+yv_string return_63875 = t_63874;
+t_63874 = (yv_string){0};
+yv_string_drop(&(t_63874));
+return return_63875;
+yv_string_drop(&(t_63874));
 }
 }
 static yv_vec sh_fn_847(void)
 {
 {
-yv_vec t_63875 = yv_vec_with_cap((int64_t)sizeof(yv_string), 0, 21445, 28);
-yv_vec v_226043 = t_63875;
-t_63875 = (yv_vec){0};
-sh_vec_drop_element_1(&(t_63875));
-yv_vec t_63876 = yv_vec_with_cap((int64_t)sizeof(yv_str), 9, 21448, 16);
-yv_str t_63877 = (yv_str){"PATH", 4};
-*(yv_str *)yv_vec_push_slot(&t_63876, (int64_t)sizeof(yv_str), 21448, 16) = t_63877;
-yv_str t_63878 = (yv_str){"HOME", 4};
-*(yv_str *)yv_vec_push_slot(&t_63876, (int64_t)sizeof(yv_str), 21448, 16) = t_63878;
-yv_str t_63879 = (yv_str){"USERPROFILE", 11};
-*(yv_str *)yv_vec_push_slot(&t_63876, (int64_t)sizeof(yv_str), 21448, 16) = t_63879;
-yv_str t_63880 = (yv_str){"LOCALAPPDATA", 12};
-*(yv_str *)yv_vec_push_slot(&t_63876, (int64_t)sizeof(yv_str), 21448, 16) = t_63880;
-yv_str t_63881 = (yv_str){"SYSTEMROOT", 10};
-*(yv_str *)yv_vec_push_slot(&t_63876, (int64_t)sizeof(yv_str), 21448, 16) = t_63881;
-yv_str t_63882 = (yv_str){"WINDIR", 6};
-*(yv_str *)yv_vec_push_slot(&t_63876, (int64_t)sizeof(yv_str), 21448, 16) = t_63882;
-yv_str t_63883 = (yv_str){"TEMP", 4};
-*(yv_str *)yv_vec_push_slot(&t_63876, (int64_t)sizeof(yv_str), 21448, 16) = t_63883;
-yv_str t_63884 = (yv_str){"TMP", 3};
-*(yv_str *)yv_vec_push_slot(&t_63876, (int64_t)sizeof(yv_str), 21448, 16) = t_63884;
-yv_str t_63885 = (yv_str){"TMPDIR", 6};
-*(yv_str *)yv_vec_push_slot(&t_63876, (int64_t)sizeof(yv_str), 21448, 16) = t_63885;
-yv_vec v_226054 = t_63876;
+yv_vec t_63876 = yv_vec_with_cap((int64_t)sizeof(yv_string), 0, 21446, 28);
+yv_vec v_226050 = t_63876;
 t_63876 = (yv_vec){0};
-yv_vec_free(&(t_63876));
+sh_vec_drop_element_1(&(t_63876));
+yv_vec t_63877 = yv_vec_with_cap((int64_t)sizeof(yv_str), 9, 21449, 16);
+yv_str t_63878 = (yv_str){"PATH", 4};
+*(yv_str *)yv_vec_push_slot(&t_63877, (int64_t)sizeof(yv_str), 21449, 16) = t_63878;
+yv_str t_63879 = (yv_str){"HOME", 4};
+*(yv_str *)yv_vec_push_slot(&t_63877, (int64_t)sizeof(yv_str), 21449, 16) = t_63879;
+yv_str t_63880 = (yv_str){"USERPROFILE", 11};
+*(yv_str *)yv_vec_push_slot(&t_63877, (int64_t)sizeof(yv_str), 21449, 16) = t_63880;
+yv_str t_63881 = (yv_str){"LOCALAPPDATA", 12};
+*(yv_str *)yv_vec_push_slot(&t_63877, (int64_t)sizeof(yv_str), 21449, 16) = t_63881;
+yv_str t_63882 = (yv_str){"SYSTEMROOT", 10};
+*(yv_str *)yv_vec_push_slot(&t_63877, (int64_t)sizeof(yv_str), 21449, 16) = t_63882;
+yv_str t_63883 = (yv_str){"WINDIR", 6};
+*(yv_str *)yv_vec_push_slot(&t_63877, (int64_t)sizeof(yv_str), 21449, 16) = t_63883;
+yv_str t_63884 = (yv_str){"TEMP", 4};
+*(yv_str *)yv_vec_push_slot(&t_63877, (int64_t)sizeof(yv_str), 21449, 16) = t_63884;
+yv_str t_63885 = (yv_str){"TMP", 3};
+*(yv_str *)yv_vec_push_slot(&t_63877, (int64_t)sizeof(yv_str), 21449, 16) = t_63885;
+yv_str t_63886 = (yv_str){"TMPDIR", 6};
+*(yv_str *)yv_vec_push_slot(&t_63877, (int64_t)sizeof(yv_str), 21449, 16) = t_63886;
+yv_vec v_226061 = t_63877;
+t_63877 = (yv_vec){0};
+yv_vec_free(&(t_63877));
 {
-for (int64_t iter_63886 = 0; iter_63886 < (v_226054).len; iter_63886++) {
-yv_str v_226077 = ((yv_str *)(v_226054).ptr)[iter_63886];
+for (int64_t iter_63887 = 0; iter_63887 < (v_226061).len; iter_63887++) {
+yv_str v_226084 = ((yv_str *)(v_226061).ptr)[iter_63887];
 {
-yv_str t_63887 = v_226077;
-yv_str t_63888 = (yv_str){"\000", 1};
-sh_result_0 t_63889 = (sh_result_0){0};
-int64_t c_63890 = 0;
-int s_63890 = yv_os_env(t_63887, t_63888, &t_63889.val, &c_63890, 21450, 24);
-if (s_63890 == 0) {
-t_63889.ok = true;
+yv_str t_63888 = v_226084;
+yv_str t_63889 = (yv_str){"\000", 1};
+sh_result_0 t_63890 = (sh_result_0){0};
+int64_t c_63891 = 0;
+int s_63891 = yv_os_env(t_63888, t_63889, &t_63890.val, &c_63891, 21451, 24);
+if (s_63891 == 0) {
+t_63890.ok = true;
 } else {
-yv_string_drop(&t_63889.val);
-t_63889.val = (yv_string){0};
-t_63889.err.tag = s_63890 - 1;
-if (s_63890 == 1 || s_63890 == 2) t_63889.err.payload = c_63890;
+yv_string_drop(&t_63890.val);
+t_63890.val = (yv_string){0};
+t_63890.err.tag = s_63891 - 1;
+if (s_63891 == 1 || s_63891 == 2) t_63890.err.payload = c_63891;
 }
-yv_string t_63891 = (yv_string){0};
-if ((t_63889).ok) {
-t_63891 = (t_63889).val;
-t_63889 = (sh_result_0){0};
+yv_string t_63892 = (yv_string){0};
+if ((t_63890).ok) {
+t_63892 = (t_63890).val;
+t_63890 = (sh_result_0){0};
 } else {
-t_63889 = (sh_result_0){0};
+t_63890 = (sh_result_0){0};
 {
-yv_string_drop(&(t_63891));
-sh_result_drop_0(&(t_63889));
+yv_string_drop(&(t_63892));
+sh_result_drop_0(&(t_63890));
 continue;
 }
 }
-yv_string v_226082 = t_63891;
-t_63891 = (yv_string){0};
-yv_string_drop(&(t_63891));
-sh_result_drop_0(&(t_63889));
-yv_str t_63892 = (yv_str){"\000", 1};
-bool t_63893 = (yv_str_cmp(yv_string_view(&(v_226082)), t_63892) != 0);
-if (t_63893)
+yv_string v_226089 = t_63892;
+t_63892 = (yv_string){0};
+yv_string_drop(&(t_63892));
+sh_result_drop_0(&(t_63890));
+yv_str t_63893 = (yv_str){"\000", 1};
+bool t_63894 = (yv_str_cmp(yv_string_view(&(v_226089)), t_63893) != 0);
+if (t_63894)
 {
-yv_str t_63894 = v_226077;
-yv_str t_63895 = (yv_str){"=", 1};
-yv_string t_63896 = sh_fn_32(t_63894, t_63895, yv_string_view(&(v_226082)));
-*(yv_string *)yv_vec_push_slot(&(v_226043), (int64_t)sizeof(yv_string), 21451, 32) = t_63896;
-t_63896 = (yv_string){0};
-yv_string_drop(&(t_63896));
+yv_str t_63895 = v_226084;
+yv_str t_63896 = (yv_str){"=", 1};
+yv_string t_63897 = sh_fn_32(t_63895, t_63896, yv_string_view(&(v_226089)));
+*(yv_string *)yv_vec_push_slot(&(v_226050), (int64_t)sizeof(yv_string), 21452, 32) = t_63897;
+t_63897 = (yv_string){0};
+yv_string_drop(&(t_63897));
 }
-yv_string_drop(&(v_226082));
+yv_string_drop(&(v_226089));
 }
 }
 }
-yv_str t_63897 = (yv_str){"LC_ALL=C", 8};
-yv_string t_63898 = yv_string_from(t_63897, 21453, 25);
-*(yv_string *)yv_vec_push_slot(&(v_226043), (int64_t)sizeof(yv_string), 21453, 9) = t_63898;
-t_63898 = (yv_string){0};
-yv_string_drop(&(t_63898));
-yv_str t_63899 = (yv_str){"LANG=C", 6};
-yv_string t_63900 = yv_string_from(t_63899, 21454, 23);
-*(yv_string *)yv_vec_push_slot(&(v_226043), (int64_t)sizeof(yv_string), 21454, 9) = t_63900;
-t_63900 = (yv_string){0};
-yv_string_drop(&(t_63900));
-yv_str t_63901 = (yv_str){"TZ=UTC", 6};
-yv_string t_63902 = yv_string_from(t_63901, 21455, 23);
-*(yv_string *)yv_vec_push_slot(&(v_226043), (int64_t)sizeof(yv_string), 21455, 9) = t_63902;
-t_63902 = (yv_string){0};
-yv_string_drop(&(t_63902));
-yv_str t_63903 = (yv_str){"SOURCE_DATE_EPOCH=0", 19};
-yv_string t_63904 = yv_string_from(t_63903, 21456, 36);
-*(yv_string *)yv_vec_push_slot(&(v_226043), (int64_t)sizeof(yv_string), 21456, 9) = t_63904;
-t_63904 = (yv_string){0};
-yv_string_drop(&(t_63904));
-yv_vec t_63905 = v_226043;
-v_226043 = (yv_vec){0};
-yv_vec return_63906 = t_63905;
-t_63905 = (yv_vec){0};
-sh_vec_drop_element_1(&(t_63905));
-yv_vec_free(&(v_226054));
-sh_vec_drop_element_1(&(v_226043));
-return return_63906;
-sh_vec_drop_element_1(&(t_63905));
-yv_vec_free(&(v_226054));
-sh_vec_drop_element_1(&(v_226043));
+yv_str t_63898 = (yv_str){"LC_ALL=C", 8};
+yv_string t_63899 = yv_string_from(t_63898, 21454, 25);
+*(yv_string *)yv_vec_push_slot(&(v_226050), (int64_t)sizeof(yv_string), 21454, 9) = t_63899;
+t_63899 = (yv_string){0};
+yv_string_drop(&(t_63899));
+yv_str t_63900 = (yv_str){"LANG=C", 6};
+yv_string t_63901 = yv_string_from(t_63900, 21455, 23);
+*(yv_string *)yv_vec_push_slot(&(v_226050), (int64_t)sizeof(yv_string), 21455, 9) = t_63901;
+t_63901 = (yv_string){0};
+yv_string_drop(&(t_63901));
+yv_str t_63902 = (yv_str){"TZ=UTC", 6};
+yv_string t_63903 = yv_string_from(t_63902, 21456, 23);
+*(yv_string *)yv_vec_push_slot(&(v_226050), (int64_t)sizeof(yv_string), 21456, 9) = t_63903;
+t_63903 = (yv_string){0};
+yv_string_drop(&(t_63903));
+yv_str t_63904 = (yv_str){"SOURCE_DATE_EPOCH=0", 19};
+yv_string t_63905 = yv_string_from(t_63904, 21457, 36);
+*(yv_string *)yv_vec_push_slot(&(v_226050), (int64_t)sizeof(yv_string), 21457, 9) = t_63905;
+t_63905 = (yv_string){0};
+yv_string_drop(&(t_63905));
+yv_vec t_63906 = v_226050;
+v_226050 = (yv_vec){0};
+yv_vec return_63907 = t_63906;
+t_63906 = (yv_vec){0};
+sh_vec_drop_element_1(&(t_63906));
+yv_vec_free(&(v_226061));
+sh_vec_drop_element_1(&(v_226050));
+return return_63907;
+sh_vec_drop_element_1(&(t_63906));
+yv_vec_free(&(v_226061));
+sh_vec_drop_element_1(&(v_226050));
 }
 }
 static yv_vec sh_fn_848(void)
 {
 {
-yv_vec t_63907 = sh_fn_847();
-yv_vec v_226183 = t_63907;
-t_63907 = (yv_vec){0};
-sh_vec_drop_element_1(&(t_63907));
-yv_str t_63908 = (yv_str){"ASAN_OPTIONS=halt_on_error=1:detect_leaks=1", 43};
-yv_string t_63909 = yv_string_from(t_63908, 21462, 60);
-*(yv_string *)yv_vec_push_slot(&(v_226183), (int64_t)sizeof(yv_string), 21462, 9) = t_63909;
-t_63909 = (yv_string){0};
-yv_string_drop(&(t_63909));
-yv_str t_63910 = (yv_str){"UBSAN_OPTIONS=halt_on_error=1:print_stacktrace=1", 48};
-yv_string t_63911 = yv_string_from(t_63910, 21463, 65);
-*(yv_string *)yv_vec_push_slot(&(v_226183), (int64_t)sizeof(yv_string), 21463, 9) = t_63911;
-t_63911 = (yv_string){0};
-yv_string_drop(&(t_63911));
-yv_str t_63912 = (yv_str){"TSAN_OPTIONS=halt_on_error=1:exitcode=66", 40};
-yv_string t_63913 = yv_string_from(t_63912, 21464, 57);
-*(yv_string *)yv_vec_push_slot(&(v_226183), (int64_t)sizeof(yv_string), 21464, 9) = t_63913;
-t_63913 = (yv_string){0};
-yv_string_drop(&(t_63913));
-yv_vec t_63914 = v_226183;
-v_226183 = (yv_vec){0};
-yv_vec return_63915 = t_63914;
-t_63914 = (yv_vec){0};
-sh_vec_drop_element_1(&(t_63914));
-sh_vec_drop_element_1(&(v_226183));
-return return_63915;
-sh_vec_drop_element_1(&(t_63914));
-sh_vec_drop_element_1(&(v_226183));
+yv_vec t_63908 = sh_fn_847();
+yv_vec v_226190 = t_63908;
+t_63908 = (yv_vec){0};
+sh_vec_drop_element_1(&(t_63908));
+yv_str t_63909 = (yv_str){"ASAN_OPTIONS=halt_on_error=1:detect_leaks=1", 43};
+yv_string t_63910 = yv_string_from(t_63909, 21463, 60);
+*(yv_string *)yv_vec_push_slot(&(v_226190), (int64_t)sizeof(yv_string), 21463, 9) = t_63910;
+t_63910 = (yv_string){0};
+yv_string_drop(&(t_63910));
+yv_str t_63911 = (yv_str){"UBSAN_OPTIONS=halt_on_error=1:print_stacktrace=1", 48};
+yv_string t_63912 = yv_string_from(t_63911, 21464, 65);
+*(yv_string *)yv_vec_push_slot(&(v_226190), (int64_t)sizeof(yv_string), 21464, 9) = t_63912;
+t_63912 = (yv_string){0};
+yv_string_drop(&(t_63912));
+yv_str t_63913 = (yv_str){"TSAN_OPTIONS=halt_on_error=1:exitcode=66", 40};
+yv_string t_63914 = yv_string_from(t_63913, 21465, 57);
+*(yv_string *)yv_vec_push_slot(&(v_226190), (int64_t)sizeof(yv_string), 21465, 9) = t_63914;
+t_63914 = (yv_string){0};
+yv_string_drop(&(t_63914));
+yv_vec t_63915 = v_226190;
+v_226190 = (yv_vec){0};
+yv_vec return_63916 = t_63915;
+t_63915 = (yv_vec){0};
+sh_vec_drop_element_1(&(t_63915));
+sh_vec_drop_element_1(&(v_226190));
+return return_63916;
+sh_vec_drop_element_1(&(t_63915));
+sh_vec_drop_element_1(&(v_226190));
 }
 }
-static int64_t sh_fn_849(yv_vec v_226230, int64_t v_226236, int64_t v_226240)
+static int64_t sh_fn_849(yv_vec v_226237, int64_t v_226243, int64_t v_226247)
 {
 {
-yv_vec t_63916 = v_226230;
-int64_t t_63917 = v_226236;
-uint8_t t_63918 = *(uint8_t *)yv_vec_at(&(t_63916), (int64_t)sizeof(uint8_t), t_63917, 21473, 17);
-int64_t t_63919 = yv_conv_u8_i64(t_63918, 21473, 13);
-int64_t v_226248 = t_63919;
-int64_t t_63920 = v_226248;
-int64_t t_63921 = INT64_C(128);
-bool t_63922 = (t_63920 < t_63921);
-if (t_63922)
+yv_vec t_63917 = v_226237;
+int64_t t_63918 = v_226243;
+uint8_t t_63919 = *(uint8_t *)yv_vec_at(&(t_63917), (int64_t)sizeof(uint8_t), t_63918, 21474, 17);
+int64_t t_63920 = yv_conv_u8_i64(t_63919, 21474, 13);
+int64_t v_226255 = t_63920;
+int64_t t_63921 = v_226255;
+int64_t t_63922 = INT64_C(128);
+bool t_63923 = (t_63921 < t_63922);
+if (t_63923)
 {
-int64_t t_63923 = INT64_C(1);
-int64_t return_63924 = t_63923;
-return return_63924;
+int64_t t_63924 = INT64_C(1);
+int64_t return_63925 = t_63924;
+return return_63925;
 }
-int64_t t_63925 = v_226248;
-int64_t t_63926 = INT64_C(194);
-bool t_63927 = (t_63925 < t_63926);
-bool t_63928 = t_63927;
-if (!t_63928) {
-int64_t t_63929 = v_226248;
-int64_t t_63930 = INT64_C(244);
-bool t_63931 = (t_63929 > t_63930);
-t_63928 = t_63931;
+int64_t t_63926 = v_226255;
+int64_t t_63927 = INT64_C(194);
+bool t_63928 = (t_63926 < t_63927);
+bool t_63929 = t_63928;
+if (!t_63929) {
+int64_t t_63930 = v_226255;
+int64_t t_63931 = INT64_C(244);
+bool t_63932 = (t_63930 > t_63931);
+t_63929 = t_63932;
 }
-if (t_63928)
+if (t_63929)
 {
-int64_t t_63932 = INT64_C(1);
-int64_t t_63933 = yv_neg_i64(t_63932, 21475, 36);
-int64_t return_63934 = t_63933;
-return return_63934;
+int64_t t_63933 = INT64_C(1);
+int64_t t_63934 = yv_neg_i64(t_63933, 21476, 36);
+int64_t return_63935 = t_63934;
+return return_63935;
 }
-int64_t t_63935 = INT64_C(2);
-int64_t v_226282 = t_63935;
-int64_t t_63936 = v_226248;
-int64_t t_63937 = INT64_C(224);
-bool t_63938 = (t_63936 >= t_63937);
-if (t_63938)
+int64_t t_63936 = INT64_C(2);
+int64_t v_226289 = t_63936;
+int64_t t_63937 = v_226255;
+int64_t t_63938 = INT64_C(224);
+bool t_63939 = (t_63937 >= t_63938);
+if (t_63939)
 {
-int64_t t_63939 = INT64_C(3);
-v_226282 = t_63939;
+int64_t t_63940 = INT64_C(3);
+v_226289 = t_63940;
 }
-int64_t t_63940 = v_226248;
-int64_t t_63941 = INT64_C(240);
-bool t_63942 = (t_63940 >= t_63941);
-if (t_63942)
+int64_t t_63941 = v_226255;
+int64_t t_63942 = INT64_C(240);
+bool t_63943 = (t_63941 >= t_63942);
+if (t_63943)
 {
-int64_t t_63943 = INT64_C(4);
-v_226282 = t_63943;
+int64_t t_63944 = INT64_C(4);
+v_226289 = t_63944;
 }
 {
-int64_t t_63945 = INT64_C(1);
-int64_t t_63944 = v_226282;
-for (int64_t v_226307 = t_63945; v_226307 < t_63944; v_226307++) {
+int64_t t_63946 = INT64_C(1);
+int64_t t_63945 = v_226289;
+for (int64_t v_226314 = t_63946; v_226314 < t_63945; v_226314++) {
 {
-int64_t t_63946 = v_226236;
-int64_t t_63947 = v_226307;
-int64_t t_63948 = yv_add_i64(t_63946, t_63947, 21480, 14);
-int64_t t_63949 = v_226240;
-bool t_63950 = (t_63948 == t_63949);
-if (t_63950)
+int64_t t_63947 = v_226243;
+int64_t t_63948 = v_226314;
+int64_t t_63949 = yv_add_i64(t_63947, t_63948, 21481, 14);
+int64_t t_63950 = v_226247;
+bool t_63951 = (t_63949 == t_63950);
+if (t_63951)
 {
-int64_t t_63952 = INT64_C(0);
-int64_t t_63951 = v_226307;
-int64_t t_63953 = yv_sub_i64(t_63952, t_63951, 21480, 38);
-int64_t return_63954 = t_63953;
-return return_63954;
+int64_t t_63953 = INT64_C(0);
+int64_t t_63952 = v_226314;
+int64_t t_63954 = yv_sub_i64(t_63953, t_63952, 21481, 38);
+int64_t return_63955 = t_63954;
+return return_63955;
 }
-yv_vec t_63955 = v_226230;
-int64_t t_63956 = v_226236;
-int64_t t_63957 = v_226307;
-int64_t t_63958 = yv_add_i64(t_63956, t_63957, 21481, 29);
-uint8_t t_63959 = *(uint8_t *)yv_vec_at(&(t_63955), (int64_t)sizeof(uint8_t), t_63958, 21481, 21);
-int64_t t_63960 = yv_conv_u8_i64(t_63959, 21481, 17);
-int64_t v_226327 = t_63960;
-int64_t t_63961 = v_226327;
-int64_t t_63962 = INT64_C(128);
-bool t_63963 = (t_63961 < t_63962);
-bool t_63964 = t_63963;
-if (!t_63964) {
-int64_t t_63965 = v_226327;
-int64_t t_63966 = INT64_C(191);
-bool t_63967 = (t_63965 > t_63966);
-t_63964 = t_63967;
+yv_vec t_63956 = v_226237;
+int64_t t_63957 = v_226243;
+int64_t t_63958 = v_226314;
+int64_t t_63959 = yv_add_i64(t_63957, t_63958, 21482, 29);
+uint8_t t_63960 = *(uint8_t *)yv_vec_at(&(t_63956), (int64_t)sizeof(uint8_t), t_63959, 21482, 21);
+int64_t t_63961 = yv_conv_u8_i64(t_63960, 21482, 17);
+int64_t v_226334 = t_63961;
+int64_t t_63962 = v_226334;
+int64_t t_63963 = INT64_C(128);
+bool t_63964 = (t_63962 < t_63963);
+bool t_63965 = t_63964;
+if (!t_63965) {
+int64_t t_63966 = v_226334;
+int64_t t_63967 = INT64_C(191);
+bool t_63968 = (t_63966 > t_63967);
+t_63965 = t_63968;
 }
-if (t_63964)
+if (t_63965)
 {
-int64_t t_63969 = INT64_C(0);
-int64_t t_63968 = v_226307;
-int64_t t_63970 = yv_sub_i64(t_63969, t_63968, 21482, 42);
-int64_t return_63971 = t_63970;
-return return_63971;
+int64_t t_63970 = INT64_C(0);
+int64_t t_63969 = v_226314;
+int64_t t_63971 = yv_sub_i64(t_63970, t_63969, 21483, 42);
+int64_t return_63972 = t_63971;
+return return_63972;
 }
-int64_t t_63972 = v_226307;
-int64_t t_63973 = INT64_C(1);
-bool t_63974 = (t_63972 == t_63973);
-bool t_63975 = t_63974;
-if (t_63975) {
-int64_t t_63976 = v_226248;
-int64_t t_63977 = INT64_C(224);
-bool t_63978 = (t_63976 == t_63977);
-bool t_63979 = t_63978;
-if (t_63979) {
-int64_t t_63980 = v_226327;
-int64_t t_63981 = INT64_C(160);
-bool t_63982 = (t_63980 < t_63981);
-t_63979 = t_63982;
+int64_t t_63973 = v_226314;
+int64_t t_63974 = INT64_C(1);
+bool t_63975 = (t_63973 == t_63974);
+bool t_63976 = t_63975;
+if (t_63976) {
+int64_t t_63977 = v_226255;
+int64_t t_63978 = INT64_C(224);
+bool t_63979 = (t_63977 == t_63978);
+bool t_63980 = t_63979;
+if (t_63980) {
+int64_t t_63981 = v_226334;
+int64_t t_63982 = INT64_C(160);
+bool t_63983 = (t_63981 < t_63982);
+t_63980 = t_63983;
 }
-bool t_63983 = t_63979;
-if (!t_63983) {
-int64_t t_63984 = v_226248;
-int64_t t_63985 = INT64_C(237);
-bool t_63986 = (t_63984 == t_63985);
-bool t_63987 = t_63986;
-if (t_63987) {
-int64_t t_63988 = v_226327;
-int64_t t_63989 = INT64_C(160);
-bool t_63990 = (t_63988 >= t_63989);
-t_63987 = t_63990;
+bool t_63984 = t_63980;
+if (!t_63984) {
+int64_t t_63985 = v_226255;
+int64_t t_63986 = INT64_C(237);
+bool t_63987 = (t_63985 == t_63986);
+bool t_63988 = t_63987;
+if (t_63988) {
+int64_t t_63989 = v_226334;
+int64_t t_63990 = INT64_C(160);
+bool t_63991 = (t_63989 >= t_63990);
+t_63988 = t_63991;
 }
-t_63983 = t_63987;
+t_63984 = t_63988;
 }
-bool t_63991 = t_63983;
-if (!t_63991) {
-int64_t t_63992 = v_226248;
-int64_t t_63993 = INT64_C(240);
-bool t_63994 = (t_63992 == t_63993);
-bool t_63995 = t_63994;
-if (t_63995) {
-int64_t t_63996 = v_226327;
-int64_t t_63997 = INT64_C(144);
-bool t_63998 = (t_63996 < t_63997);
-t_63995 = t_63998;
+bool t_63992 = t_63984;
+if (!t_63992) {
+int64_t t_63993 = v_226255;
+int64_t t_63994 = INT64_C(240);
+bool t_63995 = (t_63993 == t_63994);
+bool t_63996 = t_63995;
+if (t_63996) {
+int64_t t_63997 = v_226334;
+int64_t t_63998 = INT64_C(144);
+bool t_63999 = (t_63997 < t_63998);
+t_63996 = t_63999;
 }
-t_63991 = t_63995;
+t_63992 = t_63996;
 }
-bool t_63999 = t_63991;
-if (!t_63999) {
-int64_t t_64000 = v_226248;
-int64_t t_64001 = INT64_C(244);
-bool t_64002 = (t_64000 == t_64001);
-bool t_64003 = t_64002;
-if (t_64003) {
-int64_t t_64004 = v_226327;
-int64_t t_64005 = INT64_C(144);
-bool t_64006 = (t_64004 >= t_64005);
-t_64003 = t_64006;
+bool t_64000 = t_63992;
+if (!t_64000) {
+int64_t t_64001 = v_226255;
+int64_t t_64002 = INT64_C(244);
+bool t_64003 = (t_64001 == t_64002);
+bool t_64004 = t_64003;
+if (t_64004) {
+int64_t t_64005 = v_226334;
+int64_t t_64006 = INT64_C(144);
+bool t_64007 = (t_64005 >= t_64006);
+t_64004 = t_64007;
 }
-t_63999 = t_64003;
+t_64000 = t_64004;
 }
-t_63975 = t_63999;
+t_63976 = t_64000;
 }
-if (t_63975)
+if (t_63976)
 {
-int64_t t_64007 = INT64_C(1);
-int64_t t_64008 = yv_neg_i64(t_64007, 21484, 77);
-int64_t return_64009 = t_64008;
-return return_64009;
+int64_t t_64008 = INT64_C(1);
+int64_t t_64009 = yv_neg_i64(t_64008, 21485, 77);
+int64_t return_64010 = t_64009;
+return return_64010;
 }
 }
 }
 }
-int64_t t_64010 = v_226282;
-int64_t return_64011 = t_64010;
-return return_64011;
+int64_t t_64011 = v_226289;
+int64_t return_64012 = t_64011;
+return return_64012;
 }
 }
-static sh_result_41 sh_fn_850(yv_str v_226437, yv_vec v_226441)
+static sh_result_41 sh_fn_850(yv_str v_226444, yv_vec v_226448)
 {
 {
-yv_str t_64012 = v_226437;
-sh_result_10 t_64013 = (sh_result_10){0};
-int64_t c_64014 = 0;
-int s_64014 = yv_fs_read_bytes(t_64012, &t_64013.val, &c_64014, 21499, 24);
-if (s_64014 == 0) {
-t_64013.ok = true;
+yv_str t_64013 = v_226444;
+sh_result_10 t_64014 = (sh_result_10){0};
+int64_t c_64015 = 0;
+int s_64015 = yv_fs_read_bytes(t_64013, &t_64014.val, &c_64015, 21500, 24);
+if (s_64015 == 0) {
+t_64014.ok = true;
 } else {
-t_64013.err.tag = s_64014 - 1;
-if (s_64014 == 1 || s_64014 == 2) t_64013.err.payload = c_64014;
+t_64014.err.tag = s_64015 - 1;
+if (s_64015 == 1 || s_64015 == 2) t_64014.err.payload = c_64015;
 }
-if (!(t_64013).ok) {
-sh_result_41 return_64015 = (sh_result_41){ .ok = false, .err = (t_64013).err };
-t_64013 = (sh_result_10){0};
-sh_result_drop_10(&(t_64013));
-return return_64015;
+if (!(t_64014).ok) {
+sh_result_41 return_64016 = (sh_result_41){ .ok = false, .err = (t_64014).err };
+t_64014 = (sh_result_10){0};
+sh_result_drop_10(&(t_64014));
+return return_64016;
 }
-yv_vec t_64016 = (t_64013).val;
-t_64013 = (sh_result_10){0};
-yv_vec v_226455 = t_64016;
-t_64016 = (yv_vec){0};
-yv_vec_free(&(t_64016));
-sh_result_drop_10(&(t_64013));
-int64_t t_64017 = (v_226455).len;
-int64_t v_226466 = t_64017;
-int64_t t_64018 = v_226466;
-int64_t t_64019 = INT64_C(4194304);
-bool t_64020 = (t_64018 > t_64019);
-if (t_64020)
+yv_vec t_64017 = (t_64014).val;
+t_64014 = (sh_result_10){0};
+yv_vec v_226462 = t_64017;
+t_64017 = (yv_vec){0};
+yv_vec_free(&(t_64017));
+sh_result_drop_10(&(t_64014));
+int64_t t_64018 = (v_226462).len;
+int64_t v_226473 = t_64018;
+int64_t t_64019 = v_226473;
+int64_t t_64020 = INT64_C(4194304);
+bool t_64021 = (t_64019 > t_64020);
+if (t_64021)
 {
-int64_t t_64021 = INT64_C(4194304);
-v_226466 = t_64021;
+int64_t t_64022 = INT64_C(4194304);
+v_226473 = t_64022;
 }
-yv_vec t_64022 = yv_vec_with_cap((int64_t)sizeof(uint8_t), 0, 21502, 30);
-yv_vec v_226485 = t_64022;
-t_64022 = (yv_vec){0};
-yv_vec_free(&(t_64022));
-bool t_64023 = true;
-bool v_226496 = t_64023;
-int64_t t_64024 = INT64_C(0);
-int64_t v_226501 = t_64024;
+yv_vec t_64023 = yv_vec_with_cap((int64_t)sizeof(uint8_t), 0, 21503, 30);
+yv_vec v_226492 = t_64023;
+t_64023 = (yv_vec){0};
+yv_vec_free(&(t_64023));
+bool t_64024 = true;
+bool v_226503 = t_64024;
+int64_t t_64025 = INT64_C(0);
+int64_t v_226508 = t_64025;
 for (;;) {
-int64_t t_64025 = v_226501;
-int64_t t_64026 = v_226466;
-bool t_64027 = (t_64025 < t_64026);
-if (!t_64027) break;
+int64_t t_64026 = v_226508;
+int64_t t_64027 = v_226473;
+bool t_64028 = (t_64026 < t_64027);
+if (!t_64028) break;
 {
-int64_t t_64028 = v_226501;
-int64_t t_64029 = v_226466;
-int64_t t_64030 = sh_fn_849(v_226455, t_64028, t_64029);
-int64_t v_226511 = t_64030;
-int64_t t_64031 = v_226511;
-int64_t t_64032 = INT64_C(0);
-bool t_64033 = (t_64031 < t_64032);
-if (t_64033)
+int64_t t_64029 = v_226508;
+int64_t t_64030 = v_226473;
+int64_t t_64031 = sh_fn_849(v_226462, t_64029, t_64030);
+int64_t v_226518 = t_64031;
+int64_t t_64032 = v_226518;
+int64_t t_64033 = INT64_C(0);
+bool t_64034 = (t_64032 < t_64033);
+if (t_64034)
 {
-uint8_t t_64034 = UINT8_C(239);
-*(uint8_t *)yv_vec_push_slot(&(v_226485), (int64_t)sizeof(uint8_t), 21508, 21) = t_64034;
-uint8_t t_64035 = UINT8_C(191);
-*(uint8_t *)yv_vec_push_slot(&(v_226485), (int64_t)sizeof(uint8_t), 21509, 21) = t_64035;
-uint8_t t_64036 = UINT8_C(189);
-*(uint8_t *)yv_vec_push_slot(&(v_226485), (int64_t)sizeof(uint8_t), 21510, 21) = t_64036;
-bool t_64037 = false;
-v_226496 = t_64037;
-int64_t t_64038 = v_226511;
-v_226501 = yv_sub_i64(v_226501, t_64038, 21512, 15);
+uint8_t t_64035 = UINT8_C(239);
+*(uint8_t *)yv_vec_push_slot(&(v_226492), (int64_t)sizeof(uint8_t), 21509, 21) = t_64035;
+uint8_t t_64036 = UINT8_C(191);
+*(uint8_t *)yv_vec_push_slot(&(v_226492), (int64_t)sizeof(uint8_t), 21510, 21) = t_64036;
+uint8_t t_64037 = UINT8_C(189);
+*(uint8_t *)yv_vec_push_slot(&(v_226492), (int64_t)sizeof(uint8_t), 21511, 21) = t_64037;
+bool t_64038 = false;
+v_226503 = t_64038;
+int64_t t_64039 = v_226518;
+v_226508 = yv_sub_i64(v_226508, t_64039, 21513, 15);
 }
 else
 {
 {
-int64_t t_64040 = INT64_C(0);
-int64_t t_64039 = v_226511;
-for (int64_t v_226560 = t_64040; v_226560 < t_64039; v_226560++) {
+int64_t t_64041 = INT64_C(0);
+int64_t t_64040 = v_226518;
+for (int64_t v_226567 = t_64041; v_226567 < t_64040; v_226567++) {
 {
-int64_t t_64041 = v_226501;
-int64_t t_64042 = v_226560;
-int64_t t_64043 = yv_add_i64(t_64041, t_64042, 21514, 53);
-uint8_t t_64044 = *(uint8_t *)yv_vec_at(&(v_226455), (int64_t)sizeof(uint8_t), t_64043, 21514, 45);
-*(uint8_t *)yv_vec_push_slot(&(v_226485), (int64_t)sizeof(uint8_t), 21514, 40) = t_64044;
+int64_t t_64042 = v_226508;
+int64_t t_64043 = v_226567;
+int64_t t_64044 = yv_add_i64(t_64042, t_64043, 21515, 53);
+uint8_t t_64045 = *(uint8_t *)yv_vec_at(&(v_226462), (int64_t)sizeof(uint8_t), t_64044, 21515, 45);
+*(uint8_t *)yv_vec_push_slot(&(v_226492), (int64_t)sizeof(uint8_t), 21515, 40) = t_64045;
 }
 }
 }
-int64_t t_64045 = v_226511;
-v_226501 = yv_add_i64(v_226501, t_64045, 21515, 15);
+int64_t t_64046 = v_226518;
+v_226508 = yv_add_i64(v_226508, t_64046, 21516, 15);
 }
 }
 }
-yv_vec t_64046 = v_226485;
-v_226485 = (yv_vec){0};
-sh_result_8 t_64047 = (sh_result_8){0};
-yv_vec b_64048 = t_64046;
-t_64046 = (yv_vec){0};
-int64_t c_64048 = yv_utf8_check(b_64048.ptr ? (const char *)b_64048.ptr : "", (size_t)b_64048.len);
-if (c_64048 >= 0) {
-yv_vec_free(&b_64048);
-t_64047.err.offset = c_64048;
+yv_vec t_64047 = v_226492;
+v_226492 = (yv_vec){0};
+sh_result_8 t_64048 = (sh_result_8){0};
+yv_vec b_64049 = t_64047;
+t_64047 = (yv_vec){0};
+int64_t c_64049 = yv_utf8_check(b_64049.ptr ? (const char *)b_64049.ptr : "", (size_t)b_64049.len);
+if (c_64049 >= 0) {
+yv_vec_free(&b_64049);
+t_64048.err.offset = c_64049;
 } else {
-t_64047.ok = true;
-t_64047.val = (yv_string){ (char *)b_64048.ptr, b_64048.len, b_64048.cap };
+t_64048.ok = true;
+t_64048.val = (yv_string){ (char *)b_64049.ptr, b_64049.len, b_64049.cap };
 }
-yv_string t_64049 = (yv_string){0};
-if ((t_64047).ok) {
-t_64049 = (t_64047).val;
-t_64047 = (sh_result_8){0};
+yv_string t_64050 = (yv_string){0};
+if ((t_64048).ok) {
+t_64050 = (t_64048).val;
+t_64048 = (sh_result_8){0};
 } else {
-t_64047 = (sh_result_8){0};
+t_64048 = (sh_result_8){0};
 {
-yv_str t_64051 = (yv_str){"invalid UTF-8 preview", 21};
-yv_out o_64050 = {2, NULL, 0, 0};
-yv_panic_begin("P-PANIC", 21518, 51);
-yv_out_str(&o_64050, t_64051);
+yv_str t_64052 = (yv_str){"invalid UTF-8 preview", 21};
+yv_out o_64051 = {2, NULL, 0, 0};
+yv_panic_begin("P-PANIC", 21519, 51);
+yv_out_str(&o_64051, t_64052);
 yv_panic_end();
 }
 }
-yv_string v_226588 = t_64049;
-t_64049 = (yv_string){0};
-yv_string_drop(&(t_64049));
-sh_result_drop_8(&(t_64047));
-yv_vec_free(&(t_64046));
-int64_t t_64052 = (v_226455).len;
-yv_vec t_64053 = v_226441;
-int64_t t_64054 = (t_64053).len;
-bool t_64055 = (t_64052 == t_64054);
-bool v_226606 = t_64055;
-bool t_64056 = v_226606;
-if (t_64056)
+yv_string v_226595 = t_64050;
+t_64050 = (yv_string){0};
+yv_string_drop(&(t_64050));
+sh_result_drop_8(&(t_64048));
+yv_vec_free(&(t_64047));
+int64_t t_64053 = (v_226462).len;
+yv_vec t_64054 = v_226448;
+int64_t t_64055 = (t_64054).len;
+bool t_64056 = (t_64053 == t_64055);
+bool v_226613 = t_64056;
+bool t_64057 = v_226613;
+if (t_64057)
 {
 {
-int64_t t_64058 = INT64_C(0);
-int64_t t_64057 = (v_226455).len;
-for (int64_t v_226624 = t_64058; v_226624 < t_64057; v_226624++) {
+int64_t t_64059 = INT64_C(0);
+int64_t t_64058 = (v_226462).len;
+for (int64_t v_226631 = t_64059; v_226631 < t_64058; v_226631++) {
 {
-int64_t t_64059 = v_226624;
-uint8_t t_64060 = *(uint8_t *)yv_vec_at(&(v_226455), (int64_t)sizeof(uint8_t), t_64059, 21522, 16);
-yv_vec t_64061 = v_226441;
-int64_t t_64062 = v_226624;
-uint8_t t_64063 = *(uint8_t *)yv_vec_at(&(t_64061), (int64_t)sizeof(uint8_t), t_64062, 21522, 28);
-bool t_64064 = (t_64060 != t_64063);
-if (t_64064)
+int64_t t_64060 = v_226631;
+uint8_t t_64061 = *(uint8_t *)yv_vec_at(&(v_226462), (int64_t)sizeof(uint8_t), t_64060, 21523, 16);
+yv_vec t_64062 = v_226448;
+int64_t t_64063 = v_226631;
+uint8_t t_64064 = *(uint8_t *)yv_vec_at(&(t_64062), (int64_t)sizeof(uint8_t), t_64063, 21523, 28);
+bool t_64065 = (t_64061 != t_64064);
+if (t_64065)
 {
-bool t_64065 = false;
-v_226606 = t_64065;
+bool t_64066 = false;
+v_226613 = t_64066;
 break;
 }
 }
 }
 }
 }
-yv_string t_64066 = sh_fn_844(v_226455);
-int64_t t_64067 = (v_226455).len;
-bool t_64068 = v_226496;
-yv_string t_64069 = v_226588;
-v_226588 = (yv_string){0};
-int64_t t_64070 = (v_226455).len;
-int64_t t_64071 = v_226466;
-bool t_64072 = (t_64070 > t_64071);
-bool t_64073 = v_226606;
-sh_type_91 t_64074 = (sh_type_91){.f_0 = t_64066, .f_1 = t_64067, .f_2 = t_64068, .f_3 = t_64069, .f_4 = t_64072, .f_5 = t_64073};
-t_64066 = (yv_string){0};
-t_64069 = (yv_string){0};
-sh_result_41 t_64075 = (sh_result_41){ .ok = true, .val = t_64074 };
-t_64074 = (sh_type_91){0};
-sh_result_41 return_64076 = t_64075;
-t_64075 = (sh_result_41){0};
-sh_result_drop_41(&(t_64075));
-sh_drop_91(&(t_64074));
-yv_string_drop(&(t_64069));
-yv_string_drop(&(t_64066));
-yv_string_drop(&(v_226588));
-yv_vec_free(&(v_226485));
-yv_vec_free(&(v_226455));
-return return_64076;
-sh_result_drop_41(&(t_64075));
-sh_drop_91(&(t_64074));
-yv_string_drop(&(t_64069));
-yv_string_drop(&(t_64066));
-yv_string_drop(&(v_226588));
-yv_vec_free(&(v_226485));
-yv_vec_free(&(v_226455));
+yv_string t_64067 = sh_fn_844(v_226462);
+int64_t t_64068 = (v_226462).len;
+bool t_64069 = v_226503;
+yv_string t_64070 = v_226595;
+v_226595 = (yv_string){0};
+int64_t t_64071 = (v_226462).len;
+int64_t t_64072 = v_226473;
+bool t_64073 = (t_64071 > t_64072);
+bool t_64074 = v_226613;
+sh_type_91 t_64075 = (sh_type_91){.f_0 = t_64067, .f_1 = t_64068, .f_2 = t_64069, .f_3 = t_64070, .f_4 = t_64073, .f_5 = t_64074};
+t_64067 = (yv_string){0};
+t_64070 = (yv_string){0};
+sh_result_41 t_64076 = (sh_result_41){ .ok = true, .val = t_64075 };
+t_64075 = (sh_type_91){0};
+sh_result_41 return_64077 = t_64076;
+t_64076 = (sh_result_41){0};
+sh_result_drop_41(&(t_64076));
+sh_drop_91(&(t_64075));
+yv_string_drop(&(t_64070));
+yv_string_drop(&(t_64067));
+yv_string_drop(&(v_226595));
+yv_vec_free(&(v_226492));
+yv_vec_free(&(v_226462));
+return return_64077;
+sh_result_drop_41(&(t_64076));
+sh_drop_91(&(t_64075));
+yv_string_drop(&(t_64070));
+yv_string_drop(&(t_64067));
+yv_string_drop(&(v_226595));
+yv_vec_free(&(v_226492));
+yv_vec_free(&(v_226462));
 }
 }
-static void sh_fn_851(yv_string *v_226705, yv_str v_226710, sh_type_91 v_226714)
+static void sh_fn_851(yv_string *v_226712, yv_str v_226717, sh_type_91 v_226721)
 {
 {
-yv_str t_64077 = v_226710;
-sh_fn_841(&((*v_226705)), t_64077, yv_string_view(&((v_226714).f_3)));
-yv_str t_64078 = v_226710;
-yv_str t_64079 = (yv_str){"_sha256", 7};
-yv_string t_64080 = sh_fn_31(t_64078, t_64079);
-sh_fn_841(&((*v_226705)), yv_string_view(&(t_64080)), yv_string_view(&((v_226714).f_0)));
-yv_string_drop(&(t_64080));
-yv_str t_64081 = v_226710;
-yv_str t_64082 = (yv_str){"_valid_utf8", 11};
-yv_string t_64083 = sh_fn_31(t_64081, t_64082);
-bool t_64084 = (v_226714).f_2;
-yv_str t_64085 = sh_fn_839(t_64084);
-sh_fn_840(&((*v_226705)), yv_string_view(&(t_64083)), t_64085);
-yv_string_drop(&(t_64083));
-yv_str t_64086 = v_226710;
-yv_str t_64087 = (yv_str){"_truncated", 10};
-yv_string t_64088 = sh_fn_31(t_64086, t_64087);
-bool t_64089 = (v_226714).f_4;
-yv_str t_64090 = sh_fn_839(t_64089);
-sh_fn_840(&((*v_226705)), yv_string_view(&(t_64088)), t_64090);
-yv_string_drop(&(t_64088));
-yv_str t_64091 = v_226710;
-yv_str t_64092 = (yv_str){"_bytes", 6};
-yv_string t_64093 = sh_fn_31(t_64091, t_64092);
-int64_t t_64094 = (v_226714).f_1;
-yv_string t_64095 = sh_fn_29(t_64094);
-sh_fn_840(&((*v_226705)), yv_string_view(&(t_64093)), yv_string_view(&(t_64095)));
-yv_string_drop(&(t_64095));
-yv_string_drop(&(t_64093));
+yv_str t_64078 = v_226717;
+sh_fn_841(&((*v_226712)), t_64078, yv_string_view(&((v_226721).f_3)));
+yv_str t_64079 = v_226717;
+yv_str t_64080 = (yv_str){"_sha256", 7};
+yv_string t_64081 = sh_fn_31(t_64079, t_64080);
+sh_fn_841(&((*v_226712)), yv_string_view(&(t_64081)), yv_string_view(&((v_226721).f_0)));
+yv_string_drop(&(t_64081));
+yv_str t_64082 = v_226717;
+yv_str t_64083 = (yv_str){"_valid_utf8", 11};
+yv_string t_64084 = sh_fn_31(t_64082, t_64083);
+bool t_64085 = (v_226721).f_2;
+yv_str t_64086 = sh_fn_839(t_64085);
+sh_fn_840(&((*v_226712)), yv_string_view(&(t_64084)), t_64086);
+yv_string_drop(&(t_64084));
+yv_str t_64087 = v_226717;
+yv_str t_64088 = (yv_str){"_truncated", 10};
+yv_string t_64089 = sh_fn_31(t_64087, t_64088);
+bool t_64090 = (v_226721).f_4;
+yv_str t_64091 = sh_fn_839(t_64090);
+sh_fn_840(&((*v_226712)), yv_string_view(&(t_64089)), t_64091);
+yv_string_drop(&(t_64089));
+yv_str t_64092 = v_226717;
+yv_str t_64093 = (yv_str){"_bytes", 6};
+yv_string t_64094 = sh_fn_31(t_64092, t_64093);
+int64_t t_64095 = (v_226721).f_1;
+yv_string t_64096 = sh_fn_29(t_64095);
+sh_fn_840(&((*v_226712)), yv_string_view(&(t_64094)), yv_string_view(&(t_64096)));
+yv_string_drop(&(t_64096));
+yv_string_drop(&(t_64094));
 }
 }
-static sh_type_89 sh_fn_852(yv_str v_226823, yv_vec v_226827, yv_vec v_226833, yv_str v_226839, yv_str v_226843, int64_t v_226847, sh_type_90 v_226851)
+static sh_type_89 sh_fn_852(yv_str v_226830, yv_vec v_226834, yv_vec v_226840, yv_str v_226846, yv_str v_226850, int64_t v_226854, sh_type_90 v_226858)
 {
 {
-yv_str t_64096 = v_226843;
-yv_str t_64097 = (yv_str){".stdout", 7};
-yv_string t_64098 = sh_fn_31(t_64096, t_64097);
-yv_string v_226859 = t_64098;
-t_64098 = (yv_string){0};
-yv_string_drop(&(t_64098));
-yv_str t_64099 = v_226843;
-yv_str t_64100 = (yv_str){".stderr", 7};
-yv_string t_64101 = sh_fn_31(t_64099, t_64100);
-yv_string v_226871 = t_64101;
-t_64101 = (yv_string){0};
-yv_string_drop(&(t_64101));
-yv_str t_64102 = (yv_str){"{\"program\":", 11};
-yv_str t_64103 = v_226823;
-yv_string t_64104 = sh_fn_38(t_64103);
-yv_str t_64105 = (yv_str){",\"args\":", 8};
-yv_string t_64106 = sh_fn_32(t_64102, yv_string_view(&(t_64104)), t_64105);
-yv_string v_226883 = t_64106;
-t_64106 = (yv_string){0};
-yv_string_drop(&(t_64106));
-yv_string_drop(&(t_64104));
-yv_vec t_64107 = v_226827;
-yv_string t_64108 = sh_fn_843(t_64107);
-yv_string_push(&(v_226883), yv_string_view(&(t_64108)), 21543, 13);
-yv_string_drop(&(t_64108));
-yv_str t_64109 = (yv_str){"}", 1};
-yv_string_push(&(v_226883), t_64109, 21544, 13);
-yv_str t_64110 = (yv_str){"failed", 6};
-yv_str t_64111 = (yv_str){"cannot launch process or open redirected streams", 48};
-sh_type_89 t_64112 = sh_fn_838(t_64110, t_64111);
-sh_type_89 v_226919 = t_64112;
-t_64112 = (sh_type_89){0};
-sh_drop_89(&(t_64112));
-yv_str t_64113 = (yv_str){"command", 7};
-sh_fn_840(&((v_226919).f_2), t_64113, yv_string_view(&(v_226883)));
-yv_str t_64114 = v_226823;
-yv_vec t_64115 = v_226827;
-yv_vec t_64116 = v_226833;
-yv_str t_64117 = v_226839;
-int64_t t_64118 = v_226847;
-sh_result_6 t_64119 = (sh_result_6){0};
-int64_t c_64120 = 0;
-int s_64120 = yv_process_run_with(t_64114, t_64115, t_64116, t_64117, yv_string_view(&(v_226859)), yv_string_view(&(v_226871)), t_64118, &t_64119.val.code, &t_64119.val.signal, &t_64119.val.timedOut, &t_64119.val.elapsedMs, &c_64120, 21547, 22);
-if (s_64120 == 0) {
-t_64119.ok = true;
+yv_str t_64097 = v_226850;
+yv_str t_64098 = (yv_str){".stdout", 7};
+yv_string t_64099 = sh_fn_31(t_64097, t_64098);
+yv_string v_226866 = t_64099;
+t_64099 = (yv_string){0};
+yv_string_drop(&(t_64099));
+yv_str t_64100 = v_226850;
+yv_str t_64101 = (yv_str){".stderr", 7};
+yv_string t_64102 = sh_fn_31(t_64100, t_64101);
+yv_string v_226878 = t_64102;
+t_64102 = (yv_string){0};
+yv_string_drop(&(t_64102));
+yv_str t_64103 = (yv_str){"{\"program\":", 11};
+yv_str t_64104 = v_226830;
+yv_string t_64105 = sh_fn_38(t_64104);
+yv_str t_64106 = (yv_str){",\"args\":", 8};
+yv_string t_64107 = sh_fn_32(t_64103, yv_string_view(&(t_64105)), t_64106);
+yv_string v_226890 = t_64107;
+t_64107 = (yv_string){0};
+yv_string_drop(&(t_64107));
+yv_string_drop(&(t_64105));
+yv_vec t_64108 = v_226834;
+yv_string t_64109 = sh_fn_843(t_64108);
+yv_string_push(&(v_226890), yv_string_view(&(t_64109)), 21544, 13);
+yv_string_drop(&(t_64109));
+yv_str t_64110 = (yv_str){"}", 1};
+yv_string_push(&(v_226890), t_64110, 21545, 13);
+yv_str t_64111 = (yv_str){"failed", 6};
+yv_str t_64112 = (yv_str){"cannot launch process or open redirected streams", 48};
+sh_type_89 t_64113 = sh_fn_838(t_64111, t_64112);
+sh_type_89 v_226926 = t_64113;
+t_64113 = (sh_type_89){0};
+sh_drop_89(&(t_64113));
+yv_str t_64114 = (yv_str){"command", 7};
+sh_fn_840(&((v_226926).f_2), t_64114, yv_string_view(&(v_226890)));
+yv_str t_64115 = v_226830;
+yv_vec t_64116 = v_226834;
+yv_vec t_64117 = v_226840;
+yv_str t_64118 = v_226846;
+int64_t t_64119 = v_226854;
+sh_result_6 t_64120 = (sh_result_6){0};
+int64_t c_64121 = 0;
+int s_64121 = yv_process_run_with(t_64115, t_64116, t_64117, t_64118, yv_string_view(&(v_226866)), yv_string_view(&(v_226878)), t_64119, &t_64120.val.code, &t_64120.val.signal, &t_64120.val.timedOut, &t_64120.val.elapsedMs, &c_64121, 21548, 22);
+if (s_64121 == 0) {
+t_64120.ok = true;
 } else {
-t_64119.err.tag = s_64120 - 1;
-if (s_64120 == 1 || s_64120 == 2) t_64119.err.payload = c_64120;
+t_64120.err.tag = s_64121 - 1;
+if (s_64121 == 1 || s_64121 == 2) t_64120.err.payload = c_64121;
 }
-sh_process_exit t_64121 = (sh_process_exit){0};
-if ((t_64119).ok) {
-t_64121 = (t_64119).val;
+sh_process_exit t_64122 = (sh_process_exit){0};
+if ((t_64120).ok) {
+t_64122 = (t_64120).val;
 } else {
 {
-yv_str t_64122 = (yv_str){"ran_on", 6};
-yv_str t_64123 = (yv_str){"null", 4};
-sh_fn_840(&((v_226919).f_2), t_64122, t_64123);
-sh_type_89 t_64124 = v_226919;
-v_226919 = (sh_type_89){0};
-sh_type_89 return_64125 = t_64124;
-t_64124 = (sh_type_89){0};
-sh_drop_89(&(t_64124));
-sh_drop_89(&(v_226919));
-yv_string_drop(&(v_226883));
-yv_string_drop(&(v_226871));
-yv_string_drop(&(v_226859));
-return return_64125;
-sh_drop_89(&(t_64124));
+yv_str t_64123 = (yv_str){"ran_on", 6};
+yv_str t_64124 = (yv_str){"null", 4};
+sh_fn_840(&((v_226926).f_2), t_64123, t_64124);
+sh_type_89 t_64125 = v_226926;
+v_226926 = (sh_type_89){0};
+sh_type_89 return_64126 = t_64125;
+t_64125 = (sh_type_89){0};
+sh_drop_89(&(t_64125));
+sh_drop_89(&(v_226926));
+yv_string_drop(&(v_226890));
+yv_string_drop(&(v_226878));
+yv_string_drop(&(v_226866));
+return return_64126;
+sh_drop_89(&(t_64125));
 }
 }
-sh_process_exit v_226941 = t_64121;
-bool t_64126 = true;
-(v_226919).f_5 = t_64126;
-yv_str t_64127 = (yv_str){"ran_on", 6};
-yv_string t_64128 = sh_fn_846();
-sh_fn_841(&((v_226919).f_2), t_64127, yv_string_view(&(t_64128)));
-yv_string_drop(&(t_64128));
-yv_str t_64129 = (yv_str){"timed_out", 9};
-sh_process_exit t_64130 = v_226941;
-bool t_64131 = (t_64130).timedOut;
-yv_str t_64132 = sh_fn_839(t_64131);
-sh_fn_840(&((v_226919).f_2), t_64129, t_64132);
-yv_str t_64133 = (yv_str){"duration_ms", 11};
-sh_process_exit t_64134 = v_226941;
-int64_t t_64135 = (t_64134).elapsedMs;
-yv_string t_64136 = sh_fn_29(t_64135);
-sh_fn_840(&((v_226919).f_2), t_64133, yv_string_view(&(t_64136)));
-yv_string_drop(&(t_64136));
-sh_process_exit t_64137 = v_226941;
-int64_t t_64138 = (t_64137).code;
-int64_t t_64139 = INT64_C(0);
-bool t_64140 = (t_64138 < t_64139);
-if (t_64140)
+sh_process_exit v_226948 = t_64122;
+bool t_64127 = true;
+(v_226926).f_5 = t_64127;
+yv_str t_64128 = (yv_str){"ran_on", 6};
+yv_string t_64129 = sh_fn_846();
+sh_fn_841(&((v_226926).f_2), t_64128, yv_string_view(&(t_64129)));
+yv_string_drop(&(t_64129));
+yv_str t_64130 = (yv_str){"timed_out", 9};
+sh_process_exit t_64131 = v_226948;
+bool t_64132 = (t_64131).timedOut;
+yv_str t_64133 = sh_fn_839(t_64132);
+sh_fn_840(&((v_226926).f_2), t_64130, t_64133);
+yv_str t_64134 = (yv_str){"duration_ms", 11};
+sh_process_exit t_64135 = v_226948;
+int64_t t_64136 = (t_64135).elapsedMs;
+yv_string t_64137 = sh_fn_29(t_64136);
+sh_fn_840(&((v_226926).f_2), t_64134, yv_string_view(&(t_64137)));
+yv_string_drop(&(t_64137));
+sh_process_exit t_64138 = v_226948;
+int64_t t_64139 = (t_64138).code;
+int64_t t_64140 = INT64_C(0);
+bool t_64141 = (t_64139 < t_64140);
+if (t_64141)
 {
-yv_str t_64141 = (yv_str){"exit_code", 9};
-yv_str t_64142 = (yv_str){"null", 4};
-sh_fn_840(&((v_226919).f_2), t_64141, t_64142);
+yv_str t_64142 = (yv_str){"exit_code", 9};
+yv_str t_64143 = (yv_str){"null", 4};
+sh_fn_840(&((v_226926).f_2), t_64142, t_64143);
 }
 else
 {
-yv_str t_64143 = (yv_str){"exit_code", 9};
-sh_process_exit t_64144 = v_226941;
-int64_t t_64145 = (t_64144).code;
-yv_string t_64146 = sh_fn_29(t_64145);
-sh_fn_840(&((v_226919).f_2), t_64143, yv_string_view(&(t_64146)));
-yv_string_drop(&(t_64146));
+yv_str t_64144 = (yv_str){"exit_code", 9};
+sh_process_exit t_64145 = v_226948;
+int64_t t_64146 = (t_64145).code;
+yv_string t_64147 = sh_fn_29(t_64146);
+sh_fn_840(&((v_226926).f_2), t_64144, yv_string_view(&(t_64147)));
+yv_string_drop(&(t_64147));
 }
-sh_process_exit t_64147 = v_226941;
-int64_t t_64148 = (t_64147).signal;
-int64_t t_64149 = INT64_C(0);
-bool t_64150 = (t_64148 == t_64149);
-if (t_64150)
+sh_process_exit t_64148 = v_226948;
+int64_t t_64149 = (t_64148).signal;
+int64_t t_64150 = INT64_C(0);
+bool t_64151 = (t_64149 == t_64150);
+if (t_64151)
 {
-yv_str t_64151 = (yv_str){"signal", 6};
-yv_str t_64152 = (yv_str){"null", 4};
-sh_fn_840(&((v_226919).f_2), t_64151, t_64152);
+yv_str t_64152 = (yv_str){"signal", 6};
+yv_str t_64153 = (yv_str){"null", 4};
+sh_fn_840(&((v_226926).f_2), t_64152, t_64153);
 }
 else
 {
-yv_str t_64153 = (yv_str){"signal", 6};
-sh_process_exit t_64154 = v_226941;
-int64_t t_64155 = (t_64154).signal;
-yv_string t_64156 = sh_fn_29(t_64155);
-sh_fn_840(&((v_226919).f_2), t_64153, yv_string_view(&(t_64156)));
-yv_string_drop(&(t_64156));
+yv_str t_64154 = (yv_str){"signal", 6};
+sh_process_exit t_64155 = v_226948;
+int64_t t_64156 = (t_64155).signal;
+yv_string t_64157 = sh_fn_29(t_64156);
+sh_fn_840(&((v_226926).f_2), t_64154, yv_string_view(&(t_64157)));
+yv_string_drop(&(t_64157));
 }
-sh_process_exit t_64157 = v_226941;
-bool t_64158 = (t_64157).timedOut;
-bool t_64159 = (!t_64158);
-bool t_64160 = t_64159;
-if (t_64160) {
-sh_process_exit t_64161 = v_226941;
-int64_t t_64162 = (t_64161).code;
-int64_t t_64163 = INT64_C(0);
-bool t_64164 = (t_64162 == t_64163);
-t_64160 = t_64164;
+sh_process_exit t_64158 = v_226948;
+bool t_64159 = (t_64158).timedOut;
+bool t_64160 = (!t_64159);
+bool t_64161 = t_64160;
+if (t_64161) {
+sh_process_exit t_64162 = v_226948;
+int64_t t_64163 = (t_64162).code;
+int64_t t_64164 = INT64_C(0);
+bool t_64165 = (t_64163 == t_64164);
+t_64161 = t_64165;
 }
-bool t_64165 = t_64160;
-if (t_64165) {
-sh_process_exit t_64166 = v_226941;
-int64_t t_64167 = (t_64166).signal;
-int64_t t_64168 = INT64_C(0);
-bool t_64169 = (t_64167 == t_64168);
-t_64165 = t_64169;
+bool t_64166 = t_64161;
+if (t_64166) {
+sh_process_exit t_64167 = v_226948;
+int64_t t_64168 = (t_64167).signal;
+int64_t t_64169 = INT64_C(0);
+bool t_64170 = (t_64168 == t_64169);
+t_64166 = t_64170;
 }
-bool v_227120 = t_64165;
-yv_str t_64170 = (yv_str){"success", 7};
-bool t_64171 = v_227120;
-yv_str t_64172 = sh_fn_839(t_64171);
-sh_fn_840(&((v_226919).f_2), t_64170, t_64172);
-sh_process_exit t_64173 = v_226941;
-bool t_64174 = (t_64173).timedOut;
-bool t_64175 = (!t_64174);
-bool t_64176 = t_64175;
-if (t_64176) {
-bool t_64177 = v_227120;
-bool t_64178 = (!t_64177);
-t_64176 = t_64178;
+bool v_227127 = t_64166;
+yv_str t_64171 = (yv_str){"success", 7};
+bool t_64172 = v_227127;
+yv_str t_64173 = sh_fn_839(t_64172);
+sh_fn_840(&((v_226926).f_2), t_64171, t_64173);
+sh_process_exit t_64174 = v_226948;
+bool t_64175 = (t_64174).timedOut;
+bool t_64176 = (!t_64175);
+bool t_64177 = t_64176;
+if (t_64177) {
+bool t_64178 = v_227127;
+bool t_64179 = (!t_64178);
+t_64177 = t_64179;
 }
-(v_226919).f_4 = t_64176;
-sh_process_exit t_64179 = v_226941;
-bool t_64180 = (t_64179).timedOut;
-if (t_64180)
+(v_226926).f_4 = t_64177;
+sh_process_exit t_64180 = v_226948;
+bool t_64181 = (t_64180).timedOut;
+if (t_64181)
 {
-yv_str t_64181 = (yv_str){"timeout", 7};
-yv_string t_64182 = yv_string_from(t_64181, 21561, 35);
-yv_string_drop(&((v_226919).f_0));
-(v_226919).f_0 = t_64182;
-t_64182 = (yv_string){0};
-yv_string_drop(&(t_64182));
-yv_str t_64183 = (yv_str){"process exceeded its deadline", 29};
-yv_string t_64184 = yv_string_from(t_64183, 21562, 57);
-yv_string_drop(&((v_226919).f_1));
-(v_226919).f_1 = t_64184;
-t_64184 = (yv_string){0};
-yv_string_drop(&(t_64184));
+yv_str t_64182 = (yv_str){"timeout", 7};
+yv_string t_64183 = yv_string_from(t_64182, 21562, 35);
+yv_string_drop(&((v_226926).f_0));
+(v_226926).f_0 = t_64183;
+t_64183 = (yv_string){0};
+yv_string_drop(&(t_64183));
+yv_str t_64184 = (yv_str){"process exceeded its deadline", 29};
+yv_string t_64185 = yv_string_from(t_64184, 21563, 57);
+yv_string_drop(&((v_226926).f_1));
+(v_226926).f_1 = t_64185;
+t_64185 = (yv_string){0};
+yv_string_drop(&(t_64185));
 }
 else
 {
-yv_str t_64185 = (yv_str){"cannot read process output files", 32};
-yv_string t_64186 = yv_string_from(t_64185, 21563, 65);
-yv_string_drop(&((v_226919).f_1));
-(v_226919).f_1 = t_64186;
-t_64186 = (yv_string){0};
-yv_string_drop(&(t_64186));
+yv_str t_64186 = (yv_str){"cannot read process output files", 32};
+yv_string t_64187 = yv_string_from(t_64186, 21564, 65);
+yv_string_drop(&((v_226926).f_1));
+(v_226926).f_1 = t_64187;
+t_64187 = (yv_string){0};
+yv_string_drop(&(t_64187));
 }
-sh_result_41 t_64187 = sh_fn_850(yv_string_view(&(v_226859)), (v_226851).f_4);
-sh_type_91 t_64188 = (sh_type_91){0};
-if ((t_64187).ok) {
-t_64188 = (t_64187).val;
-t_64187 = (sh_result_41){0};
+sh_result_41 t_64188 = sh_fn_850(yv_string_view(&(v_226866)), (v_226858).f_4);
+sh_type_91 t_64189 = (sh_type_91){0};
+if ((t_64188).ok) {
+t_64189 = (t_64188).val;
+t_64188 = (sh_result_41){0};
 } else {
-t_64187 = (sh_result_41){0};
+t_64188 = (sh_result_41){0};
 {
-sh_type_89 t_64189 = v_226919;
-v_226919 = (sh_type_89){0};
-sh_type_89 return_64190 = t_64189;
-t_64189 = (sh_type_89){0};
-sh_drop_89(&(t_64189));
-sh_drop_91(&(t_64188));
-sh_result_drop_41(&(t_64187));
-sh_drop_89(&(v_226919));
-yv_string_drop(&(v_226883));
-yv_string_drop(&(v_226871));
-yv_string_drop(&(v_226859));
-return return_64190;
-sh_drop_89(&(t_64189));
+sh_type_89 t_64190 = v_226926;
+v_226926 = (sh_type_89){0};
+sh_type_89 return_64191 = t_64190;
+t_64190 = (sh_type_89){0};
+sh_drop_89(&(t_64190));
+sh_drop_91(&(t_64189));
+sh_result_drop_41(&(t_64188));
+sh_drop_89(&(v_226926));
+yv_string_drop(&(v_226890));
+yv_string_drop(&(v_226878));
+yv_string_drop(&(v_226866));
+return return_64191;
+sh_drop_89(&(t_64190));
 }
 }
-sh_type_91 v_227206 = t_64188;
-t_64188 = (sh_type_91){0};
-sh_drop_91(&(t_64188));
-sh_result_drop_41(&(t_64187));
-sh_result_41 t_64191 = sh_fn_850(yv_string_view(&(v_226871)), (v_226851).f_5);
-sh_type_91 t_64192 = (sh_type_91){0};
-if ((t_64191).ok) {
-t_64192 = (t_64191).val;
-t_64191 = (sh_result_41){0};
+sh_type_91 v_227213 = t_64189;
+t_64189 = (sh_type_91){0};
+sh_drop_91(&(t_64189));
+sh_result_drop_41(&(t_64188));
+sh_result_41 t_64192 = sh_fn_850(yv_string_view(&(v_226878)), (v_226858).f_5);
+sh_type_91 t_64193 = (sh_type_91){0};
+if ((t_64192).ok) {
+t_64193 = (t_64192).val;
+t_64192 = (sh_result_41){0};
 } else {
-t_64191 = (sh_result_41){0};
+t_64192 = (sh_result_41){0};
 {
-sh_type_89 t_64193 = v_226919;
-v_226919 = (sh_type_89){0};
-sh_type_89 return_64194 = t_64193;
-t_64193 = (sh_type_89){0};
-sh_drop_89(&(t_64193));
-sh_drop_91(&(t_64192));
-sh_result_drop_41(&(t_64191));
-sh_drop_91(&(v_227206));
-sh_drop_89(&(v_226919));
-yv_string_drop(&(v_226883));
-yv_string_drop(&(v_226871));
-yv_string_drop(&(v_226859));
-return return_64194;
-sh_drop_89(&(t_64193));
+sh_type_89 t_64194 = v_226926;
+v_226926 = (sh_type_89){0};
+sh_type_89 return_64195 = t_64194;
+t_64194 = (sh_type_89){0};
+sh_drop_89(&(t_64194));
+sh_drop_91(&(t_64193));
+sh_result_drop_41(&(t_64192));
+sh_drop_91(&(v_227213));
+sh_drop_89(&(v_226926));
+yv_string_drop(&(v_226890));
+yv_string_drop(&(v_226878));
+yv_string_drop(&(v_226866));
+return return_64195;
+sh_drop_89(&(t_64194));
 }
 }
-sh_type_91 v_227224 = t_64192;
-t_64192 = (sh_type_91){0};
-sh_drop_91(&(t_64192));
-sh_result_drop_41(&(t_64191));
-yv_str t_64195 = (yv_str){"stdout", 6};
-sh_fn_851(&((v_226919).f_2), t_64195, v_227206);
-yv_str t_64196 = (yv_str){"stderr", 6};
-sh_fn_851(&((v_226919).f_2), t_64196, v_227224);
-yv_string t_64197 = yv_string_from(yv_string_view(&((v_227224).f_3)), 21568, 40);
-yv_string_drop(&((v_226919).f_6));
-(v_226919).f_6 = t_64197;
-t_64197 = (yv_string){0};
-yv_string_drop(&(t_64197));
-yv_str t_64198 = (yv_str){"text_encoding", 13};
-yv_str t_64199 = (yv_str){"utf-8-lossy", 11};
-sh_fn_841(&((v_226919).f_2), t_64198, t_64199);
-yv_str t_64200 = (yv_str){"capture_limit_bytes", 19};
-yv_str t_64201 = (yv_str){"4194304", 7};
-sh_fn_840(&((v_226919).f_2), t_64200, t_64201);
-yv_str t_64202 = (yv_str){"null", 4};
-yv_str v_227302 = t_64202;
+sh_type_91 v_227231 = t_64193;
+t_64193 = (sh_type_91){0};
+sh_drop_91(&(t_64193));
+sh_result_drop_41(&(t_64192));
+yv_str t_64196 = (yv_str){"stdout", 6};
+sh_fn_851(&((v_226926).f_2), t_64196, v_227213);
+yv_str t_64197 = (yv_str){"stderr", 6};
+sh_fn_851(&((v_226926).f_2), t_64197, v_227231);
+yv_string t_64198 = yv_string_from(yv_string_view(&((v_227231).f_3)), 21569, 40);
+yv_string_drop(&((v_226926).f_6));
+(v_226926).f_6 = t_64198;
+t_64198 = (yv_string){0};
+yv_string_drop(&(t_64198));
+yv_str t_64199 = (yv_str){"text_encoding", 13};
+yv_str t_64200 = (yv_str){"utf-8-lossy", 11};
+sh_fn_841(&((v_226926).f_2), t_64199, t_64200);
+yv_str t_64201 = (yv_str){"capture_limit_bytes", 19};
+yv_str t_64202 = (yv_str){"4194304", 7};
+sh_fn_840(&((v_226926).f_2), t_64201, t_64202);
 yv_str t_64203 = (yv_str){"null", 4};
-yv_str v_227307 = t_64203;
-bool t_64204 = (v_227206).f_4;
-bool t_64205 = (!t_64204);
-bool t_64206 = t_64205;
-if (t_64206) {
-int64_t t_64207 = (yv_string_view(&((v_226851).f_2))).len;
-int64_t t_64208 = INT64_C(0);
-bool t_64209 = (t_64207 > t_64208);
-t_64206 = t_64209;
+yv_str v_227309 = t_64203;
+yv_str t_64204 = (yv_str){"null", 4};
+yv_str v_227314 = t_64204;
+bool t_64205 = (v_227213).f_4;
+bool t_64206 = (!t_64205);
+bool t_64207 = t_64206;
+if (t_64207) {
+int64_t t_64208 = (yv_string_view(&((v_226858).f_2))).len;
+int64_t t_64209 = INT64_C(0);
+bool t_64210 = (t_64208 > t_64209);
+t_64207 = t_64210;
 }
-if (t_64206)
+if (t_64207)
 {
-bool t_64210 = (v_227206).f_5;
-yv_str t_64211 = sh_fn_839(t_64210);
-v_227302 = t_64211;
+bool t_64211 = (v_227213).f_5;
+yv_str t_64212 = sh_fn_839(t_64211);
+v_227309 = t_64212;
 }
-bool t_64212 = (v_227224).f_4;
-bool t_64213 = (!t_64212);
-bool t_64214 = t_64213;
-if (t_64214) {
-int64_t t_64215 = (yv_string_view(&((v_226851).f_3))).len;
-int64_t t_64216 = INT64_C(0);
-bool t_64217 = (t_64215 > t_64216);
-t_64214 = t_64217;
+bool t_64213 = (v_227231).f_4;
+bool t_64214 = (!t_64213);
+bool t_64215 = t_64214;
+if (t_64215) {
+int64_t t_64216 = (yv_string_view(&((v_226858).f_3))).len;
+int64_t t_64217 = INT64_C(0);
+bool t_64218 = (t_64216 > t_64217);
+t_64215 = t_64218;
 }
-if (t_64214)
+if (t_64215)
 {
-bool t_64218 = (v_227224).f_5;
-yv_str t_64219 = sh_fn_839(t_64218);
-v_227307 = t_64219;
+bool t_64219 = (v_227231).f_5;
+yv_str t_64220 = sh_fn_839(t_64219);
+v_227314 = t_64220;
 }
-yv_str t_64220 = (yv_str){"stdout_matches", 14};
-yv_str t_64221 = v_227302;
-sh_fn_840(&((v_226919).f_2), t_64220, t_64221);
-yv_str t_64222 = (yv_str){"stderr_matches", 14};
-yv_str t_64223 = v_227307;
-sh_fn_840(&((v_226919).f_2), t_64222, t_64223);
-sh_process_exit t_64224 = v_226941;
-bool t_64225 = (t_64224).timedOut;
-if (t_64225)
+yv_str t_64221 = (yv_str){"stdout_matches", 14};
+yv_str t_64222 = v_227309;
+sh_fn_840(&((v_226926).f_2), t_64221, t_64222);
+yv_str t_64223 = (yv_str){"stderr_matches", 14};
+yv_str t_64224 = v_227314;
+sh_fn_840(&((v_226926).f_2), t_64223, t_64224);
+sh_process_exit t_64225 = v_226948;
+bool t_64226 = (t_64225).timedOut;
+if (t_64226)
 {
-sh_type_89 t_64226 = v_226919;
-v_226919 = (sh_type_89){0};
-sh_type_89 return_64227 = t_64226;
-t_64226 = (sh_type_89){0};
-sh_drop_89(&(t_64226));
-sh_drop_91(&(v_227224));
-sh_drop_91(&(v_227206));
-sh_drop_89(&(v_226919));
-yv_string_drop(&(v_226883));
-yv_string_drop(&(v_226871));
-yv_string_drop(&(v_226859));
-return return_64227;
-sh_drop_89(&(t_64226));
+sh_type_89 t_64227 = v_226926;
+v_226926 = (sh_type_89){0};
+sh_type_89 return_64228 = t_64227;
+t_64227 = (sh_type_89){0};
+sh_drop_89(&(t_64227));
+sh_drop_91(&(v_227231));
+sh_drop_91(&(v_227213));
+sh_drop_89(&(v_226926));
+yv_string_drop(&(v_226890));
+yv_string_drop(&(v_226878));
+yv_string_drop(&(v_226866));
+return return_64228;
+sh_drop_89(&(t_64227));
 }
-bool t_64228 = (v_227206).f_4;
-bool t_64229 = t_64228;
-if (!t_64229) {
-bool t_64230 = (v_227224).f_4;
-t_64229 = t_64230;
+bool t_64229 = (v_227213).f_4;
+bool t_64230 = t_64229;
+if (!t_64230) {
+bool t_64231 = (v_227231).f_4;
+t_64230 = t_64231;
 }
-if (t_64229)
+if (t_64230)
 {
-yv_str t_64231 = (yv_str){"process output exceeded the capture limit", 41};
-yv_string t_64232 = yv_string_from(t_64231, 21579, 69);
-yv_string_drop(&((v_226919).f_1));
-(v_226919).f_1 = t_64232;
-t_64232 = (yv_string){0};
-yv_string_drop(&(t_64232));
-sh_type_89 t_64233 = v_226919;
-v_226919 = (sh_type_89){0};
-sh_type_89 return_64234 = t_64233;
-t_64233 = (sh_type_89){0};
-sh_drop_89(&(t_64233));
-sh_drop_91(&(v_227224));
-sh_drop_91(&(v_227206));
-sh_drop_89(&(v_226919));
-yv_string_drop(&(v_226883));
-yv_string_drop(&(v_226871));
-yv_string_drop(&(v_226859));
-return return_64234;
-sh_drop_89(&(t_64233));
+yv_str t_64232 = (yv_str){"process output exceeded the capture limit", 41};
+yv_string t_64233 = yv_string_from(t_64232, 21580, 69);
+yv_string_drop(&((v_226926).f_1));
+(v_226926).f_1 = t_64233;
+t_64233 = (yv_string){0};
+yv_string_drop(&(t_64233));
+sh_type_89 t_64234 = v_226926;
+v_226926 = (sh_type_89){0};
+sh_type_89 return_64235 = t_64234;
+t_64234 = (sh_type_89){0};
+sh_drop_89(&(t_64234));
+sh_drop_91(&(v_227231));
+sh_drop_91(&(v_227213));
+sh_drop_89(&(v_226926));
+yv_string_drop(&(v_226890));
+yv_string_drop(&(v_226878));
+yv_string_drop(&(v_226866));
+return return_64235;
+sh_drop_89(&(t_64234));
 }
-bool t_64235 = true;
-(v_226919).f_3 = t_64235;
-bool t_64236 = v_227120;
-bool t_64237 = (!t_64236);
-if (t_64237)
+bool t_64236 = true;
+(v_226926).f_3 = t_64236;
+bool t_64237 = v_227127;
+bool t_64238 = (!t_64237);
+if (t_64238)
 {
-yv_str t_64238 = (yv_str){"process exited unsuccessfully", 29};
-yv_string t_64239 = yv_string_from(t_64238, 21583, 67);
-yv_string_drop(&((v_226919).f_1));
-(v_226919).f_1 = t_64239;
-t_64239 = (yv_string){0};
-yv_string_drop(&(t_64239));
-sh_type_89 t_64240 = v_226919;
-v_226919 = (sh_type_89){0};
-sh_type_89 return_64241 = t_64240;
-t_64240 = (sh_type_89){0};
-sh_drop_89(&(t_64240));
-sh_drop_91(&(v_227224));
-sh_drop_91(&(v_227206));
-sh_drop_89(&(v_226919));
-yv_string_drop(&(v_226883));
-yv_string_drop(&(v_226871));
-yv_string_drop(&(v_226859));
-return return_64241;
-sh_drop_89(&(t_64240));
+yv_str t_64239 = (yv_str){"process exited unsuccessfully", 29};
+yv_string t_64240 = yv_string_from(t_64239, 21584, 67);
+yv_string_drop(&((v_226926).f_1));
+(v_226926).f_1 = t_64240;
+t_64240 = (yv_string){0};
+yv_string_drop(&(t_64240));
+sh_type_89 t_64241 = v_226926;
+v_226926 = (sh_type_89){0};
+sh_type_89 return_64242 = t_64241;
+t_64241 = (sh_type_89){0};
+sh_drop_89(&(t_64241));
+sh_drop_91(&(v_227231));
+sh_drop_91(&(v_227213));
+sh_drop_89(&(v_226926));
+yv_string_drop(&(v_226890));
+yv_string_drop(&(v_226878));
+yv_string_drop(&(v_226866));
+return return_64242;
+sh_drop_89(&(t_64241));
 }
-yv_str t_64242 = v_227302;
-yv_str t_64243 = (yv_str){"false", 5};
-bool t_64244 = (yv_str_cmp(t_64242, t_64243) == 0);
-bool t_64245 = t_64244;
-if (!t_64245) {
-yv_str t_64246 = v_227307;
-yv_str t_64247 = (yv_str){"false", 5};
-bool t_64248 = (yv_str_cmp(t_64246, t_64247) == 0);
-t_64245 = t_64248;
+yv_str t_64243 = v_227309;
+yv_str t_64244 = (yv_str){"false", 5};
+bool t_64245 = (yv_str_cmp(t_64243, t_64244) == 0);
+bool t_64246 = t_64245;
+if (!t_64246) {
+yv_str t_64247 = v_227314;
+yv_str t_64248 = (yv_str){"false", 5};
+bool t_64249 = (yv_str_cmp(t_64247, t_64248) == 0);
+t_64246 = t_64249;
 }
-if (t_64245)
+if (t_64246)
 {
-yv_str t_64249 = (yv_str){"output differs from the supplied expectation", 44};
-yv_string t_64250 = yv_string_from(t_64249, 21586, 72);
-yv_string_drop(&((v_226919).f_1));
-(v_226919).f_1 = t_64250;
-t_64250 = (yv_string){0};
-yv_string_drop(&(t_64250));
-sh_type_89 t_64251 = v_226919;
-v_226919 = (sh_type_89){0};
-sh_type_89 return_64252 = t_64251;
-t_64251 = (sh_type_89){0};
-sh_drop_89(&(t_64251));
-sh_drop_91(&(v_227224));
-sh_drop_91(&(v_227206));
-sh_drop_89(&(v_226919));
-yv_string_drop(&(v_226883));
-yv_string_drop(&(v_226871));
-yv_string_drop(&(v_226859));
-return return_64252;
-sh_drop_89(&(t_64251));
+yv_str t_64250 = (yv_str){"output differs from the supplied expectation", 44};
+yv_string t_64251 = yv_string_from(t_64250, 21587, 72);
+yv_string_drop(&((v_226926).f_1));
+(v_226926).f_1 = t_64251;
+t_64251 = (yv_string){0};
+yv_string_drop(&(t_64251));
+sh_type_89 t_64252 = v_226926;
+v_226926 = (sh_type_89){0};
+sh_type_89 return_64253 = t_64252;
+t_64252 = (sh_type_89){0};
+sh_drop_89(&(t_64252));
+sh_drop_91(&(v_227231));
+sh_drop_91(&(v_227213));
+sh_drop_89(&(v_226926));
+yv_string_drop(&(v_226890));
+yv_string_drop(&(v_226878));
+yv_string_drop(&(v_226866));
+return return_64253;
+sh_drop_89(&(t_64252));
 }
-yv_str t_64253 = (yv_str){"passed", 6};
-yv_string t_64254 = yv_string_from(t_64253, 21589, 30);
-yv_string_drop(&((v_226919).f_0));
-(v_226919).f_0 = t_64254;
-t_64254 = (yv_string){0};
-yv_string_drop(&(t_64254));
-yv_str t_64255 = (yv_str){"process completed successfully", 30};
-yv_string t_64256 = yv_string_from(t_64255, 21590, 54);
-yv_string_drop(&((v_226919).f_1));
-(v_226919).f_1 = t_64256;
-t_64256 = (yv_string){0};
-yv_string_drop(&(t_64256));
-sh_type_89 t_64257 = v_226919;
-v_226919 = (sh_type_89){0};
-sh_type_89 return_64258 = t_64257;
-t_64257 = (sh_type_89){0};
-sh_drop_89(&(t_64257));
-sh_drop_91(&(v_227224));
-sh_drop_91(&(v_227206));
-sh_drop_89(&(v_226919));
-yv_string_drop(&(v_226883));
-yv_string_drop(&(v_226871));
-yv_string_drop(&(v_226859));
-return return_64258;
-sh_drop_89(&(t_64257));
-sh_drop_91(&(v_227224));
-sh_drop_91(&(v_227206));
-sh_drop_89(&(v_226919));
-yv_string_drop(&(v_226883));
-yv_string_drop(&(v_226871));
-yv_string_drop(&(v_226859));
-}
-}
-static sh_type_89 sh_fn_853(yv_str v_227497, yv_vec v_227501, yv_vec v_227507, yv_str v_227513, yv_str v_227517, int64_t v_227521)
-{
-{
-yv_str t_64259 = v_227497;
-yv_vec t_64260 = v_227501;
-yv_vec t_64261 = v_227507;
-yv_str t_64262 = v_227513;
-yv_str t_64263 = v_227517;
-int64_t t_64264 = v_227521;
-sh_type_90 t_64265 = sh_fn_837();
-sh_type_89 t_64266 = sh_fn_852(t_64259, t_64260, t_64261, t_64262, t_64263, t_64264, t_64265);
-sh_type_89 return_64267 = t_64266;
-t_64266 = (sh_type_89){0};
-sh_drop_89(&(t_64266));
-sh_drop_90(&(t_64265));
-return return_64267;
-sh_drop_89(&(t_64266));
-sh_drop_90(&(t_64265));
+yv_str t_64254 = (yv_str){"passed", 6};
+yv_string t_64255 = yv_string_from(t_64254, 21590, 30);
+yv_string_drop(&((v_226926).f_0));
+(v_226926).f_0 = t_64255;
+t_64255 = (yv_string){0};
+yv_string_drop(&(t_64255));
+yv_str t_64256 = (yv_str){"process completed successfully", 30};
+yv_string t_64257 = yv_string_from(t_64256, 21591, 54);
+yv_string_drop(&((v_226926).f_1));
+(v_226926).f_1 = t_64257;
+t_64257 = (yv_string){0};
+yv_string_drop(&(t_64257));
+sh_type_89 t_64258 = v_226926;
+v_226926 = (sh_type_89){0};
+sh_type_89 return_64259 = t_64258;
+t_64258 = (sh_type_89){0};
+sh_drop_89(&(t_64258));
+sh_drop_91(&(v_227231));
+sh_drop_91(&(v_227213));
+sh_drop_89(&(v_226926));
+yv_string_drop(&(v_226890));
+yv_string_drop(&(v_226878));
+yv_string_drop(&(v_226866));
+return return_64259;
+sh_drop_89(&(t_64258));
+sh_drop_91(&(v_227231));
+sh_drop_91(&(v_227213));
+sh_drop_89(&(v_226926));
+yv_string_drop(&(v_226890));
+yv_string_drop(&(v_226878));
+yv_string_drop(&(v_226866));
 }
 }
-static sh_type_89 sh_fn_854(yv_str v_227554, sh_type_90 v_227558, yv_str v_227562, int64_t v_227566, bool v_227570)
+static sh_type_89 sh_fn_853(yv_str v_227504, yv_vec v_227508, yv_vec v_227514, yv_str v_227520, yv_str v_227524, int64_t v_227528)
 {
 {
-yv_str t_64268 = v_227554;
-yv_string t_64269 = sh_fn_845(t_64268);
-yv_string v_227578 = t_64269;
-t_64269 = (yv_string){0};
-yv_string_drop(&(t_64269));
-int64_t t_64270 = (yv_string_view(&(v_227578))).len;
-int64_t t_64271 = INT64_C(0);
-bool t_64272 = (t_64270 == t_64271);
-if (t_64272)
-{
-yv_str t_64273 = (yv_str){"failed", 6};
-yv_str t_64274 = (yv_str){"cannot hash the executable before running it", 44};
-sh_type_89 t_64275 = sh_fn_838(t_64273, t_64274);
-sh_type_89 return_64276 = t_64275;
-t_64275 = (sh_type_89){0};
-sh_drop_89(&(t_64275));
-yv_string_drop(&(v_227578));
-return return_64276;
-sh_drop_89(&(t_64275));
+yv_str t_64260 = v_227504;
+yv_vec t_64261 = v_227508;
+yv_vec t_64262 = v_227514;
+yv_str t_64263 = v_227520;
+yv_str t_64264 = v_227524;
+int64_t t_64265 = v_227528;
+sh_type_90 t_64266 = sh_fn_837();
+sh_type_89 t_64267 = sh_fn_852(t_64260, t_64261, t_64262, t_64263, t_64264, t_64265, t_64266);
+sh_type_89 return_64268 = t_64267;
+t_64267 = (sh_type_89){0};
+sh_drop_89(&(t_64267));
+sh_drop_90(&(t_64266));
+return return_64268;
+sh_drop_89(&(t_64267));
+sh_drop_90(&(t_64266));
 }
-int64_t t_64277 = (yv_string_view(&((v_227558).f_0))).len;
-int64_t t_64278 = INT64_C(0);
-bool t_64279 = (t_64277 > t_64278);
-if (t_64279)
+}
+static sh_type_89 sh_fn_854(yv_str v_227561, sh_type_90 v_227565, yv_str v_227569, int64_t v_227573, bool v_227577)
 {
-sh_result_2 t_64280 = (sh_result_2){0};
-int64_t c_64281 = 0;
-int s_64281 = yv_fs_write_bytes(yv_string_view(&((v_227558).f_0)), (v_227558).f_1, &c_64281, 21602, 12);
-if (s_64281 == 0) {
-t_64280.ok = true;
+{
+yv_str t_64269 = v_227561;
+yv_string t_64270 = sh_fn_845(t_64269);
+yv_string v_227585 = t_64270;
+t_64270 = (yv_string){0};
+yv_string_drop(&(t_64270));
+int64_t t_64271 = (yv_string_view(&(v_227585))).len;
+int64_t t_64272 = INT64_C(0);
+bool t_64273 = (t_64271 == t_64272);
+if (t_64273)
+{
+yv_str t_64274 = (yv_str){"failed", 6};
+yv_str t_64275 = (yv_str){"cannot hash the executable before running it", 44};
+sh_type_89 t_64276 = sh_fn_838(t_64274, t_64275);
+sh_type_89 return_64277 = t_64276;
+t_64276 = (sh_type_89){0};
+sh_drop_89(&(t_64276));
+yv_string_drop(&(v_227585));
+return return_64277;
+sh_drop_89(&(t_64276));
+}
+int64_t t_64278 = (yv_string_view(&((v_227565).f_0))).len;
+int64_t t_64279 = INT64_C(0);
+bool t_64280 = (t_64278 > t_64279);
+if (t_64280)
+{
+sh_result_2 t_64281 = (sh_result_2){0};
+int64_t c_64282 = 0;
+int s_64282 = yv_fs_write_bytes(yv_string_view(&((v_227565).f_0)), (v_227565).f_1, &c_64282, 21603, 12);
+if (s_64282 == 0) {
+t_64281.ok = true;
 } else {
-t_64280.err.tag = s_64281 - 1;
-if (s_64281 == 1 || s_64281 == 2) t_64280.err.payload = c_64281;
+t_64281.err.tag = s_64282 - 1;
+if (s_64282 == 1 || s_64282 == 2) t_64281.err.payload = c_64282;
 }
-if ((t_64280).ok) {
+if ((t_64281).ok) {
 } else {
 {
-yv_str t_64282 = (yv_str){"failed", 6};
-yv_str t_64283 = (yv_str){"cannot restore the stdin snapshot", 33};
-sh_type_89 t_64284 = sh_fn_838(t_64282, t_64283);
-sh_type_89 return_64285 = t_64284;
-t_64284 = (sh_type_89){0};
-sh_drop_89(&(t_64284));
-yv_string_drop(&(v_227578));
-return return_64285;
-sh_drop_89(&(t_64284));
+yv_str t_64283 = (yv_str){"failed", 6};
+yv_str t_64284 = (yv_str){"cannot restore the stdin snapshot", 33};
+sh_type_89 t_64285 = sh_fn_838(t_64283, t_64284);
+sh_type_89 return_64286 = t_64285;
+t_64285 = (sh_type_89){0};
+sh_drop_89(&(t_64285));
+yv_string_drop(&(v_227585));
+return return_64286;
+sh_drop_89(&(t_64285));
 }
 }
 }
-yv_vec t_64286 = sh_fn_847();
-yv_vec v_227642 = t_64286;
-t_64286 = (yv_vec){0};
-sh_vec_drop_element_1(&(t_64286));
-bool t_64287 = v_227570;
-if (t_64287)
+yv_vec t_64287 = sh_fn_847();
+yv_vec v_227649 = t_64287;
+t_64287 = (yv_vec){0};
+sh_vec_drop_element_1(&(t_64287));
+bool t_64288 = v_227577;
+if (t_64288)
 {
-yv_vec t_64288 = sh_fn_848();
-sh_vec_drop_element_1(&(v_227642));
-v_227642 = t_64288;
-t_64288 = (yv_vec){0};
-sh_vec_drop_element_1(&(t_64288));
-}
-yv_vec t_64289 = yv_vec_with_cap((int64_t)sizeof(yv_string), 0, 21608, 29);
-yv_vec v_227659 = t_64289;
+yv_vec t_64289 = sh_fn_848();
+sh_vec_drop_element_1(&(v_227649));
+v_227649 = t_64289;
 t_64289 = (yv_vec){0};
 sh_vec_drop_element_1(&(t_64289));
-yv_str t_64290 = v_227554;
-yv_str t_64291 = v_227562;
-int64_t t_64292 = v_227566;
-sh_type_89 t_64293 = sh_fn_852(t_64290, v_227659, v_227642, yv_string_view(&((v_227558).f_0)), t_64291, t_64292, v_227558);
-sh_type_89 v_227670 = t_64293;
-t_64293 = (sh_type_89){0};
-sh_drop_89(&(t_64293));
-bool t_64294 = v_227570;
-if (t_64294)
-{
-yv_str t_64295 = (yv_str){"sanitizer_environment", 21};
-yv_str t_64296 = (yv_str){"{\"ASAN_OPTIONS\":\"halt_on_error=1:detect_leaks=1\",\"UBSAN_OPTIONS\":\"halt_on_error=1:print_stacktrace=1\",\"TSAN_OPTIONS\":\"halt_on_error=1:exitcode=66\"}", 147};
-sh_fn_840(&((v_227670).f_2), t_64295, t_64296);
 }
-yv_str t_64297 = (yv_str){"artifact", 8};
-sh_fn_841(&((v_227670).f_2), t_64297, yv_string_view(&(v_227578)));
-yv_str t_64298 = (yv_str){"artifact_path", 13};
-yv_str t_64299 = v_227554;
-sh_fn_841(&((v_227670).f_2), t_64298, t_64299);
-int64_t t_64300 = INT64_C(1);
-int64_t v_227733 = t_64300;
-bool t_64301 = (v_227670).f_5;
-bool t_64302 = (!t_64301);
-if (t_64302)
+yv_vec t_64290 = yv_vec_with_cap((int64_t)sizeof(yv_string), 0, 21609, 29);
+yv_vec v_227666 = t_64290;
+t_64290 = (yv_vec){0};
+sh_vec_drop_element_1(&(t_64290));
+yv_str t_64291 = v_227561;
+yv_str t_64292 = v_227569;
+int64_t t_64293 = v_227573;
+sh_type_89 t_64294 = sh_fn_852(t_64291, v_227666, v_227649, yv_string_view(&((v_227565).f_0)), t_64292, t_64293, v_227565);
+sh_type_89 v_227677 = t_64294;
+t_64294 = (sh_type_89){0};
+sh_drop_89(&(t_64294));
+bool t_64295 = v_227577;
+if (t_64295)
 {
-int64_t t_64303 = INT64_C(0);
-v_227733 = t_64303;
+yv_str t_64296 = (yv_str){"sanitizer_environment", 21};
+yv_str t_64297 = (yv_str){"{\"ASAN_OPTIONS\":\"halt_on_error=1:detect_leaks=1\",\"UBSAN_OPTIONS\":\"halt_on_error=1:print_stacktrace=1\",\"TSAN_OPTIONS\":\"halt_on_error=1:exitcode=66\"}", 147};
+sh_fn_840(&((v_227677).f_2), t_64296, t_64297);
 }
-yv_str t_64304 = (yv_str){"tests_run", 9};
-int64_t t_64305 = v_227733;
-yv_string t_64306 = sh_fn_29(t_64305);
-sh_fn_840(&((v_227670).f_2), t_64304, yv_string_view(&(t_64306)));
-yv_string_drop(&(t_64306));
-yv_str t_64307 = (yv_str){"expected_exit_code", 18};
-yv_str t_64308 = (yv_str){"0", 1};
-sh_fn_840(&((v_227670).f_2), t_64307, t_64308);
-int64_t t_64309 = (yv_string_view(&((v_227558).f_2))).len;
-int64_t t_64310 = INT64_C(0);
-bool t_64311 = (t_64309 > t_64310);
-bool t_64312 = t_64311;
-if (!t_64312) {
-int64_t t_64313 = (yv_string_view(&((v_227558).f_3))).len;
-int64_t t_64314 = INT64_C(0);
-bool t_64315 = (t_64313 > t_64314);
-t_64312 = t_64315;
-}
-if (t_64312)
+yv_str t_64298 = (yv_str){"artifact", 8};
+sh_fn_841(&((v_227677).f_2), t_64298, yv_string_view(&(v_227585)));
+yv_str t_64299 = (yv_str){"artifact_path", 13};
+yv_str t_64300 = v_227561;
+sh_fn_841(&((v_227677).f_2), t_64299, t_64300);
+int64_t t_64301 = INT64_C(1);
+int64_t v_227740 = t_64301;
+bool t_64302 = (v_227677).f_5;
+bool t_64303 = (!t_64302);
+if (t_64303)
 {
-yv_str t_64316 = (yv_str){"test_kind", 9};
-yv_str t_64317 = (yv_str){"output_assertion", 16};
-sh_fn_841(&((v_227670).f_2), t_64316, t_64317);
+int64_t t_64304 = INT64_C(0);
+v_227740 = t_64304;
+}
+yv_str t_64305 = (yv_str){"tests_run", 9};
+int64_t t_64306 = v_227740;
+yv_string t_64307 = sh_fn_29(t_64306);
+sh_fn_840(&((v_227677).f_2), t_64305, yv_string_view(&(t_64307)));
+yv_string_drop(&(t_64307));
+yv_str t_64308 = (yv_str){"expected_exit_code", 18};
+yv_str t_64309 = (yv_str){"0", 1};
+sh_fn_840(&((v_227677).f_2), t_64308, t_64309);
+int64_t t_64310 = (yv_string_view(&((v_227565).f_2))).len;
+int64_t t_64311 = INT64_C(0);
+bool t_64312 = (t_64310 > t_64311);
+bool t_64313 = t_64312;
+if (!t_64313) {
+int64_t t_64314 = (yv_string_view(&((v_227565).f_3))).len;
+int64_t t_64315 = INT64_C(0);
+bool t_64316 = (t_64314 > t_64315);
+t_64313 = t_64316;
+}
+if (t_64313)
+{
+yv_str t_64317 = (yv_str){"test_kind", 9};
+yv_str t_64318 = (yv_str){"output_assertion", 16};
+sh_fn_841(&((v_227677).f_2), t_64317, t_64318);
 }
 else
 {
-yv_str t_64318 = (yv_str){"test_kind", 9};
-yv_str t_64319 = (yv_str){"exit_status", 11};
-sh_fn_841(&((v_227670).f_2), t_64318, t_64319);
+yv_str t_64319 = (yv_str){"test_kind", 9};
+yv_str t_64320 = (yv_str){"exit_status", 11};
+sh_fn_841(&((v_227677).f_2), t_64319, t_64320);
 }
-yv_str t_64320 = v_227554;
-yv_string t_64321 = sh_fn_845(t_64320);
-bool t_64322 = (yv_str_cmp(yv_string_view(&(t_64321)), yv_string_view(&(v_227578))) == 0);
-bool v_227827 = t_64322;
-yv_string_drop(&(t_64321));
-yv_str t_64323 = (yv_str){"artifact_unchanged", 18};
-bool t_64324 = v_227827;
-yv_str t_64325 = sh_fn_839(t_64324);
-sh_fn_840(&((v_227670).f_2), t_64323, t_64325);
-bool t_64326 = v_227827;
-bool t_64327 = (!t_64326);
-if (t_64327)
+yv_str t_64321 = v_227561;
+yv_string t_64322 = sh_fn_845(t_64321);
+bool t_64323 = (yv_str_cmp(yv_string_view(&(t_64322)), yv_string_view(&(v_227585))) == 0);
+bool v_227834 = t_64323;
+yv_string_drop(&(t_64322));
+yv_str t_64324 = (yv_str){"artifact_unchanged", 18};
+bool t_64325 = v_227834;
+yv_str t_64326 = sh_fn_839(t_64325);
+sh_fn_840(&((v_227677).f_2), t_64324, t_64326);
+bool t_64327 = v_227834;
+bool t_64328 = (!t_64327);
+if (t_64328)
 {
-bool t_64328 = false;
-(v_227670).f_3 = t_64328;
-yv_str t_64329 = (yv_str){"failed", 6};
-yv_string t_64330 = yv_string_from(t_64329, 21626, 34);
-yv_string_drop(&((v_227670).f_0));
-(v_227670).f_0 = t_64330;
-t_64330 = (yv_string){0};
-yv_string_drop(&(t_64330));
-yv_str t_64331 = (yv_str){"artifact changed or disappeared during execution", 48};
-yv_string t_64332 = yv_string_from(t_64331, 21627, 76);
-yv_string_drop(&((v_227670).f_1));
-(v_227670).f_1 = t_64332;
-t_64332 = (yv_string){0};
-yv_string_drop(&(t_64332));
+bool t_64329 = false;
+(v_227677).f_3 = t_64329;
+yv_str t_64330 = (yv_str){"failed", 6};
+yv_string t_64331 = yv_string_from(t_64330, 21627, 34);
+yv_string_drop(&((v_227677).f_0));
+(v_227677).f_0 = t_64331;
+t_64331 = (yv_string){0};
+yv_string_drop(&(t_64331));
+yv_str t_64332 = (yv_str){"artifact changed or disappeared during execution", 48};
+yv_string t_64333 = yv_string_from(t_64332, 21628, 76);
+yv_string_drop(&((v_227677).f_1));
+(v_227677).f_1 = t_64333;
+t_64333 = (yv_string){0};
+yv_string_drop(&(t_64333));
 }
-sh_type_89 t_64333 = v_227670;
-v_227670 = (sh_type_89){0};
-sh_type_89 return_64334 = t_64333;
-t_64333 = (sh_type_89){0};
-sh_drop_89(&(t_64333));
-sh_drop_89(&(v_227670));
-sh_vec_drop_element_1(&(v_227659));
-sh_vec_drop_element_1(&(v_227642));
-yv_string_drop(&(v_227578));
-return return_64334;
-sh_drop_89(&(t_64333));
-sh_drop_89(&(v_227670));
-sh_vec_drop_element_1(&(v_227659));
-sh_vec_drop_element_1(&(v_227642));
-yv_string_drop(&(v_227578));
+sh_type_89 t_64334 = v_227677;
+v_227677 = (sh_type_89){0};
+sh_type_89 return_64335 = t_64334;
+t_64334 = (sh_type_89){0};
+sh_drop_89(&(t_64334));
+sh_drop_89(&(v_227677));
+sh_vec_drop_element_1(&(v_227666));
+sh_vec_drop_element_1(&(v_227649));
+yv_string_drop(&(v_227585));
+return return_64335;
+sh_drop_89(&(t_64334));
+sh_drop_89(&(v_227677));
+sh_vec_drop_element_1(&(v_227666));
+sh_vec_drop_element_1(&(v_227649));
+yv_string_drop(&(v_227585));
 }
 }
-static sh_type_89 sh_fn_855(yv_str v_227892, yv_str v_227896, yv_str v_227900, yv_str v_227904, yv_str v_227908, yv_str v_227912, yv_str v_227916, yv_str v_227920, int64_t v_227924)
+static sh_type_89 sh_fn_855(yv_str v_227899, yv_str v_227903, yv_str v_227907, yv_str v_227911, yv_str v_227915, yv_str v_227919, yv_str v_227923, yv_str v_227927, int64_t v_227931)
 {
 {
-yv_vec t_64335 = yv_vec_with_cap((int64_t)sizeof(yv_string), 5, 21634, 29);
-yv_str t_64336 = (yv_str){"cc", 2};
-yv_string t_64337 = yv_string_from(t_64336, 21634, 35);
-*(yv_string *)yv_vec_push_slot(&t_64335, (int64_t)sizeof(yv_string), 21634, 29) = t_64337;
-t_64337 = (yv_string){0};
-yv_str t_64338 = (yv_str){"-std=c17", 8};
-yv_string t_64339 = yv_string_from(t_64338, 21634, 58);
-*(yv_string *)yv_vec_push_slot(&t_64335, (int64_t)sizeof(yv_string), 21634, 29) = t_64339;
-t_64339 = (yv_string){0};
-yv_str t_64340 = (yv_str){"-fno-strict-aliasing", 20};
-yv_string t_64341 = yv_string_from(t_64340, 21634, 93);
-*(yv_string *)yv_vec_push_slot(&t_64335, (int64_t)sizeof(yv_string), 21634, 29) = t_64341;
-t_64341 = (yv_string){0};
-yv_str t_64342 = (yv_str){"-target", 7};
-yv_string t_64343 = yv_string_from(t_64342, 21635, 40);
-*(yv_string *)yv_vec_push_slot(&t_64335, (int64_t)sizeof(yv_string), 21634, 29) = t_64343;
-t_64343 = (yv_string){0};
-yv_str t_64344 = v_227908;
-yv_string t_64345 = yv_string_from(t_64344, 21635, 59);
-*(yv_string *)yv_vec_push_slot(&t_64335, (int64_t)sizeof(yv_string), 21634, 29) = t_64345;
-t_64345 = (yv_string){0};
-yv_vec v_227932 = t_64335;
-t_64335 = (yv_vec){0};
-yv_string_drop(&(t_64345));
-yv_string_drop(&(t_64343));
-yv_string_drop(&(t_64341));
-yv_string_drop(&(t_64339));
-yv_string_drop(&(t_64337));
-sh_vec_drop_element_1(&(t_64335));
-yv_str t_64346 = v_227912;
-yv_str t_64347 = (yv_str){"", 0};
-bool t_64348 = (yv_str_cmp(t_64346, t_64347) == 0);
-if (t_64348)
+yv_vec t_64336 = yv_vec_with_cap((int64_t)sizeof(yv_string), 5, 21635, 29);
+yv_str t_64337 = (yv_str){"cc", 2};
+yv_string t_64338 = yv_string_from(t_64337, 21635, 35);
+*(yv_string *)yv_vec_push_slot(&t_64336, (int64_t)sizeof(yv_string), 21635, 29) = t_64338;
+t_64338 = (yv_string){0};
+yv_str t_64339 = (yv_str){"-std=c17", 8};
+yv_string t_64340 = yv_string_from(t_64339, 21635, 58);
+*(yv_string *)yv_vec_push_slot(&t_64336, (int64_t)sizeof(yv_string), 21635, 29) = t_64340;
+t_64340 = (yv_string){0};
+yv_str t_64341 = (yv_str){"-fno-strict-aliasing", 20};
+yv_string t_64342 = yv_string_from(t_64341, 21635, 93);
+*(yv_string *)yv_vec_push_slot(&t_64336, (int64_t)sizeof(yv_string), 21635, 29) = t_64342;
+t_64342 = (yv_string){0};
+yv_str t_64343 = (yv_str){"-target", 7};
+yv_string t_64344 = yv_string_from(t_64343, 21636, 40);
+*(yv_string *)yv_vec_push_slot(&t_64336, (int64_t)sizeof(yv_string), 21635, 29) = t_64344;
+t_64344 = (yv_string){0};
+yv_str t_64345 = v_227915;
+yv_string t_64346 = yv_string_from(t_64345, 21636, 59);
+*(yv_string *)yv_vec_push_slot(&t_64336, (int64_t)sizeof(yv_string), 21635, 29) = t_64346;
+t_64346 = (yv_string){0};
+yv_vec v_227939 = t_64336;
+t_64336 = (yv_vec){0};
+yv_string_drop(&(t_64346));
+yv_string_drop(&(t_64344));
+yv_string_drop(&(t_64342));
+yv_string_drop(&(t_64340));
+yv_string_drop(&(t_64338));
+sh_vec_drop_element_1(&(t_64336));
+yv_str t_64347 = v_227919;
+yv_str t_64348 = (yv_str){"", 0};
+bool t_64349 = (yv_str_cmp(t_64347, t_64348) == 0);
+if (t_64349)
 {
-yv_str t_64349 = (yv_str){"-O2", 3};
-yv_string t_64350 = yv_string_from(t_64349, 21637, 25);
-*(yv_string *)yv_vec_push_slot(&(v_227932), (int64_t)sizeof(yv_string), 21637, 14) = t_64350;
-t_64350 = (yv_string){0};
-yv_string_drop(&(t_64350));
-yv_str t_64351 = (yv_str){"-s", 2};
-yv_string t_64352 = yv_string_from(t_64351, 21638, 24);
-*(yv_string *)yv_vec_push_slot(&(v_227932), (int64_t)sizeof(yv_string), 21638, 14) = t_64352;
-t_64352 = (yv_string){0};
-yv_string_drop(&(t_64352));
+yv_str t_64350 = (yv_str){"-O2", 3};
+yv_string t_64351 = yv_string_from(t_64350, 21638, 25);
+*(yv_string *)yv_vec_push_slot(&(v_227939), (int64_t)sizeof(yv_string), 21638, 14) = t_64351;
+t_64351 = (yv_string){0};
+yv_string_drop(&(t_64351));
+yv_str t_64352 = (yv_str){"-s", 2};
+yv_string t_64353 = yv_string_from(t_64352, 21639, 24);
+*(yv_string *)yv_vec_push_slot(&(v_227939), (int64_t)sizeof(yv_string), 21639, 14) = t_64353;
+t_64353 = (yv_string){0};
+yv_string_drop(&(t_64353));
 }
 else
 {
-yv_str t_64353 = (yv_str){"-O1", 3};
-yv_string t_64354 = yv_string_from(t_64353, 21640, 25);
-*(yv_string *)yv_vec_push_slot(&(v_227932), (int64_t)sizeof(yv_string), 21640, 14) = t_64354;
-t_64354 = (yv_string){0};
-yv_string_drop(&(t_64354));
-yv_str t_64355 = (yv_str){"-g", 2};
-yv_string t_64356 = yv_string_from(t_64355, 21641, 24);
-*(yv_string *)yv_vec_push_slot(&(v_227932), (int64_t)sizeof(yv_string), 21641, 14) = t_64356;
-t_64356 = (yv_string){0};
-yv_string_drop(&(t_64356));
-yv_str t_64357 = (yv_str){"-fno-omit-frame-pointer", 23};
-yv_string t_64358 = yv_string_from(t_64357, 21642, 45);
-*(yv_string *)yv_vec_push_slot(&(v_227932), (int64_t)sizeof(yv_string), 21642, 14) = t_64358;
-t_64358 = (yv_string){0};
-yv_string_drop(&(t_64358));
-yv_str t_64359 = (yv_str){"-fno-sanitize-recover=all", 25};
-yv_string t_64360 = yv_string_from(t_64359, 21643, 47);
-*(yv_string *)yv_vec_push_slot(&(v_227932), (int64_t)sizeof(yv_string), 21643, 14) = t_64360;
-t_64360 = (yv_string){0};
-yv_string_drop(&(t_64360));
+yv_str t_64354 = (yv_str){"-O1", 3};
+yv_string t_64355 = yv_string_from(t_64354, 21641, 25);
+*(yv_string *)yv_vec_push_slot(&(v_227939), (int64_t)sizeof(yv_string), 21641, 14) = t_64355;
+t_64355 = (yv_string){0};
+yv_string_drop(&(t_64355));
+yv_str t_64356 = (yv_str){"-g", 2};
+yv_string t_64357 = yv_string_from(t_64356, 21642, 24);
+*(yv_string *)yv_vec_push_slot(&(v_227939), (int64_t)sizeof(yv_string), 21642, 14) = t_64357;
+t_64357 = (yv_string){0};
+yv_string_drop(&(t_64357));
+yv_str t_64358 = (yv_str){"-fno-omit-frame-pointer", 23};
+yv_string t_64359 = yv_string_from(t_64358, 21643, 45);
+*(yv_string *)yv_vec_push_slot(&(v_227939), (int64_t)sizeof(yv_string), 21643, 14) = t_64359;
+t_64359 = (yv_string){0};
+yv_string_drop(&(t_64359));
+yv_str t_64360 = (yv_str){"-fno-sanitize-recover=all", 25};
+yv_string t_64361 = yv_string_from(t_64360, 21644, 47);
+*(yv_string *)yv_vec_push_slot(&(v_227939), (int64_t)sizeof(yv_string), 21644, 14) = t_64361;
+t_64361 = (yv_string){0};
+yv_string_drop(&(t_64361));
 {
-yv_str t_64361 = v_227912;
-yv_str t_64362 = (yv_str){",", 1};
-yv_vec t_64363 = yv_str_split(t_64361, t_64362, 21644, 29);
-for (int64_t iter_64364 = 0; iter_64364 < (t_64363).len; iter_64364++) {
-yv_str v_228046 = ((yv_str *)(t_64363).ptr)[iter_64364];
+yv_str t_64362 = v_227919;
+yv_str t_64363 = (yv_str){",", 1};
+yv_vec t_64364 = yv_str_split(t_64362, t_64363, 21645, 29);
+for (int64_t iter_64365 = 0; iter_64365 < (t_64364).len; iter_64365++) {
+yv_str v_228053 = ((yv_str *)(t_64364).ptr)[iter_64365];
 {
-yv_str t_64365 = (yv_str){"-fsanitize=", 11};
-yv_str t_64366 = v_228046;
-yv_string t_64367 = sh_fn_31(t_64365, t_64366);
-*(yv_string *)yv_vec_push_slot(&(v_227932), (int64_t)sizeof(yv_string), 21644, 47) = t_64367;
-t_64367 = (yv_string){0};
-yv_string_drop(&(t_64367));
+yv_str t_64366 = (yv_str){"-fsanitize=", 11};
+yv_str t_64367 = v_228053;
+yv_string t_64368 = sh_fn_31(t_64366, t_64367);
+*(yv_string *)yv_vec_push_slot(&(v_227939), (int64_t)sizeof(yv_string), 21645, 47) = t_64368;
+t_64368 = (yv_string){0};
+yv_string_drop(&(t_64368));
 }
 }
-yv_vec_free(&(t_64363));
+yv_vec_free(&(t_64364));
 }
 }
-yv_str t_64368 = (yv_str){"-I", 2};
-yv_string t_64369 = yv_string_from(t_64368, 21646, 20);
-*(yv_string *)yv_vec_push_slot(&(v_227932), (int64_t)sizeof(yv_string), 21646, 10) = t_64369;
-t_64369 = (yv_string){0};
-yv_string_drop(&(t_64369));
-yv_str t_64370 = v_227900;
-yv_string t_64371 = yv_string_from(t_64370, 21647, 23);
-*(yv_string *)yv_vec_push_slot(&(v_227932), (int64_t)sizeof(yv_string), 21647, 10) = t_64371;
-t_64371 = (yv_string){0};
-yv_string_drop(&(t_64371));
-yv_str t_64372 = v_227896;
-yv_string t_64373 = yv_string_from(t_64372, 21648, 23);
-*(yv_string *)yv_vec_push_slot(&(v_227932), (int64_t)sizeof(yv_string), 21648, 10) = t_64373;
-t_64373 = (yv_string){0};
-yv_string_drop(&(t_64373));
-yv_str t_64374 = (yv_str){"-o", 2};
-yv_string t_64375 = yv_string_from(t_64374, 21649, 20);
-*(yv_string *)yv_vec_push_slot(&(v_227932), (int64_t)sizeof(yv_string), 21649, 10) = t_64375;
-t_64375 = (yv_string){0};
-yv_string_drop(&(t_64375));
-yv_str t_64376 = v_227904;
-yv_string t_64377 = yv_string_from(t_64376, 21650, 22);
-*(yv_string *)yv_vec_push_slot(&(v_227932), (int64_t)sizeof(yv_string), 21650, 10) = t_64377;
-t_64377 = (yv_string){0};
-yv_string_drop(&(t_64377));
-yv_vec t_64378 = sh_fn_847();
-yv_vec v_228128 = t_64378;
-t_64378 = (yv_vec){0};
-sh_vec_drop_element_1(&(t_64378));
-int64_t t_64379 = INT64_C(0);
-int64_t v_228135 = t_64379;
+yv_str t_64369 = (yv_str){"-I", 2};
+yv_string t_64370 = yv_string_from(t_64369, 21647, 20);
+*(yv_string *)yv_vec_push_slot(&(v_227939), (int64_t)sizeof(yv_string), 21647, 10) = t_64370;
+t_64370 = (yv_string){0};
+yv_string_drop(&(t_64370));
+yv_str t_64371 = v_227907;
+yv_string t_64372 = yv_string_from(t_64371, 21648, 23);
+*(yv_string *)yv_vec_push_slot(&(v_227939), (int64_t)sizeof(yv_string), 21648, 10) = t_64372;
+t_64372 = (yv_string){0};
+yv_string_drop(&(t_64372));
+yv_str t_64373 = v_227903;
+yv_string t_64374 = yv_string_from(t_64373, 21649, 23);
+*(yv_string *)yv_vec_push_slot(&(v_227939), (int64_t)sizeof(yv_string), 21649, 10) = t_64374;
+t_64374 = (yv_string){0};
+yv_string_drop(&(t_64374));
+yv_str t_64375 = (yv_str){"-o", 2};
+yv_string t_64376 = yv_string_from(t_64375, 21650, 20);
+*(yv_string *)yv_vec_push_slot(&(v_227939), (int64_t)sizeof(yv_string), 21650, 10) = t_64376;
+t_64376 = (yv_string){0};
+yv_string_drop(&(t_64376));
+yv_str t_64377 = v_227911;
+yv_string t_64378 = yv_string_from(t_64377, 21651, 22);
+*(yv_string *)yv_vec_push_slot(&(v_227939), (int64_t)sizeof(yv_string), 21651, 10) = t_64378;
+t_64378 = (yv_string){0};
+yv_string_drop(&(t_64378));
+yv_vec t_64379 = sh_fn_847();
+yv_vec v_228135 = t_64379;
+t_64379 = (yv_vec){0};
+sh_vec_drop_element_1(&(t_64379));
+int64_t t_64380 = INT64_C(0);
+int64_t v_228142 = t_64380;
 {
-int64_t t_64382 = INT64_C(0);
-yv_str t_64380 = v_227892;
-int64_t t_64381 = (t_64380).len;
-for (int64_t v_228140 = t_64382; v_228140 < t_64381; v_228140++) {
+int64_t t_64383 = INT64_C(0);
+yv_str t_64381 = v_227899;
+int64_t t_64382 = (t_64381).len;
+for (int64_t v_228147 = t_64383; v_228147 < t_64382; v_228147++) {
 {
-yv_str t_64383 = v_227892;
-int64_t t_64384 = v_228140;
-uint8_t t_64385 = yv_str_at(t_64383, (int64_t)t_64384, 21654, 12);
-uint8_t t_64386 = UINT8_C(47);
-bool t_64387 = (t_64385 == t_64386);
-bool t_64388 = t_64387;
-if (!t_64388) {
-yv_str t_64389 = v_227892;
-int64_t t_64390 = v_228140;
-uint8_t t_64391 = yv_str_at(t_64389, (int64_t)t_64390, 21654, 29);
-uint8_t t_64392 = UINT8_C(92);
-bool t_64393 = (t_64391 == t_64392);
-t_64388 = t_64393;
+yv_str t_64384 = v_227899;
+int64_t t_64385 = v_228147;
+uint8_t t_64386 = yv_str_at(t_64384, (int64_t)t_64385, 21655, 12);
+uint8_t t_64387 = UINT8_C(47);
+bool t_64388 = (t_64386 == t_64387);
+bool t_64389 = t_64388;
+if (!t_64389) {
+yv_str t_64390 = v_227899;
+int64_t t_64391 = v_228147;
+uint8_t t_64392 = yv_str_at(t_64390, (int64_t)t_64391, 21655, 29);
+uint8_t t_64393 = UINT8_C(92);
+bool t_64394 = (t_64392 == t_64393);
+t_64389 = t_64394;
 }
-if (t_64388)
+if (t_64389)
 {
-int64_t t_64394 = v_228140;
-int64_t t_64395 = INT64_C(1);
-int64_t t_64396 = yv_add_i64(t_64394, t_64395, 21654, 55);
-v_228135 = t_64396;
+int64_t t_64395 = v_228147;
+int64_t t_64396 = INT64_C(1);
+int64_t t_64397 = yv_add_i64(t_64395, t_64396, 21655, 55);
+v_228142 = t_64397;
 }
 }
 }
 }
-yv_str t_64397 = (yv_str){"ZIG_LIB_DIR=", 12};
-yv_str t_64398 = v_227892;
-int64_t t_64399 = INT64_C(0);
-int64_t t_64400 = v_228135;
-yv_str t_64401 = yv_str_slice(t_64398, t_64399, t_64400, 21656, 44);
-yv_str t_64402 = (yv_str){"lib", 3};
-yv_string t_64403 = sh_fn_32(t_64397, t_64401, t_64402);
-*(yv_string *)yv_vec_push_slot(&(v_228128), (int64_t)sizeof(yv_string), 21656, 9) = t_64403;
-t_64403 = (yv_string){0};
-yv_string_drop(&(t_64403));
-yv_str t_64404 = (yv_str){"{\"bypassed\":false,\"mode\":\"pinned_toolchain_default\"}", 52};
-yv_string t_64405 = yv_string_from(t_64404, 21657, 82);
-yv_string v_228196 = t_64405;
-t_64405 = (yv_string){0};
-yv_string_drop(&(t_64405));
-yv_str t_64406 = v_227916;
-int64_t t_64407 = (t_64406).len;
-int64_t t_64408 = INT64_C(0);
-bool t_64409 = (t_64407 > t_64408);
-if (t_64409)
+yv_str t_64398 = (yv_str){"ZIG_LIB_DIR=", 12};
+yv_str t_64399 = v_227899;
+int64_t t_64400 = INT64_C(0);
+int64_t t_64401 = v_228142;
+yv_str t_64402 = yv_str_slice(t_64399, t_64400, t_64401, 21657, 44);
+yv_str t_64403 = (yv_str){"lib", 3};
+yv_string t_64404 = sh_fn_32(t_64398, t_64402, t_64403);
+*(yv_string *)yv_vec_push_slot(&(v_228135), (int64_t)sizeof(yv_string), 21657, 9) = t_64404;
+t_64404 = (yv_string){0};
+yv_string_drop(&(t_64404));
+yv_str t_64405 = (yv_str){"{\"bypassed\":false,\"mode\":\"pinned_toolchain_default\"}", 52};
+yv_string t_64406 = yv_string_from(t_64405, 21658, 82);
+yv_string v_228203 = t_64406;
+t_64406 = (yv_string){0};
+yv_string_drop(&(t_64406));
+yv_str t_64407 = v_227923;
+int64_t t_64408 = (t_64407).len;
+int64_t t_64409 = INT64_C(0);
+bool t_64410 = (t_64408 > t_64409);
+if (t_64410)
 {
-yv_str t_64410 = v_227916;
-yv_str t_64411 = (yv_str){"local", 5};
-yv_string t_64412 = sh_fn_494(t_64410, t_64411);
-yv_string v_228214 = t_64412;
-t_64412 = (yv_string){0};
-yv_string_drop(&(t_64412));
-yv_str t_64413 = v_227916;
-yv_str t_64414 = (yv_str){"global", 6};
-yv_string t_64415 = sh_fn_494(t_64413, t_64414);
-yv_string v_228226 = t_64415;
-t_64415 = (yv_string){0};
-yv_string_drop(&(t_64415));
-yv_str t_64416 = v_227916;
-sh_result_2 t_64417 = (sh_result_2){0};
-int64_t c_64418 = 0;
-int s_64418 = yv_fs_create_dir(t_64416, &c_64418, 21661, 12);
-if (s_64418 == 0) {
-t_64417.ok = true;
+yv_str t_64411 = v_227923;
+yv_str t_64412 = (yv_str){"local", 5};
+yv_string t_64413 = sh_fn_494(t_64411, t_64412);
+yv_string v_228221 = t_64413;
+t_64413 = (yv_string){0};
+yv_string_drop(&(t_64413));
+yv_str t_64414 = v_227923;
+yv_str t_64415 = (yv_str){"global", 6};
+yv_string t_64416 = sh_fn_494(t_64414, t_64415);
+yv_string v_228233 = t_64416;
+t_64416 = (yv_string){0};
+yv_string_drop(&(t_64416));
+yv_str t_64417 = v_227923;
+sh_result_2 t_64418 = (sh_result_2){0};
+int64_t c_64419 = 0;
+int s_64419 = yv_fs_create_dir(t_64417, &c_64419, 21662, 12);
+if (s_64419 == 0) {
+t_64418.ok = true;
 } else {
-t_64417.err.tag = s_64418 - 1;
-if (s_64418 == 1 || s_64418 == 2) t_64417.err.payload = c_64418;
+t_64418.err.tag = s_64419 - 1;
+if (s_64419 == 1 || s_64419 == 2) t_64418.err.payload = c_64419;
 }
-if ((t_64417).ok) {
-} else {
-{
-yv_str t_64419 = (yv_str){"failed", 6};
-yv_str t_64420 = (yv_str){"cannot create fresh cache parent", 32};
-sh_type_89 t_64421 = sh_fn_838(t_64419, t_64420);
-sh_type_89 return_64422 = t_64421;
-t_64421 = (sh_type_89){0};
-sh_drop_89(&(t_64421));
-yv_string_drop(&(v_228226));
-yv_string_drop(&(v_228214));
-yv_string_drop(&(v_228196));
-sh_vec_drop_element_1(&(v_228128));
-sh_vec_drop_element_1(&(v_227932));
-return return_64422;
-sh_drop_89(&(t_64421));
-}
-}
-sh_result_2 t_64423 = (sh_result_2){0};
-int64_t c_64424 = 0;
-int s_64424 = yv_fs_create_dir(yv_string_view(&(v_228214)), &c_64424, 21662, 12);
-if (s_64424 == 0) {
-t_64423.ok = true;
-} else {
-t_64423.err.tag = s_64424 - 1;
-if (s_64424 == 1 || s_64424 == 2) t_64423.err.payload = c_64424;
-}
-if ((t_64423).ok) {
+if ((t_64418).ok) {
 } else {
 {
-yv_str t_64425 = (yv_str){"failed", 6};
-yv_str t_64426 = (yv_str){"cannot create fresh local cache", 31};
-sh_type_89 t_64427 = sh_fn_838(t_64425, t_64426);
-sh_type_89 return_64428 = t_64427;
-t_64427 = (sh_type_89){0};
-sh_drop_89(&(t_64427));
-yv_string_drop(&(v_228226));
-yv_string_drop(&(v_228214));
-yv_string_drop(&(v_228196));
-sh_vec_drop_element_1(&(v_228128));
-sh_vec_drop_element_1(&(v_227932));
-return return_64428;
-sh_drop_89(&(t_64427));
+yv_str t_64420 = (yv_str){"failed", 6};
+yv_str t_64421 = (yv_str){"cannot create fresh cache parent", 32};
+sh_type_89 t_64422 = sh_fn_838(t_64420, t_64421);
+sh_type_89 return_64423 = t_64422;
+t_64422 = (sh_type_89){0};
+sh_drop_89(&(t_64422));
+yv_string_drop(&(v_228233));
+yv_string_drop(&(v_228221));
+yv_string_drop(&(v_228203));
+sh_vec_drop_element_1(&(v_228135));
+sh_vec_drop_element_1(&(v_227939));
+return return_64423;
+sh_drop_89(&(t_64422));
 }
 }
-sh_result_2 t_64429 = (sh_result_2){0};
-int64_t c_64430 = 0;
-int s_64430 = yv_fs_create_dir(yv_string_view(&(v_228226)), &c_64430, 21663, 12);
-if (s_64430 == 0) {
-t_64429.ok = true;
+sh_result_2 t_64424 = (sh_result_2){0};
+int64_t c_64425 = 0;
+int s_64425 = yv_fs_create_dir(yv_string_view(&(v_228221)), &c_64425, 21663, 12);
+if (s_64425 == 0) {
+t_64424.ok = true;
 } else {
-t_64429.err.tag = s_64430 - 1;
-if (s_64430 == 1 || s_64430 == 2) t_64429.err.payload = c_64430;
+t_64424.err.tag = s_64425 - 1;
+if (s_64425 == 1 || s_64425 == 2) t_64424.err.payload = c_64425;
 }
-if ((t_64429).ok) {
+if ((t_64424).ok) {
 } else {
 {
-yv_str t_64431 = (yv_str){"failed", 6};
-yv_str t_64432 = (yv_str){"cannot create fresh global cache", 32};
-sh_type_89 t_64433 = sh_fn_838(t_64431, t_64432);
-sh_type_89 return_64434 = t_64433;
-t_64433 = (sh_type_89){0};
-sh_drop_89(&(t_64433));
-yv_string_drop(&(v_228226));
-yv_string_drop(&(v_228214));
-yv_string_drop(&(v_228196));
-sh_vec_drop_element_1(&(v_228128));
-sh_vec_drop_element_1(&(v_227932));
-return return_64434;
-sh_drop_89(&(t_64433));
+yv_str t_64426 = (yv_str){"failed", 6};
+yv_str t_64427 = (yv_str){"cannot create fresh local cache", 31};
+sh_type_89 t_64428 = sh_fn_838(t_64426, t_64427);
+sh_type_89 return_64429 = t_64428;
+t_64428 = (sh_type_89){0};
+sh_drop_89(&(t_64428));
+yv_string_drop(&(v_228233));
+yv_string_drop(&(v_228221));
+yv_string_drop(&(v_228203));
+sh_vec_drop_element_1(&(v_228135));
+sh_vec_drop_element_1(&(v_227939));
+return return_64429;
+sh_drop_89(&(t_64428));
 }
 }
-yv_str t_64435 = (yv_str){"ZIG_LOCAL_CACHE_DIR=", 20};
-yv_string t_64436 = sh_fn_31(t_64435, yv_string_view(&(v_228214)));
-*(yv_string *)yv_vec_push_slot(&(v_228128), (int64_t)sizeof(yv_string), 21664, 13) = t_64436;
-t_64436 = (yv_string){0};
-yv_string_drop(&(t_64436));
-yv_str t_64437 = (yv_str){"ZIG_GLOBAL_CACHE_DIR=", 21};
-yv_string t_64438 = sh_fn_31(t_64437, yv_string_view(&(v_228226)));
-*(yv_string *)yv_vec_push_slot(&(v_228128), (int64_t)sizeof(yv_string), 21665, 13) = t_64438;
-t_64438 = (yv_string){0};
-yv_string_drop(&(t_64438));
-yv_str t_64439 = (yv_str){"{\"bypassed\":true", 16};
-yv_string t_64440 = yv_string_from(t_64439, 21666, 42);
-yv_string_drop(&(v_228196));
-v_228196 = t_64440;
-t_64440 = (yv_string){0};
-yv_string_drop(&(t_64440));
-yv_str t_64441 = (yv_str){"local", 5};
-sh_fn_841(&(v_228196), t_64441, yv_string_view(&(v_228214)));
-yv_str t_64442 = (yv_str){"global", 6};
-sh_fn_841(&(v_228196), t_64442, yv_string_view(&(v_228226)));
-yv_str t_64443 = (yv_str){"}", 1};
-yv_string_push(&(v_228196), t_64443, 21669, 19);
-yv_string_drop(&(v_228226));
-yv_string_drop(&(v_228214));
+sh_result_2 t_64430 = (sh_result_2){0};
+int64_t c_64431 = 0;
+int s_64431 = yv_fs_create_dir(yv_string_view(&(v_228233)), &c_64431, 21664, 12);
+if (s_64431 == 0) {
+t_64430.ok = true;
+} else {
+t_64430.err.tag = s_64431 - 1;
+if (s_64431 == 1 || s_64431 == 2) t_64430.err.payload = c_64431;
 }
-yv_str t_64444 = v_227892;
-yv_str t_64445 = (yv_str){"", 0};
-yv_str t_64446 = v_227920;
-int64_t t_64447 = v_227924;
-sh_type_89 t_64448 = sh_fn_853(t_64444, v_227932, v_228128, t_64445, t_64446, t_64447);
-sh_type_89 v_228357 = t_64448;
-t_64448 = (sh_type_89){0};
-sh_drop_89(&(t_64448));
-yv_str t_64449 = (yv_str){"cache", 5};
-sh_fn_840(&((v_228357).f_2), t_64449, yv_string_view(&(v_228196)));
-yv_str t_64450 = (yv_str){"allocation_check", 16};
-yv_str t_64451 = (yv_str){"false", 5};
-sh_fn_840(&((v_228357).f_2), t_64450, t_64451);
-yv_str t_64452 = (yv_str){"passed", 6};
-bool t_64453 = (yv_str_cmp(yv_string_view(&((v_228357).f_0)), t_64452) == 0);
-if (t_64453)
+if ((t_64430).ok) {
+} else {
 {
-yv_str t_64454 = v_227904;
-yv_string t_64455 = sh_fn_845(t_64454);
-yv_string v_228406 = t_64455;
-t_64455 = (yv_string){0};
-yv_string_drop(&(t_64455));
-int64_t t_64456 = (yv_string_view(&(v_228406))).len;
-int64_t t_64457 = INT64_C(0);
-bool t_64458 = (t_64456 == t_64457);
-if (t_64458)
+yv_str t_64432 = (yv_str){"failed", 6};
+yv_str t_64433 = (yv_str){"cannot create fresh global cache", 32};
+sh_type_89 t_64434 = sh_fn_838(t_64432, t_64433);
+sh_type_89 return_64435 = t_64434;
+t_64434 = (sh_type_89){0};
+sh_drop_89(&(t_64434));
+yv_string_drop(&(v_228233));
+yv_string_drop(&(v_228221));
+yv_string_drop(&(v_228203));
+sh_vec_drop_element_1(&(v_228135));
+sh_vec_drop_element_1(&(v_227939));
+return return_64435;
+sh_drop_89(&(t_64434));
+}
+}
+yv_str t_64436 = (yv_str){"ZIG_LOCAL_CACHE_DIR=", 20};
+yv_string t_64437 = sh_fn_31(t_64436, yv_string_view(&(v_228221)));
+*(yv_string *)yv_vec_push_slot(&(v_228135), (int64_t)sizeof(yv_string), 21665, 13) = t_64437;
+t_64437 = (yv_string){0};
+yv_string_drop(&(t_64437));
+yv_str t_64438 = (yv_str){"ZIG_GLOBAL_CACHE_DIR=", 21};
+yv_string t_64439 = sh_fn_31(t_64438, yv_string_view(&(v_228233)));
+*(yv_string *)yv_vec_push_slot(&(v_228135), (int64_t)sizeof(yv_string), 21666, 13) = t_64439;
+t_64439 = (yv_string){0};
+yv_string_drop(&(t_64439));
+yv_str t_64440 = (yv_str){"{\"bypassed\":true", 16};
+yv_string t_64441 = yv_string_from(t_64440, 21667, 42);
+yv_string_drop(&(v_228203));
+v_228203 = t_64441;
+t_64441 = (yv_string){0};
+yv_string_drop(&(t_64441));
+yv_str t_64442 = (yv_str){"local", 5};
+sh_fn_841(&(v_228203), t_64442, yv_string_view(&(v_228221)));
+yv_str t_64443 = (yv_str){"global", 6};
+sh_fn_841(&(v_228203), t_64443, yv_string_view(&(v_228233)));
+yv_str t_64444 = (yv_str){"}", 1};
+yv_string_push(&(v_228203), t_64444, 21670, 19);
+yv_string_drop(&(v_228233));
+yv_string_drop(&(v_228221));
+}
+yv_str t_64445 = v_227899;
+yv_str t_64446 = (yv_str){"", 0};
+yv_str t_64447 = v_227927;
+int64_t t_64448 = v_227931;
+sh_type_89 t_64449 = sh_fn_853(t_64445, v_227939, v_228135, t_64446, t_64447, t_64448);
+sh_type_89 v_228364 = t_64449;
+t_64449 = (sh_type_89){0};
+sh_drop_89(&(t_64449));
+yv_str t_64450 = (yv_str){"cache", 5};
+sh_fn_840(&((v_228364).f_2), t_64450, yv_string_view(&(v_228203)));
+yv_str t_64451 = (yv_str){"allocation_check", 16};
+yv_str t_64452 = (yv_str){"false", 5};
+sh_fn_840(&((v_228364).f_2), t_64451, t_64452);
+yv_str t_64453 = (yv_str){"passed", 6};
+bool t_64454 = (yv_str_cmp(yv_string_view(&((v_228364).f_0)), t_64453) == 0);
+if (t_64454)
 {
-yv_str t_64459 = (yv_str){"failed", 6};
-yv_string t_64460 = yv_string_from(t_64459, 21677, 38);
-yv_string_drop(&((v_228357).f_0));
-(v_228357).f_0 = t_64460;
-t_64460 = (yv_string){0};
-yv_string_drop(&(t_64460));
-yv_str t_64461 = (yv_str){"compiler returned success without a readable executable", 55};
-yv_string t_64462 = yv_string_from(t_64461, 21678, 87);
-yv_string_drop(&((v_228357).f_1));
-(v_228357).f_1 = t_64462;
-t_64462 = (yv_string){0};
-yv_string_drop(&(t_64462));
+yv_str t_64455 = v_227911;
+yv_string t_64456 = sh_fn_845(t_64455);
+yv_string v_228413 = t_64456;
+t_64456 = (yv_string){0};
+yv_string_drop(&(t_64456));
+int64_t t_64457 = (yv_string_view(&(v_228413))).len;
+int64_t t_64458 = INT64_C(0);
+bool t_64459 = (t_64457 == t_64458);
+if (t_64459)
+{
+yv_str t_64460 = (yv_str){"failed", 6};
+yv_string t_64461 = yv_string_from(t_64460, 21678, 38);
+yv_string_drop(&((v_228364).f_0));
+(v_228364).f_0 = t_64461;
+t_64461 = (yv_string){0};
+yv_string_drop(&(t_64461));
+yv_str t_64462 = (yv_str){"compiler returned success without a readable executable", 55};
+yv_string t_64463 = yv_string_from(t_64462, 21679, 87);
+yv_string_drop(&((v_228364).f_1));
+(v_228364).f_1 = t_64463;
+t_64463 = (yv_string){0};
+yv_string_drop(&(t_64463));
 }
 else
 {
-yv_str t_64463 = (yv_str){"artifact", 8};
-sh_fn_841(&((v_228357).f_2), t_64463, yv_string_view(&(v_228406)));
-yv_str t_64464 = (yv_str){"artifact_path", 13};
-yv_str t_64465 = v_227904;
-sh_fn_841(&((v_228357).f_2), t_64464, t_64465);
-yv_str t_64466 = (yv_str){"pinned compiler produced the requested artifact", 47};
-yv_string t_64467 = yv_string_from(t_64466, 21682, 79);
-yv_string_drop(&((v_228357).f_1));
-(v_228357).f_1 = t_64467;
-t_64467 = (yv_string){0};
-yv_string_drop(&(t_64467));
+yv_str t_64464 = (yv_str){"artifact", 8};
+sh_fn_841(&((v_228364).f_2), t_64464, yv_string_view(&(v_228413)));
+yv_str t_64465 = (yv_str){"artifact_path", 13};
+yv_str t_64466 = v_227911;
+sh_fn_841(&((v_228364).f_2), t_64465, t_64466);
+yv_str t_64467 = (yv_str){"pinned compiler produced the requested artifact", 47};
+yv_string t_64468 = yv_string_from(t_64467, 21683, 79);
+yv_string_drop(&((v_228364).f_1));
+(v_228364).f_1 = t_64468;
+t_64468 = (yv_string){0};
+yv_string_drop(&(t_64468));
 }
-yv_string_drop(&(v_228406));
+yv_string_drop(&(v_228413));
 }
-sh_type_89 t_64468 = v_228357;
-v_228357 = (sh_type_89){0};
-sh_type_89 return_64469 = t_64468;
-t_64468 = (sh_type_89){0};
-sh_drop_89(&(t_64468));
-sh_drop_89(&(v_228357));
-yv_string_drop(&(v_228196));
-sh_vec_drop_element_1(&(v_228128));
-sh_vec_drop_element_1(&(v_227932));
-return return_64469;
-sh_drop_89(&(t_64468));
-sh_drop_89(&(v_228357));
-yv_string_drop(&(v_228196));
-sh_vec_drop_element_1(&(v_228128));
-sh_vec_drop_element_1(&(v_227932));
+sh_type_89 t_64469 = v_228364;
+v_228364 = (sh_type_89){0};
+sh_type_89 return_64470 = t_64469;
+t_64469 = (sh_type_89){0};
+sh_drop_89(&(t_64469));
+sh_drop_89(&(v_228364));
+yv_string_drop(&(v_228203));
+sh_vec_drop_element_1(&(v_228135));
+sh_vec_drop_element_1(&(v_227939));
+return return_64470;
+sh_drop_89(&(t_64469));
+sh_drop_89(&(v_228364));
+yv_string_drop(&(v_228203));
+sh_vec_drop_element_1(&(v_228135));
+sh_vec_drop_element_1(&(v_227939));
 }
 }
-static int64_t sh_fn_856(yv_str v_228557)
+static int64_t sh_fn_856(yv_str v_228564)
 {
 {
-int64_t t_64470 = INT64_C(0);
-int64_t v_228565 = t_64470;
+int64_t t_64471 = INT64_C(0);
+int64_t v_228572 = t_64471;
 {
-int64_t t_64473 = INT64_C(0);
-yv_str t_64471 = v_228557;
-int64_t t_64472 = (t_64471).len;
-for (int64_t v_228570 = t_64473; v_228570 < t_64472; v_228570++) {
+int64_t t_64474 = INT64_C(0);
+yv_str t_64472 = v_228564;
+int64_t t_64473 = (t_64472).len;
+for (int64_t v_228577 = t_64474; v_228577 < t_64473; v_228577++) {
 {
-yv_str t_64474 = v_228557;
-int64_t t_64475 = v_228570;
-uint8_t t_64476 = yv_str_at(t_64474, (int64_t)t_64475, 21710, 12);
-uint8_t t_64477 = UINT8_C(47);
-bool t_64478 = (t_64476 == t_64477);
-bool t_64479 = t_64478;
-if (!t_64479) {
-yv_str t_64480 = v_228557;
-int64_t t_64481 = v_228570;
-uint8_t t_64482 = yv_str_at(t_64480, (int64_t)t_64481, 21710, 30);
-uint8_t t_64483 = UINT8_C(92);
-bool t_64484 = (t_64482 == t_64483);
-t_64479 = t_64484;
+yv_str t_64475 = v_228564;
+int64_t t_64476 = v_228577;
+uint8_t t_64477 = yv_str_at(t_64475, (int64_t)t_64476, 21711, 12);
+uint8_t t_64478 = UINT8_C(47);
+bool t_64479 = (t_64477 == t_64478);
+bool t_64480 = t_64479;
+if (!t_64480) {
+yv_str t_64481 = v_228564;
+int64_t t_64482 = v_228577;
+uint8_t t_64483 = yv_str_at(t_64481, (int64_t)t_64482, 21711, 30);
+uint8_t t_64484 = UINT8_C(92);
+bool t_64485 = (t_64483 == t_64484);
+t_64480 = t_64485;
 }
-if (t_64479)
+if (t_64480)
 {
-int64_t t_64485 = v_228570;
-int64_t t_64486 = INT64_C(1);
-int64_t t_64487 = yv_add_i64(t_64485, t_64486, 21710, 56);
-v_228565 = t_64487;
+int64_t t_64486 = v_228577;
+int64_t t_64487 = INT64_C(1);
+int64_t t_64488 = yv_add_i64(t_64486, t_64487, 21711, 56);
+v_228572 = t_64488;
 }
 }
 }
 }
-int64_t t_64488 = v_228565;
-int64_t return_64489 = t_64488;
-return return_64489;
+int64_t t_64489 = v_228572;
+int64_t return_64490 = t_64489;
+return return_64490;
 }
 }
-static bool sh_fn_857(yv_str v_228613)
+static bool sh_fn_857(yv_str v_228620)
 {
 {
-yv_str t_64490 = v_228613;
-int64_t t_64491 = (t_64490).len;
-int64_t t_64492 = INT64_C(0);
-bool t_64493 = (t_64491 == t_64492);
-if (t_64493)
+yv_str t_64491 = v_228620;
+int64_t t_64492 = (t_64491).len;
+int64_t t_64493 = INT64_C(0);
+bool t_64494 = (t_64492 == t_64493);
+if (t_64494)
 {
-bool t_64494 = true;
-bool return_64495 = t_64494;
-return return_64495;
+bool t_64495 = true;
+bool return_64496 = t_64495;
+return return_64496;
 }
-yv_str t_64496 = v_228613;
-yv_str t_64497 = v_228613;
-sh_result_3 t_64498 = (sh_result_3){0};
-int64_t c_64499 = 0;
-int s_64499 = yv_fs_same_file(t_64496, t_64497, &t_64498.val, &c_64499, 21719, 21);
-if (s_64499 == 0) {
-t_64498.ok = true;
+yv_str t_64497 = v_228620;
+yv_str t_64498 = v_228620;
+sh_result_3 t_64499 = (sh_result_3){0};
+int64_t c_64500 = 0;
+int s_64500 = yv_fs_same_file(t_64497, t_64498, &t_64499.val, &c_64500, 21720, 21);
+if (s_64500 == 0) {
+t_64499.ok = true;
 } else {
-t_64498.err.tag = s_64499 - 1;
-if (s_64499 == 1 || s_64499 == 2) t_64498.err.payload = c_64499;
+t_64499.err.tag = s_64500 - 1;
+if (s_64500 == 1 || s_64500 == 2) t_64499.err.payload = c_64500;
 }
-bool t_64500 = (bool){0};
-if ((t_64498).ok) {
-t_64500 = (t_64498).val;
+bool t_64501 = (bool){0};
+if ((t_64499).ok) {
+t_64501 = (t_64499).val;
 } else {
 {
-bool t_64501 = false;
-bool return_64502 = t_64501;
-return return_64502;
+bool t_64502 = false;
+bool return_64503 = t_64502;
+return return_64503;
 }
 }
-bool v_228634 = t_64500;
-bool t_64503 = v_228634;
-if (t_64503)
+bool v_228641 = t_64501;
+bool t_64504 = v_228641;
+if (t_64504)
 {
-bool t_64504 = true;
-bool return_64505 = t_64504;
-return return_64505;
+bool t_64505 = true;
+bool return_64506 = t_64505;
+return return_64506;
 }
-yv_str t_64506 = v_228613;
-int64_t t_64507 = (t_64506).len;
-int64_t v_228659 = t_64507;
+yv_str t_64507 = v_228620;
+int64_t t_64508 = (t_64507).len;
+int64_t v_228666 = t_64508;
 for (;;) {
-int64_t t_64508 = v_228659;
-int64_t t_64509 = INT64_C(0);
-bool t_64510 = (t_64508 > t_64509);
-bool t_64511 = t_64510;
-if (t_64511) {
-yv_str t_64512 = v_228613;
-int64_t t_64513 = v_228659;
-int64_t t_64514 = INT64_C(1);
-int64_t t_64515 = yv_sub_i64(t_64513, t_64514, 21722, 32);
-uint8_t t_64516 = yv_str_at(t_64512, (int64_t)t_64515, 21722, 23);
-uint8_t t_64517 = UINT8_C(47);
-bool t_64518 = (t_64516 == t_64517);
-bool t_64519 = t_64518;
-if (!t_64519) {
-yv_str t_64520 = v_228613;
-int64_t t_64521 = v_228659;
-int64_t t_64522 = INT64_C(1);
-int64_t t_64523 = yv_sub_i64(t_64521, t_64522, 21722, 56);
-uint8_t t_64524 = yv_str_at(t_64520, (int64_t)t_64523, 21722, 47);
-uint8_t t_64525 = UINT8_C(92);
-bool t_64526 = (t_64524 == t_64525);
-t_64519 = t_64526;
+int64_t t_64509 = v_228666;
+int64_t t_64510 = INT64_C(0);
+bool t_64511 = (t_64509 > t_64510);
+bool t_64512 = t_64511;
+if (t_64512) {
+yv_str t_64513 = v_228620;
+int64_t t_64514 = v_228666;
+int64_t t_64515 = INT64_C(1);
+int64_t t_64516 = yv_sub_i64(t_64514, t_64515, 21723, 32);
+uint8_t t_64517 = yv_str_at(t_64513, (int64_t)t_64516, 21723, 23);
+uint8_t t_64518 = UINT8_C(47);
+bool t_64519 = (t_64517 == t_64518);
+bool t_64520 = t_64519;
+if (!t_64520) {
+yv_str t_64521 = v_228620;
+int64_t t_64522 = v_228666;
+int64_t t_64523 = INT64_C(1);
+int64_t t_64524 = yv_sub_i64(t_64522, t_64523, 21723, 56);
+uint8_t t_64525 = yv_str_at(t_64521, (int64_t)t_64524, 21723, 47);
+uint8_t t_64526 = UINT8_C(92);
+bool t_64527 = (t_64525 == t_64526);
+t_64520 = t_64527;
 }
-t_64511 = t_64519;
+t_64512 = t_64520;
 }
-if (!t_64511) break;
+if (!t_64512) break;
 {
-int64_t t_64527 = INT64_C(1);
-v_228659 = yv_sub_i64(v_228659, t_64527, 21722, 76);
+int64_t t_64528 = INT64_C(1);
+v_228666 = yv_sub_i64(v_228666, t_64528, 21723, 76);
 }
 }
-int64_t t_64528 = v_228659;
-int64_t t_64529 = INT64_C(0);
-bool t_64530 = (t_64528 == t_64529);
-if (t_64530)
+int64_t t_64529 = v_228666;
+int64_t t_64530 = INT64_C(0);
+bool t_64531 = (t_64529 == t_64530);
+if (t_64531)
 {
-bool t_64531 = false;
-bool return_64532 = t_64531;
-return return_64532;
+bool t_64532 = false;
+bool return_64533 = t_64532;
+return return_64533;
 }
-yv_str t_64533 = v_228613;
-int64_t t_64534 = INT64_C(0);
-int64_t t_64535 = v_228659;
-yv_str t_64536 = yv_str_slice(t_64533, t_64534, t_64535, 21724, 30);
-int64_t t_64537 = sh_fn_856(t_64536);
-int64_t v_228707 = t_64537;
-int64_t t_64538 = v_228707;
-int64_t t_64539 = INT64_C(0);
-bool t_64540 = (t_64538 > t_64539);
-bool t_64541 = t_64540;
-if (t_64541) {
-yv_str t_64542 = v_228613;
-int64_t t_64543 = INT64_C(0);
-int64_t t_64544 = v_228707;
-yv_str t_64545 = yv_str_slice(t_64542, t_64543, t_64544, 21725, 30);
-bool t_64546 = sh_fn_857(t_64545);
-bool t_64547 = (!t_64546);
-t_64541 = t_64547;
+yv_str t_64534 = v_228620;
+int64_t t_64535 = INT64_C(0);
+int64_t t_64536 = v_228666;
+yv_str t_64537 = yv_str_slice(t_64534, t_64535, t_64536, 21725, 30);
+int64_t t_64538 = sh_fn_856(t_64537);
+int64_t v_228714 = t_64538;
+int64_t t_64539 = v_228714;
+int64_t t_64540 = INT64_C(0);
+bool t_64541 = (t_64539 > t_64540);
+bool t_64542 = t_64541;
+if (t_64542) {
+yv_str t_64543 = v_228620;
+int64_t t_64544 = INT64_C(0);
+int64_t t_64545 = v_228714;
+yv_str t_64546 = yv_str_slice(t_64543, t_64544, t_64545, 21726, 30);
+bool t_64547 = sh_fn_857(t_64546);
+bool t_64548 = (!t_64547);
+t_64542 = t_64548;
 }
-if (t_64541)
+if (t_64542)
 {
-bool t_64548 = false;
-bool return_64549 = t_64548;
-return return_64549;
+bool t_64549 = false;
+bool return_64550 = t_64549;
+return return_64550;
 }
-yv_str t_64550 = v_228613;
-sh_result_2 t_64551 = (sh_result_2){0};
-int64_t c_64552 = 0;
-int s_64552 = yv_fs_create_dir(t_64550, &c_64552, 21726, 8);
-if (s_64552 == 0) {
-t_64551.ok = true;
+yv_str t_64551 = v_228620;
+sh_result_2 t_64552 = (sh_result_2){0};
+int64_t c_64553 = 0;
+int s_64553 = yv_fs_create_dir(t_64551, &c_64553, 21727, 8);
+if (s_64553 == 0) {
+t_64552.ok = true;
 } else {
-t_64551.err.tag = s_64552 - 1;
-if (s_64552 == 1 || s_64552 == 2) t_64551.err.payload = c_64552;
+t_64552.err.tag = s_64553 - 1;
+if (s_64553 == 1 || s_64553 == 2) t_64552.err.payload = c_64553;
 }
-if ((t_64551).ok) {
-} else {
-{
-yv_str t_64553 = v_228613;
-yv_str t_64554 = v_228613;
-sh_result_3 t_64555 = (sh_result_3){0};
-int64_t c_64556 = 0;
-int s_64556 = yv_fs_same_file(t_64553, t_64554, &t_64555.val, &c_64556, 21727, 24);
-if (s_64556 == 0) {
-t_64555.ok = true;
-} else {
-t_64555.err.tag = s_64556 - 1;
-if (s_64556 == 1 || s_64556 == 2) t_64555.err.payload = c_64556;
-}
-bool t_64557 = (bool){0};
-if ((t_64555).ok) {
-t_64557 = (t_64555).val;
+if ((t_64552).ok) {
 } else {
 {
-bool t_64558 = false;
-bool return_64559 = t_64558;
-return return_64559;
+yv_str t_64554 = v_228620;
+yv_str t_64555 = v_228620;
+sh_result_3 t_64556 = (sh_result_3){0};
+int64_t c_64557 = 0;
+int s_64557 = yv_fs_same_file(t_64554, t_64555, &t_64556.val, &c_64557, 21728, 24);
+if (s_64557 == 0) {
+t_64556.ok = true;
+} else {
+t_64556.err.tag = s_64557 - 1;
+if (s_64557 == 1 || s_64557 == 2) t_64556.err.payload = c_64557;
+}
+bool t_64558 = (bool){0};
+if ((t_64556).ok) {
+t_64558 = (t_64556).val;
+} else {
+{
+bool t_64559 = false;
+bool return_64560 = t_64559;
+return return_64560;
 }
 }
-bool v_228749 = t_64557;
-bool t_64560 = v_228749;
-bool return_64561 = t_64560;
-return return_64561;
+bool v_228756 = t_64558;
+bool t_64561 = v_228756;
+bool return_64562 = t_64561;
+return return_64562;
 }
 }
-bool t_64562 = true;
-bool return_64563 = t_64562;
-return return_64563;
+bool t_64563 = true;
+bool return_64564 = t_64563;
+return return_64564;
 }
 }
-static void sh_fn_858(yv_vec *v_228780, yv_str v_228788)
+static void sh_fn_858(yv_vec *v_228787, yv_str v_228795)
 {
 {
 {
-int64_t t_64564 = INT64_C(0);
-int64_t t_64565 = INT64_C(8);
-for (int64_t v_228794 = t_64564; v_228794 < t_64565; v_228794++) {
+int64_t t_64565 = INT64_C(0);
+int64_t t_64566 = INT64_C(8);
+for (int64_t v_228801 = t_64565; v_228801 < t_64566; v_228801++) {
 {
-yv_str t_64566 = v_228788;
-int64_t t_64567 = (t_64566).len;
-int64_t t_64569 = INT64_C(8);
-int64_t t_64568 = v_228794;
-int64_t t_64570 = yv_mul_i64(t_64569, t_64568, 21734, 56);
-int64_t t_64571 = yv_shr_i64(t_64567, t_64570, 21734, 50);
-int64_t t_64572 = INT64_C(255);
-int64_t t_64573 = (t_64571 & t_64572);
-uint8_t t_64574 = yv_conv_i64_u8(t_64573, 21734, 32);
-*(uint8_t *)yv_vec_push_slot(&((*v_228780)), (int64_t)sizeof(uint8_t), 21734, 27) = t_64574;
+yv_str t_64567 = v_228795;
+int64_t t_64568 = (t_64567).len;
+int64_t t_64570 = INT64_C(8);
+int64_t t_64569 = v_228801;
+int64_t t_64571 = yv_mul_i64(t_64570, t_64569, 21735, 56);
+int64_t t_64572 = yv_shr_i64(t_64568, t_64571, 21735, 50);
+int64_t t_64573 = INT64_C(255);
+int64_t t_64574 = (t_64572 & t_64573);
+uint8_t t_64575 = yv_conv_i64_u8(t_64574, 21735, 32);
+*(uint8_t *)yv_vec_push_slot(&((*v_228787)), (int64_t)sizeof(uint8_t), 21735, 27) = t_64575;
 }
 }
-}
-{
-int64_t t_64577 = INT64_C(0);
-yv_str t_64575 = v_228788;
-int64_t t_64576 = (t_64575).len;
-for (int64_t v_228826 = t_64577; v_228826 < t_64576; v_228826++) {
-{
-yv_str t_64578 = v_228788;
-int64_t t_64579 = v_228826;
-uint8_t t_64580 = yv_str_at(t_64578, (int64_t)t_64579, 21735, 42);
-*(uint8_t *)yv_vec_push_slot(&((*v_228780)), (int64_t)sizeof(uint8_t), 21735, 37) = t_64580;
-}
-}
-}
-}
-}
-static yv_string sh_fn_859(yv_str v_228853, yv_str v_228857)
-{
-{
-yv_vec t_64581 = yv_vec_with_cap((int64_t)sizeof(uint8_t), 0, 21739, 28);
-yv_vec v_228865 = t_64581;
-t_64581 = (yv_vec){0};
-yv_vec_free(&(t_64581));
-yv_str t_64582 = v_228853;
-sh_fn_858(&(v_228865), t_64582);
-yv_str t_64583 = v_228857;
-sh_fn_858(&(v_228865), t_64583);
-yv_string t_64584 = sh_fn_844(v_228865);
-yv_string return_64585 = t_64584;
-t_64584 = (yv_string){0};
-yv_string_drop(&(t_64584));
-yv_vec_free(&(v_228865));
-return return_64585;
-yv_string_drop(&(t_64584));
-yv_vec_free(&(v_228865));
-}
-}
-static bool sh_fn_860(yv_str v_228904, int64_t v_228908, yv_str v_228912)
-{
-{
-int64_t t_64586 = v_228908;
-int64_t t_64587 = INT64_C(0);
-bool t_64588 = (t_64586 < t_64587);
-bool t_64589 = t_64588;
-if (!t_64589) {
-int64_t t_64590 = v_228908;
-yv_str t_64591 = v_228912;
-int64_t t_64592 = (t_64591).len;
-int64_t t_64593 = yv_add_i64(t_64590, t_64592, 21746, 29);
-yv_str t_64594 = v_228904;
-int64_t t_64595 = (t_64594).len;
-bool t_64596 = (t_64593 > t_64595);
-t_64589 = t_64596;
-}
-if (t_64589)
-{
-bool t_64597 = false;
-bool return_64598 = t_64597;
-return return_64598;
 }
 {
-int64_t t_64601 = INT64_C(0);
-yv_str t_64599 = v_228912;
-int64_t t_64600 = (t_64599).len;
-for (int64_t v_228943 = t_64601; v_228943 < t_64600; v_228943++) {
+int64_t t_64578 = INT64_C(0);
+yv_str t_64576 = v_228795;
+int64_t t_64577 = (t_64576).len;
+for (int64_t v_228833 = t_64578; v_228833 < t_64577; v_228833++) {
 {
-yv_str t_64602 = v_228904;
-int64_t t_64603 = v_228908;
-int64_t t_64604 = v_228943;
-int64_t t_64605 = yv_add_i64(t_64603, t_64604, 21747, 46);
-uint8_t t_64606 = yv_str_at(t_64602, (int64_t)t_64605, 21747, 34);
-yv_str t_64607 = v_228912;
-int64_t t_64608 = v_228943;
-uint8_t t_64609 = yv_str_at(t_64607, (int64_t)t_64608, 21747, 54);
-bool t_64610 = (t_64606 != t_64609);
-if (t_64610)
-{
-bool t_64611 = false;
-bool return_64612 = t_64611;
-return return_64612;
+yv_str t_64579 = v_228795;
+int64_t t_64580 = v_228833;
+uint8_t t_64581 = yv_str_at(t_64579, (int64_t)t_64580, 21736, 42);
+*(uint8_t *)yv_vec_push_slot(&((*v_228787)), (int64_t)sizeof(uint8_t), 21736, 37) = t_64581;
 }
 }
 }
 }
-bool t_64613 = true;
-bool return_64614 = t_64613;
-return return_64614;
 }
-}
-static int64_t sh_fn_861(uint8_t v_228979)
+static yv_string sh_fn_859(yv_str v_228860, yv_str v_228864)
 {
 {
-uint8_t t_64615 = v_228979;
-uint8_t t_64616 = UINT8_C(48);
-bool t_64617 = (t_64615 >= t_64616);
-bool t_64618 = t_64617;
-if (t_64618) {
-uint8_t t_64619 = v_228979;
-uint8_t t_64620 = UINT8_C(57);
-bool t_64621 = (t_64619 <= t_64620);
-t_64618 = t_64621;
-}
-if (t_64618)
-{
-uint8_t t_64622 = v_228979;
-int64_t t_64623 = yv_conv_u8_i64(t_64622, 21751, 38);
-uint8_t t_64624 = UINT8_C(48);
-int64_t t_64625 = yv_conv_u8_i64(t_64624, 21751, 47);
-int64_t t_64626 = yv_sub_i64(t_64623, t_64625, 21751, 45);
-int64_t return_64627 = t_64626;
-return return_64627;
-}
-uint8_t t_64628 = v_228979;
-uint8_t t_64629 = UINT8_C(97);
-bool t_64630 = (t_64628 >= t_64629);
-bool t_64631 = t_64630;
-if (t_64631) {
-uint8_t t_64632 = v_228979;
-uint8_t t_64633 = UINT8_C(102);
-bool t_64634 = (t_64632 <= t_64633);
-t_64631 = t_64634;
-}
-if (t_64631)
-{
-uint8_t t_64635 = v_228979;
-int64_t t_64636 = yv_conv_u8_i64(t_64635, 21752, 38);
-uint8_t t_64637 = UINT8_C(97);
-int64_t t_64638 = yv_conv_u8_i64(t_64637, 21752, 47);
-int64_t t_64639 = yv_sub_i64(t_64636, t_64638, 21752, 45);
-int64_t t_64640 = INT64_C(10);
-int64_t t_64641 = yv_add_i64(t_64639, t_64640, 21752, 56);
-int64_t return_64642 = t_64641;
-return return_64642;
-}
-int64_t t_64643 = INT64_C(1);
-int64_t t_64644 = yv_neg_i64(t_64643, 21753, 12);
-int64_t return_64645 = t_64644;
-return return_64645;
+yv_vec t_64582 = yv_vec_with_cap((int64_t)sizeof(uint8_t), 0, 21740, 28);
+yv_vec v_228872 = t_64582;
+t_64582 = (yv_vec){0};
+yv_vec_free(&(t_64582));
+yv_str t_64583 = v_228860;
+sh_fn_858(&(v_228872), t_64583);
+yv_str t_64584 = v_228864;
+sh_fn_858(&(v_228872), t_64584);
+yv_string t_64585 = sh_fn_844(v_228872);
+yv_string return_64586 = t_64585;
+t_64585 = (yv_string){0};
+yv_string_drop(&(t_64585));
+yv_vec_free(&(v_228872));
+return return_64586;
+yv_string_drop(&(t_64585));
+yv_vec_free(&(v_228872));
 }
 }
-static yv_string sh_fn_862(yv_str v_229039, int64_t *v_229043)
+static bool sh_fn_860(yv_str v_228911, int64_t v_228915, yv_str v_228919)
 {
 {
-int64_t t_64646 = (*v_229043);
-yv_str t_64647 = v_229039;
-int64_t t_64648 = (t_64647).len;
-bool t_64649 = (t_64646 >= t_64648);
-bool t_64650 = t_64649;
-if (!t_64650) {
-yv_str t_64651 = v_229039;
-int64_t t_64652 = (*v_229043);
-uint8_t t_64653 = yv_str_at(t_64651, (int64_t)t_64652, 21759, 29);
-uint8_t t_64654 = UINT8_C(34);
-bool t_64655 = (t_64653 != t_64654);
-t_64650 = t_64655;
+int64_t t_64587 = v_228915;
+int64_t t_64588 = INT64_C(0);
+bool t_64589 = (t_64587 < t_64588);
+bool t_64590 = t_64589;
+if (!t_64590) {
+int64_t t_64591 = v_228915;
+yv_str t_64592 = v_228919;
+int64_t t_64593 = (t_64592).len;
+int64_t t_64594 = yv_add_i64(t_64591, t_64593, 21747, 29);
+yv_str t_64595 = v_228911;
+int64_t t_64596 = (t_64595).len;
+bool t_64597 = (t_64594 > t_64596);
+t_64590 = t_64597;
 }
-if (t_64650)
+if (t_64590)
 {
-yv_string t_64656 = (yv_string){0};
-yv_string return_64657 = t_64656;
-t_64656 = (yv_string){0};
-yv_string_drop(&(t_64656));
-return return_64657;
-yv_string_drop(&(t_64656));
+bool t_64598 = false;
+bool return_64599 = t_64598;
+return return_64599;
 }
-int64_t t_64658 = INT64_C(1);
-(*v_229043) = yv_add_i64((*v_229043), t_64658, 21760, 9);
-yv_vec t_64659 = yv_vec_with_cap((int64_t)sizeof(uint8_t), 0, 21761, 28);
-yv_vec v_229078 = t_64659;
-t_64659 = (yv_vec){0};
-yv_vec_free(&(t_64659));
+{
+int64_t t_64602 = INT64_C(0);
+yv_str t_64600 = v_228919;
+int64_t t_64601 = (t_64600).len;
+for (int64_t v_228950 = t_64602; v_228950 < t_64601; v_228950++) {
+{
+yv_str t_64603 = v_228911;
+int64_t t_64604 = v_228915;
+int64_t t_64605 = v_228950;
+int64_t t_64606 = yv_add_i64(t_64604, t_64605, 21748, 46);
+uint8_t t_64607 = yv_str_at(t_64603, (int64_t)t_64606, 21748, 34);
+yv_str t_64608 = v_228919;
+int64_t t_64609 = v_228950;
+uint8_t t_64610 = yv_str_at(t_64608, (int64_t)t_64609, 21748, 54);
+bool t_64611 = (t_64607 != t_64610);
+if (t_64611)
+{
+bool t_64612 = false;
+bool return_64613 = t_64612;
+return return_64613;
+}
+}
+}
+}
+bool t_64614 = true;
+bool return_64615 = t_64614;
+return return_64615;
+}
+}
+static int64_t sh_fn_861(uint8_t v_228986)
+{
+{
+uint8_t t_64616 = v_228986;
+uint8_t t_64617 = UINT8_C(48);
+bool t_64618 = (t_64616 >= t_64617);
+bool t_64619 = t_64618;
+if (t_64619) {
+uint8_t t_64620 = v_228986;
+uint8_t t_64621 = UINT8_C(57);
+bool t_64622 = (t_64620 <= t_64621);
+t_64619 = t_64622;
+}
+if (t_64619)
+{
+uint8_t t_64623 = v_228986;
+int64_t t_64624 = yv_conv_u8_i64(t_64623, 21752, 38);
+uint8_t t_64625 = UINT8_C(48);
+int64_t t_64626 = yv_conv_u8_i64(t_64625, 21752, 47);
+int64_t t_64627 = yv_sub_i64(t_64624, t_64626, 21752, 45);
+int64_t return_64628 = t_64627;
+return return_64628;
+}
+uint8_t t_64629 = v_228986;
+uint8_t t_64630 = UINT8_C(97);
+bool t_64631 = (t_64629 >= t_64630);
+bool t_64632 = t_64631;
+if (t_64632) {
+uint8_t t_64633 = v_228986;
+uint8_t t_64634 = UINT8_C(102);
+bool t_64635 = (t_64633 <= t_64634);
+t_64632 = t_64635;
+}
+if (t_64632)
+{
+uint8_t t_64636 = v_228986;
+int64_t t_64637 = yv_conv_u8_i64(t_64636, 21753, 38);
+uint8_t t_64638 = UINT8_C(97);
+int64_t t_64639 = yv_conv_u8_i64(t_64638, 21753, 47);
+int64_t t_64640 = yv_sub_i64(t_64637, t_64639, 21753, 45);
+int64_t t_64641 = INT64_C(10);
+int64_t t_64642 = yv_add_i64(t_64640, t_64641, 21753, 56);
+int64_t return_64643 = t_64642;
+return return_64643;
+}
+int64_t t_64644 = INT64_C(1);
+int64_t t_64645 = yv_neg_i64(t_64644, 21754, 12);
+int64_t return_64646 = t_64645;
+return return_64646;
+}
+}
+static yv_string sh_fn_862(yv_str v_229046, int64_t *v_229050)
+{
+{
+int64_t t_64647 = (*v_229050);
+yv_str t_64648 = v_229046;
+int64_t t_64649 = (t_64648).len;
+bool t_64650 = (t_64647 >= t_64649);
+bool t_64651 = t_64650;
+if (!t_64651) {
+yv_str t_64652 = v_229046;
+int64_t t_64653 = (*v_229050);
+uint8_t t_64654 = yv_str_at(t_64652, (int64_t)t_64653, 21760, 29);
+uint8_t t_64655 = UINT8_C(34);
+bool t_64656 = (t_64654 != t_64655);
+t_64651 = t_64656;
+}
+if (t_64651)
+{
+yv_string t_64657 = (yv_string){0};
+yv_string return_64658 = t_64657;
+t_64657 = (yv_string){0};
+yv_string_drop(&(t_64657));
+return return_64658;
+yv_string_drop(&(t_64657));
+}
+int64_t t_64659 = INT64_C(1);
+(*v_229050) = yv_add_i64((*v_229050), t_64659, 21761, 9);
+yv_vec t_64660 = yv_vec_with_cap((int64_t)sizeof(uint8_t), 0, 21762, 28);
+yv_vec v_229085 = t_64660;
+t_64660 = (yv_vec){0};
+yv_vec_free(&(t_64660));
 for (;;) {
-int64_t t_64660 = (*v_229043);
-yv_str t_64661 = v_229039;
-int64_t t_64662 = (t_64661).len;
-bool t_64663 = (t_64660 < t_64662);
-if (!t_64663) break;
+int64_t t_64661 = (*v_229050);
+yv_str t_64662 = v_229046;
+int64_t t_64663 = (t_64662).len;
+bool t_64664 = (t_64661 < t_64663);
+if (!t_64664) break;
 {
-yv_str t_64664 = v_229039;
-int64_t t_64665 = (*v_229043);
-uint8_t t_64666 = yv_str_at(t_64664, (int64_t)t_64665, 21763, 17);
-uint8_t v_229098 = t_64666;
-int64_t t_64667 = INT64_C(1);
-(*v_229043) = yv_add_i64((*v_229043), t_64667, 21764, 13);
-uint8_t t_64668 = v_229098;
-uint8_t t_64669 = UINT8_C(34);
-bool t_64670 = (t_64668 == t_64669);
-if (t_64670)
+yv_str t_64665 = v_229046;
+int64_t t_64666 = (*v_229050);
+uint8_t t_64667 = yv_str_at(t_64665, (int64_t)t_64666, 21764, 17);
+uint8_t v_229105 = t_64667;
+int64_t t_64668 = INT64_C(1);
+(*v_229050) = yv_add_i64((*v_229050), t_64668, 21765, 13);
+uint8_t t_64669 = v_229105;
+uint8_t t_64670 = UINT8_C(34);
+bool t_64671 = (t_64669 == t_64670);
+if (t_64671)
 {
-yv_vec t_64671 = v_229078;
-v_229078 = (yv_vec){0};
-sh_result_8 t_64672 = (sh_result_8){0};
-yv_vec b_64673 = t_64671;
-t_64671 = (yv_vec){0};
-int64_t c_64673 = yv_utf8_check(b_64673.ptr ? (const char *)b_64673.ptr : "", (size_t)b_64673.len);
-if (c_64673 >= 0) {
-yv_vec_free(&b_64673);
-t_64672.err.offset = c_64673;
+yv_vec t_64672 = v_229085;
+v_229085 = (yv_vec){0};
+sh_result_8 t_64673 = (sh_result_8){0};
+yv_vec b_64674 = t_64672;
+t_64672 = (yv_vec){0};
+int64_t c_64674 = yv_utf8_check(b_64674.ptr ? (const char *)b_64674.ptr : "", (size_t)b_64674.len);
+if (c_64674 >= 0) {
+yv_vec_free(&b_64674);
+t_64673.err.offset = c_64674;
 } else {
-t_64672.ok = true;
-t_64672.val = (yv_string){ (char *)b_64673.ptr, b_64673.len, b_64673.cap };
+t_64673.ok = true;
+t_64673.val = (yv_string){ (char *)b_64674.ptr, b_64674.len, b_64674.cap };
 }
-yv_string t_64674 = (yv_string){0};
-if ((t_64672).ok) {
-t_64674 = (t_64672).val;
-t_64672 = (sh_result_8){0};
-} else {
-t_64672 = (sh_result_8){0};
-{
 yv_string t_64675 = (yv_string){0};
-yv_string return_64676 = t_64675;
+if ((t_64673).ok) {
+t_64675 = (t_64673).val;
+t_64673 = (sh_result_8){0};
+} else {
+t_64673 = (sh_result_8){0};
+{
+yv_string t_64676 = (yv_string){0};
+yv_string return_64677 = t_64676;
+t_64676 = (yv_string){0};
+yv_string_drop(&(t_64676));
+yv_string_drop(&(t_64675));
+sh_result_drop_8(&(t_64673));
+yv_vec_free(&(t_64672));
+yv_vec_free(&(v_229085));
+return return_64677;
+yv_string_drop(&(t_64676));
+}
+}
+yv_string v_229122 = t_64675;
 t_64675 = (yv_string){0};
 yv_string_drop(&(t_64675));
-yv_string_drop(&(t_64674));
-sh_result_drop_8(&(t_64672));
-yv_vec_free(&(t_64671));
-yv_vec_free(&(v_229078));
-return return_64676;
-yv_string_drop(&(t_64675));
+sh_result_drop_8(&(t_64673));
+yv_vec_free(&(t_64672));
+yv_string t_64678 = v_229122;
+v_229122 = (yv_string){0};
+yv_string return_64679 = t_64678;
+t_64678 = (yv_string){0};
+yv_string_drop(&(t_64678));
+yv_string_drop(&(v_229122));
+yv_vec_free(&(v_229085));
+return return_64679;
+yv_string_drop(&(t_64678));
+yv_string_drop(&(v_229122));
 }
-}
-yv_string v_229115 = t_64674;
-t_64674 = (yv_string){0};
-yv_string_drop(&(t_64674));
-sh_result_drop_8(&(t_64672));
-yv_vec_free(&(t_64671));
-yv_string t_64677 = v_229115;
-v_229115 = (yv_string){0};
-yv_string return_64678 = t_64677;
-t_64677 = (yv_string){0};
-yv_string_drop(&(t_64677));
-yv_string_drop(&(v_229115));
-yv_vec_free(&(v_229078));
-return return_64678;
-yv_string_drop(&(t_64677));
-yv_string_drop(&(v_229115));
-}
-uint8_t t_64679 = v_229098;
-uint8_t t_64680 = UINT8_C(92);
-bool t_64681 = (t_64679 != t_64680);
-if (t_64681)
+uint8_t t_64680 = v_229105;
+uint8_t t_64681 = UINT8_C(92);
+bool t_64682 = (t_64680 != t_64681);
+if (t_64682)
 {
-uint8_t t_64682 = v_229098;
-*(uint8_t *)yv_vec_push_slot(&(v_229078), (int64_t)sizeof(uint8_t), 21769, 30) = t_64682;
+uint8_t t_64683 = v_229105;
+*(uint8_t *)yv_vec_push_slot(&(v_229085), (int64_t)sizeof(uint8_t), 21770, 30) = t_64683;
 }
 else
 {
-int64_t t_64683 = (*v_229043);
-yv_str t_64684 = v_229039;
-int64_t t_64685 = (t_64684).len;
-bool t_64686 = (t_64683 >= t_64685);
-if (t_64686)
+int64_t t_64684 = (*v_229050);
+yv_str t_64685 = v_229046;
+int64_t t_64686 = (t_64685).len;
+bool t_64687 = (t_64684 >= t_64686);
+if (t_64687)
 {
-yv_string t_64687 = (yv_string){0};
-yv_string return_64688 = t_64687;
-t_64687 = (yv_string){0};
-yv_string_drop(&(t_64687));
-yv_vec_free(&(v_229078));
-return return_64688;
-yv_string_drop(&(t_64687));
+yv_string t_64688 = (yv_string){0};
+yv_string return_64689 = t_64688;
+t_64688 = (yv_string){0};
+yv_string_drop(&(t_64688));
+yv_vec_free(&(v_229085));
+return return_64689;
+yv_string_drop(&(t_64688));
 }
-yv_str t_64689 = v_229039;
-int64_t t_64690 = (*v_229043);
-uint8_t t_64691 = yv_str_at(t_64689, (int64_t)t_64690, 21771, 27);
-uint8_t v_229167 = t_64691;
-int64_t t_64692 = INT64_C(1);
-(*v_229043) = yv_add_i64((*v_229043), t_64692, 21772, 17);
-uint8_t t_64693 = v_229167;
-uint8_t t_64694 = UINT8_C(92);
-bool t_64695 = (t_64693 == t_64694);
-bool t_64696 = t_64695;
-if (!t_64696) {
-uint8_t t_64697 = v_229167;
-uint8_t t_64698 = UINT8_C(34);
-bool t_64699 = (t_64697 == t_64698);
-t_64696 = t_64699;
+yv_str t_64690 = v_229046;
+int64_t t_64691 = (*v_229050);
+uint8_t t_64692 = yv_str_at(t_64690, (int64_t)t_64691, 21772, 27);
+uint8_t v_229174 = t_64692;
+int64_t t_64693 = INT64_C(1);
+(*v_229050) = yv_add_i64((*v_229050), t_64693, 21773, 17);
+uint8_t t_64694 = v_229174;
+uint8_t t_64695 = UINT8_C(92);
+bool t_64696 = (t_64694 == t_64695);
+bool t_64697 = t_64696;
+if (!t_64697) {
+uint8_t t_64698 = v_229174;
+uint8_t t_64699 = UINT8_C(34);
+bool t_64700 = (t_64698 == t_64699);
+t_64697 = t_64700;
 }
-if (t_64696)
+if (t_64697)
 {
-uint8_t t_64700 = v_229167;
-*(uint8_t *)yv_vec_push_slot(&(v_229078), (int64_t)sizeof(uint8_t), 21773, 58) = t_64700;
+uint8_t t_64701 = v_229174;
+*(uint8_t *)yv_vec_push_slot(&(v_229085), (int64_t)sizeof(uint8_t), 21774, 58) = t_64701;
 }
 else
 {
-uint8_t t_64701 = v_229167;
-uint8_t t_64702 = UINT8_C(117);
-bool t_64703 = (t_64701 != t_64702);
-bool t_64704 = t_64703;
-if (!t_64704) {
-yv_str t_64705 = v_229039;
-int64_t t_64706 = (*v_229043);
-yv_str t_64707 = (yv_str){"00", 2};
-bool t_64708 = sh_fn_860(t_64705, t_64706, t_64707);
-bool t_64709 = (!t_64708);
-t_64704 = t_64709;
+uint8_t t_64702 = v_229174;
+uint8_t t_64703 = UINT8_C(117);
+bool t_64704 = (t_64702 != t_64703);
+bool t_64705 = t_64704;
+if (!t_64705) {
+yv_str t_64706 = v_229046;
+int64_t t_64707 = (*v_229050);
+yv_str t_64708 = (yv_str){"00", 2};
+bool t_64709 = sh_fn_860(t_64706, t_64707, t_64708);
+bool t_64710 = (!t_64709);
+t_64705 = t_64710;
 }
-bool t_64710 = t_64704;
-if (!t_64710) {
-int64_t t_64711 = (*v_229043);
-int64_t t_64712 = INT64_C(4);
-int64_t t_64713 = yv_add_i64(t_64711, t_64712, 21774, 70);
-yv_str t_64714 = v_229039;
-int64_t t_64715 = (t_64714).len;
-bool t_64716 = (t_64713 > t_64715);
-t_64710 = t_64716;
+bool t_64711 = t_64705;
+if (!t_64711) {
+int64_t t_64712 = (*v_229050);
+int64_t t_64713 = INT64_C(4);
+int64_t t_64714 = yv_add_i64(t_64712, t_64713, 21775, 70);
+yv_str t_64715 = v_229046;
+int64_t t_64716 = (t_64715).len;
+bool t_64717 = (t_64714 > t_64716);
+t_64711 = t_64717;
 }
-if (t_64710)
+if (t_64711)
 {
-yv_string t_64717 = (yv_string){0};
-yv_string return_64718 = t_64717;
-t_64717 = (yv_string){0};
-yv_string_drop(&(t_64717));
-yv_vec_free(&(v_229078));
-return return_64718;
-yv_string_drop(&(t_64717));
+yv_string t_64718 = (yv_string){0};
+yv_string return_64719 = t_64718;
+t_64718 = (yv_string){0};
+yv_string_drop(&(t_64718));
+yv_vec_free(&(v_229085));
+return return_64719;
+yv_string_drop(&(t_64718));
 }
-yv_str t_64719 = v_229039;
-int64_t t_64720 = (*v_229043);
-int64_t t_64721 = INT64_C(2);
-int64_t t_64722 = yv_add_i64(t_64720, t_64721, 21775, 41);
-uint8_t t_64723 = yv_str_at(t_64719, (int64_t)t_64722, 21775, 32);
-int64_t t_64724 = sh_fn_861(t_64723);
-int64_t v_229228 = t_64724;
-yv_str t_64725 = v_229039;
-int64_t t_64726 = (*v_229043);
-int64_t t_64727 = INT64_C(3);
-int64_t t_64728 = yv_add_i64(t_64726, t_64727, 21776, 40);
-uint8_t t_64729 = yv_str_at(t_64725, (int64_t)t_64728, 21776, 31);
-int64_t t_64730 = sh_fn_861(t_64729);
-int64_t v_229241 = t_64730;
-int64_t t_64731 = v_229228;
-int64_t t_64732 = INT64_C(0);
-bool t_64733 = (t_64731 < t_64732);
-bool t_64734 = t_64733;
-if (!t_64734) {
-int64_t t_64735 = v_229241;
-int64_t t_64736 = INT64_C(0);
-bool t_64737 = (t_64735 < t_64736);
-t_64734 = t_64737;
+yv_str t_64720 = v_229046;
+int64_t t_64721 = (*v_229050);
+int64_t t_64722 = INT64_C(2);
+int64_t t_64723 = yv_add_i64(t_64721, t_64722, 21776, 41);
+uint8_t t_64724 = yv_str_at(t_64720, (int64_t)t_64723, 21776, 32);
+int64_t t_64725 = sh_fn_861(t_64724);
+int64_t v_229235 = t_64725;
+yv_str t_64726 = v_229046;
+int64_t t_64727 = (*v_229050);
+int64_t t_64728 = INT64_C(3);
+int64_t t_64729 = yv_add_i64(t_64727, t_64728, 21777, 40);
+uint8_t t_64730 = yv_str_at(t_64726, (int64_t)t_64729, 21777, 31);
+int64_t t_64731 = sh_fn_861(t_64730);
+int64_t v_229248 = t_64731;
+int64_t t_64732 = v_229235;
+int64_t t_64733 = INT64_C(0);
+bool t_64734 = (t_64732 < t_64733);
+bool t_64735 = t_64734;
+if (!t_64735) {
+int64_t t_64736 = v_229248;
+int64_t t_64737 = INT64_C(0);
+bool t_64738 = (t_64736 < t_64737);
+t_64735 = t_64738;
 }
-if (t_64734)
+if (t_64735)
 {
-yv_string t_64738 = (yv_string){0};
-yv_string return_64739 = t_64738;
-t_64738 = (yv_string){0};
-yv_string_drop(&(t_64738));
-yv_vec_free(&(v_229078));
-return return_64739;
-yv_string_drop(&(t_64738));
+yv_string t_64739 = (yv_string){0};
+yv_string return_64740 = t_64739;
+t_64739 = (yv_string){0};
+yv_string_drop(&(t_64739));
+yv_vec_free(&(v_229085));
+return return_64740;
+yv_string_drop(&(t_64739));
 }
-int64_t t_64740 = v_229228;
-int64_t t_64741 = INT64_C(16);
-int64_t t_64742 = yv_mul_i64(t_64740, t_64741, 21778, 38);
-int64_t t_64743 = v_229241;
-int64_t t_64744 = yv_add_i64(t_64742, t_64743, 21778, 43);
-uint8_t t_64745 = yv_conv_i64_u8(t_64744, 21778, 28);
-*(uint8_t *)yv_vec_push_slot(&(v_229078), (int64_t)sizeof(uint8_t), 21778, 23) = t_64745;
-int64_t t_64746 = INT64_C(4);
-(*v_229043) = yv_add_i64((*v_229043), t_64746, 21779, 21);
-}
-}
+int64_t t_64741 = v_229235;
+int64_t t_64742 = INT64_C(16);
+int64_t t_64743 = yv_mul_i64(t_64741, t_64742, 21779, 38);
+int64_t t_64744 = v_229248;
+int64_t t_64745 = yv_add_i64(t_64743, t_64744, 21779, 43);
+uint8_t t_64746 = yv_conv_i64_u8(t_64745, 21779, 28);
+*(uint8_t *)yv_vec_push_slot(&(v_229085), (int64_t)sizeof(uint8_t), 21779, 23) = t_64746;
+int64_t t_64747 = INT64_C(4);
+(*v_229050) = yv_add_i64((*v_229050), t_64747, 21780, 21);
 }
 }
-yv_string t_64747 = (yv_string){0};
-yv_string return_64748 = t_64747;
-t_64747 = (yv_string){0};
-yv_string_drop(&(t_64747));
-yv_vec_free(&(v_229078));
-return return_64748;
-yv_string_drop(&(t_64747));
-yv_vec_free(&(v_229078));
 }
 }
-static sh_type_93 sh_fn_863(yv_str v_229303, yv_str v_229307, yv_str v_229311, yv_str v_229315)
+yv_string t_64748 = (yv_string){0};
+yv_string return_64749 = t_64748;
+t_64748 = (yv_string){0};
+yv_string_drop(&(t_64748));
+yv_vec_free(&(v_229085));
+return return_64749;
+yv_string_drop(&(t_64748));
+yv_vec_free(&(v_229085));
+}
+}
+static sh_type_93 sh_fn_863(yv_str v_229310, yv_str v_229314, yv_str v_229318, yv_str v_229322)
 {
 {
-yv_vec t_64749 = yv_vec_with_cap((int64_t)sizeof(sh_type_92), 0, 21787, 34);
-yv_vec v_229323 = t_64749;
-t_64749 = (yv_vec){0};
-sh_vec_drop_element_47(&(t_64749));
-yv_str t_64750 = (yv_str){"[", 1};
-yv_string t_64751 = yv_string_from(t_64750, 21788, 24);
-yv_string v_229334 = t_64751;
-t_64751 = (yv_string){0};
-yv_string_drop(&(t_64751));
-yv_vec t_64752 = yv_vec_with_cap((int64_t)sizeof(uint8_t), 0, 21789, 29);
-yv_vec v_229343 = t_64752;
-t_64752 = (yv_vec){0};
-yv_vec_free(&(t_64752));
-yv_str t_64753 = (yv_str){",\"sources\":[", 12};
-yv_str v_229354 = t_64753;
-int64_t t_64754 = INT64_C(0);
-int64_t v_229359 = t_64754;
+yv_vec t_64750 = yv_vec_with_cap((int64_t)sizeof(sh_type_92), 0, 21788, 34);
+yv_vec v_229330 = t_64750;
+t_64750 = (yv_vec){0};
+sh_vec_drop_element_47(&(t_64750));
+yv_str t_64751 = (yv_str){"[", 1};
+yv_string t_64752 = yv_string_from(t_64751, 21789, 24);
+yv_string v_229341 = t_64752;
+t_64752 = (yv_string){0};
+yv_string_drop(&(t_64752));
+yv_vec t_64753 = yv_vec_with_cap((int64_t)sizeof(uint8_t), 0, 21790, 29);
+yv_vec v_229350 = t_64753;
+t_64753 = (yv_vec){0};
+yv_vec_free(&(t_64753));
+yv_str t_64754 = (yv_str){",\"sources\":[", 12};
+yv_str v_229361 = t_64754;
+int64_t t_64755 = INT64_C(0);
+int64_t v_229366 = t_64755;
 for (;;) {
-int64_t t_64755 = v_229359;
-yv_str t_64756 = v_229303;
-int64_t t_64757 = (t_64756).len;
-bool t_64758 = (t_64755 < t_64757);
-bool t_64759 = t_64758;
-if (t_64759) {
-yv_str t_64760 = v_229303;
-int64_t t_64761 = v_229359;
-yv_str t_64762 = v_229354;
-bool t_64763 = sh_fn_860(t_64760, t_64761, t_64762);
-bool t_64764 = (!t_64763);
-t_64759 = t_64764;
+int64_t t_64756 = v_229366;
+yv_str t_64757 = v_229310;
+int64_t t_64758 = (t_64757).len;
+bool t_64759 = (t_64756 < t_64758);
+bool t_64760 = t_64759;
+if (t_64760) {
+yv_str t_64761 = v_229310;
+int64_t t_64762 = v_229366;
+yv_str t_64763 = v_229361;
+bool t_64764 = sh_fn_860(t_64761, t_64762, t_64763);
+bool t_64765 = (!t_64764);
+t_64760 = t_64765;
 }
-if (!t_64759) break;
+if (!t_64760) break;
 {
-int64_t t_64765 = INT64_C(1);
-v_229359 = yv_add_i64(v_229359, t_64765, 21792, 66);
+int64_t t_64766 = INT64_C(1);
+v_229366 = yv_add_i64(v_229366, t_64766, 21793, 66);
 }
 }
-yv_str t_64766 = v_229354;
-int64_t t_64767 = (t_64766).len;
-v_229359 = yv_add_i64(v_229359, t_64767, 21793, 9);
-yv_str t_64768 = v_229307;
-int64_t t_64769 = sh_fn_856(t_64768);
-int64_t v_229396 = t_64769;
-yv_str t_64770 = v_229315;
-yv_str t_64771 = (yv_str){"project", 7};
-yv_string t_64772 = sh_fn_494(t_64770, t_64771);
-yv_string v_229404 = t_64772;
-t_64772 = (yv_string){0};
-yv_string_drop(&(t_64772));
-yv_vec t_64773 = yv_vec_with_cap((int64_t)sizeof(sh_type_92), 0, 21796, 40);
-yv_string t_64774 = (yv_string){0};
+yv_str t_64767 = v_229361;
+int64_t t_64768 = (t_64767).len;
+v_229366 = yv_add_i64(v_229366, t_64768, 21794, 9);
+yv_str t_64769 = v_229314;
+int64_t t_64770 = sh_fn_856(t_64769);
+int64_t v_229403 = t_64770;
+yv_str t_64771 = v_229322;
+yv_str t_64772 = (yv_str){"project", 7};
+yv_string t_64773 = sh_fn_494(t_64771, t_64772);
+yv_string v_229411 = t_64773;
+t_64773 = (yv_string){0};
+yv_string_drop(&(t_64773));
+yv_vec t_64774 = yv_vec_with_cap((int64_t)sizeof(sh_type_92), 0, 21797, 40);
 yv_string t_64775 = (yv_string){0};
 yv_string t_64776 = (yv_string){0};
-sh_type_93 t_64777 = (sh_type_93){.f_0 = t_64773, .f_1 = t_64774, .f_2 = t_64775, .f_3 = t_64776};
-t_64773 = (yv_vec){0};
-t_64774 = (yv_string){0};
+yv_string t_64777 = (yv_string){0};
+sh_type_93 t_64778 = (sh_type_93){.f_0 = t_64774, .f_1 = t_64775, .f_2 = t_64776, .f_3 = t_64777};
+t_64774 = (yv_vec){0};
 t_64775 = (yv_string){0};
 t_64776 = (yv_string){0};
-sh_type_93 v_229416 = t_64777;
-t_64777 = (sh_type_93){0};
-sh_drop_93(&(t_64777));
+t_64777 = (yv_string){0};
+sh_type_93 v_229423 = t_64778;
+t_64778 = (sh_type_93){0};
+sh_drop_93(&(t_64778));
+yv_string_drop(&(t_64777));
 yv_string_drop(&(t_64776));
 yv_string_drop(&(t_64775));
-yv_string_drop(&(t_64774));
-sh_vec_drop_element_47(&(t_64773));
+sh_vec_drop_element_47(&(t_64774));
 for (;;) {
-yv_str t_64778 = v_229303;
-int64_t t_64779 = v_229359;
-yv_str t_64780 = (yv_str){"{\"path\":", 8};
-bool t_64781 = sh_fn_860(t_64778, t_64779, t_64780);
-if (!t_64781) break;
+yv_str t_64779 = v_229310;
+int64_t t_64780 = v_229366;
+yv_str t_64781 = (yv_str){"{\"path\":", 8};
+bool t_64782 = sh_fn_860(t_64779, t_64780, t_64781);
+if (!t_64782) break;
 {
-int64_t t_64782 = INT64_C(8);
-v_229359 = yv_add_i64(v_229359, t_64782, 21798, 13);
-yv_str t_64783 = v_229303;
-yv_string t_64784 = sh_fn_862(t_64783, &(v_229359));
-yv_string v_229459 = t_64784;
-t_64784 = (yv_string){0};
-yv_string_drop(&(t_64784));
-int64_t t_64785 = (yv_string_view(&(v_229459))).len;
-int64_t t_64786 = INT64_C(0);
-bool t_64787 = (t_64785 == t_64786);
-bool t_64788 = t_64787;
-if (!t_64788) {
-yv_str t_64789 = v_229303;
-int64_t t_64790 = v_229359;
-yv_str t_64791 = (yv_str){",\"bytes\":", 9};
-bool t_64792 = sh_fn_860(t_64789, t_64790, t_64791);
-bool t_64793 = (!t_64792);
-t_64788 = t_64793;
+int64_t t_64783 = INT64_C(8);
+v_229366 = yv_add_i64(v_229366, t_64783, 21799, 13);
+yv_str t_64784 = v_229310;
+yv_string t_64785 = sh_fn_862(t_64784, &(v_229366));
+yv_string v_229466 = t_64785;
+t_64785 = (yv_string){0};
+yv_string_drop(&(t_64785));
+int64_t t_64786 = (yv_string_view(&(v_229466))).len;
+int64_t t_64787 = INT64_C(0);
+bool t_64788 = (t_64786 == t_64787);
+bool t_64789 = t_64788;
+if (!t_64789) {
+yv_str t_64790 = v_229310;
+int64_t t_64791 = v_229366;
+yv_str t_64792 = (yv_str){",\"bytes\":", 9};
+bool t_64793 = sh_fn_860(t_64790, t_64791, t_64792);
+bool t_64794 = (!t_64793);
+t_64789 = t_64794;
 }
-if (t_64788)
+if (t_64789)
 {
-sh_type_93 t_64794 = v_229416;
-v_229416 = (sh_type_93){0};
-sh_type_93 return_64795 = t_64794;
-t_64794 = (sh_type_93){0};
-sh_drop_93(&(t_64794));
-yv_string_drop(&(v_229459));
-sh_drop_93(&(v_229416));
-yv_string_drop(&(v_229404));
-yv_vec_free(&(v_229343));
-yv_string_drop(&(v_229334));
-sh_vec_drop_element_47(&(v_229323));
-return return_64795;
-sh_drop_93(&(t_64794));
+sh_type_93 t_64795 = v_229423;
+v_229423 = (sh_type_93){0};
+sh_type_93 return_64796 = t_64795;
+t_64795 = (sh_type_93){0};
+sh_drop_93(&(t_64795));
+yv_string_drop(&(v_229466));
+sh_drop_93(&(v_229423));
+yv_string_drop(&(v_229411));
+yv_vec_free(&(v_229350));
+yv_string_drop(&(v_229341));
+sh_vec_drop_element_47(&(v_229330));
+return return_64796;
+sh_drop_93(&(t_64795));
 }
-int64_t t_64796 = INT64_C(9);
-v_229359 = yv_add_i64(v_229359, t_64796, 21801, 13);
-int64_t t_64797 = v_229359;
-int64_t v_229497 = t_64797;
+int64_t t_64797 = INT64_C(9);
+v_229366 = yv_add_i64(v_229366, t_64797, 21802, 13);
+int64_t t_64798 = v_229366;
+int64_t v_229504 = t_64798;
 for (;;) {
-int64_t t_64798 = v_229359;
-yv_str t_64799 = v_229303;
-int64_t t_64800 = (t_64799).len;
-bool t_64801 = (t_64798 < t_64800);
-bool t_64802 = t_64801;
-if (t_64802) {
-yv_str t_64803 = v_229303;
-int64_t t_64804 = v_229359;
-uint8_t t_64805 = yv_str_at(t_64803, (int64_t)t_64804, 21803, 36);
-uint8_t t_64806 = UINT8_C(48);
-bool t_64807 = (t_64805 >= t_64806);
-t_64802 = t_64807;
+int64_t t_64799 = v_229366;
+yv_str t_64800 = v_229310;
+int64_t t_64801 = (t_64800).len;
+bool t_64802 = (t_64799 < t_64801);
+bool t_64803 = t_64802;
+if (t_64803) {
+yv_str t_64804 = v_229310;
+int64_t t_64805 = v_229366;
+uint8_t t_64806 = yv_str_at(t_64804, (int64_t)t_64805, 21804, 36);
+uint8_t t_64807 = UINT8_C(48);
+bool t_64808 = (t_64806 >= t_64807);
+t_64803 = t_64808;
 }
-bool t_64808 = t_64802;
-if (t_64808) {
-yv_str t_64809 = v_229303;
-int64_t t_64810 = v_229359;
-uint8_t t_64811 = yv_str_at(t_64809, (int64_t)t_64810, 21803, 57);
-uint8_t t_64812 = UINT8_C(57);
-bool t_64813 = (t_64811 <= t_64812);
-t_64808 = t_64813;
+bool t_64809 = t_64803;
+if (t_64809) {
+yv_str t_64810 = v_229310;
+int64_t t_64811 = v_229366;
+uint8_t t_64812 = yv_str_at(t_64810, (int64_t)t_64811, 21804, 57);
+uint8_t t_64813 = UINT8_C(57);
+bool t_64814 = (t_64812 <= t_64813);
+t_64809 = t_64814;
 }
-if (!t_64808) break;
+if (!t_64809) break;
 {
-int64_t t_64814 = INT64_C(1);
-v_229359 = yv_add_i64(v_229359, t_64814, 21803, 81);
+int64_t t_64815 = INT64_C(1);
+v_229366 = yv_add_i64(v_229366, t_64815, 21804, 81);
 }
 }
-int64_t t_64815 = v_229359;
-int64_t t_64816 = v_229497;
-bool t_64817 = (t_64815 == t_64816);
-bool t_64818 = t_64817;
-if (!t_64818) {
-yv_str t_64819 = v_229303;
-int64_t t_64820 = v_229359;
-yv_str t_64821 = (yv_str){",\"sha256\":", 10};
-bool t_64822 = sh_fn_860(t_64819, t_64820, t_64821);
-bool t_64823 = (!t_64822);
-t_64818 = t_64823;
+int64_t t_64816 = v_229366;
+int64_t t_64817 = v_229504;
+bool t_64818 = (t_64816 == t_64817);
+bool t_64819 = t_64818;
+if (!t_64819) {
+yv_str t_64820 = v_229310;
+int64_t t_64821 = v_229366;
+yv_str t_64822 = (yv_str){",\"sha256\":", 10};
+bool t_64823 = sh_fn_860(t_64820, t_64821, t_64822);
+bool t_64824 = (!t_64823);
+t_64819 = t_64824;
 }
-if (t_64818)
+if (t_64819)
 {
-sh_type_93 t_64824 = v_229416;
-v_229416 = (sh_type_93){0};
-sh_type_93 return_64825 = t_64824;
-t_64824 = (sh_type_93){0};
-sh_drop_93(&(t_64824));
-yv_string_drop(&(v_229459));
-sh_drop_93(&(v_229416));
-yv_string_drop(&(v_229404));
-yv_vec_free(&(v_229343));
-yv_string_drop(&(v_229334));
-sh_vec_drop_element_47(&(v_229323));
-return return_64825;
-sh_drop_93(&(t_64824));
+sh_type_93 t_64825 = v_229423;
+v_229423 = (sh_type_93){0};
+sh_type_93 return_64826 = t_64825;
+t_64825 = (sh_type_93){0};
+sh_drop_93(&(t_64825));
+yv_string_drop(&(v_229466));
+sh_drop_93(&(v_229423));
+yv_string_drop(&(v_229411));
+yv_vec_free(&(v_229350));
+yv_string_drop(&(v_229341));
+sh_vec_drop_element_47(&(v_229330));
+return return_64826;
+sh_drop_93(&(t_64825));
 }
-yv_str t_64826 = v_229303;
-int64_t t_64827 = v_229497;
-int64_t t_64828 = v_229359;
-yv_str t_64829 = yv_str_slice(t_64826, t_64827, t_64828, 21805, 41);
-int64_t t_64830 = sh_fn_30(t_64829);
-int64_t v_229549 = t_64830;
-int64_t t_64831 = INT64_C(10);
-v_229359 = yv_add_i64(v_229359, t_64831, 21806, 13);
-yv_str t_64832 = v_229303;
-yv_string t_64833 = sh_fn_862(t_64832, &(v_229359));
-yv_string v_229568 = t_64833;
-t_64833 = (yv_string){0};
-yv_string_drop(&(t_64833));
-int64_t t_64834 = (yv_string_view(&(v_229568))).len;
-int64_t t_64835 = INT64_C(64);
-bool t_64836 = (t_64834 != t_64835);
-bool t_64837 = t_64836;
-if (!t_64837) {
-yv_str t_64838 = v_229303;
-int64_t t_64839 = v_229359;
-yv_str t_64840 = (yv_str){"}", 1};
-bool t_64841 = sh_fn_860(t_64838, t_64839, t_64840);
-bool t_64842 = (!t_64841);
-t_64837 = t_64842;
+yv_str t_64827 = v_229310;
+int64_t t_64828 = v_229504;
+int64_t t_64829 = v_229366;
+yv_str t_64830 = yv_str_slice(t_64827, t_64828, t_64829, 21806, 41);
+int64_t t_64831 = sh_fn_30(t_64830);
+int64_t v_229556 = t_64831;
+int64_t t_64832 = INT64_C(10);
+v_229366 = yv_add_i64(v_229366, t_64832, 21807, 13);
+yv_str t_64833 = v_229310;
+yv_string t_64834 = sh_fn_862(t_64833, &(v_229366));
+yv_string v_229575 = t_64834;
+t_64834 = (yv_string){0};
+yv_string_drop(&(t_64834));
+int64_t t_64835 = (yv_string_view(&(v_229575))).len;
+int64_t t_64836 = INT64_C(64);
+bool t_64837 = (t_64835 != t_64836);
+bool t_64838 = t_64837;
+if (!t_64838) {
+yv_str t_64839 = v_229310;
+int64_t t_64840 = v_229366;
+yv_str t_64841 = (yv_str){"}", 1};
+bool t_64842 = sh_fn_860(t_64839, t_64840, t_64841);
+bool t_64843 = (!t_64842);
+t_64838 = t_64843;
 }
-if (t_64837)
+if (t_64838)
 {
-sh_type_93 t_64843 = v_229416;
-v_229416 = (sh_type_93){0};
-sh_type_93 return_64844 = t_64843;
-t_64843 = (sh_type_93){0};
-sh_drop_93(&(t_64843));
-yv_string_drop(&(v_229568));
-yv_string_drop(&(v_229459));
-sh_drop_93(&(v_229416));
-yv_string_drop(&(v_229404));
-yv_vec_free(&(v_229343));
-yv_string_drop(&(v_229334));
-sh_vec_drop_element_47(&(v_229323));
-return return_64844;
-sh_drop_93(&(t_64843));
+sh_type_93 t_64844 = v_229423;
+v_229423 = (sh_type_93){0};
+sh_type_93 return_64845 = t_64844;
+t_64844 = (sh_type_93){0};
+sh_drop_93(&(t_64844));
+yv_string_drop(&(v_229575));
+yv_string_drop(&(v_229466));
+sh_drop_93(&(v_229423));
+yv_string_drop(&(v_229411));
+yv_vec_free(&(v_229350));
+yv_string_drop(&(v_229341));
+sh_vec_drop_element_47(&(v_229330));
+return return_64845;
+sh_drop_93(&(t_64844));
 }
-int64_t t_64845 = INT64_C(1);
-v_229359 = yv_add_i64(v_229359, t_64845, 21809, 13);
-yv_str t_64846 = v_229307;
-int64_t t_64847 = INT64_C(0);
-int64_t t_64848 = v_229396;
-yv_str t_64849 = yv_str_slice(t_64846, t_64847, t_64848, 21810, 29);
-bool t_64850 = yv_str_starts(yv_string_view(&(v_229459)), t_64849);
-bool t_64851 = (!t_64850);
-bool t_64852 = t_64851;
-if (!t_64852) {
-int64_t t_64853 = (yv_string_view(&(v_229459))).len;
-int64_t t_64854 = v_229396;
-bool t_64855 = (t_64853 <= t_64854);
-t_64852 = t_64855;
+int64_t t_64846 = INT64_C(1);
+v_229366 = yv_add_i64(v_229366, t_64846, 21810, 13);
+yv_str t_64847 = v_229314;
+int64_t t_64848 = INT64_C(0);
+int64_t t_64849 = v_229403;
+yv_str t_64850 = yv_str_slice(t_64847, t_64848, t_64849, 21811, 29);
+bool t_64851 = yv_str_starts(yv_string_view(&(v_229466)), t_64850);
+bool t_64852 = (!t_64851);
+bool t_64853 = t_64852;
+if (!t_64853) {
+int64_t t_64854 = (yv_string_view(&(v_229466))).len;
+int64_t t_64855 = v_229403;
+bool t_64856 = (t_64854 <= t_64855);
+t_64853 = t_64856;
 }
-if (t_64852)
+if (t_64853)
 {
-sh_type_93 t_64856 = v_229416;
-v_229416 = (sh_type_93){0};
-sh_type_93 return_64857 = t_64856;
-t_64856 = (sh_type_93){0};
-sh_drop_93(&(t_64856));
-yv_string_drop(&(v_229568));
-yv_string_drop(&(v_229459));
-sh_drop_93(&(v_229416));
-yv_string_drop(&(v_229404));
-yv_vec_free(&(v_229343));
-yv_string_drop(&(v_229334));
-sh_vec_drop_element_47(&(v_229323));
-return return_64857;
-sh_drop_93(&(t_64856));
+sh_type_93 t_64857 = v_229423;
+v_229423 = (sh_type_93){0};
+sh_type_93 return_64858 = t_64857;
+t_64857 = (sh_type_93){0};
+sh_drop_93(&(t_64857));
+yv_string_drop(&(v_229575));
+yv_string_drop(&(v_229466));
+sh_drop_93(&(v_229423));
+yv_string_drop(&(v_229411));
+yv_vec_free(&(v_229350));
+yv_string_drop(&(v_229341));
+sh_vec_drop_element_47(&(v_229330));
+return return_64858;
+sh_drop_93(&(t_64857));
 }
-int64_t t_64858 = v_229396;
-int64_t t_64859 = (yv_string_view(&(v_229459))).len;
-yv_str t_64860 = yv_str_slice(yv_string_view(&(v_229459)), t_64858, t_64859, 21811, 24);
-yv_string t_64861 = yv_string_from(t_64860, 21811, 46);
-yv_string v_229632 = t_64861;
-t_64861 = (yv_string){0};
-yv_string_drop(&(t_64861));
-sh_result_1 t_64862 = (sh_result_1){0};
-int64_t c_64863 = 0;
-int s_64863 = yv_fs_read_text(yv_string_view(&(v_229459)), &t_64862.val, &c_64863, 21812, 23);
-if (s_64863 == 0) {
-t_64862.ok = true;
+int64_t t_64859 = v_229403;
+int64_t t_64860 = (yv_string_view(&(v_229466))).len;
+yv_str t_64861 = yv_str_slice(yv_string_view(&(v_229466)), t_64859, t_64860, 21812, 24);
+yv_string t_64862 = yv_string_from(t_64861, 21812, 46);
+yv_string v_229639 = t_64862;
+t_64862 = (yv_string){0};
+yv_string_drop(&(t_64862));
+sh_result_1 t_64863 = (sh_result_1){0};
+int64_t c_64864 = 0;
+int s_64864 = yv_fs_read_text(yv_string_view(&(v_229466)), &t_64863.val, &c_64864, 21813, 23);
+if (s_64864 == 0) {
+t_64863.ok = true;
 } else {
-yv_string_drop(&t_64862.val);
-t_64862.val = (yv_string){0};
-t_64862.err.tag = s_64863 - 1;
-if (s_64863 == 1 || s_64863 == 2) t_64862.err.payload = c_64863;
+yv_string_drop(&t_64863.val);
+t_64863.val = (yv_string){0};
+t_64863.err.tag = s_64864 - 1;
+if (s_64864 == 1 || s_64864 == 2) t_64863.err.payload = c_64864;
 }
-yv_string t_64864 = (yv_string){0};
-if ((t_64862).ok) {
-t_64864 = (t_64862).val;
-t_64862 = (sh_result_1){0};
+yv_string t_64865 = (yv_string){0};
+if ((t_64863).ok) {
+t_64865 = (t_64863).val;
+t_64863 = (sh_result_1){0};
 } else {
-t_64862 = (sh_result_1){0};
+t_64863 = (sh_result_1){0};
 {
-sh_type_93 t_64865 = v_229416;
-v_229416 = (sh_type_93){0};
-sh_type_93 return_64866 = t_64865;
-t_64865 = (sh_type_93){0};
-sh_drop_93(&(t_64865));
-yv_string_drop(&(t_64864));
-sh_result_drop_1(&(t_64862));
-yv_string_drop(&(v_229632));
-yv_string_drop(&(v_229568));
-yv_string_drop(&(v_229459));
-sh_drop_93(&(v_229416));
-yv_string_drop(&(v_229404));
-yv_vec_free(&(v_229343));
-yv_string_drop(&(v_229334));
-sh_vec_drop_element_47(&(v_229323));
-return return_64866;
-sh_drop_93(&(t_64865));
+sh_type_93 t_64866 = v_229423;
+v_229423 = (sh_type_93){0};
+sh_type_93 return_64867 = t_64866;
+t_64866 = (sh_type_93){0};
+sh_drop_93(&(t_64866));
+yv_string_drop(&(t_64865));
+sh_result_drop_1(&(t_64863));
+yv_string_drop(&(v_229639));
+yv_string_drop(&(v_229575));
+yv_string_drop(&(v_229466));
+sh_drop_93(&(v_229423));
+yv_string_drop(&(v_229411));
+yv_vec_free(&(v_229350));
+yv_string_drop(&(v_229341));
+sh_vec_drop_element_47(&(v_229330));
+return return_64867;
+sh_drop_93(&(t_64866));
 }
 }
-yv_string v_229650 = t_64864;
-t_64864 = (yv_string){0};
-yv_string_drop(&(t_64864));
-sh_result_drop_1(&(t_64862));
-int64_t t_64867 = (v_229323).len;
-int64_t t_64868 = INT64_C(0);
-bool t_64869 = (t_64867 == t_64868);
-bool t_64870 = t_64869;
-if (t_64870) {
-yv_str t_64871 = v_229307;
-bool t_64872 = (yv_str_cmp(yv_string_view(&(v_229459)), t_64871) != 0);
-bool t_64873 = t_64872;
-if (!t_64873) {
-yv_str t_64874 = v_229311;
-bool t_64875 = (yv_str_cmp(yv_string_view(&(v_229568)), t_64874) != 0);
-t_64873 = t_64875;
+yv_string v_229657 = t_64865;
+t_64865 = (yv_string){0};
+yv_string_drop(&(t_64865));
+sh_result_drop_1(&(t_64863));
+int64_t t_64868 = (v_229330).len;
+int64_t t_64869 = INT64_C(0);
+bool t_64870 = (t_64868 == t_64869);
+bool t_64871 = t_64870;
+if (t_64871) {
+yv_str t_64872 = v_229314;
+bool t_64873 = (yv_str_cmp(yv_string_view(&(v_229466)), t_64872) != 0);
+bool t_64874 = t_64873;
+if (!t_64874) {
+yv_str t_64875 = v_229318;
+bool t_64876 = (yv_str_cmp(yv_string_view(&(v_229575)), t_64875) != 0);
+t_64874 = t_64876;
 }
-t_64870 = t_64873;
+t_64871 = t_64874;
 }
-if (t_64870)
+if (t_64871)
 {
-sh_type_93 t_64876 = v_229416;
-v_229416 = (sh_type_93){0};
-sh_type_93 return_64877 = t_64876;
-t_64876 = (sh_type_93){0};
-sh_drop_93(&(t_64876));
-yv_string_drop(&(v_229650));
-yv_string_drop(&(v_229632));
-yv_string_drop(&(v_229568));
-yv_string_drop(&(v_229459));
-sh_drop_93(&(v_229416));
-yv_string_drop(&(v_229404));
-yv_vec_free(&(v_229343));
-yv_string_drop(&(v_229334));
-sh_vec_drop_element_47(&(v_229323));
-return return_64877;
-sh_drop_93(&(t_64876));
+sh_type_93 t_64877 = v_229423;
+v_229423 = (sh_type_93){0};
+sh_type_93 return_64878 = t_64877;
+t_64877 = (sh_type_93){0};
+sh_drop_93(&(t_64877));
+yv_string_drop(&(v_229657));
+yv_string_drop(&(v_229639));
+yv_string_drop(&(v_229575));
+yv_string_drop(&(v_229466));
+sh_drop_93(&(v_229423));
+yv_string_drop(&(v_229411));
+yv_vec_free(&(v_229350));
+yv_string_drop(&(v_229341));
+sh_vec_drop_element_47(&(v_229330));
+return return_64878;
+sh_drop_93(&(t_64877));
 }
-int64_t t_64878 = (yv_string_view(&(v_229650))).len;
-int64_t t_64879 = v_229549;
-bool t_64880 = (t_64878 != t_64879);
-bool t_64881 = t_64880;
-if (!t_64881) {
-yv_string t_64882 = sh_fn_673(yv_string_view(&(v_229650)));
-bool t_64883 = (yv_str_cmp(yv_string_view(&(t_64882)), yv_string_view(&(v_229568))) != 0);
-t_64881 = t_64883;
-yv_string_drop(&(t_64882));
+int64_t t_64879 = (yv_string_view(&(v_229657))).len;
+int64_t t_64880 = v_229556;
+bool t_64881 = (t_64879 != t_64880);
+bool t_64882 = t_64881;
+if (!t_64882) {
+yv_string t_64883 = sh_fn_673(yv_string_view(&(v_229657)));
+bool t_64884 = (yv_str_cmp(yv_string_view(&(t_64883)), yv_string_view(&(v_229575))) != 0);
+t_64882 = t_64884;
+yv_string_drop(&(t_64883));
 }
-if (t_64881)
+if (t_64882)
 {
-sh_type_93 t_64884 = v_229416;
-v_229416 = (sh_type_93){0};
-sh_type_93 return_64885 = t_64884;
-t_64884 = (sh_type_93){0};
-sh_drop_93(&(t_64884));
-yv_string_drop(&(v_229650));
-yv_string_drop(&(v_229632));
-yv_string_drop(&(v_229568));
-yv_string_drop(&(v_229459));
-sh_drop_93(&(v_229416));
-yv_string_drop(&(v_229404));
-yv_vec_free(&(v_229343));
-yv_string_drop(&(v_229334));
-sh_vec_drop_element_47(&(v_229323));
-return return_64885;
-sh_drop_93(&(t_64884));
+sh_type_93 t_64885 = v_229423;
+v_229423 = (sh_type_93){0};
+sh_type_93 return_64886 = t_64885;
+t_64885 = (sh_type_93){0};
+sh_drop_93(&(t_64885));
+yv_string_drop(&(v_229657));
+yv_string_drop(&(v_229639));
+yv_string_drop(&(v_229575));
+yv_string_drop(&(v_229466));
+sh_drop_93(&(v_229423));
+yv_string_drop(&(v_229411));
+yv_vec_free(&(v_229350));
+yv_string_drop(&(v_229341));
+sh_vec_drop_element_47(&(v_229330));
+return return_64886;
+sh_drop_93(&(t_64885));
 }
-int64_t t_64886 = (v_229323).len;
-int64_t t_64887 = INT64_C(0);
-bool t_64888 = (t_64886 > t_64887);
-if (t_64888)
+int64_t t_64887 = (v_229330).len;
+int64_t t_64888 = INT64_C(0);
+bool t_64889 = (t_64887 > t_64888);
+if (t_64889)
 {
-yv_str t_64889 = (yv_str){",", 1};
-yv_string_push(&(v_229334), t_64889, 21815, 39);
+yv_str t_64890 = (yv_str){",", 1};
+yv_string_push(&(v_229341), t_64890, 21816, 39);
 }
-yv_str t_64890 = (yv_str){"{\"path\":", 8};
-yv_string_push(&(v_229334), t_64890, 21816, 18);
-yv_string t_64891 = sh_fn_38(yv_string_view(&(v_229459)));
-yv_string_push(&(v_229334), yv_string_view(&(t_64891)), 21817, 18);
-yv_string_drop(&(t_64891));
-yv_str t_64892 = (yv_str){"relative_path", 13};
-sh_fn_841(&(v_229334), t_64892, yv_string_view(&(v_229632)));
-yv_str t_64893 = (yv_str){"sha256", 6};
-sh_fn_841(&(v_229334), t_64893, yv_string_view(&(v_229568)));
-yv_str t_64894 = (yv_str){"bytes", 5};
-int64_t t_64895 = v_229549;
-yv_string t_64896 = sh_fn_29(t_64895);
-sh_fn_840(&(v_229334), t_64894, yv_string_view(&(t_64896)));
-yv_string_drop(&(t_64896));
-yv_str t_64897 = (yv_str){"snapshot_path", 13};
-yv_string t_64898 = sh_fn_494(yv_string_view(&(v_229404)), yv_string_view(&(v_229632)));
-sh_fn_841(&(v_229334), t_64897, yv_string_view(&(t_64898)));
-yv_string_drop(&(t_64898));
-yv_str t_64899 = (yv_str){"}", 1};
-yv_string_push(&(v_229334), t_64899, 21822, 18);
-sh_fn_858(&(v_229343), yv_string_view(&(v_229632)));
-sh_fn_858(&(v_229343), yv_string_view(&(v_229650)));
-yv_string t_64900 = v_229459;
-v_229459 = (yv_string){0};
-yv_string t_64901 = v_229632;
-v_229632 = (yv_string){0};
-yv_string t_64902 = v_229650;
-v_229650 = (yv_string){0};
-yv_string t_64903 = v_229568;
-v_229568 = (yv_string){0};
-sh_type_92 t_64904 = (sh_type_92){.f_0 = t_64900, .f_1 = t_64901, .f_2 = t_64902, .f_3 = t_64903};
-t_64900 = (yv_string){0};
+yv_str t_64891 = (yv_str){"{\"path\":", 8};
+yv_string_push(&(v_229341), t_64891, 21817, 18);
+yv_string t_64892 = sh_fn_38(yv_string_view(&(v_229466)));
+yv_string_push(&(v_229341), yv_string_view(&(t_64892)), 21818, 18);
+yv_string_drop(&(t_64892));
+yv_str t_64893 = (yv_str){"relative_path", 13};
+sh_fn_841(&(v_229341), t_64893, yv_string_view(&(v_229639)));
+yv_str t_64894 = (yv_str){"sha256", 6};
+sh_fn_841(&(v_229341), t_64894, yv_string_view(&(v_229575)));
+yv_str t_64895 = (yv_str){"bytes", 5};
+int64_t t_64896 = v_229556;
+yv_string t_64897 = sh_fn_29(t_64896);
+sh_fn_840(&(v_229341), t_64895, yv_string_view(&(t_64897)));
+yv_string_drop(&(t_64897));
+yv_str t_64898 = (yv_str){"snapshot_path", 13};
+yv_string t_64899 = sh_fn_494(yv_string_view(&(v_229411)), yv_string_view(&(v_229639)));
+sh_fn_841(&(v_229341), t_64898, yv_string_view(&(t_64899)));
+yv_string_drop(&(t_64899));
+yv_str t_64900 = (yv_str){"}", 1};
+yv_string_push(&(v_229341), t_64900, 21823, 18);
+sh_fn_858(&(v_229350), yv_string_view(&(v_229639)));
+sh_fn_858(&(v_229350), yv_string_view(&(v_229657)));
+yv_string t_64901 = v_229466;
+v_229466 = (yv_string){0};
+yv_string t_64902 = v_229639;
+v_229639 = (yv_string){0};
+yv_string t_64903 = v_229657;
+v_229657 = (yv_string){0};
+yv_string t_64904 = v_229575;
+v_229575 = (yv_string){0};
+sh_type_92 t_64905 = (sh_type_92){.f_0 = t_64901, .f_1 = t_64902, .f_2 = t_64903, .f_3 = t_64904};
 t_64901 = (yv_string){0};
 t_64902 = (yv_string){0};
 t_64903 = (yv_string){0};
-*(sh_type_92 *)yv_vec_push_slot(&(v_229323), (int64_t)sizeof(sh_type_92), 21825, 15) = t_64904;
-t_64904 = (sh_type_92){0};
-sh_drop_92(&(t_64904));
+t_64904 = (yv_string){0};
+*(sh_type_92 *)yv_vec_push_slot(&(v_229330), (int64_t)sizeof(sh_type_92), 21826, 15) = t_64905;
+t_64905 = (sh_type_92){0};
+sh_drop_92(&(t_64905));
+yv_string_drop(&(t_64904));
 yv_string_drop(&(t_64903));
 yv_string_drop(&(t_64902));
 yv_string_drop(&(t_64901));
-yv_string_drop(&(t_64900));
-yv_str t_64905 = v_229303;
-int64_t t_64906 = v_229359;
-yv_str t_64907 = (yv_str){"]", 1};
-bool t_64908 = sh_fn_860(t_64905, t_64906, t_64907);
-if (t_64908)
+yv_str t_64906 = v_229310;
+int64_t t_64907 = v_229366;
+yv_str t_64908 = (yv_str){"]", 1};
+bool t_64909 = sh_fn_860(t_64906, t_64907, t_64908);
+if (t_64909)
 {
-yv_string_drop(&(v_229650));
-yv_string_drop(&(v_229632));
-yv_string_drop(&(v_229568));
-yv_string_drop(&(v_229459));
+yv_string_drop(&(v_229657));
+yv_string_drop(&(v_229639));
+yv_string_drop(&(v_229575));
+yv_string_drop(&(v_229466));
 break;
 }
-yv_str t_64909 = v_229303;
-int64_t t_64910 = v_229359;
-yv_str t_64911 = (yv_str){",", 1};
-bool t_64912 = sh_fn_860(t_64909, t_64910, t_64911);
-bool t_64913 = (!t_64912);
-if (t_64913)
+yv_str t_64910 = v_229310;
+int64_t t_64911 = v_229366;
+yv_str t_64912 = (yv_str){",", 1};
+bool t_64913 = sh_fn_860(t_64910, t_64911, t_64912);
+bool t_64914 = (!t_64913);
+if (t_64914)
 {
-sh_type_93 t_64914 = v_229416;
-v_229416 = (sh_type_93){0};
-sh_type_93 return_64915 = t_64914;
-t_64914 = (sh_type_93){0};
-sh_drop_93(&(t_64914));
-yv_string_drop(&(v_229650));
-yv_string_drop(&(v_229632));
-yv_string_drop(&(v_229568));
-yv_string_drop(&(v_229459));
-sh_drop_93(&(v_229416));
-yv_string_drop(&(v_229404));
-yv_vec_free(&(v_229343));
-yv_string_drop(&(v_229334));
-sh_vec_drop_element_47(&(v_229323));
-return return_64915;
-sh_drop_93(&(t_64914));
+sh_type_93 t_64915 = v_229423;
+v_229423 = (sh_type_93){0};
+sh_type_93 return_64916 = t_64915;
+t_64915 = (sh_type_93){0};
+sh_drop_93(&(t_64915));
+yv_string_drop(&(v_229657));
+yv_string_drop(&(v_229639));
+yv_string_drop(&(v_229575));
+yv_string_drop(&(v_229466));
+sh_drop_93(&(v_229423));
+yv_string_drop(&(v_229411));
+yv_vec_free(&(v_229350));
+yv_string_drop(&(v_229341));
+sh_vec_drop_element_47(&(v_229330));
+return return_64916;
+sh_drop_93(&(t_64915));
 }
-int64_t t_64916 = INT64_C(1);
-v_229359 = yv_add_i64(v_229359, t_64916, 21828, 13);
-yv_string_drop(&(v_229650));
-yv_string_drop(&(v_229632));
-yv_string_drop(&(v_229568));
-yv_string_drop(&(v_229459));
+int64_t t_64917 = INT64_C(1);
+v_229366 = yv_add_i64(v_229366, t_64917, 21829, 13);
+yv_string_drop(&(v_229657));
+yv_string_drop(&(v_229639));
+yv_string_drop(&(v_229575));
+yv_string_drop(&(v_229466));
 }
 }
-int64_t t_64917 = (v_229323).len;
-int64_t t_64918 = INT64_C(0);
-bool t_64919 = (t_64917 == t_64918);
-bool t_64920 = t_64919;
-if (!t_64920) {
-yv_str t_64921 = v_229303;
-int64_t t_64922 = v_229359;
-yv_str t_64923 = (yv_str){"]", 1};
-bool t_64924 = sh_fn_860(t_64921, t_64922, t_64923);
-bool t_64925 = (!t_64924);
-t_64920 = t_64925;
+int64_t t_64918 = (v_229330).len;
+int64_t t_64919 = INT64_C(0);
+bool t_64920 = (t_64918 == t_64919);
+bool t_64921 = t_64920;
+if (!t_64921) {
+yv_str t_64922 = v_229310;
+int64_t t_64923 = v_229366;
+yv_str t_64924 = (yv_str){"]", 1};
+bool t_64925 = sh_fn_860(t_64922, t_64923, t_64924);
+bool t_64926 = (!t_64925);
+t_64921 = t_64926;
 }
-if (t_64920)
+if (t_64921)
 {
-sh_type_93 t_64926 = v_229416;
-v_229416 = (sh_type_93){0};
-sh_type_93 return_64927 = t_64926;
-t_64926 = (sh_type_93){0};
-sh_drop_93(&(t_64926));
-sh_drop_93(&(v_229416));
-yv_string_drop(&(v_229404));
-yv_vec_free(&(v_229343));
-yv_string_drop(&(v_229334));
-sh_vec_drop_element_47(&(v_229323));
-return return_64927;
-sh_drop_93(&(t_64926));
+sh_type_93 t_64927 = v_229423;
+v_229423 = (sh_type_93){0};
+sh_type_93 return_64928 = t_64927;
+t_64927 = (sh_type_93){0};
+sh_drop_93(&(t_64927));
+sh_drop_93(&(v_229423));
+yv_string_drop(&(v_229411));
+yv_vec_free(&(v_229350));
+yv_string_drop(&(v_229341));
+sh_vec_drop_element_47(&(v_229330));
+return return_64928;
+sh_drop_93(&(t_64927));
 }
-yv_str t_64928 = (yv_str){"]", 1};
-yv_string_push(&(v_229334), t_64928, 21831, 14);
-yv_str t_64929 = v_229315;
-yv_str t_64930 = (yv_str){"source.yv", 9};
-yv_string t_64931 = sh_fn_494(t_64929, t_64930);
-yv_string v_229918 = t_64931;
-t_64931 = (yv_string){0};
-yv_string_drop(&(t_64931));
-int64_t t_64932 = (v_229323).len;
-int64_t t_64933 = INT64_C(1);
-bool t_64934 = (t_64932 > t_64933);
-if (t_64934)
+yv_str t_64929 = (yv_str){"]", 1};
+yv_string_push(&(v_229341), t_64929, 21832, 14);
+yv_str t_64930 = v_229322;
+yv_str t_64931 = (yv_str){"source.yv", 9};
+yv_string t_64932 = sh_fn_494(t_64930, t_64931);
+yv_string v_229925 = t_64932;
+t_64932 = (yv_string){0};
+yv_string_drop(&(t_64932));
+int64_t t_64933 = (v_229330).len;
+int64_t t_64934 = INT64_C(1);
+bool t_64935 = (t_64933 > t_64934);
+if (t_64935)
 {
-int64_t t_64935 = INT64_C(0);
-sh_ref_47 t_64936 = (const sh_type_92 *)yv_vec_at(&(v_229323), (int64_t)sizeof(sh_type_92), t_64935, 21833, 58);
-yv_string t_64937 = sh_fn_494(yv_string_view(&(v_229404)), yv_string_view(&(((*(t_64936))).f_1)));
-yv_string_drop(&(v_229918));
-v_229918 = t_64937;
-t_64937 = (yv_string){0};
-yv_string_drop(&(t_64937));
+int64_t t_64936 = INT64_C(0);
+sh_ref_47 t_64937 = (const sh_type_92 *)yv_vec_at(&(v_229330), (int64_t)sizeof(sh_type_92), t_64936, 21834, 58);
+yv_string t_64938 = sh_fn_494(yv_string_view(&(v_229411)), yv_string_view(&(((*(t_64937))).f_1)));
+yv_string_drop(&(v_229925));
+v_229925 = t_64938;
+t_64938 = (yv_string){0};
+yv_string_drop(&(t_64938));
 }
-yv_vec t_64938 = v_229323;
-v_229323 = (yv_vec){0};
-yv_string t_64939 = v_229918;
-v_229918 = (yv_string){0};
-yv_string t_64940 = v_229334;
-v_229334 = (yv_string){0};
-yv_string t_64941 = sh_fn_844(v_229343);
-sh_type_93 t_64942 = (sh_type_93){.f_0 = t_64938, .f_1 = t_64939, .f_2 = t_64940, .f_3 = t_64941};
-t_64938 = (yv_vec){0};
-t_64939 = (yv_string){0};
+yv_vec t_64939 = v_229330;
+v_229330 = (yv_vec){0};
+yv_string t_64940 = v_229925;
+v_229925 = (yv_string){0};
+yv_string t_64941 = v_229341;
+v_229341 = (yv_string){0};
+yv_string t_64942 = sh_fn_844(v_229350);
+sh_type_93 t_64943 = (sh_type_93){.f_0 = t_64939, .f_1 = t_64940, .f_2 = t_64941, .f_3 = t_64942};
+t_64939 = (yv_vec){0};
 t_64940 = (yv_string){0};
 t_64941 = (yv_string){0};
-sh_type_93 return_64943 = t_64942;
-t_64942 = (sh_type_93){0};
-sh_drop_93(&(t_64942));
+t_64942 = (yv_string){0};
+sh_type_93 return_64944 = t_64943;
+t_64943 = (sh_type_93){0};
+sh_drop_93(&(t_64943));
+yv_string_drop(&(t_64942));
 yv_string_drop(&(t_64941));
 yv_string_drop(&(t_64940));
-yv_string_drop(&(t_64939));
-sh_vec_drop_element_47(&(t_64938));
-yv_string_drop(&(v_229918));
-sh_drop_93(&(v_229416));
-yv_string_drop(&(v_229404));
-yv_vec_free(&(v_229343));
-yv_string_drop(&(v_229334));
-sh_vec_drop_element_47(&(v_229323));
-return return_64943;
-sh_drop_93(&(t_64942));
+sh_vec_drop_element_47(&(t_64939));
+yv_string_drop(&(v_229925));
+sh_drop_93(&(v_229423));
+yv_string_drop(&(v_229411));
+yv_vec_free(&(v_229350));
+yv_string_drop(&(v_229341));
+sh_vec_drop_element_47(&(v_229330));
+return return_64944;
+sh_drop_93(&(t_64943));
+yv_string_drop(&(t_64942));
 yv_string_drop(&(t_64941));
 yv_string_drop(&(t_64940));
-yv_string_drop(&(t_64939));
-sh_vec_drop_element_47(&(t_64938));
-yv_string_drop(&(v_229918));
-sh_drop_93(&(v_229416));
-yv_string_drop(&(v_229404));
-yv_vec_free(&(v_229343));
-yv_string_drop(&(v_229334));
-sh_vec_drop_element_47(&(v_229323));
+sh_vec_drop_element_47(&(t_64939));
+yv_string_drop(&(v_229925));
+sh_drop_93(&(v_229423));
+yv_string_drop(&(v_229411));
+yv_vec_free(&(v_229350));
+yv_string_drop(&(v_229341));
+sh_vec_drop_element_47(&(v_229330));
 }
 }
-static bool sh_fn_864(sh_type_93 v_229986, yv_str v_229990)
+static bool sh_fn_864(sh_type_93 v_229993, yv_str v_229997)
 {
 {
-int64_t t_64944 = ((v_229986).f_0).len;
-int64_t t_64945 = INT64_C(0);
-bool t_64946 = (t_64944 == t_64945);
-if (t_64946)
+int64_t t_64945 = ((v_229993).f_0).len;
+int64_t t_64946 = INT64_C(0);
+bool t_64947 = (t_64945 == t_64946);
+if (t_64947)
 {
-bool t_64947 = false;
-bool return_64948 = t_64947;
-return return_64948;
+bool t_64948 = false;
+bool return_64949 = t_64948;
+return return_64949;
 }
-yv_str t_64949 = v_229990;
-yv_str t_64950 = (yv_str){"source.yv", 9};
-yv_string t_64951 = sh_fn_494(t_64949, t_64950);
-int64_t t_64952 = INT64_C(0);
-sh_ref_47 t_64953 = (const sh_type_92 *)yv_vec_at(&((v_229986).f_0), (int64_t)sizeof(sh_type_92), t_64952, 21839, 53);
-sh_result_2 t_64954 = (sh_result_2){0};
-int64_t c_64955 = 0;
-int s_64955 = yv_fs_write_text(yv_string_view(&(t_64951)), yv_string_view(&(((*(t_64953))).f_2)), &c_64955, 21839, 8);
-if (s_64955 == 0) {
-t_64954.ok = true;
+yv_str t_64950 = v_229997;
+yv_str t_64951 = (yv_str){"source.yv", 9};
+yv_string t_64952 = sh_fn_494(t_64950, t_64951);
+int64_t t_64953 = INT64_C(0);
+sh_ref_47 t_64954 = (const sh_type_92 *)yv_vec_at(&((v_229993).f_0), (int64_t)sizeof(sh_type_92), t_64953, 21840, 53);
+sh_result_2 t_64955 = (sh_result_2){0};
+int64_t c_64956 = 0;
+int s_64956 = yv_fs_write_text(yv_string_view(&(t_64952)), yv_string_view(&(((*(t_64954))).f_2)), &c_64956, 21840, 8);
+if (s_64956 == 0) {
+t_64955.ok = true;
 } else {
-t_64954.err.tag = s_64955 - 1;
-if (s_64955 == 1 || s_64955 == 2) t_64954.err.payload = c_64955;
+t_64955.err.tag = s_64956 - 1;
+if (s_64956 == 1 || s_64956 == 2) t_64955.err.payload = c_64956;
 }
-if ((t_64954).ok) {
-} else {
-{
-bool t_64956 = false;
-bool return_64957 = t_64956;
-yv_string_drop(&(t_64951));
-return return_64957;
-}
-}
-yv_string_drop(&(t_64951));
-int64_t t_64958 = ((v_229986).f_0).len;
-int64_t t_64959 = INT64_C(1);
-bool t_64960 = (t_64958 == t_64959);
-if (t_64960)
-{
-bool t_64961 = true;
-bool return_64962 = t_64961;
-return return_64962;
-}
-yv_str t_64963 = v_229990;
-yv_str t_64964 = (yv_str){"project", 7};
-yv_string t_64965 = sh_fn_494(t_64963, t_64964);
-yv_string v_230057 = t_64965;
-t_64965 = (yv_string){0};
-yv_string_drop(&(t_64965));
-{
-for (int64_t iter_64966 = 0; iter_64966 < ((v_229986).f_0).len; iter_64966++) {
-sh_ref_47 v_230069 = &((sh_type_92 *)((v_229986).f_0).ptr)[iter_64966];
-{
-sh_ref_47 t_64967 = v_230069;
-yv_string t_64968 = sh_fn_494(yv_string_view(&(v_230057)), yv_string_view(&(((*(t_64967))).f_1)));
-yv_string v_230076 = t_64968;
-t_64968 = (yv_string){0};
-yv_string_drop(&(t_64968));
-int64_t t_64969 = sh_fn_856(yv_string_view(&(v_230076)));
-int64_t v_230090 = t_64969;
-int64_t t_64970 = INT64_C(0);
-int64_t t_64971 = v_230090;
-yv_str t_64972 = yv_str_slice(yv_string_view(&(v_230076)), t_64970, t_64971, 21845, 23);
-bool t_64973 = sh_fn_857(t_64972);
-bool t_64974 = (!t_64973);
-if (t_64974)
-{
-bool t_64975 = false;
-bool return_64976 = t_64975;
-yv_string_drop(&(v_230076));
-yv_string_drop(&(v_230057));
-return return_64976;
-}
-sh_ref_47 t_64977 = v_230069;
-sh_result_2 t_64978 = (sh_result_2){0};
-int64_t c_64979 = 0;
-int s_64979 = yv_fs_write_text(yv_string_view(&(v_230076)), yv_string_view(&(((*(t_64977))).f_2)), &c_64979, 21846, 12);
-if (s_64979 == 0) {
-t_64978.ok = true;
-} else {
-t_64978.err.tag = s_64979 - 1;
-if (s_64979 == 1 || s_64979 == 2) t_64978.err.payload = c_64979;
-}
-if ((t_64978).ok) {
+if ((t_64955).ok) {
 } else {
 {
-bool t_64980 = false;
-bool return_64981 = t_64980;
-yv_string_drop(&(v_230076));
-yv_string_drop(&(v_230057));
-return return_64981;
+bool t_64957 = false;
+bool return_64958 = t_64957;
+yv_string_drop(&(t_64952));
+return return_64958;
 }
 }
-yv_string_drop(&(v_230076));
-}
-}
-}
-yv_str t_64982 = v_229990;
-yv_str t_64983 = (yv_str){"project-manifest.json", 21};
-yv_string t_64984 = sh_fn_494(t_64982, t_64983);
-sh_result_2 t_64985 = (sh_result_2){0};
-int64_t c_64986 = 0;
-int s_64986 = yv_fs_write_text(yv_string_view(&(t_64984)), yv_string_view(&((v_229986).f_2)), &c_64986, 21848, 8);
-if (s_64986 == 0) {
-t_64985.ok = true;
-} else {
-t_64985.err.tag = s_64986 - 1;
-if (s_64986 == 1 || s_64986 == 2) t_64985.err.payload = c_64986;
-}
-if ((t_64985).ok) {
-} else {
+yv_string_drop(&(t_64952));
+int64_t t_64959 = ((v_229993).f_0).len;
+int64_t t_64960 = INT64_C(1);
+bool t_64961 = (t_64959 == t_64960);
+if (t_64961)
 {
-bool t_64987 = false;
-bool return_64988 = t_64987;
-yv_string_drop(&(t_64984));
-yv_string_drop(&(v_230057));
-return return_64988;
+bool t_64962 = true;
+bool return_64963 = t_64962;
+return return_64963;
 }
-}
-yv_string_drop(&(t_64984));
-bool t_64989 = true;
-bool return_64990 = t_64989;
-yv_string_drop(&(v_230057));
-return return_64990;
-yv_string_drop(&(v_230057));
-}
-}
-static bool sh_fn_865(sh_type_93 v_230185, yv_str v_230189, yv_str v_230193)
+yv_str t_64964 = v_229997;
+yv_str t_64965 = (yv_str){"project", 7};
+yv_string t_64966 = sh_fn_494(t_64964, t_64965);
+yv_string v_230064 = t_64966;
+t_64966 = (yv_string){0};
+yv_string_drop(&(t_64966));
 {
+for (int64_t iter_64967 = 0; iter_64967 < ((v_229993).f_0).len; iter_64967++) {
+sh_ref_47 v_230076 = &((sh_type_92 *)((v_229993).f_0).ptr)[iter_64967];
 {
-yv_str t_64991 = v_230193;
-sh_result_2 t_64992 = (sh_result_2){0};
-int64_t c_64993 = 0;
-int s_64993 = yv_fs_create_dir(t_64991, &c_64993, 21860, 8);
-if (s_64993 == 0) {
-t_64992.ok = true;
+sh_ref_47 t_64968 = v_230076;
+yv_string t_64969 = sh_fn_494(yv_string_view(&(v_230064)), yv_string_view(&(((*(t_64968))).f_1)));
+yv_string v_230083 = t_64969;
+t_64969 = (yv_string){0};
+yv_string_drop(&(t_64969));
+int64_t t_64970 = sh_fn_856(yv_string_view(&(v_230083)));
+int64_t v_230097 = t_64970;
+int64_t t_64971 = INT64_C(0);
+int64_t t_64972 = v_230097;
+yv_str t_64973 = yv_str_slice(yv_string_view(&(v_230083)), t_64971, t_64972, 21846, 23);
+bool t_64974 = sh_fn_857(t_64973);
+bool t_64975 = (!t_64974);
+if (t_64975)
+{
+bool t_64976 = false;
+bool return_64977 = t_64976;
+yv_string_drop(&(v_230083));
+yv_string_drop(&(v_230064));
+return return_64977;
+}
+sh_ref_47 t_64978 = v_230076;
+sh_result_2 t_64979 = (sh_result_2){0};
+int64_t c_64980 = 0;
+int s_64980 = yv_fs_write_text(yv_string_view(&(v_230083)), yv_string_view(&(((*(t_64978))).f_2)), &c_64980, 21847, 12);
+if (s_64980 == 0) {
+t_64979.ok = true;
 } else {
-t_64992.err.tag = s_64993 - 1;
-if (s_64993 == 1 || s_64993 == 2) t_64992.err.payload = c_64993;
+t_64979.err.tag = s_64980 - 1;
+if (s_64980 == 1 || s_64980 == 2) t_64979.err.payload = c_64980;
 }
-if ((t_64992).ok) {
-} else {
-{
-bool t_64994 = false;
-bool return_64995 = t_64994;
-return return_64995;
-}
-}
-yv_str t_64996 = v_230189;
-bool t_64997 = sh_fn_864(v_230185, t_64996);
-bool t_64998 = (!t_64997);
-if (t_64998)
-{
-bool t_64999 = false;
-bool return_65000 = t_64999;
-return return_65000;
-}
-yv_str t_65001 = v_230193;
-yv_str t_65002 = (yv_str){"yavo_rt.h", 9};
-yv_string t_65003 = sh_fn_494(t_65001, t_65002);
-yv_string t_65004 = sh_fn_836();
-sh_result_2 t_65005 = (sh_result_2){0};
-int64_t c_65006 = 0;
-int s_65006 = yv_fs_write_text(yv_string_view(&(t_65003)), yv_string_view(&(t_65004)), &c_65006, 21862, 8);
-if (s_65006 == 0) {
-t_65005.ok = true;
-} else {
-t_65005.err.tag = s_65006 - 1;
-if (s_65006 == 1 || s_65006 == 2) t_65005.err.payload = c_65006;
-}
-if ((t_65005).ok) {
+if ((t_64979).ok) {
 } else {
 {
-bool t_65007 = false;
-bool return_65008 = t_65007;
+bool t_64981 = false;
+bool return_64982 = t_64981;
+yv_string_drop(&(v_230083));
+yv_string_drop(&(v_230064));
+return return_64982;
+}
+}
+yv_string_drop(&(v_230083));
+}
+}
+}
+yv_str t_64983 = v_229997;
+yv_str t_64984 = (yv_str){"project-manifest.json", 21};
+yv_string t_64985 = sh_fn_494(t_64983, t_64984);
+sh_result_2 t_64986 = (sh_result_2){0};
+int64_t c_64987 = 0;
+int s_64987 = yv_fs_write_text(yv_string_view(&(t_64985)), yv_string_view(&((v_229993).f_2)), &c_64987, 21849, 8);
+if (s_64987 == 0) {
+t_64986.ok = true;
+} else {
+t_64986.err.tag = s_64987 - 1;
+if (s_64987 == 1 || s_64987 == 2) t_64986.err.payload = c_64987;
+}
+if ((t_64986).ok) {
+} else {
+{
+bool t_64988 = false;
+bool return_64989 = t_64988;
+yv_string_drop(&(t_64985));
+yv_string_drop(&(v_230064));
+return return_64989;
+}
+}
+yv_string_drop(&(t_64985));
+bool t_64990 = true;
+bool return_64991 = t_64990;
+yv_string_drop(&(v_230064));
+return return_64991;
+yv_string_drop(&(v_230064));
+}
+}
+static bool sh_fn_865(sh_type_93 v_230192, yv_str v_230196, yv_str v_230200)
+{
+{
+yv_str t_64992 = v_230200;
+sh_result_2 t_64993 = (sh_result_2){0};
+int64_t c_64994 = 0;
+int s_64994 = yv_fs_create_dir(t_64992, &c_64994, 21861, 8);
+if (s_64994 == 0) {
+t_64993.ok = true;
+} else {
+t_64993.err.tag = s_64994 - 1;
+if (s_64994 == 1 || s_64994 == 2) t_64993.err.payload = c_64994;
+}
+if ((t_64993).ok) {
+} else {
+{
+bool t_64995 = false;
+bool return_64996 = t_64995;
+return return_64996;
+}
+}
+yv_str t_64997 = v_230196;
+bool t_64998 = sh_fn_864(v_230192, t_64997);
+bool t_64999 = (!t_64998);
+if (t_64999)
+{
+bool t_65000 = false;
+bool return_65001 = t_65000;
+return return_65001;
+}
+yv_str t_65002 = v_230200;
+yv_str t_65003 = (yv_str){"yavo_rt.h", 9};
+yv_string t_65004 = sh_fn_494(t_65002, t_65003);
+yv_string t_65005 = sh_fn_836();
+sh_result_2 t_65006 = (sh_result_2){0};
+int64_t c_65007 = 0;
+int s_65007 = yv_fs_write_text(yv_string_view(&(t_65004)), yv_string_view(&(t_65005)), &c_65007, 21863, 8);
+if (s_65007 == 0) {
+t_65006.ok = true;
+} else {
+t_65006.err.tag = s_65007 - 1;
+if (s_65007 == 1 || s_65007 == 2) t_65006.err.payload = c_65007;
+}
+if ((t_65006).ok) {
+} else {
+{
+bool t_65008 = false;
+bool return_65009 = t_65008;
+yv_string_drop(&(t_65005));
 yv_string_drop(&(t_65004));
-yv_string_drop(&(t_65003));
-return return_65008;
+return return_65009;
 }
 }
+yv_string_drop(&(t_65005));
 yv_string_drop(&(t_65004));
-yv_string_drop(&(t_65003));
-bool t_65009 = true;
-bool return_65010 = t_65009;
-return return_65010;
+bool t_65010 = true;
+bool return_65011 = t_65010;
+return return_65011;
 }
 }
-static sh_type_89 sh_fn_866(sh_type_93 v_230263, yv_str v_230267, yv_str v_230271, yv_str v_230275, yv_str v_230279, yv_str v_230283, int64_t v_230287)
+static sh_type_89 sh_fn_866(sh_type_93 v_230270, yv_str v_230274, yv_str v_230278, yv_str v_230282, yv_str v_230286, yv_str v_230290, int64_t v_230294)
 {
 {
-yv_str t_65011 = (yv_str){"passed", 6};
-yv_str t_65012 = (yv_str){"two fresh frontend processes and independent empty Zig caches produced identical artifact bytes", 95};
-sh_type_89 t_65013 = sh_fn_838(t_65011, t_65012);
-sh_type_89 v_230295 = t_65013;
-t_65013 = (sh_type_89){0};
-sh_drop_89(&(t_65013));
-yv_str t_65014 = (yv_str){"[", 1};
-yv_string t_65015 = yv_string_from(t_65014, 21869, 22);
-yv_string v_230307 = t_65015;
-t_65015 = (yv_string){0};
-yv_string_drop(&(t_65015));
-yv_vec t_65016 = yv_vec_with_cap((int64_t)sizeof(yv_string), 0, 21870, 31);
-yv_vec v_230316 = t_65016;
-t_65016 = (yv_vec){0};
-sh_vec_drop_element_1(&(t_65016));
-yv_vec t_65017 = yv_vec_with_cap((int64_t)sizeof(yv_string), 0, 21871, 34);
-yv_vec v_230327 = t_65017;
+yv_str t_65012 = (yv_str){"passed", 6};
+yv_str t_65013 = (yv_str){"two fresh frontend processes and independent empty Zig caches produced identical artifact bytes", 95};
+sh_type_89 t_65014 = sh_fn_838(t_65012, t_65013);
+sh_type_89 v_230302 = t_65014;
+t_65014 = (sh_type_89){0};
+sh_drop_89(&(t_65014));
+yv_str t_65015 = (yv_str){"[", 1};
+yv_string t_65016 = yv_string_from(t_65015, 21870, 22);
+yv_string v_230314 = t_65016;
+t_65016 = (yv_string){0};
+yv_string_drop(&(t_65016));
+yv_vec t_65017 = yv_vec_with_cap((int64_t)sizeof(yv_string), 0, 21871, 31);
+yv_vec v_230323 = t_65017;
 t_65017 = (yv_vec){0};
 sh_vec_drop_element_1(&(t_65017));
-int64_t t_65018 = INT64_C(0);
-int64_t v_230338 = t_65018;
+yv_vec t_65018 = yv_vec_with_cap((int64_t)sizeof(yv_string), 0, 21872, 34);
+yv_vec v_230334 = t_65018;
+t_65018 = (yv_vec){0};
+sh_vec_drop_element_1(&(t_65018));
 int64_t t_65019 = INT64_C(0);
-int64_t v_230343 = t_65019;
+int64_t v_230345 = t_65019;
 int64_t t_65020 = INT64_C(0);
-int64_t v_230348 = t_65020;
-yv_string t_65021 = (yv_string){0};
-yv_string v_230353 = t_65021;
-t_65021 = (yv_string){0};
-yv_string_drop(&(t_65021));
+int64_t v_230350 = t_65020;
+int64_t t_65021 = INT64_C(0);
+int64_t v_230355 = t_65021;
+yv_string t_65022 = (yv_string){0};
+yv_string v_230360 = t_65022;
+t_65022 = (yv_string){0};
+yv_string_drop(&(t_65022));
 {
-int64_t t_65022 = INT64_C(1);
-int64_t t_65023 = INT64_C(3);
-for (int64_t v_230360 = t_65022; v_230360 < t_65023; v_230360++) {
+int64_t t_65023 = INT64_C(1);
+int64_t t_65024 = INT64_C(3);
+for (int64_t v_230367 = t_65023; v_230367 < t_65024; v_230367++) {
 {
-int64_t t_65024 = v_230360;
-int64_t t_65025 = INT64_C(1);
-bool t_65026 = (t_65024 > t_65025);
-if (t_65026)
+int64_t t_65025 = v_230367;
+int64_t t_65026 = INT64_C(1);
+bool t_65027 = (t_65025 > t_65026);
+if (t_65027)
 {
-yv_str t_65027 = (yv_str){",", 1};
-yv_string_push(&(v_230307), t_65027, 21877, 32);
+yv_str t_65028 = (yv_str){",", 1};
+yv_string_push(&(v_230314), t_65028, 21878, 32);
 }
-yv_str t_65028 = v_230267;
-yv_str t_65029 = (yv_str){"repro-", 6};
-int64_t t_65030 = v_230360;
-yv_string t_65031 = sh_fn_29(t_65030);
-yv_string t_65032 = sh_fn_31(t_65029, yv_string_view(&(t_65031)));
-yv_string t_65033 = sh_fn_494(t_65028, yv_string_view(&(t_65032)));
-yv_string v_230380 = t_65033;
-t_65033 = (yv_string){0};
+yv_str t_65029 = v_230274;
+yv_str t_65030 = (yv_str){"repro-", 6};
+int64_t t_65031 = v_230367;
+yv_string t_65032 = sh_fn_29(t_65031);
+yv_string t_65033 = sh_fn_31(t_65030, yv_string_view(&(t_65032)));
+yv_string t_65034 = sh_fn_494(t_65029, yv_string_view(&(t_65033)));
+yv_string v_230387 = t_65034;
+t_65034 = (yv_string){0};
+yv_string_drop(&(t_65034));
 yv_string_drop(&(t_65033));
 yv_string_drop(&(t_65032));
-yv_string_drop(&(t_65031));
-yv_str t_65034 = (yv_str){"main.c", 6};
-yv_string t_65035 = sh_fn_494(yv_string_view(&(v_230380)), t_65034);
-yv_string v_230404 = t_65035;
-t_65035 = (yv_string){0};
-yv_string_drop(&(t_65035));
-yv_str t_65036 = (yv_str){"cache", 5};
-yv_string t_65037 = sh_fn_494(yv_string_view(&(v_230380)), t_65036);
-yv_string v_230416 = t_65037;
-t_65037 = (yv_string){0};
-yv_string_drop(&(t_65037));
-yv_str t_65038 = (yv_str){"failed", 6};
-yv_str t_65039 = (yv_str){"cannot prepare independent build directory", 42};
-sh_type_89 t_65040 = sh_fn_838(t_65038, t_65039);
-sh_type_89 v_230428 = t_65040;
-t_65040 = (sh_type_89){0};
-sh_drop_89(&(t_65040));
-yv_str t_65041 = v_230267;
-bool t_65042 = sh_fn_865(v_230263, t_65041, yv_string_view(&(v_230380)));
-if (t_65042)
+yv_str t_65035 = (yv_str){"main.c", 6};
+yv_string t_65036 = sh_fn_494(yv_string_view(&(v_230387)), t_65035);
+yv_string v_230411 = t_65036;
+t_65036 = (yv_string){0};
+yv_string_drop(&(t_65036));
+yv_str t_65037 = (yv_str){"cache", 5};
+yv_string t_65038 = sh_fn_494(yv_string_view(&(v_230387)), t_65037);
+yv_string v_230423 = t_65038;
+t_65038 = (yv_string){0};
+yv_string_drop(&(t_65038));
+yv_str t_65039 = (yv_str){"failed", 6};
+yv_str t_65040 = (yv_str){"cannot prepare independent build directory", 42};
+sh_type_89 t_65041 = sh_fn_838(t_65039, t_65040);
+sh_type_89 v_230435 = t_65041;
+t_65041 = (sh_type_89){0};
+sh_drop_89(&(t_65041));
+yv_str t_65042 = v_230274;
+bool t_65043 = sh_fn_865(v_230270, t_65042, yv_string_view(&(v_230387)));
+if (t_65043)
 {
-yv_vec t_65043 = yv_vec_with_cap((int64_t)sizeof(yv_string), 4, 21883, 24);
-yv_str t_65044 = (yv_str){"check", 5};
-yv_string t_65045 = yv_string_from(t_65044, 21883, 33);
-*(yv_string *)yv_vec_push_slot(&t_65043, (int64_t)sizeof(yv_string), 21883, 24) = t_65045;
-t_65045 = (yv_string){0};
-yv_string t_65046 = yv_string_from(yv_string_view(&((v_230263).f_1)), 21883, 59);
-*(yv_string *)yv_vec_push_slot(&t_65043, (int64_t)sizeof(yv_string), 21883, 24) = t_65046;
+yv_vec t_65044 = yv_vec_with_cap((int64_t)sizeof(yv_string), 4, 21884, 24);
+yv_str t_65045 = (yv_str){"check", 5};
+yv_string t_65046 = yv_string_from(t_65045, 21884, 33);
+*(yv_string *)yv_vec_push_slot(&t_65044, (int64_t)sizeof(yv_string), 21884, 24) = t_65046;
 t_65046 = (yv_string){0};
-yv_str t_65047 = (yv_str){"--emit-c", 8};
-yv_string t_65048 = yv_string_from(t_65047, 21883, 79);
-*(yv_string *)yv_vec_push_slot(&t_65043, (int64_t)sizeof(yv_string), 21883, 24) = t_65048;
-t_65048 = (yv_string){0};
-yv_string t_65049 = yv_string_from(yv_string_view(&(v_230404)), 21883, 97);
-*(yv_string *)yv_vec_push_slot(&t_65043, (int64_t)sizeof(yv_string), 21883, 24) = t_65049;
+yv_string t_65047 = yv_string_from(yv_string_view(&((v_230270).f_1)), 21884, 59);
+*(yv_string *)yv_vec_push_slot(&t_65044, (int64_t)sizeof(yv_string), 21884, 24) = t_65047;
+t_65047 = (yv_string){0};
+yv_str t_65048 = (yv_str){"--emit-c", 8};
+yv_string t_65049 = yv_string_from(t_65048, 21884, 79);
+*(yv_string *)yv_vec_push_slot(&t_65044, (int64_t)sizeof(yv_string), 21884, 24) = t_65049;
 t_65049 = (yv_string){0};
-yv_vec v_230450 = t_65043;
-t_65043 = (yv_vec){0};
+yv_string t_65050 = yv_string_from(yv_string_view(&(v_230411)), 21884, 97);
+*(yv_string *)yv_vec_push_slot(&t_65044, (int64_t)sizeof(yv_string), 21884, 24) = t_65050;
+t_65050 = (yv_string){0};
+yv_vec v_230457 = t_65044;
+t_65044 = (yv_vec){0};
+yv_string_drop(&(t_65050));
 yv_string_drop(&(t_65049));
-yv_string_drop(&(t_65048));
+yv_string_drop(&(t_65047));
 yv_string_drop(&(t_65046));
-yv_string_drop(&(t_65045));
-sh_vec_drop_element_1(&(t_65043));
-int64_t t_65050 = INT64_C(1);
-v_230338 = yv_add_i64(v_230338, t_65050, 21884, 27);
-yv_str t_65051 = v_230271;
-yv_vec t_65052 = sh_fn_847();
-yv_str t_65053 = (yv_str){"", 0};
-yv_str t_65054 = (yv_str){"frontend", 8};
-yv_string t_65055 = sh_fn_494(yv_string_view(&(v_230380)), t_65054);
-int64_t t_65056 = v_230287;
-sh_type_89 t_65057 = sh_fn_853(t_65051, v_230450, t_65052, t_65053, yv_string_view(&(t_65055)), t_65056);
-sh_drop_89(&(v_230428));
-v_230428 = t_65057;
-t_65057 = (sh_type_89){0};
-sh_drop_89(&(t_65057));
-yv_string_drop(&(t_65055));
-sh_vec_drop_element_1(&(t_65052));
-sh_vec_drop_element_1(&(v_230450));
+sh_vec_drop_element_1(&(t_65044));
+int64_t t_65051 = INT64_C(1);
+v_230345 = yv_add_i64(v_230345, t_65051, 21885, 27);
+yv_str t_65052 = v_230278;
+yv_vec t_65053 = sh_fn_847();
+yv_str t_65054 = (yv_str){"", 0};
+yv_str t_65055 = (yv_str){"frontend", 8};
+yv_string t_65056 = sh_fn_494(yv_string_view(&(v_230387)), t_65055);
+int64_t t_65057 = v_230294;
+sh_type_89 t_65058 = sh_fn_853(t_65052, v_230457, t_65053, t_65054, yv_string_view(&(t_65056)), t_65057);
+sh_drop_89(&(v_230435));
+v_230435 = t_65058;
+t_65058 = (sh_type_89){0};
+sh_drop_89(&(t_65058));
+yv_string_drop(&(t_65056));
+sh_vec_drop_element_1(&(t_65053));
+sh_vec_drop_element_1(&(v_230457));
 }
-yv_str t_65058 = (yv_str){"passed", 6};
-bool t_65059 = (yv_str_cmp(yv_string_view(&((v_230428).f_0)), t_65058) == 0);
-if (t_65059)
+yv_str t_65059 = (yv_str){"passed", 6};
+bool t_65060 = (yv_str_cmp(yv_string_view(&((v_230435).f_0)), t_65059) == 0);
+if (t_65060)
 {
-yv_string t_65060 = sh_fn_845(yv_string_view(&(v_230404)));
-yv_string v_230524 = t_65060;
-t_65060 = (yv_string){0};
-yv_string_drop(&(t_65060));
-int64_t t_65061 = (yv_string_view(&(v_230524))).len;
-int64_t t_65062 = INT64_C(0);
-bool t_65063 = (t_65061 == t_65062);
-if (t_65063)
+yv_string t_65061 = sh_fn_845(yv_string_view(&(v_230411)));
+yv_string v_230531 = t_65061;
+t_65061 = (yv_string){0};
+yv_string_drop(&(t_65061));
+int64_t t_65062 = (yv_string_view(&(v_230531))).len;
+int64_t t_65063 = INT64_C(0);
+bool t_65064 = (t_65062 == t_65063);
+if (t_65064)
 {
-yv_str t_65064 = (yv_str){"failed", 6};
-yv_string t_65065 = yv_string_from(t_65064, 21890, 41);
-yv_string_drop(&((v_230428).f_0));
-(v_230428).f_0 = t_65065;
-t_65065 = (yv_string){0};
-yv_string_drop(&(t_65065));
-yv_str t_65066 = (yv_str){"frontend succeeded without generating C", 39};
-yv_string t_65067 = yv_string_from(t_65066, 21891, 74);
-yv_string_drop(&((v_230428).f_1));
-(v_230428).f_1 = t_65067;
-t_65067 = (yv_string){0};
-yv_string_drop(&(t_65067));
+yv_str t_65065 = (yv_str){"failed", 6};
+yv_string t_65066 = yv_string_from(t_65065, 21891, 41);
+yv_string_drop(&((v_230435).f_0));
+(v_230435).f_0 = t_65066;
+t_65066 = (yv_string){0};
+yv_string_drop(&(t_65066));
+yv_str t_65067 = (yv_str){"frontend succeeded without generating C", 39};
+yv_string t_65068 = yv_string_from(t_65067, 21892, 74);
+yv_string_drop(&((v_230435).f_1));
+(v_230435).f_1 = t_65068;
+t_65068 = (yv_string){0};
+yv_string_drop(&(t_65068));
 }
 else
 {
-yv_str t_65068 = (yv_str){"artifact", 8};
-sh_fn_841(&((v_230428).f_2), t_65068, yv_string_view(&(v_230524)));
-yv_str t_65069 = (yv_str){"artifact_path", 13};
-sh_fn_841(&((v_230428).f_2), t_65069, yv_string_view(&(v_230404)));
-yv_string t_65070 = v_230524;
-v_230524 = (yv_string){0};
-*(yv_string *)yv_vec_push_slot(&(v_230327), (int64_t)sizeof(yv_string), 21895, 27) = t_65070;
-t_65070 = (yv_string){0};
-yv_string_drop(&(t_65070));
-}
-yv_string_drop(&(v_230524));
-}
-yv_string t_65071 = yv_string_from(yv_string_view(&((v_230428).f_0)), 21898, 35);
-yv_string v_230605 = t_65071;
+yv_str t_65069 = (yv_str){"artifact", 8};
+sh_fn_841(&((v_230435).f_2), t_65069, yv_string_view(&(v_230531)));
+yv_str t_65070 = (yv_str){"artifact_path", 13};
+sh_fn_841(&((v_230435).f_2), t_65070, yv_string_view(&(v_230411)));
+yv_string t_65071 = v_230531;
+v_230531 = (yv_string){0};
+*(yv_string *)yv_vec_push_slot(&(v_230334), (int64_t)sizeof(yv_string), 21896, 27) = t_65071;
 t_65071 = (yv_string){0};
 yv_string_drop(&(t_65071));
-yv_str t_65072 = (yv_str){"null", 4};
-yv_string t_65073 = yv_string_from(t_65072, 21899, 30);
-yv_string v_230616 = t_65073;
-t_65073 = (yv_string){0};
-yv_string_drop(&(t_65073));
-yv_str t_65074 = (yv_str){"passed", 6};
-bool t_65075 = (yv_str_cmp(yv_string_view(&((v_230428).f_0)), t_65074) == 0);
-if (t_65075)
-{
-yv_str t_65076 = (yv_str){"program", 7};
-yv_str v_230632 = t_65076;
-yv_str t_65077 = v_230279;
-yv_str t_65078 = (yv_str){"-windows-gnu", 12};
-bool t_65079 = yv_str_ends(t_65077, t_65078);
-if (t_65079)
-{
-yv_str t_65080 = (yv_str){"program.exe", 11};
-v_230632 = t_65080;
 }
-yv_str t_65081 = v_230632;
-yv_string t_65082 = sh_fn_494(yv_string_view(&(v_230380)), t_65081);
-yv_string v_230650 = t_65082;
-t_65082 = (yv_string){0};
-yv_string_drop(&(t_65082));
-int64_t t_65083 = INT64_C(1);
-v_230343 = yv_add_i64(v_230343, t_65083, 21904, 26);
-yv_str t_65084 = v_230275;
-yv_str t_65085 = v_230279;
-yv_str t_65086 = (yv_str){"", 0};
-yv_str t_65087 = (yv_str){"backend", 7};
-yv_string t_65088 = sh_fn_494(yv_string_view(&(v_230380)), t_65087);
-int64_t t_65089 = v_230287;
-sh_type_89 t_65090 = sh_fn_855(t_65084, yv_string_view(&(v_230404)), yv_string_view(&(v_230380)), yv_string_view(&(v_230650)), t_65085, t_65086, yv_string_view(&(v_230416)), yv_string_view(&(t_65088)), t_65089);
-sh_type_89 v_230666 = t_65090;
-t_65090 = (sh_type_89){0};
-sh_drop_89(&(t_65090));
-yv_string_drop(&(t_65088));
-bool t_65091 = (v_230666).f_5;
-if (t_65091)
-{
-int64_t t_65092 = INT64_C(1);
-v_230348 = yv_add_i64(v_230348, t_65092, 21907, 44);
+yv_string_drop(&(v_230531));
 }
-yv_string t_65093 = yv_string_from(yv_string_view(&((v_230666).f_0)), 21908, 35);
-yv_string_drop(&(v_230605));
-v_230605 = t_65093;
-t_65093 = (yv_string){0};
-yv_string_drop(&(t_65093));
-yv_string t_65094 = sh_fn_842(v_230666);
-yv_string_drop(&(v_230616));
-v_230616 = t_65094;
+yv_string t_65072 = yv_string_from(yv_string_view(&((v_230435).f_0)), 21899, 35);
+yv_string v_230612 = t_65072;
+t_65072 = (yv_string){0};
+yv_string_drop(&(t_65072));
+yv_str t_65073 = (yv_str){"null", 4};
+yv_string t_65074 = yv_string_from(t_65073, 21900, 30);
+yv_string v_230623 = t_65074;
+t_65074 = (yv_string){0};
+yv_string_drop(&(t_65074));
+yv_str t_65075 = (yv_str){"passed", 6};
+bool t_65076 = (yv_str_cmp(yv_string_view(&((v_230435).f_0)), t_65075) == 0);
+if (t_65076)
+{
+yv_str t_65077 = (yv_str){"program", 7};
+yv_str v_230639 = t_65077;
+yv_str t_65078 = v_230286;
+yv_str t_65079 = (yv_str){"-windows-gnu", 12};
+bool t_65080 = yv_str_ends(t_65078, t_65079);
+if (t_65080)
+{
+yv_str t_65081 = (yv_str){"program.exe", 11};
+v_230639 = t_65081;
+}
+yv_str t_65082 = v_230639;
+yv_string t_65083 = sh_fn_494(yv_string_view(&(v_230387)), t_65082);
+yv_string v_230657 = t_65083;
+t_65083 = (yv_string){0};
+yv_string_drop(&(t_65083));
+int64_t t_65084 = INT64_C(1);
+v_230350 = yv_add_i64(v_230350, t_65084, 21905, 26);
+yv_str t_65085 = v_230282;
+yv_str t_65086 = v_230286;
+yv_str t_65087 = (yv_str){"", 0};
+yv_str t_65088 = (yv_str){"backend", 7};
+yv_string t_65089 = sh_fn_494(yv_string_view(&(v_230387)), t_65088);
+int64_t t_65090 = v_230294;
+sh_type_89 t_65091 = sh_fn_855(t_65085, yv_string_view(&(v_230411)), yv_string_view(&(v_230387)), yv_string_view(&(v_230657)), t_65086, t_65087, yv_string_view(&(v_230423)), yv_string_view(&(t_65089)), t_65090);
+sh_type_89 v_230673 = t_65091;
+t_65091 = (sh_type_89){0};
+sh_drop_89(&(t_65091));
+yv_string_drop(&(t_65089));
+bool t_65092 = (v_230673).f_5;
+if (t_65092)
+{
+int64_t t_65093 = INT64_C(1);
+v_230355 = yv_add_i64(v_230355, t_65093, 21908, 44);
+}
+yv_string t_65094 = yv_string_from(yv_string_view(&((v_230673).f_0)), 21909, 35);
+yv_string_drop(&(v_230612));
+v_230612 = t_65094;
 t_65094 = (yv_string){0};
 yv_string_drop(&(t_65094));
-yv_str t_65095 = (yv_str){"passed", 6};
-bool t_65096 = (yv_str_cmp(yv_string_view(&((v_230666).f_0)), t_65095) == 0);
-if (t_65096)
+yv_string t_65095 = sh_fn_842(v_230673);
+yv_string_drop(&(v_230623));
+v_230623 = t_65095;
+t_65095 = (yv_string){0};
+yv_string_drop(&(t_65095));
+yv_str t_65096 = (yv_str){"passed", 6};
+bool t_65097 = (yv_str_cmp(yv_string_view(&((v_230673).f_0)), t_65096) == 0);
+if (t_65097)
 {
-yv_string t_65097 = sh_fn_845(yv_string_view(&(v_230650)));
-*(yv_string *)yv_vec_push_slot(&(v_230316), (int64_t)sizeof(yv_string), 21911, 24) = t_65097;
-t_65097 = (yv_string){0};
-yv_string_drop(&(t_65097));
-yv_string t_65098 = v_230650;
-v_230650 = (yv_string){0};
-yv_string_drop(&(v_230353));
-v_230353 = t_65098;
+yv_string t_65098 = sh_fn_845(yv_string_view(&(v_230657)));
+*(yv_string *)yv_vec_push_slot(&(v_230323), (int64_t)sizeof(yv_string), 21912, 24) = t_65098;
 t_65098 = (yv_string){0};
 yv_string_drop(&(t_65098));
+yv_string t_65099 = v_230657;
+v_230657 = (yv_string){0};
+yv_string_drop(&(v_230360));
+v_230360 = t_65099;
+t_65099 = (yv_string){0};
+yv_string_drop(&(t_65099));
 }
-sh_drop_89(&(v_230666));
-yv_string_drop(&(v_230650));
+sh_drop_89(&(v_230673));
+yv_string_drop(&(v_230657));
 }
-yv_str t_65099 = (yv_str){"{\"status\":", 10};
-yv_string_push(&(v_230307), t_65099, 21915, 16);
-yv_string t_65100 = sh_fn_38(yv_string_view(&(v_230605)));
-yv_string_push(&(v_230307), yv_string_view(&(t_65100)), 21916, 16);
-yv_string_drop(&(t_65100));
-yv_str t_65101 = (yv_str){"frontend", 8};
-yv_string t_65102 = sh_fn_842(v_230428);
-sh_fn_840(&(v_230307), t_65101, yv_string_view(&(t_65102)));
-yv_string_drop(&(t_65102));
-yv_str t_65103 = (yv_str){"backend", 7};
-sh_fn_840(&(v_230307), t_65103, yv_string_view(&(v_230616)));
-yv_str t_65104 = (yv_str){"}", 1};
-yv_string_push(&(v_230307), t_65104, 21919, 16);
-yv_str t_65105 = (yv_str){"passed", 6};
-bool t_65106 = (yv_str_cmp(yv_string_view(&(v_230605)), t_65105) != 0);
-bool t_65107 = t_65106;
-if (t_65107) {
-yv_str t_65108 = (yv_str){"timeout", 7};
-bool t_65109 = (yv_str_cmp(yv_string_view(&((v_230295).f_0)), t_65108) != 0);
-t_65107 = t_65109;
+yv_str t_65100 = (yv_str){"{\"status\":", 10};
+yv_string_push(&(v_230314), t_65100, 21916, 16);
+yv_string t_65101 = sh_fn_38(yv_string_view(&(v_230612)));
+yv_string_push(&(v_230314), yv_string_view(&(t_65101)), 21917, 16);
+yv_string_drop(&(t_65101));
+yv_str t_65102 = (yv_str){"frontend", 8};
+yv_string t_65103 = sh_fn_842(v_230435);
+sh_fn_840(&(v_230314), t_65102, yv_string_view(&(t_65103)));
+yv_string_drop(&(t_65103));
+yv_str t_65104 = (yv_str){"backend", 7};
+sh_fn_840(&(v_230314), t_65104, yv_string_view(&(v_230623)));
+yv_str t_65105 = (yv_str){"}", 1};
+yv_string_push(&(v_230314), t_65105, 21920, 16);
+yv_str t_65106 = (yv_str){"passed", 6};
+bool t_65107 = (yv_str_cmp(yv_string_view(&(v_230612)), t_65106) != 0);
+bool t_65108 = t_65107;
+if (t_65108) {
+yv_str t_65109 = (yv_str){"timeout", 7};
+bool t_65110 = (yv_str_cmp(yv_string_view(&((v_230302).f_0)), t_65109) != 0);
+t_65108 = t_65110;
 }
-if (t_65107)
+if (t_65108)
 {
-yv_string t_65110 = v_230605;
-v_230605 = (yv_string){0};
-yv_string_drop(&((v_230295).f_0));
-(v_230295).f_0 = t_65110;
-t_65110 = (yv_string){0};
-yv_string_drop(&(t_65110));
+yv_string t_65111 = v_230612;
+v_230612 = (yv_string){0};
+yv_string_drop(&((v_230302).f_0));
+(v_230302).f_0 = t_65111;
+t_65111 = (yv_string){0};
+yv_string_drop(&(t_65111));
 }
-yv_string_drop(&(v_230616));
-yv_string_drop(&(v_230605));
-sh_drop_89(&(v_230428));
-yv_string_drop(&(v_230416));
-yv_string_drop(&(v_230404));
-yv_string_drop(&(v_230380));
+yv_string_drop(&(v_230623));
+yv_string_drop(&(v_230612));
+sh_drop_89(&(v_230435));
+yv_string_drop(&(v_230423));
+yv_string_drop(&(v_230411));
+yv_string_drop(&(v_230387));
 }
 }
 }
-yv_str t_65111 = (yv_str){"]", 1};
-yv_string_push(&(v_230307), t_65111, 21922, 12);
-yv_str t_65112 = (yv_str){"passed", 6};
-bool t_65113 = (yv_str_cmp(yv_string_view(&((v_230295).f_0)), t_65112) != 0);
-if (t_65113)
+yv_str t_65112 = (yv_str){"]", 1};
+yv_string_push(&(v_230314), t_65112, 21923, 12);
+yv_str t_65113 = (yv_str){"passed", 6};
+bool t_65114 = (yv_str_cmp(yv_string_view(&((v_230302).f_0)), t_65113) != 0);
+if (t_65114)
 {
-yv_str t_65114 = (yv_str){"an independent source-to-binary build failed or timed out", 57};
-yv_string t_65115 = yv_string_from(t_65114, 21923, 112);
-yv_string_drop(&((v_230295).f_1));
-(v_230295).f_1 = t_65115;
-t_65115 = (yv_string){0};
-yv_string_drop(&(t_65115));
+yv_str t_65115 = (yv_str){"an independent source-to-binary build failed or timed out", 57};
+yv_string t_65116 = yv_string_from(t_65115, 21924, 112);
+yv_string_drop(&((v_230302).f_1));
+(v_230302).f_1 = t_65116;
+t_65116 = (yv_string){0};
+yv_string_drop(&(t_65116));
 }
-yv_str t_65116 = (yv_str){"passed", 6};
-bool t_65117 = (yv_str_cmp(yv_string_view(&((v_230295).f_0)), t_65116) == 0);
-bool t_65118 = t_65117;
-if (t_65118) {
-int64_t t_65119 = (v_230316).len;
-int64_t t_65120 = INT64_C(2);
-bool t_65121 = (t_65119 != t_65120);
-bool t_65122 = t_65121;
-if (!t_65122) {
-int64_t t_65123 = INT64_C(0);
-sh_ref_1 t_65124 = (const yv_string *)yv_vec_at(&(v_230316), (int64_t)sizeof(yv_string), t_65123, 21924, 59);
-int64_t t_65125 = INT64_C(1);
-sh_ref_1 t_65126 = (const yv_string *)yv_vec_at(&(v_230316), (int64_t)sizeof(yv_string), t_65125, 21924, 72);
-bool t_65127 = (yv_str_cmp(yv_string_view(&((*(t_65124)))), yv_string_view(&((*(t_65126))))) != 0);
-t_65122 = t_65127;
+yv_str t_65117 = (yv_str){"passed", 6};
+bool t_65118 = (yv_str_cmp(yv_string_view(&((v_230302).f_0)), t_65117) == 0);
+bool t_65119 = t_65118;
+if (t_65119) {
+int64_t t_65120 = (v_230323).len;
+int64_t t_65121 = INT64_C(2);
+bool t_65122 = (t_65120 != t_65121);
+bool t_65123 = t_65122;
+if (!t_65123) {
+int64_t t_65124 = INT64_C(0);
+sh_ref_1 t_65125 = (const yv_string *)yv_vec_at(&(v_230323), (int64_t)sizeof(yv_string), t_65124, 21925, 59);
+int64_t t_65126 = INT64_C(1);
+sh_ref_1 t_65127 = (const yv_string *)yv_vec_at(&(v_230323), (int64_t)sizeof(yv_string), t_65126, 21925, 72);
+bool t_65128 = (yv_str_cmp(yv_string_view(&((*(t_65125)))), yv_string_view(&((*(t_65127))))) != 0);
+t_65123 = t_65128;
 }
-t_65118 = t_65122;
+t_65119 = t_65123;
 }
-if (t_65118)
+if (t_65119)
 {
-yv_str t_65128 = (yv_str){"failed", 6};
-yv_string t_65129 = yv_string_from(t_65128, 21925, 34);
-yv_string_drop(&((v_230295).f_0));
-(v_230295).f_0 = t_65129;
-t_65129 = (yv_string){0};
-yv_string_drop(&(t_65129));
-yv_str t_65130 = (yv_str){"independent source-to-binary builds produced different artifact hashes", 70};
-yv_string t_65131 = yv_string_from(t_65130, 21926, 98);
-yv_string_drop(&((v_230295).f_1));
-(v_230295).f_1 = t_65131;
-t_65131 = (yv_string){0};
-yv_string_drop(&(t_65131));
+yv_str t_65129 = (yv_str){"failed", 6};
+yv_string t_65130 = yv_string_from(t_65129, 21926, 34);
+yv_string_drop(&((v_230302).f_0));
+(v_230302).f_0 = t_65130;
+t_65130 = (yv_string){0};
+yv_string_drop(&(t_65130));
+yv_str t_65131 = (yv_str){"independent source-to-binary builds produced different artifact hashes", 70};
+yv_string t_65132 = yv_string_from(t_65131, 21927, 98);
+yv_string_drop(&((v_230302).f_1));
+(v_230302).f_1 = t_65132;
+t_65132 = (yv_string){0};
+yv_string_drop(&(t_65132));
 }
-int64_t t_65132 = ((v_230263).f_0).len;
-int64_t t_65133 = INT64_C(1);
-bool t_65134 = (t_65132 > t_65133);
-if (t_65134)
+int64_t t_65133 = ((v_230270).f_0).len;
+int64_t t_65134 = INT64_C(1);
+bool t_65135 = (t_65133 > t_65134);
+if (t_65135)
 {
-yv_str t_65135 = (yv_str){"scope", 5};
-yv_str t_65136 = (yv_str){"project_to_binary", 17};
-sh_fn_841(&((v_230295).f_2), t_65135, t_65136);
-yv_str t_65137 = (yv_str){"project_sha256", 14};
-sh_fn_841(&((v_230295).f_2), t_65137, yv_string_view(&((v_230263).f_3)));
-yv_str t_65138 = (yv_str){"source_files", 12};
-sh_fn_840(&((v_230295).f_2), t_65138, yv_string_view(&((v_230263).f_2)));
+yv_str t_65136 = (yv_str){"scope", 5};
+yv_str t_65137 = (yv_str){"project_to_binary", 17};
+sh_fn_841(&((v_230302).f_2), t_65136, t_65137);
+yv_str t_65138 = (yv_str){"project_sha256", 14};
+sh_fn_841(&((v_230302).f_2), t_65138, yv_string_view(&((v_230270).f_3)));
+yv_str t_65139 = (yv_str){"source_files", 12};
+sh_fn_840(&((v_230302).f_2), t_65139, yv_string_view(&((v_230270).f_2)));
 }
 else
 {
-yv_str t_65139 = (yv_str){"scope", 5};
-yv_str t_65140 = (yv_str){"source_to_binary", 16};
-sh_fn_841(&((v_230295).f_2), t_65139, t_65140);
+yv_str t_65140 = (yv_str){"scope", 5};
+yv_str t_65141 = (yv_str){"source_to_binary", 16};
+sh_fn_841(&((v_230302).f_2), t_65140, t_65141);
 }
-yv_str t_65141 = (yv_str){"source_path", 11};
-sh_fn_841(&((v_230295).f_2), t_65141, yv_string_view(&((v_230263).f_1)));
-yv_str t_65142 = (yv_str){"source_sha256", 13};
-yv_str t_65143 = v_230283;
-sh_fn_841(&((v_230295).f_2), t_65142, t_65143);
-yv_str t_65144 = (yv_str){"ran_on", 6};
-yv_string t_65145 = sh_fn_846();
-sh_fn_841(&((v_230295).f_2), t_65144, yv_string_view(&(t_65145)));
-yv_string_drop(&(t_65145));
-yv_str t_65146 = (yv_str){"builds", 6};
-sh_fn_840(&((v_230295).f_2), t_65146, yv_string_view(&(v_230307)));
-yv_str t_65147 = (yv_str){"builds_attempted", 16};
-yv_str t_65148 = (yv_str){"2", 1};
-sh_fn_840(&((v_230295).f_2), t_65147, t_65148);
-yv_str t_65149 = (yv_str){"frontend_processes_attempted", 28};
-int64_t t_65150 = v_230338;
-yv_string t_65151 = sh_fn_29(t_65150);
-sh_fn_840(&((v_230295).f_2), t_65149, yv_string_view(&(t_65151)));
-yv_string_drop(&(t_65151));
-yv_str t_65152 = (yv_str){"backend_builds_attempted", 24};
-int64_t t_65153 = v_230343;
-yv_string t_65154 = sh_fn_29(t_65153);
-sh_fn_840(&((v_230295).f_2), t_65152, yv_string_view(&(t_65154)));
-yv_string_drop(&(t_65154));
-yv_str t_65155 = (yv_str){"cache_bypassed", 14};
-int64_t t_65156 = v_230348;
-int64_t t_65157 = INT64_C(2);
-bool t_65158 = (t_65156 == t_65157);
-yv_str t_65159 = sh_fn_839(t_65158);
-sh_fn_840(&((v_230295).f_2), t_65155, t_65159);
-yv_str t_65160 = (yv_str){"hashes", 6};
-yv_string t_65161 = sh_fn_843(v_230316);
-sh_fn_840(&((v_230295).f_2), t_65160, yv_string_view(&(t_65161)));
-yv_string_drop(&(t_65161));
-yv_str t_65162 = (yv_str){"generated_c_hashes", 18};
-yv_string t_65163 = sh_fn_843(v_230327);
-sh_fn_840(&((v_230295).f_2), t_65162, yv_string_view(&(t_65163)));
-yv_string_drop(&(t_65163));
-yv_str t_65164 = (yv_str){"generated_c_identical", 21};
-int64_t t_65165 = (v_230327).len;
-int64_t t_65166 = INT64_C(2);
-bool t_65167 = (t_65165 == t_65166);
-bool t_65168 = t_65167;
-if (t_65168) {
-int64_t t_65169 = INT64_C(0);
-sh_ref_1 t_65170 = (const yv_string *)yv_vec_at(&(v_230327), (int64_t)sizeof(yv_string), t_65169, 21943, 105);
-int64_t t_65171 = INT64_C(1);
-sh_ref_1 t_65172 = (const yv_string *)yv_vec_at(&(v_230327), (int64_t)sizeof(yv_string), t_65171, 21943, 121);
-bool t_65173 = (yv_str_cmp(yv_string_view(&((*(t_65170)))), yv_string_view(&((*(t_65172))))) == 0);
-t_65168 = t_65173;
+yv_str t_65142 = (yv_str){"source_path", 11};
+sh_fn_841(&((v_230302).f_2), t_65142, yv_string_view(&((v_230270).f_1)));
+yv_str t_65143 = (yv_str){"source_sha256", 13};
+yv_str t_65144 = v_230290;
+sh_fn_841(&((v_230302).f_2), t_65143, t_65144);
+yv_str t_65145 = (yv_str){"ran_on", 6};
+yv_string t_65146 = sh_fn_846();
+sh_fn_841(&((v_230302).f_2), t_65145, yv_string_view(&(t_65146)));
+yv_string_drop(&(t_65146));
+yv_str t_65147 = (yv_str){"builds", 6};
+sh_fn_840(&((v_230302).f_2), t_65147, yv_string_view(&(v_230314)));
+yv_str t_65148 = (yv_str){"builds_attempted", 16};
+yv_str t_65149 = (yv_str){"2", 1};
+sh_fn_840(&((v_230302).f_2), t_65148, t_65149);
+yv_str t_65150 = (yv_str){"frontend_processes_attempted", 28};
+int64_t t_65151 = v_230345;
+yv_string t_65152 = sh_fn_29(t_65151);
+sh_fn_840(&((v_230302).f_2), t_65150, yv_string_view(&(t_65152)));
+yv_string_drop(&(t_65152));
+yv_str t_65153 = (yv_str){"backend_builds_attempted", 24};
+int64_t t_65154 = v_230350;
+yv_string t_65155 = sh_fn_29(t_65154);
+sh_fn_840(&((v_230302).f_2), t_65153, yv_string_view(&(t_65155)));
+yv_string_drop(&(t_65155));
+yv_str t_65156 = (yv_str){"cache_bypassed", 14};
+int64_t t_65157 = v_230355;
+int64_t t_65158 = INT64_C(2);
+bool t_65159 = (t_65157 == t_65158);
+yv_str t_65160 = sh_fn_839(t_65159);
+sh_fn_840(&((v_230302).f_2), t_65156, t_65160);
+yv_str t_65161 = (yv_str){"hashes", 6};
+yv_string t_65162 = sh_fn_843(v_230323);
+sh_fn_840(&((v_230302).f_2), t_65161, yv_string_view(&(t_65162)));
+yv_string_drop(&(t_65162));
+yv_str t_65163 = (yv_str){"generated_c_hashes", 18};
+yv_string t_65164 = sh_fn_843(v_230334);
+sh_fn_840(&((v_230302).f_2), t_65163, yv_string_view(&(t_65164)));
+yv_string_drop(&(t_65164));
+yv_str t_65165 = (yv_str){"generated_c_identical", 21};
+int64_t t_65166 = (v_230334).len;
+int64_t t_65167 = INT64_C(2);
+bool t_65168 = (t_65166 == t_65167);
+bool t_65169 = t_65168;
+if (t_65169) {
+int64_t t_65170 = INT64_C(0);
+sh_ref_1 t_65171 = (const yv_string *)yv_vec_at(&(v_230334), (int64_t)sizeof(yv_string), t_65170, 21944, 105);
+int64_t t_65172 = INT64_C(1);
+sh_ref_1 t_65173 = (const yv_string *)yv_vec_at(&(v_230334), (int64_t)sizeof(yv_string), t_65172, 21944, 121);
+bool t_65174 = (yv_str_cmp(yv_string_view(&((*(t_65171)))), yv_string_view(&((*(t_65173))))) == 0);
+t_65169 = t_65174;
 }
-yv_str t_65174 = sh_fn_839(t_65168);
-sh_fn_840(&((v_230295).f_2), t_65164, t_65174);
-int64_t t_65175 = (yv_string_view(&(v_230353))).len;
-int64_t t_65176 = INT64_C(0);
-bool t_65177 = (t_65175 > t_65176);
-if (t_65177)
+yv_str t_65175 = sh_fn_839(t_65169);
+sh_fn_840(&((v_230302).f_2), t_65165, t_65175);
+int64_t t_65176 = (yv_string_view(&(v_230360))).len;
+int64_t t_65177 = INT64_C(0);
+bool t_65178 = (t_65176 > t_65177);
+if (t_65178)
 {
-yv_str t_65178 = (yv_str){"artifact", 8};
-int64_t t_65179 = (v_230316).len;
-int64_t t_65180 = INT64_C(1);
-int64_t t_65181 = yv_sub_i64(t_65179, t_65180, 21945, 79);
-sh_ref_1 t_65182 = (const yv_string *)yv_vec_at(&(v_230316), (int64_t)sizeof(yv_string), t_65181, 21945, 59);
-sh_fn_841(&((v_230295).f_2), t_65178, yv_string_view(&((*(t_65182)))));
-yv_str t_65183 = (yv_str){"artifact_path", 13};
-sh_fn_841(&((v_230295).f_2), t_65183, yv_string_view(&(v_230353)));
+yv_str t_65179 = (yv_str){"artifact", 8};
+int64_t t_65180 = (v_230323).len;
+int64_t t_65181 = INT64_C(1);
+int64_t t_65182 = yv_sub_i64(t_65180, t_65181, 21946, 79);
+sh_ref_1 t_65183 = (const yv_string *)yv_vec_at(&(v_230323), (int64_t)sizeof(yv_string), t_65182, 21946, 59);
+sh_fn_841(&((v_230302).f_2), t_65179, yv_string_view(&((*(t_65183)))));
+yv_str t_65184 = (yv_str){"artifact_path", 13};
+sh_fn_841(&((v_230302).f_2), t_65184, yv_string_view(&(v_230360)));
 }
-sh_type_89 t_65184 = v_230295;
-v_230295 = (sh_type_89){0};
-sh_type_89 return_65185 = t_65184;
-t_65184 = (sh_type_89){0};
-sh_drop_89(&(t_65184));
-yv_string_drop(&(v_230353));
-sh_vec_drop_element_1(&(v_230327));
-sh_vec_drop_element_1(&(v_230316));
-yv_string_drop(&(v_230307));
-sh_drop_89(&(v_230295));
-return return_65185;
-sh_drop_89(&(t_65184));
-yv_string_drop(&(v_230353));
-sh_vec_drop_element_1(&(v_230327));
-sh_vec_drop_element_1(&(v_230316));
-yv_string_drop(&(v_230307));
-sh_drop_89(&(v_230295));
+sh_type_89 t_65185 = v_230302;
+v_230302 = (sh_type_89){0};
+sh_type_89 return_65186 = t_65185;
+t_65185 = (sh_type_89){0};
+sh_drop_89(&(t_65185));
+yv_string_drop(&(v_230360));
+sh_vec_drop_element_1(&(v_230334));
+sh_vec_drop_element_1(&(v_230323));
+yv_string_drop(&(v_230314));
+sh_drop_89(&(v_230302));
+return return_65186;
+sh_drop_89(&(t_65185));
+yv_string_drop(&(v_230360));
+sh_vec_drop_element_1(&(v_230334));
+sh_vec_drop_element_1(&(v_230323));
+yv_string_drop(&(v_230314));
+sh_drop_89(&(v_230302));
 }
 }
 static yv_string sh_fn_867(void)
 {
 {
-yv_str t_65186 = yv_os_host();
-yv_str v_231276 = t_65186;
-yv_str t_65187 = v_231276;
-yv_str t_65188 = (yv_str){"-linux", 6};
-bool t_65189 = yv_str_ends(t_65187, t_65188);
-bool t_65190 = t_65189;
-if (!t_65190) {
-yv_str t_65191 = v_231276;
-yv_str t_65192 = (yv_str){"-windows", 8};
-bool t_65193 = yv_str_ends(t_65191, t_65192);
-t_65190 = t_65193;
+yv_str t_65187 = yv_os_host();
+yv_str v_231283 = t_65187;
+yv_str t_65188 = v_231283;
+yv_str t_65189 = (yv_str){"-linux", 6};
+bool t_65190 = yv_str_ends(t_65188, t_65189);
+bool t_65191 = t_65190;
+if (!t_65191) {
+yv_str t_65192 = v_231283;
+yv_str t_65193 = (yv_str){"-windows", 8};
+bool t_65194 = yv_str_ends(t_65192, t_65193);
+t_65191 = t_65194;
 }
-if (t_65190)
+if (t_65191)
 {
-yv_str t_65194 = v_231276;
-yv_str t_65195 = (yv_str){"-gnu", 4};
-yv_string t_65196 = sh_fn_31(t_65194, t_65195);
-yv_string return_65197 = t_65196;
-t_65196 = (yv_string){0};
-yv_string_drop(&(t_65196));
-return return_65197;
-yv_string_drop(&(t_65196));
+yv_str t_65195 = v_231283;
+yv_str t_65196 = (yv_str){"-gnu", 4};
+yv_string t_65197 = sh_fn_31(t_65195, t_65196);
+yv_string return_65198 = t_65197;
+t_65197 = (yv_string){0};
+yv_string_drop(&(t_65197));
+return return_65198;
+yv_string_drop(&(t_65197));
 }
-yv_str t_65198 = v_231276;
-yv_string t_65199 = yv_string_from(t_65198, 21962, 17);
-yv_string return_65200 = t_65199;
-t_65199 = (yv_string){0};
-yv_string_drop(&(t_65199));
-return return_65200;
-yv_string_drop(&(t_65199));
-}
-}
-static yv_string sh_fn_868(yv_str v_231322, yv_str v_231326)
-{
-{
-yv_str t_65201 = v_231322;
-yv_str t_65202 = v_231326;
-yv_string t_65203 = sh_fn_494(t_65201, t_65202);
-yv_string v_231334 = t_65203;
-t_65203 = (yv_string){0};
-yv_string_drop(&(t_65203));
-yv_str t_65204 = yv_os_host();
-yv_str t_65205 = (yv_str){"-windows", 8};
-bool t_65206 = yv_str_ends(t_65204, t_65205);
-if (t_65206)
-{
-yv_str t_65207 = (yv_str){".exe", 4};
-yv_string_push(&(v_231334), t_65207, 21967, 46);
-}
-yv_string t_65208 = v_231334;
-v_231334 = (yv_string){0};
-yv_string return_65209 = t_65208;
-t_65208 = (yv_string){0};
-yv_string_drop(&(t_65208));
-yv_string_drop(&(v_231334));
-return return_65209;
-yv_string_drop(&(t_65208));
-yv_string_drop(&(v_231334));
+yv_str t_65199 = v_231283;
+yv_string t_65200 = yv_string_from(t_65199, 21963, 17);
+yv_string return_65201 = t_65200;
+t_65200 = (yv_string){0};
+yv_string_drop(&(t_65200));
+return return_65201;
+yv_string_drop(&(t_65200));
 }
 }
-static bool sh_fn_869(yv_str v_231373, yv_str v_231377)
+static yv_string sh_fn_868(yv_str v_231329, yv_str v_231333)
 {
 {
-yv_str t_65210 = v_231373;
-yv_str t_65211 = (yv_str){"address", 7};
-bool t_65212 = (yv_str_cmp(t_65210, t_65211) == 0);
-if (t_65212)
+yv_str t_65202 = v_231329;
+yv_str t_65203 = v_231333;
+yv_string t_65204 = sh_fn_494(t_65202, t_65203);
+yv_string v_231341 = t_65204;
+t_65204 = (yv_string){0};
+yv_string_drop(&(t_65204));
+yv_str t_65205 = yv_os_host();
+yv_str t_65206 = (yv_str){"-windows", 8};
+bool t_65207 = yv_str_ends(t_65205, t_65206);
+if (t_65207)
 {
-yv_str t_65213 = v_231377;
-yv_str t_65214 = (yv_str){"AddressSanitizer", 16};
-bool t_65215 = (yv_str_find(t_65213, t_65214) >= 0);
-bool t_65216 = t_65215;
-if (t_65216) {
-yv_str t_65217 = v_231377;
-yv_str t_65218 = (yv_str){"heap-use-after-free", 19};
-bool t_65219 = (yv_str_find(t_65217, t_65218) >= 0);
-t_65216 = t_65219;
+yv_str t_65208 = (yv_str){".exe", 4};
+yv_string_push(&(v_231341), t_65208, 21968, 46);
 }
-bool return_65220 = t_65216;
-return return_65220;
-}
-yv_str t_65221 = v_231373;
-yv_str t_65222 = (yv_str){"undefined", 9};
-bool t_65223 = (yv_str_cmp(t_65221, t_65222) == 0);
-if (t_65223)
-{
-yv_str t_65224 = v_231377;
-yv_str t_65225 = (yv_str){"signed integer overflow", 23};
-bool t_65226 = (yv_str_find(t_65224, t_65225) >= 0);
-bool t_65227 = t_65226;
-if (t_65227) {
-yv_str t_65228 = v_231377;
-yv_str t_65229 = (yv_str){"runtime error:", 14};
-bool t_65230 = (yv_str_find(t_65228, t_65229) >= 0);
-bool t_65231 = t_65230;
-if (!t_65231) {
-yv_str t_65232 = v_231377;
-yv_string t_65233 = yv_str_case(t_65232, false, 21976, 58);
-yv_str t_65234 = (yv_str){"ubsan", 5};
-bool t_65235 = (yv_str_find(yv_string_view(&(t_65233)), t_65234) >= 0);
-t_65231 = t_65235;
-yv_string_drop(&(t_65233));
-}
-t_65227 = t_65231;
-}
-bool return_65236 = t_65227;
-return return_65236;
-}
-yv_str t_65237 = v_231377;
-yv_str t_65238 = (yv_str){"ThreadSanitizer", 15};
-bool t_65239 = (yv_str_find(t_65237, t_65238) >= 0);
-bool t_65240 = t_65239;
-if (t_65240) {
-yv_str t_65241 = v_231377;
-yv_str t_65242 = (yv_str){"data race", 9};
-bool t_65243 = (yv_str_find(t_65241, t_65242) >= 0);
-t_65240 = t_65243;
-}
-bool return_65244 = t_65240;
-return return_65244;
+yv_string t_65209 = v_231341;
+v_231341 = (yv_string){0};
+yv_string return_65210 = t_65209;
+t_65209 = (yv_string){0};
+yv_string_drop(&(t_65209));
+yv_string_drop(&(v_231341));
+return return_65210;
+yv_string_drop(&(t_65209));
+yv_string_drop(&(v_231341));
 }
 }
-static yv_string sh_fn_870(yv_str v_231460)
+static bool sh_fn_869(yv_str v_231380, yv_str v_231384)
 {
 {
-yv_string t_65245 = (yv_string){0};
-yv_string v_231468 = t_65245;
-t_65245 = (yv_string){0};
-yv_string_drop(&(t_65245));
-yv_str t_65246 = v_231460;
-yv_str t_65247 = (yv_str){"address", 7};
-bool t_65248 = (yv_str_cmp(t_65246, t_65247) == 0);
-if (t_65248)
+yv_str t_65211 = v_231380;
+yv_str t_65212 = (yv_str){"address", 7};
+bool t_65213 = (yv_str_cmp(t_65211, t_65212) == 0);
+if (t_65213)
 {
-yv_str t_65249 = (yv_str){"#include <stdlib.h>\012", 20};
-yv_string_push(&(v_231468), t_65249, 21985, 13);
-yv_str t_65250 = (yv_str){"#include <stdio.h>\012", 19};
-yv_string_push(&(v_231468), t_65250, 21986, 13);
-yv_str t_65251 = (yv_str){"__attribute__((noinline)) static int read_after_free(volatile int *p) { return *p; }\012", 85};
-yv_string_push(&(v_231468), t_65251, 21987, 13);
-yv_str t_65252 = (yv_str){"int main(void) {\012", 17};
-yv_string_push(&(v_231468), t_65252, 21988, 13);
-yv_str t_65253 = (yv_str){"    int *p = malloc(sizeof(*p));\012", 33};
-yv_string_push(&(v_231468), t_65253, 21989, 13);
-yv_str t_65254 = (yv_str){"    if (!p) return 2;\012", 22};
-yv_string_push(&(v_231468), t_65254, 21990, 13);
-yv_str t_65255 = (yv_str){"    *p = 73;\012", 13};
-yv_string_push(&(v_231468), t_65255, 21991, 13);
-yv_str t_65256 = (yv_str){"    free(p);\012", 13};
-yv_string_push(&(v_231468), t_65256, 21992, 13);
-yv_str t_65257 = (yv_str){"    printf(\"value=%d\\n\", read_after_free(p));\012", 46};
-yv_string_push(&(v_231468), t_65257, 21993, 13);
-yv_str t_65258 = (yv_str){"    return 0;\012", 14};
-yv_string_push(&(v_231468), t_65258, 21994, 13);
-yv_str t_65259 = (yv_str){"}\012", 2};
-yv_string_push(&(v_231468), t_65259, 21995, 13);
+yv_str t_65214 = v_231384;
+yv_str t_65215 = (yv_str){"AddressSanitizer", 16};
+bool t_65216 = (yv_str_find(t_65214, t_65215) >= 0);
+bool t_65217 = t_65216;
+if (t_65217) {
+yv_str t_65218 = v_231384;
+yv_str t_65219 = (yv_str){"heap-use-after-free", 19};
+bool t_65220 = (yv_str_find(t_65218, t_65219) >= 0);
+t_65217 = t_65220;
+}
+bool return_65221 = t_65217;
+return return_65221;
+}
+yv_str t_65222 = v_231380;
+yv_str t_65223 = (yv_str){"undefined", 9};
+bool t_65224 = (yv_str_cmp(t_65222, t_65223) == 0);
+if (t_65224)
+{
+yv_str t_65225 = v_231384;
+yv_str t_65226 = (yv_str){"signed integer overflow", 23};
+bool t_65227 = (yv_str_find(t_65225, t_65226) >= 0);
+bool t_65228 = t_65227;
+if (t_65228) {
+yv_str t_65229 = v_231384;
+yv_str t_65230 = (yv_str){"runtime error:", 14};
+bool t_65231 = (yv_str_find(t_65229, t_65230) >= 0);
+bool t_65232 = t_65231;
+if (!t_65232) {
+yv_str t_65233 = v_231384;
+yv_string t_65234 = yv_str_case(t_65233, false, 21977, 58);
+yv_str t_65235 = (yv_str){"ubsan", 5};
+bool t_65236 = (yv_str_find(yv_string_view(&(t_65234)), t_65235) >= 0);
+t_65232 = t_65236;
+yv_string_drop(&(t_65234));
+}
+t_65228 = t_65232;
+}
+bool return_65237 = t_65228;
+return return_65237;
+}
+yv_str t_65238 = v_231384;
+yv_str t_65239 = (yv_str){"ThreadSanitizer", 15};
+bool t_65240 = (yv_str_find(t_65238, t_65239) >= 0);
+bool t_65241 = t_65240;
+if (t_65241) {
+yv_str t_65242 = v_231384;
+yv_str t_65243 = (yv_str){"data race", 9};
+bool t_65244 = (yv_str_find(t_65242, t_65243) >= 0);
+t_65241 = t_65244;
+}
+bool return_65245 = t_65241;
+return return_65245;
+}
+}
+static yv_string sh_fn_870(yv_str v_231467)
+{
+{
+yv_string t_65246 = (yv_string){0};
+yv_string v_231475 = t_65246;
+t_65246 = (yv_string){0};
+yv_string_drop(&(t_65246));
+yv_str t_65247 = v_231467;
+yv_str t_65248 = (yv_str){"address", 7};
+bool t_65249 = (yv_str_cmp(t_65247, t_65248) == 0);
+if (t_65249)
+{
+yv_str t_65250 = (yv_str){"#include <stdlib.h>\012", 20};
+yv_string_push(&(v_231475), t_65250, 21986, 13);
+yv_str t_65251 = (yv_str){"#include <stdio.h>\012", 19};
+yv_string_push(&(v_231475), t_65251, 21987, 13);
+yv_str t_65252 = (yv_str){"__attribute__((noinline)) static int read_after_free(volatile int *p) { return *p; }\012", 85};
+yv_string_push(&(v_231475), t_65252, 21988, 13);
+yv_str t_65253 = (yv_str){"int main(void) {\012", 17};
+yv_string_push(&(v_231475), t_65253, 21989, 13);
+yv_str t_65254 = (yv_str){"    int *p = malloc(sizeof(*p));\012", 33};
+yv_string_push(&(v_231475), t_65254, 21990, 13);
+yv_str t_65255 = (yv_str){"    if (!p) return 2;\012", 22};
+yv_string_push(&(v_231475), t_65255, 21991, 13);
+yv_str t_65256 = (yv_str){"    *p = 73;\012", 13};
+yv_string_push(&(v_231475), t_65256, 21992, 13);
+yv_str t_65257 = (yv_str){"    free(p);\012", 13};
+yv_string_push(&(v_231475), t_65257, 21993, 13);
+yv_str t_65258 = (yv_str){"    printf(\"value=%d\\n\", read_after_free(p));\012", 46};
+yv_string_push(&(v_231475), t_65258, 21994, 13);
+yv_str t_65259 = (yv_str){"    return 0;\012", 14};
+yv_string_push(&(v_231475), t_65259, 21995, 13);
+yv_str t_65260 = (yv_str){"}\012", 2};
+yv_string_push(&(v_231475), t_65260, 21996, 13);
 }
 else
 {
-yv_str t_65260 = v_231460;
-yv_str t_65261 = (yv_str){"undefined", 9};
-bool t_65262 = (yv_str_cmp(t_65260, t_65261) == 0);
-if (t_65262)
+yv_str t_65261 = v_231467;
+yv_str t_65262 = (yv_str){"undefined", 9};
+bool t_65263 = (yv_str_cmp(t_65261, t_65262) == 0);
+if (t_65263)
 {
-yv_str t_65263 = (yv_str){"#include <limits.h>\012", 20};
-yv_string_push(&(v_231468), t_65263, 21997, 13);
-yv_str t_65264 = (yv_str){"#include <stdio.h>\012", 19};
-yv_string_push(&(v_231468), t_65264, 21998, 13);
-yv_str t_65265 = (yv_str){"int main(void) {\012", 17};
-yv_string_push(&(v_231468), t_65265, 21999, 13);
-yv_str t_65266 = (yv_str){"    volatile int maximum = INT_MAX;\012", 36};
-yv_string_push(&(v_231468), t_65266, 22000, 13);
-yv_str t_65267 = (yv_str){"    volatile int one = 1;\012", 26};
-yv_string_push(&(v_231468), t_65267, 22001, 13);
-yv_str t_65268 = (yv_str){"    printf(\"overflow=%d\\n\", maximum + one);\012", 44};
-yv_string_push(&(v_231468), t_65268, 22002, 13);
-yv_str t_65269 = (yv_str){"    return 0;\012", 14};
-yv_string_push(&(v_231468), t_65269, 22003, 13);
-yv_str t_65270 = (yv_str){"}\012", 2};
-yv_string_push(&(v_231468), t_65270, 22004, 13);
+yv_str t_65264 = (yv_str){"#include <limits.h>\012", 20};
+yv_string_push(&(v_231475), t_65264, 21998, 13);
+yv_str t_65265 = (yv_str){"#include <stdio.h>\012", 19};
+yv_string_push(&(v_231475), t_65265, 21999, 13);
+yv_str t_65266 = (yv_str){"int main(void) {\012", 17};
+yv_string_push(&(v_231475), t_65266, 22000, 13);
+yv_str t_65267 = (yv_str){"    volatile int maximum = INT_MAX;\012", 36};
+yv_string_push(&(v_231475), t_65267, 22001, 13);
+yv_str t_65268 = (yv_str){"    volatile int one = 1;\012", 26};
+yv_string_push(&(v_231475), t_65268, 22002, 13);
+yv_str t_65269 = (yv_str){"    printf(\"overflow=%d\\n\", maximum + one);\012", 44};
+yv_string_push(&(v_231475), t_65269, 22003, 13);
+yv_str t_65270 = (yv_str){"    return 0;\012", 14};
+yv_string_push(&(v_231475), t_65270, 22004, 13);
+yv_str t_65271 = (yv_str){"}\012", 2};
+yv_string_push(&(v_231475), t_65271, 22005, 13);
 }
 else
 {
-yv_str t_65271 = (yv_str){"#include <pthread.h>\012", 21};
-yv_string_push(&(v_231468), t_65271, 22006, 13);
-yv_str t_65272 = (yv_str){"#include <stdio.h>\012", 19};
-yv_string_push(&(v_231468), t_65272, 22007, 13);
-yv_str t_65273 = (yv_str){"static volatile int shared;\012", 28};
-yv_string_push(&(v_231468), t_65273, 22008, 13);
-yv_str t_65274 = (yv_str){"static void *race(void *unused) {\012", 34};
-yv_string_push(&(v_231468), t_65274, 22009, 13);
-yv_str t_65275 = (yv_str){"    (void)unused;\012", 18};
-yv_string_push(&(v_231468), t_65275, 22010, 13);
-yv_str t_65276 = (yv_str){"    for (int i = 0; i < 100000; i++) shared++;\012", 47};
-yv_string_push(&(v_231468), t_65276, 22011, 13);
-yv_str t_65277 = (yv_str){"    return NULL;\012", 17};
-yv_string_push(&(v_231468), t_65277, 22012, 13);
-yv_str t_65278 = (yv_str){"}\012", 2};
-yv_string_push(&(v_231468), t_65278, 22013, 13);
-yv_str t_65279 = (yv_str){"int main(void) {\012", 17};
-yv_string_push(&(v_231468), t_65279, 22014, 13);
-yv_str t_65280 = (yv_str){"    pthread_t first, second;\012", 29};
-yv_string_push(&(v_231468), t_65280, 22015, 13);
-yv_str t_65281 = (yv_str){"    if (pthread_create(&first, NULL, race, NULL)) return 2;\012", 60};
-yv_string_push(&(v_231468), t_65281, 22016, 13);
-yv_str t_65282 = (yv_str){"    if (pthread_create(&second, NULL, race, NULL)) return 3;\012", 61};
-yv_string_push(&(v_231468), t_65282, 22017, 13);
-yv_str t_65283 = (yv_str){"    pthread_join(first, NULL);\012", 31};
-yv_string_push(&(v_231468), t_65283, 22018, 13);
-yv_str t_65284 = (yv_str){"    pthread_join(second, NULL);\012", 32};
-yv_string_push(&(v_231468), t_65284, 22019, 13);
-yv_str t_65285 = (yv_str){"    printf(\"shared=%d\\n\", shared);\012", 35};
-yv_string_push(&(v_231468), t_65285, 22020, 13);
-yv_str t_65286 = (yv_str){"    return 0;\012", 14};
-yv_string_push(&(v_231468), t_65286, 22021, 13);
-yv_str t_65287 = (yv_str){"}\012", 2};
-yv_string_push(&(v_231468), t_65287, 22022, 13);
+yv_str t_65272 = (yv_str){"#include <pthread.h>\012", 21};
+yv_string_push(&(v_231475), t_65272, 22007, 13);
+yv_str t_65273 = (yv_str){"#include <stdio.h>\012", 19};
+yv_string_push(&(v_231475), t_65273, 22008, 13);
+yv_str t_65274 = (yv_str){"static volatile int shared;\012", 28};
+yv_string_push(&(v_231475), t_65274, 22009, 13);
+yv_str t_65275 = (yv_str){"static void *race(void *unused) {\012", 34};
+yv_string_push(&(v_231475), t_65275, 22010, 13);
+yv_str t_65276 = (yv_str){"    (void)unused;\012", 18};
+yv_string_push(&(v_231475), t_65276, 22011, 13);
+yv_str t_65277 = (yv_str){"    for (int i = 0; i < 100000; i++) shared++;\012", 47};
+yv_string_push(&(v_231475), t_65277, 22012, 13);
+yv_str t_65278 = (yv_str){"    return NULL;\012", 17};
+yv_string_push(&(v_231475), t_65278, 22013, 13);
+yv_str t_65279 = (yv_str){"}\012", 2};
+yv_string_push(&(v_231475), t_65279, 22014, 13);
+yv_str t_65280 = (yv_str){"int main(void) {\012", 17};
+yv_string_push(&(v_231475), t_65280, 22015, 13);
+yv_str t_65281 = (yv_str){"    pthread_t first, second;\012", 29};
+yv_string_push(&(v_231475), t_65281, 22016, 13);
+yv_str t_65282 = (yv_str){"    if (pthread_create(&first, NULL, race, NULL)) return 2;\012", 60};
+yv_string_push(&(v_231475), t_65282, 22017, 13);
+yv_str t_65283 = (yv_str){"    if (pthread_create(&second, NULL, race, NULL)) return 3;\012", 61};
+yv_string_push(&(v_231475), t_65283, 22018, 13);
+yv_str t_65284 = (yv_str){"    pthread_join(first, NULL);\012", 31};
+yv_string_push(&(v_231475), t_65284, 22019, 13);
+yv_str t_65285 = (yv_str){"    pthread_join(second, NULL);\012", 32};
+yv_string_push(&(v_231475), t_65285, 22020, 13);
+yv_str t_65286 = (yv_str){"    printf(\"shared=%d\\n\", shared);\012", 35};
+yv_string_push(&(v_231475), t_65286, 22021, 13);
+yv_str t_65287 = (yv_str){"    return 0;\012", 14};
+yv_string_push(&(v_231475), t_65287, 22022, 13);
+yv_str t_65288 = (yv_str){"}\012", 2};
+yv_string_push(&(v_231475), t_65288, 22023, 13);
 }
 }
-yv_string t_65288 = v_231468;
-v_231468 = (yv_string){0};
-yv_string return_65289 = t_65288;
-t_65288 = (yv_string){0};
-yv_string_drop(&(t_65288));
-yv_string_drop(&(v_231468));
-return return_65289;
-yv_string_drop(&(t_65288));
-yv_string_drop(&(v_231468));
+yv_string t_65289 = v_231475;
+v_231475 = (yv_string){0};
+yv_string return_65290 = t_65289;
+t_65289 = (yv_string){0};
+yv_string_drop(&(t_65289));
+yv_string_drop(&(v_231475));
+return return_65290;
+yv_string_drop(&(t_65289));
+yv_string_drop(&(v_231475));
 }
 }
-static yv_string sh_fn_871(yv_str v_231751)
+static yv_string sh_fn_871(yv_str v_231758)
 {
 {
-yv_str t_65290 = v_231751;
-yv_str t_65291 = (yv_str){"address", 7};
-bool t_65292 = (yv_str_cmp(t_65290, t_65291) == 0);
-if (t_65292)
+yv_str t_65291 = v_231758;
+yv_str t_65292 = (yv_str){"address", 7};
+bool t_65293 = (yv_str_cmp(t_65291, t_65292) == 0);
+if (t_65293)
 {
-yv_str t_65293 = (yv_str){"heap-use-after-free", 19};
-yv_string t_65294 = yv_string_from(t_65293, 22028, 57);
-yv_string return_65295 = t_65294;
-t_65294 = (yv_string){0};
-yv_string_drop(&(t_65294));
-return return_65295;
-yv_string_drop(&(t_65294));
+yv_str t_65294 = (yv_str){"heap-use-after-free", 19};
+yv_string t_65295 = yv_string_from(t_65294, 22029, 57);
+yv_string return_65296 = t_65295;
+t_65295 = (yv_string){0};
+yv_string_drop(&(t_65295));
+return return_65296;
+yv_string_drop(&(t_65295));
 }
-yv_str t_65296 = v_231751;
-yv_str t_65297 = (yv_str){"undefined", 9};
-bool t_65298 = (yv_str_cmp(t_65296, t_65297) == 0);
-if (t_65298)
+yv_str t_65297 = v_231758;
+yv_str t_65298 = (yv_str){"undefined", 9};
+bool t_65299 = (yv_str_cmp(t_65297, t_65298) == 0);
+if (t_65299)
 {
-yv_str t_65299 = (yv_str){"signed integer overflow", 23};
-yv_string t_65300 = yv_string_from(t_65299, 22029, 63);
-yv_string return_65301 = t_65300;
-t_65300 = (yv_string){0};
-yv_string_drop(&(t_65300));
-return return_65301;
-yv_string_drop(&(t_65300));
+yv_str t_65300 = (yv_str){"signed integer overflow", 23};
+yv_string t_65301 = yv_string_from(t_65300, 22030, 63);
+yv_string return_65302 = t_65301;
+t_65301 = (yv_string){0};
+yv_string_drop(&(t_65301));
+return return_65302;
+yv_string_drop(&(t_65301));
 }
-yv_str t_65302 = (yv_str){"data race", 9};
-yv_string t_65303 = yv_string_from(t_65302, 22030, 24);
-yv_string return_65304 = t_65303;
-t_65303 = (yv_string){0};
-yv_string_drop(&(t_65303));
-return return_65304;
-yv_string_drop(&(t_65303));
-}
-}
-static sh_type_89 sh_fn_872(yv_str v_231796, yv_str v_231800, yv_str v_231804)
-{
-{
-yv_str t_65305 = v_231796;
-yv_str t_65306 = v_231800;
-sh_type_89 t_65307 = sh_fn_838(t_65305, t_65306);
-sh_type_89 v_231812 = t_65307;
-t_65307 = (sh_type_89){0};
-sh_drop_89(&(t_65307));
-yv_str t_65308 = v_231804;
-yv_string t_65309 = yv_string_from(t_65308, 22035, 26);
-yv_string_drop(&((v_231812).f_2));
-(v_231812).f_2 = t_65309;
-t_65309 = (yv_string){0};
-yv_string_drop(&(t_65309));
-sh_type_89 t_65310 = v_231812;
-v_231812 = (sh_type_89){0};
-sh_type_89 return_65311 = t_65310;
-t_65310 = (sh_type_89){0};
-sh_drop_89(&(t_65310));
-sh_drop_89(&(v_231812));
-return return_65311;
-sh_drop_89(&(t_65310));
-sh_drop_89(&(v_231812));
+yv_str t_65303 = (yv_str){"data race", 9};
+yv_string t_65304 = yv_string_from(t_65303, 22031, 24);
+yv_string return_65305 = t_65304;
+t_65304 = (yv_string){0};
+yv_string_drop(&(t_65304));
+return return_65305;
+yv_string_drop(&(t_65304));
 }
 }
-static yv_string sh_fn_873(yv_str v_231841)
+static sh_type_89 sh_fn_872(yv_str v_231803, yv_str v_231807, yv_str v_231811)
 {
 {
-yv_str t_65312 = v_231841;
-yv_str t_65313 = (yv_str){"timeout", 7};
-bool t_65314 = (yv_str_cmp(t_65312, t_65313) == 0);
-if (t_65314)
-{
-yv_str t_65315 = (yv_str){"timeout", 7};
-yv_string t_65316 = yv_string_from(t_65315, 22042, 47);
-yv_string return_65317 = t_65316;
-t_65316 = (yv_string){0};
-yv_string_drop(&(t_65316));
-return return_65317;
-yv_string_drop(&(t_65316));
+yv_str t_65306 = v_231803;
+yv_str t_65307 = v_231807;
+sh_type_89 t_65308 = sh_fn_838(t_65306, t_65307);
+sh_type_89 v_231819 = t_65308;
+t_65308 = (sh_type_89){0};
+sh_drop_89(&(t_65308));
+yv_str t_65309 = v_231811;
+yv_string t_65310 = yv_string_from(t_65309, 22036, 26);
+yv_string_drop(&((v_231819).f_2));
+(v_231819).f_2 = t_65310;
+t_65310 = (yv_string){0};
+yv_string_drop(&(t_65310));
+sh_type_89 t_65311 = v_231819;
+v_231819 = (sh_type_89){0};
+sh_type_89 return_65312 = t_65311;
+t_65311 = (sh_type_89){0};
+sh_drop_89(&(t_65311));
+sh_drop_89(&(v_231819));
+return return_65312;
+sh_drop_89(&(t_65311));
+sh_drop_89(&(v_231819));
 }
-yv_str t_65318 = (yv_str){"unsupported", 11};
-yv_string t_65319 = yv_string_from(t_65318, 22043, 26);
-yv_string return_65320 = t_65319;
-t_65319 = (yv_string){0};
-yv_string_drop(&(t_65319));
-return return_65320;
-yv_string_drop(&(t_65319));
 }
-}
-static sh_type_89 sh_fn_874(yv_str v_231873, yv_str v_231877, yv_str v_231881, yv_str v_231885, sh_type_59 v_231889)
+static yv_string sh_fn_873(yv_str v_231848)
 {
 {
-yv_str t_65321 = (yv_str){"capability-", 11};
-yv_str t_65322 = v_231873;
-yv_string t_65323 = sh_fn_31(t_65321, t_65322);
-yv_string v_231897 = t_65323;
-t_65323 = (yv_string){0};
-yv_string_drop(&(t_65323));
-yv_str t_65324 = v_231885;
-yv_str t_65325 = (yv_str){".c", 2};
-yv_string t_65326 = sh_fn_31(yv_string_view(&(v_231897)), t_65325);
-yv_string t_65327 = sh_fn_494(t_65324, yv_string_view(&(t_65326)));
-yv_string v_231909 = t_65327;
-t_65327 = (yv_string){0};
+yv_str t_65313 = v_231848;
+yv_str t_65314 = (yv_str){"timeout", 7};
+bool t_65315 = (yv_str_cmp(t_65313, t_65314) == 0);
+if (t_65315)
+{
+yv_str t_65316 = (yv_str){"timeout", 7};
+yv_string t_65317 = yv_string_from(t_65316, 22043, 47);
+yv_string return_65318 = t_65317;
+t_65317 = (yv_string){0};
+yv_string_drop(&(t_65317));
+return return_65318;
+yv_string_drop(&(t_65317));
+}
+yv_str t_65319 = (yv_str){"unsupported", 11};
+yv_string t_65320 = yv_string_from(t_65319, 22044, 26);
+yv_string return_65321 = t_65320;
+t_65320 = (yv_string){0};
+yv_string_drop(&(t_65320));
+return return_65321;
+yv_string_drop(&(t_65320));
+}
+}
+static sh_type_89 sh_fn_874(yv_str v_231880, yv_str v_231884, yv_str v_231888, yv_str v_231892, sh_type_59 v_231896)
+{
+{
+yv_str t_65322 = (yv_str){"capability-", 11};
+yv_str t_65323 = v_231880;
+yv_string t_65324 = sh_fn_31(t_65322, t_65323);
+yv_string v_231904 = t_65324;
+t_65324 = (yv_string){0};
+yv_string_drop(&(t_65324));
+yv_str t_65325 = v_231892;
+yv_str t_65326 = (yv_str){".c", 2};
+yv_string t_65327 = sh_fn_31(yv_string_view(&(v_231904)), t_65326);
+yv_string t_65328 = sh_fn_494(t_65325, yv_string_view(&(t_65327)));
+yv_string v_231916 = t_65328;
+t_65328 = (yv_string){0};
+yv_string_drop(&(t_65328));
 yv_string_drop(&(t_65327));
-yv_string_drop(&(t_65326));
-yv_str t_65328 = v_231885;
-yv_string t_65329 = sh_fn_868(t_65328, yv_string_view(&(v_231897)));
-yv_string v_231928 = t_65329;
-t_65329 = (yv_string){0};
-yv_string_drop(&(t_65329));
-yv_str t_65330 = v_231873;
-yv_string t_65331 = sh_fn_870(t_65330);
-yv_string v_231938 = t_65331;
-t_65331 = (yv_string){0};
-yv_string_drop(&(t_65331));
-yv_string t_65332 = (yv_string){0};
-yv_string v_231946 = t_65332;
+yv_str t_65329 = v_231892;
+yv_string t_65330 = sh_fn_868(t_65329, yv_string_view(&(v_231904)));
+yv_string v_231935 = t_65330;
+t_65330 = (yv_string){0};
+yv_string_drop(&(t_65330));
+yv_str t_65331 = v_231880;
+yv_string t_65332 = sh_fn_870(t_65331);
+yv_string v_231945 = t_65332;
 t_65332 = (yv_string){0};
 yv_string_drop(&(t_65332));
-yv_str t_65333 = (yv_str){"tool", 4};
-yv_str t_65334 = v_231873;
-yv_string t_65335 = sh_fn_38(t_65334);
-sh_fn_840(&(v_231946), t_65333, yv_string_view(&(t_65335)));
-yv_string_drop(&(t_65335));
-yv_str t_65336 = (yv_str){"issue", 5};
-yv_str t_65337 = v_231873;
-yv_string t_65338 = sh_fn_871(t_65337);
-yv_string t_65339 = sh_fn_38(yv_string_view(&(t_65338)));
-sh_fn_840(&(v_231946), t_65336, yv_string_view(&(t_65339)));
+yv_string t_65333 = (yv_string){0};
+yv_string v_231953 = t_65333;
+t_65333 = (yv_string){0};
+yv_string_drop(&(t_65333));
+yv_str t_65334 = (yv_str){"tool", 4};
+yv_str t_65335 = v_231880;
+yv_string t_65336 = sh_fn_38(t_65335);
+sh_fn_840(&(v_231953), t_65334, yv_string_view(&(t_65336)));
+yv_string_drop(&(t_65336));
+yv_str t_65337 = (yv_str){"issue", 5};
+yv_str t_65338 = v_231880;
+yv_string t_65339 = sh_fn_871(t_65338);
+yv_string t_65340 = sh_fn_38(yv_string_view(&(t_65339)));
+sh_fn_840(&(v_231953), t_65337, yv_string_view(&(t_65340)));
+yv_string_drop(&(t_65340));
 yv_string_drop(&(t_65339));
-yv_string_drop(&(t_65338));
-yv_str t_65340 = (yv_str){"source_path", 11};
-yv_string t_65341 = sh_fn_38(yv_string_view(&(v_231909)));
-sh_fn_840(&(v_231946), t_65340, yv_string_view(&(t_65341)));
-yv_string_drop(&(t_65341));
-yv_str t_65342 = (yv_str){"source_sha256", 13};
-yv_str t_65343 = (yv_str){"sha256:", 7};
-yv_string t_65344 = sh_fn_673(yv_string_view(&(v_231938)));
-yv_string t_65345 = sh_fn_31(t_65343, yv_string_view(&(t_65344)));
-yv_string t_65346 = sh_fn_38(yv_string_view(&(t_65345)));
-sh_fn_840(&(v_231946), t_65342, yv_string_view(&(t_65346)));
+yv_str t_65341 = (yv_str){"source_path", 11};
+yv_string t_65342 = sh_fn_38(yv_string_view(&(v_231916)));
+sh_fn_840(&(v_231953), t_65341, yv_string_view(&(t_65342)));
+yv_string_drop(&(t_65342));
+yv_str t_65343 = (yv_str){"source_sha256", 13};
+yv_str t_65344 = (yv_str){"sha256:", 7};
+yv_string t_65345 = sh_fn_673(yv_string_view(&(v_231945)));
+yv_string t_65346 = sh_fn_31(t_65344, yv_string_view(&(t_65345)));
+yv_string t_65347 = sh_fn_38(yv_string_view(&(t_65346)));
+sh_fn_840(&(v_231953), t_65343, yv_string_view(&(t_65347)));
+yv_string_drop(&(t_65347));
 yv_string_drop(&(t_65346));
 yv_string_drop(&(t_65345));
-yv_string_drop(&(t_65344));
-yv_str t_65347 = (yv_str){"expected", 8};
-yv_str t_65348 = (yv_str){"\"nonzero termination and a diagnostic identifying the injected defect\"", 70};
-sh_fn_840(&(v_231946), t_65347, t_65348);
-yv_str t_65349 = (yv_str){"scope", 5};
-yv_str t_65350 = (yv_str){"representative runtime instrumentation capability", 49};
-sh_fn_841(&(v_231946), t_65349, t_65350);
-sh_result_2 t_65351 = (sh_result_2){0};
-int64_t c_65352 = 0;
-int s_65352 = yv_fs_write_new_text(yv_string_view(&(v_231909)), yv_string_view(&(v_231938)), &c_65352, 22058, 8);
-if (s_65352 == 0) {
-t_65351.ok = true;
+yv_str t_65348 = (yv_str){"expected", 8};
+yv_str t_65349 = (yv_str){"\"nonzero termination and a diagnostic identifying the injected defect\"", 70};
+sh_fn_840(&(v_231953), t_65348, t_65349);
+yv_str t_65350 = (yv_str){"scope", 5};
+yv_str t_65351 = (yv_str){"representative runtime instrumentation capability", 49};
+sh_fn_841(&(v_231953), t_65350, t_65351);
+sh_result_2 t_65352 = (sh_result_2){0};
+int64_t c_65353 = 0;
+int s_65353 = yv_fs_write_new_text(yv_string_view(&(v_231916)), yv_string_view(&(v_231945)), &c_65353, 22059, 8);
+if (s_65353 == 0) {
+t_65352.ok = true;
 } else {
-t_65351.err.tag = s_65352 - 1;
-if (s_65352 == 1 || s_65352 == 2) t_65351.err.payload = c_65352;
+t_65352.err.tag = s_65353 - 1;
+if (s_65353 == 1 || s_65353 == 2) t_65352.err.payload = c_65353;
 }
-if ((t_65351).ok) {
+if ((t_65352).ok) {
 } else {
 {
-yv_str t_65353 = (yv_str){"failed", 6};
-yv_str t_65354 = (yv_str){"cannot write negative probe input", 33};
-sh_type_89 t_65355 = sh_fn_872(t_65353, t_65354, yv_string_view(&(v_231946)));
-sh_type_89 return_65356 = t_65355;
-t_65355 = (sh_type_89){0};
-sh_drop_89(&(t_65355));
-yv_string_drop(&(v_231946));
-yv_string_drop(&(v_231938));
-yv_string_drop(&(v_231928));
-yv_string_drop(&(v_231909));
-yv_string_drop(&(v_231897));
-return return_65356;
-sh_drop_89(&(t_65355));
+yv_str t_65354 = (yv_str){"failed", 6};
+yv_str t_65355 = (yv_str){"cannot write negative probe input", 33};
+sh_type_89 t_65356 = sh_fn_872(t_65354, t_65355, yv_string_view(&(v_231953)));
+sh_type_89 return_65357 = t_65356;
+t_65356 = (sh_type_89){0};
+sh_drop_89(&(t_65356));
+yv_string_drop(&(v_231953));
+yv_string_drop(&(v_231945));
+yv_string_drop(&(v_231935));
+yv_string_drop(&(v_231916));
+yv_string_drop(&(v_231904));
+return return_65357;
+sh_drop_89(&(t_65356));
 }
 }
-yv_str t_65357 = v_231881;
-yv_str t_65358 = v_231885;
-yv_string t_65359 = sh_fn_867();
-yv_str t_65360 = v_231877;
-yv_str t_65361 = (yv_str){"", 0};
-yv_str t_65362 = (yv_str){"-build", 6};
-yv_string t_65363 = sh_fn_31(yv_string_view(&(v_231928)), t_65362);
-int64_t t_65364 = (v_231889).f_11;
-sh_type_89 t_65365 = sh_fn_855(t_65357, yv_string_view(&(v_231909)), t_65358, yv_string_view(&(v_231928)), yv_string_view(&(t_65359)), t_65360, t_65361, yv_string_view(&(t_65363)), t_65364);
-sh_type_89 v_232082 = t_65365;
-t_65365 = (sh_type_89){0};
-sh_drop_89(&(t_65365));
-yv_string_drop(&(t_65363));
-yv_string_drop(&(t_65359));
-yv_str t_65366 = (yv_str){"build", 5};
-yv_string t_65367 = sh_fn_842(v_232082);
-sh_fn_840(&(v_231946), t_65366, yv_string_view(&(t_65367)));
-yv_string_drop(&(t_65367));
-yv_str t_65368 = (yv_str){"passed", 6};
-bool t_65369 = (yv_str_cmp(yv_string_view(&((v_232082).f_0)), t_65368) != 0);
-if (t_65369)
+yv_str t_65358 = v_231888;
+yv_str t_65359 = v_231892;
+yv_string t_65360 = sh_fn_867();
+yv_str t_65361 = v_231884;
+yv_str t_65362 = (yv_str){"", 0};
+yv_str t_65363 = (yv_str){"-build", 6};
+yv_string t_65364 = sh_fn_31(yv_string_view(&(v_231935)), t_65363);
+int64_t t_65365 = (v_231896).f_11;
+sh_type_89 t_65366 = sh_fn_855(t_65358, yv_string_view(&(v_231916)), t_65359, yv_string_view(&(v_231935)), yv_string_view(&(t_65360)), t_65361, t_65362, yv_string_view(&(t_65364)), t_65365);
+sh_type_89 v_232089 = t_65366;
+t_65366 = (sh_type_89){0};
+sh_drop_89(&(t_65366));
+yv_string_drop(&(t_65364));
+yv_string_drop(&(t_65360));
+yv_str t_65367 = (yv_str){"build", 5};
+yv_string t_65368 = sh_fn_842(v_232089);
+sh_fn_840(&(v_231953), t_65367, yv_string_view(&(t_65368)));
+yv_string_drop(&(t_65368));
+yv_str t_65369 = (yv_str){"passed", 6};
+bool t_65370 = (yv_str_cmp(yv_string_view(&((v_232089).f_0)), t_65369) != 0);
+if (t_65370)
 {
-yv_string t_65370 = sh_fn_873(yv_string_view(&((v_232082).f_0)));
-yv_str t_65371 = (yv_str){"cannot build the negative instrumentation probe", 47};
-sh_type_89 t_65372 = sh_fn_872(yv_string_view(&(t_65370)), t_65371, yv_string_view(&(v_231946)));
-sh_type_89 return_65373 = t_65372;
-t_65372 = (sh_type_89){0};
-sh_drop_89(&(t_65372));
-yv_string_drop(&(t_65370));
-sh_drop_89(&(v_232082));
-yv_string_drop(&(v_231946));
-yv_string_drop(&(v_231938));
-yv_string_drop(&(v_231928));
-yv_string_drop(&(v_231909));
-yv_string_drop(&(v_231897));
-return return_65373;
-sh_drop_89(&(t_65372));
-yv_string_drop(&(t_65370));
+yv_string t_65371 = sh_fn_873(yv_string_view(&((v_232089).f_0)));
+yv_str t_65372 = (yv_str){"cannot build the negative instrumentation probe", 47};
+sh_type_89 t_65373 = sh_fn_872(yv_string_view(&(t_65371)), t_65372, yv_string_view(&(v_231953)));
+sh_type_89 return_65374 = t_65373;
+t_65373 = (sh_type_89){0};
+sh_drop_89(&(t_65373));
+yv_string_drop(&(t_65371));
+sh_drop_89(&(v_232089));
+yv_string_drop(&(v_231953));
+yv_string_drop(&(v_231945));
+yv_string_drop(&(v_231935));
+yv_string_drop(&(v_231916));
+yv_string_drop(&(v_231904));
+return return_65374;
+sh_drop_89(&(t_65373));
+yv_string_drop(&(t_65371));
 }
-yv_str t_65374 = (yv_str){"-run", 4};
-yv_string t_65375 = sh_fn_31(yv_string_view(&(v_231928)), t_65374);
-yv_string v_232160 = t_65375;
-t_65375 = (yv_string){0};
-yv_string_drop(&(t_65375));
-yv_string t_65376 = sh_fn_845(yv_string_view(&(v_231928)));
-yv_string v_232172 = t_65376;
+yv_str t_65375 = (yv_str){"-run", 4};
+yv_string t_65376 = sh_fn_31(yv_string_view(&(v_231935)), t_65375);
+yv_string v_232167 = t_65376;
 t_65376 = (yv_string){0};
 yv_string_drop(&(t_65376));
-yv_vec t_65377 = yv_vec_with_cap((int64_t)sizeof(yv_string), 0, 22067, 31);
-yv_vec v_232182 = t_65377;
-t_65377 = (yv_vec){0};
-sh_vec_drop_element_1(&(t_65377));
-yv_vec t_65378 = sh_fn_848();
-yv_str t_65379 = (yv_str){"", 0};
-int64_t t_65380 = (v_231889).f_10;
-sh_type_89 t_65381 = sh_fn_853(yv_string_view(&(v_231928)), v_232182, t_65378, t_65379, yv_string_view(&(v_232160)), t_65380);
-sh_type_89 v_232193 = t_65381;
-t_65381 = (sh_type_89){0};
-sh_drop_89(&(t_65381));
+yv_string t_65377 = sh_fn_845(yv_string_view(&(v_231935)));
+yv_string v_232179 = t_65377;
+t_65377 = (yv_string){0};
+yv_string_drop(&(t_65377));
+yv_vec t_65378 = yv_vec_with_cap((int64_t)sizeof(yv_string), 0, 22068, 31);
+yv_vec v_232189 = t_65378;
+t_65378 = (yv_vec){0};
 sh_vec_drop_element_1(&(t_65378));
-int64_t t_65382 = (yv_string_view(&(v_232172))).len;
-int64_t t_65383 = INT64_C(0);
-bool t_65384 = (t_65382 > t_65383);
-bool t_65385 = t_65384;
-if (t_65385) {
-yv_string t_65386 = sh_fn_845(yv_string_view(&(v_231928)));
-bool t_65387 = (yv_str_cmp(yv_string_view(&(v_232172)), yv_string_view(&(t_65386))) == 0);
-t_65385 = t_65387;
-yv_string_drop(&(t_65386));
+yv_vec t_65379 = sh_fn_848();
+yv_str t_65380 = (yv_str){"", 0};
+int64_t t_65381 = (v_231896).f_10;
+sh_type_89 t_65382 = sh_fn_853(yv_string_view(&(v_231935)), v_232189, t_65379, t_65380, yv_string_view(&(v_232167)), t_65381);
+sh_type_89 v_232200 = t_65382;
+t_65382 = (sh_type_89){0};
+sh_drop_89(&(t_65382));
+sh_vec_drop_element_1(&(t_65379));
+int64_t t_65383 = (yv_string_view(&(v_232179))).len;
+int64_t t_65384 = INT64_C(0);
+bool t_65385 = (t_65383 > t_65384);
+bool t_65386 = t_65385;
+if (t_65386) {
+yv_string t_65387 = sh_fn_845(yv_string_view(&(v_231935)));
+bool t_65388 = (yv_str_cmp(yv_string_view(&(v_232179)), yv_string_view(&(t_65387))) == 0);
+t_65386 = t_65388;
+yv_string_drop(&(t_65387));
 }
-bool v_232219 = t_65385;
-bool t_65388 = v_232219;
-bool t_65389 = t_65388;
-if (t_65389) {
-bool t_65390 = (v_232193).f_3;
-t_65389 = t_65390;
+bool v_232226 = t_65386;
+bool t_65389 = v_232226;
+bool t_65390 = t_65389;
+if (t_65390) {
+bool t_65391 = (v_232200).f_3;
+t_65390 = t_65391;
 }
-bool t_65391 = t_65389;
-if (t_65391) {
-bool t_65392 = (v_232193).f_4;
-t_65391 = t_65392;
+bool t_65392 = t_65390;
+if (t_65392) {
+bool t_65393 = (v_232200).f_4;
+t_65392 = t_65393;
 }
-bool t_65393 = t_65391;
-if (t_65393) {
-yv_str t_65394 = v_231873;
-bool t_65395 = sh_fn_869(t_65394, yv_string_view(&((v_232193).f_6)));
-t_65393 = t_65395;
+bool t_65394 = t_65392;
+if (t_65394) {
+yv_str t_65395 = v_231880;
+bool t_65396 = sh_fn_869(t_65395, yv_string_view(&((v_232200).f_6)));
+t_65394 = t_65396;
 }
-bool v_232239 = t_65393;
-yv_str t_65396 = (yv_str){"{\"expected_defect_detected\":", 28};
-yv_string t_65397 = yv_string_from(t_65396, 22071, 51);
-yv_string v_232261 = t_65397;
-t_65397 = (yv_string){0};
-yv_string_drop(&(t_65397));
-bool t_65398 = v_232239;
-yv_str t_65399 = sh_fn_839(t_65398);
-yv_string_push(&(v_232261), t_65399, 22072, 12);
-yv_str t_65400 = (yv_str){"artifact", 8};
-sh_fn_841(&(v_232261), t_65400, yv_string_view(&(v_232172)));
-yv_str t_65401 = (yv_str){"artifact_path", 13};
-sh_fn_841(&(v_232261), t_65401, yv_string_view(&(v_231928)));
-yv_str t_65402 = (yv_str){"target", 6};
-yv_string t_65403 = sh_fn_867();
-sh_fn_841(&(v_232261), t_65402, yv_string_view(&(t_65403)));
-yv_string_drop(&(t_65403));
-yv_str t_65404 = (yv_str){"artifact_unchanged", 18};
-bool t_65405 = v_232219;
-yv_str t_65406 = sh_fn_839(t_65405);
-sh_fn_840(&(v_232261), t_65404, t_65406);
-yv_string_push(&(v_232261), yv_string_view(&((v_232193).f_2)), 22077, 12);
-yv_str t_65407 = (yv_str){"}", 1};
-yv_string_push(&(v_232261), t_65407, 22078, 12);
-yv_str t_65408 = (yv_str){"run", 3};
-sh_fn_840(&(v_231946), t_65408, yv_string_view(&(v_232261)));
-yv_str t_65409 = (yv_str){"timeout", 7};
-bool t_65410 = (yv_str_cmp(yv_string_view(&((v_232193).f_0)), t_65409) == 0);
-if (t_65410)
+bool v_232246 = t_65394;
+yv_str t_65397 = (yv_str){"{\"expected_defect_detected\":", 28};
+yv_string t_65398 = yv_string_from(t_65397, 22072, 51);
+yv_string v_232268 = t_65398;
+t_65398 = (yv_string){0};
+yv_string_drop(&(t_65398));
+bool t_65399 = v_232246;
+yv_str t_65400 = sh_fn_839(t_65399);
+yv_string_push(&(v_232268), t_65400, 22073, 12);
+yv_str t_65401 = (yv_str){"artifact", 8};
+sh_fn_841(&(v_232268), t_65401, yv_string_view(&(v_232179)));
+yv_str t_65402 = (yv_str){"artifact_path", 13};
+sh_fn_841(&(v_232268), t_65402, yv_string_view(&(v_231935)));
+yv_str t_65403 = (yv_str){"target", 6};
+yv_string t_65404 = sh_fn_867();
+sh_fn_841(&(v_232268), t_65403, yv_string_view(&(t_65404)));
+yv_string_drop(&(t_65404));
+yv_str t_65405 = (yv_str){"artifact_unchanged", 18};
+bool t_65406 = v_232226;
+yv_str t_65407 = sh_fn_839(t_65406);
+sh_fn_840(&(v_232268), t_65405, t_65407);
+yv_string_push(&(v_232268), yv_string_view(&((v_232200).f_2)), 22078, 12);
+yv_str t_65408 = (yv_str){"}", 1};
+yv_string_push(&(v_232268), t_65408, 22079, 12);
+yv_str t_65409 = (yv_str){"run", 3};
+sh_fn_840(&(v_231953), t_65409, yv_string_view(&(v_232268)));
+yv_str t_65410 = (yv_str){"timeout", 7};
+bool t_65411 = (yv_str_cmp(yv_string_view(&((v_232200).f_0)), t_65410) == 0);
+if (t_65411)
 {
-yv_str t_65411 = (yv_str){"timeout", 7};
-yv_str t_65412 = (yv_str){"negative probe exceeded its deadline", 36};
-sh_type_89 t_65413 = sh_fn_872(t_65411, t_65412, yv_string_view(&(v_231946)));
-sh_type_89 return_65414 = t_65413;
-t_65413 = (sh_type_89){0};
-sh_drop_89(&(t_65413));
-yv_string_drop(&(v_232261));
-sh_drop_89(&(v_232193));
-sh_vec_drop_element_1(&(v_232182));
-yv_string_drop(&(v_232172));
-yv_string_drop(&(v_232160));
-sh_drop_89(&(v_232082));
-yv_string_drop(&(v_231946));
-yv_string_drop(&(v_231938));
-yv_string_drop(&(v_231928));
-yv_string_drop(&(v_231909));
-yv_string_drop(&(v_231897));
-return return_65414;
-sh_drop_89(&(t_65413));
+yv_str t_65412 = (yv_str){"timeout", 7};
+yv_str t_65413 = (yv_str){"negative probe exceeded its deadline", 36};
+sh_type_89 t_65414 = sh_fn_872(t_65412, t_65413, yv_string_view(&(v_231953)));
+sh_type_89 return_65415 = t_65414;
+t_65414 = (sh_type_89){0};
+sh_drop_89(&(t_65414));
+yv_string_drop(&(v_232268));
+sh_drop_89(&(v_232200));
+sh_vec_drop_element_1(&(v_232189));
+yv_string_drop(&(v_232179));
+yv_string_drop(&(v_232167));
+sh_drop_89(&(v_232089));
+yv_string_drop(&(v_231953));
+yv_string_drop(&(v_231945));
+yv_string_drop(&(v_231935));
+yv_string_drop(&(v_231916));
+yv_string_drop(&(v_231904));
+return return_65415;
+sh_drop_89(&(t_65414));
 }
-bool t_65415 = v_232239;
-if (t_65415)
+bool t_65416 = v_232246;
+if (t_65416)
 {
-yv_str t_65416 = (yv_str){"passed", 6};
-yv_str t_65417 = (yv_str){"instrumentation detected the injected defect", 44};
-sh_type_89 t_65418 = sh_fn_872(t_65416, t_65417, yv_string_view(&(v_231946)));
-sh_type_89 return_65419 = t_65418;
-t_65418 = (sh_type_89){0};
-sh_drop_89(&(t_65418));
-yv_string_drop(&(v_232261));
-sh_drop_89(&(v_232193));
-sh_vec_drop_element_1(&(v_232182));
-yv_string_drop(&(v_232172));
-yv_string_drop(&(v_232160));
-sh_drop_89(&(v_232082));
-yv_string_drop(&(v_231946));
-yv_string_drop(&(v_231938));
-yv_string_drop(&(v_231928));
-yv_string_drop(&(v_231909));
-yv_string_drop(&(v_231897));
-return return_65419;
-sh_drop_89(&(t_65418));
+yv_str t_65417 = (yv_str){"passed", 6};
+yv_str t_65418 = (yv_str){"instrumentation detected the injected defect", 44};
+sh_type_89 t_65419 = sh_fn_872(t_65417, t_65418, yv_string_view(&(v_231953)));
+sh_type_89 return_65420 = t_65419;
+t_65419 = (sh_type_89){0};
+sh_drop_89(&(t_65419));
+yv_string_drop(&(v_232268));
+sh_drop_89(&(v_232200));
+sh_vec_drop_element_1(&(v_232189));
+yv_string_drop(&(v_232179));
+yv_string_drop(&(v_232167));
+sh_drop_89(&(v_232089));
+yv_string_drop(&(v_231953));
+yv_string_drop(&(v_231945));
+yv_string_drop(&(v_231935));
+yv_string_drop(&(v_231916));
+yv_string_drop(&(v_231904));
+return return_65420;
+sh_drop_89(&(t_65419));
 }
-yv_str t_65420 = (yv_str){"unsupported", 11};
-yv_str t_65421 = (yv_str){"instrumentation did not demonstrate detection of the injected defect", 68};
-sh_type_89 t_65422 = sh_fn_872(t_65420, t_65421, yv_string_view(&(v_231946)));
-sh_type_89 return_65423 = t_65422;
-t_65422 = (sh_type_89){0};
-sh_drop_89(&(t_65422));
-yv_string_drop(&(v_232261));
-sh_drop_89(&(v_232193));
-sh_vec_drop_element_1(&(v_232182));
-yv_string_drop(&(v_232172));
-yv_string_drop(&(v_232160));
-sh_drop_89(&(v_232082));
-yv_string_drop(&(v_231946));
-yv_string_drop(&(v_231938));
-yv_string_drop(&(v_231928));
-yv_string_drop(&(v_231909));
-yv_string_drop(&(v_231897));
-return return_65423;
-sh_drop_89(&(t_65422));
-yv_string_drop(&(v_232261));
-sh_drop_89(&(v_232193));
-sh_vec_drop_element_1(&(v_232182));
-yv_string_drop(&(v_232172));
-yv_string_drop(&(v_232160));
-sh_drop_89(&(v_232082));
-yv_string_drop(&(v_231946));
-yv_string_drop(&(v_231938));
-yv_string_drop(&(v_231928));
-yv_string_drop(&(v_231909));
-yv_string_drop(&(v_231897));
+yv_str t_65421 = (yv_str){"unsupported", 11};
+yv_str t_65422 = (yv_str){"instrumentation did not demonstrate detection of the injected defect", 68};
+sh_type_89 t_65423 = sh_fn_872(t_65421, t_65422, yv_string_view(&(v_231953)));
+sh_type_89 return_65424 = t_65423;
+t_65423 = (sh_type_89){0};
+sh_drop_89(&(t_65423));
+yv_string_drop(&(v_232268));
+sh_drop_89(&(v_232200));
+sh_vec_drop_element_1(&(v_232189));
+yv_string_drop(&(v_232179));
+yv_string_drop(&(v_232167));
+sh_drop_89(&(v_232089));
+yv_string_drop(&(v_231953));
+yv_string_drop(&(v_231945));
+yv_string_drop(&(v_231935));
+yv_string_drop(&(v_231916));
+yv_string_drop(&(v_231904));
+return return_65424;
+sh_drop_89(&(t_65423));
+yv_string_drop(&(v_232268));
+sh_drop_89(&(v_232200));
+sh_vec_drop_element_1(&(v_232189));
+yv_string_drop(&(v_232179));
+yv_string_drop(&(v_232167));
+sh_drop_89(&(v_232089));
+yv_string_drop(&(v_231953));
+yv_string_drop(&(v_231945));
+yv_string_drop(&(v_231935));
+yv_string_drop(&(v_231916));
+yv_string_drop(&(v_231904));
 }
 }
-static sh_type_89 sh_fn_875(yv_str v_232412, sh_type_59 v_232416, yv_str v_232420, yv_str v_232424, yv_str v_232428, sh_type_90 v_232432)
+static sh_type_89 sh_fn_875(yv_str v_232419, sh_type_59 v_232423, yv_str v_232427, yv_str v_232431, yv_str v_232435, sh_type_90 v_232439)
 {
 {
-yv_vec t_65424 = yv_vec_with_cap((int64_t)sizeof(yv_string), 0, 22087, 30);
-yv_vec v_232440 = t_65424;
-t_65424 = (yv_vec){0};
-sh_vec_drop_element_1(&(t_65424));
-yv_str t_65425 = (yv_str){"thread", 6};
-yv_string t_65426 = yv_string_from(t_65425, 22088, 25);
-yv_string v_232451 = t_65426;
-t_65426 = (yv_string){0};
-yv_string_drop(&(t_65426));
-yv_string t_65427 = (yv_string){0};
-yv_string v_232460 = t_65427;
+yv_vec t_65425 = yv_vec_with_cap((int64_t)sizeof(yv_string), 0, 22088, 30);
+yv_vec v_232447 = t_65425;
+t_65425 = (yv_vec){0};
+sh_vec_drop_element_1(&(t_65425));
+yv_str t_65426 = (yv_str){"thread", 6};
+yv_string t_65427 = yv_string_from(t_65426, 22089, 25);
+yv_string v_232458 = t_65427;
 t_65427 = (yv_string){0};
 yv_string_drop(&(t_65427));
-yv_str t_65428 = v_232412;
-yv_str t_65429 = (yv_str){"thread", 6};
-bool t_65430 = (yv_str_cmp(t_65428, t_65429) == 0);
-if (t_65430)
+yv_string t_65428 = (yv_string){0};
+yv_string v_232467 = t_65428;
+t_65428 = (yv_string){0};
+yv_string_drop(&(t_65428));
+yv_str t_65429 = v_232419;
+yv_str t_65430 = (yv_str){"thread", 6};
+bool t_65431 = (yv_str_cmp(t_65429, t_65430) == 0);
+if (t_65431)
 {
-yv_str t_65431 = (yv_str){"thread", 6};
-yv_string t_65432 = yv_string_from(t_65431, 22091, 29);
-*(yv_string *)yv_vec_push_slot(&(v_232440), (int64_t)sizeof(yv_string), 22091, 15) = t_65432;
-t_65432 = (yv_string){0};
-yv_string_drop(&(t_65432));
-yv_str t_65433 = (yv_str){"tools", 5};
-yv_str t_65434 = (yv_str){"[\"thread\"]", 10};
-sh_fn_840(&(v_232460), t_65433, t_65434);
+yv_str t_65432 = (yv_str){"thread", 6};
+yv_string t_65433 = yv_string_from(t_65432, 22092, 29);
+*(yv_string *)yv_vec_push_slot(&(v_232447), (int64_t)sizeof(yv_string), 22092, 15) = t_65433;
+t_65433 = (yv_string){0};
+yv_string_drop(&(t_65433));
+yv_str t_65434 = (yv_str){"tools", 5};
+yv_str t_65435 = (yv_str){"[\"thread\"]", 10};
+sh_fn_840(&(v_232467), t_65434, t_65435);
 }
 else
 {
-yv_str t_65435 = (yv_str){"address", 7};
-yv_string t_65436 = yv_string_from(t_65435, 22094, 30);
-*(yv_string *)yv_vec_push_slot(&(v_232440), (int64_t)sizeof(yv_string), 22094, 15) = t_65436;
-t_65436 = (yv_string){0};
-yv_string_drop(&(t_65436));
-yv_str t_65437 = (yv_str){"undefined", 9};
-yv_string t_65438 = yv_string_from(t_65437, 22095, 32);
-*(yv_string *)yv_vec_push_slot(&(v_232440), (int64_t)sizeof(yv_string), 22095, 15) = t_65438;
-t_65438 = (yv_string){0};
-yv_string_drop(&(t_65438));
-yv_str t_65439 = (yv_str){"address-undefined", 17};
-yv_string t_65440 = yv_string_from(t_65439, 22096, 36);
-yv_string_drop(&(v_232451));
-v_232451 = t_65440;
-t_65440 = (yv_string){0};
-yv_string_drop(&(t_65440));
-yv_str t_65441 = (yv_str){"tools", 5};
-yv_str t_65442 = (yv_str){"[\"address\",\"undefined\"]", 23};
-sh_fn_840(&(v_232460), t_65441, t_65442);
+yv_str t_65436 = (yv_str){"address", 7};
+yv_string t_65437 = yv_string_from(t_65436, 22095, 30);
+*(yv_string *)yv_vec_push_slot(&(v_232447), (int64_t)sizeof(yv_string), 22095, 15) = t_65437;
+t_65437 = (yv_string){0};
+yv_string_drop(&(t_65437));
+yv_str t_65438 = (yv_str){"undefined", 9};
+yv_string t_65439 = yv_string_from(t_65438, 22096, 32);
+*(yv_string *)yv_vec_push_slot(&(v_232447), (int64_t)sizeof(yv_string), 22096, 15) = t_65439;
+t_65439 = (yv_string){0};
+yv_string_drop(&(t_65439));
+yv_str t_65440 = (yv_str){"address-undefined", 17};
+yv_string t_65441 = yv_string_from(t_65440, 22097, 36);
+yv_string_drop(&(v_232458));
+v_232458 = t_65441;
+t_65441 = (yv_string){0};
+yv_string_drop(&(t_65441));
+yv_str t_65442 = (yv_str){"tools", 5};
+yv_str t_65443 = (yv_str){"[\"address\",\"undefined\"]", 23};
+sh_fn_840(&(v_232467), t_65442, t_65443);
 }
-bool t_65443 = (v_232416).f_9;
-if (t_65443)
+bool t_65444 = (v_232423).f_9;
+if (t_65444)
 {
-yv_str t_65444 = (yv_str){"not_run", 7};
-yv_str t_65445 = (yv_str){"--no-run disables sanitizer capability probes and artifact execution", 68};
-sh_type_89 t_65446 = sh_fn_872(t_65444, t_65445, yv_string_view(&(v_232460)));
-sh_type_89 return_65447 = t_65446;
-t_65446 = (sh_type_89){0};
-sh_drop_89(&(t_65446));
-yv_string_drop(&(v_232460));
-yv_string_drop(&(v_232451));
-sh_vec_drop_element_1(&(v_232440));
-return return_65447;
-sh_drop_89(&(t_65446));
+yv_str t_65445 = (yv_str){"not_run", 7};
+yv_str t_65446 = (yv_str){"--no-run disables sanitizer capability probes and artifact execution", 68};
+sh_type_89 t_65447 = sh_fn_872(t_65445, t_65446, yv_string_view(&(v_232467)));
+sh_type_89 return_65448 = t_65447;
+t_65447 = (sh_type_89){0};
+sh_drop_89(&(t_65447));
+yv_string_drop(&(v_232467));
+yv_string_drop(&(v_232458));
+sh_vec_drop_element_1(&(v_232447));
+return return_65448;
+sh_drop_89(&(t_65447));
 }
-yv_str t_65448 = v_232428;
-yv_string t_65449 = sh_fn_494(t_65448, yv_string_view(&(v_232451)));
-yv_string v_232559 = t_65449;
-t_65449 = (yv_string){0};
-yv_string_drop(&(t_65449));
-sh_result_2 t_65450 = (sh_result_2){0};
-int64_t c_65451 = 0;
-int s_65451 = yv_fs_create_dir(yv_string_view(&(v_232559)), &c_65451, 22103, 8);
-if (s_65451 == 0) {
-t_65450.ok = true;
+yv_str t_65449 = v_232435;
+yv_string t_65450 = sh_fn_494(t_65449, yv_string_view(&(v_232458)));
+yv_string v_232566 = t_65450;
+t_65450 = (yv_string){0};
+yv_string_drop(&(t_65450));
+sh_result_2 t_65451 = (sh_result_2){0};
+int64_t c_65452 = 0;
+int s_65452 = yv_fs_create_dir(yv_string_view(&(v_232566)), &c_65452, 22104, 8);
+if (s_65452 == 0) {
+t_65451.ok = true;
 } else {
-t_65450.err.tag = s_65451 - 1;
-if (s_65451 == 1 || s_65451 == 2) t_65450.err.payload = c_65451;
+t_65451.err.tag = s_65452 - 1;
+if (s_65452 == 1 || s_65452 == 2) t_65451.err.payload = c_65452;
 }
-if ((t_65450).ok) {
-} else {
-{
-yv_str t_65452 = (yv_str){"failed", 6};
-yv_str t_65453 = (yv_str){"cannot create fresh sanitizer directory", 39};
-sh_type_89 t_65454 = sh_fn_872(t_65452, t_65453, yv_string_view(&(v_232460)));
-sh_type_89 return_65455 = t_65454;
-t_65454 = (sh_type_89){0};
-sh_drop_89(&(t_65454));
-yv_string_drop(&(v_232559));
-yv_string_drop(&(v_232460));
-yv_string_drop(&(v_232451));
-sh_vec_drop_element_1(&(v_232440));
-return return_65455;
-sh_drop_89(&(t_65454));
-}
-}
-yv_str t_65456 = (yv_str){"probe.c", 7};
-yv_string t_65457 = sh_fn_494(yv_string_view(&(v_232559)), t_65456);
-yv_string v_232591 = t_65457;
-t_65457 = (yv_string){0};
-yv_string_drop(&(t_65457));
-yv_str t_65458 = (yv_str){"probe", 5};
-yv_string t_65459 = sh_fn_868(yv_string_view(&(v_232559)), t_65458);
-yv_string v_232603 = t_65459;
-t_65459 = (yv_string){0};
-yv_string_drop(&(t_65459));
-yv_str t_65460 = (yv_str){"int main(int argc, char **argv) { (void)argv; volatile int v[2] = {argc, 0}; return v[0] < 0; }\012", 96};
-yv_str v_232613 = t_65460;
-yv_str t_65461 = v_232613;
-sh_result_2 t_65462 = (sh_result_2){0};
-int64_t c_65463 = 0;
-int s_65463 = yv_fs_write_new_text(yv_string_view(&(v_232591)), t_65461, &c_65463, 22107, 8);
-if (s_65463 == 0) {
-t_65462.ok = true;
-} else {
-t_65462.err.tag = s_65463 - 1;
-if (s_65463 == 1 || s_65463 == 2) t_65462.err.payload = c_65463;
-}
-if ((t_65462).ok) {
+if ((t_65451).ok) {
 } else {
 {
-yv_str t_65464 = (yv_str){"failed", 6};
-yv_str t_65465 = (yv_str){"cannot write clean probe input", 30};
-sh_type_89 t_65466 = sh_fn_872(t_65464, t_65465, yv_string_view(&(v_232460)));
-sh_type_89 return_65467 = t_65466;
-t_65466 = (sh_type_89){0};
-sh_drop_89(&(t_65466));
-yv_string_drop(&(v_232603));
-yv_string_drop(&(v_232591));
-yv_string_drop(&(v_232559));
-yv_string_drop(&(v_232460));
-yv_string_drop(&(v_232451));
-sh_vec_drop_element_1(&(v_232440));
-return return_65467;
-sh_drop_89(&(t_65466));
+yv_str t_65453 = (yv_str){"failed", 6};
+yv_str t_65454 = (yv_str){"cannot create fresh sanitizer directory", 39};
+sh_type_89 t_65455 = sh_fn_872(t_65453, t_65454, yv_string_view(&(v_232467)));
+sh_type_89 return_65456 = t_65455;
+t_65455 = (sh_type_89){0};
+sh_drop_89(&(t_65455));
+yv_string_drop(&(v_232566));
+yv_string_drop(&(v_232467));
+yv_string_drop(&(v_232458));
+sh_vec_drop_element_1(&(v_232447));
+return return_65456;
+sh_drop_89(&(t_65455));
 }
 }
-yv_str t_65468 = v_232420;
-yv_string t_65469 = sh_fn_867();
-yv_str t_65470 = v_232412;
-yv_str t_65471 = (yv_str){"", 0};
-yv_str t_65472 = (yv_str){"probe-build", 11};
-yv_string t_65473 = sh_fn_494(yv_string_view(&(v_232559)), t_65472);
-int64_t t_65474 = (v_232416).f_11;
-sh_type_89 t_65475 = sh_fn_855(t_65468, yv_string_view(&(v_232591)), yv_string_view(&(v_232559)), yv_string_view(&(v_232603)), yv_string_view(&(t_65469)), t_65470, t_65471, yv_string_view(&(t_65473)), t_65474);
-sh_type_89 v_232640 = t_65475;
-t_65475 = (sh_type_89){0};
-sh_drop_89(&(t_65475));
-yv_string_drop(&(t_65473));
-yv_string_drop(&(t_65469));
-yv_str t_65476 = (yv_str){"probe_build", 11};
-yv_string t_65477 = sh_fn_842(v_232640);
-sh_fn_840(&(v_232460), t_65476, yv_string_view(&(t_65477)));
-yv_string_drop(&(t_65477));
-yv_str t_65478 = (yv_str){"passed", 6};
-bool t_65479 = (yv_str_cmp(yv_string_view(&((v_232640).f_0)), t_65478) != 0);
-if (t_65479)
-{
-yv_string t_65480 = sh_fn_873(yv_string_view(&((v_232640).f_0)));
-yv_str t_65481 = (yv_str){"host compiler cannot build the clean sanitizer probe", 52};
-sh_type_89 t_65482 = sh_fn_872(yv_string_view(&(t_65480)), t_65481, yv_string_view(&(v_232460)));
-sh_type_89 return_65483 = t_65482;
-t_65482 = (sh_type_89){0};
-sh_drop_89(&(t_65482));
-yv_string_drop(&(t_65480));
-sh_drop_89(&(v_232640));
-yv_string_drop(&(v_232603));
-yv_string_drop(&(v_232591));
-yv_string_drop(&(v_232559));
-yv_string_drop(&(v_232460));
-yv_string_drop(&(v_232451));
-sh_vec_drop_element_1(&(v_232440));
-return return_65483;
-sh_drop_89(&(t_65482));
-yv_string_drop(&(t_65480));
+yv_str t_65457 = (yv_str){"probe.c", 7};
+yv_string t_65458 = sh_fn_494(yv_string_view(&(v_232566)), t_65457);
+yv_string v_232598 = t_65458;
+t_65458 = (yv_string){0};
+yv_string_drop(&(t_65458));
+yv_str t_65459 = (yv_str){"probe", 5};
+yv_string t_65460 = sh_fn_868(yv_string_view(&(v_232566)), t_65459);
+yv_string v_232610 = t_65460;
+t_65460 = (yv_string){0};
+yv_string_drop(&(t_65460));
+yv_str t_65461 = (yv_str){"int main(int argc, char **argv) { (void)argv; volatile int v[2] = {argc, 0}; return v[0] < 0; }\012", 96};
+yv_str v_232620 = t_65461;
+yv_str t_65462 = v_232620;
+sh_result_2 t_65463 = (sh_result_2){0};
+int64_t c_65464 = 0;
+int s_65464 = yv_fs_write_new_text(yv_string_view(&(v_232598)), t_65462, &c_65464, 22108, 8);
+if (s_65464 == 0) {
+t_65463.ok = true;
+} else {
+t_65463.err.tag = s_65464 - 1;
+if (s_65464 == 1 || s_65464 == 2) t_65463.err.payload = c_65464;
 }
-sh_type_90 t_65484 = sh_fn_837();
-yv_str t_65485 = (yv_str){"probe-run", 9};
-yv_string t_65486 = sh_fn_494(yv_string_view(&(v_232559)), t_65485);
-int64_t t_65487 = (v_232416).f_10;
-bool t_65488 = true;
-sh_type_89 t_65489 = sh_fn_854(yv_string_view(&(v_232603)), t_65484, yv_string_view(&(t_65486)), t_65487, t_65488);
-sh_type_89 v_232718 = t_65489;
-t_65489 = (sh_type_89){0};
-sh_drop_89(&(t_65489));
-yv_string_drop(&(t_65486));
-sh_drop_90(&(t_65484));
-yv_str t_65490 = (yv_str){"probe_run", 9};
-yv_string t_65491 = sh_fn_842(v_232718);
-sh_fn_840(&(v_232460), t_65490, yv_string_view(&(t_65491)));
-yv_string_drop(&(t_65491));
-yv_str t_65492 = (yv_str){"passed", 6};
-bool t_65493 = (yv_str_cmp(yv_string_view(&((v_232718).f_0)), t_65492) != 0);
-if (t_65493)
+if ((t_65463).ok) {
+} else {
 {
-yv_string t_65494 = sh_fn_873(yv_string_view(&((v_232718).f_0)));
-yv_str t_65495 = (yv_str){"host sanitizer runtime cannot execute the clean probe", 53};
-sh_type_89 t_65496 = sh_fn_872(yv_string_view(&(t_65494)), t_65495, yv_string_view(&(v_232460)));
-sh_type_89 return_65497 = t_65496;
-t_65496 = (sh_type_89){0};
-sh_drop_89(&(t_65496));
-yv_string_drop(&(t_65494));
-sh_drop_89(&(v_232718));
-sh_drop_89(&(v_232640));
-yv_string_drop(&(v_232603));
-yv_string_drop(&(v_232591));
-yv_string_drop(&(v_232559));
-yv_string_drop(&(v_232460));
-yv_string_drop(&(v_232451));
-sh_vec_drop_element_1(&(v_232440));
-return return_65497;
-sh_drop_89(&(t_65496));
-yv_string_drop(&(t_65494));
+yv_str t_65465 = (yv_str){"failed", 6};
+yv_str t_65466 = (yv_str){"cannot write clean probe input", 30};
+sh_type_89 t_65467 = sh_fn_872(t_65465, t_65466, yv_string_view(&(v_232467)));
+sh_type_89 return_65468 = t_65467;
+t_65467 = (sh_type_89){0};
+sh_drop_89(&(t_65467));
+yv_string_drop(&(v_232610));
+yv_string_drop(&(v_232598));
+yv_string_drop(&(v_232566));
+yv_string_drop(&(v_232467));
+yv_string_drop(&(v_232458));
+sh_vec_drop_element_1(&(v_232447));
+return return_65468;
+sh_drop_89(&(t_65467));
 }
-yv_str t_65498 = (yv_str){"[", 1};
-yv_string t_65499 = yv_string_from(t_65498, 22121, 22);
-yv_string v_232790 = t_65499;
-t_65499 = (yv_string){0};
-yv_string_drop(&(t_65499));
-yv_str t_65500 = (yv_str){"[", 1};
-yv_string t_65501 = yv_string_from(t_65500, 22122, 28);
-yv_string v_232799 = t_65501;
-t_65501 = (yv_string){0};
-yv_string_drop(&(t_65501));
-yv_str t_65502 = (yv_str){"passed", 6};
-yv_string t_65503 = yv_string_from(t_65502, 22123, 27);
-yv_string v_232808 = t_65503;
-t_65503 = (yv_string){0};
-yv_string_drop(&(t_65503));
-{
-int64_t t_65505 = INT64_C(0);
-int64_t t_65504 = (v_232440).len;
-for (int64_t v_232817 = t_65505; v_232817 < t_65504; v_232817++) {
-{
-int64_t t_65506 = v_232817;
-sh_ref_1 t_65507 = (const yv_string *)yv_vec_at(&(v_232440), (int64_t)sizeof(yv_string), t_65506, 22125, 29);
-yv_str t_65508 = v_232412;
-yv_str t_65509 = v_232420;
-sh_type_89 t_65510 = sh_fn_874(yv_string_view(&((*(t_65507)))), t_65508, t_65509, yv_string_view(&(v_232559)), v_232416);
-sh_type_89 v_232828 = t_65510;
-t_65510 = (sh_type_89){0};
-sh_drop_89(&(t_65510));
-int64_t t_65511 = v_232817;
-int64_t t_65512 = INT64_C(0);
-bool t_65513 = (t_65511 > t_65512);
-if (t_65513)
-{
-yv_str t_65514 = (yv_str){",", 1};
-yv_string_push(&(v_232790), t_65514, 22126, 27);
 }
-yv_string t_65515 = sh_fn_842(v_232828);
-yv_string_push(&(v_232790), yv_string_view(&(t_65515)), 22127, 16);
-yv_string_drop(&(t_65515));
-yv_str t_65516 = (yv_str){"passed", 6};
-bool t_65517 = (yv_str_cmp(yv_string_view(&((v_232828).f_0)), t_65516) == 0);
-if (t_65517)
+yv_str t_65469 = v_232427;
+yv_string t_65470 = sh_fn_867();
+yv_str t_65471 = v_232419;
+yv_str t_65472 = (yv_str){"", 0};
+yv_str t_65473 = (yv_str){"probe-build", 11};
+yv_string t_65474 = sh_fn_494(yv_string_view(&(v_232566)), t_65473);
+int64_t t_65475 = (v_232423).f_11;
+sh_type_89 t_65476 = sh_fn_855(t_65469, yv_string_view(&(v_232598)), yv_string_view(&(v_232566)), yv_string_view(&(v_232610)), yv_string_view(&(t_65470)), t_65471, t_65472, yv_string_view(&(t_65474)), t_65475);
+sh_type_89 v_232647 = t_65476;
+t_65476 = (sh_type_89){0};
+sh_drop_89(&(t_65476));
+yv_string_drop(&(t_65474));
+yv_string_drop(&(t_65470));
+yv_str t_65477 = (yv_str){"probe_build", 11};
+yv_string t_65478 = sh_fn_842(v_232647);
+sh_fn_840(&(v_232467), t_65477, yv_string_view(&(t_65478)));
+yv_string_drop(&(t_65478));
+yv_str t_65479 = (yv_str){"passed", 6};
+bool t_65480 = (yv_str_cmp(yv_string_view(&((v_232647).f_0)), t_65479) != 0);
+if (t_65480)
 {
-int64_t t_65518 = (yv_string_view(&(v_232799))).len;
-int64_t t_65519 = INT64_C(1);
-bool t_65520 = (t_65518 > t_65519);
-if (t_65520)
-{
-yv_str t_65521 = (yv_str){",", 1};
-yv_string_push(&(v_232799), t_65521, 22129, 54);
+yv_string t_65481 = sh_fn_873(yv_string_view(&((v_232647).f_0)));
+yv_str t_65482 = (yv_str){"host compiler cannot build the clean sanitizer probe", 52};
+sh_type_89 t_65483 = sh_fn_872(yv_string_view(&(t_65481)), t_65482, yv_string_view(&(v_232467)));
+sh_type_89 return_65484 = t_65483;
+t_65483 = (sh_type_89){0};
+sh_drop_89(&(t_65483));
+yv_string_drop(&(t_65481));
+sh_drop_89(&(v_232647));
+yv_string_drop(&(v_232610));
+yv_string_drop(&(v_232598));
+yv_string_drop(&(v_232566));
+yv_string_drop(&(v_232467));
+yv_string_drop(&(v_232458));
+sh_vec_drop_element_1(&(v_232447));
+return return_65484;
+sh_drop_89(&(t_65483));
+yv_string_drop(&(t_65481));
 }
-int64_t t_65522 = v_232817;
-sh_ref_1 t_65523 = (const yv_string *)yv_vec_at(&(v_232440), (int64_t)sizeof(yv_string), t_65522, 22130, 50);
-yv_string t_65524 = sh_fn_38(yv_string_view(&((*(t_65523)))));
-yv_string_push(&(v_232799), yv_string_view(&(t_65524)), 22130, 26);
-yv_string_drop(&(t_65524));
+sh_type_90 t_65485 = sh_fn_837();
+yv_str t_65486 = (yv_str){"probe-run", 9};
+yv_string t_65487 = sh_fn_494(yv_string_view(&(v_232566)), t_65486);
+int64_t t_65488 = (v_232423).f_10;
+bool t_65489 = true;
+sh_type_89 t_65490 = sh_fn_854(yv_string_view(&(v_232610)), t_65485, yv_string_view(&(t_65487)), t_65488, t_65489);
+sh_type_89 v_232725 = t_65490;
+t_65490 = (sh_type_89){0};
+sh_drop_89(&(t_65490));
+yv_string_drop(&(t_65487));
+sh_drop_90(&(t_65485));
+yv_str t_65491 = (yv_str){"probe_run", 9};
+yv_string t_65492 = sh_fn_842(v_232725);
+sh_fn_840(&(v_232467), t_65491, yv_string_view(&(t_65492)));
+yv_string_drop(&(t_65492));
+yv_str t_65493 = (yv_str){"passed", 6};
+bool t_65494 = (yv_str_cmp(yv_string_view(&((v_232725).f_0)), t_65493) != 0);
+if (t_65494)
+{
+yv_string t_65495 = sh_fn_873(yv_string_view(&((v_232725).f_0)));
+yv_str t_65496 = (yv_str){"host sanitizer runtime cannot execute the clean probe", 53};
+sh_type_89 t_65497 = sh_fn_872(yv_string_view(&(t_65495)), t_65496, yv_string_view(&(v_232467)));
+sh_type_89 return_65498 = t_65497;
+t_65497 = (sh_type_89){0};
+sh_drop_89(&(t_65497));
+yv_string_drop(&(t_65495));
+sh_drop_89(&(v_232725));
+sh_drop_89(&(v_232647));
+yv_string_drop(&(v_232610));
+yv_string_drop(&(v_232598));
+yv_string_drop(&(v_232566));
+yv_string_drop(&(v_232467));
+yv_string_drop(&(v_232458));
+sh_vec_drop_element_1(&(v_232447));
+return return_65498;
+sh_drop_89(&(t_65497));
+yv_string_drop(&(t_65495));
+}
+yv_str t_65499 = (yv_str){"[", 1};
+yv_string t_65500 = yv_string_from(t_65499, 22122, 22);
+yv_string v_232797 = t_65500;
+t_65500 = (yv_string){0};
+yv_string_drop(&(t_65500));
+yv_str t_65501 = (yv_str){"[", 1};
+yv_string t_65502 = yv_string_from(t_65501, 22123, 28);
+yv_string v_232806 = t_65502;
+t_65502 = (yv_string){0};
+yv_string_drop(&(t_65502));
+yv_str t_65503 = (yv_str){"passed", 6};
+yv_string t_65504 = yv_string_from(t_65503, 22124, 27);
+yv_string v_232815 = t_65504;
+t_65504 = (yv_string){0};
+yv_string_drop(&(t_65504));
+{
+int64_t t_65506 = INT64_C(0);
+int64_t t_65505 = (v_232447).len;
+for (int64_t v_232824 = t_65506; v_232824 < t_65505; v_232824++) {
+{
+int64_t t_65507 = v_232824;
+sh_ref_1 t_65508 = (const yv_string *)yv_vec_at(&(v_232447), (int64_t)sizeof(yv_string), t_65507, 22126, 29);
+yv_str t_65509 = v_232419;
+yv_str t_65510 = v_232427;
+sh_type_89 t_65511 = sh_fn_874(yv_string_view(&((*(t_65508)))), t_65509, t_65510, yv_string_view(&(v_232566)), v_232423);
+sh_type_89 v_232835 = t_65511;
+t_65511 = (sh_type_89){0};
+sh_drop_89(&(t_65511));
+int64_t t_65512 = v_232824;
+int64_t t_65513 = INT64_C(0);
+bool t_65514 = (t_65512 > t_65513);
+if (t_65514)
+{
+yv_str t_65515 = (yv_str){",", 1};
+yv_string_push(&(v_232797), t_65515, 22127, 27);
+}
+yv_string t_65516 = sh_fn_842(v_232835);
+yv_string_push(&(v_232797), yv_string_view(&(t_65516)), 22128, 16);
+yv_string_drop(&(t_65516));
+yv_str t_65517 = (yv_str){"passed", 6};
+bool t_65518 = (yv_str_cmp(yv_string_view(&((v_232835).f_0)), t_65517) == 0);
+if (t_65518)
+{
+int64_t t_65519 = (yv_string_view(&(v_232806))).len;
+int64_t t_65520 = INT64_C(1);
+bool t_65521 = (t_65519 > t_65520);
+if (t_65521)
+{
+yv_str t_65522 = (yv_str){",", 1};
+yv_string_push(&(v_232806), t_65522, 22130, 54);
+}
+int64_t t_65523 = v_232824;
+sh_ref_1 t_65524 = (const yv_string *)yv_vec_at(&(v_232447), (int64_t)sizeof(yv_string), t_65523, 22131, 50);
+yv_string t_65525 = sh_fn_38(yv_string_view(&((*(t_65524)))));
+yv_string_push(&(v_232806), yv_string_view(&(t_65525)), 22131, 26);
+yv_string_drop(&(t_65525));
 }
 else
 {
-yv_str t_65525 = (yv_str){"timeout", 7};
-bool t_65526 = (yv_str_cmp(yv_string_view(&((v_232828).f_0)), t_65525) == 0);
-bool t_65527 = t_65526;
-if (!t_65527) {
-yv_str t_65528 = (yv_str){"timeout", 7};
-bool t_65529 = (yv_str_cmp(yv_string_view(&(v_232808)), t_65528) != 0);
-bool t_65530 = t_65529;
-if (t_65530) {
-yv_str t_65531 = (yv_str){"failed", 6};
-bool t_65532 = (yv_str_cmp(yv_string_view(&((v_232828).f_0)), t_65531) == 0);
-t_65530 = t_65532;
+yv_str t_65526 = (yv_str){"timeout", 7};
+bool t_65527 = (yv_str_cmp(yv_string_view(&((v_232835).f_0)), t_65526) == 0);
+bool t_65528 = t_65527;
+if (!t_65528) {
+yv_str t_65529 = (yv_str){"timeout", 7};
+bool t_65530 = (yv_str_cmp(yv_string_view(&(v_232815)), t_65529) != 0);
+bool t_65531 = t_65530;
+if (t_65531) {
+yv_str t_65532 = (yv_str){"failed", 6};
+bool t_65533 = (yv_str_cmp(yv_string_view(&((v_232835).f_0)), t_65532) == 0);
+t_65531 = t_65533;
 }
-t_65527 = t_65530;
+t_65528 = t_65531;
 }
-bool t_65533 = t_65527;
-if (!t_65533) {
-yv_str t_65534 = (yv_str){"passed", 6};
-bool t_65535 = (yv_str_cmp(yv_string_view(&(v_232808)), t_65534) == 0);
-t_65533 = t_65535;
+bool t_65534 = t_65528;
+if (!t_65534) {
+yv_str t_65535 = (yv_str){"passed", 6};
+bool t_65536 = (yv_str_cmp(yv_string_view(&(v_232815)), t_65535) == 0);
+t_65534 = t_65536;
 }
-if (t_65533)
+if (t_65534)
 {
-yv_string t_65536 = yv_string_from(yv_string_view(&((v_232828).f_0)), 22132, 34);
-yv_string_drop(&(v_232808));
-v_232808 = t_65536;
-t_65536 = (yv_string){0};
-yv_string_drop(&(t_65536));
+yv_string t_65537 = yv_string_from(yv_string_view(&((v_232835).f_0)), 22133, 34);
+yv_string_drop(&(v_232815));
+v_232815 = t_65537;
+t_65537 = (yv_string){0};
+yv_string_drop(&(t_65537));
 }
 }
-sh_drop_89(&(v_232828));
+sh_drop_89(&(v_232835));
 }
 }
 }
-yv_str t_65537 = (yv_str){"]", 1};
-yv_string_push(&(v_232790), t_65537, 22135, 12);
 yv_str t_65538 = (yv_str){"]", 1};
-yv_string_push(&(v_232799), t_65538, 22136, 18);
-yv_str t_65539 = (yv_str){"capability_probes", 17};
-sh_fn_840(&(v_232460), t_65539, yv_string_view(&(v_232790)));
-yv_str t_65540 = (yv_str){"demonstrated_tools", 18};
-sh_fn_840(&(v_232460), t_65540, yv_string_view(&(v_232799)));
-yv_str t_65541 = (yv_str){"passed", 6};
-bool t_65542 = (yv_str_cmp(yv_string_view(&(v_232808)), t_65541) != 0);
-if (t_65542)
+yv_string_push(&(v_232797), t_65538, 22136, 12);
+yv_str t_65539 = (yv_str){"]", 1};
+yv_string_push(&(v_232806), t_65539, 22137, 18);
+yv_str t_65540 = (yv_str){"capability_probes", 17};
+sh_fn_840(&(v_232467), t_65540, yv_string_view(&(v_232797)));
+yv_str t_65541 = (yv_str){"demonstrated_tools", 18};
+sh_fn_840(&(v_232467), t_65541, yv_string_view(&(v_232806)));
+yv_str t_65542 = (yv_str){"passed", 6};
+bool t_65543 = (yv_str_cmp(yv_string_view(&(v_232815)), t_65542) != 0);
+if (t_65543)
 {
-yv_str t_65543 = (yv_str){"one or more tools did not demonstrate detection of the injected defect", 70};
-sh_type_89 t_65544 = sh_fn_872(yv_string_view(&(v_232808)), t_65543, yv_string_view(&(v_232460)));
-sh_type_89 return_65545 = t_65544;
-t_65544 = (sh_type_89){0};
-sh_drop_89(&(t_65544));
-yv_string_drop(&(v_232808));
-yv_string_drop(&(v_232799));
-yv_string_drop(&(v_232790));
-sh_drop_89(&(v_232718));
-sh_drop_89(&(v_232640));
-yv_string_drop(&(v_232603));
-yv_string_drop(&(v_232591));
-yv_string_drop(&(v_232559));
-yv_string_drop(&(v_232460));
-yv_string_drop(&(v_232451));
-sh_vec_drop_element_1(&(v_232440));
-return return_65545;
-sh_drop_89(&(t_65544));
+yv_str t_65544 = (yv_str){"one or more tools did not demonstrate detection of the injected defect", 70};
+sh_type_89 t_65545 = sh_fn_872(yv_string_view(&(v_232815)), t_65544, yv_string_view(&(v_232467)));
+sh_type_89 return_65546 = t_65545;
+t_65545 = (sh_type_89){0};
+sh_drop_89(&(t_65545));
+yv_string_drop(&(v_232815));
+yv_string_drop(&(v_232806));
+yv_string_drop(&(v_232797));
+sh_drop_89(&(v_232725));
+sh_drop_89(&(v_232647));
+yv_string_drop(&(v_232610));
+yv_string_drop(&(v_232598));
+yv_string_drop(&(v_232566));
+yv_string_drop(&(v_232467));
+yv_string_drop(&(v_232458));
+sh_vec_drop_element_1(&(v_232447));
+return return_65546;
+sh_drop_89(&(t_65545));
 }
-yv_str t_65546 = (yv_str){"main.c", 6};
-yv_string t_65547 = sh_fn_494(yv_string_view(&(v_232559)), t_65546);
-yv_string v_233005 = t_65547;
-t_65547 = (yv_string){0};
-yv_string_drop(&(t_65547));
-yv_str t_65548 = v_232424;
-sh_result_2 t_65549 = (sh_result_2){0};
-int64_t c_65550 = 0;
-int s_65550 = yv_fs_write_new_text(yv_string_view(&(v_233005)), t_65548, &c_65550, 22146, 8);
-if (s_65550 == 0) {
-t_65549.ok = true;
+yv_str t_65547 = (yv_str){"main.c", 6};
+yv_string t_65548 = sh_fn_494(yv_string_view(&(v_232566)), t_65547);
+yv_string v_233012 = t_65548;
+t_65548 = (yv_string){0};
+yv_string_drop(&(t_65548));
+yv_str t_65549 = v_232431;
+sh_result_2 t_65550 = (sh_result_2){0};
+int64_t c_65551 = 0;
+int s_65551 = yv_fs_write_new_text(yv_string_view(&(v_233012)), t_65549, &c_65551, 22147, 8);
+if (s_65551 == 0) {
+t_65550.ok = true;
 } else {
-t_65549.err.tag = s_65550 - 1;
-if (s_65550 == 1 || s_65550 == 2) t_65549.err.payload = c_65550;
+t_65550.err.tag = s_65551 - 1;
+if (s_65551 == 1 || s_65551 == 2) t_65550.err.payload = c_65551;
 }
-if ((t_65549).ok) {
-} else {
-{
-yv_str t_65551 = (yv_str){"failed", 6};
-yv_str t_65552 = (yv_str){"cannot restore application C input", 34};
-sh_type_89 t_65553 = sh_fn_872(t_65551, t_65552, yv_string_view(&(v_232460)));
-sh_type_89 return_65554 = t_65553;
-t_65553 = (sh_type_89){0};
-sh_drop_89(&(t_65553));
-yv_string_drop(&(v_233005));
-yv_string_drop(&(v_232808));
-yv_string_drop(&(v_232799));
-yv_string_drop(&(v_232790));
-sh_drop_89(&(v_232718));
-sh_drop_89(&(v_232640));
-yv_string_drop(&(v_232603));
-yv_string_drop(&(v_232591));
-yv_string_drop(&(v_232559));
-yv_string_drop(&(v_232460));
-yv_string_drop(&(v_232451));
-sh_vec_drop_element_1(&(v_232440));
-return return_65554;
-sh_drop_89(&(t_65553));
-}
-}
-yv_str t_65555 = (yv_str){"yavo_rt.h", 9};
-yv_string t_65556 = sh_fn_494(yv_string_view(&(v_232559)), t_65555);
-yv_string t_65557 = sh_fn_836();
-sh_result_2 t_65558 = (sh_result_2){0};
-int64_t c_65559 = 0;
-int s_65559 = yv_fs_write_new_text(yv_string_view(&(t_65556)), yv_string_view(&(t_65557)), &c_65559, 22147, 8);
-if (s_65559 == 0) {
-t_65558.ok = true;
-} else {
-t_65558.err.tag = s_65559 - 1;
-if (s_65559 == 1 || s_65559 == 2) t_65558.err.payload = c_65559;
-}
-if ((t_65558).ok) {
+if ((t_65550).ok) {
 } else {
 {
-yv_str t_65560 = (yv_str){"failed", 6};
-yv_str t_65561 = (yv_str){"cannot restore runtime header", 29};
-sh_type_89 t_65562 = sh_fn_872(t_65560, t_65561, yv_string_view(&(v_232460)));
-sh_type_89 return_65563 = t_65562;
-t_65562 = (sh_type_89){0};
-sh_drop_89(&(t_65562));
+yv_str t_65552 = (yv_str){"failed", 6};
+yv_str t_65553 = (yv_str){"cannot restore application C input", 34};
+sh_type_89 t_65554 = sh_fn_872(t_65552, t_65553, yv_string_view(&(v_232467)));
+sh_type_89 return_65555 = t_65554;
+t_65554 = (sh_type_89){0};
+sh_drop_89(&(t_65554));
+yv_string_drop(&(v_233012));
+yv_string_drop(&(v_232815));
+yv_string_drop(&(v_232806));
+yv_string_drop(&(v_232797));
+sh_drop_89(&(v_232725));
+sh_drop_89(&(v_232647));
+yv_string_drop(&(v_232610));
+yv_string_drop(&(v_232598));
+yv_string_drop(&(v_232566));
+yv_string_drop(&(v_232467));
+yv_string_drop(&(v_232458));
+sh_vec_drop_element_1(&(v_232447));
+return return_65555;
+sh_drop_89(&(t_65554));
+}
+}
+yv_str t_65556 = (yv_str){"yavo_rt.h", 9};
+yv_string t_65557 = sh_fn_494(yv_string_view(&(v_232566)), t_65556);
+yv_string t_65558 = sh_fn_836();
+sh_result_2 t_65559 = (sh_result_2){0};
+int64_t c_65560 = 0;
+int s_65560 = yv_fs_write_new_text(yv_string_view(&(t_65557)), yv_string_view(&(t_65558)), &c_65560, 22148, 8);
+if (s_65560 == 0) {
+t_65559.ok = true;
+} else {
+t_65559.err.tag = s_65560 - 1;
+if (s_65560 == 1 || s_65560 == 2) t_65559.err.payload = c_65560;
+}
+if ((t_65559).ok) {
+} else {
+{
+yv_str t_65561 = (yv_str){"failed", 6};
+yv_str t_65562 = (yv_str){"cannot restore runtime header", 29};
+sh_type_89 t_65563 = sh_fn_872(t_65561, t_65562, yv_string_view(&(v_232467)));
+sh_type_89 return_65564 = t_65563;
+t_65563 = (sh_type_89){0};
+sh_drop_89(&(t_65563));
+yv_string_drop(&(t_65558));
 yv_string_drop(&(t_65557));
-yv_string_drop(&(t_65556));
-yv_string_drop(&(v_233005));
-yv_string_drop(&(v_232808));
-yv_string_drop(&(v_232799));
-yv_string_drop(&(v_232790));
-sh_drop_89(&(v_232718));
-sh_drop_89(&(v_232640));
-yv_string_drop(&(v_232603));
-yv_string_drop(&(v_232591));
-yv_string_drop(&(v_232559));
-yv_string_drop(&(v_232460));
-yv_string_drop(&(v_232451));
-sh_vec_drop_element_1(&(v_232440));
-return return_65563;
-sh_drop_89(&(t_65562));
+yv_string_drop(&(v_233012));
+yv_string_drop(&(v_232815));
+yv_string_drop(&(v_232806));
+yv_string_drop(&(v_232797));
+sh_drop_89(&(v_232725));
+sh_drop_89(&(v_232647));
+yv_string_drop(&(v_232610));
+yv_string_drop(&(v_232598));
+yv_string_drop(&(v_232566));
+yv_string_drop(&(v_232467));
+yv_string_drop(&(v_232458));
+sh_vec_drop_element_1(&(v_232447));
+return return_65564;
+sh_drop_89(&(t_65563));
 }
 }
+yv_string_drop(&(t_65558));
 yv_string_drop(&(t_65557));
-yv_string_drop(&(t_65556));
-yv_str t_65564 = (yv_str){"program", 7};
-yv_string t_65565 = sh_fn_868(yv_string_view(&(v_232559)), t_65564);
-yv_string v_233073 = t_65565;
-t_65565 = (yv_string){0};
-yv_string_drop(&(t_65565));
-yv_str t_65566 = v_232420;
-yv_string t_65567 = sh_fn_867();
-yv_str t_65568 = v_232412;
-yv_str t_65569 = (yv_str){"", 0};
-yv_str t_65570 = (yv_str){"application-build", 17};
-yv_string t_65571 = sh_fn_494(yv_string_view(&(v_232559)), t_65570);
-int64_t t_65572 = (v_232416).f_11;
-sh_type_89 t_65573 = sh_fn_855(t_65566, yv_string_view(&(v_233005)), yv_string_view(&(v_232559)), yv_string_view(&(v_233073)), yv_string_view(&(t_65567)), t_65568, t_65569, yv_string_view(&(t_65571)), t_65572);
-sh_type_89 v_233083 = t_65573;
-t_65573 = (sh_type_89){0};
-sh_drop_89(&(t_65573));
-yv_string_drop(&(t_65571));
-yv_string_drop(&(t_65567));
-yv_str t_65574 = (yv_str){"build", 5};
-yv_string t_65575 = sh_fn_842(v_233083);
-sh_fn_840(&(v_232460), t_65574, yv_string_view(&(t_65575)));
-yv_string_drop(&(t_65575));
-yv_str t_65576 = (yv_str){"passed", 6};
-bool t_65577 = (yv_str_cmp(yv_string_view(&((v_233083).f_0)), t_65576) != 0);
-if (t_65577)
+yv_str t_65565 = (yv_str){"program", 7};
+yv_string t_65566 = sh_fn_868(yv_string_view(&(v_232566)), t_65565);
+yv_string v_233080 = t_65566;
+t_65566 = (yv_string){0};
+yv_string_drop(&(t_65566));
+yv_str t_65567 = v_232427;
+yv_string t_65568 = sh_fn_867();
+yv_str t_65569 = v_232419;
+yv_str t_65570 = (yv_str){"", 0};
+yv_str t_65571 = (yv_str){"application-build", 17};
+yv_string t_65572 = sh_fn_494(yv_string_view(&(v_232566)), t_65571);
+int64_t t_65573 = (v_232423).f_11;
+sh_type_89 t_65574 = sh_fn_855(t_65567, yv_string_view(&(v_233012)), yv_string_view(&(v_232566)), yv_string_view(&(v_233080)), yv_string_view(&(t_65568)), t_65569, t_65570, yv_string_view(&(t_65572)), t_65573);
+sh_type_89 v_233090 = t_65574;
+t_65574 = (sh_type_89){0};
+sh_drop_89(&(t_65574));
+yv_string_drop(&(t_65572));
+yv_string_drop(&(t_65568));
+yv_str t_65575 = (yv_str){"build", 5};
+yv_string t_65576 = sh_fn_842(v_233090);
+sh_fn_840(&(v_232467), t_65575, yv_string_view(&(t_65576)));
+yv_string_drop(&(t_65576));
+yv_str t_65577 = (yv_str){"passed", 6};
+bool t_65578 = (yv_str_cmp(yv_string_view(&((v_233090).f_0)), t_65577) != 0);
+if (t_65578)
 {
-yv_str t_65578 = (yv_str){"instrumentation is available but application compilation failed", 63};
-sh_type_89 t_65579 = sh_fn_872(yv_string_view(&((v_233083).f_0)), t_65578, yv_string_view(&(v_232460)));
-sh_type_89 return_65580 = t_65579;
-t_65579 = (sh_type_89){0};
-sh_drop_89(&(t_65579));
-sh_drop_89(&(v_233083));
-yv_string_drop(&(v_233073));
-yv_string_drop(&(v_233005));
-yv_string_drop(&(v_232808));
-yv_string_drop(&(v_232799));
-yv_string_drop(&(v_232790));
-sh_drop_89(&(v_232718));
-sh_drop_89(&(v_232640));
-yv_string_drop(&(v_232603));
-yv_string_drop(&(v_232591));
-yv_string_drop(&(v_232559));
-yv_string_drop(&(v_232460));
-yv_string_drop(&(v_232451));
-sh_vec_drop_element_1(&(v_232440));
-return return_65580;
-sh_drop_89(&(t_65579));
+yv_str t_65579 = (yv_str){"instrumentation is available but application compilation failed", 63};
+sh_type_89 t_65580 = sh_fn_872(yv_string_view(&((v_233090).f_0)), t_65579, yv_string_view(&(v_232467)));
+sh_type_89 return_65581 = t_65580;
+t_65580 = (sh_type_89){0};
+sh_drop_89(&(t_65580));
+sh_drop_89(&(v_233090));
+yv_string_drop(&(v_233080));
+yv_string_drop(&(v_233012));
+yv_string_drop(&(v_232815));
+yv_string_drop(&(v_232806));
+yv_string_drop(&(v_232797));
+sh_drop_89(&(v_232725));
+sh_drop_89(&(v_232647));
+yv_string_drop(&(v_232610));
+yv_string_drop(&(v_232598));
+yv_string_drop(&(v_232566));
+yv_string_drop(&(v_232467));
+yv_string_drop(&(v_232458));
+sh_vec_drop_element_1(&(v_232447));
+return return_65581;
+sh_drop_89(&(t_65580));
 }
-yv_str t_65581 = (yv_str){"application-run", 15};
-yv_string t_65582 = sh_fn_494(yv_string_view(&(v_232559)), t_65581);
-int64_t t_65583 = (v_232416).f_10;
-bool t_65584 = true;
-sh_type_89 t_65585 = sh_fn_854(yv_string_view(&(v_233073)), v_232432, yv_string_view(&(t_65582)), t_65583, t_65584);
-sh_type_89 v_233158 = t_65585;
-t_65585 = (sh_type_89){0};
-sh_drop_89(&(t_65585));
-yv_string_drop(&(t_65582));
-yv_string_push(&(v_232460), yv_string_view(&((v_233158).f_2)), 22158, 12);
-yv_string t_65586 = v_232460;
-v_232460 = (yv_string){0};
-yv_string_drop(&((v_233158).f_2));
-(v_233158).f_2 = t_65586;
-t_65586 = (yv_string){0};
-yv_string_drop(&(t_65586));
-sh_type_89 t_65587 = v_233158;
-v_233158 = (sh_type_89){0};
-sh_type_89 return_65588 = t_65587;
-t_65587 = (sh_type_89){0};
-sh_drop_89(&(t_65587));
-sh_drop_89(&(v_233158));
-sh_drop_89(&(v_233083));
-yv_string_drop(&(v_233073));
-yv_string_drop(&(v_233005));
-yv_string_drop(&(v_232808));
-yv_string_drop(&(v_232799));
-yv_string_drop(&(v_232790));
-sh_drop_89(&(v_232718));
-sh_drop_89(&(v_232640));
-yv_string_drop(&(v_232603));
-yv_string_drop(&(v_232591));
-yv_string_drop(&(v_232559));
-yv_string_drop(&(v_232460));
-yv_string_drop(&(v_232451));
-sh_vec_drop_element_1(&(v_232440));
-return return_65588;
-sh_drop_89(&(t_65587));
-sh_drop_89(&(v_233158));
-sh_drop_89(&(v_233083));
-yv_string_drop(&(v_233073));
-yv_string_drop(&(v_233005));
-yv_string_drop(&(v_232808));
-yv_string_drop(&(v_232799));
-yv_string_drop(&(v_232790));
-sh_drop_89(&(v_232718));
-sh_drop_89(&(v_232640));
-yv_string_drop(&(v_232603));
-yv_string_drop(&(v_232591));
-yv_string_drop(&(v_232559));
-yv_string_drop(&(v_232460));
-yv_string_drop(&(v_232451));
-sh_vec_drop_element_1(&(v_232440));
-}
-}
-static sh_type_94 sh_fn_876(int64_t v_233335, int64_t v_233339, yv_str v_233343)
-{
-{
-int64_t t_65589 = v_233335;
-int64_t t_65590 = v_233339;
-yv_str t_65591 = v_233343;
-yv_string t_65592 = yv_string_from(t_65591, 22199, 72);
-sh_type_94 t_65593 = (sh_type_94){.f_0 = t_65589, .f_1 = t_65590, .f_2 = t_65592};
-t_65592 = (yv_string){0};
-sh_type_94 return_65594 = t_65593;
-t_65593 = (sh_type_94){0};
-sh_drop_94(&(t_65593));
-yv_string_drop(&(t_65592));
-return return_65594;
-sh_drop_94(&(t_65593));
-yv_string_drop(&(t_65592));
+yv_str t_65582 = (yv_str){"application-run", 15};
+yv_string t_65583 = sh_fn_494(yv_string_view(&(v_232566)), t_65582);
+int64_t t_65584 = (v_232423).f_10;
+bool t_65585 = true;
+sh_type_89 t_65586 = sh_fn_854(yv_string_view(&(v_233080)), v_232439, yv_string_view(&(t_65583)), t_65584, t_65585);
+sh_type_89 v_233165 = t_65586;
+t_65586 = (sh_type_89){0};
+sh_drop_89(&(t_65586));
+yv_string_drop(&(t_65583));
+yv_string_push(&(v_232467), yv_string_view(&((v_233165).f_2)), 22159, 12);
+yv_string t_65587 = v_232467;
+v_232467 = (yv_string){0};
+yv_string_drop(&((v_233165).f_2));
+(v_233165).f_2 = t_65587;
+t_65587 = (yv_string){0};
+yv_string_drop(&(t_65587));
+sh_type_89 t_65588 = v_233165;
+v_233165 = (sh_type_89){0};
+sh_type_89 return_65589 = t_65588;
+t_65588 = (sh_type_89){0};
+sh_drop_89(&(t_65588));
+sh_drop_89(&(v_233165));
+sh_drop_89(&(v_233090));
+yv_string_drop(&(v_233080));
+yv_string_drop(&(v_233012));
+yv_string_drop(&(v_232815));
+yv_string_drop(&(v_232806));
+yv_string_drop(&(v_232797));
+sh_drop_89(&(v_232725));
+sh_drop_89(&(v_232647));
+yv_string_drop(&(v_232610));
+yv_string_drop(&(v_232598));
+yv_string_drop(&(v_232566));
+yv_string_drop(&(v_232467));
+yv_string_drop(&(v_232458));
+sh_vec_drop_element_1(&(v_232447));
+return return_65589;
+sh_drop_89(&(t_65588));
+sh_drop_89(&(v_233165));
+sh_drop_89(&(v_233090));
+yv_string_drop(&(v_233080));
+yv_string_drop(&(v_233012));
+yv_string_drop(&(v_232815));
+yv_string_drop(&(v_232806));
+yv_string_drop(&(v_232797));
+sh_drop_89(&(v_232725));
+sh_drop_89(&(v_232647));
+yv_string_drop(&(v_232610));
+yv_string_drop(&(v_232598));
+yv_string_drop(&(v_232566));
+yv_string_drop(&(v_232467));
+yv_string_drop(&(v_232458));
+sh_vec_drop_element_1(&(v_232447));
 }
 }
-static bool sh_fn_877(yv_str v_233375, int64_t v_233379)
+static sh_type_94 sh_fn_876(int64_t v_233342, int64_t v_233346, yv_str v_233350)
 {
 {
-int64_t t_65595 = v_233379;
-int64_t t_65596 = INT64_C(0);
-bool t_65597 = (t_65595 < t_65596);
-bool t_65598 = t_65597;
-if (!t_65598) {
-int64_t t_65599 = v_233379;
-yv_str t_65600 = v_233375;
-int64_t t_65601 = (t_65600).len;
-bool t_65602 = (t_65599 > t_65601);
-t_65598 = t_65602;
-}
-if (t_65598)
-{
-bool t_65603 = false;
-bool return_65604 = t_65603;
-return return_65604;
-}
-int64_t t_65605 = v_233379;
-yv_str t_65606 = v_233375;
-int64_t t_65607 = (t_65606).len;
-bool t_65608 = (t_65605 == t_65607);
-bool t_65609 = t_65608;
-if (!t_65609) {
-yv_str t_65610 = v_233375;
-int64_t t_65611 = v_233379;
-uint8_t t_65612 = yv_str_at(t_65610, (int64_t)t_65611, 22204, 38);
-uint8_t t_65613 = UINT8_C(128);
-bool t_65614 = (t_65612 < t_65613);
-t_65609 = t_65614;
-}
-bool t_65615 = t_65609;
-if (!t_65615) {
-yv_str t_65616 = v_233375;
-int64_t t_65617 = v_233379;
-uint8_t t_65618 = yv_str_at(t_65616, (int64_t)t_65617, 22204, 62);
-uint8_t t_65619 = UINT8_C(192);
-bool t_65620 = (t_65618 >= t_65619);
-t_65615 = t_65620;
-}
-bool return_65621 = t_65615;
-return return_65621;
+int64_t t_65590 = v_233342;
+int64_t t_65591 = v_233346;
+yv_str t_65592 = v_233350;
+yv_string t_65593 = yv_string_from(t_65592, 22200, 72);
+sh_type_94 t_65594 = (sh_type_94){.f_0 = t_65590, .f_1 = t_65591, .f_2 = t_65593};
+t_65593 = (yv_string){0};
+sh_type_94 return_65595 = t_65594;
+t_65594 = (sh_type_94){0};
+sh_drop_94(&(t_65594));
+yv_string_drop(&(t_65593));
+return return_65595;
+sh_drop_94(&(t_65594));
+yv_string_drop(&(t_65593));
 }
 }
-static bool sh_fn_878(sh_type_94 v_233431, sh_type_94 v_233435)
+static bool sh_fn_877(yv_str v_233382, int64_t v_233386)
 {
 {
-int64_t t_65622 = (v_233431).f_0;
-int64_t t_65623 = (v_233435).f_0;
-bool t_65624 = (t_65622 != t_65623);
-if (t_65624)
-{
-int64_t t_65625 = (v_233431).f_0;
-int64_t t_65626 = (v_233435).f_0;
-bool t_65627 = (t_65625 < t_65626);
-bool return_65628 = t_65627;
-return return_65628;
+int64_t t_65596 = v_233386;
+int64_t t_65597 = INT64_C(0);
+bool t_65598 = (t_65596 < t_65597);
+bool t_65599 = t_65598;
+if (!t_65599) {
+int64_t t_65600 = v_233386;
+yv_str t_65601 = v_233382;
+int64_t t_65602 = (t_65601).len;
+bool t_65603 = (t_65600 > t_65602);
+t_65599 = t_65603;
 }
-int64_t t_65629 = (v_233431).f_1;
-int64_t t_65630 = (v_233435).f_1;
-bool t_65631 = (t_65629 != t_65630);
-if (t_65631)
+if (t_65599)
 {
-int64_t t_65632 = (v_233431).f_1;
-int64_t t_65633 = (v_233435).f_1;
-bool t_65634 = (t_65632 < t_65633);
-bool return_65635 = t_65634;
-return return_65635;
+bool t_65604 = false;
+bool return_65605 = t_65604;
+return return_65605;
 }
-bool t_65636 = (yv_str_cmp(yv_string_view(&((v_233431).f_2)), yv_string_view(&((v_233435).f_2))) < 0);
-bool return_65637 = t_65636;
-return return_65637;
+int64_t t_65606 = v_233386;
+yv_str t_65607 = v_233382;
+int64_t t_65608 = (t_65607).len;
+bool t_65609 = (t_65606 == t_65608);
+bool t_65610 = t_65609;
+if (!t_65610) {
+yv_str t_65611 = v_233382;
+int64_t t_65612 = v_233386;
+uint8_t t_65613 = yv_str_at(t_65611, (int64_t)t_65612, 22205, 38);
+uint8_t t_65614 = UINT8_C(128);
+bool t_65615 = (t_65613 < t_65614);
+t_65610 = t_65615;
+}
+bool t_65616 = t_65610;
+if (!t_65616) {
+yv_str t_65617 = v_233382;
+int64_t t_65618 = v_233386;
+uint8_t t_65619 = yv_str_at(t_65617, (int64_t)t_65618, 22205, 62);
+uint8_t t_65620 = UINT8_C(192);
+bool t_65621 = (t_65619 >= t_65620);
+t_65616 = t_65621;
+}
+bool return_65622 = t_65616;
+return return_65622;
 }
 }
-static yv_vec sh_fn_879(yv_vec v_233494)
+static bool sh_fn_878(sh_type_94 v_233438, sh_type_94 v_233442)
 {
 {
-yv_vec t_65638 = yv_vec_with_cap((int64_t)sizeof(int64_t), 0, 22214, 29);
-yv_vec v_233508 = t_65638;
-t_65638 = (yv_vec){0};
-yv_vec_free(&(t_65638));
+int64_t t_65623 = (v_233438).f_0;
+int64_t t_65624 = (v_233442).f_0;
+bool t_65625 = (t_65623 != t_65624);
+if (t_65625)
 {
-int64_t t_65640 = INT64_C(0);
-int64_t t_65639 = (v_233494).len;
-for (int64_t v_233519 = t_65640; v_233519 < t_65639; v_233519++) {
+int64_t t_65626 = (v_233438).f_0;
+int64_t t_65627 = (v_233442).f_0;
+bool t_65628 = (t_65626 < t_65627);
+bool return_65629 = t_65628;
+return return_65629;
+}
+int64_t t_65630 = (v_233438).f_1;
+int64_t t_65631 = (v_233442).f_1;
+bool t_65632 = (t_65630 != t_65631);
+if (t_65632)
 {
-int64_t t_65641 = v_233519;
-*(int64_t *)yv_vec_push_slot(&(v_233508), (int64_t)sizeof(int64_t), 22216, 17) = t_65641;
-int64_t t_65642 = v_233519;
-int64_t v_233537 = t_65642;
+int64_t t_65633 = (v_233438).f_1;
+int64_t t_65634 = (v_233442).f_1;
+bool t_65635 = (t_65633 < t_65634);
+bool return_65636 = t_65635;
+return return_65636;
+}
+bool t_65637 = (yv_str_cmp(yv_string_view(&((v_233438).f_2)), yv_string_view(&((v_233442).f_2))) < 0);
+bool return_65638 = t_65637;
+return return_65638;
+}
+}
+static yv_vec sh_fn_879(yv_vec v_233501)
+{
+{
+yv_vec t_65639 = yv_vec_with_cap((int64_t)sizeof(int64_t), 0, 22215, 29);
+yv_vec v_233515 = t_65639;
+t_65639 = (yv_vec){0};
+yv_vec_free(&(t_65639));
+{
+int64_t t_65641 = INT64_C(0);
+int64_t t_65640 = (v_233501).len;
+for (int64_t v_233526 = t_65641; v_233526 < t_65640; v_233526++) {
+{
+int64_t t_65642 = v_233526;
+*(int64_t *)yv_vec_push_slot(&(v_233515), (int64_t)sizeof(int64_t), 22217, 17) = t_65642;
+int64_t t_65643 = v_233526;
+int64_t v_233544 = t_65643;
 for (;;) {
-int64_t t_65643 = v_233537;
-int64_t t_65644 = INT64_C(0);
-bool t_65645 = (t_65643 > t_65644);
-bool t_65646 = t_65645;
-if (t_65646) {
-int64_t t_65647 = v_233519;
-sh_ref_36 t_65648 = (const sh_type_94 *)yv_vec_at(&(v_233494), (int64_t)sizeof(sh_type_94), t_65647, 22218, 30);
-int64_t t_65649 = v_233537;
-int64_t t_65650 = INT64_C(1);
-int64_t t_65651 = yv_sub_i64(t_65649, t_65650, 22218, 56);
-int64_t t_65652 = *(int64_t *)yv_vec_at(&(v_233508), (int64_t)sizeof(int64_t), t_65651, 22218, 46);
-sh_ref_36 t_65653 = (const sh_type_94 *)yv_vec_at(&(v_233494), (int64_t)sizeof(sh_type_94), t_65652, 22218, 40);
-bool t_65654 = sh_fn_878((*(t_65648)), (*(t_65653)));
-t_65646 = t_65654;
+int64_t t_65644 = v_233544;
+int64_t t_65645 = INT64_C(0);
+bool t_65646 = (t_65644 > t_65645);
+bool t_65647 = t_65646;
+if (t_65647) {
+int64_t t_65648 = v_233526;
+sh_ref_36 t_65649 = (const sh_type_94 *)yv_vec_at(&(v_233501), (int64_t)sizeof(sh_type_94), t_65648, 22219, 30);
+int64_t t_65650 = v_233544;
+int64_t t_65651 = INT64_C(1);
+int64_t t_65652 = yv_sub_i64(t_65650, t_65651, 22219, 56);
+int64_t t_65653 = *(int64_t *)yv_vec_at(&(v_233515), (int64_t)sizeof(int64_t), t_65652, 22219, 46);
+sh_ref_36 t_65654 = (const sh_type_94 *)yv_vec_at(&(v_233501), (int64_t)sizeof(sh_type_94), t_65653, 22219, 40);
+bool t_65655 = sh_fn_878((*(t_65649)), (*(t_65654)));
+t_65647 = t_65655;
 }
-if (!t_65646) break;
+if (!t_65647) break;
 {
-int64_t t_65655 = v_233537;
-int64_t t_65656 = INT64_C(1);
-int64_t t_65657 = yv_sub_i64(t_65655, t_65656, 22219, 38);
-int64_t t_65658 = *(int64_t *)yv_vec_at(&(v_233508), (int64_t)sizeof(int64_t), t_65657, 22219, 28);
-int64_t v_233565 = t_65658;
-int64_t t_65659 = v_233565;
-int64_t t_65660 = v_233537;
-int64_t *slot_65661 = (int64_t *)yv_vec_at(&(v_233508), (int64_t)sizeof(int64_t), t_65660, 22220, 13);
-(*slot_65661) = t_65659;
-int64_t t_65662 = INT64_C(1);
-v_233537 = yv_sub_i64(v_233537, t_65662, 22221, 15);
+int64_t t_65656 = v_233544;
+int64_t t_65657 = INT64_C(1);
+int64_t t_65658 = yv_sub_i64(t_65656, t_65657, 22220, 38);
+int64_t t_65659 = *(int64_t *)yv_vec_at(&(v_233515), (int64_t)sizeof(int64_t), t_65658, 22220, 28);
+int64_t v_233572 = t_65659;
+int64_t t_65660 = v_233572;
+int64_t t_65661 = v_233544;
+int64_t *slot_65662 = (int64_t *)yv_vec_at(&(v_233515), (int64_t)sizeof(int64_t), t_65661, 22221, 13);
+(*slot_65662) = t_65660;
+int64_t t_65663 = INT64_C(1);
+v_233544 = yv_sub_i64(v_233544, t_65663, 22222, 15);
 }
 }
-int64_t t_65663 = v_233519;
-int64_t t_65664 = v_233537;
-int64_t *slot_65665 = (int64_t *)yv_vec_at(&(v_233508), (int64_t)sizeof(int64_t), t_65664, 22223, 9);
-(*slot_65665) = t_65663;
+int64_t t_65664 = v_233526;
+int64_t t_65665 = v_233544;
+int64_t *slot_65666 = (int64_t *)yv_vec_at(&(v_233515), (int64_t)sizeof(int64_t), t_65665, 22224, 9);
+(*slot_65666) = t_65664;
 }
 }
 }
-yv_vec t_65666 = v_233508;
-v_233508 = (yv_vec){0};
-yv_vec return_65667 = t_65666;
-t_65666 = (yv_vec){0};
-yv_vec_free(&(t_65666));
-yv_vec_free(&(v_233508));
-return return_65667;
-yv_vec_free(&(t_65666));
-yv_vec_free(&(v_233508));
+yv_vec t_65667 = v_233515;
+v_233515 = (yv_vec){0};
+yv_vec return_65668 = t_65667;
+t_65667 = (yv_vec){0};
+yv_vec_free(&(t_65667));
+yv_vec_free(&(v_233515));
+return return_65668;
+yv_vec_free(&(t_65667));
+yv_vec_free(&(v_233515));
 }
 }
-static sh_result_16 sh_fn_880(yv_str v_233605, yv_vec v_233609)
-{
-{
-yv_vec t_65668 = yv_vec_with_cap((int64_t)sizeof(sh_type_94), 0, 22230, 34);
-yv_vec v_233622 = t_65668;
-t_65668 = (yv_vec){0};
-sh_vec_drop_element_36(&(t_65668));
-{
-for (int64_t iter_65669 = 0; iter_65669 < (v_233609).len; iter_65669++) {
-sh_ref_37 v_233633 = &((sh_type_95 *)(v_233609).ptr)[iter_65669];
+static sh_result_16 sh_fn_880(yv_str v_233612, yv_vec v_233616)
 {
 {
-sh_ref_37 t_65670 = v_233633;
-for (int64_t iter_65671 = 0; iter_65671 < (((*(t_65670))).f_7).len; iter_65671++) {
-sh_ref_36 v_233638 = &((sh_type_94 *)(((*(t_65670))).f_7).ptr)[iter_65671];
+yv_vec t_65669 = yv_vec_with_cap((int64_t)sizeof(sh_type_94), 0, 22231, 34);
+yv_vec v_233629 = t_65669;
+t_65669 = (yv_vec){0};
+sh_vec_drop_element_36(&(t_65669));
 {
-sh_ref_36 t_65672 = v_233638;
-int64_t t_65673 = ((*(t_65672))).f_0;
-sh_ref_36 t_65674 = v_233638;
-int64_t t_65675 = ((*(t_65674))).f_1;
-bool t_65676 = (t_65673 > t_65675);
-bool t_65677 = t_65676;
-if (!t_65677) {
-yv_str t_65678 = v_233605;
-sh_ref_36 t_65679 = v_233638;
-int64_t t_65680 = ((*(t_65679))).f_0;
-bool t_65681 = sh_fn_877(t_65678, t_65680);
-bool t_65682 = (!t_65681);
-t_65677 = t_65682;
-}
-bool t_65683 = t_65677;
-if (!t_65683) {
-yv_str t_65684 = v_233605;
-sh_ref_36 t_65685 = v_233638;
-int64_t t_65686 = ((*(t_65685))).f_1;
-bool t_65687 = sh_fn_877(t_65684, t_65686);
-bool t_65688 = (!t_65687);
-t_65683 = t_65688;
-}
-if (t_65683)
-{
-yv_str t_65689 = (yv_str){"repair contains an invalid UTF-8 byte range", 43};
-yv_string t_65690 = yv_string_from(t_65689, 22234, 74);
-sh_result_16 t_65691 = (sh_result_16){ .ok = false, .err = t_65690 };
-t_65690 = (yv_string){0};
-sh_result_16 return_65692 = t_65691;
-t_65691 = (sh_result_16){0};
-sh_result_drop_16(&(t_65691));
-yv_string_drop(&(t_65690));
-sh_vec_drop_element_36(&(v_233622));
-return return_65692;
-sh_result_drop_16(&(t_65691));
-yv_string_drop(&(t_65690));
-}
-yv_str t_65693 = v_233605;
-sh_ref_36 t_65694 = v_233638;
-int64_t t_65695 = ((*(t_65694))).f_0;
-sh_ref_36 t_65696 = v_233638;
-int64_t t_65697 = ((*(t_65696))).f_1;
-yv_str t_65698 = yv_str_slice(t_65693, t_65695, t_65697, 22236, 16);
-sh_ref_36 t_65699 = v_233638;
-bool t_65700 = (yv_str_cmp(t_65698, yv_string_view(&(((*(t_65699))).f_2))) != 0);
-if (t_65700)
-{
-sh_ref_36 t_65701 = v_233638;
-int64_t t_65702 = ((*(t_65701))).f_0;
-sh_ref_36 t_65703 = v_233638;
-int64_t t_65704 = ((*(t_65703))).f_1;
-sh_ref_36 t_65705 = v_233638;
-sh_type_94 t_65706 = sh_fn_876(t_65702, t_65704, yv_string_view(&(((*(t_65705))).f_2)));
-*(sh_type_94 *)yv_vec_push_slot(&(v_233622), (int64_t)sizeof(sh_type_94), 22237, 23) = t_65706;
-t_65706 = (sh_type_94){0};
-sh_drop_94(&(t_65706));
-}
-}
-}
-}
-}
-}
-}
-yv_string t_65707 = (yv_string){0};
-yv_string v_233728 = t_65707;
-t_65707 = (yv_string){0};
-yv_string_drop(&(t_65707));
-int64_t t_65708 = INT64_C(0);
-int64_t v_233735 = t_65708;
-int64_t t_65709 = INT64_C(1);
-int64_t t_65710 = yv_neg_i64(t_65709, 22243, 16);
-int64_t v_233740 = t_65710;
-yv_vec t_65711 = sh_fn_879(v_233622);
-yv_vec v_233746 = t_65711;
-t_65711 = (yv_vec){0};
-yv_vec_free(&(t_65711));
-{
-for (int64_t iter_65712 = 0; iter_65712 < (v_233746).len; iter_65712++) {
-int64_t v_233754 = ((int64_t *)(v_233746).ptr)[iter_65712];
-{
-int64_t t_65713 = v_233754;
-sh_type_94 *slot_65714 = (sh_type_94 *)yv_vec_at(&(v_233622), (int64_t)sizeof(sh_type_94), t_65713, 22246, 37);
-sh_ref_36 t_65715 = &((*slot_65714));
-sh_ref_36 v_233759 = t_65715;
-int64_t t_65716 = v_233740;
-int64_t t_65717 = INT64_C(0);
-bool t_65718 = (t_65716 >= t_65717);
-if (t_65718)
-{
-int64_t t_65719 = v_233740;
-sh_type_94 *slot_65720 = (sh_type_94 *)yv_vec_at(&(v_233622), (int64_t)sizeof(sh_type_94), t_65719, 22248, 39);
-sh_ref_36 t_65721 = &((*slot_65720));
-sh_ref_36 v_233776 = t_65721;
-sh_ref_36 t_65722 = v_233759;
-int64_t t_65723 = ((*(t_65722))).f_0;
-sh_ref_36 t_65724 = v_233776;
-int64_t t_65725 = ((*(t_65724))).f_0;
-bool t_65726 = (t_65723 == t_65725);
-bool t_65727 = t_65726;
-if (t_65727) {
-sh_ref_36 t_65728 = v_233759;
-int64_t t_65729 = ((*(t_65728))).f_1;
-sh_ref_36 t_65730 = v_233776;
-int64_t t_65731 = ((*(t_65730))).f_1;
-bool t_65732 = (t_65729 == t_65731);
-t_65727 = t_65732;
-}
-bool t_65733 = t_65727;
-if (t_65733) {
-sh_ref_36 t_65734 = v_233759;
-sh_ref_36 t_65735 = v_233776;
-bool t_65736 = (yv_str_cmp(yv_string_view(&(((*(t_65734))).f_2)), yv_string_view(&(((*(t_65735))).f_2))) == 0);
-t_65733 = t_65736;
-}
-if (t_65733)
-{
-continue;
-}
-sh_ref_36 t_65737 = v_233759;
-int64_t t_65738 = ((*(t_65737))).f_0;
-sh_ref_36 t_65739 = v_233776;
-int64_t t_65740 = ((*(t_65739))).f_1;
-bool t_65741 = (t_65738 < t_65740);
-bool t_65742 = t_65741;
-if (!t_65742) {
-sh_ref_36 t_65743 = v_233759;
-int64_t t_65744 = ((*(t_65743))).f_0;
-sh_ref_36 t_65745 = v_233776;
-int64_t t_65746 = ((*(t_65745))).f_0;
-bool t_65747 = (t_65744 == t_65746);
-t_65742 = t_65747;
-}
-if (t_65742)
-{
-yv_str t_65748 = (yv_str){"repair contains overlapping edits", 33};
-yv_string t_65749 = yv_string_from(t_65748, 22251, 64);
-sh_result_16 t_65750 = (sh_result_16){ .ok = false, .err = t_65749 };
-t_65749 = (yv_string){0};
-sh_result_16 return_65751 = t_65750;
-t_65750 = (sh_result_16){0};
-sh_result_drop_16(&(t_65750));
-yv_string_drop(&(t_65749));
-yv_vec_free(&(v_233746));
-yv_string_drop(&(v_233728));
-sh_vec_drop_element_36(&(v_233622));
-return return_65751;
-sh_result_drop_16(&(t_65750));
-yv_string_drop(&(t_65749));
-}
-}
-yv_str t_65752 = v_233605;
-int64_t t_65753 = v_233735;
-sh_ref_36 t_65754 = v_233759;
-int64_t t_65755 = ((*(t_65754))).f_0;
-yv_str t_65756 = yv_str_slice(t_65752, t_65753, t_65755, 22254, 18);
-yv_string_push(&(v_233728), t_65756, 22254, 13);
-sh_ref_36 t_65757 = v_233759;
-yv_string_push(&(v_233728), yv_string_view(&(((*(t_65757))).f_2)), 22255, 13);
-sh_ref_36 t_65758 = v_233759;
-int64_t t_65759 = ((*(t_65758))).f_1;
-v_233735 = t_65759;
-int64_t t_65760 = v_233754;
-v_233740 = t_65760;
-}
-}
-}
-yv_str t_65761 = v_233605;
-int64_t t_65762 = v_233735;
-yv_str t_65763 = v_233605;
-int64_t t_65764 = (t_65763).len;
-yv_str t_65765 = yv_str_slice(t_65761, t_65762, t_65764, 22259, 14);
-yv_string_push(&(v_233728), t_65765, 22259, 9);
-yv_string t_65766 = v_233728;
-v_233728 = (yv_string){0};
-sh_result_16 t_65767 = (sh_result_16){ .ok = true, .val = t_65766 };
-t_65766 = (yv_string){0};
-sh_result_16 return_65768 = t_65767;
-t_65767 = (sh_result_16){0};
-sh_result_drop_16(&(t_65767));
-yv_string_drop(&(t_65766));
-yv_vec_free(&(v_233746));
-yv_string_drop(&(v_233728));
-sh_vec_drop_element_36(&(v_233622));
-return return_65768;
-sh_result_drop_16(&(t_65767));
-yv_string_drop(&(t_65766));
-yv_vec_free(&(v_233746));
-yv_string_drop(&(v_233728));
-sh_vec_drop_element_36(&(v_233622));
-}
-}
-static yv_string sh_fn_881(yv_str v_233908)
+for (int64_t iter_65670 = 0; iter_65670 < (v_233616).len; iter_65670++) {
+sh_ref_37 v_233640 = &((sh_type_95 *)(v_233616).ptr)[iter_65670];
 {
 {
-yv_str t_65769 = (yv_str){"\"", 1};
-yv_string t_65770 = yv_string_from(t_65769, 22265, 20);
-yv_string v_233916 = t_65770;
-t_65770 = (yv_string){0};
-yv_string_drop(&(t_65770));
-int64_t t_65771 = INT64_C(0);
-int64_t v_233925 = t_65771;
+sh_ref_37 t_65671 = v_233640;
+for (int64_t iter_65672 = 0; iter_65672 < (((*(t_65671))).f_7).len; iter_65672++) {
+sh_ref_36 v_233645 = &((sh_type_94 *)(((*(t_65671))).f_7).ptr)[iter_65672];
 {
-int64_t t_65774 = INT64_C(0);
-yv_str t_65772 = v_233908;
-int64_t t_65773 = (t_65772).len;
-for (int64_t v_233930 = t_65774; v_233930 < t_65773; v_233930++) {
+sh_ref_36 t_65673 = v_233645;
+int64_t t_65674 = ((*(t_65673))).f_0;
+sh_ref_36 t_65675 = v_233645;
+int64_t t_65676 = ((*(t_65675))).f_1;
+bool t_65677 = (t_65674 > t_65676);
+bool t_65678 = t_65677;
+if (!t_65678) {
+yv_str t_65679 = v_233612;
+sh_ref_36 t_65680 = v_233645;
+int64_t t_65681 = ((*(t_65680))).f_0;
+bool t_65682 = sh_fn_877(t_65679, t_65681);
+bool t_65683 = (!t_65682);
+t_65678 = t_65683;
+}
+bool t_65684 = t_65678;
+if (!t_65684) {
+yv_str t_65685 = v_233612;
+sh_ref_36 t_65686 = v_233645;
+int64_t t_65687 = ((*(t_65686))).f_1;
+bool t_65688 = sh_fn_877(t_65685, t_65687);
+bool t_65689 = (!t_65688);
+t_65684 = t_65689;
+}
+if (t_65684)
 {
-yv_str t_65775 = v_233908;
-int64_t t_65776 = v_233930;
-uint8_t t_65777 = yv_str_at(t_65775, (int64_t)t_65776, 22268, 17);
-uint8_t v_233941 = t_65777;
-uint8_t t_65778 = v_233941;
-uint8_t t_65779 = UINT8_C(32);
-bool t_65780 = (t_65778 >= t_65779);
-bool t_65781 = t_65780;
-if (t_65781) {
-uint8_t t_65782 = v_233941;
-uint8_t t_65783 = UINT8_C(34);
-bool t_65784 = (t_65782 != t_65783);
-t_65781 = t_65784;
+yv_str t_65690 = (yv_str){"repair contains an invalid UTF-8 byte range", 43};
+yv_string t_65691 = yv_string_from(t_65690, 22235, 74);
+sh_result_16 t_65692 = (sh_result_16){ .ok = false, .err = t_65691 };
+t_65691 = (yv_string){0};
+sh_result_16 return_65693 = t_65692;
+t_65692 = (sh_result_16){0};
+sh_result_drop_16(&(t_65692));
+yv_string_drop(&(t_65691));
+sh_vec_drop_element_36(&(v_233629));
+return return_65693;
+sh_result_drop_16(&(t_65692));
+yv_string_drop(&(t_65691));
 }
-bool t_65785 = t_65781;
-if (t_65785) {
-uint8_t t_65786 = v_233941;
-uint8_t t_65787 = UINT8_C(92);
-bool t_65788 = (t_65786 != t_65787);
-t_65785 = t_65788;
+yv_str t_65694 = v_233612;
+sh_ref_36 t_65695 = v_233645;
+int64_t t_65696 = ((*(t_65695))).f_0;
+sh_ref_36 t_65697 = v_233645;
+int64_t t_65698 = ((*(t_65697))).f_1;
+yv_str t_65699 = yv_str_slice(t_65694, t_65696, t_65698, 22237, 16);
+sh_ref_36 t_65700 = v_233645;
+bool t_65701 = (yv_str_cmp(t_65699, yv_string_view(&(((*(t_65700))).f_2))) != 0);
+if (t_65701)
+{
+sh_ref_36 t_65702 = v_233645;
+int64_t t_65703 = ((*(t_65702))).f_0;
+sh_ref_36 t_65704 = v_233645;
+int64_t t_65705 = ((*(t_65704))).f_1;
+sh_ref_36 t_65706 = v_233645;
+sh_type_94 t_65707 = sh_fn_876(t_65703, t_65705, yv_string_view(&(((*(t_65706))).f_2)));
+*(sh_type_94 *)yv_vec_push_slot(&(v_233629), (int64_t)sizeof(sh_type_94), 22238, 23) = t_65707;
+t_65707 = (sh_type_94){0};
+sh_drop_94(&(t_65707));
 }
-if (t_65785)
+}
+}
+}
+}
+}
+}
+yv_string t_65708 = (yv_string){0};
+yv_string v_233735 = t_65708;
+t_65708 = (yv_string){0};
+yv_string_drop(&(t_65708));
+int64_t t_65709 = INT64_C(0);
+int64_t v_233742 = t_65709;
+int64_t t_65710 = INT64_C(1);
+int64_t t_65711 = yv_neg_i64(t_65710, 22244, 16);
+int64_t v_233747 = t_65711;
+yv_vec t_65712 = sh_fn_879(v_233629);
+yv_vec v_233753 = t_65712;
+t_65712 = (yv_vec){0};
+yv_vec_free(&(t_65712));
+{
+for (int64_t iter_65713 = 0; iter_65713 < (v_233753).len; iter_65713++) {
+int64_t v_233761 = ((int64_t *)(v_233753).ptr)[iter_65713];
+{
+int64_t t_65714 = v_233761;
+sh_type_94 *slot_65715 = (sh_type_94 *)yv_vec_at(&(v_233629), (int64_t)sizeof(sh_type_94), t_65714, 22247, 37);
+sh_ref_36 t_65716 = &((*slot_65715));
+sh_ref_36 v_233766 = t_65716;
+int64_t t_65717 = v_233747;
+int64_t t_65718 = INT64_C(0);
+bool t_65719 = (t_65717 >= t_65718);
+if (t_65719)
+{
+int64_t t_65720 = v_233747;
+sh_type_94 *slot_65721 = (sh_type_94 *)yv_vec_at(&(v_233629), (int64_t)sizeof(sh_type_94), t_65720, 22249, 39);
+sh_ref_36 t_65722 = &((*slot_65721));
+sh_ref_36 v_233783 = t_65722;
+sh_ref_36 t_65723 = v_233766;
+int64_t t_65724 = ((*(t_65723))).f_0;
+sh_ref_36 t_65725 = v_233783;
+int64_t t_65726 = ((*(t_65725))).f_0;
+bool t_65727 = (t_65724 == t_65726);
+bool t_65728 = t_65727;
+if (t_65728) {
+sh_ref_36 t_65729 = v_233766;
+int64_t t_65730 = ((*(t_65729))).f_1;
+sh_ref_36 t_65731 = v_233783;
+int64_t t_65732 = ((*(t_65731))).f_1;
+bool t_65733 = (t_65730 == t_65732);
+t_65728 = t_65733;
+}
+bool t_65734 = t_65728;
+if (t_65734) {
+sh_ref_36 t_65735 = v_233766;
+sh_ref_36 t_65736 = v_233783;
+bool t_65737 = (yv_str_cmp(yv_string_view(&(((*(t_65735))).f_2)), yv_string_view(&(((*(t_65736))).f_2))) == 0);
+t_65734 = t_65737;
+}
+if (t_65734)
 {
 continue;
 }
-yv_str t_65789 = v_233908;
-int64_t t_65790 = v_233925;
-int64_t t_65791 = v_233930;
-yv_str t_65792 = yv_str_slice(t_65789, t_65790, t_65791, 22270, 18);
-yv_string_push(&(v_233916), t_65792, 22270, 13);
-uint8_t t_65793 = v_233941;
-uint8_t t_65794 = UINT8_C(34);
-bool t_65795 = (t_65793 == t_65794);
-if (t_65795)
+sh_ref_36 t_65738 = v_233766;
+int64_t t_65739 = ((*(t_65738))).f_0;
+sh_ref_36 t_65740 = v_233783;
+int64_t t_65741 = ((*(t_65740))).f_1;
+bool t_65742 = (t_65739 < t_65741);
+bool t_65743 = t_65742;
+if (!t_65743) {
+sh_ref_36 t_65744 = v_233766;
+int64_t t_65745 = ((*(t_65744))).f_0;
+sh_ref_36 t_65746 = v_233783;
+int64_t t_65747 = ((*(t_65746))).f_0;
+bool t_65748 = (t_65745 == t_65747);
+t_65743 = t_65748;
+}
+if (t_65743)
 {
-yv_str t_65796 = (yv_str){"\\\"", 2};
-yv_string_push(&(v_233916), t_65796, 22271, 27);
+yv_str t_65749 = (yv_str){"repair contains overlapping edits", 33};
+yv_string t_65750 = yv_string_from(t_65749, 22252, 64);
+sh_result_16 t_65751 = (sh_result_16){ .ok = false, .err = t_65750 };
+t_65750 = (yv_string){0};
+sh_result_16 return_65752 = t_65751;
+t_65751 = (sh_result_16){0};
+sh_result_drop_16(&(t_65751));
+yv_string_drop(&(t_65750));
+yv_vec_free(&(v_233753));
+yv_string_drop(&(v_233735));
+sh_vec_drop_element_36(&(v_233629));
+return return_65752;
+sh_result_drop_16(&(t_65751));
+yv_string_drop(&(t_65750));
+}
+}
+yv_str t_65753 = v_233612;
+int64_t t_65754 = v_233742;
+sh_ref_36 t_65755 = v_233766;
+int64_t t_65756 = ((*(t_65755))).f_0;
+yv_str t_65757 = yv_str_slice(t_65753, t_65754, t_65756, 22255, 18);
+yv_string_push(&(v_233735), t_65757, 22255, 13);
+sh_ref_36 t_65758 = v_233766;
+yv_string_push(&(v_233735), yv_string_view(&(((*(t_65758))).f_2)), 22256, 13);
+sh_ref_36 t_65759 = v_233766;
+int64_t t_65760 = ((*(t_65759))).f_1;
+v_233742 = t_65760;
+int64_t t_65761 = v_233761;
+v_233747 = t_65761;
+}
+}
+}
+yv_str t_65762 = v_233612;
+int64_t t_65763 = v_233742;
+yv_str t_65764 = v_233612;
+int64_t t_65765 = (t_65764).len;
+yv_str t_65766 = yv_str_slice(t_65762, t_65763, t_65765, 22260, 14);
+yv_string_push(&(v_233735), t_65766, 22260, 9);
+yv_string t_65767 = v_233735;
+v_233735 = (yv_string){0};
+sh_result_16 t_65768 = (sh_result_16){ .ok = true, .val = t_65767 };
+t_65767 = (yv_string){0};
+sh_result_16 return_65769 = t_65768;
+t_65768 = (sh_result_16){0};
+sh_result_drop_16(&(t_65768));
+yv_string_drop(&(t_65767));
+yv_vec_free(&(v_233753));
+yv_string_drop(&(v_233735));
+sh_vec_drop_element_36(&(v_233629));
+return return_65769;
+sh_result_drop_16(&(t_65768));
+yv_string_drop(&(t_65767));
+yv_vec_free(&(v_233753));
+yv_string_drop(&(v_233735));
+sh_vec_drop_element_36(&(v_233629));
+}
+}
+static yv_string sh_fn_881(yv_str v_233915)
+{
+{
+yv_str t_65770 = (yv_str){"\"", 1};
+yv_string t_65771 = yv_string_from(t_65770, 22266, 20);
+yv_string v_233923 = t_65771;
+t_65771 = (yv_string){0};
+yv_string_drop(&(t_65771));
+int64_t t_65772 = INT64_C(0);
+int64_t v_233932 = t_65772;
+{
+int64_t t_65775 = INT64_C(0);
+yv_str t_65773 = v_233915;
+int64_t t_65774 = (t_65773).len;
+for (int64_t v_233937 = t_65775; v_233937 < t_65774; v_233937++) {
+{
+yv_str t_65776 = v_233915;
+int64_t t_65777 = v_233937;
+uint8_t t_65778 = yv_str_at(t_65776, (int64_t)t_65777, 22269, 17);
+uint8_t v_233948 = t_65778;
+uint8_t t_65779 = v_233948;
+uint8_t t_65780 = UINT8_C(32);
+bool t_65781 = (t_65779 >= t_65780);
+bool t_65782 = t_65781;
+if (t_65782) {
+uint8_t t_65783 = v_233948;
+uint8_t t_65784 = UINT8_C(34);
+bool t_65785 = (t_65783 != t_65784);
+t_65782 = t_65785;
+}
+bool t_65786 = t_65782;
+if (t_65786) {
+uint8_t t_65787 = v_233948;
+uint8_t t_65788 = UINT8_C(92);
+bool t_65789 = (t_65787 != t_65788);
+t_65786 = t_65789;
+}
+if (t_65786)
+{
+continue;
+}
+yv_str t_65790 = v_233915;
+int64_t t_65791 = v_233932;
+int64_t t_65792 = v_233937;
+yv_str t_65793 = yv_str_slice(t_65790, t_65791, t_65792, 22271, 18);
+yv_string_push(&(v_233923), t_65793, 22271, 13);
+uint8_t t_65794 = v_233948;
+uint8_t t_65795 = UINT8_C(34);
+bool t_65796 = (t_65794 == t_65795);
+if (t_65796)
+{
+yv_str t_65797 = (yv_str){"\\\"", 2};
+yv_string_push(&(v_233923), t_65797, 22272, 27);
 }
 else
 {
-uint8_t t_65797 = v_233941;
-uint8_t t_65798 = UINT8_C(92);
-bool t_65799 = (t_65797 == t_65798);
-if (t_65799)
+uint8_t t_65798 = v_233948;
+uint8_t t_65799 = UINT8_C(92);
+bool t_65800 = (t_65798 == t_65799);
+if (t_65800)
 {
-yv_str t_65800 = (yv_str){"\\\\", 2};
-yv_string_push(&(v_233916), t_65800, 22272, 35);
+yv_str t_65801 = (yv_str){"\\\\", 2};
+yv_string_push(&(v_233923), t_65801, 22273, 35);
 }
 else
 {
-uint8_t t_65801 = v_233941;
-uint8_t t_65802 = UINT8_C(8);
-bool t_65803 = (t_65801 == t_65802);
-if (t_65803)
+uint8_t t_65802 = v_233948;
+uint8_t t_65803 = UINT8_C(8);
+bool t_65804 = (t_65802 == t_65803);
+if (t_65804)
 {
-yv_str t_65804 = (yv_str){"\\b", 2};
-yv_string_push(&(v_233916), t_65804, 22273, 32);
+yv_str t_65805 = (yv_str){"\\b", 2};
+yv_string_push(&(v_233923), t_65805, 22274, 32);
 }
 else
 {
-uint8_t t_65805 = v_233941;
-uint8_t t_65806 = UINT8_C(12);
-bool t_65807 = (t_65805 == t_65806);
-if (t_65807)
+uint8_t t_65806 = v_233948;
+uint8_t t_65807 = UINT8_C(12);
+bool t_65808 = (t_65806 == t_65807);
+if (t_65808)
 {
-yv_str t_65808 = (yv_str){"\\f", 2};
-yv_string_push(&(v_233916), t_65808, 22274, 33);
+yv_str t_65809 = (yv_str){"\\f", 2};
+yv_string_push(&(v_233923), t_65809, 22275, 33);
 }
 else
 {
-uint8_t t_65809 = v_233941;
-uint8_t t_65810 = UINT8_C(10);
-bool t_65811 = (t_65809 == t_65810);
-if (t_65811)
+uint8_t t_65810 = v_233948;
+uint8_t t_65811 = UINT8_C(10);
+bool t_65812 = (t_65810 == t_65811);
+if (t_65812)
 {
-yv_str t_65812 = (yv_str){"\\n", 2};
-yv_string_push(&(v_233916), t_65812, 22275, 33);
+yv_str t_65813 = (yv_str){"\\n", 2};
+yv_string_push(&(v_233923), t_65813, 22276, 33);
 }
 else
 {
-uint8_t t_65813 = v_233941;
-uint8_t t_65814 = UINT8_C(13);
-bool t_65815 = (t_65813 == t_65814);
-if (t_65815)
+uint8_t t_65814 = v_233948;
+uint8_t t_65815 = UINT8_C(13);
+bool t_65816 = (t_65814 == t_65815);
+if (t_65816)
 {
-yv_str t_65816 = (yv_str){"\\r", 2};
-yv_string_push(&(v_233916), t_65816, 22276, 33);
+yv_str t_65817 = (yv_str){"\\r", 2};
+yv_string_push(&(v_233923), t_65817, 22277, 33);
 }
 else
 {
-uint8_t t_65817 = v_233941;
-uint8_t t_65818 = UINT8_C(9);
-bool t_65819 = (t_65817 == t_65818);
-if (t_65819)
+uint8_t t_65818 = v_233948;
+uint8_t t_65819 = UINT8_C(9);
+bool t_65820 = (t_65818 == t_65819);
+if (t_65820)
 {
-yv_str t_65820 = (yv_str){"\\t", 2};
-yv_string_push(&(v_233916), t_65820, 22277, 32);
+yv_str t_65821 = (yv_str){"\\t", 2};
+yv_string_push(&(v_233923), t_65821, 22278, 32);
 }
 else
 {
-yv_str t_65821 = (yv_str){"0123456789abcdef", 16};
-yv_str v_234076 = t_65821;
-uint8_t t_65822 = v_233941;
-int64_t t_65823 = yv_conv_u8_i64(t_65822, 22280, 24);
-int64_t t_65824 = INT64_C(16);
-int64_t t_65825 = yv_div_i64(t_65823, t_65824, 22280, 31);
-int64_t v_234081 = t_65825;
-uint8_t t_65826 = v_233941;
-int64_t t_65827 = yv_conv_u8_i64(t_65826, 22281, 23);
-int64_t t_65828 = INT64_C(16);
-int64_t t_65829 = yv_rem_i64(t_65827, t_65828, 22281, 30);
-int64_t v_234091 = t_65829;
-yv_str t_65830 = (yv_str){"\\u00", 4};
-yv_string_push(&(v_233916), t_65830, 22282, 17);
-yv_str t_65831 = v_234076;
-int64_t t_65832 = v_234081;
-int64_t t_65833 = v_234081;
-int64_t t_65834 = INT64_C(1);
-int64_t t_65835 = yv_add_i64(t_65833, t_65834, 22283, 40);
-yv_str t_65836 = yv_str_slice(t_65831, t_65832, t_65835, 22283, 22);
-yv_string_push(&(v_233916), t_65836, 22283, 17);
-yv_str t_65837 = v_234076;
-int64_t t_65838 = v_234091;
-int64_t t_65839 = v_234091;
-int64_t t_65840 = INT64_C(1);
-int64_t t_65841 = yv_add_i64(t_65839, t_65840, 22284, 38);
-yv_str t_65842 = yv_str_slice(t_65837, t_65838, t_65841, 22284, 22);
-yv_string_push(&(v_233916), t_65842, 22284, 17);
+yv_str t_65822 = (yv_str){"0123456789abcdef", 16};
+yv_str v_234083 = t_65822;
+uint8_t t_65823 = v_233948;
+int64_t t_65824 = yv_conv_u8_i64(t_65823, 22281, 24);
+int64_t t_65825 = INT64_C(16);
+int64_t t_65826 = yv_div_i64(t_65824, t_65825, 22281, 31);
+int64_t v_234088 = t_65826;
+uint8_t t_65827 = v_233948;
+int64_t t_65828 = yv_conv_u8_i64(t_65827, 22282, 23);
+int64_t t_65829 = INT64_C(16);
+int64_t t_65830 = yv_rem_i64(t_65828, t_65829, 22282, 30);
+int64_t v_234098 = t_65830;
+yv_str t_65831 = (yv_str){"\\u00", 4};
+yv_string_push(&(v_233923), t_65831, 22283, 17);
+yv_str t_65832 = v_234083;
+int64_t t_65833 = v_234088;
+int64_t t_65834 = v_234088;
+int64_t t_65835 = INT64_C(1);
+int64_t t_65836 = yv_add_i64(t_65834, t_65835, 22284, 40);
+yv_str t_65837 = yv_str_slice(t_65832, t_65833, t_65836, 22284, 22);
+yv_string_push(&(v_233923), t_65837, 22284, 17);
+yv_str t_65838 = v_234083;
+int64_t t_65839 = v_234098;
+int64_t t_65840 = v_234098;
+int64_t t_65841 = INT64_C(1);
+int64_t t_65842 = yv_add_i64(t_65840, t_65841, 22285, 38);
+yv_str t_65843 = yv_str_slice(t_65838, t_65839, t_65842, 22285, 22);
+yv_string_push(&(v_233923), t_65843, 22285, 17);
 }
 }
 }
@@ -136817,518 +136819,518 @@ yv_string_push(&(v_233916), t_65842, 22284, 17);
 }
 }
 }
-int64_t t_65843 = v_233930;
-int64_t t_65844 = INT64_C(1);
-int64_t t_65845 = yv_add_i64(t_65843, t_65844, 22286, 19);
-v_233925 = t_65845;
+int64_t t_65844 = v_233937;
+int64_t t_65845 = INT64_C(1);
+int64_t t_65846 = yv_add_i64(t_65844, t_65845, 22287, 19);
+v_233932 = t_65846;
 }
 }
 }
-yv_str t_65846 = v_233908;
-int64_t t_65847 = v_233925;
-yv_str t_65848 = v_233908;
-int64_t t_65849 = (t_65848).len;
-yv_str t_65850 = yv_str_slice(t_65846, t_65847, t_65849, 22288, 14);
-yv_string_push(&(v_233916), t_65850, 22288, 9);
-yv_str t_65851 = (yv_str){"\"", 1};
-yv_string_push(&(v_233916), t_65851, 22289, 9);
-yv_string t_65852 = v_233916;
-v_233916 = (yv_string){0};
-yv_string return_65853 = t_65852;
-t_65852 = (yv_string){0};
-yv_string_drop(&(t_65852));
-yv_string_drop(&(v_233916));
-return return_65853;
-yv_string_drop(&(t_65852));
-yv_string_drop(&(v_233916));
+yv_str t_65847 = v_233915;
+int64_t t_65848 = v_233932;
+yv_str t_65849 = v_233915;
+int64_t t_65850 = (t_65849).len;
+yv_str t_65851 = yv_str_slice(t_65847, t_65848, t_65850, 22289, 14);
+yv_string_push(&(v_233923), t_65851, 22289, 9);
+yv_str t_65852 = (yv_str){"\"", 1};
+yv_string_push(&(v_233923), t_65852, 22290, 9);
+yv_string t_65853 = v_233923;
+v_233923 = (yv_string){0};
+yv_string return_65854 = t_65853;
+t_65853 = (yv_string){0};
+yv_string_drop(&(t_65853));
+yv_string_drop(&(v_233923));
+return return_65854;
+yv_string_drop(&(t_65853));
+yv_string_drop(&(v_233923));
 }
 }
-static yv_string sh_fn_882(sh_type_95 v_234177)
+static yv_string sh_fn_882(sh_type_95 v_234184)
 {
 {
-yv_str t_65854 = (yv_str){"[", 1};
-yv_string t_65855 = yv_string_from(t_65854, 22294, 21);
-yv_string v_234185 = t_65855;
-t_65855 = (yv_string){0};
-yv_string_drop(&(t_65855));
-yv_vec t_65856 = sh_fn_879((v_234177).f_7);
-yv_vec v_234194 = t_65856;
-t_65856 = (yv_vec){0};
-yv_vec_free(&(t_65856));
-bool t_65857 = true;
-bool v_234204 = t_65857;
-int64_t t_65858 = INT64_C(1);
-int64_t t_65859 = yv_neg_i64(t_65858, 22297, 16);
-int64_t v_234209 = t_65859;
+yv_str t_65855 = (yv_str){"[", 1};
+yv_string t_65856 = yv_string_from(t_65855, 22295, 21);
+yv_string v_234192 = t_65856;
+t_65856 = (yv_string){0};
+yv_string_drop(&(t_65856));
+yv_vec t_65857 = sh_fn_879((v_234184).f_7);
+yv_vec v_234201 = t_65857;
+t_65857 = (yv_vec){0};
+yv_vec_free(&(t_65857));
+bool t_65858 = true;
+bool v_234211 = t_65858;
+int64_t t_65859 = INT64_C(1);
+int64_t t_65860 = yv_neg_i64(t_65859, 22298, 16);
+int64_t v_234216 = t_65860;
 {
-for (int64_t iter_65860 = 0; iter_65860 < (v_234194).len; iter_65860++) {
-int64_t v_234215 = ((int64_t *)(v_234194).ptr)[iter_65860];
+for (int64_t iter_65861 = 0; iter_65861 < (v_234201).len; iter_65861++) {
+int64_t v_234222 = ((int64_t *)(v_234201).ptr)[iter_65861];
 {
-int64_t t_65861 = v_234215;
-sh_type_94 *slot_65862 = (sh_type_94 *)yv_vec_at(&((v_234177).f_7), (int64_t)sizeof(sh_type_94), t_65861, 22299, 31);
-sh_ref_36 t_65863 = &((*slot_65862));
-sh_ref_36 v_234220 = t_65863;
-int64_t t_65864 = v_234209;
-int64_t t_65865 = INT64_C(0);
-bool t_65866 = (t_65864 >= t_65865);
-if (t_65866)
+int64_t t_65862 = v_234222;
+sh_type_94 *slot_65863 = (sh_type_94 *)yv_vec_at(&((v_234184).f_7), (int64_t)sizeof(sh_type_94), t_65862, 22300, 31);
+sh_ref_36 t_65864 = &((*slot_65863));
+sh_ref_36 v_234227 = t_65864;
+int64_t t_65865 = v_234216;
+int64_t t_65866 = INT64_C(0);
+bool t_65867 = (t_65865 >= t_65866);
+if (t_65867)
 {
-int64_t t_65867 = v_234209;
-sh_type_94 *slot_65868 = (sh_type_94 *)yv_vec_at(&((v_234177).f_7), (int64_t)sizeof(sh_type_94), t_65867, 22301, 39);
-sh_ref_36 t_65869 = &((*slot_65868));
-sh_ref_36 v_234239 = t_65869;
-sh_ref_36 t_65870 = v_234220;
-int64_t t_65871 = ((*(t_65870))).f_0;
-sh_ref_36 t_65872 = v_234239;
-int64_t t_65873 = ((*(t_65872))).f_0;
-bool t_65874 = (t_65871 == t_65873);
-bool t_65875 = t_65874;
-if (t_65875) {
-sh_ref_36 t_65876 = v_234220;
-int64_t t_65877 = ((*(t_65876))).f_1;
-sh_ref_36 t_65878 = v_234239;
-int64_t t_65879 = ((*(t_65878))).f_1;
-bool t_65880 = (t_65877 == t_65879);
-t_65875 = t_65880;
+int64_t t_65868 = v_234216;
+sh_type_94 *slot_65869 = (sh_type_94 *)yv_vec_at(&((v_234184).f_7), (int64_t)sizeof(sh_type_94), t_65868, 22302, 39);
+sh_ref_36 t_65870 = &((*slot_65869));
+sh_ref_36 v_234246 = t_65870;
+sh_ref_36 t_65871 = v_234227;
+int64_t t_65872 = ((*(t_65871))).f_0;
+sh_ref_36 t_65873 = v_234246;
+int64_t t_65874 = ((*(t_65873))).f_0;
+bool t_65875 = (t_65872 == t_65874);
+bool t_65876 = t_65875;
+if (t_65876) {
+sh_ref_36 t_65877 = v_234227;
+int64_t t_65878 = ((*(t_65877))).f_1;
+sh_ref_36 t_65879 = v_234246;
+int64_t t_65880 = ((*(t_65879))).f_1;
+bool t_65881 = (t_65878 == t_65880);
+t_65876 = t_65881;
 }
-bool t_65881 = t_65875;
-if (t_65881) {
-sh_ref_36 t_65882 = v_234220;
-sh_ref_36 t_65883 = v_234239;
-bool t_65884 = (yv_str_cmp(yv_string_view(&(((*(t_65882))).f_2)), yv_string_view(&(((*(t_65883))).f_2))) == 0);
-t_65881 = t_65884;
+bool t_65882 = t_65876;
+if (t_65882) {
+sh_ref_36 t_65883 = v_234227;
+sh_ref_36 t_65884 = v_234246;
+bool t_65885 = (yv_str_cmp(yv_string_view(&(((*(t_65883))).f_2)), yv_string_view(&(((*(t_65884))).f_2))) == 0);
+t_65882 = t_65885;
 }
-if (t_65881)
+if (t_65882)
 {
 continue;
 }
 }
-bool t_65885 = v_234204;
-bool t_65886 = (!t_65885);
-if (t_65886)
+bool t_65886 = v_234211;
+bool t_65887 = (!t_65886);
+if (t_65887)
 {
-yv_str t_65887 = (yv_str){",", 1};
-yv_string_push(&(v_234185), t_65887, 22304, 27);
+yv_str t_65888 = (yv_str){",", 1};
+yv_string_push(&(v_234192), t_65888, 22305, 27);
 }
-bool t_65888 = false;
-v_234204 = t_65888;
-yv_str t_65889 = (yv_str){"{\"end\":", 7};
-yv_string_push(&(v_234185), t_65889, 22306, 15);
-sh_ref_36 t_65890 = v_234220;
-int64_t t_65891 = ((*(t_65890))).f_1;
-yv_string t_65892 = sh_fn_29(t_65891);
-yv_string_push(&(v_234185), yv_string_view(&(t_65892)), 22307, 15);
-yv_string_drop(&(t_65892));
-yv_str t_65893 = (yv_str){",\"replacement\":", 15};
-yv_string_push(&(v_234185), t_65893, 22308, 15);
-sh_ref_36 t_65894 = v_234220;
-yv_string t_65895 = sh_fn_881(yv_string_view(&(((*(t_65894))).f_2)));
-yv_string_push(&(v_234185), yv_string_view(&(t_65895)), 22309, 15);
-yv_string_drop(&(t_65895));
-yv_str t_65896 = (yv_str){",\"start\":", 9};
-yv_string_push(&(v_234185), t_65896, 22310, 15);
-sh_ref_36 t_65897 = v_234220;
-int64_t t_65898 = ((*(t_65897))).f_0;
-yv_string t_65899 = sh_fn_29(t_65898);
-yv_string_push(&(v_234185), yv_string_view(&(t_65899)), 22311, 15);
-yv_string_drop(&(t_65899));
-yv_str t_65900 = (yv_str){"}", 1};
-yv_string_push(&(v_234185), t_65900, 22312, 15);
-int64_t t_65901 = v_234215;
-v_234209 = t_65901;
+bool t_65889 = false;
+v_234211 = t_65889;
+yv_str t_65890 = (yv_str){"{\"end\":", 7};
+yv_string_push(&(v_234192), t_65890, 22307, 15);
+sh_ref_36 t_65891 = v_234227;
+int64_t t_65892 = ((*(t_65891))).f_1;
+yv_string t_65893 = sh_fn_29(t_65892);
+yv_string_push(&(v_234192), yv_string_view(&(t_65893)), 22308, 15);
+yv_string_drop(&(t_65893));
+yv_str t_65894 = (yv_str){",\"replacement\":", 15};
+yv_string_push(&(v_234192), t_65894, 22309, 15);
+sh_ref_36 t_65895 = v_234227;
+yv_string t_65896 = sh_fn_881(yv_string_view(&(((*(t_65895))).f_2)));
+yv_string_push(&(v_234192), yv_string_view(&(t_65896)), 22310, 15);
+yv_string_drop(&(t_65896));
+yv_str t_65897 = (yv_str){",\"start\":", 9};
+yv_string_push(&(v_234192), t_65897, 22311, 15);
+sh_ref_36 t_65898 = v_234227;
+int64_t t_65899 = ((*(t_65898))).f_0;
+yv_string t_65900 = sh_fn_29(t_65899);
+yv_string_push(&(v_234192), yv_string_view(&(t_65900)), 22312, 15);
+yv_string_drop(&(t_65900));
+yv_str t_65901 = (yv_str){"}", 1};
+yv_string_push(&(v_234192), t_65901, 22313, 15);
+int64_t t_65902 = v_234222;
+v_234216 = t_65902;
 }
 }
 }
-yv_str t_65902 = (yv_str){"]", 1};
-yv_string_push(&(v_234185), t_65902, 22315, 11);
-yv_str t_65903 = (yv_str){":", 1};
-yv_string t_65904 = sh_fn_673(yv_string_view(&(v_234185)));
-yv_string t_65905 = sh_fn_32(yv_string_view(&((v_234177).f_2)), t_65903, yv_string_view(&(t_65904)));
-yv_string v_234380 = t_65905;
-t_65905 = (yv_string){0};
+yv_str t_65903 = (yv_str){"]", 1};
+yv_string_push(&(v_234192), t_65903, 22316, 11);
+yv_str t_65904 = (yv_str){":", 1};
+yv_string t_65905 = sh_fn_673(yv_string_view(&(v_234192)));
+yv_string t_65906 = sh_fn_32(yv_string_view(&((v_234184).f_2)), t_65904, yv_string_view(&(t_65905)));
+yv_string v_234387 = t_65906;
+t_65906 = (yv_string){0};
+yv_string_drop(&(t_65906));
 yv_string_drop(&(t_65905));
-yv_string_drop(&(t_65904));
-yv_str t_65906 = (yv_str){"{\"id\":", 6};
-yv_string t_65907 = yv_string_from(t_65906, 22317, 26);
-yv_string v_234401 = t_65907;
-t_65907 = (yv_string){0};
-yv_string_drop(&(t_65907));
-yv_string t_65908 = sh_fn_38(yv_string_view(&((v_234177).f_2)));
-yv_string_push(&(v_234401), yv_string_view(&(t_65908)), 22318, 9);
+yv_str t_65907 = (yv_str){"{\"id\":", 6};
+yv_string t_65908 = yv_string_from(t_65907, 22318, 26);
+yv_string v_234408 = t_65908;
+t_65908 = (yv_string){0};
 yv_string_drop(&(t_65908));
-yv_str t_65909 = (yv_str){",\"patch_id\":", 12};
-yv_string_push(&(v_234401), t_65909, 22319, 9);
-yv_string t_65910 = sh_fn_38(yv_string_view(&(v_234380)));
-yv_string_push(&(v_234401), yv_string_view(&(t_65910)), 22320, 9);
-yv_string_drop(&(t_65910));
-yv_str t_65911 = (yv_str){",\"title\":", 9};
-yv_string_push(&(v_234401), t_65911, 22321, 9);
-yv_string t_65912 = sh_fn_38(yv_string_view(&((v_234177).f_3)));
-yv_string_push(&(v_234401), yv_string_view(&(t_65912)), 22322, 9);
-yv_string_drop(&(t_65912));
-bool t_65913 = (v_234177).f_4;
-if (t_65913)
+yv_string t_65909 = sh_fn_38(yv_string_view(&((v_234184).f_2)));
+yv_string_push(&(v_234408), yv_string_view(&(t_65909)), 22319, 9);
+yv_string_drop(&(t_65909));
+yv_str t_65910 = (yv_str){",\"patch_id\":", 12};
+yv_string_push(&(v_234408), t_65910, 22320, 9);
+yv_string t_65911 = sh_fn_38(yv_string_view(&(v_234387)));
+yv_string_push(&(v_234408), yv_string_view(&(t_65911)), 22321, 9);
+yv_string_drop(&(t_65911));
+yv_str t_65912 = (yv_str){",\"title\":", 9};
+yv_string_push(&(v_234408), t_65912, 22322, 9);
+yv_string t_65913 = sh_fn_38(yv_string_view(&((v_234184).f_3)));
+yv_string_push(&(v_234408), yv_string_view(&(t_65913)), 22323, 9);
+yv_string_drop(&(t_65913));
+bool t_65914 = (v_234184).f_4;
+if (t_65914)
 {
-yv_str t_65914 = (yv_str){",\"applicability\":\"automatic\",\"recheck_scope\":\"automatic-set\"", 60};
-yv_string_push(&(v_234401), t_65914, 22323, 33);
+yv_str t_65915 = (yv_str){",\"applicability\":\"automatic\",\"recheck_scope\":\"automatic-set\"", 60};
+yv_string_push(&(v_234408), t_65915, 22324, 33);
 }
 else
 {
-yv_str t_65915 = (yv_str){",\"applicability\":\"candidate\",\"recheck_scope\":\"single-candidate\"", 63};
-yv_string_push(&(v_234401), t_65915, 22324, 18);
+yv_str t_65916 = (yv_str){",\"applicability\":\"candidate\",\"recheck_scope\":\"single-candidate\"", 63};
+yv_string_push(&(v_234408), t_65916, 22325, 18);
 }
-yv_str t_65916 = (yv_str){",\"impact\":", 10};
-yv_string_push(&(v_234401), t_65916, 22325, 9);
-yv_string t_65917 = sh_fn_38(yv_string_view(&((v_234177).f_5)));
-yv_string_push(&(v_234401), yv_string_view(&(t_65917)), 22326, 9);
-yv_string_drop(&(t_65917));
-yv_str t_65918 = (yv_str){",\"preconditions\":[", 18};
-yv_string_push(&(v_234401), t_65918, 22327, 9);
+yv_str t_65917 = (yv_str){",\"impact\":", 10};
+yv_string_push(&(v_234408), t_65917, 22326, 9);
+yv_string t_65918 = sh_fn_38(yv_string_view(&((v_234184).f_5)));
+yv_string_push(&(v_234408), yv_string_view(&(t_65918)), 22327, 9);
+yv_string_drop(&(t_65918));
+yv_str t_65919 = (yv_str){",\"preconditions\":[", 18};
+yv_string_push(&(v_234408), t_65919, 22328, 9);
 {
-int64_t t_65920 = INT64_C(0);
-int64_t t_65919 = ((v_234177).f_6).len;
-for (int64_t v_234515 = t_65920; v_234515 < t_65919; v_234515++) {
+int64_t t_65921 = INT64_C(0);
+int64_t t_65920 = ((v_234184).f_6).len;
+for (int64_t v_234522 = t_65921; v_234522 < t_65920; v_234522++) {
 {
-int64_t t_65921 = v_234515;
-int64_t t_65922 = INT64_C(0);
-bool t_65923 = (t_65921 > t_65922);
-if (t_65923)
+int64_t t_65922 = v_234522;
+int64_t t_65923 = INT64_C(0);
+bool t_65924 = (t_65922 > t_65923);
+if (t_65924)
 {
-yv_str t_65924 = (yv_str){",", 1};
-yv_string_push(&(v_234401), t_65924, 22329, 24);
+yv_str t_65925 = (yv_str){",", 1};
+yv_string_push(&(v_234408), t_65925, 22330, 24);
 }
-int64_t t_65925 = v_234515;
-sh_ref_1 t_65926 = (const yv_string *)yv_vec_at(&((v_234177).f_6), (int64_t)sizeof(yv_string), t_65925, 22330, 37);
-yv_string t_65927 = sh_fn_38(yv_string_view(&((*(t_65926)))));
-yv_string_push(&(v_234401), yv_string_view(&(t_65927)), 22330, 13);
-yv_string_drop(&(t_65927));
-}
-}
-}
-yv_str t_65928 = (yv_str){"],\"recheck\":\"passed\",\"edits\":", 29};
-yv_string_push(&(v_234401), t_65928, 22332, 9);
-yv_string_push(&(v_234401), yv_string_view(&(v_234185)), 22333, 9);
-yv_str t_65929 = (yv_str){"}", 1};
-yv_string_push(&(v_234401), t_65929, 22334, 9);
-yv_string t_65930 = v_234401;
-v_234401 = (yv_string){0};
-yv_string return_65931 = t_65930;
-t_65930 = (yv_string){0};
-yv_string_drop(&(t_65930));
-yv_string_drop(&(v_234401));
-yv_string_drop(&(v_234380));
-yv_vec_free(&(v_234194));
-yv_string_drop(&(v_234185));
-return return_65931;
-yv_string_drop(&(t_65930));
-yv_string_drop(&(v_234401));
-yv_string_drop(&(v_234380));
-yv_vec_free(&(v_234194));
-yv_string_drop(&(v_234185));
+int64_t t_65926 = v_234522;
+sh_ref_1 t_65927 = (const yv_string *)yv_vec_at(&((v_234184).f_6), (int64_t)sizeof(yv_string), t_65926, 22331, 37);
+yv_string t_65928 = sh_fn_38(yv_string_view(&((*(t_65927)))));
+yv_string_push(&(v_234408), yv_string_view(&(t_65928)), 22331, 13);
+yv_string_drop(&(t_65928));
 }
 }
-static sh_type_95 sh_fn_883(sh_type_95 v_234589)
+}
+yv_str t_65929 = (yv_str){"],\"recheck\":\"passed\",\"edits\":", 29};
+yv_string_push(&(v_234408), t_65929, 22333, 9);
+yv_string_push(&(v_234408), yv_string_view(&(v_234192)), 22334, 9);
+yv_str t_65930 = (yv_str){"}", 1};
+yv_string_push(&(v_234408), t_65930, 22335, 9);
+yv_string t_65931 = v_234408;
+v_234408 = (yv_string){0};
+yv_string return_65932 = t_65931;
+t_65931 = (yv_string){0};
+yv_string_drop(&(t_65931));
+yv_string_drop(&(v_234408));
+yv_string_drop(&(v_234387));
+yv_vec_free(&(v_234201));
+yv_string_drop(&(v_234192));
+return return_65932;
+yv_string_drop(&(t_65931));
+yv_string_drop(&(v_234408));
+yv_string_drop(&(v_234387));
+yv_vec_free(&(v_234201));
+yv_string_drop(&(v_234192));
+}
+}
+static sh_type_95 sh_fn_883(sh_type_95 v_234596)
 {
 {
-yv_vec t_65932 = yv_vec_with_cap((int64_t)sizeof(yv_string), 0, 22339, 31);
-yv_vec v_234597 = t_65932;
-t_65932 = (yv_vec){0};
-sh_vec_drop_element_1(&(t_65932));
+yv_vec t_65933 = yv_vec_with_cap((int64_t)sizeof(yv_string), 0, 22340, 31);
+yv_vec v_234604 = t_65933;
+t_65933 = (yv_vec){0};
+sh_vec_drop_element_1(&(t_65933));
 {
-for (int64_t iter_65933 = 0; iter_65933 < ((v_234589).f_6).len; iter_65933++) {
-sh_ref_1 v_234608 = &((yv_string *)((v_234589).f_6).ptr)[iter_65933];
+for (int64_t iter_65934 = 0; iter_65934 < ((v_234596).f_6).len; iter_65934++) {
+sh_ref_1 v_234615 = &((yv_string *)((v_234596).f_6).ptr)[iter_65934];
 {
-sh_ref_1 t_65934 = v_234608;
-yv_string t_65935 = yv_string_from(yv_string_view(&((*(t_65934)))), 22340, 69);
-*(yv_string *)yv_vec_push_slot(&(v_234597), (int64_t)sizeof(yv_string), 22340, 54) = t_65935;
-t_65935 = (yv_string){0};
-yv_string_drop(&(t_65935));
+sh_ref_1 t_65935 = v_234615;
+yv_string t_65936 = yv_string_from(yv_string_view(&((*(t_65935)))), 22341, 69);
+*(yv_string *)yv_vec_push_slot(&(v_234604), (int64_t)sizeof(yv_string), 22341, 54) = t_65936;
+t_65936 = (yv_string){0};
+yv_string_drop(&(t_65936));
 }
 }
 }
-yv_vec t_65936 = yv_vec_with_cap((int64_t)sizeof(sh_type_94), 0, 22341, 34);
-yv_vec v_234627 = t_65936;
-t_65936 = (yv_vec){0};
-sh_vec_drop_element_36(&(t_65936));
+yv_vec t_65937 = yv_vec_with_cap((int64_t)sizeof(sh_type_94), 0, 22342, 34);
+yv_vec v_234634 = t_65937;
+t_65937 = (yv_vec){0};
+sh_vec_drop_element_36(&(t_65937));
 {
-for (int64_t iter_65937 = 0; iter_65937 < ((v_234589).f_7).len; iter_65937++) {
-sh_ref_36 v_234638 = &((sh_type_94 *)((v_234589).f_7).ptr)[iter_65937];
+for (int64_t iter_65938 = 0; iter_65938 < ((v_234596).f_7).len; iter_65938++) {
+sh_ref_36 v_234645 = &((sh_type_94 *)((v_234596).f_7).ptr)[iter_65938];
 {
-sh_ref_36 t_65938 = v_234638;
-int64_t t_65939 = ((*(t_65938))).f_0;
-sh_ref_36 t_65940 = v_234638;
-int64_t t_65941 = ((*(t_65940))).f_1;
-sh_ref_36 t_65942 = v_234638;
-sh_type_94 t_65943 = sh_fn_876(t_65939, t_65941, yv_string_view(&(((*(t_65942))).f_2)));
-*(sh_type_94 *)yv_vec_push_slot(&(v_234627), (int64_t)sizeof(sh_type_94), 22342, 37) = t_65943;
-t_65943 = (sh_type_94){0};
-sh_drop_94(&(t_65943));
+sh_ref_36 t_65939 = v_234645;
+int64_t t_65940 = ((*(t_65939))).f_0;
+sh_ref_36 t_65941 = v_234645;
+int64_t t_65942 = ((*(t_65941))).f_1;
+sh_ref_36 t_65943 = v_234645;
+sh_type_94 t_65944 = sh_fn_876(t_65940, t_65942, yv_string_view(&(((*(t_65943))).f_2)));
+*(sh_type_94 *)yv_vec_push_slot(&(v_234634), (int64_t)sizeof(sh_type_94), 22343, 37) = t_65944;
+t_65944 = (sh_type_94){0};
+sh_drop_94(&(t_65944));
 }
 }
 }
-yv_string t_65944 = yv_string_from(yv_string_view(&((v_234589).f_0)), 22343, 46);
-int64_t t_65945 = (v_234589).f_1;
-yv_string t_65946 = yv_string_from(yv_string_view(&((v_234589).f_2)), 22343, 90);
-yv_string t_65947 = yv_string_from(yv_string_view(&((v_234589).f_3)), 22344, 30);
-bool t_65948 = (v_234589).f_4;
-yv_string t_65949 = yv_string_from(yv_string_view(&((v_234589).f_5)), 22344, 90);
-yv_vec t_65950 = v_234597;
-v_234597 = (yv_vec){0};
-yv_vec t_65951 = v_234627;
-v_234627 = (yv_vec){0};
-sh_type_95 t_65952 = (sh_type_95){.f_0 = t_65944, .f_1 = t_65945, .f_2 = t_65946, .f_3 = t_65947, .f_4 = t_65948, .f_5 = t_65949, .f_6 = t_65950, .f_7 = t_65951};
-t_65944 = (yv_string){0};
-t_65946 = (yv_string){0};
+yv_string t_65945 = yv_string_from(yv_string_view(&((v_234596).f_0)), 22344, 46);
+int64_t t_65946 = (v_234596).f_1;
+yv_string t_65947 = yv_string_from(yv_string_view(&((v_234596).f_2)), 22344, 90);
+yv_string t_65948 = yv_string_from(yv_string_view(&((v_234596).f_3)), 22345, 30);
+bool t_65949 = (v_234596).f_4;
+yv_string t_65950 = yv_string_from(yv_string_view(&((v_234596).f_5)), 22345, 90);
+yv_vec t_65951 = v_234604;
+v_234604 = (yv_vec){0};
+yv_vec t_65952 = v_234634;
+v_234634 = (yv_vec){0};
+sh_type_95 t_65953 = (sh_type_95){.f_0 = t_65945, .f_1 = t_65946, .f_2 = t_65947, .f_3 = t_65948, .f_4 = t_65949, .f_5 = t_65950, .f_6 = t_65951, .f_7 = t_65952};
+t_65945 = (yv_string){0};
 t_65947 = (yv_string){0};
-t_65949 = (yv_string){0};
-t_65950 = (yv_vec){0};
+t_65948 = (yv_string){0};
+t_65950 = (yv_string){0};
 t_65951 = (yv_vec){0};
-sh_type_95 return_65953 = t_65952;
-t_65952 = (sh_type_95){0};
-sh_drop_95(&(t_65952));
-sh_vec_drop_element_36(&(t_65951));
-sh_vec_drop_element_1(&(t_65950));
-yv_string_drop(&(t_65949));
+t_65952 = (yv_vec){0};
+sh_type_95 return_65954 = t_65953;
+t_65953 = (sh_type_95){0};
+sh_drop_95(&(t_65953));
+sh_vec_drop_element_36(&(t_65952));
+sh_vec_drop_element_1(&(t_65951));
+yv_string_drop(&(t_65950));
+yv_string_drop(&(t_65948));
 yv_string_drop(&(t_65947));
-yv_string_drop(&(t_65946));
-yv_string_drop(&(t_65944));
-sh_vec_drop_element_36(&(v_234627));
-sh_vec_drop_element_1(&(v_234597));
-return return_65953;
-sh_drop_95(&(t_65952));
-sh_vec_drop_element_36(&(t_65951));
-sh_vec_drop_element_1(&(t_65950));
-yv_string_drop(&(t_65949));
+yv_string_drop(&(t_65945));
+sh_vec_drop_element_36(&(v_234634));
+sh_vec_drop_element_1(&(v_234604));
+return return_65954;
+sh_drop_95(&(t_65953));
+sh_vec_drop_element_36(&(t_65952));
+sh_vec_drop_element_1(&(t_65951));
+yv_string_drop(&(t_65950));
+yv_string_drop(&(t_65948));
 yv_string_drop(&(t_65947));
-yv_string_drop(&(t_65946));
-yv_string_drop(&(t_65944));
-sh_vec_drop_element_36(&(v_234627));
-sh_vec_drop_element_1(&(v_234597));
+yv_string_drop(&(t_65945));
+sh_vec_drop_element_36(&(v_234634));
+sh_vec_drop_element_1(&(v_234604));
 }
 }
-static sh_type_97 sh_fn_884(yv_str v_234757, yv_str v_234761, yv_str v_234765, int64_t v_234769, yv_str v_234773, yv_vec v_234777)
+static sh_type_97 sh_fn_884(yv_str v_234764, yv_str v_234768, yv_str v_234772, int64_t v_234776, yv_str v_234780, yv_vec v_234784)
 {
 {
-yv_vec t_65954 = yv_vec_with_cap((int64_t)sizeof(sh_type_96), 0, 22193, 36);
-yv_vec t_65955 = yv_vec_with_cap((int64_t)sizeof(sh_type_95), 0, 22194, 38);
-bool t_65956 = false;
-sh_type_97 t_65957 = (sh_type_97){.f_0 = t_65954, .f_1 = t_65955, .f_2 = t_65956};
-t_65954 = (yv_vec){0};
+yv_vec t_65955 = yv_vec_with_cap((int64_t)sizeof(sh_type_96), 0, 22194, 36);
+yv_vec t_65956 = yv_vec_with_cap((int64_t)sizeof(sh_type_95), 0, 22195, 38);
+bool t_65957 = false;
+sh_type_97 t_65958 = (sh_type_97){.f_0 = t_65955, .f_1 = t_65956, .f_2 = t_65957};
 t_65955 = (yv_vec){0};
-sh_type_97 v_234788 = t_65957;
-t_65957 = (sh_type_97){0};
-sh_drop_97(&(t_65957));
-sh_vec_drop_element_37(&(t_65955));
-sh_vec_drop_element_35(&(t_65954));
-yv_str t_65958 = v_234765;
-yv_str t_65959 = (yv_str){"E0020", 5};
-bool t_65960 = (yv_str_cmp(t_65958, t_65959) == 0);
-if (t_65960)
+t_65956 = (yv_vec){0};
+sh_type_97 v_234795 = t_65958;
+t_65958 = (sh_type_97){0};
+sh_drop_97(&(t_65958));
+sh_vec_drop_element_37(&(t_65956));
+sh_vec_drop_element_35(&(t_65955));
+yv_str t_65959 = v_234772;
+yv_str t_65960 = (yv_str){"E0020", 5};
+bool t_65961 = (yv_str_cmp(t_65959, t_65960) == 0);
+if (t_65961)
 {
-sh_type_97 t_65961 = v_234788;
-v_234788 = (sh_type_97){0};
-sh_type_97 return_65962 = t_65961;
-t_65961 = (sh_type_97){0};
-sh_drop_97(&(t_65961));
-sh_drop_97(&(v_234788));
-return return_65962;
-sh_drop_97(&(t_65961));
+sh_type_97 t_65962 = v_234795;
+v_234795 = (sh_type_97){0};
+sh_type_97 return_65963 = t_65962;
+t_65962 = (sh_type_97){0};
+sh_drop_97(&(t_65962));
+sh_drop_97(&(v_234795));
+return return_65963;
+sh_drop_97(&(t_65962));
 }
-yv_str t_65963 = v_234757;
-yv_str t_65964 = v_234761;
-sh_result_21 t_65965 = sh_fn_82(t_65963, t_65964);
-yv_vec t_65966 = (yv_vec){0};
-if ((t_65965).ok) {
-t_65966 = (t_65965).val;
-t_65965 = (sh_result_21){0};
+yv_str t_65964 = v_234764;
+yv_str t_65965 = v_234768;
+sh_result_21 t_65966 = sh_fn_82(t_65964, t_65965);
+yv_vec t_65967 = (yv_vec){0};
+if ((t_65966).ok) {
+t_65967 = (t_65966).val;
+t_65966 = (sh_result_21){0};
 } else {
-sh_drop_6(&((t_65965).err));
-t_65965 = (sh_result_21){0};
+sh_drop_6(&((t_65966).err));
+t_65966 = (sh_result_21){0};
 {
-sh_type_97 t_65967 = v_234788;
-v_234788 = (sh_type_97){0};
-sh_type_97 return_65968 = t_65967;
-t_65967 = (sh_type_97){0};
-sh_drop_97(&(t_65967));
-sh_vec_drop_element_19(&(t_65966));
-sh_result_drop_21(&(t_65965));
-sh_drop_97(&(v_234788));
-return return_65968;
-sh_drop_97(&(t_65967));
+sh_type_97 t_65968 = v_234795;
+v_234795 = (sh_type_97){0};
+sh_type_97 return_65969 = t_65968;
+t_65968 = (sh_type_97){0};
+sh_drop_97(&(t_65968));
+sh_vec_drop_element_19(&(t_65967));
+sh_result_drop_21(&(t_65966));
+sh_drop_97(&(v_234795));
+return return_65969;
+sh_drop_97(&(t_65968));
 }
 }
-yv_vec v_234804 = t_65966;
-t_65966 = (yv_vec){0};
-sh_vec_drop_element_19(&(t_65966));
-sh_result_drop_21(&(t_65965));
-sh_type_33 t_65969 = sh_fn_147(v_234804);
-sh_type_33 v_234822 = t_65969;
-t_65969 = (sh_type_33){0};
-sh_drop_33(&(t_65969));
+yv_vec v_234811 = t_65967;
+t_65967 = (yv_vec){0};
+sh_vec_drop_element_19(&(t_65967));
+sh_result_drop_21(&(t_65966));
+sh_type_33 t_65970 = sh_fn_147(v_234811);
+sh_type_33 v_234829 = t_65970;
+t_65970 = (sh_type_33){0};
+sh_drop_33(&(t_65970));
 {
-for (int64_t iter_65970 = 0; iter_65970 < ((v_234822).f_17).len; iter_65970++) {
-sh_type_32 v_234832 = ((sh_type_32 *)((v_234822).f_17).ptr)[iter_65970];
+for (int64_t iter_65971 = 0; iter_65971 < ((v_234829).f_17).len; iter_65971++) {
+sh_type_32 v_234839 = ((sh_type_32 *)((v_234829).f_17).ptr)[iter_65971];
 {
-sh_type_32 t_65971 = v_234832;
-bool t_65972 = (t_65971).f_1;
-bool t_65973 = (!t_65972);
-if (t_65973)
+sh_type_32 t_65972 = v_234839;
+bool t_65973 = (t_65972).f_1;
+bool t_65974 = (!t_65973);
+if (t_65974)
 {
-bool t_65974 = true;
-(v_234788).f_2 = t_65974;
-sh_type_97 t_65975 = v_234788;
-v_234788 = (sh_type_97){0};
-sh_type_97 return_65976 = t_65975;
-t_65975 = (sh_type_97){0};
-sh_drop_97(&(t_65975));
-sh_drop_33(&(v_234822));
-sh_vec_drop_element_19(&(v_234804));
-sh_drop_97(&(v_234788));
-return return_65976;
-sh_drop_97(&(t_65975));
+bool t_65975 = true;
+(v_234795).f_2 = t_65975;
+sh_type_97 t_65976 = v_234795;
+v_234795 = (sh_type_97){0};
+sh_type_97 return_65977 = t_65976;
+t_65976 = (sh_type_97){0};
+sh_drop_97(&(t_65976));
+sh_drop_33(&(v_234829));
+sh_vec_drop_element_19(&(v_234811));
+sh_drop_97(&(v_234795));
+return return_65977;
+sh_drop_97(&(t_65976));
 }
 }
 }
 }
-yv_map t_65977 = (yv_map){0};
-yv_map v_234858 = t_65977;
-t_65977 = (yv_map){0};
-sh_map_drop_i_bool(&(t_65977));
+yv_map t_65978 = (yv_map){0};
+yv_map v_234865 = t_65978;
+t_65978 = (yv_map){0};
+sh_map_drop_i_bool(&(t_65978));
 {
-for (int64_t iter_65978 = 0; iter_65978 < (v_234777).len; iter_65978++) {
-int64_t v_234872 = ((int64_t *)(v_234777).ptr)[iter_65978];
+for (int64_t iter_65979 = 0; iter_65979 < (v_234784).len; iter_65979++) {
+int64_t v_234879 = ((int64_t *)(v_234784).ptr)[iter_65979];
 {
-int64_t t_65979 = v_234872;
-bool t_65980 = true;
-sh_map_set_i_bool(&(v_234858), (int64_t)(t_65979), t_65980, 22370, 35);
+int64_t t_65980 = v_234879;
+bool t_65981 = true;
+sh_map_set_i_bool(&(v_234865), (int64_t)(t_65980), t_65981, 22371, 35);
 }
 }
 }
-yv_str t_65981 = v_234757;
-yv_str t_65982 = v_234765;
-int64_t t_65983 = v_234769;
-yv_str t_65984 = v_234773;
-sh_fn_578(t_65981, v_234822, v_234804, t_65982, t_65983, t_65984, v_234858, &(v_234788));
-sh_fn_894(v_234822, v_234804, v_234858, &(v_234788));
-yv_str t_65985 = v_234757;
-yv_str t_65986 = v_234765;
-int64_t t_65987 = v_234769;
-sh_fn_944(t_65985, v_234822, v_234804, t_65986, t_65987, &((v_234788).f_1));
-yv_sort_ctx(&((v_234788).f_1), sizeof(sh_type_95), sh_tramp_66002, NULL, 22374, 20);
-yv_sort_ctx(&((v_234788).f_0), sizeof(sh_type_96), sh_tramp_66013, NULL, 22376, 19);
-sh_type_97 t_66014 = v_234788;
-v_234788 = (sh_type_97){0};
-sh_type_97 return_66015 = t_66014;
-t_66014 = (sh_type_97){0};
-sh_drop_97(&(t_66014));
-sh_map_drop_i_bool(&(v_234858));
-sh_drop_33(&(v_234822));
-sh_vec_drop_element_19(&(v_234804));
-sh_drop_97(&(v_234788));
-return return_66015;
-sh_drop_97(&(t_66014));
-sh_map_drop_i_bool(&(v_234858));
-sh_drop_33(&(v_234822));
-sh_vec_drop_element_19(&(v_234804));
-sh_drop_97(&(v_234788));
+yv_str t_65982 = v_234764;
+yv_str t_65983 = v_234772;
+int64_t t_65984 = v_234776;
+yv_str t_65985 = v_234780;
+sh_fn_578(t_65982, v_234829, v_234811, t_65983, t_65984, t_65985, v_234865, &(v_234795));
+sh_fn_894(v_234829, v_234811, v_234865, &(v_234795));
+yv_str t_65986 = v_234764;
+yv_str t_65987 = v_234772;
+int64_t t_65988 = v_234776;
+sh_fn_944(t_65986, v_234829, v_234811, t_65987, t_65988, &((v_234795).f_1));
+yv_sort_ctx(&((v_234795).f_1), sizeof(sh_type_95), sh_tramp_66003, NULL, 22375, 20);
+yv_sort_ctx(&((v_234795).f_0), sizeof(sh_type_96), sh_tramp_66014, NULL, 22377, 19);
+sh_type_97 t_66015 = v_234795;
+v_234795 = (sh_type_97){0};
+sh_type_97 return_66016 = t_66015;
+t_66015 = (sh_type_97){0};
+sh_drop_97(&(t_66015));
+sh_map_drop_i_bool(&(v_234865));
+sh_drop_33(&(v_234829));
+sh_vec_drop_element_19(&(v_234811));
+sh_drop_97(&(v_234795));
+return return_66016;
+sh_drop_97(&(t_66015));
+sh_map_drop_i_bool(&(v_234865));
+sh_drop_33(&(v_234829));
+sh_vec_drop_element_19(&(v_234811));
+sh_drop_97(&(v_234795));
 }
 }
-static void sh_fn_885(sh_type_99 *v_235132, yv_vec v_235137, int64_t v_235144)
+static void sh_fn_885(sh_type_99 *v_235139, yv_vec v_235144, int64_t v_235151)
 {
 {
-int64_t t_66016 = v_235144;
-int64_t t_66017 = INT64_C(0);
-bool t_66018 = (t_66016 < t_66017);
-bool t_66019 = t_66018;
-if (!t_66019) {
-int64_t t_66020 = v_235144;
-sh_ref_19 t_66021 = (const sh_type_10 *)yv_vec_at(&(v_235137), (int64_t)sizeof(sh_type_10), t_66020, 22401, 21);
-yv_str t_66022 = (yv_str){"_", 1};
-bool t_66023 = (yv_str_cmp(yv_string_view(&(((*(t_66021))).f_1)), t_66022) == 0);
-t_66019 = t_66023;
+int64_t t_66017 = v_235151;
+int64_t t_66018 = INT64_C(0);
+bool t_66019 = (t_66017 < t_66018);
+bool t_66020 = t_66019;
+if (!t_66020) {
+int64_t t_66021 = v_235151;
+sh_ref_19 t_66022 = (const sh_type_10 *)yv_vec_at(&(v_235144), (int64_t)sizeof(sh_type_10), t_66021, 22402, 21);
+yv_str t_66023 = (yv_str){"_", 1};
+bool t_66024 = (yv_str_cmp(yv_string_view(&(((*(t_66022))).f_1)), t_66023) == 0);
+t_66020 = t_66024;
 }
-if (t_66019)
+if (t_66020)
 {
 return;
 }
-int64_t t_66024 = v_235144;
-sh_ref_19 t_66025 = (const sh_type_10 *)yv_vec_at(&(v_235137), (int64_t)sizeof(sh_type_10), t_66024, 22402, 22);
-yv_string t_66026 = yv_string_from(yv_string_view(&(((*(t_66025))).f_1)), 22402, 37);
-bool t_66027 = true;
-sh_map_set_bool(&(((*v_235132)).f_2), t_66026, t_66027, 22402, 18);
-t_66026 = (yv_string){0};
-yv_string_drop(&(t_66026));
-int64_t t_66028 = (((*v_235132)).f_0).len;
-int64_t v_235187 = t_66028;
-int64_t t_66029 = v_235144;
-bool t_66030 = false;
+int64_t t_66025 = v_235151;
+sh_ref_19 t_66026 = (const sh_type_10 *)yv_vec_at(&(v_235144), (int64_t)sizeof(sh_type_10), t_66025, 22403, 22);
+yv_string t_66027 = yv_string_from(yv_string_view(&(((*(t_66026))).f_1)), 22403, 37);
+bool t_66028 = true;
+sh_map_set_bool(&(((*v_235139)).f_2), t_66027, t_66028, 22403, 18);
+t_66027 = (yv_string){0};
+yv_string_drop(&(t_66027));
+int64_t t_66029 = (((*v_235139)).f_0).len;
+int64_t v_235194 = t_66029;
+int64_t t_66030 = v_235151;
 bool t_66031 = false;
-yv_vec t_66032 = yv_vec_with_cap((int64_t)sizeof(int64_t), 0, 22391, 28);
-sh_type_98 t_66033 = (sh_type_98){.f_0 = t_66029, .f_1 = t_66030, .f_2 = t_66031, .f_3 = t_66032};
-t_66032 = (yv_vec){0};
-*(sh_type_98 *)yv_vec_push_slot(&(((*v_235132)).f_0), (int64_t)sizeof(sh_type_98), 22404, 18) = t_66033;
-t_66033 = (sh_type_98){0};
-sh_drop_98(&(t_66033));
-yv_vec_free(&(t_66032));
-int64_t t_66034 = v_235187;
-*(int64_t *)yv_vec_push_slot(&(((*v_235132)).f_1), (int64_t)sizeof(int64_t), 22405, 16) = t_66034;
+bool t_66032 = false;
+yv_vec t_66033 = yv_vec_with_cap((int64_t)sizeof(int64_t), 0, 22392, 28);
+sh_type_98 t_66034 = (sh_type_98){.f_0 = t_66030, .f_1 = t_66031, .f_2 = t_66032, .f_3 = t_66033};
+t_66033 = (yv_vec){0};
+*(sh_type_98 *)yv_vec_push_slot(&(((*v_235139)).f_0), (int64_t)sizeof(sh_type_98), 22405, 18) = t_66034;
+t_66034 = (sh_type_98){0};
+sh_drop_98(&(t_66034));
+yv_vec_free(&(t_66033));
+int64_t t_66035 = v_235194;
+*(int64_t *)yv_vec_push_slot(&(((*v_235139)).f_1), (int64_t)sizeof(int64_t), 22406, 16) = t_66035;
 }
 }
-static void sh_fn_886(sh_type_99 *v_235225, yv_vec v_235230, int64_t v_235237, bool v_235241, bool v_235245)
+static void sh_fn_886(sh_type_99 *v_235232, yv_vec v_235237, int64_t v_235244, bool v_235248, bool v_235252)
 {
 {
-int64_t t_66035 = v_235237;
-sh_ref_19 t_66036 = (const sh_type_10 *)yv_vec_at(&(v_235230), (int64_t)sizeof(sh_type_10), t_66035, 22409, 22);
-yv_string t_66037 = yv_string_from(yv_string_view(&(((*(t_66036))).f_1)), 22409, 37);
-bool t_66038 = true;
-sh_map_set_bool(&(((*v_235225)).f_2), t_66037, t_66038, 22409, 18);
-t_66037 = (yv_string){0};
-yv_string_drop(&(t_66037));
-int64_t t_66039 = (((*v_235225)).f_1).len;
-int64_t v_235271 = t_66039;
+int64_t t_66036 = v_235244;
+sh_ref_19 t_66037 = (const sh_type_10 *)yv_vec_at(&(v_235237), (int64_t)sizeof(sh_type_10), t_66036, 22410, 22);
+yv_string t_66038 = yv_string_from(yv_string_view(&(((*(t_66037))).f_1)), 22410, 37);
+bool t_66039 = true;
+sh_map_set_bool(&(((*v_235232)).f_2), t_66038, t_66039, 22410, 18);
+t_66038 = (yv_string){0};
+yv_string_drop(&(t_66038));
+int64_t t_66040 = (((*v_235232)).f_1).len;
+int64_t v_235278 = t_66040;
 for (;;) {
-int64_t t_66040 = v_235271;
-int64_t t_66041 = INT64_C(0);
-bool t_66042 = (t_66040 > t_66041);
-if (!t_66042) break;
+int64_t t_66041 = v_235278;
+int64_t t_66042 = INT64_C(0);
+bool t_66043 = (t_66041 > t_66042);
+if (!t_66043) break;
 {
-int64_t t_66043 = INT64_C(1);
-v_235271 = yv_sub_i64(v_235271, t_66043, 22412, 11);
-int64_t t_66044 = v_235271;
-int64_t t_66045 = *(int64_t *)yv_vec_at(&(((*v_235225)).f_1), (int64_t)sizeof(int64_t), t_66044, 22413, 18);
-int64_t v_235291 = t_66045;
-int64_t t_66046 = v_235291;
-sh_ref_48 t_66047 = (const sh_type_98 *)yv_vec_at(&(((*v_235225)).f_0), (int64_t)sizeof(sh_type_98), t_66046, 22414, 15);
-int64_t t_66048 = ((*(t_66047))).f_0;
-sh_ref_19 t_66049 = (const sh_type_10 *)yv_vec_at(&(v_235230), (int64_t)sizeof(sh_type_10), t_66048, 22414, 12);
-int64_t t_66050 = v_235237;
-sh_ref_19 t_66051 = (const sh_type_10 *)yv_vec_at(&(v_235230), (int64_t)sizeof(sh_type_10), t_66050, 22414, 47);
-bool t_66052 = (yv_str_cmp(yv_string_view(&(((*(t_66049))).f_1)), yv_string_view(&(((*(t_66051))).f_1))) == 0);
-if (t_66052)
+int64_t t_66044 = INT64_C(1);
+v_235278 = yv_sub_i64(v_235278, t_66044, 22413, 11);
+int64_t t_66045 = v_235278;
+int64_t t_66046 = *(int64_t *)yv_vec_at(&(((*v_235232)).f_1), (int64_t)sizeof(int64_t), t_66045, 22414, 18);
+int64_t v_235298 = t_66046;
+int64_t t_66047 = v_235298;
+sh_ref_48 t_66048 = (const sh_type_98 *)yv_vec_at(&(((*v_235232)).f_0), (int64_t)sizeof(sh_type_98), t_66047, 22415, 15);
+int64_t t_66049 = ((*(t_66048))).f_0;
+sh_ref_19 t_66050 = (const sh_type_10 *)yv_vec_at(&(v_235237), (int64_t)sizeof(sh_type_10), t_66049, 22415, 12);
+int64_t t_66051 = v_235244;
+sh_ref_19 t_66052 = (const sh_type_10 *)yv_vec_at(&(v_235237), (int64_t)sizeof(sh_type_10), t_66051, 22415, 47);
+bool t_66053 = (yv_str_cmp(yv_string_view(&(((*(t_66050))).f_1)), yv_string_view(&(((*(t_66052))).f_1))) == 0);
+if (t_66053)
 {
-int64_t t_66053 = v_235291;
-sh_type_98 *slot_66054 = (sh_type_98 *)yv_vec_at(&(((*v_235225)).f_0), (int64_t)sizeof(sh_type_98), t_66053, 22415, 13);
-int64_t t_66055 = v_235237;
-*(int64_t *)yv_vec_push_slot(&(((*slot_66054)).f_3), (int64_t)sizeof(int64_t), 22415, 41) = t_66055;
-bool t_66056 = v_235241;
-bool t_66057 = t_66056;
-if (!t_66057) {
-bool t_66058 = v_235245;
-bool t_66059 = t_66058;
-if (t_66059) {
-int64_t t_66060 = v_235291;
-sh_ref_48 t_66061 = (const sh_type_98 *)yv_vec_at(&(((*v_235225)).f_0), (int64_t)sizeof(sh_type_98), t_66060, 22416, 34);
-bool t_66062 = ((*(t_66061))).f_2;
-t_66059 = t_66062;
+int64_t t_66054 = v_235298;
+sh_type_98 *slot_66055 = (sh_type_98 *)yv_vec_at(&(((*v_235232)).f_0), (int64_t)sizeof(sh_type_98), t_66054, 22416, 13);
+int64_t t_66056 = v_235244;
+*(int64_t *)yv_vec_push_slot(&(((*slot_66055)).f_3), (int64_t)sizeof(int64_t), 22416, 41) = t_66056;
+bool t_66057 = v_235248;
+bool t_66058 = t_66057;
+if (!t_66058) {
+bool t_66059 = v_235252;
+bool t_66060 = t_66059;
+if (t_66060) {
+int64_t t_66061 = v_235298;
+sh_ref_48 t_66062 = (const sh_type_98 *)yv_vec_at(&(((*v_235232)).f_0), (int64_t)sizeof(sh_type_98), t_66061, 22417, 34);
+bool t_66063 = ((*(t_66062))).f_2;
+t_66060 = t_66063;
 }
-t_66057 = t_66059;
+t_66058 = t_66060;
 }
-if (t_66057)
+if (t_66058)
 {
-bool t_66063 = true;
-int64_t t_66064 = v_235291;
-sh_type_98 *slot_66065 = (sh_type_98 *)yv_vec_at(&(((*v_235225)).f_0), (int64_t)sizeof(sh_type_98), t_66064, 22416, 65);
-((*slot_66065)).f_1 = t_66063;
+bool t_66064 = true;
+int64_t t_66065 = v_235298;
+sh_type_98 *slot_66066 = (sh_type_98 *)yv_vec_at(&(((*v_235232)).f_0), (int64_t)sizeof(sh_type_98), t_66065, 22417, 65);
+((*slot_66066)).f_1 = t_66064;
 }
 return;
 }
@@ -137336,945 +137338,945 @@ return;
 }
 }
 }
-static void sh_fn_887(sh_type_99 *v_235375, int64_t v_235380)
+static void sh_fn_887(sh_type_99 *v_235382, int64_t v_235387)
 {
 {
 for (;;) {
-int64_t t_66066 = (((*v_235375)).f_1).len;
-int64_t t_66067 = v_235380;
-bool t_66068 = (t_66066 > t_66067);
-if (!t_66068) break;
+int64_t t_66067 = (((*v_235382)).f_1).len;
+int64_t t_66068 = v_235387;
+bool t_66069 = (t_66067 > t_66068);
+if (!t_66069) break;
 {
-sh_optional_7 t_66069 = (sh_optional_7){0};
-if ((((*v_235375)).f_1).len > 0) {
-(((*v_235375)).f_1).len--;
-t_66069.val = ((int64_t *)(((*v_235375)).f_1).ptr)[(((*v_235375)).f_1).len];
-t_66069.has = true;
+sh_optional_7 t_66070 = (sh_optional_7){0};
+if ((((*v_235382)).f_1).len > 0) {
+(((*v_235382)).f_1).len--;
+t_66070.val = ((int64_t *)(((*v_235382)).f_1).ptr)[(((*v_235382)).f_1).len];
+t_66070.has = true;
 }
 }
 }
 }
 }
-static void sh_fn_888(sh_type_99 *v_235413, sh_type_33 v_235418, yv_vec v_235422, int64_t v_235429)
-{
-{
-int64_t t_66070 = v_235429;
-sh_type_25 t_66071 = *(sh_type_25 *)yv_vec_at(&((v_235418).f_15), (int64_t)sizeof(sh_type_25), t_66070, 22427, 16);
-sh_type_25 v_235435 = t_66071;
-sh_type_25 t_66072 = v_235435;
-sh_type_24 t_66073 = (t_66072).f_1;
-sh_type_24 t_66074 = 1;
-bool t_66075 = (t_66073 == t_66074);
-if (t_66075)
-{
-sh_type_25 t_66076 = v_235435;
-int64_t t_66077 = (t_66076).f_4;
-sh_fn_885(&((*v_235413)), v_235422, t_66077);
-}
-{
-int64_t t_66080 = INT64_C(0);
-sh_type_25 t_66078 = v_235435;
-int64_t t_66079 = (t_66078).f_6;
-for (int64_t v_235466 = t_66080; v_235466 < t_66079; v_235466++) {
-{
-sh_type_25 t_66081 = v_235435;
-int64_t t_66082 = (t_66081).f_5;
-int64_t t_66083 = v_235466;
-int64_t t_66084 = yv_add_i64(t_66082, t_66083, 22429, 84);
-int64_t t_66085 = *(int64_t *)yv_vec_at(&((v_235418).f_4), (int64_t)sizeof(int64_t), t_66084, 22429, 58);
-sh_fn_888(&((*v_235413)), v_235418, v_235422, t_66085);
-}
-}
-}
-}
-}
-static void sh_fn_889(sh_type_99 *v_235501, sh_type_33 v_235506, yv_vec v_235510, int64_t v_235517)
+static void sh_fn_888(sh_type_99 *v_235420, sh_type_33 v_235425, yv_vec v_235429, int64_t v_235436)
 {
 {
-int64_t t_66086 = v_235517;
-int64_t t_66087 = INT64_C(0);
-bool t_66088 = (t_66086 < t_66087);
-if (t_66088)
+int64_t t_66071 = v_235436;
+sh_type_25 t_66072 = *(sh_type_25 *)yv_vec_at(&((v_235425).f_15), (int64_t)sizeof(sh_type_25), t_66071, 22428, 16);
+sh_type_25 v_235442 = t_66072;
+sh_type_25 t_66073 = v_235442;
+sh_type_24 t_66074 = (t_66073).f_1;
+sh_type_24 t_66075 = 1;
+bool t_66076 = (t_66074 == t_66075);
+if (t_66076)
+{
+sh_type_25 t_66077 = v_235442;
+int64_t t_66078 = (t_66077).f_4;
+sh_fn_885(&((*v_235420)), v_235429, t_66078);
+}
+{
+int64_t t_66081 = INT64_C(0);
+sh_type_25 t_66079 = v_235442;
+int64_t t_66080 = (t_66079).f_6;
+for (int64_t v_235473 = t_66081; v_235473 < t_66080; v_235473++) {
+{
+sh_type_25 t_66082 = v_235442;
+int64_t t_66083 = (t_66082).f_5;
+int64_t t_66084 = v_235473;
+int64_t t_66085 = yv_add_i64(t_66083, t_66084, 22430, 84);
+int64_t t_66086 = *(int64_t *)yv_vec_at(&((v_235425).f_4), (int64_t)sizeof(int64_t), t_66085, 22430, 58);
+sh_fn_888(&((*v_235420)), v_235425, v_235429, t_66086);
+}
+}
+}
+}
+}
+static void sh_fn_889(sh_type_99 *v_235508, sh_type_33 v_235513, yv_vec v_235517, int64_t v_235524)
+{
+{
+int64_t t_66087 = v_235524;
+int64_t t_66088 = INT64_C(0);
+bool t_66089 = (t_66087 < t_66088);
+if (t_66089)
 {
 return;
 }
-int64_t t_66089 = v_235517;
-sh_type_22 t_66090 = *(sh_type_22 *)yv_vec_at(&((v_235506).f_0), (int64_t)sizeof(sh_type_22), t_66089, 22434, 13);
-sh_type_22 v_235531 = t_66090;
-sh_type_22 t_66091 = v_235531;
-sh_type_21 t_66092 = (t_66091).f_1;
-sh_type_21 t_66093 = 28;
-bool t_66094 = (t_66092 == t_66093);
-if (t_66094)
+int64_t t_66090 = v_235524;
+sh_type_22 t_66091 = *(sh_type_22 *)yv_vec_at(&((v_235513).f_0), (int64_t)sizeof(sh_type_22), t_66090, 22435, 13);
+sh_type_22 v_235538 = t_66091;
+sh_type_22 t_66092 = v_235538;
+sh_type_21 t_66093 = (t_66092).f_1;
+sh_type_21 t_66094 = 28;
+bool t_66095 = (t_66093 == t_66094);
+if (t_66095)
 {
-int64_t t_66095 = (((*v_235501)).f_1).len;
-int64_t v_235549 = t_66095;
+int64_t t_66096 = (((*v_235508)).f_1).len;
+int64_t v_235556 = t_66096;
 {
-int64_t t_66098 = INT64_C(0);
-sh_type_22 t_66096 = v_235531;
-int64_t t_66097 = (t_66096).f_12;
-for (int64_t v_235560 = t_66098; v_235560 < t_66097; v_235560++) {
+int64_t t_66099 = INT64_C(0);
+sh_type_22 t_66097 = v_235538;
+int64_t t_66098 = (t_66097).f_12;
+for (int64_t v_235567 = t_66099; v_235567 < t_66098; v_235567++) {
 {
-sh_type_22 t_66099 = v_235531;
-int64_t t_66100 = (t_66099).f_11;
-int64_t t_66101 = v_235560;
-int64_t t_66102 = yv_add_i64(t_66100, t_66101, 22437, 70);
-int64_t t_66103 = *(int64_t *)yv_vec_at(&((v_235506).f_4), (int64_t)sizeof(int64_t), t_66102, 22437, 50);
-sh_fn_885(&((*v_235501)), v_235510, t_66103);
+sh_type_22 t_66100 = v_235538;
+int64_t t_66101 = (t_66100).f_11;
+int64_t t_66102 = v_235567;
+int64_t t_66103 = yv_add_i64(t_66101, t_66102, 22438, 70);
+int64_t t_66104 = *(int64_t *)yv_vec_at(&((v_235513).f_4), (int64_t)sizeof(int64_t), t_66103, 22438, 50);
+sh_fn_885(&((*v_235508)), v_235517, t_66104);
 }
 }
 }
-sh_type_22 t_66104 = v_235531;
-int64_t t_66105 = (t_66104).f_6;
-sh_fn_889(&((*v_235501)), v_235506, v_235510, t_66105);
-sh_type_22 t_66106 = v_235531;
-int64_t t_66107 = (t_66106).f_9;
-sh_type_22 t_66108 = v_235531;
-int64_t t_66109 = (t_66108).f_10;
-sh_fn_890(&((*v_235501)), v_235506, v_235510, t_66107, t_66109);
-int64_t t_66110 = v_235549;
-sh_fn_887(&((*v_235501)), t_66110);
+sh_type_22 t_66105 = v_235538;
+int64_t t_66106 = (t_66105).f_6;
+sh_fn_889(&((*v_235508)), v_235513, v_235517, t_66106);
+sh_type_22 t_66107 = v_235538;
+int64_t t_66108 = (t_66107).f_9;
+sh_type_22 t_66109 = v_235538;
+int64_t t_66110 = (t_66109).f_10;
+sh_fn_890(&((*v_235508)), v_235513, v_235517, t_66108, t_66110);
+int64_t t_66111 = v_235556;
+sh_fn_887(&((*v_235508)), t_66111);
 return;
 }
-sh_type_22 t_66111 = v_235531;
-int64_t t_66112 = (t_66111).f_6;
-sh_fn_889(&((*v_235501)), v_235506, v_235510, t_66112);
-sh_type_22 t_66113 = v_235531;
-sh_type_21 t_66114 = (t_66113).f_1;
-sh_type_21 t_66115 = 19;
-bool t_66116 = (t_66114 == t_66115);
-if (t_66116)
+sh_type_22 t_66112 = v_235538;
+int64_t t_66113 = (t_66112).f_6;
+sh_fn_889(&((*v_235508)), v_235513, v_235517, t_66113);
+sh_type_22 t_66114 = v_235538;
+sh_type_21 t_66115 = (t_66114).f_1;
+sh_type_21 t_66116 = 19;
+bool t_66117 = (t_66115 == t_66116);
+if (t_66117)
 {
-int64_t t_66117 = (((*v_235501)).f_1).len;
-int64_t v_235655 = t_66117;
-sh_type_22 t_66118 = v_235531;
-int64_t t_66119 = (t_66118).f_8;
-sh_fn_885(&((*v_235501)), v_235510, t_66119);
-sh_type_22 t_66120 = v_235531;
-int64_t t_66121 = (t_66120).f_7;
-sh_fn_889(&((*v_235501)), v_235506, v_235510, t_66121);
-sh_type_22 t_66122 = v_235531;
-int64_t t_66123 = (t_66122).f_9;
-sh_type_22 t_66124 = v_235531;
-int64_t t_66125 = (t_66124).f_10;
-sh_fn_890(&((*v_235501)), v_235506, v_235510, t_66123, t_66125);
-int64_t t_66126 = v_235655;
-sh_fn_887(&((*v_235501)), t_66126);
+int64_t t_66118 = (((*v_235508)).f_1).len;
+int64_t v_235662 = t_66118;
+sh_type_22 t_66119 = v_235538;
+int64_t t_66120 = (t_66119).f_8;
+sh_fn_885(&((*v_235508)), v_235517, t_66120);
+sh_type_22 t_66121 = v_235538;
+int64_t t_66122 = (t_66121).f_7;
+sh_fn_889(&((*v_235508)), v_235513, v_235517, t_66122);
+sh_type_22 t_66123 = v_235538;
+int64_t t_66124 = (t_66123).f_9;
+sh_type_22 t_66125 = v_235538;
+int64_t t_66126 = (t_66125).f_10;
+sh_fn_890(&((*v_235508)), v_235513, v_235517, t_66124, t_66126);
+int64_t t_66127 = v_235662;
+sh_fn_887(&((*v_235508)), t_66127);
 return;
 }
-sh_type_22 t_66127 = v_235531;
-int64_t t_66128 = (t_66127).f_7;
-sh_fn_889(&((*v_235501)), v_235506, v_235510, t_66128);
-sh_type_22 t_66129 = v_235531;
-sh_type_21 t_66130 = (t_66129).f_1;
-sh_type_21 t_66131 = 6;
-bool t_66132 = (t_66130 == t_66131);
-bool t_66133 = t_66132;
-if (!t_66133) {
-sh_type_22 t_66134 = v_235531;
-sh_type_21 t_66135 = (t_66134).f_1;
-sh_type_21 t_66136 = 9;
-bool t_66137 = (t_66135 == t_66136);
-t_66133 = t_66137;
+sh_type_22 t_66128 = v_235538;
+int64_t t_66129 = (t_66128).f_7;
+sh_fn_889(&((*v_235508)), v_235513, v_235517, t_66129);
+sh_type_22 t_66130 = v_235538;
+sh_type_21 t_66131 = (t_66130).f_1;
+sh_type_21 t_66132 = 6;
+bool t_66133 = (t_66131 == t_66132);
+bool t_66134 = t_66133;
+if (!t_66134) {
+sh_type_22 t_66135 = v_235538;
+sh_type_21 t_66136 = (t_66135).f_1;
+sh_type_21 t_66137 = 9;
+bool t_66138 = (t_66136 == t_66137);
+t_66134 = t_66138;
 }
-if (t_66133)
+if (t_66134)
 {
-sh_type_22 t_66138 = v_235531;
-int64_t t_66139 = (t_66138).f_2;
-bool t_66140 = true;
-bool t_66141 = false;
-sh_fn_886(&((*v_235501)), v_235510, t_66139, t_66140, t_66141);
+sh_type_22 t_66139 = v_235538;
+int64_t t_66140 = (t_66139).f_2;
+bool t_66141 = true;
+bool t_66142 = false;
+sh_fn_886(&((*v_235508)), v_235517, t_66140, t_66141, t_66142);
 }
-sh_type_22 t_66142 = v_235531;
-sh_type_21 t_66143 = (t_66142).f_1;
-sh_type_21 t_66144 = 11;
-bool t_66145 = (t_66143 == t_66144);
-if (t_66145)
+sh_type_22 t_66143 = v_235538;
+sh_type_21 t_66144 = (t_66143).f_1;
+sh_type_21 t_66145 = 11;
+bool t_66146 = (t_66144 == t_66145);
+if (t_66146)
 {
-sh_type_22 t_66146 = v_235531;
-int64_t t_66147 = (t_66146).f_2;
-sh_ref_19 t_66148 = (const sh_type_10 *)yv_vec_at(&(v_235510), (int64_t)sizeof(sh_type_10), t_66147, 22454, 48);
-yv_string t_66149 = yv_string_from(yv_string_view(&(((*(t_66148))).f_1)), 22454, 65);
-bool t_66150 = true;
-sh_map_set_bool(&(((*v_235501)).f_2), t_66149, t_66150, 22454, 44);
-t_66149 = (yv_string){0};
-yv_string_drop(&(t_66149));
+sh_type_22 t_66147 = v_235538;
+int64_t t_66148 = (t_66147).f_2;
+sh_ref_19 t_66149 = (const sh_type_10 *)yv_vec_at(&(v_235517), (int64_t)sizeof(sh_type_10), t_66148, 22455, 48);
+yv_string t_66150 = yv_string_from(yv_string_view(&(((*(t_66149))).f_1)), 22455, 65);
+bool t_66151 = true;
+sh_map_set_bool(&(((*v_235508)).f_2), t_66150, t_66151, 22455, 44);
+t_66150 = (yv_string){0};
+yv_string_drop(&(t_66150));
 }
-sh_type_22 t_66151 = v_235531;
-sh_type_21 t_66152 = (t_66151).f_1;
-sh_type_21 t_66153 = 17;
-bool t_66154 = (t_66152 == t_66153);
-if (t_66154)
+sh_type_22 t_66152 = v_235538;
+sh_type_21 t_66153 = (t_66152).f_1;
+sh_type_21 t_66154 = 17;
+bool t_66155 = (t_66153 == t_66154);
+if (t_66155)
 {
-sh_type_22 t_66155 = v_235531;
-int64_t t_66156 = (t_66155).f_8;
-sh_fn_889(&((*v_235501)), v_235506, v_235510, t_66156);
+sh_type_22 t_66156 = v_235538;
+int64_t t_66157 = (t_66156).f_8;
+sh_fn_889(&((*v_235508)), v_235513, v_235517, t_66157);
 }
-sh_type_22 t_66157 = v_235531;
-sh_type_21 t_66158 = (t_66157).f_1;
-sh_type_21 t_66159 = 29;
-bool t_66160 = (t_66158 == t_66159);
-if (t_66160)
+sh_type_22 t_66158 = v_235538;
+sh_type_21 t_66159 = (t_66158).f_1;
+sh_type_21 t_66160 = 29;
+bool t_66161 = (t_66159 == t_66160);
+if (t_66161)
 {
 {
-int64_t t_66163 = INT64_C(0);
-sh_type_22 t_66161 = v_235531;
-int64_t t_66162 = (t_66161).f_10;
-for (int64_t v_235830 = t_66163; v_235830 < t_66162; v_235830++) {
+int64_t t_66164 = INT64_C(0);
+sh_type_22 t_66162 = v_235538;
+int64_t t_66163 = (t_66162).f_10;
+for (int64_t v_235837 = t_66164; v_235837 < t_66163; v_235837++) {
 {
-sh_type_22 t_66164 = v_235531;
-int64_t t_66165 = (t_66164).f_9;
-int64_t t_66166 = v_235830;
-int64_t t_66167 = yv_add_i64(t_66165, t_66166, 22458, 46);
-sh_type_26 t_66168 = *(sh_type_26 *)yv_vec_at(&((v_235506).f_14), (int64_t)sizeof(sh_type_26), t_66167, 22458, 23);
-sh_type_26 v_235839 = t_66168;
-int64_t t_66169 = (((*v_235501)).f_1).len;
-int64_t v_235853 = t_66169;
-sh_type_26 t_66170 = v_235839;
-int64_t t_66171 = (t_66170).f_2;
-sh_fn_888(&((*v_235501)), v_235506, v_235510, t_66171);
-sh_type_26 t_66172 = v_235839;
-int64_t t_66173 = (t_66172).f_10;
-sh_fn_889(&((*v_235501)), v_235506, v_235510, t_66173);
-sh_type_26 t_66174 = v_235839;
-int64_t t_66175 = (t_66174).f_8;
-sh_type_26 t_66176 = v_235839;
-int64_t t_66177 = (t_66176).f_9;
-sh_fn_890(&((*v_235501)), v_235506, v_235510, t_66175, t_66177);
-int64_t t_66178 = v_235853;
-sh_fn_887(&((*v_235501)), t_66178);
-}
-}
-}
-}
-else
-{
-sh_type_22 t_66179 = v_235531;
-sh_type_21 t_66180 = (t_66179).f_1;
-sh_type_21 t_66181 = 23;
-bool t_66182 = (t_66180 == t_66181);
-if (t_66182)
-{
-{
-int64_t t_66185 = INT64_C(0);
-sh_type_22 t_66183 = v_235531;
-int64_t t_66184 = (t_66183).f_10;
-for (int64_t v_235930 = t_66185; v_235930 < t_66184; v_235930++) {
-{
-sh_type_22 t_66186 = v_235531;
-int64_t t_66187 = (t_66186).f_9;
-int64_t t_66188 = v_235930;
-int64_t t_66189 = yv_add_i64(t_66187, t_66188, 22466, 83);
-sh_type_23 t_66190 = *(sh_type_23 *)yv_vec_at(&((v_235506).f_13), (int64_t)sizeof(sh_type_23), t_66189, 22466, 58);
-int64_t t_66191 = (t_66190).f_1;
-sh_fn_889(&((*v_235501)), v_235506, v_235510, t_66191);
+sh_type_22 t_66165 = v_235538;
+int64_t t_66166 = (t_66165).f_9;
+int64_t t_66167 = v_235837;
+int64_t t_66168 = yv_add_i64(t_66166, t_66167, 22459, 46);
+sh_type_26 t_66169 = *(sh_type_26 *)yv_vec_at(&((v_235513).f_14), (int64_t)sizeof(sh_type_26), t_66168, 22459, 23);
+sh_type_26 v_235846 = t_66169;
+int64_t t_66170 = (((*v_235508)).f_1).len;
+int64_t v_235860 = t_66170;
+sh_type_26 t_66171 = v_235846;
+int64_t t_66172 = (t_66171).f_2;
+sh_fn_888(&((*v_235508)), v_235513, v_235517, t_66172);
+sh_type_26 t_66173 = v_235846;
+int64_t t_66174 = (t_66173).f_10;
+sh_fn_889(&((*v_235508)), v_235513, v_235517, t_66174);
+sh_type_26 t_66175 = v_235846;
+int64_t t_66176 = (t_66175).f_8;
+sh_type_26 t_66177 = v_235846;
+int64_t t_66178 = (t_66177).f_9;
+sh_fn_890(&((*v_235508)), v_235513, v_235517, t_66176, t_66178);
+int64_t t_66179 = v_235860;
+sh_fn_887(&((*v_235508)), t_66179);
 }
 }
 }
 }
 else
 {
-{
-int64_t t_66194 = INT64_C(0);
-sh_type_22 t_66192 = v_235531;
-int64_t t_66193 = (t_66192).f_10;
-for (int64_t v_235966 = t_66194; v_235966 < t_66193; v_235966++) {
-{
-sh_type_22 t_66195 = v_235531;
-int64_t t_66196 = (t_66195).f_9;
-int64_t t_66197 = v_235966;
-int64_t t_66198 = yv_add_i64(t_66196, t_66197, 22468, 77);
-int64_t t_66199 = *(int64_t *)yv_vec_at(&((v_235506).f_4), (int64_t)sizeof(int64_t), t_66198, 22468, 58);
-sh_fn_889(&((*v_235501)), v_235506, v_235510, t_66199);
-}
-}
-}
-}
-}
-}
-}
-static void sh_fn_890(sh_type_99 *v_236003, sh_type_33 v_236008, yv_vec v_236012, int64_t v_236019, int64_t v_236023)
+sh_type_22 t_66180 = v_235538;
+sh_type_21 t_66181 = (t_66180).f_1;
+sh_type_21 t_66182 = 23;
+bool t_66183 = (t_66181 == t_66182);
+if (t_66183)
 {
 {
-int64_t t_66200 = (((*v_236003)).f_1).len;
-int64_t v_236029 = t_66200;
+int64_t t_66186 = INT64_C(0);
+sh_type_22 t_66184 = v_235538;
+int64_t t_66185 = (t_66184).f_10;
+for (int64_t v_235937 = t_66186; v_235937 < t_66185; v_235937++) {
 {
-int64_t t_66202 = INT64_C(0);
-int64_t t_66201 = v_236023;
-for (int64_t v_236040 = t_66202; v_236040 < t_66201; v_236040++) {
-{
-int64_t t_66203 = v_236019;
-int64_t t_66204 = v_236040;
-int64_t t_66205 = yv_add_i64(t_66203, t_66204, 22475, 44);
-int64_t t_66206 = *(int64_t *)yv_vec_at(&((v_236008).f_4), (int64_t)sizeof(int64_t), t_66205, 22475, 30);
-sh_type_28 t_66207 = *(sh_type_28 *)yv_vec_at(&((v_236008).f_1), (int64_t)sizeof(sh_type_28), t_66206, 22475, 17);
-sh_type_28 v_236047 = t_66207;
-sh_type_28 t_66208 = v_236047;
-int64_t t_66209 = (t_66208).f_7;
-sh_fn_889(&((*v_236003)), v_236008, v_236012, t_66209);
-sh_type_28 t_66210 = v_236047;
-sh_type_27 t_66211 = (t_66210).f_1;
-sh_type_27 t_66212 = 0;
-bool t_66213 = (t_66211 == t_66212);
-if (t_66213)
-{
-sh_type_28 t_66214 = v_236047;
-int64_t t_66215 = (t_66214).f_3;
-sh_fn_885(&((*v_236003)), v_236012, t_66215);
-}
-else
-{
-sh_type_28 t_66216 = v_236047;
-sh_type_27 t_66217 = (t_66216).f_1;
-sh_type_27 t_66218 = 14;
-bool t_66219 = (t_66217 == t_66218);
-if (t_66219)
-{
-{
-int64_t t_66222 = INT64_C(0);
-sh_type_28 t_66220 = v_236047;
-int64_t t_66221 = (t_66220).f_13;
-for (int64_t v_236108 = t_66222; v_236108 < t_66221; v_236108++) {
-{
-sh_type_28 t_66223 = v_236047;
-int64_t t_66224 = (t_66223).f_12;
-int64_t t_66225 = v_236108;
-int64_t t_66226 = yv_add_i64(t_66224, t_66225, 22479, 74);
-int64_t t_66227 = *(int64_t *)yv_vec_at(&((v_236008).f_4), (int64_t)sizeof(int64_t), t_66226, 22479, 54);
-sh_fn_885(&((*v_236003)), v_236012, t_66227);
+sh_type_22 t_66187 = v_235538;
+int64_t t_66188 = (t_66187).f_9;
+int64_t t_66189 = v_235937;
+int64_t t_66190 = yv_add_i64(t_66188, t_66189, 22467, 83);
+sh_type_23 t_66191 = *(sh_type_23 *)yv_vec_at(&((v_235513).f_13), (int64_t)sizeof(sh_type_23), t_66190, 22467, 58);
+int64_t t_66192 = (t_66191).f_1;
+sh_fn_889(&((*v_235508)), v_235513, v_235517, t_66192);
 }
 }
 }
 }
 else
 {
-sh_type_28 t_66228 = v_236047;
-sh_type_27 t_66229 = (t_66228).f_1;
-sh_type_27 t_66230 = 1;
-bool t_66231 = (t_66229 == t_66230);
-if (t_66231)
 {
-sh_type_28 t_66232 = v_236047;
-int64_t t_66233 = (t_66232).f_4;
-sh_type_22 t_66234 = *(sh_type_22 *)yv_vec_at(&((v_236008).f_0), (int64_t)sizeof(sh_type_22), t_66233, 22481, 23);
-sh_type_22 v_236147 = t_66234;
+int64_t t_66195 = INT64_C(0);
+sh_type_22 t_66193 = v_235538;
+int64_t t_66194 = (t_66193).f_10;
+for (int64_t v_235973 = t_66195; v_235973 < t_66194; v_235973++) {
+{
+sh_type_22 t_66196 = v_235538;
+int64_t t_66197 = (t_66196).f_9;
+int64_t t_66198 = v_235973;
+int64_t t_66199 = yv_add_i64(t_66197, t_66198, 22469, 77);
+int64_t t_66200 = *(int64_t *)yv_vec_at(&((v_235513).f_4), (int64_t)sizeof(int64_t), t_66199, 22469, 58);
+sh_fn_889(&((*v_235508)), v_235513, v_235517, t_66200);
+}
+}
+}
+}
+}
+}
+}
+static void sh_fn_890(sh_type_99 *v_236010, sh_type_33 v_236015, yv_vec v_236019, int64_t v_236026, int64_t v_236030)
+{
+{
+int64_t t_66201 = (((*v_236010)).f_1).len;
+int64_t v_236036 = t_66201;
+{
+int64_t t_66203 = INT64_C(0);
+int64_t t_66202 = v_236030;
+for (int64_t v_236047 = t_66203; v_236047 < t_66202; v_236047++) {
+{
+int64_t t_66204 = v_236026;
+int64_t t_66205 = v_236047;
+int64_t t_66206 = yv_add_i64(t_66204, t_66205, 22476, 44);
+int64_t t_66207 = *(int64_t *)yv_vec_at(&((v_236015).f_4), (int64_t)sizeof(int64_t), t_66206, 22476, 30);
+sh_type_28 t_66208 = *(sh_type_28 *)yv_vec_at(&((v_236015).f_1), (int64_t)sizeof(sh_type_28), t_66207, 22476, 17);
+sh_type_28 v_236054 = t_66208;
+sh_type_28 t_66209 = v_236054;
+int64_t t_66210 = (t_66209).f_7;
+sh_fn_889(&((*v_236010)), v_236015, v_236019, t_66210);
+sh_type_28 t_66211 = v_236054;
+sh_type_27 t_66212 = (t_66211).f_1;
+sh_type_27 t_66213 = 0;
+bool t_66214 = (t_66212 == t_66213);
+if (t_66214)
+{
+sh_type_28 t_66215 = v_236054;
+int64_t t_66216 = (t_66215).f_3;
+sh_fn_885(&((*v_236010)), v_236019, t_66216);
+}
+else
+{
+sh_type_28 t_66217 = v_236054;
+sh_type_27 t_66218 = (t_66217).f_1;
+sh_type_27 t_66219 = 14;
+bool t_66220 = (t_66218 == t_66219);
+if (t_66220)
+{
+{
+int64_t t_66223 = INT64_C(0);
+sh_type_28 t_66221 = v_236054;
+int64_t t_66222 = (t_66221).f_13;
+for (int64_t v_236115 = t_66223; v_236115 < t_66222; v_236115++) {
+{
+sh_type_28 t_66224 = v_236054;
+int64_t t_66225 = (t_66224).f_12;
+int64_t t_66226 = v_236115;
+int64_t t_66227 = yv_add_i64(t_66225, t_66226, 22480, 74);
+int64_t t_66228 = *(int64_t *)yv_vec_at(&((v_236015).f_4), (int64_t)sizeof(int64_t), t_66227, 22480, 54);
+sh_fn_885(&((*v_236010)), v_236019, t_66228);
+}
+}
+}
+}
+else
+{
+sh_type_28 t_66229 = v_236054;
+sh_type_27 t_66230 = (t_66229).f_1;
+sh_type_27 t_66231 = 1;
+bool t_66232 = (t_66230 == t_66231);
+if (t_66232)
+{
+sh_type_28 t_66233 = v_236054;
+int64_t t_66234 = (t_66233).f_4;
+sh_type_22 t_66235 = *(sh_type_22 *)yv_vec_at(&((v_236015).f_0), (int64_t)sizeof(sh_type_22), t_66234, 22482, 23);
+sh_type_22 v_236154 = t_66235;
 for (;;) {
-sh_type_22 t_66235 = v_236147;
-sh_type_21 t_66236 = (t_66235).f_1;
-sh_type_21 t_66237 = 1;
-bool t_66238 = (t_66236 == t_66237);
-if (!t_66238) break;
+sh_type_22 t_66236 = v_236154;
+sh_type_21 t_66237 = (t_66236).f_1;
+sh_type_21 t_66238 = 1;
+bool t_66239 = (t_66237 == t_66238);
+if (!t_66239) break;
 {
-sh_type_22 t_66239 = v_236147;
-int64_t t_66240 = (t_66239).f_6;
-sh_type_22 t_66241 = *(sh_type_22 *)yv_vec_at(&((v_236008).f_0), (int64_t)sizeof(sh_type_22), t_66240, 22482, 46);
-v_236147 = t_66241;
+sh_type_22 t_66240 = v_236154;
+int64_t t_66241 = (t_66240).f_6;
+sh_type_22 t_66242 = *(sh_type_22 *)yv_vec_at(&((v_236015).f_0), (int64_t)sizeof(sh_type_22), t_66241, 22483, 46);
+v_236154 = t_66242;
 }
 }
-sh_type_22 t_66242 = v_236147;
-sh_type_21 t_66243 = (t_66242).f_1;
-sh_type_21 t_66244 = 6;
-bool t_66245 = (t_66243 == t_66244);
-bool t_66246 = t_66245;
-if (t_66246) {
-sh_type_28 t_66247 = v_236047;
-int64_t t_66248 = (t_66247).f_2;
-sh_ref_19 t_66249 = (const sh_type_10 *)yv_vec_at(&(v_236012), (int64_t)sizeof(sh_type_10), t_66248, 22483, 37);
-yv_str t_66250 = (yv_str){"=", 1};
-bool t_66251 = (yv_str_cmp(yv_string_view(&(((*(t_66249))).f_1)), t_66250) == 0);
-t_66246 = t_66251;
+sh_type_22 t_66243 = v_236154;
+sh_type_21 t_66244 = (t_66243).f_1;
+sh_type_21 t_66245 = 6;
+bool t_66246 = (t_66244 == t_66245);
+bool t_66247 = t_66246;
+if (t_66247) {
+sh_type_28 t_66248 = v_236054;
+int64_t t_66249 = (t_66248).f_2;
+sh_ref_19 t_66250 = (const sh_type_10 *)yv_vec_at(&(v_236019), (int64_t)sizeof(sh_type_10), t_66249, 22484, 37);
+yv_str t_66251 = (yv_str){"=", 1};
+bool t_66252 = (yv_str_cmp(yv_string_view(&(((*(t_66250))).f_1)), t_66251) == 0);
+t_66247 = t_66252;
 }
-if (t_66246)
+if (t_66247)
 {
-sh_type_22 t_66252 = v_236147;
-int64_t t_66253 = (t_66252).f_2;
-bool t_66254 = false;
-bool t_66255 = true;
-sh_fn_886(&((*v_236003)), v_236012, t_66253, t_66254, t_66255);
+sh_type_22 t_66253 = v_236154;
+int64_t t_66254 = (t_66253).f_2;
+bool t_66255 = false;
+bool t_66256 = true;
+sh_fn_886(&((*v_236010)), v_236019, t_66254, t_66255, t_66256);
 }
 else
 {
-sh_type_28 t_66256 = v_236047;
-int64_t t_66257 = (t_66256).f_4;
-sh_fn_889(&((*v_236003)), v_236008, v_236012, t_66257);
+sh_type_28 t_66257 = v_236054;
+int64_t t_66258 = (t_66257).f_4;
+sh_fn_889(&((*v_236010)), v_236015, v_236019, t_66258);
 }
 }
 else
 {
-int64_t t_66258 = (((*v_236003)).f_1).len;
-int64_t v_236235 = t_66258;
-sh_type_28 t_66259 = v_236047;
-sh_type_27 t_66260 = (t_66259).f_1;
-sh_type_27 t_66261 = 11;
-bool t_66262 = (t_66260 == t_66261);
-if (t_66262)
+int64_t t_66259 = (((*v_236010)).f_1).len;
+int64_t v_236242 = t_66259;
+sh_type_28 t_66260 = v_236054;
+sh_type_27 t_66261 = (t_66260).f_1;
+sh_type_27 t_66262 = 11;
+bool t_66263 = (t_66261 == t_66262);
+if (t_66263)
 {
-sh_type_28 t_66263 = v_236047;
-int64_t t_66264 = (t_66263).f_4;
-sh_fn_889(&((*v_236003)), v_236008, v_236012, t_66264);
+sh_type_28 t_66264 = v_236054;
+int64_t t_66265 = (t_66264).f_4;
+sh_fn_889(&((*v_236010)), v_236015, v_236019, t_66265);
 }
-sh_type_28 t_66265 = v_236047;
-sh_type_27 t_66266 = (t_66265).f_1;
-sh_type_27 t_66267 = 5;
-bool t_66268 = (t_66266 == t_66267);
-bool t_66269 = t_66268;
-if (!t_66269) {
-sh_type_28 t_66270 = v_236047;
-sh_type_27 t_66271 = (t_66270).f_1;
-sh_type_27 t_66272 = 7;
-bool t_66273 = (t_66271 == t_66272);
-t_66269 = t_66273;
+sh_type_28 t_66266 = v_236054;
+sh_type_27 t_66267 = (t_66266).f_1;
+sh_type_27 t_66268 = 5;
+bool t_66269 = (t_66267 == t_66268);
+bool t_66270 = t_66269;
+if (!t_66270) {
+sh_type_28 t_66271 = v_236054;
+sh_type_27 t_66272 = (t_66271).f_1;
+sh_type_27 t_66273 = 7;
+bool t_66274 = (t_66272 == t_66273);
+t_66270 = t_66274;
 }
-bool t_66274 = t_66269;
-if (!t_66274) {
-sh_type_28 t_66275 = v_236047;
-sh_type_27 t_66276 = (t_66275).f_1;
-sh_type_27 t_66277 = 11;
-bool t_66278 = (t_66276 == t_66277);
-t_66274 = t_66278;
+bool t_66275 = t_66270;
+if (!t_66275) {
+sh_type_28 t_66276 = v_236054;
+sh_type_27 t_66277 = (t_66276).f_1;
+sh_type_27 t_66278 = 11;
+bool t_66279 = (t_66277 == t_66278);
+t_66275 = t_66279;
 }
-bool t_66279 = t_66274;
-if (!t_66279) {
-sh_type_28 t_66280 = v_236047;
-sh_type_27 t_66281 = (t_66280).f_1;
-sh_type_27 t_66282 = 12;
-bool t_66283 = (t_66281 == t_66282);
-t_66279 = t_66283;
+bool t_66280 = t_66275;
+if (!t_66280) {
+sh_type_28 t_66281 = v_236054;
+sh_type_27 t_66282 = (t_66281).f_1;
+sh_type_27 t_66283 = 12;
+bool t_66284 = (t_66282 == t_66283);
+t_66280 = t_66284;
 }
-bool t_66284 = t_66279;
-if (!t_66284) {
-sh_type_28 t_66285 = v_236047;
-sh_type_27 t_66286 = (t_66285).f_1;
-sh_type_27 t_66287 = 16;
-bool t_66288 = (t_66286 == t_66287);
-t_66284 = t_66288;
+bool t_66285 = t_66280;
+if (!t_66285) {
+sh_type_28 t_66286 = v_236054;
+sh_type_27 t_66287 = (t_66286).f_1;
+sh_type_27 t_66288 = 16;
+bool t_66289 = (t_66287 == t_66288);
+t_66285 = t_66289;
 }
-if (t_66284)
+if (t_66285)
 {
-sh_type_28 t_66289 = v_236047;
-int64_t t_66290 = (t_66289).f_3;
-sh_fn_885(&((*v_236003)), v_236012, t_66290);
-sh_type_28 t_66291 = v_236047;
-sh_type_27 t_66292 = (t_66291).f_1;
-sh_type_27 t_66293 = 12;
-bool t_66294 = (t_66292 == t_66293);
-if (t_66294)
+sh_type_28 t_66290 = v_236054;
+int64_t t_66291 = (t_66290).f_3;
+sh_fn_885(&((*v_236010)), v_236019, t_66291);
+sh_type_28 t_66292 = v_236054;
+sh_type_27 t_66293 = (t_66292).f_1;
+sh_type_27 t_66294 = 12;
+bool t_66295 = (t_66293 == t_66294);
+if (t_66295)
 {
-sh_type_28 t_66295 = v_236047;
-int64_t t_66296 = (t_66295).f_4;
-sh_fn_885(&((*v_236003)), v_236012, t_66296);
+sh_type_28 t_66296 = v_236054;
+int64_t t_66297 = (t_66296).f_4;
+sh_fn_885(&((*v_236010)), v_236019, t_66297);
 }
 }
-sh_type_28 t_66297 = v_236047;
-int64_t t_66298 = (t_66297).f_8;
-sh_type_28 t_66299 = v_236047;
-int64_t t_66300 = (t_66299).f_9;
-sh_fn_890(&((*v_236003)), v_236008, v_236012, t_66298, t_66300);
-int64_t t_66301 = v_236235;
-sh_fn_887(&((*v_236003)), t_66301);
-sh_type_28 t_66302 = v_236047;
-int64_t t_66303 = (t_66302).f_10;
-sh_type_28 t_66304 = v_236047;
-int64_t t_66305 = (t_66304).f_11;
-sh_fn_890(&((*v_236003)), v_236008, v_236012, t_66303, t_66305);
-}
-}
-}
+sh_type_28 t_66298 = v_236054;
+int64_t t_66299 = (t_66298).f_8;
+sh_type_28 t_66300 = v_236054;
+int64_t t_66301 = (t_66300).f_9;
+sh_fn_890(&((*v_236010)), v_236015, v_236019, t_66299, t_66301);
+int64_t t_66302 = v_236242;
+sh_fn_887(&((*v_236010)), t_66302);
+sh_type_28 t_66303 = v_236054;
+int64_t t_66304 = (t_66303).f_10;
+sh_type_28 t_66305 = v_236054;
+int64_t t_66306 = (t_66305).f_11;
+sh_fn_890(&((*v_236010)), v_236015, v_236019, t_66304, t_66306);
 }
 }
 }
-int64_t t_66306 = v_236029;
-sh_fn_887(&((*v_236003)), t_66306);
 }
 }
-static void sh_fn_891(sh_type_99 *v_236400, yv_vec v_236405, sh_type_97 *v_236412, bool v_236417)
+}
+int64_t t_66307 = v_236036;
+sh_fn_887(&((*v_236010)), t_66307);
+}
+}
+static void sh_fn_891(sh_type_99 *v_236407, yv_vec v_236412, sh_type_97 *v_236419, bool v_236424)
 {
 {
-yv_vec t_66307 = yv_vec_with_cap((int64_t)sizeof(int64_t), 0, 22504, 29);
-yv_vec v_236423 = t_66307;
-t_66307 = (yv_vec){0};
-yv_vec_free(&(t_66307));
+yv_vec t_66308 = yv_vec_with_cap((int64_t)sizeof(int64_t), 0, 22505, 29);
+yv_vec v_236430 = t_66308;
+t_66308 = (yv_vec){0};
+yv_vec_free(&(t_66308));
 {
-int64_t t_66309 = INT64_C(0);
-int64_t t_66308 = (((*v_236400)).f_0).len;
-for (int64_t v_236434 = t_66309; v_236434 < t_66308; v_236434++) {
+int64_t t_66310 = INT64_C(0);
+int64_t t_66309 = (((*v_236407)).f_0).len;
+for (int64_t v_236441 = t_66310; v_236441 < t_66309; v_236441++) {
 {
-int64_t t_66310 = v_236434;
-*(int64_t *)yv_vec_push_slot(&(v_236423), (int64_t)sizeof(int64_t), 22506, 17) = t_66310;
-int64_t t_66311 = v_236434;
-int64_t v_236454 = t_66311;
+int64_t t_66311 = v_236441;
+*(int64_t *)yv_vec_push_slot(&(v_236430), (int64_t)sizeof(int64_t), 22507, 17) = t_66311;
+int64_t t_66312 = v_236441;
+int64_t v_236461 = t_66312;
 for (;;) {
-int64_t t_66312 = v_236454;
-int64_t t_66313 = INT64_C(0);
-bool t_66314 = (t_66312 > t_66313);
-bool t_66315 = t_66314;
-if (t_66315) {
-int64_t t_66316 = v_236454;
-int64_t t_66317 = INT64_C(1);
-int64_t t_66318 = yv_sub_i64(t_66316, t_66317, 22508, 47);
-int64_t t_66319 = *(int64_t *)yv_vec_at(&(v_236423), (int64_t)sizeof(int64_t), t_66318, 22508, 37);
-sh_ref_48 t_66320 = (const sh_type_98 *)yv_vec_at(&(((*v_236400)).f_0), (int64_t)sizeof(sh_type_98), t_66319, 22508, 24);
-int64_t t_66321 = ((*(t_66320))).f_0;
-int64_t t_66322 = v_236434;
-sh_ref_48 t_66323 = (const sh_type_98 *)yv_vec_at(&(((*v_236400)).f_0), (int64_t)sizeof(sh_type_98), t_66322, 22508, 61);
-int64_t t_66324 = ((*(t_66323))).f_0;
-bool t_66325 = (t_66321 > t_66324);
-t_66315 = t_66325;
+int64_t t_66313 = v_236461;
+int64_t t_66314 = INT64_C(0);
+bool t_66315 = (t_66313 > t_66314);
+bool t_66316 = t_66315;
+if (t_66316) {
+int64_t t_66317 = v_236461;
+int64_t t_66318 = INT64_C(1);
+int64_t t_66319 = yv_sub_i64(t_66317, t_66318, 22509, 47);
+int64_t t_66320 = *(int64_t *)yv_vec_at(&(v_236430), (int64_t)sizeof(int64_t), t_66319, 22509, 37);
+sh_ref_48 t_66321 = (const sh_type_98 *)yv_vec_at(&(((*v_236407)).f_0), (int64_t)sizeof(sh_type_98), t_66320, 22509, 24);
+int64_t t_66322 = ((*(t_66321))).f_0;
+int64_t t_66323 = v_236441;
+sh_ref_48 t_66324 = (const sh_type_98 *)yv_vec_at(&(((*v_236407)).f_0), (int64_t)sizeof(sh_type_98), t_66323, 22509, 61);
+int64_t t_66325 = ((*(t_66324))).f_0;
+bool t_66326 = (t_66322 > t_66325);
+t_66316 = t_66326;
 }
-if (!t_66315) break;
+if (!t_66316) break;
 {
-int64_t t_66326 = v_236454;
-int64_t t_66327 = INT64_C(1);
-int64_t t_66328 = yv_sub_i64(t_66326, t_66327, 22509, 35);
-int64_t t_66329 = *(int64_t *)yv_vec_at(&(v_236423), (int64_t)sizeof(int64_t), t_66328, 22509, 25);
-int64_t v_236487 = t_66329;
-int64_t t_66330 = v_236487;
-int64_t t_66331 = v_236454;
-int64_t *slot_66332 = (int64_t *)yv_vec_at(&(v_236423), (int64_t)sizeof(int64_t), t_66331, 22510, 13);
-(*slot_66332) = t_66330;
-int64_t t_66333 = INT64_C(1);
-v_236454 = yv_sub_i64(v_236454, t_66333, 22511, 15);
+int64_t t_66327 = v_236461;
+int64_t t_66328 = INT64_C(1);
+int64_t t_66329 = yv_sub_i64(t_66327, t_66328, 22510, 35);
+int64_t t_66330 = *(int64_t *)yv_vec_at(&(v_236430), (int64_t)sizeof(int64_t), t_66329, 22510, 25);
+int64_t v_236494 = t_66330;
+int64_t t_66331 = v_236494;
+int64_t t_66332 = v_236461;
+int64_t *slot_66333 = (int64_t *)yv_vec_at(&(v_236430), (int64_t)sizeof(int64_t), t_66332, 22511, 13);
+(*slot_66333) = t_66331;
+int64_t t_66334 = INT64_C(1);
+v_236461 = yv_sub_i64(v_236461, t_66334, 22512, 15);
 }
 }
-int64_t t_66334 = v_236434;
-int64_t t_66335 = v_236454;
-int64_t *slot_66336 = (int64_t *)yv_vec_at(&(v_236423), (int64_t)sizeof(int64_t), t_66335, 22513, 9);
-(*slot_66336) = t_66334;
+int64_t t_66335 = v_236441;
+int64_t t_66336 = v_236461;
+int64_t *slot_66337 = (int64_t *)yv_vec_at(&(v_236430), (int64_t)sizeof(int64_t), t_66336, 22514, 9);
+(*slot_66337) = t_66335;
 }
 }
 }
 {
-for (int64_t iter_66337 = 0; iter_66337 < (v_236423).len; iter_66337++) {
-int64_t v_236519 = ((int64_t *)(v_236423).ptr)[iter_66337];
+for (int64_t iter_66338 = 0; iter_66338 < (v_236430).len; iter_66338++) {
+int64_t v_236526 = ((int64_t *)(v_236430).ptr)[iter_66338];
 {
-int64_t t_66338 = v_236519;
-sh_ref_48 t_66339 = (const sh_type_98 *)yv_vec_at(&(((*v_236400)).f_0), (int64_t)sizeof(sh_type_98), t_66338, 22516, 21);
-int64_t t_66340 = ((*(t_66339))).f_0;
-int64_t v_236524 = t_66340;
-int64_t t_66341 = v_236524;
-sh_ref_19 t_66342 = (const sh_type_10 *)yv_vec_at(&(v_236405), (int64_t)sizeof(sh_type_10), t_66341, 22517, 20);
-yv_string t_66343 = yv_string_from(yv_string_view(&(((*(t_66342))).f_1)), 22517, 35);
-yv_string v_236536 = t_66343;
-t_66343 = (yv_string){0};
-yv_string_drop(&(t_66343));
-int64_t t_66344 = v_236519;
-sh_ref_48 t_66345 = (const sh_type_98 *)yv_vec_at(&(((*v_236400)).f_0), (int64_t)sizeof(sh_type_98), t_66344, 22518, 12);
-bool t_66346 = ((*(t_66345))).f_1;
-bool t_66347 = t_66346;
-if (!t_66347) {
-yv_str t_66348 = (yv_str){"_", 1};
-bool t_66349 = yv_str_starts(yv_string_view(&(v_236536)), t_66348);
-t_66347 = t_66349;
+int64_t t_66339 = v_236526;
+sh_ref_48 t_66340 = (const sh_type_98 *)yv_vec_at(&(((*v_236407)).f_0), (int64_t)sizeof(sh_type_98), t_66339, 22517, 21);
+int64_t t_66341 = ((*(t_66340))).f_0;
+int64_t v_236531 = t_66341;
+int64_t t_66342 = v_236531;
+sh_ref_19 t_66343 = (const sh_type_10 *)yv_vec_at(&(v_236412), (int64_t)sizeof(sh_type_10), t_66342, 22518, 20);
+yv_string t_66344 = yv_string_from(yv_string_view(&(((*(t_66343))).f_1)), 22518, 35);
+yv_string v_236543 = t_66344;
+t_66344 = (yv_string){0};
+yv_string_drop(&(t_66344));
+int64_t t_66345 = v_236526;
+sh_ref_48 t_66346 = (const sh_type_98 *)yv_vec_at(&(((*v_236407)).f_0), (int64_t)sizeof(sh_type_98), t_66345, 22519, 12);
+bool t_66347 = ((*(t_66346))).f_1;
+bool t_66348 = t_66347;
+if (!t_66348) {
+yv_str t_66349 = (yv_str){"_", 1};
+bool t_66350 = yv_str_starts(yv_string_view(&(v_236543)), t_66349);
+t_66348 = t_66350;
 }
-bool t_66350 = t_66347;
-if (!t_66350) {
-yv_str t_66351 = (yv_str){"self", 4};
-bool t_66352 = (yv_str_cmp(yv_string_view(&(v_236536)), t_66351) == 0);
-t_66350 = t_66352;
+bool t_66351 = t_66348;
+if (!t_66351) {
+yv_str t_66352 = (yv_str){"self", 4};
+bool t_66353 = (yv_str_cmp(yv_string_view(&(v_236543)), t_66352) == 0);
+t_66351 = t_66353;
 }
-if (t_66350)
+if (t_66351)
 {
-yv_string_drop(&(v_236536));
+yv_string_drop(&(v_236543));
 continue;
 }
-yv_str t_66353 = (yv_str){"_", 1};
-yv_string t_66354 = sh_fn_31(t_66353, yv_string_view(&(v_236536)));
-yv_string v_236574 = t_66354;
-t_66354 = (yv_string){0};
-yv_string_drop(&(t_66354));
-yv_string t_66355 = yv_string_from(yv_string_view(&(v_236574)), 22520, 26);
-yv_string v_236586 = t_66355;
+yv_str t_66354 = (yv_str){"_", 1};
+yv_string t_66355 = sh_fn_31(t_66354, yv_string_view(&(v_236543)));
+yv_string v_236581 = t_66355;
 t_66355 = (yv_string){0};
 yv_string_drop(&(t_66355));
-int64_t t_66356 = INT64_C(2);
-int64_t v_236595 = t_66356;
+yv_string t_66356 = yv_string_from(yv_string_view(&(v_236581)), 22521, 26);
+yv_string v_236593 = t_66356;
+t_66356 = (yv_string){0};
+yv_string_drop(&(t_66356));
+int64_t t_66357 = INT64_C(2);
+int64_t v_236602 = t_66357;
 for (;;) {
-bool t_66357 = (sh_map_find_bool(&(((*v_236400)).f_2), yv_string_view(&(v_236586))) >= 0);
-if (!t_66357) break;
+bool t_66358 = (sh_map_find_bool(&(((*v_236407)).f_2), yv_string_view(&(v_236593))) >= 0);
+if (!t_66358) break;
 {
-int64_t t_66358 = v_236595;
-yv_string t_66359 = sh_fn_29(t_66358);
-yv_string t_66360 = sh_fn_31(yv_string_view(&(v_236574)), yv_string_view(&(t_66359)));
-yv_string_drop(&(v_236586));
-v_236586 = t_66360;
-t_66360 = (yv_string){0};
+int64_t t_66359 = v_236602;
+yv_string t_66360 = sh_fn_29(t_66359);
+yv_string t_66361 = sh_fn_31(yv_string_view(&(v_236581)), yv_string_view(&(t_66360)));
+yv_string_drop(&(v_236593));
+v_236593 = t_66361;
+t_66361 = (yv_string){0};
+yv_string_drop(&(t_66361));
 yv_string_drop(&(t_66360));
-yv_string_drop(&(t_66359));
-int64_t t_66361 = INT64_C(1);
-v_236595 = yv_add_i64(v_236595, t_66361, 22524, 20);
+int64_t t_66362 = INT64_C(1);
+v_236602 = yv_add_i64(v_236602, t_66362, 22525, 20);
 }
 }
-yv_string t_66362 = yv_string_from(yv_string_view(&(v_236586)), 22526, 32);
-bool t_66363 = true;
-sh_map_set_bool(&(((*v_236400)).f_2), t_66362, t_66363, 22526, 22);
-t_66362 = (yv_string){0};
-yv_string_drop(&(t_66362));
-yv_str t_66364 = (yv_str){"unused variable `", 17};
-yv_str t_66365 = (yv_str){"`", 1};
-yv_string t_66366 = sh_fn_32(t_66364, yv_string_view(&(v_236536)), t_66365);
-yv_string v_236647 = t_66366;
-t_66366 = (yv_string){0};
-yv_string_drop(&(t_66366));
-yv_str t_66367 = (yv_str){"rename it to `", 14};
-yv_str t_66368 = (yv_str){"` if this is intentional", 24};
-yv_string t_66369 = sh_fn_32(t_66367, yv_string_view(&(v_236574)), t_66368);
-yv_string v_236661 = t_66369;
-t_66369 = (yv_string){0};
-yv_string_drop(&(t_66369));
-yv_str t_66370 = (yv_str){"W0001", 5};
-yv_string t_66371 = yv_string_from(t_66370, 22529, 55);
-yv_string t_66372 = v_236647;
-v_236647 = (yv_string){0};
-yv_string t_66373 = v_236661;
-v_236661 = (yv_string){0};
-int64_t t_66374 = v_236524;
-sh_ref_19 t_66375 = (const sh_type_10 *)yv_vec_at(&(v_236405), (int64_t)sizeof(sh_type_10), t_66374, 22530, 19);
-int64_t t_66376 = ((*(t_66375))).f_2;
-int64_t t_66377 = v_236524;
-sh_ref_19 t_66378 = (const sh_type_10 *)yv_vec_at(&(v_236405), (int64_t)sizeof(sh_type_10), t_66377, 22530, 39);
-int64_t t_66379 = ((*(t_66378))).f_3;
-sh_type_96 t_66380 = (sh_type_96){.f_0 = t_66371, .f_1 = t_66372, .f_2 = t_66373, .f_3 = t_66376, .f_4 = t_66379};
-t_66371 = (yv_string){0};
+yv_string t_66363 = yv_string_from(yv_string_view(&(v_236593)), 22527, 32);
+bool t_66364 = true;
+sh_map_set_bool(&(((*v_236407)).f_2), t_66363, t_66364, 22527, 22);
+t_66363 = (yv_string){0};
+yv_string_drop(&(t_66363));
+yv_str t_66365 = (yv_str){"unused variable `", 17};
+yv_str t_66366 = (yv_str){"`", 1};
+yv_string t_66367 = sh_fn_32(t_66365, yv_string_view(&(v_236543)), t_66366);
+yv_string v_236654 = t_66367;
+t_66367 = (yv_string){0};
+yv_string_drop(&(t_66367));
+yv_str t_66368 = (yv_str){"rename it to `", 14};
+yv_str t_66369 = (yv_str){"` if this is intentional", 24};
+yv_string t_66370 = sh_fn_32(t_66368, yv_string_view(&(v_236581)), t_66369);
+yv_string v_236668 = t_66370;
+t_66370 = (yv_string){0};
+yv_string_drop(&(t_66370));
+yv_str t_66371 = (yv_str){"W0001", 5};
+yv_string t_66372 = yv_string_from(t_66371, 22530, 55);
+yv_string t_66373 = v_236654;
+v_236654 = (yv_string){0};
+yv_string t_66374 = v_236668;
+v_236668 = (yv_string){0};
+int64_t t_66375 = v_236531;
+sh_ref_19 t_66376 = (const sh_type_10 *)yv_vec_at(&(v_236412), (int64_t)sizeof(sh_type_10), t_66375, 22531, 19);
+int64_t t_66377 = ((*(t_66376))).f_2;
+int64_t t_66378 = v_236531;
+sh_ref_19 t_66379 = (const sh_type_10 *)yv_vec_at(&(v_236412), (int64_t)sizeof(sh_type_10), t_66378, 22531, 39);
+int64_t t_66380 = ((*(t_66379))).f_3;
+sh_type_96 t_66381 = (sh_type_96){.f_0 = t_66372, .f_1 = t_66373, .f_2 = t_66374, .f_3 = t_66377, .f_4 = t_66380};
 t_66372 = (yv_string){0};
 t_66373 = (yv_string){0};
-*(sh_type_96 *)yv_vec_push_slot(&(((*v_236412)).f_0), (int64_t)sizeof(sh_type_96), 22529, 23) = t_66380;
-t_66380 = (sh_type_96){0};
-sh_drop_96(&(t_66380));
+t_66374 = (yv_string){0};
+*(sh_type_96 *)yv_vec_push_slot(&(((*v_236419)).f_0), (int64_t)sizeof(sh_type_96), 22530, 23) = t_66381;
+t_66381 = (sh_type_96){0};
+sh_drop_96(&(t_66381));
+yv_string_drop(&(t_66374));
 yv_string_drop(&(t_66373));
 yv_string_drop(&(t_66372));
-yv_string_drop(&(t_66371));
-bool t_66381 = v_236417;
-bool t_66382 = (!t_66381);
-if (t_66382)
+bool t_66382 = v_236424;
+bool t_66383 = (!t_66382);
+if (t_66383)
 {
-yv_string_drop(&(v_236661));
-yv_string_drop(&(v_236647));
-yv_string_drop(&(v_236586));
-yv_string_drop(&(v_236574));
-yv_string_drop(&(v_236536));
+yv_string_drop(&(v_236668));
+yv_string_drop(&(v_236654));
+yv_string_drop(&(v_236593));
+yv_string_drop(&(v_236581));
+yv_string_drop(&(v_236543));
 continue;
 }
-yv_vec t_66383 = yv_vec_with_cap((int64_t)sizeof(sh_type_94), 1, 22532, 21);
-int64_t t_66384 = v_236524;
-sh_ref_19 t_66385 = (const sh_type_10 *)yv_vec_at(&(v_236405), (int64_t)sizeof(sh_type_10), t_66384, 22532, 37);
-int64_t t_66386 = ((*(t_66385))).f_2;
-int64_t t_66387 = v_236524;
-sh_ref_19 t_66388 = (const sh_type_10 *)yv_vec_at(&(v_236405), (int64_t)sizeof(sh_type_10), t_66387, 22532, 53);
-int64_t t_66389 = ((*(t_66388))).f_3;
-sh_type_94 t_66390 = sh_fn_876(t_66386, t_66389, yv_string_view(&(v_236586)));
-*(sh_type_94 *)yv_vec_push_slot(&t_66383, (int64_t)sizeof(sh_type_94), 22532, 21) = t_66390;
-t_66390 = (sh_type_94){0};
-yv_vec v_236726 = t_66383;
-t_66383 = (yv_vec){0};
-sh_drop_94(&(t_66390));
-sh_vec_drop_element_36(&(t_66383));
+yv_vec t_66384 = yv_vec_with_cap((int64_t)sizeof(sh_type_94), 1, 22533, 21);
+int64_t t_66385 = v_236531;
+sh_ref_19 t_66386 = (const sh_type_10 *)yv_vec_at(&(v_236412), (int64_t)sizeof(sh_type_10), t_66385, 22533, 37);
+int64_t t_66387 = ((*(t_66386))).f_2;
+int64_t t_66388 = v_236531;
+sh_ref_19 t_66389 = (const sh_type_10 *)yv_vec_at(&(v_236412), (int64_t)sizeof(sh_type_10), t_66388, 22533, 53);
+int64_t t_66390 = ((*(t_66389))).f_3;
+sh_type_94 t_66391 = sh_fn_876(t_66387, t_66390, yv_string_view(&(v_236593)));
+*(sh_type_94 *)yv_vec_push_slot(&t_66384, (int64_t)sizeof(sh_type_94), 22533, 21) = t_66391;
+t_66391 = (sh_type_94){0};
+yv_vec v_236733 = t_66384;
+t_66384 = (yv_vec){0};
+sh_drop_94(&(t_66391));
+sh_vec_drop_element_36(&(t_66384));
 {
-int64_t t_66391 = v_236519;
-sh_ref_48 t_66392 = (const sh_type_98 *)yv_vec_at(&(((*v_236400)).f_0), (int64_t)sizeof(sh_type_98), t_66391, 22533, 25);
-for (int64_t iter_66393 = 0; iter_66393 < (((*(t_66392))).f_3).len; iter_66393++) {
-int64_t v_236752 = ((int64_t *)(((*(t_66392))).f_3).ptr)[iter_66393];
+int64_t t_66392 = v_236526;
+sh_ref_48 t_66393 = (const sh_type_98 *)yv_vec_at(&(((*v_236407)).f_0), (int64_t)sizeof(sh_type_98), t_66392, 22534, 25);
+for (int64_t iter_66394 = 0; iter_66394 < (((*(t_66393))).f_3).len; iter_66394++) {
+int64_t v_236759 = ((int64_t *)(((*(t_66393))).f_3).ptr)[iter_66394];
 {
-int64_t t_66394 = v_236752;
-sh_ref_19 t_66395 = (const sh_type_10 *)yv_vec_at(&(v_236405), (int64_t)sizeof(sh_type_10), t_66394, 22534, 39);
-int64_t t_66396 = ((*(t_66395))).f_2;
-int64_t t_66397 = v_236752;
-sh_ref_19 t_66398 = (const sh_type_10 *)yv_vec_at(&(v_236405), (int64_t)sizeof(sh_type_10), t_66397, 22534, 58);
-int64_t t_66399 = ((*(t_66398))).f_3;
-sh_type_94 t_66400 = sh_fn_876(t_66396, t_66399, yv_string_view(&(v_236586)));
-*(sh_type_94 *)yv_vec_push_slot(&(v_236726), (int64_t)sizeof(sh_type_94), 22534, 19) = t_66400;
-t_66400 = (sh_type_94){0};
-sh_drop_94(&(t_66400));
+int64_t t_66395 = v_236759;
+sh_ref_19 t_66396 = (const sh_type_10 *)yv_vec_at(&(v_236412), (int64_t)sizeof(sh_type_10), t_66395, 22535, 39);
+int64_t t_66397 = ((*(t_66396))).f_2;
+int64_t t_66398 = v_236759;
+sh_ref_19 t_66399 = (const sh_type_10 *)yv_vec_at(&(v_236412), (int64_t)sizeof(sh_type_10), t_66398, 22535, 58);
+int64_t t_66400 = ((*(t_66399))).f_3;
+sh_type_94 t_66401 = sh_fn_876(t_66397, t_66400, yv_string_view(&(v_236593)));
+*(sh_type_94 *)yv_vec_push_slot(&(v_236733), (int64_t)sizeof(sh_type_94), 22535, 19) = t_66401;
+t_66401 = (sh_type_94){0};
+sh_drop_94(&(t_66401));
 }
 }
 }
-yv_str t_66401 = (yv_str){"W0001", 5};
-yv_string t_66402 = yv_string_from(t_66401, 22536, 57);
-int64_t t_66403 = v_236524;
-sh_ref_19 t_66404 = (const sh_type_10 *)yv_vec_at(&(v_236405), (int64_t)sizeof(sh_type_10), t_66403, 22536, 75);
-int64_t t_66405 = ((*(t_66404))).f_2;
-yv_str t_66406 = (yv_str){"rename-unused", 13};
-yv_string t_66407 = yv_string_from(t_66406, 22537, 32);
-yv_str t_66408 = (yv_str){"Rename ", 7};
-yv_str t_66409 = (yv_str){" to ", 4};
-yv_string t_66410 = sh_fn_33(t_66408, yv_string_view(&(v_236536)), t_66409, yv_string_view(&(v_236586)));
-bool t_66411 = true;
-yv_str t_66412 = (yv_str){"Keeps the same binding, writes and destruction time; only suppresses the unused-binding warning.", 96};
-yv_string t_66413 = yv_string_from(t_66412, 22538, 119);
-yv_vec t_66414 = yv_vec_with_cap((int64_t)sizeof(yv_string), 2, 22539, 27);
-yv_str t_66415 = (yv_str){"All edited identifiers resolve to this binding.", 47};
-yv_string t_66416 = yv_string_from(t_66415, 22539, 78);
-*(yv_string *)yv_vec_push_slot(&t_66414, (int64_t)sizeof(yv_string), 22539, 27) = t_66416;
-t_66416 = (yv_string){0};
-yv_str t_66417 = (yv_str){"The new name does not capture any existing name in the function.", 64};
-yv_string t_66418 = yv_string_from(t_66417, 22540, 84);
-*(yv_string *)yv_vec_push_slot(&t_66414, (int64_t)sizeof(yv_string), 22539, 27) = t_66418;
-t_66418 = (yv_string){0};
-yv_vec t_66419 = v_236726;
-v_236726 = (yv_vec){0};
-sh_type_95 t_66420 = (sh_type_95){.f_0 = t_66402, .f_1 = t_66405, .f_2 = t_66407, .f_3 = t_66410, .f_4 = t_66411, .f_5 = t_66413, .f_6 = t_66414, .f_7 = t_66419};
-t_66402 = (yv_string){0};
-t_66407 = (yv_string){0};
-t_66410 = (yv_string){0};
-t_66413 = (yv_string){0};
-t_66414 = (yv_vec){0};
-t_66419 = (yv_vec){0};
-*(sh_type_95 *)yv_vec_push_slot(&(((*v_236412)).f_1), (int64_t)sizeof(sh_type_95), 22536, 24) = t_66420;
-t_66420 = (sh_type_95){0};
-sh_drop_95(&(t_66420));
-sh_vec_drop_element_36(&(t_66419));
-yv_string_drop(&(t_66418));
-yv_string_drop(&(t_66416));
-sh_vec_drop_element_1(&(t_66414));
-yv_string_drop(&(t_66413));
-yv_string_drop(&(t_66410));
-yv_string_drop(&(t_66407));
-yv_string_drop(&(t_66402));
-sh_vec_drop_element_36(&(v_236726));
-yv_string_drop(&(v_236661));
-yv_string_drop(&(v_236647));
-yv_string_drop(&(v_236586));
-yv_string_drop(&(v_236574));
-yv_string_drop(&(v_236536));
+yv_str t_66402 = (yv_str){"W0001", 5};
+yv_string t_66403 = yv_string_from(t_66402, 22537, 57);
+int64_t t_66404 = v_236531;
+sh_ref_19 t_66405 = (const sh_type_10 *)yv_vec_at(&(v_236412), (int64_t)sizeof(sh_type_10), t_66404, 22537, 75);
+int64_t t_66406 = ((*(t_66405))).f_2;
+yv_str t_66407 = (yv_str){"rename-unused", 13};
+yv_string t_66408 = yv_string_from(t_66407, 22538, 32);
+yv_str t_66409 = (yv_str){"Rename ", 7};
+yv_str t_66410 = (yv_str){" to ", 4};
+yv_string t_66411 = sh_fn_33(t_66409, yv_string_view(&(v_236543)), t_66410, yv_string_view(&(v_236593)));
+bool t_66412 = true;
+yv_str t_66413 = (yv_str){"Keeps the same binding, writes and destruction time; only suppresses the unused-binding warning.", 96};
+yv_string t_66414 = yv_string_from(t_66413, 22539, 119);
+yv_vec t_66415 = yv_vec_with_cap((int64_t)sizeof(yv_string), 2, 22540, 27);
+yv_str t_66416 = (yv_str){"All edited identifiers resolve to this binding.", 47};
+yv_string t_66417 = yv_string_from(t_66416, 22540, 78);
+*(yv_string *)yv_vec_push_slot(&t_66415, (int64_t)sizeof(yv_string), 22540, 27) = t_66417;
+t_66417 = (yv_string){0};
+yv_str t_66418 = (yv_str){"The new name does not capture any existing name in the function.", 64};
+yv_string t_66419 = yv_string_from(t_66418, 22541, 84);
+*(yv_string *)yv_vec_push_slot(&t_66415, (int64_t)sizeof(yv_string), 22540, 27) = t_66419;
+t_66419 = (yv_string){0};
+yv_vec t_66420 = v_236733;
+v_236733 = (yv_vec){0};
+sh_type_95 t_66421 = (sh_type_95){.f_0 = t_66403, .f_1 = t_66406, .f_2 = t_66408, .f_3 = t_66411, .f_4 = t_66412, .f_5 = t_66414, .f_6 = t_66415, .f_7 = t_66420};
+t_66403 = (yv_string){0};
+t_66408 = (yv_string){0};
+t_66411 = (yv_string){0};
+t_66414 = (yv_string){0};
+t_66415 = (yv_vec){0};
+t_66420 = (yv_vec){0};
+*(sh_type_95 *)yv_vec_push_slot(&(((*v_236419)).f_1), (int64_t)sizeof(sh_type_95), 22537, 24) = t_66421;
+t_66421 = (sh_type_95){0};
+sh_drop_95(&(t_66421));
+sh_vec_drop_element_36(&(t_66420));
+yv_string_drop(&(t_66419));
+yv_string_drop(&(t_66417));
+sh_vec_drop_element_1(&(t_66415));
+yv_string_drop(&(t_66414));
+yv_string_drop(&(t_66411));
+yv_string_drop(&(t_66408));
+yv_string_drop(&(t_66403));
+sh_vec_drop_element_36(&(v_236733));
+yv_string_drop(&(v_236668));
+yv_string_drop(&(v_236654));
+yv_string_drop(&(v_236593));
+yv_string_drop(&(v_236581));
+yv_string_drop(&(v_236543));
 }
 }
 }
-yv_vec_free(&(v_236423));
+yv_vec_free(&(v_236430));
 }
 }
-static int64_t sh_fn_892(sh_type_99 v_236881, int64_t v_236885)
-{
-{
-{
-for (int64_t iter_66421 = 0; iter_66421 < ((v_236881).f_0).len; iter_66421++) {
-sh_ref_48 v_236893 = &((sh_type_98 *)((v_236881).f_0).ptr)[iter_66421];
+static int64_t sh_fn_892(sh_type_99 v_236888, int64_t v_236892)
 {
 {
-sh_ref_48 t_66422 = v_236893;
-for (int64_t iter_66423 = 0; iter_66423 < (((*(t_66422))).f_3).len; iter_66423++) {
-int64_t v_236900 = ((int64_t *)(((*(t_66422))).f_3).ptr)[iter_66423];
 {
-int64_t t_66424 = v_236900;
-int64_t t_66425 = v_236885;
-bool t_66426 = (t_66424 == t_66425);
-if (t_66426)
-{
-sh_ref_48 t_66427 = v_236893;
-int64_t t_66428 = ((*(t_66427))).f_0;
-int64_t return_66429 = t_66428;
-return return_66429;
-}
-}
-}
-}
-}
-}
-}
-int64_t t_66430 = INT64_C(1);
-int64_t t_66431 = yv_neg_i64(t_66430, 22550, 12);
-int64_t return_66432 = t_66431;
-return return_66432;
-}
-}
-static sh_type_99 sh_fn_893(sh_type_33 v_236931, yv_vec v_236935, sh_type_30 v_236942)
+for (int64_t iter_66422 = 0; iter_66422 < ((v_236888).f_0).len; iter_66422++) {
+sh_ref_48 v_236900 = &((sh_type_98 *)((v_236888).f_0).ptr)[iter_66422];
 {
 {
-yv_vec t_66433 = yv_vec_with_cap((int64_t)sizeof(sh_type_98), 0, 22395, 36);
-yv_vec t_66434 = yv_vec_with_cap((int64_t)sizeof(int64_t), 0, 22396, 24);
-yv_map t_66435 = (yv_map){0};
-sh_type_99 t_66436 = (sh_type_99){.f_0 = t_66433, .f_1 = t_66434, .f_2 = t_66435};
-t_66433 = (yv_vec){0};
+sh_ref_48 t_66423 = v_236900;
+for (int64_t iter_66424 = 0; iter_66424 < (((*(t_66423))).f_3).len; iter_66424++) {
+int64_t v_236907 = ((int64_t *)(((*(t_66423))).f_3).ptr)[iter_66424];
+{
+int64_t t_66425 = v_236907;
+int64_t t_66426 = v_236892;
+bool t_66427 = (t_66425 == t_66426);
+if (t_66427)
+{
+sh_ref_48 t_66428 = v_236900;
+int64_t t_66429 = ((*(t_66428))).f_0;
+int64_t return_66430 = t_66429;
+return return_66430;
+}
+}
+}
+}
+}
+}
+}
+int64_t t_66431 = INT64_C(1);
+int64_t t_66432 = yv_neg_i64(t_66431, 22551, 12);
+int64_t return_66433 = t_66432;
+return return_66433;
+}
+}
+static sh_type_99 sh_fn_893(sh_type_33 v_236938, yv_vec v_236942, sh_type_30 v_236949)
+{
+{
+yv_vec t_66434 = yv_vec_with_cap((int64_t)sizeof(sh_type_98), 0, 22396, 36);
+yv_vec t_66435 = yv_vec_with_cap((int64_t)sizeof(int64_t), 0, 22397, 24);
+yv_map t_66436 = (yv_map){0};
+sh_type_99 t_66437 = (sh_type_99){.f_0 = t_66434, .f_1 = t_66435, .f_2 = t_66436};
 t_66434 = (yv_vec){0};
-t_66435 = (yv_map){0};
-sh_type_99 v_236950 = t_66436;
-t_66436 = (sh_type_99){0};
-sh_drop_99(&(t_66436));
-sh_map_drop_bool(&(t_66435));
-yv_vec_free(&(t_66434));
-sh_vec_drop_element_48(&(t_66433));
+t_66435 = (yv_vec){0};
+t_66436 = (yv_map){0};
+sh_type_99 v_236957 = t_66437;
+t_66437 = (sh_type_99){0};
+sh_drop_99(&(t_66437));
+sh_map_drop_bool(&(t_66436));
+yv_vec_free(&(t_66435));
+sh_vec_drop_element_48(&(t_66434));
 {
-int64_t t_66439 = INT64_C(0);
-sh_type_30 t_66437 = v_236942;
-int64_t t_66438 = (t_66437).f_3;
-for (int64_t v_236957 = t_66439; v_236957 < t_66438; v_236957++) {
+int64_t t_66440 = INT64_C(0);
+sh_type_30 t_66438 = v_236949;
+int64_t t_66439 = (t_66438).f_3;
+for (int64_t v_236964 = t_66440; v_236964 < t_66439; v_236964++) {
 {
-sh_type_30 t_66440 = v_236942;
-int64_t t_66441 = (t_66440).f_2;
-int64_t t_66442 = v_236957;
-int64_t t_66443 = yv_add_i64(t_66441, t_66442, 22556, 43);
-sh_type_29 t_66444 = *(sh_type_29 *)yv_vec_at(&((v_236931).f_5), (int64_t)sizeof(sh_type_29), t_66443, 22556, 21);
-sh_type_29 v_236966 = t_66444;
-sh_type_29 t_66445 = v_236966;
-int64_t t_66446 = (t_66445).f_0;
-sh_fn_885(&(v_236950), v_236935, t_66446);
-sh_type_29 t_66447 = v_236966;
-bool t_66448 = (t_66447).f_2;
-bool t_66449 = t_66448;
-if (t_66449) {
-sh_type_29 t_66450 = v_236966;
-int64_t t_66451 = (t_66450).f_0;
-sh_ref_19 t_66452 = (const sh_type_10 *)yv_vec_at(&(v_236935), (int64_t)sizeof(sh_type_10), t_66451, 22558, 27);
-yv_str t_66453 = (yv_str){"_", 1};
-bool t_66454 = (yv_str_cmp(yv_string_view(&(((*(t_66452))).f_1)), t_66453) != 0);
-t_66449 = t_66454;
+sh_type_30 t_66441 = v_236949;
+int64_t t_66442 = (t_66441).f_2;
+int64_t t_66443 = v_236964;
+int64_t t_66444 = yv_add_i64(t_66442, t_66443, 22557, 43);
+sh_type_29 t_66445 = *(sh_type_29 *)yv_vec_at(&((v_236938).f_5), (int64_t)sizeof(sh_type_29), t_66444, 22557, 21);
+sh_type_29 v_236973 = t_66445;
+sh_type_29 t_66446 = v_236973;
+int64_t t_66447 = (t_66446).f_0;
+sh_fn_885(&(v_236957), v_236942, t_66447);
+sh_type_29 t_66448 = v_236973;
+bool t_66449 = (t_66448).f_2;
+bool t_66450 = t_66449;
+if (t_66450) {
+sh_type_29 t_66451 = v_236973;
+int64_t t_66452 = (t_66451).f_0;
+sh_ref_19 t_66453 = (const sh_type_10 *)yv_vec_at(&(v_236942), (int64_t)sizeof(sh_type_10), t_66452, 22559, 27);
+yv_str t_66454 = (yv_str){"_", 1};
+bool t_66455 = (yv_str_cmp(yv_string_view(&(((*(t_66453))).f_1)), t_66454) != 0);
+t_66450 = t_66455;
 }
-if (t_66449)
+if (t_66450)
 {
-bool t_66455 = true;
-int64_t t_66456 = ((v_236950).f_0).len;
-int64_t t_66457 = INT64_C(1);
-int64_t t_66458 = yv_sub_i64(t_66456, t_66457, 22559, 45);
-sh_type_98 *slot_66459 = (sh_type_98 *)yv_vec_at(&((v_236950).f_0), (int64_t)sizeof(sh_type_98), t_66458, 22559, 13);
-((*slot_66459)).f_2 = t_66455;
+bool t_66456 = true;
+int64_t t_66457 = ((v_236957).f_0).len;
+int64_t t_66458 = INT64_C(1);
+int64_t t_66459 = yv_sub_i64(t_66457, t_66458, 22560, 45);
+sh_type_98 *slot_66460 = (sh_type_98 *)yv_vec_at(&((v_236957).f_0), (int64_t)sizeof(sh_type_98), t_66459, 22560, 13);
+((*slot_66460)).f_2 = t_66456;
 }
 }
 }
 }
 {
-int64_t t_66462 = INT64_C(0);
-sh_type_30 t_66460 = v_236942;
-int64_t t_66461 = (t_66460).f_10;
-for (int64_t v_237031 = t_66462; v_237031 < t_66461; v_237031++) {
+int64_t t_66463 = INT64_C(0);
+sh_type_30 t_66461 = v_236949;
+int64_t t_66462 = (t_66461).f_10;
+for (int64_t v_237038 = t_66463; v_237038 < t_66462; v_237038++) {
 {
-sh_type_30 t_66463 = v_236942;
-int64_t t_66464 = (t_66463).f_9;
-int64_t t_66465 = v_237031;
-int64_t t_66466 = yv_add_i64(t_66464, t_66465, 22563, 43);
-int64_t t_66467 = *(int64_t *)yv_vec_at(&((v_236931).f_4), (int64_t)sizeof(int64_t), t_66466, 22563, 21);
-int64_t v_237040 = t_66467;
-int64_t t_66468 = v_237040;
-sh_ref_19 t_66469 = (const sh_type_10 *)yv_vec_at(&(v_236935), (int64_t)sizeof(sh_type_10), t_66468, 22564, 12);
-yv_str t_66470 = (yv_str){"static", 6};
-bool t_66471 = (yv_str_cmp(yv_string_view(&(((*(t_66469))).f_1)), t_66470) != 0);
-if (t_66471)
+sh_type_30 t_66464 = v_236949;
+int64_t t_66465 = (t_66464).f_9;
+int64_t t_66466 = v_237038;
+int64_t t_66467 = yv_add_i64(t_66465, t_66466, 22564, 43);
+int64_t t_66468 = *(int64_t *)yv_vec_at(&((v_236938).f_4), (int64_t)sizeof(int64_t), t_66467, 22564, 21);
+int64_t v_237047 = t_66468;
+int64_t t_66469 = v_237047;
+sh_ref_19 t_66470 = (const sh_type_10 *)yv_vec_at(&(v_236942), (int64_t)sizeof(sh_type_10), t_66469, 22565, 12);
+yv_str t_66471 = (yv_str){"static", 6};
+bool t_66472 = (yv_str_cmp(yv_string_view(&(((*(t_66470))).f_1)), t_66471) != 0);
+if (t_66472)
 {
-int64_t t_66472 = v_237040;
-bool t_66473 = false;
+int64_t t_66473 = v_237047;
 bool t_66474 = false;
-sh_fn_886(&(v_236950), v_236935, t_66472, t_66473, t_66474);
+bool t_66475 = false;
+sh_fn_886(&(v_236957), v_236942, t_66473, t_66474, t_66475);
 }
 }
 }
 }
-sh_type_30 t_66475 = v_236942;
-int64_t t_66476 = (t_66475).f_4;
-sh_type_30 t_66477 = v_236942;
-int64_t t_66478 = (t_66477).f_5;
-sh_fn_890(&(v_236950), v_236931, v_236935, t_66476, t_66478);
-sh_type_99 t_66479 = v_236950;
-v_236950 = (sh_type_99){0};
-sh_type_99 return_66480 = t_66479;
-t_66479 = (sh_type_99){0};
-sh_drop_99(&(t_66479));
-sh_drop_99(&(v_236950));
-return return_66480;
-sh_drop_99(&(t_66479));
-sh_drop_99(&(v_236950));
+sh_type_30 t_66476 = v_236949;
+int64_t t_66477 = (t_66476).f_4;
+sh_type_30 t_66478 = v_236949;
+int64_t t_66479 = (t_66478).f_5;
+sh_fn_890(&(v_236957), v_236938, v_236942, t_66477, t_66479);
+sh_type_99 t_66480 = v_236957;
+v_236957 = (sh_type_99){0};
+sh_type_99 return_66481 = t_66480;
+t_66480 = (sh_type_99){0};
+sh_drop_99(&(t_66480));
+sh_drop_99(&(v_236957));
+return return_66481;
+sh_drop_99(&(t_66480));
+sh_drop_99(&(v_236957));
 }
 }
-static void sh_fn_894(sh_type_33 v_237107, yv_vec v_237111, yv_map v_237118, sh_type_97 *v_237127)
+static void sh_fn_894(sh_type_33 v_237114, yv_vec v_237118, yv_map v_237125, sh_type_97 *v_237134)
 {
 {
-int64_t t_66481 = INT64_C(1);
-int64_t t_66482 = yv_neg_i64(t_66481, 22571, 41);
-bool t_66483 = true;
-yv_map t_66484 = sh_fn_895(v_237107, v_237111, v_237118, t_66482, t_66483, &((*v_237127)));
-sh_map_drop_i_bool(&(t_66484));
-}
-}
-static yv_map sh_fn_895(sh_type_33 v_237159, yv_vec v_237163, yv_map v_237170, int64_t v_237179, bool v_237183, sh_type_97 *v_237187)
-{
-{
-yv_map t_66485 = (yv_map){0};
-yv_map v_237201 = t_66485;
-t_66485 = (yv_map){0};
+int64_t t_66482 = INT64_C(1);
+int64_t t_66483 = yv_neg_i64(t_66482, 22572, 41);
+bool t_66484 = true;
+yv_map t_66485 = sh_fn_895(v_237114, v_237118, v_237125, t_66483, t_66484, &((*v_237134)));
 sh_map_drop_i_bool(&(t_66485));
+}
+}
+static yv_map sh_fn_895(sh_type_33 v_237166, yv_vec v_237170, yv_map v_237177, int64_t v_237186, bool v_237190, sh_type_97 *v_237194)
 {
-int64_t t_66487 = INT64_C(0);
-int64_t t_66486 = ((v_237159).f_2).len;
-for (int64_t v_237215 = t_66487; v_237215 < t_66486; v_237215++) {
 {
-int64_t t_66488 = v_237215;
-sh_type_30 t_66489 = *(sh_type_30 *)yv_vec_at(&((v_237159).f_2), (int64_t)sizeof(sh_type_30), t_66488, 22578, 17);
-sh_type_30 v_237228 = t_66489;
-sh_type_30 t_66490 = v_237228;
-bool t_66491 = (t_66490).f_15;
-bool t_66492 = t_66491;
-if (!t_66492) {
-int64_t t_66493 = v_237179;
-int64_t t_66494 = INT64_C(0);
-bool t_66495 = (t_66493 >= t_66494);
-bool t_66496 = t_66495;
-if (t_66496) {
-sh_type_30 t_66497 = v_237228;
-int64_t t_66498 = (t_66497).f_6;
-int64_t t_66499 = v_237179;
-bool t_66500 = (t_66498 != t_66499);
-t_66496 = t_66500;
-}
-t_66492 = t_66496;
-}
-if (t_66492)
+yv_map t_66486 = (yv_map){0};
+yv_map v_237208 = t_66486;
+t_66486 = (yv_map){0};
+sh_map_drop_i_bool(&(t_66486));
 {
-continue;
+int64_t t_66488 = INT64_C(0);
+int64_t t_66487 = ((v_237166).f_2).len;
+for (int64_t v_237222 = t_66488; v_237222 < t_66487; v_237222++) {
+{
+int64_t t_66489 = v_237222;
+sh_type_30 t_66490 = *(sh_type_30 *)yv_vec_at(&((v_237166).f_2), (int64_t)sizeof(sh_type_30), t_66489, 22579, 17);
+sh_type_30 v_237235 = t_66490;
+sh_type_30 t_66491 = v_237235;
+bool t_66492 = (t_66491).f_15;
+bool t_66493 = t_66492;
+if (!t_66493) {
+int64_t t_66494 = v_237186;
+int64_t t_66495 = INT64_C(0);
+bool t_66496 = (t_66494 >= t_66495);
+bool t_66497 = t_66496;
+if (t_66497) {
+sh_type_30 t_66498 = v_237235;
+int64_t t_66499 = (t_66498).f_6;
+int64_t t_66500 = v_237186;
+bool t_66501 = (t_66499 != t_66500);
+t_66497 = t_66501;
 }
-sh_type_30 t_66501 = v_237228;
-int64_t t_66502 = (t_66501).f_12;
-int64_t t_66503 = INT64_C(0);
-bool t_66504 = (t_66502 > t_66503);
-bool t_66505 = t_66504;
-if (!t_66505) {
-sh_type_30 t_66506 = v_237228;
-int64_t t_66507 = (t_66506).f_13;
-int64_t t_66508 = INT64_C(0);
-bool t_66509 = (t_66507 >= t_66508);
-bool t_66510 = t_66509;
-if (t_66510) {
-sh_type_30 t_66511 = v_237228;
-int64_t t_66512 = (t_66511).f_13;
-sh_type_20 t_66513 = *(sh_type_20 *)yv_vec_at(&((v_237159).f_3), (int64_t)sizeof(sh_type_20), t_66512, 22580, 52);
-int64_t t_66514 = (t_66513).f_9;
-int64_t t_66515 = INT64_C(0);
-bool t_66516 = (t_66514 > t_66515);
-t_66510 = t_66516;
+t_66493 = t_66497;
 }
-t_66505 = t_66510;
-}
-bool t_66517 = t_66505;
-if (t_66517) {
-int64_t t_66518 = v_237215;
-bool t_66519 = (sh_map_find_i_bool(&(v_237170), (int64_t)(t_66518)) >= 0);
-bool t_66520 = (!t_66519);
-t_66517 = t_66520;
-}
-if (t_66517)
+if (t_66493)
 {
 continue;
 }
-sh_type_30 t_66521 = v_237228;
-sh_type_99 t_66522 = sh_fn_893(v_237159, v_237163, t_66521);
-sh_type_99 v_237299 = t_66522;
-t_66522 = (sh_type_99){0};
-sh_drop_99(&(t_66522));
-bool t_66523 = v_237183;
-bool t_66524 = (!t_66523);
-if (t_66524)
+sh_type_30 t_66502 = v_237235;
+int64_t t_66503 = (t_66502).f_12;
+int64_t t_66504 = INT64_C(0);
+bool t_66505 = (t_66503 > t_66504);
+bool t_66506 = t_66505;
+if (!t_66506) {
+sh_type_30 t_66507 = v_237235;
+int64_t t_66508 = (t_66507).f_13;
+int64_t t_66509 = INT64_C(0);
+bool t_66510 = (t_66508 >= t_66509);
+bool t_66511 = t_66510;
+if (t_66511) {
+sh_type_30 t_66512 = v_237235;
+int64_t t_66513 = (t_66512).f_13;
+sh_type_20 t_66514 = *(sh_type_20 *)yv_vec_at(&((v_237166).f_3), (int64_t)sizeof(sh_type_20), t_66513, 22581, 52);
+int64_t t_66515 = (t_66514).f_9;
+int64_t t_66516 = INT64_C(0);
+bool t_66517 = (t_66515 > t_66516);
+t_66511 = t_66517;
+}
+t_66506 = t_66511;
+}
+bool t_66518 = t_66506;
+if (t_66518) {
+int64_t t_66519 = v_237222;
+bool t_66520 = (sh_map_find_i_bool(&(v_237177), (int64_t)(t_66519)) >= 0);
+bool t_66521 = (!t_66520);
+t_66518 = t_66521;
+}
+if (t_66518)
+{
+continue;
+}
+sh_type_30 t_66522 = v_237235;
+sh_type_99 t_66523 = sh_fn_893(v_237166, v_237170, t_66522);
+sh_type_99 v_237306 = t_66523;
+t_66523 = (sh_type_99){0};
+sh_drop_99(&(t_66523));
+bool t_66524 = v_237190;
+bool t_66525 = (!t_66524);
+if (t_66525)
 {
 {
-for (int64_t iter_66525 = 0; iter_66525 < ((v_237299).f_0).len; iter_66525++) {
-sh_ref_48 v_237315 = &((sh_type_98 *)((v_237299).f_0).ptr)[iter_66525];
+for (int64_t iter_66526 = 0; iter_66526 < ((v_237306).f_0).len; iter_66526++) {
+sh_ref_48 v_237322 = &((sh_type_98 *)((v_237306).f_0).ptr)[iter_66526];
 {
-sh_ref_48 t_66526 = v_237315;
-int64_t t_66527 = ((*(t_66526))).f_0;
-bool t_66528 = true;
-sh_map_set_i_bool(&(v_237201), (int64_t)(t_66527), t_66528, 22584, 24);
+sh_ref_48 t_66527 = v_237322;
+int64_t t_66528 = ((*(t_66527))).f_0;
+bool t_66529 = true;
+sh_map_set_i_bool(&(v_237208), (int64_t)(t_66528), t_66529, 22585, 24);
 {
-sh_ref_48 t_66529 = v_237315;
-for (int64_t iter_66530 = 0; iter_66530 < (((*(t_66529))).f_3).len; iter_66530++) {
-int64_t v_237333 = ((int64_t *)(((*(t_66529))).f_3).ptr)[iter_66530];
+sh_ref_48 t_66530 = v_237322;
+for (int64_t iter_66531 = 0; iter_66531 < (((*(t_66530))).f_3).len; iter_66531++) {
+int64_t v_237340 = ((int64_t *)(((*(t_66530))).f_3).ptr)[iter_66531];
 {
-int64_t t_66531 = v_237333;
-bool t_66532 = true;
-sh_map_set_i_bool(&(v_237201), (int64_t)(t_66531), t_66532, 22585, 63);
+int64_t t_66532 = v_237340;
+bool t_66533 = true;
+sh_map_set_i_bool(&(v_237208), (int64_t)(t_66532), t_66533, 22586, 63);
 }
 }
 }
@@ -138282,2387 +138284,2387 @@ sh_map_set_i_bool(&(v_237201), (int64_t)(t_66531), t_66532, 22585, 63);
 }
 }
 }
-bool t_66533 = v_237183;
-sh_fn_891(&(v_237299), v_237163, &((*v_237187)), t_66533);
-sh_drop_99(&(v_237299));
+bool t_66534 = v_237190;
+sh_fn_891(&(v_237306), v_237170, &((*v_237194)), t_66534);
+sh_drop_99(&(v_237306));
 }
 }
 }
-yv_map t_66534 = v_237201;
-v_237201 = (yv_map){0};
-yv_map return_66535 = t_66534;
-t_66534 = (yv_map){0};
-sh_map_drop_i_bool(&(t_66534));
-sh_map_drop_i_bool(&(v_237201));
-return return_66535;
-sh_map_drop_i_bool(&(t_66534));
-sh_map_drop_i_bool(&(v_237201));
+yv_map t_66535 = v_237208;
+v_237208 = (yv_map){0};
+yv_map return_66536 = t_66535;
+t_66535 = (yv_map){0};
+sh_map_drop_i_bool(&(t_66535));
+sh_map_drop_i_bool(&(v_237208));
+return return_66536;
+sh_map_drop_i_bool(&(t_66535));
+sh_map_drop_i_bool(&(v_237208));
 }
 }
-static bool sh_fn_896(yv_vec v_237383)
-{
-{
-yv_vec t_66536 = v_237383;
-int64_t t_66537 = (t_66536).len;
-int64_t t_66538 = INT64_C(2);
-bool t_66539 = (t_66537 == t_66538);
-bool t_66540 = t_66539;
-if (t_66540) {
-yv_vec t_66541 = v_237383;
-int64_t t_66542 = INT64_C(1);
-yv_str t_66543 = *(yv_str *)yv_vec_at(&(t_66541), (int64_t)sizeof(yv_str), t_66542, 22597, 32);
-yv_str t_66544 = (yv_str){"-h", 2};
-bool t_66545 = (yv_str_cmp(t_66543, t_66544) == 0);
-bool t_66546 = t_66545;
-if (!t_66546) {
-yv_vec t_66547 = v_237383;
-int64_t t_66548 = INT64_C(1);
-yv_str t_66549 = *(yv_str *)yv_vec_at(&(t_66547), (int64_t)sizeof(yv_str), t_66548, 22597, 51);
-yv_str t_66550 = (yv_str){"--help", 6};
-bool t_66551 = (yv_str_cmp(t_66549, t_66550) == 0);
-t_66546 = t_66551;
-}
-t_66540 = t_66546;
-}
-bool return_66552 = t_66540;
-return return_66552;
-}
-}
-static bool sh_fn_897(yv_vec v_237423, int64_t v_237429)
+static bool sh_fn_896(yv_vec v_237390)
 {
 {
-int64_t t_66553 = v_237429;
-int64_t t_66554 = INT64_C(0);
-bool t_66555 = (t_66553 >= t_66554);
-bool t_66556 = t_66555;
-if (t_66556) {
-int64_t t_66557 = v_237429;
-yv_vec t_66558 = v_237423;
-int64_t t_66559 = (t_66558).len;
-bool t_66560 = (t_66557 < t_66559);
-t_66556 = t_66560;
+yv_vec t_66537 = v_237390;
+int64_t t_66538 = (t_66537).len;
+int64_t t_66539 = INT64_C(2);
+bool t_66540 = (t_66538 == t_66539);
+bool t_66541 = t_66540;
+if (t_66541) {
+yv_vec t_66542 = v_237390;
+int64_t t_66543 = INT64_C(1);
+yv_str t_66544 = *(yv_str *)yv_vec_at(&(t_66542), (int64_t)sizeof(yv_str), t_66543, 22598, 32);
+yv_str t_66545 = (yv_str){"-h", 2};
+bool t_66546 = (yv_str_cmp(t_66544, t_66545) == 0);
+bool t_66547 = t_66546;
+if (!t_66547) {
+yv_vec t_66548 = v_237390;
+int64_t t_66549 = INT64_C(1);
+yv_str t_66550 = *(yv_str *)yv_vec_at(&(t_66548), (int64_t)sizeof(yv_str), t_66549, 22598, 51);
+yv_str t_66551 = (yv_str){"--help", 6};
+bool t_66552 = (yv_str_cmp(t_66550, t_66551) == 0);
+t_66547 = t_66552;
 }
-bool t_66561 = t_66556;
-if (t_66561) {
-yv_vec t_66562 = v_237423;
-int64_t t_66563 = v_237429;
-yv_str t_66564 = *(yv_str *)yv_vec_at(&(t_66562), (int64_t)sizeof(yv_str), t_66563, 22603, 40);
-yv_str t_66565 = (yv_str){"--", 2};
-bool t_66566 = (yv_str_cmp(t_66564, t_66565) != 0);
-t_66561 = t_66566;
+t_66541 = t_66547;
 }
-bool t_66567 = t_66561;
-if (t_66567) {
-yv_vec t_66568 = v_237423;
-int64_t t_66569 = v_237429;
-yv_str t_66570 = *(yv_str *)yv_vec_at(&(t_66568), (int64_t)sizeof(yv_str), t_66569, 22603, 59);
-yv_str t_66571 = (yv_str){"-", 1};
-bool t_66572 = yv_str_starts(t_66570, t_66571);
-t_66567 = t_66572;
-}
-bool return_66573 = t_66567;
-return return_66573;
+bool return_66553 = t_66541;
+return return_66553;
 }
 }
-static int64_t sh_fn_898(yv_vec v_237472, int64_t v_237478)
+static bool sh_fn_897(yv_vec v_237430, int64_t v_237436)
 {
 {
-int64_t t_66574 = v_237478;
-int64_t t_66575 = INT64_C(0);
-bool t_66576 = (t_66574 >= t_66575);
-bool t_66577 = t_66576;
-if (t_66577) {
-int64_t t_66578 = v_237478;
-yv_vec t_66579 = v_237472;
-int64_t t_66580 = (t_66579).len;
-bool t_66581 = (t_66578 < t_66580);
-t_66577 = t_66581;
+int64_t t_66554 = v_237436;
+int64_t t_66555 = INT64_C(0);
+bool t_66556 = (t_66554 >= t_66555);
+bool t_66557 = t_66556;
+if (t_66557) {
+int64_t t_66558 = v_237436;
+yv_vec t_66559 = v_237430;
+int64_t t_66560 = (t_66559).len;
+bool t_66561 = (t_66558 < t_66560);
+t_66557 = t_66561;
 }
-bool t_66582 = t_66577;
-if (t_66582) {
-yv_vec t_66583 = v_237472;
-int64_t t_66584 = v_237478;
-yv_str t_66585 = *(yv_str *)yv_vec_at(&(t_66583), (int64_t)sizeof(yv_str), t_66584, 22608, 36);
-yv_str t_66586 = (yv_str){"--", 2};
-bool t_66587 = (yv_str_cmp(t_66585, t_66586) == 0);
-t_66582 = t_66587;
+bool t_66562 = t_66557;
+if (t_66562) {
+yv_vec t_66563 = v_237430;
+int64_t t_66564 = v_237436;
+yv_str t_66565 = *(yv_str *)yv_vec_at(&(t_66563), (int64_t)sizeof(yv_str), t_66564, 22604, 40);
+yv_str t_66566 = (yv_str){"--", 2};
+bool t_66567 = (yv_str_cmp(t_66565, t_66566) != 0);
+t_66562 = t_66567;
 }
-if (t_66582)
-{
-int64_t t_66588 = v_237478;
-int64_t t_66589 = INT64_C(1);
-int64_t t_66590 = yv_add_i64(t_66588, t_66589, 22608, 63);
-int64_t return_66591 = t_66590;
-return return_66591;
+bool t_66568 = t_66562;
+if (t_66568) {
+yv_vec t_66569 = v_237430;
+int64_t t_66570 = v_237436;
+yv_str t_66571 = *(yv_str *)yv_vec_at(&(t_66569), (int64_t)sizeof(yv_str), t_66570, 22604, 59);
+yv_str t_66572 = (yv_str){"-", 1};
+bool t_66573 = yv_str_starts(t_66571, t_66572);
+t_66568 = t_66573;
 }
-int64_t t_66592 = v_237478;
-int64_t return_66593 = t_66592;
-return return_66593;
-}
-}
-static bool sh_fn_899(yv_vec v_237520, int64_t *v_237526, int64_t *v_237531, int64_t v_237536, int64_t v_237540)
-{
-{
-int64_t t_66594 = v_237536;
-int64_t t_66595 = INT64_C(0);
-bool t_66596 = (t_66594 < t_66595);
-bool t_66597 = t_66596;
-if (!t_66597) {
-int64_t t_66598 = v_237540;
-int64_t t_66599 = v_237536;
-bool t_66600 = (t_66598 < t_66599);
-t_66597 = t_66600;
-}
-bool t_66601 = t_66597;
-if (!t_66601) {
-int64_t t_66602 = (*v_237531);
-int64_t t_66603 = v_237536;
-bool t_66604 = (t_66602 >= t_66603);
-t_66601 = t_66604;
-}
-bool t_66605 = t_66601;
-if (!t_66605) {
-yv_vec t_66606 = v_237520;
-int64_t t_66607 = (*v_237526);
-bool t_66608 = sh_fn_897(t_66606, t_66607);
-bool t_66609 = (!t_66608);
-t_66605 = t_66609;
-}
-if (t_66605)
-{
-bool t_66610 = false;
-bool return_66611 = t_66610;
-return return_66611;
-}
-int64_t t_66612 = (*v_237526);
-int64_t t_66613 = INT64_C(1);
-int64_t t_66614 = yv_add_i64(t_66612, t_66613, 22618, 10);
-yv_vec t_66615 = v_237520;
-int64_t t_66616 = (t_66615).len;
-bool t_66617 = (t_66614 >= t_66616);
-if (t_66617)
-{
-bool t_66618 = false;
-bool return_66619 = t_66618;
-return return_66619;
-}
-yv_vec t_66620 = v_237520;
-int64_t t_66621 = (*v_237526);
-int64_t t_66622 = INT64_C(1);
-int64_t t_66623 = yv_add_i64(t_66621, t_66622, 22619, 23);
-yv_str t_66624 = *(yv_str *)yv_vec_at(&(t_66620), (int64_t)sizeof(yv_str), t_66623, 22619, 16);
-yv_str v_237588 = t_66624;
-{
-int64_t t_66627 = INT64_C(0);
-yv_str t_66625 = v_237588;
-int64_t t_66626 = (t_66625).len;
-for (int64_t v_237598 = t_66627; v_237598 < t_66626; v_237598++) {
-{
-yv_str t_66628 = v_237588;
-int64_t t_66629 = v_237598;
-uint8_t t_66630 = yv_str_at(t_66628, (int64_t)t_66629, 22621, 12);
-uint8_t t_66631 = UINT8_C(48);
-bool t_66632 = (t_66630 < t_66631);
-bool t_66633 = t_66632;
-if (!t_66633) {
-yv_str t_66634 = v_237588;
-int64_t t_66635 = v_237598;
-uint8_t t_66636 = yv_str_at(t_66634, (int64_t)t_66635, 22621, 29);
-uint8_t t_66637 = UINT8_C(57);
-bool t_66638 = (t_66636 > t_66637);
-t_66633 = t_66638;
-}
-if (t_66633)
-{
-bool t_66639 = false;
-bool return_66640 = t_66639;
-return return_66640;
+bool return_66574 = t_66568;
+return return_66574;
 }
 }
-}
-}
-yv_str t_66641 = v_237588;
-sh_optional_7 t_66642 = (sh_optional_7){0};
-int64_t n_66643 = 0;
-if (yv_str_parse_int(t_66641, &n_66643)) { t_66642.has = true; t_66642.val = n_66643; }
-bool t_66644 = (t_66642).has;
-int64_t t_66645 = (t_66642).val;
-if (!t_66644) {
-int64_t t_66646 = INT64_C(1);
-int64_t t_66647 = yv_neg_i64(t_66646, 22623, 36);
-t_66645 = t_66647;
-}
-int64_t v_237630 = t_66645;
-int64_t t_66648 = v_237630;
-int64_t t_66649 = v_237536;
-bool t_66650 = (t_66648 < t_66649);
-bool t_66651 = t_66650;
-if (!t_66651) {
-int64_t t_66652 = v_237630;
-int64_t t_66653 = v_237540;
-bool t_66654 = (t_66652 > t_66653);
-t_66651 = t_66654;
-}
-if (t_66651)
-{
-bool t_66655 = false;
-bool return_66656 = t_66655;
-return return_66656;
-}
-int64_t t_66657 = v_237630;
-(*v_237531) = t_66657;
-int64_t t_66658 = INT64_C(2);
-(*v_237526) = yv_add_i64((*v_237526), t_66658, 22626, 7);
-bool t_66659 = true;
-bool return_66660 = t_66659;
-return return_66660;
-}
-}
-static int64_t sh_fn_900(yv_str v_237671)
+static int64_t sh_fn_898(yv_vec v_237479, int64_t v_237485)
 {
 {
-yv_str t_66662 = v_237671;
-yv_str t_66663 = yv_str_trim(t_66662);
-yv_out o_66661 = {2, NULL, 22632, 5};
-yv_output_at(22632, 5);
-yv_out_str(&o_66661, t_66663);
-yv_out_bytes(&o_66661, "\n", 1);
-int64_t t_66664 = INT64_C(2);
-int64_t return_66665 = t_66664;
-return return_66665;
+int64_t t_66575 = v_237485;
+int64_t t_66576 = INT64_C(0);
+bool t_66577 = (t_66575 >= t_66576);
+bool t_66578 = t_66577;
+if (t_66578) {
+int64_t t_66579 = v_237485;
+yv_vec t_66580 = v_237479;
+int64_t t_66581 = (t_66580).len;
+bool t_66582 = (t_66579 < t_66581);
+t_66578 = t_66582;
+}
+bool t_66583 = t_66578;
+if (t_66583) {
+yv_vec t_66584 = v_237479;
+int64_t t_66585 = v_237485;
+yv_str t_66586 = *(yv_str *)yv_vec_at(&(t_66584), (int64_t)sizeof(yv_str), t_66585, 22609, 36);
+yv_str t_66587 = (yv_str){"--", 2};
+bool t_66588 = (yv_str_cmp(t_66586, t_66587) == 0);
+t_66583 = t_66588;
+}
+if (t_66583)
+{
+int64_t t_66589 = v_237485;
+int64_t t_66590 = INT64_C(1);
+int64_t t_66591 = yv_add_i64(t_66589, t_66590, 22609, 63);
+int64_t return_66592 = t_66591;
+return return_66592;
+}
+int64_t t_66593 = v_237485;
+int64_t return_66594 = t_66593;
+return return_66594;
 }
 }
-static int64_t sh_fn_901(yv_str v_237696)
+static bool sh_fn_899(yv_vec v_237527, int64_t *v_237533, int64_t *v_237538, int64_t v_237543, int64_t v_237547)
 {
 {
-yv_str t_66666 = v_237696;
-sh_result_9 t_66667 = (sh_result_9){0};
-int64_t c_66668 = 0;
-int s_66668 = yv_io_write_all(t_66666, &c_66668, 22637, 8);
-if (s_66668 == 0) {
-t_66667.ok = true;
+int64_t t_66595 = v_237543;
+int64_t t_66596 = INT64_C(0);
+bool t_66597 = (t_66595 < t_66596);
+bool t_66598 = t_66597;
+if (!t_66598) {
+int64_t t_66599 = v_237547;
+int64_t t_66600 = v_237543;
+bool t_66601 = (t_66599 < t_66600);
+t_66598 = t_66601;
+}
+bool t_66602 = t_66598;
+if (!t_66602) {
+int64_t t_66603 = (*v_237538);
+int64_t t_66604 = v_237543;
+bool t_66605 = (t_66603 >= t_66604);
+t_66602 = t_66605;
+}
+bool t_66606 = t_66602;
+if (!t_66606) {
+yv_vec t_66607 = v_237527;
+int64_t t_66608 = (*v_237533);
+bool t_66609 = sh_fn_897(t_66607, t_66608);
+bool t_66610 = (!t_66609);
+t_66606 = t_66610;
+}
+if (t_66606)
+{
+bool t_66611 = false;
+bool return_66612 = t_66611;
+return return_66612;
+}
+int64_t t_66613 = (*v_237533);
+int64_t t_66614 = INT64_C(1);
+int64_t t_66615 = yv_add_i64(t_66613, t_66614, 22619, 10);
+yv_vec t_66616 = v_237527;
+int64_t t_66617 = (t_66616).len;
+bool t_66618 = (t_66615 >= t_66617);
+if (t_66618)
+{
+bool t_66619 = false;
+bool return_66620 = t_66619;
+return return_66620;
+}
+yv_vec t_66621 = v_237527;
+int64_t t_66622 = (*v_237533);
+int64_t t_66623 = INT64_C(1);
+int64_t t_66624 = yv_add_i64(t_66622, t_66623, 22620, 23);
+yv_str t_66625 = *(yv_str *)yv_vec_at(&(t_66621), (int64_t)sizeof(yv_str), t_66624, 22620, 16);
+yv_str v_237595 = t_66625;
+{
+int64_t t_66628 = INT64_C(0);
+yv_str t_66626 = v_237595;
+int64_t t_66627 = (t_66626).len;
+for (int64_t v_237605 = t_66628; v_237605 < t_66627; v_237605++) {
+{
+yv_str t_66629 = v_237595;
+int64_t t_66630 = v_237605;
+uint8_t t_66631 = yv_str_at(t_66629, (int64_t)t_66630, 22622, 12);
+uint8_t t_66632 = UINT8_C(48);
+bool t_66633 = (t_66631 < t_66632);
+bool t_66634 = t_66633;
+if (!t_66634) {
+yv_str t_66635 = v_237595;
+int64_t t_66636 = v_237605;
+uint8_t t_66637 = yv_str_at(t_66635, (int64_t)t_66636, 22622, 29);
+uint8_t t_66638 = UINT8_C(57);
+bool t_66639 = (t_66637 > t_66638);
+t_66634 = t_66639;
+}
+if (t_66634)
+{
+bool t_66640 = false;
+bool return_66641 = t_66640;
+return return_66641;
+}
+}
+}
+}
+yv_str t_66642 = v_237595;
+sh_optional_7 t_66643 = (sh_optional_7){0};
+int64_t n_66644 = 0;
+if (yv_str_parse_int(t_66642, &n_66644)) { t_66643.has = true; t_66643.val = n_66644; }
+bool t_66645 = (t_66643).has;
+int64_t t_66646 = (t_66643).val;
+if (!t_66645) {
+int64_t t_66647 = INT64_C(1);
+int64_t t_66648 = yv_neg_i64(t_66647, 22624, 36);
+t_66646 = t_66648;
+}
+int64_t v_237637 = t_66646;
+int64_t t_66649 = v_237637;
+int64_t t_66650 = v_237543;
+bool t_66651 = (t_66649 < t_66650);
+bool t_66652 = t_66651;
+if (!t_66652) {
+int64_t t_66653 = v_237637;
+int64_t t_66654 = v_237547;
+bool t_66655 = (t_66653 > t_66654);
+t_66652 = t_66655;
+}
+if (t_66652)
+{
+bool t_66656 = false;
+bool return_66657 = t_66656;
+return return_66657;
+}
+int64_t t_66658 = v_237637;
+(*v_237538) = t_66658;
+int64_t t_66659 = INT64_C(2);
+(*v_237533) = yv_add_i64((*v_237533), t_66659, 22627, 7);
+bool t_66660 = true;
+bool return_66661 = t_66660;
+return return_66661;
+}
+}
+static int64_t sh_fn_900(yv_str v_237678)
+{
+{
+yv_str t_66663 = v_237678;
+yv_str t_66664 = yv_str_trim(t_66663);
+yv_out o_66662 = {2, NULL, 22633, 5};
+yv_output_at(22633, 5);
+yv_out_str(&o_66662, t_66664);
+yv_out_bytes(&o_66662, "\n", 1);
+int64_t t_66665 = INT64_C(2);
+int64_t return_66666 = t_66665;
+return return_66666;
+}
+}
+static int64_t sh_fn_901(yv_str v_237703)
+{
+{
+yv_str t_66667 = v_237703;
+sh_result_9 t_66668 = (sh_result_9){0};
+int64_t c_66669 = 0;
+int s_66669 = yv_io_write_all(t_66667, &c_66669, 22638, 8);
+if (s_66669 == 0) {
+t_66668.ok = true;
 } else {
-t_66667.err.tag = s_66668 - 1;
-if (s_66668 == 1 || s_66668 == 2) t_66667.err.payload = c_66668;
+t_66668.err.tag = s_66669 - 1;
+if (s_66669 == 1 || s_66669 == 2) t_66668.err.payload = c_66669;
 }
-if ((t_66667).ok) {
+if ((t_66668).ok) {
 } else {
 {
-yv_str t_66670 = (yv_str){"error: write", 12};
-yv_out o_66669 = {2, NULL, 22638, 9};
-yv_output_at(22638, 9);
-yv_out_str(&o_66669, t_66670);
-yv_out_bytes(&o_66669, "\n", 1);
-int64_t t_66671 = INT64_C(2);
-int64_t return_66672 = t_66671;
-return return_66672;
+yv_str t_66671 = (yv_str){"error: write", 12};
+yv_out o_66670 = {2, NULL, 22639, 9};
+yv_output_at(22639, 9);
+yv_out_str(&o_66670, t_66671);
+yv_out_bytes(&o_66670, "\n", 1);
+int64_t t_66672 = INT64_C(2);
+int64_t return_66673 = t_66672;
+return return_66673;
 }
 }
-int64_t t_66673 = INT64_C(0);
-int64_t return_66674 = t_66673;
-return return_66674;
+int64_t t_66674 = INT64_C(0);
+int64_t return_66675 = t_66674;
+return return_66675;
 }
 }
-static sh_result_42 sh_fn_902(yv_str v_237769, yv_vec v_237773, sh_type_101 *v_237780)
+static sh_result_42 sh_fn_902(yv_str v_237776, yv_vec v_237780, sh_type_101 *v_237787)
 {
 {
 for (;;) {
-sh_type_101 t_66675 = (*v_237780);
-int64_t t_66676 = (t_66675).f_1;
-int64_t t_66677 = (v_237773).len;
-bool t_66678 = (t_66676 < t_66677);
-bool t_66679 = t_66678;
-if (t_66679) {
-sh_type_101 t_66680 = (*v_237780);
-int64_t t_66681 = (t_66680).f_1;
-sh_ref_19 t_66682 = (const sh_type_10 *)yv_vec_at(&(v_237773), (int64_t)sizeof(sh_type_10), t_66681, 22664, 42);
-sh_type_9 t_66683 = ((*(t_66682))).f_0;
-sh_type_9 t_66684 = 5;
-bool t_66685 = (t_66683 == t_66684);
-t_66679 = t_66685;
+sh_type_101 t_66676 = (*v_237787);
+int64_t t_66677 = (t_66676).f_1;
+int64_t t_66678 = (v_237780).len;
+bool t_66679 = (t_66677 < t_66678);
+bool t_66680 = t_66679;
+if (t_66680) {
+sh_type_101 t_66681 = (*v_237787);
+int64_t t_66682 = (t_66681).f_1;
+sh_ref_19 t_66683 = (const sh_type_10 *)yv_vec_at(&(v_237780), (int64_t)sizeof(sh_type_10), t_66682, 22665, 42);
+sh_type_9 t_66684 = ((*(t_66683))).f_0;
+sh_type_9 t_66685 = 5;
+bool t_66686 = (t_66684 == t_66685);
+t_66680 = t_66686;
 }
-if (!t_66679) break;
+if (!t_66680) break;
 {
-int64_t t_66686 = INT64_C(1);
-((*v_237780)).f_1 = yv_add_i64(((*v_237780)).f_1, t_66686, 22665, 22);
+int64_t t_66687 = INT64_C(1);
+((*v_237787)).f_1 = yv_add_i64(((*v_237787)).f_1, t_66687, 22666, 22);
 }
 }
-sh_type_101 t_66687 = (*v_237780);
-int64_t t_66688 = (t_66687).f_1;
-int64_t v_237822 = t_66688;
-int64_t t_66689 = v_237822;
-int64_t t_66690 = (v_237773).len;
-bool t_66691 = (t_66689 >= t_66690);
-if (t_66691)
+sh_type_101 t_66688 = (*v_237787);
+int64_t t_66689 = (t_66688).f_1;
+int64_t v_237829 = t_66689;
+int64_t t_66690 = v_237829;
+int64_t t_66691 = (v_237780).len;
+bool t_66692 = (t_66690 >= t_66691);
+if (t_66692)
 {
-yv_str t_66692 = (yv_str){"missing end of file token", 25};
-yv_string t_66693 = yv_string_from(t_66692, 22668, 67);
-sh_result_42 t_66694 = (sh_result_42){ .ok = false, .err = t_66693 };
-t_66693 = (yv_string){0};
-sh_result_42 return_66695 = t_66694;
-t_66694 = (sh_result_42){0};
-sh_result_drop_42(&(t_66694));
-yv_string_drop(&(t_66693));
-return return_66695;
-sh_result_drop_42(&(t_66694));
-yv_string_drop(&(t_66693));
+yv_str t_66693 = (yv_str){"missing end of file token", 25};
+yv_string t_66694 = yv_string_from(t_66693, 22669, 67);
+sh_result_42 t_66695 = (sh_result_42){ .ok = false, .err = t_66694 };
+t_66694 = (yv_string){0};
+sh_result_42 return_66696 = t_66695;
+t_66695 = (sh_result_42){0};
+sh_result_drop_42(&(t_66695));
+yv_string_drop(&(t_66694));
+return return_66696;
+sh_result_drop_42(&(t_66695));
+yv_string_drop(&(t_66694));
 }
-int64_t t_66696 = v_237822;
-sh_ref_19 t_66697 = (const sh_type_10 *)yv_vec_at(&(v_237773), (int64_t)sizeof(sh_type_10), t_66696, 22669, 17);
-int64_t t_66698 = ((*(t_66697))).f_2;
-int64_t v_237849 = t_66698;
-int64_t t_66699 = v_237849;
-sh_type_101 t_66700 = (*v_237780);
-int64_t t_66701 = (t_66700).f_0;
-bool t_66702 = (t_66699 < t_66701);
-bool t_66703 = t_66702;
-if (!t_66703) {
-int64_t t_66704 = v_237849;
-yv_str t_66705 = v_237769;
-int64_t t_66706 = (t_66705).len;
-bool t_66707 = (t_66704 > t_66706);
-t_66703 = t_66707;
+int64_t t_66697 = v_237829;
+sh_ref_19 t_66698 = (const sh_type_10 *)yv_vec_at(&(v_237780), (int64_t)sizeof(sh_type_10), t_66697, 22670, 17);
+int64_t t_66699 = ((*(t_66698))).f_2;
+int64_t v_237856 = t_66699;
+int64_t t_66700 = v_237856;
+sh_type_101 t_66701 = (*v_237787);
+int64_t t_66702 = (t_66701).f_0;
+bool t_66703 = (t_66700 < t_66702);
+bool t_66704 = t_66703;
+if (!t_66704) {
+int64_t t_66705 = v_237856;
+yv_str t_66706 = v_237776;
+int64_t t_66707 = (t_66706).len;
+bool t_66708 = (t_66705 > t_66707);
+t_66704 = t_66708;
 }
-if (t_66703)
+if (t_66704)
 {
-yv_str t_66708 = (yv_str){"invalid or overlapping token span", 33};
-yv_string t_66709 = yv_string_from(t_66708, 22671, 56);
-sh_result_42 t_66710 = (sh_result_42){ .ok = false, .err = t_66709 };
-t_66709 = (yv_string){0};
-sh_result_42 return_66711 = t_66710;
-t_66710 = (sh_result_42){0};
-sh_result_drop_42(&(t_66710));
-yv_string_drop(&(t_66709));
-return return_66711;
-sh_result_drop_42(&(t_66710));
-yv_string_drop(&(t_66709));
+yv_str t_66709 = (yv_str){"invalid or overlapping token span", 33};
+yv_string t_66710 = yv_string_from(t_66709, 22672, 56);
+sh_result_42 t_66711 = (sh_result_42){ .ok = false, .err = t_66710 };
+t_66710 = (yv_string){0};
+sh_result_42 return_66712 = t_66711;
+t_66711 = (sh_result_42){0};
+sh_result_drop_42(&(t_66711));
+yv_string_drop(&(t_66710));
+return return_66712;
+sh_result_drop_42(&(t_66711));
+yv_string_drop(&(t_66710));
 }
 for (;;) {
-sh_type_101 t_66712 = (*v_237780);
-int64_t t_66713 = (t_66712).f_0;
-int64_t t_66714 = v_237849;
-bool t_66715 = (t_66713 < t_66714);
-bool t_66716 = t_66715;
-if (t_66716) {
-yv_str t_66717 = v_237769;
-sh_type_101 t_66718 = (*v_237780);
-int64_t t_66719 = (t_66718).f_0;
-uint8_t t_66720 = yv_str_at(t_66717, (int64_t)t_66719, 22673, 34);
-uint8_t t_66721 = UINT8_C(32);
-bool t_66722 = (t_66720 == t_66721);
-bool t_66723 = t_66722;
-if (!t_66723) {
-yv_str t_66724 = v_237769;
-sh_type_101 t_66725 = (*v_237780);
-int64_t t_66726 = (t_66725).f_0;
-uint8_t t_66727 = yv_str_at(t_66724, (int64_t)t_66726, 22673, 63);
-uint8_t t_66728 = UINT8_C(9);
-bool t_66729 = (t_66727 == t_66728);
-t_66723 = t_66729;
+sh_type_101 t_66713 = (*v_237787);
+int64_t t_66714 = (t_66713).f_0;
+int64_t t_66715 = v_237856;
+bool t_66716 = (t_66714 < t_66715);
+bool t_66717 = t_66716;
+if (t_66717) {
+yv_str t_66718 = v_237776;
+sh_type_101 t_66719 = (*v_237787);
+int64_t t_66720 = (t_66719).f_0;
+uint8_t t_66721 = yv_str_at(t_66718, (int64_t)t_66720, 22674, 34);
+uint8_t t_66722 = UINT8_C(32);
+bool t_66723 = (t_66721 == t_66722);
+bool t_66724 = t_66723;
+if (!t_66724) {
+yv_str t_66725 = v_237776;
+sh_type_101 t_66726 = (*v_237787);
+int64_t t_66727 = (t_66726).f_0;
+uint8_t t_66728 = yv_str_at(t_66725, (int64_t)t_66727, 22674, 63);
+uint8_t t_66729 = UINT8_C(9);
+bool t_66730 = (t_66728 == t_66729);
+t_66724 = t_66730;
 }
-t_66716 = t_66723;
+t_66717 = t_66724;
 }
-if (!t_66716) break;
+if (!t_66717) break;
 {
-int64_t t_66730 = INT64_C(1);
-((*v_237780)).f_0 = yv_add_i64(((*v_237780)).f_0, t_66730, 22674, 20);
+int64_t t_66731 = INT64_C(1);
+((*v_237787)).f_0 = yv_add_i64(((*v_237787)).f_0, t_66731, 22675, 20);
 }
 }
-sh_type_101 t_66731 = (*v_237780);
-int64_t t_66732 = (t_66731).f_0;
-int64_t v_237921 = t_66732;
-int64_t t_66733 = v_237921;
-int64_t t_66734 = v_237849;
-bool t_66735 = (t_66733 < t_66734);
-if (t_66735)
+sh_type_101 t_66732 = (*v_237787);
+int64_t t_66733 = (t_66732).f_0;
+int64_t v_237928 = t_66733;
+int64_t t_66734 = v_237928;
+int64_t t_66735 = v_237856;
+bool t_66736 = (t_66734 < t_66735);
+if (t_66736)
 {
-yv_str t_66736 = v_237769;
-int64_t t_66737 = v_237921;
-uint8_t t_66738 = yv_str_at(t_66736, (int64_t)t_66737, 22678, 12);
-uint8_t t_66739 = UINT8_C(47);
-bool t_66740 = (t_66738 == t_66739);
-bool t_66741 = t_66740;
-if (t_66741) {
-int64_t t_66742 = v_237921;
-int64_t t_66743 = INT64_C(1);
-int64_t t_66744 = yv_add_i64(t_66742, t_66743, 22678, 34);
-int64_t t_66745 = v_237849;
-bool t_66746 = (t_66744 < t_66745);
-t_66741 = t_66746;
+yv_str t_66737 = v_237776;
+int64_t t_66738 = v_237928;
+uint8_t t_66739 = yv_str_at(t_66737, (int64_t)t_66738, 22679, 12);
+uint8_t t_66740 = UINT8_C(47);
+bool t_66741 = (t_66739 == t_66740);
+bool t_66742 = t_66741;
+if (t_66742) {
+int64_t t_66743 = v_237928;
+int64_t t_66744 = INT64_C(1);
+int64_t t_66745 = yv_add_i64(t_66743, t_66744, 22679, 34);
+int64_t t_66746 = v_237856;
+bool t_66747 = (t_66745 < t_66746);
+t_66742 = t_66747;
 }
-bool t_66747 = t_66741;
-if (t_66747) {
-yv_str t_66748 = v_237769;
-int64_t t_66749 = v_237921;
-int64_t t_66750 = INT64_C(1);
-int64_t t_66751 = yv_add_i64(t_66749, t_66750, 22678, 58);
-uint8_t t_66752 = yv_str_at(t_66748, (int64_t)t_66751, 22678, 49);
-uint8_t t_66753 = UINT8_C(47);
-bool t_66754 = (t_66752 == t_66753);
-t_66747 = t_66754;
+bool t_66748 = t_66742;
+if (t_66748) {
+yv_str t_66749 = v_237776;
+int64_t t_66750 = v_237928;
+int64_t t_66751 = INT64_C(1);
+int64_t t_66752 = yv_add_i64(t_66750, t_66751, 22679, 58);
+uint8_t t_66753 = yv_str_at(t_66749, (int64_t)t_66752, 22679, 49);
+uint8_t t_66754 = UINT8_C(47);
+bool t_66755 = (t_66753 == t_66754);
+t_66748 = t_66755;
 }
-if (t_66747)
+if (t_66748)
 {
-int64_t t_66755 = v_237921;
-int64_t t_66756 = INT64_C(2);
-int64_t t_66757 = yv_add_i64(t_66755, t_66756, 22679, 25);
-int64_t v_237956 = t_66757;
+int64_t t_66756 = v_237928;
+int64_t t_66757 = INT64_C(2);
+int64_t t_66758 = yv_add_i64(t_66756, t_66757, 22680, 25);
+int64_t v_237963 = t_66758;
 for (;;) {
-int64_t t_66758 = v_237956;
-yv_str t_66759 = v_237769;
-int64_t t_66760 = (t_66759).len;
-bool t_66761 = (t_66758 < t_66760);
-bool t_66762 = t_66761;
-if (t_66762) {
-yv_str t_66763 = v_237769;
-int64_t t_66764 = v_237956;
-uint8_t t_66765 = yv_str_at(t_66763, (int64_t)t_66764, 22680, 41);
-uint8_t t_66766 = UINT8_C(10);
-bool t_66767 = (t_66765 != t_66766);
-t_66762 = t_66767;
+int64_t t_66759 = v_237963;
+yv_str t_66760 = v_237776;
+int64_t t_66761 = (t_66760).len;
+bool t_66762 = (t_66759 < t_66761);
+bool t_66763 = t_66762;
+if (t_66763) {
+yv_str t_66764 = v_237776;
+int64_t t_66765 = v_237963;
+uint8_t t_66766 = yv_str_at(t_66764, (int64_t)t_66765, 22681, 41);
+uint8_t t_66767 = UINT8_C(10);
+bool t_66768 = (t_66766 != t_66767);
+t_66763 = t_66768;
 }
-if (!t_66762) break;
+if (!t_66763) break;
 {
-int64_t t_66768 = INT64_C(1);
-v_237956 = yv_add_i64(v_237956, t_66768, 22680, 67);
+int64_t t_66769 = INT64_C(1);
+v_237963 = yv_add_i64(v_237963, t_66769, 22681, 67);
 }
 }
-int64_t t_66769 = v_237956;
-int64_t t_66770 = v_237849;
-bool t_66771 = (t_66769 > t_66770);
-if (t_66771)
+int64_t t_66770 = v_237963;
+int64_t t_66771 = v_237856;
+bool t_66772 = (t_66770 > t_66771);
+if (t_66772)
 {
-yv_str t_66772 = (yv_str){"token inside line comment", 25};
-yv_string t_66773 = yv_string_from(t_66772, 22681, 69);
-sh_result_42 t_66774 = (sh_result_42){ .ok = false, .err = t_66773 };
-t_66773 = (yv_string){0};
-sh_result_42 return_66775 = t_66774;
-t_66774 = (sh_result_42){0};
-sh_result_drop_42(&(t_66774));
-yv_string_drop(&(t_66773));
-return return_66775;
-sh_result_drop_42(&(t_66774));
-yv_string_drop(&(t_66773));
+yv_str t_66773 = (yv_str){"token inside line comment", 25};
+yv_string t_66774 = yv_string_from(t_66773, 22682, 69);
+sh_result_42 t_66775 = (sh_result_42){ .ok = false, .err = t_66774 };
+t_66774 = (yv_string){0};
+sh_result_42 return_66776 = t_66775;
+t_66775 = (sh_result_42){0};
+sh_result_drop_42(&(t_66775));
+yv_string_drop(&(t_66774));
+return return_66776;
+sh_result_drop_42(&(t_66775));
+yv_string_drop(&(t_66774));
 }
-int64_t t_66776 = v_237956;
-yv_str t_66777 = v_237769;
-int64_t t_66778 = (t_66777).len;
-bool t_66779 = (t_66776 < t_66778);
-bool t_66780 = t_66779;
-if (t_66780) {
-yv_str t_66781 = v_237769;
-int64_t t_66782 = v_237956;
-int64_t t_66783 = INT64_C(1);
-int64_t t_66784 = yv_sub_i64(t_66782, t_66783, 22682, 49);
-uint8_t t_66785 = yv_str_at(t_66781, (int64_t)t_66784, 22682, 38);
-uint8_t t_66786 = UINT8_C(13);
-bool t_66787 = (t_66785 == t_66786);
-t_66780 = t_66787;
+int64_t t_66777 = v_237963;
+yv_str t_66778 = v_237776;
+int64_t t_66779 = (t_66778).len;
+bool t_66780 = (t_66777 < t_66779);
+bool t_66781 = t_66780;
+if (t_66781) {
+yv_str t_66782 = v_237776;
+int64_t t_66783 = v_237963;
+int64_t t_66784 = INT64_C(1);
+int64_t t_66785 = yv_sub_i64(t_66783, t_66784, 22683, 49);
+uint8_t t_66786 = yv_str_at(t_66782, (int64_t)t_66785, 22683, 38);
+uint8_t t_66787 = UINT8_C(13);
+bool t_66788 = (t_66786 == t_66787);
+t_66781 = t_66788;
 }
-if (t_66780)
+if (t_66781)
 {
-int64_t t_66788 = INT64_C(1);
-v_237956 = yv_sub_i64(v_237956, t_66788, 22682, 68);
+int64_t t_66789 = INT64_C(1);
+v_237963 = yv_sub_i64(v_237963, t_66789, 22683, 68);
 }
-int64_t t_66789 = v_237956;
-((*v_237780)).f_0 = t_66789;
-int64_t t_66790 = v_237921;
-int64_t t_66791 = v_237956;
-int64_t t_66792 = INT64_C(2);
-sh_type_100 t_66793 = (sh_type_100){.f_0 = t_66790, .f_1 = t_66791, .f_2 = t_66792};
-sh_result_42 t_66794 = (sh_result_42){ .ok = true, .val = t_66793 };
-sh_result_42 return_66795 = t_66794;
-t_66794 = (sh_result_42){0};
-sh_result_drop_42(&(t_66794));
-return return_66795;
-sh_result_drop_42(&(t_66794));
+int64_t t_66790 = v_237963;
+((*v_237787)).f_0 = t_66790;
+int64_t t_66791 = v_237928;
+int64_t t_66792 = v_237963;
+int64_t t_66793 = INT64_C(2);
+sh_type_100 t_66794 = (sh_type_100){.f_0 = t_66791, .f_1 = t_66792, .f_2 = t_66793};
+sh_result_42 t_66795 = (sh_result_42){ .ok = true, .val = t_66794 };
+sh_result_42 return_66796 = t_66795;
+t_66795 = (sh_result_42){0};
+sh_result_drop_42(&(t_66795));
+return return_66796;
+sh_result_drop_42(&(t_66795));
 }
-yv_str t_66796 = v_237769;
-int64_t t_66797 = v_237921;
-uint8_t t_66798 = yv_str_at(t_66796, (int64_t)t_66797, 22686, 12);
-uint8_t t_66799 = UINT8_C(10);
-bool t_66800 = (t_66798 == t_66799);
-if (t_66800)
+yv_str t_66797 = v_237776;
+int64_t t_66798 = v_237928;
+uint8_t t_66799 = yv_str_at(t_66797, (int64_t)t_66798, 22687, 12);
+uint8_t t_66800 = UINT8_C(10);
+bool t_66801 = (t_66799 == t_66800);
+if (t_66801)
 {
-int64_t t_66801 = INT64_C(1);
-((*v_237780)).f_0 = yv_add_i64(((*v_237780)).f_0, t_66801, 22687, 24);
+int64_t t_66802 = INT64_C(1);
+((*v_237787)).f_0 = yv_add_i64(((*v_237787)).f_0, t_66802, 22688, 24);
 }
 else
 {
-yv_str t_66802 = v_237769;
-int64_t t_66803 = v_237921;
-uint8_t t_66804 = yv_str_at(t_66802, (int64_t)t_66803, 22688, 19);
-uint8_t t_66805 = UINT8_C(13);
-bool t_66806 = (t_66804 == t_66805);
-bool t_66807 = t_66806;
-if (t_66807) {
-int64_t t_66808 = v_237921;
-int64_t t_66809 = INT64_C(1);
-int64_t t_66810 = yv_add_i64(t_66808, t_66809, 22688, 42);
-int64_t t_66811 = v_237849;
-bool t_66812 = (t_66810 < t_66811);
-t_66807 = t_66812;
+yv_str t_66803 = v_237776;
+int64_t t_66804 = v_237928;
+uint8_t t_66805 = yv_str_at(t_66803, (int64_t)t_66804, 22689, 19);
+uint8_t t_66806 = UINT8_C(13);
+bool t_66807 = (t_66805 == t_66806);
+bool t_66808 = t_66807;
+if (t_66808) {
+int64_t t_66809 = v_237928;
+int64_t t_66810 = INT64_C(1);
+int64_t t_66811 = yv_add_i64(t_66809, t_66810, 22689, 42);
+int64_t t_66812 = v_237856;
+bool t_66813 = (t_66811 < t_66812);
+t_66808 = t_66813;
 }
-bool t_66813 = t_66807;
-if (t_66813) {
-yv_str t_66814 = v_237769;
-int64_t t_66815 = v_237921;
-int64_t t_66816 = INT64_C(1);
-int64_t t_66817 = yv_add_i64(t_66815, t_66816, 22688, 66);
-uint8_t t_66818 = yv_str_at(t_66814, (int64_t)t_66817, 22688, 57);
-uint8_t t_66819 = UINT8_C(10);
-bool t_66820 = (t_66818 == t_66819);
-t_66813 = t_66820;
+bool t_66814 = t_66808;
+if (t_66814) {
+yv_str t_66815 = v_237776;
+int64_t t_66816 = v_237928;
+int64_t t_66817 = INT64_C(1);
+int64_t t_66818 = yv_add_i64(t_66816, t_66817, 22689, 66);
+uint8_t t_66819 = yv_str_at(t_66815, (int64_t)t_66818, 22689, 57);
+uint8_t t_66820 = UINT8_C(10);
+bool t_66821 = (t_66819 == t_66820);
+t_66814 = t_66821;
 }
-if (t_66813)
+if (t_66814)
 {
-int64_t t_66821 = INT64_C(2);
-((*v_237780)).f_0 = yv_add_i64(((*v_237780)).f_0, t_66821, 22689, 24);
+int64_t t_66822 = INT64_C(2);
+((*v_237787)).f_0 = yv_add_i64(((*v_237787)).f_0, t_66822, 22690, 24);
 }
 else
 {
-int64_t t_66823 = v_237921;
-yv_string t_66824 = (yv_string){0};
-yv_out o_66822 = {0, &t_66824, 22691, 24};
-yv_out_bytes(&o_66822, "unsupported whitespace or unaccounted bytes at byte ", 52);
-yv_out_i64(&o_66822, t_66823);
-sh_result_42 t_66825 = (sh_result_42){ .ok = false, .err = t_66824 };
-t_66824 = (yv_string){0};
-sh_result_42 return_66826 = t_66825;
-t_66825 = (sh_result_42){0};
-sh_result_drop_42(&(t_66825));
-yv_string_drop(&(t_66824));
-return return_66826;
-sh_result_drop_42(&(t_66825));
-yv_string_drop(&(t_66824));
+int64_t t_66824 = v_237928;
+yv_string t_66825 = (yv_string){0};
+yv_out o_66823 = {0, &t_66825, 22692, 24};
+yv_out_bytes(&o_66823, "unsupported whitespace or unaccounted bytes at byte ", 52);
+yv_out_i64(&o_66823, t_66824);
+sh_result_42 t_66826 = (sh_result_42){ .ok = false, .err = t_66825 };
+t_66825 = (yv_string){0};
+sh_result_42 return_66827 = t_66826;
+t_66826 = (sh_result_42){0};
+sh_result_drop_42(&(t_66826));
+yv_string_drop(&(t_66825));
+return return_66827;
+sh_result_drop_42(&(t_66826));
+yv_string_drop(&(t_66825));
 }
 }
-int64_t t_66827 = v_237921;
-sh_type_101 t_66828 = (*v_237780);
-int64_t t_66829 = (t_66828).f_0;
-int64_t t_66830 = INT64_C(3);
-sh_type_100 t_66831 = (sh_type_100){.f_0 = t_66827, .f_1 = t_66829, .f_2 = t_66830};
-sh_result_42 t_66832 = (sh_result_42){ .ok = true, .val = t_66831 };
-sh_result_42 return_66833 = t_66832;
-t_66832 = (sh_result_42){0};
-sh_result_drop_42(&(t_66832));
-return return_66833;
-sh_result_drop_42(&(t_66832));
+int64_t t_66828 = v_237928;
+sh_type_101 t_66829 = (*v_237787);
+int64_t t_66830 = (t_66829).f_0;
+int64_t t_66831 = INT64_C(3);
+sh_type_100 t_66832 = (sh_type_100){.f_0 = t_66828, .f_1 = t_66830, .f_2 = t_66831};
+sh_result_42 t_66833 = (sh_result_42){ .ok = true, .val = t_66832 };
+sh_result_42 return_66834 = t_66833;
+t_66833 = (sh_result_42){0};
+sh_result_drop_42(&(t_66833));
+return return_66834;
+sh_result_drop_42(&(t_66833));
 }
-int64_t t_66834 = v_237822;
-sh_ref_19 t_66835 = (const sh_type_10 *)yv_vec_at(&(v_237773), (int64_t)sizeof(sh_type_10), t_66834, 22696, 16);
-sh_type_9 t_66836 = ((*(t_66835))).f_0;
-sh_type_9 v_238137 = t_66836;
-sh_type_9 t_66837 = v_238137;
-sh_type_9 t_66838 = 6;
-bool t_66839 = (t_66837 == t_66838);
-if (t_66839)
+int64_t t_66835 = v_237829;
+sh_ref_19 t_66836 = (const sh_type_10 *)yv_vec_at(&(v_237780), (int64_t)sizeof(sh_type_10), t_66835, 22697, 16);
+sh_type_9 t_66837 = ((*(t_66836))).f_0;
+sh_type_9 v_238144 = t_66837;
+sh_type_9 t_66838 = v_238144;
+sh_type_9 t_66839 = 6;
+bool t_66840 = (t_66838 == t_66839);
+if (t_66840)
 {
-int64_t t_66840 = v_237849;
-yv_str t_66841 = v_237769;
-int64_t t_66842 = (t_66841).len;
-bool t_66843 = (t_66840 != t_66842);
-bool t_66844 = t_66843;
-if (!t_66844) {
-int64_t t_66845 = v_237822;
-sh_ref_19 t_66846 = (const sh_type_10 *)yv_vec_at(&(v_237773), (int64_t)sizeof(sh_type_10), t_66845, 22698, 37);
-int64_t t_66847 = ((*(t_66846))).f_3;
-int64_t t_66848 = v_237849;
-bool t_66849 = (t_66847 != t_66848);
-t_66844 = t_66849;
+int64_t t_66841 = v_237856;
+yv_str t_66842 = v_237776;
+int64_t t_66843 = (t_66842).len;
+bool t_66844 = (t_66841 != t_66843);
+bool t_66845 = t_66844;
+if (!t_66845) {
+int64_t t_66846 = v_237829;
+sh_ref_19 t_66847 = (const sh_type_10 *)yv_vec_at(&(v_237780), (int64_t)sizeof(sh_type_10), t_66846, 22699, 37);
+int64_t t_66848 = ((*(t_66847))).f_3;
+int64_t t_66849 = v_237856;
+bool t_66850 = (t_66848 != t_66849);
+t_66845 = t_66850;
 }
-bool t_66850 = t_66844;
-if (!t_66850) {
-int64_t t_66851 = v_237822;
-int64_t t_66852 = INT64_C(1);
-int64_t t_66853 = yv_add_i64(t_66851, t_66852, 22698, 65);
-int64_t t_66854 = (v_237773).len;
-bool t_66855 = (t_66853 != t_66854);
-t_66850 = t_66855;
+bool t_66851 = t_66845;
+if (!t_66851) {
+int64_t t_66852 = v_237829;
+int64_t t_66853 = INT64_C(1);
+int64_t t_66854 = yv_add_i64(t_66852, t_66853, 22699, 65);
+int64_t t_66855 = (v_237780).len;
+bool t_66856 = (t_66854 != t_66855);
+t_66851 = t_66856;
 }
-if (t_66850)
+if (t_66851)
 {
-yv_str t_66856 = (yv_str){"expected exactly one complete source file", 41};
-yv_string t_66857 = yv_string_from(t_66856, 22699, 68);
-sh_result_42 t_66858 = (sh_result_42){ .ok = false, .err = t_66857 };
-t_66857 = (yv_string){0};
-sh_result_42 return_66859 = t_66858;
-t_66858 = (sh_result_42){0};
-sh_result_drop_42(&(t_66858));
-yv_string_drop(&(t_66857));
-return return_66859;
-sh_result_drop_42(&(t_66858));
-yv_string_drop(&(t_66857));
+yv_str t_66857 = (yv_str){"expected exactly one complete source file", 41};
+yv_string t_66858 = yv_string_from(t_66857, 22700, 68);
+sh_result_42 t_66859 = (sh_result_42){ .ok = false, .err = t_66858 };
+t_66858 = (yv_string){0};
+sh_result_42 return_66860 = t_66859;
+t_66859 = (sh_result_42){0};
+sh_result_drop_42(&(t_66859));
+yv_string_drop(&(t_66858));
+return return_66860;
+sh_result_drop_42(&(t_66859));
+yv_string_drop(&(t_66858));
 }
-int64_t t_66860 = v_237921;
-int64_t t_66861 = v_237921;
-int64_t t_66862 = INT64_C(1);
-int64_t t_66863 = yv_neg_i64(t_66862, 22701, 50);
-sh_type_100 t_66864 = (sh_type_100){.f_0 = t_66860, .f_1 = t_66861, .f_2 = t_66863};
-sh_result_42 t_66865 = (sh_result_42){ .ok = true, .val = t_66864 };
-sh_result_42 return_66866 = t_66865;
-t_66865 = (sh_result_42){0};
-sh_result_drop_42(&(t_66865));
-return return_66866;
-sh_result_drop_42(&(t_66865));
+int64_t t_66861 = v_237928;
+int64_t t_66862 = v_237928;
+int64_t t_66863 = INT64_C(1);
+int64_t t_66864 = yv_neg_i64(t_66863, 22702, 50);
+sh_type_100 t_66865 = (sh_type_100){.f_0 = t_66861, .f_1 = t_66862, .f_2 = t_66864};
+sh_result_42 t_66866 = (sh_result_42){ .ok = true, .val = t_66865 };
+sh_result_42 return_66867 = t_66866;
+t_66866 = (sh_result_42){0};
+sh_result_drop_42(&(t_66866));
+return return_66867;
+sh_result_drop_42(&(t_66866));
 }
-int64_t t_66867 = INT64_C(1);
-((*v_237780)).f_1 = yv_add_i64(((*v_237780)).f_1, t_66867, 22703, 18);
-int64_t t_66868 = INT64_C(0);
-int64_t v_238221 = t_66868;
-sh_type_9 t_66869 = v_238137;
-sh_type_9 t_66870 = 8;
-bool t_66871 = (t_66869 == t_66870);
-if (t_66871)
+int64_t t_66868 = INT64_C(1);
+((*v_237787)).f_1 = yv_add_i64(((*v_237787)).f_1, t_66868, 22704, 18);
+int64_t t_66869 = INT64_C(0);
+int64_t v_238228 = t_66869;
+sh_type_9 t_66870 = v_238144;
+sh_type_9 t_66871 = 8;
+bool t_66872 = (t_66870 == t_66871);
+if (t_66872)
 {
-int64_t t_66872 = INT64_C(1);
-int64_t v_238232 = t_66872;
+int64_t t_66873 = INT64_C(1);
+int64_t v_238239 = t_66873;
 for (;;) {
-sh_type_101 t_66873 = (*v_237780);
-int64_t t_66874 = (t_66873).f_1;
-int64_t t_66875 = (v_237773).len;
-bool t_66876 = (t_66874 < t_66875);
-bool t_66877 = t_66876;
-if (t_66877) {
-int64_t t_66878 = v_238232;
-int64_t t_66879 = INT64_C(0);
-bool t_66880 = (t_66878 > t_66879);
-t_66877 = t_66880;
+sh_type_101 t_66874 = (*v_237787);
+int64_t t_66875 = (t_66874).f_1;
+int64_t t_66876 = (v_237780).len;
+bool t_66877 = (t_66875 < t_66876);
+bool t_66878 = t_66877;
+if (t_66878) {
+int64_t t_66879 = v_238239;
+int64_t t_66880 = INT64_C(0);
+bool t_66881 = (t_66879 > t_66880);
+t_66878 = t_66881;
 }
-if (!t_66877) break;
+if (!t_66878) break;
 {
-sh_type_101 t_66881 = (*v_237780);
-int64_t t_66882 = (t_66881).f_1;
-sh_ref_19 t_66883 = (const sh_type_10 *)yv_vec_at(&(v_237773), (int64_t)sizeof(sh_type_10), t_66882, 22711, 25);
-sh_type_9 t_66884 = ((*(t_66883))).f_0;
-sh_type_9 v_238252 = t_66884;
-sh_type_9 t_66885 = v_238252;
-sh_type_9 t_66886 = 13;
-bool t_66887 = (t_66885 == t_66886);
-bool t_66888 = t_66887;
-if (!t_66888) {
-sh_type_9 t_66889 = v_238252;
-sh_type_9 t_66890 = 6;
-bool t_66891 = (t_66889 == t_66890);
-t_66888 = t_66891;
+sh_type_101 t_66882 = (*v_237787);
+int64_t t_66883 = (t_66882).f_1;
+sh_ref_19 t_66884 = (const sh_type_10 *)yv_vec_at(&(v_237780), (int64_t)sizeof(sh_type_10), t_66883, 22712, 25);
+sh_type_9 t_66885 = ((*(t_66884))).f_0;
+sh_type_9 v_238259 = t_66885;
+sh_type_9 t_66886 = v_238259;
+sh_type_9 t_66887 = 13;
+bool t_66888 = (t_66886 == t_66887);
+bool t_66889 = t_66888;
+if (!t_66889) {
+sh_type_9 t_66890 = v_238259;
+sh_type_9 t_66891 = 6;
+bool t_66892 = (t_66890 == t_66891);
+t_66889 = t_66892;
 }
-if (t_66888)
+if (t_66889)
 {
-yv_str t_66892 = (yv_str){"invalid string interpolation", 28};
-yv_string t_66893 = yv_string_from(t_66892, 22713, 59);
-sh_result_42 t_66894 = (sh_result_42){ .ok = false, .err = t_66893 };
-t_66893 = (yv_string){0};
-sh_result_42 return_66895 = t_66894;
-t_66894 = (sh_result_42){0};
-sh_result_drop_42(&(t_66894));
-yv_string_drop(&(t_66893));
-return return_66895;
-sh_result_drop_42(&(t_66894));
-yv_string_drop(&(t_66893));
+yv_str t_66893 = (yv_str){"invalid string interpolation", 28};
+yv_string t_66894 = yv_string_from(t_66893, 22714, 59);
+sh_result_42 t_66895 = (sh_result_42){ .ok = false, .err = t_66894 };
+t_66894 = (yv_string){0};
+sh_result_42 return_66896 = t_66895;
+t_66895 = (sh_result_42){0};
+sh_result_drop_42(&(t_66895));
+yv_string_drop(&(t_66894));
+return return_66896;
+sh_result_drop_42(&(t_66895));
+yv_string_drop(&(t_66894));
 }
-sh_type_9 t_66896 = v_238252;
-sh_type_9 t_66897 = 8;
-bool t_66898 = (t_66896 == t_66897);
-if (t_66898)
+sh_type_9 t_66897 = v_238259;
+sh_type_9 t_66898 = 8;
+bool t_66899 = (t_66897 == t_66898);
+if (t_66899)
 {
-int64_t t_66899 = INT64_C(1);
-v_238232 = yv_add_i64(v_238232, t_66899, 22715, 46);
+int64_t t_66900 = INT64_C(1);
+v_238239 = yv_add_i64(v_238239, t_66900, 22716, 46);
 }
-sh_type_9 t_66900 = v_238252;
-sh_type_9 t_66901 = 9;
-bool t_66902 = (t_66900 == t_66901);
-if (t_66902)
+sh_type_9 t_66901 = v_238259;
+sh_type_9 t_66902 = 9;
+bool t_66903 = (t_66901 == t_66902);
+if (t_66903)
 {
-int64_t t_66903 = INT64_C(1);
-v_238232 = yv_sub_i64(v_238232, t_66903, 22716, 44);
-}
 int64_t t_66904 = INT64_C(1);
-((*v_237780)).f_1 = yv_add_i64(((*v_237780)).f_1, t_66904, 22717, 26);
+v_238239 = yv_sub_i64(v_238239, t_66904, 22717, 44);
+}
+int64_t t_66905 = INT64_C(1);
+((*v_237787)).f_1 = yv_add_i64(((*v_237787)).f_1, t_66905, 22718, 26);
 }
 }
-int64_t t_66905 = v_238232;
-int64_t t_66906 = INT64_C(0);
-bool t_66907 = (t_66905 != t_66906);
-if (t_66907)
+int64_t t_66906 = v_238239;
+int64_t t_66907 = INT64_C(0);
+bool t_66908 = (t_66906 != t_66907);
+if (t_66908)
 {
-yv_str t_66908 = (yv_str){"missing closing quote", 21};
-yv_string t_66909 = yv_string_from(t_66908, 22719, 60);
-sh_result_42 t_66910 = (sh_result_42){ .ok = false, .err = t_66909 };
-t_66909 = (yv_string){0};
-sh_result_42 return_66911 = t_66910;
-t_66910 = (sh_result_42){0};
-sh_result_drop_42(&(t_66910));
-yv_string_drop(&(t_66909));
-return return_66911;
-sh_result_drop_42(&(t_66910));
-yv_string_drop(&(t_66909));
+yv_str t_66909 = (yv_str){"missing closing quote", 21};
+yv_string t_66910 = yv_string_from(t_66909, 22720, 60);
+sh_result_42 t_66911 = (sh_result_42){ .ok = false, .err = t_66910 };
+t_66910 = (yv_string){0};
+sh_result_42 return_66912 = t_66911;
+t_66911 = (sh_result_42){0};
+sh_result_drop_42(&(t_66911));
+yv_string_drop(&(t_66910));
+return return_66912;
+sh_result_drop_42(&(t_66911));
+yv_string_drop(&(t_66910));
 }
-int64_t t_66912 = INT64_C(1);
-v_238221 = t_66912;
+int64_t t_66913 = INT64_C(1);
+v_238228 = t_66913;
 }
 else
 {
-sh_type_9 t_66913 = v_238137;
-sh_type_9 t_66914 = 3;
-bool t_66915 = (t_66913 == t_66914);
-bool t_66916 = t_66915;
-if (!t_66916) {
-sh_type_9 t_66917 = v_238137;
-sh_type_9 t_66918 = 7;
-bool t_66919 = (t_66917 == t_66918);
-t_66916 = t_66919;
+sh_type_9 t_66914 = v_238144;
+sh_type_9 t_66915 = 3;
+bool t_66916 = (t_66914 == t_66915);
+bool t_66917 = t_66916;
+if (!t_66917) {
+sh_type_9 t_66918 = v_238144;
+sh_type_9 t_66919 = 7;
+bool t_66920 = (t_66918 == t_66919);
+t_66917 = t_66920;
 }
-if (t_66916)
+if (t_66917)
 {
-int64_t t_66920 = INT64_C(1);
-v_238221 = t_66920;
+int64_t t_66921 = INT64_C(1);
+v_238228 = t_66921;
 }
 else
 {
-sh_type_9 t_66921 = v_238137;
-sh_type_9 t_66922 = 0;
-bool t_66923 = (t_66921 != t_66922);
-bool t_66924 = t_66923;
-if (t_66924) {
-sh_type_9 t_66925 = v_238137;
-sh_type_9 t_66926 = 1;
-bool t_66927 = (t_66925 != t_66926);
-t_66924 = t_66927;
+sh_type_9 t_66922 = v_238144;
+sh_type_9 t_66923 = 0;
+bool t_66924 = (t_66922 != t_66923);
+bool t_66925 = t_66924;
+if (t_66925) {
+sh_type_9 t_66926 = v_238144;
+sh_type_9 t_66927 = 1;
+bool t_66928 = (t_66926 != t_66927);
+t_66925 = t_66928;
 }
-bool t_66928 = t_66924;
-if (t_66928) {
-sh_type_9 t_66929 = v_238137;
-sh_type_9 t_66930 = 2;
-bool t_66931 = (t_66929 != t_66930);
-t_66928 = t_66931;
+bool t_66929 = t_66925;
+if (t_66929) {
+sh_type_9 t_66930 = v_238144;
+sh_type_9 t_66931 = 2;
+bool t_66932 = (t_66930 != t_66931);
+t_66929 = t_66932;
 }
-bool t_66932 = t_66928;
-if (t_66932) {
-sh_type_9 t_66933 = v_238137;
-sh_type_9 t_66934 = 4;
-bool t_66935 = (t_66933 != t_66934);
-t_66932 = t_66935;
+bool t_66933 = t_66929;
+if (t_66933) {
+sh_type_9 t_66934 = v_238144;
+sh_type_9 t_66935 = 4;
+bool t_66936 = (t_66934 != t_66935);
+t_66933 = t_66936;
 }
-if (t_66932)
+if (t_66933)
 {
-yv_str t_66936 = (yv_str){"unsupported token outside a literal", 35};
-yv_string t_66937 = yv_string_from(t_66936, 22724, 58);
-sh_result_42 t_66938 = (sh_result_42){ .ok = false, .err = t_66937 };
-t_66937 = (yv_string){0};
-sh_result_42 return_66939 = t_66938;
-t_66938 = (sh_result_42){0};
-sh_result_drop_42(&(t_66938));
-yv_string_drop(&(t_66937));
-return return_66939;
-sh_result_drop_42(&(t_66938));
-yv_string_drop(&(t_66937));
+yv_str t_66937 = (yv_str){"unsupported token outside a literal", 35};
+yv_string t_66938 = yv_string_from(t_66937, 22725, 58);
+sh_result_42 t_66939 = (sh_result_42){ .ok = false, .err = t_66938 };
+t_66938 = (yv_string){0};
+sh_result_42 return_66940 = t_66939;
+t_66939 = (sh_result_42){0};
+sh_result_drop_42(&(t_66939));
+yv_string_drop(&(t_66938));
+return return_66940;
+sh_result_drop_42(&(t_66939));
+yv_string_drop(&(t_66938));
 }
 }
 }
-sh_type_101 t_66940 = (*v_237780);
-int64_t t_66941 = (t_66940).f_1;
-int64_t t_66942 = INT64_C(1);
-int64_t t_66943 = yv_sub_i64(t_66941, t_66942, 22726, 35);
-sh_ref_19 t_66944 = (const sh_type_10 *)yv_vec_at(&(v_237773), (int64_t)sizeof(sh_type_10), t_66943, 22726, 15);
-int64_t t_66945 = ((*(t_66944))).f_3;
-int64_t v_238389 = t_66945;
-int64_t t_66946 = v_238389;
-int64_t t_66947 = v_237921;
-bool t_66948 = (t_66946 <= t_66947);
-bool t_66949 = t_66948;
-if (!t_66949) {
-int64_t t_66950 = v_238389;
-yv_str t_66951 = v_237769;
-int64_t t_66952 = (t_66951).len;
-bool t_66953 = (t_66950 > t_66952);
-t_66949 = t_66953;
+sh_type_101 t_66941 = (*v_237787);
+int64_t t_66942 = (t_66941).f_1;
+int64_t t_66943 = INT64_C(1);
+int64_t t_66944 = yv_sub_i64(t_66942, t_66943, 22727, 35);
+sh_ref_19 t_66945 = (const sh_type_10 *)yv_vec_at(&(v_237780), (int64_t)sizeof(sh_type_10), t_66944, 22727, 15);
+int64_t t_66946 = ((*(t_66945))).f_3;
+int64_t v_238396 = t_66946;
+int64_t t_66947 = v_238396;
+int64_t t_66948 = v_237928;
+bool t_66949 = (t_66947 <= t_66948);
+bool t_66950 = t_66949;
+if (!t_66950) {
+int64_t t_66951 = v_238396;
+yv_str t_66952 = v_237776;
+int64_t t_66953 = (t_66952).len;
+bool t_66954 = (t_66951 > t_66953);
+t_66950 = t_66954;
 }
-bool t_66954 = t_66949;
-if (!t_66954) {
-int64_t t_66955 = v_238389;
-yv_str t_66956 = v_237769;
-int64_t t_66957 = (t_66956).len;
-bool t_66958 = (t_66955 < t_66957);
-bool t_66959 = t_66958;
-if (t_66959) {
-yv_str t_66960 = v_237769;
-int64_t t_66961 = v_238389;
-uint8_t t_66962 = yv_str_at(t_66960, (int64_t)t_66961, 22728, 32);
-uint8_t t_66963 = UINT8_C(128);
-bool t_66964 = (t_66962 >= t_66963);
-t_66959 = t_66964;
+bool t_66955 = t_66950;
+if (!t_66955) {
+int64_t t_66956 = v_238396;
+yv_str t_66957 = v_237776;
+int64_t t_66958 = (t_66957).len;
+bool t_66959 = (t_66956 < t_66958);
+bool t_66960 = t_66959;
+if (t_66960) {
+yv_str t_66961 = v_237776;
+int64_t t_66962 = v_238396;
+uint8_t t_66963 = yv_str_at(t_66961, (int64_t)t_66962, 22729, 32);
+uint8_t t_66964 = UINT8_C(128);
+bool t_66965 = (t_66963 >= t_66964);
+t_66960 = t_66965;
 }
-bool t_66965 = t_66959;
-if (t_66965) {
-yv_str t_66966 = v_237769;
-int64_t t_66967 = v_238389;
-uint8_t t_66968 = yv_str_at(t_66966, (int64_t)t_66967, 22728, 54);
-uint8_t t_66969 = UINT8_C(192);
-bool t_66970 = (t_66968 < t_66969);
-t_66965 = t_66970;
+bool t_66966 = t_66960;
+if (t_66966) {
+yv_str t_66967 = v_237776;
+int64_t t_66968 = v_238396;
+uint8_t t_66969 = yv_str_at(t_66967, (int64_t)t_66968, 22729, 54);
+uint8_t t_66970 = UINT8_C(192);
+bool t_66971 = (t_66969 < t_66970);
+t_66966 = t_66971;
 }
-t_66954 = t_66965;
+t_66955 = t_66966;
 }
-if (t_66954)
+if (t_66955)
 {
-yv_str t_66971 = (yv_str){"invalid token boundary", 22};
-yv_string t_66972 = yv_string_from(t_66971, 22729, 45);
-sh_result_42 t_66973 = (sh_result_42){ .ok = false, .err = t_66972 };
-t_66972 = (yv_string){0};
-sh_result_42 return_66974 = t_66973;
-t_66973 = (sh_result_42){0};
-sh_result_drop_42(&(t_66973));
-yv_string_drop(&(t_66972));
-return return_66974;
-sh_result_drop_42(&(t_66973));
-yv_string_drop(&(t_66972));
+yv_str t_66972 = (yv_str){"invalid token boundary", 22};
+yv_string t_66973 = yv_string_from(t_66972, 22730, 45);
+sh_result_42 t_66974 = (sh_result_42){ .ok = false, .err = t_66973 };
+t_66973 = (yv_string){0};
+sh_result_42 return_66975 = t_66974;
+t_66974 = (sh_result_42){0};
+sh_result_drop_42(&(t_66974));
+yv_string_drop(&(t_66973));
+return return_66975;
+sh_result_drop_42(&(t_66974));
+yv_string_drop(&(t_66973));
 }
-int64_t t_66975 = v_238389;
-((*v_237780)).f_0 = t_66975;
-int64_t t_66976 = v_237921;
-int64_t t_66977 = v_238389;
-int64_t t_66978 = v_238221;
-sh_type_100 t_66979 = (sh_type_100){.f_0 = t_66976, .f_1 = t_66977, .f_2 = t_66978};
-sh_result_42 t_66980 = (sh_result_42){ .ok = true, .val = t_66979 };
-sh_result_42 return_66981 = t_66980;
-t_66980 = (sh_result_42){0};
-sh_result_drop_42(&(t_66980));
-return return_66981;
-sh_result_drop_42(&(t_66980));
+int64_t t_66976 = v_238396;
+((*v_237787)).f_0 = t_66976;
+int64_t t_66977 = v_237928;
+int64_t t_66978 = v_238396;
+int64_t t_66979 = v_238228;
+sh_type_100 t_66980 = (sh_type_100){.f_0 = t_66977, .f_1 = t_66978, .f_2 = t_66979};
+sh_result_42 t_66981 = (sh_result_42){ .ok = true, .val = t_66980 };
+sh_result_42 return_66982 = t_66981;
+t_66981 = (sh_result_42){0};
+sh_result_drop_42(&(t_66981));
+return return_66982;
+sh_result_drop_42(&(t_66981));
 }
 }
-static sh_result_43 sh_fn_903(yv_str v_238482, yv_vec v_238486)
+static sh_result_43 sh_fn_903(yv_str v_238489, yv_vec v_238493)
 {
 {
-yv_vec t_66982 = yv_vec_with_cap((int64_t)sizeof(sh_type_100), 0, 22736, 31);
-yv_vec v_238502 = t_66982;
-t_66982 = (yv_vec){0};
-yv_vec_free(&(t_66982));
-int64_t t_66983 = INT64_C(0);
+yv_vec t_66983 = yv_vec_with_cap((int64_t)sizeof(sh_type_100), 0, 22737, 31);
+yv_vec v_238509 = t_66983;
+t_66983 = (yv_vec){0};
+yv_vec_free(&(t_66983));
 int64_t t_66984 = INT64_C(0);
-sh_type_101 t_66985 = (sh_type_101){.f_0 = t_66983, .f_1 = t_66984};
-sh_type_101 v_238513 = t_66985;
+int64_t t_66985 = INT64_C(0);
+sh_type_101 t_66986 = (sh_type_101){.f_0 = t_66984, .f_1 = t_66985};
+sh_type_101 v_238520 = t_66986;
 for (;;) {
-bool t_66986 = true;
-if (!t_66986) break;
+bool t_66987 = true;
+if (!t_66987) break;
 {
-yv_str t_66987 = v_238482;
-sh_result_42 t_66988 = sh_fn_902(t_66987, v_238486, &(v_238513));
-if (!(t_66988).ok) {
-sh_result_43 return_66989 = (sh_result_43){ .ok = false, .err = (t_66988).err };
-t_66988 = (sh_result_42){0};
-sh_result_drop_42(&(t_66988));
-yv_vec_free(&(v_238502));
-return return_66989;
+yv_str t_66988 = v_238489;
+sh_result_42 t_66989 = sh_fn_902(t_66988, v_238493, &(v_238520));
+if (!(t_66989).ok) {
+sh_result_43 return_66990 = (sh_result_43){ .ok = false, .err = (t_66989).err };
+t_66989 = (sh_result_42){0};
+sh_result_drop_42(&(t_66989));
+yv_vec_free(&(v_238509));
+return return_66990;
 }
-sh_type_100 t_66990 = (t_66988).val;
-t_66988 = (sh_result_42){0};
-sh_type_100 v_238523 = t_66990;
-sh_result_drop_42(&(t_66988));
-sh_type_100 t_66991 = v_238523;
-int64_t t_66992 = (t_66991).f_2;
-int64_t t_66993 = INT64_C(1);
-int64_t t_66994 = yv_neg_i64(t_66993, 22740, 24);
-bool t_66995 = (t_66992 == t_66994);
-if (t_66995)
+sh_type_100 t_66991 = (t_66989).val;
+t_66989 = (sh_result_42){0};
+sh_type_100 v_238530 = t_66991;
+sh_result_drop_42(&(t_66989));
+sh_type_100 t_66992 = v_238530;
+int64_t t_66993 = (t_66992).f_2;
+int64_t t_66994 = INT64_C(1);
+int64_t t_66995 = yv_neg_i64(t_66994, 22741, 24);
+bool t_66996 = (t_66993 == t_66995);
+if (t_66996)
 {
 break;
 }
-int64_t t_66996 = (v_238502).len;
-int64_t t_66997 = INT64_C(786432);
-bool t_66998 = (t_66996 >= t_66997);
-if (t_66998)
+int64_t t_66997 = (v_238509).len;
+int64_t t_66998 = INT64_C(786432);
+bool t_66999 = (t_66997 >= t_66998);
+if (t_66999)
 {
-yv_str t_66999 = (yv_str){"formatter layout atom limit (786432) exceeded", 45};
-yv_string t_67000 = yv_string_from(t_66999, 22741, 95);
-sh_result_43 t_67001 = (sh_result_43){ .ok = false, .err = t_67000 };
-t_67000 = (yv_string){0};
-sh_result_43 return_67002 = t_67001;
-t_67001 = (sh_result_43){0};
-sh_result_drop_43(&(t_67001));
-yv_string_drop(&(t_67000));
-yv_vec_free(&(v_238502));
-return return_67002;
-sh_result_drop_43(&(t_67001));
-yv_string_drop(&(t_67000));
+yv_str t_67000 = (yv_str){"formatter layout atom limit (786432) exceeded", 45};
+yv_string t_67001 = yv_string_from(t_67000, 22742, 95);
+sh_result_43 t_67002 = (sh_result_43){ .ok = false, .err = t_67001 };
+t_67001 = (yv_string){0};
+sh_result_43 return_67003 = t_67002;
+t_67002 = (sh_result_43){0};
+sh_result_drop_43(&(t_67002));
+yv_string_drop(&(t_67001));
+yv_vec_free(&(v_238509));
+return return_67003;
+sh_result_drop_43(&(t_67002));
+yv_string_drop(&(t_67001));
 }
-sh_type_100 t_67003 = v_238523;
-*(sh_type_100 *)yv_vec_push_slot(&(v_238502), (int64_t)sizeof(sh_type_100), 22742, 15) = t_67003;
-}
-}
-yv_vec t_67004 = v_238502;
-v_238502 = (yv_vec){0};
-sh_result_43 t_67005 = (sh_result_43){ .ok = true, .val = t_67004 };
-t_67004 = (yv_vec){0};
-sh_result_43 return_67006 = t_67005;
-t_67005 = (sh_result_43){0};
-sh_result_drop_43(&(t_67005));
-yv_vec_free(&(t_67004));
-yv_vec_free(&(v_238502));
-return return_67006;
-sh_result_drop_43(&(t_67005));
-yv_vec_free(&(t_67004));
-yv_vec_free(&(v_238502));
+sh_type_100 t_67004 = v_238530;
+*(sh_type_100 *)yv_vec_push_slot(&(v_238509), (int64_t)sizeof(sh_type_100), 22743, 15) = t_67004;
 }
 }
-static bool sh_fn_904(yv_vec v_238587, int64_t v_238594)
-{
-{
-int64_t t_67007 = v_238594;
-int64_t t_67008 = INT64_C(0);
-bool t_67009 = (t_67007 == t_67008);
-bool t_67010 = t_67009;
-if (!t_67010) {
-int64_t t_67011 = v_238594;
-sh_ref_19 t_67012 = (const sh_type_10 *)yv_vec_at(&(v_238587), (int64_t)sizeof(sh_type_10), t_67011, 22750, 18);
-sh_type_9 t_67013 = ((*(t_67012))).f_0;
-sh_type_9 t_67014 = 4;
-bool t_67015 = (t_67013 != t_67014);
-t_67010 = t_67015;
-}
-bool t_67016 = t_67010;
-if (!t_67016) {
-int64_t t_67017 = v_238594;
-sh_ref_19 t_67018 = (const sh_type_10 *)yv_vec_at(&(v_238587), (int64_t)sizeof(sh_type_10), t_67017, 22750, 47);
-yv_str t_67019 = (yv_str){"{", 1};
-bool t_67020 = (yv_str_cmp(yv_string_view(&(((*(t_67018))).f_1)), t_67019) != 0);
-t_67016 = t_67020;
-}
-if (t_67016)
-{
-bool t_67021 = false;
-bool return_67022 = t_67021;
-return return_67022;
-}
-int64_t t_67023 = v_238594;
-int64_t t_67024 = INT64_C(1);
-int64_t t_67025 = yv_sub_i64(t_67023, t_67024, 22751, 18);
-int64_t v_238630 = t_67025;
-int64_t t_67026 = v_238630;
-sh_ref_19 t_67027 = (const sh_type_10 *)yv_vec_at(&(v_238587), (int64_t)sizeof(sh_type_10), t_67026, 22752, 8);
-sh_type_9 t_67028 = ((*(t_67027))).f_0;
-sh_type_9 t_67029 = 4;
-bool t_67030 = (t_67028 == t_67029);
-if (t_67030)
-{
-int64_t t_67031 = v_238630;
-sh_ref_19 t_67032 = (const sh_type_10 *)yv_vec_at(&(v_238587), (int64_t)sizeof(sh_type_10), t_67031, 22752, 46);
-yv_str t_67033 = (yv_str){"]", 1};
-bool t_67034 = (yv_str_cmp(yv_string_view(&(((*(t_67032))).f_1)), t_67033) == 0);
-bool return_67035 = t_67034;
-return return_67035;
-}
-int64_t t_67036 = v_238630;
-sh_ref_19 t_67037 = (const sh_type_10 *)yv_vec_at(&(v_238587), (int64_t)sizeof(sh_type_10), t_67036, 22753, 12);
-sh_type_9 t_67038 = ((*(t_67037))).f_0;
-sh_type_9 t_67039 = 0;
-bool t_67040 = (t_67038 == t_67039);
-bool t_67041 = t_67040;
-if (t_67041) {
-int64_t t_67042 = v_238630;
-sh_ref_19 t_67043 = (const sh_type_10 *)yv_vec_at(&(v_238587), (int64_t)sizeof(sh_type_10), t_67042, 22753, 42);
-int64_t t_67044 = (yv_string_view(&(((*(t_67043))).f_1))).len;
-int64_t t_67045 = INT64_C(0);
-bool t_67046 = (t_67044 > t_67045);
-t_67041 = t_67046;
-}
-bool t_67047 = t_67041;
-if (t_67047) {
-int64_t t_67048 = v_238630;
-sh_ref_19 t_67049 = (const sh_type_10 *)yv_vec_at(&(v_238587), (int64_t)sizeof(sh_type_10), t_67048, 22754, 9);
-int64_t t_67050 = INT64_C(0);
-uint8_t t_67051 = yv_str_at(yv_string_view(&(((*(t_67049))).f_1)), (int64_t)t_67050, 22754, 9);
-uint8_t t_67052 = UINT8_C(65);
-bool t_67053 = (t_67051 >= t_67052);
-t_67047 = t_67053;
-}
-bool t_67054 = t_67047;
-if (t_67054) {
-int64_t t_67055 = v_238630;
-sh_ref_19 t_67056 = (const sh_type_10 *)yv_vec_at(&(v_238587), (int64_t)sizeof(sh_type_10), t_67055, 22754, 40);
-int64_t t_67057 = INT64_C(0);
-uint8_t t_67058 = yv_str_at(yv_string_view(&(((*(t_67056))).f_1)), (int64_t)t_67057, 22754, 40);
-uint8_t t_67059 = UINT8_C(90);
-bool t_67060 = (t_67058 <= t_67059);
-t_67054 = t_67060;
-}
-bool return_67061 = t_67054;
-return return_67061;
+yv_vec t_67005 = v_238509;
+v_238509 = (yv_vec){0};
+sh_result_43 t_67006 = (sh_result_43){ .ok = true, .val = t_67005 };
+t_67005 = (yv_vec){0};
+sh_result_43 return_67007 = t_67006;
+t_67006 = (sh_result_43){0};
+sh_result_drop_43(&(t_67006));
+yv_vec_free(&(t_67005));
+yv_vec_free(&(v_238509));
+return return_67007;
+sh_result_drop_43(&(t_67006));
+yv_vec_free(&(t_67005));
+yv_vec_free(&(v_238509));
 }
 }
-static bool sh_fn_905(yv_str v_238712, yv_vec v_238716, yv_str v_238723, yv_vec v_238727)
+static bool sh_fn_904(yv_vec v_238594, int64_t v_238601)
 {
 {
-int64_t t_67062 = (v_238716).len;
-int64_t t_67063 = (v_238727).len;
-bool t_67064 = (t_67062 != t_67063);
-if (t_67064)
+int64_t t_67008 = v_238601;
+int64_t t_67009 = INT64_C(0);
+bool t_67010 = (t_67008 == t_67009);
+bool t_67011 = t_67010;
+if (!t_67011) {
+int64_t t_67012 = v_238601;
+sh_ref_19 t_67013 = (const sh_type_10 *)yv_vec_at(&(v_238594), (int64_t)sizeof(sh_type_10), t_67012, 22751, 18);
+sh_type_9 t_67014 = ((*(t_67013))).f_0;
+sh_type_9 t_67015 = 4;
+bool t_67016 = (t_67014 != t_67015);
+t_67011 = t_67016;
+}
+bool t_67017 = t_67011;
+if (!t_67017) {
+int64_t t_67018 = v_238601;
+sh_ref_19 t_67019 = (const sh_type_10 *)yv_vec_at(&(v_238594), (int64_t)sizeof(sh_type_10), t_67018, 22751, 47);
+yv_str t_67020 = (yv_str){"{", 1};
+bool t_67021 = (yv_str_cmp(yv_string_view(&(((*(t_67019))).f_1)), t_67020) != 0);
+t_67017 = t_67021;
+}
+if (t_67017)
 {
-bool t_67065 = false;
-bool return_67066 = t_67065;
-return return_67066;
+bool t_67022 = false;
+bool return_67023 = t_67022;
+return return_67023;
+}
+int64_t t_67024 = v_238601;
+int64_t t_67025 = INT64_C(1);
+int64_t t_67026 = yv_sub_i64(t_67024, t_67025, 22752, 18);
+int64_t v_238637 = t_67026;
+int64_t t_67027 = v_238637;
+sh_ref_19 t_67028 = (const sh_type_10 *)yv_vec_at(&(v_238594), (int64_t)sizeof(sh_type_10), t_67027, 22753, 8);
+sh_type_9 t_67029 = ((*(t_67028))).f_0;
+sh_type_9 t_67030 = 4;
+bool t_67031 = (t_67029 == t_67030);
+if (t_67031)
+{
+int64_t t_67032 = v_238637;
+sh_ref_19 t_67033 = (const sh_type_10 *)yv_vec_at(&(v_238594), (int64_t)sizeof(sh_type_10), t_67032, 22753, 46);
+yv_str t_67034 = (yv_str){"]", 1};
+bool t_67035 = (yv_str_cmp(yv_string_view(&(((*(t_67033))).f_1)), t_67034) == 0);
+bool return_67036 = t_67035;
+return return_67036;
+}
+int64_t t_67037 = v_238637;
+sh_ref_19 t_67038 = (const sh_type_10 *)yv_vec_at(&(v_238594), (int64_t)sizeof(sh_type_10), t_67037, 22754, 12);
+sh_type_9 t_67039 = ((*(t_67038))).f_0;
+sh_type_9 t_67040 = 0;
+bool t_67041 = (t_67039 == t_67040);
+bool t_67042 = t_67041;
+if (t_67042) {
+int64_t t_67043 = v_238637;
+sh_ref_19 t_67044 = (const sh_type_10 *)yv_vec_at(&(v_238594), (int64_t)sizeof(sh_type_10), t_67043, 22754, 42);
+int64_t t_67045 = (yv_string_view(&(((*(t_67044))).f_1))).len;
+int64_t t_67046 = INT64_C(0);
+bool t_67047 = (t_67045 > t_67046);
+t_67042 = t_67047;
+}
+bool t_67048 = t_67042;
+if (t_67048) {
+int64_t t_67049 = v_238637;
+sh_ref_19 t_67050 = (const sh_type_10 *)yv_vec_at(&(v_238594), (int64_t)sizeof(sh_type_10), t_67049, 22755, 9);
+int64_t t_67051 = INT64_C(0);
+uint8_t t_67052 = yv_str_at(yv_string_view(&(((*(t_67050))).f_1)), (int64_t)t_67051, 22755, 9);
+uint8_t t_67053 = UINT8_C(65);
+bool t_67054 = (t_67052 >= t_67053);
+t_67048 = t_67054;
+}
+bool t_67055 = t_67048;
+if (t_67055) {
+int64_t t_67056 = v_238637;
+sh_ref_19 t_67057 = (const sh_type_10 *)yv_vec_at(&(v_238594), (int64_t)sizeof(sh_type_10), t_67056, 22755, 40);
+int64_t t_67058 = INT64_C(0);
+uint8_t t_67059 = yv_str_at(yv_string_view(&(((*(t_67057))).f_1)), (int64_t)t_67058, 22755, 40);
+uint8_t t_67060 = UINT8_C(90);
+bool t_67061 = (t_67059 <= t_67060);
+t_67055 = t_67061;
+}
+bool return_67062 = t_67055;
+return return_67062;
+}
+}
+static bool sh_fn_905(yv_str v_238719, yv_vec v_238723, yv_str v_238730, yv_vec v_238734)
+{
+{
+int64_t t_67063 = (v_238723).len;
+int64_t t_67064 = (v_238734).len;
+bool t_67065 = (t_67063 != t_67064);
+if (t_67065)
+{
+bool t_67066 = false;
+bool return_67067 = t_67066;
+return return_67067;
 }
 {
-int64_t t_67068 = INT64_C(0);
-int64_t t_67067 = (v_238716).len;
-for (int64_t v_238755 = t_67068; v_238755 < t_67067; v_238755++) {
+int64_t t_67069 = INT64_C(0);
+int64_t t_67068 = (v_238723).len;
+for (int64_t v_238762 = t_67069; v_238762 < t_67068; v_238762++) {
 {
-int64_t t_67069 = v_238755;
-sh_ref_19 t_67070 = (const sh_type_10 *)yv_vec_at(&(v_238716), (int64_t)sizeof(sh_type_10), t_67069, 22763, 12);
-sh_type_9 t_67071 = ((*(t_67070))).f_0;
-int64_t t_67072 = v_238755;
-sh_ref_19 t_67073 = (const sh_type_10 *)yv_vec_at(&(v_238727), (int64_t)sizeof(sh_type_10), t_67072, 22763, 30);
-sh_type_9 t_67074 = ((*(t_67073))).f_0;
-bool t_67075 = (t_67071 != t_67074);
-if (t_67075)
+int64_t t_67070 = v_238762;
+sh_ref_19 t_67071 = (const sh_type_10 *)yv_vec_at(&(v_238723), (int64_t)sizeof(sh_type_10), t_67070, 22764, 12);
+sh_type_9 t_67072 = ((*(t_67071))).f_0;
+int64_t t_67073 = v_238762;
+sh_ref_19 t_67074 = (const sh_type_10 *)yv_vec_at(&(v_238734), (int64_t)sizeof(sh_type_10), t_67073, 22764, 30);
+sh_type_9 t_67075 = ((*(t_67074))).f_0;
+bool t_67076 = (t_67072 != t_67075);
+if (t_67076)
 {
-bool t_67076 = false;
-bool return_67077 = t_67076;
-return return_67077;
+bool t_67077 = false;
+bool return_67078 = t_67077;
+return return_67078;
 }
-int64_t t_67078 = v_238755;
-sh_ref_19 t_67079 = (const sh_type_10 *)yv_vec_at(&(v_238716), (int64_t)sizeof(sh_type_10), t_67078, 22764, 12);
-sh_type_9 t_67080 = ((*(t_67079))).f_0;
-sh_type_9 t_67081 = 6;
-bool t_67082 = (t_67080 != t_67081);
-bool t_67083 = t_67082;
-if (t_67083) {
-int64_t t_67084 = v_238755;
-sh_ref_19 t_67085 = (const sh_type_10 *)yv_vec_at(&(v_238716), (int64_t)sizeof(sh_type_10), t_67084, 22764, 38);
-int64_t t_67086 = v_238755;
-sh_ref_19 t_67087 = (const sh_type_10 *)yv_vec_at(&(v_238727), (int64_t)sizeof(sh_type_10), t_67086, 22764, 56);
-bool t_67088 = (yv_str_cmp(yv_string_view(&(((*(t_67085))).f_1)), yv_string_view(&(((*(t_67087))).f_1))) != 0);
-t_67083 = t_67088;
+int64_t t_67079 = v_238762;
+sh_ref_19 t_67080 = (const sh_type_10 *)yv_vec_at(&(v_238723), (int64_t)sizeof(sh_type_10), t_67079, 22765, 12);
+sh_type_9 t_67081 = ((*(t_67080))).f_0;
+sh_type_9 t_67082 = 6;
+bool t_67083 = (t_67081 != t_67082);
+bool t_67084 = t_67083;
+if (t_67084) {
+int64_t t_67085 = v_238762;
+sh_ref_19 t_67086 = (const sh_type_10 *)yv_vec_at(&(v_238723), (int64_t)sizeof(sh_type_10), t_67085, 22765, 38);
+int64_t t_67087 = v_238762;
+sh_ref_19 t_67088 = (const sh_type_10 *)yv_vec_at(&(v_238734), (int64_t)sizeof(sh_type_10), t_67087, 22765, 56);
+bool t_67089 = (yv_str_cmp(yv_string_view(&(((*(t_67086))).f_1)), yv_string_view(&(((*(t_67088))).f_1))) != 0);
+t_67084 = t_67089;
 }
-if (t_67083)
+if (t_67084)
 {
-bool t_67089 = false;
-bool return_67090 = t_67089;
-return return_67090;
+bool t_67090 = false;
+bool return_67091 = t_67090;
+return return_67091;
 }
-int64_t t_67091 = v_238755;
-bool t_67092 = sh_fn_904(v_238716, t_67091);
-if (t_67092)
+int64_t t_67092 = v_238762;
+bool t_67093 = sh_fn_904(v_238723, t_67092);
+if (t_67093)
 {
-int64_t t_67093 = v_238755;
-int64_t t_67094 = INT64_C(1);
-int64_t t_67095 = yv_sub_i64(t_67093, t_67094, 22766, 34);
-sh_ref_19 t_67096 = (const sh_type_10 *)yv_vec_at(&(v_238716), (int64_t)sizeof(sh_type_10), t_67095, 22766, 25);
-int64_t t_67097 = ((*(t_67096))).f_3;
-int64_t t_67098 = v_238755;
-sh_ref_19 t_67099 = (const sh_type_10 *)yv_vec_at(&(v_238716), (int64_t)sizeof(sh_type_10), t_67098, 22766, 46);
-int64_t t_67100 = ((*(t_67099))).f_2;
-bool t_67101 = (t_67097 == t_67100);
-bool v_238822 = t_67101;
-bool t_67102 = v_238822;
-int64_t t_67103 = v_238755;
-int64_t t_67104 = INT64_C(1);
-int64_t t_67105 = yv_sub_i64(t_67103, t_67104, 22767, 34);
-sh_ref_19 t_67106 = (const sh_type_10 *)yv_vec_at(&(v_238727), (int64_t)sizeof(sh_type_10), t_67105, 22767, 26);
-int64_t t_67107 = ((*(t_67106))).f_3;
-int64_t t_67108 = v_238755;
-sh_ref_19 t_67109 = (const sh_type_10 *)yv_vec_at(&(v_238727), (int64_t)sizeof(sh_type_10), t_67108, 22767, 46);
-int64_t t_67110 = ((*(t_67109))).f_2;
-bool t_67111 = (t_67107 == t_67110);
-bool t_67112 = (t_67102 != t_67111);
-if (t_67112)
+int64_t t_67094 = v_238762;
+int64_t t_67095 = INT64_C(1);
+int64_t t_67096 = yv_sub_i64(t_67094, t_67095, 22767, 34);
+sh_ref_19 t_67097 = (const sh_type_10 *)yv_vec_at(&(v_238723), (int64_t)sizeof(sh_type_10), t_67096, 22767, 25);
+int64_t t_67098 = ((*(t_67097))).f_3;
+int64_t t_67099 = v_238762;
+sh_ref_19 t_67100 = (const sh_type_10 *)yv_vec_at(&(v_238723), (int64_t)sizeof(sh_type_10), t_67099, 22767, 46);
+int64_t t_67101 = ((*(t_67100))).f_2;
+bool t_67102 = (t_67098 == t_67101);
+bool v_238829 = t_67102;
+bool t_67103 = v_238829;
+int64_t t_67104 = v_238762;
+int64_t t_67105 = INT64_C(1);
+int64_t t_67106 = yv_sub_i64(t_67104, t_67105, 22768, 34);
+sh_ref_19 t_67107 = (const sh_type_10 *)yv_vec_at(&(v_238734), (int64_t)sizeof(sh_type_10), t_67106, 22768, 26);
+int64_t t_67108 = ((*(t_67107))).f_3;
+int64_t t_67109 = v_238762;
+sh_ref_19 t_67110 = (const sh_type_10 *)yv_vec_at(&(v_238734), (int64_t)sizeof(sh_type_10), t_67109, 22768, 46);
+int64_t t_67111 = ((*(t_67110))).f_2;
+bool t_67112 = (t_67108 == t_67111);
+bool t_67113 = (t_67103 != t_67112);
+if (t_67113)
 {
-bool t_67113 = false;
-bool return_67114 = t_67113;
-return return_67114;
+bool t_67114 = false;
+bool return_67115 = t_67114;
+return return_67115;
 }
 }
 }
 }
 }
-int64_t t_67115 = INT64_C(0);
 int64_t t_67116 = INT64_C(0);
-sh_type_101 t_67117 = (sh_type_101){.f_0 = t_67115, .f_1 = t_67116};
-sh_type_101 v_238870 = t_67117;
-int64_t t_67118 = INT64_C(0);
+int64_t t_67117 = INT64_C(0);
+sh_type_101 t_67118 = (sh_type_101){.f_0 = t_67116, .f_1 = t_67117};
+sh_type_101 v_238877 = t_67118;
 int64_t t_67119 = INT64_C(0);
-sh_type_101 t_67120 = (sh_type_101){.f_0 = t_67118, .f_1 = t_67119};
-sh_type_101 v_238877 = t_67120;
+int64_t t_67120 = INT64_C(0);
+sh_type_101 t_67121 = (sh_type_101){.f_0 = t_67119, .f_1 = t_67120};
+sh_type_101 v_238884 = t_67121;
 for (;;) {
-bool t_67121 = true;
-if (!t_67121) break;
+bool t_67122 = true;
+if (!t_67122) break;
 {
-yv_str t_67122 = v_238712;
-sh_result_42 t_67123 = sh_fn_902(t_67122, v_238716, &(v_238870));
-sh_type_100 t_67124 = (sh_type_100){0};
-if ((t_67123).ok) {
-t_67124 = (t_67123).val;
-t_67123 = (sh_result_42){0};
+yv_str t_67123 = v_238719;
+sh_result_42 t_67124 = sh_fn_902(t_67123, v_238723, &(v_238877));
+sh_type_100 t_67125 = (sh_type_100){0};
+if ((t_67124).ok) {
+t_67125 = (t_67124).val;
+t_67124 = (sh_result_42){0};
 } else {
-yv_string_drop(&((t_67123).err));
-t_67123 = (sh_result_42){0};
+yv_string_drop(&((t_67124).err));
+t_67124 = (sh_result_42){0};
 {
-bool t_67125 = false;
-bool return_67126 = t_67125;
-sh_result_drop_42(&(t_67123));
-return return_67126;
+bool t_67126 = false;
+bool return_67127 = t_67126;
+sh_result_drop_42(&(t_67124));
+return return_67127;
 }
 }
-sh_type_100 v_238887 = t_67124;
-sh_result_drop_42(&(t_67123));
-yv_str t_67127 = v_238723;
-sh_result_42 t_67128 = sh_fn_902(t_67127, v_238727, &(v_238877));
-sh_type_100 t_67129 = (sh_type_100){0};
-if ((t_67128).ok) {
-t_67129 = (t_67128).val;
-t_67128 = (sh_result_42){0};
+sh_type_100 v_238894 = t_67125;
+sh_result_drop_42(&(t_67124));
+yv_str t_67128 = v_238730;
+sh_result_42 t_67129 = sh_fn_902(t_67128, v_238734, &(v_238884));
+sh_type_100 t_67130 = (sh_type_100){0};
+if ((t_67129).ok) {
+t_67130 = (t_67129).val;
+t_67129 = (sh_result_42){0};
 } else {
-yv_string_drop(&((t_67128).err));
-t_67128 = (sh_result_42){0};
+yv_string_drop(&((t_67129).err));
+t_67129 = (sh_result_42){0};
 {
-bool t_67130 = false;
-bool return_67131 = t_67130;
-sh_result_drop_42(&(t_67128));
-return return_67131;
+bool t_67131 = false;
+bool return_67132 = t_67131;
+sh_result_drop_42(&(t_67129));
+return return_67132;
 }
 }
-sh_type_100 v_238906 = t_67129;
-sh_result_drop_42(&(t_67128));
-sh_type_100 t_67132 = v_238887;
-int64_t t_67133 = (t_67132).f_2;
-sh_type_100 t_67134 = v_238906;
-int64_t t_67135 = (t_67134).f_2;
-bool t_67136 = (t_67133 != t_67135);
-if (t_67136)
+sh_type_100 v_238913 = t_67130;
+sh_result_drop_42(&(t_67129));
+sh_type_100 t_67133 = v_238894;
+int64_t t_67134 = (t_67133).f_2;
+sh_type_100 t_67135 = v_238913;
+int64_t t_67136 = (t_67135).f_2;
+bool t_67137 = (t_67134 != t_67136);
+if (t_67137)
 {
-bool t_67137 = false;
-bool return_67138 = t_67137;
-return return_67138;
+bool t_67138 = false;
+bool return_67139 = t_67138;
+return return_67139;
 }
-sh_type_100 t_67139 = v_238887;
-int64_t t_67140 = (t_67139).f_2;
-int64_t t_67141 = INT64_C(1);
-int64_t t_67142 = yv_neg_i64(t_67141, 22776, 21);
-bool t_67143 = (t_67140 == t_67142);
-if (t_67143)
+sh_type_100 t_67140 = v_238894;
+int64_t t_67141 = (t_67140).f_2;
+int64_t t_67142 = INT64_C(1);
+int64_t t_67143 = yv_neg_i64(t_67142, 22777, 21);
+bool t_67144 = (t_67141 == t_67143);
+if (t_67144)
 {
 break;
 }
-yv_str t_67144 = v_238712;
-sh_type_100 t_67145 = v_238887;
-int64_t t_67146 = (t_67145).f_0;
-sh_type_100 t_67147 = v_238887;
-int64_t t_67148 = (t_67147).f_1;
-yv_str t_67149 = yv_str_slice(t_67144, t_67146, t_67148, 22777, 12);
-yv_str t_67150 = v_238723;
-sh_type_100 t_67151 = v_238906;
-int64_t t_67152 = (t_67151).f_0;
-sh_type_100 t_67153 = v_238906;
-int64_t t_67154 = (t_67153).f_1;
-yv_str t_67155 = yv_str_slice(t_67150, t_67152, t_67154, 22777, 38);
-bool t_67156 = (yv_str_cmp(t_67149, t_67155) != 0);
-if (t_67156)
+yv_str t_67145 = v_238719;
+sh_type_100 t_67146 = v_238894;
+int64_t t_67147 = (t_67146).f_0;
+sh_type_100 t_67148 = v_238894;
+int64_t t_67149 = (t_67148).f_1;
+yv_str t_67150 = yv_str_slice(t_67145, t_67147, t_67149, 22778, 12);
+yv_str t_67151 = v_238730;
+sh_type_100 t_67152 = v_238913;
+int64_t t_67153 = (t_67152).f_0;
+sh_type_100 t_67154 = v_238913;
+int64_t t_67155 = (t_67154).f_1;
+yv_str t_67156 = yv_str_slice(t_67151, t_67153, t_67155, 22778, 38);
+bool t_67157 = (yv_str_cmp(t_67150, t_67156) != 0);
+if (t_67157)
 {
-bool t_67157 = false;
-bool return_67158 = t_67157;
-return return_67158;
+bool t_67158 = false;
+bool return_67159 = t_67158;
+return return_67159;
 }
 }
 }
-bool t_67159 = true;
-bool return_67160 = t_67159;
-return return_67160;
+bool t_67160 = true;
+bool return_67161 = t_67160;
+return return_67161;
 }
 }
-static bool sh_fn_906(yv_str v_238989)
-{
-{
-yv_str t_67161 = v_238989;
-yv_str t_67162 = (yv_str){"return", 6};
-bool t_67163 = (yv_str_cmp(t_67161, t_67162) == 0);
-bool t_67164 = t_67163;
-if (!t_67164) {
-yv_str t_67165 = v_238989;
-yv_str t_67166 = (yv_str){"try", 3};
-bool t_67167 = (yv_str_cmp(t_67165, t_67166) == 0);
-t_67164 = t_67167;
-}
-bool t_67168 = t_67164;
-if (!t_67168) {
-yv_str t_67169 = v_238989;
-yv_str t_67170 = (yv_str){"if", 2};
-bool t_67171 = (yv_str_cmp(t_67169, t_67170) == 0);
-t_67168 = t_67171;
-}
-bool t_67172 = t_67168;
-if (!t_67172) {
-yv_str t_67173 = v_238989;
-yv_str t_67174 = (yv_str){"while", 5};
-bool t_67175 = (yv_str_cmp(t_67173, t_67174) == 0);
-t_67172 = t_67175;
-}
-bool t_67176 = t_67172;
-if (!t_67176) {
-yv_str t_67177 = v_238989;
-yv_str t_67178 = (yv_str){"in", 2};
-bool t_67179 = (yv_str_cmp(t_67177, t_67178) == 0);
-t_67176 = t_67179;
-}
-bool t_67180 = t_67176;
-if (!t_67180) {
-yv_str t_67181 = v_238989;
-yv_str t_67182 = (yv_str){"match", 5};
-bool t_67183 = (yv_str_cmp(t_67181, t_67182) == 0);
-t_67180 = t_67183;
-}
-bool t_67184 = t_67180;
-if (!t_67184) {
-yv_str t_67185 = v_238989;
-yv_str t_67186 = (yv_str){"inout", 5};
-bool t_67187 = (yv_str_cmp(t_67185, t_67186) == 0);
-t_67184 = t_67187;
-}
-bool t_67188 = t_67184;
-if (!t_67188) {
-yv_str t_67189 = v_238989;
-yv_str t_67190 = (yv_str){"catch", 5};
-bool t_67191 = (yv_str_cmp(t_67189, t_67190) == 0);
-t_67188 = t_67191;
-}
-bool t_67192 = t_67188;
-if (!t_67192) {
-yv_str t_67193 = v_238989;
-yv_str t_67194 = (yv_str){"let", 3};
-bool t_67195 = (yv_str_cmp(t_67193, t_67194) == 0);
-t_67192 = t_67195;
-}
-bool t_67196 = t_67192;
-if (!t_67196) {
-yv_str t_67197 = v_238989;
-yv_str t_67198 = (yv_str){"var", 3};
-bool t_67199 = (yv_str_cmp(t_67197, t_67198) == 0);
-t_67196 = t_67199;
-}
-bool t_67200 = t_67196;
-if (!t_67200) {
-yv_str t_67201 = v_238989;
-yv_str t_67202 = (yv_str){"for", 3};
-bool t_67203 = (yv_str_cmp(t_67201, t_67202) == 0);
-t_67200 = t_67203;
-}
-if (t_67200)
-{
-bool t_67204 = true;
-bool return_67205 = t_67204;
-return return_67205;
-}
-yv_str t_67206 = v_238989;
-int64_t t_67207 = INT64_C(0);
-uint8_t t_67208 = yv_str_at(t_67206, (int64_t)t_67207, 22790, 13);
-uint8_t v_239046 = t_67208;
-uint8_t t_67209 = v_239046;
-uint8_t t_67210 = UINT8_C(65);
-bool t_67211 = (t_67209 >= t_67210);
-bool t_67212 = t_67211;
-if (t_67212) {
-uint8_t t_67213 = v_239046;
-uint8_t t_67214 = UINT8_C(90);
-bool t_67215 = (t_67213 <= t_67214);
-t_67212 = t_67215;
-}
-bool t_67216 = t_67212;
-if (!t_67216) {
-uint8_t t_67217 = v_239046;
-uint8_t t_67218 = UINT8_C(97);
-bool t_67219 = (t_67217 >= t_67218);
-bool t_67220 = t_67219;
-if (t_67220) {
-uint8_t t_67221 = v_239046;
-uint8_t t_67222 = UINT8_C(122);
-bool t_67223 = (t_67221 <= t_67222);
-t_67220 = t_67223;
-}
-t_67216 = t_67220;
-}
-bool t_67224 = t_67216;
-if (!t_67224) {
-uint8_t t_67225 = v_239046;
-uint8_t t_67226 = UINT8_C(48);
-bool t_67227 = (t_67225 >= t_67226);
-bool t_67228 = t_67227;
-if (t_67228) {
-uint8_t t_67229 = v_239046;
-uint8_t t_67230 = UINT8_C(57);
-bool t_67231 = (t_67229 <= t_67230);
-t_67228 = t_67231;
-}
-t_67224 = t_67228;
-}
-bool t_67232 = t_67224;
-if (!t_67232) {
-uint8_t t_67233 = v_239046;
-uint8_t t_67234 = UINT8_C(95);
-bool t_67235 = (t_67233 == t_67234);
-t_67232 = t_67235;
-}
-bool t_67236 = t_67232;
-if (!t_67236) {
-uint8_t t_67237 = v_239046;
-uint8_t t_67238 = UINT8_C(34);
-bool t_67239 = (t_67237 == t_67238);
-t_67236 = t_67239;
-}
-bool t_67240 = t_67236;
-if (!t_67240) {
-uint8_t t_67241 = v_239046;
-uint8_t t_67242 = UINT8_C(39);
-bool t_67243 = (t_67241 == t_67242);
-t_67240 = t_67243;
-}
-bool t_67244 = t_67240;
-if (!t_67244) {
-uint8_t t_67245 = v_239046;
-uint8_t t_67246 = UINT8_C(41);
-bool t_67247 = (t_67245 == t_67246);
-t_67244 = t_67247;
-}
-bool t_67248 = t_67244;
-if (!t_67248) {
-uint8_t t_67249 = v_239046;
-uint8_t t_67250 = UINT8_C(93);
-bool t_67251 = (t_67249 == t_67250);
-t_67248 = t_67251;
-}
-bool t_67252 = t_67248;
-if (!t_67252) {
-uint8_t t_67253 = v_239046;
-uint8_t t_67254 = UINT8_C(125);
-bool t_67255 = (t_67253 == t_67254);
-t_67252 = t_67255;
-}
-bool t_67256 = (!t_67252);
-bool return_67257 = t_67256;
-return return_67257;
-}
-}
-static bool sh_fn_907(yv_str v_239116)
+static bool sh_fn_906(yv_str v_238996)
 {
 {
-yv_str t_67258 = v_239116;
-yv_str t_67259 = (yv_str){"-", 1};
-bool t_67260 = (yv_str_cmp(t_67258, t_67259) == 0);
-bool t_67261 = t_67260;
-if (!t_67261) {
-yv_str t_67262 = v_239116;
-yv_str t_67263 = (yv_str){"!", 1};
-bool t_67264 = (yv_str_cmp(t_67262, t_67263) == 0);
-t_67261 = t_67264;
+yv_str t_67162 = v_238996;
+yv_str t_67163 = (yv_str){"return", 6};
+bool t_67164 = (yv_str_cmp(t_67162, t_67163) == 0);
+bool t_67165 = t_67164;
+if (!t_67165) {
+yv_str t_67166 = v_238996;
+yv_str t_67167 = (yv_str){"try", 3};
+bool t_67168 = (yv_str_cmp(t_67166, t_67167) == 0);
+t_67165 = t_67168;
 }
-bool t_67265 = t_67261;
-if (!t_67265) {
-yv_str t_67266 = v_239116;
-yv_str t_67267 = (yv_str){"*", 1};
-bool t_67268 = (yv_str_cmp(t_67266, t_67267) == 0);
-t_67265 = t_67268;
+bool t_67169 = t_67165;
+if (!t_67169) {
+yv_str t_67170 = v_238996;
+yv_str t_67171 = (yv_str){"if", 2};
+bool t_67172 = (yv_str_cmp(t_67170, t_67171) == 0);
+t_67169 = t_67172;
 }
-bool t_67269 = t_67265;
-if (!t_67269) {
-yv_str t_67270 = v_239116;
-yv_str t_67271 = (yv_str){"&", 1};
-bool t_67272 = (yv_str_cmp(t_67270, t_67271) == 0);
-t_67269 = t_67272;
+bool t_67173 = t_67169;
+if (!t_67173) {
+yv_str t_67174 = v_238996;
+yv_str t_67175 = (yv_str){"while", 5};
+bool t_67176 = (yv_str_cmp(t_67174, t_67175) == 0);
+t_67173 = t_67176;
 }
-bool t_67273 = t_67269;
-if (!t_67273) {
-yv_str t_67274 = v_239116;
-yv_str t_67275 = (yv_str){"\?", 1};
-bool t_67276 = (yv_str_cmp(t_67274, t_67275) == 0);
-t_67273 = t_67276;
+bool t_67177 = t_67173;
+if (!t_67177) {
+yv_str t_67178 = v_238996;
+yv_str t_67179 = (yv_str){"in", 2};
+bool t_67180 = (yv_str_cmp(t_67178, t_67179) == 0);
+t_67177 = t_67180;
 }
-bool t_67277 = t_67273;
-if (!t_67277) {
-yv_str t_67278 = v_239116;
-yv_str t_67279 = (yv_str){"\?\?", 2};
-bool t_67280 = (yv_str_cmp(t_67278, t_67279) == 0);
-t_67277 = t_67280;
+bool t_67181 = t_67177;
+if (!t_67181) {
+yv_str t_67182 = v_238996;
+yv_str t_67183 = (yv_str){"match", 5};
+bool t_67184 = (yv_str_cmp(t_67182, t_67183) == 0);
+t_67181 = t_67184;
 }
-bool return_67281 = t_67277;
-return return_67281;
+bool t_67185 = t_67181;
+if (!t_67185) {
+yv_str t_67186 = v_238996;
+yv_str t_67187 = (yv_str){"inout", 5};
+bool t_67188 = (yv_str_cmp(t_67186, t_67187) == 0);
+t_67185 = t_67188;
+}
+bool t_67189 = t_67185;
+if (!t_67189) {
+yv_str t_67190 = v_238996;
+yv_str t_67191 = (yv_str){"catch", 5};
+bool t_67192 = (yv_str_cmp(t_67190, t_67191) == 0);
+t_67189 = t_67192;
+}
+bool t_67193 = t_67189;
+if (!t_67193) {
+yv_str t_67194 = v_238996;
+yv_str t_67195 = (yv_str){"let", 3};
+bool t_67196 = (yv_str_cmp(t_67194, t_67195) == 0);
+t_67193 = t_67196;
+}
+bool t_67197 = t_67193;
+if (!t_67197) {
+yv_str t_67198 = v_238996;
+yv_str t_67199 = (yv_str){"var", 3};
+bool t_67200 = (yv_str_cmp(t_67198, t_67199) == 0);
+t_67197 = t_67200;
+}
+bool t_67201 = t_67197;
+if (!t_67201) {
+yv_str t_67202 = v_238996;
+yv_str t_67203 = (yv_str){"for", 3};
+bool t_67204 = (yv_str_cmp(t_67202, t_67203) == 0);
+t_67201 = t_67204;
+}
+if (t_67201)
+{
+bool t_67205 = true;
+bool return_67206 = t_67205;
+return return_67206;
+}
+yv_str t_67207 = v_238996;
+int64_t t_67208 = INT64_C(0);
+uint8_t t_67209 = yv_str_at(t_67207, (int64_t)t_67208, 22791, 13);
+uint8_t v_239053 = t_67209;
+uint8_t t_67210 = v_239053;
+uint8_t t_67211 = UINT8_C(65);
+bool t_67212 = (t_67210 >= t_67211);
+bool t_67213 = t_67212;
+if (t_67213) {
+uint8_t t_67214 = v_239053;
+uint8_t t_67215 = UINT8_C(90);
+bool t_67216 = (t_67214 <= t_67215);
+t_67213 = t_67216;
+}
+bool t_67217 = t_67213;
+if (!t_67217) {
+uint8_t t_67218 = v_239053;
+uint8_t t_67219 = UINT8_C(97);
+bool t_67220 = (t_67218 >= t_67219);
+bool t_67221 = t_67220;
+if (t_67221) {
+uint8_t t_67222 = v_239053;
+uint8_t t_67223 = UINT8_C(122);
+bool t_67224 = (t_67222 <= t_67223);
+t_67221 = t_67224;
+}
+t_67217 = t_67221;
+}
+bool t_67225 = t_67217;
+if (!t_67225) {
+uint8_t t_67226 = v_239053;
+uint8_t t_67227 = UINT8_C(48);
+bool t_67228 = (t_67226 >= t_67227);
+bool t_67229 = t_67228;
+if (t_67229) {
+uint8_t t_67230 = v_239053;
+uint8_t t_67231 = UINT8_C(57);
+bool t_67232 = (t_67230 <= t_67231);
+t_67229 = t_67232;
+}
+t_67225 = t_67229;
+}
+bool t_67233 = t_67225;
+if (!t_67233) {
+uint8_t t_67234 = v_239053;
+uint8_t t_67235 = UINT8_C(95);
+bool t_67236 = (t_67234 == t_67235);
+t_67233 = t_67236;
+}
+bool t_67237 = t_67233;
+if (!t_67237) {
+uint8_t t_67238 = v_239053;
+uint8_t t_67239 = UINT8_C(34);
+bool t_67240 = (t_67238 == t_67239);
+t_67237 = t_67240;
+}
+bool t_67241 = t_67237;
+if (!t_67241) {
+uint8_t t_67242 = v_239053;
+uint8_t t_67243 = UINT8_C(39);
+bool t_67244 = (t_67242 == t_67243);
+t_67241 = t_67244;
+}
+bool t_67245 = t_67241;
+if (!t_67245) {
+uint8_t t_67246 = v_239053;
+uint8_t t_67247 = UINT8_C(41);
+bool t_67248 = (t_67246 == t_67247);
+t_67245 = t_67248;
+}
+bool t_67249 = t_67245;
+if (!t_67249) {
+uint8_t t_67250 = v_239053;
+uint8_t t_67251 = UINT8_C(93);
+bool t_67252 = (t_67250 == t_67251);
+t_67249 = t_67252;
+}
+bool t_67253 = t_67249;
+if (!t_67253) {
+uint8_t t_67254 = v_239053;
+uint8_t t_67255 = UINT8_C(125);
+bool t_67256 = (t_67254 == t_67255);
+t_67253 = t_67256;
+}
+bool t_67257 = (!t_67253);
+bool return_67258 = t_67257;
+return return_67258;
 }
 }
-static bool sh_fn_908(yv_str v_239153, bool v_239157, bool v_239161)
+static bool sh_fn_907(yv_str v_239123)
 {
 {
-bool t_67282 = v_239161;
-bool t_67283 = t_67282;
-if (t_67283) {
-yv_str t_67284 = v_239153;
-yv_str t_67285 = (yv_str){"/", 1};
-bool t_67286 = (yv_str_cmp(t_67284, t_67285) == 0);
-t_67283 = t_67286;
+yv_str t_67259 = v_239123;
+yv_str t_67260 = (yv_str){"-", 1};
+bool t_67261 = (yv_str_cmp(t_67259, t_67260) == 0);
+bool t_67262 = t_67261;
+if (!t_67262) {
+yv_str t_67263 = v_239123;
+yv_str t_67264 = (yv_str){"!", 1};
+bool t_67265 = (yv_str_cmp(t_67263, t_67264) == 0);
+t_67262 = t_67265;
 }
-if (t_67283)
-{
-bool t_67287 = true;
-bool return_67288 = t_67287;
-return return_67288;
+bool t_67266 = t_67262;
+if (!t_67266) {
+yv_str t_67267 = v_239123;
+yv_str t_67268 = (yv_str){"*", 1};
+bool t_67269 = (yv_str_cmp(t_67267, t_67268) == 0);
+t_67266 = t_67269;
 }
-bool t_67289 = v_239157;
-bool t_67290 = t_67289;
-if (t_67290) {
-yv_str t_67291 = v_239153;
-yv_str t_67292 = (yv_str){"]", 1};
-bool t_67293 = (yv_str_cmp(t_67291, t_67292) == 0);
-bool t_67294 = t_67293;
-if (!t_67294) {
-yv_str t_67295 = v_239153;
-int64_t t_67296 = INT64_C(0);
-uint8_t t_67297 = yv_str_at(t_67295, (int64_t)t_67296, 22805, 41);
-uint8_t t_67298 = UINT8_C(65);
-bool t_67299 = (t_67297 >= t_67298);
-bool t_67300 = t_67299;
-if (t_67300) {
-yv_str t_67301 = v_239153;
-int64_t t_67302 = INT64_C(0);
-uint8_t t_67303 = yv_str_at(t_67301, (int64_t)t_67302, 22805, 59);
-uint8_t t_67304 = UINT8_C(90);
-bool t_67305 = (t_67303 <= t_67304);
-t_67300 = t_67305;
+bool t_67270 = t_67266;
+if (!t_67270) {
+yv_str t_67271 = v_239123;
+yv_str t_67272 = (yv_str){"&", 1};
+bool t_67273 = (yv_str_cmp(t_67271, t_67272) == 0);
+t_67270 = t_67273;
 }
-t_67294 = t_67300;
+bool t_67274 = t_67270;
+if (!t_67274) {
+yv_str t_67275 = v_239123;
+yv_str t_67276 = (yv_str){"\?", 1};
+bool t_67277 = (yv_str_cmp(t_67275, t_67276) == 0);
+t_67274 = t_67277;
 }
-t_67290 = t_67294;
+bool t_67278 = t_67274;
+if (!t_67278) {
+yv_str t_67279 = v_239123;
+yv_str t_67280 = (yv_str){"\?\?", 2};
+bool t_67281 = (yv_str_cmp(t_67279, t_67280) == 0);
+t_67278 = t_67281;
 }
-bool return_67306 = t_67290;
-return return_67306;
+bool return_67282 = t_67278;
+return return_67282;
 }
 }
-static bool sh_fn_909(yv_str v_239209)
+static bool sh_fn_908(yv_str v_239160, bool v_239164, bool v_239168)
 {
 {
-yv_str t_67307 = v_239209;
-int64_t t_67308 = INT64_C(0);
-uint8_t t_67309 = yv_str_at(t_67307, (int64_t)t_67308, 22809, 13);
-uint8_t v_239217 = t_67309;
-uint8_t t_67310 = v_239217;
-uint8_t t_67311 = UINT8_C(61);
-bool t_67312 = (t_67310 == t_67311);
-bool t_67313 = t_67312;
-if (!t_67313) {
-uint8_t t_67314 = v_239217;
-uint8_t t_67315 = UINT8_C(43);
-bool t_67316 = (t_67314 == t_67315);
-t_67313 = t_67316;
+bool t_67283 = v_239168;
+bool t_67284 = t_67283;
+if (t_67284) {
+yv_str t_67285 = v_239160;
+yv_str t_67286 = (yv_str){"/", 1};
+bool t_67287 = (yv_str_cmp(t_67285, t_67286) == 0);
+t_67284 = t_67287;
 }
-bool t_67317 = t_67313;
-if (!t_67317) {
-uint8_t t_67318 = v_239217;
-uint8_t t_67319 = UINT8_C(45);
-bool t_67320 = (t_67318 == t_67319);
-t_67317 = t_67320;
+if (t_67284)
+{
+bool t_67288 = true;
+bool return_67289 = t_67288;
+return return_67289;
 }
-bool t_67321 = t_67317;
-if (!t_67321) {
-uint8_t t_67322 = v_239217;
-uint8_t t_67323 = UINT8_C(42);
-bool t_67324 = (t_67322 == t_67323);
-t_67321 = t_67324;
+bool t_67290 = v_239164;
+bool t_67291 = t_67290;
+if (t_67291) {
+yv_str t_67292 = v_239160;
+yv_str t_67293 = (yv_str){"]", 1};
+bool t_67294 = (yv_str_cmp(t_67292, t_67293) == 0);
+bool t_67295 = t_67294;
+if (!t_67295) {
+yv_str t_67296 = v_239160;
+int64_t t_67297 = INT64_C(0);
+uint8_t t_67298 = yv_str_at(t_67296, (int64_t)t_67297, 22806, 41);
+uint8_t t_67299 = UINT8_C(65);
+bool t_67300 = (t_67298 >= t_67299);
+bool t_67301 = t_67300;
+if (t_67301) {
+yv_str t_67302 = v_239160;
+int64_t t_67303 = INT64_C(0);
+uint8_t t_67304 = yv_str_at(t_67302, (int64_t)t_67303, 22806, 59);
+uint8_t t_67305 = UINT8_C(90);
+bool t_67306 = (t_67304 <= t_67305);
+t_67301 = t_67306;
 }
-bool t_67325 = t_67321;
-if (!t_67325) {
-uint8_t t_67326 = v_239217;
-uint8_t t_67327 = UINT8_C(47);
-bool t_67328 = (t_67326 == t_67327);
-t_67325 = t_67328;
+t_67295 = t_67301;
 }
-bool t_67329 = t_67325;
-if (!t_67329) {
-uint8_t t_67330 = v_239217;
-uint8_t t_67331 = UINT8_C(37);
-bool t_67332 = (t_67330 == t_67331);
-t_67329 = t_67332;
+t_67291 = t_67295;
 }
-bool t_67333 = t_67329;
-if (!t_67333) {
-uint8_t t_67334 = v_239217;
-uint8_t t_67335 = UINT8_C(38);
-bool t_67336 = (t_67334 == t_67335);
-t_67333 = t_67336;
-}
-bool t_67337 = t_67333;
-if (!t_67337) {
-uint8_t t_67338 = v_239217;
-uint8_t t_67339 = UINT8_C(124);
-bool t_67340 = (t_67338 == t_67339);
-t_67337 = t_67340;
-}
-bool t_67341 = t_67337;
-if (!t_67341) {
-uint8_t t_67342 = v_239217;
-uint8_t t_67343 = UINT8_C(60);
-bool t_67344 = (t_67342 == t_67343);
-t_67341 = t_67344;
-}
-bool t_67345 = t_67341;
-if (!t_67345) {
-uint8_t t_67346 = v_239217;
-uint8_t t_67347 = UINT8_C(62);
-bool t_67348 = (t_67346 == t_67347);
-t_67345 = t_67348;
-}
-bool t_67349 = t_67345;
-if (!t_67349) {
-uint8_t t_67350 = v_239217;
-uint8_t t_67351 = UINT8_C(33);
-bool t_67352 = (t_67350 == t_67351);
-t_67349 = t_67352;
-}
-bool t_67353 = t_67349;
-if (!t_67353) {
-uint8_t t_67354 = v_239217;
-uint8_t t_67355 = UINT8_C(94);
-bool t_67356 = (t_67354 == t_67355);
-t_67353 = t_67356;
-}
-bool t_67357 = t_67353;
-if (!t_67357) {
-yv_str t_67358 = v_239209;
-yv_str t_67359 = (yv_str){"\?\?", 2};
-bool t_67360 = (yv_str_cmp(t_67358, t_67359) == 0);
-t_67357 = t_67360;
-}
-bool return_67361 = t_67357;
-return return_67361;
+bool return_67307 = t_67291;
+return return_67307;
 }
 }
-static bool sh_fn_910(yv_str v_239282, yv_str v_239286, bool v_239290, bool v_239294, bool v_239298, bool v_239302, bool v_239306)
+static bool sh_fn_909(yv_str v_239216)
 {
 {
-yv_str t_67362 = v_239286;
-yv_str t_67363 = (yv_str){"{", 1};
-bool t_67364 = (yv_str_cmp(t_67362, t_67363) == 0);
-if (t_67364)
-{
-bool t_67365 = v_239294;
-bool t_67366 = (!t_67365);
-bool return_67367 = t_67366;
-return return_67367;
+yv_str t_67308 = v_239216;
+int64_t t_67309 = INT64_C(0);
+uint8_t t_67310 = yv_str_at(t_67308, (int64_t)t_67309, 22810, 13);
+uint8_t v_239224 = t_67310;
+uint8_t t_67311 = v_239224;
+uint8_t t_67312 = UINT8_C(61);
+bool t_67313 = (t_67311 == t_67312);
+bool t_67314 = t_67313;
+if (!t_67314) {
+uint8_t t_67315 = v_239224;
+uint8_t t_67316 = UINT8_C(43);
+bool t_67317 = (t_67315 == t_67316);
+t_67314 = t_67317;
 }
-yv_str t_67368 = v_239286;
-yv_str t_67369 = (yv_str){"}", 1};
-bool t_67370 = (yv_str_cmp(t_67368, t_67369) == 0);
-if (t_67370)
-{
-yv_str t_67371 = v_239282;
-yv_str t_67372 = (yv_str){"{", 1};
-bool t_67373 = (yv_str_cmp(t_67371, t_67372) != 0);
-bool t_67374 = t_67373;
-if (t_67374) {
-bool t_67375 = v_239294;
-bool t_67376 = (!t_67375);
-t_67374 = t_67376;
+bool t_67318 = t_67314;
+if (!t_67318) {
+uint8_t t_67319 = v_239224;
+uint8_t t_67320 = UINT8_C(45);
+bool t_67321 = (t_67319 == t_67320);
+t_67318 = t_67321;
 }
-bool return_67377 = t_67374;
-return return_67377;
+bool t_67322 = t_67318;
+if (!t_67322) {
+uint8_t t_67323 = v_239224;
+uint8_t t_67324 = UINT8_C(42);
+bool t_67325 = (t_67323 == t_67324);
+t_67322 = t_67325;
 }
-yv_str t_67378 = v_239282;
-yv_str t_67379 = (yv_str){"{", 1};
-bool t_67380 = (yv_str_cmp(t_67378, t_67379) == 0);
-if (t_67380)
-{
-bool t_67381 = v_239294;
-bool t_67382 = (!t_67381);
-bool return_67383 = t_67382;
-return return_67383;
+bool t_67326 = t_67322;
+if (!t_67326) {
+uint8_t t_67327 = v_239224;
+uint8_t t_67328 = UINT8_C(47);
+bool t_67329 = (t_67327 == t_67328);
+t_67326 = t_67329;
 }
-yv_str t_67384 = v_239286;
-yv_str t_67385 = (yv_str){",", 1};
-bool t_67386 = (yv_str_cmp(t_67384, t_67385) == 0);
-bool t_67387 = t_67386;
-if (!t_67387) {
-yv_str t_67388 = v_239286;
-yv_str t_67389 = (yv_str){":", 1};
-bool t_67390 = (yv_str_cmp(t_67388, t_67389) == 0);
-t_67387 = t_67390;
+bool t_67330 = t_67326;
+if (!t_67330) {
+uint8_t t_67331 = v_239224;
+uint8_t t_67332 = UINT8_C(37);
+bool t_67333 = (t_67331 == t_67332);
+t_67330 = t_67333;
 }
-bool t_67391 = t_67387;
-if (!t_67391) {
-yv_str t_67392 = v_239286;
-yv_str t_67393 = (yv_str){")", 1};
-bool t_67394 = (yv_str_cmp(t_67392, t_67393) == 0);
-t_67391 = t_67394;
+bool t_67334 = t_67330;
+if (!t_67334) {
+uint8_t t_67335 = v_239224;
+uint8_t t_67336 = UINT8_C(38);
+bool t_67337 = (t_67335 == t_67336);
+t_67334 = t_67337;
 }
-bool t_67395 = t_67391;
-if (!t_67395) {
-yv_str t_67396 = v_239286;
-yv_str t_67397 = (yv_str){"]", 1};
-bool t_67398 = (yv_str_cmp(t_67396, t_67397) == 0);
-t_67395 = t_67398;
+bool t_67338 = t_67334;
+if (!t_67338) {
+uint8_t t_67339 = v_239224;
+uint8_t t_67340 = UINT8_C(124);
+bool t_67341 = (t_67339 == t_67340);
+t_67338 = t_67341;
 }
-if (t_67395)
-{
-bool t_67399 = false;
-bool return_67400 = t_67399;
-return return_67400;
+bool t_67342 = t_67338;
+if (!t_67342) {
+uint8_t t_67343 = v_239224;
+uint8_t t_67344 = UINT8_C(60);
+bool t_67345 = (t_67343 == t_67344);
+t_67342 = t_67345;
 }
-yv_str t_67401 = v_239282;
-yv_str t_67402 = (yv_str){"(", 1};
-bool t_67403 = (yv_str_cmp(t_67401, t_67402) == 0);
-bool t_67404 = t_67403;
-if (!t_67404) {
-yv_str t_67405 = v_239282;
-yv_str t_67406 = (yv_str){"[", 1};
-bool t_67407 = (yv_str_cmp(t_67405, t_67406) == 0);
-t_67404 = t_67407;
+bool t_67346 = t_67342;
+if (!t_67346) {
+uint8_t t_67347 = v_239224;
+uint8_t t_67348 = UINT8_C(62);
+bool t_67349 = (t_67347 == t_67348);
+t_67346 = t_67349;
 }
-if (t_67404)
-{
-bool t_67408 = false;
-bool return_67409 = t_67408;
-return return_67409;
+bool t_67350 = t_67346;
+if (!t_67350) {
+uint8_t t_67351 = v_239224;
+uint8_t t_67352 = UINT8_C(33);
+bool t_67353 = (t_67351 == t_67352);
+t_67350 = t_67353;
 }
-yv_str t_67410 = v_239282;
-yv_str t_67411 = (yv_str){",", 1};
-bool t_67412 = (yv_str_cmp(t_67410, t_67411) == 0);
-bool t_67413 = t_67412;
-if (!t_67413) {
-yv_str t_67414 = v_239282;
-yv_str t_67415 = (yv_str){":", 1};
-bool t_67416 = (yv_str_cmp(t_67414, t_67415) == 0);
-t_67413 = t_67416;
+bool t_67354 = t_67350;
+if (!t_67354) {
+uint8_t t_67355 = v_239224;
+uint8_t t_67356 = UINT8_C(94);
+bool t_67357 = (t_67355 == t_67356);
+t_67354 = t_67357;
 }
-if (t_67413)
-{
-bool t_67417 = true;
-bool return_67418 = t_67417;
-return return_67418;
+bool t_67358 = t_67354;
+if (!t_67358) {
+yv_str t_67359 = v_239216;
+yv_str t_67360 = (yv_str){"\?\?", 2};
+bool t_67361 = (yv_str_cmp(t_67359, t_67360) == 0);
+t_67358 = t_67361;
 }
-bool t_67419 = v_239298;
-bool t_67420 = t_67419;
-if (t_67420) {
-yv_str t_67421 = v_239282;
-yv_str t_67422 = (yv_str){"/", 1};
-bool t_67423 = (yv_str_cmp(t_67421, t_67422) == 0);
-bool t_67424 = t_67423;
-if (!t_67424) {
-yv_str t_67425 = v_239286;
-yv_str t_67426 = (yv_str){"/", 1};
-bool t_67427 = (yv_str_cmp(t_67425, t_67426) == 0);
-t_67424 = t_67427;
-}
-t_67420 = t_67424;
-}
-if (t_67420)
-{
-bool t_67428 = false;
-bool return_67429 = t_67428;
-return return_67429;
-}
-yv_str t_67430 = v_239282;
-yv_str t_67431 = (yv_str){"&", 1};
-bool t_67432 = (yv_str_cmp(t_67430, t_67431) == 0);
-bool t_67433 = t_67432;
-if (t_67433) {
-yv_str t_67434 = v_239286;
-yv_str t_67435 = (yv_str){"&", 1};
-bool t_67436 = (yv_str_cmp(t_67434, t_67435) == 0);
-t_67433 = t_67436;
-}
-bool t_67437 = t_67433;
-if (!t_67437) {
-yv_str t_67438 = v_239282;
-yv_str t_67439 = (yv_str){"\?", 1};
-bool t_67440 = (yv_str_cmp(t_67438, t_67439) == 0);
-bool t_67441 = t_67440;
-if (t_67441) {
-yv_str t_67442 = v_239286;
-int64_t t_67443 = INT64_C(0);
-uint8_t t_67444 = yv_str_at(t_67442, (int64_t)t_67443, 22824, 57);
-uint8_t t_67445 = UINT8_C(63);
-bool t_67446 = (t_67444 == t_67445);
-t_67441 = t_67446;
-}
-t_67437 = t_67441;
-}
-if (t_67437)
-{
-bool t_67447 = true;
-bool return_67448 = t_67447;
-return return_67448;
-}
-bool t_67449 = v_239290;
-bool t_67450 = t_67449;
-if (!t_67450) {
-yv_str t_67451 = v_239282;
-yv_str t_67452 = (yv_str){"..", 2};
-bool t_67453 = (yv_str_cmp(t_67451, t_67452) == 0);
-t_67450 = t_67453;
-}
-bool t_67454 = t_67450;
-if (!t_67454) {
-yv_str t_67455 = v_239286;
-yv_str t_67456 = (yv_str){"..", 2};
-bool t_67457 = (yv_str_cmp(t_67455, t_67456) == 0);
-t_67454 = t_67457;
-}
-if (t_67454)
-{
-bool t_67458 = false;
-bool return_67459 = t_67458;
-return return_67459;
-}
-yv_str t_67460 = v_239286;
-yv_str t_67461 = (yv_str){".", 1};
-bool t_67462 = (yv_str_cmp(t_67460, t_67461) == 0);
-bool t_67463 = t_67462;
-if (t_67463) {
-yv_str t_67464 = v_239282;
-int64_t t_67465 = INT64_C(0);
-uint8_t t_67466 = yv_str_at(t_67464, (int64_t)t_67465, 22828, 24);
-uint8_t t_67467 = UINT8_C(48);
-bool t_67468 = (t_67466 >= t_67467);
-t_67463 = t_67468;
-}
-bool t_67469 = t_67463;
-if (t_67469) {
-yv_str t_67470 = v_239282;
-int64_t t_67471 = INT64_C(0);
-uint8_t t_67472 = yv_str_at(t_67470, (int64_t)t_67471, 22828, 42);
-uint8_t t_67473 = UINT8_C(57);
-bool t_67474 = (t_67472 <= t_67473);
-t_67469 = t_67474;
-}
-if (t_67469)
-{
-bool t_67475 = v_239302;
-bool t_67476 = (!t_67475);
-bool return_67477 = t_67476;
-return return_67477;
-}
-yv_str t_67478 = v_239282;
-yv_str t_67479 = (yv_str){".", 1};
-bool t_67480 = (yv_str_cmp(t_67478, t_67479) == 0);
-bool t_67481 = t_67480;
-if (t_67481) {
-yv_str t_67482 = v_239286;
-int64_t t_67483 = INT64_C(0);
-uint8_t t_67484 = yv_str_at(t_67482, (int64_t)t_67483, 22829, 23);
-uint8_t t_67485 = UINT8_C(48);
-bool t_67486 = (t_67484 >= t_67485);
-t_67481 = t_67486;
-}
-bool t_67487 = t_67481;
-if (t_67487) {
-yv_str t_67488 = v_239286;
-int64_t t_67489 = INT64_C(0);
-uint8_t t_67490 = yv_str_at(t_67488, (int64_t)t_67489, 22829, 42);
-uint8_t t_67491 = UINT8_C(57);
-bool t_67492 = (t_67490 <= t_67491);
-t_67487 = t_67492;
-}
-if (t_67487)
-{
-bool t_67493 = v_239302;
-bool t_67494 = (!t_67493);
-bool return_67495 = t_67494;
-return return_67495;
-}
-yv_str t_67496 = v_239282;
-yv_str t_67497 = (yv_str){".", 1};
-bool t_67498 = (yv_str_cmp(t_67496, t_67497) == 0);
-if (t_67498)
-{
-bool t_67499 = false;
-bool return_67500 = t_67499;
-return return_67500;
-}
-yv_str t_67501 = v_239286;
-yv_str t_67502 = (yv_str){".", 1};
-bool t_67503 = (yv_str_cmp(t_67501, t_67502) == 0);
-bool t_67504 = t_67503;
-if (!t_67504) {
-yv_str t_67505 = v_239286;
-yv_str t_67506 = (yv_str){"(", 1};
-bool t_67507 = (yv_str_cmp(t_67505, t_67506) == 0);
-t_67504 = t_67507;
-}
-bool t_67508 = t_67504;
-if (!t_67508) {
-yv_str t_67509 = v_239286;
-yv_str t_67510 = (yv_str){"[", 1};
-bool t_67511 = (yv_str_cmp(t_67509, t_67510) == 0);
-t_67508 = t_67511;
-}
-if (t_67508)
-{
-yv_str t_67512 = v_239282;
-bool t_67513 = sh_fn_906(t_67512);
-bool return_67514 = t_67513;
-return return_67514;
-}
-bool t_67515 = v_239306;
-bool t_67516 = t_67515;
-if (t_67516) {
-yv_str t_67517 = v_239286;
-yv_str t_67518 = (yv_str){"catch", 5};
-bool t_67519 = (yv_str_cmp(t_67517, t_67518) != 0);
-t_67516 = t_67519;
-}
-bool t_67520 = t_67516;
-if (t_67520) {
-yv_str t_67521 = v_239286;
-yv_str t_67522 = (yv_str){"else", 4};
-bool t_67523 = (yv_str_cmp(t_67521, t_67522) != 0);
-t_67520 = t_67523;
-}
-bool t_67524 = t_67520;
-if (t_67524) {
-yv_str t_67525 = v_239286;
-yv_str t_67526 = (yv_str){"of", 2};
-bool t_67527 = (yv_str_cmp(t_67525, t_67526) != 0);
-t_67524 = t_67527;
-}
-bool t_67528 = t_67524;
-if (t_67528) {
-yv_str t_67529 = v_239286;
-int64_t t_67530 = INT64_C(0);
-uint8_t t_67531 = yv_str_at(t_67529, (int64_t)t_67530, 22833, 74);
-uint8_t t_67532 = UINT8_C(65);
-bool t_67533 = (t_67531 >= t_67532);
-bool t_67534 = t_67533;
-if (t_67534) {
-yv_str t_67535 = v_239286;
-int64_t t_67536 = INT64_C(0);
-uint8_t t_67537 = yv_str_at(t_67535, (int64_t)t_67536, 22833, 93);
-uint8_t t_67538 = UINT8_C(90);
-bool t_67539 = (t_67537 <= t_67538);
-t_67534 = t_67539;
-}
-bool t_67540 = t_67534;
-if (!t_67540) {
-yv_str t_67541 = v_239286;
-int64_t t_67542 = INT64_C(0);
-uint8_t t_67543 = yv_str_at(t_67541, (int64_t)t_67542, 22834, 9);
-uint8_t t_67544 = UINT8_C(97);
-bool t_67545 = (t_67543 >= t_67544);
-bool t_67546 = t_67545;
-if (t_67546) {
-yv_str t_67547 = v_239286;
-int64_t t_67548 = INT64_C(0);
-uint8_t t_67549 = yv_str_at(t_67547, (int64_t)t_67548, 22834, 28);
-uint8_t t_67550 = UINT8_C(122);
-bool t_67551 = (t_67549 <= t_67550);
-t_67546 = t_67551;
-}
-t_67540 = t_67546;
-}
-bool t_67552 = t_67540;
-if (!t_67552) {
-yv_str t_67553 = v_239286;
-yv_str t_67554 = (yv_str){"\?", 1};
-bool t_67555 = (yv_str_cmp(t_67553, t_67554) == 0);
-t_67552 = t_67555;
-}
-bool t_67556 = t_67552;
-if (!t_67556) {
-yv_str t_67557 = v_239286;
-yv_str t_67558 = (yv_str){"\?\?", 2};
-bool t_67559 = (yv_str_cmp(t_67557, t_67558) == 0);
-t_67556 = t_67559;
-}
-t_67528 = t_67556;
-}
-if (t_67528)
-{
-bool t_67560 = false;
-bool return_67561 = t_67560;
-return return_67561;
-}
-bool t_67562 = true;
-bool return_67563 = t_67562;
-return return_67563;
+bool return_67362 = t_67358;
+return return_67362;
 }
 }
-static sh_result_16 sh_fn_911(yv_str v_239599, yv_vec v_239603)
+static bool sh_fn_910(yv_str v_239289, yv_str v_239293, bool v_239297, bool v_239301, bool v_239305, bool v_239309, bool v_239313)
 {
 {
-yv_string t_67564 = (yv_string){0};
-yv_string v_239616 = t_67564;
-t_67564 = (yv_string){0};
-yv_string_drop(&(t_67564));
-yv_vec t_67565 = yv_vec_with_cap((int64_t)sizeof(uint8_t), 0, 22843, 28);
-yv_vec v_239623 = t_67565;
-t_67565 = (yv_vec){0};
-yv_vec_free(&(t_67565));
-bool t_67566 = false;
-bool v_239634 = t_67566;
+yv_str t_67363 = v_239293;
+yv_str t_67364 = (yv_str){"{", 1};
+bool t_67365 = (yv_str_cmp(t_67363, t_67364) == 0);
+if (t_67365)
+{
+bool t_67366 = v_239301;
+bool t_67367 = (!t_67366);
+bool return_67368 = t_67367;
+return return_67368;
+}
+yv_str t_67369 = v_239293;
+yv_str t_67370 = (yv_str){"}", 1};
+bool t_67371 = (yv_str_cmp(t_67369, t_67370) == 0);
+if (t_67371)
+{
+yv_str t_67372 = v_239289;
+yv_str t_67373 = (yv_str){"{", 1};
+bool t_67374 = (yv_str_cmp(t_67372, t_67373) != 0);
+bool t_67375 = t_67374;
+if (t_67375) {
+bool t_67376 = v_239301;
+bool t_67377 = (!t_67376);
+t_67375 = t_67377;
+}
+bool return_67378 = t_67375;
+return return_67378;
+}
+yv_str t_67379 = v_239289;
+yv_str t_67380 = (yv_str){"{", 1};
+bool t_67381 = (yv_str_cmp(t_67379, t_67380) == 0);
+if (t_67381)
+{
+bool t_67382 = v_239301;
+bool t_67383 = (!t_67382);
+bool return_67384 = t_67383;
+return return_67384;
+}
+yv_str t_67385 = v_239293;
+yv_str t_67386 = (yv_str){",", 1};
+bool t_67387 = (yv_str_cmp(t_67385, t_67386) == 0);
+bool t_67388 = t_67387;
+if (!t_67388) {
+yv_str t_67389 = v_239293;
+yv_str t_67390 = (yv_str){":", 1};
+bool t_67391 = (yv_str_cmp(t_67389, t_67390) == 0);
+t_67388 = t_67391;
+}
+bool t_67392 = t_67388;
+if (!t_67392) {
+yv_str t_67393 = v_239293;
+yv_str t_67394 = (yv_str){")", 1};
+bool t_67395 = (yv_str_cmp(t_67393, t_67394) == 0);
+t_67392 = t_67395;
+}
+bool t_67396 = t_67392;
+if (!t_67396) {
+yv_str t_67397 = v_239293;
+yv_str t_67398 = (yv_str){"]", 1};
+bool t_67399 = (yv_str_cmp(t_67397, t_67398) == 0);
+t_67396 = t_67399;
+}
+if (t_67396)
+{
+bool t_67400 = false;
+bool return_67401 = t_67400;
+return return_67401;
+}
+yv_str t_67402 = v_239289;
+yv_str t_67403 = (yv_str){"(", 1};
+bool t_67404 = (yv_str_cmp(t_67402, t_67403) == 0);
+bool t_67405 = t_67404;
+if (!t_67405) {
+yv_str t_67406 = v_239289;
+yv_str t_67407 = (yv_str){"[", 1};
+bool t_67408 = (yv_str_cmp(t_67406, t_67407) == 0);
+t_67405 = t_67408;
+}
+if (t_67405)
+{
+bool t_67409 = false;
+bool return_67410 = t_67409;
+return return_67410;
+}
+yv_str t_67411 = v_239289;
+yv_str t_67412 = (yv_str){",", 1};
+bool t_67413 = (yv_str_cmp(t_67411, t_67412) == 0);
+bool t_67414 = t_67413;
+if (!t_67414) {
+yv_str t_67415 = v_239289;
+yv_str t_67416 = (yv_str){":", 1};
+bool t_67417 = (yv_str_cmp(t_67415, t_67416) == 0);
+t_67414 = t_67417;
+}
+if (t_67414)
+{
+bool t_67418 = true;
+bool return_67419 = t_67418;
+return return_67419;
+}
+bool t_67420 = v_239305;
+bool t_67421 = t_67420;
+if (t_67421) {
+yv_str t_67422 = v_239289;
+yv_str t_67423 = (yv_str){"/", 1};
+bool t_67424 = (yv_str_cmp(t_67422, t_67423) == 0);
+bool t_67425 = t_67424;
+if (!t_67425) {
+yv_str t_67426 = v_239293;
+yv_str t_67427 = (yv_str){"/", 1};
+bool t_67428 = (yv_str_cmp(t_67426, t_67427) == 0);
+t_67425 = t_67428;
+}
+t_67421 = t_67425;
+}
+if (t_67421)
+{
+bool t_67429 = false;
+bool return_67430 = t_67429;
+return return_67430;
+}
+yv_str t_67431 = v_239289;
+yv_str t_67432 = (yv_str){"&", 1};
+bool t_67433 = (yv_str_cmp(t_67431, t_67432) == 0);
+bool t_67434 = t_67433;
+if (t_67434) {
+yv_str t_67435 = v_239293;
+yv_str t_67436 = (yv_str){"&", 1};
+bool t_67437 = (yv_str_cmp(t_67435, t_67436) == 0);
+t_67434 = t_67437;
+}
+bool t_67438 = t_67434;
+if (!t_67438) {
+yv_str t_67439 = v_239289;
+yv_str t_67440 = (yv_str){"\?", 1};
+bool t_67441 = (yv_str_cmp(t_67439, t_67440) == 0);
+bool t_67442 = t_67441;
+if (t_67442) {
+yv_str t_67443 = v_239293;
+int64_t t_67444 = INT64_C(0);
+uint8_t t_67445 = yv_str_at(t_67443, (int64_t)t_67444, 22825, 57);
+uint8_t t_67446 = UINT8_C(63);
+bool t_67447 = (t_67445 == t_67446);
+t_67442 = t_67447;
+}
+t_67438 = t_67442;
+}
+if (t_67438)
+{
+bool t_67448 = true;
+bool return_67449 = t_67448;
+return return_67449;
+}
+bool t_67450 = v_239297;
+bool t_67451 = t_67450;
+if (!t_67451) {
+yv_str t_67452 = v_239289;
+yv_str t_67453 = (yv_str){"..", 2};
+bool t_67454 = (yv_str_cmp(t_67452, t_67453) == 0);
+t_67451 = t_67454;
+}
+bool t_67455 = t_67451;
+if (!t_67455) {
+yv_str t_67456 = v_239293;
+yv_str t_67457 = (yv_str){"..", 2};
+bool t_67458 = (yv_str_cmp(t_67456, t_67457) == 0);
+t_67455 = t_67458;
+}
+if (t_67455)
+{
+bool t_67459 = false;
+bool return_67460 = t_67459;
+return return_67460;
+}
+yv_str t_67461 = v_239293;
+yv_str t_67462 = (yv_str){".", 1};
+bool t_67463 = (yv_str_cmp(t_67461, t_67462) == 0);
+bool t_67464 = t_67463;
+if (t_67464) {
+yv_str t_67465 = v_239289;
+int64_t t_67466 = INT64_C(0);
+uint8_t t_67467 = yv_str_at(t_67465, (int64_t)t_67466, 22829, 24);
+uint8_t t_67468 = UINT8_C(48);
+bool t_67469 = (t_67467 >= t_67468);
+t_67464 = t_67469;
+}
+bool t_67470 = t_67464;
+if (t_67470) {
+yv_str t_67471 = v_239289;
+int64_t t_67472 = INT64_C(0);
+uint8_t t_67473 = yv_str_at(t_67471, (int64_t)t_67472, 22829, 42);
+uint8_t t_67474 = UINT8_C(57);
+bool t_67475 = (t_67473 <= t_67474);
+t_67470 = t_67475;
+}
+if (t_67470)
+{
+bool t_67476 = v_239309;
+bool t_67477 = (!t_67476);
+bool return_67478 = t_67477;
+return return_67478;
+}
+yv_str t_67479 = v_239289;
+yv_str t_67480 = (yv_str){".", 1};
+bool t_67481 = (yv_str_cmp(t_67479, t_67480) == 0);
+bool t_67482 = t_67481;
+if (t_67482) {
+yv_str t_67483 = v_239293;
+int64_t t_67484 = INT64_C(0);
+uint8_t t_67485 = yv_str_at(t_67483, (int64_t)t_67484, 22830, 23);
+uint8_t t_67486 = UINT8_C(48);
+bool t_67487 = (t_67485 >= t_67486);
+t_67482 = t_67487;
+}
+bool t_67488 = t_67482;
+if (t_67488) {
+yv_str t_67489 = v_239293;
+int64_t t_67490 = INT64_C(0);
+uint8_t t_67491 = yv_str_at(t_67489, (int64_t)t_67490, 22830, 42);
+uint8_t t_67492 = UINT8_C(57);
+bool t_67493 = (t_67491 <= t_67492);
+t_67488 = t_67493;
+}
+if (t_67488)
+{
+bool t_67494 = v_239309;
+bool t_67495 = (!t_67494);
+bool return_67496 = t_67495;
+return return_67496;
+}
+yv_str t_67497 = v_239289;
+yv_str t_67498 = (yv_str){".", 1};
+bool t_67499 = (yv_str_cmp(t_67497, t_67498) == 0);
+if (t_67499)
+{
+bool t_67500 = false;
+bool return_67501 = t_67500;
+return return_67501;
+}
+yv_str t_67502 = v_239293;
+yv_str t_67503 = (yv_str){".", 1};
+bool t_67504 = (yv_str_cmp(t_67502, t_67503) == 0);
+bool t_67505 = t_67504;
+if (!t_67505) {
+yv_str t_67506 = v_239293;
+yv_str t_67507 = (yv_str){"(", 1};
+bool t_67508 = (yv_str_cmp(t_67506, t_67507) == 0);
+t_67505 = t_67508;
+}
+bool t_67509 = t_67505;
+if (!t_67509) {
+yv_str t_67510 = v_239293;
+yv_str t_67511 = (yv_str){"[", 1};
+bool t_67512 = (yv_str_cmp(t_67510, t_67511) == 0);
+t_67509 = t_67512;
+}
+if (t_67509)
+{
+yv_str t_67513 = v_239289;
+bool t_67514 = sh_fn_906(t_67513);
+bool return_67515 = t_67514;
+return return_67515;
+}
+bool t_67516 = v_239313;
+bool t_67517 = t_67516;
+if (t_67517) {
+yv_str t_67518 = v_239293;
+yv_str t_67519 = (yv_str){"catch", 5};
+bool t_67520 = (yv_str_cmp(t_67518, t_67519) != 0);
+t_67517 = t_67520;
+}
+bool t_67521 = t_67517;
+if (t_67521) {
+yv_str t_67522 = v_239293;
+yv_str t_67523 = (yv_str){"else", 4};
+bool t_67524 = (yv_str_cmp(t_67522, t_67523) != 0);
+t_67521 = t_67524;
+}
+bool t_67525 = t_67521;
+if (t_67525) {
+yv_str t_67526 = v_239293;
+yv_str t_67527 = (yv_str){"of", 2};
+bool t_67528 = (yv_str_cmp(t_67526, t_67527) != 0);
+t_67525 = t_67528;
+}
+bool t_67529 = t_67525;
+if (t_67529) {
+yv_str t_67530 = v_239293;
+int64_t t_67531 = INT64_C(0);
+uint8_t t_67532 = yv_str_at(t_67530, (int64_t)t_67531, 22834, 74);
+uint8_t t_67533 = UINT8_C(65);
+bool t_67534 = (t_67532 >= t_67533);
+bool t_67535 = t_67534;
+if (t_67535) {
+yv_str t_67536 = v_239293;
+int64_t t_67537 = INT64_C(0);
+uint8_t t_67538 = yv_str_at(t_67536, (int64_t)t_67537, 22834, 93);
+uint8_t t_67539 = UINT8_C(90);
+bool t_67540 = (t_67538 <= t_67539);
+t_67535 = t_67540;
+}
+bool t_67541 = t_67535;
+if (!t_67541) {
+yv_str t_67542 = v_239293;
+int64_t t_67543 = INT64_C(0);
+uint8_t t_67544 = yv_str_at(t_67542, (int64_t)t_67543, 22835, 9);
+uint8_t t_67545 = UINT8_C(97);
+bool t_67546 = (t_67544 >= t_67545);
+bool t_67547 = t_67546;
+if (t_67547) {
+yv_str t_67548 = v_239293;
+int64_t t_67549 = INT64_C(0);
+uint8_t t_67550 = yv_str_at(t_67548, (int64_t)t_67549, 22835, 28);
+uint8_t t_67551 = UINT8_C(122);
+bool t_67552 = (t_67550 <= t_67551);
+t_67547 = t_67552;
+}
+t_67541 = t_67547;
+}
+bool t_67553 = t_67541;
+if (!t_67553) {
+yv_str t_67554 = v_239293;
+yv_str t_67555 = (yv_str){"\?", 1};
+bool t_67556 = (yv_str_cmp(t_67554, t_67555) == 0);
+t_67553 = t_67556;
+}
+bool t_67557 = t_67553;
+if (!t_67557) {
+yv_str t_67558 = v_239293;
+yv_str t_67559 = (yv_str){"\?\?", 2};
+bool t_67560 = (yv_str_cmp(t_67558, t_67559) == 0);
+t_67557 = t_67560;
+}
+t_67529 = t_67557;
+}
+if (t_67529)
+{
+bool t_67561 = false;
+bool return_67562 = t_67561;
+return return_67562;
+}
+bool t_67563 = true;
+bool return_67564 = t_67563;
+return return_67564;
+}
+}
+static sh_result_16 sh_fn_911(yv_str v_239606, yv_vec v_239610)
+{
+{
+yv_string t_67565 = (yv_string){0};
+yv_string v_239623 = t_67565;
+t_67565 = (yv_string){0};
+yv_string_drop(&(t_67565));
+yv_vec t_67566 = yv_vec_with_cap((int64_t)sizeof(uint8_t), 0, 22844, 28);
+yv_vec v_239630 = t_67566;
+t_67566 = (yv_vec){0};
+yv_vec_free(&(t_67566));
 bool t_67567 = false;
-bool v_239639 = t_67567;
+bool v_239641 = t_67567;
 bool t_67568 = false;
-bool v_239644 = t_67568;
+bool v_239646 = t_67568;
 bool t_67569 = false;
-bool v_239649 = t_67569;
-int64_t t_67570 = INT64_C(1);
-int64_t t_67571 = yv_neg_i64(t_67570, 22848, 20);
-int64_t v_239654 = t_67571;
-int64_t t_67572 = INT64_C(0);
-int64_t v_239660 = t_67572;
+bool v_239651 = t_67569;
+bool t_67570 = false;
+bool v_239656 = t_67570;
+int64_t t_67571 = INT64_C(1);
+int64_t t_67572 = yv_neg_i64(t_67571, 22849, 20);
+int64_t v_239661 = t_67572;
+int64_t t_67573 = INT64_C(0);
+int64_t v_239667 = t_67573;
 {
-for (int64_t iter_67573 = 0; iter_67573 < (v_239603).len; iter_67573++) {
-sh_type_100 v_239665 = ((sh_type_100 *)(v_239603).ptr)[iter_67573];
+for (int64_t iter_67574 = 0; iter_67574 < (v_239610).len; iter_67574++) {
+sh_type_100 v_239672 = ((sh_type_100 *)(v_239610).ptr)[iter_67574];
 {
-sh_type_100 t_67574 = v_239665;
-int64_t t_67575 = (t_67574).f_0;
-int64_t t_67576 = v_239660;
-bool t_67577 = (t_67575 < t_67576);
-bool t_67578 = t_67577;
-if (!t_67578) {
-sh_type_100 t_67579 = v_239665;
-int64_t t_67580 = (t_67579).f_0;
-sh_type_100 t_67581 = v_239665;
-int64_t t_67582 = (t_67581).f_1;
-bool t_67583 = (t_67580 >= t_67582);
-t_67578 = t_67583;
+sh_type_100 t_67575 = v_239672;
+int64_t t_67576 = (t_67575).f_0;
+int64_t t_67577 = v_239667;
+bool t_67578 = (t_67576 < t_67577);
+bool t_67579 = t_67578;
+if (!t_67579) {
+sh_type_100 t_67580 = v_239672;
+int64_t t_67581 = (t_67580).f_0;
+sh_type_100 t_67582 = v_239672;
+int64_t t_67583 = (t_67582).f_1;
+bool t_67584 = (t_67581 >= t_67583);
+t_67579 = t_67584;
 }
-bool t_67584 = t_67578;
-if (!t_67584) {
-sh_type_100 t_67585 = v_239665;
-int64_t t_67586 = (t_67585).f_1;
-yv_str t_67587 = v_239599;
-int64_t t_67588 = (t_67587).len;
-bool t_67589 = (t_67586 > t_67588);
-t_67584 = t_67589;
+bool t_67585 = t_67579;
+if (!t_67585) {
+sh_type_100 t_67586 = v_239672;
+int64_t t_67587 = (t_67586).f_1;
+yv_str t_67588 = v_239606;
+int64_t t_67589 = (t_67588).len;
+bool t_67590 = (t_67587 > t_67589);
+t_67585 = t_67590;
 }
-if (t_67584)
+if (t_67585)
 {
-yv_str t_67590 = (yv_str){"invalid formatter source range", 30};
-yv_string t_67591 = yv_string_from(t_67590, 22852, 57);
-sh_result_16 t_67592 = (sh_result_16){ .ok = false, .err = t_67591 };
-t_67591 = (yv_string){0};
-sh_result_16 return_67593 = t_67592;
-t_67592 = (sh_result_16){0};
-sh_result_drop_16(&(t_67592));
-yv_string_drop(&(t_67591));
-yv_vec_free(&(v_239623));
-yv_string_drop(&(v_239616));
-return return_67593;
-sh_result_drop_16(&(t_67592));
-yv_string_drop(&(t_67591));
+yv_str t_67591 = (yv_str){"invalid formatter source range", 30};
+yv_string t_67592 = yv_string_from(t_67591, 22853, 57);
+sh_result_16 t_67593 = (sh_result_16){ .ok = false, .err = t_67592 };
+t_67592 = (yv_string){0};
+sh_result_16 return_67594 = t_67593;
+t_67593 = (sh_result_16){0};
+sh_result_drop_16(&(t_67593));
+yv_string_drop(&(t_67592));
+yv_vec_free(&(v_239630));
+yv_string_drop(&(v_239623));
+return return_67594;
+sh_result_drop_16(&(t_67593));
+yv_string_drop(&(t_67592));
 }
-yv_str t_67594 = v_239599;
-sh_type_100 t_67595 = v_239665;
-int64_t t_67596 = (t_67595).f_0;
-sh_type_100 t_67597 = v_239665;
-int64_t t_67598 = (t_67597).f_1;
-yv_str t_67599 = yv_str_slice(t_67594, t_67596, t_67598, 22854, 20);
-yv_str v_239707 = t_67599;
-bool t_67600 = false;
-bool v_239721 = t_67600;
-sh_type_100 t_67601 = v_239665;
-int64_t t_67602 = (t_67601).f_2;
-int64_t t_67603 = INT64_C(0);
-bool t_67604 = (t_67602 == t_67603);
-bool t_67605 = t_67604;
-if (t_67605) {
-yv_str t_67606 = v_239707;
-yv_str t_67607 = (yv_str){")", 1};
-bool t_67608 = (yv_str_cmp(t_67606, t_67607) == 0);
-bool t_67609 = t_67608;
-if (!t_67609) {
-yv_str t_67610 = v_239707;
-yv_str t_67611 = (yv_str){"]", 1};
-bool t_67612 = (yv_str_cmp(t_67610, t_67611) == 0);
-t_67609 = t_67612;
+yv_str t_67595 = v_239606;
+sh_type_100 t_67596 = v_239672;
+int64_t t_67597 = (t_67596).f_0;
+sh_type_100 t_67598 = v_239672;
+int64_t t_67599 = (t_67598).f_1;
+yv_str t_67600 = yv_str_slice(t_67595, t_67597, t_67599, 22855, 20);
+yv_str v_239714 = t_67600;
+bool t_67601 = false;
+bool v_239728 = t_67601;
+sh_type_100 t_67602 = v_239672;
+int64_t t_67603 = (t_67602).f_2;
+int64_t t_67604 = INT64_C(0);
+bool t_67605 = (t_67603 == t_67604);
+bool t_67606 = t_67605;
+if (t_67606) {
+yv_str t_67607 = v_239714;
+yv_str t_67608 = (yv_str){")", 1};
+bool t_67609 = (yv_str_cmp(t_67607, t_67608) == 0);
+bool t_67610 = t_67609;
+if (!t_67610) {
+yv_str t_67611 = v_239714;
+yv_str t_67612 = (yv_str){"]", 1};
+bool t_67613 = (yv_str_cmp(t_67611, t_67612) == 0);
+t_67610 = t_67613;
 }
-bool t_67613 = t_67609;
-if (!t_67613) {
-yv_str t_67614 = v_239707;
-yv_str t_67615 = (yv_str){"}", 1};
-bool t_67616 = (yv_str_cmp(t_67614, t_67615) == 0);
-t_67613 = t_67616;
+bool t_67614 = t_67610;
+if (!t_67614) {
+yv_str t_67615 = v_239714;
+yv_str t_67616 = (yv_str){"}", 1};
+bool t_67617 = (yv_str_cmp(t_67615, t_67616) == 0);
+t_67614 = t_67617;
 }
-t_67605 = t_67613;
+t_67606 = t_67614;
 }
-if (t_67605)
+if (t_67606)
 {
-int64_t t_67617 = (v_239623).len;
-int64_t t_67618 = INT64_C(0);
-bool t_67619 = (t_67617 == t_67618);
-if (t_67619)
+int64_t t_67618 = (v_239630).len;
+int64_t t_67619 = INT64_C(0);
+bool t_67620 = (t_67618 == t_67619);
+if (t_67620)
 {
-yv_str t_67620 = (yv_str){"unmatched closing delimiter", 27};
-yv_string t_67621 = yv_string_from(t_67620, 22857, 76);
-sh_result_16 t_67622 = (sh_result_16){ .ok = false, .err = t_67621 };
-t_67621 = (yv_string){0};
-sh_result_16 return_67623 = t_67622;
-t_67622 = (sh_result_16){0};
-sh_result_drop_16(&(t_67622));
-yv_string_drop(&(t_67621));
-yv_vec_free(&(v_239623));
-yv_string_drop(&(v_239616));
-return return_67623;
-sh_result_drop_16(&(t_67622));
-yv_string_drop(&(t_67621));
+yv_str t_67621 = (yv_str){"unmatched closing delimiter", 27};
+yv_string t_67622 = yv_string_from(t_67621, 22858, 76);
+sh_result_16 t_67623 = (sh_result_16){ .ok = false, .err = t_67622 };
+t_67622 = (yv_string){0};
+sh_result_16 return_67624 = t_67623;
+t_67623 = (sh_result_16){0};
+sh_result_drop_16(&(t_67623));
+yv_string_drop(&(t_67622));
+yv_vec_free(&(v_239630));
+yv_string_drop(&(v_239623));
+return return_67624;
+sh_result_drop_16(&(t_67623));
+yv_string_drop(&(t_67622));
 }
-int64_t t_67624 = (v_239623).len;
-int64_t t_67625 = INT64_C(1);
-int64_t t_67626 = yv_sub_i64(t_67624, t_67625, 22858, 41);
-uint8_t t_67627 = *(uint8_t *)yv_vec_at(&(v_239623), (int64_t)sizeof(uint8_t), t_67626, 22858, 23);
-uint8_t v_239767 = t_67627;
-uint8_t t_67628 = v_239767;
-uint8_t t_67629 = UINT8_C(99);
-bool t_67630 = (t_67628 == t_67629);
-v_239721 = t_67630;
-yv_str t_67631 = v_239707;
-yv_str t_67632 = (yv_str){")", 1};
-bool t_67633 = (yv_str_cmp(t_67631, t_67632) == 0);
-bool t_67634 = t_67633;
-if (t_67634) {
-uint8_t t_67635 = v_239767;
-uint8_t t_67636 = UINT8_C(40);
-bool t_67637 = (t_67635 != t_67636);
-t_67634 = t_67637;
+int64_t t_67625 = (v_239630).len;
+int64_t t_67626 = INT64_C(1);
+int64_t t_67627 = yv_sub_i64(t_67625, t_67626, 22859, 41);
+uint8_t t_67628 = *(uint8_t *)yv_vec_at(&(v_239630), (int64_t)sizeof(uint8_t), t_67627, 22859, 23);
+uint8_t v_239774 = t_67628;
+uint8_t t_67629 = v_239774;
+uint8_t t_67630 = UINT8_C(99);
+bool t_67631 = (t_67629 == t_67630);
+v_239728 = t_67631;
+yv_str t_67632 = v_239714;
+yv_str t_67633 = (yv_str){")", 1};
+bool t_67634 = (yv_str_cmp(t_67632, t_67633) == 0);
+bool t_67635 = t_67634;
+if (t_67635) {
+uint8_t t_67636 = v_239774;
+uint8_t t_67637 = UINT8_C(40);
+bool t_67638 = (t_67636 != t_67637);
+t_67635 = t_67638;
 }
-bool t_67638 = t_67634;
-if (!t_67638) {
-yv_str t_67639 = v_239707;
-yv_str t_67640 = (yv_str){"]", 1};
-bool t_67641 = (yv_str_cmp(t_67639, t_67640) == 0);
-bool t_67642 = t_67641;
-if (t_67642) {
-uint8_t t_67643 = v_239767;
-uint8_t t_67644 = UINT8_C(91);
-bool t_67645 = (t_67643 != t_67644);
-t_67642 = t_67645;
+bool t_67639 = t_67635;
+if (!t_67639) {
+yv_str t_67640 = v_239714;
+yv_str t_67641 = (yv_str){"]", 1};
+bool t_67642 = (yv_str_cmp(t_67640, t_67641) == 0);
+bool t_67643 = t_67642;
+if (t_67643) {
+uint8_t t_67644 = v_239774;
+uint8_t t_67645 = UINT8_C(91);
+bool t_67646 = (t_67644 != t_67645);
+t_67643 = t_67646;
 }
-t_67638 = t_67642;
+t_67639 = t_67643;
 }
-bool t_67646 = t_67638;
-if (!t_67646) {
-yv_str t_67647 = v_239707;
-yv_str t_67648 = (yv_str){"}", 1};
-bool t_67649 = (yv_str_cmp(t_67647, t_67648) == 0);
-bool t_67650 = t_67649;
-if (t_67650) {
-uint8_t t_67651 = v_239767;
-uint8_t t_67652 = UINT8_C(123);
-bool t_67653 = (t_67651 != t_67652);
-t_67650 = t_67653;
+bool t_67647 = t_67639;
+if (!t_67647) {
+yv_str t_67648 = v_239714;
+yv_str t_67649 = (yv_str){"}", 1};
+bool t_67650 = (yv_str_cmp(t_67648, t_67649) == 0);
+bool t_67651 = t_67650;
+if (t_67651) {
+uint8_t t_67652 = v_239774;
+uint8_t t_67653 = UINT8_C(123);
+bool t_67654 = (t_67652 != t_67653);
+t_67651 = t_67654;
 }
-bool t_67654 = t_67650;
-if (t_67654) {
-bool t_67655 = v_239721;
-bool t_67656 = (!t_67655);
-t_67654 = t_67656;
+bool t_67655 = t_67651;
+if (t_67655) {
+bool t_67656 = v_239728;
+bool t_67657 = (!t_67656);
+t_67655 = t_67657;
 }
-t_67646 = t_67654;
+t_67647 = t_67655;
 }
-if (t_67646)
+if (t_67647)
 {
-yv_str t_67657 = (yv_str){"mismatched closing delimiter", 28};
-yv_string t_67658 = yv_string_from(t_67657, 22862, 59);
-sh_result_16 t_67659 = (sh_result_16){ .ok = false, .err = t_67658 };
-t_67658 = (yv_string){0};
-sh_result_16 return_67660 = t_67659;
-t_67659 = (sh_result_16){0};
-sh_result_drop_16(&(t_67659));
-yv_string_drop(&(t_67658));
-yv_vec_free(&(v_239623));
-yv_string_drop(&(v_239616));
-return return_67660;
-sh_result_drop_16(&(t_67659));
-yv_string_drop(&(t_67658));
+yv_str t_67658 = (yv_str){"mismatched closing delimiter", 28};
+yv_string t_67659 = yv_string_from(t_67658, 22863, 59);
+sh_result_16 t_67660 = (sh_result_16){ .ok = false, .err = t_67659 };
+t_67659 = (yv_string){0};
+sh_result_16 return_67661 = t_67660;
+t_67660 = (sh_result_16){0};
+sh_result_drop_16(&(t_67660));
+yv_string_drop(&(t_67659));
+yv_vec_free(&(v_239630));
+yv_string_drop(&(v_239623));
+return return_67661;
+sh_result_drop_16(&(t_67660));
+yv_string_drop(&(t_67659));
 }
-sh_optional_0 t_67661 = (sh_optional_0){0};
-if ((v_239623).len > 0) {
-(v_239623).len--;
-t_67661.val = ((uint8_t *)(v_239623).ptr)[(v_239623).len];
-t_67661.has = true;
+sh_optional_0 t_67662 = (sh_optional_0){0};
+if ((v_239630).len > 0) {
+(v_239630).len--;
+t_67662.val = ((uint8_t *)(v_239630).ptr)[(v_239630).len];
+t_67662.has = true;
 }
 }
-int64_t t_67662 = INT64_C(0);
-int64_t v_239844 = t_67662;
-yv_str t_67663 = v_239707;
-bool t_67664 = sh_fn_907(t_67663);
-bool v_239849 = t_67664;
-bool t_67665 = false;
-bool v_239857 = t_67665;
-sh_type_100 t_67666 = v_239665;
-int64_t t_67667 = (t_67666).f_2;
-int64_t t_67668 = INT64_C(3);
-bool t_67669 = (t_67667 != t_67668);
-if (t_67669)
+int64_t t_67663 = INT64_C(0);
+int64_t v_239851 = t_67663;
+yv_str t_67664 = v_239714;
+bool t_67665 = sh_fn_907(t_67664);
+bool v_239856 = t_67665;
+bool t_67666 = false;
+bool v_239864 = t_67666;
+sh_type_100 t_67667 = v_239672;
+int64_t t_67668 = (t_67667).f_2;
+int64_t t_67669 = INT64_C(3);
+bool t_67670 = (t_67668 != t_67669);
+if (t_67670)
 {
-int64_t t_67670 = v_239654;
-int64_t t_67671 = INT64_C(0);
-bool t_67672 = (t_67670 < t_67671);
-if (t_67672)
+int64_t t_67671 = v_239661;
+int64_t t_67672 = INT64_C(0);
+bool t_67673 = (t_67671 < t_67672);
+if (t_67673)
 {
-int64_t t_67673 = (v_239623).len;
-int64_t t_67674 = INT64_C(4);
-int64_t t_67675 = yv_mul_i64(t_67673, t_67674, 22871, 35);
-v_239844 = t_67675;
-bool t_67676 = v_239644;
-bool t_67677 = t_67676;
-if (t_67677) {
-int64_t t_67678 = (v_239623).len;
-int64_t t_67679 = INT64_C(0);
-bool t_67680 = (t_67678 == t_67679);
-bool t_67681 = t_67680;
-if (!t_67681) {
-int64_t t_67682 = (v_239623).len;
-int64_t t_67683 = INT64_C(1);
-int64_t t_67684 = yv_sub_i64(t_67682, t_67683, 22873, 75);
-uint8_t t_67685 = *(uint8_t *)yv_vec_at(&(v_239623), (int64_t)sizeof(uint8_t), t_67684, 22873, 57);
-uint8_t t_67686 = UINT8_C(123);
-bool t_67687 = (t_67685 == t_67686);
-t_67681 = t_67687;
+int64_t t_67674 = (v_239630).len;
+int64_t t_67675 = INT64_C(4);
+int64_t t_67676 = yv_mul_i64(t_67674, t_67675, 22872, 35);
+v_239851 = t_67676;
+bool t_67677 = v_239651;
+bool t_67678 = t_67677;
+if (t_67678) {
+int64_t t_67679 = (v_239630).len;
+int64_t t_67680 = INT64_C(0);
+bool t_67681 = (t_67679 == t_67680);
+bool t_67682 = t_67681;
+if (!t_67682) {
+int64_t t_67683 = (v_239630).len;
+int64_t t_67684 = INT64_C(1);
+int64_t t_67685 = yv_sub_i64(t_67683, t_67684, 22874, 75);
+uint8_t t_67686 = *(uint8_t *)yv_vec_at(&(v_239630), (int64_t)sizeof(uint8_t), t_67685, 22874, 57);
+uint8_t t_67687 = UINT8_C(123);
+bool t_67688 = (t_67686 == t_67687);
+t_67682 = t_67688;
 }
-t_67677 = t_67681;
+t_67678 = t_67682;
 }
-if (t_67677)
+if (t_67678)
 {
-int64_t t_67688 = INT64_C(4);
-v_239844 = yv_add_i64(v_239844, t_67688, 22874, 25);
+int64_t t_67689 = INT64_C(4);
+v_239851 = yv_add_i64(v_239851, t_67689, 22875, 25);
 }
 }
 else
 {
-yv_str t_67689 = v_239599;
-int64_t t_67690 = v_239654;
-int64_t t_67691 = v_239660;
-yv_str t_67692 = yv_str_slice(t_67689, t_67690, t_67691, 22877, 28);
-yv_str v_239919 = t_67692;
-sh_type_100 t_67693 = v_239665;
-int64_t t_67694 = (t_67693).f_0;
-int64_t t_67695 = v_239660;
-bool t_67696 = (t_67694 == t_67695);
-bool v_239929 = t_67696;
-yv_str t_67697 = v_239707;
-yv_str t_67698 = (yv_str){"{", 1};
-bool t_67699 = (yv_str_cmp(t_67697, t_67698) == 0);
-if (t_67699)
+yv_str t_67690 = v_239606;
+int64_t t_67691 = v_239661;
+int64_t t_67692 = v_239667;
+yv_str t_67693 = yv_str_slice(t_67690, t_67691, t_67692, 22878, 28);
+yv_str v_239926 = t_67693;
+sh_type_100 t_67694 = v_239672;
+int64_t t_67695 = (t_67694).f_0;
+int64_t t_67696 = v_239667;
+bool t_67697 = (t_67695 == t_67696);
+bool v_239936 = t_67697;
+yv_str t_67698 = v_239714;
+yv_str t_67699 = (yv_str){"{", 1};
+bool t_67700 = (yv_str_cmp(t_67698, t_67699) == 0);
+if (t_67700)
 {
-yv_str t_67700 = v_239919;
-bool t_67701 = v_239929;
-bool t_67702 = v_239634;
-bool t_67703 = sh_fn_908(t_67700, t_67701, t_67702);
-v_239721 = t_67703;
+yv_str t_67701 = v_239926;
+bool t_67702 = v_239936;
+bool t_67703 = v_239641;
+bool t_67704 = sh_fn_908(t_67701, t_67702, t_67703);
+v_239728 = t_67704;
 }
 else
 {
-yv_str t_67704 = v_239919;
-yv_str t_67705 = (yv_str){"{", 1};
-bool t_67706 = (yv_str_cmp(t_67704, t_67705) == 0);
-bool t_67707 = t_67706;
-if (t_67707) {
-int64_t t_67708 = (v_239623).len;
-int64_t t_67709 = INT64_C(0);
-bool t_67710 = (t_67708 > t_67709);
-t_67707 = t_67710;
+yv_str t_67705 = v_239926;
+yv_str t_67706 = (yv_str){"{", 1};
+bool t_67707 = (yv_str_cmp(t_67705, t_67706) == 0);
+bool t_67708 = t_67707;
+if (t_67708) {
+int64_t t_67709 = (v_239630).len;
+int64_t t_67710 = INT64_C(0);
+bool t_67711 = (t_67709 > t_67710);
+t_67708 = t_67711;
 }
-if (t_67707)
+if (t_67708)
 {
-int64_t t_67711 = (v_239623).len;
-int64_t t_67712 = INT64_C(1);
-int64_t t_67713 = yv_sub_i64(t_67711, t_67712, 22882, 49);
-uint8_t t_67714 = *(uint8_t *)yv_vec_at(&(v_239623), (int64_t)sizeof(uint8_t), t_67713, 22882, 31);
-uint8_t t_67715 = UINT8_C(99);
-bool t_67716 = (t_67714 == t_67715);
-v_239721 = t_67716;
+int64_t t_67712 = (v_239630).len;
+int64_t t_67713 = INT64_C(1);
+int64_t t_67714 = yv_sub_i64(t_67712, t_67713, 22883, 49);
+uint8_t t_67715 = *(uint8_t *)yv_vec_at(&(v_239630), (int64_t)sizeof(uint8_t), t_67714, 22883, 31);
+uint8_t t_67716 = UINT8_C(99);
+bool t_67717 = (t_67715 == t_67716);
+v_239728 = t_67717;
 }
 }
-sh_type_100 t_67717 = v_239665;
-int64_t t_67718 = (t_67717).f_2;
-int64_t t_67719 = INT64_C(2);
-bool t_67720 = (t_67718 == t_67719);
-bool t_67721 = t_67720;
-if (!t_67721) {
-yv_str t_67722 = v_239919;
-yv_str t_67723 = v_239707;
-bool t_67724 = v_239639;
-bool t_67725 = v_239721;
-bool t_67726 = v_239634;
-bool t_67727 = v_239929;
-bool t_67728 = v_239649;
-bool t_67729 = sh_fn_910(t_67722, t_67723, t_67724, t_67725, t_67726, t_67727, t_67728);
-t_67721 = t_67729;
+sh_type_100 t_67718 = v_239672;
+int64_t t_67719 = (t_67718).f_2;
+int64_t t_67720 = INT64_C(2);
+bool t_67721 = (t_67719 == t_67720);
+bool t_67722 = t_67721;
+if (!t_67722) {
+yv_str t_67723 = v_239926;
+yv_str t_67724 = v_239714;
+bool t_67725 = v_239646;
+bool t_67726 = v_239728;
+bool t_67727 = v_239641;
+bool t_67728 = v_239936;
+bool t_67729 = v_239656;
+bool t_67730 = sh_fn_910(t_67723, t_67724, t_67725, t_67726, t_67727, t_67728, t_67729);
+t_67722 = t_67730;
 }
-if (t_67721)
+if (t_67722)
 {
-int64_t t_67730 = INT64_C(1);
-v_239844 = t_67730;
+int64_t t_67731 = INT64_C(1);
+v_239851 = t_67731;
 }
-bool t_67731 = v_239849;
-bool t_67732 = t_67731;
-if (t_67732) {
-yv_str t_67733 = v_239919;
-bool t_67734 = sh_fn_906(t_67733);
-t_67732 = t_67734;
+bool t_67732 = v_239856;
+bool t_67733 = t_67732;
+if (t_67733) {
+yv_str t_67734 = v_239926;
+bool t_67735 = sh_fn_906(t_67734);
+t_67733 = t_67735;
 }
-v_239849 = t_67732;
-yv_str t_67735 = v_239919;
-yv_str t_67736 = (yv_str){"[", 1};
-bool t_67737 = (yv_str_cmp(t_67735, t_67736) == 0);
-bool t_67738 = t_67737;
-if (t_67738) {
-yv_str t_67739 = v_239707;
-yv_str t_67740 = (yv_str){"]", 1};
-bool t_67741 = (yv_str_cmp(t_67739, t_67740) == 0);
-t_67738 = t_67741;
+v_239856 = t_67733;
+yv_str t_67736 = v_239926;
+yv_str t_67737 = (yv_str){"[", 1};
+bool t_67738 = (yv_str_cmp(t_67736, t_67737) == 0);
+bool t_67739 = t_67738;
+if (t_67739) {
+yv_str t_67740 = v_239714;
+yv_str t_67741 = (yv_str){"]", 1};
+bool t_67742 = (yv_str_cmp(t_67740, t_67741) == 0);
+t_67739 = t_67742;
 }
-v_239857 = t_67738;
+v_239864 = t_67739;
 }
 }
-int64_t t_67742 = (yv_string_view(&(v_239616))).len;
-int64_t t_67743 = v_239844;
-int64_t t_67744 = yv_add_i64(t_67742, t_67743, 22891, 22);
-yv_str t_67745 = v_239707;
-int64_t t_67746 = (t_67745).len;
-int64_t t_67747 = yv_add_i64(t_67744, t_67746, 22891, 28);
-int64_t t_67748 = INT64_C(16777216);
-bool t_67749 = (t_67747 > t_67748);
-if (t_67749)
+int64_t t_67743 = (yv_string_view(&(v_239623))).len;
+int64_t t_67744 = v_239851;
+int64_t t_67745 = yv_add_i64(t_67743, t_67744, 22892, 22);
+yv_str t_67746 = v_239714;
+int64_t t_67747 = (t_67746).len;
+int64_t t_67748 = yv_add_i64(t_67745, t_67747, 22892, 28);
+int64_t t_67749 = INT64_C(16777216);
+bool t_67750 = (t_67748 > t_67749);
+if (t_67750)
 {
-yv_str t_67750 = (yv_str){"formatter output exceeds 16 MiB", 31};
-yv_string t_67751 = yv_string_from(t_67750, 22892, 58);
-sh_result_16 t_67752 = (sh_result_16){ .ok = false, .err = t_67751 };
-t_67751 = (yv_string){0};
-sh_result_16 return_67753 = t_67752;
-t_67752 = (sh_result_16){0};
-sh_result_drop_16(&(t_67752));
-yv_string_drop(&(t_67751));
-yv_vec_free(&(v_239623));
-yv_string_drop(&(v_239616));
-return return_67753;
-sh_result_drop_16(&(t_67752));
-yv_string_drop(&(t_67751));
+yv_str t_67751 = (yv_str){"formatter output exceeds 16 MiB", 31};
+yv_string t_67752 = yv_string_from(t_67751, 22893, 58);
+sh_result_16 t_67753 = (sh_result_16){ .ok = false, .err = t_67752 };
+t_67752 = (yv_string){0};
+sh_result_16 return_67754 = t_67753;
+t_67753 = (sh_result_16){0};
+sh_result_drop_16(&(t_67753));
+yv_string_drop(&(t_67752));
+yv_vec_free(&(v_239630));
+yv_string_drop(&(v_239623));
+return return_67754;
+sh_result_drop_16(&(t_67753));
+yv_string_drop(&(t_67752));
 }
-int64_t t_67754 = v_239844;
-int64_t t_67755 = INT64_C(1);
-bool t_67756 = (t_67754 == t_67755);
-if (t_67756)
+int64_t t_67755 = v_239851;
+int64_t t_67756 = INT64_C(1);
+bool t_67757 = (t_67755 == t_67756);
+if (t_67757)
 {
-yv_str t_67757 = (yv_str){" ", 1};
-yv_string_push(&(v_239616), t_67757, 22894, 27);
+yv_str t_67758 = (yv_str){" ", 1};
+yv_string_push(&(v_239623), t_67758, 22895, 27);
 }
 else
 {
 {
-int64_t t_67761 = INT64_C(0);
-int64_t t_67758 = v_239844;
-int64_t t_67759 = INT64_C(4);
-int64_t t_67760 = yv_div_i64(t_67758, t_67759, 22895, 30);
-for (int64_t v_240082 = t_67761; v_240082 < t_67760; v_240082++) {
+int64_t t_67762 = INT64_C(0);
+int64_t t_67759 = v_239851;
+int64_t t_67760 = INT64_C(4);
+int64_t t_67761 = yv_div_i64(t_67759, t_67760, 22896, 30);
+for (int64_t v_240089 = t_67762; v_240089 < t_67761; v_240089++) {
 {
-yv_str t_67762 = (yv_str){"    ", 4};
-yv_string_push(&(v_239616), t_67762, 22895, 41);
+yv_str t_67763 = (yv_str){"    ", 4};
+yv_string_push(&(v_239623), t_67763, 22896, 41);
 }
 }
 }
 }
-yv_str t_67763 = v_239707;
-yv_string_push(&(v_239616), t_67763, 22897, 13);
-sh_type_100 t_67764 = v_239665;
-int64_t t_67765 = (t_67764).f_0;
-v_239654 = t_67765;
-sh_type_100 t_67766 = v_239665;
-int64_t t_67767 = (t_67766).f_1;
-v_239660 = t_67767;
-bool t_67768 = v_239849;
-v_239639 = t_67768;
-bool t_67769 = v_239857;
-v_239649 = t_67769;
-sh_type_100 t_67770 = v_239665;
-int64_t t_67771 = (t_67770).f_2;
-int64_t t_67772 = INT64_C(1);
-bool t_67773 = (t_67771 <= t_67772);
-if (t_67773)
+yv_str t_67764 = v_239714;
+yv_string_push(&(v_239623), t_67764, 22898, 13);
+sh_type_100 t_67765 = v_239672;
+int64_t t_67766 = (t_67765).f_0;
+v_239661 = t_67766;
+sh_type_100 t_67767 = v_239672;
+int64_t t_67768 = (t_67767).f_1;
+v_239667 = t_67768;
+bool t_67769 = v_239856;
+v_239646 = t_67769;
+bool t_67770 = v_239864;
+v_239656 = t_67770;
+sh_type_100 t_67771 = v_239672;
+int64_t t_67772 = (t_67771).f_2;
+int64_t t_67773 = INT64_C(1);
+bool t_67774 = (t_67772 <= t_67773);
+if (t_67774)
 {
-yv_str t_67774 = v_239707;
-bool t_67775 = sh_fn_909(t_67774);
-v_239644 = t_67775;
+yv_str t_67775 = v_239714;
+bool t_67776 = sh_fn_909(t_67775);
+v_239651 = t_67776;
 }
-sh_type_100 t_67776 = v_239665;
-int64_t t_67777 = (t_67776).f_2;
-int64_t t_67778 = INT64_C(3);
-bool t_67779 = (t_67777 == t_67778);
-if (t_67779)
+sh_type_100 t_67777 = v_239672;
+int64_t t_67778 = (t_67777).f_2;
+int64_t t_67779 = INT64_C(3);
+bool t_67780 = (t_67778 == t_67779);
+if (t_67780)
 {
-int64_t t_67780 = INT64_C(1);
-int64_t t_67781 = yv_neg_i64(t_67780, 22904, 24);
-v_239654 = t_67781;
-bool t_67782 = false;
-v_239634 = t_67782;
+int64_t t_67781 = INT64_C(1);
+int64_t t_67782 = yv_neg_i64(t_67781, 22905, 24);
+v_239661 = t_67782;
+bool t_67783 = false;
+v_239641 = t_67783;
 }
 else
 {
-sh_type_100 t_67783 = v_239665;
-int64_t t_67784 = (t_67783).f_2;
-int64_t t_67785 = INT64_C(0);
-bool t_67786 = (t_67784 == t_67785);
-if (t_67786)
+sh_type_100 t_67784 = v_239672;
+int64_t t_67785 = (t_67784).f_2;
+int64_t t_67786 = INT64_C(0);
+bool t_67787 = (t_67785 == t_67786);
+if (t_67787)
 {
-yv_str t_67787 = v_239707;
-yv_str t_67788 = (yv_str){"use", 3};
-bool t_67789 = (yv_str_cmp(t_67787, t_67788) == 0);
-if (t_67789)
+yv_str t_67788 = v_239714;
+yv_str t_67789 = (yv_str){"use", 3};
+bool t_67790 = (yv_str_cmp(t_67788, t_67789) == 0);
+if (t_67790)
 {
-bool t_67790 = true;
-v_239634 = t_67790;
+bool t_67791 = true;
+v_239641 = t_67791;
 }
-yv_str t_67791 = v_239707;
-yv_str t_67792 = (yv_str){"(", 1};
-bool t_67793 = (yv_str_cmp(t_67791, t_67792) == 0);
-bool t_67794 = t_67793;
-if (!t_67794) {
-yv_str t_67795 = v_239707;
-yv_str t_67796 = (yv_str){"[", 1};
-bool t_67797 = (yv_str_cmp(t_67795, t_67796) == 0);
-t_67794 = t_67797;
+yv_str t_67792 = v_239714;
+yv_str t_67793 = (yv_str){"(", 1};
+bool t_67794 = (yv_str_cmp(t_67792, t_67793) == 0);
+bool t_67795 = t_67794;
+if (!t_67795) {
+yv_str t_67796 = v_239714;
+yv_str t_67797 = (yv_str){"[", 1};
+bool t_67798 = (yv_str_cmp(t_67796, t_67797) == 0);
+t_67795 = t_67798;
 }
-bool t_67798 = t_67794;
-if (!t_67798) {
-yv_str t_67799 = v_239707;
-yv_str t_67800 = (yv_str){"{", 1};
-bool t_67801 = (yv_str_cmp(t_67799, t_67800) == 0);
-t_67798 = t_67801;
+bool t_67799 = t_67795;
+if (!t_67799) {
+yv_str t_67800 = v_239714;
+yv_str t_67801 = (yv_str){"{", 1};
+bool t_67802 = (yv_str_cmp(t_67800, t_67801) == 0);
+t_67799 = t_67802;
 }
-if (t_67798)
+if (t_67799)
 {
-int64_t t_67802 = (v_239623).len;
-int64_t t_67803 = INT64_C(256);
-bool t_67804 = (t_67802 >= t_67803);
-if (t_67804)
+int64_t t_67803 = (v_239630).len;
+int64_t t_67804 = INT64_C(256);
+bool t_67805 = (t_67803 >= t_67804);
+if (t_67805)
 {
-yv_str t_67805 = (yv_str){"formatter nesting limit (256) exceeded", 38};
-yv_string t_67806 = yv_string_from(t_67805, 22910, 73);
-sh_result_16 t_67807 = (sh_result_16){ .ok = false, .err = t_67806 };
-t_67806 = (yv_string){0};
-sh_result_16 return_67808 = t_67807;
-t_67807 = (sh_result_16){0};
-sh_result_drop_16(&(t_67807));
-yv_string_drop(&(t_67806));
-yv_vec_free(&(v_239623));
-yv_string_drop(&(v_239616));
-return return_67808;
-sh_result_drop_16(&(t_67807));
-yv_string_drop(&(t_67806));
+yv_str t_67806 = (yv_str){"formatter nesting limit (256) exceeded", 38};
+yv_string t_67807 = yv_string_from(t_67806, 22911, 73);
+sh_result_16 t_67808 = (sh_result_16){ .ok = false, .err = t_67807 };
+t_67807 = (yv_string){0};
+sh_result_16 return_67809 = t_67808;
+t_67808 = (sh_result_16){0};
+sh_result_drop_16(&(t_67808));
+yv_string_drop(&(t_67807));
+yv_vec_free(&(v_239630));
+yv_string_drop(&(v_239623));
+return return_67809;
+sh_result_drop_16(&(t_67808));
+yv_string_drop(&(t_67807));
 }
-bool t_67809 = v_239721;
-bool t_67810 = t_67809;
-if (t_67810) {
-yv_str t_67811 = v_239707;
-yv_str t_67812 = (yv_str){"{", 1};
-bool t_67813 = (yv_str_cmp(t_67811, t_67812) == 0);
-t_67810 = t_67813;
+bool t_67810 = v_239728;
+bool t_67811 = t_67810;
+if (t_67811) {
+yv_str t_67812 = v_239714;
+yv_str t_67813 = (yv_str){"{", 1};
+bool t_67814 = (yv_str_cmp(t_67812, t_67813) == 0);
+t_67811 = t_67814;
 }
-if (t_67810)
+if (t_67811)
 {
-uint8_t t_67814 = UINT8_C(99);
-*(uint8_t *)yv_vec_push_slot(&(v_239623), (int64_t)sizeof(uint8_t), 22912, 51) = t_67814;
+uint8_t t_67815 = UINT8_C(99);
+*(uint8_t *)yv_vec_push_slot(&(v_239630), (int64_t)sizeof(uint8_t), 22913, 51) = t_67815;
 }
 else
 {
-yv_str t_67815 = v_239707;
-int64_t t_67816 = INT64_C(0);
-uint8_t t_67817 = yv_str_at(t_67815, (int64_t)t_67816, 22912, 81);
-*(uint8_t *)yv_vec_push_slot(&(v_239623), (int64_t)sizeof(uint8_t), 22912, 76) = t_67817;
+yv_str t_67816 = v_239714;
+int64_t t_67817 = INT64_C(0);
+uint8_t t_67818 = yv_str_at(t_67816, (int64_t)t_67817, 22913, 81);
+*(uint8_t *)yv_vec_push_slot(&(v_239630), (int64_t)sizeof(uint8_t), 22913, 76) = t_67818;
 }
 }
 }
@@ -140670,205 +140672,205 @@ uint8_t t_67817 = yv_str_at(t_67815, (int64_t)t_67816, 22912, 81);
 }
 }
 }
-int64_t t_67818 = (v_239623).len;
-int64_t t_67819 = INT64_C(0);
-bool t_67820 = (t_67818 != t_67819);
-if (t_67820)
+int64_t t_67819 = (v_239630).len;
+int64_t t_67820 = INT64_C(0);
+bool t_67821 = (t_67819 != t_67820);
+if (t_67821)
 {
-yv_str t_67821 = (yv_str){"unclosed delimiter", 18};
-yv_string t_67822 = yv_string_from(t_67821, 22916, 59);
-sh_result_16 t_67823 = (sh_result_16){ .ok = false, .err = t_67822 };
-t_67822 = (yv_string){0};
-sh_result_16 return_67824 = t_67823;
-t_67823 = (sh_result_16){0};
-sh_result_drop_16(&(t_67823));
-yv_string_drop(&(t_67822));
-yv_vec_free(&(v_239623));
-yv_string_drop(&(v_239616));
-return return_67824;
-sh_result_drop_16(&(t_67823));
-yv_string_drop(&(t_67822));
+yv_str t_67822 = (yv_str){"unclosed delimiter", 18};
+yv_string t_67823 = yv_string_from(t_67822, 22917, 59);
+sh_result_16 t_67824 = (sh_result_16){ .ok = false, .err = t_67823 };
+t_67823 = (yv_string){0};
+sh_result_16 return_67825 = t_67824;
+t_67824 = (sh_result_16){0};
+sh_result_drop_16(&(t_67824));
+yv_string_drop(&(t_67823));
+yv_vec_free(&(v_239630));
+yv_string_drop(&(v_239623));
+return return_67825;
+sh_result_drop_16(&(t_67824));
+yv_string_drop(&(t_67823));
 }
-yv_string t_67825 = v_239616;
-v_239616 = (yv_string){0};
-sh_result_16 t_67826 = (sh_result_16){ .ok = true, .val = t_67825 };
-t_67825 = (yv_string){0};
-sh_result_16 return_67827 = t_67826;
-t_67826 = (sh_result_16){0};
-sh_result_drop_16(&(t_67826));
-yv_string_drop(&(t_67825));
-yv_vec_free(&(v_239623));
-yv_string_drop(&(v_239616));
-return return_67827;
-sh_result_drop_16(&(t_67826));
-yv_string_drop(&(t_67825));
-yv_vec_free(&(v_239623));
-yv_string_drop(&(v_239616));
-}
-}
-static sh_type_102 sh_fn_912(int64_t v_240289, yv_str v_240293)
-{
-{
-int64_t t_67828 = v_240289;
-yv_str t_67829 = v_240293;
-yv_string t_67830 = yv_string_from(t_67829, 22928, 55);
-sh_type_102 t_67831 = (sh_type_102){.f_0 = t_67828, .f_1 = t_67830};
-t_67830 = (yv_string){0};
-sh_type_102 return_67832 = t_67831;
-t_67831 = (sh_type_102){0};
-sh_drop_102(&(t_67831));
-yv_string_drop(&(t_67830));
-return return_67832;
-sh_drop_102(&(t_67831));
-yv_string_drop(&(t_67830));
+yv_string t_67826 = v_239623;
+v_239623 = (yv_string){0};
+sh_result_16 t_67827 = (sh_result_16){ .ok = true, .val = t_67826 };
+t_67826 = (yv_string){0};
+sh_result_16 return_67828 = t_67827;
+t_67827 = (sh_result_16){0};
+sh_result_drop_16(&(t_67827));
+yv_string_drop(&(t_67826));
+yv_vec_free(&(v_239630));
+yv_string_drop(&(v_239623));
+return return_67828;
+sh_result_drop_16(&(t_67827));
+yv_string_drop(&(t_67826));
+yv_vec_free(&(v_239630));
+yv_string_drop(&(v_239623));
 }
 }
-static void sh_fn_913(yv_string *v_240322, yv_str v_240327)
+static sh_type_102 sh_fn_912(int64_t v_240296, yv_str v_240300)
 {
 {
-yv_str t_67833 = (yv_str){"\"", 1};
-yv_string_push(&((*v_240322)), t_67833, 22934, 9);
-int64_t t_67834 = INT64_C(0);
-int64_t v_240340 = t_67834;
+int64_t t_67829 = v_240296;
+yv_str t_67830 = v_240300;
+yv_string t_67831 = yv_string_from(t_67830, 22929, 55);
+sh_type_102 t_67832 = (sh_type_102){.f_0 = t_67829, .f_1 = t_67831};
+t_67831 = (yv_string){0};
+sh_type_102 return_67833 = t_67832;
+t_67832 = (sh_type_102){0};
+sh_drop_102(&(t_67832));
+yv_string_drop(&(t_67831));
+return return_67833;
+sh_drop_102(&(t_67832));
+yv_string_drop(&(t_67831));
+}
+}
+static void sh_fn_913(yv_string *v_240329, yv_str v_240334)
+{
+{
+yv_str t_67834 = (yv_str){"\"", 1};
+yv_string_push(&((*v_240329)), t_67834, 22935, 9);
 int64_t t_67835 = INT64_C(0);
-int64_t v_240345 = t_67835;
+int64_t v_240347 = t_67835;
+int64_t t_67836 = INT64_C(0);
+int64_t v_240352 = t_67836;
 for (;;) {
-int64_t t_67836 = v_240345;
-yv_str t_67837 = v_240327;
-int64_t t_67838 = (t_67837).len;
-bool t_67839 = (t_67836 < t_67838);
-if (!t_67839) break;
+int64_t t_67837 = v_240352;
+yv_str t_67838 = v_240334;
+int64_t t_67839 = (t_67838).len;
+bool t_67840 = (t_67837 < t_67839);
+if (!t_67840) break;
 {
-yv_str t_67840 = v_240327;
-int64_t t_67841 = v_240345;
-uint8_t t_67842 = yv_str_at(t_67840, (int64_t)t_67841, 22938, 17);
-uint8_t v_240359 = t_67842;
-uint8_t t_67843 = v_240359;
-uint8_t t_67844 = UINT8_C(34);
-bool t_67845 = (t_67843 == t_67844);
-bool t_67846 = t_67845;
-if (!t_67846) {
-uint8_t t_67847 = v_240359;
-uint8_t t_67848 = UINT8_C(92);
-bool t_67849 = (t_67847 == t_67848);
-t_67846 = t_67849;
+yv_str t_67841 = v_240334;
+int64_t t_67842 = v_240352;
+uint8_t t_67843 = yv_str_at(t_67841, (int64_t)t_67842, 22939, 17);
+uint8_t v_240366 = t_67843;
+uint8_t t_67844 = v_240366;
+uint8_t t_67845 = UINT8_C(34);
+bool t_67846 = (t_67844 == t_67845);
+bool t_67847 = t_67846;
+if (!t_67847) {
+uint8_t t_67848 = v_240366;
+uint8_t t_67849 = UINT8_C(92);
+bool t_67850 = (t_67848 == t_67849);
+t_67847 = t_67850;
 }
-bool t_67850 = t_67846;
-if (!t_67850) {
-uint8_t t_67851 = v_240359;
-uint8_t t_67852 = UINT8_C(32);
-bool t_67853 = (t_67851 < t_67852);
-t_67850 = t_67853;
+bool t_67851 = t_67847;
+if (!t_67851) {
+uint8_t t_67852 = v_240366;
+uint8_t t_67853 = UINT8_C(32);
+bool t_67854 = (t_67852 < t_67853);
+t_67851 = t_67854;
 }
-if (t_67850)
+if (t_67851)
 {
-int64_t t_67854 = v_240340;
-int64_t t_67855 = v_240345;
-bool t_67856 = (t_67854 < t_67855);
-if (t_67856)
+int64_t t_67855 = v_240347;
+int64_t t_67856 = v_240352;
+bool t_67857 = (t_67855 < t_67856);
+if (t_67857)
 {
-yv_str t_67857 = v_240327;
-int64_t t_67858 = v_240340;
-int64_t t_67859 = v_240345;
-yv_str t_67860 = yv_str_slice(t_67857, t_67858, t_67859, 22940, 37);
-yv_string_push(&((*v_240322)), t_67860, 22940, 32);
+yv_str t_67858 = v_240334;
+int64_t t_67859 = v_240347;
+int64_t t_67860 = v_240352;
+yv_str t_67861 = yv_str_slice(t_67858, t_67859, t_67860, 22941, 37);
+yv_string_push(&((*v_240329)), t_67861, 22941, 32);
 }
-uint8_t t_67861 = v_240359;
-uint8_t t_67862 = UINT8_C(34);
-bool t_67863 = (t_67861 == t_67862);
-if (t_67863)
+uint8_t t_67862 = v_240366;
+uint8_t t_67863 = UINT8_C(34);
+bool t_67864 = (t_67862 == t_67863);
+if (t_67864)
 {
-yv_str t_67864 = (yv_str){"\\\"", 2};
-yv_string_push(&((*v_240322)), t_67864, 22942, 21);
+yv_str t_67865 = (yv_str){"\\\"", 2};
+yv_string_push(&((*v_240329)), t_67865, 22943, 21);
 }
 else
 {
-uint8_t t_67865 = v_240359;
-uint8_t t_67866 = UINT8_C(92);
-bool t_67867 = (t_67865 == t_67866);
-if (t_67867)
+uint8_t t_67866 = v_240366;
+uint8_t t_67867 = UINT8_C(92);
+bool t_67868 = (t_67866 == t_67867);
+if (t_67868)
 {
-yv_str t_67868 = (yv_str){"\\\\", 2};
-yv_string_push(&((*v_240322)), t_67868, 22944, 21);
+yv_str t_67869 = (yv_str){"\\\\", 2};
+yv_string_push(&((*v_240329)), t_67869, 22945, 21);
 }
 else
 {
-uint8_t t_67869 = v_240359;
-uint8_t t_67870 = UINT8_C(8);
-bool t_67871 = (t_67869 == t_67870);
-if (t_67871)
+uint8_t t_67870 = v_240366;
+uint8_t t_67871 = UINT8_C(8);
+bool t_67872 = (t_67870 == t_67871);
+if (t_67872)
 {
-yv_str t_67872 = (yv_str){"\\b", 2};
-yv_string_push(&((*v_240322)), t_67872, 22946, 21);
+yv_str t_67873 = (yv_str){"\\b", 2};
+yv_string_push(&((*v_240329)), t_67873, 22947, 21);
 }
 else
 {
-uint8_t t_67873 = v_240359;
-uint8_t t_67874 = UINT8_C(9);
-bool t_67875 = (t_67873 == t_67874);
-if (t_67875)
+uint8_t t_67874 = v_240366;
+uint8_t t_67875 = UINT8_C(9);
+bool t_67876 = (t_67874 == t_67875);
+if (t_67876)
 {
-yv_str t_67876 = (yv_str){"\\t", 2};
-yv_string_push(&((*v_240322)), t_67876, 22948, 21);
+yv_str t_67877 = (yv_str){"\\t", 2};
+yv_string_push(&((*v_240329)), t_67877, 22949, 21);
 }
 else
 {
-uint8_t t_67877 = v_240359;
-uint8_t t_67878 = UINT8_C(10);
-bool t_67879 = (t_67877 == t_67878);
-if (t_67879)
+uint8_t t_67878 = v_240366;
+uint8_t t_67879 = UINT8_C(10);
+bool t_67880 = (t_67878 == t_67879);
+if (t_67880)
 {
-yv_str t_67880 = (yv_str){"\\n", 2};
-yv_string_push(&((*v_240322)), t_67880, 22950, 21);
+yv_str t_67881 = (yv_str){"\\n", 2};
+yv_string_push(&((*v_240329)), t_67881, 22951, 21);
 }
 else
 {
-uint8_t t_67881 = v_240359;
-uint8_t t_67882 = UINT8_C(12);
-bool t_67883 = (t_67881 == t_67882);
-if (t_67883)
+uint8_t t_67882 = v_240366;
+uint8_t t_67883 = UINT8_C(12);
+bool t_67884 = (t_67882 == t_67883);
+if (t_67884)
 {
-yv_str t_67884 = (yv_str){"\\f", 2};
-yv_string_push(&((*v_240322)), t_67884, 22952, 21);
+yv_str t_67885 = (yv_str){"\\f", 2};
+yv_string_push(&((*v_240329)), t_67885, 22953, 21);
 }
 else
 {
-uint8_t t_67885 = v_240359;
-uint8_t t_67886 = UINT8_C(13);
-bool t_67887 = (t_67885 == t_67886);
-if (t_67887)
+uint8_t t_67886 = v_240366;
+uint8_t t_67887 = UINT8_C(13);
+bool t_67888 = (t_67886 == t_67887);
+if (t_67888)
 {
-yv_str t_67888 = (yv_str){"\\r", 2};
-yv_string_push(&((*v_240322)), t_67888, 22954, 21);
+yv_str t_67889 = (yv_str){"\\r", 2};
+yv_string_push(&((*v_240329)), t_67889, 22955, 21);
 }
 else
 {
-uint8_t t_67889 = v_240359;
-int64_t t_67890 = yv_conv_u8_i64(t_67889, 22956, 26);
-int64_t t_67891 = INT64_C(16);
-int64_t t_67892 = yv_div_i64(t_67890, t_67891, 22956, 33);
-int64_t v_240497 = t_67892;
-uint8_t t_67893 = v_240359;
-int64_t t_67894 = yv_conv_u8_i64(t_67893, 22957, 26);
-int64_t t_67895 = INT64_C(16);
-int64_t t_67896 = yv_rem_i64(t_67894, t_67895, 22957, 33);
-int64_t v_240507 = t_67896;
-yv_str t_67897 = (yv_str){"\\u00", 4};
-yv_string_push(&((*v_240322)), t_67897, 22958, 21);
-yv_str t_67898 = (yv_str){"0123456789abcdef", 16};
-int64_t t_67899 = v_240497;
-int64_t t_67900 = v_240497;
-int64_t t_67901 = INT64_C(1);
-int64_t t_67902 = yv_add_i64(t_67900, t_67901, 22959, 52);
-yv_str t_67903 = yv_str_slice(t_67898, t_67899, t_67902, 22959, 26);
-yv_string_push(&((*v_240322)), t_67903, 22959, 21);
-yv_str t_67904 = (yv_str){"0123456789abcdef", 16};
-int64_t t_67905 = v_240507;
-int64_t t_67906 = v_240507;
-int64_t t_67907 = INT64_C(1);
-int64_t t_67908 = yv_add_i64(t_67906, t_67907, 22960, 52);
-yv_str t_67909 = yv_str_slice(t_67904, t_67905, t_67908, 22960, 26);
-yv_string_push(&((*v_240322)), t_67909, 22960, 21);
+uint8_t t_67890 = v_240366;
+int64_t t_67891 = yv_conv_u8_i64(t_67890, 22957, 26);
+int64_t t_67892 = INT64_C(16);
+int64_t t_67893 = yv_div_i64(t_67891, t_67892, 22957, 33);
+int64_t v_240504 = t_67893;
+uint8_t t_67894 = v_240366;
+int64_t t_67895 = yv_conv_u8_i64(t_67894, 22958, 26);
+int64_t t_67896 = INT64_C(16);
+int64_t t_67897 = yv_rem_i64(t_67895, t_67896, 22958, 33);
+int64_t v_240514 = t_67897;
+yv_str t_67898 = (yv_str){"\\u00", 4};
+yv_string_push(&((*v_240329)), t_67898, 22959, 21);
+yv_str t_67899 = (yv_str){"0123456789abcdef", 16};
+int64_t t_67900 = v_240504;
+int64_t t_67901 = v_240504;
+int64_t t_67902 = INT64_C(1);
+int64_t t_67903 = yv_add_i64(t_67901, t_67902, 22960, 52);
+yv_str t_67904 = yv_str_slice(t_67899, t_67900, t_67903, 22960, 26);
+yv_string_push(&((*v_240329)), t_67904, 22960, 21);
+yv_str t_67905 = (yv_str){"0123456789abcdef", 16};
+int64_t t_67906 = v_240514;
+int64_t t_67907 = v_240514;
+int64_t t_67908 = INT64_C(1);
+int64_t t_67909 = yv_add_i64(t_67907, t_67908, 22961, 52);
+yv_str t_67910 = yv_str_slice(t_67905, t_67906, t_67909, 22961, 26);
+yv_string_push(&((*v_240329)), t_67910, 22961, 21);
 }
 }
 }
@@ -140876,649 +140878,649 @@ yv_string_push(&((*v_240322)), t_67909, 22960, 21);
 }
 }
 }
-int64_t t_67910 = v_240345;
-int64_t t_67911 = INT64_C(1);
-int64_t t_67912 = yv_add_i64(t_67910, t_67911, 22962, 23);
-v_240340 = t_67912;
+int64_t t_67911 = v_240352;
+int64_t t_67912 = INT64_C(1);
+int64_t t_67913 = yv_add_i64(t_67911, t_67912, 22963, 23);
+v_240347 = t_67913;
 }
-int64_t t_67913 = INT64_C(1);
-v_240345 = yv_add_i64(v_240345, t_67913, 22964, 11);
+int64_t t_67914 = INT64_C(1);
+v_240352 = yv_add_i64(v_240352, t_67914, 22965, 11);
 }
 }
-int64_t t_67914 = v_240340;
-yv_str t_67915 = v_240327;
-int64_t t_67916 = (t_67915).len;
-bool t_67917 = (t_67914 < t_67916);
-if (t_67917)
+int64_t t_67915 = v_240347;
+yv_str t_67916 = v_240334;
+int64_t t_67917 = (t_67916).len;
+bool t_67918 = (t_67915 < t_67917);
+if (t_67918)
 {
-yv_str t_67918 = v_240327;
-int64_t t_67919 = v_240340;
-yv_str t_67920 = v_240327;
-int64_t t_67921 = (t_67920).len;
-yv_str t_67922 = yv_str_slice(t_67918, t_67919, t_67921, 22966, 38);
-yv_string_push(&((*v_240322)), t_67922, 22966, 33);
+yv_str t_67919 = v_240334;
+int64_t t_67920 = v_240347;
+yv_str t_67921 = v_240334;
+int64_t t_67922 = (t_67921).len;
+yv_str t_67923 = yv_str_slice(t_67919, t_67920, t_67922, 22967, 38);
+yv_string_push(&((*v_240329)), t_67923, 22967, 33);
 }
-yv_str t_67923 = (yv_str){"\"", 1};
-yv_string_push(&((*v_240322)), t_67923, 22967, 9);
-}
-}
-static yv_string sh_fn_914(yv_str v_240606)
-{
-{
-yv_string t_67924 = (yv_string){0};
-yv_string v_240614 = t_67924;
-t_67924 = (yv_string){0};
-yv_string_drop(&(t_67924));
-yv_str t_67925 = v_240606;
-sh_fn_913(&(v_240614), t_67925);
-yv_string t_67926 = v_240614;
-v_240614 = (yv_string){0};
-yv_string return_67927 = t_67926;
-t_67926 = (yv_string){0};
-yv_string_drop(&(t_67926));
-yv_string_drop(&(v_240614));
-return return_67927;
-yv_string_drop(&(t_67926));
-yv_string_drop(&(v_240614));
+yv_str t_67924 = (yv_str){"\"", 1};
+yv_string_push(&((*v_240329)), t_67924, 22968, 9);
 }
 }
-static sh_result_44 sh_fn_915(yv_str v_240636, int64_t v_240640)
+static yv_string sh_fn_914(yv_str v_240613)
 {
 {
-int64_t t_67928 = v_240640;
-int64_t v_240650 = t_67928;
-int64_t t_67929 = INT64_C(0);
-int64_t v_240655 = t_67929;
+yv_string t_67925 = (yv_string){0};
+yv_string v_240621 = t_67925;
+t_67925 = (yv_string){0};
+yv_string_drop(&(t_67925));
+yv_str t_67926 = v_240613;
+sh_fn_913(&(v_240621), t_67926);
+yv_string t_67927 = v_240621;
+v_240621 = (yv_string){0};
+yv_string return_67928 = t_67927;
+t_67927 = (yv_string){0};
+yv_string_drop(&(t_67927));
+yv_string_drop(&(v_240621));
+return return_67928;
+yv_string_drop(&(t_67927));
+yv_string_drop(&(v_240621));
+}
+}
+static sh_result_44 sh_fn_915(yv_str v_240643, int64_t v_240647)
+{
+{
+int64_t t_67929 = v_240647;
+int64_t v_240657 = t_67929;
+int64_t t_67930 = INT64_C(0);
+int64_t v_240662 = t_67930;
 for (;;) {
-int64_t t_67930 = v_240650;
-int64_t t_67931 = v_240640;
-int64_t t_67932 = yv_sub_i64(t_67930, t_67931, 22980, 13);
-int64_t t_67933 = INT64_C(4);
-bool t_67934 = (t_67932 < t_67933);
-if (!t_67934) break;
+int64_t t_67931 = v_240657;
+int64_t t_67932 = v_240647;
+int64_t t_67933 = yv_sub_i64(t_67931, t_67932, 22981, 13);
+int64_t t_67934 = INT64_C(4);
+bool t_67935 = (t_67933 < t_67934);
+if (!t_67935) break;
 {
-int64_t t_67935 = v_240650;
-yv_str t_67936 = v_240636;
-int64_t t_67937 = (t_67936).len;
-bool t_67938 = (t_67935 >= t_67937);
-if (t_67938)
+int64_t t_67936 = v_240657;
+yv_str t_67937 = v_240643;
+int64_t t_67938 = (t_67937).len;
+bool t_67939 = (t_67936 >= t_67938);
+if (t_67939)
 {
-int64_t t_67939 = v_240650;
-yv_str t_67940 = (yv_str){"hex", 3};
-sh_type_102 t_67941 = sh_fn_912(t_67939, t_67940);
-sh_result_44 t_67942 = (sh_result_44){ .ok = false, .err = t_67941 };
-t_67941 = (sh_type_102){0};
-sh_result_44 return_67943 = t_67942;
-t_67942 = (sh_result_44){0};
-sh_result_drop_44(&(t_67942));
-sh_drop_102(&(t_67941));
-return return_67943;
-sh_result_drop_44(&(t_67942));
-sh_drop_102(&(t_67941));
+int64_t t_67940 = v_240657;
+yv_str t_67941 = (yv_str){"hex", 3};
+sh_type_102 t_67942 = sh_fn_912(t_67940, t_67941);
+sh_result_44 t_67943 = (sh_result_44){ .ok = false, .err = t_67942 };
+t_67942 = (sh_type_102){0};
+sh_result_44 return_67944 = t_67943;
+t_67943 = (sh_result_44){0};
+sh_result_drop_44(&(t_67943));
+sh_drop_102(&(t_67942));
+return return_67944;
+sh_result_drop_44(&(t_67943));
+sh_drop_102(&(t_67942));
 }
-yv_str t_67944 = v_240636;
-int64_t t_67945 = v_240650;
-uint8_t t_67946 = yv_str_at(t_67944, (int64_t)t_67945, 22982, 17);
-uint8_t v_240688 = t_67946;
-int64_t t_67947 = v_240655;
-int64_t t_67948 = INT64_C(16);
-int64_t t_67949 = yv_mul_i64(t_67947, t_67948, 22983, 15);
-v_240655 = t_67949;
-uint8_t t_67950 = v_240688;
-uint8_t t_67951 = UINT8_C(48);
-bool t_67952 = (t_67950 >= t_67951);
-bool t_67953 = t_67952;
-if (t_67953) {
-uint8_t t_67954 = v_240688;
-uint8_t t_67955 = UINT8_C(57);
-bool t_67956 = (t_67954 <= t_67955);
-t_67953 = t_67956;
+yv_str t_67945 = v_240643;
+int64_t t_67946 = v_240657;
+uint8_t t_67947 = yv_str_at(t_67945, (int64_t)t_67946, 22983, 17);
+uint8_t v_240695 = t_67947;
+int64_t t_67948 = v_240662;
+int64_t t_67949 = INT64_C(16);
+int64_t t_67950 = yv_mul_i64(t_67948, t_67949, 22984, 15);
+v_240662 = t_67950;
+uint8_t t_67951 = v_240695;
+uint8_t t_67952 = UINT8_C(48);
+bool t_67953 = (t_67951 >= t_67952);
+bool t_67954 = t_67953;
+if (t_67954) {
+uint8_t t_67955 = v_240695;
+uint8_t t_67956 = UINT8_C(57);
+bool t_67957 = (t_67955 <= t_67956);
+t_67954 = t_67957;
 }
-if (t_67953)
+if (t_67954)
 {
-uint8_t t_67957 = v_240688;
-int64_t t_67958 = yv_conv_u8_i64(t_67957, 22985, 18);
-uint8_t t_67959 = UINT8_C(48);
-int64_t t_67960 = yv_conv_u8_i64(t_67959, 22985, 27);
-int64_t t_67961 = yv_sub_i64(t_67958, t_67960, 22985, 25);
-v_240655 = yv_add_i64(v_240655, t_67961, 22985, 15);
+uint8_t t_67958 = v_240695;
+int64_t t_67959 = yv_conv_u8_i64(t_67958, 22986, 18);
+uint8_t t_67960 = UINT8_C(48);
+int64_t t_67961 = yv_conv_u8_i64(t_67960, 22986, 27);
+int64_t t_67962 = yv_sub_i64(t_67959, t_67961, 22986, 25);
+v_240662 = yv_add_i64(v_240662, t_67962, 22986, 15);
 }
 else
 {
-uint8_t t_67962 = v_240688;
-uint8_t t_67963 = UINT8_C(65);
-bool t_67964 = (t_67962 >= t_67963);
-bool t_67965 = t_67964;
-if (t_67965) {
-uint8_t t_67966 = v_240688;
-uint8_t t_67967 = UINT8_C(70);
-bool t_67968 = (t_67966 <= t_67967);
-t_67965 = t_67968;
+uint8_t t_67963 = v_240695;
+uint8_t t_67964 = UINT8_C(65);
+bool t_67965 = (t_67963 >= t_67964);
+bool t_67966 = t_67965;
+if (t_67966) {
+uint8_t t_67967 = v_240695;
+uint8_t t_67968 = UINT8_C(70);
+bool t_67969 = (t_67967 <= t_67968);
+t_67966 = t_67969;
 }
-if (t_67965)
+if (t_67966)
 {
-uint8_t t_67969 = v_240688;
-int64_t t_67970 = yv_conv_u8_i64(t_67969, 22987, 18);
-uint8_t t_67971 = UINT8_C(65);
-int64_t t_67972 = yv_conv_u8_i64(t_67971, 22987, 27);
-int64_t t_67973 = yv_sub_i64(t_67970, t_67972, 22987, 25);
-int64_t t_67974 = INT64_C(10);
-int64_t t_67975 = yv_add_i64(t_67973, t_67974, 22987, 36);
-v_240655 = yv_add_i64(v_240655, t_67975, 22987, 15);
+uint8_t t_67970 = v_240695;
+int64_t t_67971 = yv_conv_u8_i64(t_67970, 22988, 18);
+uint8_t t_67972 = UINT8_C(65);
+int64_t t_67973 = yv_conv_u8_i64(t_67972, 22988, 27);
+int64_t t_67974 = yv_sub_i64(t_67971, t_67973, 22988, 25);
+int64_t t_67975 = INT64_C(10);
+int64_t t_67976 = yv_add_i64(t_67974, t_67975, 22988, 36);
+v_240662 = yv_add_i64(v_240662, t_67976, 22988, 15);
 }
 else
 {
-uint8_t t_67976 = v_240688;
-uint8_t t_67977 = UINT8_C(97);
-bool t_67978 = (t_67976 >= t_67977);
-bool t_67979 = t_67978;
-if (t_67979) {
-uint8_t t_67980 = v_240688;
-uint8_t t_67981 = UINT8_C(102);
-bool t_67982 = (t_67980 <= t_67981);
-t_67979 = t_67982;
+uint8_t t_67977 = v_240695;
+uint8_t t_67978 = UINT8_C(97);
+bool t_67979 = (t_67977 >= t_67978);
+bool t_67980 = t_67979;
+if (t_67980) {
+uint8_t t_67981 = v_240695;
+uint8_t t_67982 = UINT8_C(102);
+bool t_67983 = (t_67981 <= t_67982);
+t_67980 = t_67983;
 }
-if (t_67979)
+if (t_67980)
 {
-uint8_t t_67983 = v_240688;
-int64_t t_67984 = yv_conv_u8_i64(t_67983, 22989, 18);
-uint8_t t_67985 = UINT8_C(97);
-int64_t t_67986 = yv_conv_u8_i64(t_67985, 22989, 27);
-int64_t t_67987 = yv_sub_i64(t_67984, t_67986, 22989, 25);
-int64_t t_67988 = INT64_C(10);
-int64_t t_67989 = yv_add_i64(t_67987, t_67988, 22989, 36);
-v_240655 = yv_add_i64(v_240655, t_67989, 22989, 15);
+uint8_t t_67984 = v_240695;
+int64_t t_67985 = yv_conv_u8_i64(t_67984, 22990, 18);
+uint8_t t_67986 = UINT8_C(97);
+int64_t t_67987 = yv_conv_u8_i64(t_67986, 22990, 27);
+int64_t t_67988 = yv_sub_i64(t_67985, t_67987, 22990, 25);
+int64_t t_67989 = INT64_C(10);
+int64_t t_67990 = yv_add_i64(t_67988, t_67989, 22990, 36);
+v_240662 = yv_add_i64(v_240662, t_67990, 22990, 15);
 }
 else
 {
-int64_t t_67990 = v_240650;
-yv_str t_67991 = (yv_str){"hex", 3};
-sh_type_102 t_67992 = sh_fn_912(t_67990, t_67991);
-sh_result_44 t_67993 = (sh_result_44){ .ok = false, .err = t_67992 };
-t_67992 = (sh_type_102){0};
-sh_result_44 return_67994 = t_67993;
-t_67993 = (sh_result_44){0};
-sh_result_drop_44(&(t_67993));
-sh_drop_102(&(t_67992));
-return return_67994;
-sh_result_drop_44(&(t_67993));
-sh_drop_102(&(t_67992));
+int64_t t_67991 = v_240657;
+yv_str t_67992 = (yv_str){"hex", 3};
+sh_type_102 t_67993 = sh_fn_912(t_67991, t_67992);
+sh_result_44 t_67994 = (sh_result_44){ .ok = false, .err = t_67993 };
+t_67993 = (sh_type_102){0};
+sh_result_44 return_67995 = t_67994;
+t_67994 = (sh_result_44){0};
+sh_result_drop_44(&(t_67994));
+sh_drop_102(&(t_67993));
+return return_67995;
+sh_result_drop_44(&(t_67994));
+sh_drop_102(&(t_67993));
 }
 }
 }
-int64_t t_67995 = INT64_C(1);
-v_240650 = yv_add_i64(v_240650, t_67995, 22991, 11);
+int64_t t_67996 = INT64_C(1);
+v_240657 = yv_add_i64(v_240657, t_67996, 22992, 11);
 }
 }
-int64_t t_67996 = v_240655;
-sh_result_44 t_67997 = (sh_result_44){ .ok = true, .val = t_67996 };
-sh_result_44 return_67998 = t_67997;
-t_67997 = (sh_result_44){0};
-sh_result_drop_44(&(t_67997));
-return return_67998;
-sh_result_drop_44(&(t_67997));
+int64_t t_67997 = v_240662;
+sh_result_44 t_67998 = (sh_result_44){ .ok = true, .val = t_67997 };
+sh_result_44 return_67999 = t_67998;
+t_67998 = (sh_result_44){0};
+sh_result_drop_44(&(t_67998));
+return return_67999;
+sh_result_drop_44(&(t_67998));
 }
 }
-static void sh_fn_916(yv_vec *v_240801, int64_t v_240809)
+static void sh_fn_916(yv_vec *v_240808, int64_t v_240816)
 {
 {
-int64_t t_67999 = v_240809;
-int64_t t_68000 = INT64_C(127);
-bool t_68001 = (t_67999 <= t_68000);
-if (t_68001)
+int64_t t_68000 = v_240816;
+int64_t t_68001 = INT64_C(127);
+bool t_68002 = (t_68000 <= t_68001);
+if (t_68002)
 {
-int64_t t_68002 = v_240809;
-uint8_t t_68003 = yv_conv_i64_u8(t_68002, 22999, 18);
-*(uint8_t *)yv_vec_push_slot(&((*v_240801)), (int64_t)sizeof(uint8_t), 22999, 13) = t_68003;
+int64_t t_68003 = v_240816;
+uint8_t t_68004 = yv_conv_i64_u8(t_68003, 23000, 18);
+*(uint8_t *)yv_vec_push_slot(&((*v_240808)), (int64_t)sizeof(uint8_t), 23000, 13) = t_68004;
 return;
 }
-int64_t t_68004 = v_240809;
-int64_t t_68005 = INT64_C(2047);
-bool t_68006 = (t_68004 <= t_68005);
-if (t_68006)
+int64_t t_68005 = v_240816;
+int64_t t_68006 = INT64_C(2047);
+bool t_68007 = (t_68005 <= t_68006);
+if (t_68007)
 {
-int64_t t_68010 = INT64_C(192);
-int64_t t_68007 = v_240809;
-int64_t t_68008 = INT64_C(64);
-int64_t t_68009 = yv_div_i64(t_68007, t_68008, 23003, 36);
-int64_t t_68011 = yv_add_i64(t_68010, t_68009, 23003, 27);
-uint8_t t_68012 = yv_conv_i64_u8(t_68011, 23003, 18);
-*(uint8_t *)yv_vec_push_slot(&((*v_240801)), (int64_t)sizeof(uint8_t), 23003, 13) = t_68012;
+int64_t t_68011 = INT64_C(192);
+int64_t t_68008 = v_240816;
+int64_t t_68009 = INT64_C(64);
+int64_t t_68010 = yv_div_i64(t_68008, t_68009, 23004, 36);
+int64_t t_68012 = yv_add_i64(t_68011, t_68010, 23004, 27);
+uint8_t t_68013 = yv_conv_i64_u8(t_68012, 23004, 18);
+*(uint8_t *)yv_vec_push_slot(&((*v_240808)), (int64_t)sizeof(uint8_t), 23004, 13) = t_68013;
 }
 else
 {
-int64_t t_68013 = v_240809;
-int64_t t_68014 = INT64_C(65535);
-bool t_68015 = (t_68013 <= t_68014);
-if (t_68015)
+int64_t t_68014 = v_240816;
+int64_t t_68015 = INT64_C(65535);
+bool t_68016 = (t_68014 <= t_68015);
+if (t_68016)
 {
-int64_t t_68019 = INT64_C(224);
-int64_t t_68016 = v_240809;
-int64_t t_68017 = INT64_C(4096);
-int64_t t_68018 = yv_div_i64(t_68016, t_68017, 23006, 40);
-int64_t t_68020 = yv_add_i64(t_68019, t_68018, 23006, 31);
-uint8_t t_68021 = yv_conv_i64_u8(t_68020, 23006, 22);
-*(uint8_t *)yv_vec_push_slot(&((*v_240801)), (int64_t)sizeof(uint8_t), 23006, 17) = t_68021;
+int64_t t_68020 = INT64_C(224);
+int64_t t_68017 = v_240816;
+int64_t t_68018 = INT64_C(4096);
+int64_t t_68019 = yv_div_i64(t_68017, t_68018, 23007, 40);
+int64_t t_68021 = yv_add_i64(t_68020, t_68019, 23007, 31);
+uint8_t t_68022 = yv_conv_i64_u8(t_68021, 23007, 22);
+*(uint8_t *)yv_vec_push_slot(&((*v_240808)), (int64_t)sizeof(uint8_t), 23007, 17) = t_68022;
 }
 else
 {
-int64_t t_68025 = INT64_C(240);
-int64_t t_68022 = v_240809;
-int64_t t_68023 = INT64_C(262144);
-int64_t t_68024 = yv_div_i64(t_68022, t_68023, 23008, 40);
-int64_t t_68026 = yv_add_i64(t_68025, t_68024, 23008, 31);
-uint8_t t_68027 = yv_conv_i64_u8(t_68026, 23008, 22);
-*(uint8_t *)yv_vec_push_slot(&((*v_240801)), (int64_t)sizeof(uint8_t), 23008, 17) = t_68027;
-int64_t t_68033 = INT64_C(128);
-int64_t t_68028 = v_240809;
-int64_t t_68029 = INT64_C(4096);
-int64_t t_68030 = yv_div_i64(t_68028, t_68029, 23009, 41);
-int64_t t_68031 = INT64_C(64);
-int64_t t_68032 = yv_rem_i64(t_68030, t_68031, 23009, 49);
-int64_t t_68034 = yv_add_i64(t_68033, t_68032, 23009, 31);
-uint8_t t_68035 = yv_conv_i64_u8(t_68034, 23009, 22);
-*(uint8_t *)yv_vec_push_slot(&((*v_240801)), (int64_t)sizeof(uint8_t), 23009, 17) = t_68035;
+int64_t t_68026 = INT64_C(240);
+int64_t t_68023 = v_240816;
+int64_t t_68024 = INT64_C(262144);
+int64_t t_68025 = yv_div_i64(t_68023, t_68024, 23009, 40);
+int64_t t_68027 = yv_add_i64(t_68026, t_68025, 23009, 31);
+uint8_t t_68028 = yv_conv_i64_u8(t_68027, 23009, 22);
+*(uint8_t *)yv_vec_push_slot(&((*v_240808)), (int64_t)sizeof(uint8_t), 23009, 17) = t_68028;
+int64_t t_68034 = INT64_C(128);
+int64_t t_68029 = v_240816;
+int64_t t_68030 = INT64_C(4096);
+int64_t t_68031 = yv_div_i64(t_68029, t_68030, 23010, 41);
+int64_t t_68032 = INT64_C(64);
+int64_t t_68033 = yv_rem_i64(t_68031, t_68032, 23010, 49);
+int64_t t_68035 = yv_add_i64(t_68034, t_68033, 23010, 31);
+uint8_t t_68036 = yv_conv_i64_u8(t_68035, 23010, 22);
+*(uint8_t *)yv_vec_push_slot(&((*v_240808)), (int64_t)sizeof(uint8_t), 23010, 17) = t_68036;
 }
-int64_t t_68041 = INT64_C(128);
-int64_t t_68036 = v_240809;
-int64_t t_68037 = INT64_C(64);
-int64_t t_68038 = yv_div_i64(t_68036, t_68037, 23011, 37);
-int64_t t_68039 = INT64_C(64);
-int64_t t_68040 = yv_rem_i64(t_68038, t_68039, 23011, 43);
-int64_t t_68042 = yv_add_i64(t_68041, t_68040, 23011, 27);
-uint8_t t_68043 = yv_conv_i64_u8(t_68042, 23011, 18);
-*(uint8_t *)yv_vec_push_slot(&((*v_240801)), (int64_t)sizeof(uint8_t), 23011, 13) = t_68043;
+int64_t t_68042 = INT64_C(128);
+int64_t t_68037 = v_240816;
+int64_t t_68038 = INT64_C(64);
+int64_t t_68039 = yv_div_i64(t_68037, t_68038, 23012, 37);
+int64_t t_68040 = INT64_C(64);
+int64_t t_68041 = yv_rem_i64(t_68039, t_68040, 23012, 43);
+int64_t t_68043 = yv_add_i64(t_68042, t_68041, 23012, 27);
+uint8_t t_68044 = yv_conv_i64_u8(t_68043, 23012, 18);
+*(uint8_t *)yv_vec_push_slot(&((*v_240808)), (int64_t)sizeof(uint8_t), 23012, 13) = t_68044;
 }
-int64_t t_68047 = INT64_C(128);
-int64_t t_68044 = v_240809;
-int64_t t_68045 = INT64_C(64);
-int64_t t_68046 = yv_rem_i64(t_68044, t_68045, 23013, 32);
-int64_t t_68048 = yv_add_i64(t_68047, t_68046, 23013, 23);
-uint8_t t_68049 = yv_conv_i64_u8(t_68048, 23013, 14);
-*(uint8_t *)yv_vec_push_slot(&((*v_240801)), (int64_t)sizeof(uint8_t), 23013, 9) = t_68049;
+int64_t t_68048 = INT64_C(128);
+int64_t t_68045 = v_240816;
+int64_t t_68046 = INT64_C(64);
+int64_t t_68047 = yv_rem_i64(t_68045, t_68046, 23014, 32);
+int64_t t_68049 = yv_add_i64(t_68048, t_68047, 23014, 23);
+uint8_t t_68050 = yv_conv_i64_u8(t_68049, 23014, 14);
+*(uint8_t *)yv_vec_push_slot(&((*v_240808)), (int64_t)sizeof(uint8_t), 23014, 9) = t_68050;
 }
 }
-static sh_result_44 sh_fn_917(yv_str v_240950, int64_t v_240954, bool v_240958, yv_vec *v_240962, bool *v_240970)
+static sh_result_44 sh_fn_917(yv_str v_240957, int64_t v_240961, bool v_240965, yv_vec *v_240969, bool *v_240977)
 {
 {
-int64_t t_68050 = v_240954;
-int64_t t_68051 = INT64_C(1);
-int64_t t_68052 = yv_add_i64(t_68050, t_68051, 23023, 19);
-int64_t v_240981 = t_68052;
+int64_t t_68051 = v_240961;
+int64_t t_68052 = INT64_C(1);
+int64_t t_68053 = yv_add_i64(t_68051, t_68052, 23024, 19);
+int64_t v_240988 = t_68053;
 for (;;) {
-int64_t t_68053 = v_240981;
-yv_str t_68054 = v_240950;
-int64_t t_68055 = (t_68054).len;
-bool t_68056 = (t_68053 < t_68055);
-if (!t_68056) break;
+int64_t t_68054 = v_240988;
+yv_str t_68055 = v_240957;
+int64_t t_68056 = (t_68055).len;
+bool t_68057 = (t_68054 < t_68056);
+if (!t_68057) break;
 {
-yv_str t_68057 = v_240950;
-int64_t t_68058 = v_240981;
-uint8_t t_68059 = yv_str_at(t_68057, (int64_t)t_68058, 23025, 17);
-uint8_t v_240997 = t_68059;
-uint8_t t_68060 = v_240997;
-uint8_t t_68061 = UINT8_C(34);
-bool t_68062 = (t_68060 == t_68061);
-if (t_68062)
+yv_str t_68058 = v_240957;
+int64_t t_68059 = v_240988;
+uint8_t t_68060 = yv_str_at(t_68058, (int64_t)t_68059, 23026, 17);
+uint8_t v_241004 = t_68060;
+uint8_t t_68061 = v_241004;
+uint8_t t_68062 = UINT8_C(34);
+bool t_68063 = (t_68061 == t_68062);
+if (t_68063)
 {
-int64_t t_68063 = v_240981;
-int64_t t_68064 = INT64_C(1);
-int64_t t_68065 = yv_add_i64(t_68063, t_68064, 23026, 32);
-sh_result_44 t_68066 = (sh_result_44){ .ok = true, .val = t_68065 };
-sh_result_44 return_68067 = t_68066;
-t_68066 = (sh_result_44){0};
-sh_result_drop_44(&(t_68066));
-return return_68067;
-sh_result_drop_44(&(t_68066));
+int64_t t_68064 = v_240988;
+int64_t t_68065 = INT64_C(1);
+int64_t t_68066 = yv_add_i64(t_68064, t_68065, 23027, 32);
+sh_result_44 t_68067 = (sh_result_44){ .ok = true, .val = t_68066 };
+sh_result_44 return_68068 = t_68067;
+t_68067 = (sh_result_44){0};
+sh_result_drop_44(&(t_68067));
+return return_68068;
+sh_result_drop_44(&(t_68067));
 }
-uint8_t t_68068 = v_240997;
-uint8_t t_68069 = UINT8_C(32);
-bool t_68070 = (t_68068 < t_68069);
-if (t_68070)
+uint8_t t_68069 = v_241004;
+uint8_t t_68070 = UINT8_C(32);
+bool t_68071 = (t_68069 < t_68070);
+if (t_68071)
 {
-int64_t t_68071 = v_240981;
-yv_str t_68072 = (yv_str){"control", 7};
-sh_type_102 t_68073 = sh_fn_912(t_68071, t_68072);
-sh_result_44 t_68074 = (sh_result_44){ .ok = false, .err = t_68073 };
-t_68073 = (sh_type_102){0};
-sh_result_44 return_68075 = t_68074;
-t_68074 = (sh_result_44){0};
-sh_result_drop_44(&(t_68074));
-sh_drop_102(&(t_68073));
-return return_68075;
-sh_result_drop_44(&(t_68074));
-sh_drop_102(&(t_68073));
+int64_t t_68072 = v_240988;
+yv_str t_68073 = (yv_str){"control", 7};
+sh_type_102 t_68074 = sh_fn_912(t_68072, t_68073);
+sh_result_44 t_68075 = (sh_result_44){ .ok = false, .err = t_68074 };
+t_68074 = (sh_type_102){0};
+sh_result_44 return_68076 = t_68075;
+t_68075 = (sh_result_44){0};
+sh_result_drop_44(&(t_68075));
+sh_drop_102(&(t_68074));
+return return_68076;
+sh_result_drop_44(&(t_68075));
+sh_drop_102(&(t_68074));
 }
-uint8_t t_68076 = v_240997;
-uint8_t t_68077 = UINT8_C(92);
-bool t_68078 = (t_68076 != t_68077);
-if (t_68078)
-{
-bool t_68079 = v_240958;
+uint8_t t_68077 = v_241004;
+uint8_t t_68078 = UINT8_C(92);
+bool t_68079 = (t_68077 != t_68078);
 if (t_68079)
 {
-uint8_t t_68080 = v_240997;
-*(uint8_t *)yv_vec_push_slot(&((*v_240962)), (int64_t)sizeof(uint8_t), 23029, 29) = t_68080;
+bool t_68080 = v_240965;
+if (t_68080)
+{
+uint8_t t_68081 = v_241004;
+*(uint8_t *)yv_vec_push_slot(&((*v_240969)), (int64_t)sizeof(uint8_t), 23030, 29) = t_68081;
 }
-int64_t t_68081 = INT64_C(1);
-v_240981 = yv_add_i64(v_240981, t_68081, 23030, 15);
+int64_t t_68082 = INT64_C(1);
+v_240988 = yv_add_i64(v_240988, t_68082, 23031, 15);
 continue;
 }
-bool t_68082 = true;
-(*v_240970) = t_68082;
-int64_t t_68083 = v_240981;
-int64_t v_241061 = t_68083;
-int64_t t_68084 = INT64_C(1);
-v_240981 = yv_add_i64(v_240981, t_68084, 23035, 11);
-int64_t t_68085 = v_240981;
-yv_str t_68086 = v_240950;
-int64_t t_68087 = (t_68086).len;
-bool t_68088 = (t_68085 >= t_68087);
-if (t_68088)
+bool t_68083 = true;
+(*v_240977) = t_68083;
+int64_t t_68084 = v_240988;
+int64_t v_241068 = t_68084;
+int64_t t_68085 = INT64_C(1);
+v_240988 = yv_add_i64(v_240988, t_68085, 23036, 11);
+int64_t t_68086 = v_240988;
+yv_str t_68087 = v_240957;
+int64_t t_68088 = (t_68087).len;
+bool t_68089 = (t_68086 >= t_68088);
+if (t_68089)
 {
-int64_t t_68089 = v_240981;
-yv_str t_68090 = (yv_str){"escape", 6};
-sh_type_102 t_68091 = sh_fn_912(t_68089, t_68090);
-sh_result_44 t_68092 = (sh_result_44){ .ok = false, .err = t_68091 };
-t_68091 = (sh_type_102){0};
-sh_result_44 return_68093 = t_68092;
-t_68092 = (sh_result_44){0};
-sh_result_drop_44(&(t_68092));
-sh_drop_102(&(t_68091));
-return return_68093;
-sh_result_drop_44(&(t_68092));
-sh_drop_102(&(t_68091));
+int64_t t_68090 = v_240988;
+yv_str t_68091 = (yv_str){"escape", 6};
+sh_type_102 t_68092 = sh_fn_912(t_68090, t_68091);
+sh_result_44 t_68093 = (sh_result_44){ .ok = false, .err = t_68092 };
+t_68092 = (sh_type_102){0};
+sh_result_44 return_68094 = t_68093;
+t_68093 = (sh_result_44){0};
+sh_result_drop_44(&(t_68093));
+sh_drop_102(&(t_68092));
+return return_68094;
+sh_result_drop_44(&(t_68093));
+sh_drop_102(&(t_68092));
 }
-yv_str t_68094 = v_240950;
-int64_t t_68095 = v_240981;
-uint8_t t_68096 = yv_str_at(t_68094, (int64_t)t_68095, 23037, 19);
-uint8_t v_241091 = t_68096;
-int64_t t_68097 = INT64_C(1);
-v_240981 = yv_add_i64(v_240981, t_68097, 23038, 11);
-uint8_t t_68098 = v_241091;
-uint8_t t_68099 = UINT8_C(34);
-bool t_68100 = (t_68098 == t_68099);
-bool t_68101 = t_68100;
-if (!t_68101) {
-uint8_t t_68102 = v_241091;
-uint8_t t_68103 = UINT8_C(92);
-bool t_68104 = (t_68102 == t_68103);
-t_68101 = t_68104;
+yv_str t_68095 = v_240957;
+int64_t t_68096 = v_240988;
+uint8_t t_68097 = yv_str_at(t_68095, (int64_t)t_68096, 23038, 19);
+uint8_t v_241098 = t_68097;
+int64_t t_68098 = INT64_C(1);
+v_240988 = yv_add_i64(v_240988, t_68098, 23039, 11);
+uint8_t t_68099 = v_241098;
+uint8_t t_68100 = UINT8_C(34);
+bool t_68101 = (t_68099 == t_68100);
+bool t_68102 = t_68101;
+if (!t_68102) {
+uint8_t t_68103 = v_241098;
+uint8_t t_68104 = UINT8_C(92);
+bool t_68105 = (t_68103 == t_68104);
+t_68102 = t_68105;
 }
-bool t_68105 = t_68101;
-if (!t_68105) {
-uint8_t t_68106 = v_241091;
-uint8_t t_68107 = UINT8_C(47);
-bool t_68108 = (t_68106 == t_68107);
-t_68105 = t_68108;
+bool t_68106 = t_68102;
+if (!t_68106) {
+uint8_t t_68107 = v_241098;
+uint8_t t_68108 = UINT8_C(47);
+bool t_68109 = (t_68107 == t_68108);
+t_68106 = t_68109;
 }
-if (t_68105)
+if (t_68106)
 {
-bool t_68109 = v_240958;
-if (t_68109)
+bool t_68110 = v_240965;
+if (t_68110)
 {
-uint8_t t_68110 = v_241091;
-*(uint8_t *)yv_vec_push_slot(&((*v_240962)), (int64_t)sizeof(uint8_t), 23040, 29) = t_68110;
+uint8_t t_68111 = v_241098;
+*(uint8_t *)yv_vec_push_slot(&((*v_240969)), (int64_t)sizeof(uint8_t), 23041, 29) = t_68111;
 }
 }
 else
 {
-uint8_t t_68111 = v_241091;
-uint8_t t_68112 = UINT8_C(98);
-bool t_68113 = (t_68111 == t_68112);
-if (t_68113)
-{
-bool t_68114 = v_240958;
+uint8_t t_68112 = v_241098;
+uint8_t t_68113 = UINT8_C(98);
+bool t_68114 = (t_68112 == t_68113);
 if (t_68114)
 {
-uint8_t t_68115 = UINT8_C(8);
-*(uint8_t *)yv_vec_push_slot(&((*v_240962)), (int64_t)sizeof(uint8_t), 23042, 29) = t_68115;
+bool t_68115 = v_240965;
+if (t_68115)
+{
+uint8_t t_68116 = UINT8_C(8);
+*(uint8_t *)yv_vec_push_slot(&((*v_240969)), (int64_t)sizeof(uint8_t), 23043, 29) = t_68116;
 }
 }
 else
 {
-uint8_t t_68116 = v_241091;
-uint8_t t_68117 = UINT8_C(102);
-bool t_68118 = (t_68116 == t_68117);
-if (t_68118)
-{
-bool t_68119 = v_240958;
+uint8_t t_68117 = v_241098;
+uint8_t t_68118 = UINT8_C(102);
+bool t_68119 = (t_68117 == t_68118);
 if (t_68119)
 {
-uint8_t t_68120 = UINT8_C(12);
-*(uint8_t *)yv_vec_push_slot(&((*v_240962)), (int64_t)sizeof(uint8_t), 23044, 29) = t_68120;
+bool t_68120 = v_240965;
+if (t_68120)
+{
+uint8_t t_68121 = UINT8_C(12);
+*(uint8_t *)yv_vec_push_slot(&((*v_240969)), (int64_t)sizeof(uint8_t), 23045, 29) = t_68121;
 }
 }
 else
 {
-uint8_t t_68121 = v_241091;
-uint8_t t_68122 = UINT8_C(110);
-bool t_68123 = (t_68121 == t_68122);
-if (t_68123)
-{
-bool t_68124 = v_240958;
+uint8_t t_68122 = v_241098;
+uint8_t t_68123 = UINT8_C(110);
+bool t_68124 = (t_68122 == t_68123);
 if (t_68124)
 {
-uint8_t t_68125 = UINT8_C(10);
-*(uint8_t *)yv_vec_push_slot(&((*v_240962)), (int64_t)sizeof(uint8_t), 23046, 29) = t_68125;
+bool t_68125 = v_240965;
+if (t_68125)
+{
+uint8_t t_68126 = UINT8_C(10);
+*(uint8_t *)yv_vec_push_slot(&((*v_240969)), (int64_t)sizeof(uint8_t), 23047, 29) = t_68126;
 }
 }
 else
 {
-uint8_t t_68126 = v_241091;
-uint8_t t_68127 = UINT8_C(114);
-bool t_68128 = (t_68126 == t_68127);
-if (t_68128)
-{
-bool t_68129 = v_240958;
+uint8_t t_68127 = v_241098;
+uint8_t t_68128 = UINT8_C(114);
+bool t_68129 = (t_68127 == t_68128);
 if (t_68129)
 {
-uint8_t t_68130 = UINT8_C(13);
-*(uint8_t *)yv_vec_push_slot(&((*v_240962)), (int64_t)sizeof(uint8_t), 23048, 29) = t_68130;
+bool t_68130 = v_240965;
+if (t_68130)
+{
+uint8_t t_68131 = UINT8_C(13);
+*(uint8_t *)yv_vec_push_slot(&((*v_240969)), (int64_t)sizeof(uint8_t), 23049, 29) = t_68131;
 }
 }
 else
 {
-uint8_t t_68131 = v_241091;
-uint8_t t_68132 = UINT8_C(116);
-bool t_68133 = (t_68131 == t_68132);
-if (t_68133)
-{
-bool t_68134 = v_240958;
+uint8_t t_68132 = v_241098;
+uint8_t t_68133 = UINT8_C(116);
+bool t_68134 = (t_68132 == t_68133);
 if (t_68134)
 {
-uint8_t t_68135 = UINT8_C(9);
-*(uint8_t *)yv_vec_push_slot(&((*v_240962)), (int64_t)sizeof(uint8_t), 23050, 29) = t_68135;
+bool t_68135 = v_240965;
+if (t_68135)
+{
+uint8_t t_68136 = UINT8_C(9);
+*(uint8_t *)yv_vec_push_slot(&((*v_240969)), (int64_t)sizeof(uint8_t), 23051, 29) = t_68136;
 }
 }
 else
 {
-uint8_t t_68136 = v_241091;
-uint8_t t_68137 = UINT8_C(117);
-bool t_68138 = (t_68136 == t_68137);
-if (t_68138)
+uint8_t t_68137 = v_241098;
+uint8_t t_68138 = UINT8_C(117);
+bool t_68139 = (t_68137 == t_68138);
+if (t_68139)
 {
-yv_str t_68139 = v_240950;
-int64_t t_68140 = v_240981;
-sh_result_44 t_68141 = sh_fn_915(t_68139, t_68140);
-if (!(t_68141).ok) {
-sh_result_44 return_68142 = (sh_result_44){ .ok = false, .err = (t_68141).err };
-t_68141 = (sh_result_44){0};
-sh_result_drop_44(&(t_68141));
-return return_68142;
+yv_str t_68140 = v_240957;
+int64_t t_68141 = v_240988;
+sh_result_44 t_68142 = sh_fn_915(t_68140, t_68141);
+if (!(t_68142).ok) {
+sh_result_44 return_68143 = (sh_result_44){ .ok = false, .err = (t_68142).err };
+t_68142 = (sh_result_44){0};
+sh_result_drop_44(&(t_68142));
+return return_68143;
 }
-int64_t t_68143 = (t_68141).val;
-t_68141 = (sh_result_44){0};
-int64_t v_241224 = t_68143;
-sh_result_drop_44(&(t_68141));
-int64_t t_68144 = INT64_C(4);
-v_240981 = yv_add_i64(v_240981, t_68144, 23053, 15);
-int64_t t_68145 = v_241224;
-int64_t t_68146 = INT64_C(55296);
-bool t_68147 = (t_68145 >= t_68146);
-bool t_68148 = t_68147;
-if (t_68148) {
-int64_t t_68149 = v_241224;
-int64_t t_68150 = INT64_C(56319);
-bool t_68151 = (t_68149 <= t_68150);
-t_68148 = t_68151;
+int64_t t_68144 = (t_68142).val;
+t_68142 = (sh_result_44){0};
+int64_t v_241231 = t_68144;
+sh_result_drop_44(&(t_68142));
+int64_t t_68145 = INT64_C(4);
+v_240988 = yv_add_i64(v_240988, t_68145, 23054, 15);
+int64_t t_68146 = v_241231;
+int64_t t_68147 = INT64_C(55296);
+bool t_68148 = (t_68146 >= t_68147);
+bool t_68149 = t_68148;
+if (t_68149) {
+int64_t t_68150 = v_241231;
+int64_t t_68151 = INT64_C(56319);
+bool t_68152 = (t_68150 <= t_68151);
+t_68149 = t_68152;
 }
-if (t_68148)
+if (t_68149)
 {
-yv_str t_68152 = v_240950;
-int64_t t_68153 = (t_68152).len;
-int64_t t_68154 = v_240981;
-int64_t t_68155 = yv_sub_i64(t_68153, t_68154, 23055, 32);
-int64_t t_68156 = INT64_C(2);
-bool t_68157 = (t_68155 < t_68156);
-bool t_68158 = t_68157;
-if (!t_68158) {
-yv_str t_68159 = v_240950;
-int64_t t_68160 = v_240981;
-uint8_t t_68161 = yv_str_at(t_68159, (int64_t)t_68160, 23055, 43);
-uint8_t t_68162 = UINT8_C(92);
-bool t_68163 = (t_68161 != t_68162);
-t_68158 = t_68163;
+yv_str t_68153 = v_240957;
+int64_t t_68154 = (t_68153).len;
+int64_t t_68155 = v_240988;
+int64_t t_68156 = yv_sub_i64(t_68154, t_68155, 23056, 32);
+int64_t t_68157 = INT64_C(2);
+bool t_68158 = (t_68156 < t_68157);
+bool t_68159 = t_68158;
+if (!t_68159) {
+yv_str t_68160 = v_240957;
+int64_t t_68161 = v_240988;
+uint8_t t_68162 = yv_str_at(t_68160, (int64_t)t_68161, 23056, 43);
+uint8_t t_68163 = UINT8_C(92);
+bool t_68164 = (t_68162 != t_68163);
+t_68159 = t_68164;
 }
-bool t_68164 = t_68158;
-if (!t_68164) {
-yv_str t_68165 = v_240950;
-int64_t t_68166 = v_240981;
-int64_t t_68167 = INT64_C(1);
-int64_t t_68168 = yv_add_i64(t_68166, t_68167, 23055, 71);
-uint8_t t_68169 = yv_str_at(t_68165, (int64_t)t_68168, 23055, 63);
-uint8_t t_68170 = UINT8_C(117);
-bool t_68171 = (t_68169 != t_68170);
-t_68164 = t_68171;
+bool t_68165 = t_68159;
+if (!t_68165) {
+yv_str t_68166 = v_240957;
+int64_t t_68167 = v_240988;
+int64_t t_68168 = INT64_C(1);
+int64_t t_68169 = yv_add_i64(t_68167, t_68168, 23056, 71);
+uint8_t t_68170 = yv_str_at(t_68166, (int64_t)t_68169, 23056, 63);
+uint8_t t_68171 = UINT8_C(117);
+bool t_68172 = (t_68170 != t_68171);
+t_68165 = t_68172;
 }
-if (t_68164)
+if (t_68165)
 {
-int64_t t_68172 = v_241061;
-yv_str t_68173 = (yv_str){"surrogate", 9};
-sh_type_102 t_68174 = sh_fn_912(t_68172, t_68173);
-sh_result_44 t_68175 = (sh_result_44){ .ok = false, .err = t_68174 };
-t_68174 = (sh_type_102){0};
-sh_result_44 return_68176 = t_68175;
-t_68175 = (sh_result_44){0};
-sh_result_drop_44(&(t_68175));
-sh_drop_102(&(t_68174));
-return return_68176;
-sh_result_drop_44(&(t_68175));
-sh_drop_102(&(t_68174));
+int64_t t_68173 = v_241068;
+yv_str t_68174 = (yv_str){"surrogate", 9};
+sh_type_102 t_68175 = sh_fn_912(t_68173, t_68174);
+sh_result_44 t_68176 = (sh_result_44){ .ok = false, .err = t_68175 };
+t_68175 = (sh_type_102){0};
+sh_result_44 return_68177 = t_68176;
+t_68176 = (sh_result_44){0};
+sh_result_drop_44(&(t_68176));
+sh_drop_102(&(t_68175));
+return return_68177;
+sh_result_drop_44(&(t_68176));
+sh_drop_102(&(t_68175));
 }
-yv_str t_68177 = v_240950;
-int64_t t_68178 = v_240981;
-int64_t t_68179 = INT64_C(2);
-int64_t t_68180 = yv_add_i64(t_68178, t_68179, 23058, 49);
-sh_result_44 t_68181 = sh_fn_915(t_68177, t_68180);
-if (!(t_68181).ok) {
-sh_result_44 return_68182 = (sh_result_44){ .ok = false, .err = (t_68181).err };
-t_68181 = (sh_result_44){0};
-sh_result_drop_44(&(t_68181));
-return return_68182;
+yv_str t_68178 = v_240957;
+int64_t t_68179 = v_240988;
+int64_t t_68180 = INT64_C(2);
+int64_t t_68181 = yv_add_i64(t_68179, t_68180, 23059, 49);
+sh_result_44 t_68182 = sh_fn_915(t_68178, t_68181);
+if (!(t_68182).ok) {
+sh_result_44 return_68183 = (sh_result_44){ .ok = false, .err = (t_68182).err };
+t_68182 = (sh_result_44){0};
+sh_result_drop_44(&(t_68182));
+return return_68183;
 }
-int64_t t_68183 = (t_68181).val;
-t_68181 = (sh_result_44){0};
-int64_t v_241288 = t_68183;
-sh_result_drop_44(&(t_68181));
-int64_t t_68184 = v_241288;
-int64_t t_68185 = INT64_C(56320);
-bool t_68186 = (t_68184 < t_68185);
-bool t_68187 = t_68186;
-if (!t_68187) {
-int64_t t_68188 = v_241288;
-int64_t t_68189 = INT64_C(57343);
-bool t_68190 = (t_68188 > t_68189);
-t_68187 = t_68190;
+int64_t t_68184 = (t_68182).val;
+t_68182 = (sh_result_44){0};
+int64_t v_241295 = t_68184;
+sh_result_drop_44(&(t_68182));
+int64_t t_68185 = v_241295;
+int64_t t_68186 = INT64_C(56320);
+bool t_68187 = (t_68185 < t_68186);
+bool t_68188 = t_68187;
+if (!t_68188) {
+int64_t t_68189 = v_241295;
+int64_t t_68190 = INT64_C(57343);
+bool t_68191 = (t_68189 > t_68190);
+t_68188 = t_68191;
 }
-if (t_68187)
+if (t_68188)
 {
-int64_t t_68191 = v_241061;
-yv_str t_68192 = (yv_str){"surrogate", 9};
-sh_type_102 t_68193 = sh_fn_912(t_68191, t_68192);
-sh_result_44 t_68194 = (sh_result_44){ .ok = false, .err = t_68193 };
-t_68193 = (sh_type_102){0};
-sh_result_44 return_68195 = t_68194;
-t_68194 = (sh_result_44){0};
-sh_result_drop_44(&(t_68194));
-sh_drop_102(&(t_68193));
-return return_68195;
-sh_result_drop_44(&(t_68194));
-sh_drop_102(&(t_68193));
+int64_t t_68192 = v_241068;
+yv_str t_68193 = (yv_str){"surrogate", 9};
+sh_type_102 t_68194 = sh_fn_912(t_68192, t_68193);
+sh_result_44 t_68195 = (sh_result_44){ .ok = false, .err = t_68194 };
+t_68194 = (sh_type_102){0};
+sh_result_44 return_68196 = t_68195;
+t_68195 = (sh_result_44){0};
+sh_result_drop_44(&(t_68195));
+sh_drop_102(&(t_68194));
+return return_68196;
+sh_result_drop_44(&(t_68195));
+sh_drop_102(&(t_68194));
 }
-int64_t t_68196 = INT64_C(6);
-v_240981 = yv_add_i64(v_240981, t_68196, 23060, 19);
-bool t_68197 = v_240958;
-if (t_68197)
+int64_t t_68197 = INT64_C(6);
+v_240988 = yv_add_i64(v_240988, t_68197, 23061, 19);
+bool t_68198 = v_240965;
+if (t_68198)
 {
-int64_t t_68203 = INT64_C(65536);
-int64_t t_68198 = v_241224;
-int64_t t_68199 = INT64_C(55296);
-int64_t t_68200 = yv_sub_i64(t_68198, t_68199, 23061, 62);
-int64_t t_68201 = INT64_C(1024);
-int64_t t_68202 = yv_mul_i64(t_68200, t_68201, 23061, 71);
-int64_t t_68204 = yv_add_i64(t_68203, t_68202, 23061, 54);
-int64_t t_68205 = v_241288;
-int64_t t_68206 = INT64_C(56320);
-int64_t t_68207 = yv_sub_i64(t_68205, t_68206, 23061, 85);
-int64_t t_68208 = yv_add_i64(t_68204, t_68207, 23061, 78);
-sh_fn_916(&((*v_240962)), t_68208);
+int64_t t_68204 = INT64_C(65536);
+int64_t t_68199 = v_241231;
+int64_t t_68200 = INT64_C(55296);
+int64_t t_68201 = yv_sub_i64(t_68199, t_68200, 23062, 62);
+int64_t t_68202 = INT64_C(1024);
+int64_t t_68203 = yv_mul_i64(t_68201, t_68202, 23062, 71);
+int64_t t_68205 = yv_add_i64(t_68204, t_68203, 23062, 54);
+int64_t t_68206 = v_241295;
+int64_t t_68207 = INT64_C(56320);
+int64_t t_68208 = yv_sub_i64(t_68206, t_68207, 23062, 85);
+int64_t t_68209 = yv_add_i64(t_68205, t_68208, 23062, 78);
+sh_fn_916(&((*v_240969)), t_68209);
 }
 }
 else
 {
-int64_t t_68209 = v_241224;
-int64_t t_68210 = INT64_C(56320);
-bool t_68211 = (t_68209 >= t_68210);
-bool t_68212 = t_68211;
-if (t_68212) {
-int64_t t_68213 = v_241224;
-int64_t t_68214 = INT64_C(57343);
-bool t_68215 = (t_68213 <= t_68214);
-t_68212 = t_68215;
+int64_t t_68210 = v_241231;
+int64_t t_68211 = INT64_C(56320);
+bool t_68212 = (t_68210 >= t_68211);
+bool t_68213 = t_68212;
+if (t_68213) {
+int64_t t_68214 = v_241231;
+int64_t t_68215 = INT64_C(57343);
+bool t_68216 = (t_68214 <= t_68215);
+t_68213 = t_68216;
 }
-if (t_68212)
+if (t_68213)
 {
-int64_t t_68216 = v_241061;
-yv_str t_68217 = (yv_str){"surrogate", 9};
-sh_type_102 t_68218 = sh_fn_912(t_68216, t_68217);
-sh_result_44 t_68219 = (sh_result_44){ .ok = false, .err = t_68218 };
-t_68218 = (sh_type_102){0};
-sh_result_44 return_68220 = t_68219;
-t_68219 = (sh_result_44){0};
-sh_result_drop_44(&(t_68219));
-sh_drop_102(&(t_68218));
-return return_68220;
-sh_result_drop_44(&(t_68219));
-sh_drop_102(&(t_68218));
+int64_t t_68217 = v_241068;
+yv_str t_68218 = (yv_str){"surrogate", 9};
+sh_type_102 t_68219 = sh_fn_912(t_68217, t_68218);
+sh_result_44 t_68220 = (sh_result_44){ .ok = false, .err = t_68219 };
+t_68219 = (sh_type_102){0};
+sh_result_44 return_68221 = t_68220;
+t_68220 = (sh_result_44){0};
+sh_result_drop_44(&(t_68220));
+sh_drop_102(&(t_68219));
+return return_68221;
+sh_result_drop_44(&(t_68220));
+sh_drop_102(&(t_68219));
 }
 else
 {
-bool t_68221 = v_240958;
-if (t_68221)
+bool t_68222 = v_240965;
+if (t_68222)
 {
-int64_t t_68222 = v_241224;
-sh_fn_916(&((*v_240962)), t_68222);
+int64_t t_68223 = v_241231;
+sh_fn_916(&((*v_240969)), t_68223);
 }
 }
 }
 }
 else
 {
-int64_t t_68223 = v_240981;
-int64_t t_68224 = INT64_C(1);
-int64_t t_68225 = yv_sub_i64(t_68223, t_68224, 23068, 34);
-yv_str t_68226 = (yv_str){"escape", 6};
-sh_type_102 t_68227 = sh_fn_912(t_68225, t_68226);
-sh_result_44 t_68228 = (sh_result_44){ .ok = false, .err = t_68227 };
-t_68227 = (sh_type_102){0};
-sh_result_44 return_68229 = t_68228;
-t_68228 = (sh_result_44){0};
-sh_result_drop_44(&(t_68228));
-sh_drop_102(&(t_68227));
-return return_68229;
-sh_result_drop_44(&(t_68228));
-sh_drop_102(&(t_68227));
+int64_t t_68224 = v_240988;
+int64_t t_68225 = INT64_C(1);
+int64_t t_68226 = yv_sub_i64(t_68224, t_68225, 23069, 34);
+yv_str t_68227 = (yv_str){"escape", 6};
+sh_type_102 t_68228 = sh_fn_912(t_68226, t_68227);
+sh_result_44 t_68229 = (sh_result_44){ .ok = false, .err = t_68228 };
+t_68228 = (sh_type_102){0};
+sh_result_44 return_68230 = t_68229;
+t_68229 = (sh_result_44){0};
+sh_result_drop_44(&(t_68229));
+sh_drop_102(&(t_68228));
+return return_68230;
+sh_result_drop_44(&(t_68229));
+sh_drop_102(&(t_68228));
 }
 }
 }
@@ -141528,3150 +141530,3150 @@ sh_drop_102(&(t_68227));
 }
 }
 }
-int64_t t_68230 = v_240981;
-yv_str t_68231 = (yv_str){"closing-quote", 13};
-sh_type_102 t_68232 = sh_fn_912(t_68230, t_68231);
-sh_result_44 t_68233 = (sh_result_44){ .ok = false, .err = t_68232 };
-t_68232 = (sh_type_102){0};
-sh_result_44 return_68234 = t_68233;
-t_68233 = (sh_result_44){0};
-sh_result_drop_44(&(t_68233));
-sh_drop_102(&(t_68232));
-return return_68234;
-sh_result_drop_44(&(t_68233));
-sh_drop_102(&(t_68232));
+int64_t t_68231 = v_240988;
+yv_str t_68232 = (yv_str){"closing-quote", 13};
+sh_type_102 t_68233 = sh_fn_912(t_68231, t_68232);
+sh_result_44 t_68234 = (sh_result_44){ .ok = false, .err = t_68233 };
+t_68233 = (sh_type_102){0};
+sh_result_44 return_68235 = t_68234;
+t_68234 = (sh_result_44){0};
+sh_result_drop_44(&(t_68234));
+sh_drop_102(&(t_68233));
+return return_68235;
+sh_result_drop_44(&(t_68234));
+sh_drop_102(&(t_68233));
 }
 }
-static sh_result_45 sh_fn_918(yv_str v_241427)
+static sh_result_45 sh_fn_918(yv_str v_241434)
 {
 {
-yv_str t_68235 = v_241427;
-int64_t t_68236 = (t_68235).len;
-int64_t t_68237 = INT64_C(0);
-bool t_68238 = (t_68236 == t_68237);
-bool t_68239 = t_68238;
-if (!t_68239) {
-yv_str t_68240 = v_241427;
-int64_t t_68241 = INT64_C(0);
-uint8_t t_68242 = yv_str_at(t_68240, (int64_t)t_68241, 23076, 28);
-uint8_t t_68243 = UINT8_C(34);
-bool t_68244 = (t_68242 != t_68243);
-t_68239 = t_68244;
+yv_str t_68236 = v_241434;
+int64_t t_68237 = (t_68236).len;
+int64_t t_68238 = INT64_C(0);
+bool t_68239 = (t_68237 == t_68238);
+bool t_68240 = t_68239;
+if (!t_68240) {
+yv_str t_68241 = v_241434;
+int64_t t_68242 = INT64_C(0);
+uint8_t t_68243 = yv_str_at(t_68241, (int64_t)t_68242, 23077, 28);
+uint8_t t_68244 = UINT8_C(34);
+bool t_68245 = (t_68243 != t_68244);
+t_68240 = t_68245;
 }
-if (t_68239)
+if (t_68240)
 {
-int64_t t_68245 = INT64_C(0);
-yv_str t_68246 = (yv_str){"opening-quote", 13};
-sh_type_102 t_68247 = sh_fn_912(t_68245, t_68246);
-sh_result_45 t_68248 = (sh_result_45){ .ok = false, .err = t_68247 };
-t_68247 = (sh_type_102){0};
-sh_result_45 return_68249 = t_68248;
-t_68248 = (sh_result_45){0};
-sh_result_drop_45(&(t_68248));
-sh_drop_102(&(t_68247));
-return return_68249;
-sh_result_drop_45(&(t_68248));
-sh_drop_102(&(t_68247));
+int64_t t_68246 = INT64_C(0);
+yv_str t_68247 = (yv_str){"opening-quote", 13};
+sh_type_102 t_68248 = sh_fn_912(t_68246, t_68247);
+sh_result_45 t_68249 = (sh_result_45){ .ok = false, .err = t_68248 };
+t_68248 = (sh_type_102){0};
+sh_result_45 return_68250 = t_68249;
+t_68249 = (sh_result_45){0};
+sh_result_drop_45(&(t_68249));
+sh_drop_102(&(t_68248));
+return return_68250;
+sh_result_drop_45(&(t_68249));
+sh_drop_102(&(t_68248));
 }
-yv_vec t_68250 = yv_vec_with_cap((int64_t)sizeof(uint8_t), 0, 23077, 26);
-yv_vec v_241465 = t_68250;
-t_68250 = (yv_vec){0};
-yv_vec_free(&(t_68250));
-bool t_68251 = false;
-bool v_241476 = t_68251;
-yv_str t_68252 = v_241427;
-int64_t t_68253 = INT64_C(0);
-bool t_68254 = true;
-sh_result_44 t_68255 = sh_fn_917(t_68252, t_68253, t_68254, &(v_241465), &(v_241476));
-if (!(t_68255).ok) {
-sh_result_45 return_68256 = (sh_result_45){ .ok = false, .err = (t_68255).err };
-t_68255 = (sh_result_44){0};
-sh_result_drop_44(&(t_68255));
-yv_vec_free(&(v_241465));
-return return_68256;
+yv_vec t_68251 = yv_vec_with_cap((int64_t)sizeof(uint8_t), 0, 23078, 26);
+yv_vec v_241472 = t_68251;
+t_68251 = (yv_vec){0};
+yv_vec_free(&(t_68251));
+bool t_68252 = false;
+bool v_241483 = t_68252;
+yv_str t_68253 = v_241434;
+int64_t t_68254 = INT64_C(0);
+bool t_68255 = true;
+sh_result_44 t_68256 = sh_fn_917(t_68253, t_68254, t_68255, &(v_241472), &(v_241483));
+if (!(t_68256).ok) {
+sh_result_45 return_68257 = (sh_result_45){ .ok = false, .err = (t_68256).err };
+t_68256 = (sh_result_44){0};
+sh_result_drop_44(&(t_68256));
+yv_vec_free(&(v_241472));
+return return_68257;
 }
-int64_t t_68257 = (t_68255).val;
-t_68255 = (sh_result_44){0};
-int64_t v_241481 = t_68257;
-sh_result_drop_44(&(t_68255));
-int64_t t_68258 = v_241481;
-yv_str t_68259 = v_241427;
-int64_t t_68260 = (t_68259).len;
-bool t_68261 = (t_68258 != t_68260);
-if (t_68261)
+int64_t t_68258 = (t_68256).val;
+t_68256 = (sh_result_44){0};
+int64_t v_241488 = t_68258;
+sh_result_drop_44(&(t_68256));
+int64_t t_68259 = v_241488;
+yv_str t_68260 = v_241434;
+int64_t t_68261 = (t_68260).len;
+bool t_68262 = (t_68259 != t_68261);
+if (t_68262)
 {
-int64_t t_68262 = v_241481;
-yv_str t_68263 = (yv_str){"trailing", 8};
-sh_type_102 t_68264 = sh_fn_912(t_68262, t_68263);
-sh_result_45 t_68265 = (sh_result_45){ .ok = false, .err = t_68264 };
-t_68264 = (sh_type_102){0};
-sh_result_45 return_68266 = t_68265;
-t_68265 = (sh_result_45){0};
-sh_result_drop_45(&(t_68265));
-sh_drop_102(&(t_68264));
-yv_vec_free(&(v_241465));
-return return_68266;
-sh_result_drop_45(&(t_68265));
-sh_drop_102(&(t_68264));
+int64_t t_68263 = v_241488;
+yv_str t_68264 = (yv_str){"trailing", 8};
+sh_type_102 t_68265 = sh_fn_912(t_68263, t_68264);
+sh_result_45 t_68266 = (sh_result_45){ .ok = false, .err = t_68265 };
+t_68265 = (sh_type_102){0};
+sh_result_45 return_68267 = t_68266;
+t_68266 = (sh_result_45){0};
+sh_result_drop_45(&(t_68266));
+sh_drop_102(&(t_68265));
+yv_vec_free(&(v_241472));
+return return_68267;
+sh_result_drop_45(&(t_68266));
+sh_drop_102(&(t_68265));
 }
-yv_vec t_68267 = v_241465;
-v_241465 = (yv_vec){0};
-sh_result_8 t_68268 = (sh_result_8){0};
-yv_vec b_68269 = t_68267;
-t_68267 = (yv_vec){0};
-int64_t c_68269 = yv_utf8_check(b_68269.ptr ? (const char *)b_68269.ptr : "", (size_t)b_68269.len);
-if (c_68269 >= 0) {
-yv_vec_free(&b_68269);
-t_68268.err.offset = c_68269;
+yv_vec t_68268 = v_241472;
+v_241472 = (yv_vec){0};
+sh_result_8 t_68269 = (sh_result_8){0};
+yv_vec b_68270 = t_68268;
+t_68268 = (yv_vec){0};
+int64_t c_68270 = yv_utf8_check(b_68270.ptr ? (const char *)b_68270.ptr : "", (size_t)b_68270.len);
+if (c_68270 >= 0) {
+yv_vec_free(&b_68270);
+t_68269.err.offset = c_68270;
 } else {
-t_68268.ok = true;
-t_68268.val = (yv_string){ (char *)b_68269.ptr, b_68269.len, b_68269.cap };
+t_68269.ok = true;
+t_68269.val = (yv_string){ (char *)b_68270.ptr, b_68270.len, b_68270.cap };
 }
-yv_string t_68270 = (yv_string){0};
-if ((t_68268).ok) {
-t_68270 = (t_68268).val;
-t_68268 = (sh_result_8){0};
+yv_string t_68271 = (yv_string){0};
+if ((t_68269).ok) {
+t_68271 = (t_68269).val;
+t_68269 = (sh_result_8){0};
 } else {
-t_68268 = (sh_result_8){0};
+t_68269 = (sh_result_8){0};
 {
-yv_str t_68272 = (yv_str){"invalid UTF-8 emitted by JSON string decoder", 44};
-yv_out o_68271 = {2, NULL, 0, 0};
-yv_panic_begin("P-PANIC", 23082, 9);
-yv_out_str(&o_68271, t_68272);
+yv_str t_68273 = (yv_str){"invalid UTF-8 emitted by JSON string decoder", 44};
+yv_out o_68272 = {2, NULL, 0, 0};
+yv_panic_begin("P-PANIC", 23083, 9);
+yv_out_str(&o_68272, t_68273);
 yv_panic_end();
 }
 }
-yv_string v_241521 = t_68270;
-t_68270 = (yv_string){0};
-yv_string_drop(&(t_68270));
-sh_result_drop_8(&(t_68268));
-yv_vec_free(&(t_68267));
-yv_string t_68273 = v_241521;
-v_241521 = (yv_string){0};
-sh_result_45 t_68274 = (sh_result_45){ .ok = true, .val = t_68273 };
-t_68273 = (yv_string){0};
-sh_result_45 return_68275 = t_68274;
-t_68274 = (sh_result_45){0};
-sh_result_drop_45(&(t_68274));
-yv_string_drop(&(t_68273));
-yv_string_drop(&(v_241521));
-yv_vec_free(&(v_241465));
-return return_68275;
-sh_result_drop_45(&(t_68274));
-yv_string_drop(&(t_68273));
-yv_string_drop(&(v_241521));
-yv_vec_free(&(v_241465));
+yv_string v_241528 = t_68271;
+t_68271 = (yv_string){0};
+yv_string_drop(&(t_68271));
+sh_result_drop_8(&(t_68269));
+yv_vec_free(&(t_68268));
+yv_string t_68274 = v_241528;
+v_241528 = (yv_string){0};
+sh_result_45 t_68275 = (sh_result_45){ .ok = true, .val = t_68274 };
+t_68274 = (yv_string){0};
+sh_result_45 return_68276 = t_68275;
+t_68275 = (sh_result_45){0};
+sh_result_drop_45(&(t_68275));
+yv_string_drop(&(t_68274));
+yv_string_drop(&(v_241528));
+yv_vec_free(&(v_241472));
+return return_68276;
+sh_result_drop_45(&(t_68275));
+yv_string_drop(&(t_68274));
+yv_string_drop(&(v_241528));
+yv_vec_free(&(v_241472));
 }
 }
-static sh_result_45 sh_fn_919(yv_vec v_241548)
+static sh_result_45 sh_fn_919(yv_vec v_241555)
 {
 {
-yv_vec t_68276 = v_241548;
-v_241548 = (yv_vec){0};
-sh_result_8 t_68277 = (sh_result_8){0};
-yv_vec b_68278 = t_68276;
-t_68276 = (yv_vec){0};
-int64_t c_68278 = yv_utf8_check(b_68278.ptr ? (const char *)b_68278.ptr : "", (size_t)b_68278.len);
-if (c_68278 >= 0) {
-yv_vec_free(&b_68278);
-t_68277.err.offset = c_68278;
+yv_vec t_68277 = v_241555;
+v_241555 = (yv_vec){0};
+sh_result_8 t_68278 = (sh_result_8){0};
+yv_vec b_68279 = t_68277;
+t_68277 = (yv_vec){0};
+int64_t c_68279 = yv_utf8_check(b_68279.ptr ? (const char *)b_68279.ptr : "", (size_t)b_68279.len);
+if (c_68279 >= 0) {
+yv_vec_free(&b_68279);
+t_68278.err.offset = c_68279;
 } else {
-t_68277.ok = true;
-t_68277.val = (yv_string){ (char *)b_68278.ptr, b_68278.len, b_68278.cap };
+t_68278.ok = true;
+t_68278.val = (yv_string){ (char *)b_68279.ptr, b_68279.len, b_68279.cap };
 }
-yv_string t_68279 = (yv_string){0};
-if ((t_68277).ok) {
-t_68279 = (t_68277).val;
-t_68277 = (sh_result_8){0};
+yv_string t_68280 = (yv_string){0};
+if ((t_68278).ok) {
+t_68280 = (t_68278).val;
+t_68278 = (sh_result_8){0};
 } else {
-sh_utf8_error v_241571 = (t_68277).err;
-t_68277 = (sh_result_8){0};
+sh_utf8_error v_241578 = (t_68278).err;
+t_68278 = (sh_result_8){0};
 {
-sh_utf8_error t_68280 = v_241571;
-int64_t t_68281 = (t_68280).offset;
-yv_str t_68282 = (yv_str){"utf8", 4};
-sh_type_102 t_68283 = sh_fn_912(t_68281, t_68282);
-sh_result_45 t_68284 = (sh_result_45){ .ok = false, .err = t_68283 };
-t_68283 = (sh_type_102){0};
-sh_result_45 return_68285 = t_68284;
-t_68284 = (sh_result_45){0};
-sh_result_drop_45(&(t_68284));
-sh_drop_102(&(t_68283));
-yv_string_drop(&(t_68279));
-sh_result_drop_8(&(t_68277));
-yv_vec_free(&(t_68276));
-yv_vec_free(&(v_241548));
-return return_68285;
-sh_result_drop_45(&(t_68284));
-sh_drop_102(&(t_68283));
+sh_utf8_error t_68281 = v_241578;
+int64_t t_68282 = (t_68281).offset;
+yv_str t_68283 = (yv_str){"utf8", 4};
+sh_type_102 t_68284 = sh_fn_912(t_68282, t_68283);
+sh_result_45 t_68285 = (sh_result_45){ .ok = false, .err = t_68284 };
+t_68284 = (sh_type_102){0};
+sh_result_45 return_68286 = t_68285;
+t_68285 = (sh_result_45){0};
+sh_result_drop_45(&(t_68285));
+sh_drop_102(&(t_68284));
+yv_string_drop(&(t_68280));
+sh_result_drop_8(&(t_68278));
+yv_vec_free(&(t_68277));
+yv_vec_free(&(v_241555));
+return return_68286;
+sh_result_drop_45(&(t_68285));
+sh_drop_102(&(t_68284));
 }
 }
-yv_string v_241562 = t_68279;
-t_68279 = (yv_string){0};
-yv_string_drop(&(t_68279));
-sh_result_drop_8(&(t_68277));
-yv_vec_free(&(t_68276));
-sh_result_45 t_68286 = sh_fn_918(yv_string_view(&(v_241562)));
-if (!(t_68286).ok) {
-sh_result_45 return_68287 = (sh_result_45){ .ok = false, .err = (t_68286).err };
-t_68286 = (sh_result_45){0};
-sh_result_drop_45(&(t_68286));
-yv_string_drop(&(v_241562));
-yv_vec_free(&(v_241548));
-return return_68287;
+yv_string v_241569 = t_68280;
+t_68280 = (yv_string){0};
+yv_string_drop(&(t_68280));
+sh_result_drop_8(&(t_68278));
+yv_vec_free(&(t_68277));
+sh_result_45 t_68287 = sh_fn_918(yv_string_view(&(v_241569)));
+if (!(t_68287).ok) {
+sh_result_45 return_68288 = (sh_result_45){ .ok = false, .err = (t_68287).err };
+t_68287 = (sh_result_45){0};
+sh_result_drop_45(&(t_68287));
+yv_string_drop(&(v_241569));
+yv_vec_free(&(v_241555));
+return return_68288;
 }
-yv_string t_68288 = (t_68286).val;
-t_68286 = (sh_result_45){0};
-sh_result_45 t_68289 = (sh_result_45){ .ok = true, .val = t_68288 };
-t_68288 = (yv_string){0};
-sh_result_45 return_68290 = t_68289;
-t_68289 = (sh_result_45){0};
-sh_result_drop_45(&(t_68289));
-yv_string_drop(&(t_68288));
-sh_result_drop_45(&(t_68286));
-yv_string_drop(&(v_241562));
-yv_vec_free(&(v_241548));
-return return_68290;
-sh_result_drop_45(&(t_68289));
-yv_string_drop(&(t_68288));
-sh_result_drop_45(&(t_68286));
-yv_string_drop(&(v_241562));
+yv_string t_68289 = (t_68287).val;
+t_68287 = (sh_result_45){0};
+sh_result_45 t_68290 = (sh_result_45){ .ok = true, .val = t_68289 };
+t_68289 = (yv_string){0};
+sh_result_45 return_68291 = t_68290;
+t_68290 = (sh_result_45){0};
+sh_result_drop_45(&(t_68290));
+yv_string_drop(&(t_68289));
+sh_result_drop_45(&(t_68287));
+yv_string_drop(&(v_241569));
+yv_vec_free(&(v_241555));
+return return_68291;
+sh_result_drop_45(&(t_68290));
+yv_string_drop(&(t_68289));
+sh_result_drop_45(&(t_68287));
+yv_string_drop(&(v_241569));
 }
 }
-static int64_t sh_fn_920(yv_str v_241614, int64_t v_241618)
+static int64_t sh_fn_920(yv_str v_241621, int64_t v_241625)
 {
 {
-int64_t t_68291 = v_241618;
-int64_t v_241626 = t_68291;
+int64_t t_68292 = v_241625;
+int64_t v_241633 = t_68292;
 for (;;) {
-int64_t t_68292 = v_241626;
-yv_str t_68293 = v_241614;
-int64_t t_68294 = (t_68293).len;
-bool t_68295 = (t_68292 < t_68294);
-if (!t_68295) break;
+int64_t t_68293 = v_241633;
+yv_str t_68294 = v_241621;
+int64_t t_68295 = (t_68294).len;
+bool t_68296 = (t_68293 < t_68295);
+if (!t_68296) break;
 {
-yv_str t_68296 = v_241614;
-int64_t t_68297 = v_241626;
-uint8_t t_68298 = yv_str_at(t_68296, (int64_t)t_68297, 23106, 17);
-uint8_t v_241640 = t_68298;
-uint8_t t_68299 = v_241640;
-uint8_t t_68300 = UINT8_C(32);
-bool t_68301 = (t_68299 != t_68300);
-bool t_68302 = t_68301;
-if (t_68302) {
-uint8_t t_68303 = v_241640;
-uint8_t t_68304 = UINT8_C(9);
-bool t_68305 = (t_68303 != t_68304);
-t_68302 = t_68305;
+yv_str t_68297 = v_241621;
+int64_t t_68298 = v_241633;
+uint8_t t_68299 = yv_str_at(t_68297, (int64_t)t_68298, 23107, 17);
+uint8_t v_241647 = t_68299;
+uint8_t t_68300 = v_241647;
+uint8_t t_68301 = UINT8_C(32);
+bool t_68302 = (t_68300 != t_68301);
+bool t_68303 = t_68302;
+if (t_68303) {
+uint8_t t_68304 = v_241647;
+uint8_t t_68305 = UINT8_C(9);
+bool t_68306 = (t_68304 != t_68305);
+t_68303 = t_68306;
 }
-bool t_68306 = t_68302;
-if (t_68306) {
-uint8_t t_68307 = v_241640;
-uint8_t t_68308 = UINT8_C(10);
-bool t_68309 = (t_68307 != t_68308);
-t_68306 = t_68309;
+bool t_68307 = t_68303;
+if (t_68307) {
+uint8_t t_68308 = v_241647;
+uint8_t t_68309 = UINT8_C(10);
+bool t_68310 = (t_68308 != t_68309);
+t_68307 = t_68310;
 }
-bool t_68310 = t_68306;
-if (t_68310) {
-uint8_t t_68311 = v_241640;
-uint8_t t_68312 = UINT8_C(13);
-bool t_68313 = (t_68311 != t_68312);
-t_68310 = t_68313;
+bool t_68311 = t_68307;
+if (t_68311) {
+uint8_t t_68312 = v_241647;
+uint8_t t_68313 = UINT8_C(13);
+bool t_68314 = (t_68312 != t_68313);
+t_68311 = t_68314;
 }
-if (t_68310)
+if (t_68311)
 {
 break;
 }
-int64_t t_68314 = INT64_C(1);
-v_241626 = yv_add_i64(v_241626, t_68314, 23108, 11);
+int64_t t_68315 = INT64_C(1);
+v_241633 = yv_add_i64(v_241633, t_68315, 23109, 11);
 }
 }
-int64_t t_68315 = v_241626;
-int64_t return_68316 = t_68315;
-return return_68316;
+int64_t t_68316 = v_241633;
+int64_t return_68317 = t_68316;
+return return_68317;
 }
 }
-static sh_result_44 sh_fn_921(yv_str v_241681, int64_t v_241685, yv_str v_241689)
+static sh_result_44 sh_fn_921(yv_str v_241688, int64_t v_241692, yv_str v_241696)
 {
 {
-int64_t t_68317 = v_241685;
-int64_t v_241699 = t_68317;
+int64_t t_68318 = v_241692;
+int64_t v_241706 = t_68318;
 {
-int64_t t_68320 = INT64_C(0);
-yv_str t_68318 = v_241689;
-int64_t t_68319 = (t_68318).len;
-for (int64_t v_241704 = t_68320; v_241704 < t_68319; v_241704++) {
+int64_t t_68321 = INT64_C(0);
+yv_str t_68319 = v_241696;
+int64_t t_68320 = (t_68319).len;
+for (int64_t v_241711 = t_68321; v_241711 < t_68320; v_241711++) {
 {
-yv_str t_68321 = v_241689;
-int64_t t_68322 = v_241704;
-uint8_t t_68323 = yv_str_at(t_68321, (int64_t)t_68322, 23116, 17);
-uint8_t v_241715 = t_68323;
-int64_t t_68324 = v_241699;
-yv_str t_68325 = v_241681;
-int64_t t_68326 = (t_68325).len;
-bool t_68327 = (t_68324 == t_68326);
-bool t_68328 = t_68327;
-if (!t_68328) {
-yv_str t_68329 = v_241681;
-int64_t t_68330 = v_241699;
-uint8_t t_68331 = yv_str_at(t_68329, (int64_t)t_68330, 23117, 31);
-uint8_t t_68332 = v_241715;
-bool t_68333 = (t_68331 != t_68332);
-t_68328 = t_68333;
+yv_str t_68322 = v_241696;
+int64_t t_68323 = v_241711;
+uint8_t t_68324 = yv_str_at(t_68322, (int64_t)t_68323, 23117, 17);
+uint8_t v_241722 = t_68324;
+int64_t t_68325 = v_241706;
+yv_str t_68326 = v_241688;
+int64_t t_68327 = (t_68326).len;
+bool t_68328 = (t_68325 == t_68327);
+bool t_68329 = t_68328;
+if (!t_68329) {
+yv_str t_68330 = v_241688;
+int64_t t_68331 = v_241706;
+uint8_t t_68332 = yv_str_at(t_68330, (int64_t)t_68331, 23118, 31);
+uint8_t t_68333 = v_241722;
+bool t_68334 = (t_68332 != t_68333);
+t_68329 = t_68334;
 }
-if (t_68328)
+if (t_68329)
 {
-int64_t t_68334 = v_241699;
-yv_str t_68335 = (yv_str){"literal", 7};
-sh_type_102 t_68336 = sh_fn_912(t_68334, t_68335);
-sh_result_44 t_68337 = (sh_result_44){ .ok = false, .err = t_68336 };
-t_68336 = (sh_type_102){0};
-sh_result_44 return_68338 = t_68337;
-t_68337 = (sh_result_44){0};
-sh_result_drop_44(&(t_68337));
-sh_drop_102(&(t_68336));
-return return_68338;
-sh_result_drop_44(&(t_68337));
-sh_drop_102(&(t_68336));
+int64_t t_68335 = v_241706;
+yv_str t_68336 = (yv_str){"literal", 7};
+sh_type_102 t_68337 = sh_fn_912(t_68335, t_68336);
+sh_result_44 t_68338 = (sh_result_44){ .ok = false, .err = t_68337 };
+t_68337 = (sh_type_102){0};
+sh_result_44 return_68339 = t_68338;
+t_68338 = (sh_result_44){0};
+sh_result_drop_44(&(t_68338));
+sh_drop_102(&(t_68337));
+return return_68339;
+sh_result_drop_44(&(t_68338));
+sh_drop_102(&(t_68337));
 }
-int64_t t_68339 = INT64_C(1);
-v_241699 = yv_add_i64(v_241699, t_68339, 23118, 11);
-}
-}
-}
-int64_t t_68340 = v_241699;
-sh_result_44 t_68341 = (sh_result_44){ .ok = true, .val = t_68340 };
-sh_result_44 return_68342 = t_68341;
-t_68341 = (sh_result_44){0};
-sh_result_drop_44(&(t_68341));
-return return_68342;
-sh_result_drop_44(&(t_68341));
+int64_t t_68340 = INT64_C(1);
+v_241706 = yv_add_i64(v_241706, t_68340, 23119, 11);
 }
 }
-static bool sh_fn_922(uint8_t v_241764)
-{
-{
-uint8_t t_68343 = v_241764;
-uint8_t t_68344 = UINT8_C(48);
-bool t_68345 = (t_68343 >= t_68344);
-bool t_68346 = t_68345;
-if (t_68346) {
-uint8_t t_68347 = v_241764;
-uint8_t t_68348 = UINT8_C(57);
-bool t_68349 = (t_68347 <= t_68348);
-t_68346 = t_68349;
 }
-bool return_68350 = t_68346;
-return return_68350;
+int64_t t_68341 = v_241706;
+sh_result_44 t_68342 = (sh_result_44){ .ok = true, .val = t_68341 };
+sh_result_44 return_68343 = t_68342;
+t_68342 = (sh_result_44){0};
+sh_result_drop_44(&(t_68342));
+return return_68343;
+sh_result_drop_44(&(t_68342));
 }
 }
-static sh_result_44 sh_fn_923(yv_str v_241784, int64_t v_241788)
+static bool sh_fn_922(uint8_t v_241771)
 {
 {
-int64_t t_68351 = v_241788;
-int64_t v_241798 = t_68351;
-yv_str t_68352 = v_241784;
-int64_t t_68353 = v_241798;
-uint8_t t_68354 = yv_str_at(t_68352, (int64_t)t_68353, 23129, 8);
-uint8_t t_68355 = UINT8_C(45);
-bool t_68356 = (t_68354 == t_68355);
-if (t_68356)
-{
-int64_t t_68357 = INT64_C(1);
-v_241798 = yv_add_i64(v_241798, t_68357, 23129, 27);
+uint8_t t_68344 = v_241771;
+uint8_t t_68345 = UINT8_C(48);
+bool t_68346 = (t_68344 >= t_68345);
+bool t_68347 = t_68346;
+if (t_68347) {
+uint8_t t_68348 = v_241771;
+uint8_t t_68349 = UINT8_C(57);
+bool t_68350 = (t_68348 <= t_68349);
+t_68347 = t_68350;
 }
-int64_t t_68358 = v_241798;
-yv_str t_68359 = v_241784;
-int64_t t_68360 = (t_68359).len;
-bool t_68361 = (t_68358 == t_68360);
-bool t_68362 = t_68361;
-if (!t_68362) {
-yv_str t_68363 = v_241784;
-int64_t t_68364 = v_241798;
-uint8_t t_68365 = yv_str_at(t_68363, (int64_t)t_68364, 23130, 34);
-bool t_68366 = sh_fn_922(t_68365);
-bool t_68367 = (!t_68366);
-t_68362 = t_68367;
+bool return_68351 = t_68347;
+return return_68351;
 }
-if (t_68362)
-{
-int64_t t_68368 = v_241798;
-yv_str t_68369 = (yv_str){"number", 6};
-sh_type_102 t_68370 = sh_fn_912(t_68368, t_68369);
-sh_result_44 t_68371 = (sh_result_44){ .ok = false, .err = t_68370 };
-t_68370 = (sh_type_102){0};
-sh_result_44 return_68372 = t_68371;
-t_68371 = (sh_result_44){0};
-sh_result_drop_44(&(t_68371));
-sh_drop_102(&(t_68370));
-return return_68372;
-sh_result_drop_44(&(t_68371));
-sh_drop_102(&(t_68370));
 }
-yv_str t_68373 = v_241784;
-int64_t t_68374 = v_241798;
-uint8_t t_68375 = yv_str_at(t_68373, (int64_t)t_68374, 23131, 8);
-uint8_t t_68376 = UINT8_C(48);
-bool t_68377 = (t_68375 == t_68376);
-if (t_68377)
+static sh_result_44 sh_fn_923(yv_str v_241791, int64_t v_241795)
 {
-int64_t t_68378 = INT64_C(1);
-v_241798 = yv_add_i64(v_241798, t_68378, 23132, 11);
-int64_t t_68379 = v_241798;
-yv_str t_68380 = v_241784;
-int64_t t_68381 = (t_68380).len;
-bool t_68382 = (t_68379 < t_68381);
-bool t_68383 = t_68382;
-if (t_68383) {
-yv_str t_68384 = v_241784;
-int64_t t_68385 = v_241798;
-uint8_t t_68386 = yv_str_at(t_68384, (int64_t)t_68385, 23133, 36);
-bool t_68387 = sh_fn_922(t_68386);
-t_68383 = t_68387;
+{
+int64_t t_68352 = v_241795;
+int64_t v_241805 = t_68352;
+yv_str t_68353 = v_241791;
+int64_t t_68354 = v_241805;
+uint8_t t_68355 = yv_str_at(t_68353, (int64_t)t_68354, 23130, 8);
+uint8_t t_68356 = UINT8_C(45);
+bool t_68357 = (t_68355 == t_68356);
+if (t_68357)
+{
+int64_t t_68358 = INT64_C(1);
+v_241805 = yv_add_i64(v_241805, t_68358, 23130, 27);
 }
-if (t_68383)
+int64_t t_68359 = v_241805;
+yv_str t_68360 = v_241791;
+int64_t t_68361 = (t_68360).len;
+bool t_68362 = (t_68359 == t_68361);
+bool t_68363 = t_68362;
+if (!t_68363) {
+yv_str t_68364 = v_241791;
+int64_t t_68365 = v_241805;
+uint8_t t_68366 = yv_str_at(t_68364, (int64_t)t_68365, 23131, 34);
+bool t_68367 = sh_fn_922(t_68366);
+bool t_68368 = (!t_68367);
+t_68363 = t_68368;
+}
+if (t_68363)
 {
-int64_t t_68388 = v_241798;
-yv_str t_68389 = (yv_str){"leading-zero", 12};
-sh_type_102 t_68390 = sh_fn_912(t_68388, t_68389);
-sh_result_44 t_68391 = (sh_result_44){ .ok = false, .err = t_68390 };
-t_68390 = (sh_type_102){0};
-sh_result_44 return_68392 = t_68391;
-t_68391 = (sh_result_44){0};
-sh_result_drop_44(&(t_68391));
-sh_drop_102(&(t_68390));
-return return_68392;
-sh_result_drop_44(&(t_68391));
-sh_drop_102(&(t_68390));
+int64_t t_68369 = v_241805;
+yv_str t_68370 = (yv_str){"number", 6};
+sh_type_102 t_68371 = sh_fn_912(t_68369, t_68370);
+sh_result_44 t_68372 = (sh_result_44){ .ok = false, .err = t_68371 };
+t_68371 = (sh_type_102){0};
+sh_result_44 return_68373 = t_68372;
+t_68372 = (sh_result_44){0};
+sh_result_drop_44(&(t_68372));
+sh_drop_102(&(t_68371));
+return return_68373;
+sh_result_drop_44(&(t_68372));
+sh_drop_102(&(t_68371));
+}
+yv_str t_68374 = v_241791;
+int64_t t_68375 = v_241805;
+uint8_t t_68376 = yv_str_at(t_68374, (int64_t)t_68375, 23132, 8);
+uint8_t t_68377 = UINT8_C(48);
+bool t_68378 = (t_68376 == t_68377);
+if (t_68378)
+{
+int64_t t_68379 = INT64_C(1);
+v_241805 = yv_add_i64(v_241805, t_68379, 23133, 11);
+int64_t t_68380 = v_241805;
+yv_str t_68381 = v_241791;
+int64_t t_68382 = (t_68381).len;
+bool t_68383 = (t_68380 < t_68382);
+bool t_68384 = t_68383;
+if (t_68384) {
+yv_str t_68385 = v_241791;
+int64_t t_68386 = v_241805;
+uint8_t t_68387 = yv_str_at(t_68385, (int64_t)t_68386, 23134, 36);
+bool t_68388 = sh_fn_922(t_68387);
+t_68384 = t_68388;
+}
+if (t_68384)
+{
+int64_t t_68389 = v_241805;
+yv_str t_68390 = (yv_str){"leading-zero", 12};
+sh_type_102 t_68391 = sh_fn_912(t_68389, t_68390);
+sh_result_44 t_68392 = (sh_result_44){ .ok = false, .err = t_68391 };
+t_68391 = (sh_type_102){0};
+sh_result_44 return_68393 = t_68392;
+t_68392 = (sh_result_44){0};
+sh_result_drop_44(&(t_68392));
+sh_drop_102(&(t_68391));
+return return_68393;
+sh_result_drop_44(&(t_68392));
+sh_drop_102(&(t_68391));
 }
 }
 else
 {
 for (;;) {
-int64_t t_68393 = v_241798;
-yv_str t_68394 = v_241784;
-int64_t t_68395 = (t_68394).len;
-bool t_68396 = (t_68393 < t_68395);
-bool t_68397 = t_68396;
-if (t_68397) {
-yv_str t_68398 = v_241784;
-int64_t t_68399 = v_241798;
-uint8_t t_68400 = yv_str_at(t_68398, (int64_t)t_68399, 23135, 39);
-bool t_68401 = sh_fn_922(t_68400);
-t_68397 = t_68401;
+int64_t t_68394 = v_241805;
+yv_str t_68395 = v_241791;
+int64_t t_68396 = (t_68395).len;
+bool t_68397 = (t_68394 < t_68396);
+bool t_68398 = t_68397;
+if (t_68398) {
+yv_str t_68399 = v_241791;
+int64_t t_68400 = v_241805;
+uint8_t t_68401 = yv_str_at(t_68399, (int64_t)t_68400, 23136, 39);
+bool t_68402 = sh_fn_922(t_68401);
+t_68398 = t_68402;
 }
-if (!t_68397) break;
+if (!t_68398) break;
 {
-int64_t t_68402 = INT64_C(1);
-v_241798 = yv_add_i64(v_241798, t_68402, 23135, 52);
+int64_t t_68403 = INT64_C(1);
+v_241805 = yv_add_i64(v_241805, t_68403, 23136, 52);
 }
 }
 }
-int64_t t_68403 = v_241798;
-yv_str t_68404 = v_241784;
-int64_t t_68405 = (t_68404).len;
-bool t_68406 = (t_68403 < t_68405);
-bool t_68407 = t_68406;
-if (t_68407) {
-yv_str t_68408 = v_241784;
-int64_t t_68409 = v_241798;
-uint8_t t_68410 = yv_str_at(t_68408, (int64_t)t_68409, 23137, 26);
-uint8_t t_68411 = UINT8_C(46);
-bool t_68412 = (t_68410 == t_68411);
-t_68407 = t_68412;
+int64_t t_68404 = v_241805;
+yv_str t_68405 = v_241791;
+int64_t t_68406 = (t_68405).len;
+bool t_68407 = (t_68404 < t_68406);
+bool t_68408 = t_68407;
+if (t_68408) {
+yv_str t_68409 = v_241791;
+int64_t t_68410 = v_241805;
+uint8_t t_68411 = yv_str_at(t_68409, (int64_t)t_68410, 23138, 26);
+uint8_t t_68412 = UINT8_C(46);
+bool t_68413 = (t_68411 == t_68412);
+t_68408 = t_68413;
 }
-if (t_68407)
+if (t_68408)
 {
-int64_t t_68413 = INT64_C(1);
-v_241798 = yv_add_i64(v_241798, t_68413, 23138, 11);
-int64_t t_68414 = v_241798;
-yv_str t_68415 = v_241784;
-int64_t t_68416 = (t_68415).len;
-bool t_68417 = (t_68414 == t_68416);
-bool t_68418 = t_68417;
-if (!t_68418) {
-yv_str t_68419 = v_241784;
-int64_t t_68420 = v_241798;
-uint8_t t_68421 = yv_str_at(t_68419, (int64_t)t_68420, 23139, 38);
-bool t_68422 = sh_fn_922(t_68421);
-bool t_68423 = (!t_68422);
-t_68418 = t_68423;
+int64_t t_68414 = INT64_C(1);
+v_241805 = yv_add_i64(v_241805, t_68414, 23139, 11);
+int64_t t_68415 = v_241805;
+yv_str t_68416 = v_241791;
+int64_t t_68417 = (t_68416).len;
+bool t_68418 = (t_68415 == t_68417);
+bool t_68419 = t_68418;
+if (!t_68419) {
+yv_str t_68420 = v_241791;
+int64_t t_68421 = v_241805;
+uint8_t t_68422 = yv_str_at(t_68420, (int64_t)t_68421, 23140, 38);
+bool t_68423 = sh_fn_922(t_68422);
+bool t_68424 = (!t_68423);
+t_68419 = t_68424;
 }
-if (t_68418)
+if (t_68419)
 {
-int64_t t_68424 = v_241798;
-yv_str t_68425 = (yv_str){"fraction", 8};
-sh_type_102 t_68426 = sh_fn_912(t_68424, t_68425);
-sh_result_44 t_68427 = (sh_result_44){ .ok = false, .err = t_68426 };
-t_68426 = (sh_type_102){0};
-sh_result_44 return_68428 = t_68427;
-t_68427 = (sh_result_44){0};
-sh_result_drop_44(&(t_68427));
-sh_drop_102(&(t_68426));
-return return_68428;
-sh_result_drop_44(&(t_68427));
-sh_drop_102(&(t_68426));
+int64_t t_68425 = v_241805;
+yv_str t_68426 = (yv_str){"fraction", 8};
+sh_type_102 t_68427 = sh_fn_912(t_68425, t_68426);
+sh_result_44 t_68428 = (sh_result_44){ .ok = false, .err = t_68427 };
+t_68427 = (sh_type_102){0};
+sh_result_44 return_68429 = t_68428;
+t_68428 = (sh_result_44){0};
+sh_result_drop_44(&(t_68428));
+sh_drop_102(&(t_68427));
+return return_68429;
+sh_result_drop_44(&(t_68428));
+sh_drop_102(&(t_68427));
 }
 for (;;) {
-int64_t t_68429 = v_241798;
-yv_str t_68430 = v_241784;
-int64_t t_68431 = (t_68430).len;
-bool t_68432 = (t_68429 < t_68431);
-bool t_68433 = t_68432;
-if (t_68433) {
-yv_str t_68434 = v_241784;
-int64_t t_68435 = v_241798;
-uint8_t t_68436 = yv_str_at(t_68434, (int64_t)t_68435, 23140, 39);
-bool t_68437 = sh_fn_922(t_68436);
-t_68433 = t_68437;
+int64_t t_68430 = v_241805;
+yv_str t_68431 = v_241791;
+int64_t t_68432 = (t_68431).len;
+bool t_68433 = (t_68430 < t_68432);
+bool t_68434 = t_68433;
+if (t_68434) {
+yv_str t_68435 = v_241791;
+int64_t t_68436 = v_241805;
+uint8_t t_68437 = yv_str_at(t_68435, (int64_t)t_68436, 23141, 39);
+bool t_68438 = sh_fn_922(t_68437);
+t_68434 = t_68438;
 }
-if (!t_68433) break;
+if (!t_68434) break;
 {
-int64_t t_68438 = INT64_C(1);
-v_241798 = yv_add_i64(v_241798, t_68438, 23140, 52);
+int64_t t_68439 = INT64_C(1);
+v_241805 = yv_add_i64(v_241805, t_68439, 23141, 52);
 }
 }
 }
-int64_t t_68439 = v_241798;
-yv_str t_68440 = v_241784;
-int64_t t_68441 = (t_68440).len;
-bool t_68442 = (t_68439 < t_68441);
-bool t_68443 = t_68442;
-if (t_68443) {
-yv_str t_68444 = v_241784;
-int64_t t_68445 = v_241798;
-uint8_t t_68446 = yv_str_at(t_68444, (int64_t)t_68445, 23142, 27);
-uint8_t t_68447 = UINT8_C(101);
-bool t_68448 = (t_68446 == t_68447);
-bool t_68449 = t_68448;
-if (!t_68449) {
-yv_str t_68450 = v_241784;
-int64_t t_68451 = v_241798;
-uint8_t t_68452 = yv_str_at(t_68450, (int64_t)t_68451, 23142, 45);
-uint8_t t_68453 = UINT8_C(69);
-bool t_68454 = (t_68452 == t_68453);
-t_68449 = t_68454;
+int64_t t_68440 = v_241805;
+yv_str t_68441 = v_241791;
+int64_t t_68442 = (t_68441).len;
+bool t_68443 = (t_68440 < t_68442);
+bool t_68444 = t_68443;
+if (t_68444) {
+yv_str t_68445 = v_241791;
+int64_t t_68446 = v_241805;
+uint8_t t_68447 = yv_str_at(t_68445, (int64_t)t_68446, 23143, 27);
+uint8_t t_68448 = UINT8_C(101);
+bool t_68449 = (t_68447 == t_68448);
+bool t_68450 = t_68449;
+if (!t_68450) {
+yv_str t_68451 = v_241791;
+int64_t t_68452 = v_241805;
+uint8_t t_68453 = yv_str_at(t_68451, (int64_t)t_68452, 23143, 45);
+uint8_t t_68454 = UINT8_C(69);
+bool t_68455 = (t_68453 == t_68454);
+t_68450 = t_68455;
 }
-t_68443 = t_68449;
+t_68444 = t_68450;
 }
-if (t_68443)
+if (t_68444)
 {
-int64_t t_68455 = INT64_C(1);
-v_241798 = yv_add_i64(v_241798, t_68455, 23143, 11);
-int64_t t_68456 = v_241798;
-yv_str t_68457 = v_241784;
-int64_t t_68458 = (t_68457).len;
-bool t_68459 = (t_68456 < t_68458);
-bool t_68460 = t_68459;
-if (t_68460) {
-yv_str t_68461 = v_241784;
-int64_t t_68462 = v_241798;
-uint8_t t_68463 = yv_str_at(t_68461, (int64_t)t_68462, 23144, 31);
-uint8_t t_68464 = UINT8_C(43);
-bool t_68465 = (t_68463 == t_68464);
-bool t_68466 = t_68465;
-if (!t_68466) {
-yv_str t_68467 = v_241784;
-int64_t t_68468 = v_241798;
-uint8_t t_68469 = yv_str_at(t_68467, (int64_t)t_68468, 23144, 49);
-uint8_t t_68470 = UINT8_C(45);
-bool t_68471 = (t_68469 == t_68470);
-t_68466 = t_68471;
+int64_t t_68456 = INT64_C(1);
+v_241805 = yv_add_i64(v_241805, t_68456, 23144, 11);
+int64_t t_68457 = v_241805;
+yv_str t_68458 = v_241791;
+int64_t t_68459 = (t_68458).len;
+bool t_68460 = (t_68457 < t_68459);
+bool t_68461 = t_68460;
+if (t_68461) {
+yv_str t_68462 = v_241791;
+int64_t t_68463 = v_241805;
+uint8_t t_68464 = yv_str_at(t_68462, (int64_t)t_68463, 23145, 31);
+uint8_t t_68465 = UINT8_C(43);
+bool t_68466 = (t_68464 == t_68465);
+bool t_68467 = t_68466;
+if (!t_68467) {
+yv_str t_68468 = v_241791;
+int64_t t_68469 = v_241805;
+uint8_t t_68470 = yv_str_at(t_68468, (int64_t)t_68469, 23145, 49);
+uint8_t t_68471 = UINT8_C(45);
+bool t_68472 = (t_68470 == t_68471);
+t_68467 = t_68472;
 }
-t_68460 = t_68466;
+t_68461 = t_68467;
 }
-if (t_68460)
+if (t_68461)
 {
-int64_t t_68472 = INT64_C(1);
-v_241798 = yv_add_i64(v_241798, t_68472, 23144, 69);
+int64_t t_68473 = INT64_C(1);
+v_241805 = yv_add_i64(v_241805, t_68473, 23145, 69);
 }
-int64_t t_68473 = v_241798;
-yv_str t_68474 = v_241784;
-int64_t t_68475 = (t_68474).len;
-bool t_68476 = (t_68473 == t_68475);
-bool t_68477 = t_68476;
-if (!t_68477) {
-yv_str t_68478 = v_241784;
-int64_t t_68479 = v_241798;
-uint8_t t_68480 = yv_str_at(t_68478, (int64_t)t_68479, 23145, 38);
-bool t_68481 = sh_fn_922(t_68480);
-bool t_68482 = (!t_68481);
-t_68477 = t_68482;
+int64_t t_68474 = v_241805;
+yv_str t_68475 = v_241791;
+int64_t t_68476 = (t_68475).len;
+bool t_68477 = (t_68474 == t_68476);
+bool t_68478 = t_68477;
+if (!t_68478) {
+yv_str t_68479 = v_241791;
+int64_t t_68480 = v_241805;
+uint8_t t_68481 = yv_str_at(t_68479, (int64_t)t_68480, 23146, 38);
+bool t_68482 = sh_fn_922(t_68481);
+bool t_68483 = (!t_68482);
+t_68478 = t_68483;
 }
-if (t_68477)
+if (t_68478)
 {
-int64_t t_68483 = v_241798;
-yv_str t_68484 = (yv_str){"exponent", 8};
-sh_type_102 t_68485 = sh_fn_912(t_68483, t_68484);
-sh_result_44 t_68486 = (sh_result_44){ .ok = false, .err = t_68485 };
-t_68485 = (sh_type_102){0};
-sh_result_44 return_68487 = t_68486;
-t_68486 = (sh_result_44){0};
-sh_result_drop_44(&(t_68486));
-sh_drop_102(&(t_68485));
-return return_68487;
-sh_result_drop_44(&(t_68486));
-sh_drop_102(&(t_68485));
+int64_t t_68484 = v_241805;
+yv_str t_68485 = (yv_str){"exponent", 8};
+sh_type_102 t_68486 = sh_fn_912(t_68484, t_68485);
+sh_result_44 t_68487 = (sh_result_44){ .ok = false, .err = t_68486 };
+t_68486 = (sh_type_102){0};
+sh_result_44 return_68488 = t_68487;
+t_68487 = (sh_result_44){0};
+sh_result_drop_44(&(t_68487));
+sh_drop_102(&(t_68486));
+return return_68488;
+sh_result_drop_44(&(t_68487));
+sh_drop_102(&(t_68486));
 }
 for (;;) {
-int64_t t_68488 = v_241798;
-yv_str t_68489 = v_241784;
-int64_t t_68490 = (t_68489).len;
-bool t_68491 = (t_68488 < t_68490);
-bool t_68492 = t_68491;
-if (t_68492) {
-yv_str t_68493 = v_241784;
-int64_t t_68494 = v_241798;
-uint8_t t_68495 = yv_str_at(t_68493, (int64_t)t_68494, 23146, 39);
-bool t_68496 = sh_fn_922(t_68495);
-t_68492 = t_68496;
+int64_t t_68489 = v_241805;
+yv_str t_68490 = v_241791;
+int64_t t_68491 = (t_68490).len;
+bool t_68492 = (t_68489 < t_68491);
+bool t_68493 = t_68492;
+if (t_68493) {
+yv_str t_68494 = v_241791;
+int64_t t_68495 = v_241805;
+uint8_t t_68496 = yv_str_at(t_68494, (int64_t)t_68495, 23147, 39);
+bool t_68497 = sh_fn_922(t_68496);
+t_68493 = t_68497;
 }
-if (!t_68492) break;
+if (!t_68493) break;
 {
-int64_t t_68497 = INT64_C(1);
-v_241798 = yv_add_i64(v_241798, t_68497, 23146, 52);
+int64_t t_68498 = INT64_C(1);
+v_241805 = yv_add_i64(v_241805, t_68498, 23147, 52);
 }
 }
 }
-int64_t t_68498 = v_241798;
-sh_result_44 t_68499 = (sh_result_44){ .ok = true, .val = t_68498 };
-sh_result_44 return_68500 = t_68499;
-t_68499 = (sh_result_44){0};
-sh_result_drop_44(&(t_68499));
-return return_68500;
-sh_result_drop_44(&(t_68499));
+int64_t t_68499 = v_241805;
+sh_result_44 t_68500 = (sh_result_44){ .ok = true, .val = t_68499 };
+sh_result_44 return_68501 = t_68500;
+t_68500 = (sh_result_44){0};
+sh_result_drop_44(&(t_68500));
+return return_68501;
+sh_result_drop_44(&(t_68500));
 }
 }
-static sh_type_104 sh_fn_924(yv_str v_242118, sh_type_103 v_242122, bool v_242126, yv_vec v_242130, yv_vec *v_242136)
-{
-{
-sh_type_104 t_68501 = 0;
-sh_type_104 v_242148 = t_68501;
-{
-int64_t t_68504 = INT64_C(0);
-yv_vec t_68502 = v_242130;
-int64_t t_68503 = (t_68502).len;
-for (int64_t v_242156 = t_68504; v_242156 < t_68503; v_242156++) {
-{
-yv_str t_68505 = v_242118;
-int64_t t_68506 = (t_68505).len;
-yv_vec t_68507 = v_242130;
-int64_t t_68508 = v_242156;
-sh_ref_1 t_68509 = (const yv_string *)yv_vec_at(&(t_68507), (int64_t)sizeof(yv_string), t_68508, 23159, 25);
-int64_t t_68510 = (yv_string_view(&((*(t_68509))))).len;
-bool t_68511 = (t_68506 == t_68510);
-bool t_68512 = t_68511;
-if (t_68512) {
-yv_str t_68513 = v_242118;
-yv_vec t_68514 = v_242130;
-int64_t t_68515 = v_242156;
-sh_ref_1 t_68516 = (const yv_string *)yv_vec_at(&(t_68514), (int64_t)sizeof(yv_string), t_68515, 23159, 51);
-bool t_68517 = (yv_str_cmp(t_68513, yv_string_view(&((*(t_68516))))) == 0);
-t_68512 = t_68517;
-}
-if (t_68512)
-{
-bool t_68518 = v_242126;
-bool t_68519 = t_68518;
-if (t_68519) {
-int64_t t_68520 = v_242156;
-sh_type_103 t_68521 = *(sh_type_103 *)yv_vec_at(&((*v_242136)), (int64_t)sizeof(sh_type_103), t_68520, 23161, 26);
-int64_t t_68522 = (t_68521).f_0;
-int64_t t_68523 = INT64_C(0);
-bool t_68524 = (t_68522 >= t_68523);
-t_68519 = t_68524;
-}
-if (t_68519)
-{
-sh_type_104 t_68525 = 2;
-sh_type_104 return_68526 = t_68525;
-return return_68526;
-}
-sh_type_103 t_68527 = v_242122;
-int64_t t_68528 = v_242156;
-sh_type_103 *slot_68529 = (sh_type_103 *)yv_vec_at(&((*v_242136)), (int64_t)sizeof(sh_type_103), t_68528, 23162, 13);
-(*slot_68529) = t_68527;
-sh_type_104 t_68530 = 1;
-v_242148 = t_68530;
-}
-}
-}
-}
-sh_type_104 t_68531 = v_242148;
-sh_type_104 return_68532 = t_68531;
-return return_68532;
-}
-}
-static sh_result_44 sh_fn_925(yv_str v_242230, int64_t v_242234, int64_t v_242238, int64_t v_242242, bool v_242246, yv_vec v_242250, yv_vec *v_242256)
+static sh_type_104 sh_fn_924(yv_str v_242125, sh_type_103 v_242129, bool v_242133, yv_vec v_242137, yv_vec *v_242143)
 {
 {
-int64_t t_68533 = v_242234;
-yv_str t_68534 = v_242230;
-int64_t t_68535 = (t_68534).len;
-bool t_68536 = (t_68533 == t_68535);
-if (t_68536)
+sh_type_104 t_68502 = 0;
+sh_type_104 v_242155 = t_68502;
 {
-int64_t t_68537 = v_242234;
-yv_str t_68538 = (yv_str){"value", 5};
-sh_type_102 t_68539 = sh_fn_912(t_68537, t_68538);
-sh_result_44 t_68540 = (sh_result_44){ .ok = false, .err = t_68539 };
-t_68539 = (sh_type_102){0};
-sh_result_44 return_68541 = t_68540;
-t_68540 = (sh_result_44){0};
-sh_result_drop_44(&(t_68540));
-sh_drop_102(&(t_68539));
-return return_68541;
-sh_result_drop_44(&(t_68540));
-sh_drop_102(&(t_68539));
-}
-yv_str t_68542 = v_242230;
-int64_t t_68543 = v_242234;
-uint8_t t_68544 = yv_str_at(t_68542, (int64_t)t_68543, 23175, 13);
-uint8_t v_242291 = t_68544;
-uint8_t t_68545 = v_242291;
-uint8_t t_68546 = UINT8_C(110);
-bool t_68547 = (t_68545 == t_68546);
-if (t_68547)
+int64_t t_68505 = INT64_C(0);
+yv_vec t_68503 = v_242137;
+int64_t t_68504 = (t_68503).len;
+for (int64_t v_242163 = t_68505; v_242163 < t_68504; v_242163++) {
 {
-yv_str t_68548 = v_242230;
-int64_t t_68549 = v_242234;
-yv_str t_68550 = (yv_str){"null", 4};
-sh_result_44 t_68551 = sh_fn_921(t_68548, t_68549, t_68550);
-if (!(t_68551).ok) {
-sh_result_44 return_68552 = (sh_result_44){ .ok = false, .err = (t_68551).err };
-t_68551 = (sh_result_44){0};
-sh_result_drop_44(&(t_68551));
-return return_68552;
+yv_str t_68506 = v_242125;
+int64_t t_68507 = (t_68506).len;
+yv_vec t_68508 = v_242137;
+int64_t t_68509 = v_242163;
+sh_ref_1 t_68510 = (const yv_string *)yv_vec_at(&(t_68508), (int64_t)sizeof(yv_string), t_68509, 23160, 25);
+int64_t t_68511 = (yv_string_view(&((*(t_68510))))).len;
+bool t_68512 = (t_68507 == t_68511);
+bool t_68513 = t_68512;
+if (t_68513) {
+yv_str t_68514 = v_242125;
+yv_vec t_68515 = v_242137;
+int64_t t_68516 = v_242163;
+sh_ref_1 t_68517 = (const yv_string *)yv_vec_at(&(t_68515), (int64_t)sizeof(yv_string), t_68516, 23160, 51);
+bool t_68518 = (yv_str_cmp(t_68514, yv_string_view(&((*(t_68517))))) == 0);
+t_68513 = t_68518;
 }
-int64_t t_68553 = (t_68551).val;
-t_68551 = (sh_result_44){0};
-sh_result_44 t_68554 = (sh_result_44){ .ok = true, .val = t_68553 };
-sh_result_44 return_68555 = t_68554;
-t_68554 = (sh_result_44){0};
-sh_result_drop_44(&(t_68554));
-sh_result_drop_44(&(t_68551));
-return return_68555;
-sh_result_drop_44(&(t_68554));
-sh_result_drop_44(&(t_68551));
-}
-uint8_t t_68556 = v_242291;
-uint8_t t_68557 = UINT8_C(116);
-bool t_68558 = (t_68556 == t_68557);
-if (t_68558)
+if (t_68513)
 {
-yv_str t_68559 = v_242230;
-int64_t t_68560 = v_242234;
-yv_str t_68561 = (yv_str){"true", 4};
-sh_result_44 t_68562 = sh_fn_921(t_68559, t_68560, t_68561);
-if (!(t_68562).ok) {
-sh_result_44 return_68563 = (sh_result_44){ .ok = false, .err = (t_68562).err };
-t_68562 = (sh_result_44){0};
-sh_result_drop_44(&(t_68562));
-return return_68563;
+bool t_68519 = v_242133;
+bool t_68520 = t_68519;
+if (t_68520) {
+int64_t t_68521 = v_242163;
+sh_type_103 t_68522 = *(sh_type_103 *)yv_vec_at(&((*v_242143)), (int64_t)sizeof(sh_type_103), t_68521, 23162, 26);
+int64_t t_68523 = (t_68522).f_0;
+int64_t t_68524 = INT64_C(0);
+bool t_68525 = (t_68523 >= t_68524);
+t_68520 = t_68525;
 }
-int64_t t_68564 = (t_68562).val;
-t_68562 = (sh_result_44){0};
-sh_result_44 t_68565 = (sh_result_44){ .ok = true, .val = t_68564 };
-sh_result_44 return_68566 = t_68565;
-t_68565 = (sh_result_44){0};
-sh_result_drop_44(&(t_68565));
-sh_result_drop_44(&(t_68562));
-return return_68566;
-sh_result_drop_44(&(t_68565));
-sh_result_drop_44(&(t_68562));
-}
-uint8_t t_68567 = v_242291;
-uint8_t t_68568 = UINT8_C(102);
-bool t_68569 = (t_68567 == t_68568);
-if (t_68569)
+if (t_68520)
 {
-yv_str t_68570 = v_242230;
-int64_t t_68571 = v_242234;
-yv_str t_68572 = (yv_str){"false", 5};
-sh_result_44 t_68573 = sh_fn_921(t_68570, t_68571, t_68572);
-if (!(t_68573).ok) {
-sh_result_44 return_68574 = (sh_result_44){ .ok = false, .err = (t_68573).err };
-t_68573 = (sh_result_44){0};
-sh_result_drop_44(&(t_68573));
-return return_68574;
+sh_type_104 t_68526 = 2;
+sh_type_104 return_68527 = t_68526;
+return return_68527;
 }
-int64_t t_68575 = (t_68573).val;
-t_68573 = (sh_result_44){0};
-sh_result_44 t_68576 = (sh_result_44){ .ok = true, .val = t_68575 };
-sh_result_44 return_68577 = t_68576;
-t_68576 = (sh_result_44){0};
-sh_result_drop_44(&(t_68576));
-sh_result_drop_44(&(t_68573));
-return return_68577;
-sh_result_drop_44(&(t_68576));
-sh_result_drop_44(&(t_68573));
+sh_type_103 t_68528 = v_242129;
+int64_t t_68529 = v_242163;
+sh_type_103 *slot_68530 = (sh_type_103 *)yv_vec_at(&((*v_242143)), (int64_t)sizeof(sh_type_103), t_68529, 23163, 13);
+(*slot_68530) = t_68528;
+sh_type_104 t_68531 = 1;
+v_242155 = t_68531;
 }
-uint8_t t_68578 = v_242291;
-uint8_t t_68579 = UINT8_C(45);
-bool t_68580 = (t_68578 == t_68579);
-bool t_68581 = t_68580;
-if (!t_68581) {
-uint8_t t_68582 = v_242291;
-bool t_68583 = sh_fn_922(t_68582);
-t_68581 = t_68583;
 }
-if (t_68581)
+}
+}
+sh_type_104 t_68532 = v_242155;
+sh_type_104 return_68533 = t_68532;
+return return_68533;
+}
+}
+static sh_result_44 sh_fn_925(yv_str v_242237, int64_t v_242241, int64_t v_242245, int64_t v_242249, bool v_242253, yv_vec v_242257, yv_vec *v_242263)
 {
-yv_str t_68584 = v_242230;
-int64_t t_68585 = v_242234;
-sh_result_44 t_68586 = sh_fn_923(t_68584, t_68585);
-if (!(t_68586).ok) {
-sh_result_44 return_68587 = (sh_result_44){ .ok = false, .err = (t_68586).err };
-t_68586 = (sh_result_44){0};
-sh_result_drop_44(&(t_68586));
-return return_68587;
-}
-int64_t t_68588 = (t_68586).val;
-t_68586 = (sh_result_44){0};
-sh_result_44 t_68589 = (sh_result_44){ .ok = true, .val = t_68588 };
-sh_result_44 return_68590 = t_68589;
-t_68589 = (sh_result_44){0};
-sh_result_drop_44(&(t_68589));
-sh_result_drop_44(&(t_68586));
-return return_68590;
-sh_result_drop_44(&(t_68589));
-sh_result_drop_44(&(t_68586));
-}
-yv_vec t_68591 = yv_vec_with_cap((int64_t)sizeof(uint8_t), 0, 23180, 30);
-yv_vec v_242370 = t_68591;
-t_68591 = (yv_vec){0};
-yv_vec_free(&(t_68591));
-bool t_68592 = false;
-bool v_242381 = t_68592;
-uint8_t t_68593 = v_242291;
-uint8_t t_68594 = UINT8_C(34);
-bool t_68595 = (t_68593 == t_68594);
-if (t_68595)
 {
-yv_str t_68596 = v_242230;
-int64_t t_68597 = v_242234;
-bool t_68598 = false;
-sh_result_44 t_68599 = sh_fn_917(t_68596, t_68597, t_68598, &(v_242370), &(v_242381));
-if (!(t_68599).ok) {
-sh_result_44 return_68600 = (sh_result_44){ .ok = false, .err = (t_68599).err };
-t_68599 = (sh_result_44){0};
-sh_result_drop_44(&(t_68599));
-yv_vec_free(&(v_242370));
-return return_68600;
-}
-int64_t t_68601 = (t_68599).val;
-t_68599 = (sh_result_44){0};
-sh_result_44 t_68602 = (sh_result_44){ .ok = true, .val = t_68601 };
-sh_result_44 return_68603 = t_68602;
-t_68602 = (sh_result_44){0};
-sh_result_drop_44(&(t_68602));
-sh_result_drop_44(&(t_68599));
-yv_vec_free(&(v_242370));
-return return_68603;
-sh_result_drop_44(&(t_68602));
-sh_result_drop_44(&(t_68599));
-}
-uint8_t t_68604 = v_242291;
-uint8_t t_68605 = UINT8_C(123);
-bool t_68606 = (t_68604 != t_68605);
-bool t_68607 = t_68606;
-if (t_68607) {
-uint8_t t_68608 = v_242291;
-uint8_t t_68609 = UINT8_C(91);
-bool t_68610 = (t_68608 != t_68609);
-t_68607 = t_68610;
-}
-if (t_68607)
+int64_t t_68534 = v_242241;
+yv_str t_68535 = v_242237;
+int64_t t_68536 = (t_68535).len;
+bool t_68537 = (t_68534 == t_68536);
+if (t_68537)
 {
-int64_t t_68611 = v_242234;
-yv_str t_68612 = (yv_str){"value", 5};
-sh_type_102 t_68613 = sh_fn_912(t_68611, t_68612);
-sh_result_44 t_68614 = (sh_result_44){ .ok = false, .err = t_68613 };
-t_68613 = (sh_type_102){0};
-sh_result_44 return_68615 = t_68614;
-t_68614 = (sh_result_44){0};
-sh_result_drop_44(&(t_68614));
-sh_drop_102(&(t_68613));
-yv_vec_free(&(v_242370));
-return return_68615;
-sh_result_drop_44(&(t_68614));
-sh_drop_102(&(t_68613));
+int64_t t_68538 = v_242241;
+yv_str t_68539 = (yv_str){"value", 5};
+sh_type_102 t_68540 = sh_fn_912(t_68538, t_68539);
+sh_result_44 t_68541 = (sh_result_44){ .ok = false, .err = t_68540 };
+t_68540 = (sh_type_102){0};
+sh_result_44 return_68542 = t_68541;
+t_68541 = (sh_result_44){0};
+sh_result_drop_44(&(t_68541));
+sh_drop_102(&(t_68540));
+return return_68542;
+sh_result_drop_44(&(t_68541));
+sh_drop_102(&(t_68540));
 }
-int64_t t_68616 = v_242238;
-int64_t t_68617 = v_242242;
-bool t_68618 = (t_68616 == t_68617);
-if (t_68618)
+yv_str t_68543 = v_242237;
+int64_t t_68544 = v_242241;
+uint8_t t_68545 = yv_str_at(t_68543, (int64_t)t_68544, 23176, 13);
+uint8_t v_242298 = t_68545;
+uint8_t t_68546 = v_242298;
+uint8_t t_68547 = UINT8_C(110);
+bool t_68548 = (t_68546 == t_68547);
+if (t_68548)
 {
-int64_t t_68619 = v_242234;
-yv_str t_68620 = (yv_str){"depth", 5};
-sh_type_102 t_68621 = sh_fn_912(t_68619, t_68620);
-sh_result_44 t_68622 = (sh_result_44){ .ok = false, .err = t_68621 };
-t_68621 = (sh_type_102){0};
-sh_result_44 return_68623 = t_68622;
-t_68622 = (sh_result_44){0};
-sh_result_drop_44(&(t_68622));
-sh_drop_102(&(t_68621));
-yv_vec_free(&(v_242370));
-return return_68623;
-sh_result_drop_44(&(t_68622));
-sh_drop_102(&(t_68621));
+yv_str t_68549 = v_242237;
+int64_t t_68550 = v_242241;
+yv_str t_68551 = (yv_str){"null", 4};
+sh_result_44 t_68552 = sh_fn_921(t_68549, t_68550, t_68551);
+if (!(t_68552).ok) {
+sh_result_44 return_68553 = (sh_result_44){ .ok = false, .err = (t_68552).err };
+t_68552 = (sh_result_44){0};
+sh_result_drop_44(&(t_68552));
+return return_68553;
 }
-uint8_t t_68624 = v_242291;
-uint8_t t_68625 = UINT8_C(123);
-bool t_68626 = (t_68624 == t_68625);
-bool v_242447 = t_68626;
-uint8_t t_68627 = UINT8_C(93);
-uint8_t v_242454 = t_68627;
-bool t_68628 = v_242447;
-if (t_68628)
+int64_t t_68554 = (t_68552).val;
+t_68552 = (sh_result_44){0};
+sh_result_44 t_68555 = (sh_result_44){ .ok = true, .val = t_68554 };
+sh_result_44 return_68556 = t_68555;
+t_68555 = (sh_result_44){0};
+sh_result_drop_44(&(t_68555));
+sh_result_drop_44(&(t_68552));
+return return_68556;
+sh_result_drop_44(&(t_68555));
+sh_result_drop_44(&(t_68552));
+}
+uint8_t t_68557 = v_242298;
+uint8_t t_68558 = UINT8_C(116);
+bool t_68559 = (t_68557 == t_68558);
+if (t_68559)
 {
-uint8_t t_68629 = UINT8_C(125);
-v_242454 = t_68629;
+yv_str t_68560 = v_242237;
+int64_t t_68561 = v_242241;
+yv_str t_68562 = (yv_str){"true", 4};
+sh_result_44 t_68563 = sh_fn_921(t_68560, t_68561, t_68562);
+if (!(t_68563).ok) {
+sh_result_44 return_68564 = (sh_result_44){ .ok = false, .err = (t_68563).err };
+t_68563 = (sh_result_44){0};
+sh_result_drop_44(&(t_68563));
+return return_68564;
 }
-yv_str t_68630 = v_242230;
-int64_t t_68631 = v_242234;
-int64_t t_68632 = INT64_C(1);
-int64_t t_68633 = yv_add_i64(t_68631, t_68632, 23188, 35);
-int64_t t_68634 = sh_fn_920(t_68630, t_68633);
-int64_t v_242467 = t_68634;
-int64_t t_68635 = v_242467;
-yv_str t_68636 = v_242230;
-int64_t t_68637 = (t_68636).len;
-bool t_68638 = (t_68635 < t_68637);
-bool t_68639 = t_68638;
-if (t_68639) {
-yv_str t_68640 = v_242230;
-int64_t t_68641 = v_242467;
-uint8_t t_68642 = yv_str_at(t_68640, (int64_t)t_68641, 23189, 26);
-uint8_t t_68643 = v_242454;
-bool t_68644 = (t_68642 == t_68643);
-t_68639 = t_68644;
+int64_t t_68565 = (t_68563).val;
+t_68563 = (sh_result_44){0};
+sh_result_44 t_68566 = (sh_result_44){ .ok = true, .val = t_68565 };
+sh_result_44 return_68567 = t_68566;
+t_68566 = (sh_result_44){0};
+sh_result_drop_44(&(t_68566));
+sh_result_drop_44(&(t_68563));
+return return_68567;
+sh_result_drop_44(&(t_68566));
+sh_result_drop_44(&(t_68563));
 }
-if (t_68639)
+uint8_t t_68568 = v_242298;
+uint8_t t_68569 = UINT8_C(102);
+bool t_68570 = (t_68568 == t_68569);
+if (t_68570)
 {
-int64_t t_68645 = v_242467;
-int64_t t_68646 = INT64_C(1);
-int64_t t_68647 = yv_add_i64(t_68645, t_68646, 23189, 54);
-sh_result_44 t_68648 = (sh_result_44){ .ok = true, .val = t_68647 };
-sh_result_44 return_68649 = t_68648;
-t_68648 = (sh_result_44){0};
-sh_result_drop_44(&(t_68648));
-yv_vec_free(&(v_242370));
-return return_68649;
-sh_result_drop_44(&(t_68648));
+yv_str t_68571 = v_242237;
+int64_t t_68572 = v_242241;
+yv_str t_68573 = (yv_str){"false", 5};
+sh_result_44 t_68574 = sh_fn_921(t_68571, t_68572, t_68573);
+if (!(t_68574).ok) {
+sh_result_44 return_68575 = (sh_result_44){ .ok = false, .err = (t_68574).err };
+t_68574 = (sh_result_44){0};
+sh_result_drop_44(&(t_68574));
+return return_68575;
+}
+int64_t t_68576 = (t_68574).val;
+t_68574 = (sh_result_44){0};
+sh_result_44 t_68577 = (sh_result_44){ .ok = true, .val = t_68576 };
+sh_result_44 return_68578 = t_68577;
+t_68577 = (sh_result_44){0};
+sh_result_drop_44(&(t_68577));
+sh_result_drop_44(&(t_68574));
+return return_68578;
+sh_result_drop_44(&(t_68577));
+sh_result_drop_44(&(t_68574));
+}
+uint8_t t_68579 = v_242298;
+uint8_t t_68580 = UINT8_C(45);
+bool t_68581 = (t_68579 == t_68580);
+bool t_68582 = t_68581;
+if (!t_68582) {
+uint8_t t_68583 = v_242298;
+bool t_68584 = sh_fn_922(t_68583);
+t_68582 = t_68584;
+}
+if (t_68582)
+{
+yv_str t_68585 = v_242237;
+int64_t t_68586 = v_242241;
+sh_result_44 t_68587 = sh_fn_923(t_68585, t_68586);
+if (!(t_68587).ok) {
+sh_result_44 return_68588 = (sh_result_44){ .ok = false, .err = (t_68587).err };
+t_68587 = (sh_result_44){0};
+sh_result_drop_44(&(t_68587));
+return return_68588;
+}
+int64_t t_68589 = (t_68587).val;
+t_68587 = (sh_result_44){0};
+sh_result_44 t_68590 = (sh_result_44){ .ok = true, .val = t_68589 };
+sh_result_44 return_68591 = t_68590;
+t_68590 = (sh_result_44){0};
+sh_result_drop_44(&(t_68590));
+sh_result_drop_44(&(t_68587));
+return return_68591;
+sh_result_drop_44(&(t_68590));
+sh_result_drop_44(&(t_68587));
+}
+yv_vec t_68592 = yv_vec_with_cap((int64_t)sizeof(uint8_t), 0, 23181, 30);
+yv_vec v_242377 = t_68592;
+t_68592 = (yv_vec){0};
+yv_vec_free(&(t_68592));
+bool t_68593 = false;
+bool v_242388 = t_68593;
+uint8_t t_68594 = v_242298;
+uint8_t t_68595 = UINT8_C(34);
+bool t_68596 = (t_68594 == t_68595);
+if (t_68596)
+{
+yv_str t_68597 = v_242237;
+int64_t t_68598 = v_242241;
+bool t_68599 = false;
+sh_result_44 t_68600 = sh_fn_917(t_68597, t_68598, t_68599, &(v_242377), &(v_242388));
+if (!(t_68600).ok) {
+sh_result_44 return_68601 = (sh_result_44){ .ok = false, .err = (t_68600).err };
+t_68600 = (sh_result_44){0};
+sh_result_drop_44(&(t_68600));
+yv_vec_free(&(v_242377));
+return return_68601;
+}
+int64_t t_68602 = (t_68600).val;
+t_68600 = (sh_result_44){0};
+sh_result_44 t_68603 = (sh_result_44){ .ok = true, .val = t_68602 };
+sh_result_44 return_68604 = t_68603;
+t_68603 = (sh_result_44){0};
+sh_result_drop_44(&(t_68603));
+sh_result_drop_44(&(t_68600));
+yv_vec_free(&(v_242377));
+return return_68604;
+sh_result_drop_44(&(t_68603));
+sh_result_drop_44(&(t_68600));
+}
+uint8_t t_68605 = v_242298;
+uint8_t t_68606 = UINT8_C(123);
+bool t_68607 = (t_68605 != t_68606);
+bool t_68608 = t_68607;
+if (t_68608) {
+uint8_t t_68609 = v_242298;
+uint8_t t_68610 = UINT8_C(91);
+bool t_68611 = (t_68609 != t_68610);
+t_68608 = t_68611;
+}
+if (t_68608)
+{
+int64_t t_68612 = v_242241;
+yv_str t_68613 = (yv_str){"value", 5};
+sh_type_102 t_68614 = sh_fn_912(t_68612, t_68613);
+sh_result_44 t_68615 = (sh_result_44){ .ok = false, .err = t_68614 };
+t_68614 = (sh_type_102){0};
+sh_result_44 return_68616 = t_68615;
+t_68615 = (sh_result_44){0};
+sh_result_drop_44(&(t_68615));
+sh_drop_102(&(t_68614));
+yv_vec_free(&(v_242377));
+return return_68616;
+sh_result_drop_44(&(t_68615));
+sh_drop_102(&(t_68614));
+}
+int64_t t_68617 = v_242245;
+int64_t t_68618 = v_242249;
+bool t_68619 = (t_68617 == t_68618);
+if (t_68619)
+{
+int64_t t_68620 = v_242241;
+yv_str t_68621 = (yv_str){"depth", 5};
+sh_type_102 t_68622 = sh_fn_912(t_68620, t_68621);
+sh_result_44 t_68623 = (sh_result_44){ .ok = false, .err = t_68622 };
+t_68622 = (sh_type_102){0};
+sh_result_44 return_68624 = t_68623;
+t_68623 = (sh_result_44){0};
+sh_result_drop_44(&(t_68623));
+sh_drop_102(&(t_68622));
+yv_vec_free(&(v_242377));
+return return_68624;
+sh_result_drop_44(&(t_68623));
+sh_drop_102(&(t_68622));
+}
+uint8_t t_68625 = v_242298;
+uint8_t t_68626 = UINT8_C(123);
+bool t_68627 = (t_68625 == t_68626);
+bool v_242454 = t_68627;
+uint8_t t_68628 = UINT8_C(93);
+uint8_t v_242461 = t_68628;
+bool t_68629 = v_242454;
+if (t_68629)
+{
+uint8_t t_68630 = UINT8_C(125);
+v_242461 = t_68630;
+}
+yv_str t_68631 = v_242237;
+int64_t t_68632 = v_242241;
+int64_t t_68633 = INT64_C(1);
+int64_t t_68634 = yv_add_i64(t_68632, t_68633, 23189, 35);
+int64_t t_68635 = sh_fn_920(t_68631, t_68634);
+int64_t v_242474 = t_68635;
+int64_t t_68636 = v_242474;
+yv_str t_68637 = v_242237;
+int64_t t_68638 = (t_68637).len;
+bool t_68639 = (t_68636 < t_68638);
+bool t_68640 = t_68639;
+if (t_68640) {
+yv_str t_68641 = v_242237;
+int64_t t_68642 = v_242474;
+uint8_t t_68643 = yv_str_at(t_68641, (int64_t)t_68642, 23190, 26);
+uint8_t t_68644 = v_242461;
+bool t_68645 = (t_68643 == t_68644);
+t_68640 = t_68645;
+}
+if (t_68640)
+{
+int64_t t_68646 = v_242474;
+int64_t t_68647 = INT64_C(1);
+int64_t t_68648 = yv_add_i64(t_68646, t_68647, 23190, 54);
+sh_result_44 t_68649 = (sh_result_44){ .ok = true, .val = t_68648 };
+sh_result_44 return_68650 = t_68649;
+t_68649 = (sh_result_44){0};
+sh_result_drop_44(&(t_68649));
+yv_vec_free(&(v_242377));
+return return_68650;
+sh_result_drop_44(&(t_68649));
 }
 for (;;) {
 {
-int64_t t_68650 = v_242467;
-int64_t v_242503 = t_68650;
-int64_t t_68651 = v_242467;
-int64_t v_242508 = t_68651;
-bool t_68652 = v_242447;
-if (t_68652)
+int64_t t_68651 = v_242474;
+int64_t v_242510 = t_68651;
+int64_t t_68652 = v_242474;
+int64_t v_242515 = t_68652;
+bool t_68653 = v_242454;
+if (t_68653)
 {
-int64_t t_68653 = v_242467;
-yv_str t_68654 = v_242230;
-int64_t t_68655 = (t_68654).len;
-bool t_68656 = (t_68653 == t_68655);
-bool t_68657 = t_68656;
-if (!t_68657) {
-yv_str t_68658 = v_242230;
-int64_t t_68659 = v_242467;
-uint8_t t_68660 = yv_str_at(t_68658, (int64_t)t_68659, 23194, 35);
-uint8_t t_68661 = UINT8_C(34);
-bool t_68662 = (t_68660 != t_68661);
-t_68657 = t_68662;
+int64_t t_68654 = v_242474;
+yv_str t_68655 = v_242237;
+int64_t t_68656 = (t_68655).len;
+bool t_68657 = (t_68654 == t_68656);
+bool t_68658 = t_68657;
+if (!t_68658) {
+yv_str t_68659 = v_242237;
+int64_t t_68660 = v_242474;
+uint8_t t_68661 = yv_str_at(t_68659, (int64_t)t_68660, 23195, 35);
+uint8_t t_68662 = UINT8_C(34);
+bool t_68663 = (t_68661 != t_68662);
+t_68658 = t_68663;
 }
-if (t_68657)
+if (t_68658)
 {
-int64_t t_68663 = v_242467;
-yv_str t_68664 = (yv_str){"key", 3};
-sh_type_102 t_68665 = sh_fn_912(t_68663, t_68664);
-sh_result_44 t_68666 = (sh_result_44){ .ok = false, .err = t_68665 };
-t_68665 = (sh_type_102){0};
-sh_result_44 return_68667 = t_68666;
-t_68666 = (sh_result_44){0};
-sh_result_drop_44(&(t_68666));
-sh_drop_102(&(t_68665));
-yv_vec_free(&(v_242370));
-return return_68667;
-sh_result_drop_44(&(t_68666));
-sh_drop_102(&(t_68665));
+int64_t t_68664 = v_242474;
+yv_str t_68665 = (yv_str){"key", 3};
+sh_type_102 t_68666 = sh_fn_912(t_68664, t_68665);
+sh_result_44 t_68667 = (sh_result_44){ .ok = false, .err = t_68666 };
+t_68666 = (sh_type_102){0};
+sh_result_44 return_68668 = t_68667;
+t_68667 = (sh_result_44){0};
+sh_result_drop_44(&(t_68667));
+sh_drop_102(&(t_68666));
+yv_vec_free(&(v_242377));
+return return_68668;
+sh_result_drop_44(&(t_68667));
+sh_drop_102(&(t_68666));
 }
-bool t_68668 = false;
-v_242381 = t_68668;
-yv_str t_68669 = v_242230;
-int64_t t_68670 = v_242467;
-bool t_68671 = false;
-sh_result_44 t_68672 = sh_fn_917(t_68669, t_68670, t_68671, &(v_242370), &(v_242381));
-if (!(t_68672).ok) {
-sh_result_44 return_68673 = (sh_result_44){ .ok = false, .err = (t_68672).err };
-t_68672 = (sh_result_44){0};
-sh_result_drop_44(&(t_68672));
-yv_vec_free(&(v_242370));
-return return_68673;
+bool t_68669 = false;
+v_242388 = t_68669;
+yv_str t_68670 = v_242237;
+int64_t t_68671 = v_242474;
+bool t_68672 = false;
+sh_result_44 t_68673 = sh_fn_917(t_68670, t_68671, t_68672, &(v_242377), &(v_242388));
+if (!(t_68673).ok) {
+sh_result_44 return_68674 = (sh_result_44){ .ok = false, .err = (t_68673).err };
+t_68673 = (sh_result_44){0};
+sh_result_drop_44(&(t_68673));
+yv_vec_free(&(v_242377));
+return return_68674;
 }
-int64_t t_68674 = (t_68672).val;
-t_68672 = (sh_result_44){0};
-v_242508 = t_68674;
-sh_result_drop_44(&(t_68672));
-yv_str t_68675 = v_242230;
-int64_t t_68676 = v_242508;
-int64_t t_68677 = sh_fn_920(t_68675, t_68676);
-v_242467 = t_68677;
-int64_t t_68678 = v_242467;
-yv_str t_68679 = v_242230;
-int64_t t_68680 = (t_68679).len;
-bool t_68681 = (t_68678 == t_68680);
-bool t_68682 = t_68681;
-if (!t_68682) {
-yv_str t_68683 = v_242230;
-int64_t t_68684 = v_242467;
-uint8_t t_68685 = yv_str_at(t_68683, (int64_t)t_68684, 23198, 35);
-uint8_t t_68686 = UINT8_C(58);
-bool t_68687 = (t_68685 != t_68686);
-t_68682 = t_68687;
+int64_t t_68675 = (t_68673).val;
+t_68673 = (sh_result_44){0};
+v_242515 = t_68675;
+sh_result_drop_44(&(t_68673));
+yv_str t_68676 = v_242237;
+int64_t t_68677 = v_242515;
+int64_t t_68678 = sh_fn_920(t_68676, t_68677);
+v_242474 = t_68678;
+int64_t t_68679 = v_242474;
+yv_str t_68680 = v_242237;
+int64_t t_68681 = (t_68680).len;
+bool t_68682 = (t_68679 == t_68681);
+bool t_68683 = t_68682;
+if (!t_68683) {
+yv_str t_68684 = v_242237;
+int64_t t_68685 = v_242474;
+uint8_t t_68686 = yv_str_at(t_68684, (int64_t)t_68685, 23199, 35);
+uint8_t t_68687 = UINT8_C(58);
+bool t_68688 = (t_68686 != t_68687);
+t_68683 = t_68688;
 }
-if (t_68682)
+if (t_68683)
 {
-int64_t t_68688 = v_242467;
-yv_str t_68689 = (yv_str){"colon", 5};
-sh_type_102 t_68690 = sh_fn_912(t_68688, t_68689);
-sh_result_44 t_68691 = (sh_result_44){ .ok = false, .err = t_68690 };
-t_68690 = (sh_type_102){0};
-sh_result_44 return_68692 = t_68691;
-t_68691 = (sh_result_44){0};
-sh_result_drop_44(&(t_68691));
-sh_drop_102(&(t_68690));
-yv_vec_free(&(v_242370));
-return return_68692;
-sh_result_drop_44(&(t_68691));
-sh_drop_102(&(t_68690));
+int64_t t_68689 = v_242474;
+yv_str t_68690 = (yv_str){"colon", 5};
+sh_type_102 t_68691 = sh_fn_912(t_68689, t_68690);
+sh_result_44 t_68692 = (sh_result_44){ .ok = false, .err = t_68691 };
+t_68691 = (sh_type_102){0};
+sh_result_44 return_68693 = t_68692;
+t_68692 = (sh_result_44){0};
+sh_result_drop_44(&(t_68692));
+sh_drop_102(&(t_68691));
+yv_vec_free(&(v_242377));
+return return_68693;
+sh_result_drop_44(&(t_68692));
+sh_drop_102(&(t_68691));
 }
-yv_str t_68693 = v_242230;
-int64_t t_68694 = v_242467;
-int64_t t_68695 = INT64_C(1);
-int64_t t_68696 = yv_add_i64(t_68694, t_68695, 23199, 35);
-int64_t t_68697 = sh_fn_920(t_68693, t_68696);
-v_242467 = t_68697;
+yv_str t_68694 = v_242237;
+int64_t t_68695 = v_242474;
+int64_t t_68696 = INT64_C(1);
+int64_t t_68697 = yv_add_i64(t_68695, t_68696, 23200, 35);
+int64_t t_68698 = sh_fn_920(t_68694, t_68697);
+v_242474 = t_68698;
 }
-yv_str t_68698 = v_242230;
-int64_t t_68699 = v_242467;
-int64_t t_68700 = v_242238;
-int64_t t_68701 = INT64_C(1);
-int64_t t_68702 = yv_add_i64(t_68700, t_68701, 23201, 47);
-int64_t t_68703 = v_242242;
-bool t_68704 = false;
-yv_vec t_68705 = v_242250;
-sh_result_44 t_68706 = sh_fn_925(t_68698, t_68699, t_68702, t_68703, t_68704, t_68705, &((*v_242256)));
-if (!(t_68706).ok) {
-sh_result_44 return_68707 = (sh_result_44){ .ok = false, .err = (t_68706).err };
-t_68706 = (sh_result_44){0};
-sh_result_drop_44(&(t_68706));
-yv_vec_free(&(v_242370));
-return return_68707;
+yv_str t_68699 = v_242237;
+int64_t t_68700 = v_242474;
+int64_t t_68701 = v_242245;
+int64_t t_68702 = INT64_C(1);
+int64_t t_68703 = yv_add_i64(t_68701, t_68702, 23202, 47);
+int64_t t_68704 = v_242249;
+bool t_68705 = false;
+yv_vec t_68706 = v_242257;
+sh_result_44 t_68707 = sh_fn_925(t_68699, t_68700, t_68703, t_68704, t_68705, t_68706, &((*v_242263)));
+if (!(t_68707).ok) {
+sh_result_44 return_68708 = (sh_result_44){ .ok = false, .err = (t_68707).err };
+t_68707 = (sh_result_44){0};
+sh_result_drop_44(&(t_68707));
+yv_vec_free(&(v_242377));
+return return_68708;
 }
-int64_t t_68708 = (t_68706).val;
-t_68706 = (sh_result_44){0};
-int64_t v_242616 = t_68708;
-sh_result_drop_44(&(t_68706));
-bool t_68709 = v_242447;
-bool t_68710 = t_68709;
-if (t_68710) {
-int64_t t_68711 = v_242238;
-int64_t t_68712 = INT64_C(0);
-bool t_68713 = (t_68711 == t_68712);
-t_68710 = t_68713;
+int64_t t_68709 = (t_68707).val;
+t_68707 = (sh_result_44){0};
+int64_t v_242623 = t_68709;
+sh_result_drop_44(&(t_68707));
+bool t_68710 = v_242454;
+bool t_68711 = t_68710;
+if (t_68711) {
+int64_t t_68712 = v_242245;
+int64_t t_68713 = INT64_C(0);
+bool t_68714 = (t_68712 == t_68713);
+t_68711 = t_68714;
 }
-bool t_68714 = t_68710;
-if (t_68714) {
-bool t_68715 = v_242246;
-bool t_68716 = t_68715;
-if (!t_68716) {
-yv_vec t_68717 = v_242250;
-int64_t t_68718 = (t_68717).len;
-int64_t t_68719 = INT64_C(0);
-bool t_68720 = (t_68718 != t_68719);
-t_68716 = t_68720;
+bool t_68715 = t_68711;
+if (t_68715) {
+bool t_68716 = v_242253;
+bool t_68717 = t_68716;
+if (!t_68717) {
+yv_vec t_68718 = v_242257;
+int64_t t_68719 = (t_68718).len;
+int64_t t_68720 = INT64_C(0);
+bool t_68721 = (t_68719 != t_68720);
+t_68717 = t_68721;
 }
-t_68714 = t_68716;
+t_68715 = t_68717;
 }
-if (t_68714)
+if (t_68715)
 {
-int64_t t_68721 = v_242467;
-int64_t t_68722 = v_242616;
-sh_type_103 t_68723 = (sh_type_103){.f_0 = t_68721, .f_1 = t_68722};
-sh_type_103 v_242659 = t_68723;
-sh_type_104 t_68724 = 0;
-sh_type_104 v_242673 = t_68724;
-bool t_68725 = v_242381;
-if (t_68725)
+int64_t t_68722 = v_242474;
+int64_t t_68723 = v_242623;
+sh_type_103 t_68724 = (sh_type_103){.f_0 = t_68722, .f_1 = t_68723};
+sh_type_103 v_242666 = t_68724;
+sh_type_104 t_68725 = 0;
+sh_type_104 v_242680 = t_68725;
+bool t_68726 = v_242388;
+if (t_68726)
 {
-yv_str t_68726 = v_242230;
-int64_t t_68727 = v_242503;
-int64_t t_68728 = v_242508;
-yv_str t_68729 = yv_str_slice(t_68726, t_68727, t_68728, 23208, 48);
-sh_result_45 t_68730 = sh_fn_918(t_68729);
-if (!(t_68730).ok) {
-sh_result_44 return_68731 = (sh_result_44){ .ok = false, .err = (t_68730).err };
-t_68730 = (sh_result_45){0};
-sh_result_drop_45(&(t_68730));
-yv_vec_free(&(v_242370));
-return return_68731;
+yv_str t_68727 = v_242237;
+int64_t t_68728 = v_242510;
+int64_t t_68729 = v_242515;
+yv_str t_68730 = yv_str_slice(t_68727, t_68728, t_68729, 23209, 48);
+sh_result_45 t_68731 = sh_fn_918(t_68730);
+if (!(t_68731).ok) {
+sh_result_44 return_68732 = (sh_result_44){ .ok = false, .err = (t_68731).err };
+t_68731 = (sh_result_45){0};
+sh_result_drop_45(&(t_68731));
+yv_vec_free(&(v_242377));
+return return_68732;
 }
-yv_string t_68732 = (t_68730).val;
-t_68730 = (sh_result_45){0};
-yv_string v_242684 = t_68732;
-t_68732 = (yv_string){0};
-yv_string_drop(&(t_68732));
-sh_result_drop_45(&(t_68730));
-sh_type_103 t_68733 = v_242659;
-bool t_68734 = v_242246;
-yv_vec t_68735 = v_242250;
-sh_type_104 t_68736 = sh_fn_924(yv_string_view(&(v_242684)), t_68733, t_68734, t_68735, &((*v_242256)));
-v_242673 = t_68736;
-yv_string_drop(&(v_242684));
+yv_string t_68733 = (t_68731).val;
+t_68731 = (sh_result_45){0};
+yv_string v_242691 = t_68733;
+t_68733 = (yv_string){0};
+yv_string_drop(&(t_68733));
+sh_result_drop_45(&(t_68731));
+sh_type_103 t_68734 = v_242666;
+bool t_68735 = v_242253;
+yv_vec t_68736 = v_242257;
+sh_type_104 t_68737 = sh_fn_924(yv_string_view(&(v_242691)), t_68734, t_68735, t_68736, &((*v_242263)));
+v_242680 = t_68737;
+yv_string_drop(&(v_242691));
 }
 else
 {
-yv_str t_68737 = v_242230;
-int64_t t_68738 = v_242503;
-int64_t t_68739 = INT64_C(1);
-int64_t t_68740 = yv_add_i64(t_68738, t_68739, 23211, 51);
-int64_t t_68741 = v_242508;
-int64_t t_68742 = INT64_C(1);
-int64_t t_68743 = yv_sub_i64(t_68741, t_68742, 23211, 63);
-yv_str t_68744 = yv_str_slice(t_68737, t_68740, t_68743, 23211, 37);
-sh_type_103 t_68745 = v_242659;
-bool t_68746 = v_242246;
-yv_vec t_68747 = v_242250;
-sh_type_104 t_68748 = sh_fn_924(t_68744, t_68745, t_68746, t_68747, &((*v_242256)));
-v_242673 = t_68748;
+yv_str t_68738 = v_242237;
+int64_t t_68739 = v_242510;
+int64_t t_68740 = INT64_C(1);
+int64_t t_68741 = yv_add_i64(t_68739, t_68740, 23212, 51);
+int64_t t_68742 = v_242515;
+int64_t t_68743 = INT64_C(1);
+int64_t t_68744 = yv_sub_i64(t_68742, t_68743, 23212, 63);
+yv_str t_68745 = yv_str_slice(t_68738, t_68741, t_68744, 23212, 37);
+sh_type_103 t_68746 = v_242666;
+bool t_68747 = v_242253;
+yv_vec t_68748 = v_242257;
+sh_type_104 t_68749 = sh_fn_924(t_68745, t_68746, t_68747, t_68748, &((*v_242263)));
+v_242680 = t_68749;
 }
-bool t_68749 = v_242246;
-if (t_68749)
+bool t_68750 = v_242253;
+if (t_68750)
 {
-sh_type_104 t_68750 = v_242673;
-if ((t_68750) == 0) {
+sh_type_104 t_68751 = v_242680;
+if ((t_68751) == 0) {
 {
-int64_t t_68752 = v_242503;
-yv_str t_68753 = (yv_str){"unknown-key", 11};
-sh_type_102 t_68754 = sh_fn_912(t_68752, t_68753);
-sh_result_44 t_68755 = (sh_result_44){ .ok = false, .err = t_68754 };
-t_68754 = (sh_type_102){0};
-sh_result_44 return_68756 = t_68755;
-t_68755 = (sh_result_44){0};
-sh_result_drop_44(&(t_68755));
-sh_drop_102(&(t_68754));
-yv_vec_free(&(v_242370));
-return return_68756;
-sh_result_drop_44(&(t_68755));
-sh_drop_102(&(t_68754));
+int64_t t_68753 = v_242510;
+yv_str t_68754 = (yv_str){"unknown-key", 11};
+sh_type_102 t_68755 = sh_fn_912(t_68753, t_68754);
+sh_result_44 t_68756 = (sh_result_44){ .ok = false, .err = t_68755 };
+t_68755 = (sh_type_102){0};
+sh_result_44 return_68757 = t_68756;
+t_68756 = (sh_result_44){0};
+sh_result_drop_44(&(t_68756));
+sh_drop_102(&(t_68755));
+yv_vec_free(&(v_242377));
+return return_68757;
+sh_result_drop_44(&(t_68756));
+sh_drop_102(&(t_68755));
 }
 }
-else if ((t_68750) == 2) {
+else if ((t_68751) == 2) {
 {
-int64_t t_68757 = v_242503;
-yv_str t_68758 = (yv_str){"duplicate-key", 13};
-sh_type_102 t_68759 = sh_fn_912(t_68757, t_68758);
-sh_result_44 t_68760 = (sh_result_44){ .ok = false, .err = t_68759 };
-t_68759 = (sh_type_102){0};
-sh_result_44 return_68761 = t_68760;
-t_68760 = (sh_result_44){0};
-sh_result_drop_44(&(t_68760));
-sh_drop_102(&(t_68759));
-yv_vec_free(&(v_242370));
-return return_68761;
-sh_result_drop_44(&(t_68760));
-sh_drop_102(&(t_68759));
+int64_t t_68758 = v_242510;
+yv_str t_68759 = (yv_str){"duplicate-key", 13};
+sh_type_102 t_68760 = sh_fn_912(t_68758, t_68759);
+sh_result_44 t_68761 = (sh_result_44){ .ok = false, .err = t_68760 };
+t_68760 = (sh_type_102){0};
+sh_result_44 return_68762 = t_68761;
+t_68761 = (sh_result_44){0};
+sh_result_drop_44(&(t_68761));
+sh_drop_102(&(t_68760));
+yv_vec_free(&(v_242377));
+return return_68762;
+sh_result_drop_44(&(t_68761));
+sh_drop_102(&(t_68760));
 }
 }
-else if ((t_68750) == 1) {
+else if ((t_68751) == 1) {
 {
 }
 }
 }
 }
-yv_str t_68762 = v_242230;
-int64_t t_68763 = v_242616;
-int64_t t_68764 = sh_fn_920(t_68762, t_68763);
-v_242467 = t_68764;
-int64_t t_68765 = v_242467;
-yv_str t_68766 = v_242230;
-int64_t t_68767 = (t_68766).len;
-bool t_68768 = (t_68765 < t_68767);
-bool t_68769 = t_68768;
-if (t_68769) {
-yv_str t_68770 = v_242230;
-int64_t t_68771 = v_242467;
-uint8_t t_68772 = yv_str_at(t_68770, (int64_t)t_68771, 23222, 30);
-uint8_t t_68773 = v_242454;
-bool t_68774 = (t_68772 == t_68773);
-t_68769 = t_68774;
+yv_str t_68763 = v_242237;
+int64_t t_68764 = v_242623;
+int64_t t_68765 = sh_fn_920(t_68763, t_68764);
+v_242474 = t_68765;
+int64_t t_68766 = v_242474;
+yv_str t_68767 = v_242237;
+int64_t t_68768 = (t_68767).len;
+bool t_68769 = (t_68766 < t_68768);
+bool t_68770 = t_68769;
+if (t_68770) {
+yv_str t_68771 = v_242237;
+int64_t t_68772 = v_242474;
+uint8_t t_68773 = yv_str_at(t_68771, (int64_t)t_68772, 23223, 30);
+uint8_t t_68774 = v_242461;
+bool t_68775 = (t_68773 == t_68774);
+t_68770 = t_68775;
 }
-if (t_68769)
+if (t_68770)
 {
-int64_t t_68775 = v_242467;
-int64_t t_68776 = INT64_C(1);
-int64_t t_68777 = yv_add_i64(t_68775, t_68776, 23222, 58);
-sh_result_44 t_68778 = (sh_result_44){ .ok = true, .val = t_68777 };
-sh_result_44 return_68779 = t_68778;
-t_68778 = (sh_result_44){0};
-sh_result_drop_44(&(t_68778));
-yv_vec_free(&(v_242370));
-return return_68779;
-sh_result_drop_44(&(t_68778));
+int64_t t_68776 = v_242474;
+int64_t t_68777 = INT64_C(1);
+int64_t t_68778 = yv_add_i64(t_68776, t_68777, 23223, 58);
+sh_result_44 t_68779 = (sh_result_44){ .ok = true, .val = t_68778 };
+sh_result_44 return_68780 = t_68779;
+t_68779 = (sh_result_44){0};
+sh_result_drop_44(&(t_68779));
+yv_vec_free(&(v_242377));
+return return_68780;
+sh_result_drop_44(&(t_68779));
 }
-int64_t t_68780 = v_242467;
-yv_str t_68781 = v_242230;
-int64_t t_68782 = (t_68781).len;
-bool t_68783 = (t_68780 == t_68782);
-bool t_68784 = t_68783;
-if (!t_68784) {
-yv_str t_68785 = v_242230;
-int64_t t_68786 = v_242467;
-uint8_t t_68787 = yv_str_at(t_68785, (int64_t)t_68786, 23223, 31);
-uint8_t t_68788 = UINT8_C(44);
-bool t_68789 = (t_68787 != t_68788);
-t_68784 = t_68789;
+int64_t t_68781 = v_242474;
+yv_str t_68782 = v_242237;
+int64_t t_68783 = (t_68782).len;
+bool t_68784 = (t_68781 == t_68783);
+bool t_68785 = t_68784;
+if (!t_68785) {
+yv_str t_68786 = v_242237;
+int64_t t_68787 = v_242474;
+uint8_t t_68788 = yv_str_at(t_68786, (int64_t)t_68787, 23224, 31);
+uint8_t t_68789 = UINT8_C(44);
+bool t_68790 = (t_68788 != t_68789);
+t_68785 = t_68790;
 }
-if (t_68784)
+if (t_68785)
 {
-int64_t t_68790 = v_242467;
-yv_str t_68791 = (yv_str){"separator", 9};
-sh_type_102 t_68792 = sh_fn_912(t_68790, t_68791);
-sh_result_44 t_68793 = (sh_result_44){ .ok = false, .err = t_68792 };
-t_68792 = (sh_type_102){0};
-sh_result_44 return_68794 = t_68793;
-t_68793 = (sh_result_44){0};
-sh_result_drop_44(&(t_68793));
-sh_drop_102(&(t_68792));
-yv_vec_free(&(v_242370));
-return return_68794;
-sh_result_drop_44(&(t_68793));
-sh_drop_102(&(t_68792));
+int64_t t_68791 = v_242474;
+yv_str t_68792 = (yv_str){"separator", 9};
+sh_type_102 t_68793 = sh_fn_912(t_68791, t_68792);
+sh_result_44 t_68794 = (sh_result_44){ .ok = false, .err = t_68793 };
+t_68793 = (sh_type_102){0};
+sh_result_44 return_68795 = t_68794;
+t_68794 = (sh_result_44){0};
+sh_result_drop_44(&(t_68794));
+sh_drop_102(&(t_68793));
+yv_vec_free(&(v_242377));
+return return_68795;
+sh_result_drop_44(&(t_68794));
+sh_drop_102(&(t_68793));
 }
-yv_str t_68795 = v_242230;
-int64_t t_68796 = v_242467;
-int64_t t_68797 = INT64_C(1);
-int64_t t_68798 = yv_add_i64(t_68796, t_68797, 23224, 31);
-int64_t t_68799 = sh_fn_920(t_68795, t_68798);
-v_242467 = t_68799;
-}
-}
-yv_vec_free(&(v_242370));
+yv_str t_68796 = v_242237;
+int64_t t_68797 = v_242474;
+int64_t t_68798 = INT64_C(1);
+int64_t t_68799 = yv_add_i64(t_68797, t_68798, 23225, 31);
+int64_t t_68800 = sh_fn_920(t_68796, t_68799);
+v_242474 = t_68800;
 }
 }
-static sh_result_46 sh_fn_926(yv_str v_242870, int64_t v_242874, bool v_242878, bool v_242882, yv_vec v_242886, yv_vec *v_242892)
+yv_vec_free(&(v_242377));
+}
+}
+static sh_result_46 sh_fn_926(yv_str v_242877, int64_t v_242881, bool v_242885, bool v_242889, yv_vec v_242893, yv_vec *v_242899)
 {
 {
-int64_t t_68800 = v_242874;
-int64_t t_68801 = INT64_C(0);
-bool t_68802 = (t_68800 < t_68801);
-bool t_68803 = t_68802;
-if (!t_68803) {
-int64_t t_68804 = v_242874;
-int64_t t_68805 = INT64_C(128);
-bool t_68806 = (t_68804 > t_68805);
-t_68803 = t_68806;
+int64_t t_68801 = v_242881;
+int64_t t_68802 = INT64_C(0);
+bool t_68803 = (t_68801 < t_68802);
+bool t_68804 = t_68803;
+if (!t_68804) {
+int64_t t_68805 = v_242881;
+int64_t t_68806 = INT64_C(128);
+bool t_68807 = (t_68805 > t_68806);
+t_68804 = t_68807;
 }
-if (t_68803)
+if (t_68804)
 {
-int64_t t_68807 = INT64_C(0);
-yv_str t_68808 = (yv_str){"depth-limit", 11};
-sh_type_102 t_68809 = sh_fn_912(t_68807, t_68808);
-sh_result_46 t_68810 = (sh_result_46){ .ok = false, .err = t_68809 };
-t_68809 = (sh_type_102){0};
-sh_result_46 return_68811 = t_68810;
-t_68810 = (sh_result_46){0};
-sh_result_drop_46(&(t_68810));
-sh_drop_102(&(t_68809));
-return return_68811;
-sh_result_drop_46(&(t_68810));
-sh_drop_102(&(t_68809));
+int64_t t_68808 = INT64_C(0);
+yv_str t_68809 = (yv_str){"depth-limit", 11};
+sh_type_102 t_68810 = sh_fn_912(t_68808, t_68809);
+sh_result_46 t_68811 = (sh_result_46){ .ok = false, .err = t_68810 };
+t_68810 = (sh_type_102){0};
+sh_result_46 return_68812 = t_68811;
+t_68811 = (sh_result_46){0};
+sh_result_drop_46(&(t_68811));
+sh_drop_102(&(t_68810));
+return return_68812;
+sh_result_drop_46(&(t_68811));
+sh_drop_102(&(t_68810));
 }
-yv_str t_68812 = v_242870;
-int64_t t_68813 = INT64_C(0);
-int64_t t_68814 = sh_fn_920(t_68812, t_68813);
-int64_t v_242927 = t_68814;
-bool t_68815 = v_242878;
-bool t_68816 = t_68815;
-if (t_68816) {
-int64_t t_68817 = v_242927;
-yv_str t_68818 = v_242870;
-int64_t t_68819 = (t_68818).len;
-bool t_68820 = (t_68817 == t_68819);
-bool t_68821 = t_68820;
-if (!t_68821) {
-yv_str t_68822 = v_242870;
-int64_t t_68823 = v_242927;
-uint8_t t_68824 = yv_str_at(t_68822, (int64_t)t_68823, 23232, 46);
-uint8_t t_68825 = UINT8_C(123);
-bool t_68826 = (t_68824 != t_68825);
-t_68821 = t_68826;
+yv_str t_68813 = v_242877;
+int64_t t_68814 = INT64_C(0);
+int64_t t_68815 = sh_fn_920(t_68813, t_68814);
+int64_t v_242934 = t_68815;
+bool t_68816 = v_242885;
+bool t_68817 = t_68816;
+if (t_68817) {
+int64_t t_68818 = v_242934;
+yv_str t_68819 = v_242877;
+int64_t t_68820 = (t_68819).len;
+bool t_68821 = (t_68818 == t_68820);
+bool t_68822 = t_68821;
+if (!t_68822) {
+yv_str t_68823 = v_242877;
+int64_t t_68824 = v_242934;
+uint8_t t_68825 = yv_str_at(t_68823, (int64_t)t_68824, 23233, 46);
+uint8_t t_68826 = UINT8_C(123);
+bool t_68827 = (t_68825 != t_68826);
+t_68822 = t_68827;
 }
-t_68816 = t_68821;
+t_68817 = t_68822;
 }
-if (t_68816)
+if (t_68817)
 {
-int64_t t_68827 = v_242927;
-yv_str t_68828 = (yv_str){"object", 6};
-sh_type_102 t_68829 = sh_fn_912(t_68827, t_68828);
-sh_result_46 t_68830 = (sh_result_46){ .ok = false, .err = t_68829 };
-t_68829 = (sh_type_102){0};
-sh_result_46 return_68831 = t_68830;
-t_68830 = (sh_result_46){0};
-sh_result_drop_46(&(t_68830));
-sh_drop_102(&(t_68829));
-return return_68831;
-sh_result_drop_46(&(t_68830));
-sh_drop_102(&(t_68829));
+int64_t t_68828 = v_242934;
+yv_str t_68829 = (yv_str){"object", 6};
+sh_type_102 t_68830 = sh_fn_912(t_68828, t_68829);
+sh_result_46 t_68831 = (sh_result_46){ .ok = false, .err = t_68830 };
+t_68830 = (sh_type_102){0};
+sh_result_46 return_68832 = t_68831;
+t_68831 = (sh_result_46){0};
+sh_result_drop_46(&(t_68831));
+sh_drop_102(&(t_68830));
+return return_68832;
+sh_result_drop_46(&(t_68831));
+sh_drop_102(&(t_68830));
 }
 for (;;) {
-int64_t t_68832 = ((*v_242892)).len;
-yv_vec t_68833 = v_242886;
-int64_t t_68834 = (t_68833).len;
-bool t_68835 = (t_68832 > t_68834);
-if (!t_68835) break;
+int64_t t_68833 = ((*v_242899)).len;
+yv_vec t_68834 = v_242893;
+int64_t t_68835 = (t_68834).len;
+bool t_68836 = (t_68833 > t_68835);
+if (!t_68836) break;
 {
-sh_optional_54 t_68836 = (sh_optional_54){0};
-if (((*v_242892)).len > 0) {
-((*v_242892)).len--;
-t_68836.val = ((sh_type_103 *)((*v_242892)).ptr)[((*v_242892)).len];
-t_68836.has = true;
+sh_optional_54 t_68837 = (sh_optional_54){0};
+if (((*v_242899)).len > 0) {
+((*v_242899)).len--;
+t_68837.val = ((sh_type_103 *)((*v_242899)).ptr)[((*v_242899)).len];
+t_68837.has = true;
 }
 }
 }
-yv_vec t_68837 = v_242886;
-int64_t t_68838 = (t_68837).len;
-yv_vec_reserve(&((*v_242892)), (int64_t)sizeof(sh_type_103), t_68838, 23238, 14);
+yv_vec t_68838 = v_242893;
+int64_t t_68839 = (t_68838).len;
+yv_vec_reserve(&((*v_242899)), (int64_t)sizeof(sh_type_103), t_68839, 23239, 14);
 {
-int64_t t_68840 = INT64_C(0);
-int64_t t_68839 = ((*v_242892)).len;
-for (int64_t v_243004 = t_68840; v_243004 < t_68839; v_243004++) {
+int64_t t_68841 = INT64_C(0);
+int64_t t_68840 = ((*v_242899)).len;
+for (int64_t v_243011 = t_68841; v_243011 < t_68840; v_243011++) {
 {
-int64_t t_68841 = INT64_C(1);
-int64_t t_68842 = yv_neg_i64(t_68841, 23239, 64);
-int64_t t_68843 = INT64_C(1);
-int64_t t_68844 = yv_neg_i64(t_68843, 23239, 73);
-sh_type_103 t_68845 = (sh_type_103){.f_0 = t_68842, .f_1 = t_68844};
-int64_t t_68846 = v_243004;
-sh_type_103 *slot_68847 = (sh_type_103 *)yv_vec_at(&((*v_242892)), (int64_t)sizeof(sh_type_103), t_68846, 23239, 34);
-(*slot_68847) = t_68845;
+int64_t t_68842 = INT64_C(1);
+int64_t t_68843 = yv_neg_i64(t_68842, 23240, 64);
+int64_t t_68844 = INT64_C(1);
+int64_t t_68845 = yv_neg_i64(t_68844, 23240, 73);
+sh_type_103 t_68846 = (sh_type_103){.f_0 = t_68843, .f_1 = t_68845};
+int64_t t_68847 = v_243011;
+sh_type_103 *slot_68848 = (sh_type_103 *)yv_vec_at(&((*v_242899)), (int64_t)sizeof(sh_type_103), t_68847, 23240, 34);
+(*slot_68848) = t_68846;
 }
 }
 }
 for (;;) {
-int64_t t_68848 = ((*v_242892)).len;
-yv_vec t_68849 = v_242886;
-int64_t t_68850 = (t_68849).len;
-bool t_68851 = (t_68848 < t_68850);
-if (!t_68851) break;
+int64_t t_68849 = ((*v_242899)).len;
+yv_vec t_68850 = v_242893;
+int64_t t_68851 = (t_68850).len;
+bool t_68852 = (t_68849 < t_68851);
+if (!t_68852) break;
 {
-int64_t t_68852 = INT64_C(1);
-int64_t t_68853 = yv_neg_i64(t_68852, 23240, 73);
-int64_t t_68854 = INT64_C(1);
-int64_t t_68855 = yv_neg_i64(t_68854, 23240, 82);
-sh_type_103 t_68856 = (sh_type_103){.f_0 = t_68853, .f_1 = t_68855};
-*(sh_type_103 *)yv_vec_push_slot(&((*v_242892)), (int64_t)sizeof(sh_type_103), 23240, 52) = t_68856;
+int64_t t_68853 = INT64_C(1);
+int64_t t_68854 = yv_neg_i64(t_68853, 23241, 73);
+int64_t t_68855 = INT64_C(1);
+int64_t t_68856 = yv_neg_i64(t_68855, 23241, 82);
+sh_type_103 t_68857 = (sh_type_103){.f_0 = t_68854, .f_1 = t_68856};
+*(sh_type_103 *)yv_vec_push_slot(&((*v_242899)), (int64_t)sizeof(sh_type_103), 23241, 52) = t_68857;
 }
 }
-yv_str t_68857 = v_242870;
-int64_t t_68858 = v_242927;
-int64_t t_68859 = INT64_C(0);
-int64_t t_68860 = v_242874;
-bool t_68861 = v_242882;
-yv_vec t_68862 = v_242886;
-sh_result_44 t_68863 = sh_fn_925(t_68857, t_68858, t_68859, t_68860, t_68861, t_68862, &((*v_242892)));
-if (!(t_68863).ok) {
-sh_result_46 return_68864 = (sh_result_46){ .ok = false, .err = (t_68863).err };
-t_68863 = (sh_result_44){0};
-sh_result_drop_44(&(t_68863));
-return return_68864;
+yv_str t_68858 = v_242877;
+int64_t t_68859 = v_242934;
+int64_t t_68860 = INT64_C(0);
+int64_t t_68861 = v_242881;
+bool t_68862 = v_242889;
+yv_vec t_68863 = v_242893;
+sh_result_44 t_68864 = sh_fn_925(t_68858, t_68859, t_68860, t_68861, t_68862, t_68863, &((*v_242899)));
+if (!(t_68864).ok) {
+sh_result_46 return_68865 = (sh_result_46){ .ok = false, .err = (t_68864).err };
+t_68864 = (sh_result_44){0};
+sh_result_drop_44(&(t_68864));
+return return_68865;
 }
-int64_t t_68865 = (t_68863).val;
-t_68863 = (sh_result_44){0};
-int64_t v_243066 = t_68865;
-sh_result_drop_44(&(t_68863));
-yv_str t_68866 = v_242870;
-int64_t t_68867 = v_243066;
-int64_t t_68868 = sh_fn_920(t_68866, t_68867);
-int64_t v_243088 = t_68868;
-int64_t t_68869 = v_243088;
-yv_str t_68870 = v_242870;
-int64_t t_68871 = (t_68870).len;
-bool t_68872 = (t_68869 != t_68871);
-if (t_68872)
+int64_t t_68866 = (t_68864).val;
+t_68864 = (sh_result_44){0};
+int64_t v_243073 = t_68866;
+sh_result_drop_44(&(t_68864));
+yv_str t_68867 = v_242877;
+int64_t t_68868 = v_243073;
+int64_t t_68869 = sh_fn_920(t_68867, t_68868);
+int64_t v_243095 = t_68869;
+int64_t t_68870 = v_243095;
+yv_str t_68871 = v_242877;
+int64_t t_68872 = (t_68871).len;
+bool t_68873 = (t_68870 != t_68872);
+if (t_68873)
 {
-int64_t t_68873 = v_243088;
-yv_str t_68874 = (yv_str){"trailing", 8};
-sh_type_102 t_68875 = sh_fn_912(t_68873, t_68874);
-sh_result_46 t_68876 = (sh_result_46){ .ok = false, .err = t_68875 };
-t_68875 = (sh_type_102){0};
-sh_result_46 return_68877 = t_68876;
-t_68876 = (sh_result_46){0};
-sh_result_drop_46(&(t_68876));
-sh_drop_102(&(t_68875));
-return return_68877;
-sh_result_drop_46(&(t_68876));
-sh_drop_102(&(t_68875));
+int64_t t_68874 = v_243095;
+yv_str t_68875 = (yv_str){"trailing", 8};
+sh_type_102 t_68876 = sh_fn_912(t_68874, t_68875);
+sh_result_46 t_68877 = (sh_result_46){ .ok = false, .err = t_68876 };
+t_68876 = (sh_type_102){0};
+sh_result_46 return_68878 = t_68877;
+t_68877 = (sh_result_46){0};
+sh_result_drop_46(&(t_68877));
+sh_drop_102(&(t_68876));
+return return_68878;
+sh_result_drop_46(&(t_68877));
+sh_drop_102(&(t_68876));
 }
-int64_t t_68878 = v_242927;
-int64_t t_68879 = v_243066;
-sh_type_103 t_68880 = (sh_type_103){.f_0 = t_68878, .f_1 = t_68879};
-sh_result_46 t_68881 = (sh_result_46){ .ok = true, .val = t_68880 };
-sh_result_46 return_68882 = t_68881;
-t_68881 = (sh_result_46){0};
-sh_result_drop_46(&(t_68881));
-return return_68882;
-sh_result_drop_46(&(t_68881));
+int64_t t_68879 = v_242934;
+int64_t t_68880 = v_243073;
+sh_type_103 t_68881 = (sh_type_103){.f_0 = t_68879, .f_1 = t_68880};
+sh_result_46 t_68882 = (sh_result_46){ .ok = true, .val = t_68881 };
+sh_result_46 return_68883 = t_68882;
+t_68882 = (sh_result_46){0};
+sh_result_drop_46(&(t_68882));
+return return_68883;
+sh_result_drop_46(&(t_68882));
 }
 }
-static sh_result_46 sh_fn_927(yv_str v_243136, int64_t v_243140)
+static sh_result_46 sh_fn_927(yv_str v_243143, int64_t v_243147)
 {
 {
-yv_vec t_68883 = yv_vec_with_cap((int64_t)sizeof(yv_string), 0, 23251, 31);
-yv_vec v_243150 = t_68883;
-t_68883 = (yv_vec){0};
-sh_vec_drop_element_1(&(t_68883));
-yv_vec t_68884 = yv_vec_with_cap((int64_t)sizeof(sh_type_103), 0, 23252, 35);
-yv_vec v_243161 = t_68884;
+yv_vec t_68884 = yv_vec_with_cap((int64_t)sizeof(yv_string), 0, 23252, 31);
+yv_vec v_243157 = t_68884;
 t_68884 = (yv_vec){0};
-yv_vec_free(&(t_68884));
-yv_str t_68885 = v_243136;
-int64_t t_68886 = v_243140;
-bool t_68887 = false;
+sh_vec_drop_element_1(&(t_68884));
+yv_vec t_68885 = yv_vec_with_cap((int64_t)sizeof(sh_type_103), 0, 23253, 35);
+yv_vec v_243168 = t_68885;
+t_68885 = (yv_vec){0};
+yv_vec_free(&(t_68885));
+yv_str t_68886 = v_243143;
+int64_t t_68887 = v_243147;
 bool t_68888 = false;
-sh_result_46 t_68889 = sh_fn_926(t_68885, t_68886, t_68887, t_68888, v_243150, &(v_243161));
-if (!(t_68889).ok) {
-sh_result_46 return_68890 = (sh_result_46){ .ok = false, .err = (t_68889).err };
-t_68889 = (sh_result_46){0};
-sh_result_drop_46(&(t_68889));
-yv_vec_free(&(v_243161));
-sh_vec_drop_element_1(&(v_243150));
-return return_68890;
+bool t_68889 = false;
+sh_result_46 t_68890 = sh_fn_926(t_68886, t_68887, t_68888, t_68889, v_243157, &(v_243168));
+if (!(t_68890).ok) {
+sh_result_46 return_68891 = (sh_result_46){ .ok = false, .err = (t_68890).err };
+t_68890 = (sh_result_46){0};
+sh_result_drop_46(&(t_68890));
+yv_vec_free(&(v_243168));
+sh_vec_drop_element_1(&(v_243157));
+return return_68891;
 }
-sh_type_103 t_68891 = (t_68889).val;
-t_68889 = (sh_result_46){0};
-sh_result_46 t_68892 = (sh_result_46){ .ok = true, .val = t_68891 };
-sh_result_46 return_68893 = t_68892;
-t_68892 = (sh_result_46){0};
-sh_result_drop_46(&(t_68892));
-sh_result_drop_46(&(t_68889));
-yv_vec_free(&(v_243161));
-sh_vec_drop_element_1(&(v_243150));
-return return_68893;
-sh_result_drop_46(&(t_68892));
-sh_result_drop_46(&(t_68889));
-yv_vec_free(&(v_243161));
-sh_vec_drop_element_1(&(v_243150));
+sh_type_103 t_68892 = (t_68890).val;
+t_68890 = (sh_result_46){0};
+sh_result_46 t_68893 = (sh_result_46){ .ok = true, .val = t_68892 };
+sh_result_46 return_68894 = t_68893;
+t_68893 = (sh_result_46){0};
+sh_result_drop_46(&(t_68893));
+sh_result_drop_46(&(t_68890));
+yv_vec_free(&(v_243168));
+sh_vec_drop_element_1(&(v_243157));
+return return_68894;
+sh_result_drop_46(&(t_68893));
+sh_result_drop_46(&(t_68890));
+yv_vec_free(&(v_243168));
+sh_vec_drop_element_1(&(v_243157));
 }
 }
-static sh_result_47 sh_fn_928(yv_str v_243195, yv_vec v_243199, int64_t v_243205)
+static sh_result_47 sh_fn_928(yv_str v_243202, yv_vec v_243206, int64_t v_243212)
 {
 {
-yv_vec t_68894 = yv_vec_with_cap((int64_t)sizeof(sh_type_103), 0, 23260, 35);
-yv_vec v_243218 = t_68894;
-t_68894 = (yv_vec){0};
-yv_vec_free(&(t_68894));
-yv_str t_68895 = v_243195;
-yv_vec t_68896 = v_243199;
-int64_t t_68897 = v_243205;
-sh_result_48 t_68898 = sh_fn_930(t_68895, t_68896, t_68897, &(v_243218));
-if (!(t_68898).ok) {
-sh_result_47 return_68899 = (sh_result_47){ .ok = false, .err = (t_68898).err };
-t_68898 = (sh_result_48){0};
-sh_result_drop_48(&(t_68898));
-yv_vec_free(&(v_243218));
-return return_68899;
+yv_vec t_68895 = yv_vec_with_cap((int64_t)sizeof(sh_type_103), 0, 23261, 35);
+yv_vec v_243225 = t_68895;
+t_68895 = (yv_vec){0};
+yv_vec_free(&(t_68895));
+yv_str t_68896 = v_243202;
+yv_vec t_68897 = v_243206;
+int64_t t_68898 = v_243212;
+sh_result_48 t_68899 = sh_fn_930(t_68896, t_68897, t_68898, &(v_243225));
+if (!(t_68899).ok) {
+sh_result_47 return_68900 = (sh_result_47){ .ok = false, .err = (t_68899).err };
+t_68899 = (sh_result_48){0};
+sh_result_drop_48(&(t_68899));
+yv_vec_free(&(v_243225));
+return return_68900;
 }
-t_68898 = (sh_result_48){0};
-sh_result_drop_48(&(t_68898));
-yv_vec t_68900 = v_243218;
-v_243218 = (yv_vec){0};
-sh_result_47 t_68901 = (sh_result_47){ .ok = true, .val = t_68900 };
-t_68900 = (yv_vec){0};
-sh_result_47 return_68902 = t_68901;
-t_68901 = (sh_result_47){0};
-sh_result_drop_47(&(t_68901));
-yv_vec_free(&(t_68900));
-yv_vec_free(&(v_243218));
-return return_68902;
-sh_result_drop_47(&(t_68901));
-yv_vec_free(&(t_68900));
-yv_vec_free(&(v_243218));
+t_68899 = (sh_result_48){0};
+sh_result_drop_48(&(t_68899));
+yv_vec t_68901 = v_243225;
+v_243225 = (yv_vec){0};
+sh_result_47 t_68902 = (sh_result_47){ .ok = true, .val = t_68901 };
+t_68901 = (yv_vec){0};
+sh_result_47 return_68903 = t_68902;
+t_68902 = (sh_result_47){0};
+sh_result_drop_47(&(t_68902));
+yv_vec_free(&(t_68901));
+yv_vec_free(&(v_243225));
+return return_68903;
+sh_result_drop_47(&(t_68902));
+yv_vec_free(&(t_68901));
+yv_vec_free(&(v_243225));
 }
 }
-static sh_result_47 sh_fn_929(yv_str v_243250, yv_vec v_243254, int64_t v_243260)
+static sh_result_47 sh_fn_929(yv_str v_243257, yv_vec v_243261, int64_t v_243267)
 {
 {
-yv_vec t_68903 = yv_vec_with_cap((int64_t)sizeof(sh_type_103), 0, 23270, 35);
-yv_vec v_243273 = t_68903;
-t_68903 = (yv_vec){0};
-yv_vec_free(&(t_68903));
-yv_str t_68904 = v_243250;
-int64_t t_68905 = v_243260;
-bool t_68906 = true;
+yv_vec t_68904 = yv_vec_with_cap((int64_t)sizeof(sh_type_103), 0, 23271, 35);
+yv_vec v_243280 = t_68904;
+t_68904 = (yv_vec){0};
+yv_vec_free(&(t_68904));
+yv_str t_68905 = v_243257;
+int64_t t_68906 = v_243267;
 bool t_68907 = true;
-yv_vec t_68908 = v_243254;
-sh_result_46 t_68909 = sh_fn_926(t_68904, t_68905, t_68906, t_68907, t_68908, &(v_243273));
-if (!(t_68909).ok) {
-sh_result_47 return_68910 = (sh_result_47){ .ok = false, .err = (t_68909).err };
-t_68909 = (sh_result_46){0};
-sh_result_drop_46(&(t_68909));
-yv_vec_free(&(v_243273));
-return return_68910;
+bool t_68908 = true;
+yv_vec t_68909 = v_243261;
+sh_result_46 t_68910 = sh_fn_926(t_68905, t_68906, t_68907, t_68908, t_68909, &(v_243280));
+if (!(t_68910).ok) {
+sh_result_47 return_68911 = (sh_result_47){ .ok = false, .err = (t_68910).err };
+t_68910 = (sh_result_46){0};
+sh_result_drop_46(&(t_68910));
+yv_vec_free(&(v_243280));
+return return_68911;
 }
-sh_type_103 t_68911 = (t_68909).val;
-t_68909 = (sh_result_46){0};
-sh_type_103 v_243284 = t_68911;
-sh_result_drop_46(&(t_68909));
-yv_vec t_68912 = v_243273;
-v_243273 = (yv_vec){0};
-sh_result_47 t_68913 = (sh_result_47){ .ok = true, .val = t_68912 };
-t_68912 = (yv_vec){0};
-sh_result_47 return_68914 = t_68913;
-t_68913 = (sh_result_47){0};
-sh_result_drop_47(&(t_68913));
-yv_vec_free(&(t_68912));
-yv_vec_free(&(v_243273));
-return return_68914;
-sh_result_drop_47(&(t_68913));
-yv_vec_free(&(t_68912));
-yv_vec_free(&(v_243273));
+sh_type_103 t_68912 = (t_68910).val;
+t_68910 = (sh_result_46){0};
+sh_type_103 v_243291 = t_68912;
+sh_result_drop_46(&(t_68910));
+yv_vec t_68913 = v_243280;
+v_243280 = (yv_vec){0};
+sh_result_47 t_68914 = (sh_result_47){ .ok = true, .val = t_68913 };
+t_68913 = (yv_vec){0};
+sh_result_47 return_68915 = t_68914;
+t_68914 = (sh_result_47){0};
+sh_result_drop_47(&(t_68914));
+yv_vec_free(&(t_68913));
+yv_vec_free(&(v_243280));
+return return_68915;
+sh_result_drop_47(&(t_68914));
+yv_vec_free(&(t_68913));
+yv_vec_free(&(v_243280));
 }
 }
-static sh_result_48 sh_fn_930(yv_str v_243312, yv_vec v_243316, int64_t v_243322, yv_vec *v_243326)
+static sh_result_48 sh_fn_930(yv_str v_243319, yv_vec v_243323, int64_t v_243329, yv_vec *v_243333)
 {
 {
-yv_str t_68915 = v_243312;
-int64_t t_68916 = v_243322;
-bool t_68917 = true;
-bool t_68918 = false;
-yv_vec t_68919 = v_243316;
-sh_result_46 t_68920 = sh_fn_926(t_68915, t_68916, t_68917, t_68918, t_68919, &((*v_243326)));
-sh_type_103 t_68921 = (sh_type_103){0};
-if ((t_68920).ok) {
-t_68921 = (t_68920).val;
-t_68920 = (sh_result_46){0};
+yv_str t_68916 = v_243319;
+int64_t t_68917 = v_243329;
+bool t_68918 = true;
+bool t_68919 = false;
+yv_vec t_68920 = v_243323;
+sh_result_46 t_68921 = sh_fn_926(t_68916, t_68917, t_68918, t_68919, t_68920, &((*v_243333)));
+sh_type_103 t_68922 = (sh_type_103){0};
+if ((t_68921).ok) {
+t_68922 = (t_68921).val;
+t_68921 = (sh_result_46){0};
 } else {
-sh_type_102 v_243359 = (t_68920).err;
-t_68920 = (sh_result_46){0};
+sh_type_102 v_243366 = (t_68921).err;
+t_68921 = (sh_result_46){0};
 {
 for (;;) {
-int64_t t_68922 = ((*v_243326)).len;
-int64_t t_68923 = INT64_C(0);
-bool t_68924 = (t_68922 > t_68923);
-if (!t_68924) break;
+int64_t t_68923 = ((*v_243333)).len;
+int64_t t_68924 = INT64_C(0);
+bool t_68925 = (t_68923 > t_68924);
+if (!t_68925) break;
 {
-sh_optional_54 t_68925 = (sh_optional_54){0};
-if (((*v_243326)).len > 0) {
-((*v_243326)).len--;
-t_68925.val = ((sh_type_103 *)((*v_243326)).ptr)[((*v_243326)).len];
-t_68925.has = true;
+sh_optional_54 t_68926 = (sh_optional_54){0};
+if (((*v_243333)).len > 0) {
+((*v_243333)).len--;
+t_68926.val = ((sh_type_103 *)((*v_243333)).ptr)[((*v_243333)).len];
+t_68926.has = true;
 }
 }
 }
-sh_type_102 t_68926 = v_243359;
-v_243359 = (sh_type_102){0};
-sh_result_48 t_68927 = (sh_result_48){ .ok = false, .err = t_68926 };
-t_68926 = (sh_type_102){0};
-sh_result_48 return_68928 = t_68927;
-t_68927 = (sh_result_48){0};
-sh_result_drop_48(&(t_68927));
-sh_drop_102(&(t_68926));
-sh_result_drop_46(&(t_68920));
-sh_drop_102(&(v_243359));
-return return_68928;
-sh_result_drop_48(&(t_68927));
-sh_drop_102(&(t_68926));
+sh_type_102 t_68927 = v_243366;
+v_243366 = (sh_type_102){0};
+sh_result_48 t_68928 = (sh_result_48){ .ok = false, .err = t_68927 };
+t_68927 = (sh_type_102){0};
+sh_result_48 return_68929 = t_68928;
+t_68928 = (sh_result_48){0};
+sh_result_drop_48(&(t_68928));
+sh_drop_102(&(t_68927));
+sh_result_drop_46(&(t_68921));
+sh_drop_102(&(v_243366));
+return return_68929;
+sh_result_drop_48(&(t_68928));
+sh_drop_102(&(t_68927));
 }
-sh_drop_102(&(v_243359));
+sh_drop_102(&(v_243366));
 }
-sh_type_103 v_243341 = t_68921;
-sh_result_drop_46(&(t_68920));
+sh_type_103 v_243348 = t_68922;
+sh_result_drop_46(&(t_68921));
 }
 return (sh_result_48){ .ok = true };
 }
-static bool sh_fn_931(yv_vec v_243409, int64_t v_243416, yv_str v_243420)
+static bool sh_fn_931(yv_vec v_243416, int64_t v_243423, yv_str v_243427)
 {
 {
-int64_t t_68929 = v_243416;
-int64_t t_68930 = INT64_C(0);
-bool t_68931 = (t_68929 >= t_68930);
-bool t_68932 = t_68931;
-if (t_68932) {
-int64_t t_68933 = v_243416;
-int64_t t_68934 = (v_243409).len;
-bool t_68935 = (t_68933 < t_68934);
-t_68932 = t_68935;
+int64_t t_68930 = v_243423;
+int64_t t_68931 = INT64_C(0);
+bool t_68932 = (t_68930 >= t_68931);
+bool t_68933 = t_68932;
+if (t_68933) {
+int64_t t_68934 = v_243423;
+int64_t t_68935 = (v_243416).len;
+bool t_68936 = (t_68934 < t_68935);
+t_68933 = t_68936;
 }
-bool t_68936 = t_68932;
-if (t_68936) {
-int64_t t_68937 = v_243416;
-sh_ref_19 t_68938 = (const sh_type_10 *)yv_vec_at(&(v_243409), (int64_t)sizeof(sh_type_10), t_68937, 23293, 38);
-sh_type_9 t_68939 = ((*(t_68938))).f_0;
-sh_type_9 t_68940 = 4;
-bool t_68941 = (t_68939 == t_68940);
-t_68936 = t_68941;
+bool t_68937 = t_68933;
+if (t_68937) {
+int64_t t_68938 = v_243423;
+sh_ref_19 t_68939 = (const sh_type_10 *)yv_vec_at(&(v_243416), (int64_t)sizeof(sh_type_10), t_68938, 23294, 38);
+sh_type_9 t_68940 = ((*(t_68939))).f_0;
+sh_type_9 t_68941 = 4;
+bool t_68942 = (t_68940 == t_68941);
+t_68937 = t_68942;
 }
-bool t_68942 = t_68936;
-if (t_68942) {
-int64_t t_68943 = v_243416;
-sh_ref_19 t_68944 = (const sh_type_10 *)yv_vec_at(&(v_243409), (int64_t)sizeof(sh_type_10), t_68943, 23293, 63);
-yv_str t_68945 = v_243420;
-bool t_68946 = (yv_str_cmp(yv_string_view(&(((*(t_68944))).f_1)), t_68945) == 0);
-t_68942 = t_68946;
+bool t_68943 = t_68937;
+if (t_68943) {
+int64_t t_68944 = v_243423;
+sh_ref_19 t_68945 = (const sh_type_10 *)yv_vec_at(&(v_243416), (int64_t)sizeof(sh_type_10), t_68944, 23294, 63);
+yv_str t_68946 = v_243427;
+bool t_68947 = (yv_str_cmp(yv_string_view(&(((*(t_68945))).f_1)), t_68946) == 0);
+t_68943 = t_68947;
 }
-bool return_68947 = t_68942;
-return return_68947;
+bool return_68948 = t_68943;
+return return_68948;
 }
 }
-static int64_t sh_fn_932(yv_vec v_243464, int64_t v_243471, yv_str v_243475, yv_str v_243479)
+static int64_t sh_fn_932(yv_vec v_243471, int64_t v_243478, yv_str v_243482, yv_str v_243486)
 {
 {
-int64_t t_68948 = INT64_C(0);
-int64_t v_243487 = t_68948;
 int64_t t_68949 = INT64_C(0);
-int64_t v_243492 = t_68949;
+int64_t v_243494 = t_68949;
+int64_t t_68950 = INT64_C(0);
+int64_t v_243499 = t_68950;
 {
-int64_t t_68950 = v_243471;
-int64_t t_68951 = (v_243464).len;
-for (int64_t v_243497 = t_68950; v_243497 < t_68951; v_243497++) {
+int64_t t_68951 = v_243478;
+int64_t t_68952 = (v_243471).len;
+for (int64_t v_243504 = t_68951; v_243504 < t_68952; v_243504++) {
 {
-int64_t t_68952 = v_243497;
-sh_ref_19 t_68953 = (const sh_type_10 *)yv_vec_at(&(v_243464), (int64_t)sizeof(sh_type_10), t_68952, 23302, 12);
-sh_type_9 t_68954 = ((*(t_68953))).f_0;
-sh_type_9 t_68955 = 6;
-bool t_68956 = (t_68954 == t_68955);
-if (t_68956)
+int64_t t_68953 = v_243504;
+sh_ref_19 t_68954 = (const sh_type_10 *)yv_vec_at(&(v_243471), (int64_t)sizeof(sh_type_10), t_68953, 23303, 12);
+sh_type_9 t_68955 = ((*(t_68954))).f_0;
+sh_type_9 t_68956 = 6;
+bool t_68957 = (t_68955 == t_68956);
+if (t_68957)
 {
 break;
 }
-int64_t t_68957 = v_243497;
-sh_ref_19 t_68958 = (const sh_type_10 *)yv_vec_at(&(v_243464), (int64_t)sizeof(sh_type_10), t_68957, 23303, 12);
-sh_type_9 t_68959 = ((*(t_68958))).f_0;
-sh_type_9 t_68960 = 8;
-bool t_68961 = (t_68959 == t_68960);
-if (t_68961)
+int64_t t_68958 = v_243504;
+sh_ref_19 t_68959 = (const sh_type_10 *)yv_vec_at(&(v_243471), (int64_t)sizeof(sh_type_10), t_68958, 23304, 12);
+sh_type_9 t_68960 = ((*(t_68959))).f_0;
+sh_type_9 t_68961 = 8;
+bool t_68962 = (t_68960 == t_68961);
+if (t_68962)
 {
-int64_t t_68962 = INT64_C(1);
-v_243492 = yv_add_i64(v_243492, t_68962, 23303, 49);
+int64_t t_68963 = INT64_C(1);
+v_243499 = yv_add_i64(v_243499, t_68963, 23304, 49);
 }
-int64_t t_68963 = v_243492;
-int64_t t_68964 = INT64_C(0);
-bool t_68965 = (t_68963 == t_68964);
-if (t_68965)
+int64_t t_68964 = v_243499;
+int64_t t_68965 = INT64_C(0);
+bool t_68966 = (t_68964 == t_68965);
+if (t_68966)
 {
-int64_t t_68966 = v_243497;
-yv_str t_68967 = v_243475;
-bool t_68968 = sh_fn_931(v_243464, t_68966, t_68967);
-if (t_68968)
+int64_t t_68967 = v_243504;
+yv_str t_68968 = v_243482;
+bool t_68969 = sh_fn_931(v_243471, t_68967, t_68968);
+if (t_68969)
 {
-int64_t t_68969 = INT64_C(1);
-v_243487 = yv_add_i64(v_243487, t_68969, 23305, 44);
+int64_t t_68970 = INT64_C(1);
+v_243494 = yv_add_i64(v_243494, t_68970, 23306, 44);
 }
-int64_t t_68970 = v_243497;
-yv_str t_68971 = v_243479;
-bool t_68972 = sh_fn_931(v_243464, t_68970, t_68971);
-if (t_68972)
+int64_t t_68971 = v_243504;
+yv_str t_68972 = v_243486;
+bool t_68973 = sh_fn_931(v_243471, t_68971, t_68972);
+if (t_68973)
 {
-int64_t t_68973 = INT64_C(1);
-v_243487 = yv_sub_i64(v_243487, t_68973, 23307, 23);
-int64_t t_68974 = v_243487;
-int64_t t_68975 = INT64_C(0);
-bool t_68976 = (t_68974 == t_68975);
-if (t_68976)
+int64_t t_68974 = INT64_C(1);
+v_243494 = yv_sub_i64(v_243494, t_68974, 23308, 23);
+int64_t t_68975 = v_243494;
+int64_t t_68976 = INT64_C(0);
+bool t_68977 = (t_68975 == t_68976);
+if (t_68977)
 {
-int64_t t_68977 = v_243497;
-int64_t return_68978 = t_68977;
-return return_68978;
+int64_t t_68978 = v_243504;
+int64_t return_68979 = t_68978;
+return return_68979;
 }
 }
 }
-int64_t t_68979 = v_243497;
-sh_ref_19 t_68980 = (const sh_type_10 *)yv_vec_at(&(v_243464), (int64_t)sizeof(sh_type_10), t_68979, 23311, 12);
-sh_type_9 t_68981 = ((*(t_68980))).f_0;
-sh_type_9 t_68982 = 9;
-bool t_68983 = (t_68981 == t_68982);
-if (t_68983)
+int64_t t_68980 = v_243504;
+sh_ref_19 t_68981 = (const sh_type_10 *)yv_vec_at(&(v_243471), (int64_t)sizeof(sh_type_10), t_68980, 23312, 12);
+sh_type_9 t_68982 = ((*(t_68981))).f_0;
+sh_type_9 t_68983 = 9;
+bool t_68984 = (t_68982 == t_68983);
+if (t_68984)
 {
-int64_t t_68984 = INT64_C(1);
-v_243492 = yv_sub_i64(v_243492, t_68984, 23311, 47);
-}
-}
-}
-}
 int64_t t_68985 = INT64_C(1);
-int64_t t_68986 = yv_neg_i64(t_68985, 23313, 12);
-int64_t return_68987 = t_68986;
-return return_68987;
+v_243499 = yv_sub_i64(v_243499, t_68985, 23312, 47);
 }
 }
-static int64_t sh_fn_933(sh_type_33 v_243611, int64_t v_243615)
+}
+}
+int64_t t_68986 = INT64_C(1);
+int64_t t_68987 = yv_neg_i64(t_68986, 23314, 12);
+int64_t return_68988 = t_68987;
+return return_68988;
+}
+}
+static int64_t sh_fn_933(sh_type_33 v_243618, int64_t v_243622)
 {
 {
-int64_t t_68988 = v_243615;
-int64_t v_243623 = t_68988;
-int64_t t_68989 = v_243615;
-sh_type_22 t_68990 = *(sh_type_22 *)yv_vec_at(&((v_243611).f_0), (int64_t)sizeof(sh_type_22), t_68989, 23318, 17);
-int64_t t_68991 = (t_68990).f_2;
-int64_t v_243628 = t_68991;
+int64_t t_68989 = v_243622;
+int64_t v_243630 = t_68989;
+int64_t t_68990 = v_243622;
+sh_type_22 t_68991 = *(sh_type_22 *)yv_vec_at(&((v_243618).f_0), (int64_t)sizeof(sh_type_22), t_68990, 23319, 17);
+int64_t t_68992 = (t_68991).f_2;
+int64_t v_243635 = t_68992;
 for (;;) {
-int64_t t_68992 = v_243623;
-int64_t t_68993 = INT64_C(0);
-bool t_68994 = (t_68992 >= t_68993);
-if (!t_68994) break;
+int64_t t_68993 = v_243630;
+int64_t t_68994 = INT64_C(0);
+bool t_68995 = (t_68993 >= t_68994);
+if (!t_68995) break;
 {
-int64_t t_68995 = v_243623;
-sh_type_22 t_68996 = *(sh_type_22 *)yv_vec_at(&((v_243611).f_0), (int64_t)sizeof(sh_type_22), t_68995, 23320, 20);
-sh_type_22 v_243645 = t_68996;
-sh_type_22 t_68997 = v_243645;
-int64_t t_68998 = (t_68997).f_2;
-int64_t t_68999 = v_243628;
-bool t_69000 = (t_68998 < t_68999);
-if (t_69000)
+int64_t t_68996 = v_243630;
+sh_type_22 t_68997 = *(sh_type_22 *)yv_vec_at(&((v_243618).f_0), (int64_t)sizeof(sh_type_22), t_68996, 23321, 20);
+sh_type_22 v_243652 = t_68997;
+sh_type_22 t_68998 = v_243652;
+int64_t t_68999 = (t_68998).f_2;
+int64_t t_69000 = v_243635;
+bool t_69001 = (t_68999 < t_69000);
+if (t_69001)
 {
-sh_type_22 t_69001 = v_243645;
-int64_t t_69002 = (t_69001).f_2;
-v_243628 = t_69002;
+sh_type_22 t_69002 = v_243652;
+int64_t t_69003 = (t_69002).f_2;
+v_243635 = t_69003;
 }
-sh_type_22 t_69003 = v_243645;
-int64_t t_69004 = (t_69003).f_6;
-v_243623 = t_69004;
-}
-}
-int64_t t_69005 = v_243628;
-int64_t return_69006 = t_69005;
-return return_69006;
+sh_type_22 t_69004 = v_243652;
+int64_t t_69005 = (t_69004).f_6;
+v_243630 = t_69005;
 }
 }
-static int64_t sh_fn_934(yv_vec v_243684, int64_t v_243691)
+int64_t t_69006 = v_243635;
+int64_t return_69007 = t_69006;
+return return_69007;
+}
+}
+static int64_t sh_fn_934(yv_vec v_243691, int64_t v_243698)
 {
 {
-int64_t t_69007 = v_243691;
-int64_t t_69008 = INT64_C(1);
-int64_t t_69009 = yv_sub_i64(t_69007, t_69008, 23328, 16);
-int64_t v_243699 = t_69009;
+int64_t t_69008 = v_243698;
+int64_t t_69009 = INT64_C(1);
+int64_t t_69010 = yv_sub_i64(t_69008, t_69009, 23329, 16);
+int64_t v_243706 = t_69010;
 for (;;) {
-int64_t t_69010 = v_243699;
-int64_t t_69011 = INT64_C(0);
-bool t_69012 = (t_69010 >= t_69011);
-bool t_69013 = t_69012;
-if (t_69013) {
-int64_t t_69014 = v_243699;
-sh_ref_19 t_69015 = (const sh_type_10 *)yv_vec_at(&(v_243684), (int64_t)sizeof(sh_type_10), t_69014, 23329, 22);
-sh_type_9 t_69016 = ((*(t_69015))).f_0;
-sh_type_9 t_69017 = 5;
-bool t_69018 = (t_69016 == t_69017);
-t_69013 = t_69018;
+int64_t t_69011 = v_243706;
+int64_t t_69012 = INT64_C(0);
+bool t_69013 = (t_69011 >= t_69012);
+bool t_69014 = t_69013;
+if (t_69014) {
+int64_t t_69015 = v_243706;
+sh_ref_19 t_69016 = (const sh_type_10 *)yv_vec_at(&(v_243691), (int64_t)sizeof(sh_type_10), t_69015, 23330, 22);
+sh_type_9 t_69017 = ((*(t_69016))).f_0;
+sh_type_9 t_69018 = 5;
+bool t_69019 = (t_69017 == t_69018);
+t_69014 = t_69019;
 }
-if (!t_69013) break;
+if (!t_69014) break;
 {
-int64_t t_69019 = INT64_C(1);
-v_243699 = yv_sub_i64(v_243699, t_69019, 23329, 51);
+int64_t t_69020 = INT64_C(1);
+v_243706 = yv_sub_i64(v_243706, t_69020, 23330, 51);
 }
 }
-int64_t t_69020 = v_243699;
-int64_t return_69021 = t_69020;
-return return_69021;
+int64_t t_69021 = v_243706;
+int64_t return_69022 = t_69021;
+return return_69022;
 }
 }
-static sh_type_105 sh_fn_935(sh_type_33 v_243751, yv_vec v_243755, sh_type_22 v_243762, int64_t v_243766)
+static sh_type_105 sh_fn_935(sh_type_33 v_243758, yv_vec v_243762, sh_type_22 v_243769, int64_t v_243773)
 {
 {
-sh_type_22 t_69022 = v_243762;
-int64_t t_69023 = (t_69022).f_9;
-int64_t t_69024 = v_243766;
-int64_t t_69025 = yv_add_i64(t_69023, t_69024, 23336, 53);
-int64_t t_69026 = *(int64_t *)yv_vec_at(&((v_243751).f_4), (int64_t)sizeof(int64_t), t_69025, 23336, 31);
-int64_t t_69027 = sh_fn_933(v_243751, t_69026);
-int64_t v_243774 = t_69027;
-int64_t t_69028 = INT64_C(1);
-int64_t t_69029 = yv_neg_i64(t_69028, 23337, 16);
-int64_t v_243793 = t_69029;
-int64_t t_69030 = v_243766;
-int64_t t_69031 = INT64_C(1);
-int64_t t_69032 = yv_add_i64(t_69030, t_69031, 23338, 14);
-sh_type_22 t_69033 = v_243762;
-int64_t t_69034 = (t_69033).f_10;
-bool t_69035 = (t_69032 < t_69034);
-if (t_69035)
+sh_type_22 t_69023 = v_243769;
+int64_t t_69024 = (t_69023).f_9;
+int64_t t_69025 = v_243773;
+int64_t t_69026 = yv_add_i64(t_69024, t_69025, 23337, 53);
+int64_t t_69027 = *(int64_t *)yv_vec_at(&((v_243758).f_4), (int64_t)sizeof(int64_t), t_69026, 23337, 31);
+int64_t t_69028 = sh_fn_933(v_243758, t_69027);
+int64_t v_243781 = t_69028;
+int64_t t_69029 = INT64_C(1);
+int64_t t_69030 = yv_neg_i64(t_69029, 23338, 16);
+int64_t v_243800 = t_69030;
+int64_t t_69031 = v_243773;
+int64_t t_69032 = INT64_C(1);
+int64_t t_69033 = yv_add_i64(t_69031, t_69032, 23339, 14);
+sh_type_22 t_69034 = v_243769;
+int64_t t_69035 = (t_69034).f_10;
+bool t_69036 = (t_69033 < t_69035);
+if (t_69036)
 {
-sh_type_22 t_69036 = v_243762;
-int64_t t_69037 = (t_69036).f_9;
-int64_t t_69038 = v_243766;
-int64_t t_69039 = yv_add_i64(t_69037, t_69038, 23339, 56);
-int64_t t_69040 = INT64_C(1);
-int64_t t_69041 = yv_add_i64(t_69039, t_69040, 23339, 64);
-int64_t t_69042 = *(int64_t *)yv_vec_at(&((v_243751).f_4), (int64_t)sizeof(int64_t), t_69041, 23339, 34);
-int64_t t_69043 = sh_fn_933(v_243751, t_69042);
-int64_t v_243808 = t_69043;
-sh_type_22 t_69044 = v_243762;
-int64_t t_69045 = (t_69044).f_12;
-int64_t t_69046 = INT64_C(0);
-bool t_69047 = (t_69045 > t_69046);
-bool t_69048 = t_69047;
-if (t_69048) {
-sh_type_22 t_69049 = v_243762;
-int64_t t_69050 = (t_69049).f_11;
-int64_t t_69051 = v_243766;
-int64_t t_69052 = yv_add_i64(t_69050, t_69051, 23340, 57);
-int64_t t_69053 = INT64_C(1);
-int64_t t_69054 = yv_add_i64(t_69052, t_69053, 23340, 65);
-int64_t t_69055 = *(int64_t *)yv_vec_at(&((v_243751).f_4), (int64_t)sizeof(int64_t), t_69054, 23340, 34);
-int64_t t_69056 = INT64_C(0);
-bool t_69057 = (t_69055 >= t_69056);
-t_69048 = t_69057;
+sh_type_22 t_69037 = v_243769;
+int64_t t_69038 = (t_69037).f_9;
+int64_t t_69039 = v_243773;
+int64_t t_69040 = yv_add_i64(t_69038, t_69039, 23340, 56);
+int64_t t_69041 = INT64_C(1);
+int64_t t_69042 = yv_add_i64(t_69040, t_69041, 23340, 64);
+int64_t t_69043 = *(int64_t *)yv_vec_at(&((v_243758).f_4), (int64_t)sizeof(int64_t), t_69042, 23340, 34);
+int64_t t_69044 = sh_fn_933(v_243758, t_69043);
+int64_t v_243815 = t_69044;
+sh_type_22 t_69045 = v_243769;
+int64_t t_69046 = (t_69045).f_12;
+int64_t t_69047 = INT64_C(0);
+bool t_69048 = (t_69046 > t_69047);
+bool t_69049 = t_69048;
+if (t_69049) {
+sh_type_22 t_69050 = v_243769;
+int64_t t_69051 = (t_69050).f_11;
+int64_t t_69052 = v_243773;
+int64_t t_69053 = yv_add_i64(t_69051, t_69052, 23341, 57);
+int64_t t_69054 = INT64_C(1);
+int64_t t_69055 = yv_add_i64(t_69053, t_69054, 23341, 65);
+int64_t t_69056 = *(int64_t *)yv_vec_at(&((v_243758).f_4), (int64_t)sizeof(int64_t), t_69055, 23341, 34);
+int64_t t_69057 = INT64_C(0);
+bool t_69058 = (t_69056 >= t_69057);
+t_69049 = t_69058;
 }
-if (t_69048)
+if (t_69049)
 {
-sh_type_22 t_69058 = v_243762;
-int64_t t_69059 = (t_69058).f_11;
-int64_t t_69060 = v_243766;
-int64_t t_69061 = yv_add_i64(t_69059, t_69060, 23341, 54);
-int64_t t_69062 = INT64_C(1);
-int64_t t_69063 = yv_add_i64(t_69061, t_69062, 23341, 62);
-int64_t t_69064 = *(int64_t *)yv_vec_at(&((v_243751).f_4), (int64_t)sizeof(int64_t), t_69063, 23341, 31);
-int64_t t_69065 = sh_fn_934(v_243755, t_69064);
-v_243793 = t_69065;
+sh_type_22 t_69059 = v_243769;
+int64_t t_69060 = (t_69059).f_11;
+int64_t t_69061 = v_243773;
+int64_t t_69062 = yv_add_i64(t_69060, t_69061, 23342, 54);
+int64_t t_69063 = INT64_C(1);
+int64_t t_69064 = yv_add_i64(t_69062, t_69063, 23342, 62);
+int64_t t_69065 = *(int64_t *)yv_vec_at(&((v_243758).f_4), (int64_t)sizeof(int64_t), t_69064, 23342, 31);
+int64_t t_69066 = sh_fn_934(v_243762, t_69065);
+v_243800 = t_69066;
 }
 else
 {
-int64_t t_69066 = v_243808;
-int64_t t_69067 = sh_fn_934(v_243755, t_69066);
-v_243793 = t_69067;
+int64_t t_69067 = v_243815;
+int64_t t_69068 = sh_fn_934(v_243762, t_69067);
+v_243800 = t_69068;
 }
-int64_t t_69068 = v_243793;
-yv_str t_69069 = (yv_str){",", 1};
-bool t_69070 = sh_fn_931(v_243755, t_69068, t_69069);
-bool t_69071 = (!t_69070);
-if (t_69071)
+int64_t t_69069 = v_243800;
+yv_str t_69070 = (yv_str){",", 1};
+bool t_69071 = sh_fn_931(v_243762, t_69069, t_69070);
+bool t_69072 = (!t_69071);
+if (t_69072)
 {
-int64_t t_69072 = INT64_C(1);
-int64_t t_69073 = yv_neg_i64(t_69072, 23333, 28);
-int64_t t_69074 = INT64_C(1);
-int64_t t_69075 = yv_neg_i64(t_69074, 23333, 43);
-sh_type_105 t_69076 = (sh_type_105){.f_0 = t_69073, .f_1 = t_69075};
-sh_type_105 return_69077 = t_69076;
-return return_69077;
+int64_t t_69073 = INT64_C(1);
+int64_t t_69074 = yv_neg_i64(t_69073, 23334, 28);
+int64_t t_69075 = INT64_C(1);
+int64_t t_69076 = yv_neg_i64(t_69075, 23334, 43);
+sh_type_105 t_69077 = (sh_type_105){.f_0 = t_69074, .f_1 = t_69076};
+sh_type_105 return_69078 = t_69077;
+return return_69078;
 }
 }
 else
 {
-sh_type_22 t_69078 = v_243762;
-int64_t t_69079 = (t_69078).f_2;
-int64_t t_69080 = INT64_C(1);
-int64_t t_69081 = yv_add_i64(t_69079, t_69080, 23346, 35);
-yv_str t_69082 = (yv_str){"(", 1};
-bool t_69083 = sh_fn_931(v_243755, t_69081, t_69082);
-bool t_69084 = (!t_69083);
-if (t_69084)
+sh_type_22 t_69079 = v_243769;
+int64_t t_69080 = (t_69079).f_2;
+int64_t t_69081 = INT64_C(1);
+int64_t t_69082 = yv_add_i64(t_69080, t_69081, 23347, 35);
+yv_str t_69083 = (yv_str){"(", 1};
+bool t_69084 = sh_fn_931(v_243762, t_69082, t_69083);
+bool t_69085 = (!t_69084);
+if (t_69085)
 {
-int64_t t_69085 = INT64_C(1);
-int64_t t_69086 = yv_neg_i64(t_69085, 23333, 28);
-int64_t t_69087 = INT64_C(1);
-int64_t t_69088 = yv_neg_i64(t_69087, 23333, 43);
-sh_type_105 t_69089 = (sh_type_105){.f_0 = t_69086, .f_1 = t_69088};
-sh_type_105 return_69090 = t_69089;
-return return_69090;
+int64_t t_69086 = INT64_C(1);
+int64_t t_69087 = yv_neg_i64(t_69086, 23334, 28);
+int64_t t_69088 = INT64_C(1);
+int64_t t_69089 = yv_neg_i64(t_69088, 23334, 43);
+sh_type_105 t_69090 = (sh_type_105){.f_0 = t_69087, .f_1 = t_69089};
+sh_type_105 return_69091 = t_69090;
+return return_69091;
 }
-sh_type_22 t_69091 = v_243762;
-int64_t t_69092 = (t_69091).f_2;
-int64_t t_69093 = INT64_C(1);
-int64_t t_69094 = yv_add_i64(t_69092, t_69093, 23347, 39);
-yv_str t_69095 = (yv_str){"(", 1};
-yv_str t_69096 = (yv_str){")", 1};
-int64_t t_69097 = sh_fn_932(v_243755, t_69094, t_69095, t_69096);
-v_243793 = t_69097;
-int64_t t_69098 = v_243793;
-int64_t t_69099 = INT64_C(0);
-bool t_69100 = (t_69098 < t_69099);
-if (t_69100)
+sh_type_22 t_69092 = v_243769;
+int64_t t_69093 = (t_69092).f_2;
+int64_t t_69094 = INT64_C(1);
+int64_t t_69095 = yv_add_i64(t_69093, t_69094, 23348, 39);
+yv_str t_69096 = (yv_str){"(", 1};
+yv_str t_69097 = (yv_str){")", 1};
+int64_t t_69098 = sh_fn_932(v_243762, t_69095, t_69096, t_69097);
+v_243800 = t_69098;
+int64_t t_69099 = v_243800;
+int64_t t_69100 = INT64_C(0);
+bool t_69101 = (t_69099 < t_69100);
+if (t_69101)
 {
-int64_t t_69101 = INT64_C(1);
-int64_t t_69102 = yv_neg_i64(t_69101, 23333, 28);
-int64_t t_69103 = INT64_C(1);
-int64_t t_69104 = yv_neg_i64(t_69103, 23333, 43);
-sh_type_105 t_69105 = (sh_type_105){.f_0 = t_69102, .f_1 = t_69104};
-sh_type_105 return_69106 = t_69105;
-return return_69106;
+int64_t t_69102 = INT64_C(1);
+int64_t t_69103 = yv_neg_i64(t_69102, 23334, 28);
+int64_t t_69104 = INT64_C(1);
+int64_t t_69105 = yv_neg_i64(t_69104, 23334, 43);
+sh_type_105 t_69106 = (sh_type_105){.f_0 = t_69103, .f_1 = t_69105};
+sh_type_105 return_69107 = t_69106;
+return return_69107;
 }
 }
-int64_t t_69107 = v_243793;
-int64_t t_69108 = sh_fn_934(v_243755, t_69107);
-int64_t v_243955 = t_69108;
-int64_t t_69109 = v_243955;
-yv_str t_69110 = (yv_str){",", 1};
-bool t_69111 = sh_fn_931(v_243755, t_69109, t_69110);
-if (t_69111)
+int64_t t_69108 = v_243800;
+int64_t t_69109 = sh_fn_934(v_243762, t_69108);
+int64_t v_243962 = t_69109;
+int64_t t_69110 = v_243962;
+yv_str t_69111 = (yv_str){",", 1};
+bool t_69112 = sh_fn_931(v_243762, t_69110, t_69111);
+if (t_69112)
 {
-int64_t t_69112 = v_243955;
-int64_t t_69113 = sh_fn_934(v_243755, t_69112);
-v_243955 = t_69113;
+int64_t t_69113 = v_243962;
+int64_t t_69114 = sh_fn_934(v_243762, t_69113);
+v_243962 = t_69114;
 }
-int64_t t_69114 = v_243955;
-int64_t t_69115 = v_243774;
-bool t_69116 = (t_69114 < t_69115);
-if (t_69116)
+int64_t t_69115 = v_243962;
+int64_t t_69116 = v_243781;
+bool t_69117 = (t_69115 < t_69116);
+if (t_69117)
 {
-int64_t t_69117 = INT64_C(1);
-int64_t t_69118 = yv_neg_i64(t_69117, 23333, 28);
-int64_t t_69119 = INT64_C(1);
-int64_t t_69120 = yv_neg_i64(t_69119, 23333, 43);
-sh_type_105 t_69121 = (sh_type_105){.f_0 = t_69118, .f_1 = t_69120};
-sh_type_105 return_69122 = t_69121;
-return return_69122;
+int64_t t_69118 = INT64_C(1);
+int64_t t_69119 = yv_neg_i64(t_69118, 23334, 28);
+int64_t t_69120 = INT64_C(1);
+int64_t t_69121 = yv_neg_i64(t_69120, 23334, 43);
+sh_type_105 t_69122 = (sh_type_105){.f_0 = t_69119, .f_1 = t_69121};
+sh_type_105 return_69123 = t_69122;
+return return_69123;
 }
-int64_t t_69123 = v_243774;
-sh_ref_19 t_69124 = (const sh_type_10 *)yv_vec_at(&(v_243755), (int64_t)sizeof(sh_type_10), t_69123, 23353, 24);
-int64_t t_69125 = ((*(t_69124))).f_2;
-int64_t t_69126 = v_243955;
-sh_ref_19 t_69127 = (const sh_type_10 *)yv_vec_at(&(v_243755), (int64_t)sizeof(sh_type_10), t_69126, 23353, 46);
-int64_t t_69128 = ((*(t_69127))).f_3;
-sh_type_105 t_69129 = (sh_type_105){.f_0 = t_69125, .f_1 = t_69128};
-sh_type_105 return_69130 = t_69129;
-return return_69130;
+int64_t t_69124 = v_243781;
+sh_ref_19 t_69125 = (const sh_type_10 *)yv_vec_at(&(v_243762), (int64_t)sizeof(sh_type_10), t_69124, 23354, 24);
+int64_t t_69126 = ((*(t_69125))).f_2;
+int64_t t_69127 = v_243962;
+sh_ref_19 t_69128 = (const sh_type_10 *)yv_vec_at(&(v_243762), (int64_t)sizeof(sh_type_10), t_69127, 23354, 46);
+int64_t t_69129 = ((*(t_69128))).f_3;
+sh_type_105 t_69130 = (sh_type_105){.f_0 = t_69126, .f_1 = t_69129};
+sh_type_105 return_69131 = t_69130;
+return return_69131;
 }
 }
-static int64_t sh_fn_936(yv_vec v_244022, sh_type_30 v_244029)
+static int64_t sh_fn_936(yv_vec v_244029, sh_type_30 v_244036)
 {
 {
-sh_type_30 t_69131 = v_244029;
-int64_t t_69132 = (t_69131).f_0;
-int64_t t_69133 = INT64_C(1);
-int64_t t_69134 = yv_add_i64(t_69132, t_69133, 23357, 21);
-int64_t v_244037 = t_69134;
+sh_type_30 t_69132 = v_244036;
+int64_t t_69133 = (t_69132).f_0;
+int64_t t_69134 = INT64_C(1);
+int64_t t_69135 = yv_add_i64(t_69133, t_69134, 23358, 21);
+int64_t v_244044 = t_69135;
 for (;;) {
-int64_t t_69135 = v_244037;
-int64_t t_69136 = (v_244022).len;
-bool t_69137 = (t_69135 < t_69136);
-bool t_69138 = t_69137;
-if (t_69138) {
-int64_t t_69139 = v_244037;
-sh_ref_19 t_69140 = (const sh_type_10 *)yv_vec_at(&(v_244022), (int64_t)sizeof(sh_type_10), t_69139, 23358, 28);
-sh_type_9 t_69141 = ((*(t_69140))).f_0;
-sh_type_9 t_69142 = 6;
-bool t_69143 = (t_69141 != t_69142);
-t_69138 = t_69143;
+int64_t t_69136 = v_244044;
+int64_t t_69137 = (v_244029).len;
+bool t_69138 = (t_69136 < t_69137);
+bool t_69139 = t_69138;
+if (t_69139) {
+int64_t t_69140 = v_244044;
+sh_ref_19 t_69141 = (const sh_type_10 *)yv_vec_at(&(v_244029), (int64_t)sizeof(sh_type_10), t_69140, 23359, 28);
+sh_type_9 t_69142 = ((*(t_69141))).f_0;
+sh_type_9 t_69143 = 6;
+bool t_69144 = (t_69142 != t_69143);
+t_69139 = t_69144;
 }
-if (!t_69138) break;
+if (!t_69139) break;
 {
-int64_t t_69144 = v_244037;
-yv_str t_69145 = (yv_str){"{", 1};
-bool t_69146 = sh_fn_931(v_244022, t_69144, t_69145);
-if (t_69146)
+int64_t t_69145 = v_244044;
+yv_str t_69146 = (yv_str){"{", 1};
+bool t_69147 = sh_fn_931(v_244029, t_69145, t_69146);
+if (t_69147)
 {
-int64_t t_69147 = v_244037;
-int64_t return_69148 = t_69147;
-return return_69148;
-}
-int64_t t_69149 = INT64_C(1);
-v_244037 = yv_add_i64(v_244037, t_69149, 23360, 12);
-}
+int64_t t_69148 = v_244044;
+int64_t return_69149 = t_69148;
+return return_69149;
 }
 int64_t t_69150 = INT64_C(1);
-int64_t t_69151 = yv_neg_i64(t_69150, 23362, 12);
-int64_t return_69152 = t_69151;
-return return_69152;
+v_244044 = yv_add_i64(v_244044, t_69150, 23361, 12);
 }
 }
-static int64_t sh_fn_937(sh_type_33 v_244093, yv_vec v_244097, int64_t v_244104)
-{
-{
-int64_t t_69153 = INT64_C(1);
-int64_t t_69154 = yv_neg_i64(t_69153, 23366, 18);
-int64_t v_244112 = t_69154;
-{
-int64_t t_69156 = INT64_C(0);
-int64_t t_69155 = ((v_244093).f_2).len;
-for (int64_t v_244118 = t_69156; v_244118 < t_69155; v_244118++) {
-{
-int64_t t_69157 = v_244118;
-sh_type_30 t_69158 = *(sh_type_30 *)yv_vec_at(&((v_244093).f_2), (int64_t)sizeof(sh_type_30), t_69157, 23368, 17);
-sh_type_30 v_244131 = t_69158;
-sh_type_30 t_69159 = v_244131;
-bool t_69160 = (t_69159).f_15;
-bool t_69161 = t_69160;
-if (!t_69161) {
-sh_type_30 t_69162 = v_244131;
-int64_t t_69163 = (t_69162).f_0;
-int64_t t_69164 = v_244104;
-bool t_69165 = (t_69163 >= t_69164);
-t_69161 = t_69165;
+int64_t t_69151 = INT64_C(1);
+int64_t t_69152 = yv_neg_i64(t_69151, 23363, 12);
+int64_t return_69153 = t_69152;
+return return_69153;
 }
-if (t_69161)
+}
+static int64_t sh_fn_937(sh_type_33 v_244100, yv_vec v_244104, int64_t v_244111)
+{
+{
+int64_t t_69154 = INT64_C(1);
+int64_t t_69155 = yv_neg_i64(t_69154, 23367, 18);
+int64_t v_244119 = t_69155;
+{
+int64_t t_69157 = INT64_C(0);
+int64_t t_69156 = ((v_244100).f_2).len;
+for (int64_t v_244125 = t_69157; v_244125 < t_69156; v_244125++) {
+{
+int64_t t_69158 = v_244125;
+sh_type_30 t_69159 = *(sh_type_30 *)yv_vec_at(&((v_244100).f_2), (int64_t)sizeof(sh_type_30), t_69158, 23369, 17);
+sh_type_30 v_244138 = t_69159;
+sh_type_30 t_69160 = v_244138;
+bool t_69161 = (t_69160).f_15;
+bool t_69162 = t_69161;
+if (!t_69162) {
+sh_type_30 t_69163 = v_244138;
+int64_t t_69164 = (t_69163).f_0;
+int64_t t_69165 = v_244111;
+bool t_69166 = (t_69164 >= t_69165);
+t_69162 = t_69166;
+}
+if (t_69162)
 {
 continue;
 }
-int64_t t_69166 = v_244112;
-int64_t t_69167 = INT64_C(0);
-bool t_69168 = (t_69166 < t_69167);
-bool t_69169 = t_69168;
-if (!t_69169) {
-sh_type_30 t_69170 = v_244131;
-int64_t t_69171 = (t_69170).f_0;
-int64_t t_69172 = v_244112;
-sh_type_30 t_69173 = *(sh_type_30 *)yv_vec_at(&((v_244093).f_2), (int64_t)sizeof(sh_type_30), t_69172, 23370, 35);
-int64_t t_69174 = (t_69173).f_0;
-bool t_69175 = (t_69171 > t_69174);
-t_69169 = t_69175;
+int64_t t_69167 = v_244119;
+int64_t t_69168 = INT64_C(0);
+bool t_69169 = (t_69167 < t_69168);
+bool t_69170 = t_69169;
+if (!t_69170) {
+sh_type_30 t_69171 = v_244138;
+int64_t t_69172 = (t_69171).f_0;
+int64_t t_69173 = v_244119;
+sh_type_30 t_69174 = *(sh_type_30 *)yv_vec_at(&((v_244100).f_2), (int64_t)sizeof(sh_type_30), t_69173, 23371, 35);
+int64_t t_69175 = (t_69174).f_0;
+bool t_69176 = (t_69172 > t_69175);
+t_69170 = t_69176;
 }
-if (t_69169)
+if (t_69170)
 {
-int64_t t_69176 = v_244118;
-v_244112 = t_69176;
+int64_t t_69177 = v_244125;
+v_244119 = t_69177;
 }
 }
 }
 }
-int64_t t_69177 = v_244112;
-int64_t t_69178 = INT64_C(0);
-bool t_69179 = (t_69177 < t_69178);
-if (t_69179)
+int64_t t_69178 = v_244119;
+int64_t t_69179 = INT64_C(0);
+bool t_69180 = (t_69178 < t_69179);
+if (t_69180)
 {
-int64_t t_69180 = INT64_C(1);
-int64_t t_69181 = yv_neg_i64(t_69180, 23372, 28);
-int64_t return_69182 = t_69181;
-return return_69182;
+int64_t t_69181 = INT64_C(1);
+int64_t t_69182 = yv_neg_i64(t_69181, 23373, 28);
+int64_t return_69183 = t_69182;
+return return_69183;
 }
-int64_t t_69183 = v_244112;
-sh_type_30 t_69184 = *(sh_type_30 *)yv_vec_at(&((v_244093).f_2), (int64_t)sizeof(sh_type_30), t_69183, 23373, 29);
-int64_t t_69185 = sh_fn_936(v_244097, t_69184);
-int64_t v_244190 = t_69185;
-int64_t t_69186 = v_244190;
-int64_t t_69187 = INT64_C(0);
-bool t_69188 = (t_69186 < t_69187);
-bool t_69189 = t_69188;
-if (!t_69189) {
-int64_t t_69190 = v_244104;
-int64_t t_69191 = v_244190;
-bool t_69192 = (t_69190 <= t_69191);
-t_69189 = t_69192;
+int64_t t_69184 = v_244119;
+sh_type_30 t_69185 = *(sh_type_30 *)yv_vec_at(&((v_244100).f_2), (int64_t)sizeof(sh_type_30), t_69184, 23374, 29);
+int64_t t_69186 = sh_fn_936(v_244104, t_69185);
+int64_t v_244197 = t_69186;
+int64_t t_69187 = v_244197;
+int64_t t_69188 = INT64_C(0);
+bool t_69189 = (t_69187 < t_69188);
+bool t_69190 = t_69189;
+if (!t_69190) {
+int64_t t_69191 = v_244111;
+int64_t t_69192 = v_244197;
+bool t_69193 = (t_69191 <= t_69192);
+t_69190 = t_69193;
 }
-bool t_69193 = t_69189;
-if (!t_69193) {
-int64_t t_69194 = v_244104;
-int64_t t_69195 = v_244190;
-yv_str t_69196 = (yv_str){"{", 1};
-yv_str t_69197 = (yv_str){"}", 1};
-int64_t t_69198 = sh_fn_932(v_244097, t_69195, t_69196, t_69197);
-bool t_69199 = (t_69194 >= t_69198);
-t_69193 = t_69199;
+bool t_69194 = t_69190;
+if (!t_69194) {
+int64_t t_69195 = v_244111;
+int64_t t_69196 = v_244197;
+yv_str t_69197 = (yv_str){"{", 1};
+yv_str t_69198 = (yv_str){"}", 1};
+int64_t t_69199 = sh_fn_932(v_244104, t_69196, t_69197, t_69198);
+bool t_69200 = (t_69195 >= t_69199);
+t_69194 = t_69200;
 }
-if (t_69193)
+if (t_69194)
 {
-int64_t t_69200 = INT64_C(1);
-int64_t t_69201 = yv_neg_i64(t_69200, 23374, 83);
-int64_t return_69202 = t_69201;
-return return_69202;
+int64_t t_69201 = INT64_C(1);
+int64_t t_69202 = yv_neg_i64(t_69201, 23375, 83);
+int64_t return_69203 = t_69202;
+return return_69203;
 }
-int64_t t_69203 = v_244112;
-int64_t return_69204 = t_69203;
-return return_69204;
+int64_t t_69204 = v_244119;
+int64_t return_69205 = t_69204;
+return return_69205;
 }
 }
-static sh_type_95 sh_fn_938(yv_str v_244239, int64_t v_244243, yv_str v_244247, yv_str v_244251, yv_str v_244255, yv_vec v_244259, yv_vec v_244266)
+static sh_type_95 sh_fn_938(yv_str v_244246, int64_t v_244250, yv_str v_244254, yv_str v_244258, yv_str v_244262, yv_vec v_244266, yv_vec v_244273)
 {
 {
-yv_str t_69205 = v_244239;
-yv_string t_69206 = yv_string_from(t_69205, 23379, 38);
-int64_t t_69207 = v_244243;
-yv_str t_69208 = v_244247;
-yv_string t_69209 = yv_string_from(t_69208, 23379, 72);
-yv_str t_69210 = v_244251;
-yv_string t_69211 = yv_string_from(t_69210, 23379, 97);
-bool t_69212 = false;
-yv_str t_69213 = v_244255;
-yv_string t_69214 = yv_string_from(t_69213, 23380, 42);
-yv_vec t_69215 = sh_vec_clone_element_1(&(v_244259), 23380, 80);
-yv_vec t_69216 = v_244266;
-v_244266 = (yv_vec){0};
-sh_type_95 t_69217 = (sh_type_95){.f_0 = t_69206, .f_1 = t_69207, .f_2 = t_69209, .f_3 = t_69211, .f_4 = t_69212, .f_5 = t_69214, .f_6 = t_69215, .f_7 = t_69216};
-t_69206 = (yv_string){0};
-t_69209 = (yv_string){0};
-t_69211 = (yv_string){0};
-t_69214 = (yv_string){0};
-t_69215 = (yv_vec){0};
+yv_str t_69206 = v_244246;
+yv_string t_69207 = yv_string_from(t_69206, 23380, 38);
+int64_t t_69208 = v_244250;
+yv_str t_69209 = v_244254;
+yv_string t_69210 = yv_string_from(t_69209, 23380, 72);
+yv_str t_69211 = v_244258;
+yv_string t_69212 = yv_string_from(t_69211, 23380, 97);
+bool t_69213 = false;
+yv_str t_69214 = v_244262;
+yv_string t_69215 = yv_string_from(t_69214, 23381, 42);
+yv_vec t_69216 = sh_vec_clone_element_1(&(v_244266), 23381, 80);
+yv_vec t_69217 = v_244273;
+v_244273 = (yv_vec){0};
+sh_type_95 t_69218 = (sh_type_95){.f_0 = t_69207, .f_1 = t_69208, .f_2 = t_69210, .f_3 = t_69212, .f_4 = t_69213, .f_5 = t_69215, .f_6 = t_69216, .f_7 = t_69217};
+t_69207 = (yv_string){0};
+t_69210 = (yv_string){0};
+t_69212 = (yv_string){0};
+t_69215 = (yv_string){0};
 t_69216 = (yv_vec){0};
-sh_type_95 return_69218 = t_69217;
-t_69217 = (sh_type_95){0};
-sh_drop_95(&(t_69217));
-sh_vec_drop_element_36(&(t_69216));
-sh_vec_drop_element_1(&(t_69215));
-yv_string_drop(&(t_69214));
-yv_string_drop(&(t_69211));
-yv_string_drop(&(t_69209));
-yv_string_drop(&(t_69206));
-sh_vec_drop_element_36(&(v_244266));
-return return_69218;
-sh_drop_95(&(t_69217));
-sh_vec_drop_element_36(&(t_69216));
-sh_vec_drop_element_1(&(t_69215));
-yv_string_drop(&(t_69214));
-yv_string_drop(&(t_69211));
-yv_string_drop(&(t_69209));
-yv_string_drop(&(t_69206));
+t_69217 = (yv_vec){0};
+sh_type_95 return_69219 = t_69218;
+t_69218 = (sh_type_95){0};
+sh_drop_95(&(t_69218));
+sh_vec_drop_element_36(&(t_69217));
+sh_vec_drop_element_1(&(t_69216));
+yv_string_drop(&(t_69215));
+yv_string_drop(&(t_69212));
+yv_string_drop(&(t_69210));
+yv_string_drop(&(t_69207));
+sh_vec_drop_element_36(&(v_244273));
+return return_69219;
+sh_drop_95(&(t_69218));
+sh_vec_drop_element_36(&(t_69217));
+sh_vec_drop_element_1(&(t_69216));
+yv_string_drop(&(t_69215));
+yv_string_drop(&(t_69212));
+yv_string_drop(&(t_69210));
+yv_string_drop(&(t_69207));
 }
 }
-static void sh_fn_939(yv_str v_244338, sh_type_33 v_244342, yv_vec v_244346, int64_t v_244353, yv_vec *v_244357)
+static void sh_fn_939(yv_str v_244345, sh_type_33 v_244349, yv_vec v_244353, int64_t v_244360, yv_vec *v_244364)
 {
 {
 {
-for (int64_t iter_69219 = 0; iter_69219 < ((v_244342).f_1).len; iter_69219++) {
-sh_type_28 v_244367 = ((sh_type_28 *)((v_244342).f_1).ptr)[iter_69219];
+for (int64_t iter_69220 = 0; iter_69220 < ((v_244349).f_1).len; iter_69220++) {
+sh_type_28 v_244374 = ((sh_type_28 *)((v_244349).f_1).ptr)[iter_69220];
 {
-sh_type_28 t_69220 = v_244367;
-sh_type_27 t_69221 = (t_69220).f_1;
-sh_type_27 t_69222 = 2;
-bool t_69223 = (t_69221 != t_69222);
-if (t_69223)
+sh_type_28 t_69221 = v_244374;
+sh_type_27 t_69222 = (t_69221).f_1;
+sh_type_27 t_69223 = 2;
+bool t_69224 = (t_69222 != t_69223);
+if (t_69224)
 {
 continue;
 }
-sh_type_28 t_69224 = v_244367;
-int64_t t_69225 = (t_69224).f_7;
-sh_type_22 t_69226 = *(sh_type_22 *)yv_vec_at(&((v_244342).f_0), (int64_t)sizeof(sh_type_22), t_69225, 23386, 20);
-sh_type_22 v_244385 = t_69226;
-sh_type_22 t_69227 = v_244385;
-sh_type_21 t_69228 = (t_69227).f_1;
-sh_type_21 t_69229 = 10;
-bool t_69230 = (t_69228 != t_69229);
-if (t_69230)
+sh_type_28 t_69225 = v_244374;
+int64_t t_69226 = (t_69225).f_7;
+sh_type_22 t_69227 = *(sh_type_22 *)yv_vec_at(&((v_244349).f_0), (int64_t)sizeof(sh_type_22), t_69226, 23387, 20);
+sh_type_22 v_244392 = t_69227;
+sh_type_22 t_69228 = v_244392;
+sh_type_21 t_69229 = (t_69228).f_1;
+sh_type_21 t_69230 = 10;
+bool t_69231 = (t_69229 != t_69230);
+if (t_69231)
 {
 continue;
 }
 {
-int64_t t_69233 = INT64_C(0);
-sh_type_22 t_69231 = v_244385;
-int64_t t_69232 = (t_69231).f_10;
-for (int64_t v_244408 = t_69233; v_244408 < t_69232; v_244408++) {
+int64_t t_69234 = INT64_C(0);
+sh_type_22 t_69232 = v_244392;
+int64_t t_69233 = (t_69232).f_10;
+for (int64_t v_244415 = t_69234; v_244415 < t_69233; v_244415++) {
 {
-sh_type_22 t_69234 = v_244385;
-int64_t t_69235 = (t_69234).f_12;
-int64_t t_69236 = INT64_C(0);
-bool t_69237 = (t_69235 > t_69236);
-bool t_69238 = t_69237;
-if (t_69238) {
-sh_type_22 t_69239 = v_244385;
-int64_t t_69240 = (t_69239).f_11;
-int64_t t_69241 = v_244408;
-int64_t t_69242 = yv_add_i64(t_69240, t_69241, 23389, 61);
-int64_t t_69243 = *(int64_t *)yv_vec_at(&((v_244342).f_4), (int64_t)sizeof(int64_t), t_69242, 23389, 38);
-int64_t t_69244 = INT64_C(0);
-bool t_69245 = (t_69243 >= t_69244);
-t_69238 = t_69245;
+sh_type_22 t_69235 = v_244392;
+int64_t t_69236 = (t_69235).f_12;
+int64_t t_69237 = INT64_C(0);
+bool t_69238 = (t_69236 > t_69237);
+bool t_69239 = t_69238;
+if (t_69239) {
+sh_type_22 t_69240 = v_244392;
+int64_t t_69241 = (t_69240).f_11;
+int64_t t_69242 = v_244415;
+int64_t t_69243 = yv_add_i64(t_69241, t_69242, 23390, 61);
+int64_t t_69244 = *(int64_t *)yv_vec_at(&((v_244349).f_4), (int64_t)sizeof(int64_t), t_69243, 23390, 38);
+int64_t t_69245 = INT64_C(0);
+bool t_69246 = (t_69244 >= t_69245);
+t_69239 = t_69246;
 }
-if (t_69238)
-{
-continue;
-}
-sh_type_22 t_69246 = v_244385;
-int64_t t_69247 = v_244408;
-sh_type_105 t_69248 = sh_fn_935(v_244342, v_244346, t_69246, t_69247);
-sh_type_105 v_244440 = t_69248;
-sh_type_105 t_69249 = v_244440;
-int64_t t_69250 = (t_69249).f_0;
-int64_t t_69251 = INT64_C(0);
-bool t_69252 = (t_69250 < t_69251);
-bool t_69253 = t_69252;
-if (!t_69253) {
-int64_t t_69254 = v_244353;
-sh_type_105 t_69255 = v_244440;
-int64_t t_69256 = (t_69255).f_0;
-bool t_69257 = (t_69254 < t_69256);
-t_69253 = t_69257;
-}
-bool t_69258 = t_69253;
-if (!t_69258) {
-int64_t t_69259 = v_244353;
-sh_type_105 t_69260 = v_244440;
-int64_t t_69261 = (t_69260).f_1;
-bool t_69262 = (t_69259 >= t_69261);
-t_69258 = t_69262;
-}
-if (t_69258)
+if (t_69239)
 {
 continue;
 }
-sh_type_22 t_69263 = v_244385;
-int64_t t_69264 = (t_69263).f_2;
-int64_t t_69265 = sh_fn_937(v_244342, v_244346, t_69264);
-int64_t v_244476 = t_69265;
-int64_t t_69266 = v_244476;
-int64_t t_69267 = INT64_C(0);
-bool t_69268 = (t_69266 < t_69267);
-if (t_69268)
+sh_type_22 t_69247 = v_244392;
+int64_t t_69248 = v_244415;
+sh_type_105 t_69249 = sh_fn_935(v_244349, v_244353, t_69247, t_69248);
+sh_type_105 v_244447 = t_69249;
+sh_type_105 t_69250 = v_244447;
+int64_t t_69251 = (t_69250).f_0;
+int64_t t_69252 = INT64_C(0);
+bool t_69253 = (t_69251 < t_69252);
+bool t_69254 = t_69253;
+if (!t_69254) {
+int64_t t_69255 = v_244360;
+sh_type_105 t_69256 = v_244447;
+int64_t t_69257 = (t_69256).f_0;
+bool t_69258 = (t_69255 < t_69257);
+t_69254 = t_69258;
+}
+bool t_69259 = t_69254;
+if (!t_69259) {
+int64_t t_69260 = v_244360;
+sh_type_105 t_69261 = v_244447;
+int64_t t_69262 = (t_69261).f_1;
+bool t_69263 = (t_69260 >= t_69262);
+t_69259 = t_69263;
+}
+if (t_69259)
 {
 continue;
 }
-int64_t t_69269 = v_244476;
-sh_type_30 t_69270 = *(sh_type_30 *)yv_vec_at(&((v_244342).f_2), (int64_t)sizeof(sh_type_30), t_69269, 23396, 51);
-sh_type_99 t_69271 = sh_fn_893(v_244342, v_244346, t_69270);
-sh_type_99 v_244498 = t_69271;
-t_69271 = (sh_type_99){0};
-sh_drop_99(&(t_69271));
-yv_str t_69272 = (yv_str){"argument", 8};
-yv_string t_69273 = yv_string_from(t_69272, 23397, 35);
-yv_string v_244517 = t_69273;
-t_69273 = (yv_string){0};
-yv_string_drop(&(t_69273));
-int64_t t_69274 = INT64_C(2);
-int64_t v_244526 = t_69274;
+sh_type_22 t_69264 = v_244392;
+int64_t t_69265 = (t_69264).f_2;
+int64_t t_69266 = sh_fn_937(v_244349, v_244353, t_69265);
+int64_t v_244483 = t_69266;
+int64_t t_69267 = v_244483;
+int64_t t_69268 = INT64_C(0);
+bool t_69269 = (t_69267 < t_69268);
+if (t_69269)
+{
+continue;
+}
+int64_t t_69270 = v_244483;
+sh_type_30 t_69271 = *(sh_type_30 *)yv_vec_at(&((v_244349).f_2), (int64_t)sizeof(sh_type_30), t_69270, 23397, 51);
+sh_type_99 t_69272 = sh_fn_893(v_244349, v_244353, t_69271);
+sh_type_99 v_244505 = t_69272;
+t_69272 = (sh_type_99){0};
+sh_drop_99(&(t_69272));
+yv_str t_69273 = (yv_str){"argument", 8};
+yv_string t_69274 = yv_string_from(t_69273, 23398, 35);
+yv_string v_244524 = t_69274;
+t_69274 = (yv_string){0};
+yv_string_drop(&(t_69274));
+int64_t t_69275 = INT64_C(2);
+int64_t v_244533 = t_69275;
 for (;;) {
-bool t_69275 = (sh_map_find_bool(&((v_244498).f_2), yv_string_view(&(v_244517))) >= 0);
-if (!t_69275) break;
+bool t_69276 = (sh_map_find_bool(&((v_244505).f_2), yv_string_view(&(v_244524))) >= 0);
+if (!t_69276) break;
 {
-yv_str t_69276 = (yv_str){"argument", 8};
-int64_t t_69277 = v_244526;
-yv_string t_69278 = sh_fn_29(t_69277);
-yv_string t_69279 = sh_fn_31(t_69276, yv_string_view(&(t_69278)));
-yv_string_drop(&(v_244517));
-v_244517 = t_69279;
-t_69279 = (yv_string){0};
+yv_str t_69277 = (yv_str){"argument", 8};
+int64_t t_69278 = v_244533;
+yv_string t_69279 = sh_fn_29(t_69278);
+yv_string t_69280 = sh_fn_31(t_69277, yv_string_view(&(t_69279)));
+yv_string_drop(&(v_244524));
+v_244524 = t_69280;
+t_69280 = (yv_string){0};
+yv_string_drop(&(t_69280));
 yv_string_drop(&(t_69279));
-yv_string_drop(&(t_69278));
-int64_t t_69280 = INT64_C(1);
-v_244526 = yv_add_i64(v_244526, t_69280, 23401, 19);
+int64_t t_69281 = INT64_C(1);
+v_244533 = yv_add_i64(v_244533, t_69281, 23402, 19);
 }
 }
-sh_type_28 t_69281 = v_244367;
-int64_t t_69282 = (t_69281).f_7;
-int64_t t_69283 = sh_fn_933(v_244342, t_69282);
-sh_ref_19 t_69284 = (const sh_type_10 *)yv_vec_at(&(v_244346), (int64_t)sizeof(sh_type_10), t_69283, 23403, 23);
-int64_t t_69285 = ((*(t_69284))).f_2;
-int64_t v_244563 = t_69285;
-int64_t t_69286 = v_244563;
-int64_t v_244580 = t_69286;
+sh_type_28 t_69282 = v_244374;
+int64_t t_69283 = (t_69282).f_7;
+int64_t t_69284 = sh_fn_933(v_244349, t_69283);
+sh_ref_19 t_69285 = (const sh_type_10 *)yv_vec_at(&(v_244353), (int64_t)sizeof(sh_type_10), t_69284, 23404, 23);
+int64_t t_69286 = ((*(t_69285))).f_2;
+int64_t v_244570 = t_69286;
+int64_t t_69287 = v_244570;
+int64_t v_244587 = t_69287;
 for (;;) {
-int64_t t_69287 = v_244580;
-int64_t t_69288 = INT64_C(0);
-bool t_69289 = (t_69287 > t_69288);
-bool t_69290 = t_69289;
-if (t_69290) {
-yv_str t_69291 = v_244338;
-int64_t t_69292 = v_244580;
-int64_t t_69293 = INT64_C(1);
-int64_t t_69294 = yv_sub_i64(t_69292, t_69293, 23405, 43);
-uint8_t t_69295 = yv_str_at(t_69291, (int64_t)t_69294, 23405, 31);
-uint8_t t_69296 = UINT8_C(10);
-bool t_69297 = (t_69295 != t_69296);
-t_69290 = t_69297;
+int64_t t_69288 = v_244587;
+int64_t t_69289 = INT64_C(0);
+bool t_69290 = (t_69288 > t_69289);
+bool t_69291 = t_69290;
+if (t_69291) {
+yv_str t_69292 = v_244345;
+int64_t t_69293 = v_244587;
+int64_t t_69294 = INT64_C(1);
+int64_t t_69295 = yv_sub_i64(t_69293, t_69294, 23406, 43);
+uint8_t t_69296 = yv_str_at(t_69292, (int64_t)t_69295, 23406, 31);
+uint8_t t_69297 = UINT8_C(10);
+bool t_69298 = (t_69296 != t_69297);
+t_69291 = t_69298;
 }
-if (!t_69290) break;
+if (!t_69291) break;
 {
-int64_t t_69298 = INT64_C(1);
-v_244580 = yv_sub_i64(v_244580, t_69298, 23405, 63);
+int64_t t_69299 = INT64_C(1);
+v_244587 = yv_sub_i64(v_244587, t_69299, 23406, 63);
 }
 }
-int64_t t_69299 = v_244580;
-int64_t v_244604 = t_69299;
+int64_t t_69300 = v_244587;
+int64_t v_244611 = t_69300;
 for (;;) {
-int64_t t_69300 = v_244604;
-int64_t t_69301 = v_244563;
-bool t_69302 = (t_69300 < t_69301);
-bool t_69303 = t_69302;
-if (t_69303) {
-yv_str t_69304 = v_244338;
-int64_t t_69305 = v_244604;
-uint8_t t_69306 = yv_str_at(t_69304, (int64_t)t_69305, 23407, 36);
-uint8_t t_69307 = UINT8_C(32);
-bool t_69308 = (t_69306 == t_69307);
-bool t_69309 = t_69308;
-if (!t_69309) {
-yv_str t_69310 = v_244338;
-int64_t t_69311 = v_244604;
-uint8_t t_69312 = yv_str_at(t_69310, (int64_t)t_69311, 23407, 61);
-uint8_t t_69313 = UINT8_C(9);
-bool t_69314 = (t_69312 == t_69313);
-t_69309 = t_69314;
+int64_t t_69301 = v_244611;
+int64_t t_69302 = v_244570;
+bool t_69303 = (t_69301 < t_69302);
+bool t_69304 = t_69303;
+if (t_69304) {
+yv_str t_69305 = v_244345;
+int64_t t_69306 = v_244611;
+uint8_t t_69307 = yv_str_at(t_69305, (int64_t)t_69306, 23408, 36);
+uint8_t t_69308 = UINT8_C(32);
+bool t_69309 = (t_69307 == t_69308);
+bool t_69310 = t_69309;
+if (!t_69310) {
+yv_str t_69311 = v_244345;
+int64_t t_69312 = v_244611;
+uint8_t t_69313 = yv_str_at(t_69311, (int64_t)t_69312, 23408, 61);
+uint8_t t_69314 = UINT8_C(9);
+bool t_69315 = (t_69313 == t_69314);
+t_69310 = t_69315;
 }
-t_69303 = t_69309;
+t_69304 = t_69310;
 }
-if (!t_69303) break;
+if (!t_69304) break;
 {
-int64_t t_69315 = INT64_C(1);
-v_244604 = yv_add_i64(v_244604, t_69315, 23407, 94);
+int64_t t_69316 = INT64_C(1);
+v_244611 = yv_add_i64(v_244611, t_69316, 23408, 94);
 }
 }
-yv_str t_69316 = (yv_str){"let ", 4};
-yv_str t_69317 = (yv_str){" = ", 3};
-yv_str t_69318 = v_244338;
-sh_type_105 t_69319 = v_244440;
-int64_t t_69320 = (t_69319).f_0;
-sh_type_105 t_69321 = v_244440;
-int64_t t_69322 = (t_69321).f_1;
-yv_str t_69323 = yv_str_slice(t_69318, t_69320, t_69322, 23408, 63);
-yv_string t_69324 = sh_fn_33(t_69316, yv_string_view(&(v_244517)), t_69317, t_69323);
-yv_string v_244635 = t_69324;
-t_69324 = (yv_string){0};
-yv_string_drop(&(t_69324));
-yv_str t_69325 = v_244338;
-yv_str t_69326 = (yv_str){"\015\012", 2};
-bool t_69327 = (yv_str_find(t_69325, t_69326) >= 0);
-if (t_69327)
+yv_str t_69317 = (yv_str){"let ", 4};
+yv_str t_69318 = (yv_str){" = ", 3};
+yv_str t_69319 = v_244345;
+sh_type_105 t_69320 = v_244447;
+int64_t t_69321 = (t_69320).f_0;
+sh_type_105 t_69322 = v_244447;
+int64_t t_69323 = (t_69322).f_1;
+yv_str t_69324 = yv_str_slice(t_69319, t_69321, t_69323, 23409, 63);
+yv_string t_69325 = sh_fn_33(t_69317, yv_string_view(&(v_244524)), t_69318, t_69324);
+yv_string v_244642 = t_69325;
+t_69325 = (yv_string){0};
+yv_string_drop(&(t_69325));
+yv_str t_69326 = v_244345;
+yv_str t_69327 = (yv_str){"\015\012", 2};
+bool t_69328 = (yv_str_find(t_69326, t_69327) >= 0);
+if (t_69328)
 {
-yv_str t_69328 = (yv_str){"\015\012", 2};
-yv_string_push(&(v_244635), t_69328, 23409, 51);
+yv_str t_69329 = (yv_str){"\015\012", 2};
+yv_string_push(&(v_244642), t_69329, 23410, 51);
 }
 else
 {
-yv_str t_69329 = (yv_str){"\012", 1};
-yv_string_push(&(v_244635), t_69329, 23409, 82);
+yv_str t_69330 = (yv_str){"\012", 1};
+yv_string_push(&(v_244642), t_69330, 23410, 82);
 }
-yv_str t_69330 = v_244338;
-int64_t t_69331 = v_244580;
-int64_t t_69332 = v_244604;
-yv_str t_69333 = yv_str_slice(t_69330, t_69331, t_69332, 23410, 27);
-yv_string_push(&(v_244635), t_69333, 23410, 22);
-yv_vec t_69334 = yv_vec_with_cap((int64_t)sizeof(sh_type_94), 0, 23411, 42);
-yv_vec v_244697 = t_69334;
-t_69334 = (yv_vec){0};
-sh_vec_drop_element_36(&(t_69334));
-int64_t t_69335 = v_244563;
-int64_t t_69336 = v_244563;
-sh_type_94 t_69337 = sh_fn_876(t_69335, t_69336, yv_string_view(&(v_244635)));
-*(sh_type_94 *)yv_vec_push_slot(&(v_244697), (int64_t)sizeof(sh_type_94), 23412, 19) = t_69337;
-t_69337 = (sh_type_94){0};
-sh_drop_94(&(t_69337));
-sh_type_105 t_69338 = v_244440;
-int64_t t_69339 = (t_69338).f_0;
-sh_type_105 t_69340 = v_244440;
-int64_t t_69341 = (t_69340).f_1;
-sh_type_94 t_69342 = sh_fn_876(t_69339, t_69341, yv_string_view(&(v_244517)));
-*(sh_type_94 *)yv_vec_push_slot(&(v_244697), (int64_t)sizeof(sh_type_94), 23413, 19) = t_69342;
-t_69342 = (sh_type_94){0};
-sh_drop_94(&(t_69342));
-yv_str t_69343 = (yv_str){"E0403", 5};
-int64_t t_69344 = v_244353;
-yv_str t_69345 = (yv_str){"hoist-argument", 14};
-yv_str t_69346 = (yv_str){"Evaluate the argument before acquiring the mutable receiver", 59};
-yv_str t_69347 = (yv_str){"Moves this argument's evaluation before the receiver and any preceding arguments; their side effects, panic order and resource lifetimes can change.", 148};
-yv_vec t_69348 = yv_vec_with_cap((int64_t)sizeof(yv_string), 2, 23416, 17);
-yv_str t_69349 = (yv_str){"Choose only when evaluating this argument first matches the intended behavior.", 78};
-yv_string t_69350 = yv_string_from(t_69349, 23416, 99);
-*(yv_string *)yv_vec_push_slot(&t_69348, (int64_t)sizeof(yv_string), 23416, 17) = t_69350;
-t_69350 = (yv_string){0};
-yv_str t_69351 = (yv_str){"The call remains in its original statement block; the entire patched file must recheck.", 87};
-yv_string t_69352 = yv_string_from(t_69351, 23417, 108);
-*(yv_string *)yv_vec_push_slot(&t_69348, (int64_t)sizeof(yv_string), 23416, 17) = t_69352;
-t_69352 = (yv_string){0};
-yv_vec t_69353 = v_244697;
-v_244697 = (yv_vec){0};
-sh_type_95 t_69354 = sh_fn_938(t_69343, t_69344, t_69345, t_69346, t_69347, t_69348, t_69353);
-t_69353 = (yv_vec){0};
-*(sh_type_95 *)yv_vec_push_slot(&((*v_244357)), (int64_t)sizeof(sh_type_95), 23414, 17) = t_69354;
-t_69354 = (sh_type_95){0};
-sh_drop_95(&(t_69354));
-sh_vec_drop_element_36(&(t_69353));
-yv_string_drop(&(t_69352));
-yv_string_drop(&(t_69350));
-sh_vec_drop_element_1(&(t_69348));
-sh_vec_drop_element_36(&(v_244697));
-yv_string_drop(&(v_244635));
-yv_string_drop(&(v_244517));
-sh_drop_99(&(v_244498));
-}
-}
+yv_str t_69331 = v_244345;
+int64_t t_69332 = v_244587;
+int64_t t_69333 = v_244611;
+yv_str t_69334 = yv_str_slice(t_69331, t_69332, t_69333, 23411, 27);
+yv_string_push(&(v_244642), t_69334, 23411, 22);
+yv_vec t_69335 = yv_vec_with_cap((int64_t)sizeof(sh_type_94), 0, 23412, 42);
+yv_vec v_244704 = t_69335;
+t_69335 = (yv_vec){0};
+sh_vec_drop_element_36(&(t_69335));
+int64_t t_69336 = v_244570;
+int64_t t_69337 = v_244570;
+sh_type_94 t_69338 = sh_fn_876(t_69336, t_69337, yv_string_view(&(v_244642)));
+*(sh_type_94 *)yv_vec_push_slot(&(v_244704), (int64_t)sizeof(sh_type_94), 23413, 19) = t_69338;
+t_69338 = (sh_type_94){0};
+sh_drop_94(&(t_69338));
+sh_type_105 t_69339 = v_244447;
+int64_t t_69340 = (t_69339).f_0;
+sh_type_105 t_69341 = v_244447;
+int64_t t_69342 = (t_69341).f_1;
+sh_type_94 t_69343 = sh_fn_876(t_69340, t_69342, yv_string_view(&(v_244524)));
+*(sh_type_94 *)yv_vec_push_slot(&(v_244704), (int64_t)sizeof(sh_type_94), 23414, 19) = t_69343;
+t_69343 = (sh_type_94){0};
+sh_drop_94(&(t_69343));
+yv_str t_69344 = (yv_str){"E0403", 5};
+int64_t t_69345 = v_244360;
+yv_str t_69346 = (yv_str){"hoist-argument", 14};
+yv_str t_69347 = (yv_str){"Evaluate the argument before acquiring the mutable receiver", 59};
+yv_str t_69348 = (yv_str){"Moves this argument's evaluation before the receiver and any preceding arguments; their side effects, panic order and resource lifetimes can change.", 148};
+yv_vec t_69349 = yv_vec_with_cap((int64_t)sizeof(yv_string), 2, 23417, 17);
+yv_str t_69350 = (yv_str){"Choose only when evaluating this argument first matches the intended behavior.", 78};
+yv_string t_69351 = yv_string_from(t_69350, 23417, 99);
+*(yv_string *)yv_vec_push_slot(&t_69349, (int64_t)sizeof(yv_string), 23417, 17) = t_69351;
+t_69351 = (yv_string){0};
+yv_str t_69352 = (yv_str){"The call remains in its original statement block; the entire patched file must recheck.", 87};
+yv_string t_69353 = yv_string_from(t_69352, 23418, 108);
+*(yv_string *)yv_vec_push_slot(&t_69349, (int64_t)sizeof(yv_string), 23417, 17) = t_69353;
+t_69353 = (yv_string){0};
+yv_vec t_69354 = v_244704;
+v_244704 = (yv_vec){0};
+sh_type_95 t_69355 = sh_fn_938(t_69344, t_69345, t_69346, t_69347, t_69348, t_69349, t_69354);
+t_69354 = (yv_vec){0};
+*(sh_type_95 *)yv_vec_push_slot(&((*v_244364)), (int64_t)sizeof(sh_type_95), 23415, 17) = t_69355;
+t_69355 = (sh_type_95){0};
+sh_drop_95(&(t_69355));
+sh_vec_drop_element_36(&(t_69354));
+yv_string_drop(&(t_69353));
+yv_string_drop(&(t_69351));
+sh_vec_drop_element_1(&(t_69349));
+sh_vec_drop_element_36(&(v_244704));
+yv_string_drop(&(v_244642));
+yv_string_drop(&(v_244524));
+sh_drop_99(&(v_244505));
 }
 }
 }
 }
 }
 }
-static void sh_fn_940(int64_t v_244786, int64_t v_244790, yv_str v_244794, yv_vec *v_244798)
+}
+}
+static void sh_fn_940(int64_t v_244793, int64_t v_244797, yv_str v_244801, yv_vec *v_244805)
 {
 {
-yv_vec t_69355 = yv_vec_with_cap((int64_t)sizeof(sh_type_94), 0, 23423, 34);
-yv_vec v_244808 = t_69355;
-t_69355 = (yv_vec){0};
-sh_vec_drop_element_36(&(t_69355));
-int64_t t_69356 = v_244790;
-int64_t t_69357 = v_244790;
-yv_str t_69358 = (yv_str){" of ", 4};
-yv_str t_69359 = v_244794;
-yv_string t_69360 = sh_fn_31(t_69358, t_69359);
-sh_type_94 t_69361 = sh_fn_876(t_69356, t_69357, yv_string_view(&(t_69360)));
-*(sh_type_94 *)yv_vec_push_slot(&(v_244808), (int64_t)sizeof(sh_type_94), 23424, 11) = t_69361;
-t_69361 = (sh_type_94){0};
-sh_drop_94(&(t_69361));
-yv_string_drop(&(t_69360));
-yv_str t_69362 = (yv_str){"E0302", 5};
-int64_t t_69363 = v_244786;
-yv_str t_69364 = (yv_str){"add-of", 6};
-yv_str t_69365 = (yv_str){"Declare returned borrow source: ", 32};
-yv_str t_69366 = v_244794;
-yv_string t_69367 = sh_fn_31(t_69365, t_69366);
-yv_str t_69368 = (yv_str){"Makes the function's borrowing contract explicit; the caller must preserve every declared source for the returned view's lifetime.", 130};
-yv_vec t_69369 = yv_vec_with_cap((int64_t)sizeof(yv_string), 2, 23427, 9);
-yv_str t_69370 = (yv_str){"Choose the source contract that matches the intended API.", 57};
-yv_string t_69371 = yv_string_from(t_69370, 23427, 70);
-*(yv_string *)yv_vec_push_slot(&t_69369, (int64_t)sizeof(yv_string), 23427, 9) = t_69371;
-t_69371 = (yv_string){0};
-yv_str t_69372 = (yv_str){"The proposed signature and all returns must independently recheck.", 66};
-yv_string t_69373 = yv_string_from(t_69372, 23428, 79);
-*(yv_string *)yv_vec_push_slot(&t_69369, (int64_t)sizeof(yv_string), 23427, 9) = t_69373;
-t_69373 = (yv_string){0};
-yv_vec t_69374 = v_244808;
-v_244808 = (yv_vec){0};
-sh_type_95 t_69375 = sh_fn_938(t_69362, t_69363, t_69364, yv_string_view(&(t_69367)), t_69368, t_69369, t_69374);
-t_69374 = (yv_vec){0};
-*(sh_type_95 *)yv_vec_push_slot(&((*v_244798)), (int64_t)sizeof(sh_type_95), 23425, 9) = t_69375;
-t_69375 = (sh_type_95){0};
-sh_drop_95(&(t_69375));
-sh_vec_drop_element_36(&(t_69374));
-yv_string_drop(&(t_69373));
-yv_string_drop(&(t_69371));
-sh_vec_drop_element_1(&(t_69369));
-yv_string_drop(&(t_69367));
-sh_vec_drop_element_36(&(v_244808));
+yv_vec t_69356 = yv_vec_with_cap((int64_t)sizeof(sh_type_94), 0, 23424, 34);
+yv_vec v_244815 = t_69356;
+t_69356 = (yv_vec){0};
+sh_vec_drop_element_36(&(t_69356));
+int64_t t_69357 = v_244797;
+int64_t t_69358 = v_244797;
+yv_str t_69359 = (yv_str){" of ", 4};
+yv_str t_69360 = v_244801;
+yv_string t_69361 = sh_fn_31(t_69359, t_69360);
+sh_type_94 t_69362 = sh_fn_876(t_69357, t_69358, yv_string_view(&(t_69361)));
+*(sh_type_94 *)yv_vec_push_slot(&(v_244815), (int64_t)sizeof(sh_type_94), 23425, 11) = t_69362;
+t_69362 = (sh_type_94){0};
+sh_drop_94(&(t_69362));
+yv_string_drop(&(t_69361));
+yv_str t_69363 = (yv_str){"E0302", 5};
+int64_t t_69364 = v_244793;
+yv_str t_69365 = (yv_str){"add-of", 6};
+yv_str t_69366 = (yv_str){"Declare returned borrow source: ", 32};
+yv_str t_69367 = v_244801;
+yv_string t_69368 = sh_fn_31(t_69366, t_69367);
+yv_str t_69369 = (yv_str){"Makes the function's borrowing contract explicit; the caller must preserve every declared source for the returned view's lifetime.", 130};
+yv_vec t_69370 = yv_vec_with_cap((int64_t)sizeof(yv_string), 2, 23428, 9);
+yv_str t_69371 = (yv_str){"Choose the source contract that matches the intended API.", 57};
+yv_string t_69372 = yv_string_from(t_69371, 23428, 70);
+*(yv_string *)yv_vec_push_slot(&t_69370, (int64_t)sizeof(yv_string), 23428, 9) = t_69372;
+t_69372 = (yv_string){0};
+yv_str t_69373 = (yv_str){"The proposed signature and all returns must independently recheck.", 66};
+yv_string t_69374 = yv_string_from(t_69373, 23429, 79);
+*(yv_string *)yv_vec_push_slot(&t_69370, (int64_t)sizeof(yv_string), 23428, 9) = t_69374;
+t_69374 = (yv_string){0};
+yv_vec t_69375 = v_244815;
+v_244815 = (yv_vec){0};
+sh_type_95 t_69376 = sh_fn_938(t_69363, t_69364, t_69365, yv_string_view(&(t_69368)), t_69369, t_69370, t_69375);
+t_69375 = (yv_vec){0};
+*(sh_type_95 *)yv_vec_push_slot(&((*v_244805)), (int64_t)sizeof(sh_type_95), 23426, 9) = t_69376;
+t_69376 = (sh_type_95){0};
+sh_drop_95(&(t_69376));
+sh_vec_drop_element_36(&(t_69375));
+yv_string_drop(&(t_69374));
+yv_string_drop(&(t_69372));
+sh_vec_drop_element_1(&(t_69370));
+yv_string_drop(&(t_69368));
+sh_vec_drop_element_36(&(v_244815));
 }
 }
-static void sh_fn_941(sh_type_33 v_244887, yv_vec v_244891, int64_t v_244898, yv_vec *v_244902)
+static void sh_fn_941(sh_type_33 v_244894, yv_vec v_244898, int64_t v_244905, yv_vec *v_244909)
 {
 {
 {
-for (int64_t iter_69376 = 0; iter_69376 < ((v_244887).f_2).len; iter_69376++) {
-sh_type_30 v_244912 = ((sh_type_30 *)((v_244887).f_2).ptr)[iter_69376];
+for (int64_t iter_69377 = 0; iter_69377 < ((v_244894).f_2).len; iter_69377++) {
+sh_type_30 v_244919 = ((sh_type_30 *)((v_244894).f_2).ptr)[iter_69377];
 {
-sh_type_30 t_69377 = v_244912;
-bool t_69378 = (t_69377).f_8;
-bool t_69379 = t_69378;
-if (!t_69379) {
-sh_type_30 t_69380 = v_244912;
-bool t_69381 = (t_69380).f_15;
-t_69379 = t_69381;
+sh_type_30 t_69378 = v_244919;
+bool t_69379 = (t_69378).f_8;
+bool t_69380 = t_69379;
+if (!t_69380) {
+sh_type_30 t_69381 = v_244919;
+bool t_69382 = (t_69381).f_15;
+t_69380 = t_69382;
 }
-if (t_69379)
+if (t_69380)
 {
 continue;
 }
-sh_type_30 t_69382 = v_244912;
-int64_t t_69383 = sh_fn_936(v_244891, t_69382);
-int64_t v_244931 = t_69383;
-sh_type_30 t_69384 = v_244912;
-int64_t t_69385 = (t_69384).f_0;
-int64_t v_244941 = t_69385;
+sh_type_30 t_69383 = v_244919;
+int64_t t_69384 = sh_fn_936(v_244898, t_69383);
+int64_t v_244938 = t_69384;
+sh_type_30 t_69385 = v_244919;
+int64_t t_69386 = (t_69385).f_0;
+int64_t v_244948 = t_69386;
 for (;;) {
-int64_t t_69386 = v_244941;
-int64_t t_69387 = v_244931;
-bool t_69388 = (t_69386 < t_69387);
-bool t_69389 = t_69388;
-if (t_69389) {
-int64_t t_69390 = v_244941;
-yv_str t_69391 = (yv_str){"->", 2};
-bool t_69392 = sh_fn_931(v_244891, t_69390, t_69391);
-bool t_69393 = (!t_69392);
-t_69389 = t_69393;
+int64_t t_69387 = v_244948;
+int64_t t_69388 = v_244938;
+bool t_69389 = (t_69387 < t_69388);
+bool t_69390 = t_69389;
+if (t_69390) {
+int64_t t_69391 = v_244948;
+yv_str t_69392 = (yv_str){"->", 2};
+bool t_69393 = sh_fn_931(v_244898, t_69391, t_69392);
+bool t_69394 = (!t_69393);
+t_69390 = t_69394;
 }
-if (!t_69389) break;
+if (!t_69390) break;
 {
-int64_t t_69394 = INT64_C(1);
-v_244941 = yv_add_i64(v_244941, t_69394, 23436, 64);
+int64_t t_69395 = INT64_C(1);
+v_244948 = yv_add_i64(v_244948, t_69395, 23437, 64);
 }
 }
-int64_t t_69395 = v_244941;
-int64_t t_69396 = v_244931;
-bool t_69397 = (t_69395 >= t_69396);
-bool t_69398 = t_69397;
-if (!t_69398) {
-int64_t t_69399 = v_244941;
-int64_t t_69400 = INT64_C(1);
-int64_t t_69401 = yv_add_i64(t_69399, t_69400, 23437, 38);
-sh_ref_19 t_69402 = (const sh_type_10 *)yv_vec_at(&(v_244891), (int64_t)sizeof(sh_type_10), t_69401, 23437, 29);
-int64_t t_69403 = ((*(t_69402))).f_2;
-int64_t t_69404 = v_244898;
-bool t_69405 = (t_69403 != t_69404);
-t_69398 = t_69405;
+int64_t t_69396 = v_244948;
+int64_t t_69397 = v_244938;
+bool t_69398 = (t_69396 >= t_69397);
+bool t_69399 = t_69398;
+if (!t_69399) {
+int64_t t_69400 = v_244948;
+int64_t t_69401 = INT64_C(1);
+int64_t t_69402 = yv_add_i64(t_69400, t_69401, 23438, 38);
+sh_ref_19 t_69403 = (const sh_type_10 *)yv_vec_at(&(v_244898), (int64_t)sizeof(sh_type_10), t_69402, 23438, 29);
+int64_t t_69404 = ((*(t_69403))).f_2;
+int64_t t_69405 = v_244905;
+bool t_69406 = (t_69404 != t_69405);
+t_69399 = t_69406;
 }
-if (t_69398)
-{
-continue;
-}
-int64_t t_69406 = v_244931;
-int64_t t_69407 = sh_fn_934(v_244891, t_69406);
-sh_ref_19 t_69408 = (const sh_type_10 *)yv_vec_at(&(v_244891), (int64_t)sizeof(sh_type_10), t_69407, 23438, 19);
-int64_t t_69409 = ((*(t_69408))).f_3;
-int64_t v_244987 = t_69409;
-yv_str t_69410 = (yv_str){"(", 1};
-yv_string t_69411 = yv_string_from(t_69410, 23439, 25);
-yv_string v_245002 = t_69411;
-t_69411 = (yv_string){0};
-yv_string_drop(&(t_69411));
-int64_t t_69412 = INT64_C(0);
-int64_t v_245011 = t_69412;
-{
-int64_t t_69415 = INT64_C(0);
-sh_type_30 t_69413 = v_244912;
-int64_t t_69414 = (t_69413).f_3;
-for (int64_t v_245016 = t_69415; v_245016 < t_69414; v_245016++) {
-{
-sh_type_30 t_69416 = v_244912;
-int64_t t_69417 = (t_69416).f_2;
-int64_t t_69418 = v_245016;
-int64_t t_69419 = yv_add_i64(t_69417, t_69418, 23442, 47);
-sh_type_29 t_69420 = *(sh_type_29 *)yv_vec_at(&((v_244887).f_5), (int64_t)sizeof(sh_type_29), t_69419, 23442, 25);
-sh_type_29 v_245025 = t_69420;
-sh_type_29 t_69421 = v_245025;
-bool t_69422 = (t_69421).f_3;
-bool t_69423 = t_69422;
-if (!t_69423) {
-sh_type_29 t_69424 = v_245025;
-int64_t t_69425 = (t_69424).f_0;
-sh_ref_19 t_69426 = (const sh_type_10 *)yv_vec_at(&(v_244891), (int64_t)sizeof(sh_type_10), t_69425, 23443, 35);
-yv_str t_69427 = (yv_str){"_", 1};
-bool t_69428 = (yv_str_cmp(yv_string_view(&(((*(t_69426))).f_1)), t_69427) == 0);
-t_69423 = t_69428;
-}
-if (t_69423)
+if (t_69399)
 {
 continue;
 }
-sh_type_29 t_69429 = v_245025;
-int64_t t_69430 = (t_69429).f_0;
-sh_ref_19 t_69431 = (const sh_type_10 *)yv_vec_at(&(v_244891), (int64_t)sizeof(sh_type_10), t_69430, 23444, 24);
-yv_string t_69432 = yv_string_from(yv_string_view(&(((*(t_69431))).f_1)), 23444, 44);
-yv_string v_245058 = t_69432;
-t_69432 = (yv_string){0};
-yv_string_drop(&(t_69432));
-int64_t t_69433 = v_244898;
-int64_t t_69434 = v_244987;
-sh_fn_940(t_69433, t_69434, yv_string_view(&(v_245058)), &((*v_244902)));
-int64_t t_69435 = v_245011;
-int64_t t_69436 = INT64_C(0);
-bool t_69437 = (t_69435 > t_69436);
-if (t_69437)
+int64_t t_69407 = v_244938;
+int64_t t_69408 = sh_fn_934(v_244898, t_69407);
+sh_ref_19 t_69409 = (const sh_type_10 *)yv_vec_at(&(v_244898), (int64_t)sizeof(sh_type_10), t_69408, 23439, 19);
+int64_t t_69410 = ((*(t_69409))).f_3;
+int64_t v_244994 = t_69410;
+yv_str t_69411 = (yv_str){"(", 1};
+yv_string t_69412 = yv_string_from(t_69411, 23440, 25);
+yv_string v_245009 = t_69412;
+t_69412 = (yv_string){0};
+yv_string_drop(&(t_69412));
+int64_t t_69413 = INT64_C(0);
+int64_t v_245018 = t_69413;
 {
-yv_str t_69438 = (yv_str){", ", 2};
-yv_string_push(&(v_245002), t_69438, 23446, 34);
-}
-yv_string_push(&(v_245002), yv_string_view(&(v_245058)), 23447, 19);
-int64_t t_69439 = INT64_C(1);
-v_245011 = yv_add_i64(v_245011, t_69439, 23448, 19);
-yv_string_drop(&(v_245058));
-}
-}
-}
-yv_str t_69440 = (yv_str){")", 1};
-yv_string_push(&(v_245002), t_69440, 23450, 15);
-int64_t t_69441 = v_245011;
-int64_t t_69442 = INT64_C(1);
-bool t_69443 = (t_69441 > t_69442);
-if (t_69443)
+int64_t t_69416 = INT64_C(0);
+sh_type_30 t_69414 = v_244919;
+int64_t t_69415 = (t_69414).f_3;
+for (int64_t v_245023 = t_69416; v_245023 < t_69415; v_245023++) {
 {
-int64_t t_69444 = v_244898;
-int64_t t_69445 = v_244987;
-sh_fn_940(t_69444, t_69445, yv_string_view(&(v_245002)), &((*v_244902)));
+sh_type_30 t_69417 = v_244919;
+int64_t t_69418 = (t_69417).f_2;
+int64_t t_69419 = v_245023;
+int64_t t_69420 = yv_add_i64(t_69418, t_69419, 23443, 47);
+sh_type_29 t_69421 = *(sh_type_29 *)yv_vec_at(&((v_244894).f_5), (int64_t)sizeof(sh_type_29), t_69420, 23443, 25);
+sh_type_29 v_245032 = t_69421;
+sh_type_29 t_69422 = v_245032;
+bool t_69423 = (t_69422).f_3;
+bool t_69424 = t_69423;
+if (!t_69424) {
+sh_type_29 t_69425 = v_245032;
+int64_t t_69426 = (t_69425).f_0;
+sh_ref_19 t_69427 = (const sh_type_10 *)yv_vec_at(&(v_244898), (int64_t)sizeof(sh_type_10), t_69426, 23444, 35);
+yv_str t_69428 = (yv_str){"_", 1};
+bool t_69429 = (yv_str_cmp(yv_string_view(&(((*(t_69427))).f_1)), t_69428) == 0);
+t_69424 = t_69429;
 }
-int64_t t_69446 = v_244898;
-int64_t t_69447 = v_244987;
-yv_str t_69448 = (yv_str){"static", 6};
-sh_fn_940(t_69446, t_69447, t_69448, &((*v_244902)));
-yv_string_drop(&(v_245002));
+if (t_69424)
+{
+continue;
+}
+sh_type_29 t_69430 = v_245032;
+int64_t t_69431 = (t_69430).f_0;
+sh_ref_19 t_69432 = (const sh_type_10 *)yv_vec_at(&(v_244898), (int64_t)sizeof(sh_type_10), t_69431, 23445, 24);
+yv_string t_69433 = yv_string_from(yv_string_view(&(((*(t_69432))).f_1)), 23445, 44);
+yv_string v_245065 = t_69433;
+t_69433 = (yv_string){0};
+yv_string_drop(&(t_69433));
+int64_t t_69434 = v_244905;
+int64_t t_69435 = v_244994;
+sh_fn_940(t_69434, t_69435, yv_string_view(&(v_245065)), &((*v_244909)));
+int64_t t_69436 = v_245018;
+int64_t t_69437 = INT64_C(0);
+bool t_69438 = (t_69436 > t_69437);
+if (t_69438)
+{
+yv_str t_69439 = (yv_str){", ", 2};
+yv_string_push(&(v_245009), t_69439, 23447, 34);
+}
+yv_string_push(&(v_245009), yv_string_view(&(v_245065)), 23448, 19);
+int64_t t_69440 = INT64_C(1);
+v_245018 = yv_add_i64(v_245018, t_69440, 23449, 19);
+yv_string_drop(&(v_245065));
+}
+}
+}
+yv_str t_69441 = (yv_str){")", 1};
+yv_string_push(&(v_245009), t_69441, 23451, 15);
+int64_t t_69442 = v_245018;
+int64_t t_69443 = INT64_C(1);
+bool t_69444 = (t_69442 > t_69443);
+if (t_69444)
+{
+int64_t t_69445 = v_244905;
+int64_t t_69446 = v_244994;
+sh_fn_940(t_69445, t_69446, yv_string_view(&(v_245009)), &((*v_244909)));
+}
+int64_t t_69447 = v_244905;
+int64_t t_69448 = v_244994;
+yv_str t_69449 = (yv_str){"static", 6};
+sh_fn_940(t_69447, t_69448, t_69449, &((*v_244909)));
+yv_string_drop(&(v_245009));
 }
 }
 }
 }
 }
-static void sh_fn_942(yv_str v_245155, sh_type_33 v_245159, yv_vec v_245163, sh_type_30 v_245170, int64_t v_245174, int64_t v_245178, yv_vec *v_245182)
+static void sh_fn_942(yv_str v_245162, sh_type_33 v_245166, yv_vec v_245170, sh_type_30 v_245177, int64_t v_245181, int64_t v_245185, yv_vec *v_245189)
 {
 {
-sh_type_30 t_69449 = v_245170;
-int64_t t_69450 = (t_69449).f_2;
-int64_t t_69451 = v_245174;
-int64_t t_69452 = yv_add_i64(t_69450, t_69451, 23457, 43);
-sh_type_29 t_69453 = *(sh_type_29 *)yv_vec_at(&((v_245159).f_5), (int64_t)sizeof(sh_type_29), t_69452, 23457, 21);
-sh_type_29 v_245192 = t_69453;
-sh_type_29 t_69454 = v_245192;
-int64_t t_69455 = (t_69454).f_0;
-int64_t t_69456 = INT64_C(2);
-int64_t t_69457 = yv_add_i64(t_69455, t_69456, 23458, 33);
-int64_t v_245206 = t_69457;
-int64_t t_69458 = v_245206;
-sh_ref_19 t_69459 = (const sh_type_10 *)yv_vec_at(&(v_245163), (int64_t)sizeof(sh_type_10), t_69458, 23459, 8);
-yv_str t_69460 = (yv_str){"sink", 4};
-bool t_69461 = (yv_str_cmp(yv_string_view(&(((*(t_69459))).f_1)), t_69460) != 0);
-if (t_69461)
+sh_type_30 t_69450 = v_245177;
+int64_t t_69451 = (t_69450).f_2;
+int64_t t_69452 = v_245181;
+int64_t t_69453 = yv_add_i64(t_69451, t_69452, 23458, 43);
+sh_type_29 t_69454 = *(sh_type_29 *)yv_vec_at(&((v_245166).f_5), (int64_t)sizeof(sh_type_29), t_69453, 23458, 21);
+sh_type_29 v_245199 = t_69454;
+sh_type_29 t_69455 = v_245199;
+int64_t t_69456 = (t_69455).f_0;
+int64_t t_69457 = INT64_C(2);
+int64_t t_69458 = yv_add_i64(t_69456, t_69457, 23459, 33);
+int64_t v_245213 = t_69458;
+int64_t t_69459 = v_245213;
+sh_ref_19 t_69460 = (const sh_type_10 *)yv_vec_at(&(v_245170), (int64_t)sizeof(sh_type_10), t_69459, 23460, 8);
+yv_str t_69461 = (yv_str){"sink", 4};
+bool t_69462 = (yv_str_cmp(yv_string_view(&(((*(t_69460))).f_1)), t_69461) != 0);
+if (t_69462)
 {
 return;
 }
-sh_type_30 t_69462 = v_245170;
-int64_t t_69463 = (t_69462).f_0;
-sh_ref_19 t_69464 = (const sh_type_10 *)yv_vec_at(&(v_245163), (int64_t)sizeof(sh_type_10), t_69463, 23460, 16);
-yv_string t_69465 = yv_string_from(yv_string_view(&(((*(t_69464))).f_1)), 23460, 32);
-yv_string v_245228 = t_69465;
-t_69465 = (yv_string){0};
-yv_string_drop(&(t_69465));
-yv_vec t_69466 = yv_vec_with_cap((int64_t)sizeof(sh_type_94), 0, 23461, 34);
-yv_vec v_245244 = t_69466;
-t_69466 = (yv_vec){0};
-sh_vec_drop_element_36(&(t_69466));
-int64_t t_69467 = v_245206;
-sh_ref_19 t_69468 = (const sh_type_10 *)yv_vec_at(&(v_245163), (int64_t)sizeof(sh_type_10), t_69467, 23462, 31);
-int64_t t_69469 = ((*(t_69468))).f_2;
-int64_t t_69470 = v_245206;
-int64_t t_69471 = INT64_C(1);
-int64_t t_69472 = yv_add_i64(t_69470, t_69471, 23462, 59);
-sh_ref_19 t_69473 = (const sh_type_10 *)yv_vec_at(&(v_245163), (int64_t)sizeof(sh_type_10), t_69472, 23462, 49);
-int64_t t_69474 = ((*(t_69473))).f_2;
-yv_str t_69475 = (yv_str){"&", 1};
-sh_type_94 t_69476 = sh_fn_876(t_69469, t_69474, t_69475);
-*(sh_type_94 *)yv_vec_push_slot(&(v_245244), (int64_t)sizeof(sh_type_94), 23462, 11) = t_69476;
-t_69476 = (sh_type_94){0};
-sh_drop_94(&(t_69476));
+sh_type_30 t_69463 = v_245177;
+int64_t t_69464 = (t_69463).f_0;
+sh_ref_19 t_69465 = (const sh_type_10 *)yv_vec_at(&(v_245170), (int64_t)sizeof(sh_type_10), t_69464, 23461, 16);
+yv_string t_69466 = yv_string_from(yv_string_view(&(((*(t_69465))).f_1)), 23461, 32);
+yv_string v_245235 = t_69466;
+t_69466 = (yv_string){0};
+yv_string_drop(&(t_69466));
+yv_vec t_69467 = yv_vec_with_cap((int64_t)sizeof(sh_type_94), 0, 23462, 34);
+yv_vec v_245251 = t_69467;
+t_69467 = (yv_vec){0};
+sh_vec_drop_element_36(&(t_69467));
+int64_t t_69468 = v_245213;
+sh_ref_19 t_69469 = (const sh_type_10 *)yv_vec_at(&(v_245170), (int64_t)sizeof(sh_type_10), t_69468, 23463, 31);
+int64_t t_69470 = ((*(t_69469))).f_2;
+int64_t t_69471 = v_245213;
+int64_t t_69472 = INT64_C(1);
+int64_t t_69473 = yv_add_i64(t_69471, t_69472, 23463, 59);
+sh_ref_19 t_69474 = (const sh_type_10 *)yv_vec_at(&(v_245170), (int64_t)sizeof(sh_type_10), t_69473, 23463, 49);
+int64_t t_69475 = ((*(t_69474))).f_2;
+yv_str t_69476 = (yv_str){"&", 1};
+sh_type_94 t_69477 = sh_fn_876(t_69470, t_69475, t_69476);
+*(sh_type_94 *)yv_vec_push_slot(&(v_245251), (int64_t)sizeof(sh_type_94), 23463, 11) = t_69477;
+t_69477 = (sh_type_94){0};
+sh_drop_94(&(t_69477));
 {
-for (int64_t iter_69477 = 0; iter_69477 < ((v_245159).f_0).len; iter_69477++) {
-sh_type_22 v_245283 = ((sh_type_22 *)((v_245159).f_0).ptr)[iter_69477];
+for (int64_t iter_69478 = 0; iter_69478 < ((v_245166).f_0).len; iter_69478++) {
+sh_type_22 v_245290 = ((sh_type_22 *)((v_245166).f_0).ptr)[iter_69478];
 {
-sh_type_22 t_69478 = v_245283;
-sh_type_21 t_69479 = (t_69478).f_1;
-sh_type_21 t_69480 = 9;
-bool t_69481 = (t_69479 != t_69480);
-bool t_69482 = t_69481;
-if (!t_69482) {
-sh_type_22 t_69483 = v_245283;
-int64_t t_69484 = (t_69483).f_2;
-sh_ref_19 t_69485 = (const sh_type_10 *)yv_vec_at(&(v_245163), (int64_t)sizeof(sh_type_10), t_69484, 23464, 35);
-bool t_69486 = (yv_str_cmp(yv_string_view(&(((*(t_69485))).f_1)), yv_string_view(&(v_245228))) != 0);
-t_69482 = t_69486;
+sh_type_22 t_69479 = v_245290;
+sh_type_21 t_69480 = (t_69479).f_1;
+sh_type_21 t_69481 = 9;
+bool t_69482 = (t_69480 != t_69481);
+bool t_69483 = t_69482;
+if (!t_69483) {
+sh_type_22 t_69484 = v_245290;
+int64_t t_69485 = (t_69484).f_2;
+sh_ref_19 t_69486 = (const sh_type_10 *)yv_vec_at(&(v_245170), (int64_t)sizeof(sh_type_10), t_69485, 23465, 35);
+bool t_69487 = (yv_str_cmp(yv_string_view(&(((*(t_69486))).f_1)), yv_string_view(&(v_245235))) != 0);
+t_69483 = t_69487;
 }
-bool t_69487 = t_69482;
-if (!t_69487) {
-sh_type_22 t_69488 = v_245283;
-int64_t t_69489 = (t_69488).f_10;
-int64_t t_69490 = v_245174;
-bool t_69491 = (t_69489 <= t_69490);
-t_69487 = t_69491;
+bool t_69488 = t_69483;
+if (!t_69488) {
+sh_type_22 t_69489 = v_245290;
+int64_t t_69490 = (t_69489).f_10;
+int64_t t_69491 = v_245181;
+bool t_69492 = (t_69490 <= t_69491);
+t_69488 = t_69492;
 }
-if (t_69487)
+if (t_69488)
 {
 continue;
 }
-sh_type_22 t_69492 = v_245283;
-int64_t t_69493 = (t_69492).f_2;
-int64_t t_69494 = sh_fn_937(v_245159, v_245163, t_69493);
-int64_t v_245318 = t_69494;
-int64_t t_69495 = v_245318;
-int64_t t_69496 = INT64_C(0);
-bool t_69497 = (t_69495 < t_69496);
-bool t_69498 = t_69497;
-if (!t_69498) {
-sh_type_22 t_69499 = v_245283;
-int64_t t_69500 = (t_69499).f_6;
-int64_t t_69501 = INT64_C(0);
-bool t_69502 = (t_69500 >= t_69501);
-t_69498 = t_69502;
+sh_type_22 t_69493 = v_245290;
+int64_t t_69494 = (t_69493).f_2;
+int64_t t_69495 = sh_fn_937(v_245166, v_245170, t_69494);
+int64_t v_245325 = t_69495;
+int64_t t_69496 = v_245325;
+int64_t t_69497 = INT64_C(0);
+bool t_69498 = (t_69496 < t_69497);
+bool t_69499 = t_69498;
+if (!t_69499) {
+sh_type_22 t_69500 = v_245290;
+int64_t t_69501 = (t_69500).f_6;
+int64_t t_69502 = INT64_C(0);
+bool t_69503 = (t_69501 >= t_69502);
+t_69499 = t_69503;
 }
-if (t_69498)
+if (t_69499)
 {
-sh_vec_drop_element_36(&(v_245244));
-yv_string_drop(&(v_245228));
+sh_vec_drop_element_36(&(v_245251));
+yv_string_drop(&(v_245235));
 return;
 }
-int64_t t_69503 = v_245318;
-sh_type_30 t_69504 = *(sh_type_30 *)yv_vec_at(&((v_245159).f_2), (int64_t)sizeof(sh_type_30), t_69503, 23467, 47);
-sh_type_99 t_69505 = sh_fn_893(v_245159, v_245163, t_69504);
-sh_type_99 v_245346 = t_69505;
-t_69505 = (sh_type_99){0};
-sh_drop_99(&(t_69505));
-sh_type_22 t_69506 = v_245283;
-int64_t t_69507 = (t_69506).f_2;
-int64_t t_69508 = sh_fn_892(v_245346, t_69507);
-int64_t t_69509 = INT64_C(0);
-bool t_69510 = (t_69508 >= t_69509);
-if (t_69510)
+int64_t t_69504 = v_245325;
+sh_type_30 t_69505 = *(sh_type_30 *)yv_vec_at(&((v_245166).f_2), (int64_t)sizeof(sh_type_30), t_69504, 23468, 47);
+sh_type_99 t_69506 = sh_fn_893(v_245166, v_245170, t_69505);
+sh_type_99 v_245353 = t_69506;
+t_69506 = (sh_type_99){0};
+sh_drop_99(&(t_69506));
+sh_type_22 t_69507 = v_245290;
+int64_t t_69508 = (t_69507).f_2;
+int64_t t_69509 = sh_fn_892(v_245353, t_69508);
+int64_t t_69510 = INT64_C(0);
+bool t_69511 = (t_69509 >= t_69510);
+if (t_69511)
 {
-sh_drop_99(&(v_245346));
+sh_drop_99(&(v_245353));
 continue;
 }
-sh_type_22 t_69511 = v_245283;
-int64_t t_69512 = v_245174;
-sh_type_105 t_69513 = sh_fn_935(v_245159, v_245163, t_69511, t_69512);
-sh_type_105 v_245382 = t_69513;
-sh_type_105 t_69514 = v_245382;
-int64_t t_69515 = (t_69514).f_0;
-int64_t t_69516 = INT64_C(0);
-bool t_69517 = (t_69515 < t_69516);
-if (t_69517)
+sh_type_22 t_69512 = v_245290;
+int64_t t_69513 = v_245181;
+sh_type_105 t_69514 = sh_fn_935(v_245166, v_245170, t_69512, t_69513);
+sh_type_105 v_245389 = t_69514;
+sh_type_105 t_69515 = v_245389;
+int64_t t_69516 = (t_69515).f_0;
+int64_t t_69517 = INT64_C(0);
+bool t_69518 = (t_69516 < t_69517);
+if (t_69518)
 {
-sh_drop_99(&(v_245346));
-sh_vec_drop_element_36(&(v_245244));
-yv_string_drop(&(v_245228));
+sh_drop_99(&(v_245353));
+sh_vec_drop_element_36(&(v_245251));
+yv_string_drop(&(v_245235));
 return;
 }
-sh_type_105 t_69518 = v_245382;
-int64_t t_69519 = (t_69518).f_0;
-sh_type_105 t_69520 = v_245382;
-int64_t t_69521 = (t_69520).f_1;
-yv_str t_69522 = (yv_str){"&", 1};
-yv_str t_69523 = v_245155;
-sh_type_105 t_69524 = v_245382;
-int64_t t_69525 = (t_69524).f_0;
-sh_type_105 t_69526 = v_245382;
-int64_t t_69527 = (t_69526).f_1;
-yv_str t_69528 = yv_str_slice(t_69523, t_69525, t_69527, 23471, 76);
-yv_string t_69529 = sh_fn_31(t_69522, t_69528);
-sh_type_94 t_69530 = sh_fn_876(t_69519, t_69521, yv_string_view(&(t_69529)));
-*(sh_type_94 *)yv_vec_push_slot(&(v_245244), (int64_t)sizeof(sh_type_94), 23471, 15) = t_69530;
-t_69530 = (sh_type_94){0};
-sh_drop_94(&(t_69530));
-yv_string_drop(&(t_69529));
-sh_drop_99(&(v_245346));
+sh_type_105 t_69519 = v_245389;
+int64_t t_69520 = (t_69519).f_0;
+sh_type_105 t_69521 = v_245389;
+int64_t t_69522 = (t_69521).f_1;
+yv_str t_69523 = (yv_str){"&", 1};
+yv_str t_69524 = v_245162;
+sh_type_105 t_69525 = v_245389;
+int64_t t_69526 = (t_69525).f_0;
+sh_type_105 t_69527 = v_245389;
+int64_t t_69528 = (t_69527).f_1;
+yv_str t_69529 = yv_str_slice(t_69524, t_69526, t_69528, 23472, 76);
+yv_string t_69530 = sh_fn_31(t_69523, t_69529);
+sh_type_94 t_69531 = sh_fn_876(t_69520, t_69522, yv_string_view(&(t_69530)));
+*(sh_type_94 *)yv_vec_push_slot(&(v_245251), (int64_t)sizeof(sh_type_94), 23472, 15) = t_69531;
+t_69531 = (sh_type_94){0};
+sh_drop_94(&(t_69531));
+yv_string_drop(&(t_69530));
+sh_drop_99(&(v_245353));
 }
 }
 }
-yv_str t_69531 = (yv_str){"E0401", 5};
-int64_t t_69532 = v_245178;
-yv_str t_69533 = (yv_str){"borrow", 6};
-yv_str t_69534 = (yv_str){"Make ", 5};
-yv_str t_69535 = (yv_str){" borrow this parameter and update its calls", 43};
-yv_string t_69536 = sh_fn_32(t_69534, yv_string_view(&(v_245228)), t_69535);
-yv_str t_69537 = (yv_str){"Changes the function contract from consuming an owned value to borrowing a read-only reference; callers keep ownership.", 119};
-yv_vec t_69538 = yv_vec_with_cap((int64_t)sizeof(yv_string), 2, 23475, 9);
-yv_str t_69539 = (yv_str){"Choose this only if the callee should not consume the value.", 60};
-yv_string t_69540 = yv_string_from(t_69539, 23475, 73);
-*(yv_string *)yv_vec_push_slot(&t_69538, (int64_t)sizeof(yv_string), 23475, 9) = t_69540;
-t_69540 = (yv_string){0};
-yv_str t_69541 = (yv_str){"Every known call and the changed body must recheck; external callers may require the same change.", 97};
-yv_string t_69542 = yv_string_from(t_69541, 23476, 110);
-*(yv_string *)yv_vec_push_slot(&t_69538, (int64_t)sizeof(yv_string), 23475, 9) = t_69542;
-t_69542 = (yv_string){0};
-yv_vec t_69543 = v_245244;
-v_245244 = (yv_vec){0};
-sh_type_95 t_69544 = sh_fn_938(t_69531, t_69532, t_69533, yv_string_view(&(t_69536)), t_69537, t_69538, t_69543);
-t_69543 = (yv_vec){0};
-*(sh_type_95 *)yv_vec_push_slot(&((*v_245182)), (int64_t)sizeof(sh_type_95), 23473, 9) = t_69544;
-t_69544 = (sh_type_95){0};
-sh_drop_95(&(t_69544));
-sh_vec_drop_element_36(&(t_69543));
-yv_string_drop(&(t_69542));
-yv_string_drop(&(t_69540));
-sh_vec_drop_element_1(&(t_69538));
-yv_string_drop(&(t_69536));
-sh_vec_drop_element_36(&(v_245244));
-yv_string_drop(&(v_245228));
+yv_str t_69532 = (yv_str){"E0401", 5};
+int64_t t_69533 = v_245185;
+yv_str t_69534 = (yv_str){"borrow", 6};
+yv_str t_69535 = (yv_str){"Make ", 5};
+yv_str t_69536 = (yv_str){" borrow this parameter and update its calls", 43};
+yv_string t_69537 = sh_fn_32(t_69535, yv_string_view(&(v_245235)), t_69536);
+yv_str t_69538 = (yv_str){"Changes the function contract from consuming an owned value to borrowing a read-only reference; callers keep ownership.", 119};
+yv_vec t_69539 = yv_vec_with_cap((int64_t)sizeof(yv_string), 2, 23476, 9);
+yv_str t_69540 = (yv_str){"Choose this only if the callee should not consume the value.", 60};
+yv_string t_69541 = yv_string_from(t_69540, 23476, 73);
+*(yv_string *)yv_vec_push_slot(&t_69539, (int64_t)sizeof(yv_string), 23476, 9) = t_69541;
+t_69541 = (yv_string){0};
+yv_str t_69542 = (yv_str){"Every known call and the changed body must recheck; external callers may require the same change.", 97};
+yv_string t_69543 = yv_string_from(t_69542, 23477, 110);
+*(yv_string *)yv_vec_push_slot(&t_69539, (int64_t)sizeof(yv_string), 23476, 9) = t_69543;
+t_69543 = (yv_string){0};
+yv_vec t_69544 = v_245251;
+v_245251 = (yv_vec){0};
+sh_type_95 t_69545 = sh_fn_938(t_69532, t_69533, t_69534, yv_string_view(&(t_69537)), t_69538, t_69539, t_69544);
+t_69544 = (yv_vec){0};
+*(sh_type_95 *)yv_vec_push_slot(&((*v_245189)), (int64_t)sizeof(sh_type_95), 23474, 9) = t_69545;
+t_69545 = (sh_type_95){0};
+sh_drop_95(&(t_69545));
+sh_vec_drop_element_36(&(t_69544));
+yv_string_drop(&(t_69543));
+yv_string_drop(&(t_69541));
+sh_vec_drop_element_1(&(t_69539));
+yv_string_drop(&(t_69537));
+sh_vec_drop_element_36(&(v_245251));
+yv_string_drop(&(v_245235));
 }
 }
-static void sh_fn_943(yv_str v_245491, sh_type_33 v_245495, yv_vec v_245499, int64_t v_245506, yv_vec *v_245510)
+static void sh_fn_943(yv_str v_245498, sh_type_33 v_245502, yv_vec v_245506, int64_t v_245513, yv_vec *v_245517)
 {
 {
-bool t_69545 = true;
-bool v_245520 = t_69545;
+bool t_69546 = true;
+bool v_245527 = t_69546;
 {
-for (int64_t iter_69546 = 0; iter_69546 < ((v_245495).f_2).len; iter_69546++) {
-sh_type_30 v_245525 = ((sh_type_30 *)((v_245495).f_2).ptr)[iter_69546];
+for (int64_t iter_69547 = 0; iter_69547 < ((v_245502).f_2).len; iter_69547++) {
+sh_type_30 v_245532 = ((sh_type_30 *)((v_245502).f_2).ptr)[iter_69547];
 {
-sh_type_30 t_69547 = v_245525;
-int64_t t_69548 = (t_69547).f_0;
-sh_ref_19 t_69549 = (const sh_type_10 *)yv_vec_at(&(v_245499), (int64_t)sizeof(sh_type_10), t_69548, 23482, 12);
-yv_str t_69550 = (yv_str){"take", 4};
-bool t_69551 = (yv_str_cmp(yv_string_view(&(((*(t_69549))).f_1)), t_69550) == 0);
-if (t_69551)
+sh_type_30 t_69548 = v_245532;
+int64_t t_69549 = (t_69548).f_0;
+sh_ref_19 t_69550 = (const sh_type_10 *)yv_vec_at(&(v_245506), (int64_t)sizeof(sh_type_10), t_69549, 23483, 12);
+yv_str t_69551 = (yv_str){"take", 4};
+bool t_69552 = (yv_str_cmp(yv_string_view(&(((*(t_69550))).f_1)), t_69551) == 0);
+if (t_69552)
 {
-bool t_69552 = false;
-v_245520 = t_69552;
+bool t_69553 = false;
+v_245527 = t_69553;
 }
 }
 }
 }
 {
-for (int64_t iter_69553 = 0; iter_69553 < ((v_245495).f_0).len; iter_69553++) {
-sh_type_22 v_245551 = ((sh_type_22 *)((v_245495).f_0).ptr)[iter_69553];
+for (int64_t iter_69554 = 0; iter_69554 < ((v_245502).f_0).len; iter_69554++) {
+sh_type_22 v_245558 = ((sh_type_22 *)((v_245502).f_0).ptr)[iter_69554];
 {
-sh_type_22 t_69554 = v_245551;
-sh_type_21 t_69555 = (t_69554).f_1;
-sh_type_21 t_69556 = 9;
-bool t_69557 = (t_69555 != t_69556);
-bool t_69558 = t_69557;
-if (!t_69558) {
-sh_type_22 t_69559 = v_245551;
-int64_t t_69560 = (t_69559).f_6;
-int64_t t_69561 = INT64_C(0);
-bool t_69562 = (t_69560 >= t_69561);
-t_69558 = t_69562;
+sh_type_22 t_69555 = v_245558;
+sh_type_21 t_69556 = (t_69555).f_1;
+sh_type_21 t_69557 = 9;
+bool t_69558 = (t_69556 != t_69557);
+bool t_69559 = t_69558;
+if (!t_69559) {
+sh_type_22 t_69560 = v_245558;
+int64_t t_69561 = (t_69560).f_6;
+int64_t t_69562 = INT64_C(0);
+bool t_69563 = (t_69561 >= t_69562);
+t_69559 = t_69563;
 }
-if (t_69558)
-{
-continue;
-}
-{
-int64_t t_69565 = INT64_C(0);
-sh_type_22 t_69563 = v_245551;
-int64_t t_69564 = (t_69563).f_10;
-for (int64_t v_245575 = t_69565; v_245575 < t_69564; v_245575++) {
-{
-sh_type_22 t_69566 = v_245551;
-int64_t t_69567 = (t_69566).f_9;
-int64_t t_69568 = v_245575;
-int64_t t_69569 = yv_add_i64(t_69567, t_69568, 23487, 59);
-int64_t t_69570 = *(int64_t *)yv_vec_at(&((v_245495).f_4), (int64_t)sizeof(int64_t), t_69569, 23487, 37);
-sh_type_22 t_69571 = *(sh_type_22 *)yv_vec_at(&((v_245495).f_0), (int64_t)sizeof(sh_type_22), t_69570, 23487, 23);
-sh_type_22 v_245584 = t_69571;
-sh_type_22 t_69572 = v_245584;
-sh_type_21 t_69573 = (t_69572).f_1;
-sh_type_21 t_69574 = 14;
-bool t_69575 = (t_69573 != t_69574);
-bool t_69576 = t_69575;
-if (!t_69576) {
-sh_type_22 t_69577 = v_245584;
-int64_t t_69578 = (t_69577).f_6;
-sh_type_22 t_69579 = *(sh_type_22 *)yv_vec_at(&((v_245495).f_0), (int64_t)sizeof(sh_type_22), t_69578, 23488, 38);
-sh_type_21 t_69580 = (t_69579).f_1;
-sh_type_21 t_69581 = 6;
-bool t_69582 = (t_69580 != t_69581);
-t_69576 = t_69582;
-}
-if (t_69576)
+if (t_69559)
 {
 continue;
 }
-sh_type_22 t_69583 = v_245584;
-int64_t t_69584 = (t_69583).f_6;
-sh_type_22 t_69585 = *(sh_type_22 *)yv_vec_at(&((v_245495).f_0), (int64_t)sizeof(sh_type_22), t_69584, 23489, 24);
-int64_t t_69586 = (t_69585).f_2;
-int64_t v_245628 = t_69586;
-sh_type_22 t_69587 = v_245584;
-int64_t t_69588 = (t_69587).f_2;
-sh_ref_19 t_69589 = (const sh_type_10 *)yv_vec_at(&(v_245499), (int64_t)sizeof(sh_type_10), t_69588, 23490, 16);
-int64_t t_69590 = ((*(t_69589))).f_2;
-int64_t t_69591 = v_245506;
-bool t_69592 = (t_69590 != t_69591);
-bool t_69593 = t_69592;
-if (t_69593) {
-int64_t t_69594 = v_245628;
-sh_ref_19 t_69595 = (const sh_type_10 *)yv_vec_at(&(v_245499), (int64_t)sizeof(sh_type_10), t_69594, 23490, 49);
-int64_t t_69596 = ((*(t_69595))).f_2;
-int64_t t_69597 = v_245506;
-bool t_69598 = (t_69596 != t_69597);
-t_69593 = t_69598;
+{
+int64_t t_69566 = INT64_C(0);
+sh_type_22 t_69564 = v_245558;
+int64_t t_69565 = (t_69564).f_10;
+for (int64_t v_245582 = t_69566; v_245582 < t_69565; v_245582++) {
+{
+sh_type_22 t_69567 = v_245558;
+int64_t t_69568 = (t_69567).f_9;
+int64_t t_69569 = v_245582;
+int64_t t_69570 = yv_add_i64(t_69568, t_69569, 23488, 59);
+int64_t t_69571 = *(int64_t *)yv_vec_at(&((v_245502).f_4), (int64_t)sizeof(int64_t), t_69570, 23488, 37);
+sh_type_22 t_69572 = *(sh_type_22 *)yv_vec_at(&((v_245502).f_0), (int64_t)sizeof(sh_type_22), t_69571, 23488, 23);
+sh_type_22 v_245591 = t_69572;
+sh_type_22 t_69573 = v_245591;
+sh_type_21 t_69574 = (t_69573).f_1;
+sh_type_21 t_69575 = 14;
+bool t_69576 = (t_69574 != t_69575);
+bool t_69577 = t_69576;
+if (!t_69577) {
+sh_type_22 t_69578 = v_245591;
+int64_t t_69579 = (t_69578).f_6;
+sh_type_22 t_69580 = *(sh_type_22 *)yv_vec_at(&((v_245502).f_0), (int64_t)sizeof(sh_type_22), t_69579, 23489, 38);
+sh_type_21 t_69581 = (t_69580).f_1;
+sh_type_21 t_69582 = 6;
+bool t_69583 = (t_69581 != t_69582);
+t_69577 = t_69583;
 }
-if (t_69593)
+if (t_69577)
 {
 continue;
 }
-int64_t t_69599 = INT64_C(1);
-int64_t t_69600 = yv_neg_i64(t_69599, 23491, 26);
-int64_t v_245666 = t_69600;
-{
-int64_t t_69602 = INT64_C(0);
-int64_t t_69601 = ((v_245495).f_2).len;
-for (int64_t v_245672 = t_69602; v_245672 < t_69601; v_245672++) {
-{
-int64_t t_69603 = v_245672;
-sh_type_30 t_69604 = *(sh_type_30 *)yv_vec_at(&((v_245495).f_2), (int64_t)sizeof(sh_type_30), t_69603, 23493, 27);
-sh_type_30 v_245685 = t_69604;
-sh_type_30 t_69605 = v_245685;
-int64_t t_69606 = (t_69605).f_13;
-int64_t t_69607 = INT64_C(0);
-bool t_69608 = (t_69606 < t_69607);
-bool t_69609 = t_69608;
-if (t_69609) {
-sh_type_30 t_69610 = v_245685;
-bool t_69611 = (t_69610).f_15;
-bool t_69612 = (!t_69611);
-t_69609 = t_69612;
+sh_type_22 t_69584 = v_245591;
+int64_t t_69585 = (t_69584).f_6;
+sh_type_22 t_69586 = *(sh_type_22 *)yv_vec_at(&((v_245502).f_0), (int64_t)sizeof(sh_type_22), t_69585, 23490, 24);
+int64_t t_69587 = (t_69586).f_2;
+int64_t v_245635 = t_69587;
+sh_type_22 t_69588 = v_245591;
+int64_t t_69589 = (t_69588).f_2;
+sh_ref_19 t_69590 = (const sh_type_10 *)yv_vec_at(&(v_245506), (int64_t)sizeof(sh_type_10), t_69589, 23491, 16);
+int64_t t_69591 = ((*(t_69590))).f_2;
+int64_t t_69592 = v_245513;
+bool t_69593 = (t_69591 != t_69592);
+bool t_69594 = t_69593;
+if (t_69594) {
+int64_t t_69595 = v_245635;
+sh_ref_19 t_69596 = (const sh_type_10 *)yv_vec_at(&(v_245506), (int64_t)sizeof(sh_type_10), t_69595, 23491, 49);
+int64_t t_69597 = ((*(t_69596))).f_2;
+int64_t t_69598 = v_245513;
+bool t_69599 = (t_69597 != t_69598);
+t_69594 = t_69599;
 }
-bool t_69613 = t_69609;
-if (t_69613) {
-sh_type_30 t_69614 = v_245685;
-int64_t t_69615 = (t_69614).f_12;
-int64_t t_69616 = INT64_C(0);
-bool t_69617 = (t_69615 == t_69616);
-t_69613 = t_69617;
-}
-bool t_69618 = t_69613;
-if (t_69618) {
-sh_type_30 t_69619 = v_245685;
-int64_t t_69620 = (t_69619).f_0;
-sh_ref_19 t_69621 = (const sh_type_10 *)yv_vec_at(&(v_245499), (int64_t)sizeof(sh_type_10), t_69620, 23494, 80);
-sh_type_22 t_69622 = v_245551;
-int64_t t_69623 = (t_69622).f_2;
-sh_ref_19 t_69624 = (const sh_type_10 *)yv_vec_at(&(v_245499), (int64_t)sizeof(sh_type_10), t_69623, 23494, 101);
-bool t_69625 = (yv_str_cmp(yv_string_view(&(((*(t_69621))).f_1)), yv_string_view(&(((*(t_69624))).f_1))) == 0);
-t_69618 = t_69625;
-}
-if (t_69618)
+if (t_69594)
 {
-int64_t t_69626 = v_245672;
-v_245666 = t_69626;
+continue;
+}
+int64_t t_69600 = INT64_C(1);
+int64_t t_69601 = yv_neg_i64(t_69600, 23492, 26);
+int64_t v_245673 = t_69601;
+{
+int64_t t_69603 = INT64_C(0);
+int64_t t_69602 = ((v_245502).f_2).len;
+for (int64_t v_245679 = t_69603; v_245679 < t_69602; v_245679++) {
+{
+int64_t t_69604 = v_245679;
+sh_type_30 t_69605 = *(sh_type_30 *)yv_vec_at(&((v_245502).f_2), (int64_t)sizeof(sh_type_30), t_69604, 23494, 27);
+sh_type_30 v_245692 = t_69605;
+sh_type_30 t_69606 = v_245692;
+int64_t t_69607 = (t_69606).f_13;
+int64_t t_69608 = INT64_C(0);
+bool t_69609 = (t_69607 < t_69608);
+bool t_69610 = t_69609;
+if (t_69610) {
+sh_type_30 t_69611 = v_245692;
+bool t_69612 = (t_69611).f_15;
+bool t_69613 = (!t_69612);
+t_69610 = t_69613;
+}
+bool t_69614 = t_69610;
+if (t_69614) {
+sh_type_30 t_69615 = v_245692;
+int64_t t_69616 = (t_69615).f_12;
+int64_t t_69617 = INT64_C(0);
+bool t_69618 = (t_69616 == t_69617);
+t_69614 = t_69618;
+}
+bool t_69619 = t_69614;
+if (t_69619) {
+sh_type_30 t_69620 = v_245692;
+int64_t t_69621 = (t_69620).f_0;
+sh_ref_19 t_69622 = (const sh_type_10 *)yv_vec_at(&(v_245506), (int64_t)sizeof(sh_type_10), t_69621, 23495, 80);
+sh_type_22 t_69623 = v_245558;
+int64_t t_69624 = (t_69623).f_2;
+sh_ref_19 t_69625 = (const sh_type_10 *)yv_vec_at(&(v_245506), (int64_t)sizeof(sh_type_10), t_69624, 23495, 101);
+bool t_69626 = (yv_str_cmp(yv_string_view(&(((*(t_69622))).f_1)), yv_string_view(&(((*(t_69625))).f_1))) == 0);
+t_69619 = t_69626;
+}
+if (t_69619)
+{
+int64_t t_69627 = v_245679;
+v_245673 = t_69627;
 break;
 }
 }
 }
 }
-int64_t t_69627 = v_245666;
-int64_t t_69628 = INT64_C(0);
-bool t_69629 = (t_69627 < t_69628);
-if (t_69629)
+int64_t t_69628 = v_245673;
+int64_t t_69629 = INT64_C(0);
+bool t_69630 = (t_69628 < t_69629);
+if (t_69630)
 {
 continue;
 }
-int64_t t_69630 = v_245666;
-sh_type_30 t_69631 = *(sh_type_30 *)yv_vec_at(&((v_245495).f_2), (int64_t)sizeof(sh_type_30), t_69630, 23500, 21);
-sh_type_30 v_245749 = t_69631;
-int64_t t_69632 = v_245575;
-sh_type_30 t_69633 = v_245749;
-int64_t t_69634 = (t_69633).f_3;
-bool t_69635 = (t_69632 >= t_69634);
-bool t_69636 = t_69635;
-if (!t_69636) {
-sh_type_30 t_69637 = v_245749;
-int64_t t_69638 = (t_69637).f_2;
-int64_t t_69639 = v_245575;
-int64_t t_69640 = yv_add_i64(t_69638, t_69639, 23501, 64);
-sh_type_29 t_69641 = *(sh_type_29 *)yv_vec_at(&((v_245495).f_5), (int64_t)sizeof(sh_type_29), t_69640, 23501, 42);
-bool t_69642 = (t_69641).f_3;
-bool t_69643 = (!t_69642);
-t_69636 = t_69643;
+int64_t t_69631 = v_245673;
+sh_type_30 t_69632 = *(sh_type_30 *)yv_vec_at(&((v_245502).f_2), (int64_t)sizeof(sh_type_30), t_69631, 23501, 21);
+sh_type_30 v_245756 = t_69632;
+int64_t t_69633 = v_245582;
+sh_type_30 t_69634 = v_245756;
+int64_t t_69635 = (t_69634).f_3;
+bool t_69636 = (t_69633 >= t_69635);
+bool t_69637 = t_69636;
+if (!t_69637) {
+sh_type_30 t_69638 = v_245756;
+int64_t t_69639 = (t_69638).f_2;
+int64_t t_69640 = v_245582;
+int64_t t_69641 = yv_add_i64(t_69639, t_69640, 23502, 64);
+sh_type_29 t_69642 = *(sh_type_29 *)yv_vec_at(&((v_245502).f_5), (int64_t)sizeof(sh_type_29), t_69641, 23502, 42);
+bool t_69643 = (t_69642).f_3;
+bool t_69644 = (!t_69643);
+t_69637 = t_69644;
 }
-if (t_69636)
+if (t_69637)
 {
 continue;
 }
-sh_type_22 t_69644 = v_245551;
-int64_t t_69645 = (t_69644).f_2;
-int64_t t_69646 = sh_fn_937(v_245495, v_245499, t_69645);
-int64_t v_245783 = t_69646;
-int64_t t_69647 = v_245783;
-int64_t t_69648 = INT64_C(0);
-bool t_69649 = (t_69647 < t_69648);
-if (t_69649)
+sh_type_22 t_69645 = v_245558;
+int64_t t_69646 = (t_69645).f_2;
+int64_t t_69647 = sh_fn_937(v_245502, v_245506, t_69646);
+int64_t v_245790 = t_69647;
+int64_t t_69648 = v_245790;
+int64_t t_69649 = INT64_C(0);
+bool t_69650 = (t_69648 < t_69649);
+if (t_69650)
 {
 continue;
 }
-int64_t t_69650 = v_245783;
-sh_type_30 t_69651 = *(sh_type_30 *)yv_vec_at(&((v_245495).f_2), (int64_t)sizeof(sh_type_30), t_69650, 23504, 51);
-sh_type_99 t_69652 = sh_fn_893(v_245495, v_245499, t_69651);
-sh_type_99 v_245805 = t_69652;
-t_69652 = (sh_type_99){0};
-sh_drop_99(&(t_69652));
-sh_type_22 t_69653 = v_245551;
-int64_t t_69654 = (t_69653).f_2;
-int64_t t_69655 = sh_fn_892(v_245805, t_69654);
-int64_t t_69656 = INT64_C(0);
-bool t_69657 = (t_69655 >= t_69656);
-if (t_69657)
+int64_t t_69651 = v_245790;
+sh_type_30 t_69652 = *(sh_type_30 *)yv_vec_at(&((v_245502).f_2), (int64_t)sizeof(sh_type_30), t_69651, 23505, 51);
+sh_type_99 t_69653 = sh_fn_893(v_245502, v_245506, t_69652);
+sh_type_99 v_245812 = t_69653;
+t_69653 = (sh_type_99){0};
+sh_drop_99(&(t_69653));
+sh_type_22 t_69654 = v_245558;
+int64_t t_69655 = (t_69654).f_2;
+int64_t t_69656 = sh_fn_892(v_245812, t_69655);
+int64_t t_69657 = INT64_C(0);
+bool t_69658 = (t_69656 >= t_69657);
+if (t_69658)
 {
-sh_drop_99(&(v_245805));
+sh_drop_99(&(v_245812));
 continue;
 }
-int64_t t_69658 = v_245628;
-int64_t t_69659 = sh_fn_892(v_245805, t_69658);
-int64_t v_245841 = t_69659;
-int64_t t_69660 = INT64_C(1);
-int64_t t_69661 = yv_neg_i64(t_69660, 23507, 24);
-int64_t v_245853 = t_69661;
+int64_t t_69659 = v_245635;
+int64_t t_69660 = sh_fn_892(v_245812, t_69659);
+int64_t v_245848 = t_69660;
+int64_t t_69661 = INT64_C(1);
+int64_t t_69662 = yv_neg_i64(t_69661, 23508, 24);
+int64_t v_245860 = t_69662;
 {
-int64_t t_69663 = INT64_C(0);
-int64_t t_69662 = ((v_245495).f_1).len;
-for (int64_t v_245859 = t_69663; v_245859 < t_69662; v_245859++) {
+int64_t t_69664 = INT64_C(0);
+int64_t t_69663 = ((v_245502).f_1).len;
+for (int64_t v_245866 = t_69664; v_245866 < t_69663; v_245866++) {
 {
-int64_t t_69664 = v_245859;
-sh_type_28 t_69665 = *(sh_type_28 *)yv_vec_at(&((v_245495).f_1), (int64_t)sizeof(sh_type_28), t_69664, 23509, 20);
-sh_type_27 t_69666 = (t_69665).f_1;
-sh_type_27 t_69667 = 0;
-bool t_69668 = (t_69666 == t_69667);
-bool t_69669 = t_69668;
-if (t_69669) {
-int64_t t_69670 = v_245859;
-sh_type_28 t_69671 = *(sh_type_28 *)yv_vec_at(&((v_245495).f_1), (int64_t)sizeof(sh_type_28), t_69670, 23509, 53);
-int64_t t_69672 = (t_69671).f_3;
-int64_t t_69673 = v_245841;
-bool t_69674 = (t_69672 == t_69673);
-t_69669 = t_69674;
+int64_t t_69665 = v_245866;
+sh_type_28 t_69666 = *(sh_type_28 *)yv_vec_at(&((v_245502).f_1), (int64_t)sizeof(sh_type_28), t_69665, 23510, 20);
+sh_type_27 t_69667 = (t_69666).f_1;
+sh_type_27 t_69668 = 0;
+bool t_69669 = (t_69667 == t_69668);
+bool t_69670 = t_69669;
+if (t_69670) {
+int64_t t_69671 = v_245866;
+sh_type_28 t_69672 = *(sh_type_28 *)yv_vec_at(&((v_245502).f_1), (int64_t)sizeof(sh_type_28), t_69671, 23510, 53);
+int64_t t_69673 = (t_69672).f_3;
+int64_t t_69674 = v_245848;
+bool t_69675 = (t_69673 == t_69674);
+t_69670 = t_69675;
 }
-if (t_69669)
+if (t_69670)
 {
-int64_t t_69675 = v_245859;
-v_245853 = t_69675;
+int64_t t_69676 = v_245866;
+v_245860 = t_69676;
 break;
 }
 }
 }
 }
-int64_t t_69676 = v_245853;
-int64_t t_69677 = INT64_C(0);
-bool t_69678 = (t_69676 < t_69677);
-if (t_69678)
+int64_t t_69677 = v_245860;
+int64_t t_69678 = INT64_C(0);
+bool t_69679 = (t_69677 < t_69678);
+if (t_69679)
 {
-sh_drop_99(&(v_245805));
+sh_drop_99(&(v_245812));
 continue;
 }
-int64_t t_69679 = v_245853;
-sh_type_28 t_69680 = *(sh_type_28 *)yv_vec_at(&((v_245495).f_1), (int64_t)sizeof(sh_type_28), t_69679, 23515, 29);
-sh_type_28 v_245914 = t_69680;
-int64_t t_69681 = v_245628;
-sh_ref_19 t_69682 = (const sh_type_10 *)yv_vec_at(&(v_245499), (int64_t)sizeof(sh_type_10), t_69681, 23516, 25);
-int64_t t_69683 = ((*(t_69682))).f_2;
-int64_t v_245924 = t_69683;
-sh_type_22 t_69684 = v_245584;
-int64_t t_69685 = (t_69684).f_2;
-sh_ref_19 t_69686 = (const sh_type_10 *)yv_vec_at(&(v_245499), (int64_t)sizeof(sh_type_10), t_69685, 23517, 23);
-int64_t t_69687 = ((*(t_69686))).f_3;
-int64_t v_245934 = t_69687;
-yv_str t_69688 = v_245491;
-int64_t t_69689 = v_245924;
-int64_t t_69690 = v_245934;
-yv_str t_69691 = yv_str_slice(t_69688, t_69689, t_69690, 23518, 25);
-yv_str v_245946 = t_69691;
-bool t_69692 = v_245520;
-bool t_69693 = t_69692;
-if (t_69693) {
-yv_str t_69694 = (yv_str){"take", 4};
-bool t_69695 = (sh_map_find_bool(&((v_245805).f_2), t_69694) >= 0);
-bool t_69696 = (!t_69695);
-t_69693 = t_69696;
+int64_t t_69680 = v_245860;
+sh_type_28 t_69681 = *(sh_type_28 *)yv_vec_at(&((v_245502).f_1), (int64_t)sizeof(sh_type_28), t_69680, 23516, 29);
+sh_type_28 v_245921 = t_69681;
+int64_t t_69682 = v_245635;
+sh_ref_19 t_69683 = (const sh_type_10 *)yv_vec_at(&(v_245506), (int64_t)sizeof(sh_type_10), t_69682, 23517, 25);
+int64_t t_69684 = ((*(t_69683))).f_2;
+int64_t v_245931 = t_69684;
+sh_type_22 t_69685 = v_245591;
+int64_t t_69686 = (t_69685).f_2;
+sh_ref_19 t_69687 = (const sh_type_10 *)yv_vec_at(&(v_245506), (int64_t)sizeof(sh_type_10), t_69686, 23518, 23);
+int64_t t_69688 = ((*(t_69687))).f_3;
+int64_t v_245941 = t_69688;
+yv_str t_69689 = v_245498;
+int64_t t_69690 = v_245931;
+int64_t t_69691 = v_245941;
+yv_str t_69692 = yv_str_slice(t_69689, t_69690, t_69691, 23519, 25);
+yv_str v_245953 = t_69692;
+bool t_69693 = v_245527;
+bool t_69694 = t_69693;
+if (t_69694) {
+yv_str t_69695 = (yv_str){"take", 4};
+bool t_69696 = (sh_map_find_bool(&((v_245812).f_2), t_69695) >= 0);
+bool t_69697 = (!t_69696);
+t_69694 = t_69697;
 }
-if (t_69693)
+if (t_69694)
 {
-yv_vec t_69697 = yv_vec_with_cap((int64_t)sizeof(sh_type_94), 0, 23520, 46);
-yv_vec v_245969 = t_69697;
-t_69697 = (yv_vec){0};
-sh_vec_drop_element_36(&(t_69697));
-int64_t t_69698 = v_245924;
-int64_t t_69699 = v_245934;
-yv_str t_69700 = (yv_str){"take(&", 6};
-yv_str t_69701 = v_245946;
-yv_str t_69702 = (yv_str){")", 1};
-yv_string t_69703 = sh_fn_32(t_69700, t_69701, t_69702);
-sh_type_94 t_69704 = sh_fn_876(t_69698, t_69699, yv_string_view(&(t_69703)));
-*(sh_type_94 *)yv_vec_push_slot(&(v_245969), (int64_t)sizeof(sh_type_94), 23521, 23) = t_69704;
-t_69704 = (sh_type_94){0};
-sh_drop_94(&(t_69704));
-yv_string_drop(&(t_69703));
-sh_type_28 t_69705 = v_245914;
-bool t_69706 = (t_69705).f_6;
-bool t_69707 = (!t_69706);
-if (t_69707)
+yv_vec t_69698 = yv_vec_with_cap((int64_t)sizeof(sh_type_94), 0, 23521, 46);
+yv_vec v_245976 = t_69698;
+t_69698 = (yv_vec){0};
+sh_vec_drop_element_36(&(t_69698));
+int64_t t_69699 = v_245931;
+int64_t t_69700 = v_245941;
+yv_str t_69701 = (yv_str){"take(&", 6};
+yv_str t_69702 = v_245953;
+yv_str t_69703 = (yv_str){")", 1};
+yv_string t_69704 = sh_fn_32(t_69701, t_69702, t_69703);
+sh_type_94 t_69705 = sh_fn_876(t_69699, t_69700, yv_string_view(&(t_69704)));
+*(sh_type_94 *)yv_vec_push_slot(&(v_245976), (int64_t)sizeof(sh_type_94), 23522, 23) = t_69705;
+t_69705 = (sh_type_94){0};
+sh_drop_94(&(t_69705));
+yv_string_drop(&(t_69704));
+sh_type_28 t_69706 = v_245921;
+bool t_69707 = (t_69706).f_6;
+bool t_69708 = (!t_69707);
+if (t_69708)
 {
-sh_type_28 t_69708 = v_245914;
-int64_t t_69709 = (t_69708).f_2;
-sh_ref_19 t_69710 = (const sh_type_10 *)yv_vec_at(&(v_245499), (int64_t)sizeof(sh_type_10), t_69709, 23523, 47);
-int64_t t_69711 = ((*(t_69710))).f_2;
-sh_type_28 t_69712 = v_245914;
-int64_t t_69713 = (t_69712).f_2;
-sh_ref_19 t_69714 = (const sh_type_10 *)yv_vec_at(&(v_245499), (int64_t)sizeof(sh_type_10), t_69713, 23523, 74);
-int64_t t_69715 = ((*(t_69714))).f_3;
-yv_str t_69716 = (yv_str){"var", 3};
-sh_type_94 t_69717 = sh_fn_876(t_69711, t_69715, t_69716);
-*(sh_type_94 *)yv_vec_push_slot(&(v_245969), (int64_t)sizeof(sh_type_94), 23523, 27) = t_69717;
-t_69717 = (sh_type_94){0};
-sh_drop_94(&(t_69717));
+sh_type_28 t_69709 = v_245921;
+int64_t t_69710 = (t_69709).f_2;
+sh_ref_19 t_69711 = (const sh_type_10 *)yv_vec_at(&(v_245506), (int64_t)sizeof(sh_type_10), t_69710, 23524, 47);
+int64_t t_69712 = ((*(t_69711))).f_2;
+sh_type_28 t_69713 = v_245921;
+int64_t t_69714 = (t_69713).f_2;
+sh_ref_19 t_69715 = (const sh_type_10 *)yv_vec_at(&(v_245506), (int64_t)sizeof(sh_type_10), t_69714, 23524, 74);
+int64_t t_69716 = ((*(t_69715))).f_3;
+yv_str t_69717 = (yv_str){"var", 3};
+sh_type_94 t_69718 = sh_fn_876(t_69712, t_69716, t_69717);
+*(sh_type_94 *)yv_vec_push_slot(&(v_245976), (int64_t)sizeof(sh_type_94), 23524, 27) = t_69718;
+t_69718 = (sh_type_94){0};
+sh_drop_94(&(t_69718));
 }
-yv_str t_69718 = (yv_str){"E0401", 5};
-int64_t t_69719 = v_245506;
-yv_str t_69720 = (yv_str){"take", 4};
-yv_str t_69721 = (yv_str){"Move out by replacing the field with its default value", 54};
-yv_str t_69722 = (yv_str){"Consumes the field value and leaves its default value behind; makes the owning binding writable if needed.", 106};
-yv_vec t_69723 = yv_vec_with_cap((int64_t)sizeof(yv_string), 3, 23527, 21);
-yv_str t_69724 = (yv_str){"Choose this only if replacing the original field is intended.", 61};
-yv_string t_69725 = yv_string_from(t_69724, 23527, 86);
-*(yv_string *)yv_vec_push_slot(&t_69723, (int64_t)sizeof(yv_string), 23527, 21) = t_69725;
-t_69725 = (yv_string){0};
-yv_str t_69726 = (yv_str){"The field type must support take and the owner must have exclusive access.", 74};
-yv_string t_69727 = yv_string_from(t_69726, 23528, 99);
-*(yv_string *)yv_vec_push_slot(&t_69723, (int64_t)sizeof(yv_string), 23527, 21) = t_69727;
-t_69727 = (yv_string){0};
-yv_str t_69728 = (yv_str){"The prelude take operation must not be shadowed.", 48};
-yv_string t_69729 = yv_string_from(t_69728, 23529, 73);
-*(yv_string *)yv_vec_push_slot(&t_69723, (int64_t)sizeof(yv_string), 23527, 21) = t_69729;
-t_69729 = (yv_string){0};
-yv_vec t_69730 = v_245969;
-v_245969 = (yv_vec){0};
-sh_type_95 t_69731 = sh_fn_938(t_69718, t_69719, t_69720, t_69721, t_69722, t_69723, t_69730);
-t_69730 = (yv_vec){0};
-*(sh_type_95 *)yv_vec_push_slot(&((*v_245510)), (int64_t)sizeof(sh_type_95), 23525, 21) = t_69731;
-t_69731 = (sh_type_95){0};
-sh_drop_95(&(t_69731));
-sh_vec_drop_element_36(&(t_69730));
-yv_string_drop(&(t_69729));
-yv_string_drop(&(t_69727));
-yv_string_drop(&(t_69725));
-sh_vec_drop_element_1(&(t_69723));
-sh_vec_drop_element_36(&(v_245969));
+yv_str t_69719 = (yv_str){"E0401", 5};
+int64_t t_69720 = v_245513;
+yv_str t_69721 = (yv_str){"take", 4};
+yv_str t_69722 = (yv_str){"Move out by replacing the field with its default value", 54};
+yv_str t_69723 = (yv_str){"Consumes the field value and leaves its default value behind; makes the owning binding writable if needed.", 106};
+yv_vec t_69724 = yv_vec_with_cap((int64_t)sizeof(yv_string), 3, 23528, 21);
+yv_str t_69725 = (yv_str){"Choose this only if replacing the original field is intended.", 61};
+yv_string t_69726 = yv_string_from(t_69725, 23528, 86);
+*(yv_string *)yv_vec_push_slot(&t_69724, (int64_t)sizeof(yv_string), 23528, 21) = t_69726;
+t_69726 = (yv_string){0};
+yv_str t_69727 = (yv_str){"The field type must support take and the owner must have exclusive access.", 74};
+yv_string t_69728 = yv_string_from(t_69727, 23529, 99);
+*(yv_string *)yv_vec_push_slot(&t_69724, (int64_t)sizeof(yv_string), 23528, 21) = t_69728;
+t_69728 = (yv_string){0};
+yv_str t_69729 = (yv_str){"The prelude take operation must not be shadowed.", 48};
+yv_string t_69730 = yv_string_from(t_69729, 23530, 73);
+*(yv_string *)yv_vec_push_slot(&t_69724, (int64_t)sizeof(yv_string), 23528, 21) = t_69730;
+t_69730 = (yv_string){0};
+yv_vec t_69731 = v_245976;
+v_245976 = (yv_vec){0};
+sh_type_95 t_69732 = sh_fn_938(t_69719, t_69720, t_69721, t_69722, t_69723, t_69724, t_69731);
+t_69731 = (yv_vec){0};
+*(sh_type_95 *)yv_vec_push_slot(&((*v_245517)), (int64_t)sizeof(sh_type_95), 23526, 21) = t_69732;
+t_69732 = (sh_type_95){0};
+sh_drop_95(&(t_69732));
+sh_vec_drop_element_36(&(t_69731));
+yv_string_drop(&(t_69730));
+yv_string_drop(&(t_69728));
+yv_string_drop(&(t_69726));
+sh_vec_drop_element_1(&(t_69724));
+sh_vec_drop_element_36(&(v_245976));
 }
-yv_vec t_69732 = yv_vec_with_cap((int64_t)sizeof(sh_type_94), 0, 23531, 42);
-yv_vec v_246085 = t_69732;
-t_69732 = (yv_vec){0};
-sh_vec_drop_element_36(&(t_69732));
-int64_t t_69733 = v_245924;
-int64_t t_69734 = v_245934;
-yv_str t_69735 = v_245946;
-yv_str t_69736 = (yv_str){".clone()", 8};
-yv_string t_69737 = sh_fn_31(t_69735, t_69736);
-sh_type_94 t_69738 = sh_fn_876(t_69733, t_69734, yv_string_view(&(t_69737)));
-*(sh_type_94 *)yv_vec_push_slot(&(v_246085), (int64_t)sizeof(sh_type_94), 23532, 19) = t_69738;
-t_69738 = (sh_type_94){0};
-sh_drop_94(&(t_69738));
-yv_string_drop(&(t_69737));
-yv_str t_69739 = (yv_str){"E0401", 5};
-int64_t t_69740 = v_245506;
-yv_str t_69741 = (yv_str){"clone", 5};
-yv_str t_69742 = (yv_str){"Call the field's clone implementation", 37};
-yv_str t_69743 = (yv_str){"Calls the field's clone method; allocation, sharing and side effects follow that implementation.", 96};
-yv_vec t_69744 = yv_vec_with_cap((int64_t)sizeof(yv_string), 2, 23535, 17);
-yv_str t_69745 = (yv_str){"Choose this only if the clone implementation matches the intended ownership.", 76};
-yv_string t_69746 = yv_string_from(t_69745, 23535, 97);
-*(yv_string *)yv_vec_push_slot(&t_69744, (int64_t)sizeof(yv_string), 23535, 17) = t_69746;
-t_69746 = (yv_string){0};
-yv_str t_69747 = (yv_str){"The field must provide a valid clone operation.", 47};
-yv_string t_69748 = yv_string_from(t_69747, 23536, 68);
-*(yv_string *)yv_vec_push_slot(&t_69744, (int64_t)sizeof(yv_string), 23535, 17) = t_69748;
-t_69748 = (yv_string){0};
-yv_vec t_69749 = v_246085;
-v_246085 = (yv_vec){0};
-sh_type_95 t_69750 = sh_fn_938(t_69739, t_69740, t_69741, t_69742, t_69743, t_69744, t_69749);
-t_69749 = (yv_vec){0};
-*(sh_type_95 *)yv_vec_push_slot(&((*v_245510)), (int64_t)sizeof(sh_type_95), 23533, 17) = t_69750;
-t_69750 = (sh_type_95){0};
-sh_drop_95(&(t_69750));
-sh_vec_drop_element_36(&(t_69749));
-yv_string_drop(&(t_69748));
-yv_string_drop(&(t_69746));
-sh_vec_drop_element_1(&(t_69744));
-yv_str t_69751 = v_245491;
-sh_type_30 t_69752 = v_245749;
-int64_t t_69753 = v_245575;
-int64_t t_69754 = v_245506;
-sh_fn_942(t_69751, v_245495, v_245499, t_69752, t_69753, t_69754, &((*v_245510)));
-sh_vec_drop_element_36(&(v_246085));
-sh_drop_99(&(v_245805));
-}
-}
+yv_vec t_69733 = yv_vec_with_cap((int64_t)sizeof(sh_type_94), 0, 23532, 42);
+yv_vec v_246092 = t_69733;
+t_69733 = (yv_vec){0};
+sh_vec_drop_element_36(&(t_69733));
+int64_t t_69734 = v_245931;
+int64_t t_69735 = v_245941;
+yv_str t_69736 = v_245953;
+yv_str t_69737 = (yv_str){".clone()", 8};
+yv_string t_69738 = sh_fn_31(t_69736, t_69737);
+sh_type_94 t_69739 = sh_fn_876(t_69734, t_69735, yv_string_view(&(t_69738)));
+*(sh_type_94 *)yv_vec_push_slot(&(v_246092), (int64_t)sizeof(sh_type_94), 23533, 19) = t_69739;
+t_69739 = (sh_type_94){0};
+sh_drop_94(&(t_69739));
+yv_string_drop(&(t_69738));
+yv_str t_69740 = (yv_str){"E0401", 5};
+int64_t t_69741 = v_245513;
+yv_str t_69742 = (yv_str){"clone", 5};
+yv_str t_69743 = (yv_str){"Call the field's clone implementation", 37};
+yv_str t_69744 = (yv_str){"Calls the field's clone method; allocation, sharing and side effects follow that implementation.", 96};
+yv_vec t_69745 = yv_vec_with_cap((int64_t)sizeof(yv_string), 2, 23536, 17);
+yv_str t_69746 = (yv_str){"Choose this only if the clone implementation matches the intended ownership.", 76};
+yv_string t_69747 = yv_string_from(t_69746, 23536, 97);
+*(yv_string *)yv_vec_push_slot(&t_69745, (int64_t)sizeof(yv_string), 23536, 17) = t_69747;
+t_69747 = (yv_string){0};
+yv_str t_69748 = (yv_str){"The field must provide a valid clone operation.", 47};
+yv_string t_69749 = yv_string_from(t_69748, 23537, 68);
+*(yv_string *)yv_vec_push_slot(&t_69745, (int64_t)sizeof(yv_string), 23536, 17) = t_69749;
+t_69749 = (yv_string){0};
+yv_vec t_69750 = v_246092;
+v_246092 = (yv_vec){0};
+sh_type_95 t_69751 = sh_fn_938(t_69740, t_69741, t_69742, t_69743, t_69744, t_69745, t_69750);
+t_69750 = (yv_vec){0};
+*(sh_type_95 *)yv_vec_push_slot(&((*v_245517)), (int64_t)sizeof(sh_type_95), 23534, 17) = t_69751;
+t_69751 = (sh_type_95){0};
+sh_drop_95(&(t_69751));
+sh_vec_drop_element_36(&(t_69750));
+yv_string_drop(&(t_69749));
+yv_string_drop(&(t_69747));
+sh_vec_drop_element_1(&(t_69745));
+yv_str t_69752 = v_245498;
+sh_type_30 t_69753 = v_245756;
+int64_t t_69754 = v_245582;
+int64_t t_69755 = v_245513;
+sh_fn_942(t_69752, v_245502, v_245506, t_69753, t_69754, t_69755, &((*v_245517)));
+sh_vec_drop_element_36(&(v_246092));
+sh_drop_99(&(v_245812));
 }
 }
 }
 }
 }
 }
-static void sh_fn_944(yv_str v_246180, sh_type_33 v_246184, yv_vec v_246188, yv_str v_246195, int64_t v_246199, yv_vec *v_246203)
+}
+}
+static void sh_fn_944(yv_str v_246187, sh_type_33 v_246191, yv_vec v_246195, yv_str v_246202, int64_t v_246206, yv_vec *v_246210)
 {
 {
-yv_str t_69755 = v_246195;
-yv_str t_69756 = (yv_str){"E0403", 5};
-bool t_69757 = (yv_str_cmp(t_69755, t_69756) == 0);
-if (t_69757)
+yv_str t_69756 = v_246202;
+yv_str t_69757 = (yv_str){"E0403", 5};
+bool t_69758 = (yv_str_cmp(t_69756, t_69757) == 0);
+if (t_69758)
 {
-yv_str t_69758 = v_246180;
-int64_t t_69759 = v_246199;
-sh_fn_939(t_69758, v_246184, v_246188, t_69759, &((*v_246203)));
+yv_str t_69759 = v_246187;
+int64_t t_69760 = v_246206;
+sh_fn_939(t_69759, v_246191, v_246195, t_69760, &((*v_246210)));
 }
-yv_str t_69760 = v_246195;
-yv_str t_69761 = (yv_str){"E0401", 5};
-bool t_69762 = (yv_str_cmp(t_69760, t_69761) == 0);
-if (t_69762)
+yv_str t_69761 = v_246202;
+yv_str t_69762 = (yv_str){"E0401", 5};
+bool t_69763 = (yv_str_cmp(t_69761, t_69762) == 0);
+if (t_69763)
 {
-yv_str t_69763 = v_246180;
-int64_t t_69764 = v_246199;
-sh_fn_943(t_69763, v_246184, v_246188, t_69764, &((*v_246203)));
+yv_str t_69764 = v_246187;
+int64_t t_69765 = v_246206;
+sh_fn_943(t_69764, v_246191, v_246195, t_69765, &((*v_246210)));
 }
-yv_str t_69765 = v_246195;
-yv_str t_69766 = (yv_str){"E0302", 5};
-bool t_69767 = (yv_str_cmp(t_69765, t_69766) == 0);
-if (t_69767)
+yv_str t_69766 = v_246202;
+yv_str t_69767 = (yv_str){"E0302", 5};
+bool t_69768 = (yv_str_cmp(t_69766, t_69767) == 0);
+if (t_69768)
 {
-int64_t t_69768 = v_246199;
-sh_fn_941(v_246184, v_246188, t_69768, &((*v_246203)));
+int64_t t_69769 = v_246206;
+sh_fn_941(v_246191, v_246195, t_69769, &((*v_246210)));
 }
 }
 }
@@ -144704,18 +144706,18 @@ static const yv_source_entry yv_source_files[] = {
     {"alloc_builtins.yv", 20897},
     {"alloc_cleanup.yv", 21163},
     {"runtime_source.yv", 21234},
-    {"verify_io.yv", 21359},
-    {"verify_project.yv", 21688},
-    {"verify_repro.yv", 21852},
-    {"verify_sanitizers.yv", 21951},
-    {"fix_edits.yv", 22164},
-    {"fix_plan.yv", 22348},
-    {"fix_bindings.yv", 22380},
-    {"std/args.yv", 22593},
-    {"fmt_lex.yv", 22644},
-    {"fmt_layout.yv", 22782},
-    {"std/json.yv", 22920},
-    {"fix_candidates.yv", 23286},
+    {"verify_io.yv", 21360},
+    {"verify_project.yv", 21689},
+    {"verify_repro.yv", 21853},
+    {"verify_sanitizers.yv", 21952},
+    {"fix_edits.yv", 22165},
+    {"fix_plan.yv", 22349},
+    {"fix_bindings.yv", 22381},
+    {"std/args.yv", 22594},
+    {"fmt_lex.yv", 22645},
+    {"fmt_layout.yv", 22783},
+    {"std/json.yv", 22921},
+    {"fix_candidates.yv", 23287},
 };
 int main(int argc, char **argv) {
 yv_rt_init("main.yv");

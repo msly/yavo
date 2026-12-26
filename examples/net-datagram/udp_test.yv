@@ -1,4 +1,4 @@
-use std/{net, tcp}
+use std/{net, os, tcp}
 
 fn addr(ip: str, n: int) -> Endpoint { return Endpoint{ip: ip.toString(), port: n} }
 
@@ -81,7 +81,24 @@ fn badSend(s: DatagramSocket, peer: Endpoint, v: []byte, ms: int, code: int) {
     panic("unexpected send success")
 }
 
-fn arguments() -> () ! tcp.Error {
+// The default continues to require the entire legal 65507-byte datagram.
+// An independent native harness can explicitly require the precise Darwin
+// EMSGSIZE instead; any other error, or unexpected success, is a failure.
+fn sendMaximum(s: DatagramSocket, dest: Endpoint, big: []byte, expectedIo: int) -> bool ! tcp.Error {
+    net.sendTo(s, dest, big, 1000) catch e {
+        match e {
+            .Io(code) => {
+                if expectedIo > 0 && code == expectedIo { return false }
+                return err(e)
+            }
+            _ => return err(e)
+        }
+    }
+    assert(expectedIo == 0)
+    return true
+}
+
+fn arguments(expectedIo: int) -> () ! tcp.Error {
     var s = try net.bindDatagram(addr("127.0.0.1", 0))
     let t = try net.bindDatagram(addr("127.0.0.1", 0))
     let p = try net.datagramPort(t)
@@ -92,10 +109,18 @@ fn arguments() -> () ! tcp.Error {
     badSend(s, addr("127.0.0.1", 65536), small, 1000, 1)
     var big: Vec[byte] = []
     for i in 0..65507 { big.push(byte(i % 251)) }
-    try net.sendTo(s, addr("127.0.0.1", p), big, 1000)
     var dst: Vec[byte] = []
-    let msg = try net.receiveFrom(t, &dst, 65507, 1000)
-    one(msg, dst, big, "127.0.0.1", try net.datagramPort(s))
+    if try sendMaximum(s, addr("127.0.0.1", p), big, expectedIo) {
+        let msg = try net.receiveFrom(t, &dst, 65507, 1000)
+        one(msg, dst, big, "127.0.0.1", try net.datagramPort(s))
+    } else {
+        expectReadError(t, 16, 50, 3)
+        // Independently observed 8192-byte support is checked again through
+        // Yavo, with exact bytes, peer identity and no stale datagram.
+        try net.sendTo(s, addr("127.0.0.1", p), big[0..8192], 1000)
+        let recovered = try net.receiveFrom(t, &dst, 8192, 1000)
+        one(recovered, dst, big[0..8192], "127.0.0.1", try net.datagramPort(s))
+    }
     big.push(0)
     badSend(s, addr("127.0.0.1", p), big, 1000, 1)
     try net.closeDatagram(&s)
@@ -129,9 +154,16 @@ fn scoped() -> () ! tcp.Error {
 }
 
 fn main() {
+    let argv = os.args()
+    var expectedIo = 0
+    // Test-only, no platform guessing and no arbitrary ignored code.
+    if argv.len() != 1 {
+        if argv.len() != 3 || argv[1] != "--expected-max-send-io" || argv[2] != "40" { os.exit(2) }
+        expectedIo = 40
+    }
     exchange("127.0.0.1") catch e { panic("IPv4 ${mark(e)}") }
     exchange("::1") catch e { panic("IPv6 ${mark(e)}") }
-    arguments() catch e { panic("arguments ${mark(e)}") }
+    arguments(expectedIo) catch e { panic("arguments ${mark(e)}") }
     scoped() catch e { panic("worker ${mark(e)}") }
     for i in 0..300 {
         early() catch e {

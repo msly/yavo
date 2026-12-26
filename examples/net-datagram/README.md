@@ -9,7 +9,11 @@ The example only binds loopback and exits after four messages.
 `sendTo` sends one 0..65507-byte message to a numeric destination in the
 same family (nonzero port and non-wildcard address). Zero is a real datagram.
 Success means local acceptance, not remote delivery, order or exactly-once
-transport. The receiver never concatenates messages. In
+transport. The 65507-byte bound is argument validation, not a guarantee that
+the operating system accepts every such size. A smaller native packet-size
+limit is reported as the original `Io(code)`, never as a successful partial
+datagram or as a hidden fragmentation/retry. The receiver never concatenates
+messages. In
 `receiveFrom(s, &dst, limit, timeoutMs)`, 0..65535 is the maximum accepted
 payload length. Match the result:
 
@@ -46,3 +50,10 @@ cc -std=c17 -fno-strict-aliasing -O2 -DYV_ALLOC_CHECK -pthread examples/net-data
 (ulimit -n 24; "$OUT/audit" low)
 (ulimit -n 512; "$OUT/audit" table)
 ```
+
+The native seed network gate measures Darwin's actual independent loopback
+UDP size capability first. The unchanged default full-size success assertion
+is required on Linux/Windows; the test-only alternate is selected on Darwin
+only after native 65507-byte `EMSGSIZE` (40), no delivered datagram and a
+matching 8192-byte recovery are observed, then the Yavo operation must return
+that exact error and pass the remaining assertions. No OS settings change.

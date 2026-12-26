@@ -4723,6 +4723,35 @@ static int yv_socket_open(int family, int kind, yv_tcp_slot *listener, yv_tcp_fd
     return 0;
 }
 
+/* The native conversion can accept legacy or lossy spellings (for
+ * example, leading-zero IPv4 components or IPv6 scope suffixes). Validate
+ * decimal components independently before accepting a numeric identity.
+ * A dotted tail in an IPv6 literal uses the same IPv4 spelling contract. */
+static bool yv_ipv4_decimal(const char *s) {
+    for (int part = 0; part < 4; ++part) {
+        const char *start = s;
+        unsigned value = 0;
+        while (*s >= '0' && *s <= '9') {
+            if (s - start == 3) return false;
+            value = value * 10 + (unsigned)(*s++ - '0');
+        }
+        if (s == start || value > 255 || (s - start > 1 && *start == '0')) return false;
+        if (part == 3) return *s == 0;
+        if (*s++ != '.') return false;
+    }
+    return false;
+}
+
+static bool yv_numeric_spelling(const char *text, int family) {
+    if (strchr(text, '%')) return false;
+    if (family == AF_INET) return yv_ipv4_decimal(text);
+    if (strchr(text, '.')) {
+        const char *tail = strrchr(text, ':');
+        return tail && yv_ipv4_decimal(tail + 1);
+    }
+    return true;
+}
+
 /* Scope identifiers, bracketed URI literals, host names, embedded NUL and
  * abbreviated/legacy IPv4 numbers are not endpoints. Parse before opening.
  * No DNS. inet_pton uses bounded, private NUL-terminated storage. */
@@ -4736,6 +4765,7 @@ static int yv_tcp_address(yv_str ip, int64_t port, bool binding,
     memcpy(text, ip.ptr, (size_t)ip.len);
     text[ip.len] = 0;
     int family = strchr(text, ':') ? AF_INET6 : AF_INET;
+    if (!yv_numeric_spelling(text, family)) return 1;
     void *dst;
     memset(out, 0, sizeof *out);
     if (family == AF_INET6) {
@@ -4851,6 +4881,8 @@ static int yv_resolve_ips(yv_str host, yv_vec *out, int64_t *code, uint32_t line
     int rc = yv_tcp_ready();
     if (rc) { *code = rc; return 2; }
     int family = strchr(name, ':') ? AF_INET6 : AF_INET;
+    /* Scope is never representable; don't let a permissive parser erase it. */
+    if (strchr(name, '%') || (family == AF_INET6 && !yv_numeric_spelling(name, family))) return 1;
     struct in6_addr numeric;
 #ifdef _WIN32
     int literal = yv_ws_inet_pton(family, name, &numeric);
@@ -4860,6 +4892,9 @@ static int yv_resolve_ips(yv_str host, yv_vec *out, int64_t *code, uint32_t line
     const int overflow = EAI_OVERFLOW;
 #endif
     if (literal < 0) { *code = yv_tcp_error(); return 2; }
+    /* Preserve ordinary DNS labels. This stricter decimal spelling applies
+     * only to an IPv4 value that the OS identified as a numeric literal. */
+    if (literal && family == AF_INET && !yv_numeric_spelling(name, family)) return 1;
     if (!literal && (family == AF_INET6 || !yv_resolve_name(name, host.len))) return 1;
     struct addrinfo hint = {0}, *list = NULL;
     hint.ai_family = AF_UNSPEC;

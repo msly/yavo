@@ -100,6 +100,13 @@ int main(void) {
         expect(11,good,0,0,0,1,1,0); expect(12,good,2,EAI_FAIL,0,1,1,0);
         expect(0,STR("host\0hidden"),1,0,0,0,0,0); expect(0,STR("0x7f000001"),1,0,0,0,0,0);
     }
+    /* The injected provider handles valid mixed labels; malformed numeric
+     * spellings and scope identity never reach it. No real DNS call. */
+    expect(0,STR("alpha123.example."),0,0,3,1,1,0);
+    expect(0,STR("127.00.0.1"),1,0,0,0,0,0);
+    expect(0,STR("0177.0.0.1"),1,0,0,0,0,0);
+    expect(0,STR("::ffff:127.00.0.1"),1,0,0,0,0,0);
+    expect(0,STR("fe80::1%lo"),1,0,0,0,0,0);
     char edge[256]; memset(edge,'a',sizeof edge);
     for (int i=63; i<254; i+=64) edge[i]='.';
     edge[253]='.';

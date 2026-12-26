@@ -163,6 +163,9 @@ fn main() {
     badBind("", 0)
     badBind("localhost", 0)
     badBind("127.1", 0)
+    badBind("127.00.0.1", 0)
+    badBind("::ffff:127.00.0.1", 0)
+    badBind("::1%lo", 0)
     badBind("[::1]", 0)
     badBind("127.0.0.1\0x", 0)
     badBind("127.0.0.1", -1)
@@ -170,6 +173,17 @@ fn main() {
     badConnect("::1", 0, 1)
     badConnect("127.0.0.1", 1, 0)
     badConnect("0.0.0.0", 42, 10)
+    var own4 = net.bind(endpoint("127.0.0.1", 0)) catch _ { panic("private IPv4 fixture") }
+    var own6 = net.bind(endpoint("::1", 0)) catch _ { panic("private IPv6 fixture") }
+    let p4 = net.port(own4) catch _ { panic("private IPv4 port") }
+    let p6 = net.port(own6) catch _ { panic("private IPv6 port") }
+    badConnect("127.00.0.1", p4, 50)
+    badConnect("::ffff:127.00.0.1", p4, 50)
+    badConnect("::1%lo", p6, 50)
+    idle(own4)
+    idle(own6)
+    net.closeListener(&own4) catch _ { panic("private IPv4 fixture close") }
+    net.closeListener(&own6) catch _ { panic("private IPv6 fixture close") }
     exchange("127.0.0.1") catch e { panic("IPv4 exchange failed: ${label(e)}") }
     exchange("::1") catch e { panic("IPv6 exchange failed: ${label(e)}") }
     handoff() catch _ { panic("scoped handoff failed") }
