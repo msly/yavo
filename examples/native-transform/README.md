@@ -145,3 +145,28 @@ unchanged C and links it for the independent sanitizer with no generated-code
 edits. The actual product native-build test continues to use locked Zig.
 LSan is reported separately and is not assumed to work in restricted ptrace
 environments. Precompiled third-party archives themselves are not instrumented.
+
+## Experimental explicit C-only emission
+
+A trusted caller needing a different platform's existing C toolchain may
+request the exact same checked source generation without granting any
+object or linker authority:
+
+```sh
+yavo native-emit-c main.yv -o new.c --bind yavo_native_reverse
+```
+
+The command uses the same explicit `--bind` and `--resource` grammar,
+grant scope, duplicate/overlap restrictions and checked emitter as
+`native-build`. It accepts 1..16 explicit bindings and **no** native
+objects, linker options, response files, source- or environment-driven
+bindings. Ordinary commands remain unbound. It creates a new C file
+using the ordinary `emit-c` no-overwrite boundary. An external build
+must explicitly select a trusted ABI-compatible adapter, exact matching
+`compiler/runtime/yavo_rt.h`, and a supported C toolchain and flags. The
+emitter does not validate any foreign object, authorize an arbitrary
+library, start the linker, or claim the resulting binary is portable.
+This is an experimental C emission interface; native-build itself still
+supports only Linux ELF64. Platform compilation and execution must be
+verified separately. Like all native code, the chosen eventual adapter runs
+with full process authority.

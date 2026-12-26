@@ -565,12 +565,65 @@ fn repairWorker(file: str, path: str) -> int {
     return 0
 }
 
-// This invocation is the sole grant of native symbol and object authority.
-// No source declaration, environment variable or project manifest supplies
-// link arguments. Keep all established commands on their original paths.
+// Native-build remains the sole grant of object and link authority.
+// Both native commands grant symbol bindings only through explicit arguments.
+// No source declaration, environment variable or manifest supplies link flags.
 fn nativeArgumentError(message: str) -> int {
     eprintln(message)
     return 2
+}
+
+// Share the actual native-build grant grammar with the C-only path.
+// Nothing in a source file or manifest can widen these explicit grants.
+fn addNativeBinding(bindings: inout Vec[String], resource: bool, value: str) -> () ! String {
+    var binding = value.toString()
+    if resource { binding = support.join2("@", value) }
+    if !support.nativeSymbol(value) || !support.nativeBinding(binding) || bindings.len() >= 16 {
+        return err("invalid native symbol or too many bindings".toString())
+    }
+    for name in bindings {
+        if name == binding { return err("duplicate native symbol".toString()) }
+        if support.nativeBindingsOverlap(name, binding) { return err("overlapping native binding names".toString()) }
+    }
+    bindings.push(binding)
+}
+
+fn nativeGenerated(path: str, bindings: Vec[String]) -> String ! int {
+    let source = sourceText(path, false) catch message {
+        eprintln(message)
+        return err(3)
+    }
+    let loaded = loadProgram(source, path, false, false, false, false) catch problem {
+        rootDiagnostic(false, path, source, problem)
+        return err(1)
+    }
+    return codegen.generateNative(loaded.program, loaded.tokens, path, bindings)
+}
+
+// C-only grant, using the ordinary emit-c new-file boundary. This does not
+// claim to stage or validate any native object, nor start a linker or backend.
+// The explicit caller is responsible for linking trusted compatible objects.
+fn nativeEmitCommand(args: []str) -> int {
+    if args.len() < 7 || args[3] != "-o" || args[2].len() == 0 || args[2].startsWith("-") ||
+        args[4].len() == 0 {
+        return nativeArgumentError("usage: yavo native-emit-c <input.yv> -o <new output.c> [--bind <yavo_native_symbol> | --resource <yavo_native_group>] ...")
+    }
+    if args[2] == args[4] { return nativeArgumentError("refusing to overwrite the source file") }
+    var bindings: Vec[String] = []
+    var i = 5
+    while i < args.len() {
+        if i + 1 >= args.len() { return nativeArgumentError("missing native-emit-c option value") }
+        if args[i] != "--bind" && args[i] != "--resource" { return nativeArgumentError("unknown native-emit-c option") }
+        addNativeBinding(&bindings, args[i] == "--resource", args[i + 1]) catch message { return nativeArgumentError(message) }
+        i += 2
+    }
+    if bindings.len() == 0 { return nativeArgumentError("native-emit-c needs bindings") }
+    let generated = nativeGenerated(args[2], bindings) catch status { return status }
+    fs.writeNewText(args[4], generated) catch _ {
+        eprintln("cannot write output")
+        return 3
+    }
+    return 0
 }
 
 fn nativeCommand(args: []str) -> int {
@@ -590,17 +643,7 @@ fn nativeCommand(args: []str) -> int {
         if i + 1 >= args.len() { return nativeArgumentError("missing native-build option value") }
         let value = args[i + 1]
         if args[i] == "--bind" || args[i] == "--resource" {
-            var binding = value.toString()
-            if args[i] == "--resource" { binding = support.join2("@", value) }
-            if !support.nativeSymbol(value) || !support.nativeBinding(binding) || bindings.len() >= 16 {
-                eprintln("invalid native symbol or too many bindings")
-                return 2
-            }
-            for name in bindings {
-                if name == binding { return nativeArgumentError("duplicate native symbol") }
-                if support.nativeBindingsOverlap(name, binding) { return nativeArgumentError("overlapping native binding names") }
-            }
-            bindings.push(binding)
+            addNativeBinding(&bindings, args[i] == "--resource", value) catch message { return nativeArgumentError(message) }
         } else if args[i] == "--object" {
             let _valid = splitProjectPath(value) ?? return nativeArgumentError("native object must be a relative path without dot or parent components")
             var start = 0
@@ -622,15 +665,7 @@ fn nativeCommand(args: []str) -> int {
         i += 2
     }
     if bindings.len() == 0 || objects.len() == 0 { return nativeArgumentError("native-build needs bindings and objects") }
-    let source = sourceText(args[2], false) catch message {
-        eprintln(message)
-        return 3
-    }
-    let loaded = loadProgram(source, args[2], false, false, false, false) catch problem {
-        rootDiagnostic(false, args[2], source, problem)
-        return 1
-    }
-    let generated = codegen.generateNative(loaded.program, loaded.tokens, args[2], bindings)
+    let generated = nativeGenerated(args[2], bindings) catch status { return status }
     // Pin the cwd and output directory before starting the backend; only the
     // user's explicit objects under cwd can reach the isolated linker.
     let root = fs.openDir(".") catch problem {
@@ -659,6 +694,7 @@ fn command(args: []str) -> int {
     if name == "__fix-check" && args.len() == 4 { return repairWorker(args[2], args[3]) }
     if name == "__project-test-front" { return projectTestFront(args) }
     if name == "native-build" { return nativeCommand(args) }
+    if name == "native-emit-c" { return nativeEmitCommand(args) }
     if name == "allocations" { return allocationCommand(args) }
     if name == "fmt" { return fmt_cli.run(args) }
     if name == "fix" { return fix.run(args) }
