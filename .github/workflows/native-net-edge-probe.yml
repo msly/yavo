@@ -9,7 +9,6 @@ jobs:
     runs-on: macos-15
     timeout-minutes: 25
     env:
-      YAVO_HOME: ${{ runner.temp }}/yavo-home
       PYTHONUTF8: '1'
       PYTHONDONTWRITEBYTECODE: '1'
     steps:
@@ -24,6 +23,8 @@ jobs:
           path: ${{ runner.temp }}/yavo-home/toolchains
           key: yavo-seed-zig-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('compiler/toolchain.lock') }}
       - name: Exact seed and actual bounded native edge diagnostic
+        env:
+          YAVO_HOME: ${{ runner.temp }}/yavo-home
         run: |
           python3 -B tools/seed/seed.py check
           python3 -B tools/seed/seed.py build --require-current --output "$RUNNER_TEMP/net-edge-compiler"
