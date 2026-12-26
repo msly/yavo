@@ -714,39 +714,100 @@ static void yv_vec_reserve(yv_vec *v, int64_t elem, int64_t n, uint32_t line, ui
     yv_grow(&v->ptr, &v->cap, elem, n, line, col);
 }
 
-/* Experimental trusted local C boundary. The caller supplies the exact
- * signature and implementation. No pointer is exposed as a Yavo value.
- * Error 1: invalid/overlapping buffer or bound; 2: external status;
- * 3: missing or invalid written length. The visible output is empty on
- * error, and initialized bytes only are published after a successful call. */
+/* Experimental trusted local C boundary. The caller chooses the explicit
+ * fixed-width ABI. No raw pointer is exposed to Yavo. Error 1 invalid buffer,
+ * 2 external code, 3 invalid written length; owned resources additionally 4
+ * invalid slot or group. Native code is trusted, not sandboxed. */
 typedef int32_t (*yv_native_transform_fn)(const uint8_t *, uint64_t,
                                           uint8_t *, uint64_t, uint64_t *);
-static int yv_native_transform(yv_native_transform_fn call, yv_vec input,
-                               yv_vec *out, int64_t limit, int64_t *written,
-                               int64_t *code, uint32_t line, uint32_t col) {
+static int yv_native_prepare_output(yv_vec input, yv_vec *out, int64_t limit,
+                                    uint32_t line, uint32_t col) {
     const int64_t max_bytes = 16777216;
     out->len = 0;
     if (input.len < 0 || input.len > max_bytes || limit < 0 || limit > max_bytes)
         return 1;
-    /* Defensive check: generated code also rejects overlapping borrows.
-     * Subtract only in the known direction; no wrapping pointer addition. */
+    /* Defensive range check. The generated code also rejects overlapping
+     * borrows. Subtract in the known direction, avoiding wrapping addition. */
     if (input.len && out->cap) {
         uintptr_t a = (uintptr_t)input.ptr, b = (uintptr_t)out->ptr;
         if ((a >= b && a - b < (uint64_t)out->cap) ||
             (a < b && b - a < (uint64_t)input.len)) return 1;
     }
     yv_vec_reserve(out, 1, limit, line, col);
-    uint8_t empty_in = 0, empty_out = 0;
-    const uint8_t *src = input.len ? input.ptr : &empty_in;
-    uint8_t *dst = limit ? out->ptr : &empty_out;
-    if (limit) memset(dst, 0, (size_t)limit);
-    uint64_t actual = UINT64_MAX;
-    int32_t status = call(src, (uint64_t)input.len, dst, (uint64_t)limit, &actual);
+    if (limit) memset(out->ptr, 0, (size_t)limit);
+    return 0;
+}
+static int yv_native_publish_output(yv_vec *out, int64_t limit, int32_t status,
+                                    uint64_t actual, int64_t *written, int64_t *code) {
     if (status) { *code = status; return 2; }
     if (actual > (uint64_t)limit) return 3;
     out->len = (int64_t)actual;
     *written = out->len;
     return 0;
+}
+static int yv_native_transform(yv_native_transform_fn call, yv_vec input,
+                               yv_vec *out, int64_t limit, int64_t *written,
+                               int64_t *code, uint32_t line, uint32_t col) {
+    int prepared = yv_native_prepare_output(input, out, limit, line, col);
+    if (prepared) return prepared;
+    uint8_t empty_in = 0, empty_out = 0;
+    const uint8_t *src = input.len ? input.ptr : &empty_in;
+    uint8_t *dst = limit ? out->ptr : &empty_out;
+    uint64_t actual = UINT64_MAX;
+    int32_t status = call(src, (uint64_t)input.len, dst, (uint64_t)limit, &actual);
+    return yv_native_publish_output(out, limit, status, actual, written, code);
+}
+
+/* The generator ties the three checked literal names to one immutable
+ * descriptor. No external lookup, mutable registry or user-visible pointer.
+ * A non-null state left on failure must already be destroyable by this group. */
+typedef struct {
+    int32_t (*open)(const uint8_t *, uint64_t, void **);
+    int32_t (*apply)(void *, const uint8_t *, uint64_t, uint8_t *, uint64_t, uint64_t *);
+    void (*drop)(void *);
+} yv_native_resource_ops;
+typedef struct {
+    void *state;
+    const yv_native_resource_ops *ops;
+} yv_native_resource;
+static void yv_native_resource_drop(yv_native_resource *resource) {
+    yv_native_resource old = *resource;
+    *resource = (yv_native_resource){0};
+    if (old.state) old.ops->drop(old.state);
+}
+static int yv_native_resource_open(const yv_native_resource_ops *group, yv_vec input,
+                                    bool *has, yv_native_resource *slot, int64_t *code,
+                                    uint32_t line, uint32_t col) {
+    (void)line; (void)col;
+    if (*has) return 4;
+    if (input.len < 0 || input.len > 16777216) return 1;
+    uint8_t empty = 0;
+    void *state = NULL;
+    int32_t status = group->open(input.len ? input.ptr : &empty, (uint64_t)input.len, &state);
+    if (status) {
+        if (state) group->drop(state);
+        *code = status;
+        return 2;
+    }
+    if (!state) return 4;
+    *slot = (yv_native_resource){state, group};
+    *has = true;
+    return 0;
+}
+static int yv_native_resource_apply(const yv_native_resource_ops *group, yv_native_resource *resource,
+                                    yv_vec input, yv_vec *out, int64_t limit, int64_t *written,
+                                    int64_t *code, uint32_t line, uint32_t col) {
+    out->len = 0;
+    if (!resource->state || resource->ops != group) return 4;
+    int prepared = yv_native_prepare_output(input, out, limit, line, col);
+    if (prepared) return prepared;
+    uint8_t empty_in = 0, empty_out = 0;
+    const uint8_t *src = input.len ? input.ptr : &empty_in;
+    uint8_t *dst = limit ? out->ptr : &empty_out;
+    uint64_t actual = UINT64_MAX;
+    int32_t status = group->apply(resource->state, src, (uint64_t)input.len, dst,
+                                  (uint64_t)limit, &actual);
+    return yv_native_publish_output(out, limit, status, actual, written, code);
 }
 
 /* `v[a..b]`: a view of elements `a` up to (not including) `b`; it owns nothing. */

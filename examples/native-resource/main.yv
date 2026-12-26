@@ -1,0 +1,131 @@
+use std/native
+use api
+
+fn issue(e: native.ResourceError, expected: int) -> int {
+    match e {
+        .InvalidBuffer => assert(expected == 1)
+        .External(code) => assert(code == expected)
+        .InvalidLength => assert(expected == 3)
+        .InvalidResource => assert(expected == 4)
+    }
+    return -1
+}
+
+fn confirm(e: native.ResourceError, expected: int) {
+    let _ = issue(e, expected)
+}
+
+fn opened(data: []byte) -> native.Resource ! native.ResourceError {
+    var slot: ?native.Resource = none
+    try api.openBuffer(data, &slot)
+    let owner = take(&slot) ?? return err(.InvalidResource)
+    return owner
+}
+
+fn openError(data: []byte, expected: int) {
+    var slot: ?native.Resource = none
+    api.openBuffer(data, &slot) catch e {
+        let _ = issue(e, expected)
+        mustEmpty(&slot)
+        return
+    }
+    panic("expected open error")
+}
+
+fn fileError(data: []byte, expected: int) {
+    var slot: ?native.Resource = none
+    api.openFile(data, &slot) catch e {
+        let _ = issue(e, expected)
+        mustEmpty(&slot)
+        return
+    }
+    panic("expected file open error")
+}
+
+fn early(data: []byte) -> () ! native.ResourceError {
+    let owner = try opened(data)
+    if data[0] == 7 { return }
+    return err(.External(-90))
+}
+
+fn mustTake(slot: inout ?native.Resource) -> native.Resource {
+    if let owner = take(&slot) { return owner }
+    panic("missing owner")
+}
+
+fn mustEmpty(slot: inout ?native.Resource) {
+    if let _owner = take(&slot) { panic("unexpected owner") }
+}
+
+fn normal() {
+    let zero: Vec[byte] = [0]
+    let one: Vec[byte] = [1]
+    let two: Vec[byte] = [2]
+    let three: Vec[byte] = [3]
+    let four: Vec[byte] = [4]
+    let seven: Vec[byte] = [7]
+    let eight: Vec[byte] = [8]
+    let bad: Vec[byte] = [255]
+    let partial: Vec[byte] = [254]
+    let null: Vec[byte] = [253]
+    openError(bad, -11)
+    openError(partial, -13)
+    openError(null, 4)
+    var slot: ?native.Resource = none
+    api.openBuffer(two, &slot) catch _ { panic("create") }
+    api.openBuffer(three, &slot) catch e => confirm(e, 4)
+    var a = mustTake(&slot)
+    api.openBuffer(three, &slot) catch _ { panic("second") }
+    var b = mustTake(&slot)
+    var out: Vec[byte] = [99]
+    let first = api.buffer(two, &a, &out, 1) catch _ { panic("a1") }
+    assert(first == 1 && out[0] == 4)
+    let second = api.buffer(two, &b, &out, 1) catch _ { panic("b1") }
+    assert(second == 1 && out[0] == 5)
+    let third = api.buffer(two, &a, &out, 1) catch _ { panic("a2") }
+    assert(third == 1 && out[0] == 5)
+    let alias = api.file(zero, &a, &out, 1) catch e => issue(e, 4)
+    assert(alias == -1 && out.len() == 0)
+    let badCode: Vec[byte] = [251]
+    let huge: Vec[byte] = [252]
+    let unset: Vec[byte] = [250]
+    let fake: Vec[byte] = [249]
+    let x = api.buffer(badCode, &a, &out, 1) catch e => issue(e, -21)
+    assert(x == -1 && out.len() == 0)
+    let y = api.buffer(huge, &a, &out, 1) catch e => issue(e, 3)
+    assert(y == -1 && out.len() == 0)
+    let z = api.buffer(unset, &a, &out, 1) catch e => issue(e, 3)
+    assert(z == -1 && out.len() == 0)
+    let w = api.buffer(fake, &a, &out, 8) catch _ { panic("initialized range") }
+    assert(w == 8 && out.len() == 8)
+    for byteValue in out { assert(byteValue == 0) }
+    let capBad = api.buffer(one, &a, &out, -1) catch e => issue(e, 1)
+    assert(capBad == -1 && out.len() == 0)
+    var moved = a
+    let retry = api.buffer(one, &moved, &out, 1) catch _ { panic("retry") }
+    assert(retry == 1 && out[0] == 5)
+    let empty: Vec[byte] = []
+    let emptyResult = api.buffer(empty, &moved, &out, 0) catch _ { panic("empty") }
+    assert(emptyResult == 0 && out.len() == 0)
+
+    fileError(zero, -31)
+    fileError(two, -33)
+    fileError(three, -34)
+    api.openFile(one, &slot) catch _ { panic("file") }
+    var f = mustTake(&slot)
+    let n = api.file(zero, &f, &out, 2) catch _ { panic("file first") }
+    assert(n == 2 && out[0] == 0 && out[1] == 255)
+    let m = api.file(one, &f, &out, 1) catch _ { panic("independent fd") }
+    assert(m == 1 && out[0] == 0)
+    let k = api.file(zero, &f, &out, 3) catch _ { panic("file second") }
+    assert(k == 2 && out[0] == 10 && out[1] == 65)
+    let badFile = api.buffer(four, &f, &out, 1) catch e => issue(e, 4)
+    assert(badFile == -1 && out.len() == 0)
+    early(seven) catch _ { panic("early") }
+    early(eight) catch e => confirm(e, -90)
+}
+
+fn main() {
+    normal()
+    println("native resource heap and file: passed")
+}

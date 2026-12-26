@@ -1,0 +1,17 @@
+use std/native
+
+pub fn openBuffer(data: []byte, slot: inout ?native.Resource) -> () ! native.ResourceError {
+    return native.openResource("yavo_native_buffer", data, &slot)
+}
+
+pub fn buffer(data: []byte, owner: inout native.Resource, output: inout Vec[byte], cap: int) -> int ! native.ResourceError {
+    return native.applyResource("yavo_native_buffer", &owner, data, &output, cap)
+}
+
+pub fn openFile(data: []byte, slot: inout ?native.Resource) -> () ! native.ResourceError {
+    return native.openResource("yavo_native_file", data, &slot)
+}
+
+pub fn file(data: []byte, owner: inout native.Resource, output: inout Vec[byte], cap: int) -> int ! native.ResourceError {
+    return native.applyResource("yavo_native_file", &owner, data, &output, cap)
+}

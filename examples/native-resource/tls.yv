@@ -1,0 +1,73 @@
+use std/{fs, native, net, os, tcp}
+
+fn failCode(code: native.ResourceError) -> int {
+    match code {
+        .External(n) => return n
+        .InvalidBuffer => return -1
+        .InvalidLength => return -2
+        .InvalidResource => return -3
+    }
+    return -99
+}
+
+fn run(port: int, hostname: str, path: str) -> int {
+    let ca = fs.readBytesLimited(path, 65500) catch _ { return 2 }
+    if hostname.len() < 1 || hostname.len() > 255 { return 2 }
+    var config: Vec[byte] = [byte(hostname.len())]
+    for i in 0..hostname.len() { config.push(hostname[i]) }
+    for b in ca { config.push(b) }
+    var slot: ?native.Resource = none
+    native.openResource("yavo_native_tls", config, &slot) catch e {
+        println("open error ${failCode(e)}")
+        return 3
+    }
+    var client = take(&slot) ?? return 3
+    let stream = net.connect(net.Endpoint{ip: "127.0.0.1".toString(), port: port}, 1000) catch _ { return 4 }
+    var input: Vec[byte] = [0]
+    var output: Vec[byte] = []
+    let deadline = tcp.nowMs() + 5000
+    var completed = false
+    while tcp.nowMs() < deadline && !completed {
+        let n = native.applyResource("yavo_native_tls", &client, input, &output, 65536) catch e {
+            println("handshake error ${failCode(e)}")
+            return 5
+        }
+        if n < 1 || (output[0] != 0 && output[0] != 1) { return 6 }
+        completed = output[0] == 1
+        if n > 1 {
+            net.write(stream, output[1..n], 1000) catch _ { return 4 }
+        }
+        if !completed {
+            let packet = net.read(stream, 32768, 1000) catch _ { return 4 }
+            if packet.len() == 0 { return 5 }
+            input = [0]
+            for b in packet { input.push(b) }
+        }
+    }
+    if !completed { return 5 }
+    let ping: Vec[byte] = [1, 112, 105, 110, 103, 0, 255]
+    let sent = native.applyResource("yavo_native_tls", &client, ping, &output, 65536) catch _ { return 6 }
+    if sent < 2 || output[0] != 2 { return 6 }
+    net.write(stream, output[1..sent], 1000) catch _ { return 4 }
+    var received: Vec[byte] = []
+    while tcp.nowMs() < deadline && received.len() < 6 {
+        let packet = net.read(stream, 32768, 1000) catch _ { return 4 }
+        if packet.len() == 0 { return 6 }
+        input = [2]
+        for b in packet { input.push(b) }
+        let n = native.applyResource("yavo_native_tls", &client, input, &output, 65536) catch _ { return 6 }
+        if n < 1 || (output[0] != 0 && output[0] != 3) { return 6 }
+        for i in 1..n { received.push(output[i]) }
+    }
+    if received.len() != 6 || received[0] != 112 || received[1] != 111 || received[2] != 110 ||
+        received[3] != 103 || received[4] != 0 || received[5] != 255 { return 6 }
+    println("verified TLS ciphertext and binary echo")
+    return 0
+}
+
+fn main() {
+    let args = os.args()
+    if args.len() != 4 { os.exit(2) }
+    let port = args[1].parseInt() ?? 0
+    os.exit(run(port, args[2], args[3]))
+}

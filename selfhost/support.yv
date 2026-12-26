@@ -265,3 +265,27 @@ pub fn nativeSymbol(name: str) -> bool {
     }
     return true
 }
+
+// Internal encoded grant: @ group, otherwise one NET10 transform symbol.
+// The CLI never accepts @ syntax itself.
+pub fn nativeBinding(binding: str) -> bool {
+    if binding.startsWith("@") {
+        let base = binding[1..binding.len()]
+        return base.len() <= 90 && nativeSymbol(base)
+    }
+    return nativeSymbol(binding)
+}
+
+// A transform's C signature must not collide with a group's three symbols.
+pub fn nativeBindingsOverlap(first: str, second: str) -> bool {
+    if first.startsWith("@") && second.startsWith("@") { return first == second }
+    if first.startsWith("@") {
+        let base = first[1..first.len()]
+        return second == join2(base, "_open") || second == join2(base, "_apply") || second == join2(base, "_drop")
+    }
+    if second.startsWith("@") {
+        let base = second[1..second.len()]
+        return first == join2(base, "_open") || first == join2(base, "_apply") || first == join2(base, "_drop")
+    }
+    return first == second
+}

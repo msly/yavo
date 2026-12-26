@@ -579,7 +579,7 @@ fn nativeCommand(args: []str) -> int {
         return 2
     }
     if args.len() < 9 || args[3] != "-o" || args[2].len() == 0 || args[2].startsWith("-") {
-        eprintln("usage: yavo native-build <input.yv> -o <new relative executable> --bind <yavo_native_symbol> --object <relative .o/.a> ...")
+        eprintln("usage: yavo native-build <input.yv> -o <new relative executable> [--bind <yavo_native_symbol> | --resource <yavo_native_group>] --object <relative .o/.a> ...")
         return 2
     }
     let output = splitProjectPath(args[4]) ?? return nativeArgumentError("native-build requires a new relative executable path")
@@ -589,15 +589,18 @@ fn nativeCommand(args: []str) -> int {
     while i < args.len() {
         if i + 1 >= args.len() { return nativeArgumentError("missing native-build option value") }
         let value = args[i + 1]
-        if args[i] == "--bind" {
-            if !support.nativeSymbol(value) || bindings.len() >= 16 {
+        if args[i] == "--bind" || args[i] == "--resource" {
+            var binding = value.toString()
+            if args[i] == "--resource" { binding = support.join2("@", value) }
+            if !support.nativeSymbol(value) || !support.nativeBinding(binding) || bindings.len() >= 16 {
                 eprintln("invalid native symbol or too many bindings")
                 return 2
             }
             for name in bindings {
-                if name == value { return nativeArgumentError("duplicate native symbol") }
+                if name == binding { return nativeArgumentError("duplicate native symbol") }
+                if support.nativeBindingsOverlap(name, binding) { return nativeArgumentError("overlapping native binding names") }
             }
-            bindings.push(value.toString())
+            bindings.push(binding)
         } else if args[i] == "--object" {
             let _valid = splitProjectPath(value) ?? return nativeArgumentError("native object must be a relative path without dot or parent components")
             var start = 0

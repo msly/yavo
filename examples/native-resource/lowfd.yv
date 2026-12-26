@@ -1,0 +1,35 @@
+use std/native
+use api
+fn check(e: native.ResourceError, code: int) {
+    match e {
+        .External(actual) => assert(actual == code)
+        _ => panic("expected external failure")
+    }
+}
+fn mustTake(slot: inout ?native.Resource) -> native.Resource {
+    if let owner = take(&slot) { return owner }
+    panic("missing owner")
+}
+fn mustEmpty(slot: inout ?native.Resource) {
+    if let _owner = take(&slot) { panic("unexpected owner") }
+}
+fn main() {
+    let one: Vec[byte] = [1]
+    let two: Vec[byte] = [2]
+    let zero: Vec[byte] = [0]
+    for i in 0..64 {
+        var slot: ?native.Resource = none
+        api.openFile(one, &slot) catch _ { panic("first") }
+        var outer = mustTake(&slot)
+        api.openFile(two, &slot) catch e => check(e, -33)
+        mustEmpty(&slot)
+        api.openFile(one, &slot) catch e => check(e, -24)
+        mustEmpty(&slot)
+        var output: Vec[byte] = []
+        let n = api.file(zero, &outer, &output, 1) catch _ { panic("outer survives") }
+        assert(n == 1 && output[0] == 0)
+    }
+    var again: ?native.Resource = none
+    api.openFile(one, &again) catch _ { panic("final reuse") }
+    println("resource low fd: passed")
+}

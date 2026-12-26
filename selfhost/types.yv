@@ -375,7 +375,7 @@ pub fn dynCanErase(source: Type, target: Type) -> bool {
 // A mutable reference is linear but owns no storage. Movement and cleanup
 // must consult separate predicates, including through anonymous products.
 pub fn isCopy(reg: Registry, ty: Type) -> bool {
-    if ty.kind == .Datagram || ty.kind == .FsDir { return false }
+    if ty.kind == .Datagram || ty.kind == .FsDir || ty.kind == .NativeResource { return false }
     if ty.kind == .String || ty.kind == .Vec || ty.kind == .Map || ty.kind == .Set ||
         ty.kind == .Heap || ty.kind == .Deque || ty.kind == .RefMut || ty.kind == .Box || ty.kind == .Dyn || ty.kind == .Arena ||
         ty.kind == .Join || ty.kind == .Scope || sharedKind(ty.kind) { return false }
@@ -393,7 +393,7 @@ pub fn isCopy(reg: Registry, ty: Type) -> bool {
 }
 
 pub fn needsDrop(reg: Registry, ty: Type) -> bool {
-    if ty.kind == .Datagram || ty.kind == .FsDir { return true }
+    if ty.kind == .Datagram || ty.kind == .FsDir || ty.kind == .NativeResource { return true }
     if ty.kind == .String || ty.kind == .Vec || ty.kind == .Map || ty.kind == .Set || ty.kind == .Heap || ty.kind == .Deque || ty.kind == .Box || ty.kind == .Dyn || ty.kind == .Arena || ty.kind == .Scope || sharedKind(ty.kind) { return true }
     if ty.kind == .Optional { return needsDrop(reg, element(reg, ty)) }
     if ty.kind == .Tuple {
@@ -419,7 +419,7 @@ pub fn hasUserDrop(reg: Registry, ty: Type) -> bool {
 // through the runtime worklist. Visit each nominal node once so Box/Vec edges
 // in recursive types do not recurse forever while deciding that property.
 fn userDropInside(reg: Registry, ty: Type, seen: inout Vec[int]) -> bool {
-    if ty.kind == .Heap || ty.kind == .Dyn || ty.kind == .Datagram || ty.kind == .FsDir { return true }
+    if ty.kind == .Heap || ty.kind == .Dyn || ty.kind == .Datagram || ty.kind == .FsDir || ty.kind == .NativeResource { return true }
     if ty.kind == .Named {
         for decl in seen { if decl == ty.decl { return false } }
         seen.push(ty.decl)
@@ -451,8 +451,8 @@ pub fn mayRunUserDrop(reg: Registry, ty: Type) -> bool {
 // visited set across recursive nominal and dynamic edges. -1 means no blocker;
 // 0 is a non-cloneable builtin and 1 is a user destructor.
 fn cloneBlocker(reg: Registry, ty: Type, seen: inout Vec[int]) -> int {
-    if ty.kind == .Datagram || ty.kind == .FsDir { return 0 }
-    if sharedKind(ty.kind) && containsFsDir(reg, ty) { return 0 }
+    if ty.kind == .Datagram || ty.kind == .FsDir || ty.kind == .NativeResource { return 0 }
+    if sharedKind(ty.kind) && (containsFsDir(reg, ty) || containsNativeResource(reg, ty)) { return 0 }
     if ty.kind == .Heap || ty.kind == .RefMut || ty.kind == .Arena || ty.kind == .Mutex || ty.kind == .Guard ||
         ty.kind == .Join || ty.kind == .Scope { return 0 }
     if ty.kind == .Named || ty.kind == .Dyn {
@@ -594,13 +594,18 @@ pub fn containsFsDir(reg: Registry, ty: Type) -> bool {
     return typeMarkerInside(reg, ty, .FsDir, &seen)
 }
 
+pub fn containsNativeResource(reg: Registry, ty: Type) -> bool {
+    var seen: Vec[Type] = []
+    return typeMarkerInside(reg, ty, .NativeResource, &seen)
+}
+
 struct CapabilityVisit {
     ty: Type
     sync: bool
 }
 
 fn capabilityInside(reg: Registry, ty: Type, sync: bool, seen: inout Vec[CapabilityVisit]) -> bool {
-    if ty.kind == .FsDir { return false }
+    if ty.kind == .FsDir || ty.kind == .NativeResource { return false }
     if ty.kind == .Dyn {
         if sync { return dynSync(ty) }
         return dynSend(ty)
@@ -676,8 +681,8 @@ pub fn carriesBorrow(reg: Registry, ty: Type) -> bool {
 // Named cloneability is a monotone fixed point, allowing recursive Vec edges
 // without recursing through a nominal cycle while checking this predicate.
 pub fn cloneable(reg: Registry, ty: Type) -> bool {
-    if ty.kind == .Datagram || ty.kind == .FsDir { return false }
-    if sharedKind(ty.kind) && containsFsDir(reg, ty) { return false }
+    if ty.kind == .Datagram || ty.kind == .FsDir || ty.kind == .NativeResource { return false }
+    if sharedKind(ty.kind) && (containsFsDir(reg, ty) || containsNativeResource(reg, ty)) { return false }
     if ty.kind == .Heap || ty.kind == .RefMut || ty.kind == .Arena || ty.kind == .Mutex || ty.kind == .Guard ||
         ty.kind == .Join || ty.kind == .Scope { return false }
     if ty.kind == .Named { return reg.entries[ty.decl].cloneable }
@@ -725,6 +730,7 @@ pub fn cType(t: Type) -> String {
     if t.kind == .ProcessExit { return "sh_process_exit".toString() }
     if t.kind == .Datagram { return "yv_datagram".toString() }
     if t.kind == .FsDir { return "yv_fs_dir".toString() }
+    if t.kind == .NativeResource { return "yv_native_resource".toString() }
     if t.kind == .Ordering { return "int64_t".toString() }
     if t.kind == .Vec || t.kind == .Args || t.kind == .Slice { return "yv_vec".toString() }
     if t.kind == .Map || t.kind == .Set { return "yv_map".toString() }
@@ -843,6 +849,7 @@ pub fn describe(reg: Registry, ts: Vec[Token], t: Type) -> String {
     if t.kind == .ProcessExit { return "process.Exit".toString() }
     if t.kind == .Datagram { return "tcp.Datagram".toString() }
     if t.kind == .FsDir { return "fs.Dir".toString() }
+    if t.kind == .NativeResource { return "native.Resource".toString() }
     if t.kind == .Ordering { return "Ordering".toString() }
     if t.kind == .Vec { return support.join3("Vec[", describe(reg, ts, element(reg, t)), "]") }
     if t.kind == .Heap { return support.join3("Heap[", describe(reg, ts, element(reg, t)), "]") }
@@ -925,12 +932,14 @@ pub fn standardErrorName(module: int) -> str of static {
     if module == 7 { return "io.ReadError" }
     if module == 8 { return "tcp.Error" }
     if module == 9 { return "native.Error" }
+    if module == 10 { return "native.ResourceError" }
     return "<unknown standard error>"
 }
 
 pub fn standardVariant(ty: Type, name: str) -> int {
     if ty.kind != .StdError { return -1 }
-    if ty.decl == 9 {
+    if ty.decl == 9 || ty.decl == 10 {
+        if ty.decl == 10 && name == "InvalidResource" { return 3 }
         if name == "InvalidBuffer" { return 0 }
         if name == "External" { return 1 }
         if name == "InvalidLength" { return 2 }
@@ -958,7 +967,7 @@ pub fn standardVariantCount(ty: Type) -> int {
     if ty.kind != .StdError { return 0 }
     if ty.decl == 4 { return 2 }
     if ty.decl == 6 { return 5 }
-    if ty.decl == 7 || ty.decl == 8 { return 4 }
+    if ty.decl == 7 || ty.decl == 8 || ty.decl == 10 { return 4 }
     return 3
 }
 
@@ -996,7 +1005,7 @@ pub fn variantByName(reg: Registry, ts: Vec[Token], ty: Type, nameToken: int) ->
 
 pub fn variantPayloadCount(reg: Registry, ty: Type, variant: int) -> int {
     if ty.kind == .StdError {
-        if (ty.decl == 8 || ty.decl == 9) && variant != 1 { return 0 }
+        if (ty.decl == 8 || ty.decl == 9 || ty.decl == 10) && variant != 1 { return 0 }
         if variant >= 2 { return 0 }
         return 1
     }
@@ -1030,7 +1039,8 @@ pub fn variantName(reg: Registry, ts: Vec[Token], ty: Type, variant: int) -> Str
         return "Greater".toString()
     }
     if ty.kind == .StdError {
-        if ty.decl == 9 {
+        if ty.decl == 9 || ty.decl == 10 {
+            if ty.decl == 10 && variant == 3 { return "InvalidResource".toString() }
             if variant == 0 { return "InvalidBuffer".toString() }
             if variant == 1 { return "External".toString() }
             return "InvalidLength".toString()
@@ -1116,6 +1126,15 @@ pub fn builtinType(reg: Registry, ts: Vec[Token], token: int) -> Type {
             lexer.fail(ts, token, "E0010", "module 'fs' is not imported")
         }
         return primitive(.FsDir)
+    }
+    if ts[token].text == "native" && ts[token + 1].text == "." &&
+        (ts[token + 2].text == "Resource" || ts[token + 2].text == "ResourceError") {
+        if let _module = importedFile(reg, ts, token) { return primitive(.Unknown) }
+        if !reg.files[fileOf(reg, token)].importsNative {
+            lexer.fail(ts, token, "E0010", "module 'native' is not imported")
+        }
+        if ts[token + 2].text == "Resource" { return primitive(.NativeResource) }
+        return standardError(10)
     }
     if ts[token + 1].text != "." || (ts[token + 2].text != "Error" && ts[token + 2].text != "ReadError") {
         return primitive(.Unknown)
@@ -1259,6 +1278,13 @@ pub fn nativeTransformResult(reg: inout Registry) -> Type {
     return fallible(&reg, primitive(.Int), standardError(9))
 }
 
+pub fn nativeResourceResult(reg: inout Registry, opens: bool) -> Type {
+    reg.builtinErrors = reg.builtinErrors | (1 << 10)
+    var item = primitive(.Int)
+    if opens { item = primitive(.Unit) }
+    return fallible(&reg, item, standardError(10))
+}
+
 // Only the resolved std/process operation requests a new layout.
 pub fn processDirsResult(reg: inout Registry, runs: bool) -> Type {
     reg.builtinErrors = reg.builtinErrors | (1 << 5)
@@ -1368,6 +1394,11 @@ fn collectStandardResults(p: Program, ts: Vec[Token], reg: inout Registry) {
     }
     for index, token in ts {
         if token.kind == .Word && token.text == "Utf8Error" { reg.utf8Error = true }
+        if token.kind == .Word && token.text == "ResourceError" && index >= 2 &&
+            ts[index - 1].text == "." && ts[index - 2].text == "native" &&
+            p.files[fileOf(reg, index)].importsNative {
+            reg.builtinErrors = reg.builtinErrors | (1 << 10)
+        }
         // A signature or a qualified constructor can name ReadError without a call.
         if token.kind == .Word && token.text == "ReadError" && index >= 2 && ts[index - 1].text == "." {
             let file = p.files[fileOf(reg, index)]
@@ -1973,6 +2004,9 @@ fn resolveNamed(reg: inout Registry, p: Program, ts: Vec[Token], syn: TypeRef, e
         let builtin = builtinType(reg, ts, syn.name)
         if builtin.kind == .Datagram && syn.applicationStart >= 0 {
             lexer.fail(ts, syn.name, "E0001", "tcp.Datagram does not take type arguments")
+        }
+        if builtin.kind == .NativeResource && syn.applicationStart >= 0 {
+            lexer.fail(ts, syn.name, "E0001", "native.Resource does not take type arguments")
         }
         if builtin.kind == .FsDir && syn.applicationStart >= 0 {
             lexer.fail(ts, syn.name, "E0001", "fs.Dir does not take type arguments")

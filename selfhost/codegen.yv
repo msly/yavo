@@ -670,6 +670,7 @@ fn useMap(g: inout Generator, ty: Type) {
 fn dropName(reg: Registry, ty: Type) -> String {
     if ty.kind == .Datagram { return "yv_datagram_drop".toString() }
     if ty.kind == .FsDir { return "yv_fs_dir_drop".toString() }
+    if ty.kind == .NativeResource { return "yv_native_resource_drop".toString() }
     if ty.kind == .String { return "yv_string_drop".toString() }
     if ty.kind == .Scope { return "yv_drop_Scope".toString() }
     if types.sharedKind(ty.kind) { return support.join2("sh_drop_", types.cType(ty)) }
@@ -5276,6 +5277,8 @@ fn standardCallOp(module: int, name: str) -> int {
     if module == 2 && name == "readDirText" { return 47 }
     if module == 2 && name == "readDirBytes" { return 62 }
     if module == 9 && name == "transform" { return 63 }
+    if module == 9 && name == "openResource" { return 64 }
+    if module == 9 && name == "applyResource" { return 65 }
     if module == 2 && name == "copyNewExecutable" { return 48 }
     if module == 8 {
         if name == "listen" { return 31 }
@@ -5325,6 +5328,8 @@ fn standardCallValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout 
     if op == 33 || op == 34 || op == 39 || op == 46 { arity = 2 }
     if op == 35 || op == 36 || op == 47 || op == 48 || op == 62 { arity = 3 }
     if op == 20 || op == 54 || op == 61 || op == 63 { arity = 4 }
+    if op == 64 { arity = 3 }
+    if op == 65 { arity = 5 }
     if call.argCount != arity { lexer.fail(ts, call.token, "E0012", "wrong number of function arguments") }
     let dirOp = (op >= 45 && op <= 47) || op == 62
     var resultType = types.primitive(.Unknown)
@@ -5335,6 +5340,11 @@ fn standardCallValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout 
         }
     } else if op == 63 {
         resultType = types.nativeTransformResult(&reg)
+    } else if op == 64 || op == 65 {
+        resultType = types.nativeResourceResult(&reg, op == 64)
+        if g.allocOwner >= 0 {
+            traceSet(&g, "builtin", "native resource", 2, "trusted adapter allocation unknown, bounded output may grow", -1)
+        }
     } else if dirOp {
         resultType = types.fsDirResult(&reg, op == 47)
         if g.allocOwner >= 0 {
@@ -5417,19 +5427,24 @@ fn standardCallValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout 
     let inoutMark = g.inoutLocks.len()
     var args = String{}
     var i = 0
-    if op == 63 {
+    if op == 63 || op == 64 || op == 65 {
         let symbol = p.expressions[p.lists[call.argStart]]
         if symbol.kind != .Text {
-            lexer.fail(ts, symbol.token, "E0001", "native.transform requires a literal bound symbol")
+            if op == 63 { lexer.fail(ts, symbol.token, "E0001", "native.transform requires a literal bound symbol") }
+            lexer.fail(ts, symbol.token, "E0001", "native resource operation requires a literal bound group")
         }
         var approved = false
+        var binding = ts[symbol.token].text.clone()
+        if op != 63 { binding = support.join2("@", binding) }
         for name in g.nativeSymbols {
-            if name == ts[symbol.token].text { approved = true }
+            if name == binding { approved = true }
         }
         if !approved {
             lexer.fail(ts, symbol.token, "U0001", "native symbol is not explicitly bound by native-build")
         }
-        args.push(ts[symbol.token].text)
+        if op == 63 { args.push(ts[symbol.token].text) } else {
+            args.push(format("&sh_native_group_${ts[symbol.token].text}"))
+        }
         args.push(", ")
         i = 1
     }
@@ -5437,7 +5452,8 @@ fn standardCallValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout 
         let argId = p.lists[call.argStart + i]
         let argToken = p.expressions[argId].token
         if op == 25 || (op == 30 && i >= 5) || (op == 49 && i >= 6) || op == 50 || (op == 54 && i == 1) ||
-            (op == 58 && i >= 1 && i <= 3) || op == 59 || (op == 61 && i >= 2) || (op == 63 && i == 2) {
+            (op == 58 && i >= 1 && i <= 3) || op == 59 || (op == 61 && i >= 2) || (op == 63 && i == 2) ||
+            (op == 64 && i == 2) || (op == 65 && (i == 1 || i == 3)) {
             if p.expressions[argId].kind != .Ref {
                 lexer.fail(ts, argToken, "E0001", "an inout argument must be written as &place")
             }
@@ -5459,7 +5475,9 @@ fn standardCallValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout 
             }
             if op == 59 { outputType = types.primitive(.Datagram) }
             if (op == 58 || op == 61) && i == 3 { outputType = types.primitive(.Int) }
-            if op == 54 || (op == 58 && i == 1) || op == 63 { outputType = types.unary(&reg, .Vec, types.primitive(.Byte)) }
+            if op == 54 || (op == 58 && i == 1) || op == 63 || (op == 65 && i == 3) { outputType = types.unary(&reg, .Vec, types.primitive(.Byte)) }
+            if op == 64 { outputType = types.unary(&reg, .Optional, types.primitive(.NativeResource)) }
+            if op == 65 && i == 1 { outputType = types.primitive(.NativeResource) }
             if op == 50 {
                 var elem = types.primitive(.Byte)
                 if i == 1 { elem = types.primitive(.FsDir) }
@@ -5470,7 +5488,9 @@ fn standardCallValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout 
             let origin = placeBorrow(&g, target)
             let access = Value{ty: target.ty, name: String{}, root: target.root, sources: origin.sources, origins: origin.origins}
             for held in borrowRoots(g, access) { g.inoutLocks.push(held) }
-            args.push(format("&(${target.name}), "))
+            if op == 64 {
+                args.push(format("&(${target.name}).has, &(${target.name}).val, "))
+            } else { args.push(format("&(${target.name}), ")) }
             i += 1
             continue
         }
@@ -5497,8 +5517,8 @@ fn standardCallValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout 
         if (op == 46 || op == 47 || op == 62) && i == 0 { expected = types.primitive(.FsDir) }
         if op == 48 && i == 1 { expected = types.primitive(.FsDir) }
         if (op == 47 || op == 62) && i == 2 { expected = types.primitive(.Int) }
-        if op == 63 && i == 1 { expected = types.unary(&reg, .Slice, types.primitive(.Byte)) }
-        if op == 63 && i == 3 { expected = types.primitive(.Int) }
+        if (op == 63 || op == 64) && i == 1 || op == 65 && i == 2 { expected = types.unary(&reg, .Slice, types.primitive(.Byte)) }
+        if op == 63 && i == 3 || op == 65 && i == 4 { expected = types.primitive(.Int) }
         if op == 49 {
             if i <= 1 { expected = types.unary(&reg, .Slice, types.primitive(.String)) }
             if i == 3 { expected = types.unary(&reg, .Slice, types.primitive(.FsDir)) }
@@ -5587,6 +5607,8 @@ fn standardCallValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout 
     if op == 48 { function = "yv_fs_copy_new_executable" }
     if op == 62 { function = "yv_fs_read_dir_bytes" }
     if op == 63 { function = "yv_native_transform" }
+    if op == 64 { function = "yv_native_resource_open" }
+    if op == 65 { function = "yv_native_resource_apply" }
     // Register the Result only after argument expressions can no longer leave
     // via try/return; its zero initialization precedes every runtime branch.
     let result = typedValue(&g, reg, resultType, format("(${types.cType(resultType)}){0}"))
@@ -5805,7 +5827,7 @@ fn binaryValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regist
         }
         if lhs.ty.kind == .Vec || lhs.ty.kind == .Args || lhs.ty.kind == .Slice || lhs.ty.kind == .Result ||
             lhs.ty.kind == .Map || lhs.ty.kind == .Set || lhs.ty.kind == .Heap || lhs.ty.kind == .Deque || lhs.ty.kind == .Tuple || lhs.ty.kind == .Arena ||
-            lhs.ty.kind == .StdError || lhs.ty.kind == .Utf8Error || lhs.ty.kind == .ProcessExit || lhs.ty.kind == .FsDir || lhs.ty.kind == .Datagram ||
+            lhs.ty.kind == .StdError || lhs.ty.kind == .Utf8Error || lhs.ty.kind == .ProcessExit || lhs.ty.kind == .FsDir || lhs.ty.kind == .Datagram || lhs.ty.kind == .NativeResource ||
             (lhs.ty.kind == .Ordering && !equality) ||
             (lhs.ty.kind == .Named && (reg.entries[lhs.ty.decl].kind == .Struct || types.enumPayload(reg, lhs.ty) || !equality)) {
             lexer.fail(ts, e.token, "E0501", "this aggregate does not implement the required comparison")
@@ -5965,6 +5987,9 @@ fn fitValue(g: inout Generator, reg: Registry, ts: Vec[Token], token: int,
     if expected.kind == .Dyn && value.ty.kind == .Box {
         let child = types.element(reg, value.ty)
         if types.implements(reg, child, expected.decl) {
+            if types.containsNativeResource(reg, child) {
+                lexer.fail(ts, token, "E0001", "a value containing native.Resource cannot be erased into a dynamic box")
+            }
             if types.containsFsDir(reg, child) {
                 lexer.fail(ts, token, "E0001", "a value containing fs.Dir cannot be erased into a dynamic box")
             }
@@ -6493,6 +6518,7 @@ fn constructValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Reg
     if resolved.kind == .Channel { return channelConstruct(&g, p, ts, &reg, e, resolved) }
     if resolved.kind == .Datagram { lexer.fail(ts, typeToken, "E0001", "tcp.Datagram cannot be constructed directly") }
     if resolved.kind == .FsDir { lexer.fail(ts, typeToken, "E0001", "fs.Dir cannot be constructed directly") }
+    if resolved.kind == .NativeResource { lexer.fail(ts, typeToken, "E0001", "native.Resource cannot be constructed directly") }
     if resolved.kind != .Named { lexer.fail(ts, e.token, "E0001", "struct construction requires a struct type") }
     let index = resolved.decl
     let info = reg.entries[index]
@@ -8790,7 +8816,7 @@ fn declarations(g: inout Generator, p: Program, reg: Registry) {
     for ty in reg.unaries {
         if ty.kind == .Box || ty.kind == .Join || types.sharedKind(ty.kind) { emit(&g, format("typedef void *${types.cType(ty)};")) }
     }
-    for module in 1..10 {
+    for module in 1..11 {
         if (reg.builtinErrors & (1 << module)) != 0 {
             emit(&g, format("typedef struct sh_std_error_${module} { int64_t tag; int64_t payload; } sh_std_error_${module};"))
         }
@@ -8981,8 +9007,13 @@ pub fn generate(p: Program, ts: Vec[Token], filename: str, discardC: bool) -> St
 
 pub fn generateNative(p: Program, ts: Vec[Token], filename: str, symbols: Vec[String]) -> String {
     for symbol in symbols {
-        if !support.nativeSymbol(symbol) {
-            lexer.fail(ts, 0, "E0001", "invalid explicit native symbol")
+        if !support.nativeBinding(symbol) {
+            lexer.fail(ts, 0, "E0001", "invalid explicit native binding")
+        }
+        for old in symbols {
+            if old != symbol && support.nativeBindingsOverlap(old, symbol) {
+                lexer.fail(ts, 0, "E0001", "overlapping native binding names")
+            }
         }
     }
     var graph = AllocationGraph{}
@@ -9190,7 +9221,15 @@ fn generateWithGraph(p: Program, ts: Vec[Token], filename: str, repairWorker: bo
     emit(&g, "/* Generated by Yavo selfhost (bootstrap subset). */")
     emit(&g, "#include \"yavo_rt.h\"")
     for name in nativeSymbols {
-        emit(&g, format("extern int32_t ${name}(const uint8_t *, uint64_t, uint8_t *, uint64_t, uint64_t *);"))
+        if name.startsWith("@") {
+            let base = name[1..name.len()]
+            emit(&g, format("extern int32_t ${base}_open(const uint8_t *, uint64_t, void **);"))
+            emit(&g, format("extern int32_t ${base}_apply(void *, const uint8_t *, uint64_t, uint8_t *, uint64_t, uint64_t *);"))
+            emit(&g, format("extern void ${base}_drop(void *);"))
+            emit(&g, format("static const yv_native_resource_ops sh_native_group_${base} = {${base}_open, ${base}_apply, ${base}_drop};"))
+        } else {
+            emit(&g, format("extern int32_t ${name}(const uint8_t *, uint64_t, uint8_t *, uint64_t, uint64_t *);"))
+        }
     }
     declarations(&g, p, reg)
     // All instances and layouts are now known, including callees discovered
@@ -9703,6 +9742,9 @@ fn savedHeapConstructor(g: inout Generator, p: Program, ts: Vec[Token], reg: ino
         if types.containsDatagram(reg, outer.ty) {
             lexer.fail(ts, callback.token, "E0001", "a stored comparator cannot capture a value containing tcp.Datagram")
         }
+        if types.containsNativeResource(reg, outer.ty) {
+            lexer.fail(ts, callback.token, "E0001", "a stored comparator cannot capture a value containing native.Resource")
+        }
         if types.containsFsDir(reg, outer.ty) {
             lexer.fail(ts, callback.token, "E0001", "a stored comparator cannot capture a value containing fs.Dir")
         }
@@ -10079,6 +10121,9 @@ fn sharedValue(g: inout Generator, p: Program, ts: Vec[Token], reg: inout Regist
 }
 
 fn sharedClone(g: inout Generator, reg: Registry, ts: Vec[Token], e: Expression, value: Value) -> Value {
+    if types.containsNativeResource(reg, value.ty) {
+        lexer.fail(ts, e.token, "E0001", "a handle containing native.Resource cannot be cloned")
+    }
     if types.containsFsDir(reg, value.ty) {
         lexer.fail(ts, e.token, "E0001", "a handle containing fs.Dir cannot be cloned")
     }

@@ -1,0 +1,41 @@
+// Independent sanitizer client of the same checked generator. This is only a
+// two-source fixture loader: normal/lowfd use api.yv, TLS uses embedded std/net.
+// Actual native-build tests separately use the production BFS.
+use std/{fs, io, os}
+use lexer
+use parser
+use codegen
+use std_source
+
+fn main() {
+    let args = os.args()
+    assert(args.len() == 2)
+    let path = args[1]
+    let entry = fs.readText(path) catch _ { panic("entry") }
+    var tokens: Vec[lexer.Token] = []
+    let _root = lexer.lexIntoMode(entry, path, &tokens, false) catch _ { panic("lex entry") }
+    var state = parser.startParse()
+    parser.parseFile(&state, tokens)
+    assert(state.files[0].importCount == 1)
+    let imported = state.files[0].importStart
+    let alias = tokens[state.imports[imported].alias].text.clone()
+    var names: Vec[String] = []
+    var other = String{}
+    var otherPath = String{}
+    if alias == "api" {
+        otherPath = "api.yv".toString()
+        other = fs.readText(otherPath) catch _ { panic("api") }
+        names = ["@yavo_native_buffer".toString(), "@yavo_native_file".toString()]
+    } else if alias == "net" {
+        otherPath = "std/net.yv".toString()
+        other = std_source.read("std/net")
+        names = ["@yavo_native_tls".toString()]
+    } else { panic("unexpected fixture import") }
+    state.imports[imported].file = 1
+    let _more = lexer.lexIntoMode(other, otherPath, &tokens, false) catch _ { panic("lex dependency") }
+    parser.parseFile(&state, tokens)
+    assert(state.files[1].importCount == 0)
+    let program = parser.finishParse(&state)
+    let generated = codegen.generateNative(program, tokens, path, names)
+    io.writeAll(generated) catch _ { panic("emit") }
+}
