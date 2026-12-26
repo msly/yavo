@@ -129,7 +129,7 @@ fn main() {
 - **旧回环 TCP 入口（YV-D5 实验）**：`use std/tcp`。旧入口只连 `127.0.0.1`；`tcp.listen()` 仅绑定回环临时端口，`tcp.port(listener)` 取端口。连接、接受、读和写用显式毫秒超时；`tcp.read` 返回字节，空向量表示 EOF。成功打开的令牌要显式 `tcp.close`；过期令牌返回 `.Closed`，不会关掉新连接。
 - **表单查询（`std/url.parseQuery`）**：`use std/url` 后调用 `url.parseQuery(query)`；传入不带前导 `?` 的原始查询。先按 `&` 切字段，再按每个字段的首个 `=` 分键和值，最后分别做表单解码（`+` 是空格，`%2B` 是字面 `+`）。跳过空字段，裸键的值为 `""`；保留空键、空值和重复键的原顺序。例：`&&tag=一+二&tag=%2B&裸&=值&blank=&=&eq=a=b&` 依次得到 `("tag","一 二")`、`("tag","+")`、`("裸","")`、`("","值")`、`("blank","")`、`("","")`、`("eq","a=b")`。错误的 `offset` 从整个传入查询的第 0 **字节**起算，不按字符数：`词=雪&x=%Q0` 的 `%` 在字节 10（`词`、`雪` 各占 3 字节），返回 `invalid-escape`。
 - **类型化 TCP（实验版）**：`use std/net`；`net.bind(Endpoint{ip: "127.0.0.1".toString(), port: 0})` 由系统选端口，`net.port` 读取实际端口。显式数字地址可为 IPv4 / IPv6，不查 DNS；通配监听必须显式给出。监听器和流在作用域结束时自动关闭；`net.localEndpoint(stream)` 和 `net.peerEndpoint(stream)` 借用活跃流并返回拥有型数字地址及实际端口（不查 DNS）；`net.shutdownWrite` 只结束发送，仍可接收回复。旧版 `tcp.listen()` / `tcp.connect(port, ms)` 和 HTTP 仍然仅使用回环。
-- **有界 TCP 服务（实验版）**：`netserve.create(workers, waiting)` 保留阻塞背压；`netserve.createRejecting(workers, waiting, maxDispatchMs)` 显式选择满载即关闭新接收流、worker 出队时丢弃过期流。后者不是定时主动关闭排队流或硬会话期限。使用原 `serve` 时协作停止、排空并借用 listener；可选 `serveOwned` 显式消费 listener（失败也消费），停止 accept 后先关闭 listener、丢弃未派发队列，再等待已经派发的处理器自然返回。非超时 accept 错误优先，正常 accept 结束的关闭错误可见；不强制取消、不承诺硬时限。
+- **有界 TCP 服务（实验版）**：`netserve.create(workers, waiting)` 保留阻塞背压；`netserve.createRejecting(workers, waiting, maxDispatchMs)` 显式选择满载即关闭新接收流、worker 出队时丢弃过期流。后者不是定时主动关闭排队流或硬会话期限。使用原 `serve` 时协作停止、排空并借用 listener；可选 `serveOwned` 显式消费 listener（失败也消费），停止 accept 后先关闭 listener、丢弃未派发队列，再等待已经派发的处理器自然返回。非超时 accept 错误优先，正常 accept 结束的关闭错误可见；`netserve.stopping(server)` 查询停止请求（不代表已关 listener 或已完成 join），不强制取消、不承诺硬时限。
 - **回环 HTTP/1.1（实验版）**：`use std/http` 后，`get` 和 `post` 只接收本机端口及以 `/` 开头的路径与查询，不接收完整 URL。`http.listen()` 创建 `HttpListener`，用 `http.port(listener)` 查端口。`accept` 只收 GET，`acceptRequest` 可收 GET 和有大小上限的 POST。对返回的 `HttpConnection` 调用 `http.respond(&conn, 200, body, timeoutMs)` 一次，成功或失败都会尝试关闭。放弃请求用 `http.closeConnection(&conn)`，结束监听用 `http.closeListener(&listener)`；需要检查关闭错误时不要只依赖 Drop。单请求连接，固定长度，头最多 8192 字节、64 个字段，响应体最多 1 MiB UTF-8；不支持 TLS、DNS、重定向、分块编码或连接复用。
 - **有界流（实验版）**：`use std/input`，普通文件用 `input.open(path)` 并处理错误，借用标准输入用 `input.stdin()`。对同一 `Input` 选择文本 `read` / `readBlock` 或字节 `readBytes`，不要混用文本与字节。短读不是 EOF，成功读到空块才是 EOF。`input.close(&stream)` 不关闭底层标准输入。读 CSV 记录可直接用 `csv.open` / `csv.stdin` 配合 `csv.next`。
 - **有符号十六进制（实验版）**：`use std/fmt` 后，`fmt.hex(-255)` 返回拥有的 `String` `"-ff"`。小写、不带 `0x`、不补零；负数用负号加绝对值的十六进制，支持完整 `int` 范围。原来的 `format` 插值不变。
@@ -427,6 +427,7 @@ pub struct Server { … }
 pub fn create(workers: int, waiting: int) -> Server ! tcp.Error
 pub fn createRejecting(workers: int, waiting: int, maxDispatchMs: int) -> Server ! tcp.Error
 pub fn stop(server: Server)
+pub fn stopping(server: Server) -> bool
 pub fn serve[H: StreamHandler](server: Server, listener: Listener, handler: H, pollMs: int) -> () ! tcp.Error
 pub fn serveOwned[H: StreamHandler](server: Server, listener: sink Listener, handler: H, pollMs: int) -> () ! tcp.Error
 ```

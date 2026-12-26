@@ -8,7 +8,7 @@
 - [可信本地 C 字节转换（Linux 实验）](../examples/native-transform/README.md)：显式 `native-build` 授权固定宽度符号与对象，`std/native.transform` 保持借用/输出边界；不是任意 FFI 或 TLS。固定目录的 `fs.readDirBytes` 支持有界二进制读取。
 - [显式域名解析](../examples/net-resolve/README.md)：`net.resolve(host, port)` 同步返回去重的数字端点；不连接，不承诺超时或取消。
 - [UDP 数据报](../examples/net-datagram/README.md)：沿用同一 Endpoint 与错误类型，显式绑定数字地址；区分空报文、整包丢弃的截断和接收超时。
-- [有界阻塞服务](../examples/net-service/README.md)：普通 `std/netserve` 复用作用域线程和有界 Channel；支持背压、排空、协作停止；可显式选择满队列拒绝与出队过期丢弃（`createRejecting`）。默认 `serve` 借用 listener 并排空已接纳任务；可选 `serveOwned` 消费 listener，停止 accept 后先关 listener、丢弃未派发队列，再等待活跃任务自然完成。不提供硬队列期限、事件循环或强制取消。
+- [有界阻塞服务](../examples/net-service/README.md)：普通 `std/netserve` 复用作用域线程和有界 Channel；支持背压、排空、协作停止；可显式选择满队列拒绝与出队过期丢弃（`createRejecting`）。默认 `serve` 借用 listener 并排空已接纳任务；可选 `serveOwned` 消费 listener，停止 accept 后先关 listener、丢弃未派发队列，再等待活跃任务自然完成。`netserve.stopping(server)` 只读停止请求标记，不表示已关闭或已join。不提供硬队列期限、事件循环或强制取消。
 - CSV 读取默认不解释表头。要校验当前已完成记录的列名，请调用 [`csv.validateHeader`](../tools/release/AGENTS.md#stdcsv)；见 [CSV 转 NDJSON](../examples/csv-to-ndjson/README.md#reuse-without-this-cli) 和 [双列分组](../examples/csv-group-count/README.md)。
 - [单次字面切分](../examples/strings-native-tests/README.md)：strings.splitOnce 返回两侧的输入借用视图，区分未匹配和空后缀。
 - 可恢复 UTF-8 转换是编译器内建，不在普通库签名清单；见[速查卡](cheatsheet.md)与[有界输入成本](input-stream.md#文本块的缓冲区)。

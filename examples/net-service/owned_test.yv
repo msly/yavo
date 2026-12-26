@@ -24,13 +24,17 @@ fn bound() -> Listener ! tcp.Error { return net.bind(Endpoint{ip: "127.0.0.1".to
 
 fn test() -> () ! tcp.Error {
     let s = try netserve.create(1, 1)
+    assert(!netserve.stopping(s))
     let bad = try bound()
     let badPort = try net.port(bad)
     assert(result(s, bad, 0) == 1)
+    assert(!netserve.stopping(s))
     // Invalid poll did not consume the run, but the sink was consumed.
     assert(!connectable(badPort))
     netserve.stop(s)
+    assert(netserve.stopping(s))
     netserve.stop(s)
+    assert(netserve.stopping(s))
     let stopped = try bound()
     let stoppedPort = try net.port(stopped)
     assert(result(s, stopped, 10) == 0)
@@ -44,7 +48,9 @@ fn test() -> () ! tcp.Error {
     var closed = try bound()
     try net.closeListener(&closed)
     try net.closeListener(&closed)
+    assert(!netserve.stopping(broken))
     assert(result(broken, closed, 10) == 2)
+    assert(netserve.stopping(broken))
     netserve.stop(broken)
 }
 

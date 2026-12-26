@@ -88,7 +88,12 @@ a long active-handler join.
 A non-timeout accept error remains primary even if listener close itself
 fails; on an otherwise successful accept loop an explicit close error is
 returned after queue cleanup and worker join. Closing disarms the owner.
-Repeated stop is idempotent. An invalid poll still does not consume a
+Repeated stop is idempotent. `netserve.stopping(server)` reads the existing
+request flag under the short control mutex. It becomes true when stop
+is requested or the accept loop ends, including errors; it does **not**
+mean the listener has closed, all active handlers have returned or join
+is complete. Supervisors can stop sibling services before waiting for
+this service's final Result. An invalid poll still does not consume a
 Server run, but the sink listener has transferred. In contrast, original
 `serve` borrows its listener and drains all previously admitted handlers,
 including those waiting after stop; its contract is unchanged.
