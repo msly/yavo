@@ -1,0 +1,102 @@
+use std/{net, os, tcp}
+
+fn show(stage: str, e: tcp.Error) {
+    match e {
+        .Io(code) => println("${stage} Io ${code}")
+        .InvalidArgument => println("${stage} InvalidArgument")
+        .Timeout => println("${stage} Timeout")
+        .Closed => println("${stage} Closed")
+    }
+}
+
+fn discardAndRecover(s: DatagramSocket, t: DatagramSocket, dest: Endpoint, fromPort: int) -> () ! tcp.Error {
+    var dst: Vec[byte] = [99]
+    let _ = net.receiveFrom(t, &dst, 16, 50) catch e {
+        show("after-send-error", e)
+        assert(dst.len() == 0)
+        let next: Vec[byte] = [0, 255, 42]
+        try net.sendTo(s, dest, next, 1000)
+        let r = try net.receiveFrom(t, &dst, 16, 1000)
+        match r {
+            .Received(peer) => assert(peer.ip == "127.0.0.1" && peer.port == fromPort)
+            .Truncated => panic("recovery truncated")
+        }
+        assert(dst.len() == 3 && dst[0] == 0 && dst[1] == 255 && dst[2] == 42)
+        println("recovery OK")
+        return
+    }
+    panic("failed send unexpectedly published a datagram")
+}
+
+fn udp(size: int) -> int {
+    let s = net.bindDatagram(Endpoint{ip: "127.0.0.1".toString(), port: 0}) catch e {
+        show("bind-sender", e)
+        return 1
+    }
+    let t = net.bindDatagram(Endpoint{ip: "127.0.0.1".toString(), port: 0}) catch e {
+        show("bind-receiver", e)
+        return 1
+    }
+    let fromPort = net.datagramPort(s) catch e {
+        show("sender-port", e)
+        return 1
+    }
+    let port = net.datagramPort(t) catch e {
+        show("receiver-port", e)
+        return 1
+    }
+    let dest = Endpoint{ip: "127.0.0.1".toString(), port: port}
+    var payload: Vec[byte] = []
+    for i in 0..size { payload.push(byte(i % 251)) }
+    net.sendTo(s, dest, payload, 1000) catch e {
+        show("send", e)
+        discardAndRecover(s, t, dest, fromPort) catch other {
+            show("recovery", other)
+            return 1
+        }
+        return 0
+    }
+    println("send OK ${size}")
+    var dst: Vec[byte] = []
+    let msg = net.receiveFrom(t, &dst, 65535, 1000) catch e {
+        show("receive", e)
+        return 1
+    }
+    match msg {
+        .Received(peer) => assert(peer.ip == "127.0.0.1" && peer.port == fromPort)
+        .Truncated => panic("unexpected truncation")
+    }
+    assert(dst.len() == payload.len())
+    for i in 0..dst.len() { assert(dst[i] == payload[i]) }
+    println("receive OK ${dst.len()}")
+    return 0
+}
+
+fn resolve(name: str) -> int {
+    let endpoints = net.resolve(name, 0) catch e {
+        show("resolve", e)
+        return 0
+    }
+    println("resolve OK ${endpoints.len()}")
+    for endpoint in endpoints { println("${endpoint.ip} ${endpoint.port}") }
+    return 0
+}
+
+fn main() {
+    let argv = os.args()
+    if argv.len() != 3 { os.exit(2) }
+    var rc = 2
+    if argv[1] == "udp" {
+        let size = argv[2].parseInt() ?? -1
+        if size < 0 || size > 65508 { os.exit(2) }
+        rc = udp(size)
+    } else if argv[1] == "resolve" {
+        let name = argv[2]
+        // Only fixed numeric and legacy numeric spellings; no hostname lookup.
+        if name != "127.0.0.1" && name != "0:0:0:0:0:0:0:1" &&
+            name != "127.1" && name != "2130706433" && name != "0x7F.1" && name != "0177.0.0.1" &&
+            name != "[::1]" && name != "fe80::1%lo" && name != "not::ipv6" { os.exit(2) }
+        rc = resolve(name)
+    }
+    if rc != 0 { os.exit(rc) }
+}

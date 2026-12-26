@@ -1,0 +1,40 @@
+name: Isolated macOS network edge diagnosis
+on:
+  push:
+    branches: [net14-mac-edge-probe-staging]
+permissions:
+  contents: read
+jobs:
+  native-edge:
+    runs-on: macos-15
+    timeout-minutes: 25
+    env:
+      YAVO_HOME: ${{ runner.temp }}/yavo-home
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - name: Preserve exact source bytes on ephemeral runner
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Restore the locked Zig toolchain
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: ${{ runner.temp }}/yavo-home/toolchains
+          key: yavo-seed-zig-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('compiler/toolchain.lock') }}
+      - name: Exact seed and actual bounded native edge diagnostic
+        run: |
+          python3 -B tools/seed/seed.py check
+          python3 -B tools/seed/seed.py build --require-current --output "$RUNNER_TEMP/net-edge-compiler"
+          python3 -B tools/ci/native_net_edge_probe.py --compiler "$RUNNER_TEMP/net-edge-compiler/yavo" --output "$RUNNER_TEMP/net-edge-evidence"
+      - name: Preserve actual native diagnostic outcomes even on failure
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: native-net-edge-macos-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}/net-edge-compiler/receipt.json
+            ${{ runner.temp }}/net-edge-evidence/receipt.json
+          if-no-files-found: warn
+          retention-days: 14
