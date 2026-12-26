@@ -254,3 +254,14 @@ pub fn diagnosticJson(source: str, path: str, start: int, end: int, code: str, m
     out.push("}")
     return out
 }
+
+// Narrow names admitted by the experimental native binding, never raw C.
+pub fn nativeSymbol(name: str) -> bool {
+    if !name.startsWith("yavo_native_") || name.len() <= 12 || name.len() > 96 { return false }
+    for i in 0..name.len() {
+        let ch = name[i]
+        if !(ch >= 'a' && ch <= 'z') && !(ch >= 'A' && ch <= 'Z') &&
+            !(ch >= '0' && ch <= '9') && ch != '_' { return false }
+    }
+    return true
+}

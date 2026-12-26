@@ -1,0 +1,51 @@
+use std/native
+use codec
+
+fn expectError(e: native.Error, expected: int) {
+    match e {
+        .InvalidBuffer => assert(expected == 1)
+        .External(code) => assert(code == expected)
+        .InvalidLength => assert(expected == 3)
+    }
+}
+
+fn errorCode(e: native.Error, expected: int) -> int {
+    expectError(e, expected)
+    return -1
+}
+
+fn main() {
+    let src: Vec[byte] = [0, 255, 1, 128]
+    var out: Vec[byte] = [17, 18, 19]
+    out.reserve(32)
+    for i in 0..128 {
+        let n = codec.reverse(src, &out, 4) catch _ { panic("reverse") }
+        assert(n == 4 && out.len() == 4)
+        assert(out[0] == 128 && out[1] == 1 && out[2] == 255 && out[3] == 0)
+        let m = codec.xor(src[0..4], &out, 4) catch _ { panic("xor") }
+        assert(m == 4 && out[0] == 90 && out[1] == 165 && out[2] == 91 && out[3] == 218)
+    }
+    let _bad = codec.reverse(src, &out, 3) catch e => errorCode(e, -11)
+    assert(_bad == -1 && out.len() == 0)
+    let empty: Vec[byte] = []
+    let z = codec.reverse(empty, &out, 0) catch _ { panic("empty") }
+    assert(z == 0 && out.len() == 0)
+    let _negative = codec.reverse(src, &out, -1) catch e => errorCode(e, 1)
+    assert(_negative == -1 && out.len() == 0)
+    let _over = codec.reverse(src, &out, 16777217) catch e => errorCode(e, 1)
+    assert(_over == -1 && out.len() == 0)
+    let _long = native.transform("yavo_native_long", src, &out, 4) catch e => errorCode(e, 3)
+    assert(_long == -1 && out.len() == 0)
+    let _unset = native.transform("yavo_native_unset", src, &out, 4) catch e => errorCode(e, 3)
+    assert(_unset == -1 && out.len() == 0)
+    let _partial = native.transform("yavo_native_partial", src, &out, 4) catch e => errorCode(e, -23)
+    assert(_partial == -1 && out.len() == 0)
+    let count = native.transform("yavo_native_zero", src, &out, 4) catch _ { panic("zero") }
+    assert(count == 4 && out.len() == 4)
+    for b in out { assert(b == 0) }
+    let before = src[0..4]
+    assert(before[1] == 255)
+    let n = codec.reverse(src, &out, 4) catch _ { panic("retry") }
+    assert(n == 4 && out[0] == 128 && out[3] == 0)
+    println("native transforms 128+bounds passed")
+}

@@ -1,0 +1,61 @@
+use std/{native, io, fs, os}
+
+fn status(e: native.Error) -> int {
+    match e {
+        .External(code) => return code
+        .InvalidBuffer => return -100
+        .InvalidLength => return -101
+    }
+    return -102
+}
+fn expectFailure(e: native.Error) -> int {
+    assert(status(e) != 0)
+    return -1
+}
+fn uncompress(data: []byte, output: inout Vec[byte], cap: int) -> int ! native.Error {
+    return native.transform("yavo_native_uncompress", data, &output, cap)
+}
+fn main() {
+    let args = os.args()
+    assert(args.len() == 2 || args.len() == 3)
+    let src = fs.readBytesLimited(args[1], 1048576) catch _ { panic("input") }
+    var compressed: Vec[byte] = []
+    var decoded: Vec[byte] = []
+    if args.len() == 3 && args[2] == "decode" {
+        let size = uncompress(src, &decoded, 1048576) catch _ { panic("external stream") }
+        assert(decoded.len() == size)
+        io.writeBytes(decoded) catch _ { panic("write") }
+        return
+    }
+    let n = native.transform("yavo_native_compress", src, &compressed, 1048576) catch _ { panic("compress") }
+    assert(n == compressed.len() && n > 0)
+    if args.len() == 3 {
+        assert(args[2] == "encode")
+        io.writeBytes(compressed) catch _ { panic("write") }
+        return
+    }
+    let zero = native.transform("yavo_native_compress", src, &decoded, 0) catch e => expectFailure(e)
+    assert(zero == -1 && decoded.len() == 0)
+    var corrupt = compressed.clone()
+    corrupt[0] = 0
+    let invalid = uncompress(corrupt, &decoded, 1048576) catch e => expectFailure(e)
+    assert(invalid == -1 && decoded.len() == 0)
+    for i in 0..128 {
+        let k = uncompress(compressed, &decoded, 1048576) catch _ { panic("uncompress") }
+        assert(k == src.len() && decoded.len() == k)
+        for j in 0..k { assert(decoded[j] == src[j]) }
+    }
+    if src.len() > 0 {
+        let short = uncompress(compressed, &decoded, src.len() - 1) catch e => expectFailure(e)
+        assert(short == -1 && decoded.len() == 0)
+    }
+    let truncated = uncompress(compressed[0..n - 1], &decoded, 1048576) catch e => expectFailure(e)
+    assert(truncated == -1 && decoded.len() == 0)
+    var trailing = compressed.clone()
+    trailing.push(0)
+    let bad = uncompress(trailing, &decoded, 1048576) catch e => expectFailure(e)
+    assert(bad == -1 && decoded.len() == 0)
+    let final = uncompress(compressed, &decoded, src.len()) catch _ { panic("retry") }
+    assert(final == src.len())
+    io.writeBytes(decoded) catch _ { panic("write") }
+}

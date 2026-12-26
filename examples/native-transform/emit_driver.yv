@@ -1,0 +1,19 @@
+// Test-only single-source generator client. Production native-build uses
+// the actual multi-file loader and the same codegen.generateNative.
+use std/{fs, io, os}
+use lexer
+use parser
+use codegen
+
+fn main() {
+    let args = os.args()
+    assert(args.len() == 2)
+    let source = fs.readText(args[1]) catch _ { panic("read fixture") }
+    let tokens = lexer.lex(source, args[1]) catch _ { panic("lex fixture") }
+    let program = parser.parse(tokens)
+    let names: Vec[String] = ["yavo_native_reverse".toString(), "yavo_native_xor".toString(),
+        "yavo_native_partial".toString(), "yavo_native_unset".toString(),
+        "yavo_native_compress".toString(), "yavo_native_uncompress".toString()]
+    let generated = codegen.generateNative(program, tokens, args[1], names)
+    io.writeAll(generated) catch _ { panic("write checked C") }
+}

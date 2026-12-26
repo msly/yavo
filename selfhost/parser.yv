@@ -35,6 +35,7 @@ struct State {
     importsOs: bool = false
     importsProcess: bool = false
     importsTcp: bool = false
+    importsNative: bool = false
     importsCollections: bool = false
     mathAlias: int = -1
     importsSync: bool = false
@@ -1685,6 +1686,7 @@ fn importItem(s: inout State, ts: Vec[Token]) {
         } else if ts[names[i]].text == "os" { s.importsOs = true
         } else if ts[names[i]].text == "process" { s.importsProcess = true
         } else if ts[names[i]].text == "tcp" { s.importsTcp = true
+        } else if ts[names[i]].text == "native" { s.importsNative = true
         } else if ts[names[i]].text == "collections" {
             if !s.importsCollections && qualifiedUse(ts, s.pos, names[i]) {
                 s.imports.push(ModuleImport{alias: names[i], standard: true})
@@ -1758,6 +1760,7 @@ pub fn parseFile(s: inout State, ts: Vec[Token]) {
     s.importsOs = false
     s.importsProcess = false
     s.importsTcp = false
+    s.importsNative = false
     s.importsCollections = false
     s.mathAlias = -1
     let firstExpr = s.expressions.len()
@@ -1799,6 +1802,7 @@ pub fn parseFile(s: inout State, ts: Vec[Token]) {
     s.files[s.file].importsOs = s.importsOs
     s.files[s.file].importsProcess = s.importsProcess
     s.files[s.file].importsTcp = s.importsTcp
+    s.files[s.file].importsNative = s.importsNative
     s.files[s.file].importsCollections = s.importsCollections
     s.files[s.file].importsMath = s.mathAlias >= 0
     // Builtin-only users retain their old module graph and emitted C.
@@ -1831,7 +1835,7 @@ pub fn parseFile(s: inout State, ts: Vec[Token]) {
         let name = ts[alias].text.clone()
         if (name == "fs" && s.importsFs) || (name == "io" && s.importsIo) ||
             (name == "os" && s.importsOs) || (name == "process" && s.importsProcess) ||
-            (name == "tcp" && s.importsTcp) ||
+            (name == "tcp" && s.importsTcp) || (name == "native" && s.importsNative) ||
             (name == "collections" && s.importsCollections) || importedStandard(s, ts, name) ||
             (name == "math" && s.mathAlias >= 0) ||
             (name == "sync" && s.importsSync) {

@@ -714,6 +714,41 @@ static void yv_vec_reserve(yv_vec *v, int64_t elem, int64_t n, uint32_t line, ui
     yv_grow(&v->ptr, &v->cap, elem, n, line, col);
 }
 
+/* Experimental trusted local C boundary. The caller supplies the exact
+ * signature and implementation. No pointer is exposed as a Yavo value.
+ * Error 1: invalid/overlapping buffer or bound; 2: external status;
+ * 3: missing or invalid written length. The visible output is empty on
+ * error, and initialized bytes only are published after a successful call. */
+typedef int32_t (*yv_native_transform_fn)(const uint8_t *, uint64_t,
+                                          uint8_t *, uint64_t, uint64_t *);
+static int yv_native_transform(yv_native_transform_fn call, yv_vec input,
+                               yv_vec *out, int64_t limit, int64_t *written,
+                               int64_t *code, uint32_t line, uint32_t col) {
+    const int64_t max_bytes = 16777216;
+    out->len = 0;
+    if (input.len < 0 || input.len > max_bytes || limit < 0 || limit > max_bytes)
+        return 1;
+    /* Defensive check: generated code also rejects overlapping borrows.
+     * Subtract only in the known direction; no wrapping pointer addition. */
+    if (input.len && out->cap) {
+        uintptr_t a = (uintptr_t)input.ptr, b = (uintptr_t)out->ptr;
+        if ((a >= b && a - b < (uint64_t)out->cap) ||
+            (a < b && b - a < (uint64_t)input.len)) return 1;
+    }
+    yv_vec_reserve(out, 1, limit, line, col);
+    uint8_t empty_in = 0, empty_out = 0;
+    const uint8_t *src = input.len ? input.ptr : &empty_in;
+    uint8_t *dst = limit ? out->ptr : &empty_out;
+    if (limit) memset(dst, 0, (size_t)limit);
+    uint64_t actual = UINT64_MAX;
+    int32_t status = call(src, (uint64_t)input.len, dst, (uint64_t)limit, &actual);
+    if (status) { *code = status; return 2; }
+    if (actual > (uint64_t)limit) return 3;
+    out->len = (int64_t)actual;
+    *written = out->len;
+    return 0;
+}
+
 /* `v[a..b]`: a view of elements `a` up to (not including) `b`; it owns nothing. */
 static yv_vec yv_vec_slice(yv_vec v, int64_t a, int64_t b, int64_t elem, uint32_t line, uint32_t col) {
     if (a < 0 || b < a || b > v.len) yv_panic("P-INDEX", "slice bounds out of range", line, col);
@@ -1974,9 +2009,9 @@ static int yv_dir_pin_child(const yv_dir_root *anchor, yv_str rel, yv_dir_root *
 /* Fresh output slot. Reuses the runtime's limited-read status convention:
  * 1 invalid UTF-8 (byte offset), 2 OS/policy error (errno), 3 invalid path,
  * 4 too large, 5 invalid limit. Nothing is published until all checks pass. */
-static int yv_dir_read_text(const yv_dir_root *root, yv_str rel, int64_t limit,
-                           yv_string *out, int64_t *code, uint32_t line, uint32_t col) {
-    if (limit < 0 || limit > 2097152) return 5;
+static int yv_dir_read_buffer(const yv_dir_root *root, yv_str rel, int64_t limit,
+                             bool text_mode, yv_string *out, int64_t *code, uint32_t line, uint32_t col) {
+    if (limit < 0 || limit > (text_mode ? 2097152 : 16777216)) return 5;
     if (rel.len && memchr(rel.ptr, 0, rel.len)) return 3;
     /* Promoting fd 0 after open would race stdin reads. Yavo never closes
      * inherited stdin; also reject an already closed fd in a C caller. */
@@ -2012,10 +2047,15 @@ static int yv_dir_read_text(const yv_dir_root *root, yv_str rel, int64_t limit,
     }
     if (close(fd) < 0 && !error && !status) error = errno;
     if (error) { *code = error; status = 2; }
-    if (!status) status = yv_utf8_status(&text, code);
+    if (!status && text_mode) status = yv_utf8_status(&text, code);
     if (status) { yv_string_drop(&text); return status; }
     *out = text;
     return 0;
+}
+
+static int yv_dir_read_text(const yv_dir_root *root, yv_str rel, int64_t limit,
+                            yv_string *out, int64_t *code, uint32_t line, uint32_t col) {
+    return yv_dir_read_buffer(root, rel, limit, true, out, code, line, col);
 }
 #endif
 
@@ -2067,6 +2107,17 @@ static int yv_fs_read_dir_text(const yv_fs_dir *dir, yv_str path, int64_t limit,
     if (!dir->fd_plus_one) { *code = EBADF; return 2; }
     const yv_dir_root root = { .fd = (int)(dir->fd_plus_one - 1) };
     return yv_dir_read_text(&root, path, limit, out, code, line, col);
+}
+
+static int yv_fs_read_dir_bytes(const yv_fs_dir *dir, yv_str path, int64_t limit,
+                                yv_vec *out, int64_t *code, uint32_t line, uint32_t col) {
+    if (!dir->fd_plus_one) { *code = EBADF; return 2; }
+    const yv_dir_root root = { .fd = (int)(dir->fd_plus_one - 1) };
+    yv_string buffer = {0};
+    int status = yv_dir_read_buffer(&root, path, limit, false, &buffer, code, line, col);
+    if (status) return status;
+    *out = (yv_vec){buffer.ptr, buffer.len, buffer.cap};
+    return 0;
 }
 #endif
 

@@ -1,0 +1,9 @@
+use std/native
+
+pub fn reverse(data: []byte, dest: inout Vec[byte], cap: int) -> int ! native.Error {
+    return native.transform("yavo_native_reverse", data, &dest, cap)
+}
+
+pub fn xor(data: []byte, dest: inout Vec[byte], cap: int) -> int ! native.Error {
+    return native.transform("yavo_native_xor", data, &dest, cap)
+}

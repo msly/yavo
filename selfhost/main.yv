@@ -565,6 +565,88 @@ fn repairWorker(file: str, path: str) -> int {
     return 0
 }
 
+// This invocation is the sole grant of native symbol and object authority.
+// No source declaration, environment variable or project manifest supplies
+// link arguments. Keep all established commands on their original paths.
+fn nativeArgumentError(message: str) -> int {
+    eprintln(message)
+    return 2
+}
+
+fn nativeCommand(args: []str) -> int {
+    if os.host() != "x86_64-linux" && os.host() != "aarch64-linux" {
+        eprintln("native-build is experimental and supported only on Linux ELF64")
+        return 2
+    }
+    if args.len() < 9 || args[3] != "-o" || args[2].len() == 0 || args[2].startsWith("-") {
+        eprintln("usage: yavo native-build <input.yv> -o <new relative executable> --bind <yavo_native_symbol> --object <relative .o/.a> ...")
+        return 2
+    }
+    let output = splitProjectPath(args[4]) ?? return nativeArgumentError("native-build requires a new relative executable path")
+    var bindings: Vec[String] = []
+    var objects: Vec[String] = []
+    var i = 5
+    while i < args.len() {
+        if i + 1 >= args.len() { return nativeArgumentError("missing native-build option value") }
+        let value = args[i + 1]
+        if args[i] == "--bind" {
+            if !support.nativeSymbol(value) || bindings.len() >= 16 {
+                eprintln("invalid native symbol or too many bindings")
+                return 2
+            }
+            for name in bindings {
+                if name == value { return nativeArgumentError("duplicate native symbol") }
+            }
+            bindings.push(value.toString())
+        } else if args[i] == "--object" {
+            let _valid = splitProjectPath(value) ?? return nativeArgumentError("native object must be a relative path without dot or parent components")
+            var start = 0
+            if value.startsWith("./") { start = 2 }
+            let path = value[start..value.len()]
+            if path.startsWith("-") || path.startsWith("@") ||
+                (!path.endsWith(".o") && !path.endsWith(".a")) || objects.len() >= 8 {
+                eprintln("invalid native object name or too many objects")
+                return 2
+            }
+            for old in objects {
+                if old == path { return nativeArgumentError("duplicate native object") }
+            }
+            objects.push(path.toString())
+        } else {
+            eprintln("unknown native-build option")
+            return 2
+        }
+        i += 2
+    }
+    if bindings.len() == 0 || objects.len() == 0 { return nativeArgumentError("native-build needs bindings and objects") }
+    let source = sourceText(args[2], false) catch message {
+        eprintln(message)
+        return 3
+    }
+    let loaded = loadProgram(source, args[2], false, false, false, false) catch problem {
+        rootDiagnostic(false, args[2], source, problem)
+        return 1
+    }
+    let generated = codegen.generateNative(loaded.program, loaded.tokens, args[2], bindings)
+    // Pin the cwd and output directory before starting the backend; only the
+    // user's explicit objects under cwd can reach the isolated linker.
+    let root = fs.openDir(".") catch problem {
+        eprintln("cannot open native root: ${problem}")
+        return 3
+    }
+    var parent = fs.openDir(".") catch problem {
+        eprintln("cannot open native output root: ${problem}")
+        return 3
+    }
+    if output.parent != "." {
+        parent = fs.openSubdir(root, output.parent) catch problem {
+            eprintln("cannot open native output directory: ${problem}")
+            return 3
+        }
+    }
+    return driver.buildNative(generated, root, parent, output.name, objects)
+}
+
 fn command(args: []str) -> int {
     if args.len() < 2 {
         usage()
@@ -573,6 +655,7 @@ fn command(args: []str) -> int {
     let name = args[1]
     if name == "__fix-check" && args.len() == 4 { return repairWorker(args[2], args[3]) }
     if name == "__project-test-front" { return projectTestFront(args) }
+    if name == "native-build" { return nativeCommand(args) }
     if name == "allocations" { return allocationCommand(args) }
     if name == "fmt" { return fmt_cli.run(args) }
     if name == "fix" { return fix.run(args) }
