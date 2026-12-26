@@ -1,0 +1,11 @@
+use std/{net, netserve}
+
+struct H: StreamHandler {
+    fn handle(self, stream: Stream) -> ServeAction { return .Continue }
+}
+
+fn borrow(server: Server, listener: Listener) {
+    netserve.serveOwned(server, listener, H{}, 25) catch _ { return }
+}
+
+fn main() {}

@@ -59,7 +59,8 @@ fn releaseSlot(server: Server) {
 }
 
 // Idempotent. A blocked send is woken; its unqueued stream is dropped. Workers
-// drain already queued streams. No thread or active handler is killed.
+// drain already queued streams in serve; serveOwned discards undispatched
+// streams after the accept loop leaves. No thread or active handler is killed.
 pub fn stop(server: Server) {
     with g = server.flags.lock() { g.stopping = true }
     server.pending.close()
@@ -70,12 +71,13 @@ fn stopping(server: Server) -> bool {
     return true
 }
 
-fn work[H: StreamHandler](server: &Server, handler: &H) {
+fn work[H: StreamHandler](server: &Server, handler: &H, discardOnStop: bool) {
     while let item = (*server).pending.recv() {
         if (*server).maxDispatchMs > 0 {
             releaseSlot(*server)
             if tcp.nowMs() - item.acceptedAt >= (*server).maxDispatchMs { continue }
         }
+        if discardOnStop && stopping(*server) { continue }
         match (*handler).handle(item.stream) {
             .Continue => {}
             .Stop => stop(*server)
@@ -103,22 +105,64 @@ fn acceptLoop(server: Server, listener: Listener, pollMs: int) -> () ! tcp.Error
     }
 }
 
-// Single use. Share a Sync handler by scoped reference; no per-client thread,
-// callback box, or network I/O under the control mutex. The listener belongs to
-// the caller. A positive poll bounds idle accept wakeups, NOT the handler time.
-pub fn serve[H: StreamHandler](server: Server, listener: Listener, handler: H, pollMs: int) -> () ! tcp.Error {
+fn claim(server: Server, pollMs: int) -> bool ! tcp.Error {
     if pollMs < 1 || pollMs > 1000 { return err(.InvalidArgument) }
     with g = server.flags.lock() {
         if g.started { return err(.InvalidArgument) }
         g.started = true
-        if g.stopping { return }
+        return !g.stopping
     }
+    return false
+}
+
+// Single use. Share a Sync handler by scoped reference; no per-client thread,
+// callback box, or network I/O under the control mutex. The listener belongs to
+// the caller. A positive poll bounds idle accept wakeups, NOT the handler time.
+pub fn serve[H: StreamHandler](server: Server, listener: Listener, handler: H, pollMs: int) -> () ! tcp.Error {
+    if !(try claim(server, pollMs)) { return }
     scope {
-        for i in 0..server.workers { spawn work(&server, &handler) }
+        for i in 0..server.workers { spawn work(&server, &handler, false) }
         acceptLoop(server, listener, pollMs) catch e {
             stop(server)
             return err(e)
         }
         stop(server)
+    }
+}
+
+// Only after closing the queue: a receiver returns none instead of waiting
+// for more work. The sole producer has already stopped. Workers can dequeue
+// concurrently and account for their own reservations.
+fn discardPending(server: Server) {
+    while let item = server.pending.recv() {
+        if server.maxDispatchMs > 0 { releaseSlot(server) }
+        // item owns the Stream; Drop occurs at the end of this iteration.
+    }
+}
+
+fn closeOwned(server: Server, listener: inout Listener) -> () ! tcp.Error {
+    stop(server)
+    net.closeListener(&listener) catch e {
+        discardPending(server)
+        return err(e)
+    }
+    discardPending(server)
+}
+
+// An alternative, consuming the listener even on invalid arguments or an
+// already-stopped server. After accept stops, close the owning listener and
+// drop pending streams BEFORE the scope joins active workers. Already
+// dispatched handlers continue within their own bounds; no forced cancellation.
+// A non-timeout accept error takes precedence over a close error.
+pub fn serveOwned[H: StreamHandler](server: Server, listener: sink Listener, handler: H, pollMs: int) -> () ! tcp.Error {
+    var active = listener
+    if !(try claim(server, pollMs)) { return }
+    scope {
+        for i in 0..server.workers { spawn work(&server, &handler, true) }
+        acceptLoop(server, active, pollMs) catch e {
+            let _ = closeOwned(server, &active)
+            return err(e)
+        }
+        try closeOwned(server, &active)
     }
 }

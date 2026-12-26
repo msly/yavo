@@ -66,3 +66,41 @@ It exercises old backpressure, 2 workers/4 queued streams, overflow refusal,
 retention after expiry then disposal at dequeue, saturation stop, descriptor
 limits 24 and 10, explicit EMFILE failure and fresh-process recovery. No
 performance or native macOS/Windows claim.
+
+## Owning shutdown alternative
+
+`netserve.serveOwned(server, listener, handler, pollMs)` explicitly consumes
+the caller's `Listener` (even if the arguments or service state reject the
+call). It uses the same accept loop, queue limits, worker loop, and one-use
+Server claim as the original borrowing `serve`.
+
+After the accept loop stops, it closes the owned listener and drains
+undispatched queued Stream owners **before** waiting for the active workers
+to return. A worker that has dequeued but has not passed its stop check
+drops the item; a handler that passed that check is already dispatched and
+continues under its own contract. The queue remains closed. This does not
+cancel arbitrary reads/writes or promise a hard kernel-level deadline:
+poll interval and scheduling bound the normal accept wakeup request, and
+connections already admitted by the OS may be reset during close. New
+connections do not remain backed by an owned listening socket throughout
+a long active-handler join.
+
+A non-timeout accept error remains primary even if listener close itself
+fails; on an otherwise successful accept loop an explicit close error is
+returned after queue cleanup and worker join. Closing disarms the owner.
+Repeated stop is idempotent. An invalid poll still does not consume a
+Server run, but the sink listener has transferred. In contrast, original
+`serve` borrows its listener and drains all previously admitted handlers,
+including those waiting after stop; its contract is unchanged.
+
+Independent real Linux loopback check (including low FD, accept EMFILE,
+rejecting and blocking admission, a still-active handler, queue Drop,
+new connection refusal before handler completion, and original timeout):
+```sh
+"$YAVO" build examples/net-service/owned.yv --release -o "$OUT/owned"
+python3 -B examples/net-service/check_owned.py "$OUT/owned"
+(cd examples/net-service && "$YAVO" test --json)
+```
+The optional `--baseline` replay accepts an independently built executable
+using the same handler with the old borrowing entry. It must retain its
+listener/backlog while that handler is active and drain the old queue.

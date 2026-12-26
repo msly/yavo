@@ -1,0 +1,54 @@
+use std/{net, netserve, tcp}
+
+struct Noop: StreamHandler {
+    fn handle(self, stream: Stream) -> ServeAction { return .Continue }
+}
+
+fn result(server: Server, listener: sink Listener, pollMs: int) -> int {
+    netserve.serveOwned(server, listener, Noop{}, pollMs) catch e {
+        match e {
+            .InvalidArgument => return 1
+            .Closed => return 2
+            _ => return 3
+        }
+    }
+    return 0
+}
+
+fn connectable(port: int) -> bool {
+    let peer = net.connect(Endpoint{ip: "127.0.0.1".toString(), port: port}, 100) catch _ { return false }
+    return true
+}
+
+fn bound() -> Listener ! tcp.Error { return net.bind(Endpoint{ip: "127.0.0.1".toString(), port: 0}) }
+
+fn test() -> () ! tcp.Error {
+    let s = try netserve.create(1, 1)
+    let bad = try bound()
+    let badPort = try net.port(bad)
+    assert(result(s, bad, 0) == 1)
+    // Invalid poll did not consume the run, but the sink was consumed.
+    assert(!connectable(badPort))
+    netserve.stop(s)
+    netserve.stop(s)
+    let stopped = try bound()
+    let stoppedPort = try net.port(stopped)
+    assert(result(s, stopped, 10) == 0)
+    assert(!connectable(stoppedPort))
+    let second = try bound()
+    let secondPort = try net.port(second)
+    assert(result(s, second, 10) == 1)
+    assert(!connectable(secondPort))
+
+    let broken = try netserve.create(1, 1)
+    var closed = try bound()
+    try net.closeListener(&closed)
+    try net.closeListener(&closed)
+    assert(result(broken, closed, 10) == 2)
+    netserve.stop(broken)
+}
+
+fn main() {
+    test() catch _ { panic("owned service lifecycle failed") }
+    println("owned lifecycle ok")
+}

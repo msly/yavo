@@ -142,10 +142,15 @@ def checks(exe):
 
 def rejects(compiler):
     # Check the original failing operation, not just a nonzero status.
+    # Before the shared claim/owned path the old Sync primary was
+    # std/netserve.yv:117:58; keep checking the same spawn argument.
     here=Path(__file__).resolve().parent
     cases={'reject_forge.yv':('reject_forge.yv',2,24,'E0010'),
            'reject_consume.yv':('reject_consume.yv',5,33,'E0401'),
-           'reject_handler_sync.yv':('std/netserve.yv',117,58,'E0702')}
+           'reject_handler_sync.yv':('std/netserve.yv',124,58,'E0702'),
+           'reject_owned_moved.yv':('reject_owned_moved.yv',12,22,'E0402'),
+           'reject_owned_borrow.yv':('reject_owned_borrow.yv',8,33,'E0401'),
+           'reject_owned_sync.yv':('std/netserve.yv',161,58,'E0702')}
     for filename,(primary,line,column,code) in cases.items():
         t=subprocess.run([compiler,'check',filename],cwd=here,capture_output=True,timeout=15)
         prefix=f'{primary}:{line}:{column}: {code}:'

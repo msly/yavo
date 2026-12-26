@@ -1,0 +1,13 @@
+use std/{net, netserve}
+
+struct H: StreamHandler {
+    fn handle(self, stream: Stream) -> ServeAction { return .Continue }
+}
+
+fn main() {
+    let server = netserve.create(1, 1) catch _ { return }
+    let listener = net.bind(Endpoint{ip: "127.0.0.1".toString(), port: 0}) catch _ { return }
+    netserve.stop(server)
+    netserve.serveOwned(server, listener, H{}, 25) catch _ { return }
+    let _ = net.port(listener)
+}
