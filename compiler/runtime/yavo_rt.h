@@ -4539,12 +4539,14 @@ typedef SOCKET yv_tcp_fd;
 typedef int yv_tcp_len;
 #define YV_TCP_BAD INVALID_SOCKET
 #define YV_TCP_FULL WSAEMFILE
-/* The ordinary driver need not link Winsock for unrelated applications. */
+/* The ordinary driver need not link Winsock for unrelated applications.
+ * Load actual ANSI ws2_32 exports, not the InetPtonA/InetNtopA header aliases.
+ * Stringizing an alias in GetProcAddress does not expand it. */
 #define YV_TCP_FUNCTIONS(X) \
     X(WSAStartup) X(WSACleanup) X(WSAGetLastError) X(WSASocketW) X(ioctlsocket) \
     X(closesocket) X(accept) X(bind) X(listen) X(connect) X(getsockname) X(getpeername) \
     X(getsockopt) X(select) X(recv) X(send) X(htonl) X(htons) X(ntohs) \
-    X(InetPtonA) X(setsockopt) X(shutdown) X(InetNtopA) X(sendto) X(recvfrom) X(getaddrinfo) X(freeaddrinfo)
+    X(inet_pton) X(setsockopt) X(shutdown) X(inet_ntop) X(sendto) X(recvfrom) X(getaddrinfo) X(freeaddrinfo)
 #define YV_TCP_DECLARE(name) static __typeof__(&name) yv_ws_##name;
 YV_TCP_FUNCTIONS(YV_TCP_DECLARE)
 #undef YV_TCP_DECLARE
@@ -4756,7 +4758,7 @@ static int yv_tcp_address(yv_str ip, int64_t port, bool binding,
         dst = &a->sin_addr;
     }
 #ifdef _WIN32
-    int parsed = yv_ws_InetPtonA(family, text, dst);
+    int parsed = yv_ws_inet_pton(family, text, dst);
 #else
     int parsed = inet_pton(family, text, dst);
 #endif
@@ -4797,7 +4799,7 @@ static int yv_tcp_stream_endpoint(int64_t token, bool peer, yv_string *ip, int64
     } else return 1;
     char text[INET6_ADDRSTRLEN];
 #ifdef _WIN32
-    const char *rendered = yv_ws_InetNtopA(address.ss_family, (void *)bytes, text, sizeof text);
+    const char *rendered = yv_ws_inet_ntop(address.ss_family, (void *)bytes, text, sizeof text);
 #else
     const char *rendered = inet_ntop(address.ss_family, bytes, text, sizeof text);
 #endif
@@ -4851,7 +4853,7 @@ static int yv_resolve_ips(yv_str host, yv_vec *out, int64_t *code, uint32_t line
     int family = strchr(name, ':') ? AF_INET6 : AF_INET;
     struct in6_addr numeric;
 #ifdef _WIN32
-    int literal = yv_ws_InetPtonA(family, name, &numeric);
+    int literal = yv_ws_inet_pton(family, name, &numeric);
     const int overflow = WSAENOBUFS;
 #else
     int literal = inet_pton(family, name, &numeric);
@@ -4889,7 +4891,7 @@ static int yv_resolve_ips(yv_str host, yv_vec *out, int64_t *code, uint32_t line
         }
         char text[INET6_ADDRSTRLEN];
 #ifdef _WIN32
-        const char *ip = yv_ws_InetNtopA(a->ai_family, bytes, text, sizeof text);
+        const char *ip = yv_ws_inet_ntop(a->ai_family, bytes, text, sizeof text);
 #else
         const char *ip = inet_ntop(a->ai_family, bytes, text, sizeof text);
 #endif
@@ -5236,7 +5238,7 @@ static int yv_datagram_receive(const yv_datagram *owner, yv_vec *dst, yv_string 
             addr = &a->sin6_addr; number = a->sin6_port;
         } else { status = 1; break; }
 #ifdef _WIN32
-        const char *rendered = yv_ws_InetNtopA(peer.ss_family, addr, text, sizeof text);
+        const char *rendered = yv_ws_inet_ntop(peer.ss_family, addr, text, sizeof text);
 #else
         const char *rendered = inet_ntop(peer.ss_family, addr, text, sizeof text);
 #endif
